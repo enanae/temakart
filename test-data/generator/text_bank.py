@@ -73,6 +73,11 @@ class Theme:
     mentions: tuple        # (min, max) answers per interview that mention it
     question_weights: dict  # how likely each question is to bring it up
     sentences: list = field(default_factory=list)
+    parent: str = ""       # set for sub-themes, e.g. "T4" for "T4.1"
+
+    @property
+    def top_code(self):
+        return self.parent or self.code
 
 
 THEMES = [
@@ -145,25 +150,65 @@ THEMES = [
             implicit("T3", "Karakteren kom uten noen begrunnelse, og da vi spurte, ble vi sendt fram og tilbake mellom to institutter."),
         ],
     ),
+    # T4 is one theme with three sub-themes: the KIND of benefit students see.
+    # Each sub-theme is planted mostly in one faculty (see generate.theme_chance).
     Theme(
-        "T4", "Nyttig for arbeidslivet og ekte problemer",
-        "Studenten ser tverrfaglighet som verdifullt: det ligner arbeidslivet, gir "
-        "trening i samarbeid og gjør det mulig å jobbe med virkelige problemer.",
-        "middels", 0.22, (1, 2), {1: 2, 2: 3, 3: 1, 4: 7, 5: 2, 6: 1},
+        "T4.1", "Gevinst: nye perspektiver og personlig vekst",
+        "Studenten ser verdien i det som skjer inni en selv: nye perspektiver, "
+        "mer selvinnsikt og et nytt blikk på eget fag.",
+        "middels", 0.10, (1, 2), {1: 2, 2: 2, 3: 1, 4: 7, 5: 2, 6: 1},
         [
-            explicit("T4", "I jobben jeg vil ha, kommer jeg til å jobbe med folk fra mange fag, så dette er god trening."),
-            explicit("T4", "Det var første gang det føltes som at vi løste et ekte problem, og ikke bare en oppgave."),
-            explicit("T4", "Store samfunnsproblemer som {klima|helse|fattigdom} kan ikke løses av ett fag alene."),
-            explicit("T4", "Jeg tror arbeidsgivere {ser etter|setter pris på} folk som kan samarbeide på tvers av fag."),
-            explicit("T4", "Jeg fikk se faget mitt utenfra, og forsto bedre hva det faktisk kan bidra med."),
-            explicit("T4", "Prosjektet med {kommunen|en bedrift|sykehuset} var det mest lærerike jeg har gjort på hele studiet."),
-            explicit("T4", "Jeg {fikk sommerjobb|fikk jobbtilbud} blant annet fordi jeg hadde vært med på et tverrfaglig prosjekt."),
-            explicit("T4", "Det er nyttig å ha øvd på å samarbeide med folk som tenker annerledes enn en selv."),
-            explicit("T4", "Mer av det, egentlig. Flere prosjekter med ekte oppdragsgivere.", only_q=(5,)),
-            implicit("T4", "Da vi presenterte for {kommunen|oppdragsgiveren}, sa de at de faktisk skulle bruke forslaget vårt."),
-            implicit("T4", "På praksisplassen sitter {sykepleiere, leger og fysioterapeuter|ingeniører og økonomer} sammen hver dag, og det er jo sånn virkeligheten er."),
-            implicit("T4", "I jobbintervjuet ble jeg spurt nettopp om det prosjektet."),
+            explicit("T4.1", "Jeg ble mer bevisst på mine egne antakelser, og på hvorfor jeg tenker som jeg gjør."),
+            explicit("T4.1", "Det åpnet øynene mine for at det finnes helt andre måter å forstå verden på."),
+            explicit("T4.1", "Jeg har vokst {mye|ganske mye} som person av å møte folk som tenker så annerledes."),
+            explicit("T4.1", "Jeg fikk et nytt blikk på mitt eget fag, nesten som å se det utenfra."),
+            explicit("T4.1", "Det har gjort meg mer ydmyk, rett og slett."),
+            explicit("T4.1", "For meg handler det mest om å bli et mer reflektert menneske, ikke om jobb."),
+            explicit("T4.1", "Jeg tror jeg har blitt bedre til å tåle at det finnes flere riktige svar."),
+            explicit("T4.1", "Mer rom for å reflektere over hva vi lærer om oss selv når vi møter andre fag.", only_q=(5,)),
+            implicit("T4.1", "Jeg har begynt å lese ting jeg aldri ville tatt i før, {filosofi|økonomi|biologi} og sånt."),
+            implicit("T4.1", "Etter emnet stiller jeg andre spørsmål til tekstene jeg leser."),
+            implicit("T4.1", "Jeg tenker ofte på det prosjektet, mest på hva det gjorde med meg."),
         ],
+        parent="T4",
+    ),
+    Theme(
+        "T4.2", "Gevinst: lærer å samarbeide",
+        "Studenten ser verdien i å lære å samarbeide med folk med annen bakgrunn, "
+        "som forberedelse til team i arbeidslivet.",
+        "middels", 0.10, (1, 2), {1: 2, 2: 3, 3: 1, 4: 7, 5: 2, 6: 1},
+        [
+            explicit("T4.2", "Det viktigste jeg lærte, var å samarbeide med folk som har en helt annen bakgrunn."),
+            explicit("T4.2", "Jeg tror arbeidsgivere {ser etter|setter pris på} folk som kan samarbeide på tvers av fag."),
+            explicit("T4.2", "Jeg har blitt mye bedre til å lytte og til å møte folk halvveis."),
+            explicit("T4.2", "Det er nyttig å ha øvd på å samarbeide med folk som tenker annerledes enn en selv."),
+            explicit("T4.2", "I jobben jeg vil ha, kommer jeg til å jobbe i team med folk fra mange fag, så dette er god trening."),
+            explicit("T4.2", "Jeg lærte å forhandle fram en løsning når vi var uenige, og det tar jeg med meg videre."),
+            explicit("T4.2", "Man lærer å fordele roller, og å stole på at andre kan ting man ikke kan selv."),
+            explicit("T4.2", "Mer trening i samarbeid, gjerne med veiledning i hvordan grupper fungerer.", only_q=(5,)),
+            implicit("T4.2", "I de fleste jobber sitter folk med ulik bakgrunn sammen hver dag, så det er jo sånn virkeligheten er."),
+            implicit("T4.2", "I jobbintervjuet ble jeg spurt om hvordan jeg takler uenighet i en gruppe, og da hadde jeg et godt eksempel."),
+        ],
+        parent="T4",
+    ),
+    Theme(
+        "T4.3", "Gevinst: praktisk anvendelse og ekte problemer",
+        "Studenten ser verdien i å bruke kunnskapen på konkrete, virkelige problemer "
+        "og lage løsninger som faktisk brukes.",
+        "middels", 0.10, (1, 2), {1: 2, 2: 4, 3: 1, 4: 6, 5: 2, 6: 1},
+        [
+            explicit("T4.3", "Det var første gang det føltes som at vi løste et ekte problem, og ikke bare en oppgave."),
+            explicit("T4.3", "Prosjektet med {kommunen|en bedrift|sykehuset} var det mest lærerike jeg har gjort på hele studiet."),
+            explicit("T4.3", "Det er først når teorien møter et konkret problem at jeg skjønner hva den er god for."),
+            explicit("T4.3", "Store problemer som {klima|energi|matsikkerhet} kan ikke løses av ett fag alene. Du trenger både teknologien og menneskene."),
+            explicit("T4.3", "Vi laget en prototyp som faktisk ble testet, og det var veldig motiverende."),
+            explicit("T4.3", "Jeg {fikk sommerjobb|fikk jobbtilbud} blant annet fordi jeg hadde vært med på et tverrfaglig prosjekt."),
+            explicit("T4.3", "Det ble tydelig hvordan det vi lærer kan brukes i virkeligheten."),
+            explicit("T4.3", "Mer av det, egentlig. Flere prosjekter med ekte oppdragsgivere.", only_q=(5,)),
+            implicit("T4.3", "Da vi presenterte for {kommunen|oppdragsgiveren}, sa de at de faktisk skulle bruke forslaget vårt."),
+            implicit("T4.3", "Vi fikk teste løsningen vår ute i felt, og den virket {faktisk|nesten}."),
+        ],
+        parent="T4",
     ),
     Theme(
         "T5", "Tverrfaglighet som pynt",
@@ -230,6 +275,9 @@ THEMES = [
 ]
 
 
+PARENT_THEMES = {"T4": "Gevinster ved tverrfaglighet"}
+
+
 # ---------------------------------------------------------------------------
 # Neutral sentences and traps, per question
 # ---------------------------------------------------------------------------
@@ -240,14 +288,14 @@ NEUTRAL = {
         neutral("Studiet er ganske tradisjonelt lagt opp, med mest forelesninger og seminarer."),
         neutral("Vi har hatt ett tverrfaglig emne så langt, ellers er det mest vårt eget fag."),
         neutral("Det er nok mer tverrfaglig enn jeg trodde da jeg begynte."),
-        neutral("Jeg valgte studiet fordi jeg {var interessert i faget|hadde lyst til å jobbe med mennesker|likte realfag på videregående}."),
+        neutral("Jeg valgte studiet fordi jeg {var interessert i faget|hadde hørt mye bra om det|ville ha et bredt studium}."),
         neutral("Det er et ganske bredt studium, med innslag fra flere fag."),
         neutral("Jeg vet ikke helt hva som regnes som tverrfaglig, egentlig."),
         neutral("Vi har noen gjesteforelesere fra andre fag innimellom."),
-        neutral("Det er et profesjonsstudium, så det meste handler om å bli god i yrket."),
+        neutral("Det er et profesjonsstudium, så det meste handler om å bli god i yrket.", needs="profession"),
         neutral("Første året var ganske likt for alle, og så har vi spesialisert oss etter hvert."),
         neutral("Jeg har {ett|to} valgemner fra andre fakulteter, og det har vært interessant."),
-        neutral("Vi har mye praksis, så det er ikke bare teori."),
+        neutral("Vi har mye praksis, så det er ikke bare teori.", needs="profession"),
         neutral("Jeg tok et år på et annet studium før jeg begynte her."),
         neutral("Mange av emnene bygger på hverandre, så det henger ganske godt sammen."),
         trap("T6", "Jeg har alltid likt faget mitt veldig godt, og det har ikke endret seg."),
@@ -293,7 +341,7 @@ NEUTRAL = {
         neutral("Det er nok mer relevant for noen yrker enn andre."),
         neutral("Jeg har ikke bestemt meg for hva jeg vil jobbe med ennå."),
         neutral("Sikkert noe, men det er vanskelig å sette ord på."),
-        trap("T4", "Jeg har sommerjobb i kommunen, men den har lite med studiet å gjøre."),
+        trap("T4.3", "Jeg har sommerjobb i kommunen, men den har lite med studiet å gjøre."),
     ],
     5: [
         neutral("Bedre kaffe i kantina, haha."),

@@ -28,24 +28,46 @@ MAX_THEMES_PER_ANSWER = 2
 THEME_BY_CODE = {t.code: t for t in THEMES}
 
 
+HUM = "Humaniora"
+SAMF = "Samfunnsvitenskap"
+NAT = "Naturvitenskap og teknologi"
+HELSE = "Medisin og helsefag"
+UTD = "Utdanningsvitenskap"
+JUS = "Rettsvitenskap"
+
+
 @dataclass(frozen=True)
 class Program:
     name: str          # as written in the data
     spoken: str        # as a student says it: "Jeg går andre året på ..."
+    faculty: str
     years: int
-    soft: bool = False  # social science or humanities
+    soft: bool = False        # social science, humanities or education
+    profession: bool = False  # leads to a specific profession, with placements
 
 
 PROGRAMS = [
-    Program("Sykepleie", "sykepleie", 3), Program("Psykologi", "psykologi", 5, True),
-    Program("Informatikk", "informatikk", 5), Program("Grunnskolelærer", "lærerutdanninga", 5, True),
-    Program("Økonomi og administrasjon", "økonomi og administrasjon", 3),
-    Program("Sosiologi", "sosiologi", 3, True), Program("Rettsvitenskap", "jussen", 5),
-    Program("Bygg (ingeniør)", "bygg", 3), Program("Medisin", "medisin", 5),
-    Program("Historie", "historie", 3, True), Program("Biologi", "biologi", 3),
-    Program("Sosialt arbeid", "sosialt arbeid", 3, True),
-    Program("Industriell design", "industriell design", 5),
+    Program("Historie", "historie", HUM, 3, soft=True),
+    Program("Filosofi", "filosofi", HUM, 3, soft=True),
+    Program("Nordisk språk og litteratur", "nordisk", HUM, 5, soft=True),
+    Program("Arkeologi", "arkeologi", HUM, 3, soft=True),
+    Program("Sosiologi", "sosiologi", SAMF, 3, soft=True),
+    Program("Psykologi", "psykologi", SAMF, 5, soft=True, profession=True),
+    Program("Statsvitenskap", "statsvitenskap", SAMF, 5, soft=True),
+    Program("Økonomi og administrasjon", "økonomi og administrasjon", SAMF, 3),
+    Program("Informatikk", "informatikk", NAT, 5),
+    Program("Biologi", "biologi", NAT, 3),
+    Program("Kjemi", "kjemi", NAT, 5),
+    Program("Bygg (ingeniør)", "bygg", NAT, 3, profession=True),
+    Program("Industriell design", "industriell design", NAT, 5),
+    Program("Medisin", "medisin", HELSE, 5, profession=True),
+    Program("Sykepleie", "sykepleie", HELSE, 3, profession=True),
+    Program("Sosialt arbeid", "sosialt arbeid", HELSE, 3, soft=True, profession=True),
+    Program("Grunnskolelærer", "lærerutdanninga", UTD, 5, soft=True, profession=True),
+    Program("Rettsvitenskap", "jussen", JUS, 5, profession=True),
 ]
+# Which faculty each kind of benefit (sub-theme of T4) is planted in.
+BENEFIT_FACULTY = {"T4.1": HUM, "T4.2": SAMF, "T4.3": NAT}
 CITIES = {"Oslo": 30, "Bergen": 20, "Trondheim": 20, "Tromsø": 10,
           "Stavanger": 10, "Kristiansand": 10}
 EXPERIENCE = {"Obligatorisk tverrfaglig emne": 45,
@@ -150,14 +172,25 @@ def theme_chance(theme, r):
     elective = r.experience == "Valgfritt tverrfaglig emne"
     factor = {
         "T1": 1.4 if r.year <= 2 else 0.7,
+        "T4.1": benefit_factor("T4.1", r),
+        "T4.2": benefit_factor("T4.2", r),
+        "T4.3": benefit_factor("T4.3", r) * (1.6 if external else 1.0),
         "T3": 1.5 if mandatory else 0.7,
-        "T4": 2.2 if external else 0.6,
         "T5": 1.9 if mandatory else (0.4 if elective else 0.6),
         "T6": 2.5 if r.level == "Master" else 0.6,
         "T7": 1.6 if mandatory else 0.6,
         "T8": 3.0 if r.program.soft or r.program.name == "Sykepleie" else 0.0,
     }.get(theme.code, 1.0)
     return min(theme.base_rate * factor, 0.95)
+
+
+def benefit_factor(code, r):
+    """Each kind of benefit is common in its own faculty and rare in the other two."""
+    if r.program.faculty == BENEFIT_FACULTY[code]:
+        return 3.5
+    if r.program.faculty in BENEFIT_FACULTY.values():
+        return 0.4
+    return 1.0
 
 
 def pick_questions(rng, theme, load):
@@ -254,6 +287,8 @@ class AnswerComposer:
         if sentence.needs == "soft" and not self.r.program.soft:
             return False
         if sentence.needs == "not_medicine" and self.r.program.name == "Medisin":
+            return False
+        if sentence.needs == "profession" and not self.r.program.profession:
             return False
         return True
 

@@ -5,7 +5,7 @@ from collections import Counter
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 
-from text_bank import NEUTRAL, QUESTIONS, THEMES
+from text_bank import NEUTRAL, PARENT_THEMES, QUESTIONS, THEMES
 
 HEADER_FILL = PatternFill("solid", fgColor="E8E4DA")
 WRAP = Alignment(wrap_text=True, vertical="top")
@@ -25,11 +25,11 @@ def write_dataset(interviews, path):
 
 
 def _background(r):
-    return [r.gender, r.age, r.program.name, r.city, r.year, r.level,
+    return [r.gender, r.age, r.program.name, r.program.faculty, r.city, r.year, r.level,
             r.experience, r.interviewer, r.interview_date]
 
 
-BACKGROUND_HEADERS = ["Kjønn", "Alder", "Studieprogram", "Studiested", "Studieår",
+BACKGROUND_HEADERS = ["Kjønn", "Alder", "Studieprogram", "Fakultet", "Studiested", "Studieår",
                       "Studienivå", "Tverrfaglig erfaring", "Intervjuer", "Intervjudato"]
 
 
@@ -94,6 +94,7 @@ def write_answer_key(interviews, path):
     _per_answer_sheet(wb.create_sheet("Per svar"), interviews)
     _per_sentence_sheet(wb.create_sheet("Per setning"), interviews)
     _links_sheet(wb.create_sheet("Plantede sammenhenger"), interviews)
+    _benefit_by_faculty_sheet(wb.create_sheet("Gevinst per fakultet"), interviews)
     _traps_sheet(wb.create_sheet("Feller"))
     wb.save(path)
 
@@ -101,7 +102,8 @@ def write_answer_key(interviews, path):
 ABOUT_KEY = [
     "Fasit for de syntetiske studentintervjuene",
     "Denne fila sier hvilke temaer som er plantet i datasettet, og hvor. Den brukes til å sjekke om klyngene i verktøyet finner temaene.",
-    "Temaer: de 8 plantede temaene, med definisjon, styrke og hvor ofte de faktisk forekommer.",
+    "Temaer: de 8 plantede temaene, med definisjon, styrke og hvor ofte de faktisk forekommer. T4 (gevinster ved tverrfaglighet) er delt i tre undertemaer: T4.1 personlig vekst, T4.2 samarbeid og T4.3 praktisk anvendelse.",
+    "Gevinst per fakultet: undertemaene i T4 er plantet slik at humaniora oftest nevner personlig vekst, samfunnsvitenskap oftest samarbeid og naturvitenskap og teknologi oftest praktisk anvendelse. Et godt verktøy bør la brukeren oppdage dette ved å filtrere på Fakultet.",
     "Styrke betyr hvor vanlig temaet er. Sterke temaer finnes i rundt en tredjedel av intervjuene, det svakeste i bare noen få. Et godt verktøy bør finne de sterke lett og de svake med litt leting.",
     "Per intervju, Per svar og Per setning: hvilke temaer som finnes i hver enhet. Bruk den enheten dere tester (helt intervju, svar/avsnitt eller setning). Koblingsnøkkelen er IntervjuID og SvarID.",
     "Eksplisitt setning: nevner temaet rett ut (f.eks. «Vi manglet et felles vokabular»). Implisitt setning: hinter bare (f.eks. «Jeg nikket og smilte, men forsto bare halvparten»). Implisitte setninger er vanskeligere å finne og tester om modellen forstår mening og ikke bare ord.",
@@ -130,15 +132,17 @@ def _theme_counts(interviews):
 def _themes_sheet(ws, interviews):
     n = len(interviews)
     per_interview, per_answer, per_sentence, implicit, by_question = _theme_counts(interviews)
-    headers = ["Kode", "Navn", "Definisjon", "Styrke", "Intervjuer med temaet",
+    headers = ["Kode", "Overtema", "Navn", "Definisjon", "Styrke", "Intervjuer med temaet",
                "Andel av intervjuene", "Svar med temaet", "Setninger med temaet",
                "Av disse implisitte", "Spørsmål der det oftest kommer",
                "Eksempel, eksplisitt", "Eksempel, implisitt"]
     rows = []
     for t in THEMES:
+        if t.parent and t.parent not in [row[0] for row in rows]:
+            rows.append(_parent_row(t.parent, interviews))
         top = ", ".join(f"S{q}" for q, _ in by_question[t.code].most_common(2))
         rows.append([
-            t.code, t.name, t.definition, t.strength, per_interview[t.code],
+            t.code, t.parent, t.name, t.definition, t.strength, per_interview[t.code],
             f"{per_interview[t.code] / n:.0%}", per_answer[t.code],
             per_sentence[t.code], implicit[t.code], top,
             _example(t, "explicit"), _example(t, "implicit"),
@@ -146,6 +150,35 @@ def _themes_sheet(ws, interviews):
     _fill(ws, headers, rows, widths={"Navn": 30, "Definisjon": 50,
           "Eksempel, eksplisitt": 50, "Eksempel, implisitt": 50},
           wrap={"Navn", "Definisjon", "Eksempel, eksplisitt", "Eksempel, implisitt"})
+
+
+def _parent_row(parent, interviews):
+    def has(codes):
+        return any(c.startswith(parent + ".") for c in codes)
+    n_interviews = sum(has(r.themes) for r, _ in interviews)
+    answers = [a for _, A in interviews for a in A]
+    sentences = [s for a in answers for s in a.sentences]
+    return [parent, "", PARENT_THEMES[parent],
+            "Overtema. Summen av undertemaene under (et intervju kan ha flere).",
+            "middels", n_interviews, f"{n_interviews / len(interviews):.0%}",
+            sum(has(a.themes) for a in answers), sum(has(s.themes) for s in sentences),
+            sum(has(s.themes) and s.kind == "implicit" for s in sentences), "", "", ""]
+
+
+def _benefit_by_faculty_sheet(ws, interviews):
+    faculties = sorted({r.program.faculty for r, _ in interviews})
+    codes = [t.code for t in THEMES if t.parent == "T4"]
+    names = {t.code: t.name for t in THEMES}
+    rows = []
+    for faculty in faculties:
+        group = [r for r, _ in interviews if r.program.faculty == faculty]
+        row = [faculty, len(group)]
+        for code in codes:
+            hits = sum(code in r.themes for r in group)
+            row.append(f"{hits} ({hits / len(group):.0%})")
+        rows.append(row)
+    _fill(ws, ["Fakultet", "Intervjuer", *(f"{c} {names[c]}" for c in codes)], rows,
+          widths={"Fakultet": 28, **{f"{c} {names[c]}": 34 for c in codes}})
 
 
 def _example(theme, kind):
@@ -157,9 +190,9 @@ def _example(theme, kind):
 
 def _per_interview_sheet(ws, interviews):
     headers = ["IntervjuID", "Temaer", "Antall temaer", "Målform", "Pratsomhet",
-               "Studieprogram", "Studieår", "Studienivå", "Tverrfaglig erfaring"]
+               "Studieprogram", "Fakultet", "Studieår", "Studienivå", "Tverrfaglig erfaring"]
     rows = [[r.interview_id, ", ".join(r.themes) or "(ingen)", len(r.themes),
-             r.written_form, r.talkativeness, r.program.name, r.year, r.level,
+             r.written_form, r.talkativeness, r.program.name, r.program.faculty, r.year, r.level,
              r.experience] for r, _ in interviews]
     _fill(ws, headers, rows)
 
@@ -213,8 +246,12 @@ def _links_sheet(ws, interviews):
          rate("T1", lambda r: r.year <= 2), rate("T1", lambda r: r.year >= 3), "1.-2. år mot 3. år eller senere"],
         ["T3 Uklar vurdering", "Vanligere i obligatoriske tverrfaglige emner",
          rate("T3", lambda r: r.experience == mandatory), rate("T3", lambda r: r.experience != mandatory), "Obligatorisk emne mot alle andre"],
-        ["T4 Nyttig for arbeidslivet", "Vanligere blant dem som har hatt prosjekt med ekstern oppdragsgiver",
-         rate("T4", lambda r: r.experience == external), rate("T4", lambda r: r.experience != external), "Ekstern oppdragsgiver mot alle andre"],
+        ["T4.1 Gevinst: personlig vekst", "Vanligst i humaniora (se også fanen Gevinst per fakultet)",
+         rate("T4.1", lambda r: r.program.faculty == "Humaniora"), rate("T4.1", lambda r: r.program.faculty != "Humaniora"), "Humaniora mot alle andre"],
+        ["T4.2 Gevinst: samarbeid", "Vanligst i samfunnsvitenskap",
+         rate("T4.2", lambda r: r.program.faculty == "Samfunnsvitenskap"), rate("T4.2", lambda r: r.program.faculty != "Samfunnsvitenskap"), "Samfunnsvitenskap mot alle andre"],
+        ["T4.3 Gevinst: praktisk anvendelse", "Vanligst i naturvitenskap og teknologi, og blant dem med ekstern oppdragsgiver",
+         rate("T4.3", lambda r: r.program.faculty == "Naturvitenskap og teknologi"), rate("T4.3", lambda r: r.program.faculty != "Naturvitenskap og teknologi"), "Naturvitenskap og teknologi mot alle andre"],
         ["T5 Tverrfaglighet som pynt", "Vanligere i obligatoriske tverrfaglige emner, sjelden i valgfrie",
          rate("T5", lambda r: r.experience == mandatory), rate("T5", lambda r: r.experience == "Valgfritt tverrfaglig emne"), "Obligatorisk mot valgfritt emne"],
         ["T6 Uro for faglig identitet", "Vanligere blant masterstudenter (4. og 5. år)",
