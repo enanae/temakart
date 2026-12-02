@@ -1,0 +1,44 @@
+# --- Real data must never be committed ---
+# Block spreadsheets and data exports everywhere...
+*.xlsx
+*.xls
+*.xlsm
+*.ods
+*.csv
+*.tsv
+*.json.gz
+*.parquet
+*.sav
+*.docx
+*.pdf
+data/
+private/
+real-data/
+# ...except the synthetic test dataset, which is safe to share.
+!test-data/
+!test-data/**
+
+# Embedding caches and model files
+*.npy
+*.npz
+embeddings/
+models/
+
+# Dependencies and builds
+node_modules/
+dist/
+build/
+.cache/
+.vite/
+coverage/
+
+# Environment and secrets
+.env
+.env.*
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
