@@ -1,0 +1,21 @@
+{
+  "name": "temakart-embedding-spike",
+  "version": "1.0.0",
+  "description": "Story 3.1: in-browser Norwegian embedding spike",
+  "scripts": {
+    "fetch-models": "./scripts/fetch-models.sh",
+    "build": "esbuild src/main.js --bundle --format=esm --outfile=dist/spike.js",
+    "serve": "node harness/server.mjs --isolated",
+    "spike": "node harness/run-spike.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "xlsx": "0.18.5"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0"
+  },
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embedding spike</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+    fieldset { display: grid; gap: .5rem; border: 1px solid #ccc; padding: 1rem; }
+    progress { width: 100%; }
+    pre { background: #f4f4f4; padding: 1rem; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Embedding spike (story 3.1)</h1>
+  <p>Everything on this page runs in your browser. The file you pick is read in memory and is never uploaded.</p>
+  <fieldset>
+    <label>Interview file (.xlsx) <input id="file" type="file" accept=".xlsx"></label>
+    <button id="test-file" type="button">Use the synthetic test file</button>
+    <label>Model <select id="model"></select></label>
+    <label>Unit <select id="unit"></select></label>
+    <button id="run" type="button">Embed</button>
+    <progress id="progress" value="0"></progress>
+    <small id="threads"></small>
+  </fieldset>
+  <pre id="log"></pre>
+  <script type="module" src="dist/spike.js"></script>
+</body>
+</html>

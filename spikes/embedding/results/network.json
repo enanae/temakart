@@ -1,0 +1,23 @@
+{
+  "totalRequests": 46,
+  "nonLocalRequestsBlocked": [],
+  "requestsWithABody": [],
+  "methods": [
+    "GET"
+  ],
+  "distinctLocalPaths": [
+    "GET /",
+    "GET /dist/spike.js",
+    "GET /models/multilingual-e5-small/config.json",
+    "GET /models/multilingual-e5-small/onnx/model_quantized.onnx",
+    "GET /models/multilingual-e5-small/tokenizer.json",
+    "GET /models/multilingual-e5-small/tokenizer_config.json",
+    "GET /models/paraphrase-multilingual-MiniLM-L12-v2/config.json",
+    "GET /models/paraphrase-multilingual-MiniLM-L12-v2/onnx/model_quantized.onnx",
+    "GET /models/paraphrase-multilingual-MiniLM-L12-v2/tokenizer.json",
+    "GET /models/paraphrase-multilingual-MiniLM-L12-v2/tokenizer_config.json",
+    "GET /ort/ort-wasm-simd-threaded.asyncify.mjs",
+    "GET /ort/ort-wasm-simd-threaded.asyncify.wasm",
+    "GET /test-data/studentintervjuer_tverrfaglighet.xlsx"
+  ]
+}
