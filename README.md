@@ -34,5 +34,7 @@ The full backlog lives in the project's Sprint 1 backlog document.
 
 ## Status
 
-Nothing is built yet. No tech stack has been chosen; the embedding spike (3.1)
-will inform that choice.
+Nothing user-facing is built yet. The embedding spike (3.1) is in
+[`spikes/embedding/`](spikes/embedding/README.md): it recommends running
+`paraphrase-multilingual-MiniLM-L12-v2` in the browser with transformers.js,
+with the paragraph as the default unit.

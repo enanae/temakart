@@ -1,0 +1,101 @@
+{
+ "about": "Hand-written probes for story 3.1. Each has an anchor sentence in bokmål; a paraphrase that means the same but uses different words and is written in nynorsk or dialect; the same paraphrase in bokmål (paraphrase_bokmal), to separate the effect of other words from the effect of the written form; and a trap that shares words with the anchor but means something else. A model passes when the paraphrase is closer to the anchor than the trap is. Made up for testing; not real interview data.",
+ "triples": [
+  {
+   "theme": "T1",
+   "form": "nynorsk",
+   "anchor": "Vi brukte mye tid på å forstå hva de andre faggruppene mente med begrepene sine.",
+   "paraphrase": "Det gjekk med fleire veker berre til å finne ut kva orda betydde for dei andre.",
+   "trap": "Vi brukte mye tid på å lære begrepene i vårt eget fag i første semester.",
+   "paraphrase_bokmal": "Det gikk med flere uker bare til å finne ut hva ordene betydde for de andre."
+  },
+  {
+   "theme": "T1",
+   "form": "nynorsk",
+   "anchor": "Vi snakket forbi hverandre fordi vi brukte de samme ordene om forskjellige ting.",
+   "paraphrase": "Når eg sa «modell», meinte eg noko heilt anna enn det økonomane meinte.",
+   "trap": "Vi snakket sammen hver uke, og vi brukte de samme verktøyene.",
+   "paraphrase_bokmal": "Når jeg sa «modell», mente jeg noe helt annet enn det økonomene mente."
+  },
+  {
+   "theme": "T2",
+   "form": "dialekt (trøndersk)",
+   "anchor": "To av oss gjorde nesten hele jobben, mens resten nesten ikke bidro.",
+   "paraphrase": "Æ og ho ene satt med alt arbeidet, dæm andre bare hang med.",
+   "trap": "To av oss hadde ansvar for presentasjonen, resten skrev rapporten, og det fungerte fint.",
+   "paraphrase_bokmal": "Jeg og hun ene satt med alt arbeidet, de andre bare hang med."
+  },
+  {
+   "theme": "T2",
+   "form": "dialekt (nordnorsk)",
+   "anchor": "Det var urettferdig at alle fikk samme karakter selv om innsatsen var veldig ulik.",
+   "paraphrase": "Han som ikkje gjorde nokka fikk akkurat samme karakter som mæ, det e jo heilt feil.",
+   "trap": "Alle fikk samme informasjon om eksamen, og det var veldig ryddig.",
+   "paraphrase_bokmal": "Han som ikke gjorde noe fikk akkurat samme karakter som meg, det er jo helt feil."
+  },
+  {
+   "theme": "T3",
+   "form": "nynorsk",
+   "anchor": "Vi visste ikke hvilke kriterier oppgaven skulle vurderes etter.",
+   "paraphrase": "Ingen kunne fortelje oss kva som skulle til for å få ein god karakter.",
+   "trap": "Kriteriene for oppgaven var tydelige og ble forklart godt i første forelesning.",
+   "paraphrase_bokmal": "Ingen kunne fortelle oss hva som skulle til for å få en god karakter."
+  },
+  {
+   "theme": "T4.1",
+   "form": "dialekt (nordnorsk)",
+   "anchor": "Jeg har lært å se problemer fra flere sider enn bare mitt eget fag.",
+   "paraphrase": "Æ har fått et heilt nytt blikk på ting, æ tenke ikkje som en rein ingeniør lenger.",
+   "trap": "Jeg har lært mye om problemløsning i mitt eget fag.",
+   "paraphrase_bokmal": "Jeg har fått et helt nytt blikk på ting, jeg tenker ikke som en ren ingeniør lenger."
+  },
+  {
+   "theme": "T4.2",
+   "form": "nynorsk",
+   "anchor": "Samarbeidet med folk fra andre fag har gjort meg flinkere til å lytte og ta hensyn.",
+   "paraphrase": "Eg har blitt mykje betre på å jobbe saman med folk som tenkjer annleis enn meg.",
+   "trap": "Jeg liker best å jobbe alene, så samarbeid med folk fra andre fag er ikke noe for meg.",
+   "paraphrase_bokmal": "Jeg har blitt mye bedre på å jobbe sammen med folk som tenker annerledes enn meg."
+  },
+  {
+   "theme": "T4.3",
+   "form": "dialekt (trøndersk)",
+   "anchor": "Det beste var at vi jobbet med et ekte problem for en bedrift.",
+   "paraphrase": "Det va kjekt å lag nåkka som nån faktisk sku bruk ute i arbeidslivet.",
+   "trap": "Bedriften jeg jobber deltid i har ingenting med studiet å gjøre, men det er det beste med uka.",
+   "paraphrase_bokmal": "Det var kjekt å lage noe som noen faktisk skulle bruke ute i arbeidslivet."
+  },
+  {
+   "theme": "T5",
+   "form": "nynorsk",
+   "anchor": "Tverrfaglighet virker mest som et moteord som ser fint ut i studieplanen.",
+   "paraphrase": "Eg trur dei berre skriv tverrfagleg for at det skal sjå bra ut utad, i praksis skjer det lite.",
+   "trap": "Studieplanen ser fin ut og er lett å lese.",
+   "paraphrase_bokmal": "Jeg tror de bare skriver tverrfaglig for at det skal se bra ut utad, i praksis skjer det lite."
+  },
+  {
+   "theme": "T6",
+   "form": "dialekt (nordnorsk)",
+   "anchor": "Jeg er redd for at jeg ikke blir god nok i mitt eget fag når så mye tid går til andre fag.",
+   "paraphrase": "Æ e bekymra for at æ blir litt halvgod i alt og ikkje ordentlig flink i nokka.",
+   "trap": "Jeg er god i mitt eget fag og har fått gode karakterer i andre fag også.",
+   "paraphrase_bokmal": "Jeg er bekymret for at jeg blir litt halvgod i alt og ikke ordentlig flink i noe."
+  },
+  {
+   "theme": "T7",
+   "form": "nynorsk",
+   "anchor": "Timeplanene våre passet ikke sammen, så det var nesten umulig å finne tid til å møtes.",
+   "paraphrase": "Vi hadde forelesingar på kvar vår campus, så vi fekk aldri samla gruppa.",
+   "trap": "Timeplanen var lagt ut tidlig, så det var lett å finne tid til å lese.",
+   "paraphrase_bokmal": "Vi hadde forelesninger på hver vår campus, så vi fikk aldri samlet gruppa."
+  },
+  {
+   "theme": "T8",
+   "form": "dialekt (trøndersk)",
+   "anchor": "Noen fag ble sett på som viktigere enn andre i gruppa.",
+   "paraphrase": "Dæm fra medisin oppførte sæ som om dæm visste best, og vi andre ble ikkje hørt.",
+   "trap": "Alle fagene i gruppa ble sett på som like viktige for resultatet.",
+   "paraphrase_bokmal": "De fra medisin oppførte seg som om de visste best, og vi andre ble ikke hørt."
+  }
+ ]
+}

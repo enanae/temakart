@@ -1,0 +1,112 @@
+[
+  {
+    "theme": "T1",
+    "style": "name",
+    "text": "Fagspråk som kolliderer"
+  },
+  {
+    "theme": "T1",
+    "style": "description",
+    "text": "Fagspråk som kolliderer. Fagene bruker ulike begreper og ulikt fagspråk. Studentene snakker forbi hverandre og bruker mye tid på å forstå hva de andre mener."
+  },
+  {
+    "theme": "T2",
+    "style": "name",
+    "text": "Skjev arbeidsfordeling og gruppekonflikter"
+  },
+  {
+    "theme": "T2",
+    "style": "description",
+    "text": "Skjev arbeidsfordeling og gruppekonflikter. Samarbeidet i de tverrfaglige gruppene er ujevnt: noen gjør mest, noen faller av, og det blir konflikter som er vanskelige å ta opp."
+  },
+  {
+    "theme": "T3",
+    "style": "name",
+    "text": "Uklar vurdering"
+  },
+  {
+    "theme": "T3",
+    "style": "description",
+    "text": "Uklar vurdering. Studentene vet ikke hvem som vurderer, etter hvilke kriterier, eller hvilken fagtradisjon oppgaven skal følge. Veiledere fra ulike fag gir ulike beskjeder."
+  },
+  {
+    "theme": "T4",
+    "style": "name",
+    "text": "Gevinster ved tverrfaglighet"
+  },
+  {
+    "theme": "T4",
+    "style": "description",
+    "text": "Gevinster ved tverrfaglighet. Overtema. Summen av undertemaene under (et intervju kan ha flere)."
+  },
+  {
+    "theme": "T4.1",
+    "style": "name",
+    "text": "Gevinst: nye perspektiver og personlig vekst"
+  },
+  {
+    "theme": "T4.1",
+    "style": "description",
+    "text": "Gevinst: nye perspektiver og personlig vekst. Studenten ser verdien i det som skjer inni en selv: nye perspektiver, mer selvinnsikt og et nytt blikk på eget fag."
+  },
+  {
+    "theme": "T4.2",
+    "style": "name",
+    "text": "Gevinst: lærer å samarbeide"
+  },
+  {
+    "theme": "T4.2",
+    "style": "description",
+    "text": "Gevinst: lærer å samarbeide. Studenten ser verdien i å lære å samarbeide med folk med annen bakgrunn, som forberedelse til team i arbeidslivet."
+  },
+  {
+    "theme": "T4.3",
+    "style": "name",
+    "text": "Gevinst: praktisk anvendelse og ekte problemer"
+  },
+  {
+    "theme": "T4.3",
+    "style": "description",
+    "text": "Gevinst: praktisk anvendelse og ekte problemer. Studenten ser verdien i å bruke kunnskapen på konkrete, virkelige problemer og lage løsninger som faktisk brukes."
+  },
+  {
+    "theme": "T5",
+    "style": "name",
+    "text": "Tverrfaglighet som pynt"
+  },
+  {
+    "theme": "T5",
+    "style": "description",
+    "text": "Tverrfaglighet som pynt. Det tverrfaglige oppleves som påklistret eller overfladisk: noe ledelsen har bestemt, uten ekte samarbeid mellom fagene."
+  },
+  {
+    "theme": "T6",
+    "style": "name",
+    "text": "Uro for egen faglig identitet"
+  },
+  {
+    "theme": "T6",
+    "style": "description",
+    "text": "Uro for egen faglig identitet. Studenten er redd for å bli generalist uten dybde, og usikker på hva hen egentlig er utdannet som."
+  },
+  {
+    "theme": "T7",
+    "style": "name",
+    "text": "Praktiske hindringer"
+  },
+  {
+    "theme": "T7",
+    "style": "description",
+    "text": "Praktiske hindringer. Timeplaner, campus, semesterstruktur og systemer passer ikke sammen på tvers av fakulteter, og det gjør samarbeidet tungvint."
+  },
+  {
+    "theme": "T8",
+    "style": "name",
+    "text": "Status og hierarki mellom fag"
+  },
+  {
+    "theme": "T8",
+    "style": "description",
+    "text": "Status og hierarki mellom fag. Noen fag får mer makt og blir tatt mer på alvor enn andre i de tverrfaglige gruppene."
+  }
+]
