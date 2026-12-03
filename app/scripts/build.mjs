@@ -84,7 +84,11 @@ function buildStatic() {
 }
 
 const bundleOptions = {
-  entryPoints: { app: path.join(APP, 'src/main.js'), 'app-styles': path.join(APP, 'src/styles.css') },
+  entryPoints: {
+    app: path.join(APP, 'src/main.js'),
+    'model-worker': path.join(APP, 'src/embed/modelWorker.js'),
+    'app-styles': path.join(APP, 'src/styles.css'),
+  },
   outdir: DIST,
   bundle: true,
   format: 'esm',
