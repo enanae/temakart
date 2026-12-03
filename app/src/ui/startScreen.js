@@ -10,15 +10,16 @@ const TABLE_NAME = 'Made-up survey table (test data)';
 
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-const WHERE = 'Your themes are kept in this browser only. Another browser or device starts empty.';
-const WHAT = 'What is kept: theme names, which answers are in each theme, which answers you have read, and the file’s name. Never the interview text.';
+const WHERE = 'Your themes and codes are kept in this browser only. Another browser or device starts empty.';
+const WHAT = 'What is kept: your theme names and codes, which answers they are on, which answers you have read, what you wrote you expect to find, the project history, and the file’s name. Never the interview text.';
 
 // One saved file, with a way to remove it. Asking first happens in place.
 function savedItem(s, confirming) {
-  const about = `<b>${esc(s.fileName)}</b>: ${plural(s.themes, 'theme')}, ${plural(s.read, 'paragraph')} read, last opened ${when(s.savedAt)}`;
+  const progress = s.coding ? `${plural(s.codes, 'code')}, ${plural(s.answersRead, 'answer')} read` : `${plural(s.themes, 'theme')}, ${plural(s.read, 'paragraph')} read`;
+  const about = `<b>${esc(s.fileName)}</b>: ${progress}, last opened ${when(s.savedAt)}`;
   if (confirming) {
     return `<li class="confirm">${about}
-      <p>Remove the themes and reading progress for <b>${esc(s.fileName)}</b> from this browser? This cannot be undone. Your file itself is not changed.</p>
+      <p>Remove the saved work for <b>${esc(s.fileName)}</b> from this browser? This cannot be undone. Your file itself is not changed.</p>
       <div class="nav"><button class="btn" data-remove="${esc(s.key)}" data-focus="remove">Remove</button><button class="btn ghost" data-keep="${esc(s.key)}" data-focus="keep">Keep it</button></div></li>`;
   }
   return `<li>${about} <button class="btn ghost small" data-ask="${esc(s.key)}">Remove from this browser</button></li>`;

@@ -1,0 +1,155 @@
+// Read and code: one whole answer at a time, without the student's group
+// and without the computer's suggestions, given the reader's own codes.
+// Keys: J next most different (shown on the button, as in the mockup),
+// K next in file order, B back.
+// The move buttons sit at the top of the answer, so they stay in place
+// whatever the answer's length; on a phone they sit in a bar at the bottom.
+import { $, $$, esc } from '../dom.js';
+import { plural } from '../plural.js';
+import { closenessLabel } from '../../core/closeness.js';
+import { varietyWords } from '../../core/variety.js';
+
+const KEYS = { j: 'mostDifferent', k: 'nextInOrder', b: 'back' };
+const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
+
+// "advantages" -> "Advantages"; ordinary files say "Question 3".
+function promptName(ws, question) {
+  const name = ws.corpus.questionName(question);
+  return name ? name.charAt(0).toLocaleUpperCase() + name.slice(1) : '';
+}
+
+function metaLine(ws) {
+  const hidden = ws.hidden.length ? ` · ${ws.hidden.map((h) => h.toLocaleLowerCase()).join(' and ')} hidden while you code` : '';
+  return `${esc(ws.studentName(ws.current))}${esc(hidden)}`;
+}
+
+function codeChips(ws) {
+  const codes = ws.project.codes.codesOf(ws.answer(ws.current).id);
+  if (!codes.length) return '<span class="small">No codes yet.</span>';
+  return codes.map((code, k) => `<button class="code" data-remove="${k}" data-focus="code-${k}" aria-label="Remove the code ${esc(code)}">${esc(code)} <span class="x" aria-hidden="true">×</span></button>`).join('');
+}
+
+function otherAnswers(ws) {
+  return ws.otherAnswers(ws.current).map((j) => {
+    const other = ws.answer(j);
+    const label = ws.corpus.questionPrefix ? `Same person, ${ws.corpus.questionName(other.question)}` : `Same student's ${ws.corpus.questionName(other.question)}`;
+    return `<div class="other"><span class="prompt">${esc(label)}</span><p>${esc(other.text)}</p></div>`;
+  }).join('');
+}
+
+function yourCodes(ws) {
+  const counts = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
+  const rows = counts.map(({ code, students }) => `<div class="mineRow"><span class="code">${esc(code)}</span><span class="small">${plural(students, 'student')}</span></div>`).join('');
+  return `<div class="sideHead"><h2>Your codes</h2><span class="small">${plural(counts.length, 'code')}, by students</span></div>
+    <div class="mine">${rows || '<p class="small">Codes you add show here, with how many students have each.</p>'}</div>`;
+}
+
+function varietyBar(ws) {
+  if (!ws.hasMeaning) {
+    return `<div class="variety"><span class="small"><b>Variety seen</b> · shown once the computer has read the answers</span>${ws.meaningStatus.slot()}</div>`;
+  }
+  const likeSeen = ws.variety.likeSeen();
+  const words = varietyWords(likeSeen, ws.project.readAnswers.size);
+  // The bar shows how much of the range looks familiar, never a score.
+  return `<div class="variety"><span class="small"><b>Variety seen</b> · ${esc(words)}</span>
+    <div class="bar" aria-hidden="true"><i style="width:${Math.round(likeSeen * 100)}%"></i></div></div>`;
+}
+
+const SEAL_ICON = '<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="3"/><path d="M6 14l18 13 18-13"/><circle cx="24" cy="27" r="5" fill="var(--hl1)"/></svg>';
+
+function similarBox(ws) {
+  if (!ws.hasMeaning) {
+    return `<div class="seal">${SEAL_ICON}<h2>Similar answers are sealed</h2>
+      <p class="small">They can be opened once the computer has read the answers.</p></div>`;
+  }
+  const list = ws.similarTo(ws.current);
+  if (!ws.similarVisible) {
+    return `<div class="seal">${SEAL_ICON}<h2>Similar answers are sealed</h2>
+      <p class="small">Inside: the ${plural(list.length, 'answer')} from other students closest in meaning to this one. Many researchers read alone first, so their own view forms before the computer's. Opening is always allowed and is written in the project history.</p>
+      <div class="nav"><button class="btn ghost small" id="openHere" data-focus="openHere">Open for this answer</button><button class="btn ghost small" id="openForGood" data-focus="openForGood">Open for good</button></div></div>`;
+  }
+  const cards = list.map(([j, similarity], k) => `<button class="card plain" data-go="${j}" data-focus="similar-${k}">
+      <span class="t">${esc(ws.answer(j).text)}</span><small>${closenessLabel(similarity)} · ${esc(ws.studentName(j))}</small></button>`).join('');
+  const seal = ws.project.similarOpen
+    ? '<button class="btn ghost small" id="sealAgain" data-focus="sealAgain">Seal again</button>'
+    : '<span class="small">Sealed again when you move on.</span>';
+  return `<div class="similarOpen"><div class="sideHead"><h2>Similar answers</h2>${seal}</div><div class="cards">${cards}</div></div>`;
+}
+
+export function renderReadCodeTab(body, ws) {
+  const answer = ws.answer(ws.current);
+  const prompt = promptName(ws, answer.question);
+  const names = ws.project.codes.names();
+  body.innerHTML = `<div class="read2">
+    <div class="answer">
+      <div class="nav moveBar">
+        <button class="btn ghost" id="back" data-focus="back" aria-keyshortcuts="B" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span> Back</button>
+        <button class="btn" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="J" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Next most different ${key('J')}</button>
+        <button class="btn ghost" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="K">Next in file order</button>
+      </div>
+      ${ws.hasMeaning ? '' : '<p class="small srOnly" id="differentWait">Ready once the computer has read the answers.</p>'}
+      <div class="meta">${metaLine(ws)}</div>
+      ${prompt ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
+      <p class="quote" tabindex="-1" data-focus="quote">${esc(answer.text)}</p>
+      <div>
+        <div class="small label" id="codesLabel">Codes for this answer</div>
+        <div class="codes" id="answerCodes" aria-labelledby="codesLabel">${codeChips(ws)}</div>
+      </div>
+      <form class="newTheme" id="newCode">
+        <input class="field" id="codeName" data-focus="codeName" list="codeList" placeholder="Add a code, in your own words" aria-label="New code" aria-describedby="codeError" autocomplete="off">
+        <datalist id="codeList">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+        <button class="btn ghost" type="submit" data-focus="codeName">Add code</button>
+        <p class="formError" id="codeError" role="alert"></p>
+      </form>
+      ${otherAnswers(ws)}
+    </div>
+    <div class="side" id="side">
+      ${yourCodes(ws)}
+      ${varietyBar(ws)}
+      ${similarBox(ws)}
+    </div>
+  </div>`;
+  wire(body, ws);
+}
+
+function wire(body, ws) {
+  const actions = {
+    back: () => ws.back(),
+    mostDifferent: () => ws.goMostDifferent(),
+    nextInOrder: () => ws.goNextInFileOrder(),
+  };
+  for (const [id, act] of Object.entries(actions)) $(`#${id}`, body).onclick = act;
+
+  const field = $('#codeName', body);
+  $('#newCode', body).onsubmit = (event) => {
+    event.preventDefault();
+    try {
+      const { code, added } = ws.addCode(field.value);
+      ws.say(added ? `Code “${code}” added.` : `This answer already has “${code}”.`);
+      if (!added) { $('#codeError', body).textContent = `This answer already has “${code}”.`; field.focus(); }
+    } catch (error) {
+      $('#codeError', body).textContent = error.message;
+      field.focus();
+    }
+  };
+  field.oninput = () => { $('#codeError', body).textContent = ''; };
+  // Esc leaves the field, so the move keys work again.
+  field.onkeydown = (event) => { if (event.key === 'Escape') field.blur(); };
+
+  const codes = ws.project.codes.codesOf(ws.answer(ws.current).id);
+  for (const chip of $$('[data-remove]', body)) chip.onclick = () => ws.removeCode(codes[Number(chip.dataset.remove)]);
+  for (const card of $$('[data-go]', body)) card.onclick = () => ws.go(Number(card.dataset.go));
+  $('#openHere', body)?.addEventListener('click', () => ws.openSimilarHere());
+  $('#openForGood', body)?.addEventListener('click', () => ws.openSimilarForGood());
+  $('#sealAgain', body)?.addEventListener('click', () => ws.sealSimilar());
+
+  document.onkeydown = (event) => {
+    if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
+    const action = KEYS[event.key.toLowerCase()];
+    if (!action) return;
+    event.preventDefault();
+    const button = $(`#${action}`, body);
+    if (!button.disabled) button.focus({ preventScroll: true });
+    actions[action]();
+  };
+}

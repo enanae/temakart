@@ -73,6 +73,13 @@ try {
   await shot('2-columns');
   const started = Date.now();
   await page.click('#go');
+
+  // Asked once per project: when should the computer help? Neither is picked.
+  await page.waitForSelector('.helpChoice');
+  check(await page.isDisabled('#start'), 'when the computer helps: nothing is picked in advance');
+  await shot('2b-help');
+  await page.click(".opt[data-help=\"while\"] h2");
+  await page.click('#start');
   await page.waitForSelector('.mosaic i.on', { timeout: 120000 });
   await shot('3-reading');
   await page.click('#startNow');
@@ -198,6 +205,62 @@ try {
   await page.click('[data-ask]');
   await page.click('[data-remove]');
   check((await page.locator('.saved').count()) === 0 && (await page.textContent('#removed')).includes('Removed'), 'saved work can be removed from this browser');
+
+  // Code first: the made-up survey table, "After I have coded".
+  await page.click('#tryTable');
+  await page.waitForSelector('#sheet');
+  await page.click('#go');
+  await page.waitForSelector('.helpChoice');
+  await page.click(".opt[data-help=\"after\"] h2");
+  await page.fill('#expectation', 'HF snakker om personlig utvikling.');
+  await page.click('#start');
+  await page.waitForSelector('.read2 .quote', { timeout: 10000 });
+  check(true, 'after I have coded: reading starts at once, without waiting for the model');
+  const meta = await page.textContent('.read2 .meta');
+  check(/^Student \d{3} · faculty and year hidden while you code$/.test(meta), `groups are hidden while coding (${meta})`);
+  check(!/HF|SV|MN|year/.test(await page.textContent('.read2 .answer .quote')), 'the answer shows no group');
+  check((await page.locator('.read2 .other').count()) === 1, "the same student's other answer sits under the answer");
+  await page.fill('#codeName', 'nytt blikk');
+  await page.press('#codeName', 'Enter');
+  await page.fill('#codeName', 'tid');
+  await page.press('#codeName', 'Enter');
+  check((await page.locator('#answerCodes .code').count()) === 2, 'an answer can have several codes');
+  check(await page.evaluate(() => document.activeElement?.id) === 'codeName', 'focus stays in the code field after adding');
+  check((await page.textContent('.mine')).includes('1 student'), 'your codes are counted by students');
+  await page.press('#codeName', 'Escape');
+  await page.keyboard.press('k');
+  check(await page.evaluate(() => document.activeElement?.id) === 'nextInOrder', 'K moves to the next answer in file order');
+  check(await stays('#nextInOrder', 5) <= 1, 'Next in file order stays in place over 5 presses');
+  await page.fill('#codeName', 'ny');
+  check((await page.locator('#codeList option[value="nytt blikk"]').count()) === 1, 'existing codes are offered while typing');
+  await page.fill('#codeName', '');
+  await shot('8-code');
+  await page.waitForSelector('#mostDifferent:not([disabled])', { timeout: 300000 });
+  check(true, 'Next most different comes alive once the computer has read the answers');
+  check(/Variety seen · /.test(await page.textContent('.variety')) && !/\d/.test(await page.textContent('.variety')), 'variety seen is words, not a number');
+  await page.click('#mostDifferent');
+  check(await stays('#mostDifferent', 5) <= 1, 'Next most different stays in place over 5 presses');
+  check((await page.locator('.seal').count()) === 1, 'similar answers start sealed');
+  await page.click('#openHere');
+  check((await page.locator('.similarOpen .card').count()) === 5, 'opening shows five similar answers for this answer');
+  await page.click('#nextInOrder');
+  check((await page.locator('.seal').count()) === 1, 'the seal closes again on the next answer');
+  await page.click('#historyToggle');
+  const historyText = await page.textContent('#projectHistory');
+  for (const line of ['Chose when the computer helps: After I have coded', 'Wrote down what I expect to find', 'Made the code “nytt blikk”', 'Opened similar answers for student']) {
+    check(historyText.includes(line), `project history: ${line}`);
+  }
+  await shot('9-history');
+  await page.click('#helpSwitch');
+  await page.click('#switchYes');
+  await page.waitForSelector('.read .quote');
+  const switched = await page.textContent("#helpSwitch");
+  check(switched.includes("while I read"), `the help can be switched from the workspace (${switched})`);
+  await page.reload();
+  await page.click('#tryTable');
+  await page.click('#go');
+  await page.waitForSelector('.read .quote, .read2 .quote', { timeout: 300000 });
+  check((await page.locator('.helpChoice').count()) === 0, 'the help question is asked once per project');
 
   // A newer version on the website: the page offers to reload.
   await page.route('**/version.json', (route) => route.fulfill({ contentType: 'application/json', body: '{"id":"newer00","date":"2026-12-31"}' }));

@@ -1,0 +1,49 @@
+// The code-first way of working reads whole answers, not paragraphs: one
+// answer is what a student wrote in one box. These helpers build answers
+// from the paragraph units and give them blind student numbers.
+import { dot } from './neighbours.js';
+
+// units: paragraph units in file order. Returns answers in file order:
+// [{ id, personId, question, background, text, unitIndexes }].
+export function answersFromUnits(units) {
+  const byId = new Map();
+  units.forEach((unit, i) => {
+    if (!byId.has(unit.answerId)) {
+      byId.set(unit.answerId, { id: unit.answerId, personId: unit.personId, question: unit.question, background: unit.background, paragraphs: [], unitIndexes: [] });
+    }
+    const answer = byId.get(unit.answerId);
+    answer.paragraphs.push(unit.text);
+    answer.unitIndexes.push(i);
+  });
+  return [...byId.values()].map(({ paragraphs, ...answer }) => ({ ...answer, text: paragraphs.join('\n\n') }));
+}
+
+// One vector per answer: the mean of its paragraphs' vectors, made unit
+// length again, so the dot product stays the cosine.
+export function answerVectors(answers, unitVectors) {
+  return answers.map((answer) => {
+    const sum = new Float32Array(unitVectors[answer.unitIndexes[0]].length);
+    for (const i of answer.unitIndexes) unitVectors[i].forEach((v, d) => { sum[d] += v; });
+    const length = Math.sqrt(dot(sum, sum)) || 1;
+    return sum.map((v) => v / length);
+  });
+}
+
+// FNV-1a, a small stable hash: the same id always gets the same number.
+function hash(text) {
+  let h = 0x811c9dc5;
+  for (const char of text) {
+    h ^= char.codePointAt(0);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h;
+}
+
+// Numbers 001, 002 ... that say nothing about a student's group or place in
+// the file, so faculty and year stay hidden while coding. Stable between
+// visits, because the order comes from a hash of each student's id.
+export function blindNumbers(personIds) {
+  const people = [...new Set(personIds)].sort((a, b) => hash(a) - hash(b) || a.localeCompare(b));
+  const digits = Math.max(3, String(people.length).length);
+  return new Map(people.map((id, k) => [id, String(k + 1).padStart(digits, '0')]));
+}

@@ -1,0 +1,250 @@
+// The working screen for "After I have coded": the researcher reads whole
+// answers and codes them on her own first. Faculty and year stay hidden,
+// similar answers are sealed until she opens them, and every decision goes
+// to the project history. Saves after every change, like the themes do.
+//
+// Every change re-draws the tab, so the workspace puts focus back on the
+// control that had it and tells screen readers what happened.
+import { $, $$ } from '../dom.js';
+import { saveSession } from '../../core/session.js';
+import { answersFromUnits, answerVectors, blindNumbers } from '../../core/answers.js';
+import { VarietyTracker } from '../../core/variety.js';
+import { dot } from '../../core/neighbours.js';
+import { MeaningStatus } from '../meaningStatus.js';
+import { projectButtonsHtml, projectPanelsHtml, wireProjectBar } from '../projectBar.js';
+import { renderReadCodeTab } from './readCodeTab.js';
+
+const TABS = [
+  ['code', 'Read and code', renderReadCodeTab],
+];
+const SIMILAR_SHOWN = 5;
+
+export class CodingWorkspace {
+  // session: from loadSession; its project holds codes and history.
+  // shown: the group columns (hidden here, named in the meta line).
+  constructor(container, { corpus, session, key, fileName, shown, onNewFile, onSwitchHelp }) {
+    this.container = container;
+    this.corpus = corpus;
+    this.session = session;
+    this.project = session.project;
+    this.key = key;
+    this.fileName = fileName;
+    this.hidden = shown;
+    this.onNewFile = onNewFile;
+    this.onSwitchHelp = onSwitchHelp;
+    this.answers = answersFromUnits(corpus.units);
+    this.indexById = new Map(this.answers.map((a, i) => [a.id, i]));
+    this.numbers = blindNumbers(this.answers.map((a) => a.personId));
+    this.meaningStatus = new MeaningStatus(container);
+    this.variety = null;
+    this.vectors = null;
+    if (corpus.hasMeaning) this.useMeaning();
+    this.current = this.indexById.get(this.project.currentAnswer) ?? this.nextInFileOrder(-1) ?? 0;
+    this.trail = []; // answers visited, for Back
+    this.tab = 'code';
+    this.openedHere = null; // the answer whose similar answers are open just now
+    this.markRead(this.current);
+    this.mount();
+    this.announce();
+  }
+
+  // ---- the model's part ----
+  useMeaning() {
+    this.vectors = answerVectors(this.answers, this.corpus.vectors);
+    const read = [...this.project.readAnswers].map((id) => this.indexById.get(id)).filter((i) => i !== undefined);
+    this.variety = new VarietyTracker(this.vectors, read);
+  }
+
+  get hasMeaning() { return this.variety !== null; }
+
+  // Called by main.js when the model has read every paragraph.
+  meaningReady() {
+    this.useMeaning();
+    this.render();
+    this.say('Next most different is ready.');
+  }
+
+  // The closest answers from other students, best first: [[index, similarity]].
+  similarTo(i) {
+    if (!this.hasMeaning) return [];
+    const own = this.answers[i].personId;
+    return this.answers
+      .map((a, j) => [j, a.personId === own ? -Infinity : dot(this.vectors[i], this.vectors[j])])
+      .filter(([, s]) => s > -Infinity)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, SIMILAR_SHOWN);
+  }
+
+  // ---- screen ----
+  mount() {
+    this.container.innerHTML = `<section class="work coding">
+      <div class="tabs" role="tablist">
+        ${TABS.map(([id, label]) => `<button class="tab" role="tab" data-tab="${id}" data-focus="tab-${id}">${label}</button>`).join('')}
+      </div>
+      <div class="workInfo">
+        <span class="progress" id="progress"></span>
+        ${projectButtonsHtml(this.project)}
+        <button class="btn ghost small" id="newFile">Load another file</button>
+      </div>
+      <div class="projectPanels">${projectPanelsHtml()}</div>
+      <div id="tabBody"></div>
+      <p class="srOnly" id="announce" aria-live="polite"></p>
+    </section>`;
+    for (const button of $$('.tab', this.container)) button.onclick = () => { this.tab = button.dataset.tab; this.render(); };
+    $('#newFile', this.container).onclick = this.onNewFile;
+    this.projectBar = wireProjectBar(this.container, { project: this.project, onSwitch: this.onSwitchHelp });
+    this.render();
+  }
+
+  render() {
+    const focusKey = this.takeFocusRequest() ?? document.activeElement?.closest?.('#tabBody [data-focus]')?.dataset.focus;
+    for (const button of $$('.tab', this.container)) button.setAttribute('aria-selected', String(button.dataset.tab === this.tab));
+    $('#progress', this.container).textContent = `${this.project.readAnswers.size.toLocaleString('en-GB')} of ${this.answers.length.toLocaleString('en-GB')} read`;
+    const [, , renderTab] = TABS.find(([id]) => id === this.tab);
+    document.onkeydown = null; // each tab sets its own keys
+    renderTab($('#tabBody', this.container), this);
+    this.projectBar.refresh();
+    if (focusKey) this.refocus(focusKey);
+  }
+
+  focusNext(key) { this.focusRequest = key; }
+
+  takeFocusRequest() {
+    const key = this.focusRequest;
+    this.focusRequest = null;
+    return key;
+  }
+
+  refocus(key) {
+    let target = $(`#tabBody [data-focus="${key}"]`, this.container);
+    if (!target || target.disabled) target = $('#nextInOrder', this.container);
+    target?.focus({ preventScroll: true });
+  }
+
+  say(text) { $('#announce', this.container).textContent = text; }
+
+  changed() {
+    this.project.currentAnswer = this.answers[this.current].id;
+    saveSession(this.key, {
+      themes: this.session.themes,
+      read: this.session.read,
+      current: this.session.current,
+      project: this.project,
+      about: { fileName: this.fileName, savedAt: Date.now() },
+    });
+    this.render();
+  }
+
+  // ---- answers and students ----
+  answer(i) { return this.answers[i]; }
+
+  studentName(i) { return `Student ${this.numbers.get(this.answers[i].personId)}`; }
+
+  // The same student's other answers, in file order.
+  otherAnswers(i) {
+    const { personId, id } = this.answers[i];
+    return this.answers.map((a, j) => j).filter((j) => this.answers[j].personId === personId && this.answers[j].id !== id);
+  }
+
+  studentOf(answerId) { return this.answers[this.indexById.get(answerId)]?.personId ?? answerId; }
+
+  announce() {
+    const answer = this.answers[this.current];
+    const prompt = answer.question ? `, ${this.corpus.questionName(answer.question).toLowerCase()}` : '';
+    this.say(`Answer from ${this.studentName(this.current).toLowerCase()}${prompt}.`);
+  }
+
+  // ---- moving ----
+  isRead(i) { return this.project.readAnswers.has(this.answers[i].id); }
+
+  markRead(i) {
+    this.project.readAnswers.add(this.answers[i].id);
+    this.variety?.markRead(i);
+  }
+
+  go(i, { remember = true } = {}) {
+    if (remember && i !== this.current) this.trail.push(this.current);
+    this.current = i;
+    this.openedHere = null; // similar answers seal again for the next answer
+    this.markRead(i);
+    this.tab = 'code';
+    this.changed();
+    this.announce();
+    const answerBox = $('.answer', this.container);
+    if (answerBox && answerBox.getBoundingClientRect().top < 0) answerBox.scrollIntoView({ block: 'start' });
+  }
+
+  back() {
+    if (this.trail.length) this.go(this.trail.pop(), { remember: false });
+  }
+
+  // The next answer after `from` in file order, unread ones first.
+  nextInFileOrder(from = this.current) {
+    const n = this.answers.length;
+    for (let k = 1; k <= n; k++) {
+      const i = (from + k) % n;
+      if (!this.project.readAnswers.has(this.answers[i].id)) return i;
+    }
+    return n > 1 ? (from + 1) % n : null;
+  }
+
+  goNextInFileOrder() {
+    const i = this.nextInFileOrder();
+    if (i !== null) this.go(i);
+  }
+
+  goMostDifferent() {
+    if (!this.hasMeaning) {
+      this.say('Next most different is ready when the computer has read the answers.');
+      return;
+    }
+    const i = this.variety.mostDifferent();
+    if (i === null) this.say('Every answer has been read.');
+    else this.go(i);
+  }
+
+  // ---- codes ----
+  addCode(name) {
+    const isNew = !this.project.codes.names().some((n) => n.toLocaleLowerCase() === name.trim().toLocaleLowerCase());
+    const code = this.project.codes.add(this.answers[this.current].id, name);
+    if (code === null) return { code: name.trim(), added: false };
+    if (isNew) this.project.history.add(`Made the code “${code}”`);
+    this.focusNext('codeName');
+    this.changed();
+    return { code, added: true };
+  }
+
+  removeCode(code) {
+    this.project.codes.remove(this.answers[this.current].id, code);
+    const stillUsed = this.project.codes.names().some((n) => n.toLocaleLowerCase() === code.toLocaleLowerCase());
+    if (!stillUsed) this.project.history.add(`Removed the code “${code}”`);
+    this.focusNext('codeName');
+    this.changed();
+    this.say(`Removed “${code}” from this answer.`);
+  }
+
+  // ---- similar answers, sealed until opened ----
+  get similarVisible() { return this.project.similarOpen || this.openedHere === this.current; }
+
+  openSimilarHere() {
+    this.openedHere = this.current;
+    this.project.history.add(`Opened similar answers for ${this.studentName(this.current).toLowerCase()}`);
+    this.focusNext('similar-0');
+    this.changed();
+  }
+
+  openSimilarForGood() {
+    this.project.similarOpen = true;
+    this.project.history.add('Opened similar answers for good');
+    this.focusNext('similar-0');
+    this.changed();
+  }
+
+  sealSimilar() {
+    this.project.similarOpen = false;
+    this.openedHere = null;
+    this.project.history.add('Sealed similar answers again');
+    this.focusNext('openHere');
+    this.changed();
+  }
+}

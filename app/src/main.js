@@ -1,5 +1,6 @@
-// temakart: wires the screens together. Load a file, check its columns,
-// read it with the local model, then read and make themes.
+// temakart: wires the screens together. Load a file, check its columns (or
+// how a table made for people was read), choose when the computer helps,
+// read it with the local model, then read and make themes, or code.
 import { $ } from './ui/dom.js';
 import { NetworkWatch } from './privacy/networkWatch.js';
 import { readSheets } from './file/workbook.js';
@@ -7,7 +8,8 @@ import { toAnswers, questionTexts } from './file/columns.js';
 import { findCrossTab } from './file/crossTab.js';
 import { prepareCorpus, findMeaning, isRemembered } from './core/readFile.js';
 import { fanOut } from './core/fanOut.js';
-import { fileKey, loadSession } from './core/session.js';
+import { fileKey, loadSession, saveSession } from './core/session.js';
+import { HELP } from './core/project.js';
 import { ModelClient, ReadStopped } from './embed/modelClient.js';
 import { mountPrivacyStrip } from './ui/privacyStrip.js';
 import { renderStartScreen } from './ui/startScreen.js';
@@ -15,6 +17,8 @@ import { renderColumnsScreen } from './ui/columnsScreen.js';
 import { renderTableScreen } from './ui/tableScreen.js';
 import { renderReadingScreen } from './ui/readingScreen.js';
 import { Workspace } from './ui/workspace.js';
+import { CodingWorkspace } from './ui/coding/codingWorkspace.js';
+import { renderHelpScreen } from './ui/helpScreen.js';
 import { mountVersion } from './ui/version.js';
 
 const watch = new NetworkWatch();
@@ -87,23 +91,60 @@ function showColumns({ sheets, fileName, key }) {
   });
 }
 
-// Shows the reading screen while the model works. The person can start
-// reading at once ("Start reading now"); the working screen then shows the
-// model's progress where the similar answers will appear.
-async function read({ answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, sessionKey }) {
+// Asks once per project when the computer should help, then reads.
+function read(file) {
+  const session = loadSession(file.sessionKey);
+  if (session.project.chosen) {
+    startReading(file, session);
+    return;
+  }
+  atTop();
+  renderHelpScreen(screen, {
+    groups: file.shown,
+    onChoose: (help, expectation) => {
+      session.project.choose(help, expectation);
+      saveSession(file.sessionKey, { ...session, about: { fileName: file.fileName, savedAt: Date.now() } });
+      startReading(file, session);
+    },
+  });
+}
+
+// "While I read": the reading screen shows the model at work, and the person
+// can start reading at once ("Start reading now"). "After I have coded":
+// reading and coding need no model, so the working screen opens at once.
+// Either way the working screen shows the model's progress where the
+// features that need it will appear.
+async function startReading({ answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, sessionKey }, session) {
   const mine = ++opened;
   atTop();
   const corpus = prepareCorpus({ answers, questionTexts: texts, questionPrefix });
+  const { project } = session;
   let workspace = null;
-  const openWorkspace = () => {
-    if (workspace || mine !== opened) return;
+  let readingScreen = null;
+  const progress = fanOut();
+
+  const mountWorkspace = () => {
+    if (mine !== opened) return;
+    if (workspace) progress.remove(workspace.meaningStatus);
+    if (readingScreen) progress.remove(readingScreen);
     atTop();
-    workspace = new Workspace(screen, { corpus, session: loadSession(sessionKey), key: sessionKey, fileName, shown, onNewFile: showStart });
-    progress.remove(readingScreen);
+    const Kind = project.help === HELP.AFTER ? CodingWorkspace : Workspace;
+    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, onSwitchHelp: switchHelp });
     progress.add(workspace.meaningStatus);
   };
-  const readingScreen = renderReadingScreen(screen, { fileName, onStartNow: openWorkspace });
-  const progress = fanOut(readingScreen);
+  const openWorkspace = () => { if (!workspace) mountWorkspace(); };
+  function switchHelp() {
+    project.switchHelp();
+    saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
+    mountWorkspace();
+    $('#helpSwitch')?.focus();
+  }
+
+  if (project.help === HELP.AFTER) openWorkspace();
+  else {
+    readingScreen = renderReadingScreen(screen, { fileName, onStartNow: openWorkspace });
+    progress.add(readingScreen);
+  }
   progress.units(corpus.units);
 
   // Some failures happen outside our own promises (inside the model

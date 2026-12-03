@@ -118,6 +118,22 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .codes{display:flex;flex-wrap:wrap;gap:6px}
 .code{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--ink);background:#fff;font:600 14px/1 "Figtree",system-ui,sans-serif}
 
+/* when should the computer help */
+.choice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:8px 0 20px;border:0;padding:0}
+.opt{position:relative;display:grid;gap:8px;align-content:start;border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer}
+.opt.on{border:2px solid var(--ink);padding:17px}
+.opt:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.opt h2{display:flex;gap:10px;align-items:center}
+.opt p{margin:0}
+.radio{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--pencil);flex:none}
+.opt.on .radio{border:6px solid var(--ink)}
+.opt ul{margin:0;padding-left:20px;font-size:15px}
+.opt ul li{margin-bottom:4px}
+.expect{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px;max-width:760px}
+.expect textarea{min-height:84px;padding:10px 12px;border:1px solid #c9cacc;border-radius:var(--r);font:16px/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
+.expect textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.startNav{margin-top:20px;align-items:center}
+
 /* reading your file */
 .fence{position:relative;margin-top:30px;border:1.5px solid var(--ink);border-radius:14px;padding:30px 18px 18px}
 .fenceTag{position:absolute;top:-14px;left:18px;background:var(--paper);padding:0 10px;font-weight:700;display:flex;gap:8px;align-items:center}
@@ -136,7 +152,13 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .mosaic i.on{background:var(--ink)}
 
 /* workspace */
-.work{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tabs info" "body body"}
+.work{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tabs info" "panels panels" "body body"}
+.projectPanels{grid-area:panels}
+.projectHistory{border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:20px;display:grid;gap:8px}
+.projectHistory p{margin:0}
+.projectHistory ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;max-height:320px;overflow:auto}
+.projectHistory .why{display:block}
+.switchAsk{margin-top:-8px}
 .tabs{grid-area:tabs;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px}
 .workInfo{grid-area:info;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px}
 #tabBody{grid-area:body}
@@ -201,6 +223,26 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .rejected{display:grid;gap:8px;justify-items:start;margin-top:12px}
 .rejected .list{justify-self:stretch}
 
+/* read and code (after I have coded) */
+.read2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.prompt{display:inline-block;font:600 13px/1.4 "Figtree",system-ui,sans-serif;border:1px solid var(--ink);border-radius:8px;padding:2px 8px}
+.other{border-top:1px solid var(--line);padding-top:12px}
+.other p{margin:4px 0 0;color:var(--soft);font-size:15px}
+button.code{cursor:pointer;color:var(--ink)}
+button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.code .x{color:var(--soft);font-weight:400}
+#codeName::-webkit-calendar-picker-indicator{display:none!important}
+.mine{display:grid;gap:8px}
+.mine p{margin:0}
+.mineRow{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:6px;font-size:15px}
+.variety{display:grid;gap:4px}
+.variety b{color:var(--ink)}
+.variety .bar{height:8px;border-radius:4px;margin:0}
+.variety .bar i{border-radius:4px}
+.seal{border:1px dashed var(--pencil);border-radius:14px;padding:20px;display:grid;gap:10px;justify-items:start}
+.seal p{margin:0}
+.similarOpen{display:grid;gap:10px}
+
 /* grow */
 .picker{margin-bottom:16px}
 .grow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:start}
@@ -216,8 +258,9 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 /* unusual */
 .unusual{max-width:780px}
 
-@media (max-width:860px){.read,.grow,.columnsGrid,.probe{grid-template-columns:minmax(0,1fr)}.answer{position:static}
-  .work{grid-template-columns:minmax(0,1fr);grid-template-areas:"tabs" "body" "info"}
+@media (max-width:860px){.read,.read2,.grow,.columnsGrid,.probe,.choice{grid-template-columns:minmax(0,1fr)}.answer{position:static}
+  .work{grid-template-columns:minmax(0,1fr);grid-template-areas:"tabs" "body" "info" "panels"}
+  .switchAsk{margin-top:12px}
   .workInfo{border-bottom:0;border-top:1px solid var(--line);padding:12px 0 0;margin:24px 0 0;flex-wrap:wrap}}
 /* narrow windows, including a laptop at 200 % zoom: the one-line header */
 @media (max-width:700px){
