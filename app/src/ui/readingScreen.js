@@ -3,6 +3,9 @@
 // the mosaic is one paragraph; it turns dark when the model has read it.
 import { $, esc, formatNumber, formatBytes, LOCK_ICON } from './dom.js';
 
+// After this long, the model start counts as slow and the page says so.
+const SLOW_START_SECONDS = 60;
+
 function step(id, title) {
   return `<li class="step" id="${id}"><span class="mark"></span><span><b>${title}</b><span class="small" id="${id}Note"></span></span></li>`;
 }
@@ -27,6 +30,7 @@ export function renderReadingScreen(container, { fileName }) {
 
   let cells = [];
   let started = 0;
+  let slowTimer = 0;
   const note = (id, text) => { $(`#${id}Note`, container).textContent = text; };
   const state = (id, value) => { $(`#${id}`, container).dataset.state = value; };
   const bar = (fraction) => { $('#bar', container).style.width = `${(fraction * 100).toFixed(1)}%`; };
@@ -42,7 +46,14 @@ export function renderReadingScreen(container, { fileName }) {
       note('stepModel', `${formatBytes(received)} of ${formatBytes(total)}, from the app's own files`);
       bar(received / total);
     },
+    modelStarting() {
+      note('stepModel', 'Downloaded. Starting the model on this computer…');
+      slowTimer = setTimeout(() => {
+        note('stepModel', `Downloaded, but the model has not started after ${SLOW_START_SECONDS} seconds. It usually takes a few seconds. If nothing changes, this browser may not be able to run the model; Chrome, Edge and Firefox can.`);
+      }, SLOW_START_SECONDS * 1000);
+    },
     modelReady() {
+      clearTimeout(slowTimer);
       state('stepModel', 'done');
       state('stepRead', 'active');
       started = performance.now();
@@ -62,6 +73,7 @@ export function renderReadingScreen(container, { fileName }) {
       bar(done / total);
     },
     failed(error) {
+      clearTimeout(slowTimer);
       $('#readError', container).textContent = `Something went wrong: ${error.message}. Nothing was sent anywhere. Try reloading the page.`;
     },
   };

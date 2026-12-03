@@ -40,6 +40,11 @@ async function showColumns(buffer, fileName) {
 async function read({ sheet, mapping, background, shown, fileName, key }) {
   atTop();
   const progress = renderReadingScreen(screen, { fileName });
+  // Some failures happen outside our own promises (inside the model
+  // runtime). Catch them too, so the page never freezes without a word.
+  const stray = (event) => progress.failed(asError(event.reason ?? event.error ?? event.message));
+  window.addEventListener('error', stray);
+  window.addEventListener('unhandledrejection', stray);
   try {
     const corpus = await readFile({
       answers: toAnswers(sheet, mapping, background),
@@ -52,8 +57,16 @@ async function read({ sheet, mapping, background, shown, fileName, key }) {
     new Workspace(screen, { corpus, session: loadSession(sessionKey), key: sessionKey, fileName, shown, onNewFile: showStart });
   } catch (error) {
     console.error(error);
-    progress.failed(error);
+    progress.failed(asError(error));
+  } finally {
+    window.removeEventListener('error', stray);
+    window.removeEventListener('unhandledrejection', stray);
   }
+}
+
+// The runtime sometimes throws plain strings or numbers, not Error objects.
+function asError(value) {
+  return value instanceof Error ? value : new Error(String(value));
 }
 
 mountPrivacyStrip($('#privacy'), watch);

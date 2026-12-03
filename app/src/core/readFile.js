@@ -11,7 +11,10 @@ export async function readFile({ answers, questionTexts, loadModel, embedTexts }
   const units = buildParagraphUnits(answers);
   progress.units(units);
 
-  const model = await loadModel((received, total) => progress.model(received, total));
+  const model = await loadModel(
+    (received, total) => progress.model(received, total),
+    () => progress.modelStarting(),
+  );
   progress.modelReady(model);
 
   const vectors = await embedTexts(model, units.map((u) => u.text), (done, total, batch) => progress.embedded(done, total, batch));

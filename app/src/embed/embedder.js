@@ -35,7 +35,7 @@ class PreloadedFiles {
   async put() {}
 }
 
-function configure(pieces, sizes, runtime) {
+function configure(pieces, sizes, runtime, runtimeLoader) {
   env.allowRemoteModels = false;
   env.allowLocalModels = true;
   env.localModelPath = new URL('model/', document.baseURI).pathname;
@@ -43,7 +43,10 @@ function configure(pieces, sizes, runtime) {
   env.useCustomCache = true;
   env.customCache = new PreloadedFiles(pieces, sizes);
   const wasm = env.backends.onnx.wasm;
-  wasm.wasmPaths = new URL('model/ort/', document.baseURI).href;
+  // Name the runtime's loader exactly, and hand over its binary ourselves.
+  // transformers.js would otherwise choose a runtime by browser and fetch it.
+  env.useWasmCache = false;
+  wasm.wasmPaths = { mjs: new URL(runtimeLoader, document.baseURI).href };
   wasm.wasmBinary = runtime;
   wasm.numThreads = 1; // several threads need special server headers we cannot set
   wasm.proxy = false;
@@ -64,8 +67,9 @@ async function fetchAll(entries, onBytes) {
   return pieces;
 }
 
-// onProgress(receivedBytes, totalBytes) while the model downloads.
-export async function loadModel(onProgress = () => {}) {
+// onProgress(receivedBytes, totalBytes) while the model downloads, then
+// onStarting() once the files are here and the runtime starts the model.
+export async function loadModel(onProgress = () => {}, onStarting = () => {}) {
   const manifest = await (await fetch(MANIFEST)).json();
   const entries = { ...manifest.files, runtime: manifest.runtime };
   const total = Object.values(entries).reduce((sum, e) => sum + e.bytes, 0);
@@ -74,7 +78,8 @@ export async function loadModel(onProgress = () => {}) {
   const runtime = joinOnce(pieces.runtime, manifest.runtime.bytes);
   delete pieces.runtime;
   const sizes = Object.fromEntries(Object.entries(manifest.files).map(([name, e]) => [name, e.bytes]));
-  configure(pieces, sizes, runtime);
+  configure(pieces, sizes, runtime, manifest.runtime.loader);
+  onStarting();
   try {
     const extractor = await pipeline('feature-extraction', manifest.modelId, { dtype: 'q8', device: 'wasm' });
     return { extractor, bytes: total };
