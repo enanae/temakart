@@ -22,8 +22,11 @@ const MODEL_ID = 'paraphrase-multilingual-MiniLM-L12-v2';
 const MODEL_DIR = path.join(APP, 'model-files', MODEL_ID);
 const MODEL_FILES = ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'special_tokens_map.json', 'onnx/model_quantized.onnx'];
 const ORT_DIR = path.join(APP, 'node_modules/onnxruntime-web/dist');
-const ORT_LOADER = 'ort-wasm-simd-threaded.asyncify.mjs';
-const ORT_BINARY = 'ort-wasm-simd-threaded.asyncify.wasm';
+// The plain WebAssembly runtime, not the "asyncify" one transformers.js
+// picks by default: asyncify is only needed for the GPU, which we do not
+// use, and it hangs in Safari before version 26.
+const ORT_LOADER = 'ort-wasm-simd-threaded.mjs';
+const ORT_BINARY = 'ort-wasm-simd-threaded.wasm';
 const TEST_FILE = path.join(APP, '../test-data/studentintervjuer_tverrfaglighet.xlsx');
 const TEST_SHEET = 'Svar';
 const TEST_OUT = 'test-data/test-interviews.csv';
@@ -56,7 +59,7 @@ function buildModel() {
   const files = Object.fromEntries(MODEL_FILES.map((file, i) => [file, splitInto(path.join(MODEL_DIR, file), `model/file${i}`)]));
   const runtime = splitInto(path.join(ORT_DIR, ORT_BINARY), 'model/runtime');
   copy(path.join(ORT_DIR, ORT_LOADER), path.join(DIST, 'model/ort', ORT_LOADER));
-  const manifest = { modelId: MODEL_ID, files, runtime };
+  const manifest = { modelId: MODEL_ID, files, runtime: { ...runtime, loader: `model/ort/${ORT_LOADER}` } };
   fs.writeFileSync(path.join(DIST, 'model/manifest.json'), JSON.stringify(manifest, null, 2));
 }
 
