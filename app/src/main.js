@@ -4,6 +4,7 @@ import { $ } from './ui/dom.js';
 import { NetworkWatch } from './privacy/networkWatch.js';
 import { readSheets } from './file/workbook.js';
 import { toAnswers, questionTexts } from './file/columns.js';
+import { findCrossTab } from './file/crossTab.js';
 import { prepareCorpus, findMeaning, isRemembered } from './core/readFile.js';
 import { fanOut } from './core/fanOut.js';
 import { fileKey, loadSession } from './core/session.js';
@@ -11,6 +12,7 @@ import { ModelClient, ReadStopped } from './embed/modelClient.js';
 import { mountPrivacyStrip } from './ui/privacyStrip.js';
 import { renderStartScreen } from './ui/startScreen.js';
 import { renderColumnsScreen } from './ui/columnsScreen.js';
+import { renderTableScreen } from './ui/tableScreen.js';
 import { renderReadingScreen } from './ui/readingScreen.js';
 import { Workspace } from './ui/workspace.js';
 import { mountVersion } from './ui/version.js';
@@ -30,31 +32,68 @@ function showStart() {
   opened++;
   model.stop(); // no need to keep the processor busy for a file left behind
   atTop();
-  renderStartScreen(screen, { onFile: showColumns });
+  renderStartScreen(screen, { onFile: showFile });
 }
 
-async function showColumns(buffer, fileName) {
+// A table made for people (a cross-tab) is unfolded on its own screen; any
+// other file goes to "Check the columns".
+async function showFile(buffer, fileName) {
   const sheets = readSheets(buffer);
   if (!sheets.length) throw new Error('it has no rows with data');
   const key = await fileKey(buffer);
+  const layouts = sheets.map(findCrossTab).filter(Boolean);
+  // A sheet without hand-typed codes is the plain answers; prefer it.
+  const layout = layouts.find((l) => !l.hasCodes) ?? layouts[0];
+  if (layout) showTable({ sheets, fileName, key, layout });
+  else showColumns({ sheets, fileName, key });
+}
+
+function showTable({ sheets, fileName, key, layout }) {
+  atTop();
+  renderTableScreen(screen, {
+    fileName,
+    layout,
+    sheetCount: sheets.length,
+    onBack: showStart,
+    onColumns: () => showColumns({ sheets, fileName, key }),
+    isRemembered: (answers) => isRemembered(model, answers),
+    onConfirm: ({ answers, names, remembering }) => read({
+      answers,
+      questionTexts: new Map(),
+      questionPrefix: '',
+      shown: [names.group, names.section],
+      remembering,
+      fileName,
+      sessionKey: `${key}:table:${layout.sheetName}`,
+    }),
+  });
+}
+
+function showColumns({ sheets, fileName, key }) {
   atTop();
   renderColumnsScreen(screen, {
     fileName,
     sheets,
     onBack: showStart,
     isRemembered: (answers) => isRemembered(model, answers),
-    onConfirm: (choice) => read({ ...choice, fileName, key }),
+    onConfirm: ({ sheet, mapping, background, shown, remembering }) => read({
+      answers: toAnswers(sheet, mapping, background),
+      questionTexts: questionTexts(sheet, mapping),
+      shown,
+      remembering,
+      fileName,
+      sessionKey: `${key}:${mapping.text}:${mapping.person}`,
+    }),
   });
 }
 
 // Shows the reading screen while the model works. The person can start
 // reading at once ("Start reading now"); the working screen then shows the
 // model's progress where the similar answers will appear.
-async function read({ sheet, mapping, background, shown, remembering, fileName, key }) {
+async function read({ answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, sessionKey }) {
   const mine = ++opened;
   atTop();
-  const corpus = prepareCorpus({ answers: toAnswers(sheet, mapping, background), questionTexts: questionTexts(sheet, mapping) });
-  const sessionKey = `${key}:${mapping.text}:${mapping.person}`;
+  const corpus = prepareCorpus({ answers, questionTexts: texts, questionPrefix });
   let workspace = null;
   const openWorkspace = () => {
     if (workspace || mine !== opened) return;

@@ -10,8 +10,9 @@ import { readingKey, recall, remember, forget } from './rememberedReadings.js';
 
 const NEIGHBOURS_KEPT = 12; // more than shown, so "only other questions" still has some
 
-export function prepareCorpus({ answers, questionTexts }) {
-  return new Corpus({ units: buildParagraphUnits(answers), questionTexts });
+// questionPrefix: see Corpus.
+export function prepareCorpus({ answers, questionTexts, questionPrefix }) {
+  return new Corpus({ units: buildParagraphUnits(answers), questionTexts, questionPrefix });
 }
 
 // model: anything with modelId(), load(onBytes, onStarting) and

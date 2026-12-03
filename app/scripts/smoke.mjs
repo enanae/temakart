@@ -51,6 +51,18 @@ try {
   check((await page.locator('link[href^="app."][href$=".css"], script[src^="app."]').count()) === 2, 'the page loads fingerprinted app files');
   check((await page.locator('.where').count()) === 1, 'a fresh browser says themes are kept in this browser only');
   await shot('1-start');
+
+  // A survey table made for people is unfolded on its own check screen.
+  await page.click('#tryTable');
+  await page.waitForSelector('#sheet');
+  check((await page.textContent('.tableCheck .box:nth-child(2) h2')).startsWith('136 students, 257 answers'), 'the made-up survey table reads as 136 students and 257 answers');
+  await page.mouse.move(0, 0); // the pointer would otherwise point at a cell too
+  await page.focus('#sheet td[tabindex="0"]');
+  await page.keyboard.press('ArrowRight');
+  check((await page.textContent('#meaning')).includes('Cell C14 becomes'), 'arrow keys move through the sheet and say what a cell becomes');
+  await shot('1b-table');
+  await page.click('#back');
+  await page.waitForSelector('#tryTest');
   await page.click('#tryTest');
   await page.waitForSelector('#go');
   check((await page.inputValue('#text')) === 'Svar', 'answer column guessed');

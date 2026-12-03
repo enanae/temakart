@@ -139,7 +139,7 @@ export class Workspace {
 
   announce() {
     const unit = this.corpus.unit(this.current);
-    const question = unit.question ? `, question ${unit.question}` : '';
+    const question = unit.question ? `, ${this.corpus.questionName(unit.question).toLowerCase()}` : '';
     $('#announce', this.container).textContent = `Answer from ${unit.personId}${question}.`;
   }
 

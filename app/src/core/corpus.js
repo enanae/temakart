@@ -7,7 +7,10 @@ import { unusualUnits } from './unusual.js';
 export class Corpus {
   // units: paragraph units. vectors: one per unit; neighbours: [[index,
   // similarity]] per unit. Both may come later, through addMeaning.
-  constructor({ units, questionTexts, vectors = null, neighbours = null }) {
+  // questionPrefix: shown before a question value ("Question 3"); empty for
+  // a table made for people, whose prompts are words ("advantages").
+  constructor({ units, questionTexts, vectors = null, neighbours = null, questionPrefix = 'Question ' }) {
+    this.questionPrefix = questionPrefix;
     this.units = units;
     this.questionTexts = questionTexts;
     this.indexById = new Map(units.map((u, i) => [u.id, i]));
@@ -33,6 +36,9 @@ export class Corpus {
   indexOf(id) { return this.indexById.get(id); }
 
   questionText(question) { return this.questionTexts.get(question) ?? ''; }
+
+  // How a question is named on an answer's line: "Question 3", or "advantages".
+  questionName(question) { return question ? `${this.questionPrefix}${question}` : ''; }
 
   neighboursOf(i, { otherQuestionsOnly = false, count = 5 } = {}) {
     const own = this.units[i].question;

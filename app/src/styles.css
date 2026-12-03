@@ -83,6 +83,41 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 #removed:empty,#leftOut:empty{display:none}
 #removed{margin:0 0 12px;color:var(--ink)}
 
+/* check a table made for people (cross-tab) */
+.sheetPic{overflow-x:auto}
+.sheetPic table{border-collapse:separate;border-spacing:3px;font-size:13px;width:100%;table-layout:fixed}
+.sheetPic col.labels{width:56px}
+.sheetPic td{border-radius:4px;padding:3px 6px;height:22px;background:var(--panel);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheetPic .g1{outline:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:600}
+.sheetPic .g2{outline:2px dashed var(--ink);background:#fff;color:var(--ink);font-weight:600}
+.sheetPic .tx{background:repeating-linear-gradient(90deg,#d6d6d6 0 70%,transparent 70%) left center/100% 5px no-repeat}
+.counts{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.counts caption{text-align:left;margin-bottom:4px}
+.counts th,.counts td{padding:4px 12px 4px 0;text-align:right;border-bottom:1px solid var(--line)}
+.counts th:first-child{text-align:left}
+.counts th{font-weight:600}
+.counts .total th,.counts .total td{border-bottom:0;font-weight:600}
+.tableCheck > h2{margin-bottom:4px}
+.pointHelp{margin:0 0 12px}
+.probe{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start;margin-bottom:20px}
+.gridWrap{overflow-x:auto}
+.xl{border-collapse:collapse;font-size:13px;min-width:600px}
+.xl caption{text-align:left}
+.xl td,.xl th{border:1px solid var(--line);padding:5px 6px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xl td{cursor:pointer}
+.xl td:hover{outline:2px solid var(--ink)}
+.xl td:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.xl .rn{background:var(--panel);color:var(--pencil);width:32px;text-align:right;font-weight:400}
+.xl .hdc{font-weight:600;background:#fff6d9}
+.xl .pt{outline:2px solid var(--ink);outline-offset:-2px;background:#fff}
+.probeOut{border-color:var(--ink)}
+.probeOut #meaning{display:grid;gap:10px}
+.probeOut #meaning p{margin:0}
+.probeOut .quote{font-size:16px}
+.probeOut .btn{justify-self:start}
+.codes{display:flex;flex-wrap:wrap;gap:6px}
+.code{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--ink);background:#fff;font:600 14px/1 "Figtree",system-ui,sans-serif}
+
 /* reading your file */
 .fence{position:relative;margin-top:30px;border:1.5px solid var(--ink);border-radius:14px;padding:30px 18px 18px}
 .fenceTag{position:absolute;top:-14px;left:18px;background:var(--paper);padding:0 10px;font-weight:700;display:flex;gap:8px;align-items:center}
@@ -181,7 +216,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 /* unusual */
 .unusual{max-width:780px}
 
-@media (max-width:860px){.read,.grow,.columnsGrid{grid-template-columns:minmax(0,1fr)}.answer{position:static}
+@media (max-width:860px){.read,.grow,.columnsGrid,.probe{grid-template-columns:minmax(0,1fr)}.answer{position:static}
   .work{grid-template-columns:minmax(0,1fr);grid-template-areas:"tabs" "body" "info"}
   .workInfo{border-bottom:0;border-top:1px solid var(--line);padding:12px 0 0;margin:24px 0 0;flex-wrap:wrap}}
 /* narrow windows, including a laptop at 200 % zoom: the one-line header */

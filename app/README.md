@@ -14,6 +14,7 @@ anywhere, and the page shows a live count of what it has sent out.
 | Screen | What the user does |
 | --- | --- |
 | Start | Chooses a spreadsheet (xlsx, xls, ods, csv) or tries the made-up test interviews. A returning person is told their work is saved in this browser |
+| Check how we read your table | Only for a survey table laid out for people (groups across the top, section labels such as "1.year" in column A, one student per row inside each group). Says how the sheet was unfolded: a small drawing, the three groups (Faculty, Year, Prompt, each can be renamed), students per group, and how many empty cells were left out. Under it, the top of the sheet: pointing at a cell, or moving with the arrow keys, says what it becomes. "This is wrong" goes to Check the columns |
 | Check the columns | Confirms which columns hold the answer, the person and the question (guessed for them), and ticks which background columns to show beside each answer (faculty by default; gender and age off) |
 | Reading your file | Watches the model load and read each paragraph, inside a line marked "Your computer" |
 | Read | Reads one answer with its 5 most similar answers from other people, as a list and as a small map. Tags themes, makes new ones, "Next unread" (key J), "Next similar" (K), "Back" (B), "Only other questions", whole interview one click away. The move buttons sit above the answer (in a bar at the bottom on a phone) so they never move |

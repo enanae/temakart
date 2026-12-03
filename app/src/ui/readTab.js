@@ -14,7 +14,7 @@ const KEYS = { j: 'nextUnread', k: 'nextSimilar', b: 'back' };
 // columns the person chose to show.
 export function metaLine(ws, unit) {
   const parts = [esc(unit.personId)];
-  if (unit.question) parts.push(`Question ${esc(unit.question)}`);
+  if (unit.question) parts.push(esc(ws.corpus.questionName(unit.question)));
   parts.push(...ws.shown.map((column) => unit.background[column]).filter(Boolean).map(esc));
   return parts.join(' · ');
 }
@@ -57,7 +57,7 @@ function wholeInterview(ws) {
   const unit = corpus.unit(ws.current);
   return corpus.personUnits(unit.personId).map((i) => {
     const u = corpus.unit(i);
-    return `<p class="${i === ws.current ? 'here' : ''}"><b>${u.question ? `Question ${esc(u.question)}` : ''}</b>${esc(u.text)}</p>`;
+    return `<p class="${i === ws.current ? 'here' : ''}"><b>${esc(corpus.questionName(u.question))}</b>${esc(u.text)}</p>`;
   }).join('');
 }
 

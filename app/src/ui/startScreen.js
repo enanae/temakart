@@ -5,6 +5,8 @@ import { plural } from './plural.js';
 
 const TEST_FILE = 'test-data/test-interviews.csv';
 const TEST_NAME = '200 made-up student interviews (test data)';
+const TABLE_FILE = 'test-data/survey-table.xlsx';
+const TABLE_NAME = 'Made-up survey table (test data)';
 
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -36,18 +38,22 @@ function savedNote(saved, confirming) {
 export function renderStartScreen(container, { onFile }, { confirming = null, removed = '' } = {}) {
   const saved = savedWork();
   const testSaved = saved.some((s) => s.fileName === TEST_NAME);
+  const tableSaved = saved.some((s) => s.fileName === TABLE_NAME);
   container.innerHTML = `<section class="start">
     <h1>Read your interviews by meaning</h1>
     <p class="small" id="removed" role="status">${removed ? `Removed the saved work for <b>${esc(removed)}</b> from this browser.` : ''}</p>
     ${savedNote(saved, confirming)}
-    <p class="lede">Load a spreadsheet with one answer per row. Each answer is shown with the most similar answers from other people beside it, so you can name themes and fill them with answers you have confirmed.</p>
+    <p class="lede">Load a spreadsheet with one answer per row, or a survey table laid out for people to read. Each answer is shown with the most similar answers from other people beside it, so you can name themes and fill them with answers you have confirmed.</p>
     <label class="drop" id="drop">
       <input type="file" id="fileInput" accept=".xlsx,.xls,.ods,.csv">
       <b>Choose a file</b> or drop it here
       <span class="small">Excel, OpenDocument or CSV. The file is read on this computer and never uploaded.</span>
     </label>
     <div class="or"><span>or</span></div>
-    <button class="btn ghost" id="tryTest">${testSaved ? 'Carry on with the made-up interviews' : 'Try it with 200 made-up student interviews'}</button>
+    <div class="nav">
+      <button class="btn ghost" id="tryTest">${testSaved ? 'Carry on with the made-up interviews' : 'Try it with 200 made-up student interviews'}</button>
+      <button class="btn ghost" id="tryTable">${tableSaved ? 'Carry on with the made-up survey table' : 'Try it with a made-up survey table'}</button>
+    </div>
     <p class="small" id="startError" role="alert"></p>
   </section>`;
 
@@ -83,9 +89,11 @@ export function renderStartScreen(container, { onFile }, { confirming = null, re
     const file = e.dataTransfer.files[0];
     if (file) open(() => file.arrayBuffer(), file.name);
   };
-  $('#tryTest', container).onclick = () => open(async () => {
-    const response = await fetch(TEST_FILE);
+  const fetchTestFile = (url) => async () => {
+    const response = await fetch(url);
     if (!response.ok) throw new Error('the test file is missing');
     return response.arrayBuffer();
-  }, TEST_NAME);
+  };
+  $('#tryTest', container).onclick = () => open(fetchTestFile(TEST_FILE), TEST_NAME);
+  $('#tryTable', container).onclick = () => open(fetchTestFile(TABLE_FILE), TABLE_NAME);
 }

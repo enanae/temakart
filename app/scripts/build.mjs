@@ -32,6 +32,9 @@ const ORT_BINARY = 'ort-wasm-simd-threaded.wasm';
 const TEST_FILE = path.join(APP, '../test-data/studentintervjuer_tverrfaglighet.xlsx');
 const TEST_SHEET = 'Svar';
 const TEST_OUT = 'test-data/test-interviews.csv';
+// The made-up survey in the table layout made for people (a cross-tab).
+const TABLE_FILE = path.join(APP, '../test-data/cross-tab/cross-tab-test.xlsx');
+const TABLE_OUT = 'test-data/survey-table.xlsx';
 const PART_BYTES = 14 * 1024 * 1024;
 const DEV = process.argv.includes('--dev');
 const PORT = 8000;
@@ -81,6 +84,7 @@ function writeTestFile() {
   const sheet = XLSX.read(fs.readFileSync(TEST_FILE)).Sheets[TEST_SHEET];
   fs.mkdirSync(path.join(DIST, 'test-data'), { recursive: true });
   fs.writeFileSync(path.join(DIST, TEST_OUT), `\uFEFF${XLSX.utils.sheet_to_csv(sheet)}`);
+  copy(TABLE_FILE, path.join(DIST, TABLE_OUT));
 }
 
 function buildStatic() {
