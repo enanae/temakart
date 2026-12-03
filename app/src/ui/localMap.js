@@ -5,6 +5,7 @@ import { localLayout } from '../core/localLayout.js';
 
 const MARGIN = 22;
 const MIN_GAP = 30; // pixels between two numbered dots
+const MIN_FROM_MIDDLE = 34; // pixels, so no dot covers the answer in the middle
 const SPREAD_STEPS = 80;
 
 // Nudges dots apart along their ring so numbers never cover each other.
@@ -34,7 +35,7 @@ function placeNeighbours(ws, radius) {
   return spreadApart(layout.map((p, k) => ({
     i: list[k][0],
     angle: p.angle,
-    r: Math.max(0.22, p.distance / farthest) * radius,
+    r: Math.max(MIN_FROM_MIDDLE, (p.distance / farthest) * radius),
   })));
 }
 
