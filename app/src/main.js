@@ -6,7 +6,7 @@ import { readSheets } from './file/workbook.js';
 import { toAnswers, questionTexts } from './file/columns.js';
 import { readFile } from './core/readFile.js';
 import { fileKey, loadSession } from './core/session.js';
-import { loadModel, embedTexts } from './embed/embedder.js';
+import { ModelClient } from './embed/modelClient.js';
 import { mountPrivacyStrip } from './ui/privacyStrip.js';
 import { renderStartScreen } from './ui/startScreen.js';
 import { renderColumnsScreen } from './ui/columnsScreen.js';
@@ -15,6 +15,7 @@ import { Workspace } from './ui/workspace.js';
 import { mountVersion } from './ui/version.js';
 
 const watch = new NetworkWatch();
+const model = new ModelClient(watch);
 const screen = $('#screen');
 
 // Each new screen starts at its top, wherever the last one was scrolled to.
@@ -50,8 +51,7 @@ async function read({ sheet, mapping, background, shown, fileName, key }) {
     const corpus = await readFile({
       answers: toAnswers(sheet, mapping, background),
       questionTexts: questionTexts(sheet, mapping),
-      loadModel,
-      embedTexts,
+      model,
     }, progress);
     const sessionKey = `${key}:${mapping.text}:${mapping.person}`;
     atTop();

@@ -1,11 +1,12 @@
-// Runs the language model inside the browser. The model and the runtime are
-// files that ship with the app; remote model hubs are switched off, so the
-// model can only come from here, and the text never leaves the page.
+// Runs the language model. This file runs inside a background worker (see
+// modelWorker.js), so the page stays responsive while the model starts and
+// reads. The model and the runtime are files that ship with the app; remote
+// model hubs are switched off, so the model can only come from here, and
+// the text never leaves the computer.
 import { env, pipeline } from '@huggingface/transformers';
 import { fetchPieces, streamOnce, joinOnce } from './chunkedFile.js';
 
-const MANIFEST = 'model/manifest.json';
-const BATCH_SIZE = 16;
+const BATCH_SIZE = 4; // measured: 4 reads ~20% faster than 16 (less padding), 1 is slower
 
 // Hands transformers.js the model files we already downloaded, by file
 // name. The model weights are big, so they are handed out once, as a
@@ -35,21 +36,23 @@ class PreloadedFiles {
   async put() {}
 }
 
-function configure(pieces, sizes, runtime, runtimeLoader) {
+// base: the app's address, so every file comes from the app's own host.
+function configure(base, pieces, sizes, runtime, runtimeLoader) {
   env.allowRemoteModels = false;
   env.allowLocalModels = true;
-  env.localModelPath = new URL('model/', document.baseURI).pathname;
+  env.localModelPath = new URL('model/', base).pathname;
   env.useBrowserCache = false;
   env.useCustomCache = true;
   env.customCache = new PreloadedFiles(pieces, sizes);
   const wasm = env.backends.onnx.wasm;
   // Name the runtime's loader exactly, and hand over its binary ourselves.
-  // transformers.js would otherwise choose a runtime by browser and fetch it.
+  // transformers.js would otherwise choose a runtime by browser and fetch
+  // it. We use the plain runtime, not "asyncify", which hangs in Safari < 26.
   env.useWasmCache = false;
-  wasm.wasmPaths = { mjs: new URL(runtimeLoader, document.baseURI).href };
+  wasm.wasmPaths = { mjs: new URL(runtimeLoader, base).href };
   wasm.wasmBinary = runtime;
   wasm.numThreads = 1; // several threads need special server headers we cannot set
-  wasm.proxy = false;
+  wasm.proxy = false; // we are already in a worker
 }
 
 // Once the model runs, the downloaded bytes are no longer needed.
@@ -61,24 +64,28 @@ function releaseDownloads() {
 
 // Downloads every file listed in the manifest, part by part, one file at a
 // time. Returns { [file name]: pieces }.
-async function fetchAll(entries, onBytes) {
+async function fetchAll(base, entries, onBytes) {
   const pieces = {};
-  for (const [name, entry] of Object.entries(entries)) pieces[name] = await fetchPieces(entry, onBytes);
+  for (const [name, entry] of Object.entries(entries)) {
+    const located = { ...entry, parts: entry.parts.map((part) => new URL(part, base).href) };
+    pieces[name] = await fetchPieces(located, onBytes);
+  }
   return pieces;
 }
 
 // onProgress(receivedBytes, totalBytes) while the model downloads, then
 // onStarting() once the files are here and the runtime starts the model.
-export async function loadModel(onProgress = () => {}, onStarting = () => {}) {
-  const manifest = await (await fetch(MANIFEST)).json();
+// Returns { extractor, bytes }.
+export async function loadModel(base, onProgress = () => {}, onStarting = () => {}) {
+  const manifest = await (await fetch(new URL('model/manifest.json', base))).json();
   const entries = { ...manifest.files, runtime: manifest.runtime };
   const total = Object.values(entries).reduce((sum, e) => sum + e.bytes, 0);
   let received = 0;
-  const pieces = await fetchAll(entries, (n) => { received += n; onProgress(received, total); });
+  const pieces = await fetchAll(base, entries, (n) => { received += n; onProgress(received, total); });
   const runtime = joinOnce(pieces.runtime, manifest.runtime.bytes);
   delete pieces.runtime;
   const sizes = Object.fromEntries(Object.entries(manifest.files).map(([name, e]) => [name, e.bytes]));
-  configure(pieces, sizes, runtime, manifest.runtime.loader);
+  configure(base, pieces, sizes, runtime, manifest.runtime.loader);
   onStarting();
   try {
     const extractor = await pipeline('feature-extraction', manifest.modelId, { dtype: 'q8', device: 'wasm' });
@@ -88,17 +95,14 @@ export async function loadModel(onProgress = () => {}, onStarting = () => {}) {
   }
 }
 
-// Embeds texts in batches of similar length (less padding), and returns
-// the vectors in the original order. onProgress(done, total).
-export async function embedTexts(model, texts, onProgress = () => {}) {
+// Reads texts in batches of similar length (less padding). After each
+// batch, onBatch(indexes, vectors) gets the batch's original indexes and
+// one normalised vector per text.
+export async function embedTexts(model, texts, onBatch) {
   const order = texts.map((_, i) => i).sort((a, b) => texts[a].length - texts[b].length);
-  const vectors = new Array(texts.length);
   for (let start = 0; start < order.length; start += BATCH_SIZE) {
     const batch = order.slice(start, start + BATCH_SIZE);
     const output = await model.extractor(batch.map((i) => texts[i]), { pooling: 'mean', normalize: true });
-    const rows = output.tolist();
-    batch.forEach((original, k) => { vectors[original] = Float32Array.from(rows[k]); });
-    onProgress(Math.min(start + BATCH_SIZE, order.length), order.length, batch);
+    onBatch(batch, output.tolist().map((row) => Float32Array.from(row)));
   }
-  return vectors;
 }

@@ -7,17 +7,19 @@ import { Corpus } from './corpus.js';
 
 const NEIGHBOURS_KEPT = 12; // more than shown, so "only other questions" still has some
 
-export async function readFile({ answers, questionTexts, loadModel, embedTexts }, progress) {
+// model: anything with load(onBytes, onStarting) and read(texts, onProgress),
+// such as the ModelClient.
+export async function readFile({ answers, questionTexts, model }, progress) {
   const units = buildParagraphUnits(answers);
   progress.units(units);
 
-  const model = await loadModel(
+  await model.load(
     (received, total) => progress.model(received, total),
     () => progress.modelStarting(),
   );
-  progress.modelReady(model);
+  progress.modelReady();
 
-  const vectors = await embedTexts(model, units.map((u) => u.text), (done, total, batch) => progress.embedded(done, total, batch));
+  const vectors = await model.read(units.map((u) => u.text), (done, total, batch) => progress.embedded(done, total, batch));
 
   const owners = units.map((u) => u.personId);
   const neighbours = await findAllNeighbours(vectors, owners, NEIGHBOURS_KEPT, (done, total) => progress.neighbours(done, total));

@@ -68,6 +68,7 @@ Other commands:
 npm test              # unit tests (node:test)
 npm run build         # static site in dist/
 node scripts/smoke.mjs [folder]   # end-to-end run in headless Chromium, optional screenshots
+taskset -c 0,1 node scripts/perf.mjs   # load and read on 2 cores: time, longest page freeze, peak memory
 ```
 
 ## How it is put together
@@ -78,7 +79,9 @@ src/
   file/                reading the spreadsheet and guessing columns
   core/                pure logic: units, neighbours, shared words, local layout,
                        unusual answers, themes, saved sessions
-  embed/               the in-browser model, loaded from the app's own files
+  embed/               the in-browser model, loaded from the app's own files;
+                       it runs in a background worker (modelWorker.js), and the
+                       page talks to it through modelClient.js
   privacy/             live count of what the page sends out
   ui/                  one module per screen or tab
 scripts/build.mjs      bundles the app, copies fonts, the model and the runtime
@@ -89,6 +92,15 @@ parts of at most 14 MB, because some hosts limit file size, and the app
 joins them again in memory. The model therefore loads the same way on a
 laptop and on a hosted page. The runtime uses one thread, because several
 threads need server headers that simple static hosts cannot set.
+
+Weak laptops: the model starts and reads inside a background worker, so
+the page keeps responding (buttons, scrolling, reload) the whole time.
+Measured with scripts/perf.mjs on 2 cores, the longest page freeze went
+from 68 s to under 0.1 s. Paragraphs are read 4 at a time (about 15-20 %
+faster than 16, because short and long texts are padded less), and a
+paragraph that appears more than once is read once. The model is loaded
+once per visit and reused for the next file. Device profiles for the
+simulated users are in the project's user-profiles/devices.md.
 
 Memory: loading peaks at about 1.2 GB in Chrome, most of it the model
 runtime itself. To keep it from going higher, the model weights are handed
