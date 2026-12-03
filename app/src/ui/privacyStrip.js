@@ -6,7 +6,7 @@ export function mountPrivacyStrip(container, watch) {
   container.innerHTML = `<span class="lock">${LOCK_ICON} Runs on your computer</span>
     <span>Text sent out: <b id="sentBytes">0 bytes</b></span>
     <span>Other websites contacted: <b id="otherSites">0</b></span>
-    <button class="linkish" id="howMeasured" aria-expanded="false">How is this measured?</button>
+    <button class="btn ghost small" id="howMeasured" aria-expanded="false">How is this measured?</button>
     <p class="how" id="howText" hidden>The page counts every upload it makes and every file it asks for from a website other than its own. The language model and all other files come from the same place as the app. Your file is read in memory and is never uploaded.</p>`;
   watch.onChange(({ bytesSent, otherSiteRequests }) => {
     $('#sentBytes', container).textContent = formatBytes(bytesSent);

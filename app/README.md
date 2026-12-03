@@ -41,6 +41,12 @@ comparing groups, export. See the design docs linked from the project.
 - **Brand:** style guide v1 (Figtree, white, highlighter colours only for
   themes a person made, grey for anything the computer suggests).
 
+## Live site
+
+Every merge to `main` builds the app and publishes it on GitHub Pages
+(`.github/workflows/pages.yml`). The site holds only the app, the model and
+the made-up test interviews; files a user loads stay in their browser.
+
 ## Run it
 
 ```bash
@@ -76,3 +82,8 @@ parts of at most 14 MB, because some hosts limit file size, and the app
 joins them again in memory. The model therefore loads the same way on a
 laptop and on a hosted page. The runtime uses one thread, because several
 threads need server headers that simple static hosts cannot set.
+
+Memory: loading peaks at about 1.2 GB in Chrome, most of it the model
+runtime itself. To keep it from going higher, the model weights are handed
+to transformers.js as a stream that lets go of each downloaded piece once it
+is read, and the downloads are released once the model runs.
