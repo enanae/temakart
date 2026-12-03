@@ -1,7 +1,7 @@
 // Read and code: one whole answer at a time, without the student's group
 // and without the computer's suggestions, given the reader's own codes.
 // Keys: J next most different (shown on the button, as in the mockup),
-// K next in file order, B back.
+// K next in mixed order, B back.
 // The move buttons sit at the top of the answer, so they stay in place
 // whatever the answer's length; on a phone they sit in a bar at the bottom.
 import { $, $$, esc } from '../dom.js';
@@ -85,7 +85,7 @@ export function renderReadCodeTab(body, ws) {
       <div class="nav moveBar">
         <button class="btn ghost" id="back" data-focus="back" aria-keyshortcuts="B" aria-label="Back" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly" aria-hidden="true"> Back</span></button>
         <button class="btn" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="J" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}><span class="wideOnly">Next m</span><span class="narrowOnly">M</span>ost different ${key('J')}</button>
-        <button class="btn ghost" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="K"><span class="wideOnly">Next in file order</span><span class="narrowOnly">File order</span></button>
+        <button class="btn ghost" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="K"><span class="wideOnly">Next in mixed order</span><span class="narrowOnly">Mixed order</span></button>
       </div>
       ${ws.hasMeaning ? '' : '<p class="small srOnly" id="differentWait">Ready once the computer has read the answers.</p>'}
       <div class="meta">${metaLine(ws)}</div>
@@ -118,7 +118,7 @@ function wire(body, ws) {
   const actions = {
     back: () => ws.back(),
     mostDifferent: () => ws.goMostDifferent(),
-    nextInOrder: () => ws.goNextInFileOrder(),
+    nextInOrder: () => ws.goNextInMixedOrder(),
   };
   for (const [id, act] of Object.entries(actions)) $(`#${id}`, body).onclick = act;
 

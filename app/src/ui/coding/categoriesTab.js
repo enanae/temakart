@@ -32,18 +32,22 @@ function codeItem(ws, code) {
 }
 
 function looseBox(ws) {
-  const loose = ws.project.categories.loose(ws.project.codes.names());
+  // Most students first, then by name, so the big codes are easy to find.
+  const loose = ws.project.categories.loose(ws.project.codes.names())
+    .map((code) => [code, codeCount(ws, code)])
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([code]) => code);
   const full = ws.project.categories.categories.length >= MAX_CATEGORIES;
   return `<div class="loose" data-drop="loose">
     <h2>Loose codes</h2>
     <span class="small">Not in a category yet. The number is how many students have the code. Choose a code to move it, or drag it.</span>
     <div class="codes">${loose.map((code) => codeItem(ws, code)).join('') || '<span class="small">None. Every code is in a category.</span>'}</div>
-    ${moveLine(ws, null)}
     <form class="newTheme" id="newCategory">
       <input class="field" id="categoryName" data-focus="categoryName" placeholder="New category, in your own words" aria-label="New category name" aria-describedby="categoryError" autocomplete="off" ${full ? 'disabled' : ''}>
       <button class="btn theme small" type="submit" data-focus="categoryName" ${full ? 'disabled' : ''}>New category</button>
       <p class="formError" id="categoryError" role="alert">${full ? 'Six categories at most, one per highlighter colour.' : ''}</p>
     </form>
+    ${moveLine(ws, null)}
   </div>`;
 }
 
@@ -164,6 +168,8 @@ function wire(body, ws) {
     input.onchange = () => {
       const [a, b] = input.dataset.pair.split('|').map((id) => book.byId(id));
       ws.writePair(a, b, input.value);
+      const space = $('.space', body);
+      if (space) space.outerHTML = mapSvg(ws);
     };
   }
 

@@ -144,7 +144,7 @@ test('challenge: close but not coded, and coded but unlike the others', async ()
   assert.deepEqual(codedButUnlike(vectors, [0, 3], texts), [], 'too few to compare');
 });
 
-test('groups count students, out of everyone in the group, and small groups are marked', async () => {
+test('groups count students, out of those read in the group, and groups with few read are marked', async () => {
   const { groupStudents, countByGroup } = await import('../src/core/groups.js');
   const students = [
     ...Array.from({ length: 13 }, (_, i) => ({ id: `HF${i}`, groups: { Faculty: 'HF', Year: i < 5 ? '1' : '2' } })),
@@ -153,8 +153,12 @@ test('groups count students, out of everyone in the group, and small groups are 
   const byFaculty = groupStudents(students, ['Faculty']);
   assert.deepEqual(byFaculty.map((g) => [g.label, g.students.length]), [['HF', 13], ['MN', 1]]);
   assert.deepEqual(groupStudents(students, ['Faculty', 'Year']).map((g) => g.label), ['HF · 1', 'HF · 2', 'MN · 1']);
-  const counts = countByGroup(byFaculty, new Set(['HF1', 'HF2']));
-  assert.deepEqual(counts.map(({ count, size, small }) => [count, size, small]), [[2, 13, false], [0, 1, true]]);
+  const allRead = new Set(students.map((s) => s.id));
+  const counts = countByGroup(byFaculty, new Set(['HF1', 'HF2']), allRead);
+  assert.deepEqual(counts.map(({ count, read, size, small }) => [count, read, size, small]), [[2, 13, 13, false], [0, 1, 1, true]]);
+  // A student nobody has read is not counted as saying nothing.
+  const fewRead = countByGroup(byFaculty, new Set(['HF1']), new Set(['HF1', 'HF2']));
+  assert.deepEqual(fewRead.map(({ count, read }) => [count, read]), [[1, 2], [0, 0]]);
 });
 
 test('switching the help keeps what was read and the place', async () => {
@@ -170,4 +174,13 @@ test('switching the help keeps what was read and the place', async () => {
   assert.deepEqual([...toAnswers.read], ['B14', 'B15']);
   assert.equal(toAnswers.current, 'B15');
   assert.equal(placeInParagraphs(units, new Set(), null).current, null);
+});
+
+test('the mixed order is the same every time and holds every answer once', async () => {
+  const { mixedOrder } = await import('../src/core/answers.js');
+  const ids = Array.from({ length: 40 }, (_, i) => `B${14 + i}`);
+  const order = mixedOrder(ids);
+  assert.deepEqual(order, mixedOrder(ids));
+  assert.deepEqual([...order].sort((a, b) => a - b), ids.map((_, i) => i));
+  assert.notDeepEqual(order, ids.map((_, i) => i));
 });

@@ -267,8 +267,8 @@ try {
   check((await page.textContent('.mine')).includes('1 student'), 'your codes are counted by students');
   await page.press('#codeName', 'Escape');
   await page.keyboard.press('k');
-  check(await page.evaluate(() => document.activeElement?.id) === 'nextInOrder', 'K moves to the next answer in file order');
-  check(await stays('#nextInOrder', 5) <= 1, 'Next in file order stays in place over 5 presses');
+  check(await page.evaluate(() => document.activeElement?.id) === 'nextInOrder', 'K moves to the next answer in mixed order');
+  check(await stays('#nextInOrder', 5) <= 1, 'Next in mixed order stays in place over 5 presses');
   await page.fill('#codeName', 'ny');
   check((await page.locator('#codeList option[value="nytt blikk"]').count()) === 1, 'existing codes are offered while typing');
   await page.fill('#codeName', '');
@@ -324,7 +324,8 @@ try {
   await page.waitForSelector('.cmp');
   check((await page.locator('.cmp tbody tr, .cmp tr:has(.rowBtn)').count()) >= 2, 'compare shows one row per category');
   check((await page.locator('.cmp th[scope="col"]').count()) === 4, 'compare by faculty shows three groups');
-  check((await page.locator('.cellBtn').allTextContents()).every((t) => /^\d+ of \d+$/.test(t)), 'each cell counts students out of the group');
+  check((await page.locator('.cellBtn').allTextContents()).every((t) => /^(\d+ of \d+|not read yet)$/.test(t)), 'each cell counts students out of those read in the group');
+  check((await page.locator('.cmp th[scope="col"] small:has-text("read")').count()) === 3, 'each group says how many students were read');
   check((await page.textContent('.cmpBody')).includes('HF snakker om personlig utvikling.'), 'what you expected sits beside the table');
   await page.click('.rowBtn >> nth=0');
   check((await page.locator('.dot').count()) === 136, 'choosing a category shows one dot per student');
@@ -334,7 +335,14 @@ try {
   await page.click('[data-by="Year"]');
   check((await page.locator('.cmp th[scope="col"]').count()) === 4, 'compare by year shows three groups');
   await page.click('[data-focus="by-Both"]');
-  check((await page.textContent('.cmpGrid')).includes('small group'), 'small groups are marked');
+  check((await page.locator('.cmp th .few').count()) >= 1, 'groups with few students read are marked');
+  await page.click('#historyToggle');
+  await page.keyboard.press('Escape');
+  check(await page.locator('#projectHistory').isHidden(), 'Esc closes the project history');
+  check(await page.evaluate(() => document.activeElement?.id) === 'historyToggle', 'after Esc, focus is back on Project history');
+  await page.click('#historyToggle');
+  await page.click('[data-tab="categories"]');
+  check(await page.locator('#projectHistory').isHidden(), 'changing tab closes the project history');
   await shot('12-compare');
 
   await page.click('#historyToggle');

@@ -1,7 +1,7 @@
 // Compare groups: faculty and year appear here for the first time. Rows are
 // the person's categories, columns the groups; each cell counts students
-// out of everyone in the group. Empty cells are dashed and small groups are
-// marked. Choosing a category shows one dot per student for each group
+// out of the students read in that group, so "not read yet" is never shown
+// as "nobody". Empty cells are dashed and groups with few read are marked. Choosing a category shows one dot per student for each group
 // (from mockup B); choosing a cell or a dot shows the answers beside the
 // grid, next to what the person expected to find.
 import { $, $$, esc } from '../dom.js';
@@ -26,42 +26,60 @@ function switcher(ws) {
   }).join('')}</div>`;
 }
 
-function grid(ws, groups) {
-  const head = `<tr><th scope="col"><span class="srOnly">Category</span></th>${groups.map((g) => {
-    const small = g.students.length < SMALL_GROUP;
-    return `<th scope="col">${g.values.map(esc).join('<br>')}<small class="${small ? 'few' : ''}">${plural(g.students.length, 'student')}</small>${small ? '<small class="few">small group</small>' : ''}</th>`;
+function grid(ws, groups, seen) {
+  const head = `<tr><th scope="col" class="rowName"><span class="srOnly">Category</span></th>${groups.map((g) => {
+    const read = g.students.filter((id) => seen.has(id)).length;
+    const few = read < SMALL_GROUP;
+    return `<th scope="col">${g.values.map(esc).join('<br>')}<small>${plural(g.students.length, 'student')}</small><small class="${few ? 'few' : ''}">${read} read</small></th>`;
   }).join('')}</tr>`;
   const rows = ws.project.categories.categories.map((category) => {
-    const counts = countByGroup(groups, ws.categoryStudents(category));
+    const counts = countByGroup(groups, ws.categoryStudents(category), seen);
     const chosenRow = ws.compareChoice?.category === category.id;
-    const cells = counts.map(({ group, count, size }) => {
+    const cells = counts.map(({ group, count, read }) => {
       const chosen = chosenRow && ws.compareChoice.group === group.key;
-      const style = count ? tint(category, count / size) : '';
-      return `<td class="${count ? '' : 'z'}${chosen ? ' sel' : ''}" style="${style}"><button class="cellBtn" data-cat="${category.id}" data-group="${esc(group.key)}" data-focus="cell-${category.id}-${esc(group.key)}" aria-pressed="${chosen}">${count} of ${size}</button></td>`;
+      const kind = !read ? 'unread' : count ? '' : 'z';
+      const style = count && read ? tint(category, count / read) : '';
+      const text = read ? `${count} of ${read}` : 'not read yet';
+      return `<td class="${kind}${chosen ? ' sel' : ''}" style="${style}"><button class="cellBtn" data-cat="${category.id}" data-group="${esc(group.key)}" data-focus="cell-${category.id}-${esc(group.key)}" aria-pressed="${chosen}">${text}</button></td>`;
     }).join('');
     return `<tr class="${chosenRow ? 'chosenRow' : ''}"><th scope="row" class="rowName"><button class="rowBtn" data-row="${category.id}" data-focus="row-${category.id}" aria-pressed="${chosenRow}">
       <span class="swatch" style="background:var(${category.colour})"></span> ${esc(category.name)}</button></th>${cells}</tr>`;
   }).join('');
-  return `<div class="gridWrap"><table class="cmp"><caption class="srOnly">Students in each category, by group</caption>${head}${rows}</table></div>`;
+  return `<div class="gridWrap"><table class="cmp"><caption class="srOnly">Students in each category, out of the students read in each group</caption>${head}${rows}</table></div>`;
 }
 
-function sizesNote(groups) {
+// Only says what the table actually shows.
+function sizesNote(groups, seen) {
   const sizes = groups.map((g) => g.students.length);
-  const range = sizes.length > 1 ? `${plural(groups.length, 'group')}, from ${Math.min(...sizes)} to ${Math.max(...sizes)} students. ` : '';
-  return `<p class="small">${range}<span class="few">Groups under ${SMALL_GROUP} students are marked; a count there says little on its own.</span> Empty cells are dashed: nobody in that group is in that category.</p>`;
+  const reads = groups.map((g) => g.students.filter((id) => seen.has(id)).length);
+  const parts = [];
+  if (sizes.length > 1) parts.push(`${plural(groups.length, 'group')}, from ${Math.min(...sizes)} to ${Math.max(...sizes)} students.`);
+  parts.push('Each count is out of the students you have read in that group.');
+  if (reads.some((n) => n > 0 && n < SMALL_GROUP)) parts.push(`<span class="few">Groups with under ${SMALL_GROUP} students read are marked; a count there says little on its own.</span>`);
+  if (reads.some((n) => n === 0)) parts.push('“Not read yet” means you have read nobody in that group.');
+  parts.push('Empty cells are dashed: nobody you have read in that group is in that category.');
+  return `<p class="small">${parts.join(' ')}</p>`;
 }
 
-// One dot per student in each group, filled when the student is in the category.
-function dotRows(ws, groups) {
+// One dot per student in each group: filled when the student is in the
+// category, faint when nobody has read the student yet.
+function dotRows(ws, groups, seen) {
   const category = ws.project.categories.byId(ws.compareChoice?.category);
   if (!category) return '<p class="small">Choose a category name in the table to see each student as a dot.</p>';
   const inCategory = ws.categoryStudents(category);
-  const rows = groups.map((group) => `<div class="drow"><div class="lab">${esc(group.label)}<small>${group.students.filter((id) => inCategory.has(id)).length} of ${group.students.length}</small></div>
+  const chosen = ws.compareChoice?.student;
+  const rows = groups.map((group) => {
+    const read = group.students.filter((id) => seen.has(id)).length;
+    return `<div class="drow"><div class="lab">${esc(group.label)}<small>${group.students.filter((id) => inCategory.has(id)).length} of ${read} read</small></div>
     <div class="dts">${group.students.map((id) => {
       const on = inCategory.has(id);
-      return `<button class="dot${on ? ' f' : ''}" data-student="${esc(id)}" data-focus="dot-${esc(id)}" aria-label="Student ${esc(id)}${on ? ', in the category' : ''}" ${on ? `style="--dot:var(${category.colour})"` : ''}></button>`;
-    }).join('')}</div></div>`).join('');
+      const unread = !on && !seen.has(id);
+      const state = on ? ', in the category' : unread ? ', not read yet' : '';
+      return `<button class="dot${on ? ' f' : ''}${unread ? ' u' : ''}${chosen === id ? ' sel' : ''}" data-student="${esc(id)}" data-focus="dot-${esc(id)}" aria-pressed="${chosen === id}" aria-label="Student ${esc(id)}${state}" ${on ? `style="--dot:var(${category.colour})"` : ''}></button>`;
+    }).join('')}</div></div>`;
+  }).join('');
   return `<h2 class="dotHead"><span class="swatch" style="background:var(${category.colour})"></span> ${esc(category.name)}: each dot is a student</h2>
+    <p class="small dotKey">Filled: in the category. Open: read, not in it. Small and dotted: not read yet.</p>
     <div class="dotrows">${rows}</div>`;
 }
 
@@ -86,7 +104,7 @@ function answersBox(ws, groups) {
     && ws.project.codes.codesOf(ws.answer(i).id).some((c) => codes.has(c.toLocaleLowerCase())));
   const count = new Set(indexes.map((i) => ws.answer(i).personId)).size;
   return `<div class="box"><b>${esc(group.label)} · ${esc(category.name)} · ${plural(count, 'student')}</b>
-    ${indexes.length ? `<div class="list">${indexes.map((i) => answerLine(ws, i)).join('')}</div>` : '<p class="small">Nobody in this group.</p>'}</div>`;
+    ${indexes.length ? `<div class="list">${indexes.map((i) => answerLine(ws, i)).join('')}</div>` : '<p class="small">Nobody you have read in this group.</p>'}</div>`;
 }
 
 function expectationBox(ws) {
@@ -107,15 +125,16 @@ export function renderCompareTab(body, ws) {
     return;
   }
   const groups = groupStudents(ws.students(), ws.compareBy);
+  const seen = ws.seenStudents();
   body.innerHTML = `${intro}
     <div class="cmpTop">
-      <div><h2>Your categories by group</h2><span class="small">Students, out of everyone in the group. Choose a cell to read those answers, or a category to see each student.</span></div>
+      <div><h2>Your categories by group</h2><span class="small">Students, out of those you have read in each group. Choose a cell to read those answers, or a category to see each student.</span></div>
       ${switcher(ws)}
     </div>
     <div class="cmpBody${groups.length > WIDE_FROM ? ' wide' : ''}">
-      <div class="cmpGrid">${grid(ws, groups)}${sizesNote(groups)}</div>
+      <div class="cmpGrid">${grid(ws, groups, seen)}${sizesNote(groups, seen)}</div>
       <div class="side">${expectationBox(ws)}${answersBox(ws, groups)}</div>
-      <div class="dotsWrap">${dotRows(ws, groups)}</div>
+      <div class="dotsWrap">${dotRows(ws, groups, seen)}</div>
     </div>`;
   wire(body, ws);
 }

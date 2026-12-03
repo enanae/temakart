@@ -1,6 +1,8 @@
-// Comparing groups honestly: every count is students, out of everyone in
-// the group, and small groups are marked, because a count there says
-// little on its own. Pure functions over students and their groups.
+// Comparing groups honestly: every count is students, out of the students
+// read so far in the group, because a student nobody has read yet is not a
+// student who said nothing. Groups with few students read are marked,
+// because a count there says little on its own. Pure functions over
+// students and their groups.
 
 export const SMALL_GROUP = 12;
 
@@ -18,13 +20,19 @@ export function groupStudents(students, by) {
   return [...groups.values()];
 }
 
-// For one set of students (a category), how many of each group are in it.
-// Returns [{ group, count, size, small }].
-export function countByGroup(groups, inCategory) {
-  return groups.map((group) => ({
-    group,
-    count: group.students.filter((id) => inCategory.has(id)).length,
-    size: group.students.length,
-    small: group.students.length < SMALL_GROUP,
-  }));
+// For one set of students (a category), how many of each group are in it,
+// out of the students read in that group (seen: a Set of student ids).
+// Returns [{ group, count, read, size, small }].
+export function countByGroup(groups, inCategory, seen) {
+  return groups.map((group) => {
+    const read = group.students.filter((id) => seen.has(id)).length;
+    return {
+      group,
+      count: group.students.filter((id) => inCategory.has(id)).length,
+      read,
+      size: group.students.length,
+      small: read < SMALL_GROUP,
+    };
+  });
 }
+

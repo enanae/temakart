@@ -19,3 +19,13 @@ export function formatBytes(bytes) {
 }
 
 export const LOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+// Scrolls a row that scrolls sideways (such as the tabs on a phone) so the
+// chosen item is fully in view. The page itself does not move.
+export function keepInRow(row, item) {
+  if (!row || !item || row.scrollWidth <= row.clientWidth) return;
+  const box = row.getBoundingClientRect();
+  const at = item.getBoundingClientRect();
+  if (at.left < box.left) row.scrollLeft -= box.left - at.left + 16;
+  else if (at.right > box.right) row.scrollLeft += at.right - box.right + 16;
+}
