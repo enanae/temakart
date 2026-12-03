@@ -93,6 +93,29 @@ try {
   check(await stays('#nextUnread', 10) <= 1, 'Next unread stays in place over 10 presses (laptop)');
   check(await stays('#nextSimilar', 10) <= 1, 'Next similar stays in place over 10 presses (laptop)');
 
+  // Keyboard first: make a theme with Enter, then J moves on instead of typing into the field.
+  await page.focus('#themeName');
+  await page.keyboard.type('Keyboard theme');
+  await page.keyboard.press('Enter');
+  check((await page.evaluate(() => document.activeElement?.dataset.focus ?? '')).startsWith('chip-'), 'after Make theme, focus moves to the new theme tag');
+  const beforeJ = await page.textContent('.meta');
+  await page.keyboard.press('j');
+  check((await page.textContent('.meta')) !== beforeJ && (await page.inputValue('#themeName')) === '', 'J moves to the next answer after making a theme');
+  await page.keyboard.press('Shift+Tab'); // the tag before it, or the field: either way, then Tab into the field
+  await page.focus('#themeName');
+  await page.keyboard.type('half-typed');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('k');
+  check((await page.inputValue('#themeName')) === '' && (await page.evaluate(() => document.activeElement?.id)) === 'nextSimilar', 'Esc leaves the theme field, then K works');
+  await page.focus('[data-focus^="chip-"]');
+  await page.keyboard.press('Enter');
+  check((await page.locator('.chip.on').count()) === 1, 'Enter on a theme tag tags the answer');
+  await page.keyboard.press('Enter');
+  check((await page.locator('.chip.on').count()) === 0, 'Enter again takes the tag off');
+  await page.click('[data-tab="grow"]');
+  await page.click('#delete');
+  await page.click('[data-tab="read"]');
+
   await page.fill('#themeName', 'Not understanding each other’s terms');
   await page.click('#newTheme button');
   check((await page.locator('.chip.on').count()) === 1, 'theme made with the current answer');
