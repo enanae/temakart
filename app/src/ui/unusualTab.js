@@ -6,6 +6,10 @@ import { metaLine } from './readTab.js';
 
 export function renderUnusualTab(body, ws) {
   const { corpus } = ws;
+  if (!corpus.hasMeaning) {
+    body.innerHTML = `<div class="unusual"><p class="lede">Unusual answers are the ones with no close neighbour in anyone else's interview. They can be listed once the similar answers are ready.</p>${ws.meaningStatus.slot()}</div>`;
+    return;
+  }
   body.innerHTML = `<div class="unusual">
     <p class="lede">These ${corpus.unusual.length} answers have no close neighbour in anyone else's interview. Very short answers are left out, because they are lonely only because they say little. So are answers that repeat a sentence from someone else's answer.</p>
     <div class="cards">${corpus.unusual.map(({ i, best }) => {

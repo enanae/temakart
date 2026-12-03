@@ -153,6 +153,13 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .card.isRead .t{color:var(--soft)}
 .shared{font-weight:700;text-decoration:underline dotted var(--pencil);text-underline-offset:3px}
 .why{font-size:14px;color:var(--soft);margin:0}
+.meaningWait{min-height:280px;border:1.5px dashed var(--line);border-radius:12px;padding:16px}
+.meaningWait .meaningStatus{margin:0}
+.startNow{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.startNow p{margin:0;flex:1 1 280px}
+.remember{margin:20px 0 16px;align-items:flex-start;max-width:720px}
+.remember input{margin-top:2px;flex:none}
+.remember .small{display:block;margin-top:4px}
 .howClose{display:grid;gap:6px;justify-items:start}
 .howClose p{margin:0;max-width:66ch}
 .member{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
