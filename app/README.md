@@ -1,0 +1,78 @@
+# temakart app (first version)
+
+The first clickable version of temakart. It does one thing end to end:
+
+> Load a file, read the answers with their most similar answers beside them
+> and close by in space, and make a theme of answers I have confirmed.
+
+Everything runs in the browser. The spreadsheet is read in memory, and the
+language model runs on the user's own computer. No interview text is sent
+anywhere, and the page shows a live count of what it has sent out.
+
+## What is in it
+
+| Screen | What the user does |
+| --- | --- |
+| Start | Chooses a spreadsheet (xlsx, xls, ods, csv) or tries the made-up test interviews |
+| Check the columns | Confirms which columns hold the answer, the person and the question (guessed for them) |
+| Reading your file | Watches the model load and read each paragraph, inside a line marked "Your computer" |
+| Read | Reads one answer with its 5 most similar answers from other people, as a list and as a small map. Tags themes, makes new ones, "Next unread", "Next similar", "Only other questions", whole interview one click away |
+| Grow a theme | Says yes or no (keys Y and N) to answers close to the ones already confirmed. Nothing joins a theme without a yes; a no is remembered |
+| Unusual answers | The 5% of paragraphs with no close neighbour from anyone else |
+
+Themes and reading progress are kept in the browser (unit ids and theme
+names only, never interview text) and come back when the same file is
+loaded again.
+
+Not in this version, on purpose: the whole map, typed search, sub-themes,
+comparing groups, export. See the design docs linked from the project.
+
+## Decisions it follows
+
+- **Unit:** the paragraph (an answer split at blank lines).
+- **Similar:** meaning, from `paraphrase-multilingual-MiniLM-L12-v2` (int8,
+  118 MB), chosen in the embedding spike (`../spikes/embedding/README.md`).
+  Shared words are shown underlined as evidence. Answers from the same
+  person are never shown as neighbours.
+- **Small map:** the answer being read sits in the middle. Each neighbour
+  sits as far out as it is different (1 − cosine similarity); its direction
+  comes from classical scaling of the group, so neighbours that are alike sit
+  on the same side.
+- **Brand:** style guide v1 (Figtree, white, highlighter colours only for
+  themes a person made, grey for anything the computer suggests).
+
+## Run it
+
+```bash
+npm install
+npm run fetch-model   # downloads the model once into model-files/ (checksums pinned)
+npm run dev           # http://localhost:8000, reloads when you save a file
+```
+
+Other commands:
+
+```bash
+npm test              # unit tests (node:test)
+npm run build         # static site in dist/
+node scripts/smoke.mjs [folder]   # end-to-end run in headless Chromium, optional screenshots
+```
+
+## How it is put together
+
+```
+src/
+  main.js              wires the screens together
+  file/                reading the spreadsheet and guessing columns
+  core/                pure logic: units, neighbours, shared words, local layout,
+                       unusual answers, themes, saved sessions
+  embed/               the in-browser model, loaded from the app's own files
+  privacy/             live count of what the page sends out
+  ui/                  one module per screen or tab
+scripts/build.mjs      bundles the app, copies fonts, the model and the runtime
+```
+
+The build cuts large files (model, tokenizer, WebAssembly runtime) into
+parts of at most 14 MB, because some hosts limit file size, and the app
+joins them again in memory. The model therefore loads the same way on a
+laptop and on a hosted page. The runtime uses one thread, because several
+threads need server headers that simple static hosts cannot set.
