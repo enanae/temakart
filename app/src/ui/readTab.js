@@ -12,6 +12,14 @@ const KEYS = { j: 'nextUnread', k: 'nextSimilar', b: 'back' };
 
 // The line under an answer: who, which question, and the background
 // columns the person chose to show.
+// Codes made while coding first stay visible after a switch to "While I
+// read". They are changed in the code-first view, so here they are text.
+function codesLine(ws, unit) {
+  const codes = ws.project?.codes.codesOf(unit.answerId) ?? [];
+  if (!codes.length) return '';
+  return `<p class="small codesHere"><b>Your codes for this answer:</b> ${codes.map(esc).join(', ')}</p>`;
+}
+
 export function metaLine(ws, unit) {
   const parts = [esc(unit.personId)];
   if (unit.question) parts.push(esc(ws.corpus.questionName(unit.question)));
@@ -110,6 +118,7 @@ export function renderReadTab(body, ws) {
       <div class="meta" title="${esc(question)}">${metaLine(ws, unit)}</div>
       ${question ? `<p class="question">${esc(question)}</p>` : ''}
       <p class="quote" tabindex="-1" data-focus="quote">${esc(unit.text)}</p>
+      ${codesLine(ws, unit)}
       <div class="answerTools">
         <button class="btn ghost small" id="interviewToggle" data-focus="interview" aria-expanded="false">Show the whole interview</button>
         <button class="btn ghost small toSimilar" id="toSimilar">${ready ? plural(similarCount, 'similar answer') : 'Similar answers'} <span aria-hidden="true">↓</span></button>

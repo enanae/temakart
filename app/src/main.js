@@ -11,6 +11,7 @@ import { fanOut } from './core/fanOut.js';
 import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey } from './core/session.js';
 import { HELP } from './core/project.js';
 import { keepFile, forgetFile } from './core/keptFiles.js';
+import { placeInAnswers, placeInParagraphs } from './core/answers.js';
 import { ModelClient, ReadStopped } from './embed/modelClient.js';
 import { mountPrivacyStrip } from './ui/privacyStrip.js';
 import { renderStartScreen } from './ui/startScreen.js';
@@ -165,7 +166,17 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
     progress.add(workspace.meaningStatus);
   };
   const openWorkspace = () => { if (!workspace) mountWorkspace(); };
+  // Keeps what was read and the place, so switching never looks like lost work.
   function switchHelp() {
+    if (project.help === HELP.AFTER) {
+      const place = placeInParagraphs(corpus.units, project.readAnswers, project.currentAnswer);
+      for (const id of place.read) session.read.add(id);
+      session.current = place.current ?? session.current;
+    } else {
+      const place = placeInAnswers(corpus.units, session.read, workspace.idOf(workspace.current));
+      for (const id of place.read) project.readAnswers.add(id);
+      project.currentAnswer = place.current ?? project.currentAnswer;
+    }
     project.switchHelp();
     saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
     mountWorkspace();

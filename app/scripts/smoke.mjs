@@ -344,9 +344,12 @@ try {
     check(historyText.includes(line), `project history: ${line}`);
   }
   await shot('9-history');
+  const readWhileCoding = Number((await page.textContent('#progress')).match(/^\d+/)[0]);
   await page.click('#helpSwitch');
   await page.click('#switchYes');
   await page.waitForSelector('.read .quote');
+  const readAfterSwitch = Number((await page.textContent('#progress')).match(/^\d+/)[0]);
+  check(readAfterSwitch >= readWhileCoding, `switching keeps what was read (${readWhileCoding} answers, ${readAfterSwitch} paragraphs)`);
   const switched = await page.textContent("#helpSwitch");
   check(switched.includes("while I read"), `the help can be switched from the workspace (${switched})`);
   await page.reload();
