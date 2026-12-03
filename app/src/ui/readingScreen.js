@@ -2,6 +2,7 @@
 // with real progress, inside a line marked "Your computer". Each square in
 // the mosaic is one paragraph; it turns dark when the model has read it.
 import { $, esc, formatNumber, formatBytes, LOCK_ICON } from './dom.js';
+import { timeLeft } from './meaningStatus.js';
 
 // After this long, the model start counts as slow and the page says so.
 const SLOW_START_SECONDS = 60;
@@ -10,7 +11,8 @@ function step(id, title) {
   return `<li class="step" id="${id}"><span class="mark"></span><span><b>${title}</b><span class="small" id="${id}Note"></span></span></li>`;
 }
 
-export function renderReadingScreen(container, { fileName }) {
+// onStartNow: the person chose to start reading before the model is done.
+export function renderReadingScreen(container, { fileName, onStartNow }) {
   container.innerHTML = `<section class="reading">
     <h1>Reading your file</h1>
     <p class="lede">Each answer is split into paragraphs. A language model on this computer turns each paragraph into a list of numbers that stands for its meaning. Paragraphs with similar meaning get similar numbers.</p>
@@ -25,6 +27,10 @@ export function renderReadingScreen(container, { fileName }) {
       <div class="mosaic" id="mosaic" aria-hidden="true"></div>
       <p class="small">${esc(fileName)}. One square per paragraph.</p>
     </div>
+    <div class="startNow">
+      <button class="btn" id="startNow">Start reading now</button>
+      <p class="small">You can read and make themes while this runs. Similar answers appear beside each answer when they are ready.</p>
+    </div>
     <p class="small" id="readError" role="alert"></p>
   </section>`;
 
@@ -36,6 +42,7 @@ export function renderReadingScreen(container, { fileName }) {
   const bar = (fraction) => { $('#bar', container).style.width = `${(fraction * 100).toFixed(1)}%`; };
 
   state('stepModel', 'active');
+  $('#startNow', container).onclick = onStartNow;
   return {
     units(units) {
       $('#mosaic', container).innerHTML = units.map(() => '<i></i>').join('');
@@ -55,15 +62,23 @@ export function renderReadingScreen(container, { fileName }) {
     modelReady() {
       clearTimeout(slowTimer);
       state('stepModel', 'done');
+      note('stepModel', 'Started on this computer');
       state('stepRead', 'active');
       started = performance.now();
       bar(0);
     },
-    embedded(done, total, batch) {
+    embedded(done, total, batch, share) {
       for (const i of batch) cells[i]?.classList.add('on');
-      const perSecond = done / ((performance.now() - started) / 1000);
-      note('stepRead', `${formatNumber(done)} of ${formatNumber(total)} paragraphs · about ${Math.ceil((total - done) / perSecond)} s left`);
-      bar(done / total);
+      const left = timeLeft(started, share);
+      note('stepRead', `${formatNumber(done)} of ${formatNumber(total)} paragraphs${left === null ? '' : ` · about ${left} s left`}`);
+      bar(share);
+    },
+    recalled() {
+      state('stepModel', 'done');
+      note('stepModel', 'Not needed this time');
+      for (const cell of cells) cell.classList.add('on');
+      state('stepRead', 'done');
+      note('stepRead', 'Remembered on this computer from last time');
     },
     neighbours(done, total) {
       if (done === total) state('stepNear', 'done'); else state('stepNear', 'active');

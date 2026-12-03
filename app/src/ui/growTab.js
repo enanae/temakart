@@ -49,6 +49,7 @@ function rejectedList(ws, theme) {
 }
 
 function proposalList(ws, theme, proposals) {
+  if (!ws.corpus.hasMeaning) return `<p class="small">Proposals start once the similar answers are ready.</p>${ws.meaningStatus.slot()}`;
   if (!theme.members.size) return '<p class="small">Proposals start once the theme has an answer.</p>';
   if (!proposals.length) return '<p class="small" tabindex="-1" data-focus="proposalsEnd">No more close answers. Tag another answer in Read to widen the search.</p>';
   return proposals.map((id, k) => {

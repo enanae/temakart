@@ -69,37 +69,16 @@ const HOW_CLOSE = 'The language model paraphrase-multilingual-MiniLM-L12-v2 runs
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 
-export function renderReadTab(body, ws) {
-  const { corpus } = ws;
-  const unit = corpus.unit(ws.current);
-  const question = corpus.questionText(unit.question);
-  const similarCount = ws.neighbours().length;
-  body.innerHTML = `<div class="read">
-    <div class="answer">
-      <div class="nav moveBar">
-        <button class="btn ghost" id="back" data-focus="back" ${ws.history.length ? '' : 'disabled'}><span aria-hidden="true">←</span> Back ${key('B')}</button>
-        <button class="btn" id="nextUnread" data-focus="nextUnread" aria-keyshortcuts="J">Next unread ${key('J')}</button>
-        <button class="btn ghost" id="nextSimilar" data-focus="nextSimilar" aria-keyshortcuts="K">Next similar ${key('K')}</button>
-      </div>
-      <div class="meta" title="${esc(question)}">${metaLine(ws, unit)}</div>
-      ${question ? `<p class="question">${esc(question)}</p>` : ''}
-      <p class="quote" tabindex="-1" data-focus="quote">${esc(unit.text)}</p>
-      <div class="answerTools">
-        <button class="btn ghost small" id="interviewToggle" data-focus="interview" aria-expanded="false">Show the whole interview</button>
-        <button class="btn ghost small toSimilar" id="toSimilar">${plural(similarCount, 'similar answer')} <span aria-hidden="true">↓</span></button>
-      </div>
-      <div class="interview" id="interview" hidden></div>
-      <div>
-        <div class="small label">Themes for this answer</div>
-        <div class="themes" id="chips">${themeChips(ws)}</div>
-      </div>
-      <form class="newTheme" id="newTheme">
-        <input class="field" id="themeName" data-focus="themeName" placeholder="New theme, in your own words" aria-label="New theme name" aria-describedby="themeError" autocomplete="off">
-        <button class="btn theme" type="submit" data-focus="themeName">Make theme</button>
-        <p class="formError" id="themeError" role="alert"></p>
-      </form>
-    </div>
-    <div class="side" id="side">
+// The side panel's place for similar answers while the model still works.
+function waitingSide(ws) {
+  return `<div class="side" id="side">
+      <div class="sideHead"><h2>Most similar answers</h2></div>
+      <div class="meaningWait">${ws.meaningStatus.slot()}</div>
+    </div>`;
+}
+
+function similarSide(ws) {
+  return `<div class="side" id="side">
       <div class="sideHead">
         <h2>Most similar answers</h2>
         <label class="toggle"><input type="checkbox" id="otherQuestions" data-focus="otherQuestions" ${ws.settings.otherQuestionsOnly ? 'checked' : ''}> Only other questions</label>
@@ -112,7 +91,41 @@ export function renderReadTab(body, ws) {
         <p class="small" ${ws.settings.howCloseness ? '' : 'hidden'}>${HOW_CLOSE}</p>
       </div>
       <div class="cards" id="cards">${neighbourCards(ws)}</div>
+    </div>`;
+}
+
+export function renderReadTab(body, ws) {
+  const { corpus } = ws;
+  const ready = corpus.hasMeaning;
+  const unit = corpus.unit(ws.current);
+  const question = corpus.questionText(unit.question);
+  const similarCount = ws.neighbours().length;
+  body.innerHTML = `<div class="read">
+    <div class="answer">
+      <div class="nav moveBar">
+        <button class="btn ghost" id="back" data-focus="back" ${ws.history.length ? '' : 'disabled'}><span aria-hidden="true">←</span> Back ${key('B')}</button>
+        <button class="btn" id="nextUnread" data-focus="nextUnread" aria-keyshortcuts="J">Next unread ${key('J')}</button>
+        <button class="btn ghost" id="nextSimilar" data-focus="nextSimilar" aria-keyshortcuts="K" ${ready ? '' : 'disabled'}>Next similar ${key('K')}</button>
+      </div>
+      <div class="meta" title="${esc(question)}">${metaLine(ws, unit)}</div>
+      ${question ? `<p class="question">${esc(question)}</p>` : ''}
+      <p class="quote" tabindex="-1" data-focus="quote">${esc(unit.text)}</p>
+      <div class="answerTools">
+        <button class="btn ghost small" id="interviewToggle" data-focus="interview" aria-expanded="false">Show the whole interview</button>
+        <button class="btn ghost small toSimilar" id="toSimilar">${ready ? plural(similarCount, 'similar answer') : 'Similar answers'} <span aria-hidden="true">↓</span></button>
+      </div>
+      <div class="interview" id="interview" hidden></div>
+      <div>
+        <div class="small label">Themes for this answer</div>
+        <div class="themes" id="chips">${themeChips(ws)}</div>
+      </div>
+      <form class="newTheme" id="newTheme">
+        <input class="field" id="themeName" data-focus="themeName" placeholder="New theme, in your own words" aria-label="New theme name" aria-describedby="themeError" autocomplete="off">
+        <button class="btn theme" type="submit" data-focus="themeName">Make theme</button>
+        <p class="formError" id="themeError" role="alert"></p>
+      </form>
     </div>
+    ${ready ? similarSide(ws) : waitingSide(ws)}
   </div>`;
 
   wireReadTab(body, ws);
@@ -160,9 +173,7 @@ function wireReadTab(body, ws) {
   $('#back', body).onclick = () => ws.back();
   $('#nextUnread', body).onclick = () => ws.nextUnread();
   $('#nextSimilar', body).onclick = () => ws.nextSimilar();
-  $('#otherQuestions', body).onchange = (e) => ws.setting('otherQuestionsOnly', e.target.checked);
-  $('#showSpace', body).onchange = (e) => ws.setting('showSpace', e.target.checked);
-  $('#howCloseToggle', body).onclick = () => ws.setting('howCloseness', !ws.settings.howCloseness);
+  if (ws.corpus.hasMeaning) wireSimilarSide(body, ws);
 
   document.onkeydown = (event) => {
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -174,6 +185,13 @@ function wireReadTab(body, ws) {
   };
 
   if (ws.resizeObserver) ws.resizeObserver.disconnect();
+  if (!map) return;
   ws.resizeObserver = new ResizeObserver(redraw);
   ws.resizeObserver.observe(map);
+}
+
+function wireSimilarSide(body, ws) {
+  $('#otherQuestions', body).onchange = (e) => ws.setting('otherQuestionsOnly', e.target.checked);
+  $('#showSpace', body).onchange = (e) => ws.setting('showSpace', e.target.checked);
+  $('#howCloseToggle', body).onclick = () => ws.setting('howCloseness', !ws.settings.howCloseness);
 }

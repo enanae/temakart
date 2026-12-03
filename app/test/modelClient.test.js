@@ -60,3 +60,20 @@ test('a failure inside the worker reaches the caller as an error', async () => {
   worker.answer = () => worker.onmessage({ data: { type: 'failed', message: 'no memory' } });
   await assert.rejects(client.load(), /no memory/);
 });
+
+test('progress calls reach every listener that has the method, including late ones', async () => {
+  const { fanOut } = await import('../src/core/fanOut.js');
+  const seen = [];
+  const progress = fanOut({ embedded: (d) => seen.push(`a${d}`) });
+  progress.embedded(1);
+  progress.add({ embedded: (d) => seen.push(`b${d}`), failed: () => seen.push('b failed') });
+  progress.embedded(2);
+  progress.failed();
+  assert.deepEqual(seen, ['a1', 'a2', 'b2', 'b failed']);
+});
+
+test('time left follows the share of work done', async () => {
+  const { timeLeft } = await import('../src/ui/meaningStatus.js');
+  assert.equal(timeLeft(0, 0.25, 10000), 30, 'a quarter done in 10 s leaves 30 s');
+  assert.equal(timeLeft(0, 0, 10000), null, 'no estimate before any work is done');
+});
