@@ -1,0 +1,21 @@
+{
+  "name": "temakart-app",
+  "version": "0.1.0",
+  "description": "temakart MVP: read interview answers beside their most similar answers and build themes, all in the browser",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch-model": "./scripts/fetch-model.sh",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --dev",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@fontsource/figtree": "5.2.8",
+    "@huggingface/transformers": "4.3.2",
+    "xlsx": "0.18.5"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0"
+  }
+}

@@ -1,0 +1,41 @@
+// Everything the reading view needs about the loaded answers, after the
+// model has read them: the units, their nearest neighbours, and lookups.
+import { SharedWords } from './sharedWords.js';
+import { unusualUnits } from './unusual.js';
+
+export class Corpus {
+  // units: paragraph units; vectors: one per unit; neighbours: [[index, similarity]] per unit
+  constructor({ units, vectors, neighbours, questionTexts }) {
+    this.units = units;
+    this.vectors = vectors;
+    this.neighbours = neighbours;
+    this.questionTexts = questionTexts;
+    this.indexById = new Map(units.map((u, i) => [u.id, i]));
+    this.sharedWords = new SharedWords(units.map((u) => u.text));
+    this.unusual = unusualUnits(units, neighbours);
+  }
+
+  get size() { return this.units.length; }
+
+  unit(i) { return this.units[i]; }
+
+  indexOf(id) { return this.indexById.get(id); }
+
+  questionText(question) { return this.questionTexts.get(question) ?? ''; }
+
+  neighboursOf(i, { otherQuestionsOnly = false, count = 5 } = {}) {
+    const own = this.units[i].question;
+    return this.neighbours[i]
+      .filter(([j]) => !otherQuestionsOnly || this.units[j].question !== own)
+      .slice(0, count);
+  }
+
+  // Neighbour lists keyed by unit id, for theme proposals.
+  neighboursById() {
+    return new Map(this.units.map((u, i) => [u.id, this.neighbours[i].map(([j, s]) => [this.units[j].id, s])]));
+  }
+
+  personUnits(personId) {
+    return this.units.map((u, i) => i).filter((i) => this.units[i].personId === personId);
+  }
+}
