@@ -9,7 +9,7 @@ const NEIGHBOURS_KEPT = 12; // more than shown, so "only other questions" still 
 
 // model: anything with load(onBytes, onStarting) and read(texts, onProgress),
 // such as the ModelClient.
-export async function readFile({ answers, questionTexts, model }, progress) {
+export async function readFile({ answers, questionTexts, questionPrefix, model }, progress) {
   const units = buildParagraphUnits(answers);
   progress.units(units);
 
@@ -24,5 +24,5 @@ export async function readFile({ answers, questionTexts, model }, progress) {
   const owners = units.map((u) => u.personId);
   const neighbours = await findAllNeighbours(vectors, owners, NEIGHBOURS_KEPT, (done, total) => progress.neighbours(done, total));
 
-  return new Corpus({ units, vectors, neighbours, questionTexts });
+  return new Corpus({ units, vectors, neighbours, questionTexts, questionPrefix });
 }

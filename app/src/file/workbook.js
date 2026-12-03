@@ -19,12 +19,24 @@ export function toSheetJsInput(arrayBuffer) {
   }
 }
 
-// Returns [{ name, grid, headerRow, columns, rows, dataRows }] for every
-// sheet that has data.
+// Where a sheet's used area starts, so cell names (D15) match Excel even
+// when the sheet does not start at A1.
+function originOf(worksheet) {
+  if (!worksheet['!ref']) return { row: 0, col: 0 };
+  const { s } = XLSX.utils.decode_range(worksheet['!ref']);
+  return { row: s.r, col: s.c };
+}
+
+// Returns [{ name, grid, origin, headerRow, columns, rows, dataRows }] for
+// every sheet that has data.
 export function readSheets(arrayBuffer) {
   const [data, type] = toSheetJsInput(arrayBuffer);
   const workbook = XLSX.read(data, { type });
   return workbook.SheetNames
-    .map((name) => sheetFromGrid(name, XLSX.utils.sheet_to_json(workbook.Sheets[name], { header: 1, defval: '', blankrows: true })))
+    .map((name) => {
+      const worksheet = workbook.Sheets[name];
+      const grid = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '', blankrows: true });
+      return { ...sheetFromGrid(name, grid), origin: originOf(worksheet) };
+    })
     .filter((sheet) => sheet.rows.length > 0);
 }
