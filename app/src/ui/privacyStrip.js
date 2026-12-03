@@ -1,21 +1,34 @@
 // The line at the top of every screen: what this page has sent out so far,
-// measured live by NetworkWatch.
-import { $, LOCK_ICON, formatBytes } from './dom.js';
+// measured live by NetworkWatch. On a phone it shrinks to one line, and the
+// rest opens with the details button.
+import { $, $$, LOCK_ICON, formatBytes } from './dom.js';
+
+const LABELS = {
+  wide: ['How is this measured?', 'Hide how this is measured'],
+  narrow: ['Details', 'Hide details'],
+};
 
 export function mountPrivacyStrip(container, watch) {
-  container.innerHTML = `<span class="lock">${LOCK_ICON} Runs on your computer</span>
-    <span>Text sent out: <b id="sentBytes">0 bytes</b></span>
-    <span>Other websites contacted: <b id="otherSites">0</b></span>
-    <button class="btn ghost small" id="howMeasured" aria-expanded="false">How is this measured?</button>
-    <p class="how" id="howText" hidden>The page counts every upload it makes and every file it asks for from a website other than its own. The language model and all other files come from the same place as the app. Your file is read in memory and is never uploaded.</p>`;
+  container.innerHTML = `<span class="lock">${LOCK_ICON} <span class="wideOnly">Runs on your computer</span></span>
+    <span><span class="wideOnly">Text sent out: </span><b id="sentBytes">0 bytes</b><span class="narrowOnly"> sent out</span></span>
+    <span class="wideOnly">Other websites contacted: <b class="otherSites">0</b></span>
+    <button class="btn ghost small" id="howMeasured" aria-expanded="false" aria-controls="howText"><span class="wideOnly">${LABELS.wide[0]}</span><span class="narrowOnly">${LABELS.narrow[0]}</span></button>
+    <div class="how" id="howText" hidden>
+      <p class="narrowOnly">Runs on your computer. Other websites contacted: <b class="otherSites">0</b>.</p>
+      <p>The page counts every upload it makes and every file it asks for from a website other than its own. The language model and all other files come from the same place as the app. Your file is read in memory and is never uploaded.</p>
+    </div>`;
   watch.onChange(({ bytesSent, otherSiteRequests }) => {
     $('#sentBytes', container).textContent = formatBytes(bytesSent);
-    $('#otherSites', container).textContent = String(otherSiteRequests);
+    for (const b of $$('.otherSites', container)) b.textContent = String(otherSiteRequests);
     container.classList.toggle('alert', bytesSent > 0 || otherSiteRequests > 0);
   });
   $('#howMeasured', container).onclick = (event) => {
     const text = $('#howText', container);
     text.hidden = !text.hidden;
-    event.currentTarget.setAttribute('aria-expanded', String(!text.hidden));
+    const open = Number(!text.hidden);
+    const button = event.currentTarget;
+    button.setAttribute('aria-expanded', String(!text.hidden));
+    $('.wideOnly', button).textContent = LABELS.wide[open];
+    $('.narrowOnly', button).textContent = LABELS.narrow[open];
   };
 }

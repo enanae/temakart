@@ -61,12 +61,37 @@ try {
   check((await page.locator('.localMap g[data-i]').count()) === 5, 'small map shows five answers');
   await shot('4-read');
 
+  // Keyboard users keep their place: focus stays on the button they pressed.
+  await page.focus('#nextUnread');
+  await page.keyboard.press('Enter');
+  check(await page.evaluate(() => document.activeElement?.id) === 'nextUnread', 'focus stays on Next unread after pressing it');
+  await page.keyboard.press('k');
+  check(await page.evaluate(() => document.activeElement?.id) === 'nextSimilar', 'K moves to the next similar answer and focuses its button');
+  check((await page.textContent('#announce')).startsWith('Answer from'), 'screen readers hear which answer opened');
+
+  // Press in place: the move buttons do not move, whatever the answer's length.
+  const stays = async (selector, presses) => {
+    const ys = [];
+    for (let n = 0; n < presses; n++) {
+      ys.push((await page.locator(selector).boundingBox()).y);
+      await page.click(selector);
+    }
+    return Math.max(...ys) - Math.min(...ys);
+  };
+  check(await stays('#nextUnread', 10) <= 1, 'Next unread stays in place over 10 presses (laptop)');
+  check(await stays('#nextSimilar', 10) <= 1, 'Next similar stays in place over 10 presses (laptop)');
+
   await page.fill('#themeName', 'Not understanding each other’s terms');
   await page.click('#newTheme button');
   check((await page.locator('.chip.on').count()) === 1, 'theme made with the current answer');
+  await page.fill('#themeName', 'not understanding each other’s terms ');
+  await page.click('#newTheme button');
+  check((await page.textContent('#themeError')).includes('already a theme'), 'a second theme with the same name is refused');
+  check((await page.locator('.chip').count()) === 1, 'no duplicate theme was made');
   await page.click('#nextSimilar');
   await page.click('.chip');
   check((await page.locator('.chip.on').count()) === 1, 'second answer tagged');
+  const opened = await page.textContent('.meta');
 
   await page.click('[data-tab="grow"]');
   await page.waitForSelector('.proposal.first');
@@ -76,20 +101,43 @@ try {
   await page.keyboard.press('n');
   check((await page.locator('.small', { hasText: 'you said no to 1' }).count()) === 1, 'N rejects a proposal');
 
+  await page.fill('#codebookName', 'Workload');
+  await page.click('#codebookTheme button');
+  check((await page.locator('.picker .chip').count()) === 2, 'a codebook theme can be made without an answer');
+  await page.click('#rename');
+  await page.fill('#renameField', 'Uneven workload');
+  await page.press('#renameField', 'Enter');
+  check((await page.locator('.picker .chip', { hasText: 'Uneven workload' }).count()) === 1, 'a theme can be renamed');
+  await page.click('#delete');
+  check((await page.locator('.picker .chip').count()) === 1, 'a theme can be deleted');
+  check(await page.evaluate(() => document.activeElement?.id) === 'undo', 'focus moves to Undo, not to the next Delete');
+  await page.click('#undo');
+  check((await page.locator('.picker .chip').count()) === 2, 'Undo brings the theme back');
+
   await page.click('[data-tab="unusual"]');
   check((await page.locator('.unusual .card').count()) > 10, 'unusual answers listed');
   await shot('6-unusual');
 
   await page.reload();
+  check((await page.locator('.saved').count()) === 1, 'the start screen says the work is saved');
   await page.click('#tryTest');
   await page.click('#go');
   await page.waitForSelector('.read .quote', { timeout: 300000 });
-  check((await page.locator('.chip').count()) === 1, 'themes come back after a reload');
+  check((await page.locator('.chip').count()) === 2, 'themes come back after a reload');
+  check((await page.textContent('.meta')) === opened, 'a return visit opens on the answer you were reading');
 
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => window.scrollTo(0, 0));
   await shot('7-phone');
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   check(!wide, 'no sideways scrolling on a phone');
+  const headerAndTabs = await page.evaluate(() => document.querySelector('.tabs').getBoundingClientRect().bottom);
+  check(headerAndTabs <= 120, `header and tabs fit in 120 px on a phone (${Math.round(headerAndTabs)})`);
+  check(await stays('#nextUnread', 10) <= 1, 'Next unread stays in place over 10 presses (phone)');
+  await page.locator('.cards .card').first().scrollIntoViewIfNeeded();
+  await page.locator('.cards .card').first().click();
+  const answerTop = await page.evaluate(() => document.querySelector('.answer').getBoundingClientRect().top);
+  check(answerTop >= 0 && answerTop < 200, 'on a phone, the new answer starts in view after tapping a similar answer');
 
   check(outside.length === 0, `no requests to other websites (${outside.join(', ')})`);
   check(withBody.length === 0, 'no request carried a body');

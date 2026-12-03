@@ -13,16 +13,23 @@ anywhere, and the page shows a live count of what it has sent out.
 
 | Screen | What the user does |
 | --- | --- |
-| Start | Chooses a spreadsheet (xlsx, xls, ods, csv) or tries the made-up test interviews |
-| Check the columns | Confirms which columns hold the answer, the person and the question (guessed for them) |
+| Start | Chooses a spreadsheet (xlsx, xls, ods, csv) or tries the made-up test interviews. A returning person is told their work is saved in this browser |
+| Check the columns | Confirms which columns hold the answer, the person and the question (guessed for them), and ticks which background columns to show beside each answer (faculty by default; gender and age off) |
 | Reading your file | Watches the model load and read each paragraph, inside a line marked "Your computer" |
-| Read | Reads one answer with its 5 most similar answers from other people, as a list and as a small map. Tags themes, makes new ones, "Next unread", "Next similar", "Only other questions", whole interview one click away |
-| Grow a theme | Says yes or no (keys Y and N) to answers close to the ones already confirmed. Nothing joins a theme without a yes; a no is remembered |
-| Unusual answers | The 5% of paragraphs with no close neighbour from anyone else |
+| Read | Reads one answer with its 5 most similar answers from other people, as a list and as a small map. Tags themes, makes new ones, "Next unread" (key J), "Next similar" (K), "Back" (B), "Only other questions", whole interview one click away. The move buttons sit above the answer (in a bar at the bottom on a phone) so they never move |
+| Grow a theme | Says yes or no (keys Y and N) to answers close to the ones already confirmed. Nothing joins a theme without a yes; a no is remembered. Also where themes are made without an answer (a codebook), renamed, and deleted with Undo. Theme names are unique |
+| Unusual answers | The 5% of paragraphs with no close neighbour from anyone else, leaving out answers that repeat a sentence from someone else |
 
-Themes and reading progress are kept in the browser (unit ids and theme
-names only, never interview text) and come back when the same file is
-loaded again.
+Focus stays on the control that was pressed after every change, and screen
+readers are told which answer opened. Themes seven to twelve are striped
+versions of the six highlighters.
+
+Themes, reading progress and the answer being read are kept in the browser
+(unit ids, theme names and the file's name only, never interview text) and
+come back when the same file is loaded again. The file is read again on each
+visit: keeping the model's numbers for the text would store something
+derived from the interviews in the browser, which is a data protection
+choice that has not been made.
 
 Not in this version, on purpose: the whole map, typed search, sub-themes,
 comparing groups, export. See the design docs linked from the project.

@@ -1,13 +1,21 @@
 // Read: one answer at a time, with its most similar answers from other
 // people beside it, as a list and as a small map. Themes are tagged here.
-import { $, $$, esc, toast } from './dom.js';
+// The move buttons sit above the answer, so they stay in place whatever the
+// answer's length; on a phone they sit in a bar at the bottom instead.
+import { $, $$, esc } from './dom.js';
 import { closenessLabel } from '../core/closeness.js';
 import { drawLocalMap } from './localMap.js';
+import { themeStyle } from './themeLook.js';
+import { plural } from './plural.js';
 
-export function metaLine(corpus, unit) {
+const KEYS = { j: 'nextUnread', k: 'nextSimilar', b: 'back' };
+
+// The line under an answer: who, which question, and the background
+// columns the person chose to show.
+export function metaLine(ws, unit) {
   const parts = [esc(unit.personId)];
   if (unit.question) parts.push(`Question ${esc(unit.question)}`);
-  parts.push(...Object.values(unit.background).filter(Boolean).slice(0, 2).map(esc));
+  parts.push(...ws.shown.map((column) => unit.background[column]).filter(Boolean).map(esc));
   return parts.join(' · ');
 }
 
@@ -28,10 +36,10 @@ function neighbourCards(ws) {
     const unit = corpus.unit(j);
     const shared = corpus.sharedWords.between(ws.current, j);
     const read = ws.isRead(j);
-    return `<button class="card${read ? ' isRead' : ''}" data-i="${j}" data-k="${k}">
+    return `<button class="card${read ? ' isRead' : ''}" data-i="${j}" data-k="${k}" data-focus="quote">
       <span class="num">${k + 1}</span>
       <span><span class="t">${highlightShared(unit.text, shared)}</span>
-      <small>${closenessLabel(similarity)} · ${metaLine(corpus, unit)}${read ? ' · read' : ''}</small></span></button>`;
+      <small>${closenessLabel(similarity)} · ${metaLine(ws, unit)}${read ? ' · read' : ''}</small></span></button>`;
   }).join('');
 }
 
@@ -40,7 +48,7 @@ function themeChips(ws) {
   if (!ws.themes.themes.length) return '<span class="small">No themes yet. Name one below when you see something.</span>';
   return ws.themes.themes.map((theme, k) => {
     const on = theme.has(id);
-    return `<button class="chip${on ? ' on' : ''}" data-k="${k}" aria-pressed="${on}" style="${on ? `background:var(${theme.colour});color:var(${theme.colour}-ink)` : ''}">${on ? '✓' : '+'} ${esc(theme.name)}</button>`;
+    return `<button class="chip${on ? ' on' : ''}" data-k="${k}" data-focus="chip-${k}" aria-pressed="${on}" style="${on ? themeStyle(theme) : ''}">${on ? '✓' : '+'} ${esc(theme.name)}</button>`;
   }).join('');
 }
 
@@ -53,40 +61,47 @@ function wholeInterview(ws) {
   }).join('');
 }
 
+const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
+
 export function renderReadTab(body, ws) {
   const { corpus } = ws;
   const unit = corpus.unit(ws.current);
   const question = corpus.questionText(unit.question);
+  const similarCount = ws.neighbours().length;
   body.innerHTML = `<div class="read">
     <div class="answer">
-      <div class="meta" title="${esc(question)}">${metaLine(corpus, unit)}</div>
+      <div class="nav moveBar">
+        <button class="btn ghost" id="back" data-focus="back" ${ws.history.length ? '' : 'disabled'}><span aria-hidden="true">←</span> Back ${key('B')}</button>
+        <button class="btn" id="nextUnread" data-focus="nextUnread" aria-keyshortcuts="J">Next unread ${key('J')}</button>
+        <button class="btn ghost" id="nextSimilar" data-focus="nextSimilar" aria-keyshortcuts="K">Next similar ${key('K')}</button>
+      </div>
+      <div class="meta" title="${esc(question)}">${metaLine(ws, unit)}</div>
       ${question ? `<p class="question">${esc(question)}</p>` : ''}
-      <p class="quote">${esc(unit.text)}</p>
-      <button class="btn ghost small" id="interviewToggle" aria-expanded="false">Show the whole interview</button>
+      <p class="quote" tabindex="-1" data-focus="quote">${esc(unit.text)}</p>
+      <div class="answerTools">
+        <button class="btn ghost small" id="interviewToggle" data-focus="interview" aria-expanded="false">Show the whole interview</button>
+        <button class="btn ghost small toSimilar" id="toSimilar">${plural(similarCount, 'similar answer')} <span aria-hidden="true">↓</span></button>
+      </div>
       <div class="interview" id="interview" hidden></div>
       <div>
         <div class="small label">Themes for this answer</div>
         <div class="themes" id="chips">${themeChips(ws)}</div>
       </div>
       <form class="newTheme" id="newTheme">
-        <input class="field" id="themeName" placeholder="New theme, in your own words" aria-label="New theme name" autocomplete="off">
-        <button class="btn theme" type="submit">Make theme</button>
+        <input class="field" id="themeName" data-focus="themeName" placeholder="New theme, in your own words" aria-label="New theme name" aria-describedby="themeError" autocomplete="off">
+        <button class="btn theme" type="submit" data-focus="themeName">Make theme</button>
+        <p class="formError" id="themeError" role="alert"></p>
       </form>
-      <div class="nav">
-        <button class="btn ghost" id="back" ${ws.history.length ? '' : 'disabled'}>← Back</button>
-        <button class="btn" id="nextUnread">Next unread</button>
-        <button class="btn ghost" id="nextSimilar">Next similar</button>
-      </div>
     </div>
-    <div class="side">
+    <div class="side" id="side">
       <div class="sideHead">
         <h2>Most similar answers</h2>
-        <label class="toggle"><input type="checkbox" id="otherQuestions" ${ws.settings.otherQuestionsOnly ? 'checked' : ''}> Only other questions</label>
+        <label class="toggle"><input type="checkbox" id="otherQuestions" data-focus="otherQuestions" ${ws.settings.otherQuestionsOnly ? 'checked' : ''}> Only other questions</label>
       </div>
-      <label class="toggle"><input type="checkbox" id="showSpace" ${ws.settings.showSpace ? 'checked' : ''}> Show closeness as space</label>
+      <label class="toggle"><input type="checkbox" id="showSpace" data-focus="showSpace" ${ws.settings.showSpace ? 'checked' : ''}> Show closeness as space</label>
       <div class="localMap" id="localMap" ${ws.settings.showSpace ? '' : 'hidden'}></div>
+      <p class="why">${ws.settings.showSpace ? 'In the picture, nearer the middle means more similar. ' : ''}Close means same topic, not same opinion. Underlined words are words both answers use. All similar answers come from other people.</p>
       <div class="cards" id="cards">${neighbourCards(ws)}</div>
-      <p class="why">In the picture, nearer the middle means more similar. Close means same topic, not same opinion. Underlined words are words both answers use. All similar answers come from other people.</p>
     </div>
   </div>`;
 
@@ -119,18 +134,33 @@ function wireReadTab(body, ws) {
     event.currentTarget.textContent = box.hidden ? 'Show the whole interview' : 'Hide the whole interview';
     event.currentTarget.setAttribute('aria-expanded', String(!box.hidden));
   };
+  $('#toSimilar', body).onclick = () => $('#side', body).scrollIntoView({ block: 'start', behavior: 'smooth' });
   $('#newTheme', body).onsubmit = (event) => {
     event.preventDefault();
-    const name = $('#themeName', body).value.trim();
-    if (!name) { $('#themeName', body).focus(); return; }
-    ws.createTheme(name);
-    toast(`“${name}” made, with this answer in it.`);
+    const field = $('#themeName', body);
+    try {
+      const theme = ws.createTheme(field.value);
+      $('#announce').textContent = `“${theme.name}” made, with this answer in it.`;
+    } catch (error) {
+      $('#themeError', body).textContent = error.message;
+      field.focus();
+    }
   };
+  $('#themeName', body).oninput = () => { $('#themeError', body).textContent = ''; };
   $('#back', body).onclick = () => ws.back();
   $('#nextUnread', body).onclick = () => ws.nextUnread();
   $('#nextSimilar', body).onclick = () => ws.nextSimilar();
   $('#otherQuestions', body).onchange = (e) => ws.setting('otherQuestionsOnly', e.target.checked);
   $('#showSpace', body).onchange = (e) => ws.setting('showSpace', e.target.checked);
+
+  document.onkeydown = (event) => {
+    if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
+    const action = KEYS[event.key.toLowerCase()];
+    if (!action) return;
+    event.preventDefault();
+    $(`#${action}`, body).focus({ preventScroll: true });
+    ws[action]();
+  };
 
   if (ws.resizeObserver) ws.resizeObserver.disconnect();
   ws.resizeObserver = new ResizeObserver(redraw);

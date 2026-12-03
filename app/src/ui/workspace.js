@@ -1,12 +1,17 @@
 // The working screen after a file is read: tabs for reading, growing a
 // theme and unusual answers. Holds the reading state and saves themes and
 // progress in this browser after every change.
-import { $, $$ } from './dom.js';
+//
+// Every change re-draws the tab, so the workspace remembers which control
+// had focus and puts focus back on it, and tells screen readers when the
+// answer being read changes.
+import { $, $$, esc } from './dom.js';
 import { saveSession } from '../core/session.js';
 import { proposalsFor } from '../core/themes.js';
 import { renderReadTab } from './readTab.js';
 import { renderGrowTab } from './growTab.js';
 import { renderUnusualTab } from './unusualTab.js';
+import { plural } from './plural.js';
 
 const TABS = [
   ['read', 'Read', renderReadTab],
@@ -14,32 +19,48 @@ const TABS = [
   ['unusual', 'Unusual answers', renderUnusualTab],
 ];
 
+// What to focus when the control that had focus is gone after a re-draw.
+const FOCUS_FALLBACK = { yes: '[data-focus^="yes"]', no: '[data-focus^="no"]' };
+
 export class Workspace {
-  constructor(container, { corpus, session, key, onNewFile }) {
+  constructor(container, { corpus, session, key, fileName, shown, onNewFile }) {
     this.container = container;
     this.corpus = corpus;
     this.themes = session.themes;
     this.read = session.read;
     this.key = key;
+    this.fileName = fileName;
+    this.shown = shown; // background columns shown on each answer line
     this.onNewFile = onNewFile;
     this.neighboursById = corpus.neighboursById();
-    this.current = this.firstUnread() ?? 0;
+    this.current = this.startAt(session.current);
     this.history = [];
     this.tab = 'read';
     this.growTheme = 0;
+    this.notice = null; // { text, undo } shown in place after a delete
+    this.renaming = null; // the theme whose name is being edited in Grow a theme
     this.settings = { otherQuestionsOnly: false, showSpace: true };
     this.read.add(corpus.unit(this.current).id);
     this.mount();
+    this.announce();
+  }
+
+  startAt(savedId) {
+    const saved = savedId === null ? undefined : this.corpus.indexOf(savedId);
+    return saved ?? this.firstUnread() ?? 0;
   }
 
   mount() {
     this.container.innerHTML = `<section class="work">
       <div class="tabs" role="tablist">
-        ${TABS.map(([id, label]) => `<button class="tab" role="tab" data-tab="${id}">${label}</button>`).join('')}
+        ${TABS.map(([id, label]) => `<button class="tab" role="tab" data-tab="${id}" data-focus="tab-${id}">${label}</button>`).join('')}
+      </div>
+      <div class="workInfo">
         <span class="progress" id="progress"></span>
         <button class="btn ghost small" id="newFile">Load another file</button>
       </div>
       <div id="tabBody"></div>
+      <p class="srOnly" id="announce" aria-live="polite"></p>
     </section>`;
     for (const button of $$('.tab', this.container)) button.onclick = () => this.showTab(button.dataset.tab);
     $('#newFile', this.container).onclick = this.onNewFile;
@@ -52,6 +73,7 @@ export class Workspace {
   }
 
   render() {
+    const focusKey = document.activeElement?.closest?.('[data-focus]')?.dataset.focus;
     for (const button of $$('.tab', this.container)) {
       button.setAttribute('aria-selected', String(button.dataset.tab === this.tab));
     }
@@ -60,11 +82,30 @@ export class Workspace {
     const [, , renderTab] = TABS.find(([id]) => id === this.tab);
     document.onkeydown = null; // each tab sets its own keys
     renderTab($('#tabBody', this.container), this);
+    if (focusKey) this.refocus(focusKey);
+  }
+
+  refocus(key) {
+    const kind = key.split('-')[0];
+    let target = $(`[data-focus="${key}"]`, this.container) ?? (FOCUS_FALLBACK[kind] && $(FOCUS_FALLBACK[kind], this.container));
+    if (target?.disabled) target = $('#nextUnread', this.container);
+    target?.focus({ preventScroll: true });
   }
 
   changed() {
-    saveSession(this.key, { themes: this.themes, read: this.read });
+    saveSession(this.key, {
+      themes: this.themes,
+      read: this.read,
+      current: this.idOf(this.current),
+      about: { fileName: this.fileName, savedAt: Date.now() },
+    });
     this.render();
+  }
+
+  announce() {
+    const unit = this.corpus.unit(this.current);
+    const question = unit.question ? `, question ${unit.question}` : '';
+    $('#announce', this.container).textContent = `Answer from ${unit.personId}${question}.`;
   }
 
   // ---- reading ----
@@ -77,7 +118,17 @@ export class Workspace {
     this.current = i;
     this.read.add(this.idOf(i));
     this.tab = 'read';
+    this.notice = null;
     this.changed();
+    this.announce();
+    this.bringAnswerIntoView();
+  }
+
+  // On a narrow screen the answer is above the similar answers, so after a
+  // move the page scrolls up to show the new answer's start.
+  bringAnswerIntoView() {
+    const answer = $('.answer', this.container);
+    if (answer && answer.getBoundingClientRect().top < 0) answer.scrollIntoView({ block: 'start' });
   }
 
   back() {
@@ -115,11 +166,34 @@ export class Workspace {
   }
 
   // ---- themes ----
-  createTheme(name) {
-    const theme = this.themes.create(name, this.idOf(this.current));
+  // Throws with a message for the person when the name is empty or taken.
+  createTheme(name, { withCurrent = true } = {}) {
+    const theme = this.themes.create(name, withCurrent ? this.idOf(this.current) : null);
     this.growTheme = this.themes.themes.length - 1;
+    this.notice = null;
     this.changed();
     return theme;
+  }
+
+  renameTheme(theme, name) {
+    this.themes.rename(theme, name);
+    this.changed();
+  }
+
+  deleteTheme(theme) {
+    const removed = this.themes.remove(theme);
+    this.growTheme = Math.max(0, Math.min(this.growTheme, this.themes.themes.length - 1));
+    this.notice = {
+      text: theme.members.size ? `“${esc(theme.name)}” deleted, with its ${plural(theme.members.size, 'answer')}.` : `“${esc(theme.name)}” deleted.`,
+      undo: () => {
+        this.themes.restore(removed);
+        this.growTheme = this.themes.themes.indexOf(theme);
+        this.notice = null;
+        this.changed();
+      },
+    };
+    this.changed();
+    $('#undo', this.container)?.focus(); // never leave focus on the next theme's Delete
   }
 
   toggleTheme(theme) {

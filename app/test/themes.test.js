@@ -51,3 +51,42 @@ test('people are counted once, however many of their answers are in', () => {
   const units = new Map([['a', { personId: 'P1' }], ['b', { personId: 'P1' }], ['c', { personId: 'P2' }]]);
   assert.equal(peopleCount(theme, units), 2);
 });
+
+test('a theme name can only be used once, whatever the case', () => {
+  const book = new ThemeBook();
+  book.create('Workload');
+  assert.throws(() => book.create(' workload '), /already a theme called/);
+  assert.throws(() => book.create('   '), /name first/);
+  assert.equal(book.themes.length, 1);
+});
+
+test('a theme can be renamed, but not to a name another theme has', () => {
+  const book = new ThemeBook();
+  const a = book.create('Workloda');
+  book.create('Clashing terms');
+  book.rename(a, 'Workload');
+  assert.equal(a.name, 'Workload');
+  book.rename(a, 'workload'); // its own name in other letters is fine
+  assert.throws(() => book.rename(a, 'Clashing terms'), /already a theme called/);
+});
+
+test('a deleted theme comes back in its place, and its colour is free meanwhile', () => {
+  const book = new ThemeBook();
+  book.create('A', 'x');
+  const b = book.create('B');
+  book.create('C');
+  const removed = book.remove(b);
+  assert.equal(book.create('D').colour, '--hl2');
+  book.themes.pop();
+  book.restore(removed);
+  assert.deepEqual(book.themes.map((t) => t.name), ['A', 'B', 'C']);
+});
+
+test('themes seven to twelve are striped, so no two of the first twelve look the same', () => {
+  const book = new ThemeBook();
+  for (let k = 0; k < 12; k++) book.create(`T${k}`);
+  const looks = new Set(book.themes.map((t) => `${t.colour}/${t.striped}`));
+  assert.equal(looks.size, 12);
+  assert.equal(book.themes[6].colour, '--hl1');
+  assert.equal(book.themes[6].striped, true);
+});

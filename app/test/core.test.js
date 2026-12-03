@@ -65,3 +65,13 @@ test('closeness labels', () => {
   assert.equal(closenessLabel(0.75), 'Similar');
   assert.equal(closenessLabel(0.4), 'Loosely similar');
 });
+
+test('an answer that repeats a sentence from another person is not unusual', () => {
+  const units = [
+    { personId: 'A', text: 'Det vart mykje sukking og himling med auga på møta.' },
+    { personId: 'B', text: 'Eg skreiv alt sjølv. Det vart mykje sukking og himling med auga på møta!' },
+    { personId: 'C', text: 'Timeplanane våre passa ikkje saman i det heile.' },
+  ];
+  const neighbours = [[[1, 0.3]], [[0, 0.3]], [[0, 0.1]]];
+  assert.deepEqual(unusualUnits(units, neighbours).map((u) => u.i), [2]);
+});
