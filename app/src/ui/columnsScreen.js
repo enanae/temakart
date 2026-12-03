@@ -2,6 +2,8 @@
 // question. The guesses are filled in; most people only confirm.
 import { $, esc, formatNumber } from './dom.js';
 import { guessSheet, guessColumns, backgroundColumns, toAnswers } from '../file/columns.js';
+import { sheetFromGrid } from '../file/grid.js';
+import { plural } from './plural.js';
 
 const PREVIEW_ROWS = 3;
 // Shown beside each answer unless the person changes it: the group people
@@ -25,7 +27,10 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     const background = backgroundColumns(sheet, mapping);
     shown = (shown ?? background.filter((c) => SHOWN_BY_DEFAULT.test(c)).slice(0, 1)).filter((c) => background.includes(c));
     const answers = toAnswers(sheet, mapping, background);
-    $('#count', container).textContent = `${formatNumber(answers.length)} answers with text, from ${formatNumber(new Set(answers.map((a) => a.personId)).size)} people`;
+    const people = new Set(answers.map((a) => a.personId)).size;
+    const leftOut = sheet.dataRows - answers.length;
+    $('#count', container).textContent = `${formatNumber(answers.length)} answers with text, from ${formatNumber(people)} people`;
+    $('#leftOut', container).textContent = leftOut ? `${plural(leftOut, 'row')} without an answer left out.` : '';
     if (container.dataset.background !== background.join('\n')) renderBackground(background);
     $('#preview', container).innerHTML = answers.slice(0, PREVIEW_ROWS).map((a) => `<p>${esc(a.text.length > 220 ? `${a.text.slice(0, 220)}…` : a.text)}
       <small>${[esc(a.personId), a.question ? `Question ${esc(a.question)}` : '', ...shown.map((c) => esc(a.background[c]))].filter(Boolean).join(' · ')}</small></p>`).join('');
@@ -47,6 +52,12 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     }
   }
 
+  // The first rows of the sheet, so a title row above the names can be skipped.
+  const headerRowOptions = () => sheet.grid.slice(0, 10).map((cells, i) => {
+    const sample = cells.map((c) => String(c ?? '').trim()).filter(Boolean).slice(0, 3).join(', ');
+    return `<option value="${i}" ${i === sheet.headerRow ? 'selected' : ''}>Row ${i + 1}${sample ? `: ${esc(sample.length > 60 ? `${sample.slice(0, 60)}…` : sample)}` : ' (empty)'}</option>`;
+  }).join('');
+
   function render() {
     delete container.dataset.background;
     container.innerHTML = `<section class="columns">
@@ -56,6 +67,8 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
         <div class="box">
           <label class="pick"><span><b>Sheet</b><span class="small">The one with one answer per row</span></span>
             <select class="field" id="sheet">${sheets.map((s) => `<option ${s === sheet ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+          <label class="pick"><span><b>Column names</b><span class="small">The row that names the columns. Rows above it are skipped.</span></span>
+            <select class="field" id="headerRow">${headerRowOptions()}</select></label>
           ${field('text', 'Answer text', 'What people said', false)}
           ${field('person', 'Person', 'Who answered, so similar answers come from other people', true)}
           ${field('question', 'Question', 'Lets you look at answers to other questions', true)}
@@ -66,6 +79,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
         </div>
         <div class="box">
           <h2 id="count"></h2>
+          <p class="small" id="leftOut"></p>
           <div class="list" id="preview"></div>
         </div>
       </div>
@@ -79,6 +93,15 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
       mapping = guessColumns(sheet);
       shown = null;
       render();
+    };
+    $('#headerRow', container).onchange = (e) => {
+      const index = sheets.indexOf(sheet);
+      sheet = sheetFromGrid(sheet.name, sheet.grid, Number(e.target.value));
+      sheets[index] = sheet;
+      mapping = guessColumns(sheet);
+      shown = null;
+      render();
+      $('#headerRow', container).focus();
     };
     for (const key of ['text', 'person', 'question']) {
       $(`#${key}`, container).onchange = (e) => { mapping = { ...mapping, [key]: e.target.value }; preview(); };

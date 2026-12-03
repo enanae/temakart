@@ -16,20 +16,41 @@ function themePicker(ws) {
   }).join('');
 }
 
+// Answers by id that still exist in this file, in the order they were added.
+const knownUnits = (ws, ids) => [...ids].map((id) => [id, ws.corpus.indexOf(id)]).filter(([, i]) => i !== undefined);
+
+// Each answer opens in Read; the button beside it changes the decision.
+function decisionRow(ws, i, note, action) {
+  const unit = ws.corpus.unit(i);
+  return `<div class="member">
+    <button class="card plain" data-i="${i}" data-focus="quote"><span class="t">${esc(unit.text)}</span><small>${metaLine(ws, unit)}${note}</small></button>
+    ${action}
+  </div>`;
+}
+
 function memberList(ws, theme) {
   if (!theme.members.size) return '<p class="small">No answers yet. Tag an answer with this theme in Read, and answers like it will be proposed here.</p>';
-  return `<div class="list">${[...theme.members].map((id) => {
-    const i = ws.corpus.indexOf(id);
-    if (i === undefined) return '';
-    const unit = ws.corpus.unit(i);
+  return `<div class="list">${knownUnits(ws, theme.members).map(([id, i], k) => {
     const from = theme.proposed.has(id) ? ' · proposed by the tool, confirmed by you' : '';
-    return `<button class="card plain" data-i="${i}" data-focus="quote"><span class="t">${esc(unit.text)}</span><small>${metaLine(ws, unit)}${from}</small></button>`;
+    return decisionRow(ws, i, from, `<button class="btn ghost small" data-takeout="${esc(id)}" data-k="${k}" data-focus="takeout-${k}">Take out</button>`);
   }).join('')}</div>`;
+}
+
+// The answers the person said no to, so the decisions can be checked and changed.
+function rejectedList(ws, theme) {
+  const rejected = knownUnits(ws, theme.rejected);
+  if (!rejected.length) return '';
+  const open = ws.settings.showRejected;
+  const label = open ? 'Hide the answers you said no to' : `Show the ${plural(rejected.length, 'answer')} you said no to`;
+  return `<div class="rejected">
+    <button class="btn ghost small" id="rejectedToggle" data-focus="rejectedToggle" aria-expanded="${open}">${label}</button>
+    ${open ? `<div class="list">${rejected.map(([id, i], k) => decisionRow(ws, i, '', `<button class="btn ghost small" data-sayyes="${esc(id)}" data-k="${k}" data-focus="sayyes-${k}">Change to yes</button>`)).join('')}</div>` : ''}
+  </div>`;
 }
 
 function proposalList(ws, theme, proposals) {
   if (!theme.members.size) return '<p class="small">Proposals start once the theme has an answer.</p>';
-  if (!proposals.length) return '<p class="small">No more close answers. Tag another answer in Read to widen the search.</p>';
+  if (!proposals.length) return '<p class="small" tabindex="-1" data-focus="proposalsEnd">No more close answers. Tag another answer in Read to widen the search.</p>';
   return proposals.map((id, k) => {
     const unit = ws.corpus.unit(ws.corpus.indexOf(id));
     return `<div class="proposal${k ? '' : ' first'}" data-id="${esc(id)}">
@@ -99,6 +120,7 @@ export function renderGrowTab(body, ws) {
         ${themeHeading(ws, theme)}
         ${theme.members.size ? `<div class="small">${plural(theme.members.size, 'confirmed answer')} from ${plural(people, 'person', 'people')}${rejected}</div>` : ''}
         ${memberList(ws, theme)}
+        ${rejectedList(ws, theme)}
       </div>
       <div class="box">
         <h2>More like these</h2>
@@ -111,6 +133,10 @@ export function renderGrowTab(body, ws) {
   for (const card of $$('.list .card', body)) card.onclick = () => ws.go(Number(card.dataset.i));
   for (const b of $$('[data-yes]', body)) b.onclick = () => ws.decide(theme, b.dataset.yes, true);
   for (const b of $$('[data-no]', body)) b.onclick = () => ws.decide(theme, b.dataset.no, false);
+  for (const b of $$('[data-takeout]', body)) b.onclick = () => ws.takeOut(theme, b.dataset.takeout, Number(b.dataset.k));
+  for (const b of $$('[data-sayyes]', body)) b.onclick = () => ws.changeToYes(theme, b.dataset.sayyes, Number(b.dataset.k));
+  const toggle = $('#rejectedToggle', body);
+  if (toggle) toggle.onclick = () => ws.setting('showRejected', !ws.settings.showRejected);
   wireThemeHeading(body, ws, theme);
   wireCommon(body, ws);
 

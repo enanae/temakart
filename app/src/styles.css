@@ -72,6 +72,12 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .saved{border:1px solid var(--ink);border-radius:var(--r);padding:14px 16px;margin:4px 0 20px;display:grid;gap:6px}
 .saved ul{margin:0;padding-left:20px}
 .saved p{margin:0}
+.saved li{margin-bottom:6px}
+.saved li .btn{margin-left:8px;vertical-align:baseline}
+.saved li.confirm p{margin:6px 0}
+.where{margin:0 0 20px}
+#removed:empty,#leftOut:empty{display:none}
+#removed{margin:0 0 12px;color:var(--ink)}
 
 /* reading your file */
 .fence{position:relative;margin-top:30px;border:1.5px solid var(--ink);border-radius:14px;padding:30px 18px 18px}
@@ -143,6 +149,11 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .card.isRead .t{color:var(--soft)}
 .shared{font-weight:700;text-decoration:underline dotted var(--pencil);text-underline-offset:3px}
 .why{font-size:14px;color:var(--soft);margin:0}
+.howClose{display:grid;gap:6px;justify-items:start}
+.howClose p{margin:0;max-width:66ch}
+.member{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.rejected{display:grid;gap:8px;justify-items:start;margin-top:12px}
+.rejected .list{justify-self:stretch}
 
 /* grow */
 .picker{margin-bottom:16px}
@@ -162,14 +173,19 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 @media (max-width:860px){.read,.grow,.columnsGrid{grid-template-columns:minmax(0,1fr)}.answer{position:static}
   .work{grid-template-columns:minmax(0,1fr);grid-template-areas:"tabs" "body" "info"}
   .workInfo{border-bottom:0;border-top:1px solid var(--line);padding:12px 0 0;margin:24px 0 0;flex-wrap:wrap}}
-/* phone: one-line header, move buttons in a bar at the bottom in thumb reach */
-@media (max-width:600px){
+/* narrow windows, including a laptop at 200 % zoom: the one-line header */
+@media (max-width:700px){
   .top{flex-wrap:nowrap;padding-block:8px}
   .privacy{flex-wrap:wrap;justify-content:flex-end;gap:4px 10px}
   .wideOnly{display:none}
   .narrowOnly{display:inline}
   .privacy .how .narrowOnly{display:block}
   .privacy .how{text-align:left}
+}
+/* phone: move buttons in a bar at the bottom in thumb reach, similar answers before the picture */
+@media (max-width:600px){
+  .sideHead{order:-2}
+  .side .cards{order:-1}
   .page{padding-top:16px;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   .tabs{flex-wrap:nowrap;gap:6px;padding-bottom:10px;margin-bottom:14px}
   .tab{padding:0 10px;font-size:15px;flex:none}

@@ -36,11 +36,21 @@ export function savedWork() {
   try {
     return Object.keys(localStorage)
       .filter((k) => k.startsWith(PREFIX))
-      .map((k) => JSON.parse(localStorage.getItem(k)))
-      .filter((s) => s?.about)
-      .map((s) => ({ ...s.about, themes: s.themes.length, read: s.read.length }))
+      .map((k) => ({ key: k.slice(PREFIX.length), saved: JSON.parse(localStorage.getItem(k)) }))
+      .filter(({ saved }) => saved?.about)
+      .map(({ key, saved }) => ({ ...saved.about, key, themes: saved.themes.length, read: saved.read.length }))
       .sort((a, b) => b.savedAt - a.savedAt);
   } catch {
     return [];
+  }
+}
+
+// Removes one file's saved themes and progress from this browser.
+export function removeSession(key) {
+  try {
+    localStorage.removeItem(PREFIX + key);
+    return true;
+  } catch {
+    return false;
   }
 }
