@@ -70,6 +70,7 @@ npm test              # unit tests (node:test)
 npm run build         # static site in dist/
 node scripts/smoke.mjs [folder]   # end-to-end run in headless Chromium, optional screenshots
 taskset -c 0,1 node scripts/perf.mjs   # load and read on 2 cores: time, longest page freeze, peak memory
+node scripts/update-check.mjs      # work and remembered similar answers survive an app update
 ```
 
 ## How it is put together
@@ -112,9 +113,11 @@ not kept busy for nothing.
 "Remember the similar answers on this computer" (off by default, Ane's
 decision 2026-12-03) keeps the model's numbers for each paragraph in this
 browser's IndexedDB (src/core/rememberedReadings.js), never the text. A
-remembered file opens in about 2 seconds. The reading is found by a
-fingerprint of the model and the exact paragraphs, and unticking the box
-forgets it.
+remembered file opens in about 2 seconds. Each paragraph is kept on its own,
+found by a fingerprint of the model and that paragraph's exact text, with
+nothing about the app's version in it: an app update finds everything again
+(scripts/update-check.mjs), and a changed file only re-reads the changed
+paragraphs. Unticking the box forgets the file's paragraphs.
 
 Memory: loading peaks at about 1.2 GB in Chrome, most of it the model
 runtime itself. To keep it from going higher, the model weights are handed
