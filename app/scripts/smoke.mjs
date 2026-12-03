@@ -232,7 +232,7 @@ try {
     const request = indexedDB.open('temakart-readings');
     request.onsuccess = () => {
       const db = request.result;
-      const count = db.transaction('readings').objectStore('readings').count();
+      const count = db.transaction('paragraphs').objectStore('paragraphs').count();
       count.onsuccess = () => { resolve(count.result); db.close(); };
     };
   }));

@@ -13,7 +13,7 @@ const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', 
 
 const WHERE = 'Your themes and codes are kept in this browser only. Another browser or device starts empty.';
 const WHAT = 'What is kept: your theme names and codes, which answers they are on, which answers you have read, what you wrote you expect to find, the project history, and the file’s name. Never the interview text. '
-  + 'If you ticked “Remember the similar answers” for a file, the model’s numbers for each paragraph are kept too. They are made from the text, but are not the text.';
+  + 'If you ticked “Remember the similar answers” for a file, the model’s numbers for each paragraph and a fingerprint to find them again are kept too. They are made from the text, but are not the text.';
 
 // One saved file, with a way to remove it. Asking first happens in place.
 function savedItem(s, confirming) {
