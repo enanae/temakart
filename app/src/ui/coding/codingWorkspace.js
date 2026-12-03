@@ -13,9 +13,11 @@ import { dot } from '../../core/neighbours.js';
 import { MeaningStatus } from '../meaningStatus.js';
 import { projectButtonsHtml, projectPanelsHtml, wireProjectBar } from '../projectBar.js';
 import { renderReadCodeTab } from './readCodeTab.js';
+import { renderCategoriesTab } from './categoriesTab.js';
 
 const TABS = [
   ['code', 'Read and code', renderReadCodeTab],
+  ['categories', 'Codes to categories', renderCategoriesTab],
 ];
 const SIMILAR_SHOWN = 5;
 
@@ -43,6 +45,8 @@ export class CodingWorkspace {
     this.trail = []; // answers visited, for Back
     this.tab = 'code';
     this.openedHere = null; // the answer whose similar answers are open just now
+    this.categoryView = 'board';
+    this.chosenCode = null; // the code whose "Move to" line is showing
     this.markRead(this.current);
     this.mount();
     this.announce();
@@ -116,7 +120,7 @@ export class CodingWorkspace {
   }
 
   refocus(key) {
-    let target = $(`#tabBody [data-focus="${key}"]`, this.container);
+    let target = $(`#tabBody [data-focus="${CSS.escape(key)}"]`, this.container);
     if (!target || target.disabled) target = $('#nextInOrder', this.container);
     target?.focus({ preventScroll: true });
   }
@@ -124,6 +128,12 @@ export class CodingWorkspace {
   say(text) { $('#announce', this.container).textContent = text; }
 
   changed() {
+    this.save();
+    this.render();
+  }
+
+  // Saves without re-drawing, for text typed into a field.
+  save() {
     this.project.currentAnswer = this.answers[this.current].id;
     saveSession(this.key, {
       themes: this.session.themes,
@@ -132,7 +142,6 @@ export class CodingWorkspace {
       project: this.project,
       about: { fileName: this.fileName, savedAt: Date.now() },
     });
-    this.render();
   }
 
   // ---- answers and students ----
@@ -246,5 +255,70 @@ export class CodingWorkspace {
     this.project.history.add('Sealed similar answers again');
     this.focusNext('openHere');
     this.changed();
+  }
+
+  // ---- categories ----
+  categoryStudents(category) {
+    return this.project.categories.students(category, (code) => this.project.codes.answersWith(code), (id) => this.studentOf(id));
+  }
+
+  showCategoryView(view) {
+    this.categoryView = view;
+    this.focusNext(`view-${view}`);
+    this.render();
+  }
+
+  createCategory(name) {
+    const category = this.project.categories.create(name);
+    this.project.history.add(`Made the category “${category.name}”`);
+    this.focusNext('categoryName');
+    this.changed();
+    this.say(`Category “${category.name}” made.`);
+  }
+
+  renameCategory(category, name, field) {
+    const old = category.name;
+    try {
+      this.project.categories.rename(category, name);
+    } catch (error) {
+      field.value = old;
+      this.say(error.message);
+      return;
+    }
+    if (old !== category.name) this.project.history.add(`Renamed the category “${old}” to “${category.name}”`);
+    this.changed();
+  }
+
+  chooseCode(code) {
+    this.chosenCode = this.chosenCode === code ? null : code;
+    this.focusNext(this.chosenCode ? 'moveTo' : `code-${code}`);
+    this.render();
+  }
+
+  moveCode(code, toId) {
+    this.project.categories.move(code, toId);
+    this.focusNext(`code-${code}`);
+    this.changed();
+    const to = toId ? `“${this.project.categories.byId(toId).name}”` : 'loose codes';
+    this.say(`Moved “${code}” to ${to}.`);
+  }
+
+  writeDifference(category, text) {
+    this.project.categories.setDifference(category, text);
+    this.save();
+  }
+
+  writePair(a, b, text) {
+    this.project.categories.setPair(a, b, text);
+    this.changed();
+  }
+
+  removeCategory(category) {
+    const removed = this.project.categories.remove(category);
+    this.project.history.add(`Removed the category “${category.name}”; its codes are loose again`);
+    this.focusNext('categoryName');
+    this.changed();
+    this.say(`Category “${category.name}” removed. Its codes are loose again.`);
+    return removed;
   }
 }

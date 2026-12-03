@@ -3,16 +3,18 @@
 // of decisions. Saved with the themes, in this browser only.
 import { ProjectHistory } from './history.js';
 import { CodeBook } from './codes.js';
+import { CategoryBook } from './categories.js';
 
 export const HELP = Object.freeze({ WHILE: 'while', AFTER: 'after' });
 export const HELP_NAMES = Object.freeze({ while: 'While I read', after: 'After I have coded' });
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {} } = {}) {
     this.help = help; // null until chosen
     this.expectation = expectation; // { text, at } or null
     this.history = ProjectHistory.fromJSON(history);
     this.codes = CodeBook.fromJSON(codes);
+    this.categories = CategoryBook.fromJSON(categories);
     this.similarOpen = similarOpen; // similar answers opened for good
     // Reading in the code-first way goes by whole answers, not paragraphs.
     this.readAnswers = new Set(readAnswers);
@@ -43,6 +45,7 @@ export class Project {
       expectation: this.expectation,
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),
+      categories: this.categories.toJSON(),
       similarOpen: this.similarOpen,
       readAnswers: [...this.readAnswers],
       currentAnswer: this.currentAnswer,

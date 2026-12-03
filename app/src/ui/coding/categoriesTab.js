@@ -1,0 +1,183 @@
+// Codes to categories: loose codes on the left, categories in highlighter
+// colours on the right. Codes move by dragging or with the "Move to" list
+// on each code. Each category says what makes it different. A second view,
+// the map, draws a line between two categories only where the person has
+// written what separates them; the same pairs are listed under it.
+import { $, $$, esc } from '../dom.js';
+import { plural } from '../plural.js';
+import { MAX_CATEGORIES } from '../../core/categories.js';
+
+function codeCount(ws, code) {
+  return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
+}
+
+// One "Move to" line, under the codes of the box holding the chosen code,
+// as in the mockup. Choosing a code (click, or Enter on it) shows the line.
+function moveLine(ws, here) {
+  const code = ws.chosenCode;
+  if (!code) return '';
+  const holder = ws.project.categories.categoryOf(code);
+  if ((holder?.id ?? null) !== here) return '';
+  const options = ws.project.categories.categories
+    .filter((c) => c.id !== here)
+    .map((c) => `<option value="${c.id}">${esc(c.name)}</option>`);
+  if (here) options.unshift('<option value="loose">Loose codes</option>');
+  if (!options.length) return '<span class="small">Make a category to move this code into.</span>';
+  return `<label class="small moveLine">Move “${esc(code)}” to <select class="moveTo" id="moveTo" data-focus="moveTo"><option value="">Choose…</option>${options.join('')}</select></label>`;
+}
+
+function codeItem(ws, code) {
+  const chosen = ws.chosenCode === code;
+  return `<button class="code${chosen ? ' chosen' : ''}" draggable="true" data-drag="${esc(code)}" data-focus="code-${esc(code)}" aria-pressed="${chosen}">${esc(code)} <span class="count" aria-label="${plural(codeCount(ws, code), 'student')}">${codeCount(ws, code)}</span></button>`;
+}
+
+function looseBox(ws) {
+  const loose = ws.project.categories.loose(ws.project.codes.names());
+  const full = ws.project.categories.categories.length >= MAX_CATEGORIES;
+  return `<div class="loose" data-drop="loose">
+    <h2>Loose codes</h2>
+    <span class="small">Not in a category yet. The number is how many students have the code. Choose a code to move it, or drag it.</span>
+    <div class="codes">${loose.map((code) => codeItem(ws, code)).join('') || '<span class="small">None. Every code is in a category.</span>'}</div>
+    ${moveLine(ws, null)}
+    <form class="newTheme" id="newCategory">
+      <input class="field" id="categoryName" data-focus="categoryName" placeholder="New category, in your own words" aria-label="New category name" aria-describedby="categoryError" autocomplete="off" ${full ? 'disabled' : ''}>
+      <button class="btn theme small" type="submit" data-focus="categoryName" ${full ? 'disabled' : ''}>New category</button>
+      <p class="formError" id="categoryError" role="alert">${full ? 'Six categories at most, one per highlighter colour.' : ''}</p>
+    </form>
+  </div>`;
+}
+
+function categoryCard(ws, category) {
+  const students = ws.categoryStudents(category).size;
+  const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length);
+  return `<div class="cat" data-drop="${category.id}">
+    <div class="name"><span class="swatch" style="background:var(${category.colour})"></span>
+      <input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="Category name"></div>
+    <div class="codes">${codes.map((code) => codeItem(ws, code)).join('') || '<span class="small">Drag codes here, or choose a code and use “Move to”.</span>'}</div>
+    ${moveLine(ws, category.id)}
+    <label class="diff"><b>What makes it different</b>
+      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="3" placeholder="What sets these answers apart from the other categories?">${esc(category.difference)}</textarea></label>
+    <div class="catFoot"><span class="small">${plural(students, 'student')}</span>
+      <button class="btn ghost small" data-remove-cat="${category.id}" data-focus="removecat-${category.id}">Remove category</button></div>
+  </div>`;
+}
+
+function board(ws) {
+  const { categories } = ws.project.categories;
+  return `<div class="boardWrap">
+    ${looseBox(ws)}
+    <div class="cats">${categories.map((c) => categoryCard(ws, c)).join('') || '<div class="empty"><p>No categories yet. Name one on the left, then move codes into it.</p></div>'}</div>
+  </div>`;
+}
+
+// ---- the map ----
+const WIDTH = 900;
+const HEIGHT = 380;
+const BOX_HEIGHT = 56;
+const boxWidth = (name) => Math.min(260, 40 + name.length * 9);
+
+function positions(categories) {
+  const n = categories.length;
+  return categories.map((c, i) => {
+    const angle = -Math.PI / 2 + (2 * Math.PI * i) / n;
+    const rx = n === 1 ? 0 : WIDTH / 2 - 150;
+    const ry = n === 1 ? 0 : HEIGHT / 2 - 50;
+    return { c, x: WIDTH / 2 + rx * Math.cos(angle), y: HEIGHT / 2 + ry * Math.sin(angle) };
+  });
+}
+
+function mapSvg(ws) {
+  const { categories } = ws.project.categories;
+  const at = positions(categories);
+  const place = new Map(at.map((p) => [p.c.id, p]));
+  const written = ws.project.categories.allPairs().filter((p) => p.text);
+  const lines = written.map(({ a, b }) => {
+    const [p, q] = [place.get(a.id), place.get(b.id)];
+    return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`;
+  }).join('');
+  const labels = written.map(({ a, b, text }) => {
+    const [p, q] = [place.get(a.id), place.get(b.id)];
+    return `<text x="${(p.x + q.x) / 2}" y="${(p.y + q.y) / 2 - 6}">${esc(text.length > 48 ? `${text.slice(0, 48)}…` : text)}</text>`;
+  }).join('');
+  const boxes = at.map(({ c, x, y }) => {
+    const w = boxWidth(c.name);
+    return `<rect x="${x - w / 2}" y="${y - BOX_HEIGHT / 2}" width="${w}" height="${BOX_HEIGHT}" rx="10" fill="var(${c.colour})" stroke="var(--ink)"/>
+      <text x="${x}" y="${y + 5}" text-anchor="middle" fill="var(${c.colour}-ink)">${esc(c.name)}</text>`;
+  }).join('');
+  return `<div class="space"><svg viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Your categories, with a line between two where you wrote what separates them. The same pairs are listed below.">
+    <g class="mapLines">${lines}</g><g class="mapLabels">${labels}</g><g class="mapBoxes">${boxes}</g></svg></div>`;
+}
+
+function pairList(ws) {
+  const pairs = ws.project.categories.allPairs();
+  if (!pairs.length) return '<p class="small">Make at least two categories to write what separates them.</p>';
+  return `<div class="pairs">${pairs.map(({ a, b, text }) => `<label class="pair">
+      <span><span class="swatch" style="background:var(${a.colour})"></span> ${esc(a.name)} <span class="small">and</span> <span class="swatch" style="background:var(${b.colour})"></span> ${esc(b.name)}</span>
+      <input class="field" data-pair="${a.id}|${b.id}" data-focus="pair-${a.id}-${b.id}" value="${esc(text)}" placeholder="What separates them?" autocomplete="off">
+    </label>`).join('')}</div>`;
+}
+
+function map(ws) {
+  return `${ws.project.categories.categories.length ? mapSvg(ws) : ''}
+    <h2 class="pairsHead">What separates two categories</h2>
+    <p class="small">A line joins two categories on the map once you write what separates them.</p>
+    ${pairList(ws)}`;
+}
+
+export function renderCategoriesTab(body, ws) {
+  const view = ws.categoryView;
+  body.innerHTML = `<div class="cmpTop">
+      <div><h2>Codes to categories</h2><span class="small">Group your codes. Categories count students, not answers.</span></div>
+      <div class="seg" role="group" aria-label="View">
+        <button class="${view === 'board' ? 'on' : ''}" data-view="board" data-focus="view-board" aria-pressed="${view === 'board'}">Board</button>
+        <button class="${view === 'map' ? 'on' : ''}" data-view="map" data-focus="view-map" aria-pressed="${view === 'map'}">Map</button>
+      </div>
+    </div>
+    ${view === 'map' ? map(ws) : board(ws)}`;
+  wire(body, ws);
+}
+
+function wire(body, ws) {
+  for (const button of $$('[data-view]', body)) button.onclick = () => ws.showCategoryView(button.dataset.view);
+  const book = ws.project.categories;
+
+  $('#newCategory', body)?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    try {
+      ws.createCategory($('#categoryName', body).value);
+    } catch (error) {
+      $('#categoryError', body).textContent = error.message;
+      $('#categoryName', body).focus();
+    }
+  });
+  for (const chip of $$('[data-drag]', body)) chip.onclick = () => ws.chooseCode(chip.dataset.drag);
+  const moveTo = $('#moveTo', body);
+  if (moveTo) moveTo.onchange = () => { if (moveTo.value) ws.moveCode(ws.chosenCode, moveTo.value === 'loose' ? null : moveTo.value); };
+  for (const input of $$('[data-rename]', body)) {
+    input.onchange = () => ws.renameCategory(book.byId(input.dataset.rename), input.value, input);
+  }
+  for (const area of $$('[data-diff]', body)) {
+    area.oninput = () => ws.writeDifference(book.byId(area.dataset.diff), area.value);
+  }
+  for (const button of $$('[data-remove-cat]', body)) button.onclick = () => ws.removeCategory(book.byId(button.dataset.removeCat));
+  for (const input of $$('[data-pair]', body)) {
+    input.onchange = () => {
+      const [a, b] = input.dataset.pair.split('|').map((id) => book.byId(id));
+      ws.writePair(a, b, input.value);
+    };
+  }
+
+  // Dragging a code onto the loose box or a category moves it there.
+  for (const chip of $$('[data-drag]', body)) {
+    chip.ondragstart = (event) => event.dataTransfer.setData('text/plain', chip.dataset.drag);
+  }
+  for (const zone of $$('[data-drop]', body)) {
+    zone.ondragover = (event) => { event.preventDefault(); zone.classList.add('over'); };
+    zone.ondragleave = () => zone.classList.remove('over');
+    zone.ondrop = (event) => {
+      event.preventDefault();
+      const code = event.dataTransfer.getData('text/plain');
+      if (code) ws.moveCode(code, zone.dataset.drop === 'loose' ? null : zone.dataset.drop);
+    };
+  }
+}
