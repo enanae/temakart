@@ -227,6 +227,7 @@ try {
   await page.goto(home);
   await page.click('[data-ask]');
   await page.click('[data-remove]');
+  await page.waitForSelector('#removed:has-text("Removed")');
   check((await page.locator('.saved').count()) === 0 && (await page.textContent('#removed')).includes('Removed'), 'saved work can be removed from this browser');
   const readingsLeft = () => page.evaluate(() => new Promise((resolve) => {
     const request = indexedDB.open('temakart-readings');

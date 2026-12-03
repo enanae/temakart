@@ -76,3 +76,13 @@ export function removeSession(key) {
     return false;
   }
 }
+
+// How much room one file's saved work takes in this browser, in bytes
+// (browsers keep this text as two bytes per character).
+export function sessionBytes(key) {
+  try {
+    return (localStorage.getItem(PREFIX + key)?.length ?? 0) * 2;
+  } catch {
+    return 0;
+  }
+}
