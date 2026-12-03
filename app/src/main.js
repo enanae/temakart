@@ -12,6 +12,7 @@ import { renderStartScreen } from './ui/startScreen.js';
 import { renderColumnsScreen } from './ui/columnsScreen.js';
 import { renderReadingScreen } from './ui/readingScreen.js';
 import { Workspace } from './ui/workspace.js';
+import { mountVersion } from './ui/version.js';
 
 const watch = new NetworkWatch();
 const screen = $('#screen');
@@ -70,4 +71,5 @@ function asError(value) {
 }
 
 mountPrivacyStrip($('#privacy'), watch);
+mountVersion($('#version'));
 showStart();

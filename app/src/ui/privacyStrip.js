@@ -15,7 +15,7 @@ export function mountPrivacyStrip(container, watch) {
     <button class="btn ghost small" id="howMeasured" aria-expanded="false" aria-controls="howText"><span class="wideOnly">${LABELS.wide[0]}</span><span class="narrowOnly">${LABELS.narrow[0]}</span></button>
     <div class="how" id="howText" hidden>
       <p class="narrowOnly">Runs on your computer. Other websites contacted: <b class="otherSites">0</b>.</p>
-      <p>The page counts every upload it makes and every file it asks for from a website other than its own. The language model and all other files come from the same place as the app. Your file is read in memory and is never uploaded.</p>
+      <p>The page counts every upload it makes and every file it asks for from a website other than its own. The language model and all other files come from the same place as the app. Your file is read in memory and is never uploaded. Every half hour, and when you come back to the tab, the page asks its own website whether a newer version is live; nothing is sent with that question.</p>
     </div>`;
   watch.onChange(({ bytesSent, otherSiteRequests }) => {
     $('#sentBytes', container).textContent = formatBytes(bytesSent);

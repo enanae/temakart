@@ -45,6 +45,10 @@ const shot = async (name) => { if (SHOTS) await page.screenshot({ path: path.joi
 
 try {
   await page.goto(home);
+  check(/^Version [0-9a-f]{7}/.test(await page.textContent('#version')), 'the version is shown at the foot of the page');
+  await page.waitForTimeout(500);
+  check(await page.locator('#update').isHidden(), 'no update notice while this is the newest version');
+  check((await page.locator('link[href^="app."][href$=".css"], script[src^="app."]').count()) === 2, 'the page loads fingerprinted app files');
   check((await page.locator('.where').count()) === 1, 'a fresh browser says themes are kept in this browser only');
   await shot('1-start');
   await page.click('#tryTest');
@@ -171,6 +175,13 @@ try {
   await page.click('[data-ask]');
   await page.click('[data-remove]');
   check((await page.locator('.saved').count()) === 0 && (await page.textContent('#removed')).includes('Removed'), 'saved work can be removed from this browser');
+
+  // A newer version on the website: the page offers to reload.
+  await page.route('**/version.json', (route) => route.fulfill({ contentType: 'application/json', body: '{"id":"newer00","date":"2026-12-31"}' }));
+  await page.goto(home);
+  await page.waitForSelector('#update:not([hidden])', { timeout: 5000 });
+  check(true, 'a newer version on the website shows "Reload to update"');
+  await page.unroute('**/version.json');
 
   check(outside.length === 0, `no requests to other websites (${outside.join(', ')})`);
   check(withBody.length === 0, 'no request carried a body');

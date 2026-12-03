@@ -11,6 +11,8 @@
 // named .wasm only because that is a binary type every static host serves
 // byte for byte; the app reads them as plain bytes.
 import fs from 'node:fs';
+import crypto from 'node:crypto';
+import { execSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
@@ -33,6 +35,16 @@ const TEST_OUT = 'test-data/test-interviews.csv';
 const PART_BYTES = 14 * 1024 * 1024;
 const DEV = process.argv.includes('--dev');
 const PORT = 8000;
+
+// Which build this is: the commit and the day it was built. The app shows it
+// and compares it with version.json to tell people when a newer one is live.
+function buildVersion() {
+  if (DEV) return { id: 'dev', date: '' };
+  let commit = process.env.GITHUB_SHA ?? '';
+  try { commit ||= execSync('git rev-parse HEAD', { cwd: APP }).toString().trim(); } catch { /* not a git checkout */ }
+  return { id: commit.slice(0, 7) || 'local', date: new Date().toISOString().slice(0, 10) };
+}
+const VERSION = buildVersion();
 
 const LIVE_RELOAD = '<script>new EventSource("/esbuild").addEventListener("change", () => location.reload());</script>';
 
@@ -92,6 +104,7 @@ const bundleOptions = {
   minify: !DEV,
   sourcemap: DEV,
   external: ['fonts/*'],
+  define: { __BUILD__: JSON.stringify(VERSION) },
   logLevel: 'info',
   plugins: [{
     // esbuild names the CSS output after its entry; the page expects app.css.
@@ -117,4 +130,24 @@ if (DEV) {
   console.log(`temakart is running at http://localhost:${PORT}/ (reloads when you save a file)`);
 } else {
   await esbuild.build(bundleOptions);
+  hashAssetNames();
+  fs.writeFileSync(path.join(DIST, 'version.json'), JSON.stringify(VERSION));
+}
+
+// app.js and app.css get their content's fingerprint in the name, and the
+// pages point at those names, so a browser never mixes an old cached file
+// with a new page.
+function hashAssetNames() {
+  const renames = ['app.js', 'app.css'].map((name) => {
+    const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(DIST, name))).digest('hex').slice(0, 10);
+    const hashed = name.replace('.', `.${hash}.`);
+    fs.renameSync(path.join(DIST, name), path.join(DIST, hashed));
+    return [name, hashed];
+  });
+  for (const page of ['index.html', 'page.html']) {
+    const file = path.join(DIST, page);
+    let html = fs.readFileSync(file, 'utf8');
+    for (const [from, to] of renames) html = html.replace(`"${from}"`, `"${to}"`);
+    fs.writeFileSync(file, html);
+  }
 }
