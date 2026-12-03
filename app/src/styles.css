@@ -37,11 +37,11 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .btn.ghost{background:var(--paper);color:var(--ink)}
 .btn.theme{background:var(--hl1);color:var(--ink)}
 .btn.small{min-height:36px;padding:0 12px;font-size:14px}
+.answer .btn.small{justify-self:start}
 .btn:disabled{opacity:.4;cursor:default}
 .btn:hover:not(:disabled){filter:brightness(.96)}
-.linkish{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:14px;justify-self:start}
 .field{min-height:44px;padding:0 12px;font-size:16px;border:1px solid #c9cacc;border-radius:var(--r);background:var(--paper)}
-:is(.btn,.tab,.field,.card,.chip,.linkish,.drop):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+:is(.btn,.tab,.field,.card,.chip,.drop):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .nav{display:flex;gap:8px;flex-wrap:wrap}
 .toggle{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
 .toggle input{width:18px;height:18px;accent-color:var(--ink)}

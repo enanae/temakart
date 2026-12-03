@@ -37,7 +37,7 @@ export class Workspace {
       <div class="tabs" role="tablist">
         ${TABS.map(([id, label]) => `<button class="tab" role="tab" data-tab="${id}">${label}</button>`).join('')}
         <span class="progress" id="progress"></span>
-        <button class="linkish" id="newFile">Load another file</button>
+        <button class="btn ghost small" id="newFile">Load another file</button>
       </div>
       <div id="tabBody"></div>
     </section>`;

@@ -62,7 +62,7 @@ export function renderReadTab(body, ws) {
       <div class="meta" title="${esc(question)}">${metaLine(corpus, unit)}</div>
       ${question ? `<p class="question">${esc(question)}</p>` : ''}
       <p class="quote">${esc(unit.text)}</p>
-      <button class="linkish" id="interviewToggle" aria-expanded="false">Show the whole interview</button>
+      <button class="btn ghost small" id="interviewToggle" aria-expanded="false">Show the whole interview</button>
       <div class="interview" id="interview" hidden></div>
       <div>
         <div class="small label">Themes for this answer</div>
