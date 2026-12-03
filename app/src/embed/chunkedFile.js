@@ -6,12 +6,13 @@
 // are handed on as a stream that lets go of each piece once it is read.
 
 // manifest entry: { parts: ['model/file4-0.wasm', ...], bytes: 123 }
+// getPart(url) resolves with a Response (a download, or a kept copy).
 // Returns the file's bytes as a list of pieces, in order.
-export async function fetchPieces(entry, onBytes = () => {}) {
+export async function fetchPieces(entry, onBytes = () => {}, getPart = (url) => fetch(url)) {
   const pieces = [];
   let received = 0;
   for (const part of entry.parts) {
-    const response = await fetch(part);
+    const response = await getPart(part);
     if (!response.ok) throw new Error(`Could not load ${part} (${response.status})`);
     const reader = response.body.getReader();
     for (;;) {

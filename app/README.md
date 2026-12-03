@@ -110,7 +110,7 @@ answers appear when the model is done (the model's progress shows where
 they will appear). Leaving the file stops the model, so the processor is
 not kept busy for nothing.
 
-"Remember the similar answers on this computer" (off by default, Ane's
+"Remember this file on this computer" (off by default, Ane's
 decision 2026-12-03) keeps the model's numbers for each paragraph in this
 browser's IndexedDB (src/core/rememberedReadings.js), never the text. A
 remembered file opens in about 2 seconds. Each paragraph is kept on its own,
@@ -118,6 +118,21 @@ found by a fingerprint of the model and that paragraph's exact text, with
 nothing about the app's version in it: an app update finds everything again
 (scripts/update-check.mjs), and a changed file only re-reads the changed
 paragraphs. Unticking the box forgets the file's paragraphs.
+
+With the box ticked the browser also keeps a copy of the file
+(src/core/keptFiles.js; Ane chose this on 2026-12-03 so people can reopen
+their file after an update in any browser). The copy holds the interview
+text, and the box says so. The start page then offers "Open again".
+
+The language model's files are kept in Cache Storage (src/embed/modelStore.js),
+so they are not downloaded on every visit. A newer model or runtime gets a
+new storage name from the build's sha256 fingerprints, and old copies are
+deleted.
+
+"What this browser keeps" on the start page (src/ui/keptData.js) lists each
+saved file's work, file copy and remembered similar answers, and the
+language model, each with its size and its own Delete button, plus "Delete
+everything temakart keeps". Only temakart's own data is deleted.
 
 Memory: loading peaks at about 1.2 GB in Chrome, most of it the model
 runtime itself. To keep it from going higher, the model weights are handed

@@ -10,6 +10,7 @@ import { prepareCorpus, findMeaning, isRemembered } from './core/readFile.js';
 import { fanOut } from './core/fanOut.js';
 import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey } from './core/session.js';
 import { HELP } from './core/project.js';
+import { keepFile, forgetFile } from './core/keptFiles.js';
 import { placeInAnswers, placeInParagraphs } from './core/answers.js';
 import { ModelClient, ReadStopped } from './embed/modelClient.js';
 import { mountPrivacyStrip } from './ui/privacyStrip.js';
@@ -37,7 +38,7 @@ function showStart() {
   opened++;
   model.stop(); // no need to keep the processor busy for a file left behind
   atTop();
-  renderStartScreen(screen, { onFile: showFile });
+  renderStartScreen(screen, { onFile: showFile, manifest: model.modelFiles() });
 }
 
 // A table made for people (a cross-tab) is unfolded on its own screen; any
@@ -49,12 +50,13 @@ async function showFile(buffer, fileName) {
   const layouts = sheets.map(findCrossTab).filter(Boolean);
   // A sheet without hand-typed codes is the plain answers; prefer it.
   const layout = layouts.find((l) => !l.hasCodes) ?? layouts[0];
-  if (layout) showTable({ sheets, fileName, key, layout, codesLayout: layouts.find((l) => l.hasCodes) });
-  else showColumns({ sheets, fileName, key });
+  if (layout) showTable({ sheets, fileName, key, buffer, layout, codesLayout: layouts.find((l) => l.hasCodes) });
+  else showColumns({ sheets, fileName, key, buffer });
 }
 
 // codesLayout: a sheet with a KODER column of hand-typed codes, if any.
-function showTable({ sheets, fileName, key, layout, codesLayout }) {
+// buffer: the file as opened, kept in this browser if the person ticks Remember.
+function showTable({ sheets, fileName, key, buffer, layout, codesLayout }) {
   const codes = codesForStudents(layout, codesLayout);
   const codeImport = codes.length ? {
     sheetName: codesLayout.sheetName,
@@ -70,7 +72,7 @@ function showTable({ sheets, fileName, key, layout, codesLayout }) {
     codeImport,
     sheetCount: sheets.length,
     onBack: showStart,
-    onColumns: () => showColumns({ sheets, fileName, key }),
+    onColumns: () => showColumns({ sheets, fileName, key, buffer }),
     isRemembered: (answers) => isRemembered(model, answers),
     onConfirm: ({ answers, names, remembering, bringCodes }) => read({
       codes: bringCodes ? { list: codes, from: codeImport } : null,
@@ -80,12 +82,13 @@ function showTable({ sheets, fileName, key, layout, codesLayout }) {
       shown: [names.group, names.section],
       remembering,
       fileName,
+      buffer,
       sessionKey: tableSessionKey(key, layout.sheetName),
     }),
   });
 }
 
-function showColumns({ sheets, fileName, key }) {
+function showColumns({ sheets, fileName, key, buffer }) {
   atTop();
   renderColumnsScreen(screen, {
     fileName,
@@ -98,6 +101,7 @@ function showColumns({ sheets, fileName, key }) {
       shown,
       remembering,
       fileName,
+      buffer,
       sessionKey: columnsSessionKey(key, mapping),
     }),
   });
@@ -141,8 +145,10 @@ function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) 
 // reading and coding need no model, so the working screen opens at once.
 // Either way the working screen shows the model's progress where the
 // features that need it will appear.
-async function startReading({ answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, sessionKey }, session) {
+async function startReading({ answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, buffer, sessionKey }, session) {
   const mine = ++opened;
+  if (remembering === true) keepFile(sessionKey, fileName, buffer);
+  if (remembering === false) forgetFile(sessionKey);
   atTop();
   const corpus = prepareCorpus({ answers, questionTexts: texts, questionPrefix });
   const { project } = session;

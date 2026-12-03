@@ -1,13 +1,14 @@
-// The "Remember the similar answers on this computer" tick box, shown on
+// The "Remember this file on this computer" tick box, shown on
 // both check screens (Ane, 2026-12-03: opt-in, asked each time). The words
 // must stay exactly true: what is kept, where, and how to undo it.
 import { $ } from './dom.js';
 
-const REMEMBER_HELP = 'Next time you open this file in this browser, it opens in seconds instead of being read again. '
-  + 'What is kept is the list of numbers the model makes for each paragraph and a fingerprint to find it again, not the text. They are made from the text, so leave this off on a shared computer. They stay when the app is updated.';
-const REMEMBERED_NOTE = ' This file is remembered from last time; untick to forget it.';
+const REMEMBER_HELP = 'Next time, open it again from the start page with one click, also after the app is updated, and the similar answers are ready in seconds. '
+  + 'This keeps a copy of the file, so the interview text is stored in this browser, together with the model’s numbers for each paragraph. '
+  + 'Only tick this on your own computer, never on a shared one. You can delete the copy on the start page at any time, or untick this box.';
+const REMEMBERED_NOTE = ' This file is remembered from last time; untick to delete the copy and the remembered similar answers.';
 
-export const rememberChoiceHtml = () => `<label class="toggle remember"><input type="checkbox" id="remember" aria-describedby="rememberNote"><span><b>Remember the similar answers on this computer</b>
+export const rememberChoiceHtml = () => `<label class="toggle remember"><input type="checkbox" id="remember" aria-describedby="rememberNote"><span><b>Remember this file on this computer</b>
   <span class="small" id="rememberNote">${REMEMBER_HELP}</span></span></label>`;
 
 // Wires the box inside container. isRemembered(answers) resolves true when

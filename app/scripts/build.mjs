@@ -65,7 +65,9 @@ function splitInto(file, prefix) {
     fs.writeFileSync(path.join(DIST, name), bytes.subarray(start, start + PART_BYTES));
     parts.push(name);
   }
-  return { parts, bytes: bytes.length };
+  // The fingerprint lets the app tell a kept copy of the model from a newer one.
+  const sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
+  return { parts, bytes: bytes.length, sha256 };
 }
 
 function buildModel() {

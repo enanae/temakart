@@ -36,10 +36,15 @@ export class ModelClient {
     this.readId = 0;
   }
 
-  // The model's name, from the app's own model list (a small file).
-  modelId() {
+  // The app's own list of model files (a small file), fetched once.
+  modelFiles() {
     this.manifest ??= fetch(new URL('model/manifest.json', document.baseURI)).then((r) => r.json());
-    return this.manifest.then((m) => m.modelId);
+    return this.manifest;
+  }
+
+  // The model's name, from that list.
+  modelId() {
+    return this.modelFiles().then((m) => m.modelId);
   }
 
   // onProgress(receivedBytes, totalBytes), then onStarting() once the

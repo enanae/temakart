@@ -1,0 +1,149 @@
+// "What this browser keeps": the start screen's list of everything temakart
+// keeps in this browser, with its size and a way to delete each part (Ane,
+// 2026-12-03: people control what is kept and delete it when they want,
+// especially on weak computers). Per saved file: the work itself (themes,
+// codes, progress), a copy of the file if Remember was ticked, and the
+// remembered similar answers. Plus the language model. Only temakart's own
+// data is ever deleted; other apps on the same website are not touched.
+import { $, $$, esc, formatBytes } from './dom.js';
+import { plural } from './plural.js';
+import { sessionBytes, removeSession } from '../core/session.js';
+import { keptFile, keptFileSizes, forgetFile, forgetAllFiles } from '../core/keptFiles.js';
+import { rememberedByOwner, forgetOwnedBy, forgetAllParagraphs } from '../core/rememberedReadings.js';
+import { keptModel, deleteModel } from '../embed/modelStore.js';
+
+const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+export const WHERE = 'Everything is kept in this browser only. Another browser or device starts empty.';
+const WHAT = 'Your work is your theme names and codes, which answers they are on, which answers you have read, what you wrote you expect to find, the project history and the file’s name, never the interview text. '
+  + 'A copy of the file, which holds the interview text, and the remembered similar answers are kept only for files where you ticked “Remember this file”. '
+  + 'The language model holds no interview data; it is kept so it is not downloaded on every visit.';
+
+function progressOf(s) {
+  return s.coding ? `${plural(s.codes, 'code')}, ${plural(s.answersRead, 'answer')} read` : `${plural(s.themes, 'theme')}, ${plural(s.read, 'paragraph')} read`;
+}
+
+// One part of a saved file. Parts that are found later start hidden.
+const part = (kind, key, label, size, action = '') => `<li class="part" data-part="${kind}" data-key="${esc(key)}" ${size === null ? 'hidden' : ''}>
+  <span>${label}</span> <span class="size">${size === null ? '' : formatBytes(size)}</span> ${action}</li>`;
+
+function savedItem(s, confirming) {
+  const about = `<b>${esc(s.fileName)}</b>: ${progressOf(s)}, last opened ${when(s.savedAt)}`;
+  if (confirming) {
+    return `<li class="confirm">${about}
+      <p>Remove everything kept for <b>${esc(s.fileName)}</b>: your work, the copy of the file and the remembered similar answers? This cannot be undone. Your file on your computer is not changed.</p>
+      <div class="nav"><button class="btn" data-remove="${esc(s.key)}" data-focus="remove">Remove</button><button class="btn ghost" data-keep="${esc(s.key)}" data-focus="keep">Keep it</button></div></li>`;
+  }
+  return `<li>${about}
+    <div class="nav"><button class="btn small" data-open="${esc(s.key)}" hidden>Open again</button><button class="btn ghost small" data-ask="${esc(s.key)}">Remove from this browser</button></div>
+    <ul class="parts">
+      ${part('work', s.key, 'Your work', sessionBytes(s.key))}
+      ${part('file', s.key, 'Copy of the file, with the interview text', null, `<button class="btn ghost small" data-delete-file="${esc(s.key)}">Delete copy</button>`)}
+      ${part('readings', s.key, 'Remembered similar answers', null, `<button class="btn ghost small" data-delete-readings="${esc(s.key)}">Delete</button>`)}
+    </ul></li>`;
+}
+
+function deleteAllLine(confirmingAll) {
+  if (confirmingAll) {
+    return `<div class="confirm"><p>Delete everything temakart keeps in this browser: all saved work, file copies, remembered similar answers and the language model? This cannot be undone. Your files on your computer are not changed.</p>
+      <div class="nav"><button class="btn" id="deleteAllYes" data-focus="deleteAllYes">Delete everything</button><button class="btn ghost" id="deleteAllNo">Keep it</button></div></div>`;
+  }
+  return '<button class="btn ghost small" id="deleteAll">Delete everything temakart keeps</button>';
+}
+
+// The section's markup; sizes found later are filled in by wireKept.
+export function keptHtml(saved, { confirming = null, confirmingAll = false } = {}) {
+  // Nothing saved yet: only the line about where things are kept, until
+  // wireKept finds a kept model.
+  return `<section class="kept${saved.length ? '' : ' empty'}" aria-labelledby="keptTitle">
+    <h2 id="keptTitle">What this browser keeps</h2>
+    ${saved.length ? `<ul class="saved">${saved.map((s) => savedItem(s, s.key === confirming)).join('')}</ul>
+      <p class="small">Open the same file again to carry on where you stopped.</p>` : ''}
+    <p class="modelLine" id="modelLine" hidden>Language model <span class="size" id="modelSize"></span> <button class="btn ghost small" id="deleteModel">Delete</button></p>
+    <p class="small keptTotal"><span id="keptTotal"></span> ${deleteAllLine(confirmingAll)}</p>
+    <p class="small where">${WHERE} ${WHAT}</p>
+  </section>`;
+}
+
+// Fills in sizes and wires the buttons. again(state) re-draws the start
+// screen; onFile(bytes, name) opens a kept copy; manifest: the model's list.
+export async function wireKept(container, saved, { again, onFile, manifest }) {
+  wireButtons(container, saved, { again, onFile });
+  const section = $('.kept', container);
+  const show = (kind, key, size) => {
+    const row = container.querySelector(`[data-part="${kind}"][data-key="${CSS.escape(key)}"]`);
+    if (!row || !size) return;
+    $('.size', row).textContent = formatBytes(size);
+    row.hidden = false;
+  };
+  const [files, readings, model] = await Promise.all([keptFileSizes(), rememberedByOwner(), manifest.then(keptModel, () => ({ kept: false, bytes: 0 }))]);
+  if (!section.isConnected) return; // the person has moved on, or the screen was re-drawn
+
+  let total = 0;
+  for (const s of saved) {
+    total += sessionBytes(s.key);
+    if (files.has(s.key)) {
+      show('file', s.key, files.get(s.key));
+      const open = container.querySelector(`[data-open="${CSS.escape(s.key)}"]`);
+      if (open) open.hidden = false;
+    }
+    if (readings.has(s.key)) {
+      const { count, bytes } = readings.get(s.key);
+      show('readings', s.key, bytes);
+      const row = container.querySelector(`[data-part="readings"][data-key="${CSS.escape(s.key)}"] span`);
+      if (row) row.textContent = `Remembered similar answers, ${plural(count, 'paragraph')}`;
+    }
+  }
+  total += [...files.values()].reduce((a, b) => a + b, 0);
+  total += [...readings.entries()].reduce((sum, [, r]) => sum + r.bytes, 0);
+  if (model.kept) {
+    section.classList.remove('empty');
+    $('#modelLine', container).hidden = false;
+    $('#modelSize', container).textContent = formatBytes(model.bytes);
+    total += model.bytes;
+  }
+  $('#keptTotal', container).textContent = total ? `In all about ${formatBytes(total)}.` : 'Nothing is kept yet.';
+  const deleteAll = $('#deleteAll', container);
+  if (deleteAll) deleteAll.hidden = !total;
+}
+
+function wireButtons(container, saved, { again, onFile }) {
+  const nameOf = (key) => saved.find((s) => s.key === key)?.fileName ?? '';
+  for (const b of $$('[data-open]', container)) {
+    b.onclick = async () => {
+      const kept = await keptFile(b.dataset.open);
+      if (kept) onFile(kept.bytes, kept.fileName);
+    };
+  }
+  for (const b of $$('[data-ask]', container)) b.onclick = () => { again({ confirming: b.dataset.ask }); $('[data-focus="keep"]', container)?.focus(); };
+  for (const b of $$('[data-keep]', container)) b.onclick = () => { again({}); container.querySelector(`[data-ask="${CSS.escape(b.dataset.keep)}"]`)?.focus(); };
+  for (const b of $$('[data-remove]', container)) {
+    b.onclick = async () => {
+      const key = b.dataset.remove;
+      removeSession(key);
+      await Promise.all([forgetOwnedBy(key), forgetFile(key)]);
+      again({ removed: `the saved work for <b>${esc(nameOf(key))}</b>` });
+      $('#fileInput', container)?.focus();
+    };
+  }
+  for (const b of $$('[data-delete-file]', container)) {
+    b.onclick = async () => { await forgetFile(b.dataset.deleteFile); again({ removed: `the copy of <b>${esc(nameOf(b.dataset.deleteFile))}</b>` }); };
+  }
+  for (const b of $$('[data-delete-readings]', container)) {
+    b.onclick = async () => { await forgetOwnedBy(b.dataset.deleteReadings); again({ removed: `the remembered similar answers for <b>${esc(nameOf(b.dataset.deleteReadings))}</b>` }); };
+  }
+  const model = $('#deleteModel', container);
+  if (model) model.onclick = async () => { await deleteModel(); again({ removed: 'the language model. It is downloaded again the next time it is needed' }); };
+  const all = $('#deleteAll', container);
+  if (all) all.onclick = () => { again({ confirmingAll: true }); $('#deleteAllYes', container)?.focus(); };
+  const no = $('#deleteAllNo', container);
+  if (no) no.onclick = () => { again({}); $('#deleteAll', container)?.focus(); };
+  const yes = $('#deleteAllYes', container);
+  if (yes) {
+    yes.onclick = async () => {
+      for (const s of saved) removeSession(s.key);
+      await Promise.all([forgetAllFiles(), forgetAllParagraphs(), deleteModel()]);
+      again({ removed: 'everything temakart kept' });
+    };
+  }
+}

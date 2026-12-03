@@ -5,6 +5,7 @@
 // the text never leaves the computer.
 import { env, pipeline } from '@huggingface/transformers';
 import { fetchPieces, streamOnce, joinOnce } from './chunkedFile.js';
+import { modelPartGetter } from './modelStore.js';
 
 const BATCH_SIZE = 4; // measured: 4 reads ~20% faster than 16 (less padding), 1 is slower
 
@@ -62,13 +63,14 @@ function releaseDownloads() {
   env.backends.onnx.wasm.wasmBinary = undefined;
 }
 
-// Downloads every file listed in the manifest, part by part, one file at a
-// time. Returns { [file name]: pieces }.
-async function fetchAll(base, entries, onBytes) {
+// Gets every file listed in the manifest, part by part, one file at a
+// time, from the kept copy when there is one. Returns { [file name]: pieces }.
+async function fetchAll(base, manifest, entries, onBytes) {
+  const getPart = await modelPartGetter(manifest);
   const pieces = {};
   for (const [name, entry] of Object.entries(entries)) {
     const located = { ...entry, parts: entry.parts.map((part) => new URL(part, base).href) };
-    pieces[name] = await fetchPieces(located, onBytes);
+    pieces[name] = await fetchPieces(located, onBytes, getPart);
   }
   return pieces;
 }
@@ -81,7 +83,7 @@ export async function loadModel(base, onProgress = () => {}, onStarting = () => 
   const entries = { ...manifest.files, runtime: manifest.runtime };
   const total = Object.values(entries).reduce((sum, e) => sum + e.bytes, 0);
   let received = 0;
-  const pieces = await fetchAll(base, entries, (n) => { received += n; onProgress(received, total); });
+  const pieces = await fetchAll(base, manifest, entries, (n) => { received += n; onProgress(received, total); });
   const runtime = joinOnce(pieces.runtime, manifest.runtime.bytes);
   delete pieces.runtime;
   const sizes = Object.fromEntries(Object.entries(manifest.files).map(([name, e]) => [name, e.bytes]));

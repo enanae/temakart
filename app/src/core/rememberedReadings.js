@@ -17,6 +17,8 @@ const DB_VERSION = 2;
 const STORE = 'paragraphs';
 const OLD_STORE = 'readings'; // version 1 kept one record per file; its records cannot be matched to paragraphs
 
+import { openDb, inTransaction, requestValue, quietly } from './idb.js';
+
 const toHex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 // One key per text, in the same order.
@@ -36,51 +38,15 @@ export function withoutOwner(record, owner) {
   return { ...record, owners: (record.owners ?? []).filter((o) => o !== owner) };
 }
 
-function open() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (db.objectStoreNames.contains(OLD_STORE)) db.deleteObjectStore(OLD_STORE);
-      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-// Runs work(store) in one transaction and resolves with its result once
-// the transaction is complete.
-async function inTransaction(mode, work) {
-  const db = await open();
-  try {
-    return await new Promise((resolve, reject) => {
-      const transaction = db.transaction(STORE, mode);
-      let result;
-      Promise.resolve(work(transaction.objectStore(STORE))).then((value) => { result = value; }, reject);
-      transaction.oncomplete = () => resolve(result);
-      transaction.onerror = () => reject(transaction.error);
-      transaction.onabort = () => reject(transaction.error);
-    });
-  } finally {
-    db.close();
-  }
-}
-
-const requestValue = (request) => new Promise((resolve, reject) => {
-  request.onsuccess = () => resolve(request.result);
-  request.onerror = () => reject(request.error);
+const open = () => openDb(DB_NAME, DB_VERSION, (db) => {
+  if (db.objectStoreNames.contains(OLD_STORE)) db.deleteObjectStore(OLD_STORE);
+  if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
 });
-
-// Storage can be blocked (private windows, strict settings). Then nothing
-// is remembered, and the file is simply read again next time.
-async function quietly(action, fallback) {
-  try { return await action(); } catch { return fallback; }
-}
+const inStore = (mode, work) => inTransaction(open, STORE, mode, work);
 
 // Returns one entry per key: the vector, or null when not remembered.
 export function recallParagraphs(keys) {
-  return quietly(() => inTransaction('readonly', (store) => Promise.all(keys.map(async (key) => {
+  return quietly(() => inStore('readonly', (store) => Promise.all(keys.map(async (key) => {
     const record = await requestValue(store.get(key));
     return record ? record.vector : null;
   }))), keys.map(() => null));
@@ -89,7 +55,7 @@ export function recallParagraphs(keys) {
 // Keeps each vector under its key, marked as used by owner (the saved
 // work, a session key), so removing that work removes them too.
 export function rememberParagraphs(keys, vectors, owner) {
-  return quietly(() => inTransaction('readwrite', (store) => Promise.all(keys.map(async (key, i) => {
+  return quietly(() => inStore('readwrite', (store) => Promise.all(keys.map(async (key, i) => {
     const record = (await requestValue(store.get(key))) ?? { vector: vectors[i] };
     store.put(withOwner(record, owner), key);
   }))), undefined);
@@ -97,7 +63,7 @@ export function rememberParagraphs(keys, vectors, owner) {
 
 // Takes owner off these paragraphs; a paragraph nobody uses is deleted.
 export function forgetParagraphs(keys, owner) {
-  return quietly(() => inTransaction('readwrite', (store) => Promise.all(keys.map(async (key) => {
+  return quietly(() => inStore('readwrite', (store) => Promise.all(keys.map(async (key) => {
     const record = await requestValue(store.get(key));
     if (record) release(store, key, record, owner);
   }))), undefined);
@@ -105,7 +71,7 @@ export function forgetParagraphs(keys, owner) {
 
 // Forgets every paragraph that only this saved work uses.
 export function forgetOwnedBy(owner) {
-  return quietly(() => inTransaction('readwrite', (store) => new Promise((resolve, reject) => {
+  return quietly(() => inStore('readwrite', (store) => new Promise((resolve, reject) => {
     const request = store.openCursor();
     request.onsuccess = () => {
       const cursor = request.result;
@@ -121,4 +87,32 @@ function release(store, key, record, owner) {
   const kept = withoutOwner(record, owner);
   if (kept.owners.length) store.put(kept, key);
   else store.delete(key);
+}
+
+// For the start screen: per saved work, how many paragraphs it has
+// remembered and roughly how much room they take. Paragraphs nobody owns
+// any more are counted under the owner ''.
+export function rememberedByOwner() {
+  return quietly(() => inStore('readonly', (store) => new Promise((resolve, reject) => {
+    const totals = new Map();
+    const add = (owner, bytes) => {
+      const t = totals.get(owner) ?? { count: 0, bytes: 0 };
+      totals.set(owner, { count: t.count + 1, bytes: t.bytes + bytes });
+    };
+    const request = store.openCursor();
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) { resolve(totals); return; }
+      const bytes = (cursor.value.vector?.byteLength ?? 0) + cursor.key.length * 2;
+      const owners = cursor.value.owners?.length ? cursor.value.owners : [''];
+      for (const owner of owners) add(owner, bytes);
+      cursor.continue();
+    };
+    request.onerror = () => reject(request.error);
+  })), new Map());
+}
+
+// Deletes every remembered paragraph (the start screen's "delete all").
+export function forgetAllParagraphs() {
+  return quietly(() => inStore('readwrite', (store) => { store.clear(); }), undefined);
 }

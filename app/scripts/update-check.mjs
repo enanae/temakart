@@ -3,8 +3,10 @@
 // browser it reads the made-up interviews with "Remember" ticked and makes a
 // theme. Then it publishes a "new version" of the built site in place (new
 // file names for the code, a new version number), reloads like a person who
-// pressed "Reload to update", and opens the same file again: the similar
-// answers must come back in seconds, and the theme must still be there.
+// pressed "Reload to update", and opens the same file again with "Open
+// again" (no file picking): the similar answers must come back in seconds,
+// the theme must still be there, and the model must not be downloaded
+// again. Last, it deletes each kept part from "What this browser keeps".
 //
 //   npm run build && node scripts/update-check.mjs
 import http from 'node:http';
@@ -59,8 +61,8 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 page.on('pageerror', (e) => console.error('page error:', e.message));
 
 // Opens the made-up interviews, choosing the first way of helping if asked.
-async function openTestFile({ tickRemember }) {
-  await page.click('#tryTest');
+async function openTestFile({ tickRemember, again = false }) {
+  await page.click(again ? '[data-open]' : '#tryTest');
   await page.waitForSelector('#go');
   if (tickRemember) await page.check('#remember');
   else await page.waitForFunction(() => document.querySelector('#remember')?.checked, null, { timeout: 5000 });
@@ -84,17 +86,49 @@ try {
   check(true, 'first version: file read with Remember ticked, theme made');
 
   publishNewVersion();
+  const modelDownloads = [];
+  page.on('request', (r) => { if (/\/model\/(file|runtime)\d*-\d+\.wasm$/.test(r.url())) modelDownloads.push(r.url()); });
   await page.reload();
+  await page.waitForSelector('[data-open]:not([hidden])', { timeout: 5000 });
+  check(true, 'after the update, the saved file has an Open again button');
+  check((await page.textContent('.kept')).includes('Copy of the file'), 'the start page lists the kept copy of the file');
   check(!(await page.content()).includes(fs.readdirSync(BUILT).find((n) => n.startsWith('app.') && n.endsWith('.js'))), 'the page now runs the new code files');
 
-  await openTestFile({ tickRemember: false });
-  check(true, 'after the update, Remember is ticked by itself for the same file');
+  await openTestFile({ tickRemember: false, again: true });
+  check(true, 'after the update, Open again opens the file, and Remember is ticked by itself');
   const reopened = Date.now();
   await page.waitForSelector('.read .quote', { timeout: 300000 });
   await page.waitForSelector('.cards .card', { timeout: 300000 });
   const seconds = (Date.now() - reopened) / 1000;
   check(seconds * 1000 < REOPEN_LIMIT_MS, `after the update, similar answers are back in seconds (${seconds.toFixed(1)} s)`);
   check((await page.locator('.chip', { hasText: 'Survives updates' }).count()) >= 1, 'after the update, the theme is still there');
+
+  // The model is kept too: with the remembered answers deleted, reading the
+  // file again uses the kept model instead of downloading it.
+  await page.goto(home);
+  await page.waitForSelector('#modelLine:not([hidden])', { timeout: 5000 });
+  check(true, 'the start page lists the kept language model with its size');
+  await page.click('[data-delete-readings]');
+  await page.waitForSelector('#removed:has-text("similar answers")');
+  await page.waitForTimeout(300);
+  check(await page.locator('[data-part="readings"]').isHidden(), 'the remembered similar answers can be deleted');
+  await openTestFile({ tickRemember: true, again: true });
+  await page.waitForSelector('#startNow, .read .quote', { timeout: 60000 });
+  await page.waitForSelector('.mosaic i.on, .cards .card', { timeout: 300000 });
+  check(modelDownloads.length === 0, `the kept language model is used, not downloaded again (${modelDownloads.length} parts downloaded)`);
+
+  // People control what is kept: each part can be deleted on its own.
+  await page.goto(home);
+  await page.waitForSelector('#modelLine:not([hidden])', { timeout: 5000 });
+  await page.click('#deleteModel');
+  await page.waitForSelector('#removed:has-text("language model")');
+  check(await page.locator('#modelLine').isHidden(), 'the language model can be deleted');
+  await page.waitForSelector('[data-delete-file]');
+  await page.click('[data-delete-file]');
+  await page.waitForSelector('#removed:has-text("copy")');
+  await page.waitForTimeout(300);
+  check(await page.locator('[data-open]').isHidden(), 'the copy of the file can be deleted; Open again goes away');
+  check((await page.locator('.saved').count()) === 1, 'the work itself stays until it is removed');
 } finally {
   await browser.close();
   server.close();
