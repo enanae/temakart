@@ -54,7 +54,7 @@ function blocksFrom(grid, promptRow, groupRow) {
     const block = blocks.at(-1);
     if (!block) continue; // prompt columns before the first group name
     const header = textAt(grid, promptRow, c);
-    if (CODES_HEADER.test(header)) block.codesColumn = c;
+    if (CODES_HEADER.test(header)) { block.codesColumn = c; block.codesHeader = header; }
     else block.prompts.push({ column: c, prompt: header });
   }
   // Group names must sit only over prompt columns.
@@ -146,6 +146,7 @@ export function findCrossTab(sheet) {
     groups: blocks.map((b) => b.group),
     prompts: blocks[0].prompts.map((p) => p.prompt),
     hasCodes: blocks.some((b) => b.codesColumn !== null),
+    codesHeader: blocks.find((b) => b.codesColumn !== null)?.codesHeader ?? '',
     titleRows,
     headerTop,
     emptyCells,
@@ -214,4 +215,26 @@ export function describeCell(layout, r, c) {
   if (!answer) return { kind: 'empty', name, text, student, prompt };
   const others = student.answers.filter((a) => a !== answer).map((a) => ({ name: cellName(layout, r, a.column), prompt: a.prompt }));
   return { kind: 'answer', name, text, student, prompt, others };
+}
+
+// Codes typed in a KODER column: split on commas and line breaks.
+export function splitCodes(text) {
+  return String(text ?? '').split(/[,\n]/).map((c) => c.replace(/^[-•*\s]+/, '').trim()).filter(Boolean);
+}
+
+// Codes from a sheet with a KODER column (codesLayout), attached to the
+// students of the sheet being read (layout). Students are matched by their
+// number and must have the same answers, so codes never land on the wrong
+// student. Returns [{ studentId, answerIds, codes }] for students with codes.
+export function codesForStudents(layout, codesLayout) {
+  if (!codesLayout?.hasCodes) return [];
+  const answersOf = (student) => student.answers.map((a) => a.text).join('\n');
+  const byId = new Map(codesLayout.students.map((s) => [s.id, s]));
+  return layout.students.flatMap((student) => {
+    const coded = byId.get(student.id);
+    if (!coded || answersOf(coded) !== answersOf(student)) return [];
+    const codes = splitCodes(coded.codes);
+    if (!codes.length) return [];
+    return [{ studentId: student.id, answerIds: student.answers.map((a) => cellName(layout, student.row, a.column)), codes }];
+  });
 }

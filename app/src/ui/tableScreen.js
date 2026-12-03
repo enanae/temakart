@@ -112,11 +112,24 @@ function firstAnswerCell(layout) {
   return [student.row, student.answers[0].column];
 }
 
-// layout: from findCrossTab. onConfirm({ answers, names, remembering });
+// What the "Bring in these codes" line says and offers.
+function codesLine(codeImport, bringing) {
+  if (!codeImport) return '';
+  const where = codeImport.sameSheet ? 'This sheet' : `The sheet “${esc(codeImport.sheetName)}”`;
+  const count = `${plural(codeImport.codes, 'code')} for ${plural(codeImport.students, 'student')}`;
+  return bringing
+    ? `${count} from the ${esc(codeImport.header)} column will be brought in. <button class="btn ghost small" id="bringCodes" data-focus="bringCodes" aria-pressed="true">Leave them out</button>`
+    : `${where} has a ${esc(codeImport.header)} column, with ${count}: <button class="btn ghost small" id="bringCodes" data-focus="bringCodes" aria-pressed="false">Bring in these codes</button>`;
+}
+
+// layout: from findCrossTab. onConfirm({ answers, names, remembering, bringCodes });
+// codeImport: { sheetName, sameSheet, header, codes, students } when a
+// KODER column has codes that match the students, else null.
 // onColumns: read the sheet as ordinary columns instead.
 // isRemembered(answers): as on the columns screen.
-export function renderTableScreen(container, { fileName, layout, sheetCount, onConfirm, onBack, onColumns, isRemembered }) {
+export function renderTableScreen(container, { fileName, layout, sheetCount, codeImport, onConfirm, onBack, onColumns, isRemembered }) {
   let names = groupNames();
+  let bringing = false;
   let [pointedRow, pointedColumn] = firstAnswerCell(layout);
   const sheetNote = sheetCount > 1 ? `, sheet <b>${esc(layout.sheetName)}</b>` : '';
   const labelLetter = columnLetter(layout.labelColumn + layout.origin.col);
@@ -138,6 +151,7 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, onC
         <div id="counts"></div>
         <div class="list" id="preview"></div>
         <p class="small">${layout.emptyCells ? `${plural(layout.emptyCells, 'cell was', 'cells were')} empty and ${layout.emptyCells === 1 ? 'is' : 'are'} left out.` : 'No empty cells.'}</p>
+        <p class="small" id="codesLine" aria-live="polite">${codesLine(codeImport, bringing)}</p>
       </div>
     </div>
     <h2>Point at a cell to check</h2>
@@ -200,10 +214,21 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, onC
     point(r, c, { focus: true });
   };
 
+  const wireCodes = () => {
+    const button = $('#bringCodes', container);
+    if (!button) return;
+    button.onclick = () => {
+      bringing = !bringing;
+      $('#codesLine', container).innerHTML = codesLine(codeImport, bringing);
+      wireCodes();
+      $('#bringCodes', container).focus();
+    };
+  };
+  wireCodes();
   $('#wrong', container).onclick = onColumns;
   $('#back', container).onclick = onBack;
   const remember = wireRememberChoice(container, isRemembered);
   remember.check(crossTabAnswers(layout, names)); // the text decides, not the group names
-  $('#go', container).onclick = () => onConfirm({ answers: crossTabAnswers(layout, names), names, remembering: remember.remembering });
+  $('#go', container).onclick = () => onConfirm({ answers: crossTabAnswers(layout, names), names, remembering: remember.remembering, bringCodes: bringing });
   renderNames();
 }

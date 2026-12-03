@@ -242,6 +242,10 @@ try {
   // Code first: the made-up survey table, "After I have coded".
   await page.click('#tryTable');
   await page.waitForSelector('#sheet');
+  check(/has a KODER column, with \d+ codes for \d+ students/.test(await page.textContent('#codesLine')), 'codes typed in the file are offered');
+  await page.click('#bringCodes');
+  check((await page.textContent('#codesLine')).includes('will be brought in'), 'Bring in these codes says how many will come');
+  check(await page.evaluate(() => document.activeElement?.id) === 'bringCodes', 'focus stays on the codes button');
   await page.click('#go');
   await page.waitForSelector('.helpChoice');
   await page.click(".opt[data-help=\"after\"] h2");
@@ -257,7 +261,8 @@ try {
   await page.press('#codeName', 'Enter');
   await page.fill('#codeName', 'tid');
   await page.press('#codeName', 'Enter');
-  check((await page.locator('#answerCodes .code').count()) === 2, 'an answer can have several codes');
+  const codesHere = await page.locator('#answerCodes .code').allTextContents();
+  check(codesHere.some((c) => c.includes('nytt blikk')) && codesHere.some((c) => c.includes('tid')), 'an answer can have several codes');
   check(await page.evaluate(() => document.activeElement?.id) === 'codeName', 'focus stays in the code field after adding');
   check((await page.textContent('.mine')).includes('1 student'), 'your codes are counted by students');
   await page.press('#codeName', 'Escape');
@@ -278,9 +283,33 @@ try {
   check((await page.locator('.similarOpen .card').count()) === 5, 'opening shows five similar answers for this answer');
   await page.click('#nextInOrder');
   check((await page.locator('.seal').count()) === 1, 'the seal closes again on the next answer');
+  // Codes to categories.
+  await page.click('[data-tab="categories"]');
+  await page.fill('#categoryName', 'Changing as a person');
+  await page.press('#categoryName', 'Enter');
+  check((await page.locator('.cat').count()) === 1, 'a category can be made');
+  check(await page.evaluate(() => document.activeElement?.id) === 'categoryName', 'focus stays in the category name field');
+  await page.click('.loose [data-drag]:has-text("nytt blikk")');
+  await page.selectOption('#moveTo', { label: 'Changing as a person' });
+  check((await page.locator('.cat [data-drag]').count()) === 1, 'a code moves into a category with “Move to”');
+  check((await page.textContent('.cat .catFoot')).includes('1 student'), 'a category counts students');
+  await page.locator('.loose [data-drag]').first().dragTo(page.locator('.cat'));
+  check((await page.locator('.cat [data-drag]').count()) === 2, 'a code can be dragged into a category');
+  await page.fill('[data-diff]', 'About who the student becomes.');
+  await page.fill('#categoryName', 'Ready for working life');
+  await page.press('#categoryName', 'Enter');
+  await page.click('[data-view="map"]');
+  check((await page.locator('.mapLines line').count()) === 0, 'the map has no line before anything is written');
+  await page.fill('[data-pair]', 'now vs. later');
+  await page.press('[data-pair]', 'Enter');
+  check((await page.locator('.mapLines line').count()) === 1, 'writing what separates two categories draws their line');
+  await shot('10-map');
+  await page.click('[data-view="board"]');
+  check((await page.inputValue('[data-diff]')) === 'About who the student becomes.', 'what makes a category different is kept');
+
   await page.click('#historyToggle');
   const historyText = await page.textContent('#projectHistory');
-  for (const line of ['Chose when the computer helps: After I have coded', 'Wrote down what I expect to find', 'Made the code “nytt blikk”', 'Opened similar answers for student']) {
+  for (const line of ['Brought in 11 codes for 7 students from the KODER column of “Initial coding”', 'Chose when the computer helps: After I have coded', 'Wrote down what I expect to find', 'Made the code “nytt blikk”', 'Opened similar answers for student', 'Made the category “Changing as a person”']) {
     check(historyText.includes(line), `project history: ${line}`);
   }
   await shot('9-history');

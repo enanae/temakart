@@ -117,3 +117,20 @@ test('the made-up survey table reads as 136 students and 257 answers', () => {
   assert.equal(coded.hasCodes, true);
   assert.equal(crossTabAnswers(raw, {})[0].answerId, 'B14');
 });
+
+test('codes from a KODER column are split on commas and line breaks', async () => {
+  const { splitCodes } = await import('../src/file/crossTab.js');
+  assert.deepEqual(splitCodes('nytt blikk, tid\n- språk,,'), ['nytt blikk', 'tid', 'språk']);
+});
+
+test('codes from the coding sheet attach to the same students in the sheet being read', async () => {
+  const { codesForStudents } = await import('../src/file/crossTab.js');
+  const [raw, coded] = readFixture('../../test-data/cross-tab/cross-tab-test.xlsx').map(findCrossTab);
+  const brought = codesForStudents(raw, coded);
+  assert.ok(brought.length >= 5);
+  assert.ok(brought.every((b) => b.studentId.startsWith('HF-1-')));
+  const first = brought[0];
+  const student = raw.students.find((s) => s.id === first.studentId);
+  assert.equal(first.answerIds.length, student.answers.length);
+  assert.deepEqual(codesForStudents(raw, raw), []);
+});
