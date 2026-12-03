@@ -113,7 +113,7 @@ async function read({ answers, questionTexts: texts, questionPrefix, shown, reme
   window.addEventListener('unhandledrejection', stray);
   try {
     const stillWanted = () => mine === opened;
-    const found = await findMeaning(corpus, { model, remembering, stillWanted }, progress);
+    const found = await findMeaning(corpus, { model, remembering, owner: sessionKey, stillWanted }, progress);
     if (!found || !stillWanted()) return;
     openWorkspace();
     workspace.meaningReady();

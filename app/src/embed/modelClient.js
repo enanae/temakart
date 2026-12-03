@@ -10,6 +10,9 @@ export class ReadStopped extends Error {
   constructor() { super('stopped for a newer file'); }
 }
 
+// The worker itself broke: it could not start, or the runtime crashed.
+class WorkerCrashed extends Error {}
+
 // unique: each distinct text once; copiesOf[u]: the indexes in texts where
 // unique[u] appears.
 export function groupCopies(texts) {
@@ -45,7 +48,10 @@ export class ModelClient {
     this.handlers.bytes = ({ received, total }) => onProgress(received, total);
     this.handlers.starting = () => onStarting();
     if (!this.loading) {
-      this.loading = this.request({ type: 'load', base: document.baseURI }, 'ready');
+      const start = () => this.request({ type: 'load', base: document.baseURI }, 'ready');
+      // A worker that fails to start once (seen right after a new version
+      // went live) gets one fresh try before the person is told.
+      this.loading = start().catch((error) => { if (error instanceof WorkerCrashed) return start(); throw error; });
       this.loading.catch(() => { this.loading = null; });
     }
     return this.loading;
@@ -110,7 +116,7 @@ export class ModelClient {
       this.worker.terminate();
       this.worker = null;
       this.loading = null;
-      this.handlers.crashed?.(new Error(event.message || 'the language model stopped working'));
+      this.handlers.crashed?.(new WorkerCrashed(event.message || 'the language model stopped working'));
     };
     return this.worker;
   }

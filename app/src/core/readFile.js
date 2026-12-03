@@ -30,9 +30,10 @@ async function readWithModel(model, texts, progress, stillWanted) {
 
 // remembering: the person ticked "Remember on this computer". Unticked,
 // any earlier remembered reading of this file is forgotten.
+// owner: the saved work the reading belongs to (see rememberedReadings).
 // stillWanted(): false once the person has left this file.
 // Returns true when the corpus has its meaning, false when it was left.
-export async function findMeaning(corpus, { model, remembering, stillWanted = () => true }, progress) {
+export async function findMeaning(corpus, { model, remembering, owner, stillWanted = () => true }, progress) {
   const texts = corpus.units.map((u) => u.text);
   const key = await readingKey(await model.modelId(), texts);
   let vectors = null;
@@ -43,7 +44,7 @@ export async function findMeaning(corpus, { model, remembering, stillWanted = ()
   else {
     vectors = await readWithModel(model, texts, progress, stillWanted);
     if (!vectors) return false;
-    if (remembering) await remember(key, vectors);
+    if (remembering) await remember(key, vectors, owner);
   }
 
   const owners = corpus.units.map((u) => u.personId);

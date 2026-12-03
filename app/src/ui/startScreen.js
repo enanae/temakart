@@ -1,6 +1,7 @@
 // First screen: pick a spreadsheet, or try the synthetic test interviews.
 import { $, esc } from './dom.js';
 import { savedWork, removeSession } from '../core/session.js';
+import { forgetOwnedBy } from '../core/rememberedReadings.js';
 import { plural } from './plural.js';
 
 const TEST_FILE = 'test-data/test-interviews.csv';
@@ -11,14 +12,15 @@ const TABLE_NAME = 'Made-up survey table (test data)';
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 const WHERE = 'Your themes are kept in this browser only. Another browser or device starts empty.';
-const WHAT = 'What is kept: theme names, which answers are in each theme, which answers you have read, and the file’s name. Never the interview text.';
+const WHAT = 'What is kept: theme names, which answers are in each theme, which answers you have read, and the file’s name. Never the interview text. '
+  + 'If you ticked “Remember the similar answers” for a file, the model’s numbers for each paragraph are kept too. They are made from the text, but are not the text.';
 
 // One saved file, with a way to remove it. Asking first happens in place.
 function savedItem(s, confirming) {
   const about = `<b>${esc(s.fileName)}</b>: ${plural(s.themes, 'theme')}, ${plural(s.read, 'paragraph')} read, last opened ${when(s.savedAt)}`;
   if (confirming) {
     return `<li class="confirm">${about}
-      <p>Remove the themes and reading progress for <b>${esc(s.fileName)}</b> from this browser? This cannot be undone. Your file itself is not changed.</p>
+      <p>Remove the themes, reading progress and any remembered similar answers for <b>${esc(s.fileName)}</b> from this browser? This cannot be undone. Your file itself is not changed.</p>
       <div class="nav"><button class="btn" data-remove="${esc(s.key)}" data-focus="remove">Remove</button><button class="btn ghost" data-keep="${esc(s.key)}" data-focus="keep">Keep it</button></div></li>`;
   }
   return `<li>${about} <button class="btn ghost small" data-ask="${esc(s.key)}">Remove from this browser</button></li>`;
@@ -30,7 +32,7 @@ function savedNote(saved, confirming) {
   return `<div class="saved" role="note">
     <h2>Your work is saved in this browser</h2>
     <ul>${saved.map((s) => savedItem(s, s.key === confirming)).join('')}</ul>
-    <p class="small">Open the same file again to carry on where you stopped. It is read again each time, which takes about a minute.</p>
+    <p class="small">Open the same file again to carry on where you stopped. Unless you ticked “Remember the similar answers”, it is read again each time, which takes about a minute.</p>
     <p class="small">${WHERE} ${WHAT}</p>
   </div>`;
 }
@@ -64,6 +66,7 @@ export function renderStartScreen(container, { onFile }, { confirming = null, re
     b.onclick = () => {
       const { fileName } = saved.find((s) => s.key === b.dataset.remove);
       removeSession(b.dataset.remove);
+      forgetOwnedBy(b.dataset.remove);
       again({ removed: fileName });
       $('#fileInput', container).focus();
     };
