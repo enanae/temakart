@@ -156,3 +156,18 @@ test('groups count students, out of everyone in the group, and small groups are 
   const counts = countByGroup(byFaculty, new Set(['HF1', 'HF2']));
   assert.deepEqual(counts.map(({ count, size, small }) => [count, size, small]), [[2, 13, false], [0, 1, true]]);
 });
+
+test('switching the help keeps what was read and the place', async () => {
+  const { placeInAnswers, placeInParagraphs } = await import('../src/core/answers.js');
+  const units = [
+    { id: 'B14#1', answerId: 'B14' }, { id: 'B14#2', answerId: 'B14' },
+    { id: 'C14#1', answerId: 'C14' }, { id: 'B15#1', answerId: 'B15' },
+  ];
+  const toParagraphs = placeInParagraphs(units, new Set(['B14', 'C14']), 'C14');
+  assert.deepEqual([...toParagraphs.read], ['B14#1', 'B14#2', 'C14#1']);
+  assert.equal(toParagraphs.current, 'C14#1');
+  const toAnswers = placeInAnswers(units, new Set(['B14#2', 'B15#1']), 'B15#1');
+  assert.deepEqual([...toAnswers.read], ['B14', 'B15']);
+  assert.equal(toAnswers.current, 'B15');
+  assert.equal(placeInParagraphs(units, new Set(), null).current, null);
+});
