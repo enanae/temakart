@@ -36,6 +36,10 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .privacy.alert b{color:var(--alert)}
 .page{max-width:1180px;margin:0 auto;padding-block:28px 48px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 
+/* version line at the foot of every screen; the update notice joins it when a newer version is live */
+.foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-block:12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.foot .update{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;color:var(--ink);font-size:14px}
+
 /* controls */
 .btn{min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
 .btn.ghost{background:var(--paper);color:var(--ink)}
@@ -186,7 +190,8 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 @media (max-width:600px){
   .sideHead{order:-2}
   .side .cards{order:-1}
-  .page{padding-top:16px;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .page{padding-top:16px}
+  .foot{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   .tabs{flex-wrap:nowrap;gap:6px;padding-bottom:10px;margin-bottom:14px}
   .tab{padding:0 10px;font-size:15px;flex:none}
   .answer{padding:16px}
