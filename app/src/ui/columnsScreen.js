@@ -4,6 +4,7 @@ import { $, esc, formatNumber } from './dom.js';
 import { guessSheet, guessColumns, backgroundColumns, toAnswers } from '../file/columns.js';
 import { sheetFromGrid } from '../file/grid.js';
 import { plural } from './plural.js';
+import { rememberChoiceHtml, wireRememberChoice } from './rememberChoice.js';
 
 const PREVIEW_ROWS = 3;
 // Shown beside each answer unless the person changes it: the group people
@@ -15,10 +16,13 @@ function options(columns, selected, { allowNone }) {
   return none + columns.map((c) => `<option ${c === selected ? 'selected' : ''}>${esc(c)}</option>`).join('');
 }
 
-export function renderColumnsScreen(container, { fileName, sheets, onConfirm, onBack }) {
+// isRemembered(answers): resolves true when this browser already keeps a
+// reading of these answers; the box then starts ticked.
+export function renderColumnsScreen(container, { fileName, sheets, onConfirm, onBack, isRemembered }) {
   let sheet = guessSheet(sheets);
   let mapping = guessColumns(sheet);
   let shown = null; // background columns to show beside each answer
+  let remember = null; // the remember tick box, wired on each render
 
   const field = (id, label, help, allowNone) => `<label class="pick"><span><b>${label}</b><span class="small">${help}</span></span>
     <select class="field" id="${id}">${options(sheet.columns, mapping[id], { allowNone })}</select></label>`;
@@ -35,6 +39,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     $('#preview', container).innerHTML = answers.slice(0, PREVIEW_ROWS).map((a) => `<p>${esc(a.text.length > 220 ? `${a.text.slice(0, 220)}…` : a.text)}
       <small>${[esc(a.personId), a.question ? `Question ${esc(a.question)}` : '', ...shown.map((c) => esc(a.background[c]))].filter(Boolean).join(' · ')}</small></p>`).join('');
     $('#go', container).disabled = answers.length < 2;
+    remember.check(answers);
   }
 
   // The tick boxes are only re-drawn when the list of columns changes, so
@@ -83,6 +88,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
           <div class="list" id="preview"></div>
         </div>
       </div>
+      ${rememberChoiceHtml()}
       <div class="nav">
         <button class="btn ghost" id="back">← Another file</button>
         <button class="btn" id="go">Read the answers</button>
@@ -106,8 +112,9 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     for (const key of ['text', 'person', 'question']) {
       $(`#${key}`, container).onchange = (e) => { mapping = { ...mapping, [key]: e.target.value }; preview(); };
     }
+    remember = wireRememberChoice(container, isRemembered);
     $('#back', container).onclick = onBack;
-    $('#go', container).onclick = () => onConfirm({ sheet, mapping, background: backgroundColumns(sheet, mapping), shown });
+    $('#go', container).onclick = () => onConfirm({ sheet, mapping, background: backgroundColumns(sheet, mapping), shown, remembering: remember.remembering });
     preview();
   }
   render();

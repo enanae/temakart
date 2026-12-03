@@ -1,22 +1,33 @@
-// Everything the reading view needs about the loaded answers, after the
-// model has read them: the units, their nearest neighbours, and lookups.
+// Everything the reading view needs about the loaded answers: the units
+// and lookups at once, and, once the model has read them, their nearest
+// neighbours. People can start reading before the meaning is ready.
 import { SharedWords } from './sharedWords.js';
 import { unusualUnits } from './unusual.js';
 
 export class Corpus {
-  // units: paragraph units; vectors: one per unit; neighbours: [[index, similarity]] per unit
+  // units: paragraph units. vectors: one per unit; neighbours: [[index,
+  // similarity]] per unit. Both may come later, through addMeaning.
   // questionPrefix: shown before a question value ("Question 3"); empty for
   // a table made for people, whose prompts are words ("advantages").
-  constructor({ units, vectors, neighbours, questionTexts, questionPrefix = 'Question ' }) {
+  constructor({ units, questionTexts, vectors = null, neighbours = null, questionPrefix = 'Question ' }) {
     this.questionPrefix = questionPrefix;
     this.units = units;
-    this.vectors = vectors;
-    this.neighbours = neighbours;
     this.questionTexts = questionTexts;
     this.indexById = new Map(units.map((u, i) => [u.id, i]));
     this.sharedWords = new SharedWords(units.map((u) => u.text));
-    this.unusual = unusualUnits(units, neighbours);
+    this.vectors = null;
+    this.neighbours = units.map(() => []);
+    this.unusual = [];
+    if (vectors && neighbours) this.addMeaning(vectors, neighbours);
   }
+
+  addMeaning(vectors, neighbours) {
+    this.vectors = vectors;
+    this.neighbours = neighbours;
+    this.unusual = unusualUnits(this.units, neighbours);
+  }
+
+  get hasMeaning() { return this.vectors !== null; }
 
   get size() { return this.units.length; }
 

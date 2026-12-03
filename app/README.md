@@ -103,6 +103,19 @@ paragraph that appears more than once is read once. The model is loaded
 once per visit and reused for the next file. Device profiles for the
 simulated users are in the project's user-profiles/devices.md.
 
+People can press "Start reading now" while the model works: they read and
+make themes at once, and the similar answers, theme proposals and unusual
+answers appear when the model is done (the model's progress shows where
+they will appear). Leaving the file stops the model, so the processor is
+not kept busy for nothing.
+
+"Remember the similar answers on this computer" (off by default, Ane's
+decision 2026-12-03) keeps the model's numbers for each paragraph in this
+browser's IndexedDB (src/core/rememberedReadings.js), never the text. A
+remembered file opens in about 2 seconds. The reading is found by a
+fingerprint of the model and the exact paragraphs, and unticking the box
+forgets it.
+
 Memory: loading peaks at about 1.2 GB in Chrome, most of it the model
 runtime itself. To keep it from going higher, the model weights are handed
 to transformers.js as a stream that lets go of each downloaded piece once it

@@ -67,12 +67,19 @@ try {
   await page.waitForSelector('#go');
   check((await page.inputValue('#text')) === 'Svar', 'answer column guessed');
   check((await page.inputValue('#person')) === 'IntervjuID', 'person column guessed');
+  await page.waitForTimeout(500);
+  check(!(await page.isChecked('#remember')), 'remembering the similar answers is off by default');
+  await page.check('#remember');
   await shot('2-columns');
   const started = Date.now();
   await page.click('#go');
   await page.waitForSelector('.mosaic i.on', { timeout: 120000 });
   await shot('3-reading');
-  await page.waitForSelector('.read .quote', { timeout: 300000 });
+  await page.click('#startNow');
+  await page.waitForSelector('.read .quote');
+  check(await page.isDisabled('#nextSimilar'), 'reading can start before similar answers are ready; Next similar waits');
+  check((await page.textContent('.meaningWait [data-meaning-status]')).length > 10, 'progress shows where the similar answers will appear');
+  await page.waitForSelector('.cards .card', { timeout: 300000 });
   console.log(`    reading took ${((Date.now() - started) / 1000).toFixed(0)} s`);
   check((await page.locator('.cards .card').count()) === 5, 'five similar answers shown');
   check((await page.locator('.localMap g[data-i]').count()) === 5, 'small map shows five answers');
@@ -156,8 +163,12 @@ try {
   await page.reload();
   check((await page.locator('.saved').count()) === 1, 'the start screen says the work is saved');
   await page.click('#tryTest');
+  await page.waitForSelector('#go');
+  await page.waitForFunction(() => document.querySelector('#remember')?.checked);
+  const reopened = Date.now();
   await page.click('#go');
   await page.waitForSelector('.read .quote', { timeout: 300000 });
+  check(Date.now() - reopened < 10000, `a remembered file opens in seconds (${((Date.now() - reopened) / 1000).toFixed(1)} s)`);
   check((await page.locator('.chip').count()) === 2, 'themes come back after a reload');
   check((await page.textContent('.meta')) === opened, 'a return visit opens on the answer you were reading');
 

@@ -12,6 +12,7 @@ import { renderReadTab } from './readTab.js';
 import { renderGrowTab } from './growTab.js';
 import { renderUnusualTab } from './unusualTab.js';
 import { plural } from './plural.js';
+import { MeaningStatus } from './meaningStatus.js';
 
 const TABS = [
   ['read', 'Read', renderReadTab],
@@ -37,7 +38,10 @@ export class Workspace {
     this.fileName = fileName;
     this.shown = shown; // background columns shown on each answer line
     this.onNewFile = onNewFile;
-    this.neighboursById = corpus.neighboursById();
+    this.neighboursById = corpus.hasMeaning ? corpus.neighboursById() : new Map();
+    // Until the model is done, the tabs show its progress where the
+    // similar answers will appear.
+    this.meaningStatus = new MeaningStatus(container);
     this.current = this.startAt(session.current);
     this.history = [];
     this.tab = 'read';
@@ -70,6 +74,13 @@ export class Workspace {
     for (const button of $$('.tab', this.container)) button.onclick = () => this.showTab(button.dataset.tab);
     $('#newFile', this.container).onclick = this.onNewFile;
     this.render();
+  }
+
+  // The model has found every paragraph's similar answers.
+  meaningReady() {
+    this.neighboursById = this.corpus.neighboursById();
+    this.render();
+    this.say('Similar answers are ready.');
   }
 
   showTab(tab) {

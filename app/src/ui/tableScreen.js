@@ -5,6 +5,7 @@
 import { $, $$, esc, formatNumber } from './dom.js';
 import { plural } from './plural.js';
 import { columnLetter } from '../file/grid.js';
+import { rememberChoiceHtml, wireRememberChoice } from './rememberChoice.js';
 import { crossTabAnswers, studentCounts, describeCell, groupNames, cellName, DEFAULT_NAMES } from '../file/crossTab.js';
 
 const PREVIEW_ANSWERS = 3;
@@ -111,9 +112,10 @@ function firstAnswerCell(layout) {
   return [student.row, student.answers[0].column];
 }
 
-// layout: from findCrossTab. onConfirm(answers, names); onColumns: read the
-// sheet as ordinary columns instead.
-export function renderTableScreen(container, { fileName, layout, sheetCount, onConfirm, onBack, onColumns }) {
+// layout: from findCrossTab. onConfirm({ answers, names, remembering });
+// onColumns: read the sheet as ordinary columns instead.
+// isRemembered(answers): as on the columns screen.
+export function renderTableScreen(container, { fileName, layout, sheetCount, onConfirm, onBack, onColumns, isRemembered }) {
   let names = groupNames();
   let [pointedRow, pointedColumn] = firstAnswerCell(layout);
   const sheetNote = sheetCount > 1 ? `, sheet <b>${esc(layout.sheetName)}</b>` : '';
@@ -148,6 +150,7 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, onC
         <span class="small" id="wrongHelp">Opens “Check the columns”, where you pick the columns yourself.</span>
       </div>
     </div>
+    ${rememberChoiceHtml()}
     <div class="nav tableNav">
       <button class="btn ghost" id="back">← Another file</button>
       <button class="btn" id="go">Looks right</button>
@@ -199,6 +202,8 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, onC
 
   $('#wrong', container).onclick = onColumns;
   $('#back', container).onclick = onBack;
-  $('#go', container).onclick = () => onConfirm(crossTabAnswers(layout, names), names);
+  const remember = wireRememberChoice(container, isRemembered);
+  remember.check(crossTabAnswers(layout, names)); // the text decides, not the group names
+  $('#go', container).onclick = () => onConfirm({ answers: crossTabAnswers(layout, names), names, remembering: remember.remembering });
   renderNames();
 }

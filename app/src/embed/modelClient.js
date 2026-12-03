@@ -5,6 +5,11 @@
 
 const WORKER_URL = 'model-worker.js';
 
+// A read that was stopped because a newer one started (another file).
+export class ReadStopped extends Error {
+  constructor() { super('stopped for a newer file'); }
+}
+
 // unique: each distinct text once; copiesOf[u]: the indexes in texts where
 // unique[u] appears.
 export function groupCopies(texts) {
@@ -25,6 +30,13 @@ export class ModelClient {
     this.worker = null;
     this.loading = null;
     this.handlers = {};
+    this.readId = 0;
+  }
+
+  // The model's name, from the app's own model list (a small file).
+  modelId() {
+    this.manifest ??= fetch(new URL('model/manifest.json', document.baseURI)).then((r) => r.json());
+    return this.manifest.then((m) => m.modelId);
   }
 
   // onProgress(receivedBytes, totalBytes), then onStarting() once the
@@ -39,20 +51,38 @@ export class ModelClient {
     return this.loading;
   }
 
-  // Reads texts; onProgress(done, total, indexes) after each batch.
+  // Reads texts; onProgress(done, total, indexes, share) after each batch,
+  // where share is the part of all characters read so far (short texts go
+  // first, so share is a fairer measure of the time left than done/total).
   // Resolves with one vector per text, in the texts' order. A text that
   // appears more than once is read once and shares its vector.
+  // Only the newest read runs: starting one stops the one before, whose
+  // promise then rejects with ReadStopped.
   async read(texts, onProgress = () => {}) {
+    this.handlers.stopped?.();
+    const id = ++this.readId;
     const { unique, copiesOf } = groupCopies(texts);
     const vectors = new Array(texts.length);
+    const allCharacters = unique.reduce((sum, t) => sum + t.length, 0) || 1;
     let done = 0;
+    let characters = 0;
     this.handlers.batch = ({ indexes, vectors: batch }) => {
       const originals = indexes.flatMap((u, k) => copiesOf[u].map((i) => { vectors[i] = batch[k]; return i; }));
       done += originals.length;
-      onProgress(done, texts.length, originals);
+      characters += indexes.reduce((sum, u) => sum + unique[u].length, 0);
+      onProgress(done, texts.length, originals, characters / allCharacters);
     };
-    await this.request({ type: 'read', texts: unique }, 'finished');
+    const finished = this.request({ type: 'read', id, texts: unique }, 'finished');
+    const stopped = new Promise((_, reject) => { this.handlers.stopped = () => reject(new ReadStopped()); });
+    await Promise.race([finished, stopped]);
     return vectors;
+  }
+
+  // Stops the running read, if any (the person left this file).
+  stop() {
+    this.handlers.stopped?.();
+    this.readId++;
+    this.worker?.postMessage({ type: 'stop' });
   }
 
   // Sends one message and waits for the reply of type `until`.
@@ -71,7 +101,7 @@ export class ModelClient {
     this.worker = new Worker(new URL(WORKER_URL, document.baseURI), { type: 'module' });
     this.worker.onmessage = ({ data }) => {
       if (data.type === 'network') this.watch.addReport(data.counts);
-      else this.handlers[data.type]?.(data);
+      else if (data.id === undefined || data.id === this.readId) this.handlers[data.type]?.(data);
     };
     // The worker itself broke (it could not start, or the runtime crashed).
     // Start a fresh one next time.

@@ -5,9 +5,10 @@ import { NetworkWatch } from './privacy/networkWatch.js';
 import { readSheets } from './file/workbook.js';
 import { toAnswers, questionTexts } from './file/columns.js';
 import { findCrossTab } from './file/crossTab.js';
-import { readFile } from './core/readFile.js';
+import { prepareCorpus, findMeaning, isRemembered } from './core/readFile.js';
+import { fanOut } from './core/fanOut.js';
 import { fileKey, loadSession } from './core/session.js';
-import { ModelClient } from './embed/modelClient.js';
+import { ModelClient, ReadStopped } from './embed/modelClient.js';
 import { mountPrivacyStrip } from './ui/privacyStrip.js';
 import { renderStartScreen } from './ui/startScreen.js';
 import { renderColumnsScreen } from './ui/columnsScreen.js';
@@ -23,7 +24,13 @@ const screen = $('#screen');
 // Each new screen starts at its top, wherever the last one was scrolled to.
 const atTop = () => window.scrollTo(0, 0);
 
+// Each file opened gets a new number; work for an older file stops
+// touching the screen.
+let opened = 0;
+
 function showStart() {
+  opened++;
+  model.stop(); // no need to keep the processor busy for a file left behind
   atTop();
   renderStartScreen(screen, { onFile: showFile });
 }
@@ -49,11 +56,13 @@ function showTable({ sheets, fileName, key, layout }) {
     sheetCount: sheets.length,
     onBack: showStart,
     onColumns: () => showColumns({ sheets, fileName, key }),
-    onConfirm: (answers, names) => read({
+    isRemembered: (answers) => isRemembered(model, answers),
+    onConfirm: ({ answers, names, remembering }) => read({
       answers,
       questionTexts: new Map(),
       questionPrefix: '',
       shown: [names.group, names.section],
+      remembering,
       fileName,
       sessionKey: `${key}:table:${layout.sheetName}`,
     }),
@@ -66,29 +75,50 @@ function showColumns({ sheets, fileName, key }) {
     fileName,
     sheets,
     onBack: showStart,
-    onConfirm: ({ sheet, mapping, background, shown }) => read({
+    isRemembered: (answers) => isRemembered(model, answers),
+    onConfirm: ({ sheet, mapping, background, shown, remembering }) => read({
       answers: toAnswers(sheet, mapping, background),
       questionTexts: questionTexts(sheet, mapping),
       shown,
+      remembering,
       fileName,
       sessionKey: `${key}:${mapping.text}:${mapping.person}`,
     }),
   });
 }
 
-async function read({ answers, questionTexts: texts, questionPrefix, shown, fileName, sessionKey }) {
+// Shows the reading screen while the model works. The person can start
+// reading at once ("Start reading now"); the working screen then shows the
+// model's progress where the similar answers will appear.
+async function read({ answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, sessionKey }) {
+  const mine = ++opened;
   atTop();
-  const progress = renderReadingScreen(screen, { fileName });
+  const corpus = prepareCorpus({ answers, questionTexts: texts, questionPrefix });
+  let workspace = null;
+  const openWorkspace = () => {
+    if (workspace || mine !== opened) return;
+    atTop();
+    workspace = new Workspace(screen, { corpus, session: loadSession(sessionKey), key: sessionKey, fileName, shown, onNewFile: showStart });
+    progress.remove(readingScreen);
+    progress.add(workspace.meaningStatus);
+  };
+  const readingScreen = renderReadingScreen(screen, { fileName, onStartNow: openWorkspace });
+  const progress = fanOut(readingScreen);
+  progress.units(corpus.units);
+
   // Some failures happen outside our own promises (inside the model
   // runtime). Catch them too, so the page never freezes without a word.
   const stray = (event) => progress.failed(asError(event.reason ?? event.error ?? event.message));
   window.addEventListener('error', stray);
   window.addEventListener('unhandledrejection', stray);
   try {
-    const corpus = await readFile({ answers, questionTexts: texts, questionPrefix, model }, progress);
-    atTop();
-    new Workspace(screen, { corpus, session: loadSession(sessionKey), key: sessionKey, fileName, shown, onNewFile: showStart });
+    const stillWanted = () => mine === opened;
+    const found = await findMeaning(corpus, { model, remembering, stillWanted }, progress);
+    if (!found || !stillWanted()) return;
+    openWorkspace();
+    workspace.meaningReady();
   } catch (error) {
+    if (error instanceof ReadStopped || mine !== opened) return; // the person moved on to another file
     console.error(error);
     progress.failed(asError(error));
   } finally {
