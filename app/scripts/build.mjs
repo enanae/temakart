@@ -7,11 +7,14 @@
 //
 // Large files (the model, its tokenizer and the WebAssembly runtime) are cut
 // into parts of at most PART_BYTES, because some hosts limit file size.
-// The app joins them again in memory (src/embed/chunkedFile.js).
+// The app joins them again in memory (src/embed/chunkedFile.js). Parts are
+// named .wasm only because that is a binary type every static host serves
+// byte for byte; the app reads them as plain bytes.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
+import * as XLSX from 'xlsx';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(APP, 'dist');
@@ -22,6 +25,8 @@ const ORT_DIR = path.join(APP, 'node_modules/onnxruntime-web/dist');
 const ORT_LOADER = 'ort-wasm-simd-threaded.asyncify.mjs';
 const ORT_BINARY = 'ort-wasm-simd-threaded.asyncify.wasm';
 const TEST_FILE = path.join(APP, '../test-data/studentintervjuer_tverrfaglighet.xlsx');
+const TEST_SHEET = 'Svar';
+const TEST_OUT = 'test-data/test-interviews.csv';
 const PART_BYTES = 14 * 1024 * 1024;
 const DEV = process.argv.includes('--dev');
 const PORT = 8000;
@@ -33,12 +38,12 @@ function copy(from, to) {
   fs.copyFileSync(from, to);
 }
 
-// Writes file in parts named <prefix>-0.bin, -1.bin ... and returns the manifest entry.
+// Writes file in parts named <prefix>-0.wasm, -1.wasm ... and returns the manifest entry.
 function splitInto(file, prefix) {
   const bytes = fs.readFileSync(file);
   const parts = [];
   for (let start = 0, n = 0; start < bytes.length; start += PART_BYTES, n++) {
-    const name = `${prefix}-${n}.bin`;
+    const name = `${prefix}-${n}.wasm`;
     fs.writeFileSync(path.join(DIST, name), bytes.subarray(start, start + PART_BYTES));
     parts.push(name);
   }
@@ -55,11 +60,19 @@ function buildModel() {
   fs.writeFileSync(path.join(DIST, 'model/manifest.json'), JSON.stringify(manifest, null, 2));
 }
 
+// The made-up interviews ship as CSV (the answers sheet only), because
+// not every host serves spreadsheet files. The BOM tells readers it is UTF-8.
+function writeTestFile() {
+  const sheet = XLSX.read(fs.readFileSync(TEST_FILE)).Sheets[TEST_SHEET];
+  fs.mkdirSync(path.join(DIST, 'test-data'), { recursive: true });
+  fs.writeFileSync(path.join(DIST, TEST_OUT), `\uFEFF${XLSX.utils.sheet_to_csv(sheet)}`);
+}
+
 function buildStatic() {
   for (const weight of [400, 600, 700]) {
     copy(path.join(APP, `node_modules/@fontsource/figtree/files/figtree-latin-${weight}-normal.woff2`), path.join(DIST, `fonts/figtree-${weight}.woff2`));
   }
-  copy(TEST_FILE, path.join(DIST, 'test-data', path.basename(TEST_FILE)));
+  writeTestFile();
   const page = fs.readFileSync(path.join(APP, 'public/index.html'), 'utf8');
   // page.html is the bare page for hosts that add their own document frame.
   fs.writeFileSync(path.join(DIST, 'page.html'), page);

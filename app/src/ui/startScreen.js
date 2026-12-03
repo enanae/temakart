@@ -1,7 +1,7 @@
 // First screen: pick a spreadsheet, or try the synthetic test interviews.
 import { $ } from './dom.js';
 
-const TEST_FILE = 'test-data/studentintervjuer_tverrfaglighet.xlsx';
+const TEST_FILE = 'test-data/test-interviews.csv';
 
 export function renderStartScreen(container, { onFile }) {
   container.innerHTML = `<section class="start">
@@ -41,5 +41,5 @@ export function renderStartScreen(container, { onFile }) {
     const response = await fetch(TEST_FILE);
     if (!response.ok) throw new Error('the test file is missing');
     return response.arrayBuffer();
-  }, 'studentintervjuer_tverrfaglighet.xlsx (made-up test data)');
+  }, '200 made-up student interviews (test data)');
 }
