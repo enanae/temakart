@@ -10,7 +10,7 @@ import { crossTabAnswers, studentCounts, describeCell, groupNames, cellName, DEF
 
 const PREVIEW_ANSWERS = 3;
 const SHEET_DATA_ROWS = 6; // rows of answers shown under the header in the sheet preview
-const PICTURE_SECTIONS = 2;
+const PICTURE_SECTIONS = 4; // more than this, and the drawing shows the first three and a count
 const CELL_CHARS = 40;
 
 const clip = (text, n) => (text.length > n ? `${text.slice(0, n)}…` : text);
@@ -21,15 +21,23 @@ function sheetPicture(layout) {
   const columns = layout.blocks.flatMap((b) => b.prompts.map((p) => p.column));
   const span = columns.length + 1;
   const title = layout.titleRows ? `<tr><td colspan="${span}">Title and notes (${plural(layout.titleRows, 'row')}): left out</td></tr>` : '';
-  const promptRow = `<tr><td></td>${layout.blocks.flatMap((b) => b.prompts.map((p) => `<td class="g2">${esc(p.prompt)}</td>`)).join('')}</tr>`;
+  // Prompt names rarely fit a column of the drawing, so the columns are
+  // numbered and the names are listed under it.
+  const promptNumber = (prompt) => layout.prompts.indexOf(prompt) + 1;
+  const promptRow = `<tr><td></td>${layout.blocks.flatMap((b) => b.prompts.map((p) => `<td class="g2">${promptNumber(p.prompt)}</td>`)).join('')}</tr>`;
   const groupRow = `<tr><td></td>${layout.blocks.map((b) => `<td class="g1" colspan="${b.prompts.length}">${esc(b.group)}</td>`).join('')}</tr>`;
   const header = layout.groupRow < layout.promptRow ? groupRow + promptRow : promptRow + groupRow;
   const dataRow = (r, label) => `<tr><td class="${label ? 'g1' : ''}">${esc(label)}</td>${columns.map((c) => `<td class="${String(layout.grid[r]?.[c] ?? '').trim() ? 'tx' : ''}"></td>`).join('')}</tr>`;
-  const sections = layout.sections.slice(0, PICTURE_SECTIONS).map((s) => {
-    const next = layout.sections[layout.sections.indexOf(s) + 1]?.row ?? layout.grid.length;
+  const all = layout.sections;
+  const drawn = all.length > PICTURE_SECTIONS ? all.slice(0, PICTURE_SECTIONS - 1) : all;
+  const sections = drawn.map((s) => {
+    const next = all[all.indexOf(s) + 1]?.row ?? layout.grid.length;
     return dataRow(s.row, s.label) + (next - s.row > 1 ? dataRow(s.row + 1, '') : '');
   }).join('');
-  return `<div class="sheetPic" aria-hidden="true"><table><colgroup><col class="labels"><col span="${columns.length}"></colgroup>${title}${header}${sections}</table></div>`;
+  const more = all.length > drawn.length ? `<tr><td colspan="${span}">… and ${all.length - drawn.length} more</td></tr>` : '';
+  const legend = layout.prompts.map((prompt, k) => `${k + 1} ${esc(prompt)}`).join(' · ');
+  return `<div class="sheetPic" aria-hidden="true"><table><colgroup><col class="labels"><col span="${columns.length}"></colgroup>${title}${header}${sections}${more}</table>
+    <p class="small picLegend">${legend}</p></div>`;
 }
 
 function nameField(key, help, value) {

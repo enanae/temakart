@@ -18,6 +18,25 @@ export function answersFromUnits(units) {
   return [...byId.values()].map(({ paragraphs, ...answer }) => ({ ...answer, text: paragraphs.join('\n\n') }));
 }
 
+// Switching between reading paragraphs (while I read) and whole answers
+// (after I have coded) keeps what was read and where the person was.
+// units: paragraph units in file order, each with id and answerId.
+
+// To whole answers: an answer counts as read once any paragraph of it was.
+export function placeInAnswers(units, readUnitIds, currentUnitId) {
+  const read = new Set(units.filter((u) => readUnitIds.has(u.id)).map((u) => u.answerId));
+  const current = units.find((u) => u.id === currentUnitId)?.answerId ?? null;
+  return { read, current };
+}
+
+// To paragraphs: every paragraph of a read answer counts as read, and the
+// place is the first paragraph of the current answer.
+export function placeInParagraphs(units, readAnswerIds, currentAnswerId) {
+  const read = new Set(units.filter((u) => readAnswerIds.has(u.answerId)).map((u) => u.id));
+  const current = units.find((u) => u.answerId === currentAnswerId)?.id ?? null;
+  return { read, current };
+}
+
 // One vector per answer: the mean of its paragraphs' vectors, made unit
 // length again, so the dot product stays the cosine.
 export function answerVectors(answers, unitVectors) {
