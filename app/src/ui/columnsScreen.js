@@ -4,6 +4,9 @@ import { $, esc, formatNumber } from './dom.js';
 import { guessSheet, guessColumns, backgroundColumns, toAnswers } from '../file/columns.js';
 
 const PREVIEW_ROWS = 3;
+// Shown beside each answer unless the person changes it: the group people
+// most often compare. Personal details such as gender and age stay off.
+const SHOWN_BY_DEFAULT = /fakultet|faculty|department|institutt|studieprogram|programme/i;
 
 function options(columns, selected, { allowNone }) {
   const none = allowNone ? `<option value="">(none)</option>` : '';
@@ -13,21 +16,39 @@ function options(columns, selected, { allowNone }) {
 export function renderColumnsScreen(container, { fileName, sheets, onConfirm, onBack }) {
   let sheet = guessSheet(sheets);
   let mapping = guessColumns(sheet);
+  let shown = null; // background columns to show beside each answer
 
   const field = (id, label, help, allowNone) => `<label class="pick"><span><b>${label}</b><span class="small">${help}</span></span>
     <select class="field" id="${id}">${options(sheet.columns, mapping[id], { allowNone })}</select></label>`;
 
   function preview() {
     const background = backgroundColumns(sheet, mapping);
+    shown = (shown ?? background.filter((c) => SHOWN_BY_DEFAULT.test(c)).slice(0, 1)).filter((c) => background.includes(c));
     const answers = toAnswers(sheet, mapping, background);
     $('#count', container).textContent = `${formatNumber(answers.length)} answers with text, from ${formatNumber(new Set(answers.map((a) => a.personId)).size)} people`;
-    $('#background', container).textContent = background.length ? background.join(', ') : 'none found';
+    if (container.dataset.background !== background.join('\n')) renderBackground(background);
     $('#preview', container).innerHTML = answers.slice(0, PREVIEW_ROWS).map((a) => `<p>${esc(a.text.length > 220 ? `${a.text.slice(0, 220)}…` : a.text)}
-      <small>${esc(a.personId)}${a.question ? ` · Question ${esc(a.question)}` : ''}</small></p>`).join('');
+      <small>${[esc(a.personId), a.question ? `Question ${esc(a.question)}` : '', ...shown.map((c) => esc(a.background[c]))].filter(Boolean).join(' · ')}</small></p>`).join('');
     $('#go', container).disabled = answers.length < 2;
   }
 
+  // The tick boxes are only re-drawn when the list of columns changes, so
+  // ticking one keeps focus on it.
+  function renderBackground(background) {
+    container.dataset.background = background.join('\n');
+    $('#background', container).innerHTML = background.length
+      ? background.map((c) => `<label class="toggle"><input type="checkbox" value="${esc(c)}" ${shown.includes(c) ? 'checked' : ''}> ${esc(c)}</label>`).join('')
+      : '<span class="small">None found.</span>';
+    for (const box of container.querySelectorAll('#background input')) {
+      box.onchange = () => {
+        shown = [...container.querySelectorAll('#background input:checked')].map((b) => b.value);
+        preview();
+      };
+    }
+  }
+
   function render() {
+    delete container.dataset.background;
     container.innerHTML = `<section class="columns">
       <h1>Check the columns</h1>
       <p class="lede">From <b>${esc(fileName)}</b>. These are guesses; change any that are wrong.</p>
@@ -38,7 +59,10 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
           ${field('text', 'Answer text', 'What people said', false)}
           ${field('person', 'Person', 'Who answered, so similar answers come from other people', true)}
           ${field('question', 'Question', 'Lets you look at answers to other questions', true)}
-          <p class="small">Background columns, for comparing groups later: <span id="background"></span></p>
+          <fieldset class="pick shownColumns">
+            <legend><b>Show beside each answer</b><span class="small">Background columns, for comparing groups later. Tick the ones you want to see while you read.</span></legend>
+            <div class="checks" id="background"></div>
+          </fieldset>
         </div>
         <div class="box">
           <h2 id="count"></h2>
@@ -53,13 +77,14 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     $('#sheet', container).onchange = (e) => {
       sheet = sheets.find((s) => s.name === e.target.value);
       mapping = guessColumns(sheet);
+      shown = null;
       render();
     };
     for (const key of ['text', 'person', 'question']) {
       $(`#${key}`, container).onchange = (e) => { mapping = { ...mapping, [key]: e.target.value }; preview(); };
     }
     $('#back', container).onclick = onBack;
-    $('#go', container).onclick = () => onConfirm({ sheet, mapping, background: backgroundColumns(sheet, mapping) });
+    $('#go', container).onclick = () => onConfirm({ sheet, mapping, background: backgroundColumns(sheet, mapping), shown });
     preview();
   }
   render();

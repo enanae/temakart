@@ -1,5 +1,6 @@
 // Remembers a person's themes and reading progress for one file, in this
-// browser only. It stores unit ids and theme names, never interview text.
+// browser only. It stores unit ids, theme names and the file's name, never
+// interview text.
 import { ThemeBook } from './themes.js';
 
 const PREFIX = 'temakart:';
@@ -12,16 +13,34 @@ export async function fileKey(arrayBuffer) {
 export function loadSession(key) {
   try {
     const saved = JSON.parse(localStorage.getItem(PREFIX + key));
-    if (saved) return { themes: ThemeBook.fromJSON(saved.themes), read: new Set(saved.read) };
+    if (saved) {
+      return { themes: ThemeBook.fromJSON(saved.themes), read: new Set(saved.read), current: saved.current ?? null };
+    }
   } catch { /* storage blocked or damaged: start fresh */ }
-  return { themes: new ThemeBook(), read: new Set() };
+  return { themes: new ThemeBook(), read: new Set(), current: null };
 }
 
-export function saveSession(key, { themes, read }) {
+// current: the id of the answer being read, so a return visit opens on it.
+// about: { fileName, savedAt } for the start screen's "your work is saved" note.
+export function saveSession(key, { themes, read, current, about }) {
   try {
-    localStorage.setItem(PREFIX + key, JSON.stringify({ themes: themes.toJSON(), read: [...read] }));
+    localStorage.setItem(PREFIX + key, JSON.stringify({ themes: themes.toJSON(), read: [...read], current, about }));
     return true;
   } catch {
     return false;
+  }
+}
+
+// Saved work in this browser, newest first, for the start screen.
+export function savedWork() {
+  try {
+    return Object.keys(localStorage)
+      .filter((k) => k.startsWith(PREFIX))
+      .map((k) => JSON.parse(localStorage.getItem(k)))
+      .filter((s) => s?.about)
+      .map((s) => ({ ...s.about, themes: s.themes.length, read: s.read.length }))
+      .sort((a, b) => b.savedAt - a.savedAt);
+  } catch {
+    return [];
   }
 }

@@ -1,11 +1,29 @@
 // First screen: pick a spreadsheet, or try the synthetic test interviews.
-import { $ } from './dom.js';
+import { $, esc } from './dom.js';
+import { savedWork } from '../core/session.js';
+import { plural } from './plural.js';
 
 const TEST_FILE = 'test-data/test-interviews.csv';
+const TEST_NAME = '200 made-up student interviews (test data)';
+
+const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+// Tells a returning person that their work is kept, and how to get back to it.
+function savedNote(saved) {
+  if (!saved.length) return '';
+  return `<div class="saved" role="note">
+    <h2>Your work is saved in this browser</h2>
+    <ul>${saved.map((s) => `<li><b>${esc(s.fileName)}</b>: ${plural(s.themes, 'theme')}, ${plural(s.read, 'paragraph')} read, last opened ${when(s.savedAt)}</li>`).join('')}</ul>
+    <p class="small">Open the same file again to carry on where you stopped. It is read again each time, which takes about a minute.</p>
+  </div>`;
+}
 
 export function renderStartScreen(container, { onFile }) {
+  const saved = savedWork();
+  const testSaved = saved.some((s) => s.fileName === TEST_NAME);
   container.innerHTML = `<section class="start">
     <h1>Read your interviews by meaning</h1>
+    ${savedNote(saved)}
     <p class="lede">Load a spreadsheet with one answer per row. Each answer is shown with the most similar answers from other people beside it, so you can name themes and fill them with answers you have confirmed.</p>
     <label class="drop" id="drop">
       <input type="file" id="fileInput" accept=".xlsx,.xls,.ods,.csv">
@@ -13,7 +31,7 @@ export function renderStartScreen(container, { onFile }) {
       <span class="small">Excel, OpenDocument or CSV. The file is read on this computer and never uploaded.</span>
     </label>
     <div class="or"><span>or</span></div>
-    <button class="btn ghost" id="tryTest">Try it with 200 made-up student interviews</button>
+    <button class="btn ghost" id="tryTest">${testSaved ? 'Carry on with the made-up interviews' : 'Try it with 200 made-up student interviews'}</button>
     <p class="small" id="startError" role="alert"></p>
   </section>`;
 
@@ -41,5 +59,5 @@ export function renderStartScreen(container, { onFile }) {
     const response = await fetch(TEST_FILE);
     if (!response.ok) throw new Error('the test file is missing');
     return response.arrayBuffer();
-  }, '200 made-up student interviews (test data)');
+  }, TEST_NAME);
 }

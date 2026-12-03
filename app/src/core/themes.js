@@ -6,10 +6,17 @@
 export const HIGHLIGHTERS = ['--hl1', '--hl2', '--hl3', '--hl4', '--hl5', '--hl6'];
 const PROPOSALS_SHOWN = 5;
 
+// Six highlighters, each plain first and then striped, so up to twelve
+// themes never look the same. After that the looks repeat.
+const LOOKS = [false, true].flatMap((striped) => HIGHLIGHTERS.map((colour) => ({ colour, striped })));
+
+const sameName = (a, b) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+
 export class Theme {
-  constructor({ name, colour, members = [], rejected = [], proposed = [] }) {
+  constructor({ name, colour, striped = false, members = [], rejected = [], proposed = [] }) {
     this.name = name;
     this.colour = colour;
+    this.striped = striped;
     this.members = new Set(members);
     this.rejected = new Set(rejected);
     this.proposed = new Set(proposed); // members that came from a tool proposal
@@ -38,6 +45,7 @@ export class Theme {
     return {
       name: this.name,
       colour: this.colour,
+      striped: this.striped,
       members: [...this.members],
       rejected: [...this.rejected],
       proposed: [...this.proposed],
@@ -50,11 +58,41 @@ export class ThemeBook {
 
   static fromJSON(list) { return new ThemeBook(list.map((t) => new Theme(t))); }
 
+  // Throws when the name is empty or already taken, so the caller can say why.
   create(name, firstUnitId) {
-    const colour = HIGHLIGHTERS[this.themes.length % HIGHLIGHTERS.length];
-    const theme = new Theme({ name, colour, members: firstUnitId ? [firstUnitId] : [] });
+    this.checkName(name);
+    const theme = new Theme({ name: name.trim(), ...this.freeLook(), members: firstUnitId ? [firstUnitId] : [] });
     this.themes.push(theme);
     return theme;
+  }
+
+  rename(theme, name) {
+    this.checkName(name, theme);
+    theme.name = name.trim();
+  }
+
+  // Returns what is needed to put the theme back with restore().
+  remove(theme) {
+    const index = this.themes.indexOf(theme);
+    this.themes.splice(index, 1);
+    return { theme, index };
+  }
+
+  restore({ theme, index }) {
+    this.themes.splice(Math.min(index, this.themes.length), 0, theme);
+  }
+
+  checkName(name, except = null) {
+    if (!name.trim()) throw new Error('Give the theme a name first.');
+    if (this.themes.some((t) => t !== except && sameName(t.name, name))) {
+      throw new Error(`There is already a theme called “${name.trim()}”.`);
+    }
+  }
+
+  // The first look no theme is using, so a deleted theme's colour comes back.
+  freeLook() {
+    const used = (look) => this.themes.some((t) => t.colour === look.colour && t.striped === look.striped);
+    return LOOKS.find((look) => !used(look)) ?? LOOKS[this.themes.length % LOOKS.length];
   }
 
   themesOf(unitId) { return this.themes.filter((t) => t.has(unitId)); }

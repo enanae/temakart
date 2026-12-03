@@ -16,7 +16,11 @@ import { Workspace } from './ui/workspace.js';
 const watch = new NetworkWatch();
 const screen = $('#screen');
 
+// Each new screen starts at its top, wherever the last one was scrolled to.
+const atTop = () => window.scrollTo(0, 0);
+
 function showStart() {
+  atTop();
   renderStartScreen(screen, { onFile: showColumns });
 }
 
@@ -24,6 +28,7 @@ async function showColumns(buffer, fileName) {
   const sheets = readSheets(buffer);
   if (!sheets.length) throw new Error('it has no rows with data');
   const key = await fileKey(buffer);
+  atTop();
   renderColumnsScreen(screen, {
     fileName,
     sheets,
@@ -32,7 +37,8 @@ async function showColumns(buffer, fileName) {
   });
 }
 
-async function read({ sheet, mapping, background, fileName, key }) {
+async function read({ sheet, mapping, background, shown, fileName, key }) {
+  atTop();
   const progress = renderReadingScreen(screen, { fileName });
   try {
     const corpus = await readFile({
@@ -42,7 +48,8 @@ async function read({ sheet, mapping, background, fileName, key }) {
       embedTexts,
     }, progress);
     const sessionKey = `${key}:${mapping.text}:${mapping.person}`;
-    new Workspace(screen, { corpus, session: loadSession(sessionKey), key: sessionKey, onNewFile: showStart });
+    atTop();
+    new Workspace(screen, { corpus, session: loadSession(sessionKey), key: sessionKey, fileName, shown, onNewFile: showStart });
   } catch (error) {
     console.error(error);
     progress.failed(error);
