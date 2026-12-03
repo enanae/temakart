@@ -5,7 +5,7 @@ import { $ } from './ui/dom.js';
 import { NetworkWatch } from './privacy/networkWatch.js';
 import { readSheets } from './file/workbook.js';
 import { toAnswers, questionTexts } from './file/columns.js';
-import { findCrossTab } from './file/crossTab.js';
+import { findCrossTab, codesForStudents } from './file/crossTab.js';
 import { prepareCorpus, findMeaning, isRemembered } from './core/readFile.js';
 import { fanOut } from './core/fanOut.js';
 import { fileKey, loadSession, saveSession } from './core/session.js';
@@ -48,20 +48,31 @@ async function showFile(buffer, fileName) {
   const layouts = sheets.map(findCrossTab).filter(Boolean);
   // A sheet without hand-typed codes is the plain answers; prefer it.
   const layout = layouts.find((l) => !l.hasCodes) ?? layouts[0];
-  if (layout) showTable({ sheets, fileName, key, layout });
+  if (layout) showTable({ sheets, fileName, key, layout, codesLayout: layouts.find((l) => l.hasCodes) });
   else showColumns({ sheets, fileName, key });
 }
 
-function showTable({ sheets, fileName, key, layout }) {
+// codesLayout: a sheet with a KODER column of hand-typed codes, if any.
+function showTable({ sheets, fileName, key, layout, codesLayout }) {
+  const codes = codesForStudents(layout, codesLayout);
+  const codeImport = codes.length ? {
+    sheetName: codesLayout.sheetName,
+    sameSheet: codesLayout.sheetName === layout.sheetName,
+    header: codesLayout.codesHeader,
+    codes: codes.reduce((sum, c) => sum + c.codes.length, 0),
+    students: codes.length,
+  } : null;
   atTop();
   renderTableScreen(screen, {
     fileName,
     layout,
+    codeImport,
     sheetCount: sheets.length,
     onBack: showStart,
     onColumns: () => showColumns({ sheets, fileName, key }),
     isRemembered: (answers) => isRemembered(model, answers),
-    onConfirm: ({ answers, names, remembering }) => read({
+    onConfirm: ({ answers, names, remembering, bringCodes }) => read({
+      codes: bringCodes ? { list: codes, from: codeImport } : null,
       answers,
       questionTexts: new Map(),
       questionPrefix: '',
@@ -94,6 +105,7 @@ function showColumns({ sheets, fileName, key }) {
 // Asks once per project when the computer should help, then reads.
 function read(file) {
   const session = loadSession(file.sessionKey);
+  if (file.codes) bringInCodes(session, file);
   if (session.project.chosen) {
     startReading(file, session);
     return;
@@ -107,6 +119,20 @@ function read(file) {
       startReading(file, session);
     },
   });
+}
+
+// Codes typed in the file's KODER column join the project's codes, on every
+// answer of the student they belong to.
+function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) {
+  const { project } = session;
+  let added = 0;
+  for (const { answerIds, codes } of list) {
+    for (const answerId of answerIds) for (const code of codes) if (project.codes.add(answerId, code) !== null) added++;
+  }
+  if (!added) return; // already brought in on an earlier visit
+  const codeCount = list.reduce((sum, c) => sum + c.codes.length, 0);
+  project.history.add(`Brought in ${codeCount} codes for ${list.length} students from the ${from.header} column of “${from.sheetName}”`);
+  saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
 }
 
 // "While I read": the reading screen shows the model at work, and the person

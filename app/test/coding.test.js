@@ -83,3 +83,46 @@ test('next most different is the unread answer furthest from everything read', (
 test('the variety words never say done or give a number', () => {
   for (const share of [0, 0.5, 1]) assert.doesNotMatch(varietyWords(share, 5), /\d|done|complete/i);
 });
+
+test('codes move into categories and back; categories count students', async () => {
+  const { CategoryBook } = await import('../src/core/categories.js');
+  const book = new CategoryBook();
+  const self = book.create('Changing as a person');
+  const work = book.create('Ready for working life');
+  assert.deepEqual([self.colour, work.colour], ['--hl1', '--hl2']);
+  book.move('nytt blikk', self.id);
+  book.move('jobb', work.id);
+  book.move('jobb', self.id);
+  assert.deepEqual(self.codes, ['nytt blikk', 'jobb']);
+  assert.deepEqual(book.loose(['nytt blikk', 'jobb', 'tid']), ['tid']);
+  book.move('jobb', null);
+  assert.equal(book.categoryOf('jobb'), null);
+  const answers = { 'nytt blikk': ['B14', 'C14', 'B15'] };
+  const students = book.students(self, (code) => answers[code] ?? [], (id) => ({ B14: 'A', C14: 'A', B15: 'B' })[id]);
+  assert.equal(students.size, 2);
+});
+
+test('six categories at most; names are unique', async () => {
+  const { CategoryBook } = await import('../src/core/categories.js');
+  const book = new CategoryBook();
+  for (const n of [1, 2, 3, 4, 5, 6]) book.create(`C${n}`);
+  assert.throws(() => book.create('C7'), /Six categories/);
+  assert.throws(() => new CategoryBook().create(' '), /name/);
+  const two = new CategoryBook();
+  two.create('A');
+  assert.throws(() => two.create('a'), /already/);
+});
+
+test('a line between two categories exists only when its text is written', async () => {
+  const { CategoryBook } = await import('../src/core/categories.js');
+  const book = new CategoryBook();
+  const [a, b, c] = ['A', 'B', 'C'].map((n) => book.create(n));
+  book.setPair(b, a, 'now vs. later');
+  assert.deepEqual(book.allPairs().map((p) => p.text), ['now vs. later', '', '']);
+  const removed = book.remove(a);
+  assert.equal(book.allPairs().length, 1);
+  book.restore(removed);
+  assert.equal(book.pairText(a, b), 'now vs. later');
+  assert.equal(c.colour, '--hl3');
+  assert.equal(CategoryBook.fromJSON(JSON.parse(JSON.stringify(book))).categories.length, 3);
+});
