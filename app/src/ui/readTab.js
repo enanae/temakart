@@ -3,7 +3,7 @@
 // The move buttons sit above the answer, so they stay in place whatever the
 // answer's length; on a phone they sit in a bar at the bottom instead.
 import { $, $$, esc } from './dom.js';
-import { closenessLabel } from '../core/closeness.js';
+import { closenessLabel, VERY_SIMILAR, SIMILAR } from '../core/closeness.js';
 import { drawLocalMap } from './localMap.js';
 import { themeStyle } from './themeLook.js';
 import { plural } from './plural.js';
@@ -61,6 +61,12 @@ function wholeInterview(ws) {
   }).join('');
 }
 
+// For a methods section: which model, and where each closeness label starts.
+const HOW_CLOSE = 'The language model paraphrase-multilingual-MiniLM-L12-v2 runs on this computer and turns each paragraph into 384 numbers. '
+  + 'Closeness is the cosine similarity between two paragraphs’ numbers, from 0 (unrelated) to 1 (same meaning). '
+  + `Very similar means ${VERY_SIMILAR.toFixed(2)} or more, Similar ${SIMILAR.toFixed(2)} to ${VERY_SIMILAR.toFixed(2)}, and Loosely similar below ${SIMILAR.toFixed(2)}. `
+  + 'For each paragraph, the five closest paragraphs from other people are shown.';
+
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 
 export function renderReadTab(body, ws) {
@@ -101,6 +107,10 @@ export function renderReadTab(body, ws) {
       <label class="toggle"><input type="checkbox" id="showSpace" data-focus="showSpace" ${ws.settings.showSpace ? 'checked' : ''}> Show closeness as space</label>
       <div class="localMap" id="localMap" ${ws.settings.showSpace ? '' : 'hidden'}></div>
       <p class="why">${ws.settings.showSpace ? 'In the picture, nearer the middle means more similar. ' : ''}Close means same topic, not same opinion. Underlined words are words both answers use. All similar answers come from other people.</p>
+      <div class="howClose">
+        <button class="btn ghost small" id="howCloseToggle" data-focus="howClose" aria-expanded="${ws.settings.howCloseness}">${ws.settings.howCloseness ? 'Hide how closeness is measured' : 'How is closeness measured?'}</button>
+        <p class="small" ${ws.settings.howCloseness ? '' : 'hidden'}>${HOW_CLOSE}</p>
+      </div>
       <div class="cards" id="cards">${neighbourCards(ws)}</div>
     </div>
   </div>`;
@@ -152,6 +162,7 @@ function wireReadTab(body, ws) {
   $('#nextSimilar', body).onclick = () => ws.nextSimilar();
   $('#otherQuestions', body).onchange = (e) => ws.setting('otherQuestionsOnly', e.target.checked);
   $('#showSpace', body).onchange = (e) => ws.setting('showSpace', e.target.checked);
+  $('#howCloseToggle', body).onclick = () => ws.setting('howCloseness', !ws.settings.howCloseness);
 
   document.onkeydown = (event) => {
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;

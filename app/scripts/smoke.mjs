@@ -45,6 +45,7 @@ const shot = async (name) => { if (SHOTS) await page.screenshot({ path: path.joi
 
 try {
   await page.goto(home);
+  check((await page.locator('.where').count()) === 1, 'a fresh browser says themes are kept in this browser only');
   await shot('1-start');
   await page.click('#tryTest');
   await page.waitForSelector('#go');
@@ -91,15 +92,26 @@ try {
   await page.click('#nextSimilar');
   await page.click('.chip');
   check((await page.locator('.chip.on').count()) === 1, 'second answer tagged');
-  const opened = await page.textContent('.meta');
+  let opened = await page.textContent('.meta');
 
   await page.click('[data-tab="grow"]');
   await page.waitForSelector('.proposal.first');
   await shot('5-grow');
   await page.keyboard.press('y');
   check((await page.locator('.grow .list .card').count()) === 3, 'Y confirms a proposal');
+  check((await page.textContent('#announce')).startsWith('Added to'), 'a yes is read out');
+  const afterYes = await page.evaluate(() => document.activeElement?.dataset.focus);
+  check(afterYes === 'yes-0' || afterYes === 'proposalsEnd', 'after a yes, focus is on the next proposal');
   await page.keyboard.press('n');
   check((await page.locator('.small', { hasText: 'you said no to 1' }).count()) === 1, 'N rejects a proposal');
+  check((await page.textContent('#announce')).startsWith('Left out of'), 'a no is read out');
+  await page.click('#rejectedToggle');
+  check((await page.locator('[data-sayyes]').count()) === 1, 'the answers said no to can be listed');
+  await page.click('[data-sayyes]');
+  check((await page.locator('.grow .list .card').count()) === 4, 'a no can be changed to yes');
+  await page.locator('[data-takeout]').last().click();
+  check((await page.locator('.grow .list .card').count()) === 3, 'a confirmed answer can be taken out');
+  check((await page.textContent('#progress')).includes('without a theme'), 'progress shows answers without a theme');
 
   await page.fill('#codebookName', 'Workload');
   await page.click('#codebookTheme button');
@@ -111,8 +123,15 @@ try {
   await page.click('#delete');
   check((await page.locator('.picker .chip').count()) === 1, 'a theme can be deleted');
   check(await page.evaluate(() => document.activeElement?.id) === 'undo', 'focus moves to Undo, not to the next Delete');
+  await page.click('[data-tab="read"]');
+  for (let n = 0; n < 5; n++) await page.click('#nextUnread');
+  opened = await page.textContent('.meta');
+  await page.click('[data-tab="grow"]');
+  check((await page.locator('#undo').count()) === 1, 'Undo is still there after reading on');
   await page.click('#undo');
   check((await page.locator('.picker .chip').count()) === 2, 'Undo brings the theme back');
+  check((await page.textContent('#announce')).endsWith('is back.'), 'Undo is read out');
+  check((await page.evaluate(() => document.activeElement?.dataset.focus ?? '')).startsWith('pick-'), 'after Undo, focus is on the theme that came back');
 
   await page.click('[data-tab="unusual"]');
   check((await page.locator('.unusual .card').count()) > 10, 'unusual answers listed');
@@ -138,6 +157,20 @@ try {
   await page.locator('.cards .card').first().click();
   const answerTop = await page.evaluate(() => document.querySelector('.answer').getBoundingClientRect().top);
   check(answerTop >= 0 && answerTop < 200, 'on a phone, the new answer starts in view after tapping a similar answer');
+
+  check(await page.evaluate(() => document.querySelector('.cards').getBoundingClientRect().top < document.querySelector('.localMap').getBoundingClientRect().top), 'on a phone, similar answers come before the picture');
+
+  // A laptop at 200 % zoom is a 640 x 400 window.
+  await page.setViewportSize({ width: 640, height: 400 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const quoteTop = await page.evaluate(() => document.querySelector('.quote').getBoundingClientRect().top);
+  check(quoteTop < 400, `at 200 % zoom the answer starts on the first screen (${Math.round(quoteTop)} px)`);
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  await page.goto(home);
+  await page.click('[data-ask]');
+  await page.click('[data-remove]');
+  check((await page.locator('.saved').count()) === 0 && (await page.textContent('#removed')).includes('Removed'), 'saved work can be removed from this browser');
 
   check(outside.length === 0, `no requests to other websites (${outside.join(', ')})`);
   check(withBody.length === 0, 'no request carried a body');

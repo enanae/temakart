@@ -20,7 +20,12 @@ const TABS = [
 ];
 
 // What to focus when the control that had focus is gone after a re-draw.
-const FOCUS_FALLBACK = { yes: '[data-focus^="yes"]', no: '[data-focus^="no"]' };
+const FOCUS_FALLBACK = {
+  yes: '[data-focus^="yes"], [data-focus="proposalsEnd"]',
+  no: '[data-focus^="no"], [data-focus="proposalsEnd"]',
+  takeout: '[data-focus^="takeout"], [data-focus="rename"]',
+  sayyes: '[data-focus^="sayyes"], [data-focus="rejectedToggle"]',
+};
 
 export class Workspace {
   constructor(container, { corpus, session, key, fileName, shown, onNewFile }) {
@@ -39,7 +44,7 @@ export class Workspace {
     this.growTheme = 0;
     this.notice = null; // { text, undo } shown in place after a delete
     this.renaming = null; // the theme whose name is being edited in Grow a theme
-    this.settings = { otherQuestionsOnly: false, showSpace: true };
+    this.settings = { otherQuestionsOnly: false, showSpace: true, showRejected: false, howCloseness: false };
     this.read.add(corpus.unit(this.current).id);
     this.mount();
     this.announce();
@@ -73,16 +78,35 @@ export class Workspace {
   }
 
   render() {
-    const focusKey = document.activeElement?.closest?.('[data-focus]')?.dataset.focus;
+    const focusKey = this.takeFocusRequest() ?? document.activeElement?.closest?.('[data-focus]')?.dataset.focus;
     for (const button of $$('.tab', this.container)) {
       button.setAttribute('aria-selected', String(button.dataset.tab === this.tab));
     }
     const read = this.read.size.toLocaleString('en-GB');
-    $('#progress', this.container).textContent = `${read} of ${this.corpus.size.toLocaleString('en-GB')} paragraphs read`;
+    const withoutTheme = (this.corpus.size - this.themedCount()).toLocaleString('en-GB');
+    $('#progress', this.container).textContent = `${read} of ${this.corpus.size.toLocaleString('en-GB')} paragraphs read · ${withoutTheme} without a theme`;
     const [, , renderTab] = TABS.find(([id]) => id === this.tab);
     document.onkeydown = null; // each tab sets its own keys
     renderTab($('#tabBody', this.container), this);
     if (focusKey) this.refocus(focusKey);
+  }
+
+  // A step can ask for focus to land somewhere new after the re-draw,
+  // such as the next proposal after a yes or no.
+  focusNext(key) { this.focusRequest = key; }
+
+  takeFocusRequest() {
+    const key = this.focusRequest;
+    this.focusRequest = null;
+    return key;
+  }
+
+  // Tells screen readers what just happened.
+  say(text) { $('#announce', this.container).textContent = text; }
+
+  themedCount() {
+    const themed = new Set(this.themes.themes.flatMap((t) => [...t.members]));
+    return [...themed].filter((id) => this.corpus.indexOf(id) !== undefined).length;
   }
 
   refocus(key) {
@@ -118,7 +142,6 @@ export class Workspace {
     this.current = i;
     this.read.add(this.idOf(i));
     this.tab = 'read';
-    this.notice = null;
     this.changed();
     this.announce();
     this.bringAnswerIntoView();
@@ -170,14 +193,15 @@ export class Workspace {
   createTheme(name, { withCurrent = true } = {}) {
     const theme = this.themes.create(name, withCurrent ? this.idOf(this.current) : null);
     this.growTheme = this.themes.themes.length - 1;
-    this.notice = null;
     this.changed();
     return theme;
   }
 
   renameTheme(theme, name) {
     this.themes.rename(theme, name);
+    this.focusNext('rename');
     this.changed();
+    this.say(`Renamed to “${theme.name}”.`);
   }
 
   deleteTheme(theme) {
@@ -189,11 +213,16 @@ export class Workspace {
         this.themes.restore(removed);
         this.growTheme = this.themes.themes.indexOf(theme);
         this.notice = null;
+        this.focusNext(`pick-${this.growTheme}`);
         this.changed();
+        this.say(`“${theme.name}” is back.`);
       },
     };
+    // The notice, with its Undo, stays until another theme is deleted or
+    // another file is loaded, so a mistake noticed later can still be undone.
+    this.focusNext('undo'); // never leave focus on the next theme's Delete
     this.changed();
-    $('#undo', this.container)?.focus(); // never leave focus on the next theme's Delete
+    this.say(`“${theme.name}” deleted. Undo is next to this message.`);
   }
 
   toggleTheme(theme) {
@@ -207,6 +236,26 @@ export class Workspace {
   decide(theme, unitId, belongs) {
     if (belongs) theme.confirmProposal(unitId); else theme.rejectProposal(unitId);
     this.read.add(unitId);
+    this.focusNext('yes-0');
     this.changed();
+    const done = belongs ? `Added to “${theme.name}”.` : `Left out of “${theme.name}”.`;
+    const next = this.proposals(theme).length ? '' : ' No more close answers.';
+    this.say(done + next);
+  }
+
+  // Back out of a confirmed answer; it can be proposed again.
+  takeOut(theme, unitId, k) {
+    theme.remove(unitId);
+    this.focusNext(`takeout-${k}`);
+    this.changed();
+    this.say(`Taken out of “${theme.name}”.`);
+  }
+
+  // A "no" changed to a "yes".
+  changeToYes(theme, unitId, k) {
+    theme.confirmProposal(unitId);
+    this.focusNext(`sayyes-${k}`);
+    this.changed();
+    this.say(`Added to “${theme.name}”.`);
   }
 }

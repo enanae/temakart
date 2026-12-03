@@ -1,6 +1,6 @@
 // First screen: pick a spreadsheet, or try the synthetic test interviews.
 import { $, esc } from './dom.js';
-import { savedWork } from '../core/session.js';
+import { savedWork, removeSession } from '../core/session.js';
 import { plural } from './plural.js';
 
 const TEST_FILE = 'test-data/test-interviews.csv';
@@ -8,22 +8,38 @@ const TEST_NAME = '200 made-up student interviews (test data)';
 
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-// Tells a returning person that their work is kept, and how to get back to it.
-function savedNote(saved) {
-  if (!saved.length) return '';
+const WHERE = 'Your themes are kept in this browser only. Another browser or device starts empty.';
+const WHAT = 'What is kept: theme names, which answers are in each theme, which answers you have read, and the file’s name. Never the interview text.';
+
+// One saved file, with a way to remove it. Asking first happens in place.
+function savedItem(s, confirming) {
+  const about = `<b>${esc(s.fileName)}</b>: ${plural(s.themes, 'theme')}, ${plural(s.read, 'paragraph')} read, last opened ${when(s.savedAt)}`;
+  if (confirming) {
+    return `<li class="confirm">${about}
+      <p>Remove the themes and reading progress for <b>${esc(s.fileName)}</b> from this browser? This cannot be undone. Your file itself is not changed.</p>
+      <div class="nav"><button class="btn" data-remove="${esc(s.key)}" data-focus="remove">Remove</button><button class="btn ghost" data-keep="${esc(s.key)}" data-focus="keep">Keep it</button></div></li>`;
+  }
+  return `<li>${about} <button class="btn ghost small" data-ask="${esc(s.key)}">Remove from this browser</button></li>`;
+}
+
+// Tells a returning person that their work is kept, where, and how to get back to it.
+function savedNote(saved, confirming) {
+  if (!saved.length) return `<p class="small where">${WHERE}</p>`;
   return `<div class="saved" role="note">
     <h2>Your work is saved in this browser</h2>
-    <ul>${saved.map((s) => `<li><b>${esc(s.fileName)}</b>: ${plural(s.themes, 'theme')}, ${plural(s.read, 'paragraph')} read, last opened ${when(s.savedAt)}</li>`).join('')}</ul>
+    <ul>${saved.map((s) => savedItem(s, s.key === confirming)).join('')}</ul>
     <p class="small">Open the same file again to carry on where you stopped. It is read again each time, which takes about a minute.</p>
+    <p class="small">${WHERE} ${WHAT}</p>
   </div>`;
 }
 
-export function renderStartScreen(container, { onFile }) {
+export function renderStartScreen(container, { onFile }, { confirming = null, removed = '' } = {}) {
   const saved = savedWork();
   const testSaved = saved.some((s) => s.fileName === TEST_NAME);
   container.innerHTML = `<section class="start">
     <h1>Read your interviews by meaning</h1>
-    ${savedNote(saved)}
+    <p class="small" id="removed" role="status">${removed ? `Removed the saved work for <b>${esc(removed)}</b> from this browser.` : ''}</p>
+    ${savedNote(saved, confirming)}
     <p class="lede">Load a spreadsheet with one answer per row. Each answer is shown with the most similar answers from other people beside it, so you can name themes and fill them with answers you have confirmed.</p>
     <label class="drop" id="drop">
       <input type="file" id="fileInput" accept=".xlsx,.xls,.ods,.csv">
@@ -34,6 +50,18 @@ export function renderStartScreen(container, { onFile }) {
     <button class="btn ghost" id="tryTest">${testSaved ? 'Carry on with the made-up interviews' : 'Try it with 200 made-up student interviews'}</button>
     <p class="small" id="startError" role="alert"></p>
   </section>`;
+
+  const again = (state) => renderStartScreen(container, { onFile }, state);
+  for (const b of container.querySelectorAll('[data-ask]')) b.onclick = () => { again({ confirming: b.dataset.ask }); $('[data-focus="keep"]', container).focus(); };
+  for (const b of container.querySelectorAll('[data-keep]')) b.onclick = () => { again({}); container.querySelector(`[data-ask="${CSS.escape(b.dataset.keep)}"]`)?.focus(); };
+  for (const b of container.querySelectorAll('[data-remove]')) {
+    b.onclick = () => {
+      const { fileName } = saved.find((s) => s.key === b.dataset.remove);
+      removeSession(b.dataset.remove);
+      again({ removed: fileName });
+      $('#fileInput', container).focus();
+    };
+  }
 
   const open = async (getBuffer, name) => {
     try {
