@@ -186,6 +186,16 @@ try {
   await page.click('[data-ask]');
   await page.click('[data-remove]');
   check((await page.locator('.saved').count()) === 0 && (await page.textContent('#removed')).includes('Removed'), 'saved work can be removed from this browser');
+  const readingsLeft = () => page.evaluate(() => new Promise((resolve) => {
+    const request = indexedDB.open('temakart-readings');
+    request.onsuccess = () => {
+      const db = request.result;
+      const count = db.transaction('readings').objectStore('readings').count();
+      count.onsuccess = () => { resolve(count.result); db.close(); };
+    };
+  }));
+  await page.waitForTimeout(300);
+  check((await readingsLeft()) === 0, 'removing saved work also removes its remembered similar answers');
 
   // A newer version on the website: the page offers to reload.
   await page.route('**/version.json', (route) => route.fulfill({ contentType: 'application/json', body: '{"id":"newer00","date":"2026-12-31"}' }));

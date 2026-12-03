@@ -138,16 +138,24 @@ if (DEV) {
   fs.writeFileSync(path.join(DIST, 'version.json'), JSON.stringify(VERSION));
 }
 
-// app.js and app.css get their content's fingerprint in the name, and the
-// pages point at those names, so a browser never mixes an old cached file
-// with a new page.
+function withHashedName(name) {
+  const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(DIST, name))).digest('hex').slice(0, 10);
+  const hashed = name.replace('.', `.${hash}.`);
+  fs.renameSync(path.join(DIST, name), path.join(DIST, hashed));
+  return hashed;
+}
+
+// The model worker, app.js and app.css get their content's fingerprint in
+// the name, and the files that load them point at those names, so a browser
+// never mixes an old cached file with a new page. The worker goes first,
+// because app.js names it.
 function hashAssetNames() {
-  const renames = ['app.js', 'app.css'].map((name) => {
-    const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(DIST, name))).digest('hex').slice(0, 10);
-    const hashed = name.replace('.', `.${hash}.`);
-    fs.renameSync(path.join(DIST, name), path.join(DIST, hashed));
-    return [name, hashed];
-  });
+  const worker = withHashedName('model-worker.js');
+  const appJs = path.join(DIST, 'app.js');
+  const code = fs.readFileSync(appJs, 'utf8');
+  if (!code.includes('"model-worker.js"')) throw new Error('app.js no longer names "model-worker.js"; update hashAssetNames');
+  fs.writeFileSync(appJs, code.replaceAll('"model-worker.js"', `"${worker}"`));
+  const renames = ['app.js', 'app.css'].map((name) => [name, withHashedName(name)]);
   for (const page of ['index.html', 'page.html']) {
     const file = path.join(DIST, page);
     let html = fs.readFileSync(file, 'utf8');

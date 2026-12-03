@@ -65,10 +65,34 @@ export function recall(key) {
   }, null);
 }
 
-export function remember(key, vectors) {
-  return quietly(() => run('readwrite', (store) => store.put({ ...pack(vectors), savedAt: Date.now() }, key)), undefined);
+// owner: the saved work this reading belongs to (a session key), so that
+// removing that work from the start screen removes the reading too.
+export function remember(key, vectors, owner) {
+  return quietly(() => run('readwrite', (store) => store.put({ ...pack(vectors), owner, savedAt: Date.now() }, key)), undefined);
 }
 
 export function forget(key) {
   return quietly(() => run('readwrite', (store) => store.delete(key)), undefined);
+}
+
+// Forgets every reading that belongs to this saved work.
+export function forgetOwnedBy(owner) {
+  return quietly(async () => {
+    const db = await open();
+    try {
+      await new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE, 'readwrite');
+        transaction.objectStore(STORE).openCursor().onsuccess = (event) => {
+          const cursor = event.target.result;
+          if (!cursor) return;
+          if (cursor.value.owner === owner) cursor.delete();
+          cursor.continue();
+        };
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error);
+      });
+    } finally {
+      db.close();
+    }
+  }, undefined);
 }
