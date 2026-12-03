@@ -126,3 +126,33 @@ test('a line between two categories exists only when its text is written', async
   assert.equal(c.colour, '--hl3');
   assert.equal(CategoryBook.fromJSON(JSON.parse(JSON.stringify(book))).categories.length, 3);
 });
+
+test('challenge: close but not coded, and coded but unlike the others', async () => {
+  const { closeButNotCoded, codedButUnlike } = await import('../src/core/challenge.js');
+  const at = (deg) => [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
+  const vectors = [at(0), at(5), at(10), at(80), at(12), at(90)];
+  const long = 'et ganske langt svar med mange ord';
+  const texts = [long, long, long, long, long, 'kort'];
+  // 0, 1, 2 and 3 have the code; 3 is far from the rest.
+  const close = closeButNotCoded(vectors, [0, 1, 2, 3], new Set());
+  assert.deepEqual(close.map((c) => c.index), [4, 5]);
+  assert.equal(close[0].nearest, 2);
+  assert.deepEqual(closeButNotCoded(vectors, [0, 1, 2, 3], new Set([4, 5])), []);
+  assert.deepEqual(codedButUnlike(vectors, [0, 1, 2, 3], texts).map((c) => c.index), [3]);
+  assert.deepEqual(codedButUnlike(vectors, [0, 1, 2, 3], texts, new Set([3])), []);
+  assert.deepEqual(codedButUnlike(vectors, [0, 1, 2, 5], texts), [], 'a very short answer is never called unlike');
+  assert.deepEqual(codedButUnlike(vectors, [0, 3], texts), [], 'too few to compare');
+});
+
+test('groups count students, out of everyone in the group, and small groups are marked', async () => {
+  const { groupStudents, countByGroup } = await import('../src/core/groups.js');
+  const students = [
+    ...Array.from({ length: 13 }, (_, i) => ({ id: `HF${i}`, groups: { Faculty: 'HF', Year: i < 5 ? '1' : '2' } })),
+    { id: 'MN0', groups: { Faculty: 'MN', Year: '1' } },
+  ];
+  const byFaculty = groupStudents(students, ['Faculty']);
+  assert.deepEqual(byFaculty.map((g) => [g.label, g.students.length]), [['HF', 13], ['MN', 1]]);
+  assert.deepEqual(groupStudents(students, ['Faculty', 'Year']).map((g) => g.label), ['HF · 1', 'HF · 2', 'MN · 1']);
+  const counts = countByGroup(byFaculty, new Set(['HF1', 'HF2']));
+  assert.deepEqual(counts.map(({ count, size, small }) => [count, size, small]), [[2, 13, false], [0, 1, true]]);
+});

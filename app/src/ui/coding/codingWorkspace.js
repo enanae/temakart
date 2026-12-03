@@ -14,10 +14,16 @@ import { MeaningStatus } from '../meaningStatus.js';
 import { projectButtonsHtml, projectPanelsHtml, wireProjectBar } from '../projectBar.js';
 import { renderReadCodeTab } from './readCodeTab.js';
 import { renderCategoriesTab } from './categoriesTab.js';
+import { renderChallengeTab } from './challengeTab.js';
+import { renderCompareTab } from './compareTab.js';
+import { closeButNotCoded, codedButUnlike, closestOtherCode } from '../../core/challenge.js';
+import { SharedWords } from '../../core/sharedWords.js';
 
 const TABS = [
   ['code', 'Read and code', renderReadCodeTab],
   ['categories', 'Codes to categories', renderCategoriesTab],
+  ['challenge', 'Challenge a code', renderChallengeTab],
+  ['compare', 'Compare groups', renderCompareTab],
 ];
 const SIMILAR_SHOWN = 5;
 
@@ -37,6 +43,10 @@ export class CodingWorkspace {
     this.answers = answersFromUnits(corpus.units);
     this.indexById = new Map(this.answers.map((a, i) => [a.id, i]));
     this.numbers = blindNumbers(this.answers.map((a) => a.personId));
+    this.sharedWords = new SharedWords(this.answers.map((a) => a.text));
+    this.challengeCode = null;
+    this.compareBy = shown.slice(0, 1); // the first group, such as Faculty
+    this.compareChoice = null; // { category, group } or { category, student }
     this.meaningStatus = new MeaningStatus(container);
     this.variety = null;
     this.vectors = null;
@@ -94,9 +104,15 @@ export class CodingWorkspace {
       <div id="tabBody"></div>
       <p class="srOnly" id="announce" aria-live="polite"></p>
     </section>`;
-    for (const button of $$('.tab', this.container)) button.onclick = () => { this.tab = button.dataset.tab; this.render(); };
+    for (const button of $$('.tab', this.container)) button.onclick = () => this.showTab(button.dataset.tab);
     $('#newFile', this.container).onclick = this.onNewFile;
     this.projectBar = wireProjectBar(this.container, { project: this.project, onSwitch: this.onSwitchHelp });
+    this.render();
+  }
+
+  showTab(tab, focusKey = null) {
+    this.tab = tab;
+    if (focusKey) this.focusNext(focusKey);
     this.render();
   }
 
@@ -121,6 +137,9 @@ export class CodingWorkspace {
 
   refocus(key) {
     let target = $(`#tabBody [data-focus="${CSS.escape(key)}"]`, this.container);
+    // After the last decision in a challenge list, focus lands on its end note.
+    if (!target && /^(addCode|notThis)$/.test(key)) target = $('#tabBody [data-focus="closeEnd"]', this.container);
+    if (!target && /^(keepCode|removeCode)$/.test(key)) target = $('#tabBody [data-focus="unlikeEnd"]', this.container) ?? $('#challengeCode', this.container);
     if (!target || target.disabled) target = $('#nextInOrder', this.container);
     target?.focus({ preventScroll: true });
   }
@@ -320,5 +339,89 @@ export class CodingWorkspace {
     this.changed();
     this.say(`Category “${category.name}” removed. Its codes are loose again.`);
     return removed;
+  }
+
+  // ---- challenge a code ----
+  indexesWith(code) {
+    return this.project.codes.answersWith(code).map((id) => this.indexById.get(id)).filter((i) => i !== undefined);
+  }
+
+  challenge(code) {
+    const decisions = this.project.challengeOf(code);
+    const asIndexes = (ids) => new Set(ids.map((id) => this.indexById.get(id)).filter((i) => i !== undefined));
+    const coded = this.indexesWith(code);
+    return {
+      close: closeButNotCoded(this.vectors, coded, asIndexes(decisions.notThis)),
+      unlike: codedButUnlike(this.vectors, coded, this.answers.map((a) => a.text), asIndexes(decisions.kept)),
+      codedCount: coded.length,
+    };
+  }
+
+  maybeOtherCode(index, code) {
+    const byCode = new Map(this.project.codes.names().map((name) => [name, this.indexesWith(name)]));
+    return closestOtherCode(this.vectors, index, byCode, code);
+  }
+
+  // belongs: "Add the code" (true) or "Not this" (false), for the first
+  // answer in "Close in meaning, but not coded".
+  decideClose(belongs, why) {
+    const code = this.challengeCode;
+    const [first] = this.challenge(code).close;
+    const answer = this.answers[first.index];
+    const who = this.studentName(first.index).toLowerCase();
+    if (belongs) {
+      this.project.codes.add(answer.id, code);
+      this.project.history.add(`Challenge “${code}”: added the code to ${who}`, { note: why });
+    } else {
+      this.project.challengeOf(code).notThis.push(answer.id);
+      this.project.history.add(`Challenge “${code}”: not this, ${who}`, { note: why });
+    }
+    this.focusNext(belongs ? 'addCode' : 'notThis');
+    this.changed();
+    this.say(belongs ? `Code “${code}” added.` : 'Left without the code.');
+  }
+
+  // keep: "Keep the code" (true) or "Remove the code" (false), for the
+  // first answer in "Coded, but unlike the others".
+  decideUnlike(keep, why) {
+    const code = this.challengeCode;
+    const [first] = this.challenge(code).unlike;
+    const answer = this.answers[first.index];
+    const who = this.studentName(first.index).toLowerCase();
+    if (keep) {
+      this.project.challengeOf(code).kept.push(answer.id);
+      this.project.history.add(`Challenge “${code}”: kept the code for ${who}`, { note: why });
+    } else {
+      this.project.codes.remove(answer.id, code);
+      this.project.history.add(`Challenge “${code}”: removed the code from ${who}`, { note: why });
+    }
+    this.focusNext(keep ? 'keepCode' : 'removeCode');
+    this.changed();
+    this.say(keep ? 'Code kept.' : `Code “${code}” removed from this answer.`);
+  }
+
+  // ---- compare groups ----
+  // Every student once, with their groups from their first answer.
+  students() {
+    const seen = new Map();
+    for (const answer of this.answers) {
+      if (!seen.has(answer.personId)) {
+        seen.set(answer.personId, { id: answer.personId, groups: Object.fromEntries(this.hidden.map((name) => [name, answer.background[name]])) });
+      }
+    }
+    return [...seen.values()];
+  }
+
+  compareOn(by, focusKey) {
+    this.compareBy = by;
+    this.compareChoice = this.compareChoice?.category ? { category: this.compareChoice.category } : null;
+    this.focusNext(focusKey);
+    this.render();
+  }
+
+  chooseCompare(choice, focusKey) {
+    this.compareChoice = choice;
+    this.focusNext(focusKey);
+    this.render();
   }
 }

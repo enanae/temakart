@@ -152,17 +152,21 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .mosaic i.on{background:var(--ink)}
 
 /* workspace */
-.work{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tabs info" "panels panels" "body body"}
-.projectPanels{grid-area:panels}
+/* The tabs stay on one line. When the buttons beside them do not fit, they
+   move to their own line under the tabs. History and the switch question lie
+   over the content, so nothing below them moves. */
+.work{display:flex;flex-wrap:wrap;align-items:center;column-gap:24px}
+.projectPanels{flex:1 1 100%;order:3;position:relative;z-index:6}
+.panelStack{position:absolute;right:0;top:8px;width:min(520px,100%);display:grid;gap:8px}
+.panelStack > *{margin:0;box-sizing:border-box;background:var(--paper);box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .projectHistory{border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:20px;display:grid;gap:8px}
 .projectHistory p{margin:0}
 .projectHistory ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;max-height:320px;overflow:auto}
 .projectHistory .why{display:block}
-.switchAsk{margin-top:-8px}
-.tabs{grid-area:tabs;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px}
-.workInfo{grid-area:info;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px}
-#tabBody{grid-area:body}
-.tab{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);cursor:pointer;font-weight:600}
+.tabs{order:1;display:flex;flex-wrap:nowrap;gap:12px;align-items:center;padding-bottom:12px}
+.workInfo{order:2;flex:1 0 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;align-items:center;padding-bottom:12px}
+#tabBody{order:4;flex:1 1 100%;min-width:0;border-top:1px solid var(--line);padding-top:20px}
+.tab{flex:none;white-space:nowrap;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);cursor:pointer;font-weight:600}
 .tab[aria-selected="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
 .progress{font:600 14px/1 "Figtree",system-ui,sans-serif;color:var(--soft);font-variant-numeric:tabular-nums}
 
@@ -281,6 +285,52 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pair{display:grid;gap:4px;font-weight:600}
 .pair .swatch{display:inline-block;vertical-align:-2px}
 
+/* challenge a code */
+.waiting{border:1px dashed var(--pencil);border-radius:var(--r);padding:16px;display:grid;gap:8px;justify-items:start}
+.waiting p{margin:0}
+.challengeNote{margin:0 0 16px}
+.challengePick{max-width:420px;margin-bottom:20px}
+.chal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.chal .side{align-content:start}
+.chal .side > p{margin:0}
+.whyNote{display:grid;gap:4px}
+
+/* compare groups */
+.expectText{margin:0}
+.groupsNote{margin:0 0 16px}
+.groupsNote b{color:var(--ink)}
+.cmpBody{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);grid-template-areas:"grid side" "dots side";gap:0 24px;align-items:start}
+.cmpGrid{grid-area:grid;min-width:0}
+.cmpBody .side{grid-area:side}
+.cmpBody .dotsWrap{grid-area:dots;min-width:0}
+.cmpBody.wide{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"grid grid" "side side" "dots dots"}
+.cmpBody.wide .side{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.cmpBody .side .list{max-height:320px}
+.cmp{border-collapse:separate;border-spacing:4px;min-width:460px;font-size:14px}
+.cmp th{text-align:left;font-weight:600;padding:4px 6px;vertical-align:bottom}
+.cmp th small{display:block;color:var(--soft);font-weight:400;white-space:nowrap}
+.cmp th small.few{color:var(--alert);font-weight:600}
+.cmp td{padding:0;border-radius:8px;text-align:center;font-variant-numeric:tabular-nums;border:1px solid transparent}
+.cmp td.z{border:1px dashed var(--pencil);color:var(--pencil)}
+.cmp td.sel{border:2px solid var(--ink)}
+.cellBtn{all:unset;box-sizing:border-box;display:block;white-space:nowrap;width:100%;min-height:40px;padding:8px;cursor:pointer;border-radius:8px;text-align:center}
+.cmp td.z .cellBtn{color:var(--pencil)}
+.cellBtn:focus-visible,.rowBtn:focus-visible,.dot:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.rowBtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;gap:6px;align-items:center;min-height:40px;font-weight:600;white-space:nowrap;border-bottom:2px solid transparent}
+.rowBtn[aria-pressed="true"]{border-bottom-color:var(--ink)}
+.few{color:var(--alert);font-weight:600}
+.dotsWrap{margin-top:20px;display:grid;gap:10px}
+.dotHead{display:flex;gap:8px;align-items:center;font-size:16px}
+.dotrows{display:grid;gap:10px}
+.drow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
+.drow .lab{font-weight:600;font-size:14px}
+.drow .lab small{display:block;color:var(--soft);font-weight:400}
+.dts{display:flex;flex-wrap:wrap;gap:2px}
+.dot{width:20px;height:20px;padding:0;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;position:relative}
+.dot::before{content:"";width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);box-sizing:border-box}
+.dot.f{background:transparent!important}
+.dot.f::before{background:var(--dot,var(--hl1))}
+
 /* grow */
 .picker{margin-bottom:16px}
 .grow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:start}
@@ -296,10 +346,13 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* unusual */
 .unusual{max-width:780px}
 
-@media (max-width:860px){.read,.read2,.grow,.columnsGrid,.probe,.choice,.boardWrap{grid-template-columns:minmax(0,1fr)}.answer{position:static}
-  .work{grid-template-columns:minmax(0,1fr);grid-template-areas:"tabs" "body" "info" "panels"}
-  .switchAsk{margin-top:12px}
-  .workInfo{border-bottom:0;border-top:1px solid var(--line);padding:12px 0 0;margin:24px 0 0;flex-wrap:wrap}}
+@media (max-width:860px){.read,.read2,.grow,.columnsGrid,.probe,.choice,.boardWrap,.chal{grid-template-columns:minmax(0,1fr)}.cmpBody,.cmpBody.wide{grid-template-columns:minmax(0,1fr);grid-template-areas:"grid" "side" "dots"}.cmpBody.wide .side{grid-template-columns:minmax(0,1fr)}.drow{grid-template-columns:minmax(0,1fr);gap:4px}.answer{position:static}
+  .tabs{flex:1 1 100%;min-width:0;overflow-x:auto}
+  #tabBody{order:2}
+  .workInfo{order:3;flex:1 1 100%;justify-content:flex-start;border-top:1px solid var(--line);padding:12px 0 0;margin:24px 0 0}
+  .projectPanels{order:4}
+  .panelStack{position:static;width:auto;margin-top:12px}
+  .panelStack > *{box-shadow:none}}
 /* narrow windows, including a laptop at 200 % zoom: the one-line header */
 @media (max-width:700px){
   .top{flex-wrap:nowrap;padding-block:8px}
@@ -315,7 +368,8 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .side .cards{order:-1}
   .page{padding-top:16px}
   .foot{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-  .tabs{flex-wrap:nowrap;gap:6px;padding-bottom:10px;margin-bottom:14px}
+  .tabs{gap:6px;padding-bottom:10px}
+  #tabBody{padding-top:14px}
   .tab{padding:0 10px;font-size:15px;flex:none}
   .answer{padding:16px}
   .moveBar{position:fixed;left:0;right:0;bottom:0;z-index:5;flex-wrap:nowrap;background:var(--paper);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}

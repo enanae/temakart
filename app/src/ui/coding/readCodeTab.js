@@ -107,6 +107,8 @@ export function renderReadCodeTab(body, ws) {
       ${yourCodes(ws)}
       ${varietyBar(ws)}
       ${similarBox(ws)}
+      <div class="waiting"><b>The computer is waiting</b><p class="small">You chose to code first. When a code feels settled, challenge it: the computer shows answers you may have missed and answers that may not fit.</p>
+        <button class="btn ghost small" id="toChallenge" data-focus="toChallenge">Challenge a code</button></div>
     </div>
   </div>`;
   wire(body, ws);
@@ -139,6 +141,7 @@ function wire(body, ws) {
   const codes = ws.project.codes.codesOf(ws.answer(ws.current).id);
   for (const chip of $$('[data-remove]', body)) chip.onclick = () => ws.removeCode(codes[Number(chip.dataset.remove)]);
   for (const card of $$('[data-go]', body)) card.onclick = () => ws.go(Number(card.dataset.go));
+  $('#toChallenge', body).onclick = () => ws.showTab('challenge', 'challengeCode');
   $('#openHere', body)?.addEventListener('click', () => ws.openSimilarHere());
   $('#openForGood', body)?.addEventListener('click', () => ws.openSimilarForGood());
   $('#sealAgain', body)?.addEventListener('click', () => ws.sealSimilar());

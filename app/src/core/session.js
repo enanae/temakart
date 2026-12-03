@@ -13,6 +13,17 @@ export async function fileKey(arrayBuffer) {
   return [...new Uint8Array(hash).slice(0, 12)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// The key that saved work is filed under. Changing either format orphans
+// everyone's saved work, so test/session.test.js pins both. If they must
+// change, migrate the old keys on load.
+export function tableSessionKey(file, sheetName) {
+  return `${file}:table:${sheetName}`;
+}
+
+export function columnsSessionKey(file, mapping) {
+  return `${file}:${mapping.text}:${mapping.person}`;
+}
+
 export function loadSession(key) {
   try {
     const saved = JSON.parse(localStorage.getItem(PREFIX + key));

@@ -307,6 +307,36 @@ try {
   await page.click('[data-view="board"]');
   check((await page.inputValue('[data-diff]')) === 'About who the student becomes.', 'what makes a category different is kept');
 
+  // Challenge a code.
+  await page.click('[data-tab="challenge"]');
+  await page.waitForSelector('#challengeCode');
+  await page.selectOption('#challengeCode', 'nytt blikk');
+  check((await page.locator('[data-focus="closeEnd"], #notThis').count()) >= 1, 'challenge shows answers close in meaning but not coded, or says there are none');
+  if (await page.locator('#notThis').count()) {
+    await page.fill('#closeWhy', 'about time, not a new view');
+    await page.click('#notThis');
+    check(['notThis', 'closeEnd'].includes(await page.evaluate(() => document.activeElement?.dataset.focus)), 'after "Not this", focus stays in the list');
+  }
+  await shot('11-challenge');
+
+  // Compare groups: groups are shown here for the first time.
+  await page.click('[data-tab="compare"]');
+  await page.waitForSelector('.cmp');
+  check((await page.locator('.cmp tbody tr, .cmp tr:has(.rowBtn)').count()) >= 2, 'compare shows one row per category');
+  check((await page.locator('.cmp th[scope="col"]').count()) === 4, 'compare by faculty shows three groups');
+  check((await page.locator('.cellBtn').allTextContents()).every((t) => /^\d+ of \d+$/.test(t)), 'each cell counts students out of the group');
+  check((await page.textContent('.cmpBody')).includes('HF snakker om personlig utvikling.'), 'what you expected sits beside the table');
+  await page.click('.rowBtn >> nth=0');
+  check((await page.locator('.dot').count()) === 136, 'choosing a category shows one dot per student');
+  await page.click('.cellBtn >> nth=0');
+  check(await page.evaluate(() => document.activeElement?.classList.contains('cellBtn')), 'focus stays on the chosen cell');
+  check(/· \d+ students?$/.test((await page.textContent('.side .box:last-child b')).trim()), 'choosing a cell shows its answers');
+  await page.click('[data-by="Year"]');
+  check((await page.locator('.cmp th[scope="col"]').count()) === 4, 'compare by year shows three groups');
+  await page.click('[data-focus="by-Both"]');
+  check((await page.textContent('.cmpGrid')).includes('small group'), 'small groups are marked');
+  await shot('12-compare');
+
   await page.click('#historyToggle');
   const historyText = await page.textContent('#projectHistory');
   for (const line of ['Brought in 11 codes for 7 students from the KODER column of “Initial coding”', 'Chose when the computer helps: After I have coded', 'Wrote down what I expect to find', 'Made the code “nytt blikk”', 'Opened similar answers for student', 'Made the category “Changing as a person”']) {

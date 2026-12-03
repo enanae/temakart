@@ -18,9 +18,10 @@ export function projectButtonsHtml(project) {
 }
 
 // Goes right under the bar: the switch question, then the history list.
+// On wide screens they lie over the content, one under the other.
 export function projectPanelsHtml() {
-  return `<div class="notice switchAsk" id="switchAsk" hidden></div>
-    <section class="projectHistory" id="projectHistory" hidden aria-label="Project history"></section>`;
+  return `<div class="panelStack"><div class="notice switchAsk" id="switchAsk" hidden></div>
+    <section class="projectHistory" id="projectHistory" hidden aria-label="Project history"></section></div>`;
 }
 
 function historyHtml(project) {

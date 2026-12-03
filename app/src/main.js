@@ -8,7 +8,7 @@ import { toAnswers, questionTexts } from './file/columns.js';
 import { findCrossTab, codesForStudents } from './file/crossTab.js';
 import { prepareCorpus, findMeaning, isRemembered } from './core/readFile.js';
 import { fanOut } from './core/fanOut.js';
-import { fileKey, loadSession, saveSession } from './core/session.js';
+import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey } from './core/session.js';
 import { HELP } from './core/project.js';
 import { ModelClient, ReadStopped } from './embed/modelClient.js';
 import { mountPrivacyStrip } from './ui/privacyStrip.js';
@@ -79,7 +79,7 @@ function showTable({ sheets, fileName, key, layout, codesLayout }) {
       shown: [names.group, names.section],
       remembering,
       fileName,
-      sessionKey: `${key}:table:${layout.sheetName}`,
+      sessionKey: tableSessionKey(key, layout.sheetName),
     }),
   });
 }
@@ -97,7 +97,7 @@ function showColumns({ sheets, fileName, key }) {
       shown,
       remembering,
       fileName,
-      sessionKey: `${key}:${mapping.text}:${mapping.person}`,
+      sessionKey: columnsSessionKey(key, mapping),
     }),
   });
 }
