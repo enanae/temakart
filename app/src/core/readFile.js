@@ -6,7 +6,7 @@
 import { buildParagraphUnits } from './units.js';
 import { findAllNeighbours } from './neighbours.js';
 import { Corpus } from './corpus.js';
-import { readingKey, recall, remember, forget } from './rememberedReadings.js';
+import { paragraphKeys, recallParagraphs, rememberParagraphs, forgetParagraphs } from './rememberedReadings.js';
 
 const NEIGHBOURS_KEPT = 12; // more than shown, so "only other questions" still has some
 
@@ -17,35 +17,42 @@ export function prepareCorpus({ answers, questionTexts, questionPrefix }) {
 
 // model: anything with modelId(), load(onBytes, onStarting) and
 // read(texts, onProgress), such as the ModelClient.
-// Returns null when the file was left while the model was loading.
-async function readWithModel(model, texts, progress, stillWanted) {
+// indexes: which units to read. Progress reports units by their index in
+// the corpus. Returns null when the file was left while the model loaded.
+async function readWithModel(model, texts, indexes, progress, stillWanted) {
   await model.load(
     (received, total) => progress.model(received, total),
     () => progress.modelStarting(),
   );
   if (!stillWanted()) return null;
   progress.modelReady();
-  return model.read(texts, (done, total, batch, share) => progress.embedded(done, total, batch, share));
+  return model.read(indexes.map((i) => texts[i]), (done, total, batch, share) => {
+    progress.embedded(done, total, batch.map((k) => indexes[k]), share);
+  });
 }
 
-// remembering: the person ticked "Remember on this computer". Unticked,
-// any earlier remembered reading of this file is forgotten.
+// remembering: true when "Remember on this computer" is ticked, false when
+// the person unticked it (this file's remembered paragraphs are then
+// forgotten), null when the box had not settled yet (remembered paragraphs
+// are used and kept up to date, but nothing new starts being remembered).
 // owner: the saved work the reading belongs to (see rememberedReadings).
 // stillWanted(): false once the person has left this file.
 // Returns true when the corpus has its meaning, false when it was left.
 export async function findMeaning(corpus, { model, remembering, owner, stillWanted = () => true }, progress) {
   const texts = corpus.units.map((u) => u.text);
-  const key = await readingKey(await model.modelId(), texts);
-  let vectors = null;
-  if (remembering) vectors = await recall(key);
-  else await forget(key);
+  const keys = await paragraphKeys(await model.modelId(), texts);
+  if (remembering === false) await forgetParagraphs(keys, owner);
+  const vectors = remembering === false ? texts.map(() => null) : await recallParagraphs(keys);
+  const missing = texts.map((_, i) => i).filter((i) => !vectors[i]);
+  const keep = remembering === true || (remembering === null && missing.length < texts.length);
 
-  if (vectors) progress.recalled();
+  if (!missing.length) progress.recalled();
   else {
-    vectors = await readWithModel(model, texts, progress, stillWanted);
-    if (!vectors) return false;
-    if (remembering) await remember(key, vectors, owner);
+    const read = await readWithModel(model, texts, missing, progress, stillWanted);
+    if (!read) return false;
+    missing.forEach((i, k) => { vectors[i] = read[k]; });
   }
+  if (keep) await rememberParagraphs(keys, vectors, owner);
 
   const owners = corpus.units.map((u) => u.personId);
   const neighbours = await findAllNeighbours(vectors, owners, NEIGHBOURS_KEPT, (done, total) => progress.neighbours(done, total));
@@ -53,8 +60,9 @@ export async function findMeaning(corpus, { model, remembering, owner, stillWant
   return true;
 }
 
-// Is a reading of these answers remembered on this computer?
+// Is this file's reading remembered on this computer (at least most of it)?
 export async function isRemembered(model, answers) {
   const texts = buildParagraphUnits(answers).map((u) => u.text);
-  return (await recall(await readingKey(await model.modelId(), texts))) !== null;
+  const found = await recallParagraphs(await paragraphKeys(await model.modelId(), texts));
+  return found.filter(Boolean).length > texts.length / 2;
 }
