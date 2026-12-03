@@ -40,7 +40,7 @@ function themeChips(ws) {
   if (!ws.themes.themes.length) return '<span class="small">No themes yet. Name one below when you see something.</span>';
   return ws.themes.themes.map((theme, k) => {
     const on = theme.has(id);
-    return `<button class="chip${on ? ' on' : ''}" data-k="${k}" aria-pressed="${on}" style="${on ? `background:var(${theme.colour})` : ''}">${on ? '✓' : '+'} ${esc(theme.name)}</button>`;
+    return `<button class="chip${on ? ' on' : ''}" data-k="${k}" aria-pressed="${on}" style="${on ? `background:var(${theme.colour});color:var(${theme.colour}-ink)` : ''}">${on ? '✓' : '+'} ${esc(theme.name)}</button>`;
   }).join('');
 }
 

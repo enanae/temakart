@@ -8,7 +8,7 @@ import { metaLine } from './readTab.js';
 function themePicker(ws) {
   return ws.themes.themes.map((theme, k) => {
     const on = k === ws.growTheme;
-    return `<button class="chip${on ? ' on' : ''}" data-k="${k}" style="${on ? `background:var(${theme.colour})` : ''}">${esc(theme.name)} <span class="count">${theme.members.size}</span></button>`;
+    return `<button class="chip${on ? ' on' : ''}" data-k="${k}" style="${on ? `background:var(${theme.colour});color:var(${theme.colour}-ink)` : ''}">${esc(theme.name)} <span class="count">${theme.members.size}</span></button>`;
   }).join('');
 }
 
