@@ -162,14 +162,24 @@ function wireReadTab(body, ws) {
     event.preventDefault();
     const field = $('#themeName', body);
     try {
+      // Focus leaves the field for the new theme's tag, so J and K move on
+      // again instead of typing into the field.
+      ws.focusNext(`chip-${ws.themes.themes.length}`);
       const theme = ws.createTheme(field.value);
       $('#announce').textContent = `“${theme.name}” made, with this answer in it.`;
     } catch (error) {
+      ws.takeFocusRequest();
       $('#themeError', body).textContent = error.message;
       field.focus();
     }
   };
   $('#themeName', body).oninput = () => { $('#themeError', body).textContent = ''; };
+  $('#themeName', body).onkeydown = (event) => {
+    if (event.key !== 'Escape') return;
+    event.currentTarget.value = '';
+    $('#themeError', body).textContent = '';
+    $('.quote', body).focus({ preventScroll: true }); // back to the answer, where J and K work
+  };
   $('#back', body).onclick = () => ws.back();
   $('#nextUnread', body).onclick = () => ws.nextUnread();
   $('#nextSimilar', body).onclick = () => ws.nextSimilar();

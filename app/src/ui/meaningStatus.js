@@ -7,7 +7,7 @@ import { $$, esc, formatNumber, formatBytes } from './dom.js';
 // Estimates seconds left from the pace so far. share: the part of the work
 // done, from 0 to 1.
 export function timeLeft(startedAt, share, now = performance.now()) {
-  if (share <= 0) return null;
+  if (!(share > 0)) return null; // also catches NaN
   const elapsed = (now - startedAt) / 1000;
   return Math.ceil((elapsed * (1 - share)) / share);
 }
@@ -16,7 +16,7 @@ export class MeaningStatus {
   constructor(container) {
     this.container = container;
     this.text = 'Getting the language model ready on this computer…';
-    this.started = 0;
+    this.baseline = null; // { at, share } of the first progress this object saw
   }
 
   // Markup for a slot that this object keeps up to date.
@@ -35,10 +35,13 @@ export class MeaningStatus {
 
   modelStarting() { this.show('Starting the language model on this computer…'); }
 
-  modelReady() { this.started = performance.now(); }
+  modelReady() { this.baseline = { at: performance.now(), share: 0 }; }
 
+  // This object may join part-way through (Start reading now), so the pace
+  // is measured from the first progress it saw.
   embedded(done, total, batch, share) {
-    const left = timeLeft(this.started, share);
+    this.baseline ??= { at: performance.now(), share };
+    const left = timeLeft(this.baseline.at, (share - this.baseline.share) / (1 - this.baseline.share), performance.now());
     this.show(`Finding similar answers on this computer: ${formatNumber(done)} of ${formatNumber(total)} paragraphs${left === null ? '' : `, about ${left} s left`}.`);
   }
 

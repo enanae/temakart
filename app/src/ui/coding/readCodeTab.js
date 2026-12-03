@@ -83,9 +83,9 @@ export function renderReadCodeTab(body, ws) {
   body.innerHTML = `<div class="read2">
     <div class="answer">
       <div class="nav moveBar">
-        <button class="btn ghost" id="back" data-focus="back" aria-keyshortcuts="B" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span> Back</button>
-        <button class="btn" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="J" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Next most different ${key('J')}</button>
-        <button class="btn ghost" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="K">Next in file order</button>
+        <button class="btn ghost" id="back" data-focus="back" aria-keyshortcuts="B" aria-label="Back" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly" aria-hidden="true"> Back</span></button>
+        <button class="btn" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="J" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}><span class="wideOnly">Next m</span><span class="narrowOnly">M</span>ost different ${key('J')}</button>
+        <button class="btn ghost" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="K"><span class="wideOnly">Next in file order</span><span class="narrowOnly">File order</span></button>
       </div>
       ${ws.hasMeaning ? '' : '<p class="small srOnly" id="differentWait">Ready once the computer has read the answers.</p>'}
       <div class="meta">${metaLine(ws)}</div>

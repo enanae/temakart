@@ -77,3 +77,12 @@ test('time left follows the share of work done', async () => {
   assert.equal(timeLeft(0, 0.25, 10000), 30, 'a quarter done in 10 s leaves 30 s');
   assert.equal(timeLeft(0, 0, 10000), null, 'no estimate before any work is done');
 });
+
+test('a worker that fails to start gets one fresh try', async () => {
+  const client = new ModelClient({ addReport() {} });
+  const first = client.ensureWorker();
+  first.answer = () => first.onerror({ preventDefault() {}, message: '' });
+  const before = FakeWorker.made;
+  await client.load();
+  assert.equal(FakeWorker.made, before + 1, 'a second worker was started');
+});
