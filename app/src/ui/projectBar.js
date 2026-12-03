@@ -57,6 +57,20 @@ export function wireProjectBar(container, { project, onSwitch }) {
     historyButton.setAttribute('aria-expanded', String(!historyBox.hidden));
     if (!historyBox.hidden) showHistory();
   };
-  // Keeps an open history list up to date after a change.
-  return { refresh: () => { if (!historyBox.hidden) showHistory(); } };
+  // Closes both panels; focus goes back to the button that opened one.
+  const close = ({ focus = false } = {}) => {
+    const opener = !historyBox.hidden ? historyButton : !ask.hidden ? helpButton : null;
+    historyBox.hidden = true;
+    ask.hidden = true;
+    historyButton.setAttribute('aria-expanded', 'false');
+    helpButton.setAttribute('aria-expanded', 'false');
+    if (focus) opener?.focus();
+    return opener !== null;
+  };
+  container.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && close({ focus: true })) event.stopPropagation();
+  }, true);
+  // refresh: keeps an open history list up to date after a change.
+  // close: for a change of tab, so a panel never covers the new tab.
+  return { refresh: () => { if (!historyBox.hidden) showHistory(); }, close };
 }

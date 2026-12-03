@@ -5,7 +5,7 @@
 // Every change re-draws the tab, so the workspace remembers which control
 // had focus and puts focus back on it, and tells screen readers when the
 // answer being read changes.
-import { $, $$, esc } from './dom.js';
+import { $, $$, esc, keepInRow } from './dom.js';
 import { saveSession } from '../core/session.js';
 import { proposalsFor } from '../core/themes.js';
 import { renderReadTab } from './readTab.js';
@@ -92,6 +92,7 @@ export class Workspace {
 
   showTab(tab) {
     this.tab = tab;
+    this.projectBar?.close();
     this.render();
   }
 
@@ -100,6 +101,7 @@ export class Workspace {
     for (const button of $$('.tab', this.container)) {
       button.setAttribute('aria-selected', String(button.dataset.tab === this.tab));
     }
+    keepInRow($('.tabs', this.container), $('.tab[aria-selected="true"]', this.container));
     const read = this.read.size.toLocaleString('en-GB');
     const withoutTheme = (this.corpus.size - this.themedCount()).toLocaleString('en-GB');
     $('#progress', this.container).textContent = `${read} of ${this.corpus.size.toLocaleString('en-GB')} paragraphs read · ${withoutTheme} without a theme`;

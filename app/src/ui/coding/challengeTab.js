@@ -37,7 +37,7 @@ function closeList(ws, code, list) {
 function unlikeList(ws, code, list, codedCount) {
   const head = '<h2>Coded, but unlike the others</h2>';
   if (codedCount < 3) return `${head}<p class="small">Needs at least three coded answers to compare.</p>`;
-  if (!list.length) return `${head}<p class="small" tabindex="-1" data-focus="unlikeEnd">None stands apart: the coded answers sit close together. Very short answers are never flagged, since a few words carry little meaning.</p>`;
+  if (!list.length) return `${head}<p class="small" tabindex="-1" data-focus="unlikeEnd">None stands further from the rest than the others do. That does not mean they are alike: in a mixed code, the answers can all be far apart. Very short answers are never flagged, since a few words carry little meaning.</p>`;
   const [first] = list;
   const maybe = ws.maybeOtherCode(first.index, code);
   return `${head}<div class="proposal first">

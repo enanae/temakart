@@ -5,9 +5,9 @@
 //
 // Every change re-draws the tab, so the workspace puts focus back on the
 // control that had it and tells screen readers what happened.
-import { $, $$ } from '../dom.js';
+import { $, $$, keepInRow } from '../dom.js';
 import { saveSession } from '../../core/session.js';
-import { answersFromUnits, answerVectors, blindNumbers } from '../../core/answers.js';
+import { answersFromUnits, answerVectors, blindNumbers, mixedOrder } from '../../core/answers.js';
 import { VarietyTracker } from '../../core/variety.js';
 import { dot } from '../../core/neighbours.js';
 import { MeaningStatus } from '../meaningStatus.js';
@@ -51,7 +51,9 @@ export class CodingWorkspace {
     this.variety = null;
     this.vectors = null;
     if (corpus.hasMeaning) this.useMeaning();
-    this.current = this.indexById.get(this.project.currentAnswer) ?? this.nextInFileOrder(-1) ?? 0;
+    this.order = mixedOrder(this.answers.map((a) => a.id));
+    this.placeInOrder = new Map(this.order.map((i, place) => [i, place]));
+    this.current = this.indexById.get(this.project.currentAnswer) ?? this.nextInMixedOrder(null) ?? 0;
     this.trail = []; // answers visited, for Back
     this.tab = 'code';
     this.openedHere = null; // the answer whose similar answers are open just now
@@ -112,6 +114,7 @@ export class CodingWorkspace {
 
   showTab(tab, focusKey = null) {
     this.tab = tab;
+    this.projectBar?.close();
     if (focusKey) this.focusNext(focusKey);
     this.render();
   }
@@ -119,6 +122,7 @@ export class CodingWorkspace {
   render() {
     const focusKey = this.takeFocusRequest() ?? document.activeElement?.closest?.('#tabBody [data-focus]')?.dataset.focus;
     for (const button of $$('.tab', this.container)) button.setAttribute('aria-selected', String(button.dataset.tab === this.tab));
+    keepInRow($('.tabs', this.container), $('.tab[aria-selected="true"]', this.container));
     $('#progress', this.container).textContent = `${this.project.readAnswers.size.toLocaleString('en-GB')} of ${this.answers.length.toLocaleString('en-GB')} read`;
     const [, , renderTab] = TABS.find(([id]) => id === this.tab);
     document.onkeydown = null; // each tab sets its own keys
@@ -206,18 +210,20 @@ export class CodingWorkspace {
     if (this.trail.length) this.go(this.trail.pop(), { remember: false });
   }
 
-  // The next answer after `from` in file order, unread ones first.
-  nextInFileOrder(from = this.current) {
-    const n = this.answers.length;
+  // The next answer after `from` in the mixed order, unread ones first.
+  // from: an answer index, or null to start at the beginning.
+  nextInMixedOrder(from = this.current) {
+    const n = this.order.length;
+    const start = from === null ? -1 : this.placeInOrder.get(from);
     for (let k = 1; k <= n; k++) {
-      const i = (from + k) % n;
+      const i = this.order[(start + k + n) % n];
       if (!this.project.readAnswers.has(this.answers[i].id)) return i;
     }
-    return n > 1 ? (from + 1) % n : null;
+    return n > 1 ? this.order[(start + 1 + n) % n] : null;
   }
 
-  goNextInFileOrder() {
-    const i = this.nextInFileOrder();
+  goNextInMixedOrder() {
+    const i = this.nextInMixedOrder();
     if (i !== null) this.go(i);
   }
 
@@ -327,9 +333,11 @@ export class CodingWorkspace {
     this.save();
   }
 
+  // Saves without re-drawing the tab, so focus stays where Tab sent it;
+  // the categories tab re-draws only the map.
   writePair(a, b, text) {
     this.project.categories.setPair(a, b, text);
-    this.changed();
+    this.save();
   }
 
   removeCategory(category) {
@@ -410,6 +418,16 @@ export class CodingWorkspace {
       }
     }
     return [...seen.values()];
+  }
+
+  // Students someone has looked at: one of their answers was read here, or
+  // has a code (codes brought in from the file count too).
+  seenStudents() {
+    const seen = new Set();
+    for (const answer of this.answers) {
+      if (this.project.readAnswers.has(answer.id) || this.project.codes.codesOf(answer.id).length) seen.add(answer.personId);
+    }
+    return seen;
   }
 
   compareOn(by, focusKey) {

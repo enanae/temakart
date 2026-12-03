@@ -61,6 +61,16 @@ function hash(text) {
 // Numbers 001, 002 ... that say nothing about a student's group or place in
 // the file, so faculty and year stay hidden while coding. Stable between
 // visits, because the order comes from a hash of each student's id.
+// A mixed reading order for coding first, so an answer's place in the file
+// (often sorted by faculty and year) does not give its group away. The
+// order is the same on every visit: it comes from a hash of each answer's
+// id. (Ane, 2026-12-03, after the second live walk.) Returns indexes.
+export function mixedOrder(answerIds) {
+  return answerIds.map((id, i) => [hash(id), id, i])
+    .sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]))
+    .map(([, , i]) => i);
+}
+
 export function blindNumbers(personIds) {
   const people = [...new Set(personIds)].sort((a, b) => hash(a) - hash(b) || a.localeCompare(b));
   const digits = Math.max(3, String(people.length).length);
