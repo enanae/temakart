@@ -1,4 +1,4 @@
-/* temakart style guide v1: Figtree, soft shapes, stark white with highlighter colours
+/* temakart style guide v1.1: Figtree, soft shapes, stark white with the INTED logo colours as highlighters
    that belong to themes a person made. Grey pencil for anything the computer suggests.
    Light only, by choice. */
 @font-face{font-family:"Figtree";font-weight:400;font-display:swap;src:url(fonts/figtree-400.woff2) format("woff2")}
@@ -6,7 +6,8 @@
 @font-face{font-family:"Figtree";font-weight:700;font-display:swap;src:url(fonts/figtree-700.woff2) format("woff2")}
 :root{color-scheme:light;
 --paper:#ffffff;--panel:#fafafa;--line:#e6e6e6;--pencil:#8a8d93;--soft:#5c5f66;--ink:#111111;--alert:#c8372d;
---hl1:#ffe14d;--hl2:#ff9ad5;--hl3:#7ee8a2;--hl4:#8fd4ff;--hl5:#ffb766;--hl6:#c9b6ff;--r:10px}
+--hl1:#f9c943;--hl2:#6fc0cf;--hl3:#de5667;--hl4:#6fae58;--hl5:#e88242;--hl6:#005f94;
+--hl1-ink:var(--ink);--hl2-ink:var(--ink);--hl3-ink:var(--ink);--hl4-ink:var(--ink);--hl5-ink:var(--ink);--hl6-ink:#ffffff;--r:10px}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--paper)}
 body{margin:0;color:var(--ink);font:16px/1.55 "Figtree",system-ui,sans-serif;overflow-x:clip}
@@ -100,6 +101,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font:600 14px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
 .chip.on{border-color:var(--ink)}
 .chip .count{font-variant-numeric:tabular-nums;color:var(--soft)}
+.chip.on .count{color:inherit;opacity:.85}
 .newTheme{display:flex;gap:8px;flex-wrap:wrap}
 .newTheme .field{flex:1 1 200px}
 .side{display:grid;gap:12px}
