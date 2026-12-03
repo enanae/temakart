@@ -13,6 +13,7 @@ import { renderGrowTab } from './growTab.js';
 import { renderUnusualTab } from './unusualTab.js';
 import { plural } from './plural.js';
 import { MeaningStatus } from './meaningStatus.js';
+import { projectButtonsHtml, projectPanelsHtml, wireProjectBar } from './projectBar.js';
 
 const TABS = [
   ['read', 'Read', renderReadTab],
@@ -29,8 +30,11 @@ const FOCUS_FALLBACK = {
 };
 
 export class Workspace {
-  constructor(container, { corpus, session, key, fileName, shown, onNewFile }) {
+  // onSwitchHelp(): the person switched to "After I have coded".
+  constructor(container, { corpus, session, key, fileName, shown, onNewFile, onSwitchHelp }) {
     this.container = container;
+    this.project = session.project;
+    this.onSwitchHelp = onSwitchHelp;
     this.corpus = corpus;
     this.themes = session.themes;
     this.read = session.read;
@@ -66,13 +70,16 @@ export class Workspace {
       </div>
       <div class="workInfo">
         <span class="progress" id="progress"></span>
+        ${projectButtonsHtml(this.project)}
         <button class="btn ghost small" id="newFile">Load another file</button>
       </div>
+      <div class="projectPanels">${projectPanelsHtml()}</div>
       <div id="tabBody"></div>
       <p class="srOnly" id="announce" aria-live="polite"></p>
     </section>`;
     for (const button of $$('.tab', this.container)) button.onclick = () => this.showTab(button.dataset.tab);
     $('#newFile', this.container).onclick = this.onNewFile;
+    this.projectBar = wireProjectBar(this.container, { project: this.project, onSwitch: this.onSwitchHelp });
     this.render();
   }
 
@@ -132,6 +139,7 @@ export class Workspace {
       themes: this.themes,
       read: this.read,
       current: this.idOf(this.current),
+      project: this.project,
       about: { fileName: this.fileName, savedAt: Date.now() },
     });
     this.render();

@@ -1,0 +1,85 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CodeBook } from '../src/core/codes.js';
+import { ProjectHistory } from '../src/core/history.js';
+import { Project, HELP } from '../src/core/project.js';
+import { answersFromUnits, answerVectors, blindNumbers } from '../src/core/answers.js';
+import { VarietyTracker, varietyWords } from '../src/core/variety.js';
+
+test('an answer can have several codes; a code is reused whatever its capitals', () => {
+  const book = new CodeBook();
+  assert.equal(book.add('B14', ' Nytt blikk '), 'Nytt blikk');
+  assert.equal(book.add('C14', 'nytt blikk'), 'Nytt blikk');
+  assert.equal(book.add('B14', 'tid'), 'tid');
+  assert.equal(book.add('B14', 'TID'), null);
+  assert.deepEqual(book.codesOf('B14'), ['Nytt blikk', 'tid']);
+  assert.throws(() => book.add('B14', '  '), /Type a code/);
+});
+
+test('codes count students, not answers', () => {
+  const book = new CodeBook({ B14: ['tid'], C14: ['tid'], B15: ['tid', 'språk'] });
+  const student = { B14: 'HF-1-01', C14: 'HF-1-01', B15: 'HF-1-02' };
+  assert.deepEqual(book.countsByStudent((id) => student[id]), [{ code: 'tid', students: 2 }, { code: 'språk', students: 1 }]);
+});
+
+test('removing the last code of an answer leaves no empty entry', () => {
+  const book = new CodeBook({ B14: ['tid'] });
+  book.remove('B14', 'TID');
+  assert.deepEqual(book.toJSON(), {});
+});
+
+test('the project history keeps entries with time and an optional why', () => {
+  const history = new ProjectHistory();
+  history.add('First', { at: 1 });
+  history.add('Second', { at: 2, note: '  because  ' });
+  assert.deepEqual(history.newestFirst(), [{ at: 2, text: 'Second', note: 'because' }, { at: 1, text: 'First' }]);
+});
+
+test('choosing and switching when the computer helps is written to the history', () => {
+  const project = new Project();
+  assert.equal(project.chosen, false);
+  project.choose(HELP.AFTER, 'HF talks about growth');
+  project.switchHelp();
+  assert.equal(project.help, HELP.WHILE);
+  assert.deepEqual(project.history.entries.map((e) => e.text), [
+    'Chose when the computer helps: After I have coded',
+    'Wrote down what I expect to find',
+    'Switched when the computer helps to: While I read',
+  ]);
+  const again = Project.fromJSON(JSON.parse(JSON.stringify(project)));
+  assert.equal(again.expectation.text, 'HF talks about growth');
+  assert.equal(again.history.size, 3);
+});
+
+test('paragraphs join back into whole answers, in file order', () => {
+  const units = [
+    { id: 'B14-P1', answerId: 'B14', personId: 'HF-1-01', question: 'a', background: {}, text: 'One.' },
+    { id: 'B14-P2', answerId: 'B14', personId: 'HF-1-01', question: 'a', background: {}, text: 'Two.' },
+    { id: 'C14', answerId: 'C14', personId: 'HF-1-01', question: 'b', background: {}, text: 'Three.' },
+  ];
+  const answers = answersFromUnits(units);
+  assert.deepEqual(answers.map((a) => [a.id, a.text, a.unitIndexes]), [['B14', 'One.\n\nTwo.', [0, 1]], ['C14', 'Three.', [2]]]);
+  const [v] = answerVectors(answers, [[1, 0], [0, 1], [1, 0]]);
+  assert.ok(Math.abs(v[0] - Math.SQRT1_2) < 1e-6 && Math.abs(v[1] - Math.SQRT1_2) < 1e-6);
+});
+
+test('blind numbers are stable and do not follow the file order', () => {
+  const ids = Array.from({ length: 30 }, (_, i) => `HF-1-${String(i + 1).padStart(2, '0')}`);
+  const numbers = blindNumbers(ids);
+  assert.deepEqual(blindNumbers([...ids].reverse()), numbers);
+  assert.equal(new Set(numbers.values()).size, 30);
+  assert.notDeepEqual(ids.map((id) => numbers.get(id)), ids.map((_, i) => String(i + 1).padStart(3, '0')));
+});
+
+test('next most different is the unread answer furthest from everything read', () => {
+  const at = (deg) => [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
+  const tracker = new VarietyTracker([at(0), at(10), at(90), at(45)], [0]);
+  assert.equal(tracker.mostDifferent(), 2);
+  tracker.markRead(2);
+  assert.equal(tracker.mostDifferent(), 3);
+  assert.ok(tracker.likeSeen() > 0.9); // 10° and 45°: cos 45° is 0.707, just "similar"
+});
+
+test('the variety words never say done or give a number', () => {
+  for (const share of [0, 0.5, 1]) assert.doesNotMatch(varietyWords(share, 5), /\d|done|complete/i);
+});

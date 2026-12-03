@@ -1,7 +1,10 @@
-// Remembers a person's themes and reading progress for one file, in this
-// browser only. It stores unit ids, theme names and the file's name, never
-// interview text.
+// Remembers a person's work on one file, in this browser only: themes,
+// reading progress and the project (codes, expectation, history). It stores
+// answer ids, the person's own words and the file's name, never interview
+// text. (Ane, 2026-12-03: codes, expectation and history are kept by
+// default, like themes.)
 import { ThemeBook } from './themes.js';
+import { Project } from './project.js';
 
 const PREFIX = 'temakart:';
 
@@ -14,17 +17,17 @@ export function loadSession(key) {
   try {
     const saved = JSON.parse(localStorage.getItem(PREFIX + key));
     if (saved) {
-      return { themes: ThemeBook.fromJSON(saved.themes), read: new Set(saved.read), current: saved.current ?? null };
+      return { themes: ThemeBook.fromJSON(saved.themes), read: new Set(saved.read), current: saved.current ?? null, project: Project.fromJSON(saved.project) };
     }
   } catch { /* storage blocked or damaged: start fresh */ }
-  return { themes: new ThemeBook(), read: new Set(), current: null };
+  return { themes: new ThemeBook(), read: new Set(), current: null, project: new Project() };
 }
 
 // current: the id of the answer being read, so a return visit opens on it.
 // about: { fileName, savedAt } for the start screen's "your work is saved" note.
-export function saveSession(key, { themes, read, current, about }) {
+export function saveSession(key, { themes, read, current, project, about }) {
   try {
-    localStorage.setItem(PREFIX + key, JSON.stringify({ themes: themes.toJSON(), read: [...read], current, about }));
+    localStorage.setItem(PREFIX + key, JSON.stringify({ themes: themes.toJSON(), read: [...read], current, project: project?.toJSON(), about }));
     return true;
   } catch {
     return false;
@@ -38,7 +41,15 @@ export function savedWork() {
       .filter((k) => k.startsWith(PREFIX))
       .map((k) => ({ key: k.slice(PREFIX.length), saved: JSON.parse(localStorage.getItem(k)) }))
       .filter(({ saved }) => saved?.about)
-      .map(({ key, saved }) => ({ ...saved.about, key, themes: saved.themes.length, read: saved.read.length }))
+      .map(({ key, saved }) => ({
+        ...saved.about,
+        key,
+        themes: saved.themes.length,
+        read: saved.read.length,
+        codes: Project.fromJSON(saved.project).codes.names().length,
+        answersRead: saved.project?.readAnswers?.length ?? 0,
+        coding: saved.project?.help === 'after',
+      }))
       .sort((a, b) => b.savedAt - a.savedAt);
   } catch {
     return [];
