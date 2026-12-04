@@ -60,6 +60,8 @@ export async function findMeaning(corpus, { model, remembering, owner, stillWant
   const owners = corpus.units.map((u) => u.personId);
   const neighbours = await findAllNeighbours(vectors, owners, NEIGHBOURS_KEPT, (done, total) => progress.neighbours(done, total));
   corpus.addMeaning(vectors, neighbours);
+  corpus.modelId = await model.modelId(); // the whole map (epic G) is kept per model
+  corpus.keptBy = keep ? owner : null; // and remembered only with the readings
   return true;
 }
 

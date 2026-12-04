@@ -13,6 +13,9 @@ import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey }
 import { HELP } from './core/project.js';
 import { routeOf, startStep, toolSwitches, SCREENS } from './core/route.js';
 import { keepFile, forgetFile } from './core/keptFiles.js';
+import { MapLayouts } from './map/layoutClient.js';
+import { startMaps } from './map/wholeMap.js';
+import { forgetLayoutsOwnedBy } from './map/keptLayouts.js';
 import { placeInAnswers, placeInParagraphs } from './core/answers.js';
 import { ModelClient, ReadStopped } from './embed/modelClient.js';
 import { mountPrivacyStrip } from './ui/privacyStrip.js';
@@ -28,6 +31,7 @@ import { followScreen } from './ui/tabTitle.js';
 
 const watch = new NetworkWatch();
 const model = new ModelClient(watch);
+const maps = new MapLayouts(watch); // the whole map's layouts (epic G)
 const screen = $('#screen');
 followScreen(screen);
 
@@ -167,9 +171,10 @@ function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) 
 // features that need it will appear.
 async function startReading({ answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, buffer, sessionKey }, session) {
   const mine = ++opened;
-  if (remembering === false) forgetFile(sessionKey);
+  if (remembering === false) { forgetFile(sessionKey); forgetLayoutsOwnedBy(sessionKey); }
   atTop();
   const corpus = prepareCorpus({ answers, questionTexts: texts, questionPrefix });
+  corpus.maps = maps;
   const { project } = session;
   let workspace = null;
   let readingScreen = null;
@@ -290,6 +295,7 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
     const stillWanted = () => mine === opened;
     const found = await findMeaning(corpus, { model, remembering, owner: sessionKey, stillWanted, onKeep: () => keepFile(sessionKey, fileName, buffer) }, progress);
     if (!found || !stillWanted()) return;
+    startMaps(maps, corpus);
     openWorkspace();
     if (!choosingMethod) workspace.meaningReady();
   } catch (error) {
