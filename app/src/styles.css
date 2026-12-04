@@ -245,6 +245,19 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .routeStep[aria-current="step"]{border-color:var(--dblue);background:var(--dblue);color:#fff}
 .routeStep[aria-current="step"] .n{border-color:#fff}
 .preStep{max-width:760px}
+.deidStep{max-width:900px}
+.deidProgress{margin:0}
+.deidAdd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.deidAdd label{flex:1 1 100%}
+.deidAdd .field{flex:1 1 260px}
+.deidList{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.deidRow{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:grid;gap:6px;background:var(--paper)}
+.deidRow:focus-visible{outline:3px solid var(--dblue);outline-offset:2px}
+.deidRow.done{background:var(--panel)}
+.deidRow.done .deidHead b{color:var(--soft)}
+.deidHead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.deidContext{margin:0}
+.deidWord{background:none;border:1px solid var(--pencil);border-radius:4px;padding:0 3px;color:var(--ink)}
 .preStep h2,.preStep p{margin:0}
 .preStep textarea{min-height:120px;padding:10px 12px;font:16px/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
 .workInfo{order:2;flex:1 0 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;align-items:center;padding-bottom:12px}

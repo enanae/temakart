@@ -14,6 +14,7 @@ export const SCREENS = Object.freeze({ CODING: 'coding', READING: 'reading' });
 // panel of the top bar. A tool that is not here is not built, so its step
 // opens a short "comes in a later update" page.
 const HOMES = {
+  deidentify: { page: 'deidentify' },
   preconceptions: { page: 'preconceptions' },
   memos: { panel: 'memos' },
   readCode: { screen: SCREENS.CODING, tab: 'code' },
@@ -33,9 +34,12 @@ const HOMES = {
 };
 
 // A project from before methods keeps the tabs it had.
+// Always step 1, as the report is always the last (epic B4).
+const FIRST = ['De-identify', 'deidentify'];
+
 const LEGACY = {
-  [HELP.WHILE]: [['Read', 'readParagraphs'], ['Grow a theme', 'growTheme'], ['Outliers', 'outliers']],
-  [HELP.AFTER]: [['Read and code', 'readCode'], ['Codebook', 'codeCards'], ['Codes to categories', 'categories'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare']],
+  [HELP.WHILE]: [FIRST, ['Read', 'readParagraphs'], ['Grow a theme', 'growTheme'], ['Outliers', 'outliers']],
+  [HELP.AFTER]: [FIRST, ['Read and code', 'readCode'], ['Codebook', 'codeCards'], ['Codes to categories', 'categories'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare']],
 };
 
 export const HOME_TOOLS = Object.keys(HOMES);
@@ -79,7 +83,8 @@ function methodSteps(project) {
   const named = new Set(joined.map(([, tool]) => tool));
   const extra = TOOLS.filter(({ id }) => !named.has(id) && homeOf(id)?.screen && on(id)).map(({ id, name }) => [name, id]);
   const kept = joined.filter(([, tool]) => on(tool));
-  return [...kept.slice(0, -1), ...extra, ...kept.slice(-1)];
+  const first = on(FIRST[1]) ? [FIRST] : [];
+  return [...first, ...kept.slice(0, -1), ...extra.filter(([, id]) => id !== FIRST[1]), ...kept.slice(-1)];
 }
 
 // The steps for a project: [{ label, tool, home }]. home is null for a

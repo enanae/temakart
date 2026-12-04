@@ -41,3 +41,17 @@ test('words and phrases the person adds are found as whole words, in any case', 
   const rows = findWords([{ text: 'Den eneste samiske studenten i klassen.', personId: 's1' }], ['eneste samiske']);
   assert.deepEqual(rows.map((r) => [r.key, r.reasons]), [['eneste samiske', ['own']]]);
 });
+
+test('a word that also appears in small letters is not flagged for its capital alone', () => {
+  const rows = findWords([
+    { text: 'Det var fint, sa hun. Men Jeg tror at Canvas-siden hjalp.', personId: 's1' },
+    { text: 'Jeg vet ikke, men det hjalp.', personId: 's2' },
+    { text: 'Og jeg likte det.', personId: 's3' },
+  ]);
+  assert.deepEqual(rows.map((r) => r.key), ['canvas-siden']);
+});
+
+test('a word of your own shows on the list even before it is found', () => {
+  const rows = findWords([{ text: 'Ingenting her.', personId: 's1' }], ['eneste samiske']);
+  assert.deepEqual(rows.map((r) => [r.key, r.uses]), [['eneste samiske', 0]]);
+});

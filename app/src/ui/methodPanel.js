@@ -10,6 +10,10 @@ import { METHODS } from '../core/methods.js';
 import { toolSwitches } from '../core/route.js';
 import { methodLabel } from './methodScreen.js';
 
+// Tools that keep students from being identified, in their own section
+// of the panel (epic B4).
+const DATA_PROTECTION = ['deidentify'];
+
 function switchHtml({ id, name, note, on, reason }) {
   const why = reason ? `<span class="small why">${on ? 'The method’s authors leave this out' : 'Left out at the start'}: ${esc(reason)}</span>` : '';
   return `<li><button class="toolSwitch" role="switch" aria-checked="${on}" data-tool-switch="${id}" data-focus="switch-${id}" aria-describedby="note-${id}">
@@ -32,13 +36,17 @@ export function methodPanelHtml(project, adding) {
       <div class="nav"><button class="btn small go" id="changeMethod" data-focus="changeMethod">Choose a method</button></div>`;
   }
   const { id, kind, called } = project.method;
+  const switches = toolSwitches(project);
   return `<h2>Method</h2>
     <p><b>${esc(methodLabel(id, kind))}</b>. Groups of codes are called ${esc(called)}. The computer helps: ${esc(HELP_NAMES[project.help])}.</p>
     <div class="nav"><button class="btn small go" id="changeMethod" data-focus="changeMethod">Change method</button>
       <button class="btn small make" id="addSteps" data-focus="addSteps" aria-expanded="${adding}">Add steps from another method</button></div>
     ${adding ? addHtml() : ''}
+    <h3>Data protection</h3>
+    <ul class="toolSwitches">${switches.filter(({ id }) => DATA_PROTECTION.includes(id)).map(switchHtml).join('')}</ul>
+    <p class="small">Switching De-identify off only hides the step. Your decisions on words stay.</p>
     <h3>Tools <span class="small">· switched-on tools are in your route</span></h3>
-    <ul class="toolSwitches">${toolSwitches(project).map(switchHtml).join('')}</ul>
+    <ul class="toolSwitches">${switches.filter(({ id }) => !DATA_PROTECTION.includes(id)).map(switchHtml).join('')}</ul>
     <p class="small">Switching a tool off never deletes what you made with it. Every change is written in the audit trail.</p>`;
 }
 
