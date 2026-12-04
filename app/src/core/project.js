@@ -12,6 +12,7 @@ import { MemoBook } from './memos.js';
 import { presetFor, toolById, methodById, kindOf, TOOL_STATE } from './methods.js';
 import { snapshotOf } from './rounds.js';
 import { Deidentification, REASONS, LIST_VERSION } from './deidentify.js';
+import { CoderWork } from './coders.js';
 
 const DEID = Object.freeze({ about: 'deidentify' });
 
@@ -34,13 +35,14 @@ function noteCodes(entries, answerIds, codes) {
 }
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
     this.step = step; // the route step last open, or null
     this.rounds = rounds; // epic H12: [{ n, at, note, saved }] for each round finished
     this.deid = Deidentification.fromJSON(deid); // epic B: decisions on words that may identify a student
+    this.coders = CoderWork.fromJSON(coders); // epic F: two coders
     this.loopEnded = loopEnded; // { at, round } once the person ended the loop
     this.expectation = expectation; // { text, at } or null
     this.history = ProjectHistory.fromJSON(history);
@@ -398,6 +400,7 @@ export class Project {
       rounds: this.rounds,
       loopEnded: this.loopEnded,
       deid: this.deid,
+      coders: this.coders,
       expectation: this.expectation,
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),
