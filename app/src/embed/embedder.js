@@ -3,7 +3,7 @@
 // reads. The model and the runtime are files that ship with the app; remote
 // model hubs are switched off, so the model can only come from here, and
 // the text never leaves the computer.
-import { env, pipeline } from '@huggingface/transformers';
+import { env, AutoModel, AutoTokenizer, FeatureExtractionPipeline } from '@huggingface/transformers';
 import { fetchPieces, streamOnce, joinOnce } from './chunkedFile.js';
 import { modelPartGetter } from './modelStore.js';
 
@@ -90,7 +90,12 @@ export async function loadModel(base, onProgress = () => {}, onStarting = () => 
   configure(base, pieces, sizes, runtime, manifest.runtime.loader);
   onStarting();
   try {
-    const extractor = await pipeline('feature-extraction', manifest.modelId, { dtype: 'q8', device: 'wasm' });
+    // The model first, then the word list, not both at once as
+    // transformers.js would: the copies of the model made while it starts
+    // can then be cleared before the word list takes its room.
+    const network = await AutoModel.from_pretrained(manifest.modelId, { dtype: 'q8', device: 'wasm' });
+    const tokenizer = await AutoTokenizer.from_pretrained(manifest.modelId);
+    const extractor = new FeatureExtractionPipeline({ task: 'feature-extraction', model: network, tokenizer });
     return { extractor, bytes: total };
   } finally {
     releaseDownloads();
