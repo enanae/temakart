@@ -7,6 +7,7 @@
 // the concordance and asks for the word.
 import { projectTexts } from '../core/deidentify.js';
 import { openUses } from './concordancePanel.js';
+import { corpusToolOn } from '../core/route.js';
 import { originalPlace, piecesOfAnswer, placeOfUnit, quotePieces, piecesText, trimmedRange, wordsIn } from '../core/quotes.js';
 
 const LONGEST = 80; // words to look up or hide
@@ -82,6 +83,7 @@ function place() {
   bar.hidden = !selected;
   if (!selected) return;
   words.querySelectorAll('[data-words]').forEach((b) => { b.hidden = !selected.words; });
+  bar.querySelector('#barUses').hidden ||= !corpusToolOn(workspace.project, 'concordance');
   bar.querySelector('#useQuote').hidden = !selected.quote;
   bar.dataset.words = selected.words ?? '';
   bar.returnTo = selected.answer;
@@ -171,7 +173,7 @@ function onKey(event) {
   if (event.key.toLowerCase() !== 'u' || event.metaKey || event.ctrlKey || event.altKey) return;
   if (event.target.closest('input, select, textarea, .kwicPanel')) return;
   const answer = document.querySelector('.quote');
-  if (!workspace || !answer) return;
+  if (!workspace || !answer || !corpusToolOn(workspace.project, 'concordance')) return;
   event.preventDefault();
   openUses(workspace, '', answer);
 }
@@ -200,6 +202,7 @@ export function wireSelectionBar(ws) {
   const concordance = button('Concordance', 'show', showUses);
   concordance.title = 'Every use of this word, with the words around it';
   concordance.dataset.words = '';
+  concordance.id = 'barUses';
   const hide = button('Hide this detail', 'make', hideDetail);
   hide.dataset.words = '';
   const quote = button('Use as quote', 'make', useAsQuote);

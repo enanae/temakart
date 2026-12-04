@@ -27,6 +27,12 @@ const HOMES = {
   compare: { screen: SCREENS.CODING, tab: 'compare' },
   newCodesCurve: { screen: SCREENS.CODING, tab: 'saturation' },
   intercoder: { screen: SCREENS.CODING, tab: 'coders' }, // epic F
+  // Epic C5: the corpus tools open as steps only where the method names
+  // them (within: never a step of their own). Groups stay hidden on the
+  // Words step; keywords need them, so they open in Compare groups.
+  wordCounts: { screen: SCREENS.CODING, tab: 'words', view: 'counts', within: 'Compare groups' },
+  concordance: { screen: SCREENS.CODING, tab: 'words', view: 'search', within: 'the bar over a selected word' },
+  keywords: { screen: SCREENS.CODING, tab: 'compare', view: 'words', within: 'Compare groups' },
   // A List or Map switch inside the reading steps, never a step (epic G2).
   wholeMap: { within: 'reading steps' },
   growTheme: { screen: SCREENS.READING, tab: 'grow' },
@@ -93,13 +99,16 @@ export function toolOn(project, tool, steps = joinedSteps(project.method)) {
   return preset.tools[tool].state === TOOL_STATE.ON || steps.some(([, t]) => t === tool);
 }
 
+// A corpus tool in a project from before methods is on, as it was.
+export function corpusToolOn(project, tool) { return project.method ? toolOn(project, tool) : true; }
+
 // Switched-off tools leave the route; a tool switched on but named in no
 // step gets a step of its own, after the first reading step.
 function methodSteps(project) {
   const joined = joinedSteps(project.method);
   const on = (tool) => tool === 'report' || toolOn(project, tool, joined);
   const named = new Set(joined.map(([, tool]) => tool));
-  const extra = TOOLS.filter(({ id }) => !named.has(id) && homeOf(id)?.screen && on(id)).map(({ id, name }) => [name, id]);
+  const extra = TOOLS.filter(({ id }) => !named.has(id) && homeOf(id)?.screen && !homeOf(id).within && on(id)).map(({ id, name }) => [name, id]);
   const kept = joined.filter(([, tool]) => on(tool));
   const first = on(FIRST[1]) ? [FIRST] : [];
   const extras = extra.filter(([, id]) => id !== FIRST[1]);
