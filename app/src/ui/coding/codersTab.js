@@ -54,8 +54,8 @@ function alphaBlock(ws) {
   return `${head}<div class="satTable alphaTable"><table>
     <thead><tr><th scope="col">Code</th><th scope="col">Both gave it</th><th scope="col">Only you</th><th scope="col">Only ${esc(partnerName(ws))}</th><th scope="col">Alpha</th></tr></thead>
     <tbody>${rows}</tbody>
-    <tfoot><tr><th scope="row">All codes</th><td colspan="3" class="small">every answer and code counted once, ${plural(a.answers, 'answer')} coded by both</td><td>${alphaText(a.overall)}</td></tr></tfoot></table>
-    <p class="small">Alpha cannot be computed for a code neither of you used on these answers, or one you both gave every answer.</p></div>`;
+    <tfoot><tr><th scope="row">All codes</th><td></td><td></td><td></td><td>${alphaText(a.overall)}</td></tr></tfoot></table>
+    <p class="small">From the ${plural(a.answers, 'answer')} you both coded. All codes counts every answer and code once. Alpha cannot be computed for a code neither of you used on these answers, or one you both gave every answer.</p></div>`;
 }
 
 function chips(ws, codes, shared, cardOf) {
@@ -96,10 +96,12 @@ function walker(ws, rows) {
     ${newField}
     <div class="walkAnswer"><p class="small">${answer ? `${esc(ws.studentName(i))}${answer.question ? ` · ${esc(ws.corpus.questionName(answer.question))}` : ''}` : esc(row.id)}</p>
       <p class="t">${answer ? shownHtml(ws.project, answer) : 'This answer is not in the file you have open.'}</p></div>
+    ${decided ? `<p class="walkNow"><b>Now in your project:</b> ${decided.codes.length ? decided.codes.map((c) => `<span class="codeChip both">${esc(c)}</span>`).join(' ') : 'no code'}</p>` : ''}
     <div class="walkCols">
-      <div><h4>You</h4>${chips(ws, [...row.shared, ...row.onlyMine], row.shared, (c) => ws.project.codeCards.of(c))}</div>
-      <div><h4>${esc(partnerName(ws))}</h4>${chips(ws, [...row.shared, ...row.onlyTheirs], row.shared, theirCard)}</div>
+      <div><h4>You, as first coded</h4>${chips(ws, [...row.shared, ...row.onlyMine], row.shared, (c) => ws.project.codeCards.of(c))}</div>
+      <div><h4>${esc(partnerName(ws))}, as first coded</h4>${chips(ws, [...row.shared, ...row.onlyTheirs], row.shared, theirCard)}</div>
     </div>
+    ${settled === rows.length ? `<p class="notice" role="status">All ${plural(rows.length, 'answer')} you coded differently ${rows.length === 1 ? 'is' : 'are'} settled, and each decision is in the audit trail. You can still change one here.</p>` : ''}
   </div>`;
 }
 
