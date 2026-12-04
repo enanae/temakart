@@ -95,7 +95,7 @@ function similarSide(ws) {
       <div class="localMap" id="localMap" ${ws.settings.showSpace ? '' : 'hidden'}></div>
       <p class="why">${ws.settings.showSpace ? 'In the picture, nearer the middle means more similar. ' : ''}Close means same topic, not same opinion. Underlined words are words both answers use. All similar answers come from other people.</p>
       <div class="howClose">
-        <button class="btn ghost small" id="howCloseToggle" data-focus="howClose" aria-expanded="${ws.settings.howCloseness}">${ws.settings.howCloseness ? 'Hide how closeness is measured' : 'How is closeness measured?'}</button>
+        <button class="btn small show" id="howCloseToggle" data-focus="howClose" aria-expanded="${ws.settings.howCloseness}">${ws.settings.howCloseness ? 'Hide how closeness is measured' : 'How is closeness measured?'}</button>
         <p class="small" ${ws.settings.howCloseness ? '' : 'hidden'}>${HOW_CLOSE}</p>
       </div>
       <div class="cards" id="cards">${neighbourCards(ws)}</div>
@@ -111,17 +111,17 @@ export function renderReadTab(body, ws) {
   body.innerHTML = `<div class="read">
     <div class="answer">
       <div class="nav moveBar">
-        <button class="btn ghost" id="back" data-focus="back" ${ws.history.length ? '' : 'disabled'}><span aria-hidden="true">←</span> Back ${key('B')}</button>
-        <button class="btn" id="nextUnread" data-focus="nextUnread" aria-keyshortcuts="J">Next unread ${key('J')}</button>
-        <button class="btn ghost" id="nextSimilar" data-focus="nextSimilar" aria-keyshortcuts="K" ${ready ? '' : 'disabled'}>Next similar ${key('K')}</button>
+        <button class="btn go back" id="back" data-focus="back" ${ws.history.length ? '' : 'disabled'}><span aria-hidden="true">←</span> Back ${key('B')}</button>
+        <button class="btn go" id="nextUnread" data-focus="nextUnread" aria-keyshortcuts="J">Next unread ${key('J')}</button>
+        <button class="btn go" id="nextSimilar" data-focus="nextSimilar" aria-keyshortcuts="K" ${ready ? '' : 'disabled'}>Next similar ${key('K')}</button>
       </div>
       <div class="meta" title="${esc(question)}">${metaLine(ws, unit)}</div>
       ${question ? `<p class="question">${esc(question)}</p>` : ''}
       <p class="quote" tabindex="-1" data-focus="quote">${esc(unit.text)}</p>
       ${codesLine(ws, unit)}
       <div class="answerTools">
-        <button class="btn ghost small" id="interviewToggle" data-focus="interview" aria-expanded="false">Show the whole interview</button>
-        <button class="btn ghost small toSimilar" id="toSimilar">${ready ? plural(similarCount, 'similar answer') : 'Similar answers'} <span aria-hidden="true">↓</span></button>
+        <button class="btn small show" id="interviewToggle" data-focus="interview" aria-expanded="false">Show the whole interview</button>
+        <button class="btn small go toSimilar" id="toSimilar">${ready ? plural(similarCount, 'similar answer') : 'Similar answers'} <span aria-hidden="true">↓</span></button>
       </div>
       <div class="interview" id="interview" hidden></div>
       <div>
@@ -130,7 +130,7 @@ export function renderReadTab(body, ws) {
       </div>
       <form class="newTheme" id="newTheme">
         <input class="field" id="themeName" data-focus="themeName" placeholder="New theme, in your own words" aria-label="New theme name" aria-describedby="themeError" autocomplete="off">
-        <button class="btn theme" type="submit" data-focus="themeName">Make theme</button>
+        <button class="btn make" type="submit" data-focus="themeName">Make theme</button>
         <p class="formError" id="themeError" role="alert"></p>
       </form>
     </div>

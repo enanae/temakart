@@ -34,7 +34,7 @@ function closeList(ws, code, list) {
       <p>${esc(ws.answer(first.index).text)}</p>
       <small class="small">${closenessLabel(first.similarity)}${shared(ws, first.index, first.nearest)}${sameNote(ws, first)}</small>
       ${whyField('closeWhy')}
-      <div class="yesNo"><button class="btn theme small" id="addCode" data-focus="addCode">Add the code</button><button class="btn ghost small" id="notThis" data-focus="notThis">Not this</button></div>
+      <div class="yesNo"><button class="btn small decide" id="addCode" data-focus="addCode">Add the code</button><button class="btn small decide" id="notThis" data-focus="notThis">Not this</button></div>
     </div>`;
   const later = rest.slice(0, PREVIEWS).map((c) => `<div class="proposal"><p>${esc(ws.answer(c.index).text)}</p><small class="small">${closenessLabel(c.similarity)}${c.same.length > 1 ? sameNote(ws, c) : ''}</small></div>`).join('');
   const more = rest.length > PREVIEWS ? `<p class="small">${plural(rest.length - PREVIEWS, 'more answer')} after these.</p>` : '';
@@ -51,7 +51,7 @@ function unlikeList(ws, code, list, codedCount) {
       <p>${esc(ws.answer(first.index).text)}</p>
       <small class="small">Furthest from the rest of this code${maybe ? ` · maybe “${esc(maybe)}”?` : ''} · ${esc(ws.studentName(first.index))}</small>
       ${whyField('unlikeWhy')}
-      <div class="yesNo"><button class="btn ghost small" id="keepCode" data-focus="keepCode">Keep the code</button><button class="btn ghost small" id="removeCode" data-focus="removeCode">Remove the code</button></div>
+      <div class="yesNo"><button class="btn small decide" id="keepCode" data-focus="keepCode">Keep the code</button><button class="btn small decide" id="removeCode" data-focus="removeCode">Remove the code</button></div>
     </div>
     <p class="small">${list.length} of ${codedCount} ${list.length === 1 ? 'stands' : 'stand'} apart. The others sit close together.</p>`;
 }
@@ -60,7 +60,7 @@ export function renderChallengeTab(body, ws) {
   const codes = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
   const intro = '<p class="lede challengeNote"><b>Negative case analysis:</b> look for answers that do not fit a code, or that the code missed.</p><p class="small challengeNote">The computer points, you decide. It reads meaning, not opinion, and may miss irony or dialect.</p>';
   if (!codes.length) {
-    body.innerHTML = `${intro}<div class="empty"><p>No codes yet. Code some answers in Read and code first, then look for negative cases here.</p><button class="btn ghost" id="toRead">Read and code</button></div>`;
+    body.innerHTML = `${intro}<div class="empty"><p>No codes yet. Code some answers in Read and code first, then look for negative cases here.</p><button class="btn go" id="toRead">Read and code</button></div>`;
     $('#toRead', body).onclick = () => ws.showTab('code');
     return;
   }

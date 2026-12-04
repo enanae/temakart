@@ -32,7 +32,7 @@ function memberList(ws, theme) {
   if (!theme.members.size) return '<p class="small">No answers yet. Tag an answer with this theme in Read, and answers like it will be proposed here.</p>';
   return `<div class="list">${knownUnits(ws, theme.members).map(([id, i], k) => {
     const from = theme.proposed.has(id) ? ' · proposed by the tool, confirmed by you' : '';
-    return decisionRow(ws, i, from, `<button class="btn ghost small" data-takeout="${esc(id)}" data-k="${k}" data-focus="takeout-${k}">Take out</button>`);
+    return decisionRow(ws, i, from, `<button class="btn small decide" data-takeout="${esc(id)}" data-k="${k}" data-focus="takeout-${k}">Take out</button>`);
   }).join('')}</div>`;
 }
 
@@ -43,8 +43,8 @@ function rejectedList(ws, theme) {
   const open = ws.settings.showRejected;
   const label = open ? 'Hide the answers you said no to' : `Show the ${plural(rejected.length, 'answer')} you said no to`;
   return `<div class="rejected">
-    <button class="btn ghost small" id="rejectedToggle" data-focus="rejectedToggle" aria-expanded="${open}">${label}</button>
-    ${open ? `<div class="list">${rejected.map(([id, i], k) => decisionRow(ws, i, '', `<button class="btn ghost small" data-sayyes="${esc(id)}" data-k="${k}" data-focus="sayyes-${k}">Change to yes</button>`)).join('')}</div>` : ''}
+    <button class="btn small show" id="rejectedToggle" data-focus="rejectedToggle" aria-expanded="${open}">${label}</button>
+    ${open ? `<div class="list">${rejected.map(([id, i], k) => decisionRow(ws, i, '', `<button class="btn small decide" data-sayyes="${esc(id)}" data-k="${k}" data-focus="sayyes-${k}">Change to yes</button>`)).join('')}</div>` : ''}
   </div>`;
 }
 
@@ -58,21 +58,21 @@ function proposalList(ws, theme, proposals) {
       <p>${esc(unit.text)}</p>
       <div class="small">${metaLine(ws, unit)}</div>
       <div class="yesNo">
-        <button class="btn small theme" data-yes="${esc(id)}" data-focus="yes-${k}">Yes, it belongs</button>
-        <button class="btn small ghost" data-no="${esc(id)}" data-focus="no-${k}">No</button>
+        <button class="btn small decide" data-yes="${esc(id)}" data-focus="yes-${k}">Yes, it belongs</button>
+        <button class="btn small decide" data-no="${esc(id)}" data-focus="no-${k}">No</button>
       </div></div>`;
   }).join('');
 }
 
 function noticeLine(ws) {
   if (!ws.notice) return '';
-  return `<div class="notice" role="status">${ws.notice.text} <button class="btn ghost small" id="undo" data-focus="undo">Undo</button></div>`;
+  return `<div class="notice" role="status">${ws.notice.text} <button class="btn small" id="undo" data-focus="undo">Undo</button></div>`;
 }
 
 function newThemeForm() {
   return `<form class="newTheme" id="codebookTheme">
     <input class="field" id="codebookName" data-focus="codebookName" placeholder="New theme, in your own words" aria-label="New theme name" aria-describedby="codebookError" autocomplete="off">
-    <button class="btn theme" type="submit" data-focus="codebookName">Make theme</button>
+    <button class="btn make" type="submit" data-focus="codebookName">Make theme</button>
     <p class="formError" id="codebookError" role="alert"></p>
   </form>`;
 }
@@ -81,16 +81,16 @@ function themeHeading(ws, theme) {
   if (ws.renaming === theme) {
     return `<form class="newTheme" id="renameForm">
       <input class="field" id="renameField" data-focus="renameField" value="${esc(theme.name)}" aria-label="Theme name" aria-describedby="renameError" autocomplete="off">
-      <button class="btn" type="submit" data-focus="rename">Save name</button>
-      <button class="btn ghost" type="button" id="renameCancel" data-focus="rename">Cancel</button>
+      <button class="btn make" type="submit" data-focus="rename">Save name</button>
+      <button class="btn" type="button" id="renameCancel" data-focus="rename">Cancel</button>
       <p class="formError" id="renameError" role="alert"></p>
     </form>`;
   }
   return `<div class="themeHead">
       <h2><span class="swatch" style="${themeStyle(theme)}"></span>${esc(theme.name)}</h2>
       <div class="nav">
-        <button class="btn ghost small" id="rename" data-focus="rename">Rename</button>
-        <button class="btn ghost small" id="delete" data-focus="delete">Delete</button>
+        <button class="btn small show" id="rename" data-focus="rename">Rename</button>
+        <button class="btn small away" id="delete" data-focus="delete">Delete</button>
       </div>
     </div>`;
 }

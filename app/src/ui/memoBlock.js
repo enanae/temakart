@@ -25,10 +25,10 @@ export function memoBlockHtml(about, memos, writing, { heading = 'Memos' } = {})
   const form = open ? `<form class="memoForm" data-memo-form="${esc(key)}">
       <textarea class="field" data-memo-text="${esc(key)}" data-focus="memoText" rows="3" aria-label="New memo" placeholder="What are you thinking? The memo is kept with today's date.">${esc(writing.draft)}</textarea>
       <p class="formError" role="alert"></p>
-      <div class="nav"><button class="btn small" type="submit" data-focus="memoSave">Save memo</button><button class="btn ghost small" type="button" data-memo-cancel="${esc(key)}">Cancel</button></div>
+      <div class="nav"><button class="btn small make" type="submit" data-focus="memoSave">Save memo</button><button class="btn small" type="button" data-memo-cancel="${esc(key)}">Cancel</button></div>
     </form>` : '';
   return `<div class="memos">
-    <div class="memoHead"><b>${esc(heading)}</b><button class="btn ghost small" data-memo-open="${esc(key)}" data-focus="memo-${esc(key)}" aria-expanded="${open}">Write a memo</button></div>
+    <div class="memoHead"><b>${esc(heading)}</b><button class="btn small show" data-memo-open="${esc(key)}" data-focus="memo-${esc(key)}" aria-expanded="${open}">Write a memo</button></div>
     ${form}${memoList(memos)}
   </div>`;
 }

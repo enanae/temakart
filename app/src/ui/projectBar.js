@@ -14,9 +14,9 @@ const SWITCH_WORDS = {
 };
 
 export function projectButtonsHtml(project) {
-  return `<button class="btn ghost small" id="helpSwitch" data-focus="helpSwitch" aria-expanded="false">Help: ${lowerFirst(HELP_NAMES[project.help])}</button>
-    <button class="btn ghost small" id="memosToggle" data-focus="memosToggle" aria-expanded="false" aria-controls="projectMemos">Memos</button>
-    <button class="btn ghost small" id="historyToggle" data-focus="historyToggle" aria-expanded="false" aria-controls="projectHistory">Audit trail</button>`;
+  return `<button class="btn small show" id="helpSwitch" data-focus="helpSwitch" aria-expanded="false">Help: ${lowerFirst(HELP_NAMES[project.help])}</button>
+    <button class="btn small show" id="memosToggle" data-focus="memosToggle" aria-expanded="false" aria-controls="projectMemos">Memos</button>
+    <button class="btn small show" id="historyToggle" data-focus="historyToggle" aria-expanded="false" aria-controls="projectHistory">Audit trail</button>`;
 }
 
 // Goes right under the bar: the switch question, then the history list.
@@ -48,7 +48,7 @@ function memosHtml(project, writing, target) {
   const all = project.memos.newestFirst();
   const items = all.map((m, k) => {
     const { label, open } = target(m.about);
-    const go = open ? `<button class="btn ghost small" data-memo-go="${k}">Go to ${esc(label)}</button>` : `<span class="small">On ${esc(label)}</span>`;
+    const go = open ? `<button class="btn small go" data-memo-go="${k}">Go to ${esc(label)}</button>` : `<span class="small">On ${esc(label)}</span>`;
     return `<li><span class="small">${esc(memoWhen(m.at))}</span><p>${esc(m.text)}</p>${go}</li>`;
   }).join('');
   return `<h2>Memos</h2>
@@ -75,7 +75,7 @@ export function wireProjectBar(container, { project, onSwitch, memoTarget = null
     ask.hidden = !ask.hidden;
     helpButton.setAttribute('aria-expanded', String(!ask.hidden));
     ask.innerHTML = `<span>Switch to “${HELP_NAMES[other]}”? ${SWITCH_WORDS[other]} The switch is written in the audit trail.</span>
-      <button class="btn small" id="switchYes">Switch</button><button class="btn ghost small" id="switchNo">Keep “${HELP_NAMES[project.help]}”</button>`;
+      <button class="btn small decide" id="switchYes">Switch</button><button class="btn small decide" id="switchNo">Keep “${HELP_NAMES[project.help]}”</button>`;
     if (ask.hidden) return;
     $('#switchYes', ask).onclick = onSwitch;
     $('#switchNo', ask).onclick = () => { ask.hidden = true; helpButton.setAttribute('aria-expanded', 'false'); helpButton.focus(); };

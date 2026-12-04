@@ -23,7 +23,7 @@ export function mountVersion(container) {
   container.innerHTML = `<span>Version ${BUILD.id}${date ? `, ${date}` : ''}</span>
     <span class="update" id="update" hidden>
       <span>A newer version is live. Your themes are saved; after reloading, open your file again.</span>
-      <button class="btn small" id="reload">Reload to update</button>
+      <button class="btn small go" id="reload">Reload to update</button>
     </span>`;
   $('#reload', container).onclick = () => location.reload();
   if (BUILD.id === 'dev') return;

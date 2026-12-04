@@ -56,7 +56,7 @@ export function renderHelpScreen(container, { groups, codesBrought = 0, onChoose
       <textarea id="expectation" aria-describedby="expectationHelp"></textarea>
     </div>
     <div class="nav startNav">
-      <button class="btn" id="start" disabled>Start reading</button>
+      <button class="btn go" id="start" disabled>Start reading</button>
       <span class="small" id="startHelp">Choose one of the two first.</span>
     </div>
   </section>`;
