@@ -9,7 +9,7 @@ import { sameName } from './names.js';
 import { CodingTimes } from './codingTimes.js';
 import { ReadingWays } from './readingWays.js';
 import { MemoBook } from './memos.js';
-import { presetFor, toolById, TOOL_STATE } from './methods.js';
+import { presetFor, toolById, methodById, kindOf, TOOL_STATE } from './methods.js';
 import { snapshotOf } from './rounds.js';
 import { Deidentification, REASONS, LIST_VERSION } from './deidentify.js';
 
@@ -74,15 +74,28 @@ export class Project {
   chooseMethod({ id, kind, called, help, label }, expectationText = '') {
     const first = this.method === null;
     const otherLoop = !first && (id !== this.method.id || kind !== this.method.kind);
+    const resets = this.methodResets;
     this.method = { id, kind, called, tools: {}, added: [] };
     this.methodNoteSeen = true;
     this.step = null; // the new route starts at its first step
     if (otherLoop) { this.rounds = []; this.loopEnded = null; } // another method's loop starts at round 1
-    this.history.add(`${first ? 'Chose' : 'Changed'} the method: ${label}; groups of codes are called ${called}`, METHOD);
+    this.history.add(`${first ? 'Chose' : 'Changed'} the method: ${label}; groups of codes are called ${called}`, { ...METHOD, flag: resets.length ? `Back to this method’s defaults: ${resets.join('; ')}. The codes stay.` : '' });
     if (this.help === null) this.history.add(`Chose when the computer helps: ${HELP_NAMES[help]}`, METHOD);
     else if (help !== this.help) this.history.add(`Switched when the computer helps to: ${HELP_NAMES[help]}`, METHOD);
     this.help = help;
     this.notePreconceptions(expectationText);
+  }
+
+  // What choosing a method again puts back to its defaults: tools switched
+  // in the Method panel and steps added from other methods, in words.
+  get methodResets() {
+    if (!this.method) return [];
+    const tools = Object.entries(this.method.tools ?? {}).map(([id, on]) => `${toolById(id)?.name ?? id} switched ${on ? 'on' : 'off'}`);
+    const added = (this.method.added ?? []).map(([id, kind]) => {
+      const method = methodById(id);
+      return `the steps of ${method ? `${method.name}, ${kindOf(method, kind).name}` : id} added`;
+    });
+    return [...tools, ...added];
   }
 
   // Epic H5: a tool switched on or off in the Method panel. reason: why the

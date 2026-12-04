@@ -15,7 +15,7 @@ export function timeLeft(startedAt, share, now = performance.now()) {
 export class MeaningStatus {
   constructor(container) {
     this.container = container;
-    this.text = 'Getting the language model ready on this computer…';
+    this.text = 'Getting the embedding model ready on this computer…';
     this.baseline = null; // { at, share } of the first progress this object saw
   }
 
@@ -31,9 +31,9 @@ export class MeaningStatus {
 
   units() {}
 
-  model(received, total) { this.show(`Loading the language model: ${formatBytes(received)} of ${formatBytes(total)}, from the app's own files.`); }
+  model(received, total) { this.show(`Loading the embedding model: ${formatBytes(received)} of ${formatBytes(total)}, from the app's own files.`); }
 
-  modelStarting() { this.show('Starting the language model on this computer…'); }
+  modelStarting() { this.show('Starting the embedding model on this computer…'); }
 
   modelReady() { this.baseline = { at: performance.now(), share: 0 }; }
 

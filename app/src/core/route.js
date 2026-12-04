@@ -35,6 +35,8 @@ const HOMES = {
 };
 
 // A project from before methods keeps the tabs it had.
+const READING_TOOLS = ['readCode', 'readParagraphs', 'similar'];
+
 // Always step 1, as the report is always the last (epic B4).
 const FIRST = ['De-identify', 'deidentify'];
 
@@ -49,6 +51,16 @@ export const homeOf = (tool) => HOMES[tool] ?? null;
 // The kind's steps, then the steps of each method added in the Method
 // panel (epic H5) whose tools are not in the route yet, all before the
 // last step (the report). Names follow the first method.
+// A step added from another method says the first method's word for a
+// group of codes: "Defining and naming themes" in a categories project
+// reads "Defining and naming categories".
+const ONE = { themes: 'theme', categories: 'category', 'categories of description': 'category of description', codes: 'code' };
+function inOwnWords(label, from, to) {
+  if (!from || !to || from === to) return label;
+  const swap = (text, a, b) => text.replace(new RegExp(`\\b${a}\\b`, 'gi'), (m) => (m[0] === m[0].toUpperCase() ? b[0].toUpperCase() + b.slice(1) : b));
+  return swap(swap(label, from, to), ONE[from] ?? from, ONE[to] ?? to);
+}
+
 // A step of the kind's own loop (epic H12) carries true as a third item.
 function joinedSteps(method) {
   const { loop, steps: own } = presetFor(method.id, method.kind);
@@ -56,10 +68,11 @@ function joinedSteps(method) {
   const named = new Set(steps.map(([, tool]) => tool));
   const added = [];
   for (const [id, kind] of method.added ?? []) {
-    for (const [label, tool] of presetFor(id, kind).steps.slice(0, -1)) {
+    const other = presetFor(id, kind);
+    for (const [label, tool] of other.steps.slice(0, -1)) {
       if (named.has(tool)) continue;
       named.add(tool);
-      added.push([label, tool]);
+      added.push([inOwnWords(label, other.called, method.called), tool]);
     }
   }
   return [...steps.slice(0, -1), ...added, ...steps.slice(-1)];
@@ -77,7 +90,7 @@ export function toolOn(project, tool, steps = joinedSteps(project.method)) {
 }
 
 // Switched-off tools leave the route; a tool switched on but named in no
-// step gets a step of its own, before the report.
+// step gets a step of its own, after the first reading step.
 function methodSteps(project) {
   const joined = joinedSteps(project.method);
   const on = (tool) => tool === 'report' || toolOn(project, tool, joined);
@@ -85,7 +98,12 @@ function methodSteps(project) {
   const extra = TOOLS.filter(({ id }) => !named.has(id) && homeOf(id)?.screen && on(id)).map(({ id, name }) => [name, id]);
   const kept = joined.filter(([, tool]) => on(tool));
   const first = on(FIRST[1]) ? [FIRST] : [];
-  return [...first, ...kept.slice(0, -1), ...extra.filter(([, id]) => id !== FIRST[1]), ...kept.slice(-1)];
+  const extras = extra.filter(([, id]) => id !== FIRST[1]);
+  // Extra tools go right after the first step that reads or codes the
+  // answers, where they are used; else before the report.
+  const reading = kept.findIndex(([, tool]) => READING_TOOLS.includes(tool));
+  const at = reading >= 0 ? reading + 1 : kept.length - 1;
+  return [...first, ...kept.slice(0, at), ...extras, ...kept.slice(at)];
 }
 
 // The steps for a project: [{ label, tool, home }]. home is null for a

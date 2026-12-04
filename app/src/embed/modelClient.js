@@ -1,4 +1,4 @@
-// The page's side of the language model. The model itself runs in a
+// The page's side of the embedding model. The model itself runs in a
 // background worker (modelWorker.js), so the page keeps responding to
 // clicks, scrolling and the reload button while the model starts and reads.
 // The model is loaded once per visit and reused for the next file.
@@ -121,7 +121,7 @@ export class ModelClient {
       this.worker.terminate();
       this.worker = null;
       this.loading = null;
-      this.handlers.crashed?.(new WorkerCrashed(event.message || 'the language model stopped working'));
+      this.handlers.crashed?.(new WorkerCrashed(event.message || 'the embedding model stopped working'));
     };
     return this.worker;
   }

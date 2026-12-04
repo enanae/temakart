@@ -1,4 +1,4 @@
-// Runs the language model. This file runs inside a background worker (see
+// Runs the embedding model. This file runs inside a background worker (see
 // modelWorker.js), so the page stays responsive while the model starts and
 // reads. The model and the runtime are files that ship with the app; remote
 // model hubs are switched off, so the model can only come from here, and

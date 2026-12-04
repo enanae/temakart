@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Downloads the language model the app ships with and pins its exact bytes.
+# Downloads the embedding model the app ships with and pins its exact bytes.
 # Model: paraphrase-multilingual-MiniLM-L12-v2, int8 ONNX (Xenova's copy),
 # chosen in the embedding spike (spikes/embedding/README.md).
 #
