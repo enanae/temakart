@@ -1,11 +1,14 @@
-// The working screen after a file is read: tabs for reading, growing a
-// theme and unusual answers. Holds the reading state and saves themes and
-// progress in this browser after every change.
+// The reading screen: paragraphs with similar ones beside them, growing a
+// theme and outliers. Holds the reading state and saves themes and
+// progress in this browser after every change. The route (epic H4) moves
+// between this screen and the coding screen.
 //
 // Every change re-draws the tab, so the workspace remembers which control
 // had focus and puts focus back on it, and tells screen readers when the
 // answer being read changes.
-import { $, $$, esc, keepInRow } from './dom.js';
+import { $, esc } from './dom.js';
+import { SCREENS } from '../core/route.js';
+import { RouteNav, renderLaterStep, renderPreconceptionsStep } from './routeBar.js';
 import { saveSession } from '../core/session.js';
 import { proposalsFor } from '../core/themes.js';
 import { renderReadTab } from './readTab.js';
@@ -30,12 +33,12 @@ const FOCUS_FALLBACK = {
 };
 
 export class Workspace {
-  // onSwitchHelp(): the person switched to "After I have coded".
-  constructor(container, { corpus, session, key, fileName, shown, onNewFile, onSwitchHelp, onChooseMethod }) {
+  // route: { steps, step, onOpenStep, onStepChange }, see ui/routeBar.js.
+  constructor(container, { corpus, session, key, fileName, shown, onNewFile, onChooseMethod, route }) {
     this.container = container;
     this.project = session.project;
-    this.onSwitchHelp = onSwitchHelp;
     this.onChooseMethod = onChooseMethod;
+    this.routeNav = new RouteNav({ ...route, screen: SCREENS.READING });
     this.corpus = corpus;
     this.themes = session.themes;
     this.read = session.read;
@@ -49,7 +52,7 @@ export class Workspace {
     this.meaningStatus = new MeaningStatus(container);
     this.current = this.startAt(session.current);
     this.history = [];
-    this.tab = 'read';
+    this.tab = (this.routeNav.firstTab() ?? { tab: 'read' }).tab;
     this.growTheme = 0;
     this.notice = null; // { text, undo } shown in place after a delete
     this.renaming = null; // the theme whose name is being edited in Grow a theme
@@ -66,21 +69,19 @@ export class Workspace {
 
   mount() {
     this.container.innerHTML = `<section class="work">
-      <div class="tabs" role="tablist">
-        ${TABS.map(([id, label]) => `<button class="tab" role="tab" data-tab="${id}" data-focus="tab-${id}">${label}</button>`).join('')}
-      </div>
+      ${this.routeNav.html()}
       <div class="workInfo">
         <span class="progress" id="progress"></span>
-        ${projectButtonsHtml(this.project)}
+        ${projectButtonsHtml()}
         <button class="btn small go back" id="newFile">Load another file</button>
       </div>
       <div class="projectPanels">${projectPanelsHtml(this.project)}</div>
       <div id="tabBody"></div>
       <p class="srOnly" id="announce" aria-live="polite"></p>
     </section>`;
-    for (const button of $$('.tab', this.container)) button.onclick = () => this.showTab(button.dataset.tab);
+    this.routeNav.wire(this.container, this);
     $('#newFile', this.container).onclick = this.onNewFile;
-    this.projectBar = wireProjectBar(this.container, { project: this.project, onSwitch: this.onSwitchHelp, onChooseMethod: this.onChooseMethod, onChange: () => this.changed() });
+    this.projectBar = wireProjectBar(this.container, { project: this.project, onChooseMethod: this.onChooseMethod, onChange: () => this.changed() });
     this.render();
   }
 
@@ -99,16 +100,15 @@ export class Workspace {
 
   render() {
     const focusKey = this.takeFocusRequest() ?? document.activeElement?.closest?.('[data-focus]')?.dataset.focus;
-    for (const button of $$('.tab', this.container)) {
-      button.setAttribute('aria-selected', String(button.dataset.tab === this.tab));
-    }
-    keepInRow($('.tabs', this.container), $('.tab[aria-selected="true"]', this.container));
+    this.routeNav.follow(this.container, this.tab);
     const read = this.read.size.toLocaleString('en-GB');
     const withoutTheme = (this.corpus.size - this.themedCount()).toLocaleString('en-GB');
     $('#progress', this.container).textContent = `${read} of ${this.corpus.size.toLocaleString('en-GB')} paragraphs read · ${withoutTheme} without a theme`;
-    const [, , renderTab] = TABS.find(([id]) => id === this.tab);
     document.onkeydown = null; // each tab sets its own keys
-    renderTab($('#tabBody', this.container), this);
+    const body = $('#tabBody', this.container);
+    if (this.tab === 'later') renderLaterStep(body, this.routeNav.step);
+    else if (this.tab === 'preconceptions') renderPreconceptionsStep(body, this);
+    else TABS.find(([id]) => id === this.tab)[2](body, this);
     if (focusKey) this.refocus(focusKey);
   }
 
@@ -138,6 +138,11 @@ export class Workspace {
   }
 
   changed() {
+    this.save();
+    this.render();
+  }
+
+  save() {
     saveSession(this.key, {
       themes: this.themes,
       read: this.read,
@@ -145,7 +150,6 @@ export class Workspace {
       project: this.project,
       about: { fileName: this.fileName, savedAt: Date.now() },
     });
-    this.render();
   }
 
   announce() {

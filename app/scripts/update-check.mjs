@@ -67,10 +67,12 @@ async function openTestFile({ tickRemember, again = false }) {
   if (tickRemember) await page.check('#remember');
   else await page.waitForFunction(() => document.querySelector('#remember')?.checked, null, { timeout: 5000 });
   await page.click('#go');
-  // Asked once per file: which method? Only the first time. Qualitative
-  // content analysis has the computer help while reading.
-  if (await page.locator('[data-method="qca"]').isVisible({ timeout: 1500 }).catch(() => false)) {
-    await page.click('[data-method="qca"]');
+  // Asked once per file: which method? Only the first time. "I'll choose
+  // the tools myself", with the computer helping while reading.
+  if (await page.locator('[data-method="own"]').isVisible({ timeout: 1500 }).catch(() => false)) {
+    await page.click('[data-method="own"]');
+    await page.click('[data-setting="help"]');
+    await page.check('input[name="help"][value="while"]');
     await page.click('#start');
   }
 }
@@ -80,6 +82,7 @@ try {
   await openTestFile({ tickRemember: true });
   await page.waitForSelector('#startNow, .read .quote', { timeout: 60000 });
   if (await page.locator('#startNow').isVisible()) await page.click('#startNow');
+  await page.click('[data-tool="similar"]'); // the route starts on Read and code
   await page.waitForSelector('.read .quote');
   await page.fill('#themeName', 'Survives updates');
   await page.click('#newTheme button');

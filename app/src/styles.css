@@ -9,7 +9,7 @@
 --paper:#ffffff;--panel:#fafafa;--line:#e6e6e6;--pencil:#8a8d93;--soft:#5c5f66;--ink:#111111;--alert:#c8372d;
 --yellow:#f9c943;--lblue:#6fc0cf;--red:#da4356;--redFill:#de5667;--green:#6fae58;--orange:#e88242;--dblue:#005f94;
 --hl1:#a7a9f3;--hl2:#f6959b;--hl3:#c2b868;--hl4:#45e2c2;--hl5:#bfd853;--hl6:#fdbdf5;
---hl1-ink:var(--ink);--hl2-ink:var(--ink);--hl3-ink:var(--ink);--hl4-ink:var(--ink);--hl5-ink:var(--ink);--hl6-ink:var(--ink);--r:10px;
+--hl1-ink:var(--ink);--hl2-ink:var(--ink);--hl3-ink:var(--ink);--hl4-ink:var(--ink);--hl5-ink:var(--ink);--hl6-ink:var(--ink);--r:10px;--routeH:58px;
 --i-go:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 --i-make:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5v14M5 12h14' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
 --i-show:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='none' stroke='%23000' stroke-width='1.9'/%3E%3C/svg%3E");
@@ -67,7 +67,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .btn:disabled{opacity:.4;cursor:default}
 .btn:hover:not(:disabled){filter:brightness(.96)}
 .field{min-height:44px;padding:0 12px;font-size:16px;border:1px solid #c9cacc;border-radius:var(--r);background:var(--paper)}
-:is(.btn,.tab,.field,.card,.chip,.drop):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+:is(.btn,.routeStep,.field,.card,.chip,.drop):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .nav{display:flex;gap:8px;flex-wrap:wrap}
 .toggle{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
 .toggle input{width:18px;height:18px;accent-color:var(--ink)}
@@ -200,9 +200,10 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .mosaic i.on{background:var(--ink)}
 
 /* workspace */
-/* The tabs stay on one line. When the buttons beside them do not fit, they
-   move to their own line under the tabs. History and the switch question lie
-   over the content, so nothing below them moves. */
+/* The route (the method's steps) has a line of its own and scrolls
+   sideways when it is long. The buttons of the project sit under it on the
+   right. Memos and the audit trail lie over the content, so nothing below
+   them moves. */
 .work{display:flex;flex-wrap:wrap;align-items:center;column-gap:24px}
 .projectPanels{flex:1 1 100%;order:3;position:relative;z-index:6}
 .panelStack{position:absolute;right:0;top:8px;width:min(520px,100%);display:grid;gap:8px}
@@ -211,11 +212,19 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .projectHistory p{margin:0}
 .projectHistory ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;max-height:320px;overflow:auto}
 .projectHistory .why{display:block}
-.tabs{order:1;display:flex;flex-wrap:nowrap;gap:12px;align-items:center;padding-bottom:12px}
+.route{order:1;flex:1 1 100%;min-width:0;overflow-x:auto;padding:2px 2px 12px}
+.route ol{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.route li{flex:none}
+.routeStep{flex:none;display:inline-flex;gap:8px;align-items:center;white-space:nowrap;min-height:40px;padding:0 14px 0 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--ink);cursor:pointer;font:600 15px/1 "Figtree",system-ui,sans-serif}
+.routeStep .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--pencil);font-size:13px;font-variant-numeric:tabular-nums}
+.routeStep.later{color:var(--soft);border-style:dashed}
+.routeStep[aria-current="step"]{border-color:var(--dblue);background:var(--dblue);color:#fff}
+.routeStep[aria-current="step"] .n{border-color:#fff}
+.preStep{max-width:760px}
+.preStep h2,.preStep p{margin:0}
+.preStep textarea{min-height:120px;padding:10px 12px;font:16px/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
 .workInfo{order:2;flex:1 0 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;align-items:center;padding-bottom:12px}
 #tabBody{order:4;flex:1 1 100%;min-width:0;border-top:1px solid var(--line);padding-top:20px}
-.tab{flex:none;white-space:nowrap;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);cursor:pointer;font-weight:600}
-.tab[aria-selected="true"]{border-color:var(--dblue);background:var(--dblue);color:#fff}
 .progress{font:600 14px/1 "Figtree",system-ui,sans-serif;color:var(--soft);font-variant-numeric:tabular-nums}
 
 /* read */
@@ -410,7 +419,7 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .unusual{max-width:780px}
 
 @media (max-width:860px){.read,.read2,.grow,.columnsGrid,.probe,.choice,.boardWrap,.chal{grid-template-columns:minmax(0,1fr)}.cmpBody,.cmpBody.wide{grid-template-columns:minmax(0,1fr);grid-template-areas:"grid" "side" "dots"}.cmpBody.wide .side{grid-template-columns:minmax(0,1fr)}.drow{grid-template-columns:minmax(0,1fr);gap:4px}.answer{position:static}
-  .tabs{flex:1 1 100%;min-width:0;overflow-x:auto}
+  .route ol{flex-wrap:nowrap} /* one line that scrolls sideways, so the answer starts high */
   #tabBody{order:2}
   .workInfo{order:3;flex:1 1 100%;justify-content:flex-start;border-top:1px solid var(--line);padding:12px 0 0;margin:24px 0 0}
   .projectPanels{order:4}
@@ -439,12 +448,14 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .sideHead{order:-2}
   .side .cards{order:-1}
   .page{padding-top:16px}
-  .foot{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-  .tabs{gap:6px;padding-bottom:10px}
+  .foot{padding-bottom:calc(96px + var(--routeH) + env(safe-area-inset-bottom,0px))}
+  /* the route sits at the bottom, in thumb reach; the reading buttons sit on it */
+  .route{position:fixed;left:0;right:0;bottom:0;z-index:6;height:var(--routeH);box-sizing:border-box;background:var(--paper);border-top:1px solid var(--line);padding:6px max(12px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+  .route ol{gap:6px;flex-wrap:nowrap}
+  .routeStep{min-height:44px;padding:0 10px 0 6px;font-size:14px}
   #tabBody{padding-top:14px}
-  .tab{padding:0 10px;font-size:15px;flex:none}
   .answer{padding:16px}
-  .moveBar{position:fixed;left:0;right:0;bottom:0;z-index:5;flex-wrap:nowrap;background:var(--paper);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .moveBar{position:fixed;left:0;right:0;bottom:var(--routeH);z-index:5;flex-wrap:nowrap;background:var(--paper);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
   .moveBar .btn{flex:1 1 auto;padding:0 10px}
   .moveBar #back{flex:0 0 auto}
   .toSimilar{display:inline-block}

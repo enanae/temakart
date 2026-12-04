@@ -1,0 +1,106 @@
+// Epic H4: the row of steps that replaces the tabs, in both screens. Any
+// step opens at any time; the current one is filled in. On a phone the row
+// sits at the bottom of the screen, within reach of a thumb.
+import { $, $$, esc, keepInRow } from './dom.js';
+import { stepForTab } from '../core/route.js';
+
+export function routeHtml(steps, current) {
+  const items = steps.map((step, i) => {
+    const here = i === current;
+    return `<li><button class="routeStep${step.home ? '' : ' later'}" data-step="${i}" data-tool="${step.tool}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}
+      aria-label="Step ${i + 1} of ${steps.length}: ${esc(step.label)}${step.home ? '' : ', comes in a later update'}">
+      <span class="n" aria-hidden="true">${i + 1}</span><span aria-hidden="true">${esc(step.label)}</span></button></li>`;
+  }).join('');
+  return `<nav class="route" aria-label="Your steps"><ol>${items}</ol></nav>`;
+}
+
+// Marks the current step without drawing the row again, so nothing moves.
+export function markStep(container, current) {
+  for (const button of $$('.routeStep', container)) {
+    if (Number(button.dataset.step) === current) button.setAttribute('aria-current', 'step');
+    else button.removeAttribute('aria-current');
+  }
+  const keep = () => keepInRow($('.route', container), $('.routeStep[aria-current]', container));
+  keep();
+  requestAnimationFrame(keep); // again once the row is laid out, on first draw
+}
+
+export function wireRoute(container, onStep) {
+  for (const button of $$('.routeStep', container)) button.onclick = () => onStep(Number(button.dataset.step));
+}
+
+// Your preconceptions as a step of its own (bracketing, for example): what
+// was written on the method screen, and a way to add to it.
+export function renderPreconceptionsStep(body, ws) {
+  const written = ws.project.expectation?.text ?? '';
+  body.innerHTML = `<div class="box preStep"><h2>Your preconceptions</h2>
+    <p class="small" id="preHelp">A reflexive note: what do you expect to find? Only you see this. It is kept with the project and shown next to your results when you compare groups. A change is written in the audit trail.</p>
+    <label class="srOnly" for="preText">Your preconceptions</label>
+    <textarea id="preText" class="field" data-focus="preText" aria-describedby="preHelp">${esc(written)}</textarea>
+    <div class="nav"><button class="btn" id="preSave" data-focus="preSave">Save</button></div></div>`;
+  $('#preSave', body).onclick = () => {
+    const text = $('#preText', body).value;
+    if (!ws.project.notePreconceptions(text)) { ws.say('Nothing changed.'); return; }
+    ws.say('Your preconceptions are saved.');
+    ws.changed();
+  };
+}
+
+// The page for a step whose tool is not built yet.
+export function renderLaterStep(body, step) {
+  body.innerHTML = `<div class="empty"><h2>${esc(step.label)}</h2>
+    <p>This step comes in a later update. Until then, the other steps work as usual, and your memos and the audit trail keep what you decide.</p></div>`;
+}
+
+// The route's state inside one screen. steps: from core/route.js; screen:
+// which screen this is; onOpenStep(i): a step that lives on the other
+// screen; onStepChange(i): the current step changed, to keep it.
+export class RouteNav {
+  constructor({ steps, step, screen, onOpenStep, onStepChange }) {
+    this.steps = steps;
+    this.current = step;
+    this.screen = screen;
+    this.onOpenStep = onOpenStep;
+    this.onStepChange = onStepChange;
+  }
+
+  html() { return routeHtml(this.steps, this.current); }
+
+  get step() { return this.steps[this.current]; }
+
+  // The tab (and categories view) this screen starts on; null for the
+  // screen's own first tab.
+  firstTab() {
+    const home = this.step?.home;
+    if (!home) return { tab: 'later' };
+    if (home.page) return { tab: home.page };
+    return home.screen === this.screen ? { tab: home.tab, view: home.view } : null;
+  }
+
+  wire(container, ws) { wireRoute(container, (i) => this.open(i, ws)); }
+
+  open(i, ws) {
+    const home = this.steps[i].home;
+    this.current = i;
+    if (!home) { ws.showTab('later'); return; }
+    if (home.panel) {
+      this.panelOver = ws.tab; // the step stays current while this tab shows
+      markStep(ws.container, i);
+      this.onStepChange(i);
+      ws.projectBar.open(home.panel);
+      return;
+    }
+    if (home.page) { ws.showTab(home.page); return; }
+    if (home.screen !== this.screen) { this.onOpenStep(i); return; }
+    if (home.view) ws.categoryView = home.view;
+    ws.showTab(home.tab);
+  }
+
+  // Called on each draw: the step follows the tab, then the row is marked.
+  follow(container, tab) {
+    const onPanel = this.step?.home?.panel && tab === this.panelOver;
+    if (tab !== 'later' && !onPanel) this.current = stepForTab(this.steps, this.current, this.screen, tab);
+    markStep(container, this.current);
+    this.onStepChange(this.current);
+  }
+}

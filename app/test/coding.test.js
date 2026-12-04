@@ -35,20 +35,23 @@ test('the project history keeps entries with time and an optional why', () => {
   assert.deepEqual(history.newestFirst(), [{ at: 2, text: 'Second', note: 'because' }, { at: 1, text: 'First' }]);
 });
 
-test('choosing and switching when the computer helps is written to the history', () => {
+test('choosing a method and changing how the computer helps is written to the history', () => {
   const project = new Project();
   assert.equal(project.chosen, false);
-  project.choose(HELP.AFTER, 'HF talks about growth');
-  project.switchHelp();
+  const qca = { id: 'qca', kind: 'eloKyngas', called: 'categories', label: 'Qualitative content analysis, Elo and Kyngäs' };
+  project.chooseMethod({ ...qca, help: HELP.AFTER }, 'HF talks about growth');
+  project.chooseMethod({ ...qca, help: HELP.WHILE });
   assert.equal(project.help, HELP.WHILE);
   assert.deepEqual(project.history.entries.map((e) => e.text), [
+    'Chose the method: Qualitative content analysis, Elo and Kyngäs; groups of codes are called categories',
     'Chose when the computer helps: After I have coded',
     'Wrote down my preconceptions',
+    'Changed the method: Qualitative content analysis, Elo and Kyngäs; groups of codes are called categories',
     'Switched when the computer helps to: While I read',
   ]);
   const again = Project.fromJSON(JSON.parse(JSON.stringify(project)));
   assert.equal(again.expectation.text, 'HF talks about growth');
-  assert.equal(again.history.size, 3);
+  assert.equal(again.history.size, 5);
 });
 
 test('paragraphs join back into whole answers, in file order', () => {

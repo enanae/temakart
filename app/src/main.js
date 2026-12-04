@@ -11,6 +11,7 @@ import { prepareCorpus, findMeaning, isRemembered } from './core/readFile.js';
 import { fanOut } from './core/fanOut.js';
 import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey } from './core/session.js';
 import { HELP } from './core/project.js';
+import { routeOf, startStep, SCREENS } from './core/route.js';
 import { keepFile, forgetFile } from './core/keptFiles.js';
 import { placeInAnswers, placeInParagraphs } from './core/answers.js';
 import { ModelClient, ReadStopped } from './embed/modelClient.js';
@@ -176,20 +177,43 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
   const progress = fanOut();
   const save = () => saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
 
-  const mountWorkspace = () => {
+  // The route (epic H4): the method's steps. A step opens on the screen
+  // that holds its tool; a step not built yet stays on the screen in use.
+  let steps = routeOf(project);
+  const screenOf = (kind) => (kind instanceof CodingWorkspace ? SCREENS.CODING : SCREENS.READING);
+  // The screen in use saves, so its own place (such as the paragraph being
+  // read) is kept with the step.
+  const keepStep = (i) => {
+    if (project.step === i) return;
+    project.step = i;
+    if (workspace) workspace.save();
+    else save();
+  };
+
+  const mountWorkspace = (step = startStep(steps, project.step)) => {
     if (mine !== opened || choosingMethod) return;
+    const from = workspace && screenOf(workspace);
+    const to = steps[step].home?.screen ?? from ?? SCREENS.CODING;
+    if (from && from !== to) carryPlace(from);
     if (workspace) progress.remove(workspace.meaningStatus);
     if (readingScreen) progress.remove(readingScreen);
     atTop();
-    const Kind = project.help === HELP.AFTER ? CodingWorkspace : Workspace;
-    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, onSwitchHelp: switchHelp, onChooseMethod: chooseMethod });
+    const Kind = to === SCREENS.CODING ? CodingWorkspace : Workspace;
+    const route = { steps, step, onOpenStep: openStep, onStepChange: keepStep };
+    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, onChooseMethod: chooseMethod, route });
+    keepStep(step);
     progress.add(workspace.meaningStatus);
   };
   const openWorkspace = () => { if (!workspace) mountWorkspace(); };
-  // Keeps what was read and the place, so switching never looks like lost
-  // work. Call it before the project's help changes.
-  function carryPlace() {
-    if (project.help === HELP.AFTER) {
+  function openStep(i) {
+    mountWorkspace(i);
+    $(`[data-step="${i}"]`)?.focus();
+  }
+
+  // Keeps what was read and the place when the route moves to the other
+  // screen, so moving never looks like lost work.
+  function carryPlace(from) {
+    if (from === SCREENS.CODING) {
       const place = placeInParagraphs(corpus.units, project.readAnswers, project.currentAnswer);
       for (const id of place.read) session.read.add(id);
       session.current = place.current ?? session.current;
@@ -198,14 +222,6 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
       for (const id of place.read) project.readAnswers.add(id);
       project.currentAnswer = place.current ?? project.currentAnswer;
     }
-  }
-
-  function switchHelp() {
-    carryPlace();
-    project.switchHelp();
-    save();
-    mountWorkspace();
-    $('#helpSwitch')?.focus();
   }
 
   // The Method button, and the one-time note on a project from before
@@ -224,9 +240,9 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
       preconceptions: project.expectation?.text ?? '',
       onCancel: back,
       onChoose: (method, preconceptions) => {
-        if (method.help !== project.help) carryPlace();
         project.chooseMethod(method, preconceptions);
-        save();
+        steps = routeOf(project);
+        workspace.save();
         back();
       },
     });

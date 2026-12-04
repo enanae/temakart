@@ -1,11 +1,16 @@
-// The working screen for "After I have coded": the researcher reads whole
-// answers and codes them on her own first. Faculty and year stay hidden,
-// similar answers are sealed until she opens them, and every decision goes
-// to the project history. Saves after every change, like the themes do.
+// The coding screen: the researcher reads whole answers and codes them.
+// Faculty and year stay hidden. When the computer helps after coding,
+// similar answers are sealed until she opens them; when it helps while she
+// reads, they are open. Every decision goes to the project history. Saves
+// after every change, like the themes do. The route (epic H4) moves
+// between this screen and the reading screen.
 //
 // Every change re-draws the tab, so the workspace puts focus back on the
 // control that had it and tells screen readers what happened.
-import { $, $$, keepInRow } from '../dom.js';
+import { $ } from '../dom.js';
+import { HELP } from '../../core/project.js';
+import { SCREENS } from '../../core/route.js';
+import { RouteNav, renderLaterStep, renderPreconceptionsStep } from '../routeBar.js';
 import { saveSession } from '../../core/session.js';
 import { answersFromUnits, answerVectors, blindNumbers, mixedOrder } from '../../core/answers.js';
 import { VarietyTracker } from '../../core/variety.js';
@@ -35,7 +40,8 @@ const SIMILAR_SHOWN = 5;
 export class CodingWorkspace {
   // session: from loadSession; its project holds codes and history.
   // shown: the group columns (hidden here, named in the meta line).
-  constructor(container, { corpus, session, key, fileName, shown, onNewFile, onSwitchHelp, onChooseMethod }) {
+  // route: { steps, step, onOpenStep, onStepChange }, see ui/routeBar.js.
+  constructor(container, { corpus, session, key, fileName, shown, onNewFile, onChooseMethod, route }) {
     this.container = container;
     this.corpus = corpus;
     this.session = session;
@@ -44,8 +50,8 @@ export class CodingWorkspace {
     this.fileName = fileName;
     this.hidden = shown;
     this.onNewFile = onNewFile;
-    this.onSwitchHelp = onSwitchHelp;
     this.onChooseMethod = onChooseMethod;
+    this.routeNav = new RouteNav({ ...route, screen: SCREENS.CODING });
     this.answers = answersFromUnits(corpus.units);
     this.indexById = new Map(this.answers.map((a, i) => [a.id, i]));
     this.numbers = blindNumbers(this.answers.map((a) => a.personId));
@@ -61,9 +67,10 @@ export class CodingWorkspace {
     this.placeInOrder = new Map(this.order.map((i, place) => [i, place]));
     this.current = this.indexById.get(this.project.currentAnswer) ?? this.nextInMixedOrder(null) ?? 0;
     this.trail = []; // answers visited, for Back
-    this.tab = 'code';
+    const first = this.routeNav.firstTab() ?? { tab: 'code' };
+    this.tab = first.tab;
     this.openedHere = null; // the answer whose similar answers are open just now
-    this.categoryView = 'board';
+    this.categoryView = first.view ?? 'board';
     this.chosenCode = null; // the code whose "Move to" line is showing
     this.peekCode = null; // the code whose small card is open on the answer
     this.bookCode = null; // the code shown in the Codebook tab
@@ -105,23 +112,20 @@ export class CodingWorkspace {
   // ---- screen ----
   mount() {
     this.container.innerHTML = `<section class="work coding">
-      <div class="tabs" role="tablist">
-        ${TABS.map(([id, label]) => `<button class="tab" role="tab" data-tab="${id}" data-focus="tab-${id}">${label}</button>`).join('')}
-      </div>
+      ${this.routeNav.html()}
       <div class="workInfo">
         <span class="progress" id="progress"></span>
-        ${projectButtonsHtml(this.project)}
+        ${projectButtonsHtml()}
         <button class="btn small go back" id="newFile">Load another file</button>
       </div>
       <div class="projectPanels">${projectPanelsHtml(this.project)}</div>
       <div id="tabBody"></div>
       <p class="srOnly" id="announce" aria-live="polite"></p>
     </section>`;
-    for (const button of $$('.tab', this.container)) button.onclick = () => this.showTab(button.dataset.tab);
+    this.routeNav.wire(this.container, this);
     $('#newFile', this.container).onclick = this.onNewFile;
     this.projectBar = wireProjectBar(this.container, {
       project: this.project,
-      onSwitch: this.onSwitchHelp,
       onChooseMethod: this.onChooseMethod,
       memoTarget: (about) => this.memoTarget(about),
       onChange: () => this.changed(),
@@ -138,12 +142,13 @@ export class CodingWorkspace {
 
   render() {
     const focusKey = this.takeFocusRequest() ?? document.activeElement?.closest?.('#tabBody [data-focus]')?.dataset.focus;
-    for (const button of $$('.tab', this.container)) button.setAttribute('aria-selected', String(button.dataset.tab === this.tab));
-    keepInRow($('.tabs', this.container), $('.tab[aria-selected="true"]', this.container));
+    this.routeNav.follow(this.container, this.tab);
     $('#progress', this.container).textContent = `${this.project.readAnswers.size.toLocaleString('en-GB')} of ${this.answers.length.toLocaleString('en-GB')} read`;
-    const [, , renderTab] = TABS.find(([id]) => id === this.tab);
     document.onkeydown = null; // each tab sets its own keys
-    renderTab($('#tabBody', this.container), this);
+    const body = $('#tabBody', this.container);
+    if (this.tab === 'later') renderLaterStep(body, this.routeNav.step);
+    else if (this.tab === 'preconceptions') renderPreconceptionsStep(body, this);
+    else TABS.find(([id]) => id === this.tab)[2](body, this);
     this.wireMemos($('#tabBody', this.container));
     this.projectBar.refresh();
     if (focusKey) this.refocus(focusKey);
@@ -475,7 +480,7 @@ export class CodingWorkspace {
   }
 
   // ---- similar answers, sealed until opened ----
-  get similarVisible() { return this.project.similarOpen || this.openedHere === this.current; }
+  get similarVisible() { return this.project.help === HELP.WHILE || this.project.similarOpen || this.openedHere === this.current; }
 
   openSimilarHere() {
     this.openedHere = this.current;
