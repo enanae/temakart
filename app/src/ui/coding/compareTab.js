@@ -154,9 +154,9 @@ function wordsView(ws, groups) {
       <td>${w.timesMore >= 100 ? 'over 100' : w.timesMore.toFixed(1)}</td><td>${w.logLikelihood.toFixed(1)}</td><td>${w.students}</td><td>${w.uses}</td>
       <td><button class="btn small show" data-uses="${esc(w.word)}" data-focus="uses-${esc(w.word)}">Concordance</button></td></tr>`).join('');
   const table = words.length
-    ? `<table class="keyTable"><caption>More common in ${esc(target.label)} than in the other groups, and not likely by chance</caption>
+    ? `<div class="gridWrap"><table class="keyTable"><caption>More common in ${esc(target.label)} than in the other groups, and not likely by chance</caption>
         <thead><tr><th scope="col">Word</th><th scope="col">Times more often</th><th scope="col">Log-likelihood</th><th scope="col">Students here</th><th scope="col">Uses here</th><th scope="col"><span class="srOnly">Concordance</span></th></tr></thead>
-        <tbody>${rows}</tbody></table>${words.length > SHOWN_WORDS ? `<p class="small">The ${SHOWN_WORDS} most typical of ${words.length}.</p>` : ''}`
+        <tbody>${rows}</tbody></table></div>${words.length > SHOWN_WORDS ? `<p class="small">The ${SHOWN_WORDS} most typical of ${words.length}.</p>` : ''}`
     : `<p class="small" role="status">No word is used by at least ${plural(min, 'student')} in ${esc(target.label)} and clearly more often than in the other groups.</p>`;
   return `<div class="keyWords">
     <h2>Keywords (keyness)</h2>
