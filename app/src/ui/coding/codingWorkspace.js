@@ -35,7 +35,7 @@ const SIMILAR_SHOWN = 5;
 export class CodingWorkspace {
   // session: from loadSession; its project holds codes and history.
   // shown: the group columns (hidden here, named in the meta line).
-  constructor(container, { corpus, session, key, fileName, shown, onNewFile, onSwitchHelp }) {
+  constructor(container, { corpus, session, key, fileName, shown, onNewFile, onSwitchHelp, onChooseMethod }) {
     this.container = container;
     this.corpus = corpus;
     this.session = session;
@@ -45,6 +45,7 @@ export class CodingWorkspace {
     this.hidden = shown;
     this.onNewFile = onNewFile;
     this.onSwitchHelp = onSwitchHelp;
+    this.onChooseMethod = onChooseMethod;
     this.answers = answersFromUnits(corpus.units);
     this.indexById = new Map(this.answers.map((a, i) => [a.id, i]));
     this.numbers = blindNumbers(this.answers.map((a) => a.personId));
@@ -110,9 +111,9 @@ export class CodingWorkspace {
       <div class="workInfo">
         <span class="progress" id="progress"></span>
         ${projectButtonsHtml(this.project)}
-        <button class="btn ghost small" id="newFile">Load another file</button>
+        <button class="btn small go back" id="newFile">Load another file</button>
       </div>
-      <div class="projectPanels">${projectPanelsHtml()}</div>
+      <div class="projectPanels">${projectPanelsHtml(this.project)}</div>
       <div id="tabBody"></div>
       <p class="srOnly" id="announce" aria-live="polite"></p>
     </section>`;
@@ -121,8 +122,9 @@ export class CodingWorkspace {
     this.projectBar = wireProjectBar(this.container, {
       project: this.project,
       onSwitch: this.onSwitchHelp,
+      onChooseMethod: this.onChooseMethod,
       memoTarget: (about) => this.memoTarget(about),
-      onMemo: () => this.changed(),
+      onChange: () => this.changed(),
     });
     this.render();
   }

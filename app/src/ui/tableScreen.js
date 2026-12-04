@@ -126,8 +126,8 @@ function codesLine(codeImport, bringing) {
   const where = codeImport.sameSheet ? 'This sheet' : `The sheet “${esc(codeImport.sheetName)}”`;
   const count = `${plural(codeImport.codes, 'code')} for ${plural(codeImport.students, 'student')}`;
   return bringing
-    ? `${count} from the ${esc(codeImport.header)} column will be brought in. <button class="btn ghost small" id="bringCodes" data-focus="bringCodes" aria-pressed="true">Leave them out</button>`
-    : `${where} has a ${esc(codeImport.header)} column, with ${count}: <button class="btn ghost small" id="bringCodes" data-focus="bringCodes" aria-pressed="false">Bring in these codes</button>`;
+    ? `${count} from the ${esc(codeImport.header)} column will be brought in. <button class="btn small decide" id="bringCodes" data-focus="bringCodes" aria-pressed="true">Leave them out</button>`
+    : `${where} has a ${esc(codeImport.header)} column, with ${count}: <button class="btn small decide" id="bringCodes" data-focus="bringCodes" aria-pressed="false">Bring in these codes</button>`;
 }
 
 // layout: from findCrossTab. onConfirm({ answers, names, remembering, bringCodes });
@@ -168,14 +168,14 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, cod
       ${sheetPreview(layout)}
       <div class="box probeOut">
         <div id="meaning" aria-live="polite"></div>
-        <button class="btn ghost small" id="wrong" aria-describedby="wrongHelp">This is wrong</button>
+        <button class="btn small decide" id="wrong" aria-describedby="wrongHelp">This is wrong</button>
         <span class="small" id="wrongHelp">Opens “Check the columns”, where you pick the columns yourself.</span>
       </div>
     </div>
     ${rememberChoiceHtml()}
     <div class="nav tableNav">
-      <button class="btn ghost" id="back">← Another file</button>
-      <button class="btn" id="go">Looks right</button>
+      <button class="btn go back" id="back">← Another file</button>
+      <button class="btn decide" id="go">Looks right</button>
     </div>
   </section>`;
 

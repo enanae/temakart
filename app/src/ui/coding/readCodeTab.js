@@ -46,7 +46,7 @@ function peekCard(ws) {
   return `<div class="peek" id="peekCard" role="dialog" aria-label="Code card for ${esc(code)}">
     <div class="peekHead"><b>${esc(code)}</b><span class="small">${plural(studentsWith(ws, code), 'student')}</span></div>
     <p class="small">${definition ? esc(definition) : 'No definition yet. Open the card to write one.'}</p>
-    <div class="nav"><button class="btn ghost small" id="peekRemove" data-focus="peekOpen">Remove from this answer</button><button class="btn small" id="peekCardOpen">Open the card</button></div>
+    <div class="nav"><button class="btn small away" id="peekRemove" data-focus="peekOpen">Remove from this answer</button><button class="btn small go" id="peekCardOpen">Open the card</button></div>
   </div>`;
 }
 
@@ -83,7 +83,7 @@ function varietyBar(ws) {
     <p class="small">“Next most different” (J) reads by maximum variation: you see the full range early.</p></div>`;
 }
 
-const SEAL_ICON = '<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="3"/><path d="M6 14l18 13 18-13"/><circle cx="24" cy="27" r="5" fill="var(--hl1)"/></svg>';
+const SEAL_ICON = '<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="3"/><path d="M6 14l18 13 18-13"/><circle cx="24" cy="27" r="5" fill="var(--yellow)"/></svg>';
 
 function similarBox(ws) {
   if (!ws.hasMeaning) {
@@ -94,12 +94,12 @@ function similarBox(ws) {
   if (!ws.similarVisible) {
     return `<div class="seal">${SEAL_ICON}<h2>Hidden while you code blind</h2>
       <p class="small">Hidden: the ${plural(list.length, 'answer')} from other students closest in meaning to this one. Many researchers code blind first, so their own view forms before the computer's. Showing them is always allowed and is written in the audit trail.</p>
-      <div class="nav"><button class="btn ghost small" id="openHere" data-focus="openHere">Show for this answer</button><button class="btn ghost small" id="openForGood" data-focus="openForGood">Show from now on</button></div></div>`;
+      <div class="nav"><button class="btn small show" id="openHere" data-focus="openHere">Show for this answer</button><button class="btn small show" id="openForGood" data-focus="openForGood">Show from now on</button></div></div>`;
   }
   const cards = list.map(([j, similarity], k) => `<button class="card plain" data-go="${j}" data-focus="similar-${k}">
       <span class="t">${esc(ws.answer(j).text)}</span><small>${closenessLabel(similarity)} · ${esc(ws.studentName(j))}</small></button>`).join('');
   const seal = ws.project.similarOpen
-    ? '<button class="btn ghost small" id="sealAgain" data-focus="sealAgain">Hide again</button>'
+    ? '<button class="btn small show" id="sealAgain" data-focus="sealAgain">Hide again</button>'
     : '<span class="small">Hidden again when you move on.</span>';
   return `<div class="similarOpen"><div class="sideHead"><h2>Similar answers</h2>${seal}</div><div class="cards">${cards}</div></div>`;
 }
@@ -111,9 +111,9 @@ export function renderReadCodeTab(body, ws) {
   body.innerHTML = `<div class="read2">
     <div class="answer">
       <div class="nav moveBar">
-        <button class="btn ghost" id="back" data-focus="back" aria-keyshortcuts="B" aria-label="Back" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly" aria-hidden="true"> Back</span> ${key('B')}</button>
-        <button class="btn" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="J" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}><span class="wideOnly">Next m</span><span class="narrowOnly">M</span>ost different ${key('J')}</button>
-        <button class="btn ghost" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="K"><span class="wideOnly">Next in mixed order</span><span class="narrowOnly">Mixed order</span> ${key('K')}</button>
+        <button class="btn go back" id="back" data-focus="back" aria-keyshortcuts="B" aria-label="Back" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly" aria-hidden="true"> Back</span> ${key('B')}</button>
+        <button class="btn go" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="J" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}><span class="wideOnly">Next m</span><span class="narrowOnly">M</span>ost different ${key('J')}</button>
+        <button class="btn go" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="K"><span class="wideOnly">Next in mixed order</span><span class="narrowOnly">Mixed order</span> ${key('K')}</button>
       </div>
       ${ws.hasMeaning ? '' : '<p class="small srOnly" id="differentWait">Ready once the computer has read the answers.</p>'}
       <div class="meta">${metaLine(ws)}</div>
@@ -126,7 +126,7 @@ export function renderReadCodeTab(body, ws) {
       <form class="newTheme" id="newCode">
         <input class="field" id="codeName" data-focus="codeName" list="codeList" placeholder="Add a code, in your own words" aria-label="New code" aria-describedby="codeError codeKeys" autocomplete="off">
         <datalist id="codeList">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
-        <button class="btn ghost" type="submit" data-focus="codeName">Add code</button>
+        <button class="btn make" type="submit" data-focus="codeName">Add code</button>
         <p class="formError" id="codeError" role="alert"></p>
         <p class="small keyLine" id="codeKeys">Enter adds the code and takes you back to the answer, where J, K and B work. Esc leaves the field without adding.</p>
       </form>
@@ -138,7 +138,7 @@ export function renderReadCodeTab(body, ws) {
       ${varietyBar(ws)}
       ${similarBox(ws)}
       <div class="waiting"><b>The computer is waiting</b><p class="small">You chose to code first. When a code feels settled, look for negative cases: the computer shows answers the code may have missed and answers that may not fit.</p>
-        <button class="btn ghost small" id="toChallenge" data-focus="toChallenge">Negative cases</button></div>
+        <button class="btn small go" id="toChallenge" data-focus="toChallenge">Negative cases</button></div>
     </div>
   </div>`;
   wire(body, ws);

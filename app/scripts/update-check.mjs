@@ -67,9 +67,10 @@ async function openTestFile({ tickRemember, again = false }) {
   if (tickRemember) await page.check('#remember');
   else await page.waitForFunction(() => document.querySelector('#remember')?.checked, null, { timeout: 5000 });
   await page.click('#go');
-  // Asked once per file: when should the computer help? Only the first time.
-  if (await page.locator('.helpChoice').isVisible({ timeout: 1500 }).catch(() => false)) {
-    await page.click('.opt[data-help="while"] h2');
+  // Asked once per file: which method? Only the first time. Qualitative
+  // content analysis has the computer help while reading.
+  if (await page.locator('[data-method="qca"]').isVisible({ timeout: 1500 }).catch(() => false)) {
+    await page.click('[data-method="qca"]');
     await page.click('#start');
   }
 }

@@ -1,5 +1,5 @@
 // temakart: wires the screens together. Load a file, check its columns (or
-// how a table made for people was read), choose when the computer helps,
+// how a table made for people was read), choose the method,
 // read it with the local model, then read and make themes, or code.
 import { $ } from './ui/dom.js';
 import { NetworkWatch } from './privacy/networkWatch.js';
@@ -20,7 +20,7 @@ import { renderTableScreen } from './ui/tableScreen.js';
 import { renderReadingScreen } from './ui/readingScreen.js';
 import { Workspace } from './ui/workspace.js';
 import { CodingWorkspace } from './ui/coding/codingWorkspace.js';
-import { renderHelpScreen } from './ui/helpScreen.js';
+import { renderMethodScreen } from './ui/methodScreen.js';
 import { mountVersion } from './ui/version.js';
 
 const watch = new NetworkWatch();
@@ -108,7 +108,10 @@ function showColumns({ sheets, fileName, key, buffer, onTable = null }) {
   });
 }
 
-// Asks once per project when the computer should help, then reads.
+// How many codes came in with the file, for the method screen's notes.
+const codesBrought = (project) => (project.broughtIn.length ? project.codes.names().length : 0);
+
+// Asks once per project which method is used, then reads.
 function read(file) {
   const session = loadSession(file.sessionKey);
   if (file.codes) bringInCodes(session, file);
@@ -117,11 +120,10 @@ function read(file) {
     return;
   }
   atTop();
-  renderHelpScreen(screen, {
-    groups: file.shown,
-    codesBrought: file.codes ? session.project.codes.names().length : 0,
-    onChoose: (help, expectation) => {
-      session.project.choose(help, expectation);
+  renderMethodScreen(screen, {
+    codesBrought: codesBrought(session.project),
+    onChoose: (method, preconceptions) => {
+      session.project.chooseMethod(method, preconceptions);
       saveSession(file.sessionKey, { ...session, about: { fileName: file.fileName, savedAt: Date.now() } });
       startReading(file, session);
     },
@@ -156,20 +158,23 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
   const { project } = session;
   let workspace = null;
   let readingScreen = null;
+  let choosingMethod = false; // the method screen covers the workspace
   const progress = fanOut();
+  const save = () => saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
 
   const mountWorkspace = () => {
-    if (mine !== opened) return;
+    if (mine !== opened || choosingMethod) return;
     if (workspace) progress.remove(workspace.meaningStatus);
     if (readingScreen) progress.remove(readingScreen);
     atTop();
     const Kind = project.help === HELP.AFTER ? CodingWorkspace : Workspace;
-    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, onSwitchHelp: switchHelp });
+    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, onSwitchHelp: switchHelp, onChooseMethod: chooseMethod });
     progress.add(workspace.meaningStatus);
   };
   const openWorkspace = () => { if (!workspace) mountWorkspace(); };
-  // Keeps what was read and the place, so switching never looks like lost work.
-  function switchHelp() {
+  // Keeps what was read and the place, so switching never looks like lost
+  // work. Call it before the project's help changes.
+  function carryPlace() {
     if (project.help === HELP.AFTER) {
       const place = placeInParagraphs(corpus.units, project.readAnswers, project.currentAnswer);
       for (const id of place.read) session.read.add(id);
@@ -179,10 +184,38 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
       for (const id of place.read) project.readAnswers.add(id);
       project.currentAnswer = place.current ?? project.currentAnswer;
     }
+  }
+
+  function switchHelp() {
+    carryPlace();
     project.switchHelp();
-    saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
+    save();
     mountWorkspace();
     $('#helpSwitch')?.focus();
+  }
+
+  // The Method button, and the one-time note on a project from before
+  // methods: the method screen covers the workspace until a choice.
+  function chooseMethod() {
+    choosingMethod = true;
+    atTop();
+    const back = () => {
+      choosingMethod = false;
+      mountWorkspace();
+      $('#methodButton')?.focus();
+    };
+    renderMethodScreen(screen, {
+      codesBrought: codesBrought(project),
+      current: project.method && { ...project.method, help: project.help },
+      preconceptions: project.expectation?.text ?? '',
+      onCancel: back,
+      onChoose: (method, preconceptions) => {
+        if (method.help !== project.help) carryPlace();
+        project.chooseMethod(method, preconceptions);
+        save();
+        back();
+      },
+    });
   }
 
   if (project.help === HELP.AFTER) openWorkspace();
@@ -202,7 +235,7 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
     const found = await findMeaning(corpus, { model, remembering, owner: sessionKey, stillWanted, onKeep: () => keepFile(sessionKey, fileName, buffer) }, progress);
     if (!found || !stillWanted()) return;
     openWorkspace();
-    workspace.meaningReady();
+    if (!choosingMethod) workspace.meaningReady();
   } catch (error) {
     if (error instanceof ReadStopped || mine !== opened) return; // the person moved on to another file
     console.error(error);

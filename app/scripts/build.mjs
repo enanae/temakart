@@ -94,6 +94,9 @@ function buildStatic() {
     copy(path.join(APP, `node_modules/@fontsource/figtree/files/figtree-latin-${weight}-normal.woff2`), path.join(DIST, `fonts/figtree-${weight}.woff2`));
   }
   writeTestFile();
+  // Logo, favicon and app icons, and the manifest that names them for "add to home screen".
+  fs.cpSync(path.join(APP, 'public/icons'), path.join(DIST, 'icons'), { recursive: true });
+  copy(path.join(APP, 'public/manifest.webmanifest'), path.join(DIST, 'manifest.webmanifest'));
   const page = fs.readFileSync(path.join(APP, 'public/index.html'), 'utf8');
   // page.html is the bare page for hosts that add their own document frame.
   fs.writeFileSync(path.join(DIST, 'page.html'), page);

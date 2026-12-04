@@ -45,7 +45,7 @@ function looseBox(ws) {
     <div class="codes">${loose.map((code) => codeItem(ws, code)).join('') || '<span class="small">None. Every code is in a category.</span>'}</div>
     <form class="newTheme" id="newCategory">
       <input class="field" id="categoryName" data-focus="categoryName" placeholder="New category, in your own words" aria-label="New category name" aria-describedby="categoryError" autocomplete="off" ${full ? 'disabled' : ''}>
-      <button class="btn theme small" type="submit" data-focus="categoryName" ${full ? 'disabled' : ''}>New category</button>
+      <button class="btn small make" type="submit" data-focus="categoryName" ${full ? 'disabled' : ''}>New category</button>
       <p class="formError" id="categoryError" role="alert">${full ? 'Six categories at most, one per highlighter colour.' : ''}</p>
     </form>
     ${moveLine(ws, null)}
@@ -64,7 +64,7 @@ function categoryCard(ws, category) {
       <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="3" placeholder="What sets these answers apart from the other categories?">${esc(category.difference)}</textarea></label>
     ${memoBlockHtml({ kind: 'category', ref: category.id }, ws.memosAbout({ kind: 'category', ref: category.id }), ws.memoWriting)}
     <div class="catFoot"><span class="small">${plural(students, 'student')}</span>
-      <button class="btn ghost small" data-remove-cat="${category.id}" data-focus="removecat-${category.id}">Remove category</button></div>
+      <button class="btn small away" data-remove-cat="${category.id}" data-focus="removecat-${category.id}">Remove category</button></div>
   </div>`;
 }
 
