@@ -77,6 +77,7 @@ export class Workspace {
       ${this.routeNav.html()}
       ${this.loopBar.html()}
       <div class="workInfo">
+        <span class="viewSlot" id="viewSlot"></span>
         <span class="progress" id="progress"></span>
         ${projectButtonsHtml()}
         <button class="btn small go back" id="newFile">Load another file</button>
@@ -116,6 +117,7 @@ export class Workspace {
     const withoutTheme = (this.corpus.size - this.themedCount()).toLocaleString('en-GB');
     $('#progress', this.container).textContent = `${read} of ${this.corpus.size.toLocaleString('en-GB')} paragraphs read · ${withoutTheme} without a theme`;
     document.onkeydown = null; // each tab sets its own keys
+    $('#viewSlot', this.container).innerHTML = ''; // reading steps put the List or Map switch here (epic G2)
     const body = $('#tabBody', this.container);
     if (this.tab === 'later') renderLaterStep(body, this.routeNav.step);
     else if (this.tab === 'preconceptions') renderPreconceptionsStep(body, this);

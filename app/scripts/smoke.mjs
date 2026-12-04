@@ -114,6 +114,32 @@ try {
   check(await page.evaluate(() => document.activeElement?.id) === 'nextSimilar', 'K moves to the next similar answer and focuses its button');
   check((await page.textContent('#announce')).startsWith('Answer from'), 'screen readers hear which answer opened');
 
+  // The whole map (epic G2): List is the default, M switches to the map.
+  check(await page.getAttribute('[data-mapview="list"]', 'aria-pressed') === 'true', 'reading opens as a list');
+  const readingNow = await page.textContent('.quote');
+  await page.focus('.quote');
+  await page.keyboard.press('m');
+  await page.waitForSelector('.mapCaption', { timeout: 60000 });
+  check(await page.getAttribute('[data-mapview="map"]', 'aria-pressed') === 'true', 'M shows the map');
+  check(/Here, \d+% of each paragraph’s 5 closest/.test(await page.textContent('.mapCaption')), 'the caption gives this file’s own kept-neighbours figure');
+  check((await page.locator('.mapNear').count()) === 5, 'the map opens on the answer being read, with its 5 closest listed');
+  check((await page.textContent('.mapPicked .t')) === readingNow, 'the picked dot is the answer being read');
+  await shot('4b-map');
+  await page.focus('#mapCanvas');
+  await page.keyboard.press('ArrowRight');
+  const picked = await page.textContent('.mapPicked .t');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.read .quote');
+  check((await page.textContent('.quote')) === picked, 'Enter on the map opens the picked answer in the list');
+  await page.keyboard.press('m');
+  await page.waitForSelector('#mapCanvas');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.read .quote');
+  check(await page.evaluate(() => document.activeElement?.dataset.focus) === 'view-list', 'Esc goes back to the list, focus on List');
+  await page.click('#historyToggle');
+  { const trail = await page.textContent('#projectHistory'); check(/Whole map of [\d,]+ paragraphs laid out with UMAP/.test(trail), 'the audit trail has the map’s settings'); }
+  await page.click('#historyToggle');
+
   // Press in place: the move buttons do not move, whatever the answer's length.
   const stays = async (selector, presses) => {
     const ys = [];

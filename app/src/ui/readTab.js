@@ -8,6 +8,8 @@ import { drawLocalMap } from './localMap.js';
 import { themeStyle } from './themeLook.js';
 import { plural } from './plural.js';
 import { shownHtml } from './shownText.js';
+import { mapOn, wireViewSwitch, renderReadingMap } from '../map/readingMap.js';
+import { paragraphSource } from '../map/mapSources.js';
 
 const KEYS = { j: 'nextUnread', k: 'nextSimilar', b: 'back' };
 
@@ -104,6 +106,8 @@ function similarSide(ws) {
 }
 
 export function renderReadTab(body, ws) {
+  const withMap = mapOn(ws);
+  if (withMap && ws.mapView) { renderReadingMap(body, ws, paragraphSource(ws, metaLine)); return; }
   const { corpus } = ws;
   const ready = corpus.hasMeaning;
   const unit = corpus.unit(ws.current);
@@ -139,6 +143,7 @@ export function renderReadTab(body, ws) {
   </div>`;
 
   wireReadTab(body, ws);
+  if (withMap) wireViewSwitch(ws);
 }
 
 function wireReadTab(body, ws) {
