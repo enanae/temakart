@@ -1,0 +1,74 @@
+# Spike (story H10 follow-up): makes our own browser (ONNX) copy of the
+# National Library of Norway's NB-SBERT models and checks it.
+# It only runs for the spike branch or by hand. It deploys nothing: the
+# converted files are kept as a workflow artifact for the build thread.
+# Uses only the made-up test interviews in test-data/.
+name: Convert NB-SBERT to ONNX (spike)
+
+on:
+  push:
+    branches: [claude/nb-sbert-onnx-179639477614405]
+    paths:
+      - spikes/nb-sbert-onnx/**
+      - spikes/model-compare/**
+      - .github/workflows/nb-sbert-onnx.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [v1, v2]
+    env:
+      OUT: ${{ github.workspace }}/spikes/nb-sbert-onnx/out
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install the converter (pinned)
+        run: |
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r spikes/nb-sbert-onnx/requirements.txt
+      - name: Convert
+        working-directory: spikes/nb-sbert-onnx
+        run: python convert.py ${{ matrix.version }} "$OUT"
+      - name: Write the check texts
+        working-directory: spikes/nb-sbert-onnx
+        run: python verify.py texts "$OUT/texts.json"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the browser bench
+        working-directory: spikes/embedding
+        run: |
+          npm ci
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          ln -s ../embedding/node_modules ../model-compare/node_modules
+      - name: Run our copy in headless Chromium (transformers.js, one thread)
+        working-directory: spikes/model-compare
+        env:
+          MODEL_DIR: ${{ env.OUT }}
+        run: node harness/local-speed.mjs nb-sbert-${{ matrix.version }}-ours paragraph,answer,sentence "$OUT/browser-${{ matrix.version }}.json" "$OUT/texts.json"
+      - name: Compare with the original model
+        working-directory: spikes/nb-sbert-onnx
+        run: python verify.py ${{ matrix.version }} "$OUT" "$OUT/browser-${{ matrix.version }}.json"
+      - name: Summary
+        if: always()
+        working-directory: spikes/nb-sbert-onnx
+        run: python summary.py ${{ matrix.version }} "$OUT" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nb-sbert-${{ matrix.version }}-base-onnx
+          retention-days: 90
+          path: |
+            ${{ env.OUT }}/nb-sbert-${{ matrix.version }}-base/
+            !${{ env.OUT }}/nb-sbert-${{ matrix.version }}-base/onnx/model.onnx
+            !${{ env.OUT }}/nb-sbert-${{ matrix.version }}-base/onnx/model_q8_*.onnx
+            ${{ env.OUT }}/verify-${{ matrix.version }}.json
