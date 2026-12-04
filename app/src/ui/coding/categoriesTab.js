@@ -39,16 +39,18 @@ function looseBox(ws) {
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([code]) => code);
   const full = ws.project.categories.categories.length >= MAX_CATEGORIES;
+  // The new-category field sits above the codes, so it stays in view however
+  // many codes there are (Ane, 2026-12-04).
   return `<div class="loose" data-drop="loose">
     <h2>Uncategorised codes</h2>
     <span class="small">Not in a category yet. The number is how many students have the code. Choose a code to move it, or drag it.</span>
-    <div class="codes">${loose.map((code) => codeItem(ws, code)).join('') || '<span class="small">None. Every code is in a category.</span>'}</div>
     <form class="newTheme" id="newCategory">
       <input class="field" id="categoryName" data-focus="categoryName" placeholder="New category, in your own words" aria-label="New category name" aria-describedby="categoryError" autocomplete="off" ${full ? 'disabled' : ''}>
       <button class="btn small make" type="submit" data-focus="categoryName" ${full ? 'disabled' : ''}>New category</button>
       <p class="formError" id="categoryError" role="alert">${full ? 'Six categories at most, one per highlighter colour.' : ''}</p>
     </form>
-    ${moveLine(ws, null)}
+    <div class="moveSlot">${moveLine(ws, null)}</div>
+    <div class="codes">${loose.map((code) => codeItem(ws, code)).join('') || '<span class="small">None. Every code is in a category.</span>'}</div>
   </div>`;
 }
 
