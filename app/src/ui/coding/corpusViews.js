@@ -88,7 +88,7 @@ export function countsView(ws, groups) {
     ${useStop ? `<form class="kwicForms" id="stopForm">
         <label class="small" for="stopWord">Leave out another word, or count a stop word after all</label>
         <input class="field" id="stopWord" data-focus="stopWord" autocomplete="off">
-        <button class="btn small make" data-focus="stopYes">Leave out</button>
+        <button class="btn small back" data-focus="stopYes">Leave out</button>
         <button type="button" class="btn small back" id="stopCount" data-focus="stopCount">Count it</button>
         <span class="small" role="alert" id="stopError"></span>
       </form>${changes ? `<ul class="kwicFormList" aria-label="Your changes to the stop words">${changes}</ul>` : ''}` : ''}

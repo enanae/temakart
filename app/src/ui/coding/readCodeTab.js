@@ -5,6 +5,7 @@
 // The move buttons sit at the top of the answer, so they stay in place
 // whatever the answer's length; on a phone they sit in a bar at the bottom.
 import { HELP } from '../../core/project.js';
+import { codingWords } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { closenessLabel } from '../../core/closeness.js';
@@ -71,7 +72,7 @@ function yourCodes(ws) {
   const counts = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
   const rows = counts.map(({ code, students }) => `<div class="mineRow"><span class="code">${esc(code)}</span><span class="small">${plural(students, 'student')}</span></div>`).join('');
   return `<div class="sideHead"><h2>Your codes</h2><span class="small">${plural(counts.length, 'code')}, by students</span></div>
-    <p class="small">Open coding: name what you see, in your own words.</p>
+    <p class="small">${esc(codingWords(ws.project.method).hint)}</p>
     <div class="mine">${rows || '<p class="small">Codes you add show here, with how many students have each.</p>'}</div>`;
 }
 
@@ -131,7 +132,7 @@ export function renderReadCodeTab(body, ws) {
         <div class="peekWrap"><div class="codes" id="answerCodes" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
       </div>
       <form class="newTheme" id="newCode">
-        <input class="field" id="codeName" data-focus="codeName" list="codeList" placeholder="Add a code, in your own words" aria-label="New code" aria-describedby="codeError codeKeys" autocomplete="off">
+        <input class="field" id="codeName" data-focus="codeName" list="codeList" placeholder="${esc(codingWords(ws.project.method).field)}" aria-label="New code" aria-describedby="codeError codeKeys" autocomplete="off">
         <datalist id="codeList">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
         <button class="btn make" type="submit" data-focus="codeName">Add code</button>
         <p class="formError" id="codeError" role="alert"></p>

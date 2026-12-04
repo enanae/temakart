@@ -4,6 +4,7 @@
 // definition, example and coding rule, and is where a code is renamed,
 // merged or split. Each change goes to the audit trail.
 import { $, $$, esc } from '../dom.js';
+import { METHODS } from '../../core/methods.js';
 import { plural } from '../plural.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
@@ -213,19 +214,51 @@ function card(ws, code) {
   </div>`;
 }
 
+// Epic K3: a deductive or combined method writes codes into the codebook
+// before coding, from theory or a framework.
+function defineHtml(ws) {
+  if (codingWordsGroup(ws) === 'inductive') return '';
+  return `<form class="newTheme defineCode" id="defineCode">
+    <input class="field" id="defineName" data-focus="defineName" placeholder="A code from your theory or framework" aria-label="New code for the codebook" aria-describedby="defineError" autocomplete="off">
+    <button class="btn small make" type="submit" data-focus="defineName">Add code</button>
+    <p class="formError" id="defineError" role="alert"></p></form>`;
+}
+
+const codingWordsGroup = (ws) => METHODS.find(({ id }) => id === ws.project.method?.id)?.group ?? 'inductive';
+
+function wireDefine(body, ws) {
+  const form = $('#defineCode', body);
+  if (!form) return;
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    try {
+      const code = ws.project.defineCode($('#defineName', body).value);
+      ws.say(`Code “${code}” added to the codebook.`);
+      ws.changed();
+      ws.chooseBookCode(code);
+      $('#defineName', ws.container)?.focus(); // ready for the next code
+    } catch (error) {
+      $('#defineError', body).textContent = error.message;
+      $('#defineName', body).focus();
+    }
+  };
+}
+
 export function renderCodebookTab(body, ws) {
   const code = ws.shownCode();
   if (!code) {
-    body.innerHTML = `${reportHtml(ws)}<div class="empty"><h2>Codebook</h2><p>No codes yet. Codes you add in ${coding(ws)} show here, where you can write what each one means. If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can bring it in.</p>
+    body.innerHTML = `${reportHtml(ws)}${defineHtml(ws)}<div class="empty"><h2>Codebook</h2><p>No codes yet. Codes you add in ${coding(ws)} show here, where you can write what each one means. If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can bring it in.</p>
       <div class="nav"><button class="btn small go" id="toCode" data-focus="toCode">Go to ${coding(ws)}</button>${BRING_IN}</div></div>`;
     $('#toCode', body).onclick = () => ws.showTab('code', 'quote');
     wireBringIn(body, ws);
+    wireDefine(body, ws);
     return;
   }
   body.innerHTML = `${reportHtml(ws)}<div class="cmpTop"><div><h2>Codebook</h2><span class="small">What each code means: a definition, an example and a coding rule for borderline answers.</span></div><div class="nav">${BRING_IN}${shareButton(ws)}</div></div>
-    ${sharePanel(ws)}
+    ${sharePanel(ws)}${defineHtml(ws)}
     <div class="book">${codeList(ws, code)}${card(ws, code)}</div>`;
   wire(body, ws, code);
+  wireDefine(body, ws);
 }
 
 function wireBringIn(body, ws) {

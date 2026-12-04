@@ -348,6 +348,18 @@ export class Project {
   // The code as spelled in the project, or null.
   findCode(name) { return this.codeNames().find((n) => sameName(n, name)) ?? null; }
 
+  // Epic K3: a code written into the codebook before any answer has it,
+  // as a deductive codebook from theory starts. Returns the code.
+  defineCode(name) {
+    const typed = name.trim();
+    if (!typed) throw new Error('Type a code first.');
+    if (this.findCode(typed)) throw new Error(`There is already a code called “${this.findCode(typed)}”.`);
+    this.codeCards.set(typed, 'fromCodebook', true);
+    this.codeCards.commit(typed);
+    this.history.add(`Made the code “${typed}” in the codebook`);
+    return typed;
+  }
+
   // Epic A4: a codebook table fills code cards. A card that already has a
   // different definition, example or rule keeps its own, and the report
   // says so. exampleOf(row) -> an answer id or null; the row has a quote

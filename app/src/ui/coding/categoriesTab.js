@@ -6,6 +6,7 @@
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { MAX_CATEGORIES } from '../../core/categories.js';
+import { groupWords } from '../../core/methods.js';
 import { memoBlockHtml } from '../memoBlock.js';
 
 function codeCount(ws, code) {
@@ -22,8 +23,8 @@ function moveLine(ws, here) {
   const options = ws.project.categories.categories
     .filter((c) => c.id !== here)
     .map((c) => `<option value="${c.id}">${esc(c.name)}</option>`);
-  if (here) options.unshift('<option value="loose">Uncategorised codes</option>');
-  if (!options.length) return '<span class="small">Make a category to move this code into.</span>';
+  if (here) options.unshift(`<option value="loose">Codes in no ${groupWords(ws.project.method).one} yet</option>`);
+  if (!options.length) return `<span class="small">Make a ${groupWords(ws.project.method).one} to move this code into.</span>`;
   return `<label class="small moveLine">Move “${esc(code)}” to <select class="moveTo" id="moveTo" data-focus="moveTo"><option value="">Choose…</option>${options.join('')}</select></label>`;
 }
 
@@ -41,32 +42,34 @@ function looseBox(ws) {
   const full = ws.project.categories.categories.length >= MAX_CATEGORIES;
   // The new-category field sits above the codes, so it stays in view however
   // many codes there are (Ane, 2026-12-04).
+  const g = groupWords(ws.project.method);
   return `<div class="loose" data-drop="loose">
-    <h2>Uncategorised codes</h2>
-    <span class="small">Not in a category yet. The number is how many students have the code. Choose a code to move it, or drag it.</span>
+    <h2>Codes in no ${g.one} yet</h2>
+    <span class="small">Not in a ${g.one} yet. The number is how many students have the code. Choose a code to move it, or drag it.</span>
     <form class="newTheme" id="newCategory">
-      <input class="field" id="categoryName" data-focus="categoryName" placeholder="New category, in your own words" aria-label="New category name" aria-describedby="categoryError" autocomplete="off" ${full ? 'disabled' : ''}>
-      <button class="btn small make" type="submit" data-focus="categoryName" ${full ? 'disabled' : ''}>New category</button>
-      <p class="formError" id="categoryError" role="alert">${full ? 'Six categories at most, one per highlighter colour.' : ''}</p>
+      <input class="field" id="categoryName" data-focus="categoryName" placeholder="New ${g.one}, in your own words" aria-label="New ${g.one} name" aria-describedby="categoryError" autocomplete="off" ${full ? 'disabled' : ''}>
+      <button class="btn small make" type="submit" data-focus="categoryName" ${full ? 'disabled' : ''}>New ${g.one}</button>
+      <p class="formError" id="categoryError" role="alert">${full ? `Six ${groupWords(ws.project.method).many} at most, one per highlighter colour.` : ''}</p>
     </form>
     <div class="moveSlot">${moveLine(ws, null)}</div>
-    <div class="codes">${loose.map((code) => codeItem(ws, code)).join('') || '<span class="small">None. Every code is in a category.</span>'}</div>
+    <div class="codes">${loose.map((code) => codeItem(ws, code)).join('') || `<span class="small">None. Every code is in a ${groupWords(ws.project.method).one}.</span>`}</div>
   </div>`;
 }
 
 function categoryCard(ws, category) {
+  const g = groupWords(ws.project.method);
   const students = ws.categoryStudents(category).size;
   const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length);
   return `<div class="cat" data-drop="${category.id}">
     <div class="name"><span class="swatch" style="background:var(${category.colour})"></span>
-      <input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="Category name"></div>
+      <input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One} name"></div>
     <div class="codes">${codes.map((code) => codeItem(ws, code)).join('') || '<span class="small">Drag codes here, or choose a code and use “Move to”.</span>'}</div>
     ${moveLine(ws, category.id)}
     <label class="diff"><b>What makes it different</b>
-      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="3" placeholder="What sets these answers apart from the other categories?">${esc(category.difference)}</textarea></label>
+      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="3" placeholder="What sets these answers apart from the other ${g.many}?">${esc(category.difference)}</textarea></label>
     ${memoBlockHtml({ kind: 'category', ref: category.id }, ws.memosAbout({ kind: 'category', ref: category.id }), ws.memoWriting)}
     <div class="catFoot"><span class="small">${plural(students, 'student')}</span>
-      <button class="btn small away" data-remove-cat="${category.id}" data-focus="removecat-${category.id}">Remove category</button></div>
+      <button class="btn small away" data-remove-cat="${category.id}" data-focus="removecat-${category.id}">Remove ${g.one}</button></div>
   </div>`;
 }
 
@@ -74,7 +77,7 @@ function board(ws) {
   const { categories } = ws.project.categories;
   return `<div class="boardWrap">
     ${looseBox(ws)}
-    <div class="cats">${categories.map((c) => categoryCard(ws, c)).join('') || '<div class="empty"><p>No categories yet. Name one on the left, then move codes into it.</p></div>'}</div>
+    <div class="cats">${categories.map((c) => categoryCard(ws, c)).join('') || `<div class="empty"><p>No ${groupWords(ws.project.method).many} yet. Name one on the left, then move codes into it.</p></div>`}</div>
   </div>`;
 }
 
@@ -135,7 +138,7 @@ function map(ws) {
 export function renderCategoriesTab(body, ws) {
   const view = ws.categoryView;
   body.innerHTML = `<div class="cmpTop">
-      <div><h2>Codes to categories</h2><span class="small">Group your codes. Categories count students, not answers.</span></div>
+      <div><h2>Codes to ${groupWords(ws.project.method).many}</h2><span class="small">Group your codes. ${groupWords(ws.project.method).Many} count students, not answers.</span></div>
       <div class="seg" role="group" aria-label="View">
         <button class="${view === 'board' ? 'on' : ''}" data-view="board" data-focus="view-board" aria-pressed="${view === 'board'}">Board</button>
         <button class="${view === 'map' ? 'on' : ''}" data-view="map" data-focus="view-map" aria-pressed="${view === 'map'}">Map</button>

@@ -7,11 +7,37 @@ import { stepForTab } from '../core/route.js';
 export function routeHtml(steps, current) {
   const items = steps.map((step, i) => {
     const here = i === current;
-    return `<li><button class="routeStep${step.home ? '' : ' later'}${step.inLoop ? ' inLoop' : ''}" data-step="${i}" data-tool="${step.tool}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}
+    return `<li><button class="routeStep${step.home ? '' : ' later'}${step.inLoop ? ' inLoop' : ''}" data-step="${i}" data-tool="${step.tool}" data-label="${esc(step.label)}" data-purpose="${esc(step.purpose ?? '')}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}
       aria-label="Step ${i + 1} of ${steps.length}: ${esc(step.label)}${step.home ? '' : ', comes in a later update'}${step.inLoop ? ', repeats in the loop' : ''}">
       <span class="n" aria-hidden="true">${i + 1}</span><span aria-hidden="true">${esc(step.label)}</span>${step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span>' : ''}</button></li>`;
   }).join('');
-  return `<nav class="route" aria-label="Your steps"><ol>${items}</ol></nav>`;
+  return `${stepHeadHtml(steps, current)}<nav class="route" id="routeList" aria-label="Your steps"><ol>${items}</ol></nav>`;
+}
+
+// Epic K1 and K2: the step being worked on, as the heading of the page,
+// with what it is for and the way to the next step. While working, the
+// row of steps folds away behind "All steps", so the work starts high.
+function stepHeadHtml(steps, current) {
+  return `<header class="stepHead" id="stepHead">
+      <div class="stepTitle"><span class="small stepOf" id="stepOf"></span><h1 class="stepName" id="stepName" tabindex="-1"></h1></div>
+      <div class="stepMoves">
+        <button class="btn small back" id="routeToggle" data-focus="routeToggle" aria-expanded="false" aria-controls="routeList">All steps</button>
+        <button class="btn small go" id="nextStep" data-focus="nextStep"></button>
+      </div>
+      <p class="small stepPurpose" id="stepPurpose"></p>
+    </header>`;
+}
+
+function fillStepHead(container, steps, current) {
+  const step = steps[current];
+  if (!step || !$('#stepHead', container)) return;
+  $('#stepOf', container).textContent = `Step ${current + 1} of ${steps.length}`;
+  $('#stepName', container).textContent = step.label;
+  $('#stepPurpose', container).textContent = step.purpose ?? '';
+  const next = $('#nextStep', container);
+  const after = steps[current + 1];
+  next.hidden = !after;
+  if (after) next.textContent = `Next: ${after.label}`;
 }
 
 // Marks the current step without drawing the row again, so nothing moves.
@@ -20,13 +46,32 @@ export function markStep(container, current) {
     if (Number(button.dataset.step) === current) button.setAttribute('aria-current', 'step');
     else button.removeAttribute('aria-current');
   }
+  fillStepHead(container, routeSteps(container), current);
   const keep = () => keepInRow($('.route', container), $('.routeStep[aria-current]', container));
   keep();
   requestAnimationFrame(keep); // again once the row is laid out, on first draw
 }
 
+// The steps as drawn, for the step header.
+function routeSteps(container) {
+  return $$('.routeStep', container).map((b) => ({ label: b.dataset.label, purpose: b.dataset.purpose }));
+}
+
 export function wireRoute(container, onStep) {
   for (const button of $$('.routeStep', container)) button.onclick = () => onStep(Number(button.dataset.step));
+  const toggle = $('#routeToggle', container);
+  const work = container.querySelector('.work');
+  if (!toggle || !work) return;
+  const show = (open) => {
+    work.classList.toggle('routeOpen', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Hide steps' : 'All steps';
+  };
+  toggle.onclick = () => show(!work.classList.contains('routeOpen'));
+  $('#nextStep', container).onclick = () => {
+    const current = Number($('.routeStep[aria-current]', container)?.dataset.step ?? -1);
+    onStep(current + 1);
+  };
 }
 
 // Your preconceptions as a step of its own (bracketing, for example): what
