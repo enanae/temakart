@@ -1,0 +1,210 @@
+// Epic H1: which method are you using? Shown after the file check, in place
+// of "When should the computer help?", and again from the Method button.
+// The left side lists the ten methods in three groups; the right side shows
+// the picked method: its kinds, its steps, three settings and what it
+// leaves out at the start. Nothing is picked in advance.
+import { $, $$, esc } from './dom.js';
+import { HELP_NAMES } from '../core/project.js';
+import {
+  GROUPS, METHODS, OWN, TOOL_STATE, CALLED, UNIT_NAMES, UNIT_BUILT, HELPS,
+  methodById, kindOf, presetFor, toolById, helpBuilt,
+} from '../core/methods.js';
+
+// "I'm not sure" starts here until the questions (H3) are built.
+const START_METHOD = 'qca';
+const UNIT_PLURALS = { paragraph: 'paragraphs', sentence: 'sentences', answer: 'whole answers' };
+
+const methodButton = ({ id, name, line }, picked) => `<button class="mth${picked === id ? ' on' : ''}" data-method="${id}" data-focus="method-${id}" aria-pressed="${picked === id}">
+    <b>${esc(name)}</b><span class="small">${esc(line)}</span></button>`;
+
+function listHtml(picked) {
+  const groups = GROUPS.map((group) => `<div class="mthGroup">
+      <h2>${esc(group.title)} <span class="small">· ${esc(group.term)}</span></h2>
+      ${METHODS.filter((m) => m.group === group.id).map((m) => methodButton(m, picked)).join('')}
+    </div>`).join('');
+  return `${groups}<div class="mthOther">
+      ${methodButton({ id: 'unsure', name: 'I’m not sure', line: 'Start with a common choice' }, picked)}
+      ${methodButton({ id: OWN.id, name: 'I’ll choose the tools myself', line: 'For a method not listed here' }, picked)}
+    </div>`;
+}
+
+function kindsHtml(method, kind) {
+  if (method.kinds.length === 1) return kind.note ? `<p class="small">${esc(kind.note)}</p>` : '';
+  const radios = method.kinds.map((k) => `<button class="kind${k.id === kind.id ? ' on' : ''}" role="radio" data-kind="${k.id}" data-focus="kind-${k.id}"
+      aria-checked="${k.id === kind.id}" tabindex="${k.id === kind.id ? 0 : -1}">${esc(k.name)}</button>`).join('');
+  return `<div class="mthPart"><h3 id="kindsLabel">Which kind?</h3>
+    <div class="kinds" role="radiogroup" aria-labelledby="kindsLabel">${radios}</div>
+    <p class="small">${esc(kind.note)}</p></div>`;
+}
+
+function stepsHtml(steps) {
+  const items = steps.map(([label, tool]) => `<li>${esc(label)}${toolById(tool).built ? '' : ' <span class="small">(comes in a later update)</span>'}</li>`).join('');
+  return `<div class="mthPart"><h3>Your steps</h3><ol class="mthSteps">${items}</ol></div>`;
+}
+
+function choicesHtml(name, options, value) {
+  return `<fieldset class="settingChoices"><legend class="srOnly">${esc(name)}</legend>
+    ${options.map(([id, label]) => `<label class="toggle"><input type="radio" name="${name}" value="${esc(id)}" data-focus="${name}-${esc(id)}"${id === value ? ' checked' : ''}> ${esc(label)}</label>`).join('')}</fieldset>`;
+}
+
+function settingHtml({ id, label, value, note = '', options = null }, open) {
+  const change = options ? `<button class="btn small show" data-setting="${id}" data-focus="setting-${id}" aria-expanded="${open === id}">Change</button>` : '';
+  return `<div class="setting"><span class="small">${esc(label)}</span><b>${esc(value)}</b>${note ? `<span class="small">${esc(note)}</span>` : ''}
+    ${change}${options && open === id ? choicesHtml(id, options, options.find(([, l]) => l === value)?.[0]) : ''}</div>`;
+}
+
+function settingsHtml(state, method, codesBrought) {
+  const helpNotes = [];
+  if (state.methodHelp === HELPS.WORDS) helpNotes.push('Your method starts from words. Word tools come in a later update, so you start by reading and coding.');
+  if (codesBrought && state.help === HELPS.WHILE) helpNotes.push(`Your ${codesBrought === 1 ? 'code' : `${codesBrought} codes`} from the file are shown on each answer, but can only be changed with “${HELP_NAMES.after}”.`);
+  const unitNote = method.unit === UNIT_BUILT ? '' : `Your method often works with ${UNIT_PLURALS[method.unit]}. This app reads paragraphs for now.`;
+  const settings = [
+    { id: 'help', label: 'Computer helps', value: HELP_NAMES[state.help], note: helpNotes.join(' '), options: [[HELPS.WHILE, HELP_NAMES.while], [HELPS.AFTER, HELP_NAMES.after]] },
+    { id: 'unit', label: 'Unit of analysis', value: UNIT_NAMES[UNIT_BUILT], note: unitNote },
+    { id: 'called', label: 'Groups of codes are called', value: state.called, options: CALLED.map((c) => [c, c]) },
+  ];
+  return `<div class="settings">${settings.map((s) => settingHtml(s, state.open)).join('')}</div>`;
+}
+
+function leftOutHtml(preset) {
+  const off = Object.entries(preset.tools).filter(([, t]) => t.state === TOOL_STATE.OFF);
+  if (!off.length) return '';
+  return `<div class="mthPart"><h3>Left out at the start</h3><ul class="leftOut">
+    ${off.map(([id, t]) => `<li><b>${esc(toolById(id).name)}.</b> ${esc(t.reason)}</li>`).join('')}</ul></div>`;
+}
+
+function detailHtml(state, codesBrought) {
+  if (!state.method) return '<p class="small">Choose a method to see its steps.</p>';
+  const method = methodById(state.method);
+  const kind = kindOf(method, state.kind);
+  const preset = presetFor(method.id, kind.id);
+  const unsure = state.unsure ? '<p class="notice" role="status">Not sure yet? This starts with inductive qualitative content analysis, a common first choice. You can pick another method here, now or later.</p>' : '';
+  return `${unsure}<h2>${esc(method.name)}</h2><p>${esc(method.about)}</p>
+    ${kindsHtml(method, kind)}${stepsHtml(kind.steps)}${settingsHtml(state, method, codesBrought)}${leftOutHtml(preset)}`;
+}
+
+// The method's own settings, for a newly picked method or kind.
+function presetState(methodId, kindId, unsure) {
+  const preset = presetFor(methodId, kindId);
+  return { method: methodId, kind: preset.kind, methodHelp: preset.help, help: helpBuilt(preset.help), called: preset.called, unsure, open: null };
+}
+
+// A readable name for the audit trail: method, then kind when there are several.
+export function methodLabel(methodId, kindId) {
+  const method = methodById(methodId);
+  const kind = kindOf(method, kindId);
+  return method.kinds.length > 1 ? `${method.name}, ${kind.name}` : method.name;
+}
+
+// current: the project's method ({ id, kind, called }) and help, to start
+// from when the method is changed later; null the first time.
+// onChoose({ id, kind, called, help, label }, preconceptions)
+export function renderMethodScreen(container, { codesBrought = 0, current = null, preconceptions = '', onChoose, onCancel = null }) {
+  let state = current
+    ? { ...presetState(current.id, current.kind, false), help: current.help, called: current.called }
+    : { method: null };
+
+  container.innerHTML = `<section class="methodChoice">
+    <h1>Which method are you using?</h1>
+    <p class="lede">This decides which steps you see and what they are called. You can change it later from the Method button, and nothing you have coded is lost.</p>
+    <div class="mthCols">
+      <nav class="mthList" id="methodList" aria-label="Methods">${listHtml(current?.id)}</nav>
+      <section class="mthDetail" id="methodDetail" aria-label="The method you picked"></section>
+    </div>
+    <div class="expect">
+      <label for="expectation"><b>Your preconceptions <span class="small">(optional)</span></b></label>
+      <span class="small" id="expectationHelp">A reflexive note: what do you expect to find? Only you see this. It is kept with the project and shown next to your results when you compare groups.</span>
+      <textarea id="expectation" aria-describedby="expectationHelp">${esc(preconceptions)}</textarea>
+    </div>
+    <div class="nav startNav">
+      <button class="btn go" id="start" data-focus="start"${current ? '' : ' disabled'}>${current ? 'Use this method' : 'Start reading'}</button>
+      ${onCancel ? '<button class="btn" id="cancel">Keep my method</button>' : ''}
+      <span class="small" id="startHelp">${current ? '' : 'Choose a method first.'}</span>
+    </div>
+    <p class="srOnly" id="methodSay" aria-live="polite"></p>
+  </section>`;
+
+  const list = $('#methodList', container);
+  const detail = $('#methodDetail', container);
+  const start = $('#start', container);
+
+  const showDetail = () => {
+    const focused = document.activeElement?.closest?.('#methodDetail [data-focus]')?.dataset.focus;
+    detail.innerHTML = detailHtml(state, codesBrought);
+    if (focused) detail.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus();
+    wireDetail();
+  };
+
+  const pick = (id) => {
+    const unsure = id === 'unsure';
+    state = presetState(unsure ? START_METHOD : id, null, unsure);
+    for (const button of $$('.mth', list)) {
+      const on = button.dataset.method === id;
+      button.classList.toggle('on', on);
+      button.setAttribute('aria-pressed', String(on));
+    }
+    start.disabled = false;
+    $('#startHelp', container).textContent = '';
+    const narrow = placeDetail(id);
+    showDetail();
+    $('#methodSay', container).textContent = `${methodById(state.method).name}. Its steps are shown ${narrow ? 'right below it' : 'next to the list'}.`;
+  };
+
+  // On a narrow screen the method's details open right under its button,
+  // so nobody has to scroll past the whole list; the button stays put.
+  const placeDetail = (id) => {
+    const narrow = window.matchMedia('(max-width: 900px)').matches;
+    if (narrow) list.querySelector(`[data-method="${CSS.escape(id)}"]`).after(detail);
+    else list.after(detail);
+    return narrow;
+  };
+
+  for (const button of $$('.mth', list)) button.onclick = () => pick(button.dataset.method);
+  // Arrow keys move through the list; Enter and Space pick (buttons do that).
+  list.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const buttons = $$('.mth', list);
+    const at = buttons.indexOf(document.activeElement);
+    if (at < 0) return;
+    event.preventDefault();
+    buttons[(at + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length].focus();
+  });
+
+  function wireDetail() {
+    const kinds = $$('.kind', detail);
+    const pickKind = (kindId) => {
+      state = { ...presetState(state.method, kindId, state.unsure) };
+      showDetail();
+      detail.querySelector(`[data-kind="${CSS.escape(kindId)}"]`)?.focus();
+    };
+    for (const radio of kinds) radio.onclick = () => pickKind(radio.dataset.kind);
+    detail.querySelector('.kinds')?.addEventListener('keydown', (event) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const at = kinds.findIndex((k) => k.dataset.kind === state.kind);
+      pickKind(kinds[(at + step + kinds.length) % kinds.length].dataset.kind);
+    });
+    for (const button of $$('[data-setting]', detail)) {
+      button.onclick = () => { state.open = state.open === button.dataset.setting ? null : button.dataset.setting; showDetail(); };
+    }
+    for (const radio of $$('.settingChoices input', detail)) {
+      radio.onchange = () => { state[radio.name] = radio.value; showDetail(); };
+    }
+  }
+
+  detail.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !state.open) return;
+    const setting = state.open;
+    state.open = null;
+    showDetail();
+    detail.querySelector(`[data-setting="${setting}"]`)?.focus();
+  });
+
+  start.onclick = () => {
+    const { method, kind, called, help } = state;
+    onChoose({ id: method, kind, called, help, label: methodLabel(method, kind) }, $('#expectation', container).value);
+  };
+  if (onCancel) $('#cancel', container).onclick = onCancel;
+  showDetail();
+}
