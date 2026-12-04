@@ -74,11 +74,12 @@ try {
   const started = Date.now();
   await page.click('#go');
 
-  // Asked once per project: when should the computer help? Neither is picked.
-  await page.waitForSelector('.helpChoice');
-  check(await page.isDisabled('#start'), 'when the computer helps: nothing is picked in advance');
-  await shot('2b-help');
-  await page.click(".opt[data-help=\"while\"] h2");
+  // Asked once per project: which method? Nothing is picked in advance.
+  // Qualitative content analysis has the computer help while reading.
+  await page.waitForSelector('.methodChoice');
+  check(await page.isDisabled('#start'), 'method screen: nothing is picked in advance');
+  await shot('2b-method');
+  await page.click('[data-method="qca"]');
   await page.click('#start');
   await page.waitForSelector('.mosaic i.on', { timeout: 120000 });
   await shot('3-reading');
@@ -248,8 +249,8 @@ try {
   check((await page.textContent('#codesLine')).includes('will be brought in'), 'Bring in these codes says how many will come');
   check(await page.evaluate(() => document.activeElement?.id) === 'bringCodes', 'focus stays on the codes button');
   await page.click('#go');
-  await page.waitForSelector('.helpChoice');
-  await page.click(".opt[data-help=\"after\"] h2");
+  await page.waitForSelector('.methodChoice');
+  await page.click('[data-method="phen"]'); // phenomenography: the computer helps after coding
   await page.fill('#expectation', 'HF snakker om personlig utvikling.');
   await page.click('#start');
   await page.waitForSelector('.read2 .quote', { timeout: 10000 });
@@ -264,7 +265,7 @@ try {
   await page.press('#codeName', 'Enter');
   const codesHere = await page.locator('#answerCodes .code').allTextContents();
   check(codesHere.some((c) => c.includes('nytt blikk')) && codesHere.some((c) => c.includes('tid')), 'an answer can have several codes');
-  check(await page.evaluate(() => document.activeElement?.id) === 'codeName', 'focus stays in the code field after adding');
+  check(await page.evaluate(() => document.activeElement?.dataset.focus) === 'quote', 'after adding, focus goes back to the answer, so J, K and B work');
   check((await page.textContent('.mine')).includes('1 student'), 'your codes are counted by students');
   await page.press('#codeName', 'Escape');
   await page.keyboard.press('k');
@@ -276,7 +277,7 @@ try {
   await shot('8-code');
   await page.waitForSelector('#mostDifferent:not([disabled])', { timeout: 300000 });
   check(true, 'Next most different comes alive once the computer has read the answers');
-  check(/Variety seen · /.test(await page.textContent('.variety')) && !/\d/.test(await page.textContent('.variety')), 'variety seen is words, not a number');
+  check(/Looks familiar · /.test(await page.textContent('.variety')) && !/\d/.test(await page.textContent('.variety')), 'Looks familiar is words, not a number');
   await page.click('#mostDifferent');
   check(await stays('#mostDifferent', 5) <= 1, 'Next most different stays in place over 5 presses');
   check((await page.locator('.seal').count()) === 1, 'similar answers start sealed');
@@ -336,7 +337,7 @@ try {
   await page.click('[data-by="Year"]');
   check((await page.locator('.cmp th[scope="col"]').count()) === 4, 'compare by year shows three groups');
   await page.click('[data-focus="by-Both"]');
-  check((await page.locator('.cmp th .few').count()) >= 1, 'groups with few students read are marked');
+  check((await page.locator('.cmp th .few, .cmpBody .few').count()) >= 1, 'groups with few students read are marked, or one line says every group is small');
   await page.click('#historyToggle');
   await page.keyboard.press('Escape');
   check(await page.locator('#projectHistory').isHidden(), 'Esc closes the project history');
@@ -348,7 +349,7 @@ try {
 
   await page.click('#historyToggle');
   const historyText = await page.textContent('#projectHistory');
-  for (const line of ['Brought in 11 codes for 7 students from the KODER column of “Initial coding”', 'Chose when the computer helps: After I have coded', 'Wrote down what I expect to find', 'Made the code “nytt blikk”', 'Opened similar answers for student', 'Made the category “Changing as a person”']) {
+  for (const line of ['Brought in 11 codes for 7 students from the KODER column of “Initial coding”', 'Chose when the computer helps: After I have coded', 'Chose the method: Phenomenography, Marton', 'Wrote down my preconceptions', 'Made the code “nytt blikk”', 'Showed similar answers for student', 'Made the category “Changing as a person”']) {
     check(historyText.includes(line), `project history: ${line}`);
   }
   await shot('9-history');
@@ -364,7 +365,7 @@ try {
   await page.click('#tryTable');
   await page.click('#go');
   await page.waitForSelector('.read .quote, .read2 .quote', { timeout: 300000 });
-  check((await page.locator('.helpChoice').count()) === 0, 'the help question is asked once per project');
+  check((await page.locator('.methodChoice').count()) === 0, 'the method is asked once per project');
 
   // A newer version on the website: the page offers to reload.
   await page.route('**/version.json', (route) => route.fulfill({ contentType: 'application/json', body: '{"id":"newer00","date":"2026-12-31"}' }));
