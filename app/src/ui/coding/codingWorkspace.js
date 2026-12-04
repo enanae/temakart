@@ -162,6 +162,9 @@ export class CodingWorkspace {
     if (!target && /^(keepCode|removeCode)$/.test(key)) target = $('#tabBody [data-focus="unlikeEnd"]', this.container) ?? $('#challengeCode', this.container);
     if (!target || target.disabled) target = $('#nextInOrder', this.container);
     target?.focus({ preventScroll: true });
+    // A text box drawn again (for example when the computer finishes
+    // reading) keeps the caret at the end of what was typed.
+    if (target?.matches('textarea, input[type=text], input:not([type])')) target.setSelectionRange(target.value.length, target.value.length);
   }
 
   say(text) { $('#announce', this.container).textContent = text; }
