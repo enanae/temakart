@@ -475,3 +475,12 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* bring in a codebook (epic A4): a file input dressed as a button */
 .fileBtn{display:inline-flex;align-items:center;cursor:pointer}
 .fileBtn:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+/* I'm not sure: three questions (epic H3) */
+.askGroup{border:0;padding:0;margin:0 0 20px;display:grid;gap:8px;max-width:760px}
+.askGroup legend{font-weight:700;font-size:18px;margin-bottom:8px;padding:0}
+.ask{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);cursor:pointer}
+.ask:has(input:checked){border:2px solid var(--ink);padding:9px 13px}
+.ask:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.ask input{flex:none;width:18px;height:18px;margin-top:3px;accent-color:var(--ink)}
+.ask > span{display:grid;gap:2px}
+.askResult{max-width:760px;position:static}
