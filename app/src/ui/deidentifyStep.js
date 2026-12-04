@@ -11,25 +11,55 @@ const KIND_NAMES = { [KINDS.PERSON]: 'a name', [KINDS.PLACE]: 'a place or instit
 const uses = (row) => `${row.uses} ${row.uses === 1 ? 'use' : 'uses'}${row.students ? ` in ${row.students} ${row.students === 1 ? 'student' : 'students'}` : ', in your own text'}`;
 const why = (row) => row.reasons.map((r) => REASONS[r]).join('; ');
 
-// The words around the first use, with the word itself marked.
-function contextOf(row, texts, deid) {
-  if (!row.places.length) return 'Not found yet. It is checked for again whenever this step opens.';
-  const { i, start, length } = row.places[0];
-  const { text, where, personId } = texts[i];
+// The words around one use, with the word itself marked, or shown as its
+// placeholder when it is replaced there.
+function contextAt(texts, { i, start, length }, shownWord) {
+  const { text, where } = texts[i];
   const from = Math.max(0, start - 50);
   const to = Math.min(text.length, start + length + 50);
   const before = (from > 0 ? '…' : '') + text.slice(from, start);
   const after = text.slice(start + length, to) + (to < text.length ? '…' : '');
   const place = where === 'answer' ? '' : ` <span class="small">(in a ${esc(where)})</span>`;
-  const word = deid.isReplaced(row.key)
-    ? `<span class="placeholder">${esc(deid.labelFor(row.key, personId))}</span>`
-    : `<mark class="deidWord">${esc(text.slice(start, start + length))}</mark>`;
-  return `${esc(before)}${word}${esc(after)}${place}`;
+  return `${esc(before)}${shownWord(text.slice(start, start + length))}${esc(after)}${place}`;
+}
+
+const markedWord = (word) => `<mark class="deidWord">${esc(word)}</mark>`;
+const tag = (label) => `<span class="placeholder">${esc(label)}</span>`;
+
+// The words around the first use.
+function contextOf(row, texts, deid) {
+  if (!row.places.length) return 'Not found yet. It is checked for again whenever this step opens.';
+  const use = row.places[0];
+  const replaced = deid.isReplaced(row.key) && !deid.isByUse(row.key);
+  return contextAt(texts, use, replaced ? () => tag(deid.labelFor(row.key, texts[use.i].personId)) : markedWord);
+}
+
+// Use by use: each use in the answers with its own Replace and Keep.
+function usesHtml(row, texts, deid) {
+  const key = esc(row.key);
+  const { byUse } = deid.replaced[row.key];
+  const uses = deid.usesOf(row.key, texts);
+  const decided = uses.filter((u) => byUse[u.useId]).length;
+  const items = uses.map((use) => {
+    const choice = byUse[use.useId];
+    const label = deid.labelFor(row.key, texts[use.i].personId);
+    const word = choice === 'replace' ? () => tag(label) : markedWord;
+    const state = { replace: `Replaced with ${label}`, keep: 'Kept as written' }[choice] ?? 'Not decided';
+    const id = esc(use.useId);
+    return `<li class="deidUse${choice ? ' done' : ''}"><p class="small deidContext">${contextAt(texts, use, word)}</p>
+      <div class="nav"><span class="small"><b>${esc(state)}</b></span>
+        <button class="btn small decide" data-use="${id}" data-word="${key}" data-choice="replace" data-focus="use-replace-${id}" aria-pressed="${choice === 'replace'}">Replace here</button>
+        <button class="btn small decide" data-use="${id}" data-word="${key}" data-choice="keep" data-focus="use-keep-${id}" aria-pressed="${choice === 'keep'}">Keep here</button></div></li>`;
+  }).join('');
+  return `<p class="small"><b>${decided} of ${uses.length} uses decided.</b> Uses in your own text are always replaced.</p>
+    <ol class="deidUses" aria-label="Uses of this word">${items}</ol>
+    <button class="btn small back" data-unreplace="${key}" data-focus="unreplace-${key}">Undo all</button>`;
 }
 
 // What a row says once it is decided, and its buttons.
-function decidedHtml(row, deid) {
+function decidedHtml(row, texts, deid) {
   const key = esc(row.key);
+  if (deid.isByUse(row.key)) return usesHtml(row, texts, deid);
   if (!deid.isReplaced(row.key)) {
     return `<span class="small"><b>Not identifying</b></span><button class="btn small back" data-undo="${key}" data-focus="undo-${key}">Undo</button>`;
   }
@@ -49,6 +79,7 @@ function decidedHtml(row, deid) {
 }
 
 function stateOf(row, deid) {
+  if (deid.isByUse(row.key)) return deid.isChecked(row.key) ? 'decided use by use' : 'being decided use by use';
   if (deid.isReplaced(row.key)) return `replaced with ${deid.labelsOf(row.key).join(', ')}`;
   return deid.isChecked(row.key) ? 'checked: not identifying' : 'not checked';
 }
@@ -60,10 +91,11 @@ function rowHtml(row, texts, deid) {
       aria-label="${esc(row.word)}, ${KIND_NAMES[row.kind]}: ${esc(why(row))}. ${esc(uses(row))}. ${esc(stateOf(row, deid))}.">
     <div class="deidHead" aria-hidden="true"><b>${esc(row.word)}</b><span class="small">${esc(why(row))}</span><span class="small">${esc(uses(row))}</span></div>
     <p class="small deidContext" aria-hidden="true">${contextOf(row, texts, deid)}</p>
-    <div class="nav">${checked
-      ? decidedHtml(row, deid)
+    <div class="nav">${checked || deid.isByUse(row.key)
+      ? decidedHtml(row, texts, deid)
       : `<button class="btn small decide" data-replace="${key}" data-focus="replace-${key}">Replace all <kbd>R</kbd></button>
-         <button class="btn small decide" data-not="${key}" data-focus="not-${key}">Not identifying <kbd>N</kbd></button>`}</div>
+         <button class="btn small decide" data-not="${key}" data-focus="not-${key}">Not identifying <kbd>N</kbd></button>
+         ${row.uses > 1 ? `<button class="btn small show" data-by-use="${key}" data-focus="byUse-${key}">Decide use by use</button>` : ''}`}</div>
   </li>`;
 }
 
@@ -117,6 +149,24 @@ function wire(body, ws, rows, texts) {
   };
   for (const button of $$('[data-not]', body)) button.onclick = () => markNot(button.dataset.not);
   for (const button of $$('[data-replace]', body)) button.onclick = () => replace(button.dataset.replace);
+  for (const button of $$('[data-by-use]', body)) {
+    button.onclick = () => {
+      const key = button.dataset.byUse;
+      project.replaceWordByUse(byKey.get(key), texts);
+      ws.focusNext(`deid-${key}`);
+      ws.changed();
+    };
+  }
+  for (const button of $$('[data-use]', body)) {
+    button.onclick = () => {
+      const { use, word, choice } = button.dataset;
+      project.decideUse(word, use, choice, texts);
+      ws.say(choice === 'replace' ? 'Replaced here.' : 'Kept here.');
+      const next = $$('[data-use]', body).map((b) => b.dataset.use).find((id) => id !== use && !project.deid.replaced[word].byUse[id]);
+      ws.focusNext(project.deid.isChecked(word) ? nextAfter(word) : `use-replace-${next ?? use}`);
+      ws.changed();
+    };
+  }
   for (const button of $$('[data-unreplace]', body)) {
     button.onclick = () => {
       project.unreplaceWord(button.dataset.unreplace);

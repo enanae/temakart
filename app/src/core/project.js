@@ -148,6 +148,17 @@ export class Project {
       { ...DEID, flag: 'The embeddings are not recomputed: similar answers are still found from the original words, on this computer.' });
   }
 
+  // Epic B2: the person decides each use of a word on its own.
+  replaceWordByUse(row, texts) {
+    this.deid.replaceByUse(row, texts);
+    this.history.add(`De-identification: chose to decide a word use by use (${row.reasons.map((r) => REASONS[r]).join('; ')}; ${row.uses} ${row.uses === 1 ? 'use' : 'uses'})`, DEID);
+  }
+
+  decideUse(key, useId, choice, texts) {
+    this.deid.decideUse(key, useId, choice, texts);
+    this.history.add(choice === 'replace' ? 'De-identification: replaced one use of a word with its placeholder' : 'De-identification: kept one use of a word as written', DEID);
+  }
+
   unreplaceWord(key) {
     this.deid.unreplace(key);
     this.history.add('De-identification: took back a placeholder; the word shows again', DEID);

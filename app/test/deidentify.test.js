@@ -99,3 +99,32 @@ test('placeholders travel with the project, and undo shows the word again', () =
   again.unreplace('bergen');
   assert.equal(again.shown(texts[1].text, 's2'), texts[1].text);
 });
+
+test('use by use: only the uses chosen are replaced, and the word is checked once every use is decided', () => {
+  const paras = [
+    { text: 'Kari kom. Så kom Kari igjen.', personId: 's1', id: 'a1' },
+    { text: 'Memo om Kari.', personId: null },
+  ];
+  const deid = new Deidentification();
+  const row = findWords(paras).find((r) => r.key === 'kari');
+  deid.replaceByUse(row, paras);
+  assert.equal(deid.shown(paras[0].text, 's1', 'a1'), paras[0].text);
+  assert.equal(deid.shown(paras[1].text, null, null), 'Memo om [person 1].');
+  const uses = deid.usesOf('kari', paras);
+  assert.deepEqual(uses.map((u) => u.useId), ['a1#1', 'a1#2']);
+  deid.decideUse('kari', 'a1#2', 'replace', paras);
+  assert.equal(deid.isChecked('kari'), false);
+  assert.equal(deid.shown(paras[0].text, 's1', 'a1'), 'Kari kom. Så kom [person 1] igjen.');
+  deid.decideUse('kari', 'a1#1', 'keep', paras);
+  assert.equal(deid.isChecked('kari'), true);
+});
+
+test('a word found by its capital letter also counts its uses at the start of a sentence', () => {
+  const rows = findWords([{ text: 'Vi brukte Teams mye. Teams var greit.', personId: 's1' }]);
+  assert.equal(rows.find((r) => r.key === 'teams').uses, 2);
+});
+
+test('a word nearly always at the start of a sentence is an ordinary word', () => {
+  const texts = [{ text: 'Det var bra, Ja altså.', personId: 's1' }, ...Array.from({ length: 6 }, (_, k) => ({ text: 'Ja, det var bra.', personId: `t${k}` }))];
+  assert.equal(findWords(texts).some((r) => r.key === 'ja'), false);
+});
