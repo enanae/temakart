@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
-import { routeOf, startStep, stepForTab, HOME_TOOLS, SCREENS } from '../src/core/route.js';
+import { routeOf, startStep, stepForTab, toolSwitches, HOME_TOOLS, SCREENS } from '../src/core/route.js';
 import { toolById, METHODS, OWN } from '../src/core/methods.js';
 
 const withMethod = (id, kind, help = 'after') => {
@@ -70,4 +70,58 @@ test('tools the method has on, but in no step, get a step before the report', ()
   assert.deepEqual(labels('while').slice(-4), ['Similar answers while reading', 'Grow a theme', 'Codebook', 'Report with quotes']);
   assert.ok(!labels('after').includes('Similar answers while reading'), 'similar answers go with how the computer helps');
   assert.ok(!routeOf(withMethod('ta', 'reflexive')).some((s) => s.tool === 'growTheme'), 'a tool the method leaves out gets no step');
+});
+
+test('a tool switched off leaves the route; switched back on, it returns', () => {
+  const project = withMethod('phen', 'marton');
+  project.switchTool('negativeCases', false, { name: 'Negative case analysis' });
+  assert.ok(!routeOf(project).some((s) => s.tool === 'negativeCases'));
+  project.switchTool('negativeCases', true, { name: 'Negative case analysis' });
+  assert.ok(routeOf(project).some((s) => s.tool === 'negativeCases'));
+});
+
+test('a tool the method leaves out can be switched on; it gets a step before the report, and the trail says why it was left out', () => {
+  const project = withMethod('phen', 'marton');
+  const growTheme = toolSwitches(project).find((s) => s.id === 'growTheme');
+  assert.equal(growTheme.on, false);
+  assert.ok(growTheme.reason);
+  project.switchTool('growTheme', true, growTheme);
+  const steps = routeOf(project);
+  assert.equal(steps.at(-2).tool, 'growTheme');
+  assert.equal(steps.at(-1).tool, 'report');
+  const [last] = project.history.newestFirst();
+  assert.match(last.text, /^Switched on /);
+  assert.match(last.note, /leave this out/);
+});
+
+test('switching a tool off says that what was made with it is kept', () => {
+  const project = withMethod('phen', 'marton');
+  project.switchTool('compare', false, { name: 'Compare groups' });
+  assert.equal(project.history.newestFirst()[0].text, 'Switched off Compare groups; what was made with it is kept');
+});
+
+test('similar answers while reading switch with how the computer helps', () => {
+  const project = withMethod('phen', 'marton');
+  project.switchTool('similar', true, { name: 'Similar answers' });
+  assert.equal(project.help, 'while');
+  assert.equal(toolSwitches(project).find((s) => s.id === 'similar').on, true);
+});
+
+test('added steps join before the report, once each, and the trail names the method', () => {
+  const project = withMethod('phen', 'marton');
+  const before = routeOf(project).map((s) => s.tool);
+  project.addSteps('qca', 'eloKyngas', 'Qualitative content analysis, Elo and Kyngäs');
+  const after = routeOf(project).map((s) => s.tool);
+  assert.equal(after.at(-1), 'report');
+  assert.deepEqual(after.slice(0, before.length - 1), before.slice(0, -1));
+  assert.equal(new Set(after).size, after.length);
+  assert.equal(project.history.newestFirst()[0].text, 'Added the steps of Qualitative content analysis, Elo and Kyngäs');
+});
+
+test('switches and added steps are kept when the project is saved', () => {
+  const project = withMethod('phen', 'marton');
+  project.switchTool('compare', false, { name: 'Compare groups' });
+  project.addSteps('qca', 'eloKyngas', 'x');
+  const again = Project.fromJSON(JSON.parse(JSON.stringify(project.toJSON())));
+  assert.deepEqual(routeOf(again), routeOf(project));
 });

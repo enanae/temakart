@@ -11,7 +11,7 @@ import { prepareCorpus, findMeaning, isRemembered } from './core/readFile.js';
 import { fanOut } from './core/fanOut.js';
 import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey } from './core/session.js';
 import { HELP } from './core/project.js';
-import { routeOf, startStep, SCREENS } from './core/route.js';
+import { routeOf, startStep, toolSwitches, SCREENS } from './core/route.js';
 import { keepFile, forgetFile } from './core/keptFiles.js';
 import { placeInAnswers, placeInParagraphs } from './core/answers.js';
 import { ModelClient, ReadStopped } from './embed/modelClient.js';
@@ -22,7 +22,7 @@ import { renderTableScreen } from './ui/tableScreen.js';
 import { renderReadingScreen } from './ui/readingScreen.js';
 import { Workspace } from './ui/workspace.js';
 import { CodingWorkspace } from './ui/coding/codingWorkspace.js';
-import { renderMethodScreen } from './ui/methodScreen.js';
+import { renderMethodScreen, methodLabel } from './ui/methodScreen.js';
 import { mountVersion } from './ui/version.js';
 import { followScreen } from './ui/tabTitle.js';
 
@@ -200,7 +200,7 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
     atTop();
     const Kind = to === SCREENS.CODING ? CodingWorkspace : Workspace;
     const route = { steps, step, onOpenStep: openStep, onStepChange: keepStep };
-    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, onChooseMethod: chooseMethod, route });
+    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, method: methodActions, route });
     keepStep(step);
     progress.add(workspace.meaningStatus);
   };
@@ -223,6 +223,26 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
       project.currentAnswer = place.current ?? project.currentAnswer;
     }
   }
+
+  // The Method panel's changes give a new route. The workspace is drawn
+  // again on the step with the same tool, with the panel open.
+  const changeRoute = (change, focusKey) => {
+    const tool = steps[project.step]?.tool;
+    change();
+    steps = routeOf(project);
+    workspace.save();
+    const same = steps.findIndex((s) => s.tool === tool);
+    mountWorkspace(same >= 0 ? same : startStep(steps, null));
+    workspace.projectBar.open('method', focusKey);
+  };
+  const methodActions = {
+    choose: () => chooseMethod(),
+    switchTool: (id, on, focusKey) => changeRoute(() => {
+      const { name, reason } = toolSwitches(project).find((s) => s.id === id);
+      project.switchTool(id, on, { name, reason });
+    }, focusKey),
+    addSteps: (methodId, kindId, focusKey) => changeRoute(() => project.addSteps(methodId, kindId, methodLabel(methodId, kindId)), focusKey),
+  };
 
   // The Method button, and the one-time note on a project from before
   // methods: the method screen covers the workspace until a choice.

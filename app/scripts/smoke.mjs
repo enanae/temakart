@@ -367,9 +367,20 @@ try {
   }
   await shot('9-history');
   const readWhileCoding = Number((await page.textContent('#progress')).match(/^\d+/)[0]);
+  // The Method panel: a tool switched off leaves the route, keeps focus on
+  // its switch, and comes back when switched on.
+  await page.keyboard.press('Escape');
+  await page.click('#methodButton');
+  await page.waitForSelector('#projectMethod .toolSwitch');
+  await shot('13-method-panel');
+  await page.click('[data-tool-switch="compare"]');
+  check((await page.locator('.route [data-tool="compare"]').count()) === 0, 'switching a tool off takes its step out of the route');
+  check(await page.evaluate(() => document.activeElement?.dataset.focus) === 'switch-compare', 'focus stays on the switch after switching');
+  await page.click('[data-tool-switch="compare"]');
+  check((await page.locator('.route [data-tool="compare"]').count()) === 1, 'switching it on again brings the step back');
   // How the computer helps is changed on the method screen; then the route
   // has a step for similar answers while reading.
-  await page.click('#methodButton');
+  await page.click('#changeMethod');
   await page.click('[data-setting="help"]');
   await page.check('input[name="help"][value="while"]');
   await page.click('#start');

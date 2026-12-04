@@ -41,7 +41,7 @@ export class CodingWorkspace {
   // session: from loadSession; its project holds codes and history.
   // shown: the group columns (hidden here, named in the meta line).
   // route: { steps, step, onOpenStep, onStepChange }, see ui/routeBar.js.
-  constructor(container, { corpus, session, key, fileName, shown, onNewFile, onChooseMethod, route }) {
+  constructor(container, { corpus, session, key, fileName, shown, onNewFile, method, route }) {
     this.container = container;
     this.corpus = corpus;
     this.session = session;
@@ -50,7 +50,7 @@ export class CodingWorkspace {
     this.fileName = fileName;
     this.hidden = shown;
     this.onNewFile = onNewFile;
-    this.onChooseMethod = onChooseMethod;
+    this.method = method; // see wireProjectBar
     this.routeNav = new RouteNav({ ...route, screen: SCREENS.CODING });
     this.answers = answersFromUnits(corpus.units);
     this.indexById = new Map(this.answers.map((a, i) => [a.id, i]));
@@ -126,7 +126,7 @@ export class CodingWorkspace {
     $('#newFile', this.container).onclick = this.onNewFile;
     this.projectBar = wireProjectBar(this.container, {
       project: this.project,
-      onChooseMethod: this.onChooseMethod,
+      method: this.method,
       memoTarget: (about) => this.memoTarget(about),
       onChange: () => this.changed(),
     });

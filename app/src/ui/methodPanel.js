@@ -1,0 +1,63 @@
+// Epic H5: the Method panel. It lies over the content like Memos and the
+// audit trail. It names the method, offers Change method and Add steps
+// from another method, and has one switch per tool. A tool the method's
+// authors leave out says why; switching it on is allowed and written in the
+// audit trail with that reason. Switching a tool off never deletes what was
+// made with it.
+import { $, $$, esc } from './dom.js';
+import { HELP_NAMES } from '../core/project.js';
+import { METHODS } from '../core/methods.js';
+import { toolSwitches } from '../core/route.js';
+import { methodLabel } from './methodScreen.js';
+
+function switchHtml({ id, name, note, on, reason }) {
+  const why = reason ? `<span class="small why">${on ? 'The method’s authors leave this out' : 'Left out at the start'}: ${esc(reason)}</span>` : '';
+  return `<li><button class="toolSwitch" role="switch" aria-checked="${on}" data-tool-switch="${id}" data-focus="switch-${id}" aria-describedby="note-${id}">
+      <span class="track" aria-hidden="true"><span class="knob"></span></span><b>${esc(name)}</b></button>
+    <span class="small" id="note-${id}">${esc(note ?? '')}</span>${why}</li>`;
+}
+
+function addHtml() {
+  const options = METHODS.map((m) => (m.kinds.length === 1
+    ? `<option value="${m.id}|${m.kinds[0].id}">${esc(m.name)}</option>`
+    : `<optgroup label="${esc(m.name)}">${m.kinds.map((k) => `<option value="${m.id}|${k.id}">${esc(m.name)}, ${esc(k.name)}</option>`).join('')}</optgroup>`)).join('');
+  return `<div class="addSteps"><label for="addMethod" class="small">Add the steps of</label>
+    <select id="addMethod" class="field" data-focus="addMethod">${options}</select>
+    <button class="btn small make" id="addStepsYes" data-focus="addStepsYes">Add steps</button></div>`;
+}
+
+export function methodPanelHtml(project, adding) {
+  if (!project.method) {
+    return `<h2>Method</h2><p class="small">No method chosen yet. Your work keeps the tools it had.</p>
+      <div class="nav"><button class="btn small go" id="changeMethod" data-focus="changeMethod">Choose a method</button></div>`;
+  }
+  const { id, kind, called } = project.method;
+  return `<h2>Method</h2>
+    <p><b>${esc(methodLabel(id, kind))}</b>. Groups of codes are called ${esc(called)}. The computer helps: ${esc(HELP_NAMES[project.help])}.</p>
+    <div class="nav"><button class="btn small go" id="changeMethod" data-focus="changeMethod">Change method</button>
+      <button class="btn small make" id="addSteps" data-focus="addSteps" aria-expanded="${adding}">Add steps from another method</button></div>
+    ${adding ? addHtml() : ''}
+    <h3>Tools <span class="small">· switched-on tools are in your route</span></h3>
+    <ul class="toolSwitches">${toolSwitches(project).map(switchHtml).join('')}</ul>
+    <p class="small">Switching a tool off never deletes what you made with it. Every change is written in the audit trail.</p>`;
+}
+
+// actions: { choose(), switchTool(id, on), addSteps(methodId, kindId) }.
+// Both changes draw the workspace again, with this panel open.
+export function wireMethodPanel(box, actions, { toggleAdding }) {
+  $('#changeMethod', box).onclick = actions.choose;
+  const add = $('#addSteps', box);
+  if (add) add.onclick = toggleAdding;
+  const yes = $('#addStepsYes', box);
+  if (yes) {
+    yes.onclick = () => {
+      const [methodId, kindId] = $('#addMethod', box).value.split('|');
+      actions.addSteps(methodId, kindId);
+    };
+  }
+  for (const button of $$('[data-tool-switch]', box)) {
+    button.onclick = () => {
+      actions.switchTool(button.dataset.toolSwitch, button.getAttribute('aria-checked') !== 'true');
+    };
+  }
+}
