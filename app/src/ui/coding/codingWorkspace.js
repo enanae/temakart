@@ -28,7 +28,7 @@ import { renderCategoriesTab } from './categoriesTab.js';
 import { renderChallengeTab } from './challengeTab.js';
 import { renderCompareTab } from './compareTab.js';
 import { renderCodersTab } from './codersTab.js';
-import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding } from '../../core/coders.js';
+import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, switchAlpha } from '../../core/coders.js';
 import { closeButNotCoded, codedButUnlike, closestOtherCode, pickAnswers, groupSameText } from '../../core/challenge.js';
 import { SharedWords } from '../../core/sharedWords.js';
 import { aboutOf, wireMemoBlocks } from '../memoBlock.js';
@@ -482,6 +482,68 @@ export class CodingWorkspace {
       this.codersReport = { restored: { fileName, answers, codes } };
     }
     this.focusNext('codersClose');
+    this.changed();
+  }
+
+  // F3: the partner's coding file.
+  async bringInPartnerFile(fileName, buffer) {
+    const file = await this.readCodingFileFrom(fileName, buffer);
+    if (file) {
+      const { both, differ } = bringInPartner(this.project, file, fileName);
+      this.coderAt = 0;
+      this.coderReason = '';
+      this.coderNew = false;
+      this.codersReport = null;
+      this.say(`Brought in ${fileName}: ${plural(both, 'answer')} coded by both, ${differ} coded differently.`);
+      this.focusNext(differ ? 'settleMine' : 'partnerFile');
+    } else this.focusNext('codersClose');
+    this.changed();
+  }
+
+  shownDisagreements() { return disagreements(this.project, this.indexById); }
+
+  moveDisagreement(step) {
+    const rows = this.shownDisagreements();
+    this.coderAt = Math.max(0, Math.min(rows.length - 1, (this.coderAt ?? 0) + step));
+    this.coderReason = '';
+    this.coderNew = false;
+    this.render();
+    this.say(`Answer ${this.coderAt + 1} of ${rows.length} coded differently.`);
+  }
+
+  openNewCode() {
+    this.coderNew = !this.coderNew;
+    this.focusNext(this.coderNew ? 'settleCode' : 'settleNew');
+    this.render();
+  }
+
+  // Returns an error message for the person, or null when settled. Moves
+  // on to the next disagreement not settled yet, if there is one.
+  settleShown(choice, code = '') {
+    const rows = this.shownDisagreements();
+    const at = Math.min(this.coderAt ?? 0, rows.length - 1);
+    const row = rows[at];
+    const i = this.indexById.get(row.id);
+    try {
+      settle(this.project, row, { choice, code, reason: this.coderReason ?? '', who: i === undefined ? row.id : `${this.studentName(i).toLowerCase()}'s answer` });
+    } catch (error) {
+      return error.message;
+    }
+    const next = rows.findIndex((r, k) => k > at && !this.project.coders.decisions[r.id]);
+    const left = rows.filter((r) => !this.project.coders.decisions[r.id]).length;
+    if (next >= 0) this.coderAt = next;
+    this.coderReason = '';
+    this.coderNew = false;
+    this.coderNewDraft = '';
+    this.focusNext(choice === 'new' ? 'settleNew' : choice === 'mine' ? 'settleMine' : 'settleTheirs');
+    this.changed();
+    this.say(left ? `Settled. ${left} left to settle${next >= 0 ? `; now answer ${next + 1}` : ''}.` : 'Settled. Every answer you coded differently is settled.');
+    return null;
+  }
+
+  toggleAlpha() {
+    switchAlpha(this.project, !this.project.coders.alphaOn);
+    this.focusNext('alphaSwitch');
     this.changed();
   }
 

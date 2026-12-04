@@ -6,6 +6,7 @@
 // holds because neither file ever held the other's codes.
 import { sameName } from './names.js';
 import { compareFingerprints } from './fingerprint.js';
+import { codeAgreement, codesOfBoth } from './agreement.js';
 import { codebookSheet, readCodebook, aboutPairs, ABOUT_SHEET, ABOUT_KEYS, methodLabel, isoDay } from './codebookFile.js';
 
 export const CODING_FORMAT = 'temakart coding, version 1';
@@ -114,4 +115,90 @@ export function restoreOwnCoding(project, file, fileName, exampleOf) {
   const answers = Object.keys(file.coding).length;
   project.history.add(`Brought back my own coding file “${fileName}”: ${answers} ${answers === 1 ? 'answer' : 'answers'}, ${codes} ${codes === 1 ? 'code' : 'codes'} given`);
   return { answers, codes };
+}
+
+// ---- F3: compare coders ----
+
+const sameSet = (a, b) => a.length === b.length && a.every((x) => b.some((y) => sameName(x, y)));
+const without = (list, others) => list.filter((x) => !others.some((y) => sameName(x, y)));
+
+// Brings in the partner's coding file. Keeps a copy of this coder's coding
+// as it stands, so agreement is always measured on the two independent
+// codings, whatever is settled later. Returns { both, differ }.
+export function bringInPartner(project, file, fileName, at = Date.now()) {
+  const mine = codingOf(project);
+  const cards = Object.fromEntries((file.book?.rows ?? []).map(({ name, definition, rule }) => [name, { definition, rule }]));
+  project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, coding: file.coding, cards, mine };
+  project.coders.decisions = {};
+  const both = Object.keys(mine).filter((id) => id in file.coding).length;
+  const differ = disagreements(project).length;
+  const who = file.coder ? `the partner’s (${file.coder})` : 'the partner’s';
+  project.history.add(`Brought in ${who} coding file “${fileName}”: ${both} ${both === 1 ? 'answer' : 'answers'} coded by both, ${differ} coded differently`);
+  return { both, differ };
+}
+
+// The answers both coders looked at and coded differently, in the order
+// given (file order): [{ id, shared, onlyMine, onlyTheirs }].
+export function disagreements(project, order = null) {
+  const partner = project.coders.partner;
+  if (!partner) return [];
+  const ids = Object.keys(partner.mine).filter((id) => id in partner.coding);
+  const sorted = order ? ids.sort((a, b) => (order.get(a) ?? Infinity) - (order.get(b) ?? Infinity)) : ids;
+  return sorted
+    .filter((id) => !sameSet(partner.mine[id], partner.coding[id]))
+    .map((id) => {
+      const mine = partner.mine[id];
+      const theirs = partner.coding[id];
+      return { id, shared: mine.filter((c) => theirs.some((t) => sameName(c, t))), onlyMine: without(mine, theirs), onlyTheirs: without(theirs, mine) };
+    });
+}
+
+export const CHOICES = Object.freeze({ MINE: 'mine', THEIRS: 'theirs', NEW: 'new' });
+const CHOICE_WORDS = { mine: 'kept my codes', theirs: 'took the partner’s codes', new: 'gave a new code' };
+
+const listed = (codes) => (codes.length ? codes.map((c) => `“${c}”`).join(', ') : 'no code');
+
+// Settles one disagreement in this project: keep my codes, take the
+// partner's, or keep the codes both gave plus a new one. who: how the
+// audit trail names the answer. The entry names both codings, the
+// decision and the reason.
+export function settle(project, row, { choice, code = '', reason = '', who }) {
+  const partner = project.coders.partner;
+  let target;
+  if (choice === CHOICES.MINE) target = partner.mine[row.id];
+  else if (choice === CHOICES.THEIRS) target = partner.coding[row.id];
+  else if (choice === CHOICES.NEW) {
+    if (!code.trim()) throw new Error('Type the new code first.');
+    target = [...row.shared, project.findCode(code) ?? code.trim()];
+  } else throw new Error(`There is no choice “${choice}”.`);
+  const now = project.codes.codesOf(row.id);
+  for (const c of without(now, target)) project.uncodeAnswer(row.id, c);
+  for (const c of without(target, now)) {
+    const added = project.codeAnswer(row.id, c);
+    const card = partner.cards[Object.keys(partner.cards).find((k) => sameName(k, c))];
+    if (!added || !card) continue;
+    for (const field of ['definition', 'rule']) if (card[field] && !project.codeCards.of(added)[field]) project.codeCards.set(added, field, card[field]);
+    project.codeCards.commit(added);
+  }
+  project.coders.decisions = { ...project.coders.decisions, [row.id]: { choice, codes: [...target], reason: reason.trim(), at: Date.now() } };
+  const partnerName = partner.name || 'the partner';
+  const mine = [...row.shared, ...row.onlyMine];
+  const theirs = [...row.shared, ...row.onlyTheirs];
+  const what = choice === CHOICES.NEW ? `${CHOICE_WORDS.new} “${target.at(-1)}”` : CHOICE_WORDS[choice];
+  project.history.add(`Compare coders, ${who}: ${what}. I had ${listed(mine)}, ${partnerName} had ${listed(theirs)}`, { note: reason.trim() });
+}
+
+// F4: agreement on the two independent codings, or null before the
+// partner's file is in.
+export function agreementOf(project) {
+  const partner = project.coders.partner;
+  if (!partner) return null;
+  const { mine, coding } = partner;
+  return codeAgreement(mine, coding, codesOfBoth(mine, coding));
+}
+
+// F4: Krippendorff's alpha is off by default and shown only when switched on.
+export function switchAlpha(project, on) {
+  project.coders.alphaOn = on;
+  project.history.add(`Switched ${on ? 'on' : 'off'} Krippendorff’s alpha for the two coders`);
 }

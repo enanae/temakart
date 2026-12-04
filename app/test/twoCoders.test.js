@@ -164,3 +164,46 @@ test('F: Intercoder reliability is a route step in coding reliability TA, quanti
   assert.ok(!route('qca', 'eloKyngas').some((s) => s.tool === 'intercoder'));
   assert.ok(!route('ta', 'reflexive').some((s) => s.tool === 'intercoder'));
 });
+
+test('F3: disagreements are listed, settled one by one, each an audit trail entry; alpha uses the independent codings', async () => {
+  const { bringInPartner, disagreements, settle, agreementOf, switchAlpha, CoderWork } = await import('../src/core/coders.js');
+  const project = new Project({ codes: { a: ['Time'], b: ['Time', 'Money'], c: ['Money'] }, readAnswers: ['d'] });
+  const file = { coder: 'KH', fingerprint: 'f', coding: { a: ['time'], b: ['Money'], c: ['Place'], d: ['Time'], e: ['Time'] }, book: { rows: [{ name: 'Place', definition: 'Where it happens', rule: '' }] } };
+  assert.deepEqual(bringInPartner(project, file, 'coding-KH.xlsx'), { both: 4, differ: 3 });
+  const rows = disagreements(project, new Map([['d', 0], ['c', 1], ['b', 2]]));
+  assert.deepEqual(rows.map((r) => r.id), ['d', 'c', 'b']);
+  assert.deepEqual(rows[2], { id: 'b', shared: ['Money'], onlyMine: ['Time'], onlyTheirs: [] });
+  const before = agreementOf(project);
+  settle(project, rows[1], { choice: 'theirs', reason: 'Place fits better', who: 'student 3’s answer' });
+  assert.deepEqual(project.codes.codesOf('c'), ['Place']);
+  assert.equal(project.codeCards.of('Place').definition, 'Where it happens', 'a new code takes the partner’s card');
+  const entry = project.history.newestFirst()[0];
+  assert.equal(entry.text, 'Compare coders, student 3’s answer: took the partner’s codes. I had “Money”, KH had “Place”');
+  assert.equal(entry.note, 'Place fits better');
+  settle(project, rows[2], { choice: 'new', code: 'Cost', who: 'x' });
+  assert.deepEqual(project.codes.codesOf('b'), ['Money', 'Cost']);
+  assert.throws(() => settle(project, rows[0], { choice: 'new', code: ' ', who: 'x' }), /Type the new code/);
+  settle(project, rows[0], { choice: 'mine', who: 'x' });
+  assert.deepEqual(project.codes.codesOf('d'), []);
+  assert.deepEqual(Object.keys(project.coders.decisions).sort(), ['b', 'c', 'd']);
+  assert.deepEqual(agreementOf(project), before, 'settling never changes the agreement figure');
+  assert.equal(disagreements(project).length, 3, 'the list keeps the settled ones, with their decisions');
+  assert.equal(project.coders.alphaOn, false, 'off by default');
+  switchAlpha(project, true);
+  const again = Project.fromJSON(JSON.parse(JSON.stringify(project)));
+  assert.ok(again.coders instanceof CoderWork);
+  assert.equal(again.coders.alphaOn, true);
+  assert.deepEqual(agreementOf(again), before);
+});
+
+test('F4: the loop line shows alpha only when switched on', async () => {
+  const { evidenceLines } = await import('../src/ui/loopBar.js');
+  const { bringInPartner, switchAlpha } = await import('../src/core/coders.js');
+  const project = new Project({ codes: { a: ['Time'], b: ['Money'] } });
+  const loop = { evidence: 'agreement' };
+  assert.match(evidenceLines(project, loop, [])[0], /once your partner’s coding file is in/);
+  bringInPartner(project, { coder: '', coding: { a: ['Time'], b: ['Time'] }, book: null }, 'x.xlsx');
+  assert.match(evidenceLines(project, loop, [])[0], /Switch on Krippendorff’s alpha/);
+  switchAlpha(project, true);
+  assert.match(evidenceLines(project, loop, [])[0], /^Krippendorff’s alpha, all codes: -?\d\.\d{3}, from 2 answers coded by both\.$/);
+});
