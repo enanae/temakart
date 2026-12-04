@@ -263,7 +263,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .deidRow.done .deidHead b{color:var(--soft)}
 .deidHead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
 .deidContext{margin:0}
-.deidWord{background:none;border:1px solid var(--pencil);border-radius:4px;padding:0 3px;color:var(--ink)}
+.deidWord{background:none;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;color:var(--ink)}
 .preStep h2,.preStep p{margin:0}
 .preStep textarea{min-height:120px;padding:10px 12px;font:16px/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
 .workInfo{order:2;flex:1 0 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;align-items:center;padding-bottom:12px}
@@ -596,6 +596,11 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .coderPart::before{content:counter(part);position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:14px}
 .coderPart h3,.coderPart p{margin:0}
 .coderPart .field{max-width:320px}
+/* Epic B2: a placeholder is a tag with a grey edge, never highlighter fill. */
+.placeholder{display:inline-block;border:1px solid var(--soft);border-radius:4px;padding:0 4px;margin:0 1px;font-size:.92em;line-height:1.3;color:var(--ink);background:var(--paper);white-space:nowrap}
+.relabel{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;flex:1 1 100%}
+.relabel label{flex:1 1 100%}
+.relabel .field{flex:1 1 200px}
 /* Epic F3: going through the answers coded differently */
 .alphaSwitch{display:grid;gap:2px}
 .alphaTable td:not(:first-child),.alphaTable th:not(:first-child){text-align:right}

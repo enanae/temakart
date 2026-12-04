@@ -152,19 +152,126 @@ export function projectTexts(project, units) {
   ];
 }
 
+// What a placeholder is called for each kind of word: [person 1].
+export const PLACEHOLDER_NAMES = Object.freeze({ [KINDS.PERSON]: 'person', [KINDS.PLACE]: 'place', [KINDS.COURSE]: 'course', [KINDS.DETAIL]: 'detail' });
+// What a placeholder hides, for a screen reader: "hides a name".
+export const HIDES = Object.freeze({ [KINDS.PERSON]: 'a name', [KINDS.PLACE]: 'a place or institution', [KINDS.COURSE]: 'a course code', [KINDS.DETAIL]: 'a detail' });
+
+// The person's own text belongs to no student, so it numbers its
+// placeholders on its own.
+const OWN_TEXT = '';
+const scopeOf = (personId) => personId ?? OWN_TEXT;
+
 // The person's decisions, kept with the project. Words are kept by key so
 // the decisions never need the answers' text; the audit trail never names
 // the word, so it can be shared without the identifiers.
+//
+// replaced: { key: { kind, form, exactCase, numbers: { personId: n }, label } }.
+// A placeholder is numbered per kind within one student's answers, so the
+// same word has the same label everywhere in that student's answers, and
+// "[person 1]" in two students may hide two different people. label, when
+// the person has rewritten it, is used for every student instead.
 export class Deidentification {
   // notIdentifying: { key: true }; own: [word or phrase].
-  constructor({ notIdentifying = {}, own = [] } = {}) {
+  constructor({ notIdentifying = {}, own = [], replaced = {} } = {}) {
     this.notIdentifying = { ...notIdentifying };
     this.own = [...own];
+    this.replaced = structuredClone(replaced);
   }
 
   static fromJSON(json) { return new Deidentification(json ?? {}); }
 
-  isChecked(key) { return Boolean(this.notIdentifying[key]); }
+  isChecked(key) { return Boolean(this.notIdentifying[key] || this.replaced[key]); }
 
-  toJSON() { return { notIdentifying: this.notIdentifying, own: this.own }; }
+  isReplaced(key) { return Boolean(this.replaced[key]); }
+
+  // Replaces every use of the row's word. texts: as given to findWords,
+  // so each use names its student. A word found only by its capital
+  // letter is replaced only where it has one, so "Per" never takes "per".
+  replace(row, texts) {
+    const entry = { kind: row.kind, form: row.word, exactCase: !row.reasons.includes('own'), numbers: {}, label: null };
+    this.replaced = { ...this.replaced, [row.key]: entry };
+    for (const { i } of row.places) this.#numberFor(row.key, texts[i].personId);
+    return entry;
+  }
+
+  unreplace(key) {
+    const { [key]: _gone, ...rest } = this.replaced;
+    this.replaced = rest;
+  }
+
+  // A label of the person's own, such as "[a lecturer]". Throws for an
+  // empty label or one that still holds the word it hides.
+  relabel(key, text) {
+    const clean = text.trim();
+    if (!clean) throw new Error('Type a label first, or Undo to go back to the numbered one.');
+    const entry = this.replaced[key];
+    if (lower(clean).includes(key)) throw new Error('The label still holds the word it hides.');
+    const label = /^\[.*\]$/u.test(clean) ? clean : `[${clean}]`;
+    this.replaced = { ...this.replaced, [key]: { ...entry, label } };
+    return label;
+  }
+
+  unlabel(key) {
+    this.replaced = { ...this.replaced, [key]: { ...this.replaced[key], label: null } };
+  }
+
+  // The label a word shows in one student's answers.
+  labelFor(key, personId) {
+    const entry = this.replaced[key];
+    return entry.label ?? `[${PLACEHOLDER_NAMES[entry.kind]} ${this.#numberFor(key, personId)}]`;
+  }
+
+  // The labels a word shows, one per student, in number order.
+  labelsOf(key) {
+    const entry = this.replaced[key];
+    if (entry.label) return [entry.label];
+    return [...new Set(Object.values(entry.numbers))].sort((a, b) => a - b).map((n) => `[${PLACEHOLDER_NAMES[entry.kind]} ${n}]`);
+  }
+
+  // One text as it shows in the project: plain pieces { text } and
+  // placeholders { label, kind, key }. The original text is never changed.
+  segments(text, personId) {
+    const found = [];
+    for (const [key, entry] of Object.entries(this.replaced)) {
+      for (const { word, start } of phraseIn(text, entry.form)) {
+        if (entry.exactCase && !sameCapital(word, entry.form)) continue;
+        found.push({ key, start, end: start + word.length });
+      }
+    }
+    found.sort((a, b) => a.start - b.start || b.end - a.end);
+    const pieces = [];
+    let at = 0;
+    for (const { key, start, end } of found) {
+      if (start < at) continue; // inside a longer phrase already replaced
+      if (start > at) pieces.push({ text: text.slice(at, start) });
+      pieces.push({ label: this.labelFor(key, personId), kind: this.replaced[key].kind, key });
+      at = end;
+    }
+    if (at < text.length) pieces.push({ text: text.slice(at) });
+    return pieces;
+  }
+
+  // The text with its placeholders, as plain text.
+  shown(text, personId) {
+    return this.segments(text, personId).map((p) => p.label ?? p.text).join('');
+  }
+
+  // The next free number for this kind in this student's answers, kept so
+  // a label never changes once given.
+  #numberFor(key, personId) {
+    const entry = this.replaced[key];
+    const scope = scopeOf(personId);
+    if (entry.numbers[scope]) return entry.numbers[scope];
+    const used = Object.values(this.replaced).filter((e) => e.kind === entry.kind).map((e) => e.numbers[scope] ?? 0);
+    entry.numbers[scope] = Math.max(0, ...used) + 1;
+    return entry.numbers[scope];
+  }
+
+  toJSON() { return { notIdentifying: this.notIdentifying, own: this.own, replaced: this.replaced }; }
+}
+
+// Whether a use has the capital letter the word was found by.
+function sameCapital(word, form) {
+  return /^\p{Lu}/u.test(word) === /^\p{Lu}/u.test(form);
 }

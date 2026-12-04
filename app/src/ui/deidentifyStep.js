@@ -1,8 +1,8 @@
 // Epic B1 and B4: the De-identify step, always step 1 of the route. It
 // lists the words that may identify a student, each with the reason it was
 // found and how often it is used, so the person can decide on each. All of
-// it runs on this computer. Keys: J and K move, N marks not identifying, A
-// adds a word of your own.
+// it runs on this computer. Keys: J and K move, R replaces with a
+// placeholder, N marks not identifying, A adds a word of your own.
 import { $, $$, esc } from './dom.js';
 import { findWords, projectTexts, REASONS, KINDS } from '../core/deidentify.js';
 
@@ -12,28 +12,58 @@ const uses = (row) => `${row.uses} ${row.uses === 1 ? 'use' : 'uses'}${row.stude
 const why = (row) => row.reasons.map((r) => REASONS[r]).join('; ');
 
 // The words around the first use, with the word itself marked.
-function contextOf(row, texts) {
+function contextOf(row, texts, deid) {
   if (!row.places.length) return 'Not found yet. It is checked for again whenever this step opens.';
   const { i, start, length } = row.places[0];
-  const { text, where } = texts[i];
+  const { text, where, personId } = texts[i];
   const from = Math.max(0, start - 50);
   const to = Math.min(text.length, start + length + 50);
   const before = (from > 0 ? '…' : '') + text.slice(from, start);
   const after = text.slice(start + length, to) + (to < text.length ? '…' : '');
   const place = where === 'answer' ? '' : ` <span class="small">(in a ${esc(where)})</span>`;
-  return `${esc(before)}<mark class="deidWord">${esc(text.slice(start, start + length))}</mark>${esc(after)}${place}`;
+  const word = deid.isReplaced(row.key)
+    ? `<span class="placeholder">${esc(deid.labelFor(row.key, personId))}</span>`
+    : `<mark class="deidWord">${esc(text.slice(start, start + length))}</mark>`;
+  return `${esc(before)}${word}${esc(after)}${place}`;
 }
 
-function rowHtml(row, texts, checked) {
-  const state = checked ? 'checked: not identifying' : 'not checked';
-  return `<li class="deidRow${checked ? ' done' : ''}" tabindex="0" data-focus="deid-${esc(row.key)}" data-key="${esc(row.key)}"
-      aria-label="${esc(row.word)}, ${KIND_NAMES[row.kind]}: ${esc(why(row))}. ${esc(uses(row))}. ${state}.">
+// What a row says once it is decided, and its buttons.
+function decidedHtml(row, deid) {
+  const key = esc(row.key);
+  if (!deid.isReplaced(row.key)) {
+    return `<span class="small"><b>Not identifying</b></span><button class="btn small back" data-undo="${key}" data-focus="undo-${key}">Undo</button>`;
+  }
+  const labels = deid.labelsOf(row.key);
+  const shown = labels.length > 3 ? `${labels.slice(0, 2).join(', ')} … ${labels.at(-1)}` : labels.join(', ');
+  const numbered = labels.length > 1 ? ', numbered within each student’s answers' : '';
+  const own = deid.replaced[row.key].label;
+  return `<span class="small"><b>Replaced with ${esc(shown)}</b>${numbered}</span>
+    <button class="btn small back" data-unreplace="${key}" data-focus="unreplace-${key}">Undo</button>
+    <form class="relabel" data-relabel="${key}">
+      <label class="small" for="label-${key}">Your own label, such as “a lecturer”</label>
+      <input class="field" id="label-${key}" data-focus="label-${key}" value="${esc(own ?? '')}" autocomplete="off">
+      <button class="btn small make" data-focus="labelYes-${key}">Use label</button>
+      ${own ? `<button type="button" class="btn small back" data-unlabel="${key}" data-focus="unlabel-${key}">Back to numbers</button>` : ''}
+      <span class="small" role="alert" id="labelError-${key}"></span>
+    </form>`;
+}
+
+function stateOf(row, deid) {
+  if (deid.isReplaced(row.key)) return `replaced with ${deid.labelsOf(row.key).join(', ')}`;
+  return deid.isChecked(row.key) ? 'checked: not identifying' : 'not checked';
+}
+
+function rowHtml(row, texts, deid) {
+  const checked = deid.isChecked(row.key);
+  const key = esc(row.key);
+  return `<li class="deidRow${checked ? ' done' : ''}" tabindex="0" data-focus="deid-${key}" data-key="${key}"
+      aria-label="${esc(row.word)}, ${KIND_NAMES[row.kind]}: ${esc(why(row))}. ${esc(uses(row))}. ${esc(stateOf(row, deid))}.">
     <div class="deidHead" aria-hidden="true"><b>${esc(row.word)}</b><span class="small">${esc(why(row))}</span><span class="small">${esc(uses(row))}</span></div>
-    <p class="small deidContext" aria-hidden="true">${contextOf(row, texts)}</p>
+    <p class="small deidContext" aria-hidden="true">${contextOf(row, texts, deid)}</p>
     <div class="nav">${checked
-      ? `<span class="small"><b>Not identifying</b></span><button class="btn small back" data-undo="${esc(row.key)}" data-focus="undo-${esc(row.key)}">Undo</button>`
-      : `<button class="btn small decide" data-not="${esc(row.key)}" data-focus="not-${esc(row.key)}">Not identifying <kbd>N</kbd></button>
-         <span class="small">Replacing it with a placeholder, such as [person 1], comes in the next update.</span>`}</div>
+      ? decidedHtml(row, deid)
+      : `<button class="btn small decide" data-replace="${key}" data-focus="replace-${key}">Replace all <kbd>R</kbd></button>
+         <button class="btn small decide" data-not="${key}" data-focus="not-${key}">Not identifying <kbd>N</kbd></button>`}</div>
   </li>`;
 }
 
@@ -54,14 +84,15 @@ export function renderDeidentifyStep(body, ws) {
       <button class="btn small make" data-focus="deidAddYes">Add</button>
       <span class="small" id="deidAddError" role="alert"></span>
     </form>
-    ${rows.length ? `<ol class="deidList" aria-label="Words to check" aria-describedby="deidHelp">${shown.map((row) => rowHtml(row, texts, project.deid.isChecked(row.key))).join('')}</ol>` : '<p>No words found by the rules. Add any the rules miss above.</p>'}
+    ${rows.length ? `<ol class="deidList" aria-label="Words to check" aria-describedby="deidHelp">${shown.map((row) => rowHtml(row, texts, project.deid)).join('')}</ol>` : '<p>No words found by the rules. Add any the rules miss above.</p>'}
     ${rows.length > shown.length ? `<button class="btn small show" id="deidMore" data-focus="deidMore">Show ${Math.min(PAGE, rows.length - shown.length)} more of ${rows.length - shown.length}</button>` : ''}
-    <p class="small">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the words, <kbd>N</kbd> marks one as not identifying, <kbd>A</kbd> adds a word.</p>
+    <p class="small">Replace all shows a placeholder, such as [person 1], wherever the word is used in the project and in every export. It is numbered within each student’s answers, so the same word keeps the same label in one student’s answers. The original file keeps the word, and similar answers are still found from the original words.</p>
+    <p class="small">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the words, <kbd>R</kbd> replaces one with a placeholder, <kbd>N</kbd> marks one as not identifying, <kbd>A</kbd> adds a word.</p>
   </div>`;
-  wire(body, ws, rows);
+  wire(body, ws, rows, texts);
 }
 
-function wire(body, ws, rows) {
+function wire(body, ws, rows, texts) {
   const { project } = ws;
   const byKey = new Map(rows.map((r) => [r.key, r]));
   const listed = () => $$('.deidRow', body);
@@ -78,7 +109,46 @@ function wire(body, ws, rows) {
     ws.focusNext(nextAfter(key));
     ws.changed();
   };
+  const replace = (key) => {
+    project.replaceWord(byKey.get(key), texts);
+    ws.say(`${byKey.get(key).word}: replaced with ${project.deid.labelsOf(key)[0]}.`);
+    ws.focusNext(nextAfter(key));
+    ws.changed();
+  };
   for (const button of $$('[data-not]', body)) button.onclick = () => markNot(button.dataset.not);
+  for (const button of $$('[data-replace]', body)) button.onclick = () => replace(button.dataset.replace);
+  for (const button of $$('[data-unreplace]', body)) {
+    button.onclick = () => {
+      project.unreplaceWord(button.dataset.unreplace);
+      ws.say(`${byKey.get(button.dataset.unreplace).word} shows again.`);
+      ws.focusNext(`deid-${button.dataset.unreplace}`);
+      ws.changed();
+    };
+  }
+  for (const form of $$('[data-relabel]', body)) {
+    const key = form.dataset.relabel;
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      const field = $(`#label-${CSS.escape(key)}`, form);
+      try {
+        ws.say(`Now shows as ${project.relabelWord(key, field.value)}.`);
+      } catch (error) {
+        $(`#labelError-${CSS.escape(key)}`, form).textContent = error.message;
+        field.focus();
+        return;
+      }
+      ws.focusNext(`label-${key}`);
+      ws.changed();
+    };
+    const back = $('[data-unlabel]', form);
+    if (back) {
+      back.onclick = () => {
+        project.unlabelWord(key);
+        ws.focusNext(`label-${key}`);
+        ws.changed();
+      };
+    }
+  }
   for (const button of $$('[data-undo]', body)) {
     button.onclick = () => {
       project.unmarkNotIdentifying(button.dataset.undo);
@@ -113,10 +183,12 @@ function wire(body, ws, rows) {
       event.preventDefault();
       const to = key === 'j' ? Math.min(items.length - 1, at + 1) : Math.max(0, at - 1);
       items[at < 0 ? 0 : to]?.focus();
-    } else if (key === 'n' && at >= 0) {
+    } else if ((key === 'n' || key === 'r') && at >= 0) {
       event.preventDefault();
       const rowKey = items[at].dataset.key;
-      if (!project.deid.isChecked(rowKey)) markNot(rowKey);
+      if (project.deid.isChecked(rowKey)) return;
+      if (key === 'n') markNot(rowKey);
+      else replace(rowKey);
     } else if (key === 'a') {
       event.preventDefault();
       $('#deidAdd', body).focus();

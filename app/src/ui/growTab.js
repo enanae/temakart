@@ -8,6 +8,7 @@ import { peopleCount } from '../core/themes.js';
 import { metaLine } from './readTab.js';
 import { themeStyle } from './themeLook.js';
 import { plural } from './plural.js';
+import { shownHtml } from './shownText.js';
 
 function themePicker(ws) {
   return ws.themes.themes.map((theme, k) => {
@@ -26,7 +27,7 @@ const knownUnits = (ws, ids) => [...ids].map((id) => [id, ws.corpus.indexOf(id)]
 function decisionRow(ws, i, note, action) {
   const unit = ws.corpus.unit(i);
   return `<div class="member">
-    <button class="card plain" data-i="${i}" data-focus="quote"><span class="t">${esc(unit.text)}</span><small>${metaLine(ws, unit)}${note}</small></button>
+    <button class="card plain" data-i="${i}" data-focus="quote"><span class="t">${shownHtml(ws.project, unit)}</span><small>${metaLine(ws, unit)}${note}</small></button>
     ${action}
   </div>`;
 }
@@ -58,7 +59,7 @@ function proposalList(ws, theme, proposals) {
   return proposals.map((id, k) => {
     const unit = ws.corpus.unit(ws.corpus.indexOf(id));
     return `<div class="proposal${k ? '' : ' first'}" data-id="${esc(id)}">
-      <p>${esc(unit.text)}</p>
+      <p>${shownHtml(ws.project, unit)}</p>
       <div class="small">${metaLine(ws, unit)}</div>
       <div class="yesNo">
         <button class="btn small decide" data-yes="${esc(id)}" data-focus="yes-${k}">Yes, it belongs</button>

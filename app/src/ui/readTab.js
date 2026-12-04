@@ -7,6 +7,7 @@ import { closenessLabel, VERY_SIMILAR, SIMILAR } from '../core/closeness.js';
 import { drawLocalMap } from './localMap.js';
 import { themeStyle } from './themeLook.js';
 import { plural } from './plural.js';
+import { shownHtml } from './shownText.js';
 
 const KEYS = { j: 'nextUnread', k: 'nextSimilar', b: 'back' };
 
@@ -46,7 +47,7 @@ function neighbourCards(ws) {
     const read = ws.isRead(j);
     return `<button class="card${read ? ' isRead' : ''}" data-i="${j}" data-k="${k}" data-focus="quote">
       <span class="num">${k + 1}</span>
-      <span><span class="t">${highlightShared(unit.text, shared)}</span>
+      <span><span class="t">${shownHtml(ws.project, unit, (text) => highlightShared(text, shared))}</span>
       <small>${closenessLabel(similarity)} · ${metaLine(ws, unit)}${read ? ' · read' : ''}</small></span></button>`;
   }).join('');
 }
@@ -65,7 +66,7 @@ function wholeInterview(ws) {
   const unit = corpus.unit(ws.current);
   return corpus.personUnits(unit.personId).map((i) => {
     const u = corpus.unit(i);
-    return `<p class="${i === ws.current ? 'here' : ''}"><b>${esc(corpus.questionName(u.question))}</b>${esc(u.text)}</p>`;
+    return `<p class="${i === ws.current ? 'here' : ''}"><b>${esc(corpus.questionName(u.question))}</b>${shownHtml(ws.project, u)}</p>`;
   }).join('');
 }
 
@@ -117,7 +118,7 @@ export function renderReadTab(body, ws) {
       </div>
       <div class="meta" title="${esc(question)}">${metaLine(ws, unit)}</div>
       ${question ? `<p class="question">${esc(question)}</p>` : ''}
-      <p class="quote" tabindex="-1" data-focus="quote">${esc(unit.text)}</p>
+      <p class="quote" tabindex="-1" data-focus="quote">${shownHtml(ws.project, unit)}</p>
       ${codesLine(ws, unit)}
       <div class="answerTools">
         <button class="btn small show" id="interviewToggle" data-focus="interview" aria-expanded="false">Show the whole interview</button>
