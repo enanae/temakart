@@ -7,7 +7,7 @@ import { HIGHLIGHTERS } from './themes.js';
 
 export const MAX_CATEGORIES = HIGHLIGHTERS.length;
 
-const sameName = (a, b) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+import { sameName } from './names.js';
 const pairKey = (a, b) => [a, b].sort().join('|');
 
 export class CategoryBook {
@@ -73,6 +73,20 @@ export class CategoryBook {
     const from = this.categoryOf(code);
     if (from) from.codes = from.codes.filter((k) => !sameName(k, code));
     if (toId) this.byId(toId).codes.push(code);
+  }
+
+  // A renamed code stays where it was.
+  renameCode(code, name) {
+    const category = this.categoryOf(code);
+    if (category) category.codes = category.codes.map((k) => (sameName(k, code) ? name : k));
+  }
+
+  // A merged code leaves its category. The code it joins keeps its own
+  // place, or takes the merged code's place when it had none.
+  mergeCode(from, into) {
+    const place = this.categoryOf(from);
+    this.move(from, null);
+    if (place && !this.categoryOf(into)) place.codes.push(into);
   }
 
   setDifference(category, text) { category.difference = text; }
