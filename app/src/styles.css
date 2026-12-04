@@ -267,6 +267,10 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 /* Epic B2: words still to check while reading, and Hide this detail. */
 .toCheck{text-decoration:underline dotted var(--soft);text-decoration-thickness:2px;text-underline-offset:3px}
 @media (pointer:coarse){.deidRow .btn,.deidAdd .btn,.deidStep .btn,.selectionBar .btn{min-height:44px}}
+/* Round 4 pilot: every small button and route step is 44 px on touch. */
+@media (pointer:coarse){.btn.small{min-height:44px}.routeStep{min-height:44px}}
+/* The form for a new code stays in view at the bottom of the answer. */
+.read2 #newCode{position:sticky;bottom:0;z-index:5;background:var(--paper);padding:8px 0;box-shadow:0 -6px 8px -6px rgba(0,0,0,.12)}
 .deidReminder{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .selectionBar{position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .deidText{-webkit-touch-callout:none}

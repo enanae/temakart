@@ -42,6 +42,15 @@ const atTop = () => window.scrollTo(0, 0);
 // touching the screen.
 let opened = 0;
 
+// Where focus lands when a workspace opens: the answer, the first word to
+// check, or else the step's heading, never the page itself.
+function focusStep(screen) {
+  const target = $('.quote', screen) ?? $('.deidRow', screen) ?? $('#tabBody h2', screen);
+  if (!target) return;
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+  target.focus({ preventScroll: true });
+}
+
 function showStart() {
   opened++;
   model.stop(); // no need to keep the processor busy for a file left behind
@@ -278,10 +287,10 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
 
   if (project.help === HELP.AFTER) {
     openWorkspace();
-    $('.deidRow', screen)?.focus({ preventScroll: true }); // a new project opens on its first word to check
+    focusStep(screen); // a new project opens on its first word to check
   } else {
     // Focus goes to the answer, so reading and its keys start at once.
-    readingScreen = renderReadingScreen(screen, { fileName, onStartNow: () => { openWorkspace(); ($('.quote', screen) ?? $('.deidRow', screen) ?? $('#deidAdd', screen))?.focus({ preventScroll: true }); } });
+    readingScreen = renderReadingScreen(screen, { fileName, onStartNow: () => { openWorkspace(); focusStep(screen); } });
     progress.add(readingScreen);
   }
   progress.units(corpus.units);
