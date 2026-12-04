@@ -25,12 +25,14 @@ function paragraphHtml(project, text, personId, textId, decorate) {
 // has unitIndexes and is its paragraphs joined by blank lines. Decisions
 // use by use are kept per paragraph, so an answer is shown paragraph by
 // paragraph. decorate: how plain pieces become HTML; esc by default. The
-// text is wrapped so words selected in it can be hidden (selectionBar.js).
+// text is wrapped so words selected in it can be hidden or quoted
+// (selectionBar.js); data-unit says which paragraph or answer it is.
 export function shownHtml(project, item, decorate = esc) {
-  if (!item.unitIndexes) return `<span class="deidText">${paragraphHtml(project, item.text, item.personId, item.id ?? null, decorate)}</span>`;
+  const unit = item.id ? ` data-unit="${esc(item.id)}"` : '';
+  if (!item.unitIndexes) return `<span class="deidText"${unit}>${paragraphHtml(project, item.text, item.personId, item.id ?? null, decorate)}</span>`;
   const paragraphs = item.text.split('\n\n');
   const html = paragraphs.map((text, i) => paragraphHtml(project, text, item.personId, paragraphId(item.id, i, paragraphs.length), decorate)).join(decorate('\n\n'));
-  return `<span class="deidText">${html}</span>`;
+  return `<span class="deidText"${unit}>${html}</span>`;
 }
 
 // Works out which words are still to check, before the workspace draws:

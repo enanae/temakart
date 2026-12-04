@@ -306,7 +306,7 @@ export class Deidentification {
   }
 
   // One text as it shows in the project: plain pieces { text } and
-  // placeholders { label, kind, key }. The original text is never changed.
+  // placeholders { label, kind, key, start, end }. The original text is never changed.
   // textId: the paragraph's id, or null for the person's own text.
   segments(text, personId, textId = null) {
     const found = [];
@@ -322,7 +322,7 @@ export class Deidentification {
     for (const { key, start, end } of found) {
       if (start < at) continue; // inside a longer phrase already replaced
       if (start > at) pieces.push({ text: text.slice(at, start) });
-      pieces.push({ label: this.labelFor(key, personId), kind: this.replaced[key].kind, key });
+      pieces.push({ label: this.labelFor(key, personId), kind: this.replaced[key].kind, key, start, end });
       at = end;
     }
     if (at < text.length) pieces.push({ text: text.slice(at) });

@@ -1,42 +1,96 @@
 // The app's own small bar for words selected in an answer, in any reading
-// step: Concordance, every use of the word in context (epic C1), and Hide
-// this detail (epic B2). On a
+// step: Concordance, every use of the word in context (epic C1), Hide
+// this detail (epic B2), and Use as quote, for the report (epic D1). A
+// longer selection, up to a few sentences, offers only Use as quote. On a
 // phone or tablet, tapping a word selects it and opens the same bar, since
 // the system's own selection menu would cover it. U on an answer opens
 // the concordance and asks for the word.
 import { projectTexts } from '../core/deidentify.js';
 import { openUses } from './concordancePanel.js';
+import { originalPlace, piecesOfAnswer, placeOfUnit, quotePieces, piecesText, trimmedRange, wordsIn } from '../core/quotes.js';
 
-const LONGEST = 80;
+const LONGEST = 80; // words to look up or hide
 let workspace = null;
 let bar = null;
+let words = null; // the part with the word buttons
+let noting = null; // the part that asks why this quote, once kept
+let selected = null; // what was selected when the bar was placed
 
-// The words selected inside one answer's text, or null.
-function selectedWords() {
-  const selection = document.getSelection();
-  if (!selection || selection.isCollapsed || !selection.rangeCount) return null;
-  const range = selection.getRangeAt(0);
-  const box = (node) => (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest('.deidText');
-  const text = box(range.startContainer);
-  if (!text || text !== box(range.endContainer)) return null;
-  if (range.cloneContents().querySelector('.placeholder')) return null;
-  const words = selection.toString().trim();
-  if (!words || words.length > LONGEST || words.includes('\n')) return null;
-  return { words, rect: range.getBoundingClientRect(), answer: text.closest('[tabindex], button') };
+const boxOf = (node) => (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest('.deidText');
+
+// How many characters of the text as shown come before a place in it. A
+// screen reader's hidden words do not count; a placeholder counts as its
+// label.
+function shownOffset(box, node, offset) {
+  const range = document.createRange();
+  range.setStart(box, 0);
+  range.setEnd(node, offset);
+  const part = range.cloneContents();
+  for (const hidden of part.querySelectorAll('.srOnly')) hidden.remove();
+  return part.textContent.length;
+}
+
+// Where the selection is in the answer's original text, or null.
+function quotePlace(box, range) {
+  if (!box.dataset.unit || !workspace.corpus?.units) return null;
+  const place = placeOfUnit(workspace.corpus.units, box.dataset.unit);
+  if (!place) return null;
+  const pieces = piecesOfAnswer(workspace.project.deid, place.answerId, place.personId, place.text);
+  const base = shownAt(pieces, place.start);
+  const from = originalPlace(pieces, base + shownOffset(box, range.startContainer, range.startOffset));
+  const to = originalPlace(pieces, base + shownOffset(box, range.endContainer, range.endOffset), true);
+  const trimmed = trimmedRange(place.text, from, to);
+  if (trimmed.to <= trimmed.from) return null;
+  const shown = piecesText(quotePieces(pieces, trimmed));
+  return { answerId: place.answerId, personId: place.personId, ...trimmed, words: wordsIn(shown) };
+}
+
+// The place in the shown text of a place in the original text, for a
+// paragraph that starts partway into its answer.
+function shownAt(pieces, originalAt) {
+  let shown = 0;
+  for (const piece of pieces) {
+    if (piece.to > originalAt) return shown + (piece.label === undefined ? originalAt - piece.from : 0);
+    shown += piece.label === undefined ? piece.text.length : piece.label.length;
+  }
+  return shown;
+}
+
+// What is selected inside one answer's text, or null.
+function selection() {
+  const current = document.getSelection();
+  if (!current || current.isCollapsed || !current.rangeCount) return null;
+  const range = current.getRangeAt(0);
+  const box = boxOf(range.startContainer);
+  if (!box || box !== boxOf(range.endContainer)) return null;
+  const text = current.toString().trim();
+  if (!text) return null;
+  const isWords = text.length <= LONGEST && !text.includes('\n') && !range.cloneContents().querySelector('.placeholder');
+  const quote = quotePlace(box, range);
+  if (!isWords && !quote) return null;
+  return { words: isWords ? text : null, quote, rect: range.getBoundingClientRect(), answer: box.closest('[tabindex], button') };
+}
+
+function moveTo(rect) {
+  bar.style.left = `${Math.max(8, Math.min(rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - bar.offsetWidth - 8))}px`;
+  bar.style.top = `${rect.bottom + window.scrollY + 6}px`;
 }
 
 function place() {
-  const found = workspace && selectedWords();
-  bar.hidden = !found;
-  if (!found) return;
-  bar.style.left = `${Math.max(8, Math.min(found.rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - bar.offsetWidth - 8))}px`;
-  bar.style.top = `${found.rect.bottom + window.scrollY + 6}px`;
-  bar.dataset.words = found.words;
-  bar.returnTo = found.answer;
+  if (!noting.hidden) return; // the why box stays until it is closed
+  selected = workspace && selection();
+  bar.hidden = !selected;
+  if (!selected) return;
+  words.querySelectorAll('[data-words]').forEach((b) => { b.hidden = !selected.words; });
+  bar.querySelector('#useQuote').hidden = !selected.quote;
+  bar.dataset.words = selected.words ?? '';
+  bar.returnTo = selected.answer;
+  moveTo(selected.rect);
 }
 
 function hideDetail() {
   const { project } = workspace;
+  if (!bar.dataset.words) return;
   const row = project.hideDetail(bar.dataset.words, projectTexts(project, workspace.corpus.units));
   bar.hidden = true;
   document.getSelection()?.removeAllRanges();
@@ -49,6 +103,48 @@ function showUses() {
   const words = bar.dataset.words;
   document.getSelection()?.removeAllRanges();
   openUses(workspace, words, bar.returnTo ?? document.querySelector('.quote'));
+}
+
+// The quote's owner, as the audit trail names it.
+function whoWrote(answerId) {
+  return workspace.quoteWho?.(answerId) ?? `answer ${answerId}`;
+}
+
+function useAsQuote() {
+  const { quote, rect } = selected;
+  const kept = workspace.project.chooseQuote(quote, { who: whoWrote(quote.answerId), words: quote.words });
+  document.getSelection()?.removeAllRanges();
+  workspace.changed();
+  const count = workspace.project.quotes.size;
+  noting.querySelector('#quoteSaid').textContent = `Kept as a quote for the report (${count} ${count === 1 ? 'quote' : 'quotes'} so far).`;
+  const why = noting.querySelector('#quoteWhy');
+  why.value = kept.note;
+  noting.dataset.quote = kept.id;
+  words.hidden = true;
+  noting.hidden = false;
+  bar.hidden = false;
+  moveTo(rect);
+  why.focus();
+  workspace.say('Kept as a quote for the report. You can write why you chose it, or press Escape.');
+}
+
+function closeNote() {
+  const returnTo = bar.returnTo;
+  noting.hidden = true;
+  words.hidden = false;
+  bar.hidden = true;
+  if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
+  else document.querySelector('.quote')?.focus({ preventScroll: true });
+}
+
+function saveNote() {
+  const quote = workspace.project.quotes.byId(noting.dataset.quote);
+  const text = noting.querySelector('#quoteWhy').value;
+  if (quote && workspace.project.noteQuote(quote.id, text, whoWrote(quote.answerId))) {
+    workspace.say('Your note on the quote is saved.');
+    workspace.changed();
+  }
+  closeNote();
 }
 
 // A tap on a touch screen selects the word under the finger.
@@ -97,9 +193,30 @@ export function wireSelectionBar(ws) {
   bar = document.createElement('div');
   bar.className = 'selectionBar';
   bar.hidden = true;
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', 'Selected words');
+  words = document.createElement('div');
+  words.className = 'selectionWords';
   const concordance = button('Concordance', 'show', showUses);
   concordance.title = 'Every use of this word, with the words around it';
-  bar.append(concordance, button('Hide this detail', 'make', hideDetail));
+  concordance.dataset.words = '';
+  const hide = button('Hide this detail', 'make', hideDetail);
+  hide.dataset.words = '';
+  const quote = button('Use as quote', 'make', useAsQuote);
+  quote.id = 'useQuote';
+  quote.title = 'Keep these words as a quote for the report';
+  words.append(concordance, hide, quote);
+  noting = document.createElement('form');
+  noting.className = 'quoteNote';
+  noting.hidden = true;
+  noting.innerHTML = `<p class="small" id="quoteSaid" role="status"></p>
+    <label class="small" for="quoteWhy">Why this quote? (optional)</label>
+    <input class="field" id="quoteWhy" autocomplete="off">
+    <div class="nav"><button class="btn small go" type="submit">Save note</button><button class="btn small" type="button" id="quoteDone">Close</button></div>`;
+  noting.addEventListener('submit', (event) => { event.preventDefault(); saveNote(); });
+  noting.querySelector('#quoteDone').onclick = closeNote;
+  noting.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeNote(); } });
+  bar.append(words, noting);
   document.body.append(bar);
   let timer = null;
   document.addEventListener('selectionchange', () => { clearTimeout(timer); timer = setTimeout(place, 120); });
