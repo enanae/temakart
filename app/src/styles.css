@@ -682,3 +682,4 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .checkList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .checkItem{display:grid;gap:4px}
 .vectorChoice{grid-column:1/-1;display:grid;gap:4px}
+.reportList{margin:0;padding-left:20px;display:grid;gap:8px}.reportList p{margin:0}

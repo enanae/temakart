@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
-import { productName, quotesByCategory, studentsIn } from '../src/core/report.js';
+import { productName, quotesByCategory, studentsIn, extrasOf } from '../src/core/report.js';
 import { methodDraft, coreqCovered, draftText } from '../src/core/methodDraft.js';
 
 function project() {
@@ -31,8 +31,13 @@ test('the product is named after the method, and quotes sit under the category o
 
 test('a method whose own product is not built yet ends in its groups of codes with quotes', () => {
   const p = new Project();
-  p.chooseMethod({ id: 'phen', kind: 'marton', called: 'categories of description', help: 'after', label: 'Phenomenography' });
-  assert.equal(productName(p), 'Categories of description with quotes');
+  p.chooseMethod({ id: 'fw', kind: null, called: 'themes', help: 'after', label: 'Framework method' });
+  assert.equal(productName(p), 'Themes with quotes');
+  assert.deepEqual(extrasOf(p), []);
+  const phen = new Project();
+  phen.chooseMethod({ id: 'phen', kind: 'marton', called: 'categories of description', help: 'after', label: 'Phenomenography' });
+  assert.match(productName(phen), /^Outcome space/);
+  assert.deepEqual(extrasOf(phen), ['separates']);
 });
 
 test('the method choices draft says what was done, in plain sentences, and names the COREQ items', () => {

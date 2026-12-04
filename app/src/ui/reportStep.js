@@ -6,7 +6,8 @@ import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { piecesHtml } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
-import { productName, quotesByCategory, studentsIn } from '../core/report.js';
+import { productName, quotesByCategory, studentsIn, extrasOf } from '../core/report.js';
+import { extrasHtml } from './reportProducts.js';
 import { piecesOfAnswer, piecesText, quotePieces } from '../core/quotes.js';
 import { methodDraft, coreqCovered, draftText } from '../core/methodDraft.js';
 import { toolOn } from '../core/route.js';
@@ -45,14 +46,15 @@ const quotesHtml = (ws, quotes, where) => (quotes.length
   ? `<ul class="reportQuotes">${quotes.map((q) => quoteHtml(ws, q, where)).join('')}</ul>`
   : '<p class="small">No quotes chosen yet.</p>');
 
-function productHtml(ws) {
+function productHtml(ws, context) {
+  const extras = extrasHtml(ws, extrasOf(ws.project), context);
   const { project } = ws;
   const { groups, loose } = quotesByCategory(project);
   const personOf = (id) => answersOf(ws).byId.get(id)?.personId;
   const called = project.method?.called ?? 'themes';
   const howTo = '<p class="small">To choose a quote, select words in an answer in any reading step and press <b>Use as quote</b>.</p>';
   if (!groups.length && !loose.length) {
-    return `<p>Nothing here yet. Your ${esc(called)} show here with the quotes you choose for them.</p>${howTo}`;
+    return `<p>Nothing here yet. Your ${esc(called)} show here with the quotes you choose for them.</p>${howTo}${extras}`;
   }
   const blocks = groups.map(({ category, codes, quotes }) => `<section class="reportCat" aria-labelledby="cat-${category.id}">
     <h4 id="cat-${category.id}"><span class="swatch" style="background:var(${category.colour})" aria-hidden="true"></span>${esc(category.name)}</h4>
@@ -61,7 +63,7 @@ function productHtml(ws) {
     ${quotesHtml(ws, quotes, category.id)}</section>`).join('');
   const rest = loose.length ? `<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
     <p class="small">Their answers have no code that is in one of your ${esc(called)}.</p>${quotesHtml(ws, loose, 'loose')}</section>` : '';
-  return `${howTo}${blocks}${rest}`;
+  return `${howTo}${blocks}${rest}${extras}`;
 }
 
 function draftFacts(ws) {
@@ -102,7 +104,7 @@ export function renderReportStep(body, ws) {
   body.innerHTML = `<div class="reportStep">
     <h2>${esc(label)}</h2>
     <div class="reportCols">
-      <section class="box reportProduct" aria-labelledby="productTitle"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${productHtml(ws)}</section>
+      <section class="box reportProduct" aria-labelledby="productTitle"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${productHtml(ws, context)}</section>
       <section class="box reportDraft" aria-labelledby="draftTitle">${draftHtml(ws)}</section>
     </div>
     <section class="box reportExports" aria-labelledby="exportsTitle">${exportsHtml(ws, context)}</section></div>`;
@@ -121,6 +123,9 @@ function wireReport(body, ws) {
       ws.say('The quote is out of the report. You can choose it again from the answer.');
       ws.changed();
     };
+  }
+  for (const button of $$('[data-open-answer]', body)) {
+    button.onclick = () => openQuoted(ws, { answerId: button.dataset.openAnswer, from: 0 });
   }
   for (const button of $$('[data-open]', body)) {
     button.onclick = () => openQuoted(ws, project.quotes.byId(button.dataset.open));

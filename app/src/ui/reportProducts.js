@@ -1,0 +1,92 @@
+// Epic D0: the parts of a method's product besides its groups of codes
+// with quotes: what separates the categories of description
+// (phenomenography), the memo trail (grounded theory, reflexive thematic
+// analysis), students per group and agreement between coders (coding
+// reliability, quantitative content analysis), and the answers no code
+// fits (directed content analysis). Text the person wrote shows with its
+// placeholders.
+import { esc } from './dom.js';
+import { plural } from './plural.js';
+import { groupStudents } from '../core/groups.js';
+import { agreementOf } from '../core/coders.js';
+import { sameName } from '../core/names.js';
+
+const day = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+const NO_CODE_SHOWN = 10;
+
+function separatesHtml(ws) {
+  const { categories, deid } = ws.project;
+  const own = (text) => esc(deid.shown(text, null));
+  const pairs = Object.entries(categories.pairs).filter(([, text]) => text?.trim()).map(([key, text]) => {
+    const [a, b] = key.split('|').map((id) => categories.byId(id));
+    return a && b ? `<li><b>${own(a.name)}</b> and <b>${own(b.name)}</b>: ${own(text)}</li>` : '';
+  }).join('');
+  return `<section class="reportCat" aria-labelledby="extraSeparates"><h4 id="extraSeparates">What separates them</h4>
+    ${pairs ? `<ul class="reportList">${pairs}</ul>` : '<p class="small">Nothing written yet. Write what separates two categories of description in the outcome space.</p>'}</section>`;
+}
+
+function memoAbout(ws, memo) {
+  const { kind, ref } = memo.about;
+  const own = (text) => esc(ws.project.deid.shown(text, null));
+  if (kind === 'code') return `the code “${own(ref)}”`;
+  if (kind === 'category') return `“${own(ws.project.categories.byId(ref)?.name ?? 'a category since removed')}”`;
+  if (kind === 'answer') return 'an answer';
+  return 'the project';
+}
+
+function memosHtml(ws) {
+  const memos = ws.project.memos.memos;
+  const items = memos.map((m) => `<li><p class="small">${day(m.at)} · on ${memoAbout(ws, m)}</p><p>${esc(ws.project.deid.shown(m.text, null))}</p></li>`).join('');
+  return `<section class="reportCat" aria-labelledby="extraMemos"><h4 id="extraMemos">Memo trail</h4>
+    <p class="small">${plural(memos.length, 'memo')}, oldest first, so the dates show how the thinking moved.</p>
+    ${items ? `<ol class="reportList memoTrail">${items}</ol>` : ''}</section>`;
+}
+
+// Students with each category, out of the students read in each group.
+function countsHtml(ws, context) {
+  const { project } = ws;
+  if (!context.groupNames.length) return '';
+  const read = new Set(context.answers.filter((a) => project.readAnswers.has(a.id)).map((a) => a.personId));
+  const people = [...new Map(context.answers.map((a) => [a.personId, a])).values()];
+  const groups = groupStudents(people.map((a) => ({ id: a.personId, groups: a.background ?? {} })), context.groupNames);
+  const hasCategory = (category) => new Set(context.answers.filter((a) => project.codes.codesOf(a.id)
+    .some((code) => category.codes.some((c) => sameName(c, code)))).map((a) => a.personId));
+  const head = groups.map((g) => `<th scope="col">${esc(g.label)}</th>`).join('');
+  const rows = project.categories.categories.map((category) => {
+    const withIt = hasCategory(category);
+    return `<tr><th scope="row">${esc(project.deid.shown(category.name, null))}</th>${groups.map((g) => {
+      const seen = g.students.filter((id) => read.has(id));
+      return `<td>${seen.filter((id) => withIt.has(id)).length} of ${seen.length}</td>`;
+    }).join('')}</tr>`;
+  }).join('');
+  return `<section class="reportCat" aria-labelledby="extraCounts"><h4 id="extraCounts">Students per group</h4>
+    ${rows ? `<div class="satTable"><table><caption class="small">Students with the category, out of the students read in each group</caption>
+    <thead><tr><th scope="col"><span class="srOnly">Category</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="small">No categories yet.</p>'}</section>`;
+}
+
+function agreementHtml(ws) {
+  const a = agreementOf(ws.project);
+  let body;
+  if (!a) body = '<p class="small">Shows here once a second coder’s file is brought in, in the Intercoder reliability step.</p>';
+  else {
+    const totals = a.codes.reduce((t, c) => ({ both: t.both + c.both, mine: t.mine + c.onlyMine, theirs: t.theirs + c.onlyTheirs }), { both: 0, mine: 0, theirs: 0 });
+    const alpha = ws.project.coders.alphaOn ? ` Krippendorff’s alpha over all codes: ${a.overall === null ? 'cannot be computed' : a.overall.toFixed(3)}.` : '';
+    body = `<p>On the ${plural(a.answers, 'answer')} both coders coded, a code was given by both ${totals.both} times, by you alone ${totals.mine} times and by your partner alone ${totals.theirs} times.${alpha}</p>`;
+  }
+  return `<section class="reportCat" aria-labelledby="extraAgreement"><h4 id="extraAgreement">Agreement between coders</h4>${body}</section>`;
+}
+
+function noCodeHtml(ws, context) {
+  const { project } = ws;
+  const left = context.answers.filter((a) => project.readAnswers.has(a.id) && !project.codes.codesOf(a.id).length);
+  const shown = left.slice(0, NO_CODE_SHOWN).map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
+    <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in the file</p>
+    <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="noCode-${esc(a.id)}">Open the answer</button></div></li>`).join('');
+  return `<section class="reportCat" aria-labelledby="extraNoCode"><h4 id="extraNoCode">Answers no code fits</h4>
+    <p class="small">${plural(left.length, 'answer')} read and given no code${left.length > NO_CODE_SHOWN ? `; the first ${NO_CODE_SHOWN} are shown, and the answers file lists them all` : ''}.</p>
+    ${shown ? `<ul class="reportQuotes">${shown}</ul>` : ''}</section>`;
+}
+
+const PARTS = { separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml };
+
+export const extrasHtml = (ws, extras, context) => extras.map((part) => PARTS[part](ws, context)).join('');
