@@ -253,7 +253,7 @@ export class CodingWorkspace {
   // ---- codes ----
   addCode(name) {
     const isNew = !this.project.codes.names().some((n) => n.toLocaleLowerCase() === name.trim().toLocaleLowerCase());
-    const code = this.project.codes.add(this.answers[this.current].id, name);
+    const code = this.project.codeAnswer(this.answers[this.current].id, name);
     if (code === null) return { code: name.trim(), added: false };
     if (isNew) this.project.history.add(`Made the code “${code}”`);
     // Focus leaves the field for the answer, so J, K and B move on again
@@ -265,7 +265,7 @@ export class CodingWorkspace {
 
   removeCode(code) {
     this.peekCode = null;
-    this.project.codes.remove(this.answers[this.current].id, code);
+    this.project.uncodeAnswer(this.answers[this.current].id, code);
     const stillUsed = this.project.codes.names().some((n) => n.toLocaleLowerCase() === code.toLocaleLowerCase());
     if (!stillUsed) this.project.history.add(`Removed the code “${code}”`);
     this.focusNext('quote');
@@ -334,6 +334,16 @@ export class CodingWorkspace {
     this.focusNext('panel-example');
     this.changed();
     this.say(`The example for “${code}” is now ${this.studentName(this.indexById.get(answerId)).toLowerCase()}'s answer.`);
+  }
+
+  // A2: the answer still fits the code after the definition changed.
+  stillFits(code, i) {
+    this.project.stillFits(code, this.answers[i].id, this.studentName(i).toLowerCase());
+    const left = this.project.codedBeforeChange(code).length;
+    if (!left) this.bookPanel = null;
+    this.focusNext(left ? 'recheck-0' : 'recheckDone');
+    this.changed();
+    this.say(left ? `Still fits. ${left} left to recheck.` : 'Still fits. Every answer has been rechecked.');
   }
 
   // Returns an error message for the person, or null when renamed.
@@ -523,7 +533,7 @@ export class CodingWorkspace {
     const answers = first.same.map((i) => this.answers[i]);
     const who = this.whoOf(first.same);
     for (const answer of answers) {
-      if (belongs) this.project.codes.add(answer.id, code);
+      if (belongs) this.project.codeAnswer(answer.id, code);
       else this.project.challengeOf(code).notThis.push(answer.id);
     }
     if (belongs) this.project.history.add(`Negative cases, “${code}”: added the code to ${who}`, { note: why });
@@ -555,7 +565,7 @@ export class CodingWorkspace {
     } else {
       // A code brought in for a whole student leaves the whole student.
       const student = together.find((g) => g.includes(first.index)) ?? [first.index];
-      for (const i of student) this.project.codes.remove(this.answers[i].id, code);
+      for (const i of student) this.project.uncodeAnswer(this.answers[i].id, code);
       this.project.history.add(`Negative cases, “${code}”: removed the code from ${who}`, { note: why });
     }
     this.focusNext(keep ? 'keepCode' : 'removeCode');

@@ -6,18 +6,20 @@ import { CodeBook } from './codes.js';
 import { CategoryBook } from './categories.js';
 import { CodeCards, CARD_FIELD_NAMES } from './codeCards.js';
 import { sameName } from './names.js';
+import { CodingTimes } from './codingTimes.js';
 
 export const HELP = Object.freeze({ WHILE: 'while', AFTER: 'after' });
 export const HELP_NAMES = Object.freeze({ while: 'While I read', after: 'After I have coded' });
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codeCards = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codeCards = {}, codingTimes = {} } = {}) {
     this.help = help; // null until chosen
     this.expectation = expectation; // { text, at } or null
     this.history = ProjectHistory.fromJSON(history);
     this.codes = CodeBook.fromJSON(codes);
     this.categories = CategoryBook.fromJSON(categories);
     this.codeCards = CodeCards.fromJSON(codeCards);
+    this.codingTimes = CodingTimes.fromJSON(codingTimes);
     // Challenge decisions per code: { code: { notThis: [answerId], kept: [answerId] } }
     this.challenges = Object.fromEntries(Object.entries(challenges).map(([code, d]) => [code, { notThis: [...(d.notThis ?? [])], kept: [...(d.kept ?? [])] }]));
     // Codes brought in from a KODER column, which codes a whole student:
@@ -90,12 +92,42 @@ export class Project {
     const what = CARD_FIELD_NAMES[field];
     const filled = this.codeCards.of(code)[field];
     this.history.add(filled ? `Changed the ${what} of “${code}”` : `Cleared the ${what} of “${code}”`);
+    this.codeCards.commit(code);
+  }
+
+  // Gives an answer a code and remembers when. Returns the code as stored,
+  // or null when the answer already had it.
+  codeAnswer(answerId, name, at = Date.now()) {
+    const code = this.codes.add(answerId, name);
+    if (code !== null) this.codingTimes.mark(answerId, code, at);
+    return code;
+  }
+
+  uncodeAnswer(answerId, code) {
+    this.codes.remove(answerId, code);
+    this.codingTimes.forget(answerId, code);
+  }
+
+  // Answers with the code that were coded, or last rechecked, before its
+  // definition or rule last changed (epic A2).
+  codedBeforeChange(code) {
+    const change = this.codeCards.lastChange(code);
+    if (change === null) return [];
+    return this.codes.answersWith(code).filter((id) => (this.codingTimes.at(id, code) ?? 0) < change);
+  }
+
+  // who: how the history names the answer, such as "student 040".
+  stillFits(code, answerId, who) {
+    this.codingTimes.mark(answerId, code);
+    this.history.add(`Rechecked “${code}” for ${who}: still fits`);
   }
 
   renameCode(code, name) {
     const old = this.codes.find(code) ?? code;
+    const ids = this.codes.answersWith(old);
     const renamed = this.codes.rename(old, name);
     if (renamed === old) return renamed;
+    this.codingTimes.move(old, renamed, ids);
     this.codeCards.rename(old, renamed);
     this.categories.renameCode(old, renamed);
     this.renameChallenge(old, renamed);
@@ -110,8 +142,10 @@ export class Project {
     const source = this.codes.find(from) ?? from;
     const target = this.codes.find(into);
     if (!target) throw new Error(`There is no code called “${into.trim()}”.`);
+    this.codingTimes.move(source, target, this.codes.answersWith(source));
     const answers = this.codes.merge(source, target);
     const lost = this.codeCards.merge(source, target);
+    this.codeCards.commit(target);
     this.categories.mergeCode(source, target);
     this.mergeChallenge(source, target);
     this.renameBroughtIn(source, target);
@@ -127,6 +161,8 @@ export class Project {
     const isNew = !this.codes.find(name);
     const moved = this.codes.move(source, name, answerIds);
     const to = this.codes.find(name);
+    const now = Date.now();
+    for (const id of moved) { this.codingTimes.forget(id, source); this.codingTimes.mark(id, to, now); }
     this.codeCards.forgetExample(source, moved);
     this.splitBroughtIn(source, moved);
     const count = `${moved.length} ${moved.length === 1 ? 'answer' : 'answers'}`;
@@ -183,6 +219,7 @@ export class Project {
       challenges: this.challenges,
       broughtIn: this.broughtIn,
       codeCards: this.codeCards.toJSON(),
+      codingTimes: this.codingTimes.toJSON(),
       similarOpen: this.similarOpen,
       readAnswers: [...this.readAnswers],
       currentAnswer: this.currentAnswer,

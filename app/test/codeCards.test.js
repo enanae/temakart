@@ -19,7 +19,7 @@ function codedProject() {
 
 test('a code card keeps definition, example and rule; all are optional', () => {
   const cards = new CodeCards();
-  assert.deepEqual(cards.of('tid'), { definition: '', example: null, rule: '' });
+  assert.deepEqual(cards.of('tid'), { definition: '', example: null, rule: '', versions: [] });
   assert.equal(cards.set('tid', 'definition', '  Time pressure  '), true);
   assert.equal(cards.set('TID', 'definition', 'Time pressure'), false);
   assert.equal(cards.of('Tid').definition, 'Time pressure');
@@ -68,7 +68,8 @@ test('merging two codes moves every answer once and keeps one card', () => {
   assert.deepEqual(result, { into: 'fagspråk', answers: 1, lost: ['definition'] });
   assert.deepEqual(project.codes.answersWith('fagspråk'), ['B14', 'C14', 'B15']);
   assert.equal(project.codes.find('Fagsprak'), null);
-  assert.deepEqual(project.codeCards.of('fagspråk'), { definition: 'Words of the discipline', example: null, rule: 'Only about language' });
+  const { definition, rule } = project.codeCards.of('fagspråk');
+  assert.deepEqual({ definition, rule }, { definition: 'Words of the discipline', rule: 'Only about language' });
   assert.deepEqual(project.challenges.fagspråk, { notThis: [], kept: ['B15'] });
   assert.deepEqual(category.codes, ['fagspråk']);
   assert.match(texts(project).at(-1), /^Merged the code “Fagsprak” into “fagspråk” \(1 answer\); kept the definition of “fagspråk”$/);
@@ -117,4 +118,48 @@ test('code cards survive saving and loading', () => {
   const again = Project.fromJSON(JSON.parse(JSON.stringify(project)));
   assert.equal(again.codeCards.of('tid').rule, 'Only time for studying');
   assert.deepEqual(Project.fromJSON({ codes: { B14: ['tid'] } }).codeCards.toJSON(), {});
+});
+
+test('A2: each finished change to a definition or rule is kept as a version', () => {
+  const project = new Project();
+  project.codes.add('B14', 'tid');
+  project.draftCard('tid', 'definition', 'Time');
+  project.draftCard('tid', 'definition', 'Time pressure');
+  project.noteCard('tid', 'definition');
+  project.writeCard('tid', 'rule', 'Only study time');
+  project.writeCard('tid', 'example', 'B14');
+  const cards = project.codeCards;
+  assert.deepEqual(cards.of('tid').versions.map(({ definition, rule }) => [definition, rule]), [['Time pressure', ''], ['Time pressure', 'Only study time']]);
+  assert.deepEqual(cards.earlier('tid').map((v) => v.rule), ['']);
+  const again = Project.fromJSON(JSON.parse(JSON.stringify(project)));
+  assert.equal(again.codeCards.of('tid').versions.length, 2);
+});
+
+test('A2: answers coded before the last change can be rechecked', () => {
+  const project = new Project();
+  project.codes.add('OLD', 'tid'); // coded before times were kept
+  project.codeAnswer('B14', 'tid', 100);
+  project.codeAnswer('B15', 'tid', 300);
+  project.codeCards.set('tid', 'definition', 'Time pressure');
+  project.codeCards.commit('tid', 200);
+  assert.deepEqual(project.codedBeforeChange('tid'), ['OLD', 'B14']);
+  project.stillFits('tid', 'B14', 'student 012');
+  assert.deepEqual(project.codedBeforeChange('tid'), ['OLD']);
+  assert.equal(project.history.entries.at(-1).text, 'Rechecked “tid” for student 012: still fits');
+  assert.deepEqual(new Project().codedBeforeChange('tid'), []);
+});
+
+test('A2: coding times follow a rename, a merge and a split', () => {
+  const project = new Project();
+  project.codeAnswer('B14', 'tid', 100);
+  project.codeAnswer('B15', 'time', 100);
+  project.codeAnswer('B15', 'tid', 50);
+  project.renameCode('tid', 'Tid');
+  assert.equal(project.codingTimes.at('B14', 'Tid'), 100);
+  project.mergeCodes('time', 'Tid');
+  assert.equal(project.codingTimes.at('B15', 'Tid'), 50);
+  assert.equal(project.codingTimes.at('B15', 'time'), null);
+  project.splitCode('Tid', ['B14'], 'study time');
+  assert.ok(project.codingTimes.at('B14', 'study time') > 1000);
+  assert.equal(project.codingTimes.at('B14', 'Tid'), null);
 });

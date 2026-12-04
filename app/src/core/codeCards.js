@@ -7,12 +7,15 @@ import { sameName } from './names.js';
 export const CARD_FIELDS = Object.freeze(['definition', 'example', 'rule']);
 export const CARD_FIELD_NAMES = Object.freeze({ definition: 'definition', example: 'example', rule: 'coding rule' });
 
-const emptyCard = () => ({ definition: '', example: null, rule: '' });
+// versions: the definition and rule as they were each time the person
+// finished changing them, oldest first (epic A2, codebook versions).
+const emptyCard = () => ({ definition: '', example: null, rule: '', versions: [] });
+const VERSIONED = ['definition', 'rule'];
 
 export class CodeCards {
   // byCode: { code: { definition, example, rule } }
   constructor(byCode = {}) {
-    this.byCode = Object.fromEntries(Object.entries(byCode).map(([code, card]) => [code, { ...emptyCard(), ...card }]));
+    this.byCode = Object.fromEntries(Object.entries(byCode).map(([code, card]) => [code, { ...emptyCard(), ...card, versions: [...(card.versions ?? [])] }]));
   }
 
   static fromJSON(json) { return new CodeCards(json ?? {}); }
@@ -35,6 +38,22 @@ export class CodeCards {
     this.dropIfEmpty(code);
     return true;
   }
+
+  // Keeps the definition and rule as one version, when they differ from the
+  // last version kept. Returns true when a version was added.
+  commit(code, at = Date.now()) {
+    const card = this.of(code);
+    const last = card.versions.at(-1) ?? { definition: '', rule: '' };
+    if (VERSIONED.every((f) => card[f] === last[f])) return false;
+    this.byCode[this.keyOf(code) ?? code] = { ...card, versions: [...card.versions, { at, definition: card.definition, rule: card.rule }] };
+    return true;
+  }
+
+  // When the definition or rule last changed, or null if never.
+  lastChange(code) { return this.of(code).versions.at(-1)?.at ?? null; }
+
+  // Earlier versions, newest first, without the one in use now.
+  earlier(code) { return this.of(code).versions.slice(0, -1).reverse(); }
 
   rename(code, name) {
     const key = this.keyOf(code);
@@ -68,7 +87,7 @@ export class CodeCards {
 
   dropIfEmpty(code) {
     const card = this.of(code);
-    if (!card.definition && !card.example && !card.rule) this.remove(code);
+    if (!card.definition && !card.example && !card.rule && !card.versions.length) this.remove(code);
   }
 
   toJSON() { return this.byCode; }
