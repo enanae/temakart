@@ -16,6 +16,7 @@ export const SCREENS = Object.freeze({ CODING: 'coding', READING: 'reading' });
 const HOMES = {
   deidentify: { page: 'deidentify' },
   preconceptions: { page: 'preconceptions' },
+  report: { page: 'report' }, // epic D0
   memos: { panel: 'memos' },
   readCode: { screen: SCREENS.CODING, tab: 'code' },
   codeCards: { screen: SCREENS.CODING, tab: 'codebook' },

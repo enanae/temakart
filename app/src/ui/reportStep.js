@@ -1,0 +1,158 @@
+// Epic D0: the Report step, the last step of every route. It opens on what
+// the method ends in (for categories and themes: each one with the quotes
+// chosen for it, D1), with the method choices draft beside it (D4). It
+// shows on either screen.
+import { $, $$, esc } from './dom.js';
+import { plural } from './plural.js';
+import { piecesHtml } from './shownText.js';
+import { answersFromUnits, blindNumbers } from '../core/answers.js';
+import { productName, quotesByCategory, studentsIn } from '../core/report.js';
+import { piecesOfAnswer, quotePieces } from '../core/quotes.js';
+import { methodDraft, coreqCovered, draftText } from '../core/methodDraft.js';
+import { toolOn } from '../core/route.js';
+import { BUILD_ID } from './version.js';
+
+// The answers and blind student numbers, worked out once per file.
+const known = new WeakMap();
+function answersOf(ws) {
+  let kept = known.get(ws.corpus);
+  if (!kept) {
+    const answers = answersFromUnits(ws.corpus.units);
+    kept = { answers, byId: new Map(answers.map((a) => [a.id, a])), numbers: blindNumbers(answers.map((a) => a.personId)) };
+    known.set(ws.corpus, kept);
+  }
+  return kept;
+}
+
+export const groupNamesOf = (ws) => ws.hidden ?? ws.shown ?? [];
+
+function quoteHtml(ws, quote, where) {
+  const { byId, numbers } = answersOf(ws);
+  const answer = byId.get(quote.answerId);
+  if (!answer) return `<li class="reportQuote"><p class="small">This quote is from an answer that is not in the file you have open.</p></li>`;
+  const pieces = quotePieces(piecesOfAnswer(ws.project.deid, answer.id, answer.personId, answer.text), quote);
+  const groups = groupNamesOf(ws).map((name) => `${esc(name)}: ${esc(answer.background?.[name] || '(none)')}`);
+  const key = `${where}-${quote.id}`;
+  return `<li class="reportQuote"><blockquote>“${piecesHtml(pieces).trim()}”</blockquote>
+    <p class="small cite">Student ${numbers.get(answer.personId)} · ${esc(answer.personId)} in the file${groups.length ? ` · ${groups.join(' · ')}` : ''}</p>
+    ${quote.note ? `<p class="small why">Why this quote: ${esc(quote.note)}</p>` : ''}
+    <div class="nav"><button class="btn small go" data-open="${quote.id}" data-focus="open-${key}">Open the answer</button>
+    <button class="btn small away" data-out="${quote.id}" data-focus="out-${key}">Take out of the report</button></div></li>`;
+}
+
+const quotesHtml = (ws, quotes, where) => (quotes.length
+  ? `<ul class="reportQuotes">${quotes.map((q) => quoteHtml(ws, q, where)).join('')}</ul>`
+  : '<p class="small">No quotes chosen yet.</p>');
+
+function productHtml(ws) {
+  const { project } = ws;
+  const { groups, loose } = quotesByCategory(project);
+  const personOf = (id) => answersOf(ws).byId.get(id)?.personId;
+  const called = project.method?.called ?? 'themes';
+  const howTo = '<p class="small">To choose a quote, select words in an answer in any reading step and press <b>Use as quote</b>.</p>';
+  if (!groups.length && !loose.length) {
+    return `<p>Nothing here yet. Your ${esc(called)} show here with the quotes you choose for them.</p>${howTo}`;
+  }
+  const blocks = groups.map(({ category, codes, quotes }) => `<section class="reportCat" aria-labelledby="cat-${category.id}">
+    <h4 id="cat-${category.id}"><span class="swatch" style="background:var(${category.colour})" aria-hidden="true"></span>${esc(category.name)}</h4>
+    <p class="small">${plural(studentsIn(project, category, personOf), 'student')}${codes.length ? ` · codes: ${codes.map(esc).join(', ')}` : ' · no codes yet'}</p>
+    ${category.difference ? `<p class="small">What sets it apart: ${esc(category.difference)}</p>` : ''}
+    ${quotesHtml(ws, quotes, category.id)}</section>`).join('');
+  const rest = loose.length ? `<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
+    <p class="small">Their answers have no code that is in one of your ${esc(called)}.</p>${quotesHtml(ws, loose, 'loose')}</section>` : '';
+  return `${howTo}${blocks}${rest}`;
+}
+
+function draftFacts(ws) {
+  const { answers } = answersOf(ws);
+  return {
+    answers: answers.length,
+    students: new Set(answers.map((a) => a.personId)).size,
+    modelId: ws.corpus.modelId ?? null,
+    groupNames: groupNamesOf(ws),
+    toolOn: (id) => (ws.project.method ? toolOn(ws.project, id) : false),
+    version: BUILD_ID,
+  };
+}
+
+function draftHtml(ws) {
+  const sentences = methodDraft(ws.project, draftFacts(ws));
+  const edited = ws.project.report.draft;
+  const covered = coreqCovered(sentences);
+  return `<h3 id="draftTitle">Method choices draft</h3>
+    <p class="small" id="draftHelp">Written from your project and its audit trail. Edit it here; your changes are kept with the project.</p>
+    <label class="srOnly" for="draftText">Method choices draft</label>
+    <textarea id="draftText" class="field draftText" data-focus="draftText" aria-describedby="draftHelp">${esc(edited ?? draftText(sentences))}</textarea>
+    <p class="small">Covers these COREQ items (Tong and colleagues 2007): ${covered.map((c) => `${c.n} ${esc(c.name.toLowerCase())}`).join('; ')}.</p>
+    <div class="nav"><button class="btn small go" id="draftCopy" data-focus="draftCopy">Copy the draft</button>
+    ${edited === null ? '' : '<button class="btn small" id="draftAgain" data-focus="draftAgain">Write it again from the audit trail</button>'}</div>`;
+}
+
+export function renderReportStep(body, ws) {
+  const label = ws.routeNav.step?.label ?? 'Report';
+  body.innerHTML = `<div class="reportStep">
+    <h2>${esc(label)}</h2>
+    <div class="reportCols">
+      <section class="box reportProduct" aria-labelledby="productTitle"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${productHtml(ws)}</section>
+      <section class="box reportDraft" aria-labelledby="draftTitle">${draftHtml(ws)}</section>
+    </div></div>`;
+  wireReport(body, ws);
+}
+
+function wireReport(body, ws) {
+  const { project } = ws;
+  const who = (quote) => ws.quoteWho?.(quote.answerId) ?? `answer ${quote.answerId}`;
+  for (const button of $$('[data-out]', body)) {
+    button.onclick = () => {
+      const quote = project.quotes.byId(button.dataset.out);
+      project.removeQuote(quote.id, who(quote));
+      ws.focusNext('productTitle');
+      ws.say('The quote is out of the report. You can choose it again from the answer.');
+      ws.changed();
+    };
+  }
+  for (const button of $$('[data-open]', body)) {
+    button.onclick = () => openQuoted(ws, project.quotes.byId(button.dataset.open));
+  }
+  const draft = $('#draftText', body);
+  draft.oninput = () => {
+    project.report.draft = draft.value;
+    ws.save();
+    if (!$('#draftAgain', body)) $('#draftCopy', body).after(againButton(ws));
+  };
+  $('#draftCopy', body).onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(draft.value);
+      ws.say('The draft is copied. Paste it into your method section.');
+    } catch {
+      draft.select();
+      ws.say('Copying was blocked by the browser. The draft is selected: press Ctrl+C or Command+C.');
+    }
+  };
+  $('#draftAgain', body)?.replaceWith(againButton(ws));
+}
+
+// Shown once the person has edited the draft.
+function againButton(ws) {
+  const again = document.createElement('button');
+  again.className = 'btn small';
+  again.id = 'draftAgain';
+  again.dataset.focus = 'draftAgain';
+  again.textContent = 'Write it again from the audit trail';
+  again.onclick = () => {
+    ws.project.report.draft = null;
+    ws.focusNext('draftText');
+    ws.say('The draft is written again from your audit trail.');
+    ws.changed();
+  };
+  return again;
+}
+
+// Opens the answer a quote is from, in this screen's reading step.
+function openQuoted(ws, quote) {
+  if (ws.indexById) { ws.go(ws.indexById.get(quote.answerId)); return; }
+  const place = ws.corpus.units.filter((u) => u.answerId === quote.answerId);
+  let at = 0;
+  const paragraph = place.find((u) => { const end = at + u.text.length; const here = quote.from < end; at = end + 2; return here; }) ?? place[0];
+  ws.openParagraph(paragraph.id);
+}

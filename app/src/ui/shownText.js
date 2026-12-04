@@ -9,6 +9,9 @@ import { paragraphId } from '../core/units.js';
 
 const tagHtml = (piece) => `<span class="placeholder"><span class="srOnly">placeholder, </span>${esc(piece.label)}<span class="srOnly">, hides ${esc(HIDES[piece.kind])}</span></span>`;
 
+// Pieces from core/quotes.js as HTML, placeholders as tags.
+export const piecesHtml = (pieces) => pieces.map((piece) => (piece.label === undefined ? esc(piece.text) : tagHtml(piece))).join('');
+
 function plainHtml(deid, text, decorate) {
   if (!deid.showToCheck || !deid.toCheck?.size) return decorate(text);
   return wordsToCheckIn(text, deid.toCheck).map((piece) => (piece.check

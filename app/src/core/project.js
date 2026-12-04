@@ -37,7 +37,7 @@ function noteCodes(entries, answerIds, codes) {
 }
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -47,6 +47,7 @@ export class Project {
     this.wordForms = { ...wordForms }; // epic C1: { word: [forms the person added] }
     this.coders = CoderWork.fromJSON(coders); // epic F: two coders
     this.quotes = QuoteBook.fromJSON(quotes); // epic D1: quotes chosen for the report
+    this.report = { draft: report.draft ?? null }; // epic D4: the method choices draft as the person edited it, or null
     this.loopEnded = loopEnded; // { at, round } once the person ended the loop
     this.expectation = expectation; // { text, at } or null
     this.history = ProjectHistory.fromJSON(history);
@@ -507,6 +508,7 @@ export class Project {
       wordForms: this.wordForms,
       coders: this.coders,
       quotes: this.quotes.toJSON(),
+      report: this.report,
       expectation: this.expectation,
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),

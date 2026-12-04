@@ -656,3 +656,16 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* Epic D1: why this quote, in the selection bar once a quote is kept. */
 .selectionWords{display:flex;gap:6px;flex-wrap:wrap}
 .quoteNote{display:grid;gap:6px;width:min(360px,80vw)}.quoteNote p{margin:0}
+/* Epic D0: the Report step, the method's product beside the method choices draft. */
+.reportStep{display:grid;gap:12px}.reportStep h2{margin:0}
+.reportCols{display:grid;grid-template-columns:minmax(0,3fr) minmax(280px,2fr);gap:16px;align-items:start}
+@media (max-width:900px){.reportCols{grid-template-columns:1fr}}
+.reportProduct h3,.reportDraft h3{margin:0}
+.reportCat{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.reportCat h4{margin:0;display:flex;gap:8px;align-items:center;font-size:17px}
+.reportCat p{margin:0}
+.reportQuotes{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.reportQuote{display:grid;gap:4px}
+.reportQuote blockquote{margin:0;padding-left:12px;border-left:3px solid var(--line);font-size:16px;line-height:1.5;white-space:pre-line}
+.reportQuote p{margin:0}.reportQuote .why{font-style:italic}
+.draftText{min-height:320px;padding:10px 12px;line-height:1.5;resize:vertical;width:100%;box-sizing:border-box;font-family:inherit}

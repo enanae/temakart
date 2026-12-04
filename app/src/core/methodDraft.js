@@ -1,0 +1,87 @@
+// Epic D4: a draft of the method choices, taken from the project and its
+// audit trail, so the method section matches what was done. Plain
+// sentences the person edits; each says which COREQ items it speaks to
+// (Tong, Sainsbury and Craig 2007, the consolidated criteria for reporting
+// qualitative research). It holds counts and settings, never interview
+// text, code names or memos.
+import { methodById, kindOf, GROUPS } from './methods.js';
+import { HELP } from './project.js';
+
+export const COREQ = Object.freeze({
+  9: 'Interviewer characteristics (bias, assumptions)',
+  10: 'Methodological orientation and theory',
+  24: 'Number of data coders',
+  25: 'Description of the coding tree',
+  26: 'Derivation of themes',
+  27: 'Software',
+  29: 'Quotations presented',
+});
+
+const date = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const count = (n, one, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
+const ONE = { themes: 'theme', categories: 'category', 'categories of description': 'category of description', codes: 'code' };
+
+// facts: what the screen knows beyond the project: { answers, students,
+// modelId (null when the computer did not read), groupNames, toolOn(id),
+// version }. Returns [{ text, coreq: [item numbers] }].
+export function methodDraft(project, facts) {
+  const out = [];
+  const say = (text, coreq = []) => out.push({ text, coreq });
+  const method = project.method && methodById(project.method.id);
+  const kind = method && kindOf(method, project.method.kind);
+  const called = project.method?.called ?? 'themes';
+
+  if (method && method.id !== 'own') {
+    const group = GROUPS.find((g) => g.id === method.group);
+    say(`The answers were analysed with ${method.name.toLowerCase()}${method.kinds.length > 1 ? `, following ${kind.name}` : ''}${group ? `, ${/^[aeiou]/.test(group.term) ? 'an' : 'a'} ${group.term} approach` : ''}. ${kind.note}`, [10]);
+  } else if (method) {
+    say('The steps of the analysis were chosen one by one rather than taken from one published method.', [10]);
+  }
+  if (project.expectation?.text) say(`Before reading the answers, I wrote down my preconceptions about what I expected to find (${date(project.expectation.at)}), to make my own assumptions visible.`, [9]);
+
+  say(`The material was ${count(facts.answers, 'free-text answer')} from ${count(facts.students, 'student')}.`);
+  const codes = project.codes.names().length;
+  if (codes) {
+    const coded = project.codes.byAnswer.size;
+    say(`Codes were given to whole answers: ${count(coded, 'answer')} got at least one of ${count(codes, 'code')}, and an answer could have more than one.`, [25]);
+  }
+  const categories = project.categories.categories.length;
+  if (categories) say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}, each with a written description of what sets it apart.`, [25]);
+
+  const broughtIn = project.history.entries.some((e) => e.text.startsWith('Brought in a codebook'));
+  if (broughtIn) say(`Coding started from a codebook brought in from a file, and codes found in the data were added to it.`, [26]);
+  else if (codes) say(`The codes were derived from the data while reading, not fixed in advance.`, [26]);
+  if (project.rounds.length) say(`The analysis went through ${count(project.rounds.length + 1, 'round')}; the codebook and ${called} were saved at the end of each (${project.rounds.map((r) => date(r.at)).join(', ')}).`, [25]);
+
+  if (project.help === HELP.WHILE) say('The computer showed answers similar in meaning beside each answer while I read and coded.', [27]);
+  else if (project.help === HELP.AFTER) say(`I coded on my own first; the computer showed similar answers only ${project.similarOpen ? 'after I had coded, when I chose to open them' : 'if I chose to open them, which I did not'}.`, [27]);
+  if (facts.modelId) say(`Similarity was measured with the embedding model ${facts.modelId}, run inside the web browser; no answer text was sent to any other computer.`, [27]);
+  if (facts.toolOn('wordLenses')) say('The corpus tools concordance (keyword in context) and keyness (log-likelihood and log ratio) were switched on.', [27]);
+  if (facts.toolOn('wholeMap')) say('A whole-dataset map laid out with UMAP was available beside the list of answers.', [27]);
+
+  const partner = project.coders.partner;
+  if (partner) say(`Two coders coded the answers independently; each disagreement was settled one at a time and written in the audit trail.`, [24]);
+  else if (codes) say('One coder coded all the answers.', [24]);
+  if (facts.groupNames.length && facts.toolOn('groupsHidden')) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} hidden while coding (blind coding) and shown only when comparing groups.`);
+  else if (facts.groupNames.length) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} shown while coding (blind coding was off).`);
+
+  const replaced = Object.keys(project.deid.replaced).length;
+  if (replaced) say(`Before reporting, ${count(replaced, 'word or phrase', 'words or phrases')} that could identify a student ${replaced === 1 ? 'was' : 'were'} replaced with placeholders such as [person 1]. The data are pseudonymised, not anonymised: the original file still exists.`);
+  if (project.quotes.size) say(`${count(project.quotes.size, 'quote')} ${project.quotes.size === 1 ? 'was' : 'were'} chosen for the report, each marked with the student's id in the file.`, [29]);
+
+  const trail = project.history.entries;
+  if (trail.length) {
+    const first = date(trail[0].at);
+    const last = date(trail.at(-1).at);
+    say(`The analysis ran ${first === last ? `on ${first}` : `from ${first} to ${last}`}; every decision is kept in the audit trail (${count(trail.length, 'entry', 'entries')}). It was done in temakart, version ${facts.version}.`, [27]);
+  }
+  return out;
+}
+
+// The COREQ items the draft covers, in number order.
+export function coreqCovered(sentences) {
+  const items = [...new Set(sentences.flatMap((s) => s.coreq))].sort((a, b) => a - b);
+  return items.map((n) => ({ n, name: COREQ[n] }));
+}
+
+export const draftText = (sentences) => sentences.map((s) => s.text).join('\n\n');

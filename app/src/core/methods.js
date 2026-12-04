@@ -32,7 +32,7 @@ export const TOOLS = Object.freeze([
   { id: 'intercoder', note: 'Two coders code the same answers alone, then compare their codes (intercoder agreement).', name: 'Intercoder reliability', built: true },
   { id: 'newCodesCurve', note: 'New codes per 20 answers coded: evidence for a saturation argument, never a verdict.', name: 'New-codes curve', built: true },
   { id: 'groupsHidden', name: 'Groups hidden while coding', built: true },
-  { id: 'report', name: 'Report', built: false },
+  { id: 'report', name: 'Report', built: true },
   { id: 'auditTrail', name: 'Audit trail', built: true },
 ]);
 

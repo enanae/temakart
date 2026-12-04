@@ -32,7 +32,7 @@ test('the route follows the kind’s own steps and ends with the report', () => 
   assert.equal(steps[0].label, 'De-identify');
   assert.equal(steps[1].label, 'Your preconceptions');
   assert.equal(steps.at(-1).label, 'Report');
-  assert.equal(steps.at(-1).home, null);
+  assert.deepEqual(steps.at(-1).home, { page: 'report' }); // epic D0
 });
 
 test('a project from before methods keeps the tabs it had', () => {
