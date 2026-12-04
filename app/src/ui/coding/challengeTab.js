@@ -60,7 +60,7 @@ export function renderChallengeTab(body, ws) {
   const codes = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
   const intro = '<p class="lede challengeNote"><b>Negative case analysis:</b> look for answers that do not fit a code, or that the code missed.</p><p class="small challengeNote">The computer points, you decide. It reads meaning, not opinion, and may miss irony or dialect.</p>';
   if (!codes.length) {
-    body.innerHTML = `${intro}<div class="empty"><p>No codes yet. Code some answers in Read and code first, then look for negative cases here.</p><button class="btn go" id="toRead">Read and code</button></div>`;
+    body.innerHTML = `${intro}<div class="empty"><p>No codes yet. Code some answers in ${ws.routeNav.nameOf(['readCode'], 'the coding step')} first, then look for negative cases here.</p><button class="btn go" id="toRead">Go to ${ws.routeNav.nameOf(['readCode'], 'the coding step')}</button></div>`;
     $('#toRead', body).onclick = () => ws.showTab('code');
     return;
   }

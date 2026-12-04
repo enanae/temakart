@@ -68,6 +68,13 @@ export class RouteNav {
 
   get step() { return this.steps[this.current]; }
 
+  // The route's own name for the step with one of these tools, in quotes,
+  // so screens name the steps the person sees; else the fallback.
+  nameOf(tools, fallback) {
+    const step = this.steps.find((s) => tools.includes(s.tool));
+    return step ? `“${step.label}”` : fallback;
+  }
+
   // The tab (and categories view) this screen starts on; null for the
   // screen's own first tab.
   firstTab() {

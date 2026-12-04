@@ -17,6 +17,9 @@ function themePicker(ws) {
 }
 
 // Answers by id that still exist in this file, in the order they were added.
+// Where answers are tagged with a theme: the reading step.
+const reading = (ws) => ws.routeNav.nameOf(['similar', 'readParagraphs'], 'the reading step (switch on Similar answers while reading in the Method panel)');
+
 const knownUnits = (ws, ids) => [...ids].map((id) => [id, ws.corpus.indexOf(id)]).filter(([, i]) => i !== undefined);
 
 // Each answer opens in Read; the button beside it changes the decision.
@@ -29,7 +32,7 @@ function decisionRow(ws, i, note, action) {
 }
 
 function memberList(ws, theme) {
-  if (!theme.members.size) return '<p class="small">No answers yet. Tag an answer with this theme in Read, and answers like it will be proposed here.</p>';
+  if (!theme.members.size) return `<p class="small">No answers yet. Tag an answer with this theme in ${reading(ws)}, and answers like it will be proposed here.</p>`;
   return `<div class="list">${knownUnits(ws, theme.members).map(([id, i], k) => {
     const from = theme.proposed.has(id) ? ' · proposed by the tool, confirmed by you' : '';
     return decisionRow(ws, i, from, `<button class="btn small decide" data-takeout="${esc(id)}" data-k="${k}" data-focus="takeout-${k}">Take out</button>`);
@@ -51,7 +54,7 @@ function rejectedList(ws, theme) {
 function proposalList(ws, theme, proposals) {
   if (!ws.corpus.hasMeaning) return `<p class="small">Proposals start once the similar answers are ready.</p>${ws.meaningStatus.slot()}`;
   if (!theme.members.size) return '<p class="small">Proposals start once the theme has an answer.</p>';
-  if (!proposals.length) return '<p class="small" tabindex="-1" data-focus="proposalsEnd">No more close answers. Tag another answer in Read to widen the search.</p>';
+  if (!proposals.length) return `<p class="small" tabindex="-1" data-focus="proposalsEnd">No more close answers. Tag another answer in ${reading(ws)} to widen the search.</p>`;
   return proposals.map((id, k) => {
     const unit = ws.corpus.unit(ws.corpus.indexOf(id));
     return `<div class="proposal${k ? '' : ' first'}" data-id="${esc(id)}">
@@ -97,7 +100,7 @@ function themeHeading(ws, theme) {
 
 function emptyState(body, ws) {
   body.innerHTML = `${noticeLine(ws)}<div class="empty"><h2>No themes yet</h2>
-    <p class="small">Name a theme while you read an answer in Read, or write your codebook themes here first.</p>
+    <p class="small">Name a theme while you read an answer in ${reading(ws)}, or write your codebook themes here first.</p>
     ${newThemeForm()}</div>`;
 }
 

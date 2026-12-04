@@ -121,7 +121,7 @@ function expectationBox(ws) {
 }
 
 export function renderCompareTab(body, ws) {
-  const intro = '<p class="small groupsNote"><b>Groups are shown from here on.</b> They stay hidden in Read and code.</p>';
+  const intro = `<p class="small groupsNote"><b>Groups are shown from here on.</b> They stay hidden in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}.</p>`;
   if (!ws.hidden.length) {
     body.innerHTML = `${intro}<div class="empty"><p>This file has no group columns to compare. Choose them when you check the columns.</p></div>`;
     return;
