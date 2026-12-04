@@ -439,3 +439,7 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .categoryLine .swatch,.codeCard .swatch{display:inline-block;vertical-align:-3px}
 @media (max-width:860px){.book{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.bookAnswer{grid-template-columns:minmax(0,1fr)}}
+/* codebook versions (epic A2) */
+.changeLine{display:grid;gap:6px}
+.version{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:8px}
+.version p{margin:0;font-size:15px}

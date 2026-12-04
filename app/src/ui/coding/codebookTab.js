@@ -11,7 +11,10 @@ const PANELS = {
   example: 'Choose another example',
   merge: 'Merge with another code',
   split: 'Split: move some answers',
+  versions: 'Earlier versions',
 };
+
+const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 function students(ws, code) {
   return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
@@ -53,6 +56,37 @@ function answerList(ws, code, mode) {
       <button class="btn ghost small" data-${mode === 'example' ? 'example' : 'go'}="${i}" data-focus="${mode}-${k}">${action}</button></div>`).join('')}</div>`;
 }
 
+// A2: when the definition or rule last changed, and which answers were
+// coded before that, so they can be rechecked.
+function changeLine(ws, code) {
+  const change = ws.project.codeCards.lastChange(code);
+  if (change === null) return '';
+  const before = ws.project.codedBeforeChange(code).length;
+  const earlier = ws.project.codeCards.earlier(code).length;
+  const status = before ? `${plural(before, 'answer')} coded before that` : 'every answer was coded or rechecked after that';
+  const recheckOpen = ws.bookPanel === 'recheck';
+  const buttons = [
+    before ? `<button class="btn ghost small${recheckOpen ? ' on' : ''}" data-panel="recheck" data-focus="panel-recheck" aria-expanded="${recheckOpen}">Recheck ${plural(before, 'answer')}</button>` : '',
+    earlier ? panelButton(ws, 'versions', code) : '',
+  ].join('');
+  return `<div class="changeLine"><p class="small" tabindex="-1" data-focus="recheckDone">Definition or rule last changed ${esc(when(change))} · ${status}</p>${buttons ? `<div class="nav">${buttons}</div>` : ''}</div>`;
+}
+
+function recheckList(ws, code) {
+  const lines = ws.project.codedBeforeChange(code).map((id) => answerLine(ws, id)).filter(Boolean);
+  return `<div class="bookForm"><p class="small">These answers got “${esc(code)}” before the definition or rule last changed. Does the code still fit?</p>
+    <div class="bookAnswers">${lines.map(({ i, text, who }, k) => `<div class="bookAnswer"><p><span class="t">${esc(text)}</span> <small>${esc(who)}</small></p>
+      <div class="nav"><button class="btn ghost small" data-fits="${i}" data-focus="recheck-${k}">Still fits</button><button class="btn ghost small" data-go="${i}" data-focus="recheckGo-${k}">Open in Read and code</button></div></div>`).join('')}</div></div>`;
+}
+
+function versionList(ws, code) {
+  const none = '<span class="small">none</span>';
+  const rows = ws.project.codeCards.earlier(code).map((v) => `<div class="version"><b class="small">${esc(when(v.at))}</b>
+      <p><span class="small">Definition:</span> ${v.definition ? esc(v.definition) : none}</p>
+      <p><span class="small">Coding rule:</span> ${v.rule ? esc(v.rule) : none}</p></div>`).join('');
+  return `<div class="bookForm"><p class="small">Earlier versions of the definition and rule, newest first. The one in use is in the card above.</p>${rows}</div>`;
+}
+
 function mergePanel(ws, code) {
   const others = ws.project.codes.countsByStudent((id) => ws.studentOf(id)).filter((c) => c.code !== code);
   if (!others.length) return '<p class="small">There is no other code to merge with yet.</p>';
@@ -85,12 +119,18 @@ function panelBody(ws, code) {
     case 'example': return answerList(ws, code, 'example');
     case 'merge': return mergePanel(ws, code);
     case 'split': return splitPanel(ws, code);
+    case 'recheck': return recheckList(ws, code);
+    case 'versions': return versionList(ws, code);
     default: return '';
   }
 }
 
 function panelButton(ws, panel, code) {
-  const label = panel === 'answers' ? `See its ${plural(ws.project.codes.answersWith(code).length, 'answer')}` : PANELS[panel];
+  const hasExample = Boolean(ws.project.codeCards.of(code).example);
+  const label = {
+    answers: `See its ${plural(ws.project.codes.answersWith(code).length, 'answer')}`,
+    example: hasExample ? PANELS.example : 'Choose an example',
+  }[panel] ?? PANELS[panel];
   const open = ws.bookPanel === panel;
   return `<button class="btn ghost small${open ? ' on' : ''}" data-panel="${panel}" data-focus="panel-${panel}" aria-expanded="${open}">${esc(label)}</button>`;
 }
@@ -114,8 +154,10 @@ function card(ws, code) {
     ${ws.bookPanel === 'example' ? panelBody(ws, code) : ''}
     <label class="cardField"><span>Coding rule</span>
       <textarea class="field" data-card="rule" data-focus="card-rule" rows="2" placeholder="For borderline answers: when does it count, and when not?">${esc(rule)}</textarea></label>
+    ${changeLine(ws, code)}
+    ${['recheck', 'versions'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
     <div class="cardActs nav">${['merge', 'split', 'answers'].map((p) => panelButton(ws, p, code)).join('')}</div>
-    ${ws.bookPanel && ws.bookPanel !== 'example' ? panelBody(ws, code) : ''}
+    ${['merge', 'split', 'answers'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
     ${categoryLine(ws, code)}
   </div>`;
 }
@@ -137,7 +179,7 @@ function wire(body, ws, code) {
   for (const row of $$('[data-book]', body)) row.onclick = () => ws.chooseBookCode(row.dataset.book);
   for (const button of $$('[data-panel]', body)) {
     const panel = button.dataset.panel;
-    const firstFocus = { answers: 'answers-0', example: 'example-0', merge: 'mergeInto', split: 'split-0' }[panel];
+    const firstFocus = { answers: 'answers-0', example: 'example-0', merge: 'mergeInto', split: 'split-0', recheck: 'recheck-0', versions: 'panel-versions' }[panel];
     button.onclick = () => ws.showBookPanel(panel, firstFocus);
   }
 
@@ -162,6 +204,7 @@ function wire(body, ws, code) {
 
   for (const button of $$('[data-example]', body)) button.onclick = () => ws.chooseExample(code, ws.answer(Number(button.dataset.example)).id);
   for (const button of $$('[data-go]', body)) button.onclick = () => ws.go(Number(button.dataset.go));
+  for (const button of $$('[data-fits]', body)) button.onclick = () => ws.stillFits(code, Number(button.dataset.fits));
 
   $('#mergeForm', body)?.addEventListener('submit', (event) => {
     event.preventDefault();
