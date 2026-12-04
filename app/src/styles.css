@@ -263,6 +263,9 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .deidRow.done .deidHead b{color:var(--soft)}
 .deidHead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
 .deidContext{margin:0}
+/* Epic B2: words still to check while reading, and Hide this detail. */
+.toCheck{text-decoration:underline dotted var(--soft);text-decoration-thickness:2px;text-underline-offset:3px}
+.hideDetail{position:absolute;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .deidWord{background:none;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;color:var(--ink)}
 .preStep h2,.preStep p{margin:0}
 .preStep textarea{min-height:120px;padding:10px 12px;font:16px/1.5 "Figtree",system-ui,sans-serif;resize:vertical}

@@ -151,6 +151,24 @@ export function findWords(texts, own = []) {
     .sort((a, b) => b.uses - a.uses || a.key.localeCompare(b.key, 'nb'));
 }
 
+// The words still to check in one text, for the marks while reading:
+// pieces { text, check }. keys: the keys not yet decided.
+export function wordsToCheckIn(text, keys) {
+  const found = everyWordIn(text).filter(({ word }) => keys.has(keyOf(word))).map(({ word, start }) => ({ start, end: start + word.length }));
+  for (const key of keys) if (/\s/u.test(key)) for (const { word, start } of phraseIn(text, key)) found.push({ start, end: start + word.length });
+  found.sort((a, b) => a.start - b.start || b.end - a.end);
+  const pieces = [];
+  let at = 0;
+  for (const { start, end } of found) {
+    if (start < at) continue;
+    if (start > at) pieces.push({ text: text.slice(at, start), check: false });
+    pieces.push({ text: text.slice(start, end), check: true });
+    at = end;
+  }
+  if (at < text.length) pieces.push({ text: text.slice(at), check: false });
+  return pieces;
+}
+
 // The texts to check in one project: every paragraph of the answers, and
 // the person's own text that could go out with them (memos, code names,
 // code card definitions and rules, category names, what makes a category
@@ -194,8 +212,12 @@ const scopeOf = (personId) => personId ?? OWN_TEXT;
 // the person has rewritten it, is used for every student instead.
 export class Deidentification {
   // notIdentifying: { key: true }; own: [word or phrase].
-  constructor({ notIdentifying = {}, own = [], replaced = {} } = {}) {
+  // showToCheck: mark words not yet decided while reading (off by
+  // default). toCheck is worked out by the workspace and never saved.
+  constructor({ notIdentifying = {}, own = [], replaced = {}, showToCheck = false } = {}) {
     this.notIdentifying = { ...notIdentifying };
+    this.showToCheck = showToCheck;
+    this.toCheck = null;
     this.own = [...own];
     this.replaced = structuredClone(replaced);
   }
@@ -323,7 +345,7 @@ export class Deidentification {
     return entry.numbers[scope];
   }
 
-  toJSON() { return { notIdentifying: this.notIdentifying, own: this.own, replaced: this.replaced }; }
+  toJSON() { return { notIdentifying: this.notIdentifying, own: this.own, replaced: this.replaced, showToCheck: this.showToCheck }; }
 }
 
 // Whether a use has the capital letter the word was found by.

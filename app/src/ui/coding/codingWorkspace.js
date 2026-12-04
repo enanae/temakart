@@ -18,6 +18,8 @@ import { VarietyTracker } from '../../core/variety.js';
 import { dot } from '../../core/neighbours.js';
 import { MeaningStatus } from '../meaningStatus.js';
 import { renderDeidentifyStep } from '../deidentifyStep.js';
+import { refreshWordsToCheck } from '../shownText.js';
+import { wireHideDetail } from '../hideDetail.js';
 import { LoopBar } from '../loopBar.js';
 import { WAYS } from '../../core/readingWays.js';
 import { renderSaturationTab } from './saturationTab.js';
@@ -142,6 +144,7 @@ export class CodingWorkspace {
     this.routeNav.wire(this.container, this);
     this.loopBar.wire($('#loopBox', this.container));
     $('#newFile', this.container).onclick = this.onNewFile;
+    wireHideDetail(this);
     this.projectBar = wireProjectBar(this.container, {
       project: this.project,
       method: this.method,
@@ -160,6 +163,7 @@ export class CodingWorkspace {
 
   render() {
     const focusKey = this.takeFocusRequest() ?? document.activeElement?.closest?.('#tabBody [data-focus]')?.dataset.focus;
+    refreshWordsToCheck(this);
     this.routeNav.follow(this.container, this.tab);
     this.loopBar.draw();
     $('#progress', this.container).textContent = `${this.project.readAnswers.size.toLocaleString('en-GB')} of ${this.answers.length.toLocaleString('en-GB')} read`;

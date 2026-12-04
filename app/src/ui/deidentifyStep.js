@@ -108,7 +108,7 @@ export function renderDeidentifyStep(body, ws) {
   const shown = rows.slice(0, ws.deidShown);
   body.innerHTML = `<div class="box deidStep">
     <h2>De-identify</h2>
-    <p class="small" id="deidHelp">Words that may identify a student, found on this computer by simple rules: names on a list of first names, places, universities and colleges, course codes, and capital letters in the middle of a sentence. It looks at the answers and at your own text: memos, code names, definitions and what separates your categories. The rules can miss things, such as “the only Sámi student in my class”, so add those yourself. The original file always keeps the real words, so the result is pseudonymised, not anonymised.</p>
+    <p class="small" id="deidHelp">Words that may identify a student, found on this computer by simple rules: names on a list of first names, places, universities and colleges, course codes, and capital letters in the middle of a sentence. It looks at the answers and at your own text: memos, code names, definitions and what separates your categories. The rules can miss things, such as “the only Sámi student in my class”, so add those yourself, here or by selecting the words in any answer while you read and choosing Hide this detail. The original file always keeps the real words, so the result is pseudonymised, not anonymised.</p>
     <p class="deidProgress" role="status"><b>${checked} of ${rows.length} checked</b></p>
     <form class="deidAdd" id="deidAddForm">
       <label for="deidAdd" class="small">Add a word or phrase to check <kbd>A</kbd></label>
