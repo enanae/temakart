@@ -43,7 +43,7 @@ test('choosing and switching when the computer helps is written to the history',
   assert.equal(project.help, HELP.WHILE);
   assert.deepEqual(project.history.entries.map((e) => e.text), [
     'Chose when the computer helps: After I have coded',
-    'Wrote down what I expect to find',
+    'Wrote down my preconceptions',
     'Switched when the computer helps to: While I read',
   ]);
   const again = Project.fromJSON(JSON.parse(JSON.stringify(project)));

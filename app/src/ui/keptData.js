@@ -15,7 +15,7 @@ import { keptModel, deleteModel } from '../embed/modelStore.js';
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export const WHERE = 'Everything is kept in this browser only. Another browser or device starts empty.';
-const WHAT = 'Your work is your theme names and codes, which answers they are on, which answers you have read, what you wrote you expect to find, the project history and the file’s name, never the interview text. '
+const WHAT = 'Your work is your theme names and codes, which answers they are on, which answers you have read, your preconceptions note, the audit trail and the file’s name, never the interview text. '
   + 'A copy of the file, which holds the interview text, and the remembered similar answers are kept only for files where you ticked “Remember this file”. '
   + 'The language model holds no interview data; it is kept so it is not downloaded on every visit.';
 

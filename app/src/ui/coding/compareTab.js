@@ -117,7 +117,7 @@ function answersBox(ws, groups) {
 function expectationBox(ws) {
   const { expectation } = ws.project;
   if (!expectation) return '';
-  return `<div class="box"><b>You expected (${day(expectation.at)})</b><p class="small expectText">${esc(expectation.text)}</p></div>`;
+  return `<div class="box"><b>Your preconceptions (${day(expectation.at)})</b><p class="small expectText">${esc(expectation.text)}</p></div>`;
 }
 
 export function renderCompareTab(body, ws) {

@@ -36,7 +36,7 @@ export class Project {
     this.history.add(`Chose when the computer helps: ${HELP_NAMES[help]}`);
     if (expectationText.trim()) {
       this.expectation = { text: expectationText.trim(), at: Date.now() };
-      this.history.add('Wrote down what I expect to find');
+      this.history.add('Wrote down my preconceptions');
     }
   }
 

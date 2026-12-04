@@ -18,7 +18,7 @@ import { projectButtonsHtml, projectPanelsHtml, wireProjectBar } from './project
 const TABS = [
   ['read', 'Read', renderReadTab],
   ['grow', 'Grow a theme', renderGrowTab],
-  ['unusual', 'Unusual answers', renderUnusualTab],
+  ['unusual', 'Outliers', renderUnusualTab],
 ];
 
 // What to focus when the control that had focus is gone after a re-draw.
