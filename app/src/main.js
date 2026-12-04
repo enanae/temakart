@@ -152,7 +152,6 @@ function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) 
 // features that need it will appear.
 async function startReading({ answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, buffer, sessionKey }, session) {
   const mine = ++opened;
-  if (remembering === true) keepFile(sessionKey, fileName, buffer);
   if (remembering === false) forgetFile(sessionKey);
   atTop();
   const corpus = prepareCorpus({ answers, questionTexts: texts, questionPrefix });
@@ -233,7 +232,7 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
   window.addEventListener('unhandledrejection', stray);
   try {
     const stillWanted = () => mine === opened;
-    const found = await findMeaning(corpus, { model, remembering, owner: sessionKey, stillWanted }, progress);
+    const found = await findMeaning(corpus, { model, remembering, owner: sessionKey, stillWanted, onKeep: () => keepFile(sessionKey, fileName, buffer) }, progress);
     if (!found || !stillWanted()) return;
     openWorkspace();
     if (!choosingMethod) workspace.meaningReady();
