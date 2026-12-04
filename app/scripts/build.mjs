@@ -97,6 +97,8 @@ function buildStatic() {
   // Logo, favicon and app icons, and the manifest that names them for "add to home screen".
   fs.cpSync(path.join(APP, 'public/icons'), path.join(DIST, 'icons'), { recursive: true });
   copy(path.join(APP, 'public/manifest.webmanifest'), path.join(DIST, 'manifest.webmanifest'));
+  // Safari's tabs read a classic .ico file more reliably than PNG or SVG icons.
+  copy(path.join(APP, 'public/favicon.ico'), path.join(DIST, 'favicon.ico'));
   const page = fs.readFileSync(path.join(APP, 'public/index.html'), 'utf8');
   // page.html is the bare page for hosts that add their own document frame.
   fs.writeFileSync(path.join(DIST, 'page.html'), page);
