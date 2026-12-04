@@ -230,6 +230,12 @@ export class CodingWorkspace {
 
   // In Compare, where groups are shown, the name also says where the
   // student is in the file, so answers can be found again in the sheet.
+  // How the audit trail names an answer a quote is from (epic D1).
+  quoteWho(answerId) {
+    const i = this.indexById.get(answerId);
+    return i === undefined ? `answer ${answerId}` : `${this.studentName(i).toLowerCase()}'s answer`;
+  }
+
   personInFile(personId) { return `${this.personName(personId)} · ${personId} in the file`; }
 
   // The same student's other answers, in file order.

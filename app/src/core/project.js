@@ -13,8 +13,10 @@ import { presetFor, toolById, methodById, kindOf, TOOL_STATE } from './methods.j
 import { snapshotOf } from './rounds.js';
 import { Deidentification, REASONS, LIST_VERSION, findWords, keyOf } from './deidentify.js';
 import { CoderWork } from './coders.js';
+import { QuoteBook } from './quotes.js';
 
 const DEID = Object.freeze({ about: 'deidentify' });
+const QUOTE = 'quote';
 
 // Entries of the method record in the audit trail (epic H6).
 const METHOD = Object.freeze({ about: 'method' });
@@ -35,7 +37,7 @@ function noteCodes(entries, answerIds, codes) {
 }
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -44,6 +46,7 @@ export class Project {
     this.deid = Deidentification.fromJSON(deid); // epic B: decisions on words that may identify a student
     this.wordForms = { ...wordForms }; // epic C1: { word: [forms the person added] }
     this.coders = CoderWork.fromJSON(coders); // epic F: two coders
+    this.quotes = QuoteBook.fromJSON(quotes); // epic D1: quotes chosen for the report
     this.loopEnded = loopEnded; // { at, round } once the person ended the loop
     this.expectation = expectation; // { text, at } or null
     this.history = ProjectHistory.fromJSON(history);
@@ -345,6 +348,29 @@ export class Project {
 
   // A3: a dated memo. label names what it is about in the audit trail,
   // such as "the code “tid”" or "student 040's answer".
+  // Epic D1: a quote for the report. The audit trail says whose answer it
+  // is from and how long it is, never its words. who: "student 4's answer".
+  chooseQuote(place, { who, words }) {
+    const before = this.quotes.size;
+    const quote = this.quotes.add(place);
+    if (this.quotes.size > before) this.history.add(`Chose a quote for the report from ${who} (${words} ${words === 1 ? 'word' : 'words'})`, { about: QUOTE, note: quote.note });
+    return quote;
+  }
+
+  noteQuote(id, note, who) {
+    const quote = this.quotes.byId(id);
+    if (!quote || quote.note === note.trim()) return null;
+    this.quotes.setNote(id, note);
+    this.history.add(`Wrote why the quote from ${who} was chosen`, { about: QUOTE, note });
+    return quote;
+  }
+
+  removeQuote(id, who) {
+    const quote = this.quotes.remove(id);
+    if (quote) this.history.add(`Took the quote from ${who} out of the report`, { about: QUOTE });
+    return quote;
+  }
+
   writeMemo(about, text, label) {
     const memo = this.memos.add(about, text);
     this.history.add(about.kind === 'project' ? 'Wrote a memo on the project' : `Wrote a memo on ${label}`);
@@ -480,6 +506,7 @@ export class Project {
       deid: this.deid,
       wordForms: this.wordForms,
       coders: this.coders,
+      quotes: this.quotes.toJSON(),
       expectation: this.expectation,
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),
