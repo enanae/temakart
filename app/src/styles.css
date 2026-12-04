@@ -269,6 +269,14 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .deidReminder{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .selectionBar{position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .deidText{-webkit-touch-callout:none}
+/* Epic C2: typical words for a group. */
+.keyWords{display:grid;gap:10px;max-width:900px}.keyWords h2{margin:0}
+.keyGroups{flex-wrap:wrap}
+.keyMin .field{width:5em;display:inline-block;margin:0 4px}
+.keyTable{border-collapse:collapse;font-size:14px}
+.keyTable caption{text-align:left;font-size:14px;padding-bottom:6px}
+.keyTable th,.keyTable td{padding:4px 10px;border-bottom:1px solid var(--line);text-align:right}
+.keyTable th[scope=row],.keyTable thead th:first-child{text-align:left}
 /* Epic C1: the concordance, over the right of the content. */
 .kwicPanel{position:fixed;top:0;right:0;bottom:0;width:min(620px,48vw);z-index:40;overflow:auto;background:var(--paper);border-left:1px solid var(--line);box-shadow:-4px 0 16px rgba(0,0,0,.12);padding:16px;display:grid;gap:10px;align-content:start}
 .kwicTop{display:flex;justify-content:space-between;align-items:center;gap:8px}.kwicTop h2{margin:0}

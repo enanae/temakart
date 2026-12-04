@@ -8,6 +8,11 @@ import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { groupStudents, countByGroup, SMALL_GROUP } from '../../core/groups.js';
 import { shownHtml } from '../shownText.js';
+import { typicalWords, MIN_STUDENTS } from '../../core/keyness.js';
+import { openUses } from '../concordancePanel.js';
+
+const SHOWN_WORDS = 40;
+const VIEWS = [['categories', 'Categories by group'], ['words', 'Typical words']];
 
 // With more groups than this, the table takes the full width and the
 // answers move under it.
@@ -121,20 +126,82 @@ function expectationBox(ws) {
   return `<div class="box"><b>Your preconceptions (${day(expectation.at)})</b><p class="small expectText">${esc(expectation.text)}</p></div>`;
 }
 
+function viewSwitch(ws) {
+  const view = ws.compareView ?? 'categories';
+  return `<div class="seg cmpView" role="group" aria-label="Show">${VIEWS.map(([id, label]) => `<button class="${view === id ? 'on' : ''}" data-view="${id}" data-focus="view-${id}" aria-pressed="${view === id}">${label}</button>`).join('')}</div>`;
+}
+
+// Epic C2: the words most typical of one group, against all the others.
+function wordsView(ws, groups) {
+  const target = groups.find((g) => g.key === ws.keyGroup) ?? groups[0];
+  const groupOf = new Map(groups.flatMap((g) => g.students.map((id) => [id, g.key])));
+  const { deid } = ws.project;
+  const texts = ws.corpus.units.map((u) => ({ text: deid.shown(u.text, u.personId, u.id), personId: u.personId }));
+  const min = ws.keyMin ?? MIN_STUDENTS;
+  const { words } = typicalWords(texts, (id) => groupOf.get(id), target.key, { minStudents: min });
+  const picker = `<div class="seg keyGroups" role="group" aria-label="Group">${groups.map((g) => `<button class="${g === target ? 'on' : ''}" data-key-group="${esc(g.key)}" data-focus="kg-${esc(g.key)}" aria-pressed="${g === target}">${esc(g.label)}</button>`).join('')}</div>`;
+  const small = target.students.length < SMALL_GROUP
+    ? `<p class="small few">${esc(target.label)} has ${plural(target.students.length, 'student')}, under ${SMALL_GROUP}, so its typical words say little on their own.</p>` : '';
+  const rows = words.slice(0, SHOWN_WORDS).map((w) => `<tr><th scope="row">${esc(w.word)}</th>
+      <td>${w.timesMore >= 100 ? 'over 100' : w.timesMore.toFixed(1)}</td><td>${w.logLikelihood.toFixed(1)}</td><td>${w.students}</td><td>${w.uses}</td>
+      <td><button class="btn small show" data-uses="${esc(w.word)}" data-focus="uses-${esc(w.word)}">Concordance</button></td></tr>`).join('');
+  const table = words.length
+    ? `<table class="keyTable"><caption>More common in ${esc(target.label)} than in the other groups, and not likely by chance</caption>
+        <thead><tr><th scope="col">Word</th><th scope="col">Times more often</th><th scope="col">Log-likelihood</th><th scope="col">Students here</th><th scope="col">Uses here</th><th scope="col"><span class="srOnly">Concordance</span></th></tr></thead>
+        <tbody>${rows}</tbody></table>${words.length > SHOWN_WORDS ? `<p class="small">The ${SHOWN_WORDS} most typical of ${words.length}.</p>` : ''}`
+    : `<p class="small" role="status">No word is used by at least ${plural(min, 'student')} in ${esc(target.label)} and clearly more often than in the other groups.</p>`;
+  return `<div class="keyWords">
+    <h2>Typical words</h2>
+    <p class="small">Keyness: each word in one group against the same word in all the others. “Times more often” is how much more common it is here (log ratio); log-likelihood says how unlikely the difference is by chance (3.84 or more).</p>
+    ${picker}${small}
+    <label class="small keyMin">Leave out words used by fewer than <input class="field" type="number" min="1" max="50" id="keyMin" data-focus="keyMin" value="${min}"> students</label>
+    ${table}
+    <p class="small kwicNote"><b>What this shows and what it misses.</b> Words, counted as written, that set a group apart. It misses ideas said in different words. A word can also look typical because of how a group writes, such as nynorsk or dialect spelling (“eg”, “ein”), or because one question was asked only in some groups. Placeholders are not counted. It needs no embedding model.</p>
+  </div>`;
+}
+
+function wireWords(body, ws) {
+  for (const button of $$('[data-key-group]', body)) button.onclick = () => { ws.keyGroup = button.dataset.keyGroup; ws.focusNext(button.dataset.focus); ws.render(); };
+  for (const button of $$('[data-uses]', body)) button.onclick = () => openUses(ws, button.dataset.uses, button);
+  const min = $('#keyMin', body);
+  if (min) {
+    min.onchange = () => {
+      const n = Math.round(Number(min.value));
+      ws.keyMin = Number.isFinite(n) && n >= 1 ? Math.min(n, 50) : MIN_STUDENTS;
+      ws.focusNext('keyMin');
+      ws.render();
+    };
+  }
+}
+
+function wireViews(body, ws) {
+  for (const button of $$('[data-view]', body)) button.onclick = () => { ws.compareView = button.dataset.view; ws.focusNext(button.dataset.focus); ws.render(); };
+}
+
 export function renderCompareTab(body, ws) {
   const intro = `<p class="small groupsNote"><b>Groups are shown from here on.</b> They stay hidden in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}.</p>`;
   if (!ws.hidden.length) {
     body.innerHTML = `${intro}<div class="empty"><p>This file has no group columns to compare. Choose them when you check the columns.</p></div>`;
     return;
   }
+  if (ws.compareView === 'words') {
+    const groups = groupStudents(ws.students(), ws.compareBy);
+    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws)}</div>${wordsView(ws, groups)}`;
+    wireViews(body, ws);
+    wireWords(body, ws);
+    for (const button of $$('[data-by]', body)) button.onclick = () => ws.compareOn(button.dataset.by.split('\n'), button.dataset.focus);
+    return;
+  }
   if (!ws.project.categories.categories.length) {
-    body.innerHTML = `${intro}<div class="empty"><p>No categories yet. Group your codes into categories first, then compare them here.</p><button class="btn go" id="toCategories">Codes to categories</button></div>${expectationBox(ws)}`;
+    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div><div class="empty"><p>No categories yet. Group your codes into categories first, then compare them here. Typical words need no categories.</p><button class="btn go" id="toCategories">Codes to categories</button></div>${expectationBox(ws)}`;
     $('#toCategories', body).onclick = () => ws.showTab('categories');
+    wireViews(body, ws);
     return;
   }
   const groups = groupStudents(ws.students(), ws.compareBy);
   const seen = ws.seenStudents();
   body.innerHTML = `${intro}
+    <div class="cmpTop">${viewSwitch(ws)}</div>
     <div class="cmpTop">
       <div><h2>Your categories by group</h2><span class="small">Students, out of those you have read in each group. Choose a cell to read those answers, or a category to see each student.</span></div>
       ${switcher(ws)}
@@ -148,6 +215,7 @@ export function renderCompareTab(body, ws) {
 }
 
 function wire(body, ws) {
+  wireViews(body, ws);
   for (const button of $$('[data-by]', body)) button.onclick = () => ws.compareOn(button.dataset.by.split('\n'), button.dataset.focus);
   for (const button of $$('[data-cat]', body)) button.onclick = () => ws.chooseCompare({ category: button.dataset.cat, group: button.dataset.group }, button.dataset.focus);
   for (const button of $$('[data-row]', body)) button.onclick = () => ws.chooseCompare({ category: button.dataset.row }, button.dataset.focus);
