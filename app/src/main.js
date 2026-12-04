@@ -72,7 +72,7 @@ function showTable({ sheets, fileName, key, buffer, layout, codesLayout }) {
     codeImport,
     sheetCount: sheets.length,
     onBack: showStart,
-    onColumns: () => showColumns({ sheets, fileName, key, buffer }),
+    onColumns: () => showColumns({ sheets, fileName, key, buffer, onTable: () => showTable({ sheets, fileName, key, buffer, layout, codesLayout }) }),
     isRemembered: (answers) => isRemembered(model, answers),
     onConfirm: ({ answers, names, remembering, bringCodes }) => read({
       codes: bringCodes ? { list: codes, from: codeImport } : null,
@@ -88,12 +88,13 @@ function showTable({ sheets, fileName, key, buffer, layout, codesLayout }) {
   });
 }
 
-function showColumns({ sheets, fileName, key, buffer }) {
+function showColumns({ sheets, fileName, key, buffer, onTable = null }) {
   atTop();
   renderColumnsScreen(screen, {
     fileName,
     sheets,
     onBack: showStart,
+    onTable,
     isRemembered: (answers) => isRemembered(model, answers),
     onConfirm: ({ sheet, mapping, background, shown, remembering }) => read({
       answers: toAnswers(sheet, mapping, background),
@@ -133,6 +134,7 @@ function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) 
   let added = 0;
   for (const { answerIds, codes } of list) {
     for (const answerId of answerIds) for (const code of codes) if (project.codes.add(answerId, code) !== null) added++;
+    project.noteBroughtIn(answerIds, codes);
   }
   if (!added) return; // already brought in on an earlier visit
   const codeCount = list.reduce((sum, c) => sum + c.codes.length, 0);

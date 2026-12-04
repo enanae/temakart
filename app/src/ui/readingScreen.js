@@ -43,6 +43,8 @@ export function renderReadingScreen(container, { fileName, onStartNow }) {
 
   state('stepModel', 'active');
   $('#startNow', container).onclick = onStartNow;
+  // Keyboard and screen reader users land on the one thing they can do here.
+  $('#startNow', container).focus({ preventScroll: true });
   return {
     units(units) {
       $('#mosaic', container).innerHTML = units.map(() => '<i></i>').join('');

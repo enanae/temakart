@@ -26,10 +26,16 @@ function switcher(ws) {
   }).join('')}</div>`;
 }
 
+// When every group is small, one line under the table says so, instead of
+// a red mark on every column (user test round 3).
+const readIn = (g, seen) => g.students.filter((id) => seen.has(id)).length;
+const allFew = (groups, seen) => groups.every((g) => readIn(g, seen) < SMALL_GROUP);
+
 function grid(ws, groups, seen) {
+  const markEach = !allFew(groups, seen);
   const head = `<tr><th scope="col" class="rowName"><span class="srOnly">Category</span></th>${groups.map((g) => {
-    const read = g.students.filter((id) => seen.has(id)).length;
-    const few = read < SMALL_GROUP;
+    const read = readIn(g, seen);
+    const few = markEach && read < SMALL_GROUP;
     return `<th scope="col">${g.values.map(esc).join('<br>')}<small>${plural(g.students.length, 'student')}</small><small class="${few ? 'few' : ''}">${read} read</small></th>`;
   }).join('')}</tr>`;
   const rows = ws.project.categories.categories.map((category) => {
@@ -55,7 +61,8 @@ function sizesNote(groups, seen) {
   const parts = [];
   if (sizes.length > 1) parts.push(`${plural(groups.length, 'group')}, from ${Math.min(...sizes)} to ${Math.max(...sizes)} students.`);
   parts.push('Each count is out of the students you have read in that group.');
-  if (reads.some((n) => n > 0 && n < SMALL_GROUP)) parts.push(`<span class="few">Groups with under ${SMALL_GROUP} students read are marked; a count there says little on its own.</span>`);
+  if (allFew(groups, seen)) parts.push(`<span class="few">Every group has under ${SMALL_GROUP} students read, so each count says little on its own.</span>`);
+  else if (reads.some((n) => n > 0 && n < SMALL_GROUP)) parts.push(`<span class="few">Groups with under ${SMALL_GROUP} students read are marked; a count there says little on its own.</span>`);
   if (reads.some((n) => n === 0)) parts.push('“Not read yet” means you have read nobody in that group.');
   parts.push('Empty cells are dashed: nobody you have read in that group is in that category.');
   return `<p class="small">${parts.join(' ')}</p>`;
@@ -75,7 +82,7 @@ function dotRows(ws, groups, seen) {
       const on = inCategory.has(id);
       const unread = !on && !seen.has(id);
       const state = on ? ', in the category' : unread ? ', not read yet' : '';
-      return `<button class="dot${on ? ' f' : ''}${unread ? ' u' : ''}${chosen === id ? ' sel' : ''}" data-student="${esc(id)}" data-focus="dot-${esc(id)}" aria-pressed="${chosen === id}" aria-label="Student ${esc(id)}${state}" ${on ? `style="--dot:var(${category.colour})"` : ''}></button>`;
+      return `<button class="dot${on ? ' f' : ''}${unread ? ' u' : ''}${chosen === id ? ' sel' : ''}" data-student="${esc(id)}" data-focus="dot-${esc(id)}" aria-pressed="${chosen === id}" aria-label="${esc(ws.personName(id))}${state}" ${on ? `style="--dot:var(${category.colour})"` : ''}></button>`;
     }).join('')}</div></div>`;
   }).join('');
   return `<h2 class="dotHead"><span class="swatch" style="background:var(${category.colour})"></span> ${esc(category.name)}: each dot is a student</h2>
@@ -86,14 +93,14 @@ function dotRows(ws, groups, seen) {
 function answerLine(ws, i) {
   const answer = ws.answer(i);
   const groups = ws.hidden.map((name) => answer.background[name]).filter(Boolean);
-  return `<p>${esc(answer.text)}<small>Student ${esc(answer.personId)} · ${groups.map(esc).join(' · ')}${answer.question ? ` · ${esc(ws.corpus.questionName(answer.question))}` : ''}</small></p>`;
+  return `<p>${esc(answer.text)}<small>${esc(ws.personInFile(answer.personId))} · ${groups.map(esc).join(' · ')}${answer.question ? ` · ${esc(ws.corpus.questionName(answer.question))}` : ''}</small></p>`;
 }
 
 function answersBox(ws, groups) {
   const choice = ws.compareChoice;
   if (choice?.student) {
     const indexes = ws.answers.map((a, i) => i).filter((i) => ws.answer(i).personId === choice.student);
-    return `<div class="box"><b>Student ${esc(choice.student)}</b><div class="list">${indexes.map((i) => answerLine(ws, i)).join('')}</div></div>`;
+    return `<div class="box"><b>${esc(ws.personInFile(choice.student))}</b><div class="list">${indexes.map((i) => answerLine(ws, i)).join('')}</div></div>`;
   }
   const category = ws.project.categories.byId(choice?.category);
   const group = groups.find((g) => g.key === choice?.group);

@@ -16,7 +16,7 @@ import { renderReadCodeTab } from './readCodeTab.js';
 import { renderCategoriesTab } from './categoriesTab.js';
 import { renderChallengeTab } from './challengeTab.js';
 import { renderCompareTab } from './compareTab.js';
-import { closeButNotCoded, codedButUnlike, closestOtherCode } from '../../core/challenge.js';
+import { closeButNotCoded, codedButUnlike, closestOtherCode, pickAnswers, groupSameText } from '../../core/challenge.js';
 import { SharedWords } from '../../core/sharedWords.js';
 
 const TABS = [
@@ -170,7 +170,14 @@ export class CodingWorkspace {
   // ---- answers and students ----
   answer(i) { return this.answers[i]; }
 
-  studentName(i) { return `Student ${this.numbers.get(this.answers[i].personId)}`; }
+  studentName(i) { return this.personName(this.answers[i].personId); }
+
+  // One name per student in Read and code, the history and Compare.
+  personName(personId) { return `Student ${this.numbers.get(personId)}`; }
+
+  // In Compare, where groups are shown, the name also says where the
+  // student is in the file, so answers can be found again in the sheet.
+  personInFile(personId) { return `${this.personName(personId)} · ${personId} in the file`; }
 
   // The same student's other answers, in file order.
   otherAnswers(i) {
@@ -243,7 +250,9 @@ export class CodingWorkspace {
     const code = this.project.codes.add(this.answers[this.current].id, name);
     if (code === null) return { code: name.trim(), added: false };
     if (isNew) this.project.history.add(`Made the code “${code}”`);
-    this.focusNext('codeName');
+    // Focus leaves the field for the answer, so J, K and B move on again
+    // instead of typing into the field (user test round 3).
+    this.focusNext('quote');
     this.changed();
     return { code, added: true };
   }
@@ -322,9 +331,10 @@ export class CodingWorkspace {
 
   moveCode(code, toId) {
     this.project.categories.move(code, toId);
+    const to = toId ? `“${this.project.categories.byId(toId).name}”` : 'loose codes';
+    this.project.history.add(`Moved the code “${code}” to ${to}`);
     this.focusNext(`code-${code}`);
     this.changed();
-    const to = toId ? `“${this.project.categories.byId(toId).name}”` : 'loose codes';
     this.say(`Moved “${code}” to ${to}.`);
   }
 
@@ -333,10 +343,18 @@ export class CodingWorkspace {
     this.save();
   }
 
+  noteDifference(category) {
+    const text = category.difference?.trim();
+    this.project.history.add(text ? `Wrote what makes “${category.name}” different: “${text}”` : `Cleared what makes “${category.name}” different`);
+    this.save();
+  }
+
   // Saves without re-drawing the tab, so focus stays where Tab sent it;
   // the categories tab re-draws only the map.
   writePair(a, b, text) {
     this.project.categories.setPair(a, b, text);
+    const said = text.trim();
+    this.project.history.add(said ? `Wrote what separates “${a.name}” and “${b.name}”: “${said}”` : `Cleared what separates “${a.name}” and “${b.name}”`);
     this.save();
   }
 
@@ -356,12 +374,22 @@ export class CodingWorkspace {
 
   challenge(code) {
     const decisions = this.project.challengeOf(code);
-    const asIndexes = (ids) => new Set(ids.map((id) => this.indexById.get(id)).filter((i) => i !== undefined));
+    const asIndexes = (ids) => ids.map((id) => this.indexById.get(id)).filter((i) => i !== undefined);
     const coded = this.indexesWith(code);
+    // A student whose code came from a KODER column counts once, by the
+    // answer that fits the code best, not by all of their answers.
+    const hasCode = (id) => this.project.codes.codesOf(id).some((c) => c.toLocaleLowerCase() === code.toLocaleLowerCase());
+    const together = this.project.broughtInGroups(code, hasCode).map(asIndexes).filter((g) => g.length > 1);
+    const inGroup = new Set(together.flat());
+    const groups = [...coded.filter((i) => !inGroup.has(i)).map((i) => [i]), ...together];
+    const examples = pickAnswers(this.vectors, groups);
+    const texts = this.answers.map((a) => a.text);
+    const skip = new Set([...asIndexes(decisions.notThis), ...coded]);
     return {
-      close: closeButNotCoded(this.vectors, coded, asIndexes(decisions.notThis)),
-      unlike: codedButUnlike(this.vectors, coded, this.answers.map((a) => a.text), asIndexes(decisions.kept)),
-      codedCount: coded.length,
+      close: groupSameText(closeButNotCoded(this.vectors, examples, skip), texts),
+      unlike: codedButUnlike(this.vectors, examples, texts, new Set(asIndexes(decisions.kept))),
+      codedCount: examples.length,
+      together,
     };
   }
 
@@ -375,32 +403,43 @@ export class CodingWorkspace {
   decideClose(belongs, why) {
     const code = this.challengeCode;
     const [first] = this.challenge(code).close;
-    const answer = this.answers[first.index];
-    const who = this.studentName(first.index).toLowerCase();
-    if (belongs) {
-      this.project.codes.add(answer.id, code);
-      this.project.history.add(`Challenge “${code}”: added the code to ${who}`, { note: why });
-    } else {
-      this.project.challengeOf(code).notThis.push(answer.id);
-      this.project.history.add(`Challenge “${code}”: not this, ${who}`, { note: why });
+    // Answers with the same words are one decision (user test round 3).
+    const answers = first.same.map((i) => this.answers[i]);
+    const who = this.whoOf(first.same);
+    for (const answer of answers) {
+      if (belongs) this.project.codes.add(answer.id, code);
+      else this.project.challengeOf(code).notThis.push(answer.id);
     }
+    if (belongs) this.project.history.add(`Challenge “${code}”: added the code to ${who}`, { note: why });
+    else this.project.history.add(`Challenge “${code}”: not this, ${who}`, { note: why });
     this.focusNext(belongs ? 'addCode' : 'notThis');
     this.changed();
-    this.say(belongs ? `Code “${code}” added.` : 'Left without the code.');
+    const count = answers.length > 1 ? ` to ${answers.length} answers` : '';
+    this.say(belongs ? `Code “${code}” added${count}.` : `Left without the code${answers.length > 1 ? `: ${answers.length} answers` : ''}.`);
+  }
+
+  // "student 12", or "students 12, 40 and 98" for answers with the same words.
+  whoOf(indexes) {
+    const numbers = [...new Set(indexes.map((i) => this.numbers.get(this.answers[i].personId)))];
+    if (numbers.length === 1) return `student ${numbers[0]}`;
+    return `students ${numbers.slice(0, -1).join(', ')} and ${numbers.at(-1)}`;
   }
 
   // keep: "Keep the code" (true) or "Remove the code" (false), for the
   // first answer in "Coded, but unlike the others".
   decideUnlike(keep, why) {
     const code = this.challengeCode;
-    const [first] = this.challenge(code).unlike;
+    const { unlike, together } = this.challenge(code);
+    const [first] = unlike;
     const answer = this.answers[first.index];
     const who = this.studentName(first.index).toLowerCase();
     if (keep) {
       this.project.challengeOf(code).kept.push(answer.id);
       this.project.history.add(`Challenge “${code}”: kept the code for ${who}`, { note: why });
     } else {
-      this.project.codes.remove(answer.id, code);
+      // A code brought in for a whole student leaves the whole student.
+      const student = together.find((g) => g.includes(first.index)) ?? [first.index];
+      for (const i of student) this.project.codes.remove(this.answers[i].id, code);
       this.project.history.add(`Challenge “${code}”: removed the code from ${who}`, { note: why });
     }
     this.focusNext(keep ? 'keepCode' : 'removeCode');

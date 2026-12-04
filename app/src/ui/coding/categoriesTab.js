@@ -162,6 +162,8 @@ function wire(body, ws) {
   }
   for (const area of $$('[data-diff]', body)) {
     area.oninput = () => ws.writeDifference(book.byId(area.dataset.diff), area.value);
+    // Written to the history once the person leaves the box, not per key.
+    area.onchange = () => ws.noteDifference(book.byId(area.dataset.diff));
   }
   for (const button of $$('[data-remove-cat]', body)) button.onclick = () => ws.removeCategory(book.byId(button.dataset.removeCat));
   for (const input of $$('[data-pair]', body)) {

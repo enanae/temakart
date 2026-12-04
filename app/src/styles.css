@@ -200,10 +200,11 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .newTheme .field{flex:1 1 200px}
 .formError{flex-basis:100%;margin:0;font-size:14px;font-weight:600;color:var(--alert)}
 .formError:empty{display:none}
+.keyLine{flex-basis:100%;margin:0}
 .answerTools{display:flex;gap:8px;flex-wrap:wrap}
 .toSimilar{display:none}
 .btn kbd{margin-left:6px;background:transparent;color:inherit;border-color:currentColor;opacity:.7}
-@media (hover:none),(max-width:600px){.keyHint{display:none}}
+@media (hover:none),(max-width:600px){.keyHint,.keyLine{display:none}}
 .notice{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;margin-bottom:16px;border:1px solid var(--ink);border-radius:var(--r)}
 .themeHead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
 .pickerRow{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:start;justify-content:space-between;margin-bottom:16px}

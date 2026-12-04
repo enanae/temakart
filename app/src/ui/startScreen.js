@@ -55,7 +55,13 @@ export function renderStartScreen(container, { onFile, manifest }, { confirming 
     if (file) open(() => file.arrayBuffer(), file.name);
   };
   const fetchTestFile = (url) => async () => {
-    const response = await fetch(url);
+    let response;
+    try {
+      response = await fetch(url);
+    } catch {
+      // The made-up files come from the app's website; your own files do not.
+      throw new Error('the made-up files come from the app’s website, and this computer seems to be offline. Your own files open without a connection.');
+    }
     if (!response.ok) throw new Error('the test file is missing');
     return response.arrayBuffer();
   };
