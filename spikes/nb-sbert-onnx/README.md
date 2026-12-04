@@ -74,3 +74,28 @@ whole weight matrix loses too much. With one scale per output channel, our copy 
 close to the original as the private copy the bench measured. The original
 model cuts texts at 75 tokens; transformers.js reads up to 512, which changes
 long paragraphs a little (lowest 0.895).
+
+## Final run: v1 or v2
+
+Run 47362895701 (commit 382c1ac) passed for both versions. Numbers from the
+browser (transformers.js in headless Chromium, 4 cores, one thread used),
+our 8-bit copy, on the made-up interview data:
+
+| | v1 | v2 |
+| --- | --- | --- |
+| Neighbour lift beyond copies, paragraphs | 4.36 | 4.33 |
+| Neighbour lift, whole answers | 2.41 | 2.45 |
+| Neighbour lift, sentences | 4.23 | 4.86 |
+| Paragraphs per second | 7.8 | 8.1 |
+| Peak model memory in the page (MB) | 475 | 475 |
+| Browser vectors vs original, mean cosine (lowest) | 0.964 (0.896) | 0.954 (0.884) |
+| `onnx/model_quantized.onnx` SHA-256 | `0dcc2523…95ae56` | `1bdb55d2…16a1e4` |
+
+**Choice: v2.** It ties with v1 on paragraphs and whole answers, is clearly
+better on single sentences, costs the same, and is the version the National
+Library now maintains. Its 8-bit copy is a little further from its own
+original than v1's, but within the limits above.
+
+The peak memory here is measured in headless Chromium on a GitHub runner, so
+it is not directly comparable with the 770 MB measured for the private copy
+in a desktop browser during the bench.
