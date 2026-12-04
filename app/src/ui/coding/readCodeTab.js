@@ -41,38 +41,40 @@ function yourCodes(ws) {
   const counts = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
   const rows = counts.map(({ code, students }) => `<div class="mineRow"><span class="code">${esc(code)}</span><span class="small">${plural(students, 'student')}</span></div>`).join('');
   return `<div class="sideHead"><h2>Your codes</h2><span class="small">${plural(counts.length, 'code')}, by students</span></div>
+    <p class="small">Open coding: name what you see, in your own words.</p>
     <div class="mine">${rows || '<p class="small">Codes you add show here, with how many students have each.</p>'}</div>`;
 }
 
 function varietyBar(ws) {
   if (!ws.hasMeaning) {
-    return `<div class="variety"><span class="small"><b>Variety seen</b> · shown once the computer has read the answers</span>${ws.meaningStatus.slot()}</div>`;
+    return `<div class="variety"><span class="small"><b>Looks familiar</b> · how much of the range is like something you have read, shown once the computer has read the answers</span>${ws.meaningStatus.slot()}</div>`;
   }
   const likeSeen = ws.variety.likeSeen();
   const words = varietyWords(likeSeen, ws.project.readAnswers.size);
   // The bar shows how much of the range looks familiar, never a score.
-  return `<div class="variety"><span class="small"><b>Variety seen</b> · ${esc(words)}</span>
-    <div class="bar" aria-hidden="true"><i style="width:${Math.round(likeSeen * 100)}%"></i></div></div>`;
+  return `<div class="variety"><span class="small"><b>Looks familiar</b> · ${esc(words)}</span>
+    <div class="bar" aria-hidden="true"><i style="width:${Math.round(likeSeen * 100)}%"></i></div>
+    <p class="small">“Next most different” (J) reads by maximum variation: you see the full range early.</p></div>`;
 }
 
 const SEAL_ICON = '<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="3"/><path d="M6 14l18 13 18-13"/><circle cx="24" cy="27" r="5" fill="var(--hl1)"/></svg>';
 
 function similarBox(ws) {
   if (!ws.hasMeaning) {
-    return `<div class="seal">${SEAL_ICON}<h2>Similar answers are sealed</h2>
-      <p class="small">They can be opened once the computer has read the answers.</p></div>`;
+    return `<div class="seal">${SEAL_ICON}<h2>Hidden while you code blind</h2>
+      <p class="small">Similar answers can be shown once the computer has read the answers.</p></div>`;
   }
   const list = ws.similarTo(ws.current);
   if (!ws.similarVisible) {
-    return `<div class="seal">${SEAL_ICON}<h2>Similar answers are sealed</h2>
-      <p class="small">Inside: the ${plural(list.length, 'answer')} from other students closest in meaning to this one. Many researchers read alone first, so their own view forms before the computer's. Opening is always allowed and is written in the project history.</p>
-      <div class="nav"><button class="btn ghost small" id="openHere" data-focus="openHere">Open for this answer</button><button class="btn ghost small" id="openForGood" data-focus="openForGood">Open for good</button></div></div>`;
+    return `<div class="seal">${SEAL_ICON}<h2>Hidden while you code blind</h2>
+      <p class="small">Hidden: the ${plural(list.length, 'answer')} from other students closest in meaning to this one. Many researchers code blind first, so their own view forms before the computer's. Showing them is always allowed and is written in the audit trail.</p>
+      <div class="nav"><button class="btn ghost small" id="openHere" data-focus="openHere">Show for this answer</button><button class="btn ghost small" id="openForGood" data-focus="openForGood">Show from now on</button></div></div>`;
   }
   const cards = list.map(([j, similarity], k) => `<button class="card plain" data-go="${j}" data-focus="similar-${k}">
       <span class="t">${esc(ws.answer(j).text)}</span><small>${closenessLabel(similarity)} · ${esc(ws.studentName(j))}</small></button>`).join('');
   const seal = ws.project.similarOpen
-    ? '<button class="btn ghost small" id="sealAgain" data-focus="sealAgain">Seal again</button>'
-    : '<span class="small">Sealed again when you move on.</span>';
+    ? '<button class="btn ghost small" id="sealAgain" data-focus="sealAgain">Hide again</button>'
+    : '<span class="small">Hidden again when you move on.</span>';
   return `<div class="similarOpen"><div class="sideHead"><h2>Similar answers</h2>${seal}</div><div class="cards">${cards}</div></div>`;
 }
 
@@ -108,8 +110,8 @@ export function renderReadCodeTab(body, ws) {
       ${yourCodes(ws)}
       ${varietyBar(ws)}
       ${similarBox(ws)}
-      <div class="waiting"><b>The computer is waiting</b><p class="small">You chose to code first. When a code feels settled, challenge it: the computer shows answers you may have missed and answers that may not fit.</p>
-        <button class="btn ghost small" id="toChallenge" data-focus="toChallenge">Challenge a code</button></div>
+      <div class="waiting"><b>The computer is waiting</b><p class="small">You chose to code first. When a code feels settled, look for negative cases: the computer shows answers the code may have missed and answers that may not fit.</p>
+        <button class="btn ghost small" id="toChallenge" data-focus="toChallenge">Negative cases</button></div>
     </div>
   </div>`;
   wire(body, ws);

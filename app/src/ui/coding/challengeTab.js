@@ -1,4 +1,4 @@
-// Challenge a code: the computer's first appearance in the code-first way
+// Negative cases (negative case analysis, internally "challenge"): the computer's first appearance in the code-first way
 // of working. For one code it shows, one answer at a time, answers close
 // in meaning that are not coded, and coded answers unlike the rest. The
 // person decides each, with an optional "why" for the project history.
@@ -15,7 +15,7 @@ function shared(ws, i, j) {
 }
 
 function whyField(id) {
-  return `<label class="whyNote"><span class="small">Why (optional, kept in the project history)</span>
+  return `<label class="whyNote"><span class="small">Why (optional, kept in the audit trail)</span>
     <input class="field" id="${id}" data-focus="${id}" autocomplete="off"></label>`;
 }
 
@@ -58,18 +58,18 @@ function unlikeList(ws, code, list, codedCount) {
 
 export function renderChallengeTab(body, ws) {
   const codes = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
-  const intro = '<p class="small challengeNote">The computer points, you decide. It reads meaning, not opinion, and may miss irony or dialect.</p>';
+  const intro = '<p class="lede challengeNote"><b>Negative case analysis:</b> look for answers that do not fit a code, or that the code missed.</p><p class="small challengeNote">The computer points, you decide. It reads meaning, not opinion, and may miss irony or dialect.</p>';
   if (!codes.length) {
-    body.innerHTML = `${intro}<div class="empty"><p>No codes yet. Code some answers in Read and code first, then challenge a code here.</p><button class="btn ghost" id="toRead">Read and code</button></div>`;
+    body.innerHTML = `${intro}<div class="empty"><p>No codes yet. Code some answers in Read and code first, then look for negative cases here.</p><button class="btn ghost" id="toRead">Read and code</button></div>`;
     $('#toRead', body).onclick = () => ws.showTab('code');
     return;
   }
   const code = ws.challengeCode ?? codes[0].code;
   ws.challengeCode = code;
-  const picker = `<label class="pick challengePick"><span><b>Code to challenge</b></span>
+  const picker = `<label class="pick challengePick"><span><b>Code to check</b></span>
     <select class="field" id="challengeCode" data-focus="challengeCode">${codes.map((c) => `<option value="${esc(c.code)}" ${c.code === code ? 'selected' : ''}>${esc(c.code)} (${plural(c.students, 'student')})</option>`).join('')}</select></label>`;
   if (!ws.hasMeaning) {
-    body.innerHTML = `${intro}${picker}<p class="small">The computer can challenge a code once it has read the answers.</p>${ws.meaningStatus.slot()}`;
+    body.innerHTML = `${intro}${picker}<p class="small">The computer can look for negative cases once it has read the answers.</p>${ws.meaningStatus.slot()}`;
   } else {
     const { close, unlike, codedCount, together } = ws.challenge(code);
     const whole = together.length

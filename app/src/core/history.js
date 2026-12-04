@@ -1,4 +1,4 @@
-// The project history: one record of the decisions made in a project, so the
+// The audit trail (internally "history"): one record of the decisions made in a project, so the
 // method can be described and checked later (by the researcher, a
 // supervisor or an examiner). Kept with the rest of the project in this
 // browser only; nothing in it is sent anywhere.

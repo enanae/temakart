@@ -21,7 +21,7 @@ function moveLine(ws, here) {
   const options = ws.project.categories.categories
     .filter((c) => c.id !== here)
     .map((c) => `<option value="${c.id}">${esc(c.name)}</option>`);
-  if (here) options.unshift('<option value="loose">Loose codes</option>');
+  if (here) options.unshift('<option value="loose">Uncategorised codes</option>');
   if (!options.length) return '<span class="small">Make a category to move this code into.</span>';
   return `<label class="small moveLine">Move “${esc(code)}” to <select class="moveTo" id="moveTo" data-focus="moveTo"><option value="">Choose…</option>${options.join('')}</select></label>`;
 }
@@ -39,7 +39,7 @@ function looseBox(ws) {
     .map(([code]) => code);
   const full = ws.project.categories.categories.length >= MAX_CATEGORIES;
   return `<div class="loose" data-drop="loose">
-    <h2>Loose codes</h2>
+    <h2>Uncategorised codes</h2>
     <span class="small">Not in a category yet. The number is how many students have the code. Choose a code to move it, or drag it.</span>
     <div class="codes">${loose.map((code) => codeItem(ws, code)).join('') || '<span class="small">None. Every code is in a category.</span>'}</div>
     <form class="newTheme" id="newCategory">

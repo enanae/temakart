@@ -18,7 +18,7 @@ function choices(groups) {
     {
       help: HELP.AFTER,
       title: 'After I have coded',
-      points: ['You read and code alone', named && `${named} ${groups.length > 1 ? "stay" : "stays"} hidden until you compare`, 'When you are ready, ask the computer to challenge a code'],
+      points: ['You read and code alone', named && `${named} ${groups.length > 1 ? "stay" : "stays"} hidden until you compare`, 'When you are ready, the computer helps you look for negative cases'],
       note: 'Keeps your first reading your own. You can switch at any time.',
     },
   ].map((choice) => ({ ...choice, points: choice.points.filter(Boolean) }));
@@ -43,8 +43,8 @@ export function renderHelpScreen(container, { groups, onChoose }) {
       ${choices(groups).map(option).join('')}
     </fieldset>
     <div class="expect">
-      <label for="expectation"><b>Before you start: what do you expect to find? <span class="small">(optional)</span></b></label>
-      <span class="small" id="expectationHelp">Only you see this. It is kept with the project and shown next to your results when you compare groups.</span>
+      <label for="expectation"><b>Your preconceptions <span class="small">(optional)</span></b></label>
+      <span class="small" id="expectationHelp">A reflexive note: what do you expect to find? Only you see this. It is kept with the project and shown next to your results when you compare groups.</span>
       <textarea id="expectation" aria-describedby="expectationHelp"></textarea>
     </div>
     <div class="nav startNav">

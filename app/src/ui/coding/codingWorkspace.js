@@ -22,7 +22,7 @@ import { SharedWords } from '../../core/sharedWords.js';
 const TABS = [
   ['code', 'Read and code', renderReadCodeTab],
   ['categories', 'Codes to categories', renderCategoriesTab],
-  ['challenge', 'Challenge a code', renderChallengeTab],
+  ['challenge', 'Negative cases', renderChallengeTab],
   ['compare', 'Compare groups', renderCompareTab],
 ];
 const SIMILAR_SHOWN = 5;
@@ -271,14 +271,14 @@ export class CodingWorkspace {
 
   openSimilarHere() {
     this.openedHere = this.current;
-    this.project.history.add(`Opened similar answers for ${this.studentName(this.current).toLowerCase()}`);
+    this.project.history.add(`Showed similar answers for ${this.studentName(this.current).toLowerCase()}`);
     this.focusNext('similar-0');
     this.changed();
   }
 
   openSimilarForGood() {
     this.project.similarOpen = true;
-    this.project.history.add('Opened similar answers for good');
+    this.project.history.add('Showed similar answers from now on');
     this.focusNext('similar-0');
     this.changed();
   }
@@ -286,7 +286,7 @@ export class CodingWorkspace {
   sealSimilar() {
     this.project.similarOpen = false;
     this.openedHere = null;
-    this.project.history.add('Sealed similar answers again');
+    this.project.history.add('Hid similar answers again');
     this.focusNext('openHere');
     this.changed();
   }
@@ -360,10 +360,10 @@ export class CodingWorkspace {
 
   removeCategory(category) {
     const removed = this.project.categories.remove(category);
-    this.project.history.add(`Removed the category “${category.name}”; its codes are loose again`);
+    this.project.history.add(`Removed the category “${category.name}”; its codes are uncategorised again`);
     this.focusNext('categoryName');
     this.changed();
-    this.say(`Category “${category.name}” removed. Its codes are loose again.`);
+    this.say(`Category “${category.name}” removed. Its codes are uncategorised again.`);
     return removed;
   }
 
@@ -410,8 +410,8 @@ export class CodingWorkspace {
       if (belongs) this.project.codes.add(answer.id, code);
       else this.project.challengeOf(code).notThis.push(answer.id);
     }
-    if (belongs) this.project.history.add(`Challenge “${code}”: added the code to ${who}`, { note: why });
-    else this.project.history.add(`Challenge “${code}”: not this, ${who}`, { note: why });
+    if (belongs) this.project.history.add(`Negative cases, “${code}”: added the code to ${who}`, { note: why });
+    else this.project.history.add(`Negative cases, “${code}”: not this, ${who}`, { note: why });
     this.focusNext(belongs ? 'addCode' : 'notThis');
     this.changed();
     const count = answers.length > 1 ? ` to ${answers.length} answers` : '';
@@ -435,12 +435,12 @@ export class CodingWorkspace {
     const who = this.studentName(first.index).toLowerCase();
     if (keep) {
       this.project.challengeOf(code).kept.push(answer.id);
-      this.project.history.add(`Challenge “${code}”: kept the code for ${who}`, { note: why });
+      this.project.history.add(`Negative cases, “${code}”: kept the code for ${who}`, { note: why });
     } else {
       // A code brought in for a whole student leaves the whole student.
       const student = together.find((g) => g.includes(first.index)) ?? [first.index];
       for (const i of student) this.project.codes.remove(this.answers[i].id, code);
-      this.project.history.add(`Challenge “${code}”: removed the code from ${who}`, { note: why });
+      this.project.history.add(`Negative cases, “${code}”: removed the code from ${who}`, { note: why });
     }
     this.focusNext(keep ? 'keepCode' : 'removeCode');
     this.changed();

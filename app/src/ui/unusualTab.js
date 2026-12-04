@@ -1,4 +1,4 @@
-// Unusual answers: paragraphs with no close neighbour from anyone else.
+// Outliers (internally "unusual"): paragraphs with no close neighbour from anyone else.
 // They are easy to miss when you follow similar answers.
 import { $$, esc } from './dom.js';
 import { closenessLabel } from '../core/closeness.js';
@@ -7,7 +7,7 @@ import { metaLine } from './readTab.js';
 export function renderUnusualTab(body, ws) {
   const { corpus } = ws;
   if (!corpus.hasMeaning) {
-    body.innerHTML = `<div class="unusual"><p class="lede">Unusual answers are the ones with no close neighbour in anyone else's interview. They can be listed once the similar answers are ready.</p>${ws.meaningStatus.slot()}</div>`;
+    body.innerHTML = `<div class="unusual"><p class="lede">Outliers are answers with no close neighbour in anyone else's interview. They can be listed once the similar answers are ready.</p>${ws.meaningStatus.slot()}</div>`;
     return;
   }
   body.innerHTML = `<div class="unusual">
