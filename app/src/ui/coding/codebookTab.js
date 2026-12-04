@@ -5,6 +5,7 @@
 // merged or split. Each change goes to the audit trail.
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
+import { memoBlockHtml } from '../memoBlock.js';
 
 const PANELS = {
   answers: 'See its answers',
@@ -159,6 +160,7 @@ function card(ws, code) {
     <div class="cardActs nav">${['merge', 'split', 'answers'].map((p) => panelButton(ws, p, code)).join('')}</div>
     ${['merge', 'split', 'answers'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
     ${categoryLine(ws, code)}
+    ${memoBlockHtml({ kind: 'code', ref: code }, ws.memosAbout({ kind: 'code', ref: code }), ws.memoWriting)}
   </div>`;
 }
 

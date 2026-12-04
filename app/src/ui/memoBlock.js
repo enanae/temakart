@@ -1,0 +1,53 @@
+// One memo block, the same wherever a memo can be written: on a code card,
+// a category, an answer, and in the project's Memos panel (epic A3).
+// Memos are listed newest first under "Write a memo"; the button stays in
+// place when the writing box opens under it.
+import { $, $$, esc } from './dom.js';
+
+export const memoWhen = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+// about: { kind, ref }. A key names the block in data attributes.
+export const memoKey = ({ kind, ref = null }) => `${kind}|${ref ?? ''}`;
+export const aboutOf = (key) => {
+  const cut = key.indexOf('|');
+  return { kind: key.slice(0, cut), ref: key.slice(cut + 1) || null };
+};
+
+function memoList(memos) {
+  if (!memos.length) return '';
+  return `<ul class="memoList">${memos.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>`;
+}
+
+// memos: newest first. writing: { key, draft } or null.
+export function memoBlockHtml(about, memos, writing, { heading = 'Memos' } = {}) {
+  const key = memoKey(about);
+  const open = writing?.key === key;
+  const form = open ? `<form class="memoForm" data-memo-form="${esc(key)}">
+      <textarea class="field" data-memo-text="${esc(key)}" data-focus="memoText" rows="3" aria-label="New memo" placeholder="What are you thinking? The memo is kept with today's date.">${esc(writing.draft)}</textarea>
+      <p class="formError" role="alert"></p>
+      <div class="nav"><button class="btn small" type="submit" data-focus="memoSave">Save memo</button><button class="btn ghost small" type="button" data-memo-cancel="${esc(key)}">Cancel</button></div>
+    </form>` : '';
+  return `<div class="memos">
+    <div class="memoHead"><b>${esc(heading)}</b><button class="btn ghost small" data-memo-open="${esc(key)}" data-focus="memo-${esc(key)}" aria-expanded="${open}">Write a memo</button></div>
+    ${form}${memoList(memos)}
+  </div>`;
+}
+
+// handlers: { open(key), cancel(key), draft(key, text), save(key, text) -> error or null }
+export function wireMemoBlocks(root, handlers) {
+  for (const button of $$('[data-memo-open]', root)) button.onclick = () => handlers.open(button.dataset.memoOpen);
+  for (const button of $$('[data-memo-cancel]', root)) button.onclick = () => handlers.cancel(button.dataset.memoCancel);
+  for (const area of $$('[data-memo-text]', root)) {
+    area.oninput = () => handlers.draft(area.dataset.memoText, area.value);
+    area.onkeydown = (event) => {
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); handlers.cancel(area.dataset.memoText); }
+    };
+  }
+  for (const form of $$('[data-memo-form]', root)) {
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      const error = handlers.save(form.dataset.memoForm, $('textarea', form).value);
+      if (error) { $('.formError', form).textContent = error; $('textarea', form).focus(); }
+    };
+  }
+}
