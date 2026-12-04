@@ -12,8 +12,19 @@ import { MemoBook } from './memos.js';
 export const HELP = Object.freeze({ WHILE: 'while', AFTER: 'after' });
 export const HELP_NAMES = Object.freeze({ while: 'While I read', after: 'After I have coded' });
 
+// One entry per student; a code already listed for the student is not added twice.
+function noteCodes(entries, answerIds, codes) {
+  const key = answerIds.join('\n');
+  let entry = entries.find((e) => e.answerIds.join('\n') === key);
+  if (!entry) {
+    entry = { answerIds: [...answerIds], codes: [] };
+    entries.push(entry);
+  }
+  for (const code of codes) if (!entry.codes.some((c) => sameName(c, code))) entry.codes.push(code);
+}
+
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -30,6 +41,9 @@ export class Project {
     // [{ answerIds, codes }], one entry per student. Challenge uses it to
     // count each such student once, by one answer.
     this.broughtIn = broughtIn.map(({ answerIds, codes: c }) => ({ answerIds: [...answerIds], codes: [...c] }));
+    // Codes from the file the person chose to leave out, same shape, so a
+    // later visit does not ask about them again.
+    this.codesLeftOut = codesLeftOut.map(({ answerIds, codes: c }) => ({ answerIds: [...answerIds], codes: [...c] }));
     this.similarOpen = similarOpen; // similar answers opened for good
     // Reading in the code-first way goes by whole answers, not paragraphs.
     this.readAnswers = new Set(readAnswers);
@@ -83,9 +97,11 @@ export class Project {
 
   // Remembers codes brought in for one student, once.
   noteBroughtIn(answerIds, codes) {
-    const key = answerIds.join('\n');
-    if (this.broughtIn.some((b) => b.answerIds.join('\n') === key)) return;
-    this.broughtIn.push({ answerIds: [...answerIds], codes: [...codes] });
+    noteCodes(this.broughtIn, answerIds, codes);
+  }
+
+  noteLeftOut(answerIds, codes) {
+    noteCodes(this.codesLeftOut, answerIds, codes);
   }
 
   // For one code: the groups of answer ids that came in together for one
@@ -292,6 +308,7 @@ export class Project {
       categories: this.categories.toJSON(),
       challenges: this.challenges,
       broughtIn: this.broughtIn,
+      codesLeftOut: this.codesLeftOut,
       codeCards: this.codeCards.toJSON(),
       codingTimes: this.codingTimes.toJSON(),
       memos: this.memos.toJSON(),

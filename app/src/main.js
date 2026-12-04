@@ -6,6 +6,7 @@ import { NetworkWatch } from './privacy/networkWatch.js';
 import { readSheets } from './file/workbook.js';
 import { toAnswers, questionTexts } from './file/columns.js';
 import { findCrossTab, codesForStudents } from './file/crossTab.js';
+import { codesOffer, codeCount } from './core/fileCodes.js';
 import { prepareCorpus, findMeaning, isRemembered } from './core/readFile.js';
 import { fanOut } from './core/fanOut.js';
 import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey } from './core/session.js';
@@ -59,13 +60,17 @@ async function showFile(buffer, fileName) {
 // codesLayout: a sheet with a KODER column of hand-typed codes, if any.
 // buffer: the file as opened, kept in this browser if the person ticks Remember.
 function showTable({ sheets, fileName, key, buffer, layout, codesLayout }) {
-  const codes = codesForStudents(layout, codesLayout);
-  const codeImport = codes.length ? {
+  const sessionKey = tableSessionKey(key, layout.sheetName);
+  // Only codes not decided about on an earlier visit are offered.
+  const offer = codesOffer(codesForStudents(layout, codesLayout), loadSession(sessionKey).project);
+  const codeImport = offer.kind ? {
+    kind: offer.kind,
     sheetName: codesLayout.sheetName,
     sameSheet: codesLayout.sheetName === layout.sheetName,
     header: codesLayout.codesHeader,
-    codes: codes.reduce((sum, c) => sum + c.codes.length, 0),
-    students: codes.length,
+    codes: codeCount(offer.list),
+    students: offer.list.length,
+    already: offer.already,
   } : null;
   atTop();
   renderTableScreen(screen, {
@@ -77,7 +82,8 @@ function showTable({ sheets, fileName, key, buffer, layout, codesLayout }) {
     onColumns: () => showColumns({ sheets, fileName, key, buffer, onTable: () => showTable({ sheets, fileName, key, buffer, layout, codesLayout }) }),
     isRemembered: (answers) => isRemembered(model, answers),
     onConfirm: ({ answers, names, remembering, bringCodes }) => read({
-      codes: bringCodes ? { list: codes, from: codeImport } : null,
+      codes: bringCodes ? { list: offer.list, from: codeImport } : null,
+      leftOut: !bringCodes && ['first', 'new'].includes(offer.kind) ? offer.list : null,
       answers,
       questionTexts: new Map(),
       questionPrefix: '',
@@ -85,7 +91,7 @@ function showTable({ sheets, fileName, key, buffer, layout, codesLayout }) {
       remembering,
       fileName,
       buffer,
-      sessionKey: tableSessionKey(key, layout.sheetName),
+      sessionKey,
     }),
   });
 }
@@ -117,6 +123,7 @@ const codesBrought = (project) => (project.broughtIn.length ? project.codes.name
 function read(file) {
   const session = loadSession(file.sessionKey);
   if (file.codes) bringInCodes(session, file);
+  if (file.leftOut) leaveOutCodes(session, file);
   if (session.project.chosen) {
     startReading(file, session);
     return;
@@ -132,6 +139,13 @@ function read(file) {
   });
 }
 
+// Codes the person chose to leave out are remembered, so they are not
+// offered again on the next visit.
+function leaveOutCodes(session, { leftOut, fileName, sessionKey }) {
+  for (const { answerIds, codes } of leftOut) session.project.noteLeftOut(answerIds, codes);
+  saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
+}
+
 // Codes typed in the file's KODER column join the project's codes, on every
 // answer of the student they belong to.
 function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) {
@@ -141,9 +155,7 @@ function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) 
     for (const answerId of answerIds) for (const code of codes) if (project.codes.add(answerId, code) !== null) added++;
     project.noteBroughtIn(answerIds, codes);
   }
-  if (!added) return; // already brought in on an earlier visit
-  const codeCount = list.reduce((sum, c) => sum + c.codes.length, 0);
-  project.history.add(`Brought in ${codeCount} codes for ${list.length} students from the ${from.header} column of “${from.sheetName}”`);
+  if (added) project.history.add(`Brought in ${codeCount(list)} codes for ${list.length} students from the ${from.header} column of “${from.sheetName}”`);
   saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
 }
 
