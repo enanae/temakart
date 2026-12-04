@@ -1,0 +1,224 @@
+// Methods as data (epic H2): every analysis method the app knows is one
+// entry here, built from the method sketches Ane accepted on 4 December
+// 2026. A method has kinds (schools); each kind names its own steps, and
+// each step opens one tool. A profile says, per tool, whether it is on at
+// the start, one switch away, or off, with the reason the method's own
+// authors give. Nothing is off for good: the Method panel can switch any
+// tool on. Adding a method or a tool is a change to this file only.
+
+// built: false for tools from later epics. They stay in the table so the
+// profiles are complete, but the app shows only built tools.
+export const TOOLS = Object.freeze([
+  { id: 'preconceptions', name: 'Your preconceptions', built: true },
+  { id: 'familiarisation', name: 'Familiarisation', built: false },
+  { id: 'readCode', name: 'Read and code', built: true },
+  { id: 'similar', name: 'Similar answers while reading', built: true },
+  { id: 'growTheme', name: 'Grow a theme', built: true },
+  { id: 'codeCards', name: 'Codebook', built: true },
+  { id: 'memos', name: 'Memos', built: true },
+  { id: 'wordLenses', name: 'Word lenses', built: false },
+  { id: 'categories', name: 'Codes to categories', built: true },
+  { id: 'separates', name: 'What separates them', built: true },
+  { id: 'relate', name: 'Relate categories', built: false },
+  { id: 'outcomeSpace', name: 'Outcome space', built: true },
+  { id: 'negativeCases', name: 'Negative cases', built: true },
+  { id: 'outliers', name: 'Outliers', built: true },
+  { id: 'noCodeFits', name: 'Answers no code fits', built: false },
+  { id: 'compare', name: 'Compare groups', built: true },
+  { id: 'frameworkMatrix', name: 'Framework matrix', built: false },
+  { id: 'intercoder', name: 'Intercoder reliability', built: false },
+  { id: 'newCodesCurve', name: 'New-codes curve', built: false },
+  { id: 'groupsHidden', name: 'Groups hidden while coding', built: true },
+  { id: 'report', name: 'Report', built: false },
+  { id: 'auditTrail', name: 'Audit trail', built: true },
+]);
+
+export const TOOL_STATE = Object.freeze({ ON: 'on', AWAY: 'away', OFF: 'off' });
+
+// Shared reasons, so the same argument reads the same everywhere.
+const WHY = {
+  growReflexive: 'Braun and Clarke see themes as built by the researcher, not suggested by the computer.',
+  codebookReflexive: 'Reflexive thematic analysis does not work from a fixed codebook (Braun and Clarke 2021).',
+  intercoderReflexive: 'Braun and Clarke argue that agreement scores do not fit reflexive work, where the researcher’s own reading is the point.',
+  curveReflexive: 'Braun and Clarke (2021) argue that saturation does not fit reflexive thematic analysis.',
+  growGT: 'Grounded theory builds its categories through constant comparison; ready-made groups would skip that step.',
+  growPhen: 'Phenomenography looks for the researcher’s own grasp of the variation; ready-made groups would steer it.',
+  similarPhen: 'Phenomenography reads each answer on its own first; suggestions while reading would steer what you see.',
+  growAbd: 'Abductive analysis looks for what surprises a theory; computer-made groups pull towards the typical.',
+};
+
+// on: on at the start; off: { tool: reason }; every other tool is one
+// switch away.
+const PROFILES = {
+  qca: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'familiarisation', 'similar', 'growTheme', 'wordLenses'], off: {} },
+  taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'report', 'auditTrail'], off: { growTheme: WHY.growReflexive, codeCards: WHY.codebookReflexive, intercoder: WHY.intercoderReflexive, newCodesCurve: WHY.curveReflexive } },
+  taCodebook: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail'], off: {} },
+  taReliability: { on: ['readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail'], off: {} },
+  gt: { on: ['preconceptions', 'readCode', 'similar', 'codeCards', 'memos', 'categories', 'relate', 'negativeCases', 'newCodesCurve', 'report', 'auditTrail'], off: { growTheme: WHY.growGT } },
+  phen: { on: ['preconceptions', 'familiarisation', 'readCode', 'categories', 'separates', 'outcomeSpace', 'negativeCases', 'compare', 'groupsHidden', 'report', 'auditTrail'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen } },
+  dca: { on: ['readCode', 'codeCards', 'memos', 'categories', 'noCodeFits', 'compare', 'report', 'auditTrail'], off: {} },
+  quant: { on: ['readCode', 'codeCards', 'wordLenses', 'compare', 'intercoder', 'report', 'auditTrail'], off: {} },
+  sum: { on: ['readCode', 'wordLenses', 'compare', 'report', 'auditTrail'], off: {} },
+  hyb: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail'], off: {} },
+  fw: { on: ['preconceptions', 'familiarisation', 'readCode', 'codeCards', 'memos', 'categories', 'frameworkMatrix', 'compare', 'report', 'auditTrail'], off: {} },
+  abd: { on: ['preconceptions', 'readCode', 'memos', 'categories', 'negativeCases', 'outliers', 'compare', 'report', 'auditTrail'], off: { growTheme: WHY.growAbd } },
+};
+
+export const HELPS = Object.freeze({ WHILE: 'while', AFTER: 'after', WORDS: 'words' });
+export const UNITS = Object.freeze({ PARAGRAPH: 'paragraph', SENTENCE: 'sentence', ANSWER: 'answer' });
+
+export const GROUPS = Object.freeze([
+  { id: 'inductive', title: 'Start from the answers', term: 'inductive' },
+  { id: 'deductive', title: 'Start from a codebook, theory or words', term: 'deductive' },
+  { id: 'combined', title: 'Use both', term: 'combined' },
+]);
+
+// steps: [label, tool id]. The label is the kind's own word for the step.
+export const METHODS = Object.freeze([
+  {
+    id: 'qca', group: 'inductive', name: 'Qualitative content analysis', line: 'Open coding, grouping, abstraction into categories',
+    help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'qca',
+    kinds: [
+      { id: 'eloKyngas', name: 'Elo and Kyngäs', note: 'Open coding, creating categories, abstraction (Elo and Kyngäs 2008).',
+        steps: [['Familiarisation', 'familiarisation'], ['Open coding', 'readCode'], ['Grouping codes', 'categories'], ['Categories and main categories', 'categories'], ['Compare groups', 'compare'], ['Report with quotes', 'report']] },
+      { id: 'graneheim', name: 'Graneheim and Lundman', note: 'Meaning units are condensed, coded, then sorted into categories (manifest content) and themes (latent content) (Graneheim and Lundman 2004).',
+        steps: [['Familiarisation', 'familiarisation'], ['Meaning units and coding', 'readCode'], ['Categories (manifest)', 'categories'], ['Themes (latent)', 'separates'], ['Report with quotes', 'report']] },
+      { id: 'mayringInductive', name: 'Mayring, inductive', note: 'Inductive category formation with a written rule for what counts, revised after part of the material (Mayring 2014).',
+        steps: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Revise after 10 to 50 % of the answers', 'codeCards'], ['Categories', 'categories'], ['Counts and quotes per category', 'report']] },
+    ],
+  },
+  {
+    id: 'ta', group: 'inductive', name: 'Thematic analysis', line: 'Codes grouped into themes that tell a story',
+    help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'themes', profile: 'taReflexive',
+    kinds: [
+      { id: 'reflexive', name: 'Reflexive (Braun and Clarke)', profile: 'taReflexive', note: 'Themes are built by the researcher, not found. The six phases can be revisited in any order (Braun and Clarke 2006, 2021).',
+        steps: [['Familiarisation', 'familiarisation'], ['Coding', 'readCode'], ['Generating initial themes', 'categories'], ['Defining and naming themes', 'separates'], ['Writing up', 'report']] },
+      { id: 'codebook', name: 'Codebook (template analysis)', profile: 'taCodebook', help: HELPS.WHILE, note: 'A structured codebook guides the coding and is revised as you go (King; Braun and Clarke call this codebook thematic analysis).',
+        steps: [['Familiarisation', 'familiarisation'], ['First template of codes', 'codeCards'], ['Coding and revising the template', 'readCode'], ['Themes', 'categories'], ['Themes and report', 'report']] },
+      { id: 'reliability', name: 'Coding reliability', profile: 'taReliability', help: HELPS.WHILE, note: 'Codes are defined in advance and two coders check agreement (Boyatzis 1998; Guest and colleagues 2012).',
+        steps: [['Codebook with definitions', 'codeCards'], ['Two coders code a sample', 'intercoder'], ['Code the rest', 'readCode'], ['Themes and counts', 'categories'], ['Report', 'report']] },
+    ],
+  },
+  {
+    id: 'gt', group: 'inductive', name: 'Grounded theory', line: 'Build a theory from the data with constant comparison',
+    help: HELPS.WHILE, unit: UNITS.SENTENCE, called: 'categories', profile: 'gt',
+    kinds: [
+      { id: 'constructivist', name: 'Constructivist (Charmaz)', note: 'Initial coding, then focused coding, then theoretical coding, with memos throughout (Charmaz 2014).',
+        steps: [['Initial coding', 'readCode'], ['Focused coding', 'codeCards'], ['Constant comparison', 'negativeCases'], ['Memos', 'memos'], ['Theoretical coding', 'relate'], ['Saturation', 'newCodesCurve'], ['Report', 'report']] },
+      { id: 'straussian', name: 'Straussian', note: 'Open coding, axial coding (relating categories), then selective coding around a core category (Strauss and Corbin 1990).',
+        steps: [['Open coding', 'readCode'], ['Axial coding', 'relate'], ['Categories', 'categories'], ['Memos', 'memos'], ['Saturation', 'newCodesCurve'], ['Report', 'report']] },
+      { id: 'classic', name: 'Classic (Glaser)', note: 'Open coding, then selective and theoretical coding; the theory should emerge, not be forced (Glaser 1978).',
+        steps: [['Open coding', 'readCode'], ['Selective coding', 'categories'], ['Theoretical coding', 'relate'], ['Memos and sorting', 'memos'], ['Saturation', 'newCodesCurve'], ['Report', 'report']] },
+    ],
+  },
+  {
+    id: 'phen', group: 'inductive', name: 'Phenomenography', line: 'The range of ways of seeing, and what separates them',
+    help: HELPS.AFTER, unit: UNITS.ANSWER, called: 'categories of description', profile: 'phen',
+    kinds: [
+      { id: 'marton', name: 'Marton', note: 'Categories of description and the outcome space that relates them (Marton 1981).',
+        steps: [['Your preconceptions', 'preconceptions'], ['Read and code whole answers', 'readCode'], ['Categories of description', 'categories'], ['What separates them', 'separates'], ['Outcome space', 'outcomeSpace'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] },
+      { id: 'akerlind', name: 'Åkerlind', note: 'Same aim, with explicit steps for the whole transcript and for testing the categories against each other (Åkerlind 2005).',
+        steps: [['Your preconceptions', 'preconceptions'], ['Whole transcripts first', 'familiarisation'], ['Draft categories', 'categories'], ['Test against every answer', 'negativeCases'], ['Outcome space', 'outcomeSpace'], ['Compare groups', 'compare'], ['Report', 'report']] },
+    ],
+  },
+  {
+    id: 'dca', group: 'deductive', name: 'Directed content analysis', line: 'Code with a codebook made from theory or earlier work',
+    help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'dca',
+    kinds: [
+      { id: 'hsiehShannon', name: 'Hsieh and Shannon', note: 'Codes come from theory; answers that fit no code are coded afterwards (Hsieh and Shannon 2005).',
+        steps: [['Codebook from theory', 'codeCards'], ['Code the answers', 'readCode'], ['Answers no code fits', 'noCodeFits'], ['Compare groups', 'compare'], ['Report', 'report']] },
+      { id: 'mayringDeductive', name: 'Mayring, deductive', note: 'Each category has a definition, an anchor example and a coding rule (deductive category application, Mayring 2014).',
+        steps: [['Code cards: definition, anchor example, coding rule', 'codeCards'], ['Trial coding and revision', 'readCode'], ['Categories', 'categories'], ['Counts per category', 'report']] },
+    ],
+  },
+  {
+    id: 'quant', group: 'deductive', name: 'Quantitative content analysis', line: 'Count codes per group, check agreement',
+    help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'codes', profile: 'quant',
+    kinds: [
+      { id: 'krippendorff', name: 'Krippendorff', note: 'Reliability is reported as Krippendorff’s alpha (Krippendorff 2019).',
+        steps: [['Codebook with definitions', 'codeCards'], ['Two coders, a sample', 'intercoder'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
+    ],
+  },
+  {
+    id: 'sum', group: 'deductive', name: 'Summative content analysis', line: 'Count words first, then read how they are used',
+    help: HELPS.WORDS, unit: UNITS.SENTENCE, called: 'codes', profile: 'sum',
+    kinds: [
+      { id: 'hsiehShannon', name: 'Hsieh and Shannon', note: 'Counting is followed by interpreting the context (Hsieh and Shannon 2005).',
+        steps: [['Words, counts and keyword in context', 'wordLenses'], ['Code the uses', 'readCode'], ['Compare groups', 'compare'], ['Report', 'report']] },
+    ],
+  },
+  {
+    id: 'hyb', group: 'combined', name: 'Hybrid inductive and deductive', line: 'A starting codebook, plus new codes from the data',
+    help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'themes', profile: 'hyb',
+    kinds: [
+      { id: 'fereday', name: 'Fereday and Muir-Cochrane', note: 'A template of codes from theory, combined with data-driven codes (Fereday and Muir-Cochrane 2006).',
+        steps: [['Code cards from theory', 'codeCards'], ['Code, adding data-driven codes', 'readCode'], ['Connect codes', 'relate'], ['Themes', 'categories'], ['Check against the data', 'negativeCases'], ['Report', 'report']] },
+    ],
+  },
+  {
+    id: 'fw', group: 'combined', name: 'Framework method', line: 'A matrix of people by themes, with summaries',
+    help: HELPS.WHILE, unit: UNITS.ANSWER, called: 'themes', profile: 'fw',
+    kinds: [
+      { id: 'gale', name: 'Gale and colleagues', note: 'Seven stages, from transcription to interpretation (Gale and colleagues 2013).',
+        steps: [['Familiarisation', 'familiarisation'], ['Working analytical framework', 'codeCards'], ['Indexing', 'readCode'], ['Charting into the matrix', 'frameworkMatrix'], ['Interpreting', 'categories'], ['Report', 'report']] },
+    ],
+  },
+  {
+    id: 'abd', group: 'combined', name: 'Abductive analysis', line: 'Bring theories, look for what surprises them',
+    help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'abd',
+    kinds: [
+      { id: 'timmermans', name: 'Timmermans and Tavory', note: 'Surprising findings drive new theorising (Timmermans and Tavory 2012).',
+        steps: [['Theories you bring', 'preconceptions'], ['Read and code', 'readCode'], ['Outliers and surprises', 'outliers'], ['Memos', 'memos'], ['Negative cases', 'negativeCases'], ['Report', 'report']] },
+    ],
+  },
+]);
+
+const toolIds = new Set(TOOLS.map((t) => t.id));
+
+export const toolById = (id) => TOOLS.find((t) => t.id === id) ?? null;
+export const methodById = (id) => METHODS.find((m) => m.id === id) ?? null;
+
+export function kindOf(method, kindId) {
+  return method.kinds.find((k) => k.id === kindId) ?? method.kinds[0];
+}
+
+// The settings and tool states for one method and kind: { help, unit,
+// called, steps, tools: { id: { state, reason } } }. A kind may override
+// the method's profile and help.
+export function presetFor(methodId, kindId = null) {
+  const method = methodById(methodId);
+  if (!method) throw new Error(`There is no method “${methodId}”.`);
+  const kind = kindOf(method, kindId);
+  const profile = PROFILES[kind.profile ?? method.profile];
+  const tools = Object.fromEntries(TOOLS.map(({ id }) => {
+    if (profile.off[id]) return [id, { state: TOOL_STATE.OFF, reason: profile.off[id] }];
+    return [id, { state: profile.on.includes(id) ? TOOL_STATE.ON : TOOL_STATE.AWAY }];
+  }));
+  return { method: method.id, kind: kind.id, help: kind.help ?? method.help, unit: method.unit, called: method.called, steps: kind.steps, tools };
+}
+
+// For tests: every problem with the table, as plain sentences.
+export function profileProblems() {
+  const problems = [];
+  for (const [name, profile] of Object.entries(PROFILES)) {
+    for (const id of [...profile.on, ...Object.keys(profile.off)]) if (!toolIds.has(id)) problems.push(`Profile ${name} names an unknown tool “${id}”.`);
+    for (const [id, reason] of Object.entries(profile.off)) {
+      if (!reason?.trim()) problems.push(`Profile ${name} switches “${id}” off without a reason.`);
+      if (profile.on.includes(id)) problems.push(`Profile ${name} has “${id}” both on and off.`);
+    }
+  }
+  for (const method of METHODS) {
+    if (!PROFILES[method.profile]) problems.push(`Method ${method.id} names an unknown profile.`);
+    if (!GROUPS.some((g) => g.id === method.group)) problems.push(`Method ${method.id} is in an unknown group.`);
+    for (const kind of method.kinds) {
+      if (kind.profile && !PROFILES[kind.profile]) problems.push(`Kind ${method.id}/${kind.id} names an unknown profile.`);
+      for (const [label, tool] of kind.steps) if (!toolIds.has(tool)) problems.push(`Step “${label}” of ${method.id}/${kind.id} opens an unknown tool “${tool}”.`);
+      if (kind.steps.at(-1)?.[1] !== 'report') problems.push(`The last step of ${method.id}/${kind.id} is not the report.`);
+      const preset = presetFor(method.id, kind.id);
+      for (const [label, tool] of kind.steps) {
+        if (preset.tools[tool].state === TOOL_STATE.OFF) problems.push(`Step “${label}” of ${method.id}/${kind.id} opens a tool its profile switches off.`);
+      }
+    }
+  }
+  return problems;
+}
