@@ -7,6 +7,7 @@ import { $ } from './dom.js';
 
 /* global __BUILD__ */
 const BUILD = typeof __BUILD__ === 'undefined' ? { id: 'dev', date: '' } : __BUILD__;
+export const BUILD_ID = BUILD.id;
 const CHECK_EVERY = 30 * 60 * 1000;
 
 async function liveVersion() {

@@ -17,6 +17,7 @@ import { renderUnusualTab } from './unusualTab.js';
 import { plural } from './plural.js';
 import { MeaningStatus } from './meaningStatus.js';
 import { renderDeidentifyStep } from './deidentifyStep.js';
+import { renderReportStep } from './reportStep.js';
 import { refreshWordsToCheck } from './shownText.js';
 import { wireSelectionBar } from './selectionBar.js';
 import { LoopBar } from './loopBar.js';
@@ -122,6 +123,7 @@ export class Workspace {
     if (this.tab === 'later') renderLaterStep(body, this.routeNav.step);
     else if (this.tab === 'preconceptions') renderPreconceptionsStep(body, this);
     else if (this.tab === 'deidentify') renderDeidentifyStep(body, this);
+    else if (this.tab === 'report') renderReportStep(body, this);
     else TABS.find(([id]) => id === this.tab)[2](body, this);
     if (focusKey) this.refocus(focusKey);
   }

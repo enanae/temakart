@@ -1,0 +1,64 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Project } from '../src/core/project.js';
+import { productName, quotesByCategory, studentsIn } from '../src/core/report.js';
+import { methodDraft, coreqCovered, draftText } from '../src/core/methodDraft.js';
+
+function project() {
+  const p = new Project();
+  p.chooseMethod({ id: 'qca', kind: 'eloKyngas', called: 'categories', help: 'while', label: 'Qualitative content analysis' });
+  p.codeAnswer('a1', 'samarbeid');
+  p.codeAnswer('a2', 'nytte');
+  p.codeAnswer('a3', 'samarbeid');
+  const category = p.categories.create('Working together');
+  category.codes.push('samarbeid');
+  p.chooseQuote({ answerId: 'a1', personId: 's1', from: 0, to: 5 }, { who: 'x', words: 1 });
+  p.chooseQuote({ answerId: 'a2', personId: 's2', from: 0, to: 5 }, { who: 'x', words: 1 });
+  return p;
+}
+
+const facts = (over = {}) => ({ answers: 3, students: 2, modelId: 'paraphrase-multilingual-MiniLM-L12-v2', groupNames: ['Fakultet'], toolOn: (id) => ['groupsHidden', 'wordLenses'].includes(id), version: 'abc1234', ...over });
+
+test('the product is named after the method, and quotes sit under the category of their answer', () => {
+  const p = project();
+  assert.equal(productName(p), 'Categories with quotes');
+  const { groups, loose } = quotesByCategory(p);
+  assert.deepEqual(groups[0].quotes.map((q) => q.answerId), ['a1']);
+  assert.deepEqual(loose.map((q) => q.answerId), ['a2']);
+  const personOf = { a1: 's1', a2: 's2', a3: 's1' };
+  assert.equal(studentsIn(p, groups[0].category, (id) => personOf[id]), 1);
+});
+
+test('a method whose own product is not built yet ends in its groups of codes with quotes', () => {
+  const p = new Project();
+  p.chooseMethod({ id: 'phen', kind: 'marton', called: 'categories of description', help: 'after', label: 'Phenomenography' });
+  assert.equal(productName(p), 'Categories of description with quotes');
+});
+
+test('the method choices draft says what was done, in plain sentences, and names the COREQ items', () => {
+  const p = project();
+  p.notePreconceptions('I expect cooperation to matter most.');
+  const sentences = methodDraft(p, facts());
+  const text = draftText(sentences);
+  assert.match(text, /qualitative content analysis, following Elo and Kyngäs, an inductive approach/);
+  assert.match(text, /3 free-text answers from 2 students/);
+  assert.match(text, /embedding model paraphrase-multilingual-MiniLM-L12-v2/);
+  assert.match(text, /fakultet was hidden while coding \(blind coding\)/);
+  assert.match(text, /One coder coded all the answers/);
+  assert.match(text, /2 quotes were chosen/);
+  assert.match(text, /version abc1234/);
+  assert.ok(!text.includes('samarbeid') && !text.includes('cooperation'), 'no code names or own text');
+  assert.deepEqual(coreqCovered(sentences).map((c) => c.n), [9, 10, 24, 25, 26, 27, 29]);
+});
+
+test('without the computer reading, the draft names no model', () => {
+  const text = draftText(methodDraft(project(), facts({ modelId: null, groupNames: [] })));
+  assert.ok(!/embedding model/.test(text));
+  assert.ok(!/blind coding/.test(text));
+});
+
+test('the edited draft is kept with the project', () => {
+  const p = project();
+  p.report.draft = 'My own words.';
+  assert.equal(new Project(JSON.parse(JSON.stringify(p.toJSON()))).report.draft, 'My own words.');
+});

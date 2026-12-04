@@ -37,7 +37,7 @@ function noteCodes(entries, answerIds, codes) {
 }
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -47,6 +47,9 @@ export class Project {
     this.wordForms = { ...wordForms }; // epic C1: { word: [forms the person added] }
     this.coders = CoderWork.fromJSON(coders); // epic F: two coders
     this.quotes = QuoteBook.fromJSON(quotes); // epic D1: quotes chosen for the report
+    // epic D4: the method choices draft as the person edited it, or null;
+    // B3: { group key: 'leave' | 'keep' } for groups of fewer than five students
+    this.report = { draft: report.draft ?? null, smallGroups: { ...report.smallGroups } };
     this.loopEnded = loopEnded; // { at, round } once the person ended the loop
     this.expectation = expectation; // { text, at } or null
     this.history = ProjectHistory.fromJSON(history);
@@ -357,6 +360,14 @@ export class Project {
     return quote;
   }
 
+  // Epic B3: a group of fewer than five students named beside a quote in
+  // an export is left out or kept. The trail names neither the group nor
+  // the quote, since the trail can be exported too.
+  decideSmallGroup(key, choice, students) {
+    this.report.smallGroups = { ...this.report.smallGroups, [key]: choice };
+    this.history.add(`Export check: ${choice === 'leave' ? 'left out' : 'kept'} the group of a quote from a group of ${students} ${students === 1 ? 'student' : 'students'}`, DEID);
+  }
+
   noteQuote(id, note, who) {
     const quote = this.quotes.byId(id);
     if (!quote || quote.note === note.trim()) return null;
@@ -507,6 +518,7 @@ export class Project {
       wordForms: this.wordForms,
       coders: this.coders,
       quotes: this.quotes.toJSON(),
+      report: this.report,
       expectation: this.expectation,
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),
