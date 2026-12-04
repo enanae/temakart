@@ -28,14 +28,15 @@ export function dotAt(dots, x, y, reach = TAP_REACH) {
 }
 
 // The nearest dot from `from` whose direction is roughly `direction`
-// ('left', 'right', 'up', 'down'): within 60 degrees either side. -1 if none.
-export function dotTowards(dots, from, direction) {
+// ('left', 'right', 'up', 'down'): within 60 degrees either side. -1 if
+// none. allowed(i): only these dots count (one group's, in view B).
+export function dotTowards(dots, from, direction, allowed = () => true) {
   const [ux, uy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[direction];
   const start = dots[from];
   let best = -1;
   let bestGap = Infinity;
   dots.forEach((d, i) => {
-    if (i === from) return;
+    if (i === from || !allowed(i)) return;
     const dx = d.x - start.x;
     const dy = d.y - start.y;
     const gap = Math.hypot(dx, dy);
@@ -114,4 +115,105 @@ export function ringAt(g, dot, radius, width) {
   g.strokeStyle = cssVar('--ink');
   g.lineWidth = width;
   g.stroke();
+}
+
+// ---- view C (epic G4, drawn for H8's clustering) ----
+// A computer-made group is drawn as a grey dashed outline with a count,
+// never a name or a colour, so it reads as a suggestion to check, not a
+// finding. The outline goes round the inner 80% of the group's dots (one
+// stray dot does not stretch it), 8 px out.
+const CORE_SHARE = 0.8;
+const OUTLINE_PAD = 8;
+
+const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+
+// Convex hull, Andrew's monotone chain: the outline's corners in order.
+export function hull(points) {
+  const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  if (sorted.length < 3) return sorted;
+  const lower = [];
+  const upper = [];
+  for (const p of sorted) {
+    while (lower.length > 1 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  for (const p of sorted.reverse()) {
+    while (upper.length > 1 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  return lower.slice(0, -1).concat(upper.slice(0, -1));
+}
+
+// groups: [{ indexes: [dot index] }]. Returns one shape per group:
+// { centre: { x, y }, corners: [{ x, y }], count }.
+export function areaShapes(dots, groups) {
+  return groups.map(({ indexes }) => {
+    const mine = indexes.map((i) => dots[i]);
+    const middle = (k) => mine.map((p) => p[k]).sort((a, b) => a - b)[mine.length >> 1];
+    const centre = { x: middle('x'), y: middle('y') }; // the median: a stray dot does not pull it
+    const core = mine
+      .map((p) => [p, Math.hypot(p.x - centre.x, p.y - centre.y)])
+      .sort((a, b) => a[1] - b[1])
+      .slice(0, Math.max(1, Math.ceil(mine.length * CORE_SHARE)))
+      .map(([p]) => p);
+    const corners = hull(core).map((p) => {
+      const gap = Math.hypot(p.x - centre.x, p.y - centre.y) || 1;
+      return { x: p.x + ((p.x - centre.x) / gap) * OUTLINE_PAD, y: p.y + ((p.y - centre.y) / gap) * OUTLINE_PAD };
+    });
+    return { centre, corners, count: indexes.length };
+  });
+}
+
+// Is (x, y) inside the outline? Ray casting; a group of one or two dots
+// counts within OUTLINE_PAD of its centre.
+export function inside(shape, x, y) {
+  const { corners, centre } = shape;
+  if (corners.length < 3) return Math.hypot(x - centre.x, y - centre.y) <= OUTLINE_PAD * 2;
+  let crossings = false;
+  for (let i = 0, j = corners.length - 1; i < corners.length; j = i++) {
+    const a = corners[i];
+    const b = corners[j];
+    if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) crossings = !crossings;
+  }
+  return crossings;
+}
+
+// The first outline under (x, y), as an index into shapes, or -1. Smaller
+// outlines win where they overlap.
+export function areaAt(shapes, x, y) {
+  let best = -1;
+  shapes.forEach((shape, k) => {
+    if (inside(shape, x, y) && (best < 0 || shape.count < shapes[best].count)) best = k;
+  });
+  return best;
+}
+
+export function drawAreas(g, shapes, { chosen = -1 } = {}) {
+  const pencil = cssVar('--pencil');
+  const ink = cssVar('--ink');
+  const paper = cssVar('--paper');
+  g.save();
+  g.font = '600 12px Figtree, system-ui, sans-serif';
+  g.textAlign = 'center';
+  shapes.forEach((shape, k) => {
+    const { corners, centre, count } = shape;
+    g.setLineDash([5, 4]);
+    g.lineWidth = k === chosen ? 2 : 1.25;
+    g.strokeStyle = k === chosen ? ink : pencil;
+    g.beginPath();
+    if (corners.length >= 3) {
+      corners.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
+      g.closePath();
+    } else g.arc(centre.x, centre.y, OUTLINE_PAD * 2, 0, Math.PI * 2);
+    g.stroke();
+    const top = Math.min(...corners.map((p) => p.y), centre.y - OUTLINE_PAD * 2);
+    const label = String(count);
+    const width = g.measureText(label).width + 8;
+    g.setLineDash([]);
+    g.fillStyle = paper;
+    g.fillRect(centre.x - width / 2, top - 16, width, 15);
+    g.fillStyle = k === chosen ? ink : cssVar('--soft');
+    g.fillText(label, centre.x, top - 4);
+  });
+  g.restore();
 }

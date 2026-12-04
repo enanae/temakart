@@ -10,6 +10,8 @@ import { groupStudents, countByGroup, SMALL_GROUP } from '../../core/groups.js';
 import { shownHtml } from '../shownText.js';
 import { typicalWords, MIN_STUDENTS } from '../../core/keyness.js';
 import { openUses } from '../concordancePanel.js';
+import { mapOn } from '../../map/readingMap.js';
+import { renderGroupMaps } from '../../map/groupMaps.js';
 
 const SHOWN_WORDS = 40;
 const VIEWS = [['categories', 'Categories by group'], ['words', 'Typical words']];
@@ -128,7 +130,9 @@ function expectationBox(ws) {
 
 function viewSwitch(ws) {
   const view = ws.compareView ?? 'categories';
-  return `<div class="seg cmpView" role="group" aria-label="Show">${VIEWS.map(([id, label]) => `<button class="${view === id ? 'on' : ''}" data-view="${id}" data-focus="view-${id}" aria-pressed="${view === id}">${label}</button>`).join('')}</div>`;
+  // Epic G3: the Map view comes with the Whole map tool.
+  const views = mapOn(ws) ? [...VIEWS, ['map', 'Map']] : VIEWS;
+  return `<div class="seg cmpView" role="group" aria-label="Show">${views.map(([id, label]) => `<button class="${view === id ? 'on' : ''}" data-view="${id}" data-focus="view-${id}" aria-pressed="${view === id}">${label}</button>`).join('')}</div>`;
 }
 
 // Epic C2: the words most typical of one group, against all the others.
@@ -182,6 +186,14 @@ export function renderCompareTab(body, ws) {
   const intro = `<p class="small groupsNote"><b>Groups are shown from here on.</b> They stay hidden in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}.</p>`;
   if (!ws.hidden.length) {
     body.innerHTML = `${intro}<div class="empty"><p>This file has no group columns to compare. Choose them when you check the columns.</p></div>`;
+    return;
+  }
+  if (ws.compareView === 'map' && mapOn(ws)) {
+    const groups = groupStudents(ws.students(), ws.compareBy);
+    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws)}</div><div id="groupMapsBox"></div>`;
+    wireViews(body, ws);
+    for (const button of $$('[data-by]', body)) button.onclick = () => ws.compareOn(button.dataset.by.split('\n'), button.dataset.focus);
+    renderGroupMaps($('#groupMapsBox', body), ws, groups);
     return;
   }
   if (ws.compareView === 'words') {

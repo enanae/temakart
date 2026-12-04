@@ -1,0 +1,111 @@
+// Epic G4, view C: computer-made groups drawn on the whole map. This is the
+// drawing for H8's clustering (one way per job): H8 makes the groups and
+// puts this map on the Computer tools screen; this file only draws them and
+// lets the person open one. Every dot is drawn the same; each group is a
+// grey dashed outline with a count, never a name or a colour. Answers in no
+// group are counted and said. Opening a group lists its answers with
+// "Read these".
+//
+//   renderAreaMap(box, {
+//     layout,           { positions, kept } from MapLayouts.layoutFor
+//     groups,           [{ indexes: [answer index] }] from the clustering
+//     unit,             'answer' or 'paragraph'
+//     textHtml(i),      the text, with de-identification placeholders
+//     meta(i),          who and which question
+//     onRead(indexes),  the person chose "Read these"
+//   })
+import { $, $$, esc } from '../ui/dom.js';
+import { plural } from '../ui/plural.js';
+import { placeDots, prepare, drawDots, areaShapes, areaAt, drawAreas } from './mapCanvas.js';
+
+const PAD = 18;
+const LISTED = 30; // answers listed for an opened group; Read these takes all
+
+function groupButtons(shapes, unit, chosen) {
+  return shapes.map((shape, k) => `<li><button class="mapArea${k === chosen ? ' on' : ''}" data-area="${k}" data-focus="area-${k}" aria-pressed="${k === chosen}">
+    Outline ${k + 1} · ${plural(shape.count, unit)}</button></li>`).join('');
+}
+
+function openedHtml(options, shape, indexes) {
+  const shown = indexes.slice(0, LISTED);
+  const more = indexes.length > shown.length ? `<p class="small">And ${plural(indexes.length - shown.length, 'more')}; Read these takes all ${indexes.length}.</p>` : '';
+  return `<h3>Outline, ${plural(shape.count, options.unit)}</h3>
+    <p class="small">A computer suggestion: the embedding model finds these close. Read them and decide what, if anything, they share.</p>
+    <button class="btn go" id="areaRead" data-focus="areaRead">Read these</button>
+    <ol class="mapAreaList">${shown.map((i) => `<li><span class="t">${options.textHtml(i)}</span><span class="small">${esc(options.meta(i))}</span></li>`).join('')}</ol>${more}`;
+}
+
+export function renderAreaMap(box, options) {
+  const { layout, groups, unit } = options;
+  const inGroups = new Set(groups.flatMap((g) => g.indexes));
+  const outside = layout.positions.length / 2 - inGroups.size;
+  box.innerHTML = `<div class="areaMap">
+    <div class="mapMain">
+      <div class="mapBox"><canvas id="areaCanvas" tabindex="0" data-focus="areaCanvas"
+        aria-label="Map with ${plural(groups.length, 'computer-made outline')}. This is a picture: the outlines are also listed beside it. Arrow keys move between outlines, Enter opens one."></canvas></div>
+      <aside class="mapSide" id="areaSide" aria-live="polite"></aside>
+    </div>
+    <p class="small">${plural(groups.length, 'outline')}. ${outside ? `${plural(outside, unit)} in no outline.` : `Every ${unit} is in an outline.`} Outlines go round the inner 80% of each group’s dots and carry only a count: the computer does not name them.</p>
+  </div>`;
+  new AreaMap(box, options).start();
+}
+
+class AreaMap {
+  constructor(box, options) {
+    Object.assign(this, { box, options });
+    this.canvas = $('#areaCanvas', box);
+    this.chosen = -1;
+    this.shapes = [];
+  }
+
+  start() {
+    this.draw();
+    this.side();
+    this.canvas.onclick = (event) => {
+      const at = this.canvas.getBoundingClientRect();
+      const k = areaAt(this.shapes, event.clientX - at.left, event.clientY - at.top);
+      if (k >= 0) this.choose(k);
+    };
+    this.canvas.onkeydown = (event) => this.onKey(event);
+    this.resize = new ResizeObserver(() => (this.canvas.isConnected ? this.draw() : this.resize.disconnect()));
+    this.resize.observe(this.canvas);
+  }
+
+  draw() {
+    const { g, width, height } = prepare(this.canvas);
+    const dots = placeDots(this.options.layout.positions, width, height, PAD);
+    this.shapes = areaShapes(dots, this.options.groups);
+    drawDots(g, dots, () => ({ kind: 'read' }), { radius: 2 });
+    drawAreas(g, this.shapes, { chosen: this.chosen });
+  }
+
+  side() {
+    const side = $('#areaSide', this.box);
+    const k = this.chosen;
+    side.innerHTML = k < 0
+      ? `<p class="small">Choose an outline on the map or here to read what it holds.</p><ol class="mapAreaButtons">${groupButtons(this.shapes, this.options.unit, k)}</ol>`
+      : `${openedHtml(this.options, this.shapes[k], this.options.groups[k].indexes)}<ol class="mapAreaButtons">${groupButtons(this.shapes, this.options.unit, k)}</ol>`;
+    for (const b of $$('[data-area]', side)) b.onclick = () => this.choose(Number(b.dataset.area), { focusMap: false });
+    $('#areaRead', side)?.addEventListener('click', () => this.options.onRead(this.options.groups[k].indexes));
+  }
+
+  choose(k, { focusMap = true } = {}) {
+    this.chosen = k;
+    this.draw();
+    this.side();
+    if (focusMap) this.canvas.focus({ preventScroll: true });
+  }
+
+  onKey(event) {
+    const n = this.shapes.length;
+    if (!n) return;
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (step) {
+      event.preventDefault();
+      this.choose(this.chosen < 0 ? 0 : (this.chosen + step + n) % n);
+    } else if (event.key === 'Enter' && this.chosen >= 0) {
+      event.preventDefault();
+      $('#areaRead', this.box)?.focus();
+    }
+  }
+}
