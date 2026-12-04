@@ -60,16 +60,17 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 page.on('pageerror', (e) => console.error('page error:', e.message));
 
-// Opens the made-up interviews, choosing the first way of helping if asked.
+// Opens the made-up interviews, choosing a method if asked.
 async function openTestFile({ tickRemember, again = false }) {
   await page.click(again ? '[data-open]' : '#tryTest');
   await page.waitForSelector('#go');
   if (tickRemember) await page.check('#remember');
   else await page.waitForFunction(() => document.querySelector('#remember')?.checked, null, { timeout: 5000 });
   await page.click('#go');
-  // Asked once per file: when should the computer help? Only the first time.
-  if (await page.locator('.helpChoice').isVisible({ timeout: 1500 }).catch(() => false)) {
-    await page.click('.opt[data-help="while"] h2');
+  // Asked once per file: which method? Only the first time. Qualitative
+  // content analysis has the computer help while reading.
+  if (await page.locator('.methodChoice').isVisible({ timeout: 1500 }).catch(() => false)) {
+    await page.click('[data-method="qca"]');
     await page.click('#start');
   }
 }
