@@ -29,7 +29,7 @@ export const TOOLS = Object.freeze([
   { id: 'compare', note: 'Codes and categories by faculty and year, shown only here.', name: 'Compare groups', built: true },
   { id: 'frameworkMatrix', name: 'Framework matrix', built: false },
   { id: 'intercoder', name: 'Intercoder reliability', built: false },
-  { id: 'newCodesCurve', name: 'New-codes curve', built: false },
+  { id: 'newCodesCurve', note: 'New codes per 20 answers coded: evidence for a saturation argument, never a verdict.', name: 'New-codes curve', built: true },
   { id: 'groupsHidden', name: 'Groups hidden while coding', built: true },
   { id: 'report', name: 'Report', built: false },
   { id: 'auditTrail', name: 'Audit trail', built: true },

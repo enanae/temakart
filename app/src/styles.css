@@ -558,3 +558,14 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .ask input{flex:none;width:18px;height:18px;margin-top:3px;accent-color:var(--ink)}
 .ask > span{display:grid;gap:2px}
 .askResult{max-width:760px;position:static}
+
+/* Epic E1: the Saturation step */
+.satStep{display:grid;gap:12px;max-width:760px}
+.satChart{display:block;max-width:100%;height:auto}
+.satBar{fill:var(--dblue)}.satBar.partial{fill:color-mix(in srgb,var(--dblue) 40%,white)}
+.satBase{stroke:var(--ink);stroke-width:1}
+.satCount{font:600 13px "Figtree",system-ui,sans-serif;fill:var(--ink)}
+.satAxis{font:12px "Figtree",system-ui,sans-serif;fill:var(--soft)}
+.satTable table{width:100%;border-collapse:collapse;font-size:14px}
+.satTable th,.satTable td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line)}
+.satTable td:nth-child(2){text-align:right;white-space:nowrap}

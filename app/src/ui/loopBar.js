@@ -7,6 +7,7 @@ import { LOOP, EVIDENCE } from '../core/methods.js';
 import { loopOf } from '../core/route.js';
 import { changesSince, coverageOf } from '../core/rounds.js';
 import { answersFromUnits } from '../core/answers.js';
+import { newInLast } from '../core/saturation.js';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const listed = (steps) => (steps.length === 1 ? `Step ${steps[0]} repeats` : `Steps ${steps.slice(0, -1).join(', ')} and ${steps.at(-1)} repeat`);
@@ -27,6 +28,14 @@ function changesLine(project) {
   return parts.length ? `Since round ${last.n}: ${parts.join(', ')}.` : `Nothing has changed since round ${last.n}.`;
 }
 
+// The new codes in the last step of the curve, with the whole curve in
+// the Saturation step (epic E1).
+function curveLine(project) {
+  const { answers, codes } = newInLast(project);
+  if (!answers) return 'The new-codes curve fills in as you code.';
+  return `New codes in the last ${plural(answers, 'answer', 'answers')} coded: ${codes}. The whole curve is in the Saturation step.`;
+}
+
 // The evidence for the stopping rule, as plain sentences.
 export function evidenceLines(project, loop, answerIds) {
   const lines = [];
@@ -35,7 +44,7 @@ export function evidenceLines(project, loop, answerIds) {
     lines.push(`${coded} of ${of} answers have a code.`);
   }
   if (loop.evidence === EVIDENCE.AGREEMENT) lines.push('The agreement figure comes with two coders, in a later update.');
-  if (loop.evidence === EVIDENCE.CURVE) lines.push('The new-codes curve comes in a later update.');
+  if (loop.evidence === EVIDENCE.CURVE) lines.push(curveLine(project));
   lines.push(changesLine(project));
   return lines;
 }
