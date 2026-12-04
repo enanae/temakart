@@ -136,7 +136,7 @@ export class CodingWorkspace {
         <span class="viewSlot" id="viewSlot"></span>
         <span class="progress" id="progress"></span>
         ${projectButtonsHtml()}
-        <button class="btn small go back" id="newFile">Load another file</button>
+        <button class="btn small back" id="newFile">Load another file</button>
       </div>
       <p class="small deidReminder" id="deidReminder" hidden></p>
       <div class="projectPanels">${projectPanelsHtml(this.project)}</div>
@@ -168,7 +168,9 @@ export class CodingWorkspace {
     refreshWordsToCheck(this);
     this.routeNav.follow(this.container, this.tab);
     this.loopBar.draw();
-    $('#progress', this.container).textContent = `${this.project.readAnswers.size.toLocaleString('en-GB')} of ${this.answers.length.toLocaleString('en-GB')} read`;
+    const progress = $('#progress', this.container);
+    progress.hidden = this.tab !== 'code'; // one count, on the coding step only
+    progress.textContent = `${this.project.readAnswers.size.toLocaleString('en-GB')} of ${this.answers.length.toLocaleString('en-GB')} answers read`;
     document.onkeydown = null; // each tab sets its own keys
     $('#viewSlot', this.container).innerHTML = ''; // reading steps put the List or Map switch here (epic G2)
     const body = $('#tabBody', this.container);

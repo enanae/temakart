@@ -63,9 +63,10 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .btn.away::before{background:var(--red)}
 .btn.away.final::before{background:var(--ink)}
 .btn.show.on,.btn.show[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.go.on,.btn.go[aria-expanded="true"]{box-shadow:inset 0 0 0 2px #fff}
 .btn.small{min-height:36px;padding:0 12px;font-size:14px}
 .answer .btn.small{justify-self:start}
-.btn:disabled{opacity:.4;cursor:default}
+.btn:disabled{background:var(--panel);border-color:var(--line);color:var(--pencil);cursor:default}
 .btn:hover:not(:disabled){filter:brightness(.96)}
 .field{min-height:44px;padding:0 12px;font-size:16px;border:1px solid #c9cacc;border-radius:var(--r);background:var(--paper)}
 :is(.btn,.routeStep,.field,.card,.chip,.drop):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -162,7 +163,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .mthGroup h2 .small{font-weight:400}
 .mthOther{display:flex;flex-wrap:wrap;gap:10px}
 .mth{display:grid;gap:2px;text-align:left;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}
-.mth.on{border:2px solid var(--ink);padding:9px 13px}
+.mth.on{border-color:var(--ink);box-shadow:inset 6px 0 0 var(--green);background:color-mix(in srgb,var(--green) 12%,white)}
 .mth:hover{border-color:var(--ink)}
 .mthDetail{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:24px;display:grid;gap:16px;position:sticky;top:12px}
 .mthDetail h2{margin:0;font-size:24px}
@@ -267,6 +268,9 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 /* Epic B2: words still to check while reading, and Hide this detail. */
 .toCheck{text-decoration:underline dotted var(--soft);text-decoration-thickness:2px;text-underline-offset:3px}
 @media (pointer:coarse){.deidRow .btn,.deidAdd .btn,.deidStep .btn,.selectionBar .btn{min-height:44px}}
+.loopFolded summary{cursor:pointer;width:max-content;min-width:24px;list-style:none}
+.loopFolded summary::-webkit-details-marker{display:none}
+.loopFolded[open] summary{margin-bottom:4px}
 /* Round 4 pilot: every small button and route step is 44 px on touch. */
 @media (pointer:coarse){.btn.small{min-height:44px}.routeStep{min-height:44px}}
 /* The form for a new code stays in view at the bottom of the answer. */
@@ -309,6 +313,8 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .meta{font:600 14px/1.4 "Figtree",system-ui,sans-serif;color:var(--soft)}
 .question{margin:0;font-size:14px;color:var(--soft);font-style:italic}
 .quote{font-size:18px;line-height:1.6;margin:0}
+.quote:focus{outline:none}
+.quote:focus-visible{outline:2px solid color-mix(in srgb,var(--dblue) 40%,white);outline-offset:6px;border-radius:4px}
 .interview{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px;max-height:360px;overflow:auto}
 .interview p{margin:0;font-size:15px;color:var(--soft)}
 .interview p.here{color:var(--ink);font-weight:600}
@@ -326,7 +332,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .answerTools{display:flex;gap:8px;flex-wrap:wrap}
 .toSimilar{display:none}
 .btn kbd{margin-left:6px;background:transparent;color:inherit;border-color:currentColor;opacity:.7}
-@media (hover:none),(max-width:600px){.keyHint,.keyLine{display:none}}
+@media (hover:none),(pointer:coarse),(max-width:600px){.keyHint,.keyLine,.btn kbd{display:none}}
 .notice{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;margin-bottom:16px;border:1px solid var(--ink);border-radius:var(--r)}
 .themeHead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
 .pickerRow{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:start;justify-content:space-between;margin-bottom:16px}
@@ -363,7 +369,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 
 /* read and code (after I have coded) */
 .read2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
-.prompt{display:inline-block;font:600 13px/1.4 "Figtree",system-ui,sans-serif;border:1px solid var(--ink);border-radius:8px;padding:2px 8px}
+.prompt{display:inline-block;font:600 13px/1.4 "Figtree",system-ui,sans-serif;color:var(--soft)}
 .other{border-top:1px solid var(--line);padding-top:12px}
 .other p{margin:4px 0 0;color:var(--soft);font-size:15px}
 button.code{cursor:pointer;color:var(--ink)}

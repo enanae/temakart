@@ -80,7 +80,7 @@ export class Workspace {
         <span class="viewSlot" id="viewSlot"></span>
         <span class="progress" id="progress"></span>
         ${projectButtonsHtml()}
-        <button class="btn small go back" id="newFile">Load another file</button>
+        <button class="btn small back" id="newFile">Load another file</button>
       </div>
       <p class="small deidReminder" id="deidReminder" hidden></p>
       <div class="projectPanels">${projectPanelsHtml(this.project)}</div>
@@ -113,9 +113,9 @@ export class Workspace {
     refreshWordsToCheck(this);
     this.routeNav.follow(this.container, this.tab);
     this.loopBar.draw();
-    const read = this.read.size.toLocaleString('en-GB');
-    const withoutTheme = (this.corpus.size - this.themedCount()).toLocaleString('en-GB');
-    $('#progress', this.container).textContent = `${read} of ${this.corpus.size.toLocaleString('en-GB')} paragraphs read · ${withoutTheme} without a theme`;
+    const progress = $('#progress', this.container);
+    progress.hidden = this.tab !== 'read'; // one count, on the reading step only
+    progress.textContent = `${this.read.size.toLocaleString('en-GB')} of ${this.corpus.size.toLocaleString('en-GB')} paragraphs read`;
     document.onkeydown = null; // each tab sets its own keys
     $('#viewSlot', this.container).innerHTML = ''; // reading steps put the List or Map switch here (epic G2)
     const body = $('#tabBody', this.container);

@@ -219,7 +219,7 @@ try {
   check((await page.locator('.grow .list .card').count()) === 4, 'a no can be changed to yes');
   await page.locator('[data-takeout]').last().click();
   check((await page.locator('.grow .list .card').count()) === 3, 'a confirmed answer can be taken out');
-  check((await page.textContent('#progress')).includes('without a theme'), 'progress shows answers without a theme');
+  check((await page.textContent('#progress')).includes('paragraphs read'), 'progress shows one count, in paragraphs');
 
   await page.fill('#codebookName', 'Workload');
   await page.click('#codebookTheme button');

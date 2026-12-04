@@ -91,8 +91,8 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
       </div>
       ${rememberChoiceHtml()}
       <div class="nav">
-        <button class="btn go back" id="back">← Another file</button>
-        ${onTable ? '<button class="btn go back" id="toTable">← Back to the table check</button>' : ''}
+        <button class="btn back" id="back">← Another file</button>
+        ${onTable ? '<button class="btn back" id="toTable">← Back to the table check</button>' : ''}
         <button class="btn go" id="go">Read the answers</button>
       </div>
     </section>`;

@@ -18,7 +18,7 @@ const BRING_IN = `<label class="btn small make fileBtn">Bring in a codebook
 // holds and saves it to the person's downloads.
 function shareButton(ws) {
   const open = ws.bookPanel === 'share';
-  return `<button class="btn small show${open ? ' on' : ''}" id="shareBook" data-focus="panel-share" aria-expanded="${open}">Share the codebook</button>`;
+  return `<button class="btn small go${open ? ' on' : ''}" id="shareBook" data-focus="panel-share" aria-expanded="${open}">Share the codebook</button>`;
 }
 
 function sharePanel(ws) {
@@ -77,13 +77,12 @@ function codeList(ws, shown) {
     .sort((a, b) => b.students - a.students || a.code.localeCompare(b.code));
   const rows = counts.map(({ code, students: n }) => {
     const on = code === shown;
-    const state = isDefined(ws, code) ? 'defined' : 'no definition yet';
     return `<button class="bookRow${on ? ' on' : ''}" data-book="${esc(code)}" data-focus="book-${esc(code)}" aria-pressed="${on}">
-      <b>${esc(code)}</b><span class="small">${plural(n, 'student')} · ${state}</span></button>`;
+      <b>${esc(code)}</b><span class="small">${plural(n, 'student')}</span></button>`;
   }).join('');
   const undefinedCount = counts.filter(({ code }) => !isDefined(ws, code)).length;
-  const note = undefinedCount ? `${plural(undefinedCount, 'code')} without a definition. Defining them helps before you hand the codebook to a second coder.` : 'Every code has a definition.';
-  return `<div class="bookList"><h2>${plural(counts.length, 'code')}</h2>${rows}<p class="small">${note}</p></div>`;
+  const note = undefinedCount ? `${plural(undefinedCount, 'code')} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. Defining them helps before you hand the codebook to a second coder.` : 'Every code has a definition.';
+  return `<div class="bookList"><h2>${plural(counts.length, 'code')}</h2><p class="small" id="bookNote">${note}</p>${rows}</div>`;
 }
 
 function answerLine(ws, id) {
