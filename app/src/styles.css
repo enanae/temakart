@@ -567,8 +567,9 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (max-width:600px){.workInfo{order:1;border-top:0;margin:0;padding:0 0 10px;gap:8px}.projectPanels{order:1}}
 
 /* Epic E1: the Saturation step */
-.satStep{display:grid;gap:12px;max-width:760px}
+.satStep{display:grid;gap:12px;max-width:760px}.satStep h2,.satStep p{margin:0}
 .satChart{display:block;max-width:100%;height:auto}
+.satHit{fill:transparent}.satStepHit{cursor:pointer;outline:none}.satStepHit:hover .satHit{fill:var(--panel)}.satStepHit.on .satHit{fill:color-mix(in srgb,var(--lblue) 30%,white)}.satStepHit:focus-visible .satHit{stroke:var(--ink);stroke-width:2}
 .satBar{fill:var(--dblue)}.satBar.partial{fill:color-mix(in srgb,var(--dblue) 40%,white)}
 .satBase{stroke:var(--ink);stroke-width:1}
 .satCount{font:600 13px "Figtree",system-ui,sans-serif;fill:var(--ink)}
