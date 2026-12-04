@@ -7,24 +7,25 @@
 // tool on. Adding a method or a tool is a change to this file only.
 
 // built: false for tools from later epics. They stay in the table so the
-// profiles are complete, but the app shows only built tools.
+// profiles are complete, but the app shows only built tools. note: one line
+// for the Method panel.
 export const TOOLS = Object.freeze([
-  { id: 'preconceptions', name: 'Your preconceptions', built: true },
+  { id: 'preconceptions', note: 'Write what you expect before reading (bracketing).', name: 'Your preconceptions', built: true },
   { id: 'familiarisation', name: 'Familiarisation', built: false },
-  { id: 'readCode', name: 'Read and code', built: true },
-  { id: 'similar', name: 'Similar answers while reading', built: true },
-  { id: 'growTheme', name: 'Grow a theme', built: true },
-  { id: 'codeCards', name: 'Codebook', built: true },
-  { id: 'memos', name: 'Memos', built: true },
+  { id: 'readCode', note: 'Read whole answers and code them in your own words.', name: 'Read and code', built: true },
+  { id: 'similar', note: 'Similar answers shown beside the answer you read.', name: 'Similar answers while reading', built: true },
+  { id: 'growTheme', note: 'The computer suggests answers for a theme; you say yes or no.', name: 'Grow a theme', built: true },
+  { id: 'codeCards', note: 'A definition, an example and a coding rule for each code.', name: 'Codebook', built: true },
+  { id: 'memos', note: 'Dated notes on codes, categories, answers and the project.', name: 'Memos', built: true },
   { id: 'wordLenses', name: 'Word lenses', built: false },
-  { id: 'categories', name: 'Codes to categories', built: true },
-  { id: 'separates', name: 'What separates them', built: true },
+  { id: 'categories', note: 'Group codes into categories.', name: 'Codes to categories', built: true },
+  { id: 'separates', note: 'Write how each category differs from the others.', name: 'What separates them', built: true },
   { id: 'relate', name: 'Relate categories', built: false },
-  { id: 'outcomeSpace', name: 'Outcome space', built: true },
-  { id: 'negativeCases', name: 'Negative cases', built: true },
-  { id: 'outliers', name: 'Outliers', built: true },
+  { id: 'outcomeSpace', note: 'A map of how the categories relate.', name: 'Outcome space', built: true },
+  { id: 'negativeCases', note: 'The computer shows answers a code may have missed or may not fit.', name: 'Negative cases', built: true },
+  { id: 'outliers', note: 'Answers unlike any other, to read on purpose.', name: 'Outliers', built: true },
   { id: 'noCodeFits', name: 'Answers no code fits', built: false },
-  { id: 'compare', name: 'Compare groups', built: true },
+  { id: 'compare', note: 'Codes and categories by faculty and year, shown only here.', name: 'Compare groups', built: true },
   { id: 'frameworkMatrix', name: 'Framework matrix', built: false },
   { id: 'intercoder', name: 'Intercoder reliability', built: false },
   { id: 'newCodesCurve', name: 'New-codes curve', built: false },

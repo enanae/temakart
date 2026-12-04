@@ -45,7 +45,7 @@ test('choosing a method sets the help and writes both in the audit trail', async
   const project = new Project();
   project.chooseMethod({ id: 'ta', kind: 'reflexive', called: 'themes', help: 'after', label: 'Thematic analysis, Reflexive (Braun and Clarke)' }, 'I expect cooperation');
   assert.equal(project.help, 'after');
-  assert.deepEqual(project.method, { id: 'ta', kind: 'reflexive', called: 'themes' });
+  assert.deepEqual(project.method, { id: 'ta', kind: 'reflexive', called: 'themes', tools: {}, added: [] });
   const lines = project.history.newestFirst().map((e) => e.text).reverse();
   assert.deepEqual(lines, ['Chose the method: Thematic analysis, Reflexive (Braun and Clarke); groups of codes are called themes', 'Chose when the computer helps: After I have coded', 'Wrote down my preconceptions']);
 });

@@ -1,13 +1,14 @@
 // The part of the working screen's top bar that belongs to the project, in
-// both screens: the method, memos, and the project history as a plain
-// list. How the computer helps is changed on the method screen.
+// both screens: the Method panel, memos, and the project history as a
+// plain list. How the computer helps is changed on the method screen.
 import { $, $$, esc } from './dom.js';
 import { memoBlockHtml, memoWhen, wireMemoBlocks } from './memoBlock.js';
+import { methodPanelHtml, wireMethodPanel } from './methodPanel.js';
 
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export function projectButtonsHtml() {
-  return `<button class="btn small go" id="methodButton" data-focus="methodButton">Method</button>
+  return `<button class="btn small go" id="methodButton" data-focus="methodButton" aria-expanded="false" aria-controls="projectMethod">Method</button>
     <button class="btn small show" id="memosToggle" data-focus="memosToggle" aria-expanded="false" aria-controls="projectMemos">Memos</button>
     <button class="btn small show" id="historyToggle" data-focus="historyToggle" aria-expanded="false" aria-controls="projectHistory">Audit trail</button>`;
 }
@@ -20,6 +21,7 @@ export function projectPanelsHtml(project) {
       <button class="btn small go" id="methodNoteYes">Choose a method</button><button class="btn small" id="methodNoteNo">Not now</button></div>`
     : '';
   return `<div class="panelStack">${note}
+    <section class="projectHistory" id="projectMethod" hidden aria-label="Method"></section>
     <section class="projectHistory" id="projectMemos" hidden aria-label="Memos"></section>
     <section class="projectHistory" id="projectHistory" hidden aria-label="Audit trail"></section></div>`;
 }
@@ -57,24 +59,44 @@ function memosHtml(project, writing, target) {
 // memoTarget(about) -> { label, open }: optional, see plainTarget.
 // onChange(): the project changed (a memo, the method note), so the
 // workspace saves it.
-// onChooseMethod(): opens the method screen.
-export function wireProjectBar(container, { project, onChooseMethod, memoTarget = null, onChange = () => {} }) {
+// method: { choose(), switchTool(id, on, focusKey), addSteps(methodId,
+// kindId, focusKey) }. choose opens the method screen; the other two change
+// the route, so the workspace is drawn again and opens this panel anew.
+export function wireProjectBar(container, { project, method, memoTarget = null, onChange = () => {} }) {
   const target = memoTarget ?? ((about) => plainTarget(project, about));
   const historyBox = $('#projectHistory', container);
   const historyButton = $('#historyToggle', container);
   const memosBox = $('#projectMemos', container);
   const memosButton = $('#memosToggle', container);
+  const methodBox = $('#projectMethod', container);
+  const methodButton = $('#methodButton', container);
   let writing = null;
+  let adding = false;
 
-  $('#methodButton', container).onclick = onChooseMethod;
+  const showMethod = (focusKey = null) => {
+    methodBox.innerHTML = methodPanelHtml(project, adding);
+    wireMethodPanel(methodBox, {
+      choose: method.choose,
+      switchTool: (id, on) => method.switchTool(id, on, `switch-${id}`),
+      addSteps: (methodId, kindId) => { adding = false; method.addSteps(methodId, kindId, 'addSteps'); },
+    }, {
+      toggleAdding: () => { adding = !adding; showMethod(adding ? 'addMethod' : 'addSteps'); },
+    });
+    if (focusKey) methodBox.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`)?.focus();
+  };
+  methodButton.onclick = () => {
+    methodBox.hidden = !methodBox.hidden;
+    methodButton.setAttribute('aria-expanded', String(!methodBox.hidden));
+    if (!methodBox.hidden) showMethod('changeMethod');
+  };
   const note = $('#methodNote', container);
   if (note) {
-    $('#methodNoteYes', note).onclick = onChooseMethod;
+    $('#methodNoteYes', note).onclick = method.choose;
     $('#methodNoteNo', note).onclick = () => {
       project.notNowMethod();
       onChange();
       note.remove();
-      $('#methodButton', container).focus();
+      methodButton.focus();
     };
   }
 
@@ -112,7 +134,9 @@ export function wireProjectBar(container, { project, onChooseMethod, memoTarget 
 
   // Closes the panels; focus goes back to the button that opened one.
   const close = ({ focus = false } = {}) => {
-    const opener = !memosBox.hidden ? memosButton : !historyBox.hidden ? historyButton : null;
+    const opener = !methodBox.hidden ? methodButton : !memosBox.hidden ? memosButton : !historyBox.hidden ? historyButton : null;
+    methodBox.hidden = true;
+    methodButton.setAttribute('aria-expanded', 'false');
     memosBox.hidden = true;
     memosButton.setAttribute('aria-expanded', 'false');
     historyBox.hidden = true;
@@ -125,11 +149,15 @@ export function wireProjectBar(container, { project, onChooseMethod, memoTarget 
   }, true);
   // refresh: keeps an open history list up to date after a change.
   // close: for a change of tab, so a panel never covers the new tab.
-  const buttons = { memos: memosButton, history: historyButton };
-  const boxes = { memos: memosBox, history: historyBox };
+  const buttons = { method: methodButton, memos: memosButton, history: historyButton };
+  const boxes = { method: methodBox, memos: memosBox, history: historyBox };
   return {
     // open('memos'): opens a panel if it is closed, for a step of the route.
-    open: (panel) => { if (boxes[panel].hidden) buttons[panel].click(); },
+    // focusKey: where focus goes in the Method panel.
+    open: (panel, focusKey = null) => {
+      if (boxes[panel].hidden) buttons[panel].click();
+      if (panel === 'method' && focusKey) showMethod(focusKey);
+    },
     refresh: () => {
       if (!historyBox.hidden) showHistory();
       if (!memosBox.hidden && !memosBox.contains(document.activeElement)) showMemos();

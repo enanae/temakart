@@ -211,6 +211,19 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .projectHistory{border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:20px;display:grid;gap:8px}
 .projectHistory p{margin:0}
 .projectHistory ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;max-height:320px;overflow:auto}
+.projectHistory h3{margin:8px 0 0;font-size:16px}
+.projectHistory .nav{display:flex;flex-wrap:wrap;gap:8px}
+.addSteps{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.addSteps .field{min-height:44px;max-width:100%}
+.projectHistory .toolSwitches{max-height:none;gap:10px}
+.toolSwitches li{display:grid;gap:2px}
+.toolSwitch{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.toolSwitch .track{flex:none;width:40px;height:24px;border-radius:12px;background:var(--line);border:1px solid var(--pencil);position:relative;transition:background .15s}
+.toolSwitch .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--paper);border:1px solid var(--pencil);transition:left .15s}
+.toolSwitch[aria-checked="true"] .track{background:var(--dblue);border-color:var(--dblue)}
+.toolSwitch[aria-checked="true"] .knob{left:18px;border-color:var(--dblue)}
+.toolSwitch:focus-visible{outline:3px solid var(--dblue);outline-offset:3px;border-radius:6px}
+.toolSwitches .why{display:block}
 .projectHistory .why{display:block}
 .route{order:1;flex:1 1 100%;min-width:0;overflow-x:auto;padding:2px 2px 12px}
 .route ol{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}

@@ -59,7 +59,7 @@ export class Project {
   // groups of codes are called. Also sets the help.
   chooseMethod({ id, kind, called, help, label }, expectationText = '') {
     const first = this.method === null;
-    this.method = { id, kind, called };
+    this.method = { id, kind, called, tools: {}, added: [] };
     this.methodNoteSeen = true;
     this.step = null; // the new route starts at its first step
     this.history.add(`${first ? 'Chose' : 'Changed'} the method: ${label}; groups of codes are called ${called}`);
@@ -67,6 +67,27 @@ export class Project {
     else if (help !== this.help) this.history.add(`Switched when the computer helps to: ${HELP_NAMES[help]}`);
     this.help = help;
     this.notePreconceptions(expectationText);
+  }
+
+  // Epic H5: a tool switched on or off in the Method panel. reason: why the
+  // method's authors leave it out, when they do; the audit trail keeps it
+  // as a note, and nothing is blocked. "Similar answers while reading" is
+  // how the computer helps.
+  switchTool(tool, on, { name, reason = null }) {
+    if (tool === 'similar') {
+      this.help = on ? HELP.WHILE : HELP.AFTER;
+      this.history.add(`Switched when the computer helps to: ${HELP_NAMES[this.help]}`, reason && on ? { note: `The method's authors leave this out: ${reason}` } : {});
+      return;
+    }
+    this.method.tools = { ...this.method.tools, [tool]: on };
+    this.history.add(`Switched ${on ? 'on' : 'off'} ${name}${on ? '' : '; what was made with it is kept'}`, reason && on ? { note: `The method's authors leave this out: ${reason}` } : {});
+  }
+
+  // Epic H5: the steps of another method join the route; names follow the
+  // first method.
+  addSteps(methodId, kindId, label) {
+    this.method.added = [...(this.method.added ?? []), [methodId, kindId]];
+    this.history.add(`Added the steps of ${label}`);
   }
 
   // Returns whether anything changed.

@@ -34,10 +34,10 @@ const FOCUS_FALLBACK = {
 
 export class Workspace {
   // route: { steps, step, onOpenStep, onStepChange }, see ui/routeBar.js.
-  constructor(container, { corpus, session, key, fileName, shown, onNewFile, onChooseMethod, route }) {
+  constructor(container, { corpus, session, key, fileName, shown, onNewFile, method, route }) {
     this.container = container;
     this.project = session.project;
-    this.onChooseMethod = onChooseMethod;
+    this.method = method; // see wireProjectBar
     this.routeNav = new RouteNav({ ...route, screen: SCREENS.READING });
     this.corpus = corpus;
     this.themes = session.themes;
@@ -81,7 +81,7 @@ export class Workspace {
     </section>`;
     this.routeNav.wire(this.container, this);
     $('#newFile', this.container).onclick = this.onNewFile;
-    this.projectBar = wireProjectBar(this.container, { project: this.project, onChooseMethod: this.onChooseMethod, onChange: () => this.changed() });
+    this.projectBar = wireProjectBar(this.container, { project: this.project, method: this.method, onChange: () => this.changed() });
     this.render();
   }
 

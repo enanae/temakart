@@ -41,25 +41,59 @@ const LEGACY = {
 export const HOME_TOOLS = Object.keys(HOMES);
 export const homeOf = (tool) => HOMES[tool] ?? null;
 
-// A tool the method has on at the start but names in no step gets a step
-// of its own, before the last one (the report). Similar answers while
-// reading go with how the computer helps.
-function withToolsSwitchedOn(steps, preset, help) {
+// The kind's steps, then the steps of each method added in the Method
+// panel (epic H5) whose tools are not in the route yet, all before the
+// last step (the report). Names follow the first method.
+function joinedSteps(method) {
+  const steps = presetFor(method.id, method.kind).steps;
   const named = new Set(steps.map(([, tool]) => tool));
-  const on = (id) => (id === 'similar' ? help === HELP.WHILE : preset.tools[id].state === TOOL_STATE.ON);
+  const added = [];
+  for (const [id, kind] of method.added ?? []) {
+    for (const [label, tool] of presetFor(id, kind).steps.slice(0, -1)) {
+      if (named.has(tool)) continue;
+      named.add(tool);
+      added.push([label, tool]);
+    }
+  }
+  return [...steps.slice(0, -1), ...added, ...steps.slice(-1)];
+}
+
+// Whether a tool is switched on: as the person set it in the Method panel,
+// else as the method starts it (on, or named in a step). Similar answers
+// while reading go with how the computer helps.
+export function toolOn(project, tool, steps = joinedSteps(project.method)) {
+  if (tool === 'similar') return project.help === HELP.WHILE;
+  const set = project.method.tools?.[tool];
+  if (set !== undefined) return set;
+  const preset = presetFor(project.method.id, project.method.kind);
+  return preset.tools[tool].state === TOOL_STATE.ON || steps.some(([, t]) => t === tool);
+}
+
+// Switched-off tools leave the route; a tool switched on but named in no
+// step gets a step of its own, before the report.
+function methodSteps(project) {
+  const joined = joinedSteps(project.method);
+  const on = (tool) => tool === 'report' || toolOn(project, tool, joined);
+  const named = new Set(joined.map(([, tool]) => tool));
   const extra = TOOLS.filter(({ id }) => !named.has(id) && homeOf(id)?.screen && on(id)).map(({ id, name }) => [name, id]);
-  return [...steps.slice(0, -1), ...extra, ...steps.slice(-1)];
+  const kept = joined.filter(([, tool]) => on(tool));
+  return [...kept.slice(0, -1), ...extra, ...kept.slice(-1)];
 }
 
 // The steps for a project: [{ label, tool, home }]. home is null for a
 // step whose tool is not built yet.
 export function routeOf(project) {
-  let steps = LEGACY[project.help];
-  if (project.method) {
-    const preset = presetFor(project.method.id, project.method.kind);
-    steps = withToolsSwitchedOn(preset.steps, preset, project.help);
-  }
+  const steps = project.method ? methodSteps(project) : LEGACY[project.help];
   return steps.map(([label, tool]) => ({ label, tool, home: homeOf(tool) }));
+}
+
+// The switches of the Method panel: every built tool that has a place in
+// the app, with its note and, when the method leaves it out, the reason.
+export function toolSwitches(project) {
+  const preset = presetFor(project.method.id, project.method.kind);
+  return TOOLS.filter(({ id }) => homeOf(id)).map(({ id, name, note }) => ({
+    id, name, note, on: toolOn(project, id), reason: preset.tools[id].state === TOOL_STATE.OFF ? preset.tools[id].reason : null,
+  }));
 }
 
 // The step to show for a saved place: a step number within the route, or
