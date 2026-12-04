@@ -140,6 +140,21 @@ try {
   { const trail = await page.textContent('#projectHistory'); check(/Whole map of [\d,]+ paragraphs laid out with UMAP/.test(trail), 'the audit trail has the map’s settings'); }
   await page.click('#historyToggle');
 
+  // View B (epic G3): one small map per group, as a view in Compare groups.
+  await page.click('[data-tool="compare"]');
+  await page.click('[data-view="map"]');
+  await page.waitForSelector('#groupMapCaption .mapCaption', { timeout: 60000 });
+  const groupMaps = await page.locator('.groupMap canvas').count();
+  check(groupMaps >= 2, `Compare groups shows one small map per group (${groupMaps})`);
+  const firstMap = page.locator('.groupMap canvas').first();
+  await firstMap.focus();
+  await page.keyboard.press('ArrowRight');
+  check((await page.textContent('#groupMapSide')).includes('in the file'), 'arrow keys pick an answer in a group map and show it beside the maps');
+  await shot('4c-group-maps');
+  await page.click('[data-view="categories"]');
+  await page.click('[data-tool="similar"]');
+  await page.waitForSelector('.read .quote');
+
   // Press in place: the move buttons do not move, whatever the answer's length.
   const stays = async (selector, presses) => {
     const ys = [];
@@ -392,6 +407,7 @@ try {
   check((await page.locator('.cmp th[scope="col"]').count()) === 4, 'compare by year shows three groups');
   await page.click('[data-focus="by-Both"]');
   check((await page.locator('.cmp th .few, .cmpBody .few').count()) >= 1, 'groups with few students read are marked, or one line says every group is small');
+  check((await page.locator('[data-view="map"]').count()) === 0, 'in phenomenography the group maps are one switch away, not shown');
   // Keywords (epic C2): keyness for one group against the others.
   await page.click('[data-view="words"]');
   await page.waitForSelector('.keyWords');

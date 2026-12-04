@@ -33,3 +33,23 @@
   .mapBox{height:min(62vh,460px)}
   .mapSide{height:300px}
 }
+/* View C: computer-made outlines (G4, drawn for H8's clustering). */
+.mapAreaButtons{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mapArea{width:100%;text-align:left;min-height:44px;padding:8px 12px;border:1px dashed var(--pencil);border-radius:var(--r);background:var(--paper);font:600 14px "Figtree",system-ui,sans-serif;cursor:pointer}
+.mapArea.on{border:2px dashed var(--ink)}
+.mapArea:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.mapAreaList{margin:0;padding-left:20px;display:grid;gap:8px}
+.mapAreaList li{display:grid;gap:2px}
+/* View B: one small map per group, in Compare groups (G3). All maps share
+   one size, so a dot sits in the same place in each. */
+.groupMaps{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);gap:20px;align-items:start}
+.groupMapGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.groupMap{margin:0;display:flex;flex-direction:column;gap:6px}
+.groupMap .few{order:3;margin:0}
+#groupMapCaption{margin-top:14px}
+.groupMap figcaption{font:600 14px/1.35 "Figtree",system-ui,sans-serif}
+.groupMap figcaption small{display:block;font-weight:400;color:var(--soft)}
+.groupMap canvas{display:block;width:100%;aspect-ratio:1;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);cursor:pointer}
+.groupMap canvas:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.groupMapSide{height:auto;max-height:520px;min-height:160px;position:sticky;top:12px}
+@media (max-width:860px){.groupMaps{grid-template-columns:minmax(0,1fr)}.groupMapSide{position:static}}
