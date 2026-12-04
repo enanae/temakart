@@ -2,6 +2,7 @@
 // steps that repeat, the round and the stopping rule, with the evidence
 // beside it; the person ends the loop, never the app. A method whose
 // authors describe moving back and forth gets a plain note instead.
+import { agreementOf } from '../core/coders.js';
 import { $, esc } from './dom.js';
 import { LOOP, EVIDENCE } from '../core/methods.js';
 import { loopOf } from '../core/route.js';
@@ -36,6 +37,15 @@ function curveLine(project) {
   return `New codes in the last ${plural(answers, 'answer', 'answers')} coded: ${codes}. The whole curve is in the Saturation step.`;
 }
 
+// Epic F4: alpha on the two independent codings, only when switched on.
+function agreementLine(project) {
+  const agreement = agreementOf(project);
+  if (!agreement) return 'Agreement shows here once your partner’s coding file is in, on the two-coder step.';
+  if (!project.coders.alphaOn) return 'Your partner’s coding is in. Switch on Krippendorff’s alpha on the two-coder step to see agreement here.';
+  const alpha = agreement.overall === null ? 'cannot be computed yet' : agreement.overall.toFixed(3);
+  return `Krippendorff’s alpha, all codes: ${alpha}, from ${plural(agreement.answers, 'answer', 'answers')} coded by both.`;
+}
+
 // The evidence for the stopping rule, as plain sentences.
 export function evidenceLines(project, loop, answerIds) {
   const lines = [];
@@ -43,7 +53,7 @@ export function evidenceLines(project, loop, answerIds) {
     const { coded, of } = coverageOf(project, answerIds);
     lines.push(`${coded} of ${of} answers have a code.`);
   }
-  if (loop.evidence === EVIDENCE.AGREEMENT) lines.push('The agreement figure comes with two coders, in a later update.');
+  if (loop.evidence === EVIDENCE.AGREEMENT) lines.push(agreementLine(project)); // epic F4
   if (loop.evidence === EVIDENCE.CURVE) lines.push(curveLine(project));
   lines.push(changesLine(project));
   return lines;

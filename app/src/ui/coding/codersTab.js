@@ -4,7 +4,7 @@
 // save a coding file, 3 bring in the partner's coding file and compare.
 import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
-import { lookedAt } from '../../core/coders.js';
+import { lookedAt, disagreements, agreementOf } from '../../core/coders.js';
 
 const coding = (ws) => ws.routeNav.nameOf(['readCode'], 'the coding step');
 const codebook = (ws) => ws.routeNav.nameOf(['codeCards'], 'the Codebook step');
@@ -37,9 +37,88 @@ function savePart(ws) {
     <p class="small">${seen ? '' : `Code a few answers in ${coding(ws)} first. `}On a computer that does not keep your work, such as a shared lab PC, the coding file is the only thing you need to keep: bring it back here next time.</p></li>`;
 }
 
-function comparePart() {
+const partnerName = (ws) => ws.project.coders.partner?.name || 'Your partner';
+const theirName = (ws) => (ws.project.coders.partner?.name ? `${ws.project.coders.partner.name}’s` : 'Your partner’s');
+const alphaText = (alpha) => (alpha === null ? '<span class="small">cannot be computed</span>' : alpha.toFixed(3));
+
+// F4: off by default; one line says what it measures.
+function alphaBlock(ws) {
+  const on = ws.project.coders.alphaOn;
+  const head = `<div class="alphaSwitch"><button class="toolSwitch" role="switch" aria-checked="${on}" id="alphaSwitch" data-focus="alphaSwitch" aria-describedby="alphaNote">
+      <span class="track" aria-hidden="true"><span class="knob"></span></span><b>Krippendorff’s alpha</b></button>
+    <span class="small" id="alphaNote">Agreement beyond chance, on the two codings as they were before you settled anything: 1 is full agreement, 0 is what chance would give. Krippendorff suggests at least 0.800, or 0.667 for tentative conclusions. Reflexive approaches do not use it.</span></div>`;
+  if (!on) return head;
+  const a = agreementOf(ws.project);
+  const rows = a.codes.map((c) => `<tr><th scope="row">${esc(c.code)}</th><td>${c.both}</td><td>${c.onlyMine}</td><td>${c.onlyTheirs}</td><td>${alphaText(c.alpha)}</td></tr>`).join('');
+  return `${head}<div class="satTable alphaTable"><table>
+    <thead><tr><th scope="col">Code</th><th scope="col">Both gave it</th><th scope="col">Only you</th><th scope="col">Only ${esc(partnerName(ws))}</th><th scope="col">Alpha</th></tr></thead>
+    <tbody>${rows}</tbody>
+    <tfoot><tr><th scope="row">All codes</th><td colspan="3" class="small">every answer and code counted once, ${plural(a.answers, 'answer')} coded by both</td><td>${alphaText(a.overall)}</td></tr></tfoot></table>
+    <p class="small">Alpha cannot be computed for a code neither of you used on these answers, or one you both gave every answer.</p></div>`;
+}
+
+function chips(ws, codes, shared, cardOf) {
+  if (!codes.length) return '<p class="small">No code</p>';
+  return `<ul class="walkCodes">${codes.map((code) => {
+    const both = shared.some((c) => c === code);
+    const definition = cardOf(code)?.definition;
+    return `<li><span class="codeChip${both ? ' both' : ''}">${esc(code)}</span>${both ? ' <span class="small">both</span>' : ''}${definition ? `<span class="small def">${esc(definition)}</span>` : ''}</li>`;
+  }).join('')}</ul>`;
+}
+
+const DONE_WORDS = { mine: 'kept your codes', theirs: 'took their codes', new: 'gave a new code' };
+
+function walker(ws, rows) {
+  const at = Math.min(ws.coderAt ?? 0, rows.length - 1);
+  const row = rows[at];
+  const i = ws.indexById.get(row.id);
+  const answer = i === undefined ? null : ws.answer(i);
+  const decided = ws.project.coders.decisions[row.id];
+  const settled = rows.filter((r) => ws.project.coders.decisions[r.id]).length;
+  const partnerCards = ws.project.coders.partner.cards;
+  const theirCard = (code) => partnerCards[Object.keys(partnerCards).find((k) => k.toLocaleLowerCase() === code.toLocaleLowerCase())];
+  const newField = ws.coderNew ? `<div class="walkNew"><label class="small label" for="settleCode">The new code</label>
+      <input class="field" id="settleCode" data-focus="settleCode" list="settleCodes" autocomplete="off" value="${esc(ws.coderNewDraft ?? '')}">
+      <datalist id="settleCodes">${ws.project.codeNames().map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+      <button class="btn small make" id="settleNewGo" data-focus="settleNewGo">Give this code</button><p class="formError" id="settleError" role="alert"></p></div>` : '';
+  return `<div class="coderWalk">
+    <p class="walkTop"><b>Answer ${at + 1} of ${rows.length} coded differently</b> · ${settled} settled${decided ? ` · <span class="done">This one: ${esc(decided.choice === 'new' ? `${DONE_WORDS.new} “${decided.codes.at(-1)}”` : DONE_WORDS[decided.choice])}</span>` : ''}</p>
+    <label class="cardField"><span>Why (optional, goes in the audit trail)</span>
+      <input class="field" id="settleReason" data-focus="settleReason" value="${esc(ws.coderReason ?? '')}" autocomplete="off"></label>
+    <div class="nav walkActs">
+      <button class="btn small decide" id="settleMine" data-focus="settleMine"><kbd>1</kbd> Keep mine</button>
+      <button class="btn small decide" id="settleTheirs" data-focus="settleTheirs"><kbd>2</kbd> Take theirs</button>
+      <button class="btn small show${ws.coderNew ? ' on' : ''}" id="settleNew" data-focus="settleNew" aria-expanded="${Boolean(ws.coderNew)}"><kbd>3</kbd> A new code</button>
+      <span class="walkMove"><button class="btn small back" id="walkPrev" data-focus="walkPrev"${at === 0 ? ' disabled' : ''}>Previous <kbd>K</kbd></button>
+      <button class="btn small go" id="walkNext" data-focus="walkNext"${at === rows.length - 1 ? ' disabled' : ''}>Next <kbd>J</kbd></button></span>
+    </div>
+    ${newField}
+    <div class="walkAnswer"><p class="small">${answer ? `${esc(ws.studentName(i))}${answer.question ? ` · ${esc(ws.corpus.questionName(answer.question))}` : ''}` : esc(row.id)}</p>
+      <p class="t">${answer ? esc(answer.text) : 'This answer is not in the file you have open.'}</p></div>
+    <div class="walkCols">
+      <div><h4>You</h4>${chips(ws, [...row.shared, ...row.onlyMine], row.shared, (c) => ws.project.codeCards.of(c))}</div>
+      <div><h4>${esc(partnerName(ws))}</h4>${chips(ws, [...row.shared, ...row.onlyTheirs], row.shared, theirCard)}</div>
+    </div>
+  </div>`;
+}
+
+function comparePart(ws) {
+  const partner = ws.project.coders.partner;
+  const bringIn = (label) => `<label class="btn small ${partner ? '' : 'make '}fileBtn">${label}
+      <input type="file" id="partnerFile" data-focus="partnerFile" accept=".xlsx" class="srOnly"></label>`;
+  if (!partner) {
+    return `<li class="coderPart"><h3>Compare your coding</h3>
+      <p>When you have both finished, bring in your partner’s coding file. Until then their codes stay out of this browser, so your judgements stay independent.</p>
+      <div class="nav">${bringIn('Bring in my partner’s coding file')}</div></li>`;
+  }
+  const rows = disagreements(ws.project, ws.indexById);
+  const both = Object.keys(partner.mine).filter((id) => id in partner.coding).length;
+  const summary = `${theirName(ws)} coding file “${esc(partner.fileName)}”: you both coded ${plural(both, 'answer')}, and ${rows.length ? `coded ${plural(rows.length, 'answer')} differently` : 'agree on every one'}.`;
   return `<li class="coderPart"><h3>Compare your coding</h3>
-    <p class="small">Bringing in your partner’s coding file and going through the answers you coded differently comes in the next update.</p></li>`;
+    <p>${summary}</p>
+    ${alphaBlock(ws)}
+    ${rows.length ? walker(ws, rows) : ''}
+    <div class="nav">${bringIn('Bring in a newer file from your partner')}</div></li>`;
 }
 
 export function renderCodersTab(body, ws) {
@@ -47,6 +126,7 @@ export function renderCodersTab(body, ws) {
   body.innerHTML = `${reportHtml(ws)}<div class="cmpTop"><div><h2>${esc(step)}</h2>
     <span class="small">Two coders code the same answers alone, then compare. The files go between you the way you already share documents; this app sends nothing.</span></div></div>
     <ol class="coderParts">${sharePart(ws)}${savePart(ws)}${comparePart(ws)}</ol>`;
+  wireCompare(body, ws);
   $('#codersClose', body)?.addEventListener('click', () => ws.closeCodersReport());
   $('#toBook', body).onclick = () => ws.showTab('codebook', 'panel-share');
   const name = $('#coderName', body);
@@ -57,5 +137,45 @@ export function renderCodersTab(body, ws) {
   own.onchange = async () => {
     const [file] = own.files;
     if (file) ws.bringBackOwnCoding(file.name, await file.arrayBuffer());
+  };
+}
+
+// J and K move between disagreements; 1, 2 and 3 pick mine, theirs or a
+// new code (the keyboard-first user in the walk).
+const KEYS = { j: 'walkNext', k: 'walkPrev', 1: 'settleMine', 2: 'settleTheirs', 3: 'settleNew' };
+
+function wireCompare(body, ws) {
+  const partnerFile = $('#partnerFile', body);
+  partnerFile.onchange = async () => {
+    const [file] = partnerFile.files;
+    if (file) ws.bringInPartnerFile(file.name, await file.arrayBuffer());
+  };
+  $('#alphaSwitch', body)?.addEventListener('click', () => ws.toggleAlpha());
+  if (!$('.coderWalk', body)) { document.onkeydown = null; return; }
+  const reason = $('#settleReason', body);
+  reason.oninput = () => { ws.coderReason = reason.value; };
+  const actions = {
+    settleMine: () => ws.settleShown('mine'),
+    settleTheirs: () => ws.settleShown('theirs'),
+    settleNew: () => ws.openNewCode(),
+    walkNext: () => ws.moveDisagreement(1),
+    walkPrev: () => ws.moveDisagreement(-1),
+  };
+  for (const [id, act] of Object.entries(actions)) $(`#${id}`, body).onclick = act;
+  const code = $('#settleCode', body);
+  if (code) {
+    code.oninput = () => { ws.coderNewDraft = code.value; $('#settleError', body).textContent = ''; };
+    const go = () => { const error = ws.settleShown('new', code.value); if (error) $('#settleError', body).textContent = error; };
+    code.onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); go(); } if (event.key === 'Escape') ws.openNewCode(); };
+    $('#settleNewGo', body).onclick = go;
+  }
+  document.onkeydown = (event) => {
+    if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
+    const id = KEYS[event.key.toLowerCase()];
+    const button = id && $(`#${id}`, body);
+    if (!button || button.disabled) return;
+    event.preventDefault();
+    button.focus({ preventScroll: true });
+    actions[id]();
   };
 }
