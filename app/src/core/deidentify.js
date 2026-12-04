@@ -78,13 +78,15 @@ export function kindFor(reasons) {
 
 // Every word in one text that a rule finds: [{ word, start, reasons }].
 export function wordsIn(text) {
-  const found = [];
-  for (const match of text.matchAll(WORD)) {
+  return everyWordIn(text).filter((w) => w.reasons.length);
+}
+
+// Every word in one text with the reasons a rule finds, [] for most.
+function everyWordIn(text) {
+  return [...text.matchAll(WORD)].map((match) => {
     const atStart = match.index === 0 || SENTENCE_END.test(text.slice(0, match.index));
-    const reasons = reasonsFor(match[0], atStart);
-    if (reasons.length) found.push({ word: match[0], start: match.index, reasons });
-  }
-  return found;
+    return { word: match[0], start: match.index, reasons: reasonsFor(match[0], atStart) };
+  });
 }
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -99,6 +101,8 @@ export function phraseIn(text, phrase) {
 // own: words and phrases the person added. Returns one row per word, most
 // used first: { key, word, reasons, kind, uses, students, places: [{ i,
 // start, length }] }, where i indexes texts.
+const MOSTLY = 5;
+
 export function findWords(texts, own = []) {
   const rows = new Map();
   const note = (key, word, reasons, i, start) => {
@@ -116,14 +120,27 @@ export function findWords(texts, own = []) {
   // start of a sentence ("Men", "Jeg"), so a capital letter alone says
   // nothing about it.
   const ordinary = new Set();
+  // A word found by its capital letter in the middle of a sentence is
+  // also used at the start of one; those uses count too, since they show
+  // the same word.
+  const atSentenceStart = [];
   texts.forEach(({ text }, i) => {
-    for (const match of text.matchAll(WORD)) if (/^\p{Ll}/u.test(match[0])) ordinary.add(match[0]);
-    for (const { word, start, reasons } of wordsIn(text)) note(keyOf(word), word, reasons, i, start);
+    for (const { word, start, reasons } of everyWordIn(text)) {
+      if (/^\p{Ll}/u.test(word)) ordinary.add(word);
+      if (reasons.length) note(keyOf(word), word, reasons, i, start);
+      else if (/^\p{Lu}/u.test(word)) atSentenceStart.push({ key: keyOf(word), word, i, start });
+    }
     for (const phrase of own) for (const { word, start } of phraseIn(text, phrase)) note(keyOf(phrase), phrase.trim(), ['own'], i, start);
   });
+  const inSentence = new Map([...rows].map(([key, row]) => [key, row.uses]));
+  for (const { key, word, i, start } of atSentenceStart) if (rows.has(key)) note(key, word, [], i, start);
+  // A word nearly always at the start of a sentence ("Ja", 382 times at the
+  // start and 3 in the middle) is an ordinary word, like "Men".
+  const mostlyAtStart = (key, row) => row.uses - inSentence.get(key) > MOSTLY * inSentence.get(key);
   for (const [key, row] of rows) {
-    row.reasons = row.reasons.filter((r) => r !== 'capital' || !ordinary.has(key));
+    row.reasons = row.reasons.filter((r) => r !== 'capital' || !(ordinary.has(key) || mostlyAtStart(key, row)));
     if (!row.reasons.length) rows.delete(key);
+    else row.places.sort((a, b) => a.i - b.i || a.start - b.start);
   }
   for (const phrase of own) {
     const key = keyOf(phrase);
@@ -166,7 +183,11 @@ const scopeOf = (personId) => personId ?? OWN_TEXT;
 // the decisions never need the answers' text; the audit trail never names
 // the word, so it can be shared without the identifiers.
 //
-// replaced: { key: { kind, form, exactCase, numbers: { personId: n }, label } }.
+// replaced: { key: { kind, form, exactCase, numbers: { personId: n }, label,
+// byUse } }. byUse is null when every use is replaced; when the person
+// decides use by use it is { useId: 'replace' or 'keep' }, where a use is
+// "paragraph id#n", the nth use of the word in that paragraph. Uses in the
+// person's own text have no paragraph and are always replaced.
 // A placeholder is numbered per kind within one student's answers, so the
 // same word has the same label everywhere in that student's answers, and
 // "[person 1]" in two students may hide two different people. label, when
@@ -181,7 +202,10 @@ export class Deidentification {
 
   static fromJSON(json) { return new Deidentification(json ?? {}); }
 
-  isChecked(key) { return Boolean(this.notIdentifying[key] || this.replaced[key]); }
+  isChecked(key) {
+    const entry = this.replaced[key];
+    return Boolean(this.notIdentifying[key] || (entry && (!entry.byUse || entry.allDecided)));
+  }
 
   isReplaced(key) { return Boolean(this.replaced[key]); }
 
@@ -189,10 +213,40 @@ export class Deidentification {
   // so each use names its student. A word found only by its capital
   // letter is replaced only where it has one, so "Per" never takes "per".
   replace(row, texts) {
-    const entry = { kind: row.kind, form: row.word, exactCase: !row.reasons.includes('own'), numbers: {}, label: null };
+    const entry = { kind: row.kind, form: row.word, exactCase: !row.reasons.includes('own'), numbers: {}, label: null, byUse: null, allDecided: false };
     this.replaced = { ...this.replaced, [row.key]: entry };
     for (const { i } of row.places) this.#numberFor(row.key, texts[i].personId);
     return entry;
+  }
+
+  // Decide each use of the word in the answers on its own. Until a use is
+  // decided it shows as written.
+  replaceByUse(row, texts) {
+    const entry = this.replace(row, texts);
+    entry.byUse = {};
+    return entry;
+  }
+
+  isByUse(key) { return Boolean(this.replaced[key]?.byUse); }
+
+  decideUse(key, useId, choice, texts) {
+    const entry = this.replaced[key];
+    entry.byUse = { ...entry.byUse, [useId]: choice };
+    entry.allDecided = this.usesOf(key, texts).every((use) => entry.byUse[use.useId]);
+  }
+
+  // Every use of a replaced word in the answers: { i, useId, start, length },
+  // where i indexes texts. Found the same way the text is shown.
+  usesOf(key, texts) {
+    return texts.flatMap(({ text, id }, i) => (id === undefined ? [] : this.#matches(text, key).map((m) => ({ i, useId: `${id}#${m.n}`, start: m.start, length: m.end - m.start }))));
+  }
+
+  // Each use of one replaced word in a text, numbered from 1.
+  #matches(text, key) {
+    const entry = this.replaced[key];
+    return phraseIn(text, entry.form)
+      .filter(({ word }) => !entry.exactCase || sameCapital(word, entry.form))
+      .map(({ word, start }, k) => ({ key, start, end: start + word.length, n: k + 1 }));
   }
 
   unreplace(key) {
@@ -231,12 +285,13 @@ export class Deidentification {
 
   // One text as it shows in the project: plain pieces { text } and
   // placeholders { label, kind, key }. The original text is never changed.
-  segments(text, personId) {
+  // textId: the paragraph's id, or null for the person's own text.
+  segments(text, personId, textId = null) {
     const found = [];
     for (const [key, entry] of Object.entries(this.replaced)) {
-      for (const { word, start } of phraseIn(text, entry.form)) {
-        if (entry.exactCase && !sameCapital(word, entry.form)) continue;
-        found.push({ key, start, end: start + word.length });
+      for (const match of this.#matches(text, key)) {
+        if (entry.byUse && textId !== null && entry.byUse[`${textId}#${match.n}`] !== 'replace') continue;
+        found.push(match);
       }
     }
     found.sort((a, b) => a.start - b.start || b.end - a.end);
@@ -253,8 +308,8 @@ export class Deidentification {
   }
 
   // The text with its placeholders, as plain text.
-  shown(text, personId) {
-    return this.segments(text, personId).map((p) => p.label ?? p.text).join('');
+  shown(text, personId, textId = null) {
+    return this.segments(text, personId, textId).map((p) => p.label ?? p.text).join('');
   }
 
   // The next free number for this kind in this student's answers, kept so

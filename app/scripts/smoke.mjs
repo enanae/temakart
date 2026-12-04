@@ -390,6 +390,16 @@ try {
     check(await row.locator('.deidContext .placeholder').count() === 1, 'the word shows as a placeholder tag in its context');
     await page.click(`[data-unreplace="${key}"]`);
     check(!(await row.textContent()).includes('Replaced with'), 'Undo shows the word again');
+    // Use by use: one use replaced, the rest still undecided (epic B2).
+    const byUse = page.locator('.deidRow:not(.done) [data-by-use]').first();
+    if (await byUse.count()) {
+      const word = await byUse.getAttribute('data-by-use');
+      await byUse.click();
+      const uses = page.locator(`.deidRow[data-key="${word}"] .deidUse`);
+      await uses.first().locator('[data-choice="replace"]').click();
+      check(await uses.first().locator('.placeholder').count() === 1 && await uses.nth(1).locator('.placeholder').count() === 0, 'use by use replaces only the use chosen');
+      await page.click(`[data-unreplace="${word}"]`);
+    }
   }
   await page.click('#historyToggle');
   check(!(await page.textContent('#projectHistory')).includes('Canvas-siden'), 'the audit trail never names a word found by de-identification');

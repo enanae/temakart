@@ -620,3 +620,7 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .codeChip.both{background:none}
 .walkCodes .def{max-width:46ch}
 .walkNow{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.deidUses{list-style:none;margin:0;padding:0;display:grid;gap:6px;flex:1 1 100%}
+.deidUse{border-left:3px solid var(--line);padding:4px 0 4px 10px;display:grid;gap:4px}
+.deidUse.done{border-left-color:var(--soft)}
+.deidUse [aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px}
