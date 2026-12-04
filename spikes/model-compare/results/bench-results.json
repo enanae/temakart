@@ -1,0 +1,1004 @@
+[
+ {
+  "status": "done",
+  "step": "scoring answer",
+  "started": 1796390539530,
+  "result": {
+   "model": "e5-base-q8",
+   "label": "Multilingual E5 base",
+   "repo": "Xenova/multilingual-e5-base",
+   "dtype": "q8",
+   "downloadMB": 279,
+   "loadMs": 31903,
+   "maxTokens": 512,
+   "baselineMB": {
+    "wasm": 0,
+    "js": 53.877705574035645
+   },
+   "afterLoadMB": {
+    "wasm": 727.625,
+    "js": 426.92783069610596
+   },
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/6.28899.6 Chrome/156.0.8078.100 Safari/537.36",
+   "cores": 14,
+   "paneVisible": "visible",
+   "probes": {
+    "passed": 2,
+    "passedInBokmal": 6,
+    "total": 12,
+    "writtenFormCost": 0.027937727591243706
+   },
+   "kinds": {
+    "paragraph": {
+     "embedMs": 242833.69999999553,
+     "tokens": 54513,
+     "unitsPerSecond": 5.629366928890121,
+     "units": 1367,
+     "neighbourLift": 5.90728067090081,
+     "neighbourLiftBeyondCopies": 2.9259555823131604,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.17472029277991924,
+       "description": 0.3918169397762555
+      },
+      "meanPrecisionTop20": {
+       "name": 0.2590909090909091,
+       "description": 0.5499999999999999
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.5288735690880464,
+       "T2": 0.48999933132763135,
+       "T3": 0.5870349011640642,
+       "T4": 0.557283297211551,
+       "T4.1": 0.2641114955507056,
+       "T4.2": 0.7123891497130934,
+       "T4.3": 0.48217728491701095,
+       "T5": 0.34790229513964926,
+       "T6": 0.11003194026800255,
+       "T7": 0.08393896492056001,
+       "T8": 0.06880238261312431
+      },
+      "mean": 0.3847767829012217
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.156316131192013,
+      "dialekt": 1.3376714346092635,
+      "nynorsk": 2.0516556906708625
+     }
+    },
+    "answer": {
+     "embedMs": 399186.5,
+     "tokens": 53653,
+     "unitsPerSecond": 2.9935882100221325,
+     "units": 1195,
+     "neighbourLift": 2.795873932747783,
+     "neighbourLiftBeyondCopies": 2.1423111535994677,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.17180612074102963,
+       "description": 0.4089153524166516
+      },
+      "meanPrecisionTop20": {
+       "name": 0.22727272727272724,
+       "description": 0.5272727272727272
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.5263486547924373,
+       "T2": 0.4983465940801434,
+       "T3": 0.559982174688057,
+       "T4": 0.5070765911542611,
+       "T4.1": 0.18007843079603214,
+       "T4.2": 0.759258048106969,
+       "T4.3": 0.49178981937602634,
+       "T5": 0.3296191845461918,
+       "T6": 0.1123213070115725,
+       "T7": 0.0915355388749884,
+       "T8": 0.09594847020933978
+      },
+      "mean": 0.37748225578509265
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.1488714009252854,
+      "dialekt": 1.4074914529914548,
+      "nynorsk": 1.937629629629631
+     }
+    }
+   },
+   "peakMB": {
+    "wasm": 727.625,
+    "js": 573.0470542907715,
+    "total": 1300.6720542907715
+   },
+   "paneVisibleAtEnd": "visible"
+  },
+  "seconds": 693.485
+ },
+ {
+  "status": "done",
+  "step": "scoring answer",
+  "started": 1796389955858,
+  "result": {
+   "model": "mpnet-q8",
+   "label": "Multilingual MPNet (MiniLM's larger sibling)",
+   "repo": "Xenova/paraphrase-multilingual-mpnet-base-v2",
+   "dtype": "q8",
+   "downloadMB": 279,
+   "loadMs": 36051.5,
+   "maxTokens": 512,
+   "baselineMB": {
+    "wasm": 0,
+    "js": 130.23096179962158
+   },
+   "afterLoadMB": {
+    "wasm": 727.625,
+    "js": 426.75975704193115
+   },
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/6.28899.6 Chrome/156.0.8078.100 Safari/537.36",
+   "cores": 14,
+   "paneVisible": "visible",
+   "probes": {
+    "passed": 6,
+    "passedInBokmal": 7,
+    "total": 12,
+    "writtenFormCost": 0.008832823092351097
+   },
+   "kinds": {
+    "paragraph": {
+     "embedMs": 192576,
+     "tokens": 50412,
+     "unitsPerSecond": 7.09849617813227,
+     "units": 1367,
+     "neighbourLift": 5.954468135071764,
+     "neighbourLiftBeyondCopies": 3.9984308399841,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.30326089120024335,
+       "description": 0.4136233249305254
+      },
+      "meanPrecisionTop20": {
+       "name": 0.45,
+       "description": 0.5818181818181819
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.5490200465993227,
+       "T2": 0.4185010618172698,
+       "T3": 0.4499416275732065,
+       "T4": 0.4821987885498049,
+       "T4.1": 0.21817134246332492,
+       "T4.2": 0.718667560921082,
+       "T4.3": 0.6055558519150752,
+       "T5": 0.31180015733003646,
+       "T6": 0.1393153124205058,
+       "T7": 0.07976752801704177,
+       "T8": 0.07120842700780004
+      },
+      "mean": 0.36764979132858816
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.063778746806117,
+      "dialekt": 1.1900354568764682,
+      "nynorsk": 1.281718676511818
+     }
+    },
+    "answer": {
+     "embedMs": 332236.1000000015,
+     "tokens": 50068,
+     "unitsPerSecond": 3.596839717297412,
+     "units": 1195,
+     "neighbourLift": 2.7879393742403145,
+     "neighbourLiftBeyondCopies": 2.355030695983811,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.3275097848033898,
+       "description": 0.44088645947881067
+      },
+      "meanPrecisionTop20": {
+       "name": 0.47272727272727266,
+       "description": 0.5863636363636363
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.5687337111058857,
+       "T2": 0.4349944641387386,
+       "T3": 0.49848114671386484,
+       "T4": 0.5998474127988523,
+       "T4.1": 0.32608055402652514,
+       "T4.2": 0.7065177648578812,
+       "T4.3": 0.5111099599055624,
+       "T5": 0.21681491264477418,
+       "T6": 0.15343072768815344,
+       "T7": 0.0883681731304649,
+       "T8": 0.11988909813768571
+      },
+      "mean": 0.3840243568316717
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.0585975242012973,
+      "dialekt": 1.1178632478632498,
+      "nynorsk": 1.3321203703703703
+     }
+    }
+   },
+   "peakMB": {
+    "wasm": 727.625,
+    "js": 576.7249708175659,
+    "total": 1304.349970817566
+   },
+   "paneVisibleAtEnd": "visible"
+  },
+  "seconds": 580.458
+ },
+ {
+  "status": "done",
+  "step": "scoring sentence",
+  "started": 1796387698853,
+  "result": {
+   "model": "minilm-q8",
+   "label": "Multilingual MiniLM (the app today)",
+   "repo": "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+   "dtype": "q8",
+   "downloadMB": 118,
+   "loadMs": 1035.0999999940395,
+   "maxTokens": 512,
+   "baselineMB": {
+    "wasm": 0,
+    "js": 77.46948623657227
+   },
+   "afterLoadMB": {
+    "wasm": 330.0625,
+    "js": 266.15612411499023
+   },
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/6.28899.6 Chrome/156.0.8078.100 Safari/537.36",
+   "cores": 14,
+   "paneVisible": "visible",
+   "probes": {
+    "passed": 5,
+    "passedInBokmal": 6,
+    "total": 12,
+    "writtenFormCost": 0.0912531718013911
+   },
+   "kinds": {
+    "paragraph": {
+     "embedMs": 68762.60000000149,
+     "tokens": 50412,
+     "unitsPerSecond": 19.879992903118417,
+     "units": 1367,
+     "neighbourLift": 5.819787247750514,
+     "neighbourLiftBeyondCopies": 3.8363779154252193,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.2777960003187076,
+       "description": 0.37518298375000164
+      },
+      "meanPrecisionTop20": {
+       "name": 0.4272727272727272,
+       "description": 0.5681818181818182
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.586756552320231,
+       "T2": 0.4814325718157842,
+       "T3": 0.39712825841017185,
+       "T4": 0.4537755616809231,
+       "T4.1": 0.2806942741635319,
+       "T4.2": 0.5228891757506214,
+       "T4.3": 0.4606583268000592,
+       "T5": 0.29618647832267236,
+       "T6": 0.16995629169542215,
+       "T7": 0.09134741537654158,
+       "T8": 0.07952879927241063
+      },
+      "mean": 0.3473048823280335
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.0903899310442575,
+      "dialekt": 1.319776164581046,
+      "nynorsk": 1.3270090891094084
+     }
+    },
+    "answer": {
+     "embedMs": 52892.39999999851,
+     "tokens": 50068,
+     "unitsPerSecond": 22.593037941179333,
+     "units": 1195,
+     "neighbourLift": 2.7128255537029595,
+     "neighbourLiftBeyondCopies": 2.2918194624587493,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.2961023264265426,
+       "description": 0.38997332388055433
+      },
+      "meanPrecisionTop20": {
+       "name": 0.4318181818181818,
+       "description": 0.5590909090909091
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.5958004413886767,
+       "T2": 0.5206626297597875,
+       "T3": 0.48865242444009577,
+       "T4": 0.5230393961044116,
+       "T4.1": 0.31899641577060933,
+       "T4.2": 0.5585064739536284,
+       "T4.3": 0.38293544527116535,
+       "T5": 0.23913121754848374,
+       "T6": 0.1637603494610771,
+       "T7": 0.10017688049724664,
+       "T8": 0.08943687891056312
+      },
+      "mean": 0.3619180502823405
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.090253967549138,
+      "dialekt": 1.290623931623933,
+      "nynorsk": 1.310101851851852
+     }
+    },
+    "sentence": {
+     "embedMs": 55369.29999999702,
+     "tokens": 53610,
+     "unitsPerSecond": 53.56759070459911,
+     "units": 2966,
+     "neighbourLift": 9.379529126908762,
+     "neighbourLiftBeyondCopies": 3.9714860119428663,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.1938729970601822,
+       "description": 0.2897400711575917
+      },
+      "meanPrecisionTop20": {
+       "name": 0.2863636363636364,
+       "description": 0.5681818181818181
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.41849612707426803,
+       "T2": 0.35632868406799156,
+       "T3": 0.27558789368753067,
+       "T4": 0.2772558570566745,
+       "T4.1": 0.29170408596333675,
+       "T4.2": 0.3697277123835707,
+       "T4.3": 0.23048214360456765,
+       "T5": 0.24424051126178783,
+       "T6": 0.24102496094197337,
+       "T7": 0.09153391954462427,
+       "T8": 0.059227631248233936
+      },
+      "mean": 0.2596008660758691
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.16565090944801,
+      "dialekt": 1.5797730724783117,
+      "nynorsk": 2.0314517876482103
+     },
+     "sentenceTypesInSearch": {
+      "eksplisitt": 0.3461274845784784,
+      "implisitt": 0.09111617312072894,
+      "felle": 0.1111111111111111
+     }
+    }
+   },
+   "peakMB": {
+    "wasm": 330.0625,
+    "js": 320.9058885574341,
+    "total": 650.9683885574341
+   },
+   "paneVisibleAtEnd": "visible"
+  },
+  "seconds": 204.438
+ },
+ {
+  "status": "done",
+  "step": "scoring sentence",
+  "started": 1796388149366,
+  "result": {
+   "model": "granite-97m",
+   "label": "Granite embedding 97M multilingual (IBM, 8-bit)",
+   "repo": "ibm-granite/granite-embedding-97m-multilingual-r2",
+   "dtype": "fp32",
+   "downloadMB": 98,
+   "loadMs": 50048.89999999851,
+   "maxTokens": 512,
+   "baselineMB": {
+    "wasm": 0,
+    "js": 57.248202323913574
+   },
+   "afterLoadMB": {
+    "wasm": 266.75,
+    "js": 240.07360363006592
+   },
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/6.28899.6 Chrome/156.0.8078.100 Safari/537.36",
+   "cores": 14,
+   "paneVisible": "visible",
+   "probes": {
+    "passed": 3,
+    "passedInBokmal": 4,
+    "total": 12,
+    "writtenFormCost": 0.016170809504709883
+   },
+   "kinds": {
+    "paragraph": {
+     "embedMs": 68665.69999999553,
+     "tokens": 53486,
+     "unitsPerSecond": 19.908047249210146,
+     "units": 1367,
+     "neighbourLift": 5.422626090978344,
+     "neighbourLiftBeyondCopies": 2.913576539464913,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.24227758041482997,
+       "description": 0.36743264710781615
+      },
+      "meanPrecisionTop20": {
+       "name": 0.4409090909090908,
+       "description": 0.5636363636363636
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.42279734465115965,
+       "T2": 0.35857643259984884,
+       "T3": 0.5766271811696719,
+       "T4": 0.3991916337545847,
+       "T4.1": 0.20064504601089964,
+       "T4.2": 0.36123681333650604,
+       "T4.3": 0.16563215967947226,
+       "T5": 0.22797538007490611,
+       "T6": 0.181693272166077,
+       "T7": 0.09781324164625871,
+       "T8": 0.0713103018985372
+      },
+      "mean": 0.27849989154435656
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.1128556544211803,
+      "dialekt": 1.400304879708025,
+      "nynorsk": 1.5896934821754352
+     }
+    },
+    "answer": {
+     "embedMs": 68866.5,
+     "tokens": 53142,
+     "unitsPerSecond": 17.35241372800999,
+     "units": 1195,
+     "neighbourLift": 2.6033286462999126,
+     "neighbourLiftBeyondCopies": 2.063159695968083,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.25036297230321564,
+       "description": 0.38816670638035067
+      },
+      "meanPrecisionTop20": {
+       "name": 0.4454545454545454,
+       "description": 0.5818181818181819
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.3959188104033687,
+       "T2": 0.43238819058754746,
+       "T3": 0.600895833075198,
+       "T4": 0.4170160332739828,
+       "T4.1": 0.2245977235735038,
+       "T4.2": 0.3789785716865144,
+       "T4.3": 0.2886495742573297,
+       "T5": 0.22331486298013492,
+       "T6": 0.15088898422231756,
+       "T7": 0.11321715283331052,
+       "T8": 0.0960735171261487
+      },
+      "mean": 0.3019944776381233
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.1022198002021493,
+      "dialekt": 1.4583034188034207,
+      "nynorsk": 1.634875000000001
+     }
+    },
+    "sentence": {
+     "embedMs": 76006.5,
+     "tokens": 56787,
+     "unitsPerSecond": 39.02297829790873,
+     "units": 2966,
+     "neighbourLift": 9.421973532854922,
+     "neighbourLiftBeyondCopies": 3.1212379463213256,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.19723456984776763,
+       "description": 0.27200627022256474
+      },
+      "meanPrecisionTop20": {
+       "name": 0.4545454545454545,
+       "description": 0.5909090909090909
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.31181503617300993,
+       "T2": 0.3440583168995426,
+       "T3": 0.3089320191124285,
+       "T4": 0.3968920866752119,
+       "T4.1": 0.31594833369861947,
+       "T4.2": 0.5269555668124907,
+       "T4.3": 0.20546810117755357,
+       "T5": 0.1913052208835341,
+       "T6": 0.19846135177769686,
+       "T7": 0.09747568975638572,
+       "T8": 0.05846614269200604
+      },
+      "mean": 0.26870707869622534
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.1608878485253005,
+      "dialekt": 1.7541501264706594,
+      "nynorsk": 1.932857565396326
+     },
+     "sentenceTypesInSearch": {
+      "eksplisitt": 0.35092529129540784,
+      "implisitt": 0.11161731207289294,
+      "felle": 0.08080808080808081
+     }
+    }
+   },
+   "peakMB": {
+    "wasm": 266.75,
+    "js": 327.37816047668457,
+    "total": 594.1281604766846
+   },
+   "paneVisibleAtEnd": "visible"
+  },
+  "seconds": 284.635
+ },
+ {
+  "status": "done",
+  "step": "scoring sentence",
+  "started": 1796387917828,
+  "result": {
+   "model": "e5-small-q8",
+   "label": "Multilingual E5 small",
+   "repo": "Xenova/multilingual-e5-small",
+   "dtype": "q8",
+   "downloadMB": 118,
+   "loadMs": 30520.60000000149,
+   "maxTokens": 512,
+   "baselineMB": {
+    "wasm": 0,
+    "js": 60.129990577697754
+   },
+   "afterLoadMB": {
+    "wasm": 330.0625,
+    "js": 276.81432247161865
+   },
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/6.28899.6 Chrome/156.0.8078.100 Safari/537.36",
+   "cores": 14,
+   "paneVisible": "visible",
+   "probes": {
+    "passed": 2,
+    "passedInBokmal": 4,
+    "total": 12,
+    "writtenFormCost": 0.048167705868807746
+   },
+   "kinds": {
+    "paragraph": {
+     "embedMs": 55507.60000000149,
+     "tokens": 54513,
+     "unitsPerSecond": 24.627258249320153,
+     "units": 1367,
+     "neighbourLift": 5.942671269029027,
+     "neighbourLiftBeyondCopies": 3.193793054847979,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.20733599724913498,
+       "description": 0.39159919492913176
+      },
+      "meanPrecisionTop20": {
+       "name": 0.3727272727272727,
+       "description": 0.5727272727272728
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.5712308040535408,
+       "T2": 0.5362603147549384,
+       "T3": 0.5685009948099244,
+       "T4": 0.5948083070547675,
+       "T4.1": 0.25878033205619416,
+       "T4.2": 0.4807090771938647,
+       "T4.3": 0.5052558101338589,
+       "T5": 0.42762756304118743,
+       "T6": 0.15658778848962898,
+       "T7": 0.09639462573573761,
+       "T8": 0.08274999191051957
+      },
+      "mean": 0.38899141902128753
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.1428099522570765,
+      "dialekt": 1.5076764998773298,
+      "nynorsk": 2.106004185787971
+     }
+    },
+    "answer": {
+     "embedMs": 57464.10000000149,
+     "tokens": 53653,
+     "unitsPerSecond": 20.795592378545372,
+     "units": 1195,
+     "neighbourLift": 2.7786823893149366,
+     "neighbourLiftBeyondCopies": 2.1697942986103635,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.22074298262580863,
+       "description": 0.4348068025116167
+      },
+      "meanPrecisionTop20": {
+       "name": 0.3590909090909091,
+       "description": 0.5727272727272728
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.5137375711337806,
+       "T2": 0.47701249186947564,
+       "T3": 0.7102472671810305,
+       "T4": 0.6199330503699523,
+       "T4.1": 0.2713595090355654,
+       "T4.2": 0.5696257551777647,
+       "T4.3": 0.3423860039794224,
+       "T5": 0.26089909846515047,
+       "T6": 0.14911185775066058,
+       "T7": 0.07610466516497372,
+       "T8": 0.0788594289056254
+      },
+      "mean": 0.3699342453666729
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.136602635800044,
+      "dialekt": 1.4532222222222237,
+      "nynorsk": 2.0807500000000005
+     }
+    },
+    "sentence": {
+     "embedMs": 64461.5,
+     "tokens": 62508,
+     "unitsPerSecond": 46.01196062766147,
+     "units": 2966,
+     "neighbourLift": 9.380898301294131,
+     "neighbourLiftBeyondCopies": 3.032624668164384,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.1560656340963746,
+       "description": 0.25516543767786815
+      },
+      "meanPrecisionTop20": {
+       "name": 0.3909090909090909,
+       "description": 0.5181818181818181
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.33769861135712104,
+       "T2": 0.25816107868876964,
+       "T3": 0.32091025624072,
+       "T4": 0.34693002545684565,
+       "T4.1": 0.2759322799734542,
+       "T4.2": 0.31734355138034426,
+       "T4.3": 0.19824613023851737,
+       "T5": 0.22413426359227429,
+       "T6": 0.10984643597446951,
+       "T7": 0.08744900592603543,
+       "T8": 0.06356874103555726
+      },
+      "mean": 0.2309291254421917
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.2014047953353424,
+      "dialekt": 1.664885682165053,
+      "nynorsk": 2.335450639591521
+     },
+     "sentenceTypesInSearch": {
+      "eksplisitt": 0.3564084989718986,
+      "implisitt": 0.14123006833712984,
+      "felle": 0.13131313131313133
+     }
+    }
+   },
+   "peakMB": {
+    "wasm": 330.0625,
+    "js": 310.8421821594238,
+    "total": 640.9046821594238
+   },
+   "paneVisibleAtEnd": "visible"
+  },
+  "seconds": 228.324
+ },
+ {
+  "status": "done",
+  "step": "scoring sentence",
+  "started": 1796388437214,
+  "result": {
+   "model": "nb-sbert-q8",
+   "label": "NB-SBERT base (National Library of Norway)",
+   "repo": "lebchen/nb-sbert-base-onnx",
+   "dtype": "q8",
+   "downloadMB": 178,
+   "loadMs": 259052.29999999702,
+   "maxTokens": 512,
+   "baselineMB": {
+    "wasm": 0,
+    "js": 57.63154888153076
+   },
+   "afterLoadMB": {
+    "wasm": 464.1875,
+    "js": 256.07222080230713
+   },
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/6.28899.6 Chrome/156.0.8078.100 Safari/537.36",
+   "cores": 14,
+   "paneVisible": "hidden",
+   "probes": {
+    "passed": 6,
+    "passedInBokmal": 6,
+    "total": 12,
+    "writtenFormCost": 0.02214338314498823
+   },
+   "kinds": {
+    "paragraph": {
+     "embedMs": 469817.8999999985,
+     "tokens": 55282,
+     "unitsPerSecond": 2.9096379682425986,
+     "units": 1367,
+     "neighbourLift": 6.17959166205401,
+     "neighbourLiftBeyondCopies": 4.28089809043049,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.3449583675202452,
+       "description": 0.4154725683076618
+      },
+      "meanPrecisionTop20": {
+       "name": 0.4863636363636364,
+       "description": 0.5772727272727274
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.6580739727215944,
+       "T2": 0.5252406937221393,
+       "T3": 0.6598157022867175,
+       "T4": 0.5758011797077219,
+       "T4.1": 0.17084211024591134,
+       "T4.2": 0.631156462585034,
+       "T4.3": 0.36040806855286495,
+       "T5": 0.3247071702244116,
+       "T6": 0.16667735007388781,
+       "T7": 0.09821193558546439,
+       "T8": 0.0796520945387139
+      },
+      "mean": 0.38641697638586014
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.0784884466362472,
+      "dialekt": 1.198983091890577,
+      "nynorsk": 1.2998348415508547
+     }
+    },
+    "answer": {
+     "embedMs": 381127.3999999985,
+     "tokens": 54938,
+     "unitsPerSecond": 3.13543450300347,
+     "units": 1195,
+     "neighbourLift": 2.8442747396433288,
+     "neighbourLiftBeyondCopies": 2.3869111441964526,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.36675060057257086,
+       "description": 0.4288757820425175
+      },
+      "meanPrecisionTop20": {
+       "name": 0.5045454545454544,
+       "description": 0.5954545454545456
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.5887107912517563,
+       "T2": 0.45953284038843184,
+       "T3": 0.6145139805095062,
+       "T4": 0.6613429407581005,
+       "T4.1": 0.34248416900238765,
+       "T4.2": 0.5866478223676871,
+       "T4.3": 0.33038777689094356,
+       "T5": 0.24139257828203187,
+       "T6": 0.11200728277287168,
+       "T7": 0.07715932474073771,
+       "T8": 0.0854404556532216
+      },
+      "mean": 0.37269272387433416
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.0726838841599058,
+      "dialekt": 1.1940811965811982,
+      "nynorsk": 1.2935879629629627
+     }
+    },
+    "sentence": {
+     "embedMs": 321260.6000000015,
+     "tokens": 58480,
+     "unitsPerSecond": 9.232380192279994,
+     "units": 2966,
+     "neighbourLift": 9.623926754695525,
+     "neighbourLiftBeyondCopies": 4.391849827332007,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.26335435985727756,
+       "description": 0.3328833064751165
+      },
+      "meanPrecisionTop20": {
+       "name": 0.509090909090909,
+       "description": 0.6045454545454546
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.46364409650630317,
+       "T2": 0.3239426662303612,
+       "T3": 0.43070382274336766,
+       "T4": 0.3257411769595914,
+       "T4.1": 0.32608025747679736,
+       "T4.2": 0.3054805332250685,
+       "T4.3": 0.2220465620094593,
+       "T5": 0.16805175922767882,
+       "T6": 0.1936087075405961,
+       "T7": 0.0747877155575506,
+       "T8": 0.05142220481088611
+      },
+      "mean": 0.26231904566251457
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.1761049003043402,
+      "dialekt": 1.561089816693417,
+      "nynorsk": 1.9164251950210112
+     },
+     "sentenceTypesInSearch": {
+      "eksplisitt": 0.3564084989718986,
+      "implisitt": 0.14350797266514806,
+      "felle": 0.12121212121212122
+     }
+    }
+   },
+   "peakMB": {
+    "wasm": 464.1875,
+    "js": 363.77126026153564,
+    "total": 827.9587602615356
+   },
+   "paneVisibleAtEnd": "visible"
+  },
+  "seconds": 1513.437
+ },
+ {
+  "status": "done",
+  "step": "scoring answer",
+  "started": 1796391313439,
+  "result": {
+   "model": "gemma-q8",
+   "label": "EmbeddingGemma 300M, 8-bit",
+   "repo": "onnx-community/embeddinggemma-300m-ONNX",
+   "dtype": "q8",
+   "downloadMB": 310,
+   "loadMs": 22342.19999999553,
+   "maxTokens": 512,
+   "baselineMB": {
+    "wasm": 0,
+    "js": 342.60247135162354
+   },
+   "afterLoadMB": {
+    "wasm": 353.25,
+    "js": 448.9287042617798
+   },
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/6.28899.6 Chrome/156.0.8078.100 Safari/537.36",
+   "cores": 14,
+   "paneVisible": "visible",
+   "probes": {
+    "passed": 6,
+    "passedInBokmal": 7,
+    "total": 12,
+    "writtenFormCost": 0.018518824959797963
+   },
+   "kinds": {
+    "paragraph": {
+     "embedMs": 340270.30000000447,
+     "tokens": 65809,
+     "unitsPerSecond": 4.017394406740706,
+     "units": 1367,
+     "neighbourLift": 5.890568444006937,
+     "neighbourLiftBeyondCopies": 3.6551937428281334,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.23178801707978317,
+       "description": 0.42989704757172026
+      },
+      "meanPrecisionTop20": {
+       "name": 0.34545454545454546,
+       "description": 0.6090909090909092
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.5636185179864907,
+       "T2": 0.43497512082195583,
+       "T3": 0.5100479457155142,
+       "T4": 0.4715892476680419,
+       "T4.1": 0.2160871052331547,
+       "T4.2": 0.6120708139370855,
+       "T4.3": 0.5420411080480353,
+       "T5": 0.2740667203703901,
+       "T6": 0.13975722133616866,
+       "T7": 0.08873037929082395,
+       "T8": 0.09120384120384119
+      },
+      "mean": 0.35856254741922744
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.0972098827836816,
+      "dialekt": 1.4942550473561667,
+      "nynorsk": 1.4583512856424214
+     }
+    },
+    "answer": {
+     "embedMs": 696824.799999997,
+     "tokens": 64438,
+     "unitsPerSecond": 1.7149217421653264,
+     "units": 1195,
+     "neighbourLift": 2.7577880519119424,
+     "neighbourLiftBeyondCopies": 2.2673594633990506,
+     "search": {
+      "meanAveragePrecision": {
+       "name": 0.23529930649970057,
+       "description": 0.4560319768152787
+      },
+      "meanPrecisionTop20": {
+       "name": 0.32727272727272727,
+       "description": 0.6136363636363638
+      }
+     },
+     "clusterF1": {
+      "perTheme": {
+       "T1": 0.5829980426214485,
+       "T2": 0.5362156699250583,
+       "T3": 0.5906777693346843,
+       "T4": 0.5215558221840468,
+       "T4.1": 0.2593277413496277,
+       "T4.2": 0.7175697865353038,
+       "T4.3": 0.47555514162037166,
+       "T5": 0.21645959669923398,
+       "T6": 0.12269581056466301,
+       "T7": 0.1253191327211066,
+       "T8": 0.08361407434384271
+      },
+      "mean": 0.3847262352635807
+     },
+     "writtenFormMixing": {
+      "bokmål": 1.1000992728965537,
+      "dialekt": 1.463384615384617,
+      "nynorsk": 1.3926712962962966
+     }
+    }
+   },
+   "peakMB": {
+    "wasm": 1221.375,
+    "js": 448.9287042617798,
+    "total": 1402.208086013794
+   },
+   "paneVisibleAtEnd": "visible"
+  },
+  "seconds": 1086.971
+ }
+]
