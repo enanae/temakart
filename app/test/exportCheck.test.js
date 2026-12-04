@@ -43,11 +43,13 @@ test('the check lists undecided words in what the file holds, and forgets a word
   assert.equal(quoteRows(p, context)[1].why, '[person 1] again');
 });
 
-test('a word found only by its capital letter does not flag the ordinary word', () => {
+test('a word found with a capital letter does not flag the ordinary word', () => {
   const rows = [{ key: 'per', word: 'Per', reasons: ['capital'], places: [] }];
   const p = project();
   assert.deepEqual(wordsLeft(rows, p.deid, [{ text: 'to ganger per uke', where: 'quote' }]), []);
   assert.equal(wordsLeft(rows, p.deid, [{ text: 'Per sa det', where: 'quote' }]).length, 1);
+  const named = [{ key: 'per', word: 'Per', reasons: ['firstName'], places: [] }];
+  assert.deepEqual(wordsLeft(named, p.deid, [{ text: 'Saved counts per group', where: 'audit trail' }]), []);
 });
 
 test('a group of fewer than five students beside a quote is flagged, and can be left out', () => {

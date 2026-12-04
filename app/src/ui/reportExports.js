@@ -9,55 +9,102 @@ import { writeSheets } from '../file/workbook.js';
 import { projectTexts, REASONS } from '../core/deidentify.js';
 import { wordsLeft, smallGroups } from '../core/exportCheck.js';
 import { quoteRows, quoteFileTexts, quotesText, quotesSheet } from '../core/reportFiles.js';
+import { countSheets, codebookSheets, trailText, answerTable, settingsText } from '../core/reportTables.js';
+import { methodDraft, draftText } from '../core/methodDraft.js';
 import { productName } from '../core/report.js';
 
 const TEXT_TYPE = 'text/plain;charset=utf-8';
 const textName = (stem) => datedName(stem).replace(/\.xlsx$/, '.txt');
 
-// Each export: what it holds for the check, and how its file is made.
-// context: from the Report step (answers, numbers, group names).
+const encode = (text) => new TextEncoder().encode(`\uFEFF${text}`);
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+// Each export: make(ws, context) returns { files: [{ name, bytes, type }],
+// texts (what the check reads), quoted (answers named beside a group),
+// held (a few words for the audit trail) }. context: from the Report step.
 const EXPORTS = [
   {
     id: 'quotesText',
     label: 'Quotes as text',
     about: 'Each category or theme with its quotes, student and group. Opens in Word.',
-    rows: quoteRows,
-    file(ws, rows, context) {
+    make(ws, context) {
+      const rows = quoteRows(ws.project, context);
       const text = quotesText(rows, { title: productName(ws.project), groupNames: context.groupNames });
-      return { name: textName('quotes'), bytes: new TextEncoder().encode(`﻿${text}`), type: TEXT_TYPE };
+      return { files: [{ name: textName('quotes'), bytes: encode(text), type: TEXT_TYPE }], texts: quoteFileTexts(rows), quoted: rows.map((r) => r.answer), held: plural(rows.length, 'quote') };
     },
   },
   {
     id: 'quotesSheet',
     label: 'Quotes as a spreadsheet',
     about: 'One row per quote, for sorting and filtering in Excel.',
-    rows: quoteRows,
-    file(ws, rows, context) {
-      return { name: datedName('quotes'), bytes: writeSheets([{ name: 'Quotes', rows: quotesSheet(rows, context.groupNames) }]) };
+    make(ws, context) {
+      const rows = quoteRows(ws.project, context);
+      return { files: [{ name: datedName('quotes'), bytes: writeSheets([{ name: 'Quotes', rows: quotesSheet(rows, context.groupNames) }]) }], texts: quoteFileTexts(rows), quoted: rows.map((r) => r.answer), held: plural(rows.length, 'quote') };
+    },
+  },
+  {
+    id: 'counts',
+    label: 'Counts per group, student and answer',
+    about: 'A spreadsheet with one sheet per table: students per group for each category and code, codes per student, codes per answer.',
+    make(ws, context) {
+      const { sheets, texts } = countSheets(ws.project, context);
+      return { files: [{ name: datedName('counts'), bytes: writeSheets(sheets) }], texts, quoted: [], held: plural(ws.project.codes.names().length, 'code') };
+    },
+  },
+  {
+    id: 'codebook',
+    label: 'Codebook',
+    about: 'Codes with their category, definition, coding rule and example answer, the categories with what sets them apart, and earlier versions. For an appendix.',
+    make(ws, context) {
+      const { sheets, texts } = codebookSheets(ws.project, context);
+      return { files: [{ name: datedName('codebook-appendix'), bytes: writeSheets(sheets) }], texts, quoted: [], held: plural(ws.project.codeNames().length, 'code') };
+    },
+  },
+  {
+    id: 'trail',
+    label: 'Audit trail',
+    about: 'Every decision and memo, by day and by kind, as text that opens in Word. For a supervisor or examiner.',
+    make(ws) {
+      const { text, texts } = trailText(ws.project, { title: `Audit trail: ${productName(ws.project).toLowerCase()}` });
+      return { files: [{ name: textName('audit-trail'), bytes: encode(text), type: TEXT_TYPE }], texts, quoted: [], held: plural(ws.project.history.size, 'entry', 'entries') };
+    },
+  },
+  {
+    id: 'answers',
+    label: 'One row per answer (CSV)',
+    about: 'For your own tools: each answer with its codes, categories and the answer as shown, with placeholders. A settings file is saved beside it.',
+    make(ws, context) {
+      const vectors = ws.reportVectors && context.vectors ? context.vectors() : null;
+      const { csv, texts } = answerTable(ws.project, { ...context, vectors });
+      const draft = ws.project.report.draft ?? draftText(methodDraft(ws.project, context.draftFacts));
+      const settings = settingsText({ draft: ws.project.deid.shown(draft, null), modelId: context.draftFacts.modelId, version: context.draftFacts.version, groupNames: context.groupNames, vectors: Boolean(vectors) });
+      texts.push({ text: ws.project.deid.shown(draft, null), where: 'method choices draft' });
+      return {
+        files: [{ name: datedName('answers').replace(/\.xlsx$/, '.csv'), bytes: encode(csv), type: 'text/csv;charset=utf-8' },
+          { name: textName('answers-settings'), bytes: encode(settings), type: TEXT_TYPE }],
+        texts, quoted: context.answers, held: `${plural(context.answers.length, 'answer')}${vectors ? ', with embeddings' : ''}`,
+      };
     },
   },
 ];
 
 const exportById = (id) => EXPORTS.find((e) => e.id === id);
 
-function rowsFor(ws, entry, context) {
-  const leaveOut = new Set(Object.entries(ws.project.report.smallGroups).filter(([, c]) => c === 'leave').map(([k]) => k));
-  return entry.rows(ws.project, { ...context, leaveOut });
-}
-
 // What the check finds in one export, as it stands now.
 function checkOf(ws, entry, context) {
-  const rows = rowsFor(ws, entry, context);
-  const words = wordsLeft(wordRows(ws), ws.project.deid, quoteFileTexts(rows));
+  const leaveOut = new Set(Object.entries(ws.project.report.smallGroups).filter(([, c]) => c === 'leave').map(([k]) => k));
+  const made = entry.make(ws, { ...context, leaveOut });
+  const words = wordsLeft(wordRows(ws), ws.project.deid, made.texts);
   const decided = ws.project.report.smallGroups;
-  const groups = smallGroups(context.answers, rows.map((r) => r.answer), context.groupNames).filter((g) => !decided[g.key]);
-  return { rows, words, groups };
+  const groups = smallGroups(context.answers, made.quoted, context.groupNames).filter((g) => !decided[g.key]);
+  return { made, words, groups };
 }
 
 export function exportsHtml(ws, context) {
   const open = ws.reportCheck;
   const items = EXPORTS.map((entry) => `<li class="exportItem"><div><b>${esc(entry.label)}</b><p class="small">${esc(entry.about)}</p></div>
     <button class="btn small go" data-export="${entry.id}" data-focus="export-${entry.id}" aria-expanded="${open === entry.id}">Save</button>
+    ${entry.id === 'answers' && context.vectors ? vectorsHtml(ws, ws.corpus.vectors[0]?.length ?? 0) : ''}
     ${open === entry.id ? checkHtml(ws, entry, context) : ''}</li>`).join('');
   const saved = ws.reportSaved ? `<p class="small" role="status">Saved to this computer only: ${esc(ws.reportSaved)}.</p>` : '';
   return `<h3 id="exportsTitle">Other exports</h3>
@@ -65,7 +112,12 @@ export function exportsHtml(ws, context) {
     ${saved}<ul class="exportList">${items}</ul>`;
 }
 
-const WHERE = { quote: 'in a quote', 'note on a quote': 'in your note on a quote', 'category name': 'in a category name', 'what sets a category apart': 'in what sets a category apart', 'code name': 'in a code name' };
+// Embeddings go in only when asked for, with what they are and why to
+// take care with them.
+const vectorsHtml = (ws, dims) => `<div class="vectorChoice"><label class="toggle"><input type="checkbox" id="withVectors" data-focus="withVectors"${ws.reportVectors ? ' checked' : ''} aria-describedby="vectorsHelp"> Include the embeddings</label>
+  <p class="small" id="vectorsHelp">The computer's reading of each answer: ${dims} numbers per answer, made from its words. Studies show text can partly be rebuilt from such numbers, so keep this file as safe as the answers themselves.</p></div>`;
+
+const WHERE = { answer: 'in an answer', 'example answer': 'in an example answer', memo: 'in a memo', 'audit trail': 'in the audit trail', 'note in the audit trail': 'in a note in the audit trail', 'code definition': 'in a code definition', 'coding rule': 'in a coding rule', 'method choices draft': 'in the method choices draft', 'code or category name': 'in a code or category name', quote: 'in a quote', 'note on a quote': 'in your note on a quote', 'category name': 'in a category name', 'what sets a category apart': 'in what sets a category apart', 'code name': 'in a code name' };
 
 function checkHtml(ws, entry, context) {
   const { words, groups } = checkOf(ws, entry, context);
@@ -91,12 +143,11 @@ function checkHtml(ws, entry, context) {
 }
 
 function save(ws, entry, context) {
-  const { rows, words, groups } = checkOf(ws, entry, context);
-  const { name, bytes, type } = entry.file(ws, rows, context);
-  saveFile(name, bytes, type);
+  const { made, words, groups } = checkOf(ws, entry, context);
+  made.files.forEach(({ name, bytes, type }, i) => setTimeout(() => saveFile(name, bytes, type), i * 400));
+  const name = made.files.map((f) => f.name).join(' and ');
   const left = words.length + groups.length;
-  const quotes = new Set(rows.map((r) => r.answerId + r.quote)).size;
-  ws.project.history.add(`Saved ${entry.label.toLowerCase()} (${quotes} ${quotes === 1 ? 'quote' : 'quotes'}) to this computer`,
+  ws.project.history.add(`Saved ${entry.label.toLowerCase()} (${made.held}) to this computer`,
     { about: 'export', flag: left ? `Saved with ${left} ${left === 1 ? 'thing' : 'things'} from the export check not looked at` : '' });
   ws.reportCheck = null;
   ws.reportSaved = name;
@@ -133,6 +184,8 @@ export function wireExports(body, ws, context) {
     };
   }
   for (const button of $$('[data-save]', body)) button.onclick = () => save(ws, exportById(button.dataset.save), context);
+  const vectors = $('#withVectors', body);
+  if (vectors) vectors.onchange = () => { ws.reportVectors = vectors.checked; };
   const close = $('[data-check-close]', body);
   if (close) close.onclick = () => { const id = ws.reportCheck; ws.reportCheck = null; redraw(`export-${id}`); };
 }

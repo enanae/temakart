@@ -14,15 +14,41 @@ export const PRODUCTS = Object.freeze({
   qca: 'Categories with quotes',
   taCodebook: 'Themes with quotes',
   hyb: 'Themes with quotes',
+  taReflexive: 'Themes with quotes, beside the memo trail',
+  taReliability: 'Themes with counts, agreement and quotes',
+  gt: 'Categories with quotes, and the memo trail',
+  phen: 'Outcome space: categories of description, what separates them, and quotes',
+  dca: 'Codes with quotes, and the answers no code fits',
+  quant: 'Counts per group, agreement between coders, and quotes',
+  abd: 'Senses of the concept, with quotes and the reasons for them',
 });
+
+// What each product shows besides its groups of codes with quotes.
+// counts: students per group; agreement: between two coders; separates:
+// what separates the categories of description; memos: the memo trail;
+// noCode: answers read that no code fits.
+export const EXTRAS = Object.freeze({
+  taReflexive: ['memos'],
+  taReliability: ['counts', 'agreement'],
+  gt: ['memos'],
+  phen: ['separates'],
+  dca: ['noCode'],
+  quant: ['counts', 'agreement'],
+});
+
+export function profileOf(project) {
+  const method = project.method && methodById(project.method.id);
+  return method ? kindOf(method, project.method.kind).profile ?? method.profile : null;
+}
+
+export const extrasOf = (project) => EXTRAS[profileOf(project)] ?? [];
 
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 // The product's name for this project. called: the method's word for a
 // group of codes, such as "themes".
 export function productName(project) {
-  const method = project.method && methodById(project.method.id);
-  const profile = method && (kindOf(method, project.method.kind).profile ?? method.profile);
+  const profile = profileOf(project);
   if (PRODUCTS[profile]) return PRODUCTS[profile];
   return `${capital(project.method?.called ?? 'themes')} with quotes`;
 }
