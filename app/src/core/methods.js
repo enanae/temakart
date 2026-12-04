@@ -61,11 +61,17 @@ const PROFILES = {
   sum: { on: ['readCode', 'wordLenses', 'compare', 'report', 'auditTrail'], off: {} },
   hyb: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail'], off: {} },
   fw: { on: ['preconceptions', 'familiarisation', 'readCode', 'codeCards', 'memos', 'categories', 'frameworkMatrix', 'compare', 'report', 'auditTrail'], off: {} },
+  own: { on: TOOLS.filter((t) => t.built).map((t) => t.id), off: {} },
   abd: { on: ['preconceptions', 'readCode', 'memos', 'categories', 'negativeCases', 'outliers', 'compare', 'report', 'auditTrail'], off: { growTheme: WHY.growAbd } },
 };
 
 export const HELPS = Object.freeze({ WHILE: 'while', AFTER: 'after', WORDS: 'words' });
 export const UNITS = Object.freeze({ PARAGRAPH: 'paragraph', SENTENCE: 'sentence', ANSWER: 'answer' });
+export const UNIT_NAMES = Object.freeze({ paragraph: 'Paragraph', sentence: 'Sentence', answer: 'Whole answer' });
+// The unit the app reads in today; the others come with epic H7.
+export const UNIT_BUILT = UNITS.PARAGRAPH;
+// What the groups of codes can be called.
+export const CALLED = Object.freeze(['categories', 'themes', 'categories of description', 'codes']);
 
 export const GROUPS = Object.freeze([
   { id: 'inductive', title: 'Start from the answers', term: 'inductive' },
@@ -77,6 +83,7 @@ export const GROUPS = Object.freeze([
 export const METHODS = Object.freeze([
   {
     id: 'qca', group: 'inductive', name: 'Qualitative content analysis', line: 'Open coding, grouping, abstraction into categories',
+    about: 'You code the answers openly, then group codes into subcategories and categories, step by step more abstract.',
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'qca',
     kinds: [
       { id: 'eloKyngas', name: 'Elo and Kyngäs', note: 'Open coding, creating categories, abstraction (Elo and Kyngäs 2008).',
@@ -89,6 +96,7 @@ export const METHODS = Object.freeze([
   },
   {
     id: 'ta', group: 'inductive', name: 'Thematic analysis', line: 'Codes grouped into themes that tell a story',
+    about: 'You build themes from codes. The three kinds differ in whether a codebook and agreement scores belong in the work at all.',
     help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'themes', profile: 'taReflexive',
     kinds: [
       { id: 'reflexive', name: 'Reflexive (Braun and Clarke)', profile: 'taReflexive', note: 'Themes are built by the researcher, not found. The six phases can be revisited in any order (Braun and Clarke 2006, 2021).',
@@ -101,6 +109,7 @@ export const METHODS = Object.freeze([
   },
   {
     id: 'gt', group: 'inductive', name: 'Grounded theory', line: 'Build a theory from the data with constant comparison',
+    about: 'You compare each new answer with earlier ones and write memos, until your categories explain a process. The three kinds use different coding steps and names.',
     help: HELPS.WHILE, unit: UNITS.SENTENCE, called: 'categories', profile: 'gt',
     kinds: [
       { id: 'constructivist', name: 'Constructivist (Charmaz)', note: 'Initial coding, then focused coding, then theoretical coding, with memos throughout (Charmaz 2014).',
@@ -113,6 +122,7 @@ export const METHODS = Object.freeze([
   },
   {
     id: 'phen', group: 'inductive', name: 'Phenomenography', line: 'The range of ways of seeing, and what separates them',
+    about: 'You look for the qualitatively different ways students see something. Variation matters more than frequency: a rare way of seeing counts as much as a common one.',
     help: HELPS.AFTER, unit: UNITS.ANSWER, called: 'categories of description', profile: 'phen',
     kinds: [
       { id: 'marton', name: 'Marton', note: 'Categories of description and the outcome space that relates them (Marton 1981).',
@@ -123,6 +133,7 @@ export const METHODS = Object.freeze([
   },
   {
     id: 'dca', group: 'deductive', name: 'Directed content analysis', line: 'Code with a codebook made from theory or earlier work',
+    about: 'You start with codes and their definitions, code the answers with them, and add a new code only for what fits none.',
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'dca',
     kinds: [
       { id: 'hsiehShannon', name: 'Hsieh and Shannon', note: 'Codes come from theory; answers that fit no code are coded afterwards (Hsieh and Shannon 2005).',
@@ -133,6 +144,7 @@ export const METHODS = Object.freeze([
   },
   {
     id: 'quant', group: 'deductive', name: 'Quantitative content analysis', line: 'Count codes per group, check agreement',
+    about: 'You code with a fixed codebook, two coders check agreement, and the result is counts and tables.',
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'codes', profile: 'quant',
     kinds: [
       { id: 'krippendorff', name: 'Krippendorff', note: 'Reliability is reported as Krippendorff’s alpha (Krippendorff 2019).',
@@ -141,6 +153,7 @@ export const METHODS = Object.freeze([
   },
   {
     id: 'sum', group: 'deductive', name: 'Summative content analysis', line: 'Count words first, then read how they are used',
+    about: 'You start from chosen words, count them, and then read each use in context to find out what it means.',
     help: HELPS.WORDS, unit: UNITS.SENTENCE, called: 'codes', profile: 'sum',
     kinds: [
       { id: 'hsiehShannon', name: 'Hsieh and Shannon', note: 'Counting is followed by interpreting the context (Hsieh and Shannon 2005).',
@@ -149,6 +162,7 @@ export const METHODS = Object.freeze([
   },
   {
     id: 'hyb', group: 'combined', name: 'Hybrid inductive and deductive', line: 'A starting codebook, plus new codes from the data',
+    about: 'You begin with codes from theory or your research questions and add data-driven codes as you go.',
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'themes', profile: 'hyb',
     kinds: [
       { id: 'fereday', name: 'Fereday and Muir-Cochrane', note: 'A template of codes from theory, combined with data-driven codes (Fereday and Muir-Cochrane 2006).',
@@ -157,6 +171,7 @@ export const METHODS = Object.freeze([
   },
   {
     id: 'fw', group: 'combined', name: 'Framework method', line: 'A matrix of people by themes, with summaries',
+    about: 'You build a working framework (often from the questions of the study), index the answers with it, and chart a summary into a matrix of students by themes.',
     help: HELPS.WHILE, unit: UNITS.ANSWER, called: 'themes', profile: 'fw',
     kinds: [
       { id: 'gale', name: 'Gale and colleagues', note: 'Seven stages, from transcription to interpretation (Gale and colleagues 2013).',
@@ -165,6 +180,7 @@ export const METHODS = Object.freeze([
   },
   {
     id: 'abd', group: 'combined', name: 'Abductive analysis', line: 'Bring theories, look for what surprises them',
+    about: 'You read with several theories in mind and pay most attention to answers that none of them explains well.',
     help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'abd',
     kinds: [
       { id: 'timmermans', name: 'Timmermans and Tavory', note: 'Surprising findings drive new theorising (Timmermans and Tavory 2012).',
@@ -173,10 +189,19 @@ export const METHODS = Object.freeze([
   },
 ]);
 
+// "I'll choose the tools myself": not one of the ten methods, so it is kept
+// apart from the list. Every built tool is on.
+export const OWN = Object.freeze({
+  id: 'own', group: null, name: 'Your own choice of tools',
+  about: 'For a method not listed here. Every tool that is built is on, and you use them in any order.',
+  help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'own',
+  kinds: [{ id: 'own', name: 'Your own', note: '', steps: [['Read and code', 'readCode'], ['Codebook', 'codeCards'], ['Codes to categories', 'categories'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] }],
+});
+
 const toolIds = new Set(TOOLS.map((t) => t.id));
 
 export const toolById = (id) => TOOLS.find((t) => t.id === id) ?? null;
-export const methodById = (id) => METHODS.find((m) => m.id === id) ?? null;
+export const methodById = (id) => (id === OWN.id ? OWN : METHODS.find((m) => m.id === id) ?? null);
 
 export function kindOf(method, kindId) {
   return method.kinds.find((k) => k.id === kindId) ?? method.kinds[0];
@@ -197,6 +222,10 @@ export function presetFor(methodId, kindId = null) {
   return { method: method.id, kind: kind.id, help: kind.help ?? method.help, unit: method.unit, called: method.called, steps: kind.steps, tools };
 }
 
+// The way of working the app has today for a method's help. Word tools are
+// not built yet, so a word-first method starts without suggestions.
+export const helpBuilt = (help) => (help === HELPS.WORDS ? HELPS.AFTER : help);
+
 // For tests: every problem with the table, as plain sentences.
 export function profileProblems() {
   const problems = [];
@@ -207,9 +236,9 @@ export function profileProblems() {
       if (profile.on.includes(id)) problems.push(`Profile ${name} has “${id}” both on and off.`);
     }
   }
-  for (const method of METHODS) {
+  for (const method of [...METHODS, OWN]) {
     if (!PROFILES[method.profile]) problems.push(`Method ${method.id} names an unknown profile.`);
-    if (!GROUPS.some((g) => g.id === method.group)) problems.push(`Method ${method.id} is in an unknown group.`);
+    if (method !== OWN && !GROUPS.some((g) => g.id === method.group)) problems.push(`Method ${method.id} is in an unknown group.`);
     for (const kind of method.kinds) {
       if (kind.profile && !PROFILES[kind.profile]) problems.push(`Kind ${method.id}/${kind.id} names an unknown profile.`);
       for (const [label, tool] of kind.steps) if (!toolIds.has(tool)) problems.push(`Step “${label}” of ${method.id}/${kind.id} opens an unknown tool “${tool}”.`);

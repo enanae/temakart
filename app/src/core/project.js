@@ -13,8 +13,10 @@ export const HELP = Object.freeze({ WHILE: 'while', AFTER: 'after' });
 export const HELP_NAMES = Object.freeze({ while: 'While I read', after: 'After I have coded' });
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codeCards = {}, codingTimes = {}, memos = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false } = {}) {
     this.help = help; // null until chosen
+    this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
+    this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
     this.expectation = expectation; // { text, at } or null
     this.history = ProjectHistory.fromJSON(history);
     this.codes = CodeBook.fromJSON(codes);
@@ -41,11 +43,32 @@ export class Project {
   choose(help, expectationText = '') {
     this.help = help;
     this.history.add(`Chose when the computer helps: ${HELP_NAMES[help]}`);
-    if (expectationText.trim()) {
-      this.expectation = { text: expectationText.trim(), at: Date.now() };
-      this.history.add('Wrote down my preconceptions');
-    }
+    this.notePreconceptions(expectationText);
   }
+
+  // Epic H1: the method and kind, how the computer helps (help), and what
+  // groups of codes are called. Also sets the help, as choose() does.
+  chooseMethod({ id, kind, called, help, label }, expectationText = '') {
+    const first = this.method === null;
+    this.method = { id, kind, called };
+    this.methodNoteSeen = true;
+    this.history.add(`${first ? 'Chose' : 'Changed'} the method: ${label}; groups of codes are called ${called}`);
+    if (this.help === null) this.history.add(`Chose when the computer helps: ${HELP_NAMES[help]}`);
+    else if (help !== this.help) this.history.add(`Switched when the computer helps to: ${HELP_NAMES[help]}`);
+    this.help = help;
+    this.notePreconceptions(expectationText);
+  }
+
+  notePreconceptions(text) {
+    if (!text.trim() || text.trim() === this.expectation?.text) return;
+    this.expectation = { text: text.trim(), at: Date.now() };
+    this.history.add('Wrote down my preconceptions');
+  }
+
+  // A project from before methods keeps its tools; the note is shown once.
+  get offerMethod() { return this.method === null && !this.methodNoteSeen; }
+
+  notNowMethod() { this.methodNoteSeen = true; }
 
   switchHelp() {
     this.help = this.help === HELP.AFTER ? HELP.WHILE : HELP.AFTER;
@@ -261,6 +284,8 @@ export class Project {
   toJSON() {
     return {
       help: this.help,
+      method: this.method,
+      methodNoteSeen: this.methodNoteSeen,
       expectation: this.expectation,
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),
