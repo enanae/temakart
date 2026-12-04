@@ -40,3 +40,16 @@ export function readSheets(arrayBuffer) {
     })
     .filter((sheet) => sheet.rows.length > 0);
 }
+
+// Epic F: writes sheets ([{ name, rows }], rows as arrays of cells) as an
+// xlsx file, in this browser. Returns the bytes.
+export function writeSheets(sheets) {
+  const workbook = XLSX.utils.book_new();
+  for (const { name, rows } of sheets) {
+    const worksheet = XLSX.utils.aoa_to_sheet(rows);
+    const widths = rows[0]?.map((_, col) => Math.min(80, Math.max(12, ...rows.map((r) => String(r[col] ?? '').length))));
+    if (widths) worksheet['!cols'] = widths.map((wch) => ({ wch }));
+    XLSX.utils.book_append_sheet(workbook, worksheet, name);
+  }
+  return new Uint8Array(XLSX.write(workbook, { type: 'array', bookType: 'xlsx' }));
+}

@@ -13,18 +13,42 @@ import { memoBlockHtml } from '../memoBlock.js';
 const BRING_IN = `<label class="btn small make fileBtn">Bring in a codebook
     <input type="file" id="codebookFile" data-focus="bringInBook" accept=".xlsx,.xls,.ods,.csv" class="srOnly"></label>`;
 
+// Epic F1: "Share the codebook" opens a panel that says what the file
+// holds and saves it to the person's downloads.
+function shareButton(ws) {
+  const open = ws.bookPanel === 'share';
+  return `<button class="btn small show${open ? ' on' : ''}" id="shareBook" data-focus="panel-share" aria-expanded="${open}">Share the codebook</button>`;
+}
+
+function sharePanel(ws) {
+  if (ws.bookPanel !== 'share') return '';
+  const { codes, memos, quoting } = ws.shareSummary();
+  const tick = quoting ? `<label class="toggle"><input type="checkbox" id="shareQuoting" data-focus="shareQuoting"${ws.shareQuoting ? ' checked' : ''}> Also put in the ${plural(quoting, 'memo')} that ${quoting === 1 ? 'quotes' : 'quote'} an answer</label>
+    <p class="small">Left out unless you tick it. The file says which you chose.</p>` : '';
+  return `<div class="bookForm sharePanel" role="group" aria-labelledby="shareTitle">
+    <h3 id="shareTitle">A codebook file for a second coder</h3>
+    <p>It holds your ${plural(codes, 'code')} with their definitions and coding rules, the answer id of each example${memos ? `, your method settings and ${plural(memos, 'memo')} on codes` : ' and your method settings'}. It never holds interview text, which answers you gave which codes, or the computer’s readings of the answers.</p>
+    ${tick}
+    <p class="small">Your partner opens the same interview file in their own browser and brings this file in on the Codebook step. A fingerprint of the interview file goes with it, so their app can check that you both have the same file.</p>
+    <div class="nav"><button class="btn small make" id="shareSave" data-focus="shareSave">Save the codebook file</button><button class="btn small" id="shareCancel" data-focus="shareCancel">Cancel</button></div>
+  </div>`;
+}
+
 // The route's name for the coding step.
 const coding = (ws) => ws.routeNav.nameOf(['readCode'], 'the coding step');
 
 function reportHtml(ws) {
   const r = ws.bookReport;
   if (!r) return '';
+  if (r.saved) return `<div class="notice" role="status"><span>Saved “${esc(r.saved)}” to your downloads. Give it to your partner, who brings it in on the Codebook step.</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
   if (r.error) return `<div class="notice" role="alert"><span>The codebook could not be read: ${esc(r.error)}</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
   const parts = [`Brought in ${plural(r.codes, 'code')} from “${esc(r.fileName)}”${r.added ? `, ${r.added} of them new` : ''}.`];
   // An example is kept only when its words appear in exactly one answer.
   if (r.examplesFound) parts.push(`${plural(r.examplesFound, 'example')} matched to an answer in this file.`);
   if (r.examplesMissing) parts.push(`${plural(r.examplesMissing, 'example')} did not match exactly one answer in this file, so ${r.examplesMissing === 1 ? 'it was' : 'they were'} left out; you can choose one on the card.`);
   if (r.kept.length) parts.push(`Your own text was kept for the ${r.kept.map(esc).join(', ')}.`);
+  if (r.otherFile) parts.push('It was made with a different interview file, or another version of it. Check with your partner that you both have the same file before you code.');
+  if (r.otherMethod) parts.push(`It was made for ${esc(r.otherMethod)}; your project uses another method.`);
   return `<div class="notice" role="status"><span>${parts.join(' ')}</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
 }
 const PANELS = {
@@ -195,7 +219,8 @@ export function renderCodebookTab(body, ws) {
     wireBringIn(body, ws);
     return;
   }
-  body.innerHTML = `${reportHtml(ws)}<div class="cmpTop"><div><h2>Codebook</h2><span class="small">What each code means: a definition, an example and a coding rule for borderline answers.</span></div>${BRING_IN}</div>
+  body.innerHTML = `${reportHtml(ws)}<div class="cmpTop"><div><h2>Codebook</h2><span class="small">What each code means: a definition, an example and a coding rule for borderline answers.</span></div><div class="nav">${BRING_IN}${shareButton(ws)}</div></div>
+    ${sharePanel(ws)}
     <div class="book">${codeList(ws, code)}${card(ws, code)}</div>`;
   wire(body, ws, code);
 }
@@ -209,8 +234,16 @@ function wireBringIn(body, ws) {
   $('#reportClose', body)?.addEventListener('click', () => ws.closeBookReport());
 }
 
+function wireShare(body, ws) {
+  $('#shareBook', body)?.addEventListener('click', () => ws.showBookPanel('share', 'shareSave'));
+  $('#shareCancel', body)?.addEventListener('click', () => ws.showBookPanel('share', 'panel-share'));
+  $('#shareQuoting', body)?.addEventListener('change', (event) => { ws.shareQuoting = event.target.checked; });
+  $('#shareSave', body)?.addEventListener('click', () => ws.shareCodebook());
+}
+
 function wire(body, ws, code) {
   wireBringIn(body, ws);
+  wireShare(body, ws);
   for (const row of $$('[data-book]', body)) row.onclick = () => ws.chooseBookCode(row.dataset.book);
   for (const button of $$('[data-panel]', body)) {
     const panel = button.dataset.panel;
