@@ -6,6 +6,7 @@
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { memoBlockHtml } from '../memoBlock.js';
+import { shownHtml } from '../shownText.js';
 
 // Epic A4: "Bring in a codebook" opens a file picker; the file is read in
 // this browser like the interview file, and only the codes, definitions,
@@ -85,13 +86,13 @@ function codeList(ws, shown) {
 function answerLine(ws, id) {
   const i = ws.indexById.get(id);
   if (i === undefined) return null;
-  return { i, text: ws.answer(i).text, who: ws.studentName(i) };
+  return { i, html: shownHtml(ws.project, ws.answer(i)), who: ws.studentName(i) };
 }
 
 function exampleBox(ws, code) {
   const example = answerLine(ws, ws.project.codeCards.of(code).example);
   if (!example) return '<div class="example small">No example yet. Choose one of the answers that have this code.</div>';
-  return `<div class="example"><span class="t">${esc(example.text)}</span> <small>${esc(example.who)}</small></div>`;
+  return `<div class="example"><span class="t">${example.html}</span> <small>${esc(example.who)}</small></div>`;
 }
 
 // The code's answers, each with one button: open it, or use it as the
@@ -99,7 +100,7 @@ function exampleBox(ws, code) {
 function answerList(ws, code, mode) {
   const lines = ws.project.codes.answersWith(code).map((id) => answerLine(ws, id)).filter(Boolean);
   const action = mode === 'example' ? 'Use as the example' : `Open in ${coding(ws)}`;
-  return `<div class="bookAnswers">${lines.map(({ i, text, who }, k) => `<div class="bookAnswer"><p><span class="t">${esc(text)}</span> <small>${esc(who)}</small></p>
+  return `<div class="bookAnswers">${lines.map(({ i, html, who }, k) => `<div class="bookAnswer"><p><span class="t">${html}</span> <small>${esc(who)}</small></p>
       <button class="btn small ${mode === 'example' ? 'make' : 'go'}" data-${mode === 'example' ? 'example' : 'go'}="${i}" data-focus="${mode}-${k}">${action}</button></div>`).join('')}</div>`;
 }
 
@@ -122,7 +123,7 @@ function changeLine(ws, code) {
 function recheckList(ws, code) {
   const lines = ws.project.codedBeforeChange(code).map((id) => answerLine(ws, id)).filter(Boolean);
   return `<div class="bookForm"><p class="small">These answers got “${esc(code)}” before the definition or rule last changed. Does the code still fit?</p>
-    <div class="bookAnswers">${lines.map(({ i, text, who }, k) => `<div class="bookAnswer"><p><span class="t">${esc(text)}</span> <small>${esc(who)}</small></p>
+    <div class="bookAnswers">${lines.map(({ i, html, who }, k) => `<div class="bookAnswer"><p><span class="t">${html}</span> <small>${esc(who)}</small></p>
       <div class="nav"><button class="btn small decide" data-fits="${i}" data-focus="recheck-${k}">Still fits</button><button class="btn small go" data-go="${i}" data-focus="recheckGo-${k}">Open in ${coding(ws)}</button></div></div>`).join('')}</div></div>`;
 }
 
@@ -151,7 +152,7 @@ function splitPanel(ws, code) {
   const names = ws.project.codeNames().filter((n) => n !== code);
   return `<form class="bookForm" id="splitForm">
     <p class="small">Tick the answers that belong to a new or another code.</p>
-    <div class="bookAnswers">${lines.map(([id, { text, who }], k) => `<label class="pickAnswer"><input type="checkbox" value="${esc(id)}" data-focus="split-${k}"><span><span class="t">${esc(text)}</span> <small>${esc(who)}</small></span></label>`).join('')}</div>
+    <div class="bookAnswers">${lines.map(([id, { html, who }], k) => `<label class="pickAnswer"><input type="checkbox" value="${esc(id)}" data-focus="split-${k}"><span><span class="t">${html}</span> <small>${esc(who)}</small></span></label>`).join('')}</div>
     <label class="small label" for="splitTo">Move to</label>
     <input class="field" id="splitTo" data-focus="splitTo" list="splitCodes" placeholder="A new code, or one you have" autocomplete="off">
     <datalist id="splitCodes">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>

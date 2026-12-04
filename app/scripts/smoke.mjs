@@ -380,6 +380,16 @@ try {
     await page.keyboard.press('j');
     await page.keyboard.press('n');
     check((await page.textContent('.deidProgress')) !== before, `N marks a word as not identifying (${before.trim()} before)`);
+    // R replaces the word with a numbered placeholder (epic B2).
+    const open = page.locator('.deidRow:not(.done)').first();
+    const key = await open.getAttribute('data-key');
+    await open.focus();
+    await page.keyboard.press('r');
+    const row = page.locator(`.deidRow[data-key="${key}"]`);
+    check(/Replaced with \[(person|place|course|detail) \d+\]/.test(await row.textContent()), 'R replaces a word with a numbered placeholder');
+    check(await row.locator('.deidContext .placeholder').count() === 1, 'the word shows as a placeholder tag in its context');
+    await page.click(`[data-unreplace="${key}"]`);
+    check(!(await row.textContent()).includes('Replaced with'), 'Undo shows the word again');
   }
   await page.click('#historyToggle');
   check(!(await page.textContent('#projectHistory')).includes('Canvas-siden'), 'the audit trail never names a word found by de-identification');

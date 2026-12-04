@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { wordsIn, findWords, reasonsFor, kindFor, phraseIn } from '../src/core/deidentify.js';
+import { wordsIn, findWords, reasonsFor, kindFor, phraseIn, Deidentification } from '../src/core/deidentify.js';
 
 test('a first name is found with a capital letter, not as an ordinary word', () => {
   assert.deepEqual(reasonsFor('Per', false), ['name']);
@@ -54,4 +54,48 @@ test('a word that also appears in small letters is not flagged for its capital a
 test('a word of your own shows on the list even before it is found', () => {
   const rows = findWords([{ text: 'Ingenting her.', personId: 's1' }], ['eneste samiske']);
   assert.deepEqual(rows.map((r) => [r.key, r.uses]), [['eneste samiske', 0]]);
+});
+
+const texts = [
+  { text: 'Jeg snakket med Kari og Ole. Kari var flink.', personId: 's1' },
+  { text: 'Ole sa det per uke, i Bergen.', personId: 's2' },
+  { text: 'Memo: Kari sier mye.', personId: null },
+];
+const rowOf = (key) => findWords(texts).find((r) => r.key === key);
+
+test('a placeholder is numbered per kind within one student, and the same word keeps its label', () => {
+  const deid = new Deidentification();
+  deid.replace(rowOf('kari'), texts);
+  deid.replace(rowOf('ole'), texts);
+  assert.equal(deid.shown(texts[0].text, 's1'), 'Jeg snakket med [person 1] og [person 2]. [person 1] var flink.');
+  assert.equal(deid.shown(texts[1].text, 's2'), '[person 1] sa det per uke, i Bergen.');
+  assert.equal(deid.shown(texts[2].text, null), 'Memo: [person 1] sier mye.');
+  assert.deepEqual(deid.labelsOf('ole'), ['[person 1]', '[person 2]']);
+});
+
+test('a name found by its capital letter never takes the ordinary word', () => {
+  const deid = new Deidentification();
+  const per = { key: 'per', word: 'Per', reasons: ['name'], kind: 'person', places: [{ i: 0, start: 0, length: 3 }] };
+  deid.replace(per, [{ text: 'Per kom', personId: 's1' }]);
+  assert.equal(deid.shown('Per kom to ganger per uke', 's1'), '[person 1] kom to ganger per uke');
+});
+
+test('a label can be rewritten, but not to one holding the word', () => {
+  const deid = new Deidentification();
+  deid.replace(rowOf('kari'), texts);
+  assert.equal(deid.relabel('kari', 'a lecturer'), '[a lecturer]');
+  assert.equal(deid.shown(texts[0].text, 's1'), 'Jeg snakket med [a lecturer] og Ole. [a lecturer] var flink.');
+  assert.throws(() => deid.relabel('kari', 'lecturer Kari'), /holds the word/);
+  deid.unlabel('kari');
+  assert.equal(deid.labelFor('kari', 's1'), '[person 1]');
+});
+
+test('placeholders travel with the project, and undo shows the word again', () => {
+  const deid = new Deidentification();
+  deid.replace(rowOf('bergen'), texts);
+  const again = Deidentification.fromJSON(JSON.parse(JSON.stringify(deid)));
+  assert.equal(again.shown(texts[1].text, 's2'), 'Ole sa det per uke, i [place 1].');
+  assert.ok(again.isChecked('bergen'));
+  again.unreplace('bergen');
+  assert.equal(again.shown(texts[1].text, 's2'), texts[1].text);
 });

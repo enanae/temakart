@@ -140,6 +140,31 @@ export class Project {
     this.history.add('De-identification: took back a “not identifying”', DEID);
   }
 
+  // Epic B2: every use of a word shows as a numbered placeholder from now
+  // on. The original file keeps the word, and so do the embeddings.
+  replaceWord(row, texts) {
+    this.deid.replace(row, texts);
+    this.history.add(`De-identification: replaced a word with placeholders (${row.reasons.map((r) => REASONS[r]).join('; ')}; ${row.uses} ${row.uses === 1 ? 'use' : 'uses'})`,
+      { ...DEID, flag: 'The embeddings are not recomputed: similar answers are still found from the original words, on this computer.' });
+  }
+
+  unreplaceWord(key) {
+    this.deid.unreplace(key);
+    this.history.add('De-identification: took back a placeholder; the word shows again', DEID);
+  }
+
+  // Throws when the label is empty or holds the word it hides.
+  relabelWord(key, text) {
+    const label = this.deid.relabel(key, text);
+    this.history.add('De-identification: rewrote a placeholder label', DEID);
+    return label;
+  }
+
+  unlabelWord(key) {
+    this.deid.unlabel(key);
+    this.history.add('De-identification: went back to the numbered placeholder', DEID);
+  }
+
   // A word or phrase of the person's own to check. Throws for an empty one
   // or one already listed.
   addWordToCheck(text) {

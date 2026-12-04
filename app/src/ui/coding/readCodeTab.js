@@ -10,6 +10,7 @@ import { plural } from '../plural.js';
 import { closenessLabel } from '../../core/closeness.js';
 import { varietyWords } from '../../core/variety.js';
 import { memoBlockHtml } from '../memoBlock.js';
+import { shownHtml } from '../shownText.js';
 
 const KEYS = { j: 'mostDifferent', k: 'nextInOrder', b: 'back' };
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
@@ -60,7 +61,7 @@ function otherAnswers(ws) {
   return ws.otherAnswers(ws.current).map((j) => {
     const other = ws.answer(j);
     const label = ws.corpus.questionPrefix ? `Same person, ${ws.corpus.questionName(other.question)}` : `Same student's ${ws.corpus.questionName(other.question)}`;
-    return `<div class="other"><span class="prompt">${esc(label)}</span><p>${esc(other.text)}</p></div>`;
+    return `<div class="other"><span class="prompt">${esc(label)}</span><p>${shownHtml(ws.project, other)}</p></div>`;
   }).join('');
 }
 
@@ -99,7 +100,7 @@ function similarBox(ws) {
       <div class="nav"><button class="btn small show" id="openHere" data-focus="openHere">Show for this answer</button><button class="btn small show" id="openForGood" data-focus="openForGood">Show from now on</button></div></div>`;
   }
   const cards = list.map(([j, similarity], k) => `<button class="card plain" data-go="${j}" data-focus="similar-${k}">
-      <span class="t">${esc(ws.answer(j).text)}</span><small>${closenessLabel(similarity)} · ${esc(ws.studentName(j))}</small></button>`).join('');
+      <span class="t">${shownHtml(ws.project, ws.answer(j))}</span><small>${closenessLabel(similarity)} · ${esc(ws.studentName(j))}</small></button>`).join('');
   const seal = ws.project.similarOpen
     ? '<button class="btn small show" id="sealAgain" data-focus="sealAgain">Hide again</button>'
     : '<span class="small">Hidden again when you move on.</span>';
@@ -120,7 +121,7 @@ export function renderReadCodeTab(body, ws) {
       ${ws.hasMeaning ? '' : '<p class="small srOnly" id="differentWait">Ready once the computer has read the answers.</p>'}
       <div class="meta">${metaLine(ws)}</div>
       ${prompt ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
-      <p class="quote" tabindex="-1" data-focus="quote">${esc(answer.text)}</p>
+      <p class="quote" tabindex="-1" data-focus="quote">${shownHtml(ws.project, answer)}</p>
       <div>
         <div class="small label" id="codesLabel">Codes for this answer</div>
         <div class="peekWrap"><div class="codes" id="answerCodes" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
