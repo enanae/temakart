@@ -17,6 +17,8 @@ import { renderUnusualTab } from './unusualTab.js';
 import { plural } from './plural.js';
 import { MeaningStatus } from './meaningStatus.js';
 import { renderDeidentifyStep } from './deidentifyStep.js';
+import { refreshWordsToCheck } from './shownText.js';
+import { wireHideDetail } from './hideDetail.js';
 import { LoopBar } from './loopBar.js';
 import { projectButtonsHtml, projectPanelsHtml, wireProjectBar } from './projectBar.js';
 
@@ -87,6 +89,7 @@ export class Workspace {
     this.loopBar.wire($('#loopBox', this.container));
     $('#newFile', this.container).onclick = this.onNewFile;
     this.projectBar = wireProjectBar(this.container, { project: this.project, method: this.method, onChange: () => this.changed() });
+    wireHideDetail(this);
     this.render();
   }
 
@@ -105,6 +108,7 @@ export class Workspace {
 
   render() {
     const focusKey = this.takeFocusRequest() ?? document.activeElement?.closest?.('[data-focus]')?.dataset.focus;
+    refreshWordsToCheck(this);
     this.routeNav.follow(this.container, this.tab);
     this.loopBar.draw();
     const read = this.read.size.toLocaleString('en-GB');

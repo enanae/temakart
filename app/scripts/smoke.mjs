@@ -409,6 +409,7 @@ try {
   // its switch, and comes back when switched on.
   await page.click('#methodButton');
   await page.waitForSelector('#projectMethod .toolSwitch');
+  check(await page.getAttribute('#deidMarks', 'aria-checked') === 'false' && await page.locator('.toCheck').count() === 0, 'words to check get no mark while reading until the switch is on');
   await shot('13-method-panel');
   await page.click('[data-tool-switch="compare"]');
   check((await page.locator('.route [data-tool="compare"]').count()) === 0, 'switching a tool off takes its step out of the route');

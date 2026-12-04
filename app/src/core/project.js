@@ -11,7 +11,7 @@ import { ReadingWays } from './readingWays.js';
 import { MemoBook } from './memos.js';
 import { presetFor, toolById, methodById, kindOf, TOOL_STATE } from './methods.js';
 import { snapshotOf } from './rounds.js';
-import { Deidentification, REASONS, LIST_VERSION } from './deidentify.js';
+import { Deidentification, REASONS, LIST_VERSION, findWords, keyOf } from './deidentify.js';
 import { CoderWork } from './coders.js';
 
 const DEID = Object.freeze({ about: 'deidentify' });
@@ -174,6 +174,28 @@ export class Project {
   unlabelWord(key) {
     this.deid.unlabel(key);
     this.history.add('De-identification: went back to the numbered placeholder', DEID);
+  }
+
+  // Epic B2: words selected in a reading step become a detail of the
+  // person's own, shown as a placeholder in every answer at once. Throws
+  // for an empty selection.
+  hideDetail(text, texts) {
+    const clean = text.trim().replace(/\s+/gu, ' ');
+    if (!clean) throw new Error('Select the words to hide first.');
+    const key = keyOf(clean);
+    if (!this.deid.own.some((w) => keyOf(w) === key)) this.deid.own = [...this.deid.own, clean];
+    const row = findWords(texts, this.deid.own).find((r) => r.key === key);
+    const { [key]: _kept, ...rest } = this.deid.notIdentifying;
+    this.deid.notIdentifying = rest;
+    this.deid.replace(row, texts);
+    this.history.add(`De-identification: hid a detail selected while reading (${row.uses} ${row.uses === 1 ? 'use' : 'uses'})`,
+      { ...DEID, flag: 'The embeddings are not recomputed: similar answers are still found from the original words, on this computer.' });
+    return row;
+  }
+
+  showWordsToCheck(on) {
+    this.deid.showToCheck = on;
+    this.history.add(on ? 'Switched on: show words to check while reading' : 'Switched off: show words to check while reading', DEID);
   }
 
   // A word or phrase of the person's own to check. Throws for an empty one

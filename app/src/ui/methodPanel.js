@@ -21,6 +21,14 @@ function switchHtml({ id, name, note, on, reason }) {
     <span class="small" id="note-${id}">${esc(note ?? '')}</span>${why}</li>`;
 }
 
+// Epic B2: marks on words not yet decided, while reading. Off by default,
+// so reading is not cluttered with marks.
+function marksSwitchHtml(on) {
+  return `<li><button class="toolSwitch" role="switch" aria-checked="${on}" id="deidMarks" data-focus="switch-deidMarks" aria-describedby="note-deidMarks">
+      <span class="track" aria-hidden="true"><span class="knob"></span></span><b>Show words to check while reading</b></button>
+    <span class="small" id="note-deidMarks">A dotted line under words found in De-identify that you have not decided on yet. Select any words in an answer to hide them as a detail.</span></li>`;
+}
+
 function addHtml() {
   const options = METHODS.map((m) => (m.kinds.length === 1
     ? `<option value="${m.id}|${m.kinds[0].id}">${esc(m.name)}</option>`
@@ -44,13 +52,15 @@ export function methodPanelHtml(project, adding) {
     ${adding ? addHtml() : ''}
     <h3>Data protection</h3>
     <ul class="toolSwitches">${switches.filter(({ id }) => DATA_PROTECTION.includes(id)).map(switchHtml).join('')}</ul>
+    <ul class="toolSwitches">${marksSwitchHtml(project.deid.showToCheck)}</ul>
     <p class="small">Switching De-identify off only hides the step. Your decisions on words stay.</p>
     <h3>Tools <span class="small">· switched-on tools are in your route</span></h3>
     <ul class="toolSwitches">${switches.filter(({ id }) => !DATA_PROTECTION.includes(id)).map(switchHtml).join('')}</ul>
     <p class="small">Switching a tool off never deletes what you made with it. Every change is written in the audit trail.</p>`;
 }
 
-// actions: { choose(), switchTool(id, on), addSteps(methodId, kindId) }.
+// actions: { choose(), switchTool(id, on), addSteps(methodId, kindId),
+// showWordsToCheck(on) }.
 // Both changes draw the workspace again, with this panel open.
 export function wireMethodPanel(box, actions, { toggleAdding }) {
   $('#changeMethod', box).onclick = actions.choose;
@@ -63,6 +73,8 @@ export function wireMethodPanel(box, actions, { toggleAdding }) {
       actions.addSteps(methodId, kindId);
     };
   }
+  const marks = $('#deidMarks', box);
+  if (marks) marks.onclick = () => actions.showWordsToCheck(marks.getAttribute('aria-checked') !== 'true');
   for (const button of $$('[data-tool-switch]', box)) {
     button.onclick = () => {
       actions.switchTool(button.dataset.toolSwitch, button.getAttribute('aria-checked') !== 'true');

@@ -242,6 +242,7 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
       project.switchTool(id, on, { name, reason });
     }, focusKey),
     addSteps: (methodId, kindId, focusKey) => changeRoute(() => project.addSteps(methodId, kindId, methodLabel(methodId, kindId)), focusKey),
+    showWordsToCheck: (on, focusKey) => changeRoute(() => project.showWordsToCheck(on), focusKey),
   };
 
   // The Method button, and the one-time note on a project from before
