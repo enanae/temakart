@@ -28,7 +28,11 @@ import { closeButNotCoded, codedButUnlike, closestOtherCode, pickAnswers, groupS
 import { SharedWords } from '../../core/sharedWords.js';
 import { aboutOf, wireMemoBlocks } from '../memoBlock.js';
 import { readSheets } from '../../file/workbook.js';
-import { readCodebook, findExampleAnswer } from '../../core/codebookFile.js';
+import { readCodebook, findExampleAnswer, codebookFileSheets, codeMemos } from '../../core/codebookFile.js';
+import { writeSheets } from '../../file/workbook.js';
+import { answerFingerprints } from '../../core/fingerprint.js';
+import { methodById, kindOf } from '../../core/methods.js';
+import { saveFile, datedName } from '../saveFile.js';
 
 const TABS = [
   ['code', 'Read and code', renderReadCodeTab],
@@ -365,18 +369,61 @@ export class CodingWorkspace {
     this.say(`The example for “${code}” is now ${this.studentName(this.indexById.get(answerId)).toLowerCase()}'s answer.`);
   }
 
-  // A4: a codebook file fills the code cards.
-  bringInCodebook(fileName, buffer) {
+  // Epic F: the fingerprint of the interview file, made once.
+  fingerprints() {
+    this.fingerprintsMade ??= answerFingerprints(this.answers);
+    return this.fingerprintsMade;
+  }
+
+  // An example named by answer id counts only when this file has it.
+  exampleOf(row) {
+    if (row.exampleId) return this.indexById.has(row.exampleId) ? row.exampleId : null;
+    return findExampleAnswer(row.example, this.answers);
+  }
+
+  // A4: a codebook file fills the code cards. F1: a temakart codebook
+  // file also says whether it was made with this interview file and for
+  // which method.
+  async bringInCodebook(fileName, buffer) {
     try {
       const book = readCodebook(readSheets(buffer));
-      const report = this.project.bringInCodebook({ ...book, fileName }, (quote) => findExampleAnswer(quote, this.answers));
+      const report = this.project.bringInCodebook({ ...book, fileName }, (row) => this.exampleOf(row));
       this.bookReport = { ...report, fileName };
+      if (book.about) {
+        const { file } = await this.fingerprints();
+        this.bookReport.otherFile = Boolean(book.about.fingerprint) && book.about.fingerprint !== file;
+        const [id, kind] = book.about.method.split('/');
+        const method = methodById(id);
+        const mine = this.project.method;
+        if (method && (!mine || mine.id !== id || mine.kind !== kind)) this.bookReport.otherMethod = method.kinds.length > 1 ? `${method.name}, ${kindOf(method, kind).name}` : method.name;
+      }
       this.bookCode = null;
     } catch (error) {
       this.bookReport = { error: error.message };
     }
     this.focusNext('reportClose');
     this.changed();
+  }
+
+  // F1: what the codebook file would hold, for the Share panel.
+  shareSummary() {
+    const { plain, quoting } = codeMemos(this.project, this.answers);
+    return { codes: this.project.codeNames().length, memos: plain.length + (this.shareQuoting ? quoting.length : 0), quoting: quoting.length };
+  }
+
+  async shareCodebook() {
+    const { file } = await this.fingerprints();
+    const withQuoting = Boolean(this.shareQuoting);
+    const sheets = codebookFileSheets(this.project, { fingerprint: file, answers: this.answers, withQuoting });
+    const name = datedName('codebook');
+    saveFile(name, writeSheets(sheets));
+    const { codes, memos } = this.shareSummary();
+    this.project.history.add(`Saved a codebook file for a second coder: ${codes} ${codes === 1 ? 'code' : 'codes'}, ${memos} ${memos === 1 ? 'memo' : 'memos'} on codes${withQuoting ? ', including memos that quote an answer' : ''}`);
+    this.bookPanel = null;
+    this.bookReport = { saved: name };
+    this.focusNext('reportClose');
+    this.changed();
+    this.say(`Saved ${name} to your downloads.`);
   }
 
   closeBookReport() {

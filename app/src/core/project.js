@@ -199,15 +199,17 @@ export class Project {
 
   // Epic A4: a codebook table fills code cards. A card that already has a
   // different definition, example or rule keeps its own, and the report
-  // says so. exampleOf(quote) -> an answer id or null.
+  // says so. exampleOf(row) -> an answer id or null; the row has a quote
+  // (example) or, from a temakart codebook file, an answer id (exampleId).
   bringInCodebook({ rows, sheetName, fileName }, exampleOf) {
     const report = { codes: rows.length, added: 0, kept: [], examplesFound: 0, examplesMissing: 0 };
     for (const row of rows) {
       const code = this.findCode(row.name) ?? row.name;
       if (!this.findCode(code)) report.added++;
       this.codeCards.set(code, 'fromCodebook', true);
-      const example = row.example ? exampleOf(row.example) : null;
-      if (row.example) report[example ? 'examplesFound' : 'examplesMissing']++;
+      const given = Boolean(row.example || row.exampleId);
+      const example = given ? exampleOf(row) : null;
+      if (given) report[example ? 'examplesFound' : 'examplesMissing']++;
       const incoming = { definition: row.definition, rule: row.rule, example };
       for (const [field, value] of Object.entries(incoming)) {
         if (!value) continue;

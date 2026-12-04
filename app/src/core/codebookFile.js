@@ -1,11 +1,16 @@
 // Reads a codebook table (epic A4): one row per code, with the columns
 // name, definition, example and coding rule, in English or Norwegian. Only
 // the name column is needed. Works on sheets from file/workbook.js.
+// Epic F1 writes the same table to share with a second coder; there the
+// example is an answer id, never the answer's text.
+import { methodById, kindOf } from './methods.js';
+
 const HEADERS = {
   name: /^(code|code name|name|kode|kodenavn|navn)$/i,
   definition: /^(definition|definisjon|beskrivelse|description)$/i,
   example: /^(example|eksempel|example quote|sitat)$/i,
   rule: /^(rule|coding rule|kodingsregel|regel|avgrensning)$/i,
+  exampleId: /^example answer id$/i,
 };
 
 const clean = (value) => String(value ?? '').trim();
@@ -31,10 +36,13 @@ export function readCodebook(sheets) {
     if (!name || seen.has(name.toLocaleLowerCase())) continue;
     seen.add(name.toLocaleLowerCase());
     const field = (key) => (columns[key] ? clean(row[columns[key]]) : '');
-    rows.push({ name, definition: field('definition'), example: field('example'), rule: field('rule') });
+    const code = { name, definition: field('definition'), example: field('example'), rule: field('rule') };
+    if (columns.exampleId) code.exampleId = field('exampleId');
+    rows.push(code);
   }
   if (!rows.length) throw new Error('The codebook has a name column, but no codes in it.');
-  return { sheetName: sheet.name, columns, rows };
+  const about = aboutOf(sheets);
+  return about ? { sheetName: sheet.name, columns, rows, about } : { sheetName: sheet.name, columns, rows };
 }
 
 // The answer an example quote comes from: the only answer that contains the
@@ -46,4 +54,97 @@ export function findExampleAnswer(quote, answers) {
   if (wanted.length < 3) return null;
   const hits = answers.filter((a) => squash(a.text).includes(wanted));
   return hits.length === 1 ? hits[0].id : null;
+}
+
+// ---- epic F1: the codebook file for a second coder ----
+
+export const FORMAT = 'temakart codebook, version 1';
+const ABOUT_SHEET = 'About this file';
+const BOOK_SHEET = 'Codebook';
+const MEMO_SHEET = 'Memos on codes';
+// The keys of the About sheet the app reads back.
+const KEY = Object.freeze({ format: 'Format', fingerprint: 'Interview file fingerprint', method: 'Method id', called: 'Groups of codes are called' });
+
+const QUOTE_WORDS = 5; // a run of this many words from an answer counts as a quote
+const wordsOf = (text) => String(text).toLocaleLowerCase('nb').match(/[\p{L}\p{N}]+/gu) ?? [];
+const runs = (words, n) => words.length < n ? [] : words.slice(0, words.length - n + 1).map((_, i) => words.slice(i, i + n).join(' '));
+
+// Whether a memo quotes an answer: it holds a run of five words from one,
+// or the whole of an answer of three or four words.
+export function quoteFinder(answers) {
+  const long = new Set();
+  const short = [];
+  for (const { text } of answers) {
+    const words = wordsOf(text);
+    if (words.length >= QUOTE_WORDS) for (const run of runs(words, QUOTE_WORDS)) long.add(run);
+    else if (words.length >= 3) short.push(words.join(' '));
+  }
+  return (memoText) => {
+    const words = wordsOf(memoText);
+    if (runs(words, QUOTE_WORDS).some((run) => long.has(run))) return true;
+    const joined = ` ${words.join(' ')} `;
+    return short.some((answer) => joined.includes(` ${answer} `));
+  };
+}
+
+// The memos on codes, split into those that quote an answer and the rest.
+export function codeMemos(project, answers) {
+  const quotes = quoteFinder(answers);
+  const memos = project.memos.memos.filter((m) => m.about.kind === 'code');
+  return { plain: memos.filter((m) => !quotes(m.text)), quoting: memos.filter((m) => quotes(m.text)) };
+}
+
+function methodLabel(method) {
+  if (!method) return 'None chosen';
+  const found = methodById(method.id);
+  if (!found) return method.id;
+  return found.kinds.length > 1 ? `${found.name}, ${kindOf(found, method.kind).name}` : found.name;
+}
+
+const isoDay = (time) => new Date(time).toISOString().slice(0, 10);
+
+// The sheets of the codebook file: [{ name, rows }], rows as arrays of
+// cells. Holds the codes, definitions, coding rules, each example's answer
+// id, the method settings and memos on codes; never interview text, coding
+// or vectors. A memo that quotes an answer is left out unless
+// withQuoting, and the About sheet says which.
+// answers: [{ id, text }], only to find memos that quote them.
+export function codebookFileSheets(project, { fingerprint, answers, withQuoting = false, at = Date.now() }) {
+  const codes = project.codeNames();
+  const { plain, quoting } = codeMemos(project, answers);
+  const memos = withQuoting ? [...plain, ...quoting].sort((a, b) => a.at - b.at) : plain;
+  const quotingLine = !quoting.length ? 'None of the memos on codes quotes an answer.'
+    : withQuoting ? `${quoting.length} ${quoting.length === 1 ? 'memo quotes' : 'memos quote'} an answer and ${quoting.length === 1 ? 'is' : 'are'} included, as the person who made the file chose.`
+      : `${quoting.length} ${quoting.length === 1 ? 'memo quotes' : 'memos quote'} an answer, so ${quoting.length === 1 ? 'it was' : 'they were'} left out.`;
+  const about = [
+    ['What this is', 'A codebook from temakart, to give to a second coder. Bring it in on the Codebook step.'],
+    ['What it holds', `${codes.length} ${codes.length === 1 ? 'code' : 'codes'} with their definitions and coding rules, the answer id of each example, the method settings, and ${memos.length} ${memos.length === 1 ? 'memo' : 'memos'} on codes.`],
+    ['What it never holds', 'Interview text, which answers have which codes (your coding), or the computer’s readings of the answers.'],
+    ['Memos that quote an answer', quotingLine],
+    ['Examples', 'An example is named by its answer id (the cell or row in the interview file), so your partner sees the answer in their own copy of the file.'],
+    [KEY.fingerprint, fingerprint],
+    ['About the fingerprint', 'A short code made from the interview file, so your partner’s app can check that you both have the same file. The text cannot be read back from it.'],
+    ['Method', methodLabel(project.method)],
+    [KEY.method, project.method ? `${project.method.id}/${project.method.kind}` : ''],
+    [KEY.called, project.method?.called ?? ''],
+    ['Made', isoDay(at)],
+    [KEY.format, FORMAT],
+  ];
+  const book = [['Code', 'Definition', 'Coding rule', 'Example answer id'], ...codes.map((code) => {
+    const card = project.codeCards.of(code);
+    return [code, card.definition ?? '', card.rule ?? '', card.example ?? ''];
+  })];
+  const sheets = [{ name: BOOK_SHEET, rows: book }, { name: ABOUT_SHEET, rows: [['About', ''], ...about] }];
+  if (memos.length) sheets.push({ name: MEMO_SHEET, rows: [['Code', 'Date', 'Memo'], ...memos.map((m) => [m.about.ref, isoDay(m.at), m.text])] });
+  return sheets;
+}
+
+// What a temakart codebook file says about itself, or null for any other
+// codebook: { fingerprint, method, called }.
+export function aboutOf(sheets) {
+  const sheet = sheets.find((s) => s.name === ABOUT_SHEET);
+  if (!sheet) return null;
+  const pairs = new Map((sheet.grid ?? []).map((r) => [String(r[0] ?? '').trim(), String(r[1] ?? '').trim()]));
+  if (pairs.get(KEY.format) !== FORMAT) return null;
+  return { fingerprint: pairs.get(KEY.fingerprint) ?? '', method: pairs.get(KEY.method) ?? '', called: pairs.get(KEY.called) ?? '' };
 }

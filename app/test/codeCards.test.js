@@ -209,7 +209,7 @@ test('A4: bringing in a codebook fills empty card fields and lists unused codes'
       { name: 'fagspråk', definition: 'Lead definition', example: 'quote', rule: 'Only language' },
       { name: 'time pressure', definition: 'Too little time', example: 'missing', rule: '' },
     ],
-  }, (quote) => (quote === 'quote' ? 'B14' : null));
+  }, (row) => (row.example === 'quote' ? 'B14' : null));
   assert.deepEqual(report, { codes: 2, added: 1, kept: ['definition of “Fagspråk”'], examplesFound: 1, examplesMissing: 1 });
   assert.equal(project.codeCards.of('Fagspråk').definition, 'My own definition');
   assert.equal(project.codeCards.of('Fagspråk').rule, 'Only language');

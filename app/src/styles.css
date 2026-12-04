@@ -524,6 +524,8 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .example small,.bookAnswer small,.pickAnswer small{color:var(--soft);font-weight:600;font-size:13px}
 .cardActs{border-top:1px solid var(--line);padding-top:10px}
 .bookForm{display:grid;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.sharePanel{margin-bottom:16px;max-width:760px}
+.sharePanel h3,.sharePanel p{margin:0}
 .bookAnswers{display:grid;gap:6px;max-height:360px;overflow:auto}
 .bookAnswer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .bookAnswer p{margin:0;font-size:15px;line-height:1.45}
