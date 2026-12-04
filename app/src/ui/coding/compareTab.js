@@ -14,7 +14,7 @@ import { mapOn } from '../../map/readingMap.js';
 import { renderGroupMaps } from '../../map/groupMaps.js';
 
 const SHOWN_WORDS = 40;
-const VIEWS = [['categories', 'Categories by group'], ['words', 'Typical words']];
+const VIEWS = [['categories', 'Categories by group'], ['words', 'Keywords (keyness)']];
 
 // With more groups than this, the table takes the full width and the
 // answers move under it.
@@ -135,7 +135,7 @@ function viewSwitch(ws) {
   return `<div class="seg cmpView" role="group" aria-label="Show">${views.map(([id, label]) => `<button class="${view === id ? 'on' : ''}" data-view="${id}" data-focus="view-${id}" aria-pressed="${view === id}">${label}</button>`).join('')}</div>`;
 }
 
-// Epic C2: the words most typical of one group, against all the others.
+// Epic C2: keywords (keyness), the words of one group against all the others.
 function wordsView(ws, groups) {
   const target = groups.find((g) => g.key === ws.keyGroup) ?? groups[0];
   const groupOf = new Map(groups.flatMap((g) => g.students.map((id) => [id, g.key])));
@@ -145,7 +145,7 @@ function wordsView(ws, groups) {
   const { words } = typicalWords(texts, (id) => groupOf.get(id), target.key, { minStudents: min });
   const picker = `<div class="seg keyGroups" role="group" aria-label="Group">${groups.map((g) => `<button class="${g === target ? 'on' : ''}" data-key-group="${esc(g.key)}" data-focus="kg-${esc(g.key)}" aria-pressed="${g === target}">${esc(g.label)}</button>`).join('')}</div>`;
   const small = target.students.length < SMALL_GROUP
-    ? `<p class="small few">${esc(target.label)} has ${plural(target.students.length, 'student')}, under ${SMALL_GROUP}, so its typical words say little on their own.</p>` : '';
+    ? `<p class="small few">${esc(target.label)} has ${plural(target.students.length, 'student')}, under ${SMALL_GROUP}, so its keywords say little on their own.</p>` : '';
   const rows = words.slice(0, SHOWN_WORDS).map((w) => `<tr><th scope="row">${esc(w.word)}</th>
       <td>${w.timesMore >= 100 ? 'over 100' : w.timesMore.toFixed(1)}</td><td>${w.logLikelihood.toFixed(1)}</td><td>${w.students}</td><td>${w.uses}</td>
       <td><button class="btn small show" data-uses="${esc(w.word)}" data-focus="uses-${esc(w.word)}">Concordance</button></td></tr>`).join('');
@@ -155,8 +155,8 @@ function wordsView(ws, groups) {
         <tbody>${rows}</tbody></table>${words.length > SHOWN_WORDS ? `<p class="small">The ${SHOWN_WORDS} most typical of ${words.length}.</p>` : ''}`
     : `<p class="small" role="status">No word is used by at least ${plural(min, 'student')} in ${esc(target.label)} and clearly more often than in the other groups.</p>`;
   return `<div class="keyWords">
-    <h2>Typical words</h2>
-    <p class="small">Keyness: each word in one group against the same word in all the others. “Times more often” is how much more common it is here (log ratio); log-likelihood says how unlikely the difference is by chance (3.84 or more).</p>
+    <h2>Keywords (keyness)</h2>
+    <p class="small">Words much more common in this group than in the others. Each word in the group is compared with the same word in all the other groups. “Times more often” comes from the log ratio, the size of the difference. Log-likelihood (G²) says how unlikely the difference is by chance; a word is kept at 3.84 or more (p &lt; 0.05).</p>
     ${picker}${small}
     <label class="small keyMin">Leave out words used by fewer than <input class="field" type="number" min="1" max="50" id="keyMin" data-focus="keyMin" value="${min}"> students</label>
     ${table}
@@ -205,7 +205,7 @@ export function renderCompareTab(body, ws) {
     return;
   }
   if (!ws.project.categories.categories.length) {
-    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div><div class="empty"><p>No categories yet. Group your codes into categories first, then compare them here. Typical words need no categories.</p><button class="btn go" id="toCategories">Codes to categories</button></div>${expectationBox(ws)}`;
+    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div><div class="empty"><p>No categories yet. Group your codes into categories first, then compare them here. Keywords need no categories.</p><button class="btn go" id="toCategories">Codes to categories</button></div>${expectationBox(ws)}`;
     $('#toCategories', body).onclick = () => ws.showTab('categories');
     wireViews(body, ws);
     return;

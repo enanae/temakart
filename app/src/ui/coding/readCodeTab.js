@@ -135,7 +135,7 @@ export function renderReadCodeTab(body, ws) {
         <datalist id="codeList">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
         <button class="btn make" type="submit" data-focus="codeName">Add code</button>
         <p class="formError" id="codeError" role="alert"></p>
-        <p class="small keyLine" id="codeKeys">Enter adds the code and takes you back to the answer, where J, K and B work. Esc leaves the field without adding.</p>
+        <p class="small keyLine" id="codeKeys">Enter adds the code and takes you back to the answer, where J, K and B work. Shift+Enter adds it and opens the next answer in mixed order. Esc leaves the field without adding.</p>
       </form>
       ${answerMemos(ws)}
       ${otherAnswers(ws)}
@@ -161,20 +161,34 @@ function wire(body, ws) {
   for (const [id, act] of Object.entries(actions)) $(`#${id}`, body).onclick = act;
 
   const field = $('#codeName', body);
-  $('#newCode', body).onsubmit = (event) => {
-    event.preventDefault();
+  // Returns whether the code was added.
+  const add = () => {
     try {
       const { code, added } = ws.addCode(field.value);
       ws.say(added ? `Code “${code}” added.` : `This answer already has “${code}”.`);
       if (!added) { $('#codeError', body).textContent = `This answer already has “${code}”.`; field.focus(); }
+      return added;
     } catch (error) {
       $('#codeError', body).textContent = error.message;
       field.focus();
+      return false;
     }
+  };
+  $('#newCode', body).onsubmit = (event) => {
+    event.preventDefault();
+    add();
   };
   field.oninput = () => { $('#codeError', body).textContent = ''; };
   // Esc leaves the field for the answer, so the move keys work again.
-  field.onkeydown = (event) => { if (event.key === 'Escape') $('.quote', body).focus({ preventScroll: true }); };
+  field.onkeydown = (event) => {
+    if (event.key === 'Escape') $('.quote', body).focus({ preventScroll: true });
+    if (event.key === 'Enter' && event.shiftKey) {
+      event.preventDefault();
+      if (!add()) return;
+      ws.focusNext('codeName'); // the next answer opens with the field ready
+      ws.goNextInMixedOrder();
+    }
+  };
 
   for (const chip of $$('[data-peek]', body)) chip.onclick = () => ws.peek(chip.dataset.peek);
   $('#peekRemove', body)?.addEventListener('click', () => ws.removeCode(ws.peekCode));
