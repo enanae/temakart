@@ -121,7 +121,7 @@ export function renderDeidentifyStep(body, ws) {
     ${rows.length ? `<ol class="deidList" aria-label="Words to check">${shown.map((row) => rowHtml(row, texts, project.deid)).join('')}</ol>` : '<p>No words found by the rules. Add any the rules miss above.</p>'}
     ${rows.length > shown.length ? `<button class="btn small show" id="deidMore" data-focus="deidMore">Show ${Math.min(PAGE, rows.length - shown.length)} more of ${rows.length - shown.length}</button>` : ''}
     <p class="small">Replace all shows a placeholder, such as [person 1], wherever the word is used in the project and in every export. It is numbered within each student’s answers, so the same word keeps the same label in one student’s answers. The original file keeps the word, and similar answers are still found from the original words.</p>
-    <p class="small">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the words, <kbd>R</kbd> replaces one with a placeholder, <kbd>N</kbd> marks one as not identifying, <kbd>A</kbd> adds a word.</p>
+    <p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the words, <kbd>R</kbd> replaces one with a placeholder, <kbd>N</kbd> marks one as not identifying, <kbd>A</kbd> adds a word.</p>
   </div>`;
   wire(body, ws, rows, texts);
 }

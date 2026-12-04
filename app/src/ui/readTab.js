@@ -116,7 +116,7 @@ export function renderReadTab(body, ws) {
   body.innerHTML = `<div class="read">
     <div class="answer">
       <div class="nav moveBar">
-        <button class="btn go back" id="back" data-focus="back" ${ws.history.length ? '' : 'disabled'}><span aria-hidden="true">←</span> Back ${key('B')}</button>
+        <button class="btn back" id="back" data-focus="back" ${ws.history.length ? '' : 'disabled'}><span aria-hidden="true">←</span> Back ${key('B')}</button>
         <button class="btn go" id="nextUnread" data-focus="nextUnread" aria-keyshortcuts="J">Next unread ${key('J')}</button>
         <button class="btn go" id="nextSimilar" data-focus="nextSimilar" aria-keyshortcuts="K" ${ready ? '' : 'disabled'}>Next similar ${key('K')}</button>
       </div>

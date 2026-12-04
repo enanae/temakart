@@ -183,7 +183,7 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, cod
     </div>
     ${rememberChoiceHtml()}
     <div class="nav tableNav">
-      <button class="btn go back" id="back">← Another file</button>
+      <button class="btn back" id="back">← Another file</button>
       <button class="btn decide" id="go">Looks right</button>
     </div>
   </section>`;

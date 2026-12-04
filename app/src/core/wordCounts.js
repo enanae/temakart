@@ -1,0 +1,59 @@
+// Epic C3: word frequencies, per group and per student. Each word shows
+// its uses and the number of students who used it, side by side, since a
+// word one student repeats is not a word many students share. Placeholders
+// from de-identification are never counted; stop words are left out. It
+// needs no embedding model.
+import { wordsOf } from './keyness.js';
+import { STOP_WORDS } from './stopWords.js';
+
+// The stop words in use: the shipped list with the person's own changes.
+// changes: { added: [word], removed: [word] }.
+export function stopWordsOf(changes = {}) {
+  const words = new Set(STOP_WORDS);
+  for (const w of changes.removed ?? []) words.delete(w);
+  for (const w of changes.added ?? []) words.add(w);
+  return words;
+}
+
+// texts: [{ text, personId }], as they show. groupOf(personId) gives the
+// group's key, or null to count without groups. Returns words, most used
+// first: [{ word, uses, students, byGroup: { key: { uses, students } } }],
+// and the number of words counted.
+export function wordFrequencies(texts, { stopWords = new Set(), groupOf = () => null } = {}) {
+  const found = new Map();
+  let counted = 0;
+  for (const { text, personId } of texts) {
+    const group = groupOf(personId);
+    for (const word of wordsOf(text)) {
+      if (stopWords.has(word)) continue;
+      counted += 1;
+      if (!found.has(word)) found.set(word, { word, uses: 0, people: new Set(), byGroup: new Map() });
+      const row = found.get(word);
+      row.uses += 1;
+      row.people.add(personId);
+      if (group !== null) {
+        if (!row.byGroup.has(group)) row.byGroup.set(group, { uses: 0, people: new Set() });
+        const cell = row.byGroup.get(group);
+        cell.uses += 1;
+        cell.people.add(personId);
+      }
+    }
+  }
+  const words = [...found.values()].map(({ word, uses, people, byGroup }) => ({
+    word,
+    uses,
+    students: people.size,
+    byGroup: Object.fromEntries([...byGroup].map(([key, cell]) => [key, { uses: cell.uses, students: cell.people.size }])),
+  })).sort((a, b) => b.uses - a.uses || b.students - a.students || a.word.localeCompare(b.word, 'nb'));
+  return { words, counted };
+}
+
+// One student's words, most used first: [{ word, uses }].
+export function wordsOfStudent(texts, personId, stopWords = new Set()) {
+  const counts = new Map();
+  for (const t of texts) {
+    if (t.personId !== personId) continue;
+    for (const word of wordsOf(t.text)) if (!stopWords.has(word)) counts.set(word, (counts.get(word) ?? 0) + 1);
+  }
+  return [...counts].map(([word, uses]) => ({ word, uses })).sort((a, b) => b.uses - a.uses || a.word.localeCompare(b.word, 'nb'));
+}

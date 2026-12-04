@@ -60,7 +60,7 @@ function draw(focusKey = null) {
     ${word ? `<p class="small">Longer words that start with “${esc(word)}” count too.</p>${formsHtml(forms)}` : ''}
     ${resultsHtml(found)}
     <p class="small kwicNote"><b>What this shows and what it misses.</b> Every use of the word as written, in every answer, with the words around it. It misses the same idea in other words, and compounds where the word is not at the start, such as “fagtverr”. It needs no embedding model.</p>
-    <p class="small">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the lines, <kbd>Enter</kbd> opens the full answer.</p>`;
+    <p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the lines, <kbd>Enter</kbd> opens the full answer.</p>`;
   wire();
   const target = focusKey && panel.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`);
   (target ?? $('#kwicWord', panel)).focus();
