@@ -558,3 +558,8 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .ask input{flex:none;width:18px;height:18px;margin-top:3px;accent-color:var(--ink)}
 .ask > span{display:grid;gap:2px}
 .askResult{max-width:760px;position:static}
+.methodChoice h1:focus{outline:none}
+.resetNote{flex:1 1 100%;margin:0}
+/* phones: the route sits at the bottom, so the project buttons go right
+   under the header, as on wide screens (method core round, M4) */
+@media (max-width:600px){.workInfo{order:1;border-top:0;margin:0;padding:0 0 10px;gap:8px}.projectPanels{order:1}}

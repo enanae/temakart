@@ -111,7 +111,7 @@ try {
   // file again uses the kept model instead of downloading it.
   await page.goto(home);
   await page.waitForSelector('#modelLine:not([hidden])', { timeout: 5000 });
-  check(true, 'the start page lists the kept language model with its size');
+  check(true, 'the start page lists the kept embedding model with its size');
   await page.click('[data-delete-readings]');
   await page.waitForSelector('#removed:has-text("similar answers")');
   await page.waitForTimeout(300);
@@ -119,14 +119,14 @@ try {
   await openTestFile({ tickRemember: true, again: true });
   await page.waitForSelector('#startNow, .read .quote', { timeout: 60000 });
   await page.waitForSelector('.cards .card', { timeout: 300000 });
-  check(modelDownloads.length === 0, `the kept language model is used, not downloaded again (${modelDownloads.length} parts downloaded)`);
+  check(modelDownloads.length === 0, `the kept embedding model is used, not downloaded again (${modelDownloads.length} parts downloaded)`);
 
   // People control what is kept: each part can be deleted on its own.
   await page.goto(home);
   await page.waitForSelector('#modelLine:not([hidden])', { timeout: 5000 });
   await page.click('#deleteModel');
-  await page.waitForSelector('#removed:has-text("language model")');
-  check(await page.locator('#modelLine').isHidden(), 'the language model can be deleted');
+  await page.waitForSelector('#removed:has-text("embedding model")');
+  check(await page.locator('#modelLine').isHidden(), 'the embedding model can be deleted');
   await page.waitForSelector('[data-delete-file]');
   await page.click('[data-delete-file]');
   await page.waitForSelector('#removed:has-text("copy")');

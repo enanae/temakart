@@ -18,7 +18,7 @@ export const TOOLS = Object.freeze([
   { id: 'growTheme', note: 'The computer suggests answers for a theme; you say yes or no.', name: 'Grow a theme', built: true },
   { id: 'codeCards', note: 'A definition, an example and a coding rule for each code.', name: 'Codebook', built: true },
   { id: 'memos', note: 'Dated notes on codes, categories, answers and the project.', name: 'Memos', built: true },
-  { id: 'wordLenses', name: 'Word lenses', built: false },
+  { id: 'wordLenses', name: 'Corpus tools', built: false },
   { id: 'categories', note: 'Group codes into categories.', name: 'Codes to categories', built: true },
   { id: 'separates', note: 'Write how each category differs from the others.', name: 'What separates them', built: true },
   { id: 'relate', name: 'Relate categories', built: false },

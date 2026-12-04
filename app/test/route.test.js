@@ -51,9 +51,10 @@ test('the start step is the saved one, else the first built one', () => {
 
 test('a tab change moves the route to a step that opens that tab', () => {
   const steps = routeOf(withMethod('qca', 'eloKyngas'));
-  // steps 3 and 4 both open Codes to categories: pressing 4 stays on 4
-  assert.equal(stepForTab(steps, 4, SCREENS.CODING, 'categories'), 4);
-  assert.equal(stepForTab(steps, 2, SCREENS.CODING, 'categories'), 3);
+  const [a, b] = steps.flatMap((s, i) => (s.tool === 'categories' ? [i] : []));
+  // two steps open Codes to categories: pressing the second stays on it
+  assert.equal(stepForTab(steps, b, SCREENS.CODING, 'categories'), b);
+  assert.equal(stepForTab(steps, 2, SCREENS.CODING, 'categories'), a);
   // a tab no step opens keeps the current step
   assert.equal(stepForTab(steps, 2, SCREENS.CODING, 'challenge'), 2);
 });
@@ -66,9 +67,9 @@ test('a new method starts its route from the beginning', () => {
   assert.equal(Project.fromJSON(project.toJSON()).step, null);
 });
 
-test('tools the method has on, but in no step, get a step before the report', () => {
+test('tools the method has on, but in no step, get a step right after the first reading step', () => {
   const labels = (help) => routeOf(withMethod('qca', 'eloKyngas', help)).map((s) => s.label);
-  assert.deepEqual(labels('while').slice(-4), ['Similar answers while reading', 'Grow a theme', 'Codebook', 'Report with quotes']);
+  assert.deepEqual(labels('while').slice(2, 6), ['Open coding', 'Similar answers while reading', 'Grow a theme', 'Codebook']);
   assert.ok(!labels('after').includes('Similar answers while reading'), 'similar answers go with how the computer helps');
   assert.ok(!routeOf(withMethod('ta', 'reflexive')).some((s) => s.tool === 'growTheme'), 'a tool the method leaves out gets no step');
 });
@@ -81,14 +82,15 @@ test('a tool switched off leaves the route; switched back on, it returns', () =>
   assert.ok(routeOf(project).some((s) => s.tool === 'negativeCases'));
 });
 
-test('a tool the method leaves out can be switched on; it gets a step before the report, and the trail says why it was left out', () => {
+test('a tool the method leaves out can be switched on; it gets a step after the first reading step, and the trail says why it was left out', () => {
   const project = withMethod('phen', 'marton');
   const growTheme = toolSwitches(project).find((s) => s.id === 'growTheme');
   assert.equal(growTheme.on, false);
   assert.ok(growTheme.reason);
   project.switchTool('growTheme', true, growTheme);
   const steps = routeOf(project);
-  assert.equal(steps.at(-2).tool, 'growTheme');
+  const coding = steps.findIndex((s) => s.tool === 'readCode');
+  assert.equal(steps[coding + 1].tool, 'growTheme'); // right after reading and coding
   assert.equal(steps.at(-1).tool, 'report');
   const [last] = project.history.newestFirst();
   assert.match(last.text, /^Switched on /);
@@ -162,4 +164,20 @@ test('screens name a step as the route calls it, or say which step when the rout
   qca.switchTool('readCode', false, { name: 'Read and code' });
   assert.equal(nav(qca).nameOf(['readCode'], 'the coding step'), 'the coding step');
   assert.equal(nav(Project.fromJSON({ help: 'while' })).nameOf(['similar', 'readParagraphs'], 'x'), '“Read”');
+});
+
+test('choosing a method again says what goes back to its defaults, in the trail too (M5)', () => {
+  const project = withMethod('phen', 'marton');
+  project.switchTool('compare', false, { name: 'Compare groups' });
+  project.addSteps('ta', 'reflexive', 'Thematic analysis, Reflexive');
+  assert.deepEqual(project.methodResets, ['Compare groups switched off', 'the steps of Thematic analysis, Reflexive (Braun and Clarke) added']);
+  project.chooseMethod({ id: 'phen', kind: 'marton', called: 'categories', help: 'after', label: 'Phenomenography, Marton' });
+  assert.match(project.history.newestFirst().find((e) => e.text.startsWith('Changed the method')).flag, /Compare groups switched off; the steps of Thematic analysis/);
+  assert.deepEqual(project.methodResets, []);
+});
+
+test('steps added from another method use the first method’s word for groups (M5)', () => {
+  const project = withMethod('qca', 'eloKyngas');
+  project.addSteps('ta', 'reflexive', 'x');
+  assert.ok(routeOf(project).some((s) => s.label === 'Defining and naming categories'));
 });
