@@ -8,6 +8,11 @@ import { CodeCards, CARD_FIELD_NAMES } from './codeCards.js';
 import { sameName } from './names.js';
 import { CodingTimes } from './codingTimes.js';
 import { MemoBook } from './memos.js';
+import { presetFor, toolById, TOOL_STATE } from './methods.js';
+
+// Entries of the method record in the audit trail (epic H6).
+const METHOD = Object.freeze({ about: 'method' });
+const leftOut = (reason) => `The method’s authors leave this out: ${reason}`;
 
 export const HELP = Object.freeze({ WHILE: 'while', AFTER: 'after' });
 export const HELP_NAMES = Object.freeze({ while: 'While I read', after: 'After I have coded' });
@@ -62,9 +67,9 @@ export class Project {
     this.method = { id, kind, called, tools: {}, added: [] };
     this.methodNoteSeen = true;
     this.step = null; // the new route starts at its first step
-    this.history.add(`${first ? 'Chose' : 'Changed'} the method: ${label}; groups of codes are called ${called}`);
-    if (this.help === null) this.history.add(`Chose when the computer helps: ${HELP_NAMES[help]}`);
-    else if (help !== this.help) this.history.add(`Switched when the computer helps to: ${HELP_NAMES[help]}`);
+    this.history.add(`${first ? 'Chose' : 'Changed'} the method: ${label}; groups of codes are called ${called}`, METHOD);
+    if (this.help === null) this.history.add(`Chose when the computer helps: ${HELP_NAMES[help]}`, METHOD);
+    else if (help !== this.help) this.history.add(`Switched when the computer helps to: ${HELP_NAMES[help]}`, METHOD);
     this.help = help;
     this.notePreconceptions(expectationText);
   }
@@ -74,20 +79,26 @@ export class Project {
   // as a note, and nothing is blocked. "Similar answers while reading" is
   // how the computer helps.
   switchTool(tool, on, { name, reason = null }) {
+    const flag = reason && on ? leftOut(reason) : '';
     if (tool === 'similar') {
       this.help = on ? HELP.WHILE : HELP.AFTER;
-      this.history.add(`Switched when the computer helps to: ${HELP_NAMES[this.help]}`, reason && on ? { note: `The method's authors leave this out: ${reason}` } : {});
+      this.history.add(`Switched when the computer helps to: ${HELP_NAMES[this.help]}`, { ...METHOD, flag });
       return;
     }
     this.method.tools = { ...this.method.tools, [tool]: on };
-    this.history.add(`Switched ${on ? 'on' : 'off'} ${name}${on ? '' : '; what was made with it is kept'}`, reason && on ? { note: `The method's authors leave this out: ${reason}` } : {});
+    this.history.add(`Switched ${on ? 'on' : 'off'} ${name}${on ? '' : '; what was made with it is kept'}`, { ...METHOD, flag });
   }
 
   // Epic H5: the steps of another method join the route; names follow the
-  // first method.
+  // first method. A step that brings a tool the first method's authors
+  // leave out is kept, and the audit trail says so (epic H6).
   addSteps(methodId, kindId, label) {
     this.method.added = [...(this.method.added ?? []), [methodId, kindId]];
-    this.history.add(`Added the steps of ${label}`);
+    const base = presetFor(this.method.id, this.method.kind);
+    const against = [...new Set(presetFor(methodId, kindId).steps.map(([, tool]) => tool))]
+      .filter((tool) => base.tools[tool]?.state === TOOL_STATE.OFF && this.method.tools[tool] === undefined)
+      .map((tool) => `${toolById(tool).name}: ${base.tools[tool].reason}`);
+    this.history.add(`Added the steps of ${label}`, { ...METHOD, flag: against.length ? leftOut(against.join(' ')) : '' });
   }
 
   // Returns whether anything changed.
@@ -95,7 +106,7 @@ export class Project {
     if (!text.trim() || text.trim() === this.expectation?.text) return false;
     const first = !this.expectation;
     this.expectation = { text: text.trim(), at: Date.now() };
-    this.history.add(first ? 'Wrote down my preconceptions' : 'Changed my preconceptions');
+    this.history.add(first ? 'Wrote down my preconceptions' : 'Changed my preconceptions', METHOD);
     return true;
   }
 
