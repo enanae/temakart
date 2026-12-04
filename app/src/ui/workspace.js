@@ -81,6 +81,7 @@ export class Workspace {
         ${projectButtonsHtml()}
         <button class="btn small go back" id="newFile">Load another file</button>
       </div>
+      <p class="small deidReminder" id="deidReminder" hidden></p>
       <div class="projectPanels">${projectPanelsHtml(this.project)}</div>
       <div id="tabBody"></div>
       <p class="srOnly" id="announce" aria-live="polite"></p>

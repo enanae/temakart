@@ -43,10 +43,10 @@ test('a project from before methods keeps the tabs it had', () => {
 test('the start step is the saved one, else the first built one', () => {
   const steps = routeOf(withMethod('qca', 'eloKyngas'));
   assert.equal(steps[1].home, null); // familiarisation is not built yet
-  assert.equal(startStep(steps, null), 2); // after De-identify, a page of its own
+  assert.equal(startStep(steps, null), 0); // a new project starts at De-identify
   assert.equal(startStep(steps, 3), 3);
-  assert.equal(startStep(steps, 40), 2);
-  assert.equal(startStep(routeOf(withMethod('phen', 'marton')), null), 2); // after De-identify and Your preconceptions
+  assert.equal(startStep(steps, 40), 0);
+  assert.equal(startStep(routeOf(withMethod('phen', 'marton')), null), 0);
 });
 
 test('a tab change moves the route to a step that opens that tab', () => {

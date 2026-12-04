@@ -141,6 +141,8 @@ export function toolSwitches(project) {
 // the method screen, so the route starts with the reading).
 export function startStep(steps, saved) {
   if (Number.isInteger(saved) && saved >= 0 && saved < steps.length) return saved;
+  // A new project starts at De-identify, step 1 of every route (B4).
+  if (steps[0]?.tool === 'deidentify') return 0;
   const first = steps.findIndex((s) => s.home?.screen);
   return first < 0 ? 0 : first;
 }
