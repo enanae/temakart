@@ -133,6 +133,7 @@ export class CodingWorkspace {
       ${this.routeNav.html()}
       ${this.loopBar.html()}
       <div class="workInfo">
+        <span class="viewSlot" id="viewSlot"></span>
         <span class="progress" id="progress"></span>
         ${projectButtonsHtml()}
         <button class="btn small go back" id="newFile">Load another file</button>
@@ -169,6 +170,7 @@ export class CodingWorkspace {
     this.loopBar.draw();
     $('#progress', this.container).textContent = `${this.project.readAnswers.size.toLocaleString('en-GB')} of ${this.answers.length.toLocaleString('en-GB')} read`;
     document.onkeydown = null; // each tab sets its own keys
+    $('#viewSlot', this.container).innerHTML = ''; // reading steps put the List or Map switch here (epic G2)
     const body = $('#tabBody', this.container);
     if (this.tab === 'later') renderLaterStep(body, this.routeNav.step);
     else if (this.tab === 'preconceptions') renderPreconceptionsStep(body, this);

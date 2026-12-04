@@ -52,9 +52,37 @@ function cosineDistance(a, b) {
   return 1 - sum;
 }
 
-// Scales points into the unit square, keeping their shape (one scale for
-// both axes) and centring the shorter side. points: [[x, y]].
-// Returns a Float32Array [x0, y0, x1, y1, ...] with every value in 0..1.
+// UMAP can leave small, separate groups (near-identical answers, such as
+// "I don't know") far from the rest; scaled as they are, everything else
+// would be squeezed into a corner. So dots further from the middle than
+// 90% of all dots are pulled in along their own direction into a thin
+// outer band, keeping their order. points: [[x, y]]; returns new points.
+const MOST = 0.9;
+const BAND = 0.15; // the outer band, as a share of the radius that holds most dots
+
+function quantile(sorted, q) {
+  return sorted[Math.round(q * (sorted.length - 1))];
+}
+
+export function pullInStragglers(points) {
+  const median = (k) => quantile(points.map((p) => p[k]).sort((a, b) => a - b), 0.5);
+  const [cx, cy] = [median(0), median(1)];
+  const gaps = points.map(([x, y]) => Math.hypot(x - cx, y - cy));
+  const radius = quantile([...gaps].sort((a, b) => a - b), MOST);
+  if (!radius) return points;
+  return points.map(([x, y], i) => {
+    const gap = gaps[i];
+    if (gap <= radius) return [x, y];
+    const pulled = radius * (1 + BAND * (1 - Math.exp(-(gap - radius) / radius)));
+    return [cx + ((x - cx) / gap) * pulled, cy + ((y - cy) / gap) * pulled];
+  });
+}
+
+// Scales points into the unit square inside a thin margin, keeping their
+// shape (one scale for both axes) and centring the shorter side.
+// points: [[x, y]]. Returns a Float32Array [x0, y0, x1, y1, ...], 0..1.
+export const EDGE = 0.03;
+
 export function fitSquare(points) {
   const out = new Float32Array(points.length * 2);
   if (!points.length) return out;
@@ -62,11 +90,12 @@ export function fitSquare(points) {
   const ys = points.map((p) => p[1]);
   const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const span = Math.max(maxX - minX, maxY - minY) || 1;
-  const offX = (1 - (maxX - minX) / span) / 2;
-  const offY = (1 - (maxY - minY) / span) / 2;
+  const inner = 1 - 2 * EDGE;
+  const offX = EDGE + ((1 - (maxX - minX) / span) / 2) * inner;
+  const offY = EDGE + ((1 - (maxY - minY) / span) / 2) * inner;
   points.forEach(([x, y], i) => {
-    out[2 * i] = offX + (x - minX) / span;
-    out[2 * i + 1] = offY + (y - minY) / span;
+    out[2 * i] = offX + ((x - minX) / span) * inner;
+    out[2 * i + 1] = offY + ((y - minY) / span) * inner;
   });
   return out;
 }
@@ -96,7 +125,7 @@ export function layOut(vectors, { onProgress = () => {} } = {}) {
     if (epoch % every === 0) onProgress(epoch, total);
   }
   onProgress(total, total);
-  return fitSquare(umap.getEmbedding());
+  return fitSquare(pullInStragglers(umap.getEmbedding()));
 }
 
 const squaredGap = (pos, i, j) => (pos[2 * i] - pos[2 * j]) ** 2 + (pos[2 * i + 1] - pos[2 * j + 1]) ** 2;

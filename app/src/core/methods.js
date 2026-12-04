@@ -24,6 +24,7 @@ export const TOOLS = Object.freeze([
   { id: 'relate', name: 'Relate categories', built: false },
   { id: 'outcomeSpace', note: 'A map of how the categories relate.', name: 'Outcome space', built: true },
   { id: 'negativeCases', note: 'The computer shows answers a code may have missed or may not fit.', name: 'Negative cases', built: true },
+  { id: 'wholeMap', note: 'Every answer on one map, placed by the embedding model: a List or Map switch while reading.', name: 'Whole map', built: true },
   { id: 'outliers', note: 'Answers unlike any other, to read on purpose.', name: 'Outliers', built: true },
   { id: 'noCodeFits', name: 'Answers no code fits', built: false },
   { id: 'compare', note: 'Codes and categories by faculty and year, shown only here.', name: 'Compare groups', built: true },
@@ -52,11 +53,11 @@ const WHY = {
 // on: on at the start; off: { tool: reason }; every other tool is one
 // switch away.
 const PROFILES = {
-  qca: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'familiarisation', 'similar', 'growTheme', 'wordLenses'], off: {} },
+  qca: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'familiarisation', 'similar', 'growTheme', 'wordLenses', 'wholeMap'], off: {} },
   taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'report', 'auditTrail'], off: { growTheme: WHY.growReflexive, codeCards: WHY.codebookReflexive, intercoder: WHY.intercoderReflexive, newCodesCurve: WHY.curveReflexive } },
   taCodebook: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail'], off: {} },
   taReliability: { on: ['readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail'], off: {} },
-  gt: { on: ['preconceptions', 'readCode', 'similar', 'codeCards', 'memos', 'categories', 'relate', 'negativeCases', 'newCodesCurve', 'report', 'auditTrail'], off: { growTheme: WHY.growGT } },
+  gt: { on: ['preconceptions', 'readCode', 'similar', 'codeCards', 'memos', 'categories', 'relate', 'negativeCases', 'newCodesCurve', 'report', 'auditTrail', 'wholeMap'], off: { growTheme: WHY.growGT } },
   phen: { on: ['preconceptions', 'familiarisation', 'readCode', 'categories', 'separates', 'outcomeSpace', 'negativeCases', 'compare', 'groupsHidden', 'report', 'auditTrail'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen } },
   dca: { on: ['readCode', 'codeCards', 'memos', 'categories', 'noCodeFits', 'compare', 'intercoder', 'report', 'auditTrail'], off: {} },
   quant: { on: ['readCode', 'codeCards', 'wordLenses', 'compare', 'intercoder', 'report', 'auditTrail'], off: {} },

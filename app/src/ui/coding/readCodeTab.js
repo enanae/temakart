@@ -11,6 +11,8 @@ import { closenessLabel } from '../../core/closeness.js';
 import { varietyWords } from '../../core/variety.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
+import { mapOn, wireViewSwitch, renderReadingMap } from '../../map/readingMap.js';
+import { answerSource } from '../../map/mapSources.js';
 
 const KEYS = { j: 'mostDifferent', k: 'nextInOrder', b: 'back' };
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
@@ -108,6 +110,8 @@ function similarBox(ws) {
 }
 
 export function renderReadCodeTab(body, ws) {
+  const withMap = mapOn(ws);
+  if (withMap && ws.mapView) { renderReadingMap(body, ws, answerSource(ws)); return; }
   const answer = ws.answer(ws.current);
   const prompt = promptName(ws, answer.question);
   const names = ws.project.codeNames();
@@ -145,6 +149,7 @@ export function renderReadCodeTab(body, ws) {
     </div>
   </div>`;
   wire(body, ws);
+  if (withMap) wireViewSwitch(ws);
 }
 
 function wire(body, ws) {

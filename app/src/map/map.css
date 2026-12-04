@@ -1,0 +1,35 @@
+/* The whole map (epic G). The map and the panel beside it keep a fixed
+   size, so picking a dot never moves anything on the page. */
+.viewSlot:empty{display:none}
+.viewSlot{margin-right:auto}
+.viewSlot .keyHint{margin-left:6px}
+.wholeMap{display:grid;gap:10px}
+.mapMain{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
+.mapBox{position:relative;height:min(68vh,600px);min-height:300px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+.mapBox canvas{display:block;width:100%;height:100%;border-radius:var(--r);cursor:pointer}
+.mapBox canvas:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#mapState{position:absolute;inset:0;display:grid;place-content:center;gap:8px;padding:20px;text-align:center;pointer-events:none}
+#mapState:empty{display:none}
+.mapSide{height:min(68vh,600px);min-height:300px;overflow:auto;border:1px solid var(--line);border-radius:var(--r);padding:14px;background:var(--panel);display:grid;align-content:start;gap:10px}
+.mapSide h3{font-size:15px;margin:6px 0 0}
+.mapPicked{display:grid;gap:8px}
+.mapPicked .t{margin:0;line-height:1.5}
+.mapNearList{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mapNear{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;width:100%;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);font:inherit;cursor:pointer;min-height:44px}
+.mapNear:hover{border-color:var(--ink)}
+.mapNear:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.mapNear .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mapNear > span{display:grid;gap:3px}
+.mapNear .tag{justify-self:start;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid var(--ink)}
+.mapNear .tag.far{background:var(--ink);color:var(--paper)}
+.mapLegend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;margin:0}
+.mapLegend svg{vertical-align:middle;margin-left:8px}
+.mapLegend svg:first-child{margin-left:0}
+.mapCaption{max-width:72ch;margin:0}
+.howMap summary{cursor:pointer;font-weight:600;font-size:14px}
+.howMap p{max-width:72ch}
+@media (max-width:860px){
+  .mapMain{grid-template-columns:minmax(0,1fr)}
+  .mapBox{height:min(62vh,460px)}
+  .mapSide{height:300px}
+}

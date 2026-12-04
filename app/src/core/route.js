@@ -26,6 +26,8 @@ const HOMES = {
   compare: { screen: SCREENS.CODING, tab: 'compare' },
   newCodesCurve: { screen: SCREENS.CODING, tab: 'saturation' },
   intercoder: { screen: SCREENS.CODING, tab: 'coders' }, // epic F
+  // A List or Map switch inside the reading steps, never a step (epic G2).
+  wholeMap: { within: 'reading steps' },
   growTheme: { screen: SCREENS.READING, tab: 'grow' },
   outliers: { screen: SCREENS.READING, tab: 'unusual' },
   // Paragraphs with the similar ones beside them, while the computer helps

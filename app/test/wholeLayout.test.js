@@ -2,7 +2,7 @@
 // answers, fits the unit square, and says how well it keeps neighbours.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { layOut, fitSquare, seeded, mapNearest, farOnMap, keptShare, trueNearest, epochsFor, settingsLine } from '../src/core/wholeLayout.js';
+import { layOut, fitSquare, pullInStragglers, EDGE, seeded, mapNearest, farOnMap, keptShare, trueNearest, epochsFor, settingsLine } from '../src/core/wholeLayout.js';
 import { mapTrailLine, recordMap } from '../src/map/wholeMap.js';
 import { ProjectHistory } from '../src/core/history.js';
 
@@ -28,8 +28,23 @@ test('every position lies inside the unit square', () => {
   for (const x of positions) assert.ok(x >= 0 && x <= 1, `${x} is outside 0..1`);
 });
 
+const near = (a, b) => Math.abs(a - b) < 1e-6;
+
 test('fitSquare keeps the shape and centres the short side', () => {
-  assert.deepEqual([...fitSquare([[0, 0], [2, 1]])], [0, 0.25, 1, 0.75]);
+  const [x0, y0, x1, y1] = fitSquare([[0, 0], [2, 1]]);
+  assert.ok(near(x0, EDGE) && near(x1, 1 - EDGE), `${x0} ${x1}`);
+  assert.ok(near(y0, EDGE + 0.25 * (1 - 2 * EDGE)) && near(y1, EDGE + 0.75 * (1 - 2 * EDGE)), `${y0} ${y1}`);
+});
+
+test('a few far-out dots are pulled in to a band instead of squeezing the rest', () => {
+  const points = Array.from({ length: 200 }, (_, i) => [i % 20, Math.floor(i / 20)]);
+  points.push([1000, 1000]);
+  const fitted = fitSquare(pullInStragglers(points));
+  const xs = [...fitted].filter((_, k) => k % 2 === 0);
+  const rest = xs.slice(0, 200);
+  assert.ok(Math.max(...rest) - Math.min(...rest) > 0.5, `the rest still fills much of the square (${Math.max(...rest) - Math.min(...rest)})`);
+  const fromMiddle = pullInStragglers(points).map(([x, y]) => Math.hypot(x - 10, y - 5)); // the median
+  assert.equal(fromMiddle.indexOf(Math.max(...fromMiddle)), 200, 'the far dot stays the furthest out');
 });
 
 test('very small files still get a map', () => {
