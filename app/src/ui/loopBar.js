@@ -89,7 +89,7 @@ function compactHtml(project, loop) {
 function freeHtml(loop, folded) {
   const text = `In this method the steps are recursive: go back to any step whenever you need to. <span class="loopSource">${esc(loop.source)}</span>`;
   if (!folded) return `<p class="small loopNote"><span aria-hidden="true">↻</span> ${text}</p>`;
-  return `<details class="small loopNote loopFolded"><summary><span aria-hidden="true">↻</span><span class="srOnly">Steps are recursive</span></summary>${text}</details>`;
+  return `<details class="small loopNote loopFolded"><summary title="Steps are recursive"><span aria-hidden="true">↻</span><span class="srOnly">Steps are recursive</span></summary>${text}</details>`;
 }
 
 export function loopHtml(project, answerIds, starting = null, compact = false, folded = false) {

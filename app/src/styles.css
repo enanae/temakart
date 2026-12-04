@@ -268,7 +268,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 /* Epic B2: words still to check while reading, and Hide this detail. */
 .toCheck{text-decoration:underline dotted var(--soft);text-decoration-thickness:2px;text-underline-offset:3px}
 @media (pointer:coarse){.deidRow .btn,.deidAdd .btn,.deidStep .btn,.selectionBar .btn{min-height:44px}}
-.loopFolded summary{cursor:pointer;width:max-content;min-width:24px;list-style:none}
+.loopFolded summary{cursor:pointer;width:max-content;min-width:24px;min-height:24px;padding:2px 4px;list-style:none}
 .loopFolded summary::-webkit-details-marker{display:none}
 .loopFolded[open] summary{margin-bottom:4px}
 /* Round 4 pilot: every small button and route step is 44 px on touch. */
