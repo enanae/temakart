@@ -24,7 +24,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 /* frame */
 .top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;letter-spacing:-.01em}
-.brand .mark{width:18px;height:18px;border-radius:50%;background:var(--hl1);border:1px solid var(--ink)}
+.brand .mark{width:24px;height:24px;display:block}
 .privacy{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:14px;color:var(--soft)}
 .privacy b{color:var(--ink);font-variant-numeric:tabular-nums}
 .privacy .lock{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:600}
