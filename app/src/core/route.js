@@ -4,7 +4,7 @@
 // code, codebook, categories, negative cases, compare groups) and "reading"
 // (paragraphs with similar ones beside, grow a theme, outliers). The route
 // moves between them, so the person sees one row of steps.
-import { presetFor, TOOLS, TOOL_STATE } from './methods.js';
+import { presetFor, TOOLS, TOOL_STATE, LOOP } from './methods.js';
 import { HELP } from './project.js';
 
 export const SCREENS = Object.freeze({ CODING: 'coding', READING: 'reading' });
@@ -44,8 +44,10 @@ export const homeOf = (tool) => HOMES[tool] ?? null;
 // The kind's steps, then the steps of each method added in the Method
 // panel (epic H5) whose tools are not in the route yet, all before the
 // last step (the report). Names follow the first method.
+// A step of the kind's own loop (epic H12) carries true as a third item.
 function joinedSteps(method) {
-  const steps = presetFor(method.id, method.kind).steps;
+  const { loop, steps: own } = presetFor(method.id, method.kind);
+  const steps = own.map(([label, tool], i) => [label, tool, loop.type === LOOP.DEFINED && i >= loop.from && i <= loop.to]);
   const named = new Set(steps.map(([, tool]) => tool));
   const added = [];
   for (const [id, kind] of method.added ?? []) {
@@ -82,9 +84,22 @@ function methodSteps(project) {
 
 // The steps for a project: [{ label, tool, home }]. home is null for a
 // step whose tool is not built yet.
+// inLoop: the step repeats in the method's loop (epic H12).
 export function routeOf(project) {
   const steps = project.method ? methodSteps(project) : LEGACY[project.help];
-  return steps.map(([label, tool]) => ({ label, tool, home: homeOf(tool) }));
+  return steps.map(([label, tool, inLoop = false]) => ({ label, tool, home: homeOf(tool), inLoop }));
+}
+
+// The method's loop as the route shows it: { type, ...the kind's loop,
+// steps: route step numbers (from 1) that repeat, round }. A defined loop
+// whose steps are all switched off shows as none.
+export function loopOf(project) {
+  if (!project.method) return { type: LOOP.NONE };
+  const { loop } = presetFor(project.method.id, project.method.kind);
+  if (loop.type !== LOOP.DEFINED) return loop;
+  const steps = routeOf(project).flatMap((s, i) => (s.inLoop ? [i + 1] : []));
+  if (!steps.length) return { type: LOOP.NONE };
+  return { ...loop, steps, round: project.round, ended: project.loopEnded };
 }
 
 // The switches of the Method panel: every built tool that has a place in

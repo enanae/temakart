@@ -16,6 +16,7 @@ import { answersFromUnits, answerVectors, blindNumbers, mixedOrder } from '../..
 import { VarietyTracker } from '../../core/variety.js';
 import { dot } from '../../core/neighbours.js';
 import { MeaningStatus } from '../meaningStatus.js';
+import { LoopBar } from '../loopBar.js';
 import { projectButtonsHtml, projectPanelsHtml, wireProjectBar } from '../projectBar.js';
 import { renderReadCodeTab } from './readCodeTab.js';
 import { renderCodebookTab } from './codebookTab.js';
@@ -52,6 +53,7 @@ export class CodingWorkspace {
     this.onNewFile = onNewFile;
     this.method = method; // see wireProjectBar
     this.routeNav = new RouteNav({ ...route, screen: SCREENS.CODING });
+    this.loopBar = new LoopBar(this);
     this.answers = answersFromUnits(corpus.units);
     this.indexById = new Map(this.answers.map((a, i) => [a.id, i]));
     this.numbers = blindNumbers(this.answers.map((a) => a.personId));
@@ -113,6 +115,7 @@ export class CodingWorkspace {
   mount() {
     this.container.innerHTML = `<section class="work coding">
       ${this.routeNav.html()}
+      ${this.loopBar.html()}
       <div class="workInfo">
         <span class="progress" id="progress"></span>
         ${projectButtonsHtml()}
@@ -123,6 +126,7 @@ export class CodingWorkspace {
       <p class="srOnly" id="announce" aria-live="polite"></p>
     </section>`;
     this.routeNav.wire(this.container, this);
+    this.loopBar.wire($('#loopBox', this.container));
     $('#newFile', this.container).onclick = this.onNewFile;
     this.projectBar = wireProjectBar(this.container, {
       project: this.project,
@@ -143,6 +147,7 @@ export class CodingWorkspace {
   render() {
     const focusKey = this.takeFocusRequest() ?? document.activeElement?.closest?.('#tabBody [data-focus]')?.dataset.focus;
     this.routeNav.follow(this.container, this.tab);
+    this.loopBar.draw();
     $('#progress', this.container).textContent = `${this.project.readAnswers.size.toLocaleString('en-GB')} of ${this.answers.length.toLocaleString('en-GB')} read`;
     document.onkeydown = null; // each tab sets its own keys
     const body = $('#tabBody', this.container);

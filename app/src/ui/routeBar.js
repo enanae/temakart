@@ -7,9 +7,9 @@ import { stepForTab } from '../core/route.js';
 export function routeHtml(steps, current) {
   const items = steps.map((step, i) => {
     const here = i === current;
-    return `<li><button class="routeStep${step.home ? '' : ' later'}" data-step="${i}" data-tool="${step.tool}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}
-      aria-label="Step ${i + 1} of ${steps.length}: ${esc(step.label)}${step.home ? '' : ', comes in a later update'}">
-      <span class="n" aria-hidden="true">${i + 1}</span><span aria-hidden="true">${esc(step.label)}</span></button></li>`;
+    return `<li><button class="routeStep${step.home ? '' : ' later'}${step.inLoop ? ' inLoop' : ''}" data-step="${i}" data-tool="${step.tool}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}
+      aria-label="Step ${i + 1} of ${steps.length}: ${esc(step.label)}${step.home ? '' : ', comes in a later update'}${step.inLoop ? ', repeats in the loop' : ''}">
+      <span class="n" aria-hidden="true">${i + 1}</span><span aria-hidden="true">${esc(step.label)}</span>${step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span>' : ''}</button></li>`;
   }).join('');
   return `<nav class="route" aria-label="Your steps"><ol>${items}</ol></nav>`;
 }
