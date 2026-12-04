@@ -13,6 +13,9 @@ import { memoBlockHtml } from '../memoBlock.js';
 const BRING_IN = `<label class="btn small make fileBtn">Bring in a codebook
     <input type="file" id="codebookFile" data-focus="bringInBook" accept=".xlsx,.xls,.ods,.csv" class="srOnly"></label>`;
 
+// The route's name for the coding step.
+const coding = (ws) => ws.routeNav.nameOf(['readCode'], 'the coding step');
+
 function reportHtml(ws) {
   const r = ws.bookReport;
   if (!r) return '';
@@ -71,7 +74,7 @@ function exampleBox(ws, code) {
 // example.
 function answerList(ws, code, mode) {
   const lines = ws.project.codes.answersWith(code).map((id) => answerLine(ws, id)).filter(Boolean);
-  const action = mode === 'example' ? 'Use as the example' : 'Open in Read and code';
+  const action = mode === 'example' ? 'Use as the example' : `Open in ${coding(ws)}`;
   return `<div class="bookAnswers">${lines.map(({ i, text, who }, k) => `<div class="bookAnswer"><p><span class="t">${esc(text)}</span> <small>${esc(who)}</small></p>
       <button class="btn small ${mode === 'example' ? 'make' : 'go'}" data-${mode === 'example' ? 'example' : 'go'}="${i}" data-focus="${mode}-${k}">${action}</button></div>`).join('')}</div>`;
 }
@@ -96,7 +99,7 @@ function recheckList(ws, code) {
   const lines = ws.project.codedBeforeChange(code).map((id) => answerLine(ws, id)).filter(Boolean);
   return `<div class="bookForm"><p class="small">These answers got “${esc(code)}” before the definition or rule last changed. Does the code still fit?</p>
     <div class="bookAnswers">${lines.map(({ i, text, who }, k) => `<div class="bookAnswer"><p><span class="t">${esc(text)}</span> <small>${esc(who)}</small></p>
-      <div class="nav"><button class="btn small decide" data-fits="${i}" data-focus="recheck-${k}">Still fits</button><button class="btn small go" data-go="${i}" data-focus="recheckGo-${k}">Open in Read and code</button></div></div>`).join('')}</div></div>`;
+      <div class="nav"><button class="btn small decide" data-fits="${i}" data-focus="recheck-${k}">Still fits</button><button class="btn small go" data-go="${i}" data-focus="recheckGo-${k}">Open in ${coding(ws)}</button></div></div>`).join('')}</div></div>`;
 }
 
 function versionList(ws, code) {
@@ -186,8 +189,8 @@ function card(ws, code) {
 export function renderCodebookTab(body, ws) {
   const code = ws.shownCode();
   if (!code) {
-    body.innerHTML = `${reportHtml(ws)}<div class="empty"><h2>Codebook</h2><p>No codes yet. Codes you add in Read and code show here, where you can write what each one means. If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can bring it in.</p>
-      <div class="nav"><button class="btn small go" id="toCode" data-focus="toCode">Go to Read and code</button>${BRING_IN}</div></div>`;
+    body.innerHTML = `${reportHtml(ws)}<div class="empty"><h2>Codebook</h2><p>No codes yet. Codes you add in ${coding(ws)} show here, where you can write what each one means. If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can bring it in.</p>
+      <div class="nav"><button class="btn small go" id="toCode" data-focus="toCode">Go to ${coding(ws)}</button>${BRING_IN}</div></div>`;
     $('#toCode', body).onclick = () => ws.showTab('code', 'quote');
     wireBringIn(body, ws);
     return;

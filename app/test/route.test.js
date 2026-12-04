@@ -152,3 +152,13 @@ test('steps the first method’s authors argue against are added with a plain no
   assert.match(added.flag, /Intercoder/i);
   assert.ok(routeOf(project).some((s) => s.tool === 'intercoder'));
 });
+
+test('screens name a step as the route calls it, or say which step when the route has none', async () => {
+  const { RouteNav } = await import('../src/ui/routeBar.js');
+  const nav = (project) => new RouteNav({ steps: routeOf(project), step: 0 });
+  const qca = withMethod('qca', 'eloKyngas');
+  assert.equal(nav(qca).nameOf(['readCode'], 'the coding step'), '“Open coding”');
+  qca.switchTool('readCode', false, { name: 'Read and code' });
+  assert.equal(nav(qca).nameOf(['readCode'], 'the coding step'), 'the coding step');
+  assert.equal(nav(Project.fromJSON({ help: 'while' })).nameOf(['similar', 'readParagraphs'], 'x'), '“Read”');
+});
