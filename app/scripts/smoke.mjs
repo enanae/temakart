@@ -272,6 +272,16 @@ try {
   await page.click('.route [data-tool="readCode"]');
   await page.waitForSelector('.read2 .quote', { timeout: 10000 });
   check(/words? to check in step 1, De-identify/.test(await page.textContent('#deidReminder')), 'other steps point to De-identify while words are left');
+  // The concordance (epic C1): U asks for a word; Esc gives focus back.
+  await page.focus('.read2 .quote');
+  await page.keyboard.press('u');
+  check(await page.evaluate(() => document.activeElement?.id) === 'kwicWord', 'U opens the concordance and asks for a word');
+  await page.keyboard.type('tverrfag');
+  await page.keyboard.press('Enter');
+  check(/\d+ uses in \d+ students/.test(await page.textContent('.kwicCount')), 'the concordance gives uses and students');
+  check(await page.locator('.kwic thead th').count() === 3, 'the concordance is a table with words before, the word and words after');
+  await page.keyboard.press('Escape');
+  check(await page.isHidden('.kwicPanel') && await page.evaluate(() => document.activeElement?.classList.contains('quote')), 'Esc closes the concordance and focus goes back to the answer');
   check(true, 'after I have coded: reading starts at once, without waiting for the model');
   const meta = await page.textContent('.read2 .meta');
   check(/^Student \d{3} · faculty and year hidden while you code$/.test(meta), `groups are hidden while coding (${meta})`);
