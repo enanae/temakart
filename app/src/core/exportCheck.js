@@ -30,10 +30,12 @@ export function wordsLeft(rows, deid, outgoing) {
   return found;
 }
 
-// The uses of a row's word in one text. A word found only by its capital
-// letter counts only where it has one, so "Per" never flags "per".
+// The uses of a row's word in one text. A word found with a capital
+// letter (a name, a place) counts only where it has one, as in
+// De-identify, so "Per" never flags "per"; words the person added count
+// in any case.
 function usesIn(text, row) {
-  const byCapital = row.reasons.every((r) => r === 'capital');
+  const byCapital = /^\p{Lu}/u.test(row.word) && !row.reasons.includes('own');
   const uses = [];
   let at = 0;
   for (const piece of wordsToCheckIn(text, new Set([row.key]))) {

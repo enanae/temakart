@@ -681,3 +681,4 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .exportCheck h4{margin:0}.exportCheck p{margin:0}
 .checkList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .checkItem{display:grid;gap:4px}
+.vectorChoice{grid-column:1/-1;display:grid;gap:4px}

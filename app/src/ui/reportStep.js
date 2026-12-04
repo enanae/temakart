@@ -5,9 +5,9 @@
 import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { piecesHtml } from './shownText.js';
-import { answersFromUnits, blindNumbers } from '../core/answers.js';
+import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
 import { productName, quotesByCategory, studentsIn } from '../core/report.js';
-import { piecesOfAnswer, quotePieces } from '../core/quotes.js';
+import { piecesOfAnswer, piecesText, quotePieces } from '../core/quotes.js';
 import { methodDraft, coreqCovered, draftText } from '../core/methodDraft.js';
 import { toolOn } from '../core/route.js';
 import { BUILD_ID } from './version.js';
@@ -92,7 +92,13 @@ function draftHtml(ws) {
 export function renderReportStep(body, ws) {
   const label = ws.routeNav.step?.label ?? 'Report';
   const { answers, byId, numbers } = answersOf(ws);
-  const context = { answers, answersById: byId, numbers, groupNames: groupNamesOf(ws) };
+  const { deid } = ws.project;
+  const context = {
+    answers, answersById: byId, numbers, groupNames: groupNamesOf(ws),
+    shownAnswer: (a) => piecesText(piecesOfAnswer(deid, a.id, a.personId, a.text)),
+    draftFacts: draftFacts(ws),
+    vectors: ws.corpus.vectors ? () => answerVectors(answers, ws.corpus.vectors) : null,
+  };
   body.innerHTML = `<div class="reportStep">
     <h2>${esc(label)}</h2>
     <div class="reportCols">
