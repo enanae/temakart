@@ -29,7 +29,7 @@ HERE = Path(__file__).resolve().parent
 BENCH = HERE.parents[1] / "test-data" / "embedding-bench" / "bench-data.json"
 # Limits: the 32-bit export must be the same model; the 8-bit copy may move
 # vectors a little, as MiniLM's 8-bit copy does.
-LIMITS = {"fp32": 0.9999, "q8": 0.97}
+LIMITS = {"fp32": 0.9999, "q8": 0.97}  # lowest cosine allowed
 
 
 def texts():
@@ -70,11 +70,23 @@ def main(version, out_dir, browser_file=None):
     repo, revision = MODELS[version]
     target = Path(out_dir) / f"nb-sbert-{version}-base"
     items = texts()
-    original = normalise(SentenceTransformer(repo, revision=revision, device="cpu").encode(
-        items, batch_size=16, convert_to_numpy=True))
+    model = SentenceTransformer(repo, revision=revision, device="cpu")
+    # NB-SBERT v1 cuts texts at 75 tokens by default; the browser reads up to
+    # 512. Compare like with like, and report the default cut separately.
+    default_cut = model.max_seq_length
+    model.max_seq_length = 512
+    original = normalise(model.encode(items, batch_size=16, convert_to_numpy=True))
     tokenizer = AutoTokenizer.from_pretrained(str(target))
-    report = [compare("onnx fp32", original, onnx_embed(target / "onnx" / "model.onnx", tokenizer, items)),
-              compare("onnx q8", original, onnx_embed(target / "onnx" / "model_quantized.onnx", tokenizer, items))]
+    report = [compare(f"onnx {path.stem}", original, onnx_embed(path, tokenizer, items))
+              for path in sorted((target / "onnx").glob("*.onnx"))]
+    if default_cut < 512:
+        model.max_seq_length = default_cut
+        cut = normalise(model.encode(items, batch_size=16, convert_to_numpy=True))
+        report.append(compare(f"original, cut at its default {default_cut} tokens", original, cut))
+    if version == "v1":  # the private copy the bench used, for reference
+        from huggingface_hub import hf_hub_download
+        other = hf_hub_download("lebchen/nb-sbert-base-onnx", "onnx/model_quantized.onnx")
+        report.append(compare("lebchen q8 (used in the bench)", original, onnx_embed(other, tokenizer, items)))
     if browser_file:
         browser = json.loads(Path(browser_file).read_text())
         assert browser["texts"] == items, "browser embedded other texts"
@@ -82,7 +94,10 @@ def main(version, out_dir, browser_file=None):
                               normalise(np.array(browser["vectors"], dtype=np.float32))))
     print(json.dumps(report, indent=2))
     (Path(out_dir) / f"verify-{version}.json").write_text(json.dumps(report, indent=2))
-    failed = [r for r in report if r["min_cosine"] < LIMITS["fp32" if "fp32" in r["copy"] else "q8"]]
+    # The run fails if the 32-bit export or the file the app loads (and the
+    # browser's own vectors from it) is too far from the original.
+    checked = {"onnx model": "fp32", "onnx model_quantized": "q8", "browser q8 (transformers.js)": "q8"}
+    failed = [r for r in report if r["copy"] in checked and r["min_cosine"] < LIMITS[checked[r["copy"]]]]
     if failed:
         sys.exit(f"Too far from the original: {failed}")
 

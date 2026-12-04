@@ -35,6 +35,11 @@ COPIED = ["config.json", "tokenizer.json", "tokenizer_config.json", "special_tok
           "modules.json", "1_Pooling/config.json", "config_sentence_transformers.json",
           "sentence_bert_config.json", "README.md"]
 OPSET = 14
+QUANTISED = {
+    "model_quantized.onnx": {"weight_type": QuantType.QInt8, "per_channel": True},
+    "model_q8_signed_per_matrix.onnx": {"weight_type": QuantType.QInt8},
+    "model_q8_unsigned_per_matrix.onnx": {"weight_type": QuantType.QUInt8},
+}
 
 
 def sha256(path):
@@ -72,17 +77,20 @@ def main(version, out_dir):
             (target / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(source / name, target / name)
     export(source, target / "onnx" / "model.onnx")
-    # 8-bit weights, 32-bit activations quantised on the fly: the same kind of
-    # file as the MiniLM copy the app ships ("q8" in transformers.js).
-    quantize_dynamic(str(target / "onnx" / "model.onnx"), str(target / "onnx" / "model_quantized.onnx"),
-                     weight_type=QuantType.QUInt8)
+    # 8-bit weights, activations quantised on the fly ("q8" in transformers.js).
+    # The first try (unsigned weights, one scale per matrix) moved the vectors
+    # too far from the original (mean cosine 0.87), so we make the variants
+    # below and verify.py measures each. model_quantized.onnx is the one the
+    # app would load: signed weights with one scale per output channel.
+    for name, kwargs in QUANTISED.items():
+        quantize_dynamic(str(target / "onnx" / "model.onnx"), str(target / "onnx" / name), **kwargs)
     sums = [f"{sha256(p)}  {p.relative_to(target)}" for p in sorted(target.rglob("*")) if p.is_file()]
     (target / "SHA256SUMS").write_text("\n".join(sums) + "\n")
     (target / "SOURCE.txt").write_text(
         f"Converted from https://huggingface.co/{repo} at revision {revision}\n"
         f"Licence: Apache-2.0 (as stated by the National Library of Norway on the model card)\n"
         f"Made by spikes/nb-sbert-onnx/convert.py (torch.onnx.export opset {OPSET}, "
-        f"onnxruntime quantize_dynamic QUInt8)\n")
+        f"onnxruntime quantize_dynamic QInt8 per channel)\n")
     print(f"Wrote {target}")
     print("\n".join(sums))
 

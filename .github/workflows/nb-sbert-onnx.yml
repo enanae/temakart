@@ -70,4 +70,5 @@ jobs:
           path: |
             ${{ env.OUT }}/nb-sbert-${{ matrix.version }}-base/
             !${{ env.OUT }}/nb-sbert-${{ matrix.version }}-base/onnx/model.onnx
+            !${{ env.OUT }}/nb-sbert-${{ matrix.version }}-base/onnx/model_q8_*.onnx
             ${{ env.OUT }}/verify-${{ matrix.version }}.json
