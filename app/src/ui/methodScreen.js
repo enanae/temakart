@@ -56,7 +56,7 @@ function settingsHtml(state, method, codesBrought) {
   const helpNotes = [];
   if (state.methodHelp === HELPS.WORDS) helpNotes.push('Your method starts from words. Word tools come in a later update, so you start by reading and coding.');
   if (codesBrought && state.help === HELPS.WHILE) helpNotes.push(`Your ${codesBrought === 1 ? 'code' : `${codesBrought} codes`} from the file are shown on each answer, but can only be changed with “${HELP_NAMES.after}”.`);
-  const unitNote = method.unit === UNIT_BUILT ? '' : `Your method often works with ${UNIT_PLURALS[method.unit]}. This app reads paragraphs for now.`;
+  const unitNote = method.unit === UNIT_BUILT ? '' : `Your method often works with ${UNIT_PLURALS[method.unit]}. In this app, similar answers use paragraphs and coding uses whole answers.`;
   const settings = [
     { id: 'help', label: 'Computer helps', value: HELP_NAMES[state.help], note: helpNotes.join(' '), options: [[HELPS.WHILE, HELP_NAMES.while], [HELPS.AFTER, HELP_NAMES.after]] },
     { id: 'unit', label: 'Unit of analysis', value: UNIT_NAMES[UNIT_BUILT], note: unitNote },
@@ -110,12 +110,12 @@ export function methodLabel(methodId, kindId) {
 // start: { method, kind, help, note } picked by "I'm not sure".
 // onChoose({ id, kind, called, help, label }, preconceptions)
 export function renderMethodScreen(container, options) {
-  const { codesBrought = 0, current = null, start: startAt = null, preconceptions = '', onChoose, onCancel = null } = options;
+  const { codesBrought = 0, current = null, start: startAt = null, preconceptions = '', onChoose, onCancel = null, resets = [] } = options;
   let state = firstState(current, startAt);
   const picked = state.method;
 
   container.innerHTML = `<section class="methodChoice">
-    <h1>Which method are you using?</h1>
+    <h1 tabindex="-1">Which method are you using?</h1>
     <p class="lede">This decides which steps you see and what they are called. You can change it later from the Method button, and nothing you have coded is lost.</p>
     <div class="mthCols">
       <nav class="mthList" id="methodList" aria-label="Methods">${listHtml(picked)}</nav>
@@ -127,8 +127,9 @@ export function renderMethodScreen(container, options) {
       <textarea id="expectation" aria-describedby="expectationHelp">${esc(preconceptions)}</textarea>
     </div>
     <div class="nav startNav">
+      ${resets.length ? `<p class="small resetNote" role="note">Steps you added and tools you switched go back to this method’s defaults: ${esc(resets.join('; '))}. Your codes stay.</p>` : ''}
       <button class="btn go" id="start" data-focus="start"${picked ? '' : ' disabled'}>${current ? 'Use this method' : 'Start reading'}</button>
-      ${onCancel ? '<button class="btn" id="cancel">Keep my method</button>' : ''}
+      ${onCancel ? `<button class="btn" id="cancel">${current ? 'Keep my method' : 'Not now'}</button>` : ''}
       <span class="small" id="startHelp">${picked ? '' : 'Choose a method first.'}</span>
     </div>
     <p class="srOnly" id="methodSay" aria-live="polite"></p>

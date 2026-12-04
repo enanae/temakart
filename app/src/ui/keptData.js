@@ -20,7 +20,9 @@ const WHAT = 'Your work is your theme names and codes, which answers they are on
   + 'The language model holds no interview data; it is kept so it is not downloaded on every visit.';
 
 function progressOf(s) {
-  return s.coding ? `${plural(s.codes, 'code')}, ${plural(s.answersRead, 'answer')} read` : `${plural(s.themes, 'theme')}, ${plural(s.read, 'paragraph')} read`;
+  if (!s.coding) return `${plural(s.themes, 'theme')}, ${plural(s.read, 'paragraph')} read`;
+  const themes = s.themes ? `, ${plural(s.themes, 'theme')}` : '';
+  return `${plural(s.codes, 'code')}, ${plural(s.answersRead, 'answer')} read${themes}`;
 }
 
 // One part of a saved file. Parts that are found later start hidden.

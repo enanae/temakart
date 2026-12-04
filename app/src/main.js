@@ -257,6 +257,7 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
     renderMethodScreen(screen, {
       codesBrought: codesBrought(project),
       current: project.method && { ...project.method, help: project.help },
+      resets: project.methodResets,
       preconceptions: project.expectation?.text ?? '',
       onCancel: back,
       onChoose: (method, preconceptions) => {
@@ -266,11 +267,13 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
         back();
       },
     });
+    $('.methodChoice h1', screen)?.focus({ preventScroll: true }); // not left on the page itself
   }
 
   if (project.help === HELP.AFTER) openWorkspace();
   else {
-    readingScreen = renderReadingScreen(screen, { fileName, onStartNow: openWorkspace });
+    // Focus goes to the answer, so reading and its keys start at once.
+    readingScreen = renderReadingScreen(screen, { fileName, onStartNow: () => { openWorkspace(); $('.quote', screen)?.focus({ preventScroll: true }); } });
     progress.add(readingScreen);
   }
   progress.units(corpus.units);

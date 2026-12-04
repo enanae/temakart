@@ -59,7 +59,8 @@ export function savedWork() {
         read: saved.read.length,
         codes: Project.fromJSON(saved.project).codes.names().length,
         answersRead: saved.project?.readAnswers?.length ?? 0,
-        coding: saved.project?.help === 'after',
+        // Coding happens in every method, whenever the computer helps.
+        coding: saved.project?.help === 'after' || Boolean(saved.project?.method),
       }))
       .sort((a, b) => b.savedAt - a.savedAt);
   } catch {
