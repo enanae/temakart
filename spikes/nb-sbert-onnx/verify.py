@@ -27,9 +27,11 @@ from convert import MODELS
 
 HERE = Path(__file__).resolve().parent
 BENCH = HERE.parents[1] / "test-data" / "embedding-bench" / "bench-data.json"
-# Limits: the 32-bit export must be the same model; the 8-bit copy may move
-# vectors a little, as MiniLM's 8-bit copy does.
-LIMITS = {"fp32": 0.9999, "q8": 0.97}  # lowest cosine allowed
+# Limits (lowest and mean cosine allowed): the 32-bit export must be the same
+# model. The 8-bit copy moves vectors a little. Its limits are set just below
+# what the private copy used in the bench reached (mean 0.963, lowest 0.892
+# on 2026-12-04), so ours must be at least about as close to the original.
+LIMITS = {"fp32": (0.9999, 0.9999), "q8": (0.88, 0.95)}
 
 
 def texts():
@@ -97,7 +99,8 @@ def main(version, out_dir, browser_file=None):
     # The run fails if the 32-bit export or the file the app loads (and the
     # browser's own vectors from it) is too far from the original.
     checked = {"onnx model": "fp32", "onnx model_quantized": "q8", "browser q8 (transformers.js)": "q8"}
-    failed = [r for r in report if r["copy"] in checked and r["min_cosine"] < LIMITS[checked[r["copy"]]]]
+    failed = [r for r in report if r["copy"] in checked and (
+        r["min_cosine"] < LIMITS[checked[r["copy"]]][0] or r["mean_cosine"] < LIMITS[checked[r["copy"]]][1])]
     if failed:
         sys.exit(f"Too far from the original: {failed}")
 
