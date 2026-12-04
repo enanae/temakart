@@ -24,6 +24,7 @@ const HOMES = {
   outcomeSpace: { screen: SCREENS.CODING, tab: 'categories', view: 'space' },
   negativeCases: { screen: SCREENS.CODING, tab: 'challenge' },
   compare: { screen: SCREENS.CODING, tab: 'compare' },
+  newCodesCurve: { screen: SCREENS.CODING, tab: 'saturation' },
   growTheme: { screen: SCREENS.READING, tab: 'grow' },
   outliers: { screen: SCREENS.READING, tab: 'unusual' },
   // Paragraphs with the similar ones beside them, while the computer helps

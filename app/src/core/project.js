@@ -7,6 +7,7 @@ import { CategoryBook } from './categories.js';
 import { CodeCards, CARD_FIELD_NAMES } from './codeCards.js';
 import { sameName } from './names.js';
 import { CodingTimes } from './codingTimes.js';
+import { ReadingWays } from './readingWays.js';
 import { MemoBook } from './memos.js';
 import { presetFor, toolById, methodById, kindOf, TOOL_STATE } from './methods.js';
 import { snapshotOf } from './rounds.js';
@@ -33,7 +34,7 @@ function noteCodes(entries, answerIds, codes) {
 }
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -61,6 +62,7 @@ export class Project {
     // Reading in the code-first way goes by whole answers, not paragraphs.
     this.readAnswers = new Set(readAnswers);
     this.currentAnswer = currentAnswer;
+    this.readingWays = ReadingWays.fromJSON(readingWays); // epic E1: how each answer was first reached
   }
 
   static fromJSON(json) { return new Project(json ?? {}); }
@@ -407,6 +409,7 @@ export class Project {
       similarOpen: this.similarOpen,
       readAnswers: [...this.readAnswers],
       currentAnswer: this.currentAnswer,
+      readingWays: this.readingWays.toJSON(),
     };
   }
 }

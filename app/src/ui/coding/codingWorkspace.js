@@ -18,6 +18,8 @@ import { dot } from '../../core/neighbours.js';
 import { MeaningStatus } from '../meaningStatus.js';
 import { renderDeidentifyStep } from '../deidentifyStep.js';
 import { LoopBar } from '../loopBar.js';
+import { WAYS } from '../../core/readingWays.js';
+import { renderSaturationTab } from './saturationTab.js';
 import { projectButtonsHtml, projectPanelsHtml, wireProjectBar } from '../projectBar.js';
 import { renderReadCodeTab } from './readCodeTab.js';
 import { renderCodebookTab } from './codebookTab.js';
@@ -36,6 +38,7 @@ const TABS = [
   ['categories', 'Codes to categories', renderCategoriesTab],
   ['challenge', 'Negative cases', renderChallengeTab],
   ['compare', 'Compare groups', renderCompareTab],
+  ['saturation', 'Saturation', renderSaturationTab],
 ];
 const SIMILAR_SHOWN = 5;
 
@@ -234,7 +237,10 @@ export class CodingWorkspace {
     this.variety?.markRead(i);
   }
 
-  go(i, { remember = true } = {}) {
+  // way: how the answer was reached (core/readingWays.js), for the
+  // new-codes curve.
+  go(i, { remember = true, way = WAYS.OTHER } = {}) {
+    this.project.readingWays.note(this.answers[i].id, way);
     if (remember && i !== this.current) this.trail.push(this.current);
     this.current = i;
     this.openedHere = null; // similar answers seal again for the next answer
@@ -266,7 +272,7 @@ export class CodingWorkspace {
 
   goNextInMixedOrder() {
     const i = this.nextInMixedOrder();
-    if (i !== null) this.go(i);
+    if (i !== null) this.go(i, { way: WAYS.MIXED });
   }
 
   goMostDifferent() {
@@ -276,7 +282,7 @@ export class CodingWorkspace {
     }
     const i = this.variety.mostDifferent();
     if (i === null) this.say('Every answer has been read.');
-    else this.go(i);
+    else this.go(i, { way: WAYS.VARIATION });
   }
 
   // ---- codes ----
