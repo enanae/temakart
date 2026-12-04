@@ -19,7 +19,7 @@ import { dot } from '../../core/neighbours.js';
 import { MeaningStatus } from '../meaningStatus.js';
 import { renderDeidentifyStep } from '../deidentifyStep.js';
 import { refreshWordsToCheck } from '../shownText.js';
-import { wireHideDetail } from '../hideDetail.js';
+import { wireSelectionBar } from '../selectionBar.js';
 import { LoopBar } from '../loopBar.js';
 import { WAYS } from '../../core/readingWays.js';
 import { renderSaturationTab } from './saturationTab.js';
@@ -145,7 +145,7 @@ export class CodingWorkspace {
     this.routeNav.wire(this.container, this);
     this.loopBar.wire($('#loopBox', this.container));
     $('#newFile', this.container).onclick = this.onNewFile;
-    wireHideDetail(this);
+    wireSelectionBar(this);
     this.projectBar = wireProjectBar(this.container, {
       project: this.project,
       method: this.method,
@@ -254,6 +254,10 @@ export class CodingWorkspace {
 
   // way: how the answer was reached (core/readingWays.js), for the
   // new-codes curve.
+  // Opens the whole answer a paragraph belongs to (from the uses of a
+  // word).
+  openParagraph(id) { this.go(this.indexById.get(this.corpus.unit(this.corpus.indexOf(id)).answerId)); }
+
   go(i, { remember = true, way = WAYS.OTHER } = {}) {
     this.project.readingWays.note(this.answers[i].id, way);
     if (remember && i !== this.current) this.trail.push(this.current);

@@ -25,7 +25,7 @@ function paragraphHtml(project, text, personId, textId, decorate) {
 // has unitIndexes and is its paragraphs joined by blank lines. Decisions
 // use by use are kept per paragraph, so an answer is shown paragraph by
 // paragraph. decorate: how plain pieces become HTML; esc by default. The
-// text is wrapped so words selected in it can be hidden (hideDetail.js).
+// text is wrapped so words selected in it can be hidden (selectionBar.js).
 export function shownHtml(project, item, decorate = esc) {
   if (!item.unitIndexes) return `<span class="deidText">${paragraphHtml(project, item.text, item.personId, item.id ?? null, decorate)}</span>`;
   const paragraphs = item.text.split('\n\n');

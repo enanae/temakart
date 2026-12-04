@@ -35,13 +35,14 @@ function noteCodes(entries, answerIds, codes) {
 }
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
     this.step = step; // the route step last open, or null
     this.rounds = rounds; // epic H12: [{ n, at, note, saved }] for each round finished
     this.deid = Deidentification.fromJSON(deid); // epic B: decisions on words that may identify a student
+    this.wordForms = { ...wordForms }; // epic C1: { word: [forms the person added] }
     this.coders = CoderWork.fromJSON(coders); // epic F: two coders
     this.loopEnded = loopEnded; // { at, round } once the person ended the loop
     this.expectation = expectation; // { text, at } or null
@@ -147,6 +148,25 @@ export class Project {
     this.history.add(`De-identification: replaced a word with placeholders (${row.reasons.map((r) => REASONS[r]).join('; ')}; ${row.uses} ${row.uses === 1 ? 'use' : 'uses'})`,
       { ...DEID, flag: 'The embeddings are not recomputed: similar answers are still found from the original words, on this computer.' });
   }
+
+  // Epic C1: a form of a word the person adds to its search, such as
+  // nynorsk "tverrfagleg" for "tverrfaglig". Throws for an empty form or
+  // one already there.
+  addWordForm(word, form) {
+    const key = word.trim().toLocaleLowerCase('nb');
+    const clean = form.trim().toLocaleLowerCase('nb');
+    if (!clean) throw new Error('Type a form first.');
+    const forms = this.wordForms[key] ?? [];
+    if (clean === key || forms.includes(clean)) throw new Error('That form is in the search already.');
+    this.wordForms = { ...this.wordForms, [key]: [...forms, clean] };
+  }
+
+  removeWordForm(word, form) {
+    const key = word.trim().toLocaleLowerCase('nb');
+    this.wordForms = { ...this.wordForms, [key]: (this.wordForms[key] ?? []).filter((f) => f !== form) };
+  }
+
+  formsOf(word) { return this.wordForms[word.trim().toLocaleLowerCase('nb')] ?? []; }
 
   // Epic B2: the person decides each use of a word on its own.
   replaceWordByUse(row, texts) {
@@ -458,6 +478,7 @@ export class Project {
       rounds: this.rounds,
       loopEnded: this.loopEnded,
       deid: this.deid,
+      wordForms: this.wordForms,
       coders: this.coders,
       expectation: this.expectation,
       history: this.history.toJSON(),

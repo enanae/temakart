@@ -18,7 +18,7 @@ import { plural } from './plural.js';
 import { MeaningStatus } from './meaningStatus.js';
 import { renderDeidentifyStep } from './deidentifyStep.js';
 import { refreshWordsToCheck } from './shownText.js';
-import { wireHideDetail } from './hideDetail.js';
+import { wireSelectionBar } from './selectionBar.js';
 import { LoopBar } from './loopBar.js';
 import { projectButtonsHtml, projectPanelsHtml, wireProjectBar } from './projectBar.js';
 
@@ -90,7 +90,7 @@ export class Workspace {
     this.loopBar.wire($('#loopBox', this.container));
     $('#newFile', this.container).onclick = this.onNewFile;
     this.projectBar = wireProjectBar(this.container, { project: this.project, method: this.method, onChange: () => this.changed() });
-    wireHideDetail(this);
+    wireSelectionBar(this);
     this.render();
   }
 
@@ -174,6 +174,9 @@ export class Workspace {
   idOf(i) { return this.corpus.unit(i).id; }
 
   isRead(i) { return this.read.has(this.idOf(i)); }
+
+  // Opens one paragraph, found by its id (from the uses of a word).
+  openParagraph(id) { this.go(this.corpus.indexOf(id)); }
 
   go(i, { remember = true } = {}) {
     if (remember && i !== this.current) this.history.push(this.current);

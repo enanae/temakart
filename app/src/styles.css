@@ -265,9 +265,24 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .deidContext{margin:0}
 /* Epic B2: words still to check while reading, and Hide this detail. */
 .toCheck{text-decoration:underline dotted var(--soft);text-decoration-thickness:2px;text-underline-offset:3px}
-.hideDetail{position:absolute;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 @media (pointer:coarse){.deidRow .btn,.deidAdd .btn,.deidStep .btn,.selectionBar .btn{min-height:44px}}
 .deidReminder{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.selectionBar{position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.deidText{-webkit-touch-callout:none}
+/* Epic C1: the concordance, over the right of the content. */
+.kwicPanel{position:fixed;top:0;right:0;bottom:0;width:min(620px,48vw);z-index:40;overflow:auto;background:var(--paper);border-left:1px solid var(--line);box-shadow:-4px 0 16px rgba(0,0,0,.12);padding:16px;display:grid;gap:10px;align-content:start}
+.kwicTop{display:flex;justify-content:space-between;align-items:center;gap:8px}.kwicTop h2{margin:0}
+.kwicSearch,.kwicForms{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.kwicSearch label,.kwicForms label{flex:1 1 100%}.kwicSearch .field,.kwicForms .field{flex:1 1 200px}
+.kwicFormList{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.kwicCount{margin:0}
+.kwic{width:100%;border-collapse:collapse;font-size:14px}
+.kwic th{text-align:left;font-weight:600;border-bottom:1px solid var(--line);padding:4px}
+.kwic td{padding:4px;border-bottom:1px solid var(--line);vertical-align:top}
+.kwic td.before{text-align:right;width:45%}.kwic td.word{font-weight:700;white-space:nowrap}.kwic td.after{width:45%}
+.kwic tr:focus-visible{outline:3px solid var(--dblue);outline-offset:-3px}
+.kwic .sortBy{background:none;border:0;font:inherit;font-weight:600;padding:0;cursor:pointer;text-decoration:underline}
+@media (max-width:600px){.kwicPanel{top:auto;left:0;width:auto;height:72vh;border-left:0;border-top:1px solid var(--line);border-radius:var(--r) var(--r) 0 0}}
 .deidWord{background:none;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;color:var(--ink)}
 .preStep h2,.preStep p{margin:0}
 .preStep textarea{min-height:120px;padding:10px 12px;font:16px/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
