@@ -3,7 +3,7 @@
 // 2026-12-03: people control what is kept and delete it when they want,
 // especially on weak computers). Per saved file: the work itself (themes,
 // codes, progress), a copy of the file if Remember was ticked, and the
-// remembered similar answers. Plus the language model. Only temakart's own
+// remembered similar answers. Plus the embedding model. Only temakart's own
 // data is ever deleted; other apps on the same website are not touched.
 import { $, $$, esc, formatBytes } from './dom.js';
 import { plural } from './plural.js';
@@ -17,7 +17,7 @@ const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', 
 export const WHERE = 'Everything is kept in this browser only. Another browser or device starts empty.';
 const WHAT = 'Your work is your theme names and codes, which answers they are on, which answers you have read, your preconceptions note, the audit trail and the file’s name, never the interview text. '
   + 'A copy of the file, which holds the interview text, and the remembered similar answers are kept only for files where you ticked “Remember this file”. '
-  + 'The language model holds no interview data; it is kept so it is not downloaded on every visit.';
+  + 'The embedding model holds no interview data; it is kept so it is not downloaded on every visit.';
 
 function progressOf(s) {
   if (!s.coding) return `${plural(s.themes, 'theme')}, ${plural(s.read, 'paragraph')} read`;
@@ -48,7 +48,7 @@ function savedItem(s, confirming) {
 
 function deleteAllLine(confirmingAll) {
   if (confirmingAll) {
-    return `<div class="confirm"><p>Delete everything temakart keeps in this browser: all saved work, file copies, remembered similar answers and the language model? This cannot be undone. Your files on your computer are not changed.</p>
+    return `<div class="confirm"><p>Delete everything temakart keeps in this browser: all saved work, file copies, remembered similar answers and the embedding model? This cannot be undone. Your files on your computer are not changed.</p>
       <div class="nav"><button class="btn away final" id="deleteAllYes" data-focus="deleteAllYes">Delete everything</button><button class="btn" id="deleteAllNo">Keep it</button></div></div>`;
   }
   return '<button class="btn small away" id="deleteAll">Delete everything temakart keeps</button>';
@@ -62,7 +62,7 @@ export function keptHtml(saved, { confirming = null, confirmingAll = false } = {
     <h2 id="keptTitle">What this browser keeps</h2>
     ${saved.length ? `<ul class="saved">${saved.map((s) => savedItem(s, s.key === confirming)).join('')}</ul>
       <p class="small">Open the same file again to carry on where you stopped.</p>` : ''}
-    <p class="modelLine" id="modelLine" hidden>Language model <span class="size" id="modelSize"></span> <button class="btn small away" id="deleteModel">Delete</button></p>
+    <p class="modelLine" id="modelLine" hidden>Embedding model <span class="size" id="modelSize"></span> <button class="btn small away" id="deleteModel">Delete</button></p>
     <p class="small keptTotal"><span id="keptTotal"></span> ${deleteAllLine(confirmingAll)}</p>
     <p class="small where">${WHERE} ${WHAT}</p>
   </section>`;
@@ -140,7 +140,7 @@ function wireButtons(container, saved, { again, onFile }) {
     b.onclick = async () => { await forgetOwnedBy(b.dataset.deleteReadings); again({ removed: `the remembered similar answers for <b>${esc(nameOf(b.dataset.deleteReadings))}</b>` }); };
   }
   const model = $('#deleteModel', container);
-  if (model) model.onclick = async () => { await deleteModel(); again({ removed: 'the language model. It is downloaded again the next time it is needed' }); };
+  if (model) model.onclick = async () => { await deleteModel(); again({ removed: 'the embedding model. It is downloaded again the next time it is needed' }); };
   const all = $('#deleteAll', container);
   if (all) all.onclick = () => { again({ confirmingAll: true }); $('#deleteAllYes', container)?.focus(); };
   const no = $('#deleteAllNo', container);

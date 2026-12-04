@@ -15,11 +15,11 @@ function step(id, title) {
 export function renderReadingScreen(container, { fileName, onStartNow }) {
   container.innerHTML = `<section class="reading">
     <h1>Reading your file</h1>
-    <p class="lede">Each answer is split into paragraphs. A language model on this computer turns each paragraph into a list of numbers that stands for its meaning. Paragraphs with similar meaning get similar numbers.</p>
+    <p class="lede">Each answer is split into paragraphs. An embedding model on this computer turns each paragraph into an embedding, a list of numbers. Paragraphs with similar wording and content get similar numbers.</p>
     <div class="fence">
       <div class="fenceTag">${LOCK_ICON} Your computer</div>
       <ol class="steps">
-        ${step('stepModel', 'Load the language model')}
+        ${step('stepModel', 'Load the embedding model')}
         ${step('stepRead', 'Read every paragraph')}
         ${step('stepNear', 'Find the most similar paragraphs')}
       </ol>

@@ -1,4 +1,4 @@
-// Keeps the language model's files in this browser's own storage for the
+// Keeps the embedding model's files in this browser's own storage for the
 // app (Cache Storage), so a weak computer or a slow connection does not
 // download 140 MB on every visit. The model holds no interview data. People
 // can see its size and delete it on the start screen; it is then
