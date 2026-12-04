@@ -118,11 +118,11 @@ export function renderReadCodeTab(body, ws) {
   body.innerHTML = `<div class="read2">
     <div class="answer">
       <div class="nav moveBar">
-        <button class="btn go back" id="back" data-focus="back" aria-keyshortcuts="B" aria-label="Back" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly" aria-hidden="true"> Back</span> ${key('B')}</button>
+        <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="B" aria-label="Back" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly" aria-hidden="true"> Back</span> ${key('B')}</button>
         <button class="btn go" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="J" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}><span class="wideOnly">Next m</span><span class="narrowOnly">M</span>ost different ${key('J')}</button>
         <button class="btn go" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="K"><span class="wideOnly">Next in mixed order</span><span class="narrowOnly">Mixed order</span> ${key('K')}</button>
       </div>
-      ${ws.hasMeaning ? '' : '<p class="small srOnly" id="differentWait">Ready once the computer has read the answers.</p>'}
+      ${ws.hasMeaning ? '' : '<p class="small" id="differentWait">“Next most different” is ready once the computer has read the answers.</p>'}
       <div class="meta">${metaLine(ws)}</div>
       ${prompt ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
       <p class="quote" tabindex="-1" data-focus="quote">${shownHtml(ws.project, answer)}</p>

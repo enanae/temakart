@@ -2,7 +2,7 @@
 // line of status where the similar answers will appear. This object takes
 // the same progress calls as the reading screen and keeps that line up to
 // date in place, without re-drawing the tab (so focus and scrolling stay).
-import { $$, esc, formatNumber, formatBytes } from './dom.js';
+import { $$, esc, formatBytes } from './dom.js';
 
 // Estimates seconds left from the pace so far. share: the part of the work
 // done, from 0 to 1.
@@ -42,7 +42,7 @@ export class MeaningStatus {
   embedded(done, total, batch, share) {
     this.baseline ??= { at: performance.now(), share };
     const left = timeLeft(this.baseline.at, (share - this.baseline.share) / (1 - this.baseline.share), performance.now());
-    this.show(`Finding similar answers on this computer: ${formatNumber(done)} of ${formatNumber(total)} paragraphs${left === null ? '' : `, about ${left} s left`}.`);
+    this.show(`Finding similar answers on this computer: ${Math.floor(share * 100)}% done${left === null ? '' : `, about ${left} s left`}.`);
   }
 
   recalled() { this.show('Using the similar answers remembered on this computer…'); }
