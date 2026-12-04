@@ -30,9 +30,11 @@ export const MODELS = {
     repo: 'lebchen/nb-sbert-base-onnx', dtype: 'q8', pooling: 'mean',
     label: 'NB-SBERT base (National Library of Norway)', downloadMB: 178,
   },
+  // The plain 4-bit file needs an operator the browser runtime lacks
+  // (GatherBlockQuantized), so we use the copy made without it.
   'gemma-q4': {
-    repo: 'onnx-community/embeddinggemma-300m-ONNX', dtype: 'q4', pooling: 'sentence_embedding',
-    externalData: true, prefix: GEMMA_PREFIX, label: 'EmbeddingGemma 300M, 4-bit', downloadMB: 198,
+    repo: 'onnx-community/embeddinggemma-300m-ONNX', dtype: 'fp32', modelFile: 'model_no_gather_q4', pooling: 'sentence_embedding',
+    externalData: true, prefix: GEMMA_PREFIX, label: 'EmbeddingGemma 300M, 4-bit', downloadMB: 196,
   },
   'gemma-q8': {
     repo: 'onnx-community/embeddinggemma-300m-ONNX', dtype: 'q8', pooling: 'sentence_embedding',
