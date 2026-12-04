@@ -12,6 +12,8 @@ import { quoteRows, quoteFileTexts, quotesText, quotesSheet } from '../core/repo
 import { countSheets, codebookSheets, trailText, answerTable, settingsText } from '../core/reportTables.js';
 import { methodDraft, draftText } from '../core/methodDraft.js';
 import { productName } from '../core/report.js';
+import { mapOn } from '../map/readingMap.js';
+import { MAP_EXPORT_VIEWS, mapLayoutFor, mapPicture } from '../map/mapExport.js';
 
 const TEXT_TYPE = 'text/plain;charset=utf-8';
 const textName = (stem) => datedName(stem).replace(/\.xlsx$/, '.txt');
@@ -86,7 +88,29 @@ const EXPORTS = [
       };
     },
   },
+  {
+    id: 'map',
+    label: 'Whole map (picture)',
+    about: 'The map of all answers as a PNG picture, with a legend and a caption that says what the map can and cannot show.',
+    shown: (ws, context) => mapOn(ws) && Boolean(context.vectors),
+    make(ws, context) {
+      const view = ws.reportMapView ?? MAP_EXPORT_VIEWS[0].id;
+      const { bytes, texts } = mapPicture(ws, context, ws.reportLayout.layout, view);
+      const stem = `map-${view === 'whole' ? 'by-category' : 'by-group'}`;
+      return { files: [{ name: datedName(stem).replace(/\.xlsx$/, '.png'), bytes, type: 'image/png' }], texts, quoted: view === 'groups' ? context.answers : [], held: MAP_EXPORT_VIEWS.find((v) => v.id === view).name.toLowerCase() };
+    },
+  },
 ];
+
+// The views of the map that can be saved (epic G: kept swappable until
+// user test round 4 picks one), and whether the layout is ready.
+function mapChoiceHtml(ws, context) {
+  const answers = context.answers;
+  const ready = mapLayoutFor(ws, answers, context.vectors ? (ws.reportVectorsOfMap ??= context.vectors()) : null, () => { if (ws.tab === 'report') ws.render(); });
+  const chosen = ws.reportMapView ?? MAP_EXPORT_VIEWS[0].id;
+  const views = MAP_EXPORT_VIEWS.length > 1 ? `<div class="seg" role="group" aria-label="Which map">${MAP_EXPORT_VIEWS.map((v) => `<button class="${v.id === chosen ? 'on' : ''}" data-map-view="${v.id}" aria-pressed="${v.id === chosen}" data-focus="mapView-${v.id}">${esc(v.name)}</button>`).join('')}</div>` : '';
+  return `<div class="vectorChoice">${views}${ready ? '' : '<p class="small" role="status">Laying out the map on this computer…</p>'}</div>`;
+}
 
 const exportById = (id) => EXPORTS.find((e) => e.id === id);
 
@@ -102,8 +126,9 @@ function checkOf(ws, entry, context) {
 
 export function exportsHtml(ws, context) {
   const open = ws.reportCheck;
-  const items = EXPORTS.map((entry) => `<li class="exportItem"><div><b>${esc(entry.label)}</b><p class="small">${esc(entry.about)}</p></div>
-    <button class="btn small go" data-export="${entry.id}" data-focus="export-${entry.id}" aria-expanded="${open === entry.id}">Save</button>
+  const items = EXPORTS.filter((entry) => !entry.shown || entry.shown(ws, context)).map((entry) => `<li class="exportItem"><div><b>${esc(entry.label)}</b><p class="small">${esc(entry.about)}</p></div>
+    <button class="btn small go" data-export="${entry.id}" data-focus="export-${entry.id}" aria-expanded="${open === entry.id}"${entry.id === 'map' && !ws.reportLayout ? ' disabled' : ''}>Save</button>
+    ${entry.id === 'map' ? mapChoiceHtml(ws, context) : ''}
     ${entry.id === 'answers' && context.vectors ? vectorsHtml(ws, ws.corpus.vectors[0]?.length ?? 0) : ''}
     ${open === entry.id ? checkHtml(ws, entry, context) : ''}</li>`).join('');
   const saved = ws.reportSaved ? `<p class="small" role="status">Saved to this computer only: ${esc(ws.reportSaved)}.</p>` : '';
@@ -184,6 +209,9 @@ export function wireExports(body, ws, context) {
     };
   }
   for (const button of $$('[data-save]', body)) button.onclick = () => save(ws, exportById(button.dataset.save), context);
+  for (const button of $$('[data-map-view]', body)) {
+    button.onclick = () => { ws.reportMapView = button.dataset.mapView; ws.reportCheck = null; redraw(`mapView-${button.dataset.mapView}`); };
+  }
   const vectors = $('#withVectors', body);
   if (vectors) vectors.onchange = () => { ws.reportVectors = vectors.checked; };
   const close = $('[data-check-close]', body);
