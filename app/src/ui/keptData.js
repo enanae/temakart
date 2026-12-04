@@ -36,6 +36,7 @@ function savedItem(s, confirming) {
   }
   return `<li>${about}
     <div class="nav"><button class="btn small go" data-open="${esc(s.key)}" hidden>Open again</button><button class="btn small away" data-ask="${esc(s.key)}">Remove from this browser</button></div>
+    <p class="small noCopy" data-no-copy="${esc(s.key)}" hidden>No copy of this file is kept in this browser, so it cannot open from here. To carry on, choose the same file again and your work comes back. Tick “Remember this file” when you do, and next time it opens from here. <button class="btn small" data-choose="${esc(s.key)}">Choose the file</button></p>
     <ul class="parts">
       ${part('work', s.key, 'Your work', sessionBytes(s.key))}
       ${part('file', s.key, 'Copy of the file, with the interview text', null, `<button class="btn small away" data-delete-file="${esc(s.key)}">Delete copy</button>`)}
@@ -86,6 +87,9 @@ export async function wireKept(container, saved, { again, onFile, manifest }) {
       show('file', s.key, files.get(s.key));
       const open = container.querySelector(`[data-open="${CSS.escape(s.key)}"]`);
       if (open) open.hidden = false;
+    } else {
+      const hint = container.querySelector(`[data-no-copy="${CSS.escape(s.key)}"]`);
+      if (hint) hint.hidden = false;
     }
     if (readings.has(s.key)) {
       const { count, bytes } = readings.get(s.key);
@@ -115,6 +119,7 @@ function wireButtons(container, saved, { again, onFile }) {
       if (kept) onFile(kept.bytes, kept.fileName);
     };
   }
+  for (const b of $$('[data-choose]', container)) b.onclick = () => $('#fileInput', container)?.click();
   for (const b of $$('[data-ask]', container)) b.onclick = () => { again({ confirming: b.dataset.ask }); $('[data-focus="keep"]', container)?.focus(); };
   for (const b of $$('[data-keep]', container)) b.onclick = () => { again({}); container.querySelector(`[data-ask="${CSS.escape(b.dataset.keep)}"]`)?.focus(); };
   for (const b of $$('[data-remove]', container)) {

@@ -60,7 +60,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 page.on('pageerror', (e) => console.error('page error:', e.message));
 
-// Opens the made-up interviews, choosing a method if asked.
+// Opens the made-up interviews, choosing the first way of helping if asked.
 async function openTestFile({ tickRemember, again = false }) {
   await page.click(again ? '[data-open]' : '#tryTest');
   await page.waitForSelector('#go');
@@ -69,7 +69,7 @@ async function openTestFile({ tickRemember, again = false }) {
   await page.click('#go');
   // Asked once per file: which method? Only the first time. Qualitative
   // content analysis has the computer help while reading.
-  if (await page.locator('.methodChoice').isVisible({ timeout: 1500 }).catch(() => false)) {
+  if (await page.locator('[data-method="qca"]').isVisible({ timeout: 1500 }).catch(() => false)) {
     await page.click('[data-method="qca"]');
     await page.click('#start');
   }
@@ -115,7 +115,7 @@ try {
   check(await page.locator('[data-part="readings"]').isHidden(), 'the remembered similar answers can be deleted');
   await openTestFile({ tickRemember: true, again: true });
   await page.waitForSelector('#startNow, .read .quote', { timeout: 60000 });
-  await page.waitForSelector('.mosaic i.on, .cards .card', { timeout: 300000 });
+  await page.waitForSelector('.cards .card', { timeout: 300000 });
   check(modelDownloads.length === 0, `the kept language model is used, not downloaded again (${modelDownloads.length} parts downloaded)`);
 
   // People control what is kept: each part can be deleted on its own.
@@ -130,6 +130,20 @@ try {
   await page.waitForTimeout(300);
   check(await page.locator('[data-open]').isHidden(), 'the copy of the file can be deleted; Open again goes away');
   check((await page.locator('.saved').count()) === 1, 'the work itself stays until it is removed');
+  await page.waitForSelector('[data-no-copy]:not([hidden])', { timeout: 5000 });
+  check(true, 'without a copy, the start page says how to carry on, with a Choose the file button');
+
+  // Saved work with remembered answers but no copy (as for files read before
+  // copies were kept): opening the file and pressing Read at once, before
+  // the box has settled, must keep a copy, so Open again works next time.
+  await page.click('#tryTest');
+  await page.waitForSelector('#go');
+  await page.click('#go');
+  await page.waitForSelector('.read .quote', { timeout: 300000 });
+  await page.waitForSelector('.cards .card', { timeout: 300000 });
+  await page.goto(home);
+  await page.waitForSelector('[data-open]:not([hidden])', { timeout: 5000 });
+  check(await page.locator('[data-no-copy]').isHidden(), 'after a quick Read, the copy is kept and Open again is back');
 } finally {
   await browser.close();
   server.close();
