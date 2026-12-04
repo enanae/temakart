@@ -1,0 +1,119 @@
+// Epic H12: the method's loop, under the route. A defined loop names the
+// steps that repeat, the round and the stopping rule, with the evidence
+// beside it; the person ends the loop, never the app. A method whose
+// authors describe moving back and forth gets a plain note instead.
+import { $, esc } from './dom.js';
+import { LOOP, EVIDENCE } from '../core/methods.js';
+import { loopOf } from '../core/route.js';
+import { changesSince, coverageOf } from '../core/rounds.js';
+import { answersFromUnits } from '../core/answers.js';
+
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const listed = (steps) => (steps.length === 1 ? `Step ${steps[0]} repeats` : `Steps ${steps.slice(0, -1).join(', ')} and ${steps.at(-1)} repeat`);
+
+function changesLine(project) {
+  const last = project.rounds.at(-1);
+  if (!last) return 'What changed since the last round shows here from round 2 on.';
+  const c = changesSince(last.saved, project);
+  const parts = [
+    c.categoriesAdded && `${plural(c.categoriesAdded, 'category', 'categories')} added`,
+    c.categoriesRemoved && `${plural(c.categoriesRemoved, 'category', 'categories')} removed`,
+    c.codesMoved && `${plural(c.codesMoved, 'code', 'codes')} moved to another category`,
+    c.codesAdded && `${plural(c.codesAdded, 'new code', 'new codes')}`,
+    c.codesRemoved && `${plural(c.codesRemoved, 'code', 'codes')} removed`,
+    c.answersRecoded && `${plural(c.answersRecoded, 'answer', 'answers')} coded differently`,
+    c.cardsChanged && `${plural(c.cardsChanged, 'code card', 'code cards')} changed`,
+  ].filter(Boolean);
+  return parts.length ? `Since round ${last.n}: ${parts.join(', ')}.` : `Nothing has changed since round ${last.n}.`;
+}
+
+// The evidence for the stopping rule, as plain sentences.
+export function evidenceLines(project, loop, answerIds) {
+  const lines = [];
+  if (loop.evidence === EVIDENCE.COVERAGE) {
+    const { coded, of } = coverageOf(project, answerIds);
+    lines.push(`${coded} of ${of} answers have a code.`);
+  }
+  if (loop.evidence === EVIDENCE.AGREEMENT) lines.push('The agreement figure comes with two coders, in a later update.');
+  if (loop.evidence === EVIDENCE.CURVE) lines.push('The new-codes curve comes in a later update.');
+  lines.push(changesLine(project));
+  return lines;
+}
+
+function definedHtml(project, loop, answerIds, starting) {
+  const next = project.round + 1;
+  const ended = loop.ended ? `<p class="small"><b>You ended the loop after round ${loop.ended.round}.</b> You can still start another round.</p>` : '';
+  const start = starting
+    ? `<div class="loopStart"><label class="small" for="roundNote">A note on round ${project.round} (optional)</label>
+        <input class="field" id="roundNote" data-focus="roundNote" value="${esc(starting.draft)}">
+        <button class="btn small make" id="roundYes" data-focus="roundYes">Start round ${next}</button>
+        <button class="btn small back" id="roundNo" data-focus="roundNo">Cancel</button></div>`
+    : `<div class="nav"><button class="btn small make" id="startRound" data-focus="startRound">Start round ${next}</button>
+        ${loop.ended ? '' : `<button class="btn small" id="endLoop" data-focus="endLoop">${esc(loop.end)}</button>`}</div>`;
+  return `<section class="loop" aria-label="Loop">
+    <p><span class="loopMark" aria-hidden="true">↻</span> <b>${listed(loop.steps)}, round ${project.round}.</b> ${esc(loop.rule)} <span class="small loopSource">${esc(loop.source)}</span></p>
+    ${loop.note ? `<p class="small">${esc(loop.note)}</p>` : ''}
+    ${evidenceLines(project, loop, answerIds).map((line) => `<p class="small evidence">${esc(line)}</p>`).join('')}
+    ${ended}${start}
+    <p class="small loopHow">Starting a round saves the codebook and categories as they stand, and writes it in the audit trail. The app shows the evidence; you decide when the loop is done.</p>
+  </section>`;
+}
+
+export function loopHtml(project, answerIds, starting = null) {
+  const loop = loopOf(project);
+  if (loop.type === LOOP.FREE) return `<p class="small loopNote"><span aria-hidden="true">↻</span> In this method the steps are recursive: go back to any step whenever you need to. <span class="loopSource">${esc(loop.source)}</span></p>`;
+  if (loop.type === LOOP.DEFINED) return definedHtml(project, loop, answerIds, starting);
+  return '';
+}
+
+// The loop under the route, kept up to date on each draw of the screen.
+export class LoopBar {
+  constructor(ws) {
+    this.ws = ws;
+    this.starting = null; // { draft } while the note field is open
+  }
+
+  answerIds() {
+    const answers = this.ws.answers ?? answersFromUnits(this.ws.corpus.units);
+    return answers.map((a) => a.id);
+  }
+
+  html() { return `<div id="loopBox">${loopHtml(this.ws.project, this.answerIds(), this.starting)}</div>`; }
+
+  // Draws the loop again, unless the person is typing in it.
+  draw(focusKey = null) {
+    const box = $('#loopBox', this.ws.container);
+    if (!box || (!focusKey && box.contains(document.activeElement))) return; // keeps focus where it is
+    box.innerHTML = loopHtml(this.ws.project, this.answerIds(), this.starting);
+    this.wire(box);
+    if (focusKey) box.querySelector(`[data-focus="${focusKey}"]`)?.focus();
+  }
+
+  wire(box) {
+    const { project } = this.ws;
+    const loop = loopOf(project);
+    const on = (id, fn) => { const el = $(`#${id}`, box); if (el) el.onclick = fn; };
+    on('startRound', () => { this.starting = { draft: '' }; this.draw('roundNote'); });
+    on('roundNo', () => { this.starting = null; this.draw('startRound'); });
+    on('roundYes', () => {
+      project.startRound($('#roundNote', box).value);
+      this.starting = null;
+      this.ws.changed();
+      this.ws.say?.(`Round ${project.round} started. Round ${project.round - 1} is saved.`);
+      this.draw('startRound');
+    });
+    on('endLoop', () => {
+      project.endLoop(loop.end);
+      this.ws.changed();
+      this.draw('startRound');
+    });
+    const note = $('#roundNote', box);
+    if (note) {
+      note.oninput = () => { this.starting.draft = note.value; };
+      note.onkeydown = (event) => {
+        if (event.key === 'Enter') { event.preventDefault(); $('#roundYes', box).click(); }
+        if (event.key === 'Escape') { event.stopPropagation(); $('#roundNo', box).click(); }
+      };
+    }
+  }
+}

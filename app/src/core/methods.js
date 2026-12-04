@@ -199,6 +199,38 @@ export const OWN = Object.freeze({
   kinds: [{ id: 'own', name: 'Your own', note: '', steps: [['Read and code', 'readCode'], ['Codebook', 'codeCards'], ['Codes to categories', 'categories'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] }],
 });
 
+// Epic H12: rounds and loops, from the loops sketch Ane's walk accepted on
+// 4 December 2026. A kind's loop is none (close to straight), free (the
+// authors describe moving back and forth and warn against a fixed cycle),
+// or defined: steps from..to of the kind's own steps repeat until a
+// stopping rule holds. evidence says what the app can show beside the
+// rule; it never decides that the loop is done.
+export const LOOP = Object.freeze({ NONE: 'none', FREE: 'free', DEFINED: 'defined' });
+export const EVIDENCE = Object.freeze({ CHANGES: 'changes', COVERAGE: 'coverage', AGREEMENT: 'agreement', CURVE: 'curve' });
+
+const free = (source) => ({ type: LOOP.FREE, source });
+const defined = (from, to, rule, end, evidence, source, note = '') => ({ type: LOOP.DEFINED, from, to, rule, end, evidence, source, note });
+const SATURATION = 'Theoretical sampling here means choosing which answers to read next, since the file is fixed.';
+const LOOPS = {
+  'qca/eloKyngas': free('Elo and Kyngäs (2008): abstraction is carried on as far as is reasonable; any step can be reopened.'),
+  'qca/graneheim': free('Graneheim and Lundman (2004): move back and forth between the whole and its parts.'),
+  'qca/mayringInductive': defined(1, 3, 'Revise the categories after 10 to 50 percent of the answers, then work through all of them again.', 'The categories are revised', EVIDENCE.CHANGES, 'Mayring (2014)'),
+  'ta/reflexive': free('Braun and Clarke (2006, 2021): the phases are recursive, not linear; moving back and forth is expected.'),
+  'ta/codebook': defined(1, 2, 'Apply the template, revise it, and apply it again until it covers the data.', 'The template fits the data', EVIDENCE.COVERAGE, 'King (2012)'),
+  'ta/reliability': defined(0, 1, 'Code a sample, check agreement and revise the codebook until the coders agree.', 'The coders agree', EVIDENCE.AGREEMENT, 'Boyatzis (1998); Guest and colleagues (2012)'),
+  'gt/constructivist': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Charmaz (2014)', SATURATION),
+  'gt/straussian': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Strauss and Corbin (1990)', SATURATION),
+  'gt/classic': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Glaser and Strauss (1967)', SATURATION),
+  'phen/marton': defined(2, 3, 'Draft the categories and test them against every answer until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Marton (1986)'),
+  'phen/akerlind': defined(2, 3, 'Draft the categories and test them against every answer until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Åkerlind (2005)'),
+  'dca/mayringDeductive': defined(0, 1, 'Trial-code, then revise the coding agenda before the main run.', 'The coding agenda is revised', EVIDENCE.CHANGES, 'Mayring (2014)'),
+  'quant/krippendorff': defined(0, 1, 'Pilot-code and test reliability, revising the codebook, until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
+  'hyb/fereday': defined(0, 1, 'Test the code manual on a sample before applying it to all answers.', 'The code manual works', EVIDENCE.COVERAGE, 'Fereday and Muir-Cochrane (2006)'),
+  'fw/gale': defined(1, 2, 'Refine the working framework over rounds of coding before applying it to all answers.', 'The framework is stable', EVIDENCE.CHANGES, 'Gale and colleagues (2013)'),
+  'abd/timmermans': free('Timmermans and Tavory (2012): move freely between surprising observations and theories.'),
+};
+const NO_LOOP = Object.freeze({ type: LOOP.NONE });
+
 const toolIds = new Set(TOOLS.map((t) => t.id));
 
 export const toolById = (id) => TOOLS.find((t) => t.id === id) ?? null;
@@ -220,7 +252,8 @@ export function presetFor(methodId, kindId = null) {
     if (profile.off[id]) return [id, { state: TOOL_STATE.OFF, reason: profile.off[id] }];
     return [id, { state: profile.on.includes(id) ? TOOL_STATE.ON : TOOL_STATE.AWAY }];
   }));
-  return { method: method.id, kind: kind.id, help: kind.help ?? method.help, unit: method.unit, called: method.called, steps: kind.steps, tools };
+  const loop = LOOPS[`${method.id}/${kind.id}`] ?? NO_LOOP;
+  return { method: method.id, kind: kind.id, help: kind.help ?? method.help, unit: method.unit, called: method.called, steps: kind.steps, tools, loop };
 }
 
 // The way of working the app has today for a method's help. Word tools are
@@ -245,6 +278,9 @@ export function profileProblems() {
       for (const [label, tool] of kind.steps) if (!toolIds.has(tool)) problems.push(`Step “${label}” of ${method.id}/${kind.id} opens an unknown tool “${tool}”.`);
       if (kind.steps.at(-1)?.[1] !== 'report') problems.push(`The last step of ${method.id}/${kind.id} is not the report.`);
       const preset = presetFor(method.id, kind.id);
+      const { loop } = preset;
+      if (loop.type === LOOP.DEFINED && !(loop.from >= 0 && loop.from <= loop.to && loop.to < kind.steps.length - 1)) problems.push(`The loop of ${method.id}/${kind.id} does not cover steps before the report.`);
+      if (loop.type !== LOOP.NONE && !loop.source) problems.push(`The loop of ${method.id}/${kind.id} names no source.`);
       for (const [label, tool] of kind.steps) {
         if (preset.tools[tool].state === TOOL_STATE.OFF) problems.push(`Step “${label}” of ${method.id}/${kind.id} opens a tool its profile switches off.`);
       }

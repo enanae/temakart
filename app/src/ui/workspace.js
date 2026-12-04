@@ -16,6 +16,7 @@ import { renderGrowTab } from './growTab.js';
 import { renderUnusualTab } from './unusualTab.js';
 import { plural } from './plural.js';
 import { MeaningStatus } from './meaningStatus.js';
+import { LoopBar } from './loopBar.js';
 import { projectButtonsHtml, projectPanelsHtml, wireProjectBar } from './projectBar.js';
 
 const TABS = [
@@ -39,6 +40,7 @@ export class Workspace {
     this.project = session.project;
     this.method = method; // see wireProjectBar
     this.routeNav = new RouteNav({ ...route, screen: SCREENS.READING });
+    this.loopBar = new LoopBar(this);
     this.corpus = corpus;
     this.themes = session.themes;
     this.read = session.read;
@@ -70,6 +72,7 @@ export class Workspace {
   mount() {
     this.container.innerHTML = `<section class="work">
       ${this.routeNav.html()}
+      ${this.loopBar.html()}
       <div class="workInfo">
         <span class="progress" id="progress"></span>
         ${projectButtonsHtml()}
@@ -80,6 +83,7 @@ export class Workspace {
       <p class="srOnly" id="announce" aria-live="polite"></p>
     </section>`;
     this.routeNav.wire(this.container, this);
+    this.loopBar.wire($('#loopBox', this.container));
     $('#newFile', this.container).onclick = this.onNewFile;
     this.projectBar = wireProjectBar(this.container, { project: this.project, method: this.method, onChange: () => this.changed() });
     this.render();
@@ -101,6 +105,7 @@ export class Workspace {
   render() {
     const focusKey = this.takeFocusRequest() ?? document.activeElement?.closest?.('[data-focus]')?.dataset.focus;
     this.routeNav.follow(this.container, this.tab);
+    this.loopBar.draw();
     const read = this.read.size.toLocaleString('en-GB');
     const withoutTheme = (this.corpus.size - this.themedCount()).toLocaleString('en-GB');
     $('#progress', this.container).textContent = `${read} of ${this.corpus.size.toLocaleString('en-GB')} paragraphs read · ${withoutTheme} without a theme`;

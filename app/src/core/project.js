@@ -9,6 +9,7 @@ import { sameName } from './names.js';
 import { CodingTimes } from './codingTimes.js';
 import { MemoBook } from './memos.js';
 import { presetFor, toolById, TOOL_STATE } from './methods.js';
+import { snapshotOf } from './rounds.js';
 
 // Entries of the method record in the audit trail (epic H6).
 const METHOD = Object.freeze({ about: 'method' });
@@ -29,11 +30,13 @@ function noteCodes(entries, answerIds, codes) {
 }
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
     this.step = step; // the route step last open, or null
+    this.rounds = rounds; // epic H12: [{ n, at, note, saved }] for each round finished
+    this.loopEnded = loopEnded; // { at, round } once the person ended the loop
     this.expectation = expectation; // { text, at } or null
     this.history = ProjectHistory.fromJSON(history);
     this.codes = CodeBook.fromJSON(codes);
@@ -64,9 +67,11 @@ export class Project {
   // groups of codes are called. Also sets the help.
   chooseMethod({ id, kind, called, help, label }, expectationText = '') {
     const first = this.method === null;
+    const otherLoop = !first && (id !== this.method.id || kind !== this.method.kind);
     this.method = { id, kind, called, tools: {}, added: [] };
     this.methodNoteSeen = true;
     this.step = null; // the new route starts at its first step
+    if (otherLoop) { this.rounds = []; this.loopEnded = null; } // another method's loop starts at round 1
     this.history.add(`${first ? 'Chose' : 'Changed'} the method: ${label}; groups of codes are called ${called}`, METHOD);
     if (this.help === null) this.history.add(`Chose when the computer helps: ${HELP_NAMES[help]}`, METHOD);
     else if (help !== this.help) this.history.add(`Switched when the computer helps to: ${HELP_NAMES[help]}`, METHOD);
@@ -99,6 +104,23 @@ export class Project {
       .filter((tool) => base.tools[tool]?.state === TOOL_STATE.OFF && this.method.tools[tool] === undefined)
       .map((tool) => `${toolById(tool).name}: ${base.tools[tool].reason}`);
     this.history.add(`Added the steps of ${label}`, { ...METHOD, flag: against.length ? leftOut(against.join(' ')) : '' });
+  }
+
+  // Epic H12: the round of the method's loop now under way, from 1.
+  get round() { return this.rounds.length + 1; }
+
+  // Saves the codebook and categories as this round and starts the next.
+  startRound(note = '') {
+    const n = this.round;
+    this.rounds = [...this.rounds, { n, at: Date.now(), note: note.trim(), saved: snapshotOf(this) }];
+    this.loopEnded = null;
+    this.history.add(`Started round ${n + 1}; the codebook and categories were saved as round ${n}`, { ...METHOD, note });
+  }
+
+  // The person ends the loop; end is the method's own words for it.
+  endLoop(end) {
+    this.loopEnded = { at: Date.now(), round: this.round };
+    this.history.add(`Ended the loop after round ${this.round}: ${end}`, METHOD);
   }
 
   // Returns whether anything changed.
@@ -329,6 +351,8 @@ export class Project {
       method: this.method,
       methodNoteSeen: this.methodNoteSeen,
       step: this.step,
+      rounds: this.rounds,
+      loopEnded: this.loopEnded,
       expectation: this.expectation,
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),
