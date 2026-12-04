@@ -25,8 +25,8 @@ export function renderStartScreen(container, { onFile, manifest }, { confirming 
     </label>
     <div class="or"><span>or</span></div>
     <div class="nav">
-      <button class="btn ghost" id="tryTest">${testSaved ? 'Carry on with the made-up interviews' : 'Try it with 200 made-up student interviews'}</button>
-      <button class="btn ghost" id="tryTable">${tableSaved ? 'Carry on with the made-up survey table' : 'Try it with a made-up survey table'}</button>
+      <button class="btn go" id="tryTest">${testSaved ? 'Carry on with the made-up interviews' : 'Try it with 200 made-up student interviews'}</button>
+      <button class="btn go" id="tryTable">${tableSaved ? 'Carry on with the made-up survey table' : 'Try it with a made-up survey table'}</button>
     </div>
     <p class="small" id="startError" role="alert"></p>
   </section>`;

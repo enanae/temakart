@@ -32,23 +32,23 @@ function savedItem(s, confirming) {
   if (confirming) {
     return `<li class="confirm">${about}
       <p>Remove everything kept for <b>${esc(s.fileName)}</b>: your work, the copy of the file and the remembered similar answers? This cannot be undone. Your file on your computer is not changed.</p>
-      <div class="nav"><button class="btn" data-remove="${esc(s.key)}" data-focus="remove">Remove</button><button class="btn ghost" data-keep="${esc(s.key)}" data-focus="keep">Keep it</button></div></li>`;
+      <div class="nav"><button class="btn away" data-remove="${esc(s.key)}" data-focus="remove">Remove</button><button class="btn" data-keep="${esc(s.key)}" data-focus="keep">Keep it</button></div></li>`;
   }
   return `<li>${about}
-    <div class="nav"><button class="btn small" data-open="${esc(s.key)}" hidden>Open again</button><button class="btn ghost small" data-ask="${esc(s.key)}">Remove from this browser</button></div>
+    <div class="nav"><button class="btn small go" data-open="${esc(s.key)}" hidden>Open again</button><button class="btn small away" data-ask="${esc(s.key)}">Remove from this browser</button></div>
     <ul class="parts">
       ${part('work', s.key, 'Your work', sessionBytes(s.key))}
-      ${part('file', s.key, 'Copy of the file, with the interview text', null, `<button class="btn ghost small" data-delete-file="${esc(s.key)}">Delete copy</button>`)}
-      ${part('readings', s.key, 'Remembered similar answers', null, `<button class="btn ghost small" data-delete-readings="${esc(s.key)}">Delete</button>`)}
+      ${part('file', s.key, 'Copy of the file, with the interview text', null, `<button class="btn small away" data-delete-file="${esc(s.key)}">Delete copy</button>`)}
+      ${part('readings', s.key, 'Remembered similar answers', null, `<button class="btn small away" data-delete-readings="${esc(s.key)}">Delete</button>`)}
     </ul></li>`;
 }
 
 function deleteAllLine(confirmingAll) {
   if (confirmingAll) {
     return `<div class="confirm"><p>Delete everything temakart keeps in this browser: all saved work, file copies, remembered similar answers and the language model? This cannot be undone. Your files on your computer are not changed.</p>
-      <div class="nav"><button class="btn" id="deleteAllYes" data-focus="deleteAllYes">Delete everything</button><button class="btn ghost" id="deleteAllNo">Keep it</button></div></div>`;
+      <div class="nav"><button class="btn away final" id="deleteAllYes" data-focus="deleteAllYes">Delete everything</button><button class="btn" id="deleteAllNo">Keep it</button></div></div>`;
   }
-  return '<button class="btn ghost small" id="deleteAll">Delete everything temakart keeps</button>';
+  return '<button class="btn small away" id="deleteAll">Delete everything temakart keeps</button>';
 }
 
 // The section's markup; sizes found later are filled in by wireKept.
@@ -59,7 +59,7 @@ export function keptHtml(saved, { confirming = null, confirmingAll = false } = {
     <h2 id="keptTitle">What this browser keeps</h2>
     ${saved.length ? `<ul class="saved">${saved.map((s) => savedItem(s, s.key === confirming)).join('')}</ul>
       <p class="small">Open the same file again to carry on where you stopped.</p>` : ''}
-    <p class="modelLine" id="modelLine" hidden>Language model <span class="size" id="modelSize"></span> <button class="btn ghost small" id="deleteModel">Delete</button></p>
+    <p class="modelLine" id="modelLine" hidden>Language model <span class="size" id="modelSize"></span> <button class="btn small away" id="deleteModel">Delete</button></p>
     <p class="small keptTotal"><span id="keptTotal"></span> ${deleteAllLine(confirmingAll)}</p>
     <p class="small where">${WHERE} ${WHAT}</p>
   </section>`;

@@ -47,7 +47,7 @@ function choicesHtml(name, options, value) {
 }
 
 function settingHtml({ id, label, value, note = '', options = null }, open) {
-  const change = options ? `<button class="btn ghost small" data-setting="${id}" data-focus="setting-${id}" aria-expanded="${open === id}">Change</button>` : '';
+  const change = options ? `<button class="btn small show" data-setting="${id}" data-focus="setting-${id}" aria-expanded="${open === id}">Change</button>` : '';
   return `<div class="setting"><span class="small">${esc(label)}</span><b>${esc(value)}</b>${note ? `<span class="small">${esc(note)}</span>` : ''}
     ${change}${options && open === id ? choicesHtml(id, options, options.find(([, l]) => l === value)?.[0]) : ''}</div>`;
 }
@@ -127,8 +127,8 @@ export function renderMethodScreen(container, options) {
       <textarea id="expectation" aria-describedby="expectationHelp">${esc(preconceptions)}</textarea>
     </div>
     <div class="nav startNav">
-      <button class="btn" id="start" data-focus="start"${picked ? '' : ' disabled'}>${current ? 'Use this method' : 'Start reading'}</button>
-      ${onCancel ? '<button class="btn ghost" id="cancel">Keep my method</button>' : ''}
+      <button class="btn go" id="start" data-focus="start"${picked ? '' : ' disabled'}>${current ? 'Use this method' : 'Start reading'}</button>
+      ${onCancel ? '<button class="btn" id="cancel">Keep my method</button>' : ''}
       <span class="small" id="startHelp">${picked ? '' : 'Choose a method first.'}</span>
     </div>
     <p class="srOnly" id="methodSay" aria-live="polite"></p>

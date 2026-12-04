@@ -17,8 +17,8 @@ function resultHtml(result) {
   const close = methodById(result.close);
   return `<h2>${esc(method.name)}</h2><p>${esc(result.why)}</p>
     <p class="small">Also close: ${esc(close.name)}. ${esc(close.line)}.</p>
-    <div class="nav"><button class="btn" id="useSuggested">Use ${esc(method.name.toLocaleLowerCase())}</button>
-    <button class="btn ghost" id="useClose">Use ${esc(close.name.toLocaleLowerCase())}</button></div>`;
+    <div class="nav"><button class="btn go" id="useSuggested">Use ${esc(method.name.toLocaleLowerCase())}</button>
+    <button class="btn go" id="useClose">Use ${esc(close.name.toLocaleLowerCase())}</button></div>`;
 }
 
 // onPick({ method, kind, help, note }): open the method screen with this
@@ -30,8 +30,8 @@ export function renderNotSureScreen(container, { onPick, onBack }) {
     ${QUESTIONS.map(questionHtml).join('')}
     <section class="mthDetail askResult" id="askResult" aria-live="polite"><p class="small">Answer the three questions to see the method that fits.</p></section>
     <div class="nav startNav">
-      <button class="btn ghost" id="skipQuestions">Skip the questions</button>
-      <button class="btn ghost" id="backToList">Back to the list</button>
+      <button class="btn go" id="skipQuestions">Skip the questions</button>
+      <button class="btn go back" id="backToList">Back to the list</button>
     </div>
   </section>`;
 

@@ -10,19 +10,19 @@ import { memoBlockHtml } from '../memoBlock.js';
 // Epic A4: "Bring in a codebook" opens a file picker; the file is read in
 // this browser like the interview file, and only the codes, definitions,
 // rules and matched example answers are kept.
-const BRING_IN = `<label class="btn ghost small fileBtn">Bring in a codebook
+const BRING_IN = `<label class="btn small make fileBtn">Bring in a codebook
     <input type="file" id="codebookFile" data-focus="bringInBook" accept=".xlsx,.xls,.ods,.csv" class="srOnly"></label>`;
 
 function reportHtml(ws) {
   const r = ws.bookReport;
   if (!r) return '';
-  if (r.error) return `<div class="notice" role="alert"><span>The codebook could not be read: ${esc(r.error)}</span><button class="btn ghost small" id="reportClose" data-focus="reportClose">Close</button></div>`;
+  if (r.error) return `<div class="notice" role="alert"><span>The codebook could not be read: ${esc(r.error)}</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
   const parts = [`Brought in ${plural(r.codes, 'code')} from “${esc(r.fileName)}”${r.added ? `, ${r.added} of them new` : ''}.`];
   // An example is kept only when its words appear in exactly one answer.
   if (r.examplesFound) parts.push(`${plural(r.examplesFound, 'example')} matched to an answer in this file.`);
   if (r.examplesMissing) parts.push(`${plural(r.examplesMissing, 'example')} did not match exactly one answer in this file, so ${r.examplesMissing === 1 ? 'it was' : 'they were'} left out; you can choose one on the card.`);
   if (r.kept.length) parts.push(`Your own text was kept for the ${r.kept.map(esc).join(', ')}.`);
-  return `<div class="notice" role="status"><span>${parts.join(' ')}</span><button class="btn ghost small" id="reportClose" data-focus="reportClose">Close</button></div>`;
+  return `<div class="notice" role="status"><span>${parts.join(' ')}</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
 }
 const PANELS = {
   answers: 'See its answers',
@@ -73,7 +73,7 @@ function answerList(ws, code, mode) {
   const lines = ws.project.codes.answersWith(code).map((id) => answerLine(ws, id)).filter(Boolean);
   const action = mode === 'example' ? 'Use as the example' : 'Open in Read and code';
   return `<div class="bookAnswers">${lines.map(({ i, text, who }, k) => `<div class="bookAnswer"><p><span class="t">${esc(text)}</span> <small>${esc(who)}</small></p>
-      <button class="btn ghost small" data-${mode === 'example' ? 'example' : 'go'}="${i}" data-focus="${mode}-${k}">${action}</button></div>`).join('')}</div>`;
+      <button class="btn small ${mode === 'example' ? 'make' : 'go'}" data-${mode === 'example' ? 'example' : 'go'}="${i}" data-focus="${mode}-${k}">${action}</button></div>`).join('')}</div>`;
 }
 
 // A2: when the definition or rule last changed, and which answers were
@@ -86,7 +86,7 @@ function changeLine(ws, code) {
   const status = before ? `${plural(before, 'answer')} coded before that` : 'every answer was coded or rechecked after that';
   const recheckOpen = ws.bookPanel === 'recheck';
   const buttons = [
-    before ? `<button class="btn ghost small${recheckOpen ? ' on' : ''}" data-panel="recheck" data-focus="panel-recheck" aria-expanded="${recheckOpen}">Recheck ${plural(before, 'answer')}</button>` : '',
+    before ? `<button class="btn small show${recheckOpen ? ' on' : ''}" data-panel="recheck" data-focus="panel-recheck" aria-expanded="${recheckOpen}">Recheck ${plural(before, 'answer')}</button>` : '',
     earlier ? panelButton(ws, 'versions', code) : '',
   ].join('');
   return `<div class="changeLine"><p class="small" tabindex="-1" data-focus="recheckDone">Definition or rule last changed ${esc(when(change))} · ${status}</p>${buttons ? `<div class="nav">${buttons}</div>` : ''}</div>`;
@@ -96,7 +96,7 @@ function recheckList(ws, code) {
   const lines = ws.project.codedBeforeChange(code).map((id) => answerLine(ws, id)).filter(Boolean);
   return `<div class="bookForm"><p class="small">These answers got “${esc(code)}” before the definition or rule last changed. Does the code still fit?</p>
     <div class="bookAnswers">${lines.map(({ i, text, who }, k) => `<div class="bookAnswer"><p><span class="t">${esc(text)}</span> <small>${esc(who)}</small></p>
-      <div class="nav"><button class="btn ghost small" data-fits="${i}" data-focus="recheck-${k}">Still fits</button><button class="btn ghost small" data-go="${i}" data-focus="recheckGo-${k}">Open in Read and code</button></div></div>`).join('')}</div></div>`;
+      <div class="nav"><button class="btn small decide" data-fits="${i}" data-focus="recheck-${k}">Still fits</button><button class="btn small go" data-go="${i}" data-focus="recheckGo-${k}">Open in Read and code</button></div></div>`).join('')}</div></div>`;
 }
 
 function versionList(ws, code) {
@@ -114,7 +114,7 @@ function mergePanel(ws, code) {
   return `<form class="bookForm" id="mergeForm">
     <label class="small label" for="mergeInto">Merge “${esc(code)}” into</label>
     <select class="field" id="mergeInto" data-focus="mergeInto">${others.map((c) => `<option value="${esc(c.code)}">${esc(c.code)} (${plural(c.students, 'student')})</option>`).join('')}</select>
-    <div class="nav"><button class="btn small" type="submit" data-focus="mergeGo">Merge ${plural(answers, 'answer')}</button><button class="btn ghost small" type="button" id="mergeCancel">Cancel</button></div>
+    <div class="nav"><button class="btn small make" type="submit" data-focus="mergeGo">Merge ${plural(answers, 'answer')}</button><button class="btn small" type="button" id="mergeCancel">Cancel</button></div>
     <p class="small">The code you merge into keeps its own definition and rule. Its empty fields are filled from “${esc(code)}”, and the audit trail says what was not kept.</p>
   </form>`;
 }
@@ -129,7 +129,7 @@ function splitPanel(ws, code) {
     <input class="field" id="splitTo" data-focus="splitTo" list="splitCodes" placeholder="A new code, or one you have" autocomplete="off">
     <datalist id="splitCodes">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
     <p class="formError" id="splitError" role="alert"></p>
-    <div class="nav"><button class="btn small" type="submit" id="splitGo" data-focus="splitGo">Move 0 answers</button><button class="btn ghost small" type="button" id="splitCancel">Cancel</button></div>
+    <div class="nav"><button class="btn small make" type="submit" id="splitGo" data-focus="splitGo">Move 0 answers</button><button class="btn small" type="button" id="splitCancel">Cancel</button></div>
   </form>`;
 }
 
@@ -152,7 +152,7 @@ function panelButton(ws, panel, code) {
     example: hasExample ? PANELS.example : 'Choose an example',
   }[panel] ?? PANELS[panel];
   const open = ws.bookPanel === panel;
-  return `<button class="btn ghost small${open ? ' on' : ''}" data-panel="${panel}" data-focus="panel-${panel}" aria-expanded="${open}">${esc(label)}</button>`;
+  return `<button class="btn small show${open ? ' on' : ''}" data-panel="${panel}" data-focus="panel-${panel}" aria-expanded="${open}">${esc(label)}</button>`;
 }
 
 function categoryLine(ws, code) {
@@ -187,7 +187,7 @@ export function renderCodebookTab(body, ws) {
   const code = ws.shownCode();
   if (!code) {
     body.innerHTML = `${reportHtml(ws)}<div class="empty"><h2>Codebook</h2><p>No codes yet. Codes you add in Read and code show here, where you can write what each one means. If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can bring it in.</p>
-      <div class="nav"><button class="btn ghost small" id="toCode" data-focus="toCode">Go to Read and code</button>${BRING_IN}</div></div>`;
+      <div class="nav"><button class="btn small go" id="toCode" data-focus="toCode">Go to Read and code</button>${BRING_IN}</div></div>`;
     $('#toCode', body).onclick = () => ws.showTab('code', 'quote');
     wireBringIn(body, ws);
     return;
