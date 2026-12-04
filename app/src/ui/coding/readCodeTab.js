@@ -23,10 +23,30 @@ function metaLine(ws) {
   return `${esc(ws.studentName(ws.current))}${esc(hidden)}`;
 }
 
+function studentsWith(ws, code) {
+  return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
+}
+
+// Pressing a code opens its small card under the codes, over the page, so
+// nothing moves (epic A1, option C). Taking a code off takes two presses.
 function codeChips(ws) {
   const codes = ws.project.codes.codesOf(ws.answer(ws.current).id);
   if (!codes.length) return '<span class="small">No codes yet.</span>';
-  return codes.map((code, k) => `<button class="code" data-remove="${k}" data-focus="code-${k}" aria-label="Remove the code ${esc(code)}">${esc(code)} <span class="x" aria-hidden="true">×</span></button>`).join('');
+  return codes.map((code) => {
+    const open = ws.peekCode === code;
+    return `<button class="code${open ? ' chosen' : ''}" data-peek="${esc(code)}" data-focus="chip-${esc(code)}" aria-expanded="${open}" aria-controls="peekCard">${esc(code)}</button>`;
+  }).join('');
+}
+
+function peekCard(ws) {
+  const code = ws.peekCode;
+  if (!code) return '';
+  const { definition } = ws.project.codeCards.of(code);
+  return `<div class="peek" id="peekCard" role="dialog" aria-label="Code card for ${esc(code)}">
+    <div class="peekHead"><b>${esc(code)}</b><span class="small">${plural(studentsWith(ws, code), 'student')}</span></div>
+    <p class="small">${definition ? esc(definition) : 'No definition yet. Open the card to write one.'}</p>
+    <div class="nav"><button class="btn ghost small" id="peekRemove" data-focus="peekOpen">Remove from this answer</button><button class="btn small" id="peekCardOpen">Open the card</button></div>
+  </div>`;
 }
 
 function otherAnswers(ws) {
@@ -95,7 +115,7 @@ export function renderReadCodeTab(body, ws) {
       <p class="quote" tabindex="-1" data-focus="quote">${esc(answer.text)}</p>
       <div>
         <div class="small label" id="codesLabel">Codes for this answer</div>
-        <div class="codes" id="answerCodes" aria-labelledby="codesLabel">${codeChips(ws)}</div>
+        <div class="peekWrap"><div class="codes" id="answerCodes" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
       </div>
       <form class="newTheme" id="newCode">
         <input class="field" id="codeName" data-focus="codeName" list="codeList" placeholder="Add a code, in your own words" aria-label="New code" aria-describedby="codeError codeKeys" autocomplete="off">
@@ -141,8 +161,9 @@ function wire(body, ws) {
   // Esc leaves the field for the answer, so the move keys work again.
   field.onkeydown = (event) => { if (event.key === 'Escape') $('.quote', body).focus({ preventScroll: true }); };
 
-  const codes = ws.project.codes.codesOf(ws.answer(ws.current).id);
-  for (const chip of $$('[data-remove]', body)) chip.onclick = () => ws.removeCode(codes[Number(chip.dataset.remove)]);
+  for (const chip of $$('[data-peek]', body)) chip.onclick = () => ws.peek(chip.dataset.peek);
+  $('#peekRemove', body)?.addEventListener('click', () => ws.removeCode(ws.peekCode));
+  $('#peekCardOpen', body)?.addEventListener('click', () => ws.openCard(ws.peekCode));
   for (const card of $$('[data-go]', body)) card.onclick = () => ws.go(Number(card.dataset.go));
   $('#toChallenge', body).onclick = () => ws.showTab('challenge', 'challengeCode');
   $('#openHere', body)?.addEventListener('click', () => ws.openSimilarHere());
@@ -150,6 +171,7 @@ function wire(body, ws) {
   $('#sealAgain', body)?.addEventListener('click', () => ws.sealSimilar());
 
   document.onkeydown = (event) => {
+    if (event.key === 'Escape' && ws.peekCode) { event.preventDefault(); ws.closePeek(); return; }
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     const action = KEYS[event.key.toLowerCase()];
     if (!action) return;
