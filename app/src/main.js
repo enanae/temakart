@@ -198,7 +198,7 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
   const mountWorkspace = (step = startStep(steps, project.step)) => {
     if (mine !== opened || choosingMethod) return;
     const from = workspace && screenOf(workspace);
-    const to = steps[step].home?.screen ?? from ?? SCREENS.CODING;
+    const to = steps[step].home?.screen ?? from ?? steps.find((s) => s.home?.screen)?.home.screen ?? SCREENS.CODING;
     if (from && from !== to) carryPlace(from);
     if (workspace) progress.remove(workspace.meaningStatus);
     if (readingScreen) progress.remove(readingScreen);
@@ -276,10 +276,12 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
     $('.methodChoice h1', screen)?.focus({ preventScroll: true }); // not left on the page itself
   }
 
-  if (project.help === HELP.AFTER) openWorkspace();
-  else {
+  if (project.help === HELP.AFTER) {
+    openWorkspace();
+    $('.deidRow', screen)?.focus({ preventScroll: true }); // a new project opens on its first word to check
+  } else {
     // Focus goes to the answer, so reading and its keys start at once.
-    readingScreen = renderReadingScreen(screen, { fileName, onStartNow: () => { openWorkspace(); $('.quote', screen)?.focus({ preventScroll: true }); } });
+    readingScreen = renderReadingScreen(screen, { fileName, onStartNow: () => { openWorkspace(); ($('.quote', screen) ?? $('.deidRow', screen) ?? $('#deidAdd', screen))?.focus({ preventScroll: true }); } });
     progress.add(readingScreen);
   }
   progress.units(corpus.units);

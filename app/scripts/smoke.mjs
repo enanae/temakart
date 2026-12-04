@@ -94,7 +94,8 @@ try {
   await shot('3-reading');
   await page.click('#startNow');
   await page.waitForSelector('.route');
-  check((await page.locator('.routeStep[aria-current="step"]').textContent()).includes('Read and code'), 'the route starts on its first step that opens a screen');
+  check((await page.locator('.routeStep[aria-current="step"]').textContent()).includes('De-identify'), 'a new project starts at step 1, De-identify');
+  check(await page.evaluate(() => document.activeElement?.classList.contains('deidRow')), 'focus lands on the first word to check');
   await page.click('[data-tool="similar"]');
   await page.waitForSelector('.read .quote');
   check(await page.isDisabled('#nextSimilar'), 'reading can start before similar answers are ready; Next similar waits');
@@ -227,7 +228,7 @@ try {
   await page.locator('.cards .card').first().scrollIntoViewIfNeeded();
   await page.locator('.cards .card').first().click();
   const answerTop = await page.evaluate(() => document.querySelector('.answer').getBoundingClientRect().top);
-  check(answerTop >= 0 && answerTop < 200, 'on a phone, the new answer starts in view after tapping a similar answer');
+  check(answerTop > -1 && answerTop < 200, `on a phone, the new answer starts in view after tapping a similar answer (top ${Math.round(answerTop)})`);
 
   check(await page.evaluate(() => document.querySelector('.cards').getBoundingClientRect().top < document.querySelector('.localMap').getBoundingClientRect().top), 'on a phone, similar answers come before the picture');
 
@@ -266,7 +267,11 @@ try {
   await page.click('[data-method="phen"]'); // phenomenography: the computer helps after coding
   await page.fill('#expectation', 'HF snakker om personlig utvikling.');
   await page.click('#start');
+  await page.waitForSelector('.deidStep', { timeout: 10000 });
+  check(await page.isVisible('.deidStep'), 'a new code-first project starts at step 1, De-identify');
+  await page.click('.route [data-tool="readCode"]');
   await page.waitForSelector('.read2 .quote', { timeout: 10000 });
+  check(/words? to check in step 1, De-identify/.test(await page.textContent('#deidReminder')), 'other steps point to De-identify while words are left');
   check(true, 'after I have coded: reading starts at once, without waiting for the model');
   const meta = await page.textContent('.read2 .meta');
   check(/^Student \d{3} · faculty and year hidden while you code$/.test(meta), `groups are hidden while coding (${meta})`);

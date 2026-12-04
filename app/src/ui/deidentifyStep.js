@@ -87,10 +87,10 @@ function stateOf(row, deid) {
 function rowHtml(row, texts, deid) {
   const checked = deid.isChecked(row.key);
   const key = esc(row.key);
-  return `<li class="deidRow${checked ? ' done' : ''}" tabindex="0" data-focus="deid-${key}" data-key="${key}"
+  return `<li class="deidRow${checked ? ' done' : ''}" tabindex="0" data-focus="deid-${key}" data-key="${key}" aria-describedby="ctx-${key}"
       aria-label="${esc(row.word)}, ${KIND_NAMES[row.kind]}: ${esc(why(row))}. ${esc(uses(row))}. ${esc(stateOf(row, deid))}.">
     <div class="deidHead" aria-hidden="true"><b>${esc(row.word)}</b><span class="small">${esc(why(row))}</span><span class="small">${esc(uses(row))}</span></div>
-    <p class="small deidContext" aria-hidden="true">${contextOf(row, texts, deid)}</p>
+    <p class="small deidContext" id="ctx-${key}" aria-hidden="true">${contextOf(row, texts, deid)}</p>
     <div class="nav">${checked || deid.isByUse(row.key)
       ? decidedHtml(row, texts, deid)
       : `<button class="btn small decide" data-replace="${key}" data-focus="replace-${key}">Replace all <kbd>R</kbd></button>
@@ -108,7 +108,9 @@ export function renderDeidentifyStep(body, ws) {
   const shown = rows.slice(0, ws.deidShown);
   body.innerHTML = `<div class="box deidStep">
     <h2>De-identify</h2>
-    <p class="small" id="deidHelp">Words that may identify a student, found on this computer by simple rules: names on a list of first names, places, universities and colleges, course codes, and capital letters in the middle of a sentence. It looks at the answers and at your own text: memos, code names, definitions and what separates your categories. The rules can miss things, such as “the only Sámi student in my class”, so add those yourself, here or by selecting the words in any answer while you read and choosing Hide this detail. The original file always keeps the real words, so the result is pseudonymised, not anonymised.</p>
+    <p class="small" id="deidHelp">Words that may identify a student, found on this computer by simple rules. The original file always keeps the real words, so the result is pseudonymised, not anonymised.
+      <button class="btn small show" id="deidHow" data-focus="deidHow" aria-expanded="${Boolean(ws.deidHowOpen)}" aria-controls="deidHowText">How the words are found</button></p>
+    <p class="small" id="deidHowText"${ws.deidHowOpen ? '' : ' hidden'}>The rules look for names on a list of first names, places, universities and colleges, course codes, and capital letters in the middle of a sentence. They look at the answers and at your own text: memos, code names, definitions and what separates your categories. The rules can miss things, such as “the only Sámi student in my class”, so add those yourself, here or by selecting the words in any answer while you read and choosing Hide this detail.</p>
     <p class="deidProgress" role="status"><b>${checked} of ${rows.length} checked</b></p>
     <form class="deidAdd" id="deidAddForm">
       <label for="deidAdd" class="small">Add a word or phrase to check <kbd>A</kbd></label>
@@ -116,7 +118,7 @@ export function renderDeidentifyStep(body, ws) {
       <button class="btn small make" data-focus="deidAddYes">Add</button>
       <span class="small" id="deidAddError" role="alert"></span>
     </form>
-    ${rows.length ? `<ol class="deidList" aria-label="Words to check" aria-describedby="deidHelp">${shown.map((row) => rowHtml(row, texts, project.deid)).join('')}</ol>` : '<p>No words found by the rules. Add any the rules miss above.</p>'}
+    ${rows.length ? `<ol class="deidList" aria-label="Words to check">${shown.map((row) => rowHtml(row, texts, project.deid)).join('')}</ol>` : '<p>No words found by the rules. Add any the rules miss above.</p>'}
     ${rows.length > shown.length ? `<button class="btn small show" id="deidMore" data-focus="deidMore">Show ${Math.min(PAGE, rows.length - shown.length)} more of ${rows.length - shown.length}</button>` : ''}
     <p class="small">Replace all shows a placeholder, such as [person 1], wherever the word is used in the project and in every export. It is numbered within each student’s answers, so the same word keeps the same label in one student’s answers. The original file keeps the word, and similar answers are still found from the original words.</p>
     <p class="small">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the words, <kbd>R</kbd> replaces one with a placeholder, <kbd>N</kbd> marks one as not identifying, <kbd>A</kbd> adds a word.</p>
@@ -206,6 +208,11 @@ function wire(body, ws, rows, texts) {
       ws.changed();
     };
   }
+  $('#deidHow', body).onclick = () => {
+    ws.deidHowOpen = !ws.deidHowOpen;
+    ws.focusNext('deidHow');
+    ws.changed();
+  };
   $('#deidMore', body)?.addEventListener('click', () => {
     ws.focusNext(`deid-${rows[ws.deidShown]?.key}`);
     ws.deidShown += PAGE;

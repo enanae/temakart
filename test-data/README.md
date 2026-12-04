@@ -34,6 +34,14 @@ bokmål, the rest in nynorsk or in Trøndelag or Northern Norwegian dialect
 spelling. A few answers are missing, and some carry transcription marks such
 as `(ler)`, `(pause)` and `[uhørbart]`, like real transcripts.
 
+About 6% of the answers end with a made-up detail that could identify a
+student, for testing de-identification: first names (Kari, Per, Henrik,
+Ingrid, Solveig), places (Hammerfest, Volda, Alta), institutions (NTNU,
+UiT), course codes (SOS1001, EXPHIL1000), and one indirect detail no rule
+can find ("den eneste samiske studenten i kullet"). These people and
+details do not exist. `generator/generate.py` plants them with their own
+random seed, so the rest of the data is unchanged.
+
 ### The planted themes
 
 | Code | Theme | Strength | Interviews |
