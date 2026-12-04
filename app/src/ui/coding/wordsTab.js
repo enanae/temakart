@@ -29,7 +29,7 @@ function searchView(ws) {
   const { deid } = ws.project;
   const texts = ws.corpus.units.map((u) => ({ text: deid.shown(u.text, u.personId, u.id), personId: u.personId }));
   const { words } = wordFrequencies(texts, { stopWords: stopWordsOf(ws.project.stopWordChanges) });
-  const picks = words.slice(0, PICKS).map((w) => `<button class="btn small show" data-uses="${esc(w.word)}" data-focus="pick-${esc(w.word)}">${esc(w.word)} <small>${w.uses}</small></button>`).join('');
+  const picks = words.slice(0, PICKS).map((w) => `<button class="wordPick" data-uses="${esc(w.word)}" data-focus="pick-${esc(w.word)}">${esc(w.word)} <small>${w.uses}</small></button>`).join('');
   return `<div class="keyWords wordSearch">
     <h2>Concordance</h2>
     <p class="small">Every use of a word with the words around it (keyword in context), to read what the word means in each answer.</p>

@@ -300,3 +300,26 @@ export function profileProblems() {
   }
   return problems;
 }
+
+// Epic K3: how the coding step speaks, by the method's starting point.
+// Deductive methods code with a codebook; open coding is for inductive ones.
+const CODING_WORDS = Object.freeze({
+  inductive: { hint: 'Name what you see, in your own words.', field: 'Add a code, in your own words' },
+  deductive: { hint: 'Code with your codebook. Add a new code only when nothing in it fits.', field: 'Code from your codebook, or a new one' },
+  combined: { hint: 'Use the codes from theory, and add data-driven codes where the answers show something they miss.', field: 'Code from your codebook, or a new one' },
+});
+export function codingWords(method) {
+  const group = METHODS.find(({ id }) => id === method?.id)?.group;
+  return CODING_WORDS[group] ?? CODING_WORDS.inductive;
+}
+
+// Epic K3: the method's own word for a group of codes, for the screens
+// they share. Methods whose groups are codes (counting methods) group
+// codes into categories.
+const SINGULAR = { themes: 'theme', categories: 'category', 'categories of description': 'category of description' };
+export function groupWords(method) {
+  const many = SINGULAR[method?.called] ? method.called : 'categories';
+  const one = SINGULAR[many];
+  const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+  return { many, one, Many: cap(many), One: cap(one) };
+}

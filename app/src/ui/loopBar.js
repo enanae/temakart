@@ -70,6 +70,7 @@ function definedHtml(project, loop, answerIds, starting) {
     : `<div class="nav"><button class="btn small make" id="startRound" data-focus="startRound">Start round ${next}</button>
         ${loop.ended ? '' : `<button class="btn small" id="endLoop" data-focus="endLoop">${esc(loop.end)}</button>`}</div>`;
   return `<section class="loop" aria-label="Loop">
+    <button class="btn small show loopClose" id="loopClose" data-focus="loopClose" aria-expanded="true">Hide round details</button>
     <p><span class="loopMark" aria-hidden="true">↻</span> <b>${listed(loop.steps)}, round ${project.round}.</b> ${esc(loop.rule)} <span class="small loopSource">${esc(loop.source)}</span></p>
     ${loop.note ? `<p class="small">${esc(loop.note)}</p>` : ''}
     ${evidenceLines(project, loop, answerIds).map((line) => `<p class="small evidence">${esc(line)}</p>`).join('')}
@@ -80,8 +81,10 @@ function definedHtml(project, loop, answerIds, starting) {
 
 // compact: one line, for a step outside the loop, so the loop does not
 // take the screen from the step's own work.
+// Epic K2: folded on every step, with the round's details on a press.
 function compactHtml(project, loop) {
-  return `<p class="small loopNote"><span class="loopMark" aria-hidden="true">↻</span> <b>${listed(loop.steps)}, round ${project.round}.</b> Open one of them to start the next round.</p>`;
+  return `<p class="small loopNote"><span class="loopMark" aria-hidden="true">↻</span> <b>${listed(loop.steps)}, round ${project.round}.</b>
+    <button class="btn small show" id="loopOpen" data-focus="loopOpen" aria-expanded="false">Round details</button></p>`;
 }
 
 // A free loop's note: in full the first time, then folded to ↻ with the
@@ -89,7 +92,7 @@ function compactHtml(project, loop) {
 function freeHtml(loop, folded) {
   const text = `In this method the steps are recursive: go back to any step whenever you need to. <span class="loopSource">${esc(loop.source)}</span>`;
   if (!folded) return `<p class="small loopNote"><span aria-hidden="true">↻</span> ${text}</p>`;
-  return `<details class="small loopNote loopFolded"><summary title="Steps are recursive"><span aria-hidden="true">↻</span><span class="srOnly">Steps are recursive</span></summary>${text}</details>`;
+  return `<details class="small loopNote loopFolded"><summary><span aria-hidden="true">↻</span> Steps can be revisited</summary>${text}</details>`;
 }
 
 export function loopHtml(project, answerIds, starting = null, compact = false, folded = false) {
@@ -99,6 +102,9 @@ export function loopHtml(project, answerIds, starting = null, compact = false, f
   if (loop.type === LOOP.DEFINED) return definedHtml(project, loop, answerIds, starting);
   return '';
 }
+
+// Shared by both screens, so the note is shown in full only once.
+const seenFreeNote = { first: null };
 
 // The loop under the route, kept up to date on each draw of the screen.
 export class LoopBar {
@@ -112,14 +118,15 @@ export class LoopBar {
     return answers.map((a) => a.id);
   }
 
-  // Full beside the steps that repeat, one line elsewhere.
-  compact() { return !this.ws.routeNav.step?.inLoop; }
+  // One line until the person opens the round's details (epic K2).
+  compact() { return !this.open; }
 
-  // A free loop's note shows in full on the first step it is seen on.
+  // A free loop's note shows in full on the first step it is seen on, in
+  // either screen; after that it is folded (epic K2).
   folded() {
     const step = this.ws.routeNav.step?.label ?? null;
-    this.firstStep ??= step;
-    return step !== this.firstStep;
+    seenFreeNote.first ??= step;
+    return step !== seenFreeNote.first;
   }
 
   html() { return `<div id="loopBox">${loopHtml(this.ws.project, this.answerIds(), this.starting, this.compact(), this.folded())}</div>`; }
@@ -137,6 +144,8 @@ export class LoopBar {
     const { project } = this.ws;
     const loop = loopOf(project);
     const on = (id, fn) => { const el = $(`#${id}`, box); if (el) el.onclick = fn; };
+    on('loopOpen', () => { this.open = true; this.draw('loopClose'); });
+    on('loopClose', () => { this.open = false; this.starting = null; this.draw('loopOpen'); });
     on('startRound', () => { this.starting = { draft: '' }; this.draw('roundNote'); });
     on('roundNo', () => { this.starting = null; this.draw('startRound'); });
     on('roundYes', () => {

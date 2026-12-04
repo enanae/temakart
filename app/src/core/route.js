@@ -4,7 +4,7 @@
 // code, codebook, categories, negative cases, compare groups) and "reading"
 // (paragraphs with similar ones beside, grow a theme, outliers). The route
 // moves between them, so the person sees one row of steps.
-import { presetFor, TOOLS, TOOL_STATE, LOOP } from './methods.js';
+import { presetFor, TOOLS, TOOL_STATE, LOOP, METHODS } from './methods.js';
 import { HELP } from './project.js';
 
 export const SCREENS = Object.freeze({ CODING: 'coding', READING: 'reading' });
@@ -124,7 +124,20 @@ function methodSteps(project) {
 // inLoop: the step repeats in the method's loop (epic H12).
 export function routeOf(project) {
   const steps = project.method ? methodSteps(project) : LEGACY[project.help];
-  return steps.map(([label, tool, inLoop = false]) => ({ label, tool, home: homeOf(tool), inLoop }));
+  return steps.map(([label, tool, inLoop = false]) => ({ label, tool, home: homeOf(tool), inLoop, purpose: purposeOf(tool, project.method) }));
+}
+
+// Epic K1: one sentence on what a step is for, in the method's own word
+// for a group of codes ("Group codes into themes" in thematic analysis).
+// Coding in a deductive or combined method starts from the codebook.
+export function purposeOf(tool, method) {
+  if (!homeOf(tool)) return 'This step comes in a later update.';
+  if (tool === 'readCode' && METHODS.find(({ id }) => id === method?.id)?.group !== 'inductive' && method) {
+    return 'Read whole answers and code them with your codebook, adding codes where it falls short.';
+  }
+  const note = TOOLS.find(({ id }) => id === tool)?.note ?? '';
+  const called = method?.called;
+  return called === 'codes' ? note : inOwnWords(note, 'categories', called);
 }
 
 // The method's loop as the route shows it: { type, ...the kind's loop,

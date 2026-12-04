@@ -24,7 +24,7 @@ function codesLine(ws, unit) {
 }
 
 export function metaLine(ws, unit) {
-  const parts = [esc(unit.personId)];
+  const parts = [esc(ws.personName?.(unit.personId) ?? unit.personId)];
   if (unit.question) parts.push(esc(ws.corpus.questionName(unit.question)));
   parts.push(...ws.shown.map((column) => unit.background[column]).filter(Boolean).map(esc));
   return parts.join(' · ');

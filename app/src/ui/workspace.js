@@ -7,7 +7,8 @@
 // had focus and puts focus back on it, and tells screen readers when the
 // answer being read changes.
 import { $, esc } from './dom.js';
-import { SCREENS } from '../core/route.js';
+import { SCREENS, toolOn } from '../core/route.js';
+import { blindNumbers } from '../core/answers.js';
 import { RouteNav, renderLaterStep, renderPreconceptionsStep } from './routeBar.js';
 import { saveSession } from '../core/session.js';
 import { proposalsFor } from '../core/themes.js';
@@ -50,7 +51,11 @@ export class Workspace {
     this.read = session.read;
     this.key = key;
     this.fileName = fileName;
-    this.shown = shown; // background columns shown on each answer line
+    // Epic K4: when the method hides groups while coding, they stay hidden
+    // on this screen too, and people get the same numbers as in coding.
+    this.blind = Boolean(this.project?.method) && toolOn(this.project, 'readCode'); // coding always hides groups
+    this.numbers = blindNumbers(corpus.units.map((u) => u.personId));
+    this.shown = this.blind ? [] : shown; // background columns shown on each answer line
     this.onNewFile = onNewFile;
     this.neighboursById = corpus.hasMeaning ? corpus.neighboursById() : new Map();
     // Until the model is done, the tabs show its progress where the
@@ -67,6 +72,8 @@ export class Workspace {
     this.mount();
     this.announce();
   }
+
+  personName(personId) { return this.blind ? `Student ${this.numbers.get(personId)}` : personId; }
 
   startAt(savedId) {
     const saved = savedId === null ? undefined : this.corpus.indexOf(savedId);
@@ -171,7 +178,7 @@ export class Workspace {
   announce() {
     const unit = this.corpus.unit(this.current);
     const question = unit.question ? `, ${this.corpus.questionName(unit.question).toLowerCase()}` : '';
-    $('#announce', this.container).textContent = `Answer from ${unit.personId}${question}.`;
+    $('#announce', this.container).textContent = `Answer from ${this.personName(unit.personId)}${question}.`;
   }
 
   // ---- reading ----
