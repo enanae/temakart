@@ -1,4 +1,4 @@
-// Epic C2: typical words for a group, by keyness. Each word used in one
+// Epic C2: keywords for a group, by keyness. Each word used in one
 // group is compared with the same word in all the other groups:
 //
 // - log-likelihood (G², Dunning 1993) says how unlikely the difference is

@@ -392,11 +392,11 @@ try {
   check((await page.locator('.cmp th[scope="col"]').count()) === 4, 'compare by year shows three groups');
   await page.click('[data-focus="by-Both"]');
   check((await page.locator('.cmp th .few, .cmpBody .few').count()) >= 1, 'groups with few students read are marked, or one line says every group is small');
-  // Typical words (epic C2): keyness for one group against the others.
+  // Keywords (epic C2): keyness for one group against the others.
   await page.click('[data-view="words"]');
   await page.waitForSelector('.keyWords');
-  check(await page.evaluate(() => document.activeElement?.dataset.focus) === 'view-words', 'focus stays on Typical words');
-  check((await page.textContent('.keyWords')).includes('not likely by chance') || (await page.textContent('.keyWords')).includes('No word is used'), 'typical words say what they show in one line');
+  check(await page.evaluate(() => document.activeElement?.dataset.focus) === 'view-words', 'focus stays on Keywords (keyness)');
+  check((await page.textContent('.keyWords')).includes('not likely by chance') || (await page.textContent('.keyWords')).includes('No word is used'), 'keywords say what they show in one line');
   await page.click('[data-view="categories"]');
   await page.waitForSelector('.cmp');
   await page.click('#historyToggle');

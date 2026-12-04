@@ -270,7 +270,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .deidReminder{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .selectionBar{position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .deidText{-webkit-touch-callout:none}
-/* Epic C2: typical words for a group. */
+/* Epic C2: keywords (keyness) for a group. */
 .keyWords{display:grid;gap:10px;max-width:900px}.keyWords h2{margin:0}
 .keyGroups{flex-wrap:wrap}
 .keyMin .field{width:5em;display:inline-block;margin:0 4px}
