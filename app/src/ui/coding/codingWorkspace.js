@@ -20,6 +20,8 @@ import { renderCompareTab } from './compareTab.js';
 import { closeButNotCoded, codedButUnlike, closestOtherCode, pickAnswers, groupSameText } from '../../core/challenge.js';
 import { SharedWords } from '../../core/sharedWords.js';
 import { aboutOf, wireMemoBlocks } from '../memoBlock.js';
+import { readSheets } from '../../file/workbook.js';
+import { readCodebook, findExampleAnswer } from '../../core/codebookFile.js';
 
 const TABS = [
   ['code', 'Read and code', renderReadCodeTab],
@@ -66,6 +68,7 @@ export class CodingWorkspace {
     this.bookCode = null; // the code shown in the Codebook tab
     this.bookPanel = null; // null, 'answers', 'example', 'merge' or 'split'
     this.memoWriting = null; // { key, draft }: the memo being written
+    this.bookReport = null; // what the last codebook file brought in
     this.markRead(this.current);
     this.mount();
     this.announce();
@@ -261,7 +264,7 @@ export class CodingWorkspace {
 
   // ---- codes ----
   addCode(name) {
-    const isNew = !this.project.codes.names().some((n) => n.toLocaleLowerCase() === name.trim().toLocaleLowerCase());
+    const isNew = !this.project.findCode(name);
     const code = this.project.codeAnswer(this.answers[this.current].id, name);
     if (code === null) return { code: name.trim(), added: false };
     if (isNew) this.project.history.add(`Made the code “${code}”`);
@@ -300,15 +303,15 @@ export class CodingWorkspace {
 
   openCard(code) {
     this.peekCode = null;
-    this.bookCode = this.project.codes.find(code) ?? code;
+    this.bookCode = this.project.findCode(code) ?? code;
     this.bookPanel = null;
     this.showTab('codebook', 'cardName');
   }
 
   // The code shown in the Codebook tab: the one chosen, else the first.
   shownCode() {
-    const names = this.project.codes.names();
-    const chosen = this.bookCode && this.project.codes.find(this.bookCode);
+    const names = this.project.codeNames();
+    const chosen = this.bookCode && this.project.findCode(this.bookCode);
     return chosen ?? names[0] ?? null;
   }
 
@@ -343,6 +346,26 @@ export class CodingWorkspace {
     this.focusNext('panel-example');
     this.changed();
     this.say(`The example for “${code}” is now ${this.studentName(this.indexById.get(answerId)).toLowerCase()}'s answer.`);
+  }
+
+  // A4: a codebook file fills the code cards.
+  bringInCodebook(fileName, buffer) {
+    try {
+      const book = readCodebook(readSheets(buffer));
+      const report = this.project.bringInCodebook({ ...book, fileName }, (quote) => findExampleAnswer(quote, this.answers));
+      this.bookReport = { ...report, fileName };
+      this.bookCode = null;
+    } catch (error) {
+      this.bookReport = { error: error.message };
+    }
+    this.focusNext('reportClose');
+    this.changed();
+  }
+
+  closeBookReport() {
+    this.bookReport = null;
+    this.focusNext('bringInBook');
+    this.render();
   }
 
   // A2: the answer still fits the code after the definition changed.

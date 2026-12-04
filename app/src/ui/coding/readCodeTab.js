@@ -107,7 +107,7 @@ function similarBox(ws) {
 export function renderReadCodeTab(body, ws) {
   const answer = ws.answer(ws.current);
   const prompt = promptName(ws, answer.question);
-  const names = ws.project.codes.names();
+  const names = ws.project.codeNames();
   body.innerHTML = `<div class="read2">
     <div class="answer">
       <div class="nav moveBar">

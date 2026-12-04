@@ -7,6 +7,23 @@ import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { memoBlockHtml } from '../memoBlock.js';
 
+// Epic A4: "Bring in a codebook" opens a file picker; the file is read in
+// this browser like the interview file, and only the codes, definitions,
+// rules and matched example answers are kept.
+const BRING_IN = `<label class="btn ghost small fileBtn">Bring in a codebook
+    <input type="file" id="codebookFile" data-focus="bringInBook" accept=".xlsx,.xls,.ods,.csv" class="srOnly"></label>`;
+
+function reportHtml(ws) {
+  const r = ws.bookReport;
+  if (!r) return '';
+  if (r.error) return `<div class="notice" role="alert"><span>The codebook could not be read: ${esc(r.error)}</span><button class="btn ghost small" id="reportClose" data-focus="reportClose">Close</button></div>`;
+  const parts = [`Brought in ${plural(r.codes, 'code')} from “${esc(r.fileName)}”${r.added ? `, ${r.added} of them new` : ''}.`];
+  // An example is kept only when its words appear in exactly one answer.
+  if (r.examplesFound) parts.push(`${plural(r.examplesFound, 'example')} matched to an answer in this file.`);
+  if (r.examplesMissing) parts.push(`${plural(r.examplesMissing, 'example')} did not match exactly one answer in this file, so ${r.examplesMissing === 1 ? 'it was' : 'they were'} left out; you can choose one on the card.`);
+  if (r.kept.length) parts.push(`Your own text was kept for the ${r.kept.map(esc).join(', ')}.`);
+  return `<div class="notice" role="status"><span>${parts.join(' ')}</span><button class="btn ghost small" id="reportClose" data-focus="reportClose">Close</button></div>`;
+}
 const PANELS = {
   answers: 'See its answers',
   example: 'Choose another example',
@@ -24,7 +41,9 @@ function students(ws, code) {
 function isDefined(ws, code) { return Boolean(ws.project.codeCards.of(code).definition); }
 
 function codeList(ws, shown) {
-  const counts = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
+  const counts = ws.project.codeNames()
+    .map((code) => ({ code, students: students(ws, code) }))
+    .sort((a, b) => b.students - a.students || a.code.localeCompare(b.code));
   const rows = counts.map(({ code, students: n }) => {
     const on = code === shown;
     const state = isDefined(ws, code) ? 'defined' : 'no definition yet';
@@ -89,7 +108,7 @@ function versionList(ws, code) {
 }
 
 function mergePanel(ws, code) {
-  const others = ws.project.codes.countsByStudent((id) => ws.studentOf(id)).filter((c) => c.code !== code);
+  const others = ws.project.codeNames().filter((c) => c !== code).map((c) => ({ code: c, students: students(ws, c) }));
   if (!others.length) return '<p class="small">There is no other code to merge with yet.</p>';
   const answers = ws.project.codes.answersWith(code).length;
   return `<form class="bookForm" id="mergeForm">
@@ -102,7 +121,7 @@ function mergePanel(ws, code) {
 
 function splitPanel(ws, code) {
   const lines = ws.project.codes.answersWith(code).map((id) => [id, answerLine(ws, id)]).filter(([, line]) => line);
-  const names = ws.project.codes.names().filter((n) => n !== code);
+  const names = ws.project.codeNames().filter((n) => n !== code);
   return `<form class="bookForm" id="splitForm">
     <p class="small">Tick the answers that belong to a new or another code.</p>
     <div class="bookAnswers">${lines.map(([id, { text, who }], k) => `<label class="pickAnswer"><input type="checkbox" value="${esc(id)}" data-focus="split-${k}"><span><span class="t">${esc(text)}</span> <small>${esc(who)}</small></span></label>`).join('')}</div>
@@ -167,17 +186,28 @@ function card(ws, code) {
 export function renderCodebookTab(body, ws) {
   const code = ws.shownCode();
   if (!code) {
-    body.innerHTML = `<div class="empty"><h2>Codebook</h2><p>No codes yet. Codes you add in Read and code show here, where you can write what each one means.</p>
-      <button class="btn ghost small" id="toCode" data-focus="toCode">Go to Read and code</button></div>`;
+    body.innerHTML = `${reportHtml(ws)}<div class="empty"><h2>Codebook</h2><p>No codes yet. Codes you add in Read and code show here, where you can write what each one means. If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can bring it in.</p>
+      <div class="nav"><button class="btn ghost small" id="toCode" data-focus="toCode">Go to Read and code</button>${BRING_IN}</div></div>`;
     $('#toCode', body).onclick = () => ws.showTab('code', 'quote');
+    wireBringIn(body, ws);
     return;
   }
-  body.innerHTML = `<div class="cmpTop"><div><h2>Codebook</h2><span class="small">What each code means: a definition, an example and a coding rule for borderline answers.</span></div></div>
+  body.innerHTML = `${reportHtml(ws)}<div class="cmpTop"><div><h2>Codebook</h2><span class="small">What each code means: a definition, an example and a coding rule for borderline answers.</span></div>${BRING_IN}</div>
     <div class="book">${codeList(ws, code)}${card(ws, code)}</div>`;
   wire(body, ws, code);
 }
 
+function wireBringIn(body, ws) {
+  const input = $('#codebookFile', body);
+  input.onchange = async () => {
+    const [file] = input.files;
+    if (file) ws.bringInCodebook(file.name, await file.arrayBuffer());
+  };
+  $('#reportClose', body)?.addEventListener('click', () => ws.closeBookReport());
+}
+
 function wire(body, ws, code) {
+  wireBringIn(body, ws);
   for (const row of $$('[data-book]', body)) row.onclick = () => ws.chooseBookCode(row.dataset.book);
   for (const button of $$('[data-panel]', body)) {
     const panel = button.dataset.panel;

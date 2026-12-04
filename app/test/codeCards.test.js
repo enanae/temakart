@@ -19,7 +19,7 @@ function codedProject() {
 
 test('a code card keeps definition, example and rule; all are optional', () => {
   const cards = new CodeCards();
-  assert.deepEqual(cards.of('tid'), { definition: '', example: null, rule: '', versions: [] });
+  assert.deepEqual(cards.of('tid'), { definition: '', example: null, rule: '', versions: [], fromCodebook: false });
   assert.equal(cards.set('tid', 'definition', '  Time pressure  '), true);
   assert.equal(cards.set('TID', 'definition', 'Time pressure'), false);
   assert.equal(cards.of('Tid').definition, 'Time pressure');
@@ -182,4 +182,40 @@ test('A3: dated memos on a code, a category, an answer and the project', async (
   assert.ok(again.memos instanceof MemoBook);
   assert.equal(again.memos.size, 4);
   assert.equal(again.memos.add({ kind: 'project' }, 'Next').id, 'm5');
+});
+
+test('A4: a codebook table is read in English or Norwegian, name column only needed', async () => {
+  const { readCodebook, findExampleAnswer } = await import('../src/core/codebookFile.js');
+  const sheet = (name, columns, rows) => ({ name, columns, rows: rows.map((r) => Object.fromEntries(columns.map((c, i) => [c, r[i] ?? '']))) });
+  const book = readCodebook([
+    sheet('Notes', ['Note'], [['x']]),
+    sheet('Koder', ['Kode', 'Definisjon', 'Eksempel', 'Kodingsregel'], [['fagspråk', 'Ord fra faget', 'fagspråk jeg bruker', 'Bare språk'], ['', 'no name'], ['Fagspråk', 'twice']]),
+  ]);
+  assert.equal(book.sheetName, 'Koder');
+  assert.deepEqual(book.rows, [{ name: 'fagspråk', definition: 'Ord fra faget', example: 'fagspråk jeg bruker', rule: 'Bare språk' }]);
+  assert.throws(() => readCodebook([sheet('A', ['Note'], [['x']])]), /No column called “Code”/);
+  const answers = [{ id: 'B14', text: 'Da så jeg hvor mye  Fagspråk jeg bruker.' }, { id: 'B15', text: 'Annet.' }];
+  assert.equal(findExampleAnswer('«fagspråk jeg bruker»', answers), 'B14');
+  assert.equal(findExampleAnswer('Not there', answers), null);
+});
+
+test('A4: bringing in a codebook fills empty card fields and lists unused codes', () => {
+  const project = new Project({ codes: { B14: ['Fagspråk'] } });
+  project.writeCard('Fagspråk', 'definition', 'My own definition');
+  const report = project.bringInCodebook({
+    fileName: 'codebook.xlsx',
+    sheetName: 'Koder',
+    rows: [
+      { name: 'fagspråk', definition: 'Lead definition', example: 'quote', rule: 'Only language' },
+      { name: 'time pressure', definition: 'Too little time', example: 'missing', rule: '' },
+    ],
+  }, (quote) => (quote === 'quote' ? 'B14' : null));
+  assert.deepEqual(report, { codes: 2, added: 1, kept: ['definition of “Fagspråk”'], examplesFound: 1, examplesMissing: 1 });
+  assert.equal(project.codeCards.of('Fagspråk').definition, 'My own definition');
+  assert.equal(project.codeCards.of('Fagspråk').rule, 'Only language');
+  assert.equal(project.codeCards.of('Fagspråk').example, 'B14');
+  assert.deepEqual(project.codeNames(), ['Fagspråk', 'time pressure']);
+  assert.equal(project.codeAnswer('B15', 'TIME PRESSURE'), 'time pressure');
+  assert.match(texts(project).at(-1), /^Brought in a codebook with 2 codes from “codebook.xlsx” \(sheet Koder\); kept your own definition of “Fagspråk”$/);
+  assert.throws(() => project.renameCode('Fagspråk', 'Time Pressure'), /already a code/);
 });
