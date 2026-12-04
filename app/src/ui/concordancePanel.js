@@ -3,6 +3,7 @@
 // phone). Keys: J and K move through the lines, Enter opens the full
 // answer, Esc closes and focus goes back to the answer.
 import { $, $$, esc } from './dom.js';
+import { mayIdentify } from './shownText.js';
 import { keywordInContext, sortLines, ORDERS } from '../core/concordance.js';
 
 const SHOWN = 200;
@@ -86,7 +87,7 @@ function wire() {
   if (formForm) {
     formForm.onsubmit = (event) => {
       event.preventDefault();
-      try { ws.project.addWordForm(state.word, $('#kwicForm', panel).value); } catch (error) {
+      try { ws.project.addWordForm(state.word, $('#kwicForm', panel).value, { named: !mayIdentify(ws, state.word) && !mayIdentify(ws, $('#kwicForm', panel).value) }); } catch (error) {
         $('#kwicFormError', panel).textContent = error.message;
         $('#kwicForm', panel).focus();
         return;
@@ -96,7 +97,7 @@ function wire() {
     };
   }
   for (const button of $$('[data-remove-form]', panel)) {
-    button.onclick = () => { ws.project.removeWordForm(state.word, button.dataset.removeForm); ws.save?.(); draw('kwicForm'); };
+    button.onclick = () => { ws.project.removeWordForm(state.word, button.dataset.removeForm, { named: !mayIdentify(ws, state.word) && !mayIdentify(ws, button.dataset.removeForm) }); ws.save?.(); draw('kwicForm'); };
   }
   for (const button of $$('[data-order]', panel)) button.onclick = () => { state.order = button.dataset.order; draw(button.dataset.focus); };
   $('#kwicFileOrder', panel)?.addEventListener('click', () => { state.order = ORDERS.FILE; draw('kwicWord'); });
@@ -125,6 +126,7 @@ function onKey(event) {
 // Opens the panel for a word ('' asks for one). returnTo: where focus
 // goes back on Esc.
 export function openUses(ws, word, returnTo = document.activeElement) {
+  if (ws.project.useCorpusTool('concordance')) ws.save?.();
   if (!panel) {
     panel = document.createElement('aside');
     panel.className = 'kwicPanel';

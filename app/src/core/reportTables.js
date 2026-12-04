@@ -102,6 +102,7 @@ const KINDS = [
   ['quote', 'Quotes for the report'],
   ['export', 'Files saved'],
   ['map', 'Whole map'],
+  ['corpus', 'Corpus tools'],
   [null, 'Coding and categories'],
 ];
 

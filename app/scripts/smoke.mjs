@@ -423,6 +423,11 @@ try {
   await page.waitForSelector('[data-count-again], .kwicFormList');
   check((await page.locator('.countTable tbody th').allInnerTexts()).includes('og'), 'a stop word can be counted after all');
   check(await page.evaluate(() => document.activeElement?.id) === 'stopWord', 'focus stays in the stop-word field');
+  await page.click('#historyToggle');
+  const corpusTrail = await page.textContent('#projectHistory');
+  check(corpusTrail.includes('Used word frequencies') && corpusTrail.includes('list of 2026-12-04'), 'the audit trail says how word frequencies were made (C4)');
+  check(corpusTrail.includes('Word frequencies: counted “og”, not a stop word'), 'the audit trail names a stop word counted after all');
+  await page.click('#historyToggle');
   await page.click('[data-view="categories"]');
   await page.waitForSelector('.cmp');
   await page.click('#historyToggle');
