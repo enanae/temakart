@@ -4,17 +4,20 @@
 import { ProjectHistory } from './history.js';
 import { CodeBook } from './codes.js';
 import { CategoryBook } from './categories.js';
+import { CodeCards, CARD_FIELD_NAMES } from './codeCards.js';
+import { sameName } from './names.js';
 
 export const HELP = Object.freeze({ WHILE: 'while', AFTER: 'after' });
 export const HELP_NAMES = Object.freeze({ while: 'While I read', after: 'After I have coded' });
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [] } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codeCards = {} } = {}) {
     this.help = help; // null until chosen
     this.expectation = expectation; // { text, at } or null
     this.history = ProjectHistory.fromJSON(history);
     this.codes = CodeBook.fromJSON(codes);
     this.categories = CategoryBook.fromJSON(categories);
+    this.codeCards = CodeCards.fromJSON(codeCards);
     // Challenge decisions per code: { code: { notThis: [answerId], kept: [answerId] } }
     this.challenges = Object.fromEntries(Object.entries(challenges).map(([code, d]) => [code, { notThis: [...(d.notThis ?? [])], kept: [...(d.kept ?? [])] }]));
     // Codes brought in from a KODER column, which codes a whole student:
@@ -61,11 +64,106 @@ export class Project {
   // For one code: the groups of answer ids that came in together for one
   // student and still all have the code.
   broughtInGroups(code, hasCode) {
-    const same = (a, b) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
     return this.broughtIn
-      .filter((b) => b.codes.some((c) => same(c, code)))
+      .filter((b) => b.codes.some((c) => sameName(c, code)))
       .map((b) => b.answerIds.filter((id) => hasCode(id)))
       .filter((ids) => ids.length > 1);
+  }
+
+  // ---- changing codes (fix story 1 from user test round 3, epic A1) ----
+  // Each change keeps the code book, code cards, categories, challenge
+  // decisions and brought-in codes in step, and is written to the history.
+
+  // Returns true when the field changed. Text fields are written to the
+  // history once the person leaves the field (see the code card screen).
+  writeCard(code, field, value) {
+    const changed = this.codeCards.set(code, field, value);
+    if (changed) {
+      const what = CARD_FIELD_NAMES[field];
+      this.history.add(value ? `Changed the ${what} of “${code}”` : `Cleared the ${what} of “${code}”`);
+    }
+    return changed;
+  }
+
+  renameCode(code, name) {
+    const old = this.codes.find(code) ?? code;
+    const renamed = this.codes.rename(old, name);
+    if (renamed === old) return renamed;
+    this.codeCards.rename(old, renamed);
+    this.categories.renameCode(old, renamed);
+    this.renameChallenge(old, renamed);
+    this.renameBroughtIn(old, renamed);
+    this.history.add(`Renamed the code “${old}” to “${renamed}”`);
+    return renamed;
+  }
+
+  // Returns { into, answers, lost }: the code kept, how many answers moved,
+  // and the code card fields of `from` that differed and were not kept.
+  mergeCodes(from, into) {
+    const source = this.codes.find(from) ?? from;
+    const target = this.codes.find(into);
+    if (!target) throw new Error(`There is no code called “${into.trim()}”.`);
+    const answers = this.codes.merge(source, target);
+    const lost = this.codeCards.merge(source, target);
+    this.categories.mergeCode(source, target);
+    this.mergeChallenge(source, target);
+    this.renameBroughtIn(source, target);
+    const dropped = lost.length ? `; kept the ${lost.map((f) => CARD_FIELD_NAMES[f]).join(' and ')} of “${target}”` : '';
+    this.history.add(`Merged the code “${source}” into “${target}” (${answers} ${answers === 1 ? 'answer' : 'answers'})${dropped}`);
+    return { into: target, answers, lost };
+  }
+
+  // Moves some answers from a code to a new or existing code. Returns the
+  // code they moved to.
+  splitCode(code, answerIds, name) {
+    const source = this.codes.find(code) ?? code;
+    const isNew = !this.codes.find(name);
+    const moved = this.codes.move(source, name, answerIds);
+    const to = this.codes.find(name);
+    this.codeCards.forgetExample(source, moved);
+    this.splitBroughtIn(source, moved);
+    const count = `${moved.length} ${moved.length === 1 ? 'answer' : 'answers'}`;
+    this.history.add(`Split “${source}”: moved ${count} to ${isNew ? 'the new code' : 'the code'} “${to}”`);
+    return to;
+  }
+
+  renameChallenge(old, name) {
+    const key = Object.keys(this.challenges).find((k) => sameName(k, old));
+    if (!key) return;
+    this.challenges[name] = this.challenges[key];
+    if (key !== name) delete this.challenges[key];
+  }
+
+  // "Kept" still holds for the merged code; "not this" was a judgement about
+  // the old code only, so it is not carried over.
+  mergeChallenge(from, into) {
+    const key = Object.keys(this.challenges).find((k) => sameName(k, from));
+    if (!key) return;
+    const target = this.challengeOf(into);
+    for (const id of this.challenges[key].kept) if (!target.kept.includes(id)) target.kept.push(id);
+    delete this.challenges[key];
+  }
+
+  renameBroughtIn(old, name) {
+    for (const entry of this.broughtIn) {
+      if (!entry.codes.some((c) => sameName(c, old))) continue;
+      const others = entry.codes.filter((c) => !sameName(c, old));
+      entry.codes = others.some((c) => sameName(c, name)) ? others : [...others, name];
+    }
+  }
+
+  // Answers moved out of a brought-in student's code are coded one by one
+  // from now on; the student's answers that keep the code stay together.
+  splitBroughtIn(code, movedIds) {
+    const moved = new Set(movedIds);
+    const added = [];
+    for (const entry of this.broughtIn) {
+      if (!entry.answerIds.some((id) => moved.has(id)) || !entry.codes.some((c) => sameName(c, code))) continue;
+      entry.codes = entry.codes.filter((c) => !sameName(c, code));
+      const staying = entry.answerIds.filter((id) => !moved.has(id));
+      if (staying.length > 1) added.push({ answerIds: staying, codes: [code] });
+    }
+    this.broughtIn = [...this.broughtIn.filter((entry) => entry.codes.length), ...added];
   }
 
   toJSON() {
@@ -77,6 +175,7 @@ export class Project {
       categories: this.categories.toJSON(),
       challenges: this.challenges,
       broughtIn: this.broughtIn,
+      codeCards: this.codeCards.toJSON(),
       similarOpen: this.similarOpen,
       readAnswers: [...this.readAnswers],
       currentAnswer: this.currentAnswer,

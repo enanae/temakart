@@ -2,7 +2,7 @@
 // before any grouping. An answer can have several codes. Codes are kept by
 // answer id, so a saved code book never holds interview text.
 
-const sameName = (a, b) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+import { sameName } from './names.js';
 
 export class CodeBook {
   // byAnswer: { answerId: [code, ...] }
@@ -38,6 +38,54 @@ export class CodeBook {
   remove(answerId, code) {
     const left = this.codesOf(answerId).filter((c) => !sameName(c, code));
     if (left.length) this.byAnswer.set(answerId, left); else this.byAnswer.delete(answerId);
+  }
+
+  // The code as stored, or null when no answer has it.
+  find(name) { return this.names().find((n) => sameName(n, name)) ?? null; }
+
+  // Gives every answer with `code` the new name instead. The name may only
+  // differ in capitals; a name another code has needs merge().
+  rename(code, name) {
+    const typed = name.trim();
+    if (!typed) throw new Error('Give the code a name first.');
+    const other = this.find(typed);
+    if (other && !sameName(other, code)) throw new Error(`There is already a code called “${other}”. Merge the two codes instead.`);
+    this.replace(code, typed, this.answersWith(code));
+    return typed;
+  }
+
+  // Every answer with `from` gets `into` instead. Returns how many answers
+  // changed.
+  merge(from, into) {
+    if (sameName(from, into)) throw new Error('Choose another code to merge with.');
+    const ids = this.answersWith(from);
+    this.replace(from, this.find(into) ?? into.trim(), ids);
+    return ids.length;
+  }
+
+  // Moves the chosen answers from `code` to `to`, which may be new.
+  move(code, to, answerIds) {
+    const typed = to.trim();
+    if (!typed) throw new Error('Give the new code a name first.');
+    if (sameName(code, typed)) throw new Error('Choose a different name for the new code.');
+    const has = new Set(this.answersWith(code));
+    const ids = answerIds.filter((id) => has.has(id));
+    if (!ids.length) throw new Error('Choose at least one answer to move.');
+    this.replace(code, this.find(typed) ?? typed, ids);
+    return ids;
+  }
+
+  // In each answer, `code` becomes `name`, kept in place and never twice.
+  replace(code, name, answerIds) {
+    for (const id of answerIds) {
+      const codes = this.codesOf(id);
+      const at = codes.findIndex((c) => sameName(c, code));
+      if (at < 0) continue;
+      const next = [...codes];
+      if (codes.some((c, k) => k !== at && sameName(c, name))) next.splice(at, 1);
+      else next[at] = name;
+      this.byAnswer.set(id, next);
+    }
   }
 
   answersWith(code) {
