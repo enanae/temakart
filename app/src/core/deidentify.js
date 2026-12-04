@@ -172,7 +172,8 @@ export function wordsToCheckIn(text, keys) {
 // The texts to check in one project: every paragraph of the answers, and
 // the person's own text that could go out with them (memos, code names,
 // code card definitions and rules, category names, what makes a category
-// different, and what separates two categories).
+// different, what separates two categories, notes on quotes and the
+// method choices draft as edited).
 export function projectTexts(project, units) {
   const own = (text, where) => (text?.trim() ? [{ text, personId: null, where }] : []);
   return [
@@ -184,6 +185,8 @@ export function projectTexts(project, units) {
     }),
     ...project.categories.categories.flatMap((c) => [...own(c.name, 'category name'), ...own(c.difference, 'what makes a category different')]),
     ...Object.values(project.categories.pairs).flatMap((text) => own(text, 'what separates two categories')),
+    ...(project.quotes?.quotes ?? []).flatMap((q) => own(q.note, 'note on a quote')),
+    ...own(project.report?.draft, 'method choices draft'),
   ];
 }
 

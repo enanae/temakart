@@ -47,7 +47,9 @@ export class Project {
     this.wordForms = { ...wordForms }; // epic C1: { word: [forms the person added] }
     this.coders = CoderWork.fromJSON(coders); // epic F: two coders
     this.quotes = QuoteBook.fromJSON(quotes); // epic D1: quotes chosen for the report
-    this.report = { draft: report.draft ?? null }; // epic D4: the method choices draft as the person edited it, or null
+    // epic D4: the method choices draft as the person edited it, or null;
+    // B3: { group key: 'leave' | 'keep' } for groups of fewer than five students
+    this.report = { draft: report.draft ?? null, smallGroups: { ...report.smallGroups } };
     this.loopEnded = loopEnded; // { at, round } once the person ended the loop
     this.expectation = expectation; // { text, at } or null
     this.history = ProjectHistory.fromJSON(history);
@@ -356,6 +358,14 @@ export class Project {
     const quote = this.quotes.add(place);
     if (this.quotes.size > before) this.history.add(`Chose a quote for the report from ${who} (${words} ${words === 1 ? 'word' : 'words'})`, { about: QUOTE, note: quote.note });
     return quote;
+  }
+
+  // Epic B3: a group of fewer than five students named beside a quote in
+  // an export is left out or kept. The trail names neither the group nor
+  // the quote, since the trail can be exported too.
+  decideSmallGroup(key, choice, students) {
+    this.report.smallGroups = { ...this.report.smallGroups, [key]: choice };
+    this.history.add(`Export check: ${choice === 'leave' ? 'left out' : 'kept'} the group of a quote from a group of ${students} ${students === 1 ? 'student' : 'students'}`, DEID);
   }
 
   noteQuote(id, note, who) {

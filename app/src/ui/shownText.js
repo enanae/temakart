@@ -43,14 +43,23 @@ export function shownHtml(project, item, decorate = esc) {
 // while words are left. The rules run over every answer, so their result
 // is kept until the person's own words change.
 const found = new WeakMap();
-export function refreshWordsToCheck(ws) {
-  const { deid } = ws.project;
-  const own = deid.own.join('\n');
+// The words that may identify a student, from the rules over every text
+// of the project (epic B3 checks an export against them).
+export function wordRows(ws) {
+  const { deid, quotes, report } = ws.project;
+  // Notes on quotes and the edited draft are checked too (epic B3).
+  const own = [...deid.own, ...quotes.quotes.map((q) => q.note), report.draft ?? ''].join('\n');
   let kept = found.get(ws);
   if (!kept || kept.own !== own) {
     kept = { own, rows: findWords(projectTexts(ws.project, ws.corpus.units), deid.own) };
     found.set(ws, kept);
   }
+  return kept.rows;
+}
+
+export function refreshWordsToCheck(ws) {
+  const { deid } = ws.project;
+  const kept = { rows: wordRows(ws) };
   const left = kept.rows.filter((r) => !deid.isChecked(r.key)).map((r) => r.key);
   deid.toCheck = deid.showToCheck ? new Set(left) : null;
   drawReminder(ws, left.length);

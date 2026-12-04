@@ -11,6 +11,7 @@ import { piecesOfAnswer, quotePieces } from '../core/quotes.js';
 import { methodDraft, coreqCovered, draftText } from '../core/methodDraft.js';
 import { toolOn } from '../core/route.js';
 import { BUILD_ID } from './version.js';
+import { exportsHtml, wireExports } from './reportExports.js';
 
 // The answers and blind student numbers, worked out once per file.
 const known = new WeakMap();
@@ -35,7 +36,7 @@ function quoteHtml(ws, quote, where) {
   const key = `${where}-${quote.id}`;
   return `<li class="reportQuote"><blockquote>“${piecesHtml(pieces).trim()}”</blockquote>
     <p class="small cite">Student ${numbers.get(answer.personId)} · ${esc(answer.personId)} in the file${groups.length ? ` · ${groups.join(' · ')}` : ''}</p>
-    ${quote.note ? `<p class="small why">Why this quote: ${esc(quote.note)}</p>` : ''}
+    ${quote.note ? `<p class="small why">Why this quote: ${esc(ws.project.deid.shown(quote.note, null))}</p>` : ''}
     <div class="nav"><button class="btn small go" data-open="${quote.id}" data-focus="open-${key}">Open the answer</button>
     <button class="btn small away" data-out="${quote.id}" data-focus="out-${key}">Take out of the report</button></div></li>`;
 }
@@ -90,13 +91,17 @@ function draftHtml(ws) {
 
 export function renderReportStep(body, ws) {
   const label = ws.routeNav.step?.label ?? 'Report';
+  const { answers, byId, numbers } = answersOf(ws);
+  const context = { answers, answersById: byId, numbers, groupNames: groupNamesOf(ws) };
   body.innerHTML = `<div class="reportStep">
     <h2>${esc(label)}</h2>
     <div class="reportCols">
       <section class="box reportProduct" aria-labelledby="productTitle"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${productHtml(ws)}</section>
       <section class="box reportDraft" aria-labelledby="draftTitle">${draftHtml(ws)}</section>
-    </div></div>`;
+    </div>
+    <section class="box reportExports" aria-labelledby="exportsTitle">${exportsHtml(ws, context)}</section></div>`;
   wireReport(body, ws);
+  wireExports(body, ws, context);
 }
 
 function wireReport(body, ws) {
