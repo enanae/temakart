@@ -7,7 +7,7 @@ name: Convert NB-SBERT to ONNX (spike)
 
 on:
   push:
-    branches: [claude/project-thread-109mp6]
+    branches: [claude/nb-sbert-onnx-179639477614405]
     paths:
       - spikes/nb-sbert-onnx/**
       - spikes/model-compare/**
