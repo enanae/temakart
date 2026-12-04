@@ -426,6 +426,13 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .privacy .how .narrowOnly{display:block}
   .privacy .how{text-align:left}
 }
+/* narrow phones (375 px and less): the logo, the 0 bytes line and Details still share one line */
+@media (max-width:420px){
+  .top{column-gap:12px}
+  .brand{gap:6px;font-size:18px}
+  .privacy{column-gap:8px}
+  .privacy .btn{padding:0 10px}
+}
 /* phone: move buttons in a bar at the bottom in thumb reach, similar answers before the picture */
 @media (max-width:600px){
   .rowBtn{white-space:normal;max-width:120px}
