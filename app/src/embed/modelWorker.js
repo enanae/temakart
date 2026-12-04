@@ -1,7 +1,7 @@
 // The background worker that holds the embedding model. The page sends it
 // work and gets progress back; heavy work here never freezes the page.
 //
-// Messages in:   { type: 'load', base }      download and start the model
+// Messages in:   { type: 'load', base, manifest }  download and start the model
 //                { type: 'read', id, texts } read texts (after 'load'); a newer
 //                                            read stops an older one
 //                { type: 'stop' }            stop reading
@@ -20,9 +20,10 @@ watchScope(self, (counts) => self.postMessage({ type: 'network', counts }));
 let model = null;
 let currentRead = 0;
 
-async function load(base) {
+async function load(base, manifest) {
   model = await loadModel(
     base,
+    manifest,
     (received, total) => self.postMessage({ type: 'bytes', received, total }),
     () => self.postMessage({ type: 'starting' }),
   );
@@ -39,7 +40,7 @@ async function read(id, texts) {
 }
 
 const HANDLERS = {
-  load: ({ base }) => load(base),
+  load: ({ base, manifest }) => load(base, manifest),
   read: ({ id, texts }) => read(id, texts),
   stop: () => { currentRead = 0; },
 };

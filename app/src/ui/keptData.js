@@ -11,13 +11,14 @@ import { sessionBytes, removeSession } from '../core/session.js';
 import { keptFile, keptFileSizes, forgetFile, forgetAllFiles } from '../core/keptFiles.js';
 import { rememberedByOwner, forgetOwnedBy, forgetAllParagraphs } from '../core/rememberedReadings.js';
 import { keptModel, deleteModel } from '../embed/modelStore.js';
+import { forgetModelChoice } from '../embed/modelChoice.js';
 
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export const WHERE = 'Everything is kept in this browser only. Another browser or device starts empty.';
 const WHAT = 'Your work is your theme names and codes, which answers they are on, which answers you have read, your preconceptions note, the audit trail and the file’s name, never the interview text. '
   + 'A copy of the file, which holds the interview text, and the remembered similar answers are kept only for files where you ticked “Remember this file”. '
-  + 'The embedding model holds no interview data; it is kept so it is not downloaded on every visit.';
+  + 'The embedding model holds no interview data; it is kept so it is not downloaded on every visit. Only the model you chose is kept, and the choice itself.';
 
 function progressOf(s) {
   if (!s.coding) return `${plural(s.themes, 'theme')}, ${plural(s.read, 'paragraph')} read`;
@@ -62,15 +63,16 @@ export function keptHtml(saved, { confirming = null, confirmingAll = false } = {
     <h2 id="keptTitle">What this browser keeps</h2>
     ${saved.length ? `<ul class="saved">${saved.map((s) => savedItem(s, s.key === confirming)).join('')}</ul>
       <p class="small">Open the same file again to carry on where you stopped.</p>` : ''}
-    <p class="modelLine" id="modelLine" hidden>Embedding model <span class="size" id="modelSize"></span> <button class="btn small away" id="deleteModel">Delete</button></p>
+    <p class="modelLine" id="modelLine" hidden><span id="modelName">Embedding model</span> <span class="size" id="modelSize"></span> <button class="btn small away" id="deleteModel">Delete</button></p>
     <p class="small keptTotal"><span id="keptTotal"></span> ${deleteAllLine(confirmingAll)}</p>
     <p class="small where">${WHERE} ${WHAT}</p>
   </section>`;
 }
 
 // Fills in sizes and wires the buttons. again(state) re-draws the start
-// screen; onFile(bytes, name) opens a kept copy; manifest: the model's list.
-export async function wireKept(container, saved, { again, onFile, manifest }) {
+// screen; onFile(bytes, name) opens a kept copy; models: a promise of every
+// model's list of files, [{ model, manifest }].
+export async function wireKept(container, saved, { again, onFile, models }) {
   wireButtons(container, saved, { again, onFile });
   const section = $('.kept', container);
   const show = (kind, key, size) => {
@@ -79,7 +81,7 @@ export async function wireKept(container, saved, { again, onFile, manifest }) {
     $('.size', row).textContent = formatBytes(size);
     row.hidden = false;
   };
-  const [files, readings, model] = await Promise.all([keptFileSizes(), rememberedByOwner(), manifest.then(keptModel, () => ({ kept: false, bytes: 0 }))]);
+  const [files, readings, model] = await Promise.all([keptFileSizes(), rememberedByOwner(), models.then(keptOne, () => ({ kept: false, bytes: 0 }))]);
   if (!section.isConnected) return; // the person has moved on, or the screen was re-drawn
 
   let total = 0;
@@ -105,12 +107,23 @@ export async function wireKept(container, saved, { again, onFile, manifest }) {
   if (model.kept) {
     section.classList.remove('empty');
     $('#modelLine', container).hidden = false;
+    $('#modelName', container).textContent = `Embedding model (${model.name.toLowerCase()})`;
     $('#modelSize', container).textContent = formatBytes(model.bytes);
     total += model.bytes;
   }
   $('#keptTotal', container).textContent = total ? `In all about ${formatBytes(total)}.` : 'Nothing is kept yet.';
   const deleteAll = $('#deleteAll', container);
   if (deleteAll) deleteAll.hidden = !total;
+}
+
+// The model kept in this browser, if any: { kept, bytes, name }. Only one
+// is kept at a time; loading one deletes the other.
+async function keptOne(models) {
+  for (const { model, manifest } of models) {
+    const kept = await keptModel(manifest);
+    if (kept.kept) return { ...kept, name: model.name };
+  }
+  return { kept: false, bytes: 0 };
 }
 
 function wireButtons(container, saved, { again, onFile }) {
@@ -149,6 +162,7 @@ function wireButtons(container, saved, { again, onFile }) {
   if (yes) {
     yes.onclick = async () => {
       for (const s of saved) removeSession(s.key);
+      forgetModelChoice();
       await Promise.all([forgetAllFiles(), forgetAllParagraphs(), deleteModel()]);
       again({ removed: 'everything temakart kept' });
     };
