@@ -91,7 +91,7 @@ test('a tool the method leaves out can be switched on; it gets a step before the
   assert.equal(steps.at(-1).tool, 'report');
   const [last] = project.history.newestFirst();
   assert.match(last.text, /^Switched on /);
-  assert.match(last.note, /leave this out/);
+  assert.match(last.flag, /leave this out/);
 });
 
 test('switching a tool off says that what was made with it is kept', () => {
@@ -124,4 +124,31 @@ test('switches and added steps are kept when the project is saved', () => {
   project.addSteps('qca', 'eloKyngas', 'x');
   const again = Project.fromJSON(JSON.parse(JSON.stringify(project.toJSON())));
   assert.deepEqual(routeOf(again), routeOf(project));
+});
+
+test('the audit trail keeps the method record: method, kind, help, preconceptions, switches and added steps (H6)', () => {
+  const project = new Project();
+  project.chooseMethod({ id: 'ta', kind: 'reflexive', called: 'themes', help: 'after', label: 'Thematic analysis, Reflexive' }, 'I expect cooperation to matter');
+  project.switchTool('compare', false, { name: 'Compare groups' });
+  project.addSteps('ta', 'reliability', 'Thematic analysis, Coding reliability');
+  project.writeMemo({ kind: 'project' }, 'Not part of the method record');
+  const record = project.history.about('method');
+  assert.deepEqual(record.map((e) => e.text), [
+    'Chose the method: Thematic analysis, Reflexive; groups of codes are called themes',
+    'Chose when the computer helps: After I have coded',
+    'Wrote down my preconceptions',
+    'Switched off Compare groups; what was made with it is kept',
+    'Added the steps of Thematic analysis, Coding reliability',
+  ]);
+  assert.ok(record.every((e) => Number.isFinite(e.at)));
+});
+
+test('steps the first method’s authors argue against are added with a plain note, never blocked (H6)', () => {
+  const project = new Project();
+  project.chooseMethod({ id: 'ta', kind: 'reflexive', called: 'themes', help: 'after', label: 'x' });
+  project.addSteps('ta', 'reliability', 'Thematic analysis, Coding reliability');
+  const [added] = project.history.newestFirst();
+  assert.match(added.flag, /^The method’s authors leave this out: /);
+  assert.match(added.flag, /Intercoder/i);
+  assert.ok(routeOf(project).some((s) => s.tool === 'intercoder'));
 });
