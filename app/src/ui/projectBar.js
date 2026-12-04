@@ -1,6 +1,6 @@
 // The part of the working screen's top bar that belongs to the project, in
-// both ways of working: which help was chosen (and switching it), and the
-// project history as a plain list.
+// both ways of working: the method, which help was chosen (and switching
+// it), memos, and the project history as a plain list.
 import { $, $$, esc } from './dom.js';
 import { memoBlockHtml, memoWhen, wireMemoBlocks } from './memoBlock.js';
 import { HELP, HELP_NAMES } from '../core/project.js';
@@ -14,15 +14,20 @@ const SWITCH_WORDS = {
 };
 
 export function projectButtonsHtml(project) {
-  return `<button class="btn ghost small" id="helpSwitch" data-focus="helpSwitch" aria-expanded="false">Help: ${lowerFirst(HELP_NAMES[project.help])}</button>
+  return `<button class="btn ghost small" id="methodButton" data-focus="methodButton">Method</button>
+    <button class="btn ghost small" id="helpSwitch" data-focus="helpSwitch" aria-expanded="false">Help: ${lowerFirst(HELP_NAMES[project.help])}</button>
     <button class="btn ghost small" id="memosToggle" data-focus="memosToggle" aria-expanded="false" aria-controls="projectMemos">Memos</button>
     <button class="btn ghost small" id="historyToggle" data-focus="historyToggle" aria-expanded="false" aria-controls="projectHistory">Audit trail</button>`;
 }
 
 // Goes right under the bar: the switch question, then the history list.
 // On wide screens they lie over the content, one under the other.
-export function projectPanelsHtml() {
-  return `<div class="panelStack"><div class="notice switchAsk" id="switchAsk" hidden></div>
+export function projectPanelsHtml(project) {
+  const note = project.offerMethod
+    ? `<div class="notice" id="methodNote" role="status"><span>You can now choose the method you use, so the app shows its steps and names. Your work stays as it is.</span>
+      <button class="btn small" id="methodNoteYes">Choose a method</button><button class="btn ghost small" id="methodNoteNo">Not now</button></div>`
+    : '';
+  return `<div class="panelStack">${note}<div class="notice switchAsk" id="switchAsk" hidden></div>
     <section class="projectHistory" id="projectMemos" hidden aria-label="Memos"></section>
     <section class="projectHistory" id="projectHistory" hidden aria-label="Audit trail"></section></div>`;
 }
@@ -59,8 +64,10 @@ function memosHtml(project, writing, target) {
 
 // onSwitch(): the person confirmed switching the help.
 // memoTarget(about) -> { label, open }: optional, see plainTarget.
-// onMemo(): a project memo was saved, so the workspace saves the project.
-export function wireProjectBar(container, { project, onSwitch, memoTarget = null, onMemo = () => {} }) {
+// onChange(): the project changed (a memo, the method note), so the
+// workspace saves it.
+// onChooseMethod(): opens the method screen.
+export function wireProjectBar(container, { project, onSwitch, onChooseMethod, memoTarget = null, onChange = () => {} }) {
   const target = memoTarget ?? ((about) => plainTarget(project, about));
   const ask = $('#switchAsk', container);
   const historyBox = $('#projectHistory', container);
@@ -69,6 +76,18 @@ export function wireProjectBar(container, { project, onSwitch, memoTarget = null
   const memosBox = $('#projectMemos', container);
   const memosButton = $('#memosToggle', container);
   let writing = null;
+
+  $('#methodButton', container).onclick = onChooseMethod;
+  const note = $('#methodNote', container);
+  if (note) {
+    $('#methodNoteYes', note).onclick = onChooseMethod;
+    $('#methodNoteNo', note).onclick = () => {
+      project.notNowMethod();
+      onChange();
+      note.remove();
+      $('#methodButton', container).focus();
+    };
+  }
 
   helpButton.onclick = () => {
     const other = project.help === HELP.AFTER ? HELP.WHILE : HELP.AFTER;
@@ -101,7 +120,7 @@ export function wireProjectBar(container, { project, onSwitch, memoTarget = null
       save: (key, text) => {
         try { project.writeMemo({ kind: 'project' }, text); } catch (error) { return error.message; }
         writing = null;
-        onMemo();
+        onChange();
         showMemos('memo-project|');
         return null;
       },

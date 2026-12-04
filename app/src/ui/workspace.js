@@ -31,10 +31,11 @@ const FOCUS_FALLBACK = {
 
 export class Workspace {
   // onSwitchHelp(): the person switched to "After I have coded".
-  constructor(container, { corpus, session, key, fileName, shown, onNewFile, onSwitchHelp }) {
+  constructor(container, { corpus, session, key, fileName, shown, onNewFile, onSwitchHelp, onChooseMethod }) {
     this.container = container;
     this.project = session.project;
     this.onSwitchHelp = onSwitchHelp;
+    this.onChooseMethod = onChooseMethod;
     this.corpus = corpus;
     this.themes = session.themes;
     this.read = session.read;
@@ -73,13 +74,13 @@ export class Workspace {
         ${projectButtonsHtml(this.project)}
         <button class="btn ghost small" id="newFile">Load another file</button>
       </div>
-      <div class="projectPanels">${projectPanelsHtml()}</div>
+      <div class="projectPanels">${projectPanelsHtml(this.project)}</div>
       <div id="tabBody"></div>
       <p class="srOnly" id="announce" aria-live="polite"></p>
     </section>`;
     for (const button of $$('.tab', this.container)) button.onclick = () => this.showTab(button.dataset.tab);
     $('#newFile', this.container).onclick = this.onNewFile;
-    this.projectBar = wireProjectBar(this.container, { project: this.project, onSwitch: this.onSwitchHelp, onMemo: () => this.changed() });
+    this.projectBar = wireProjectBar(this.container, { project: this.project, onSwitch: this.onSwitchHelp, onChooseMethod: this.onChooseMethod, onChange: () => this.changed() });
     this.render();
   }
 

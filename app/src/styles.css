@@ -129,17 +129,36 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 #answerCodes{min-height:34px;align-items:center}
 .code{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--ink);background:#fff;font:600 14px/1 "Figtree",system-ui,sans-serif}
 
-/* when should the computer help */
-.choice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:8px 0 20px;border:0;padding:0}
-.opt{position:relative;display:grid;gap:8px;align-content:start;border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer}
-.opt.on{border:2px solid var(--ink);padding:17px}
-.opt:focus-within{outline:2px solid var(--ink);outline-offset:2px}
-.opt h2{display:flex;gap:10px;align-items:center}
-.opt p{margin:0}
-.radio{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--pencil);flex:none}
-.opt.on .radio{border:6px solid var(--ink)}
-.opt ul{margin:0;padding-left:20px;font-size:15px}
-.opt ul li{margin-bottom:4px}
+/* which method are you using (epic H1) */
+.mthCols{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:28px;align-items:start;margin:8px 0 20px}
+.mthList{display:grid;gap:16px}
+.mthGroup{display:grid;gap:8px}
+.mthGroup h2{margin:0;font-size:16px}
+.mthGroup h2 .small{font-weight:400}
+.mthOther{display:flex;flex-wrap:wrap;gap:10px}
+.mth{display:grid;gap:2px;text-align:left;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}
+.mth.on{border:2px solid var(--ink);padding:9px 13px}
+.mth:hover{border-color:var(--ink)}
+.mthDetail{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:24px;display:grid;gap:16px;position:sticky;top:12px}
+.mthDetail h2{margin:0;font-size:24px}
+.mthDetail p{margin:0}
+.mthDetail .notice{margin:0}
+.mthPart{display:grid;gap:8px}
+.mthPart h3{margin:0;font-size:14px;font-weight:600;color:var(--soft)}
+.kinds{display:flex;flex-wrap:wrap;gap:8px}
+.kind{min-height:40px;padding:8px 12px;border:1px solid var(--pencil);border-radius:8px;background:var(--paper);color:var(--ink);font:600 14px/1.3 "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
+.kind.on{border:2px solid var(--ink);padding:7px 11px}
+.mthSteps{margin:0;padding-left:22px;list-style:decimal}
+.mthSteps li{margin:0 0 2px}
+.settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.setting{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:grid;gap:4px;align-content:start}
+.setting .btn{justify-self:start}
+.settingChoices{border:0;padding:0;margin:4px 0 0;display:grid;gap:4px}
+.settingChoices input{flex:none}
+.leftOut{margin:0;padding-left:20px;font-size:15px}
+.leftOut li{margin-bottom:4px}
+:is(.mth,.kind):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:900px){.mthCols{grid-template-columns:minmax(0,1fr)}.mthDetail{position:static}.settings{grid-template-columns:minmax(0,1fr)}}
 .expect{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px;max-width:760px}
 .expect textarea{min-height:84px;padding:10px 12px;border:1px solid #c9cacc;border-radius:var(--r);font:16px/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
 .expect textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
