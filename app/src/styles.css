@@ -314,6 +314,8 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .boardWrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr);gap:20px;align-items:start}
 .loose{border:1px dashed var(--pencil);border-radius:var(--r);padding:14px;display:grid;gap:10px}
 .loose.over,.cat.over{background:var(--panel)}
+/* room for the Move to line, so choosing a code does not move the codes under it */
+.loose .moveSlot{min-height:40px;display:flex;align-items:center}
 .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
 .cat{border:1px solid var(--ink);border-radius:var(--r);padding:12px;display:grid;gap:8px;align-content:start}
 .cat .name{display:flex;gap:8px;align-items:center;font-weight:700}
