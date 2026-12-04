@@ -62,6 +62,13 @@ scores and the checksums. What we learned on the way, for NB-SBERT v1:
 | 8-bit, signed weights, one scale per matrix | 0.663 | 0.493 | 66 % |
 | Original, cut at its default 75 tokens instead of 512 | 0.997 | 0.895 | 92 % |
 
+The 8-bit rows above come from native ONNX Runtime on one GitHub runner. On
+another runner the signed 8-bit files gave nonsense natively (cosine about
+0.01, the private copy too), because some x86 processors overflow in the fast
+8-bit sum native ONNX Runtime uses. The browser runs WebAssembly, which does
+not have that problem: its vectors were the same on both runners (mean 0.964).
+So the check that decides is the browser's own vectors.
+
 How the 8-bit numbers are stored matters a lot for this model: one scale for a
 whole weight matrix loses too much. With one scale per output channel, our copy is as
 close to the original as the private copy the bench measured. The original

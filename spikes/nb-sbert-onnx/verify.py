@@ -96,9 +96,14 @@ def main(version, out_dir, browser_file=None):
                               normalise(np.array(browser["vectors"], dtype=np.float32))))
     print(json.dumps(report, indent=2))
     (Path(out_dir) / f"verify-{version}.json").write_text(json.dumps(report, indent=2))
-    # The run fails if the 32-bit export or the file the app loads (and the
-    # browser's own vectors from it) is too far from the original.
-    checked = {"onnx model": "fp32", "onnx model_quantized": "q8", "browser q8 (transformers.js)": "q8"}
+    # The run fails if the 32-bit export, or the browser's own vectors from
+    # the 8-bit file the app loads, are too far from the original.
+    # The 8-bit rows run by native ONNX Runtime are for information only: on
+    # some x86 processors native ONNX Runtime adds up signed 8-bit weights
+    # with an instruction that overflows, and returns nonsense (seen on a
+    # GitHub runner on 2026-12-04, for the private copy too). The browser runs
+    # WebAssembly, which gives the same answer on every processor.
+    checked = {"onnx model": "fp32", "browser q8 (transformers.js)": "q8"}
     failed = [r for r in report if r["copy"] in checked and (
         r["min_cosine"] < LIMITS[checked[r["copy"]]][0] or r["mean_cosine"] < LIMITS[checked[r["copy"]]][1])]
     if failed:
