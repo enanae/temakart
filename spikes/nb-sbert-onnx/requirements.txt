@@ -1,0 +1,7 @@
+transformers==4.46.3
+sentence-transformers==3.3.1
+huggingface_hub==0.26.5
+safetensors==0.4.5
+onnx==1.17.0
+onnxruntime==1.20.1
+numpy==1.26.4

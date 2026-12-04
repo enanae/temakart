@@ -44,4 +44,14 @@ export const MODELS = {
     repo: 'ibm-granite/granite-embedding-97m-multilingual-r2', dtype: 'fp32', modelFile: 'model_quint8_avx2',
     pooling: 'cls', label: 'Granite embedding 97M multilingual (IBM, 8-bit)', downloadMB: 98,
   },
+  // Our own browser copies (spikes/nb-sbert-onnx), served from disk in the
+  // GitHub Actions check.
+  'nb-sbert-v1-ours': {
+    repo: 'local/nb-sbert-v1-base', dtype: 'q8', pooling: 'mean',
+    label: 'NB-SBERT base, our own copy', downloadMB: 178,
+  },
+  'nb-sbert-v2-ours': {
+    repo: 'local/nb-sbert-v2-base', dtype: 'q8', pooling: 'mean',
+    label: 'NB-SBERT v2 base, our own copy', downloadMB: 178,
+  },
 };

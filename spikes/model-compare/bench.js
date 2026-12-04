@@ -133,7 +133,7 @@ async function loadModel(transformers, config, { remoteHost, wasmPaths } = {}) {
   };
 }
 
-async function runBench({ model: key, dataUrl, transformersUrl, kinds = KINDS, loadOnly = false, speedUnits = 0, remoteHost, wasmPaths }) {
+async function runBench({ model: key, dataUrl, transformersUrl, kinds = KINDS, loadOnly = false, speedUnits = 0, extraTexts = null, remoteHost, wasmPaths }) {
   const state = window.__bench;
   const config = MODELS[key];
   if (!config) throw new Error(`Unknown model ${key}`);
@@ -169,6 +169,11 @@ async function runBench({ model: key, dataUrl, transformersUrl, kinds = KINDS, l
     const queryVectors = (await embed({ ...model, prefix: config.queryPrefix ?? model.prefix },
       data.queries.map((q) => q.text), () => {})).vectors;
     result.probes = probeScores(data.probes, (await embed(model, probeTexts(data.probes), () => {})).vectors);
+    if (extraTexts) {
+      // Vectors for given texts, so a check can compare them with the original model.
+      const { vectors } = await embed(model, extraTexts, () => {});
+      result.extraVectors = vectors.map((v) => Array.from(v, (x) => Math.round(x * 1e6) / 1e6));
+    }
     result.kinds = {};
     for (const kind of kinds) {
       const units = data.kinds[kind];
