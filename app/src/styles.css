@@ -31,7 +31,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 /* frame */
 .top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;letter-spacing:-.01em}
-.brand .mark{width:18px;height:18px;border-radius:50%;background:var(--yellow);border:1px solid var(--ink)}
+.brand .mark{width:24px;height:24px;display:block}
 .privacy{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:14px;color:var(--soft)}
 .privacy b{color:var(--ink);font-variant-numeric:tabular-nums}
 .privacy .lock{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:600}
@@ -492,3 +492,12 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* bring in a codebook (epic A4): a file input dressed as a button */
 .fileBtn{display:inline-flex;align-items:center;cursor:pointer}
 .fileBtn:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+/* I'm not sure: three questions (epic H3) */
+.askGroup{border:0;padding:0;margin:0 0 20px;display:grid;gap:8px;max-width:760px}
+.askGroup legend{font-weight:700;font-size:18px;margin-bottom:8px;padding:0}
+.ask{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);cursor:pointer}
+.ask:has(input:checked){border:2px solid var(--ink);padding:9px 13px}
+.ask:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.ask input{flex:none;width:18px;height:18px;margin-top:3px;accent-color:var(--ink)}
+.ask > span{display:grid;gap:2px}
+.askResult{max-width:760px;position:static}

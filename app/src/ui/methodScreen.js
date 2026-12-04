@@ -4,14 +4,13 @@
 // the picked method: its kinds, its steps, three settings and what it
 // leaves out at the start. Nothing is picked in advance.
 import { $, $$, esc } from './dom.js';
+import { renderNotSureScreen } from './notSureScreen.js';
 import { HELP_NAMES } from '../core/project.js';
 import {
   GROUPS, METHODS, OWN, TOOL_STATE, CALLED, UNIT_NAMES, UNIT_BUILT, HELPS,
   methodById, kindOf, presetFor, toolById, helpBuilt,
 } from '../core/methods.js';
 
-// "I'm not sure" starts here until the questions (H3) are built.
-const START_METHOD = 'qca';
 const UNIT_PLURALS = { paragraph: 'paragraphs', sentence: 'sentences', answer: 'whole answers' };
 
 const methodButton = ({ id, name, line }, picked) => `<button class="mth${picked === id ? ' on' : ''}" data-method="${id}" data-focus="method-${id}" aria-pressed="${picked === id}">
@@ -23,7 +22,7 @@ function listHtml(picked) {
       ${METHODS.filter((m) => m.group === group.id).map((m) => methodButton(m, picked)).join('')}
     </div>`).join('');
   return `${groups}<div class="mthOther">
-      ${methodButton({ id: 'unsure', name: 'I’m not sure', line: 'Start with a common choice' }, picked)}
+      ${methodButton({ id: 'unsure', name: 'I’m not sure', line: 'Answer three questions' }, picked)}
       ${methodButton({ id: OWN.id, name: 'I’ll choose the tools myself', line: 'For a method not listed here' }, picked)}
     </div>`;
 }
@@ -78,15 +77,25 @@ function detailHtml(state, codesBrought) {
   const method = methodById(state.method);
   const kind = kindOf(method, state.kind);
   const preset = presetFor(method.id, kind.id);
-  const unsure = state.unsure ? '<p class="notice" role="status">Not sure yet? This starts with inductive qualitative content analysis, a common first choice. You can pick another method here, now or later.</p>' : '';
-  return `${unsure}<h2>${esc(method.name)}</h2><p>${esc(method.about)}</p>
+  const note = state.note ? `<p class="notice" role="status">${esc(state.note)}</p>` : '';
+  return `${note}<h2>${esc(method.name)}</h2><p>${esc(method.about)}</p>
     ${kindsHtml(method, kind)}${stepsHtml(kind.steps)}${settingsHtml(state, method, codesBrought)}${leftOutHtml(preset)}`;
 }
 
-// The method's own settings, for a newly picked method or kind.
-function presetState(methodId, kindId, unsure) {
+// The method's own settings, for a newly picked method or kind. note: a
+// line shown above the method, such as why the questions chose it.
+function presetState(methodId, kindId, note = null) {
   const preset = presetFor(methodId, kindId);
-  return { method: methodId, kind: preset.kind, methodHelp: preset.help, help: helpBuilt(preset.help), called: preset.called, unsure, open: null };
+  return { method: methodId, kind: preset.kind, methodHelp: preset.help, help: helpBuilt(preset.help), called: preset.called, note, open: null };
+}
+
+// Where the screen starts: the project's method when it is changed later,
+// the questions' answer, or nothing picked.
+function firstState(current, start) {
+  if (current) return { ...presetState(current.id, current.kind), help: current.help, called: current.called };
+  if (!start) return { method: null };
+  const state = presetState(start.method, start.kind, start.note);
+  return start.help ? { ...state, methodHelp: start.help, help: helpBuilt(start.help) } : state;
 }
 
 // A readable name for the audit trail: method, then kind when there are several.
@@ -98,17 +107,18 @@ export function methodLabel(methodId, kindId) {
 
 // current: the project's method ({ id, kind, called }) and help, to start
 // from when the method is changed later; null the first time.
+// start: { method, kind, help, note } picked by "I'm not sure".
 // onChoose({ id, kind, called, help, label }, preconceptions)
-export function renderMethodScreen(container, { codesBrought = 0, current = null, preconceptions = '', onChoose, onCancel = null }) {
-  let state = current
-    ? { ...presetState(current.id, current.kind, false), help: current.help, called: current.called }
-    : { method: null };
+export function renderMethodScreen(container, options) {
+  const { codesBrought = 0, current = null, start: startAt = null, preconceptions = '', onChoose, onCancel = null } = options;
+  let state = firstState(current, startAt);
+  const picked = state.method;
 
   container.innerHTML = `<section class="methodChoice">
     <h1>Which method are you using?</h1>
     <p class="lede">This decides which steps you see and what they are called. You can change it later from the Method button, and nothing you have coded is lost.</p>
     <div class="mthCols">
-      <nav class="mthList" id="methodList" aria-label="Methods">${listHtml(current?.id)}</nav>
+      <nav class="mthList" id="methodList" aria-label="Methods">${listHtml(picked)}</nav>
       <section class="mthDetail" id="methodDetail" aria-label="The method you picked"></section>
     </div>
     <div class="expect">
@@ -117,9 +127,9 @@ export function renderMethodScreen(container, { codesBrought = 0, current = null
       <textarea id="expectation" aria-describedby="expectationHelp">${esc(preconceptions)}</textarea>
     </div>
     <div class="nav startNav">
-      <button class="btn go" id="start" data-focus="start"${current ? '' : ' disabled'}>${current ? 'Use this method' : 'Start reading'}</button>
+      <button class="btn go" id="start" data-focus="start"${picked ? '' : ' disabled'}>${current ? 'Use this method' : 'Start reading'}</button>
       ${onCancel ? '<button class="btn" id="cancel">Keep my method</button>' : ''}
-      <span class="small" id="startHelp">${current ? '' : 'Choose a method first.'}</span>
+      <span class="small" id="startHelp">${picked ? '' : 'Choose a method first.'}</span>
     </div>
     <p class="srOnly" id="methodSay" aria-live="polite"></p>
   </section>`;
@@ -135,9 +145,17 @@ export function renderMethodScreen(container, { codesBrought = 0, current = null
     wireDetail();
   };
 
+  const askQuestions = () => {
+    const kept = { ...options, start: null, preconceptions: $('#expectation', container).value };
+    renderNotSureScreen(container, {
+      onPick: (start) => renderMethodScreen(container, { ...kept, start }),
+      onBack: () => renderMethodScreen(container, kept),
+    });
+  };
+
   const pick = (id) => {
-    const unsure = id === 'unsure';
-    state = presetState(unsure ? START_METHOD : id, null, unsure);
+    if (id === 'unsure') { askQuestions(); return; }
+    state = presetState(id, null);
     for (const button of $$('.mth', list)) {
       const on = button.dataset.method === id;
       button.classList.toggle('on', on);
@@ -173,7 +191,7 @@ export function renderMethodScreen(container, { codesBrought = 0, current = null
   function wireDetail() {
     const kinds = $$('.kind', detail);
     const pickKind = (kindId) => {
-      state = { ...presetState(state.method, kindId, state.unsure) };
+      state = presetState(state.method, kindId, state.note);
       showDetail();
       detail.querySelector(`[data-kind="${CSS.escape(kindId)}"]`)?.focus();
     };
@@ -206,5 +224,7 @@ export function renderMethodScreen(container, { codesBrought = 0, current = null
     onChoose({ id: method, kind, called, help, label: methodLabel(method, kind) }, $('#expectation', container).value);
   };
   if (onCancel) $('#cancel', container).onclick = onCancel;
+  if (picked) placeDetail(picked);
   showDetail();
+  if (startAt) list.querySelector(`[data-method="${CSS.escape(picked)}"]`).focus();
 }
