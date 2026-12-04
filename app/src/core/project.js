@@ -9,7 +9,7 @@ export const HELP = Object.freeze({ WHILE: 'while', AFTER: 'after' });
 export const HELP_NAMES = Object.freeze({ while: 'While I read', after: 'After I have coded' });
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [] } = {}) {
     this.help = help; // null until chosen
     this.expectation = expectation; // { text, at } or null
     this.history = ProjectHistory.fromJSON(history);
@@ -17,6 +17,10 @@ export class Project {
     this.categories = CategoryBook.fromJSON(categories);
     // Challenge decisions per code: { code: { notThis: [answerId], kept: [answerId] } }
     this.challenges = Object.fromEntries(Object.entries(challenges).map(([code, d]) => [code, { notThis: [...(d.notThis ?? [])], kept: [...(d.kept ?? [])] }]));
+    // Codes brought in from a KODER column, which codes a whole student:
+    // [{ answerIds, codes }], one entry per student. Challenge uses it to
+    // count each such student once, by one answer.
+    this.broughtIn = broughtIn.map(({ answerIds, codes: c }) => ({ answerIds: [...answerIds], codes: [...c] }));
     this.similarOpen = similarOpen; // similar answers opened for good
     // Reading in the code-first way goes by whole answers, not paragraphs.
     this.readAnswers = new Set(readAnswers);
@@ -47,6 +51,23 @@ export class Project {
     return this.challenges[code];
   }
 
+  // Remembers codes brought in for one student, once.
+  noteBroughtIn(answerIds, codes) {
+    const key = answerIds.join('\n');
+    if (this.broughtIn.some((b) => b.answerIds.join('\n') === key)) return;
+    this.broughtIn.push({ answerIds: [...answerIds], codes: [...codes] });
+  }
+
+  // For one code: the groups of answer ids that came in together for one
+  // student and still all have the code.
+  broughtInGroups(code, hasCode) {
+    const same = (a, b) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+    return this.broughtIn
+      .filter((b) => b.codes.some((c) => same(c, code)))
+      .map((b) => b.answerIds.filter((id) => hasCode(id)))
+      .filter((ids) => ids.length > 1);
+  }
+
   toJSON() {
     return {
       help: this.help,
@@ -55,6 +76,7 @@ export class Project {
       codes: this.codes.toJSON(),
       categories: this.categories.toJSON(),
       challenges: this.challenges,
+      broughtIn: this.broughtIn,
       similarOpen: this.similarOpen,
       readAnswers: [...this.readAnswers],
       currentAnswer: this.currentAnswer,

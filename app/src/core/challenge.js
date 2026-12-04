@@ -57,3 +57,48 @@ export function closestOtherCode(vectors, index, codeIndexes, except) {
   }
   return best && best.mean >= SIMILAR ? best.code : null;
 }
+
+// Codes from a KODER column belong to a whole student, so they sit on all
+// of that student's answers. To challenge such a code fairly, each student
+// counts with one answer: the one that fits the code best.
+// groups: arrays of answer indexes, one array per student who has the code
+// (one index for an answer coded by hand). Answers coded by hand are fixed.
+// A student's answer is chosen by how close it comes to the best-fitting
+// answer of every other student, repeated until the choice settles.
+// Returns one index per group, in order.
+export function pickAnswers(vectors, groups, rounds = 4) {
+  const fit = (i, others) => others.reduce((sum, g) => sum + Math.max(...g.map((j) => dot(vectors[i], vectors[j]))), 0) / others.length;
+  let picks = groups.map((g) => g[0]);
+  for (let round = 0; round < rounds; round++) {
+    const next = groups.map((group, k) => {
+      if (group.length === 1) return group[0];
+      // First round: every answer of the other students; then their picks.
+      const others = groups.filter((_, m) => m !== k).map((g, m) => (round === 0 || g.length === 1 ? g : [picks[m < k ? m : m + 1]]));
+      if (!others.length) return group[0];
+      return group.reduce((best, i) => (fit(i, others) > fit(best, others) ? i : best), group[0]);
+    });
+    if (next.every((v, k) => v === picks[k])) break;
+    picks = next;
+  }
+  return picks;
+}
+
+// The same words, whatever their capitals, spaces or end stop.
+export const sameText = (text) => text.toLocaleLowerCase().replace(/\s+/g, ' ').replace(/[\s.!?…]+$/, '').trim();
+
+// Answers in a challenge list with exactly the same text are one decision.
+// list: [{ index, ... }] best first. Returns the same items, each first
+// answer of its text with `same`: every index with that text, in order.
+export function groupSameText(list, texts) {
+  const byText = new Map();
+  const out = [];
+  for (const item of list) {
+    const key = sameText(texts[item.index]);
+    const first = byText.get(key);
+    if (first) { first.same.push(item.index); continue; }
+    const grouped = { ...item, same: [item.index] };
+    byText.set(key, grouped);
+    out.push(grouped);
+  }
+  return out;
+}

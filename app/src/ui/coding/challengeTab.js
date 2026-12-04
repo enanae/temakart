@@ -19,17 +19,24 @@ function whyField(id) {
     <input class="field" id="${id}" data-focus="${id}" autocomplete="off"></label>`;
 }
 
+// "3 students wrote this" when answers with the same words are one decision.
+function sameNote(ws, item) {
+  if (item.same.length < 2) return ` · ${esc(ws.studentName(item.index))}`;
+  const students = new Set(item.same.map((i) => ws.answer(i).personId)).size;
+  return ` · ${students > 1 ? `${students} students wrote this` : `${item.same.length} answers say this`}`;
+}
+
 function closeList(ws, code, list) {
   const head = `<h2>Close in meaning, but not coded “${esc(code)}”</h2>`;
   if (!list.length) return `${head}<p class="small" tabindex="-1" data-focus="closeEnd">No answer without this code is close in meaning to the coded ones.</p>`;
   const [first, ...rest] = list;
   const card = `<div class="proposal first">
       <p>${esc(ws.answer(first.index).text)}</p>
-      <small class="small">${closenessLabel(first.similarity)}${shared(ws, first.index, first.nearest)} · ${esc(ws.studentName(first.index))}</small>
+      <small class="small">${closenessLabel(first.similarity)}${shared(ws, first.index, first.nearest)}${sameNote(ws, first)}</small>
       ${whyField('closeWhy')}
       <div class="yesNo"><button class="btn theme small" id="addCode" data-focus="addCode">Add the code</button><button class="btn ghost small" id="notThis" data-focus="notThis">Not this</button></div>
     </div>`;
-  const later = rest.slice(0, PREVIEWS).map((c) => `<div class="proposal"><p>${esc(ws.answer(c.index).text)}</p><small class="small">${closenessLabel(c.similarity)}</small></div>`).join('');
+  const later = rest.slice(0, PREVIEWS).map((c) => `<div class="proposal"><p>${esc(ws.answer(c.index).text)}</p><small class="small">${closenessLabel(c.similarity)}${c.same.length > 1 ? sameNote(ws, c) : ''}</small></div>`).join('');
   const more = rest.length > PREVIEWS ? `<p class="small">${plural(rest.length - PREVIEWS, 'more answer')} after these.</p>` : '';
   return head + card + later + more;
 }
@@ -64,8 +71,11 @@ export function renderChallengeTab(body, ws) {
   if (!ws.hasMeaning) {
     body.innerHTML = `${intro}${picker}<p class="small">The computer can challenge a code once it has read the answers.</p>${ws.meaningStatus.slot()}`;
   } else {
-    const { close, unlike, codedCount } = ws.challenge(code);
-    body.innerHTML = `${intro}${picker}<div class="chal">
+    const { close, unlike, codedCount, together } = ws.challenge(code);
+    const whole = together.length
+      ? `<p class="small challengeNote">${plural(together.length, 'student')} got this code from the file's codes column, which codes the whole student. For each, the computer uses the one answer closest to the code's other answers.</p>`
+      : '';
+    body.innerHTML = `${intro}${picker}${whole}<div class="chal">
       <div class="side">${closeList(ws, code, close)}</div>
       <div class="side">${unlikeList(ws, code, unlike, codedCount)}</div>
     </div>`;

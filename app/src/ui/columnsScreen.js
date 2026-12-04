@@ -18,7 +18,8 @@ function options(columns, selected, { allowNone }) {
 
 // isRemembered(answers): resolves true when this browser already keeps a
 // reading of these answers; the box then starts ticked.
-export function renderColumnsScreen(container, { fileName, sheets, onConfirm, onBack, isRemembered }) {
+// onTable: when reached from the table check ("This is wrong"), goes back to it.
+export function renderColumnsScreen(container, { fileName, sheets, onConfirm, onBack, onTable = null, isRemembered }) {
   let sheet = guessSheet(sheets);
   let mapping = guessColumns(sheet);
   let shown = null; // background columns to show beside each answer
@@ -91,6 +92,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
       ${rememberChoiceHtml()}
       <div class="nav">
         <button class="btn ghost" id="back">← Another file</button>
+        ${onTable ? '<button class="btn ghost" id="toTable">← Back to the table check</button>' : ''}
         <button class="btn" id="go">Read the answers</button>
       </div>
     </section>`;
@@ -114,6 +116,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     }
     remember = wireRememberChoice(container, isRemembered);
     $('#back', container).onclick = onBack;
+    if (onTable) $('#toTable', container).onclick = onTable;
     $('#go', container).onclick = () => onConfirm({ sheet, mapping, background: backgroundColumns(sheet, mapping), shown, remembering: remember.remembering });
     preview();
   }

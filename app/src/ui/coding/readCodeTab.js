@@ -1,7 +1,7 @@
 // Read and code: one whole answer at a time, without the student's group
 // and without the computer's suggestions, given the reader's own codes.
-// Keys: J next most different (shown on the button, as in the mockup),
-// K next in mixed order, B back.
+// Keys: J next most different, K next in mixed order, B back, each shown
+// on its button (K and B added after user test round 3).
 // The move buttons sit at the top of the answer, so they stay in place
 // whatever the answer's length; on a phone they sit in a bar at the bottom.
 import { $, $$, esc } from '../dom.js';
@@ -83,9 +83,9 @@ export function renderReadCodeTab(body, ws) {
   body.innerHTML = `<div class="read2">
     <div class="answer">
       <div class="nav moveBar">
-        <button class="btn ghost" id="back" data-focus="back" aria-keyshortcuts="B" aria-label="Back" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly" aria-hidden="true"> Back</span></button>
+        <button class="btn ghost" id="back" data-focus="back" aria-keyshortcuts="B" aria-label="Back" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly" aria-hidden="true"> Back</span> ${key('B')}</button>
         <button class="btn" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="J" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}><span class="wideOnly">Next m</span><span class="narrowOnly">M</span>ost different ${key('J')}</button>
-        <button class="btn ghost" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="K"><span class="wideOnly">Next in mixed order</span><span class="narrowOnly">Mixed order</span></button>
+        <button class="btn ghost" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="K"><span class="wideOnly">Next in mixed order</span><span class="narrowOnly">Mixed order</span> ${key('K')}</button>
       </div>
       ${ws.hasMeaning ? '' : '<p class="small srOnly" id="differentWait">Ready once the computer has read the answers.</p>'}
       <div class="meta">${metaLine(ws)}</div>
@@ -96,10 +96,11 @@ export function renderReadCodeTab(body, ws) {
         <div class="codes" id="answerCodes" aria-labelledby="codesLabel">${codeChips(ws)}</div>
       </div>
       <form class="newTheme" id="newCode">
-        <input class="field" id="codeName" data-focus="codeName" list="codeList" placeholder="Add a code, in your own words" aria-label="New code" aria-describedby="codeError" autocomplete="off">
+        <input class="field" id="codeName" data-focus="codeName" list="codeList" placeholder="Add a code, in your own words" aria-label="New code" aria-describedby="codeError codeKeys" autocomplete="off">
         <datalist id="codeList">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
         <button class="btn ghost" type="submit" data-focus="codeName">Add code</button>
         <p class="formError" id="codeError" role="alert"></p>
+        <p class="small keyLine" id="codeKeys">Enter adds the code and takes you back to the answer, where J, K and B work. Esc leaves the field without adding.</p>
       </form>
       ${otherAnswers(ws)}
     </div>
@@ -135,8 +136,8 @@ function wire(body, ws) {
     }
   };
   field.oninput = () => { $('#codeError', body).textContent = ''; };
-  // Esc leaves the field, so the move keys work again.
-  field.onkeydown = (event) => { if (event.key === 'Escape') field.blur(); };
+  // Esc leaves the field for the answer, so the move keys work again.
+  field.onkeydown = (event) => { if (event.key === 'Escape') $('.quote', body).focus({ preventScroll: true }); };
 
   const codes = ws.project.codes.codesOf(ws.answer(ws.current).id);
   for (const chip of $$('[data-remove]', body)) chip.onclick = () => ws.removeCode(codes[Number(chip.dataset.remove)]);
