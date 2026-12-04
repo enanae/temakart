@@ -163,3 +163,23 @@ test('A2: coding times follow a rename, a merge and a split', () => {
   assert.ok(project.codingTimes.at('B14', 'study time') > 1000);
   assert.equal(project.codingTimes.at('B14', 'Tid'), null);
 });
+
+test('A3: dated memos on a code, a category, an answer and the project', async () => {
+  const { MemoBook } = await import('../src/core/memos.js');
+  const project = new Project({ codes: { B14: ['tid'] } });
+  const category = project.categories.create('Pressure');
+  project.writeMemo({ kind: 'code', ref: 'tid' }, ' Maybe two ideas here ', 'the code “tid”');
+  project.writeMemo({ kind: 'category', ref: category.id }, 'Mostly first year?', 'the category “Pressure”');
+  project.writeMemo({ kind: 'answer', ref: 'B14' }, 'Irony?', 'student 012\'s answer');
+  project.writeMemo({ kind: 'project' }, 'I expected more about jobs.');
+  assert.throws(() => project.writeMemo({ kind: 'project' }, '  '), /Write the memo/);
+  assert.deepEqual(project.memos.about('code', 'TID').map((m) => m.text), ['Maybe two ideas here']);
+  assert.deepEqual(project.memos.newestFirst().map((m) => m.about.kind), ['project', 'answer', 'category', 'code']);
+  assert.deepEqual(texts(project).slice(-4), ['Wrote a memo on the code “tid”', 'Wrote a memo on the category “Pressure”', 'Wrote a memo on student 012\'s answer', 'Wrote a memo on the project']);
+  project.renameCode('tid', 'time');
+  assert.equal(project.memos.about('code', 'time').length, 1);
+  const again = Project.fromJSON(JSON.parse(JSON.stringify(project)));
+  assert.ok(again.memos instanceof MemoBook);
+  assert.equal(again.memos.size, 4);
+  assert.equal(again.memos.add({ kind: 'project' }, 'Next').id, 'm5');
+});

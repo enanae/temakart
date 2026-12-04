@@ -79,7 +79,7 @@ export class Workspace {
     </section>`;
     for (const button of $$('.tab', this.container)) button.onclick = () => this.showTab(button.dataset.tab);
     $('#newFile', this.container).onclick = this.onNewFile;
-    this.projectBar = wireProjectBar(this.container, { project: this.project, onSwitch: this.onSwitchHelp });
+    this.projectBar = wireProjectBar(this.container, { project: this.project, onSwitch: this.onSwitchHelp, onMemo: () => this.changed() });
     this.render();
   }
 

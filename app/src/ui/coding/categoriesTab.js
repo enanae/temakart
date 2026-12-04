@@ -6,6 +6,7 @@
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { MAX_CATEGORIES } from '../../core/categories.js';
+import { memoBlockHtml } from '../memoBlock.js';
 
 function codeCount(ws, code) {
   return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
@@ -61,6 +62,7 @@ function categoryCard(ws, category) {
     ${moveLine(ws, category.id)}
     <label class="diff"><b>What makes it different</b>
       <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="3" placeholder="What sets these answers apart from the other categories?">${esc(category.difference)}</textarea></label>
+    ${memoBlockHtml({ kind: 'category', ref: category.id }, ws.memosAbout({ kind: 'category', ref: category.id }), ws.memoWriting)}
     <div class="catFoot"><span class="small">${plural(students, 'student')}</span>
       <button class="btn ghost small" data-remove-cat="${category.id}" data-focus="removecat-${category.id}">Remove category</button></div>
   </div>`;

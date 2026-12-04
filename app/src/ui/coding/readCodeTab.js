@@ -8,6 +8,7 @@ import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { closenessLabel } from '../../core/closeness.js';
 import { varietyWords } from '../../core/variety.js';
+import { memoBlockHtml } from '../memoBlock.js';
 
 const KEYS = { j: 'mostDifferent', k: 'nextInOrder', b: 'back' };
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
@@ -47,6 +48,11 @@ function peekCard(ws) {
     <p class="small">${definition ? esc(definition) : 'No definition yet. Open the card to write one.'}</p>
     <div class="nav"><button class="btn ghost small" id="peekRemove" data-focus="peekOpen">Remove from this answer</button><button class="btn small" id="peekCardOpen">Open the card</button></div>
   </div>`;
+}
+
+function answerMemos(ws) {
+  const about = { kind: 'answer', ref: ws.answer(ws.current).id };
+  return memoBlockHtml(about, ws.memosAbout(about), ws.memoWriting, { heading: 'Memos on this answer' });
 }
 
 function otherAnswers(ws) {
@@ -124,6 +130,7 @@ export function renderReadCodeTab(body, ws) {
         <p class="formError" id="codeError" role="alert"></p>
         <p class="small keyLine" id="codeKeys">Enter adds the code and takes you back to the answer, where J, K and B work. Esc leaves the field without adding.</p>
       </form>
+      ${answerMemos(ws)}
       ${otherAnswers(ws)}
     </div>
     <div class="side" id="side">

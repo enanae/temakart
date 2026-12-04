@@ -7,12 +7,13 @@ import { CategoryBook } from './categories.js';
 import { CodeCards, CARD_FIELD_NAMES } from './codeCards.js';
 import { sameName } from './names.js';
 import { CodingTimes } from './codingTimes.js';
+import { MemoBook } from './memos.js';
 
 export const HELP = Object.freeze({ WHILE: 'while', AFTER: 'after' });
 export const HELP_NAMES = Object.freeze({ while: 'While I read', after: 'After I have coded' });
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codeCards = {}, codingTimes = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codeCards = {}, codingTimes = {}, memos = {} } = {}) {
     this.help = help; // null until chosen
     this.expectation = expectation; // { text, at } or null
     this.history = ProjectHistory.fromJSON(history);
@@ -20,6 +21,7 @@ export class Project {
     this.categories = CategoryBook.fromJSON(categories);
     this.codeCards = CodeCards.fromJSON(codeCards);
     this.codingTimes = CodingTimes.fromJSON(codingTimes);
+    this.memos = MemoBook.fromJSON(memos);
     // Challenge decisions per code: { code: { notThis: [answerId], kept: [answerId] } }
     this.challenges = Object.fromEntries(Object.entries(challenges).map(([code, d]) => [code, { notThis: [...(d.notThis ?? [])], kept: [...(d.kept ?? [])] }]));
     // Codes brought in from a KODER column, which codes a whole student:
@@ -95,6 +97,14 @@ export class Project {
     this.codeCards.commit(code);
   }
 
+  // A3: a dated memo. label names what it is about in the audit trail,
+  // such as "the code “tid”" or "student 040's answer".
+  writeMemo(about, text, label) {
+    const memo = this.memos.add(about, text);
+    this.history.add(about.kind === 'project' ? 'Wrote a memo on the project' : `Wrote a memo on ${label}`);
+    return memo;
+  }
+
   // Gives an answer a code and remembers when. Returns the code as stored,
   // or null when the answer already had it.
   codeAnswer(answerId, name, at = Date.now()) {
@@ -129,6 +139,7 @@ export class Project {
     if (renamed === old) return renamed;
     this.codingTimes.move(old, renamed, ids);
     this.codeCards.rename(old, renamed);
+    this.memos.moveCode(old, renamed);
     this.categories.renameCode(old, renamed);
     this.renameChallenge(old, renamed);
     this.renameBroughtIn(old, renamed);
@@ -147,6 +158,7 @@ export class Project {
     const lost = this.codeCards.merge(source, target);
     this.codeCards.commit(target);
     this.categories.mergeCode(source, target);
+    this.memos.moveCode(source, target);
     this.mergeChallenge(source, target);
     this.renameBroughtIn(source, target);
     const dropped = lost.length ? `; kept the ${lost.map((f) => CARD_FIELD_NAMES[f]).join(' and ')} of “${target}”` : '';
@@ -220,6 +232,7 @@ export class Project {
       broughtIn: this.broughtIn,
       codeCards: this.codeCards.toJSON(),
       codingTimes: this.codingTimes.toJSON(),
+      memos: this.memos.toJSON(),
       similarOpen: this.similarOpen,
       readAnswers: [...this.readAnswers],
       currentAnswer: this.currentAnswer,

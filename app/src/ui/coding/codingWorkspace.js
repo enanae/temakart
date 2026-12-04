@@ -19,6 +19,7 @@ import { renderChallengeTab } from './challengeTab.js';
 import { renderCompareTab } from './compareTab.js';
 import { closeButNotCoded, codedButUnlike, closestOtherCode, pickAnswers, groupSameText } from '../../core/challenge.js';
 import { SharedWords } from '../../core/sharedWords.js';
+import { aboutOf, wireMemoBlocks } from '../memoBlock.js';
 
 const TABS = [
   ['code', 'Read and code', renderReadCodeTab],
@@ -64,6 +65,7 @@ export class CodingWorkspace {
     this.peekCode = null; // the code whose small card is open on the answer
     this.bookCode = null; // the code shown in the Codebook tab
     this.bookPanel = null; // null, 'answers', 'example', 'merge' or 'split'
+    this.memoWriting = null; // { key, draft }: the memo being written
     this.markRead(this.current);
     this.mount();
     this.announce();
@@ -113,7 +115,12 @@ export class CodingWorkspace {
     </section>`;
     for (const button of $$('.tab', this.container)) button.onclick = () => this.showTab(button.dataset.tab);
     $('#newFile', this.container).onclick = this.onNewFile;
-    this.projectBar = wireProjectBar(this.container, { project: this.project, onSwitch: this.onSwitchHelp });
+    this.projectBar = wireProjectBar(this.container, {
+      project: this.project,
+      onSwitch: this.onSwitchHelp,
+      memoTarget: (about) => this.memoTarget(about),
+      onMemo: () => this.changed(),
+    });
     this.render();
   }
 
@@ -132,6 +139,7 @@ export class CodingWorkspace {
     const [, , renderTab] = TABS.find(([id]) => id === this.tab);
     document.onkeydown = null; // each tab sets its own keys
     renderTab($('#tabBody', this.container), this);
+    this.wireMemos($('#tabBody', this.container));
     this.projectBar.refresh();
     if (focusKey) this.refocus(focusKey);
   }
@@ -211,6 +219,7 @@ export class CodingWorkspace {
     this.current = i;
     this.openedHere = null; // similar answers seal again for the next answer
     this.peekCode = null;
+    if (this.memoWriting?.key.startsWith('answer|')) this.memoWriting = null;
     this.markRead(i);
     this.tab = 'code';
     this.changed();
@@ -390,6 +399,51 @@ export class CodingWorkspace {
     } catch (error) {
       return error.message;
     }
+  }
+
+  // ---- memos (epic A3) ----
+  memosAbout(about) { return this.project.memos.about(about.kind, about.ref); }
+
+  wireMemos(root) {
+    wireMemoBlocks(root, {
+      open: (key) => {
+        this.memoWriting = this.memoWriting?.key === key ? null : { key, draft: '' };
+        this.focusNext(this.memoWriting ? 'memoText' : `memo-${key}`);
+        this.render();
+      },
+      cancel: (key) => { this.memoWriting = null; this.focusNext(`memo-${key}`); this.render(); },
+      draft: (key, text) => { this.memoWriting = { key, draft: text }; },
+      save: (key, text) => {
+        const about = aboutOf(key);
+        try {
+          this.project.writeMemo(about, text, this.memoTarget(about).label);
+        } catch (error) {
+          return error.message;
+        }
+        this.memoWriting = null;
+        this.focusNext(`memo-${key}`);
+        this.changed();
+        this.say('Memo saved.');
+        return null;
+      },
+    });
+  }
+
+  // What a memo is about: a label for the audit trail and the Memos panel,
+  // and how to go there.
+  memoTarget({ kind, ref }) {
+    if (kind === 'code') return { label: `the code “${ref}”`, open: () => this.openCard(ref) };
+    if (kind === 'category') {
+      const category = this.project.categories.byId(ref);
+      if (!category) return { label: 'a removed category' };
+      return { label: `the category “${category.name}”`, open: () => this.showTab('categories', `memo-category|${ref}`) };
+    }
+    if (kind === 'answer') {
+      const i = this.indexById.get(ref);
+      if (i === undefined) return { label: 'an answer' };
+      return { label: `${this.studentName(i).toLowerCase()}'s answer`, open: () => this.go(i) };
+    }
+    return { label: 'the project' };
   }
 
   // ---- similar answers, sealed until opened ----
