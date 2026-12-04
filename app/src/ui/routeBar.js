@@ -99,7 +99,7 @@ export class RouteNav {
     }
     if (home.page) { ws.showTab(home.page); return; }
     if (home.screen !== this.screen) { this.onOpenStep(i); return; }
-    if (home.view) ws.categoryView = home.view;
+    if (home.view) ws.setView(home.tab, home.view);
     ws.showTab(home.tab);
   }
 

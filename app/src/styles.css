@@ -290,6 +290,9 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .countTable .rowActs{white-space:nowrap;text-align:left}
 .countWords h3{margin:8px 0 0}
 .keyWords.countWords{max-width:none}
+.wordPicks{display:flex;flex-wrap:wrap;gap:8px}
+.wordPicks small{font-weight:400;margin-left:4px}
+.wordSearch #lookWord{max-width:320px}
 .countWords #stopWord{max-width:320px}
 .countTable th small{white-space:nowrap}
 /* Epic C1: the concordance, over the right of the content. */

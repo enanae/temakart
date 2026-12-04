@@ -30,6 +30,7 @@ import { renderCodebookTab } from './codebookTab.js';
 import { renderCategoriesTab } from './categoriesTab.js';
 import { renderChallengeTab } from './challengeTab.js';
 import { renderCompareTab } from './compareTab.js';
+import { renderWordsTab } from './wordsTab.js';
 import { renderCodersTab } from './codersTab.js';
 import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, switchAlpha } from '../../core/coders.js';
 import { closeButNotCoded, codedButUnlike, closestOtherCode, pickAnswers, groupSameText } from '../../core/challenge.js';
@@ -50,6 +51,7 @@ const TABS = [
   ['categories', 'Codes to categories', renderCategoriesTab],
   ['challenge', 'Negative cases', renderChallengeTab],
   ['compare', 'Compare groups', renderCompareTab],
+  ['words', 'Words', renderWordsTab],
   ['saturation', 'Saturation', renderSaturationTab],
   ['coders', 'Intercoder reliability', renderCodersTab],
 ];
@@ -89,7 +91,9 @@ export class CodingWorkspace {
     const first = this.routeNav.firstTab() ?? { tab: 'code' };
     this.tab = first.tab;
     this.openedHere = null; // the answer whose similar answers are open just now
-    this.categoryView = first.view ?? 'board';
+    this.categoryView = 'board';
+    this.wordsView = 'counts'; // epic C5: the Words step shows counts or the concordance
+    if (first.view) this.setView(first.tab, first.view);
     this.chosenCode = null; // the code whose "Move to" line is showing
     this.peekCode = null; // the code whose small card is open on the answer
     this.bookCode = null; // the code shown in the Codebook tab
@@ -726,6 +730,13 @@ export class CodingWorkspace {
   // ---- categories ----
   categoryStudents(category) {
     return this.project.categories.students(category, (code) => this.project.codes.answersWith(code), (id) => this.studentOf(id));
+  }
+
+  // A route step opens its tab on one view.
+  setView(tab, view) {
+    if (tab === 'categories') this.categoryView = view;
+    if (tab === 'words') this.wordsView = view;
+    if (tab === 'compare') this.compareView = view;
   }
 
   showCategoryView(view) {

@@ -51,3 +51,12 @@ test('the audit trail document has a section for the corpus tools', () => {
   project.useCorpusTool('concordance');
   assert.match(trailText(project, { title: 'Trail' }).text, /Corpus tools\r\n  .*concordance/);
 });
+
+test('the report names the corpus tools that were used, with their settings (C5)', async () => {
+  const { corpusLine } = await import('../src/core/corpusTools.js');
+  const project = new Project();
+  assert.equal(corpusLine(project), '');
+  project.useCorpusTool('keyness');
+  project.useCorpusTool('concordance');
+  assert.equal(corpusLine(project), 'The corpus tools used were the concordance (keyword in context) and keywords by keyness (log-likelihood with a cut-off of 3.84, and log ratio; words used by fewer than 3 students left out). Placeholders from de-identification were not counted.');
+});

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
-import { routeOf, startStep, stepForTab, toolSwitches, HOME_TOOLS, SCREENS } from '../src/core/route.js';
+import { routeOf, startStep, stepForTab, toolSwitches, corpusToolOn, HOME_TOOLS, SCREENS } from '../src/core/route.js';
 import { toolById, METHODS, OWN } from '../src/core/methods.js';
 
 const withMethod = (id, kind, help = 'after') => {
@@ -180,4 +180,35 @@ test('steps added from another method use the first method’s word for groups (
   const project = withMethod('qca', 'eloKyngas');
   project.addSteps('ta', 'reflexive', 'x');
   assert.ok(routeOf(project).some((s) => s.label === 'Defining and naming categories'));
+});
+
+test('summative content analysis starts from words: two word steps after De-identify (C5)', () => {
+  const steps = routeOf(withMethod('sum', 'hsiehShannon'));
+  assert.deepEqual(steps.slice(0, 4).map((s) => s.label), ['De-identify', 'Word frequencies', 'Words in context', 'Code the uses']);
+  assert.deepEqual(steps[1].home, { screen: SCREENS.CODING, tab: 'words', view: 'counts', within: 'Compare groups' });
+  assert.equal(steps[2].home.view, 'search');
+});
+
+test('directed and quantitative content analysis get one Words step (C5)', () => {
+  for (const [id, kind] of [['quant', 'krippendorff'], ['dca', 'hsiehShannon'], ['dca', 'mayringDeductive']]) {
+    assert.equal(routeOf(withMethod(id, kind)).filter((s) => s.label === 'Words').length, 1, `${id}/${kind}`);
+  }
+});
+
+test('a corpus tool that is on never adds a step of its own (C5)', () => {
+  const project = withMethod('qca', 'eloKyngas');
+  assert.ok(corpusToolOn(project, 'wordCounts') && corpusToolOn(project, 'keywords') && corpusToolOn(project, 'concordance'));
+  assert.ok(!routeOf(project).some((s) => ['wordCounts', 'keywords', 'concordance'].includes(s.tool)));
+});
+
+test('in phenomenography the counts and keywords are one switch away, the concordance is on (C5)', () => {
+  const project = withMethod('phen', 'marton');
+  assert.equal(corpusToolOn(project, 'wordCounts'), false);
+  assert.equal(corpusToolOn(project, 'keywords'), false);
+  assert.equal(corpusToolOn(project, 'concordance'), true);
+  assert.ok(toolSwitches(project).some((t) => t.id === 'wordCounts' && !t.on));
+});
+
+test('a project from before methods keeps every corpus tool', () => {
+  assert.equal(corpusToolOn(new Project({ help: 'after' }), 'keywords'), true);
 });

@@ -18,7 +18,12 @@ export const TOOLS = Object.freeze([
   { id: 'growTheme', note: 'The computer suggests answers for a theme; you say yes or no.', name: 'Grow a theme', built: true },
   { id: 'codeCards', note: 'A definition, an example and a coding rule for each code.', name: 'Codebook', built: true },
   { id: 'memos', note: 'Dated notes on codes, categories, answers and the project.', name: 'Memos', built: true },
-  { id: 'wordLenses', name: 'Corpus tools', built: false },
+  // Epic C5: the corpus tools. They have no step of their own unless the
+  // method names one: their views sit in Compare groups and the
+  // concordance in the bar over a selected word.
+  { id: 'wordCounts', note: 'How often each word is used, and by how many students.', name: 'Word frequencies', built: true },
+  { id: 'concordance', note: 'Every use of a word with the words around it (keyword in context).', name: 'Concordance', built: true },
+  { id: 'keywords', note: 'Words much more common in one group than in the others, in Compare groups.', name: 'Keywords (keyness)', built: true },
   { id: 'categories', note: 'Group codes into categories.', name: 'Codes to categories', built: true },
   { id: 'separates', note: 'Write how each category differs from the others.', name: 'What separates them', built: true },
   { id: 'relate', name: 'Relate categories', built: false },
@@ -53,19 +58,19 @@ const WHY = {
 // on: on at the start; off: { tool: reason }; every other tool is one
 // switch away.
 const PROFILES = {
-  qca: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'familiarisation', 'similar', 'growTheme', 'wordLenses', 'wholeMap'], off: {} },
-  taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'report', 'auditTrail'], off: { growTheme: WHY.growReflexive, codeCards: WHY.codebookReflexive, intercoder: WHY.intercoderReflexive, newCodesCurve: WHY.curveReflexive } },
-  taCodebook: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail'], off: {} },
-  taReliability: { on: ['readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail'], off: {} },
-  gt: { on: ['preconceptions', 'readCode', 'similar', 'codeCards', 'memos', 'categories', 'relate', 'negativeCases', 'newCodesCurve', 'report', 'auditTrail', 'wholeMap'], off: { growTheme: WHY.growGT } },
-  phen: { on: ['preconceptions', 'familiarisation', 'readCode', 'categories', 'separates', 'outcomeSpace', 'negativeCases', 'compare', 'groupsHidden', 'report', 'auditTrail'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen } },
-  dca: { on: ['readCode', 'codeCards', 'memos', 'categories', 'noCodeFits', 'compare', 'intercoder', 'report', 'auditTrail'], off: {} },
-  quant: { on: ['readCode', 'codeCards', 'wordLenses', 'compare', 'intercoder', 'report', 'auditTrail'], off: {} },
-  sum: { on: ['readCode', 'wordLenses', 'compare', 'report', 'auditTrail'], off: {} },
-  hyb: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail'], off: {} },
-  fw: { on: ['preconceptions', 'familiarisation', 'readCode', 'codeCards', 'memos', 'categories', 'frameworkMatrix', 'compare', 'report', 'auditTrail'], off: {} },
+  qca: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'familiarisation', 'similar', 'growTheme', 'concordance', 'keywords', 'wordCounts', 'wholeMap'], off: {} },
+  taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growReflexive, codeCards: WHY.codebookReflexive, intercoder: WHY.intercoderReflexive, newCodesCurve: WHY.curveReflexive } },
+  taCodebook: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
+  taReliability: { on: ['readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance'], off: {} },
+  gt: { on: ['preconceptions', 'readCode', 'similar', 'codeCards', 'memos', 'categories', 'relate', 'negativeCases', 'newCodesCurve', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: { growTheme: WHY.growGT } },
+  phen: { on: ['preconceptions', 'familiarisation', 'readCode', 'categories', 'separates', 'outcomeSpace', 'negativeCases', 'compare', 'groupsHidden', 'report', 'auditTrail', 'concordance'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen } },
+  dca: { on: ['readCode', 'codeCards', 'memos', 'categories', 'noCodeFits', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance', 'keywords', 'wordCounts'], off: {} },
+  quant: { on: ['readCode', 'codeCards', 'concordance', 'keywords', 'wordCounts', 'compare', 'intercoder', 'report', 'auditTrail'], off: {} },
+  sum: { on: ['readCode', 'concordance', 'keywords', 'wordCounts', 'compare', 'report', 'auditTrail'], off: {} },
+  hyb: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
+  fw: { on: ['preconceptions', 'familiarisation', 'readCode', 'codeCards', 'memos', 'categories', 'frameworkMatrix', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   own: { on: TOOLS.filter((t) => t.built).map((t) => t.id), off: {} },
-  abd: { on: ['preconceptions', 'readCode', 'memos', 'categories', 'negativeCases', 'outliers', 'compare', 'report', 'auditTrail'], off: { growTheme: WHY.growAbd } },
+  abd: { on: ['preconceptions', 'readCode', 'memos', 'categories', 'negativeCases', 'outliers', 'compare', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growAbd } },
 };
 
 export const HELPS = Object.freeze({ WHILE: 'while', AFTER: 'after', WORDS: 'words' });
@@ -140,9 +145,9 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'dca',
     kinds: [
       { id: 'hsiehShannon', name: 'Hsieh and Shannon', note: 'Codes come from theory; answers that fit no code are coded afterwards (Hsieh and Shannon 2005).',
-        steps: [['Codebook from theory', 'codeCards'], ['Code the answers', 'readCode'], ['Answers no code fits', 'noCodeFits'], ['Compare groups', 'compare'], ['Report', 'report']] },
+        steps: [['Codebook from theory', 'codeCards'], ['Code the answers', 'readCode'], ['Answers no code fits', 'noCodeFits'], ['Words', 'wordCounts'], ['Compare groups', 'compare'], ['Report', 'report']] },
       { id: 'mayringDeductive', name: 'Mayring, deductive', note: 'Each category has a definition, an anchor example and a coding rule (deductive category application, Mayring 2014).',
-        steps: [['Code cards: definition, anchor example, coding rule', 'codeCards'], ['Trial coding and revision', 'readCode'], ['Categories', 'categories'], ['Counts per category', 'report']] },
+        steps: [['Code cards: definition, anchor example, coding rule', 'codeCards'], ['Trial coding and revision', 'readCode'], ['Categories', 'categories'], ['Words', 'wordCounts'], ['Counts per category', 'report']] },
     ],
   },
   {
@@ -151,7 +156,7 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'codes', profile: 'quant',
     kinds: [
       { id: 'krippendorff', name: 'Krippendorff', note: 'Reliability is reported as Krippendorff’s alpha (Krippendorff 2019).',
-        steps: [['Codebook with definitions', 'codeCards'], ['Two coders, a sample', 'intercoder'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
+        steps: [['Codebook with definitions', 'codeCards'], ['Two coders, a sample', 'intercoder'], ['Code all answers', 'readCode'], ['Words', 'wordCounts'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
     ],
   },
   {
@@ -160,7 +165,7 @@ export const METHODS = Object.freeze([
     help: HELPS.WORDS, unit: UNITS.SENTENCE, called: 'codes', profile: 'sum',
     kinds: [
       { id: 'hsiehShannon', name: 'Hsieh and Shannon', note: 'Counting is followed by interpreting the context (Hsieh and Shannon 2005).',
-        steps: [['Words, counts and keyword in context', 'wordLenses'], ['Code the uses', 'readCode'], ['Compare groups', 'compare'], ['Report', 'report']] },
+        steps: [['Word frequencies', 'wordCounts'], ['Words in context', 'concordance'], ['Code the uses', 'readCode'], ['Compare groups', 'compare'], ['Report', 'report']] },
     ],
   },
   {

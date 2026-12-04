@@ -6,6 +6,7 @@
 // text, code names or memos.
 import { methodById, kindOf, GROUPS } from './methods.js';
 import { HELP } from './project.js';
+import { corpusLine } from './corpusTools.js';
 
 export const COREQ = Object.freeze({
   9: 'Interviewer characteristics (bias, assumptions)',
@@ -56,7 +57,7 @@ export function methodDraft(project, facts) {
   if (project.help === HELP.WHILE) say('The computer showed answers similar in meaning beside each answer while I read and coded.', [27]);
   else if (project.help === HELP.AFTER) say(`I coded on my own first; the computer showed similar answers only ${project.similarOpen ? 'after I had coded, when I chose to open them' : 'if I chose to open them, which I did not'}.`, [27]);
   if (facts.modelId) say(`Similarity was measured with the embedding model ${facts.modelId}, run inside the web browser; no answer text was sent to any other computer.`, [27]);
-  if (facts.toolOn('wordLenses')) say('The corpus tools concordance (keyword in context) and keyness (log-likelihood and log ratio) were switched on.', [27]);
+  if (corpusLine(project)) say(corpusLine(project), [27]);
   if (facts.toolOn('wholeMap')) say('A whole-dataset map laid out with UMAP was available beside the list of answers.', [27]);
 
   const partner = project.coders.partner;

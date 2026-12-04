@@ -34,3 +34,17 @@ const NOTES = {
 export const TOOLS = Object.freeze(Object.keys(NOTES));
 
 export function toolNote(tool, project) { return NOTES[tool](project); }
+
+// Epic C5: one line for the report's method choices, naming the corpus
+// tools that were used and their settings; '' when none was.
+export function corpusLine(project) {
+  const { used, keyMinStudents, useStopWords } = project.corpusTools;
+  const parts = [];
+  const stop = stopWordsOf(project.stopWordChanges).size;
+  if (used.includes('counts')) parts.push(useStopWords ? `word frequencies, leaving out a stop-word list of ${STOP_WORDS_VERSION} (${stop} words with my changes)` : 'word frequencies, with every word counted');
+  if (used.includes('concordance')) parts.push('the concordance (keyword in context)');
+  if (used.includes('keyness')) parts.push(`keywords by keyness (log-likelihood with a cut-off of ${CHANCE}, and log ratio; words used by fewer than ${keyMinStudents} students left out)`);
+  if (!parts.length) return '';
+  const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
+  return `The corpus tools used were ${list}. Placeholders from de-identification were not counted.`;
+}

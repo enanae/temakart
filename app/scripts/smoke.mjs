@@ -408,6 +408,17 @@ try {
   await page.click('[data-focus="by-Both"]');
   check((await page.locator('.cmp th .few, .cmpBody .few').count()) >= 1, 'groups with few students read are marked, or one line says every group is small');
   check((await page.locator('[data-view="map"]').count()) === 0, 'in phenomenography the group maps are one switch away, not shown');
+  // Epic C5: in phenomenography keywords and word frequencies are one
+  // switch away; switched on, they show here and add no step.
+  check((await page.locator('[data-view="words"], [data-view="counts"]').count()) === 0, 'in phenomenography keywords and word frequencies are one switch away');
+  const stepsBefore = await page.locator('.route .routeStep').count();
+  await page.click('#methodButton');
+  await page.waitForSelector('#projectMethod .toolSwitch');
+  await page.click('[data-tool-switch="keywords"]');
+  await page.click('[data-tool-switch="wordCounts"]');
+  await page.click('#methodButton');
+  await page.waitForSelector('[data-view="counts"]');
+  check((await page.locator('.route .routeStep').count()) === stepsBefore, 'switching on the corpus tools adds no step');
   // Keywords (epic C2): keyness for one group against the others.
   await page.click('[data-view="words"]');
   await page.waitForSelector('.keyWords');
