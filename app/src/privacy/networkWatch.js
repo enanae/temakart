@@ -4,7 +4,7 @@
 //   - bytes of request bodies sent anywhere (uploads)
 // Downloads of the app's own files carry no body and stay on the app's host.
 //
-// The language model runs in a background worker, which has its own network
+// The embedding model runs in a background worker, which has its own network
 // access. The worker watches itself with watchScope and reports to the page
 // (see NetworkWatch.addReport), so the count covers it too.
 

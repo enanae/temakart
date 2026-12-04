@@ -4,6 +4,7 @@
 // on its button (K and B added after user test round 3).
 // The move buttons sit at the top of the answer, so they stay in place
 // whatever the answer's length; on a phone they sit in a bar at the bottom.
+import { HELP } from '../../core/project.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { closenessLabel } from '../../core/closeness.js';
@@ -87,6 +88,7 @@ const SEAL_ICON = '<svg viewBox="0 0 48 48" width="40" height="40" fill="none" s
 
 function similarBox(ws) {
   if (!ws.hasMeaning) {
+    if (ws.similarVisible) return '<div class="seal"><h2>Similar answers</h2><p class="small">Similar answers appear here once the computer has read the answers.</p></div>';
     return `<div class="seal">${SEAL_ICON}<h2>Hidden while you code blind</h2>
       <p class="small">Similar answers can be shown once the computer has read the answers.</p></div>`;
   }
@@ -137,8 +139,8 @@ export function renderReadCodeTab(body, ws) {
       ${yourCodes(ws)}
       ${varietyBar(ws)}
       ${similarBox(ws)}
-      <div class="waiting"><b>The computer is waiting</b><p class="small">You chose to code first. When a code feels settled, look for negative cases: the computer shows answers the code may have missed and answers that may not fit.</p>
-        <button class="btn small go" id="toChallenge" data-focus="toChallenge">Negative cases</button></div>
+      ${ws.project.help === HELP.WHILE ? '' : `<div class="waiting"><b>The computer is waiting</b><p class="small">You chose to code first. When a code feels settled, look for negative cases: the computer shows answers the code may have missed and answers that may not fit.</p>
+        <button class="btn small go" id="toChallenge" data-focus="toChallenge">Negative cases</button></div>`}
     </div>
   </div>`;
   wire(body, ws);
@@ -172,7 +174,7 @@ function wire(body, ws) {
   $('#peekRemove', body)?.addEventListener('click', () => ws.removeCode(ws.peekCode));
   $('#peekCardOpen', body)?.addEventListener('click', () => ws.openCard(ws.peekCode));
   for (const card of $$('[data-go]', body)) card.onclick = () => ws.go(Number(card.dataset.go));
-  $('#toChallenge', body).onclick = () => ws.showTab('challenge', 'challengeCode');
+  $('#toChallenge', body)?.addEventListener('click', () => ws.showTab('challenge', 'challengeCode'));
   $('#openHere', body)?.addEventListener('click', () => ws.openSimilarHere());
   $('#openForGood', body)?.addEventListener('click', () => ws.openSimilarForGood());
   $('#sealAgain', body)?.addEventListener('click', () => ws.sealSimilar());

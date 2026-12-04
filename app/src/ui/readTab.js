@@ -70,7 +70,7 @@ function wholeInterview(ws) {
 }
 
 // For a methods section: which model, and where each closeness label starts.
-const HOW_CLOSE = 'The language model paraphrase-multilingual-MiniLM-L12-v2 runs on this computer and turns each paragraph into 384 numbers. '
+const HOW_CLOSE = 'The embedding model paraphrase-multilingual-MiniLM-L12-v2 runs on this computer and turns each paragraph into 384 numbers. '
   + 'Closeness is the cosine similarity between two paragraphs’ numbers, from 0 (unrelated) to 1 (same meaning). '
   + `Very similar means ${VERY_SIMILAR.toFixed(2)} or more, Similar ${SIMILAR.toFixed(2)} to ${VERY_SIMILAR.toFixed(2)}, and Loosely similar below ${SIMILAR.toFixed(2)}. `
   + 'For each paragraph, the five closest paragraphs from other people are shown.';

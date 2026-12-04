@@ -1,4 +1,4 @@
-// The background worker that holds the language model. The page sends it
+// The background worker that holds the embedding model. The page sends it
 // work and gets progress back; heavy work here never freezes the page.
 //
 // Messages in:   { type: 'load', base }      download and start the model
