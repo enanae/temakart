@@ -1,7 +1,9 @@
 // The page's side of the embedding model. The model itself runs in a
 // background worker (modelWorker.js), so the page keeps responding to
 // clicks, scrolling and the reload button while the model starts and reads.
-// The model is loaded once per visit and reused for the next file.
+// The model is loaded once per visit and reused for the next file, until
+// the person chooses the other model.
+import { MODELS, chosenModel, chooseModel } from './modelChoice.js';
 
 const WORKER_URL = 'model-worker.js';
 
@@ -36,10 +38,39 @@ export class ModelClient {
     this.readId = 0;
   }
 
-  // The app's own list of model files (a small file), fetched once.
+  // The chosen model's list of files (a small file), fetched once.
   modelFiles() {
-    this.manifest ??= fetch(new URL('model/manifest.json', document.baseURI)).then((r) => r.json());
+    this.manifest ??= fetch(new URL(this.choice().manifest, document.baseURI)).then((r) => r.json());
     return this.manifest;
+  }
+
+  // Every model people can choose, each with its list of files:
+  // [{ model, manifest }], for the start screen.
+  allModelFiles() {
+    this.allManifests ??= Promise.all(MODELS.map(async (m) => {
+      const manifest = await fetch(new URL(m.manifest, document.baseURI)).then((r) => r.json());
+      return { model: m, manifest };
+    }));
+    return this.allManifests;
+  }
+
+  // The model in use: the chosen one, fixed once it starts loading.
+  choice() {
+    this.using ??= chosenModel();
+    return this.using;
+  }
+
+  // Switches to another model: the running one is stopped and let go, and
+  // the new one is loaded the next time something is read.
+  switchTo(id) {
+    chooseModel(id);
+    if (chosenModel().id === this.using?.id) return;
+    this.stop();
+    this.worker?.terminate();
+    this.worker = null;
+    this.loading = null;
+    this.manifest = null;
+    this.using = null;
   }
 
   // The model's name, from that list.
@@ -53,7 +84,7 @@ export class ModelClient {
     this.handlers.bytes = ({ received, total }) => onProgress(received, total);
     this.handlers.starting = () => onStarting();
     if (!this.loading) {
-      const start = () => this.request({ type: 'load', base: document.baseURI }, 'ready');
+      const start = () => this.request({ type: 'load', base: document.baseURI, manifest: this.choice().manifest }, 'ready');
       // A worker that fails to start once (seen right after a new version
       // went live) gets one fresh try before the person is told.
       this.loading = start().catch((error) => { if (error instanceof WorkerCrashed) return start(); throw error; });

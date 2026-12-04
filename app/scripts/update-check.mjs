@@ -147,6 +147,23 @@ try {
   await page.goto(home);
   await page.waitForSelector('[data-open]:not([hidden])', { timeout: 5000 });
   check(await page.locator('[data-no-copy]').isHidden(), 'after a quick Read, the copy is kept and Open again is back');
+
+  // People choose the language model. The light one is downloaded, read
+  // with, kept instead of the full one, and listed by name and size.
+  await page.goto(home);
+  await page.check('input[name="model"][value="latin"]');
+  const lightParts = [];
+  page.on('request', (r) => { if (/\/model\/latin\d+-\d+\.wasm$/.test(r.url())) lightParts.push(r.url()); });
+  await page.click('#tryTest');
+  await page.waitForSelector('#go');
+  await page.click('#go');
+  await page.waitForSelector('.cards .card', { timeout: 300000 });
+  check(lightParts.length > 0, `the light model is downloaded when chosen (${lightParts.length} parts)`);
+  await page.goto(home);
+  await page.waitForSelector('#modelLine:not([hidden])', { timeout: 5000 });
+  const modelLine = await page.textContent('#modelLine');
+  check(/light model/.test(modelLine) && /80 MB/.test(modelLine), `only the light model is kept now (${modelLine.replace(/\s+/g, ' ').trim()})`);
+  check(await page.isChecked('input[name="model"][value="latin"]'), 'the choice is remembered');
 } finally {
   await browser.close();
   server.close();

@@ -75,11 +75,12 @@ async function fetchAll(base, manifest, entries, onBytes) {
   return pieces;
 }
 
+// manifestPath: which model to load (see modelChoice.js), relative to base.
 // onProgress(receivedBytes, totalBytes) while the model downloads, then
 // onStarting() once the files are here and the runtime starts the model.
 // Returns { extractor, bytes }.
-export async function loadModel(base, onProgress = () => {}, onStarting = () => {}) {
-  const manifest = await (await fetch(new URL('model/manifest.json', base))).json();
+export async function loadModel(base, manifestPath, onProgress = () => {}, onStarting = () => {}) {
+  const manifest = await (await fetch(new URL(manifestPath, base))).json();
   const entries = { ...manifest.files, runtime: manifest.runtime };
   const total = Object.values(entries).reduce((sum, e) => sum + e.bytes, 0);
   let received = 0;

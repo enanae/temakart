@@ -42,7 +42,7 @@ function showStart() {
   opened++;
   model.stop(); // no need to keep the processor busy for a file left behind
   atTop();
-  renderStartScreen(screen, { onFile: showFile, manifest: model.modelFiles() });
+  renderStartScreen(screen, { onFile: showFile, models: model.allModelFiles(), onChooseModel: (id) => model.switchTo(id) });
 }
 
 // A table made for people (a cross-tab) is unfolded on its own screen; any

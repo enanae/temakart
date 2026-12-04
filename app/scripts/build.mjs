@@ -17,6 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
 import * as XLSX from 'xlsx';
+import { trimToLatin } from './trimVocabulary.mjs';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(APP, 'dist');
@@ -56,9 +57,8 @@ function copy(from, to) {
   fs.copyFileSync(from, to);
 }
 
-// Writes file in parts named <prefix>-0.wasm, -1.wasm ... and returns the manifest entry.
-function splitInto(file, prefix) {
-  const bytes = fs.readFileSync(file);
+// Writes bytes in parts named <prefix>-0.wasm, -1.wasm ... and returns the manifest entry.
+function splitInto(bytes, prefix) {
   const parts = [];
   for (let start = 0, n = 0; start < bytes.length; start += PART_BYTES, n++) {
     const name = `${prefix}-${n}.wasm`;
@@ -70,14 +70,32 @@ function splitInto(file, prefix) {
   return { parts, bytes: bytes.length, sha256 };
 }
 
+// The two models people can choose between (Ane, 2026-12-04: a user
+// decision). The light one knows only the word pieces written in Latin
+// letters: the same results for such text, much less memory and download.
+const MODEL_VARIANTS = [
+  { manifest: 'model/manifest.json', prefix: 'model/file', modelId: MODEL_ID, files: (f) => f },
+  { manifest: 'model/manifest-latin.json', prefix: 'model/latin', modelId: `${MODEL_ID}-latin`, files: latinFiles },
+];
+
+function latinFiles(files) {
+  const trimmed = trimToLatin({ tokenizer: files['tokenizer.json'], model: files['onnx/model_quantized.onnx'] });
+  const config = { ...JSON.parse(files['config.json']), vocab_size: trimmed.kept };
+  return { ...files, 'config.json': Buffer.from(JSON.stringify(config, null, 2)), 'tokenizer.json': trimmed.tokenizer, 'onnx/model_quantized.onnx': trimmed.model };
+}
+
 function buildModel() {
   if (!fs.existsSync(MODEL_DIR)) throw new Error('Model missing. Run: npm run fetch-model');
   fs.mkdirSync(path.join(DIST, 'model/ort'), { recursive: true });
-  const files = Object.fromEntries(MODEL_FILES.map((file, i) => [file, splitInto(path.join(MODEL_DIR, file), `model/file${i}`)]));
-  const runtime = splitInto(path.join(ORT_DIR, ORT_BINARY), 'model/runtime');
+  const original = Object.fromEntries(MODEL_FILES.map((file) => [file, fs.readFileSync(path.join(MODEL_DIR, file))]));
+  const runtime = { ...splitInto(fs.readFileSync(path.join(ORT_DIR, ORT_BINARY)), 'model/runtime'), loader: `model/ort/${ORT_LOADER}` };
   copy(path.join(ORT_DIR, ORT_LOADER), path.join(DIST, 'model/ort', ORT_LOADER));
-  const manifest = { modelId: MODEL_ID, files, runtime: { ...runtime, loader: `model/ort/${ORT_LOADER}` } };
-  fs.writeFileSync(path.join(DIST, 'model/manifest.json'), JSON.stringify(manifest, null, 2));
+  for (const variant of MODEL_VARIANTS) {
+    const contents = variant.files(original);
+    const files = Object.fromEntries(MODEL_FILES.map((file, i) => [file, splitInto(contents[file], `${variant.prefix}${i}`)]));
+    const manifest = { modelId: variant.modelId, files, runtime };
+    fs.writeFileSync(path.join(DIST, variant.manifest), JSON.stringify(manifest, null, 2));
+  }
 }
 
 // The made-up interviews ship as CSV (the answers sheet only), because

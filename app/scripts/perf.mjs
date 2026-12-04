@@ -14,6 +14,7 @@
 //   MODEL_ONLY=1 node scripts/perf.mjs   stop once the model has started
 //                                        (memory peaks there; takes seconds)
 //   TIMELINE=1 node scripts/perf.mjs     also print memory every half second
+//   MODEL=latin node scripts/perf.mjs    the light model instead of the full one
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -78,6 +79,8 @@ const home = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 await page.addInitScript(installFreezeProbe, PROBE_EVERY_MS);
+// MODEL=latin: measure the light model (see src/embed/modelChoice.js).
+if (process.env.MODEL) await page.addInitScript((id) => localStorage.setItem('temakart-model', id), process.env.MODEL);
 page.on('pageerror', (e) => console.error('page error:', e.message));
 
 let peakMb = 0;

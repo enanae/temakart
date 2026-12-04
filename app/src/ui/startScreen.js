@@ -2,14 +2,16 @@
 import { $ } from './dom.js';
 import { savedWork } from '../core/session.js';
 import { keptHtml, wireKept } from './keptData.js';
+import { modelChoiceHtml, wireModelChoice } from './modelChoiceView.js';
 
 const TEST_FILE = 'test-data/test-interviews.csv';
 const TEST_NAME = '200 made-up student interviews (test data)';
 const TABLE_FILE = 'test-data/survey-table.xlsx';
 const TABLE_NAME = 'Made-up survey table (test data)';
 
-// manifest: a promise of the model's file list, to show whether it is kept.
-export function renderStartScreen(container, { onFile, manifest }, { confirming = null, confirmingAll = false, removed = '' } = {}) {
+// models: a promise of every model's file list, to show sizes and which is
+// kept. onChooseModel(id): the person picked another embedding model.
+export function renderStartScreen(container, { onFile, models, onChooseModel }, { confirming = null, confirmingAll = false, removed = '' } = {}) {
   const saved = savedWork();
   const testSaved = saved.some((s) => s.fileName === TEST_NAME);
   const tableSaved = saved.some((s) => s.fileName === TABLE_NAME);
@@ -29,10 +31,12 @@ export function renderStartScreen(container, { onFile, manifest }, { confirming 
       <button class="btn go" id="tryTable">${tableSaved ? 'Carry on with the made-up survey table' : 'Try it with a made-up survey table'}</button>
     </div>
     <p class="small" id="startError" role="alert"></p>
+    ${modelChoiceHtml()}
   </section>`;
 
-  const again = (state) => renderStartScreen(container, { onFile, manifest }, state);
-  wireKept(container, saved, { again, onFile, manifest });
+  const again = (state) => renderStartScreen(container, { onFile, models, onChooseModel }, state);
+  wireKept(container, saved, { again, onFile, models });
+  wireModelChoice(container, { models, onChoose: onChooseModel });
 
   const open = async (getBuffer, name) => {
     try {
