@@ -5,6 +5,7 @@
 import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { lookedAt, disagreements, agreementOf } from '../../core/coders.js';
+import { shownHtml } from '../shownText.js';
 
 const coding = (ws) => ws.routeNav.nameOf(['readCode'], 'the coding step');
 const codebook = (ws) => ws.routeNav.nameOf(['codeCards'], 'the Codebook step');
@@ -94,7 +95,7 @@ function walker(ws, rows) {
     </div>
     ${newField}
     <div class="walkAnswer"><p class="small">${answer ? `${esc(ws.studentName(i))}${answer.question ? ` · ${esc(ws.corpus.questionName(answer.question))}` : ''}` : esc(row.id)}</p>
-      <p class="t">${answer ? esc(answer.text) : 'This answer is not in the file you have open.'}</p></div>
+      <p class="t">${answer ? shownHtml(ws.project, answer) : 'This answer is not in the file you have open.'}</p></div>
     <div class="walkCols">
       <div><h4>You</h4>${chips(ws, [...row.shared, ...row.onlyMine], row.shared, (c) => ws.project.codeCards.of(c))}</div>
       <div><h4>${esc(partnerName(ws))}</h4>${chips(ws, [...row.shared, ...row.onlyTheirs], row.shared, theirCard)}</div>
