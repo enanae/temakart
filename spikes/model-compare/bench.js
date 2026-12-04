@@ -16,19 +16,30 @@ const BATCH_SIZE = 16;
 const MAX_TOKENS = 512;
 const KINDS = ['paragraph', 'answer', 'sentence'];
 
+// Lets the page breathe between batches, so it can answer while the bench
+// runs. A message channel is used instead of setTimeout, because browsers
+// slow timers down in hidden tabs and that would distort the timings.
+const breathe = () => new Promise((resolve) => {
+  const channel = new MessageChannel();
+  channel.port1.onmessage = () => resolve();
+  channel.port2.postMessage(null);
+});
+
 // --- Memory: WebAssembly heaps plus the JavaScript heap -------------------
 const memories = new Set();
 function watchWebAssembly() {
   if (WebAssembly.__benchWatched) return;
   WebAssembly.__benchWatched = true;
-  const remember = (instance) => {
-    Object.values(instance.exports).forEach((e) => { if (e instanceof WebAssembly.Memory) memories.add(e); });
+  const keepMemories = (values) => values.forEach((e) => { if (e instanceof WebAssembly.Memory) memories.add(e); });
+  const remember = (instance, imports) => {
+    if (instance?.exports) keepMemories(Object.values(instance.exports));
+    Object.values(imports ?? {}).forEach((module) => keepMemories(Object.values(module ?? {})));
   };
   for (const name of ['instantiate', 'instantiateStreaming']) {
     const original = WebAssembly[name];
     WebAssembly[name] = function watched(...args) {
       return original.apply(WebAssembly, args).then((result) => {
-        remember(result.instance ?? result);
+        remember(result.instance ?? result, args[1]);
         return result;
       });
     };
@@ -95,6 +106,7 @@ async function embed(model, texts, onBatch) {
     pool(output, inputs.attention_mask, model.pooling).forEach((v, k) => { vectors[batch[k]] = normalise(v); });
     Object.values(output).forEach((t) => t.dispose?.());
     sampleMemory();
+    await breathe();
     onBatch(Math.min(start + BATCH_SIZE, order.length), order.length);
   }
   return { vectors, tokens };
@@ -150,7 +162,7 @@ async function runBench({ model: key, dataUrl, transformersUrl, kinds = KINDS, l
       const { vectors, tokens } = await embed(model, units.texts, (done, total) => { state.step = `embedding ${kind} ${done}/${total}`; });
       const embedMs = performance.now() - started;
       state.step = `scoring ${kind}`;
-      await new Promise((r) => setTimeout(r, 0));
+      await breathe();
       result.kinds[kind] = { embedMs, tokens, unitsPerSecond: units.texts.length / (embedMs / 1000),
         ...scoreKind(units, vectors, data.queries, queryVectors, data.themeCodes) };
     }
