@@ -112,7 +112,8 @@ const isoDay = (time) => new Date(time).toISOString().slice(0, 10);
 // or vectors. A memo that quotes an answer is left out unless
 // withQuoting, and the About sheet says which.
 // answers: [{ id, text }], only to find memos that quote them.
-export function codebookFileSheets(project, { fingerprint, answers, withQuoting = false, at = Date.now() }) {
+// deid: from deidSheet (sharedDeid.js), or null.
+export function codebookFileSheets(project, { fingerprint, answers, withQuoting = false, at = Date.now(), deid = null }) {
   const codes = project.codeNames();
   const { plain, quoting } = codeMemos(project, answers);
   const memos = withQuoting ? [...plain, ...quoting].sort((a, b) => a.at - b.at) : plain;
@@ -124,6 +125,7 @@ export function codebookFileSheets(project, { fingerprint, answers, withQuoting 
     ['What it holds', `${codes.length} ${codes.length === 1 ? 'code' : 'codes'} with their definitions and coding rules, the answer id of each example, the method settings, and ${memos.length} ${memos.length === 1 ? 'memo' : 'memos'} on codes.`],
     ['What it never holds', 'Interview text, which answers have which codes (your coding), or the computer’s readings of the answers.'],
     ['Memos that quote an answer', quotingLine],
+    ['De-identification', deidLine(deid)],
     ['Examples', 'An example is named by its answer id (the cell or row in the interview file), so your partner sees the answer in their own copy of the file.'],
     [KEY.fingerprint, fingerprint],
     ['About the fingerprint', 'A short code made from the interview file, so your partner’s app can check that you both have the same file. The text cannot be read back from it.'],
@@ -134,8 +136,16 @@ export function codebookFileSheets(project, { fingerprint, answers, withQuoting 
     [KEY.format, FORMAT],
   ];
   const sheets = [codebookSheet(project), { name: ABOUT_SHEET, rows: [['About', ''], ...about] }];
+  if (deid?.sheet) sheets.push(deid.sheet);
   if (memos.length) sheets.push({ name: MEMO_SHEET, rows: [['Code', 'Date', 'Memo'], ...memos.map((m) => [m.about.ref, isoDay(m.at), m.text])] });
   return sheets;
+}
+
+function deidLine(deid) {
+  const count = deid?.sheet ? deid.sheet.rows.length - 1 : 0;
+  const decided = count ? `${count} de-identification ${count === 1 ? 'decision' : 'decisions'}, each word named only by a fingerprint that needs the interview file to match, so no word from the answers is in this file.` : 'No de-identification decisions.';
+  const own = deid?.ownLeftOut ? ` ${deid.ownLeftOut} ${deid.ownLeftOut === 1 ? 'word or phrase' : 'words or phrases'} typed in by the person who made the file could not go in without the words themselves; they tell their partner which.` : '';
+  return decided + own;
 }
 
 // The Codebook sheet: one row per code with its card. Examples are answer

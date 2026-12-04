@@ -14,11 +14,20 @@ export const normalText = (text) => String(text ?? '').normalize('NFC').replace(
 export const ANSWER_DIGITS = 8;
 export const FILE_DIGITS = 16;
 
-// answers: [{ id, text }]. Resolves to { file, byAnswer: { id: fingerprint } }.
+// answers: [{ id, text }]. Resolves to { file, byAnswer: { id: fingerprint },
+// secret }.
 export async function answerFingerprints(answers) {
   const byAnswer = {};
   for (const { id, text } of answers) byAnswer[id] = toHex(await sha256(`${id}\u0000${normalText(text)}`), ANSWER_DIGITS);
-  return { file: await fileFingerprint(byAnswer), byAnswer };
+  return { file: await fileFingerprint(byAnswer), byAnswer, secret: await secretOf(answers) };
+}
+
+// A key made from the whole text of the file, which no file the app saves
+// holds or can rebuild: only someone with the interview file can make it.
+// Used to name de-identified words in a shared file (sharedDeid.js).
+async function secretOf(answers) {
+  const all = [...answers].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).map(({ id, text }) => `${id}\u0000${normalText(text)}`).join('\n');
+  return toHex(await sha256(`temakart secret\u0000${all}`), 64);
 }
 
 // The file's fingerprint from the answers' fingerprints, in id order.

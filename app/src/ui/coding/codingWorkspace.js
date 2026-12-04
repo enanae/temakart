@@ -38,6 +38,8 @@ import { writeSheets } from '../../file/workbook.js';
 import { answerFingerprints } from '../../core/fingerprint.js';
 import { methodById, kindOf } from '../../core/methods.js';
 import { saveFile, datedName } from '../saveFile.js';
+import { deidSheet, readDeidSheet, applySharedDeid } from '../../core/sharedDeid.js';
+import { projectTexts } from '../../core/deidentify.js';
 
 const TABS = [
   ['code', 'Read and code', renderReadCodeTab],
@@ -396,9 +398,12 @@ export class CodingWorkspace {
   // which method.
   async bringInCodebook(fileName, buffer) {
     try {
-      const book = readCodebook(readSheets(buffer));
+      const sheets = readSheets(buffer);
+      const book = readCodebook(sheets);
       const report = this.project.bringInCodebook({ ...book, fileName }, (row) => this.exampleOf(row));
       this.bookReport = { ...report, fileName };
+      const shared = readDeidSheet(sheets);
+      if (shared) this.bookReport.deid = await this.bringInDeid(shared, fileName);
       if (book.about) {
         const { file } = await this.fingerprints();
         this.bookReport.otherFile = Boolean(book.about.fingerprint) && book.about.fingerprint !== file;
@@ -415,16 +420,28 @@ export class CodingWorkspace {
     this.changed();
   }
 
+  // B2 decisions from a codebook file, matched by fingerprint.
+  async bringInDeid(shared, fileName) {
+    const { secret } = await this.fingerprints();
+    const result = await applySharedDeid(this.project.deid, shared, projectTexts(this.project, this.corpus.units), secret);
+    if (result.applied || result.kept) this.project.history.add(`De-identification: brought in ${result.applied} ${result.applied === 1 ? 'decision' : 'decisions'} from “${fileName}”${result.kept ? `; kept your own for ${result.kept}` : ''}`, { about: 'deidentify' });
+    return result;
+  }
+
   // F1: what the codebook file would hold, for the Share panel.
   shareSummary() {
     const { plain, quoting } = codeMemos(this.project, this.answers);
-    return { codes: this.project.codeNames().length, memos: plain.length + (this.shareQuoting ? quoting.length : 0), quoting: quoting.length };
+    const { deid } = this.project;
+    const own = new Set(deid.own.map((w) => w.trim().toLocaleLowerCase('nb')));
+    const ownDecided = [...Object.keys(deid.replaced), ...Object.keys(deid.notIdentifying)].filter((key) => own.has(key)).length;
+    return { codes: this.project.codeNames().length, memos: plain.length + (this.shareQuoting ? quoting.length : 0), quoting: quoting.length, ownDecided };
   }
 
   async shareCodebook() {
-    const { file } = await this.fingerprints();
+    const { file, secret } = await this.fingerprints();
     const withQuoting = Boolean(this.shareQuoting);
-    const sheets = codebookFileSheets(this.project, { fingerprint: file, answers: this.answers, withQuoting });
+    const deid = await deidSheet(this.project.deid, secret);
+    const sheets = codebookFileSheets(this.project, { fingerprint: file, answers: this.answers, withQuoting, deid });
     const name = datedName('codebook');
     saveFile(name, writeSheets(sheets));
     const { codes, memos } = this.shareSummary();
