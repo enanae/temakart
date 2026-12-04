@@ -8,6 +8,7 @@
 // Every change re-draws the tab, so the workspace puts focus back on the
 // control that had it and tells screen readers what happened.
 import { $ } from '../dom.js';
+import { plural } from '../plural.js';
 import { HELP } from '../../core/project.js';
 import { SCREENS } from '../../core/route.js';
 import { RouteNav, renderLaterStep, renderPreconceptionsStep } from '../routeBar.js';
@@ -26,6 +27,8 @@ import { renderCodebookTab } from './codebookTab.js';
 import { renderCategoriesTab } from './categoriesTab.js';
 import { renderChallengeTab } from './challengeTab.js';
 import { renderCompareTab } from './compareTab.js';
+import { renderCodersTab } from './codersTab.js';
+import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding } from '../../core/coders.js';
 import { closeButNotCoded, codedButUnlike, closestOtherCode, pickAnswers, groupSameText } from '../../core/challenge.js';
 import { SharedWords } from '../../core/sharedWords.js';
 import { aboutOf, wireMemoBlocks } from '../memoBlock.js';
@@ -43,6 +46,7 @@ const TABS = [
   ['challenge', 'Negative cases', renderChallengeTab],
   ['compare', 'Compare groups', renderCompareTab],
   ['saturation', 'Saturation', renderSaturationTab],
+  ['coders', 'Intercoder reliability', renderCodersTab],
 ];
 const SIMILAR_SHOWN = 5;
 
@@ -430,6 +434,61 @@ export class CodingWorkspace {
     this.focusNext('reportClose');
     this.changed();
     this.say(`Saved ${name} to your downloads.`);
+  }
+
+  // ---- epic F: two coders ----
+
+  setCoderName(name) {
+    this.project.coders.me = name.trim();
+    this.save();
+  }
+
+  async saveCodingFile() {
+    const fingerprints = await this.fingerprints();
+    const sheets = codingFileSheets(this.project, { fingerprints, coder: this.project.coders.me });
+    const answers = sheets[0].rows.length > 1 ? new Set(sheets[0].rows.slice(1).map(([id]) => id)).size : 0;
+    const name = datedName(`coding-${this.project.coders.me || 'mine'}`.replace(/[^\p{L}\p{N}-]+/gu, '-'));
+    saveFile(name, writeSheets(sheets));
+    this.project.history.add(`Saved my coding file for the second coder: ${answers} ${answers === 1 ? 'answer' : 'answers'} looked at`);
+    this.codersReport = { saved: name };
+    this.focusNext('codersClose');
+    this.changed();
+    this.say(`Saved ${name} to your downloads.`);
+  }
+
+  // Reads a coding file; returns it, or null after showing what went wrong.
+  async readCodingFileFrom(fileName, buffer) {
+    try {
+      const file = readCodingFile(readSheets(buffer));
+      const check = sameInterviewFile(await this.fingerprints(), file);
+      if (!check.same) {
+        const differ = check.onlyTheirs + check.changed;
+        this.codersReport = { error: `“${fileName}” was made with a different interview file, or another version of it: ${plural(differ, 'answer')} ${differ === 1 ? 'differs' : 'differ'}. Open the same interview file as the coder who made it, then try again.` };
+        return null;
+      }
+      return file;
+    } catch (error) {
+      this.codersReport = { error: error.message };
+      return null;
+    }
+  }
+
+  // F2: on a computer that did not keep the work.
+  async bringBackOwnCoding(fileName, buffer) {
+    const file = await this.readCodingFileFrom(fileName, buffer);
+    if (file) {
+      const { answers, codes } = restoreOwnCoding(this.project, file, fileName, (row) => this.exampleOf(row));
+      if (file.coder && !this.project.coders.me) this.project.coders.me = file.coder;
+      this.codersReport = { restored: { fileName, answers, codes } };
+    }
+    this.focusNext('codersClose');
+    this.changed();
+  }
+
+  closeCodersReport() {
+    this.codersReport = null;
+    this.focusNext('saveCoding');
+    this.render();
   }
 
   closeBookReport() {

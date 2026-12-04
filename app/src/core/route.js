@@ -25,6 +25,7 @@ const HOMES = {
   negativeCases: { screen: SCREENS.CODING, tab: 'challenge' },
   compare: { screen: SCREENS.CODING, tab: 'compare' },
   newCodesCurve: { screen: SCREENS.CODING, tab: 'saturation' },
+  intercoder: { screen: SCREENS.CODING, tab: 'coders' }, // epic F
   growTheme: { screen: SCREENS.READING, tab: 'grow' },
   outliers: { screen: SCREENS.READING, tab: 'unusual' },
   // Paragraphs with the similar ones beside them, while the computer helps
