@@ -1,0 +1,122 @@
+// Epic B: de-identification. Finds words in the answers, and in the
+// person's own text, that may identify a student, and says why each was
+// found. Everything runs here, on the person's computer; the word lists
+// ship with the app and nothing is sent anywhere.
+//
+// The result is pseudonymised, never anonymised: the original file and the
+// browser's copy keep the real words. The rules can miss things, such as
+// "the only Sámi student in my class", which is why the person can add
+// their own words.
+
+// Common Norwegian first names (Statistics Norway's most used names, plus
+// some older ones). Only matched with a capital letter, since some are also
+// ordinary words ("per", "rune").
+const FIRST_NAMES = `Aleksander Alexander Alf Alfred Ali Amalie Amanda Andrea Andreas Anders Anette Anita Anja Ann Anna Anne Arne Asbjørn Astrid Atle Audun
+Bente Berit Birgit Bjørn Bodil Brage Camilla Caroline Cecilie Christian Daniel Dag David Ebba Edvard Eilif Einar Eirik Elias Elin Elisabeth Ella Ellen Emil Emilie Emma Erik Erling Espen Eva Even
+Filip Frida Fredrik Geir Gro Gunnar Gunn Guro Halvard Hanna Hanne Hans Harald Hedda Heidi Helene Helga Helge Henrik Hilde Hogne Ida Inga Inger Ingrid Ingvild Isak Ivar
+Jakob Jan Jens Jo Johannes Johanne John Jon Jonas Jonas Jørgen Julie Kai Kari Karin Karl Karoline Kasper Katrine Kirsti Kjell Knut Kristian Kristin Kristine
+Lars Leah Leif Lene Linn Linnea Liv Lotte Lucas Lukas Magne Magnus Maja Marit Markus Martin Martine Mathias Mats Mia Mohammed Mona Morten Nils Nina Nora Odd Oda Olav Ole Oliver Oskar
+Pål Per Petter Ragnhild Randi Rune Sander Sara Sarah Selma Sigrid Silje Simen Sindre Siri Sofie Solveig Stian Stine Svein Synne Sølvi Tarjei Terje Thea Theo Thomas Tiril Tobias Tone Tor Tore Torunn Trine Trond Tuva
+Ulrik Vegard Vilde Vilja William Øystein Åse Åsmund`.split(/\s+/);
+
+// Places, universities and colleges a student could be traced through.
+const PLACES = `Oslo Bergen Trondheim Stavanger Tromsø Kristiansand Drammen Bodø Ålesund Lillehammer Hamar Gjøvik Molde Kongsberg Halden Volda Harstad Narvik Alta
+Kautokeino Karasjok Levanger Steinkjer Fredrikstad Sarpsborg Tønsberg Sandefjord Larvik Porsgrunn Skien Arendal Grimstad Haugesund Førde Sogndal Elverum Rena
+Bærum Asker Sandnes Moss Horten Hønefoss Kongsvinger Hammerfest Vadsø Kirkenes Svalbard Longyearbyen Finnmark Nordland Troms Vestland Rogaland Agder Innlandet Viken Trøndelag`.split(/\s+/);
+
+const INSTITUTIONS = `UiO UiB UiT UiS UiA NTNU NMBU OsloMet USN HVL HiØ HiMolde HINN NHH BI MF VID NIH NMH AHO KHiO Nord`.split(/\s+/);
+
+// A course code: letters then three or four digits, such as EXPHIL1000 or
+// SOS1001.
+const COURSE_CODE = /^[A-ZÆØÅ]{2,8}-?\d{3,4}[A-Z]?$/;
+
+export const KINDS = Object.freeze({ PERSON: 'person', PLACE: 'place', COURSE: 'course', DETAIL: 'detail' });
+
+export const REASONS = Object.freeze({
+  name: 'on the list of first names',
+  place: 'on the list of places',
+  institution: 'on the list of universities and colleges',
+  course: 'looks like a course code',
+  capital: 'a capital letter in the middle of a sentence',
+  own: 'added by you',
+});
+
+// The versions of the lists, for the audit trail (B4).
+export const LIST_VERSION = '2026-12-04';
+
+const lower = (word) => word.toLocaleLowerCase('nb');
+const NAME_SET = new Set(FIRST_NAMES.map(lower));
+const PLACE_SET = new Set(PLACES.map(lower));
+const INSTITUTION_SET = new Set(INSTITUTIONS.map(lower));
+
+const WORD = /[\p{L}\p{N}][\p{L}\p{N}-]*/gu;
+const SENTENCE_END = /[.!?:;\n«"“(]\s*$/;
+
+// The key a word is decided by: the same word in any case is one word.
+export const keyOf = (word) => lower(word.trim());
+
+// Why one word was found, or [] when nothing points to it. atStart: the
+// word starts a sentence, where a capital letter says nothing.
+export function reasonsFor(word, atStart) {
+  const key = lower(word);
+  const capital = /^\p{Lu}/u.test(word);
+  const reasons = [];
+  if (capital && NAME_SET.has(key)) reasons.push('name');
+  if (PLACE_SET.has(key)) reasons.push('place');
+  if (INSTITUTION_SET.has(key)) reasons.push('institution');
+  if (COURSE_CODE.test(word)) reasons.push('course');
+  if (capital && !atStart && !reasons.length && word.length > 1) reasons.push('capital');
+  return reasons;
+}
+
+export function kindFor(reasons) {
+  if (reasons.includes('name')) return KINDS.PERSON;
+  if (reasons.includes('place') || reasons.includes('institution')) return KINDS.PLACE;
+  if (reasons.includes('course')) return KINDS.COURSE;
+  return KINDS.DETAIL;
+}
+
+// Every word in one text that a rule finds: [{ word, start, reasons }].
+export function wordsIn(text) {
+  const found = [];
+  for (const match of text.matchAll(WORD)) {
+    const atStart = match.index === 0 || SENTENCE_END.test(text.slice(0, match.index));
+    const reasons = reasonsFor(match[0], atStart);
+    if (reasons.length) found.push({ word: match[0], start: match.index, reasons });
+  }
+  return found;
+}
+
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Where a word or phrase the person added appears in one text.
+export function phraseIn(text, phrase) {
+  const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(phrase.trim())}(?![\\p{L}\\p{N}])`, 'giu');
+  return [...text.matchAll(pattern)].map((m) => ({ word: m[0], start: m.index }));
+}
+
+// texts: [{ text, personId (null for the person's own text), where }].
+// own: words and phrases the person added. Returns one row per word, most
+// used first: { key, word, reasons, kind, uses, students, places: [{ i,
+// start, length }] }, where i indexes texts.
+export function findWords(texts, own = []) {
+  const rows = new Map();
+  const note = (key, word, reasons, i, start) => {
+    let row = rows.get(key);
+    if (!row) {
+      row = { key, word, reasons: [], uses: 0, people: new Set(), places: [] };
+      rows.set(key, row);
+    }
+    for (const reason of reasons) if (!row.reasons.includes(reason)) row.reasons.push(reason);
+    row.uses += 1;
+    if (texts[i].personId !== null) row.people.add(texts[i].personId);
+    row.places.push({ i, start, length: word.length });
+  };
+  texts.forEach(({ text }, i) => {
+    for (const { word, start, reasons } of wordsIn(text)) note(keyOf(word), word, reasons, i, start);
+    for (const phrase of own) for (const { word, start } of phraseIn(text, phrase)) note(keyOf(phrase), phrase.trim(), ['own'], i, start);
+  });
+  return [...rows.values()]
+    .map(({ people, ...row }) => ({ ...row, kind: kindFor(row.reasons), students: people.size }))
+    .sort((a, b) => b.uses - a.uses || a.key.localeCompare(b.key, 'nb'));
+}
