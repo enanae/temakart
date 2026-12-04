@@ -33,18 +33,32 @@ export function shownHtml(project, item, decorate = esc) {
   return `<span class="deidText">${html}</span>`;
 }
 
-// Works out which words are still to check, before the workspace draws.
-// The rules run over every answer, so their result is kept until the
-// person's own words change.
+// Works out which words are still to check, before the workspace draws:
+// for the marks while reading, and for the line that points to De-identify
+// while words are left. The rules run over every answer, so their result
+// is kept until the person's own words change.
 const found = new WeakMap();
 export function refreshWordsToCheck(ws) {
   const { deid } = ws.project;
-  if (!deid.showToCheck) { deid.toCheck = null; return; }
   const own = deid.own.join('\n');
   let kept = found.get(ws);
   if (!kept || kept.own !== own) {
     kept = { own, rows: findWords(projectTexts(ws.project, ws.corpus.units), deid.own) };
     found.set(ws, kept);
   }
-  deid.toCheck = new Set(kept.rows.filter((r) => !deid.isChecked(r.key)).map((r) => r.key));
+  const left = kept.rows.filter((r) => !deid.isChecked(r.key)).map((r) => r.key);
+  deid.toCheck = deid.showToCheck ? new Set(left) : null;
+  drawReminder(ws, left.length);
+}
+
+// "3 words to check in step 1, De-identify", on every other step.
+function drawReminder(ws, left) {
+  const line = ws.container.querySelector('#deidReminder');
+  const step = ws.routeNav.steps.findIndex((s) => s.tool === 'deidentify');
+  if (!line) return;
+  line.hidden = !left || step < 0 || ws.tab === 'deidentify';
+  if (line.hidden) return;
+  line.innerHTML = `${left} ${left === 1 ? 'word' : 'words'} to check in step ${step + 1}, De-identify
+    <button class="btn small go" id="deidGo" data-focus="deidGo">Go to De-identify</button>`;
+  line.querySelector('#deidGo').onclick = () => ws.routeNav.open(step, ws);
 }

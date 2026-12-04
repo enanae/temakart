@@ -356,13 +356,45 @@ def weighted(rng, weights):
 
 # ---------------------------------------------------------------------------
 
+# Made-up details that could identify a student, for testing
+# de-identification: first names, places, institutions, course codes and
+# one indirect detail no rule can find. They are planted afterwards, with
+# their own random numbers, so the rest of the data stays as it was.
+IDENTIFIERS = [
+    "Veilederen vår, Kari, hjalp oss mye.",
+    "Jeg jobbet mest med Henrik og Ingrid fra økonomi.",
+    "Emneansvarlig Per sa at vi kunne velge tema selv.",
+    "Vi tok SOS1001 sammen før prosjektet.",
+    "Det minnet meg om EXPHIL1000 første året.",
+    "Jeg flyttet hit fra Hammerfest for å studere.",
+    "Gruppa møttes på biblioteket i Volda.",
+    "Vi hadde et seminar sammen med folk fra NTNU.",
+    "En av oss pendlet fra Alta hver uke.",
+    "Siden jeg er den eneste samiske studenten i kullet, ble jeg spurt om mye.",
+    "Solveig i gruppa tok ansvar for rapporten.",
+    "Vi lånte et rom på UiT en gang.",
+]
+IDENTIFIER_SEED = SEED + 1
+IDENTIFIER_SHARE = 0.06
+
+
+def plant_identifiers(interviews, seed=IDENTIFIER_SEED):
+    rng = random.Random(seed)
+    for respondent, answers in interviews:
+        for answer in answers:
+            if answer.sentences and rng.random() < IDENTIFIER_SHARE:
+                text = convert(rng.choice(IDENTIFIERS), respondent.written_form)
+                answer.sentences.append(RenderedSentence(text, (), "neutral", ""))
+    return interviews
+
+
 def build(seed=SEED, count=INTERVIEW_COUNT):
     rng = random.Random(seed)
     interviews = []
     for number in range(1, count + 1):
         respondent = make_respondent(rng, number)
         interviews.append((respondent, AnswerComposer(rng, respondent).answers()))
-    return interviews
+    return plant_identifiers(interviews)
 
 
 def main(out_dir):
