@@ -112,10 +112,14 @@ async function embed(model, texts, onBatch) {
   return { vectors, tokens };
 }
 
-async function loadModel(transformers, config) {
+// remoteHost and wasmPaths are only for the speed check in the cloud
+// sandbox, which serves the same files from its own disk.
+async function loadModel(transformers, config, { remoteHost, wasmPaths } = {}) {
   const { AutoTokenizer, AutoModel, env } = transformers;
   env.allowLocalModels = false;
   env.backends.onnx.wasm.numThreads = 1;
+  if (remoteHost) env.remoteHost = remoteHost;
+  if (wasmPaths) env.backends.onnx.wasm.wasmPaths = wasmPaths;
   const options = { dtype: config.dtype, device: 'wasm' };
   if (config.modelFile) options.model_file_name = config.modelFile;
   if (config.externalData) options.use_external_data_format = true;
@@ -129,7 +133,7 @@ async function loadModel(transformers, config) {
   };
 }
 
-async function runBench({ model: key, dataUrl, transformersUrl, kinds = KINDS, loadOnly = false }) {
+async function runBench({ model: key, dataUrl, transformersUrl, kinds = KINDS, loadOnly = false, speedUnits = 0, remoteHost, wasmPaths }) {
   const state = window.__bench;
   const config = MODELS[key];
   if (!config) throw new Error(`Unknown model ${key}`);
@@ -140,7 +144,7 @@ async function runBench({ model: key, dataUrl, transformersUrl, kinds = KINDS, l
     const transformers = await import(transformersUrl);
     const baselineMB = { wasm: wasmMB(), js: jsHeapMB() };
     state.step = 'loading model';
-    const model = await loadModel(transformers, config);
+    const model = await loadModel(transformers, config, { remoteHost, wasmPaths });
     sampleMemory();
     const result = {
       model: key, label: config.label, repo: config.repo, dtype: config.dtype, downloadMB: config.downloadMB,
@@ -150,6 +154,16 @@ async function runBench({ model: key, dataUrl, transformersUrl, kinds = KINDS, l
       paneVisible: document.visibilityState,
     };
     if (loadOnly) return result;
+    if (speedUnits) {
+      // Speed only: the same first paragraphs for every model, no scoring.
+      const data = await (await fetch(dataUrl)).json();
+      const texts = data.kinds.paragraph.texts.slice(0, speedUnits);
+      const started = performance.now();
+      const { tokens } = await embed(model, texts, (done, total) => { state.step = `speed ${done}/${total}`; });
+      const embedMs = performance.now() - started;
+      return { ...result, speed: { units: texts.length, tokens, embedMs, unitsPerSecond: texts.length / (embedMs / 1000) },
+        paneVisibleAtEnd: document.visibilityState };
+    }
     state.step = 'loading data';
     const data = await (await fetch(dataUrl)).json();
     const queryVectors = (await embed({ ...model, prefix: config.queryPrefix ?? model.prefix },
