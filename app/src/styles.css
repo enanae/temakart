@@ -48,7 +48,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .foot .update{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;color:var(--ink);font-size:14px}
 
 /* controls */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn{min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:600;cursor:pointer;white-space:nowrap}
 /* One INTED colour per kind of effect, each with its own icon so colour is never the only sign.
    A plain white button backs out safely (Cancel, Keep it, Undo, Close). */
 .btn.go{background:var(--dblue);border-color:var(--dblue);color:#fff}
@@ -57,7 +57,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .btn.decide{background:var(--orange)}
 .btn.away{border:1.5px solid var(--red)}
 .btn.away.final{background:var(--redFill);border:1px solid var(--ink)}
-.btn:is(.go:not(.back),.make,.show,.decide,.away)::before{content:"";width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+.btn:is(.go:not(.back),.make,.show,.decide,.away)::before{content:"";display:inline-block;vertical-align:-3px;margin-right:6px;width:16px;height:16px;background:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
 .btn.go{--icon:var(--i-go)}.btn.make{--icon:var(--i-make)}.btn.show{--icon:var(--i-show)}.btn.decide{--icon:var(--i-decide)}.btn.away{--icon:var(--i-away)}
 .btn.away::before{background:var(--red)}
 .btn.away.final::before{background:var(--ink)}
@@ -422,7 +422,7 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .privacy{flex-wrap:wrap;justify-content:flex-end;gap:4px 10px}
   .wideOnly{display:none}
   .narrowOnly{display:inline}
-  .privacy .btn::before{display:none}
+  .privacy .btn.show::before{display:none}
   .privacy .how .narrowOnly{display:block}
   .privacy .how{text-align:left}
 }
