@@ -22,10 +22,12 @@ import { Workspace } from './ui/workspace.js';
 import { CodingWorkspace } from './ui/coding/codingWorkspace.js';
 import { renderMethodScreen } from './ui/methodScreen.js';
 import { mountVersion } from './ui/version.js';
+import { followScreen } from './ui/tabTitle.js';
 
 const watch = new NetworkWatch();
 const model = new ModelClient(watch);
 const screen = $('#screen');
+followScreen(screen);
 
 // Each new screen starts at its top, wherever the last one was scrolled to.
 const atTop = () => window.scrollTo(0, 0);
