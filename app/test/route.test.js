@@ -29,32 +29,33 @@ test('every built step of every method opens somewhere', () => {
 
 test('the route follows the kind’s own steps and ends with the report', () => {
   const steps = routeOf(withMethod('phen', 'marton'));
-  assert.equal(steps[0].label, 'Your preconceptions');
+  assert.equal(steps[0].label, 'De-identify');
+  assert.equal(steps[1].label, 'Your preconceptions');
   assert.equal(steps.at(-1).label, 'Report');
   assert.equal(steps.at(-1).home, null);
 });
 
 test('a project from before methods keeps the tabs it had', () => {
-  assert.deepEqual(routeOf(Project.fromJSON({ help: 'while' })).map((s) => s.label), ['Read', 'Grow a theme', 'Outliers']);
-  assert.deepEqual(routeOf(Project.fromJSON({ help: 'after' })).map((s) => s.home.screen), Array(5).fill(SCREENS.CODING));
+  assert.deepEqual(routeOf(Project.fromJSON({ help: 'while' })).map((s) => s.label), ['De-identify', 'Read', 'Grow a theme', 'Outliers']);
+  assert.deepEqual(routeOf(Project.fromJSON({ help: 'after' })).slice(1).map((s) => s.home.screen), Array(5).fill(SCREENS.CODING));
 });
 
 test('the start step is the saved one, else the first built one', () => {
   const steps = routeOf(withMethod('qca', 'eloKyngas'));
-  assert.equal(steps[0].home, null); // familiarisation is not built yet
-  assert.equal(startStep(steps, null), 1);
+  assert.equal(steps[1].home, null); // familiarisation is not built yet
+  assert.equal(startStep(steps, null), 2); // after De-identify, a page of its own
   assert.equal(startStep(steps, 3), 3);
-  assert.equal(startStep(steps, 40), 1);
-  assert.equal(startStep(routeOf(withMethod('phen', 'marton')), null), 1); // after Your preconceptions
+  assert.equal(startStep(steps, 40), 2);
+  assert.equal(startStep(routeOf(withMethod('phen', 'marton')), null), 2); // after De-identify and Your preconceptions
 });
 
 test('a tab change moves the route to a step that opens that tab', () => {
   const steps = routeOf(withMethod('qca', 'eloKyngas'));
-  // steps 2 and 3 both open Codes to categories: pressing 3 stays on 3
-  assert.equal(stepForTab(steps, 3, SCREENS.CODING, 'categories'), 3);
-  assert.equal(stepForTab(steps, 1, SCREENS.CODING, 'categories'), 2);
+  // steps 3 and 4 both open Codes to categories: pressing 4 stays on 4
+  assert.equal(stepForTab(steps, 4, SCREENS.CODING, 'categories'), 4);
+  assert.equal(stepForTab(steps, 2, SCREENS.CODING, 'categories'), 3);
   // a tab no step opens keeps the current step
-  assert.equal(stepForTab(steps, 1, SCREENS.CODING, 'challenge'), 1);
+  assert.equal(stepForTab(steps, 2, SCREENS.CODING, 'challenge'), 2);
 });
 
 test('a new method starts its route from the beginning', () => {

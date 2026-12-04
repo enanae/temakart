@@ -10,6 +10,7 @@
 // profiles are complete, but the app shows only built tools. note: one line
 // for the Method panel.
 export const TOOLS = Object.freeze([
+  { id: 'deidentify', note: 'Find names and other details that could identify a student. Always step 1.', name: 'De-identify', built: true },
   { id: 'preconceptions', note: 'Write what you expect before reading (bracketing).', name: 'Your preconceptions', built: true },
   { id: 'familiarisation', name: 'Familiarisation', built: false },
   { id: 'readCode', note: 'Read whole answers and code them in your own words.', name: 'Read and code', built: true },
@@ -231,6 +232,10 @@ const LOOPS = {
 };
 const NO_LOOP = Object.freeze({ type: LOOP.NONE });
 
+// On in every method's profile (epic B4): de-identification comes before
+// anything is shared, whatever the method.
+const ALWAYS_ON = ['deidentify'];
+
 const toolIds = new Set(TOOLS.map((t) => t.id));
 
 export const toolById = (id) => TOOLS.find((t) => t.id === id) ?? null;
@@ -249,6 +254,7 @@ export function presetFor(methodId, kindId = null) {
   const kind = kindOf(method, kindId);
   const profile = PROFILES[kind.profile ?? method.profile];
   const tools = Object.fromEntries(TOOLS.map(({ id }) => {
+    if (ALWAYS_ON.includes(id)) return [id, { state: TOOL_STATE.ON }];
     if (profile.off[id]) return [id, { state: TOOL_STATE.OFF, reason: profile.off[id] }];
     return [id, { state: profile.on.includes(id) ? TOOL_STATE.ON : TOOL_STATE.AWAY }];
   }));

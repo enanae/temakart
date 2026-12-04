@@ -10,6 +10,9 @@ import { CodingTimes } from './codingTimes.js';
 import { MemoBook } from './memos.js';
 import { presetFor, toolById, TOOL_STATE } from './methods.js';
 import { snapshotOf } from './rounds.js';
+import { Deidentification, REASONS, LIST_VERSION } from './deidentify.js';
+
+const DEID = Object.freeze({ about: 'deidentify' });
 
 // Entries of the method record in the audit trail (epic H6).
 const METHOD = Object.freeze({ about: 'method' });
@@ -30,12 +33,13 @@ function noteCodes(entries, answerIds, codes) {
 }
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
     this.step = step; // the route step last open, or null
     this.rounds = rounds; // epic H12: [{ n, at, note, saved }] for each round finished
+    this.deid = Deidentification.fromJSON(deid); // epic B: decisions on words that may identify a student
     this.loopEnded = loopEnded; // { at, round } once the person ended the loop
     this.expectation = expectation; // { text, at } or null
     this.history = ProjectHistory.fromJSON(history);
@@ -104,6 +108,29 @@ export class Project {
       .filter((tool) => base.tools[tool]?.state === TOOL_STATE.OFF && this.method.tools[tool] === undefined)
       .map((tool) => `${toolById(tool).name}: ${base.tools[tool].reason}`);
     this.history.add(`Added the steps of ${label}`, { ...METHOD, flag: against.length ? leftOut(against.join(' ')) : '' });
+  }
+
+  // Epic B: a word the person decided does not identify anyone. The trail
+  // gives the reason it was found, never the word itself.
+  markNotIdentifying(row) {
+    this.deid.notIdentifying = { ...this.deid.notIdentifying, [row.key]: true };
+    this.history.add(`De-identification: marked a word as not identifying (${row.reasons.map((r) => REASONS[r]).join('; ')}; ${row.uses} ${row.uses === 1 ? 'use' : 'uses'})`, DEID);
+  }
+
+  unmarkNotIdentifying(key) {
+    const { [key]: _gone, ...rest } = this.deid.notIdentifying;
+    this.deid.notIdentifying = rest;
+    this.history.add('De-identification: took back a “not identifying”', DEID);
+  }
+
+  // A word or phrase of the person's own to check. Throws for an empty one
+  // or one already listed.
+  addWordToCheck(text) {
+    const clean = text.trim();
+    if (!clean) throw new Error('Type a word or phrase first.');
+    if (this.deid.own.some((w) => w.toLocaleLowerCase('nb') === clean.toLocaleLowerCase('nb'))) throw new Error('That one is on the list already.');
+    this.deid.own = [...this.deid.own, clean];
+    this.history.add(`De-identification: added a word or phrase of your own to check (word lists of ${LIST_VERSION})`, DEID);
   }
 
   // Epic H12: the round of the method's loop now under way, from 1.
@@ -353,6 +380,7 @@ export class Project {
       step: this.step,
       rounds: this.rounds,
       loopEnded: this.loopEnded,
+      deid: this.deid,
       expectation: this.expectation,
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),

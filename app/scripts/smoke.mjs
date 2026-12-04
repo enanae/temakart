@@ -367,9 +367,26 @@ try {
   }
   await shot('9-history');
   const readWhileCoding = Number((await page.textContent('#progress')).match(/^\d+/)[0]);
+  // De-identify is step 1 of every route (epic B4). It says pseudonymised,
+  // never anonymised; J moves through the words and N marks one.
+  await page.keyboard.press('Escape');
+  check((await page.locator('.routeStep').first().textContent()).includes('De-identify'), 'De-identify is step 1 of the route');
+  await page.click('[data-tool="deidentify"]');
+  await page.waitForSelector('.deidStep');
+  const deidText = await page.textContent('.deidStep');
+  check(deidText.includes('pseudonymised') && !/(?<!not )anonymised/.test(deidText.replace('pseudonymised', '')), 'the De-identify step says pseudonymised, never that the text is anonymised');
+  const before = await page.textContent('.deidProgress');
+  if (await page.locator('.deidRow').count()) {
+    await page.keyboard.press('j');
+    await page.keyboard.press('n');
+    check((await page.textContent('.deidProgress')) !== before, `N marks a word as not identifying (${before.trim()} before)`);
+  }
+  await page.click('#historyToggle');
+  check(!(await page.textContent('#projectHistory')).includes('Canvas-siden'), 'the audit trail never names a word found by de-identification');
+  await page.keyboard.press('Escape');
+
   // The Method panel: a tool switched off leaves the route, keeps focus on
   // its switch, and comes back when switched on.
-  await page.keyboard.press('Escape');
   await page.click('#methodButton');
   await page.waitForSelector('#projectMethod .toolSwitch');
   await shot('13-method-panel');

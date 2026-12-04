@@ -112,11 +112,59 @@ export function findWords(texts, own = []) {
     if (texts[i].personId !== null) row.people.add(texts[i].personId);
     row.places.push({ i, start, length: word.length });
   };
+  // A word that also appears in small letters is an ordinary word at the
+  // start of a sentence ("Men", "Jeg"), so a capital letter alone says
+  // nothing about it.
+  const ordinary = new Set();
   texts.forEach(({ text }, i) => {
+    for (const match of text.matchAll(WORD)) if (/^\p{Ll}/u.test(match[0])) ordinary.add(match[0]);
     for (const { word, start, reasons } of wordsIn(text)) note(keyOf(word), word, reasons, i, start);
     for (const phrase of own) for (const { word, start } of phraseIn(text, phrase)) note(keyOf(phrase), phrase.trim(), ['own'], i, start);
   });
+  for (const [key, row] of rows) {
+    row.reasons = row.reasons.filter((r) => r !== 'capital' || !ordinary.has(key));
+    if (!row.reasons.length) rows.delete(key);
+  }
+  for (const phrase of own) {
+    const key = keyOf(phrase);
+    if (!rows.has(key)) rows.set(key, { key, word: phrase.trim(), reasons: ['own'], uses: 0, people: new Set(), places: [] });
+  }
   return [...rows.values()]
     .map(({ people, ...row }) => ({ ...row, kind: kindFor(row.reasons), students: people.size }))
     .sort((a, b) => b.uses - a.uses || a.key.localeCompare(b.key, 'nb'));
+}
+
+// The texts to check in one project: every paragraph of the answers, and
+// the person's own text that could go out with them (memos, code names,
+// code card definitions and rules, category names, what makes a category
+// different, and what separates two categories).
+export function projectTexts(project, units) {
+  const own = (text, where) => (text?.trim() ? [{ text, personId: null, where }] : []);
+  return [
+    ...units.map((u) => ({ text: u.text, personId: u.personId, where: 'answer', id: u.id })),
+    ...project.memos.newestFirst().flatMap((m) => own(m.text, 'memo')),
+    ...project.codes.names().flatMap((code) => {
+      const card = project.codeCards.of(code);
+      return [...own(code, 'code name'), ...own(card.definition, 'code definition'), ...own(card.rule, 'coding rule')];
+    }),
+    ...project.categories.categories.flatMap((c) => [...own(c.name, 'category name'), ...own(c.difference, 'what makes a category different')]),
+    ...Object.values(project.categories.pairs).flatMap((text) => own(text, 'what separates two categories')),
+  ];
+}
+
+// The person's decisions, kept with the project. Words are kept by key so
+// the decisions never need the answers' text; the audit trail never names
+// the word, so it can be shared without the identifiers.
+export class Deidentification {
+  // notIdentifying: { key: true }; own: [word or phrase].
+  constructor({ notIdentifying = {}, own = [] } = {}) {
+    this.notIdentifying = { ...notIdentifying };
+    this.own = [...own];
+  }
+
+  static fromJSON(json) { return new Deidentification(json ?? {}); }
+
+  isChecked(key) { return Boolean(this.notIdentifying[key]); }
+
+  toJSON() { return { notIdentifying: this.notIdentifying, own: this.own }; }
 }

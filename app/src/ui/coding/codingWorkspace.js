@@ -16,6 +16,7 @@ import { answersFromUnits, answerVectors, blindNumbers, mixedOrder } from '../..
 import { VarietyTracker } from '../../core/variety.js';
 import { dot } from '../../core/neighbours.js';
 import { MeaningStatus } from '../meaningStatus.js';
+import { renderDeidentifyStep } from '../deidentifyStep.js';
 import { LoopBar } from '../loopBar.js';
 import { projectButtonsHtml, projectPanelsHtml, wireProjectBar } from '../projectBar.js';
 import { renderReadCodeTab } from './readCodeTab.js';
@@ -153,6 +154,7 @@ export class CodingWorkspace {
     const body = $('#tabBody', this.container);
     if (this.tab === 'later') renderLaterStep(body, this.routeNav.step);
     else if (this.tab === 'preconceptions') renderPreconceptionsStep(body, this);
+    else if (this.tab === 'deidentify') renderDeidentifyStep(body, this);
     else TABS.find(([id]) => id === this.tab)[2](body, this);
     this.wireMemos($('#tabBody', this.container));
     this.projectBar.refresh();

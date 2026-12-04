@@ -59,8 +59,15 @@ function definedHtml(project, loop, answerIds, starting) {
   </section>`;
 }
 
-export function loopHtml(project, answerIds, starting = null) {
+// compact: one line, for a step outside the loop, so the loop does not
+// take the screen from the step's own work.
+function compactHtml(project, loop) {
+  return `<p class="small loopNote"><span class="loopMark" aria-hidden="true">↻</span> <b>${listed(loop.steps)}, round ${project.round}.</b> Open one of them to start the next round.</p>`;
+}
+
+export function loopHtml(project, answerIds, starting = null, compact = false) {
   const loop = loopOf(project);
+  if (loop.type === LOOP.DEFINED && compact && !starting) return compactHtml(project, loop);
   if (loop.type === LOOP.FREE) return `<p class="small loopNote"><span aria-hidden="true">↻</span> In this method the steps are recursive: go back to any step whenever you need to. <span class="loopSource">${esc(loop.source)}</span></p>`;
   if (loop.type === LOOP.DEFINED) return definedHtml(project, loop, answerIds, starting);
   return '';
@@ -78,13 +85,16 @@ export class LoopBar {
     return answers.map((a) => a.id);
   }
 
-  html() { return `<div id="loopBox">${loopHtml(this.ws.project, this.answerIds(), this.starting)}</div>`; }
+  // Full beside the steps that repeat, one line elsewhere.
+  compact() { return !this.ws.routeNav.step?.inLoop; }
+
+  html() { return `<div id="loopBox">${loopHtml(this.ws.project, this.answerIds(), this.starting, this.compact())}</div>`; }
 
   // Draws the loop again, unless the person is typing in it.
   draw(focusKey = null) {
     const box = $('#loopBox', this.ws.container);
     if (!box || (!focusKey && box.contains(document.activeElement))) return; // keeps focus where it is
-    box.innerHTML = loopHtml(this.ws.project, this.answerIds(), this.starting);
+    box.innerHTML = loopHtml(this.ws.project, this.answerIds(), this.starting, this.compact());
     this.wire(box);
     if (focusKey) box.querySelector(`[data-focus="${focusKey}"]`)?.focus();
   }
