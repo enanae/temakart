@@ -26,19 +26,13 @@ function watchWebAssembly() {
   };
   for (const name of ['instantiate', 'instantiateStreaming']) {
     const original = WebAssembly[name];
-    WebAssembly[name] = async (...args) => {
-      const result = await original.apply(WebAssembly, args);
-      remember(result.instance ?? result);
-      return result;
+    WebAssembly[name] = function watched(...args) {
+      return original.apply(WebAssembly, args).then((result) => {
+        remember(result.instance ?? result);
+        return result;
+      });
     };
   }
-  const OriginalMemory = WebAssembly.Memory;
-  WebAssembly.Memory = function Memory(descriptor) {
-    const m = new OriginalMemory(descriptor);
-    memories.add(m);
-    return m;
-  };
-  WebAssembly.Memory.prototype = OriginalMemory.prototype;
 }
 const MB = 1024 * 1024;
 const wasmMB = () => [...memories].reduce((s, m) => s + m.buffer.byteLength, 0) / MB;
