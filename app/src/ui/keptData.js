@@ -10,6 +10,7 @@ import { plural } from './plural.js';
 import { sessionBytes, removeSession } from '../core/session.js';
 import { keptFile, keptFileSizes, forgetFile, forgetAllFiles } from '../core/keptFiles.js';
 import { rememberedByOwner, forgetOwnedBy, forgetAllParagraphs } from '../core/rememberedReadings.js';
+import { forgetLayoutsOwnedBy, forgetAllLayouts } from '../map/keptLayouts.js';
 import { keptModel, deleteModel } from '../embed/modelStore.js';
 import { forgetModelChoice } from '../embed/modelChoice.js';
 
@@ -17,7 +18,7 @@ const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', 
 
 export const WHERE = 'Everything is kept in this browser only. Another browser or device starts empty.';
 const WHAT = 'Your work is your theme names and codes, which answers they are on, which answers you have read, your preconceptions note, the audit trail and the file’s name, never the interview text. '
-  + 'A copy of the file, which holds the interview text, and the remembered similar answers are kept only for files where you ticked “Remember this file”. '
+  + 'A copy of the file, which holds the interview text, and the remembered similar answers and whole map are kept only for files where you ticked “Remember this file”. '
   + 'The embedding model holds no interview data; it is kept so it is not downloaded on every visit. Only the model you chose is kept, and the choice itself.';
 
 function progressOf(s) {
@@ -34,7 +35,7 @@ function savedItem(s, confirming) {
   const about = `<b>${esc(s.fileName)}</b>: ${progressOf(s)}, last opened ${when(s.savedAt)}`;
   if (confirming) {
     return `<li class="confirm">${about}
-      <p>Remove everything kept for <b>${esc(s.fileName)}</b>: your work, the copy of the file and the remembered similar answers? This cannot be undone. Your file on your computer is not changed.</p>
+      <p>Remove everything kept for <b>${esc(s.fileName)}</b>: your work, the copy of the file and the remembered similar answers and map? This cannot be undone. Your file on your computer is not changed.</p>
       <div class="nav"><button class="btn away" data-remove="${esc(s.key)}" data-focus="remove">Remove</button><button class="btn" data-keep="${esc(s.key)}" data-focus="keep">Keep it</button></div></li>`;
   }
   return `<li>${about}
@@ -43,13 +44,13 @@ function savedItem(s, confirming) {
     <ul class="parts">
       ${part('work', s.key, 'Your work', sessionBytes(s.key))}
       ${part('file', s.key, 'Copy of the file, with the interview text', null, `<button class="btn small away" data-delete-file="${esc(s.key)}">Delete copy</button>`)}
-      ${part('readings', s.key, 'Remembered similar answers', null, `<button class="btn small away" data-delete-readings="${esc(s.key)}">Delete</button>`)}
+      ${part('readings', s.key, 'Remembered similar answers and map', null, `<button class="btn small away" data-delete-readings="${esc(s.key)}">Delete</button>`)}
     </ul></li>`;
 }
 
 function deleteAllLine(confirmingAll) {
   if (confirmingAll) {
-    return `<div class="confirm"><p>Delete everything temakart keeps in this browser: all saved work, file copies, remembered similar answers and the embedding model? This cannot be undone. Your files on your computer are not changed.</p>
+    return `<div class="confirm"><p>Delete everything temakart keeps in this browser: all saved work, file copies, remembered similar answers and maps, and the embedding model? This cannot be undone. Your files on your computer are not changed.</p>
       <div class="nav"><button class="btn away final" id="deleteAllYes" data-focus="deleteAllYes">Delete everything</button><button class="btn" id="deleteAllNo">Keep it</button></div></div>`;
   }
   return '<button class="btn small away" id="deleteAll">Delete everything temakart keeps</button>';
@@ -99,7 +100,7 @@ export async function wireKept(container, saved, { again, onFile, models }) {
       const { count, bytes } = readings.get(s.key);
       show('readings', s.key, bytes);
       const row = container.querySelector(`[data-part="readings"][data-key="${CSS.escape(s.key)}"] span`);
-      if (row) row.textContent = `Remembered similar answers, ${plural(count, 'paragraph')}`;
+      if (row) row.textContent = `Remembered similar answers and map, ${plural(count, 'paragraph')}`;
     }
   }
   total += [...files.values()].reduce((a, b) => a + b, 0);
@@ -141,7 +142,7 @@ function wireButtons(container, saved, { again, onFile }) {
     b.onclick = async () => {
       const key = b.dataset.remove;
       removeSession(key);
-      await Promise.all([forgetOwnedBy(key), forgetFile(key)]);
+      await Promise.all([forgetOwnedBy(key), forgetLayoutsOwnedBy(key), forgetFile(key)]);
       again({ removed: `the saved work for <b>${esc(nameOf(key))}</b>` });
       $('#fileInput', container)?.focus();
     };
@@ -150,7 +151,7 @@ function wireButtons(container, saved, { again, onFile }) {
     b.onclick = async () => { await forgetFile(b.dataset.deleteFile); again({ removed: `the copy of <b>${esc(nameOf(b.dataset.deleteFile))}</b>` }); };
   }
   for (const b of $$('[data-delete-readings]', container)) {
-    b.onclick = async () => { await forgetOwnedBy(b.dataset.deleteReadings); again({ removed: `the remembered similar answers for <b>${esc(nameOf(b.dataset.deleteReadings))}</b>` }); };
+    b.onclick = async () => { await Promise.all([forgetOwnedBy(b.dataset.deleteReadings), forgetLayoutsOwnedBy(b.dataset.deleteReadings)]); again({ removed: `the remembered similar answers and map for <b>${esc(nameOf(b.dataset.deleteReadings))}</b>` }); };
   }
   const model = $('#deleteModel', container);
   if (model) model.onclick = async () => { await deleteModel(); again({ removed: 'the embedding model. It is downloaded again the next time it is needed' }); };
@@ -163,7 +164,7 @@ function wireButtons(container, saved, { again, onFile }) {
     yes.onclick = async () => {
       for (const s of saved) removeSession(s.key);
       forgetModelChoice();
-      await Promise.all([forgetAllFiles(), forgetAllParagraphs(), deleteModel()]);
+      await Promise.all([forgetAllFiles(), forgetAllParagraphs(), forgetAllLayouts(), deleteModel()]);
       again({ removed: 'everything temakart kept' });
     };
   }
