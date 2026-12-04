@@ -22,12 +22,15 @@ function timedCodes({ codes, codingTimes }) {
   return { timed, untimed };
 }
 
-// The answers in the order they were first coded: [answerId].
-function codingOrder(timed) {
+// The answers in the order they were first coded, with that time:
+// [[answerId, at]].
+function firstCoded(timed) {
   const first = new Map();
   for (const { answerId, at } of timed) first.set(answerId, Math.min(at, first.get(answerId) ?? Infinity));
-  return [...first].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).map(([id]) => id);
+  return [...first].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1));
 }
+
+const codingOrder = (timed) => firstCoded(timed).map(([id]) => id);
 
 // The answer that brought each code: Map code (lower case) -> { code, answerId }.
 function bringers(timed) {
@@ -77,4 +80,45 @@ export function newInLast(project, n = DEFAULT_STEP) {
   const last = new Set(order.slice(-n));
   const codes = [...bringers(timed).values()].filter((b) => last.has(b.answerId)).length;
   return { answers: last.size, codes };
+}
+
+// Epic E3: a row per category, for an argument about theoretical
+// saturation. A category changes when one of its codes is first used (it
+// gains a code) or when a code card's definition or rule changes (epic
+// A2). Each change is placed on the curve's axis: the number of answers
+// first coded by then. Moves of codes between categories have no time; the
+// loop's "changes since the last round" counts those.
+// Returns { answers, rows: [{ id, name, colour, codes, changes, lastNew, lastCard }] }:
+// changes, oldest first: [{ kind: 'new' | 'card', code, answerId?, at, place }];
+// lastNew and lastCard: the last change of each kind, or null. A last row
+// with id null holds the codes in no category, when there are any.
+export const CHANGE = Object.freeze({ NEW: 'new', CARD: 'card' });
+
+export function categoryRows(project) {
+  const { timed } = timedCodes(project);
+  const firstTimes = firstCoded(timed).map(([, at]) => at);
+  const placeAt = (at) => {
+    let n = 0;
+    while (n < firstTimes.length && firstTimes[n] <= at) n++;
+    return n;
+  };
+  const brought = bringers(timed);
+  const changesOf = (codes) => {
+    const changes = [];
+    for (const code of codes) {
+      const b = brought.get(code.toLocaleLowerCase());
+      if (b) changes.push({ kind: CHANGE.NEW, code: b.code, answerId: b.answerId, at: b.at, place: placeAt(b.at) });
+      for (const v of project.codeCards.of(code).versions) changes.push({ kind: CHANGE.CARD, code, at: v.at, place: placeAt(v.at) });
+    }
+    return changes.sort((a, b) => a.at - b.at);
+  };
+  const row = (id, name, colour, codes) => {
+    const changes = changesOf(codes);
+    const last = (kind) => changes.filter((c) => c.kind === kind).at(-1) ?? null;
+    return { id, name, colour, codes: codes.length, changes, lastNew: last(CHANGE.NEW), lastCard: last(CHANGE.CARD) };
+  };
+  const rows = project.categories.categories.map((c) => row(c.id, c.name, c.colour, c.codes));
+  const loose = project.categories.loose(project.codeNames());
+  if (loose.length) rows.push(row(null, 'Not in a category', null, loose));
+  return { answers: firstTimes.length, rows };
 }

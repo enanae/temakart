@@ -80,3 +80,21 @@ test('the loop counts new codes in the last 20 answers coded, not a short last s
   const project = coded(25, (i) => [`c${i}`]);
   assert.deepEqual(newInLast(project, 20), { answers: 20, codes: 20 });
 });
+
+test('category rows place each new code and each card change on the curve axis', async () => {
+  const { categoryRows, CHANGE } = await import('../src/core/saturation.js');
+  const project = coded(30, (i) => (i === 25 ? ['late'] : [`c${i % 3}`]));
+  const cat = project.categories.create('Cooperation');
+  project.categories.move('c0', cat.id);
+  project.categories.move('late', cat.id);
+  project.codeCards.set('c0', 'definition', 'Working with others');
+  project.codeCards.commit('c0', 1000 + 10 * 60000 + 1); // just after answer 11 was coded
+  const { answers, rows } = categoryRows(project);
+  assert.equal(answers, 30);
+  const [row, loose] = rows;
+  assert.equal(row.name, 'Cooperation');
+  assert.deepEqual([row.lastNew.code, row.lastNew.place, row.lastNew.answerId], ['late', 26, 'a25']);
+  assert.deepEqual([row.lastCard.code, row.lastCard.place], ['c0', 11]);
+  assert.deepEqual(row.changes.map((c) => c.kind), [CHANGE.NEW, CHANGE.CARD, CHANGE.NEW]);
+  assert.deepEqual([loose.id, loose.codes], [null, 2]);
+});

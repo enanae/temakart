@@ -573,6 +573,13 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .satBase{stroke:var(--ink);stroke-width:1}
 .satCount{font:600 13px "Figtree",system-ui,sans-serif;fill:var(--ink)}
 .satAxis{font:12px "Figtree",system-ui,sans-serif;fill:var(--soft)}
-.satTable table{width:100%;border-collapse:collapse;font-size:14px}
+.satTable{overflow-x:auto}.satTable table{width:100%;border-collapse:collapse;font-size:14px}
 .satTable th,.satTable td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line)}
 .satTable td:nth-child(2){text-align:right;white-space:nowrap}
+.satRows{display:grid;gap:8px}.satRows h3{margin:8px 0 0}
+.satRow{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 10px;border:1px solid var(--ink);border-radius:var(--r);background:var(--paper);font:600 14px "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
+.satRow[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--ink);background:var(--panel)}
+.satRow .swatch{width:14px;height:14px;border-radius:4px;flex:none}
+.satChanges ol{display:grid;gap:10px;padding-left:20px;margin:0}
+.satChanges h4{margin:4px 0 8px}
+.satSnippet{display:block;color:var(--soft);font-size:14px;margin:4px 0}
