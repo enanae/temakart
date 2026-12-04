@@ -74,15 +74,22 @@ export class Project {
   // Each change keeps the code book, code cards, categories, challenge
   // decisions and brought-in codes in step, and is written to the history.
 
-  // Returns true when the field changed. Text fields are written to the
-  // history once the person leaves the field (see the code card screen).
+  // Returns true when the field changed, and writes the change to the
+  // audit trail.
   writeCard(code, field, value) {
-    const changed = this.codeCards.set(code, field, value);
-    if (changed) {
-      const what = CARD_FIELD_NAMES[field];
-      this.history.add(value ? `Changed the ${what} of “${code}”` : `Cleared the ${what} of “${code}”`);
-    }
+    const changed = this.draftCard(code, field, value);
+    if (changed) this.noteCard(code, field);
     return changed;
+  }
+
+  // Keeps text while it is typed, without an audit trail entry per key;
+  // noteCard() writes one entry once the person leaves the field.
+  draftCard(code, field, value) { return this.codeCards.set(code, field, value); }
+
+  noteCard(code, field) {
+    const what = CARD_FIELD_NAMES[field];
+    const filled = this.codeCards.of(code)[field];
+    this.history.add(filled ? `Changed the ${what} of “${code}”` : `Cleared the ${what} of “${code}”`);
   }
 
   renameCode(code, name) {

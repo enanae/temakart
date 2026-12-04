@@ -1,0 +1,185 @@
+// Codebook: every code with its card (epic A1, option B of the code card
+// sketch, locked by Ane on 4 December 2026). The list on the left shows
+// which codes are defined; the card on the right holds the name,
+// definition, example and coding rule, and is where a code is renamed,
+// merged or split. Each change goes to the audit trail.
+import { $, $$, esc } from '../dom.js';
+import { plural } from '../plural.js';
+
+const PANELS = {
+  answers: 'See its answers',
+  example: 'Choose another example',
+  merge: 'Merge with another code',
+  split: 'Split: move some answers',
+};
+
+function students(ws, code) {
+  return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
+}
+
+function isDefined(ws, code) { return Boolean(ws.project.codeCards.of(code).definition); }
+
+function codeList(ws, shown) {
+  const counts = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
+  const rows = counts.map(({ code, students: n }) => {
+    const on = code === shown;
+    const state = isDefined(ws, code) ? 'defined' : 'no definition yet';
+    return `<button class="bookRow${on ? ' on' : ''}" data-book="${esc(code)}" data-focus="book-${esc(code)}" aria-pressed="${on}">
+      <b>${esc(code)}</b><span class="small">${plural(n, 'student')} · ${state}</span></button>`;
+  }).join('');
+  const undefinedCount = counts.filter(({ code }) => !isDefined(ws, code)).length;
+  const note = undefinedCount ? `${plural(undefinedCount, 'code')} without a definition. Defining them helps before you hand the codebook to a second coder.` : 'Every code has a definition.';
+  return `<div class="bookList"><h2>${plural(counts.length, 'code')}</h2>${rows}<p class="small">${note}</p></div>`;
+}
+
+function answerLine(ws, id) {
+  const i = ws.indexById.get(id);
+  if (i === undefined) return null;
+  return { i, text: ws.answer(i).text, who: ws.studentName(i) };
+}
+
+function exampleBox(ws, code) {
+  const example = answerLine(ws, ws.project.codeCards.of(code).example);
+  if (!example) return '<div class="example small">No example yet. Choose one of the answers that have this code.</div>';
+  return `<div class="example"><span class="t">${esc(example.text)}</span> <small>${esc(example.who)}</small></div>`;
+}
+
+// The code's answers, each with one button: open it, or use it as the
+// example.
+function answerList(ws, code, mode) {
+  const lines = ws.project.codes.answersWith(code).map((id) => answerLine(ws, id)).filter(Boolean);
+  const action = mode === 'example' ? 'Use as the example' : 'Open in Read and code';
+  return `<div class="bookAnswers">${lines.map(({ i, text, who }, k) => `<div class="bookAnswer"><p><span class="t">${esc(text)}</span> <small>${esc(who)}</small></p>
+      <button class="btn ghost small" data-${mode === 'example' ? 'example' : 'go'}="${i}" data-focus="${mode}-${k}">${action}</button></div>`).join('')}</div>`;
+}
+
+function mergePanel(ws, code) {
+  const others = ws.project.codes.countsByStudent((id) => ws.studentOf(id)).filter((c) => c.code !== code);
+  if (!others.length) return '<p class="small">There is no other code to merge with yet.</p>';
+  const answers = ws.project.codes.answersWith(code).length;
+  return `<form class="bookForm" id="mergeForm">
+    <label class="small label" for="mergeInto">Merge “${esc(code)}” into</label>
+    <select class="field" id="mergeInto" data-focus="mergeInto">${others.map((c) => `<option value="${esc(c.code)}">${esc(c.code)} (${plural(c.students, 'student')})</option>`).join('')}</select>
+    <div class="nav"><button class="btn small" type="submit" data-focus="mergeGo">Merge ${plural(answers, 'answer')}</button><button class="btn ghost small" type="button" id="mergeCancel">Cancel</button></div>
+    <p class="small">The code you merge into keeps its own definition and rule. Its empty fields are filled from “${esc(code)}”, and the audit trail says what was not kept.</p>
+  </form>`;
+}
+
+function splitPanel(ws, code) {
+  const lines = ws.project.codes.answersWith(code).map((id) => [id, answerLine(ws, id)]).filter(([, line]) => line);
+  const names = ws.project.codes.names().filter((n) => n !== code);
+  return `<form class="bookForm" id="splitForm">
+    <p class="small">Tick the answers that belong to a new or another code.</p>
+    <div class="bookAnswers">${lines.map(([id, { text, who }], k) => `<label class="pickAnswer"><input type="checkbox" value="${esc(id)}" data-focus="split-${k}"><span><span class="t">${esc(text)}</span> <small>${esc(who)}</small></span></label>`).join('')}</div>
+    <label class="small label" for="splitTo">Move to</label>
+    <input class="field" id="splitTo" data-focus="splitTo" list="splitCodes" placeholder="A new code, or one you have" autocomplete="off">
+    <datalist id="splitCodes">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+    <p class="formError" id="splitError" role="alert"></p>
+    <div class="nav"><button class="btn small" type="submit" id="splitGo" data-focus="splitGo">Move 0 answers</button><button class="btn ghost small" type="button" id="splitCancel">Cancel</button></div>
+  </form>`;
+}
+
+function panelBody(ws, code) {
+  switch (ws.bookPanel) {
+    case 'answers': return answerList(ws, code, 'answers');
+    case 'example': return answerList(ws, code, 'example');
+    case 'merge': return mergePanel(ws, code);
+    case 'split': return splitPanel(ws, code);
+    default: return '';
+  }
+}
+
+function panelButton(ws, panel, code) {
+  const label = panel === 'answers' ? `See its ${plural(ws.project.codes.answersWith(code).length, 'answer')}` : PANELS[panel];
+  const open = ws.bookPanel === panel;
+  return `<button class="btn ghost small${open ? ' on' : ''}" data-panel="${panel}" data-focus="panel-${panel}" aria-expanded="${open}">${esc(label)}</button>`;
+}
+
+function categoryLine(ws, code) {
+  const category = ws.project.categories.categoryOf(code);
+  const where = category ? `in the category <span class="swatch" style="background:var(${category.colour})"></span> ${esc(category.name)}` : 'not in a category yet';
+  return `<p class="small">${plural(students(ws, code), 'student')} · ${where}</p>`;
+}
+
+function card(ws, code) {
+  const { definition, rule } = ws.project.codeCards.of(code);
+  return `<div class="codeCard">
+    <label class="cardField"><span>Name</span>
+      <input class="field" id="cardName" data-focus="cardName" value="${esc(code)}" autocomplete="off" aria-describedby="nameError"></label>
+    <p class="formError" id="nameError" role="alert"></p>
+    <label class="cardField"><span>Definition</span>
+      <textarea class="field" data-card="definition" data-focus="card-definition" rows="3" placeholder="What does this code mean? When does an answer get it?">${esc(definition)}</textarea></label>
+    <div class="cardField"><span>Example</span>${exampleBox(ws, code)}</div>
+    <div class="nav">${panelButton(ws, 'example', code)}</div>
+    ${ws.bookPanel === 'example' ? panelBody(ws, code) : ''}
+    <label class="cardField"><span>Coding rule</span>
+      <textarea class="field" data-card="rule" data-focus="card-rule" rows="2" placeholder="For borderline answers: when does it count, and when not?">${esc(rule)}</textarea></label>
+    <div class="cardActs nav">${['merge', 'split', 'answers'].map((p) => panelButton(ws, p, code)).join('')}</div>
+    ${ws.bookPanel && ws.bookPanel !== 'example' ? panelBody(ws, code) : ''}
+    ${categoryLine(ws, code)}
+  </div>`;
+}
+
+export function renderCodebookTab(body, ws) {
+  const code = ws.shownCode();
+  if (!code) {
+    body.innerHTML = `<div class="empty"><h2>Codebook</h2><p>No codes yet. Codes you add in Read and code show here, where you can write what each one means.</p>
+      <button class="btn ghost small" id="toCode" data-focus="toCode">Go to Read and code</button></div>`;
+    $('#toCode', body).onclick = () => ws.showTab('code', 'quote');
+    return;
+  }
+  body.innerHTML = `<div class="cmpTop"><div><h2>Codebook</h2><span class="small">What each code means: a definition, an example and a coding rule for borderline answers.</span></div></div>
+    <div class="book">${codeList(ws, code)}${card(ws, code)}</div>`;
+  wire(body, ws, code);
+}
+
+function wire(body, ws, code) {
+  for (const row of $$('[data-book]', body)) row.onclick = () => ws.chooseBookCode(row.dataset.book);
+  for (const button of $$('[data-panel]', body)) {
+    const panel = button.dataset.panel;
+    const firstFocus = { answers: 'answers-0', example: 'example-0', merge: 'mergeInto', split: 'split-0' }[panel];
+    button.onclick = () => ws.showBookPanel(panel, firstFocus);
+  }
+
+  const name = $('#cardName', body);
+  name.onchange = () => {
+    const error = ws.renameCodeTo(code, name.value);
+    if (error) {
+      $('#nameError', body).textContent = error;
+      name.value = code;
+      name.focus();
+    }
+  };
+  name.onkeydown = (event) => {
+    if (event.key === 'Enter') { event.preventDefault(); name.blur(); }
+    if (event.key === 'Escape') { name.value = code; name.blur(); }
+  };
+
+  for (const area of $$('[data-card]', body)) {
+    area.oninput = () => ws.draftCard(code, area.dataset.card, area.value);
+    area.onchange = () => ws.noteCard(code, area.dataset.card);
+  }
+
+  for (const button of $$('[data-example]', body)) button.onclick = () => ws.chooseExample(code, ws.answer(Number(button.dataset.example)).id);
+  for (const button of $$('[data-go]', body)) button.onclick = () => ws.go(Number(button.dataset.go));
+
+  $('#mergeForm', body)?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    ws.mergeCode(code, $('#mergeInto', body).value);
+  });
+  $('#mergeCancel', body)?.addEventListener('click', () => ws.showBookPanel('merge'));
+
+  const split = $('#splitForm', body);
+  if (split) {
+    const ticked = () => $$('input[type=checkbox]:checked', split).map((box) => box.value);
+    const count = () => { $('#splitGo', body).textContent = `Move ${plural(ticked().length, 'answer')}`; };
+    for (const box of $$('input[type=checkbox]', split)) box.onchange = count;
+    split.onsubmit = (event) => {
+      event.preventDefault();
+      const error = ws.splitCode(code, ticked(), $('#splitTo', body).value);
+      if (error) $('#splitError', body).textContent = error;
+    };
+    $('#splitTo', body).oninput = () => { $('#splitError', body).textContent = ''; };
+    $('#splitCancel', body).onclick = () => ws.showBookPanel('split');
+  }
+}

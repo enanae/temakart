@@ -13,6 +13,7 @@ import { dot } from '../../core/neighbours.js';
 import { MeaningStatus } from '../meaningStatus.js';
 import { projectButtonsHtml, projectPanelsHtml, wireProjectBar } from '../projectBar.js';
 import { renderReadCodeTab } from './readCodeTab.js';
+import { renderCodebookTab } from './codebookTab.js';
 import { renderCategoriesTab } from './categoriesTab.js';
 import { renderChallengeTab } from './challengeTab.js';
 import { renderCompareTab } from './compareTab.js';
@@ -21,6 +22,7 @@ import { SharedWords } from '../../core/sharedWords.js';
 
 const TABS = [
   ['code', 'Read and code', renderReadCodeTab],
+  ['codebook', 'Codebook', renderCodebookTab],
   ['categories', 'Codes to categories', renderCategoriesTab],
   ['challenge', 'Negative cases', renderChallengeTab],
   ['compare', 'Compare groups', renderCompareTab],
@@ -59,6 +61,9 @@ export class CodingWorkspace {
     this.openedHere = null; // the answer whose similar answers are open just now
     this.categoryView = 'board';
     this.chosenCode = null; // the code whose "Move to" line is showing
+    this.peekCode = null; // the code whose small card is open on the answer
+    this.bookCode = null; // the code shown in the Codebook tab
+    this.bookPanel = null; // null, 'answers', 'example', 'merge' or 'split'
     this.markRead(this.current);
     this.mount();
     this.announce();
@@ -205,6 +210,7 @@ export class CodingWorkspace {
     if (remember && i !== this.current) this.trail.push(this.current);
     this.current = i;
     this.openedHere = null; // similar answers seal again for the next answer
+    this.peekCode = null;
     this.markRead(i);
     this.tab = 'code';
     this.changed();
@@ -258,12 +264,122 @@ export class CodingWorkspace {
   }
 
   removeCode(code) {
+    this.peekCode = null;
     this.project.codes.remove(this.answers[this.current].id, code);
     const stillUsed = this.project.codes.names().some((n) => n.toLocaleLowerCase() === code.toLocaleLowerCase());
     if (!stillUsed) this.project.history.add(`Removed the code “${code}”`);
-    this.focusNext('codeName');
+    this.focusNext('quote');
     this.changed();
     this.say(`Removed “${code}” from this answer.`);
+  }
+
+  // ---- code cards (epic A1): a small card at the code, the full card in
+  // the Codebook tab ----
+  // Pressing a code on the answer opens or closes its small card.
+  peek(code) {
+    this.peekCode = this.peekCode === code ? null : code;
+    this.focusNext(this.peekCode ? 'peekOpen' : `chip-${code}`);
+    this.render();
+  }
+
+  closePeek() {
+    const code = this.peekCode;
+    this.peekCode = null;
+    this.focusNext(`chip-${code}`);
+    this.render();
+  }
+
+  openCard(code) {
+    this.peekCode = null;
+    this.bookCode = this.project.codes.find(code) ?? code;
+    this.bookPanel = null;
+    this.showTab('codebook', 'cardName');
+  }
+
+  // The code shown in the Codebook tab: the one chosen, else the first.
+  shownCode() {
+    const names = this.project.codes.names();
+    const chosen = this.bookCode && this.project.codes.find(this.bookCode);
+    return chosen ?? names[0] ?? null;
+  }
+
+  chooseBookCode(code) {
+    this.bookCode = code;
+    this.bookPanel = null;
+    this.focusNext(`book-${code}`);
+    this.render();
+  }
+
+  showBookPanel(panel, focusKey) {
+    this.bookPanel = this.bookPanel === panel ? null : panel;
+    this.focusNext(this.bookPanel ? focusKey : `panel-${panel}`);
+    this.render();
+  }
+
+  // Typed text is kept at once; the audit trail gets one entry when the
+  // person leaves the field.
+  draftCard(code, field, value) {
+    this.project.draftCard(code, field, value);
+    this.save();
+  }
+
+  noteCard(code, field) {
+    this.project.noteCard(code, field);
+    this.save();
+  }
+
+  chooseExample(code, answerId) {
+    this.project.writeCard(code, 'example', answerId);
+    this.bookPanel = null;
+    this.focusNext('panel-example');
+    this.changed();
+    this.say(`The example for “${code}” is now ${this.studentName(this.indexById.get(answerId)).toLowerCase()}'s answer.`);
+  }
+
+  // Returns an error message for the person, or null when renamed.
+  renameCodeTo(code, name) {
+    try {
+      const renamed = this.project.renameCode(code, name);
+      this.renameInView(code, renamed);
+      this.focusNext('cardName');
+      this.changed();
+      this.say(`Renamed to “${renamed}”.`);
+      return null;
+    } catch (error) {
+      return error.message;
+    }
+  }
+
+  renameInView(code, name) {
+    const same = (a) => a && a.toLocaleLowerCase() === code.toLocaleLowerCase();
+    if (same(this.bookCode)) this.bookCode = name;
+    if (same(this.challengeCode)) this.challengeCode = name;
+    if (same(this.chosenCode)) this.chosenCode = name;
+  }
+
+  mergeCode(from, into) {
+    const result = this.project.mergeCodes(from, into);
+    this.renameInView(from, result.into);
+    this.bookCode = result.into;
+    this.bookPanel = null;
+    this.focusNext(`book-${result.into}`);
+    this.changed();
+    const lost = result.lost.length ? ` “${result.into}” kept its own ${result.lost.map((f) => (f === 'rule' ? 'coding rule' : f)).join(' and ')}.` : '';
+    this.say(`Merged “${from}” into “${result.into}”.${lost}`);
+  }
+
+  // Returns an error message for the person, or null when moved.
+  splitCode(code, answerIds, name) {
+    try {
+      const to = this.project.splitCode(code, answerIds, name);
+      this.bookPanel = null;
+      this.focusNext('panel-split');
+      this.changed();
+      this.say(`Moved ${answerIds.length === 1 ? '1 answer' : `${answerIds.length} answers`} to “${to}”.`);
+      return null;
+    } catch (error) {
+      return error.message;
+    }
   }
 
   // ---- similar answers, sealed until opened ----
