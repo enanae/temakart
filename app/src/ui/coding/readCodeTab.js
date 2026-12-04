@@ -71,7 +71,7 @@ function otherAnswers(ws) {
 function yourCodes(ws) {
   const counts = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
   const rows = counts.map(({ code, students }) => `<div class="mineRow"><span class="code">${esc(code)}</span><span class="small">${plural(students, 'student')}</span></div>`).join('');
-  return `<div class="sideHead"><h2>Your codes</h2><span class="small">${plural(counts.length, 'code')}, by students</span></div>
+  return `<div class="sideHead"><h2>Your codes</h2><span class="small">${plural(counts.length, 'code')}</span></div>
     <p class="small">${esc(codingWords(ws.project.method).hint)}</p>
     <div class="mine">${rows || '<p class="small">Codes you add show here, with how many students have each.</p>'}</div>`;
 }
@@ -136,7 +136,7 @@ export function renderReadCodeTab(body, ws) {
         <datalist id="codeList">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
         <button class="btn make" type="submit" data-focus="codeName">Add code</button>
         <p class="formError" id="codeError" role="alert"></p>
-        <p class="small keyLine" id="codeKeys">Enter adds the code and takes you back to the answer, where J, K and B work. Shift+Enter adds it and opens the next answer in mixed order. Esc leaves the field without adding.</p>
+        <p class="small keyLine" id="codeKeys">Enter adds · Shift+Enter adds and moves on · Esc leaves the field</p>
       </form>
       ${answerMemos(ws)}
       ${otherAnswers(ws)}
