@@ -24,10 +24,11 @@ function noteCodes(entries, answerIds, codes) {
 }
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
+    this.step = step; // the route step last open, or null
     this.expectation = expectation; // { text, at } or null
     this.history = ProjectHistory.fromJSON(history);
     this.codes = CodeBook.fromJSON(codes);
@@ -54,18 +55,13 @@ export class Project {
 
   get chosen() { return this.help !== null; }
 
-  choose(help, expectationText = '') {
-    this.help = help;
-    this.history.add(`Chose when the computer helps: ${HELP_NAMES[help]}`);
-    this.notePreconceptions(expectationText);
-  }
-
   // Epic H1: the method and kind, how the computer helps (help), and what
-  // groups of codes are called. Also sets the help, as choose() does.
+  // groups of codes are called. Also sets the help.
   chooseMethod({ id, kind, called, help, label }, expectationText = '') {
     const first = this.method === null;
     this.method = { id, kind, called };
     this.methodNoteSeen = true;
+    this.step = null; // the new route starts at its first step
     this.history.add(`${first ? 'Chose' : 'Changed'} the method: ${label}; groups of codes are called ${called}`);
     if (this.help === null) this.history.add(`Chose when the computer helps: ${HELP_NAMES[help]}`);
     else if (help !== this.help) this.history.add(`Switched when the computer helps to: ${HELP_NAMES[help]}`);
@@ -73,21 +69,19 @@ export class Project {
     this.notePreconceptions(expectationText);
   }
 
+  // Returns whether anything changed.
   notePreconceptions(text) {
-    if (!text.trim() || text.trim() === this.expectation?.text) return;
+    if (!text.trim() || text.trim() === this.expectation?.text) return false;
+    const first = !this.expectation;
     this.expectation = { text: text.trim(), at: Date.now() };
-    this.history.add('Wrote down my preconceptions');
+    this.history.add(first ? 'Wrote down my preconceptions' : 'Changed my preconceptions');
+    return true;
   }
 
   // A project from before methods keeps its tools; the note is shown once.
   get offerMethod() { return this.method === null && !this.methodNoteSeen; }
 
   notNowMethod() { this.methodNoteSeen = true; }
-
-  switchHelp() {
-    this.help = this.help === HELP.AFTER ? HELP.WHILE : HELP.AFTER;
-    this.history.add(`Switched when the computer helps to: ${HELP_NAMES[this.help]}`);
-  }
 
   // The challenge decisions for one code, made on first use.
   challengeOf(code) {
@@ -302,6 +296,7 @@ export class Project {
       help: this.help,
       method: this.method,
       methodNoteSeen: this.methodNoteSeen,
+      step: this.step,
       expectation: this.expectation,
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),

@@ -30,6 +30,14 @@ function serve() {
 
 const check = (ok, message) => { if (!ok) throw new Error(message); console.log(`ok  ${message}`); };
 
+// The method screen: "I'll choose the tools myself", with the computer
+// helping while reading.
+async function chooseOwnToolsWhileReading() {
+  await page.click('[data-method="own"]');
+  await page.click('[data-setting="help"]');
+  await page.check('input[name="help"][value="while"]');
+}
+
 const server = await serve();
 const home = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch();
@@ -75,15 +83,19 @@ try {
   await page.click('#go');
 
   // Asked once per project: which method? Nothing is picked in advance.
-  // Qualitative content analysis has the computer help while reading.
+  // "I'll choose the tools myself" has every built tool on; the computer
+  // helps while reading.
   await page.waitForSelector('.methodChoice');
   check(await page.isDisabled('#start'), 'method screen: nothing is picked in advance');
   await shot('2b-method');
-  await page.click('[data-method="qca"]');
+  await chooseOwnToolsWhileReading();
   await page.click('#start');
   await page.waitForSelector('.mosaic i.on', { timeout: 120000 });
   await shot('3-reading');
   await page.click('#startNow');
+  await page.waitForSelector('.route');
+  check((await page.locator('.routeStep[aria-current="step"]').textContent()).includes('Read and code'), 'the route starts on its first step that opens a screen');
+  await page.click('[data-tool="similar"]');
   await page.waitForSelector('.read .quote');
   check(await page.isDisabled('#nextSimilar'), 'reading can start before similar answers are ready; Next similar waits');
   check((await page.textContent('.meaningWait [data-meaning-status]')).length > 10, 'progress shows where the similar answers will appear');
@@ -132,9 +144,9 @@ try {
   check((await page.locator('.chip.on').count()) === 1, 'Enter on a theme tag tags the answer');
   await page.keyboard.press('Enter');
   check((await page.locator('.chip.on').count()) === 0, 'Enter again takes the tag off');
-  await page.click('[data-tab="grow"]');
+  await page.click('[data-tool="growTheme"]');
   await page.click('#delete');
-  await page.click('[data-tab="read"]');
+  await page.click('[data-tool="similar"]');
 
   await page.fill('#themeName', 'Not understanding each other’s terms');
   await page.click('#newTheme button');
@@ -148,7 +160,7 @@ try {
   check((await page.locator('.chip.on').count()) === 1, 'second answer tagged');
   let opened = await page.textContent('.meta');
 
-  await page.click('[data-tab="grow"]');
+  await page.click('[data-tool="growTheme"]');
   await page.waitForSelector('.proposal.first');
   await shot('5-grow');
   await page.keyboard.press('y');
@@ -177,19 +189,20 @@ try {
   await page.click('#delete');
   check((await page.locator('.picker .chip').count()) === 1, 'a theme can be deleted');
   check(await page.evaluate(() => document.activeElement?.id) === 'undo', 'focus moves to Undo, not to the next Delete');
-  await page.click('[data-tab="read"]');
+  await page.click('[data-tool="similar"]');
   for (let n = 0; n < 5; n++) await page.click('#nextUnread');
   opened = await page.textContent('.meta');
-  await page.click('[data-tab="grow"]');
+  await page.click('[data-tool="growTheme"]');
   check((await page.locator('#undo').count()) === 1, 'Undo is still there after reading on');
   await page.click('#undo');
   check((await page.locator('.picker .chip').count()) === 2, 'Undo brings the theme back');
   check((await page.textContent('#announce')).endsWith('is back.'), 'Undo is read out');
   check((await page.evaluate(() => document.activeElement?.dataset.focus ?? '')).startsWith('pick-'), 'after Undo, focus is on the theme that came back');
 
-  await page.click('[data-tab="unusual"]');
+  await page.click('[data-tool="outliers"]');
   check((await page.locator('.unusual .card').count()) > 10, 'unusual answers listed');
   await shot('6-unusual');
+  await page.click('[data-tool="similar"]'); // the next visit opens on this step
 
   await page.reload();
   check((await page.locator('.saved').count()) === 1, 'the start screen says the work is saved');
@@ -208,8 +221,8 @@ try {
   await shot('7-phone');
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   check(!wide, 'no sideways scrolling on a phone');
-  const headerAndTabs = await page.evaluate(() => document.querySelector('.tabs').getBoundingClientRect().bottom);
-  check(headerAndTabs <= 120, `header and tabs fit in 120 px on a phone (${Math.round(headerAndTabs)})`);
+  const route = await page.evaluate(() => { const r = document.querySelector('.route').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: innerHeight }; });
+  check(route.bottom <= route.h + 1 && route.top >= route.h - 80, `on a phone the route sits at the bottom, in thumb reach (top ${Math.round(route.top)} of ${route.h})`);
   check(await stays('#nextUnread', 10) <= 1, 'Next unread stays in place over 10 presses (phone)');
   await page.locator('.cards .card').first().scrollIntoViewIfNeeded();
   await page.locator('.cards .card').first().click();
@@ -286,7 +299,7 @@ try {
   await page.click('#nextInOrder');
   check((await page.locator('.seal').count()) === 1, 'the seal closes again on the next answer');
   // Codes to categories.
-  await page.click('[data-tab="categories"]');
+  await page.click('[data-tool="categories"]');
   await page.fill('#categoryName', 'Changing as a person');
   await page.press('#categoryName', 'Enter');
   check((await page.locator('.cat').count()) === 1, 'a category can be made');
@@ -310,7 +323,7 @@ try {
   check((await page.inputValue('[data-diff]')) === 'About who the student becomes.', 'what makes a category different is kept');
 
   // Challenge a code.
-  await page.click('[data-tab="challenge"]');
+  await page.click('[data-tool="negativeCases"]');
   await page.waitForSelector('#challengeCode');
   await page.selectOption('#challengeCode', 'nytt blikk');
   check((await page.locator('[data-focus="closeEnd"], #notThis').count()) >= 1, 'challenge shows answers close in meaning but not coded, or says there are none');
@@ -322,7 +335,7 @@ try {
   await shot('11-challenge');
 
   // Compare groups: groups are shown here for the first time.
-  await page.click('[data-tab="compare"]');
+  await page.click('[data-tool="compare"]');
   await page.waitForSelector('.cmp');
   check((await page.locator('.cmp tbody tr, .cmp tr:has(.rowBtn)').count()) >= 2, 'compare shows one row per category');
   check((await page.locator('.cmp th[scope="col"]').count()) === 4, 'compare by faculty shows three groups');
@@ -343,7 +356,7 @@ try {
   check(await page.locator('#projectHistory').isHidden(), 'Esc closes the project history');
   check(await page.evaluate(() => document.activeElement?.id) === 'historyToggle', 'after Esc, focus is back on Project history');
   await page.click('#historyToggle');
-  await page.click('[data-tab="categories"]');
+  await page.click('[data-tool="categories"]');
   check(await page.locator('#projectHistory').isHidden(), 'changing tab closes the project history');
   await shot('12-compare');
 
@@ -354,13 +367,19 @@ try {
   }
   await shot('9-history');
   const readWhileCoding = Number((await page.textContent('#progress')).match(/^\d+/)[0]);
-  await page.click('#helpSwitch');
-  await page.click('#switchYes');
+  // How the computer helps is changed on the method screen; then the route
+  // has a step for similar answers while reading.
+  await page.click('#methodButton');
+  await page.click('[data-setting="help"]');
+  await page.check('input[name="help"][value="while"]');
+  await page.click('#start');
+  await page.click('[data-tool="similar"]');
   await page.waitForSelector('.read .quote');
   const readAfterSwitch = Number((await page.textContent('#progress')).match(/^\d+/)[0]);
   check(readAfterSwitch >= readWhileCoding, `switching keeps what was read (${readWhileCoding} answers, ${readAfterSwitch} paragraphs)`);
-  const switched = await page.textContent("#helpSwitch");
-  check(switched.includes("while I read"), `the help can be switched from the workspace (${switched})`);
+  await page.click('#historyToggle');
+  check((await page.textContent('#projectHistory')).includes('Switched when the computer helps to: While I read'), 'the help can be changed from the Method button, and the trail says so');
+  await page.keyboard.press('Escape');
   await page.reload();
   await page.click('#tryTable');
   await page.click('#go');

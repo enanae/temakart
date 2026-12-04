@@ -1,0 +1,73 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Project } from '../src/core/project.js';
+import { routeOf, startStep, stepForTab, HOME_TOOLS, SCREENS } from '../src/core/route.js';
+import { toolById, METHODS, OWN } from '../src/core/methods.js';
+
+const withMethod = (id, kind, help = 'after') => {
+  const project = new Project();
+  project.chooseMethod({ id, kind, called: 'categories', help, label: id });
+  return project;
+};
+
+test('only built tools have a place on a screen', () => {
+  for (const tool of HOME_TOOLS) {
+    if (tool === 'readParagraphs') continue; // only in the route of a project from before methods
+    assert.equal(toolById(tool)?.built, true, tool);
+  }
+});
+
+test('every built step of every method opens somewhere', () => {
+  for (const method of [...METHODS, OWN]) {
+    for (const kind of method.kinds) {
+      for (const step of routeOf(withMethod(method.id, kind.id))) {
+        assert.equal(Boolean(step.home), toolById(step.tool).built, `${method.id}/${kind.id}: ${step.label}`);
+      }
+    }
+  }
+});
+
+test('the route follows the kind’s own steps and ends with the report', () => {
+  const steps = routeOf(withMethod('phen', 'marton'));
+  assert.equal(steps[0].label, 'Your preconceptions');
+  assert.equal(steps.at(-1).label, 'Report');
+  assert.equal(steps.at(-1).home, null);
+});
+
+test('a project from before methods keeps the tabs it had', () => {
+  assert.deepEqual(routeOf(Project.fromJSON({ help: 'while' })).map((s) => s.label), ['Read', 'Grow a theme', 'Outliers']);
+  assert.deepEqual(routeOf(Project.fromJSON({ help: 'after' })).map((s) => s.home.screen), Array(5).fill(SCREENS.CODING));
+});
+
+test('the start step is the saved one, else the first built one', () => {
+  const steps = routeOf(withMethod('qca', 'eloKyngas'));
+  assert.equal(steps[0].home, null); // familiarisation is not built yet
+  assert.equal(startStep(steps, null), 1);
+  assert.equal(startStep(steps, 3), 3);
+  assert.equal(startStep(steps, 40), 1);
+  assert.equal(startStep(routeOf(withMethod('phen', 'marton')), null), 1); // after Your preconceptions
+});
+
+test('a tab change moves the route to a step that opens that tab', () => {
+  const steps = routeOf(withMethod('qca', 'eloKyngas'));
+  // steps 2 and 3 both open Codes to categories: pressing 3 stays on 3
+  assert.equal(stepForTab(steps, 3, SCREENS.CODING, 'categories'), 3);
+  assert.equal(stepForTab(steps, 1, SCREENS.CODING, 'categories'), 2);
+  // a tab no step opens keeps the current step
+  assert.equal(stepForTab(steps, 1, SCREENS.CODING, 'challenge'), 1);
+});
+
+test('a new method starts its route from the beginning', () => {
+  const project = withMethod('gt', 'classic');
+  project.step = 3;
+  project.chooseMethod({ id: 'fw', kind: 'gale', called: 'themes', help: 'after', label: 'Framework method' });
+  assert.equal(project.step, null);
+  assert.equal(Project.fromJSON(project.toJSON()).step, null);
+});
+
+test('tools the method has on, but in no step, get a step before the report', () => {
+  const labels = (help) => routeOf(withMethod('qca', 'eloKyngas', help)).map((s) => s.label);
+  assert.deepEqual(labels('while').slice(-4), ['Similar answers while reading', 'Grow a theme', 'Codebook', 'Report with quotes']);
+  assert.ok(!labels('after').includes('Similar answers while reading'), 'similar answers go with how the computer helps');
+  assert.ok(!routeOf(withMethod('ta', 'reflexive')).some((s) => s.tool === 'growTheme'), 'a tool the method leaves out gets no step');
+});

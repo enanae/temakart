@@ -1,33 +1,25 @@
 // The part of the working screen's top bar that belongs to the project, in
-// both ways of working: the method, which help was chosen (and switching
-// it), memos, and the project history as a plain list.
+// both screens: the method, memos, and the project history as a plain
+// list. How the computer helps is changed on the method screen.
 import { $, $$, esc } from './dom.js';
 import { memoBlockHtml, memoWhen, wireMemoBlocks } from './memoBlock.js';
-import { HELP, HELP_NAMES } from '../core/project.js';
 
-const lowerFirst = (text) => text.charAt(0).toLocaleLowerCase() + text.slice(1);
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-const SWITCH_WORDS = {
-  [HELP.WHILE]: 'Similar answers will sit beside every answer, and faculty and year will be shown on each answer.',
-  [HELP.AFTER]: 'You will read and code on your own. Faculty and year are hidden and similar answers stay hidden until you show them, so you code blind.',
-};
-
-export function projectButtonsHtml(project) {
+export function projectButtonsHtml() {
   return `<button class="btn small go" id="methodButton" data-focus="methodButton">Method</button>
-    <button class="btn small show" id="helpSwitch" data-focus="helpSwitch" aria-expanded="false">Help: ${lowerFirst(HELP_NAMES[project.help])}</button>
     <button class="btn small show" id="memosToggle" data-focus="memosToggle" aria-expanded="false" aria-controls="projectMemos">Memos</button>
     <button class="btn small show" id="historyToggle" data-focus="historyToggle" aria-expanded="false" aria-controls="projectHistory">Audit trail</button>`;
 }
 
-// Goes right under the bar: the switch question, then the history list.
+// Goes right under the bar: the one-time method note, then the panels.
 // On wide screens they lie over the content, one under the other.
 export function projectPanelsHtml(project) {
   const note = project.offerMethod
     ? `<div class="notice" id="methodNote" role="status"><span>You can now choose the method you use, so the app shows its steps and names. Your work stays as it is.</span>
       <button class="btn small go" id="methodNoteYes">Choose a method</button><button class="btn small" id="methodNoteNo">Not now</button></div>`
     : '';
-  return `<div class="panelStack">${note}<div class="notice switchAsk" id="switchAsk" hidden></div>
+  return `<div class="panelStack">${note}
     <section class="projectHistory" id="projectMemos" hidden aria-label="Memos"></section>
     <section class="projectHistory" id="projectHistory" hidden aria-label="Audit trail"></section></div>`;
 }
@@ -62,16 +54,13 @@ function memosHtml(project, writing, target) {
     ${all.length ? `<ul class="allMemos">${items}</ul>` : '<p class="small">No memos yet. Write one here, or on a code card, a category or an answer.</p>'}`;
 }
 
-// onSwitch(): the person confirmed switching the help.
 // memoTarget(about) -> { label, open }: optional, see plainTarget.
 // onChange(): the project changed (a memo, the method note), so the
 // workspace saves it.
 // onChooseMethod(): opens the method screen.
-export function wireProjectBar(container, { project, onSwitch, onChooseMethod, memoTarget = null, onChange = () => {} }) {
+export function wireProjectBar(container, { project, onChooseMethod, memoTarget = null, onChange = () => {} }) {
   const target = memoTarget ?? ((about) => plainTarget(project, about));
-  const ask = $('#switchAsk', container);
   const historyBox = $('#projectHistory', container);
-  const helpButton = $('#helpSwitch', container);
   const historyButton = $('#historyToggle', container);
   const memosBox = $('#projectMemos', container);
   const memosButton = $('#memosToggle', container);
@@ -88,18 +77,6 @@ export function wireProjectBar(container, { project, onSwitch, onChooseMethod, m
       $('#methodButton', container).focus();
     };
   }
-
-  helpButton.onclick = () => {
-    const other = project.help === HELP.AFTER ? HELP.WHILE : HELP.AFTER;
-    ask.hidden = !ask.hidden;
-    helpButton.setAttribute('aria-expanded', String(!ask.hidden));
-    ask.innerHTML = `<span>Switch to “${HELP_NAMES[other]}”? ${SWITCH_WORDS[other]} The switch is written in the audit trail.</span>
-      <button class="btn small decide" id="switchYes">Switch</button><button class="btn small decide" id="switchNo">Keep “${HELP_NAMES[project.help]}”</button>`;
-    if (ask.hidden) return;
-    $('#switchYes', ask).onclick = onSwitch;
-    $('#switchNo', ask).onclick = () => { ask.hidden = true; helpButton.setAttribute('aria-expanded', 'false'); helpButton.focus(); };
-    $('#switchYes', ask).focus();
-  };
 
   const showHistory = () => { historyBox.innerHTML = historyHtml(project); };
   historyButton.onclick = () => {
@@ -135,13 +112,11 @@ export function wireProjectBar(container, { project, onSwitch, onChooseMethod, m
 
   // Closes the panels; focus goes back to the button that opened one.
   const close = ({ focus = false } = {}) => {
-    const opener = !memosBox.hidden ? memosButton : !historyBox.hidden ? historyButton : !ask.hidden ? helpButton : null;
+    const opener = !memosBox.hidden ? memosButton : !historyBox.hidden ? historyButton : null;
     memosBox.hidden = true;
     memosButton.setAttribute('aria-expanded', 'false');
     historyBox.hidden = true;
-    ask.hidden = true;
     historyButton.setAttribute('aria-expanded', 'false');
-    helpButton.setAttribute('aria-expanded', 'false');
     if (focus) opener?.focus();
     return opener !== null;
   };
@@ -150,7 +125,11 @@ export function wireProjectBar(container, { project, onSwitch, onChooseMethod, m
   }, true);
   // refresh: keeps an open history list up to date after a change.
   // close: for a change of tab, so a panel never covers the new tab.
+  const buttons = { memos: memosButton, history: historyButton };
+  const boxes = { memos: memosBox, history: historyBox };
   return {
+    // open('memos'): opens a panel if it is closed, for a step of the route.
+    open: (panel) => { if (boxes[panel].hidden) buttons[panel].click(); },
     refresh: () => {
       if (!historyBox.hidden) showHistory();
       if (!memosBox.hidden && !memosBox.contains(document.activeElement)) showMemos();
