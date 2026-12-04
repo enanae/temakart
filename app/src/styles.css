@@ -453,3 +453,6 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .memoList li,.allMemos li{display:grid;gap:2px;justify-items:start;border-left:2px solid var(--hl1);padding-left:10px}
 .memoList p,.allMemos p{margin:0;font-size:15px;line-height:1.45}
 .allMemos{max-height:320px;overflow:auto}
+/* bring in a codebook (epic A4): a file input dressed as a button */
+.fileBtn{display:inline-flex;align-items:center;cursor:pointer}
+.fileBtn:focus-within{outline:2px solid var(--ink);outline-offset:2px}

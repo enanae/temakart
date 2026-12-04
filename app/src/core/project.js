@@ -74,6 +74,41 @@ export class Project {
       .filter((ids) => ids.length > 1);
   }
 
+  // Every code: those on answers, then those only in a brought-in codebook.
+  codeNames() {
+    const names = this.codes.names();
+    return [...names, ...this.codeCards.listed().filter((k) => !names.some((n) => sameName(n, k)))];
+  }
+
+  // The code as spelled in the project, or null.
+  findCode(name) { return this.codeNames().find((n) => sameName(n, name)) ?? null; }
+
+  // Epic A4: a codebook table fills code cards. A card that already has a
+  // different definition, example or rule keeps its own, and the report
+  // says so. exampleOf(quote) -> an answer id or null.
+  bringInCodebook({ rows, sheetName, fileName }, exampleOf) {
+    const report = { codes: rows.length, added: 0, kept: [], examplesFound: 0, examplesMissing: 0 };
+    for (const row of rows) {
+      const code = this.findCode(row.name) ?? row.name;
+      if (!this.findCode(code)) report.added++;
+      this.codeCards.set(code, 'fromCodebook', true);
+      const example = row.example ? exampleOf(row.example) : null;
+      if (row.example) report[example ? 'examplesFound' : 'examplesMissing']++;
+      const incoming = { definition: row.definition, rule: row.rule, example };
+      for (const [field, value] of Object.entries(incoming)) {
+        if (!value) continue;
+        const own = this.codeCards.of(code)[field];
+        if (own && own !== value) report.kept.push(`${CARD_FIELD_NAMES[field]} of “${code}”`);
+        else this.codeCards.set(code, field, value);
+      }
+      this.codeCards.commit(code);
+    }
+    const from = sheetName ? `“${fileName}” (sheet ${sheetName})` : `“${fileName}”`;
+    const kept = report.kept.length ? `; kept your own ${report.kept.length === 1 ? report.kept[0] : `text in ${report.kept.length} places`}` : '';
+    this.history.add(`Brought in a codebook with ${rows.length} ${rows.length === 1 ? 'code' : 'codes'} from ${from}${kept}`);
+    return report;
+  }
+
   // ---- changing codes (fix story 1 from user test round 3, epic A1) ----
   // Each change keeps the code book, code cards, categories, challenge
   // decisions and brought-in codes in step, and is written to the history.
@@ -108,7 +143,7 @@ export class Project {
   // Gives an answer a code and remembers when. Returns the code as stored,
   // or null when the answer already had it.
   codeAnswer(answerId, name, at = Date.now()) {
-    const code = this.codes.add(answerId, name);
+    const code = this.codes.add(answerId, this.findCode(name) ?? name);
     if (code !== null) this.codingTimes.mark(answerId, code, at);
     return code;
   }
@@ -133,7 +168,9 @@ export class Project {
   }
 
   renameCode(code, name) {
-    const old = this.codes.find(code) ?? code;
+    const old = this.findCode(code) ?? code;
+    const other = this.findCode(name);
+    if (other && !sameName(other, old)) throw new Error(`There is already a code called “${other}”. Merge the two codes instead.`);
     const ids = this.codes.answersWith(old);
     const renamed = this.codes.rename(old, name);
     if (renamed === old) return renamed;
@@ -150,8 +187,8 @@ export class Project {
   // Returns { into, answers, lost }: the code kept, how many answers moved,
   // and the code card fields of `from` that differed and were not kept.
   mergeCodes(from, into) {
-    const source = this.codes.find(from) ?? from;
-    const target = this.codes.find(into);
+    const source = this.findCode(from) ?? from;
+    const target = this.findCode(into);
     if (!target) throw new Error(`There is no code called “${into.trim()}”.`);
     this.codingTimes.move(source, target, this.codes.answersWith(source));
     const answers = this.codes.merge(source, target);
@@ -169,10 +206,10 @@ export class Project {
   // Moves some answers from a code to a new or existing code. Returns the
   // code they moved to.
   splitCode(code, answerIds, name) {
-    const source = this.codes.find(code) ?? code;
-    const isNew = !this.codes.find(name);
+    const source = this.findCode(code) ?? code;
+    const isNew = !this.findCode(name);
     const moved = this.codes.move(source, name, answerIds);
-    const to = this.codes.find(name);
+    const to = this.findCode(name);
     const now = Date.now();
     for (const id of moved) { this.codingTimes.forget(id, source); this.codingTimes.mark(id, to, now); }
     this.codeCards.forgetExample(source, moved);

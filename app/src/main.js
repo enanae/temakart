@@ -119,6 +119,7 @@ function read(file) {
   atTop();
   renderHelpScreen(screen, {
     groups: file.shown,
+    codesBrought: file.codes ? session.project.codes.names().length : 0,
     onChoose: (help, expectation) => {
       session.project.choose(help, expectation);
       saveSession(file.sessionKey, { ...session, about: { fileName: file.fileName, savedAt: Date.now() } });
