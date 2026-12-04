@@ -26,7 +26,10 @@ export function codebookColumns(columns) {
 // [{ name, definition, example, rule }] } or throws with a message for the
 // person.
 export function readCodebook(sheets) {
-  const sheet = sheets.find((s) => codebookColumns(s.columns).name);
+  // A temakart file names its sheet; a coding file (epic F2) also has a
+  // Coding sheet with a Code column, which is not the codebook.
+  const named = (s) => codebookColumns(s.columns).name;
+  const sheet = sheets.find((s) => s.name === BOOK_SHEET && named(s)) ?? sheets.find(named);
   if (!sheet) throw new Error('No column called “Code” or “Name” was found. The first row should name the columns: Code, Definition, Example, Coding rule.');
   const columns = codebookColumns(sheet.columns);
   const seen = new Set();
@@ -130,21 +133,32 @@ export function codebookFileSheets(project, { fingerprint, answers, withQuoting 
     ['Made', isoDay(at)],
     [KEY.format, FORMAT],
   ];
-  const book = [['Code', 'Definition', 'Coding rule', 'Example answer id'], ...codes.map((code) => {
-    const card = project.codeCards.of(code);
-    return [code, card.definition ?? '', card.rule ?? '', card.example ?? ''];
-  })];
-  const sheets = [{ name: BOOK_SHEET, rows: book }, { name: ABOUT_SHEET, rows: [['About', ''], ...about] }];
+  const sheets = [codebookSheet(project), { name: ABOUT_SHEET, rows: [['About', ''], ...about] }];
   if (memos.length) sheets.push({ name: MEMO_SHEET, rows: [['Code', 'Date', 'Memo'], ...memos.map((m) => [m.about.ref, isoDay(m.at), m.text])] });
   return sheets;
 }
 
+// The Codebook sheet: one row per code with its card. Examples are answer
+// ids, never text.
+export function codebookSheet(project) {
+  return { name: BOOK_SHEET, rows: [['Code', 'Definition', 'Coding rule', 'Example answer id'], ...project.codeNames().map((code) => {
+    const card = project.codeCards.of(code);
+    return [code, card.definition ?? '', card.rule ?? '', card.example ?? ''];
+  })] };
+}
+
+// The About sheet's key and value pairs, or null when there is none.
+export function aboutPairs(sheets) {
+  const sheet = sheets.find((s) => s.name === ABOUT_SHEET);
+  return sheet ? new Map((sheet.grid ?? []).map((r) => [String(r[0] ?? '').trim(), String(r[1] ?? '').trim()])) : null;
+}
+
+export { ABOUT_SHEET, KEY as ABOUT_KEYS, methodLabel, isoDay };
+
 // What a temakart codebook file says about itself, or null for any other
 // codebook: { fingerprint, method, called }.
 export function aboutOf(sheets) {
-  const sheet = sheets.find((s) => s.name === ABOUT_SHEET);
-  if (!sheet) return null;
-  const pairs = new Map((sheet.grid ?? []).map((r) => [String(r[0] ?? '').trim(), String(r[1] ?? '').trim()]));
-  if (pairs.get(KEY.format) !== FORMAT) return null;
+  const pairs = aboutPairs(sheets);
+  if (pairs?.get(KEY.format) !== FORMAT) return null;
   return { fingerprint: pairs.get(KEY.fingerprint) ?? '', method: pairs.get(KEY.method) ?? '', called: pairs.get(KEY.called) ?? '' };
 }

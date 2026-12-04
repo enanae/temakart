@@ -114,3 +114,53 @@ test('F1: the saved file comes back in through Bring in a codebook, with example
   assert.equal(partner.codes.names().length, 0, 'no coding came with it');
   assert.ok(FORMAT);
 });
+
+test('F2: the coding file holds answer ids, fingerprints and codes for answers looked at, never text', async () => {
+  const { codingFileSheets, readCodingFile, sameInterviewFile, codingOf } = await import('../src/core/coders.js');
+  const project = sharedProject();
+  project.readAnswers.add('B16'); // read, given no code
+  const all = [...answers, { id: 'B16', text: 'Ingen kommentar her nei' }, { id: 'B17', text: 'Not looked at' }];
+  const fingerprints = await answerFingerprints(all);
+  const sheets = codingFileSheets(project, { fingerprints, coder: 'KH' });
+  const json = JSON.stringify(sheets);
+  for (const { text } of all) assert.ok(!json.includes(text));
+  assert.ok(!json.includes('Close to identity'), 'no memos');
+  assert.deepEqual(sheets[0].rows.slice(1).map(([id, , code]) => [id, code]), [['B16', ''], ['B14', 'fagspråk'], ['B15', 'tid']]);
+  const file = readCodingFile(readSheets(writeSheets(sheets).buffer));
+  assert.equal(file.coder, 'KH');
+  assert.equal(file.fingerprint, fingerprints.file);
+  assert.deepEqual(file.coding, codingOf(project));
+  assert.equal(file.book.rows[0].exampleId, 'B14');
+  assert.equal(sameInterviewFile(fingerprints, file).same, true, 'a file may cover fewer answers than the interview file');
+  const changed = await answerFingerprints([{ id: 'B14', text: 'Another text' }, ...all.slice(1)]);
+  assert.deepEqual(sameInterviewFile(changed, file), { same: false, onlyTheirs: 0, changed: 1 });
+  const codebook = readSheets(writeSheets(codebookFileSheets(project, { fingerprint: 'x', answers })).buffer);
+  assert.throws(() => readCodingFile(codebook), /codebook file, not a coding file/);
+  // Bring in a codebook with a coding file reads its Codebook sheet, not the Coding sheet
+  assert.equal(readCodebook(readSheets(writeSheets(sheets).buffer)).sheetName, 'Codebook');
+});
+
+test('F2: on a wiped lab PC, bringing back my own coding file restores codes, reading and cards', async () => {
+  const { codingFileSheets, readCodingFile, restoreOwnCoding } = await import('../src/core/coders.js');
+  const fingerprints = await answerFingerprints(answers);
+  const file = readCodingFile(readSheets(writeSheets(codingFileSheets(sharedProject(), { fingerprints })).buffer));
+  const fresh = new Project();
+  const result = restoreOwnCoding(fresh, file, 'coding.xlsx', (row) => row.exampleId || null);
+  assert.deepEqual(result, { answers: 2, codes: 2 });
+  assert.deepEqual(fresh.codes.codesOf('B14'), ['fagspråk']);
+  assert.ok(fresh.readAnswers.has('B15'));
+  assert.equal(fresh.codeCards.of('fagspråk').definition, 'Words from the subject');
+  const saved = Project.fromJSON(JSON.parse(JSON.stringify(fresh)));
+  assert.equal(saved.coders.me, '');
+});
+
+test('F: Intercoder reliability is a route step in coding reliability TA, quantitative and directed content analysis, one switch away elsewhere', async () => {
+  const { routeOf } = await import('../src/core/route.js');
+  const route = (id, kind) => { const p = new Project(); p.chooseMethod({ id, kind, called: 'codes', help: 'after', label: id }); return routeOf(p); };
+  for (const [id, kind] of [['ta', 'reliability'], ['quant', 'krippendorff'], ['dca', 'hsiehShannon'], ['dca', 'mayringDeductive']]) {
+    const step = route(id, kind).find((s) => s.tool === 'intercoder');
+    assert.deepEqual(step?.home, { screen: 'coding', tab: 'coders' }, `${id}/${kind}`);
+  }
+  assert.ok(!route('qca', 'eloKyngas').some((s) => s.tool === 'intercoder'));
+  assert.ok(!route('ta', 'reflexive').some((s) => s.tool === 'intercoder'));
+});
