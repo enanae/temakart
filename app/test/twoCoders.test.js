@@ -207,3 +207,33 @@ test('F4: the loop line shows alpha only when switched on', async () => {
   switchAlpha(project, true);
   assert.match(evidenceLines(project, loop, [])[0], /^Krippendorff’s alpha, all codes: -?\d\.\d{3}, from 2 answers coded by both\.$/);
 });
+
+test('F1 with B2: de-identification decisions travel by fingerprint, never as words', async () => {
+  const { Deidentification, findWords } = await import('../src/core/deidentify.js');
+  const { deidSheet, readDeidSheet, applySharedDeid } = await import('../src/core/sharedDeid.js');
+  const texts = [{ text: 'Jeg snakket med Kari i Tromsø.', personId: 'S1' }, { text: 'Kari var der.', personId: 'S2' }];
+  const rows = findWords(texts);
+  const kari = rows.find((r) => r.key === 'kari');
+  const tromso = rows.find((r) => r.key === 'tromsø');
+  const mine = new Deidentification({ own: ['snakket med'] });
+  mine.replace(kari, texts);
+  mine.relabel(kari.key, 'a friend');
+  mine.notIdentifying = { tromsø: true };
+  mine.replace(findWords(texts, mine.own).find((r) => r.key === 'snakket med'), texts);
+  const { secret } = await answerFingerprints([{ id: 'a', text: texts[0].text }, { id: 'b', text: texts[1].text }]);
+  const { sheet, ownLeftOut } = await deidSheet(mine, secret);
+  assert.equal(ownLeftOut, 1);
+  const json = JSON.stringify(sheet);
+  for (const word of ['Kari', 'kari', 'Tromsø', 'tromsø', 'snakket', 'S1', 'S2']) assert.ok(!json.includes(word), `no “${word}” in the file`);
+  assert.equal(sheet.rows.length, 3);
+  const back = readDeidSheet(readSheets(writeSheets([sheet]).buffer));
+  const partner = new Deidentification();
+  const result = await applySharedDeid(partner, back, texts, secret);
+  assert.deepEqual(result, { applied: 2, kept: 0, notFound: 0 });
+  assert.equal(partner.replaced.kari.form, 'Kari', 'the word comes from the partner’s own file');
+  assert.equal(partner.labelFor('kari', 'S2'), '[a friend]');
+  assert.deepEqual(partner.replaced.kari.numbers, mine.replaced.kari.numbers);
+  assert.equal(partner.notIdentifying[tromso.key], true);
+  const other = new Deidentification();
+  assert.equal((await applySharedDeid(other, back, texts, 'another file')).applied, 0, 'without the same interview file nothing matches');
+});

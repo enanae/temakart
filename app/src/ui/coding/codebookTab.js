@@ -23,13 +23,14 @@ function shareButton(ws) {
 
 function sharePanel(ws) {
   if (ws.bookPanel !== 'share') return '';
-  const { codes, memos, quoting } = ws.shareSummary();
+  const { codes, memos, quoting, ownDecided } = ws.shareSummary();
   const tick = quoting ? `<label class="toggle"><input type="checkbox" id="shareQuoting" data-focus="shareQuoting"${ws.shareQuoting ? ' checked' : ''}> Also put in the ${plural(quoting, 'memo')} that ${quoting === 1 ? 'quotes' : 'quote'} an answer</label>
     <p class="small">Left out unless you tick it. The file says which you chose.</p>` : '';
   return `<div class="bookForm sharePanel" role="group" aria-labelledby="shareTitle">
     <h3 id="shareTitle">A codebook file for a second coder</h3>
-    <p>It holds your ${plural(codes, 'code')} with their definitions and coding rules, the answer id of each example${memos ? `, your method settings and ${plural(memos, 'memo')} on codes` : ' and your method settings'}. It never holds interview text, which answers you gave which codes, or the computer’s readings of the answers.</p>
+    <p>It holds your ${plural(codes, 'code')} with their definitions and coding rules, the answer id of each example, your de-identification decisions${memos ? `, your method settings and ${plural(memos, 'memo')} on codes` : ' and your method settings'}. Each de-identified word is named only by a fingerprint, so the words themselves stay out. It never holds interview text, which answers you gave which codes, or the computer’s readings of the answers.</p>
     ${tick}
+    ${ownDecided ? `<p class="small">${plural(ownDecided, 'word or phrase', 'words or phrases')} you typed in yourself on the De-identify step cannot go in without the words themselves. Tell your partner which, so they can add them.</p>` : ''}
     <p class="small">Your partner opens the same interview file in their own browser and brings this file in on the Codebook step. A fingerprint of the interview file goes with it, so their app can check that you both have the same file.</p>
     <div class="nav"><button class="btn small make" id="shareSave" data-focus="shareSave">Save the codebook file</button><button class="btn small" id="shareCancel" data-focus="shareCancel">Cancel</button></div>
   </div>`;
@@ -48,6 +49,8 @@ function reportHtml(ws) {
   if (r.examplesFound) parts.push(`${plural(r.examplesFound, 'example')} matched to an answer in this file.`);
   if (r.examplesMissing) parts.push(`${plural(r.examplesMissing, 'example')} did not match exactly one answer in this file, so ${r.examplesMissing === 1 ? 'it was' : 'they were'} left out; you can choose one on the card.`);
   if (r.kept.length) parts.push(`Your own text was kept for the ${r.kept.map(esc).join(', ')}.`);
+  if (r.deid?.applied) parts.push(`${plural(r.deid.applied, 'de-identification decision')} came with it and now show in your answers.`);
+  if (r.deid?.kept) parts.push(`You had already decided about ${plural(r.deid.kept, 'word')} it covers, so your own decisions were kept.`);
   if (r.otherFile) parts.push('It was made with a different interview file, or another version of it. Check with your partner that you both have the same file before you code.');
   if (r.otherMethod) parts.push(`It was made for ${esc(r.otherMethod)}; your project uses another method.`);
   return `<div class="notice" role="status"><span>${parts.join(' ')}</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
