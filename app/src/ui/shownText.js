@@ -4,7 +4,7 @@
 // the person switches on "Show words to check while reading", words not
 // yet decided get a dotted line.
 import { esc } from './dom.js';
-import { HIDES, findWords, projectTexts, wordsToCheckIn } from '../core/deidentify.js';
+import { HIDES, findWords, keyOf, projectTexts, wordsToCheckIn } from '../core/deidentify.js';
 import { paragraphId } from '../core/units.js';
 
 const tagHtml = (piece) => `<span class="placeholder"><span class="srOnly">placeholder, </span>${esc(piece.label)}<span class="srOnly">, hides ${esc(HIDES[piece.kind])}</span></span>`;
@@ -55,6 +55,16 @@ export function wordRows(ws) {
     found.set(ws, kept);
   }
   return kept.rows;
+}
+
+// Epic C4: whether a word may identify a student, so the audit trail
+// names it only when it cannot: a word the rules find that is not marked
+// "not identifying", or a word of the person's own list.
+export function mayIdentify(ws, word) {
+  const key = keyOf(word);
+  const { deid } = ws.project;
+  if (deid.isReplaced(key) || deid.own.some((own) => keyOf(own) === key)) return true;
+  return wordRows(ws).some((row) => row.key === key && !deid.notIdentifying[row.key]);
 }
 
 export function refreshWordsToCheck(ws) {

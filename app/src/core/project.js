@@ -16,6 +16,7 @@ import { CoderWork } from './coders.js';
 import { QuoteBook } from './quotes.js';
 
 const DEID = Object.freeze({ about: 'deidentify' });
+import { CORPUS, corpusSettingsOf, wordInTrail, toolNote, MAX_MIN_STUDENTS } from './corpusTools.js';
 const QUOTE = 'quote';
 
 // Entries of the method record in the audit trail (epic H6).
@@ -37,7 +38,7 @@ function noteCodes(entries, answerIds, codes) {
 }
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -46,6 +47,7 @@ export class Project {
     this.deid = Deidentification.fromJSON(deid); // epic B: decisions on words that may identify a student
     this.wordForms = { ...wordForms }; // epic C1: { word: [forms the person added] }
     this.stopWordChanges = { added: [...(stopWordChanges.added ?? [])], removed: [...(stopWordChanges.removed ?? [])] }; // epic C3
+    this.corpusTools = corpusSettingsOf(corpusTools); // epic C4: settings of the corpus tools, and which were used
     this.coders = CoderWork.fromJSON(coders); // epic F: two coders
     this.quotes = QuoteBook.fromJSON(quotes); // epic D1: quotes chosen for the report
     // epic D4: the method choices draft as the person edited it, or null;
@@ -159,39 +161,67 @@ export class Project {
   // Epic C1: a form of a word the person adds to its search, such as
   // nynorsk "tverrfagleg" for "tverrfaglig". Throws for an empty form or
   // one already there.
-  addWordForm(word, form) {
+  // named: whether the audit trail may name the words (epic C4).
+  addWordForm(word, form, { named = false } = {}) {
     const key = word.trim().toLocaleLowerCase('nb');
     const clean = form.trim().toLocaleLowerCase('nb');
     if (!clean) throw new Error('Type a form first.');
     const forms = this.wordForms[key] ?? [];
     if (clean === key || forms.includes(clean)) throw new Error('That form is in the search already.');
     this.wordForms = { ...this.wordForms, [key]: [...forms, clean] };
+    this.history.add(named ? `Concordance: added the form “${clean}” to the search for “${key}”` : 'Concordance: added a form of your own to a search', CORPUS);
   }
 
-  removeWordForm(word, form) {
+  removeWordForm(word, form, { named = false } = {}) {
     const key = word.trim().toLocaleLowerCase('nb');
     this.wordForms = { ...this.wordForms, [key]: (this.wordForms[key] ?? []).filter((f) => f !== form) };
+    this.history.add(named ? `Concordance: took the form “${form}” out of the search for “${key}”` : 'Concordance: took a form of your own out of a search', CORPUS);
   }
 
   formsOf(word) { return this.wordForms[word.trim().toLocaleLowerCase('nb')] ?? []; }
 
   // Epic C3: the person's changes to the stop-word list. Leaving a word
   // out adds it; counting a shipped stop word after all takes it out.
-  leaveOutWord(word) {
+  leaveOutWord(word, { named = false } = {}) {
     const w = word.trim().toLocaleLowerCase('nb');
     if (!w) throw new Error('Type a word first.');
     const { added, removed } = this.stopWordChanges;
     this.stopWordChanges = removed.includes(w)
       ? { added, removed: removed.filter((x) => x !== w) }
       : { added: added.includes(w) ? added : [...added, w], removed };
+    this.history.add(`Word frequencies: left out ${wordInTrail(w, named)} as a stop word`, CORPUS);
   }
 
-  countWordAgain(word, shipped) {
+  countWordAgain(word, shipped, { named = false } = {}) {
     const w = word.trim().toLocaleLowerCase('nb');
     const { added, removed } = this.stopWordChanges;
     this.stopWordChanges = added.includes(w)
       ? { added: added.filter((x) => x !== w), removed }
       : { added, removed: shipped.has(w) && !removed.includes(w) ? [...removed, w] : removed };
+    this.history.add(`Word frequencies: counted ${wordInTrail(w, named)}, not a stop word`, CORPUS);
+  }
+
+  // Epic C4: the first use of a corpus tool says how it works. Returns
+  // whether this was the first use.
+  useCorpusTool(tool) {
+    if (this.corpusTools.used.includes(tool)) return false;
+    this.corpusTools.used.push(tool);
+    this.history.add(toolNote(tool, this), CORPUS);
+    return true;
+  }
+
+  setKeyMinStudents(n) {
+    const clean = Math.min(Math.max(Math.round(n), 1), MAX_MIN_STUDENTS);
+    if (!Number.isFinite(clean) || clean === this.corpusTools.keyMinStudents) return;
+    const before = this.corpusTools.keyMinStudents;
+    this.corpusTools.keyMinStudents = clean;
+    this.history.add(`Keywords (keyness): words used by fewer than ${clean} students left out (was ${before})`, CORPUS);
+  }
+
+  setUseStopWords(on) {
+    if (on === this.corpusTools.useStopWords) return;
+    this.corpusTools.useStopWords = on;
+    this.history.add(on ? 'Word frequencies: stop words left out again' : 'Word frequencies: stop words counted', CORPUS);
   }
 
   // Epic B2: the person decides each use of a word on its own.
@@ -537,6 +567,7 @@ export class Project {
       deid: this.deid,
       wordForms: this.wordForms,
       stopWordChanges: this.stopWordChanges,
+      corpusTools: this.corpusTools,
       coders: this.coders,
       quotes: this.quotes.toJSON(),
       report: this.report,

@@ -1,0 +1,36 @@
+// Epic C4: what each corpus tool shows, in the audit trail. The first use
+// of a tool records how it works and its settings; each later change of a
+// setting is recorded too, so a reader of the trail can tell how a
+// concordance, a keyword list or a frequency table was made.
+import { CHANCE, MIN_STUDENTS } from './keyness.js';
+import { STOP_WORDS_VERSION } from './stopWords.js';
+import { stopWordsOf } from './wordCounts.js';
+
+export const CORPUS = Object.freeze({ about: 'corpus' });
+export const MAX_MIN_STUDENTS = 50;
+
+// The settings saved with the project. used: the tools opened so far.
+export function corpusSettingsOf({ keyMinStudents = MIN_STUDENTS, useStopWords = true, used = [] } = {}) {
+  return { keyMinStudents, useStopWords, used: [...used] };
+}
+
+// A word the person typed or picked, as the trail names it. A word that
+// may identify a student is never named.
+export const wordInTrail = (word, named) => (named ? `“${word}”` : 'a word');
+
+function stopWordLine(project) {
+  const { added, removed } = project.stopWordChanges;
+  const size = stopWordsOf(project.stopWordChanges).size;
+  const changes = added.length || removed.length ? `, with ${added.length} added and ${removed.length} taken out by you` : '';
+  return `stop words left out (list of ${STOP_WORDS_VERSION}, ${size} words${changes})`;
+}
+
+const NOTES = {
+  concordance: () => 'Used the concordance (keyword in context): every use of a word with the words around it, found by the start of the word and any forms you add. It reads the answers as shown, with placeholders.',
+  keyness: (project) => `Used keywords (keyness): each word in a group against the same word in all other groups. Log-likelihood (G², Dunning 1993) with a cut-off of ${CHANCE} (p < 0.05); “times more often” from the log ratio (Hardie 2014); words used by fewer than ${project.corpusTools.keyMinStudents} students left out. Placeholders are not counted.`,
+  counts: (project) => `Used word frequencies: words counted as written, with uses and students for each group; ${project.corpusTools.useStopWords ? stopWordLine(project) : 'stop words counted'}. Placeholders are not counted.`,
+};
+
+export const TOOLS = Object.freeze(Object.keys(NOTES));
+
+export function toolNote(tool, project) { return NOTES[tool](project); }

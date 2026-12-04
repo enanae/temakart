@@ -10,6 +10,7 @@ import { groupStudents, countByGroup, SMALL_GROUP } from '../../core/groups.js';
 import { shownHtml } from '../shownText.js';
 import { typicalWords, MIN_STUDENTS } from '../../core/keyness.js';
 import { openUses } from '../concordancePanel.js';
+import { mayIdentify } from '../shownText.js';
 import { mapOn } from '../../map/readingMap.js';
 import { renderGroupMaps } from '../../map/groupMaps.js';
 import { wordFrequencies, wordsOfStudent, stopWordsOf } from '../../core/wordCounts.js';
@@ -145,7 +146,7 @@ function wordsView(ws, groups) {
   const groupOf = new Map(groups.flatMap((g) => g.students.map((id) => [id, g.key])));
   const { deid } = ws.project;
   const texts = ws.corpus.units.map((u) => ({ text: deid.shown(u.text, u.personId, u.id), personId: u.personId }));
-  const min = ws.keyMin ?? MIN_STUDENTS;
+  const min = ws.project.corpusTools.keyMinStudents;
   const { words } = typicalWords(texts, (id) => groupOf.get(id), target.key, { minStudents: min });
   const picker = `<div class="seg keyGroups" role="group" aria-label="Group">${groups.map((g) => `<button class="${g === target ? 'on' : ''}" data-key-group="${esc(g.key)}" data-focus="kg-${esc(g.key)}" aria-pressed="${g === target}">${esc(g.label)}</button>`).join('')}</div>`;
   const small = target.students.length < SMALL_GROUP
@@ -174,9 +175,10 @@ function wireWords(body, ws) {
   const min = $('#keyMin', body);
   if (min) {
     min.onchange = () => {
-      const n = Math.round(Number(min.value));
-      ws.keyMin = Number.isFinite(n) && n >= 1 ? Math.min(n, 50) : MIN_STUDENTS;
+      const n = Number(min.value);
+      ws.project.setKeyMinStudents(Number.isFinite(n) && n >= 1 ? n : MIN_STUDENTS);
       ws.focusNext('keyMin');
+      ws.save();
       ws.render();
     };
   }
@@ -187,7 +189,7 @@ function countsView(ws, groups) {
   const groupOf = new Map(groups.flatMap((g) => g.students.map((id) => [id, g.key])));
   const { deid } = ws.project;
   const texts = ws.corpus.units.map((u) => ({ text: deid.shown(u.text, u.personId, u.id), personId: u.personId }));
-  const useStop = ws.useStopWords ?? true;
+  const useStop = ws.project.corpusTools.useStopWords;
   const stopWords = useStop ? stopWordsOf(ws.project.stopWordChanges) : new Set();
   const { words, counted } = wordFrequencies(texts, { stopWords, groupOf: (id) => groupOf.get(id) ?? null });
   const shown = words.slice(0, ws.countsShown ?? SHOWN_COUNTS);
@@ -228,20 +230,21 @@ function countsView(ws, groups) {
 
 function wireCounts(body, ws) {
   const redraw = (focus) => { ws.focusNext(focus); ws.save(); ws.render(); };
-  $('#useStop', body)?.addEventListener('change', (event) => { ws.useStopWords = event.target.checked; redraw('useStop'); });
-  for (const button of $$('[data-leave-out]', body)) button.onclick = () => { ws.project.leaveOutWord(button.dataset.leaveOut); redraw('stopWord'); };
-  for (const button of $$('[data-count-again]', body)) button.onclick = () => { ws.project.countWordAgain(button.dataset.countAgain, SHIPPED); redraw('stopWord'); };
+  const named = (word) => ({ named: !mayIdentify(ws, word) });
+  $('#useStop', body)?.addEventListener('change', (event) => { ws.project.setUseStopWords(event.target.checked); redraw('useStop'); });
+  for (const button of $$('[data-leave-out]', body)) button.onclick = () => { ws.project.leaveOutWord(button.dataset.leaveOut, named(button.dataset.leaveOut)); redraw('stopWord'); };
+  for (const button of $$('[data-count-again]', body)) button.onclick = () => { ws.project.countWordAgain(button.dataset.countAgain, SHIPPED, named(button.dataset.countAgain)); redraw('stopWord'); };
   const form = $('#stopForm', body);
   if (form) {
     const field = $('#stopWord', body);
     form.onsubmit = (event) => {
       event.preventDefault();
-      try { ws.project.leaveOutWord(field.value); } catch (error) { $('#stopError', body).textContent = error.message; field.focus(); return; }
+      try { ws.project.leaveOutWord(field.value, named(field.value)); } catch (error) { $('#stopError', body).textContent = error.message; field.focus(); return; }
       redraw('stopWord');
     };
     $('#stopCount', body).onclick = () => {
       if (!field.value.trim()) { $('#stopError', body).textContent = 'Type a word first.'; field.focus(); return; }
-      ws.project.countWordAgain(field.value, SHIPPED);
+      ws.project.countWordAgain(field.value, SHIPPED, named(field.value));
       redraw('stopWord');
     };
   }
@@ -270,6 +273,7 @@ export function renderCompareTab(body, ws) {
   }
   if (ws.compareView === 'counts') {
     const groups = groupStudents(ws.students(), ws.compareBy);
+    if (ws.project.useCorpusTool('counts')) ws.save();
     body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws)}</div>${countsView(ws, groups)}`;
     wireViews(body, ws);
     wireCounts(body, ws);
@@ -278,6 +282,7 @@ export function renderCompareTab(body, ws) {
   }
   if (ws.compareView === 'words') {
     const groups = groupStudents(ws.students(), ws.compareBy);
+    if (ws.project.useCorpusTool('keyness')) ws.save();
     body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws)}</div>${wordsView(ws, groups)}`;
     wireViews(body, ws);
     wireWords(body, ws);
