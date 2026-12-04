@@ -37,14 +37,17 @@ async function readWithModel(model, texts, indexes, progress, stillWanted) {
 // are used and kept up to date, but nothing new starts being remembered).
 // owner: the saved work the reading belongs to (see rememberedReadings).
 // stillWanted(): false once the person has left this file.
+// onKeep(): called once it is settled that this file is remembered, so the
+// caller can keep a copy of the file too (also when the box had not settled).
 // Returns true when the corpus has its meaning, false when it was left.
-export async function findMeaning(corpus, { model, remembering, owner, stillWanted = () => true }, progress) {
+export async function findMeaning(corpus, { model, remembering, owner, stillWanted = () => true, onKeep = () => {} }, progress) {
   const texts = corpus.units.map((u) => u.text);
   const keys = await paragraphKeys(await model.modelId(), texts);
   if (remembering === false) await forgetParagraphs(keys, owner);
   const vectors = remembering === false ? texts.map(() => null) : await recallParagraphs(keys);
   const missing = texts.map((_, i) => i).filter((i) => !vectors[i]);
   const keep = remembering === true || (remembering === null && missing.length < texts.length);
+  if (keep) onKeep();
 
   if (!missing.length) progress.recalled();
   else {

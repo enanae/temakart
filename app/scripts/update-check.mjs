@@ -114,7 +114,7 @@ try {
   check(await page.locator('[data-part="readings"]').isHidden(), 'the remembered similar answers can be deleted');
   await openTestFile({ tickRemember: true, again: true });
   await page.waitForSelector('#startNow, .read .quote', { timeout: 60000 });
-  await page.waitForSelector('.mosaic i.on, .cards .card', { timeout: 300000 });
+  await page.waitForSelector('.cards .card', { timeout: 300000 });
   check(modelDownloads.length === 0, `the kept language model is used, not downloaded again (${modelDownloads.length} parts downloaded)`);
 
   // People control what is kept: each part can be deleted on its own.
@@ -129,6 +129,20 @@ try {
   await page.waitForTimeout(300);
   check(await page.locator('[data-open]').isHidden(), 'the copy of the file can be deleted; Open again goes away');
   check((await page.locator('.saved').count()) === 1, 'the work itself stays until it is removed');
+  await page.waitForSelector('[data-no-copy]:not([hidden])', { timeout: 5000 });
+  check(true, 'without a copy, the start page says how to carry on, with a Choose the file button');
+
+  // Saved work with remembered answers but no copy (as for files read before
+  // copies were kept): opening the file and pressing Read at once, before
+  // the box has settled, must keep a copy, so Open again works next time.
+  await page.click('#tryTest');
+  await page.waitForSelector('#go');
+  await page.click('#go');
+  await page.waitForSelector('.read .quote', { timeout: 300000 });
+  await page.waitForSelector('.cards .card', { timeout: 300000 });
+  await page.goto(home);
+  await page.waitForSelector('[data-open]:not([hidden])', { timeout: 5000 });
+  check(await page.locator('[data-no-copy]').isHidden(), 'after a quick Read, the copy is kept and Open again is back');
 } finally {
   await browser.close();
   server.close();
