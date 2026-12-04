@@ -37,7 +37,7 @@ function noteCodes(entries, answerIds, codes) {
 }
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -45,6 +45,7 @@ export class Project {
     this.rounds = rounds; // epic H12: [{ n, at, note, saved }] for each round finished
     this.deid = Deidentification.fromJSON(deid); // epic B: decisions on words that may identify a student
     this.wordForms = { ...wordForms }; // epic C1: { word: [forms the person added] }
+    this.stopWordChanges = { added: [...(stopWordChanges.added ?? [])], removed: [...(stopWordChanges.removed ?? [])] }; // epic C3
     this.coders = CoderWork.fromJSON(coders); // epic F: two coders
     this.quotes = QuoteBook.fromJSON(quotes); // epic D1: quotes chosen for the report
     // epic D4: the method choices draft as the person edited it, or null;
@@ -173,6 +174,25 @@ export class Project {
   }
 
   formsOf(word) { return this.wordForms[word.trim().toLocaleLowerCase('nb')] ?? []; }
+
+  // Epic C3: the person's changes to the stop-word list. Leaving a word
+  // out adds it; counting a shipped stop word after all takes it out.
+  leaveOutWord(word) {
+    const w = word.trim().toLocaleLowerCase('nb');
+    if (!w) throw new Error('Type a word first.');
+    const { added, removed } = this.stopWordChanges;
+    this.stopWordChanges = removed.includes(w)
+      ? { added, removed: removed.filter((x) => x !== w) }
+      : { added: added.includes(w) ? added : [...added, w], removed };
+  }
+
+  countWordAgain(word, shipped) {
+    const w = word.trim().toLocaleLowerCase('nb');
+    const { added, removed } = this.stopWordChanges;
+    this.stopWordChanges = added.includes(w)
+      ? { added: added.filter((x) => x !== w), removed }
+      : { added, removed: shipped.has(w) && !removed.includes(w) ? [...removed, w] : removed };
+  }
 
   // Epic B2: the person decides each use of a word on its own.
   replaceWordByUse(row, texts) {
@@ -516,6 +536,7 @@ export class Project {
       loopEnded: this.loopEnded,
       deid: this.deid,
       wordForms: this.wordForms,
+      stopWordChanges: this.stopWordChanges,
       coders: this.coders,
       quotes: this.quotes.toJSON(),
       report: this.report,

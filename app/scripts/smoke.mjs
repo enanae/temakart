@@ -413,6 +413,16 @@ try {
   await page.waitForSelector('.keyWords');
   check(await page.evaluate(() => document.activeElement?.dataset.focus) === 'view-words', 'focus stays on Keywords (keyness)');
   check((await page.textContent('.keyWords')).includes('not likely by chance') || (await page.textContent('.keyWords')).includes('No word is used'), 'keywords say what they show in one line');
+  // Word frequencies (epic C3): uses and students side by side, stop words left out.
+  await page.click('[data-view="counts"]');
+  await page.waitForSelector('.countTable');
+  const countedWords = await page.locator('.countTable tbody th').allInnerTexts();
+  check(countedWords.length > 0 && !countedWords.includes('og'), 'word frequencies leave out stop words such as og');
+  await page.fill('#stopWord', 'og');
+  await page.click('#stopCount');
+  await page.waitForSelector('[data-count-again], .kwicFormList');
+  check((await page.locator('.countTable tbody th').allInnerTexts()).includes('og'), 'a stop word can be counted after all');
+  check(await page.evaluate(() => document.activeElement?.id) === 'stopWord', 'focus stays in the stop-word field');
   await page.click('[data-view="categories"]');
   await page.waitForSelector('.cmp');
   await page.click('#historyToggle');
