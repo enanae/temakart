@@ -83,7 +83,7 @@ def main(out_path):
         meta["tableMbFloat32"] = round(table.shape[0] * table.shape[1] * 4 / 2**20)
         meta["tableMbInt8"] = round(table.shape[0] * table.shape[1] / 2**20)
         results[repo] = {"about": meta, "scores": scores(lambda t: model.encode(t), data)}
-        print(repo, json.dumps(results[repo]["scores"]), flush=True)
+        print(repo, json.dumps(results[repo]), flush=True)
     reference = SentenceTransformer(REFERENCE, device="cpu")
     results[REFERENCE] = {"about": about(REFERENCE), "scores": scores(lambda t: reference.encode(t, batch_size=16), data)}
     print(REFERENCE, json.dumps(results[REFERENCE]["scores"]), flush=True)
