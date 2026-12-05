@@ -303,7 +303,9 @@ async function startReading(file, session, { toolsFirst = false } = {}) {
     atTop();
     renderComputerTools(screen, {
       project,
+      corpus,
       fileName,
+      watch,
       models: model.allModelFiles(),
       inUse: modelInUse,
       onChange: () => (workspace ? workspace.save() : save()),

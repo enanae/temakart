@@ -71,3 +71,47 @@ export function setSeed(settings, history, value) {
   history.add(`Computer tools: random seed set to ${seed} (was ${before})`, COMPUTER);
   return true;
 }
+
+// ---------- epic H8 and H9: runs and codes from them ----------
+
+export const CLUSTER_NAMES = Object.freeze({
+  kmeans: 'k-means',
+  agglomerative: 'agglomerative clustering (average linkage)',
+  hdbscan: 'BERTopic-style clustering (UMAP to 5 dimensions, then HDBSCAN)',
+});
+
+// run: { settings: { method, k, seed }, unit, model: { id, version },
+// groups, check: { by, ari, same } }.
+export function settingsOfRun({ settings, unit, model }) {
+  const k = settings.method === 'hdbscan' ? '' : `, k = ${settings.k}`;
+  const seed = settings.method === 'agglomerative' ? '' : `, seed ${settings.seed}`;
+  return `${CLUSTER_NAMES[settings.method]}${k}, ${unitName(unit)}${seed}, embeddings of ${model.id} (version ${model.version})`;
+}
+
+// The stability check in plain words, beside the number.
+export function stabilityWords({ groups, check }) {
+  const how = check.by === 'seed' ? 'Running again with another seed' : 'Running again without a random tenth of the items';
+  const ari = check.ari.toFixed(2);
+  return `${how}, ${check.same} of ${groups.length} clusters stayed mostly the same (adjusted Rand index ${ari}).`;
+}
+
+export function noteClusterRun(history, run, outside) {
+  const none = outside ? `, ${outside.toLocaleString('en-GB')} in no cluster` : '';
+  history.add(`Clustering: ${settingsOfRun(run)}: ${run.groups.length} clusters${none}. ${stabilityWords(run)}`, COMPUTER);
+}
+
+// "Make a code from this": starts a code from a cluster or topic. The code
+// card says where it came from. Returns the code as spelled in the project.
+export function startCodeFrom(project, name, origin) {
+  const typed = name.trim();
+  if (!typed) throw new Error('Type a name for the code first.');
+  const code = project.findCode(typed) ?? typed;
+  if (!project.codeCards.of(code).origin) project.codeCards.set(code, 'origin', origin);
+  project.history.add(`Started the code “${code}” from a computer suggestion: ${origin}`, COMPUTER);
+  return code;
+}
+
+// After the person went through the suggested answers.
+export function noteSuggestionsDecided(history, code, accepted, rejected) {
+  history.add(`Code “${code}” from a computer suggestion: gave it to ${accepted} ${accepted === 1 ? 'answer' : 'answers'}, said “not this” to ${rejected}`, COMPUTER);
+}

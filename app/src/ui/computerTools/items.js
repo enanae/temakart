@@ -1,0 +1,43 @@
+// What the Computer tools work on, for the unit of analysis chosen (epic
+// H7): whole answers or paragraphs, with their embeddings, their text as it
+// shows (de-identification placeholders in place of hidden words), and a
+// line saying who and which question, with blind student numbers.
+import { answersFromUnits, answerVectors, blindNumbers } from '../../core/answers.js';
+import { answerMapRequest, paragraphMapRequest } from '../../map/wholeMap.js';
+import { COMPUTER_UNITS } from '../../core/computerTools.js';
+
+// Returns { unit, items: [{ id, answerId, personId, text, question }],
+// vectors (or null before the file is read), mapRequest, meta(i) }.
+export function itemsFor(corpus, project, unit) {
+  const { deid } = project;
+  const numbers = blindNumbers(corpus.units.map((u) => u.personId));
+  if (unit === COMPUTER_UNITS.PARAGRAPH) {
+    const items = corpus.units.map((u) => ({ id: u.id, answerId: u.answerId, personId: u.personId, question: u.question, text: deid.shown(u.text, u.personId, u.id), unit: u }));
+    return {
+      unit: 'paragraph',
+      items,
+      vectors: corpus.vectors ?? null,
+      mapRequest: corpus.vectors ? paragraphMapRequest(corpus) : null,
+      meta: (i) => meta(corpus, numbers, items[i]),
+    };
+  }
+  const answers = answersFromUnits(corpus.units);
+  const items = answers.map((a) => ({
+    id: a.id,
+    answerId: a.id,
+    personId: a.personId,
+    question: a.question,
+    text: a.unitIndexes.map((i) => deid.shown(corpus.units[i].text, a.personId, corpus.units[i].id)).join('\n\n'),
+    unit: a,
+  }));
+  const vectors = corpus.vectors ? answerVectors(answers, corpus.vectors) : null;
+  return {
+    unit: 'answer',
+    items,
+    vectors,
+    mapRequest: vectors ? answerMapRequest(corpus, answers, vectors) : null,
+    meta: (i) => meta(corpus, numbers, items[i]),
+  };
+}
+
+const meta = (corpus, numbers, item) => [`Student ${numbers.get(item.personId)}`, corpus.questionName(item.question)].filter(Boolean).join(' · ');

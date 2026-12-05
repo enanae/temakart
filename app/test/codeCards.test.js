@@ -19,7 +19,7 @@ function codedProject() {
 
 test('a code card keeps definition, example and rule; all are optional', () => {
   const cards = new CodeCards();
-  assert.deepEqual(cards.of('tid'), { definition: '', example: null, rule: '', versions: [], fromCodebook: false });
+  assert.deepEqual(cards.of('tid'), { definition: '', example: null, rule: '', versions: [], fromCodebook: false, origin: '' });
   assert.equal(cards.set('tid', 'definition', '  Time pressure  '), true);
   assert.equal(cards.set('TID', 'definition', 'Time pressure'), false);
   assert.equal(cards.of('Tid').definition, 'Time pressure');

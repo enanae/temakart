@@ -26,3 +26,22 @@
 .ctNotList li{display:grid;gap:2px}
 .modelLines{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .lowMemory{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* H8: clustering and maps */
+.ctChoice{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:6px 0;cursor:pointer}
+.ctChoice input{flex:none;width:18px;height:18px;margin-top:3px;accent-color:var(--ink)}
+.ctChoice>span{display:grid;gap:1px}
+.ctK{width:6em}
+.ctStable{font-weight:600}
+.ctTable{border-collapse:collapse;width:100%;font-size:14px}
+.ctTable caption{text-align:left;color:var(--soft);padding-bottom:6px}
+.ctTable th,.ctTable td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.ctTable tbody th{font-weight:600;white-space:nowrap;border-left:2px dashed var(--pencil)}
+.ctRuns{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.ctRuns li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.ctDecide{border:1.5px dashed var(--pencil);border-radius:var(--r);background:var(--paper);padding:16px;display:grid;gap:10px}
+.ctDecide h3{margin:0}
+.ctSuggestions{margin:0;padding:0 0 0 22px;display:grid;gap:10px}
+.ctSuggestion{display:grid;gap:4px}
+.ctSuggestion .t{white-space:pre-line}
+.ctSuggestion.done .t{color:var(--soft)}
+.cardOrigin{margin:0;border-left:2px dashed var(--pencil);padding-left:8px}

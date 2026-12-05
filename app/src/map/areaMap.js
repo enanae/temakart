@@ -12,7 +12,8 @@
 //     unit,             'answer' or 'paragraph'
 //     textHtml(i),      the text, with de-identification placeholders
 //     meta(i),          who and which question
-//     onRead(indexes),  the person chose "Read these"
+//     name,             what one group is called: 'Cluster' or 'Topic' (default 'Outline')
+//     onRead(indexes),  the person chose "Read these" (optional: no button without it)
 //   })
 import { $, $$, esc } from '../ui/dom.js';
 import { plural } from '../ui/plural.js';
@@ -21,17 +22,17 @@ import { placeDots, prepare, drawDots, areaShapes, areaAt, drawAreas } from './m
 const PAD = 18;
 const LISTED = 30; // answers listed for an opened group; Read these takes all
 
-function groupButtons(shapes, unit, chosen) {
+function groupButtons(shapes, unit, chosen, name) {
   return shapes.map((shape, k) => `<li><button class="mapArea${k === chosen ? ' on' : ''}" data-area="${k}" data-focus="area-${k}" aria-pressed="${k === chosen}">
-    Outline ${k + 1} · ${plural(shape.count, unit)}</button></li>`).join('');
+    ${name} ${k + 1} · ${plural(shape.count, unit)}</button></li>`).join('');
 }
 
 function openedHtml(options, shape, indexes) {
   const shown = indexes.slice(0, LISTED);
   const more = indexes.length > shown.length ? `<p class="small">And ${plural(indexes.length - shown.length, 'more')}; Read these takes all ${indexes.length}.</p>` : '';
-  return `<h3>Outline, ${plural(shape.count, options.unit)}</h3>
+  return `<h3>${options.name ?? 'Outline'}, ${plural(shape.count, options.unit)}</h3>
     <p class="small">A computer suggestion: the embedding model finds these close. Read them and decide what, if anything, they share.</p>
-    <button class="btn go" id="areaRead" data-focus="areaRead">Read these</button>
+    ${options.onRead ? '<button class="btn go" id="areaRead" data-focus="areaRead">Read these</button>' : ''}
     <ol class="mapAreaList">${shown.map((i) => `<li><span class="t">${options.textHtml(i)}</span><span class="small">${esc(options.meta(i))}</span></li>`).join('')}</ol>${more}`;
 }
 
@@ -39,13 +40,14 @@ export function renderAreaMap(box, options) {
   const { layout, groups, unit } = options;
   const inGroups = new Set(groups.flatMap((g) => g.indexes));
   const outside = layout.positions.length / 2 - inGroups.size;
+  const name = (options.name ?? 'Outline').toLowerCase();
   box.innerHTML = `<div class="areaMap">
     <div class="mapMain">
       <div class="mapBox"><canvas id="areaCanvas" tabindex="0" data-focus="areaCanvas"
-        aria-label="Map with ${plural(groups.length, 'computer-made outline')}. This is a picture: the outlines are also listed beside it. Arrow keys move between outlines, Enter opens one."></canvas></div>
+        aria-label="Map with ${plural(groups.length, `computer-made ${name}`)}, each drawn as a dashed outline. This is a picture: they are also listed beside it. Arrow keys move between them, Enter opens one."></canvas></div>
       <aside class="mapSide" id="areaSide" aria-live="polite"></aside>
     </div>
-    <p class="small">${plural(groups.length, 'outline')}. ${outside ? `${plural(outside, unit)} in no outline.` : `Every ${unit} is in an outline.`} Outlines go round the inner 80% of each group’s dots and carry only a count: the computer does not name them.</p>
+    <p class="small">${plural(groups.length, name)}. ${outside ? `${plural(outside, unit)} in no ${name}.` : `Every ${unit} is in a ${name}.`} The dashed outlines go round the inner 80% of each group’s dots and carry only a count: the computer does not name them.</p>
   </div>`;
   new AreaMap(box, options).start();
 }
@@ -83,8 +85,8 @@ class AreaMap {
     const side = $('#areaSide', this.box);
     const k = this.chosen;
     side.innerHTML = k < 0
-      ? `<p class="small">Choose an outline on the map or here to read what it holds.</p><ol class="mapAreaButtons">${groupButtons(this.shapes, this.options.unit, k)}</ol>`
-      : `${openedHtml(this.options, this.shapes[k], this.options.groups[k].indexes)}<ol class="mapAreaButtons">${groupButtons(this.shapes, this.options.unit, k)}</ol>`;
+      ? `<p class="small">Choose one on the map or here to read what it holds.</p><ol class="mapAreaButtons">${groupButtons(this.shapes, this.options.unit, k, this.options.name ?? 'Outline')}</ol>`
+      : `${openedHtml(this.options, this.shapes[k], this.options.groups[k].indexes)}<ol class="mapAreaButtons">${groupButtons(this.shapes, this.options.unit, k, this.options.name ?? 'Outline')}</ol>`;
     for (const b of $$('[data-area]', side)) b.onclick = () => this.choose(Number(b.dataset.area), { focusMap: false });
     $('#areaRead', side)?.addEventListener('click', () => this.options.onRead(this.options.groups[k].indexes));
   }

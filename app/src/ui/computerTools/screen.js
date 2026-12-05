@@ -10,12 +10,14 @@
 // typical words, never a name or a colour.
 import { $ } from '../dom.js';
 import { modelPartHtml, wireModelPart } from './modelPart.js';
+import { clusterPartHtml, wireClusterPart } from './clusterPart.js';
 import { notOfferedHtml } from './notOffered.js';
 
 // options: {
-//   project, corpus (null while the file is still being read), fileName,
+//   project, corpus (its vectors are there once the file is read), fileName,
 //   models: a promise of [{ model, manifest }] (every model this build ships),
-//   inUse: the model the file is read with ({ id } from modelChoice), or null,
+//   inUse: the id of the model that read the file, or null while it reads,
+//   watch: the page's NetworkWatch, for the background jobs,
 //   onSwitchModel(id): read the file again with another model,
 //   onChange(): the project changed, so it is saved,
 //   onBack(): back to the workspace,
@@ -26,15 +28,24 @@ export function renderComputerTools(container, options) {
     <p class="lede">Settings and results for analysis by computer, so that you can describe and repeat it. Everything runs on this computer; no text is sent anywhere. Results are computer suggestions: read them and decide what, if anything, they mean.</p>
     <div class="nav"><button class="btn" id="ctBack" data-focus="ctBack">Back to my work</button></div>
     <section class="ctPart" id="ctModel" aria-labelledby="ctModelTitle"></section>
+    <section class="ctPart" id="ctCluster" aria-labelledby="ctClusterTitle"></section>
     ${notOfferedHtml()}
   </section>`;
-  const draw = (focusKey = null) => {
-    const part = $('#ctModel', container);
-    part.innerHTML = modelPartHtml(options);
-    wireModelPart(part, { ...options, redraw: draw });
-    if (focusKey) part.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`)?.focus();
+  const model = () => options.project.computerTools.model;
+  const part = (id, html, wire) => {
+    const draw = (focusKey = null) => {
+      const box = $(id, container);
+      box.innerHTML = html();
+      wire(box, { ...options, model: model(), redraw: draw });
+      if (focusKey) box.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`)?.focus();
+    };
+    return draw;
   };
-  draw();
+  const drawCluster = part('#ctCluster', () => clusterPartHtml(options, options.fileName), wireClusterPart);
+  // A new unit or seed changes what the clustering part says and runs on.
+  const drawModel = part('#ctModel', () => modelPartHtml(options), (box, o) => wireModelPart(box, { ...o, onChange: () => { options.onChange(); drawCluster(); } }));
+  drawModel();
+  drawCluster();
   $('#ctBack', container).onclick = options.onBack;
   $('h1', container).focus({ preventScroll: true });
 }
