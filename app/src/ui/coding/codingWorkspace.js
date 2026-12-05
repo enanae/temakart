@@ -326,7 +326,7 @@ export class CodingWorkspace {
     const code = this.project.codeAnswer(this.answers[this.current].id, name);
     if (code === null) return { code: name.trim(), added: false };
     if (isNew) this.project.history.add(`Made the code “${code}”`);
-    // Focus leaves the field for the answer, so J, K and B move on again
+    // Focus leaves the field for the answer, so the move keys (J, K, D) work again
     // instead of typing into the field (user test round 3).
     this.focusNext('quote');
     this.changed();
