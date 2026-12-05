@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
-import { routeOf, startStep, stepForTab, toolSwitches, corpusToolOn, HOME_TOOLS, SCREENS } from '../src/core/route.js';
+import { routeOf, startStep, stepForTab, toolSwitches, corpusToolOn, HOME_TOOLS, SCREENS, builtCount, nextBuilt } from '../src/core/route.js';
 import { toolById, METHODS, OWN } from '../src/core/methods.js';
 
 const withMethod = (id, kind, help = 'after') => {
@@ -211,4 +211,30 @@ test('in phenomenography the counts and keywords are one switch away, the concor
 
 test('a project from before methods keeps every corpus tool', () => {
   assert.equal(corpusToolOn(new Project({ help: 'after' }), 'keywords'), true);
+});
+
+// Round 4, R17 and R1: steps not built yet keep their place but get no
+// number, Next skips them, and a step that opens the same screen as an
+// earlier one says so.
+test('steps not built yet have no number, and the next built step follows', () => {
+  const steps = routeOf(withMethod('qca', 'eloKyngas'));
+  const later = steps.find((s) => !s.home);
+  assert.equal(later.number, null);
+  assert.deepEqual(steps.filter((s) => s.home).map((s) => s.number), steps.filter((s) => s.home).map((_, i) => i + 1));
+  assert.equal(builtCount(steps), steps.length - steps.filter((s) => !s.home).length);
+  const at = steps.indexOf(later);
+  assert.equal(nextBuilt(steps, at - 1), at + 1);
+});
+
+test('a step that opens the same screen as an earlier step names it', () => {
+  const steps = routeOf(withMethod('qca', 'eloKyngas'));
+  const grouping = steps.find((s) => s.label === 'Grouping codes');
+  const main = steps.find((s) => s.label === 'Categories and main categories');
+  assert.equal(grouping.sameAs, null);
+  assert.deepEqual(main.sameAs, { number: grouping.number, label: 'Grouping codes' });
+});
+
+test('What separates them and Outcome space open the categories map, not the board', () => {
+  const steps = routeOf(withMethod('phen', 'marton'));
+  for (const label of ['What separates them', 'Outcome space']) assert.equal(steps.find((s) => s.label === label).home.view, 'map');
 });

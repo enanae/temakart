@@ -11,7 +11,9 @@ import { shownHtml } from './shownText.js';
 import { mapOn, wireViewSwitch, renderReadingMap } from '../map/readingMap.js';
 import { paragraphSource } from '../map/mapSources.js';
 
-const KEYS = { j: 'nextUnread', k: 'nextSimilar', b: 'back' };
+// The same keys in every step: J moves on, K goes back, S opens the next
+// similar answer and D the most different one (round 4, snag R10).
+const KEYS = { j: 'nextUnread', k: 'back', s: 'nextSimilar' };
 
 // The line under an answer: who, which question, and the background
 // columns the person chose to show.
@@ -116,9 +118,9 @@ export function renderReadTab(body, ws) {
   body.innerHTML = `<div class="read">
     <div class="answer">
       <div class="nav moveBar">
-        <button class="btn back" id="back" data-focus="back" ${ws.history.length ? '' : 'disabled'}><span aria-hidden="true">←</span> Back ${key('B')}</button>
+        <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K" ${ws.history.length ? '' : 'disabled'}><span aria-hidden="true">←</span> Back ${key('K')}</button>
         <button class="btn go" id="nextUnread" data-focus="nextUnread" aria-keyshortcuts="J">Next unread ${key('J')}</button>
-        <button class="btn go" id="nextSimilar" data-focus="nextSimilar" aria-keyshortcuts="K" ${ready ? '' : 'disabled'}>Next similar ${key('K')}</button>
+        <button class="btn go" id="nextSimilar" data-focus="nextSimilar" aria-keyshortcuts="S" ${ready ? '' : 'disabled'}>Next similar ${key('S')}</button>
       </div>
       <div class="meta" title="${esc(question)}">${metaLine(ws, unit)}</div>
       ${question ? `<p class="question">${esc(question)}</p>` : ''}
@@ -177,7 +179,7 @@ function wireReadTab(body, ws) {
     event.preventDefault();
     const field = $('#themeName', body);
     try {
-      // Focus leaves the field for the new theme's tag, so J and K move on
+      // Focus leaves the field for the new theme's tag, so the move keys work
       // again instead of typing into the field.
       ws.focusNext(`chip-${ws.themes.themes.length}`);
       const theme = ws.createTheme(field.value);
@@ -193,7 +195,7 @@ function wireReadTab(body, ws) {
     if (event.key !== 'Escape') return;
     event.currentTarget.value = '';
     $('#themeError', body).textContent = '';
-    $('.quote', body).focus({ preventScroll: true }); // back to the answer, where J and K work
+    $('.quote', body).focus({ preventScroll: true }); // back to the answer, where the move keys work
   };
   $('#back', body).onclick = () => ws.back();
   $('#nextUnread', body).onclick = () => ws.nextUnread();

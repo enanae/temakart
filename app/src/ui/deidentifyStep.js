@@ -57,7 +57,7 @@ function usesHtml(row, texts, deid) {
 }
 
 // What a row says once it is decided, and its buttons.
-function decidedHtml(row, texts, deid) {
+function decidedHtml(row, texts, deid, labelOpen) {
   const key = esc(row.key);
   if (deid.isByUse(row.key)) return usesHtml(row, texts, deid);
   if (!deid.isReplaced(row.key)) {
@@ -67,9 +67,17 @@ function decidedHtml(row, texts, deid) {
   const shown = labels.length > 3 ? `${labels.slice(0, 2).join(', ')} … ${labels.at(-1)}` : labels.join(', ');
   const numbered = labels.length > 1 ? ', numbered within each student’s answers' : '';
   const own = deid.replaced[row.key].label;
+  // Round 4, R7: a settled word keeps one line; its own-label field opens
+  // on a press, so the list gets shorter as words are settled.
+  const open = labelOpen === row.key;
   return `<span class="small"><b>Replaced with ${esc(shown)}</b>${numbered}</span>
     <button class="btn small back" data-unreplace="${key}" data-focus="unreplace-${key}">Undo</button>
-    <form class="relabel" data-relabel="${key}">
+    ${open ? '' : `<button class="btn small show" data-label-open="${key}" data-focus="labelOpen-${key}" aria-expanded="false">${own ? 'Change your own label' : 'Your own label'}</button>`}
+    ${open ? labelFormHtml(key, own) : ''}`;
+}
+
+function labelFormHtml(key, own) {
+  return `<form class="relabel" data-relabel="${key}">
       <label class="small" for="label-${key}">Your own label, such as “a lecturer”</label>
       <input class="field" id="label-${key}" data-focus="label-${key}" value="${esc(own ?? '')}" autocomplete="off">
       <button class="btn small make" data-focus="labelYes-${key}">Use label</button>
@@ -84,7 +92,7 @@ function stateOf(row, deid) {
   return deid.isChecked(row.key) ? 'checked: not identifying' : 'not checked';
 }
 
-function rowHtml(row, texts, deid) {
+function rowHtml(row, texts, deid, labelOpen) {
   const checked = deid.isChecked(row.key);
   const key = esc(row.key);
   return `<li class="deidRow${checked ? ' done' : ''}" tabindex="0" data-focus="deid-${key}" data-key="${key}" aria-describedby="ctx-${key}"
@@ -92,7 +100,7 @@ function rowHtml(row, texts, deid) {
     <div class="deidHead" aria-hidden="true"><b>${esc(row.word)}</b><span class="small">${esc(why(row))}</span><span class="small">${esc(uses(row))}</span></div>
     <p class="small deidContext" id="ctx-${key}" aria-hidden="true">${contextOf(row, texts, deid)}</p>
     <div class="nav">${checked || deid.isByUse(row.key)
-      ? decidedHtml(row, texts, deid)
+      ? decidedHtml(row, texts, deid, labelOpen)
       : `<button class="btn small decide" data-replace="${key}" data-focus="replace-${key}">Replace all <kbd>R</kbd></button>
          <button class="btn small decide" data-not="${key}" data-focus="not-${key}">Not identifying <kbd>N</kbd></button>
          ${row.uses > 1 ? `<button class="btn small show" data-by-use="${key}" data-focus="byUse-${key}">Decide use by use</button>` : ''}`}</div>
@@ -111,14 +119,14 @@ export function renderDeidentifyStep(body, ws) {
     <p class="small" id="deidHelp">Words that may identify a student, found on this computer by simple rules. The original file always keeps the real words, so the result is pseudonymised, not anonymised.
       <button class="btn small show" id="deidHow" data-focus="deidHow" aria-expanded="${Boolean(ws.deidHowOpen)}" aria-controls="deidHowText">How the words are found</button></p>
     <p class="small" id="deidHowText"${ws.deidHowOpen ? '' : ' hidden'}>The rules look for names on a list of first names, places, universities and colleges, course codes, and capital letters in the middle of a sentence. They look at the answers and at your own text: memos, code names, definitions and what separates your categories. The rules can miss things, such as “the only Sámi student in my class”, so add those yourself, here or by selecting the words in any answer while you read and choosing Hide this detail.</p>
-    <p class="deidProgress" role="status"><b>${checked} of ${rows.length} checked</b></p>
+    <p class="deidProgress" role="status"><b>${checked} of ${rows.length} checked</b>${rows.length && checked === rows.length ? ' · Every word found is settled. Add any the rules missed, or go on to the next step.' : ''}</p>
     <form class="deidAdd" id="deidAddForm">
       <label for="deidAdd" class="small">Add a word or phrase to check <kbd>A</kbd></label>
       <input class="field" id="deidAdd" data-focus="deidAdd" autocomplete="off">
       <button class="btn small make" data-focus="deidAddYes">Add</button>
       <span class="small" id="deidAddError" role="alert"></span>
     </form>
-    ${rows.length ? `<ol class="deidList" aria-label="Words to check">${shown.map((row) => rowHtml(row, texts, project.deid)).join('')}</ol>` : '<p>No words found by the rules. Add any the rules miss above.</p>'}
+    ${rows.length ? `<ol class="deidList" aria-label="Words to check">${shown.map((row) => rowHtml(row, texts, project.deid, ws.deidLabelOpen)).join('')}</ol>` : '<p>No words found by the rules. Add any the rules miss above.</p>'}
     ${rows.length > shown.length ? `<button class="btn small show" id="deidMore" data-focus="deidMore">Show ${Math.min(PAGE, rows.length - shown.length)} more of ${rows.length - shown.length}</button>` : ''}
     <p class="small">Replace all shows a placeholder, such as [person 1], wherever the word is used in the project and in every export. It is numbered within each student’s answers, so the same word keeps the same label in one student’s answers. The original file keeps the word, and similar answers are still found from the original words.</p>
     <p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the words, <kbd>R</kbd> replaces one with a placeholder, <kbd>N</kbd> marks one as not identifying, <kbd>A</kbd> adds a word.</p>
@@ -189,17 +197,26 @@ function wire(body, ws, rows, texts) {
         field.focus();
         return;
       }
-      ws.focusNext(`label-${key}`);
+      ws.deidLabelOpen = null;
+      ws.focusNext(`labelOpen-${key}`);
       ws.changed();
     };
     const back = $('[data-unlabel]', form);
     if (back) {
       back.onclick = () => {
         project.unlabelWord(key);
-        ws.focusNext(`label-${key}`);
+        ws.deidLabelOpen = null;
+        ws.focusNext(`labelOpen-${key}`);
         ws.changed();
       };
     }
+  }
+  for (const button of $$('[data-label-open]', body)) {
+    button.onclick = () => {
+      ws.deidLabelOpen = button.dataset.labelOpen;
+      ws.focusNext(`label-${button.dataset.labelOpen}`);
+      ws.render();
+    };
   }
   for (const button of $$('[data-undo]', body)) {
     button.onclick = () => {

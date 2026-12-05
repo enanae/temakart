@@ -37,9 +37,12 @@ export function renderReadingScreen(container, { fileName, onStartNow }) {
   let cells = [];
   let started = 0;
   let slowTimer = 0;
-  const note = (id, text) => { $(`#${id}Note`, container).textContent = text; };
-  const state = (id, value) => { $(`#${id}`, container).dataset.state = value; };
-  const bar = (fraction) => { $('#bar', container).style.width = `${(fraction * 100).toFixed(1)}%`; };
+  // The person can leave this screen ("Start reading now") while the
+  // computer still works, so each update first checks the screen is still
+  // there (round 4, R15: a console error on every run).
+  const note = (id, text) => { const el = $(`#${id}Note`, container); if (el) el.textContent = text; };
+  const state = (id, value) => { const el = $(`#${id}`, container); if (el) el.dataset.state = value; };
+  const bar = (fraction) => { const el = $('#bar', container); if (el) el.style.width = `${(fraction * 100).toFixed(1)}%`; };
 
   state('stepModel', 'active');
   $('#startNow', container).onclick = onStartNow;

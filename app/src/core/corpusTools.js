@@ -3,16 +3,21 @@
 // setting is recorded too, so a reader of the trail can tell how a
 // concordance, a keyword list or a frequency table was made.
 import { CHANCE, MIN_STUDENTS } from './keyness.js';
-import { STOP_WORDS_VERSION } from './stopWords.js';
+import { STOP_WORDS_VERSION, FILLERS_VERSION } from './stopWords.js';
 import { stopWordsOf } from './wordCounts.js';
 
 export const CORPUS = Object.freeze({ about: 'corpus' });
 export const MAX_MIN_STUDENTS = 50;
 
 // The settings saved with the project. used: the tools opened so far.
-export function corpusSettingsOf({ keyMinStudents = MIN_STUDENTS, useStopWords = true, used = [] } = {}) {
-  return { keyMinStudents, useStopWords, used: [...used] };
+export function corpusSettingsOf({ keyMinStudents = MIN_STUDENTS, useStopWords = true, leaveOutFillers = false, used = [] } = {}) {
+  return { keyMinStudents, useStopWords, leaveOutFillers, used: [...used] };
 }
+
+// The stop words as the project uses them: the shipped list, the spoken
+// fillers when ticked, and the person's own changes.
+export const stopWordsFor = (project) => stopWordsOf(project.stopWordChanges, { fillers: project.corpusTools.leaveOutFillers });
+const fillersPart = (project) => (project.corpusTools.leaveOutFillers ? `, and a list of spoken fillers of ${FILLERS_VERSION}` : '');
 
 // A word the person typed or picked, as the trail names it. A word that
 // may identify a student is never named.
@@ -20,9 +25,9 @@ export const wordInTrail = (word, named) => (named ? `“${word}”` : 'a word')
 
 function stopWordLine(project) {
   const { added, removed } = project.stopWordChanges;
-  const size = stopWordsOf(project.stopWordChanges).size;
+  const size = stopWordsFor(project).size;
   const changes = added.length || removed.length ? `, with ${added.length} added and ${removed.length} taken out by you` : '';
-  return `stop words left out (list of ${STOP_WORDS_VERSION}, ${size} words${changes})`;
+  return `stop words left out (list of ${STOP_WORDS_VERSION}${fillersPart(project)}, ${size} words${changes})`;
 }
 
 const NOTES = {
@@ -40,8 +45,8 @@ export function toolNote(tool, project) { return NOTES[tool](project); }
 export function corpusLine(project) {
   const { used, keyMinStudents, useStopWords } = project.corpusTools;
   const parts = [];
-  const stop = stopWordsOf(project.stopWordChanges).size;
-  if (used.includes('counts')) parts.push(useStopWords ? `word frequencies, leaving out a stop-word list of ${STOP_WORDS_VERSION} (${stop} words with my changes)` : 'word frequencies, with every word counted');
+  const stop = stopWordsFor(project).size;
+  if (used.includes('counts')) parts.push(useStopWords ? `word frequencies, leaving out a stop-word list of ${STOP_WORDS_VERSION}${fillersPart(project)} (${stop} words with my changes)` : 'word frequencies, with every word counted');
   if (used.includes('concordance')) parts.push('the concordance (keyword in context)');
   if (used.includes('keyness')) parts.push(`keywords by keyness (log-likelihood with a cut-off of ${CHANCE}, and log ratio; words used by fewer than ${keyMinStudents} students left out)`);
   if (!parts.length) return '';

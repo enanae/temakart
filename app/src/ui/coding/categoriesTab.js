@@ -115,13 +115,13 @@ function mapSvg(ws) {
     return `<rect x="${x - w / 2}" y="${y - BOX_HEIGHT / 2}" width="${w}" height="${BOX_HEIGHT}" rx="10" fill="var(${c.colour})" stroke="var(--ink)"/>
       <text x="${x}" y="${y + 5}" text-anchor="middle" fill="var(${c.colour}-ink)">${esc(c.name)}</text>`;
   }).join('');
-  return `<div class="space"><svg viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Your categories, with a line between two where you wrote what separates them. The same pairs are listed below.">
+  return `<div class="space"><svg viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Your ${groupWords(ws.project.method).many}, with a line between two where you wrote what separates them. The same pairs are listed below.">
     <g class="mapLines">${lines}</g><g class="mapLabels">${labels}</g><g class="mapBoxes">${boxes}</g></svg></div>`;
 }
 
 function pairList(ws) {
   const pairs = ws.project.categories.allPairs();
-  if (!pairs.length) return '<p class="small">Make at least two categories to write what separates them.</p>';
+  if (!pairs.length) return `<p class="small">Make at least two ${groupWords(ws.project.method).many} to write what separates them.</p>`;
   return `<div class="pairs">${pairs.map(({ a, b, text }) => `<label class="pair">
       <span><span class="swatch" style="background:var(${a.colour})"></span> ${esc(a.name)} <span class="small">and</span> <span class="swatch" style="background:var(${b.colour})"></span> ${esc(b.name)}</span>
       <input class="field" data-pair="${a.id}|${b.id}" data-focus="pair-${a.id}-${b.id}" value="${esc(text)}" placeholder="What separates them?" autocomplete="off">
@@ -130,8 +130,8 @@ function pairList(ws) {
 
 function map(ws) {
   return `${ws.project.categories.categories.length ? mapSvg(ws) : ''}
-    <h2 class="pairsHead">What separates two categories</h2>
-    <p class="small">A line joins two categories on the map once you write what separates them.</p>
+    <h2 class="pairsHead">What separates two ${groupWords(ws.project.method).many}</h2>
+    <p class="small">A line joins two ${groupWords(ws.project.method).many} on the map once you write what separates them.</p>
     ${pairList(ws)}`;
 }
 
