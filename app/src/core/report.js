@@ -21,7 +21,16 @@ export const PRODUCTS = Object.freeze({
   dca: 'Codes with quotes, and the answers no code fits',
   quant: 'Counts per group, agreement between coders, and quotes',
   abd: 'Senses of the concept, with quotes and the reasons for them',
+  fw: 'Framework matrix with summaries, and quotes',
+  sum: 'Word counts and lines in context',
 });
+
+// What the product is built from first. groups (the default): each
+// category or theme with its quotes. matrix: the framework matrix, one
+// sheet per theme, then the themes with their quotes. words: the words
+// studied, with counts, codes and lines; no groups of codes.
+export const MAIN = Object.freeze({ GROUPS: 'groups', MATRIX: 'matrix', WORDS: 'words' });
+const MAINS = { fw: MAIN.MATRIX, sum: MAIN.WORDS };
 
 // What each product shows besides its groups of codes with quotes.
 // counts: students per group; agreement: between two coders; separates:
@@ -42,6 +51,7 @@ export function profileOf(project) {
 }
 
 export const extrasOf = (project) => EXTRAS[profileOf(project)] ?? [];
+export const mainOf = (project) => MAINS[profileOf(project)] ?? MAIN.GROUPS;
 
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 

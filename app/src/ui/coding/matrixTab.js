@@ -1,0 +1,166 @@
+// Epic D0, framework method: charting into the framework matrix, one code
+// at a time (19-user walk, 5 December 2026: fine for all 19; the whole
+// grid failed for 3 and charting by student hid the comparison across
+// students). The code's definition and coding rule stay on top; below,
+// each student with the code, their answer and a summary field. Enter
+// keeps the summary and goes to the next student, Shift+Enter to the one
+// before. A strip of squares shows which cells are charted. Groups stay
+// hidden here, as in every step before Compare groups.
+import { $, $$, esc } from '../dom.js';
+import { plural } from '../plural.js';
+import { shownHtml } from '../shownText.js';
+import { matrixSheetsOf, studentsWithCode, chartedOf } from '../../core/frameworkMatrix.js';
+
+const HELP = 'A short summary in your own words, keeping the student’s words where you can (Gale and colleagues 2013).';
+
+const fieldKey = (personId) => `sum-${personId}`;
+
+// The code being charted: the one chosen before, else the first with a
+// cell left to chart, else the first.
+function codeOf(ws, sheets) {
+  const codes = sheets.flatMap((s) => s.codes);
+  if (codes.includes(ws.matrixCode)) return ws.matrixCode;
+  return codes.find((code) => { const c = chartedOf(ws.project, ws.answers, code); return c.charted < c.of; }) ?? codes[0];
+}
+
+function pickerHtml(ws, sheets, code) {
+  const option = (c) => {
+    const { charted, of } = chartedOf(ws.project, ws.answers, c);
+    return `<option value="${esc(c)}"${c === code ? ' selected' : ''}>${esc(c)} (${charted} of ${of} charted)</option>`;
+  };
+  const groups = sheets.map((s) => `<optgroup label="${esc(s.theme ? s.theme.name : 'In no theme yet')}">${s.codes.map(option).join('')}</optgroup>`).join('');
+  const codes = sheets.flatMap((s) => s.codes);
+  const at = codes.indexOf(code);
+  return `<div class="matrixPick">
+    <label class="small" for="matrixCode">Code to chart</label>
+    <select class="field" id="matrixCode" data-focus="matrixCode">${groups}</select>
+    <button class="btn small go" id="matrixNextCode" data-focus="matrixNextCode"${at < codes.length - 1 ? '' : ' disabled'}>Next code</button>
+  </div>`;
+}
+
+function cardHtml(ws, code) {
+  const card = ws.project.codeCards.of(code);
+  const own = (text) => esc(ws.project.deid.shown(text, null));
+  const theme = ws.project.categories.categoryOf(code);
+  return `<div class="matrixCard" aria-labelledby="matrixCardTitle">
+    <h3 id="matrixCardTitle">${esc(code)}${theme ? ` <span class="small">in the theme ${esc(theme.name)}</span>` : ''}</h3>
+    ${card.definition ? `<p><b>Definition:</b> ${own(card.definition)}</p>` : `<p class="small">No definition yet. Write one in ${esc(ws.routeNav.nameOf(['codeCards'], 'the Codebook'))}, so the summaries stay close to the code.</p>`}
+    ${card.rule ? `<p><b>Coding rule:</b> ${own(card.rule)}</p>` : ''}
+  </div>`;
+}
+
+// One square per student with the code: filled when charted. One stop
+// for Tab; arrow keys move along it, Enter goes to the student.
+function stripHtml(ws, code, students) {
+  const squares = students.map((s, i) => {
+    const done = Boolean(ws.project.matrix.summary(s.personId, code));
+    return `<button class="cellSquare${done ? ' done' : ''}" data-square="${esc(s.personId)}" tabindex="${i ? -1 : 0}" aria-label="${esc(ws.personName(s.personId))}: ${done ? 'charted' : 'no summary yet'}"></button>`;
+  }).join('');
+  const { charted, of } = chartedOf(ws.project, ws.answers, code);
+  return `<div class="matrixStrip"><p class="small" id="matrixCount" role="status">${charted} of ${plural(of, 'student')} with this code charted</p>
+    <div class="cellSquares" role="group" aria-label="Students with this code. Arrow keys move, Enter goes to the student.">${squares}</div></div>`;
+}
+
+// A student's answer opens folded once one of their other cells is
+// charted: they have been read before.
+function rowHtml(ws, code, { personId, answers }) {
+  const readBefore = answers.length && ws.project.codeNames().some((c) => c !== code && ws.project.matrix.summary(personId, c));
+  const open = !readBefore || ws.matrixOpen?.has(personId);
+  const name = ws.personName(personId);
+  const texts = answers.map((a) => `<p class="quote">${shownHtml(ws.project, a)}</p>`).join('');
+  return `<li class="chartRow" id="row-${esc(personId)}">
+    <h4>${esc(name)}</h4>
+    <div class="chartAnswer${open ? '' : ' folded'}">${texts}</div>
+    ${open ? '' : `<button class="btn small show" data-unfold="${esc(personId)}" data-focus="unfold-${esc(personId)}">Show the whole answer</button>`}
+    <label class="small" for="${fieldKey(personId)}">Summary for ${esc(name)}</label>
+    <textarea class="field chartField" id="${fieldKey(personId)}" data-person="${esc(personId)}" data-focus="${fieldKey(personId)}" rows="2" aria-describedby="chartHelp">${esc(ws.project.matrix.summary(personId, code))}</textarea>
+  </li>`;
+}
+
+function emptyHtml(ws) {
+  const index = ws.routeNav.steps.findIndex((s) => s.tool === 'readCode');
+  return `<div class="empty"><p>No codes to chart yet. The matrix has one column per code, so index the answers with your working framework first.</p>
+    ${index >= 0 ? `<button class="btn go" id="toIndexing" data-focus="toIndexing" data-step="${index}">Go to ${esc(ws.routeNav.steps[index].label)}</button>` : ''}</div>`;
+}
+
+export function renderMatrixTab(body, ws) {
+  const sheets = matrixSheetsOf(ws.project);
+  if (!sheets.length) {
+    body.innerHTML = emptyHtml(ws);
+    $('#toIndexing', body)?.addEventListener('click', (event) => ws.routeNav.open(Number(event.currentTarget.dataset.step), ws));
+    return;
+  }
+  const code = codeOf(ws, sheets);
+  ws.matrixCode = code;
+  const students = studentsWithCode(ws.project, ws.answers, code);
+  body.innerHTML = `<div class="matrixStep">
+    ${pickerHtml(ws, sheets, code)}
+    ${cardHtml(ws, code)}
+    ${stripHtml(ws, code, students)}
+    <p class="small" id="chartHelp">${HELP} <kbd>Enter</kbd> keeps it and goes to the next student, <kbd>Shift+Enter</kbd> to the one before.</p>
+    <ol class="chartRows">${students.map((s) => rowHtml(ws, code, s)).join('')}</ol>
+  </div>`;
+  wire(body, ws, code);
+}
+
+// The row moves to just under the code card, so the student's name and
+// answer show above the field.
+function goTo(field) {
+  field.closest('.chartRow').scrollIntoView({ block: 'start' });
+  field.focus({ preventScroll: true });
+}
+
+function wire(body, ws, code) {
+  $('#matrixCode', body).onchange = (event) => { ws.matrixCode = event.target.value; ws.focusNext('matrixCode'); ws.render(); };
+  $('#matrixNextCode', body).onclick = () => {
+    const codes = matrixSheetsOf(ws.project).flatMap((s) => s.codes);
+    ws.matrixCode = codes[codes.indexOf(code) + 1] ?? code;
+    ws.focusNext('matrixNextCode');
+    ws.render();
+  };
+  for (const button of $$('[data-unfold]', body)) {
+    button.onclick = () => {
+      (ws.matrixOpen ??= new Set()).add(button.dataset.unfold);
+      ws.focusNext(fieldKey(button.dataset.unfold));
+      ws.render();
+    };
+  }
+  const fields = $$('.chartField', body);
+  // Kept in place: the list is not drawn again, so nothing moves.
+  const keep = (field) => {
+    const { person } = field.dataset;
+    if (!ws.project.chartSummary(person, code, field.value, ws.personName(person).toLowerCase())) return;
+    ws.save();
+    const square = $(`[data-square="${CSS.escape(person)}"]`, body);
+    const done = Boolean(ws.project.matrix.summary(person, code));
+    square.classList.toggle('done', done);
+    square.setAttribute('aria-label', `${ws.personName(person)}: ${done ? 'charted' : 'no summary yet'}`);
+    const { charted, of } = chartedOf(ws.project, ws.answers, code);
+    $('#matrixCount', body).textContent = `${charted} of ${plural(of, 'student')} with this code charted`;
+  };
+  fields.forEach((field, i) => {
+    field.onchange = () => keep(field);
+    field.onkeydown = (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      keep(field);
+      const next = fields[i + (event.shiftKey ? -1 : 1)];
+      if (next) goTo(next);
+      else ws.say(event.shiftKey ? 'This is the first student with the code.' : 'That was the last student with this code. Choose the next code above.');
+    };
+  });
+  const squares = $$('[data-square]', body);
+  // The student's name and answer come into view under the code card.
+  squares.forEach((square, i) => {
+    square.onclick = () => goTo($(`#${CSS.escape(fieldKey(square.dataset.square))}`, body));
+    square.onkeydown = (event) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const to = squares[Math.max(0, Math.min(squares.length - 1, i + step))];
+      square.tabIndex = -1;
+      to.tabIndex = 0;
+      to.focus();
+    };
+  });
+}

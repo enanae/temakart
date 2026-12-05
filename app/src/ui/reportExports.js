@@ -11,7 +11,10 @@ import { wordsLeft, smallGroups } from '../core/exportCheck.js';
 import { quoteRows, quoteFileTexts, quotesText, quotesSheet } from '../core/reportFiles.js';
 import { countSheets, codebookSheets, trailText, answerTable, settingsText } from '../core/reportTables.js';
 import { methodDraft, draftText } from '../core/methodDraft.js';
-import { productName } from '../core/report.js';
+import { productName, mainOf, MAIN } from '../core/report.js';
+import { matrixWorkbook } from '../core/frameworkMatrix.js';
+import { studiedWordTables, studiedWordsWorkbook } from '../core/studiedWords.js';
+import { shownUnits } from './reportMain.js';
 import { mapOn } from '../map/readingMap.js';
 import { MAP_EXPORT_VIEWS, mapLayoutFor, mapPicture } from '../map/mapExport.js';
 
@@ -25,6 +28,30 @@ const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 // texts (what the check reads), quoted (answers named beside a group),
 // held (a few words for the audit trail) }. context: from the Report step.
 const EXPORTS = [
+  // Epic D0: the method's own product as a file, first where there is one.
+  {
+    id: 'matrix',
+    label: 'Framework matrix',
+    about: 'A spreadsheet with one sheet per theme: students as rows, codes as columns, your summary in each cell (Gale and colleagues 2013).',
+    shown: (ws) => mainOf(ws.project) === MAIN.MATRIX,
+    make(ws, context) {
+      const { sheets, texts, quoted } = matrixWorkbook(ws.project, context);
+      const cells = ws.project.matrix.all().length;
+      return { files: [{ name: datedName('framework-matrix'), bytes: writeSheets(sheets) }], texts, quoted, held: plural(cells, 'summary', 'summaries') };
+    },
+  },
+  {
+    id: 'words',
+    label: 'Word counts and lines in context',
+    about: 'A spreadsheet of the words you studied: uses and students in all answers and in each group, the codes given to the answers that use them, and the lines you chose.',
+    shown: (ws) => mainOf(ws.project) === MAIN.WORDS,
+    make(ws, context) {
+      const tables = studiedWordTables(ws.project, shownUnits(ws), context);
+      const { sheets, texts } = studiedWordsWorkbook(ws.project, tables, context);
+      const quoted = tables.flatMap((t) => t.lines.map((q) => context.answersById.get(q.answerId)));
+      return { files: [{ name: datedName('word-counts'), bytes: writeSheets(sheets) }], texts, quoted, held: plural(tables.length, 'word') };
+    },
+  },
   {
     id: 'quotesText',
     label: 'Quotes as text',
@@ -142,7 +169,7 @@ export function exportsHtml(ws, context) {
 const vectorsHtml = (ws, dims) => `<div class="vectorChoice"><label class="toggle"><input type="checkbox" id="withVectors" data-focus="withVectors"${ws.reportVectors ? ' checked' : ''} aria-describedby="vectorsHelp"> Include the embeddings</label>
   <p class="small" id="vectorsHelp">The computer's reading of each answer: ${dims} numbers per answer, made from its words. Studies show text can partly be rebuilt from such numbers, so keep this file as safe as the answers themselves.</p></div>`;
 
-const WHERE = { answer: 'in an answer', 'example answer': 'in an example answer', memo: 'in a memo', 'audit trail': 'in the audit trail', 'note in the audit trail': 'in a note in the audit trail', 'code definition': 'in a code definition', 'coding rule': 'in a coding rule', 'method choices draft': 'in the method choices draft', 'code or category name': 'in a code or category name', quote: 'in a quote', 'note on a quote': 'in your note on a quote', 'category name': 'in a category name', 'what sets a category apart': 'in what sets a category apart', 'code name': 'in a code name' };
+const WHERE = { answer: 'in an answer', 'example answer': 'in an example answer', memo: 'in a memo', 'audit trail': 'in the audit trail', 'note in the audit trail': 'in a note in the audit trail', 'code definition': 'in a code definition', 'coding rule': 'in a coding rule', 'method choices draft': 'in the method choices draft', 'code or category name': 'in a code or category name', quote: 'in a quote', 'note on a quote': 'in your note on a quote', 'category name': 'in a category name', 'what sets a category apart': 'in what sets a category apart', 'code name': 'in a code name', 'summary in the framework matrix': 'in a summary in the framework matrix', 'studied word': 'in a word you study' };
 
 function checkHtml(ws, entry, context) {
   const { words, groups } = checkOf(ws, entry, context);
