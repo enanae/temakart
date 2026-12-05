@@ -143,7 +143,6 @@ export class CodingWorkspace {
         <span class="viewSlot" id="viewSlot"></span>
         <span class="progress" id="progress"></span>
         ${projectButtonsHtml()}
-        <button class="btn small back" id="newFile">Load another file</button>
       </div>
       <p class="small deidReminder" id="deidReminder" hidden></p>
       <div class="projectPanels">${projectPanelsHtml(this.project)}</div>

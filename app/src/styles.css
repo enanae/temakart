@@ -765,3 +765,13 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .kwicStudy{margin:0}
 .kwic td.kwicAct{white-space:nowrap;text-align:right}
 @media (pointer:coarse){.cellSquare{width:24px;height:24px}}
+
+/* Round 4, Q20 and Q21: on a phone, Method, Memos, Audit trail and Load
+   another file fold behind one Project button. */
+.projectMenu{display:none}
+.projectButtons{display:contents}
+@media (max-width:600px){
+  .projectMenu{display:inline-block}
+  .projectButtons{display:none}
+  .projectButtons.open{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
+}
