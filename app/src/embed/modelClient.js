@@ -4,6 +4,7 @@
 // The model is loaded once per visit and reused for the next file, until
 // the person chooses the other model.
 import { MODELS, chosenModel, chooseModel } from './modelChoice.js';
+import { modelVersion } from '../core/computerTools.js';
 
 const WORKER_URL = 'model-worker.js';
 
@@ -45,12 +46,13 @@ export class ModelClient {
   }
 
   // Every model people can choose, each with its list of files:
-  // [{ model, manifest }], for the start screen.
+  // [{ model, manifest }]. A model this build does not ship (no manifest)
+  // is left out.
   allModelFiles() {
     this.allManifests ??= Promise.all(MODELS.map(async (m) => {
-      const manifest = await fetch(new URL(m.manifest, document.baseURI)).then((r) => r.json());
-      return { model: m, manifest };
-    }));
+      const response = await fetch(new URL(m.manifest, document.baseURI));
+      return response.ok ? { model: m, manifest: await response.json() } : null;
+    })).then((list) => list.filter(Boolean));
     return this.allManifests;
   }
 
@@ -76,6 +78,13 @@ export class ModelClient {
   // The model's name, from that list.
   modelId() {
     return this.modelFiles().then((m) => m.modelId);
+  }
+
+  // The model's name and version (the start of its file's fingerprint), for
+  // the audit trail (epic H7).
+  async modelInfo() {
+    const manifest = await this.modelFiles();
+    return { id: manifest.modelId, version: modelVersion(manifest.files['onnx/model_quantized.onnx']?.sha256) };
   }
 
   // onProgress(receivedBytes, totalBytes), then onStarting() once the

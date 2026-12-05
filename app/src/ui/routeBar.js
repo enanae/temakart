@@ -2,14 +2,19 @@
 // step opens at any time; the current one is filled in. On a phone the row
 // sits at the bottom of the screen, within reach of a thumb.
 import { $, $$, esc, keepInRow } from './dom.js';
-import { stepForTab } from '../core/route.js';
+import { stepForTab, builtCount, nextBuilt } from '../core/route.js';
 
+// A step not built yet keeps its place in the method's order, without a
+// number, and says so (round 4, R17).
 export function routeHtml(steps, current) {
+  const total = builtCount(steps);
   const items = steps.map((step, i) => {
     const here = i === current;
-    return `<li><button class="routeStep${step.home ? '' : ' later'}${step.inLoop ? ' inLoop' : ''}" data-step="${i}" data-tool="${step.tool}" data-label="${esc(step.label)}" data-purpose="${esc(step.purpose ?? '')}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}
-      aria-label="Step ${i + 1} of ${steps.length}: ${esc(step.label)}${step.home ? '' : ', comes in a later update'}${step.inLoop ? ', repeats in the loop' : ''}">
-      <span class="n" aria-hidden="true">${i + 1}</span><span aria-hidden="true">${esc(step.label)}</span>${step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span>' : ''}</button></li>`;
+    const same = step.sameAs ? `Same screen as step ${step.sameAs.number}, ${step.sameAs.label}.` : '';
+    const name = step.home ? `Step ${step.number} of ${total}: ${esc(step.label)}` : `${esc(step.label)}, not built yet`;
+    return `<li><button class="routeStep${step.home ? '' : ' later'}${step.inLoop ? ' inLoop' : ''}" data-step="${i}" data-number="${step.number ?? ''}" data-total="${total}" data-tool="${step.tool}" data-label="${esc(step.label)}" data-purpose="${esc(step.purpose ?? '')}" data-same="${esc(same)}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}
+      aria-label="${name}${step.inLoop ? ', repeats in the loop' : ''}">
+      <span class="n" aria-hidden="true">${step.number ?? '–'}</span><span aria-hidden="true">${esc(step.label)}${step.home ? '' : ' <span class="small">(not built yet)</span>'}</span>${step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span>' : ''}</button></li>`;
   }).join('');
   return `${stepHeadHtml(steps, current)}<nav class="route" id="routeList" aria-label="Your steps"><ol>${items}</ol></nav>`;
 }
@@ -25,19 +30,23 @@ function stepHeadHtml(steps, current) {
         <button class="btn small go" id="nextStep" data-focus="nextStep"></button>
       </div>
       <p class="small stepPurpose" id="stepPurpose"></p>
+      <p class="small stepSame" id="stepSame" hidden></p>
     </header>`;
 }
 
 function fillStepHead(container, steps, current) {
   const step = steps[current];
   if (!step || !$('#stepHead', container)) return;
-  $('#stepOf', container).textContent = `Step ${current + 1} of ${steps.length}`;
+  $('#stepOf', container).textContent = step.number ? `Step ${step.number} of ${step.total}` : 'Not built yet';
   $('#stepName', container).textContent = step.label;
   $('#stepPurpose', container).textContent = step.purpose ?? '';
+  const same = $('#stepSame', container);
+  same.textContent = step.same ?? '';
+  same.hidden = !step.same;
   const next = $('#nextStep', container);
-  const after = steps[current + 1];
-  next.hidden = !after;
-  if (after) next.textContent = `Next: ${after.label}`;
+  const at = nextBuilt(steps, current);
+  next.hidden = at < 0;
+  if (at >= 0) next.textContent = `Next: ${steps[at].label}`;
 }
 
 // Marks the current step without drawing the row again, so nothing moves.
@@ -54,7 +63,10 @@ export function markStep(container, current) {
 
 // The steps as drawn, for the step header.
 function routeSteps(container) {
-  return $$('.routeStep', container).map((b) => ({ label: b.dataset.label, purpose: b.dataset.purpose }));
+  return $$('.routeStep', container).map((b) => ({
+    label: b.dataset.label, purpose: b.dataset.purpose, same: b.dataset.same,
+    number: Number(b.dataset.number) || null, total: Number(b.dataset.total), home: !b.classList.contains('later'),
+  }));
 }
 
 export function wireRoute(container, onStep) {
@@ -70,7 +82,8 @@ export function wireRoute(container, onStep) {
   toggle.onclick = () => show(!work.classList.contains('routeOpen'));
   $('#nextStep', container).onclick = () => {
     const current = Number($('.routeStep[aria-current]', container)?.dataset.step ?? -1);
-    onStep(current + 1);
+    const at = nextBuilt(routeSteps(container), current);
+    if (at >= 0) onStep(at);
   };
 }
 

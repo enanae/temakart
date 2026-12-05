@@ -11,3 +11,11 @@ i ikke ikkje ingen inn inni ja jeg kan kom korleis korso kun kunne kva kvar kvar
 ned nei no noe noen noka noko nokon nokor nokre nå når og også om opp oss over på sa samme seg selv si sia sidan siden sin sine sitt sjøl skal skulle slik slike so som somme somt så sånn
 til um upp ut uten var vart varte ved vere verte vi vil ville vore vors vort vår være vært å ehm hmm altså liksom egentlig jo vel nok litt
 berre æ e itj dæm dokker mæ dæ sæ ka kem kor`.split(/\s+/).filter(Boolean));
+
+// Round 4, R18: words that fill spoken answers (tja, øh, asså). Hedges and
+// fillers can be the data, for example in a study of uncertainty, so this
+// list is off until the person ticks it, shown in full, and its use goes
+// in the audit trail. Words already in STOP_WORDS (ehm, liksom) are not
+// repeated here.
+export const FILLERS_VERSION = '2026-12-05';
+export const SPOKEN_FILLERS = Object.freeze('eh æh øh mm mhm hm nja tja asså ass typ sant ærlig skjønner'.split(' '));

@@ -33,3 +33,44 @@ cp "$TMP_DIR/package/model.onnx" "$DEST/onnx/model_quantized.onnx"
 cp "$TMP_DIR/package/tokenizer.json" "$DEST/tokenizer.json"
 cp "$CONFIGS"/*.json "$DEST/"
 echo "Installed $DEST"
+
+# The Norwegian model (story H7): NB-SBERT v2 base, our own 8-bit browser
+# copy of the National Library of Norway's model (Apache-2.0, format
+# changed). It was made and checked in the spike (spikes/nb-sbert-onnx,
+# workflow run 47362895701) and kept as a release of this repository
+# (.github/workflows/nb-sbert-release.yml). Every file is checked here.
+NB_ID="nb-sbert-v2-base"
+NB_DEST="model-files/$NB_ID"
+NB_RELEASE="https://github.com/enanae/temakart/releases/download/nb-sbert-v2-base-onnx-1"
+NB_SUMS=(
+  "onnx/model_quantized.onnx model_quantized.onnx 1bdb55d2dc71163641b98f58c76cee46e71363ed053600342967d4e57d61e1a4"
+  "tokenizer.json tokenizer.json a4a4fa4b10a2a40361529954532f10257fda53cb22177554a862bcc661b7e4d8"
+  "tokenizer_config.json tokenizer_config.json 4a302bb545943c2d8b39c9f4709c72e4b815a517cb76c2fcbdf429161df216fe"
+  "config.json config.json 9ab917cc50bb37662e528be11515bb1b1c6f00af5c8f34969eb89d506f043287"
+  "SOURCE.txt SOURCE.txt 0298dfd618567645ee9921e0a16cd4b85ae6cb03576c88c45d4d71d3bc529b41"
+)
+
+# Downloads one release file. Where github.com's download host is blocked
+# (some sandboxes), the GitHub command line tool can fetch it instead.
+fetch_release_file() {
+  if curl -fsSL --retry 3 -o "$2" "$NB_RELEASE/$1"; then return 0; fi
+  command -v gh > /dev/null || return 1
+  local id
+  id="$(gh api repos/enanae/temakart/releases/tags/nb-sbert-v2-base-onnx-1 --jq ".assets[] | select(.name == \"$1\") | .id")" || return 1
+  gh api -H "Accept: application/octet-stream" "repos/enanae/temakart/releases/assets/$id" > "$2"
+}
+
+mkdir -p "$NB_DEST/onnx"
+for entry in "${NB_SUMS[@]}"; do
+  read -r target asset sum <<< "$entry"
+  if [[ -f "$NB_DEST/$target" ]] && [[ "$(sha256sum "$NB_DEST/$target" | cut -d' ' -f1)" == "$sum" ]]; then continue; fi
+  if ! fetch_release_file "$asset" "$TMP_DIR/$asset"; then
+    if [[ -n "${CI:-}" ]]; then echo "Could not download $asset" >&2; exit 1; fi
+    echo "Could not download $asset, so this build will not offer $NB_ID" >&2
+    rm -rf "$NB_DEST"
+    exit 0
+  fi
+  check_sum "$TMP_DIR/$asset" "$sum"
+  cp "$TMP_DIR/$asset" "$NB_DEST/$target"
+done
+echo "Installed $NB_DEST"

@@ -1,0 +1,41 @@
+# Spike (story H10): measures a static embedding model (model2vec type)
+# beside multilingual MiniLM on the made-up interview units. Deploys nothing;
+# the numbers are kept as a workflow artifact and in the run summary.
+name: Measure a static embedding model (spike)
+
+on:
+  push:
+    branches: [claude/project-thread-np760o]
+    paths:
+      - spikes/static-model/**
+      - .github/workflows/static-model-bench.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install (pinned)
+        run: |
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r spikes/static-model/requirements.txt
+      - name: Measure on 2 cores
+        run: taskset -c 0,1 python spikes/static-model/bench.py static-bench.json
+      - name: Summary
+        if: always()
+        run: |
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat static-bench.json >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: static-model-bench
+          path: static-bench.json

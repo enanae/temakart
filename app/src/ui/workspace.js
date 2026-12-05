@@ -73,6 +73,16 @@ export class Workspace {
     this.announce();
   }
 
+  // Round 4, R13: this step reads paragraphs, coding counts answers, so the
+  // count names both: "10 paragraphs read, from 9 of 1,195 answers".
+  readCount() {
+    const answerOf = (id) => this.corpus.unit(this.corpus.indexOf(id))?.answerId;
+    this.answerTotal ??= new Set(this.corpus.units.map((u) => u.answerId)).size;
+    const answers = new Set([...this.read].map(answerOf).filter(Boolean)).size;
+    const n = (x) => x.toLocaleString('en-GB');
+    return `${n(this.read.size)} ${this.read.size === 1 ? 'paragraph' : 'paragraphs'} read, from ${n(answers)} of ${n(this.answerTotal)} answers`;
+  }
+
   personName(personId) { return this.blind ? `Student ${this.numbers.get(personId)}` : personId; }
 
   startAt(savedId) {
@@ -123,7 +133,7 @@ export class Workspace {
     this.loopBar.draw();
     const progress = $('#progress', this.container);
     progress.hidden = this.tab !== 'read'; // one count, on the reading step only
-    progress.textContent = `${this.read.size.toLocaleString('en-GB')} of ${this.corpus.size.toLocaleString('en-GB')} paragraphs read`;
+    progress.textContent = this.readCount();
     document.onkeydown = null; // each tab sets its own keys
     $('#viewSlot', this.container).innerHTML = ''; // reading steps put the List or Map switch here (epic G2)
     const body = $('#tabBody', this.container);

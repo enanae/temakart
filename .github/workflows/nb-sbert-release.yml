@@ -1,0 +1,66 @@
+# Keeps our browser copy of NB-SBERT v2 base (story H7) where the Pages
+# build can always reach it. The spike (nb-sbert-onnx.yml, run 47362895701)
+# made and checked the files, but a workflow artifact expires after 90 days,
+# and the cloud sandbox cannot download it. This job copies the checked files
+# into a GitHub release once. scripts/fetch-model.sh then downloads them
+# from the release and checks every file against pinned SHA-256 sums.
+# Only the made-up test interviews were ever run through the model.
+name: Publish NB-SBERT copy as a release
+
+# It ran once, from the H7 build branch, on 5 Dec 2026, and made the
+# release nb-sbert-v2-base-onnx-1. Run it by hand only if that release is
+# ever lost (the spike's artifact is kept until 4 Mar 2027).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  TAG: nb-sbert-v2-base-onnx-1
+  SPIKE_RUN: '47362895701'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stop if the release already exists
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.exists.outputs.done != 'true'
+        with:
+          name: nb-sbert-v2-base-onnx
+          run-id: ${{ env.SPIKE_RUN }}
+          github-token: ${{ github.token }}
+          path: spike
+      - name: Check the files the spike checked
+        if: steps.exists.outputs.done != 'true'
+        working-directory: spike/nb-sbert-v2-base
+        run: |
+          ls -lR
+          echo "1bdb55d2dc71163641b98f58c76cee46e71363ed053600342967d4e57d61e1a4  onnx/model_quantized.onnx" | sha256sum -c
+          echo "a4a4fa4b10a2a40361529954532f10257fda53cb22177554a862bcc661b7e4d8  tokenizer.json" | sha256sum -c
+          echo "4a302bb545943c2d8b39c9f4709c72e4b815a517cb76c2fcbdf429161df216fe  tokenizer_config.json" | sha256sum -c
+          grep -v 'onnx/model.onnx\|model_q8_' SHA256SUMS | sha256sum -c
+      - name: Publish
+        if: steps.exists.outputs.done != 'true'
+        working-directory: spike/nb-sbert-v2-base
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir ../assets
+          cp onnx/model_quantized.onnx ../assets/model_quantized.onnx
+          for f in config.json tokenizer.json tokenizer_config.json special_tokens_map.json SOURCE.txt SHA256SUMS; do
+            [ -f "$f" ] && cp "$f" "../assets/$f"
+          done
+          (cd ../assets && sha256sum * && sha256sum * > ASSET-SHA256SUMS)
+          gh release create "$TAG" ../assets/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "NB-SBERT v2 base, browser copy (8-bit ONNX)" \
+            --notes "Our browser copy of NbAiLab/nb-sbert-v2-base at revision e339220279a5eb53b297c2991aea87b6141ac6f4 (Apache-2.0, format changed: ONNX, 8-bit weights per channel). Made and checked by workflow run $SPIKE_RUN (spikes/nb-sbert-onnx). The app's build downloads these files; see app/scripts/fetch-model.sh."
