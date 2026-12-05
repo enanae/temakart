@@ -33,7 +33,7 @@ export const TOOLS = Object.freeze([
   { id: 'outliers', note: 'Answers unlike any other, to read on purpose.', name: 'Outliers', built: true },
   { id: 'noCodeFits', name: 'Answers no code fits', built: false },
   { id: 'compare', note: 'Codes and categories by faculty and year, shown only here.', name: 'Compare groups', built: true },
-  { id: 'frameworkMatrix', name: 'Framework matrix', built: false },
+  { id: 'frameworkMatrix', note: 'A matrix of students by codes, a summary in each cell, one sheet per theme (charting).', name: 'Framework matrix', built: true },
   { id: 'intercoder', note: 'Two coders code the same answers alone, then compare their codes (intercoder agreement).', name: 'Intercoder reliability', built: true },
   { id: 'newCodesCurve', note: 'New codes per 20 answers coded: evidence for a saturation argument, never a verdict.', name: 'New-codes curve', built: true },
   { id: 'groupsHidden', name: 'Groups hidden while coding', built: true },

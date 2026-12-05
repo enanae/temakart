@@ -103,6 +103,7 @@ const KINDS = [
   ['export', 'Files saved'],
   ['map', 'Whole map'],
   ['corpus', 'Corpus tools'],
+  ['matrix', 'Framework matrix'],
   [null, 'Coding and categories'],
 ];
 
