@@ -224,6 +224,13 @@ export class Project {
     this.history.add(on ? 'Word frequencies: stop words left out again' : 'Word frequencies: stop words counted', CORPUS);
   }
 
+  // Round 4, R18: the spoken fillers as a second stop list.
+  setLeaveOutFillers(on) {
+    if (on === this.corpusTools.leaveOutFillers) return;
+    this.corpusTools.leaveOutFillers = on;
+    this.history.add(on ? 'Word frequencies: spoken fillers left out as well' : 'Word frequencies: spoken fillers counted again', CORPUS);
+  }
+
   // Epic B2: the person decides each use of a word on its own.
   replaceWordByUse(row, texts) {
     this.deid.replaceByUse(row, texts);

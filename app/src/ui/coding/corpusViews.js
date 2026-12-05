@@ -7,12 +7,13 @@ import { typicalWords, MIN_STUDENTS } from '../../core/keyness.js';
 import { openUses } from '../concordancePanel.js';
 import { mayIdentify } from '../shownText.js';
 import { wordFrequencies, wordsOfStudent, stopWordsOf } from '../../core/wordCounts.js';
-import { STOP_WORDS, STOP_WORDS_VERSION } from '../../core/stopWords.js';
+import { STOP_WORDS, STOP_WORDS_VERSION, SPOKEN_FILLERS } from '../../core/stopWords.js';
 import { corpusToolOn } from '../../core/route.js';
+import { stopWordsFor } from '../../core/corpusTools.js';
 
 const SHOWN_WORDS = 40;
 const SHOWN_COUNTS = 50;
-const SHIPPED = new Set(STOP_WORDS);
+const SHIPPED = new Set([...STOP_WORDS, ...SPOKEN_FILLERS]);
 
 // Epic C2: keywords (keyness), the words of one group against all the others.
 export function wordsView(ws, groups) {
@@ -65,15 +66,18 @@ export function countsView(ws, groups) {
   const { deid } = ws.project;
   const texts = ws.corpus.units.map((u) => ({ text: deid.shown(u.text, u.personId, u.id), personId: u.personId }));
   const useStop = ws.project.corpusTools.useStopWords;
-  const stopWords = useStop ? stopWordsOf(ws.project.stopWordChanges) : new Set();
+  const stopWords = useStop ? stopWordsFor(ws.project) : new Set();
   const { words, counted } = wordFrequencies(texts, { stopWords, groupOf: (id) => groupOf.get(id) ?? null });
   const shown = words.slice(0, ws.countsShown ?? SHOWN_COUNTS);
   const kwic = corpusToolOn(ws.project, 'concordance');
   const groupHeads = groups.map((g) => `<th scope="col">${esc(g.label)}<small>uses · students</small></th>`).join('');
-  const rows = shown.map((w) => `<tr><th scope="row">${esc(w.word)}</th><td>${w.uses}</td><td>${w.students}</td>
-      ${groups.map((g) => { const c = w.byGroup[g.key]; return `<td>${c ? `${c.uses} · ${c.students}` : '–'}</td>`; }).join('')}
-      <td class="rowActs">${kwic ? `<button class="btn small show" data-uses="${esc(w.word)}" data-focus="uses-${esc(w.word)}">Concordance</button>` : ''}
-        ${useStop ? `<button class="btn small back" data-leave-out="${esc(w.word)}" data-focus="leave-${esc(w.word)}" aria-label="Leave ${esc(w.word)} out as a stop word">Leave out</button>` : ''}</td></tr>`).join('');
+  // Round 4, R9: the word itself opens its concordance, as in Words in
+  // context; leaving a word out has one place, the field above the table.
+  const wordCell = (w) => (kwic
+    ? `<button class="wordPick" data-uses="${esc(w.word)}" data-focus="uses-${esc(w.word)}" aria-label="${esc(w.word)}: show every use">${esc(w.word)}</button>`
+    : esc(w.word));
+  const rows = shown.map((w) => `<tr><th scope="row">${wordCell(w)}</th><td>${w.uses}</td><td>${w.students}</td>
+      ${groups.map((g) => { const c = w.byGroup[g.key]; return `<td>${c ? `${c.uses} · ${c.students}` : '–'}</td>`; }).join('')}</tr>`).join('');
   const { added, removed } = ws.project.stopWordChanges;
   const changes = [
     ...added.map((w) => `<li>${esc(w)} left out <button class="btn small back" data-count-again="${esc(w)}" data-focus="again-${esc(w)}">Count it again</button></li>`),
@@ -85,6 +89,7 @@ export function countsView(ws, groups) {
     <h2>Word frequencies</h2>
     <p class="small">How often each word is used, and by how many students, in all answers${groups.length ? ' and in each group' : ''}. ${counted.toLocaleString('en-GB')} words counted.</p>
     <label class="check small"><input type="checkbox" id="useStop" data-focus="useStop" ${useStop ? 'checked' : ''}> Leave out stop words: common words such as “og”, “det” and “jeg” (${stopWordsOf(ws.project.stopWordChanges).size} words, list of ${STOP_WORDS_VERSION})</label>
+    ${useStop ? `<label class="check small"><input type="checkbox" id="useFillers" data-focus="useFillers" ${ws.project.corpusTools.leaveOutFillers ? 'checked' : ''}> Leave out spoken fillers too: ${SPOKEN_FILLERS.join(', ')}. Fillers and hedges can be data, so they are counted until you tick this.</label>` : ''}
     ${useStop ? `<form class="kwicForms" id="stopForm">
         <label class="small" for="stopWord">Leave out another word, or count a stop word after all</label>
         <input class="field" id="stopWord" data-focus="stopWord" autocomplete="off">
@@ -93,7 +98,7 @@ export function countsView(ws, groups) {
         <span class="small" role="alert" id="stopError"></span>
       </form>${changes ? `<ul class="kwicFormList" aria-label="Your changes to the stop words">${changes}</ul>` : ''}` : ''}
     <div class="gridWrap"><table class="keyTable countTable"><caption>Uses and students for each word, most used first</caption>
-      <thead><tr><th scope="col">Word</th><th scope="col">Uses</th><th scope="col">Students</th>${groupHeads}<th scope="col"><span class="srOnly">Actions</span></th></tr></thead>
+      <thead><tr><th scope="col">Word${kwic ? '<small>press for every use</small>' : ''}</th><th scope="col">Uses</th><th scope="col">Students</th>${groupHeads}</tr></thead>
       <tbody>${rows}</tbody></table></div>
     ${words.length > shown.length ? `<button class="btn small show" id="countsMore" data-focus="countsMore">Show ${Math.min(SHOWN_COUNTS, words.length - shown.length)} more of ${words.length - shown.length}</button>` : ''}
     <h3>One student’s words</h3>
@@ -108,6 +113,7 @@ export function wireCounts(body, ws) {
   const redraw = (focus) => { ws.focusNext(focus); ws.save(); ws.render(); };
   const named = (word) => ({ named: !mayIdentify(ws, word) });
   $('#useStop', body)?.addEventListener('change', (event) => { ws.project.setUseStopWords(event.target.checked); redraw('useStop'); });
+  $('#useFillers', body)?.addEventListener('change', (event) => { ws.project.setLeaveOutFillers(event.target.checked); redraw('useFillers'); });
   for (const button of $$('[data-leave-out]', body)) button.onclick = () => { ws.project.leaveOutWord(button.dataset.leaveOut, named(button.dataset.leaveOut)); redraw('stopWord'); };
   for (const button of $$('[data-count-again]', body)) button.onclick = () => { ws.project.countWordAgain(button.dataset.countAgain, SHIPPED, named(button.dataset.countAgain)); redraw('stopWord'); };
   const form = $('#stopForm', body);

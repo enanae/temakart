@@ -4,12 +4,14 @@
 // from de-identification are never counted; stop words are left out. It
 // needs no embedding model.
 import { wordsOf } from './keyness.js';
-import { STOP_WORDS } from './stopWords.js';
+import { STOP_WORDS, SPOKEN_FILLERS } from './stopWords.js';
 
 // The stop words in use: the shipped list with the person's own changes.
 // changes: { added: [word], removed: [word] }.
-export function stopWordsOf(changes = {}) {
-  const words = new Set(STOP_WORDS);
+// fillers: also leave out the spoken fillers (round 4, R18). The person's
+// own changes win over both lists.
+export function stopWordsOf(changes = {}, { fillers = false } = {}) {
+  const words = new Set(fillers ? [...STOP_WORDS, ...SPOKEN_FILLERS] : STOP_WORDS);
   for (const w of changes.removed ?? []) words.delete(w);
   for (const w of changes.added ?? []) words.add(w);
   return words;
