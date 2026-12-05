@@ -737,6 +737,7 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .wordPick:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (max-width:600px){
   #nextStep{display:none} /* the route at the bottom is the way on */
+  .route li:has(.routeStep.later){display:none} /* steps not built yet keep the thumb bar for real steps (round 4, R17) */
   .read2 #newCode{position:static;box-shadow:none} /* the move bar sits at the bottom here */
 }
 .defineCode{max-width:640px;margin-bottom:16px}
