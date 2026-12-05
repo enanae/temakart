@@ -138,8 +138,8 @@ export function renderReadCodeTab(body, ws) {
         <datalist id="codeList">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
         <button class="btn make" type="submit" data-focus="codeName">Add code</button>
         <p class="formError" id="codeError" role="alert"></p>
-        <p class="small keyLine" id="codeKeys">Enter adds the code and takes you back to the answer, where J, K and D work. Shift+Enter adds it and opens the next answer in mixed order. Esc leaves the field without adding.</p>
       </form>
+      <p class="small keyLine" id="codeKeys">Enter adds the code and takes you back to the answer, where J, K and D work. Shift+Enter adds it and opens the next answer in mixed order. Esc leaves the field without adding.</p>
       ${answerMemos(ws)}
       ${otherAnswers(ws)}
     </div>
