@@ -708,7 +708,7 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .stepName:focus{outline:none}
 .stepOf{white-space:nowrap}
 .stepMoves{display:flex;gap:8px;flex-wrap:wrap}
-.stepPurpose{flex:1 1 100%;margin:0}
+.stepPurpose,.stepSame{flex:1 1 100%;margin:0}
 .work:not(.routeOpen) .route{display:none}
 .work.routeOpen .route{padding-top:4px}
 @media (max-width:600px){

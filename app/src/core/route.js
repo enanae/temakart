@@ -21,8 +21,10 @@ const HOMES = {
   readCode: { screen: SCREENS.CODING, tab: 'code' },
   codeCards: { screen: SCREENS.CODING, tab: 'codebook' },
   categories: { screen: SCREENS.CODING, tab: 'categories', view: 'board' },
-  separates: { screen: SCREENS.CODING, tab: 'categories', view: 'space' },
-  outcomeSpace: { screen: SCREENS.CODING, tab: 'categories', view: 'space' },
+  // The categories map, where the pairs are written (it opened the board
+  // until round 4, snag R1).
+  separates: { screen: SCREENS.CODING, tab: 'categories', view: 'map' },
+  outcomeSpace: { screen: SCREENS.CODING, tab: 'categories', view: 'map' },
   negativeCases: { screen: SCREENS.CODING, tab: 'challenge' },
   compare: { screen: SCREENS.CODING, tab: 'compare' },
   newCodesCurve: { screen: SCREENS.CODING, tab: 'saturation' },
@@ -119,12 +121,33 @@ function methodSteps(project) {
   return [...first, ...kept.slice(0, at), ...extras, ...kept.slice(at)];
 }
 
-// The steps for a project: [{ label, tool, home }]. home is null for a
-// step whose tool is not built yet.
+// The steps for a project: [{ label, tool, home, number, sameAs }]. home
+// is null for a step whose tool is not built yet.
 // inLoop: the step repeats in the method's loop (epic H12).
+// number: the step's number as the person sees it. Steps not built yet
+// keep their place in the method's order, so saved projects still find
+// their step, but get no number and are skipped by Next (round 4, R17).
+// sameAs: the earlier step that opens the same screen, if any (R1).
 export function routeOf(project) {
   const steps = project.method ? methodSteps(project) : LEGACY[project.help];
-  return steps.map(([label, tool, inLoop = false]) => ({ label, tool, home: homeOf(tool), inLoop, purpose: purposeOf(tool, project.method) }));
+  let shown = 0;
+  const seen = new Map();
+  return steps.map(([label, tool, inLoop = false]) => {
+    const home = homeOf(tool);
+    const number = home ? ++shown : null;
+    const where = home && JSON.stringify([home.screen, home.tab, home.view, home.page, home.panel]);
+    const sameAs = where ? seen.get(where) ?? null : null;
+    if (where && !sameAs) seen.set(where, { number, label });
+    return { label, tool, home, inLoop, number, sameAs, purpose: purposeOf(tool, project.method) };
+  });
+}
+
+// How many steps the person can open: the ones with a number.
+export const builtCount = (steps) => steps.filter((s) => s.home).length;
+
+// The next step after `current` that can be opened, or -1.
+export function nextBuilt(steps, current) {
+  return steps.findIndex((s, i) => i > current && s.home);
 }
 
 // Epic K1: one sentence on what a step is for, in the method's own word
@@ -147,7 +170,7 @@ export function loopOf(project) {
   if (!project.method) return { type: LOOP.NONE };
   const { loop } = presetFor(project.method.id, project.method.kind);
   if (loop.type !== LOOP.DEFINED) return loop;
-  const steps = routeOf(project).flatMap((s, i) => (s.inLoop ? [i + 1] : []));
+  const steps = routeOf(project).flatMap((s) => (s.inLoop && s.number ? [s.number] : []));
   if (!steps.length) return { type: LOOP.NONE };
   return { ...loop, steps, round: project.round, ended: project.loopEnded };
 }
