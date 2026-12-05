@@ -192,12 +192,16 @@ function categoryLine(ws, code) {
   return `<p class="small">${plural(students(ws, code), 'student')} · ${where}</p>`;
 }
 
+// Epic H8: a code started from a computer suggestion says so on its card.
+const originLine = (origin) => (origin ? `<p class="small cardOrigin">Started from a computer suggestion: ${esc(origin)}</p>` : '');
+
 function card(ws, code) {
   const { definition, rule } = ws.project.codeCards.of(code);
   return `<div class="codeCard">
     <label class="cardField"><span>Name</span>
       <input class="field" id="cardName" data-focus="cardName" value="${esc(code)}" autocomplete="off" aria-describedby="nameError"></label>
     <p class="formError" id="nameError" role="alert"></p>
+    ${originLine(ws.project.codeCards.of(code).origin)}
     <label class="cardField"><span>Definition</span>
       <textarea class="field" data-card="definition" data-focus="card-definition" rows="3" placeholder="What does this code mean? When does an answer get it?">${esc(definition)}</textarea></label>
     <div class="cardField"><span>Example</span>${exampleBox(ws, code)}</div>

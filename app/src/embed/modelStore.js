@@ -6,20 +6,25 @@
 // control what the browser keeps, especially on weak computers.)
 //
 // Works in the page and in the model worker. A newer model or runtime gets
-// a new storage name from the build's fingerprints, and older copies are
-// deleted, so an update never runs an old model by mistake.
+// a new storage name from the build's fingerprints, and older copies of the
+// same model are deleted, so an update never runs an old model by mistake.
+// Each model is kept and deleted on its own (epic H7), so a person who
+// compares two models does not download them again each time.
 
 const PREFIX = 'temakart-model:';
 
 const hasCaches = () => typeof caches !== 'undefined';
 
+// temakart-model:<model id>:<fingerprint>. Copies from before H7 have no
+// model id in the name; they count as old copies of every model.
 async function storageName(manifest) {
   const fingerprints = [manifest.modelId, ...Object.values({ ...manifest.files, runtime: manifest.runtime }).map((e) => e.sha256 ?? e.bytes)].join('|');
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(fingerprints));
-  return PREFIX + [...new Uint8Array(hash).slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `${PREFIX}${manifest.modelId}:${[...new Uint8Array(hash).slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 }
 
 const temakartModelStores = async () => (await caches.keys()).filter((name) => name.startsWith(PREFIX));
+const isCopyOf = (name, modelId) => !name.slice(PREFIX.length).includes(':') || name.startsWith(`${PREFIX}${modelId}:`);
 
 // Returns getPart(url): the kept copy of a model part, or a download that
 // is kept for next time. Without Cache Storage it simply downloads.
@@ -27,7 +32,7 @@ export async function modelPartGetter(manifest) {
   if (!hasCaches()) return (url) => fetch(url);
   try {
     const name = await storageName(manifest);
-    for (const old of await temakartModelStores()) if (old !== name) await caches.delete(old);
+    for (const old of await temakartModelStores()) if (old !== name && isCopyOf(old, manifest.modelId)) await caches.delete(old);
     const store = await caches.open(name);
     return async (url) => {
       const kept = await store.match(url);
@@ -55,9 +60,10 @@ export async function keptModel(manifest) {
   }
 }
 
-export async function deleteModel() {
+// manifest: delete only that model's copies; none: every model's.
+export async function deleteModel(manifest = null) {
   if (!hasCaches()) return;
   try {
-    for (const name of await temakartModelStores()) await caches.delete(name);
+    for (const name of await temakartModelStores()) if (!manifest || isCopyOf(name, manifest.modelId)) await caches.delete(name);
   } catch { /* nothing kept */ }
 }

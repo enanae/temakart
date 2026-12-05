@@ -3,6 +3,7 @@
    Themes a person made get their own highlighters, chosen to stay apart from every INTED colour
    (also for colour-blind readers). Grey pencil for anything the computer suggests. Light only, by choice. */
 @import "./map/map.css"; /* the whole map, epic G */
+@import "./ui/computerTools/computerTools.css"; /* Computer tools, epic H7 to H9 */
 @font-face{font-family:"Figtree";font-weight:400;font-display:swap;src:url(fonts/figtree-400.woff2) format("woff2")}
 @font-face{font-family:"Figtree";font-weight:600;font-display:swap;src:url(fonts/figtree-600.woff2) format("woff2")}
 @font-face{font-family:"Figtree";font-weight:700;font-display:swap;src:url(fonts/figtree-700.woff2) format("woff2")}
@@ -100,12 +101,6 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .kept p{margin:0}
 .kept .size{color:var(--soft);font-size:14px;white-space:nowrap}
 .kept .confirm p{margin:6px 0}
-.modelChoice{border:1px solid var(--line, #ddd);border-radius:var(--r);padding:12px 16px;margin:24px 0 0;display:grid;gap:10px}
-.modelChoice legend{font-weight:700;padding:0 4px}
-.modelOption{align-items:flex-start}
-.modelOption input{flex:none;margin-top:1px}
-.modelOption>span{display:grid;gap:2px}
-.modelChoice p{margin:0}
 .saved{margin:0;padding-left:20px}
 .saved .nav{margin-top:6px}
 .parts{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:14px}

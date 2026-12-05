@@ -19,7 +19,7 @@ const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', 
 export const WHERE = 'Everything is kept in this browser only. Another browser or device starts empty.';
 const WHAT = 'Your work is your theme names and codes, which answers they are on, which answers you have read, your preconceptions note, the audit trail and the file’s name, never the interview text. '
   + 'A copy of the file, which holds the interview text, and the remembered similar answers and whole map are kept only for files where you ticked “Remember this file”. '
-  + 'The embedding model holds no interview data; it is kept so it is not downloaded on every visit. Only the model you chose is kept, and the choice itself.';
+  + 'An embedding model holds no interview data; each model you have used is kept so it is not downloaded on every visit, and each can be deleted on its own. Your choice of model is kept too.';
 
 function progressOf(s) {
   if (!s.coding) return `${plural(s.themes, 'theme')}, ${plural(s.read, 'paragraph')} read`;
@@ -50,7 +50,7 @@ function savedItem(s, confirming) {
 
 function deleteAllLine(confirmingAll) {
   if (confirmingAll) {
-    return `<div class="confirm"><p>Delete everything temakart keeps in this browser: all saved work, file copies, remembered similar answers and maps, and the embedding model? This cannot be undone. Your files on your computer are not changed.</p>
+    return `<div class="confirm"><p>Delete everything temakart keeps in this browser: all saved work, file copies, remembered similar answers and maps, and every embedding model? This cannot be undone. Your files on your computer are not changed.</p>
       <div class="nav"><button class="btn away final" id="deleteAllYes" data-focus="deleteAllYes">Delete everything</button><button class="btn" id="deleteAllNo">Keep it</button></div></div>`;
   }
   return '<button class="btn small away" id="deleteAll">Delete everything temakart keeps</button>';
@@ -64,7 +64,7 @@ export function keptHtml(saved, { confirming = null, confirmingAll = false } = {
     <h2 id="keptTitle">What this browser keeps</h2>
     ${saved.length ? `<ul class="saved">${saved.map((s) => savedItem(s, s.key === confirming)).join('')}</ul>
       <p class="small">Open the same file again to carry on where you stopped.</p>` : ''}
-    <p class="modelLine" id="modelLine" hidden><span id="modelName">Embedding model</span> <span class="size" id="modelSize"></span> <button class="btn small away" id="deleteModel">Delete</button></p>
+    <ul class="modelLines" id="modelLines" hidden></ul>
     <p class="small keptTotal"><span id="keptTotal"></span> ${deleteAllLine(confirmingAll)}</p>
     <p class="small where">${WHERE} ${WHAT}</p>
   </section>`;
@@ -82,7 +82,7 @@ export async function wireKept(container, saved, { again, onFile, models }) {
     $('.size', row).textContent = formatBytes(size);
     row.hidden = false;
   };
-  const [files, readings, model] = await Promise.all([keptFileSizes(), rememberedByOwner(), models.then(keptOne, () => ({ kept: false, bytes: 0 }))]);
+  const [files, readings, keptModels] = await Promise.all([keptFileSizes(), rememberedByOwner(), models.then(keptEach, () => [])]);
   if (!section.isConnected) return; // the person has moved on, or the screen was re-drawn
 
   let total = 0;
@@ -105,26 +105,28 @@ export async function wireKept(container, saved, { again, onFile, models }) {
   }
   total += [...files.values()].reduce((a, b) => a + b, 0);
   total += [...readings.entries()].reduce((sum, [, r]) => sum + r.bytes, 0);
-  if (model.kept) {
+  if (keptModels.length) {
     section.classList.remove('empty');
-    $('#modelLine', container).hidden = false;
-    $('#modelName', container).textContent = `Embedding model (${model.name.toLowerCase()})`;
-    $('#modelSize', container).textContent = formatBytes(model.bytes);
-    total += model.bytes;
+    const lines = $('#modelLines', container);
+    lines.hidden = false;
+    lines.innerHTML = keptModels.map(({ model, bytes }) => `<li class="modelLine"><span>Embedding model (${esc(model.name.toLowerCase())})</span> <span class="size">${formatBytes(bytes)}</span>
+      <button class="btn small away" data-delete-model="${esc(model.id)}">Delete</button></li>`).join('');
+    for (const b of $$('[data-delete-model]', lines)) {
+      const { model, manifest } = keptModels.find((k) => k.model.id === b.dataset.deleteModel);
+      b.onclick = async () => { await deleteModel(manifest); again({ removed: `the embedding model (${esc(model.name.toLowerCase())}). It is downloaded again the next time it is needed` }); };
+    }
+    total += keptModels.reduce((sum, k) => sum + k.bytes, 0);
   }
   $('#keptTotal', container).textContent = total ? `In all about ${formatBytes(total)}.` : 'Nothing is kept yet.';
   const deleteAll = $('#deleteAll', container);
   if (deleteAll) deleteAll.hidden = !total;
 }
 
-// The model kept in this browser, if any: { kept, bytes, name }. Only one
-// is kept at a time; loading one deletes the other.
-async function keptOne(models) {
-  for (const { model, manifest } of models) {
-    const kept = await keptModel(manifest);
-    if (kept.kept) return { ...kept, name: model.name };
-  }
-  return { kept: false, bytes: 0 };
+// Every model kept in this browser: [{ model, manifest, bytes }]. Each is
+// kept and deleted on its own (epic H7).
+async function keptEach(models) {
+  const kept = await Promise.all(models.map(async ({ model, manifest }) => ({ model, manifest, ...(await keptModel(manifest)) })));
+  return kept.filter((k) => k.kept);
 }
 
 function wireButtons(container, saved, { again, onFile }) {
@@ -153,8 +155,6 @@ function wireButtons(container, saved, { again, onFile }) {
   for (const b of $$('[data-delete-readings]', container)) {
     b.onclick = async () => { await Promise.all([forgetOwnedBy(b.dataset.deleteReadings), forgetLayoutsOwnedBy(b.dataset.deleteReadings)]); again({ removed: `the remembered similar answers and map for <b>${esc(nameOf(b.dataset.deleteReadings))}</b>` }); };
   }
-  const model = $('#deleteModel', container);
-  if (model) model.onclick = async () => { await deleteModel(); again({ removed: 'the embedding model. It is downloaded again the next time it is needed' }); };
   const all = $('#deleteAll', container);
   if (all) all.onclick = () => { again({ confirmingAll: true }); $('#deleteAllYes', container)?.focus(); };
   const no = $('#deleteAllNo', container);

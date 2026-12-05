@@ -1,36 +1,29 @@
-// The start screen's choice of embedding model (Ane, 2026-12-04: people
-// choose; see embed/modelChoice.js). Each option says what it reads well,
-// how much it downloads and how much memory it needs.
-import { $, $$, esc, formatBytes } from './dom.js';
-import { MODELS, chosenModel } from '../embed/modelChoice.js';
+// The start screen's word on the embedding model. The choice itself moved
+// to the Computer tools screen (epic H7: one place for every technical
+// setting; people who never want it never meet it). One thing stays here,
+// because it matters before the first file is read: on a computer with
+// little memory the light model is offered in one press (Ane, 2026-12-04:
+// people decide which model; the full model stays the default).
+import { $ } from './dom.js';
+import { chosenModel } from '../embed/modelChoice.js';
 
-// navigator.deviceMemory is rounded and only some browsers give it.
 const LOW_MEMORY_GB = 4;
+// navigator.deviceMemory is rounded and only some browsers give it.
 const lowMemory = () => typeof navigator !== 'undefined' && navigator.deviceMemory > 0 && navigator.deviceMemory <= LOW_MEMORY_GB;
 
-const option = (m, chosen) => `<label class="toggle modelOption">
-  <input type="radio" name="model" value="${m.id}" ${m.id === chosen ? 'checked' : ''}>
-  <span><b>${esc(m.name)}</b> <span class="small" data-size="${m.id}"></span>
-  <span class="small">${esc(m.reads)} ${esc(m.memory)}</span></span></label>`;
-
 export function modelChoiceHtml() {
-  const chosen = chosenModel().id;
-  return `<fieldset class="modelChoice">
-    <legend>Embedding model</legend>
-    ${MODELS.map((m) => option(m, chosen)).join('')}
-    <p class="small" id="lowMemory" hidden>This computer has ${LOW_MEMORY_GB} GB of memory or less, so the light model is the better fit if your text is in Latin letters.</p>
-    <p class="small">Both run on this computer only. Switching downloads the other model the next time a file is read, deletes the one kept now, and finds the similar answers again.</p>
-  </fieldset>`;
+  return '<p class="small lowMemory" id="lowMemory" role="status" hidden></p>';
 }
 
-// models: a promise of [{ model, manifest }]; onChoose(id) when one is picked.
-export async function wireModelChoice(container, { models, onChoose }) {
-  for (const input of $$('input[name="model"]', container)) input.onchange = () => onChoose(input.value);
-  $('#lowMemory', container).hidden = !lowMemory();
-  const list = await models.catch(() => []);
-  for (const { model, manifest } of list) {
-    const slot = container.querySelector(`[data-size="${model.id}"]`);
-    const bytes = [...Object.values(manifest.files), manifest.runtime].reduce((sum, e) => sum + e.bytes, 0);
-    if (slot) slot.textContent = `${formatBytes(bytes)} download`;
-  }
+// onChoose(id) when the person takes the light model.
+export function wireModelChoice(container, { onChoose }) {
+  const line = $('#lowMemory', container);
+  if (!lowMemory() || chosenModel().id !== 'full') return;
+  line.hidden = false;
+  line.innerHTML = `This computer has ${LOW_MEMORY_GB} GB of memory or less. The light embedding model reads text in Latin letters, such as Norwegian, exactly as the full model does, with less memory.
+    <button class="btn small make" id="useLight">Use the light model</button>`;
+  $('#useLight', line).onclick = () => {
+    onChoose('latin');
+    line.textContent = 'This browser now uses the light model. You can change the embedding model under Computer tools, in the Method panel.';
+  };
 }

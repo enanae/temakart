@@ -80,6 +80,7 @@ export function wireProjectBar(container, { project, method, memoTarget = null, 
       switchTool: (id, on) => method.switchTool(id, on, `switch-${id}`),
       showWordsToCheck: (on) => method.showWordsToCheck(on, 'switch-deidMarks'),
       addSteps: (methodId, kindId) => { adding = false; method.addSteps(methodId, kindId, 'addSteps'); },
+      computerTools: method.computerTools,
     }, {
       toggleAdding: () => { adding = !adding; showMethod(adding ? 'addMethod' : 'addSteps'); },
     });
