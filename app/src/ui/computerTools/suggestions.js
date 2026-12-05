@@ -10,6 +10,37 @@ import { startCodeFrom, noteSuggestionsDecided } from '../../core/computerTools.
 
 const MORE = 20;
 
+// Select, then act (round 4, cause "per-row actions"; walk of 5 Dec, T4):
+// each row of a cluster or topic table has a radio, and one button under
+// the table makes a code from the row chosen.
+export const pickCellHtml = (name, k, label, picked) => `<label class="ctPick"><input type="radio" name="${name}" value="${k}" data-focus="${name}-${k}"${picked === k ? ' checked' : ''}> ${esc(label)}</label>`;
+
+const makeLabel = (noun, picked) => (picked === null ? `Make a code from the chosen ${noun}` : `Make a code from ${noun} ${picked + 1}`);
+
+export function makeFromPickedHtml(id, noun, picked) {
+  return `<div class="nav"><button class="btn make" id="${id}" data-focus="${id}"${picked === null ? ' disabled' : ''}>${makeLabel(noun, picked)}</button>
+    <span class="small" id="${id}Help">${picked === null ? `Choose a ${noun} in the table first.` : ''}</span></div>`;
+}
+
+// Choosing a row only changes the button, so the map is not drawn again.
+// A press anywhere in a row chooses it.
+export function wirePick(box, { name, button, noun, visit, onMake }) {
+  const make = $(`#${button}`, box);
+  if (!make) return;
+  const choose = (k) => {
+    visit.picked = k;
+    make.disabled = false;
+    make.textContent = makeLabel(noun, k);
+    $(`#${button}Help`, box).textContent = '';
+  };
+  for (const radio of $$(`input[name="${name}"]`, box)) {
+    radio.onchange = () => choose(Number(radio.value));
+    const row = radio.closest('tr');
+    if (row) row.onclick = (event) => { if (!event.target.closest('label, button, a')) { radio.checked = true; choose(Number(radio.value)); } };
+  }
+  make.onclick = () => { if (visit.picked !== null) onMake(visit.picked); };
+}
+
 // deciding: { k, code, decided: Map(index -> 'yes' | 'no'), shown, origin,
 // indexes }; what: from items.js.
 export function suggestionsHtml(deciding, what) {
@@ -58,7 +89,10 @@ export function wireSuggestions(box, { project, visit, what, onChange, redraw })
     };
     start.onclick = go;
     // preventDefault: the Enter must not also press the button that gets focus.
-    name.onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); go(); } };
+    name.onkeydown = (event) => {
+      if (event.key === 'Enter') { event.preventDefault(); go(); }
+      if (event.key === 'Escape') { event.preventDefault(); visit.deciding = null; redraw('ctRun'); }
+    };
     $('#ctCodeCancel', box).onclick = () => { visit.deciding = null; redraw('ctRun'); };
     return;
   }

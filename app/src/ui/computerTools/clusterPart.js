@@ -18,7 +18,7 @@ import { stopWordsOf } from '../../core/wordCounts.js';
 import { noteClusterRun, settingsOfRun, stabilityWords, unitName } from '../../core/computerTools.js';
 import { itemsFor } from './items.js';
 import { runJob } from './workerJob.js';
-import { suggestionsHtml, wireSuggestions } from './suggestions.js';
+import { suggestionsHtml, wireSuggestions, pickCellHtml, makeFromPickedHtml, wirePick } from './suggestions.js';
 
 const METHODS = [
   ['none', 'None', 'No clusters. The default.'],
@@ -38,21 +38,21 @@ const MAX_K = 40;
 // layouts made, the run shown and any code being made from a cluster.
 const visits = new Map();
 const visitOf = (fileName) => {
-  if (!visits.has(fileName)) visits.set(fileName, { method: 'none', k: 8, layout: 'umap', runs: [], layouts: new Map(), shown: null, deciding: null, running: false, error: '' });
+  if (!visits.has(fileName)) visits.set(fileName, { method: 'none', k: 8, layout: 'umap', runs: [], layouts: new Map(), shown: null, picked: null, deciding: null, running: false, error: '' });
   return visits.get(fileName);
 };
 
 const radios = (name, options, value, disabled = false) => options.map(([id, label, note]) => `<label class="ctChoice"><input type="radio" name="${name}" value="${id}" data-focus="${name}-${id}"${id === value ? ' checked' : ''}${disabled ? ' disabled' : ''}>
   <span><b>${esc(label)}</b> <span class="small">${esc(note)}</span></span></label>`).join('');
 
-function runTableHtml(run, words) {
-  const rows = run.groups.map((g, k) => `<tr><th scope="row">Cluster ${k + 1}</th><td>${g.indexes.length}</td>
+function runTableHtml(run, words, picked) {
+  const rows = run.groups.map((g, k) => `<tr><th scope="row">${pickCellHtml('ctPickCluster', k, `Cluster ${k + 1}`, picked)}</th><td>${g.indexes.length}</td>
     <td>${words[k].length ? esc(words[k].join(', ')) : '<span class="small">no word used by two students or more</span>'}</td>
-    <td>${run.check.matches[k] >= MOSTLY_SAME ? 'Mostly the same' : 'Changed'}</td>
-    <td><button class="btn small make" data-make-code="${k}" data-focus="make-${k}">Make a code from this</button></td></tr>`).join('');
+    <td>${run.check.matches[k] >= MOSTLY_SAME ? 'Mostly the same' : 'Changed'}</td></tr>`).join('');
   return `<div class="gridWrap"><table class="ctTable"><caption>Clusters, largest first. Computer suggestions: the computer does not name them.</caption>
-    <thead><tr><th scope="col">Cluster</th><th scope="col">${run.unit === 'answer' ? 'Answers' : 'Paragraphs'}</th><th scope="col">Typical words (class-based TF-IDF)</th><th scope="col">When run again</th><th scope="col"><span class="srOnly">Make a code</span></th></tr></thead>
-    <tbody>${rows}</tbody></table></div>`;
+    <thead><tr><th scope="col">Cluster</th><th scope="col">${run.unit === 'answer' ? 'Answers' : 'Paragraphs'}</th><th scope="col">Typical words (class-based TF-IDF)</th><th scope="col">When run again</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>
+    ${makeFromPickedHtml('ctMakeCluster', 'cluster', picked)}`;
 }
 
 function earlierHtml(visit) {
@@ -77,7 +77,9 @@ export function clusterPartHtml({ project, inUse }, fileName) {
   const status = visit.running ? `<span class="small" role="status">${esc(visit.running)}</span>` : `<span class="small warn" role="alert">${esc(visit.error)}</span>`;
   return `<h2 id="ctClusterTitle">Clustering and maps</h2>
     <p class="small">Clustering puts ${unit} with similar embeddings together. Clusters are computer suggestions to read and question, for example as prompts for constant comparison; they are not codes or categories until you make them so. Needs the file read by the embedding model. On the 200 made-up interviews, k-means took 5 seconds and BERTopic-style with t-SNE 10 seconds on 2 processor cores; a weak laptop may take 3 times as long. The unit and seed are set above.</p>
-    <fieldset class="ctField"><legend>Clustering method</legend>${radios('ctMethod', METHODS, visit.method)}</fieldset>
+    <fieldset class="ctField"><legend>Clustering method</legend>
+      <p class="small">If you are unsure, start with k-means: it is the simplest to describe in a method section. Each other method says when it suits.</p>
+      ${radios('ctMethod', METHODS, visit.method)}</fieldset>
     <div class="ctField"${kOn ? '' : ' hidden'}><label for="ctK"><b>Number of clusters (k)</b></label>
       <div class="ctRow"><input id="ctK" class="field ctK" type="number" min="2" max="${MAX_K}" value="${visit.k}" data-focus="ctK"></div></div>
     <fieldset class="ctField"><legend>Map layout</legend>${radios('ctLayout', LAYOUTS, visit.layout)}</fieldset>
@@ -110,6 +112,8 @@ async function run(options, visit) {
     const r = { ...result, settings, unit: what.unit, model, layout: visit.layout };
     visit.runs.push(r);
     visit.shown = r;
+    visit.picked = null;
+    options.say(`Clustering done: ${plural(r.groups.length, 'cluster')}. ${stabilityWords(r)}`);
     noteClusterRun(project.history, r, what.items.length - r.groups.reduce((s, g) => s + g.indexes.length, 0));
     onChange();
   } catch (error) {
@@ -142,18 +146,18 @@ async function showRun(part, options, visit) {
     <p class="ctStable">${plural(r.groups.length, 'cluster')}${outside ? `, ${plural(outside, r.unit)} in no cluster` : ''}. ${esc(stabilityWords(r))}</p>
     <div id="ctMap"><p class="small" role="status">Drawing the map (${esc(LAYOUT_NAMES[visit.layout])})…</p></div>
     <p class="small">Map: ${esc(LAYOUT_NAMES[visit.layout])}. Items close together have similar embeddings. Distances between groups far apart on the map mean little, and how big a clump looks says nothing about how many items it holds: the table has the counts.</p>
-    ${runTableHtml(r, words)}
+    ${runTableHtml(r, words, visit.picked)}
     <div id="ctDecide">${visit.deciding ? suggestionsHtml(visit.deciding, what) : ''}</div>
     ${earlierHtml(visit)}`;
-  for (const b of $$('[data-make-code]', box)) {
-    b.onclick = () => {
-      const k = Number(b.dataset.makeCode);
+  wirePick(box, {
+    name: 'ctPickCluster', button: 'ctMakeCluster', noun: 'cluster', visit,
+    onMake: (k) => {
       visit.deciding = { run: r, k, code: null, decided: new Map(), shown: 20, origin: `cluster ${k + 1} of ${r.groups.length}, ${settingsOfRun(r)}` };
       options.redraw(null);
       $('#ctCodeName', part)?.focus();
-    };
-  }
-  for (const b of $$('[data-show-run]', box)) b.onclick = () => { visit.shown = visit.runs[Number(b.dataset.showRun)]; visit.deciding = null; options.redraw('ctRun'); };
+    },
+  });
+  for (const b of $$('[data-show-run]', box)) b.onclick = () => { visit.shown = visit.runs[Number(b.dataset.showRun)]; visit.picked = null; visit.deciding = null; options.redraw('ctRun'); };
   if (visit.deciding) wireSuggestions($('#ctDecide', box), { ...options, visit, what });
   try {
     const positions = await layoutFor(options, visit, what);

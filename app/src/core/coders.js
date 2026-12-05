@@ -11,7 +11,7 @@ import { codebookSheet, readCodebook, aboutPairs, ABOUT_SHEET, ABOUT_KEYS, metho
 
 export const CODING_FORMAT = 'temakart coding, version 1';
 const CODING_SHEET = 'Coding';
-const KEY = Object.freeze({ coder: 'Coder', answers: 'Answers looked at' });
+const KEY = Object.freeze({ coder: 'Coder', answers: 'Answers looked at', model: 'Embedding model' });
 const HEAD = Object.freeze({ id: 'Answer id', fingerprint: 'Answer fingerprint', code: 'Code' });
 
 // What this project keeps about the two coders: the name or initials this
@@ -19,7 +19,7 @@ const HEAD = Object.freeze({ id: 'Answer id', fingerprint: 'Answer fingerprint',
 export class CoderWork {
   constructor({ me = '', partner = null, decisions = {}, alphaOn = false } = {}) {
     this.me = me;
-    this.partner = partner; // { name, fileName, at, fingerprint, coding, cards } or null
+    this.partner = partner; // { name, fileName, at, fingerprint, model, coding, cards } or null
     this.decisions = { ...decisions }; // F3: { answerId: { choice, codes, reason, at } }
     this.alphaOn = alphaOn; // F4: off by default
   }
@@ -58,6 +58,7 @@ export function codingFileSheets(project, { fingerprints, coder = '', at = Date.
     ['About the fingerprints', 'A fingerprint is a short code made from an answer’s id and text, so the app can check that both coders coded the same answers. The text cannot be read back from it. Someone who guessed a very short answer word for word could check the guess against it.'],
     [KEY.coder, coder.trim()],
     [KEY.answers, String(ids.length)],
+    [KEY.model, modelLine(project)],
     [ABOUT_KEYS.fingerprint, fingerprints.file],
     ['Method', methodLabel(project.method)],
     [ABOUT_KEYS.method, project.method ? `${project.method.id}/${project.method.kind}` : ''],
@@ -65,6 +66,23 @@ export function codingFileSheets(project, { fingerprints, coder = '', at = Date.
     [ABOUT_KEYS.format, CODING_FORMAT],
   ];
   return [{ name: CODING_SHEET, rows }, codebookSheet(project), { name: ABOUT_SHEET, rows: [['About', ''], ...about] }];
+}
+
+// The embedding model behind similar answers and computer suggestions, so
+// that two coders can see whether they had the same help (walk of 5 Dec,
+// T6). '' when the file was never read by a model.
+const modelLine = (project) => {
+  const model = project.computerTools?.model;
+  return model ? `${model.id}, version ${model.version}` : '';
+};
+
+// Whether the two coders had their computer help from different embedding
+// models: { mine, theirs } when they differ, else null. A file from before
+// this line was written says nothing, so nothing is claimed.
+export function otherModel(project) {
+  const theirs = project.coders.partner?.model ?? '';
+  const mine = modelLine(project);
+  return theirs && mine && theirs !== mine ? { mine, theirs } : null;
 }
 
 // Reads a coding file back. Returns { coder, fingerprint, method,
@@ -89,7 +107,7 @@ export function readCodingFile(sheets) {
   }
   let book = null;
   try { book = readCodebook(sheets.filter((s) => s.name !== CODING_SHEET)); } catch { book = null; }
-  return { coder: about.get(KEY.coder) ?? '', fingerprint: about.get(ABOUT_KEYS.fingerprint) ?? '', method: about.get(ABOUT_KEYS.method) ?? '', fingerprints, coding, book };
+  return { coder: about.get(KEY.coder) ?? '', model: about.get(KEY.model) ?? '', fingerprint: about.get(ABOUT_KEYS.fingerprint) ?? '', method: about.get(ABOUT_KEYS.method) ?? '', fingerprints, coding, book };
 }
 
 // Whether a coding file was made from this interview file. mine: from
@@ -128,7 +146,7 @@ const without = (list, others) => list.filter((x) => !others.some((y) => sameNam
 export function bringInPartner(project, file, fileName, at = Date.now()) {
   const mine = codingOf(project);
   const cards = Object.fromEntries((file.book?.rows ?? []).map(({ name, definition, rule }) => [name, { definition, rule }]));
-  project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, coding: file.coding, cards, mine };
+  project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, model: file.model ?? '', coding: file.coding, cards, mine };
   project.coders.decisions = {};
   const both = Object.keys(mine).filter((id) => id in file.coding).length;
   const differ = disagreements(project).length;

@@ -11,7 +11,7 @@ import { stopWordsOf } from '../../core/wordCounts.js';
 import { noteTopicRun, notePairs, settingsOfTopicRun, topicStabilityWords, unitName } from '../../core/computerTools.js';
 import { itemsFor } from './items.js';
 import { runJob } from './workerJob.js';
-import { suggestionsHtml, wireSuggestions } from './suggestions.js';
+import { suggestionsHtml, wireSuggestions, pickCellHtml, makeFromPickedHtml, wirePick } from './suggestions.js';
 
 const METHODS = [
   ['lda', 'LDA (latent Dirichlet allocation)', 'Built for long texts such as articles, where each text mixes several topics. Answers of a few sentences give it little to count, so its topics often mix unrelated words and change from run to run.'],
@@ -23,21 +23,21 @@ const MAX_K = 30;
 
 const visits = new Map();
 const visitOf = (fileName) => {
-  if (!visits.has(fileName)) visits.set(fileName, { method: 'gsdmm', k: 8, runs: [], shown: null, deciding: null, running: false, error: '', pairs: null, pairsKind: 'collocations', counted: new Set() });
+  if (!visits.has(fileName)) visits.set(fileName, { method: 'gsdmm', k: 8, runs: [], shown: null, picked: null, deciding: null, running: false, error: '', pairs: null, pairsKind: 'collocations', counted: new Set() });
   return visits.get(fileName);
 };
 
 const radios = (name, options, value) => options.map(([id, label, note]) => `<label class="ctChoice"><input type="radio" name="${name}" value="${id}" data-focus="${name}-${id}"${id === value ? ' checked' : ''}>
   <span><b>${esc(label)}</b> <span class="small">${esc(note)}</span></span></label>`).join('');
 
-function topicTableHtml(run) {
-  const rows = run.groups.map((g, k) => `<tr><th scope="row">Topic ${k + 1}</th><td>${g.indexes.length}</td>
+function topicTableHtml(run, picked) {
+  const rows = run.groups.map((g, k) => `<tr><th scope="row">${pickCellHtml('ctPickTopic', k, `Topic ${k + 1}`, picked)}</th><td>${g.indexes.length}</td>
     <td>${run.words[k].length ? esc(run.words[k].join(', ')) : '<span class="small">no words</span>'}</td>
-    <td>${run.check.matches[k] >= MOSTLY_SAME ? 'Mostly the same' : 'Changed'}</td>
-    <td><button class="btn small make" data-topic-code="${k}" data-focus="topic-make-${k}">Make a code from this</button></td></tr>`).join('');
+    <td>${run.check.matches[k] >= MOSTLY_SAME ? 'Mostly the same' : 'Changed'}</td></tr>`).join('');
   return `<div class="gridWrap"><table class="ctTable"><caption>Topics, largest first, each with the texts where it is the main topic. Computer suggestions: the computer does not name them.</caption>
-    <thead><tr><th scope="col">Topic</th><th scope="col">${run.unit === 'answer' ? 'Answers' : 'Paragraphs'}</th><th scope="col">Top words</th><th scope="col">When run again</th><th scope="col"><span class="srOnly">Make a code</span></th></tr></thead>
-    <tbody>${rows}</tbody></table></div>`;
+    <thead><tr><th scope="col">Topic</th><th scope="col">${run.unit === 'answer' ? 'Answers' : 'Paragraphs'}</th><th scope="col">Top words</th><th scope="col">When run again</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>
+    ${makeFromPickedHtml('ctMakeTopic', 'topic', picked)}`;
 }
 
 function earlierHtml(visit) {
@@ -75,7 +75,7 @@ export function topicPartHtml({ project, corpus }, fileName) {
   const outside = r ? r.labels.filter((x) => x < 0).length : 0;
   const result = r ? `<h3>Run shown: ${esc(settingsOfTopicRun(r))}</h3>
     <p class="ctStable">${plural(r.groups.length, 'topic')}${outside ? `, ${plural(outside, r.unit)} with no main topic` : ''}, from ${plural(r.vocabulary, 'word')} used in 3 texts or more. ${esc(topicStabilityWords(r))}</p>
-    ${topicTableHtml(r)}
+    ${topicTableHtml(r, visit.picked)}
     <div id="ctTopicDecide"></div>
     ${earlierHtml(visit)}` : '';
   const kinds = [['collocations', `Collocations: words within ${SPAN} words of each other`], ['network', 'Co-occurrence network: words in the same text']];
@@ -114,7 +114,9 @@ export function wireTopicPart(part, options) {
       const run = { ...result, settings, unit: what.unit };
       visit.runs.push(run);
       visit.shown = run;
+      visit.picked = null;
       visit.deciding = null;
+      options.say(`Topic model done: ${plural(run.groups.length, 'topic')}. ${topicStabilityWords(run)}`);
       noteTopicRun(project.history, run, run.labels.filter((x) => x < 0).length);
       onChange();
     } catch (error) {
@@ -133,21 +135,22 @@ export function wireTopicPart(part, options) {
       const what = itemsFor(corpus, project, project.computerTools.unit);
       visit.pairs = { kind, ...coOccurrence(what.items, stopWords()) };
     }
-    const found = (visit.pairs.pairs ?? []).length;
+    const found = (visit.pairs.pairs ?? visit.pairs.network ?? []).length;
+    options.say(found ? `${plural(found, kind === 'collocations' ? 'pair' : 'word')} found.` : 'No pair passes the limits.');
     if (!visit.counted.has(`${kind}|${found}`)) { notePairs(project.history, kind, found); visit.counted.add(`${kind}|${found}`); onChange(); }
     redraw('ctPairsRun');
   };
 
-  for (const b of $$('[data-show-topics]', part)) b.onclick = () => { visit.shown = visit.runs[Number(b.dataset.showTopics)]; visit.deciding = null; redraw('ctTopicRun'); };
-  for (const b of $$('[data-topic-code]', part)) {
-    b.onclick = () => {
+  for (const b of $$('[data-show-topics]', part)) b.onclick = () => { visit.shown = visit.runs[Number(b.dataset.showTopics)]; visit.picked = null; visit.deciding = null; redraw('ctTopicRun'); };
+  wirePick(part, {
+    name: 'ctPickTopic', button: 'ctMakeTopic', noun: 'topic', visit,
+    onMake: (t) => {
       const r = visit.shown;
-      const t = Number(b.dataset.topicCode);
       visit.deciding = { k: t, indexes: r.groups[t].indexes, code: null, decided: new Map(), shown: 20, origin: `topic ${t + 1} of ${r.groups.length} (top words: ${r.words[t].slice(0, 5).join(', ')}), ${settingsOfTopicRun(r)}` };
       redraw(null);
       $('#ctCodeName', part)?.focus();
-    };
-  }
+    },
+  });
   const decide = $('#ctTopicDecide', part);
   if (decide && visit.deciding) {
     const what = itemsFor(corpus, project, visit.shown.unit);

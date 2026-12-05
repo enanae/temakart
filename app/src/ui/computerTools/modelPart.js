@@ -9,7 +9,7 @@
 // reports is shown but cannot be chosen, with the reason.
 import { $, $$, esc, formatBytes } from '../dom.js';
 import { keptModel } from '../../embed/modelStore.js';
-import { chosenModel } from '../../embed/modelChoice.js';
+import { chosenModel, modelById } from '../../embed/modelChoice.js';
 import { COMPUTER_UNITS, setUnit, setSeed, cleanSeed } from '../../core/computerTools.js';
 
 // navigator.deviceMemory is rounded down (0.25 to 8) and only Chromium
@@ -33,7 +33,7 @@ function optionHtml({ model, manifest }, { chosen, inUse, kept }) {
     kept ? '<span class="ctTag plain">Kept in this browser</span>' : '',
   ].join('');
   return `<label class="ctModel${fit.allowed ? '' : ' off'}">
-    <input type="radio" name="ctModel" value="${esc(model.id)}" data-focus="ctModel-${esc(model.id)}"${model.id === chosen ? ' checked' : ''}${fit.allowed ? '' : ' disabled'}>
+    <input type="radio" name="ctModel" value="${esc(model.id)}" data-focus="${model.id === chosen ? 'ctModel-chosen' : `ctModel-${esc(model.id)}`}"${model.id === chosen ? ' checked' : ''}${fit.allowed ? '' : ' disabled'}>
     <span class="ctModelText"><span><b>${esc(model.name)}</b> ${tags}</span>
       <span class="small mono">${esc(model.technical)}</span>
       <span class="small">${esc(model.reads)}</span>
@@ -54,6 +54,20 @@ function seedHtml(seed) {
       <button class="btn small make" id="ctSeedSet" data-focus="ctSeedSet">Use this seed</button></div>
     <p class="small" id="ctSeedNote">A whole number from 0 to 2,147,483,647. Clustering and topic models start from it, so the same file, model, unit and seed give the same result again. The whole map always uses seed 42, so its picture does not move.</p>
     <p class="small warn" id="ctSeedError" role="alert"></p></div>`;
+}
+
+// The folded part: one line with what read the file and the unit and seed,
+// and one button to change them.
+export function modelShortHtml({ project, inUse }) {
+  const { unit, seed, model } = project.computerTools;
+  const version = model ? `, version ${esc(model.version)}` : '';
+  return `<h2 id="ctModelTitle">Embedding model</h2>
+    <div class="ctModelShort"><p>Read with <b>${esc(modelById(inUse).name)}</b>${version}. Unit: <b>${unit === COMPUTER_UNITS.PARAGRAPH ? 'paragraphs' : 'whole answers'}</b>. Seed: <b>${seed}</b>.</p>
+      <button class="btn" id="ctModelOpen" data-focus="ctModelOpen">Change model, unit or seed</button></div>`;
+}
+
+export function wireModelShort(part, { onOpen }) {
+  $('#ctModelOpen', part).onclick = onOpen;
 }
 
 // While the list of models is still on its way, the part shows what it can.
