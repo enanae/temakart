@@ -7,10 +7,16 @@ import { methodPanelHtml, wireMethodPanel } from './methodPanel.js';
 
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
+// On a phone the four project buttons fold behind one Project button, so
+// the answer starts higher (round 4, Q20 and Q21). On wider screens the
+// Project button is not shown and the four sit in the row as before.
 export function projectButtonsHtml() {
-  return `<button class="btn small go" id="methodButton" data-focus="methodButton" aria-expanded="false" aria-controls="projectMethod">Method</button>
+  return `<button class="btn small show projectMenu" id="projectMenu" data-focus="projectMenu" aria-expanded="false" aria-controls="projectButtons">Project</button>
+    <span class="projectButtons" id="projectButtons">
+    <button class="btn small go" id="methodButton" data-focus="methodButton" aria-expanded="false" aria-controls="projectMethod">Method</button>
     <button class="btn small show" id="memosToggle" data-focus="memosToggle" aria-expanded="false" aria-controls="projectMemos">Memos</button>
-    <button class="btn small show" id="historyToggle" data-focus="historyToggle" aria-expanded="false" aria-controls="projectHistory">Audit trail</button>`;
+    <button class="btn small show" id="historyToggle" data-focus="historyToggle" aria-expanded="false" aria-controls="projectHistory">Audit trail</button>
+    <button class="btn small back" id="newFile" data-focus="newFile">Load another file</button></span>`;
 }
 
 // Goes right under the bar: the one-time method note, then the panels.
@@ -101,6 +107,17 @@ export function wireProjectBar(container, { project, method, memoTarget = null, 
       onChange();
       note.remove();
       methodButton.focus();
+    };
+  }
+
+  const menu = $('#projectMenu', container);
+  const menuButtons = $('#projectButtons', container);
+  if (menu && menuButtons) {
+    menu.onclick = () => {
+      const open = !menuButtons.classList.contains('open');
+      menuButtons.classList.toggle('open', open);
+      menu.setAttribute('aria-expanded', String(open));
+      if (open) methodButton.focus();
     };
   }
 

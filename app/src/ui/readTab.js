@@ -10,6 +10,7 @@ import { plural } from './plural.js';
 import { shownHtml } from './shownText.js';
 import { mapOn, wireViewSwitch, renderReadingMap } from '../map/readingMap.js';
 import { paragraphSource } from '../map/mapSources.js';
+import { codingWords } from '../core/methods.js';
 
 // The same keys in every step: J moves on, K goes back, S opens the next
 // similar answer and D the most different one (round 4, snag R10).
@@ -21,7 +22,7 @@ const KEYS = { j: 'nextUnread', k: 'back', s: 'nextSimilar' };
 // read". They are changed in the code-first view, so here they are text.
 function codesLine(ws, unit) {
   const codes = ws.project?.codes.codesOf(unit.answerId) ?? [];
-  if (!codes.length) return '';
+  if (!codes.length || ws.codesHere) return '';
   return `<p class="small codesHere"><b>Your codes for this answer:</b> ${codes.map(esc).join(', ')}</p>`;
 }
 
@@ -63,6 +64,62 @@ function themeChips(ws) {
     const on = theme.has(id);
     return `<button class="chip${on ? ' on' : ''}" data-k="${k}" data-focus="chip-${k}" aria-pressed="${on}" style="${on ? themeStyle(theme) : ''}">${on ? '✓' : '+'} ${esc(theme.name)}</button>`;
   }).join('');
+}
+
+function themeForm(ws) {
+  return `<div>
+        <div class="small label">Themes for this answer</div>
+        <div class="themes" id="chips">${themeChips(ws)}</div>
+      </div>
+      <form class="newTheme" id="newTheme">
+        <input class="field" id="themeName" data-focus="themeName" placeholder="New theme, in your own words" aria-label="New theme name" aria-describedby="themeError" autocomplete="off">
+        <button class="btn make" type="submit" data-focus="themeName">Make theme</button>
+        <p class="formError" id="themeError" role="alert"></p>
+      </form>`;
+}
+
+// Round 4, R3: in a project with a method, the answers are coded, so this
+// step adds codes to the whole answer the paragraph comes from, the same
+// codes as in the coding step. Themes stay for projects from before methods.
+function codeForm(ws, unit) {
+  const codes = ws.project.codes.codesOf(unit.answerId);
+  const names = ws.project.codeNames();
+  const chips = codes.length
+    ? codes.map((code) => `<button class="chip on" data-uncode="${esc(code)}" data-focus="code-${esc(code)}" aria-label="Remove the code ${esc(code)} from this answer">✓ ${esc(code)}</button>`).join('')
+    : '<span class="small">No codes yet. A code goes on the whole answer, as in the coding step.</span>';
+  return `<div>
+        <div class="small label">Codes for this answer</div>
+        <div class="themes" id="chips">${chips}</div>
+      </div>
+      <form class="newTheme" id="newCodeHere">
+        <input class="field" id="codeHere" data-focus="codeHere" list="codeHereList" placeholder="${esc(codingWords(ws.project.method).field)}" aria-label="New code" aria-describedby="codeHereError" autocomplete="off">
+        <datalist id="codeHereList">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+        <button class="btn make" type="submit" data-focus="codeHere">Add code</button>
+        <p class="formError" id="codeHereError" role="alert"></p>
+      </form>`;
+}
+
+function wireCodeForm(body, ws) {
+  const form = $('#newCodeHere', body);
+  if (!form) return;
+  const field = $('#codeHere', body);
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    try {
+      const code = ws.addCode(field.value);
+      $('#announce').textContent = `Code “${code}” added to this answer.`;
+    } catch (error) {
+      $('#codeHereError', body).textContent = error.message;
+      field.focus();
+    }
+  };
+  field.oninput = () => { $('#codeHereError', body).textContent = ''; };
+  field.onkeydown = (event) => {
+    if (event.key !== 'Escape') return;
+    field.value = '';
+    $('.quote', body).focus({ preventScroll: true }); // back to the answer, where the move keys work
+  };
+  for (const chip of $$('[data-uncode]', body)) chip.onclick = () => ws.removeCode(chip.dataset.uncode);
 }
 
 function wholeInterview(ws) {
@@ -131,15 +188,7 @@ export function renderReadTab(body, ws) {
         <button class="btn small go toSimilar" id="toSimilar">${ready ? plural(similarCount, 'similar answer') : 'Similar answers'} <span aria-hidden="true">↓</span></button>
       </div>
       <div class="interview" id="interview" hidden></div>
-      <div>
-        <div class="small label">Themes for this answer</div>
-        <div class="themes" id="chips">${themeChips(ws)}</div>
-      </div>
-      <form class="newTheme" id="newTheme">
-        <input class="field" id="themeName" data-focus="themeName" placeholder="New theme, in your own words" aria-label="New theme name" aria-describedby="themeError" autocomplete="off">
-        <button class="btn make" type="submit" data-focus="themeName">Make theme</button>
-        <p class="formError" id="themeError" role="alert"></p>
-      </form>
+      ${ws.codesHere ? codeForm(ws, unit) : themeForm(ws)}
     </div>
     ${ready ? similarSide(ws) : waitingSide(ws)}
   </div>`;
@@ -175,7 +224,8 @@ function wireReadTab(body, ws) {
     event.currentTarget.setAttribute('aria-expanded', String(!box.hidden));
   };
   $('#toSimilar', body).onclick = () => $('#side', body).scrollIntoView({ block: 'start', behavior: 'smooth' });
-  $('#newTheme', body).onsubmit = (event) => {
+  wireCodeForm(body, ws);
+  if ($('#newTheme', body)) $('#newTheme', body).onsubmit = (event) => {
     event.preventDefault();
     const field = $('#themeName', body);
     try {
@@ -190,8 +240,8 @@ function wireReadTab(body, ws) {
       field.focus();
     }
   };
-  $('#themeName', body).oninput = () => { $('#themeError', body).textContent = ''; };
-  $('#themeName', body).onkeydown = (event) => {
+  if ($('#themeName', body)) $('#themeName', body).oninput = () => { $('#themeError', body).textContent = ''; };
+  if ($('#themeName', body)) $('#themeName', body).onkeydown = (event) => {
     if (event.key !== 'Escape') return;
     event.currentTarget.value = '';
     $('#themeError', body).textContent = '';

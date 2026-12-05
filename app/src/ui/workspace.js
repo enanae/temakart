@@ -98,7 +98,6 @@ export class Workspace {
         <span class="viewSlot" id="viewSlot"></span>
         <span class="progress" id="progress"></span>
         ${projectButtonsHtml()}
-        <button class="btn small back" id="newFile">Load another file</button>
       </div>
       <p class="small deidReminder" id="deidReminder" hidden></p>
       <div class="projectPanels">${projectPanelsHtml(this.project)}</div>
@@ -252,6 +251,30 @@ export class Workspace {
 
   // ---- themes ----
   // Throws with a message for the person when the name is empty or taken.
+  // Round 4, R3: a project with a method codes whole answers here too.
+  get codesHere() { return Boolean(this.project?.method); }
+
+  addCode(name) {
+    if (!name.trim()) throw new Error('Type a code first.');
+    const answerId = this.corpus.unit(this.current).answerId;
+    const isNew = !this.project.findCode(name);
+    const code = this.project.codeAnswer(answerId, name);
+    if (code === null) throw new Error('This answer already has that code.');
+    if (isNew) this.project.history.add(`Made the code “${code}”`);
+    this.focusNext('quote'); // back to the answer, so the move keys work
+    this.changed();
+    return code;
+  }
+
+  removeCode(code) {
+    this.project.uncodeAnswer(this.corpus.unit(this.current).answerId, code);
+    const stillUsed = this.project.codes.names().some((n) => n.toLocaleLowerCase() === code.toLocaleLowerCase());
+    if (!stillUsed) this.project.history.add(`Removed the code “${code}”`);
+    this.say(`Removed “${code}” from this answer.`);
+    this.focusNext('codeHere');
+    this.changed();
+  }
+
   createTheme(name, { withCurrent = true } = {}) {
     const theme = this.themes.create(name, withCurrent ? this.idOf(this.current) : null);
     this.growTheme = this.themes.themes.length - 1;
