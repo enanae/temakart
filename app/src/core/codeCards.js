@@ -11,7 +11,9 @@ export const CARD_FIELD_NAMES = Object.freeze({ definition: 'definition', exampl
 // finished changing them, oldest first (epic A2, codebook versions).
 // fromCodebook: the code came from a codebook file, so it is listed even
 // before any answer has it (epic A4).
-const emptyCard = () => ({ definition: '', example: null, rule: '', versions: [], fromCodebook: false });
+// origin: where a code started when it came from a computer suggestion
+// (epic H8, "Make a code from this"), in words; empty otherwise.
+const emptyCard = () => ({ definition: '', example: null, rule: '', versions: [], fromCodebook: false, origin: '' });
 const VERSIONED = ['definition', 'rule'];
 
 export class CodeCards {
@@ -32,7 +34,7 @@ export class CodeCards {
 
   // Returns true when the field changed.
   set(code, field, value) {
-    if (!CARD_FIELDS.includes(field) && field !== 'fromCodebook') throw new Error(`A code card has no field “${field}”.`);
+    if (!CARD_FIELDS.includes(field) && field !== 'fromCodebook' && field !== 'origin') throw new Error(`A code card has no field “${field}”.`);
     const clean = typeof value === 'string' ? value.trim() : value;
     const card = this.of(code);
     if (card[field] === clean) return false;
@@ -89,7 +91,7 @@ export class CodeCards {
 
   dropIfEmpty(code) {
     const card = this.of(code);
-    if (!card.definition && !card.example && !card.rule && !card.versions.length && !card.fromCodebook) this.remove(code);
+    if (!card.definition && !card.example && !card.rule && !card.versions.length && !card.fromCodebook && !card.origin) this.remove(code);
   }
 
   // Codes listed by a codebook file, in its order.

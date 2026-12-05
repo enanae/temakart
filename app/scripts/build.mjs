@@ -24,6 +24,12 @@ const DIST = path.join(APP, 'dist');
 const MODEL_ID = 'paraphrase-multilingual-MiniLM-L12-v2';
 const MODEL_DIR = path.join(APP, 'model-files', MODEL_ID);
 const MODEL_FILES = ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'special_tokens_map.json', 'onnx/model_quantized.onnx'];
+// The Norwegian model (story H7; bench report H10, PR 70; our own browser
+// copy, PR 71): NB-SBERT v2 base from the National Library of Norway,
+// Apache-2.0, format changed to 8-bit ONNX. SOURCE.txt says so and ships too.
+const NB_ID = 'nb-sbert-v2-base';
+const NB_DIR = path.join(APP, 'model-files', NB_ID);
+const NB_FILES = ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/model_quantized.onnx'];
 const ORT_DIR = path.join(APP, 'node_modules/onnxruntime-web/dist');
 // The plain WebAssembly runtime, not the "asyncify" one transformers.js
 // picks by default: asyncify is only needed for the GPU, which we do not
@@ -96,6 +102,19 @@ function buildModel() {
     const manifest = { modelId: variant.modelId, files, runtime };
     fs.writeFileSync(path.join(DIST, variant.manifest), JSON.stringify(manifest, null, 2));
   }
+  buildNorwegianModel(runtime);
+}
+
+// Without the Norwegian model's files (a local build that could not fetch
+// them) the app simply does not offer it: its manifest is missing.
+function buildNorwegianModel(runtime) {
+  if (!fs.existsSync(NB_DIR)) {
+    console.warn(`${NB_ID} missing, so the build does not offer it. Run: npm run fetch-model`);
+    return;
+  }
+  const files = Object.fromEntries(NB_FILES.map((file, i) => [file, splitInto(fs.readFileSync(path.join(NB_DIR, file)), `model/nb${i}`)]));
+  fs.writeFileSync(path.join(DIST, 'model/manifest-nb.json'), JSON.stringify({ modelId: NB_ID, files, runtime }, null, 2));
+  copy(path.join(NB_DIR, 'SOURCE.txt'), path.join(DIST, 'model/nb-sbert-v2-base-SOURCE.txt'));
 }
 
 // The made-up interviews ship as CSV (the answers sheet only), because

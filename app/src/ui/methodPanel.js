@@ -56,14 +56,24 @@ export function methodPanelHtml(project, adding) {
     <p class="small">Switching De-identify off only hides the step. Your decisions on words stay.</p>
     <h3>Tools <span class="small">· switched-on tools are in your route</span></h3>
     <ul class="toolSwitches">${switches.filter(({ id }) => !DATA_PROTECTION.includes(id)).map(switchHtml).join('')}</ul>
-    <p class="small">Switching a tool off never deletes what you made with it. Every change is written in the audit trail.</p>`;
+    <p class="small">Switching a tool off never deletes what you made with it. Every change is written in the audit trail.</p>
+    ${computerToolsHtml()}`;
+}
+
+// Epic H7: the way to the Computer tools screen, closed until asked for.
+function computerToolsHtml() {
+  return `<h3>Computer tools</h3>
+    <p class="small">Embedding model, unit of analysis, random seed, clustering and topic models, for technical work.</p>
+    <div class="nav"><button class="btn small show" id="openComputerTools" data-focus="openComputerTools">Open Computer tools</button></div>`;
 }
 
 // actions: { choose(), switchTool(id, on), addSteps(methodId, kindId),
-// showWordsToCheck(on) }.
+// showWordsToCheck(on), computerTools() }.
 // Both changes draw the workspace again, with this panel open.
 export function wireMethodPanel(box, actions, { toggleAdding }) {
   $('#changeMethod', box).onclick = actions.choose;
+  const tools = $('#openComputerTools', box);
+  if (tools) tools.onclick = actions.computerTools;
   const add = $('#addSteps', box);
   if (add) add.onclick = toggleAdding;
   const yes = $('#addStepsYes', box);

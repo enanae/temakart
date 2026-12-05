@@ -16,6 +16,7 @@ import { CoderWork } from './coders.js';
 import { QuoteBook } from './quotes.js';
 
 const DEID = Object.freeze({ about: 'deidentify' });
+import { computerSettingsOf } from './computerTools.js';
 import { CORPUS, corpusSettingsOf, wordInTrail, toolNote, MAX_MIN_STUDENTS } from './corpusTools.js';
 const QUOTE = 'quote';
 
@@ -38,7 +39,7 @@ function noteCodes(entries, answerIds, codes) {
 }
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -48,6 +49,7 @@ export class Project {
     this.wordForms = { ...wordForms }; // epic C1: { word: [forms the person added] }
     this.stopWordChanges = { added: [...(stopWordChanges.added ?? [])], removed: [...(stopWordChanges.removed ?? [])] }; // epic C3
     this.corpusTools = corpusSettingsOf(corpusTools); // epic C4: settings of the corpus tools, and which were used
+    this.computerTools = computerSettingsOf(computerTools); // epic H7: unit, random seed, model read with
     this.coders = CoderWork.fromJSON(coders); // epic F: two coders
     this.quotes = QuoteBook.fromJSON(quotes); // epic D1: quotes chosen for the report
     // epic D4: the method choices draft as the person edited it, or null;
@@ -580,6 +582,7 @@ export class Project {
       wordForms: this.wordForms,
       stopWordChanges: this.stopWordChanges,
       corpusTools: this.corpusTools,
+      computerTools: this.computerTools,
       coders: this.coders,
       quotes: this.quotes.toJSON(),
       report: this.report,

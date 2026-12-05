@@ -7,7 +7,7 @@
 import { LAYOUT } from '../core/wholeLayout.js';
 import { recallLayout, rememberLayout } from './keptLayouts.js';
 
-const WORKER_URL = 'map-worker.js';
+export const WORKER_URL = 'map-worker.js';
 
 const toHex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -19,7 +19,7 @@ export async function layoutKey({ kind, modelId, texts }) {
 }
 
 // Lays the vectors end to end, for a fast hand-over to the worker.
-function flat(vectors) {
+export function flat(vectors) {
   const dim = vectors[0]?.length ?? 0;
   const out = new Float32Array(vectors.length * dim);
   vectors.forEach((v, i) => out.set(v, i * dim));
