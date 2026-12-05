@@ -11,6 +11,7 @@
 // Message in, a Computer tools job:
 //               { task: 'layout', method: 'classical' | 'tsne', dim, vectors }
 //               { task: 'cluster', settings: { method, k, seed }, dim, vectors }
+//               { task: 'topics', settings: { method, k, seed }, texts, stopWords }
 // Messages out: { type: 'progress', done, total }
 //               { type: 'done', positions: Float32Array, kept } (whole map)
 //               { type: 'done', result } (Computer tools)
@@ -19,6 +20,7 @@
 import { layOut, keptShare, trueNearest } from '../core/wholeLayout.js';
 import { classicalScaling, tsne } from '../core/otherLayouts.js';
 import { clusterWithCheck } from '../core/clustering.js';
+import { topicsWithCheck } from '../core/topicModels.js';
 import { watchScope } from '../privacy/networkWatch.js';
 
 watchScope(self, (counts) => self.postMessage({ type: 'network', counts }));
@@ -30,7 +32,8 @@ const rowsOf = (dim, vectors) => {
 };
 const progress = (done, total) => self.postMessage({ type: 'progress', done, total });
 
-function computerTool({ task, dim, vectors, method, settings }) {
+function computerTool({ task, dim, vectors, method, settings, texts, stopWords }) {
+  if (task === 'topics') return topicsWithCheck(texts, settings, new Set(stopWords));
   const rows = rowsOf(dim, vectors);
   if (task === 'layout') return method === 'tsne' ? tsne(rows, { onProgress: progress }) : classicalScaling(rows);
   if (task === 'cluster') return clusterWithCheck(rows, settings);

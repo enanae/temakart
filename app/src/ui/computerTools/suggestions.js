@@ -57,7 +57,8 @@ export function wireSuggestions(box, { project, visit, what, onChange, redraw })
       }
     };
     start.onclick = go;
-    name.onkeydown = (event) => { if (event.key === 'Enter') go(); };
+    // preventDefault: the Enter must not also press the button that gets focus.
+    name.onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); go(); } };
     $('#ctCodeCancel', box).onclick = () => { visit.deciding = null; redraw('ctRun'); };
     return;
   }

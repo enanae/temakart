@@ -115,3 +115,28 @@ export function startCodeFrom(project, name, origin) {
 export function noteSuggestionsDecided(history, code, accepted, rejected) {
   history.add(`Code “${code}” from a computer suggestion: gave it to ${accepted} ${accepted === 1 ? 'answer' : 'answers'}, said “not this” to ${rejected}`, COMPUTER);
 }
+
+export const TOPIC_NAMES = Object.freeze({
+  lda: 'LDA (latent Dirichlet allocation)',
+  nmf: 'NMF (non-negative matrix factorisation of TF-IDF)',
+  gsdmm: 'GSDMM (Dirichlet multinomial mixture for short texts)',
+});
+
+export function settingsOfTopicRun({ settings, unit }) {
+  const k = settings.method === 'gsdmm' ? `at most ${settings.k} topics` : `${settings.k} topics`;
+  return `${TOPIC_NAMES[settings.method]}, ${k}, ${unitName(unit)}, seed ${settings.seed}`;
+}
+
+export function topicStabilityWords({ groups, check }) {
+  return `Running again with another seed, ${check.same} of ${groups.length} topics stayed mostly the same (adjusted Rand index ${check.ari.toFixed(2)}).`;
+}
+
+export function noteTopicRun(history, run, outside) {
+  const none = outside ? `, ${outside.toLocaleString('en-GB')} with no main topic` : '';
+  history.add(`Topic model: ${settingsOfTopicRun(run)}: ${run.groups.length} topics${none}. ${topicStabilityWords(run)}`, COMPUTER);
+}
+
+export function notePairs(history, kind, found) {
+  const what = kind === 'collocations' ? 'Collocations (log-Dice, words within 3 of each other in a paragraph)' : 'Word co-occurrence (log-Dice, words in the same text)';
+  history.add(`${what}: ${found.toLocaleString('en-GB')} pairs seen 3 times or more, by 2 students or more; stop words left out`, COMPUTER);
+}

@@ -81,7 +81,7 @@ export async function wireModelPart(part, { project, models, inUse, onSwitchMode
     if (clean !== null && setSeed(project.computerTools, project.history, clean)) { onChange(); redraw('ctSeedSet'); }
   };
   $('#ctSeedSet', part).onclick = useSeed;
-  seed.onkeydown = (event) => { if (event.key === 'Enter') useSeed(); };
+  seed.onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); useSeed(); } };
 
   const list = await models.catch(() => []);
   const box = $('#ctModels', part);

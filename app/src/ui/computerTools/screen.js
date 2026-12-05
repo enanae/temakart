@@ -11,6 +11,7 @@
 import { $ } from '../dom.js';
 import { modelPartHtml, wireModelPart } from './modelPart.js';
 import { clusterPartHtml, wireClusterPart } from './clusterPart.js';
+import { topicPartHtml, wireTopicPart } from './topicPart.js';
 import { notOfferedHtml } from './notOffered.js';
 
 // options: {
@@ -29,6 +30,7 @@ export function renderComputerTools(container, options) {
     <div class="nav"><button class="btn" id="ctBack" data-focus="ctBack">Back to my work</button></div>
     <section class="ctPart" id="ctModel" aria-labelledby="ctModelTitle"></section>
     <section class="ctPart" id="ctCluster" aria-labelledby="ctClusterTitle"></section>
+    <section class="ctPart" id="ctTopic" aria-labelledby="ctTopicTitle"></section>
     ${notOfferedHtml()}
   </section>`;
   const model = () => options.project.computerTools.model;
@@ -42,10 +44,12 @@ export function renderComputerTools(container, options) {
     return draw;
   };
   const drawCluster = part('#ctCluster', () => clusterPartHtml(options, options.fileName), wireClusterPart);
-  // A new unit or seed changes what the clustering part says and runs on.
-  const drawModel = part('#ctModel', () => modelPartHtml(options), (box, o) => wireModelPart(box, { ...o, onChange: () => { options.onChange(); drawCluster(); } }));
+  const drawTopic = part('#ctTopic', () => topicPartHtml(options, options.fileName), wireTopicPart);
+  // A new unit or seed changes what the other parts say and run on.
+  const drawModel = part('#ctModel', () => modelPartHtml(options), (box, o) => wireModelPart(box, { ...o, onChange: () => { options.onChange(); drawCluster(); drawTopic(); } }));
   drawModel();
   drawCluster();
+  drawTopic();
   $('#ctBack', container).onclick = options.onBack;
   $('h1', container).focus({ preventScroll: true });
 }
