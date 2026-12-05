@@ -12,6 +12,7 @@ import { fanOut } from './core/fanOut.js';
 import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey } from './core/session.js';
 import { HELP } from './core/project.js';
 import { routeOf, startStep, toolSwitches, SCREENS } from './core/route.js';
+import { OWN } from './core/methods.js';
 import { keepFile, forgetFile } from './core/keptFiles.js';
 import { MapLayouts } from './map/layoutClient.js';
 import { startMaps } from './map/wholeMap.js';
@@ -26,6 +27,8 @@ import { renderReadingScreen } from './ui/readingScreen.js';
 import { Workspace } from './ui/workspace.js';
 import { CodingWorkspace } from './ui/coding/codingWorkspace.js';
 import { renderMethodScreen, methodLabel } from './ui/methodScreen.js';
+import { renderComputerTools } from './ui/computerTools/screen.js';
+import { noteModel } from './core/computerTools.js';
 import { mountVersion } from './ui/version.js';
 import { followScreen } from './ui/tabTitle.js';
 
@@ -148,7 +151,7 @@ function read(file) {
     onChoose: (method, preconceptions) => {
       session.project.chooseMethod(method, preconceptions);
       saveSession(file.sessionKey, { ...session, about: { fileName: file.fileName, savedAt: Date.now() } });
-      startReading(file, session);
+      startReading(file, session, { toolsFirst: method.id === OWN.id });
     },
   });
 }
@@ -178,7 +181,10 @@ function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) 
 // reading and coding need no model, so the working screen opens at once.
 // Either way the working screen shows the model's progress where the
 // features that need it will appear.
-async function startReading({ answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, buffer, sessionKey }, session) {
+// toolsFirst: open the Computer tools screen once the workspace is there
+// (after "I'll choose the tools myself", epic H7).
+async function startReading(file, session, { toolsFirst = false } = {}) {
+  const { answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, buffer, sessionKey } = file;
   const mine = ++opened;
   if (remembering === false) { forgetFile(sessionKey); forgetLayoutsOwnedBy(sessionKey); }
   atTop();
@@ -187,7 +193,8 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
   const { project } = session;
   let workspace = null;
   let readingScreen = null;
-  let choosingMethod = false; // the method screen covers the workspace
+  let choosingMethod = false; // the method screen or Computer tools covers the workspace
+  let modelInUse = null; // the model's id once it has read the file
   const progress = fanOut();
   const save = () => saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
 
@@ -256,6 +263,7 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
       project.switchTool(id, on, { name, reason });
     }, focusKey),
     addSteps: (methodId, kindId, focusKey) => changeRoute(() => project.addSteps(methodId, kindId, methodLabel(methodId, kindId)), focusKey),
+    computerTools: () => openComputerTools(),
     showWordsToCheck: (on, focusKey) => changeRoute(() => project.showWordsToCheck(on), focusKey),
   };
 
@@ -276,18 +284,47 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
       preconceptions: project.expectation?.text ?? '',
       onCancel: back,
       onChoose: (method, preconceptions) => {
+        const toOwn = method.id === OWN.id && project.method?.id !== OWN.id;
         project.chooseMethod(method, preconceptions);
         steps = routeOf(project);
         workspace.save();
-        back();
+        if (toOwn) openComputerTools();
+        else back();
       },
     });
     $('.methodChoice h1', screen)?.focus({ preventScroll: true }); // not left on the page itself
   }
 
+  // Epic H7: the Computer tools screen covers the workspace until Back.
+  // Reading the file with another model starts the reading again; the
+  // saved work stays.
+  function openComputerTools() {
+    choosingMethod = true;
+    atTop();
+    renderComputerTools(screen, {
+      project,
+      fileName,
+      models: model.allModelFiles(),
+      inUse: modelInUse,
+      onChange: () => (workspace ? workspace.save() : save()),
+      onSwitchModel: (id) => {
+        if (workspace) workspace.save();
+        else save();
+        model.switchTo(id);
+        startReading(file, session);
+      },
+      onBack: () => {
+        choosingMethod = false;
+        mountWorkspace();
+        $('#methodButton')?.focus();
+      },
+    });
+  }
+
   if (project.help === HELP.AFTER) {
     openWorkspace();
     focusStep(screen); // a new project opens on its first word to check
+    if (toolsFirst) openComputerTools();
   } else {
     // Focus goes to the answer, so reading and its keys start at once.
     readingScreen = renderReadingScreen(screen, { fileName, onStartNow: () => { openWorkspace(); focusStep(screen); } });
@@ -304,6 +341,11 @@ async function startReading({ answers, questionTexts: texts, questionPrefix, sho
     const stillWanted = () => mine === opened;
     const found = await findMeaning(corpus, { model, remembering, owner: sessionKey, stillWanted, onKeep: () => keepFile(sessionKey, fileName, buffer) }, progress);
     if (!found || !stillWanted()) return;
+    modelInUse = model.choice().id;
+    if (noteModel(project.computerTools, project.history, await model.modelInfo(), corpus.units.length)) {
+      if (workspace) workspace.save();
+      else save();
+    }
     startMaps(maps, corpus);
     openWorkspace();
     if (!choosingMethod) workspace.meaningReady();

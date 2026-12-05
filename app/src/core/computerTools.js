@@ -1,0 +1,73 @@
+// Epic H7: the settings behind the Computer tools screen, kept with the
+// project so that a technical user can describe and repeat the analysis.
+//
+//   unit  what the computer tools group and count: whole answers or
+//         paragraphs (sentences are not built; the screen says so)
+//   seed  the random seed for every computer tool that draws random numbers
+//         (clustering, topic models, their stability checks)
+//   model the embedding model the file was last read with, and its version
+//         (a fingerprint of the model file), so a change shows in the trail
+//
+// The embedding model itself is chosen per browser (embed/modelChoice.js),
+// because it is a download kept on this computer. What each project was
+// read with is written here and in the audit trail.
+
+export const COMPUTER = Object.freeze({ about: 'computer' });
+
+export const COMPUTER_UNITS = Object.freeze({ ANSWER: 'answer', PARAGRAPH: 'paragraph' });
+export const DEFAULT_SEED = 42;
+const MAX_SEED = 2 ** 31 - 1;
+
+export function computerSettingsOf(json = {}) {
+  const unit = Object.values(COMPUTER_UNITS).includes(json.unit) ? json.unit : COMPUTER_UNITS.ANSWER;
+  return { unit, seed: cleanSeed(json.seed) ?? DEFAULT_SEED, model: json.model ? { id: json.model.id, version: json.model.version } : null };
+}
+
+// A whole number from 0 to 2^31 - 1, or null when it is not one.
+export function cleanSeed(value) {
+  if (typeof value === 'string' && !/^\s*\d+\s*$/.test(value)) return null;
+  const n = typeof value === 'string' ? Number(value.trim()) : value;
+  return Number.isInteger(n) && n >= 0 && n <= MAX_SEED ? n : null;
+}
+
+// The short version people can compare: the first 12 characters of the
+// model file's SHA-256.
+export const modelVersion = (sha256) => (sha256 ? sha256.slice(0, 12) : 'unknown');
+
+export const unitName = (unit) => (unit === COMPUTER_UNITS.PARAGRAPH ? 'paragraphs' : 'whole answers');
+
+// The trail line for a reading: written when a project is first read with
+// a model, and again when the model or its version changes.
+export function modelTrailLine({ id, version }, previous, texts) {
+  const what = `${id} (version ${version})`;
+  const count = `${texts.toLocaleString('en-GB')} ${texts === 1 ? 'paragraph' : 'paragraphs'}`;
+  return previous
+    ? `Embedding model changed from ${previous.id} (version ${previous.version}) to ${what}; read ${count} again`
+    : `Embedding model: ${what}, read ${count}`;
+}
+
+// settings: computerSettingsOf; history: ProjectHistory. Returns true when
+// a line was written.
+export function noteModel(settings, history, model, texts) {
+  const was = settings.model;
+  if (was && was.id === model.id && was.version === model.version) return false;
+  history.add(modelTrailLine(model, was, texts), COMPUTER);
+  settings.model = { id: model.id, version: model.version };
+  return true;
+}
+
+export function setUnit(settings, history, unit) {
+  if (!Object.values(COMPUTER_UNITS).includes(unit) || unit === settings.unit) return false;
+  settings.unit = unit;
+  history.add(`Computer tools: unit of analysis set to ${unitName(unit)}`, COMPUTER);
+  return true;
+}
+
+export function setSeed(settings, history, value) {
+  const seed = cleanSeed(value);
+  if (seed === null || seed === settings.seed) return false;
+  const before = settings.seed;
+  settings.seed = seed;
+  history.add(`Computer tools: random seed set to ${seed} (was ${before})`, COMPUTER);
+  return true;
+}

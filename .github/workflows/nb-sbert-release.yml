@@ -7,11 +7,10 @@
 # Only the made-up test interviews were ever run through the model.
 name: Publish NB-SBERT copy as a release
 
+# It ran once, from the H7 build branch, on 5 Dec 2026, and made the
+# release nb-sbert-v2-base-onnx-1. Run it by hand only if that release is
+# ever lost (the spike's artifact is kept until 4 Mar 2027).
 on:
-  push:
-    branches: [claude/project-thread-np760o]
-    paths:
-      - .github/workflows/nb-sbert-release.yml
   workflow_dispatch:
 
 permissions:

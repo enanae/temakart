@@ -1,0 +1,28 @@
+/* Epic H7 to H9: the Computer tools screen. Parts are panels like the
+   method screen's detail; anything the computer suggests is grey pencil,
+   dashed, with a count and never a colour. */
+.computerTools{max-width:960px;display:grid;gap:20px}
+.computerTools h1:focus{outline:none}
+.computerTools .lede{margin:0}
+.ctPart{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:20px 24px;display:grid;gap:14px}
+.ctPart h2{font-size:22px}
+.ctPart p{margin:0}
+.ctField{border:0;margin:0;padding:0;display:grid;gap:8px}
+.ctField legend{font-weight:700;padding:0;margin-bottom:8px}
+.ctRow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.ctRow .toggle{min-height:44px}
+.ctModels{gap:10px}
+.ctModel{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);cursor:pointer}
+.ctModel:has(input:checked){border-color:var(--ink);box-shadow:inset 6px 0 0 var(--green)}
+.ctModel input{flex:none;width:18px;height:18px;margin-top:3px;accent-color:var(--ink)}
+.ctModel.off{cursor:default;color:var(--soft)}
+.ctModelText{display:grid;gap:3px}
+.ctTag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--ink);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.ctTag.plain{border-color:var(--line);color:var(--soft);font-weight:400}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.small.warn,.fit.warn{color:var(--alert)}
+.ctSeed{width:12em}
+.ctNotList{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.ctNotList li{display:grid;gap:2px}
+.modelLines{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lowMemory{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}

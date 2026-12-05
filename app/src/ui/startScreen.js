@@ -36,7 +36,7 @@ export function renderStartScreen(container, { onFile, models, onChooseModel }, 
 
   const again = (state) => renderStartScreen(container, { onFile, models, onChooseModel }, state);
   wireKept(container, saved, { again, onFile, models });
-  wireModelChoice(container, { models, onChoose: onChooseModel });
+  wireModelChoice(container, { onChoose: onChooseModel });
 
   const open = async (getBuffer, name) => {
     try {
