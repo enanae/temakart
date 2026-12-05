@@ -36,6 +36,12 @@
 .ctTable caption{text-align:left;color:var(--soft);padding-bottom:6px}
 .ctTable th,.ctTable td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 .ctTable tbody th{font-weight:600;white-space:nowrap;border-left:2px dashed var(--pencil)}
+.ctPick{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}
+.ctPick input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--ink)}
+.ctTable tbody tr{cursor:pointer}
+.ctTable tbody tr:has(.ctPick input:checked){background:var(--paper)}
+.ctModelShort{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+@media (pointer:coarse){.ctPick{min-height:44px}}
 .ctRuns{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .ctRuns li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
 .ctDecide{border:1.5px dashed var(--pencil);border-radius:var(--r);background:var(--paper);padding:16px;display:grid;gap:10px}

@@ -237,3 +237,20 @@ test('F1 with B2: de-identification decisions travel by fingerprint, never as wo
   const other = new Deidentification();
   assert.equal((await applySharedDeid(other, back, texts, 'another file')).applied, 0, 'without the same interview file nothing matches');
 });
+
+test('Walk of 5 Dec, T6: the coding file names the embedding model, and a different one is noticed', async () => {
+  const { codingFileSheets, readCodingFile, bringInPartner, otherModel } = await import('../src/core/coders.js');
+  const theirs = new Project({ codes: { a: ['Time'] }, computerTools: { model: { id: 'nb-sbert-v2-base', version: 'e339220' } } });
+  const fingerprints = await answerFingerprints([{ id: 'a', text: 'Tid er viktig' }]);
+  const file = readCodingFile(readSheets(writeSheets(codingFileSheets(theirs, { fingerprints })).buffer));
+  assert.equal(file.model, 'nb-sbert-v2-base, version e339220');
+  const mine = new Project({ codes: { a: ['Time'] }, computerTools: { model: { id: 'paraphrase-multilingual-MiniLM-L12-v2', version: '66fc00f' } } });
+  bringInPartner(mine, file, 'coding.xlsx');
+  assert.deepEqual(otherModel(mine), { mine: 'paraphrase-multilingual-MiniLM-L12-v2, version 66fc00f', theirs: 'nb-sbert-v2-base, version e339220' });
+  const same = new Project({ codes: { a: ['Time'] }, computerTools: { model: { id: 'nb-sbert-v2-base', version: 'e339220' } } });
+  bringInPartner(same, file, 'coding.xlsx');
+  assert.equal(otherModel(same), null);
+  const older = new Project({ codes: { a: ['Time'] }, computerTools: { model: { id: 'x', version: '1' } } });
+  bringInPartner(older, { ...file, model: '' }, 'old.xlsx');
+  assert.equal(otherModel(older), null, 'a file from before says nothing, so nothing is claimed');
+});

@@ -4,7 +4,7 @@
 // save a coding file, 3 bring in the partner's coding file and compare.
 import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
-import { lookedAt, disagreements, agreementOf } from '../../core/coders.js';
+import { lookedAt, disagreements, agreementOf, otherModel } from '../../core/coders.js';
 import { shownHtml } from '../shownText.js';
 
 const coding = (ws) => ws.routeNav.nameOf(['readCode'], 'the coding step');
@@ -117,8 +117,11 @@ function comparePart(ws) {
   const rows = disagreements(ws.project, ws.indexById);
   const both = Object.keys(partner.mine).filter((id) => id in partner.coding).length;
   const summary = `${theirName(ws)} coding file “${esc(partner.fileName)}”: you both coded ${plural(both, 'answer')}, and ${rows.length ? `coded ${plural(rows.length, 'answer')} differently` : 'agree on every one'}.`;
+  const models = otherModel(ws.project);
+  const modelNote = models ? `<p class="small">Your similar answers and computer suggestions came from another embedding model than your partner’s: yours ${esc(models.mine)}, theirs ${esc(models.theirs)}. The codes compare as usual; say so in your method section if either of you used the suggestions.</p>` : '';
   return `<li class="coderPart"><h3>Compare your coding</h3>
     <p>${summary}</p>
+    ${modelNote}
     ${alphaBlock(ws)}
     ${rows.length ? walker(ws, rows) : ''}
     <div class="nav">${bringIn('Bring in a newer file from your partner')}</div></li>`;
