@@ -31,6 +31,7 @@ import { renderCategoriesTab } from './categoriesTab.js';
 import { renderChallengeTab } from './challengeTab.js';
 import { renderCompareTab } from './compareTab.js';
 import { renderWordsTab } from './wordsTab.js';
+import { renderMatrixTab } from './matrixTab.js';
 import { renderCodersTab } from './codersTab.js';
 import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, switchAlpha } from '../../core/coders.js';
 import { closeButNotCoded, codedButUnlike, closestOtherCode, pickAnswers, groupSameText } from '../../core/challenge.js';
@@ -54,6 +55,7 @@ const TABS = [
   ['words', 'Words', renderWordsTab],
   ['saturation', 'Saturation', renderSaturationTab],
   ['coders', 'Intercoder reliability', renderCodersTab],
+  ['matrix', 'Framework matrix', renderMatrixTab],
 ];
 const SIMILAR_SHOWN = 5;
 

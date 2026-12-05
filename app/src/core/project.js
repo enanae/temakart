@@ -14,6 +14,8 @@ import { snapshotOf } from './rounds.js';
 import { Deidentification, REASONS, LIST_VERSION, findWords, keyOf } from './deidentify.js';
 import { CoderWork } from './coders.js';
 import { QuoteBook } from './quotes.js';
+import { FrameworkMatrix } from './frameworkMatrix.js';
+import { wordKey } from './studiedWords.js';
 
 const DEID = Object.freeze({ about: 'deidentify' });
 import { computerSettingsOf } from './computerTools.js';
@@ -39,7 +41,7 @@ function noteCodes(entries, answerIds, codes) {
 }
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [] } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -52,6 +54,8 @@ export class Project {
     this.computerTools = computerSettingsOf(computerTools); // epic H7: unit, random seed, model read with
     this.coders = CoderWork.fromJSON(coders); // epic F: two coders
     this.quotes = QuoteBook.fromJSON(quotes); // epic D1: quotes chosen for the report
+    this.matrix = FrameworkMatrix.fromJSON(matrix); // epic D0: the framework matrix's summaries
+    this.studiedWords = [...studiedWords]; // epic D0: words studied in summative content analysis
     // epic D4: the method choices draft as the person edited it, or null;
     // B3: { group key: 'leave' | 'keep' } for groups of fewer than five students
     this.report = { draft: report.draft ?? null, smallGroups: { ...report.smallGroups } };
@@ -447,6 +451,34 @@ export class Project {
     return quote;
   }
 
+  // Epic D0: charting a summary into the framework matrix. The trail says
+  // whose cell and which code, never the summary. who: "student 4".
+  chartSummary(personId, code, text, who) {
+    const had = this.matrix.summary(personId, code);
+    if (!this.matrix.set(personId, code, text)) return false;
+    const what = !text.trim() ? 'Cleared the summary' : had ? 'Changed the summary' : 'Charted a summary';
+    this.history.add(`Framework matrix: ${what.toLowerCase()} for ${who} under the code “${code}”`, { about: 'matrix' });
+    return true;
+  }
+
+  // Epic D0: a word studied in summative content analysis. named: false
+  // when the word may identify a student, so the trail does not name it.
+  studyWord(word, { named = true } = {}) {
+    const key = wordKey(word);
+    if (!key || this.studiedWords.includes(key)) return false;
+    this.studiedWords = [...this.studiedWords, key];
+    this.history.add(`Chose to study ${wordInTrail(key, named)} in the report (summative content analysis)`, CORPUS);
+    return true;
+  }
+
+  unstudyWord(word, { named = true } = {}) {
+    const key = wordKey(word);
+    if (!this.studiedWords.includes(key)) return false;
+    this.studiedWords = this.studiedWords.filter((w) => w !== key);
+    this.history.add(`Stopped studying ${wordInTrail(key, named)} in the report`, CORPUS);
+    return true;
+  }
+
   removeQuote(id, who) {
     const quote = this.quotes.remove(id);
     if (quote) this.history.add(`Took the quote from ${who} out of the report`, { about: QUOTE });
@@ -499,6 +531,7 @@ export class Project {
     this.categories.renameCode(old, renamed);
     this.renameChallenge(old, renamed);
     this.renameBroughtIn(old, renamed);
+    this.matrix.moveCode(old, renamed);
     this.history.add(`Renamed the code “${old}” to “${renamed}”`);
     return renamed;
   }
@@ -517,6 +550,7 @@ export class Project {
     this.memos.moveCode(source, target);
     this.mergeChallenge(source, target);
     this.renameBroughtIn(source, target);
+    this.matrix.moveCode(source, target);
     const dropped = lost.length ? `; kept the ${lost.map((f) => CARD_FIELD_NAMES[f]).join(' and ')} of “${target}”` : '';
     this.history.add(`Merged the code “${source}” into “${target}” (${answers} ${answers === 1 ? 'answer' : 'answers'})${dropped}`);
     return { into: target, answers, lost };
@@ -592,6 +626,8 @@ export class Project {
       computerTools: this.computerTools,
       coders: this.coders,
       quotes: this.quotes.toJSON(),
+      matrix: this.matrix.toJSON(),
+      studiedWords: this.studiedWords,
       report: this.report,
       expectation: this.expectation,
       history: this.history.toJSON(),

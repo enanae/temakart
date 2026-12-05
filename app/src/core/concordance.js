@@ -20,7 +20,8 @@ export function patternFor(word, forms = []) {
 
 // texts: [{ text, personId, id }], already as they show (with
 // placeholders). Returns { lines, uses, students }, where each line is
-// { i, id, before, match, after }: i indexes texts.
+// { i, id, at, end, before, match, after }: i indexes texts; at and end
+// are where the use starts and ends in its text.
 export function keywordInContext(texts, word, forms = []) {
   const pattern = patternFor(word, forms);
   if (!pattern) return { lines: [], uses: 0, students: 0 };
@@ -33,6 +34,8 @@ export function keywordInContext(texts, word, forms = []) {
       lines.push({
         i,
         id,
+        at: start,
+        end,
         before: (start > CONTEXT ? '…' : '') + text.slice(Math.max(0, start - CONTEXT), start),
         match: match[0],
         after: text.slice(end, end + CONTEXT) + (end + CONTEXT < text.length ? '…' : ''),

@@ -673,6 +673,7 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .reportStep{display:grid;gap:12px}.reportStep h2{margin:0}
 .reportCols{display:grid;grid-template-columns:minmax(0,3fr) minmax(280px,2fr);gap:16px;align-items:start}
 @media (max-width:900px){.reportCols{grid-template-columns:1fr}}
+.reportCols.wide{grid-template-columns:1fr} /* the framework matrix needs the width */
 .reportProduct h3,.reportDraft h3{margin:0}
 .reportCat{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
 .reportCat h4{margin:0;display:flex;gap:8px;align-items:center;font-size:17px}
@@ -737,3 +738,30 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 }
 .defineCode{max-width:640px;margin-bottom:16px}
 .unusualCount{margin:0 0 8px}
+/* Epic D0: charting into the framework matrix, one code at a time */
+.matrixStep{display:grid;gap:14px;max-width:880px}
+.matrixPick{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}
+.matrixPick .field{min-width:min(100%,320px)}
+.matrixCard{border:1px solid var(--line);border-left:4px solid var(--dblue);border-radius:var(--r);padding:12px 16px;background:var(--panel);display:grid;gap:4px;position:sticky;top:12px;z-index:2;box-shadow:0 -12px 0 var(--paper)}
+.matrixCard h3{margin:0;font-size:18px}.matrixCard p{margin:0}
+.matrixStrip{display:grid;gap:6px}
+.cellSquares{display:flex;flex-wrap:wrap;gap:4px}
+.cellSquare{width:18px;height:18px;padding:0;border:1px solid var(--pencil);border-radius:4px;background:var(--paper);cursor:pointer;position:relative}
+.cellSquare::after{content:"";position:absolute;inset:-13px}
+.cellSquare.done{background:var(--yellow);border-color:var(--ink)}
+.cellSquare:focus-visible{outline:3px solid var(--dblue);outline-offset:2px}
+.chartRows{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.chartRow{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px;scroll-margin-top:150px}
+.chartRow h4{margin:0;font-size:16px}
+.chartAnswer .quote{margin:0 0 6px;white-space:pre-wrap}
+.chartAnswer.folded{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.chartField{width:100%;min-height:64px;font:inherit;resize:vertical}
+/* Epic D0: the matrix and the studied words in the Report step */
+.reportPart{margin:16px 0 0;font-size:17px}
+.matrixReport .sheetSwitch{flex-wrap:wrap}
+.matrixTable td{min-width:140px;text-align:left;white-space:normal}
+.matrixTable td.notCharted{font-style:italic}
+.reportCat h5{margin:6px 0 0;font-size:15px}
+.kwicStudy{margin:0}
+.kwic td.kwicAct{white-space:nowrap;text-align:right}
+@media (pointer:coarse){.cellSquare{width:24px;height:24px}}

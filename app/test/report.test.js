@@ -29,9 +29,8 @@ test('the product is named after the method, and quotes sit under the category o
   assert.equal(studentsIn(p, groups[0].category, (id) => personOf[id]), 1);
 });
 
-test('a method whose own product is not built yet ends in its groups of codes with quotes', () => {
+test('a project without a method ends in its groups of codes with quotes', () => {
   const p = new Project();
-  p.chooseMethod({ id: 'fw', kind: null, called: 'themes', help: 'after', label: 'Framework method' });
   assert.equal(productName(p), 'Themes with quotes');
   assert.deepEqual(extrasOf(p), []);
   const phen = new Project();

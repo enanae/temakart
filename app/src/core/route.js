@@ -29,6 +29,7 @@ const HOMES = {
   compare: { screen: SCREENS.CODING, tab: 'compare' },
   newCodesCurve: { screen: SCREENS.CODING, tab: 'saturation' },
   intercoder: { screen: SCREENS.CODING, tab: 'coders' }, // epic F
+  frameworkMatrix: { screen: SCREENS.CODING, tab: 'matrix' }, // epic D0
   // Epic C5: the corpus tools open as steps only where the method names
   // them (within: never a step of their own). Groups stay hidden on the
   // Words step; keywords need them, so they open in Compare groups.
