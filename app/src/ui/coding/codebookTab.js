@@ -247,9 +247,15 @@ function wireDefine(body, ws) {
 export function renderCodebookTab(body, ws) {
   const code = ws.shownCode();
   if (!code) {
-    body.innerHTML = `${reportHtml(ws)}${defineHtml(ws)}<div class="empty"><h2>Codebook</h2><p>No codes yet. Codes you add in ${coding(ws)} show here, where you can write what each one means. If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can bring it in.</p>
-      <div class="nav"><button class="btn small go" id="toCode" data-focus="toCode">Go to ${coding(ws)}</button>${BRING_IN}</div></div>`;
-    $('#toCode', body).onclick = () => ws.showTab('code', 'quote');
+    // Round 4, R11: a codebook from theory starts here, so it does not send
+    // the person to the coding step first.
+    const fromTheory = codingWordsGroup(ws) !== 'inductive';
+    const how = fromTheory
+      ? 'Write the codes from your theory or framework in the field above, one at a time, then write what each one means.'
+      : `Codes you add in ${coding(ws)} show here, where you can write what each one means.`;
+    body.innerHTML = `${reportHtml(ws)}${defineHtml(ws)}<div class="empty"><h2>Codebook</h2><p>No codes yet. ${how} If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can bring it in.</p>
+      <div class="nav">${fromTheory ? '' : `<button class="btn small go" id="toCode" data-focus="toCode">Go to ${coding(ws)}</button>`}${BRING_IN}</div></div>`;
+    $('#toCode', body)?.addEventListener('click', () => ws.showTab('code', 'quote'));
     wireBringIn(body, ws);
     wireDefine(body, ws);
     return;

@@ -1,7 +1,7 @@
 // Read and code: one whole answer at a time, without the student's group
 // and without the computer's suggestions, given the reader's own codes.
-// Keys: J next most different, K next in mixed order, B back, each shown
-// on its button (K and B added after user test round 3).
+// Keys: J next in mixed order, K back, D next most different, each shown
+// on its button. K is Back here, as in every step (round 4, R10).
 // The move buttons sit at the top of the answer, so they stay in place
 // whatever the answer's length; on a phone they sit in a bar at the bottom.
 import { HELP } from '../../core/project.js';
@@ -15,7 +15,9 @@ import { shownHtml } from '../shownText.js';
 import { mapOn, wireViewSwitch, renderReadingMap } from '../../map/readingMap.js';
 import { answerSource } from '../../map/mapSources.js';
 
-const KEYS = { j: 'mostDifferent', k: 'nextInOrder', b: 'back' };
+// The same keys in every step: J moves on, K goes back, D opens the most
+// different answer and S the next similar one (round 4, snag R10).
+const KEYS = { j: 'nextInOrder', k: 'back', d: 'mostDifferent' };
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 
 // "advantages" -> "Advantages"; ordinary files say "Question 3".
@@ -78,14 +80,14 @@ function yourCodes(ws) {
 
 function varietyBar(ws) {
   if (!ws.hasMeaning) {
-    return `<div class="variety"><span class="small"><b>Looks familiar</b> · how much of the range is like something you have read, shown once the computer has read the answers</span>${ws.meaningStatus.slot()}</div>`;
+    return `<div class="variety"><span class="small"><b>Range covered</b> · how much of the range is like something you have read, shown once the computer has read the answers</span>${ws.meaningStatus.slot()}</div>`;
   }
   const likeSeen = ws.variety.likeSeen();
   const words = varietyWords(likeSeen, ws.project.readAnswers.size);
-  // The bar shows how much of the range looks familiar, never a score.
-  return `<div class="variety"><span class="small"><b>Looks familiar</b> · ${esc(words)}</span>
+  // The bar shows how much of the range is covered, never a score.
+  return `<div class="variety"><span class="small"><b>Range covered</b> · ${esc(words)}</span>
     <div class="bar" aria-hidden="true"><i style="width:${Math.round(likeSeen * 100)}%"></i></div>
-    <p class="small">“Next most different” (J) reads by maximum variation: you see the full range early.</p></div>`;
+    <p class="small">“Most different” (D) reads by maximum variation: you see the full range early.</p></div>`;
 }
 
 const SEAL_ICON = '<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="3"/><path d="M6 14l18 13 18-13"/><circle cx="24" cy="27" r="5" fill="var(--yellow)"/></svg>';
@@ -119,11 +121,11 @@ export function renderReadCodeTab(body, ws) {
   body.innerHTML = `<div class="read2">
     <div class="answer">
       <div class="nav moveBar">
-        <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="B" aria-label="Back" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly" aria-hidden="true"> Back</span> ${key('B')}</button>
-        <button class="btn go" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="J" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}><span class="wideOnly">Next m</span><span class="narrowOnly">M</span>ost different ${key('J')}</button>
-        <button class="btn go" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="K"><span class="wideOnly">Next in mixed order</span><span class="narrowOnly">Mixed order</span> ${key('K')}</button>
+        <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K" aria-label="Back" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly" aria-hidden="true"> Back</span> ${key('K')}</button>
+        <button class="btn go" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" aria-label="Next in mixed order">Mixed order ${key('J')}</button>
+        <button class="btn go" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" aria-label="Next most different" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Most different ${key('D')}</button>
       </div>
-      ${ws.hasMeaning ? '' : '<p class="small" id="differentWait">“Next most different” is ready once the computer has read the answers.</p>'}
+      ${ws.hasMeaning ? '' : '<p class="small" id="differentWait">“Most different” is ready once the computer has read the answers.</p>'}
       <div class="meta">${metaLine(ws)}</div>
       ${prompt ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
       <p class="quote" tabindex="-1" data-focus="quote">${shownHtml(ws.project, answer)}</p>
@@ -136,8 +138,8 @@ export function renderReadCodeTab(body, ws) {
         <datalist id="codeList">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
         <button class="btn make" type="submit" data-focus="codeName">Add code</button>
         <p class="formError" id="codeError" role="alert"></p>
-        <p class="small keyLine" id="codeKeys">Enter adds the code and takes you back to the answer, where J, K and B work. Shift+Enter adds it and opens the next answer in mixed order. Esc leaves the field without adding.</p>
       </form>
+      <p class="small keyLine" id="codeKeys">Enter adds the code and takes you back to the answer, where J, K and D work. Shift+Enter adds it and opens the next answer in mixed order. Esc leaves the field without adding.</p>
       ${answerMemos(ws)}
       ${otherAnswers(ws)}
     </div>

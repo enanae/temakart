@@ -60,3 +60,18 @@ test('the report names the corpus tools that were used, with their settings (C5)
   project.useCorpusTool('concordance');
   assert.equal(corpusLine(project), 'The corpus tools used were the concordance (keyword in context) and keywords by keyness (log-likelihood with a cut-off of 3.84, and log ratio; words used by fewer than 3 students left out). Placeholders from de-identification were not counted.');
 });
+
+// Round 4, R18: spoken fillers are a second stop list, off by default,
+// and switching them on is written in the audit trail and the method line.
+test('spoken fillers are counted until the person leaves them out', async () => {
+  const { Project } = await import('../src/core/project.js');
+  const { stopWordsFor, corpusLine } = await import('../src/core/corpusTools.js');
+  const project = new Project();
+  assert.equal(stopWordsFor(project).has('tja'), false);
+  project.setLeaveOutFillers(true);
+  assert.equal(stopWordsFor(project).has('tja'), true);
+  assert.match(project.history.entries.at(-1).text, /spoken fillers left out/);
+  project.useCorpusTool('counts');
+  assert.match(corpusLine(project), /spoken fillers/);
+  assert.equal(Project.fromJSON(JSON.parse(JSON.stringify(project.toJSON()))).corpusTools.leaveOutFillers, true);
+});

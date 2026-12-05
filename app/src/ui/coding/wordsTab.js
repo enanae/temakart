@@ -7,7 +7,8 @@ import { $, $$, esc } from '../dom.js';
 import { countsView, wireCounts } from './corpusViews.js';
 import { openUses } from '../concordancePanel.js';
 import { corpusToolOn } from '../../core/route.js';
-import { wordFrequencies, stopWordsOf } from '../../core/wordCounts.js';
+import { wordFrequencies } from '../../core/wordCounts.js';
+import { stopWordsFor } from '../../core/corpusTools.js';
 
 const PICKS = 24;
 
@@ -28,7 +29,7 @@ function switchHtml(ws, views, view) {
 function searchView(ws) {
   const { deid } = ws.project;
   const texts = ws.corpus.units.map((u) => ({ text: deid.shown(u.text, u.personId, u.id), personId: u.personId }));
-  const { words } = wordFrequencies(texts, { stopWords: stopWordsOf(ws.project.stopWordChanges) });
+  const { words } = wordFrequencies(texts, { stopWords: stopWordsFor(ws.project) });
   const picks = words.slice(0, PICKS).map((w) => `<button class="wordPick" data-uses="${esc(w.word)}" data-focus="pick-${esc(w.word)}">${esc(w.word)} <small>${w.uses}</small></button>`).join('');
   return `<div class="keyWords wordSearch">
     <h2>Concordance</h2>
