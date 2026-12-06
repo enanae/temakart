@@ -49,10 +49,10 @@ function noteCodes(entries, answerIds, codes) {
 // (core/stepMigration.js). 1: up to 6 December 2026. 2: Åkerlind's
 // phenomenography reads and codes before drafting categories. 3: grounded
 // theory no longer has a Codebook step (focused coding, round 1 design).
-export const ROUTES_VERSION = 8;
+export const ROUTES_VERSION = 9;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, themesCarried = false } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -77,6 +77,7 @@ export class Project {
     // Theoretical saturation (design round 5): categories the person judged
     // saturated, { [categoryId]: { at, memo } }, the memo saying why.
     this.saturated = { ...saturated };
+    this.themesCarried = themesCarried; // one model for themes: old reading-screen themes became codes
     // Reviewing themes (Braun and Clarke's phase 4): per theme, the answers
     // the person checked and found to fit, { [categoryId]: [answerId] }.
     this.review = Object.fromEntries(Object.entries(review).map(([id, ids]) => [id, [...ids]]));
@@ -858,6 +859,7 @@ export class Project {
       familiarisation: this.familiarisation.toJSON(),
       relations: this.relations.toJSON(),
       saturated: this.saturated,
+      themesCarried: this.themesCarried,
       review: this.review,
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),

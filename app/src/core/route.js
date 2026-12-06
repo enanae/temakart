@@ -60,11 +60,16 @@ const HOMES = {
   keywords: { screen: SCREENS.CODING, tab: 'compare', view: 'words', within: 'Compare groups' },
   // A List or Map switch inside the reading steps, never a step (epic G2).
   wholeMap: { within: 'reading steps' },
-  growTheme: { screen: SCREENS.READING, tab: 'grow' },
-  outliers: { screen: SCREENS.READING, tab: 'unusual' },
-  // Paragraphs with the similar ones beside them, while the computer helps
-  // as you read.
-  similar: { screen: SCREENS.READING, tab: 'read' },
+  // One model for themes (6 Dec 2026): Theme suggestions are the answers
+  // close to a code's answers but not coded with it, yes or no, on the
+  // coding screen (the same list negative case analysis uses). Outliers and
+  // similar answers are on the coding screen too, so no method route opens
+  // the reading screen any more.
+  growTheme: { screen: SCREENS.CODING, tab: 'challenge' },
+  outliers: { screen: SCREENS.CODING, tab: 'outliers' },
+  // Similar answers beside the answer being coded (grounded theory names
+  // this Constant comparison).
+  similar: { screen: SCREENS.CODING, tab: 'code' },
   // Only in the route of a project from before methods.
   readParagraphs: { screen: SCREENS.READING, tab: 'read' },
 };
@@ -138,18 +143,16 @@ const BEFORE_READING = ['familiarisation'];
 
 // Shape check (6 Dec 2026): similar answers are on the coding screen, so
 // "Similar answers while reading" is no longer a step of its own, unless a
-// method names it (grounded theory's Constant comparison) or Theme
-// suggestions is on: themes are made on that reading screen.
-// withSimilarStep: the route as it was before (routes version 7).
-function similarStep(project, on, withSimilarStep) {
-  return withSimilarStep || on('growTheme');
-}
+// method names it (grounded theory's Constant comparison).
+// withSimilarStep: the route as it was before (routes version 7; version 9
+// for thematic analysis with Theme suggestions).
+
 
 function methodSteps(project, { withSimilarStep = false } = {}) {
   const joined = joinedSteps(project.method);
   const on = (tool) => tool === 'report' || toolOn(project, tool, joined);
   const named = new Set(joined.map(([, tool]) => tool));
-  const ownStep = (id) => id !== 'similar' || similarStep(project, on, withSimilarStep);
+  const ownStep = (id) => id !== 'similar' || withSimilarStep;
   const extra = TOOLS.filter(({ id }) => !named.has(id) && homeOf(id)?.screen && !homeOf(id).within && ownStep(id) && on(id)).map(({ id, name }) => [name, id]);
   const kept = joined.filter(([, tool]) => on(tool));
   const first = on(FIRST[1]) ? [FIRST] : [];
