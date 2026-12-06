@@ -571,7 +571,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
    since the Project button joined the top bar (round 5, S5): the one-line
    header. The full privacy line, logo and Project need about 1,070 px. */
 @media (max-width:1100px){
-  .top{flex-wrap:nowrap;padding-block:8px}
+  .top{flex-wrap:nowrap;padding-block:calc(8px + env(safe-area-inset-top,0px)) 8px} /* clear of the clock on the Home Screen */
   .privacy{flex-wrap:wrap;justify-content:flex-end;gap:4px 10px}
   .wideOnly{display:none}
   .btn.back .wideOnly{display:inline;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* the word stays in the button's name */
