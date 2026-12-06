@@ -14,6 +14,7 @@ import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
 import { mapOn, wireViewSwitch, renderReadingMap } from '../../map/readingMap.js';
 import { answerSource } from '../../map/mapSources.js';
+import { closestSentence } from '../../core/closestSentence.js';
 
 // The same keys in every step: J moves on, K goes back, D opens the most
 // different answer and S the next similar one (round 4, snag R10).
@@ -62,12 +63,26 @@ function answerMemos(ws) {
   return memoBlockHtml(about, ws.memosAbout(about), ws.memoWriting, { heading: 'Memos on this answer' });
 }
 
-function otherAnswers(ws) {
-  return ws.otherAnswers(ws.current).map((j) => {
-    const other = ws.answer(j);
-    const label = ws.corpus.questionPrefix ? `Same person, ${ws.corpus.questionName(other.question)}` : `Same student's ${ws.corpus.questionName(other.question)}`;
-    return `<div class="other"><span class="prompt">${esc(label)}</span><p>${shownHtml(ws.project, other)}</p></div>`;
+// The same student's answers as page tabs on the answer, in file order,
+// like pages in a binder. Pressing one opens that answer, as pressing a
+// similar answer does (coding screen walk, 2026-12-06: the full texts of
+// the student's other answers made the screen busy).
+function tabLabel(ws, question) {
+  if (ws.corpus.questionPrefix && /^\d+$/.test(String(question))) return `Q${question}`;
+  const name = String(question ?? '');
+  return name.length > 14 ? `${name.slice(0, 13)}…` : name;
+}
+
+function pageTabs(ws) {
+  const pages = [ws.current, ...ws.otherAnswers(ws.current)].sort((a, b) => a - b);
+  if (pages.length < 2) return '';
+  const tabs = pages.map((j) => {
+    const { question } = ws.answer(j);
+    const here = j === ws.current;
+    const full = promptName(ws, question) || tabLabel(ws, question);
+    return `<button class="pageTab" data-page="${j}" data-focus="page-${j}" aria-label="${esc(full)}"${here ? ' aria-current="page"' : ''} title="${esc(full)}">${esc(tabLabel(ws, question))}</button>`;
   }).join('');
+  return `<nav class="pageTabs" aria-label="This student's answers">${tabs}</nav>`;
 }
 
 function yourCodes(ws) {
@@ -99,6 +114,25 @@ function sealHeading(ws) {
   return fromWords ? 'Similar answers are hidden' : 'Hidden while you code blind';
 }
 
+// A similar answer as it shows in the project (placeholders and all),
+// with the sentence closest to the answer being coded underlined. The
+// plain pieces come in text order, so each is found in the answer's text
+// from where the last one ended.
+function nearHtml(ws, item, here) {
+  const near = closestSentence(item.text, here);
+  let cursor = 0;
+  const decorate = (piece) => {
+    const at = item.text.indexOf(piece, cursor);
+    if (at < 0) return esc(piece);
+    cursor = at + piece.length;
+    const from = Math.max(near.start, at) - at;
+    const to = Math.min(near.end, cursor) - at;
+    if (from >= to) return esc(piece);
+    return `${esc(piece.slice(0, from))}<u class="near">${esc(piece.slice(from, to))}</u>${esc(piece.slice(to))}`;
+  };
+  return shownHtml(ws.project, item, decorate);
+}
+
 function similarBox(ws) {
   if (!ws.hasMeaning) {
     if (ws.similarVisible) return '<div class="seal"><h2>Similar answers</h2><p class="small">Similar answers appear here once the computer has read the answers.</p></div>';
@@ -111,12 +145,14 @@ function similarBox(ws) {
       <p class="small">Hidden: the ${plural(list.length, 'answer')} from other students closest in meaning to this one. Many researchers code blind first, so their own view forms before the computer's. Showing them is always allowed and is written in the audit trail.</p>
       <div class="nav"><button class="btn small show" id="openHere" data-focus="openHere">Show for this answer</button><button class="btn small show" id="openForGood" data-focus="openForGood">Show from now on</button></div></div>`;
   }
+  const here = ws.answer(ws.current).text;
   const cards = list.map(([j, similarity], k) => `<button class="card plain" data-go="${j}" data-focus="similar-${k}">
-      <span class="t">${shownHtml(ws.project, ws.answer(j))}</span><small>${closenessLabel(similarity)} · ${esc(ws.studentName(j))}</small></button>`).join('');
+      <span class="t clip">${nearHtml(ws, ws.answer(j), here)}</span><small>${closenessLabel(similarity)} · ${esc(ws.studentName(j))}</small></button>`).join('');
   const seal = ws.project.similarOpen
     ? '<button class="btn small show" id="sealAgain" data-focus="sealAgain">Hide again</button>'
     : '<span class="small">Hidden again when you move on.</span>';
-  return `<div class="similarOpen"><div class="sideHead"><h2>Similar answers</h2>${seal}</div><div class="cards">${cards}</div></div>`;
+  return `<div class="similarOpen"><div class="sideHead"><h2>Similar answers</h2>${seal}</div>
+    <div class="cards"><p class="small nearNote">Each shows the sentence with most words in common with this answer, underlined. Press one to open it.</p>${cards}</div></div>`;
 }
 
 export function renderReadCodeTab(body, ws) {
@@ -129,11 +165,12 @@ export function renderReadCodeTab(body, ws) {
     <div class="answer">
       <div class="nav moveBar">
         <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K" aria-label="Back" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly" aria-hidden="true"> Back</span> ${key('K')}</button>
-        <button class="btn go" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" aria-label="Next in mixed order">Mixed order ${key('J')}</button>
-        <button class="btn go" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" aria-label="Next most different" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Most different ${key('D')}</button>
+        <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" aria-label="Next in mixed order">Mixed order ${key('J')}</button>
+        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" aria-label="Next most different" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Most different ${key('D')}</button>
       </div>
       ${ws.hasMeaning ? '' : '<p class="small" id="differentWait">“Most different” is ready once the computer has read the answers.</p>'}
       <div class="meta">${metaLine(ws)}</div>
+      ${pageTabs(ws)}
       ${prompt ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
       <p class="quote" tabindex="-1" data-focus="quote">${shownHtml(ws.project, answer)}</p>
       <div>
@@ -146,9 +183,8 @@ export function renderReadCodeTab(body, ws) {
         <button class="btn make" type="submit" data-focus="codeName">Add code</button>
         <p class="formError" id="codeError" role="alert"></p>
       </form>
-      <p class="small keyLine" id="codeKeys">Enter adds the code and takes you back to the answer, where J, K and D work. Shift+Enter adds it and opens the next answer in mixed order. Esc leaves the field without adding.</p>
+      <p class="small keyLine" id="codeKeys">Enter adds · Shift+Enter adds and opens the next answer · Esc leaves the field</p>
       ${answerMemos(ws)}
-      ${otherAnswers(ws)}
     </div>
     <div class="side" id="side">
       ${yourCodes(ws)}
@@ -160,6 +196,15 @@ export function renderReadCodeTab(body, ws) {
   </div>`;
   wire(body, ws);
   if (withMap) wireViewSwitch(ws);
+}
+
+// Each similar answer is cut to a few lines; scroll its text so the
+// underlined sentence is in sight.
+function showNearSentences(body) {
+  for (const clip of $$('.clip', body)) {
+    const near = $('.near', clip);
+    if (near) clip.scrollTop = Math.max(0, near.offsetTop - 2);
+  }
 }
 
 function wire(body, ws) {
@@ -204,6 +249,8 @@ function wire(body, ws) {
   $('#peekRemove', body)?.addEventListener('click', () => ws.removeCode(ws.peekCode));
   $('#peekCardOpen', body)?.addEventListener('click', () => ws.openCard(ws.peekCode));
   for (const card of $$('[data-go]', body)) card.onclick = () => ws.go(Number(card.dataset.go));
+  for (const tab of $$('[data-page]', body)) tab.onclick = () => ws.go(Number(tab.dataset.page));
+  showNearSentences(body);
   $('#toChallenge', body)?.addEventListener('click', () => ws.showTab('challenge', 'challengeCode'));
   $('#openHere', body)?.addEventListener('click', () => ws.openSimilarHere());
   $('#openForGood', body)?.addEventListener('click', () => ws.openSimilarForGood());

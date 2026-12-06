@@ -101,6 +101,7 @@ export class CodingWorkspace {
     this.bookCode = null; // the code shown in the Codebook tab
     this.bookPanel = null; // null, 'answers', 'example', 'merge' or 'split'
     this.memoWriting = null; // { key, draft }: the memo being written
+    this.lastMove = 'mixed'; // 'mixed' or 'different': the filled move button
     this.bookReport = null; // what the last codebook file brought in
     this.markRead(this.current);
     this.mount();
@@ -309,7 +310,9 @@ export class CodingWorkspace {
     return n > 1 ? this.order[(start + 1 + n) % n] : null;
   }
 
+  // The move used last is the filled button (coding screen walk, 2026-12-06).
   goNextInMixedOrder() {
+    this.lastMove = 'mixed';
     const i = this.nextInMixedOrder();
     if (i !== null) this.go(i, { way: WAYS.MIXED });
   }
@@ -319,6 +322,7 @@ export class CodingWorkspace {
       this.say('Next most different is ready when the computer has read the answers.');
       return;
     }
+    this.lastMove = 'different';
     const i = this.variety.mostDifferent();
     if (i === null) this.say('Every answer has been read.');
     else this.go(i, { way: WAYS.VARIATION });
