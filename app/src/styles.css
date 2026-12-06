@@ -778,7 +778,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
   .route li:has(.routeStep.later){display:none} /* steps not built yet keep the thumb bar for real steps (round 4, R17) */
   /* the move bar sits at the bottom here. The form is a grid item, so its
      z-index would still lift it over the move bar (round 5, S1): reset it. */
-  .read2 #newCode{position:static;z-index:auto;box-shadow:none}
+  .read2 #newCode{position:static;z-index:auto;box-shadow:none;flex-wrap:nowrap} /* field and Add code share one row (design round 21) */
   /* a field or button brought into view never ends up behind the two bars */
   .work :is(input,textarea,button){scroll-margin-bottom:calc(var(--routeH) + 80px)}
 }
@@ -1127,6 +1127,8 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .groupTable td{text-align:center;font-variant-numeric:tabular-nums}
 .groupTable th small{display:block;color:var(--soft);font-weight:400}
 /* Design round 18: a question's answers in clusters while reading */
+.famWaiting{padding:12px 0;min-height:40vh}
+.famWaiting .meaningStatus{font-size:1rem;margin:0 0 6px}
 .famClusterNote{margin:8px 0 4px}
 .famCluster{border-top:2px solid var(--line);padding:10px 0 12px}
 .famCluster h4{margin:0 0 2px}
@@ -1160,4 +1162,16 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
   .work:has(.moveBar) .route{display:none}
   .work:has(.moveBar) .stepOf{position:static;width:auto;height:auto;overflow:visible;clip:auto}
   .work:has(.moveBar) .stepTitle{flex-wrap:wrap;row-gap:0}
+}
+
+/* Design round 21: on a phone, less around the answer. The choice of which answers come next
+   sits in the row with List and Map, in place of the count (the Overview has it); the code
+   field and Add code share one row. */
+@media (max-width:600px){
+  .viewSlot.withScope{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+  .work:has(.viewSlot.withScope) #progress{display:none}
+  .read2 #newCode .field{flex:1 1 0;min-width:0}
+  .read2 #newCode .formError{display:none}
+  .read2 #newCode .formError:not(:empty){display:block;flex-basis:100%}
+  .read2 #newCode:has(.formError:not(:empty)){flex-wrap:wrap}
 }
