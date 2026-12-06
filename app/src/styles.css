@@ -378,8 +378,16 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 /* read and code (after I have coded) */
 .read2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
 .prompt{display:inline-block;font:600 13px/1.4 "Figtree",system-ui,sans-serif;color:var(--soft)}
-.other{border-top:1px solid var(--line);padding-top:12px}
-.other p{margin:4px 0 0;color:var(--soft);font-size:15px}
+/* The same student's answers as page tabs on the answer (coding screen walk, 2026-12-06). */
+.pageTabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--ink);padding-left:8px}
+.pageTab{min-height:36px;min-width:44px;padding:0 10px;margin-bottom:-1px;border:1px solid var(--line);border-bottom-color:var(--ink);border-radius:var(--r) var(--r) 0 0;background:var(--panel);color:var(--soft);font:600 14px/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+.pageTab:hover{color:var(--ink);border-color:var(--ink)}
+.pageTab[aria-current="page"]{background:var(--paper);color:var(--ink);border-color:var(--ink);border-bottom-color:var(--paper);cursor:default}
+@media (pointer:coarse){.pageTab{min-height:44px}}
+/* A similar answer is cut to three lines around the sentence it shares most words with. */
+.card .clip{display:block;max-height:calc(1.45em * 3);overflow:hidden;position:relative}
+p.nearNote{margin:0}
+u.near{text-decoration:underline 3px var(--lblue);text-underline-offset:3px;text-decoration-skip-ink:none}
 button.code{cursor:pointer;color:var(--ink)}
 button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .code .x{color:var(--soft);font-weight:400}
