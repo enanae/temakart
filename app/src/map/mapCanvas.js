@@ -109,7 +109,7 @@ export function drawPicked(g, dots, picked, closest) {
   ringAt(g, from, 9, 2);
 }
 
-export function ringAt(g, dot, radius, width) {
+function ringAt(g, dot, radius, width) {
   g.beginPath();
   g.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
   g.strokeStyle = cssVar('--ink');
