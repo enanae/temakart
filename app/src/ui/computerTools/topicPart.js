@@ -23,7 +23,7 @@ const MAX_K = 30;
 
 const visits = new Map();
 const visitOf = (fileName) => {
-  if (!visits.has(fileName)) visits.set(fileName, { method: 'gsdmm', k: 8, runs: [], shown: null, picked: null, deciding: null, running: false, error: '', pairs: null, pairsKind: 'collocations', counted: new Set() });
+  if (!visits.has(fileName)) visits.set(fileName, { method: 'gsdmm', k: 8, runs: [], shown: null, picked: null, deciding: null, running: false, error: '', pairs: null, pairsKind: 'network', counted: new Set() });
   return visits.get(fileName);
 };
 
@@ -78,8 +78,10 @@ export function topicPartHtml({ project, corpus }, fileName) {
     ${topicTableHtml(r, visit.picked)}
     <div id="ctTopicDecide"></div>
     ${earlierHtml(visit)}` : '';
-  const kinds = [['collocations', `Collocations: words within ${SPAN} words of each other`], ['network', 'Co-occurrence network: words in the same text']];
-  return `<h2 id="ctTopicTitle">Topic models and collocations</h2>
+  // Design round 15: collocates are beside each word's concordance now;
+  // the co-occurrence network stays here.
+  const kinds = [['network', 'Co-occurrence network: words in the same text']];
+  return `<h2 id="ctTopicTitle">Topic models and word co-occurrence</h2>
     <p class="small">These count words, not meanings, so they need no embedding model and miss ideas said in different words. Use them to compare with the clusters. Stop words and placeholders are left out. They work on ${unit}, with the seed set in Embedding model and settings.</p>
     <fieldset class="ctField"><legend>Topic model</legend>${radios('ctTopicMethod', METHODS, visit.method)}</fieldset>
     <div class="ctField"><label for="ctTopicK"><b>${visit.method === 'gsdmm' ? 'Most topics' : 'Number of topics'}</b></label>
@@ -87,10 +89,11 @@ export function topicPartHtml({ project, corpus }, fileName) {
     <div class="nav"><button class="btn go" id="ctTopicRun" data-focus="ctTopicRun"${ready && !visit.running ? '' : ' disabled'}>Run topic model</button> ${status}</div>
     <p class="small">The stability check runs every time: the model runs again with the next seed. On short answers, expect topics to change.</p>
     ${result}
-    <h3>Collocations</h3>
+    <h3>Co-occurrence network</h3>
+    <p class="small">Collocates of a single word are beside its concordance, on the Words step.</p>
     <p class="small"><b>Few pairs are reliable in short answers.</b> 200 students give only some thousand words per question, so most pairs are seen once or twice. A pair is listed only when it is seen ${MIN_PAIR} times or more, by 2 students or more. Scores are log-Dice (highest 14), which does not grow with the size of the file.</p>
-    <fieldset class="ctField"><legend class="srOnly">Kind of pairs</legend><div class="ctRow">${kinds.map(([id, label]) => `<label class="toggle"><input type="radio" name="ctPairs" value="${id}" data-focus="ctPairs-${id}"${visit.pairsKind === id ? ' checked' : ''}> ${esc(label)}</label>`).join('')}</div></fieldset>
-    <div class="nav"><button class="btn go" id="ctPairsRun" data-focus="ctPairsRun"${ready ? '' : ' disabled'}>Find collocations</button></div>
+    ${kinds.length > 1 ? `<fieldset class="ctField"><legend class="srOnly">Kind of pairs</legend><div class="ctRow">${kinds.map(([id, label]) => `<label class="toggle"><input type="radio" name="ctPairs" value="${id}" data-focus="ctPairs-${id}"${visit.pairsKind === id ? ' checked' : ''}> ${esc(label)}</label>`).join('')}</div></fieldset>` : ''}
+    <div class="nav"><button class="btn go" id="ctPairsRun" data-focus="ctPairsRun"${ready ? '' : ' disabled'}>Find word pairs</button></div>
     ${pairsHtml(visit)}`;
 }
 

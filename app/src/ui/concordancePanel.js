@@ -16,6 +16,8 @@ import { keywordInContext, sortLines, splitUses, writtenOnly, ORDERS } from '../
 import { mainOf, MAIN } from '../core/report.js';
 import { quoteOfLine, wordKey } from '../core/studiedWords.js';
 import { plural } from './plural.js';
+import { collocations, MIN_PAIR, SPAN } from '../core/collocations.js';
+import { stopWordsOf } from '../core/wordCounts.js';
 
 const SHOWN = 200;
 const SORT_NAMES = { [ORDERS.BEFORE]: 'Words before', [ORDERS.AFTER]: 'Words after' };
@@ -153,7 +155,33 @@ function html(ws, st, pinned, found) {
   const top = `<div class="kwicTop"><h2 id="kwicTitle">${title}</h2>${pinned ? '' : '<button class="btn small back" id="kwicClose" data-focus="kwicClose">Close <kbd>Esc</kbd></button>'}</div>`;
   if (!word) return `${top}${search}<p class="small">Type a word to see every use of it.</p>`;
   if (st.coding) return `${top}${resultsHtml(ws, st, found)}${CODING_KEYS}`;
-  return `${top}${studyHtml(ws, word)}${search}${resultsHtml(ws, st, found)}${formsHtml(forms)}${NOTE}${KEYS}`;
+  return `${top}${studyHtml(ws, word)}${search}${resultsHtml(ws, st, found)}${collocatesHtml(ws, word, current.texts)}${formsHtml(forms)}${NOTE}${KEYS}`;
+}
+
+// Design round 15: the word's collocates beside its concordance, where
+// corpus linguists look for them (AntConc, Sketch Engine); they were on the
+// Computational tools screen. Pairs are counted once per file and stop-word
+// list, and each collocate opens its own concordance.
+const COLLOCATES = 8;
+let pairsMemo = { texts: null, stops: null, pairs: [] };
+function pairsOf(ws, texts) {
+  const stops = ws.project.stopWordChanges;
+  if (pairsMemo.texts !== texts.length || pairsMemo.stops !== JSON.stringify(stops) || pairsMemo.corpus !== ws.corpus) {
+    pairsMemo = { texts: texts.length, stops: JSON.stringify(stops), corpus: ws.corpus, pairs: collocations(texts, stopWordsOf(stops)) };
+  }
+  return pairsMemo.pairs;
+}
+
+function collocatesHtml(ws, word, texts) {
+  const w = word.toLocaleLowerCase();
+  const found = pairsOf(ws, texts).filter((p) => p.a === w || p.b === w).slice(0, COLLOCATES);
+  const about = `within ${SPAN} words, seen ${MIN_PAIR} times or more by 2 students or more, strongest first (logDice)`;
+  if (!found.length) return `<p class="small kwicCollocates"><b>Collocates:</b> none ${about}.</p>`;
+  const buttons = found.map((p) => {
+    const other = p.a === w ? p.b : p.a;
+    return `<button class="btn small show" data-collocate="${esc(other)}" data-focus="collocate-${esc(other)}">${esc(other)} · ${p.count}</button>`;
+  }).join('');
+  return `<div class="kwicCollocates"><p class="small"><b>Collocates</b>, ${about}. Each opens its own concordance.</p><div class="nav">${buttons}</div></div>`;
 }
 
 // Draws the concordance on screen; focusKey: where focus goes after, or
@@ -189,6 +217,12 @@ function back() {
 function wire() {
   const { ws, root, st, pinned } = current;
   $('#kwicClose', root)?.addEventListener('click', closeOverlay);
+  for (const button of $$('[data-collocate]', root)) {
+    button.onclick = () => {
+      Object.assign(st, freshState(button.dataset.collocate, st.quoting), { kept: st.kept });
+      draw('kwicTitle');
+    };
+  }
   $('#kwicSearchForm', root)?.addEventListener('submit', (event) => {
     event.preventDefault();
     Object.assign(st, freshState($('#kwicWord', root).value, st.quoting), { kept: st.kept });
