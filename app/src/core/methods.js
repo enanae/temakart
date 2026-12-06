@@ -12,7 +12,7 @@
 export const TOOLS = Object.freeze([
   { id: 'deidentify', note: 'Find names and other details that could identify a student. Always step 1.', name: 'De-identify', built: true },
   { id: 'preconceptions', note: 'Write what you expect before reading, as a reflexive note.', name: 'Your preconceptions', built: true },
-  { id: 'familiarisation', name: 'Familiarisation', built: false },
+  { id: 'familiarisation', note: 'Read whole interviews before coding and note first ideas, without codes.', name: 'Familiarisation', built: true },
   { id: 'readCode', note: 'Read whole answers and code them in your own words.', name: 'Read and code', built: true },
   { id: 'similar', note: 'Similar answers shown beside the answer you read.', name: 'Similar answers while reading', built: true },
   { id: 'growTheme', note: 'The computer suggests answers for a theme; you say yes or no.', name: 'Theme suggestions', built: true },
@@ -60,12 +60,12 @@ const WHY = {
 // on: on at the start; off: { tool: reason }; every other tool is one
 // switch away.
 const PROFILES = {
-  qca: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'familiarisation', 'similar', 'concordance', 'keywords', 'wordCounts', 'wholeMap'], off: {} },
+  qca: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'similar', 'concordance', 'keywords', 'wordCounts', 'wholeMap'], off: {} },
   taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growReflexive, codeCards: WHY.codebookReflexive, intercoder: WHY.intercoderReflexive, newCodesCurve: WHY.curveReflexive } },
   taCodebook: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   taReliability: { on: ['readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance'], off: {} },
   gt: { on: ['preconceptions', 'readCode', 'similar', 'memos', 'categories', 'relate', 'newCodesCurve', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: { growTheme: WHY.growGT } },
-  phen: { on: ['preconceptions', 'familiarisation', 'readCode', 'categories', 'outcomeSpace', 'negativeCases', 'compare', 'groupsHidden', 'report', 'auditTrail', 'concordance'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen } },
+  phen: { on: ['preconceptions', 'readCode', 'categories', 'outcomeSpace', 'negativeCases', 'compare', 'groupsHidden', 'report', 'auditTrail', 'concordance'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen } },
   dca: { on: ['readCode', 'codeCards', 'memos', 'categories', 'noCodeFits', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance', 'keywords', 'wordCounts'], off: {} },
   quant: { on: ['readCode', 'codeCards', 'concordance', 'keywords', 'wordCounts', 'compare', 'intercoder', 'report', 'auditTrail'], off: {} },
   sum: { on: ['readCode', 'concordance', 'keywords', 'wordCounts', 'compare', 'report', 'auditTrail'], off: {} },

@@ -23,13 +23,14 @@ function nameOf(project, { kind, ref }) {
   if (kind === 'code') return `the code “${ref}”`;
   if (kind === 'category') return `the category “${project.categories.byId(ref)?.name ?? 'since removed'}”`;
   if (kind === 'answer') return 'an answer';
+  if (kind === 'interview') return 'an interview';
   return 'the whole project';
 }
 
 // target(about) -> { label, open? }: how the screen names an answer and
 // opens it. Falls back to plain names.
 export function renderMemosStep(body, { project, memoTarget = null, onChange }) {
-  const label = (about) => (memoTarget && about.kind === 'answer' ? memoTarget(about).label : nameOf(project, about));
+  const label = (about) => (memoTarget && ['answer', 'interview'].includes(about.kind) ? memoTarget(about).label : nameOf(project, about));
   const state = stateOf(project);
   body.innerHTML = `<div class="memoStep">${writeHtml(project, state, label)}${listHtml(project, label, memoTarget)}</div>`;
   wire(body, { project, state, label, memoTarget, onChange });
@@ -62,14 +63,14 @@ function listHtml(project, label, memoTarget) {
   const groups = new Map();
   for (const memo of project.memos.newestFirst()) {
     for (const subject of subjectsOf(memo)) {
-      const key = subject.kind === 'answer' ? 'answer|' : subject.kind === 'code' ? `code|${(project.findCode(subject.ref) ?? subject.ref).toLowerCase()}` : keyOf(subject);
+      const key = ['answer', 'interview'].includes(subject.kind) ? `${subject.kind}|` : subject.kind === 'code' ? `code|${(project.findCode(subject.ref) ?? subject.ref).toLowerCase()}` : keyOf(subject);
       if (!groups.has(key)) groups.set(key, { subject, memos: [] });
       groups.get(key).memos.push(memo);
     }
   }
-  const order = { code: 0, category: 1, answer: 2, project: 3 };
+  const order = { code: 0, category: 1, interview: 2, answer: 3, project: 4 };
   const sorted = [...groups.values()].sort((a, b) => order[a.subject.kind] - order[b.subject.kind] || label(a.subject).localeCompare(label(b.subject), 'nb'));
-  const heading = (subject) => (subject.kind === 'answer' ? 'Answers' : label(subject).replace(/^the /, (t) => t.charAt(0).toUpperCase() + t.slice(1)));
+  const heading = (subject) => (subject.kind === 'answer' ? 'Answers' : subject.kind === 'interview' ? 'Interviews (familiarisation)' : label(subject).replace(/^the /, (t) => t.charAt(0).toUpperCase() + t.slice(1)));
   const blocks = sorted.map(({ subject, memos }) => `<section class="memoGroup"><h4>${esc(heading(subject))}</h4><ul class="memoList">${memos.map((m) => memoItem(project, m, subject, label, memoTarget)).join('')}</ul></section>`).join('');
   const without = project.codes.names().filter((code) => !project.memos.about('code', code).length);
   const missing = without.length
@@ -82,10 +83,10 @@ function listHtml(project, label, memoTarget) {
 }
 
 function memoItem(project, memo, under, label, memoTarget) {
-  const others = subjectsOf(memo).filter((s) => !(s.kind === under.kind && (s.kind === 'answer' || sameSubject(s, under))));
-  const answer = subjectsOf(memo).find((s) => s.kind === 'answer');
+  const others = subjectsOf(memo).filter((s) => !(s.kind === under.kind && (['answer', 'interview'].includes(s.kind) || sameSubject(s, under))));
+  const answer = subjectsOf(memo).find((s) => s.kind === 'answer' || s.kind === 'interview');
   const go = answer && memoTarget?.(answer).open ? `<button class="btn small" data-memo-go="${esc(memo.id)}">Go to ${esc(label(answer))}</button>` : '';
-  return `<li><span class="small">${esc(memoWhen(memo.at))}${under.kind === 'answer' ? ` · ${esc(label(answer))}` : ''}</span><p>${esc(memo.text)}</p>
+  return `<li><span class="small">${esc(memoWhen(memo.at))}${['answer', 'interview'].includes(under.kind) ? ` · ${esc(label(subjectsOf(memo).find((s) => s.kind === under.kind)))}` : ''}</span><p>${esc(memo.text)}</p>
     ${others.length ? `<p class="small">Also about ${others.map((s) => esc(label(s))).join(' and ')}</p>` : ''}${go}</li>`;
 }
 
@@ -116,7 +117,7 @@ function wire(body, { project, state, label, memoTarget, onChange }) {
   };
   for (const button of $$('[data-memo-go]', body)) button.onclick = () => {
     const memo = project.memos.memos.find((m) => m.id === button.dataset.memoGo);
-    memoTarget(subjectsOf(memo).find((s) => s.kind === 'answer')).open();
+    memoTarget(subjectsOf(memo).find((s) => s.kind === 'answer' || s.kind === 'interview')).open();
   };
   $('#memoForm', body).onsubmit = (event) => {
     event.preventDefault();

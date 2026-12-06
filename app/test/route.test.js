@@ -42,7 +42,7 @@ test('a project from before methods keeps the tabs it had', () => {
 
 test('the start step is the saved one, else the first built one', () => {
   const steps = routeOf(withMethod('qca', 'eloKyngas'));
-  assert.equal(steps[1].home, null); // familiarisation is not built yet
+  assert.equal(steps[1].home.tab, 'familiarise'); // built in round 1
   assert.equal(startStep(steps, null), 0); // a new project starts at De-identify
   assert.equal(startStep(steps, 3), 3);
   assert.equal(startStep(steps, 40), 0);
@@ -218,7 +218,7 @@ test('a project from before methods keeps every corpus tool', () => {
 // number, Next skips them, and a step that opens the same screen as an
 // earlier one says so.
 test('steps not built yet have no number, and the next built step follows', () => {
-  const steps = routeOf(withMethod('qca', 'eloKyngas'));
+  const steps = routeOf(withMethod('gt', 'constructivist')); // Theoretical coding is not built yet
   const later = steps.find((s) => !s.home);
   assert.equal(later.number, null);
   assert.deepEqual(steps.filter((s) => s.home).map((s) => s.number), steps.filter((s) => s.home).map((_, i) => i + 1));

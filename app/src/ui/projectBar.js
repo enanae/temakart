@@ -74,6 +74,7 @@ function plainTarget(project, { kind, ref }) {
   if (kind === 'code') return { label: `the code “${ref}”` };
   if (kind === 'category') return { label: `the category “${project.categories.byId(ref)?.name ?? 'removed'}”` };
   if (kind === 'answer') return { label: 'an answer' };
+  if (kind === 'interview') return { label: 'an interview' };
   return { label: 'the project' };
 }
 

@@ -22,7 +22,7 @@ test('a defined loop marks its steps in the route and names them', () => {
   const steps = routeOf(project);
   assert.deepEqual(steps.filter((s) => s.inLoop).map((s) => s.label), ['Draft categories', 'Test against every answer', 'Outcome space']);
   const loop = loopOf(project);
-  assert.deepEqual(loop.steps, [4, 5, 6]); // after De-identify, Your preconceptions and Read and code; Whole transcripts first is not built yet
+  assert.deepEqual(loop.steps, [5, 6, 7]); // after De-identify, Your preconceptions, Whole transcripts first and Read and code
   assert.equal(loop.round, 1);
   assert.equal(loop.end, 'The categories are stable');
 });

@@ -17,7 +17,7 @@ import { forgetModelChoice } from '../embed/modelChoice.js';
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export const WHERE = 'Everything is kept in this browser only. Another browser or device starts empty.';
-const WHAT = 'Your work is your codes, codebook entries, categories or themes, memos, which answers they are on, which answers you have read, your preconceptions note, the audit trail, the file’s name and how it was read (the sheet, the column names you picked or the names for the table’s groups). Of the interview text it holds only the single words you checked when de-identifying, so they stay replaced. '
+const WHAT = 'Your work is your codes, codebook entries, categories or themes, memos, which answers they are on, which answers and interviews you have read, your focused codes, your preconceptions note or the theories you bring, the audit trail, the file’s name and how it was read (the sheet, the column names you picked or the names for the table’s groups). Of the interview text it holds only the single words you checked when de-identifying, so they stay replaced. '
   + 'A copy of the file, which holds the interview text, and the remembered similar answers and whole map are kept only for files where you ticked “Remember this file”. '
   + 'An embedding model holds no interview data; each model you have used is kept so it is not downloaded on every visit, and each can be deleted on its own. Your choice of model is kept too.';
 
