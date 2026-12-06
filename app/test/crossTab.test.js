@@ -53,7 +53,7 @@ test('renamed groups name the background columns; empty names fall back', () => 
   const layout = findCrossTab(sheet(grid));
   const [first] = crossTabAnswers(layout, { group: 'Fakultet', section: '' });
   assert.deepEqual(first.background, { Fakultet: 'HF', Year: '1.year' });
-  assert.deepEqual(groupNames({ prompt: '  ' }), { group: 'Faculty', section: 'Year', prompt: 'Prompt' });
+  assert.deepEqual(groupNames({ section: '  ' }), { group: 'Faculty', section: 'Year' });
 });
 
 test('student counts are given for every group and section', () => {

@@ -1,49 +1,26 @@
-// Second screen for a table made for people (a cross-tab): says in words
-// and in a small drawing how the app read the sheet, lets the person rename
-// the three groups, and shows the top of the sheet, where pointing at or
-// moving to a cell says what that cell becomes.
+// Second screen for a table made for people (a cross-tab). Design round 25
+// (round 10, problem 4): the person checks the reading against their own
+// cells, not a drawing. The top of their sheet, each kind of cell coloured,
+// where pointing at or moving to a cell says what it becomes; then the
+// first answers as they will be read, one per row, whose column headers
+// are where the two groups are named.
 import { $, $$, esc, formatNumber } from './dom.js';
 import { plural } from './plural.js';
-import { columnLetter } from '../file/grid.js';
 import { rememberChoiceHtml, wireRememberChoice } from './rememberChoice.js';
 import { titleWithHelpHtml, fillHelp } from './help.js';
-import { crossTabAnswers, studentCounts, describeCell, groupNames, cellName, DEFAULT_NAMES } from '../file/crossTab.js';
+import { columnLetter } from '../file/grid.js';
+import { crossTabAnswers, studentCounts, describeCell, groupNames, cellName } from '../file/crossTab.js';
 
-const PREVIEW_ANSWERS = 3;
+const PREVIEW_ANSWERS = 4; // rows of the reshaped table shown
 const SHEET_DATA_ROWS = 6; // rows of answers shown under the header in the sheet preview
-const PICTURE_SECTIONS = 4; // more than this, and the drawing shows the first three and a count
 const CELL_CHARS = 40;
 
 const clip = (text, n) => (text.length > n ? `${text.slice(0, n)}…` : text);
-const listOf = (values) => values.map(esc).join(', ');
 
-// ---- the drawing: how the sheet was read, as coloured boxes ----
-function sheetPicture(layout) {
-  const columns = layout.blocks.flatMap((b) => b.prompts.map((p) => p.column));
-  const span = columns.length + 1;
-  const title = layout.titleRows ? `<tr><td colspan="${span}">Title and notes (${plural(layout.titleRows, 'row')}): left out</td></tr>` : '';
-  // Prompt names rarely fit a column of the drawing, so the columns are
-  // numbered and the names are listed under it.
-  const promptNumber = (prompt) => layout.prompts.indexOf(prompt) + 1;
-  const promptRow = `<tr><td></td>${layout.blocks.flatMap((b) => b.prompts.map((p) => `<td class="g2">${promptNumber(p.prompt)}</td>`)).join('')}</tr>`;
-  const groupRow = `<tr><td></td>${layout.blocks.map((b) => `<td class="g1" colspan="${b.prompts.length}">${esc(b.group)}</td>`).join('')}</tr>`;
-  const header = layout.groupRow < layout.promptRow ? groupRow + promptRow : promptRow + groupRow;
-  const dataRow = (r, label) => `<tr><td class="${label ? 'g1' : ''}">${esc(label)}</td>${columns.map((c) => `<td class="${String(layout.grid[r]?.[c] ?? '').trim() ? 'tx' : ''}"></td>`).join('')}</tr>`;
-  const all = layout.sections;
-  const drawn = all.length > PICTURE_SECTIONS ? all.slice(0, PICTURE_SECTIONS - 1) : all;
-  const sections = drawn.map((s) => {
-    const next = all[all.indexOf(s) + 1]?.row ?? layout.grid.length;
-    return dataRow(s.row, s.label) + (next - s.row > 1 ? dataRow(s.row + 1, '') : '');
-  }).join('');
-  const more = all.length > drawn.length ? `<tr><td colspan="${span}">… and ${all.length - drawn.length} more</td></tr>` : '';
-  const legend = layout.prompts.map((prompt, k) => `${k + 1} ${esc(prompt)}`).join(' · ');
-  return `<div class="sheetPic" aria-hidden="true"><table><colgroup><col class="labels"><col span="${columns.length}"></colgroup>${title}${header}${sections}${more}</table>
-    <p class="small picLegend">${legend}</p></div>`;
-}
-
-function nameField(key, help, value) {
-  return `<label class="pick"><span><b>${DEFAULT_NAMES[key]}</b><span class="small">${help}</span></span>
-    <input class="field" id="label-${key}" value="${esc(value)}" autocomplete="off"></label>`;
+// The two groups the person names, as headers of the reshaped table.
+// help: where the names come from in the sheet.
+function nameHeader(key, value, help) {
+  return `<th scope="col"><input class="field nameField" id="label-${key}" value="${esc(value)}" autocomplete="off" aria-label="Column name for ${esc(help)}" title="${esc(help)}"></th>`;
 }
 
 function countsTable(layout, names) {
@@ -58,9 +35,10 @@ function countsTable(layout, names) {
   </table>`;
 }
 
-function answerList(layout, names) {
-  return crossTabAnswers(layout, names).slice(0, PREVIEW_ANSWERS).map((a) => `<p>${esc(clip(a.text, 220))}
-    <small>Student ${esc(a.personId)} · ${esc(a.background[names.group])} · ${esc(a.background[names.section])} · ${esc(a.question)}</small></p>`).join('');
+// The first answers as the app will read them, one per row.
+function rowsTable(layout, names) {
+  return crossTabAnswers(layout, names).slice(0, PREVIEW_ANSWERS).map((a) => `<tr><td>${esc(a.personId)}</td>
+    <td>${esc(a.background[names.group])}</td><td>${esc(a.background[names.section])}</td><td>${esc(a.question)}</td><td class="answerCell">${esc(clip(a.text, 220))}</td></tr>`).join('');
 }
 
 // ---- the sheet preview: point at a cell to see what it becomes ----
@@ -74,15 +52,22 @@ function previewRows(layout) {
   return Array.from({ length: last - layout.headerTop }, (_, k) => layout.headerTop + k);
 }
 
+// Each kind of cell has its colour, named in the key above the sheet.
+const CELL_CLASS = { prompt: 'cQuestion', group: 'cGroup', section: 'cSection', codes: 'cCodes' };
+
 function sheetPreview(layout) {
   const columns = previewColumns(layout);
-  const header = new Set([layout.promptRow, layout.groupRow]);
   const rows = previewRows(layout).map((r) => `<tr><th class="rn" scope="row">${r + layout.origin.row + 1}</th>${columns.map((c) => {
     const text = String(layout.grid[r]?.[c] ?? '').trim();
-    const isHeader = header.has(r) || (c === layout.labelColumn && text);
-    return `<td class="${isHeader && text ? 'hdc' : ''}" data-r="${r}" data-c="${c}" tabindex="-1" aria-label="Cell ${cellName(layout, r, c)}">${esc(clip(text, CELL_CHARS))}</td>`;
+    const kind = text ? CELL_CLASS[describeCell(layout, r, c).kind] ?? '' : '';
+    return `<td class="${kind}" data-r="${r}" data-c="${c}" tabindex="-1" aria-label="Cell ${cellName(layout, r, c)}">${esc(clip(text, CELL_CHARS))}</td>`;
   }).join('')}</tr>`).join('');
-  return `<div class="gridWrap"><table class="xl" id="sheet"><caption class="srOnly">Top of the sheet. Use the arrow keys to move between cells.</caption>${rows}</table></div>`;
+  return `<div class="gridWrap"><table class="xl" id="sheet"><caption class="srOnly">Top of your sheet. Use the arrow keys to move between cells; what a cell becomes is said below the sheet.</caption>${rows}</table></div>`;
+}
+
+function sheetKey(names) {
+  const item = (cls, name) => `<li><i class="${cls}"></i>${esc(name)}</li>`;
+  return `<ul class="sheetKey small" aria-hidden="true">${item('cQuestion', 'Question')}${item('cGroup', names.group)}${item('cSection', names.section)}${item('', 'Answer')}</ul>`;
 }
 
 function chip(text) { return `<span class="code">${esc(text)}</span>`; }
@@ -93,13 +78,13 @@ function cellMeaning(info, names) {
     case 'answer': {
       const others = info.others.map((o) => `Same student, cell ${esc(o.name)}: their ${esc(o.prompt)}.`).join(' ');
       return `${head('becomes')}<p class="quote">${esc(info.text)}</p>
-        <div class="codes">${chip(`Student ${info.student.id}`)}${chip(`${names.group}: ${info.student.group}`)}${chip(`${names.section}: ${info.student.section.label}`)}${chip(`${names.prompt}: ${info.prompt}`)}</div>
+        <div class="codes">${chip(`Student ${info.student.id}`)}${chip(`${names.group}: ${info.student.group}`)}${chip(`${names.section}: ${info.student.section.label}`)}${chip(`Question: ${info.prompt}`)}</div>
         ${others ? `<span class="small">${others}</span>` : ''}`;
     }
     case 'empty':
       return `${head('is empty')}<p>Left out. Student ${esc(info.student.id)} has no answer to ${esc(info.prompt)}.</p>`;
     case 'prompt':
-      return `${head('names a prompt')}<p>Every answer under it gets ${esc(names.prompt)}: ${esc(info.text)}.</p>`;
+      return `${head('names a question')}<p>Every answer under it is an answer to ${esc(info.text)}.</p>`;
     case 'group':
       return `${head('names a group')}<p>Every answer in its columns gets ${esc(names.group)}: ${esc(info.text)}.</p>`;
     case 'section':
@@ -155,31 +140,23 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, cod
   container.innerHTML = `<section class="columns tableCheck">
     ${titleWithHelpHtml('<h1>Check how we read your table</h1>')}
     <p class="lede">From <b>${esc(fileName)}</b>${sheetNote}, reshaped to one answer per row.</p>
-    <p data-help="">This sheet is laid out for people to read, not one answer per row, so we reshaped it to one answer per row. Change any name that is wrong. If the reading itself is wrong, “This is wrong” opens “Check the columns”, where you pick the columns yourself. “Point at a cell” shows what we make of any cell.</p>
-    <div class="columnsGrid">
-      <div class="box">
-        <h2>What we found</h2>
-        ${sheetPicture(layout)}
-        ${nameField('group', `From the row above the text: ${listOf(layout.groups)}`, names.group)}
-        ${nameField('section', `From the labels in column ${labelLetter}: ${listOf(layout.sections.map((s) => s.label).filter(Boolean))}`, names.section)}
-        ${nameField('prompt', `From the header row: ${listOf(layout.prompts)}`, names.prompt)}
-        <p class="small" id="oneStudent"></p>
-      </div>
-      <div class="box">
-        <h2>${plural(layout.students.length, 'student')}, ${plural(layout.answerCount, 'answer')} with text</h2>
-        <div id="counts"></div>
-        <div class="list" id="preview" tabindex="0" role="region" aria-label="Preview of the answers"></div>
-        ${layout.emptyCells ? `<p class="small">${plural(layout.emptyCells, 'empty cell')} left out.</p>` : ''}
-        <p class="small" id="codesLine" aria-live="polite">${codesLine(codeImport, bringing)}</p>
-      </div>
-    </div>
-    <details class="probeFold"><summary>Point at a cell to check what we make of it</summary>
-    <div class="probe">
+    <p data-help="">This sheet is laid out for people to read, not one answer per row, so we reshaped it. Point at or tap a cell of your sheet to see what it becomes. Change a column name in the table below if it is wrong. If the reading itself is wrong, “This is wrong” opens “Check the columns”, where you pick the columns yourself. The sheet has no student ids, so we number them.</p>
+    <div class="box sheetBox">
+      <h2>Your sheet</h2>
+      <div id="sheetKey"></div>
       ${sheetPreview(layout)}
-      <div class="box probeOut">
-        <div id="meaning" aria-live="polite"></div>
-      </div>
-    </div></details>
+      <div class="probeOut" id="meaning" aria-live="polite"></div>
+    </div>
+    <div class="box rowsBox">
+      <h2>Read as ${plural(layout.answerCount, 'answer')}, one per row</h2>
+      <div class="gridWrap"><table class="rowsTable">
+        <caption class="small">The first ${PREVIEW_ANSWERS}. Change a column name if it is wrong.</caption>
+        <thead><tr><th scope="col">Student</th>${nameHeader('group', names.group, `${layout.groups.join(', ')}, from the row above the text`)}${nameHeader('section', names.section, `${layout.sections.map((s) => s.label).filter(Boolean).join(', ')}, from the labels in column ${labelLetter}`)}<th scope="col">Question</th><th scope="col">Answer</th></tr></thead>
+        <tbody id="rows"></tbody></table></div>
+      <div id="counts"></div>
+      ${layout.emptyCells ? `<p class="small">${plural(layout.emptyCells, 'empty cell')} left out.</p>` : ''}
+      <p class="small" id="codesLine" aria-live="polite">${codesLine(codeImport, bringing)}</p>
+    </div>
     ${rememberChoiceHtml()}
     <div class="nav tableNav setupBar">
       <button class="btn back" id="back">← Another file</button>
@@ -189,9 +166,9 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, cod
   </section>`;
 
   function renderNames() {
-    $('#oneStudent', container).textContent = `One student is one row inside one ${names.group.toLowerCase()}: their answers to ${layout.prompts.join(' and ')} sit side by side. The sheet has no student ids, so we number them.`;
+    $('#sheetKey', container).innerHTML = sheetKey(names);
     $('#counts', container).innerHTML = countsTable(layout, names);
-    $('#preview', container).innerHTML = answerList(layout, names);
+    $('#rows', container).innerHTML = rowsTable(layout, names);
     point(pointedRow, pointedColumn, { focus: false });
   }
 
@@ -207,7 +184,7 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, cod
     $('#meaning', container).innerHTML = cellMeaning(describeCell(layout, r, c), names);
   }
 
-  for (const key of ['group', 'section', 'prompt']) {
+  for (const key of ['group', 'section']) {
     $(`#label-${key}`, container).oninput = (e) => {
       names = groupNames({ ...names, [key]: e.target.value });
       renderNames();

@@ -108,73 +108,73 @@ export const GROUPS = Object.freeze([
 // steps: [label, tool id]. The label is the kind's own word for the step.
 export const METHODS = Object.freeze([
   {
-    id: 'qca', group: 'inductive', name: 'Qualitative content analysis', line: 'Open coding, grouping, abstraction into categories',
+    id: 'qca', group: 'inductive', name: 'Qualitative content analysis',
     about: 'You code the answers openly, then group codes into subcategories and categories, step by step more abstract.',
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'qca',
     kinds: [
-      { id: 'eloKyngas', name: 'Elo and Kyngäs', note: 'Open coding, creating categories, abstraction (Elo and Kyngäs 2008).',
+      { id: 'eloKyngas', name: 'Elo and Kyngäs', does: 'Codes, then categories, step by step more abstract', cite: 'Elo and Kyngäs 2008', note: 'Open coding, creating categories, abstraction (Elo and Kyngäs 2008).',
         steps: [['Familiarisation', 'familiarisation'], ['Open coding', 'readCode'], ['Grouping and abstraction', 'categories'], ['Compare groups', 'compare'], ['Report with quotes', 'report']] },
-      { id: 'graneheim', name: 'Graneheim and Lundman', note: 'Meaning units are condensed, coded, then sorted into categories (manifest content) and themes (latent content) (Graneheim and Lundman 2004).',
+      { id: 'graneheim', name: 'Graneheim and Lundman', does: 'Meaning units; categories for what is said, themes for what is meant', cite: 'Graneheim and Lundman 2004', note: 'Meaning units are condensed, coded, then sorted into categories (manifest content) and themes (latent content) (Graneheim and Lundman 2004).',
         steps: [['Familiarisation', 'familiarisation'], ['Meaning units and coding', 'readCode'], ['Categories (manifest) and themes (latent)', 'categories'], ['Report with quotes', 'report']],
         stepsBefore11: [['Familiarisation', 'familiarisation'], ['Meaning units and coding', 'readCode'], ['Categories (manifest)', 'categories'], ['Themes (latent)', 'categories'], ['Report with quotes', 'report']] },
-      { id: 'mayringInductive', name: 'Mayring, inductive', note: 'Inductive category formation with a written rule for what counts, revised after part of the material (Mayring 2014).',
+      { id: 'mayringInductive', name: 'Mayring, inductive', does: 'A written rule for each category, checked after part of the answers', cite: 'Mayring 2014, inductive', note: 'Inductive category formation with a written rule for what counts, revised after part of the material (Mayring 2014).',
         steps: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Categories', 'categories'], ['Counts and quotes per category', 'report']],
         stepsBefore11: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Revise after 10 to 50 % of the answers', 'codeCards'], ['Categories', 'categories'], ['Counts and quotes per category', 'report']] },
     ],
   },
   {
-    id: 'ta', group: 'inductive', name: 'Thematic analysis', line: 'Codes grouped into themes that tell a story',
+    id: 'ta', group: 'inductive', name: 'Thematic analysis',
     about: 'You build themes from codes. The three kinds differ in whether a codebook and agreement scores belong in the work at all.',
     help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'themes', profile: 'taReflexive',
     kinds: [
-      { id: 'reflexive', name: 'Reflexive (Braun and Clarke)', profile: 'taReflexive', note: 'Themes are built by the researcher, not found. The six phases can be revisited in any order (Braun and Clarke 2006, 2021).',
+      { id: 'reflexive', name: 'Reflexive (Braun and Clarke)', cite: 'Braun and Clarke 2006, 2021', profile: 'taReflexive', note: 'Themes are built by the researcher, not found. The six phases can be revisited in any order (Braun and Clarke 2006, 2021).',
         steps: [['Familiarisation', 'familiarisation'], ['Coding', 'readCode'], ['Generating initial themes', 'categories'], ['Reviewing themes', 'reviewThemes'], ['Defining and naming themes', 'defineCategories'], ['Writing up', 'report']] },
-      { id: 'codebook', name: 'Codebook (template analysis)', profile: 'taCodebook', help: HELPS.WHILE, note: 'A structured codebook guides the coding and is revised as you go (King; Braun and Clarke call this codebook thematic analysis).',
+      { id: 'codebook', name: 'Codebook (template analysis)', cite: 'King 2012', profile: 'taCodebook', help: HELPS.WHILE, note: 'A structured codebook guides the coding and is revised as you go (King; Braun and Clarke call this codebook thematic analysis).',
         steps: [['Familiarisation', 'familiarisation'], ['Preliminary coding', 'preliminaryCoding'], ['First template of codes', 'codeCards'], ['Coding and revising the template', 'readCode'], ['Themes', 'categories'], ['Themes and report', 'report']] },
-      { id: 'reliability', name: 'Coding reliability', profile: 'taReliability', help: HELPS.WHILE, note: 'Codes are defined in advance and two coders check agreement (Boyatzis 1998; Guest and colleagues 2012).',
+      { id: 'reliability', name: 'Coding reliability', cite: 'Boyatzis 1998', profile: 'taReliability', help: HELPS.WHILE, note: 'Codes are defined in advance and two coders check agreement (Boyatzis 1998; Guest and colleagues 2012).',
         steps: [['Codebook with definitions', 'codeCards'], ['Two coders code a sample', 'intercoder'], ['Code the rest', 'readCode'], ['Themes and counts', 'categories'], ['Report', 'report']] },
     ],
   },
   {
-    id: 'gt', group: 'inductive', name: 'Grounded theory', line: 'Build a theory from the data with constant comparison. Four kinds, one computational (Nelson)',
+    id: 'gt', group: 'inductive', name: 'Grounded theory',
     about: 'You compare each new answer with earlier ones and write memos, until your categories explain a process.',
     help: HELPS.WHILE, unit: UNITS.SENTENCE, called: 'categories', profile: 'gt',
     kinds: [
-      { id: 'constructivist', name: 'Constructivist (Charmaz)', note: 'Initial coding (often line by line), then focused coding, then theoretical coding, with memos throughout (Charmaz 2014).',
+      { id: 'constructivist', name: 'Constructivist (Charmaz)', does: 'Line-by-line codes, then focused codes, memos throughout', cite: 'Constructivist, Charmaz 2014', note: 'Initial coding (often line by line), then focused coding, then theoretical coding, with memos throughout (Charmaz 2014).',
         steps: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']],
         stepsBefore11: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Constant comparison', 'similar'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
-      { id: 'straussian', name: 'Straussian', note: 'Open coding, axial coding (relating categories), then selective coding around a core category (Strauss and Corbin 1990).',
+      { id: 'straussian', name: 'Straussian', does: 'Relate categories to each other, then around a core category', cite: 'Straussian, Strauss and Corbin 1990', note: 'Open coding, axial coding (relating categories), then selective coding around a core category (Strauss and Corbin 1990).',
         steps: [['Open coding', 'readCode'], ['Axial coding', 'relate'], ['Categories', 'categories'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
-      { id: 'classic', name: 'Classic (Glaser)', note: 'Open coding, then selective and theoretical coding; the theory should emerge, not be forced (Glaser 1978).',
+      { id: 'classic', name: 'Classic (Glaser)', does: 'Let the theory emerge: selective, then theoretical coding', cite: 'Classic, Glaser 1978', note: 'Open coding, then selective and theoretical coding; the theory should emerge, not be forced (Glaser 1978).',
         steps: [['Open coding', 'readCode'], ['Selective coding', 'selectiveCoding'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
-      { id: 'computational', name: 'Computational (Nelson)', profile: 'gtComputational', note: 'The computer finds patterns with clustering or topic models; you refine them by close reading, then check them across all the answers (Nelson 2020).',
+      { id: 'computational', name: 'Computational (Nelson)', does: 'The computer finds patterns; you check them by reading', cite: 'Computational, Nelson 2020', profile: 'gtComputational', note: 'The computer finds patterns with clustering or topic models; you refine them by close reading, then check them across all the answers (Nelson 2020).',
         steps: [['Pattern detection', 'patterns'], ['Pattern refinement', 'readCode'], ['Pattern confirmation', 'codeCards'], ['Compare groups', 'compare'], ['Report', 'report']] },
     ],
   },
   {
-    id: 'phen', group: 'inductive', name: 'Phenomenography', line: 'The range of ways of seeing, and what separates them',
+    id: 'phen', group: 'inductive', name: 'Phenomenography',
     about: 'You look for the qualitatively different ways students see something. Variation matters more than frequency: a rare way of seeing counts as much as a common one.',
     help: HELPS.AFTER, unit: UNITS.ANSWER, called: 'categories of description', profile: 'phen',
     kinds: [
-      { id: 'marton', name: 'Marton', note: 'Categories of description and the outcome space that relates them (Marton 1981).',
+      { id: 'marton', name: 'Marton', does: 'Categories of description and the outcome space that relates them', cite: 'Marton 1981', note: 'Categories of description and the outcome space that relates them (Marton 1981).',
         steps: [['Your preconceptions', 'preconceptions'], ['Familiarisation', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Categories of description', 'categories'], ['Outcome space', 'outcomeSpace'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] },
-      { id: 'akerlind', name: 'Åkerlind', note: 'Same aim, with explicit steps for the whole transcript and for testing the categories against each other (Åkerlind 2005).',
+      { id: 'akerlind', name: 'Åkerlind', does: 'The same, with explicit steps to test the categories', cite: 'Åkerlind 2005', note: 'Same aim, with explicit steps for the whole transcript and for testing the categories against each other (Åkerlind 2005).',
         steps: [['Your preconceptions', 'preconceptions'], ['Whole transcripts first', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Draft categories', 'categories'], ['Test against every answer', 'negativeCases'], ['Outcome space', 'outcomeSpace'], ['Compare groups', 'compare'], ['Report', 'report']] },
     ],
   },
   {
-    id: 'dca', group: 'deductive', name: 'Directed content analysis', line: 'Code with a codebook made from theory or earlier work',
+    id: 'dca', group: 'deductive', name: 'Directed content analysis',
     about: 'You start with codes and their definitions, code the answers with them, and add a new code only for what fits none.',
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'dca',
     kinds: [
-      { id: 'hsiehShannon', name: 'Hsieh and Shannon', note: 'Codes come from theory; answers that fit no code are coded afterwards (Hsieh and Shannon 2005).',
+      { id: 'hsiehShannon', name: 'Hsieh and Shannon', does: 'Codes from theory; a new code only for what fits none', cite: 'Hsieh and Shannon 2005', note: 'Codes come from theory; answers that fit no code are coded afterwards (Hsieh and Shannon 2005).',
         steps: [['Codebook from theory', 'codeCards'], ['Code the answers', 'readCode'], ['Answers no code fits', 'noCodeFits'], ['Compare groups', 'compare'], ['Report', 'report']] },
-      { id: 'mayringDeductive', name: 'Mayring, deductive', note: 'Each category has a definition, an anchor example and a coding rule (deductive category application, Mayring 2014).',
+      { id: 'mayringDeductive', name: 'Mayring, deductive', does: 'Each code has a definition, an anchor example and a coding rule', cite: 'Mayring 2014, deductive', note: 'Each category has a definition, an anchor example and a coding rule (deductive category application, Mayring 2014).',
         steps: [['Coding agenda: definition, anchor example, coding rule', 'codeCards'], ['Trial coding and revision', 'readCode'], ['Categories', 'categories'], ['Counts per category', 'report']] },
     ],
   },
   {
-    id: 'quant', group: 'deductive', name: 'Quantitative content analysis', line: 'Count codes per group, check agreement',
+    id: 'quant', group: 'deductive', name: 'Quantitative content analysis',
     about: 'You code with a fixed codebook, two coders check agreement, and the result is counts and tables.',
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'codes', profile: 'quant',
     kinds: [
@@ -183,7 +183,7 @@ export const METHODS = Object.freeze([
     ],
   },
   {
-    id: 'sum', group: 'deductive', name: 'Summative content analysis', line: 'Count words first, then read how they are used',
+    id: 'sum', group: 'deductive', name: 'Summative content analysis',
     about: 'You start from chosen words, count them, and then read each use in context to find out what it means.',
     help: HELPS.WORDS, unit: UNITS.SENTENCE, called: 'codes', profile: 'sum',
     kinds: [
@@ -192,16 +192,16 @@ export const METHODS = Object.freeze([
     ],
   },
   {
-    id: 'hyb', group: 'combined', name: 'Hybrid inductive and deductive', line: 'A starting codebook, plus new codes from the data',
+    id: 'hyb', group: 'combined', name: 'Hybrid inductive and deductive',
     about: 'You begin with codes from theory or your research questions and add data-driven codes as you go.',
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'themes', profile: 'hyb',
     kinds: [
-      { id: 'fereday', name: 'Fereday and Muir-Cochrane', note: 'A template of codes from theory, combined with data-driven codes (Fereday and Muir-Cochrane 2006).',
+      { id: 'fereday', name: 'Fereday and Muir-Cochrane', cite: 'Fereday and Muir-Cochrane 2006', note: 'A template of codes from theory, combined with data-driven codes (Fereday and Muir-Cochrane 2006).',
         steps: [['Codebook from theory', 'codeCards'], ['Summarising the data', 'familiarisation'], ['Code, adding data-driven codes', 'readCode'], ['Connect codes', 'relate'], ['Themes', 'categories'], ['Check against the data', 'negativeCases'], ['Report', 'report']] },
     ],
   },
   {
-    id: 'fw', group: 'combined', name: 'Framework method', line: 'A matrix of people by themes, with summaries',
+    id: 'fw', group: 'combined', name: 'Framework method',
     about: 'You build a working framework (often from the questions of the study), index the answers with it, and chart a summary into a matrix of students by themes.',
     help: HELPS.WHILE, unit: UNITS.ANSWER, called: 'themes', profile: 'fw',
     kinds: [
@@ -210,7 +210,7 @@ export const METHODS = Object.freeze([
     ],
   },
   {
-    id: 'abd', group: 'combined', name: 'Abductive analysis', line: 'Bring theories, look for what surprises them',
+    id: 'abd', group: 'combined', name: 'Abductive analysis',
     about: 'You read with several theories in mind and pay most attention to answers that none of them explains well.',
     help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'abd',
     kinds: [
@@ -229,21 +229,31 @@ export const METHODS = Object.freeze([
 // steps and citations, and every saved project, are unchanged: a family
 // only groups them on the screen. An approach is a method, or one kind of
 // it; its starting point (inductive, deductive, combined) is the method's.
+// Design round 25 (round 10, problem 2): every choice says what it is for,
+// with the established name and its source under it. A family names what
+// you end with, an approach where your codes come from, a kind how you get
+// there (does, cite). These were the questions of “I’m not sure”, which is
+// gone: one way to choose.
 export const FAMILIES = Object.freeze([
-  { id: 'qca', name: 'Qualitative content analysis', line: 'Codes and categories: from the answers, from a codebook, or from chosen words',
-    about: 'Three approaches (Hsieh and Shannon 2005): categories from the answers (conventional), from a codebook made from theory (directed), or from counting chosen words and reading how they are used (summative).',
-    approaches: [{ method: 'qca', name: 'Conventional' }, { method: 'dca', name: 'Directed' }, { method: 'sum', name: 'Summative' }] },
-  { id: 'ta', name: 'Thematic analysis', line: 'Codes grouped into themes that tell a story',
-    about: 'You build themes from codes. The kinds differ in whether a codebook, codes from theory and agreement scores belong in the work at all.',
-    approaches: [{ method: 'ta', kind: 'reflexive', name: 'Reflexive' }, { method: 'ta', kind: 'codebook', name: 'Codebook (template)', term: 'combined' }, { method: 'ta', kind: 'reliability', name: 'Coding reliability', term: 'deductive' }, { method: 'hyb', name: 'Hybrid inductive and deductive' }] },
-  { id: 'gt', approaches: [{ method: 'gt' }] },
-  { id: 'phen', approaches: [{ method: 'phen' }] },
-  { id: 'fw', approaches: [{ method: 'fw' }] },
-  { id: 'quant', approaches: [{ method: 'quant' }] },
-  { id: 'abd', approaches: [{ method: 'abd' }] },
+  { id: 'qca', end: 'Categories that describe what is said',
+    approaches: [
+      { method: 'qca', name: 'Conventional', from: 'From reading the answers' },
+      { method: 'dca', name: 'Directed', from: 'From a codebook made from theory' },
+      { method: 'sum', name: 'Summative', from: 'From chosen words, counted first' }] },
+  { id: 'ta', end: 'Themes that tell a story about the data',
+    approaches: [
+      { method: 'ta', kind: 'reflexive', name: 'Reflexive', from: 'From your own reading; themes are built, not found' },
+      { method: 'ta', kind: 'codebook', name: 'Codebook (template)', term: 'combined', from: 'From a codebook you revise as you code' },
+      { method: 'ta', kind: 'reliability', name: 'Coding reliability', term: 'deductive', from: 'Defined first; two coders check agreement' },
+      { method: 'hyb', name: 'Hybrid inductive and deductive', from: 'From theory, plus new codes from the answers' }] },
+  { id: 'gt', end: 'An explanation of a process', hint: 'four kinds, one computational (Nelson)', approaches: [{ method: 'gt' }] },
+  { id: 'phen', end: 'The different ways people see something', approaches: [{ method: 'phen' }] },
+  { id: 'fw', end: 'A table of people by themes, with summaries', approaches: [{ method: 'fw' }] },
+  { id: 'quant', end: 'Counts and tables', approaches: [{ method: 'quant' }] },
+  { id: 'abd', end: 'New ideas from what a theory does not explain', approaches: [{ method: 'abd' }] },
 ].map((family) => {
   const first = METHODS.find((m) => m.id === family.approaches[0].method);
-  return { name: first.name, line: first.line, about: first.about, ...family };
+  return { name: first.name, about: first.about, ...family };
 }));
 
 export const familyOf = (methodId) => FAMILIES.find((f) => f.approaches.some((a) => a.method === methodId)) ?? null;

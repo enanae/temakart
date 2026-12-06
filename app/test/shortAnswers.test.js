@@ -221,7 +221,7 @@ test('first-session study: the coding list opens on the answer being coded, no r
 
 test('first-session study, causes 2 and 3: the cell check is folded, setup text said once, the phone header is one row', () => {
   const table = readFileSync(new URL('../src/ui/tableScreen.js', import.meta.url), 'utf8');
-  assert.match(table, /<details class="probeFold">/);
+  assert.doesNotMatch(table, /<details/, 'design round 25: the sheet itself is the check, open; no drawing, no fold');
   assert.match(table, /setupBar">[\s\S]*id="wrong"/, 'This is wrong sits in the setup bar');
   const deid = readFileSync(new URL('../src/ui/deidentifyStep.js', import.meta.url), 'utf8');
   assert.match(deid, /similar answers are found from the original words/, 'the privacy facts stay exactly true');
