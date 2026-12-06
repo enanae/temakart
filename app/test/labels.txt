@@ -461,7 +461,6 @@ Import these codes	baseline 2026-12-06
 Imported … on … from the REFI-QDA project	baseline 2026-12-06
 Imported a codebook with … from …	baseline 2026-12-06
 In clusters of similar answers	baseline 2026-12-06
-In clusters of similar answers (when ready)	baseline 2026-12-06
 In no … yet	baseline 2026-12-06
 In no category yet	baseline 2026-12-06
 In no theme yet	baseline 2026-12-06
