@@ -70,15 +70,19 @@ export function renderReviewTab(body, ws) {
 function itemHtml(ws, category, { id, codes }, k) {
   const i = ws.indexById.get(id);
   const others = ws.project.codes.names().filter((c) => !codes.some((k2) => sameName(k2, c)));
-  const code = codes[0];
+  // One Take off and Move per code, so an answer with two of the theme's codes can lose either.
+  const perCode = codes.map((code, j) => {
+    const key = `${k}${j ? `-${j}` : ''}`;
+    return `<button class="btn small away" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${key}">Take “${esc(code)}” off</button>
+      <label class="small groupLabel"><span>Move “${esc(code)}” to</span><select class="field small" data-move="${esc(id)}" data-code="${esc(code)}" data-focus="move-${key}">
+        <option value="">Choose a code…</option>${others.map((c) => `<option>${esc(c)}</option>`).join('')}</select></label>`;
+  });
   return `<li class="reviewItem" data-answer="${esc(id)}">
     <p class="small">${esc(ws.studentName(i))} · coded ${codes.map((c) => `“${esc(c)}”${ws.project.codes.onWhole(id, c) ? '' : ' (part of the answer, marked)'}`).join(', ')}</p>
     <p class="quote relateQuote">${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(category))}</p>
     <div class="nav">
       <button class="btn small" data-fits="${esc(id)}" data-focus="fits-${k}">Fits</button>
-      <button class="btn small away" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${k}">Take “${esc(code)}” off</button>
-      <label class="small groupLabel"><span>Move “${esc(code)}” to</span><select class="field small" data-move="${esc(id)}" data-code="${esc(code)}" data-focus="move-${k}">
-        <option value="">Choose a code…</option>${others.map((c) => `<option>${esc(c)}</option>`).join('')}</select></label>
+      ${perCode.join('\n    </div>\n    <div class="nav">')}
     </div></li>`;
 }
 
