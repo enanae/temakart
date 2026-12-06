@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'self'; object-src 'none'">
+<title>temakart: where your data goes</title>
+<link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
+<style>
+  @font-face { font-family: Figtree; src: url(fonts/figtree-400.woff2) format('woff2'); font-weight: 400; }
+  @font-face { font-family: Figtree; src: url(fonts/figtree-700.woff2) format('woff2'); font-weight: 700; }
+  body { font-family: Figtree, system-ui, sans-serif; color: #1d1d1f; background: #fff; max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; line-height: 1.55; font-size: 16px; }
+  h1 { font-size: 24px; margin: 0 0 .25rem; }
+  h2 { font-size: 18px; margin: 2rem 0 .5rem; }
+  p, li { margin: .4rem 0; }
+  .lede { font-size: 18px; }
+  .small { font-size: 14px; color: #4a4a4f; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: .5rem 0; }
+  th, td { text-align: left; vertical-align: top; border-bottom: 1px solid #d9d9de; padding: .45rem .5rem .45rem 0; }
+  th { font-weight: 700; }
+  .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: .5rem; align-items: center; margin: 1rem 0; font-size: 14px; }
+  .box { border: 2px solid #1d1d1f; border-radius: 12px; padding: .6rem .7rem; background: #fff; }
+  .box b { display: block; }
+  .arrow { font-size: 20px; text-align: center; }
+  .computer { border: 2px dashed #0a5c8a; border-radius: 16px; padding: .8rem; margin: 1rem 0; }
+  .computer > p { margin: 0 0 .25rem; font-weight: 700; color: #0a5c8a; }
+  .out { border: 2px solid #c8102e; border-radius: 12px; padding: .6rem .7rem; color: #c8102e; font-weight: 700; text-align: center; }
+  @media (max-width: 40rem) { .flow { grid-template-columns: 1fr; } .arrow { transform: rotate(90deg); } }
+</style>
+
+<h1>Where your data goes in temakart</h1>
+<p class="small">For students, supervisors and data protection officers. Written 6 December 2026 from measurements of the app. The last section says how to check it yourself.</p>
+
+<p class="lede">temakart runs in the web browser on your own computer. It reads your interview file there, keeps your work there, and sends nothing to anyone.</p>
+
+<div class="computer" role="img" aria-label="Everything happens on your computer: the interview file on your disk is read by the browser, the work is kept in the browser's storage, and exports are saved back to your disk. Nothing goes to the internet.">
+  <p>Your computer (or your TSD or Educloud desktop)</p>
+  <div class="flow">
+    <div class="box"><b>Interview file</b>on your disk; never changed</div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box"><b>temakart in the browser</b>reads the file in memory; the embedding model runs here too</div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box"><b>Browser storage</b>your work, and a copy of the file only if you ask</div>
+  </div>
+  <p class="small" style="font-weight:400;color:#1d1d1f">Exports, such as quotes, the codebook or a project for NVivo, are saved as files in your downloads on the same computer.</p>
+</div>
+<div class="out">Interview text, codes, memos and exports sent to the internet: none</div>
+
+<h2>What is kept, and where</h2>
+<table>
+  <tr><th scope="col">What</th><th scope="col">Where</th><th scope="col">Holds personal data?</th></tr>
+  <tr><td>Your work: codes, codebook entries, categories or themes, memos, which answers you have read, the audit trail, the words you replaced with placeholders</td><td>The browser's local storage on this computer</td><td>It can: memos, code names and replaced words may hold what students said or their names</td></tr>
+  <tr><td>A copy of the interview file</td><td>The browser's IndexedDB on this computer, only if you tick "Remember this file"</td><td>Yes</td></tr>
+  <tr><td>Remembered similar answers and maps (embeddings and layouts)</td><td>IndexedDB on this computer, only for remembered files</td><td>Yes: text can partly be rebuilt from embeddings</td></tr>
+  <tr><td>The embedding model</td><td>The browser's Cache Storage on this computer</td><td>No</td></tr>
+</table>
+<p>Everything stays until you delete it, also after the browser is closed. Another browser, browser profile or computer starts empty. The browser does not encrypt its storage: it is as safe as the computer's disk, so use a computer with full-disk encryption, as the universities require for red data.</p>
+
+<h2>What goes over the network</h2>
+<ul>
+  <li><b>Loading the app.</b> The browser fetches the app's own files: the page, its code, fonts and the embedding model (about 140 MB for the default model, once; it is then kept). From the website, these come from GitHub Pages, which, like any web host, sees your IP address and which of these files were fetched. In the offline copy they come from a folder on the same computer.</li>
+  <li><b>Checking for a newer version.</b> On the website, every 30 minutes and when you come back to the tab, the page fetches a small file, version.json, from its own website. Nothing is sent with it. The offline copy does not do this.</li>
+  <li><b>Nothing else.</b> No request carries any of your data. The page also tells the browser, in a Content Security Policy, to block any connection, image, form or frame to another website, so even a fault in the app could not send text elsewhere.</li>
+</ul>
+
+<h2>Deleting it</h2>
+<ul>
+  <li>On the start page, <b>Delete everything temakart keeps</b> empties all of the above, the models included. A single project can be removed from its card.</li>
+  <li>Clearing the browser's data for the temakart site does the same.</li>
+  <li>Exported files are ordinary files in your downloads: delete or move them as your data management plan says.</li>
+</ul>
+<p>Measured on 6 December 2026: after a session with a remembered file, the browser held 150 MB for temakart; after Delete everything it held 0 MB.</p>
+
+<h2>Where red data may be analysed</h2>
+<p>Red data, such as interviews where students can be identified, may only be processed where your university allows it. As of 6 December 2026:</p>
+<table>
+  <tr><th scope="col">University</th><th scope="col">Allowed for red research data</th><th scope="col">Not allowed</th></tr>
+  <tr><td>UiO</td><td>TSD; Educloud Research (not special categories); a UiO-owned, UiO-managed laptop with a fully encrypted disk</td><td>Private computers; Microsoft 365 for red research data</td></tr>
+  <tr><td>NTNU</td><td>TSD; HUNT Cloud; an NTNU-owned, NTNU-managed and encrypted computer</td><td>Private computers</td></tr>
+  <tr><td>UiB</td><td>SAFE; TSD; check UiB's storage guide for laptops</td><td>Check UiB's storage guide</td></tr>
+  <tr><td>UiT</td><td>TSD is recommended for sensitive material; UiT's services table decides per class</td><td>Private equipment for research data</td></tr>
+</table>
+<p class="small">Rules change; your own university's storage guide decides. Sources: UiO storage guide (uio.no/english/services/it/security/lsis/storage-guide.html), Educloud data classification, NTNU data storage guide (i.ntnu.no), UiB SAFE (uib.no/en/safe), UiT research data pages (uit.no/forskning/forskningsdata).</p>
+<p>For a secure environment with no internet, such as TSD, use the <b>offline copy</b>: one zip from the temakart releases on GitHub (github.com/enanae/temakart/releases) with the app, its models and a small start script (Python 3, listens on that computer only). It has not yet been tried inside TSD or Educloud. A project coded in temakart can also be exported for NVivo, ATLAS.ti or MAXQDA (REFI-QDA), for example to go on in NVivo inside TSD.</p>
+
+<h2>For a Sikt notification or a data protection officer</h2>
+<ul>
+  <li>temakart is not a data processor: no person or company other than the user receives the data. The rules for the computer or environment where it runs are what apply.</li>
+  <li>De-identification in temakart replaces names with placeholders in what you see and export. The original file keeps the real words, so the data is pseudonymised, not anonymised.</li>
+  <li>Exports are checked for words that may identify a student before they are saved; the check warns and never blocks.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<ul>
+  <li>The line at the top of every temakart page counts text sent out and other websites contacted, live, for this page and its background workers.</li>
+  <li>In the browser's developer tools (F12), the Network tab lists every request; none goes to another website and none carries your file.</li>
+  <li>With the offline copy, unplug the network or turn off Wi-Fi after the page has loaded: everything keeps working.</li>
+</ul>
+</html>

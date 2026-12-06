@@ -8,6 +8,8 @@ import { $ } from './dom.js';
 /* global __BUILD__ */
 const BUILD = typeof __BUILD__ === 'undefined' ? { id: 'dev', date: '' } : __BUILD__;
 export const BUILD_ID = BUILD.id;
+// The offline copy (scripts/offline-bundle.sh) never asks for a newer version.
+export const OFFLINE = Boolean(BUILD.offline);
 const CHECK_EVERY = 30 * 60 * 1000;
 
 async function liveVersion() {
@@ -27,7 +29,7 @@ export function mountVersion(container) {
       <button class="btn small go" id="reload">Reload to update</button>
     </span>`;
   $('#reload', container).onclick = () => location.reload();
-  if (BUILD.id === 'dev') return;
+  if (BUILD.id === 'dev' || OFFLINE) return;
 
   const update = $('#update', container);
   const check = async () => {
