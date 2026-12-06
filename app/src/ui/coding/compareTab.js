@@ -8,8 +8,6 @@ import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { groupStudents, countByGroup, SMALL_GROUP } from '../../core/groups.js';
 import { shownHtml } from '../shownText.js';
-import { mapOn } from '../../map/readingMap.js';
-import { renderGroupMaps } from '../../map/groupMaps.js';
 import { wordsView, wireWords, countsView, wireCounts } from './corpusViews.js';
 import { corpusToolOn } from '../../core/route.js';
 
@@ -130,9 +128,8 @@ function expectationBox(ws) {
 
 function viewSwitch(ws) {
   const view = ws.compareView ?? 'categories';
-  // Epic G3: the Map view comes with the Whole map tool.
-  const corpus = VIEWS.filter(([, , tool]) => !tool || corpusToolOn(ws.project, tool));
-  const views = mapOn(ws) ? [...corpus, ['map', 'Map']] : corpus;
+  // The Map view (one map per group, G3) was dropped after round 5 (G5).
+  const views = VIEWS.filter(([, , tool]) => !tool || corpusToolOn(ws.project, tool));
   return `<div class="seg cmpView" role="group" aria-label="Show">${views.map(([id, label]) => `<button class="${view === id ? 'on' : ''}" data-view="${id}" data-focus="view-${id}" aria-pressed="${view === id}">${label}</button>`).join('')}</div>`;
 }
 
@@ -141,17 +138,10 @@ function wireViews(body, ws) {
 }
 
 export function renderCompareTab(body, ws) {
+  if (ws.compareView === 'map') ws.compareView = 'categories'; // the Map view was dropped (round 5, G5)
   const intro = `<p class="small groupsNote"><b>Groups are shown from here on.</b> They stay hidden in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}.</p>`;
   if (!ws.hidden.length) {
     body.innerHTML = `${intro}<div class="empty"><p>This file has no group columns to compare. Choose them when you check the columns.</p></div>`;
-    return;
-  }
-  if (ws.compareView === 'map' && mapOn(ws)) {
-    const groups = groupStudents(ws.students(), ws.compareBy);
-    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws)}</div><div id="groupMapsBox"></div>`;
-    wireViews(body, ws);
-    for (const button of $$('[data-by]', body)) button.onclick = () => ws.compareOn(button.dataset.by.split('\n'), button.dataset.focus);
-    renderGroupMaps($('#groupMapsBox', body), ws, groups);
     return;
   }
   if (ws.compareView === 'counts' && corpusToolOn(ws.project, 'wordCounts')) {

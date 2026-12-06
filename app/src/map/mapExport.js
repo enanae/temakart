@@ -1,22 +1,15 @@
-// Epic D with G: the whole map as a picture for the report. Two views
-// can be saved, as in the app: A, one map of all answers coloured by
-// category; B, one small map per group. Which view stays is decided after
-// user test round 4; to drop one, take its line out of MAP_EXPORT_VIEWS.
+// Epic D with G: the whole map as a picture for the report: one map of all
+// answers, coloured by category. One small map per group (view B) was
+// dropped after user test round 5 (G5): 1 of 19 users chose it, and
+// "Categories by group" and keyness show group differences better.
 // The picture is drawn in this browser; its legend and caption say in
 // words what the dots can and cannot show.
 import { cssVar } from '../ui/dom.js';
 import { placeDots, drawDots } from './mapCanvas.js';
 import { answerMapRequest } from './wholeMap.js';
-import { groupStudents } from '../core/groups.js';
-import { groupKeyOf } from '../core/exportCheck.js';
 
-export const MAP_EXPORT_VIEWS = Object.freeze([
-  { id: 'whole', name: 'One map, coloured by category' }, // view A
-  { id: 'groups', name: 'One map per group' }, // view B
-]);
 
 const SIZE = 1400;
-const SMALL = 640;
 const PAD = 40;
 const LINE = 30;
 const FONT = '22px Figtree, system-ui, sans-serif';
@@ -58,7 +51,7 @@ function writeLines(g, lines, x, y, font = FONT) {
   return y + lines.length * LINE;
 }
 
-const captionOf = ({ modelId, kept, view }) => `Each dot is one answer, placed by the embedding model ${modelId} with UMAP (15 neighbours, minimum distance 0.1, seed 42). Dots close together were read as similar in meaning.${kept === null ? '' : ` The map keeps ${Math.round(kept * 100)}% of each answer's 5 closest answers from other students among its 5 closest dots.`} Gaps, and how big a clump looks, mean little${view === 'groups' ? '; counts belong in a table, not here' : ''}.`;
+const captionOf = ({ modelId, kept }) => `Each dot is one answer, placed by the embedding model ${modelId} with UMAP (15 neighbours, minimum distance 0.1, seed 42). Dots close together were read as similar in meaning.${kept === null ? '' : ` The map keeps ${Math.round(kept * 100)}% of each answer's 5 closest answers from other students among its 5 closest dots.`} Gaps, and how big a clump looks, mean little.`;
 
 // The whole map, coloured by the first category of each answer's codes.
 // legend: [{ name, colour }] with the names as shown (placeholders in).
@@ -82,26 +75,11 @@ function drawWhole(g, { positions, categoryOf, legend }) {
 }
 
 // One small map per group: the group's answers dark, the rest faint.
-function drawGroups(g, { positions, groups, groupOfAnswer }) {
-  const columns = Math.min(groups.length, 2);
-  groups.forEach((group, k) => {
-    const x = (k % columns) * (SMALL + PAD);
-    const y = Math.floor(k / columns) * (SMALL + LINE * 2);
-    writeLines(g, [`${group.label} (${group.students.length} students)`], x + PAD, y + LINE, BOLD);
-    g.save();
-    g.translate(x, y + LINE * 1.5);
-    const dots = placeDots(positions, SMALL, SMALL, PAD / 2);
-    drawDots(g, dots, (i) => ({ kind: groupOfAnswer[i] === k ? 'read' : 'faint' }), { radius: 2.2 });
-    g.restore();
-  });
-  return Math.ceil(groups.length / columns) * (SMALL + LINE * 2) + LINE;
-}
-
 const pngBytes = (canvas) => Uint8Array.from(atob(canvas.toDataURL('image/png').split(',')[1]), (c) => c.charCodeAt(0));
 
-// Draws the chosen view and returns the PNG and the texts it holds.
+// Draws the map and returns the PNG and the texts it holds.
 // context: from the Report step; layout: { positions, kept }.
-export function mapPicture(ws, context, layout, view) {
+export function mapPicture(ws, context, layout) {
   const { project } = ws;
   const own = (text) => project.deid.shown(text, null);
   const texts = [];
@@ -114,25 +92,15 @@ export function mapPicture(ws, context, layout, view) {
     g.fillRect(0, 0, canvas.width, canvas.height);
     const y = paint();
     g.font = FONT;
-    writeLines(g, wrap(g, captionOf({ modelId: context.draftFacts.modelId, kept: layout.kept, view }), SIZE - PAD * 2), PAD, y + LINE);
+    writeLines(g, wrap(g, captionOf({ modelId: context.draftFacts.modelId, kept: layout.kept }), SIZE - PAD * 2), PAD, y + LINE);
   };
-  if (view === 'whole') {
-    const categories = project.categories.categories;
-    const legend = categories.map((c) => ({ name: own(c.name), colour: c.colour }));
-    legend.forEach((l) => texts.push({ text: l.name, where: 'category name' }));
-    const categoryOf = context.answers.map((a) => {
-      const first = project.codes.codesOf(a.id).map((code) => project.categories.categoryOf(code)).find(Boolean);
-      return first ? categories.indexOf(first) : null;
-    });
-    draw(SIZE + LINE * (legend.length + 6), () => drawWhole(g, { positions: layout.positions, categoryOf, legend }));
-  } else {
-    const people = [...new Map(context.answers.map((a) => [a.personId, a])).values()];
-    const all = groupStudents(people.map((a) => ({ id: a.personId, groups: a.background ?? {} })), context.groupNames);
-    const groups = all.filter((gr) => !context.leaveOut?.has(groupKeyOf(people.find((p) => p.personId === gr.students[0]).background, context.groupNames)));
-    const index = new Map(groups.flatMap((gr, k) => gr.students.map((id) => [id, k])));
-    const groupOfAnswer = context.answers.map((a) => index.get(a.personId) ?? -1);
-    const rows = Math.ceil(groups.length / 2);
-    draw(rows * (SMALL + LINE * 2) + LINE * 6, () => drawGroups(g, { positions: layout.positions, groups, groupOfAnswer }));
-  }
+  const categories = project.categories.categories;
+  const legend = categories.map((c) => ({ name: own(c.name), colour: c.colour }));
+  legend.forEach((l) => texts.push({ text: l.name, where: 'category name' }));
+  const categoryOf = context.answers.map((a) => {
+    const first = project.codes.codesOf(a.id).map((code) => project.categories.categoryOf(code)).find(Boolean);
+    return first ? categories.indexOf(first) : null;
+  });
+  draw(SIZE + LINE * (legend.length + 6), () => drawWhole(g, { positions: layout.positions, categoryOf, legend }));
   return { bytes: pngBytes(canvas), texts };
 }
