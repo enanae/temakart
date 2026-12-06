@@ -14,11 +14,12 @@ import { methodLabel } from './methodScreen.js';
 // of the panel (epic B4).
 const DATA_PROTECTION = ['deidentify'];
 
-function switchHtml({ id, name, note, on, reason }) {
+function switchHtml({ id, name, note, on, where, reason }) {
+  const place = where ? `<span class="small where">${esc(where)}</span>` : '';
   const why = reason ? `<span class="small why">${on ? 'The method’s authors leave this out' : 'Left out at the start'}: ${esc(reason)}</span>` : '';
   return `<li><button class="toolSwitch" role="switch" aria-checked="${on}" data-tool-switch="${id}" data-focus="switch-${id}" aria-describedby="note-${id}">
       <span class="track" aria-hidden="true"><span class="knob"></span></span><b>${esc(name)}</b></button>
-    <span class="small" id="note-${id}">${esc(note ?? '')}</span>${why}</li>`;
+    <span class="small" id="note-${id}">${esc(note ?? '')}</span>${place}${why}</li>`;
 }
 
 // Epic B2: marks on words not yet decided, while reading. Off by default,
@@ -54,7 +55,7 @@ export function methodPanelHtml(project, adding) {
     <ul class="toolSwitches">${switches.filter(({ id }) => DATA_PROTECTION.includes(id)).map(switchHtml).join('')}</ul>
     <ul class="toolSwitches">${marksSwitchHtml(project.deid.showToCheck)}</ul>
     <p class="small">Switching De-identify off only hides the step. Your decisions on words stay.</p>
-    <h3>Tools <span class="small">· switched-on tools are in your route</span></h3>
+    <h3>Tools <span class="small">· each switched-on tool says where it is</span></h3>
     <ul class="toolSwitches">${switches.filter(({ id }) => !DATA_PROTECTION.includes(id)).map(switchHtml).join('')}</ul>
     <p class="small">Switching a tool off never deletes what you made with it. Every change is written in the audit trail.</p>
     ${computerToolsHtml()}`;

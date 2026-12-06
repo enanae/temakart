@@ -53,7 +53,7 @@ function looseBox(ws) {
       <p class="formError" id="categoryError" role="alert">${full ? `Six ${groupWords(ws.project.method).many} at most, one per highlighter colour.` : ''}</p>
     </form>
     <div class="moveSlot">${moveLine(ws, null)}</div>
-    <div class="codes">${loose.map((code) => codeItem(ws, code)).join('') || `<span class="small">None. Every code is in a ${groupWords(ws.project.method).one}.</span>`}</div>
+    <div class="codes">${loose.map((code) => codeItem(ws, code)).join('') || (ws.project.codes.names().length ? `<span class="small">None. Every code is in a ${g.one}.</span>` : `<span class="small">No codes yet. Codes you give answers while coding show up here.</span>`)}</div>
   </div>`;
 }
 
@@ -164,12 +164,21 @@ function map(ws) {
     ${pairList(ws)}`;
 }
 
+// Each view says what it is for; the board groups, the names view defines
+// (round 5, S7: "Codes to themes, group your codes" sat over the names view).
+function toolTitle(ws, view) {
+  const g = groupWords(ws.project.method);
+  if (view === 'define') return `<h2 class="toolHead">${g.Many}: names and definitions</h2>`;
+  if (view === 'map') return `<h2 class="toolHead">${g.Many} on a map</h2>`;
+  return `<h2 class="toolHead">Codes to ${g.many}</h2><span class="small">Group your codes. ${g.Many} count students, not answers.</span>`;
+}
+
 export function renderCategoriesTab(body, ws) {
   const views = viewsOf(ws);
   const view = views.includes(ws.categoryView) ? ws.categoryView : 'board';
   const show = { board, map, define }[view];
   body.innerHTML = `<div class="cmpTop">
-      <div><h2 class="toolHead">Codes to ${groupWords(ws.project.method).many}</h2><span class="small">Group your codes. ${groupWords(ws.project.method).Many} count students, not answers.</span></div>
+      <div>${toolTitle(ws, view)}</div>
       <div class="seg" role="group" aria-label="View">
         ${views.map((v) => `<button class="${view === v ? 'on' : ''}" data-view="${v}" data-focus="view-${v}" aria-pressed="${view === v}">${VIEW_NAMES[v]}</button>`).join('')}
       </div>

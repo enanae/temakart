@@ -191,11 +191,30 @@ export function loopOf(project) {
 
 // The switches of the Method panel: every built tool that has a place in
 // the app, with its note and, when the method leaves it out, the reason.
+// Pages that are not a step in every method still have a place.
+const ELSEWHERE = {
+  preconceptions: (steps) => (steps.some((s) => s.tool === 'compare' && s.number)
+    ? 'On the method screen, and beside your results in Compare groups'
+    : 'On the method screen (Project, then Method, then Change method)'),
+  memos: () => 'In the Project menu, and on each code, category and answer',
+};
+
+// where: where a switched-on tool shows, so the panel never promises a
+// step that is not there: "Step 3, Open coding", or "Inside Compare
+// groups" for a tool that lives within another step.
 export function toolSwitches(project) {
   const preset = presetFor(project.method.id, project.method.kind);
-  return TOOLS.filter(({ id }) => homeOf(id)).map(({ id, name, note }) => ({
-    id, name, note, on: toolOn(project, id), reason: preset.tools[id].state === TOOL_STATE.OFF ? preset.tools[id].reason : null,
-  }));
+  const steps = routeOf(project);
+  const whereOf = (id) => {
+    const step = steps.find((s) => s.tool === id && s.number);
+    if (step) return `Step ${step.number}, ${step.label}`;
+    const within = homeOf(id)?.within;
+    return within ? `Inside ${within}` : ELSEWHERE[id]?.(steps) ?? null;
+  };
+  return TOOLS.filter(({ id }) => homeOf(id)).map(({ id, name, note }) => {
+    const on = toolOn(project, id);
+    return { id, name: project.method.called === 'codes' ? name : inOwnWords(name, 'categories', project.method.called), note: purposeOf(id, project.method) || note, on, where: on ? whereOf(id) : null, reason: preset.tools[id].state === TOOL_STATE.OFF ? preset.tools[id].reason : null };
+  });
 }
 
 // The step to show for a saved place: a step number within the route, or
