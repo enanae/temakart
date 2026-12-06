@@ -1129,3 +1129,10 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .famCluster h4{margin:0 0 2px}
 .famCluster > .small{margin:0 0 4px}
 .famCluster > .btn{margin-top:8px}
+/* First-session study: the cell check is folded; the drawing and the preview say the same. */
+.probeFold > summary{cursor:pointer;font-weight:600;margin:16px 0 8px}
+@media (max-width:600px){
+  .stepOf{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* the row of steps at the bottom numbers the step */
+  .stepTitle{flex:1 1 0}
+  .stepMoves{flex-wrap:nowrap}
+}

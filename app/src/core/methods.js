@@ -247,7 +247,7 @@ export const METHODS = Object.freeze([
 // it; its starting point (inductive, deductive, combined) is the method's.
 export const FAMILIES = Object.freeze([
   { id: 'qca', name: 'Qualitative content analysis', line: 'Codes and categories: from the answers, from a codebook, or from chosen words',
-    about: 'Hsieh and Shannon (2005) describe three approaches. Conventional: the categories come from the answers. Directed: you start from a codebook made from theory. Summative: you count chosen words, then read how they are used.',
+    about: 'Three approaches (Hsieh and Shannon 2005): categories from the answers (conventional), from a codebook made from theory (directed), or from counting chosen words and reading how they are used (summative).',
     approaches: [{ method: 'qca', name: 'Conventional' }, { method: 'dca', name: 'Directed' }, { method: 'sum', name: 'Summative' }] },
   { id: 'ta', name: 'Thematic analysis', line: 'Codes grouped into themes that tell a story',
     about: 'You build themes from codes. The kinds differ in whether a codebook, codes from theory and agreement scores belong in the work at all.',

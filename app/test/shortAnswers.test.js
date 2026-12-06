@@ -217,3 +217,12 @@ test('first-session study: the coding list opens on the answer being coded, no r
   assert.match(src, /<div class="listHead">/, 'the question choice sits in the list heading, not a row of its own');
   assert.match(src, /<div\$\{coded \? '' : ' hidden'\}>/, 'no empty codes block before the first code');
 });
+
+test('first-session study, causes 2 and 3: the cell check is folded, setup text said once, the phone header is one row', () => {
+  const table = readFileSync(new URL('../src/ui/tableScreen.js', import.meta.url), 'utf8');
+  assert.match(table, /<details class="probeFold">/);
+  assert.match(table, /setupBar">[\s\S]*id="wrong"/, 'This is wrong sits in the setup bar');
+  const deid = readFileSync(new URL('../src/ui/deidentifyStep.js', import.meta.url), 'utf8');
+  assert.match(deid, /similar answers are found from the original words/, 'the privacy facts stay exactly true');
+  assert.match(readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8'), /\.stepOf\{position:absolute;width:1px/);
+});
