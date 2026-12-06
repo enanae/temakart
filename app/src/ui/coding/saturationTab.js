@@ -21,7 +21,7 @@ const PAD = { left: 34, right: 8, top: 18, bottom: 34 };
 const range = (s) => `${s.from}–${s.to}`;
 
 function sizeSwitch(step) {
-  return `<div class="seg" role="group" aria-label="Answers per bar">${STEP_SIZES.map((n) => `<button class="${n === step ? 'on' : ''}" data-size="${n}" data-focus="size-${n}" aria-pressed="${n === step}">${n}</button>`).join('')}</div>`;
+  return `<div class="seg" role="group" data-arrows aria-label="Answers per bar">${STEP_SIZES.map((n) => `<button class="${n === step ? 'on' : ''}" data-size="${n}" data-focus="size-${n}" aria-pressed="${n === step}">${n}</button>`).join('')}</div>`;
 }
 
 // Bars, one per step, with the count over each. Drawn in a fixed

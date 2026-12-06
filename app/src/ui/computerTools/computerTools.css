@@ -5,7 +5,7 @@
 .computerTools h1:focus{outline:none}
 .computerTools .lede{margin:0}
 .ctPart{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:20px 24px;display:grid;gap:14px}
-.ctPart h2{font-size:22px}
+.ctPart h2{font-size:var(--t-title2)}
 .ctPart p{margin:0}
 .ctField{border:0;margin:0;padding:0;display:grid;gap:8px}
 .ctField legend{font-weight:700;padding:0;margin-bottom:8px}
@@ -17,9 +17,9 @@
 .ctModel input{flex:none;width:18px;height:18px;margin-top:3px;accent-color:var(--ink)}
 .ctModel.off{cursor:default;color:var(--soft)}
 .ctModelText{display:grid;gap:3px}
-.ctTag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--ink);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.ctTag{display:inline-block;font-size:var(--t-foot);font-weight:600;border:1px solid var(--ink);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
 .ctTag.plain{border-color:var(--line);color:var(--soft);font-weight:400}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--t-foot)}
 .small.warn,.fit.warn{color:var(--alert)}
 .ctSeed{width:12em}
 .modelLines{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -30,7 +30,7 @@
 .ctChoice>span{display:grid;gap:1px}
 .ctK{width:6em}
 .ctStable{font-weight:600}
-.ctTable{border-collapse:collapse;width:100%;font-size:14px}
+.ctTable{border-collapse:collapse;width:100%;font-size:var(--t-sub)}
 .ctTable caption{text-align:left;color:var(--soft);padding-bottom:6px}
 .ctTable th,.ctTable td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 .ctTable tbody th{font-weight:600;white-space:nowrap;border-left:2px dashed var(--pencil)}
@@ -41,7 +41,7 @@
 .ctModelShort{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 @media (pointer:coarse){.ctPick{min-height:44px}}
 .ctRuns{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.ctRuns li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.ctRuns li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:var(--t-sub)}
 .ctDecide{border:1.5px dashed var(--pencil);border-radius:var(--r);background:var(--paper);padding:16px;display:grid;gap:10px}
 .ctDecide h3{margin:0}
 .ctSuggestions{margin:0;padding:0 0 0 22px;display:grid;gap:10px}
@@ -49,4 +49,4 @@
 .ctSuggestion .t{white-space:pre-line}
 .ctSuggestion.done .t{color:var(--soft)}
 .cardOrigin{margin:0;border-left:2px dashed var(--pencil);padding-left:8px}
-@media (max-width:600px){.ctPart{padding:16px 14px}.ctPart h2{font-size:20px}}
+@media (max-width:600px){.ctPart{padding:16px 14px}.ctPart h2{font-size:var(--t-title2)}}

@@ -157,7 +157,7 @@ export function wordsView(ws, groups) {
   const words = typicalWords(shownTexts(ws), (id) => groupOf.get(id), target.key, { minStudents: min }).words.filter((w) => !out.has(w.word));
   const paneKey = `keywords:${target.key}`;
   const chosen = paneWord(paneKey);
-  const picker = `<div class="seg keyGroups" role="group" aria-label="Group">${groups.map((g) => `<button class="${g === target ? 'on' : ''}" data-key-group="${esc(g.key)}" data-focus="kg-${esc(g.key)}" aria-pressed="${g === target}">${esc(g.label)}</button>`).join('')}</div>`;
+  const picker = `<div class="seg keyGroups" role="group" data-arrows aria-label="Group">${groups.map((g) => `<button class="${g === target ? 'on' : ''}" data-key-group="${esc(g.key)}" data-focus="kg-${esc(g.key)}" aria-pressed="${g === target}">${esc(g.label)}</button>`).join('')}</div>`;
   const small = target.students.length < SMALL_GROUP
     ? `<p class="small few">${esc(target.label)} has ${plural(target.students.length, 'student')}, under ${SMALL_GROUP}, so its keywords say little on their own.</p>` : '';
   const rows = words.slice(0, SHOWN_WORDS).map((w) => `<tr><th scope="row">${wordButton(ws, w.word, esc(w.word), chosen)}</th>

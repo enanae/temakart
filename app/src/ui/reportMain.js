@@ -20,7 +20,7 @@ export function matrixHtml(ws, context) {
   }
   const at = Math.min(ws.reportSheet ?? 0, tables.length - 1);
   const table = tables[at];
-  const sheets = tables.length > 1 ? `<div class="seg sheetSwitch" role="group" aria-label="Sheet">${tables.map((t, i) => `<button class="${i === at ? 'on' : ''}" data-sheet="${i}" data-focus="sheet-${i}" aria-pressed="${i === at}">${esc(t.name)}</button>`).join('')}</div>` : '';
+  const sheets = tables.length > 1 ? `<div class="seg sheetSwitch" role="group" data-arrows aria-label="Sheet">${tables.map((t, i) => `<button class="${i === at ? 'on' : ''}" data-sheet="${i}" data-focus="sheet-${i}" aria-pressed="${i === at}">${esc(t.name)}</button>`).join('')}</div>` : '';
   const head = ['<span class="srOnly">Student</span>', ...context.groupNames.map(esc), ...table.codes.map(esc)].map((h) => `<th scope="col">${h}</th>`).join('');
   const rows = table.rows.map((r) => `<tr><th scope="row">${esc(r.student)}</th>${r.groups.map((g) => `<td>${esc(g)}</td>`).join('')}${r.cells.map((c) => (c === CELL.NOT_CHARTED ? `<td class="small notCharted">${esc(c)}</td>` : `<td>${esc(c) || '<span class="srOnly">not indexed</span>'}</td>`)).join('')}</tr>`).join('');
   const charted = table.rows.reduce((n, r) => n + r.cells.filter((c) => c && c !== CELL.NOT_CHARTED).length, 0);
