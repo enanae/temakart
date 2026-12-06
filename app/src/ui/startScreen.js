@@ -15,22 +15,27 @@ export function renderStartScreen(container, { onFile, models, onChooseModel }, 
   const saved = savedWork();
   const testSaved = saved.some((s) => s.fileName === TEST_NAME);
   const tableSaved = saved.some((s) => s.fileName === TABLE_NAME);
+  // Round 5, S13: what the app does comes first; work kept from an earlier
+  // visit next, so it can be opened again; the note on what this browser
+  // keeps comes after the ways to start when there is nothing kept yet.
+  const kept = keptHtml(saved, { confirming, confirmingAll });
   container.innerHTML = `<section class="start">
     <h1>Read your interviews by meaning</h1>
+    <p class="lede">Load a spreadsheet with one answer per row, or a survey table laid out for people to read. You code the answers with the method you choose, and can see the most similar answers from other people beside each one.</p>
     <p class="small" id="removed" role="status">${removed ? `Removed ${removed} from this browser.` : ''}</p>
-    ${keptHtml(saved, { confirming, confirmingAll })}
-    <p class="lede">Load a spreadsheet with one answer per row, or a survey table laid out for people to read. Each answer is shown with the most similar answers from other people beside it, so you can name themes and fill them with answers you have confirmed.</p>
+    ${saved.length ? kept : ''}
     <label class="drop" id="drop">
       <input type="file" id="fileInput" accept=".xlsx,.xls,.ods,.csv">
-      <b>Choose a file</b> or drop it here
+      <span class="btn go dropBtn">Choose a file</span><span>or drop it here</span>
       <span class="small">Excel, OpenDocument or CSV. The file is read on this computer and never uploaded.</span>
     </label>
     <div class="or"><span>or</span></div>
     <div class="nav">
-      <button class="btn go" id="tryTest">${testSaved ? 'Carry on with the made-up interviews' : 'Try it with 200 made-up student interviews'}</button>
-      <button class="btn go" id="tryTable">${tableSaved ? 'Carry on with the made-up survey table' : 'Try it with a made-up survey table'}</button>
+      <button class="btn" id="tryTest">${testSaved ? 'Carry on with the made-up interviews' : 'Try it with 200 made-up student interviews'}</button>
+      <button class="btn" id="tryTable">${tableSaved ? 'Carry on with the made-up survey table' : 'Try it with a made-up survey table'}</button>
     </div>
     <p class="small" id="startError" role="alert"></p>
+    ${saved.length ? '' : kept}
     ${modelChoiceHtml()}
   </section>`;
 
