@@ -226,3 +226,10 @@ test('first-session study, causes 2 and 3: the cell check is folded, setup text 
   assert.match(deid, /similar answers are found from the original words/, 'the privacy facts stay exactly true');
   assert.match(readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8'), /\.stepOf\{position:absolute;width:1px/);
 });
+
+test('design round 21: with categories, the most used codes are grouped under their categories beside the answer (no second list)', () => {
+  const src = readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
+  assert.match(src, /const top = counts\.slice\(0, CODES_BESIDE\);/, 'still the 12 most used');
+  assert.match(src, /<ul class="mineGroups">/);
+  assert.match(src, /mineOthers">Also: /, 'categories with none of them are named');
+});

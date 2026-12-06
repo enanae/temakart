@@ -1136,3 +1136,9 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
   .stepTitle{flex:1 1 0}
   .stepMoves{flex-wrap:nowrap}
 }
+/* Design round 21: the most used codes under the category each is in. */
+.mineGroups{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mineGroups > li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.mineGroup{padding-left:8px;border-left:4px solid var(--c,var(--line));font-weight:600;color:var(--ink)}
+.mineGroups .mine{display:inline-flex;flex-wrap:wrap}
+.mineOthers{margin:6px 0 0}
