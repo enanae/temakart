@@ -727,6 +727,11 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .draftText{min-height:320px;padding:10px 12px;line-height:1.5;resize:vertical;width:100%;box-sizing:border-box;font-family:inherit}
 /* Epic D and B3: other exports, each checked before it is saved. */
 .reportExports h3{margin:0}.reportExports p{margin:0}
+.reportFold>summary{cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none;min-height:44px}.reportFold>summary::-webkit-details-marker{display:none}
+.reportFold>summary::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform .15s}
+.reportFold[open]>summary::before{transform:rotate(90deg)}
+.reportFold[open]>summary{margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){.reportFold>summary::before{transition:none}}
 .exportList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .exportItem{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
 .exportCheck{grid-column:1/-1;display:grid;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--paper)}
