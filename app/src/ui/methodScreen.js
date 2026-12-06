@@ -13,6 +13,7 @@ import {
 } from '../core/methods.js';
 import { routeOf, builtCount, homeOf } from '../core/route.js';
 
+const lowerFirst = (text) => text.charAt(0).toLocaleLowerCase() + text.slice(1);
 const UNIT_PLURALS = { paragraph: 'paragraphs', sentence: 'sentences' };
 
 const methodButton = ({ id, name, line }, picked) => `<button class="mth${picked === id ? ' on' : ''}" data-method="${id}" data-focus="method-${id}" aria-pressed="${picked === id}">
@@ -23,8 +24,11 @@ function listHtml(picked) {
       <h2>${esc(group.title)} <span class="small">· ${esc(group.term)}</span></h2>
       ${METHODS.filter((m) => m.group === group.id).map((m) => methodButton(m, picked)).join('')}
     </div>`).join('');
-  return `${groups}<div class="mthOther">
-      ${methodButton({ id: 'unsure', name: 'I’m not sure', line: 'Answer three questions' }, picked)}
+  // Design round 10: “I’m not sure” comes first, for people who do not
+  // know their method’s name yet (choice overload is worst when
+  // preferences are unclear, Chernev et al. 2015).
+  return `<div class="mthOther mthUnsure">${methodButton({ id: 'unsure', name: 'I’m not sure', line: 'Answer three questions' }, picked)}</div>
+    ${groups}<div class="mthOther">
       ${methodButton({ id: OWN.id, name: 'I’ll choose the tools myself', line: 'For a method not listed here' }, picked)}
     </div>`;
 }
@@ -44,6 +48,9 @@ export function routeFor(state) {
   const method = { id: state.method, kind: state.kind, called: state.called, tools: state.tools ?? {}, added: [] };
   return routeOf({ method, help: state.help });
 }
+
+// True when the method's route has a step for writing preconceptions.
+export const hasPreconceptionsStep = (state) => routeFor(state).some((s) => s.tool === 'preconceptions' && s.number);
 
 // Why a step the method does not name is in its route.
 const WHY = { deidentify: 'always first', similar: 'the computer helps while you read' };
@@ -86,15 +93,14 @@ function choicesHtml(name, options, value) {
     ${options.map(([id, label]) => `<label class="toggle"><input type="radio" name="${name}" value="${esc(id)}" data-focus="${name}-${esc(id)}"${id === value ? ' checked' : ''}> ${esc(label)}</label>`).join('')}</fieldset>`;
 }
 
-function settingHtml({ id, label, value, note = '', options = null }, open) {
-  const change = options ? `<button class="btn small show" data-setting="${id}" data-focus="setting-${id}" aria-expanded="${open === id}">Change</button>` : '';
-  return `<div class="setting"><span class="small">${esc(label)}</span><b>${esc(value)}</b>${note ? `<span class="small">${esc(note)}</span>` : ''}
-    ${change}${options && open === id ? choicesHtml(id, options, options.find(([, l]) => l === value)?.[0]) : ''}</div>`;
+// Inside the opened details every choice shows at once (one Change for all).
+function settingHtml({ id, label, value, note = '', options = null }) {
+  const choices = options ? choicesHtml(id, options, options.find(([, l]) => l === value)?.[0]) : `<b>${esc(value)}</b>`;
+  return `<div class="setting"><span class="small">${esc(label)}</span>${choices}${note ? `<span class="small">${esc(note)}</span>` : ''}</div>`;
 }
 
 function settingsHtml(state, method, codesBrought) {
   const helpNotes = [];
-  if (state.methodHelp === HELPS.WORDS) helpNotes.push('Your method starts from words. Word tools come in a later update, so you start by reading and coding.');
   if (codesBrought && state.help === HELPS.WHILE) helpNotes.push(`Your ${codesBrought === 1 ? 'code' : `${codesBrought} codes`} from the file are shown on each answer, but can only be changed with “${HELP_NAMES.after}”.`);
   const how = 'To code part of an answer, click a sentence or select words; the field under the answer codes the whole answer. Counts are per answer and per student.';
   const called = partName(method.id, state.kind) ?? (method.unit === CODING_UNIT ? null : UNIT_PLURALS[method.unit]);
@@ -104,7 +110,7 @@ function settingsHtml(state, method, codesBrought) {
     { id: 'unit', label: 'Coding unit', value: CODING_UNIT_NAME, note: unitNote },
     { id: 'called', label: 'Groups of codes are called', value: state.called, options: CALLED.map((c) => [c, c]) },
   ];
-  return `<div class="settings">${settings.map((s) => settingHtml(s, state.open)).join('')}</div>`;
+  return `<div class="settings">${settings.map((s) => settingHtml(s)).join('')}</div>`;
 }
 
 function leftOutHtml(preset) {
@@ -120,8 +126,25 @@ function detailHtml(state, codesBrought) {
   const kind = kindOf(method, state.kind);
   const preset = presetFor(method.id, kind.id);
   const note = state.note ? `<p class="notice" role="status">${esc(state.note)}</p>` : '';
+  const details = state.details
+    ? `<div id="mthDetails">${kindsHtml(method, kind)}${settingsHtml(state, method, codesBrought)}${leftOutHtml(preset)}</div>`
+    : '';
   return `${note}<h2>${esc(method.name)}</h2><p>${esc(method.about)}</p>
-    ${kindsHtml(method, kind)}${ownToolsHtml(state)}${stepsHtml(state, kind)}${settingsHtml(state, method, codesBrought)}${leftOutHtml(preset)}`;
+    ${setupLineHtml(state, method, kind)}${details}${ownToolsHtml(state)}${stepsHtml(state, kind)}`;
+}
+
+// Design round 10 (cause K1): picking a method already settles its kind,
+// when the computer helps and what groups of codes are called. They show
+// as one line, set by the method, with one Change that opens them all.
+function setupLineHtml(state, method, kind) {
+  const parts = [
+    method.kinds.length > 1 ? kind.name : null,
+    `computer helps ${lowerFirst(HELP_NAMES[state.help])}`,
+    `groups of codes are called ${state.called}`,
+  ].filter(Boolean);
+  const line = parts.join(' · ');
+  return `<div class="mthPart setupLine"><p><span class="small">Settings:</span> ${esc(line.charAt(0).toLocaleUpperCase() + line.slice(1))}</p>
+    <button class="btn small" id="changeDetails" data-focus="changeDetails" aria-expanded="${Boolean(state.details)}">${state.details ? 'Done' : 'Change'}</button></div>`;
 }
 
 // The method's own settings, for a newly picked method or kind. note: a
@@ -129,7 +152,7 @@ function detailHtml(state, codesBrought) {
 export function presetState(methodId, kindId, note = null) {
   const preset = presetFor(methodId, kindId);
   const tools = methodId === OWN.id ? ownTools() : {};
-  return { method: methodId, kind: preset.kind, methodHelp: preset.help, help: helpBuilt(preset.help), called: preset.called, tools, note, open: null };
+  return { method: methodId, kind: preset.kind, methodHelp: preset.help, help: helpBuilt(preset.help), called: preset.called, tools, note, details: false };
 }
 
 // Where the screen starts: the project's method when it is changed later,
@@ -177,11 +200,7 @@ export function renderMethodScreen(container, options) {
       <nav class="mthList" id="methodList" aria-label="Methods">${listHtml(picked)}</nav>
       <section class="mthDetail" id="methodDetail" aria-label="The method you picked"></section>
     </div>
-    <div class="expect">
-      <label for="expectation"><b>Your preconceptions <span class="small">(optional)</span></b></label>
-      <span class="small" id="expectationHelp">A reflexive note: what do you expect to find? Only you see this. It is kept with the project and shown next to your results when you compare groups.</span>
-      <textarea id="expectation" aria-describedby="expectationHelp">${esc(preconceptions)}</textarea>
-    </div>
+    <div class="expect" id="expectBox"></div>
     ${resets.length ? `<p class="small resetNote" role="note">Steps you added and tools you switched go back to this method’s defaults: ${esc(resets.join('; '))}. Your codes stay.</p>` : ''}
     <div class="nav startNav setupBar">
       <p class="barSummary" id="startHelp">${summaryText(state)}</p>
@@ -195,8 +214,30 @@ export function renderMethodScreen(container, options) {
   const detail = $('#methodDetail', container);
   const start = $('#start', container);
 
+  // Design round 10 (cause K2): the preconceptions note is written in the
+  // method's own step where it has one (phenomenography's bracketing, the
+  // theories an abductive study brings), so it is not asked twice.
+  // Elsewhere it is one press away, and open when there is a note already.
+  let note = preconceptions;
+  let noteOpen = Boolean(preconceptions);
+  const expectBox = $('#expectBox', container);
+  const keepNote = () => { const box = $('#expectation', container); if (box) note = box.value; };
+  const showExpect = () => {
+    keepNote();
+    if (state.method && hasPreconceptionsStep(state)) { expectBox.innerHTML = ''; return; }
+    if (noteOpen && $('#expectation', container)) return;
+    expectBox.innerHTML = noteOpen
+      ? `<label for="expectation"><b>Your preconceptions <span class="small">(optional)</span></b></label>
+      <span class="small" id="expectationHelp">A reflexive note: what do you expect to find? Only you see this. It is kept with the project and shown next to your results when you compare groups.</span>
+      <textarea id="expectation" aria-describedby="expectationHelp">${esc(note)}</textarea>`
+      : '<button class="btn" id="addExpectation">Write your preconceptions (optional)</button>';
+    const add = $('#addExpectation', container);
+    if (add) add.onclick = () => { noteOpen = true; showExpect(); $('#expectation', container).focus(); };
+  };
+
   const showDetail = () => {
     const focused = document.activeElement?.closest?.('#methodDetail [data-focus]')?.dataset.focus;
+    showExpect();
     detail.innerHTML = detailHtml(state, codesBrought);
     $('#startHelp', container).innerHTML = summaryText(state);
     if (focused) detail.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus();
@@ -204,7 +245,8 @@ export function renderMethodScreen(container, options) {
   };
 
   const askQuestions = () => {
-    const kept = { ...options, start: null, preconceptions: $('#expectation', container).value };
+    keepNote();
+    const kept = { ...options, start: null, preconceptions: note };
     renderNotSureScreen(container, {
       onPick: (start) => renderMethodScreen(container, { ...kept, start }),
       onBack: () => renderMethodScreen(container, kept),
@@ -248,7 +290,7 @@ export function renderMethodScreen(container, options) {
   function wireDetail() {
     const kinds = $$('.kind', detail);
     const pickKind = (kindId) => {
-      state = presetState(state.method, kindId, state.note);
+      state = { ...presetState(state.method, kindId, state.note), details: true };
       showDetail();
       detail.querySelector(`[data-kind="${CSS.escape(kindId)}"]`)?.focus();
     };
@@ -260,9 +302,8 @@ export function renderMethodScreen(container, options) {
       const at = kinds.findIndex((k) => k.dataset.kind === state.kind);
       pickKind(kinds[(at + step + kinds.length) % kinds.length].dataset.kind);
     });
-    for (const button of $$('[data-setting]', detail)) {
-      button.onclick = () => { state.open = state.open === button.dataset.setting ? null : button.dataset.setting; showDetail(); };
-    }
+    const change = $('#changeDetails', detail);
+    if (change) change.onclick = () => { state.details = !state.details; showDetail(); $('#changeDetails', detail).focus(); };
     for (const radio of $$('.settingChoices input', detail)) {
       radio.onchange = () => { state[radio.name] = radio.value; showDetail(); };
     }
@@ -272,16 +313,16 @@ export function renderMethodScreen(container, options) {
   }
 
   detail.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !state.open) return;
-    const setting = state.open;
-    state.open = null;
+    if (event.key !== 'Escape' || !state.details) return;
+    state.details = false;
     showDetail();
-    detail.querySelector(`[data-setting="${setting}"]`)?.focus();
+    $('#changeDetails', detail).focus();
   });
 
   start.onclick = () => {
     const { method, kind, called, help, tools } = state;
-    onChoose({ id: method, kind, called, help, tools, label: chosenLabel(state) }, $('#expectation', container).value);
+    keepNote();
+    onChoose({ id: method, kind, called, help, tools, label: chosenLabel(state) }, note);
   };
   if (onCancel) $('#cancel', container).onclick = onCancel;
   if (picked) placeDetail(picked);

@@ -105,6 +105,8 @@ export function loopHtml(project, answerIds, starting = null, compact = false, f
 
 // Shared by both screens, so the note is shown in full only once.
 
+const OUTSIDE_LOOPS = ['deidentify', 'report'];
+
 // The loop under the route, kept up to date on each draw of the screen.
 export class LoopBar {
   constructor(ws) {
@@ -126,13 +128,20 @@ export class LoopBar {
   // De-identify's list down; it opens on a press.
   folded() { return true; }
 
-  html() { return `<div id="loopBox">${loopHtml(this.ws.project, this.answerIds(), this.starting, this.compact(), this.folded())}</div>`; }
+  // Design round 10 (cause K4): the loop says which steps repeat, so it is
+  // not shown on De-identify and the report, which are not part of any
+  // round. The box stays, empty, so the loop can come back on other steps.
+  shown() { return !OUTSIDE_LOOPS.includes(this.ws.routeNav?.step?.tool); }
+
+  boxHtml() { return this.shown() ? loopHtml(this.ws.project, this.answerIds(), this.starting, this.compact(), this.folded()) : ''; }
+
+  html() { return `<div id="loopBox">${this.boxHtml()}</div>`; }
 
   // Draws the loop again, unless the person is typing in it.
   draw(focusKey = null) {
     const box = $('#loopBox', this.ws.container);
     if (!box || (!focusKey && box.contains(document.activeElement))) return; // keeps focus where it is
-    box.innerHTML = loopHtml(this.ws.project, this.answerIds(), this.starting, this.compact(), this.folded());
+    box.innerHTML = this.boxHtml();
     this.wire(box);
     if (focusKey) box.querySelector(`[data-focus="${focusKey}"]`)?.focus();
   }
