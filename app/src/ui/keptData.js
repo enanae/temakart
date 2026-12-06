@@ -17,7 +17,7 @@ import { forgetModelChoice } from '../embed/modelChoice.js';
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export const WHERE = 'Everything is kept in this browser only. Another browser or device starts empty.';
-const WHAT = 'Your work is your theme names and codes, which answers they are on, which answers you have read, your preconceptions note, the audit trail and the file’s name, never the interview text. '
+const WHAT = 'Your work is your codes, code cards, categories or themes, memos, which answers they are on, which answers you have read, your preconceptions note, the audit trail and the file’s name. Of the interview text it holds only the single words you checked when de-identifying, so they stay replaced. '
   + 'A copy of the file, which holds the interview text, and the remembered similar answers and whole map are kept only for files where you ticked “Remember this file”. '
   + 'An embedding model holds no interview data; each model you have used is kept so it is not downloaded on every visit, and each can be deleted on its own. Your choice of model is kept too.';
 
@@ -66,7 +66,8 @@ export function keptHtml(saved, { confirming = null, confirmingAll = false } = {
       <p class="small">Open the same file again to carry on where you stopped.</p>` : ''}
     <ul class="modelLines" id="modelLines" hidden></ul>
     <p class="small keptTotal"><span id="keptTotal"></span> ${deleteAllLine(confirmingAll)}</p>
-    <p class="small where">${WHERE} ${WHAT}</p>
+    <p class="small where">${WHERE}</p>
+    <details class="small whatKept"><summary class="btn small show">What is kept, and what is not</summary><p>${WHAT}</p></details>
   </section>`;
 }
 
