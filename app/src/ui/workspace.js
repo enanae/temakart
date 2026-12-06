@@ -22,7 +22,7 @@ import { renderReportStep } from './reportStep.js';
 import { refreshWordsToCheck } from './shownText.js';
 import { wireSelectionBar } from './selectionBar.js';
 import { LoopBar } from './loopBar.js';
-import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, wireProjectBar } from './projectBar.js';
+import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, renderMemosStep, wireProjectBar } from './projectBar.js';
 
 const TABS = [
   ['read', 'Read', renderReadTab],
@@ -139,6 +139,7 @@ export class Workspace {
     const body = $('#tabBody', this.container);
     if (this.tab === 'later') renderLaterStep(body, this.routeNav.step);
     else if (this.tab === 'preconceptions') renderPreconceptionsStep(body, this);
+    else if (this.tab === 'memos') renderMemosStep(body, { project: this.project, memoTarget: null, onChange: () => this.changed() });
     else if (this.tab === 'deidentify') renderDeidentifyStep(body, this);
     else if (this.tab === 'report') renderReportStep(body, this);
     else TABS.find(([id]) => id === this.tab)[2](body, this);

@@ -148,13 +148,6 @@ export class RouteNav {
     const home = this.steps[i].home;
     this.current = i;
     if (!home) { ws.showTab('later'); return; }
-    if (home.panel) {
-      this.panelOver = ws.tab; // the step stays current while this tab shows
-      markStep(ws.container, i);
-      this.onStepChange(i);
-      ws.projectBar.open(home.panel);
-      return;
-    }
     if (home.page) { ws.showTab(home.page); return; }
     if (home.screen !== this.screen) { this.onOpenStep(i); return; }
     if (home.view) ws.setView(home.tab, home.view);
@@ -163,8 +156,7 @@ export class RouteNav {
 
   // Called on each draw: the step follows the tab, then the row is marked.
   follow(container, tab) {
-    const onPanel = this.step?.home?.panel && tab === this.panelOver;
-    if (tab !== 'later' && !onPanel) this.current = stepForTab(this.steps, this.current, this.screen, tab);
+    if (tab !== 'later') this.current = stepForTab(this.steps, this.current, this.screen, tab);
     markStep(container, this.current);
     this.onStepChange(this.current);
   }

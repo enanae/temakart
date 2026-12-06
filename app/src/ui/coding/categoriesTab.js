@@ -7,6 +7,7 @@ import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { MAX_CATEGORIES } from '../../core/categories.js';
 import { groupWords } from '../../core/methods.js';
+import { toolOn } from '../../core/route.js';
 import { memoBlockHtml } from '../memoBlock.js';
 
 function codeCount(ws, code) {
@@ -128,6 +129,34 @@ function pairList(ws) {
     </label>`).join('')}</div>`;
 }
 
+// Round 5, S2: naming and defining, one category under the other, with the
+// codes it holds (Braun and Clarke's phase "Defining and naming themes").
+// Same name field and the same "What makes it different" text as the board.
+function defineRow(ws, category) {
+  const g = groupWords(ws.project.method);
+  const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length);
+  const students = ws.categoryStudents(category).size;
+  return `<div class="defineRow">
+    <div class="name"><span class="swatch" style="background:var(${category.colour})"></span>
+      <input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One} name"></div>
+    <p class="small">${codes.length ? `Codes: ${codes.map(esc).join(', ')}` : 'No codes yet'} · ${plural(students, 'student')}</p>
+    <label class="diff"><b>What makes it different</b>
+      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="3" placeholder="What this ${g.one} is about, and where it ends">${esc(category.difference)}</textarea></label>
+  </div>`;
+}
+
+function define(ws) {
+  const { categories } = ws.project.categories;
+  const g = groupWords(ws.project.method);
+  if (!categories.length) return `<div class="empty"><p>No ${g.many} yet. Make them on the board first.</p><button class="btn" data-view="board" data-focus="view-board">Open the board</button></div>`;
+  const written = categories.filter((c) => c.difference?.trim()).length;
+  return `<p class="small" role="status" id="definedCount">${written} of ${plural(categories.length, g.one)} defined.</p>
+    <div class="defineList">${categories.map((c) => defineRow(ws, c)).join('')}</div>`;
+}
+
+const VIEW_NAMES = { board: 'Board', map: 'Map', define: 'Names and definitions' };
+const viewsOf = (ws) => (ws.project.method && toolOn(ws.project, 'defineCategories') ? ['board', 'define', 'map'] : ['board', 'map']);
+
 function map(ws) {
   return `${ws.project.categories.categories.length ? mapSvg(ws) : ''}
     <h2 class="pairsHead">What separates two ${groupWords(ws.project.method).many}</h2>
@@ -136,15 +165,16 @@ function map(ws) {
 }
 
 export function renderCategoriesTab(body, ws) {
-  const view = ws.categoryView;
+  const views = viewsOf(ws);
+  const view = views.includes(ws.categoryView) ? ws.categoryView : 'board';
+  const show = { board, map, define }[view];
   body.innerHTML = `<div class="cmpTop">
       <div><h2>Codes to ${groupWords(ws.project.method).many}</h2><span class="small">Group your codes. ${groupWords(ws.project.method).Many} count students, not answers.</span></div>
       <div class="seg" role="group" aria-label="View">
-        <button class="${view === 'board' ? 'on' : ''}" data-view="board" data-focus="view-board" aria-pressed="${view === 'board'}">Board</button>
-        <button class="${view === 'map' ? 'on' : ''}" data-view="map" data-focus="view-map" aria-pressed="${view === 'map'}">Map</button>
+        ${views.map((v) => `<button class="${view === v ? 'on' : ''}" data-view="${v}" data-focus="view-${v}" aria-pressed="${view === v}">${VIEW_NAMES[v]}</button>`).join('')}
       </div>
     </div>
-    ${view === 'map' ? map(ws) : board(ws)}`;
+    ${show(ws)}`;
   wire(body, ws);
 }
 
@@ -168,7 +198,11 @@ function wire(body, ws) {
     input.onchange = () => ws.renameCategory(book.byId(input.dataset.rename), input.value, input);
   }
   for (const area of $$('[data-diff]', body)) {
-    area.oninput = () => ws.writeDifference(book.byId(area.dataset.diff), area.value);
+    area.oninput = () => {
+      ws.writeDifference(book.byId(area.dataset.diff), area.value);
+      const count = $('#definedCount', body);
+      if (count) count.textContent = `${book.categories.filter((c) => c.difference?.trim()).length} of ${plural(book.categories.length, groupWords(ws.project.method).one)} defined.`;
+    };
     // Written to the history once the person leaves the box, not per key.
     area.onchange = () => ws.noteDifference(book.byId(area.dataset.diff));
   }

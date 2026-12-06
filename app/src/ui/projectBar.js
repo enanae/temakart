@@ -77,17 +77,55 @@ function plainTarget(project, { kind, ref }) {
   return { label: 'the project' };
 }
 
-function memosHtml(project, writing, target) {
+// heading: false on the Memos step, whose step header already names it.
+function memosHtml(project, writing, target, { heading = true } = {}) {
   const all = project.memos.newestFirst();
   const items = all.map((m, k) => {
     const { label, open } = target(m.about);
-    const go = open ? `<button class="btn small go" data-memo-go="${k}">Go to ${esc(label)}</button>` : `<span class="small">On ${esc(label)}</span>`;
+    const go = open ? `<button class="btn small" data-memo-go="${k}">Go to ${esc(label)}</button>` : `<span class="small">On ${esc(label)}</span>`;
     return `<li><span class="small">${esc(memoWhen(m.at))}</span><p>${esc(m.text)}</p>${go}</li>`;
   }).join('');
-  return `<h2>Memos</h2>
+  return `${heading ? '<h2>Memos</h2>' : ''}
     <p class="small">Your memos on codes, categories, answers and the whole project, newest first. Kept in this browser with your codes; nothing in them is sent anywhere.</p>
     ${memoBlockHtml({ kind: 'project' }, [], writing, { heading: 'On the whole project' })}
     ${all.length ? `<ul class="allMemos">${items}</ul>` : '<p class="small">No memos yet. Write one here, or on a code card, a category or an answer.</p>'}`;
+}
+
+// The list of all memos with a box for a memo on the whole project, in the
+// Memos panel and on the Memos step (round 5, S3a). Returns show(focusKey).
+// leave(): called before "Go to" opens what a memo is about.
+// startWriting: the box for a new memo is open at once (the Memos step).
+function mountMemos(box, { project, target, onChange, leave = () => {}, heading = true, startWriting = false }) {
+  let writing = startWriting ? { key: 'project|', draft: '' } : null;
+  const show = (focusKey = null) => {
+    box.innerHTML = memosHtml(project, writing, target, { heading });
+    const all = project.memos.newestFirst();
+    for (const button of $$('[data-memo-go]', box)) {
+      button.onclick = () => { leave(); target(all[Number(button.dataset.memoGo)].about).open(); };
+    }
+    wireMemoBlocks(box, {
+      open: () => { writing = writing ? null : { key: 'project|', draft: '' }; show(writing ? 'memoText' : 'memo-project|'); },
+      cancel: () => { writing = null; show('memo-project|'); },
+      draft: (key, text) => { writing = { key, draft: text }; },
+      save: (key, text) => {
+        try { project.writeMemo({ kind: 'project' }, text); } catch (error) { return error.message; }
+        writing = null;
+        onChange();
+        show('memo-project|');
+        return null;
+      },
+    });
+    if (focusKey) box.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`)?.focus();
+  };
+  return show;
+}
+
+// The Memos step: the same list as the panel, as the step's own screen, so
+// writing theoretical memos has a place of its own (round 5, S3a).
+export function renderMemosStep(body, { project, memoTarget = null, onChange }) {
+  const target = memoTarget ?? ((about) => plainTarget(project, about));
+  body.innerHTML = '<div class="memoStep" id="memoStep"></div>';
+  mountMemos($('#memoStep', body), { project, target, onChange, heading: false, startWriting: true })();
 }
 
 // memoTarget(about) -> { label, open }: optional, see plainTarget.
@@ -106,7 +144,6 @@ export function wireProjectBar(container, { project, method, memoTarget = null, 
   const memosButton = find('#memosToggle');
   const methodBox = $('#projectMethod', container);
   const methodButton = find('#methodButton');
-  let writing = null;
   let adding = false;
 
   const showMethod = (focusKey = null) => {
@@ -170,26 +207,7 @@ export function wireProjectBar(container, { project, method, memoTarget = null, 
       $('h2', historyBox).focus(); // the button is folded away, so focus goes to the panel
     }
   };
-  const showMemos = (focusKey = null) => {
-    memosBox.innerHTML = memosHtml(project, writing, target);
-    const all = project.memos.newestFirst();
-    for (const button of $$('[data-memo-go]', memosBox)) {
-      button.onclick = () => { close(); target(all[Number(button.dataset.memoGo)].about).open(); };
-    }
-    wireMemoBlocks(memosBox, {
-      open: () => { writing = writing ? null : { key: 'project|', draft: '' }; showMemos(writing ? 'memoText' : 'memo-project|'); },
-      cancel: () => { writing = null; showMemos('memo-project|'); },
-      draft: (key, text) => { writing = { key, draft: text }; },
-      save: (key, text) => {
-        try { project.writeMemo({ kind: 'project' }, text); } catch (error) { return error.message; }
-        writing = null;
-        onChange();
-        showMemos('memo-project|');
-        return null;
-      },
-    });
-    if (focusKey) memosBox.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`)?.focus();
-  };
+  const showMemos = mountMemos(memosBox, { project, target, onChange, leave: () => close() });
   memosButton.onclick = () => {
     memosBox.hidden = !memosBox.hidden;
     memosButton.setAttribute('aria-expanded', String(!memosBox.hidden));

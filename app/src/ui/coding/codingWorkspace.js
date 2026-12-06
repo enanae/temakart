@@ -24,7 +24,7 @@ import { wireSelectionBar } from '../selectionBar.js';
 import { LoopBar } from '../loopBar.js';
 import { WAYS } from '../../core/readingWays.js';
 import { renderSaturationTab } from './saturationTab.js';
-import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, wireProjectBar } from '../projectBar.js';
+import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, renderMemosStep, wireProjectBar } from '../projectBar.js';
 import { renderReadCodeTab } from './readCodeTab.js';
 import { renderCodebookTab } from './codebookTab.js';
 import { renderCategoriesTab } from './categoriesTab.js';
@@ -183,6 +183,7 @@ export class CodingWorkspace {
     const body = $('#tabBody', this.container);
     if (this.tab === 'later') renderLaterStep(body, this.routeNav.step);
     else if (this.tab === 'preconceptions') renderPreconceptionsStep(body, this);
+    else if (this.tab === 'memos') renderMemosStep(body, { project: this.project, memoTarget: (about) => this.memoTarget(about), onChange: () => this.changed() });
     else if (this.tab === 'deidentify') renderDeidentifyStep(body, this);
     else if (this.tab === 'report') renderReportStep(body, this);
     else TABS.find(([id]) => id === this.tab)[2](body, this);
