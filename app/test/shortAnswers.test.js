@@ -185,3 +185,10 @@ test('design round 14: one mark per student, the same width across a table, so s
   const src = readFileSync(new URL('../src/ui/coding/compareTab.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /tint\(|data-student/, 'no shading by share, no dot buttons');
 });
+
+test('semantic search in every method: the code chip opens answers close to the code, one search', () => {
+  const read = (f) => readFileSync(new URL(`../src/ui/coding/${f}`, import.meta.url), 'utf8');
+  assert.match(read('readCodeTab.js'), /openCard\(ws\.peekCode, 'close'\)/);
+  assert.match(read('codingWorkspace.js'), /if \(panel === 'close'\) this\.findCloseToCode/);
+  assert.match(read('codebookTab.js'), /ws\.keepsCodebook\(\) \|\| rule/, 'no coding rule field where the method keeps no codebook');
+});
