@@ -212,7 +212,7 @@ function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) 
     for (const answerId of answerIds) for (const code of codes) if (project.codes.add(answerId, code) !== null) added++;
     project.noteBroughtIn(answerIds, codes);
   }
-  if (added) project.history.add(`Brought in ${codeCount(list)} codes for ${list.length} students from the ${from.header} column of “${from.sheetName}”`);
+  if (added) project.history.add(`Imported ${codeCount(list)} codes for ${list.length} students from the ${from.header} column of “${from.sheetName}”`);
   saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
 }
 

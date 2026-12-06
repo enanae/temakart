@@ -59,8 +59,8 @@ export function methodDraft(project, facts) {
   const categories = project.categories.categories.length;
   if (categories) say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}, each with a written description of what sets it apart.`, [25]);
 
-  const broughtIn = project.history.entries.some((e) => e.text.startsWith('Brought in a codebook'));
-  if (broughtIn) say(`Coding started from a codebook brought in from a file, and codes found in the data were added to it.`, [26]);
+  const broughtIn = project.history.entries.some((e) => /^(Imported|Brought in) a codebook/.test(e.text));
+  if (broughtIn) say(`Coding started from a codebook imported from a file, and codes found in the data were added to it.`, [26]);
   else if (codes) say(`The codes were derived from the data while reading, not fixed in advance.`, [26]);
   if (project.rounds.length) say(`The analysis went through ${count(project.rounds.length + 1, 'round')}; the codebook and ${called} were saved at the end of each (${project.rounds.map((r) => date(r.at)).join(', ')}).`, [25]);
 

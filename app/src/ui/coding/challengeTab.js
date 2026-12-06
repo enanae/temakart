@@ -70,7 +70,7 @@ export function renderChallengeTab(body, ws) {
   const picker = `<label class="pick challengePick"><span><b>Code to check</b></span>
     <select class="field" id="challengeCode" data-focus="challengeCode">${codes.map((c) => `<option value="${esc(c.code)}" ${c.code === code ? 'selected' : ''}>${esc(c.code)} (${plural(c.students, 'student')})</option>`).join('')}</select></label>`;
   if (!ws.hasMeaning) {
-    body.innerHTML = `${intro}${picker}<p class="small">The computer can look for negative cases once it has read the answers.</p>${ws.meaningStatus.slot()}`;
+    body.innerHTML = `${intro}${picker}<p class="small">The computer can look for negative cases once the similar answers are ready.</p>${ws.meaningStatus.slot()}`;
   } else {
     const { close, unlike, codedCount, together } = ws.challenge(code);
     const whole = together.length

@@ -96,7 +96,7 @@ function hideDetail() {
   const row = project.hideDetail(bar.dataset.words, projectTexts(project, workspace.corpus.units));
   bar.hidden = true;
   document.getSelection()?.removeAllRanges();
-  workspace.say(`Hidden: it shows as ${project.deid.labelsOf(row.key)[0]} in every answer. You can undo it in De-identify.`);
+  workspace.say(`Replaced: it shows as ${project.deid.labelsOf(row.key)[0]} in every answer. You can undo it in De-identify.`);
   workspace.changed();
 }
 
@@ -203,7 +203,7 @@ export function wireSelectionBar(ws) {
   concordance.title = 'Every use of this word, with the words around it';
   concordance.dataset.words = '';
   concordance.id = 'barUses';
-  const hide = button('Hide this detail', 'make', hideDetail);
+  const hide = button('Replace with a placeholder', 'make', hideDetail);
   hide.dataset.words = '';
   const quote = button('Use as quote', 'make', useAsQuote);
   quote.id = 'useQuote';

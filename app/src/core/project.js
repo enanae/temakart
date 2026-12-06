@@ -470,7 +470,7 @@ export class Project {
     }
     const from = sheetName ? `“${fileName}” (sheet ${sheetName})` : `“${fileName}”`;
     const kept = report.kept.length ? `; kept your own ${report.kept.length === 1 ? report.kept[0] : `text in ${report.kept.length} places`}` : '';
-    this.history.add(`Brought in a codebook with ${rows.length} ${rows.length === 1 ? 'code' : 'codes'} from ${from}${kept}`);
+    this.history.add(`Imported a codebook with ${rows.length} ${rows.length === 1 ? 'code' : 'codes'} from ${from}${kept}`);
     return report;
   }
 

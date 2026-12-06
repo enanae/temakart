@@ -49,7 +49,7 @@ export function keptHtml(saved, { confirmingAll = false } = {}) {
   // Nothing saved yet: only the line about where things are kept, until
   // wireKept finds a kept model.
   return `<section class="kept${saved.length ? '' : ' empty'}" aria-labelledby="keptTitle">
-    <h2 id="keptTitle">What this browser keeps</h2>
+    <h2 id="keptTitle">Data stored in this browser</h2>
     ${saved.length ? `<ul class="saved">${saved.map(savedItem).join('')}</ul>` : ''}
     <ul class="modelLines" id="modelLines" hidden></ul>
     <p class="small keptTotal"><span id="keptTotal"></span> ${deleteAllLine(confirmingAll)}</p>

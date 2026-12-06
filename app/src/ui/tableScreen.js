@@ -126,7 +126,7 @@ function firstAnswerCell(layout) {
 function codesLine(codeImport, bringing) {
   if (!codeImport) return '';
   const column = `the ${esc(codeImport.header)} column`;
-  if (codeImport.kind === 'done') return `The ${plural(codeImport.already, 'code')} from ${column} were brought in on an earlier visit.`;
+  if (codeImport.kind === 'done') return `The ${plural(codeImport.already, 'code')} from ${column} were imported on an earlier visit.`;
   const where = codeImport.sameSheet ? 'This sheet' : `The sheet “${esc(codeImport.sheetName)}”`;
   const count = `${plural(codeImport.codes, 'code')} for ${plural(codeImport.students, 'student')}`;
   const offer = {
@@ -135,8 +135,8 @@ function codesLine(codeImport, bringing) {
     leftOut: `You left out ${count} from ${column} on an earlier visit.`,
   }[codeImport.kind];
   return bringing
-    ? `${count} from ${column} will be brought in. <button class="btn small decide" id="bringCodes" data-focus="bringCodes" aria-pressed="true">Leave them out</button>`
-    : `${offer} <button class="btn small decide" id="bringCodes" data-focus="bringCodes" aria-pressed="false">Bring in these codes</button>`;
+    ? `${count} from ${column} will be imported. <button class="btn small decide" id="bringCodes" data-focus="bringCodes" aria-pressed="true">Leave them out</button>`
+    : `${offer} <button class="btn small decide" id="bringCodes" data-focus="bringCodes" aria-pressed="false">Import these codes</button>`;
 }
 
 // layout: from findCrossTab. onConfirm({ answers, names, remembering, bringCodes });

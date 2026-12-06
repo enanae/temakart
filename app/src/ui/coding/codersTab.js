@@ -22,7 +22,7 @@ function reportHtml(ws) {
 
 function sharePart(ws) {
   return `<li class="coderPart"><h3>Share the codebook</h3>
-    <p>Start from the same codes, definitions and coding rules. You save the codebook file on ${codebook(ws)}, and your partner brings it in there.</p>
+    <p>Start from the same codes, definitions and coding rules. You export the codebook on ${codebook(ws)}, and your partner imports it there.</p>
     <div class="nav"><button class="btn small go" id="toBook" data-focus="toBook">Go to ${codebook(ws)}</button></div></li>`;
 }
 
@@ -32,8 +32,8 @@ function savePart(ws) {
     <p>Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and give it to your partner. It holds, for the ${plural(seen, 'answer')} you have looked at, the answer id, a fingerprint of the answer and your codes. It never holds interview text or memos.</p>
     <label class="cardField"><span>Your name or initials, so the two files can be told apart</span>
       <input class="field" id="coderName" data-focus="coderName" value="${esc(ws.project.coders.me)}" autocomplete="off" maxlength="40"></label>
-    <div class="nav"><button class="btn small make" id="saveCoding" data-focus="saveCoding"${seen ? '' : ' disabled'}>Save my coding file</button>
-      <label class="btn small fileBtn">Bring back my own coding file
+    <div class="nav"><button class="btn small make" id="saveCoding" data-focus="saveCoding"${seen ? '' : ' disabled'}>Export my coding file</button>
+      <label class="btn small fileBtn">Import my own coding file
         <input type="file" id="ownCodingFile" data-focus="ownCodingFile" accept=".xlsx" class="srOnly"></label></div>
     <p class="small">${seen ? '' : `Code a few answers in ${coding(ws)} first. `}On a computer that does not keep your work, such as a shared lab PC, the coding file is the only thing you need to keep: bring it back here next time.</p></li>`;
 }
@@ -111,8 +111,8 @@ function comparePart(ws) {
       <input type="file" id="partnerFile" data-focus="partnerFile" accept=".xlsx" class="srOnly"></label>`;
   if (!partner) {
     return `<li class="coderPart"><h3>Compare your coding</h3>
-      <p>When you have both finished, bring in your partner’s coding file. Until then their codes stay out of this browser, so your judgements stay independent.</p>
-      <div class="nav">${bringIn('Bring in my partner’s coding file')}</div></li>`;
+      <p>When you have both finished, import your partner’s coding file. Until then their codes stay out of this browser, so your judgements stay independent.</p>
+      <div class="nav">${bringIn('Import my partner’s coding file')}</div></li>`;
   }
   const rows = disagreements(ws.project, ws.indexById);
   const both = Object.keys(partner.mine).filter((id) => id in partner.coding).length;
@@ -124,7 +124,7 @@ function comparePart(ws) {
     ${modelNote}
     ${alphaBlock(ws)}
     ${rows.length ? walker(ws, rows) : ''}
-    <div class="nav">${bringIn('Bring in a newer file from your partner')}</div></li>`;
+    <div class="nav">${bringIn('Import a newer file from your partner')}</div></li>`;
 }
 
 export function renderCodersTab(body, ws) {

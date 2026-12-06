@@ -151,7 +151,7 @@ export function bringInPartner(project, file, fileName, at = Date.now()) {
   const both = Object.keys(mine).filter((id) => id in file.coding).length;
   const differ = disagreements(project).length;
   const who = file.coder ? `the partner’s (${file.coder})` : 'the partner’s';
-  project.history.add(`Brought in ${who} coding file “${fileName}”: ${both} ${both === 1 ? 'answer' : 'answers'} coded by both, ${differ} coded differently`);
+  project.history.add(`Imported ${who} coding file “${fileName}”: ${both} ${both === 1 ? 'answer' : 'answers'} coded by both, ${differ} coded differently`);
   return { both, differ };
 }
 
