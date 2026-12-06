@@ -12,3 +12,12 @@ test('every top-bar padding keeps clear of the status bar', () => {
   assert.ok(rules.length > 0);
   for (const rule of rules) assert.match(rule, /safe-area-inset-top/, rule);
 });
+
+// iPhone review 2: bars fixed to the bottom of a phone screen sit above the
+// home indicator, so each one takes the bottom safe area into account.
+test('every bar fixed to the bottom keeps clear of the home indicator', () => {
+  const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/[^{}]+\{[^{}]*\}/g)].map((m) => m[0].trim())
+    .filter((rule) => /position:fixed/.test(rule) && /[{;]\s*bottom:/.test(rule) && !/[{;]\s*top:/.test(rule));
+  assert.ok(rules.some((rule) => rule.includes('.moveLine')), 'Move to bar is fixed on a phone');
+  for (const rule of rules) assert.match(rule, /safe-area-inset-bottom/, rule);
+});
