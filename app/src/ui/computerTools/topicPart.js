@@ -80,7 +80,7 @@ export function topicPartHtml({ project, corpus }, fileName) {
     ${earlierHtml(visit)}` : '';
   const kinds = [['collocations', `Collocations: words within ${SPAN} words of each other`], ['network', 'Co-occurrence network: words in the same text']];
   return `<h2 id="ctTopicTitle">Topic models and collocations</h2>
-    <p class="small">These count words, not meanings, so they need no embedding model and miss ideas said in different words. Use them to compare with the clusters. Stop words and placeholders are left out. They work on ${unit}, as set above, with the seed above.</p>
+    <p class="small">These count words, not meanings, so they need no embedding model and miss ideas said in different words. Use them to compare with the clusters. Stop words and placeholders are left out. They work on ${unit}, with the seed set in Embedding model and settings.</p>
     <fieldset class="ctField"><legend>Topic model</legend>${radios('ctTopicMethod', METHODS, visit.method)}</fieldset>
     <div class="ctField"><label for="ctTopicK"><b>${visit.method === 'gsdmm' ? 'Most topics' : 'Number of topics'}</b></label>
       <div class="ctRow"><input id="ctTopicK" class="field ctK" type="number" min="2" max="${MAX_K}" value="${visit.k}" data-focus="ctTopicK"></div></div>

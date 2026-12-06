@@ -17,6 +17,7 @@ import { answersFromUnits, answerVectors, blindNumbers, mixedOrder } from '../..
 import { searchVector, closestAnswers, searchedWith } from '../../core/closeToCode.js';
 import { carryThemesIntoCodes } from '../../core/themes.js';
 import { renderOutliersTab } from './outliersTab.js';
+import { renderPatternsTab } from './patternsTab.js';
 import { quoteText, wordsIn } from '../../core/quotes.js';
 import { VarietyTracker } from '../../core/variety.js';
 import { dot } from '../../core/neighbours.js';
@@ -79,6 +80,7 @@ const TABS = [
   ['selective', 'Selective coding', renderSelectiveTab],
   ['review', 'Reviewing themes', renderReviewTab],
   ['outliers', 'Outliers', renderOutliersTab],
+  ['patterns', 'Clusters and topic models', renderPatternsTab],
 ];
 const SIMILAR_SHOWN = 5;
 
@@ -88,8 +90,10 @@ export class CodingWorkspace {
   // route: { steps, step, onOpenStep, onStepChange }, see ui/routeBar.js.
   // opening: a kept project opens on its overview (design round 9);
   // 'memos' opens the Memos page instead (design round 13).
-  constructor(container, { corpus, session, key, fileName, shown, onNewFile, method, route, opening = false, readOne = null }) {
+  constructor(container, { corpus, session, key, fileName, shown, onNewFile, method, route, opening = false, readOne = null, watch = null, modelInUse = () => null }) {
     this.container = container;
+    this.watch = watch; // the page's NetworkWatch, for clustering jobs (design round 15)
+    this.modelInUse = modelInUse; // the id of the model that read the file, or null
     this.readOne = readOne; // reads one text with the embedding model (design round 14)
     this.corpus = corpus;
     this.session = session;

@@ -61,11 +61,13 @@ export function methodPanelHtml(project, adding) {
     ${computerToolsHtml()}`;
 }
 
-// Epic H7: the way to the Computer tools screen, closed until asked for.
+// Epic H7: the way to the embedding model and its settings, closed until
+// asked for. Clustering and topic models are a tool in the list above
+// (design round 15).
 function computerToolsHtml() {
-  return `<h3>Computational tools</h3>
-    <p class="small">Embedding model, unit of analysis, random seed, clustering and topic models, for technical work.</p>
-    <div class="nav"><button class="btn small show" id="openComputerTools" data-focus="openComputerTools">Open computational tools</button></div>`;
+  return `<h3>Embedding model and settings</h3>
+    <p class="small">Which embedding model reads the answers, the unit of analysis and the random seed, for technical work.</p>
+    <div class="nav"><button class="btn small show" id="openComputerTools" data-focus="openComputerTools">Embedding model and settings</button></div>`;
 }
 
 // actions: { choose(), switchTool(id, on), addSteps(methodId, kindId),

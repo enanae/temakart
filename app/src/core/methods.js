@@ -42,6 +42,11 @@ export const TOOLS = Object.freeze([
   { id: 'outcomeSpace', note: 'The categories in order, from the least to the most inclusive way of seeing, with what each level adds.', name: 'Outcome space', built: true, phase: true },
   { id: 'negativeCases', note: 'The computer shows answers a code may have missed or may not fit.', name: 'Negative cases', built: true },
   { id: 'wholeMap', note: 'Every answer on one map, placed by the embedding model: a List or Map switch while reading.', name: 'Map of all answers', built: true },
+  // Design round 15 (6 Dec 2026): clustering and topic models are a tool
+  // like any other, so a method can name them as a step and the Method
+  // panel offers them; until then they were only on the Computational
+  // tools screen, which no method opened.
+  { id: 'patterns', note: 'The computer groups answers by their embeddings (clustering) or by the words they share (topic models); each group can start a code.', name: 'Clusters and topic models', built: true },
   { id: 'outliers', note: 'Answers with no close neighbour in anyone else’s answers, to read on purpose as possible surprises.', name: 'Outliers', built: true },
   { id: 'noCodeFits', note: 'The answers you read and gave no code, one at a time: give each a new code from the data, or a codebook code if it fits on a second look.', name: 'Answers no code fits', built: true, phase: true },
   { id: 'compare', note: 'Codes and categories by faculty and year, shown only here.', name: 'Compare groups', built: true },
@@ -65,17 +70,22 @@ const WHY = {
   growPhen: 'Phenomenography looks for the researcher’s own grasp of the variation; ready-made groups would steer it.',
   similarPhen: 'Phenomenography reads each answer on its own first; suggestions while reading would steer what you see.',
   growAbd: 'Abductive analysis looks for what surprises a theory; computer-made groups pull towards the typical.',
+  patternsReflexive: 'Braun and Clarke (2021) see themes as built by the researcher, not found by an algorithm such as a topic model.',
+  patternsPhen: 'Categories of description come from reading the variation across whole answers (Marton 1981; Åkerlind 2005), not from groups the computer makes.',
 };
 
 // on: on at the start; off: { tool: reason }; every other tool is one
 // switch away.
 const PROFILES = {
   qca: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'similar', 'concordance', 'keywords', 'wordCounts', 'wholeMap'], off: {} },
-  taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growReflexive, codeCards: WHY.codebookReflexive, intercoder: WHY.intercoderReflexive, newCodesCurve: WHY.curveReflexive } },
+  taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growReflexive, patterns: WHY.patternsReflexive, codeCards: WHY.codebookReflexive, intercoder: WHY.intercoderReflexive, newCodesCurve: WHY.curveReflexive } },
   taCodebook: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   taReliability: { on: ['readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance'], off: {} },
+  // Nelson (2020): the computer finds patterns first, the researcher
+  // refines them by reading, then checks them across the whole data.
+  gtComputational: { on: ['patterns', 'readCode', 'similar', 'memos', 'codeCards', 'compare', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: {} },
   gt: { on: ['preconceptions', 'readCode', 'similar', 'memos', 'categories', 'relate', 'newCodesCurve', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: { growTheme: WHY.growGT } },
-  phen: { on: ['preconceptions', 'readCode', 'categories', 'outcomeSpace', 'negativeCases', 'compare', 'groupsHidden', 'report', 'auditTrail', 'concordance'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen } },
+  phen: { on: ['preconceptions', 'readCode', 'categories', 'outcomeSpace', 'negativeCases', 'compare', 'groupsHidden', 'report', 'auditTrail', 'concordance'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen, patterns: WHY.patternsPhen } },
   dca: { on: ['readCode', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance', 'keywords', 'wordCounts'], off: {} },
   quant: { on: ['readCode', 'codeCards', 'concordance', 'keywords', 'wordCounts', 'compare', 'intercoder', 'report', 'auditTrail'], off: {} },
   sum: { on: ['concordance', 'codeUses', 'keywords', 'wordCounts', 'compare', 'report', 'auditTrail'], off: {} },
@@ -141,7 +151,7 @@ export const METHODS = Object.freeze([
   },
   {
     id: 'gt', group: 'inductive', name: 'Grounded theory', line: 'Build a theory from the data with constant comparison',
-    about: 'You compare each new answer with earlier ones and write memos, until your categories explain a process. The three kinds use different coding steps and names.',
+    about: 'You compare each new answer with earlier ones and write memos, until your categories explain a process. The kinds use different coding steps and names; the computational kind starts from clusters and topic models.',
     help: HELPS.WHILE, unit: UNITS.SENTENCE, called: 'categories', profile: 'gt',
     kinds: [
       { id: 'constructivist', name: 'Constructivist (Charmaz)', note: 'Initial coding, then focused coding, then theoretical coding, with memos throughout (Charmaz 2014).',
@@ -150,6 +160,8 @@ export const METHODS = Object.freeze([
         steps: [['Open coding', 'readCode'], ['Axial coding', 'relate'], ['Categories', 'categories'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'classic', name: 'Classic (Glaser)', note: 'Open coding, then selective and theoretical coding; the theory should emerge, not be forced (Glaser 1978).',
         steps: [['Open coding', 'readCode'], ['Selective coding', 'selectiveCoding'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
+      { id: 'computational', name: 'Computational (Nelson)', profile: 'gtComputational', note: 'The computer finds patterns with clustering or topic models; you refine them by close reading, then check them across all the answers (Nelson 2020).',
+        steps: [['Pattern detection', 'patterns'], ['Pattern refinement', 'readCode'], ['Pattern confirmation', 'codeCards'], ['Compare groups', 'compare'], ['Report', 'report']] },
     ],
   },
   {

@@ -1,17 +1,13 @@
-// Epic H7 to H9: the Computer tools screen. One place for every technical
-// setting and result, closed until asked for: it opens from the Method
-// panel, or right after choosing "I'll choose the tools myself" (option 2
-// of the 4 Dec sketch; fine for all 19 simulated users, where a section of
-// the Method panel and settings spread over the steps each left 5 with a
-// snag). It covers the workspace, like the method screen.
+// Epic H7: the screen for the embedding model and the settings every
+// computational result depends on (unit of analysis, seed), and the
+// models not offered. It opens from the Method panel and covers the
+// workspace, like the method screen.
 //
-// Each part says what it needs from this computer and has its own Run
-// button. Results are computer suggestions: grey dashed, a count and
-// typical words, never a name or a colour.
+// Design round 15 (6 Dec 2026): clustering and topic models moved to a
+// step of their own (ui/coding/patternsTab.js, tool "patterns"), so a
+// method can name them and the Method panel offers them.
 import { $ } from '../dom.js';
 import { modelPartHtml, wireModelPart, modelShortHtml, wireModelShort } from './modelPart.js';
-import { clusterPartHtml, wireClusterPart } from './clusterPart.js';
-import { topicPartHtml, wireTopicPart } from './topicPart.js';
 import { notOfferedHtml } from './notOffered.js';
 
 // options: {
@@ -25,12 +21,11 @@ import { notOfferedHtml } from './notOffered.js';
 // }
 export function renderComputerTools(container, options) {
   container.innerHTML = `<section class="computerTools">
-    <h1 tabindex="-1">Computational tools</h1>
+    <h1 tabindex="-1">Embedding model and settings</h1>
     <p class="lede">Settings and results for analysis by computer, so that you can describe and repeat it. Everything runs on this computer; no text is sent anywhere. Results are computer suggestions: read them and decide what, if anything, they mean. They stay here until you close or reload the page; the settings are in the audit trail, and the same settings give the same result again.</p>
     <div class="nav"><button class="btn" id="ctBack" data-focus="ctBack">Back to my work</button></div>
     <section class="ctPart" id="ctModel" aria-labelledby="ctModelTitle"></section>
-    <section class="ctPart" id="ctCluster" aria-labelledby="ctClusterTitle"></section>
-    <section class="ctPart" id="ctTopic" aria-labelledby="ctTopicTitle"></section>
+    <p class="small">Clustering and topic models are the tool “Clusters and topic models”: switch it on in the Method panel, and it opens as a step.</p>
     ${notOfferedHtml()}
     <p class="srOnly" role="status" id="ctSay"></p>
   </section>`;
@@ -49,8 +44,6 @@ export function renderComputerTools(container, options) {
     };
     return draw;
   };
-  const drawCluster = part('#ctCluster', () => clusterPartHtml(options, options.fileName), wireClusterPart);
-  const drawTopic = part('#ctTopic', () => topicPartHtml(options, options.fileName), wireTopicPart);
   // A new unit or seed changes what the other parts say and run on.
   // Once the file is read, the model part folds to one line, so the tools
   // are on the first screen (walk of 5 Dec, T1). It opens on a press.
@@ -58,7 +51,7 @@ export function renderComputerTools(container, options) {
   const drawModel = part('#ctModel',
     () => (modelOpen ? modelPartHtml(options) : modelShortHtml(options)),
     (box, o) => (modelOpen
-      ? wireModelPart(box, { ...o, onChange: () => { options.onChange(); drawCluster(); drawTopic(); } })
+      ? wireModelPart(box, { ...o, onChange: () => { options.onChange(); } })
       : wireModelShort(box, {
         onOpen: () => {
           modelOpen = true;
@@ -67,8 +60,6 @@ export function renderComputerTools(container, options) {
         },
       })));
   drawModel();
-  drawCluster();
-  drawTopic();
   $('#ctBack', container).onclick = options.onBack;
   // Escape goes back to the work, as on the method screen (walk of 5 Dec,
   // T2). A field that uses Escape itself stops it first.

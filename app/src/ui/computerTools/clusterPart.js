@@ -76,7 +76,7 @@ export function clusterPartHtml({ project, inUse }, fileName) {
   const kOn = visit.method === 'kmeans' || visit.method === 'agglomerative';
   const status = visit.running ? `<span class="small" role="status">${esc(visit.running)}</span>` : `<span class="small warn" role="alert">${esc(visit.error)}</span>`;
   return `<h2 id="ctClusterTitle">Clustering and maps</h2>
-    <p class="small">Clustering puts ${unit} with similar embeddings together. Clusters are computer suggestions to read and question, for example as prompts for constant comparison; they are not codes or categories until you make them so. Needs the file read by the embedding model. On the 200 made-up interviews, k-means took 5 seconds and BERTopic-style with t-SNE 10 seconds on 2 processor cores; a weak laptop may take 3 times as long. The unit and seed are set above.</p>
+    <p class="small">Clustering puts ${unit} with similar embeddings together. Clusters are computer suggestions to read and question, for example as prompts for constant comparison; they are not codes or categories until you make them so. Needs the file read by the embedding model. On the 200 made-up interviews, k-means took 5 seconds and BERTopic-style with t-SNE 10 seconds on 2 processor cores; a weak laptop may take 3 times as long. The unit and seed are set in Embedding model and settings.</p>
     <fieldset class="ctField"><legend>Clustering method</legend>
       <p class="small">If you are unsure, start with k-means: it is the simplest to describe in a method section. Each other method says when it suits.</p>
       ${radios('ctMethod', METHODS, visit.method)}</fieldset>
