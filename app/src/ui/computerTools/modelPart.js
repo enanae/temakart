@@ -10,7 +10,7 @@
 import { $, $$, esc, formatBytes } from '../dom.js';
 import { keptModel } from '../../embed/modelStore.js';
 import { chosenModel, modelById } from '../../embed/modelChoice.js';
-import { workerCount, ENOUGH_GB } from '../../embed/modelClient.js';
+import { modelThreads } from '../../embed/threads.js';
 import { COMPUTER_UNITS, setUnit, setSeed, cleanSeed } from '../../core/computerTools.js';
 
 // navigator.deviceMemory is rounded down (0.25 to 8) and only Chromium
@@ -25,12 +25,11 @@ export function fitFor(model, memory = reportedMemory()) {
   return { allowed: true, note: `Fits this computer: the browser reports ${memory} GB of memory or more.` };
 }
 
-// How the model reads on this computer: with one processor core, or two
-// when there is memory to spare (embed/modelClient.js).
-export function coresLine(count = workerCount()) {
-  return count > 1
-    ? `On this computer the model reads with two processor cores at once, about twice as fast as with one; the second copy of the model uses 0.35 to 0.6 GB more memory.`
-    : `On this computer the model reads with one processor core. With ${ENOUGH_GB} GB of memory or more it would read with two, about twice as fast.`;
+// How many processor cores the model reads with on this computer.
+export function coresLine(threads = modelThreads()) {
+  return threads > 1
+    ? `On this computer the model reads with ${threads} processor cores at once.`
+    : 'On this computer the model reads with one processor core.';
 }
 
 const bytesOf = (manifest) => [...Object.values(manifest.files), manifest.runtime].reduce((sum, e) => sum + e.bytes, 0);

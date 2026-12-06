@@ -225,6 +225,8 @@ async function runOne(browser, size, variant, waitForMeaning, origin) {
   };
   try {
     await page.goto(origin);
+    // A first visit reloads once to use several cores (isolation.js).
+    await page.waitForFunction(() => crossOriginIsolated, null, { timeout: 10000 }).catch(() => {});
     await page.click(device.data);
     await page.waitForSelector('#go');
     await page.click('#go');

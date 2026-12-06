@@ -158,6 +158,7 @@ function buildStatic() {
   copy(path.join(APP, 'public/manifest.webmanifest'), path.join(DIST, 'manifest.webmanifest'));
   // Safari's tabs read a classic .ico file more reliably than PNG or SVG icons.
   copy(path.join(APP, 'public/favicon.ico'), path.join(DIST, 'favicon.ico'));
+  copy(path.join(APP, 'public/isolation-sw.js'), path.join(DIST, 'isolation-sw.js')); // at the top, so it covers the whole app
   // Where the data goes, for students, supervisors and data protection officers.
   copy(path.join(APP, 'public/data-flow.html'), path.join(DIST, 'data-flow.html'));
   const page = fs.readFileSync(path.join(APP, 'public/index.html'), 'utf8');
