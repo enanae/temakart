@@ -119,3 +119,11 @@ test('short answers: familiarisation reads by question when whole interviews are
   assert.deepEqual(orderAnswers(answers, ORDERS.SIMILAR, (id) => v[id]).map((a) => a.id), ['a', 'c', 'b']);
   assert.deepEqual(orderAnswers(answers, ORDERS.SIMILAR, () => null).map((a) => a.id), ['a', 'b', 'c'], 'file order before the similar answers are ready');
 });
+
+test('Welcome back without a kept file: the press opens the file picker at once (Safari), and the card says why', () => {
+  const src = fs.readFileSync(new URL('../src/ui/carryOn.js', import.meta.url), 'utf8');
+  assert.match(src, /if \(needsFile\) \{ choose\(key\); return; \}/, 'nothing awaited before the picker opens');
+  assert.ok(!/await open\(key\)\)\) choose\(key\)/.test(src), 'never open the picker after an await');
+  assert.match(src, /Your work is kept here, but not the interview file itself/);
+  assert.match(src, /If you choose a different file, it opens as a new project, and this work stays here/);
+});
