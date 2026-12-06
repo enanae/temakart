@@ -167,23 +167,21 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, cod
         <h2>${plural(layout.students.length, 'student')}, ${plural(layout.answerCount, 'answer')} with text</h2>
         <div id="counts"></div>
         <div class="list" id="preview" tabindex="0" role="region" aria-label="Preview of the answers"></div>
-        <p class="small">${layout.emptyCells ? `${plural(layout.emptyCells, 'cell was', 'cells were')} empty and ${layout.emptyCells === 1 ? 'is' : 'are'} left out.` : 'No empty cells.'} Only students with at least one answer are counted, so a note in the sheet may give a higher number.</p>
+        ${layout.emptyCells ? `<p class="small">${plural(layout.emptyCells, 'empty cell')} left out.</p>` : ''}
         <p class="small" id="codesLine" aria-live="polite">${codesLine(codeImport, bringing)}</p>
       </div>
     </div>
-    <h2>Point at a cell to check</h2>
-    <p class="small pointHelp">The top of the sheet. Point at a cell, or move with the arrow keys, to see what we make of it.</p>
+    <details class="probeFold"><summary>Point at a cell to check what we make of it</summary>
     <div class="probe">
       ${sheetPreview(layout)}
       <div class="box probeOut">
         <div id="meaning" aria-live="polite"></div>
-        <button class="btn small decide" id="wrong" aria-describedby="wrongHelp">This is wrong</button>
-        <span class="small" id="wrongHelp">Opens “Check the columns”, where you pick the columns yourself.</span>
       </div>
-    </div>
+    </div></details>
     ${rememberChoiceHtml()}
     <div class="nav tableNav setupBar">
       <button class="btn back" id="back">← Another file</button>
+      <button class="btn" id="wrong" aria-describedby="wrongHelp">This is wrong</button><span class="srOnly" id="wrongHelp">Opens “Check the columns”, where you pick the columns yourself.</span>
       <button class="btn decide" id="go">Looks right</button>
     </div>
   </section>`;

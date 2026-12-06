@@ -241,7 +241,7 @@ export function renderMethodScreen(container, options) {
   container.innerHTML = `<section class="methodChoice">
     ${current ? '' : shapeHtml(shape, nameOf)}
     <h1 tabindex="-1">Which method are you using?</h1>
-    <p class="lede">This decides which steps you see and what they are called. You can change it later from the Method button, and nothing you have coded is lost.</p>
+    <p class="lede">It sets your steps. You can change it later; nothing you code is lost.</p>
     <div class="mthCols">
       <nav class="mthList" id="methodList" aria-label="Methods">${listHtml(picked)}</nav>
       <section class="mthDetail" id="methodDetail" aria-label="The method you picked"></section>
