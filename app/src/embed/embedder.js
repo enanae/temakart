@@ -6,6 +6,7 @@
 import { env, AutoModel, AutoTokenizer, FeatureExtractionPipeline } from '@huggingface/transformers';
 import { fetchPieces, streamOnce, joinOnce } from './chunkedFile.js';
 import { modelPartGetter } from './modelStore.js';
+import { modelThreads } from './threads.js';
 
 
 // Hands transformers.js the model files we already downloaded, by file
@@ -51,7 +52,10 @@ function configure(base, pieces, sizes, runtime, runtimeLoader) {
   env.useWasmCache = false;
   wasm.wasmPaths = { mjs: new URL(runtimeLoader, base).href };
   wasm.wasmBinary = runtime;
-  wasm.numThreads = 1; // several threads need special server headers we cannot set
+  // Several cores only on a cross-origin isolated page (isolation.js); up to
+  // 4, measured 6 Dec 2026: 2 cores 54 s -> 35 s, 4 cores 28 s, the same
+  // embeddings, about 25 MB more memory, the page as responsive as before.
+  wasm.numThreads = modelThreads();
   wasm.proxy = false; // we are already in a worker
 }
 
