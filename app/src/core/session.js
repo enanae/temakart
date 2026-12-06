@@ -8,6 +8,11 @@ import { moveSavedStep } from './stepMigration.js';
 import { Project } from './project.js';
 
 const PREFIX = 'temakart:';
+// How the file was read (sheet, column names, table names), so coming back
+// opens at the saved step without Check the columns (design round 3, 6
+// December 2026). Column and group names only, never interview text. Its
+// own prefix, so savedWork never reads it as a project.
+const SETUP_PREFIX = 'temakart-setup:';
 
 export async function fileKey(arrayBuffer) {
   const hash = await crypto.subtle.digest('SHA-256', arrayBuffer);
@@ -71,10 +76,27 @@ export function savedWork() {
   }
 }
 
+// setup: { kind: 'columns', sheetName, headerRow, mapping, shown } or
+// { kind: 'table', sheetName, names }.
+export function rememberSetup(key, setup) {
+  try {
+    localStorage.setItem(SETUP_PREFIX + key, JSON.stringify(setup));
+  } catch { /* storage full or blocked: the check screen shows next time */ }
+}
+
+export function setupFor(key) {
+  try {
+    return JSON.parse(localStorage.getItem(SETUP_PREFIX + key));
+  } catch {
+    return null;
+  }
+}
+
 // Removes one file's saved themes and progress from this browser.
 export function removeSession(key) {
   try {
     localStorage.removeItem(PREFIX + key);
+    localStorage.removeItem(SETUP_PREFIX + key);
     return true;
   } catch {
     return false;
@@ -85,7 +107,7 @@ export function removeSession(key) {
 // (browsers keep this text as two bytes per character).
 export function sessionBytes(key) {
   try {
-    return (localStorage.getItem(PREFIX + key)?.length ?? 0) * 2;
+    return ((localStorage.getItem(PREFIX + key)?.length ?? 0) + (localStorage.getItem(SETUP_PREFIX + key)?.length ?? 0)) * 2;
   } catch {
     return 0;
   }

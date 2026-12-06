@@ -4,12 +4,13 @@
 import { $ } from './ui/dom.js';
 import { NetworkWatch } from './privacy/networkWatch.js';
 import { readSheets } from './file/workbook.js';
-import { toAnswers, questionTexts } from './file/columns.js';
-import { findCrossTab, codesForStudents } from './file/crossTab.js';
+import { toAnswers, questionTexts, backgroundColumns } from './file/columns.js';
+import { sheetFromGrid } from './file/grid.js';
+import { findCrossTab, codesForStudents, crossTabAnswers, groupNames } from './file/crossTab.js';
 import { codesOffer, codeCount } from './core/fileCodes.js';
 import { prepareCorpus, findMeaning, isRemembered } from './core/readFile.js';
 import { fanOut } from './core/fanOut.js';
-import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey } from './core/session.js';
+import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey, rememberSetup, setupFor } from './core/session.js';
 import { HELP } from './core/project.js';
 import { routeOf, startStep, toolSwitches, SCREENS } from './core/route.js';
 import { keepFile, forgetFile } from './core/keptFiles.js';
@@ -61,16 +62,50 @@ function showStart() {
 }
 
 // A table made for people (a cross-tab) is unfolded on its own screen; any
-// other file goes to "Check the columns".
-async function showFile(buffer, fileName) {
+// other file goes to "Check the columns". resume: the saved work to carry
+// on with, from the start page's card; it opens at its step when the file
+// can be read as last time.
+async function showFile(buffer, fileName, resume = null) {
   const sheets = readSheets(buffer);
   if (!sheets.length) throw new Error('it has no rows with data');
   const key = await fileKey(buffer);
   const layouts = sheets.map(findCrossTab).filter(Boolean);
+  if (resume && await resumeFile({ sheets, fileName, key, buffer, layouts, sessionKey: resume })) return;
   // A sheet without hand-typed codes is the plain answers; prefer it.
   const layout = layouts.find((l) => !l.hasCodes) ?? layouts[0];
   if (layout) showTable({ sheets, fileName, key, buffer, layout, codesLayout: layouts.find((l) => l.hasCodes) });
   else showColumns({ sheets, fileName, key, buffer });
+}
+
+// Coming back (design round 3): the file is read with the choices from
+// last time, with no check screen. False when there are none, or they no
+// longer fit this file; the check screen then shows as on a first visit.
+async function resumeFile({ sheets, fileName, key, buffer, layouts, sessionKey }) {
+  const setup = setupFor(sessionKey);
+  const file = { fileName, buffer, sessionKey };
+  if (setup?.kind === 'columns') {
+    let sheet = sheets.find((s) => s.name === setup.sheetName);
+    if (!sheet || columnsSessionKey(key, setup.mapping) !== sessionKey) return false;
+    if (setup.headerRow !== sheet.headerRow) sheet = sheetFromGrid(sheet.name, sheet.grid, setup.headerRow);
+    const { mapping } = setup;
+    if (!sheet.columns.includes(mapping.text)) return false;
+    const background = backgroundColumns(sheet, mapping);
+    const answers = toAnswers(sheet, mapping, background);
+    if (answers.length < 2) return false;
+    const remembering = await isRemembered(model, answers);
+    read({ ...file, answers, questionTexts: questionTexts(sheet, mapping), shown: (setup.shown ?? []).filter((c) => background.includes(c)), remembering });
+    return true;
+  }
+  if (setup?.kind === 'table') {
+    const layout = layouts.find((l) => l.sheetName === setup.sheetName);
+    if (!layout || tableSessionKey(key, layout.sheetName) !== sessionKey) return false;
+    const names = groupNames(setup.names);
+    const answers = crossTabAnswers(layout, names);
+    const remembering = await isRemembered(model, answers);
+    read({ ...file, answers, questionTexts: new Map(), questionPrefix: '', shown: [names.group, names.section], remembering });
+    return true;
+  }
+  return false;
 }
 
 // codesLayout: a sheet with a KODER column of hand-typed codes, if any.
@@ -97,18 +132,21 @@ function showTable({ sheets, fileName, key, buffer, layout, codesLayout }) {
     onBack: showStart,
     onColumns: () => showColumns({ sheets, fileName, key, buffer, onTable: () => showTable({ sheets, fileName, key, buffer, layout, codesLayout }) }),
     isRemembered: (answers) => isRemembered(model, answers),
-    onConfirm: ({ answers, names, remembering, bringCodes }) => read({
-      codes: bringCodes ? { list: offer.list, from: codeImport } : null,
-      leftOut: !bringCodes && ['first', 'new'].includes(offer.kind) ? offer.list : null,
-      answers,
-      questionTexts: new Map(),
-      questionPrefix: '',
-      shown: [names.group, names.section],
-      remembering,
-      fileName,
-      buffer,
-      sessionKey,
-    }),
+    onConfirm: ({ answers, names, remembering, bringCodes }) => {
+      rememberSetup(sessionKey, { kind: 'table', sheetName: layout.sheetName, names });
+      read({
+        codes: bringCodes ? { list: offer.list, from: codeImport } : null,
+        leftOut: !bringCodes && ['first', 'new'].includes(offer.kind) ? offer.list : null,
+        answers,
+        questionTexts: new Map(),
+        questionPrefix: '',
+        shown: [names.group, names.section],
+        remembering,
+        fileName,
+        buffer,
+        sessionKey,
+      });
+    },
   });
 }
 
@@ -120,15 +158,18 @@ function showColumns({ sheets, fileName, key, buffer, onTable = null }) {
     onBack: showStart,
     onTable,
     isRemembered: (answers) => isRemembered(model, answers),
-    onConfirm: ({ sheet, mapping, background, shown, remembering }) => read({
-      answers: toAnswers(sheet, mapping, background),
-      questionTexts: questionTexts(sheet, mapping),
-      shown,
-      remembering,
-      fileName,
-      buffer,
-      sessionKey: columnsSessionKey(key, mapping),
-    }),
+    onConfirm: ({ sheet, mapping, background, shown, remembering }) => {
+      rememberSetup(columnsSessionKey(key, mapping), { kind: 'columns', sheetName: sheet.name, headerRow: sheet.headerRow, mapping, shown });
+      read({
+        answers: toAnswers(sheet, mapping, background),
+        questionTexts: questionTexts(sheet, mapping),
+        shown,
+        remembering,
+        fileName,
+        buffer,
+        sessionKey: columnsSessionKey(key, mapping),
+      });
+    },
   });
 }
 
