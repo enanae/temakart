@@ -1029,7 +1029,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
    heading; Carry on goes back to the step, and the route with it. */
 .work.atHome :is(#stepHead,#loopBox){display:none}
 .homePage{display:grid;gap:16px}
-.homeTitle{margin:0;font-size:24px}
+.homeTitle{margin:0;font-size:24px;line-height:1.25} /* the page heading here, since the step heading is hidden */
 .homePage .lede{margin:0}
 .homeWhere{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .homeWhere p{margin:0}
@@ -1058,3 +1058,31 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .questionScope{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 @media (max-width:900px){.homeCols{grid-template-columns:1fr}}
 .noCopy p{margin:6px 0 0;max-width:70ch}
+
+/* how the computer reads the answers (design round 13): one folded section
+   of the project overview, the only place this is explained */
+.howReads>summary{cursor:pointer;display:grid;gap:4px;list-style:none}
+.howReads>summary::-webkit-details-marker{display:none}
+.howReads>summary h3{display:flex;align-items:center;gap:8px}
+.howReads>summary h3::before{content:"";width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);transition:transform .15s}
+.howReads[open]>summary h3::before{transform:rotate(45deg)}
+.howReads>summary:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
+.readSteps{display:grid;gap:18px;margin-top:6px}
+.readStep{display:grid;gap:6px}
+.readStep h4{margin:0;font-size:15px}
+.readStep p{margin:0}
+.readQuote{font-size:16px;max-height:9.5em;overflow:auto}
+.readBars{display:flex;align-items:center;gap:2px;height:56px}
+.readBars i{flex:1;background:var(--ink);border-radius:1px}
+.readBars i.neg{opacity:.4}
+.readNear{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.readNear li{display:grid;grid-template-columns:3em minmax(0,1fr);gap:4px 10px;align-items:center}
+.readNear li b{text-align:right;font-variant-numeric:tabular-nums}
+.readNear li .small{grid-column:2}
+.readMeter{display:block;height:10px;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:var(--paper)}
+.readMeter i{display:block;height:100%;background:var(--ink)}
+.readMeter.loose i{background:var(--pencil)}
+.readMisses{border-collapse:collapse;width:100%;font-size:14px}
+.readMisses th,.readMisses td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.readMisses th{color:var(--soft);font-weight:600}
+.readMisses .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}

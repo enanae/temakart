@@ -5,11 +5,12 @@
 import { $, $$, esc } from './dom.js';
 import { attachCodeSuggest } from './codeSuggest.js';
 import { partsDecorator } from './coding/parts.js'; // marks the coded segments
-import { closenessLabel, VERY_SIMILAR, SIMILAR } from '../core/closeness.js';
+import { closenessLabel } from '../core/closeness.js';
 import { drawLocalMap } from './localMap.js';
 import { themeStyle } from './themeLook.js';
 import { plural } from './plural.js';
 import { shownHtml } from './shownText.js';
+import { openHowItReadsNext } from './coding/howItReads.js';
 import { mapOn, wireViewSwitch, renderReadingMap } from '../map/readingMap.js';
 import { paragraphSource } from '../map/mapSources.js';
 import { codingWords, groupWords } from '../core/methods.js';
@@ -133,12 +134,6 @@ function wholeInterview(ws) {
     return `<p class="${i === ws.current ? 'here' : ''}"><b>${esc(corpus.questionName(u.question))}</b>${shownHtml(ws.project, u)}</p>`;
   }).join('');
 }
-
-// For a methods section: which model, and where each closeness label starts.
-const HOW_CLOSE = 'The embedding model paraphrase-multilingual-MiniLM-L12-v2 runs on this computer and turns each paragraph into 384 numbers. '
-  + 'Closeness is the cosine similarity between two paragraphs’ numbers, from 0 (unrelated) to 1 (same meaning). '
-  + `Very similar means ${VERY_SIMILAR.toFixed(2)} or more, Similar ${SIMILAR.toFixed(2)} to ${VERY_SIMILAR.toFixed(2)}, and Loosely similar below ${SIMILAR.toFixed(2)}. `
-  + 'For each paragraph, the five closest paragraphs from other people are shown.';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 
@@ -283,11 +278,8 @@ function similarSide(ws) {
       </div>
       <label class="toggle"><input type="checkbox" id="showSpace" data-focus="showSpace" ${ws.settings.showSpace ? 'checked' : ''}> Show as a map</label>
       <div class="localMap" id="localMap" ${ws.settings.showSpace ? '' : 'hidden'}></div>
-      <p class="why">${ws.settings.showSpace ? 'In the picture, nearer the middle means more similar. ' : ''}Close means same topic, not same opinion. Underlined words are words both answers use. All similar answers come from other people.</p>
-      <div class="howClose">
-        <button class="btn small show" id="howCloseToggle" data-focus="howClose" aria-expanded="${ws.settings.howCloseness}">${ws.settings.howCloseness ? 'Hide how closeness is measured' : 'How is closeness measured?'}</button>
-        <p class="small" ${ws.settings.howCloseness ? '' : 'hidden'}>${HOW_CLOSE}</p>
-      </div>
+      <p class="why">${ws.settings.showSpace ? 'In the picture, nearer the middle means more similar. ' : ''}Here each paragraph is compared on its own. Underlined words are words both answers use. All similar answers come from other people.</p>
+      <div class="howClose"><button class="btn small show" id="whyThese" data-focus="whyThese">Why these?</button></div>
       <div class="cards" id="cards">${neighbourCards(ws)}</div>
     </div>`;
 }
@@ -406,5 +398,5 @@ function wireReadTab(body, ws) {
 function wireSimilarSide(body, ws) {
   $('#otherQuestions', body).onchange = (e) => ws.setting('otherQuestionsOnly', e.target.checked);
   $('#showSpace', body).onchange = (e) => ws.setting('showSpace', e.target.checked);
-  $('#howCloseToggle', body).onclick = () => ws.setting('howCloseness', !ws.settings.howCloseness);
+  $('#whyThese', body).onclick = () => { openHowItReadsNext(); ws.method.overview?.(); };
 }
