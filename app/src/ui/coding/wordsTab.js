@@ -60,7 +60,7 @@ function usesList(ws) {
 }
 
 function renderUses(body, ws) {
-  body.innerHTML = `<div class="keyWords wordSearch">${besidePane(usesList(ws), USES, { quoting: false, coding: true })}</div>`;
+  body.innerHTML = `<div class="keyWords wordSearch">${besidePane(usesList(ws), USES, { narrow: true, quoting: false, coding: true })}</div>`;
   wireWordList(body, ws);
   const go = $('#toTerms', body);
   if (go) go.onclick = () => ws.routeNav.open(Number(go.dataset.step), ws);

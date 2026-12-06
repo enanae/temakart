@@ -29,7 +29,7 @@ export function renderReadingScreen(container, { fileName, onStartNow }) {
     </div>
     <div class="startNow">
       <button class="btn go" id="startNow">Start reading now</button>
-      <p class="small">You can read and make themes while this runs. Similar answers appear beside each answer when they are ready.</p>
+      <p class="small">You can read and code while this runs. Similar answers appear beside each answer when they are ready.</p>
     </div>
     <p class="small" id="readError" role="alert"></p>
   </section>`;

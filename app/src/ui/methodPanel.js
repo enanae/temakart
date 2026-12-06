@@ -27,7 +27,7 @@ function switchHtml({ id, name, note, on, where, reason }) {
 function marksSwitchHtml(on) {
   return `<li><button class="toolSwitch" role="switch" aria-checked="${on}" id="deidMarks" data-focus="switch-deidMarks" aria-describedby="note-deidMarks">
       <span class="track" aria-hidden="true"><span class="knob"></span></span><b>Show words to check while reading</b></button>
-    <span class="small" id="note-deidMarks">A dotted line under words found in De-identify that you have not decided on yet. Select any words in an answer to hide them as a detail.</span></li>`;
+    <span class="small" id="note-deidMarks">A dotted line under words found in De-identify that you have not decided on yet. Select any words in an answer to replace them with a placeholder.</span></li>`;
 }
 
 function addHtml() {

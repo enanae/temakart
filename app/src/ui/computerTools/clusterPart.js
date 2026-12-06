@@ -27,7 +27,7 @@ const METHODS = [
   ['hdbscan', 'BERTopic-style (UMAP + HDBSCAN)', 'Finds dense regions after UMAP; you do not choose k. Items in no dense region are left out and counted. Built for many short texts.'],
 ];
 const LAYOUTS = [
-  ['umap', 'UMAP', 'The same layout as the whole map.'],
+  ['umap', 'UMAP', 'The same layout as the map of all answers.'],
   ['classical', 'Classical scaling', 'The two directions in which the embeddings differ most (the same as principal component analysis here). Keeps large distances best.'],
   ['tsne', 't-SNE', `Keeps close neighbours close and pulls clusters apart. Up to ${MAX_TSNE.toLocaleString('en-GB')} items.`],
 ];

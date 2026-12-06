@@ -113,7 +113,7 @@ export function wordButton(ws, word, inner = esc(word), chosen = '') {
 }
 
 // The two columns: the list, and the pane its concordance shows in.
-export const besidePane = (list, paneKey, { wide = false, quoting = true, coding = false } = {}) => `<div class="wordsTwo${wide ? ' wide' : ''}"><div class="wordList" data-pane="${esc(paneKey)}" data-quoting="${quoting}" data-coding="${coding}">${list}</div><section class="kwicHost" id="kwicHost"></section></div>`;
+export const besidePane = (list, paneKey, { wide = false, narrow = false, quoting = true, coding = false } = {}) => `<div class="wordsTwo${wide ? ' wide' : ''}${narrow ? ' narrow' : ''}"><div class="wordList" data-pane="${esc(paneKey)}" data-quoting="${quoting}" data-coding="${coding}">${list}</div><section class="kwicHost" id="kwicHost"></section></div>`;
 
 // J and K go through the words of a list, choosing each where the pane is
 // in view; Enter on a word moves into its lines.
@@ -221,7 +221,7 @@ function oneStudent(ws, texts, out) {
   const student = ws.countsStudent && ws.students().some((st) => st.id === ws.countsStudent) ? ws.countsStudent : '';
   const words = student ? wordsOfStudent(texts, student, out).slice(0, 20) : [];
   return `<div class="oneStudent"><label class="small" for="countsStudent">One student’s words</label>
-    <select class="field" id="countsStudent" data-focus="countsStudent"><option value="">Choose a student</option>${ws.students().map((st) => `<option value="${esc(st.id)}" ${st.id === student ? 'selected' : ''}>${esc(ws.personName(st.id))}</option>`).join('')}</select>
+    <select class="field" id="countsStudent" data-focus="countsStudent"><option value="">Choose a student</option>${ws.students().map((st) => ({ id: st.id, name: ws.personName(st.id) })).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })).map((st) => `<option value="${esc(st.id)}" ${st.id === student ? 'selected' : ''}>${esc(st.name)}</option>`).join('')}</select>
     ${student ? `<p class="small">${words.map((w) => `${esc(w.word)} (${w.uses})`).join(', ') || 'No words left after the counting rules.'}</p>` : ''}</div>`;
 }
 

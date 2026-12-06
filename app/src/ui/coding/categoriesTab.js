@@ -205,7 +205,7 @@ function toolTitle(ws, view) {
   const g = groupWords(ws.project.method);
   if (view === 'define') return `<h2 class="toolHead">${g.Many}: names and definitions</h2>`;
   if (view === 'map') return `<h2 class="toolHead">${g.Many} on a map</h2>`;
-  return `<h2 class="toolHead">Codes to ${g.many}</h2><span class="small">Group your codes. ${g.Many} count students, not answers.</span>`;
+  return `<h2 class="toolHead">Your codes and ${g.many}</h2><span class="small">Group your codes. ${g.Many} count students, not answers.</span>`;
 }
 
 export function renderCategoriesTab(body, ws) {

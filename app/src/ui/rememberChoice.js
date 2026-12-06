@@ -4,7 +4,7 @@
 import { $ } from './dom.js';
 
 const REMEMBER_HELP = 'Next time, open it again from the start page with one click, also after the app is updated, and the similar answers are ready in seconds. '
-  + 'This keeps a copy of the file, so the interview text is stored in this browser, together with the model’s numbers for each paragraph and each one’s place on the whole map. '
+  + 'This keeps a copy of the file, so the interview text is stored in this browser, together with the embedding of each paragraph and each one’s place on the map of all answers. '
   + 'Only tick this on your own computer, never on a shared one. You can delete the copy on the start page at any time, or untick this box.';
 const REMEMBERED_NOTE = ' This file is remembered from last time; untick to delete the copy and the remembered similar answers and map.';
 

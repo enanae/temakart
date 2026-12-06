@@ -9,6 +9,7 @@ import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { newCodesCurve, categoryRows, CHANGE, STEP_SIZES, DEFAULT_STEP } from '../../core/saturation.js';
 import { WAYS, WAY_NAMES } from '../../core/readingWays.js';
+import { groupWords } from '../../core/methods.js';
 
 // The chart is drawn at the width of its box, so its text stays readable
 // on a phone.
@@ -173,12 +174,12 @@ function rowsSection(ws, answers) {
   const gt = isGT(ws);
   const called = ws.project.method?.called ?? 'categories';
   const title = called.charAt(0).toUpperCase() + called.slice(1);
-  if (!rows.length) return gt ? `<section class="satRows"><h2>Theoretical saturation: your ${esc(called)}</h2><p class="small">Group your codes into ${esc(called)} first; saturation is judged per ${esc(called.replace(/ies$/, 'y').replace(/s$/, ''))}.</p></section>` : '';
+  if (!rows.length) return gt ? `<section class="satRows"><h2>Theoretical saturation: your ${esc(called)}</h2><p class="small">Group your codes into ${esc(called)} first; saturation is judged per ${esc(groupWords(ws.project.method).one)}.</p></section>` : '';
   const open = rows.find((r) => rowKey(r) === ws.saturationRow) ?? null;
   const judged = rows.filter((r) => r.id && ws.project.saturated[r.id]).length;
   const heading = gt
     ? `<h2 id="satRowsTitle">Theoretical saturation: your ${esc(called)}</h2>
-      <p class="small">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows when each last changed and how many memos you wrote on it, and marking one saturated asks you to write why. ${judged} of ${plural(rows.filter((r) => r.id).length, called.replace(/ies$/, 'y').replace(/s$/, ''))} judged saturated.</p>`
+      <p class="small">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows when each last changed and how many memos you wrote on it, and marking one saturated asks you to write why. ${judged} of ${plural(rows.filter((r) => r.id).length, groupWords(ws.project.method).one, groupWords(ws.project.method).many)} judged saturated.</p>`
     : `<h3 id="satRowsTitle">${esc(title)}: when each last changed</h3>
       <p class="small">For theoretical saturation: whether your ${esc(called)} still gain codes or change meaning.</p>`;
   return `<section class="satRows" aria-labelledby="satRowsTitle">
