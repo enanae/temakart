@@ -196,6 +196,29 @@ export function inside(shape, x, y) {
   return crossings;
 }
 
+function outline(g, { corners, centre, rings }, colour) {
+  g.setLineDash([5, 4]);
+  g.lineWidth = 2;
+  g.strokeStyle = colour;
+  g.beginPath();
+  if (rings) {
+    for (const p of rings) { g.moveTo(p.x + OUTLINE_PAD, p.y); g.arc(p.x, p.y, OUTLINE_PAD, 0, Math.PI * 2); }
+  } else if (corners.length >= 3) {
+    corners.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
+    g.closePath();
+  } else g.arc(centre.x, centre.y, OUTLINE_PAD * 2, 0, Math.PI * 2);
+  g.stroke();
+}
+
+// What a press on the map picks: a count, else the cluster of the dot
+// under it, else -1. groupOf(dot index) -> cluster index or -1.
+export function pickArea(shapes, dots, groupOf, x, y) {
+  const label = shapes.findIndex(({ label: b }) => b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
+  if (label >= 0) return label;
+  const dot = dotAt(dots, x, y);
+  return dot < 0 ? -1 : groupOf(dot);
+}
+
 // The first outline under (x, y), as an index into shapes, or -1. Smaller
 // outlines win where they overlap.
 export function areaAt(shapes, x, y) {
@@ -206,6 +229,11 @@ export function areaAt(shapes, x, y) {
   return best;
 }
 
+// Design round 4 (S11): the clusters are found in 384 dimensions and the
+// map has 2, so outlines of different clusters can lie on top of each
+// other. Only the chosen cluster gets its outline; every cluster shows its
+// count at its centre, and the counts never print on top of each other.
+// Each shape gets `label`, the box its count was drawn in, for picking.
 export function drawAreas(g, shapes, { chosen = -1 } = {}) {
   const pencil = cssVar('--pencil');
   const ink = cssVar('--ink');
@@ -214,31 +242,28 @@ export function drawAreas(g, shapes, { chosen = -1 } = {}) {
   g.font = '600 12px Figtree, system-ui, sans-serif';
   g.textAlign = 'center';
   const placed = []; // labels already drawn, so two counts never print on top of each other
-  shapes.forEach((shape, k) => {
-    const { corners, centre, count, rings } = shape;
-    g.setLineDash([5, 4]);
-    g.lineWidth = k === chosen ? 2 : 1.25;
-    g.strokeStyle = k === chosen ? ink : pencil;
-    g.beginPath();
-    if (rings) {
-      for (const p of rings) { g.moveTo(p.x + OUTLINE_PAD, p.y); g.arc(p.x, p.y, OUTLINE_PAD, 0, Math.PI * 2); }
-    } else if (corners.length >= 3) {
-      corners.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
-      g.closePath();
-    } else g.arc(centre.x, centre.y, OUTLINE_PAD * 2, 0, Math.PI * 2);
-    g.stroke();
-    const ys = rings ? rings.map((p) => p.y - OUTLINE_PAD) : corners.map((p) => p.y);
-    const label = String(count);
-    const width = g.measureText(label).width + 8;
-    const box = { x: centre.x - width / 2, y: Math.min(...ys, centre.y - OUTLINE_PAD * 2) - 16, w: width, h: 15 };
+  if (shapes[chosen]) outline(g, shapes[chosen], pencil);
+  // The chosen count first, so it keeps its place at the centre.
+  const order = shapes.map((_, k) => k).sort((a, b) => (b === chosen) - (a === chosen));
+  for (const k of order) {
+    const shape = shapes[k];
+    const label = String(shape.count);
+    const width = g.measureText(label).width + 10;
+    const box = { x: shape.centre.x - width / 2, y: shape.centre.y - 9, w: width, h: 18 };
     const hits = (b) => placed.some((o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h);
-    for (let tries = 0; tries < 12 && hits(box); tries++) box.y -= 16;
+    for (let tries = 0; tries < 16 && hits(box); tries++) box.y += tries % 2 ? 19 * (tries + 1) : -19 * (tries + 1);
     placed.push(box);
+    shape.label = box;
     g.setLineDash([]);
     g.fillStyle = paper;
-    g.fillRect(box.x, box.y, box.w, box.h);
+    g.strokeStyle = k === chosen ? ink : pencil;
+    g.lineWidth = k === chosen ? 1.5 : 1;
+    g.beginPath();
+    g.roundRect(box.x, box.y, box.w, box.h, 6);
+    g.fill();
+    g.stroke();
     g.fillStyle = k === chosen ? ink : cssVar('--soft');
-    g.fillText(label, centre.x, box.y + 12);
-  });
+    g.fillText(label, shape.centre.x, box.y + 13);
+  }
   g.restore();
 }
