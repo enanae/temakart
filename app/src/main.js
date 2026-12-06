@@ -260,7 +260,7 @@ async function startReading(file, session) {
     atTop();
     const Kind = opening || to === SCREENS.CODING ? CodingWorkspace : Workspace;
     const route = { steps, step, onOpenStep: openStep, onStepChange: keepStep };
-    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, method: methodActions, route, opening });
+    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, method: methodActions, route, opening, readOne: (text, onStarting) => model.readOne(text, onStarting) });
     keepStep(step);
     progress.add(workspace.meaningStatus);
   };

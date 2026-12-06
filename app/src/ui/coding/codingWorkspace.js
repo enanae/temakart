@@ -14,6 +14,7 @@ import { SCREENS } from '../../core/route.js';
 import { RouteNav, renderLaterStep, renderPreconceptionsStep, tidyToolHeading } from '../routeBar.js';
 import { saveSession } from '../../core/session.js';
 import { answersFromUnits, answerVectors, blindNumbers, mixedOrder } from '../../core/answers.js';
+import { searchVector, closestAnswers, searchedWith } from '../../core/closeToCode.js';
 import { quoteText, wordsIn } from '../../core/quotes.js';
 import { VarietyTracker } from '../../core/variety.js';
 import { dot } from '../../core/neighbours.js';
@@ -56,6 +57,8 @@ import { saveFile, datedName } from '../saveFile.js';
 import { deidSheet, readDeidSheet, applySharedDeid } from '../../core/sharedDeid.js';
 import { projectTexts } from '../../core/deidentify.js';
 
+const CLOSE_PAGE = 10; // answers close to a code shown at a time
+
 const TABS = [
   ['home', 'Project overview', renderHomeTab],
   ['code', 'Read and code', renderReadCodeTab],
@@ -82,8 +85,9 @@ export class CodingWorkspace {
   // route: { steps, step, onOpenStep, onStepChange }, see ui/routeBar.js.
   // opening: a kept project opens on its overview (design round 9);
   // 'memos' opens the Memos page instead (design round 13).
-  constructor(container, { corpus, session, key, fileName, shown, onNewFile, method, route, opening = false }) {
+  constructor(container, { corpus, session, key, fileName, shown, onNewFile, method, route, opening = false, readOne = null }) {
     this.container = container;
+    this.readOne = readOne; // reads one text with the embedding model (design round 14)
     this.corpus = corpus;
     this.session = session;
     this.project = session.project;
@@ -413,11 +417,11 @@ export class CodingWorkspace {
   // Shape check (6 Dec 2026): gives a similar answer (index j) the code,
   // from the similar answers beside the answer being read. The audit trail
   // says so, and focus stays on the button.
-  giveCode(j, code, focus) {
+  giveCode(j, code, focus, foundAs = 'a similar answer') {
     if (!code) return;
     const added = this.project.codeAnswer(this.answers[j].id, code);
     if (added === null) return;
-    this.project.history.add(`Gave “${added}” to a similar answer (${this.studentName(j).toLowerCase()})`);
+    this.project.history.add(`Gave “${added}” to ${foundAs} (${this.studentName(j).toLowerCase()})`);
     this.focusNext(focus);
     this.changed();
   }
@@ -510,6 +514,34 @@ export class CodingWorkspace {
     this.bookPanel = null;
     this.focusNext(`book-${code}`);
     this.render();
+  }
+
+  // Design round 14: the answers closest in meaning to a code, from its
+  // definition and the answers that have it. The definition is read by the
+  // embedding model in this browser. A search runs when the person asks
+  // for it; answers given the code from the list leave the list, and the
+  // search itself stays until it is asked for again.
+  async findCloseToCode(code) {
+    const definition = this.project.codeCards.of(code).definition.trim();
+    const coded = this.project.codes.answersWith(code).map((id) => this.indexById.get(id)).filter((i) => i !== undefined);
+    const key = JSON.stringify([code, definition, coded]);
+    if (this.closeSearch?.key === key && this.closeSearch.state === 'ready') return;
+    const search = { key, code, definition, state: 'reading', shown: CLOSE_PAGE, coded: coded.length };
+    this.closeSearch = search;
+    if (!this.hasMeaning) { search.state = 'waiting'; return; }
+    if (!definition && !coded.length) { search.state = 'empty'; return; }
+    try {
+      const said = definition ? await this.readOne(definition, () => this.say('Starting the embedding model to read the definition.')) : null;
+      search.hits = closestAnswers(this.vectors, searchVector(said, coded.map((i) => this.vectors[i])), new Set(coded));
+      search.state = 'ready';
+      if (this.closeSearch !== search) return;
+      this.project.history.add(`Searched for answers close in meaning to the code “${code}”, from ${searchedWith(Boolean(definition), coded.length)}`);
+      this.save();
+    } catch (error) {
+      search.state = 'failed';
+      search.error = error?.message ?? String(error);
+    }
+    if (this.closeSearch === search && this.bookPanel === 'close' && this.shownCode() === code) this.render();
   }
 
   showBookPanel(panel, focusKey) {

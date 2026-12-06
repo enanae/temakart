@@ -1,0 +1,49 @@
+// Answers close to a code (design round 14, option A): the semantic search
+// the first vision asked for, "search the space for your own themes". The
+// search is the code's own codebook entry: its definition, read by the
+// embedding model like any answer, together with the answers that already
+// have the code. Measured on the synthetic set with its answer key
+// (6 Dec 2026, MiniLM): of the 20 closest answers, 53% carry the theme from
+// a definition alone and 64% from a definition and three coded answers,
+// against 7% by chance; a single word finds only 27%, so a code with only a
+// name is not searched.
+import { dot } from './neighbours.js';
+
+function normalised(vector) {
+  const length = Math.sqrt(dot(vector, vector)) || 1;
+  return vector.map((v) => v / length);
+}
+
+function mean(vectors) {
+  const sum = new Float32Array(vectors[0].length);
+  for (const vector of vectors) vector.forEach((v, d) => { sum[d] += v; });
+  return sum;
+}
+
+// The search vector: the definition and the coded answers count equally,
+// however many answers there are. definition: a vector or null; coded:
+// the vectors of the answers with the code. Null when there is neither.
+export function searchVector(definition, coded) {
+  const parts = [];
+  if (definition) parts.push(normalised(definition));
+  if (coded.length) parts.push(normalised(mean(coded)));
+  return parts.length ? normalised(mean(parts)) : null;
+}
+
+// Every answer not in skip, closest to the search first:
+// [{ index, closeness }]. A ranking, not a verdict: a definition is never
+// as close to an answer as two answers are to each other, so there is no
+// cut-off.
+export function closestAnswers(vectors, search, skip = new Set()) {
+  const found = [];
+  vectors.forEach((vector, index) => { if (!skip.has(index)) found.push({ index, closeness: dot(vector, search) }); });
+  return found.sort((a, b) => b.closeness - a.closeness);
+}
+
+// What the search was made from, in words, for the panel and the audit trail.
+export function searchedWith(hasDefinition, codedCount) {
+  const parts = [];
+  if (hasDefinition) parts.push('its definition');
+  if (codedCount) parts.push(`the ${codedCount === 1 ? 'answer' : `${codedCount} answers`} that ${codedCount === 1 ? 'has' : 'have'} it`);
+  return parts.join(' and ');
+}
