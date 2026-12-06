@@ -89,3 +89,28 @@ test('codes in a REFI-QDA project land on the answers they were put on, whole or
   assert.equal(answerOf(teaching.row).slice(teaching.from, teaching.to), 'The teacher was good.');
   assert.deepEqual(codes.definitions, { friends: { definition: 'Joined because of people they know', rule: '' } });
 });
+
+test('parent codes in a REFI-QDA project become categories, at most three levels', async () => {
+  const { Project } = await import('../src/core/project.js');
+  const p = new Project();
+  for (const [id, code] of [['R2', 'friends'], ['R3', 'teacher'], ['R4', 'deep'], ['R5', 'alone']]) p.codeAnswer(id, code);
+  const node = (name, ...children) => ({ name, children });
+  const tree = [
+    node('Reasons', node('People', node('friends'), node('teacher')), node('never used')),
+    node('L1', node('L2', node('L3', node('L4', node('deep'))))),
+    node('alone'),
+  ];
+  const report = p.bringInCodeTree(tree);
+  const cats = p.categories;
+  const named = (n) => cats.categories.find((c) => c.name === n);
+  assert.deepEqual(named('People').codes, ['friends', 'teacher']);
+  assert.equal(cats.parentOf(named('People')).name, 'Reasons');
+  assert.ok(!cats.categories.some((c) => c.name === 'never used'), 'codes not put on any answer are left out');
+  assert.deepEqual(named('L3').codes, ['deep'], 'below the third level, codes go in the third-level category');
+  assert.ok(!named('L4'));
+  assert.equal(cats.categoryOf('alone'), null, 'a code with nothing above it stays ungrouped');
+  assert.deepEqual(report, { made: 5, placed: 3, left: 0 });
+  assert.match(p.history.entries?.at?.(-1)?.text ?? JSON.stringify(p.history), /Grouped 3 imported codes into 5 categories/);
+  // Opening the same project again changes nothing.
+  assert.deepEqual(p.bringInCodeTree(tree), { made: 0, placed: 0, left: 0 });
+});

@@ -46,7 +46,8 @@ function codingsOf(source, text, names) {
 }
 
 // Returns { files: [{ name, text, codings }], variables: { name: { variable:
-// value } }, definitions: { code: { definition, rule } } }.
+// value } }, definitions: { code: { definition, rule } }, tree: [{ name,
+// children }] (the code hierarchy) }.
 export async function qdpxTranscripts(arrayBuffer) {
   const entries = readZip(arrayBuffer);
   const qde = entries.get('project.qde');
@@ -83,8 +84,11 @@ export async function qdpxTranscripts(arrayBuffer) {
     }
   }
   const definitions = {};
+  let tree = [];
   if (names.size) {
-    for (const row of readQdc(xml).rows) if (row.definition || row.rule) definitions[row.name] = { definition: row.definition, rule: row.rule };
+    const book = readQdc(xml);
+    for (const row of book.rows) if (row.definition || row.rule) definitions[row.name] = { definition: row.definition, rule: row.rule };
+    tree = book.tree;
   }
-  return { files, variables, definitions };
+  return { files, variables, definitions, tree };
 }

@@ -137,6 +137,42 @@ export class CategoryBook {
     for (const c of [category, ...this.descendantsOf(category)]) c.colour = colour;
   }
 
+  // A code tree from another program (REFI-QDA: NVivo's parent codes):
+  // a code with codes under it becomes a category of the same name, with
+  // the codes under it as its codes. stored(name) gives the code as this
+  // project has it, or null when the project does not have it; only codes
+  // the project has are placed, and a code already in a category stays
+  // where it is. Below the third level, codes go in the third-level
+  // category; with six categories at the top already, a tree stays out.
+  // tree: [{ name, children }]. Returns { made, placed, left } counts.
+  bringInTree(tree, stored) {
+    const report = { made: 0, placed: 0, left: 0 };
+    const has = (node) => stored(node.name) !== null || node.children.some(has);
+    const codesIn = (node) => [stored(node.name), ...node.children.flatMap(codesIn)].filter((c) => c !== null);
+    const put = (code, category) => {
+      if (this.categoryOf(code)) return;
+      category.codes.push(code);
+      report.placed++;
+    };
+    const place = (node, parent) => {
+      if (!has(node)) return;
+      const code = stored(node.name);
+      if (!node.children.some(has)) { if (parent && code !== null) put(code, parent); return; }
+      const depth = parent ? this.depthOf(parent) + 1 : 0; // 0 = top level
+      if (depth >= MAX_LEVELS) { for (const c of codesIn(node)) put(c, parent); return; }
+      let category = this.categories.find((c) => sameName(c.name, node.name));
+      if (!category) {
+        if (!parent && this.top.length >= MAX_CATEGORIES) { report.left += codesIn(node).length; return; }
+        category = this.create(node.name, parent?.id ?? null);
+        report.made++;
+      }
+      if (code !== null) put(code, category);
+      for (const child of node.children) place(child, category);
+    };
+    for (const node of tree) place(node, null);
+    return report;
+  }
+
   // Codes not in any category, in the order given.
   loose(allCodes) { return allCodes.filter((code) => !this.categoryOf(code)); }
 

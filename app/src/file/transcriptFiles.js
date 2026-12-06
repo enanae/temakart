@@ -34,11 +34,12 @@ async function textOf(name, bytes) {
 // files: [{ name, bytes: ArrayBuffer }]. Returns { bytes, name, summary,
 // codes }: an xlsx file of the answers, a name for it, what was found, and
 // the codes a REFI-QDA project had put on them ({ codings: [{ row, code,
-// from, to }], definitions }, rows counted from 0 after the header).
+// from, to }], definitions, tree }, rows counted from 0 after the header).
 export async function transcriptsAsSheet(files) {
   const transcripts = [];
   let variables = {};
   let definitions = {};
+  const tree = [];
   for (const { name, bytes } of files) {
     if (kindOf(name) === 'qdpx') {
       let project;
@@ -46,6 +47,7 @@ export async function transcriptsAsSheet(files) {
       transcripts.push(...project.files);
       variables = { ...variables, ...project.variables };
       definitions = { ...definitions, ...project.definitions };
+      tree.push(...project.tree);
     } else if (isTranscript(name)) {
       transcripts.push({ name, text: await textOf(name, bytes) });
     } else {
@@ -57,6 +59,6 @@ export async function transcriptsAsSheet(files) {
   if (!summary.answers) throw new Error('no answers were found in the transcripts');
   // Not the file names: they often hold the person's name.
   const name = `${summary.interviews} interview ${summary.interviews === 1 ? 'transcript' : 'transcripts'}.xlsx`;
-  const codes = codings.length ? { codings, definitions } : null;
+  const codes = codings.length ? { codings, definitions, tree } : null;
   return { bytes: writeSheets([{ name: 'Answers', rows }]).buffer, name, summary, codes };
 }
