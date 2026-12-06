@@ -19,6 +19,11 @@
 // - Routes version 5 (design round 5): Glaser's Selective coding step has
 //   its own tool, so Group codes into categories comes in as a step of
 //   its own just before it, where the board used to open.
+// - Routes version 8 (design round 13, 6 Dec): Memos is a page in the
+//   Project menu, not a step, so grounded theory and abductive analysis
+//   lose their Memos step; a project on it reopens on the step before it.
+//   Phenomenography (Marton) and abductive analysis get a Familiarisation
+//   step after the preconceptions.
 // - Routes version 7 (shape check, 6 Dec): "Similar answers while
 //   reading" is no longer a step where the coding screen already shows
 //   similar answers. A project on that step moves to the reading step
@@ -76,6 +81,23 @@ const ROUTES_BEFORE_VERSION_4 = {
 // Before version 5: no Selective coding tool; its place opened the board.
 const withoutSelective = (now) => (now.includes('selectiveCoding') ? now.filter((tool) => tool !== 'selectiveCoding') : null);
 const ROUTES_BEFORE_VERSION_5 = { 'gt/classic': withoutSelective };
+// Before version 8: Memos where the method named it; no Familiarisation
+// step in Marton's phenomenography or abductive analysis.
+// Memos came right after the first of these tools that is in the route.
+const memosAfter = (...tools) => (now) => {
+  const tool = tools.find((t) => now.includes(t));
+  if (!tool) return null;
+  const at = now.indexOf(tool);
+  return [...now.slice(0, at + 1), 'memos', ...now.slice(at + 1)];
+};
+const withoutFamiliarisation = (now) => (now.includes('familiarisation') ? now.filter((t) => t !== 'familiarisation') : null);
+const ROUTES_BEFORE_VERSION_8 = {
+  'gt/constructivist': memosAfter('similar', 'categories'),
+  'gt/straussian': memosAfter('categories'),
+  'gt/classic': memosAfter('relate'),
+  'phen/marton': withoutFamiliarisation,
+  'abd/timmermans': (now) => memosAfter('outliers')(withoutFamiliarisation(now) ?? now),
+};
 // Before version 6: the route without the step added for a missing phase.
 const without = (tool) => (now) => (now.includes(tool) ? now.filter((t) => t !== tool) : null);
 const ROUTES_BEFORE_VERSION_6 = {
@@ -96,12 +118,18 @@ const useOf = (tools, index) => tools.slice(0, index).filter((tool) => tool === 
 // The step in `now` (tools in order) that matches step `index` of `before`.
 // A tool that left the route moves the place to the next step that is
 // still there, so no work is skipped.
+// Steps that left the route because their work is done elsewhere: a
+// project on one goes back to the step before it, not on to the next.
+// Similar answers are on the reading step's screen (version 7); memos are
+// a page in the Project menu (version 8).
+const GO_BACK = { similar: (before, index) => before.slice(0, index).lastIndexOf('readCode'), memos: (before, index) => index - 1 };
+
 export function matchingStep(before, now, index) {
-  // A similar step that left the route (version 7) goes back to the
-  // reading step before it, whose screen shows the same similar answers.
-  if (before[index] === 'similar' && !now.includes('similar')) {
-    const reading = before.slice(0, index).lastIndexOf('readCode');
-    if (reading >= 0) return matchingStep(before, now, reading);
+  const back = GO_BACK[before[index]];
+  if (back && !now.includes(before[index])) {
+    let to = back(before, index);
+    while (to >= 0 && !now.includes(before[to])) to -= 1;
+    if (to >= 0) return matchingStep(before, now, to);
   }
   for (let i = index; i < before.length; i += 1) {
     const at = now.reduce((found, tool, j) => (tool === before[i] ? [...found, j] : found), []);
@@ -122,9 +150,17 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
-  // Version 7, the newest: the route with the similar step, from routeOf.
-  const before7 = routeOf(project, { withSimilarStep: true }).map((step) => step.tool);
-  if (before7.join() !== now.join()) {
+  // Version 8, the newest, from today's route; version 7 from the route
+  // with the similar step (routeOf), as version 8 changed it.
+  const toVersion7 = ROUTES_BEFORE_VERSION_8[key];
+  const before8 = toVersion7?.(now);
+  if (before8) {
+    if (!(routesVersion >= 8)) worked.unshift(before8);
+    later = before8;
+  }
+  const withSimilar = routeOf(project, { withSimilarStep: true }).map((step) => step.tool);
+  const before7 = (toVersion7 && toVersion7(withSimilar)) || withSimilar;
+  if (before7.join() !== later.join()) {
     if (!(routesVersion >= 7)) worked.unshift(before7);
     later = before7;
   }

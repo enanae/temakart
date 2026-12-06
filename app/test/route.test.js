@@ -272,5 +272,5 @@ test('the outcome space opens the categories map; defining and naming its own vi
 test('constant comparison opens similar answers, and memos open a page of their own', () => {
   const gt = routeOf(withMethod('gt', 'constructivist', 'while'));
   assert.equal(gt.find((s) => s.label === 'Constant comparison').tool, 'similar');
-  assert.equal(gt.find((s) => s.label === 'Memos').home.page, 'memos');
+  assert.ok(!gt.some((s) => s.tool === 'memos'), 'memos are a page in the Project menu, not a step (round 13)');
 });

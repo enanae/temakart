@@ -28,7 +28,8 @@ test('a project saved before round 5 opens on the step it was on', () => {
     ['qca', 'eloKyngas', 4, 'codeCards'],
     ['qca', 'eloKyngas', 7, 'compare'],
     ['qca', 'mayringInductive', 5, 'codeCards'],
-    ['gt', 'constructivist', 5, 'memos'],
+    // Memos left the route in version 8: back to the step before it.
+    ['gt', 'constructivist', 5, 'categories'],
     ['gt', 'classic', 7, 'newCodesCurve'],
     ['phen', 'marton', 5, 'outcomeSpace'],
     ['phen', 'akerlind', 7, 'readCode'],
@@ -76,9 +77,11 @@ test('loading saved work applies the move, and saving it again keeps the new ste
     const project = projectWith('gt', 'constructivist', 5);
     saveSession('k', { themes: new ThemeBook(), read: new Set(), current: null, project, about: { fileName: 'f', savedAt: BEFORE } });
     const loaded = loadSession('k');
-    assert.equal(toolAt(loaded.project), 'memos');
+    // Memos left the route (version 8): an earlier step that is still there.
+    const moved = toolAt(loaded.project);
+    assert.ok(['focusedCoding', 'categories'].includes(moved), moved);
     saveSession('k', { ...loaded, about: { fileName: 'f', savedAt: AFTER } });
-    assert.equal(toolAt(loadSession('k').project), 'memos');
+    assert.equal(toolAt(loadSession('k').project), moved);
   } finally {
     delete globalThis.localStorage;
   }
@@ -103,8 +106,11 @@ test('work saved with routes version 2, or in another method, keeps its step', (
   moveSavedStep(now, AFTER, 2);
   assert.equal(now.step, 3);
   const marton = projectWith('phen', 'marton', 3);
-  moveSavedStep(marton, AFTER, undefined);
-  assert.equal(marton.step, 3);
+  moveSavedStep(marton, AFTER, 8);
+  assert.equal(marton.step, 3, 'work saved with today’s routes keeps its step');
+  const older = projectWith('phen', 'marton', 3);
+  moveSavedStep(older, AFTER, undefined);
+  assert.equal(routeOf(older)[older.step].tool, 'categories', 'Familiarisation came in before it (version 8)');
 });
 
 test('saved work records the routes version, so it is moved only once', () => {
