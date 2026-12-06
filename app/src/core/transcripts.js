@@ -21,15 +21,50 @@ function labelOf(line) {
   return { label: match[1].trim(), rest: match[2] };
 }
 
-const tidy = (text) => text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+// The lines of a text with where each starts in it, so a coded stretch
+// from another tool (REFI-QDA positions) can be found again in an answer.
+function linesOf(text) {
+  const lines = [];
+  let start = 0;
+  for (const raw of text.split('\n')) {
+    lines.push({ text: raw.endsWith('\r') ? raw.slice(0, -1) : raw, start });
+    start += raw.length + 1;
+  }
+  return lines;
+}
 
-// { meta: { name: value }, turns: [{ speaker, text }] }. Without speaker
-// labels, the whole text is one turn with no speaker.
+// A turn's pieces (lines, each with where it starts in the file) without
+// blank lines at either end and with one blank line at most in between.
+function trimmed(pieces) {
+  const kept = [];
+  for (const piece of pieces) {
+    const blank = !piece.text.trim();
+    if (blank && (!kept.length || !kept[kept.length - 1].text.trim())) continue;
+    kept.push(blank ? { text: '', start: piece.start } : piece);
+  }
+  while (kept.length && !kept[kept.length - 1].text.trim()) kept.pop();
+  return kept;
+}
+
+const textOfPieces = (pieces) => pieces.map((p) => p.text).join('\n');
+
+// Splits a turn's pieces at blank lines: one list of pieces per paragraph.
+function paragraphsOf(pieces) {
+  const out = [[]];
+  for (const piece of pieces) {
+    if (piece.text.trim()) out[out.length - 1].push(piece);
+    else if (out[out.length - 1].length) out.push([]);
+  }
+  return out.filter((p) => p.length);
+}
+
+// { meta: { name: value }, turns: [{ speaker, text, pieces }] }. Without
+// speaker labels, each paragraph is a turn with no speaker.
 export function parseTranscript(text) {
-  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  const lines = linesOf(text);
   const uses = new Map();
   for (const line of lines) {
-    const found = labelOf(line);
+    const found = labelOf(line.text);
     if (found) uses.set(found.label, (uses.get(found.label) ?? 0) + 1);
   }
   const isSpeaker = (label) => (uses.get(label) ?? 0) >= 2;
@@ -37,21 +72,44 @@ export function parseTranscript(text) {
   const turns = [];
   let turn = null;
   for (const line of lines) {
-    const found = labelOf(line);
+    const found = labelOf(line.text);
     if (found && isSpeaker(found.label)) {
-      turn = { speaker: found.label, lines: [found.rest] };
+      turn = { speaker: found.label, pieces: [{ text: found.rest, start: line.start + line.text.length - found.rest.length }] };
       turns.push(turn);
     } else if (found && !turn && found.rest.trim()) {
       meta[found.label] = found.rest.trim();
     } else if (turn) {
-      turn.lines.push(line);
-    } else if (line.trim()) {
-      turn = { speaker: null, lines: [line] };
+      turn.pieces.push(line);
+    } else if (line.text.trim()) {
+      turn = { speaker: null, pieces: [line] };
       turns.push(turn);
     }
   }
-  return { meta, turns: turns.map((t) => ({ speaker: t.speaker, text: tidy(t.lines.join('\n')) })).filter((t) => t.text) };
+  const unlabelled = turns.every((t) => t.speaker === null);
+  const made = unlabelled
+    ? turns.flatMap((t) => paragraphsOf(t.pieces).map((pieces) => ({ speaker: null, pieces })))
+    : turns.map((t) => ({ speaker: t.speaker, pieces: trimmed(t.pieces) }));
+  return { meta, turns: made.map((t) => ({ ...t, text: textOfPieces(t.pieces) })).filter((t) => t.text.trim()) };
 }
+
+// Where the file's characters start..end fall in a turn's text, or null.
+export function placeInTurn(pieces, start, end) {
+  let at = 0;
+  let from = null;
+  let to = null;
+  for (const piece of pieces) {
+    const lo = Math.max(start, piece.start);
+    const hi = Math.min(end, piece.start + piece.text.length);
+    if (hi > lo) {
+      if (from === null) from = at + lo - piece.start;
+      to = at + hi - piece.start;
+    }
+    at += piece.text.length + 1;
+  }
+  return from === null ? null : { from, to };
+}
+
+const WHOLE = 0.9; // a stretch this much of an answer, or more, codes the whole answer
 
 const asks = (text) => text.includes('?');
 
@@ -118,9 +176,13 @@ function guideNumber(text, guide, guideWords) {
 
 const naturalOrder = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
 
-// files: [{ name, text }]. variables: { fileName: { name: value } }, from
-// a spreadsheet chosen with the transcripts. Returns { columns, rows,
-// summary }: rows as arrays, the header first, ready to write as a sheet.
+// files: [{ name, text, codings? }], codings: [{ code, start, end }] as
+// places in the file's text (from a REFI-QDA project). variables:
+// { fileName: { name: value } }, from a spreadsheet chosen with the
+// transcripts. Returns { rows, codings, summary }: rows as arrays, the
+// header first, ready to write as a sheet; codings: [{ row, code, from,
+// to }] by data row (0 is the first answer), from and to null for a code on
+// the whole answer.
 // Interviews are named "Interview 1", "Interview 2" in file-name order, as
 // file names often hold the person's name.
 export function transcriptRows(files, variables = {}) {
@@ -130,35 +192,47 @@ export function transcriptRows(files, variables = {}) {
     const interviewer = interviewerOf(turns);
     const asked = turns.filter((t) => interviewer !== null && t.speaker === interviewer).map((t) => t.text);
     const extra = variables[file.name.replace(/\.[^.]+$/, '').toLocaleLowerCase()] ?? {};
-    return { id: `Interview ${n + 1}`, meta: { ...meta, ...extra }, turns, interviewer, asked };
+    return { id: `Interview ${n + 1}`, meta: { ...meta, ...extra }, turns, interviewer, asked, codings: file.codings ?? [] };
   });
   const guide = guideQuestions(interviews);
   const guideWords = guide.map(wordsOf);
   const metaNames = [...new Set(interviews.flatMap((i) => Object.keys(i.meta)))];
   const header = ['Interview', 'Question number', 'Question', 'Answer', ...metaNames];
   const rows = [header];
+  const codings = [];
   for (const interview of interviews) {
     let number = 0;
-    // Without speaker labels, each paragraph is an answer.
-    const turns = interview.turns.every((t) => t.speaker === null)
-      ? interview.turns.flatMap((t) => t.text.split(/\n\s*\n/).map((p) => ({ speaker: null, text: p.trim() })).filter((p) => p.text))
-      : interview.turns;
-    for (const { speaker, text } of turns) {
+    for (const { speaker, text, pieces } of interview.turns) {
       if (interview.interviewer !== null && speaker === interview.interviewer) {
         number = guideNumber(text, guide, guideWords) || number;
         continue;
       }
       const question = guide.length ? (guide[number - 1] ?? 'Before the first guide question') : 'Interview';
       rows.push([interview.id, guide.length ? number : 1, question, text, ...metaNames.map((m) => interview.meta[m] ?? '')]);
+      for (const { code, start, end } of interview.codings) {
+        const place = placeInTurn(pieces, start, end);
+        if (!place) continue;
+        // The answer is read without spaces at either end.
+        const shown = text.trim();
+        const lead = text.length - text.trimStart().length;
+        const from = Math.max(0, place.from - lead);
+        const to = Math.min(shown.length, place.to - lead);
+        if (!(to > from)) continue;
+        const whole = to - from >= WHOLE * shown.length;
+        codings.push({ row: rows.length - 2, code, from: whole ? null : from, to: whole ? null : to });
+      }
     }
   }
   return {
     rows,
+    codings,
     summary: {
       interviews: interviews.length,
       answers: rows.length - 1,
       guide: guide.length,
       withoutSpeakers: interviews.filter((i) => i.interviewer === null).length,
+      codes: new Set(codings.map((c) => c.code)).size,
+      codings: codings.length,
     },
   };
 }

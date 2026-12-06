@@ -31,17 +31,21 @@ async function textOf(name, bytes) {
   }
 }
 
-// files: [{ name, bytes: ArrayBuffer }]. Returns { bytes, name, summary }:
-// an xlsx file of the answers, a name for it, and what was found.
+// files: [{ name, bytes: ArrayBuffer }]. Returns { bytes, name, summary,
+// codes }: an xlsx file of the answers, a name for it, what was found, and
+// the codes a REFI-QDA project had put on them ({ codings: [{ row, code,
+// from, to }], definitions }, rows counted from 0 after the header).
 export async function transcriptsAsSheet(files) {
   const transcripts = [];
   let variables = {};
+  let definitions = {};
   for (const { name, bytes } of files) {
     if (kindOf(name) === 'qdpx') {
       let project;
       try { project = await qdpxTranscripts(bytes); } catch (error) { throw new Error(`“${name}” could not be read: ${error.message}`); }
       transcripts.push(...project.files);
       variables = { ...variables, ...project.variables };
+      definitions = { ...definitions, ...project.definitions };
     } else if (isTranscript(name)) {
       transcripts.push({ name, text: await textOf(name, bytes) });
     } else {
@@ -49,9 +53,10 @@ export async function transcriptsAsSheet(files) {
     }
   }
   if (!transcripts.length) throw new Error('no transcripts were chosen');
-  const { rows, summary } = transcriptRows(transcripts, variables);
+  const { rows, codings, summary } = transcriptRows(transcripts, variables);
   if (!summary.answers) throw new Error('no answers were found in the transcripts');
   // Not the file names: they often hold the person's name.
   const name = `${summary.interviews} interview ${summary.interviews === 1 ? 'transcript' : 'transcripts'}.xlsx`;
-  return { bytes: writeSheets([{ name: 'Answers', rows }]).buffer, name, summary };
+  const codes = codings.length ? { codings, definitions } : null;
+  return { bytes: writeSheets([{ name: 'Answers', rows }]).buffer, name, summary, codes };
 }

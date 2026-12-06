@@ -1,6 +1,7 @@
 // temakart: wires the screens together. Load a file, check its columns (or
 // how a table made for people was read), choose the method,
 // read it with the local model, then read and make themes, or code.
+import { plural } from './ui/plural.js';
 import { $ } from './ui/dom.js';
 import { NetworkWatch } from './privacy/networkWatch.js';
 import { readSheets } from './file/workbook.js';
@@ -65,7 +66,8 @@ function showStart() {
 // other file goes to "Check the columns". resume: the saved work to carry
 // on with, from the start page's card; it opens at its step when the file
 // can be read as last time.
-async function showFile(buffer, fileName, resume = null) {
+// refiCodes: codes a REFI-QDA project had put on its transcripts, if any.
+async function showFile(buffer, fileName, resume = null, refiCodes = null) {
   const sheets = readSheets(buffer);
   if (!sheets.length) throw new Error('it has no rows with data');
   const key = await fileKey(buffer);
@@ -74,7 +76,7 @@ async function showFile(buffer, fileName, resume = null) {
   // A sheet without hand-typed codes is the plain answers; prefer it.
   const layout = layouts.find((l) => !l.hasCodes) ?? layouts[0];
   if (layout) showTable({ sheets, fileName, key, buffer, layout, codesLayout: layouts.find((l) => l.hasCodes) });
-  else showColumns({ sheets, fileName, key, buffer });
+  else showColumns({ sheets, fileName, key, buffer, refiCodes });
 }
 
 // Coming back (design round 3): the file is read with the choices from
@@ -150,7 +152,7 @@ function showTable({ sheets, fileName, key, buffer, layout, codesLayout }) {
   });
 }
 
-function showColumns({ sheets, fileName, key, buffer, onTable = null }) {
+function showColumns({ sheets, fileName, key, buffer, onTable = null, refiCodes = null }) {
   atTop();
   renderColumnsScreen(screen, {
     fileName,
@@ -162,6 +164,8 @@ function showColumns({ sheets, fileName, key, buffer, onTable = null }) {
       rememberSetup(columnsSessionKey(key, mapping), { kind: 'columns', sheetName: sheet.name, headerRow: sheet.headerRow, mapping, shown });
       read({
         answers: toAnswers(sheet, mapping, background),
+        // The codes fit only the answers as the transcripts were read.
+        refiCodes: mapping.text === 'Answer' && sheet.headerRow === 0 ? refiCodes : null,
         questionTexts: questionTexts(sheet, mapping),
         shown,
         remembering,
@@ -180,6 +184,7 @@ const codesBrought = (project) => (project.broughtIn.length ? project.codes.name
 function read(file) {
   const session = loadSession(file.sessionKey);
   if (file.codes) bringInCodes(session, file);
+  if (file.refiCodes) bringInRefiCodes(session, file);
   if (file.leftOut) leaveOutCodes(session, file);
   if (session.project.chosen) {
     startReading(file, session);
@@ -202,6 +207,33 @@ function read(file) {
 // offered again on the next visit.
 function leaveOutCodes(session, { leftOut, fileName, sessionKey }) {
   for (const { answerIds, codes } of leftOut) session.project.noteLeftOut(answerIds, codes);
+  saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
+}
+
+// Codes from a REFI-QDA project (NVivo, ATLAS.ti, MAXQDA, QualCoder): a
+// stretch that is (nearly) a whole answer codes the answer, a shorter one
+// codes that part. Code descriptions fill the code cards' definitions.
+function bringInRefiCodes(session, { refiCodes: { codings, definitions }, answers, fileName, sessionKey }) {
+  const { project } = session;
+  const ids = new Set(answers.map((a) => a.answerId));
+  const coded = new Map();
+  let added = 0;
+  for (const { row, code, from, to } of codings) {
+    const answerId = `R${row + 2}`;
+    if (!ids.has(answerId)) continue;
+    const given = from === null ? project.codeAnswer(answerId, code) : project.codeSegment(answerId, from, to, code).code;
+    if (given !== null) added++;
+    coded.set(code, [...(coded.get(code) ?? []), answerId]);
+  }
+  for (const [code, answerIds] of coded) project.noteBroughtIn([...new Set(answerIds)], [code]);
+  const rows = Object.entries(definitions)
+    .filter(([name]) => coded.has(name))
+    .map(([name, fields]) => ({ name, ...fields, example: '' }));
+  if (added) {
+    const places = new Set(codings.map((c) => c.row)).size;
+    project.history.add(`Imported ${plural(coded.size, 'code')} on ${plural(places, 'answer')} from the REFI-QDA project`);
+  }
+  if (rows.length) project.bringInCodebook({ rows, fileName }, () => null);
   saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
 }
 

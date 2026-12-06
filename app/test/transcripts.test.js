@@ -62,3 +62,30 @@ test('a REFI-QDA project gives its text sources and case variables', async () =>
   assert.deepEqual(files.map((f) => f.name), ['Anna']);
   assert.deepEqual(variables, { anna: { Faculty: 'Humanities' } });
 });
+
+test('codes in a REFI-QDA project land on the answers they were put on, whole or in part', async () => {
+  const text = 'I: Why did you join? 🙂\nAnna: Because of my friends, mostly.\nI: Anything else?\nAnna: The teacher was good. And the topic.';
+  const at = (words) => [...text.slice(0, text.indexOf(words))].length; // REFI-QDA counts code points
+  const span = (words) => `startPosition="${at(words)}" endPosition="${at(words) + [...words].length}"`;
+  const qde = `<?xml version="1.0"?><Project xmlns="urn:QDA-XML:project:1.0">
+    <CodeBook><Codes><Code guid="g1" name="Reasons" isCodable="false"><Code guid="c1" name="friends" isCodable="true"><Description>Joined because of people they know</Description></Code>
+      <Code guid="c2" name="teaching" isCodable="true"/></Code></Codes></CodeBook>
+    <Sources><TextSource guid="s1" name="Anna" plainTextPath="internal://f1.txt">
+      <PlainTextSelection guid="p1" ${span('Because of my friends, mostly.')}><Coding guid="k1"><CodeRef targetGUID="c1"/></Coding></PlainTextSelection>
+      <PlainTextSelection guid="p2" ${span('The teacher was good.')}><Coding guid="k2"><CodeRef targetGUID="c2"/></Coding></PlainTextSelection>
+      <PlainTextSelection guid="p3" ${span('Why did you join?')}><Coding guid="k3"><CodeRef targetGUID="c2"/></Coding></PlainTextSelection>
+    </TextSource></Sources></Project>`;
+  const enc = new TextEncoder();
+  const zip = zipStored([{ name: 'project.qde', bytes: enc.encode(qde) }, { name: 'sources/f1.txt', bytes: enc.encode(text) }]);
+  const { bytes, codes } = await transcriptsAsSheet([{ name: 'anna.qdpx', bytes: zip.buffer }]);
+  const [sheet] = readSheets(bytes);
+  const answerOf = (row) => sheet.rows[row].Answer;
+  // The interviewer's question is not an answer, so its code is not brought in.
+  assert.equal(codes.codings.length, 2);
+  const [friends, teaching] = codes.codings;
+  assert.deepEqual([friends.code, friends.from, friends.to], ['friends', null, null]);
+  assert.equal(answerOf(friends.row), 'Because of my friends, mostly.');
+  assert.equal(teaching.code, 'teaching');
+  assert.equal(answerOf(teaching.row).slice(teaching.from, teaching.to), 'The teacher was good.');
+  assert.deepEqual(codes.definitions, { friends: { definition: 'Joined because of people they know', rule: '' } });
+});
