@@ -123,6 +123,7 @@ export class CodingWorkspace {
     this.lastMove = 'mixed'; // 'mixed' or 'different': the filled move button
     this.bookReport = null; // what the last codebook file brought in
     if (!opening) this.markRead(this.current);
+    this.workStep = this.routeNav.current; // the step of the last real work (re-entry walk)
     this.mount();
     this.announce();
   }
@@ -249,6 +250,7 @@ export class CodingWorkspace {
   say(text) { $('#announce', this.container).textContent = text; }
 
   changed() {
+    this.workStep = this.routeNav.current; // re-entry walk: Carry on goes back to real work, not a look
     this.save();
     this.render();
   }
@@ -327,6 +329,23 @@ export class CodingWorkspace {
     if (answerBox && answerBox.getBoundingClientRect().top < 0) answerBox.scrollIntoView({ block: 'start' });
   }
 
+  // Design round 9: whether an answer is in the question being coded.
+  inScope(i) {
+    const question = this.project.codingQuestion;
+    return question === null || this.answers[i].question === question;
+  }
+
+  // Codes one question at a time (question: its value in the file), or
+  // all with null. Opens an answer to it when the one showing is not.
+  codeQuestion(question) {
+    this.project.codeOneQuestion(question, question === null ? '' : this.corpus.questionName(question) || String(question));
+    if (!this.inScope(this.current)) {
+      const i = this.nextInMixedOrder();
+      if (i !== null) { this.go(i, { way: WAYS.MIXED }); return; }
+    }
+    this.changed();
+  }
+
   back() {
     if (this.trail.length) this.go(this.trail.pop(), { remember: false });
   }
@@ -336,11 +355,13 @@ export class CodingWorkspace {
   nextInMixedOrder(from = this.current) {
     const n = this.order.length;
     const start = from === null ? -1 : this.placeInOrder.get(from);
+    const at = (k) => this.order[(start + k + n) % n];
     for (let k = 1; k <= n; k++) {
-      const i = this.order[(start + k + n) % n];
-      if (!this.project.readAnswers.has(this.answers[i].id)) return i;
+      const i = at(k);
+      if (this.inScope(i) && !this.project.readAnswers.has(this.answers[i].id)) return i;
     }
-    return n > 1 ? this.order[(start + 1 + n) % n] : null;
+    for (let k = 1; k < n; k++) if (this.inScope(at(k))) return at(k);
+    return null;
   }
 
   // The move used last is the filled button (coding screen walk, 2026-12-06).
@@ -356,8 +377,8 @@ export class CodingWorkspace {
       return;
     }
     this.lastMove = 'different';
-    const i = this.variety.mostDifferent();
-    if (i === null) this.say('Every answer has been read.');
+    const i = this.variety.mostDifferent(this.project.codingQuestion === null ? null : (j) => this.inScope(j));
+    if (i === null) this.say(this.project.codingQuestion === null ? 'Every answer has been read.' : 'Every answer to this question has been read.');
     else this.go(i, { way: WAYS.VARIATION });
   }
 

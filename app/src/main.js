@@ -46,7 +46,7 @@ let opened = 0;
 // Where focus lands when a workspace opens: the answer, the first word to
 // check, or else the step's heading, never the page itself.
 function focusStep(screen) {
-  const target = $('.quote', screen) ?? $('.deidRow', screen) ?? $('#tabBody h2', screen);
+  const target = $('.quote', screen) ?? $('.deidGroupHead', screen) ?? $('#tabBody h2', screen);
   if (!target) return;
   if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
   target.focus({ preventScroll: true });

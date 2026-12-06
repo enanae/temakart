@@ -63,3 +63,36 @@ test('a kept project with work opens on the overview, and the Project menu has i
   const home = fs.readFileSync(new URL('../src/ui/coding/homeTab.js', import.meta.url), 'utf8');
   assert.ok(!/\.text\b/.test(home), 'the overview never reads an answer’s text');
 });
+
+test('coding can keep to one question, and the choice is kept and written in the audit trail', async () => {
+  const { VarietyTracker } = await import('../src/core/variety.js');
+  const tracker = new VarietyTracker([[1, 0], [0, 1], [-1, 0]], [0]);
+  assert.equal(tracker.mostDifferent(), 2);
+  assert.equal(tracker.mostDifferent((j) => j === 1), 1, 'only the allowed answers');
+  const project = new Project();
+  project.codeOneQuestion('3', 'Question 3');
+  project.codeOneQuestion('3', 'Question 3');
+  assert.equal(project.history.entries.filter((e) => /one question/.test(e.text)).length, 1);
+  const again = new Project(JSON.parse(JSON.stringify(project)));
+  assert.equal(again.codingQuestion, '3');
+  again.codeOneQuestion(null, '');
+  assert.equal(again.history.entries.at(-1).text, 'Coding all questions again');
+});
+
+test('the tab title names the overview, not the hidden step', async () => {
+  const src = fs.readFileSync(new URL('../src/ui/tabTitle.js', import.meta.url), 'utf8');
+  assert.match(src, /\.atHome \.homeTitle/);
+});
+
+test('re-entry walk: long code lists are cut down and grouped, and Carry on goes back to real work', () => {
+  const read = fs.readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
+  assert.match(read, /const CODES_BESIDE = 12;/);
+  assert.match(read, /counts\.slice\(0, CODES_BESIDE\)/);
+  const book = fs.readFileSync(new URL('../src/ui/coding/codebookTab.js', import.meta.url), 'utf8');
+  assert.match(book, /function groupedRows/);
+  assert.match(book, /In no category yet/);
+  const ws = fs.readFileSync(new URL('../src/ui/coding/codingWorkspace.js', import.meta.url), 'utf8');
+  assert.match(ws, /changed\(\) \{\n {4}this\.workStep = this\.routeNav\.current;/);
+  const home = fs.readFileSync(new URL('../src/ui/coding/homeTab.js', import.meta.url), 'utf8');
+  assert.match(home, /ws\.routeNav\.open\(ws\.workStep \?\? ws\.routeNav\.current, ws\)/);
+});

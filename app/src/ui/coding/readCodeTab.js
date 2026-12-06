@@ -114,6 +114,16 @@ function tabLabel(ws, question) {
   return name.length > 14 ? `${name.slice(0, 13)}…` : name;
 }
 
+// Design round 9: the moves can keep to one question. One small choice
+// beside the moves; the overview's question list sets it too.
+function questionScope(ws) {
+  const questions = [...new Set(ws.answers.map((a) => a.question))];
+  if (questions.length < 2) return '';
+  const chosen = ws.project.codingQuestion;
+  const options = questions.map((q) => `<option value="${esc(String(q))}"${q === chosen ? ' selected' : ''}>${esc(promptName(ws, q) || tabLabel(ws, q))} only</option>`).join('');
+  return `<label class="questionScope small">Answers to <select class="field small" id="questionScope" data-focus="questionScope"><option value=""${chosen === null ? ' selected' : ''}>all questions</option>${options}</select></label>`;
+}
+
 function pageTabs(ws) {
   const pages = [ws.current, ...ws.otherAnswers(ws.current)].sort((a, b) => a - b);
   if (pages.length < 2) return '';
@@ -126,18 +136,25 @@ function pageTabs(ws) {
   return `<nav class="pageTabs" aria-label="This student's answers">${tabs}</nav>`;
 }
 
+// Re-entry walk (6 Dec): with 91 codes the full list beside the answer was
+// six screens. It shows the most used; the code field still suggests every
+// code as you type, and the Codebook has them all.
+const CODES_BESIDE = 12;
+
 function yourCodes(ws) {
   const counts = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
-  const rows = counts.map(({ code, students }) => `<div class="mineRow"><span class="code">${esc(code)}</span><span class="small">${plural(students, 'student')}</span></div>`).join('');
+  const more = counts.length - CODES_BESIDE;
+  const rows = counts.slice(0, CODES_BESIDE).map(({ code, students }) => `<div class="mineRow"><span class="code">${esc(code)}</span><span class="small">${plural(students, 'student')}</span></div>`).join('');
   return `<div class="sideHead"><h2>Your codes</h2><span class="small">${plural(counts.length, 'code')}, by students</span></div>
     <p class="small">${esc(codingWords(ws.project.method).hint)}</p>
-    <div class="mine">${rows || '<p class="small">Codes you add show here, with how many students have each.</p>'}</div>`;
+    <div class="mine">${rows || '<p class="small">Codes you add show here, with how many students have each.</p>'}</div>
+    ${more > 0 ? `<p class="small moreCodes">The ${CODES_BESIDE} used by most students. ${plural(more, 'more code')}: type in the code field to find one.</p><div class="nav"><button class="btn small show" id="toBook" data-focus="toBook">Open the codebook</button></div>` : ''}`;
 }
 
 function varietyBar(ws) {
-  if (!ws.hasMeaning) {
-    return `<div class="variety"><span class="small"><b>Coverage of the variation</b> · how much of all the answers is close to one you have read, shown once the similar answers are ready</span>${ws.meaningStatus.slot()}</div>`;
-  }
+  // Design round 10 (cause K5): until the similar answers are ready only
+  // their progress shows here; the coverage line comes when it can be used.
+  if (!ws.hasMeaning) return `<div class="variety">${ws.meaningStatus.slot()}</div>`;
   const likeSeen = ws.variety.likeSeen();
   const words = varietyWords(likeSeen, ws.project.readAnswers.size);
   // The bar shows how much of the range is covered, never a score.
@@ -197,7 +214,8 @@ export function renderReadCodeTab(body, ws) {
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" aria-label="Next in random order" title="A random order, the same on every visit">Random order ${key('J')}</button>
         <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" aria-label="Next most different" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Most different ${key('D')}</button>
       </div>
-      ${ws.hasMeaning ? '' : '<p class="small" id="differentWait">“Most different” is ready once the similar answers are ready.</p>'}
+      ${questionScope(ws)}
+      ${ws.hasMeaning ? '' : '<p class="srOnly" id="differentWait">“Most different” is ready once the similar answers are ready.</p>'}
       <div class="meta">${metaLine(ws)}</div>
       ${pageTabs(ws)}
       ${prompt ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
@@ -316,6 +334,14 @@ function wire(body, ws) {
     nextInOrder: () => ws.goNextInMixedOrder(),
   };
   for (const [id, act] of Object.entries(actions)) $(`#${id}`, body).onclick = act;
+  const scope = $('#questionScope', body);
+  if (scope) {
+    scope.onchange = () => {
+      const question = scope.value === '' ? null : ws.answers.find((a) => String(a.question) === scope.value)?.question ?? null;
+      ws.focusNext('questionScope');
+      ws.codeQuestion(question);
+    };
+  }
 
   const field = $('#codeField', body);
   attachCodeSuggest(field, () => ws.project.codeNames());
@@ -361,6 +387,7 @@ function wire(body, ws) {
   for (const tab of $$('[data-page]', body)) tab.onclick = () => ws.go(Number(tab.dataset.page));
   showNearSentences(body);
   $('#toChallenge', body)?.addEventListener('click', () => ws.showTab('challenge', 'challengeCode'));
+  $('#toBook', body)?.addEventListener('click', () => ws.openStepWithTab('codebook'));
   $('#openHere', body)?.addEventListener('click', () => ws.openSimilarHere());
   $('#openForGood', body)?.addEventListener('click', () => ws.openSimilarForGood());
   $('#sealAgain', body)?.addEventListener('click', () => ws.sealSimilar());

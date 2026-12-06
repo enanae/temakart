@@ -55,3 +55,26 @@ test('the columns screen opens on one sentence when the guesses are sure', () =>
   assert.match(screen, /let changing = !mapping\.person;/);
   assert.match(screen, /id="changeColumns"/);
 });
+
+test('De-identify groups words by the rule that found them, one decision per group (cause K3)', async () => {
+  const { groupRows } = await import('../src/ui/deidentifyStep.js');
+  const row = (word, reasons) => ({ key: word.toLowerCase(), word, reasons, uses: 1 });
+  const groups = groupRows([
+    row('Kari', ['name']), row('Alta', ['place']), row('NTNU', ['institution']), row('SOS1001', ['course']),
+    row('Teams', ['capital']), row('Per', ['name', 'capital']), row('the only Sámi student', ['own']),
+  ]);
+  assert.deepEqual(groups.map((g) => [g.id, g.rows.map((r) => r.word)]), [
+    ['name', ['Kari', 'Per']], ['place', ['Alta', 'NTNU']], ['course', ['SOS1001']],
+    ['own', ['the only Sámi student']], ['capital', ['Teams']],
+  ]);
+  const step = read('../src/ui/deidentifyStep.js');
+  assert.match(step, /data-group-replace=/);
+  assert.match(step, /data-group-not=/);
+  assert.match(step, /Decide one by one/);
+});
+
+test('the coding screen shows no explanation for tools not ready yet (cause K5)', () => {
+  const tab = read('../src/ui/coding/readCodeTab.js');
+  assert.match(tab, /<p class="srOnly" id="differentWait">/, 'the wait is told to screen readers only; the disabled button keeps its place');
+  assert.doesNotMatch(tab, /shown once the similar answers are ready/);
+});
