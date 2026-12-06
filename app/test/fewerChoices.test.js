@@ -72,3 +72,9 @@ test('De-identify groups words by the rule that found them, one decision per gro
   assert.match(step, /data-group-not=/);
   assert.match(step, /Decide one by one/);
 });
+
+test('the coding screen shows no explanation for tools not ready yet (cause K5)', () => {
+  const tab = read('../src/ui/coding/readCodeTab.js');
+  assert.match(tab, /<p class="srOnly" id="differentWait">/, 'the wait is told to screen readers only; the disabled button keeps its place');
+  assert.doesNotMatch(tab, /shown once the similar answers are ready/);
+});

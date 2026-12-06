@@ -145,9 +145,9 @@ function yourCodes(ws) {
 }
 
 function varietyBar(ws) {
-  if (!ws.hasMeaning) {
-    return `<div class="variety"><span class="small"><b>Coverage of the variation</b> · how much of all the answers is close to one you have read, shown once the similar answers are ready</span>${ws.meaningStatus.slot()}</div>`;
-  }
+  // Design round 10 (cause K5): until the similar answers are ready only
+  // their progress shows here; the coverage line comes when it can be used.
+  if (!ws.hasMeaning) return `<div class="variety">${ws.meaningStatus.slot()}</div>`;
   const likeSeen = ws.variety.likeSeen();
   const words = varietyWords(likeSeen, ws.project.readAnswers.size);
   // The bar shows how much of the range is covered, never a score.
@@ -208,7 +208,7 @@ export function renderReadCodeTab(body, ws) {
         <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" aria-label="Next most different" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Most different ${key('D')}</button>
       </div>
       ${questionScope(ws)}
-      ${ws.hasMeaning ? '' : '<p class="small" id="differentWait">“Most different” is ready once the similar answers are ready.</p>'}
+      ${ws.hasMeaning ? '' : '<p class="srOnly" id="differentWait">“Most different” is ready once the similar answers are ready.</p>'}
       <div class="meta">${metaLine(ws)}</div>
       ${pageTabs(ws)}
       ${prompt ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
