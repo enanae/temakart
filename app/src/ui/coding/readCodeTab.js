@@ -14,7 +14,7 @@ import { closenessLabel } from '../../core/closeness.js';
 import { varietyWords } from '../../core/variety.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
-import { openHowItReadsNext } from './howItReads.js';
+import { showHowItReads } from './howItReads.js';
 import { mapOn, wireViewSwitch, renderReadingMap } from '../../map/readingMap.js';
 import { answerSource } from '../../map/mapSources.js';
 import { closestSentence, sentenceRanges } from '../../core/closestSentence.js';
@@ -533,7 +533,7 @@ function wire(body, ws) {
   $('#openHere', body)?.addEventListener('click', () => ws.openSimilarHere());
   $('#openForGood', body)?.addEventListener('click', () => ws.openSimilarForGood());
   $('#sealAgain', body)?.addEventListener('click', () => ws.sealSimilar());
-  $('#whyThese', body)?.addEventListener('click', () => { openHowItReadsNext(); ws.showTab('home', 'howReads'); });
+  $('#whyThese', body)?.addEventListener('click', () => showHowItReads(ws));
 
   document.onkeydown = (event) => {
     if (event.key === 'Escape' && ws.peekCode) { event.preventDefault(); ws.closePeek(); return; }

@@ -11,7 +11,7 @@ import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
 import { partsDecorator } from './parts.js';
 import { searchedWith } from '../../core/closeToCode.js';
-import { openHowItReadsNext } from './howItReads.js';
+import { showHowItReads } from './howItReads.js';
 
 // Epic A4: "Bring in a codebook" opens a file picker; the file is read in
 // this browser like the interview file, and only the codes, definitions,
@@ -366,7 +366,7 @@ function wireClose(body, ws, code) {
   }
   $('#moreClose', body)?.addEventListener('click', () => { ws.closeSearch.shown += 10; ws.focusNext('moreClose'); ws.render(); });
   $('#closeAgain', body)?.addEventListener('click', () => { ws.findCloseToCode(code); ws.focusNext('closeLede'); ws.render(); });
-  $('#closeHow', body)?.addEventListener('click', () => { openHowItReadsNext(); ws.showTab('home', 'howReads'); });
+  $('#closeHow', body)?.addEventListener('click', () => showHowItReads(ws));
 }
 
 function wire(body, ws, code) {

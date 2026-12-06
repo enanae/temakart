@@ -1,0 +1,48 @@
+# Walks every method's route in the built app, on laptop and phone sizes,
+# in Chromium and WebKit (Safari's engine), with the made-up data only.
+# See app/scripts/routes.mjs for what it checks.
+name: Route check
+
+on:
+  pull_request:
+    paths: ['app/**', '.github/workflows/routes.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: routes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  routes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run fetch-model
+      - run: npm run build
+      - run: npm install --global playwright@1.63.0
+      - run: playwright install --with-deps ${{ matrix.browser }}
+      - name: Walk every route
+        run: NODE_PATH="$(npm root --global)" BROWSER=${{ matrix.browser }} SHOTS=route-shots node scripts/routes.mjs
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: route-shots-${{ matrix.browser }}
+          path: app/route-shots
+          retention-days: 7
