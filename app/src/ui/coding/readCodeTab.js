@@ -6,7 +6,7 @@
 // whatever the answer's length; on a phone they sit in a bar at the bottom.
 import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
-import { codingWords, methodById, HELPS } from '../../core/methods.js';
+import { codingWords, methodById, HELPS, groupWords } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
@@ -203,9 +203,30 @@ const CODES_BESIDE = 12;
 function yourCodes(ws) {
   const counts = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
   const more = counts.length - CODES_BESIDE;
-  const rows = counts.slice(0, CODES_BESIDE).map(({ code, students }) => `<li class="mineChip"><span class="code">${esc(code)}</span> <span class="small" aria-label="${plural(students, 'student')}">${students}</span></li>`).join('');
-  return `<div class="sideHead"><h2>Your codes</h2><span class="small">${plural(counts.length, 'code')}, with how many students have each</span></div>
-    ${rows ? `<ul class="mine">${rows}</ul>` : `<p class="small">${esc(codingWords(ws.project.method).hint)} Codes you add show here, with how many students have each.</p>`}
+  const chip = ({ code, students }) => `<li class="mineChip"><span class="code">${esc(code)}</span> <span class="small" aria-label="${plural(students, 'student')}">${students}</span></li>`;
+  const top = counts.slice(0, CODES_BESIDE);
+  const book = ws.project.categories;
+  const g = groupWords(ws.project.method);
+  // Re-entry study (design round 21): in a project with categories, the
+  // same most used codes are grouped under the category each is in, and
+  // the categories with none of them are named, so the structure built in
+  // earlier sessions is in view while coding. No second list.
+  const groups = new Map();
+  for (const item of top) {
+    const category = book.categoryOf(item.code);
+    const key = category?.id ?? '';
+    if (!groups.has(key)) groups.set(key, { category, items: [] });
+    groups.get(key).items.push(item);
+  }
+  const withCategories = book.categories.length > 0;
+  const rows = !top.length ? '' : !withCategories
+    ? `<ul class="mine">${top.map(chip).join('')}</ul>`
+    : `<ul class="mineGroups">${[...groups.values()].sort((a, b) => (a.category ? 0 : 1) - (b.category ? 0 : 1)).map(({ category, items }) => `<li><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? esc(category.name) : `In no ${g.one} yet`}</span><ul class="mine">${items.map(chip).join('')}</ul></li>`).join('')}</ul>`;
+  const others = book.categories.filter((c) => c.codes.length && !groups.has(c.id)).map((c) => c.name);
+  const head = `${plural(counts.length, 'code')}${withCategories ? ` in ${plural(book.categories.length, g.one, g.many)}` : ''}, with how many students have each`;
+  return `<div class="sideHead"><h2>Your codes</h2><span class="small">${esc(head)}</span></div>
+    ${rows || `<p class="small">${esc(codingWords(ws.project.method).hint)} Codes you add show here, with how many students have each.</p>`}
+    ${others.length ? `<p class="small mineOthers">Also: ${others.map(esc).join(', ')}.</p>` : ''}
     ${more > 0 ? `<p class="small moreCodes">The ${CODES_BESIDE} most used. ${plural(more, 'more code')}: type in the code field, or <button class="btn small show" id="toBook" data-focus="toBook">Open the codebook</button></p>` : ''}`;
 }
 
