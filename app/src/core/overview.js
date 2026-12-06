@@ -1,0 +1,72 @@
+// The project overview (design round 9, direction B, 6 December 2026): the
+// page a kept project opens on. It answers the questions of re-orientation
+// after a break (what did I do last, where was I, what is the data like,
+// how far have I come) from what the project already keeps: the audit
+// trail, the coding times, the read answers and the codes. It adds no new
+// kind of record. Pure functions: the page is ui/coding/homeTab.js.
+
+// Entries closer together than this belong to one working session.
+export const SESSION_GAP = 2 * 60 * 60 * 1000;
+
+const MADE = /^Made the code “(.+)”$/;
+
+// The last working session, from the audit trail and the coding times:
+// { start, end, minutes, answersCoded, codesMade: [names], lastSteps: [text] },
+// or null for a project with no entries yet.
+// codingTimes: { answerId: { code: milliseconds } }.
+export function lastSession(entries, codingTimes = {}, gap = SESSION_GAP) {
+  const sorted = [...entries].sort((a, b) => a.at - b.at);
+  if (!sorted.length) return null;
+  let first = sorted.length - 1;
+  while (first > 0 && sorted[first].at - sorted[first - 1].at < gap) first -= 1;
+  const inSession = sorted.slice(first);
+  const start = inSession[0].at;
+  const end = inSession.at(-1).at;
+  const codedAt = Object.values(codingTimes).map((byCode) => Math.max(...Object.values(byCode)));
+  const answersCoded = codedAt.filter((at) => at >= start - gap && at <= end + gap).length;
+  const codesMade = inSession.map((e) => e.text.match(MADE)?.[1]).filter(Boolean);
+  const lastSteps = inSession.slice(-3).reverse().map((e) => e.text);
+  return { start, end, minutes: Math.round((end - start) / 60000), answersCoded, codesMade, lastSteps };
+}
+
+export const wordCount = (text) => (String(text).match(/[\p{L}\p{N}]+/gu) ?? []).length;
+
+const median = (sorted) => sorted[Math.floor(sorted.length / 2)] ?? 0;
+
+// The data as one table: questions as columns, bands of students (in
+// their blind numbers' order) as rows. Each cell counts answers, read and
+// coded, with no interview text, so the table is safe on a shared screen
+// before de-identification. Each question also has its totals and the
+// median length of its answers in words.
+// answers: [{ id, personId, question, text }]; numberOf(personId): the
+// student's blind number ('007'); read and coded: Sets of answer ids.
+export function dataGrid(answers, numberOf, read, coded, band = 10) {
+  const questions = [...new Set(answers.map((a) => a.question))];
+  const people = [...new Set(answers.map((a) => a.personId))].sort((a, b) => Number(numberOf(a)) - Number(numberOf(b)));
+  const count = (list) => ({ answers: list.length, read: list.filter((a) => read.has(a.id)).length, coded: list.filter((a) => coded.has(a.id)).length });
+  const totals = questions.map((question) => {
+    const list = answers.filter((a) => a.question === question);
+    return { question, ...count(list), medianWords: median(list.map((a) => wordCount(a.text)).sort((x, y) => x - y)) };
+  });
+  const rows = [];
+  for (let i = 0; i < people.length; i += band) {
+    const group = new Set(people.slice(i, i + band));
+    const cells = questions.map((question) => {
+      const here = answers.filter((a) => a.question === question && group.has(a.personId));
+      return { question, ...count(here), ids: here.map((a) => a.id) };
+    });
+    rows.push({ from: numberOf(people[i]), to: numberOf(people[Math.min(i + band, people.length) - 1]), cells });
+  }
+  return { questions, totals, rows };
+}
+
+// The counts a codebook review starts from.
+export function codebookCounts(project) {
+  const names = project.codes.names();
+  return {
+    codes: names.length,
+    categories: project.categories.categories.length,
+    loose: project.categories.loose(names).length,
+    undefinedCodes: names.filter((code) => !project.codeCards.of(code).definition).length,
+  };
+}

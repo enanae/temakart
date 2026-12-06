@@ -148,7 +148,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .probeOut .btn{justify-self:start}
 .codes{display:flex;flex-wrap:wrap;gap:6px}
 /* room for one row of codes, so "Add code" stays put when the first appears */
-#answerCodes{min-height:34px;align-items:center}
+#answerCodes{min-height:34px;display:grid;gap:6px;align-content:center}
 .code{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--ink);background:#fff;font:600 14px/1 "Figtree",system-ui,sans-serif}
 
 /* which method are you using (epic H1) */
@@ -268,7 +268,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 /* The form for a new code stays in view at the bottom of the answer. */
 .read2 #newCode{position:sticky;bottom:0;z-index:5;background:var(--paper);padding:8px 0;box-shadow:0 -6px 8px -6px rgba(0,0,0,.12)}
 .deidReminder{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.selectionBar{position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.selectionBar{scroll-margin:12px 0 132px;position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .deidText{-webkit-touch-callout:none}
 /* Epic C2: keywords (keyness) for a group. */
 .keyWords{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-width:900px}.keyWords h2{margin:0}
@@ -953,8 +953,21 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 mark.coded{background:color-mix(in srgb,var(--yellow) 45%,white);color:inherit;border-radius:3px;padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 mark.coded2{background:color-mix(in srgb,var(--yellow) 80%,white)}
 mark.coded.on{background:var(--yellow);text-decoration:underline 2px var(--ink);text-underline-offset:3px}
-.code.part{position:relative;padding-left:16px}
-.code.part::before{content:"";position:absolute;left:6px;top:7px;bottom:7px;width:4px;border-radius:2px;background:var(--yellow);outline:1px solid var(--ink)}
+/* Design round 7, C: coded parts are numbered after their words and listed
+   under the answer, one row per part (number, place, codes, condensed unit) */
+sup.partNo{font:700 11px/1 "Figtree",system-ui,sans-serif;vertical-align:super;margin:0 2px 0 1px;padding:1px 4px;border-radius:6px;background:var(--ink);color:#fff}
+.partList{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.partRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:3px 6px;border-radius:8px;border-bottom:2px solid transparent}
+.partRow > .partNo{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:6px;background:var(--ink);color:#fff;font:700 13px/1 "Figtree",system-ui,sans-serif}
+.partRow .codes{gap:6px}
+.partRow.hot{border-bottom-color:var(--ink);background:var(--panel)}
+sup.partNo.hot{outline:2px solid var(--yellow)}
+mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3px}
+.condensed{font-weight:400;font-style:italic}
+.condenseField{min-width:16em;flex:1}
+@media (pointer:coarse){.partRow{min-height:44px}}
+/* the chosen words stay marked while the code is typed (round 6, T1) */
+::highlight(chosen){background-color:#c3e5eb;text-decoration:underline 2px var(--ink)}
 .segList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .segList li{display:grid;gap:4px;justify-items:start;border-left:3px solid var(--yellow);padding-left:10px}
 .segList q{font-size:14px}
@@ -977,3 +990,32 @@ mark.coded.on{background:var(--yellow);text-decoration:underline 2px var(--ink);
 /* Round 6 (T8): the tick boxes in Code the uses are big enough to hit. */
 .kwicPick input{width:20px;height:20px;margin:0;cursor:pointer}
 @media (pointer:coarse){.kwicPick input{width:28px;height:28px}}
+
+/* Project overview (design round 9, direction B): the page a kept project
+   opens on. The step's own header and the loop give way to the page's
+   heading; Carry on goes back to the step, and the route with it. */
+.work.atHome :is(#stepHead,#loopBox){display:none}
+.homePage{display:grid;gap:16px}
+.homeTitle{margin:0;font-size:24px}
+.homePage .lede{margin:0}
+.homeCols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;align-items:start}
+.homeCol{display:grid;gap:16px}
+.homePage h3{margin:0;font-size:17px}
+.homeSteps{margin:0;padding-left:20px;font-size:14px;color:var(--soft)}
+.gridScroll{overflow-x:auto}
+.dataGrid{border-collapse:separate;border-spacing:4px;font-size:13px;font-variant-numeric:tabular-nums}
+.dataGrid th{font-weight:600;text-align:left;white-space:nowrap;color:var(--soft)}
+.dataGrid thead th{text-align:center;cursor:help}
+.dataGrid tfoot td{text-align:center;color:var(--soft)}
+.gridCell{padding:0}
+.gridCell.none{text-align:center;color:var(--pencil)}
+.gridOpen{display:block;width:48px;height:40px;padding:0;border:1px solid var(--line);border-radius:6px;cursor:pointer;
+  background:linear-gradient(90deg,var(--lblue) var(--readW),var(--line) var(--readW)) 6px 10px/calc(100% - 12px) 8px no-repeat,
+    linear-gradient(90deg,var(--yellow) var(--codedW),var(--line) var(--codedW)) 6px 22px/calc(100% - 12px) 8px no-repeat,var(--panel)}
+.gridOpen:hover{border-color:var(--ink)}
+.gridOpen:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.key.read{--c:var(--lblue)}
+.key.coded{--c:var(--yellow)}
+.key{display:inline-block;width:14px;height:8px;border-radius:3px;background:var(--c);vertical-align:1px}
+.homeQuestions{margin:0;padding-left:0;list-style:none;font-size:14px;display:grid;gap:4px}
+@media (max-width:900px){.homeCols{grid-template-columns:1fr}}

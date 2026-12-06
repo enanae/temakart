@@ -39,6 +39,7 @@ import { renderCategoriesTab } from './categoriesTab.js';
 import { renderChallengeTab } from './challengeTab.js';
 import { renderCompareTab } from './compareTab.js';
 import { renderWordsTab } from './wordsTab.js';
+import { renderHomeTab } from './homeTab.js';
 import { renderMatrixTab } from './matrixTab.js';
 import { renderCodersTab } from './codersTab.js';
 import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, switchAlpha, setOverlap } from '../../core/coders.js';
@@ -55,6 +56,7 @@ import { deidSheet, readDeidSheet, applySharedDeid } from '../../core/sharedDeid
 import { projectTexts } from '../../core/deidentify.js';
 
 const TABS = [
+  ['home', 'Project overview', renderHomeTab],
   ['code', 'Read and code', renderReadCodeTab],
   ['codebook', 'Codebook', renderCodebookTab],
   ['focused', 'Focused coding', renderFocusedTab],
@@ -77,7 +79,8 @@ export class CodingWorkspace {
   // session: from loadSession; its project holds codes and history.
   // shown: the group columns (hidden here, named in the meta line).
   // route: { steps, step, onOpenStep, onStepChange }, see ui/routeBar.js.
-  constructor(container, { corpus, session, key, fileName, shown, onNewFile, method, route }) {
+  // opening: a kept project opens on its overview (design round 9).
+  constructor(container, { corpus, session, key, fileName, shown, onNewFile, method, route, opening = false }) {
     this.container = container;
     this.corpus = corpus;
     this.session = session;
@@ -105,7 +108,7 @@ export class CodingWorkspace {
     this.current = this.indexById.get(this.project.currentAnswer) ?? this.nextInMixedOrder(null) ?? 0;
     this.trail = []; // answers visited, for Back
     const first = this.routeNav.firstTab() ?? { tab: 'code' };
-    this.tab = first.tab;
+    this.tab = opening ? 'home' : first.tab;
     this.openedHere = null; // the answer whose similar answers are open just now
     this.categoryView = 'board';
     this.wordsView = 'counts'; // epic C5: the Words step shows counts or the concordance
@@ -118,7 +121,7 @@ export class CodingWorkspace {
     this.memoWriting = null; // { key, draft }: the memo being written
     this.lastMove = 'mixed'; // 'mixed' or 'different': the filled move button
     this.bookReport = null; // what the last codebook file brought in
-    this.markRead(this.current);
+    if (!opening) this.markRead(this.current);
     this.mount();
     this.announce();
   }
@@ -198,6 +201,7 @@ export class CodingWorkspace {
     this.partTools = null; // set by the coding step, for the selection bar's Code
     $('#viewSlot', this.container).innerHTML = ''; // reading steps put the List or Map switch here (epic G2)
     const body = $('#tabBody', this.container);
+    $('.work', this.container).classList.toggle('atHome', this.tab === 'home');
     if (this.tab === 'later') renderLaterStep(body, this.routeNav.step);
     else if (this.tab === 'preconceptions') renderPreconceptionsStep(body, this);
     else if (this.tab === 'memos') renderMemosStep(body, { project: this.project, memoTarget: (about) => this.memoTarget(about), onChange: () => this.changed() });
@@ -211,6 +215,14 @@ export class CodingWorkspace {
     this.wireMemos($('#tabBody', this.container));
     this.projectBar.refresh();
     if (focusKey) this.refocus(focusKey);
+  }
+
+  // Opens the route's step for a tab, so the route row shows it; a tab
+  // that is no step of the route opens on its own.
+  openStepWithTab(tab) {
+    const at = this.routeNav.steps.findIndex((s) => s.home?.screen === SCREENS.CODING && s.home.tab === tab);
+    if (at >= 0) this.routeNav.open(at, this);
+    else this.showTab(tab);
   }
 
   focusNext(key) { this.focusRequest = key; }
@@ -407,8 +419,11 @@ export class CodingWorkspace {
     this.say(`Kept as a quote for the report (${this.project.quotes.size} so far).`);
   }
 
+  // Returns whether the text changed (and the screen was drawn again).
   condensePart(segmentId, text) {
-    if (this.project.condenseSegment(segmentId, text)) this.changed();
+    if (!this.project.condenseSegment(segmentId, text)) return false;
+    this.changed();
+    return true;
   }
 
   // ---- code cards (epic A1): a small card at the code, the full card in

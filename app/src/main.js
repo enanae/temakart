@@ -246,16 +246,17 @@ async function startReading(file, session) {
     else save();
   };
 
-  const mountWorkspace = (step = startStep(steps, project.step)) => {
+  // opening: the project overview, on the coding screen (design round 9).
+  const mountWorkspace = (step = startStep(steps, project.step), { opening = false } = {}) => {
     if (mine !== opened || choosingMethod) return;
     const from = workspace && screenOf(workspace);
     const to = steps[step].home?.screen ?? from ?? steps.find((s) => s.home?.screen)?.home.screen ?? SCREENS.CODING;
     if (from && from !== to) carryPlace(from);
     if (workspace) progress.remove(workspace.meaningStatus);
     atTop();
-    const Kind = to === SCREENS.CODING ? CodingWorkspace : Workspace;
+    const Kind = opening || to === SCREENS.CODING ? CodingWorkspace : Workspace;
     const route = { steps, step, onOpenStep: openStep, onStepChange: keepStep };
-    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, method: methodActions, route });
+    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, method: methodActions, route, opening });
     keepStep(step);
     progress.add(workspace.meaningStatus);
   };
@@ -298,6 +299,10 @@ async function startReading(file, session) {
     }, focusKey),
     addSteps: (methodId, kindId, focusKey) => changeRoute(() => project.addSteps(methodId, kindId, methodLabel(methodId, kindId)), focusKey),
     computerTools: () => openComputerTools(),
+    overview: () => {
+      if (workspace instanceof CodingWorkspace) workspace.showTab('home', 'homeTitle');
+      else mountWorkspace(project.step ?? startStep(steps, null), { opening: true });
+    },
     showWordsToCheck: (on, focusKey) => changeRoute(() => project.showWordsToCheck(on), focusKey),
   };
 
@@ -318,8 +323,13 @@ async function startReading(file, session) {
       preconceptions: project.expectation?.text ?? '',
       onCancel: back,
       onChoose: (method, preconceptions) => {
+        // Round 6, T7: a new method keeps the person on the same tool when
+        // its route has that tool too; otherwise it starts at step 1.
+        const was = steps[project.step]?.tool;
         project.chooseMethod(method, preconceptions);
         steps = routeOf(project);
+        const same = was ? steps.findIndex((s) => s.tool === was) : -1;
+        if (same >= 0) project.step = same;
         workspace.save();
         back();
       },
@@ -355,11 +365,19 @@ async function startReading(file, session) {
     });
   }
 
-  // Design round 10 (cause K4): no screen that only waits for the model.
-  // Every project opens on its step at once; the step shows the model's
+  // A kept project with work in it opens on its overview, whatever the
+  // method: the way back in after a break (design round 9).
+  // Design round 10 (cause K4): otherwise no screen waits for the model;
+  // the project opens on its step at once, and the step shows the model's
   // progress where the features that need it will appear.
-  openWorkspace();
-  focusStep(screen); // a new project opens on its first word to check
+  const returning = project.readAnswers.size > 0 || project.codes.names().length > 0;
+  if (returning) {
+    mountWorkspace(startStep(steps, project.step), { opening: true });
+    $('#homeTitle', screen)?.focus({ preventScroll: true });
+  } else {
+    openWorkspace();
+    focusStep(screen); // a new project opens on its first word to check
+  }
   progress.units(corpus.units);
 
   // Some failures happen outside our own promises (inside the model

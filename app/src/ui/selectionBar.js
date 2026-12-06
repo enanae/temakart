@@ -73,12 +73,27 @@ function selection() {
   if (!isWords && !quote) return null;
   const tools = workspace.partTools;
   const codable = Boolean(quote && tools && box.closest('.quote') && quote.answerId === tools.answerId);
-  return { words: isWords ? text : null, quote, codable, rect: range.getBoundingClientRect(), answer: box.closest('[tabindex], button') };
+  return { words: isWords ? text : null, quote, codable, rect: range.getBoundingClientRect(), range: range.cloneRange(), box, answer: box.closest('[tabindex], button') };
 }
 
-function moveTo(rect) {
+// Round 6, T1: the bar never covers the lines after the chosen words. It
+// opens above them; with no room above, or on a touch screen (thumb
+// reach), it opens under the answer's text instead.
+function moveTo(rect, answerBox = null) {
   bar.style.left = `${Math.max(8, Math.min(rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - bar.offsetWidth - 8))}px`;
-  bar.style.top = `${rect.bottom + window.scrollY + 6}px`;
+  const above = rect.top - bar.offsetHeight - 6;
+  const touch = window.matchMedia('(pointer:coarse)').matches;
+  const below = (answerBox?.getBoundingClientRect().bottom ?? rect.bottom) + 6;
+  bar.style.top = `${(above >= 8 && !touch ? above : below) + window.scrollY}px`;
+}
+
+// Round 6, T1: the chosen words keep a mark while the code is typed, where
+// the browser can (CSS Custom Highlight); the selection itself goes when
+// the field takes focus.
+function markChosen(range) {
+  if (typeof CSS === 'undefined' || !CSS.highlights || typeof Highlight === 'undefined') return;
+  if (range) CSS.highlights.set('chosen', new Highlight(range));
+  else CSS.highlights.delete('chosen');
 }
 
 function place() {
@@ -93,7 +108,7 @@ function place() {
   bar.querySelector('#barSentence').hidden = !selected.codable || workspace.partTools.isWhole(selected.quote);
   bar.dataset.words = selected.words ?? '';
   bar.returnTo = selected.answer;
-  moveTo(selected.rect);
+  moveTo(selected.rect, selected.box);
 }
 
 function hideDetail() {
@@ -167,8 +182,10 @@ function showCoding() {
   words.hidden = true;
   coding.hidden = false;
   bar.hidden = false;
-  moveTo(selected.rect);
-  field.focus();
+  moveTo(selected.rect, selected.box);
+  markChosen(selected.range);
+  bar.scrollIntoView({ block: 'nearest' }); // clear of a phone's move bar (scroll-margin)
+  field.focus({ preventScroll: true });
 }
 
 // Opens the code field for what is selected in the answer, from the C key.
@@ -185,6 +202,7 @@ export function openCodeForm() {
 }
 
 function closeCoding({ keepFocus = false } = {}) {
+  markChosen(null);
   coding.hidden = true;
   words.hidden = false;
   bar.hidden = true;

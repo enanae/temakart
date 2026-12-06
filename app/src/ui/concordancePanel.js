@@ -136,7 +136,7 @@ function html(ws, st, pinned, found) {
   const { word } = st;
   const forms = word ? ws.project.formsOf(word) : [];
   if (pinned && !word) {
-    return `<h2 id="kwicTitle">Concordance</h2>
+    return `<h2 id="kwicTitle">${st.coding ? 'Uses' : 'Concordance'}</h2>
       <p class="kwicEmpty">${st.coding
         ? 'The uses of the search term you choose on the left show here, each with the words around it, ready to code.'
         : 'Choose a word on the left to read every use of it here, with the words around it (keyword in context).'} <kbd>J</kbd> and <kbd>K</kbd> go down and up the list.</p>`;
@@ -147,7 +147,10 @@ function html(ws, st, pinned, found) {
       <input class="field" id="kwicWord" data-focus="kwicWord" value="${esc(word)}" autocomplete="off">
       <button class="btn small show" data-focus="kwicSearchYes">Show uses</button>
     </form>`;
-  const top = `<div class="kwicTop"><h2 id="kwicTitle">Concordance${word ? `: “${esc(word)}”` : ''}</h2>${pinned ? '' : '<button class="btn small back" id="kwicClose" data-focus="kwicClose">Close <kbd>Esc</kbd></button>'}</div>`;
+  // Round 6, T14: in Code the uses the step is already named, so the pane
+  // names what it lists (the uses of one word), not a second tool name.
+  const title = st.coding && word ? `Uses of “${esc(word)}”` : `Concordance${word ? `: “${esc(word)}”` : ''}`;
+  const top = `<div class="kwicTop"><h2 id="kwicTitle">${title}</h2>${pinned ? '' : '<button class="btn small back" id="kwicClose" data-focus="kwicClose">Close <kbd>Esc</kbd></button>'}</div>`;
   if (!word) return `${top}${search}<p class="small">Type a word to see every use of it.</p>`;
   if (st.coding) return `${top}${resultsHtml(ws, st, found)}${CODING_KEYS}`;
   return `${top}${studyHtml(ws, word)}${search}${resultsHtml(ws, st, found)}${formsHtml(forms)}${NOTE}${KEYS}`;
