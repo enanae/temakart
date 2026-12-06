@@ -1,12 +1,35 @@
 // Epic B1 and B4: the De-identify step, always step 1 of the route. It
 // lists the words that may identify a student, each with the reason it was
-// found and how often it is used, so the person can decide on each. All of
-// it runs on this computer. Keys: J and K move, R replaces with a
-// placeholder, N marks not identifying, A adds a word of your own.
+// found and how often it is used. All of it runs on this computer.
+// Design round 10 (cause K3): the words come in groups by the rule that
+// found them (first names, places and institutions, course codes, words
+// you added, other capitalised words), because that is how a person
+// judges them: "first names here are friends and teachers". Each group is
+// one decision; "Decide one by one" opens the group's words, each with its
+// own choices as before.
+// Keys: J and K move, R replaces with a placeholder, N marks not
+// identifying (for a group or one word), A adds a word of your own.
 import { $, $$, esc } from './dom.js';
 import { findWords, projectTexts, REASONS, KINDS } from '../core/deidentify.js';
 
 const PAGE = 50;
+// The groups, in the order shown; a word goes in the first that fits.
+const GROUPS = Object.freeze([
+  { id: 'name', title: 'First names', fits: (r) => r.reasons.includes('name') },
+  { id: 'place', title: 'Places and institutions', fits: (r) => r.reasons.includes('place') || r.reasons.includes('institution') },
+  { id: 'course', title: 'Course codes', fits: (r) => r.reasons.includes('course') },
+  { id: 'own', title: 'Words and phrases you added', fits: (r) => r.reasons.includes('own') },
+  { id: 'capital', title: 'Other capitalised words', fits: () => true },
+]);
+
+export function groupRows(rows) {
+  const groups = GROUPS.map((g) => ({ ...g, rows: [] }));
+  for (const row of rows) groups.find((g) => g.fits(row)).rows.push(row);
+  return groups.filter((g) => g.rows.length);
+}
+
+const wordList = (rows) => rows.map((r) => esc(r.word)).join(', ');
+const useCount = (rows) => rows.reduce((n, r) => n + r.uses, 0);
 const KIND_NAMES = { [KINDS.PERSON]: 'a name', [KINDS.PLACE]: 'a place or institution', [KINDS.COURSE]: 'a course code', [KINDS.DETAIL]: 'a detail' };
 const uses = (row) => `${row.uses} ${row.uses === 1 ? 'use' : 'uses'}${row.students ? ` in ${row.students} ${row.students === 1 ? 'student' : 'students'}` : ', in your own text'}`;
 const why = (row) => row.reasons.map((r) => REASONS[r]).join('; ');
@@ -107,29 +130,65 @@ function rowHtml(row, texts, deid, labelOpen) {
   </li>`;
 }
 
+// One group: what found its words, the words, one example, and one
+// decision for the words not yet checked.
+function groupHtml(group, texts, ws) {
+  const { deid } = ws.project;
+  const open = ws.deidOpen.has(group.id);
+  const left = group.rows.filter((r) => !deid.isChecked(r.key));
+  const replaced = group.rows.filter((r) => deid.isReplaced(r.key)).length;
+  const kept = group.rows.filter((r) => deid.notIdentifying[r.key]).length;
+  const id = esc(group.id);
+  const reason = group.id === 'place' ? `${REASONS.place}, or ${REASONS.institution}` : REASONS[group.id];
+  const example = left[0] ?? group.rows[0];
+  const settled = [replaced ? `${replaced} replaced` : '', kept ? `${kept} not identifying` : ''].filter(Boolean).join(', ');
+  const words = left.length === group.rows.length ? wordList(left) : `${left.length ? `To check: ${wordList(left)}. ` : ''}${settled ? `Settled: ${settled}.` : ''}`;
+  const buttons = left.length
+    ? `<button class="btn small decide" data-group-replace="${id}" data-focus="groupReplace-${id}">Replace ${left.length === 1 ? 'it' : `all ${left.length}`} <kbd>R</kbd></button>
+       <button class="btn small" data-group-not="${id}" data-focus="groupNot-${id}">Not identifying <kbd>N</kbd></button>`
+    : '';
+  const toggle = `<button class="btn small show" data-group-open="${id}" data-focus="groupOpen-${id}" aria-expanded="${open}" aria-controls="deidWords-${id}">${open ? 'Close the list' : left.length ? 'Decide one by one' : 'Show the words'}</button>`;
+  const count = ws.deidShown[group.id] ?? PAGE;
+  const listed = group.rows.slice(0, count);
+  const list = open
+    ? `<ol class="deidList" id="deidWords-${id}" aria-label="${esc(group.title)}">${listed.map((row) => rowHtml(row, texts, deid, ws.deidLabelOpen)).join('')}</ol>
+      ${group.rows.length > listed.length ? `<button class="btn small show" data-group-more="${id}" data-focus="groupMore-${id}">Show ${Math.min(PAGE, group.rows.length - listed.length)} more of ${group.rows.length - listed.length}</button>` : ''}`
+    : '';
+  return `<section class="deidGroup${left.length ? '' : ' done'}" aria-labelledby="groupTitle-${id}">
+    <div class="deidGroupHead" tabindex="0" data-focus="group-${id}" data-group="${id}">
+      <h3 id="groupTitle-${id}">${esc(group.title)} <span class="small">· ${group.rows.length === 1 ? '1 word' : `${group.rows.length} words`}, ${useCount(group.rows)} uses</span></h3>
+      <p class="small">${esc(reason)}</p>
+      <p class="deidWords">${words}</p>
+      ${left.length ? `<p class="small deidContext">${contextOf(example, texts, deid)}</p>` : ''}
+      <div class="nav">${buttons}${toggle}</div>
+    </div>
+    ${list}
+  </section>`;
+}
+
 export function renderDeidentifyStep(body, ws) {
   const { project } = ws;
   const texts = projectTexts(project, ws.corpus.units);
   const rows = findWords(texts, project.deid.own);
   const checked = rows.filter((r) => project.deid.isChecked(r.key)).length;
-  ws.deidShown = Math.max(ws.deidShown ?? PAGE, PAGE);
-  const shown = rows.slice(0, ws.deidShown);
+  ws.deidOpen ??= new Set();
+  ws.deidShown ??= {};
+  const groups = groupRows(rows);
   body.innerHTML = `<div class="box deidStep">
     <h2 class="toolHead">De-identify</h2>
     <p class="small" id="deidHelp">Words that may identify a student, found on this computer by simple rules. The original file always keeps the real words, so the result is pseudonymised, not anonymised.
       <button class="btn small show" id="deidHow" data-focus="deidHow" aria-expanded="${Boolean(ws.deidHowOpen)}" aria-controls="deidHowText">How the words are found</button></p>
     <p class="small" id="deidHowText"${ws.deidHowOpen ? '' : ' hidden'}>The rules look for names on a list of first names, places, universities and colleges, course codes, and capital letters in the middle of a sentence. They look at the answers and at your own text: memos, code names, definitions and what separates your categories. The rules can miss things, such as “the only Sámi student in my class”, so add those yourself, here or by selecting the words in any answer while you read and choosing Hide this detail.</p>
-    <p class="deidProgress" role="status"><b>${checked} of ${rows.length} checked</b>${rows.length && checked === rows.length ? ' · Every word found is settled. Add any the rules missed, or go on to the next step.' : ''}</p>
+    <p class="deidProgress" role="status"><b>${checked} of ${rows.length} words checked</b>${groups.length > 1 ? `, in ${groups.length} groups` : ''}${rows.length && checked === rows.length ? ' · Every word found is settled. Add any the rules missed, or go on to the next step.' : ''}</p>
     <form class="deidAdd" id="deidAddForm">
       <label for="deidAdd" class="small">Add a word or phrase to check <kbd>A</kbd></label>
       <input class="field" id="deidAdd" data-focus="deidAdd" autocomplete="off">
       <button class="btn small make" data-focus="deidAddYes">Add</button>
       <span class="small" id="deidAddError" role="alert"></span>
     </form>
-    ${rows.length ? `<ol class="deidList" aria-label="Words to check">${shown.map((row) => rowHtml(row, texts, project.deid, ws.deidLabelOpen)).join('')}</ol>` : '<p>No words found by the rules. Add any the rules miss above.</p>'}
-    ${rows.length > shown.length ? `<button class="btn small show" id="deidMore" data-focus="deidMore">Show ${Math.min(PAGE, rows.length - shown.length)} more of ${rows.length - shown.length}</button>` : ''}
+    ${rows.length ? groups.map((g) => groupHtml(g, texts, ws)).join('') : '<p>No words found by the rules. Add any the rules miss above.</p>'}
     <p class="small">Replace all shows a placeholder, such as [person 1], wherever the word is used in the project and in every export. It is numbered within each student’s answers, so the same word keeps the same label in one student’s answers. The original file keeps the word, and similar answers are still found from the original words.</p>
-    <p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the words, <kbd>R</kbd> replaces one with a placeholder, <kbd>N</kbd> marks one as not identifying, <kbd>A</kbd> adds a word.</p>
+    <p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the groups and open words, <kbd>R</kbd> replaces with placeholders, <kbd>N</kbd> marks as not identifying, <kbd>A</kbd> adds a word.</p>
   </div>`;
   wire(body, ws, rows, texts);
 }
@@ -137,13 +196,55 @@ export function renderDeidentifyStep(body, ws) {
 function wire(body, ws, rows, texts) {
   const { project } = ws;
   const byKey = new Map(rows.map((r) => [r.key, r]));
-  const listed = () => $$('.deidRow', body);
+  const listed = () => $$('.deidGroupHead, .deidRow', body);
+  const groups = groupRows(rows);
+  const groupOf = (id) => groups.find((g) => g.id === id);
+  // After a group's choice, focus moves to the next group with words left.
+  const nextGroupAfter = (id) => {
+    const ids = groups.map((g) => g.id);
+    const from = ids.indexOf(id);
+    const open = (g) => g.rows.some((r) => !project.deid.isChecked(r.key));
+    const next = [...groups.slice(from + 1), ...groups.slice(0, from)].find(open);
+    return `group-${next?.id ?? id}`;
+  };
+  const decideGroup = (id, choice) => {
+    const left = groupOf(id).rows.filter((r) => !project.deid.isChecked(r.key));
+    for (const row of left) {
+      if (choice === 'replace') project.replaceWord(row, texts);
+      else project.markNotIdentifying(row);
+    }
+    ws.say(`${groupOf(id).title}: ${left.length} ${left.length === 1 ? 'word' : 'words'} ${choice === 'replace' ? 'replaced with placeholders' : 'marked not identifying'}.`);
+    ws.focusNext(nextGroupAfter(id));
+    ws.changed();
+  };
+  for (const button of $$('[data-group-replace]', body)) button.onclick = () => decideGroup(button.dataset.groupReplace, 'replace');
+  for (const button of $$('[data-group-not]', body)) button.onclick = () => decideGroup(button.dataset.groupNot, 'not');
+  for (const button of $$('[data-group-open]', body)) {
+    button.onclick = () => {
+      const id = button.dataset.groupOpen;
+      if (ws.deidOpen.has(id)) ws.deidOpen.delete(id);
+      else ws.deidOpen.add(id);
+      ws.focusNext(`groupOpen-${id}`);
+      ws.changed();
+    };
+  }
+  for (const button of $$('[data-group-more]', body)) {
+    button.onclick = () => {
+      const id = button.dataset.groupMore;
+      const count = ws.deidShown[id] ?? PAGE;
+      ws.focusNext(`deid-${groupOf(id).rows[count]?.key}`);
+      ws.deidShown[id] = count + PAGE;
+      ws.changed();
+    };
+  }
   // After a choice, focus moves to the next word not yet checked.
+  // Within an open group; when the group is settled, the next group.
   const nextAfter = (key) => {
-    const keys = rows.map((r) => r.key);
+    const group = groups.find((g) => g.rows.some((r) => r.key === key));
+    const keys = group.rows.map((r) => r.key);
     const from = keys.indexOf(key);
     const next = [...keys.slice(from + 1), ...keys.slice(0, from)].find((k) => !project.deid.isChecked(k));
-    return next ? `deid-${next}` : `deid-${key}`;
+    return next ? `deid-${next}` : nextGroupAfter(group.id);
   };
   const markNot = (key) => {
     project.markNotIdentifying(byKey.get(key));
@@ -230,11 +331,6 @@ function wire(body, ws, rows, texts) {
     ws.focusNext('deidHow');
     ws.changed();
   };
-  $('#deidMore', body)?.addEventListener('click', () => {
-    ws.focusNext(`deid-${rows[ws.deidShown]?.key}`);
-    ws.deidShown += PAGE;
-    ws.changed();
-  });
   $('#deidAddForm', body).onsubmit = (event) => {
     event.preventDefault();
     const field = $('#deidAdd', body);
@@ -252,11 +348,16 @@ function wire(body, ws, rows, texts) {
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     const key = event.key.toLowerCase();
     const items = listed();
-    const at = items.indexOf(document.activeElement.closest('.deidRow'));
+    const at = items.indexOf(document.activeElement.closest('.deidGroupHead, .deidRow'));
     if (key === 'j' || key === 'k') {
       event.preventDefault();
       const to = key === 'j' ? Math.min(items.length - 1, at + 1) : Math.max(0, at - 1);
       items[at < 0 ? 0 : to]?.focus();
+    } else if ((key === 'n' || key === 'r') && at >= 0 && items[at].dataset.group) {
+      event.preventDefault();
+      const group = groupOf(items[at].dataset.group);
+      if (group.rows.every((r) => project.deid.isChecked(r.key))) return;
+      decideGroup(group.id, key === 'r' ? 'replace' : 'not');
     } else if ((key === 'n' || key === 'r') && at >= 0) {
       event.preventDefault();
       const rowKey = items[at].dataset.key;
