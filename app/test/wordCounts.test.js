@@ -33,3 +33,9 @@ test('the person can add and take out stop words', () => {
 test("one student's words", () => {
   assert.deepEqual(wordsOfStudent(texts, 's1', stopWordsOf()), [{ word: 'samarbeid', uses: 2 }, { word: 'igjen', uses: 1 }]);
 });
+
+test('the dialect pronoun "a" (she) is a stop word (list of 2026-12-06)', async () => {
+  const { STOP_WORDS, STOP_WORDS_VERSION } = await import('../src/core/stopWords.js');
+  assert.ok(STOP_WORDS.includes('a'));
+  assert.equal(STOP_WORDS_VERSION, '2026-12-06');
+});
