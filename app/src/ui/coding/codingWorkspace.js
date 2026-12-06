@@ -25,7 +25,7 @@ import { wireSelectionBar } from '../selectionBar.js';
 import { LoopBar } from '../loopBar.js';
 import { WAYS } from '../../core/readingWays.js';
 import { renderSaturationTab } from './saturationTab.js';
-import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, renderMemosStep, wireProjectBar } from '../projectBar.js';
+import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, renderMemosPage, wireProjectBar } from '../projectBar.js';
 import { renderReadCodeTab } from './readCodeTab.js';
 import { snapToWords } from './parts.js';
 import { renderCodebookTab } from './codebookTab.js';
@@ -80,7 +80,8 @@ export class CodingWorkspace {
   // session: from loadSession; its project holds codes and history.
   // shown: the group columns (hidden here, named in the meta line).
   // route: { steps, step, onOpenStep, onStepChange }, see ui/routeBar.js.
-  // opening: a kept project opens on its overview (design round 9).
+  // opening: a kept project opens on its overview (design round 9);
+  // 'memos' opens the Memos page instead (design round 13).
   constructor(container, { corpus, session, key, fileName, shown, onNewFile, method, route, opening = false }) {
     this.container = container;
     this.corpus = corpus;
@@ -109,7 +110,7 @@ export class CodingWorkspace {
     this.current = this.indexById.get(this.project.currentAnswer) ?? this.nextInMixedOrder(null) ?? 0;
     this.trail = []; // answers visited, for Back
     const first = this.routeNav.firstTab() ?? { tab: 'code' };
-    this.tab = opening ? 'home' : first.tab;
+    this.tab = opening ? (opening === 'memos' ? 'memos' : 'home') : first.tab;
     this.openedHere = null; // the answer whose similar answers are open just now
     this.categoryView = 'board';
     this.wordsView = 'counts'; // epic C5: the Words step shows counts or the concordance
@@ -159,19 +160,16 @@ export class CodingWorkspace {
   mount() {
     this.container.innerHTML = `<section class="work coding">
       ${this.routeNav.html()}
-      ${this.loopBar.html()}
       <div class="workInfo">
         <span class="viewSlot" id="viewSlot"></span>
         <span class="progress" id="progress"></span>
         ${projectButtonsHtml()}
       </div>
-      <p class="small deidReminder" id="deidReminder" hidden></p>
       <div class="projectPanels">${projectPanelsHtml(this.project)}</div>
       <div id="tabBody"></div>
       <p class="srOnly" id="announce" aria-live="polite"></p>
     </section>`;
     this.routeNav.wire(this.container, this);
-    this.loopBar.wire($('#loopBox', this.container));
     placeProjectBox($('.work', this.container));
     $('#newFile').onclick = this.onNewFile;
     wireSelectionBar(this);
@@ -180,9 +178,14 @@ export class CodingWorkspace {
       method: this.method,
       memoTarget: (about) => this.memoTarget(about),
       onChange: () => this.changed(),
+      openMemos: () => this.showTab('memos', 'memoText'),
     });
     this.render();
   }
+
+  // Design round 13 (5A): the Overview button in the step header opens
+  // the Project overview, which lists the steps with how far each is.
+  showOverview() { this.showTab('home', 'homeTitle'); }
 
   showTab(tab, focusKey = null) {
     this.tab = tab;
@@ -195,7 +198,6 @@ export class CodingWorkspace {
     const focusKey = this.takeFocusRequest() ?? document.activeElement?.closest?.('#tabBody [data-focus]')?.dataset.focus;
     refreshWordsToCheck(this);
     this.routeNav.follow(this.container, this.tab);
-    this.loopBar.draw();
     const progress = $('#progress', this.container);
     progress.hidden = this.tab !== 'code'; // one count, on the coding step only
     progress.textContent = `${this.project.readAnswers.size.toLocaleString('en-GB')} of ${this.answers.length.toLocaleString('en-GB')} answers read`;
@@ -204,13 +206,19 @@ export class CodingWorkspace {
     $('#viewSlot', this.container).innerHTML = ''; // reading steps put the List or Map switch here (epic G2)
     const body = $('#tabBody', this.container);
     $('.work', this.container).classList.toggle('atHome', this.tab === 'home');
+    // Design round 13 (4A): Memos is a page of its own, reached from the
+    // Project menu on any step; it has its own heading unless the method
+    // still lists it as a step.
+    const memosPage = this.tab === 'memos' && !this.routeNav.steps.some((s) => s.tool === 'memos');
+    $('.work', this.container).classList.toggle('offRoute', memosPage);
     if (this.tab === 'later') renderLaterStep(body, this.routeNav.step);
     else if (this.tab === 'preconceptions') renderPreconceptionsStep(body, this);
-    else if (this.tab === 'memos') renderMemosStep(body, { project: this.project, memoTarget: (about) => this.memoTarget(about), onChange: () => this.changed() });
+    else if (this.tab === 'memos') renderMemosPage(body, this, memosPage);
     else if (this.tab === 'deidentify') renderDeidentifyStep(body, this);
     else if (this.tab === 'report') renderReportStep(body, this);
     else TABS.find(([id]) => id === this.tab)[2](body, this);
     tidyToolHeading(body, this.routeNav.step);
+    this.loopBar.draw(); // on the overview, under the steps
     // Round 6 (T6): one filled main button. Where the step has its own main
     // move (Random order), Next step is drawn in outline.
     $('#nextStep', this.container)?.classList.toggle('second', Boolean($('#nextInOrder', body)));

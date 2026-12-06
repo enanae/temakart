@@ -14,8 +14,8 @@ export function tabTitle(view) {
 function viewOn(screen) {
   if (screen.querySelector('.start')) return null;
   const tab = screen.querySelector('.tab[aria-selected="true"]');
-  // The project overview hides the step's heading and has its own.
-  return (tab ?? screen.querySelector('.atHome .homeTitle') ?? screen.querySelector('h1'))?.textContent ?? null;
+  // The project overview and the Memos page hide the step's heading and have their own.
+  return (tab ?? screen.querySelector(':is(.atHome, .offRoute) .homeTitle') ?? screen.querySelector('h1'))?.textContent ?? null;
 }
 
 // Keeps document.title in step with the screen as it is redrawn.

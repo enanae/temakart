@@ -72,17 +72,6 @@ export function refreshWordsToCheck(ws) {
   const kept = { rows: wordRows(ws) };
   const left = kept.rows.filter((r) => !deid.isChecked(r.key)).map((r) => r.key);
   deid.toCheck = deid.showToCheck ? new Set(left) : null;
-  drawReminder(ws, left.length);
+  ws.wordsLeft = left.length;
 }
 
-// "3 words to check in step 1, De-identify", on every other step.
-function drawReminder(ws, left) {
-  const line = ws.container.querySelector('#deidReminder');
-  const step = ws.routeNav.steps.findIndex((s) => s.tool === 'deidentify');
-  if (!line) return;
-  line.hidden = !left || step < 0 || ws.tab === 'deidentify';
-  if (line.hidden) return;
-  line.innerHTML = `${left} ${left === 1 ? 'word' : 'words'} to check in step ${step + 1}, De-identify
-    <button class="btn small" id="deidGo" data-focus="deidGo">Go to De-identify</button>`;
-  line.querySelector('#deidGo').onclick = () => ws.routeNav.open(step, ws);
-}

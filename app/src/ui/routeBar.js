@@ -21,13 +21,15 @@ export function routeHtml(steps, current) {
 }
 
 // Epic K1 and K2: the step being worked on, as the heading of the page,
-// with what it is for and the way to the next step. While working, the
-// row of steps folds away behind "All steps", so the work starts high.
+// with what it is for and the way to the next step. Design round 13 (5A):
+// the steps are listed, with how far each is, on the Project overview,
+// which the Overview button opens; on a phone the row of steps also stays
+// at the bottom of the screen.
 function stepHeadHtml(steps, current) {
   return `<header class="stepHead" id="stepHead">
       <div class="stepTitle"><span class="small stepOf" id="stepOf"></span><h1 class="stepName" id="stepName" tabindex="-1"></h1></div>
       <div class="stepMoves">
-        <button class="btn small back" id="routeToggle" data-focus="routeToggle" aria-expanded="false" aria-controls="routeList">All steps</button>
+        <button class="btn small back" id="routeToggle" data-focus="routeToggle">Overview</button>
         <button class="btn small go" id="nextStep" data-focus="nextStep"></button>
       </div>
       <p class="small stepPurpose" id="stepPurpose"></p>
@@ -70,17 +72,11 @@ function routeSteps(container) {
   }));
 }
 
-export function wireRoute(container, onStep) {
+export function wireRoute(container, onStep, onOverview) {
   for (const button of $$('.routeStep', container)) button.onclick = () => onStep(Number(button.dataset.step));
   const toggle = $('#routeToggle', container);
-  const work = container.querySelector('.work');
-  if (!toggle || !work) return;
-  const show = (open) => {
-    work.classList.toggle('routeOpen', open);
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.textContent = open ? 'Hide steps' : 'All steps';
-  };
-  toggle.onclick = () => show(!work.classList.contains('routeOpen'));
+  if (!toggle) return;
+  toggle.onclick = onOverview;
   $('#nextStep', container).onclick = () => {
     const current = Number($('.routeStep[aria-current]', container)?.dataset.step ?? -1);
     const at = nextBuilt(routeSteps(container), current);
@@ -145,7 +141,7 @@ export class RouteNav {
     return home.screen === this.screen ? { tab: home.tab, view: home.view } : null;
   }
 
-  wire(container, ws) { wireRoute(container, (i) => this.open(i, ws)); }
+  wire(container, ws) { wireRoute(container, (i) => this.open(i, ws), () => (ws.showOverview ? ws.showOverview() : ws.method?.overview?.())); }
 
   open(i, ws) {
     const home = this.steps[i].home;

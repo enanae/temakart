@@ -36,6 +36,21 @@ export function renderMemosStep(body, { project, memoTarget = null, onChange }) 
   wire(body, { project, state, label, memoTarget, onChange });
 }
 
+// The Memos page (design round 13, 4A): the Memos step's screen, with a
+// heading of its own and a way back when the method has no Memos step.
+export function renderMemosPage(body, ws, ownPage) {
+  renderMemosStep(body, { project: ws.project, memoTarget: ws.memoTarget ? (about) => ws.memoTarget(about) : null, onChange: () => ws.changed() });
+  if (!ownPage) return;
+  const step = ws.routeNav.steps[ws.routeNav.current]; // the step the person came from
+  const head = document.createElement('div');
+  head.className = 'pageHead';
+  head.innerHTML = `<h2 class="homeTitle" id="memosTitle" tabindex="-1" data-focus="memosTitle">Memos</h2>
+    <p class="small">Every memo in the project, by what it is about. Memos on an answer, a code or a category are written there and listed here too.</p>
+    ${step ? `<button class="btn small back" id="memosBack" data-focus="memosBack">Back to ${esc(step.number ? `step ${step.number}, ${step.label}` : step.label)}</button>` : ''}`;
+  body.prepend(head);
+  $('#memosBack', body)?.addEventListener('click', () => ws.routeNav.open(ws.routeNav.current, ws));
+}
+
 function writeHtml(project, state, label) {
   const codes = project.codes.names().filter((c) => !state.picked.some((p) => p.kind === 'code' && sameName(p.ref, c)));
   const categories = project.categories.categories.filter((c) => !state.picked.some((p) => p.kind === 'category' && p.ref === c.id));
