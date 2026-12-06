@@ -6,6 +6,7 @@
 // the system's own selection menu would cover it. U on an answer opens
 // the concordance and asks for the word.
 import { projectTexts } from '../core/deidentify.js';
+import { attachCodeSuggest } from './codeSuggest.js';
 import { openUses } from './concordancePanel.js';
 import { corpusToolOn } from '../core/route.js';
 import { originalPlace, piecesOfAnswer, placeOfUnit, quotePieces, piecesText, trimmedRange, wordsIn } from '../core/quotes.js';
@@ -296,12 +297,13 @@ export function wireSelectionBar(ws) {
   coding.className = 'quoteNote';
   coding.hidden = true;
   coding.innerHTML = `<label class="small" for="partCode" id="partSaid">Code for these words</label>
-    <input class="field" id="partCode" list="codeList" autocomplete="off" aria-describedby="partError partHow">
+    <input class="field" id="partCode" autocomplete="off" aria-describedby="partError partHow">
     <p class="formError" id="partError" role="alert"></p>
     <p class="small" id="partHow">Enter codes · Shift+Enter codes and chooses the next sentence · Esc closes</p>
     <div class="nav"><button class="btn small make" type="submit">Code</button><button class="btn small" type="button" id="partClose">Close</button></div>`;
   coding.addEventListener('submit', (event) => { event.preventDefault(); codeSelected(false); });
   coding.querySelector('#partClose').onclick = () => closeCoding();
+  attachCodeSuggest(coding.querySelector('#partCode'), () => workspace?.project.codeNames() ?? []);
   coding.querySelector('#partCode').addEventListener('input', () => { coding.querySelector('#partError').textContent = ''; });
   coding.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeCoding(); }

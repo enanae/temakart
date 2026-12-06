@@ -3,6 +3,7 @@
 // codebook (saved on the Codebook step, one way per job), 2 code alone and
 // save a coding file, 3 bring in the partner's coding file and compare.
 import { $, esc } from '../dom.js';
+import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { lookedAt, disagreements, agreementOf, otherModel } from '../../core/coders.js';
 import { markedHtml } from './parts.js';
@@ -79,8 +80,7 @@ function walker(ws, rows) {
   const partnerCards = ws.project.coders.partner.cards;
   const theirCard = (code) => partnerCards[Object.keys(partnerCards).find((k) => k.toLocaleLowerCase() === code.toLocaleLowerCase())];
   const newField = ws.coderNew ? `<div class="walkNew"><label class="small label" for="settleCode">The new code</label>
-      <input class="field" id="settleCode" data-focus="settleCode" list="settleCodes" autocomplete="off" value="${esc(ws.coderNewDraft ?? '')}">
-      <datalist id="settleCodes">${ws.project.codeNames().map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+      <input class="field" id="settleCode" data-focus="settleCode" autocomplete="off" value="${esc(ws.coderNewDraft ?? '')}">
       <button class="btn small make" id="settleNewGo" data-focus="settleNewGo">Use this code</button><p class="formError" id="settleError" role="alert"></p></div>` : '';
   return `<div class="coderWalk">
     <p class="walkTop"><b>Answer ${at + 1} of ${rows.length} coded differently</b> · ${settled} settled${decided ? ` · <span class="done">This one: ${esc(decided.choice === 'new' ? `${DONE_WORDS.new} “${decided.codes.at(-1)}”` : DONE_WORDS[decided.choice])}</span>` : ''}</p>
@@ -169,6 +169,7 @@ function wireCompare(body, ws) {
   };
   for (const [id, act] of Object.entries(actions)) $(`#${id}`, body).onclick = act;
   const code = $('#settleCode', body);
+  attachCodeSuggest(code, () => ws.project.codeNames());
   if (code) {
     code.oninput = () => { ws.coderNewDraft = code.value; $('#settleError', body).textContent = ''; };
     const go = () => { const error = ws.settleShown('new', code.value); if (error) $('#settleError', body).textContent = error; };

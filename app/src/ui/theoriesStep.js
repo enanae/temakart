@@ -32,15 +32,15 @@ function item(theory, book, editing, removing) {
 }
 
 function fields(prefix, theory = { name: '', predicts: '' }) {
-  return `<label for="${prefix}Name"><b>Theory</b> <span class="small">(and author, if you like)</span></label>
-    <input id="${prefix}Name" class="field" data-focus="${prefix}Name" value="${esc(theory.name)}" autocomplete="off">
+  return `<label for="${prefix}Theory"><b>Theory</b> <span class="small">(and author, if you like)</span></label>
+    <input id="${prefix}Theory" class="field" data-focus="${prefix}Theory" value="${esc(theory.name)}" autocomplete="off">
     <label for="${prefix}Predicts"><b>What it predicts</b> <span class="small">in this data</span></label>
     <input id="${prefix}Predicts" class="field" data-focus="${prefix}Predicts" value="${esc(theory.predicts)}" autocomplete="off">`;
 }
 
 function addForm(count) {
   return `<form class="theoryAdd" id="theoryAdd">${fields('add')}
-    <div class="nav"><button class="btn make" type="submit" id="theoryAddButton" data-focus="addName">Add ${count ? 'another' : 'a'} theory</button></div>
+    <div class="nav"><button class="btn make" type="submit" id="theoryAddButton" data-focus="addTheory">Add ${count ? 'another' : 'a'} theory</button></div>
     <p class="formError" id="theoryAddError" role="alert"></p></form>`;
 }
 
@@ -57,18 +57,18 @@ function wire(body, ws) {
   if (add) add.onsubmit = (event) => {
     event.preventDefault();
     try {
-      const theory = ws.project.addTheory($('#addName', body).value, $('#addPredicts', body).value);
-      ws.focusNext('addName');
+      const theory = ws.project.addTheory($('#addTheory', body).value, $('#addPredicts', body).value);
+      ws.focusNext('addTheory');
       ws.changed();
       ws.say(`“${theory.name}” added.`);
     } catch (error) {
       $('#theoryAddError', body).textContent = error.message;
-      $('#addName', body).focus();
+      $('#addTheory', body).focus();
     }
   };
   for (const button of $$('[data-edit]', body)) button.onclick = () => {
     ws.theoryEditing = button.dataset.edit;
-    ws.focusNext('editName');
+    ws.focusNext('editTheory');
     ws.render();
   };
   for (const button of $$('[data-remove]', body)) button.onclick = () => {
@@ -80,7 +80,7 @@ function wire(body, ws) {
   if (save) save.onclick = () => {
     const id = ws.theoryEditing;
     try {
-      const change = ws.project.updateTheory(id, { name: $('#editName', body).value, predicts: $('#editPredicts', body).value });
+      const change = ws.project.updateTheory(id, { name: $('#editTheory', body).value, predicts: $('#editPredicts', body).value });
       ws.theoryEditing = null;
       ws.focusNext(`edit-${id}`);
       ws.changed();
@@ -95,7 +95,7 @@ function wire(body, ws) {
   if (yes) yes.onclick = () => {
     const theory = ws.project.removeTheory(ws.theoryRemoving);
     ws.theoryRemoving = null;
-    ws.focusNext('addName');
+    ws.focusNext('addTheory');
     ws.changed();
     ws.say(`“${theory.name}” removed.`);
   };

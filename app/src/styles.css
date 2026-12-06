@@ -391,7 +391,11 @@ u.near{text-decoration:underline 3px var(--lblue);text-underline-offset:3px;text
 button.code{cursor:pointer;color:var(--ink)}
 button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .code .x{color:var(--soft);font-weight:400}
-#codeName::-webkit-calendar-picker-indicator,#splitTo::-webkit-calendar-picker-indicator{display:none!important}
+/* Codes you have, under a code field (codeSuggest.js): opens once you type, or with the down arrow */
+ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none;overflow-y:auto;background:var(--paper);border:1px solid var(--ink);border-radius:var(--r);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.codeSuggest li{min-height:36px;padding:6px 10px;border-radius:6px;cursor:pointer;display:flex;align-items:center}
+.codeSuggest li:hover,.codeSuggest li[aria-selected="true"]{background:var(--panel);outline:2px solid var(--lblue);outline-offset:-2px}
+@media (pointer:coarse){.codeSuggest li{min-height:44px}}
 .mine{display:grid;gap:8px}
 .mine p{margin:0}
 .mineRow{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:6px;font-size:15px}

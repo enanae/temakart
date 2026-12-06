@@ -42,7 +42,7 @@ function sheetPicture(layout) {
 
 function nameField(key, help, value) {
   return `<label class="pick"><span><b>${DEFAULT_NAMES[key]}</b><span class="small">${help}</span></span>
-    <input class="field" id="name-${key}" value="${esc(value)}" autocomplete="off"></label>`;
+    <input class="field" id="label-${key}" value="${esc(value)}" autocomplete="off"></label>`;
 }
 
 function countsTable(layout, names) {
@@ -208,7 +208,7 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, cod
   }
 
   for (const key of ['group', 'section', 'prompt']) {
-    $(`#name-${key}`, container).oninput = (e) => {
+    $(`#label-${key}`, container).oninput = (e) => {
       names = groupNames({ ...names, [key]: e.target.value });
       renderNames();
     };

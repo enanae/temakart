@@ -38,8 +38,8 @@ function queueHtml(ws) {
       <p class="small">${esc(ws.studentName(i))}</p>
       <p class="quote recodeQuote" tabindex="-1" data-focus="noCodeQuote">${markedHtml(ws, ws.answers[i])}</p>
       <form class="noCodeNew" id="noCodeForm">
-        <label class="small" for="noCodeName">New code</label>
-        <div class="nav"><input class="field" id="noCodeName" data-focus="noCodeName" autocomplete="off">
+        <label class="small" for="noCodeField">New code</label>
+        <div class="nav"><input class="field" id="noCodeField" data-focus="noCodeField" autocomplete="off">
         <button class="btn small make" type="submit" data-focus="noCodeAdd">Add code</button></div>
       </form>
       ${codes.length ? `<p class="small">Or a code you already have:</p>
@@ -66,7 +66,7 @@ function wire(body, ws) {
     ws.say(`Gave the answer from ${label} the code “${name}”.`);
   };
   const skip = () => { ws.noCodeSkipped.add(id); ws.focusNext('noCodeQuote'); ws.render(); };
-  $('#noCodeForm', body).onsubmit = (event) => { event.preventDefault(); give($('#noCodeName', body).value, 'noCodeName'); };
+  $('#noCodeForm', body).onsubmit = (event) => { event.preventDefault(); give($('#noCodeField', body).value, 'noCodeField'); };
   for (const button of $$('[data-give]', body)) button.onclick = () => give(button.dataset.give, 'noCodeQuote');
   $('#noCodeSkip', body).onclick = skip;
   const codes = project.codes.names();
