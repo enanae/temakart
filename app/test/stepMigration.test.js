@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { saveSession, loadSession } from '../src/core/session.js';
 import { ThemeBook } from '../src/core/themes.js';
-import { Project } from '../src/core/project.js';
+import { Project, ROUTES_VERSION } from '../src/core/project.js';
 import { routeOf } from '../src/core/route.js';
 import { moveSavedStep, matchingStep, ROUND_5_ROUTES_LIVE } from '../src/core/stepMigration.js';
 
@@ -118,9 +118,28 @@ test('saved work records the routes version, so it is moved only once', () => {
     const loaded = loadSession('k');
     assert.equal(toolAt(loaded.project), 'categories');
     saveSession('k', { ...loaded, about: { fileName: 'f', savedAt: AFTER } });
-    assert.equal(JSON.parse(store.get('temakart:k')).project.routes, 2);
+    assert.equal(JSON.parse(store.get('temakart:k')).project.routes, ROUTES_VERSION);
     assert.equal(toolAt(loadSession('k').project), 'categories');
   } finally {
     delete globalThis.localStorage;
   }
+});
+
+test('routes version 3: grounded theory without a Codebook step opens on the same step', () => {
+  // [kind, saved step, tool now] for work saved with routes version 2
+  const cases = [
+    ['straussian', 3, 'relate'], // was: deidentify readCode codeCards relate
+    ['straussian', 2, 'relate'], // the Codebook step itself moves on to the next step
+    ['classic', 4, 'relate'], // was: deidentify readCode codeCards categories relate
+    ['constructivist', 3, 'focusedCoding'], // Focused coding opened the Codebook, after Codes to categories
+    ['constructivist', 2, 'categories'],
+  ];
+  for (const [kind, step, tool] of cases) {
+    const project = projectWith('gt', kind, step);
+    moveSavedStep(project, AFTER, 2);
+    assert.equal(toolAt(project), tool, `gt/${kind} step ${step}`);
+  }
+  const before5 = projectWith('gt', 'constructivist', 3); // codeCards before round 5
+  moveSavedStep(before5, BEFORE);
+  assert.equal(toolAt(before5), 'focusedCoding');
 });

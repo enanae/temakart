@@ -27,6 +27,7 @@ import { renderSaturationTab } from './saturationTab.js';
 import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, renderMemosStep, wireProjectBar } from '../projectBar.js';
 import { renderReadCodeTab } from './readCodeTab.js';
 import { renderCodebookTab } from './codebookTab.js';
+import { renderFocusedTab } from './focusedTab.js';
 import { renderCategoriesTab } from './categoriesTab.js';
 import { renderChallengeTab } from './challengeTab.js';
 import { renderCompareTab } from './compareTab.js';
@@ -49,6 +50,7 @@ import { projectTexts } from '../../core/deidentify.js';
 const TABS = [
   ['code', 'Read and code', renderReadCodeTab],
   ['codebook', 'Codebook', renderCodebookTab],
+  ['focused', 'Focused coding', renderFocusedTab],
   ['categories', 'Codes to categories', renderCategoriesTab],
   ['challenge', 'Negative cases', renderChallengeTab],
   ['compare', 'Compare groups', renderCompareTab],

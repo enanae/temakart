@@ -8,6 +8,11 @@
 // - Routes version 2 (epic H12 follow-up): Åkerlind's phenomenography
 //   reads and codes before drafting categories, where Read and code had
 //   been added near the end. Work saved before then has no routes version.
+// - Routes version 3 (round 1 design, focused coding): grounded theory no
+//   longer switches the Codebook on, so the Straussian and Glaserian
+//   routes lose the Codebook step they had after the first reading step.
+//   Charmaz's Focused coding step gets its own tool and now comes before
+//   Codes to categories.
 import { routeOf } from './route.js';
 
 export const ROUND_5_ROUTES_LIVE = Date.UTC(2026, 11, 6, 0, 35, 41);
@@ -18,7 +23,9 @@ const ROUTES_BEFORE_ROUND_5 = {
   'qca/eloKyngas': ['deidentify', 'familiarisation', 'readCode', 'growTheme', 'codeCards', 'categories', 'categories', 'compare', 'report'],
   'qca/graneheim': ['deidentify', 'familiarisation', 'readCode', 'growTheme', 'codeCards', 'compare', 'categories', 'separates', 'report'],
   'qca/mayringInductive': ['deidentify', 'codeCards', 'readCode', 'growTheme', 'compare', 'codeCards', 'categories', 'report'],
-  'gt/constructivist': ['deidentify', 'readCode', 'categories', 'codeCards', 'negativeCases', 'memos', 'relate', 'newCodesCurve', 'report'],
+  // Charmaz's Focused coding step opened the Codebook until routes version
+  // 3; it is the same step, so it is listed by today's tool.
+  'gt/constructivist': ['deidentify', 'readCode', 'categories', 'focusedCoding', 'negativeCases', 'memos', 'relate', 'newCodesCurve', 'report'],
   'gt/straussian': ['deidentify', 'readCode', 'codeCards', 'negativeCases', 'relate', 'categories', 'memos', 'newCodesCurve', 'report'],
   'gt/classic': ['deidentify', 'readCode', 'codeCards', 'negativeCases', 'categories', 'relate', 'memos', 'newCodesCurve', 'report'],
   'phen/marton': ['deidentify', 'preconceptions', 'readCode', 'categories', 'separates', 'outcomeSpace', 'negativeCases', 'compare', 'report'],
@@ -29,6 +36,24 @@ const ROUTES_BEFORE_ROUND_5 = {
 const ROUTES_BEFORE_VERSION_2 = {
   'phen/akerlind': ['deidentify', 'preconceptions', 'familiarisation', 'categories', 'negativeCases', 'outcomeSpace', 'compare', 'readCode', 'report'],
 };
+
+// The Straussian and Glaserian routes before version 3, worked out from
+// today's: the Codebook step sat right after the first reading steps
+// (after Constant comparison when it is on, else after Open coding).
+const withCodebook = (now) => {
+  const after = now.includes('similar') ? now.indexOf('similar') : now.indexOf('readCode');
+  return after < 0 ? null : [...now.slice(0, after + 1), 'codeCards', ...now.slice(after + 1)];
+};
+// Charmaz's route had Codes to categories before Focused coding.
+const categoriesFirst = (now) => {
+  const focused = now.indexOf('focusedCoding');
+  const categories = now.indexOf('categories');
+  if (focused < 0 || categories !== focused + 1) return null;
+  const before = [...now];
+  [before[focused], before[categories]] = ['categories', 'focusedCoding'];
+  return before;
+};
+const ROUTES_BEFORE_VERSION_3 = { 'gt/straussian': withCodebook, 'gt/classic': withCodebook, 'gt/constructivist': categoriesFirst };
 
 // Whether the person changed the route: tools switched on or off, or
 // another method's steps added. Then the old route cannot be known.
@@ -55,11 +80,13 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   const { method } = project;
   if (!Number.isInteger(project.step) || !method || changedByPerson(method)) return;
   const key = `${method.id}/${method.kind}`;
+  const now = routeOf(project).map((step) => step.tool);
   const changes = [
     savedAt < ROUND_5_ROUTES_LIVE && ROUTES_BEFORE_ROUND_5[key],
     !(routesVersion >= 2) && ROUTES_BEFORE_VERSION_2[key],
+    !(routesVersion >= 3) && ROUTES_BEFORE_VERSION_3[key]?.(now),
   ].filter(Boolean);
-  const routes = [...changes, routeOf(project).map((step) => step.tool)];
+  const routes = [...changes, now];
   for (let i = 0; i < changes.length; i += 1) {
     if (project.step >= routes[i].length) return;
     project.step = matchingStep(routes[i], routes[i + 1], project.step);

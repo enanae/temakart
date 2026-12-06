@@ -21,6 +21,8 @@ const HOMES = {
   memos: { page: 'memos' },
   readCode: { screen: SCREENS.CODING, tab: 'code' },
   codeCards: { screen: SCREENS.CODING, tab: 'codebook' },
+  // Round 1 design: Charmaz's focused coding, not a codebook (snag R1).
+  focusedCoding: { screen: SCREENS.CODING, tab: 'focused' },
   categories: { screen: SCREENS.CODING, tab: 'categories', view: 'board' },
   // The categories map, where the pairs are written (it opened the board
   // until round 4, snag R1).
@@ -110,6 +112,8 @@ export function corpusToolOn(project, tool) { return project.method ? toolOn(pro
 
 // Switched-off tools leave the route; a tool switched on but named in no
 // step gets a step of its own, after the first reading step.
+const FIRST_PASS = ['focusedCoding'];
+
 function methodSteps(project) {
   const joined = joinedSteps(project.method);
   const on = (tool) => tool === 'report' || toolOn(project, tool, joined);
@@ -120,8 +124,11 @@ function methodSteps(project) {
   const extras = extra.filter(([, id]) => id !== FIRST[1]);
   // Extra tools go right after the first step that reads or codes the
   // answers, where they are used; else before the report.
+  // A step that continues the first pass (Charmaz's focused coding) stays
+  // right after it: focused codes come before categories are made.
   const reading = kept.findIndex(([, tool]) => READING_TOOLS.includes(tool));
-  const at = reading >= 0 ? reading + 1 : kept.length - 1;
+  let at = reading >= 0 ? reading + 1 : kept.length - 1;
+  while (reading >= 0 && FIRST_PASS.includes(kept[at]?.[1])) at += 1;
   return joinLoop([...first, ...kept.slice(0, at), ...extras, ...kept.slice(at)]);
 }
 
