@@ -1069,6 +1069,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
     linear-gradient(90deg,var(--yellow) var(--codedW),var(--line) var(--codedW)) 6px 24px/calc(100% - 12px) 8px no-repeat,var(--panel)}
 .gridOpen:hover{border-color:var(--ink)}
 .gridOpen:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (pointer:fine){.gridOpen{height:24px;background-position:6px 4px,6px 13px,0 0;background-size:calc(100% - 12px) 7px,calc(100% - 12px) 7px,auto}} /* design round 17: a shorter overview with a mouse; 44 px stays for touch */
 .key.read{--c:var(--lblue)}
 .key.coded{--c:var(--yellow)}
 .key{display:inline-block;width:14px;height:8px;border-radius:3px;background:var(--c);vertical-align:1px}
