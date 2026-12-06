@@ -5,7 +5,7 @@
 // Alpha = 1 - observed disagreement / disagreement expected by chance,
 // computed from the coincidence matrix (Krippendorff 2011, "Computing
 // Krippendorff's alpha-reliability"). 1 is perfect agreement, 0 is what
-// chance would give. Krippendorff (2019) suggests relying on alpha of at
+// chance alone would produce. Krippendorff (2019) suggests relying on alpha of at
 // least 0.800, and 0.667 for tentative conclusions.
 import { sameName } from './names.js';
 

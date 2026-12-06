@@ -22,7 +22,7 @@ import { notOfferedHtml } from './notOffered.js';
 export function renderComputerTools(container, options) {
   container.innerHTML = `<section class="computerTools">
     <h1 tabindex="-1">Embedding model and settings</h1>
-    <p class="lede">Settings and results for analysis by computer, so that you can describe and repeat it. Everything runs on this computer; no text is sent anywhere. Results are computer suggestions: read them and decide what, if anything, they mean. They stay here until you close or reload the page; the settings are in the audit trail, and the same settings give the same result again.</p>
+    <p class="lede">Settings and results for analysis by computer, so that you can describe and repeat it. Everything runs on this computer; no text is sent anywhere. Results are computer suggestions: read them and decide what, if anything, they mean. They stay here until you close or reload the page; the settings are in the audit trail, and the same settings produce the same result again.</p>
     <div class="nav"><button class="btn" id="ctBack" data-focus="ctBack">Back to my work</button></div>
     <section class="ctPart" id="ctModel" aria-labelledby="ctModelTitle"></section>
     <p class="small">Clustering and topic models are the tool “Clusters and topic models”: switch it on in the Method panel, and it opens as a step.</p>

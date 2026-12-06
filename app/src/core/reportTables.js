@@ -76,7 +76,7 @@ export function countSheets(project, { answers, numbers, groupNames }) {
   ] });
   sheets.push({ name: 'About', rows: [
     ['About', ''],
-    ['By group', 'Each cell counts students with at least one answer that has the category or code, out of the students read in the group, as in the app. Each column name gives the group size and how many students in it were read.'],
+    ['By group', 'Each cell counts students with at least one answer that has the category or code, out of the students read in the group, as in the app. Each column name shows the group size and how many students in it were read.'],
     ['By student', 'Each cell counts that student\'s answers with the category or code.'],
     ['De-identification', 'Names and details that could identify a student are shown as placeholders such as [person 1].'],
   ] });

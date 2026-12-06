@@ -160,7 +160,7 @@ export class CodeBook {
   // differ in capitals; a name another code has needs merge().
   rename(code, name) {
     const typed = name.trim();
-    if (!typed) throw new Error('Give the code a name first.');
+    if (!typed) throw new Error('Type a name for the code first.');
     const other = this.find(typed);
     if (other && !sameName(other, code)) throw new Error(`There is already a code called “${other}”. Merge the two codes instead.`);
     this.replace(code, typed, this.answersWith(code));
@@ -179,7 +179,7 @@ export class CodeBook {
   // Moves the chosen answers from `code` to `to`, which may be new.
   move(code, to, answerIds) {
     const typed = to.trim();
-    if (!typed) throw new Error('Give the new code a name first.');
+    if (!typed) throw new Error('Type a name for the new code first.');
     if (sameName(code, typed)) throw new Error('Choose a different name for the new code.');
     const with_ = new Set(this.answersWith(code));
     const ids = answerIds.filter((id) => with_.has(id));

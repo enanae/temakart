@@ -54,7 +54,7 @@ test('renaming a code fixes a typo everywhere in one step', () => {
 test('renaming to a name another code has asks for a merge instead', () => {
   const { project } = codedProject();
   assert.throws(() => project.renameCode('fagspråk', 'TID'), /already a code called “tid”. Merge/);
-  assert.throws(() => project.renameCode('fagspråk', '  '), /name first/);
+  assert.throws(() => project.renameCode('fagspråk', '  '), /a name for the (code|theme) first/);
 });
 
 test('merging two codes moves every answer once and keeps one card', () => {

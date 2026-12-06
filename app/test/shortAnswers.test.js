@@ -94,12 +94,12 @@ test('shape check: the data overview counts lengths, short answers and lists, ne
   assert.equal(isList('Bare en linje - med strek'), false);
 });
 
-test('shape check: similar answers carry a small map and a Give button for the last code', () => {
+test('shape check: similar answers carry a small map and an Apply code button for the last code', () => {
   const src = read('ui/coding/readCodeTab.js');
   assert.match(src, /<div class="nearMap" id="nearMap"><\/div>/);
-  assert.match(src, /data-give="\$\{j\}"/);
+  assert.match(src, /data-apply="\$\{j\}"/);
   assert.match(src, /<div class="cards" data-arrows role="group"/);
-  assert.match(read('ui/coding/codingWorkspace.js'), /giveCode\(j, code, focus\b/);
+  assert.match(read('ui/coding/codingWorkspace.js'), /applyCode\(j, code, focus\b/);
   assert.match(read('ui/methodScreen.js'), /\$\{current \? '' : shapeHtml\(shape, nameOf\)\}/);
 });
 

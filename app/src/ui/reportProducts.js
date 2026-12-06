@@ -103,7 +103,7 @@ function agreementHtml(ws, context) {
   else {
     const totals = a.codes.reduce((t, c) => ({ both: t.both + c.both, mine: t.mine + c.onlyMine, theirs: t.theirs + c.onlyTheirs }), { both: 0, mine: 0, theirs: 0 });
     const alpha = ws.project.coders.alphaOn ? ` Krippendorff’s alpha over all codes: ${a.overall === null ? 'cannot be computed' : a.overall.toFixed(3)}.` : '';
-    body = `<p>On the ${plural(a.answers, 'answer')} both coders coded, a code was given by both ${totals.both} times, by you alone ${totals.mine} times and by your partner alone ${totals.theirs} times.${alpha}</p>${segmentSentence(ws, context)}`;
+    body = `<p>On the ${plural(a.answers, 'answer')} both coders coded, a code was applied by both ${totals.both} times, by you alone ${totals.mine} times and by your partner alone ${totals.theirs} times.${alpha}</p>${segmentSentence(ws, context)}`;
   }
   return `<section class="reportCat" aria-labelledby="extraAgreement"><h4 id="extraAgreement">Agreement between coders</h4>${body}</section>`;
 }
@@ -115,7 +115,7 @@ function noCodeHtml(ws, context) {
     <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in the file</p>
     <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="noCode-${esc(a.id)}">Open the answer</button></div></li>`).join('');
   return `<section class="reportCat" aria-labelledby="extraNoCode"><h4 id="extraNoCode">Answers no code fits</h4>
-    <p class="small">${plural(left.length, 'answer')} read and given no code${left.length > NO_CODE_SHOWN ? `; the first ${NO_CODE_SHOWN} are shown, and the answers file lists them all` : ''}.</p>
+    <p class="small">${plural(left.length, 'answer')} read and not coded${left.length > NO_CODE_SHOWN ? `; the first ${NO_CODE_SHOWN} are shown, and the answers file lists them all` : ''}.</p>
     ${shown ? `<ul class="reportQuotes">${shown}</ul>` : ''}</section>`;
 }
 

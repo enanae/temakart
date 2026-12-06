@@ -121,7 +121,7 @@ export function codebookFileSheets(project, { fingerprint, answers, withQuoting 
     : withQuoting ? `${quoting.length} ${quoting.length === 1 ? 'memo quotes' : 'memos quote'} an answer and ${quoting.length === 1 ? 'is' : 'are'} included, as the person who made the file chose.`
       : `${quoting.length} ${quoting.length === 1 ? 'memo quotes' : 'memos quote'} an answer, so ${quoting.length === 1 ? 'it was' : 'they were'} left out.`;
   const about = [
-    ['What this is', 'A codebook from temakart, to give to a second coder. Bring it in on the Codebook step.'],
+    ['What this is', 'A codebook from temakart, to send to a second coder. Import it on the Codebook step.'],
     ['What it holds', `${codes.length} ${codes.length === 1 ? 'code' : 'codes'} with their definitions and coding rules, the answer id of each example, the method settings, and ${memos.length} ${memos.length === 1 ? 'memo' : 'memos'} on codes.`],
     ['What it never holds', 'Answer text, which answers have which codes (your coding), or the computer’s readings of the answers.'],
     ['Memos that quote an answer', quotingLine],

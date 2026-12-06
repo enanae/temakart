@@ -34,7 +34,7 @@ function sharePanel(ws) {
     <p class="small">Left out unless you tick it. The file says which you chose.</p>` : '';
   return `<div class="bookForm sharePanel" role="group" aria-labelledby="shareTitle">
     <h3 id="shareTitle">A codebook file for a second coder</h3>
-    <p>It holds your ${plural(codes, 'code')} with their definitions and coding rules, the answer id of each example, your de-identification decisions${memos ? `, your method settings and ${plural(memos, 'memo')} on codes` : ' and your method settings'}. Each de-identified word is named only by a fingerprint, so the words themselves stay out. It never holds interview text, which answers you gave which codes, or the computer’s readings of the answers.</p>
+    <p>It holds your ${plural(codes, 'code')} with their definitions and coding rules, the answer id of each example, your de-identification decisions${memos ? `, your method settings and ${plural(memos, 'memo')} on codes` : ' and your method settings'}. Each de-identified word is named only by a fingerprint, so the words themselves stay out. It never holds interview text, which codes you applied to which answers, or the computer’s readings of the answers.</p>
     ${tick}
     ${ownDecided ? `<p class="small">${plural(ownDecided, 'word or phrase', 'words or phrases')} you typed in yourself on the De-identify step cannot go in without the words themselves. Tell your partner which, so they can add them.</p>` : ''}
     <p class="small">Your partner opens the same interview file in their own browser and brings this file in on the Codebook step. A fingerprint of the interview file goes with it, so their app can check that you both have the same file.</p>
@@ -48,12 +48,12 @@ const coding = (ws) => ws.routeNav.nameOf(['readCode'], 'the coding step');
 function reportHtml(ws) {
   const r = ws.bookReport;
   if (!r) return '';
-  if (r.saved) return `<div class="notice" role="status"><span>Saved “${esc(r.saved)}” to your downloads. Give it to your partner, who brings it in on the Codebook step.</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
+  if (r.saved) return `<div class="notice" role="status"><span>Saved “${esc(r.saved)}” to your downloads. Send it to your partner, who imports it on the Codebook step.</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
   if (r.error) return `<div class="notice" role="alert"><span>The codebook could not be read: ${esc(r.error)}</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
   const parts = [`Imported ${plural(r.codes, 'code')} from “${esc(r.fileName)}”${r.added ? `, ${r.added} of them new` : ''}.`];
   // An example is kept only when its words appear in exactly one answer.
   if (r.examplesFound) parts.push(`${plural(r.examplesFound, 'example')} matched to an answer in this file.`);
-  if (r.examplesMissing) parts.push(`${plural(r.examplesMissing, 'example')} did not match exactly one answer in this file, so ${r.examplesMissing === 1 ? 'it was' : 'they were'} left out; you can choose one on the card.`);
+  if (r.examplesMissing) parts.push(`${plural(r.examplesMissing, 'example')} did not match exactly one answer in this file, so ${r.examplesMissing === 1 ? 'it was' : 'they were'} left out; you can choose one in the codebook entry.`);
   if (r.groups) parts.push(`${plural(r.groups, 'group of codes', 'groups of codes')} in it ${r.groups === 1 ? 'was' : 'were'} not imported; group your codes into categories on their own step.`);
   if (r.kept.length) parts.push(`Your own text was kept for the ${r.kept.map(esc).join(', ')}.`);
   if (r.deid?.applied) parts.push(`${plural(r.deid.applied, 'de-identification decision')} came with it and now show in your answers.`);
@@ -173,11 +173,11 @@ function versionList(ws, code) {
 }
 
 // Design round 14: the answers closest in meaning to the code, from its
-// definition and its answers, each with Give and Open. A list to read
+// definition and its answers, each with Apply code and Open. A list to read
 // from, never a verdict, so there is no cut-off and no score.
 const CLOSE_STATES = {
   waiting: (ws) => `<p class="small" tabindex="-1" data-focus="closeLede">Answers close to a code can be found once the embedding model has read the file.</p>${ws.meaningStatus.slot()}`,
-  empty: (ws, code) => `<p class="small" tabindex="-1" data-focus="closeLede">Write a definition above, or give “${esc(code)}” to an answer, first. The search uses those; a code's name alone says too little.</p>`,
+  empty: (ws, code) => `<p class="small" tabindex="-1" data-focus="closeLede">Write a definition above, or apply “${esc(code)}” to an answer, first. The search uses those; a code's name alone says too little.</p>`,
   reading: () => '<p class="small" role="status" tabindex="-1" data-focus="closeLede">Reading the definition with the embedding model, in this browser.</p>',
   failed: (ws, code, search) => `<p class="formError" role="alert" tabindex="-1" data-focus="closeLede">The search did not work: ${esc(search.error)}</p>`,
   ready: (ws, code, search) => closeList(ws, code, search),
@@ -199,9 +199,9 @@ function closeList(ws, code, search) {
   const cards = shown.map(({ index }, k) => {
     const { html, who } = answerLine(ws, ws.answer(index).id);
     return `<div class="bookAnswer"><p><span class="t">${html}</span> <small>${esc(who)}</small></p>
-      <div class="nav"><button class="btn small make" data-give-close="${index}" data-focus="closeGive-${k}">Give “${esc(code)}”</button><button class="btn small go" data-go="${index}" data-focus="closeGo-${k}">Open in ${coding(ws)}</button></div></div>`;
+      <div class="nav"><button class="btn small make" data-apply-close="${index}" data-focus="closeApply-${k}">Apply code “${esc(code)}”</button><button class="btn small go" data-go="${index}" data-focus="closeGo-${k}">Open in ${coding(ws)}</button></div></div>`;
   }).join('');
-  return `<p class="small" tabindex="-1" data-focus="closeLede">Answers without “${esc(code)}”, closest in meaning to ${searchedWith(Boolean(search.definition), search.coded)} first. The embedding model reads them in this browser. It ranks, it does not judge: read each answer before you give the code. <button class="btn small show" id="closeHow" data-focus="closeHow">How the computer reads</button></p>
+  return `<p class="small" tabindex="-1" data-focus="closeLede">Answers without “${esc(code)}”, closest in meaning to ${searchedWith(Boolean(search.definition), search.coded)} first. The embedding model reads them in this browser. It ranks, it does not judge: read each answer before you apply the code. <button class="btn small show" id="closeHow" data-focus="closeHow">How the computer reads</button></p>
     ${changed}
     <div class="bookAnswers">${cards}</div>
     ${more > 0 ? `<button class="btn small" id="moreClose" data-focus="moreClose">Show ${more} more</button>` : ''}`;
@@ -361,8 +361,8 @@ function wireShare(body, ws) {
 }
 
 function wireClose(body, ws, code) {
-  for (const button of $$('[data-give-close]', body)) {
-    button.onclick = () => ws.giveCode(Number(button.dataset.giveClose), code, button.dataset.focus, 'an answer found close to the code');
+  for (const button of $$('[data-apply-close]', body)) {
+    button.onclick = () => ws.applyCode(Number(button.dataset.applyClose), code, button.dataset.focus, 'an answer found close to the code');
   }
   $('#moreClose', body)?.addEventListener('click', () => { ws.closeSearch.shown += 10; ws.focusNext('moreClose'); ws.render(); });
   $('#closeAgain', body)?.addEventListener('click', () => { ws.findCloseToCode(code); ws.focusNext('closeLede'); ws.render(); });

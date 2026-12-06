@@ -9,7 +9,7 @@ import { markedHtml } from './parts.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 
-// The answers read and given no code, in the order they are read.
+// The answers read and not coded, in the order they are read.
 export const answersNoCodeFits = (ws) => ws.order.map((i) => ws.answers[i].id)
   .filter((id) => ws.project.readAnswers.has(id) && !ws.project.codes.codesOf(id).length);
 
@@ -42,7 +42,7 @@ function queueHtml(ws) {
       </form>
       ${codes.length ? `<p class="small">Or a code you already have:</p>
       <div class="nav recodeButtons" role="group" aria-label="Codes you already have">
-        ${codes.map((code, k) => `<button class="btn small make" data-give="${esc(code)}" data-focus="give-${k}"${k < 9 ? ` aria-keyshortcuts="${k + 1}"` : ''}>${esc(code)}${k < 9 ? ` ${key(k + 1)}` : ''}</button>`).join('')}
+        ${codes.map((code, k) => `<button class="btn small make" data-apply="${esc(code)}" data-focus="apply-${k}"${k < 9 ? ` aria-keyshortcuts="${k + 1}"` : ''}>${esc(code)}${k < 9 ? ` ${key(k + 1)}` : ''}</button>`).join('')}
       </div>` : ''}
       <div class="nav"><button class="btn small go" id="noCodeSkip" data-focus="noCodeSkip" aria-keyshortcuts="J">Skip ${key('J')}</button></div>
     </div>`;
@@ -55,24 +55,24 @@ function wire(body, ws) {
   if (!card) return;
   const id = card.dataset.answer;
   const label = ws.studentName(ws.indexById.get(id));
-  const give = (code, focus) => {
+  const apply = (code, focus) => {
     const name = code.trim();
     if (!name) { ws.say('Write the new code first.'); return; }
     project.codeAnswer(id, name);
     ws.focusNext(focus);
     ws.changed();
-    ws.say(`Gave the answer from ${label} the code “${name}”.`);
+    ws.say(`Applied the code “${name}” to the answer from ${label}.`);
   };
   const skip = () => { ws.noCodeSkipped.add(id); ws.focusNext('noCodeQuote'); ws.render(); };
-  $('#noCodeForm', body).onsubmit = (event) => { event.preventDefault(); give($('#noCodeField', body).value, 'noCodeField'); };
-  for (const button of $$('[data-give]', body)) button.onclick = () => give(button.dataset.give, 'noCodeQuote');
+  $('#noCodeForm', body).onsubmit = (event) => { event.preventDefault(); apply($('#noCodeField', body).value, 'noCodeField'); };
+  for (const button of $$('[data-apply]', body)) button.onclick = () => apply(button.dataset.apply, 'noCodeQuote');
   $('#noCodeSkip', body).onclick = skip;
   const codes = project.codes.names();
   document.onkeydown = (event) => {
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     const k = event.key.toLowerCase();
     const n = Number(k);
-    if (Number.isInteger(n) && n >= 1 && n <= Math.min(9, codes.length)) { event.preventDefault(); give(codes[n - 1], 'noCodeQuote'); }
+    if (Number.isInteger(n) && n >= 1 && n <= Math.min(9, codes.length)) { event.preventDefault(); apply(codes[n - 1], 'noCodeQuote'); }
     else if (k === 'j') { event.preventDefault(); skip(); }
   };
 }

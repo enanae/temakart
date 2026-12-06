@@ -76,7 +76,7 @@ function lastTimeHtml(ws) {
   const length = session?.minutes >= 5 ? `, for about ${plural(session.minutes, 'minute')}` : '';
   const last = session ? ` Last session ${esc(memoWhen(session.start))}${length}.${doneHtml(session)}` : '';
   return `<section class="homeWhere" aria-label="Where you stopped"><p>You were at <b>${esc(where)}</b>.${last}</p>
-    <div class="nav"><button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Carry on at ${esc(step.number ? `step ${step.number}` : step.label)}</button>
+    <div class="nav"><button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Continue at ${esc(step.number ? `step ${step.number}` : step.label)}</button>
     ${session ? '<button class="btn small show" id="homeTrail" data-focus="homeTrail">Audit trail</button>' : ''}</div></section>`;
 }
 

@@ -27,7 +27,7 @@ export function renderStartScreen(container, { onFile, models, onChooseModel }, 
   // first, each with a button that opens it where they stopped; starting
   // something new comes next, and what this browser keeps after that.
   // A first visit starts with what the app does (round 5, S13). One filled
-  // button per page: Carry on when there is work to come back to, else
+  // button per page: Continue when there is work to come back to, else
   // Choose a file.
   const kept = keptHtml(saved, { confirmingAll });
   const tries = [

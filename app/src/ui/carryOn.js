@@ -24,7 +24,7 @@ export function placeOf(key) {
 }
 
 // Re-entry study (6 Dec): the button opens the project overview, which
-// says where you were and has Carry on, so the card says no more than
+// says where you were and has Continue, so the card says no more than
 // which project this is and promises no step it does not open.
 const OPEN_LABEL = 'Open the project';
 
@@ -33,7 +33,7 @@ const OPEN_LABEL = 'Open the project';
 // happens next and what a different file does.
 function noCopyHtml(number) {
   return `<p><b>Your work is kept here, but not the interview file itself.</b> This browser keeps a copy of the file only when you tick “Remember this file on this computer”. A private window, or clearing the browser’s website data, also takes the copy away.</p>
-    <p>To carry on, choose the same file from your computer. It is read on this computer and opens where you left it${number ? `, on step ${number}` : ''}, with your codes and memos. If you choose a different file, it opens as a new project, and this work stays here.</p>`;
+    <p>To continue, choose the same file from your computer. It is read on this computer and opens where you left it${number ? `, on step ${number}` : ''}, with your codes and memos. If you choose a different file, it opens as a new project, and this work stays here.</p>`;
 }
 
 function confirmHtml(s) {

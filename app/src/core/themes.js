@@ -104,7 +104,7 @@ export class ThemeBook {
   }
 
   checkName(name, except = null) {
-    if (!name.trim()) throw new Error('Give the theme a name first.');
+    if (!name.trim()) throw new Error('Type a name for the theme first.');
     if (this.themes.some((t) => t !== except && sameName(t.name, name))) {
       throw new Error(`There is already a theme called “${name.trim()}”.`);
     }

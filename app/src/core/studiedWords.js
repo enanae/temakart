@@ -2,7 +2,7 @@
 // the person studies, counted (manifest content) and read in context
 // (latent content). A word is chosen in its concordance; the report shows
 // for each word its uses and students, overall and per group, the forms
-// counted, the codes given to the answers that use it, and the lines the
+// counted, the codes applied to the answers that use it, and the lines the
 // person chose as quotes. It reads the text as shown, so a word hidden by
 // de-identification is never counted.
 import { keywordInContext, patternFor } from './concordance.js';
@@ -40,7 +40,7 @@ export function studiedWordTables(project, texts, { answers, answersById, groupN
   });
 }
 
-// The codes given to the answers that use the word, with how many
+// The codes applied to the answers that use the word, with how many
 // students: what the uses were read to mean. Most students first.
 function meaningsOf(project, answersById, answerIds) {
   const students = new Map(); // code -> Set of personIds
@@ -105,11 +105,11 @@ export function studiedWordsWorkbook(project, tables, { numbers, answersById, gr
   const texts = [];
   const add = (text, where) => { texts.push({ text, where }); return text; };
   const groupHeads = tables[0]?.groups.map((g) => [`${g.label}: uses`, `${g.label}: students (of ${g.of})`]).flat() ?? [];
-  const counts = [['Word', 'Forms counted', 'Frequency', 'Students', ...groupHeads, 'Codes given to answers that use it (students)'],
+  const counts = [['Word', 'Forms counted', 'Frequency', 'Students', ...groupHeads, 'Codes applied to answers that use it (students)'],
     ...tables.map((t) => [add(t.word, 'studied word'), [t.word, ...t.forms].join(', '), t.uses, t.students,
       ...t.groups.flatMap((g) => [g.uses, g.students]),
       t.meanings.map((m) => `${add(project.deid.shown(m.code, null), 'code name')} (${m.students})`).join('; ')])];
-  const lines = [['Word', 'Line in context', 'Student', 'Id in the file', ...groupNames, 'Why this line'],
+  const lines = [['Word', 'Concordance line', 'Student', 'Id in the file', ...groupNames, 'Why this concordance line'],
     ...tables.flatMap((t) => t.lines.map((q) => {
       const answer = answersById.get(q.answerId);
       return [t.word, add(quoteText(project.deid, q, answer.text), 'quote'), `Student ${numbers.get(answer.personId)}`, answer.personId,
@@ -118,7 +118,7 @@ export function studiedWordsWorkbook(project, tables, { numbers, answersById, gr
   return { texts, sheets: [{ name: 'Word counts', rows: counts }, { name: 'Concordance lines', rows: lines }, { name: 'About', rows: [
     ['About', ''],
     ['Word counts', 'Uses and students for each word studied, in all answers and in each group. A word counts at the start of a longer word, and so do the forms added in the concordance. Words hidden by de-identification are not counted.'],
-    ['Codes', 'The codes given to the answers that use the word: what its uses were read to mean (latent content, Hsieh and Shannon 2005).'],
+    ['Codes', 'The codes applied to the answers that use the word: what its uses were read to mean (latent content, Hsieh and Shannon 2005).'],
     ['Concordance lines', 'The quotes chosen that hold a use of the word.'],
   ] }] };
 }

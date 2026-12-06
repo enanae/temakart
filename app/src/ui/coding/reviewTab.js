@@ -73,7 +73,7 @@ function itemHtml(ws, category, { id, codes }, k) {
   // One Take off and Move per code, so an answer with two of the theme's codes can lose either.
   const perCode = codes.map((code, j) => {
     const key = `${k}${j ? `-${j}` : ''}`;
-    return `<button class="btn small away" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${key}">Take “${esc(code)}” off</button>
+    return `<button class="btn small away" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${key}">Remove “${esc(code)}”</button>
       <label class="small groupLabel"><span>Move “${esc(code)}” to</span><select class="field small" data-move="${esc(id)}" data-code="${esc(code)}" data-focus="move-${key}">
         <option value="">Choose a code…</option>${others.map((c) => `<option>${esc(c)}</option>`).join('')}</select></label>`;
   });

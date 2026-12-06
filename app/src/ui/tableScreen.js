@@ -153,7 +153,7 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, cod
 
   container.innerHTML = `<section class="columns tableCheck">
     <h1>Check how we read your table</h1>
-    <p class="lede">From <b>${esc(fileName)}</b>${sheetNote}. This sheet is laid out for people to read, not one answer per row, so we unfolded it. Change anything that is wrong.</p>
+    <p class="lede">From <b>${esc(fileName)}</b>${sheetNote}. This sheet is laid out for people to read, not one answer per row, so we reshaped it to one answer per row. Change anything that is wrong.</p>
     <div class="columnsGrid">
       <div class="box">
         <h2>What we found</h2>

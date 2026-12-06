@@ -86,7 +86,7 @@ async function stepState(page) {
 }
 
 // Codes a few answers on the first coding step, and tries what PRs 148-158
-// put there: Give on a similar answer, Why these?, a code's close answers,
+// put there: Apply code on a similar answer, Why these?, a code's close answers,
 // and the short-answer list.
 async function codeSome(page, device, run, waitForMeaning) {
   const seen = run.seen;
@@ -109,10 +109,10 @@ async function codeSome(page, device, run, waitForMeaning) {
     if (ready) seen.add('similar answers ready');
     else run.problems.push(`similar answers were not ready within ${MEANING_WAIT_MS / 1000} s`);
   }
-  const give = page.locator('[data-give]:not([disabled])').first();
-  if (await give.count()) {
-    seen.add('Give on a similar answer');
-    await give.click();
+  const apply = page.locator('[data-apply]:not([disabled])').first();
+  if (await apply.count()) {
+    seen.add('Apply code on a similar answer');
+    await apply.click();
     await sleep(500);
   }
   const why = page.locator('#whyThese').first();

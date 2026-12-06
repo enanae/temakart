@@ -14,9 +14,9 @@ import { runJob } from './workerJob.js';
 import { suggestionsHtml, wireSuggestions, pickCellHtml, makeFromPickedHtml, wirePick } from './suggestions.js';
 
 const METHODS = [
-  ['lda', 'LDA (latent Dirichlet allocation)', 'Built for long texts such as articles, where each text mixes several topics. Answers of a few sentences give it little to count, so its topics often mix unrelated words and change from run to run.'],
+  ['lda', 'LDA (latent Dirichlet allocation)', 'Built for long texts such as articles, where each text mixes several topics. Answers of a few sentences leave it little to count, so its topics often mix unrelated words and change from run to run.'],
   ['nmf', 'NMF (non-negative matrix factorisation)', 'Splits the table of words per text (weighted by TF-IDF) into topics. Also built for longer texts; on short answers a topic often follows one common word.'],
-  ['gsdmm', 'GSDMM (for short texts)', 'Made for short texts: each answer gets one topic, and it finds the number of topics itself, up to the number you give. An answer that mixes topics is put in one.'],
+  ['gsdmm', 'GSDMM (for short texts)', 'Made for short texts: each answer gets one topic, and it finds the number of topics itself, up to the number you set. An answer that mixes topics is put in one.'],
 ];
 const SHOWN_PAIRS = 40;
 const MAX_K = 30;
@@ -63,7 +63,7 @@ function pairsHtml(visit) {
   if (!network.length) return '<p class="small" role="status">No pair passes the limits.</p>';
   const rows = network.slice(0, SHOWN_PAIRS).map((n) => `<tr><th scope="row">${esc(n.word)}</th><td>${n.texts}</td><td>${n.partners.map((p) => `${esc(p.word)} <span class="small">${p.logDice.toFixed(1)}</span>`).join(', ')}</td></tr>`).join('');
   return `<div class="gridWrap"><table class="ctTable"><caption>The word co-occurrence network as a list: each word with its strongest partners (log-Dice)${network.length > SHOWN_PAIRS ? `, ${SHOWN_PAIRS} of ${network.length} words` : ''}</caption>
-    <thead><tr><th scope="col">Word</th><th scope="col">Texts</th><th scope="col">Strongest partners</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    <thead><tr><th scope="col">Word</th><th scope="col">Texts</th><th scope="col">Used most with it (collocates)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 export function topicPartHtml({ project, corpus }, fileName) {
@@ -91,9 +91,9 @@ export function topicPartHtml({ project, corpus }, fileName) {
     ${result}
     <h3>Co-occurrence network</h3>
     <p class="small">Collocates of a single word are beside its concordance, on the Words step.</p>
-    <p class="small"><b>Few pairs are reliable in short answers.</b> 200 students give only some thousand words per question, so most pairs are seen once or twice. A pair is listed only when it is seen ${MIN_PAIR} times or more, by 2 students or more. Scores are log-Dice (highest 14), which does not grow with the size of the file.</p>
+    <p class="small"><b>Few pairs are reliable in short answers.</b> 200 students write only some thousand words per question, so most pairs are seen once or twice. A pair is listed only when it is seen ${MIN_PAIR} times or more, by 2 students or more. Scores are log-Dice (highest 14), which does not grow with the size of the file.</p>
     ${kinds.length > 1 ? `<fieldset class="ctField"><legend class="srOnly">Kind of pairs</legend><div class="ctRow">${kinds.map(([id, label]) => `<label class="toggle"><input type="radio" name="ctPairs" value="${id}" data-focus="ctPairs-${id}"${visit.pairsKind === id ? ' checked' : ''}> ${esc(label)}</label>`).join('')}</div></fieldset>` : ''}
-    <div class="nav"><button class="btn go" id="ctPairsRun" data-focus="ctPairsRun"${ready ? '' : ' disabled'}>Find word pairs</button></div>
+    <div class="nav"><button class="btn go" id="ctPairsRun" data-focus="ctPairsRun"${ready ? '' : ' disabled'}>Find co-occurrences</button></div>
     ${pairsHtml(visit)}`;
 }
 

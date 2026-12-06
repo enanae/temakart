@@ -162,7 +162,7 @@ function changesList(ws, row, answers) {
   if (!row) return '<div id="satChanges"></div>';
   const items = row.changes.length
     ? `<ol>${row.changes.map((c) => changeItem(ws, c, answers)).join('')}</ol>`
-    : '<p class="small">No changes with a time yet: its codes were given before the app kept coding times.</p>';
+    : '<p class="small">No changes with a time yet: its codes were applied before the app kept coding times.</p>';
   return `<div class="satChanges" id="satChanges"><h4>What changed in “${esc(row.name)}”</h4>${items}</div>`;
 }
 

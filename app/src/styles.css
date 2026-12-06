@@ -370,7 +370,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .nearMap svg{display:block;width:100%;height:100%}
 .nearMap .dotLink{cursor:pointer}
 .nearCard{display:grid;gap:4px}
-.nearCard .give{justify-self:start}
+.nearCard .apply{justify-self:start}
 .nearNo{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;border:1px solid var(--pencil);font-size:12px;font-weight:600;margin-right:6px;vertical-align:1px}
 .card{display:grid;grid-template-columns:28px 1fr;gap:10px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);cursor:pointer;font-size:15px;line-height:1.45}
 .card.plain{grid-template-columns:1fr;gap:0}
@@ -1043,7 +1043,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 
 /* Project overview (design round 9, direction B): the page a kept project
    opens on. The step's own header and the loop give way to the page's
-   heading; Carry on goes back to the step, and the route with it. */
+   heading; Continue goes back to the step, and the route with it. */
 .work:is(.atHome,.offRoute) #stepHead{display:none}
 @media (max-width:600px){
   /* On a phone the Project button lives in the step header, so the header
@@ -1148,9 +1148,9 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .mineGroups .mine{display:inline-flex;flex-wrap:wrap}
 .mineOthers{margin:6px 0 0}
 
-/* Design round 19: on a phone or iPad, Give sits on the similar answer's own last line, not on a row of its own */
+/* Design round 19: on a phone or iPad, Apply code sits on the similar answer's own last line, not on a row of its own */
 @media (max-width:860px){
   .nearCard{position:relative;gap:0}
   .nearCard .card small{display:flex;align-items:center;min-height:44px;padding-right:calc(100% - 170px)}
-  .nearCard .give{position:absolute;right:10px;bottom:6px;max-width:calc(100% - 190px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nearCard .apply{position:absolute;right:10px;bottom:6px;max-width:calc(100% - 190px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
