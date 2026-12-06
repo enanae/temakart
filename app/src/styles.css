@@ -542,7 +542,7 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .routeStep{min-height:44px;padding:0 10px 0 6px;font-size:14px}
   #tabBody{padding-top:14px}
   .answer{padding:16px}
-  .moveBar{position:fixed;left:0;right:0;bottom:var(--routeH);z-index:5;flex-wrap:nowrap;background:var(--paper);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .moveBar{position:fixed;left:0;right:0;bottom:var(--routeH);z-index:7;flex-wrap:nowrap;background:var(--paper);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
   .moveBar .btn{flex:1 1 auto;padding:0 10px}
   .moveBar #back{flex:0 0 auto}
   .toSimilar{display:inline-block}
@@ -734,7 +734,11 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (max-width:600px){
   #nextStep{display:none} /* the route at the bottom is the way on */
   .route li:has(.routeStep.later){display:none} /* steps not built yet keep the thumb bar for real steps (round 4, R17) */
-  .read2 #newCode{position:static;box-shadow:none} /* the move bar sits at the bottom here */
+  /* the move bar sits at the bottom here. The form is a grid item, so its
+     z-index would still lift it over the move bar (round 5, S1): reset it. */
+  .read2 #newCode{position:static;z-index:auto;box-shadow:none}
+  /* a field or button brought into view never ends up behind the two bars */
+  .work :is(input,textarea,button){scroll-margin-bottom:calc(var(--routeH) + 80px)}
 }
 .defineCode{max-width:640px;margin-bottom:16px}
 .unusualCount{margin:0 0 8px}
