@@ -15,4 +15,21 @@
 </header>
 <main class="page" id="screen"><p class="lede">Opening…</p></main>
 <footer class="foot" id="version"></footer>
-<script type="module" src="app.js"></script>
+<!-- After a new version goes live, a browser may still hold this page for up
+     to 10 minutes (GitHub Pages caches it), while the old app file it names
+     is gone. Then the app file fails to load: fetch the page fresh, once. -->
+<script>
+  function freshPage() {
+    if (sessionStorage.getItem('temakartFreshPage')) {
+      document.getElementById('screen').innerHTML = '<p class="lede">temakart could not open. Reload the page to try again.</p>';
+      return;
+    }
+    sessionStorage.setItem('temakartFreshPage', '1');
+    location.replace(location.pathname + '?fresh=' + Date.now());
+  }
+  function appLoaded() {
+    sessionStorage.removeItem('temakartFreshPage');
+    if (location.search.includes('fresh=')) history.replaceState(null, '', location.pathname);
+  }
+</script>
+<script type="module" src="app.js" onerror="freshPage()" onload="appLoaded()"></script>
