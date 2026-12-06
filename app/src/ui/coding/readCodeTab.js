@@ -139,16 +139,17 @@ function pageTabs(ws) {
 // Re-entry walk (6 Dec): with 91 codes the full list beside the answer was
 // six screens. It shows the most used; the code field still suggests every
 // code as you type, and the Codebook has them all.
+// Design round 12: shown as a short cloud of chips, not one row per code,
+// so the similar answers below stay in view as the codebook grows.
 const CODES_BESIDE = 12;
 
 function yourCodes(ws) {
   const counts = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
   const more = counts.length - CODES_BESIDE;
-  const rows = counts.slice(0, CODES_BESIDE).map(({ code, students }) => `<div class="mineRow"><span class="code">${esc(code)}</span><span class="small">${plural(students, 'student')}</span></div>`).join('');
-  return `<div class="sideHead"><h2>Your codes</h2><span class="small">${plural(counts.length, 'code')}, by students</span></div>
-    <p class="small">${esc(codingWords(ws.project.method).hint)}</p>
-    <div class="mine">${rows || '<p class="small">Codes you add show here, with how many students have each.</p>'}</div>
-    ${more > 0 ? `<p class="small moreCodes">The ${CODES_BESIDE} used by most students. ${plural(more, 'more code')}: type in the code field to find one.</p><div class="nav"><button class="btn small show" id="toBook" data-focus="toBook">Open the codebook</button></div>` : ''}`;
+  const rows = counts.slice(0, CODES_BESIDE).map(({ code, students }) => `<li class="mineChip"><span class="code">${esc(code)}</span> <span class="small" aria-label="${plural(students, 'student')}">${students}</span></li>`).join('');
+  return `<div class="sideHead"><h2>Your codes</h2><span class="small">${plural(counts.length, 'code')}, with how many students have each</span></div>
+    ${rows ? `<ul class="mine">${rows}</ul>` : `<p class="small">${esc(codingWords(ws.project.method).hint)} Codes you add show here, with how many students have each.</p>`}
+    ${more > 0 ? `<p class="small moreCodes">The ${CODES_BESIDE} most used. ${plural(more, 'more code')}: type in the code field, or <button class="btn small show" id="toBook" data-focus="toBook">Open the codebook</button></p>` : ''}`;
 }
 
 function varietyBar(ws) {
@@ -245,8 +246,8 @@ export function renderReadCodeTab(body, ws) {
     </div>
     <div class="side" id="side">
       ${yourCodes(ws)}
-      ${varietyBar(ws)}
       ${similarBox(ws)}
+      ${varietyBar(ws)}
       ${ws.project.help === HELP.WHILE ? '' : `<div class="waiting"><b>The computer is waiting</b><p class="small">You chose to code first. When a code feels settled, look for negative cases: the computer shows answers the code may have missed and answers that may not fit.</p>
         <button class="btn small go" id="toChallenge" data-focus="toChallenge">Negative cases</button></div>`}
     </div>
