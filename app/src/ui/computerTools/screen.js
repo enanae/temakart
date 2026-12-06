@@ -9,6 +9,7 @@
 import { $ } from '../dom.js';
 import { modelPartHtml, wireModelPart, modelShortHtml, wireModelShort } from './modelPart.js';
 import { notOfferedHtml } from './notOffered.js';
+import { helpButtonHtml, helpPanelHtml, fillHelp } from '../help.js';
 
 // options: {
 //   project, corpus (its vectors are there once the file is read), fileName,
@@ -22,10 +23,11 @@ import { notOfferedHtml } from './notOffered.js';
 export function renderComputerTools(container, options) {
   container.innerHTML = `<section class="computerTools">
     <h1 tabindex="-1">Embedding model and settings</h1>
-    <p class="lede">Settings and results for analysis by computer, so that you can describe and repeat it. Everything runs on this computer; no text is sent anywhere. Results are computer suggestions: read them and decide what, if anything, they mean. They stay here until you close or reload the page; the settings are in the audit trail, and the same settings produce the same result again.</p>
-    <div class="nav"><button class="btn" id="ctBack" data-focus="ctBack">Back to my work</button></div>
+    <p class="lede">Everything runs on this computer; no text is sent anywhere.</p>
+    <div class="nav"><button class="btn" id="ctBack" data-focus="ctBack">Back to my work</button>${helpButtonHtml('ctHelp')}</div>
+    ${helpPanelHtml('ctHelp')}
+    <p data-help="">These settings are written in the audit trail, so that you can describe and repeat the analysis: the same settings produce the same result again. Clustering and topic models are a step of their own, “Clusters and topic models”, which a method can include.</p>
     <section class="ctPart" id="ctModel" aria-labelledby="ctModelTitle"></section>
-    <p class="small">Clustering and topic models are the tool “Clusters and topic models”: switch it on in the Method panel, and it opens as a step.</p>
     ${notOfferedHtml()}
     <p class="srOnly" role="status" id="ctSay"></p>
   </section>`;
@@ -39,6 +41,7 @@ export function renderComputerTools(container, options) {
       const box = $(id, container);
       box.innerHTML = html();
       const wired = wire(box, { ...options, model: model(), redraw: draw });
+      fillHelp($('#ctHelp', container), $('#ctHelpBtn', container), screen);
       if (focusKey) box.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`)?.focus();
       return wired;
     };
@@ -59,7 +62,7 @@ export function renderComputerTools(container, options) {
           Promise.resolve(drawModel()).then(() => $('[data-focus="ctModel-chosen"]', container)?.focus());
         },
       })));
-  drawModel();
+  drawModel(); // Design round 23: each draw fills Help from the parts' explanations.
   $('#ctBack', container).onclick = options.onBack;
   // Escape goes back to the work, as on the method screen (walk of 5 Dec,
   // T2). A field that uses Escape itself stops it first.

@@ -5,6 +5,7 @@ import { guessSheet, guessColumns, backgroundColumns, toAnswers } from '../file/
 import { sheetFromGrid } from '../file/grid.js';
 import { plural } from './plural.js';
 import { rememberChoiceHtml, wireRememberChoice } from './rememberChoice.js';
+import { titleWithHelpHtml, fillHelp } from './help.js';
 
 const PREVIEW_ROWS = 3;
 // Shown beside each answer unless the person changes it: the group people
@@ -87,20 +88,20 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
   function render() {
     delete container.dataset.background;
     container.innerHTML = `<section class="columns">
-      <h1>Check the columns</h1>
+      ${titleWithHelpHtml('<h1>Check the columns</h1>')}
       <p class="lede">From <b>${esc(fileName)}</b>. <span id="guessed"></span></p>
       <p><button class="btn" id="changeColumns" aria-expanded="${changing}" aria-controls="columnPicks">${changing ? 'Done' : 'Change columns'}</button></p>
       <div class="columnsGrid${changing ? '' : ' guessesKept'}">
         <div class="box" id="columnPicks"${changing ? '' : ' hidden'}>
           <label class="pick"><span><b>Sheet</b><span class="small">The one with one answer per row</span></span>
             <select class="field" id="sheet">${sheets.map((s) => `<option ${s === sheet ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
-          <label class="pick"><span><b>Column names</b><span class="small">The row that names the columns. Rows above it are skipped.</span></span>
+          <label class="pick"><span><b>Column names</b><span class="small">Rows above it are skipped</span></span>
             <select class="field" id="headerRow">${headerRowOptions()}</select></label>
           ${field('text', 'Answer text', 'What people said', false)}
           ${field('person', 'Person', 'Who answered, so similar answers come from other people', true)}
           ${field('question', 'Question', 'Lets you look at answers to other questions', true)}
           <fieldset class="pick shownColumns">
-            <legend><b>Show beside each answer</b><span class="small">Background columns, for comparing groups later. Tick the ones you want to see while you read.</span></legend>
+            <legend><b>Show beside each answer</b><span class="small">Background columns, also for comparing groups</span></legend>
             <div class="checks" id="background"></div>
           </fieldset>
         </div>
@@ -141,6 +142,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
       render();
       $(changing ? '#sheet' : '#changeColumns', container).focus();
     };
+    fillHelp($('#screenHelp', container), $('#screenHelpBtn', container), container);
     remember = wireRememberChoice(container, isRemembered);
     $('#back', container).onclick = onBack;
     if (onTable) $('#toTable', container).onclick = onTable;

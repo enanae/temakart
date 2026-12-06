@@ -10,6 +10,7 @@
 // it uses as its example shows only once that section is opened.
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
+import { titleWithHelpHtml, fillHelp } from '../help.js';
 import { memoBlockHtml, memoWhen } from '../memoBlock.js';
 import { lastSession, dataGrid, gridBand, codebookCounts, medianInterviewWords } from '../../core/overview.js';
 import { MODES } from '../../core/familiarisation.js';
@@ -95,7 +96,7 @@ function memosHtml(ws) {
   const memos = all.slice(0, MEMOS_SHOWN);
   // The hint shows until the first memo on the project; then the memos speak for themselves.
   return `<section class="box homeMemos">
-    ${memos.length ? '' : '<p class="small">A memo on the project before you stop is the quickest way back in: what you were doing, and what you meant to try next.</p>'}
+    ${memos.length ? '' : '<p class="small">No memo yet. Before you stop, note what you were doing and what to try next.</p>'}
     ${memoBlockHtml({ kind: 'project' }, memos, ws.memoWriting, { heading: 'Memos on the project' })}
     ${all.length > MEMOS_SHOWN ? `<div class="nav"><button class="btn small show" id="homeMemosAll" data-focus="homeMemosAll">All memos</button></div>` : ''}
   </section>`;
@@ -125,7 +126,8 @@ function gridHtml(ws) {
     <button class="btn small${t.question === chosen ? ' on' : ''}" data-question="${i}" data-focus="question-${i}"${t.question === chosen ? ' aria-pressed="true"' : ''}>Code ${labels[i].short} only</button></li>`).join('');
   return `<section class="box homeData" aria-labelledby="homeDataTitle">
     <h3 id="homeDataTitle">Your data</h3>
-    <p class="small">Each square is up to ${band} students’ answers to one question. <span class="key read"></span> read, <span class="key coded"></span> coded. Choose a square to open an answer there you haven’t read; the arrow keys move between squares.</p>
+    <p class="small">Up to ${band} students a square. <span class="key read"></span> read, <span class="key coded"></span> coded.</p>
+    <p data-help="Your data">Each square is up to ${band} students’ answers to one question. Choose a square to open an answer there you haven’t read; the arrow keys move between squares.</p>
     <div class="gridScroll"><table class="dataGrid">
       <thead><tr><th scope="col">Students</th>${head}</tr></thead>
       <tbody>${rows}</tbody>
@@ -165,7 +167,7 @@ export function renderHomeTab(body, ws) {
   const people = new Set(ws.answers.map((a) => a.personId)).size;
   const questions = new Set(ws.answers.map((a) => a.question)).size;
   body.innerHTML = `<div class="homePage">
-    <h1 class="homeTitle" id="homeTitle" tabindex="-1" data-focus="homeTitle">Project overview</h1>
+    ${titleWithHelpHtml('<h1 class="homeTitle" id="homeTitle" tabindex="-1" data-focus="homeTitle">Project overview</h1>', 'homeHelp')}
     <p class="lede">${esc(ws.fileName ?? '')}: ${plural(ws.answers.length, 'answer')} from ${plural(people, 'student')} to ${plural(questions, 'question')}. You have read ${num(ws.project.readAnswers.size)}.</p>
     ${lastTimeHtml(ws)}
     <div class="homeCols">
@@ -177,6 +179,7 @@ export function renderHomeTab(body, ws) {
   for (const button of $$('[data-home-step]', body)) button.onclick = () => ws.routeNav.open(Number(button.dataset.homeStep), ws);
   $('#homeTrail', body)?.addEventListener('click', () => ws.projectBar.open('history'));
   $('#homeMemosAll', body)?.addEventListener('click', () => ws.showTab('memos', 'memoText'));
+  fillHelp($('#homeHelp', body), $('#homeHelpBtn', body), body);
   wireGridKeys(body);
   wireHowItReads(body, ws);
   const values = [...new Set(ws.answers.map((a) => a.question))];
