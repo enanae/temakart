@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
-import { routeOf, startStep, stepForTab, toolSwitches, corpusToolOn, HOME_TOOLS, SCREENS, builtCount, nextBuilt } from '../src/core/route.js';
+import { routeOf, startStep, stepForTab, toolSwitches, corpusToolOn, HOME_TOOLS, SCREENS, builtCount, nextBuilt, SWITCH_GROUPS } from '../src/core/route.js';
 import { toolById, METHODS, OWN } from '../src/core/methods.js';
 
 const withMethod = (id, kind, help = 'after') => {
@@ -210,12 +210,27 @@ test('a corpus tool that is on never adds a step of its own (C5)', () => {
   assert.ok(!routeOf(project).some((s) => ['wordCounts', 'keywords', 'concordance'].includes(s.tool)));
 });
 
-test('in phenomenography the counts and keywords are one switch away, the concordance is on (C5)', () => {
+// Design round 23: word frequencies and keywords come with Compare groups,
+// the concordance is always there, and none of them is a switch.
+test('word frequencies and keywords come with Compare groups; the concordance is always on; no corpus switches', () => {
   const project = withMethod('phen', 'marton');
-  assert.equal(corpusToolOn(project, 'wordCounts'), false);
-  assert.equal(corpusToolOn(project, 'keywords'), false);
+  assert.equal(corpusToolOn(project, 'wordCounts'), true, 'phenomenography has Compare groups');
+  assert.equal(corpusToolOn(project, 'keywords'), true);
   assert.equal(corpusToolOn(project, 'concordance'), true);
-  assert.ok(toolSwitches(project).some((t) => t.id === 'wordCounts' && !t.on));
+  const reflexive = withMethod('ta', 'reflexive');
+  assert.equal(corpusToolOn(reflexive, 'wordCounts'), false, 'reflexive TA has no Compare groups');
+  for (const p of [project, reflexive]) {
+    assert.ok(!toolSwitches(p).some((t) => ['wordCounts', 'keywords', 'concordance', 'memos', 'readCode', 'deidentify'].includes(t.id)));
+  }
+});
+
+test('every switch in every method sits in one of the panel\'s three groups', () => {
+  const grouped = new Set(SWITCH_GROUPS.flatMap(([, ids]) => ids));
+  for (const method of [...METHODS, OWN]) {
+    for (const kind of method.kinds) {
+      for (const tool of toolSwitches(withMethod(method.id, kind.id))) assert.ok(grouped.has(tool.id), `${method.id}/${kind.id}: ${tool.id}`);
+    }
+  }
 });
 
 test('a project from before methods keeps every corpus tool', () => {

@@ -369,7 +369,6 @@ async function startReading(file, session) {
       if (workspace instanceof CodingWorkspace) workspace.showTab('memos', 'memoText');
       else mountWorkspace(project.step ?? startStep(steps, null), { opening: 'memos' });
     },
-    showWordsToCheck: (on, focusKey) => changeRoute(() => project.showWordsToCheck(on), focusKey),
   };
 
   // The Method button, and the one-time note on a project from before

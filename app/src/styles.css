@@ -232,7 +232,9 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .addSteps{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .addSteps .field{min-height:44px;max-width:100%}
 .projectHistory .toolSwitches{max-height:none;gap:10px}
-.toolSwitches li{display:grid;gap:2px}
+.toolSwitches li{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px}
+.toolSwitches .where{margin:0}
+.toolSwitches{list-style:none;padding:0;margin:0 0 8px}
 .toolSwitch{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
 .toolSwitch .track{flex:none;width:40px;height:24px;border-radius:12px;background:var(--line);border:1px solid var(--pencil);position:relative;transition:background .15s}
 .toolSwitch .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--paper);border:1px solid var(--pencil);transition:left .15s}
