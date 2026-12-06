@@ -1,0 +1,232 @@
+// Theoretical coding (Glaser 1978, Charmaz 2014), axial coding (Strauss
+// and Corbin 1990), connecting codes (hybrid): design round 4, option A.
+// 1. Compare two categories or codes: the answers only in one, only in the
+//    other, and in both, with student counts.
+// 2. Name how they relate, in the method's own words, with a memo.
+// 3. The relations so far; in grounded theory, the core category.
+// 4. In grounded theory, sort the memos (theoretical sorting).
+import { $, $$, esc } from '../dom.js';
+import { plural } from '../plural.js';
+import { shownHtml } from '../shownText.js';
+import { relationWords, hasCoreCategory } from '../../core/relations.js';
+import { subjectsOf } from '../../core/memos.js';
+
+const SHOWN = 3;
+
+const valueOf = (thing) => (thing ? `${thing.kind}:${thing.ref}` : '');
+function thingOf(value) {
+  if (!value) return null;
+  const at = value.indexOf(':');
+  return { kind: value.slice(0, at), ref: value.slice(at + 1) };
+}
+
+// How a category or code is named on screen and in the audit trail.
+export function nameOf(project, thing) {
+  if (thing.kind === 'category') return `the category “${project.categories.byId(thing.ref)?.name ?? 'since removed'}”`;
+  return `the code “${project.findCode(thing.ref) ?? thing.ref}”`;
+}
+
+// The answers coded with a category (any of its codes) or a code.
+function answersOf(project, thing) {
+  if (thing.kind === 'code') return new Set(project.codes.answersWith(thing.ref));
+  const category = project.categories.byId(thing.ref);
+  return new Set((category?.codes ?? []).flatMap((code) => project.codes.answersWith(code)));
+}
+
+export function renderRelateTab(body, ws) {
+  const { project } = ws;
+  const gt = hasCoreCategory(project.method);
+  const things = thingsOf(project);
+  body.innerHTML = `<div class="relateStep">
+    <h2 class="toolHead">${gt ? 'Theoretical coding' : 'Connect codes'}</h2>
+    ${things.length < 2 ? '<p>You need at least two categories or codes to compare. Code some answers and group codes into categories first.</p>' : `
+    <section class="box" aria-labelledby="compareTitle">${compareHtml(ws, things)}</section>
+    <section class="box" aria-labelledby="relationsTitle">${relationsHtml(ws, gt)}</section>
+    ${gt ? `<section class="box" aria-labelledby="sortTitle">${sortHtml(ws)}</section>` : ''}`}
+  </div>`;
+  wire(body, ws);
+}
+
+// Every category, then every code: [{ kind, ref, label }].
+function thingsOf(project) {
+  return [
+    ...project.categories.categories.map((c) => ({ kind: 'category', ref: c.id, label: c.name })),
+    ...project.codes.names().map((code) => ({ kind: 'code', ref: code, label: code })),
+  ];
+}
+
+function pickHtml(id, label, things, chosen) {
+  const options = (kind) => things.filter((t) => t.kind === kind)
+    .map((t) => `<option value="${esc(valueOf(t))}"${valueOf(t) === valueOf(chosen) ? ' selected' : ''}>${esc(t.label)}</option>`).join('');
+  const categories = options('category');
+  return `<label class="relatePick"><span>${label}</span><select class="field" id="${id}" data-focus="${id}">
+    <option value="">Choose…</option>
+    ${categories ? `<optgroup label="Categories">${categories}</optgroup>` : ''}
+    <optgroup label="Codes">${options('code')}</optgroup></select></label>`;
+}
+
+function compareHtml(ws, things) {
+  const { project } = ws;
+  ws.relatePick ??= { a: null, b: null };
+  const { a, b } = ws.relatePick;
+  const picks = `<div class="relatePicks">${pickHtml('relateA', 'A', things, a)}
+    <button class="btn small" id="relateSwap" data-focus="relateSwap"${a && b ? '' : ' disabled'}>Swap A and B</button>
+    ${pickHtml('relateB', 'B', things, b)}</div>`;
+  const head = `<h3 id="compareTitle">1. Compare two categories or codes</h3>
+    <p class="small">Choose two. You see the answers that have only A, only B, or both, and how many students said each.</p>${picks}`;
+  if (!a || !b) return head;
+  if (valueOf(a) === valueOf(b)) return `${head}<p class="small">Choose two different ones.</p>`;
+  const inA = answersOf(project, a);
+  const inB = answersOf(project, b);
+  const lists = [
+    ['Only A', [...inA].filter((id) => !inB.has(id)), 'onlyA'],
+    ['Both', [...inA].filter((id) => inB.has(id)), 'both'],
+    ['Only B', [...inB].filter((id) => !inA.has(id)), 'onlyB'],
+  ];
+  ws.relateShowAll ??= new Set();
+  const columns = lists.map(([title, ids, key]) => {
+    const students = new Set(ids.map((id) => ws.studentOf(id))).size;
+    const all = ws.relateShowAll.has(key);
+    const shown = all ? ids : ids.slice(0, SHOWN);
+    const items = shown.map((id) => {
+      const i = ws.indexById.get(id);
+      return i === undefined ? '' : `<li><p class="small">${esc(ws.studentName(i))}</p><p class="quote relateQuote">${shownHtml(project, ws.answers[i])}</p></li>`;
+    }).join('');
+    return `<div class="relateColumn"><h4>${title}</h4>
+      <p class="small"><b>${plural(ids.length, 'answer')}</b> · ${plural(students, 'student')}</p>
+      ${items ? `<ul class="relateList">${items}</ul>` : ''}
+      ${!all && ids.length > SHOWN ? `<button class="btn small" data-show-all="${key}" data-focus="showAll-${key}">Show all ${ids.length}</button>` : ''}</div>`;
+  }).join('');
+  return `${head}<p class="small">A is ${esc(nameOf(project, a))}. B is ${esc(nameOf(project, b))}.</p><div class="relateColumns">${columns}</div>
+    ${relateFormHtml(ws, a, b)}`;
+}
+
+function relateFormHtml(ws, a, b) {
+  const { project } = ws;
+  const words = relationWords(project.method);
+  ws.relateDraft ??= { words: words[0], memo: '' };
+  if (!words.includes(ws.relateDraft.words)) ws.relateDraft.words = words[0];
+  const help = project.method?.id !== 'gt' ? ''
+    : project.method.kind === 'straussian' ? 'The words follow the paradigm model: conditions, actions and interactions, consequences.'
+      : 'The words are the six Cs, Glaser’s best-known coding family. Use “relates to” when none fits.';
+  return `<div class="relateForm">
+    <h4>How do they relate?</h4>
+    ${help ? `<p class="small">${help}</p>` : ''}
+    <p class="relateSentence"><b>A</b> <select class="field small" id="relateWords" data-focus="relateWords" aria-label="How A relates to B">
+      ${words.map((w) => `<option${w === ws.relateDraft.words ? ' selected' : ''}>${esc(w)}</option>`).join('')}</select> <b>B</b></p>
+    <label class="small" for="relateMemo">Memo on this relation (optional)</label>
+    <textarea class="field" id="relateMemo" data-focus="relateMemo" rows="3" placeholder="Why do you think they relate this way? What in the answers shows it?">${esc(ws.relateDraft.memo)}</textarea>
+    <div class="nav"><button class="btn make" id="addRelation" data-focus="addRelation">Add relation</button></div>
+  </div>`;
+}
+
+function relationsHtml(ws, gt) {
+  const { project } = ws;
+  const { relations } = project;
+  const name = (thing) => esc(nameOf(project, thing));
+  const items = relations.relations.map((r, k) => `<li class="relationRow"><span>${name(r.from)} <b>${esc(r.words)}</b> ${name(r.to)}</span>
+    <button class="btn small away" data-remove-relation="${esc(r.id)}" data-focus="removeRelation-${k}">Remove</button></li>`).join('');
+  const core = gt ? coreHtml(ws) : '';
+  return `<h3 id="relationsTitle">2. Your relations</h3>
+    ${items ? `<ul class="relationList">${items}</ul>` : '<p class="small">No relations yet. Compare two above and add how they relate.</p>'}
+    ${core}`;
+}
+
+function coreHtml(ws) {
+  const { project } = ws;
+  const { core } = project.relations;
+  const options = (kind) => thingsOf(project).filter((t) => t.kind === kind)
+    .map((t) => `<option value="${esc(valueOf(t))}"${valueOf(t) === valueOf(core) ? ' selected' : ''}>${esc(t.label)}</option>`).join('');
+  const categories = options('category');
+  return `<h4>Core category</h4>
+    <p class="small">The category the others relate to most, which the theory is built around.</p>
+    <label class="small"><span class="srOnly">Core category</span><select class="field" id="coreCategory" data-focus="coreCategory">
+      <option value="">(none chosen yet)</option>
+      ${categories ? `<optgroup label="Categories">${categories}</optgroup>` : ''}
+      <optgroup label="Codes">${options('code')}</optgroup></select></label>`;
+}
+
+function memoLine(project, memo) {
+  const about = subjectsOf(memo).map((s) => {
+    if (s.kind === 'code' || s.kind === 'category') return nameOf(project, s);
+    if (s.kind === 'project') return 'the project';
+    return s.kind === 'interview' ? 'an interview' : 'an answer';
+  }).join(' and ');
+  return esc(about);
+}
+
+function sortHtml(ws) {
+  const { project } = ws;
+  const memos = project.relations.sortedMemos(project.memos.memos);
+  const title = '<h3 id="sortTitle">3. Sort memos (theoretical sorting)</h3>';
+  if (!memos.length) return `${title}<p class="small">No memos yet. Write memos on codes, categories and relations, then sort them here into the order of your theory.</p>`;
+  const items = memos.map((m, k) => `<li class="sortRow"><div><p class="small">On ${memoLine(project, m)}</p><p>${esc(project.deid.shown(m.text, null))}</p></div>
+    <div class="nav sortButtons"><button class="btn small" data-move="${esc(m.id)}" data-by="-1" data-focus="up-${k}"${k === 0 ? ' disabled' : ''}>Move up</button>
+    <button class="btn small" data-move="${esc(m.id)}" data-by="1" data-focus="down-${k}"${k === memos.length - 1 ? ' disabled' : ''}>Move down</button></div></li>`).join('');
+  return `${title}<p class="small">Put your memos in the order the theory should be told. The report shows them in this order.</p>
+    <ol class="sortList">${items}</ol>`;
+}
+
+function wire(body, ws) {
+  const { project } = ws;
+  const name = (thing) => nameOf(project, thing);
+  const pick = (side) => (event) => {
+    ws.relatePick[side] = thingOf(event.target.value);
+    ws.relateShowAll = new Set();
+    ws.focusNext(event.target.dataset.focus);
+    ws.render();
+  };
+  $('#relateA', body)?.addEventListener('change', pick('a'));
+  $('#relateB', body)?.addEventListener('change', pick('b'));
+  $('#relateSwap', body)?.addEventListener('click', () => {
+    const { a, b } = ws.relatePick;
+    ws.relatePick = { a: b, b: a };
+    ws.focusNext('relateSwap');
+    ws.render();
+    ws.say('Swapped A and B.');
+  });
+  for (const button of $$('[data-show-all]', body)) button.onclick = () => {
+    ws.relateShowAll.add(button.dataset.showAll);
+    ws.render();
+  };
+  $('#relateWords', body)?.addEventListener('change', (event) => { ws.relateDraft.words = event.target.value; });
+  $('#relateMemo', body)?.addEventListener('input', (event) => { ws.relateDraft.memo = event.target.value; });
+  $('#addRelation', body)?.addEventListener('click', () => {
+    const { a, b } = ws.relatePick;
+    try {
+      project.addRelation(a, ws.relateDraft.words, b, name, ws.relateDraft.memo);
+    } catch (error) {
+      ws.say(error.message);
+      return;
+    }
+    const said = `${name(a)} ${ws.relateDraft.words} ${name(b)}`;
+    ws.relateDraft.memo = '';
+    ws.focusNext('addRelation');
+    ws.changed();
+    ws.say(`Added: ${said}.`);
+  });
+  for (const button of $$('[data-remove-relation]', body)) button.onclick = () => {
+    project.removeRelation(button.dataset.removeRelation, name);
+    ws.focusNext('relateA');
+    ws.changed();
+    ws.say('Relation removed.');
+  };
+  $('#coreCategory', body)?.addEventListener('change', (event) => {
+    const thing = thingOf(event.target.value);
+    project.setCoreCategory(thing, name);
+    ws.focusNext('coreCategory');
+    ws.changed();
+    ws.say(thing ? `${name(thing)} is the core category.` : 'No core category chosen.');
+  });
+  for (const button of $$('[data-move]', body)) button.onclick = () => {
+    const by = Number(button.dataset.by);
+    if (!project.moveMemoInSort(button.dataset.move, by)) return;
+    const order = project.relations.sortedMemos(project.memos.memos).findIndex((m) => m.id === button.dataset.move);
+    const last = project.memos.memos.length - 1;
+    // The same button, unless the memo reached the end it was moving to.
+    const direction = (by < 0 && order === 0) || (by > 0 && order < last) ? 'down' : 'up';
+    ws.focusNext(`${direction}-${order}`);
+    ws.changed();
+    ws.say(`Memo moved to place ${order + 1}.`);
+  };
+}

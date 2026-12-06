@@ -12,6 +12,7 @@ import { MemoBook } from './memos.js';
 import { TheoryBook } from './theories.js';
 import { FocusedCodes } from './focusedCoding.js';
 import { Familiarisation, ORDERS } from './familiarisation.js';
+import { RelationBook } from './relations.js';
 import { presetFor, toolById, methodById, kindOf, TOOL_STATE } from './methods.js';
 import { snapshotOf } from './rounds.js';
 import { Deidentification, REASONS, LIST_VERSION, findWords, keyOf } from './deidentify.js';
@@ -51,7 +52,7 @@ function noteCodes(entries, answerIds, codes) {
 export const ROUTES_VERSION = 3;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -72,6 +73,7 @@ export class Project {
     this.loopEnded = loopEnded; // { at, round } once the person ended the loop
     this.expectation = expectation; // { text, at } or null
     this.familiarisation = Familiarisation.fromJSON(familiarisation); // whole interviews read before coding
+    this.relations = RelationBook.fromJSON(relations); // theoretical or axial coding: how categories and codes relate
     this.focused = FocusedCodes.fromJSON(focused); // grounded theory: focused codes over the initial ones
     this.theories = TheoryBook.fromJSON(theories); // abductive analysis: theories you bring, and the answers that surprise them
     this.history = ProjectHistory.fromJSON(history);
@@ -405,6 +407,39 @@ export class Project {
     this.history.add(`Focused coding: no focused code fits the answer from ${label}`, METHOD);
   }
 
+  // Theoretical coding (Glaser, Charmaz) or axial coding (Strauss and
+  // Corbin): how two categories or codes relate, in the method's words.
+  // name(thing) gives what the audit trail calls it. A memo, if written, is
+  // about both ends (relation ends and memo subjects share one shape).
+  addRelation(from, words, to, name, memoText = '') {
+    const relation = this.relations.add(from, words, to);
+    this.history.add(`Related ${name(from)} ${words} ${name(to)}`, METHOD);
+    if (memoText.trim()) {
+      const memo = this.writeMemo(from, memoText, `how ${name(from)} ${words} ${name(to)}`, [to]);
+      relation.memo = memo.id;
+    }
+    return relation;
+  }
+
+  removeRelation(id, name) {
+    const relation = this.relations.remove(id);
+    if (relation) this.history.add(`Removed the relation: ${name(relation.from)} ${relation.words} ${name(relation.to)}`, METHOD);
+  }
+
+  // thing: a category or code, or null for none.
+  setCoreCategory(thing, name) {
+    this.relations.core = thing ? { ...thing } : null;
+    this.history.add(thing ? `Chose ${name(thing)} as the core category` : 'No core category chosen', METHOD);
+  }
+
+  // Theoretical sorting: by -1 moves a memo up, +1 down.
+  moveMemoInSort(id, by) {
+    if (!this.relations.moveMemo(this.memos.memos, id, by)) return false;
+    const place = this.relations.sortedMemos(this.memos.memos).findIndex((m) => m.id === id) + 1;
+    this.history.add(`Theoretical sorting: moved a memo to place ${place}`, METHOD);
+    return true;
+  }
+
   // A project from before methods keeps its tools; the note is shown once.
   get offerMethod() { return this.method === null && !this.methodNoteSeen; }
 
@@ -612,6 +647,7 @@ export class Project {
     this.codeCards.rename(old, renamed);
     this.memos.moveCode(old, renamed);
     this.focused.moveCode(old, renamed);
+    this.relations.moveCode(old, renamed);
     this.categories.renameCode(old, renamed);
     this.renameChallenge(old, renamed);
     this.renameBroughtIn(old, renamed);
@@ -633,6 +669,7 @@ export class Project {
     this.categories.mergeCode(source, target);
     this.memos.moveCode(source, target);
     this.focused.moveCode(source, target);
+    this.relations.moveCode(source, target);
     this.mergeChallenge(source, target);
     this.renameBroughtIn(source, target);
     this.matrix.moveCode(source, target);
@@ -719,6 +756,7 @@ export class Project {
       theories: this.theories.toJSON(),
       focused: this.focused.toJSON(),
       familiarisation: this.familiarisation.toJSON(),
+      relations: this.relations.toJSON(),
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),
       categories: this.categories.toJSON(),

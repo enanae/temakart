@@ -27,6 +27,7 @@ import { renderSaturationTab } from './saturationTab.js';
 import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, renderMemosStep, wireProjectBar } from '../projectBar.js';
 import { renderReadCodeTab } from './readCodeTab.js';
 import { renderCodebookTab } from './codebookTab.js';
+import { renderRelateTab } from './relateTab.js';
 import { renderFocusedTab } from './focusedTab.js';
 import { renderFamiliariseTab } from './familiariseTab.js';
 import { renderCategoriesTab } from './categoriesTab.js';
@@ -60,6 +61,7 @@ const TABS = [
   ['saturation', 'Saturation', renderSaturationTab],
   ['coders', 'Intercoder reliability', renderCodersTab],
   ['matrix', 'Framework matrix', renderMatrixTab],
+  ['relate', 'Relate categories and codes', renderRelateTab],
 ];
 const SIMILAR_SHOWN = 5;
 
@@ -818,7 +820,10 @@ export class CodingWorkspace {
 
   removeCategory(category) {
     const removed = this.project.categories.remove(category);
-    this.project.history.add(`Removed the category “${category.name}”; its codes are uncategorised again`);
+    const relations = this.project.relations.involving({ kind: 'category', ref: category.id }).length;
+    this.project.relations.dropCategory(category.id);
+    const lost = relations ? `, and its ${relations === 1 ? 'relation was' : `${relations} relations were`} removed` : '';
+    this.project.history.add(`Removed the category “${category.name}”; its codes are uncategorised again${lost}`);
     this.focusNext('categoryName');
     this.changed();
     this.say(`Category “${category.name}” removed. Its codes are uncategorised again.`);

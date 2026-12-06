@@ -4,7 +4,7 @@
 // analysis), students per group and agreement between coders (coding
 // reliability, quantitative content analysis), and the answers no code
 // fits (directed content analysis), surprises per theory brought
-// (abductive analysis). Text the person wrote shows with its
+// (abductive analysis), how categories relate (theoretical coding). Text the person wrote shows with its
 // placeholders.
 import { esc } from './dom.js';
 import { plural } from './plural.js';
@@ -40,11 +40,15 @@ function oneAbout(ws, { kind, ref }) {
   return 'the project';
 }
 
+// Memos in the order sorted in theoretical sorting, if the person sorted
+// them; otherwise by date.
 function memosHtml(ws) {
-  const memos = ws.project.memos.memos;
+  const { relations } = ws.project;
+  const sorted = relations.memoOrder.length > 0;
+  const memos = sorted ? relations.sortedMemos(ws.project.memos.memos) : ws.project.memos.memos;
   const items = memos.map((m) => `<li><p class="small">${day(m.at)} · on ${memoAbout(ws, m)}</p><p>${esc(ws.project.deid.shown(m.text, null))}</p></li>`).join('');
-  return `<section class="reportCat" aria-labelledby="extraMemos"><h4 id="extraMemos">Memos by date</h4>
-    <p class="small">${plural(memos.length, 'memo')}, oldest first, so the dates show how the thinking moved.</p>
+  return `<section class="reportCat" aria-labelledby="extraMemos"><h4 id="extraMemos">${sorted ? 'Memos in sorted order' : 'Memos by date'}</h4>
+    <p class="small">${plural(memos.length, 'memo')}, ${sorted ? 'in the order you sorted them (theoretical sorting)' : 'oldest first, so the dates show how the thinking moved'}.</p>
     ${items ? `<ol class="reportList memoTrail">${items}</ol>` : ''}</section>`;
 }
 
@@ -112,6 +116,16 @@ function surprisesHtml(ws, context) {
   return `<section class="reportCat" aria-labelledby="extraSurprises"><h4 id="extraSurprises">Surprises for the theories you bring</h4>${theories}</section>`;
 }
 
-const PARTS = { separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml };
+// Theoretical or axial coding: the core category and each relation.
+function relationsHtml(ws) {
+  const { relations } = ws.project;
+  const name = (thing) => oneAbout(ws, thing);
+  const core = relations.core ? `<p><b>Core category:</b> ${name(relations.core)}</p>` : '';
+  const items = relations.relations.map((r) => `<li>${name(r.from)} <b>${esc(r.words)}</b> ${name(r.to)}</li>`).join('');
+  return `<section class="reportCat" aria-labelledby="extraRelations"><h4 id="extraRelations">How the categories relate</h4>
+    ${core}${items ? `<ul class="reportList">${items}</ul>` : '<p class="small">No relations written yet. Add them in the step where you relate categories and codes.</p>'}</section>`;
+}
+
+const PARTS = { relations: relationsHtml, separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml };
 
 export const extrasHtml = (ws, extras, context) => extras.map((part) => PARTS[part](ws, context)).join('');

@@ -218,7 +218,7 @@ test('a project from before methods keeps every corpus tool', () => {
 // number, Next skips them, and a step that opens the same screen as an
 // earlier one says so.
 test('steps not built yet have no number, and the next built step follows', () => {
-  const steps = routeOf(withMethod('gt', 'constructivist')); // Theoretical coding is not built yet
+  const steps = routeOf(withMethod('dca', 'hsiehShannon')); // Answers no code fits is not built yet
   const later = steps.find((s) => !s.home);
   assert.equal(later.number, null);
   assert.deepEqual(steps.filter((s) => s.home).map((s) => s.number), steps.filter((s) => s.home).map((_, i) => i + 1));
