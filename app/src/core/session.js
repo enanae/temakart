@@ -4,7 +4,7 @@
 // text. (Ane, 2026-12-03: codes, expectation and history are kept by
 // default, like themes.)
 import { ThemeBook } from './themes.js';
-import { moveStepAfterRound5 } from './stepMigration.js';
+import { moveSavedStep } from './stepMigration.js';
 import { Project } from './project.js';
 
 const PREFIX = 'temakart:';
@@ -30,7 +30,7 @@ export function loadSession(key) {
     const saved = JSON.parse(localStorage.getItem(PREFIX + key));
     if (saved) {
       const project = Project.fromJSON(saved.project);
-      moveStepAfterRound5(project, saved.about?.savedAt);
+      moveSavedStep(project, saved.about?.savedAt, saved.project?.routes);
       return { themes: ThemeBook.fromJSON(saved.themes), read: new Set(saved.read), current: saved.current ?? null, project };
     }
   } catch { /* storage blocked or damaged: start fresh */ }
