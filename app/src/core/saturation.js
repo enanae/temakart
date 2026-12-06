@@ -117,7 +117,9 @@ export function categoryRows(project) {
     const last = (kind) => changes.filter((c) => c.kind === kind).at(-1) ?? null;
     return { id, name, colour, codes: codes.length, changes, lastNew: last(CHANGE.NEW), lastCard: last(CHANGE.CARD) };
   };
-  const rows = project.categories.categories.map((c) => row(c.id, c.name, c.colour, c.codes));
+  // A category with categories under it counts their codes too (round 5).
+  const book = project.categories;
+  const rows = book.ordered().map((c) => row(c.id, c.name, c.colour, book.allCodes(c)));
   const loose = project.categories.loose(project.codeNames());
   if (loose.length) rows.push(row(null, 'Not in a category', null, loose));
   return { answers: firstTimes.length, rows };

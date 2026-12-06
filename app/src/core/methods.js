@@ -28,6 +28,7 @@ export const TOOLS = Object.freeze([
   { id: 'categories', note: 'Group codes into categories.', name: 'Group codes into categories', built: true },
   { id: 'separates', note: 'Write how each category differs from the others.', name: 'What separates them (critical aspects)', built: true },
   { id: 'defineCategories', note: 'Name each category and write what it is about and where it ends.', name: 'Defining and naming', built: true },
+  { id: 'selectiveCoding', note: 'Choose the core category, tick the codes that relate to it, then code the remaining answers only for those (Glaser 1978).', name: 'Selective coding', built: true },
   { id: 'relate', note: 'Compare two categories or codes side by side and write how they relate (theoretical or axial coding).', name: 'Relate categories and codes', built: true },
   { id: 'outcomeSpace', note: 'A map of how the categories relate, with what separates each pair.', name: 'Outcome space', built: true },
   { id: 'negativeCases', note: 'The computer shows answers a code may have missed or may not fit.', name: 'Negative cases', built: true },
@@ -125,11 +126,11 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.SENTENCE, called: 'categories', profile: 'gt',
     kinds: [
       { id: 'constructivist', name: 'Constructivist (Charmaz)', note: 'Initial coding, then focused coding, then theoretical coding, with memos throughout (Charmaz 2014).',
-        steps: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Constant comparison', 'similar'], ['Memos', 'memos'], ['Theoretical coding', 'relate'], ['Saturation', 'newCodesCurve'], ['Report', 'report']] },
+        steps: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Constant comparison', 'similar'], ['Memos', 'memos'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'straussian', name: 'Straussian', note: 'Open coding, axial coding (relating categories), then selective coding around a core category (Strauss and Corbin 1990).',
-        steps: [['Open coding', 'readCode'], ['Axial coding', 'relate'], ['Categories', 'categories'], ['Memos', 'memos'], ['Saturation', 'newCodesCurve'], ['Report', 'report']] },
+        steps: [['Open coding', 'readCode'], ['Axial coding', 'relate'], ['Categories', 'categories'], ['Memos', 'memos'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'classic', name: 'Classic (Glaser)', note: 'Open coding, then selective and theoretical coding; the theory should emerge, not be forced (Glaser 1978).',
-        steps: [['Open coding', 'readCode'], ['Selective coding', 'categories'], ['Theoretical coding', 'relate'], ['Memos and sorting', 'memos'], ['Saturation', 'newCodesCurve'], ['Report', 'report']] },
+        steps: [['Open coding', 'readCode'], ['Selective coding', 'selectiveCoding'], ['Theoretical coding', 'relate'], ['Memos and sorting', 'memos'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
     ],
   },
   {

@@ -29,6 +29,7 @@ import { renderReadCodeTab } from './readCodeTab.js';
 import { renderCodebookTab } from './codebookTab.js';
 import { renderRelateTab } from './relateTab.js';
 import { renderNoCodeTab } from './noCodeTab.js';
+import { renderSelectiveTab } from './selectiveTab.js';
 import { renderFocusedTab } from './focusedTab.js';
 import { renderFamiliariseTab } from './familiariseTab.js';
 import { renderCategoriesTab } from './categoriesTab.js';
@@ -64,6 +65,7 @@ const TABS = [
   ['matrix', 'Framework matrix', renderMatrixTab],
   ['relate', 'Relate categories and codes', renderRelateTab],
   ['nocode', 'Answers no code fits', renderNoCodeTab],
+  ['selective', 'Selective coding', renderSelectiveTab],
 ];
 const SIMILAR_SHOWN = 5;
 

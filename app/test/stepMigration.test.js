@@ -164,3 +164,17 @@ test('routes version 4: directed and quantitative content analysis without Word 
   moveSavedStep(now, AFTER, ROUTES_VERSION);
   assert.equal(toolAt(now), 'compare');
 });
+
+test('routes version 5: Glaser’s Selective coding has its own step, after Group codes into categories', () => {
+  // was (help after): deidentify readCode categories relate memos newCodesCurve report
+  const cases = [[2, 'categories'], [3, 'relate'], [5, 'newCodesCurve'], [1, 'readCode']];
+  for (const [step, tool] of cases) {
+    const project = projectWith('gt', 'classic', step);
+    moveSavedStep(project, AFTER, 4);
+    assert.equal(toolAt(project), tool, `step ${step}`);
+  }
+  // Saved with version 2, the Codebook step sat after Open coding.
+  const v2 = projectWith('gt', 'classic', 4); // deidentify readCode codeCards categories relate
+  moveSavedStep(v2, AFTER, 2);
+  assert.equal(toolAt(v2), 'relate');
+});

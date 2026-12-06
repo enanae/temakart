@@ -121,11 +121,40 @@ function answerPeek(ws, i, answerId) {
     <button class="btn small go" data-open-answer="${i}" data-focus="open-${esc(answerId)}">Open the answer</button>`;
 }
 
-function rowHtml(row, answers, on) {
+const day = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+// Grounded theory (design round 5, A): memos and the person's own
+// judgement per category, beside the evidence.
+function judgeCells(ws, row) {
+  if (!row.id) return '<td>–</td><td>–</td>';
+  const memos = ws.project.memos.about('category', row.id);
+  const memoCell = memos.length ? `${memos.length} (last ${day(memos[0].at)})` : '0';
+  const judged = ws.project.saturated[row.id];
+  const judge = judged
+    ? `<b>Saturated</b> <span class="small">(${day(judged.at)})</span> <button class="btn small" data-unjudge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Not yet</button>`
+    : `<button class="btn small decide" data-judge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Mark saturated</button>`;
+  return `<td>${memoCell}</td><td>${judge}</td>`;
+}
+
+function rowHtml(ws, row, answers, on, judging) {
   const last = Math.max(row.lastNew?.place ?? 0, row.lastCard?.place ?? 0);
   const swatch = row.colour ? `<span class="swatch" style="background:var(${row.colour})" aria-hidden="true"></span>` : '';
-  return `<tr><th scope="row"><button class="satRow" data-row="${esc(rowKey(row))}" data-focus="row-${esc(rowKey(row))}" aria-expanded="${on}" aria-controls="satChanges">${swatch}${esc(row.name)}</button></th>
-    <td>${row.codes}</td><td>${place(row.lastNew, answers)}</td><td>${place(row.lastCard, answers)}</td><td>${row.changes.length ? answers - last : '–'}</td></tr>`;
+  const depth = row.id ? ws.project.categories.depthOf(ws.project.categories.byId(row.id)) : 0;
+  return `<tr><th scope="row"><button class="satRow" data-row="${esc(rowKey(row))}" data-focus="row-${esc(rowKey(row))}" aria-expanded="${on}" aria-controls="satChanges">${swatch}${'– '.repeat(depth)}${esc(row.name)}</button></th>
+    <td>${row.codes}</td><td>${place(row.lastNew, answers)}</td><td>${place(row.lastCard, answers)}</td><td>${row.changes.length ? answers - last : '–'}</td>${judging ? judgeCells(ws, row) : ''}</tr>`;
+}
+
+// The memo that says why, under the table.
+function judgeForm(ws) {
+  const category = ws.project.categories.byId(ws.saturationJudge);
+  if (!category) return '';
+  return `<form class="satJudge" id="satJudgeForm">
+    <label for="satWhy"><b>Why do you judge “${esc(category.name)}” saturated?</b></label>
+    <p class="small">For example: the last answers coded with it added no new properties, and your memos on it stopped changing. The memo is kept with today’s date.</p>
+    <textarea class="field" id="satWhy" data-focus="satWhy" rows="3"></textarea>
+    <div class="nav"><button class="btn small decide" type="submit" data-focus="satWhySave">Mark saturated</button><button class="btn small" type="button" id="satWhyCancel">Cancel</button></div>
+    <p class="formError" id="satWhyError" role="alert"></p>
+  </form>`;
 }
 
 function changesList(ws, row, answers) {
@@ -137,19 +166,29 @@ function changesList(ws, row, answers) {
 }
 
 // The rows use the method's own word for groups of codes.
+const isGT = (ws) => ws.project.method?.id === 'gt';
+
 function rowsSection(ws, answers) {
   const { rows } = categoryRows(ws.project);
-  if (!rows.length) return '';
+  const gt = isGT(ws);
   const called = ws.project.method?.called ?? 'categories';
   const title = called.charAt(0).toUpperCase() + called.slice(1);
+  if (!rows.length) return gt ? `<section class="satRows"><h2>Theoretical saturation: your ${esc(called)}</h2><p class="small">Group your codes into ${esc(called)} first; saturation is judged per ${esc(called.replace(/ies$/, 'y').replace(/s$/, ''))}.</p></section>` : '';
   const open = rows.find((r) => rowKey(r) === ws.saturationRow) ?? null;
+  const judged = rows.filter((r) => r.id && ws.project.saturated[r.id]).length;
+  const heading = gt
+    ? `<h2 id="satRowsTitle">Theoretical saturation: your ${esc(called)}</h2>
+      <p class="small">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows when each last changed and how many memos you wrote on it, and marking one saturated asks you to write why. ${judged} of ${plural(rows.filter((r) => r.id).length, called.replace(/ies$/, 'y').replace(/s$/, ''))} judged saturated.</p>`
+    : `<h3 id="satRowsTitle">${esc(title)}: when each last changed</h3>
+      <p class="small">For theoretical saturation: whether your ${esc(called)} still gain codes or change meaning.</p>`;
   return `<section class="satRows" aria-labelledby="satRowsTitle">
-    <h3 id="satRowsTitle">${esc(title)}: when each last changed</h3>
-    <p class="small">For theoretical saturation: whether your ${esc(called)} still gain codes or change meaning. A row changes when one of its codes is used for the first time, or when a codebook entry gets a new definition or rule. Moving a code from one to another has no time kept, so it is not shown here. Press a name to see its changes.</p>
+    ${heading}
+    <p class="small">A row changes when one of its codes is used for the first time, or when a codebook entry gets a new definition or rule. Moving a code from one to another has no time kept, so it is not shown here. Press a name to see its changes.</p>
     <div class="satTable"><table>
       <caption class="srOnly">${esc(title)}, with the answer at which each last changed, counted in the order the answers were first coded</caption>
-      <tr><th scope="col">${esc(title)}</th><th scope="col">Codes</th><th scope="col">Last new code, at answer</th><th scope="col">Last codebook change, at answer</th><th scope="col">Answers coded since</th></tr>
-      ${rows.map((row) => rowHtml(row, answers, row === open)).join('')}</table></div>
+      <tr><th scope="col">${esc(title)}</th><th scope="col">Codes</th><th scope="col">Last new code, at answer</th><th scope="col">Last codebook change, at answer</th><th scope="col">Answers coded since</th>${gt ? '<th scope="col">Memos</th><th scope="col">Your judgement</th>' : ''}</tr>
+      ${rows.map((row) => rowHtml(ws, row, answers, row === open, gt)).join('')}</table></div>
+    ${gt ? judgeForm(ws) : ''}
     ${changesList(ws, open, answers)}</section>`;
 }
 
@@ -186,11 +225,39 @@ function wireBars(body, ws, step, count) {
   }
 }
 
+function wireJudging(body, ws) {
+  const { project } = ws;
+  const book = project.categories;
+  for (const button of $$('[data-judge]', body)) button.onclick = () => { ws.saturationJudge = button.dataset.judge; ws.focusNext('satWhy'); ws.render(); };
+  for (const button of $$('[data-unjudge]', body)) button.onclick = () => {
+    const category = book.byId(button.dataset.unjudge);
+    project.unmarkSaturated(category);
+    ws.focusNext(button.dataset.focus);
+    ws.changed();
+    ws.say(`“${category.name}” is no longer judged saturated.`);
+  };
+  $('#satWhyCancel', body)?.addEventListener('click', () => { const id = ws.saturationJudge; ws.saturationJudge = null; ws.focusNext(`judge-${id}`); ws.render(); });
+  $('#satJudgeForm', body)?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const why = $('#satWhy', body).value;
+    if (!why.trim()) { $('#satWhyError', body).textContent = 'Write why first: the judgement is yours, and the memo is your evidence.'; $('#satWhy', body).focus(); return; }
+    const category = book.byId(ws.saturationJudge);
+    project.markSaturated(category, why);
+    ws.saturationJudge = null;
+    ws.focusNext(`judge-${category.id}`);
+    ws.changed();
+    ws.say(`“${category.name}” judged saturated; your memo is kept.`);
+  });
+}
+
 export function renderSaturationTab(body, ws) {
   const { project } = ws;
   const step = ws.saturationStep ?? DEFAULT_STEP;
   const curve = newCodesCurve(project, step);
-  const head = `<h2>New codes per ${step} answers coded</h2><p class="small" id="satCaption">${CAPTION} Press a bar to see the answers that brought its new codes.</p>`;
+  // Grounded theory leads with the categories; the curve is code
+  // saturation, evidence beside them (design round 5).
+  const gt = isGT(ws);
+  const head = `<h${gt ? 3 : 2}>${gt ? 'Code saturation: n' : 'N'}ew codes per ${step} answers coded</h${gt ? 3 : 2}><p class="small" id="satCaption">${CAPTION} Press a bar to see the answers that brought its new codes.</p>`;
   if (!curve.answers) {
     body.innerHTML = `<div class="box satStep">${head}<div class="empty"><p>The chart appears once you have coded answers in ${esc(ws.routeNav.nameOf(['readCode'], '“Read and code”'))}.</p></div></div>`;
     return;
@@ -199,7 +266,7 @@ export function renderSaturationTab(body, ws) {
   const shown = Boolean(ws.saturationTable);
   const chosen = ws.saturationBar?.step === step ? ws.saturationBar.i : null;
   const width = Math.max(MIN_W, Math.min(MAX_W, (body.clientWidth || MAX_W) - 34));
-  body.innerHTML = `<div class="box satStep">${head}
+  body.innerHTML = `<div class="box satStep">${gt ? rowsSection(ws, curve.answers) : ''}${head}
     <div class="nav"><span class="small">Answers per bar</span>${sizeSwitch(step)}
       <button class="btn small show" id="satTableToggle" data-focus="satTableToggle" aria-expanded="${shown}" aria-controls="satTable">${shown ? 'Hide the table' : 'Show as a table'}</button></div>
     <div>${chart(curve, width, chosen)}${table(curve, shown)}</div>
@@ -207,8 +274,9 @@ export function renderSaturationTab(body, ws) {
     <p class="small">${orderLine(project, curve)}</p>
     ${untimed}
     ${stepList(ws, curve, chosen)}
-    ${rowsSection(ws, curve.answers)}
+    ${gt ? '' : rowsSection(ws, curve.answers)}
   </div>`;
+  wireJudging(body, ws);
   for (const button of $$('[data-row]', body)) {
     button.onclick = () => {
       ws.saturationRow = ws.saturationRow === button.dataset.row ? null : button.dataset.row;
