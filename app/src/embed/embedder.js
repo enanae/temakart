@@ -7,7 +7,6 @@ import { env, AutoModel, AutoTokenizer, FeatureExtractionPipeline } from '@huggi
 import { fetchPieces, streamOnce, joinOnce } from './chunkedFile.js';
 import { modelPartGetter } from './modelStore.js';
 
-const BATCH_SIZE = 4; // measured: 4 reads ~20% faster than 16 (less padding), 1 is slower
 
 // Hands transformers.js the model files we already downloaded, by file
 // name. The model weights are big, so they are handed out once, as a
@@ -103,18 +102,10 @@ export async function loadModel(base, manifestPath, onProgress = () => {}, onSta
   }
 }
 
-// Lets other messages (such as a newer read) in between batches.
-const breathe = () => new Promise((resolve) => setTimeout(resolve, 0));
-
-// Reads texts in batches of similar length (less padding). After each
-// batch, onBatch(indexes, vectors) gets the batch's original indexes and
-// one normalised vector per text. Stops early when stillWanted() is false.
-export async function embedTexts(model, texts, onBatch, stillWanted = () => true) {
-  const order = texts.map((_, i) => i).sort((a, b) => texts[a].length - texts[b].length);
-  for (let start = 0; start < order.length && stillWanted(); start += BATCH_SIZE) {
-    await breathe();
-    const batch = order.slice(start, start + BATCH_SIZE);
-    const output = await model.extractor(batch.map((i) => texts[i]), { pooling: 'mean', normalize: true });
-    onBatch(batch, output.tolist().map((row) => Float32Array.from(row)));
-  }
+// Reads one batch of texts (see batches.js). Returns one normalised
+// vector per text, in the texts' order.
+export async function embedBatch(model, texts) {
+  const output = await model.extractor(texts, { pooling: 'mean', normalize: true });
+  return output.tolist().map((row) => Float32Array.from(row));
 }
+

@@ -1,28 +1,22 @@
-// The background worker that holds the embedding model. The page sends it
-// work and gets progress back; heavy work here never freezes the page.
+// A background worker that holds one copy of the embedding model. The page
+// sends it work and gets results back; heavy work here never freezes the
+// page. On a computer with cores to spare the page runs two of these and
+// hands each the next batch as it finishes one (modelClient.js).
 //
 // Messages in:   { type: 'load', base, manifest }  download and start the model
-//                { type: 'read', id, texts } read texts (after 'load'); a newer
-//                                            read stops an older one
-//                { type: 'stop' }            stop reading
-//                { type: 'one', text }       read one text, such as a code's
-//                                            definition (after 'load', and
-//                                            only when no read is running)
+//                { type: 'embed', texts }          read one batch (after 'load')
 // Messages out:  { type: 'bytes', received, total }
 //                { type: 'starting' }        files downloaded, model starting
 //                { type: 'ready' }           model started
-//                { type: 'batch', id, indexes, vectors }   one read batch
-//                { type: 'finished', id }    all texts read
-//                { type: 'one', vector }     the one text's vector
+//                { type: 'vectors', vectors }  the batch's vectors, in order
 //                { type: 'network', counts } what this worker sent out
 //                { type: 'failed', message }
-import { loadModel, embedTexts } from './embedder.js';
+import { loadModel, embedBatch } from './embedder.js';
 import { watchScope } from '../privacy/networkWatch.js';
 
 watchScope(self, (counts) => self.postMessage({ type: 'network', counts }));
 
 let model = null;
-let currentRead = 0;
 
 async function load(base, manifest) {
   model = await loadModel(
@@ -34,26 +28,14 @@ async function load(base, manifest) {
   self.postMessage({ type: 'ready' });
 }
 
-async function read(id, texts) {
-  currentRead = id;
-  const stillWanted = () => currentRead === id;
-  await embedTexts(model, texts, (indexes, vectors) => {
-    self.postMessage({ type: 'batch', id, indexes, vectors }, vectors.map((v) => v.buffer));
-  }, stillWanted);
-  if (stillWanted()) self.postMessage({ type: 'finished', id });
-}
-
-async function readOne(text) {
-  let vector = null;
-  await embedTexts(model, [text], (_, vectors) => { [vector] = vectors; });
-  self.postMessage({ type: 'one', vector }, [vector.buffer]);
+async function embed(texts) {
+  const vectors = await embedBatch(model, texts);
+  self.postMessage({ type: 'vectors', vectors }, vectors.map((v) => v.buffer));
 }
 
 const HANDLERS = {
   load: ({ base, manifest }) => load(base, manifest),
-  read: ({ id, texts }) => read(id, texts),
-  stop: () => { currentRead = 0; },
-  one: ({ text }) => readOne(text),
+  embed: ({ texts }) => embed(texts),
 };
 
 self.onmessage = async ({ data }) => {
