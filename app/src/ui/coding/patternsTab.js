@@ -8,12 +8,14 @@ import { clusterPartHtml, wireClusterPart } from '../computerTools/clusterPart.j
 import { topicPartHtml, wireTopicPart } from '../computerTools/topicPart.js';
 import { unitName } from '../../core/computerTools.js';
 
+const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
 export function renderPatternsTab(body, ws) {
   const { project } = ws;
   const settings = project.computerTools;
   body.innerHTML = `<div class="computerTools inStep">
     <h2 class="toolHead">Clusters and topic models</h2>
-    <p class="small">The computer groups ${unitName(settings.unit)}: clustering by their embeddings, topic models by the words they share. The groups are suggestions to read and question; a group becomes a code only when you make it one. Seed ${esc(String(settings.seed))}. <button class="btn small show" id="ptSettings" data-focus="ptSettings">Embedding model and settings</button></p>
+    <p class="ctSettingsLine"><span>${esc(capital(unitName(settings.unit)))} · seed ${esc(String(settings.seed))}</span> <button class="btn small show" id="ptSettings" data-focus="ptSettings">Embedding model and settings</button></p>
     <section class="ctPart" id="ctCluster" aria-labelledby="ctClusterTitle"></section>
     <section class="ctPart" id="ctTopic" aria-labelledby="ctTopicTitle"></section>
   </div>`;

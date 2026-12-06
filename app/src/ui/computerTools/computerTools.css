@@ -22,8 +22,6 @@
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
 .small.warn,.fit.warn{color:var(--alert)}
 .ctSeed{width:12em}
-.ctNotList{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.ctNotList li{display:grid;gap:2px}
 .modelLines{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .lowMemory{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 /* H8: clustering and maps */
