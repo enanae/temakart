@@ -1168,11 +1168,21 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 /* Design round 18: a question's answers in clusters while reading */
 .famWaiting{padding:12px 0;min-height:40vh}
 .famWaiting .meaningStatus{font-size:var(--t-body);margin:0 0 6px}
-.famClusterNote{margin:8px 0 4px}
+/* Design round 24: groups you finish, one open, the rest one line each. */
+.famProgress{margin:4px 0 0}
+.famDone{width:100%;height:6px;appearance:none;border:0;border-radius:3px;background:var(--line);overflow:hidden}
+.famDone::-webkit-progress-bar{background:var(--line);border-radius:3px}
+.famDone::-webkit-progress-value{background:var(--dblue);border-radius:3px}
+.famDone::-moz-progress-bar{background:var(--dblue);border-radius:3px}
+.famGroups{display:grid;gap:6px}
+.famGroupLine{display:block;width:100%;text-align:left;font:inherit;font-size:var(--t-body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-height:44px;cursor:pointer}
+.famGroupLine b{font-weight:600}
+.famTick{font-weight:700}
+.famGroups .famCluster{border:2px solid var(--ink);border-radius:var(--r);padding:10px 12px}
 .famCluster{border-top:2px solid var(--line);padding:10px 0 12px}
 .famCluster h4{margin:0 0 2px}
 .famCluster > .small{margin:0 0 4px}
-.famCluster > .btn{margin-top:8px}
+.famCluster > .nav{margin-top:10px}
 /* First-session study: the cell check is folded; the drawing and the preview say the same. */
 @media (max-width:600px){
   .stepOf{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* the row of steps at the bottom numbers the step */

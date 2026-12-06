@@ -18,7 +18,7 @@ import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
 import { memoWhen } from '../memoBlock.js';
-import { interviewsOf, orderInterviews, orderAnswers, clustersOf, ORDERS, MODES } from '../../core/familiarisation.js';
+import { interviewsOf, orderInterviews, orderAnswers, clustersOf, runsOf, ORDERS, MODES } from '../../core/familiarisation.js';
 import { typicalWordsOf } from '../../core/clusterWords.js';
 import { stopWordsOf } from '../../core/wordCounts.js';
 import { openHowItReadsNext } from './howItReads.js';
@@ -195,7 +195,7 @@ function renderByQuestion(body, ws) {
     <div class="famCols">
       <article class="box famInterview" aria-labelledby="famWho">
         <h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(name)}</h3>
-        ${waiting ? waitingHtml(ws) : clusters ? clustersHtml(ws, question, answers.get(question), clusters, once, item) : `<ol class="famAnswers">${list.map(item).join('')}</ol>`}
+        ${waiting ? waitingHtml(ws) : groupsHtml(ws, question, order, clusters ? clusterGroups(ws, answers.get(question), clusters, once) : runGroups(list), item)}
       </article>
       <section class="box famMemo" aria-labelledby="famMemoTitle">
         <h3 id="famMemoTitle">First ideas about this question</h3>
@@ -221,7 +221,7 @@ function renderByQuestion(body, ws) {
   $('#famBack', body).onclick = () => move(at - 1);
   $('#famNext', body).onclick = () => move(at + 1);
   wireChoices(body, ws);
-  wireClusters(body, ws);
+  wireGroups(body, ws, question, order);
   const text = $('#interviewMemo', body);
   text.oninput = () => { ws.questionDraft = { question, text: text.value }; $('#famMemoError', body).textContent = ''; };
   text.onkeydown = (event) => { if (event.key === 'Escape') { event.preventDefault(); $('#famWho', body).focus(); } };
@@ -247,43 +247,92 @@ function renderByQuestion(body, ws) {
 const waitingHtml = (ws) => `<div class="famWaiting">${ws.meaningStatus.slot()}
   <p class="small">The answers show here in clusters when it is done. To read them now, choose another order above.</p></div>`;
 
-// ---- clusters (design round 18) ----
-const SHOWN_FIRST = 2; // the most typical answers shown while a cluster is folded
+// ---- groups you finish (design round 24) ----
+// A question's answers come in groups: the clusters of similar answers
+// (design round 18), or runs of 20 in the chosen order. One group is open
+// with all its answers; the others are one line each, ticked when read.
+// "Next" finishes the open group and opens the next unread one. Where a
+// reader stopped is kept for when they come back.
 const TYPICAL_SHOWN = 5;
 
-// Clusters opened with "Show all", per question, for this visit.
-const opened = (ws) => (ws.famOpened ??= new Set());
-const clusterKey = (question, n) => `${question}\u0000${n}`;
+// The group opened by hand, per question and order, for this visit.
+const openedByHand = (ws) => (ws.famOpenGroup ??= new Map());
+const handKey = (question, order) => `${order}\u0000${question}`;
 
-function clustersHtml(ws, question, answers, clusters, once, item) {
-  const items = answers.map((a) => ({ text: ws.project.deid.shown(a.text, a.personId), personId: a.personId }));
-  const words = typicalWordsOf(items, clusters, { stopWords: stopWordsOf(ws.project.stopWordChanges), top: TYPICAL_SHOWN });
-  const folded = clusters.filter((_, n) => !opened(ws).has(clusterKey(question, n))).length;
-  return `<p data-help="Clusters">Clusters are made by the computer from the embedding model, for an overview before coding; they are not codes or themes. Most typical answers come first in each.</p>
-    <p class="small famClusterNote" id="famClusterNote">${plural(clusters.length, 'cluster')}, most typical answers first.${folded ? ` ${folded} of ${clusters.length} collapsed.` : ''}</p>
-    <div class="nav"><button class="btn small show" id="famHow" data-focus="famHow">How the computer reads</button></div>
-    ${clusters.map((cluster, n) => {
-      const all = cluster.indexes.map((i) => answers[i]);
-      const open = opened(ws).has(clusterKey(question, n));
-      const shown = once(open ? all : all.slice(0, SHOWN_FIRST));
-      const left = all.length - (open ? all.length : Math.min(SHOWN_FIRST, all.length));
-      return `<section class="famCluster" aria-labelledby="famCl${n}">
-        <h4 id="famCl${n}">Cluster ${n + 1} · ${plural(all.length, 'answer')}</h4>
-        ${words[n]?.length ? `<p class="small">Typical words: ${words[n].map((w) => esc(w.word ?? w)).join(', ')}</p>` : ''}
-        <ol class="famAnswers">${shown.map(item).join('')}</ol>
-        ${all.length > SHOWN_FIRST ? `<button class="btn small" data-fam-cluster="${n}" data-focus="famCluster${n}" aria-expanded="${open}">${open ? 'Show the most typical only' : `Show all ${all.length} (${left} more)`}</button>` : ''}
-      </section>`;
-    }).join('')}`;
+// Clusters as groups: [{ name, words, items, size }].
+function clusterGroups(ws, answers, clusters, once) {
+  const texts = answers.map((a) => ({ text: ws.project.deid.shown(a.text, a.personId), personId: a.personId }));
+  const words = typicalWordsOf(texts, clusters, { stopWords: stopWordsOf(ws.project.stopWordChanges), top: TYPICAL_SHOWN });
+  return clusters.map((cluster, n) => ({
+    name: `Cluster ${n + 1}`,
+    words: (words[n] ?? []).map((w) => w.word ?? w),
+    items: once(cluster.indexes.map((i) => answers[i])),
+    size: cluster.indexes.length,
+  }));
 }
 
-function wireClusters(body, ws) {
+// Runs of answers in the chosen order as groups. list: answers with the
+// same text already shown once.
+function runGroups(list) {
+  let first = 1;
+  return runsOf(list.length).map((run) => {
+    const items = run.indexes.map((i) => list[i]);
+    const size = items.reduce((sum, a) => sum + a.same.length, 0);
+    const group = { name: `Answers ${first}–${first + size - 1}`, words: [], items, size };
+    first += size;
+    return group;
+  });
+}
+
+// The group open now: the one opened by hand, else the first unread.
+function openGroup(ws, question, order, groups, done) {
+  const byHand = openedByHand(ws).get(handKey(question, order));
+  if (byHand !== undefined && byHand < groups.length) return byHand;
+  return groups.findIndex((_, n) => !done.has(n));
+}
+
+function groupsHtml(ws, question, order, groups, item) {
+  const clustered = order === ORDERS.SIMILAR;
+  const about = clustered ? `<p data-help="Clusters">Clusters are made by the computer from the embedding model, for an overview before coding; they are not codes or themes. Most typical answers come first in each.</p>
+    <div class="nav"><button class="btn small show" id="famHow" data-focus="famHow">How the computer reads</button></div>` : '';
+  if (groups.length < 2) return `${about}<ol class="famAnswers">${groups.flatMap((g) => g.items).map(item).join('')}</ol>`;
+  const done = ws.project.familiarisation.groupsReadIn(question, order);
+  const at = openGroup(ws, question, order, groups, done);
+  const total = groups.reduce((sum, g) => sum + g.size, 0);
+  const read = groups.reduce((sum, g, n) => sum + (done.has(n) ? g.size : 0), 0);
+  const kind = clustered ? 'cluster' : 'group';
+  const nextUnread = groups.some((_, n) => n !== at && !done.has(n));
+  const progress = `<p class="famProgress"><b>${done.size} of ${plural(groups.length, kind)} read</b> · ${read} of ${plural(total, 'answer')}</p>
+    <progress class="famDone" max="${total}" value="${read}" aria-label="Answers read">${read} of ${total}</progress>`;
+  const line = (g, n) => `<button class="famGroupLine" data-fam-group="${n}" data-focus="famGroup${n}" aria-expanded="false">${done.has(n) ? '<span class="famTick" aria-label="read">✓</span> ' : ''}<b>${esc(g.name)}</b>${clustered ? ` · ${plural(g.size, 'answer')}` : ''}${g.words.length ? ` · ${g.words.slice(0, 3).map(esc).join(', ')}` : ''}</button>`;
+  const open = (g, n) => `<section class="famCluster" aria-labelledby="famCl${n}">
+      <h4 id="famCl${n}" tabindex="-1" data-focus="famGroup${n}">${esc(g.name)}${clustered ? ` · ${plural(g.size, 'answer')}` : ''}</h4>
+      ${g.words.length ? `<p class="small">Typical words: ${g.words.map(esc).join(', ')}</p>` : ''}
+      <ol class="famAnswers">${g.items.map(item).join('')}</ol>
+      <div class="nav"><button class="btn go" id="famGroupDone" data-group="${n}" data-focus="famGroupDone">${nextUnread ? (clustered ? 'Next cluster' : 'Next answers') : 'Mark as read'}</button></div>
+    </section>`;
+  return `${about}${progress}<div class="famGroups">${groups.map((g, n) => (n === at ? open(g, n) : line(g, n))).join('')}</div>`;
+}
+
+function wireGroups(body, ws, question, order) {
   $('#famHow', body)?.addEventListener('click', () => { openHowItReadsNext(); ws.showTab('home', 'howReads'); });
-  for (const button of body.querySelectorAll('[data-fam-cluster]')) {
+  for (const button of body.querySelectorAll('[data-fam-group]')) {
     button.onclick = () => {
-      const key = clusterKey(ws.project.familiarisation.question, Number(button.dataset.famCluster));
-      if (opened(ws).has(key)) opened(ws).delete(key); else opened(ws).add(key);
-      ws.focusNext(button.dataset.focus);
+      const n = Number(button.dataset.famGroup);
+      openedByHand(ws).set(handKey(question, order), n);
+      ws.focusNext(`famGroup${n}`);
       ws.changed();
     };
   }
+  const finish = $('#famGroupDone', body);
+  if (!finish) return;
+  finish.onclick = () => {
+    const fam = ws.project.familiarisation;
+    fam.finishGroup(question, order, Number(finish.dataset.group));
+    openedByHand(ws).delete(handKey(question, order));
+    ws.changed();
+    const heading = $('.famCluster h4', body);
+    if (heading) { heading.focus(); heading.scrollIntoView({ block: 'start' }); ws.say(`${heading.textContent}.`); }
+    else ws.say('Every group of this question read.');
+  };
 }
