@@ -380,7 +380,7 @@ async function startReading(file, session) {
     const back = () => {
       choosingMethod = false;
       mountWorkspace();
-      $('#projectMenu')?.focus();
+      $('#routeToggle')?.focus();
     };
     renderMethodScreen(screen, {
       current: project.method && { ...project.method, help: project.help },
@@ -426,7 +426,7 @@ async function startReading(file, session) {
       onBack: () => {
         choosingMethod = false;
         mountWorkspace();
-        $('#projectMenu')?.focus();
+        $('#routeToggle')?.focus();
       },
     });
   }

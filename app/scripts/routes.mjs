@@ -278,12 +278,10 @@ async function overviewAndMemos(page, run) {
   if (!listed) run.problems.push('the Project overview lists no steps');
   else run.seen.add('steps on the Project overview');
   await measure(page, run, 'Project overview');
-  // On a phone the Project buttons are a list on the overview (iPhone review): no Project button there.
-  if (!(await onScreen(page, 'Method').count())) await press(page, run, 'Project');
+  // The project's buttons are a group on the overview (design round 24).
   await press(page, run, 'Method');
   await sleep(600);
   await measure(page, run, 'Method panel');
-  if (!(await onScreen(page, 'Memos').count())) await press(page, run, 'Project');
   await press(page, run, 'Memos');
   await sleep(600);
   if (await page.locator('.offRoute').count()) run.seen.add('Memos page');

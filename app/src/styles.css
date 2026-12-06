@@ -550,6 +550,9 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .yesNo{display:flex;gap:8px;flex-wrap:wrap}
 .empty{border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:10px;justify-items:start;max-width:640px}
 .empty p{margin:0}
+/* Design round 24: what a step needs, what you have, and the step that makes it. */
+.readyLine{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-width:760px}
+.readyLine p{margin:0;flex:1 1 280px}
 
 /* read: codes from coding first */
 .codesHere{margin:0}
@@ -856,14 +859,11 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 /* Round 5, S5: Method, Memos, Audit trail and Load another file fold behind
    one Project button. Wide screens: in the top bar, its box lies over the
    page. Phones: in the step header, the row opens under it (Q20, Q21). */
-.topProject{display:flex;align-items:center;margin-right:auto;position:relative}
-.topProject:empty{display:none}
-.projectBox{display:contents}
-.projectButtons{display:none}
-.topProject .projectButtons.open{display:flex;flex-direction:column;align-items:stretch;gap:8px;position:absolute;top:calc(100% + 8px);left:0;z-index:20;width:max-content;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
-.workInfo .projectButtons.open{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
-.stepMoves .projectBox{display:inline-block;position:relative}
-.stepMoves .projectButtons.open{display:flex;flex-direction:column;align-items:stretch;gap:8px;position:absolute;top:calc(100% + 8px);right:0;z-index:20;width:max-content;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+/* Design round 24: the project's buttons are a group on the Project
+   overview only, at every size; Overview is the one way there. */
+.projectBox{display:none}
+.work.atHome .stepMoves .projectBox{display:block}
+.work.atHome .projectButtons{display:flex;flex-wrap:wrap;gap:8px}
 /* Round 5, S2: names and definitions, one category under the other */
 .defineList{display:grid;gap:12px;max-width:760px}
 .defineRow{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px}
@@ -1067,7 +1067,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .useCoding .field{flex:1 1 14em}
 
 /* Round 6 (T6): one filled main button per screen. Where the work has its
-   own main move (Random order in coding), Next step is drawn in outline. */
+   own main move (Next answer in coding), Next step is drawn in outline. */
 .btn.go.second{background:var(--paper);color:var(--ink);border-color:var(--ink)}
 .btn.make.on,.btn.make[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
 /* Round 6 (T4): a heading takes focus so screen readers start there; it is
@@ -1081,12 +1081,13 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 /* Project overview (design round 9, direction B): the page a kept project
    opens on. The step's own header and the loop give way to the page's
    heading; Continue goes back to the step, and the route with it. */
-.work:is(.atHome,.offRoute) #stepHead{display:none}
+.work.offRoute #stepHead{display:none}
+/* The overview keeps the step header with only the project's buttons. */
+.work.atHome #stepHead > :not(.stepMoves),.work.atHome .stepMoves > :not(.projectBox){display:none}
 @media (max-width:600px){
-  /* On a phone the Project button lives in the step header, so the header
-     stays on the overview and the Memos page with only that button. */
-  .work:is(.atHome,.offRoute) #stepHead{display:flex;justify-content:flex-end}
-  .work:is(.atHome,.offRoute) #stepHead > :not(.stepMoves),.work:is(.atHome,.offRoute) .stepMoves > :not(.projectBox){display:none}
+  /* On a phone the Memos page keeps the header for Overview, in the bar. */
+  .work.offRoute #stepHead{display:flex;justify-content:flex-end}
+  .work.offRoute #stepHead > :not(.stepMoves),.work.offRoute .stepMoves > :not(.projectBox){display:none}
 }
 /* Design round 13 (5A): the steps, with how far each is, head the overview. */
 .homeRouteList{margin:0;padding:0;list-style:none;display:grid;gap:6px}
@@ -1267,7 +1268,6 @@ html{-webkit-tap-highlight-color:transparent}
   .work.atHome #nextStep{display:none}
   .work.atHome .stepMoves{position:static;display:block;padding:0;border:0;background:none}
   .work.atHome .stepMoves .projectBox{display:block}
-  .work.atHome #projectMenu{display:none}
   .work.atHome .projectButtons,.homeRouteList{display:grid;gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--paper)}
   .work.atHome .projectButtons{margin:0 0 16px}
   .work.atHome .projectButtons .btn,.homeRouteList .btn{width:100%;max-width:none;min-height:44px;justify-content:flex-start;text-align:left;border:0;border-radius:0;background:var(--paper);color:var(--ink);padding:0 16px}

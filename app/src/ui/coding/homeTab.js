@@ -77,8 +77,7 @@ function lastTimeHtml(ws) {
   const length = session?.minutes >= 5 ? `, for about ${plural(session.minutes, 'minute')}` : '';
   const last = session ? ` Last session ${esc(memoWhen(session.start))}${length}.${doneHtml(session)}` : '';
   return `<section class="homeWhere" aria-label="Where you stopped"><p>You were at <b>${esc(where)}</b>.${last}</p>
-    <div class="nav"><button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Continue at ${esc(step.number ? `step ${step.number}` : step.label)}</button>
-    ${session ? '<button class="btn small show" id="homeTrail" data-focus="homeTrail">Audit trail</button>' : ''}</div></section>`;
+    <div class="nav"><button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Continue at ${esc(step.number ? `step ${step.number}` : step.label)}</button></div></section>`;
 }
 
 // What the session did, in one sentence, or nothing when it coded nothing.
@@ -177,7 +176,6 @@ export function renderHomeTab(body, ws) {
   </div>`;
   $('#homeCarryOn', body)?.addEventListener('click', () => ws.routeNav.open(ws.workStep ?? ws.routeNav.current, ws));
   for (const button of $$('[data-home-step]', body)) button.onclick = () => ws.routeNav.open(Number(button.dataset.homeStep), ws);
-  $('#homeTrail', body)?.addEventListener('click', () => ws.projectBar.open('history'));
   $('#homeMemosAll', body)?.addEventListener('click', () => ws.showTab('memos', 'memoText'));
   fillHelp($('#homeHelp', body), $('#homeHelpBtn', body), body);
   wireGridKeys(body);

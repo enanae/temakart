@@ -1,50 +1,31 @@
-// The part of the working screen's top bar that belongs to the project, in
+// The part of the working screen that belongs to the project, in
 // both screens: the Method panel, memos, and the project history as a
 // plain list. How the computer helps is changed on the method screen.
-import { $, $$, esc } from './dom.js';
+import { $, esc } from './dom.js';
 import { methodPanelHtml, wireMethodPanel } from './methodPanel.js';
 
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 // The four project buttons (Method, Memos, Audit trail, Load another file)
-// fold behind one Project button at every size (round 5, S5). On a laptop
-// or an iPad the Project button sits in the app's top bar, next to the
-// logo, since it belongs to the project and not to the step, and its box
-// lies over the page so nothing moves. On a phone the top bar is too
-// narrow, so it sits in the step header, beside Overview (round 4, Q20
-// and Q21; design round 13 took away its own row there).
+// are a group on the Project overview, at every size. Design round 24: a
+// Project button beside Overview read as the same thing to readers new to
+// the app, so there is one name in one place, Overview (the phone got
+// this first, in the iPhone review).
 export function projectButtonsHtml() {
-  return `<span class="projectBox" id="projectBox"><button class="btn small show projectMenu" id="projectMenu" data-focus="projectMenu" aria-expanded="false" aria-controls="projectButtons">Project</button>
-    <span class="projectButtons" id="projectButtons">
+  return `<span class="projectBox" id="projectBox">
+    <span class="projectButtons" id="projectButtons" role="group" aria-label="Project">
     <button class="btn small show" id="methodButton" data-focus="methodButton" aria-expanded="false" aria-controls="projectMethod">Method</button>
     <button class="btn small show" id="memosToggle" data-focus="memosToggle">Memos</button>
     <button class="btn small show" id="historyToggle" data-focus="historyToggle" aria-expanded="false" aria-controls="projectHistory">Audit trail</button>
     <button class="btn small back" id="newFile" data-focus="newFile">Load another file</button></span></span>`;
 }
 
-const WIDE = '(min-width:601px)';
-
-// Puts the project buttons in the top bar on wide screens and in the step
-// header on phones, and takes them away when the work screen goes.
+// Puts the project buttons in the step header, which the Project overview
+// shows with only them (styles.css: .work.atHome).
 export function placeProjectBox(section) {
   const box = $('#projectBox', section);
-  const slot = $('#topProject');
-  if (!box || !slot) return;
-  const home = $('#stepHead .stepMoves', section) ?? box.parentElement;
-  const wide = window.matchMedia(WIDE);
-  const put = () => {
-    if (wide.matches) slot.replaceChildren(box);
-    else home.append(box);
-  };
-  put();
-  wide.addEventListener('change', put);
-  const gone = new MutationObserver(() => {
-    if (section.isConnected) return;
-    box.remove();
-    wide.removeEventListener('change', put);
-    gone.disconnect();
-  });
-  gone.observe(section.parentElement ?? document.body, { childList: true });
+  const home = $('#stepHead .stepMoves', section);
+  if (box && home) home.append(box);
 }
 
 // Goes right under the bar: the one-time method note, then the panels.
@@ -79,7 +60,6 @@ export { renderMemosStep, renderMemosPage } from './memosStep.js';
 // kindId, focusKey) }. choose opens the method screen; the other two change
 // the route, so the workspace is drawn again and opens this panel anew.
 export function wireProjectBar(container, { project, method, onChange = () => {}, openMemos = () => {} }) {
-  // The buttons may sit in the top bar (see placeProjectBox), the panels in the screen.
   const find = (selector) => $(selector, container) ?? $(selector);
   const historyBox = $('#projectHistory', container);
   const historyButton = find('#historyToggle');
@@ -111,30 +91,9 @@ export function wireProjectBar(container, { project, method, onChange = () => {}
       project.notNowMethod();
       onChange();
       note.remove();
-      find('#projectMenu').focus();
+      find('#routeToggle')?.focus();
     };
   }
-
-  const menu = find('#projectMenu');
-  const menuButtons = find('#projectButtons');
-  const showMenu = (open) => {
-    menuButtons.classList.toggle('open', open);
-    menu.setAttribute('aria-expanded', String(open));
-  };
-  menu.onclick = () => {
-    const open = !menuButtons.classList.contains('open');
-    showMenu(open);
-    if (open) methodButton.focus();
-  };
-  // A press anywhere else closes the box, as a menu does.
-  const outside = (event) => {
-    if (!menuButtons.classList.contains('open') || menu.contains(event.target) || menuButtons.contains(event.target)) return;
-    if (!menu.isConnected) { document.removeEventListener('pointerdown', outside); return; }
-    showMenu(false);
-  };
-  document.addEventListener('pointerdown', outside);
-  // A choice in the box closes it; the panel it opens takes over.
-  menuButtons.addEventListener('click', (event) => { if (event.target.closest('button')) showMenu(false); });
 
   const showHistory = () => { historyBox.innerHTML = historyHtml(project); };
   historyButton.onclick = () => {
@@ -154,17 +113,12 @@ export function wireProjectBar(container, { project, method, onChange = () => {}
     methodButton.setAttribute('aria-expanded', 'false');
     historyBox.hidden = true;
     historyButton.setAttribute('aria-expanded', 'false');
-    // The button that opened a panel is folded away again, so focus goes to Project.
-    if (focus && opener) menu.focus();
+    if (focus && opener) opener.focus();
     return opener !== null;
   };
   const onEscape = (event) => {
     if (event.key !== 'Escape') return;
-    if (menuButtons.classList.contains('open')) {
-      showMenu(false);
-      menu.focus();
-      event.stopPropagation();
-    } else if (close({ focus: true })) event.stopPropagation();
+    if (close({ focus: true })) event.stopPropagation();
   };
   container.addEventListener('keydown', onEscape, true);
   find('#projectBox')?.addEventListener('keydown', (event) => { if (!container.contains(event.target)) onEscape(event); }, true);

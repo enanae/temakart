@@ -365,7 +365,7 @@ export function renderReadCodeTab(body, ws) {
     <div class="answer">
       <div class="nav moveBar">
         <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly"> Back</span> ${key('K')}</button>
-        <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="A random order, the same on every visit">Random order ${key('J')}</button>
+        <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${key('J')}</button>
         <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Most different ${key('D')}</button>
       </div>
       ${inList ? '' : questionScope(ws)}

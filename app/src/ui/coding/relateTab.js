@@ -10,6 +10,8 @@ import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
 import { relationWords, hasCoreCategory } from '../../core/relations.js';
 import { subjectsOf } from '../../core/memos.js';
+import { groupWords } from '../../core/methods.js';
+import { readyLineHtml, wireReadyLine } from './readyLine.js';
 
 const SHOWN = 3;
 
@@ -41,12 +43,39 @@ export function renderRelateTab(body, ws) {
   const things = thingsOf(project);
   body.innerHTML = `<div class="relateStep">
     <h2 class="toolHead">${gt ? 'Theoretical coding' : 'Connect codes'}</h2>
+    ${gt ? readyHtml(ws) : ''}
     ${things.length < 2 ? '<p>You need at least two categories or codes to compare. Code some answers and group codes into categories first.</p>' : `
     <section class="box" aria-labelledby="compareTitle">${compareHtml(ws, things)}</section>
     <section class="box" aria-labelledby="relationsTitle">${relationsHtml(ws, gt)}</section>
     ${gt ? `<section class="box" aria-labelledby="sortTitle">${sortHtml(ws)}</section>` : ''}`}
   </div>`;
   wire(body, ws);
+  wireReadyLine(body, ws);
+}
+
+// Design round 24: theoretical coding relates categories; with fewer than
+// two, it says so and offers the step that makes them. Codes stand in.
+function readyHtml(ws) {
+  const { project } = ws;
+  const g = groupWords(project.method);
+  const have = project.categories.categories.length;
+  if (have >= 2) return '';
+  const codes = project.codes.names().length;
+  const yours = have ? `You have one ${g.one}` : `You have no ${g.many} yet`;
+  return readyLineHtml(ws, `Theoretical coding relates ${g.many}. ${yours}${codes >= 2 ? '; until you have two, your codes can stand in' : ''}.`);
+}
+
+// Design round 24: the step opens on the work, with the two largest
+// categories (or codes, with fewer than two categories) chosen, counted
+// in students; the person changes either. By size, not by meaning.
+export function startingPair(ws, things) {
+  const kind = things.filter((t) => t.kind === 'category').length >= 2 ? 'category' : 'code';
+  const students = (thing) => new Set([...answersOf(ws.project, thing)].map((id) => ws.studentOf(id))).size;
+  const [a, b] = things.filter((t) => t.kind === kind)
+    .map((t) => ({ thing: { kind: t.kind, ref: t.ref }, n: students(t) }))
+    .sort((x, y) => y.n - x.n)
+    .map((x) => x.thing);
+  return { a: a ?? null, b: b ?? null };
 }
 
 // Every category, then every code: [{ kind, ref, label }].
@@ -69,7 +98,7 @@ function pickHtml(id, label, things, chosen) {
 
 function compareHtml(ws, things) {
   const { project } = ws;
-  ws.relatePick ??= { a: null, b: null };
+  ws.relatePick ??= startingPair(ws, things);
   const { a, b } = ws.relatePick;
   const picks = `<div class="relatePicks">${pickHtml('relateA', 'A', things, a)}
     <button class="btn small" id="relateSwap" data-focus="relateSwap"${a && b ? '' : ' disabled'}>Swap A and B</button>
@@ -99,8 +128,9 @@ function compareHtml(ws, things) {
       ${items ? `<ul class="relateList">${items}</ul>` : ''}
       ${!all && ids.length > SHOWN ? `<button class="btn small" data-show-all="${key}" data-focus="showAll-${key}">Show all ${ids.length}</button>` : ''}</div>`;
   }).join('');
-  return `${head}<p class="small">A is ${esc(nameOf(project, a))}. B is ${esc(nameOf(project, b))}.</p><div class="relateColumns">${columns}</div>
-    ${relateFormHtml(ws, a, b)}`;
+  // How they relate comes first: it is what the step makes; the answers
+  // below are the evidence for it.
+  return `${head}${relateFormHtml(ws, a, b)}<p class="small">A is ${esc(nameOf(project, a))}. B is ${esc(nameOf(project, b))}.</p><div class="relateColumns">${columns}</div>`;
 }
 
 function relateFormHtml(ws, a, b) {
