@@ -18,6 +18,7 @@ import { openHowItReadsNext } from './howItReads.js';
 import { mapOn, wireViewSwitch, renderReadingMap } from '../../map/readingMap.js';
 import { answerSource } from '../../map/mapSources.js';
 import { closestSentence, sentenceRanges } from '../../core/closestSentence.js';
+import { drawNearMap } from '../localMap.js';
 import { quoteText } from '../../core/quotes.js';
 import { isWholeSentences, partsDecorator, partsOf, placeWords, selectSentences, sentencesCovering, sentencesOf } from './parts.js';
 import { openCodeForm } from '../selectionBar.js';
@@ -203,14 +204,42 @@ function similarBox(ws) {
       <div class="nav"><button class="btn small show" id="openHere" data-focus="openHere">Show for this answer</button><button class="btn small show" id="openForGood" data-focus="openForGood">Show from now on</button></div></div>`;
   }
   const here = ws.answer(ws.current).text;
-  const cards = list.map(([j, similarity], k) => `<button class="card plain" data-go="${j}" data-focus="similar-${k}">
-      <span class="t clip">${nearHtml(ws, ws.answer(j), here)}</span><small>${closenessLabel(similarity)} · ${esc(ws.studentName(j))}</small></button>`).join('');
+  const give = codeToGive(ws);
+  const cards = list.map(([j, similarity], k) => `<div class="nearCard" data-arrow-item><button class="card plain" data-go="${j}" data-focus="similar-${k}">
+      <span class="t clip">${nearHtml(ws, ws.answer(j), here)}</span><small><span class="nearNo" aria-hidden="true">${k + 1}</span>${closenessLabel(similarity)} · ${esc(ws.studentName(j))}</small></button>${giveHtml(ws, give, j, k)}</div>`).join('');
   const seal = ws.project.similarOpen
     ? '<button class="btn small show" id="sealAgain" data-focus="sealAgain">Hide again</button>'
     : '<span class="small">Hidden again when you move on.</span>';
   const why = '<button class="btn small show" id="whyThese" data-focus="whyThese">Why these?</button>';
   return `<div class="similarOpen"><div class="sideHead"><h2>Similar answers</h2>${why}${seal}</div>
-    <div class="cards"><p class="small nearNote">${list.some(([j]) => hasSentences(ws.answer(j).text)) ? 'In longer ones, the sentence with most words in common with this answer is underlined. ' : ''}Press one to open it.</p>${cards}</div></div>`;
+    <div class="nearTop"><p class="small nearNote">${list.some(([j]) => hasSentences(ws.answer(j).text)) ? 'Underlined: the sentence with most words in common. ' : ''}Press one to open it${give ? `, or give it “${esc(give)}”` : ''}. Closer to the middle of the picture is more similar.</p><div class="nearMap" id="nearMap"></div></div>
+    <div class="cards" data-arrows role="group" aria-label="Similar answers">${cards}</div></div>`;
+}
+
+// Shape check (6 Dec 2026), "make a theme of answers I have confirmed":
+// the code given last to this answer can be given to a similar answer in
+// place, without opening it.
+function codeToGive(ws) {
+  const codes = ws.project.codes.codesOf(ws.answer(ws.current).id);
+  return codes.length ? codes[codes.length - 1] : null;
+}
+
+function giveHtml(ws, code, j, k) {
+  if (!code) return '';
+  const has = ws.project.codes.hasCode(ws.answer(j).id, code);
+  return `<button class="btn small give" data-give="${j}" data-focus="give-${k}"${has ? ' disabled' : ''}>${has ? `Has “${esc(code)}”` : `Give “${esc(code)}”`}</button>`;
+}
+
+// The small map beside the similar answers: this answer in the middle,
+// each similar answer numbered as in the list, as far out as it differs.
+function drawNear(body, ws) {
+  const box = $('#nearMap', body);
+  if (!box) return;
+  drawNearMap(box, {
+    centre: ws.vectors[ws.current],
+    near: ws.similarTo(ws.current).map(([j]) => ({ i: j, vector: ws.vectors[j] })),
+    onPick: (j) => ws.go(j),
+  });
 }
 
 export function renderReadCodeTab(body, ws) {
@@ -396,6 +425,8 @@ function wire(body, ws) {
   wirePartLinks(body);
   wireParts(body, ws);
   for (const card of $$('[data-go]', body)) card.onclick = () => ws.go(Number(card.dataset.go));
+  for (const b of $$('[data-give]', body)) b.onclick = () => ws.giveCode(Number(b.dataset.give), codeToGive(ws), b.dataset.focus.replace('give-', 'similar-'));
+  drawNear(body, ws);
   for (const tab of $$('[data-page]', body)) tab.onclick = () => ws.go(Number(tab.dataset.page));
   showNearSentences(body);
   $('#toChallenge', body)?.addEventListener('click', () => ws.showTab('challenge', 'challengeCode'));

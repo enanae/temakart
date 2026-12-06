@@ -25,6 +25,7 @@ import { renderTableScreen } from './ui/tableScreen.js';
 import { Workspace } from './ui/workspace.js';
 import { CodingWorkspace } from './ui/coding/codingWorkspace.js';
 import { renderMethodScreen, methodLabel } from './ui/methodScreen.js';
+import { dataShape } from './core/dataShape.js';
 import { renderComputerTools } from './ui/computerTools/screen.js';
 import { noteModel } from './core/computerTools.js';
 import { mountVersion } from './ui/version.js';
@@ -187,6 +188,8 @@ function read(file) {
   atTop();
   renderMethodScreen(screen, {
     codesBrought: codesBrought(session.project),
+    shape: dataShape(file.answers),
+    nameOf: (question) => file.questionTexts?.get?.(question) || `${file.questionPrefix ?? 'Question '}${question}`,
     onChoose: (method, preconceptions) => {
       session.project.chooseMethod(method, preconceptions);
       saveSession(file.sessionKey, { ...session, about: { fileName: file.fileName, savedAt: Date.now() } });

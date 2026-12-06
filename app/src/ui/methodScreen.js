@@ -5,6 +5,7 @@
 // leaves out at the start. Nothing is picked in advance.
 import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
+import { BANDS, SHORT_WORDS } from '../core/dataShape.js';
 import { renderNotSureScreen } from './notSureScreen.js';
 import { HELP_NAMES } from '../core/project.js';
 import {
@@ -188,12 +189,32 @@ function chosenLabel({ method, kind, tools }) {
 // from when the method is changed later; null the first time.
 // start: { method, kind, help, note } picked by "I'm not sure".
 // onChoose({ id, kind, called, help, label }, preconceptions)
+// Shape check (6 Dec 2026): the data comes before the method. A short
+// overview of the answers, counts only, on top of the first choice.
+// shape: dataShape(answers); nameOf(question): the question as shown.
+function shapeHtml(shape, nameOf) {
+  if (!shape?.answers) return '';
+  const most = Math.max(...shape.bands);
+  const bars = BANDS.map(([label], k) => `<li><span class="small">${esc(label)}: ${shape.bands[k]}</span><span class="shapeBar" style="width:${Math.round((shape.bands[k] / most) * 100)}%"></span></li>`).join('');
+  const per = shape.questions.length > 1 && shape.questions.length <= 8
+    ? `<ul class="shapeQuestions small">${shape.questions.map((q) => `<li><b>${esc(nameOf(q.question))}</b>: ${plural(q.answers, 'answer')}, median ${plural(q.medianWords, 'word')}</li>`).join('')}</ul>`
+    : '';
+  const extra = [shape.short && `${shape.short} of ${SHORT_WORDS} words or fewer`, shape.lists && `${plural(shape.lists, 'list')}`].filter(Boolean).join(', ');
+  return `<section class="dataShape" aria-labelledby="shapeTitle">
+    <h2 id="shapeTitle">Your data</h2>
+    <p>${plural(shape.answers, 'answer')} from ${plural(shape.students, 'student')}${shape.questions.length > 1 ? ` to ${plural(shape.questions.length, 'question')}` : ''}. Half the answers have ${plural(shape.medianWords, 'word')} or fewer${extra ? ` (${extra})` : ''}.</p>
+    <ul class="shapeBands" aria-label="Answers by length">${bars}</ul>
+    ${per}
+  </section>`;
+}
+
 export function renderMethodScreen(container, options) {
-  const { codesBrought = 0, current = null, start: startAt = null, preconceptions = '', onChoose, onCancel = null, resets = [] } = options;
+  const { codesBrought = 0, current = null, start: startAt = null, preconceptions = '', onChoose, onCancel = null, resets = [], shape = null, nameOf = (q) => q } = options;
   let state = firstState(current, startAt);
   const picked = state.method;
 
   container.innerHTML = `<section class="methodChoice">
+    ${current ? '' : shapeHtml(shape, nameOf)}
     <h1 tabindex="-1">Which method are you using?</h1>
     <p class="lede">This decides which steps you see and what they are called. You can change it later from the Method button, and nothing you have coded is lost.</p>
     <div class="mthCols">

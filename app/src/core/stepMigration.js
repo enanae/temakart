@@ -19,6 +19,10 @@
 // - Routes version 5 (design round 5): Glaser's Selective coding step has
 //   its own tool, so Group codes into categories comes in as a step of
 //   its own just before it, where the board used to open.
+// - Routes version 7 (shape check, 6 Dec): "Similar answers while
+//   reading" is no longer a step where the coding screen already shows
+//   similar answers. A project on that step moves to the reading step
+//   before it, which shows the same answers.
 import { routeOf } from './route.js';
 
 export const ROUND_5_ROUTES_LIVE = Date.UTC(2026, 11, 6, 0, 35, 41);
@@ -93,6 +97,12 @@ const useOf = (tools, index) => tools.slice(0, index).filter((tool) => tool === 
 // A tool that left the route moves the place to the next step that is
 // still there, so no work is skipped.
 export function matchingStep(before, now, index) {
+  // A similar step that left the route (version 7) goes back to the
+  // reading step before it, whose screen shows the same similar answers.
+  if (before[index] === 'similar' && !now.includes('similar')) {
+    const reading = before.slice(0, index).lastIndexOf('readCode');
+    if (reading >= 0) return matchingStep(before, now, reading);
+  }
   for (let i = index; i < before.length; i += 1) {
     const at = now.reduce((found, tool, j) => (tool === before[i] ? [...found, j] : found), []);
     if (at.length) return at[Math.min(useOf(before, i), at.length - 1)];
@@ -112,6 +122,12 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
+  // Version 7, the newest: the route with the similar step, from routeOf.
+  const before7 = routeOf(project, { withSimilarStep: true }).map((step) => step.tool);
+  if (before7.join() !== now.join()) {
+    if (!(routesVersion >= 7)) worked.unshift(before7);
+    later = before7;
+  }
   for (const [version, table] of [[6, ROUTES_BEFORE_VERSION_6], [5, ROUTES_BEFORE_VERSION_5], [4, ROUTES_BEFORE_VERSION_4], [3, ROUTES_BEFORE_VERSION_3]]) {
     const before = table[key]?.(later);
     if (!before) continue;
