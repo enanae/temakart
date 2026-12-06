@@ -93,7 +93,7 @@ function themeHeading(ws, theme) {
   return `<div class="themeHead">
       <h2><span class="swatch" style="${themeStyle(theme)}"></span>${esc(theme.name)}</h2>
       <div class="nav">
-        <button class="btn small show" id="rename" data-focus="rename">Rename</button>
+        <button class="btn small" id="rename" data-focus="rename">Rename</button>
         <button class="btn small away" id="delete" data-focus="delete">Delete</button>
       </div>
     </div>`;

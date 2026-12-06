@@ -274,9 +274,9 @@ function similarSide(ws) {
   return `<div class="side" id="side">${compareSwitch(ws)}
       <div class="sideHead">
         <h2>Most similar answers</h2>
-        <label class="toggle"><input type="checkbox" id="otherQuestions" data-focus="otherQuestions" ${ws.settings.otherQuestionsOnly ? 'checked' : ''}> Only answers to other questions</label>
+        <label class="toggle"><input type="checkbox" switch id="otherQuestions" data-focus="otherQuestions" ${ws.settings.otherQuestionsOnly ? 'checked' : ''}> Only answers to other questions</label>
       </div>
-      <label class="toggle"><input type="checkbox" id="showSpace" data-focus="showSpace" ${ws.settings.showSpace ? 'checked' : ''}> Show as a map</label>
+      <label class="toggle"><input type="checkbox" switch id="showSpace" data-focus="showSpace" ${ws.settings.showSpace ? 'checked' : ''}> Show as a map</label>
       <div class="localMap" id="localMap" ${ws.settings.showSpace ? '' : 'hidden'}></div>
       <p class="why">${ws.settings.showSpace ? 'In the picture, nearer the middle means more similar. ' : ''}Here each paragraph is compared on its own. Underlined words are words both answers use. All similar answers come from other people.</p>
       <div class="howClose"><button class="btn small show" id="whyThese" data-focus="whyThese">Why these?</button></div>

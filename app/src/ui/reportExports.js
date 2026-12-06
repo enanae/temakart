@@ -225,7 +225,7 @@ export function exportsHtml(ws, context) {
 
 // Embeddings go in only when asked for, with what they are and why to
 // take care with them.
-const vectorsHtml = (ws, dims) => `<div class="vectorChoice"><label class="toggle"><input type="checkbox" id="withVectors" data-focus="withVectors"${ws.reportVectors ? ' checked' : ''} aria-describedby="vectorsHelp"> Include the embeddings</label>
+const vectorsHtml = (ws, dims) => `<div class="vectorChoice"><label class="toggle"><input type="checkbox" switch id="withVectors" data-focus="withVectors"${ws.reportVectors ? ' checked' : ''} aria-describedby="vectorsHelp"> Include the embeddings</label>
   <p class="small" id="vectorsHelp">Text can partly be rebuilt from embeddings: keep this file as safe as the answers.</p>
   <p data-help="Exports">The embedding of each answer is ${dims} numbers per answer, made from its words. Studies show text can partly be rebuilt from such numbers, so keep this file as safe as the answers themselves.</p></div>`;
 

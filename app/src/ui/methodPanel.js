@@ -5,29 +5,29 @@
 // audit trail with that reason. Switching a tool off never deletes what was
 // made with it.
 import { $, $$, esc } from './dom.js';
-import { HELP_NAMES } from '../core/project.js';
 import { METHODS } from '../core/methods.js';
-import { toolSwitches } from '../core/route.js';
+import { toolSwitches, routeOf, SWITCH_GROUPS } from '../core/route.js';
 import { methodLabel } from './methodScreen.js';
+import { titleWithHelpHtml, fillHelp } from './help.js';
 
-// Tools that keep students from being identified, in their own section
-// of the panel (epic B4).
-const DATA_PROTECTION = ['deidentify'];
-
-function switchHtml({ id, name, note, on, where, reason }) {
-  const place = where ? `<span class="small where">${esc(where)}</span>` : '';
-  const why = reason ? `<span class="small why">${on ? 'The method’s authors leave this out' : 'Left out at the start'}: ${esc(reason)}</span>` : '';
-  return `<li><button class="toolSwitch" role="switch" aria-checked="${on}" data-tool-switch="${id}" data-focus="switch-${id}" aria-describedby="note-${id}">
-      <span class="track" aria-hidden="true"><span class="knob"></span></span><b>${esc(name)}</b></button>
-    <span class="small" id="note-${id}">${esc(note ?? '')}</span>${place}${why}</li>`;
+// Design round 23 (who decides what, 6 Dec 2026): the method decides what
+// it can, so the panel holds only the tools a person may add or take away,
+// in three groups, one line each. Tools that are always there have no
+// switch (NO_SWITCH); "Show words to check while reading" lives in the
+// De-identify step. What each tool does is in Help, as on every screen.
+function whereShort(where) {
+  if (!where) return '';
+  const step = /^Step (\d+), /.exec(where);
+  if (step) return `your step ${step[1]}`;
+  const inside = /^Inside (.+)/.exec(where);
+  if (inside) return `inside ${inside[1]}`;
+  return where.charAt(0).toLowerCase() + where.slice(1);
 }
 
-// Epic B2: marks on words not yet decided, while reading. Off by default,
-// so reading is not cluttered with marks.
-function marksSwitchHtml(on) {
-  return `<li><button class="toolSwitch" role="switch" aria-checked="${on}" id="deidMarks" data-focus="switch-deidMarks" aria-describedby="note-deidMarks">
-      <span class="track" aria-hidden="true"><span class="knob"></span></span><b>Show words to check while reading</b></button>
-    <span class="small" id="note-deidMarks">A dotted line under words found in De-identify that you have not decided on yet. Select any words in an answer to replace them with a placeholder.</span></li>`;
+function switchHtml({ id, name, on, where }) {
+  const place = on && where ? ` <span class="small where">· ${esc(whereShort(where))}</span>` : '';
+  return `<li><button class="toolSwitch" role="switch" aria-checked="${on}" data-tool-switch="${id}" data-focus="switch-${id}">
+      <span class="track" aria-hidden="true"><span class="knob"></span></span><b>${esc(name)}</b></button>${place}</li>`;
 }
 
 function addHtml() {
@@ -39,6 +39,20 @@ function addHtml() {
     <button class="btn small make" id="addStepsYes" data-focus="addStepsYes">Add steps</button></div>`;
 }
 
+function groupsHtml(switches) {
+  const byId = new Map(switches.map((s) => [s.id, s]));
+  return SWITCH_GROUPS.map(([title, ids]) => {
+    const items = ids.map((id) => byId.get(id)).filter(Boolean);
+    return items.length ? `<h3>${esc(title)}</h3><ul class="toolSwitches">${items.map(switchHtml).join('')}</ul>` : '';
+  }).join('');
+}
+
+function aboutHtml(switches) {
+  const line = ({ name, note, reason }) => `<li><b>${esc(name)}</b>: ${esc(note ?? '')}${reason ? ` <span class="small">Left out by this method: ${esc(reason)}</span>` : ''}</li>`;
+  return `<div data-help="Tools"><ul>${switches.map(line).join('')}</ul>
+    <p>Switching a tool off never deletes what you made with it. Every change is in the audit trail.</p></div>`;
+}
+
 export function methodPanelHtml(project, adding) {
   if (!project.method) {
     return `<h2>Method</h2><p class="small">No method chosen yet. Your work keeps the tools it had.</p>
@@ -46,34 +60,22 @@ export function methodPanelHtml(project, adding) {
   }
   const { id, kind } = project.method;
   const switches = toolSwitches(project);
-  return `<h2>Method</h2>
-    <p><b>${esc(methodLabel(id, kind))}</b>. The computer helps: ${esc(HELP_NAMES[project.help])}.</p>
+  const steps = routeOf(project).filter((s) => s.number).length;
+  return `${titleWithHelpHtml('<h2>Method</h2>', 'methodHelp')}
+    <p><b>${esc(methodLabel(id, kind))}</b> · ${steps} steps</p>
     <div class="nav"><button class="btn small go" id="changeMethod" data-focus="changeMethod">Change method</button>
       <button class="btn small make" id="addSteps" data-focus="addSteps" aria-expanded="${adding}">Add steps from another method</button></div>
     ${adding ? addHtml() : ''}
-    <h3>Data protection</h3>
-    <ul class="toolSwitches">${switches.filter(({ id }) => DATA_PROTECTION.includes(id)).map(switchHtml).join('')}</ul>
-    <ul class="toolSwitches">${marksSwitchHtml(project.deid.showToCheck)}</ul>
-    <p class="small">Switching De-identify off only hides the step. Your decisions on words stay.</p>
-    <h3>Tools <span class="small">· each switched-on tool says where it is</span></h3>
-    <ul class="toolSwitches">${switches.filter(({ id }) => !DATA_PROTECTION.includes(id)).map(switchHtml).join('')}</ul>
-    <p class="small">Switching a tool off never deletes what you made with it. Every change is written in the audit trail.</p>
-    ${computerToolsHtml()}`;
-}
-
-// Epic H7: the way to the embedding model and its settings, closed until
-// asked for. Clustering and topic models are a tool in the list above
-// (design round 15).
-function computerToolsHtml() {
-  return `<h3>Embedding model and settings</h3>
-    <p class="small">Which embedding model reads the answers, the unit of analysis and the random seed, for technical work.</p>
+    ${groupsHtml(switches)}
+    ${aboutHtml(switches)}
     <div class="nav"><button class="btn small show" id="openComputerTools" data-focus="openComputerTools">Embedding model and settings</button></div>`;
 }
 
 // actions: { choose(), switchTool(id, on), addSteps(methodId, kindId),
-// showWordsToCheck(on), computerTools() }.
+// computerTools() }.
 // Both changes draw the workspace again, with this panel open.
 export function wireMethodPanel(box, actions, { toggleAdding }) {
+  fillHelp($('#methodHelp', box), $('#methodHelpBtn', box), box);
   $('#changeMethod', box).onclick = actions.choose;
   const tools = $('#openComputerTools', box);
   if (tools) tools.onclick = actions.computerTools;
@@ -86,8 +88,6 @@ export function wireMethodPanel(box, actions, { toggleAdding }) {
       actions.addSteps(methodId, kindId);
     };
   }
-  const marks = $('#deidMarks', box);
-  if (marks) marks.onclick = () => actions.showWordsToCheck(marks.getAttribute('aria-checked') !== 'true');
   for (const button of $$('[data-tool-switch]', box)) {
     button.onclick = () => {
       actions.switchTool(button.dataset.toolSwitch, button.getAttribute('aria-checked') !== 'true');

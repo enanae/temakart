@@ -347,7 +347,7 @@ export function renderReadCodeTab(body, ws) {
       </div>
       ${surpriseHtml(ws.project, answer.id)}
       <form class="newTheme" id="newCode">
-        <input class="field" id="codeField" data-focus="codeField" placeholder="${esc(codingWords(ws.project.method).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off">
+        <input class="field" id="codeField" data-focus="codeField" placeholder="${esc(codingWords(ws.project.method).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off" enterkeyhint="done">
         <button class="btn make" type="submit" data-focus="codeField">Add code</button>
         <p class="formError" id="codeError" role="alert"></p>
       </form>

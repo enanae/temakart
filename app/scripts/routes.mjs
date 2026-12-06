@@ -2,7 +2,16 @@
 // made-up data: pick the method, walk every step with "Next", code a few
 // answers on the first coding step, then open the Project overview and the
 // Memos page. Fails on any page error, a step that does not open, an empty
-// step, or a page wider than the screen on a phone.
+// step, or a page wider than the screen on a phone. Ends with the
+// browser's Back from the Memos page.
+//
+// It presses what a person would press: a control on the screen, found by
+// the words on it, never by a name in the code. A control that is hidden
+// or has no visible words cannot be pressed, and the route fails there.
+//
+// It also counts, on every screen it opens, the words, the things to press
+// and the closed folds (lib/screenLoad.mjs), and lists the screens over
+// their limits. Over a limit is a warning, unless LIMITS=fail.
 //
 //   npm run build && node scripts/routes.mjs
 //
@@ -12,13 +21,16 @@
 //   ONLY=qca,ta               (families to walk; default all, plus own tools)
 //   MEANING=first|all|none    (wait for similar answers: in the first route
 //                              of each size, in every route, or never)
-//   SHOTS=folder              (a screenshot of every step)
+//   SHOTS=folder              (a screenshot of every screen it counts)
+//   LIMITS=warn|fail          (screens over their limits: warn, the default,
+//                              or fail the check)
 //   WORD_BUDGET=75            (words in sentences on a step's first screen)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { serveDist } from './lib/serveDist.mjs';
-import { FAMILIES, methodById } from '../src/core/methods.js';
+import { countScreen, overLimits, LIMITS as SCREEN_LIMITS, MOST_PRESSES_TO_FIRST_CODE } from './lib/screenLoad.mjs';
+import { FAMILIES, OWN, methodById } from '../src/core/methods.js';
 
 // Playwright is installed globally on the test machine, not as a dependency.
 const playwright = createRequire(import.meta.url)('playwright');
@@ -28,6 +40,7 @@ const SIZES = (process.env.SIZES || 'laptop,phone').split(',');
 const ONLY = process.env.ONLY?.split(',');
 const MEANING = process.env.MEANING || 'first';
 const SHOTS = process.env.SHOTS;
+const LIMITS_FAIL = process.env.LIMITS === 'fail';
 const MEANING_WAIT_MS = 240000;
 const MAX_STEPS = 20;
 // Design round 23: a step's first screen holds what you act on; explanations
@@ -39,8 +52,14 @@ const MOST_LIST_ROWS = 8 * 2 + 1 + 2;
 // Laptop gets the interviews (long answers, one per screen); the phone gets
 // the survey table (short answers, coded in a list).
 const DEVICES = {
-  laptop: { context: { viewport: { width: 1366, height: 768 } }, data: '#tryTest', short: false },
-  phone: { context: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, data: '#tryTable', short: true },
+  laptop: {
+    context: { viewport: { width: 1366, height: 768 } },
+    data: 'Try it with 200 made-up student interviews', check: 'Columns check', looksRight: 'Read the answers', short: false,
+  },
+  phone: {
+    context: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+    data: 'Try it with a made-up survey table', check: 'Table check', looksRight: 'Looks right', short: true,
+  },
 };
 
 // Every method as the method screen offers it: family, approach, kind.
@@ -53,18 +72,42 @@ export function variants() {
       for (const kind of kinds) {
         list.push({
           family: family.id,
-          approach: family.approaches.length > 1 ? k : null,
-          kind: approach.kind ? null : kind,
+          familyName: family.name,
+          approachName: family.approaches.length > 1 ? approach.name : null,
+          kindName: approach.kind || !kind ? null : method.kinds.find((x) => x.id === kind).name,
           label: `${approach.method}/${kind ?? approach.kind ?? method.kinds[0].id}`,
         });
       }
     });
   }
-  list.push({ family: 'own', approach: null, kind: null, label: 'own tools' });
+  list.push({ family: OWN.id, familyName: 'I’ll choose the tools myself', approachName: null, kindName: null, label: 'own tools' });
   return ONLY ? list.filter((v) => ONLY.includes(v.family)) : list;
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const startsWith = (text) => new RegExp(`^${escapeRe(text)}`);
+// A step's button reads "3 Codebook": its number, then its name.
+const stepButton = (label) => new RegExp(`^(\\d+ )?${escapeRe(label)}$`);
+
+// Presses what a person would press: a control on the screen, found by its
+// visible words (its accessible name, which is its visible text here).
+function onScreen(page, name, role = 'button') {
+  return page.getByRole(role, { name, exact: typeof name === 'string' }).filter({ visible: true }).first();
+}
+async function press(page, run, name, role = 'button') {
+  const target = onScreen(page, name, role);
+  // A menu can take a moment to open.
+  if (!(await target.waitFor({ timeout: 3000 }).then(() => true, () => false))) throw new Error(`nothing on the screen is labelled “${name instanceof RegExp ? name.source : name}”`);
+  if (!run.coded) run.pressesToFirstCode += 1;
+  await target.click();
+}
+
+// Counts what the screen asks of a person, as it opens (and takes its picture).
+async function measure(page, run, screen) {
+  run.screens.push({ screen, counts: await page.evaluate(countScreen) });
+  await run.shot(screen);
+}
 
 async function stepState(page) {
   return page.evaluate(() => ({
@@ -73,6 +116,11 @@ async function stepState(page) {
       const steps = [...document.querySelectorAll('.routeStep')];
       const at = steps.findIndex((b) => b.hasAttribute('aria-current'));
       return steps.slice(at + 1).find((b) => b.dataset.number)?.dataset.step ?? null;
+    })(),
+    nextLabel: (() => {
+      const steps = [...document.querySelectorAll('.routeStep')];
+      const at = steps.findIndex((b) => b.hasAttribute('aria-current'));
+      return steps.slice(at + 1).find((b) => b.dataset.number)?.dataset.label ?? null;
     })(),
     name: document.querySelector('#stepName')?.textContent.trim() ?? '',
     of: document.querySelector('#stepOf')?.textContent.trim() ?? '',
@@ -119,7 +167,8 @@ async function stepState(page) {
 // and the short-answer list.
 async function codeSome(page, device, run, waitForMeaning) {
   const seen = run.seen;
-  const field = page.locator('#codeField');
+  const field = onScreen(page, /^Code for /, 'combobox');
+  run.coded = true;
   for (const code of ['working together', 'time', 'own growth']) {
     await field.click();
     await field.fill(code);
@@ -138,15 +187,14 @@ async function codeSome(page, device, run, waitForMeaning) {
     if (ready) seen.add('similar answers ready');
     else run.problems.push(`similar answers were not ready within ${MEANING_WAIT_MS / 1000} s`);
   }
-  const apply = page.locator('[data-apply]:not([disabled])').first();
+  const apply = page.getByRole('button', { name: /^Apply code “/ }).filter({ visible: true }).and(page.locator(':enabled')).first();
   if (await apply.count()) {
     seen.add('Apply code on a similar answer');
     await apply.click();
     await sleep(500);
   }
-  const why = page.locator('#whyThese').first();
-  if (await why.count()) {
-    await why.click();
+  if (await onScreen(page, 'Why these?').count()) {
+    await press(page, run, 'Why these?');
     await sleep(500);
     // PR 149: the explanation is a section of the Project overview.
     const how = await page.evaluate(() => {
@@ -157,13 +205,13 @@ async function codeSome(page, device, run, waitForMeaning) {
     if (how.open && how.inView) seen.add('Why these? opens the explanation');
     else run.problems.push(`Why these? ${how.open ? `opened the explanation out of view (${how.top} px down, page scrolled ${how.y} px)` : 'did not open the explanation'}`);
   }
-  const chip = page.locator('#answerCodes button').first();
+  const chip = page.getByRole('group', { name: 'Codes for this answer' }).getByRole('button').filter({ visible: true }).first();
   if (await chip.count()) {
     await chip.click();
     await sleep(300);
-    if (await page.locator('#peekClose').count()) {
+    if (await onScreen(page, 'Find answers close to this code').count()) {
       seen.add('Find answers close to this code');
-      await page.locator('#peekClose').click();
+      await press(page, run, 'Find answers close to this code');
       await sleep(800);
     }
   }
@@ -171,28 +219,29 @@ async function codeSome(page, device, run, waitForMeaning) {
 
 async function chooseMethod(page, variant, run) {
   await page.waitForSelector('.methodChoice');
+  await sleep(300);
+  await measure(page, run, 'Method choice');
   if ((await page.textContent('.methodChoice')).includes('Your data')) run.seen.add('Your data before the method');
   else run.problems.push('the method screen does not show “Your data”');
-  await page.click(`[data-method="${variant.family}"]`);
-  if (variant.approach !== null) await page.click(`[data-approach="${variant.approach}"]`);
+  await press(page, run, startsWith(variant.familyName));
+  if (variant.approachName) await press(page, run, startsWith(variant.approachName), 'radio');
   // The kinds are in view as soon as the method is picked (design round 21).
-  if (variant.kind) await page.click(`[data-kind="${variant.kind}"]`);
-  await page.click('#start');
-  if (await page.waitForSelector('#startNow', { timeout: 1500 }).catch(() => null)) await page.click('#startNow');
+  if (variant.kindName) await press(page, run, variant.kindName, 'radio');
+  await sleep(300);
+  await measure(page, run, 'Method choice, method picked');
+  await press(page, run, /^(Use this method|Start reading)$/);
   await page.waitForSelector('#stepHead', { timeout: 30000 });
 }
 
 // Opens a step: with Next on a laptop, the row of steps at the bottom of a
 // phone, or else from the Project overview.
-async function openStep(page, at, useNext) {
-  if (useNext && await page.locator('#nextStep').isVisible()) { await page.click('#nextStep'); return; }
-  const inRow = page.locator(`.routeStep[data-step="${at}"]`);
-  if (await inRow.isVisible()) { await inRow.click(); return; }
-  if (!(await page.locator(`[data-home-step="${at}"]`).isVisible())) await page.click('#routeToggle');
-  await page.click(`[data-home-step="${at}"]`);
+async function openStep(page, run, label, useNext) {
+  if (useNext && await onScreen(page, `Next: ${label}`).count()) { await press(page, run, `Next: ${label}`); return; }
+  if (!(await onScreen(page, stepButton(label)).count())) await press(page, run, 'Overview');
+  await press(page, run, stepButton(label));
 }
 
-async function walkRoute(page, device, run, waitForMeaning, shot) {
+async function walkRoute(page, device, run, waitForMeaning) {
   let coded = false;
   for (let i = 0; i < MAX_STEPS; i++) {
     await sleep(600);
@@ -202,67 +251,81 @@ async function walkRoute(page, device, run, waitForMeaning, shot) {
     if (state.textLength < 40) run.problems.push(`“${state.name}” looks empty`);
     if (state.sentenceWords > WORD_BUDGET) run.problems.push(`“${state.name}” has ${state.sentenceWords} words in sentences on its first screen (at most ${WORD_BUDGET}; design round 23: explanations go under Help)`);
     if (state.tooWide) run.problems.push(`“${state.name}” is wider than the screen (${state.widest || 'unknown element'})`);
-    await shot(`${i + 1}-${state.name}`);
+    await measure(page, run, `Step: ${state.name}`);
     if (!coded && await page.locator('#codeField').count()) {
       coded = true;
       await codeSome(page, device, run, waitForMeaning);
-      await shot(`${i + 1}-${state.name}-coded`);
+      await run.shot(`${state.name}, coded`);
       // The code's close answers and Why these? open other places; come back.
       const now = await stepState(page);
       if (now.at !== state.at || await page.locator('.atHome, .offRoute').count()) {
-        await openStep(page, state.at, false);
+        await openStep(page, run, state.name, false);
         await sleep(600);
       }
     }
     if (state.next === null) return;
-    await openStep(page, state.next, true);
+    await openStep(page, run, state.nextLabel, true);
     await page.waitForFunction((was) => document.querySelector('#stepName')?.textContent.trim() !== was, state.name, { timeout: 15000 })
       .catch(() => run.problems.push(`Next on “${state.name}” did not open the next step`));
   }
   run.problems.push(`more than ${MAX_STEPS} steps`);
 }
 
-async function overviewAndMemos(page, run, shot) {
-  await page.click('#routeToggle');
+async function overviewAndMemos(page, run) {
+  await press(page, run, 'Overview');
   await sleep(600);
   const listed = await page.locator('[data-home-step]').count();
   if (!listed) run.problems.push('the Project overview lists no steps');
   else run.seen.add('steps on the Project overview');
-  await shot('overview');
-  await page.click('#projectMenu');
-  await page.click('#memosToggle');
+  await measure(page, run, 'Project overview');
+  await press(page, run, 'Project');
+  await press(page, run, 'Method');
+  await sleep(600);
+  await measure(page, run, 'Method panel');
+  if (!(await onScreen(page, 'Memos').count())) await press(page, run, 'Project');
+  await press(page, run, 'Memos');
   await sleep(600);
   if (await page.locator('.offRoute').count()) run.seen.add('Memos page');
   else run.problems.push('the Memos page did not open');
-  await shot('memos');
+  await measure(page, run, 'Memos page');
+  // The browser's Back goes to the place before, the Project overview.
+  await page.goBack();
+  await sleep(600);
+  if (await page.locator('.atHome').count()) run.seen.add('browser Back');
+  else run.problems.push('browser Back did not open the Project overview again');
 }
 
 async function runOne(browser, size, variant, waitForMeaning, origin) {
   const device = DEVICES[size];
   const context = await browser.newContext(device.context);
   const page = await context.newPage();
-  const run = { size, label: variant.label, steps: [], problems: [], seen: new Set() };
+  const run = { size, label: variant.label, steps: [], problems: [], seen: new Set(), screens: [], coded: false, pressesToFirstCode: 0 };
   page.on('pageerror', (e) => run.problems.push(`page error: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') run.problems.push(`console error: ${m.text()}`); });
   const folder = SHOTS && path.join(SHOTS, BROWSER, size, variant.label.replace(/\W+/g, '-'));
   if (folder) fs.mkdirSync(folder, { recursive: true });
   let shots = 0;
-  const shot = async (name) => {
+  run.shot = async (name) => {
     if (folder) await page.screenshot({ path: path.join(folder, `${String(++shots).padStart(2, '0')}-${name.replace(/\W+/g, '-')}.png`) });
   };
   try {
     await page.goto(origin);
     // A first visit reloads once to use several cores (isolation.js).
     await page.waitForFunction(() => crossOriginIsolated, null, { timeout: 10000 }).catch(() => {});
-    await page.click(device.data);
+    await measure(page, run, 'Start');
+    await press(page, run, device.data);
     await page.waitForSelector('#go');
-    await page.click('#go');
+    await sleep(300);
+    await measure(page, run, device.check);
+    await press(page, run, device.looksRight);
     await chooseMethod(page, variant, run);
-    await walkRoute(page, device, run, waitForMeaning, shot);
-    await overviewAndMemos(page, run, shot);
+    await walkRoute(page, device, run, waitForMeaning);
+    await overviewAndMemos(page, run);
   } catch (error) {
-    run.problems.push(`stopped: ${error.message.split('\n')[0]}`);
-    await shot('stopped').catch(() => {});
+    // The first line says what failed; the call log names what it waited for.
+    const waited = error.message.split('\n').find((line) => line.includes('waiting for'))?.trim();
+    run.problems.push(`stopped: ${error.message.split('\n')[0]}${waited ? ` (${waited})` : ''}`);
+    await run.shot('stopped').catch(() => {});
   }
   await context.close();
   return run;
@@ -291,7 +354,53 @@ async function main() {
   server.close();
   const failed = runs.filter((r) => r.problems.length).length;
   console.log(`${runs.length - failed} of ${runs.length} routes passed in ${BROWSER}.`);
-  process.exitCode = failed ? 1 : 0;
+  const heavy = reportLoad(runs);
+  process.exitCode = failed || (LIMITS_FAIL && heavy) ? 1 : 0;
+}
+
+// The heaviest count of each screen over all routes, per device.
+function heaviest(runs) {
+  const screens = new Map();
+  for (const run of runs) {
+    for (const { screen, counts } of run.screens) {
+      const key = `${run.size}\t${screen}`;
+      const was = screens.get(key) ?? { size: run.size, screen, counts: {}, routes: 0, worst: run.label };
+      if ((counts.wordsInView ?? 0) > (was.counts.wordsInView ?? -1)) was.worst = run.label;
+      for (const [k, v] of Object.entries(counts)) was.counts[k] = Math.max(was.counts[k] ?? 0, v);
+      was.routes += 1;
+      screens.set(key, was);
+    }
+  }
+  return [...screens.values()];
+}
+
+// Lists every screen with its counts, marks those over their limits, and
+// returns how many are over. On GitHub the list also goes to the summary.
+function reportLoad(runs) {
+  const rows = heaviest(runs).sort((a, b) => a.size.localeCompare(b.size) || b.counts.wordsInView - a.counts.wordsInView);
+  const over = rows.map((row) => ({ ...row, over: overLimits(row.counts, row.size) }));
+  const table = ['| Device | Screen | Words in view | Words | Screens tall | Press in view | Press | Closed folds | Filled | Over limits |', '|---|---|---|---|---|---|---|---|---|---|'];
+  console.log(`\nWhat each screen asks of a person (heaviest over all routes; limits: ${JSON.stringify(SCREEN_LIMITS)})`);
+  for (const row of over) {
+    const c = row.counts;
+    console.log(`${row.over.length ? 'OVER' : 'ok  '} ${row.size} ${row.screen}: ${c.wordsInView} words in view, ${c.words} in all (${c.screens} screens), ${c.controlsInView} to press in view (${c.controls} in all), ${c.doors} closed, ${c.filledInView} filled${row.over.length ? ` (${row.over.join('; ')})` : ''}`);
+    table.push(`| ${row.size} | ${row.screen} | ${c.wordsInView} | ${c.words} | ${c.screens} | ${c.controlsInView} | ${c.controls} | ${c.doors} | ${c.filledInView} | ${row.over.join('; ')} |`);
+    if (row.over.length && process.env.GITHUB_ACTIONS) {
+      console.log(`::warning title=Screen over its limits (${BROWSER})::${row.size} ${row.screen}: ${row.over.join('; ')}`);
+    }
+  }
+  const presses = runs.filter((r) => r.coded).map((r) => `${r.pressesToFirstCode > MOST_PRESSES_TO_FIRST_CODE ? 'OVER ' : ''}${r.size} ${r.label} ${r.pressesToFirstCode}`);
+  const longWays = runs.filter((r) => r.coded && r.pressesToFirstCode > MOST_PRESSES_TO_FIRST_CODE);
+  console.log(`\nPresses from the start screen to the first code (limit ${MOST_PRESSES_TO_FIRST_CODE}): ${presses.join(', ')}`);
+  if (longWays.length && process.env.GITHUB_ACTIONS) {
+    console.log(`::warning title=Long way to the first code (${BROWSER})::${longWays.map((r) => `${r.size} ${r.label}: ${r.pressesToFirstCode} presses`).join('; ')}`);
+  }
+  const count = over.filter((row) => row.over.length).length + longWays.length;
+  console.log(`${count} over their limits in ${BROWSER} (screens, and routes with a long way to the first code)${LIMITS_FAIL ? '' : '; a warning, LIMITS=fail makes it fail'}.`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Screens in ${BROWSER}: ${count} over their limits\n\n${table.join('\n')}\n\nPresses from the start screen to the first code (limit ${MOST_PRESSES_TO_FIRST_CODE}): ${presses.join(', ')}\n`);
+  }
+  return count;
 }
 
 await main();

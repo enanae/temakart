@@ -114,12 +114,13 @@ export function renderLaterStep(body, step) {
 // which screen this is; onOpenStep(i): a step that lives on the other
 // screen; onStepChange(i): the current step changed, to keep it.
 export class RouteNav {
-  constructor({ steps, step, screen, onOpenStep, onStepChange }) {
+  constructor({ steps, step, screen, onOpenStep, onStepChange, onPlace = null }) {
     this.steps = steps;
     this.current = step;
     this.screen = screen;
     this.onOpenStep = onOpenStep;
     this.onStepChange = onStepChange;
+    this.onPlace = onPlace; // the browser's Back and Forward (placeHistory.js)
   }
 
   html() { return routeHtml(this.steps, this.current); }
@@ -159,6 +160,7 @@ export class RouteNav {
     if (tab !== 'later') this.current = stepForTab(this.steps, this.current, this.screen, tab);
     markStep(container, this.current);
     this.onStepChange(this.current);
+    this.onPlace?.(tab, this.current);
   }
 }
 
