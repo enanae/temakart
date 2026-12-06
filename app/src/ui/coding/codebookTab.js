@@ -13,9 +13,10 @@ import { partsDecorator } from './parts.js';
 
 // Epic A4: "Bring in a codebook" opens a file picker; the file is read in
 // this browser like the interview file, and only the codes, definitions,
-// rules and matched example answers are kept.
+// rules and matched example answers are kept. A REFI-QDA codebook (.qdc)
+// from NVivo, ATLAS.ti, MAXQDA or QualCoder is read the same way.
 const BRING_IN = `<label class="btn small make fileBtn">Import a codebook
-    <input type="file" id="codebookFile" data-focus="bringInBook" accept=".xlsx,.xls,.ods,.csv" class="srOnly"></label>`;
+    <input type="file" id="codebookFile" data-focus="bringInBook" accept=".xlsx,.xls,.ods,.csv,.qdc" class="srOnly"></label>`;
 
 // Epic F1: "Share the codebook" opens a panel that says what the file
 // holds and saves it to the person's downloads.
@@ -51,6 +52,7 @@ function reportHtml(ws) {
   // An example is kept only when its words appear in exactly one answer.
   if (r.examplesFound) parts.push(`${plural(r.examplesFound, 'example')} matched to an answer in this file.`);
   if (r.examplesMissing) parts.push(`${plural(r.examplesMissing, 'example')} did not match exactly one answer in this file, so ${r.examplesMissing === 1 ? 'it was' : 'they were'} left out; you can choose one on the card.`);
+  if (r.groups) parts.push(`${plural(r.groups, 'group of codes', 'groups of codes')} in it ${r.groups === 1 ? 'was' : 'were'} not imported; group your codes into categories on their own step.`);
   if (r.kept.length) parts.push(`Your own text was kept for the ${r.kept.map(esc).join(', ')}.`);
   if (r.deid?.applied) parts.push(`${plural(r.deid.applied, 'de-identification decision')} came with it and now show in your answers.`);
   if (r.deid?.kept) parts.push(`You had already decided about ${plural(r.deid.kept, 'word')} it covers, so your own decisions were kept.`);

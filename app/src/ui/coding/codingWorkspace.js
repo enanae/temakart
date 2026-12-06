@@ -48,6 +48,7 @@ import { SharedWords } from '../../core/sharedWords.js';
 import { aboutOf, wireMemoBlocks } from '../memoBlock.js';
 import { readSheets } from '../../file/workbook.js';
 import { readCodebook, findExampleAnswer, codebookFileSheets, codeMemos } from '../../core/codebookFile.js';
+import { readQdc } from '../../core/refiQda.js';
 import { writeSheets } from '../../file/workbook.js';
 import { answerFingerprints } from '../../core/fingerprint.js';
 import { methodById, kindOf, groupWords } from '../../core/methods.js';
@@ -527,6 +528,14 @@ export class CodingWorkspace {
   // which method.
   async bringInCodebook(fileName, buffer) {
     try {
+      if (/\.qdc$/i.test(fileName)) {
+        const { rows, groups } = readQdc(new TextDecoder('utf-8').decode(buffer));
+        this.bookReport = { ...this.project.bringInCodebook({ rows, fileName }, () => null), fileName, groups };
+        this.bookCode = null;
+        this.focusNext('reportClose');
+        this.changed();
+        return;
+      }
       const sheets = readSheets(buffer);
       const book = readCodebook(sheets);
       const report = this.project.bringInCodebook({ ...book, fileName }, (row) => this.exampleOf(row));

@@ -18,9 +18,14 @@ import { studiedWordTables, studiedWordsWorkbook } from '../core/studiedWords.js
 import { shownUnits } from './reportMain.js';
 import { mapOn } from '../map/readingMap.js';
 import { mapLayoutFor, mapPicture } from '../map/mapExport.js';
+import { projectQdpx, codebookQdc } from '../core/refiQda.js';
 
 const TEXT_TYPE = 'text/plain;charset=utf-8';
 const textName = (stem) => datedName(stem).replace(/\.xlsx$/, '.txt');
+
+const QDA_TYPE = 'application/octet-stream';
+const qdaName = (stem, ext) => datedName(stem).replace(/\.xlsx$/, ext);
+const origin = (context) => `temakart ${context.draftFacts?.version ?? ''}`.trim();
 
 const encode = (text) => new TextEncoder().encode(`\uFEFF${text}`);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -84,10 +89,37 @@ const EXPORTS = [
   {
     id: 'codebook',
     label: 'Codebook',
-    about: 'Codes with their category, definition, coding rule and example answer, the categories with what sets them apart, and earlier versions. For an appendix.',
+    about: 'Codes with their category, definition, coding rule and example answer, the categories with what sets them apart, and earlier versions. For an appendix, or to import into NVivo, ATLAS.ti or MAXQDA (REFI-QDA codebook).',
+    button: 'Save for Excel (.xlsx)',
     make(ws, context) {
       const { sheets, texts } = codebookSheets(ws.project, context);
       return { files: [{ name: datedName('codebook-appendix'), bytes: writeSheets(sheets) }], texts, quoted: [], held: plural(ws.project.codeNames().length, 'code') };
+    },
+  },
+  // The REFI-QDA codebook: the same codebook, in the exchange format
+  // (walked 6 December 2026: users looked for it beside the Excel one).
+  {
+    id: 'codebookQdc',
+    inside: 'codebook',
+    label: 'Codebook for NVivo, ATLAS.ti or MAXQDA',
+    button: 'Save for NVivo, ATLAS.ti, MAXQDA (.qdc)',
+    disabled: (ws) => !ws.project.codeNames().length,
+    make(ws, context) {
+      const { xml, texts } = codebookQdc(ws.project, { answersById: context.answersById, numbers: context.numbers, origin: origin(context) });
+      return { files: [{ name: qdaName('codebook', '.qdc'), bytes: new TextEncoder().encode(xml), type: QDA_TYPE }], texts, quoted: [], held: `${plural(ws.project.codeNames().length, 'code')}, REFI-QDA codebook` };
+    },
+  },
+  // The REFI-QDA project: the whole project for another program, such as
+  // NVivo inside TSD, or for a supervisor who works in one.
+  {
+    id: 'qdpx',
+    label: 'Project for NVivo, ATLAS.ti or MAXQDA (REFI-QDA)',
+    about: 'The whole project in the exchange format these programs import: each student as one document and one case with their groups, your codes and coded segments under their categories, memos and the audit trail. It holds the answers, with placeholders, so keep it as safe as the interview file.',
+    button: 'Save (.qdpx)',
+    make(ws, context) {
+      const made = projectQdpx(ws.project, { ...context, origin: origin(context) });
+      return { files: [{ name: qdaName('project', '.qdpx'), bytes: made.bytes, type: QDA_TYPE }], texts: made.texts, quoted: context.answers,
+        held: `${plural(made.students, 'student')}, ${plural(ws.project.codeNames().length, 'code')}, REFI-QDA project` };
     },
   },
   {
@@ -156,11 +188,24 @@ function checkOf(ws, entry, context) {
 
 export function exportsHtml(ws, context) {
   const open = ws.reportCheck;
-  const items = EXPORTS.filter((entry) => !entry.shown || entry.shown(ws, context)).map((entry) => `<li class="exportItem"><div><b>${esc(entry.label)}</b><p class="small">${esc(entry.about)}</p></div>
-    <button class="btn small go" data-export="${entry.id}" data-focus="export-${entry.id}" aria-expanded="${open === entry.id}"${entry.id === 'map' && !ws.reportLayout ? ' disabled' : ''}>Save</button>
+  const shown = EXPORTS.filter((entry) => !entry.shown || entry.shown(ws, context));
+  // An entry inside another is the same thing in another format: its
+  // button sits beside the first one, in the same item.
+  const formatsOf = (entry) => [entry, ...shown.filter((e) => e.inside === entry.id)];
+  const buttonHtml = (entry) => {
+    const disabled = (entry.id === 'map' && !ws.reportLayout) || entry.disabled?.(ws);
+    return `<button class="btn small go" data-export="${entry.id}" data-focus="export-${entry.id}" aria-expanded="${open === entry.id}"${disabled ? ' disabled' : ''}>${esc(entry.button ?? 'Save')}</button>`;
+  };
+  const items = shown.filter((entry) => !entry.inside).map((entry) => {
+    const formats = formatsOf(entry);
+    const buttons = formats.map(buttonHtml).join('');
+    const checked = formats.find((f) => f.id === open);
+    return `<li class="exportItem"><div><b>${esc(entry.label)}</b><p class="small">${esc(entry.about)}</p></div>
+    ${formats.length > 1 ? `<div class="nav">${buttons}</div>` : buttons}
     ${entry.id === 'map' ? mapChoiceHtml(ws, context) : ''}
     ${entry.id === 'answers' && context.vectors ? vectorsHtml(ws, ws.corpus.vectors[0]?.length ?? 0) : ''}
-    ${open === entry.id ? checkHtml(ws, entry, context) : ''}</li>`).join('');
+    ${checked ? checkHtml(ws, checked, context) : ''}</li>`;
+  }).join('');
   const saved = ws.reportSaved ? `<p class="small" role="status">Saved to this computer only: ${esc(ws.reportSaved)}.</p>` : '';
   return `<h3 id="exportsTitle">Other exports</h3>
     <p class="small">Each file is checked for words that may identify a student first. Files are made in this browser and saved to this computer only; nothing is sent.</p>
@@ -172,7 +217,7 @@ export function exportsHtml(ws, context) {
 const vectorsHtml = (ws, dims) => `<div class="vectorChoice"><label class="toggle"><input type="checkbox" id="withVectors" data-focus="withVectors"${ws.reportVectors ? ' checked' : ''} aria-describedby="vectorsHelp"> Include the embeddings</label>
   <p class="small" id="vectorsHelp">The embedding of each answer: ${dims} numbers per answer, made from its words. Studies show text can partly be rebuilt from such numbers, so keep this file as safe as the answers themselves.</p></div>`;
 
-const WHERE = { answer: 'in an answer', 'example answer': 'in an example answer', memo: 'in a memo', 'audit trail': 'in the audit trail', 'note in the audit trail': 'in a note in the audit trail', 'code definition': 'in a code definition', 'coding rule': 'in a coding rule', 'method choices draft': 'in the method choices draft', 'code or category name': 'in a code or category name', quote: 'in a quote', 'note on a quote': 'in your note on a quote', 'category name': 'in a category name', 'what sets a category apart': 'in what sets a category apart', 'code name': 'in a code name', 'summary in the framework matrix': 'in a summary in the framework matrix', 'studied word': 'in a word you study' };
+const WHERE = { answer: 'in an answer', 'example answer': 'in an example answer', memo: 'in a memo', 'audit trail': 'in the audit trail', 'note in the audit trail': 'in a note in the audit trail', 'code definition': 'in a code definition', 'coding rule': 'in a coding rule', 'method choices draft': 'in the method choices draft', 'code or category name': 'in a code or category name', quote: 'in a quote', 'note on a quote': 'in your note on a quote', 'category name': 'in a category name', 'what sets a category apart': 'in what sets a category apart', 'code name': 'in a code name', 'summary in the framework matrix': 'in a summary in the framework matrix', 'studied word': 'in a word you study', 'condensed meaning unit': 'in a condensed meaning unit' };
 
 function checkHtml(ws, entry, context) {
   const { words, groups } = checkOf(ws, entry, context);
