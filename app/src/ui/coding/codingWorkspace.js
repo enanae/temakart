@@ -333,6 +333,13 @@ export class CodingWorkspace {
     this.tab = 'code';
     this.changed();
     this.announce();
+    // In the short-answer list the row being coded is kept in view (design round 13).
+    const row = $('.answerList .here', this.container);
+    if (row) {
+      const box = row.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > window.innerHeight) row.scrollIntoView({ block: box.height > window.innerHeight ? 'start' : 'center' });
+      return;
+    }
     const answerBox = $('.answer', this.container);
     if (answerBox && answerBox.getBoundingClientRect().top < 0) answerBox.scrollIntoView({ block: 'start' });
   }
