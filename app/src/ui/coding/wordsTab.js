@@ -9,12 +9,13 @@
 // each does its own job: Word frequencies is for choosing the words to
 // study, Words in context for reading them and keeping quotes.
 import { $, esc } from '../dom.js';
+import { plural } from '../plural.js';
 import { countsView, wireCounts, besidePane, wireWordList, rulesLine, wireRulesLine, findForm, wireFind, wordButton, shownTexts, leftOut } from './corpusViews.js';
 import { paneWord } from '../concordancePanel.js';
 import { corpusToolOn } from '../../core/route.js';
 import { wordFrequencies } from '../../core/wordCounts.js';
 import { mainOf, MAIN } from '../../core/report.js';
-import { keywordInContext } from '../../core/concordance.js';
+import { keywordInContext, splitUses } from '../../core/concordance.js';
 
 const PICKS = 24;
 const PANE = 'words';
@@ -48,12 +49,15 @@ function usesList(ws) {
   if (!terms.length) {
     const step = ws.routeNav.steps.findIndex((s) => s.tool === 'concordance');
     return `<h3>Search terms</h3><p class="small">No search terms yet. Choose “Add to search terms” beside a word’s lines${step < 0 ? '' : ` in step ${step + 1}, ${esc(ws.routeNav.steps[step].label)}`}.</p>
-      ${step < 0 ? '' : `<button class="btn small go" id="toTerms" data-focus="toTerms" data-step="${step}">Go to step ${step + 1}</button>`}`;
+      ${step < 0 ? '' : `<button class="btn small go second" id="toTerms" data-focus="toTerms" data-step="${step}">Go to step ${step + 1}</button>`}`;
   }
   const texts = ws.corpus.units.map((u) => ({ text: ws.project.deid.shown(u.text, u.personId, u.id), personId: u.personId, id: u.id }));
   const items = terms.map((w) => {
-    const found = keywordInContext(texts, w, ws.project.formsOf(w));
-    return `<li>${wordButton(ws, w, esc(w), chosen)}<span class="small">${found.uses} uses</span></li>`;
+    // Round 6 (T8): the same count as Word frequencies, the word as written;
+    // uses inside longer words are counted apart, as in the concordance.
+    const split = splitUses(keywordInContext(texts, w, ws.project.formsOf(w)), w, ws.project.formsOf(w));
+    const longer = split.longerUses ? `, ${split.longerUses} more in longer words` : '';
+    return `<li>${wordButton(ws, w, esc(w), chosen)}<span class="small">${plural(split.written.uses, 'use')}${longer}</span></li>`;
   }).join('');
   return `<h3 id="usesHead">Search terms</h3><ul class="studiedWords" aria-labelledby="usesHead">${items}</ul>
     <p class="small">A use is coded as the sentence it stands in. Its codes count for the answer and the student, as any code does.</p>`;

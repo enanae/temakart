@@ -28,7 +28,7 @@ export const TOOLS = Object.freeze([
   // term in its concordance; a use is coded as the sentence it stands in.
   { id: 'codeUses', note: 'Each use of a search term, with the words around it, gets a code; the use is coded as the sentence it stands in.', name: 'Code the uses', built: true },
   { id: 'keywords', note: 'Words much more common in one group than in the others, in Compare groups.', name: 'Keywords (keyness)', built: true },
-  { id: 'categories', note: 'Group codes into categories.', name: 'Group codes into categories', built: true },
+  { id: 'categories', note: 'Put codes that share a meaning together in a category, and name each category. Codes can move as your understanding changes.', name: 'Group codes into categories', built: true },
   { id: 'separates', note: 'Write how each category differs from the others.', name: 'What separates them (critical aspects)', built: true },
   { id: 'defineCategories', note: 'Name each category and write what it is about and where it ends.', name: 'Defining and naming', built: true },
   { id: 'preliminaryCoding', note: 'Code the first few interviews openly, in your own words, before you write the framework or template.', name: 'Preliminary coding', built: true },
@@ -38,14 +38,14 @@ export const TOOLS = Object.freeze([
   { id: 'outcomeSpace', note: 'A map of how the categories relate, with what separates each pair.', name: 'Outcome space', built: true },
   { id: 'negativeCases', note: 'The computer shows answers a code may have missed or may not fit.', name: 'Negative cases', built: true },
   { id: 'wholeMap', note: 'Every answer on one map, placed by the embedding model: a List or Map switch while reading.', name: 'Map of all answers', built: true },
-  { id: 'outliers', note: 'Answers unlike any other, to read on purpose.', name: 'Outliers', built: true },
+  { id: 'outliers', note: 'Answers with no close neighbour in anyone else’s interview, to read on purpose as possible surprises.', name: 'Outliers', built: true },
   { id: 'noCodeFits', note: 'The answers you read and gave no code, one at a time: give each a new code from the data, or a codebook code if it fits on a second look.', name: 'Answers no code fits', built: true },
   { id: 'compare', note: 'Codes and categories by faculty and year, shown only here.', name: 'Compare groups', built: true },
   { id: 'frameworkMatrix', note: 'A matrix of students by codes, a summary in each cell, one sheet per theme (charting).', name: 'Framework matrix', built: true },
   { id: 'intercoder', note: 'Two coders code the same answers alone, then compare their codes (intercoder agreement).', name: 'Intercoder reliability', built: true },
   { id: 'newCodesCurve', note: 'New codes per 20 answers coded: evidence for a saturation argument, never a verdict.', name: 'Saturation curve (new codes)', built: true },
   { id: 'groupsHidden', name: 'Blind coding (groups hidden)', built: true },
-  { id: 'report', name: 'Report', built: true },
+  { id: 'report', note: 'Your codes and categories with counts and quotes, a draft of the method section, and the exports.', name: 'Report', built: true },
   { id: 'auditTrail', name: 'Audit trail', built: true },
 ]);
 

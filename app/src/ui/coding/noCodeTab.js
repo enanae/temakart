@@ -15,7 +15,6 @@ export const answersNoCodeFits = (ws) => ws.order.map((i) => ws.answers[i].id)
 
 export function renderNoCodeTab(body, ws) {
   body.innerHTML = `<div class="focusedStep">
-    <h2 class="toolHead">Answers no code fits</h2>
     <section class="box" aria-labelledby="noCodeTitle">${queueHtml(ws)}</section>
   </div>`;
   wire(body, ws);
@@ -26,8 +25,7 @@ function queueHtml(ws) {
   const left = answersNoCodeFits(ws);
   ws.noCodeSkipped ??= new Set();
   const next = left.find((id) => !ws.noCodeSkipped.has(id));
-  const head = `<h3 id="noCodeTitle">${plural(left.length, 'answer')} read with no code</h3>
-    <p class="small">Answers your codebook could not code. Give each a new code from the data, or a codebook code if it fits on a second look.</p>`;
+  const head = `<h3 id="noCodeTitle">${plural(left.length, 'answer')} read with no code</h3>`;
   if (!project.readAnswers.size) return `${head}<p>You have not read any answers yet. Code the answers first; the ones you leave without a code come here.</p>`;
   if (!left.length) return `${head}<p>Every answer you have read has a code.</p>`;
   if (next === undefined) return `${head}<p>You skipped the ${plural(left.length, 'answer')} left.</p><button class="btn small" id="noCodeAgain" data-focus="noCodeAgain">Go through the skipped answers again</button>`;

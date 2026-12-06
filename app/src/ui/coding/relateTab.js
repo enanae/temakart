@@ -141,11 +141,11 @@ function coreHtml(ws) {
     .map((t) => `<option value="${esc(valueOf(t))}"${valueOf(t) === valueOf(core) ? ' selected' : ''}>${esc(t.label)}</option>`).join('');
   const categories = options('category');
   return `<h4>Core category</h4>
-    <p class="small">The category the others relate to most, which the theory is built around.</p>
+    <p class="small">The category the others relate to most, which the theory is built around.${categories ? '' : ' Until you have categories, a code can stand in.'}</p>
     <label class="small"><span class="srOnly">Core category</span><select class="field" id="coreCategory" data-focus="coreCategory">
       <option value="">(none chosen yet)</option>
       ${categories ? `<optgroup label="Categories">${categories}</optgroup>` : ''}
-      <optgroup label="Codes">${options('code')}</optgroup></select></label>`;
+      ${!categories || core?.kind === 'code' ? `<optgroup label="Codes">${options('code')}</optgroup>` : ''}</select></label>`;
 }
 
 function memoLine(project, memo) {

@@ -17,7 +17,9 @@ test('shared screens speak the method’s word for a group of codes', () => {
   assert.equal(groupWords({ called: 'themes' }).one, 'theme');
   assert.equal(groupWords({ called: 'categories of description' }).Many, 'Categories of description');
   assert.equal(groupWords({ called: 'codes' }).many, 'categories');
-  assert.equal(purposeOf('categories', { id: 'ta', called: 'themes' }), 'Group codes into themes.');
+  assert.equal(purposeOf('categories', { id: 'ta', called: 'themes' }), 'Put codes that share a meaning together in a theme, and name each theme. Codes can move as your understanding changes.');
+  // Round 6 (T3): no step's purpose only repeats its name.
+  assert.notEqual(purposeOf('categories', { id: 'gt', called: 'categories' }).toLowerCase(), 'group codes into categories.');
 });
 
 test('deductive methods code with the codebook, not openly', () => {

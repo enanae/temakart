@@ -60,7 +60,14 @@ function codeItem(ws, code) {
 
 function looseBox(ws) {
   // Most students first, then by name, so the big codes are easy to find.
-  const loose = ws.project.categories.loose(ws.project.codes.names())
+  // Round 6 (T11): in grounded theory, once focused codes are chosen,
+  // categories are built from them (Charmaz 2014); the initial codes
+  // grouped under a focused code travel with it.
+  const { focused } = ws.project;
+  const byFocus = ws.project.method?.id === 'gt' && focused?.chosen.length;
+  const names = ws.project.codes.names();
+  const left = byFocus ? names.filter((code) => focused.isFocused(code)) : names;
+  const loose = ws.project.categories.loose(left)
     .map((code) => [code, codeCount(ws, code)])
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([code]) => code);
@@ -73,7 +80,7 @@ function looseBox(ws) {
   const g = groupWords(ws.project.method);
   return `<div class="loose" data-drop="loose">
     <h2>Codes in no ${g.one} yet</h2>
-    <span class="small">Not in a ${g.one} yet. The number is how many students have the code. Choose a code to move it, or drag it.</span>
+    <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. The other ${plural(names.length - left.length, 'initial code')} are left out here; choose more focused codes in Focused coding.` : `Not in a ${g.one} yet.`} The number is how many students have the code. Choose a code to move it, or drag it.</span>
     <form class="newTheme" id="newCategory">
       <input class="field" id="categoryField" data-focus="categoryField" placeholder="New ${g.one}, in your own words" aria-label="New ${g.one}" aria-describedby="categoryError" autocomplete="off" ${full ? 'disabled' : ''}>
       ${under.length ? `<label class="small groupLabel"><span>Group under</span><select class="field small" id="newCategoryParent" data-focus="newCategoryParent">
