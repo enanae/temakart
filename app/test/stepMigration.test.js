@@ -1,0 +1,88 @@
+// Saved work must survive app updates (Ane, 2026-12-03). Round 5 merged
+// route steps, so a step number saved before then pointed one step too
+// far on. These pin that such a project opens on the step it was on.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { saveSession, loadSession } from '../src/core/session.js';
+import { ThemeBook } from '../src/core/themes.js';
+import { Project } from '../src/core/project.js';
+import { routeOf } from '../src/core/route.js';
+import { moveStepAfterRound5, matchingStep, ROUND_5_ROUTES_LIVE } from '../src/core/stepMigration.js';
+
+const BEFORE = ROUND_5_ROUTES_LIVE - 60_000;
+const AFTER = ROUND_5_ROUTES_LIVE + 60_000;
+
+function projectWith(id, kind, step) {
+  const project = new Project();
+  project.method = { id, kind, called: 'categories', tools: {}, added: [] };
+  project.help = 'after';
+  project.step = step;
+  return project;
+}
+const toolAt = (project) => routeOf(project)[project.step].tool;
+
+test('a project saved before round 5 opens on the step it was on', () => {
+  // [method, kind, saved step, tool that step opened before round 5]
+  const cases = [
+    ['qca', 'eloKyngas', 4, 'codeCards'],
+    ['qca', 'eloKyngas', 7, 'compare'],
+    ['qca', 'mayringInductive', 5, 'codeCards'],
+    ['gt', 'constructivist', 5, 'memos'],
+    ['gt', 'classic', 7, 'newCodesCurve'],
+    ['phen', 'marton', 5, 'outcomeSpace'],
+    ['phen', 'akerlind', 7, 'readCode'],
+  ];
+  for (const [id, kind, step, tool] of cases) {
+    const project = projectWith(id, kind, step);
+    moveStepAfterRound5(project, BEFORE);
+    assert.equal(toolAt(project), tool, `${id}/${kind} step ${step}`);
+  }
+});
+
+test('the second Codebook step in Mayring stays the second one', () => {
+  const project = projectWith('qca', 'mayringInductive', 5);
+  moveStepAfterRound5(project, BEFORE);
+  const route = routeOf(project).map((s) => s.tool);
+  assert.ok(project.step > route.indexOf('codeCards'));
+});
+
+test('a step whose tool left the route opens the next step that is still there', () => {
+  const project = projectWith('qca', 'eloKyngas', 3); // Grow a theme
+  moveStepAfterRound5(project, BEFORE);
+  assert.equal(toolAt(project), 'codeCards');
+  const marton = projectWith('phen', 'marton', 4); // what separates them
+  moveStepAfterRound5(marton, BEFORE);
+  assert.equal(toolAt(marton), 'outcomeSpace');
+});
+
+test('a project saved after round 5, or with its route changed by the person, is left as it is', () => {
+  const later = projectWith('qca', 'eloKyngas', 4);
+  moveStepAfterRound5(later, AFTER);
+  assert.equal(later.step, 4);
+  const own = projectWith('qca', 'eloKyngas', 4);
+  own.method.tools = { growTheme: true };
+  moveStepAfterRound5(own, BEFORE);
+  assert.equal(own.step, 4);
+  const untouched = projectWith('ta', 'reflexive', 4);
+  moveStepAfterRound5(untouched, BEFORE);
+  assert.equal(untouched.step, 4);
+});
+
+test('loading saved work applies the move, and saving it again keeps the new step', () => {
+  const store = new Map();
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+  try {
+    const project = projectWith('gt', 'constructivist', 5);
+    saveSession('k', { themes: new ThemeBook(), read: new Set(), current: null, project, about: { fileName: 'f', savedAt: BEFORE } });
+    const loaded = loadSession('k');
+    assert.equal(toolAt(loaded.project), 'memos');
+    saveSession('k', { ...loaded, about: { fileName: 'f', savedAt: AFTER } });
+    assert.equal(toolAt(loadSession('k').project), 'memos');
+  } finally {
+    delete globalThis.localStorage;
+  }
+});
+
+test('matchingStep falls back to the last step when nothing after is left', () => {
+  assert.equal(matchingStep(['a', 'gone'], ['a', 'report'], 1), 1);
+});
