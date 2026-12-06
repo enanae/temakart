@@ -47,7 +47,7 @@ test('choosing a method sets the help and writes both in the audit trail', async
   assert.equal(project.help, 'after');
   assert.deepEqual(project.method, { id: 'ta', kind: 'reflexive', called: 'themes', tools: {}, added: [] });
   const lines = project.history.newestFirst().map((e) => e.text).reverse();
-  assert.deepEqual(lines, ['Chose the method: Thematic analysis, Reflexive (Braun and Clarke); groups of codes are called themes', 'Chose when the computer helps: After I have coded', 'Wrote down my preconceptions']);
+  assert.deepEqual(lines, ['Chose the method: Thematic analysis, Reflexive (Braun and Clarke)', 'Chose when the computer helps: After I have coded', 'Wrote down my preconceptions']);
 });
 
 test('the method survives saving and loading', async () => {
@@ -74,6 +74,6 @@ test('changing the method later says so, and leaves the same preconceptions alon
   project.chooseMethod({ id: 'qca', kind: 'eloKyngas', called: 'categories', help: 'while', label: 'Qualitative content analysis, Elo and Kyngäs' }, 'cooperation');
   project.chooseMethod({ id: 'phen', kind: 'marton', called: 'categories of description', help: 'after', label: 'Phenomenography, Marton' }, 'cooperation');
   const lines = project.history.newestFirst().map((e) => e.text);
-  assert.deepEqual(lines.slice(0, 2), ['Switched when the computer helps to: After I have coded', 'Changed the method: Phenomenography, Marton; groups of codes are called categories of description']);
+  assert.deepEqual(lines.slice(0, 2), ['Switched when the computer helps to: After I have coded', 'Changed the method: Phenomenography, Marton']);
   assert.equal(lines.filter((l) => l === 'Wrote down my preconceptions').length, 1);
 });

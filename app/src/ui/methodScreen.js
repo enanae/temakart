@@ -1,22 +1,22 @@
 // Epic H1: which method are you using? Shown after the file check, in place
 // of "When should the computer help?", and again from the Method button.
 // The left side lists the method families (right-sizing, 6 Dec: 7, not
-// 10 methods); the right side shows the picked one: its approaches, its
-// steps, three settings and what it leaves out at the start. Nothing is
-// picked in advance.
+// 10 methods); the right side shows the picked one: its approaches and
+// kinds, its computational and corpus tools, its steps and what it leaves
+// out at the start. Design round 21 (6 Dec): nothing sits behind a Change
+// button; the method sets when the computer helps and what groups of codes
+// are called, so neither is asked.
 import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { BANDS, SHORT_WORDS } from '../core/dataShape.js';
 import { renderNotSureScreen } from './notSureScreen.js';
-import { HELP_NAMES } from '../core/project.js';
 import {
-  GROUPS, FAMILIES, familyOf, approachOf, OWN, TOOL_STATE, CALLED, CODING_UNIT, CODING_UNIT_NAME, partName, HELPS,
+  GROUPS, FAMILIES, familyOf, approachOf, OWN, TOOL_STATE, HELPS,
   methodById, kindOf, presetFor, toolById, helpBuilt, TOOLS,
 } from '../core/methods.js';
 import { routeOf, builtCount, homeOf } from '../core/route.js';
 
 const lowerFirst = (text) => text.charAt(0).toLocaleLowerCase() + text.slice(1);
-const UNIT_PLURALS = { paragraph: 'paragraphs', sentence: 'sentences' };
 
 // picked: the family (or 'own') whose method is chosen.
 const methodButton = ({ id, name, line }, picked) => `<button class="mth${picked === id ? ' on' : ''}" data-method="${id}" data-focus="method-${id}" aria-pressed="${picked === id}">
@@ -48,10 +48,11 @@ function approachesHtml(state) {
     return `<button class="kind${on ? ' on' : ''}" role="radio" data-approach="${k}" data-focus="approach-${k}" aria-checked="${on}" tabindex="${on ? 0 : -1}">${esc(a.name)} <span class="small">· ${esc(term(a))}</span></button>`;
   }).join('');
   const method = methodById(state.method);
-  const what = here?.kind ? kindOf(method, here.kind).note : method.about;
+  // An approach with kinds of its own is described by its kind, just below.
+  const what = here?.kind ? kindOf(method, here.kind).note : method.kinds.length > 1 ? '' : method.about;
   return `<div class="mthPart"><h3 id="approachLabel">Which approach?</h3>
     <div class="kinds approaches" role="radiogroup" aria-labelledby="approachLabel">${radios}</div>
-    <p class="small">${esc(what)}</p></div>`;
+    ${what ? `<p class="small">${esc(what)}</p>` : ''}</div>`;
 }
 
 function kindsHtml(method, kind) {
@@ -110,31 +111,6 @@ function summaryText(state) {
   return `<b>${esc(methodLabel(state.method, state.kind))}</b> <span class="nowrap">· ${plural(builtCount(routeFor(state)), 'step')}</span>`;
 }
 
-function choicesHtml(name, options, value) {
-  return `<fieldset class="settingChoices"><legend class="srOnly">${esc(name)}</legend>
-    ${options.map(([id, label]) => `<label class="toggle"><input type="radio" name="${name}" value="${esc(id)}" data-focus="${name}-${esc(id)}"${id === value ? ' checked' : ''}> ${esc(label)}</label>`).join('')}</fieldset>`;
-}
-
-// Inside the opened details every choice shows at once (one Change for all).
-function settingHtml({ id, label, value, note = '', options = null }) {
-  const choices = options ? choicesHtml(id, options, options.find(([, l]) => l === value)?.[0]) : `<b>${esc(value)}</b>`;
-  return `<div class="setting"><span class="small">${esc(label)}</span>${choices}${note ? `<span class="small">${esc(note)}</span>` : ''}</div>`;
-}
-
-function settingsHtml(state, method, codesBrought) {
-  const helpNotes = [];
-  if (codesBrought && state.help === HELPS.WHILE) helpNotes.push(`Your ${codesBrought === 1 ? 'code' : `${codesBrought} codes`} from the file are shown on each answer, but can only be changed with “${HELP_NAMES.after}”.`);
-  const how = 'To code part of an answer, click a sentence or select words; the field under the answer codes the whole answer. Counts are per answer and per student.';
-  const called = partName(method.id, state.kind) ?? (method.unit === CODING_UNIT ? null : UNIT_PLURALS[method.unit]);
-  const unitNote = called ? `Your method often codes ${called}. ${how}` : `Your method usually codes whole answers. ${how}`;
-  const settings = [
-    { id: 'help', label: 'Computer helps', value: HELP_NAMES[state.help], note: helpNotes.join(' '), options: [[HELPS.WHILE, HELP_NAMES.while], [HELPS.AFTER, HELP_NAMES.after]] },
-    { id: 'unit', label: 'Coding unit', value: CODING_UNIT_NAME, note: unitNote },
-    { id: 'called', label: 'Groups of codes are called', value: state.called, options: CALLED.map((c) => [c, c]) },
-  ];
-  return `<div class="settings">${settings.map((s) => settingHtml(s)).join('')}</div>`;
-}
-
 function leftOutHtml(preset) {
   const off = Object.entries(preset.tools).filter(([, t]) => t.state === TOOL_STATE.OFF);
   if (!off.length) return '';
@@ -142,33 +118,43 @@ function leftOutHtml(preset) {
     ${off.map(([id, t]) => `<li><b>${esc(toolById(id).name)}.</b> ${esc(t.reason)}</li>`).join('')}</ul></div>`;
 }
 
-function detailHtml(state, codesBrought) {
+function detailHtml(state) {
   if (!state.method) return '<p class="small">Choose a method to see its steps.</p>';
   const method = methodById(state.method);
   const kind = kindOf(method, state.kind);
   const preset = presetFor(method.id, kind.id);
   const note = state.note ? `<p class="notice" role="status">${esc(state.note)}</p>` : '';
-  const details = state.details
-    ? `<div id="mthDetails">${kindsHtml(method, kind)}${settingsHtml(state, method, codesBrought)}${leftOutHtml(preset)}</div>`
-    : '';
   const family = familyOf(method.id);
   const several = family?.approaches.length > 1;
   return `${note}<h2>${esc(several ? family.name : method.name)}</h2><p>${esc(several ? family.about : method.about)}</p>
-    ${approachesHtml(state)}${setupLineHtml(state, method, kind)}${details}${ownToolsHtml(state)}${stepsHtml(state, kind)}`;
+    ${approachesHtml(state)}${kindsHtml(method, kind)}${computerHelpHtml(state, preset)}${ownToolsHtml(state)}${stepsHtml(state, kind)}${leftOutHtml(preset)}`;
 }
 
-// Design round 10 (cause K1): picking a method already settles its kind,
-// when the computer helps and what groups of codes are called. They show
-// as one line, set by the method, with one Change that opens them all.
-function setupLineHtml(state, method, kind) {
-  const parts = [
-    method.kinds.length > 1 && !approachOf(method.id, kind.id)?.kind ? kind.name : null,
-    `computer helps ${lowerFirst(HELP_NAMES[state.help])}`,
-    `groups of codes are called ${state.called}`,
-  ].filter(Boolean);
-  const line = parts.join(' · ');
-  return `<div class="mthPart setupLine"><p><span class="small">Settings:</span> ${esc(line.charAt(0).toLocaleUpperCase() + line.slice(1))}</p>
-    <button class="btn small" id="changeDetails" data-focus="changeDetails" aria-expanded="${Boolean(state.details)}">${state.details ? 'Done' : 'Change'}</button></div>`;
+// Design round 21 (6 Dec): what the computer does in this method, worked
+// out from the method. It replaces the "Computer helps" setting, which was
+// the same switch as "Similar answers while reading" in the Method panel
+// (one job, two homes). It also answers "which methods use clustering or
+// topic models?" without a section of its own.
+export const COMPUTER_TOOLS = Object.freeze(['patterns', 'similar', 'growTheme', 'wholeMap', 'outliers', 'negativeCases', 'wordCounts', 'concordance', 'keywords']);
+const toolWords = (id) => lowerFirst(toolById(id).name);
+
+// { on: words for the tools on at the start, away: one switch away }.
+export function computerHelp(state, preset = presetFor(state.method, state.kind)) {
+  const similar = state.help === HELPS.WHILE ? 'similar answers while you read' : 'similar answers only when you open them';
+  const stateOf = (id) => preset.tools[id].state;
+  const on = COMPUTER_TOOLS.filter((id) => id === 'similar' || stateOf(id) === TOOL_STATE.ON).map((id) => (id === 'similar' ? similar : toolWords(id)));
+  const away = COMPUTER_TOOLS.filter((id) => id !== 'similar' && stateOf(id) === TOOL_STATE.AWAY).map(toolWords);
+  return { on, away };
+}
+
+const listWords = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
+
+// "I'll choose the tools myself" ticks its own tools, so it has no line.
+function computerHelpHtml(state, preset) {
+  if (state.method === OWN.id) return '';
+  const { on, away } = computerHelp(state, preset);
+  const more = away.length ? ` <span class="small">${away.length} more in the Method panel.</span>` : '';
+  return `<div class="mthPart computerHelp"><p><b>Computational and corpus tools:</b> ${esc(listWords(on))}.${more}</p></div>`;
 }
 
 // The method's own settings, for a newly picked method or kind. note: a
@@ -176,7 +162,7 @@ function setupLineHtml(state, method, kind) {
 export function presetState(methodId, kindId, note = null) {
   const preset = presetFor(methodId, kindId);
   const tools = methodId === OWN.id ? ownTools() : {};
-  return { method: methodId, kind: preset.kind, methodHelp: preset.help, help: helpBuilt(preset.help), called: preset.called, tools, note, details: false };
+  return { method: methodId, kind: preset.kind, methodHelp: preset.help, help: helpBuilt(preset.help), called: preset.called, tools, note };
 }
 
 // Where the screen starts: the project's method when it is changed later,
@@ -185,7 +171,9 @@ function firstState(current, start) {
   if (current) {
     const state = presetState(current.id, current.kind);
     const tools = current.id === OWN.id ? { ...state.tools, ...current.tools } : state.tools;
-    return { ...state, help: current.help, called: current.called, tools };
+    // The method sets the word for groups of codes (design round 21); the
+    // help is kept, as it may have been switched in the Method panel.
+    return { ...state, help: current.help, tools };
   }
   if (!start) return { method: null };
   const state = presetState(start.method, start.kind, start.note);
@@ -234,7 +222,7 @@ function shapeHtml(shape, nameOf) {
 }
 
 export function renderMethodScreen(container, options) {
-  const { codesBrought = 0, current = null, start: startAt = null, preconceptions = '', onChoose, onCancel = null, resets = [], shape = null, nameOf = (q) => q } = options;
+  const { current = null, start: startAt = null, preconceptions = '', onChoose, onCancel = null, resets = [], shape = null, nameOf = (q) => q } = options;
   let state = firstState(current, startAt);
   const picked = state.method;
 
@@ -284,7 +272,7 @@ export function renderMethodScreen(container, options) {
   const showDetail = () => {
     const focused = document.activeElement?.closest?.('#methodDetail [data-focus]')?.dataset.focus;
     showExpect();
-    detail.innerHTML = detailHtml(state, codesBrought);
+    detail.innerHTML = detailHtml(state);
     $('#startHelp', container).innerHTML = summaryText(state);
     if (focused) detail.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus();
     wireDetail();
@@ -337,7 +325,7 @@ export function renderMethodScreen(container, options) {
   function wireDetail() {
     const kinds = $$('.kind[data-kind]', detail);
     const pickKind = (kindId) => {
-      state = { ...presetState(state.method, kindId, state.note), details: true };
+      state = presetState(state.method, kindId, state.note);
       showDetail();
       detail.querySelector(`[data-kind="${CSS.escape(kindId)}"]`)?.focus();
     };
@@ -347,7 +335,7 @@ export function renderMethodScreen(container, options) {
     const approaches = $$('[data-approach]', detail);
     const pickApproach = (k) => {
       const a = family.approaches[k];
-      state = { ...presetState(a.method, a.kind ?? null, state.note), details: state.details };
+      state = presetState(a.method, a.kind ?? null, state.note);
       showDetail();
       $$('[data-approach]', detail)[k]?.focus();
     };
@@ -366,22 +354,10 @@ export function renderMethodScreen(container, options) {
       const at = kinds.findIndex((k) => k.dataset.kind === state.kind);
       pickKind(kinds[(at + step + kinds.length) % kinds.length].dataset.kind);
     });
-    const change = $('#changeDetails', detail);
-    if (change) change.onclick = () => { state.details = !state.details; showDetail(); $('#changeDetails', detail).focus(); };
-    for (const radio of $$('.settingChoices input', detail)) {
-      radio.onchange = () => { state[radio.name] = radio.value; showDetail(); };
-    }
     for (const box of $$('[data-tool]', detail)) {
       box.onchange = () => { state.tools = { ...state.tools, [box.dataset.tool]: box.checked }; showDetail(); };
     }
   }
-
-  detail.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !state.details) return;
-    state.details = false;
-    showDetail();
-    $('#changeDetails', detail).focus();
-  });
 
   start.onclick = () => {
     const { method, kind, called, help, tools } = state;
