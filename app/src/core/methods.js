@@ -204,7 +204,7 @@ export const METHODS = Object.freeze([
 // apart from the list. Every built tool is on.
 export const OWN = Object.freeze({
   id: 'own', group: null, name: 'Your own choice of tools',
-  about: 'For a method not listed here. Every tool that is built is on, and you use them in any order.',
+  about: 'For a method not listed here. Tick the tools you want as steps, and use them in any order.',
   help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'own',
   kinds: [{ id: 'own', name: 'Your own', note: '', steps: [['Read and code', 'readCode'], ['Codebook', 'codeCards'], ['Codes to categories', 'categories'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] }],
 });
