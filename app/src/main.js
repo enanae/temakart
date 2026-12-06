@@ -252,7 +252,8 @@ async function startReading(file, session) {
     else save();
   };
 
-  const mountWorkspace = (step = startStep(steps, project.step)) => {
+  // opening: the project overview, on the coding screen (design round 9).
+  const mountWorkspace = (step = startStep(steps, project.step), { opening = false } = {}) => {
     if (mine !== opened || choosingMethod) return;
     const from = workspace && screenOf(workspace);
     const to = steps[step].home?.screen ?? from ?? steps.find((s) => s.home?.screen)?.home.screen ?? SCREENS.CODING;
@@ -260,9 +261,9 @@ async function startReading(file, session) {
     if (workspace) progress.remove(workspace.meaningStatus);
     if (readingScreen) progress.remove(readingScreen);
     atTop();
-    const Kind = to === SCREENS.CODING ? CodingWorkspace : Workspace;
+    const Kind = opening || to === SCREENS.CODING ? CodingWorkspace : Workspace;
     const route = { steps, step, onOpenStep: openStep, onStepChange: keepStep };
-    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, method: methodActions, route });
+    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, method: methodActions, route, opening });
     keepStep(step);
     progress.add(workspace.meaningStatus);
   };
@@ -305,6 +306,10 @@ async function startReading(file, session) {
     }, focusKey),
     addSteps: (methodId, kindId, focusKey) => changeRoute(() => project.addSteps(methodId, kindId, methodLabel(methodId, kindId)), focusKey),
     computerTools: () => openComputerTools(),
+    overview: () => {
+      if (workspace instanceof CodingWorkspace) workspace.showTab('home', 'homeTitle');
+      else mountWorkspace(project.step ?? startStep(steps, null), { opening: true });
+    },
     showWordsToCheck: (on, focusKey) => changeRoute(() => project.showWordsToCheck(on), focusKey),
   };
 
@@ -367,7 +372,13 @@ async function startReading(file, session) {
     });
   }
 
-  if (project.help === HELP.AFTER) {
+  // A kept project with work in it opens on its overview, whatever the
+  // method: the way back in after a break (design round 9).
+  const returning = project.readAnswers.size > 0 || project.codes.names().length > 0;
+  if (returning) {
+    mountWorkspace(startStep(steps, project.step), { opening: true });
+    $('#homeTitle', screen)?.focus({ preventScroll: true });
+  } else if (project.help === HELP.AFTER) {
     openWorkspace();
     focusStep(screen); // a new project opens on its first word to check
   } else {
