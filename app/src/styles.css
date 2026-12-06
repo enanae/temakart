@@ -31,7 +31,7 @@ h2{font:700 20px/1.25 "Figtree",system-ui,sans-serif;margin:0}
 kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);border-radius:5px;padding:2px 5px;background:var(--panel);color:var(--soft)}
 
 /* frame */
-.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:calc(12px + env(safe-area-inset-top,0px)) 12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;letter-spacing:-.01em}
 .brand .mark{width:24px;height:24px;display:block}
 .privacy{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:14px;color:var(--soft)}
@@ -70,6 +70,23 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .btn:disabled{background:var(--panel);border-color:var(--line);color:var(--pencil);cursor:default}
 .btn:hover:not(:disabled){filter:brightness(.96)}
 .field{min-height:44px;padding:0 12px;font-size:16px;border:1px solid #c9cacc;border-radius:var(--r);background:var(--paper)}
+/* Look and feel on a laptop (review, 6 Dec). One focus ring for everything:
+   2 px ink, 2 px away (WCAG 2.4.7). A select looks like the fields and
+   buttons beside it (same height, corner and edge) and keeps the
+   browser's own list when opened. With a mouse or trackpad, controls are
+   40 px (small 36); with touch they stay 44. */
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+html{scrollbar-gutter:stable} /* no sideways jump between short and long pages */
+select,select.field{-webkit-appearance:none;appearance:none;min-height:44px;padding:0 36px 0 12px;border:1px solid #c9cacc;border-radius:var(--r);background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/16px;color:var(--ink);cursor:pointer}
+select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default}
+@media (pointer:fine){
+  .btn,.field,select,select.field,.routeStep{min-height:40px}
+  .btn.small{min-height:36px}
+}
+/* The header and footer line up with the page's own edges on a wide screen. */
+@media (min-width:601px){
+  .top,.foot{padding-left:calc(max((100% - 1180px) / 2, 0px) + max(4vw,16px,env(safe-area-inset-left,0px)));padding-right:calc(max((100% - 1180px) / 2, 0px) + max(4vw,16px,env(safe-area-inset-right,0px)))}
+}
 :is(.btn,.routeStep,.field,.card,.chip,.drop):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .nav{display:flex;gap:8px;flex-wrap:wrap}
 .toggle{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
@@ -221,7 +238,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .toolSwitch .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--paper);border:1px solid var(--pencil);transition:left .15s}
 .toolSwitch[aria-checked="true"] .track{background:var(--dblue);border-color:var(--dblue)}
 .toolSwitch[aria-checked="true"] .knob{left:18px;border-color:var(--dblue)}
-.toolSwitch:focus-visible{outline:3px solid var(--dblue);outline-offset:3px;border-radius:6px}
+.toolSwitch:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
 .toolSwitches .why{display:block}
 .projectHistory .why{display:block}
 .route{order:1;flex:1 1 100%;min-width:0;overflow-x:auto;padding:2px 2px 12px}
@@ -249,13 +266,13 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .deidAdd .field{flex:1 1 260px}
 .deidList{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .deidRow{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:grid;gap:6px;background:var(--paper)}
-.deidRow:focus-visible{outline:3px solid var(--dblue);outline-offset:2px}
+.deidRow:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .deidRow.done{background:var(--panel)}
 .deidGroup{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);display:grid;gap:8px;padding:12px 14px}
 .deidGroup + .deidGroup{margin-top:10px}
 .deidGroup.done{background:var(--panel)}
 .deidGroupHead{display:grid;gap:4px}
-.deidGroupHead:focus-visible{outline:3px solid var(--dblue);outline-offset:4px;border-radius:4px}
+.deidGroupHead:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:4px}
 .deidGroupHead h3{margin:0;font-size:16px}
 .deidGroupHead p{margin:0}
 .deidWords{font-weight:600}
@@ -309,7 +326,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .kwic th{text-align:left;font-weight:600;border-bottom:1px solid var(--line);padding:4px}
 .kwic td{padding:4px;border-bottom:1px solid var(--line);vertical-align:top}
 .kwic td.before{text-align:right;width:45%}.kwic td.word{font-weight:700;white-space:nowrap}.kwic td.after{width:45%}
-.kwic tr:focus-visible{outline:3px solid var(--dblue);outline-offset:-3px}
+.kwic tr:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .kwic .sortBy{background:none;border:0;font:inherit;font-weight:600;padding:0;cursor:pointer;text-decoration:underline}
 @media (max-width:600px){.kwicPanel{top:auto;left:0;width:auto;height:72vh;border-left:0;border-top:1px solid var(--line);border-radius:var(--r) var(--r) 0 0}}
 .deidWord{background:none;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;color:var(--ink)}
@@ -326,7 +343,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .question{margin:0;font-size:14px;color:var(--soft);font-style:italic}
 .quote{font-size:18px;line-height:1.6;margin:0}
 .quote:focus{outline:none}
-.quote:focus-visible{outline:2px solid color-mix(in srgb,var(--dblue) 40%,white);outline-offset:6px;border-radius:4px}
+.quote:focus-visible{outline:2px solid var(--ink);outline-offset:6px;border-radius:4px}
 .interview{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px;max-height:360px;overflow:auto}
 .interview p{margin:0;font-size:15px;color:var(--soft)}
 .interview p.here{color:var(--ink);font-weight:600}
@@ -443,9 +460,8 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .code.chosen .count{color:var(--ink)}
 .moveLine{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .code .count{color:var(--soft);font-variant-numeric:tabular-nums}
-.moveTo{font:14px "Figtree",system-ui,sans-serif;min-height:40px;max-width:9em;border:1px solid var(--line);border-radius:8px;padding:0 4px;background:var(--paper)}
+.moveTo{max-width:12em} /* a select like every other (look and feel review) */
 .moveTo:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-@media (pointer:coarse){.moveTo{min-height:44px}}
 .space{border:1px solid var(--line);border-radius:var(--r);overflow-x:auto;margin-bottom:16px}
 .space svg{display:block;width:100%;min-width:620px;height:auto}
 .mapLines{stroke:var(--ink);stroke-width:1.5}
@@ -805,7 +821,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .cellSquare{width:18px;height:18px;padding:0;border:1px solid var(--pencil);border-radius:4px;background:var(--paper);cursor:pointer;position:relative}
 .cellSquare::after{content:"";position:absolute;inset:-13px}
 .cellSquare.done{background:var(--yellow);border-color:var(--ink)}
-.cellSquare:focus-visible{outline:3px solid var(--dblue);outline-offset:2px}
+.cellSquare:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .chartRows{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .chartRow{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px;scroll-margin-top:150px}
 .chartRow h4{margin:0;font-size:16px}
@@ -919,12 +935,11 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .focusRow .toggle{flex:none}
 .groupLabel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .groupLabel select{max-width:100%}
-.groupLabel select{min-height:44px}
 .recodeCard{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .recodeCard p{margin:0}
 .recodeButtons{display:flex;flex-wrap:wrap;gap:8px}
 .compareWith{display:grid;gap:4px;margin-bottom:12px}
-.compareWith select{min-height:44px;max-width:100%}
+.compareWith select{max-width:100%}
 .memoStep{display:grid;gap:16px;max-width:900px}
 .memoStep h3,.memoStep h4{margin:0}
 .memoAbout{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -938,7 +953,6 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .famBar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .famCount{margin:0}
 .famOrder{display:flex;gap:6px;align-items:center;margin-left:auto}
-.famOrder select{min-height:44px}
 .famCols{display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,2fr);gap:16px;align-items:start}
 .famInterview h3,.famMemo h3{margin:0}
 .famAnswer h4{margin:8px 0 2px;font-size:14px;color:var(--soft)}
@@ -953,7 +967,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .answerList > li.here{padding:12px;margin:4px 0;border:2px solid var(--dblue);border-radius:var(--r);display:grid;gap:8px}
 .listRow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 12px;width:100%;padding:8px 4px;cursor:pointer;min-height:44px}
 .listRow:hover{background:var(--panel)}
-.listRow:focus-visible{outline:3px solid var(--dblue);outline-offset:2px}
+.listRow:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .listRow .rowText{line-height:1.45}
 .listRow .rowCodes{grid-column:2;color:var(--soft)}
 .listPrompt{margin:0;font-size:17px}
@@ -980,7 +994,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .relateForm{margin-top:16px;display:grid;gap:6px}
 .relateForm h4{margin:0}
 .relateSentence{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}
-.relateSentence select,.relatePick select,#coreCategory{min-height:44px;max-width:100%}
+.relateSentence select,.relatePick select,#coreCategory{max-width:100%}
 .relationList,.sortList{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 .relationRow,.sortRow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
 .sortRow p{margin:0}
@@ -1007,7 +1021,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 /* Design round 6: coded segments. The highlighter marks coded words; two
    overlapping segments are marked stronger; the open code's words get an
    edge. Sentences can be chosen with a click. */
-.quote .sent{cursor:pointer}
+.quote .sent{cursor:text} /* text people select: the text cursor, as in any editor */
 mark.coded{background:color-mix(in srgb,var(--yellow) 45%,white);color:inherit;border-radius:3px;padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 mark.coded2{background:color-mix(in srgb,var(--yellow) 80%,white)}
 mark.coded.on{background:var(--yellow);text-decoration:underline 2px var(--ink);text-underline-offset:3px}
@@ -1185,3 +1199,20 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
   .read2 #newCode .formError:not(:empty){display:block;flex-basis:100%}
   .read2 #newCode:has(.formError:not(:empty)){flex-wrap:wrap}
 }
+
+/* iPhone review 1 (6 Dec), PR 1: platform basics.
+   The top bar stays clear of the clock when the app is opened from the Home Screen
+   (see .top). Every control answers a press: a slightly darker fill while the finger
+   is down, in place of Safari's grey flash (HIG Buttons). Touch targets left under
+   44 points reach 44 (HIG Accessibility). On/off settings use Safari's own switch. */
+html{-webkit-tap-highlight-color:transparent}
+:is(.btn,.seg button,.routeStep,.pageTab,.code,.chip,.kind,.wordPick,.gridOpen):active:not(:disabled){filter:brightness(.92)}
+@media (prefers-reduced-motion:no-preference){:is(.btn,.kind):active:not(:disabled){transform:scale(.98)}}
+@media (pointer:coarse){
+  details>summary{min-height:44px;box-sizing:border-box;padding-block:10px}
+  .loopFolded summary{min-height:44px;min-width:44px;display:flex;align-items:center}
+  .kind,.seg button,button.code{min-height:44px}
+  .toggle{min-height:44px}
+  #back{min-width:44px}
+}
+.toggle input[switch]{width:auto;height:auto;flex:none}
