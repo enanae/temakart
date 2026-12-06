@@ -385,14 +385,16 @@ export function renderReadCodeTab(body, ws) {
   wire(body, ws);
   if (inList) wireList(body, ws, rows);
   if (withMap) wireViewSwitch(ws);
-  if (!inList) placeScopeOnPhone(body, ws);
+  placeScopeOnPhone(body, ws);
 }
 
 // Design round 21: on a phone, the choice of which answers come next
 // leaves the answer box for the row with List and Map, in place of the
 // count of answers read (the Overview gives how far the step is), so the
 // answer and its code field start higher. The row is drawn again on every
-// render, so nothing is left behind on other steps.
+// render, so nothing is left behind on other steps. iPhone review 2: the
+// list of short answers does the same, so the open answer starts higher
+// when you come back to it.
 const PHONE = '(max-width:600px)';
 function placeScopeOnPhone(body, ws) {
   const scope = $('.questionScope', body);
