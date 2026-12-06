@@ -6,7 +6,7 @@
 // J skips.
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
-import { shownHtml } from '../shownText.js';
+import { markedHtml } from './parts.js';
 
 const SHOWN = 15;
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
@@ -69,7 +69,7 @@ function recodeHtml(ws) {
   return `${head}
     <div class="recodeCard" data-answer="${esc(next)}">
       <p class="small">${esc(ws.studentName(i))} · ${initial.length ? `initial ${initial.length === 1 ? 'code' : 'codes'}: ${initial.map(esc).join(', ')}` : 'no initial codes'}</p>
-      <p class="quote recodeQuote" tabindex="-1" data-focus="recodeQuote">${shownHtml(project, ws.answers[i])}</p>
+      <p class="quote recodeQuote" tabindex="-1" data-focus="recodeQuote">${markedHtml(ws, ws.answers[i])}</p>
       <div class="nav recodeButtons" role="group" aria-label="Focused codes">
         ${focused.chosen.map((code, k) => `<button class="btn small make" data-give="${esc(code)}" data-focus="give-${k}"${k < 9 ? ` aria-keyshortcuts="${k + 1}"` : ''}>${esc(code)}${k < 9 ? ` ${key(k + 1)}` : ''}</button>`).join('')}
         <button class="btn small" id="noneFits" data-focus="noneFits" aria-keyshortcuts="N">None fits ${key('N')}</button>

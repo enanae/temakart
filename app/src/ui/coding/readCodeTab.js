@@ -145,21 +145,10 @@ function sealHeading(ws) {
 }
 
 // A similar answer as it shows in the project (placeholders and all),
-// with the sentence closest to the answer being coded underlined. The
-// plain pieces come in text order, so each is found in the answer's text
-// from where the last one ended.
+// with the sentence closest to the answer being coded underlined and its
+// coded segments marked.
 function nearHtml(ws, item, here) {
-  const near = closestSentence(item.text, here);
-  let cursor = 0;
-  const decorate = (piece) => {
-    const at = item.text.indexOf(piece, cursor);
-    if (at < 0) return esc(piece);
-    cursor = at + piece.length;
-    const from = Math.max(near.start, at) - at;
-    const to = Math.min(near.end, cursor) - at;
-    if (from >= to) return esc(piece);
-    return `${esc(piece.slice(0, from))}<u class="near">${esc(piece.slice(from, to))}</u>${esc(piece.slice(to))}`;
-  };
+  const decorate = partsDecorator(ws, item, { open: null, sentences: false, near: closestSentence(item.text, here) });
   return shownHtml(ws.project, item, decorate);
 }
 

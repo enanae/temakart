@@ -6,7 +6,7 @@
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { closenessLabel } from '../../core/closeness.js';
-import { shownHtml } from '../shownText.js';
+import { markedHtml } from './parts.js';
 
 const PREVIEWS = 2; // later answers shown under the first, without buttons
 
@@ -32,12 +32,12 @@ function closeList(ws, code, list) {
   if (!list.length) return `${head}<p class="small" tabindex="-1" data-focus="closeEnd">No answer without this code is close in meaning to the coded ones.</p>`;
   const [first, ...rest] = list;
   const card = `<div class="proposal first">
-      <p>${shownHtml(ws.project, ws.answer(first.index))}</p>
+      <p>${markedHtml(ws, ws.answer(first.index), code)}</p>
       <small class="small">${closenessLabel(first.similarity)}${shared(ws, first.index, first.nearest)}${sameNote(ws, first)}</small>
       ${whyField('closeWhy')}
       <div class="yesNo"><button class="btn small decide" id="addCode" data-focus="addCode">Add the code</button><button class="btn small decide" id="notThis" data-focus="notThis">Not this</button></div>
     </div>`;
-  const later = rest.slice(0, PREVIEWS).map((c) => `<div class="proposal"><p>${shownHtml(ws.project, ws.answer(c.index))}</p><small class="small">${closenessLabel(c.similarity)}${c.same.length > 1 ? sameNote(ws, c) : ''}</small></div>`).join('');
+  const later = rest.slice(0, PREVIEWS).map((c) => `<div class="proposal"><p>${markedHtml(ws, ws.answer(c.index), code)}</p><small class="small">${closenessLabel(c.similarity)}${c.same.length > 1 ? sameNote(ws, c) : ''}</small></div>`).join('');
   const more = rest.length > PREVIEWS ? `<p class="small">${plural(rest.length - PREVIEWS, 'more answer')} after these.</p>` : '';
   return head + card + later + more;
 }
@@ -49,7 +49,7 @@ function unlikeList(ws, code, list, codedCount) {
   const [first] = list;
   const maybe = ws.maybeOtherCode(first.index, code);
   return `${head}<div class="proposal first">
-      <p>${shownHtml(ws.project, ws.answer(first.index))}</p>
+      <p>${markedHtml(ws, ws.answer(first.index), code)}</p>
       <small class="small">Furthest from the rest of this code${maybe ? ` · maybe “${esc(maybe)}”?` : ''} · ${esc(ws.studentName(first.index))}</small>
       ${whyField('unlikeWhy')}
       <div class="yesNo"><button class="btn small decide" id="keepCode" data-focus="keepCode">Keep the code</button><button class="btn small decide" id="removeCode" data-focus="removeCode">Remove the code</button></div>

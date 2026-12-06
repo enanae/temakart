@@ -7,7 +7,7 @@
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { groupStudents, countByGroup, SMALL_GROUP } from '../../core/groups.js';
-import { shownHtml } from '../shownText.js';
+import { markedHtml } from './parts.js';
 import { wordsView, wireWords, countsView, wireCounts } from './corpusViews.js';
 import { corpusToolOn } from '../../core/route.js';
 
@@ -115,7 +115,7 @@ function dotRows(ws, groups, seen) {
 function answerLine(ws, i) {
   const answer = ws.answer(i);
   const groups = ws.hidden.map((name) => answer.background[name]).filter(Boolean);
-  return `<p>${shownHtml(ws.project, answer)}<small>${esc(ws.personInFile(answer.personId))} · ${groups.map(esc).join(' · ')}${answer.question ? ` · ${esc(ws.corpus.questionName(answer.question))}` : ''}</small></p>`;
+  return `<p>${markedHtml(ws, answer)}<small>${esc(ws.personInFile(answer.personId))} · ${groups.map(esc).join(' · ')}${answer.question ? ` · ${esc(ws.corpus.questionName(answer.question))}` : ''}</small></p>`;
 }
 
 function answersBox(ws, groups) {
