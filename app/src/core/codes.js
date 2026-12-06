@@ -22,11 +22,12 @@ export class CodeBook {
     this.segments = (segments.list ?? []).map((s) => ({ ...s, codes: [...s.codes] }));
     this.next = segments.next ?? this.segments.length + 1;
     this.union = null; // byAnswer, worked out again after each change
+    this.partsByAnswer = null; // answerId -> segments in text order, likewise
   }
 
   static fromJSON(json, segments) { return new CodeBook(json ?? {}, segments ?? {}); }
 
-  changed() { this.union = null; }
+  changed() { this.union = null; this.partsByAnswer = null; }
 
   // Every answer's codes, whole answer first, then its segments' codes in
   // text order: Map answerId -> [code, ...].
@@ -51,7 +52,13 @@ export class CodeBook {
   // Codes on the whole answer only.
   wholeCodesOf(answerId) { return this.whole.get(answerId) ?? []; }
 
-  segmentsOf(answerId) { return this.segmentsInOrder().filter((s) => s.answerId === answerId); }
+  segmentsOf(answerId) {
+    if (!this.partsByAnswer) {
+      this.partsByAnswer = new Map();
+      for (const s of this.segmentsInOrder()) this.partsByAnswer.set(s.answerId, [...(this.partsByAnswer.get(s.answerId) ?? []), s]);
+    }
+    return this.partsByAnswer.get(answerId) ?? [];
+  }
 
   segmentById(id) { return this.segments.find((s) => s.id === id) ?? null; }
 
