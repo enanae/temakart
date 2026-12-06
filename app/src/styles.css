@@ -801,3 +801,8 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .unusual .card .t{display:-webkit-box;-webkit-line-clamp:4;line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .unusual #moreOutliers,.readOutliers{margin-top:12px}
 .readOutliers summary{display:inline-flex;align-items:center;list-style:none}.readOutliers summary::-webkit-details-marker{display:none}
+/* Round 5, S10: the charted count and its squares on one line; key hints only where there are keys */
+.matrixStrip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.matrixStrip p{margin:0}
+@media (hover:none) and (pointer:coarse){.keysOnly{display:none}}
+@media (max-width:600px){.matrixPick label{flex:1 1 100%}.matrixPick .field{min-width:0;flex:1 1 0}}

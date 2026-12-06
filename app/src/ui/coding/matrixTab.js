@@ -34,7 +34,7 @@ function pickerHtml(ws, sheets, code) {
   return `<div class="matrixPick">
     <label class="small" for="matrixCode">Code to chart</label>
     <select class="field" id="matrixCode" data-focus="matrixCode">${groups}</select>
-    <button class="btn small go" id="matrixNextCode" data-focus="matrixNextCode"${at < codes.length - 1 ? '' : ' disabled'}>Next code</button>
+    <button class="btn small" id="matrixNextCode" data-focus="matrixNextCode"${at < codes.length - 1 ? '' : ' disabled'}>Next code</button>
   </div>`;
 }
 
@@ -57,8 +57,9 @@ function stripHtml(ws, code, students) {
     return `<button class="cellSquare${done ? ' done' : ''}" data-square="${esc(s.personId)}" tabindex="${i ? -1 : 0}" aria-label="${esc(ws.personName(s.personId))}: ${done ? 'charted' : 'no summary yet'}"></button>`;
   }).join('');
   const { charted, of } = chartedOf(ws.project, ws.answers, code);
-  return `<div class="matrixStrip"><p class="small" id="matrixCount" role="status">${charted} of ${plural(of, 'student')} with this code charted</p>
-    <div class="cellSquares" role="group" aria-label="Students with this code. Arrow keys move, Enter goes to the student.">${squares}</div></div>`;
+  // Round 5, S10: the count names the squares beside it, on one line.
+  return `<div class="matrixStrip"><p class="small" id="matrixCount" role="status">${charted} of ${plural(of, 'student')} with this code charted:</p>
+    <div class="cellSquares" role="group" aria-label="Students with this code, filled when charted. Arrow keys move, Enter goes to the student.">${squares}</div></div>`;
 }
 
 // A student's answer opens folded once one of their other cells is
@@ -97,7 +98,7 @@ export function renderMatrixTab(body, ws) {
     ${pickerHtml(ws, sheets, code)}
     ${cardHtml(ws, code)}
     ${stripHtml(ws, code, students)}
-    <p class="small" id="chartHelp">${HELP} <kbd>Enter</kbd> keeps it and goes to the next student, <kbd>Shift+Enter</kbd> to the one before.</p>
+    <p class="small" id="chartHelp">${HELP} <span class="keysOnly"><kbd>Enter</kbd> keeps it and goes to the next student, <kbd>Shift+Enter</kbd> to the one before.</span></p>
     <ol class="chartRows">${students.map((s) => rowHtml(ws, code, s)).join('')}</ol>
   </div>`;
   wire(body, ws, code);
