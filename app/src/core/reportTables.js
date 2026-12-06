@@ -194,7 +194,7 @@ export function settingsText({ draft, modelId, version, groupNames, vectors, at 
     'Settings for the answers file from temakart',
     `Made: ${isoDay(at)}, temakart version ${version}`,
     '',
-    'Columns: answer_id and id_in_file are from the interview file; student is the blind number used in the project;',
+    'Columns: answer_id and id_in_file are from the data file; student is the blind number used in the project;',
     `group_ columns: ${groupNames.length ? groupNames.join(', ') : 'none'}; codes and categories are separated by "; ";`,
     'quotes: how many quotes were chosen from the answer; answer_shown: the answer with placeholders for words that could identify a student.',
     'codes: every code of the answer, on the whole answer or on part of it. Codes on parts (coded segments) are also in the coded-segments file, one row per code and part, with start and end as character places in the answer.',

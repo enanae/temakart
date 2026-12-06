@@ -89,16 +89,36 @@ export function studentsWithCode(project, answers, code) {
   return [...byStudent].map(([personId, list]) => ({ personId, answers: list }));
 }
 
-// How far charting has come for a code: cells with a summary, out of the
+// Below this many words, a student's coded answers are already as short
+// as a summary, so their own words stand in the cell until the researcher
+// writes one (short survey answers, design round 11).
+export const OWN_WORDS_BELOW = 12;
+
+// The student's own words for a cell: their answers with the code, joined,
+// when together they have fewer than OWN_WORDS_BELOW words; else null.
+export function ownWordsOf(answers) {
+  const text = answers.map((a) => a.text.trim()).filter(Boolean).join(' · ');
+  const words = text.match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
+  return words > 0 && words < OWN_WORDS_BELOW ? text : null;
+}
+
+// True when a student's cell for the code is charted: a summary, or
+// answers short enough to stand as their own summary.
+export function isCharted(project, { personId, answers }, code) {
+  return Boolean(project.matrix.summary(personId, code) || ownWordsOf(answers));
+}
+
+// How far charting has come for a code: charted cells, out of the
 // students with the code.
 export function chartedOf(project, answers, code) {
   const students = studentsWithCode(project, answers, code);
-  return { charted: students.filter((s) => project.matrix.summary(s.personId, code)).length, of: students.length };
+  return { charted: students.filter((s) => isCharted(project, s, code)).length, of: students.length };
 }
 
 // What a cell holds in the report and the spreadsheet. A student without
 // the code has an empty cell, as in the method: nothing was indexed there.
 export const CELL = Object.freeze({ NOT_INDEXED: '', NOT_CHARTED: '(no summary yet)' });
+const quoted = (text) => `“${text}”`;
 
 // The matrix as sheets, for the Report step and the spreadsheet: one per
 // theme, students with at least one of its codes as rows. context:
@@ -109,7 +129,8 @@ export function matrixTables(project, { answers, numbers, groupNames, leaveOut =
   // shown(text, where): where says what the text is, for the check.
   const people = new Map();
   for (const answer of answers) if (!people.has(answer.personId)) people.set(answer.personId, answer);
-  const has = (personId, code) => answers.some((a) => a.personId === personId && project.codes.codesOf(a.id).some((c) => sameName(c, code)));
+  const theirs = (personId, code) => answers.filter((a) => a.personId === personId && project.codes.codesOf(a.id).some((c) => sameName(c, code)));
+  const has = (personId, code) => theirs(personId, code).length > 0;
   return matrixSheetsOf(project).map(({ theme, codes }) => {
     const rows = [...people.values()].filter((p) => codes.some((code) => has(p.personId, code))).map((p) => ({
       personId: p.personId,
@@ -118,7 +139,9 @@ export function matrixTables(project, { answers, numbers, groupNames, leaveOut =
       cells: codes.map((code) => {
         if (!has(p.personId, code)) return CELL.NOT_INDEXED;
         const text = project.matrix.summary(p.personId, code);
-        return text ? shown(text, 'summary in the framework matrix') : CELL.NOT_CHARTED;
+        if (text) return shown(text, 'summary in the framework matrix');
+        const own = ownWordsOf(theirs(p.personId, code));
+        return own ? quoted(shown(own, 'answer in the framework matrix')) : CELL.NOT_CHARTED;
       }),
     }));
     return { name: theme ? shown(theme.name, 'category name') : 'Codes in no theme yet', theme, codes: codes.map((code) => shown(code, 'code name')), rows };
@@ -158,6 +181,7 @@ export function matrixWorkbook(project, context) {
     ['About', ''],
     ['Framework matrix', 'One sheet per theme, one row per student with at least one code of the theme, one column per code. Each cell is the researcher’s summary of what the student said about the code (charting, Gale and colleagues 2013).'],
     ['Empty cell', 'The student’s answers have no such code (not indexed).'],
+    ['Text in quotation marks', `The student’s own words: their answers with the code have fewer than ${OWN_WORDS_BELOW} words, so they stand as the summary.`],
     [CELL.NOT_CHARTED, 'The student’s answers have the code, but no summary was written yet.'],
     ['De-identification', 'Names and details that could identify a student are shown as placeholders such as [person 1].'],
   ] });

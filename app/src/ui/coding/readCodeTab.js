@@ -16,7 +16,7 @@ import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
 import { mapOn, wireViewSwitch, renderReadingMap } from '../../map/readingMap.js';
 import { answerSource } from '../../map/mapSources.js';
-import { closestSentence } from '../../core/closestSentence.js';
+import { closestSentence, sentenceRanges } from '../../core/closestSentence.js';
 import { quoteText } from '../../core/quotes.js';
 import { isWholeSentences, partsDecorator, partsOf, placeWords, selectSentences, sentencesCovering, sentencesOf } from './parts.js';
 import { openCodeForm } from '../selectionBar.js';
@@ -174,10 +174,18 @@ function sealHeading(ws) {
 
 // A similar answer as it shows in the project (placeholders and all),
 // with the sentence closest to the answer being coded underlined and its
-// coded segments marked.
+// coded segments marked. A one-sentence answer is shown whole, with no
+// underline: there is no sentence to pick out (short answers, round 11).
 function nearHtml(ws, item, here) {
-  const decorate = partsDecorator(ws, item, { open: null, sentences: false, near: closestSentence(item.text, here) });
+  const near = hasSentences(item.text) ? closestSentence(item.text, here) : null;
+  const decorate = partsDecorator(ws, item, { open: null, sentences: false, near });
   return shownHtml(ws.project, item, decorate);
+}
+
+// True when a text has two or more sentences, so picking one out means
+// something. Many survey answers are one sentence or a few words.
+function hasSentences(text) {
+  return sentenceRanges(text).length > 1;
 }
 
 function similarBox(ws) {
@@ -199,7 +207,7 @@ function similarBox(ws) {
     ? '<button class="btn small show" id="sealAgain" data-focus="sealAgain">Hide again</button>'
     : '<span class="small">Hidden again when you move on.</span>';
   return `<div class="similarOpen"><div class="sideHead"><h2>Similar answers</h2>${seal}</div>
-    <div class="cards"><p class="small nearNote">Each shows the sentence with most words in common with this answer, underlined. Press one to open it.</p>${cards}</div></div>`;
+    <div class="cards"><p class="small nearNote">${list.some(([j]) => hasSentences(ws.answer(j).text)) ? 'In longer ones, the sentence with most words in common with this answer is underlined. ' : ''}Press one to open it.</p>${cards}</div></div>`;
 }
 
 export function renderReadCodeTab(body, ws) {
@@ -207,6 +215,7 @@ export function renderReadCodeTab(body, ws) {
   if (withMap && ws.mapView) { renderReadingMap(body, ws, answerSource(ws)); return; }
   const answer = ws.answer(ws.current);
   const prompt = promptName(ws, answer.question);
+  const sentences = hasSentences(answer.text);
   body.innerHTML = `<div class="read2">
     <div class="answer">
       <div class="nav moveBar">
@@ -219,7 +228,7 @@ export function renderReadCodeTab(body, ws) {
       <div class="meta">${metaLine(ws)}</div>
       ${pageTabs(ws)}
       ${prompt ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
-      <p class="quote" tabindex="-1" data-focus="quote" aria-describedby="partKeys">${shownHtml(ws.project, answer, partsDecorator(ws, answer))}</p>
+      <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer))}</p>
       <div>
         <div class="small label" id="codesLabel">Codes for this answer</div>
         <div class="peekWrap"><div class="answerCodes" id="answerCodes" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
@@ -231,7 +240,7 @@ export function renderReadCodeTab(body, ws) {
         <p class="formError" id="codeError" role="alert"></p>
       </form>
       <p class="small keyLine" id="codeKeys">Enter adds · Shift+Enter adds and opens the next answer · Esc leaves the field</p>
-      <p class="small keyLine" id="partKeys">To code part of the answer, click a sentence or select words. With the answer in focus: ↓ ↑ choose a sentence, Shift+↓ takes the next one too, C codes it.</p>
+      ${sentences ? '<p class="small keyLine" id="partKeys">To code part of the answer, click a sentence or select words. With the answer in focus: ↓ ↑ choose a sentence, Shift+↓ takes the next one too, C codes it.</p>' : ''}
       ${answerMemos(ws)}
     </div>
     <div class="side" id="side">

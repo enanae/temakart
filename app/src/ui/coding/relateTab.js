@@ -152,7 +152,7 @@ function memoLine(project, memo) {
   const about = subjectsOf(memo).map((s) => {
     if (s.kind === 'code' || s.kind === 'category') return nameOf(project, s);
     if (s.kind === 'project') return 'the project';
-    return s.kind === 'interview' ? 'an interview' : 'an answer';
+    return s.kind === 'interview' ? 'a student’s answers' : 'an answer';
   }).join(' and ');
   return esc(about);
 }

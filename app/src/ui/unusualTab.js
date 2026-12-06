@@ -8,7 +8,7 @@ import { shownHtml } from './shownText.js';
 export function renderUnusualTab(body, ws) {
   const { corpus } = ws;
   if (!corpus.hasMeaning) {
-    body.innerHTML = `<div class="unusual"><p class="lede">Outliers are answers with no close neighbour in anyone else's interview. They can be listed once the similar answers are ready.</p>${ws.meaningStatus.slot()}</div>`;
+    body.innerHTML = `<div class="unusual"><p class="lede">Outliers are answers with no close neighbour in anyone else's answers. They can be listed once the similar answers are ready.</p>${ws.meaningStatus.slot()}</div>`;
     return;
   }
   // Round 4, R19 and round 5, S8: outliers are read on purpose, one by one.
@@ -21,7 +21,7 @@ export function renderUnusualTab(body, ws) {
   const more = Math.min(PAGE, unread.length - shown.length);
   body.innerHTML = `<div class="unusual">
     <p class="unusualCount" role="status"><b>${read.length} of ${corpus.unusual.length} read</b>${unread.length ? '' : ' · every outlier is read'}</p>
-    <p class="lede">These ${corpus.unusual.length} answers have no close neighbour in anyone else's interview. Very short answers are left out, because they are lonely only because they say little. So are answers that repeat a sentence from someone else's answer.</p>
+    <p class="lede">These ${corpus.unusual.length} answers have no close neighbour in anyone else's answers. Very short answers are left out, because they are lonely only because they say little. So are answers that repeat a sentence from someone else's answer.</p>
     <div class="cards">${shown.map((o) => card(ws, o, false)).join('')}</div>
     ${more > 0 ? `<button class="btn" id="moreOutliers" data-focus="moreOutliers">Show ${more} more</button>` : ''}
     ${read.length ? `<details class="readOutliers"${ws.outliersReadOpen ? ' open' : ''}><summary class="btn small show">Read (${read.length})</summary><div class="cards">${read.map((o) => card(ws, o, true)).join('')}</div></details>` : ''}

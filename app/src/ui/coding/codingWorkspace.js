@@ -618,7 +618,7 @@ export class CodingWorkspace {
       const check = sameInterviewFile(await this.fingerprints(), file);
       if (!check.same) {
         const differ = check.onlyTheirs + check.changed;
-        this.codersReport = { error: `“${fileName}” was made with a different interview file, or another version of it: ${plural(differ, 'answer')} ${differ === 1 ? 'differs' : 'differ'}. Open the same interview file as the coder who made it, then try again.` };
+        this.codersReport = { error: `“${fileName}” was made with a different data file, or another version of it: ${plural(differ, 'answer')} ${differ === 1 ? 'differs' : 'differ'}. Open the same interview file as the coder who made it, then try again.` };
         return null;
       }
       return file;
@@ -827,7 +827,7 @@ export class CodingWorkspace {
       return { label: `${this.studentName(i).toLowerCase()}'s answer`, open: () => this.go(i) };
     }
     if (kind === 'interview') {
-      return { label: `${this.personName(ref).toLowerCase()}'s interview`, open: () => { this.project.familiarisation.open(ref); this.showTab('familiarise', 'interviewMemo'); } };
+      return { label: `${this.personName(ref).toLowerCase()}'s answers`, open: () => { this.project.familiarisation.open(ref); this.showTab('familiarise', 'interviewMemo'); } };
     }
     return { label: 'the project' };
   }

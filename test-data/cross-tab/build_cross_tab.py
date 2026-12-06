@@ -12,8 +12,21 @@ import openpyxl
 FACULTIES = [("Humaniora", "HF"), ("Samfunnsvitenskap", "SV"), ("Naturvitenskap og teknologi", "MN")]
 ADVANTAGE = {"T4.1", "T4.2", "T4.3"}
 DISADVANTAGE = {"T1", "T2", "T3", "T5", "T6", "T7", "T8"}
-SHORT_ADV = ["Nye perspektiver", "Lære av andre", "Bredere forståelse", "Samarbeid"]
-SHORT_DIS = ["Misforståelser", "Tidkrevende", "Uklar vurdering", "Ujevn innsats"]
+# Short answers, as many survey answers are (round 11 measured the real
+# file only in aggregate: median 15 words, a tenth of 4 words or fewer, a
+# fifth under 8, about one in eight a list). All made up for this file.
+SHORT_ADV = ["Nye perspektiver", "Lære av andre", "Bredere forståelse", "Samarbeid", "Nye venner",
+             "Ser faget mitt utenfra", "Flere måter å tenke på", "Gøy", "Nettverk", "Lærte å forklare",
+             "Bedre til å lytte", "Mer kreativ", "Forstår andre fag bedre", "Motivasjon", "Relevant for jobb"]
+SHORT_DIS = ["Misforståelser", "Tidkrevende", "Uklar vurdering", "Ujevn innsats", "Ingen", "Vet ikke",
+             "Vanskelig å møtes", "Ulikt fagspråk", "Mye koordinering", "Gratispassasjerer", "Stress",
+             "Lite støtte fra faglærer", "Usikker på hva som telles", "Føltes som pynt", "Mindre tid til eget fag"]
+MEDIUM_ADV = ["Jeg fikk se problemet fra flere sider enn før.", "Det var lærerikt å jobbe med folk fra andre fag.",
+              "Vi fant løsninger ingen av oss ville funnet alene.", "Jeg ble tryggere på mitt eget fag.",
+              "Fikk øve på å forklare uten fagsjargong.", "Bedre forberedt på arbeidslivet etter dette."]
+MEDIUM_DIS = ["Det tok lang tid å bli enige om noe.", "Noen gjorde mye mer enn andre i gruppa.",
+              "Vi snakket forbi hverandre i starten.", "Vurderingen passet ikke for alle fagene.",
+              "Vanskelig å finne tid som passet alle.", "Følte at mitt fag ble mindre viktig."]
 CODES = {"T1": "fagspråk", "T2": "skjev arbeidsfordeling", "T3": "uklar vurdering",
          "T4.1": "personlig vekst", "T4.2": "lære samarbeid", "T4.3": "praktisk nytte",
          "T5": "pynt", "T6": "faglig identitet", "T7": "praktiske hindre", "T8": "status mellom fag"}
@@ -33,15 +46,52 @@ def sentences_by_interview(fasit):
     return by
 
 
-def pick(sentences, wanted, rng, short_pool):
-    hits = [(t, th & wanted) for t, th in sentences if th & wanted]
+# The theme a made-up phrase is about, so the coding sheet codes short
+# answers too. Phrases left out (such as "Ingen", "Gøy") get no code.
+PHRASE_THEMES = {
+    "Nye perspektiver": "T4.1", "Lære av andre": "T4.2", "Bredere forståelse": "T4.1", "Samarbeid": "T4.2",
+    "Nye venner": "T4.1", "Ser faget mitt utenfra": "T4.1", "Flere måter å tenke på": "T4.1",
+    "Nettverk": "T4.3", "Lærte å forklare": "T4.2", "Bedre til å lytte": "T4.2", "Mer kreativ": "T4.1",
+    "Forstår andre fag bedre": "T4.1", "Motivasjon": "T4.1", "Relevant for jobb": "T4.3",
+    "Misforståelser": "T1", "Tidkrevende": "T7", "Uklar vurdering": "T3", "Ujevn innsats": "T2",
+    "Vanskelig å møtes": "T7", "Ulikt fagspråk": "T1", "Mye koordinering": "T7", "Gratispassasjerer": "T2",
+    "Lite støtte fra faglærer": "T7", "Usikker på hva som telles": "T3", "Føltes som pynt": "T5",
+    "Mindre tid til eget fag": "T6",
+    "Jeg fikk se problemet fra flere sider enn før.": "T4.1", "Det var lærerikt å jobbe med folk fra andre fag.": "T4.2",
+    "Vi fant løsninger ingen av oss ville funnet alene.": "T4.3", "Jeg ble tryggere på mitt eget fag.": "T4.1",
+    "Fikk øve på å forklare uten fagsjargong.": "T4.2", "Bedre forberedt på arbeidslivet etter dette.": "T4.3",
+    "Det tok lang tid å bli enige om noe.": "T7", "Noen gjorde mye mer enn andre i gruppa.": "T2",
+    "Vi snakket forbi hverandre i starten.": "T1", "Vurderingen passet ikke for alle fagene.": "T3",
+    "Vanskelig å finne tid som passet alle.": "T7", "Følte at mitt fag ble mindre viktig.": "T8",
+}
+
+
+def themes_of(phrases):
+    return {PHRASE_THEMES[p] for p in phrases if p in PHRASE_THEMES}
+
+
+def pick(sentences, wanted, rng, short_pool, medium_pool):
+    """One survey answer: empty, a few words, one short sentence, a list, or
+    one to three sentences from the student's synthetic interview."""
     roll = rng.random()
-    if not hits or roll < 0.08:
-        return ("", set()) if roll < 0.04 else (rng.choice(short_pool), set())
-    chosen = rng.sample(hits, min(len(hits), rng.choice([1, 1, 2, 3])))
-    sep = "\n- " if len(chosen) > 1 and rng.random() < 0.3 else " "
-    text = ("- " if sep == "\n- " else "") + sep.join(t for t, _ in chosen)
-    return text, set().union(*(th for _, th in chosen))
+    if roll < 0.04:
+        return "", set()
+    if roll < 0.22:
+        phrase = rng.choice(short_pool if roll < 0.15 else medium_pool)
+        return phrase, themes_of([phrase])
+    hits = [(t, th & wanted) for t, th in sentences if th & wanted] or [(t, set()) for t, _ in sentences]
+    if roll < 0.36:
+        items = rng.sample(short_pool, rng.choice([2, 3, 3, 4]))
+        themes = themes_of(items)
+        if hits and rng.random() < 0.4:
+            items[-1], extra = rng.choice(hits)
+            themes |= extra
+        return "- " + "\n- ".join(items), themes
+    if not hits:
+        phrase = rng.choice(short_pool)
+        return phrase, themes_of([phrase])
+    chosen = rng.sample(hits, min(len(hits), rng.choice([1, 1, 1, 2, 2, 3, 3])))
+    return " ".join(t for t, _ in chosen), set().union(*(th for _, th in chosen))
 
 
 def students(data, fasit, rng):
@@ -53,8 +103,8 @@ def students(data, fasit, rng):
         if not short:
             continue
         year = min(int(p["Studieår"]), 3)
-        adv, adv_th = pick(by[pid], ADVANTAGE, rng, SHORT_ADV)
-        dis, dis_th = pick(by[pid], DISADVANTAGE, rng, SHORT_DIS)
+        adv, adv_th = pick(by[pid], ADVANTAGE, rng, SHORT_ADV, MEDIUM_ADV)
+        dis, dis_th = pick(by[pid], DISADVANTAGE, rng, SHORT_DIS, MEDIUM_DIS)
         if rng.random() < 0.02 and adv:
             dis, dis_th = adv, adv_th  # same text in both boxes, like a few real students
         out[(year, short)].append((adv, dis, adv_th | dis_th))

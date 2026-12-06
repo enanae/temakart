@@ -123,12 +123,12 @@ export function codebookFileSheets(project, { fingerprint, answers, withQuoting 
   const about = [
     ['What this is', 'A codebook from temakart, to give to a second coder. Bring it in on the Codebook step.'],
     ['What it holds', `${codes.length} ${codes.length === 1 ? 'code' : 'codes'} with their definitions and coding rules, the answer id of each example, the method settings, and ${memos.length} ${memos.length === 1 ? 'memo' : 'memos'} on codes.`],
-    ['What it never holds', 'Interview text, which answers have which codes (your coding), or the computer’s readings of the answers.'],
+    ['What it never holds', 'Answer text, which answers have which codes (your coding), or the computer’s readings of the answers.'],
     ['Memos that quote an answer', quotingLine],
     ['De-identification', deidLine(deid)],
-    ['Examples', 'An example is named by its answer id (the cell or row in the interview file), so your partner sees the answer in their own copy of the file.'],
+    ['Examples', 'An example is named by its answer id (the cell or row in the data file), so your partner sees the answer in their own copy of the file.'],
     [KEY.fingerprint, fingerprint],
-    ['About the fingerprint', 'A short code made from the interview file, so your partner’s app can check that you both have the same file. The text cannot be read back from it.'],
+    ['About the fingerprint', 'A short code made from the data file, so your partner’s app can check that you both have the same file. The text cannot be read back from it.'],
     ['Method', methodLabel(project.method)],
     [KEY.method, project.method ? `${project.method.id}/${project.method.kind}` : ''],
     [KEY.called, project.method?.called ?? ''],
@@ -143,7 +143,7 @@ export function codebookFileSheets(project, { fingerprint, answers, withQuoting 
 
 function deidLine(deid) {
   const count = deid?.sheet ? deid.sheet.rows.length - 1 : 0;
-  const decided = count ? `${count} de-identification ${count === 1 ? 'decision' : 'decisions'}, each word named only by a fingerprint that needs the interview file to match, so no word from the answers is in this file.` : 'No de-identification decisions.';
+  const decided = count ? `${count} de-identification ${count === 1 ? 'decision' : 'decisions'}, each word named only by a fingerprint that needs the data file to match, so no word from the answers is in this file.` : 'No de-identification decisions.';
   const own = deid?.ownLeftOut ? ` ${deid.ownLeftOut} ${deid.ownLeftOut === 1 ? 'word or phrase' : 'words or phrases'} typed in by the person who made the file could not go in without the words themselves; they tell their partner which.` : '';
   return decided + own;
 }
