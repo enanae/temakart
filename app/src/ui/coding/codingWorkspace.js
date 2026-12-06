@@ -41,7 +41,7 @@ import { renderCompareTab } from './compareTab.js';
 import { renderWordsTab } from './wordsTab.js';
 import { renderMatrixTab } from './matrixTab.js';
 import { renderCodersTab } from './codersTab.js';
-import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, switchAlpha } from '../../core/coders.js';
+import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, switchAlpha, setOverlap } from '../../core/coders.js';
 import { closeButNotCoded, codedButUnlike, closestOtherCode, pickAnswers, groupSameText } from '../../core/challenge.js';
 import { SharedWords } from '../../core/sharedWords.js';
 import { aboutOf, wireMemoBlocks } from '../memoBlock.js';
@@ -596,7 +596,7 @@ export class CodingWorkspace {
   async bringInPartnerFile(fileName, buffer) {
     const file = await this.readCodingFileFrom(fileName, buffer);
     if (file) {
-      const { both, differ } = bringInPartner(this.project, file, fileName);
+      const { both, differ } = bringInPartner(this.project, file, fileName, Date.now(), this.answerLength);
       this.coderAt = 0;
       this.coderReason = '';
       this.coderNew = false;
@@ -607,7 +607,21 @@ export class CodingWorkspace {
     this.changed();
   }
 
-  shownDisagreements() { return disagreements(this.project, this.indexById); }
+  // The length of an answer's text, or undefined when it is not in the
+  // open file (design round 7: agreement on coded segments).
+  answerLength = (id) => {
+    const i = this.indexById.get(id);
+    return i === undefined ? undefined : this.answer(i).text.length;
+  };
+
+  shownDisagreements() { return disagreements(this.project, this.indexById, this.answerLength); }
+
+  // Design round 7: the share of text two coded segments must share to match.
+  setOverlapShown(overlap) {
+    setOverlap(this.project, overlap);
+    this.focusNext('overlapRule');
+    this.changed();
+  }
 
   moveDisagreement(step) {
     const rows = this.shownDisagreements();

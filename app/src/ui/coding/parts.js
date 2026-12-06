@@ -54,6 +54,45 @@ export function partsDecorator(ws, answer, { open = ws.peekCode, sentences: choo
 // are not wrapped.
 export const markedHtml = (ws, answer, open = null) => shownHtml(ws.project, answer, partsDecorator(ws, answer, { open, sentences: false }));
 
+// Compare coders (design round 7): one answer with both coders' coded
+// segments, yours with the highlighter mark, your partner's underlined.
+// Codes on the whole answer are left out of the text (the code lists say
+// "whole answer"). places: { mine, theirs } segments.
+export function twoCodingsHtml(ws, answer, { mine, theirs }) {
+  const { text } = answer;
+  const part = (s) => s.from > 0 || s.to < text.length;
+  const a = mine.filter(part);
+  const b = theirs.filter(part);
+  const cuts = new Set([...a, ...b].flatMap((s) => [s.from, s.to]));
+  let cursor = 0;
+  const covers = (list, from, to) => list.some((s) => s.from <= from && to <= s.to);
+  const stretch = (from, to) => {
+    let html = esc(text.slice(from, to));
+    if (covers(b, from, to)) html = `<span class="theirs">${html}</span>`;
+    return covers(a, from, to) ? `<mark class="coded">${html}</mark>` : html;
+  };
+  return shownHtml(ws.project, answer, (piece) => {
+    const at = text.indexOf(piece, cursor);
+    if (at < 0) return esc(piece);
+    const end = at + piece.length;
+    cursor = end;
+    const edges = [at, ...[...cuts].filter((c) => c > at && c < end).sort((x, y) => x - y), end];
+    return edges.slice(1).map((to, k) => stretch(edges[k], to)).join('');
+  });
+}
+
+// Where segments sit in an answer, in words: "whole answer", "sentence 2",
+// "part of sentences 2 to 3". '' for no segments.
+export function placeWords(answer, segments) {
+  if (!segments.length) return '';
+  if (segments.some((s) => s.from <= 0 && s.to >= answer.text.length)) return 'whole answer';
+  return segments.map((s) => {
+    const [first, last] = sentencesCovering(answer, s.from, s.to) ?? [0, 0];
+    const which = first === last ? `sentence ${first + 1}` : `sentences ${first + 1} to ${last + 1}`;
+    return isWholeSentences(answer, s.from, s.to) ? which : `part of ${which}`;
+  }).join(' and ');
+}
+
 export const sentencesOf = (answer) => sentenceRanges(answer.text);
 
 // Selects sentences i..j of the answer on screen (as if the person had
