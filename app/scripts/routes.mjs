@@ -199,7 +199,8 @@ async function overviewAndMemos(page, run, shot) {
   if (!listed) run.problems.push('the Project overview lists no steps');
   else run.seen.add('steps on the Project overview');
   await shot('overview');
-  await page.click('#projectMenu');
+  // On a phone the Project buttons are a list on the overview (iPhone review, PR 4).
+  if (await page.locator('#projectMenu').isVisible()) await page.click('#projectMenu');
   await page.click('#memosToggle');
   await sleep(600);
   if (await page.locator('.offRoute').count()) run.seen.add('Memos page');

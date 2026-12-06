@@ -269,7 +269,7 @@ export function renderCategoriesTab(body, ws) {
   const show = { board, map, define }[view];
   body.innerHTML = `<div class="cmpTop">
       <div>${toolTitle(ws, view)}</div>
-      <div class="seg" role="group" aria-label="View">
+      <div class="seg" role="group" data-arrows aria-label="View">
         ${views.map((v) => `<button class="${view === v ? 'on' : ''}" data-view="${v}" data-focus="view-${v}" aria-pressed="${view === v}">${viewName(ws, v)}</button>`).join('')}
       </div>
     </div>
