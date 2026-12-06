@@ -4,11 +4,11 @@
 //
 // Every label a person sees (buttons, headings, menu and field names,
 // tooltips, screen reader names, audit trail lines) must be listed in
-// test/labels.tsv with where the word comes from. When this test fails on
+// test/labels.txt with where the word comes from. When this test fails on
 // a new label:
 //   1. Look the term up in /mnt/project-files/reference/terminology.md
 //      (the project's terminology guide) or the field's literature.
-//   2. Add one line to labels.tsv: the label, a tab, then its source:
+//   2. Add one line to labels.txt: the label, a tab, then its source:
 //        guide                 a row of the terminology guide
 //        field: <who uses it>  e.g. field: Charmaz 2014
 //        software: <tools>     e.g. software: NVivo, ATLAS.ti
@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { appLabels, appText, bareLabel, labelsInPiece, stringPieces } from '../scripts/visibleLabels.mjs';
 
 const SRC = new URL('../src/', import.meta.url).pathname;
-const LIST = new URL('./labels.tsv', import.meta.url).pathname;
+const LIST = new URL('./labels.txt', import.meta.url).pathname;
 const SOURCE = /^(baseline 2026-12-06|guide|field: \S.*|software: \S.*|plain: \S.*)$/;
 
 const listed = () => {
@@ -64,19 +64,19 @@ test('the label finder reads labels out of templates, with values as …', () =>
   assert.equal(bareLabel('A whole sentence. Then another.'), null);
 });
 
-test('every label in the app is in labels.tsv, with a source', () => {
+test('every label in the app is in labels.txt, with a source', () => {
   const rows = listed();
   const missing = [...appLabels(SRC)].filter(([label]) => !rows.has(label))
     .map(([label, files]) => `${label}\t(in ${[...files].join(', ')})`);
-  assert.deepEqual(missing, [], 'New labels need a line in test/labels.tsv with their source (see the top of this test).');
+  assert.deepEqual(missing, [], 'New labels need a line in test/labels.txt with their source (see the top of this test).');
   const noSource = [...rows].filter(([, source]) => !SOURCE.test(source)).map(([label]) => label);
-  assert.deepEqual(noSource, [], 'These rows of labels.tsv have no source of a known kind (guide, field:, software:, plain:).');
+  assert.deepEqual(noSource, [], 'These rows of labels.txt have no source of a known kind (guide, field:, software:, plain:).');
 });
 
-test('labels.tsv lists no label the app no longer has', () => {
+test('labels.txt lists no label the app no longer has', () => {
   const now = appLabels(SRC);
   const stale = [...listed().keys()].filter((label) => !now.has(label));
-  assert.deepEqual(stale, [], 'Remove these rows from test/labels.tsv.');
+  assert.deepEqual(stale, [], 'Remove these rows from test/labels.txt.');
 });
 
 test('no sentence in the app uses a word the terminology guide rules out', () => {

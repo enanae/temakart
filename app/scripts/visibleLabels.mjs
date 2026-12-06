@@ -1,7 +1,7 @@
 // Finds the labels a person sees in the app (button, heading, menu and
 // field names, tooltips, screen reader names) by reading the source, so a
 // test can check every one against the list of approved terms
-// (test/labels.tsv). Pure functions; run as a script it prints the labels.
+// (test/labels.txt). Pure functions; run as a script it prints the labels.
 //
 // A label is written in the source as a template like
 //   `<button …>Apply code “${esc(code)}”</button>`
