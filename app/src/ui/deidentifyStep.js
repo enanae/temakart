@@ -102,7 +102,7 @@ function rowHtml(row, texts, deid, labelOpen) {
     <div class="nav">${checked || deid.isByUse(row.key)
       ? decidedHtml(row, texts, deid, labelOpen)
       : `<button class="btn small decide" data-replace="${key}" data-focus="replace-${key}">Replace all <kbd>R</kbd></button>
-         <button class="btn small decide" data-not="${key}" data-focus="not-${key}">Not identifying <kbd>N</kbd></button>
+         <button class="btn small" data-not="${key}" data-focus="not-${key}">Not identifying <kbd>N</kbd></button>
          ${row.uses > 1 ? `<button class="btn small show" data-by-use="${key}" data-focus="byUse-${key}">Decide use by use</button>` : ''}`}</div>
   </li>`;
 }
