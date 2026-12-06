@@ -42,3 +42,61 @@ test('round 12: similar answers come right after a short cloud of codes, coverag
   assert.doesNotMatch(src, /mineRow/);
   assert.doesNotMatch(read('styles.css'), /\.mineRow/);
 });
+
+test('shape check: a project left on the old similar step reopens on the reading step before it', async () => {
+  const { routeOf } = await import('../src/core/route.js');
+  const { moveSavedStep } = await import('../src/core/stepMigration.js');
+  const { presetFor } = await import('../src/core/methods.js');
+  const preset = presetFor('fw', 'gale');
+  const project = { method: { id: 'fw', kind: 'gale', called: preset.called, tools: {} }, help: preset.help };
+  const old = routeOf(project, { withSimilarStep: true });
+  project.step = old.findIndex((s) => s.tool === 'similar');
+  const after = old[project.step + 1].tool;
+  moveSavedStep(project, Date.now(), 6);
+  assert.equal(routeOf(project)[project.step].label, 'Indexing');
+  const later = { ...project, step: old.findIndex((s) => s.tool === after) };
+  moveSavedStep(later, Date.now(), 6);
+  assert.equal(routeOf(later)[later.step].tool, after, 'later steps keep their place');
+  const saved7 = { ...project, step: 3 };
+  moveSavedStep(saved7, Date.now(), 7);
+  assert.equal(saved7.step, 3, 'work saved with routes version 7 is not moved');
+});
+
+test('shape check: the map of all answers is on wherever similar answers are', async () => {
+  const { toolOn } = await import('../src/core/route.js');
+  const { presetFor } = await import('../src/core/methods.js');
+  for (const [id, kind] of [['fw', 'gale'], ['dca', 'hsiehShannon'], ['ta', 'codebook']]) {
+    const p = presetFor(id, kind);
+    assert.equal(toolOn({ method: { id, kind, tools: {} }, help: p.help }, 'wholeMap'), true, id);
+  }
+  assert.equal(toolOn({ method: { id: 'ta', kind: 'reflexive', tools: {} }, help: 'after' }, 'wholeMap'), false);
+  assert.equal(toolOn({ method: { id: 'fw', kind: 'gale', tools: { wholeMap: false } }, help: 'while' }, 'wholeMap'), false, 'the person’s switch wins');
+});
+
+test('shape check: the data overview counts lengths, short answers and lists, never text', async () => {
+  const { dataShape, isList } = await import('../src/core/dataShape.js');
+  const answers = [
+    { personId: 'a', question: 'q1', text: 'Samarbeid' },
+    { personId: 'a', question: 'q2', text: '- tid\n- språk' },
+    { personId: 'b', question: 'q1', text: 'Vi lærte mye av hverandre og fant nye måter å jobbe sammen på i gruppa.' },
+  ];
+  const shape = dataShape(answers);
+  assert.equal(shape.answers, 3);
+  assert.equal(shape.students, 2);
+  assert.equal(shape.short, 2);
+  assert.equal(shape.lists, 1);
+  assert.deepEqual(shape.bands, [2, 0, 1, 0, 0]);
+  assert.deepEqual(shape.questions.map((q) => [q.question, q.answers]), [['q1', 2], ['q2', 1]]);
+  assert.ok(!JSON.stringify(shape).includes('Samarbeid'), 'no answer text');
+  assert.equal(isList('1. en\n2. to'), true);
+  assert.equal(isList('Bare en linje - med strek'), false);
+});
+
+test('shape check: similar answers carry a small map and a Give button for the last code', () => {
+  const src = read('ui/coding/readCodeTab.js');
+  assert.match(src, /<div class="nearMap" id="nearMap"><\/div>/);
+  assert.match(src, /data-give="\$\{j\}"/);
+  assert.match(src, /<div class="cards" data-arrows role="group"/);
+  assert.match(read('ui/coding/codingWorkspace.js'), /giveCode\(j, code, focus\)/);
+  assert.match(read('ui/methodScreen.js'), /\$\{current \? '' : shapeHtml\(shape, nameOf\)\}/);
+});

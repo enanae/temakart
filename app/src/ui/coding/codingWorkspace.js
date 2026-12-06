@@ -395,6 +395,18 @@ export class CodingWorkspace {
     return { code, added: true };
   }
 
+  // Shape check (6 Dec 2026): gives a similar answer (index j) the code,
+  // from the similar answers beside the answer being read. The audit trail
+  // says so, and focus stays on the button.
+  giveCode(j, code, focus) {
+    if (!code) return;
+    const added = this.project.codeAnswer(this.answers[j].id, code);
+    if (added === null) return;
+    this.project.history.add(`Gave “${added}” to a similar answer (${this.studentName(j).toLowerCase()})`);
+    this.focusNext(focus);
+    this.changed();
+  }
+
   removeCode(code) {
     this.peekCode = null;
     this.project.uncodeAnswer(this.answers[this.current].id, code);

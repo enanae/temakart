@@ -120,6 +120,10 @@ export function toolOn(project, tool, steps = joinedSteps(project.method)) {
   if (tool === 'similar') return project.help === HELP.WHILE;
   const set = project.method.tools?.[tool];
   if (set !== undefined) return set;
+  // Shape check (6 Dec 2026): where similar answers are shown, the map of
+  // all answers is there too, so "close by in space" is one switch away
+  // in every method that lets the computer help while reading.
+  if (tool === 'wholeMap' && project.help === HELP.WHILE) return true;
   const preset = presetFor(project.method.id, project.method.kind);
   return preset.tools[tool].state === TOOL_STATE.ON || steps.some(([, t]) => t === tool);
 }
@@ -132,11 +136,21 @@ export function corpusToolOn(project, tool) { return project.method ? toolOn(pro
 const FIRST_PASS = ['focusedCoding'];
 const BEFORE_READING = ['familiarisation'];
 
-function methodSteps(project) {
+// Shape check (6 Dec 2026): similar answers are on the coding screen, so
+// "Similar answers while reading" is no longer a step of its own, unless a
+// method names it (grounded theory's Constant comparison) or Theme
+// suggestions is on: themes are made on that reading screen.
+// withSimilarStep: the route as it was before (routes version 7).
+function similarStep(project, on, withSimilarStep) {
+  return withSimilarStep || on('growTheme');
+}
+
+function methodSteps(project, { withSimilarStep = false } = {}) {
   const joined = joinedSteps(project.method);
   const on = (tool) => tool === 'report' || toolOn(project, tool, joined);
   const named = new Set(joined.map(([, tool]) => tool));
-  const extra = TOOLS.filter(({ id }) => !named.has(id) && homeOf(id)?.screen && !homeOf(id).within && on(id)).map(({ id, name }) => [name, id]);
+  const ownStep = (id) => id !== 'similar' || similarStep(project, on, withSimilarStep);
+  const extra = TOOLS.filter(({ id }) => !named.has(id) && homeOf(id)?.screen && !homeOf(id).within && ownStep(id) && on(id)).map(({ id, name }) => [name, id]);
   const kept = joined.filter(([, tool]) => on(tool));
   const first = on(FIRST[1]) ? [FIRST] : [];
   const extras = extra.filter(([, id]) => id !== FIRST[1]);
@@ -171,8 +185,8 @@ function joinLoop(steps) {
 // keep their place in the method's order, so saved projects still find
 // their step, but get no number and are skipped by Next (round 4, R17).
 // sameAs: the earlier step that opens the same screen, if any (R1).
-export function routeOf(project) {
-  const steps = project.method ? methodSteps(project) : LEGACY[project.help];
+export function routeOf(project, options = {}) {
+  const steps = project.method ? methodSteps(project, options) : LEGACY[project.help];
   let shown = 0;
   const seen = new Map();
   return steps.map(([label, tool, inLoop = false]) => {

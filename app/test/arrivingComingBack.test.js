@@ -36,8 +36,10 @@ test('every method screen lists the same steps, numbered alike, as the route it 
   }
 });
 
-test('qualitative content analysis shows its 8 numbered steps, not 5', () => {
-  assert.equal(builtCount(routeFor(presetState('qca', 'eloKyngas'))), 8); // Familiarisation is built since round 1
+test('qualitative content analysis shows its 7 numbered steps, not 5', () => {
+  // Familiarisation is built since round 1; Similar answers while reading
+  // left the route in the shape check (6 Dec): they are on the coding screen.
+  assert.equal(builtCount(routeFor(presetState('qca', 'eloKyngas'))), 7);
 });
 
 test('choosing the tools yourself starts with a short route of the ticked tools (N7)', () => {
@@ -69,7 +71,7 @@ test('a card opens the project first and names the step it was left on (N5)', ()
   const project = chosen(presetState('qca', 'eloKyngas'));
   project.step = 2; // Open coding (index 1 is Familiarisation)
   saveSession(key, { themes, read, current, project, about: { fileName: 'mine.xlsx', savedAt: 0 } });
-  assert.equal(placeOf(key).step, 'step 3 of 8, Open coding');
+  assert.equal(placeOf(key).step, 'step 3 of 7, Open coding');
   const html = cardHtml(savedWork()[0], false);
   const buttons = [...html.matchAll(/<button class="([^"]*)"[^>]*>([^<]*)</g)].map(([, c, text]) => [c, text]);
   assert.deepEqual(buttons[0], ['btn go', 'Continue at step 3']);

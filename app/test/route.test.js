@@ -69,7 +69,10 @@ test('a new method starts its route from the beginning', () => {
 
 test('tools the method has on, but in no step, get a step right after the first reading step', () => {
   const labels = (help) => routeOf(withMethod('qca', 'eloKyngas', help)).map((s) => s.label);
-  assert.deepEqual(labels('while').slice(2, 5), ['Open coding', 'Similar answers while reading', 'Codebook']);
+  assert.deepEqual(labels('while').slice(2, 4), ['Open coding', 'Codebook']);
+  assert.ok(!labels('while').includes('Similar answers while reading'), 'similar answers are on the coding screen, not a step (shape check)');
+  assert.ok(routeOf(withMethod('ta', 'codebook', 'while')).some((s) => s.tool === 'similar'), 'kept where themes are made on that screen');
+  assert.ok(routeOf(withMethod('gt', 'constructivist', 'while')).some((s) => s.label === 'Constant comparison'), 'kept where the method names it');
   assert.ok(!labels('while').includes('Theme suggestions'), 'no theme step in a categories method (round 5, S3c)');
   assert.ok(!labels('after').includes('Similar answers while reading'), 'similar answers go with how the computer helps');
   assert.ok(!routeOf(withMethod('ta', 'reflexive')).some((s) => s.tool === 'growTheme'), 'a tool the method leaves out gets no step');
