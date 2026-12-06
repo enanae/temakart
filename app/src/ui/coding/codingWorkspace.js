@@ -205,6 +205,9 @@ export class CodingWorkspace {
     else if (this.tab === 'report') renderReportStep(body, this);
     else TABS.find(([id]) => id === this.tab)[2](body, this);
     tidyToolHeading(body, this.routeNav.step);
+    // Round 6 (T6): one filled main button. Where the step has its own main
+    // move (Random order), Next step is drawn in outline.
+    $('#nextStep', this.container)?.classList.toggle('second', Boolean($('#nextInOrder', body)));
     this.wireMemos($('#tabBody', this.container));
     this.projectBar.refresh();
     if (focusKey) this.refocus(focusKey);

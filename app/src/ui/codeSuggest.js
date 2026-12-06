@@ -51,8 +51,15 @@ export function attachCodeSuggest(field, names) {
   list.setAttribute('aria-label', 'Codes you have');
   list.hidden = true;
   const holder = field.parentElement;
-  if (getComputedStyle(holder).position === 'static') holder.style.position = 'relative';
   field.after(list);
+  // Round 6 (T5): nothing here reads the layout while the screen is drawn;
+  // the holder is checked once, the first time the list opens.
+  let held = false;
+  const hold = () => {
+    if (held) return;
+    held = true;
+    if (getComputedStyle(holder).position === 'static') holder.style.position = 'relative';
+  };
 
   let shown = [];
   let active = -1;
@@ -96,7 +103,7 @@ export function attachCodeSuggest(field, names) {
     list.style.maxHeight = `${MOST * 2.25}rem`;
     active = -1;
     mark();
-    place();
+    if (list.hidden) { hold(); place(); } // the field does not move while you type
     list.hidden = false;
     field.setAttribute('aria-expanded', 'true');
   };
