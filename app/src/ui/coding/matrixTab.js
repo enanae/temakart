@@ -11,7 +11,7 @@ import { plural } from '../plural.js';
 import { shownHtml } from '../shownText.js';
 import { matrixSheetsOf, studentsWithCode, chartedOf } from '../../core/frameworkMatrix.js';
 
-const HELP = 'A short summary in your own words, keeping the student’s words where you can (Gale and colleagues 2013).';
+const HELP = 'Summarise in your own words, keeping the student’s words where you can (Gale et al. 2013).';
 
 const fieldKey = (personId) => `sum-${personId}`;
 
@@ -42,9 +42,11 @@ function cardHtml(ws, code) {
   const card = ws.project.codeCards.of(code);
   const own = (text) => esc(ws.project.deid.shown(text, null));
   const theme = ws.project.categories.categoryOf(code);
-  return `<div class="matrixCard" aria-labelledby="matrixCardTitle">
-    <h3 id="matrixCardTitle">${esc(code)}${theme ? ` <span class="small">in the theme ${esc(theme.name)}</span>` : ''}</h3>
-    ${card.definition ? `<p><b>Definition:</b> ${own(card.definition)}</p>` : `<p class="small">No definition yet. Write one in ${esc(ws.routeNav.nameOf(['codeCards'], 'the Codebook'))}, so the summaries stay close to the code.</p>`}
+  // Round 5, S10: no heading, since the code's name is in the picker
+  // just above; the definition and rule are the lines that matter here.
+  const where = theme ? ` <span class="small">(in the theme ${esc(theme.name)})</span>` : '';
+  return `<div class="matrixCard">
+    ${card.definition ? `<p><b>Definition:</b> ${own(card.definition)}${where}</p>` : `<p class="small">No definition yet; write one in ${esc(ws.routeNav.nameOf(['codeCards'], 'the Codebook'))}.${where}</p>`}
     ${card.rule ? `<p><b>Coding rule:</b> ${own(card.rule)}</p>` : ''}
   </div>`;
 }
@@ -58,7 +60,7 @@ function stripHtml(ws, code, students) {
   }).join('');
   const { charted, of } = chartedOf(ws.project, ws.answers, code);
   // Round 5, S10: the count names the squares beside it, on one line.
-  return `<div class="matrixStrip"><p class="small" id="matrixCount" role="status">${charted} of ${plural(of, 'student')} with this code charted:</p>
+  return `<div class="matrixStrip"><p class="small" id="matrixCount" role="status">${charted} of ${plural(of, 'student')} charted:</p>
     <div class="cellSquares" role="group" aria-label="Students with this code, filled when charted. Arrow keys move, Enter goes to the student.">${squares}</div></div>`;
 }
 
@@ -95,9 +97,8 @@ export function renderMatrixTab(body, ws) {
   ws.matrixCode = code;
   const students = studentsWithCode(ws.project, ws.answers, code);
   body.innerHTML = `<div class="matrixStep">
-    ${pickerHtml(ws, sheets, code)}
+    <div class="matrixTop">${pickerHtml(ws, sheets, code)}${stripHtml(ws, code, students)}</div>
     ${cardHtml(ws, code)}
-    ${stripHtml(ws, code, students)}
     <p class="small" id="chartHelp">${HELP} <span class="keysOnly"><kbd>Enter</kbd> keeps it and goes to the next student, <kbd>Shift+Enter</kbd> to the one before.</span></p>
     <ol class="chartRows">${students.map((s) => rowHtml(ws, code, s)).join('')}</ol>
   </div>`;
