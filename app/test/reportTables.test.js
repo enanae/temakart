@@ -37,7 +37,7 @@ test('counts are students per group, answers per student, and codes per answer',
   const { p, context } = setup();
   const { sheets, texts } = countSheets(p, context);
   const byGroup = sheets.find((s) => s.name === 'By group').rows;
-  assert.deepEqual(byGroup[0], ['Category or code', 'Kind', 'HF (1 students)', 'SV (1 students)', 'All students']);
+  assert.deepEqual(byGroup[0], ['Category or code', 'Kind', 'HF (1 students, 1 read)', 'SV (1 students, 1 read)', 'All students (2, 2 read)']);
   assert.deepEqual(byGroup[1], ['Working together', 'Category', 1, 1, 2]);
   assert.deepEqual(byGroup.find((r) => r[0] === 'nytte'), ['nytte', 'Code', 0, 1, 1]);
   const byStudent = sheets.find((s) => s.name === 'By student').rows;

@@ -37,6 +37,8 @@ const categoriesOf = (project, answerId) => {
 // D2: counts of students per group, and codes per student and per answer.
 // context: { answers, numbers, groupNames }.
 export function countSheets(project, { answers, numbers, groupNames }) {
+  // Read, as in Compare groups: opened or given a code.
+  const read = new Set(answers.filter((a) => project.readAnswers?.has(a.id) || project.codes.codesOf(a.id).length).map((a) => a.personId));
   const { texts, add } = collector();
   const own = (text, where) => add(project.deid.shown(text, null), where);
   const codes = project.codes.names();
@@ -52,10 +54,13 @@ export function countSheets(project, { answers, numbers, groupNames }) {
   const sheets = [];
   if (groupNames.length) {
     const groups = groupStudents(people.map((a) => ({ id: a.personId, groups: a.background ?? {} })), groupNames);
-    const withIt = (thing, group) => group.students.filter((id) => answersOf(id).some(thing.has)).length;
+    // Design round 14: counted as in the app, out of the students read.
+    const readIn = (ids) => ids.filter((id) => read.has(id));
+    const withIt = (thing, ids) => readIn(ids).filter((id) => answersOf(id).some(thing.has)).length;
+    const everyone = people.map((p) => p.personId);
     sheets.push({ name: 'By group', rows: [
-      ['Category or code', 'Kind', ...groups.map((g) => `${g.label} (${g.students.length} students)`), 'All students'],
-      ...things.map((t) => [t.name, t.kind, ...groups.map((g) => withIt(t, g)), people.filter((p) => answersOf(p.personId).some(t.has)).length]),
+      ['Category or code', 'Kind', ...groups.map((g) => `${g.label} (${g.students.length} students, ${readIn(g.students).length} read)`), `All students (${everyone.length}, ${readIn(everyone).length} read)`],
+      ...things.map((t) => [t.name, t.kind, ...groups.map((g) => withIt(t, g.students)), withIt(t, everyone)]),
     ] });
   }
   sheets.push({ name: 'By student', rows: [
@@ -71,7 +76,7 @@ export function countSheets(project, { answers, numbers, groupNames }) {
   ] });
   sheets.push({ name: 'About', rows: [
     ['About', ''],
-    ['By group', 'Each cell counts students with at least one answer that has the category or code, out of all students in the group, read or not.'],
+    ['By group', 'Each cell counts students with at least one answer that has the category or code, out of the students read in the group, as in the app. Each column name gives the group size and how many students in it were read.'],
     ['By student', 'Each cell counts that student\'s answers with the category or code.'],
     ['De-identification', 'Names and details that could identify a student are shown as placeholders such as [person 1].'],
   ] });

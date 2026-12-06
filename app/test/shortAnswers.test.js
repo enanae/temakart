@@ -50,7 +50,7 @@ test('shape check: a project left on the old similar step reopens on the reading
   const { presetFor } = await import('../src/core/methods.js');
   const preset = presetFor('fw', 'gale');
   const project = { method: { id: 'fw', kind: 'gale', called: preset.called, tools: {} }, help: preset.help };
-  const old = routeOf(project, { withSimilarStep: true });
+  const old = routeOf(project, { withSimilarStep: true, compareEarly: true });
   project.step = old.findIndex((s) => s.tool === 'similar');
   const after = old[project.step + 1].tool;
   moveSavedStep(project, Date.now(), 6);
@@ -145,4 +145,43 @@ test('one model: old themes become codes once, with a line in the audit trail', 
   assert.equal(carryThemesIntoCodes(project, book, answerOf), 1);
   assert.equal(carryThemesIntoCodes(project, book, answerOf), 0, 'only once');
   assert.equal(Project.fromJSON(project.toJSON()).themesCarried, true);
+});
+
+test('design round 14: Compare groups comes after the categories, right before the report, unless the method places it', async () => {
+  const { routeOf } = await import('../src/core/route.js');
+  const { METHODS, presetFor } = await import('../src/core/methods.js');
+  for (const method of METHODS) {
+    for (const kind of method.kinds) {
+      const named = kind.steps.some(([, tool]) => tool === 'compare');
+      const route = routeOf({ method: { id: method.id, kind: kind.id, tools: {} }, help: presetFor(method.id, kind.id).help }).map((s) => s.tool);
+      if (!route.includes('compare') || named) continue;
+      assert.equal(route.indexOf('compare'), route.lastIndexOf('report') - 1, `${method.id}/${kind.id}`);
+    }
+  }
+});
+
+test('design round 14: a project saved on a step after the early Compare groups keeps its step', async () => {
+  const { routeOf } = await import('../src/core/route.js');
+  const { moveSavedStep } = await import('../src/core/stepMigration.js');
+  const { presetFor } = await import('../src/core/methods.js');
+  const project = { method: { id: 'fw', kind: 'gale', tools: {} }, help: presetFor('fw', 'gale').help };
+  const old = routeOf(project, { compareEarly: true }).map((s) => s.tool);
+  for (const tool of ['compare', 'frameworkMatrix', 'categories']) {
+    const saved = { ...project, step: old.indexOf(tool) };
+    moveSavedStep(saved, Date.now(), 9);
+    assert.equal(routeOf(saved)[saved.step].tool, tool);
+  }
+});
+
+test('design round 14: one mark per student, the same width across a table, so small groups look small', async () => {
+  const { stripHtml, studentWidth } = await import('../src/ui/groupStrip.js');
+  const unit = studentWidth(52);
+  assert.ok(unit >= 1.5 && unit * 52 <= 120);
+  const small = stripHtml({ count: 3, read: 7, size: 7 }, unit, '--hl1');
+  const big = stripHtml({ count: 20, read: 42, size: 52 }, unit, '--hl1');
+  const width = (html) => [...html.matchAll(/width:([\d.]+)px/g)].reduce((sum, m) => sum + Number(m[1]), 0);
+  assert.ok(Math.abs(width(big) / width(small) - 52 / 7) < 0.05);
+  assert.match(small, /aria-hidden="true"/);
+  const src = readFileSync(new URL('../src/ui/coding/compareTab.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /tint\(|data-student/, 'no shading by share, no dot buttons');
 });

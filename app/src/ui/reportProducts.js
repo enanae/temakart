@@ -9,6 +9,7 @@
 import { esc } from './dom.js';
 import { plural } from './plural.js';
 import { groupStudents } from '../core/groups.js';
+import { stripHtml, studentWidth, STRIP_KEY } from './groupStrip.js';
 import { segmentAgreementOf, agreementOf } from '../core/coders.js';
 import { sameName } from '../core/names.js';
 import { subjectsOf } from '../core/memos.js';
@@ -54,27 +55,36 @@ function memosHtml(ws) {
     ${items ? `<ol class="reportList memoTrail">${items}</ol>` : ''}</section>`;
 }
 
-// Students with each category, out of the students read in each group.
+// Students with each category (or code, where the method counts codes),
+// out of the students read in each group: the same table and strips as
+// Compare groups (design round 14).
 function countsHtml(ws, context) {
   const { project } = ws;
   if (!context.groupNames.length) return '';
-  const read = new Set(context.answers.filter((a) => project.readAnswers.has(a.id)).map((a) => a.personId));
+  const read = new Set(context.answers.filter((a) => project.readAnswers.has(a.id) || project.codes.codesOf(a.id).length).map((a) => a.personId));
   const people = [...new Map(context.answers.map((a) => [a.personId, a])).values()];
   const groups = groupStudents(people.map((a) => ({ id: a.personId, groups: a.background ?? {} })), context.groupNames);
   // A category counts the codes in the categories under it too, as on the board.
-  const hasCategory = (category) => new Set(context.answers.filter((a) => project.codes.codesOf(a.id)
-    .some((code) => project.categories.allCodes(category).some((c) => sameName(c, code)))).map((a) => a.personId));
-  const head = groups.map((g) => `<th scope="col">${esc(g.label)}</th>`).join('');
-  const rows = project.categories.categories.map((category) => {
-    const withIt = hasCategory(category);
-    return `<tr><th scope="row">${esc(project.deid.shown(category.name, null))}</th>${groups.map((g) => {
+  const byCode = project.method?.called === 'codes';
+  const things = byCode
+    ? project.codes.names().map((code) => ({ name: code, colour: '--lblue', codes: [code] }))
+    : project.categories.categories.map((c) => ({ name: c.name, colour: c.colour, codes: project.categories.allCodes(c) }));
+  const withIt = (thing) => new Set(context.answers.filter((a) => project.codes.codesOf(a.id)
+    .some((code) => thing.codes.some((c) => sameName(c, code)))).map((a) => a.personId));
+  const unit = studentWidth(Math.max(...groups.map((g) => g.students.length)));
+  const head = groups.map((g) => `<th scope="col">${esc(g.label)}<small>${g.students.length} students</small></th>`).join('');
+  const rows = things.map((thing) => {
+    const has = withIt(thing);
+    return `<tr><th scope="row">${esc(project.deid.shown(thing.name, null))}</th>${groups.map((g) => {
       const seen = g.students.filter((id) => read.has(id));
-      return `<td>${seen.filter((id) => withIt.has(id)).length} of ${seen.length}</td>`;
+      const count = seen.filter((id) => has.has(id)).length;
+      return `<td>${seen.length ? `${count} of ${seen.length}` : 'not read yet'}${stripHtml({ count, read: seen.length, size: g.students.length }, unit, thing.colour)}</td>`;
     }).join('')}</tr>`;
   }).join('');
+  const word = byCode ? 'code' : 'category';
   return `<section class="reportCat" aria-labelledby="extraCounts"><h4 id="extraCounts">Students per group</h4>
-    ${rows ? `<div class="satTable"><table><caption class="small">Students with the category, out of the students read in each group</caption>
-    <thead><tr><th scope="col"><span class="srOnly">Category</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="small">No categories yet.</p>'}</section>`;
+    ${rows ? `<div class="satTable groupTable"><table><caption class="small">Students with the ${word}, out of the students read in each group</caption>
+    <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : 'Category'}</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="small stripKey">${STRIP_KEY}</p>` : `<p class="small">No ${word === 'code' ? 'codes' : 'categories'} yet.</p>`}</section>`;
 }
 
 // Design round 7: the same by coded segment, when either coder coded a part.

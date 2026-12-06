@@ -154,9 +154,16 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
-  // Version 9, the newest: thematic analysis with Theme suggestions had
-  // the similar step until then.
-  const withSimilar = routeOf(project, { withSimilarStep: true }).map((step) => step.tool);
+  // Version 10, the newest: Compare groups, where the method does not
+  // place it, came right after the coding step until then.
+  const early = routeOf(project, { compareEarly: true }).map((step) => step.tool);
+  if (early.join() !== later.join()) {
+    if (!(routesVersion >= 10)) worked.unshift(early);
+    later = early;
+  }
+  // Version 9: thematic analysis with Theme suggestions had the similar
+  // step until then.
+  const withSimilar = routeOf(project, { withSimilarStep: true, compareEarly: true }).map((step) => step.tool);
   if (SIMILAR_UNTIL_VERSION_9.includes(key) && withSimilar.join() !== later.join()) {
     if (!(routesVersion >= 9)) worked.unshift(withSimilar);
     later = withSimilar;
