@@ -29,7 +29,6 @@
 A code from your theory or framework	baseline 2026-12-06
 A code, in your own words	baseline 2026-12-06
 A codebook file for a second coder	baseline 2026-12-06
-A matrix of people by themes, with summaries	baseline 2026-12-06
 A new code, or one you have	baseline 2026-12-06
 A note on round … (optional)	baseline 2026-12-06
 A spread across groups	baseline 2026-12-06
@@ -71,7 +70,6 @@ Answer	baseline 2026-12-06
 Answer fingerprint	baseline 2026-12-06
 Answer id	baseline 2026-12-06
 Answer text	baseline 2026-12-06
-Answer three questions	baseline 2026-12-06
 Answers	baseline 2026-12-06
 Answers by length	baseline 2026-12-06
 Answers by length…	baseline 2026-12-06
@@ -96,15 +94,15 @@ BERTopic-style clustering (UMAP to 5 dimensions, then HDBSCAN)	baseline 2026-12-
 Back to file order	baseline 2026-12-06
 Back to my work	baseline 2026-12-06
 Back to numbers	baseline 2026-12-06
-Back to the list	baseline 2026-12-06
 Back to …	baseline 2026-12-06
 Before the first guide question	baseline 2026-12-06
 Blind coding (groups hidden)	baseline 2026-12-06
 Both	baseline 2026-12-06
 Both applied it	software: ATLAS.ti "Apply codes"
 Boyatzis (1998); Guest and colleagues (2012)	baseline 2026-12-06
+Boyatzis 1998	field: citation (coding reliability thematic analysis)
+Braun and Clarke 2006, 2021	field: citation
 Braun and Clarke’s reflexive variant	baseline 2026-12-06
-Bring theories, look for what surprises them	baseline 2026-12-06
 Brought a theory: …	baseline 2026-12-06
 By answer	baseline 2026-12-06
 By coded segment	baseline 2026-12-06
@@ -164,6 +162,7 @@ Chose “…” as a focused code	baseline 2026-12-06
 Chose … as the core category	baseline 2026-12-06
 Chosen	baseline 2026-12-06
 Classic (Glaser)	baseline 2026-12-06
+Classic, Glaser 1978	field: citation
 Classical scaling	baseline 2026-12-06
 Cleared the summary	baseline 2026-12-06
 Cleared the … of “…”	baseline 2026-12-06
@@ -221,7 +220,6 @@ Codes applied to answers that use it (students)	software: ATLAS.ti "Apply codes"
 Codes by group	baseline 2026-12-06
 Codes for the core	baseline 2026-12-06
 Codes for this answer	baseline 2026-12-06
-Codes grouped into themes that tell a story	baseline 2026-12-06
 Codes in no theme yet	baseline 2026-12-06
 Codes in no … yet	baseline 2026-12-06
 Codes in …	baseline 2026-12-06
@@ -229,6 +227,7 @@ Codes were applied to whole answers	software: ATLAS.ti "Apply codes"
 Codes without a memo	baseline 2026-12-06
 Codes you already have	baseline 2026-12-06
 Codes you have	baseline 2026-12-06
+Codes, then categories, step by step more abstract	field: Elo and Kyngäs 2008 (open coding, creating categories, abstraction)
 Codes: …	baseline 2026-12-06
 Coding	baseline 2026-12-06
 Coding agenda: definition, anchor example, coding rule	baseline 2026-12-06
@@ -240,6 +239,7 @@ Coding reliability	baseline 2026-12-06
 Coding rule	baseline 2026-12-06
 Coding rule …	baseline 2026-12-06
 Coding rule:	baseline 2026-12-06
+Column name for …	plain: names a column of the reshaped table
 Column names Rows above it are skipped …	plain: the same words, shortened (design round 23)
 Column …	baseline 2026-12-06
 Compare by	baseline 2026-12-06
@@ -248,6 +248,7 @@ Compare this answer with The most similar answers …	baseline 2026-12-06
 Compare your coding	baseline 2026-12-06
 Computational (Nelson)	baseline 2026-12-06
 Computational tools: unit of analysis set to …	baseline 2026-12-06
+Computational, Nelson 2020	field: citation (computational grounded theory)
 Computer suggestions	plain: the guide's word "suggestions" for what the computer finds
 Concordance	baseline 2026-12-06
 Concordance (keyword in context)	baseline 2026-12-06
@@ -260,6 +261,7 @@ Condensed meaning unit for part …	baseline 2026-12-06
 Connect codes	baseline 2026-12-06
 Constant comparison	baseline 2026-12-06
 Constructivist (Charmaz)	baseline 2026-12-06
+Constructivist, Charmaz 2014	field: citation
 Continue at …	guide
 Conventional	baseline 2026-12-06
 Copy of the file, with the answer text	baseline 2026-12-06
@@ -269,7 +271,6 @@ Core category (none chosen yet) …	baseline 2026-12-06
 Corpus tools	baseline 2026-12-06
 Could not load … (…)	baseline 2026-12-06
 Could not open the file: …	baseline 2026-12-06
-Count codes per group, check agreement	baseline 2026-12-06
 Count it	baseline 2026-12-06
 Count it again	baseline 2026-12-06
 Count them	baseline 2026-12-06
@@ -296,6 +297,7 @@ De-identify	baseline 2026-12-06
 Decide one by one	baseline 2026-12-06
 Decide use by use	baseline 2026-12-06
 Decision	baseline 2026-12-06
+Defined first; two coders check agreement	field: Boyatzis 1998 (coding reliability)
 Defining and naming	baseline 2026-12-06
 Defining and naming themes	baseline 2026-12-06
 Definition	baseline 2026-12-06
@@ -320,6 +322,7 @@ Earlier versions	baseline 2026-12-06
 Edit	baseline 2026-12-06
 Edit condensed meaning unit for part …	baseline 2026-12-06
 Elo and Kyngäs	baseline 2026-12-06
+Elo and Kyngäs 2008	field: citation
 Embedding model	baseline 2026-12-06
 Embedding model and settings	baseline 2026-12-06
 Embedding model: …, read …	baseline 2026-12-06
@@ -342,12 +345,12 @@ Familiarisation: read one whole interview at a time	baseline 2026-12-06
 Familiarisation: read …	baseline 2026-12-06
 Fereday and Muir-Cochrane	baseline 2026-12-06
 Fereday and Muir-Cochrane (2006)	baseline 2026-12-06
+Fereday and Muir-Cochrane 2006	field: citation
 File order	baseline 2026-12-06
 Files saved	baseline 2026-12-06
 Find a word, or the start of one	baseline 2026-12-06
 Find answers close to this code	baseline 2026-12-06
 Find co-occurrences	guide
-Find your method	baseline 2026-12-06
 First ideas about this interview	baseline 2026-12-06
 First ideas about this question	baseline 2026-12-06
 First names	baseline 2026-12-06
@@ -367,11 +370,11 @@ Framework matrix with summaries, and quotes	baseline 2026-12-06
 Framework method	baseline 2026-12-06
 Frequency	baseline 2026-12-06
 Frequency as a bar	baseline 2026-12-06
-From a codebook, a theory or chosen words	baseline 2026-12-06
+From a codebook made from theory	field: Hsieh and Shannon 2005 (directed approach)
+From a codebook you revise as you code	field: King 2012 (template analysis)
+From chosen words, counted first	field: Hsieh and Shannon 2005 (summative approach)
 From reading the answers	baseline 2026-12-06
-From the header row: …	baseline 2026-12-06
-From the labels in column …: …	baseline 2026-12-06
-From the row above the text: …	baseline 2026-12-06
+From theory, plus new codes from the answers	field: Fereday and Muir-Cochrane 2006 (hybrid inductive and deductive)
 Full model	baseline 2026-12-06
 GSDMM (Dirichlet multinomial mixture for short texts)	baseline 2026-12-06
 GSDMM (for short texts)	baseline 2026-12-06
@@ -385,6 +388,7 @@ Go through the skipped answers again	baseline 2026-12-06
 Go to step …	baseline 2026-12-06
 Go to …	baseline 2026-12-06
 Graneheim and Lundman	baseline 2026-12-06
+Graneheim and Lundman 2004	field: citation
 Grounded theory	baseline 2026-12-06
 Group	baseline 2026-12-06
 Group codes into categories	baseline 2026-12-06
@@ -411,6 +415,7 @@ Hide this student’s other answers	baseline 2026-12-06
 Home	baseline 2026-12-06
 How A relates to B	baseline 2026-12-06
 How do they relate?	baseline 2026-12-06
+How do you get there?	plain: question heading over a method’s kinds
 How is the map made?	baseline 2026-12-06
 How is this measured?	baseline 2026-12-06
 How the categories relate	baseline 2026-12-06
@@ -418,6 +423,7 @@ How the computer reads	baseline 2026-12-06
 How the computer reads your answers	baseline 2026-12-06
 How the computer reads your answers Each answer becomes a list of numbers; answers whose numbers point the same way count as similar. What that catches and what it misses.	baseline 2026-12-06
 Hsieh and Shannon	baseline 2026-12-06
+Hsieh and Shannon 2005	field: citation
 Hybrid inductive and deductive	baseline 2026-12-06
 Id in the file	baseline 2026-12-06
 Id in the file: …	baseline 2026-12-06
@@ -445,8 +451,6 @@ Interview	baseline 2026-12-06
 Interview file fingerprint	baseline 2026-12-06
 Interview …	baseline 2026-12-06
 Interviewer characteristics (bias, assumptions)	baseline 2026-12-06
-I’ll choose the tools myself	baseline 2026-12-06
-I’m not sure	baseline 2026-12-06
 Judged the category “…” saturated: “…”	baseline 2026-12-06
 Keep here	baseline 2026-12-06
 Keep it	baseline 2026-12-06
@@ -458,6 +462,7 @@ Keywords (keyness)	baseline 2026-12-06
 Kind	baseline 2026-12-06
 Kind of pairs	baseline 2026-12-06
 King (2012)	baseline 2026-12-06
+King 2012	field: citation (template analysis)
 Krippendorff	baseline 2026-12-06
 Krippendorff (2019); Neuendorf (2017)	baseline 2026-12-06
 Krippendorff’s alpha	baseline 2026-12-06
@@ -476,8 +481,10 @@ Leave out words used by fewer than students	baseline 2026-12-06
 Leave the group out	baseline 2026-12-06
 Leave them out	baseline 2026-12-06
 Left out at the start	baseline 2026-12-06
+Let the theory emerge: selective, then theoretical coding	field: Glaser 1978 (emergence, selective coding, theoretical coding)
 Lets you look at answers to other questions	baseline 2026-12-06
 Light model	baseline 2026-12-06
+Line-by-line codes, then focused codes, memos throughout	field: Charmaz 2014 (line-by-line coding, focused coding, memo-writing)
 List	baseline 2026-12-06
 Load another file	baseline 2026-12-06
 Local language models (chatbots)	baseline 2026-12-06
@@ -506,8 +513,11 @@ Map …	baseline 2026-12-06
 Mark saturated	baseline 2026-12-06
 Marton	baseline 2026-12-06
 Marton (1986)	baseline 2026-12-06
+Marton 1981	field: citation
 Matched	baseline 2026-12-06
 Mayring (2014)	baseline 2026-12-06
+Mayring 2014, deductive	field: citation (Mayring 2014, deductive category application)
+Mayring 2014, inductive	field: citation (Mayring 2014, inductive category formation)
 Mayring, deductive	baseline 2026-12-06
 Mayring, inductive	baseline 2026-12-06
 Mayring’s deductive variant	baseline 2026-12-06
@@ -621,7 +631,6 @@ Only you	baseline 2026-12-06
 Only …	baseline 2026-12-06
 Open Grouping	field: Elo and Kyngäs 2008
 Open coding	baseline 2026-12-06
-Open coding, grouping, abstraction into categories	baseline 2026-12-06
 Open in codebook	baseline 2026-12-06
 Open in the list	baseline 2026-12-06
 Open in …	baseline 2026-12-06
@@ -643,14 +652,12 @@ Overview	baseline 2026-12-06
 Pair	baseline 2026-12-06
 Paragraph	baseline 2026-12-06
 Paragraphs	baseline 2026-12-06
-Partly from a codebook, partly from the answers	baseline 2026-12-06
 Pattern confirmation	baseline 2026-12-06
 Pattern detection	baseline 2026-12-06
 Pattern refinement	baseline 2026-12-06
 Person	baseline 2026-12-06
 Phenomenography	baseline 2026-12-06
 Places and institutions	baseline 2026-12-06
-Point at a cell to check what we make of it	baseline 2026-12-06
 Predicts: …	baseline 2026-12-06
 Preliminary coding	baseline 2026-12-06
 Preview of the answers	baseline 2026-12-06
@@ -658,12 +665,12 @@ Previous K	baseline 2026-12-06
 Project	baseline 2026-12-06
 Project for NVivo, ATLAS.ti or MAXQDA (REFI-QDA)	baseline 2026-12-06
 Project overview	baseline 2026-12-06
-Prompt	baseline 2026-12-06
 Qualitative content analysis	baseline 2026-12-06
 Quantitative content analysis	baseline 2026-12-06
 Question	baseline 2026-12-06
 Question number	baseline 2026-12-06
 Question …	baseline 2026-12-06
+Question: …	plain: the survey question an answer belongs to
 Quotations presented	baseline 2026-12-06
 Quote	baseline 2026-12-06
 Quotes	baseline 2026-12-06
@@ -678,6 +685,7 @@ Read (…)	baseline 2026-12-06
 Read One whole interview at a time Every answer to one question	baseline 2026-12-06
 Read and code	baseline 2026-12-06
 Read and code whole answers	baseline 2026-12-06
+Read as …, one per row	plain: the table reshaped to one answer per row (long format)
 Read every answer to one question	baseline 2026-12-06
 Read one whole interview	baseline 2026-12-06
 Read the answers	baseline 2026-12-06
@@ -784,9 +792,9 @@ Similar	baseline 2026-12-06
 Similar answers	baseline 2026-12-06
 Similar answers are hidden	baseline 2026-12-06
 Similar answers while reading	baseline 2026-12-06
-Skip the questions	baseline 2026-12-06
 Skip …	baseline 2026-12-06
 Software	baseline 2026-12-06
+Something else: I’ll choose the tools myself	plain: for a method not listed
 Source …	baseline 2026-12-06
 Sources	baseline 2026-12-06
 Split “…”: moved … to … “…”	baseline 2026-12-06
@@ -795,7 +803,6 @@ Stable on a rerun?	guide
 Start	baseline 2026-12-06
 Start from a codebook, theory or words	baseline 2026-12-06
 Start from the answers	baseline 2026-12-06
-Start from words and counts	baseline 2026-12-06
 Start reading	baseline 2026-12-06
 Start round …	baseline 2026-12-06
 Start something new	baseline 2026-12-06
@@ -810,6 +817,7 @@ Still fits	baseline 2026-12-06
 Stopped studying … in the report	baseline 2026-12-06
 Strauss and Corbin (1990)	baseline 2026-12-06
 Straussian	baseline 2026-12-06
+Straussian, Strauss and Corbin 1990	field: citation
 Structural aspect: what is discerned and in focus …	baseline 2026-12-06
 Student	baseline 2026-12-06
 Student …	baseline 2026-12-06
@@ -910,7 +918,6 @@ Use this code	baseline 2026-12-06
 Use this method	baseline 2026-12-06
 Use this model	baseline 2026-12-06
 Use this seed	baseline 2026-12-06
-Use …	baseline 2026-12-06
 Used most with it (collocates)	field: collocate (Sinclair 1991; AntConc Collocates)
 User	baseline 2026-12-06
 Users	baseline 2026-12-06
@@ -942,19 +949,14 @@ What separates two … (critical aspects)	baseline 2026-12-06
 What sets it apart	baseline 2026-12-06
 What this is	baseline 2026-12-06
 What this level adds …	baseline 2026-12-06
-What we found	baseline 2026-12-06
-When should the computer help?	baseline 2026-12-06
 Where do your codes come from?	baseline 2026-12-06
 Where you stopped	baseline 2026-12-06
 Where your data goes	baseline 2026-12-06
-Which approach?	baseline 2026-12-06
 Which codes	baseline 2026-12-06
-Which kind?	baseline 2026-12-06
 Which method are you using?	baseline 2026-12-06
 Which parts or features are in focus, and which are left in the background	baseline 2026-12-06
 Which tools do you want as steps?	baseline 2026-12-06
 While I read	baseline 2026-12-06
-While I read: show similar answers	baseline 2026-12-06
 Whole answer	baseline 2026-12-06
 Whole answers	baseline 2026-12-06
 Whole sentence	baseline 2026-12-06
@@ -1018,6 +1020,7 @@ Your partner’s	baseline 2026-12-06
 Your preconceptions	baseline 2026-12-06
 Your preconceptions (optional)	baseline 2026-12-06
 Your projects	baseline 2026-12-06
+Your sheet	plain: the person’s own spreadsheet
 Your steps	baseline 2026-12-06
 Your work	baseline 2026-12-06
 Your … by group	baseline 2026-12-06
@@ -1045,7 +1048,6 @@ part …	baseline 2026-12-06
 … · … · closest other answer is only …	baseline 2026-12-06
 … · …, … uses	baseline 2026-12-06
 …, as first coded	baseline 2026-12-06
-…, … with text	baseline 2026-12-06
 …. Open an unread answer	baseline 2026-12-06
 …: names and definitions	baseline 2026-12-06
 …: when each last changed	baseline 2026-12-06

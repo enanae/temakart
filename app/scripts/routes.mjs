@@ -74,19 +74,20 @@ export function variants() {
           family: family.id,
           familyName: family.name,
           approachName: family.approaches.length > 1 ? approach.name : null,
-          kindName: approach.kind || !kind ? null : method.kinds.find((x) => x.id === kind).name,
+          kindName: approach.kind || !kind ? null : method.kinds.find((x) => x.id === kind).cite,
           label: `${approach.method}/${kind ?? approach.kind ?? method.kinds[0].id}`,
         });
       }
     });
   }
-  list.push({ family: OWN.id, familyName: 'I’ll choose the tools myself', approachName: null, kindName: null, label: 'own tools' });
+  list.push({ family: OWN.id, familyName: 'For a method not listed here', approachName: null, kindName: null, label: 'own tools' });
   return ONLY ? list.filter((v) => ONLY.includes(v.family)) : list;
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const startsWith = (text) => new RegExp(`^${escapeRe(text)}`);
+const endsWith = (text) => new RegExp(`${escapeRe(text)}$`);
+const contains = (text) => new RegExp(escapeRe(text));
 // A step's button reads "3 Codebook": its number, then its name.
 const stepButton = (label) => new RegExp(`^(\\d+ )?${escapeRe(label)}$`);
 
@@ -223,10 +224,12 @@ async function chooseMethod(page, variant, run) {
   await measure(page, run, 'Method choice');
   if ((await page.textContent('.methodChoice')).includes('Your data')) run.seen.add('Your data before the method');
   else run.problems.push('the method screen does not show “Your data”');
-  await press(page, run, startsWith(variant.familyName));
-  if (variant.approachName) await press(page, run, startsWith(variant.approachName), 'radio');
+  // Design round 25: a choice reads “what it is for”, then its name (and
+  // for a kind, its source), so each is found by the name inside it.
+  await press(page, run, contains(variant.familyName));
+  if (variant.approachName) await press(page, run, contains(`${variant.approachName} (`), 'radio');
   // The kinds are in view as soon as the method is picked (design round 21).
-  if (variant.kindName) await press(page, run, variant.kindName, 'radio');
+  if (variant.kindName) await press(page, run, endsWith(variant.kindName), 'radio');
   await sleep(300);
   await measure(page, run, 'Method choice, method picked');
   await press(page, run, /^(Use this method|Start reading)$/);

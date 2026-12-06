@@ -143,14 +143,6 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 #removed{margin:0 0 12px;color:var(--ink)}
 
 /* check a table made for people (cross-tab) */
-.sheetPic{overflow-x:auto}
-.sheetPic table{border-collapse:separate;border-spacing:3px;font-size:var(--t-foot);width:100%;table-layout:fixed}
-.sheetPic col.labels{width:56px}
-.sheetPic td{border-radius:4px;padding:3px 6px;height:22px;background:var(--panel);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sheetPic .g1{outline:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:600}
-.sheetPic .g2{outline:2px dashed var(--ink);background:#fff;color:var(--ink);font-weight:600;text-align:center}
-.picLegend{margin:6px 3px 0}
-.sheetPic .tx{background:repeating-linear-gradient(90deg,#d6d6d6 0 70%,transparent 70%) left center/100% 5px no-repeat}
 .counts{border-collapse:collapse;font-size:var(--t-sub);font-variant-numeric:tabular-nums}
 .counts caption{text-align:left;margin-bottom:4px}
 .counts th,.counts td{padding:4px 12px 4px 0;text-align:right;border-bottom:1px solid var(--line)}
@@ -159,7 +151,6 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .counts .total th,.counts .total td{border-bottom:0;font-weight:600}
 .tableCheck > h2{margin-bottom:4px}
 .pointHelp{margin:0 0 12px}
-.probe{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start;margin-bottom:20px}
 .gridWrap{overflow-x:auto;position:relative} /* hidden labels inside stay inside the scroll */
 .xl{border-collapse:collapse;font-size:var(--t-foot);min-width:600px}
 .xl caption{text-align:left}
@@ -167,12 +158,25 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .xl td{cursor:pointer}
 .xl td:hover{outline:2px solid var(--ink)}
 .xl td:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
-.xl .rn{background:var(--panel);color:var(--pencil);width:32px;text-align:right;font-weight:400}
-.xl .hdc{font-weight:600;background:#fff6d9}
+.xl .rn{background:var(--panel);color:var(--soft);width:32px;text-align:right;font-weight:400}
+/* Design round 25: the table check shows the person's own cells, coloured by what each becomes */
+.xl .cQuestion,.sheetKey .cQuestion{background:#fff6d9;font-weight:600}
+.xl .cGroup,.sheetKey .cGroup{background:color-mix(in srgb,var(--lblue) 35%,white);font-weight:600}
+.xl .cSection,.sheetKey .cSection{background:color-mix(in srgb,var(--green) 25%,white);font-weight:600}
+.xl .cCodes{color:var(--soft)}
+.sheetKey{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px}
+.sheetKey i{display:inline-block;width:12px;height:12px;border:1px solid var(--line);border-radius:3px;margin-right:5px;vertical-align:-1px;background:#fff}
+.tableCheck .box{display:grid;gap:10px;margin-bottom:20px}
+.tableCheck .box h2{margin:0}
+.rowsTable{border-collapse:collapse;font-size:var(--t-foot);width:100%;min-width:560px}
+.rowsTable caption{text-align:left;margin-bottom:4px}
+.rowsTable th,.rowsTable td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.rowsTable .answerCell{min-width:16em}
+.rowsTable .nameField{min-width:7em;width:100%;padding:4px 6px;font-weight:600;min-height:36px}
 .xl .pt{outline:2px solid var(--ink);outline-offset:-2px;background:#fff}
-.probeOut{border-color:var(--ink)}
-.probeOut #meaning{display:grid;gap:10px}
-.probeOut #meaning p{margin:0}
+.probeOut{border-left:3px solid var(--ink);padding-left:12px}
+.probeOut{display:grid;gap:10px}
+.probeOut p{margin:0}
 .probeOut .quote{font-size:var(--t-body)}
 .probeOut .btn{justify-self:start}
 .codes{display:flex;flex-wrap:wrap;gap:6px}
@@ -191,14 +195,18 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .mth.on{border-color:var(--ink);box-shadow:inset 6px 0 0 var(--green);background:color-mix(in srgb,var(--green) 12%,white)}
 .mth:hover{border-color:var(--ink)}
 .mthDetail{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:24px;display:grid;gap:16px;position:sticky;top:12px}
-.mthDetail h2{margin:0;font-size:var(--t-large)}
 .mthDetail p{margin:0}
-.mthDetail .notice{margin:0}
 .mthPart{display:grid;gap:8px}
 .mthPart h3{margin:0;font-size:var(--t-sub);font-weight:600;color:var(--soft)}
-.kinds{display:flex;flex-wrap:wrap;gap:8px}
-.kind{min-height:40px;padding:8px 12px;border:1px solid var(--pencil);border-radius:8px;background:var(--paper);color:var(--ink);font:600 var(--t-sub)/1.3 "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
+.kinds{display:grid;gap:6px}
+/* Design round 25: each choice says what it is for, its name under it, with a radio dot */
+.kind{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;min-height:40px;padding:8px 12px;border:1px solid var(--pencil);border-radius:8px;background:var(--paper);color:var(--ink);font:400 var(--t-sub)/1.3 "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
+.kind::before{content:"";grid-row:span 2;width:14px;height:14px;margin-top:2px;border:2px solid var(--soft);border-radius:50%;box-sizing:border-box}
+.kind b{font-weight:600}
+.kind .small{grid-column:2}
 .kind.on{border:2px solid var(--ink);padding:7px 11px}
+.kind.on::before{border-color:var(--ink);background:radial-gradient(var(--ink) 40%,transparent 46%)}
+.mthAsk{margin:0;font-size:var(--t-sub);font-weight:600;color:var(--soft)}
 .mthSteps{margin:0;padding-left:22px;list-style:decimal}
 .mthSteps li{margin:0 0 2px}
 .computerHelp p{margin:0}
@@ -218,7 +226,6 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .shapeQuestions{margin:6px 0 0;padding-left:18px}
 .dataShape summary{cursor:pointer;font-size:var(--t-sub);color:var(--soft)}
 .dataShape details[open] .shapeBands{margin-top:6px}
-.mthUnsure{margin-bottom:14px}
 .expect{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px;max-width:760px}
 .expect textarea{min-height:84px;padding:10px 12px;border:1px solid #c9cacc;border-radius:var(--r);font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
 .expect textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -561,7 +568,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 /* unusual */
 .unusual{max-width:780px}
 
-@media (max-width:860px){.read,.read2,.grow,.columnsGrid,.probe,.choice,.boardWrap,.chal{grid-template-columns:minmax(0,1fr)}.cmpBody,.cmpBody.wide{grid-template-columns:minmax(0,1fr);grid-template-areas:"grid" "side"}.cmpBody.wide .side{grid-template-columns:minmax(0,1fr)}.answer{position:static}
+@media (max-width:860px){.read,.read2,.grow,.columnsGrid,.choice,.boardWrap,.chal{grid-template-columns:minmax(0,1fr)}.cmpBody,.cmpBody.wide{grid-template-columns:minmax(0,1fr);grid-template-areas:"grid" "side"}.cmpBody.wide .side{grid-template-columns:minmax(0,1fr)}.answer{position:static}
   .route ol{flex-wrap:nowrap} /* one line that scrolls sideways, so the answer starts high */
   #tabBody{order:2}
   /* iPad and narrow windows: the view switch and the count stay above the
@@ -673,14 +680,6 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .fileBtn{display:inline-flex;align-items:center;cursor:pointer}
 .fileBtn:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 /* I'm not sure: three questions (epic H3) */
-.askGroup{border:0;padding:0;margin:0 0 20px;display:grid;gap:8px;max-width:760px}
-.askGroup legend{font-weight:700;font-size:var(--t-title3);margin-bottom:8px;padding:0}
-.ask{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);cursor:pointer}
-.ask:has(input:checked){border:2px solid var(--ink);padding:9px 13px}
-.ask:focus-within{outline:2px solid var(--ink);outline-offset:2px}
-.ask input{flex:none;width:18px;height:18px;margin-top:3px;accent-color:var(--ink)}
-.ask > span{display:grid;gap:2px}
-.askResult{max-width:760px;position:static}
 .methodChoice h1:focus{outline:none}
 .resetNote{flex:1 1 100%;margin:0}
 /* phones: the route sits at the bottom, so the project buttons go right
@@ -1175,7 +1174,6 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .famCluster > .small{margin:0 0 4px}
 .famCluster > .btn{margin-top:8px}
 /* First-session study: the cell check is folded; the drawing and the preview say the same. */
-.probeFold > summary{cursor:pointer;font-weight:600;margin:16px 0 8px}
 @media (max-width:600px){
   .stepOf{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* the row of steps at the bottom numbers the step */
   .stepTitle{flex:1 1 0}
@@ -1278,4 +1276,14 @@ html{-webkit-tap-highlight-color:transparent}
   .homeRouteList li > span.small{grid-column:2;grid-row:1;max-width:11em;padding-right:16px;text-align:right;pointer-events:none}
   .homeRouteList li > .loopMark{display:none}
   .homeRouteList li.here .btn{font-weight:700;box-shadow:inset 4px 0 0 var(--dblue)}
+}
+/* Design round 25, phone: each reshaped row is its student, groups and question on one line, the answer under it */
+@media (max-width:600px){
+  .rowsTable{min-width:0}
+  .rowsTable thead tr{display:flex;gap:8px}
+  .rowsTable thead th:not(:has(.nameField)){display:none}
+  .rowsTable thead th{flex:1 1 0;border:0;padding:0 0 6px}
+  .rowsTable tbody tr{display:flex;flex-wrap:wrap;column-gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+  .rowsTable tbody td{border:0;padding:0;color:var(--soft)}
+  .rowsTable tbody td.answerCell{flex-basis:100%;min-width:0;color:var(--ink);font-size:var(--t-sub)}
 }

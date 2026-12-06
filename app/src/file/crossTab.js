@@ -21,7 +21,7 @@ const textAt = (grid, r, c) => cellText(grid[r]?.[c]);
 const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 
 // The default names for the three groups. The person can rename them.
-export const DEFAULT_NAMES = Object.freeze({ group: 'Faculty', section: 'Year', prompt: 'Prompt' });
+export const DEFAULT_NAMES = Object.freeze({ group: 'Faculty', section: 'Year' });
 
 function width(grid) {
   return Math.max(0, ...grid.map((row) => row.length));
@@ -162,7 +162,7 @@ export function cellName(layout, r, c) {
 // Group names the person chose; empty fields fall back to the defaults.
 export function groupNames(names = {}) {
   const pick = (key) => cellText(names[key]) || DEFAULT_NAMES[key];
-  return { group: pick('group'), section: pick('section'), prompt: pick('prompt') };
+  return { group: pick('group'), section: pick('section') };
 }
 
 // One answer per filled cell, in the shape the rest of the app reads.

@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { METHODS } from '../src/core/methods.js';
+import { METHODS, FAMILIES, approachOf } from '../src/core/methods.js';
 import { presetState, hasPreconceptionsStep } from '../src/ui/methodScreen.js';
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -48,10 +48,19 @@ test('methods with a preconceptions step write the note there, not also on the m
   assert.equal(hasPreconceptionsStep(presetState('qca', null)), false);
 });
 
-test('“I’m not sure” is the first choice in the method list', () => {
-  const screen = read('../src/ui/methodScreen.js');
-  const list = screen.slice(screen.indexOf('function listHtml'));
-  assert.ok(list.indexOf("id: 'unsure'") < list.indexOf('FAMILIES.map'));
+// Design round 25: every choice on the method screen says what it is for,
+// with its established name and source under it, so the list needs no
+// separate questions screen.
+test('every method choice says what it is for, and names its source', () => {
+  for (const family of FAMILIES) {
+    assert.ok(family.end, family.id);
+    if (family.approaches.length > 1) for (const a of family.approaches) assert.ok(a.from, `${family.id}/${a.name}`);
+  }
+  for (const method of METHODS) {
+    if (method.kinds.length < 2) continue;
+    for (const kind of method.kinds) assert.ok(kind.cite && (kind.does || approachOf(method.id, kind.id)?.from), `${method.id}/${kind.id}`);
+  }
+  assert.doesNotMatch(read('../src/ui/methodScreen.js'), /notSure|I’m not sure/);
 });
 
 test('the summative method no longer says word tools come later', () => {
