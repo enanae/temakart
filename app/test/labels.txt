@@ -478,7 +478,6 @@ Leave out stop words: common words such as “og”, “det” and “jeg” (li
 Leave out words used by fewer than students	baseline 2026-12-06
 Leave the group out	baseline 2026-12-06
 Leave them out	baseline 2026-12-06
-Left out at the start	baseline 2026-12-06
 Let the theory emerge: selective, then theoretical coding	field: Glaser 1978 (emergence, selective coding, theoretical coding)
 Lets you look at answers to other questions	baseline 2026-12-06
 Light model	baseline 2026-12-06
@@ -1055,3 +1054,4 @@ read	plain: tick on a finished group
 Next cluster	field: cluster (cluster analysis)
 Next answers	plain: the next run of answers
 Mark as read	software: email and feed readers
+‹ Methods	software: iOS back button names the list it returns to
