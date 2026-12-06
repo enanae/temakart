@@ -49,10 +49,10 @@ function noteCodes(entries, answerIds, codes) {
 // (core/stepMigration.js). 1: up to 6 December 2026. 2: Åkerlind's
 // phenomenography reads and codes before drafting categories. 3: grounded
 // theory no longer has a Codebook step (focused coding, round 1 design).
-export const ROUTES_VERSION = 4;
+export const ROUTES_VERSION = 5;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -73,6 +73,9 @@ export class Project {
     this.loopEnded = loopEnded; // { at, round } once the person ended the loop
     this.expectation = expectation; // { text, at } or null
     this.familiarisation = Familiarisation.fromJSON(familiarisation); // whole interviews read before coding
+    // Theoretical saturation (design round 5): categories the person judged
+    // saturated, { [categoryId]: { at, memo } }, the memo saying why.
+    this.saturated = { ...saturated };
     this.relations = RelationBook.fromJSON(relations); // theoretical or axial coding: how categories and codes relate
     this.focused = FocusedCodes.fromJSON(focused); // grounded theory: focused codes over the initial ones
     this.theories = TheoryBook.fromJSON(theories); // abductive analysis: theories you bring, and the answers that surprise them
@@ -440,6 +443,33 @@ export class Project {
     return true;
   }
 
+  // Glaser's selective coding: once the core category is chosen, code only
+  // for it and the codes that relate to it.
+  markRelatedToCore(code, on) {
+    const name = this.findCode(code) ?? code;
+    if (this.relations.setRelated(name, on)) this.history.add(on ? `Selective coding: “${name}” relates to the core category` : `Selective coding: “${name}” no longer marked as relating to the core category`, METHOD);
+  }
+
+  // label: the student, for the audit trail.
+  notRelevantToCore(answerId, label) {
+    this.relations.notRelevant.add(answerId);
+    this.history.add(`Selective coding: the answer from ${label} is not about the core category`, METHOD);
+  }
+
+  // Theoretical saturation is the researcher's judgement about a category
+  // (Glaser and Strauss 1967; Charmaz 2014), so marking one asks why.
+  markSaturated(category, why) {
+    const memo = this.writeMemo({ kind: 'category', ref: category.id }, why, `the category “${category.name}”`);
+    this.saturated[category.id] = { at: memo.at, memo: memo.id };
+    this.history.add(`Judged the category “${category.name}” saturated: “${memo.text}”`, METHOD);
+  }
+
+  unmarkSaturated(category) {
+    if (!this.saturated[category.id]) return;
+    delete this.saturated[category.id];
+    this.history.add(`No longer judges the category “${category.name}” saturated`, METHOD);
+  }
+
   // A project from before methods keeps its tools; the note is shown once.
   get offerMethod() { return this.method === null && !this.methodNoteSeen; }
 
@@ -757,6 +787,7 @@ export class Project {
       focused: this.focused.toJSON(),
       familiarisation: this.familiarisation.toJSON(),
       relations: this.relations.toJSON(),
+      saturated: this.saturated,
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),
       categories: this.categories.toJSON(),

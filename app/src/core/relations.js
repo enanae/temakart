@@ -27,11 +27,34 @@ export class RelationBook {
   // relations: [{ id, from: { kind, ref }, to: { kind, ref }, words, at }];
   // kind 'category' (ref: category id) or 'code' (ref: code name).
   // core: { kind, ref } or null. memoOrder: [memo id], the sorted outline.
-  constructor({ relations = [], core = null, memoOrder = [], next = 1 } = {}) {
+  // Glaser's selective coding (design round 5, A2): `related` are the codes
+  // the person ticked as relating to the core category; `notRelevant` the
+  // answers marked as not about the core.
+  constructor({ relations = [], core = null, memoOrder = [], next = 1, related = [], notRelevant = [] } = {}) {
     this.relations = relations.map((r) => ({ ...r, from: { ...r.from }, to: { ...r.to } }));
     this.core = core ? { ...core } : null;
     this.memoOrder = [...memoOrder];
     this.next = next;
+    this.related = [...related];
+    this.notRelevant = new Set(notRelevant);
+  }
+
+  // ---- selective coding ----
+  isRelated(code) { return this.related.some((c) => c.toLowerCase() === code.toLowerCase()); }
+
+  setRelated(code, on) {
+    if (on === this.isRelated(code)) return false;
+    this.related = on ? [...this.related, code] : this.related.filter((c) => c.toLowerCase() !== code.toLowerCase());
+    return true;
+  }
+
+  // The codes selective coding codes for: the core's own codes (a category's
+  // codes and those under it, or the core code) and the ticked ones.
+  // book: the CategoryBook; codeNames: every code.
+  selectiveCodes(book, codeNames) {
+    const core = !this.core ? [] : this.core.kind === 'code' ? [this.core.ref] : (book.byId(this.core.ref) ? book.allCodes(book.byId(this.core.ref)) : []);
+    const all = [...core, ...this.related];
+    return codeNames.filter((name) => all.some((c) => c.toLowerCase() === name.toLowerCase()));
   }
 
   static fromJSON(json) { return new RelationBook(json ?? {}); }
@@ -58,6 +81,7 @@ export class RelationBook {
 
   // A renamed or merged code keeps its relations.
   moveCode(old, name) {
+    this.related = this.related.map((c) => (c.toLowerCase() === old.toLowerCase() ? name : c)).filter((c, i, all) => all.findIndex((d) => d.toLowerCase() === c.toLowerCase()) === i);
     for (const r of this.relations) for (const end of [r.from, r.to]) if (end.kind === 'code' && end.ref.toLowerCase() === old.toLowerCase()) end.ref = name;
     if (this.core?.kind === 'code' && this.core.ref.toLowerCase() === old.toLowerCase()) this.core.ref = name;
   }
@@ -87,5 +111,5 @@ export class RelationBook {
     return true;
   }
 
-  toJSON() { return { relations: this.relations, core: this.core, memoOrder: this.memoOrder, next: this.next }; }
+  toJSON() { return { relations: this.relations, core: this.core, memoOrder: this.memoOrder, next: this.next, related: this.related, notRelevant: [...this.notRelevant] }; }
 }

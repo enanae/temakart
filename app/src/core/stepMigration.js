@@ -16,6 +16,9 @@
 // - Routes version 4 (method coverage check, 6 Dec): directed and
 //   quantitative content analysis count codes, not words, so their Word
 //   frequencies step is gone (the view stays in Compare groups).
+// - Routes version 5 (design round 5): Glaser's Selective coding step has
+//   its own tool, so Group codes into categories comes in as a step of
+//   its own just before it, where the board used to open.
 import { routeOf } from './route.js';
 
 export const ROUND_5_ROUTES_LIVE = Date.UTC(2026, 11, 6, 0, 35, 41);
@@ -66,6 +69,9 @@ const ROUTES_BEFORE_VERSION_4 = {
   'dca/mayringDeductive': wordCountsBefore('report'),
   'quant/krippendorff': wordCountsBefore('compare'),
 };
+// Before version 5: no Selective coding tool; its place opened the board.
+const withoutSelective = (now) => (now.includes('selectiveCoding') ? now.filter((tool) => tool !== 'selectiveCoding') : null);
+const ROUTES_BEFORE_VERSION_5 = { 'gt/classic': withoutSelective };
 const ROUTES_BEFORE_VERSION_3 = { 'gt/straussian': withCodebook, 'gt/classic': withCodebook, 'gt/constructivist': categoriesFirst };
 
 // Whether the person changed the route: tools switched on or off, or
@@ -94,11 +100,20 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   if (!Number.isInteger(project.step) || !method || changedByPerson(method)) return;
   const key = `${method.id}/${method.kind}`;
   const now = routeOf(project).map((step) => step.tool);
+  // Routes worked out from today's are worked out newest first, each from
+  // the route that followed it, then used oldest first.
+  const worked = [];
+  let later = now;
+  for (const [version, table] of [[5, ROUTES_BEFORE_VERSION_5], [4, ROUTES_BEFORE_VERSION_4], [3, ROUTES_BEFORE_VERSION_3]]) {
+    const before = table[key]?.(later);
+    if (!before) continue;
+    if (!(routesVersion >= version)) worked.unshift(before);
+    later = before;
+  }
   const changes = [
     savedAt < ROUND_5_ROUTES_LIVE && ROUTES_BEFORE_ROUND_5[key],
     !(routesVersion >= 2) && ROUTES_BEFORE_VERSION_2[key],
-    !(routesVersion >= 3) && ROUTES_BEFORE_VERSION_3[key]?.(now),
-    !(routesVersion >= 4) && ROUTES_BEFORE_VERSION_4[key]?.(now),
+    ...worked,
   ].filter(Boolean);
   const routes = [...changes, now];
   for (let i = 0; i < changes.length; i += 1) {

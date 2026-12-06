@@ -39,6 +39,8 @@ const HOMES = {
   frameworkMatrix: { screen: SCREENS.CODING, tab: 'matrix' }, // epic D0
   // Theoretical or axial coding: compare two, relate, sort memos (round 4).
   relate: { screen: SCREENS.CODING, tab: 'relate' },
+  // Glaser's selective coding: code for the core category (round 5, A2).
+  selectiveCoding: { screen: SCREENS.CODING, tab: 'selective' },
   // Directed content analysis: what the codebook could not code.
   noCodeFits: { screen: SCREENS.CODING, tab: 'nocode' },
   // Epic C5: the corpus tools open as steps only where the method names
@@ -222,6 +224,7 @@ export function purposeOf(tool, method) {
   if (tool === 'preconceptions') return PRECONCEPTIONS[method?.id] ?? PRECONCEPTIONS.other;
   // Constant comparison: data with data, and data with codes (round 1).
   if (tool === 'similar' && method?.id === 'gt') return 'Compare each answer with the most similar answers, or with the answers coded with one of your codes.';
+  if (tool === 'newCodesCurve' && method?.id === 'gt') return 'Judge, category by category, whether new data still adds to it, and write why; the curve of new codes is evidence beside it.';
   if (tool === 'relate') return (method?.id === 'gt' ? RELATE_PURPOSE[method.kind] ?? RELATE_PURPOSE.constructivist : RELATE_PURPOSE.other);
   if (tool === 'readCode' && METHODS.find(({ id }) => id === method?.id)?.group !== 'inductive' && method) {
     return 'Read whole answers and code them with your codebook, adding codes where it falls short.';

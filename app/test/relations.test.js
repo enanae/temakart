@@ -55,3 +55,32 @@ test('a project keeps relations, the core category and the memo order, with a me
   assert.equal(again.relations.core.ref, 'samarbeid');
   assert.ok(project.history.toJSON().some((e) => /Related “tid” is a condition for “samarbeid”/.test(e.text ?? JSON.stringify(e))));
 });
+
+test('selective coding codes for the core category, the codes under it and the ticked ones', () => {
+  const project = new Project();
+  const main = project.categories.create('Working together');
+  const sub = project.categories.create('Time', main.id);
+  main.codes.push('samarbeid');
+  sub.codes.push('tid');
+  for (const [id, c] of [['a1', 'samarbeid'], ['a2', 'tid'], ['a3', 'fagspråk'], ['a4', 'kaffe']]) project.codeAnswer(id, c);
+  project.setCoreCategory({ kind: 'category', ref: main.id }, name);
+  project.markRelatedToCore('fagspråk', true);
+  assert.deepEqual(project.relations.selectiveCodes(project.categories, project.codes.names()).sort(), ['fagspråk', 'samarbeid', 'tid']);
+  project.renameCode('fagspråk', 'språk');
+  assert.ok(project.relations.isRelated('språk'));
+  project.notRelevantToCore('a4', 'student 4');
+  const again = new Project(JSON.parse(JSON.stringify(project.toJSON())));
+  assert.ok(again.relations.notRelevant.has('a4'));
+  assert.ok(again.relations.isRelated('språk'));
+});
+
+test('theoretical saturation is marked with a memo saying why, and can be taken back', () => {
+  const project = new Project();
+  const category = project.categories.create('Working together');
+  project.markSaturated(category, 'The last 60 answers added no new properties.');
+  assert.ok(project.saturated[category.id]);
+  assert.equal(project.memos.about('category', category.id)[0].text, 'The last 60 answers added no new properties.');
+  project.unmarkSaturated(category);
+  assert.equal(project.saturated[category.id], undefined);
+  assert.equal(new Project(JSON.parse(JSON.stringify(project.toJSON()))).memos.size, 1);
+});
