@@ -146,11 +146,8 @@ async function chooseMethod(page, variant, run) {
   else run.problems.push('the method screen does not show “Your data”');
   await page.click(`[data-method="${variant.family}"]`);
   if (variant.approach !== null) await page.click(`[data-approach="${variant.approach}"]`);
-  if (variant.kind) {
-    // The kinds sit behind Change (design round 10: the method sets its details).
-    if (!(await page.locator(`[data-kind="${variant.kind}"]`).isVisible())) await page.click('#changeDetails');
-    await page.click(`[data-kind="${variant.kind}"]`);
-  }
+  // The kinds are in view as soon as the method is picked (design round 21).
+  if (variant.kind) await page.click(`[data-kind="${variant.kind}"]`);
   await page.click('#start');
   if (await page.waitForSelector('#startNow', { timeout: 1500 }).catch(() => null)) await page.click('#startNow');
   await page.waitForSelector('#stepHead', { timeout: 30000 });

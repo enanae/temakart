@@ -43,10 +43,10 @@ test('choosing a method and changing how the computer helps is written to the hi
   project.chooseMethod({ ...qca, help: HELP.WHILE });
   assert.equal(project.help, HELP.WHILE);
   assert.deepEqual(project.history.entries.map((e) => e.text), [
-    'Chose the method: Qualitative content analysis, Elo and Kyngäs; groups of codes are called categories',
+    'Chose the method: Qualitative content analysis, Elo and Kyngäs',
     'Chose when the computer helps: After I have coded',
     'Wrote down my preconceptions',
-    'Changed the method: Qualitative content analysis, Elo and Kyngäs; groups of codes are called categories',
+    'Changed the method: Qualitative content analysis, Elo and Kyngäs',
     'Switched when the computer helps to: While I read',
   ]);
   const again = Project.fromJSON(JSON.parse(JSON.stringify(project)));

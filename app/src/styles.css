@@ -172,15 +172,11 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .kind.on{border:2px solid var(--ink);padding:7px 11px}
 .mthSteps{margin:0;padding-left:22px;list-style:decimal}
 .mthSteps li{margin:0 0 2px}
-.settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.setting{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:grid;gap:4px;align-content:start}
-.setting .btn{justify-self:start}
-.settingChoices{border:0;padding:0;margin:4px 0 0;display:grid;gap:4px}
-.settingChoices input{flex:none}
+.computerHelp p{margin:0}
 .leftOut{margin:0;padding-left:20px;font-size:15px}
 .leftOut li{margin-bottom:4px}
 :is(.mth,.kind):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@media (max-width:900px){.mthCols{grid-template-columns:minmax(0,1fr)}.mthDetail{position:static}.settings{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.mthCols{grid-template-columns:minmax(0,1fr)}.mthDetail{position:static}}
 .expect:empty{display:none}
 .expect:has(> #addExpectation:only-child){border:0;padding:0}
 .expect > #addExpectation{justify-self:start}
@@ -194,8 +190,6 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .dataShape summary{cursor:pointer;font-size:14px;color:var(--soft)}
 .dataShape details[open] .shapeBands{margin-top:6px}
 .mthUnsure{margin-bottom:14px}
-.setupLine{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.setupLine p{margin:0}
 .expect{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px;max-width:760px}
 .expect textarea{min-height:84px;padding:10px 12px;border:1px solid #c9cacc;border-radius:var(--r);font:16px/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
 .expect textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
