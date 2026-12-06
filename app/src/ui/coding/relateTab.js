@@ -26,11 +26,13 @@ export function nameOf(project, thing) {
   return `the code “${project.findCode(thing.ref) ?? thing.ref}”`;
 }
 
-// The answers coded with a category (any of its codes) or a code.
-function answersOf(project, thing) {
+// The answers coded with a category (any of its codes, also those in the
+// categories under it, as the board counts them) or a code.
+export function answersOf(project, thing) {
   if (thing.kind === 'code') return new Set(project.codes.answersWith(thing.ref));
   const category = project.categories.byId(thing.ref);
-  return new Set((category?.codes ?? []).flatMap((code) => project.codes.answersWith(code)));
+  const codes = category ? project.categories.allCodes(category) : [];
+  return new Set(codes.flatMap((code) => project.codes.answersWith(code)));
 }
 
 export function renderRelateTab(body, ws) {

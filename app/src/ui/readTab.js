@@ -4,6 +4,7 @@
 // answer's length; on a phone they sit in a bar at the bottom instead.
 import { $, $$, esc } from './dom.js';
 import { attachCodeSuggest } from './codeSuggest.js';
+import { partsDecorator } from './coding/parts.js'; // marks the coded segments
 import { closenessLabel, VERY_SIMILAR, SIMILAR } from '../core/closeness.js';
 import { drawLocalMap } from './localMap.js';
 import { themeStyle } from './themeLook.js';
@@ -184,7 +185,7 @@ function codedSide(ws, code) {
     const read = ws.isRead(first);
     return `<button class="card${read ? ' isRead' : ''}" data-i="${first}" data-k="${k}" data-focus="coded-${k}">
       <span class="num">${k + 1}</span>
-      <span><span class="t">${shownHtml(ws.project, answer)}</span>
+      <span><span class="t">${shownHtml(ws.project, answer, partsDecorator(ws, answer, { open: code, sentences: false, only: code }))}</span>
       <small>${metaLine(ws, ws.corpus.unit(first))}${read ? ' · read' : ''}</small></span></button>`;
   }).join('');
   const more = ids.length - shown.length;

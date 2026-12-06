@@ -98,3 +98,17 @@ test('reviewing themes keeps, takes off or moves a code on one answer', () => {
   assert.deepEqual(project.codes.codesOf('a3'), ['tid']);
   assert.deepEqual(new Project(JSON.parse(JSON.stringify(project.toJSON()))).review, { [theme.id]: ['a1'] });
 });
+
+test('comparing a category counts the codes in the categories under it, as the board does', async () => {
+  const { answersOf } = await import('../src/ui/coding/relateTab.js');
+  const { CategoryBook } = await import('../src/core/categories.js');
+  const book = new CategoryBook();
+  const top = book.create('Working across fields');
+  const sub = book.create('Group set-up', top.id);
+  top.codes.push('language');
+  sub.codes.push('assigned groups');
+  const coded = { language: ['a1'], 'assigned groups': ['a2'] };
+  const project = { categories: book, codes: { answersWith: (c) => coded[c] ?? [] } };
+  assert.deepEqual([...answersOf(project, { kind: 'category', ref: top.id })].sort(), ['a1', 'a2']);
+  assert.deepEqual([...answersOf(project, { kind: 'category', ref: sub.id })], ['a2']);
+});

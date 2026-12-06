@@ -42,7 +42,7 @@ function rowHtml(focused, code, students, k) {
   const group = isFocused || !options.length ? '' : `<label class="small groupLabel"><span>Group under</span>
     <select class="field small" data-group="${esc(code)}" data-focus="group-${k}"><option value="">(not grouped)</option>${options.map((c) => `<option${under && under.toLowerCase() === c.toLowerCase() ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>`;
   return `<li class="focusRow${isFocused ? ' chosen' : ''}"><span class="focusName"><b>${esc(code)}</b> <span class="small">${plural(students, 'student')}${under ? ` · grouped under ${esc(under)}` : ''}</span></span>
-    <label class="toggle"><input type="checkbox" data-choose="${esc(code)}" data-focus="choose-${k}"${isFocused ? ' checked' : ''}> Focused code</label>${group}</li>`;
+    ${group}<label class="toggle"><input type="checkbox" data-choose="${esc(code)}" data-focus="choose-${k}"${isFocused ? ' checked' : ''}> Focused code</label></li>`;
 }
 
 // The answers with no focused code yet, in mixed order.
