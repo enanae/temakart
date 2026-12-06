@@ -1,4 +1,5 @@
 // First screen: pick a spreadsheet, or try the synthetic test interviews.
+import { isTranscript, transcriptsAsSheet } from '../file/transcriptFiles.js';
 import { $ } from './dom.js';
 import { savedWork } from '../core/session.js';
 import { keptHtml, wireKept } from './keptData.js';
@@ -34,7 +35,7 @@ export function renderStartScreen(container, { onFile, models, onChooseModel }, 
     tableSaved ? '' : '<button class="btn" id="tryTable">Try it with a made-up survey table</button>',
   ].join('');
   const error = '<p class="small" id="startError" role="alert"></p>';
-  const lede = '<p class="lede">Load a spreadsheet with one answer per row, or a survey table laid out for people to read. You code the answers with the method you choose, and can see the most similar answers from other people beside each one.</p>';
+  const lede = '<p class="lede">Load a spreadsheet with one answer per row, a survey table laid out for people to read, or interview transcripts. You code the answers with the method you choose, and can see the most similar answers from other people beside each one.</p>';
   const head = saved.length
     ? `<h1 tabindex="-1">Welcome back</h1>
       <p class="small" id="removed" role="status">${removed ? `Removed ${removed} from this browser.` : ''}</p>
@@ -45,9 +46,9 @@ export function renderStartScreen(container, { onFile, models, onChooseModel }, 
   container.innerHTML = `<section class="start">
     ${head}
     <label class="drop" id="drop">
-      <input type="file" id="fileInput" accept=".xlsx,.xls,.ods,.csv">
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.ods,.csv,.txt,.docx,.qdpx" multiple>
       <span class="btn${saved.length ? '' : ' go'} dropBtn">Choose a file</span><span>or drop it here</span>
-      <span class="small">Excel, OpenDocument or CSV. The file is read on this computer and never uploaded.</span>
+      <span class="small">A spreadsheet (Excel, OpenDocument or CSV), or interview transcripts: several Word or text files at once, or a REFI-QDA project (.qdpx). Add a spreadsheet of variables with one row per transcript, if you have one. Files are read on this computer and never uploaded.</span>
     </label>
     ${tries ? `<div class="or"><span>or</span></div><div class="nav">${tries}</div>` : ''}
     ${saved.length ? '' : error}
@@ -59,18 +60,27 @@ export function renderStartScreen(container, { onFile, models, onChooseModel }, 
   wireKept(container, saved, { again, models });
   wireModelChoice(container, { onChoose: onChooseModel });
 
-  const open = async (getBuffer, name, resume = null) => {
+  const open = async (getBuffer, name, resume = null, transcripts = null) => {
     try {
-      await onFile(await getBuffer(), name, resume);
+      const buffer = await getBuffer();
+      await onFile(buffer, name ?? (await transcripts).name, resume);
     } catch (error) {
       $('#startError', container).textContent = `Could not open the file: ${error.message}`;
     }
   };
+  // Design round 16: transcripts are turned into one sheet first, then go
+  // on as a spreadsheet does.
+  const openFiles = (files, resume = null) => {
+    if (!files.length) return;
+    if (!files.some((f) => isTranscript(f.name))) { open(() => files[0].arrayBuffer(), files[0].name, resume); return; }
+    $('#startError', container).textContent = '';
+    const made = (async () => transcriptsAsSheet(await Promise.all(files.map(async (f) => ({ name: f.name, bytes: await f.arrayBuffer() })))))();
+    open(async () => (await made).bytes, null, resume, made);
+  };
   $('#fileInput', container).onchange = (e) => {
-    const file = e.target.files[0];
     const resume = pendingResume;
     pendingResume = null;
-    if (file) open(() => file.arrayBuffer(), file.name, resume);
+    openFiles([...e.target.files], resume);
   };
   const drop = $('#drop', container);
   drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
@@ -78,8 +88,7 @@ export function renderStartScreen(container, { onFile, models, onChooseModel }, 
   drop.ondrop = (e) => {
     e.preventDefault();
     drop.classList.remove('over');
-    const file = e.dataTransfer.files[0];
-    if (file) open(() => file.arrayBuffer(), file.name);
+    openFiles([...e.dataTransfer.files]);
   };
   const fetchTestFile = (url) => async () => {
     let response;
