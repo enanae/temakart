@@ -102,7 +102,7 @@ function draftHtml(ws) {
   const sentences = methodDraft(ws.project, draftFacts(ws));
   const edited = ws.project.report.draft;
   const covered = coreqCovered(sentences);
-  return `<h3 id="draftTitle">Methods section draft</h3>
+  return `<summary><h3 id="draftTitle">Methods section draft</h3></summary>
     <p class="small" id="draftHelp">Written from your project and its audit trail. Edit it here; your changes are kept with the project.</p>
     <label class="srOnly" for="draftText">Methods section draft</label>
     <textarea id="draftText" class="field draftText" data-focus="draftText" aria-describedby="draftHelp">${esc(edited ?? draftText(sentences))}</textarea>
@@ -125,15 +125,29 @@ export function renderReportStep(body, ws) {
     <h2 class="toolHead">${esc(label)}</h2>
     <div class="reportCols${mainOf(ws.project) === MAIN.MATRIX ? ' wide' : ''}">
       <section class="box reportProduct" aria-labelledby="productTitle"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${productHtml(ws, context)}</section>
-      <section class="box reportDraft" aria-labelledby="draftTitle">${draftHtml(ws)}</section>
+      <details class="box reportDraft reportFold" data-fold="draft"${foldOpen(ws, 'draft')}>${draftHtml(ws)}</details>
     </div>
-    <section class="box reportExports" aria-labelledby="exportsTitle">${exportsHtml(ws, context)}</section></div>`;
+    <details class="box reportExports reportFold" data-fold="exports"${foldOpen(ws, 'exports')}>${exportsHtml(ws, context)}</details></div>`;
   wireReport(body, ws);
   wireExports(body, ws, context);
 }
 
+// Round 9, problem 2: on a narrow screen the results come first and the
+// methods section draft and the exports are folded under them. On a wide
+// screen both are open, the draft beside the results. A section the
+// person opens or closes stays so for this visit.
+const NARROW = '(max-width: 900px)';
+function foldOpen(ws, part) {
+  const chosen = ws.reportFolds?.[part];
+  const open = chosen ?? !window.matchMedia(NARROW).matches;
+  return open ? ' open' : '';
+}
+
 function wireReport(body, ws) {
   const { project } = ws;
+  for (const fold of $$('[data-fold]', body)) {
+    fold.ontoggle = () => { ws.reportFolds = { ...ws.reportFolds, [fold.dataset.fold]: fold.open }; };
+  }
   const who = (quote) => ws.quoteWho?.(quote.answerId) ?? `answer ${quote.answerId}`;
   for (const button of $$('[data-out]', body)) {
     button.onclick = () => {
