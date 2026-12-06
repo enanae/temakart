@@ -149,9 +149,9 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'dca',
     kinds: [
       { id: 'hsiehShannon', name: 'Hsieh and Shannon', note: 'Codes come from theory; answers that fit no code are coded afterwards (Hsieh and Shannon 2005).',
-        steps: [['Codebook from theory', 'codeCards'], ['Code the answers', 'readCode'], ['Answers no code fits', 'noCodeFits'], ['Word frequencies', 'wordCounts'], ['Compare groups', 'compare'], ['Report', 'report']] },
+        steps: [['Codebook from theory', 'codeCards'], ['Code the answers', 'readCode'], ['Answers no code fits', 'noCodeFits'], ['Compare groups', 'compare'], ['Report', 'report']] },
       { id: 'mayringDeductive', name: 'Mayring, deductive', note: 'Each category has a definition, an anchor example and a coding rule (deductive category application, Mayring 2014).',
-        steps: [['Coding agenda: definition, anchor example, coding rule', 'codeCards'], ['Trial coding and revision', 'readCode'], ['Categories', 'categories'], ['Word frequencies', 'wordCounts'], ['Counts per category', 'report']] },
+        steps: [['Coding agenda: definition, anchor example, coding rule', 'codeCards'], ['Trial coding and revision', 'readCode'], ['Categories', 'categories'], ['Counts per category', 'report']] },
     ],
   },
   {
@@ -160,7 +160,7 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'codes', profile: 'quant',
     kinds: [
       { id: 'krippendorff', name: 'Krippendorff', note: 'Reliability is reported as Krippendorff’s alpha (Krippendorff 2019).',
-        steps: [['Codebook with definitions', 'codeCards'], ['Two coders, a sample', 'intercoder'], ['Code all answers', 'readCode'], ['Word frequencies', 'wordCounts'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
+        steps: [['Codebook with definitions', 'codeCards'], ['Two coders, a sample', 'intercoder'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
     ],
   },
   {

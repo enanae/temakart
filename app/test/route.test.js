@@ -190,9 +190,13 @@ test('summative content analysis starts from words: two word steps after De-iden
   assert.equal(steps[2].home.view, 'search');
 });
 
-test('directed and quantitative content analysis get one Words step (C5)', () => {
+// Method coverage check: these methods count codes, not words, so word
+// frequencies stay a view in Compare groups, never a step.
+test('directed and quantitative content analysis have no Words step, but keep word frequencies', () => {
   for (const [id, kind] of [['quant', 'krippendorff'], ['dca', 'hsiehShannon'], ['dca', 'mayringDeductive']]) {
-    assert.equal(routeOf(withMethod(id, kind)).filter((s) => s.label === 'Word frequencies').length, 1, `${id}/${kind}`);
+    const project = withMethod(id, kind);
+    assert.ok(!routeOf(project).some((s) => s.tool === 'wordCounts'), `${id}/${kind}`);
+    assert.ok(corpusToolOn(project, 'wordCounts'), `${id}/${kind}`);
   }
 });
 

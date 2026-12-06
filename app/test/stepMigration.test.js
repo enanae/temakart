@@ -143,3 +143,24 @@ test('routes version 3: grounded theory without a Codebook step opens on the sam
   moveSavedStep(before5, BEFORE);
   assert.equal(toolAt(before5), 'focusedCoding');
 });
+
+test('routes version 4: directed and quantitative content analysis without Word frequencies open on the same step', () => {
+  // [method, kind, saved step, tool now] for work saved with routes version 3 (help: after)
+  const cases = [
+    ['dca', 'hsiehShannon', 6, 'compare'], // was: ... noCodeFits wordCounts compare report
+    ['dca', 'hsiehShannon', 7, 'compare'],
+    ['dca', 'hsiehShannon', 8, 'report'],
+    ['dca', 'mayringDeductive', 6, 'report'], // the Word frequencies step itself moves on
+    ['quant', 'krippendorff', 4, 'compare'],
+    ['quant', 'krippendorff', 5, 'compare'],
+    ['quant', 'krippendorff', 3, 'readCode'],
+  ];
+  for (const [id, kind, step, tool] of cases) {
+    const project = projectWith(id, kind, step);
+    moveSavedStep(project, AFTER, 3);
+    assert.equal(toolAt(project), tool, `${id}/${kind} step ${step}`);
+  }
+  const now = projectWith('quant', 'krippendorff', 4);
+  moveSavedStep(now, AFTER, ROUTES_VERSION);
+  assert.equal(toolAt(now), 'compare');
+});
