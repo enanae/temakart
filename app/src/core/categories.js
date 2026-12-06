@@ -18,13 +18,57 @@ import { sameName } from './names.js';
 const pairKey = (a, b) => [a, b].sort().join('|');
 
 export class CategoryBook {
-  // categories: [{ id, name, colour, codes: [name], difference, parent }]
+  // categories: [{ id, name, colour, codes: [name], difference, parent,
+  //   structural?, added?, sameLevel? }]
   // parent: the id of the category it is grouped under, or null.
   // pairs: { "idA|idB": text }
-  constructor({ categories = [], pairs = {}, next = 1 } = {}) {
+  // order: top-level category ids, least to most inclusive (the
+  // phenomenographic outcome space; Marton and Booth 1997, Åkerlind 2005).
+  // In phenomenography, difference is the referential aspect (what it is
+  // seen as), structural the structural aspect (what is discerned and in
+  // focus), added what a level takes in that the levels below do not, and
+  // sameLevel puts a category beside the one below it, not above.
+  constructor({ categories = [], pairs = {}, next = 1, order = [] } = {}) {
     this.categories = categories.map((c) => ({ ...c, codes: [...c.codes], parent: c.parent ?? null }));
     this.pairs = { ...pairs };
     this.next = next;
+    this.order = [...order];
+  }
+
+  // ---- the outcome space ----
+  // The top-level categories, least inclusive first.
+  outcomeOrder() {
+    const top = this.top;
+    const placed = this.order.map((id) => top.find((c) => c.id === id)).filter(Boolean);
+    return [...placed, ...top.filter((c) => !placed.includes(c))];
+  }
+
+  // Levels from the lowest: [{ level, categories }].
+  levels() {
+    const out = [];
+    for (const category of this.outcomeOrder()) {
+      if (out.length && category.sameLevel) out.at(-1).categories.push(category);
+      else out.push({ level: out.length + 1, categories: [category] });
+    }
+    return out;
+  }
+
+  // step: -1 one place lower, +1 one place higher. Returns whether it moved.
+  moveInOrder(category, step) {
+    const order = this.outcomeOrder();
+    const at = order.indexOf(category);
+    const to = at + step;
+    if (at < 0 || to < 0 || to >= order.length) return false;
+    [order[at], order[to]] = [order[to], order[at]];
+    this.order = order.map((c) => c.id);
+    if (to === 0) category.sameLevel = false; // the lowest has nothing below it
+    if (at === 0) order[0].sameLevel = false;
+    return true;
+  }
+
+  setAspect(category, field, text) {
+    if (!['difference', 'structural', 'added'].includes(field)) throw new Error(`No such field: ${field}`);
+    category[field] = text;
   }
 
   static fromJSON(json) { return new CategoryBook(json ?? {}); }
@@ -191,5 +235,5 @@ export class CategoryBook {
     return new Set(this.allCodes(category).flatMap((code) => answersWith(code)).map(studentOf));
   }
 
-  toJSON() { return { categories: this.categories, pairs: this.pairs, next: this.next }; }
+  toJSON() { return { categories: this.categories, pairs: this.pairs, next: this.next, order: this.order }; }
 }

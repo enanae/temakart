@@ -127,3 +127,27 @@ test('Welcome back without a kept file: the press opens the file picker at once 
   assert.match(src, /Your work is kept here, but not the interview file itself/);
   assert.match(src, /If you choose a different file, it opens as a new project, and this work stays here/);
 });
+
+test('phenomenography: an ordered outcome space with levels, and both aspects kept', async () => {
+  const { CategoryBook } = await import('../src/core/categories.js');
+  const book = new CategoryBook();
+  const a = book.create('Working alongside');
+  const b = book.create('Combining methods');
+  const c = book.create('A new way of seeing');
+  assert.deepEqual(book.outcomeOrder().map((x) => x.name), ['Working alongside', 'Combining methods', 'A new way of seeing']);
+  assert.ok(book.moveInOrder(c, -1));
+  assert.deepEqual(book.outcomeOrder().map((x) => x.id), [a.id, c.id, b.id]);
+  assert.equal(book.moveInOrder(a, -1), false, 'the lowest cannot go lower');
+  b.sameLevel = true;
+  assert.deepEqual(book.levels().map((l) => l.categories.map((x) => x.id)), [[a.id], [c.id, b.id]]);
+  book.setAspect(c, 'structural', 'methods in focus');
+  book.setAspect(c, 'added', 'sees the field from outside');
+  assert.throws(() => book.setAspect(c, 'name', 'x'));
+  const again = new CategoryBook(JSON.parse(JSON.stringify(book)));
+  assert.deepEqual(again.outcomeOrder().map((x) => x.id), [a.id, c.id, b.id]);
+  assert.equal(again.byId(c.id).structural, 'methods in focus');
+  book.moveInOrder(b, -1);
+  book.moveInOrder(b, -1);
+  assert.equal(book.outcomeOrder()[0], b);
+  assert.equal(b.sameLevel, false, 'the lowest has nothing below it');
+});

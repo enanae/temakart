@@ -35,7 +35,7 @@ export const TOOLS = Object.freeze([
   { id: 'reviewThemes', note: 'One theme at a time: read every answer coded with it and keep, take off or move each code; then see the answers you read that are in no theme.', name: 'Reviewing themes', built: true },
   { id: 'selectiveCoding', note: 'Choose the core category, tick the codes that relate to it, then code the remaining answers only for those (Glaser 1978).', name: 'Selective coding', built: true },
   { id: 'relate', note: 'Compare two categories or codes side by side and write how they relate (theoretical or axial coding).', name: 'Relate categories and codes', built: true },
-  { id: 'outcomeSpace', note: 'A map of how the categories relate, with what separates each pair.', name: 'Outcome space', built: true },
+  { id: 'outcomeSpace', note: 'The categories in order, from the least to the most inclusive way of seeing, with what each level adds.', name: 'Outcome space', built: true },
   { id: 'negativeCases', note: 'The computer shows answers a code may have missed or may not fit.', name: 'Negative cases', built: true },
   { id: 'wholeMap', note: 'Every answer on one map, placed by the embedding model: a List or Map switch while reading.', name: 'Map of all answers', built: true },
   { id: 'outliers', note: 'Answers with no close neighbour in anyone else’s interview, to read on purpose as possible surprises.', name: 'Outliers', built: true },
@@ -154,7 +154,7 @@ export const METHODS = Object.freeze([
     help: HELPS.AFTER, unit: UNITS.ANSWER, called: 'categories of description', profile: 'phen',
     kinds: [
       { id: 'marton', name: 'Marton', note: 'Categories of description and the outcome space that relates them (Marton 1981).',
-        steps: [['Your preconceptions', 'preconceptions'], ['Read and code whole answers', 'readCode'], ['Categories of description', 'categories'], ['Outcome space: what separates them', 'outcomeSpace'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] },
+        steps: [['Your preconceptions', 'preconceptions'], ['Read and code whole answers', 'readCode'], ['Categories of description', 'categories'], ['Outcome space', 'outcomeSpace'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] },
       { id: 'akerlind', name: 'Åkerlind', note: 'Same aim, with explicit steps for the whole transcript and for testing the categories against each other (Åkerlind 2005).',
         steps: [['Your preconceptions', 'preconceptions'], ['Whole transcripts first', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Draft categories', 'categories'], ['Test against every answer', 'negativeCases'], ['Outcome space', 'outcomeSpace'], ['Compare groups', 'compare'], ['Report', 'report']] },
     ],
