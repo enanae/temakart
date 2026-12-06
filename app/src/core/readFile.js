@@ -7,8 +7,20 @@ import { buildParagraphUnits } from './units.js';
 import { findAllNeighbours } from './neighbours.js';
 import { Corpus } from './corpus.js';
 import { paragraphKeys, recallParagraphs, rememberParagraphs, forgetParagraphs } from './rememberedReadings.js';
+import { recallNeighbours, rememberNeighbours } from './keptResults.js';
 
 const NEIGHBOURS_KEPT = 12; // more than shown, so "only other questions" still has some
+const NEIGHBOURS_VERSION = 1; // change when the way closest paragraphs are found changes
+
+const toHex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+// The closest paragraphs depend on every paragraph's reading and on who
+// wrote it (a person's own paragraphs are left out), so they are found
+// again by a fingerprint of the paragraph keys and the people, in order.
+export async function neighboursKey(paragraphKeys, owners) {
+  const parts = [`neighbours v${NEIGHBOURS_VERSION}`, NEIGHBOURS_KEPT, ...paragraphKeys, ...owners].join('\u0000');
+  return toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts)));
+}
 
 // questionPrefix: see Corpus.
 export function prepareCorpus({ answers, questionTexts, questionPrefix }) {
@@ -58,7 +70,12 @@ export async function findMeaning(corpus, { model, remembering, owner, stillWant
   if (keep) await rememberParagraphs(keys, vectors, owner);
 
   const owners = corpus.units.map((u) => u.personId);
-  const neighbours = await findAllNeighbours(vectors, owners, NEIGHBOURS_KEPT, (done, total) => progress.neighbours(done, total));
+  const key = keep ? await neighboursKey(keys, owners) : null;
+  let neighbours = key ? await recallNeighbours(key) : null;
+  if (!neighbours || neighbours.length !== texts.length) {
+    neighbours = await findAllNeighbours(vectors, owners, NEIGHBOURS_KEPT, (done, total) => progress.neighbours(done, total));
+    if (key) await rememberNeighbours(key, neighbours, owner);
+  }
   corpus.addMeaning(vectors, neighbours);
   corpus.modelId = await model.modelId(); // the whole map (epic G) is kept per model
   corpus.keptBy = keep ? owner : null; // and remembered only with the readings

@@ -10,7 +10,7 @@ import { plural } from './plural.js';
 import { sessionBytes, removeSession } from '../core/session.js';
 import { keptFileSizes, forgetFile, forgetAllFiles } from '../core/keptFiles.js';
 import { rememberedByOwner, forgetOwnedBy, forgetAllParagraphs } from '../core/rememberedReadings.js';
-import { forgetLayoutsOwnedBy, forgetAllLayouts } from '../map/keptLayouts.js';
+import { forgetResultsOwnedBy, forgetAllResults } from '../core/keptResults.js';
 import { keptModel, deleteModel } from '../embed/modelStore.js';
 import { forgetModelChoice } from '../embed/modelChoice.js';
 
@@ -118,7 +118,7 @@ function wireButtons(container, saved, { again }) {
     b.onclick = async () => {
       const key = b.dataset.remove;
       removeSession(key);
-      await Promise.all([forgetOwnedBy(key), forgetLayoutsOwnedBy(key), forgetFile(key)]);
+      await Promise.all([forgetOwnedBy(key), forgetResultsOwnedBy(key), forgetFile(key)]);
       again({ removed: `the saved work for <b>${esc(nameOf(key))}</b>` });
     };
   }
@@ -126,7 +126,7 @@ function wireButtons(container, saved, { again }) {
     b.onclick = async () => { await forgetFile(b.dataset.deleteFile); again({ removed: `the copy of <b>${esc(nameOf(b.dataset.deleteFile))}</b>` }); };
   }
   for (const b of $$('[data-delete-readings]', container)) {
-    b.onclick = async () => { await Promise.all([forgetOwnedBy(b.dataset.deleteReadings), forgetLayoutsOwnedBy(b.dataset.deleteReadings)]); again({ removed: `the remembered similar answers and map for <b>${esc(nameOf(b.dataset.deleteReadings))}</b>` }); };
+    b.onclick = async () => { await Promise.all([forgetOwnedBy(b.dataset.deleteReadings), forgetResultsOwnedBy(b.dataset.deleteReadings)]); again({ removed: `the remembered similar answers and map for <b>${esc(nameOf(b.dataset.deleteReadings))}</b>` }); };
   }
   const all = $('#deleteAll', container);
   if (all) all.onclick = () => { again({ confirmingAll: true }); $('#deleteAllYes', container)?.focus(); };
@@ -137,7 +137,7 @@ function wireButtons(container, saved, { again }) {
     yes.onclick = async () => {
       for (const s of saved) removeSession(s.key);
       forgetModelChoice();
-      await Promise.all([forgetAllFiles(), forgetAllParagraphs(), forgetAllLayouts(), deleteModel()]);
+      await Promise.all([forgetAllFiles(), forgetAllParagraphs(), forgetAllResults(), deleteModel()]);
       again({ removed: 'everything temakart kept' });
     };
   }
