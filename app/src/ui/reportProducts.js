@@ -133,7 +133,7 @@ function relationsHtml(ws) {
   const core = relations.core ? `<p><b>Core category:</b> ${name(relations.core)}</p>` : '';
   const items = relations.relations.map((r) => `<li>${name(r.from)} <b>${esc(r.words)}</b> ${name(r.to)}</li>`).join('');
   return `<section class="reportCat" aria-labelledby="extraRelations"><h4 id="extraRelations">How the categories relate</h4>
-    ${core}${items ? `<ul class="reportList">${items}</ul>` : '<p class="small">No relations written yet. Add them in the step where you relate categories and codes.</p>'}</section>`;
+    ${core}${items ? `<ul class="reportList">${items}</ul>` : '<p class="small">No relations written yet. Add them in the step that compares two categories or codes and relates them.</p>'}</section>`;
 }
 
 const PARTS = { relations: relationsHtml, separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml };

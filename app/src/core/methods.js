@@ -185,7 +185,7 @@ export const METHODS = Object.freeze([
     help: HELPS.WORDS, unit: UNITS.SENTENCE, called: 'codes', profile: 'sum',
     kinds: [
       { id: 'hsiehShannon', name: 'Hsieh and Shannon', note: 'Counting is followed by interpreting the context (Hsieh and Shannon 2005).',
-        steps: [['Word frequencies', 'wordCounts'], ['Concordance (words in context)', 'concordance'], ['Code the uses', 'codeUses'], ['Compare groups', 'compare'], ['Report', 'report']] },
+        steps: [['Word frequencies', 'wordCounts'], ['Concordance (keyword in context)', 'concordance'], ['Code the uses', 'codeUses'], ['Compare groups', 'compare'], ['Report', 'report']] },
     ],
   },
   {

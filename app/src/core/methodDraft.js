@@ -25,6 +25,19 @@ const ONE = { themes: 'theme', categories: 'category', 'categories of descriptio
 // facts: what the screen knows beyond the project: { answers, students,
 // modelId (null when the computer did not read), groupNames, toolOn(id),
 // version }. Returns [{ text, coreq: [item numbers] }].
+// How a method's kind reads after "following" in the methods section; kinds
+// named after their authors read as they are.
+const DRAFT_KIND = {
+  constructivist: 'Charmaz’s constructivist variant',
+  straussian: 'the Straussian variant (Strauss and Corbin)',
+  classic: 'Glaser’s classic variant',
+  reflexive: 'Braun and Clarke’s reflexive variant',
+  codebook: 'the codebook variant (template analysis)',
+  reliability: 'the coding reliability variant',
+  mayringInductive: 'Mayring’s inductive variant',
+  mayringDeductive: 'Mayring’s deductive variant',
+};
+
 export function methodDraft(project, facts) {
   const out = [];
   const say = (text, coreq = []) => out.push({ text, coreq });
@@ -34,7 +47,7 @@ export function methodDraft(project, facts) {
 
   if (method && method.id !== 'own') {
     const group = GROUPS.find((g) => g.id === method.group);
-    say(`The answers were analysed with ${method.name.toLowerCase()}${method.kinds.length > 1 ? `, following ${kind.name}` : ''}${group ? `, ${/^[aeiou]/.test(group.term) ? 'an' : 'a'} ${group.term} approach` : ''}. ${kind.note}`, [10]);
+    say(`The answers were analysed with ${method.name.toLowerCase()}${method.kinds.length > 1 ? `, following ${DRAFT_KIND[kind.id] ?? kind.name}` : ''}${group ? `, ${/^[aeiou]/.test(group.term) ? 'an' : 'a'} ${group.term} approach` : ''}. ${kind.note}`, [10]);
   } else if (method) {
     say('The steps of the analysis were chosen one by one rather than taken from one published method.', [10]);
   }

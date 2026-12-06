@@ -52,7 +52,7 @@ function seedHtml(seed) {
   return `<div class="ctField"><label for="ctSeed"><b>Random seed</b></label>
     <div class="ctRow"><input id="ctSeed" class="field ctSeed" inputmode="numeric" autocomplete="off" value="${seed}" data-focus="ctSeed" aria-describedby="ctSeedNote">
       <button class="btn small make" id="ctSeedSet" data-focus="ctSeedSet">Use this seed</button></div>
-    <p class="small" id="ctSeedNote">A whole number from 0 to 2,147,483,647. Clustering and topic models start from it, so the same file, model, unit and seed give the same result again. The whole map always uses seed 42, so its picture does not move.</p>
+    <p class="small" id="ctSeedNote">A whole number from 0 to 2,147,483,647. Clustering and topic models start from it, so the same file, model, unit and seed give the same result again. The map of all answers always uses seed 42, so its picture does not move.</p>
     <p class="small warn" id="ctSeedError" role="alert"></p></div>`;
 }
 
@@ -75,7 +75,7 @@ export function modelPartHtml({ project, inUse }) {
   const { unit, seed, model } = project.computerTools;
   const read = model ? `This file was last read with <span class="mono">${esc(model.id)}</span>, version ${esc(model.version)}.` : 'The file has not been read by a model yet.';
   return `<h2 id="ctModelTitle">Embedding model</h2>
-    <p class="small">The embedding model turns each paragraph into a list of numbers (an embedding), so that paragraphs with similar meaning get similar numbers. Similar answers, the whole map and clustering all use it. ${read}</p>
+    <p class="small">The embedding model turns each paragraph into a list of numbers (an embedding), so that paragraphs with similar meaning get similar numbers. Similar answers, the map of all answers and clustering all use it. ${read}</p>
     <fieldset class="ctField ctModels" id="ctModels"><legend class="srOnly">Embedding model</legend><p class="small">Finding the models…</p></fieldset>
     <div class="nav"><button class="btn go" id="ctModelRun" data-focus="ctModelRun" disabled>Use this model</button>
       <span class="small" id="ctModelHelp">${inUse ? '' : 'Wait until the file has been read.'}</span></div>

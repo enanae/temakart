@@ -853,6 +853,9 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 @media (max-width:899px){.wordsTwo{grid-template-columns:minmax(0,1fr)}.kwicHost{display:none}}
 @media (pointer:coarse){.keyTable .wordPick{min-height:44px}}
 .wordsTwo.wide{grid-template-columns:minmax(0,540px) minmax(0,1fr)}
+/* Code the uses: the left holds only the search terms, so the concordance with its Codes column gets the room */
+.wordsTwo.narrow{grid-template-columns:minmax(180px,260px) minmax(0,1fr)}
+@media (max-width:899px){.wordsTwo.wide,.wordsTwo.narrow{grid-template-columns:minmax(0,1fr)}}
 .rankTable th,.rankTable td{padding-block:2px}
 /* Design round 3 (6 Dec): coming back starts from a card per project;
    setup pages keep their main button in a bar at the bottom of the window */
