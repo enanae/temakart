@@ -12,6 +12,7 @@ import { mapOn, wireViewSwitch, renderReadingMap } from '../map/readingMap.js';
 import { paragraphSource } from '../map/mapSources.js';
 import { codingWords } from '../core/methods.js';
 import { surpriseHtml, wireSurprise } from './surprise.js';
+import { answersFromUnits } from '../core/answers.js';
 
 // The same keys in every step: J moves on, K goes back, S opens the next
 // similar answer and D the most different one (round 4, snag R10).
@@ -142,14 +143,96 @@ const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>
 
 // The side panel's place for similar answers while the model still works.
 function waitingSide(ws) {
-  return `<div class="side" id="side">
+  return `<div class="side" id="side">${compareSwitch(ws)}
       <div class="sideHead"><h2>Most similar answers</h2></div>
       <div class="meaningWait">${ws.meaningStatus.slot()}</div>
     </div>`;
 }
 
+// Constant comparison (round 1 design, option A): the side column shows
+// either the most similar answers (data with data) or the answers coded
+// with one code (data with codes). The choice stays while moving on.
+function compareCode(ws) {
+  if (!ws.codesHere || !ws.compareCode) return null;
+  return ws.project.findCode(ws.compareCode);
+}
+
+function compareSwitch(ws) {
+  const names = ws.codesHere ? ws.project.codes.names() : [];
+  if (!names.length) return '';
+  const chosen = compareCode(ws);
+  const sorted = [...names].sort((a, b) => a.localeCompare(b, 'nb'));
+  return `<label class="compareWith"><span class="small"><b>Compare this answer with</b></span>
+    <select class="field" id="compareWith" data-focus="compareWith">
+      <option value="">The most similar answers</option>
+      ${sorted.map((n) => `<option value="${esc(n)}"${chosen === n ? ' selected' : ''}>Answers coded “${esc(n)}”</option>`).join('')}
+    </select></label>`;
+}
+
+const CODED_SHOWN = 10;
+
+// The answers coded with the chosen code, other than this one, each as
+// its whole answer.
+function codedSide(ws, code) {
+  const unit = ws.corpus.unit(ws.current);
+  const answers = answersOf(ws.corpus);
+  const ids = ws.project.codes.answersWith(code).filter((id) => id !== unit.answerId);
+  const shown = ids.slice(0, ws.codedShown ?? CODED_SHOWN).map((id) => answers.get(id)).filter(Boolean);
+  const has = ws.project.codes.codesOf(unit.answerId).some((c) => c.toLowerCase() === code.toLowerCase());
+  const cards = shown.map((answer, k) => {
+    const first = answer.unitIndexes[0];
+    const read = ws.isRead(first);
+    return `<button class="card${read ? ' isRead' : ''}" data-i="${first}" data-k="${k}" data-focus="coded-${k}">
+      <span class="num">${k + 1}</span>
+      <span><span class="t">${shownHtml(ws.project, answer)}</span>
+      <small>${metaLine(ws, ws.corpus.unit(first))}${read ? ' · read' : ''}</small></span></button>`;
+  }).join('');
+  const more = ids.length - shown.length;
+  return `<div class="side" id="side">${compareSwitch(ws)}
+      <div class="sideHead"><h2>Answers coded “${esc(code)}”</h2></div>
+      <p class="why">${ids.length ? `${plural(ids.length, 'other answer')} with this code. Does the answer you are reading fit it, stretch it, or show something else?` : 'No other answer has this code yet.'}</p>
+      ${has ? `<p class="small">This answer is coded “${esc(code)}” too.</p>` : `<div class="nav"><button class="btn small make" id="addCompared" data-focus="addCompared">Add “${esc(code)}” to this answer</button></div>`}
+      <div class="cards" id="cards">${cards}</div>
+      ${more > 0 ? `<button class="btn small" id="moreCoded" data-focus="moreCoded">Show ${Math.min(more, CODED_SHOWN)} more</button>` : ''}
+    </div>`;
+}
+
+// Whole answers by id, worked out once per file.
+const answersByFile = new WeakMap();
+function answersOf(corpus) {
+  let byId = answersByFile.get(corpus);
+  if (!byId) {
+    byId = new Map(answersFromUnits(corpus.units).map((a) => [a.id, a]));
+    answersByFile.set(corpus, byId);
+  }
+  return byId;
+}
+
+function wireCompare(body, ws) {
+  const select = $('#compareWith', body);
+  if (!select) return;
+  select.onchange = () => {
+    ws.compareCode = select.value || null;
+    ws.codedShown = CODED_SHOWN;
+    ws.focusNext('compareWith');
+    ws.render();
+    ws.say(select.value ? `Showing the answers coded “${select.value}”.` : 'Showing the most similar answers.');
+  };
+  $('#addCompared', body)?.addEventListener('click', () => {
+    const code = compareCode(ws);
+    ws.addCode(code);
+    ws.focusNext('compareWith');
+    ws.say(`Added “${code}” to this answer.`);
+  });
+  $('#moreCoded', body)?.addEventListener('click', () => {
+    ws.codedShown = (ws.codedShown ?? CODED_SHOWN) + CODED_SHOWN;
+    ws.focusNext('moreCoded');
+    ws.render();
+  });
+}
+
 function similarSide(ws) {
-  return `<div class="side" id="side">
+  return `<div class="side" id="side">${compareSwitch(ws)}
       <div class="sideHead">
         <h2>Most similar answers</h2>
         <label class="toggle"><input type="checkbox" id="otherQuestions" data-focus="otherQuestions" ${ws.settings.otherQuestionsOnly ? 'checked' : ''}> Only other questions</label>
@@ -173,6 +256,7 @@ export function renderReadTab(body, ws) {
   const unit = corpus.unit(ws.current);
   const question = corpus.questionText(unit.question);
   const similarCount = ws.neighbours().length;
+  const compared = compareCode(ws);
   body.innerHTML = `<div class="read">
     <div class="answer">
       <div class="nav moveBar">
@@ -187,12 +271,12 @@ export function renderReadTab(body, ws) {
       ${surpriseHtml(ws.project, unit.answerId)}
       <div class="answerTools">
         <button class="btn small show" id="interviewToggle" data-focus="interview" aria-expanded="false">Show the whole interview</button>
-        <button class="btn small go toSimilar" id="toSimilar">${ready ? plural(similarCount, 'similar answer') : 'Similar answers'} <span aria-hidden="true">↓</span></button>
+        <button class="btn small go toSimilar" id="toSimilar">${compared ? `Answers coded “${esc(compared)}”` : ready ? plural(similarCount, 'similar answer') : 'Similar answers'} <span aria-hidden="true">↓</span></button>
       </div>
       <div class="interview" id="interview" hidden></div>
       ${ws.codesHere ? codeForm(ws, unit) : themeForm(ws)}
     </div>
-    ${ready ? similarSide(ws) : waitingSide(ws)}
+    ${compared ? codedSide(ws, compared) : ready ? similarSide(ws) : waitingSide(ws)}
   </div>`;
 
   wireReadTab(body, ws);
@@ -209,7 +293,7 @@ function wireReadTab(body, ws) {
     markCards();
     redraw();
   };
-  const redraw = () => { if (!map.hidden) drawLocalMap(map, ws, { hot, onPick: (i) => ws.go(i), onHover: setHot }); };
+  const redraw = () => { if (map && !map.hidden) drawLocalMap(map, ws, { hot, onPick: (i) => ws.go(i), onHover: setHot }); };
 
   for (const card of $$('.card', body)) {
     card.onclick = () => ws.go(Number(card.dataset.i));
@@ -256,7 +340,8 @@ function wireReadTab(body, ws) {
   $('#back', body).onclick = () => ws.back();
   $('#nextUnread', body).onclick = () => ws.nextUnread();
   $('#nextSimilar', body).onclick = () => ws.nextSimilar();
-  if (ws.corpus.hasMeaning) wireSimilarSide(body, ws);
+  if ($('#otherQuestions', body)) wireSimilarSide(body, ws);
+  wireCompare(body, ws);
 
   document.onkeydown = (event) => {
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;

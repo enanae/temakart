@@ -881,3 +881,5 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .recodeCard{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .recodeCard p{margin:0}
 .recodeButtons{display:flex;flex-wrap:wrap;gap:8px}
+.compareWith{display:grid;gap:4px;margin-bottom:12px}
+.compareWith select{min-height:44px;max-width:100%}
