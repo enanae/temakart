@@ -325,8 +325,13 @@ async function startReading(file, session) {
       preconceptions: project.expectation?.text ?? '',
       onCancel: back,
       onChoose: (method, preconceptions) => {
+        // Round 6, T7: a new method keeps the person on the same tool when
+        // its route has that tool too; otherwise it starts at step 1.
+        const was = steps[project.step]?.tool;
         project.chooseMethod(method, preconceptions);
         steps = routeOf(project);
+        const same = was ? steps.findIndex((s) => s.tool === was) : -1;
+        if (same >= 0) project.step = same;
         workspace.save();
         back();
       },
