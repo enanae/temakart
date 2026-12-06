@@ -6,7 +6,7 @@
 // whatever the answer's length; on a phone they sit in a bar at the bottom.
 import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
-import { codingWords, methodById, HELPS } from '../../core/methods.js';
+import { codingWords, methodById, HELPS, groupWords } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
@@ -56,27 +56,26 @@ function rowHtml(ws, j) {
     <span class="rowText">${shownHtml(ws.project, answer, partsDecorator(ws, answer))}</span>${codes.length ? `<span class="rowCodes small">${codes.map((c) => esc(c)).join(' · ')}</span>` : ''}</button></li>`;
 }
 
-// Rows drawn on each side of the open answer. Drawing all 100+ rows after
-// every code made coding twice as slow on a weak phone (performance is a
-// standing requirement); the rest are one press away.
+// Rows drawn after the open answer. Drawing all 100+ rows after every code
+// made coding twice as slow on a weak phone (performance is a standing
+// requirement); the rest are one press away.
+// First-session study (6 Dec): the open answer comes first, so the answer
+// and the code field are in view when the step opens; the rows before it
+// pushed the field 1.4 laptop screens down.
 const NEAR = 8;
 
 function nearRows(ws, rows) {
-  if (ws.wholeList) return { shown: rows, before: 0, after: 0 };
-  const at = rows.indexOf(ws.current);
-  const from = Math.max(0, at - NEAR);
+  if (ws.wholeList) return { shown: rows, hidden: 0 };
+  const at = Math.max(0, rows.indexOf(ws.current));
   const to = Math.min(rows.length, at + NEAR + 1);
-  return { shown: rows.slice(from, to), before: from, after: rows.length - to };
-}
-
-function moreRow(count, where) {
-  return count ? `<li class="listMore"><button class="btn small" data-whole-list data-focus="wholeList-${where}">Show the ${plural(count, `${where} answer`)}</button></li>` : '';
+  return { shown: rows.slice(at, to), hidden: rows.length - (to - at) };
 }
 
 function listItems(ws, rows, hereLi) {
-  const { shown, before, after } = nearRows(ws, rows);
+  const { shown, hidden } = nearRows(ws, rows);
   const items = shown.map((j) => (j === ws.current ? hereLi : rowHtml(ws, j))).join('');
-  return `${moreRow(before, 'earlier')}${items}${moreRow(after, 'later')}`;
+  const more = hidden ? `<li class="listMore"><button class="btn small" data-whole-list data-focus="wholeList">Show all ${plural(rows.length, 'answer')}</button></li>` : '';
+  return `${items}${more}`;
 }
 
 // The same keys in every step: J moves on, K goes back, D opens the most
@@ -204,9 +203,30 @@ const CODES_BESIDE = 12;
 function yourCodes(ws) {
   const counts = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
   const more = counts.length - CODES_BESIDE;
-  const rows = counts.slice(0, CODES_BESIDE).map(({ code, students }) => `<li class="mineChip"><span class="code">${esc(code)}</span> <span class="small" aria-label="${plural(students, 'student')}">${students}</span></li>`).join('');
-  return `<div class="sideHead"><h2>Your codes</h2><span class="small">${plural(counts.length, 'code')}, with how many students have each</span></div>
-    ${rows ? `<ul class="mine">${rows}</ul>` : `<p class="small">${esc(codingWords(ws.project.method).hint)} Codes you add show here, with how many students have each.</p>`}
+  const chip = ({ code, students }) => `<li class="mineChip"><span class="code">${esc(code)}</span> <span class="small" aria-label="${plural(students, 'student')}">${students}</span></li>`;
+  const top = counts.slice(0, CODES_BESIDE);
+  const book = ws.project.categories;
+  const g = groupWords(ws.project.method);
+  // Re-entry study (design round 21): in a project with categories, the
+  // same most used codes are grouped under the category each is in, and
+  // the categories with none of them are named, so the structure built in
+  // earlier sessions is in view while coding. No second list.
+  const groups = new Map();
+  for (const item of top) {
+    const category = book.categoryOf(item.code);
+    const key = category?.id ?? '';
+    if (!groups.has(key)) groups.set(key, { category, items: [] });
+    groups.get(key).items.push(item);
+  }
+  const withCategories = book.categories.length > 0;
+  const rows = !top.length ? '' : !withCategories
+    ? `<ul class="mine">${top.map(chip).join('')}</ul>`
+    : `<ul class="mineGroups">${[...groups.values()].sort((a, b) => (a.category ? 0 : 1) - (b.category ? 0 : 1)).map(({ category, items }) => `<li><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? esc(category.name) : `In no ${g.one} yet`}</span><ul class="mine">${items.map(chip).join('')}</ul></li>`).join('')}</ul>`;
+  const others = book.categories.filter((c) => c.codes.length && !groups.has(c.id)).map((c) => c.name);
+  const head = `${plural(counts.length, 'code')}${withCategories ? ` in ${plural(book.categories.length, g.one, g.many)}` : ''}, with how many students have each`;
+  return `<div class="sideHead"><h2>Your codes</h2><span class="small">${esc(head)}</span></div>
+    ${rows || `<p class="small">${esc(codingWords(ws.project.method).hint)} Codes you add show here, with how many students have each.</p>`}
+    ${others.length ? `<p class="small mineOthers">Also: ${others.map(esc).join(', ')}.</p>` : ''}
     ${more > 0 ? `<p class="small moreCodes">The ${CODES_BESIDE} most used. ${plural(more, 'more code')}: type in the code field, or <button class="btn small show" id="toBook" data-focus="toBook">Open the codebook</button></p>` : ''}`;
 }
 
@@ -305,6 +325,8 @@ export function renderReadCodeTab(body, ws) {
   const prompt = promptName(ws, answer.question);
   const sentences = hasSentences(answer.text);
   const inList = listMode(ws);
+  // First-session study: no "Codes for this answer" block before the first code; the field says what to do.
+  const coded = ws.project.codes.wholeCodesOf(answer.id).length + ws.project.codes.segmentsOf(answer.id).length > 0;
   // On a narrow screen the similar answers follow the row being coded;
   // beside the list they stay in view as it scrolls.
   const similarInRow = inList && window.matchMedia('(max-width:900px)').matches;
@@ -318,7 +340,7 @@ export function renderReadCodeTab(body, ws) {
       ${pageTabs(ws)}
       ${prompt && !inList ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
       <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer))}</p>
-      <div>
+      <div${coded ? '' : ' hidden'}>
         <div class="small label" id="codesLabel">Codes for this answer</div>
         <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
       </div>
@@ -335,7 +357,7 @@ export function renderReadCodeTab(body, ws) {
   const rows = inList ? questionRows(ws) : [];
   const hereLi = `<li class="here" aria-current="true" data-li="${ws.current}">${here}</li>`;
   const work = inList
-    ? `${prompt ? `<h3 class="listPrompt">${esc(prompt)} · ${plural(rows.length, 'answer')}</h3>` : ''}
+    ? `<div class="listHead">${prompt ? `<h3 class="listPrompt">${esc(prompt)} · ${plural(rows.length, 'answer')}</h3>` : ''}${questionScope(ws)}</div>
       <ol class="answerList" aria-label="Answers to this question">${listItems(ws, rows, hereLi)}</ol>`
     : here;
   const html = `<div class="read2${inList ? ' listMode' : ''}">
@@ -345,7 +367,7 @@ export function renderReadCodeTab(body, ws) {
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="A random order, the same on every visit">Random order ${key('J')}</button>
         <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Most different ${key('D')}</button>
       </div>
-      ${questionScope(ws)}
+      ${inList ? '' : questionScope(ws)}
       ${ws.hasMeaning ? '' : '<p class="srOnly" id="differentWait">“Most different” is ready once the similar answers are ready.</p>'}
       ${work}
     </div>

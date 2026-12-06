@@ -5,18 +5,11 @@
 // from the app's website; a person's own file opens from the copy kept in
 // this browser, or else they choose it again and land on the same step.
 import { $$, esc } from './dom.js';
-import { plural } from './plural.js';
 import { loadSession } from '../core/session.js';
 import { routeOf, startStep, builtCount } from '../core/route.js';
 import { methodLabel } from './methodScreen.js';
 
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-
-function progressOf(s) {
-  if (!s.coding) return `${plural(s.themes, 'theme')}, ${plural(s.read, 'paragraph')} read`;
-  const themes = s.themes ? `, ${plural(s.themes, 'theme')}` : '';
-  return `${plural(s.codes, 'code')}, ${plural(s.answersRead, 'answer')} read${themes}`;
-}
 
 // Where the project was left: { method, step } in words, and the step's
 // number for the button (null before a method is chosen).
@@ -30,14 +23,17 @@ export function placeOf(key) {
   return { method, step: `step ${at.number} of ${builtCount(steps)}, ${at.label}`, number: at.number };
 }
 
-const carryLabel = (number) => (number ? `Continue at step ${number}` : 'Continue');
+// Re-entry study (6 Dec): the button opens the project overview, which
+// says where you were and has Carry on, so the card says no more than
+// which project this is and promises no step it does not open.
+const OPEN_LABEL = 'Open the project';
 
 // Why the file is asked for again (Ane, 6 Dec 2026, Safari private window):
 // the work is kept, the interview file is not. Said plainly, with what
 // happens next and what a different file does.
 function noCopyHtml(number) {
   return `<p><b>Your work is kept here, but not the interview file itself.</b> This browser keeps a copy of the file only when you tick “Remember this file on this computer”. A private window, or clearing the browser’s website data, also takes the copy away.</p>
-    <p>To carry on, choose the same file from your computer. It is read on this computer and opens ${number ? `on step ${number}` : 'where you left it'}, with your codes and memos. If you choose a different file, it opens as a new project, and this work stays here.</p>`;
+    <p>To carry on, choose the same file from your computer. It is read on this computer and opens where you left it${number ? `, on step ${number}` : ''}, with your codes and memos. If you choose a different file, it opens as a new project, and this work stays here.</p>`;
 }
 
 function confirmHtml(s) {
@@ -49,13 +45,13 @@ export function cardHtml(s, confirming) {
   const place = placeOf(s.key);
   const where = [esc(place.method), esc(place.step)].filter(Boolean).join(' · ');
   const actions = confirming ? confirmHtml(s) : `<div class="nav">
-      <button class="btn go" data-carry="${esc(s.key)}" data-number="${place.number ?? ''}">${carryLabel(place.number)}</button>
+      <button class="btn go" data-carry="${esc(s.key)}" data-number="${place.number ?? ''}">${OPEN_LABEL}</button>
       <button class="btn small away" data-ask="${esc(s.key)}">Remove from this browser</button></div>
     <div class="small noCopy" data-no-copy="${esc(s.key)}" hidden>${noCopyHtml(place.number)}</div>`;
   return `<li class="carryCard${confirming ? ' confirm' : ''}">
     <h2>${esc(s.fileName)}</h2>
     <p>${where}</p>
-    <p class="small">${progressOf(s)}, last opened ${when(s.savedAt)}</p>
+    <p class="small">Last opened ${when(s.savedAt)}</p>
     ${actions}</li>`;
 }
 

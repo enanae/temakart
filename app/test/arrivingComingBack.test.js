@@ -74,7 +74,8 @@ test('a card opens the project first and names the step it was left on (N5)', ()
   assert.equal(placeOf(key).step, 'step 3 of 7, Open coding');
   const html = cardHtml(savedWork()[0], false);
   const buttons = [...html.matchAll(/<button class="([^"]*)"[^>]*>([^<]*)</g)].map(([, c, text]) => [c, text]);
-  assert.deepEqual(buttons[0], ['btn go', 'Continue at step 3']);
+  assert.deepEqual(buttons[0], ['btn go', 'Open the project'], 'it opens the overview, which has Carry on (re-entry study)');
+  assert.doesNotMatch(html, /codes, .* read/, 'the counts are on the overview, not twice');
   assert.match(buttons[1][0], /away/);
   removeSession(key);
 });

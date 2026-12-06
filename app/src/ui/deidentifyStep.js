@@ -187,8 +187,8 @@ export function renderDeidentifyStep(body, ws) {
       <span class="small" id="deidAddError" role="alert"></span>
     </form>
     ${rows.length ? groups.map((g) => groupHtml(g, texts, ws)).join('') : '<p>No words found by the rules. Add any the rules miss above.</p>'}
-    <p class="small">Replace all shows a placeholder, such as [person 1], wherever the word is used in the project and in every export. It is numbered within each student’s answers, so the same word keeps the same label in one student’s answers. The original file keeps the word, and similar answers are still found from the original words.</p>
-    <p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the groups and open words, <kbd>R</kbd> replaces with placeholders, <kbd>N</kbd> marks as not identifying, <kbd>A</kbd> adds a word.</p>
+    <p class="small">Replace shows a placeholder such as [person 1], numbered within each student’s answers, here and in every export. The original file keeps the word, and similar answers are found from the original words.</p>
+    <p class="small keyLine"><kbd>J</kbd> and <kbd>K</kbd> move through the groups and words.</p>
   </div>`;
   wire(body, ws, rows, texts);
 }

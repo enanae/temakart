@@ -210,3 +210,27 @@ test('design round 17: the overview opens on where you stopped and your last ses
   const method = readFileSync(new URL('../src/ui/methodScreen.js', import.meta.url), 'utf8');
   assert.match(method, /<details><summary>Answers by length/, 'length bands folded');
 });
+
+test('first-session study: the coding list opens on the answer being coded, no rows before it, one Show all button', () => {
+  const src = readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
+  assert.match(src, /return \{ shown: rows\.slice\(at, to\), hidden: rows\.length - \(to - at\) \};/);
+  assert.doesNotMatch(src, /earlier answer/, 'no rows drawn above the open answer');
+  assert.match(src, /<div class="listHead">/, 'the question choice sits in the list heading, not a row of its own');
+  assert.match(src, /<div\$\{coded \? '' : ' hidden'\}>/, 'no empty codes block before the first code');
+});
+
+test('first-session study, causes 2 and 3: the cell check is folded, setup text said once, the phone header is one row', () => {
+  const table = readFileSync(new URL('../src/ui/tableScreen.js', import.meta.url), 'utf8');
+  assert.match(table, /<details class="probeFold">/);
+  assert.match(table, /setupBar">[\s\S]*id="wrong"/, 'This is wrong sits in the setup bar');
+  const deid = readFileSync(new URL('../src/ui/deidentifyStep.js', import.meta.url), 'utf8');
+  assert.match(deid, /similar answers are found from the original words/, 'the privacy facts stay exactly true');
+  assert.match(readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8'), /\.stepOf\{position:absolute;width:1px/);
+});
+
+test('design round 21: with categories, the most used codes are grouped under their categories beside the answer (no second list)', () => {
+  const src = readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
+  assert.match(src, /const top = counts\.slice\(0, CODES_BESIDE\);/, 'still the 12 most used');
+  assert.match(src, /<ul class="mineGroups">/);
+  assert.match(src, /mineOthers">Also: /, 'categories with none of them are named');
+});

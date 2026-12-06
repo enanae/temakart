@@ -948,7 +948,8 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .listRow:focus-visible{outline:3px solid var(--dblue);outline-offset:2px}
 .listRow .rowText{line-height:1.45}
 .listRow .rowCodes{grid-column:2;color:var(--soft)}
-.listPrompt{margin:8px 0 4px;font-size:17px}
+.listPrompt{margin:0;font-size:17px}
+.listHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:8px 0 4px}
 @media (min-width:901px){.read2.listMode .side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}}
 @media (max-width:600px){.listRow{grid-template-columns:1fr}.listRow .rowCodes{grid-column:1}}
 .famAnswers{margin:0;padding:0;list-style:none;display:grid;gap:0}
@@ -1133,6 +1134,19 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .famCluster h4{margin:0 0 2px}
 .famCluster > .small{margin:0 0 4px}
 .famCluster > .btn{margin-top:8px}
+/* First-session study: the cell check is folded; the drawing and the preview say the same. */
+.probeFold > summary{cursor:pointer;font-weight:600;margin:16px 0 8px}
+@media (max-width:600px){
+  .stepOf{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* the row of steps at the bottom numbers the step */
+  .stepTitle{flex:1 1 0}
+  .stepMoves{flex-wrap:nowrap}
+}
+/* Design round 21: the most used codes under the category each is in. */
+.mineGroups{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mineGroups > li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.mineGroup{padding-left:8px;border-left:4px solid var(--c,var(--line));font-weight:600;color:var(--ink)}
+.mineGroups .mine{display:inline-flex;flex-wrap:wrap}
+.mineOthers{margin:6px 0 0}
 
 /* Design round 19: on a phone or iPad, Give sits on the similar answer's own last line, not on a row of its own */
 @media (max-width:860px){
