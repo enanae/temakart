@@ -60,7 +60,7 @@ const FIRST = ['De-identify', 'deidentify'];
 
 const LEGACY = {
   [HELP.WHILE]: [FIRST, ['Read', 'readParagraphs'], ['Theme suggestions', 'growTheme'], ['Outliers', 'outliers']],
-  [HELP.AFTER]: [FIRST, ['Read and code', 'readCode'], ['Codebook', 'codeCards'], ['Codes to categories', 'categories'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare']],
+  [HELP.AFTER]: [FIRST, ['Read and code', 'readCode'], ['Codebook', 'codeCards'], ['Group codes into categories', 'categories'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare']],
 };
 
 export const HOME_TOOLS = Object.keys(HOMES);

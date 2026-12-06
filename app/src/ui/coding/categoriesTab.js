@@ -159,7 +159,7 @@ const viewsOf = (ws) => (ws.project.method && toolOn(ws.project, 'defineCategori
 
 function map(ws) {
   return `${ws.project.categories.categories.length ? mapSvg(ws) : ''}
-    <h2 class="pairsHead">What separates two ${groupWords(ws.project.method).many}</h2>
+    <h2 class="pairsHead">What separates two ${groupWords(ws.project.method).many} (critical aspects)</h2>
     <p class="small">A line joins two ${groupWords(ws.project.method).many} on the map once you write what separates them.</p>
     ${pairList(ws)}`;
 }

@@ -163,7 +163,7 @@ export function renderCompareTab(body, ws) {
     return;
   }
   if (!ws.project.categories.categories.length) {
-    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div><div class="empty"><p>No categories yet. Group your codes into categories first, then compare them here. Keywords need no categories.</p><button class="btn go" id="toCategories">Codes to categories</button></div>${expectationBox(ws)}`;
+    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div><div class="empty"><p>No categories yet. Group your codes into categories first, then compare them here. Keywords need no categories.</p><button class="btn go" id="toCategories">Group codes into categories</button></div>${expectationBox(ws)}`;
     $('#toCategories', body).onclick = () => ws.showTab('categories');
     wireViews(body, ws);
     return;

@@ -33,7 +33,7 @@ function changesLine(project) {
 // the Saturation step (epic E1).
 function curveLine(project) {
   const { answers, codes } = newInLast(project);
-  if (!answers) return 'The new-codes curve fills in as you code.';
+  if (!answers) return 'The saturation curve fills in as you code.';
   return `New codes in the last ${plural(answers, 'answer', 'answers')} coded: ${codes}. The whole curve is in the Saturation step.`;
 }
 

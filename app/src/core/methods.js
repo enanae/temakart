@@ -25,8 +25,8 @@ export const TOOLS = Object.freeze([
   { id: 'wordCounts', note: 'How often each word is used, and by how many students.', name: 'Word frequencies', built: true },
   { id: 'concordance', note: 'Every use of a word with the words around it (keyword in context).', name: 'Concordance', built: true },
   { id: 'keywords', note: 'Words much more common in one group than in the others, in Compare groups.', name: 'Keywords (keyness)', built: true },
-  { id: 'categories', note: 'Group codes into categories.', name: 'Codes to categories', built: true },
-  { id: 'separates', note: 'Write how each category differs from the others.', name: 'What separates them', built: true },
+  { id: 'categories', note: 'Group codes into categories.', name: 'Group codes into categories', built: true },
+  { id: 'separates', note: 'Write how each category differs from the others.', name: 'What separates them (critical aspects)', built: true },
   { id: 'defineCategories', note: 'Name each category and write what it is about and where it ends.', name: 'Defining and naming', built: true },
   { id: 'relate', name: 'Relate categories', built: false },
   { id: 'outcomeSpace', note: 'A map of how the categories relate, with what separates each pair.', name: 'Outcome space', built: true },
@@ -37,8 +37,8 @@ export const TOOLS = Object.freeze([
   { id: 'compare', note: 'Codes and categories by faculty and year, shown only here.', name: 'Compare groups', built: true },
   { id: 'frameworkMatrix', note: 'A matrix of students by codes, a summary in each cell, one sheet per theme (charting).', name: 'Framework matrix', built: true },
   { id: 'intercoder', note: 'Two coders code the same answers alone, then compare their codes (intercoder agreement).', name: 'Intercoder reliability', built: true },
-  { id: 'newCodesCurve', note: 'New codes per 20 answers coded: evidence for a saturation argument, never a verdict.', name: 'New-codes curve', built: true },
-  { id: 'groupsHidden', name: 'Groups hidden while coding', built: true },
+  { id: 'newCodesCurve', note: 'New codes per 20 answers coded: evidence for a saturation argument, never a verdict.', name: 'Saturation curve (new codes)', built: true },
+  { id: 'groupsHidden', name: 'Blind coding (groups hidden)', built: true },
   { id: 'report', name: 'Report', built: true },
   { id: 'auditTrail', name: 'Audit trail', built: true },
 ]);
@@ -149,9 +149,9 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'dca',
     kinds: [
       { id: 'hsiehShannon', name: 'Hsieh and Shannon', note: 'Codes come from theory; answers that fit no code are coded afterwards (Hsieh and Shannon 2005).',
-        steps: [['Codebook from theory', 'codeCards'], ['Code the answers', 'readCode'], ['Answers no code fits', 'noCodeFits'], ['Words', 'wordCounts'], ['Compare groups', 'compare'], ['Report', 'report']] },
+        steps: [['Codebook from theory', 'codeCards'], ['Code the answers', 'readCode'], ['Answers no code fits', 'noCodeFits'], ['Word frequencies', 'wordCounts'], ['Compare groups', 'compare'], ['Report', 'report']] },
       { id: 'mayringDeductive', name: 'Mayring, deductive', note: 'Each category has a definition, an anchor example and a coding rule (deductive category application, Mayring 2014).',
-        steps: [['Code cards: definition, anchor example, coding rule', 'codeCards'], ['Trial coding and revision', 'readCode'], ['Categories', 'categories'], ['Words', 'wordCounts'], ['Counts per category', 'report']] },
+        steps: [['Coding agenda: definition, anchor example, coding rule', 'codeCards'], ['Trial coding and revision', 'readCode'], ['Categories', 'categories'], ['Word frequencies', 'wordCounts'], ['Counts per category', 'report']] },
     ],
   },
   {
@@ -160,7 +160,7 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'codes', profile: 'quant',
     kinds: [
       { id: 'krippendorff', name: 'Krippendorff', note: 'Reliability is reported as Krippendorff’s alpha (Krippendorff 2019).',
-        steps: [['Codebook with definitions', 'codeCards'], ['Two coders, a sample', 'intercoder'], ['Code all answers', 'readCode'], ['Words', 'wordCounts'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
+        steps: [['Codebook with definitions', 'codeCards'], ['Two coders, a sample', 'intercoder'], ['Code all answers', 'readCode'], ['Word frequencies', 'wordCounts'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
     ],
   },
   {
@@ -169,7 +169,7 @@ export const METHODS = Object.freeze([
     help: HELPS.WORDS, unit: UNITS.SENTENCE, called: 'codes', profile: 'sum',
     kinds: [
       { id: 'hsiehShannon', name: 'Hsieh and Shannon', note: 'Counting is followed by interpreting the context (Hsieh and Shannon 2005).',
-        steps: [['Word frequencies', 'wordCounts'], ['Words in context', 'concordance'], ['Code the uses', 'readCode'], ['Compare groups', 'compare'], ['Report', 'report']] },
+        steps: [['Word frequencies', 'wordCounts'], ['Concordance (words in context)', 'concordance'], ['Code the uses', 'readCode'], ['Compare groups', 'compare'], ['Report', 'report']] },
     ],
   },
   {
@@ -178,7 +178,7 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'themes', profile: 'hyb',
     kinds: [
       { id: 'fereday', name: 'Fereday and Muir-Cochrane', note: 'A template of codes from theory, combined with data-driven codes (Fereday and Muir-Cochrane 2006).',
-        steps: [['Code cards from theory', 'codeCards'], ['Code, adding data-driven codes', 'readCode'], ['Connect codes', 'relate'], ['Themes', 'categories'], ['Check against the data', 'negativeCases'], ['Report', 'report']] },
+        steps: [['Codebook from theory', 'codeCards'], ['Code, adding data-driven codes', 'readCode'], ['Connect codes', 'relate'], ['Themes', 'categories'], ['Check against the data', 'negativeCases'], ['Report', 'report']] },
     ],
   },
   {
@@ -207,7 +207,7 @@ export const OWN = Object.freeze({
   id: 'own', group: null, name: 'Your own choice of tools',
   about: 'For a method not listed here. Tick the tools you want as steps, and use them in any order.',
   help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'own',
-  kinds: [{ id: 'own', name: 'Your own', note: '', steps: [['Read and code', 'readCode'], ['Codebook', 'codeCards'], ['Codes to categories', 'categories'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] }],
+  kinds: [{ id: 'own', name: 'Your own', note: '', steps: [['Read and code', 'readCode'], ['Codebook', 'codeCards'], ['Group codes into categories', 'categories'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] }],
 });
 
 // Epic H12: rounds and loops, from the loops sketch Ane's walk accepted on

@@ -42,7 +42,7 @@ test('the framework method ends in its matrix, summative content analysis in its
   assert.equal(mainOf(p), MAIN.MATRIX);
   const s = new Project();
   s.chooseMethod({ id: 'sum', kind: 'hsiehShannon', called: 'codes', help: 'words', label: 'Summative content analysis' });
-  assert.equal(productName(s), 'Word counts and lines in context');
+  assert.equal(productName(s), 'Word counts and concordance lines');
   assert.equal(mainOf(s), MAIN.WORDS);
   const q = new Project();
   q.chooseMethod({ id: 'qca', kind: 'eloKyngas', called: 'categories', help: 'while', label: 'Qualitative content analysis' });

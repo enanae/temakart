@@ -24,6 +24,6 @@ export function wireModelChoice(container, { onChoose }) {
     <button class="btn small make" id="useLight">Use the light model</button>`;
   $('#useLight', line).onclick = () => {
     onChoose('latin');
-    line.textContent = 'This browser now uses the light model. You can change the embedding model under Computer tools, in the Method panel.';
+    line.textContent = 'This browser now uses the light model. You can change the embedding model under Computational tools, in the Method panel.';
   };
 }

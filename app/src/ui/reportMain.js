@@ -36,11 +36,11 @@ export function matrixHtml(ws, context) {
 export function wordsHtml(ws, context, quotesHtml) {
   const tables = studiedWordTables(ws.project, shownUnits(ws), context);
   if (!tables.length) {
-    return `<p>No words studied yet. Open a word’s concordance (from ${esc(ws.routeNav.nameOf(['wordCounts'], 'Word frequencies'))}, or by selecting a word in an answer) and press <b>Study this word in the report</b>.</p>`;
+    return `<p>No search terms yet. Open a word’s concordance (from ${esc(ws.routeNav.nameOf(['wordCounts'], 'Word frequencies'))}, or by selecting a word in an answer) and press <b>Add to search terms</b>.</p>`;
   }
   return tables.map((t, i) => {
-    const groups = t.groups.length ? `<div class="satTable"><table><caption class="small">Uses, and students out of the students in each group</caption>
-      <thead><tr><th scope="col">Group</th><th scope="col">Uses</th><th scope="col">Students</th></tr></thead>
+    const groups = t.groups.length ? `<div class="satTable"><table><caption class="small">Frequency, and students out of the students in each group</caption>
+      <thead><tr><th scope="col">Group</th><th scope="col">Frequency</th><th scope="col">Students</th></tr></thead>
       <tbody>${t.groups.map((g) => `<tr><th scope="row">${esc(g.label)}</th><td>${g.uses}</td><td>${g.students} of ${g.of}</td></tr>`).join('')}</tbody></table></div>` : '';
     const meanings = t.meanings.length
       ? `<p class="small">Codes given to the answers that use it: ${t.meanings.map((m) => `${esc(ws.project.deid.shown(m.code, null))} (${plural(m.students, 'student')})`).join(', ')}.</p>`
@@ -48,7 +48,7 @@ export function wordsHtml(ws, context, quotesHtml) {
     return `<section class="reportCat" aria-labelledby="word-${i}"><h4 id="word-${i}">${esc(t.word)}</h4>
       <p><b>${plural(t.uses, 'use')}</b> by <b>${plural(t.students, 'student')}</b>. <span class="small">Forms counted: ${[t.word, ...t.forms].map((f) => `“${esc(f)}”`).join(', ')}, and longer words that start with them.</span></p>
       ${groups}${meanings}
-      <h5>Lines in context</h5>
+      <h5>Concordance lines</h5>
       ${t.lines.length ? quotesHtml(t.lines, `word-${i}`) : '<p class="small">No lines chosen yet. In the word’s concordance, press <b>Use as quote</b> on a line.</p>'}</section>`;
   }).join('');
 }

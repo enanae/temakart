@@ -42,7 +42,7 @@ const EXPORTS = [
   },
   {
     id: 'words',
-    label: 'Word counts and lines in context',
+    label: 'Word counts and concordance lines',
     about: 'A spreadsheet of the words you studied: uses and students in all answers and in each group, the codes given to the answers that use them, and the lines you chose.',
     shown: (ws) => mainOf(ws.project) === MAIN.WORDS,
     make(ws, context) {

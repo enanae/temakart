@@ -20,7 +20,7 @@ const PAD = { left: 34, right: 8, top: 18, bottom: 34 };
 const range = (s) => `${s.from}–${s.to}`;
 
 function sizeSwitch(step) {
-  return `<div class="seg" role="group" aria-label="Answers per step">${STEP_SIZES.map((n) => `<button class="${n === step ? 'on' : ''}" data-size="${n}" data-focus="size-${n}" aria-pressed="${n === step}">${n}</button>`).join('')}</div>`;
+  return `<div class="seg" role="group" aria-label="Answers per bar">${STEP_SIZES.map((n) => `<button class="${n === step ? 'on' : ''}" data-size="${n}" data-focus="size-${n}" aria-pressed="${n === step}">${n}</button>`).join('')}</div>`;
 }
 
 // Bars, one per step, with the count over each. Drawn in a fixed
@@ -200,7 +200,7 @@ export function renderSaturationTab(body, ws) {
   const chosen = ws.saturationBar?.step === step ? ws.saturationBar.i : null;
   const width = Math.max(MIN_W, Math.min(MAX_W, (body.clientWidth || MAX_W) - 34));
   body.innerHTML = `<div class="box satStep">${head}
-    <div class="nav"><span class="small">Answers per step</span>${sizeSwitch(step)}
+    <div class="nav"><span class="small">Answers per bar</span>${sizeSwitch(step)}
       <button class="btn small show" id="satTableToggle" data-focus="satTableToggle" aria-expanded="${shown}" aria-controls="satTable">${shown ? 'Hide the table' : 'Show as a table'}</button></div>
     <div>${chart(curve, width, chosen)}${table(curve, shown)}</div>
     ${partialNote(curve)}

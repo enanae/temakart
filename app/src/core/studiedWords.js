@@ -105,7 +105,7 @@ export function studiedWordsWorkbook(project, tables, { numbers, answersById, gr
   const texts = [];
   const add = (text, where) => { texts.push({ text, where }); return text; };
   const groupHeads = tables[0]?.groups.map((g) => [`${g.label}: uses`, `${g.label}: students (of ${g.of})`]).flat() ?? [];
-  const counts = [['Word', 'Forms counted', 'Uses', 'Students', ...groupHeads, 'Codes given to answers that use it (students)'],
+  const counts = [['Word', 'Forms counted', 'Frequency', 'Students', ...groupHeads, 'Codes given to answers that use it (students)'],
     ...tables.map((t) => [add(t.word, 'studied word'), [t.word, ...t.forms].join(', '), t.uses, t.students,
       ...t.groups.flatMap((g) => [g.uses, g.students]),
       t.meanings.map((m) => `${add(project.deid.shown(m.code, null), 'code name')} (${m.students})`).join('; ')])];
@@ -115,10 +115,10 @@ export function studiedWordsWorkbook(project, tables, { numbers, answersById, gr
       return [t.word, add(quoteText(project.deid, q, answer.text), 'quote'), `Student ${numbers.get(answer.personId)}`, answer.personId,
         ...groupNames.map((n) => (leaveOut.has(groupKeyOf(answer.background, groupNames)) ? LEFT_OUT : answer.background?.[n] || '(none)')), add(project.deid.shown(q.note, null), 'note on a quote')];
     }))];
-  return { texts, sheets: [{ name: 'Word counts', rows: counts }, { name: 'Lines in context', rows: lines }, { name: 'About', rows: [
+  return { texts, sheets: [{ name: 'Word counts', rows: counts }, { name: 'Concordance lines', rows: lines }, { name: 'About', rows: [
     ['About', ''],
     ['Word counts', 'Uses and students for each word studied, in all answers and in each group. A word counts at the start of a longer word, and so do the forms added in the concordance. Words hidden by de-identification are not counted.'],
     ['Codes', 'The codes given to the answers that use the word: what its uses were read to mean (latent content, Hsieh and Shannon 2005).'],
-    ['Lines in context', 'The quotes chosen that hold a use of the word.'],
+    ['Concordance lines', 'The quotes chosen that hold a use of the word.'],
   ] }] };
 }
