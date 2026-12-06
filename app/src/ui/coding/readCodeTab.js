@@ -65,9 +65,9 @@ function codeChips(ws) {
     const unit = !condense ? '' : ws.condensing === part.id
       ? `<label class="srOnly" for="condense-${esc(part.id)}">Condensed meaning unit for part ${n}</label><input class="field condenseField" id="condense-${esc(part.id)}" data-condense="${esc(part.id)}" data-focus="condense-${esc(part.id)}" value="${esc(part.condensed ?? '')}" autocomplete="off" placeholder="Condensed meaning unit">`
       : `${part.condensed ? `<span class="condensed">${esc(part.condensed)}</span>` : ''}<button class="btn small make" data-condense-open="${esc(part.id)}" data-focus="condense-${esc(part.id)}"${part.condensed ? ` aria-label="Edit condensed meaning unit for part ${n}"` : ''}>${part.condensed ? 'Edit' : 'Condense'}</button>`;
-    return `<li class="partRow" data-part="${n}"><span class="partNo" aria-hidden="true">${n}</span><span class="srOnly">Part ${n}, </span><span class="small partWhere">${esc(placeWords(answer, [part]))}</span><span class="codes">${part.codes.map((code) => chip(ws, code)).join('')}</span>${unit}</li>`;
+    return `<li class="partRow" data-part="${n}"><span class="partNo" aria-hidden="true">${n}</span><span class="srOnly">Part ${n}, </span><span class="small partWhere">${esc(placeWords(answer, [part]))}</span><span class="codes" data-arrows>${part.codes.map((code) => chip(ws, code)).join('')}</span>${unit}</li>`;
   }).join('');
-  return `${whole.length ? `<span class="codes">${whole.map((code) => chip(ws, code)).join('')}</span>` : ''}${parts.length ? `<ol class="partList" aria-label="Coded parts">${rows}</ol>` : ''}`;
+  return `${whole.length ? `<span class="codes" data-arrows>${whole.map((code) => chip(ws, code)).join('')}</span>` : ''}${parts.length ? `<ol class="partList" aria-label="Coded parts">${rows}</ol>` : ''}`;
 }
 
 function peekCard(ws) {
@@ -131,7 +131,7 @@ function pageTabs(ws) {
     const { question } = ws.answer(j);
     const here = j === ws.current;
     const full = promptName(ws, question) || tabLabel(ws, question);
-    return `<button class="pageTab" data-page="${j}" data-focus="page-${j}" aria-label="${esc(full)}"${here ? ' aria-current="page"' : ''} title="${esc(full)}">${esc(tabLabel(ws, question))}</button>`;
+    return `<button class="pageTab" data-page="${j}" data-focus="page-${j}"${here ? ' aria-current="page"' : ''} title="${esc(full)}">${esc(tabLabel(ws, question))}</button>`;
   }).join('');
   return `<nav class="pageTabs" aria-label="This student's answers">${tabs}</nav>`;
 }
@@ -220,9 +220,9 @@ export function renderReadCodeTab(body, ws) {
   body.innerHTML = `<div class="read2">
     <div class="answer">
       <div class="nav moveBar">
-        <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K" aria-label="Back" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly" aria-hidden="true"> Back</span> ${key('K')}</button>
-        <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" aria-label="Next in random order" title="A random order, the same on every visit">Random order ${key('J')}</button>
-        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" aria-label="Next most different" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Most different ${key('D')}</button>
+        <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly"> Back</span> ${key('K')}</button>
+        <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="A random order, the same on every visit">Random order ${key('J')}</button>
+        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Most different ${key('D')}</button>
       </div>
       ${questionScope(ws)}
       ${ws.hasMeaning ? '' : '<p class="srOnly" id="differentWait">“Most different” is ready once the similar answers are ready.</p>'}
@@ -232,7 +232,7 @@ export function renderReadCodeTab(body, ws) {
       <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer))}</p>
       <div>
         <div class="small label" id="codesLabel">Codes for this answer</div>
-        <div class="peekWrap"><div class="answerCodes" id="answerCodes" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
+        <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
       </div>
       ${surpriseHtml(ws.project, answer.id)}
       <form class="newTheme" id="newCode">

@@ -74,7 +74,7 @@ function listHtml(project, label, memoTarget) {
   const blocks = sorted.map(({ subject, memos }) => `<section class="memoGroup"><h4>${esc(heading(subject))}</h4><ul class="memoList">${memos.map((m) => memoItem(project, m, subject, label, memoTarget)).join('')}</ul></section>`).join('');
   const without = project.codes.names().filter((code) => !project.memos.about('code', code).length);
   const missing = without.length
-    ? `<div class="memoMissing"><p class="small"><b>Codes without a memo:</b></p><div class="nav">${without.map((code, k) => `<button class="btn small" data-write="${esc(code)}" data-focus="write-${k}">${esc(code)}</button>`).join('')}</div>
+    ? `<div class="memoMissing"><p class="small"><b>Codes without a memo:</b></p><div class="nav" data-arrows role="group" aria-label="Codes without a memo">${without.map((code, k) => `<button class="btn small" data-write="${esc(code)}" data-focus="write-${k}">${esc(code)}</button>`).join('')}</div>
       <p class="small">Press one to write a memo about it.</p></div>`
     : '';
   return `<section class="box memoAll" aria-labelledby="memoAllTitle"><h3 id="memoAllTitle">Your memos</h3>

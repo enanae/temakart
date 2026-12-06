@@ -88,7 +88,7 @@ function codeList(ws, shown) {
   const rows = groupedRows(ws, counts, shown, row);
   const undefinedCount = counts.filter(({ code }) => !isDefined(ws, code)).length;
   const note = undefinedCount ? `${plural(undefinedCount, 'code')} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. Defining them helps before you hand the codebook to a second coder.` : 'Every code has a definition.';
-  return `<div class="bookList"><h2>${plural(counts.length, 'code')}</h2><p class="small" id="bookNote">${note}</p>${rows}</div>`;
+  return `<div class="bookList" data-arrows role="group" aria-labelledby="bookCount"><h2 id="bookCount">${plural(counts.length, 'code')}</h2><p class="small" id="bookNote">${note}</p>${rows}</div>`;
 }
 
 // Re-entry walk (6 Dec): 91 codes in one flat list were five to seven

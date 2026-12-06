@@ -917,7 +917,10 @@ export class CodingWorkspace {
 
   chooseCode(code) {
     this.chosenCode = this.chosenCode === code ? null : code;
-    this.focusNext(this.chosenCode ? 'moveTo' : `code-${code}`);
+    // With no category to move it into there is no "Move to" list, so
+    // focus stays on the code instead of falling off the page.
+    const canMove = this.project.categories.categoryOf(code) || this.project.categories.ordered().length;
+    this.focusNext(this.chosenCode && canMove ? 'moveTo' : `code-${code}`);
     this.render();
   }
 

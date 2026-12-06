@@ -29,6 +29,7 @@ import { renderComputerTools } from './ui/computerTools/screen.js';
 import { noteModel } from './core/computerTools.js';
 import { mountVersion } from './ui/version.js';
 import { followScreen } from './ui/tabTitle.js';
+import { startArrowGroups } from './ui/arrowGroups.js';
 
 const watch = new NetworkWatch();
 const model = new ModelClient(watch);
@@ -413,5 +414,6 @@ function asError(value) {
 }
 
 mountPrivacyStrip($('#privacy'), watch);
+startArrowGroups();
 mountVersion($('#version'));
 showStart();

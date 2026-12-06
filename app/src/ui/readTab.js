@@ -92,7 +92,7 @@ function codeForm(ws, unit) {
     : '<span class="small">No codes yet. A code here goes on the whole answer; to code part of it, open the answer in the coding step.</span>';
   return `<div>
         <div class="small label">Codes for this answer</div>
-        <div class="themes" id="chips">${chips}</div>
+        <div class="themes" id="chips" data-arrows role="group" aria-label="Codes for this answer">${chips}</div>
       </div>
       <form class="newTheme" id="newCodeHere">
         <input class="field" id="codeHere" data-focus="codeHere" placeholder="${esc(codingWords(ws.project.method).field)}" aria-label="New code" aria-describedby="codeHereError" autocomplete="off">
@@ -354,7 +354,7 @@ function wireReadTab(body, ws) {
     event.currentTarget.textContent = box.hidden ? 'Show all of this student’s answers' : 'Hide this student’s other answers';
     event.currentTarget.setAttribute('aria-expanded', String(!box.hidden));
   };
-  $('#toSimilar', body).onclick = () => $('#side', body).scrollIntoView({ block: 'start', behavior: 'smooth' });
+  $('#toSimilar', body).onclick = () => $('#side', body).scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   wireCodeForm(body, ws);
   wireSurprise(body, ws, () => {
     const unit = ws.corpus.unit(ws.current);
