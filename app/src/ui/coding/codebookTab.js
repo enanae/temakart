@@ -90,7 +90,7 @@ function codeList(ws, shown) {
   };
   const rows = groupedRows(ws, counts, shown, row);
   const undefinedCount = counts.filter(({ code }) => !isDefined(ws, code)).length;
-  const note = undefinedCount ? `${plural(undefinedCount, 'code')} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. Defining them helps before you hand the codebook to a second coder.` : 'Every code has a definition.';
+  const note = undefinedCount ? `${plural(undefinedCount, 'code')} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. ${ws.keepsCodebook() ? 'Defining them helps before you hand the codebook to a second coder.' : 'A definition also helps find answers close to the code.'}` : 'Every code has a definition.';
   return `<div class="bookList" data-arrows role="group" aria-labelledby="bookCount"><h2 id="bookCount">${plural(counts.length, 'code')}</h2><p class="small" id="bookNote">${note}</p>${rows}</div>`;
 }
 
@@ -276,8 +276,8 @@ function card(ws, code) {
     <div class="cardField"><span>Example</span>${exampleBox(ws, code)}</div>
     <div class="nav">${panelButton(ws, 'example', code)}</div>
     ${ws.bookPanel === 'example' ? panelBody(ws, code) : ''}
-    <label class="cardField"><span>Coding rule</span>
-      <textarea class="field" data-card="rule" data-focus="card-rule" rows="2" placeholder="For borderline answers: when does it count, and when not?">${esc(rule)}</textarea></label>
+    ${ws.keepsCodebook() || rule ? `<label class="cardField"><span>Coding rule</span>
+      <textarea class="field" data-card="rule" data-focus="card-rule" rows="2" placeholder="For borderline answers: when does it count, and when not?">${esc(rule)}</textarea></label>` : ''}
     ${changeLine(ws, code)}
     ${['recheck', 'versions'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
     <div class="cardActs nav">${['merge', 'split', 'answers', 'close'].map((p) => panelButton(ws, p, code)).join('')}</div>
@@ -333,7 +333,10 @@ export function renderCodebookTab(body, ws) {
     wireDefine(body, ws);
     return;
   }
-  body.innerHTML = `${reportHtml(ws)}<div class="cmpTop"><div><h2 class="toolHead">Codebook</h2><span class="small">What each code means: a definition, an example and a coding rule for borderline answers.</span></div><div class="nav">${BRING_IN}${shareButton(ws)}</div></div>
+  const head = ws.keepsCodebook()
+    ? `<div><h2 class="toolHead">Codebook</h2><span class="small">What each code means: a definition, an example and a coding rule for borderline answers.</span></div><div class="nav">${BRING_IN}${shareButton(ws)}</div>`
+    : '<div><h2 class="toolHead">Your codes</h2><span class="small">What each code means in your words, its answers and your memos about it.</span></div>';
+  body.innerHTML = `${reportHtml(ws)}<div class="cmpTop">${head}</div>
     ${sharePanel(ws)}${defineHtml(ws)}
     <div class="book">${codeList(ws, code)}${card(ws, code)}</div>`;
   wire(body, ws, code);
@@ -342,6 +345,7 @@ export function renderCodebookTab(body, ws) {
 
 function wireBringIn(body, ws) {
   const input = $('#codebookFile', body);
+  if (!input) return; // no codebook file where the method keeps no codebook
   input.onchange = async () => {
     const [file] = input.files;
     if (file) ws.bringInCodebook(file.name, await file.arrayBuffer());

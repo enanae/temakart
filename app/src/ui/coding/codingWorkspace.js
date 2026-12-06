@@ -499,11 +499,22 @@ export class CodingWorkspace {
     this.render();
   }
 
-  openCard(code) {
+  // panel: a panel of the entry to open with it, such as 'close' (answers
+  // close to the code, from the code's chip in every method).
+  openCard(code, panel = null) {
     this.peekCode = null;
     this.bookCode = this.project.findCode(code) ?? code;
-    this.bookPanel = null;
-    this.showTab('codebook', 'cardCodeField');
+    this.bookPanel = panel;
+    if (panel === 'close') this.findCloseToCode(this.bookCode);
+    this.showTab('codebook', panel === 'close' ? 'closeLede' : 'cardCodeField');
+  }
+
+  // A method with a Codebook step keeps a codebook; grounded theory,
+  // reflexive thematic analysis and others keep codes with what they mean,
+  // without coding rules or a codebook file (semantic search in every
+  // method, 6 Dec 2026).
+  keepsCodebook() {
+    return !this.project.method || this.routeNav.steps.some((s) => s.tool === 'codeCards');
   }
 
   // The code shown in the Codebook tab: the one chosen, else the first.
