@@ -4,6 +4,11 @@
 import { $, esc } from './dom.js';
 import { methodPanelHtml, wireMethodPanel } from './methodPanel.js';
 
+// Each panel starts with its own Close (look and feel review 2: on a
+// laptop the Method panel is a side sheet several screens long, and its
+// only way out was Esc or the button that opened it).
+const CLOSE = '<button class="btn small sheetClose" type="button" data-close-panel>Close <kbd aria-hidden="true">Esc</kbd></button>';
+
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 // The four project buttons (Method, Memos, Audit trail, Load another file)
@@ -69,7 +74,7 @@ export function wireProjectBar(container, { project, method, onChange = () => {}
   let adding = false;
 
   const showMethod = (focusKey = null) => {
-    methodBox.innerHTML = methodPanelHtml(project, adding);
+    methodBox.innerHTML = CLOSE + methodPanelHtml(project, adding);
     wireMethodPanel(methodBox, {
       choose: method.choose,
       switchTool: (id, on) => method.switchTool(id, on, `switch-${id}`),
@@ -80,6 +85,7 @@ export function wireProjectBar(container, { project, method, onChange = () => {}
     if (focusKey) methodBox.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`)?.focus();
   };
   methodButton.onclick = () => {
+    if (methodBox.hidden) closeHistory(); // one side sheet at a time
     methodBox.hidden = !methodBox.hidden;
     methodButton.setAttribute('aria-expanded', String(!methodBox.hidden));
     if (!methodBox.hidden) showMethod('changeMethod');
@@ -95,8 +101,10 @@ export function wireProjectBar(container, { project, method, onChange = () => {}
     };
   }
 
-  const showHistory = () => { historyBox.innerHTML = historyHtml(project); };
+  const showHistory = () => { historyBox.innerHTML = CLOSE + historyHtml(project); };
+  const closeHistory = () => { historyBox.hidden = true; historyButton.setAttribute('aria-expanded', 'false'); };
   historyButton.onclick = () => {
+    if (historyBox.hidden && !methodBox.hidden) { methodBox.hidden = true; methodButton.setAttribute('aria-expanded', 'false'); }
     historyBox.hidden = !historyBox.hidden;
     historyButton.setAttribute('aria-expanded', String(!historyBox.hidden));
     if (!historyBox.hidden) {
@@ -121,6 +129,7 @@ export function wireProjectBar(container, { project, method, onChange = () => {}
     if (close({ focus: true })) event.stopPropagation();
   };
   container.addEventListener('keydown', onEscape, true);
+  for (const box of [methodBox, historyBox]) box.addEventListener('click', (event) => { if (event.target.closest('[data-close-panel]')) close({ focus: true }); });
   find('#projectBox')?.addEventListener('keydown', (event) => { if (!container.contains(event.target)) onEscape(event); }, true);
   // refresh: keeps an open history list up to date after a change.
   // close: for a change of tab, so a panel never covers the new tab.

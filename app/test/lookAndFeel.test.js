@@ -24,3 +24,18 @@ test('with a mouse or trackpad, buttons, fields and selects share one height', (
 test('the page does not jump sideways when a scroll bar appears', () => {
   assert.match(css, /html\{scrollbar-gutter:stable\}/);
 });
+
+test('on a laptop the Method panel and Audit trail are a side sheet, each with its own Close', () => {
+  assert.match(css, /@media \(min-width:861px\)\{\s*\.sheetClose\{position:sticky;top:0;z-index:1\}\s*\.panelStack > \.projectHistory:not\(\[hidden\]\)\{position:fixed;top:0;right:0;bottom:0;/);
+  const bar = fs.readFileSync(new URL('../src/ui/projectBar.js', import.meta.url), 'utf8');
+  assert.match(bar, /methodBox\.innerHTML = CLOSE \+/);
+  assert.match(bar, /historyBox\.innerHTML = CLOSE \+/);
+});
+
+test('a chosen kind looks chosen the way a chosen method does: green', () => {
+  assert.match(css, /\.kind\.on\{[^}]*var\(--green\)/);
+});
+
+test('small print is on the type scale, not the browser’s “smaller”', () => {
+  assert.match(css, /\nsmall\{font-size:var\(--t-foot\)\}/);
+});
