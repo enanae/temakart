@@ -16,6 +16,8 @@ export const SCREENS = Object.freeze({ CODING: 'coding', READING: 'reading' });
 const HOMES = {
   deidentify: { page: 'deidentify' },
   preconceptions: { page: 'preconceptions' },
+  // Whole interviews before coding, one memo each (round 1 design).
+  familiarisation: { screen: SCREENS.CODING, tab: 'familiarise' },
   report: { page: 'report' }, // epic D0
   // Its own page since round 5 (S3a): it opened the panel over the step before.
   memos: { page: 'memos' },
@@ -113,6 +115,7 @@ export function corpusToolOn(project, tool) { return project.method ? toolOn(pro
 // Switched-off tools leave the route; a tool switched on but named in no
 // step gets a step of its own, after the first reading step.
 const FIRST_PASS = ['focusedCoding'];
+const BEFORE_READING = ['familiarisation'];
 
 function methodSteps(project) {
   const joined = joinedSteps(project.method);
@@ -129,7 +132,11 @@ function methodSteps(project) {
   const reading = kept.findIndex(([, tool]) => READING_TOOLS.includes(tool));
   let at = reading >= 0 ? reading + 1 : kept.length - 1;
   while (reading >= 0 && FIRST_PASS.includes(kept[at]?.[1])) at += 1;
-  return joinLoop([...first, ...kept.slice(0, at), ...extras, ...kept.slice(at)]);
+  // Familiarisation switched on comes before the reading, as its name says.
+  const before = extras.filter(([, id]) => BEFORE_READING.includes(id));
+  const after = extras.filter(([, id]) => !BEFORE_READING.includes(id));
+  const start = reading >= 0 ? reading : at;
+  return joinLoop([...first, ...kept.slice(0, start), ...before, ...kept.slice(start, at), ...after, ...kept.slice(at)]);
 }
 
 // The loop is one unbroken arc: a step that lands between two steps of the

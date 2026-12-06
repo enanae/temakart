@@ -892,3 +892,13 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .memoGroup{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
 .memoMissing{border-top:1px solid var(--line);padding-top:10px}
 .memoMissing .nav{display:flex;flex-wrap:wrap;gap:6px}
+.famStep{display:grid;gap:12px}
+.famBar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.famCount{margin:0}
+.famOrder{display:flex;gap:6px;align-items:center;margin-left:auto}
+.famOrder select{min-height:44px}
+.famCols{display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,2fr);gap:16px;align-items:start}
+.famInterview h3,.famMemo h3{margin:0}
+.famAnswer h4{margin:8px 0 2px;font-size:14px;color:var(--soft)}
+.famAnswer .quote{margin:0}
+@media (max-width:900px){.famCols{grid-template-columns:1fr}.famOrder{margin-left:0}}

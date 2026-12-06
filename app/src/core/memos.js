@@ -7,7 +7,8 @@
 // `about` is the first, `also` the others.
 import { sameName } from './names.js';
 
-export const MEMO_KINDS = Object.freeze(['code', 'category', 'answer', 'project']);
+// interview: a student's whole interview (familiarisation), ref = personId.
+export const MEMO_KINDS = Object.freeze(['code', 'category', 'answer', 'interview', 'project']);
 
 // Everything a memo is about, first the one it was written from.
 export const subjectsOf = (memo) => [memo.about, ...(memo.also ?? [])];

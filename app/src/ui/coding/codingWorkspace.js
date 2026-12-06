@@ -28,6 +28,7 @@ import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, renderMemosStep
 import { renderReadCodeTab } from './readCodeTab.js';
 import { renderCodebookTab } from './codebookTab.js';
 import { renderFocusedTab } from './focusedTab.js';
+import { renderFamiliariseTab } from './familiariseTab.js';
 import { renderCategoriesTab } from './categoriesTab.js';
 import { renderChallengeTab } from './challengeTab.js';
 import { renderCompareTab } from './compareTab.js';
@@ -51,6 +52,7 @@ const TABS = [
   ['code', 'Read and code', renderReadCodeTab],
   ['codebook', 'Codebook', renderCodebookTab],
   ['focused', 'Focused coding', renderFocusedTab],
+  ['familiarise', 'Familiarisation', renderFamiliariseTab],
   ['categories', 'Group codes into categories', renderCategoriesTab],
   ['challenge', 'Negative cases', renderChallengeTab],
   ['compare', 'Compare groups', renderCompareTab],
@@ -708,6 +710,9 @@ export class CodingWorkspace {
       const i = this.indexById.get(ref);
       if (i === undefined) return { label: 'an answer' };
       return { label: `${this.studentName(i).toLowerCase()}'s answer`, open: () => this.go(i) };
+    }
+    if (kind === 'interview') {
+      return { label: `${this.personName(ref).toLowerCase()}'s interview`, open: () => { this.project.familiarisation.open(ref); this.showTab('familiarise', 'interviewMemo'); } };
     }
     return { label: 'the project' };
   }
