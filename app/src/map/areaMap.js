@@ -17,7 +17,7 @@
 //   })
 import { $, $$, esc } from '../ui/dom.js';
 import { plural } from '../ui/plural.js';
-import { placeDots, prepare, drawDots, areaShapes, areaAt, drawAreas } from './mapCanvas.js';
+import { placeDots, prepare, drawDots, areaShapes, pickArea, drawAreas } from './mapCanvas.js';
 
 const PAD = 18;
 const LISTED = 30; // answers listed for an opened group; Read these takes all
@@ -44,10 +44,10 @@ export function renderAreaMap(box, options) {
   box.innerHTML = `<div class="areaMap">
     <div class="mapMain">
       <div class="mapBox"><canvas id="areaCanvas" tabindex="0" data-focus="areaCanvas"
-        aria-label="Map with ${plural(groups.length, `computer-made ${name}`)}, each drawn as a dashed outline. This is a picture: they are also listed beside it. Arrow keys move between them, Enter opens one."></canvas></div>
+        aria-label="Map with ${plural(groups.length, `computer-made ${name}`)}, each shown by its count. The chosen one is drawn with a dashed outline. This is a picture: they are also listed beside it. Arrow keys move between them, Enter opens one."></canvas></div>
       <aside class="mapSide" id="areaSide" aria-live="polite"></aside>
     </div>
-    <p class="small">${plural(groups.length, name)}. ${outside ? `${plural(outside, unit)} in no ${name}.` : `Every ${unit} is in a ${name}.`} The dashed outlines go round the inner 80% of each group’s dots and carry only a count: the computer does not name them.</p>
+    <p class="small">${plural(groups.length, name)}. ${outside ? `${plural(outside, unit)} in no ${name}.` : `Every ${unit} is in a ${name}.`} Each ${name} shows only its count: the computer does not name them. Choose one to see its dots in black inside a dashed outline round the inner 80% of them; the other dots turn grey. One outline at a time, because ${name}s found in the embeddings can lie on top of each other on a flat map.</p>
   </div>`;
   new AreaMap(box, options).start();
 }
@@ -58,6 +58,7 @@ class AreaMap {
     this.canvas = $('#areaCanvas', box);
     this.chosen = -1;
     this.shapes = [];
+    this.groupOf = new Map(options.groups.flatMap((g, k) => g.indexes.map((i) => [i, k])));
   }
 
   start() {
@@ -65,7 +66,7 @@ class AreaMap {
     this.side();
     this.canvas.onclick = (event) => {
       const at = this.canvas.getBoundingClientRect();
-      const k = areaAt(this.shapes, event.clientX - at.left, event.clientY - at.top);
+      const k = pickArea(this.shapes, this.dots, (i) => this.groupOf.get(i) ?? -1, event.clientX - at.left, event.clientY - at.top);
       if (k >= 0) this.choose(k);
     };
     this.canvas.onkeydown = (event) => this.onKey(event);
@@ -76,8 +77,10 @@ class AreaMap {
   draw() {
     const { g, width, height } = prepare(this.canvas);
     const dots = placeDots(this.options.layout.positions, width, height, PAD);
+    this.dots = dots;
     this.shapes = areaShapes(dots, this.options.groups);
-    drawDots(g, dots, () => ({ kind: 'read' }), { radius: 2 });
+    const chosen = this.chosen;
+    drawDots(g, dots, (i) => ({ kind: chosen < 0 || this.groupOf.get(i) === chosen ? 'read' : 'faint' }), { radius: 2 });
     drawAreas(g, this.shapes, { chosen: this.chosen });
   }
 

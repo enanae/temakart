@@ -43,3 +43,13 @@ test('dots are placed in the box and found by tap and by arrow key', () => {
   assert.equal(dotTowards(dots, 0, 'right'), 2, 'the nearest dot within 60 degrees of right');
   assert.equal(dotTowards(dots, 0, 'up'), -1);
 });
+
+test('one outline at a time: a press picks a count, else the cluster of the dot under it (S11, round 4)', async () => {
+  const { pickArea } = await import('../src/map/mapCanvas.js');
+  const dots = [{ x: 10, y: 10 }, { x: 100, y: 100 }];
+  const shapes = [{ label: { x: 40, y: 40, w: 20, h: 18 } }, { label: { x: 200, y: 200, w: 20, h: 18 } }];
+  const groupOf = (i) => [0, 1][i];
+  assert.equal(pickArea(shapes, dots, groupOf, 45, 45), 0, 'the count');
+  assert.equal(pickArea(shapes, dots, groupOf, 101, 101), 1, 'a dot');
+  assert.equal(pickArea(shapes, dots, groupOf, 300, 10), -1);
+});
