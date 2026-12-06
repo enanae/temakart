@@ -7,6 +7,7 @@
 import { sameName } from './names.js';
 import { compareFingerprints } from './fingerprint.js';
 import { codeAgreement, codesOfBoth } from './agreement.js';
+import { DEFAULT_OVERLAP, hasParts, partsDiffer, segmentAgreement, segmentsIn } from './segmentAgreement.js';
 import { codebookSheet, readCodebook, aboutPairs, ABOUT_SHEET, ABOUT_KEYS, methodLabel, isoDay } from './codebookFile.js';
 
 export const CODING_FORMAT = 'temakart coding, version 1';
@@ -20,16 +21,20 @@ const HEAD = Object.freeze({ id: 'Answer id', fingerprint: 'Answer fingerprint',
 // What this project keeps about the two coders: the name or initials this
 // coder puts in the coding file, and (from F3) the partner's coding.
 export class CoderWork {
-  constructor({ me = '', partner = null, decisions = {}, alphaOn = false } = {}) {
+  constructor({ me = '', partner = null, decisions = {}, alphaOn = false, overlap = DEFAULT_OVERLAP } = {}) {
     this.me = me;
-    this.partner = partner; // { name, fileName, at, fingerprint, model, coding, cards } or null
+    // { name, fileName, at, fingerprint, model, coding, cards, mine } or
+    // null; since design round 7 also parts and mineParts, each coder's
+    // codes with where they sit ({ answerId: { whole, parts } }).
+    this.partner = partner;
+    this.overlap = overlap; // design round 7: the share two segments must share to match
     this.decisions = { ...decisions }; // F3: { answerId: { choice, codes, reason, at } }
     this.alphaOn = alphaOn; // F4: off by default
   }
 
   static fromJSON(json) { return new CoderWork(json ?? {}); }
 
-  toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn }; }
+  toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn, overlap: this.overlap }; }
 }
 
 // The answers this coder looked at: read in the coding step, or coded.
@@ -41,6 +46,23 @@ export function lookedAt(project) {
 // given no code, which counts as a judgement.
 export function codingOf(project) {
   return Object.fromEntries(lookedAt(project).map((id) => [id, [...project.codes.codesOf(id)]]));
+}
+
+// The same answers, each with its codes and where they sit: { answerId:
+// { whole: [code], parts: [{ from, to, code }] } } (design round 7).
+export function partsOf(project) {
+  return Object.fromEntries(lookedAt(project).map((id) => [id, {
+    whole: [...project.codes.wholeCodesOf(id)],
+    parts: project.codes.segmentsOf(id).flatMap((s) => s.codes.map((code) => ({ from: s.from, to: s.to, code }))),
+  }]));
+}
+
+// A coding file's codes with where they sit, in the shape of partsOf. A
+// file read without places (no whole list) has every code on the whole
+// answer.
+export function filePartsOf(file) {
+  const wholeOf = (id) => (file.whole ? file.whole[id] ?? [] : file.coding[id]);
+  return Object.fromEntries(Object.keys(file.coding).map((id) => [id, { whole: [...wholeOf(id)], parts: (file.segments?.[id] ?? []).map((p) => ({ ...p })) }]));
 }
 
 // The sheets of the coding file: [{ name, rows }]. fingerprints: from
@@ -160,32 +182,51 @@ const without = (list, others) => list.filter((x) => !others.some((y) => sameNam
 // Brings in the partner's coding file. Keeps a copy of this coder's coding
 // as it stands, so agreement is always measured on the two independent
 // codings, whatever is settled later. Returns { both, differ }.
-export function bringInPartner(project, file, fileName, at = Date.now()) {
+export function bringInPartner(project, file, fileName, at = Date.now(), lengthOf = null) {
   const mine = codingOf(project);
   const cards = Object.fromEntries((file.book?.rows ?? []).map(({ name, definition, rule }) => [name, { definition, rule }]));
-  project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, model: file.model ?? '', coding: file.coding, cards, mine };
+  project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, model: file.model ?? '', coding: file.coding, cards, mine, parts: filePartsOf(file), mineParts: partsOf(project) };
   project.coders.decisions = {};
   const both = Object.keys(mine).filter((id) => id in file.coding).length;
-  const differ = disagreements(project).length;
+  const differ = disagreements(project, null, lengthOf).length;
   const who = file.coder ? `the partner’s (${file.coder})` : 'the partner’s';
   project.history.add(`Imported ${who} coding file “${fileName}”: ${both} ${both === 1 ? 'answer' : 'answers'} coded by both, ${differ} coded differently`);
   return { both, differ };
 }
 
+// Whether both codings were kept with where each code sits (partner files
+// imported since design round 7).
+export const hasPartsKept = (partner) => Boolean(partner?.parts && partner?.mineParts);
+
 // The answers both coders looked at and coded differently, in the order
-// given (file order): [{ id, shared, onlyMine, onlyTheirs }].
-export function disagreements(project, order = null) {
+// given (file order): [{ id, shared, onlyMine, onlyTheirs, parts }]. parts:
+// codes both gave whose segments do not match under the overlap rule
+// (design round 7); such an answer is coded differently too. lengthOf(id):
+// the answer's text length, when known.
+export function disagreements(project, order = null, lengthOf = null) {
   const partner = project.coders.partner;
   if (!partner) return [];
   const ids = Object.keys(partner.mine).filter((id) => id in partner.coding);
   const sorted = order ? ids.sort((a, b) => (order.get(a) ?? Infinity) - (order.get(b) ?? Infinity)) : ids;
+  const kept = hasPartsKept(partner) && lengthOf;
+  const overlap = project.coders.overlap;
   return sorted
-    .filter((id) => !sameSet(partner.mine[id], partner.coding[id]))
     .map((id) => {
       const mine = partner.mine[id];
       const theirs = partner.coding[id];
-      return { id, shared: mine.filter((c) => theirs.some((t) => sameName(c, t))), onlyMine: without(mine, theirs), onlyTheirs: without(theirs, mine) };
-    });
+      const length = kept ? lengthOf(id) : 0;
+      const parts = length > 0 ? partsDiffer(partner.mineParts, partner.parts, id, length, overlap) : [];
+      return { id, shared: mine.filter((c) => theirs.some((t) => sameName(c, t))), onlyMine: without(mine, theirs), onlyTheirs: without(theirs, mine), parts };
+    })
+    .filter((row) => row.onlyMine.length || row.onlyTheirs.length || row.parts.length);
+}
+
+// Where each coder put their codes in one answer, for the walk: { mine,
+// theirs }, segments with whole-answer codes over 0..length.
+export function partsOfAnswer(project, id, length) {
+  const partner = project.coders.partner;
+  if (!hasPartsKept(partner)) return null;
+  return { mine: segmentsIn(partner.mineParts, id, length), theirs: segmentsIn(partner.parts, id, length) };
 }
 
 export const CHOICES = Object.freeze({ MINE: 'mine', THEIRS: 'theirs', NEW: 'new' });
@@ -207,13 +248,16 @@ export function settle(project, row, { choice, code = '', reason = '', who }) {
     target = [...row.shared, project.findCode(code) ?? code.trim()];
   } else throw new Error(`There is no choice “${choice}”.`);
   const now = project.codes.codesOf(row.id);
-  for (const c of without(now, target)) project.uncodeAnswer(row.id, c);
-  for (const c of without(target, now)) {
-    const added = project.codeAnswer(row.id, c);
-    const card = partner.cards[Object.keys(partner.cards).find((k) => sameName(k, c))];
-    if (!added || !card) continue;
-    for (const field of ['definition', 'rule']) if (card[field] && !project.codeCards.of(added)[field]) project.codeCards.set(added, field, card[field]);
-    project.codeCards.commit(added);
+  const placed = choice !== CHOICES.NEW && hasPartsKept(partner) ? (choice === CHOICES.MINE ? partner.mineParts : partner.parts)[row.id] : null;
+  const added = placed ? placeCoding(project, row.id, placed) : (() => {
+    for (const c of without(now, target)) project.uncodeAnswer(row.id, c);
+    return without(target, now).map((c) => project.codeAnswer(row.id, c));
+  })();
+  for (const code of added) {
+    const card = code && partner.cards[Object.keys(partner.cards).find((k) => sameName(k, code))];
+    if (!card) continue;
+    for (const field of ['definition', 'rule']) if (card[field] && !project.codeCards.of(code)[field]) project.codeCards.set(code, field, card[field]);
+    project.codeCards.commit(code);
   }
   project.coders.decisions = { ...project.coders.decisions, [row.id]: { choice, codes: [...target], reason: reason.trim(), at: Date.now() } };
   const partnerName = partner.name || 'the partner';
@@ -223,6 +267,21 @@ export function settle(project, row, { choice, code = '', reason = '', who }) {
   project.history.add(`Compare coders, ${who}: ${what}. I had ${listed(mine)}, ${partnerName} had ${listed(theirs)}`, { note: reason.trim() });
 }
 
+// Makes the answer's coding exactly `placed` ({ whole, parts }): codes on
+// the whole answer and on the same words as in that coding. Codes and
+// segments that stay are left alone. Returns the codes that were new to
+// the answer.
+function placeCoding(project, id, placed) {
+  const before = project.codes.codesOf(id);
+  for (const s of [...project.codes.segmentsOf(id)]) {
+    for (const code of [...s.codes]) if (!placed.parts.some((p) => p.from === s.from && p.to === s.to && sameName(p.code, code))) project.uncodeSegment(s.id, code);
+  }
+  for (const code of without(project.codes.wholeCodesOf(id), placed.whole)) project.uncodeWhole(id, code);
+  for (const code of placed.whole) project.codeAnswer(id, code);
+  for (const p of placed.parts) project.codeSegment(id, p.from, p.to, p.code);
+  return without(project.codes.codesOf(id), before).map((c) => project.findCode(c) ?? c);
+}
+
 // F4: agreement on the two independent codings, or null before the
 // partner's file is in.
 export function agreementOf(project) {
@@ -230,6 +289,23 @@ export function agreementOf(project) {
   if (!partner) return null;
   const { mine, coding } = partner;
   return codeAgreement(mine, coding, codesOfBoth(mine, coding));
+}
+
+// Design round 7: agreement on coded segments, or null when nobody coded a
+// part, or the partner's file was imported before both codings were kept
+// with where they sit ({ again: true } then).
+export function segmentAgreementOf(project, lengthOf) {
+  const partner = project.coders.partner;
+  if (!partner) return null;
+  if (!hasPartsKept(partner)) return { again: true };
+  if (!hasParts(partner.mineParts, partner.parts)) return null;
+  return segmentAgreement(partner.mineParts, partner.parts, codesOfBoth(partner.mine, partner.coding), lengthOf, project.coders.overlap);
+}
+
+// The share of text two segments must share to match (MAXQDA's rule).
+export function setOverlap(project, overlap) {
+  project.coders.overlap = overlap;
+  project.history.add(`Compare coders: two coded segments now match when they share at least ${Math.round(overlap * 100)}% of their text`);
 }
 
 // F4: Krippendorff's alpha is off by default and shown only when switched on.

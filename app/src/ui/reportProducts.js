@@ -9,7 +9,7 @@
 import { esc } from './dom.js';
 import { plural } from './plural.js';
 import { groupStudents } from '../core/groups.js';
-import { agreementOf } from '../core/coders.js';
+import { segmentAgreementOf, agreementOf } from '../core/coders.js';
 import { sameName } from '../core/names.js';
 import { subjectsOf } from '../core/memos.js';
 
@@ -74,14 +74,23 @@ function countsHtml(ws, context) {
     <thead><tr><th scope="col"><span class="srOnly">Category</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="small">No categories yet.</p>'}</section>`;
 }
 
-function agreementHtml(ws) {
+// Design round 7: the same by coded segment, when either coder coded a part.
+function segmentSentence(ws, context) {
+  const r = segmentAgreementOf(ws.project, (id) => context.answersById.get(id)?.text.length);
+  if (!r || r.again) return '';
+  const o = r.overall;
+  const alpha = ws.project.coders.alphaOn ? ` Krippendorff’s alpha on the text (unitized): ${o.alpha === null ? 'cannot be computed' : o.alpha.toFixed(3)}.` : '';
+  return `<p>By coded segment, two segments with the same code matching when they share at least ${Math.round(r.overlap * 100)}% of their text: ${o.matched} matched, ${o.onlyMine} only yours, ${o.onlyTheirs} only your partner’s${o.agreement === null ? '' : `, ${Math.round(o.agreement * 100)}% agreement`}.${alpha}</p>`;
+}
+
+function agreementHtml(ws, context) {
   const a = agreementOf(ws.project);
   let body;
   if (!a) body = '<p class="small">Shows here once a second coder’s file is imported, in the Intercoder reliability step.</p>';
   else {
     const totals = a.codes.reduce((t, c) => ({ both: t.both + c.both, mine: t.mine + c.onlyMine, theirs: t.theirs + c.onlyTheirs }), { both: 0, mine: 0, theirs: 0 });
     const alpha = ws.project.coders.alphaOn ? ` Krippendorff’s alpha over all codes: ${a.overall === null ? 'cannot be computed' : a.overall.toFixed(3)}.` : '';
-    body = `<p>On the ${plural(a.answers, 'answer')} both coders coded, a code was given by both ${totals.both} times, by you alone ${totals.mine} times and by your partner alone ${totals.theirs} times.${alpha}</p>`;
+    body = `<p>On the ${plural(a.answers, 'answer')} both coders coded, a code was given by both ${totals.both} times, by you alone ${totals.mine} times and by your partner alone ${totals.theirs} times.${alpha}</p>${segmentSentence(ws, context)}`;
   }
   return `<section class="reportCat" aria-labelledby="extraAgreement"><h4 id="extraAgreement">Agreement between coders</h4>${body}</section>`;
 }

@@ -675,6 +675,12 @@ export class Project {
     this.codingTimes.forget(answerId, code);
   }
 
+  // Takes a code off the whole answer, leaving it on any part.
+  uncodeWhole(answerId, code) {
+    this.codes.removeWhole(answerId, code);
+    if (!this.codes.hasCode(answerId, code)) this.codingTimes.forget(answerId, code);
+  }
+
   // Codes part of an answer (design round 6): characters from..to of its
   // text. The time is kept per answer and code, as for whole answers, so
   // the saturation curve and rechecks count the answer once. Returns

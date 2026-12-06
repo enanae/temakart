@@ -143,6 +143,13 @@ export class CodeBook {
     this.changed();
   }
 
+  // Takes the code off the whole answer only; its parts keep it.
+  removeWhole(answerId, code) {
+    const left = this.wholeCodesOf(answerId).filter((c) => !sameName(c, code));
+    if (left.length) this.whole.set(answerId, left); else this.whole.delete(answerId);
+    this.changed();
+  }
+
   // Whether the answer still has the code anywhere.
   hasCode(answerId, code) { return has(this.codesOf(answerId), code); }
 
