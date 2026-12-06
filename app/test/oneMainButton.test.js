@@ -11,10 +11,10 @@ test('the project buttons have no filled main button', () => {
   assert.deepEqual(goButtons(projectButtonsHtml()), []);
 });
 
-test('the project buttons fold behind one Project button', () => {
+test('the project buttons are one group, with no Project button (design round 24)', () => {
   const html = projectButtonsHtml();
-  assert.match(html, /id="projectMenu"[^>]*>Project</);
-  for (const id of ['methodButton', 'memosToggle', 'historyToggle', 'newFile']) assert.match(html, new RegExp(`id="projectButtons">[\\s\\S]*id="${id}"`));
+  assert.doesNotMatch(html, /id="projectMenu"/);
+  for (const id of ['methodButton', 'memosToggle', 'historyToggle', 'newFile']) assert.match(html, new RegExp(`id="projectButtons"[^>]*>[\\s\\S]*id="${id}"`));
 });
 
 test('the de-identify reminder is not drawn as a main button', () => {
@@ -22,7 +22,9 @@ test('the de-identify reminder is not drawn as a main button', () => {
   assert.equal(goButtons(src.slice(src.indexOf('id="deidGo"') - 60, src.indexOf('id="deidGo"') + 10)).length, 0);
 });
 
-test('the top bar has a place for the Project button', () => {
+test('the top bar holds no Project button; the overview does (design round 24)', () => {
   const page = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-  assert.match(page, /class="brand"[\s\S]*id="topProject"[\s\S]*id="privacy"/);
+  assert.doesNotMatch(page, /id="topProject"/);
+  const css = fs.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+  assert.match(css, /\.work\.atHome \.stepMoves \.projectBox\{display:block\}/);
 });
