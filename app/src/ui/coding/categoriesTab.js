@@ -93,6 +93,23 @@ function looseBox(ws) {
   </div>`;
 }
 
+// Phenomenography: a category of description has a referential aspect
+// (what it is seen as) and a structural aspect (what is discerned and in
+// focus) (Marton and Booth 1997). The referential aspect uses the same
+// field as "What makes it different" in other methods.
+const isPhen = (ws) => ws.project.method?.id === 'phen';
+
+function aspectsHtml(ws, category, otherPlaceholder) {
+  if (!isPhen(ws)) {
+    return `<label class="diff"><b>What makes it different</b>
+      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="3" placeholder="${esc(otherPlaceholder)}">${esc(category.difference)}</textarea></label>`;
+  }
+  return `<label class="diff"><b>Referential aspect: what it is seen as</b>
+      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="The overall meaning: what the phenomenon is in these answers">${esc(category.difference)}</textarea></label>
+    <label class="diff"><b>Structural aspect: what is discerned and in focus</b>
+      <textarea data-aspect="structural" data-cat="${category.id}" data-focus="structural-${category.id}" rows="2" placeholder="Which parts or features are in focus, and which are left in the background">${esc(category.structural ?? '')}</textarea></label>`;
+}
+
 function categoryCard(ws, category) {
   const g = groupWords(ws.project.method);
   const book = ws.project.categories;
@@ -107,8 +124,7 @@ function categoryCard(ws, category) {
     ${groupUnderHtml(ws, category)}
     <div class="codes">${codes.map((code) => codeItem(ws, code)).join('') || '<span class="small">Drag codes here, or choose a code and use “Move to”.</span>'}</div>
     ${moveLine(ws, category.id)}
-    <label class="diff"><b>What makes it different</b>
-      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="3" placeholder="What sets these answers apart from the other ${g.many}?">${esc(category.difference)}</textarea></label>
+    ${aspectsHtml(ws, category, `What sets these answers apart from the other ${g.many}?`)}
     ${memoBlockHtml({ kind: 'category', ref: category.id }, ws.memosAbout({ kind: 'category', ref: category.id }), ws.memoWriting)}
     <div class="catFoot"><span class="small">${plural(students, 'student')}${children.length ? ', counting the ones under it' : ''}</span>
       <button class="btn small away" data-remove-cat="${category.id}" data-focus="removecat-${category.id}">Remove ${g.one}</button></div>
@@ -182,8 +198,7 @@ function defineRow(ws, category) {
     <div class="name"><span class="swatch" style="background:var(${category.colour})"></span>
       <input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One}" autocomplete="off"></div>
     <p class="small">${codes.length ? `Codes: ${codes.map(esc).join(', ')}` : 'No codes yet'} · ${plural(students, 'student')}</p>
-    <label class="diff"><b>What makes it different</b>
-      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="3" placeholder="What this ${g.one} is about, and where it ends">${esc(category.difference)}</textarea></label>
+    ${aspectsHtml(ws, category, `What this ${g.one} is about, and where it ends`)}
   </div>`;
 }
 
@@ -197,9 +212,41 @@ function define(ws) {
 }
 
 const VIEW_NAMES = { board: 'Board', map: 'Map', define: 'Names and definitions' };
+const viewName = (ws, v) => (v === 'map' && isPhen(ws) ? 'Outcome space' : VIEW_NAMES[v]);
+
+// Phenomenography's outcome space (design round 11, option A): the
+// categories in order from the least to the most inclusive way of seeing,
+// each level taking in what the ones below see and adding something
+// (Marton and Booth 1997; Åkerlind 2005). It takes the place of the map
+// and of writing what separates every pair: one line per step up.
+function outcomeSpace(ws) {
+  const book = ws.project.categories;
+  const g = groupWords(ws.project.method);
+  const levels = book.levels();
+  if (!levels.length) return `<div class="empty"><p>No ${g.many} yet. Make them on the board first.</p><button class="btn" data-view="board" data-focus="view-board">Open the board</button></div>`;
+  const order = book.outcomeOrder();
+  const row = (category, level) => {
+    const at = order.indexOf(category);
+    const lowest = at === 0;
+    return `<li class="osCat">
+      <div class="osHead"><span class="swatch" style="background:var(${category.colour})"></span><b>${esc(category.name)}</b>
+        <span class="small">${plural(ws.categoryStudents(category).size, 'student')}</span>
+        <span class="nav osMove"><button class="btn small" data-order="${category.id}" data-step="1" data-focus="order-up-${category.id}"${at === order.length - 1 ? ' disabled' : ''} aria-label="Move “${esc(category.name)}” up">Up</button><button class="btn small" data-order="${category.id}" data-step="-1" data-focus="order-down-${category.id}"${lowest ? ' disabled' : ''} aria-label="Move “${esc(category.name)}” down">Down</button></span></div>
+      ${category.difference?.trim() ? `<p class="small">Seen as: ${esc(category.difference)}</p>` : ''}
+      ${category.structural?.trim() ? `<p class="small">In focus: ${esc(category.structural)}</p>` : ''}
+      ${lowest ? '' : `<label class="toggle small"><input type="checkbox" data-same="${category.id}" data-focus="same-${category.id}"${category.sameLevel ? ' checked' : ''}> Same level as the one below</label>`}
+      ${level > 1 && !category.sameLevel ? `<label class="diff"><b>What this level adds</b>
+        <textarea class="field" data-aspect="added" data-cat="${category.id}" data-focus="added-${category.id}" rows="2" placeholder="The aspect discerned here that the levels below do not discern">${esc(category.added ?? '')}</textarea></label>` : ''}
+    </li>`;
+  };
+  const html = [...levels].reverse().map(({ level, categories }) => `<li class="osLevel"><span class="osNumber">Level ${level}</span><ol class="osCats">${categories.map((c) => row(c, level)).join('')}</ol></li>`).join('');
+  return `<p class="small osHelp">In an outcome space the ${g.many} are usually ordered: each more inclusive way of seeing takes in what the ones below it see, and adds something. Put the least inclusive at the bottom, and say what each level adds. Two ways of seeing that neither includes the other can share a level.</p>
+    <ol class="outcomeSpace" aria-label="Outcome space, most inclusive first">${html}</ol>`;
+}
 const viewsOf = (ws) => (ws.project.method && toolOn(ws.project, 'defineCategories') ? ['board', 'define', 'map'] : ['board', 'map']);
 
 function map(ws) {
+  if (isPhen(ws)) return outcomeSpace(ws);
   return `${ws.project.categories.categories.length ? mapSvg(ws) : ''}
     <h2 class="pairsHead">What separates two ${groupWords(ws.project.method).many} (critical aspects)</h2>
     <p class="small">A line joins two ${groupWords(ws.project.method).many} on the map once you write what separates them.</p>
@@ -211,6 +258,7 @@ function map(ws) {
 function toolTitle(ws, view) {
   const g = groupWords(ws.project.method);
   if (view === 'define') return `<h2 class="toolHead">${g.Many}: names and definitions</h2>`;
+  if (view === 'map' && isPhen(ws)) return '<h2 class="toolHead">Outcome space</h2>';
   if (view === 'map') return `<h2 class="toolHead">${g.Many} on a map</h2>`;
   return `<h2 class="toolHead">Your codes and ${g.many}</h2><span class="small">Group your codes. ${g.Many} count students, not answers.</span>`;
 }
@@ -222,7 +270,7 @@ export function renderCategoriesTab(body, ws) {
   body.innerHTML = `<div class="cmpTop">
       <div>${toolTitle(ws, view)}</div>
       <div class="seg" role="group" aria-label="View">
-        ${views.map((v) => `<button class="${view === v ? 'on' : ''}" data-view="${v}" data-focus="view-${v}" aria-pressed="${view === v}">${VIEW_NAMES[v]}</button>`).join('')}
+        ${views.map((v) => `<button class="${view === v ? 'on' : ''}" data-view="${v}" data-focus="view-${v}" aria-pressed="${view === v}">${viewName(ws, v)}</button>`).join('')}
       </div>
     </div>
     ${show(ws)}`;
@@ -259,6 +307,13 @@ function wire(body, ws) {
     // Written to the history once the person leaves the box, not per key.
     area.onchange = () => ws.noteDifference(book.byId(area.dataset.diff));
   }
+  for (const area of $$('[data-aspect]', body)) {
+    const category = () => book.byId(area.dataset.cat);
+    area.oninput = () => ws.writeAspect(category(), area.dataset.aspect, area.value);
+    area.onchange = () => ws.noteAspect(category(), area.dataset.aspect);
+  }
+  for (const button of $$('[data-order]', body)) button.onclick = () => ws.moveInOutcomeSpace(book.byId(button.dataset.order), Number(button.dataset.step));
+  for (const box of $$('[data-same]', body)) box.onchange = () => ws.setSameLevel(book.byId(box.dataset.same), box.checked);
   $('#newCategoryParent', body)?.addEventListener('change', (event) => { ws.newCategoryParent = event.target.value || null; });
   for (const select of $$('[data-parent]', body)) select.onchange = () => ws.groupCategoryUnder(book.byId(select.dataset.parent), select.value || null, select);
   for (const button of $$('[data-remove-cat]', body)) button.onclick = () => ws.removeCategory(book.byId(button.dataset.removeCat));

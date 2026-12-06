@@ -19,12 +19,14 @@ const NO_CODE_SHOWN = 10;
 function separatesHtml(ws) {
   const { categories, deid } = ws.project;
   const own = (text) => esc(deid.shown(text, null));
+  const levels = categories.levels();
+  const space = levels.length ? `<ul class="reportList">${[...levels].reverse().map(({ level, categories: here }) => `<li>Level ${level}: ${here.map((c) => `<b>${own(c.name)}</b>${c.difference?.trim() ? `, seen as ${own(c.difference)}` : ''}${c.structural?.trim() ? `; in focus: ${own(c.structural)}` : ''}`).join(' · ')}${here[0].added?.trim() && level > 1 ? `<br><span class="small">Adds: ${own(here[0].added)}</span>` : ''}</li>`).join('')}</ul>` : '';
   const pairs = Object.entries(categories.pairs).filter(([, text]) => text?.trim()).map(([key, text]) => {
     const [a, b] = key.split('|').map((id) => categories.byId(id));
     return a && b ? `<li><b>${own(a.name)}</b> and <b>${own(b.name)}</b>: ${own(text)}</li>` : '';
   }).join('');
-  return `<section class="reportCat" aria-labelledby="extraSeparates"><h4 id="extraSeparates">What separates them (critical aspects)</h4>
-    ${pairs ? `<ul class="reportList">${pairs}</ul>` : '<p class="small">Nothing written yet. Write what separates two categories of description in the outcome space.</p>'}</section>`;
+  return `<section class="reportCat" aria-labelledby="extraSeparates"><h4 id="extraSeparates">Outcome space, most inclusive first</h4>
+    ${space}${pairs ? `<p class="small">What separates two categories, written earlier:</p><ul class="reportList">${pairs}</ul>` : ''}${space || pairs ? '' : '<p class="small">Nothing written yet. Order the categories of description in the outcome space.</p>'}</section>`;
 }
 
 function memoAbout(ws, memo) {

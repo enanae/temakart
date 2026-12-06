@@ -943,6 +943,38 @@ export class CodingWorkspace {
 
   // Saves without re-drawing the tab, so focus stays where Tab sent it;
   // the categories tab re-draws only the map.
+  // Phenomenography (outcome space): the structural aspect and what a
+  // level adds are kept as typed; the audit trail gets them on leaving.
+  writeAspect(category, field, text) {
+    this.project.categories.setAspect(category, field, text);
+    this.save();
+  }
+
+  noteAspect(category, field) {
+    const text = category[field]?.trim();
+    const what = { difference: `the referential aspect of “${category.name}”`, structural: `the structural aspect of “${category.name}”`, added: `what “${category.name}” adds to the levels below` }[field];
+    this.project.history.add(text ? `Wrote ${what}: “${text}”` : `Cleared ${what}`);
+    this.save();
+  }
+
+  moveInOutcomeSpace(category, step) {
+    const book = this.project.categories;
+    if (!book.moveInOrder(category, step)) return;
+    this.project.history.add(`Moved “${category.name}” ${step > 0 ? 'up' : 'down'} in the outcome space`);
+    // Focus stays on the button pressed, or on the other one once it is at the end.
+    const order = book.outcomeOrder();
+    const atEnd = step > 0 ? order.at(-1) === category : order[0] === category;
+    this.focusNext(`order-${(step > 0) !== atEnd ? 'up' : 'down'}-${category.id}`);
+    this.changed();
+  }
+
+  setSameLevel(category, same) {
+    category.sameLevel = same;
+    this.project.history.add(same ? `Put “${category.name}” on the same level as the category below it in the outcome space` : `Put “${category.name}” on a level of its own in the outcome space`);
+    this.focusNext(`same-${category.id}`);
+    this.changed();
+  }
+
   writePair(a, b, text) {
     this.project.categories.setPair(a, b, text);
     const said = text.trim();
