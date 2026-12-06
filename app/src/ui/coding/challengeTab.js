@@ -3,6 +3,7 @@
 // in meaning that are not coded, and coded answers unlike the rest. The
 // person decides each, with an optional "why" for the project history.
 // No agreement score or percentage, anywhere.
+import { readyLineHtml } from './readyLine.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { closenessLabel } from '../../core/closeness.js';
@@ -74,7 +75,7 @@ export function renderChallengeTab(body, ws) {
   const picker = `<label class="pick challengePick"><span><b>Code to check</b></span>
     <select class="field" id="challengeCode" data-focus="challengeCode">${codes.map((c) => `<option value="${esc(c.code)}" ${c.code === code ? 'selected' : ''}>${esc(c.code)} (${plural(c.students, 'student')})</option>`).join('')}</select></label>`;
   if (!ws.hasMeaning) {
-    body.innerHTML = `${intro}${picker}<p class="small">The computer can look for negative cases once the similar answers are ready.</p>${ws.meaningStatus.slot()}`;
+    body.innerHTML = `${intro}${readyLineHtml(ws, 'Negative cases are found by comparing each code with the answers closest to it. The computer is still finding the similar answers.', { waiting: true })}`;
   } else {
     const { close, unlike, codedCount, together } = ws.challenge(code);
     const whole = together.length
@@ -85,7 +86,7 @@ export function renderChallengeTab(body, ws) {
       <div class="side">${unlikeList(ws, code, unlike, codedCount)}</div>
     </div>`;
   }
-  wire(body, ws);
+  if (ws.hasMeaning) wire(body, ws);
 }
 
 function wire(body, ws) {

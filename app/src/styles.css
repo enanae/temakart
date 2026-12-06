@@ -455,8 +455,6 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .variety b{color:var(--ink)}
 .variety .bar{height:8px;border-radius:4px;margin:0}
 .variety .bar i{border-radius:4px}
-.seal{border:1px dashed var(--pencil);border-radius:14px;padding:20px;display:grid;gap:10px;justify-items:start}
-.seal p{margin:0}
 .similarOpen{display:grid;gap:10px}
 
 /* codes to categories */
@@ -521,8 +519,6 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
    when longer, so the buttons under it stay put from one answer to the next. */
 .chal .proposal.first > p{height:calc(5 * 1.45em);overflow-y:auto}
 .chal .proposal.first > small{min-height:2.9em}
-.waiting{border:1px dashed var(--pencil);border-radius:var(--r);padding:16px;display:grid;gap:8px;justify-items:start}
-.waiting p{margin:0}
 .challengeNote{margin:0 0 16px}
 .challengePick{max-width:420px;margin-bottom:20px}
 .chal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}

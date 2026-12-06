@@ -9,6 +9,7 @@ import { MAX_CATEGORIES, MAX_LEVELS } from '../../core/categories.js';
 import { groupWords, levelName } from '../../core/methods.js';
 import { toolOn } from '../../core/route.js';
 import { memoBlockHtml } from '../memoBlock.js';
+import { readyLineHtml, wireReadyLine } from './readyLine.js';
 
 function codeCount(ws, code) {
   return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
@@ -203,10 +204,21 @@ function defineRow(ws, category) {
   </div>`;
 }
 
+// Design round 25: these views work on categories; with none yet, they
+// say so in the shared ready line. Its button opens the grouping step, or
+// the Grouping view where this step is the grouping step.
+function notYet(ws, what) {
+  const g = groupWords(ws.project.method);
+  const codes = ws.project.codes.names().length;
+  const here = ws.routeNav.steps.findIndex((s) => s.home?.tab === 'categories' && (!s.home.view || s.home.view === 'board')) === ws.routeNav.current;
+  const button = here ? '<button class="btn small go" data-view="board" data-focus="view-board">Open Grouping</button>' : undefined;
+  return readyLineHtml(ws, `${what} You have ${plural(codes, 'code')} and no ${g.many} yet.`, { button });
+}
+
 function define(ws) {
   const categories = ws.project.categories.ordered();
   const g = groupWords(ws.project.method);
-  if (!categories.length) return `<div class="empty"><p>No ${g.many} yet. Make them in Grouping first.</p><button class="btn" data-view="board" data-focus="view-board">Open Grouping</button></div>`;
+  if (!categories.length) return notYet(ws, `Names and definitions are written for each of your ${g.many}.`);
   const written = categories.filter((c) => c.difference?.trim()).length;
   return `<p class="small" role="status" id="definedCount">${written} of ${plural(categories.length, g.one)} defined.</p>
     <div class="defineList">${categories.map((c) => defineRow(ws, c)).join('')}</div>`;
@@ -224,7 +236,7 @@ function outcomeSpace(ws) {
   const book = ws.project.categories;
   const g = groupWords(ws.project.method);
   const levels = book.levels();
-  if (!levels.length) return `<div class="empty"><p>No ${g.many} yet. Make them in Grouping first.</p><button class="btn" data-view="board" data-focus="view-board">Open Grouping</button></div>`;
+  if (!levels.length) return notYet(ws, `The outcome space orders your ${g.many} from the least to the most inclusive.`);
   const order = book.outcomeOrder();
   const row = (category, level) => {
     const at = order.indexOf(category);
@@ -280,6 +292,7 @@ export function renderCategoriesTab(body, ws) {
 
 function wire(body, ws) {
   for (const button of $$('[data-view]', body)) button.onclick = () => ws.showCategoryView(button.dataset.view);
+  wireReadyLine(body, ws);
   const book = ws.project.categories;
 
   $('#newCategory', body)?.addEventListener('submit', (event) => {

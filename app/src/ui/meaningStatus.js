@@ -2,21 +2,20 @@
 // line of status where the similar answers will appear. This object takes
 // the same progress calls as the reading screen and keeps that line up to
 // date in place, without re-drawing the tab (so focus and scrolling stay).
-import { $$, esc, formatBytes } from './dom.js';
+import { $$, esc } from './dom.js';
 
-// Estimates seconds left from the pace so far. share: the part of the work
-// done, from 0 to 1.
-export function timeLeft(startedAt, share, now = performance.now()) {
-  if (!(share > 0)) return null; // also catches NaN
-  const elapsed = (now - startedAt) / 1000;
-  return Math.ceil((elapsed * (1 - share)) / share);
-}
+// Design round 25: one number for the whole wait, loading the model and
+// finding the similar answers together, with no megabytes or seconds
+// (both fresh-eyes readers in round 10 read those as stuck or sending).
+// Loading the model counts as the first fifth of the work.
+const MODEL_SHARE = 0.2;
+const percent = (share) => `${Math.floor(Math.min(1, Math.max(0, share)) * 100)}%`;
+const working = (share) => `Finding similar answers on this computer: ${percent(share)}`;
 
 export class MeaningStatus {
   constructor(container) {
     this.container = container;
-    this.text = 'Getting the embedding model ready on this computer…';
-    this.baseline = null; // { at, share } of the first progress this object saw
+    this.text = working(0);
     this.error = null; // set when the similar answers could not be found
   }
 
@@ -32,19 +31,13 @@ export class MeaningStatus {
 
   units() {}
 
-  model(received, total) { this.show(`Loading the embedding model: ${formatBytes(received)} of ${formatBytes(total)}, from the app's own files.`); }
+  model(received, total) { this.show(working(total ? (MODEL_SHARE * received) / total : 0)); }
 
-  modelStarting() { this.show('Starting the embedding model on this computer…'); }
+  modelStarting() { this.show(working(MODEL_SHARE)); }
 
-  modelReady() { this.baseline = { at: performance.now(), share: 0 }; }
+  modelReady() {}
 
-  // This object may join part-way through (Start reading now), so the pace
-  // is measured from the first progress it saw.
-  embedded(done, total, batch, share) {
-    this.baseline ??= { at: performance.now(), share };
-    const left = timeLeft(this.baseline.at, (share - this.baseline.share) / (1 - this.baseline.share), performance.now());
-    this.show(`Finding similar answers on this computer: ${Math.floor(share * 100)}% done${left === null ? '' : `, about ${left} s left`}.`);
-  }
+  embedded(done, total, batch, share) { this.show(working(MODEL_SHARE + (1 - MODEL_SHARE) * share)); }
 
   recalled() { this.show('Using the similar answers remembered on this computer…'); }
 

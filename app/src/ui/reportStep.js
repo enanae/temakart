@@ -2,6 +2,7 @@
 // the method ends in (for categories and themes: each one with the quotes
 // chosen for it, D1), with the method choices draft beside it (D4). It
 // shows on either screen.
+import { readyLineHtml, wireReadyLine } from './coding/readyLine.js';
 import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { piecesHtml } from './shownText.js';
@@ -71,7 +72,7 @@ function groupsHtml(ws) {
   const called = project.method?.called ?? 'themes';
   const howTo = '<p class="small">To add a quote, select words in an answer and press <b>Use as quote</b>.</p>';
   if (!groups.length && !loose.length) {
-    return `<p class="small">No quotes yet. Select words in an answer and press <b>Use as quote</b>.</p><p data-help="Quotes">Your ${esc(called)} show here with the quotes you choose for them. To choose a quote, select words in an answer in any reading step and press Use as quote.</p>`;
+    return `${readyLineHtml(ws, `Your ${called} show here with the quotes you choose. You have no quotes yet: select words in an answer and press Use as quote.`, { tab: 'code' })}<p data-help="Quotes">Your ${esc(called)} show here with the quotes you choose for them. To choose a quote, select words in an answer in any reading step and press Use as quote.</p>`;
   }
   const levels = groups.some((g) => g.depth > 0);
   const book = project.categories;
@@ -147,6 +148,7 @@ function foldOpen(ws, part) {
 
 function wireReport(body, ws) {
   const { project } = ws;
+  wireReadyLine(body, ws);
   for (const fold of $$('[data-fold]', body)) {
     fold.ontoggle = () => { ws.reportFolds = { ...ws.reportFolds, [fold.dataset.fold]: fold.open }; };
   }
