@@ -34,7 +34,11 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     const answers = toAnswers(sheet, mapping, background);
     const people = new Set(answers.map((a) => a.personId)).size;
     const leftOut = sheet.dataRows - answers.length;
-    $('#count', container).textContent = `${formatNumber(answers.length)} answers with text, from ${formatNumber(people)} people`;
+    const count = `${formatNumber(answers.length)} answers with text, from ${formatNumber(people)} people`;
+    $('#count', container).textContent = count;
+    // Snag Q14: the count and Read the answers stay in view in a bar at
+    // the bottom of the window, however long the page is.
+    $('#barCount', container).innerHTML = `<b>${count}</b>`;
     $('#leftOut', container).textContent = leftOut ? `${plural(leftOut, 'row')} without an answer left out.` : '';
     if (container.dataset.background !== background.join('\n')) renderBackground(background);
     $('#preview', container).innerHTML = answers.slice(0, PREVIEW_ROWS).map((a) => `<p>${esc(a.text.length > 220 ? `${a.text.slice(0, 220)}…` : a.text)}
@@ -90,7 +94,8 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
         </div>
       </div>
       ${rememberChoiceHtml()}
-      <div class="nav">
+      <div class="nav setupBar">
+        <p class="barSummary" id="barCount"></p>
         <button class="btn back" id="back">← Another file</button>
         ${onTable ? '<button class="btn back" id="toTable">← Back to the table check</button>' : ''}
         <button class="btn go" id="go">Read the answers</button>

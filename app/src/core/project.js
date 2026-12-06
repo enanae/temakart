@@ -95,11 +95,13 @@ export class Project {
 
   // Epic H1: the method and kind, how the computer helps (help), and what
   // groups of codes are called. Also sets the help.
-  chooseMethod({ id, kind, called, help, label }, expectationText = '') {
+  // tools: switches set on the method screen ("I'll choose the tools
+  // myself"); other methods start with none.
+  chooseMethod({ id, kind, called, help, label, tools = {} }, expectationText = '') {
     const first = this.method === null;
     const otherLoop = !first && (id !== this.method.id || kind !== this.method.kind);
     const resets = this.methodResets;
-    this.method = { id, kind, called, tools: {}, added: [] };
+    this.method = { id, kind, called, tools: { ...tools }, added: [] };
     this.methodNoteSeen = true;
     this.step = null; // the new route starts at its first step
     if (otherLoop) { this.rounds = []; this.loopEnded = null; } // another method's loop starts at round 1
