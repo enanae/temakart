@@ -17,7 +17,7 @@ import { wordFrequencies } from '../../core/wordCounts.js';
 import { mainOf, MAIN } from '../../core/report.js';
 import { keywordInContext, splitUses } from '../../core/concordance.js';
 
-const PICKS = 24;
+const PICKS = 6; // design round 24: a few starting words; the find field and Word frequencies hold the rest
 const PANE = 'words';
 
 // The list for Words in context: the words studied for the report first,
