@@ -212,8 +212,9 @@ function leaveOutCodes(session, { leftOut, fileName, sessionKey }) {
 
 // Codes from a REFI-QDA project (NVivo, ATLAS.ti, MAXQDA, QualCoder): a
 // stretch that is (nearly) a whole answer codes the answer, a shorter one
-// codes that part. Code descriptions fill the code cards' definitions.
-function bringInRefiCodes(session, { refiCodes: { codings, definitions }, answers, fileName, sessionKey }) {
+// codes that part. Code descriptions fill the code cards' definitions, and
+// parent codes become categories.
+function bringInRefiCodes(session, { refiCodes: { codings, definitions, tree = [] }, answers, fileName, sessionKey }) {
   const { project } = session;
   const ids = new Set(answers.map((a) => a.answerId));
   const coded = new Map();
@@ -234,6 +235,7 @@ function bringInRefiCodes(session, { refiCodes: { codings, definitions }, answer
     project.history.add(`Imported ${plural(coded.size, 'code')} on ${plural(places, 'answer')} from the REFI-QDA project`);
   }
   if (rows.length) project.bringInCodebook({ rows, fileName }, () => null);
+  project.bringInCodeTree(tree);
   saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
 }
 

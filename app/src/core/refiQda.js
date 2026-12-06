@@ -294,17 +294,19 @@ export function readQdc(text) {
   if (!top) throw new Error('The codebook file has no codes in it.');
   const rows = [];
   let groups = 0;
+  // tree: every named code with the codes under it, for categories.
   const visit = (code) => {
     const name = (code.attributes.name ?? '').trim();
     const codable = code.attributes.isCodable !== 'false';
     const description = code.children.find((c) => c.name === 'Description')?.text.trim() ?? '';
     if (name && codable && !rows.some((r) => sameName(r.name, name))) rows.push({ name, ...fieldsOf(description), example: '' });
     else if (name && !codable) groups += 1;
-    codesOf(code).forEach(visit);
+    const children = codesOf(code).flatMap(visit);
+    return name ? [{ name, children }] : children;
   };
-  codesOf(top).forEach(visit);
+  const tree = codesOf(top).flatMap(visit);
   if (!rows.length) throw new Error('The codebook file has no codes in it.');
-  return { rows, groups };
+  return { rows, groups, tree };
 }
 
 // A description written by temakart holds the definition, then "Coding

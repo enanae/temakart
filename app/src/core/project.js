@@ -582,6 +582,21 @@ export class Project {
     return report;
   }
 
+  // Parent codes from a REFI-QDA project become categories (see
+  // CategoryBook.bringInTree), with one line in the audit trail.
+  bringInCodeTree(tree) {
+    if (!tree.length) return null;
+    const report = this.categories.bringInTree(tree, (name) => {
+      const code = this.codes.find(name); // codes put on answers only
+      return code ?? null;
+    });
+    if (report.made || report.placed) {
+      const left = report.left ? `; ${report.left} ${report.left === 1 ? 'code' : 'codes'} left ungrouped, as six categories were already at the top level` : '';
+      this.history.add(`Grouped ${report.placed} imported ${report.placed === 1 ? 'code' : 'codes'} into ${report.made} ${report.made === 1 ? 'category' : 'categories'} from the parent codes in the REFI-QDA project${left}`);
+    }
+    return report;
+  }
+
   // ---- changing codes (fix story 1 from user test round 3, epic A1) ----
   // Each change keeps the code book, code cards, categories, challenge
   // decisions and brought-in codes in step, and is written to the history.
