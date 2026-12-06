@@ -13,6 +13,7 @@ import { markedHtml } from './parts.js';
 import { stripHtml, studentWidth, STRIP_KEY } from '../groupStrip.js';
 import { wordsView, wireWords, countsView, wireCounts } from './corpusViews.js';
 import { corpusToolOn } from '../../core/route.js';
+import { readyLineHtml, wireReadyLine } from './readyLine.js';
 
 // Each corpus view shows while its tool is on (epic C5).
 const VIEWS = [['categories', 'Categories by group', null], ['codes', 'Codes by group', null], ['words', 'Keywords (keyness)', 'keywords'], ['counts', 'Word frequencies', 'wordCounts']];
@@ -155,14 +156,16 @@ export function renderCompareTab(body, ws) {
     return;
   }
   if (viewOf(ws) === 'codes' && !ws.project.codes.names().length) {
-    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div><div class="empty"><p>No codes yet. Code some answers first, then count them by group here.</p></div>${expectationBox(ws)}`;
+    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div>${readyLineHtml(ws, 'Codes are counted by group here. You have no codes yet.', { tab: 'code' })}${expectationBox(ws)}`;
     wireViews(body, ws);
+    wireReadyLine(body, ws);
     return;
   }
   if (viewOf(ws) === 'categories' && !ws.project.categories.categories.length) {
-    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div><div class="empty"><p>No categories yet. Group your codes into categories first, then compare them here. Keywords need no categories.</p><button class="btn go" id="toCategories">Group codes into categories</button></div>${expectationBox(ws)}`;
-    $('#toCategories', body).onclick = () => ws.showTab('categories');
+    const codes = ws.project.codes.names().length;
+    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div>${readyLineHtml(ws, `Categories are compared by group here. You have ${plural(codes, 'code')} and no categories yet. Keywords need no categories.`)}${expectationBox(ws)}`;
     wireViews(body, ws);
+    wireReadyLine(body, ws);
     return;
   }
   const groups = groupStudents(ws.students(), ws.compareBy);
