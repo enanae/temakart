@@ -33,12 +33,17 @@ import { mountVersion } from './ui/version.js';
 import { followScreen } from './ui/tabTitle.js';
 import { startArrowGroups } from './ui/arrowGroups.js';
 import { startIsolation } from './isolation.js';
+import { PlaceHistory } from './ui/placeHistory.js';
+import { startSubmitKey } from './ui/submitKey.js';
 
 const watch = new NetworkWatch();
 const model = new ModelClient(watch);
 const maps = new MapLayouts(watch); // the whole map's layouts (epic G)
 const screen = $('#screen');
 followScreen(screen);
+// Back and Forward in the browser move between the places opened here.
+const places = new PlaceHistory();
+places.startPage(() => showStart());
 
 // Each new screen starts at its top, wherever the last one was scrolled to.
 const atTop = () => window.scrollTo(0, 0);
@@ -59,6 +64,8 @@ function focusStep(screen) {
 
 function showStart() {
   opened++;
+  places.newFile(opened);
+  places.record('start', showStart);
   model.stop(); // no need to keep the processor busy for a file left behind
   atTop();
   renderStartScreen(screen, { onFile: showFile, models: model.allModelFiles(), onChooseModel: (id) => model.switchTo(id) });
@@ -259,6 +266,7 @@ function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) 
 async function startReading(file, session) {
   const { answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, buffer, sessionKey } = file;
   const mine = ++opened;
+  places.newFile(mine);
   if (remembering === false) { forgetFile(sessionKey); forgetResultsOwnedBy(sessionKey); }
   atTop();
   const corpus = prepareCorpus({ answers, questionTexts: texts, questionPrefix });
@@ -292,12 +300,28 @@ async function startReading(file, session) {
     if (workspace) progress.remove(workspace.meaningStatus);
     atTop();
     const Kind = opening || to === SCREENS.CODING ? CodingWorkspace : Workspace;
-    const route = { steps, step, onOpenStep: openStep, onStepChange: keepStep };
+    const route = { steps, step, onOpenStep: openStep, onStepChange: keepStep, onPlace: recordPlace };
     workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, method: methodActions, route, opening, readOne: (text, onStarting) => model.readOne(text, onStarting), watch, modelInUse: () => modelInUse });
     keepStep(step);
     progress.add(workspace.meaningStatus);
   };
   const openWorkspace = () => { if (!workspace) mountWorkspace(); };
+
+  // Places for the browser's Back and Forward. A step, the overview or
+  // the Memos page opens again where it is; when the method screen or
+  // Computer tools covers the workspace, the workspace is drawn again.
+  function recordPlace(tab, step) {
+    if (tab === 'home') places.record('overview', () => backTo(() => methodActions.overview(), { opening: true }));
+    else if (tab === 'memos' && !steps.some((s) => s.tool === 'memos')) places.record('memos', () => backTo(() => methodActions.memos(), { opening: 'memos' }));
+    else places.record(`step:${step}`, () => backTo(() => workspace.routeNav.open(step, workspace), { step }));
+  }
+  function backTo(inWorkspace, { step = project.step, opening = false }) {
+    const covered = choosingMethod || !workspace;
+    choosingMethod = false;
+    if (step >= steps.length) step = startStep(steps, null); // the route has changed since
+    if (covered) mountWorkspace(step, { opening });
+    else inWorkspace();
+  }
   function openStep(i) {
     mountWorkspace(i);
     $(`[data-step="${i}"]`)?.focus();
@@ -352,6 +376,7 @@ async function startReading(file, session) {
   // methods: the method screen covers the workspace until a choice.
   function chooseMethod() {
     choosingMethod = true;
+    places.record('method', chooseMethod);
     atTop();
     const back = () => {
       choosingMethod = false;
@@ -383,6 +408,7 @@ async function startReading(file, session) {
   // saved work stays.
   function openComputerTools() {
     choosingMethod = true;
+    places.record('tools', openComputerTools);
     atTop();
     renderComputerTools(screen, {
       project,
@@ -456,5 +482,6 @@ function asError(value) {
 startIsolation({ atStart: () => !fileChosen }); // lets the embedding model use several processor cores
 mountPrivacyStrip($('#privacy'), watch);
 startArrowGroups();
+startSubmitKey();
 mountVersion($('#version'));
 showStart();

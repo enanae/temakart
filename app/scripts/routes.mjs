@@ -2,7 +2,8 @@
 // made-up data: pick the method, walk every step with "Next", code a few
 // answers on the first coding step, then open the Project overview and the
 // Memos page. Fails on any page error, a step that does not open, an empty
-// step, or a page wider than the screen on a phone.
+// step, or a page wider than the screen on a phone. Ends with the
+// browser's Back from the Memos page.
 //
 //   npm run build && node scripts/routes.mjs
 //
@@ -206,6 +207,11 @@ async function overviewAndMemos(page, run, shot) {
   if (await page.locator('.offRoute').count()) run.seen.add('Memos page');
   else run.problems.push('the Memos page did not open');
   await shot('memos');
+  // The browser's Back goes to the place before, the Project overview.
+  await page.goBack();
+  await sleep(600);
+  if (await page.locator('.atHome').count()) run.seen.add('browser Back');
+  else run.problems.push('browser Back did not open the Project overview again');
 }
 
 async function runOne(browser, size, variant, waitForMeaning, origin) {
