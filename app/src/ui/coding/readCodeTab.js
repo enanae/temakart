@@ -22,6 +22,33 @@ import { drawNearMap } from '../localMap.js';
 import { quoteText } from '../../core/quotes.js';
 import { isWholeSentences, partsDecorator, partsOf, placeWords, selectSentences, sentencesCovering, sentencesOf } from './parts.js';
 import { openCodeForm } from '../selectionBar.js';
+import { MODES } from '../../core/familiarisation.js';
+import { medianInterviewWords } from '../../core/overview.js';
+
+// Design round 13 (3A): when the answers are short (the rule
+// Familiarisation uses, under 100 words per student), the answer being
+// coded sits in the list of every answer to its question, so reading
+// and coding are one list. The other rows are plain buttons; long
+// interviews keep one answer per screen.
+function listMode(ws) {
+  return ws.project.familiarisation.modeFor(medianInterviewWords(ws.answers)) === MODES.QUESTION;
+}
+
+// The answers to the current answer's question, by student number.
+function questionRows(ws) {
+  const { question } = ws.answer(ws.current);
+  const rows = [];
+  ws.answers.forEach((a, j) => { if (a.question === question) rows.push(j); });
+  const number = (j) => Number(ws.numbers.get(ws.answers[j].id)) || 0;
+  return rows.sort((x, y) => number(x) - number(y));
+}
+
+function rowHtml(ws, j) {
+  const answer = ws.answer(j);
+  const codes = [...ws.project.codes.codesOf(answer.id)];
+  return `<li><button class="listRow" data-row="${j}" data-focus="row-${j}"><span class="small rowWho">${esc(ws.studentName(j))}</span>
+    <span class="rowText">${shownHtml(ws.project, answer, partsDecorator(ws, answer))}</span>${codes.length ? `<span class="rowCodes small">${codes.map((c) => esc(c)).join(' · ')}</span>` : ''}</button></li>`;
+}
 
 // The same keys in every step: J moves on, K goes back, D opens the most
 // different answer and S the next similar one (round 4, snag R10).
@@ -248,18 +275,14 @@ export function renderReadCodeTab(body, ws) {
   const answer = ws.answer(ws.current);
   const prompt = promptName(ws, answer.question);
   const sentences = hasSentences(answer.text);
-  body.innerHTML = `<div class="read2">
-    <div class="answer">
-      <div class="nav moveBar">
-        <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly"> Back</span> ${key('K')}</button>
-        <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="A random order, the same on every visit">Random order ${key('J')}</button>
-        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Most different ${key('D')}</button>
-      </div>
-      ${questionScope(ws)}
-      ${ws.hasMeaning ? '' : '<p class="srOnly" id="differentWait">“Most different” is ready once the similar answers are ready.</p>'}
-      <div class="meta">${metaLine(ws)}</div>
+  const inList = listMode(ws);
+  // On a narrow screen the similar answers follow the row being coded;
+  // beside the list they stay in view as it scrolls.
+  const similarInRow = inList && window.matchMedia('(max-width:900px)').matches;
+  const keyText = inList ? 'Enter adds · Shift+Enter, or ↓ in an empty field, opens the next answer' : 'Enter adds · Shift+Enter adds and opens the next answer · Esc leaves the field';
+  const here = `<div class="meta">${metaLine(ws)}</div>
       ${pageTabs(ws)}
-      ${prompt ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
+      ${prompt && !inList ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
       <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer))}</p>
       <div>
         <div class="small label" id="codesLabel">Codes for this answer</div>
@@ -271,20 +294,63 @@ export function renderReadCodeTab(body, ws) {
         <button class="btn make" type="submit" data-focus="codeField">Add code</button>
         <p class="formError" id="codeError" role="alert"></p>
       </form>
-      <p class="small keyLine" id="codeKeys">Enter adds · Shift+Enter adds and opens the next answer · Esc leaves the field</p>
+      <p class="small keyLine" id="codeKeys">${keyText}</p>
       ${sentences ? '<p class="small keyLine" id="partKeys">To code part of the answer, click a sentence or select words. With the answer in focus: ↓ ↑ choose a sentence, Shift+↓ takes the next one too, C codes it.</p>' : ''}
       ${answerMemos(ws)}
+      ${similarInRow ? similarBox(ws) : ''}`;
+  const rows = inList ? questionRows(ws) : [];
+  const work = inList
+    ? `${prompt ? `<h3 class="listPrompt">${esc(prompt)} · ${plural(rows.length, 'answer')}</h3>` : ''}
+      <ol class="answerList" aria-label="Every answer to this question">${rows.map((j) => (j === ws.current ? `<li class="here" aria-current="true">${here}</li>` : rowHtml(ws, j))).join('')}</ol>`
+    : here;
+  body.innerHTML = `<div class="read2${inList ? ' listMode' : ''}">
+    <div class="answer">
+      <div class="nav moveBar">
+        <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly"> Back</span> ${key('K')}</button>
+        <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="A random order, the same on every visit">Random order ${key('J')}</button>
+        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Most different ${key('D')}</button>
+      </div>
+      ${questionScope(ws)}
+      ${ws.hasMeaning ? '' : '<p class="srOnly" id="differentWait">“Most different” is ready once the similar answers are ready.</p>'}
+      ${work}
     </div>
     <div class="side" id="side">
       ${yourCodes(ws)}
-      ${similarBox(ws)}
+      ${similarInRow ? '' : similarBox(ws)}
       ${varietyBar(ws)}
       ${ws.project.help === HELP.WHILE ? '' : `<div class="waiting"><b>The computer is waiting</b><p class="small">You chose to code first. When a code feels settled, look for negative cases: the computer shows answers the code may have missed and answers that may not fit.</p>
         <button class="btn small go" id="toChallenge" data-focus="toChallenge">Negative cases</button></div>`}
     </div>
   </div>`;
   wire(body, ws);
+  if (inList) wireList(body, ws, rows);
   if (withMap) wireViewSwitch(ws);
+}
+
+// The list's own keys: ↓ ↑ move between rows, Enter or a press opens a
+// row for coding with the field ready; ↓ in an empty code field and
+// Shift+Enter open the next answer in the list.
+function wireList(body, ws, rows) {
+  const at = rows.indexOf(ws.current);
+  const open = (j) => { if (j === undefined) return; ws.focusNext('codeField'); ws.go(j); };
+  ws.nextInList = () => open(rows[at + 1]);
+  for (const row of $$('.listRow', body)) {
+    row.onclick = () => open(Number(row.dataset.row));
+    row.onkeydown = (event) => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      event.preventDefault();
+      event.stopPropagation();
+      const all = $$('.listRow, .answerList .here .quote', body);
+      all[all.indexOf(row) + (event.key === 'ArrowDown' ? 1 : -1)]?.focus();
+    };
+  }
+  const field = $('#codeField', body);
+  field.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' && !field.value && !event.shiftKey) { event.preventDefault(); ws.nextInList(); }
+  });
+  const here = $('.answerList .here', body);
+  const box = here.getBoundingClientRect();
+  if (box.top < 0 || box.bottom > window.innerHeight) here.scrollIntoView({ block: 'nearest' });
 }
 
 // Choosing sentences (design round 6, A2). A click on a sentence chooses
@@ -411,7 +477,8 @@ function wire(body, ws) {
       event.preventDefault();
       if (!add()) return;
       ws.focusNext('codeField'); // the next answer opens with the field ready
-      ws.goNextInMixedOrder();
+      if (listMode(ws)) ws.nextInList?.();
+      else ws.goNextInMixedOrder();
     }
   };
 

@@ -25,6 +25,15 @@ test('the overview lists the steps with how far each is, and holds the loop', ()
   assert.ok(!/\.text\b/.test(home), 'the overview never reads an answer’s text');
 });
 
+test('short answers are coded in the list of every answer to the question', () => {
+  const src = read('ui/coding/readCodeTab.js');
+  assert.match(src, /function listMode\(ws\)/);
+  assert.match(src, /MODES\.QUESTION/);
+  assert.match(src, /class="answerList"/);
+  assert.match(src, /if \(listMode\(ws\)\) ws\.nextInList/);
+  assert.match(read('styles.css'), /\.famCols \.famMemo\{order:-1\}/);
+});
+
 test('Memos is one page: no panel in the Project menu, no overview item there', () => {
   const bar = read('ui/projectBar.js');
   assert.ok(!bar.includes('id="projectMemos"'), 'no memos panel');

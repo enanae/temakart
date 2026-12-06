@@ -944,7 +944,20 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .famAnswer h4{margin:8px 0 2px;font-size:14px;color:var(--soft)}
 .famAnswer .quote{margin:0}
 .famStep .famMemo{position:sticky;top:12px}
-@media (max-width:900px){.famStep .famMemo{position:static}}
+@media (max-width:900px){.famStep .famMemo{position:static}.famCols .famMemo{order:-1}} /* the memo before a long list (design round 13) */
+/* Design round 13 (3A): short answers are coded in the list of every
+   answer to the question; the row being coded opens in place. */
+.answerList{margin:0;padding:0;list-style:none;display:grid;gap:0}
+.answerList > li{border-bottom:1px solid var(--line)}
+.answerList > li.here{padding:12px;margin:4px 0;border:2px solid var(--dblue);border-radius:var(--r);display:grid;gap:8px}
+.listRow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 12px;width:100%;padding:8px 4px;cursor:pointer;min-height:44px}
+.listRow:hover{background:var(--panel)}
+.listRow:focus-visible{outline:3px solid var(--dblue);outline-offset:2px}
+.listRow .rowText{line-height:1.45}
+.listRow .rowCodes{grid-column:2;color:var(--soft)}
+.listPrompt{margin:8px 0 4px;font-size:17px}
+@media (min-width:901px){.read2.listMode .side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}}
+@media (max-width:600px){.listRow{grid-template-columns:1fr}.listRow .rowCodes{grid-column:1}}
 .famAnswers{margin:0;padding:0;list-style:none;display:grid;gap:0}
 .famAnswers li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .famAnswers .quote{margin:0;font-size:16px;line-height:1.5}
