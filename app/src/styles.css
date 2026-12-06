@@ -31,7 +31,7 @@ h2{font:700 20px/1.25 "Figtree",system-ui,sans-serif;margin:0}
 kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);border-radius:5px;padding:2px 5px;background:var(--panel);color:var(--soft)}
 
 /* frame */
-.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:calc(12px + env(safe-area-inset-top,0px)) 12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;letter-spacing:-.01em}
 .brand .mark{width:24px;height:24px;display:block}
 .privacy{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:14px;color:var(--soft)}
@@ -1171,3 +1171,20 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
   .read2 #newCode .formError:not(:empty){display:block;flex-basis:100%}
   .read2 #newCode:has(.formError:not(:empty)){flex-wrap:wrap}
 }
+
+/* iPhone review 1 (6 Dec), PR 1: platform basics.
+   The top bar stays clear of the clock when the app is opened from the Home Screen
+   (see .top). Every control answers a press: a slightly darker fill while the finger
+   is down, in place of Safari's grey flash (HIG Buttons). Touch targets left under
+   44 points reach 44 (HIG Accessibility). On/off settings use Safari's own switch. */
+html{-webkit-tap-highlight-color:transparent}
+:is(.btn,.seg button,.routeStep,.pageTab,.code,.chip,.kind,.wordPick,.gridOpen):active:not(:disabled){filter:brightness(.92)}
+@media (prefers-reduced-motion:no-preference){:is(.btn,.kind):active:not(:disabled){transform:scale(.98)}}
+@media (pointer:coarse){
+  details>summary{min-height:44px;box-sizing:border-box;padding-block:10px}
+  .loopFolded summary{min-height:44px;min-width:44px;display:flex;align-items:center}
+  .kind,.seg button,button.code{min-height:44px}
+  .toggle{min-height:44px}
+  #back{min-width:44px}
+}
+.toggle input[switch]{width:auto;height:auto;flex:none}
