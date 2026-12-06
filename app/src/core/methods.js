@@ -139,7 +139,7 @@ export const METHODS = Object.freeze([
       { id: 'marton', name: 'Marton', note: 'Categories of description and the outcome space that relates them (Marton 1981).',
         steps: [['Your preconceptions', 'preconceptions'], ['Read and code whole answers', 'readCode'], ['Categories of description', 'categories'], ['Outcome space: what separates them', 'outcomeSpace'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] },
       { id: 'akerlind', name: 'Åkerlind', note: 'Same aim, with explicit steps for the whole transcript and for testing the categories against each other (Åkerlind 2005).',
-        steps: [['Your preconceptions', 'preconceptions'], ['Whole transcripts first', 'familiarisation'], ['Draft categories', 'categories'], ['Test against every answer', 'negativeCases'], ['Outcome space', 'outcomeSpace'], ['Compare groups', 'compare'], ['Report', 'report']] },
+        steps: [['Your preconceptions', 'preconceptions'], ['Whole transcripts first', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Draft categories', 'categories'], ['Test against every answer', 'negativeCases'], ['Outcome space', 'outcomeSpace'], ['Compare groups', 'compare'], ['Report', 'report']] },
     ],
   },
   {
@@ -232,7 +232,10 @@ const LOOPS = {
   'gt/straussian': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Strauss and Corbin (1990)', SATURATION),
   'gt/classic': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Glaser and Strauss (1967)', SATURATION),
   'phen/marton': defined(2, 3, 'Draft the categories and test them against every answer until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Marton (1986)'),
-  'phen/akerlind': defined(2, 3, 'Draft the categories and test them against every answer until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Åkerlind (2005)'),
+  // Åkerlind works on the categories and the structure between them (the
+  // outcome space) together, so the outcome space is inside the loop, as it
+  // is for Marton.
+  'phen/akerlind': defined(3, 5, 'Draft the categories and the outcome space, and test them against every answer until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Åkerlind (2005)'),
   'dca/mayringDeductive': defined(0, 1, 'Trial-code, then revise the coding agenda before the main run.', 'The coding agenda is revised', EVIDENCE.CHANGES, 'Mayring (2014)'),
   'quant/krippendorff': defined(0, 1, 'Pilot-code and test reliability, revising the codebook, until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
   'hyb/fereday': defined(0, 1, 'Test the code manual on a sample before applying it to all answers.', 'The code manual works', EVIDENCE.COVERAGE, 'Fereday and Muir-Cochrane (2006)'),

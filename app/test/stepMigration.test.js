@@ -1,13 +1,14 @@
 // Saved work must survive app updates (Ane, 2026-12-03). Round 5 merged
 // route steps, so a step number saved before then pointed one step too
-// far on. These pin that such a project opens on the step it was on.
+// far on. Routes version 2 moved Read and code in Åkerlind's route. These
+// pin that such a project opens on the step it was on.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { saveSession, loadSession } from '../src/core/session.js';
 import { ThemeBook } from '../src/core/themes.js';
 import { Project } from '../src/core/project.js';
 import { routeOf } from '../src/core/route.js';
-import { moveStepAfterRound5, matchingStep, ROUND_5_ROUTES_LIVE } from '../src/core/stepMigration.js';
+import { moveSavedStep, matchingStep, ROUND_5_ROUTES_LIVE } from '../src/core/stepMigration.js';
 
 const BEFORE = ROUND_5_ROUTES_LIVE - 60_000;
 const AFTER = ROUND_5_ROUTES_LIVE + 60_000;
@@ -34,37 +35,37 @@ test('a project saved before round 5 opens on the step it was on', () => {
   ];
   for (const [id, kind, step, tool] of cases) {
     const project = projectWith(id, kind, step);
-    moveStepAfterRound5(project, BEFORE);
+    moveSavedStep(project, BEFORE);
     assert.equal(toolAt(project), tool, `${id}/${kind} step ${step}`);
   }
 });
 
 test('the second Codebook step in Mayring stays the second one', () => {
   const project = projectWith('qca', 'mayringInductive', 5);
-  moveStepAfterRound5(project, BEFORE);
+  moveSavedStep(project, BEFORE);
   const route = routeOf(project).map((s) => s.tool);
   assert.ok(project.step > route.indexOf('codeCards'));
 });
 
 test('a step whose tool left the route opens the next step that is still there', () => {
   const project = projectWith('qca', 'eloKyngas', 3); // Grow a theme
-  moveStepAfterRound5(project, BEFORE);
+  moveSavedStep(project, BEFORE);
   assert.equal(toolAt(project), 'codeCards');
   const marton = projectWith('phen', 'marton', 4); // what separates them
-  moveStepAfterRound5(marton, BEFORE);
+  moveSavedStep(marton, BEFORE);
   assert.equal(toolAt(marton), 'outcomeSpace');
 });
 
 test('a project saved after round 5, or with its route changed by the person, is left as it is', () => {
   const later = projectWith('qca', 'eloKyngas', 4);
-  moveStepAfterRound5(later, AFTER);
+  moveSavedStep(later, AFTER, 2);
   assert.equal(later.step, 4);
   const own = projectWith('qca', 'eloKyngas', 4);
   own.method.tools = { growTheme: true };
-  moveStepAfterRound5(own, BEFORE);
+  moveSavedStep(own, BEFORE);
   assert.equal(own.step, 4);
   const untouched = projectWith('ta', 'reflexive', 4);
-  moveStepAfterRound5(untouched, BEFORE);
+  moveSavedStep(untouched, BEFORE);
   assert.equal(untouched.step, 4);
 });
 
@@ -85,4 +86,41 @@ test('loading saved work applies the move, and saving it again keeps the new ste
 
 test('matchingStep falls back to the last step when nothing after is left', () => {
   assert.equal(matchingStep(['a', 'gone'], ['a', 'report'], 1), 1);
+});
+
+test('an Åkerlind project saved with routes version 1 opens on the step it was on', () => {
+  // [saved step, tool that step opened in version 1]
+  const cases = [[2, 'familiarisation'], [3, 'categories'], [4, 'negativeCases'], [5, 'outcomeSpace'], [6, 'compare'], [7, 'readCode'], [8, 'report']];
+  for (const [step, tool] of cases) {
+    const project = projectWith('phen', 'akerlind', step);
+    moveSavedStep(project, AFTER, undefined);
+    assert.equal(toolAt(project), tool, `step ${step}`);
+  }
+});
+
+test('work saved with routes version 2, or in another method, keeps its step', () => {
+  const now = projectWith('phen', 'akerlind', 3);
+  moveSavedStep(now, AFTER, 2);
+  assert.equal(now.step, 3);
+  const marton = projectWith('phen', 'marton', 3);
+  moveSavedStep(marton, AFTER, undefined);
+  assert.equal(marton.step, 3);
+});
+
+test('saved work records the routes version, so it is moved only once', () => {
+  const store = new Map();
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+  try {
+    const project = projectWith('phen', 'akerlind', 3);
+    const json = project.toJSON();
+    delete json.routes; // as saved by routes version 1
+    store.set('temakart:k', JSON.stringify({ themes: [], read: [], current: null, project: json, about: { fileName: 'f', savedAt: AFTER } }));
+    const loaded = loadSession('k');
+    assert.equal(toolAt(loaded.project), 'categories');
+    saveSession('k', { ...loaded, about: { fileName: 'f', savedAt: AFTER } });
+    assert.equal(JSON.parse(store.get('temakart:k')).project.routes, 2);
+    assert.equal(toolAt(loadSession('k').project), 'categories');
+  } finally {
+    delete globalThis.localStorage;
+  }
 });

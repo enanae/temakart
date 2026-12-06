@@ -122,7 +122,17 @@ function methodSteps(project) {
   // answers, where they are used; else before the report.
   const reading = kept.findIndex(([, tool]) => READING_TOOLS.includes(tool));
   const at = reading >= 0 ? reading + 1 : kept.length - 1;
-  return [...first, ...kept.slice(0, at), ...extras, ...kept.slice(at)];
+  return joinLoop([...first, ...kept.slice(0, at), ...extras, ...kept.slice(at)]);
+}
+
+// The loop is one unbroken arc: a step that lands between two steps of the
+// loop (an extra tool placed after the first reading step) repeats with
+// them, so the route never reads "steps 3, 5 and 6 repeat".
+function joinLoop(steps) {
+  const inLoop = steps.map(([, , loop]) => Boolean(loop));
+  const from = inLoop.indexOf(true);
+  const to = inLoop.lastIndexOf(true);
+  return steps.map(([label, tool, loop], i) => [label, tool, loop || (from >= 0 && i > from && i < to)]);
 }
 
 // The steps for a project: [{ label, tool, home, number, sameAs }]. home

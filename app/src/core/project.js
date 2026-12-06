@@ -40,6 +40,12 @@ function noteCodes(entries, answerIds, codes) {
   for (const code of codes) if (!entry.codes.some((c) => sameName(c, code))) entry.codes.push(code);
 }
 
+// The version of the method routes this app draws. Saved work records it,
+// so a later change to a route can move a saved step to the same tool
+// (core/stepMigration.js). 1: up to 6 December 2026. 2: Åkerlind's
+// phenomenography reads and codes before drafting categories.
+export const ROUTES_VERSION = 2;
+
 export class Project {
   constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [] } = {}) {
     this.help = help; // null until chosen
@@ -613,6 +619,7 @@ export class Project {
 
   toJSON() {
     return {
+      routes: ROUTES_VERSION,
       help: this.help,
       method: this.method,
       methodNoteSeen: this.methodNoteSeen,

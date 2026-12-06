@@ -20,9 +20,9 @@ test('every kind has a loop; the table has no problems', () => {
 test('a defined loop marks its steps in the route and names them', () => {
   const project = withMethod('phen', 'akerlind');
   const steps = routeOf(project);
-  assert.deepEqual(steps.filter((s) => s.inLoop).map((s) => s.label), ['Draft categories', 'Test against every answer']);
+  assert.deepEqual(steps.filter((s) => s.inLoop).map((s) => s.label), ['Draft categories', 'Test against every answer', 'Outcome space']);
   const loop = loopOf(project);
-  assert.deepEqual(loop.steps, [3, 4]); // after De-identify; "Whole transcripts first" is not built yet, so it has no number
+  assert.deepEqual(loop.steps, [4, 5, 6]); // after De-identify, Your preconceptions and Read and code; Whole transcripts first is not built yet
   assert.equal(loop.round, 1);
   assert.equal(loop.end, 'The categories are stable');
 });
@@ -80,4 +80,19 @@ test('another method starts its loop at round 1; the same method keeps its round
   assert.equal(project.round, 2);
   project.chooseMethod({ id: 'gt', kind: 'classic', called: 'categories', help: 'after', label: 'y' });
   assert.equal(project.round, 1);
+});
+
+test('the loop is one unbroken arc, also when an extra step lands inside it', () => {
+  for (const method of METHODS) {
+    for (const kind of method.kinds) {
+      const numbers = loopOf(withMethod(method.id, kind.id)).steps;
+      if (!numbers) continue;
+      const shown = routeOf(withMethod(method.id, kind.id)).filter((s) => s.number);
+      const first = shown.findIndex((s) => s.number === numbers[0]);
+      const span = shown.slice(first, first + numbers.length).map((s) => s.number);
+      assert.deepEqual(numbers, span, `${method.id}/${kind.id}`);
+    }
+  }
+  const mayring = routeOf(withMethod('qca', 'mayringInductive'));
+  assert.ok(mayring.find((s) => s.tool === 'compare').inLoop);
 });
