@@ -26,16 +26,22 @@ function carryOnHtml(ws) {
     <div class="nav"><button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Carry on at ${esc(step.number ? `step ${step.number}` : step.label)}</button></div>`;
 }
 
+// What the session did, in one sentence, or nothing when it coded nothing.
+function doneHtml(session) {
+  const names = session.codesMade.slice(0, 5).map((c) => `“${esc(c)}”`).join(', ') + (session.codesMade.length > 5 ? ', …' : '');
+  const made = session.codesMade.length ? `made ${plural(session.codesMade.length, 'code')} (${names})` : '';
+  const coded = session.answersCoded ? `coded ${plural(session.answersCoded, 'answer')}` : '';
+  const both = [coded, made].filter(Boolean).join(' and ');
+  return both ? ` You ${both}.` : '';
+}
+
 function sessionHtml(ws) {
   const session = lastSession(ws.project.history.entries, ws.project.codingTimes.byAnswer);
   if (!session) return '';
-  const made = session.codesMade.length
-    ? ` and made ${plural(session.codesMade.length, 'code')} (${session.codesMade.slice(0, 5).map((c) => `“${esc(c)}”`).join(', ')}${session.codesMade.length > 5 ? ', …' : ''})`
-    : '';
   const length = session.minutes >= 5 ? `, about ${plural(session.minutes, 'minute')}` : '';
   return `<section class="box homeSession" aria-labelledby="homeSessionTitle">
     <h3 id="homeSessionTitle">Your last session</h3>
-    <p>${esc(memoWhen(session.start))}${length}. You coded ${plural(session.answersCoded, 'answer')}${made}.</p>
+    <p>${esc(memoWhen(session.start))}${length}.${doneHtml(session)}</p>
     <p class="small">Last in the audit trail:</p>
     <ul class="homeSteps">${session.lastSteps.map((text) => `<li>${esc(text)}</li>`).join('')}</ul>
     <div class="nav"><button class="btn small show" id="homeTrail" data-focus="homeTrail">Audit trail</button></div>
@@ -68,7 +74,9 @@ function gridHtml(ws) {
     return `<tr><th scope="row"><span class="srOnly">Students </span>${esc(`${row.from}–${row.to}`)}</th>${row.cells.map((cell, i) => cellHtml(cell, `${who}, ${labels[i].short}`)).join('')}</tr>`;
   }).join('');
   const total = (key) => grid.totals.map((t) => `<td>${key(t)}</td>`).join('');
-  const questions = grid.totals.map((t, i) => `<li><b>${labels[i].short}</b> ${esc(labels[i].name)} · ${plural(t.answers, 'answer')}, about ${plural(t.medianWords, 'word')} each (median)</li>`).join('');
+  const chosen = ws.project.codingQuestion;
+  const questions = grid.totals.map((t, i) => `<li><span><b>${labels[i].short}</b> ${esc(labels[i].name)} · ${plural(t.answers, 'answer')}, about ${plural(t.medianWords, 'word')} each (median)</span>
+    <button class="btn small${t.question === chosen ? ' on' : ''}" data-question="${i}" data-focus="question-${i}"${t.question === chosen ? ' aria-pressed="true"' : ''}>Code ${labels[i].short} only</button></li>`).join('');
   return `<section class="box homeData" aria-labelledby="homeDataTitle">
     <h3 id="homeDataTitle">Your data</h3>
     <p class="small">Each square is up to ten students’ answers to one question. <span class="key read"></span> read, <span class="key coded"></span> coded. Choose a square to open an answer there you haven’t read; the arrow keys move between squares.</p>
@@ -79,6 +87,8 @@ function gridHtml(ws) {
         <tr><th scope="row">Coded</th>${total((t) => `${share(t.coded, t.answers)}%`)}</tr></tfoot>
     </table></div>
     <ul class="homeQuestions">${questions}</ul>
+    ${chosen === null ? '' : '<div class="nav"><button class="btn small" id="homeAllQuestions" data-focus="homeAllQuestions">Code all questions</button></div>'}
+    <div class="nav"><button class="btn small show" id="homeInterview" data-focus="homeInterview">Read one whole interview</button></div>
   </section>`;
 }
 
@@ -133,6 +143,11 @@ export function renderHomeTab(body, ws) {
   $('#homeTrail', body)?.addEventListener('click', () => ws.projectBar.open('history'));
   $('#homeBook', body)?.addEventListener('click', () => ws.openStepWithTab('codebook'));
   wireGridKeys(body);
+  const values = [...new Set(ws.answers.map((a) => a.question))];
+  const codeQuestion = (question) => { ws.openStepWithTab('code'); ws.codeQuestion(question); };
+  for (const button of $$('[data-question]', body)) button.onclick = () => codeQuestion(values[Number(button.dataset.question)]);
+  $('#homeAllQuestions', body)?.addEventListener('click', () => codeQuestion(null));
+  $('#homeInterview', body)?.addEventListener('click', () => ws.openStepWithTab('familiarise'));
   for (const button of $$('.gridOpen', body)) {
     button.onclick = () => {
       const ids = button.dataset.ids.split(' ');

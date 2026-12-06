@@ -25,10 +25,11 @@ export class VarietyTracker {
   }
 
   // The unread answer least like anything read, or null when all are read.
-  mostDifferent() {
+  // allowed(j): only these answers, such as one question's.
+  mostDifferent(allowed = null) {
     let best = null;
     for (let j = 0; j < this.vectors.length; j++) {
-      if (this.read.has(j)) continue;
+      if (this.read.has(j) || (allowed && !allowed(j))) continue;
       if (best === null || this.nearestRead[j] < this.nearestRead[best]) best = j;
     }
     return best;
