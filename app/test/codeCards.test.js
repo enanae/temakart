@@ -216,6 +216,6 @@ test('A4: bringing in a codebook fills empty card fields and lists unused codes'
   assert.equal(project.codeCards.of('Fagspråk').example, 'B14');
   assert.deepEqual(project.codeNames(), ['Fagspråk', 'time pressure']);
   assert.equal(project.codeAnswer('B15', 'TIME PRESSURE'), 'time pressure');
-  assert.match(texts(project).at(-1), /^Brought in a codebook with 2 codes from “codebook.xlsx” \(sheet Koder\); kept your own definition of “Fagspråk”$/);
+  assert.match(texts(project).at(-1), /^Imported a codebook with 2 codes from “codebook.xlsx” \(sheet Koder\); kept your own definition of “Fagspråk”$/);
   assert.throws(() => project.renameCode('Fagspråk', 'Time Pressure'), /already a code/);
 });

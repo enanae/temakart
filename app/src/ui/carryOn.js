@@ -30,7 +30,7 @@ export function placeOf(key) {
   return { method, step: `step ${at.number} of ${builtCount(steps)}, ${at.label}`, number: at.number };
 }
 
-const carryLabel = (number) => (number ? `Carry on at step ${number}` : 'Carry on');
+const carryLabel = (number) => (number ? `Continue at step ${number}` : 'Continue');
 
 function confirmHtml(s) {
   return `<p>Remove everything kept for <b>${esc(s.fileName)}</b>: your work, the copy of the file and the remembered similar answers and map? This cannot be undone. Your file on your computer is not changed.</p>
@@ -62,7 +62,7 @@ export function wireCarryOn(container, { open, choose, hasCopy }) {
     button.onclick = async () => { if (!(await open(key))) choose(key); };
     hasCopy(key).then((can) => {
       if (can || !button.isConnected) return;
-      button.textContent = 'Choose the file to carry on';
+      button.textContent = 'Choose the file to continue';
       container.querySelector(`[data-no-copy="${CSS.escape(key)}"]`).hidden = false;
     });
   }

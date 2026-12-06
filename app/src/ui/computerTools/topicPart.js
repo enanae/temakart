@@ -43,7 +43,7 @@ function topicTableHtml(run, picked) {
 function earlierHtml(visit) {
   const others = visit.runs.filter((r) => r !== visit.shown);
   if (!others.length) return '';
-  return `<h3>Earlier topic models this visit</h3><ul class="ctRuns">${others.map((r) => {
+  return `<h3>Earlier topic models in this session</h3><ul class="ctRuns">${others.map((r) => {
     const i = visit.runs.indexOf(r);
     const comparable = r.unit === visit.shown.unit;
     return `<li><span>${esc(settingsOfTopicRun(r))}: ${plural(r.groups.length, 'topic')}; ${comparable ? `adjusted Rand index ${adjustedRand(r.labels, visit.shown.labels).toFixed(2)} with the run shown` : 'another unit, so not comparable'}.</span>

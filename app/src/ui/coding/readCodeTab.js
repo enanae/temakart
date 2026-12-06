@@ -96,7 +96,7 @@ function yourCodes(ws) {
 
 function varietyBar(ws) {
   if (!ws.hasMeaning) {
-    return `<div class="variety"><span class="small"><b>Range covered</b> · how much of the range is like something you have read, shown once the computer has read the answers</span>${ws.meaningStatus.slot()}</div>`;
+    return `<div class="variety"><span class="small"><b>Range covered</b> · how much of the range is like something you have read, shown once the similar answers are ready</span>${ws.meaningStatus.slot()}</div>`;
   }
   const likeSeen = ws.variety.likeSeen();
   const words = varietyWords(likeSeen, ws.project.readAnswers.size);
@@ -136,9 +136,9 @@ function nearHtml(ws, item, here) {
 
 function similarBox(ws) {
   if (!ws.hasMeaning) {
-    if (ws.similarVisible) return '<div class="seal"><h2>Similar answers</h2><p class="small">Similar answers appear here once the computer has read the answers.</p></div>';
+    if (ws.similarVisible) return '<div class="seal"><h2>Similar answers</h2><p class="small">Similar answers appear here once they are ready.</p></div>';
     return `<div class="seal">${SEAL_ICON}<h2>${sealHeading(ws)}</h2>
-      <p class="small">Similar answers can be shown once the computer has read the answers.</p></div>`;
+      <p class="small">Similar answers can be shown once they are ready.</p></div>`;
   }
   const list = ws.similarTo(ws.current);
   if (!ws.similarVisible) {
@@ -169,7 +169,7 @@ export function renderReadCodeTab(body, ws) {
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" aria-label="Next in mixed order">Mixed order ${key('J')}</button>
         <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" aria-label="Next most different" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Most different ${key('D')}</button>
       </div>
-      ${ws.hasMeaning ? '' : '<p class="small" id="differentWait">“Most different” is ready once the computer has read the answers.</p>'}
+      ${ws.hasMeaning ? '' : '<p class="small" id="differentWait">“Most different” is ready once the similar answers are ready.</p>'}
       <div class="meta">${metaLine(ws)}</div>
       ${pageTabs(ws)}
       ${prompt ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}

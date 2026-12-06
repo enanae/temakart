@@ -72,7 +72,7 @@ test('a card opens the project first and names the step it was left on (N5)', ()
   assert.equal(placeOf(key).step, 'step 2 of 7, Open coding');
   const html = cardHtml(savedWork()[0], false);
   const buttons = [...html.matchAll(/<button class="([^"]*)"[^>]*>([^<]*)</g)].map(([, c, text]) => [c, text]);
-  assert.deepEqual(buttons[0], ['btn go', 'Carry on at step 2']);
+  assert.deepEqual(buttons[0], ['btn go', 'Continue at step 2']);
   assert.match(buttons[1][0], /away/);
   removeSession(key);
 });

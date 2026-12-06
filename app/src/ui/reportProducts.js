@@ -38,7 +38,7 @@ function memoAbout(ws, memo) {
 function memosHtml(ws) {
   const memos = ws.project.memos.memos;
   const items = memos.map((m) => `<li><p class="small">${day(m.at)} · on ${memoAbout(ws, m)}</p><p>${esc(ws.project.deid.shown(m.text, null))}</p></li>`).join('');
-  return `<section class="reportCat" aria-labelledby="extraMemos"><h4 id="extraMemos">Memo trail</h4>
+  return `<section class="reportCat" aria-labelledby="extraMemos"><h4 id="extraMemos">Memos by date</h4>
     <p class="small">${plural(memos.length, 'memo')}, oldest first, so the dates show how the thinking moved.</p>
     ${items ? `<ol class="reportList memoTrail">${items}</ol>` : ''}</section>`;
 }
@@ -68,7 +68,7 @@ function countsHtml(ws, context) {
 function agreementHtml(ws) {
   const a = agreementOf(ws.project);
   let body;
-  if (!a) body = '<p class="small">Shows here once a second coder’s file is brought in, in the Intercoder reliability step.</p>';
+  if (!a) body = '<p class="small">Shows here once a second coder’s file is imported, in the Intercoder reliability step.</p>';
   else {
     const totals = a.codes.reduce((t, c) => ({ both: t.both + c.both, mine: t.mine + c.onlyMine, theirs: t.theirs + c.onlyTheirs }), { both: 0, mine: 0, theirs: 0 });
     const alpha = ws.project.coders.alphaOn ? ` Krippendorff’s alpha over all codes: ${a.overall === null ? 'cannot be computed' : a.overall.toFixed(3)}.` : '';

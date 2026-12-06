@@ -133,7 +133,7 @@ export function renderReadingMap(body, ws, source) {
   </div>`;
   wireViewSwitch(ws);
   if (!ws.corpus.hasMeaning) {
-    $('#mapState', body).innerHTML = waitingHtml(`The map appears once the computer has read the ${unit}s.`) + ws.meaningStatus.slot();
+    $('#mapState', body).innerHTML = waitingHtml(`The map appears once the similar ${unit}s are found.`) + ws.meaningStatus.slot();
     return;
   }
   const request = source.request();

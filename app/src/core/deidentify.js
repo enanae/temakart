@@ -186,7 +186,7 @@ export function projectTexts(project, units) {
     ...project.categories.categories.flatMap((c) => [...own(c.name, 'category name'), ...own(c.difference, 'what makes a category different')]),
     ...Object.values(project.categories.pairs).flatMap((text) => own(text, 'what separates two categories')),
     ...(project.quotes?.quotes ?? []).flatMap((q) => own(q.note, 'note on a quote')),
-    ...own(project.report?.draft, 'method choices draft'),
+    ...own(project.report?.draft, 'methods section draft'),
     ...(project.matrix?.all() ?? []).flatMap((cell) => own(cell.text, 'summary in the framework matrix')),
   ];
 }

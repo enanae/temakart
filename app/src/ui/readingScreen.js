@@ -14,7 +14,7 @@ function step(id, title) {
 // onStartNow: the person chose to start reading before the model is done.
 export function renderReadingScreen(container, { fileName, onStartNow }) {
   container.innerHTML = `<section class="reading">
-    <h1>Reading your file</h1>
+    <h1>Finding similar answers</h1>
     <p class="lede">Each answer is split into paragraphs. An embedding model on this computer turns each paragraph into an embedding, a list of numbers. Paragraphs with similar wording and content get similar numbers.</p>
     <div class="fence">
       <div class="fenceTag">${LOCK_ICON} Your computer</div>

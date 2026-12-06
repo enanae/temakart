@@ -77,7 +77,7 @@ export function modelPartHtml({ project, inUse }) {
   return `<h2 id="ctModelTitle">Embedding model</h2>
     <p class="small">The embedding model turns each paragraph into a list of numbers (an embedding), so that paragraphs with similar meaning get similar numbers. Similar answers, the whole map and clustering all use it. ${read}</p>
     <fieldset class="ctField ctModels" id="ctModels"><legend class="srOnly">Embedding model</legend><p class="small">Finding the models…</p></fieldset>
-    <div class="nav"><button class="btn go" id="ctModelRun" data-focus="ctModelRun" disabled>Read the file with this model</button>
+    <div class="nav"><button class="btn go" id="ctModelRun" data-focus="ctModelRun" disabled>Use this model</button>
       <span class="small" id="ctModelHelp">${inUse ? '' : 'Wait until the file has been read.'}</span></div>
     ${unitHtml(unit)}
     ${seedHtml(seed)}

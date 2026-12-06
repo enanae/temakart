@@ -12,7 +12,7 @@ import { shownHtml } from '../shownText.js';
 // Epic A4: "Bring in a codebook" opens a file picker; the file is read in
 // this browser like the interview file, and only the codes, definitions,
 // rules and matched example answers are kept.
-const BRING_IN = `<label class="btn small make fileBtn">Bring in a codebook
+const BRING_IN = `<label class="btn small make fileBtn">Import a codebook
     <input type="file" id="codebookFile" data-focus="bringInBook" accept=".xlsx,.xls,.ods,.csv" class="srOnly"></label>`;
 
 // Epic F1: "Share the codebook" opens a panel that says what the file
@@ -33,7 +33,7 @@ function sharePanel(ws) {
     ${tick}
     ${ownDecided ? `<p class="small">${plural(ownDecided, 'word or phrase', 'words or phrases')} you typed in yourself on the De-identify step cannot go in without the words themselves. Tell your partner which, so they can add them.</p>` : ''}
     <p class="small">Your partner opens the same interview file in their own browser and brings this file in on the Codebook step. A fingerprint of the interview file goes with it, so their app can check that you both have the same file.</p>
-    <div class="nav"><button class="btn small make" id="shareSave" data-focus="shareSave">Save the codebook file</button><button class="btn small" id="shareCancel" data-focus="shareCancel">Cancel</button></div>
+    <div class="nav"><button class="btn small make" id="shareSave" data-focus="shareSave">Export the codebook</button><button class="btn small" id="shareCancel" data-focus="shareCancel">Cancel</button></div>
   </div>`;
 }
 
@@ -45,7 +45,7 @@ function reportHtml(ws) {
   if (!r) return '';
   if (r.saved) return `<div class="notice" role="status"><span>Saved “${esc(r.saved)}” to your downloads. Give it to your partner, who brings it in on the Codebook step.</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
   if (r.error) return `<div class="notice" role="alert"><span>The codebook could not be read: ${esc(r.error)}</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
-  const parts = [`Brought in ${plural(r.codes, 'code')} from “${esc(r.fileName)}”${r.added ? `, ${r.added} of them new` : ''}.`];
+  const parts = [`Imported ${plural(r.codes, 'code')} from “${esc(r.fileName)}”${r.added ? `, ${r.added} of them new` : ''}.`];
   // An example is kept only when its words appear in exactly one answer.
   if (r.examplesFound) parts.push(`${plural(r.examplesFound, 'example')} matched to an answer in this file.`);
   if (r.examplesMissing) parts.push(`${plural(r.examplesMissing, 'example')} did not match exactly one answer in this file, so ${r.examplesMissing === 1 ? 'it was' : 'they were'} left out; you can choose one on the card.`);

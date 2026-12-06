@@ -107,7 +107,7 @@ const EXPORTS = [
       const { csv, texts } = answerTable(ws.project, { ...context, vectors });
       const draft = ws.project.report.draft ?? draftText(methodDraft(ws.project, context.draftFacts));
       const settings = settingsText({ draft: ws.project.deid.shown(draft, null), modelId: context.draftFacts.modelId, version: context.draftFacts.version, groupNames: context.groupNames, vectors: Boolean(vectors) });
-      texts.push({ text: ws.project.deid.shown(draft, null), where: 'method choices draft' });
+      texts.push({ text: ws.project.deid.shown(draft, null), where: 'methods section draft' });
       return {
         files: [{ name: datedName('answers').replace(/\.xlsx$/, '.csv'), bytes: encode(csv), type: 'text/csv;charset=utf-8' },
           { name: textName('answers-settings'), bytes: encode(settings), type: TEXT_TYPE }],

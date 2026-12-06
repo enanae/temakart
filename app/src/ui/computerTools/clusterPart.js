@@ -64,7 +64,7 @@ function earlierHtml(visit) {
     return `<li><span>${esc(settingsOfRun(r))}: ${plural(r.groups.length, 'cluster')}; ${agreement}.</span>
       <button class="btn small show" data-show-run="${visit.runs.indexOf(r)}" data-focus="run-${visit.runs.indexOf(r)}">Show this run</button></li>`;
   }).join('');
-  return `<h3>Earlier runs this visit</h3>
+  return `<h3>Earlier runs in this session</h3>
     <p class="small">Compare models, seeds and methods on the same items. An adjusted Rand index of 1 means the same clusters, 0 no more alike than chance.</p>
     <ul class="ctRuns">${rows}</ul>`;
 }

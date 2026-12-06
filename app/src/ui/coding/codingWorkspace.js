@@ -321,7 +321,7 @@ export class CodingWorkspace {
 
   goMostDifferent() {
     if (!this.hasMeaning) {
-      this.say('Next most different is ready when the computer has read the answers.');
+      this.say('Next most different is ready once the similar answers are ready.');
       return;
     }
     this.lastMove = 'different';
@@ -459,7 +459,7 @@ export class CodingWorkspace {
   async bringInDeid(shared, fileName) {
     const { secret } = await this.fingerprints();
     const result = await applySharedDeid(this.project.deid, shared, projectTexts(this.project, this.corpus.units), secret);
-    if (result.applied || result.kept) this.project.history.add(`De-identification: brought in ${result.applied} ${result.applied === 1 ? 'decision' : 'decisions'} from “${fileName}”${result.kept ? `; kept your own for ${result.kept}` : ''}`, { about: 'deidentify' });
+    if (result.applied || result.kept) this.project.history.add(`De-identification: imported ${result.applied} ${result.applied === 1 ? 'decision' : 'decisions'} from “${fileName}”${result.kept ? `; kept your own for ${result.kept}` : ''}`, { about: 'deidentify' });
     return result;
   }
 
@@ -480,7 +480,7 @@ export class CodingWorkspace {
     const name = datedName('codebook');
     saveFile(name, writeSheets(sheets));
     const { codes, memos } = this.shareSummary();
-    this.project.history.add(`Saved a codebook file for a second coder: ${codes} ${codes === 1 ? 'code' : 'codes'}, ${memos} ${memos === 1 ? 'memo' : 'memos'} on codes${withQuoting ? ', including memos that quote an answer' : ''}`);
+    this.project.history.add(`Exported a codebook file for a second coder: ${codes} ${codes === 1 ? 'code' : 'codes'}, ${memos} ${memos === 1 ? 'memo' : 'memos'} on codes${withQuoting ? ', including memos that quote an answer' : ''}`);
     this.bookPanel = null;
     this.bookReport = { saved: name };
     this.focusNext('reportClose');
@@ -501,7 +501,7 @@ export class CodingWorkspace {
     const answers = sheets[0].rows.length > 1 ? new Set(sheets[0].rows.slice(1).map(([id]) => id)).size : 0;
     const name = datedName(`coding-${this.project.coders.me || 'mine'}`.replace(/[^\p{L}\p{N}-]+/gu, '-'));
     saveFile(name, writeSheets(sheets));
-    this.project.history.add(`Saved my coding file for the second coder: ${answers} ${answers === 1 ? 'answer' : 'answers'} looked at`);
+    this.project.history.add(`Exported my coding file for the second coder: ${answers} ${answers === 1 ? 'answer' : 'answers'} looked at`);
     this.codersReport = { saved: name };
     this.focusNext('codersClose');
     this.changed();
@@ -546,7 +546,7 @@ export class CodingWorkspace {
       this.coderReason = '';
       this.coderNew = false;
       this.codersReport = null;
-      this.say(`Brought in ${fileName}: ${plural(both, 'answer')} coded by both, ${differ} coded differently.`);
+      this.say(`Imported ${fileName}: ${plural(both, 'answer')} coded by both, ${differ} coded differently.`);
       this.focusNext(differ ? 'settleMine' : 'partnerFile');
     } else this.focusNext('codersClose');
     this.changed();
