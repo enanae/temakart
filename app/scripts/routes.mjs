@@ -104,7 +104,10 @@ async function codeSome(page, device, run, waitForMeaning) {
     if (await page.locator('[data-whole-list]').count()) seen.add('show the other answers');
   }
   if (waitForMeaning) {
-    await page.waitForSelector('[data-give]', { timeout: MEANING_WAIT_MS }).catch(() => {});
+    // Most different is on once the similar answers are ready (list or not).
+    const ready = await page.waitForSelector('#mostDifferent:not([disabled])', { timeout: MEANING_WAIT_MS }).catch(() => null);
+    if (ready) seen.add('similar answers ready');
+    else run.problems.push(`similar answers were not ready within ${MEANING_WAIT_MS / 1000} s`);
   }
   const give = page.locator('[data-give]:not([disabled])').first();
   if (await give.count()) {

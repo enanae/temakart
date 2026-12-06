@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { groupCopies, ModelClient } from '../src/embed/modelClient.js';
+import { groupCopies, ModelClient, workerCount } from '../src/embed/modelClient.js';
+import { batchesOf, BATCH_SIZE } from '../src/embed/batches.js';
 
 test('repeated texts are grouped, so each is read once', () => {
   const { unique, copiesOf } = groupCopies(['a', 'b', 'a', 'c', 'b']);
@@ -8,14 +9,28 @@ test('repeated texts are grouped, so each is read once', () => {
   assert.deepEqual(copiesOf, [[0, 2], [1, 4], [3]]);
 });
 
+test('texts are read shortest first, a few at a time', () => {
+  const texts = ['ccccc', 'a', 'dddddd', 'bb', 'eeeeeee'];
+  assert.equal(BATCH_SIZE, 4);
+  assert.deepEqual(batchesOf(texts), [[1, 3, 0, 2], [4]]);
+});
+
+test('a second worker only on a computer with memory to spare', () => {
+  assert.equal(workerCount({ hardwareConcurrency: 8, deviceMemory: 8 }), 2);
+  assert.equal(workerCount({ hardwareConcurrency: 8, deviceMemory: 4 }), 1, 'Chrome on a 4 GB laptop');
+  assert.equal(workerCount({ hardwareConcurrency: 2, deviceMemory: 8 }), 1, 'two cores: the page needs one');
+  assert.equal(workerCount({ hardwareConcurrency: 6 }), 1, 'an iPhone: Safari does not tell its memory');
+  assert.equal(workerCount({ hardwareConcurrency: 10 }), 2, 'a Mac with Safari');
+});
+
 // Stands in for the model worker: "reads" a text as a vector holding its
-// length, two texts per batch, the way the real worker answers.
+// length, the way the real worker answers one batch.
 class FakeWorker {
-  static made = 0;
-  constructor() { FakeWorker.made++; this.seen = []; }
+  static made = [];
+  constructor() { FakeWorker.made.push(this); this.seen = []; }
   postMessage(message) {
     this.seen.push(message);
-    queueMicrotask(() => this.answer(message));
+    setTimeout(() => this.answer(message), 0);
   }
   answer(message) {
     if (message.type === 'load') {
@@ -25,40 +40,86 @@ class FakeWorker {
       this.onmessage({ data: { type: 'ready' } });
       return;
     }
-    for (let start = 0; start < message.texts.length; start += 2) {
-      const indexes = [start, start + 1].filter((i) => i < message.texts.length);
-      this.onmessage({ data: { type: 'batch', indexes, vectors: indexes.map((i) => Float32Array.of(message.texts[i].length)) } });
-    }
-    this.onmessage({ data: { type: 'finished' } });
+    this.onmessage({ data: { type: 'vectors', vectors: message.texts.map((t) => Float32Array.of(t.length)) } });
   }
   terminate() {}
 }
 
 globalThis.document = { baseURI: 'http://localhost/' };
 globalThis.Worker = FakeWorker;
+const computer = (navigator) => Object.defineProperty(globalThis, 'navigator', { value: navigator, configurable: true });
+const embedded = (worker) => worker.seen.filter((m) => m.type === 'embed').flatMap((m) => m.texts);
+const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 test('the client loads the model once and returns vectors in the original order', async () => {
+  computer({ hardwareConcurrency: 2 });
+  FakeWorker.made = [];
   const reports = [];
   const client = new ModelClient({ addReport: (counts) => reports.push(counts) });
   const steps = [];
   await client.load((received, total) => steps.push(`${received}/${total}`), () => steps.push('starting'));
   await client.load();
   assert.deepEqual(steps, ['5/5', 'starting']);
-  assert.equal(FakeWorker.made, 1);
+  assert.equal(FakeWorker.made.length, 1);
   assert.equal(reports.length, 1, 'the worker\'s network counts reach the page');
 
   const progress = [];
   const vectors = await client.read(['aa', 'b', 'aa', 'cccc'], (done, total) => progress.push(`${done}/${total}`));
   assert.deepEqual(vectors.map((v) => v[0]), [2, 1, 2, 4]);
-  assert.deepEqual(client.worker.seen.at(-1).texts, ['aa', 'b', 'cccc'], 'the repeated text is sent once');
-  assert.deepEqual(progress, ['3/4', '4/4']);
+  assert.deepEqual(embedded(FakeWorker.made[0]), ['b', 'aa', 'cccc'], 'the repeated text is sent once, shortest first');
+  assert.deepEqual(progress, ['4/4']);
+});
+
+test('with memory to spare, two workers share the batches and give the same vectors', async () => {
+  computer({ hardwareConcurrency: 8, deviceMemory: 8 });
+  FakeWorker.made = [];
+  const client = new ModelClient({ addReport() {} });
+  await client.load();
+  await settle(); // the second worker starts after the first
+  assert.equal(FakeWorker.made.length, 2);
+  const texts = Array.from({ length: 20 }, (_, i) => 'x'.repeat(i + 1));
+  const vectors = await client.read(texts);
+  assert.deepEqual(vectors.map((v) => v[0]), texts.map((t) => t.length));
+  const [first, second] = FakeWorker.made.map(embedded);
+  assert.ok(first.length && second.length, 'both workers read');
+  assert.equal(first.length + second.length, 20, 'each text once');
+});
+
+test('a newer read stops the one before', async () => {
+  computer({ hardwareConcurrency: 2 });
+  const client = new ModelClient({ addReport() {} });
+  await client.load();
+  const old = client.read(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']);
+  const next = client.read(['zz']);
+  await assert.rejects(old, { name: 'Error', message: 'stopped for a newer file' });
+  assert.deepEqual((await next).map((v) => v[0]), [2]);
 });
 
 test('a failure inside the worker reaches the caller as an error', async () => {
-  const client = new ModelClient({ addReport() {} });
-  const worker = client.ensureWorker();
-  worker.answer = () => worker.onmessage({ data: { type: 'failed', message: 'no memory' } });
-  await assert.rejects(client.load(), /no memory/);
+  computer({ hardwareConcurrency: 2 });
+  const answer = FakeWorker.prototype.answer;
+  FakeWorker.prototype.answer = function fail() { this.onmessage({ data: { type: 'failed', message: 'no memory' } }); };
+  try {
+    await assert.rejects(new ModelClient({ addReport() {} }).load(), /no memory/);
+  } finally {
+    FakeWorker.prototype.answer = answer;
+  }
+});
+
+test('a worker that fails to start gets one fresh try', async () => {
+  computer({ hardwareConcurrency: 2 });
+  FakeWorker.made = [];
+  const answer = FakeWorker.prototype.answer;
+  FakeWorker.prototype.answer = function crash(message) {
+    if (FakeWorker.made.length === 1) this.onerror({ preventDefault() {}, message: '' });
+    else answer.call(this, message);
+  };
+  try {
+    await new ModelClient({ addReport() {} }).load();
+    assert.equal(FakeWorker.made.length, 2, 'a second worker was started');
+  } finally {
+    FakeWorker.prototype.answer = answer;
+  }
 });
 
 test('progress calls reach every listener that has the method, including late ones', async () => {
@@ -76,13 +137,4 @@ test('time left follows the share of work done', async () => {
   const { timeLeft } = await import('../src/ui/meaningStatus.js');
   assert.equal(timeLeft(0, 0.25, 10000), 30, 'a quarter done in 10 s leaves 30 s');
   assert.equal(timeLeft(0, 0, 10000), null, 'no estimate before any work is done');
-});
-
-test('a worker that fails to start gets one fresh try', async () => {
-  const client = new ModelClient({ addReport() {} });
-  const first = client.ensureWorker();
-  first.answer = () => first.onerror({ preventDefault() {}, message: '' });
-  const before = FakeWorker.made;
-  await client.load();
-  assert.equal(FakeWorker.made, before + 1, 'a second worker was started');
 });

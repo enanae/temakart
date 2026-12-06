@@ -10,6 +10,7 @@
 import { $, $$, esc, formatBytes } from '../dom.js';
 import { keptModel } from '../../embed/modelStore.js';
 import { chosenModel, modelById } from '../../embed/modelChoice.js';
+import { workerCount, ENOUGH_GB } from '../../embed/modelClient.js';
 import { COMPUTER_UNITS, setUnit, setSeed, cleanSeed } from '../../core/computerTools.js';
 
 // navigator.deviceMemory is rounded down (0.25 to 8) and only Chromium
@@ -22,6 +23,14 @@ export function fitFor(model, memory = reportedMemory()) {
   if (memory === null) return { allowed: true, note: `This browser does not say how much memory this computer has. Choose this model only on a computer with ${model.needsGb} GB of memory or more.` };
   if (memory < model.needsGb) return { allowed: false, note: `Not offered on this computer: the browser reports ${memory} GB of memory, and this model needs a computer with ${model.needsGb} GB or more.` };
   return { allowed: true, note: `Fits this computer: the browser reports ${memory} GB of memory or more.` };
+}
+
+// How the model reads on this computer: with one processor core, or two
+// when there is memory to spare (embed/modelClient.js).
+export function coresLine(count = workerCount()) {
+  return count > 1
+    ? `On this computer the model reads with two processor cores at once, about twice as fast as with one; the second copy of the model uses 0.35 to 0.6 GB more memory.`
+    : `On this computer the model reads with one processor core. With ${ENOUGH_GB} GB of memory or more it would read with two, about twice as fast.`;
 }
 
 const bytesOf = (manifest) => [...Object.values(manifest.files), manifest.runtime].reduce((sum, e) => sum + e.bytes, 0);
@@ -76,6 +85,7 @@ export function modelPartHtml({ project, inUse }) {
   const read = model ? `This file was last read with <span class="mono">${esc(model.id)}</span>, version ${esc(model.version)}.` : 'The file has not been read by a model yet.';
   return `<h2 id="ctModelTitle">Embedding model</h2>
     <p class="small">The embedding model turns each paragraph into a list of numbers (an embedding), so that paragraphs with similar meaning get similar numbers. Similar answers, the map of all answers and clustering all use it. ${read}</p>
+    <p class="small">${esc(coresLine())}</p>
     <fieldset class="ctField ctModels" id="ctModels"><legend class="srOnly">Embedding model</legend><p class="small">Finding the models…</p></fieldset>
     <div class="nav"><button class="btn go" id="ctModelRun" data-focus="ctModelRun" disabled>Use this model</button>
       <span class="small" id="ctModelHelp">${inUse ? '' : 'Wait until the file has been read.'}</span></div>
