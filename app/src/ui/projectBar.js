@@ -120,13 +120,8 @@ function mountMemos(box, { project, target, onChange, leave = () => {}, heading 
   return show;
 }
 
-// The Memos step: the same list as the panel, as the step's own screen, so
-// writing theoretical memos has a place of its own (round 5, S3a).
-export function renderMemosStep(body, { project, memoTarget = null, onChange }) {
-  const target = memoTarget ?? ((about) => plainTarget(project, about));
-  body.innerHTML = '<div class="memoStep" id="memoStep"></div>';
-  mountMemos($('#memoStep', body), { project, target, onChange, heading: false, startWriting: true })();
-}
+// The Memos step has its own screen (ui/memosStep.js, round 1 design).
+export { renderMemosStep } from './memosStep.js';
 
 // memoTarget(about) -> { label, open }: optional, see plainTarget.
 // onChange(): the project changed (a memo, the method note), so the

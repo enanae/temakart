@@ -11,6 +11,7 @@ import { plural } from './plural.js';
 import { groupStudents } from '../core/groups.js';
 import { agreementOf } from '../core/coders.js';
 import { sameName } from '../core/names.js';
+import { subjectsOf } from '../core/memos.js';
 
 const day = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 const NO_CODE_SHOWN = 10;
@@ -27,7 +28,10 @@ function separatesHtml(ws) {
 }
 
 function memoAbout(ws, memo) {
-  const { kind, ref } = memo.about;
+  return subjectsOf(memo).map((one) => oneAbout(ws, one)).join(' and ');
+}
+
+function oneAbout(ws, { kind, ref }) {
   const own = (text) => esc(ws.project.deid.shown(text, null));
   if (kind === 'code') return `the code “${own(ref)}”`;
   if (kind === 'category') return `“${own(ws.project.categories.byId(ref)?.name ?? 'a category since removed')}”`;

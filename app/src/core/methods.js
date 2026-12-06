@@ -18,7 +18,7 @@ export const TOOLS = Object.freeze([
   { id: 'growTheme', note: 'The computer suggests answers for a theme; you say yes or no.', name: 'Grow a theme', built: true },
   { id: 'focusedCoding', note: 'Choose the most significant or frequent initial codes as focused codes, group others under them, then code the remaining answers with only those.', name: 'Focused coding', built: true },
   { id: 'codeCards', note: 'A definition, an example and a coding rule for each code.', name: 'Codebook', built: true },
-  { id: 'memos', note: 'Dated notes on codes, categories, answers and the project.', name: 'Memos', built: true },
+  { id: 'memos', note: 'Dated notes on codes, categories, answers and the project, and on how they relate.', name: 'Memos', built: true },
   // Epic C5: the corpus tools. They have no step of their own unless the
   // method names one: their views sit in Compare groups and the
   // concordance in the bar over a selected word.

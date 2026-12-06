@@ -558,8 +558,9 @@ export class Project {
     return quote;
   }
 
-  writeMemo(about, text, label) {
-    const memo = this.memos.add(about, text);
+  // label: what the memo is about, in words. also: more things it is about.
+  writeMemo(about, text, label, also = []) {
+    const memo = this.memos.add(about, text, Date.now(), also);
     this.history.add(about.kind === 'project' ? 'Wrote a memo on the project' : `Wrote a memo on ${label}`);
     return memo;
   }
