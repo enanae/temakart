@@ -434,8 +434,9 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .code.chosen .count{color:var(--ink)}
 .moveLine{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .code .count{color:var(--soft);font-variant-numeric:tabular-nums}
-.moveTo{font:13px "Figtree",system-ui,sans-serif;min-height:30px;max-width:9em;border:1px solid var(--line);border-radius:8px;padding:0 4px;background:var(--paper)}
+.moveTo{font:14px "Figtree",system-ui,sans-serif;min-height:40px;max-width:9em;border:1px solid var(--line);border-radius:8px;padding:0 4px;background:var(--paper)}
 .moveTo:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+@media (pointer:coarse){.moveTo{min-height:44px}}
 .space{border:1px solid var(--line);border-radius:var(--r);overflow-x:auto;margin-bottom:16px}
 .space svg{display:block;width:100%;min-width:620px;height:auto}
 .mapLines{stroke:var(--ink);stroke-width:1.5}
@@ -884,7 +885,9 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .focusRow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
 .focusRow.chosen{border-color:var(--ink)}
 .focusRow .focusName{flex:1 1 220px}
-.groupLabel{display:flex;gap:6px;align-items:center}
+.focusRow .toggle{flex:none}
+.groupLabel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.groupLabel select{max-width:100%}
 .groupLabel select{min-height:44px}
 .recodeCard{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .recodeCard p{margin:0}
@@ -942,7 +945,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .cat .levelName{font-weight:600;text-transform:none;margin-bottom:-4px}
 .cat .groupLabel select{max-width:100%}
 .reportSub{margin-left:calc(var(--depth) * 20px);border-left:3px solid var(--line);padding-left:12px}
-.groupLabel>span{white-space:nowrap}
+.groupLabel>span{white-space:nowrap;flex:none}
 .cat .groupLabel{flex-wrap:wrap}
 /* Reviewing themes (design round 5) */
 .reviewList{margin:0;padding-left:20px;display:grid;gap:12px}

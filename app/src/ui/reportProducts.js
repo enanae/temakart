@@ -59,8 +59,9 @@ function countsHtml(ws, context) {
   const read = new Set(context.answers.filter((a) => project.readAnswers.has(a.id)).map((a) => a.personId));
   const people = [...new Map(context.answers.map((a) => [a.personId, a])).values()];
   const groups = groupStudents(people.map((a) => ({ id: a.personId, groups: a.background ?? {} })), context.groupNames);
+  // A category counts the codes in the categories under it too, as on the board.
   const hasCategory = (category) => new Set(context.answers.filter((a) => project.codes.codesOf(a.id)
-    .some((code) => category.codes.some((c) => sameName(c, code)))).map((a) => a.personId));
+    .some((code) => project.categories.allCodes(category).some((c) => sameName(c, code)))).map((a) => a.personId));
   const head = groups.map((g) => `<th scope="col">${esc(g.label)}</th>`).join('');
   const rows = project.categories.categories.map((category) => {
     const withIt = hasCategory(category);
