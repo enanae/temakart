@@ -4,6 +4,8 @@
 //   node scripts/build.mjs        build once
 //   node scripts/build.mjs --dev  build, watch src/, serve on http://localhost:8000
 //                                 and reload the page when a file changes
+//   node scripts/build.mjs --offline  build the offline copy (no check for
+//                                 newer versions); scripts/offline-bundle.sh zips it
 //
 // Large files (the model, its tokenizer and the WebAssembly runtime) are cut
 // into parts of at most PART_BYTES, because some hosts limit file size.
@@ -44,6 +46,7 @@ const TABLE_FILE = path.join(APP, '../test-data/cross-tab/cross-tab-test.xlsx');
 const TABLE_OUT = 'test-data/survey-table.xlsx';
 const PART_BYTES = 14 * 1024 * 1024;
 const DEV = process.argv.includes('--dev');
+const OFFLINE = process.argv.includes('--offline');
 const PORT = 8000;
 
 // Which build this is: the commit and the day it was built. The app shows it
@@ -52,9 +55,28 @@ function buildVersion() {
   if (DEV) return { id: 'dev', date: '' };
   let commit = process.env.GITHUB_SHA ?? '';
   try { commit ||= execSync('git rev-parse HEAD', { cwd: APP }).toString().trim(); } catch { /* not a git checkout */ }
-  return { id: commit.slice(0, 7) || 'local', date: new Date().toISOString().slice(0, 10) };
+  const version = { id: commit.slice(0, 7) || 'local', date: new Date().toISOString().slice(0, 10) };
+  return OFFLINE ? { ...version, offline: true } : version;
 }
 const VERSION = buildVersion();
+
+// The browser blocks every connection, image, form and frame to another
+// website, so even a fault in the app or a library could not send text
+// out. Workers and the model runtime need blob: and WebAssembly; the page's
+// inline script and style attributes need 'unsafe-inline'.
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self' data: blob:",
+  "worker-src 'self' blob:",
+  "frame-src 'none'",
+  "object-src 'none'",
+  "form-action 'none'",
+  "base-uri 'self'",
+].join('; ');
 
 const LIVE_RELOAD = '<script>new EventSource("/esbuild").addEventListener("change", () => location.reload());</script>';
 
@@ -136,10 +158,12 @@ function buildStatic() {
   copy(path.join(APP, 'public/manifest.webmanifest'), path.join(DIST, 'manifest.webmanifest'));
   // Safari's tabs read a classic .ico file more reliably than PNG or SVG icons.
   copy(path.join(APP, 'public/favicon.ico'), path.join(DIST, 'favicon.ico'));
+  // Where the data goes, for students, supervisors and data protection officers.
+  copy(path.join(APP, 'public/data-flow.html'), path.join(DIST, 'data-flow.html'));
   const page = fs.readFileSync(path.join(APP, 'public/index.html'), 'utf8');
   // page.html is the bare page for hosts that add their own document frame.
   fs.writeFileSync(path.join(DIST, 'page.html'), page);
-  const head = '<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n';
+  const head = `<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n`;
   fs.writeFileSync(path.join(DIST, 'index.html'), head + page + (DEV ? LIVE_RELOAD : ''));
 }
 

@@ -1,0 +1,44 @@
+# Builds the offline copy of temakart and publishes it as a release:
+# one zip with the app, its embedding models, a small Python server that
+# listens on this computer only, start files, a README and SHA-256
+# checksums. For secure environments with no internet (TSD, Educloud) and
+# university-managed laptops. Holds only the app, the models and the
+# made-up test interviews; real interview files never reach GitHub.
+# Run it by hand from the Actions tab after a release-worthy merge.
+name: Offline copy release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run fetch-model
+      - run: npm run build -- --offline
+      - id: pack
+        run: echo "zip=$(scripts/offline-bundle.sh)" >> "$GITHUB_OUTPUT"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ID="$(node -p "require('./dist/version.json').id")"
+          ZIP="${{ steps.pack.outputs.zip }}"
+          gh release create "offline-$ID" "$ZIP" "$ZIP.sha256" \
+            --target "$GITHUB_SHA" \
+            --title "Offline copy $ID" \
+            --notes "temakart $ID as one zip for computers with no internet, such as TSD or Educloud Research. Unpack it, then run start-windows.bat, start-mac-linux.sh or python3 serve.py (Python 3 needed). Read README.txt and app/data-flow.html. SHA-256 of the zip: $(cut -d' ' -f1 "$ZIP.sha256"). Not yet tried inside TSD or Educloud."

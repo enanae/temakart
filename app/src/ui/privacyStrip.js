@@ -2,6 +2,12 @@
 // measured live by NetworkWatch. On a phone it shrinks to one line, and the
 // rest opens with the details button.
 import { $, $$, LOCK_ICON, formatBytes } from './dom.js';
+import { OFFLINE } from './version.js';
+
+// What the page itself asks for after loading, exactly as it does.
+const VERSION_CHECK = OFFLINE
+  ? 'This offline copy never checks for a newer version; it only fetches its own files, from this computer.'
+  : 'Every half hour, and when you come back to the tab, the page asks its own website whether a newer version is live; nothing is sent with that question.';
 
 const LABELS = {
   wide: ['How is this measured?', 'Hide how this is measured'],
@@ -15,7 +21,8 @@ export function mountPrivacyStrip(container, watch) {
     <button class="btn small show" id="howMeasured" aria-expanded="false" aria-controls="howText"><span class="wideOnly">${LABELS.wide[0]}</span><span class="narrowOnly">${LABELS.narrow[0]}</span></button>
     <div class="how" id="howText" hidden>
       <p class="narrowOnly">Runs on your computer. Other websites contacted: <b class="otherSites">0</b>.</p>
-      <p>The page counts every upload it makes and every file it asks for from a website other than its own. The embedding model and all other files come from the same place as the app. Your file is read in memory and is never uploaded. Every half hour, and when you come back to the tab, the page asks its own website whether a newer version is live; nothing is sent with that question.</p>
+      <p>The page counts every upload it makes and every file it asks for from a website other than its own. The embedding model and all other files come from the same place as the app. Your file is read in memory and is never uploaded. ${VERSION_CHECK} The browser is also told to block any connection to another website.</p>
+      <p><a href="data-flow.html" target="_blank" rel="noopener">Where your data goes</a>: what is kept where, how to delete it, and where red data may be analysed. For supervisors and data protection officers.</p>
     </div>`;
   watch.onChange(({ bytesSent, otherSiteRequests }) => {
     $('#sentBytes', container).textContent = formatBytes(bytesSent);
