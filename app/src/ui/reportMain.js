@@ -20,13 +20,14 @@ export function matrixHtml(ws, context) {
   }
   const at = Math.min(ws.reportSheet ?? 0, tables.length - 1);
   const table = tables[at];
-  const sheets = tables.length > 1 ? `<div class="seg sheetSwitch" role="group" aria-label="Sheet">${tables.map((t, i) => `<button class="${i === at ? 'on' : ''}" data-sheet="${i}" data-focus="sheet-${i}" aria-pressed="${i === at}">${esc(t.name)}</button>`).join('')}</div>` : '';
+  const sheets = tables.length > 1 ? `<div class="seg sheetSwitch" role="group" data-arrows aria-label="Sheet">${tables.map((t, i) => `<button class="${i === at ? 'on' : ''}" data-sheet="${i}" data-focus="sheet-${i}" aria-pressed="${i === at}">${esc(t.name)}</button>`).join('')}</div>` : '';
   const head = ['<span class="srOnly">Student</span>', ...context.groupNames.map(esc), ...table.codes.map(esc)].map((h) => `<th scope="col">${h}</th>`).join('');
   const rows = table.rows.map((r) => `<tr><th scope="row">${esc(r.student)}</th>${r.groups.map((g) => `<td>${esc(g)}</td>`).join('')}${r.cells.map((c) => (c === CELL.NOT_CHARTED ? `<td class="small notCharted">${esc(c)}</td>` : `<td>${esc(c) || '<span class="srOnly">not indexed</span>'}</td>`)).join('')}</tr>`).join('');
   const charted = table.rows.reduce((n, r) => n + r.cells.filter((c) => c && c !== CELL.NOT_CHARTED).length, 0);
   const cells = table.rows.reduce((n, r) => n + r.cells.filter(Boolean).length, 0);
   return `<section class="reportCat matrixReport" aria-labelledby="matrixTitle"><h4 id="matrixTitle">Framework matrix</h4>
-    <p class="small">One sheet per theme, one row per student with a code of the theme, one column per code. An empty cell: the student’s answers have no such code. “No summary yet”: they have it, but it is not charted. ${charted} of ${plural(cells, 'coded cell')} on this sheet have a summary.</p>
+    <p data-help="Framework matrix">One sheet per theme, one row per student with a code of the theme, one column per code. An empty cell: the student’s answers have no such code. “No summary yet”: they have it, but it is not charted.</p>
+    <p class="small">${charted} of ${plural(cells, 'coded cell')} on this sheet have a summary.</p>
     ${sheets}
     <div class="satTable matrixTable"><table><caption class="small">${esc(table.name)}: ${plural(table.rows.length, 'student')}</caption>
     <thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div></section>`;

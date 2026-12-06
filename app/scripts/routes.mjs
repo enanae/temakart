@@ -24,6 +24,7 @@
 //   SHOTS=folder              (a screenshot of every screen it counts)
 //   LIMITS=warn|fail          (screens over their limits: warn, the default,
 //                              or fail the check)
+//   WORD_BUDGET=75            (words in sentences on a step's first screen)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -42,6 +43,9 @@ const SHOTS = process.env.SHOTS;
 const LIMITS_FAIL = process.env.LIMITS === 'fail';
 const MEANING_WAIT_MS = 240000;
 const MAX_STEPS = 20;
+// Design round 23: a step's first screen holds what you act on; explanations
+// are under Help. More words than this in sentences fails the check.
+const WORD_BUDGET = Number(process.env.WORD_BUDGET ?? 75); // worst step on 6 Dec after the cut: 73
 // The short-answer list draws this many rows around the open answer (PR 157).
 const MOST_LIST_ROWS = 8 * 2 + 1 + 2;
 
@@ -121,6 +125,31 @@ async function stepState(page) {
     name: document.querySelector('#stepName')?.textContent.trim() ?? '',
     of: document.querySelector('#stepOf')?.textContent.trim() ?? '',
     textLength: (document.querySelector('#screen')?.innerText ?? '').length,
+    // Design round 23: words in sentences on the first screen, outside
+    // buttons, labels, headings and the answers themselves.
+    sentenceWords: (() => {
+      const CONTROL = 'button,label,select,option,input,textarea,summary,h1,h2,h3,h4,h5,h6,th,legend,a,caption,kbd,.routeStep,.helpPanel';
+      const DATA = '.quote,.answer,.famAnswer,.bookAnswer,.deidText,.deidContext,.deidWords,.rowText,.walkAnswer,.pickAnswer,.reportQuote,.list,.cards,.answerList,.kwicLines,table,svg,canvas,[contenteditable]';
+      const walker = document.createTreeWalker(document.querySelector('#screen') ?? document.body, NodeFilter.SHOW_TEXT);
+      const NORWEGIAN = new Set('og jeg det som ikke på med til har var kan meg vi de av om å fra sammen også når eller seg blir litt mye fikk andre hvordan mellom fordi bare'.split(' '));
+      let words = 0;
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const el = n.parentElement;
+        if (!el || el.closest(`${CONTROL},${DATA},.srOnly,[hidden],[aria-hidden=true]`)) continue;
+        // Chromium gives text in a closed fold a box; it is not on screen.
+        if (el.closest('details:not([open]) > :not(summary)') || el.checkVisibility?.() === false) continue;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        const box = [...range.getClientRects()].find((r) => r.width > 0 && r.height > 0);
+        if (!box || box.top >= innerHeight || box.bottom <= 0) continue;
+        const list = n.textContent.split(/\s+/).filter((w) => /[\p{L}]/u.test(w));
+        // Answer text in Norwegian is data, wherever it is drawn.
+        const norwegian = list.filter((w) => NORWEGIAN.has(w.toLowerCase().replace(/[^\p{L}]/gu, ''))).length;
+        if (/[æøåÆØÅ]/.test(n.textContent) || norwegian >= 2) continue;
+        words += list.length;
+      }
+      return words;
+    })(),
     // A phone widens its page to fit wide content, so compare with the screen.
     tooWide: document.documentElement.scrollWidth > Math.min(innerWidth, screen.width) + 1,
     // What sticks out: the innermost element whose content is wider than it.
@@ -220,6 +249,7 @@ async function walkRoute(page, device, run, waitForMeaning) {
     run.steps.push(state.name);
     if (!state.name) run.problems.push(`step ${i + 1} has no name`);
     if (state.textLength < 40) run.problems.push(`“${state.name}” looks empty`);
+    if (state.sentenceWords > WORD_BUDGET) run.problems.push(`“${state.name}” has ${state.sentenceWords} words in sentences on its first screen (at most ${WORD_BUDGET}; design round 23: explanations go under Help)`);
     if (state.tooWide) run.problems.push(`“${state.name}” is wider than the screen (${state.widest || 'unknown element'})`);
     await measure(page, run, `Step: ${state.name}`);
     if (!coded && await page.locator('#codeField').count()) {
@@ -248,7 +278,8 @@ async function overviewAndMemos(page, run) {
   if (!listed) run.problems.push('the Project overview lists no steps');
   else run.seen.add('steps on the Project overview');
   await measure(page, run, 'Project overview');
-  await press(page, run, 'Project');
+  // On a phone the Project buttons are a list on the overview (iPhone review): no Project button there.
+  if (!(await onScreen(page, 'Method').count())) await press(page, run, 'Project');
   await press(page, run, 'Method');
   await sleep(600);
   await measure(page, run, 'Method panel');

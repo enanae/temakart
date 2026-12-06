@@ -27,7 +27,7 @@ const day = (time) => new Date(time).toLocaleDateString('en-GB', { day: 'numeric
 function switcher(ws) {
   const options = ws.hidden.map((name) => [name, [name]]);
   if (ws.hidden.length > 1) options.push(['Both', ws.hidden]);
-  return `<div class="seg" role="group" aria-label="Compare by">${options.map(([label, by]) => {
+  return `<div class="seg" role="group" data-arrows aria-label="Compare by">${options.map(([label, by]) => {
     const on = by.join('\n') === ws.compareBy.join('\n');
     return `<button class="${on ? 'on' : ''}" data-by="${esc(by.join('\n'))}" data-focus="by-${esc(label)}" aria-pressed="${on}">${esc(label)}</button>`;
   }).join('')}</div>`;
@@ -81,13 +81,15 @@ function sizesNote(ws, groups, seen) {
   const sizes = groups.map((g) => g.students.length);
   const reads = groups.map((g) => g.students.filter((id) => seen.has(id)).length);
   const parts = [];
+  const warn = [];
   if (sizes.length > 1) parts.push(`${plural(groups.length, 'group')}, from ${Math.min(...sizes)} to ${Math.max(...sizes)} students.`);
   parts.push('Each count is out of the students you have read in that group.');
-  if (allFew(groups, seen)) parts.push(`<span class="few">Every group has under ${SMALL_GROUP} students read, so each count says little on its own.</span>`);
-  else if (reads.some((n) => n > 0 && n < SMALL_GROUP)) parts.push(`<span class="few">Groups with under ${SMALL_GROUP} students read are marked; a count there says little on its own.</span>`);
+  if (allFew(groups, seen)) warn.push(`<span class="few">Every group has under ${SMALL_GROUP} students read, so each count says little on its own.</span>`);
+  else if (reads.some((n) => n > 0 && n < SMALL_GROUP)) warn.push(`<span class="few">Groups with under ${SMALL_GROUP} students read are marked; a count there says little on its own.</span>`);
   if (reads.some((n) => n === 0)) parts.push('“Not read yet” means you have read nobody in that group.');
   parts.push(`Empty cells are dashed: nobody you have read in that group ${rowWord(ws) === 'code' ? 'has that code' : 'is in that category'}.`);
-  return `<p class="small stripKey">${STRIP_KEY}</p><p class="small">${parts.join(' ')}</p>`;
+  // Design round 23: the key and any warning stay; the rest is under Help.
+  return `<p class="small stripKey">${STRIP_KEY}</p>${warn.length ? `<p class="small">${warn.join(' ')}</p>` : ''}<p data-help="Compare groups">${parts.join(' ')} A short strip is a small group.</p>`;
 }
 
 function answerLine(ws, i) {
@@ -120,7 +122,7 @@ function viewSwitch(ws) {
   const view = viewOf(ws);
   // The Map view (one map per group, G3) was dropped after round 5 (G5).
   const views = VIEWS.filter(([, , tool]) => !tool || corpusToolOn(ws.project, tool));
-  return `<div class="seg cmpView" role="group" aria-label="Show">${views.map(([id, label]) => `<button class="${view === id ? 'on' : ''}" data-view="${id}" data-focus="view-${id}" aria-pressed="${view === id}">${label}</button>`).join('')}</div>`;
+  return `<div class="seg cmpView" role="group" data-arrows aria-label="Show">${views.map(([id, label]) => `<button class="${view === id ? 'on' : ''}" data-view="${id}" data-focus="view-${id}" aria-pressed="${view === id}">${label}</button>`).join('')}</div>`;
 }
 
 function wireViews(body, ws) {
@@ -168,7 +170,7 @@ export function renderCompareTab(body, ws) {
   body.innerHTML = `${intro}
     <div class="cmpTop">${viewSwitch(ws)}</div>
     <div class="cmpTop">
-      <div><h2>Your ${rowWord(ws) === 'code' ? 'codes' : 'categories'} by group</h2><span class="small">Students, out of those you have read in each group. Choose a cell to read those answers.</span></div>
+      <div><h2>Your ${rowWord(ws) === 'code' ? 'codes' : 'categories'} by group</h2><span class="small">Students out of those read in each group</span></div>
       ${switcher(ws)}
     </div>
     <div class="cmpBody${groups.length > WIDE_FROM ? ' wide' : ''}">

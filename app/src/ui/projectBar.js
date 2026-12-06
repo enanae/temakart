@@ -63,7 +63,7 @@ function historyHtml(project) {
   const entries = project.history.newestFirst();
   const items = entries.map((e) => `<li><span class="small">${when(e.at)}</span> ${esc(e.text)}${e.note ? `<span class="why">Why: ${esc(e.note)}</span>` : ''}${e.flag ? `<span class="why">Note: ${esc(e.flag)}</span>` : ''}</li>`).join('');
   return `<h2 tabindex="-1">Audit trail</h2>
-    <p class="small">Every decision in this project, newest first. Kept in this browser with your codes; nothing in it is sent anywhere.</p>
+    <p class="small">Newest first. Kept in this browser; nothing in it is sent anywhere.</p>
     ${entries.length ? `<ul>${items}</ul>` : '<p class="small">Nothing yet.</p>'}`;
 }
 
@@ -94,9 +94,6 @@ export function wireProjectBar(container, { project, method, onChange = () => {}
       choose: method.choose,
       switchTool: (id, on) => method.switchTool(id, on, `switch-${id}`),
       addSteps: (methodId, kindId) => { adding = false; method.addSteps(methodId, kindId, 'addSteps'); },
-      // The panel closes first, so its Escape does not wait behind the
-      // Computer tools screen (walk of 5 Dec, T2).
-      computerTools: () => { close(); method.computerTools(); },
     }, {
       toggleAdding: () => { adding = !adding; showMethod(adding ? 'addMethod' : 'addSteps'); },
     });

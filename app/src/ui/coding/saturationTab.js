@@ -22,7 +22,7 @@ const PAD = { left: 34, right: 8, top: 18, bottom: 34 };
 const range = (s) => `${s.from}–${s.to}`;
 
 function sizeSwitch(step) {
-  return `<div class="seg" role="group" aria-label="Answers per bar">${STEP_SIZES.map((n) => `<button class="${n === step ? 'on' : ''}" data-size="${n}" data-focus="size-${n}" aria-pressed="${n === step}">${n}</button>`).join('')}</div>`;
+  return `<div class="seg" role="group" data-arrows aria-label="Answers per bar">${STEP_SIZES.map((n) => `<button class="${n === step ? 'on' : ''}" data-size="${n}" data-focus="size-${n}" aria-pressed="${n === step}">${n}</button>`).join('')}</div>`;
 }
 
 // Bars, one per step, with the count over each. Drawn in a fixed
@@ -185,12 +185,13 @@ function rowsSection(ws, answers) {
   const judged = rows.filter((r) => r.id && ws.project.saturated[r.id]).length;
   const heading = gt
     ? `<h2 id="satRowsTitle">Theoretical saturation: your ${esc(called)}</h2>
-      <p class="small">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows when each last changed and how many memos you wrote on it, and marking one saturated asks you to write why. ${judged} of ${plural(rows.filter((r) => r.id).length, groupWords(ws.project.method).one, groupWords(ws.project.method).many)} judged saturated.</p>`
+      <p data-help="Theoretical saturation">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows when each last changed and how many memos you wrote on it, and marking one saturated asks you to write why.</p>
+      <p class="small">${judged} of ${plural(rows.filter((r) => r.id).length, groupWords(ws.project.method).one, groupWords(ws.project.method).many)} judged saturated.</p>`
     : `<h3 id="satRowsTitle">${esc(title)}: when each last changed</h3>
       <p class="small">For theoretical saturation: whether your ${esc(called)} still gain codes or change meaning.</p>`;
   return `<section class="satRows" aria-labelledby="satRowsTitle">
     ${heading}
-    <p class="small">A row changes when one of its codes is used for the first time, or when a codebook entry gets a new definition or rule. Moving a code from one to another has no time kept, so it is not shown here. Press a name to see its changes.</p>
+    <p data-help="When each last changed">A row changes when one of its codes is used for the first time, or when a codebook entry gets a new definition or rule. Moving a code from one to another has no time kept, so it is not shown here. Press a name to see its changes.</p>
     <div class="satTable"><table>
       <caption class="srOnly">${esc(title)}, with the answer at which each last changed, counted in the order the answers were first coded</caption>
       <tr><th scope="col">${esc(title)}</th><th scope="col">Codes</th><th scope="col">Last new code, at answer</th><th scope="col">Last codebook change, at answer</th><th scope="col">Answers coded since</th>${gt ? '<th scope="col">Memos</th><th scope="col">Your judgement</th>' : ''}</tr>
@@ -264,7 +265,7 @@ export function renderSaturationTab(body, ws) {
   // Grounded theory leads with the categories; the curve is code
   // saturation, evidence beside them (design round 5).
   const gt = isGT(ws);
-  const head = `<h${gt ? 3 : 2}>${gt ? 'Code saturation: n' : 'N'}ew codes per ${step} answers coded</h${gt ? 3 : 2}><p class="small" id="satCaption">${CAPTION} Press a bar to see the answers that brought its new codes.</p>`;
+  const head = `<h${gt ? 3 : 2}>${gt ? 'Code saturation: n' : 'N'}ew codes per ${step} answers coded</h${gt ? 3 : 2}><p class="small" id="satCaption">Evidence for an argument, not a verdict. Press a bar to see the answers that brought its new codes.</p><p data-help="Saturation curve (new codes)">${CAPTION}</p>`;
   if (!curve.answers) {
     body.innerHTML = `<div class="box satStep">${head}<div class="empty"><p>The chart appears once you have coded answers in ${esc(ws.routeNav.nameOf(['readCode'], '“Read and code”'))}.</p></div></div>`;
     return;
@@ -278,7 +279,7 @@ export function renderSaturationTab(body, ws) {
       <button class="btn small show" id="satTableToggle" data-focus="satTableToggle" aria-expanded="${shown}" aria-controls="satTable">${shown ? 'Hide the table' : 'Show as a table'}</button></div>
     <div>${chart(curve, width, chosen)}${table(curve, shown)}</div>
     ${partialNote(curve)}
-    <p class="small">${orderLine(project, curve)}</p>
+    <p data-help="Saturation curve (new codes)">${orderLine(project, curve)}</p>
     ${untimed}
     ${stepList(ws, curve, chosen)}
     ${gt ? '' : rowsSection(ws, curve.answers)}

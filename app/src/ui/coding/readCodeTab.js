@@ -276,7 +276,8 @@ function similarBox(ws) {
   const list = ws.similarTo(ws.current);
   if (!ws.similarVisible) {
     return `<div class="seal">${SEAL_ICON}<h2>${sealHeading(ws)}</h2>
-      <p class="small">Hidden: the ${plural(list.length, 'answer')} from other students closest in meaning to this one. Many researchers code blind first, so their own view forms before the computer's. Showing them is always allowed and is written in the audit trail.</p>
+      <p class="small">Hidden: the ${plural(list.length, 'answer')} from other students closest to this one.</p>
+      <p data-help="Similar answers">Many researchers code blind first, so their own view forms before the computer's. Showing the similar answers is always allowed and is written in the audit trail.</p>
       <div class="nav"><button class="btn small show" id="openHere" data-focus="openHere">Show for this answer</button><button class="btn small show" id="openForGood" data-focus="openForGood">Show from now on</button></div></div>`;
   }
   const here = ws.answer(ws.current).text;
@@ -288,7 +289,7 @@ function similarBox(ws) {
     : '<span class="small">Hidden again when you move on.</span>';
   const why = '<button class="btn small show" id="whyThese" data-focus="whyThese">Why these?</button>';
   return `<div class="similarOpen"><div class="sideHead"><h2>Similar answers</h2>${why}${seal}</div>
-    <div class="nearTop"><p class="small nearNote">${list.some(([j]) => hasSentences(ws.answer(j).text)) ? 'Underlined: the sentence with most words in common. ' : ''}Press one to open it${apply ? `, or apply code “${esc(apply)}” to it` : ''}. Closer to the middle of the picture is more similar.</p><div class="nearMap" id="nearMap"></div></div>
+    <div class="nearTop"><p class="small nearNote">${list.some(([j]) => hasSentences(ws.answer(j).text)) ? 'Underlined: the sentence with most words in common. ' : ''}Press one to open it.</p><p data-help="Similar answers">Press a similar answer to open it${apply ? `, or apply code “${esc(apply)}” to it` : ''}. Closer to the middle of the picture is more similar.</p><div class="nearMap" id="nearMap"></div></div>
     <div class="cards" data-arrows role="group" aria-label="Similar answers">${cards}</div></div>`;
 }
 
@@ -351,7 +352,7 @@ export function renderReadCodeTab(body, ws) {
         <p class="formError" id="codeError" role="alert"></p>
       </form>
       <p class="small keyLine" id="codeKeys">${keyText}</p>
-      ${sentences ? '<p class="small keyLine" id="partKeys">To code part of the answer, click a sentence or select words. With the answer in focus: ↓ ↑ choose a sentence, Shift+↓ takes the next one too, C codes it.</p>' : ''}
+      ${sentences ? '<p class="small keyLine" id="partKeys">Click a sentence or select words to code part of it. Keys: ↓ ↑, Shift+↓, C.</p><p data-help="Coding part of an answer">To code part of the answer, click a sentence or select words. With the answer in focus: ↓ ↑ choose a sentence, Shift+↓ takes the next one too, C codes it.</p>' : ''}
       ${answerMemos(ws)}
       ${similarInRow ? similarBox(ws) : ''}`;
   const rows = inList ? questionRows(ws) : [];
@@ -376,7 +377,7 @@ export function renderReadCodeTab(body, ws) {
       ${similarInRow ? '' : similarBox(ws)}
       ${similarFirst ? yourCodes(ws) : ''}
       ${varietyBar(ws)}
-      ${ws.project.help === HELP.WHILE ? '' : `<div class="waiting"><b>The computer is waiting</b><p class="small">You chose to code first. When a code feels settled, look for negative cases: the computer shows answers the code may have missed and answers that may not fit.</p>
+      ${ws.project.help === HELP.WHILE ? '' : `<div class="waiting"><b>The computer is waiting</b><p data-help="Negative cases">You chose to code first. When a code feels settled, look for negative cases: the computer shows answers the code may have missed and answers that may not fit.</p>
         <button class="btn small go" id="toChallenge" data-focus="toChallenge">Negative cases</button></div>`}
     </div>
   </div>`;

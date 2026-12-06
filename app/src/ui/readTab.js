@@ -90,7 +90,7 @@ function codeForm(ws, unit) {
   const codes = ws.project.codes.codesOf(unit.answerId);
   const chips = codes.length
     ? codes.map((code) => `<button class="chip on" data-uncode="${esc(code)}" data-focus="code-${esc(code)}" aria-label="Remove the code ${esc(code)} from this answer">✓ ${esc(code)}</button>`).join('')
-    : '<span class="small">No codes yet. A code here goes on the whole answer; to code part of it, open the answer in the coding step.</span>';
+    : '<span class="small">No codes yet.</span><span data-help="">A code here goes on the whole answer; to code part of it, open the answer in the coding step.</span>';
   return `<div>
         <div class="small label">Codes for this answer</div>
         <div class="themes" id="chips" data-arrows role="group" aria-label="Codes for this answer">${chips}</div>
