@@ -932,6 +932,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
    answer to the question; the row being coded opens in place. */
 .answerList{margin:0;padding:0;list-style:none;display:grid;gap:0}
 .answerList > li{border-bottom:1px solid var(--line)}
+.answerList > li.listMore{padding:8px 4px;border-bottom:0}
 .answerList > li.here{padding:12px;margin:4px 0;border:2px solid var(--dblue);border-radius:var(--r);display:grid;gap:8px}
 .listRow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 12px;width:100%;padding:8px 4px;cursor:pointer;min-height:44px}
 .listRow:hover{background:var(--panel)}
