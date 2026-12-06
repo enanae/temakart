@@ -98,7 +98,7 @@ test('shape check: similar answers carry a small map and a Give button for the l
   assert.match(src, /<div class="nearMap" id="nearMap"><\/div>/);
   assert.match(src, /data-give="\$\{j\}"/);
   assert.match(src, /<div class="cards" data-arrows role="group"/);
-  assert.match(read('ui/coding/codingWorkspace.js'), /giveCode\(j, code, focus\)/);
+  assert.match(read('ui/coding/codingWorkspace.js'), /giveCode\(j, code, focus\b/);
   assert.match(read('ui/methodScreen.js'), /\$\{current \? '' : shapeHtml\(shape, nameOf\)\}/);
 });
 

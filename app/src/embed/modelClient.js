@@ -129,6 +129,16 @@ export class ModelClient {
     return vectors;
   }
 
+  // Reads one text, such as a code's definition, once the file has been
+  // read (design round 14). Starts the model first if this visit has not
+  // (the file's vectors may have come from the browser). Resolves with
+  // the text's vector.
+  async readOne(text, onStarting = () => {}) {
+    await this.load(() => {}, onStarting);
+    const { vector } = await this.request({ type: 'one', text }, 'one');
+    return vector;
+  }
+
   // Stops the running read, if any (the person left this file).
   stop() {
     this.handlers.stopped?.();
@@ -136,11 +146,12 @@ export class ModelClient {
     this.worker?.postMessage({ type: 'stop' });
   }
 
-  // Sends one message and waits for the reply of type `until`.
+  // Sends one message and waits for the reply of type `until`, and
+  // resolves with that reply.
   request(message, until) {
     const worker = this.ensureWorker();
     return new Promise((resolve, reject) => {
-      this.handlers[until] = () => resolve();
+      this.handlers[until] = (data) => resolve(data);
       this.handlers.failed = ({ message: text }) => reject(new Error(text));
       this.handlers.crashed = (error) => reject(error);
       worker.postMessage(message);

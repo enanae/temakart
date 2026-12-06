@@ -5,11 +5,15 @@
 //                { type: 'read', id, texts } read texts (after 'load'); a newer
 //                                            read stops an older one
 //                { type: 'stop' }            stop reading
+//                { type: 'one', text }       read one text, such as a code's
+//                                            definition (after 'load', and
+//                                            only when no read is running)
 // Messages out:  { type: 'bytes', received, total }
 //                { type: 'starting' }        files downloaded, model starting
 //                { type: 'ready' }           model started
 //                { type: 'batch', id, indexes, vectors }   one read batch
 //                { type: 'finished', id }    all texts read
+//                { type: 'one', vector }     the one text's vector
 //                { type: 'network', counts } what this worker sent out
 //                { type: 'failed', message }
 import { loadModel, embedTexts } from './embedder.js';
@@ -39,10 +43,17 @@ async function read(id, texts) {
   if (stillWanted()) self.postMessage({ type: 'finished', id });
 }
 
+async function readOne(text) {
+  let vector = null;
+  await embedTexts(model, [text], (_, vectors) => { [vector] = vectors; });
+  self.postMessage({ type: 'one', vector }, [vector.buffer]);
+}
+
 const HANDLERS = {
   load: ({ base, manifest }) => load(base, manifest),
   read: ({ id, texts }) => read(id, texts),
   stop: () => { currentRead = 0; },
+  one: ({ text }) => readOne(text),
 };
 
 self.onmessage = async ({ data }) => {
