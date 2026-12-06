@@ -105,11 +105,12 @@ test('codes move into categories and back; categories count students', async () 
   assert.equal(students.size, 2);
 });
 
-test('six categories at most; names are unique', async () => {
+test('six categories at the top level at most; names are unique', async () => {
   const { CategoryBook } = await import('../src/core/categories.js');
   const book = new CategoryBook();
   for (const n of [1, 2, 3, 4, 5, 6]) book.create(`C${n}`);
-  assert.throws(() => book.create('C7'), /Six categories/);
+  assert.throws(() => book.create('C7'), /Six at the top level/);
+  assert.equal(book.create('C7', book.top[0].id).colour, book.top[0].colour); // under one: no limit
   assert.throws(() => new CategoryBook().create(' '), /name/);
   const two = new CategoryBook();
   two.create('A');

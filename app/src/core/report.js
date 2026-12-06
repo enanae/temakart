@@ -71,22 +71,41 @@ export function productName(project) {
 // Each category with the quotes from answers that have one of its codes,
 // in the order chosen; then the quotes under no category yet.
 // Returns { groups: [{ category, codes, quotes }], loose: [quote] }.
+// With levels (design round 5), the categories come in tree order, each
+// with its number (1, 1.1, 1.1.1) and depth; a category's quotes are those
+// of its own codes, so no quote shows twice.
 export function quotesByCategory(project) {
   const quotes = project.quotes.quotes;
   const codesOf = (quote) => project.codes.codesOf(quote.answerId);
-  const groups = project.categories.categories.map((category) => {
+  const book = project.categories;
+  const numbers = numberTree(book);
+  const groups = book.ordered().map((category) => {
     const inIt = (code) => category.codes.some((c) => sameName(c, code));
-    return { category, codes: category.codes, quotes: quotes.filter((q) => codesOf(q).some(inIt)) };
+    return { category, codes: category.codes, quotes: quotes.filter((q) => codesOf(q).some(inIt)), number: numbers.get(category.id), depth: book.depthOf(category) };
   });
   const loose = quotes.filter((q) => !codesOf(q).some((code) => project.categories.categoryOf(code)));
   return { groups, loose };
 }
 
-// How many students have at least one code of the category.
+// "1", "1.2", "1.2.1": each category's place in the tree.
+export function numberTree(book) {
+  const numbers = new Map();
+  const walk = (list, prefix) => list.forEach((c, k) => {
+    const number = `${prefix}${k + 1}`;
+    numbers.set(c.id, number);
+    walk(book.childrenOf(c), `${number}.`);
+  });
+  walk(book.top, '');
+  return numbers;
+}
+
+// How many students have at least one code of the category, or of a
+// category under it.
 export function studentsIn(project, category, personOf) {
   const people = new Set();
+  const all = project.categories.allCodes(category);
   for (const [answerId, codes] of project.codes.byAnswer) {
-    if (codes.some((code) => category.codes.some((c) => sameName(c, code)))) people.add(personOf(answerId));
+    if (codes.some((code) => all.some((c) => sameName(c, code)))) people.add(personOf(answerId));
   }
   people.delete(undefined);
   return people.size;

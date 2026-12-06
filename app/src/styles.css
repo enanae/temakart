@@ -928,3 +928,11 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (min-width:761px){.matrixTop .matrixPick>*{flex:none}.matrixTop .matrixPick .field{width:320px}}
 .matrixTop .matrixStrip{flex:1 1 200px}
 @media (max-width:760px){.matrixTop .matrixPick{flex:1 1 100%;flex-wrap:wrap}}
+/* Category levels (design round 5): categories under a category sit inside its card */
+.subCats{display:grid;gap:8px;border-left:4px solid var(--line);padding-left:10px;margin-top:4px}
+.cat.sub{border-color:var(--line);background:#fff}
+.cat .levelName{font-weight:600;text-transform:none;margin-bottom:-4px}
+.cat .groupLabel select{max-width:100%}
+.reportSub{margin-left:calc(var(--depth) * 20px);border-left:3px solid var(--line);padding-left:12px}
+.groupLabel>span{white-space:nowrap}
+.cat .groupLabel{flex-wrap:wrap}

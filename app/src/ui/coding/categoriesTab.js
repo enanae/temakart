@@ -5,8 +5,8 @@
 // written what separates them; the same pairs are listed under it.
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
-import { MAX_CATEGORIES } from '../../core/categories.js';
-import { groupWords } from '../../core/methods.js';
+import { MAX_CATEGORIES, MAX_LEVELS } from '../../core/categories.js';
+import { groupWords, levelName } from '../../core/methods.js';
 import { toolOn } from '../../core/route.js';
 import { memoBlockHtml } from '../memoBlock.js';
 
@@ -21,12 +21,36 @@ function moveLine(ws, here) {
   if (!code) return '';
   const holder = ws.project.categories.categoryOf(code);
   if ((holder?.id ?? null) !== here) return '';
-  const options = ws.project.categories.categories
+  const book = ws.project.categories;
+  const options = book.ordered()
     .filter((c) => c.id !== here)
-    .map((c) => `<option value="${c.id}">${esc(c.name)}</option>`);
+    .map((c) => `<option value="${c.id}">${indent(book, c)}${esc(c.name)}</option>`);
   if (here) options.unshift(`<option value="loose">Codes in no ${groupWords(ws.project.method).one} yet</option>`);
   if (!options.length) return `<span class="small">Make a ${groupWords(ws.project.method).one} to move this code into.</span>`;
   return `<label class="small moveLine">Move “${esc(code)}” to <select class="moveTo" id="moveTo" data-focus="moveTo"><option value="">Choose…</option>${options.join('')}</select></label>`;
+}
+
+// Options show their level by a dash per level, so the tree reads in a list.
+const indent = (book, category) => '– '.repeat(book.depthOf(category));
+
+// The level name in the method's words (main category, subtheme), shown
+// once the tree of this category has more than one level.
+function levelOf(ws, category) {
+  const book = ws.project.categories;
+  return levelName(ws.project.method, book.heightOf(book.topOf(category)), book.depthOf(category));
+}
+
+// Design round 5, option A: "Group under" on each category, like codes in
+// focused coding. Only the places that keep the levels within the limit.
+function groupUnderHtml(ws, category) {
+  const book = ws.project.categories;
+  const places = book.placesFor(category);
+  if (!places.length && !category.parent) return '';
+  return `<label class="small groupLabel"><span>Group under</span>
+    <select class="field small" data-parent="${category.id}" data-focus="parent-${category.id}" aria-label="Group “${esc(category.name)}” under">
+      ${category.parent && book.top.length >= MAX_CATEGORIES ? '' : `<option value=""${category.parent ? '' : ' selected'}>(top level)</option>`}
+      ${places.map((c) => `<option value="${c.id}"${category.parent === c.id ? ' selected' : ''}>${indent(book, c)}${esc(c.name)}</option>`).join('')}
+    </select></label>`;
 }
 
 function codeItem(ws, code) {
@@ -40,7 +64,10 @@ function looseBox(ws) {
     .map((code) => [code, codeCount(ws, code)])
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([code]) => code);
-  const full = ws.project.categories.categories.length >= MAX_CATEGORIES;
+  const book = ws.project.categories;
+  const under = book.ordered().filter((c) => book.depthOf(c) + 1 < MAX_LEVELS);
+  const topFull = book.top.length >= MAX_CATEGORIES;
+  const full = topFull && !under.length;
   // The new-category field sits above the codes, so it stays in view however
   // many codes there are (Ane, 2026-12-04).
   const g = groupWords(ws.project.method);
@@ -49,8 +76,10 @@ function looseBox(ws) {
     <span class="small">Not in a ${g.one} yet. The number is how many students have the code. Choose a code to move it, or drag it.</span>
     <form class="newTheme" id="newCategory">
       <input class="field" id="categoryName" data-focus="categoryName" placeholder="New ${g.one}, in your own words" aria-label="New ${g.one} name" aria-describedby="categoryError" autocomplete="off" ${full ? 'disabled' : ''}>
+      ${under.length ? `<label class="small groupLabel"><span>Group under</span><select class="field small" id="newCategoryParent" data-focus="newCategoryParent">
+        ${topFull ? '' : '<option value="">(top level)</option>'}${under.map((c) => `<option value="${c.id}"${ws.newCategoryParent === c.id ? ' selected' : ''}>${indent(book, c)}${esc(c.name)}</option>`).join('')}</select></label>` : ''}
       <button class="btn small make" type="submit" data-focus="categoryName" ${full ? 'disabled' : ''}>New ${g.one}</button>
-      <p class="formError" id="categoryError" role="alert">${full ? `Six ${groupWords(ws.project.method).many} at most, one per highlighter colour.` : ''}</p>
+      <p class="formError" id="categoryError" role="alert">${full ? `Six ${g.many} at most, one per highlighter colour.` : topFull ? `Six at the top level, one per highlighter colour; a new one goes under one of them.` : ''}</p>
     </form>
     <div class="moveSlot">${moveLine(ws, null)}</div>
     <div class="codes">${loose.map((code) => codeItem(ws, code)).join('') || (ws.project.codes.names().length ? `<span class="small">None. Every code is in a ${g.one}.</span>` : `<span class="small">No codes yet. Codes you give answers while coding show up here.</span>`)}</div>
@@ -59,26 +88,32 @@ function looseBox(ws) {
 
 function categoryCard(ws, category) {
   const g = groupWords(ws.project.method);
+  const book = ws.project.categories;
   const students = ws.categoryStudents(category).size;
   const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length);
-  return `<div class="cat" data-drop="${category.id}">
+  const level = levelOf(ws, category);
+  const children = book.childrenOf(category);
+  return `<div class="cat${category.parent ? ' sub' : ''}" data-drop="${category.id}" role="group" aria-label="${esc(level ? `${level}: ${category.name}` : category.name)}">
+    ${level ? `<span class="small levelName">${esc(level.charAt(0).toUpperCase() + level.slice(1))}</span>` : ''}
     <div class="name"><span class="swatch" style="background:var(${category.colour})"></span>
-      <input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One} name"></div>
+      <input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)} name"></div>
+    ${groupUnderHtml(ws, category)}
     <div class="codes">${codes.map((code) => codeItem(ws, code)).join('') || '<span class="small">Drag codes here, or choose a code and use “Move to”.</span>'}</div>
     ${moveLine(ws, category.id)}
     <label class="diff"><b>What makes it different</b>
       <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="3" placeholder="What sets these answers apart from the other ${g.many}?">${esc(category.difference)}</textarea></label>
     ${memoBlockHtml({ kind: 'category', ref: category.id }, ws.memosAbout({ kind: 'category', ref: category.id }), ws.memoWriting)}
-    <div class="catFoot"><span class="small">${plural(students, 'student')}</span>
+    <div class="catFoot"><span class="small">${plural(students, 'student')}${children.length ? ', counting the ones under it' : ''}</span>
       <button class="btn small away" data-remove-cat="${category.id}" data-focus="removecat-${category.id}">Remove ${g.one}</button></div>
+    ${children.length ? `<div class="subCats">${children.map((c) => categoryCard(ws, c)).join('')}</div>` : ''}
   </div>`;
 }
 
 function board(ws) {
-  const { categories } = ws.project.categories;
+  const { top } = ws.project.categories;
   return `<div class="boardWrap">
     ${looseBox(ws)}
-    <div class="cats">${categories.map((c) => categoryCard(ws, c)).join('') || `<div class="empty"><p>No ${groupWords(ws.project.method).many} yet. Name one on the left, then move codes into it.</p></div>`}</div>
+    <div class="cats">${top.map((c) => categoryCard(ws, c)).join('') || `<div class="empty"><p>No ${groupWords(ws.project.method).many} yet. Name one on the left, then move codes into it.</p></div>`}</div>
   </div>`;
 }
 
@@ -146,7 +181,7 @@ function defineRow(ws, category) {
 }
 
 function define(ws) {
-  const { categories } = ws.project.categories;
+  const categories = ws.project.categories.ordered();
   const g = groupWords(ws.project.method);
   if (!categories.length) return `<div class="empty"><p>No ${g.many} yet. Make them on the board first.</p><button class="btn" data-view="board" data-focus="view-board">Open the board</button></div>`;
   const written = categories.filter((c) => c.difference?.trim()).length;
@@ -194,7 +229,9 @@ function wire(body, ws) {
   $('#newCategory', body)?.addEventListener('submit', (event) => {
     event.preventDefault();
     try {
-      ws.createCategory($('#categoryName', body).value);
+      const parent = $('#newCategoryParent', body)?.value || null;
+      ws.newCategoryParent = null; // the next one starts at the top level again
+      ws.createCategory($('#categoryName', body).value, parent);
     } catch (error) {
       $('#categoryError', body).textContent = error.message;
       $('#categoryName', body).focus();
@@ -215,6 +252,8 @@ function wire(body, ws) {
     // Written to the history once the person leaves the box, not per key.
     area.onchange = () => ws.noteDifference(book.byId(area.dataset.diff));
   }
+  $('#newCategoryParent', body)?.addEventListener('change', (event) => { ws.newCategoryParent = event.target.value || null; });
+  for (const select of $$('[data-parent]', body)) select.onchange = () => ws.groupCategoryUnder(book.byId(select.dataset.parent), select.value || null, select);
   for (const button of $$('[data-remove-cat]', body)) button.onclick = () => ws.removeCategory(book.byId(button.dataset.removeCat));
   for (const input of $$('[data-pair]', body)) {
     input.onchange = () => {

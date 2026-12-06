@@ -11,7 +11,7 @@ import { sameName } from './names.js';
 export function snapshotOf(project) {
   return {
     codes: JSON.parse(JSON.stringify(project.codes.toJSON())),
-    categories: project.categories.categories.map(({ id, name, codes }) => ({ id, name, codes: [...codes] })),
+    categories: project.categories.categories.map(({ id, name, codes, parent }) => ({ id, name, codes: [...codes], parent: parent ?? null })),
     cards: Object.fromEntries(project.codes.names().map((code) => {
       const card = project.codeCards.of(code);
       return [code, { definition: card.definition, rule: card.rule }];

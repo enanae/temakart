@@ -23,9 +23,16 @@ function collector() {
   return { texts, add };
 }
 
-// The categories an answer is in, through its codes.
-const categoriesOf = (project, answerId) => [...new Set(project.codes.codesOf(answerId)
-  .map((code) => project.categories.categoryOf(code)).filter(Boolean))];
+// The categories an answer is in, through its codes, with every category
+// above them (an answer in a subcategory is in its main category too).
+const categoriesOf = (project, answerId) => {
+  const book = project.categories;
+  const found = new Set();
+  for (const code of project.codes.codesOf(answerId)) {
+    for (let c = book.categoryOf(code); c; c = book.parentOf(c)) found.add(c);
+  }
+  return book.ordered().filter((c) => found.has(c));
+};
 
 // D2: counts of students per group, and codes per student and per answer.
 // context: { answers, numbers, groupNames }.
@@ -84,11 +91,12 @@ export function codebookSheets(project, { answersById, shownAnswer }) {
     return [category ? own(category.name, 'category name') : '', own(code, 'code name'), own(card.definition, 'code definition'),
       own(card.rule, 'coding rule'), example ? add(shownAnswer(example), 'example answer') : '', card.example ?? ''];
   };
-  const ordered = [...project.categories.categories.flatMap((c) => codes.filter((code) => project.categories.categoryOf(code) === c)),
+  const ordered = [...project.categories.ordered().flatMap((c) => codes.filter((code) => project.categories.categoryOf(code) === c)),
     ...codes.filter((code) => !project.categories.categoryOf(code))];
   const sheets = [{ name: 'Codebook', rows: [['Category', 'Code', 'Definition', 'Coding rule', 'Example answer', 'Example answer id'], ...ordered.map(rowOf)] }];
-  const categories = project.categories.categories.map((c) => [own(c.name, 'category name'), own(c.difference, 'what sets a category apart'), c.codes.length]);
-  if (categories.length) sheets.push({ name: 'Categories', rows: [['Category', 'What sets it apart', 'Codes'], ...categories] });
+  const book = project.categories;
+  const categories = book.ordered().map((c) => [own(c.name, 'category name'), book.parentOf(c) ? own(book.parentOf(c).name, 'category name') : '', own(c.difference, 'what sets a category apart'), c.codes.length]);
+  if (categories.length) sheets.push({ name: 'Categories', rows: [['Category', 'Grouped under', 'What sets it apart', 'Codes'], ...categories] });
   const versions = codes.flatMap((code) => project.codeCards.of(code).versions.map((v) => [own(code, 'code name'), isoDay(v.at), own(v.definition, 'code definition'), own(v.rule, 'coding rule')]));
   if (versions.length) sheets.push({ name: 'Codebook versions', rows: [['Code', 'Date', 'Definition', 'Coding rule'], ...versions] });
   return { sheets, texts };

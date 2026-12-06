@@ -101,7 +101,7 @@ export const METHODS = Object.freeze([
       { id: 'eloKyngas', name: 'Elo and Kyngäs', note: 'Open coding, creating categories, abstraction (Elo and Kyngäs 2008).',
         steps: [['Familiarisation', 'familiarisation'], ['Open coding', 'readCode'], ['Grouping and abstraction', 'categories'], ['Compare groups', 'compare'], ['Report with quotes', 'report']] },
       { id: 'graneheim', name: 'Graneheim and Lundman', note: 'Meaning units are condensed, coded, then sorted into categories (manifest content) and themes (latent content) (Graneheim and Lundman 2004).',
-        steps: [['Familiarisation', 'familiarisation'], ['Meaning units and coding', 'readCode'], ['Categories (manifest)', 'categories'], ['Themes (latent)', 'separates'], ['Report with quotes', 'report']] },
+        steps: [['Familiarisation', 'familiarisation'], ['Meaning units and coding', 'readCode'], ['Categories (manifest)', 'categories'], ['Themes (latent)', 'categories'], ['Report with quotes', 'report']] },
       { id: 'mayringInductive', name: 'Mayring, inductive', note: 'Inductive category formation with a written rule for what counts, revised after part of the material (Mayring 2014).',
         steps: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Revise after 10 to 50 % of the answers', 'codeCards'], ['Categories', 'categories'], ['Counts and quotes per category', 'report']] },
     ],
@@ -323,6 +323,24 @@ export function codingWords(method) {
 // Epic K3: the method's own word for a group of codes, for the screens
 // they share. Methods whose groups are codes (counting methods) group
 // codes into categories.
+// The names of the levels of categories (design round 5), top first, for
+// a tree with 1, 2 or 3 levels, in the method's own words.
+const LEVELS = {
+  categories: { 2: ['category', 'subcategory'], 3: ['main category', 'category', 'subcategory'] },
+  themes: { 2: ['theme', 'subtheme'], 3: ['overarching theme', 'theme', 'subtheme'] },
+  'qca/eloKyngas': { 2: ['main category', 'subcategory'], 3: ['main category', 'generic category', 'subcategory'] },
+  'qca/graneheim': { 2: ['category', 'subcategory'], 3: ['theme', 'category', 'subcategory'] },
+};
+
+// The level name of a category at `depth` (0 at the top) in a tree of
+// `height` levels; null in a tree of one level, where it is just a
+// category or theme.
+export function levelName(method, height, depth) {
+  if (height < 2) return null;
+  const words = LEVELS[`${method?.id}/${method?.kind}`] ?? LEVELS[method?.called === 'themes' ? 'themes' : 'categories'];
+  return words[height]?.[depth] ?? null;
+}
+
 const SINGULAR = { themes: 'theme', categories: 'category', 'categories of description': 'category of description' };
 export function groupWords(method) {
   const many = SINGULAR[method?.called] ? method.called : 'categories';
