@@ -104,8 +104,11 @@ function inOwnWords(label, from, to) {
 }
 
 // A step of the kind's own loop (epic H12) carries true as a third item.
-function joinedSteps(method) {
-  const { loop, steps: own } = presetFor(method.id, method.kind);
+// before11: the kind's steps as they were before routes version 11.
+function joinedSteps(method, before11 = false) {
+  const preset = presetFor(method.id, method.kind);
+  const { loop } = preset;
+  const own = before11 ? preset.stepsBefore11 : preset.steps;
   const steps = own.map(([label, tool], i) => [label, tool, loop.type === LOOP.DEFINED && i >= loop.from && i <= loop.to]);
   const named = new Set(steps.map(([, tool]) => tool));
   const added = [];
@@ -154,8 +157,8 @@ const AT_THE_END = ['compare'];
 // for thematic analysis with Theme suggestions).
 
 
-function methodSteps(project, { withSimilarStep = false, compareEarly = false } = {}) {
-  const joined = joinedSteps(project.method);
+function methodSteps(project, { withSimilarStep = false, compareEarly = false, before11 = false } = {}) {
+  const joined = joinedSteps(project.method, before11);
   const on = (tool) => tool === 'report' || toolOn(project, tool, joined);
   const named = new Set(joined.map(([, tool]) => tool));
   const ownStep = (id) => id !== 'similar' || withSimilarStep;
@@ -252,8 +255,12 @@ const RELATE_PURPOSE = {
 const STEP_PURPOSES = {
   // Design round 6: the parts these steps code, in the method's words.
   'Meaning units and coding': 'Code the meaning units of each answer: click a sentence or select words, then Code. Each can have a condensed meaning unit (Graneheim and Lundman 2004).',
-  'Initial coding': 'Code line by line, close to the data: ↓ chooses the next sentence, C codes it (Charmaz 2014).',
-  'Themes (latent)': 'Group your categories under themes: the latent meaning that runs through them. Use “Group under” on each category.',
+  // Design round 17: constant comparison runs through the coding (Charmaz
+  // 2014), so it is said here instead of being a step of its own.
+  'Initial coding': 'Code line by line, close to the data: ↓ chooses the next sentence, C codes it. Compare each answer with the similar answers beside it and with what you coded before (constant comparison; Charmaz 2014).',
+  'Focused coding': 'Choose the most significant or frequent initial codes as focused codes, group others under them, then code the remaining answers with only those, still comparing answer with answer and answer with code (constant comparison).',
+  'Categories (manifest) and themes (latent)': 'Sort your codes into categories, the manifest content; then group the categories under themes, the latent meaning that runs through them, with “Group under” (Graneheim and Lundman 2004).',
+  'Category definition and level of abstraction': 'Write what counts as a category and how abstract the categories should be. After 10 to 50 % of the answers, come back here and revise it (Mayring 2014).',
   'Summarising the data': 'Read each student’s answers whole and write a short summary of what the student says, before you apply the codes (Fereday and Muir-Cochrane 2006).',
 };
 

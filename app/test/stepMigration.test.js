@@ -41,11 +41,34 @@ test('a project saved before round 5 opens on the step it was on', () => {
   }
 });
 
-test('the second Codebook step in Mayring stays the second one', () => {
+test('Mayring’s revise step, now the loop back, opens the category definition it revised (routes version 11)', () => {
   const project = projectWith('qca', 'mayringInductive', 5);
   moveSavedStep(project, BEFORE);
   const route = routeOf(project).map((s) => s.tool);
-  assert.ok(project.step > route.indexOf('codeCards'));
+  assert.equal(project.step, route.indexOf('codeCards'));
+});
+
+test('routes version 11: a project on a step that is gone opens the step with the same screen; later steps keep their place', () => {
+  const at = (project, opts) => routeOf(project, opts).map((s) => s.tool);
+  // Charmaz's Constant comparison (similar answers, shown while reading)
+  const gt = projectWith('gt', 'constructivist', 0);
+  gt.help = 'while';
+  const old = at(gt, { before11: true });
+  gt.step = old.indexOf('similar');
+  moveSavedStep(gt, AFTER, 10);
+  assert.equal(routeOf(gt)[gt.step].label, 'Initial coding');
+  const onRelate = { ...gt, step: old.indexOf('relate') };
+  moveSavedStep(onRelate, AFTER, 10);
+  assert.equal(routeOf(onRelate)[onRelate.step].tool, 'relate');
+  // Graneheim and Lundman's Themes (latent)
+  const gl = projectWith('qca', 'graneheim', 0);
+  const glOld = routeOf(gl, { before11: true });
+  gl.step = glOld.findIndex((s) => s.label === 'Themes (latent)');
+  moveSavedStep(gl, AFTER, 10);
+  assert.equal(routeOf(gl)[gl.step].label, 'Categories (manifest) and themes (latent)');
+  const saved11 = projectWith('qca', 'graneheim', 3);
+  moveSavedStep(saved11, AFTER, 11);
+  assert.equal(saved11.step, 3, 'work saved with routes version 11 is not moved');
 });
 
 test('a step whose tool left the route opens the next step that is still there', () => {

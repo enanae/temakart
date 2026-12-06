@@ -31,6 +31,11 @@
 //   reading" is no longer a step where the coding screen already shows
 //   similar answers. A project on that step moves to the reading step
 //   before it, which shows the same answers.
+// - Routes version 11 (design round 17, 6 Dec): a step that opened the
+//   same screen as an earlier step of the same phase is gone (Charmaz's
+//   Constant comparison, Graneheim and Lundman's Themes (latent), Mayring's
+//   Revise after 10 to 50 %). A project on one moves to the step that
+//   opens that screen.
 import { routeOf } from './route.js';
 
 export const ROUND_5_ROUTES_LIVE = Date.UTC(2026, 11, 6, 0, 35, 41);
@@ -154,16 +159,23 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
-  // Version 10, the newest: Compare groups, where the method does not
-  // place it, came right after the coding step until then.
-  const early = routeOf(project, { compareEarly: true }).map((step) => step.tool);
+  // Version 11, the newest: the kinds' steps before design round 17. Every
+  // older route is worked out from these.
+  const old = routeOf(project, { before11: true }).map((step) => step.tool);
+  if (old.join() !== later.join()) {
+    if (!(routesVersion >= 11)) worked.unshift(old);
+    later = old;
+  }
+  // Version 10: Compare groups, where the method does not place it, came
+  // right after the coding step until then.
+  const early = routeOf(project, { compareEarly: true, before11: true }).map((step) => step.tool);
   if (early.join() !== later.join()) {
     if (!(routesVersion >= 10)) worked.unshift(early);
     later = early;
   }
   // Version 9: thematic analysis with Theme suggestions had the similar
   // step until then.
-  const withSimilar = routeOf(project, { withSimilarStep: true, compareEarly: true }).map((step) => step.tool);
+  const withSimilar = routeOf(project, { withSimilarStep: true, compareEarly: true, before11: true }).map((step) => step.tool);
   if (SIMILAR_UNTIL_VERSION_9.includes(key) && withSimilar.join() !== later.join()) {
     if (!(routesVersion >= 9)) worked.unshift(withSimilar);
     later = withSimilar;
