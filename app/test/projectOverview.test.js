@@ -83,3 +83,16 @@ test('the tab title names the overview, not the hidden step', async () => {
   const src = fs.readFileSync(new URL('../src/ui/tabTitle.js', import.meta.url), 'utf8');
   assert.match(src, /\.atHome \.homeTitle/);
 });
+
+test('re-entry walk: long code lists are cut down and grouped, and Carry on goes back to real work', () => {
+  const read = fs.readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
+  assert.match(read, /const CODES_BESIDE = 12;/);
+  assert.match(read, /counts\.slice\(0, CODES_BESIDE\)/);
+  const book = fs.readFileSync(new URL('../src/ui/coding/codebookTab.js', import.meta.url), 'utf8');
+  assert.match(book, /function groupedRows/);
+  assert.match(book, /In no category yet/);
+  const ws = fs.readFileSync(new URL('../src/ui/coding/codingWorkspace.js', import.meta.url), 'utf8');
+  assert.match(ws, /changed\(\) \{\n {4}this\.workStep = this\.routeNav\.current;/);
+  const home = fs.readFileSync(new URL('../src/ui/coding/homeTab.js', import.meta.url), 'utf8');
+  assert.match(home, /ws\.routeNav\.open\(ws\.workStep \?\? ws\.routeNav\.current, ws\)/);
+});

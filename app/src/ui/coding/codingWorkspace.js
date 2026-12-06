@@ -122,6 +122,7 @@ export class CodingWorkspace {
     this.lastMove = 'mixed'; // 'mixed' or 'different': the filled move button
     this.bookReport = null; // what the last codebook file brought in
     if (!opening) this.markRead(this.current);
+    this.workStep = this.routeNav.current; // the step of the last real work (re-entry walk)
     this.mount();
     this.announce();
   }
@@ -248,6 +249,7 @@ export class CodingWorkspace {
   say(text) { $('#announce', this.container).textContent = text; }
 
   changed() {
+    this.workStep = this.routeNav.current; // re-entry walk: Carry on goes back to real work, not a look
     this.save();
     this.render();
   }
