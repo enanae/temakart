@@ -2,7 +2,8 @@
 // step opens at any time; the current one is filled in. On a phone the row
 // sits at the bottom of the screen, within reach of a thumb.
 import { $, $$, esc, keepInRow } from './dom.js';
-import { stepForTab, builtCount, nextBuilt } from '../core/route.js';
+import { stepForTab, builtCount, nextBuilt, preconceptionsHelp } from '../core/route.js';
+import { renderTheoriesStep } from './theoriesStep.js';
 
 // A step not built yet keeps its place in the method's order, without a
 // number, and says so (round 4, R17).
@@ -89,10 +90,12 @@ export function wireRoute(container, onStep) {
 
 // Your preconceptions as a step of its own (bracketing, for example): what
 // was written on the method screen, and a way to add to it.
+// Abductive analysis brings theories on purpose instead (round 1 design).
 export function renderPreconceptionsStep(body, ws) {
+  if (ws.project.method?.id === 'abd') { renderTheoriesStep(body, ws); return; }
   const written = ws.project.expectation?.text ?? '';
   body.innerHTML = `<div class="box preStep"><h2 class="toolHead">Your preconceptions</h2>
-    <p class="small" id="preHelp">A reflexive note: what do you expect to find? Only you see this. It is kept with the project and shown next to your results when you compare groups. A change is written in the audit trail.</p>
+    <p class="small" id="preHelp">${preconceptionsHelp(ws.project.method?.id)} Only you see this. It is kept with the project and shown next to your results when you compare groups. A change is written in the audit trail.</p>
     <label class="srOnly" for="preText">Your preconceptions</label>
     <textarea id="preText" class="field" data-focus="preText" aria-describedby="preHelp">${esc(written)}</textarea>
     <div class="nav"><button class="btn" id="preSave" data-focus="preSave">Save</button></div></div>`;

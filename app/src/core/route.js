@@ -164,11 +164,28 @@ export function nextBuilt(steps, current) {
   return steps.findIndex((s, i) => i > current && s.home);
 }
 
+// What writing down preconceptions is for, in the method's own terms
+// (round 1 design): bracketing belongs to phenomenography; abduction
+// brings theories on purpose; elsewhere it is a reflexive note.
+const PRECONCEPTIONS = {
+  phen: 'Write what you expect before reading, so you can bracket it: set it aside while you read.',
+  abd: 'Name the theories you bring and what each predicts, so you can notice what none of them explains.',
+  other: 'Write what you expect before reading, as a reflexive note.',
+};
+
+// The help under the preconceptions note, by method.
+export function preconceptionsHelp(methodId) {
+  return methodId === 'phen'
+    ? 'Bracketing: what do you expect to find? Writing it down helps you set it aside while you read.'
+    : 'A reflexive note: what do you expect to find?';
+}
+
 // Epic K1: one sentence on what a step is for, in the method's own word
 // for a group of codes ("Group codes into themes" in thematic analysis).
 // Coding in a deductive or combined method starts from the codebook.
 export function purposeOf(tool, method) {
   if (!homeOf(tool)) return 'This step comes in a later update.';
+  if (tool === 'preconceptions') return PRECONCEPTIONS[method?.id] ?? PRECONCEPTIONS.other;
   if (tool === 'readCode' && METHODS.find(({ id }) => id === method?.id)?.group !== 'inductive' && method) {
     return 'Read whole answers and code them with your codebook, adding codes where it falls short.';
   }

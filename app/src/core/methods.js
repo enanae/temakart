@@ -11,7 +11,7 @@
 // for the Method panel.
 export const TOOLS = Object.freeze([
   { id: 'deidentify', note: 'Find names and other details that could identify a student. Always step 1.', name: 'De-identify', built: true },
-  { id: 'preconceptions', note: 'Write what you expect before reading (bracketing).', name: 'Your preconceptions', built: true },
+  { id: 'preconceptions', note: 'Write what you expect before reading, as a reflexive note.', name: 'Your preconceptions', built: true },
   { id: 'familiarisation', name: 'Familiarisation', built: false },
   { id: 'readCode', note: 'Read whole answers and code them in your own words.', name: 'Read and code', built: true },
   { id: 'similar', note: 'Similar answers shown beside the answer you read.', name: 'Similar answers while reading', built: true },

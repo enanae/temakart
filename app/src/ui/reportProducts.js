@@ -3,7 +3,8 @@
 // (phenomenography), the memo trail (grounded theory, reflexive thematic
 // analysis), students per group and agreement between coders (coding
 // reliability, quantitative content analysis), and the answers no code
-// fits (directed content analysis). Text the person wrote shows with its
+// fits (directed content analysis), surprises per theory brought
+// (abductive analysis). Text the person wrote shows with its
 // placeholders.
 import { esc } from './dom.js';
 import { plural } from './plural.js';
@@ -87,6 +88,25 @@ function noCodeHtml(ws, context) {
     ${shown ? `<ul class="reportQuotes">${shown}</ul>` : ''}</section>`;
 }
 
-const PARTS = { separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml };
+// Abductive analysis: each theory brought, what it predicts, and the
+// answers marked surprising for it, where new theory starts.
+function surprisesHtml(ws, context) {
+  const book = ws.project.theories;
+  if (!book.size) return `<section class="reportCat" aria-labelledby="extraSurprises"><h4 id="extraSurprises">Surprises for the theories you bring</h4>
+    <p class="small">No theories written yet. Add them in the step “Theories you bring”.</p></section>`;
+  const theories = book.theories.map((theory) => {
+    const answers = book.surprisesFor(theory.id).map((id) => context.answersById.get(id)).filter(Boolean);
+    const items = answers.map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
+      <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in the file</p>
+      <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="surprise-${theory.id}-${esc(a.id)}">Open the answer</button></div></li>`).join('');
+    return `<h5>${esc(theory.name)}</h5>
+      ${theory.predicts ? `<p class="small">Predicts: ${esc(ws.project.deid.shown(theory.predicts, null))}</p>` : ''}
+      <p class="small">${answers.length ? plural(answers.length, 'answer') + ' marked surprising' : 'No answer marked surprising yet'}</p>
+      ${items ? `<ul class="reportQuotes">${items}</ul>` : ''}`;
+  }).join('');
+  return `<section class="reportCat" aria-labelledby="extraSurprises"><h4 id="extraSurprises">Surprises for the theories you bring</h4>${theories}</section>`;
+}
+
+const PARTS = { separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml };
 
 export const extrasHtml = (ws, extras, context) => extras.map((part) => PARTS[part](ws, context)).join('');

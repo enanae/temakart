@@ -5,6 +5,7 @@
 // The move buttons sit at the top of the answer, so they stay in place
 // whatever the answer's length; on a phone they sit in a bar at the bottom.
 import { HELP } from '../../core/project.js';
+import { surpriseHtml, wireSurprise } from '../surprise.js';
 import { codingWords, methodById, HELPS } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
@@ -177,6 +178,7 @@ export function renderReadCodeTab(body, ws) {
         <div class="small label" id="codesLabel">Codes for this answer</div>
         <div class="peekWrap"><div class="codes" id="answerCodes" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
       </div>
+      ${surpriseHtml(ws.project, answer.id)}
       <form class="newTheme" id="newCode">
         <input class="field" id="codeName" data-focus="codeName" list="codeList" placeholder="${esc(codingWords(ws.project.method).field)}" aria-label="New code" aria-describedby="codeError codeKeys" autocomplete="off">
         <datalist id="codeList">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
@@ -245,6 +247,7 @@ function wire(body, ws) {
     }
   };
 
+  wireSurprise(body, ws, () => ({ answerId: ws.answer(ws.current).id, label: ws.studentName(ws.current) }));
   for (const chip of $$('[data-peek]', body)) chip.onclick = () => ws.peek(chip.dataset.peek);
   $('#peekRemove', body)?.addEventListener('click', () => ws.removeCode(ws.peekCode));
   $('#peekCardOpen', body)?.addEventListener('click', () => ws.openCard(ws.peekCode));

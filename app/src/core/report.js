@@ -20,7 +20,7 @@ export const PRODUCTS = Object.freeze({
   phen: 'Outcome space: categories of description, what separates them, and quotes',
   dca: 'Codes with quotes, and the answers no code fits',
   quant: 'Counts per group, agreement between coders, and quotes',
-  abd: 'Senses of the concept, with quotes and the reasons for them',
+  abd: 'Categories with quotes, and the surprises for each theory you bring',
   fw: 'Framework matrix with summaries, and quotes',
   sum: 'Word counts and lines in context',
 });
@@ -35,13 +35,15 @@ const MAINS = { fw: MAIN.MATRIX, sum: MAIN.WORDS };
 // What each product shows besides its groups of codes with quotes.
 // counts: students per group; agreement: between two coders; separates:
 // what separates the categories of description; memos: the memo trail;
-// noCode: answers read that no code fits.
+// noCode: answers read that no code fits; surprises: the answers marked
+// surprising for each theory brought (abductive analysis).
 export const EXTRAS = Object.freeze({
   taReflexive: ['memos'],
   taReliability: ['counts', 'agreement'],
   gt: ['memos'],
   phen: ['separates'],
   dca: ['noCode'],
+  abd: ['surprises', 'memos'],
   quant: ['counts', 'agreement'],
 });
 
