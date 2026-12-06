@@ -7,11 +7,11 @@ import { $, $$, esc } from './dom.js';
 import { renderNotSureScreen } from './notSureScreen.js';
 import { HELP_NAMES } from '../core/project.js';
 import {
-  GROUPS, METHODS, OWN, TOOL_STATE, CALLED, UNIT_NAMES, UNIT_BUILT, HELPS,
+  GROUPS, METHODS, OWN, TOOL_STATE, CALLED, UNIT_NAMES, CODING_UNIT, HELPS,
   methodById, kindOf, presetFor, toolById, helpBuilt,
 } from '../core/methods.js';
 
-const UNIT_PLURALS = { paragraph: 'paragraphs', sentence: 'sentences', answer: 'whole answers' };
+const UNIT_PLURALS = { paragraph: 'paragraphs', sentence: 'sentences' };
 
 const methodButton = ({ id, name, line }, picked) => `<button class="mth${picked === id ? ' on' : ''}" data-method="${id}" data-focus="method-${id}" aria-pressed="${picked === id}">
     <b>${esc(name)}</b><span class="small">${esc(line)}</span></button>`;
@@ -56,10 +56,10 @@ function settingsHtml(state, method, codesBrought) {
   const helpNotes = [];
   if (state.methodHelp === HELPS.WORDS) helpNotes.push('Your method starts from words. Word tools come in a later update, so you start by reading and coding.');
   if (codesBrought && state.help === HELPS.WHILE) helpNotes.push(`Your ${codesBrought === 1 ? 'code' : `${codesBrought} codes`} from the file are shown on each answer, but can only be changed with “${HELP_NAMES.after}”.`);
-  const unitNote = method.unit === UNIT_BUILT ? '' : `Your method often works with ${UNIT_PLURALS[method.unit]}. In this app, similar answers use paragraphs and coding uses whole answers.`;
+  const unitNote = method.unit === CODING_UNIT ? '' : `Your method often codes ${UNIT_PLURALS[method.unit]}. Here you code whole answers, everywhere in the app; similar answers are found paragraph by paragraph.`;
   const settings = [
     { id: 'help', label: 'Computer helps', value: HELP_NAMES[state.help], note: helpNotes.join(' '), options: [[HELPS.WHILE, HELP_NAMES.while], [HELPS.AFTER, HELP_NAMES.after]] },
-    { id: 'unit', label: 'Unit of analysis', value: UNIT_NAMES[UNIT_BUILT], note: unitNote },
+    { id: 'unit', label: 'Coding unit', value: UNIT_NAMES[CODING_UNIT], note: unitNote },
     { id: 'called', label: 'Groups of codes are called', value: state.called, options: CALLED.map((c) => [c, c]) },
   ];
   return `<div class="settings">${settings.map((s) => settingHtml(s, state.open)).join('')}</div>`;

@@ -73,14 +73,14 @@ export class Workspace {
     this.announce();
   }
 
-  // Round 4, R13: this step reads paragraphs, coding counts answers, so the
-  // count names both: "10 paragraphs read, from 9 of 1,195 answers".
+  // Round 5, S4: every step counts answers, as coding does; the paragraphs
+  // this step shows come second: "9 of 1,195 answers read (10 paragraphs)".
   readCount() {
     const answerOf = (id) => this.corpus.unit(this.corpus.indexOf(id))?.answerId;
     this.answerTotal ??= new Set(this.corpus.units.map((u) => u.answerId)).size;
     const answers = new Set([...this.read].map(answerOf).filter(Boolean)).size;
     const n = (x) => x.toLocaleString('en-GB');
-    return `${n(this.read.size)} ${this.read.size === 1 ? 'paragraph' : 'paragraphs'} read, from ${n(answers)} of ${n(this.answerTotal)} answers`;
+    return `${n(answers)} of ${n(this.answerTotal)} answers read (${n(this.read.size)} ${this.read.size === 1 ? 'paragraph' : 'paragraphs'})`;
   }
 
   personName(personId) { return this.blind ? `Student ${this.numbers.get(personId)}` : personId; }
