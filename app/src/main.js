@@ -307,6 +307,11 @@ async function startReading(file, session) {
       if (workspace instanceof CodingWorkspace) workspace.showTab('home', 'homeTitle');
       else mountWorkspace(project.step ?? startStep(steps, null), { opening: true });
     },
+    // Design round 13 (4A): the one Memos page, from any step.
+    memos: () => {
+      if (workspace instanceof CodingWorkspace) workspace.showTab('memos', 'memoText');
+      else mountWorkspace(project.step ?? startStep(steps, null), { opening: 'memos' });
+    },
     showWordsToCheck: (on, focusKey) => changeRoute(() => project.showWordsToCheck(on), focusKey),
   };
 

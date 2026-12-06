@@ -1,0 +1,35 @@
+// Design round 13 (6 Dec): one place for each job. The overview lists the
+// steps and holds the loop; the step pages lose the words-to-check line
+// and the loop row; Memos is one page, opened from the Project menu.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const read = (path) => fs.readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
+
+test('step pages carry no words-to-check line and no loop row', () => {
+  for (const file of ['ui/coding/codingWorkspace.js', 'ui/workspace.js']) {
+    const src = read(file);
+    assert.ok(!src.includes('id="deidReminder"'), `${file}: no words-to-check line`);
+    assert.ok(!src.includes('this.loopBar.html()'), `${file}: no loop row above the work`);
+  }
+  assert.ok(!read('ui/shownText.js').includes('Go to De-identify'));
+});
+
+test('the overview lists the steps with how far each is, and holds the loop', () => {
+  const home = read('ui/coding/homeTab.js');
+  assert.match(home, /Your steps/);
+  assert.match(home, /data-home-step/);
+  assert.match(home, /id="loopBox"/);
+  assert.match(home, /to check/);
+  assert.ok(!/\.text\b/.test(home), 'the overview never reads an answer’s text');
+});
+
+test('Memos is one page: no panel in the Project menu, no overview item there', () => {
+  const bar = read('ui/projectBar.js');
+  assert.ok(!bar.includes('id="projectMemos"'), 'no memos panel');
+  assert.ok(!bar.includes('overviewButton'), 'the overview is reached from the step header');
+  assert.match(bar, /memosButton\.onclick = \(\) => \{ close\(\); openMemos\(\); \}/);
+  assert.match(read('ui/memosStep.js'), /export function renderMemosPage/);
+  assert.match(read('main.js'), /opening: 'memos'/);
+});

@@ -22,7 +22,7 @@ import { renderReportStep } from './reportStep.js';
 import { refreshWordsToCheck } from './shownText.js';
 import { wireSelectionBar } from './selectionBar.js';
 import { LoopBar } from './loopBar.js';
-import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, renderMemosStep, wireProjectBar } from './projectBar.js';
+import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, renderMemosPage, wireProjectBar } from './projectBar.js';
 
 const TABS = [
   ['read', 'Read', renderReadTab],
@@ -93,22 +93,19 @@ export class Workspace {
   mount() {
     this.container.innerHTML = `<section class="work">
       ${this.routeNav.html()}
-      ${this.loopBar.html()}
       <div class="workInfo">
         <span class="viewSlot" id="viewSlot"></span>
         <span class="progress" id="progress"></span>
         ${projectButtonsHtml()}
       </div>
-      <p class="small deidReminder" id="deidReminder" hidden></p>
       <div class="projectPanels">${projectPanelsHtml(this.project)}</div>
       <div id="tabBody"></div>
       <p class="srOnly" id="announce" aria-live="polite"></p>
     </section>`;
     this.routeNav.wire(this.container, this);
-    this.loopBar.wire($('#loopBox', this.container));
     placeProjectBox($('.work', this.container));
     $('#newFile').onclick = this.onNewFile;
-    this.projectBar = wireProjectBar(this.container, { project: this.project, method: this.method, onChange: () => this.changed() });
+    this.projectBar = wireProjectBar(this.container, { project: this.project, method: this.method, onChange: () => this.changed(), openMemos: () => this.method.memos?.() });
     wireSelectionBar(this);
     this.render();
   }
@@ -130,7 +127,6 @@ export class Workspace {
     const focusKey = this.takeFocusRequest() ?? document.activeElement?.closest?.('[data-focus]')?.dataset.focus;
     refreshWordsToCheck(this);
     this.routeNav.follow(this.container, this.tab);
-    this.loopBar.draw();
     const progress = $('#progress', this.container);
     progress.hidden = this.tab !== 'read'; // one count, on the reading step only
     progress.textContent = this.readCount();
@@ -139,7 +135,7 @@ export class Workspace {
     const body = $('#tabBody', this.container);
     if (this.tab === 'later') renderLaterStep(body, this.routeNav.step);
     else if (this.tab === 'preconceptions') renderPreconceptionsStep(body, this);
-    else if (this.tab === 'memos') renderMemosStep(body, { project: this.project, memoTarget: null, onChange: () => this.changed() });
+    else if (this.tab === 'memos') renderMemosPage(body, this, false);
     else if (this.tab === 'deidentify') renderDeidentifyStep(body, this);
     else if (this.tab === 'report') renderReportStep(body, this);
     else TABS.find(([id]) => id === this.tab)[2](body, this);

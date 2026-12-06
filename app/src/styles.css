@@ -230,7 +230,6 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .projectHistory .why{display:block}
 .route{order:1;flex:1 1 100%;min-width:0;overflow-x:auto;padding:2px 2px 12px}
 .route ol{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
-#loopBox{order:1;flex:1 1 100%;min-width:0}
 #loopBox:empty{display:none}
 .loop{border:1px solid var(--orange);border-radius:var(--r);padding:12px 16px;margin:0 0 12px;display:grid;gap:6px}
 .loop p{margin:0}
@@ -284,7 +283,6 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 @media (pointer:coarse){.btn.small{min-height:44px}.routeStep{min-height:44px}}
 /* The form for a new code stays in view at the bottom of the answer. */
 .read2 #newCode{position:sticky;bottom:0;z-index:5;background:var(--paper);padding:8px 0;box-shadow:0 -6px 8px -6px rgba(0,0,0,.12)}
-.deidReminder{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .selectionBar{scroll-margin:12px 0 132px;position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .deidText{-webkit-touch-callout:none}
 /* Epic C2: keywords (keyness) for a group. */
@@ -763,19 +761,15 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .stepOf{white-space:nowrap}
 .stepMoves{display:flex;gap:8px;flex-wrap:wrap}
 .stepPurpose,.stepSame{flex:1 1 100%;margin:0}
-.work:not(.routeOpen) .route{display:none}
-.work.routeOpen .route{padding-top:4px}
+.work .route{display:none}
 @media (max-width:600px){
-  .work .route,.work:not(.routeOpen) .route{display:block}
-  #routeToggle{display:none}
+  .work .route{display:block}
   .stepName{font-size:20px}
 }
 .loopNote .btn{margin-left:8px;vertical-align:middle}
 .loop{position:relative}.loopClose{float:right;margin:0 0 8px 12px}
 /* the loop's one line shares the row with the count and project buttons */
-#loopBox{order:2;flex:0 1 auto;min-width:0}
-#loopBox .loopNote{margin:0 0 12px}
-#loopBox:has(.loop),#loopBox:has(details[open]){flex-basis:100%}
+#loopBox .loopNote{margin:8px 0 0}
 
 /* Epic K5: one visual language. A dashed border means a computer
    suggestion (and what the computer holds back), nothing else. The
@@ -837,6 +831,8 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .projectButtons{display:none}
 .topProject .projectButtons.open{display:flex;flex-direction:column;align-items:stretch;gap:8px;position:absolute;top:calc(100% + 8px);left:0;z-index:20;width:max-content;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
 .workInfo .projectButtons.open{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
+.stepMoves .projectBox{display:inline-block;position:relative}
+.stepMoves .projectButtons.open{display:flex;flex-direction:column;align-items:stretch;gap:8px;position:absolute;top:calc(100% + 8px);right:0;z-index:20;width:max-content;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
 /* Round 5, S2: names and definitions, one category under the other */
 .defineList{display:grid;gap:12px;max-width:760px}
 .defineRow{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px}
@@ -1041,7 +1037,19 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 /* Project overview (design round 9, direction B): the page a kept project
    opens on. The step's own header and the loop give way to the page's
    heading; Carry on goes back to the step, and the route with it. */
-.work.atHome :is(#stepHead,#loopBox){display:none}
+.work:is(.atHome,.offRoute) #stepHead{display:none}
+@media (max-width:600px){
+  /* On a phone the Project button lives in the step header, so the header
+     stays on the overview and the Memos page with only that button. */
+  .work:is(.atHome,.offRoute) #stepHead{display:flex;justify-content:flex-end}
+  .work:is(.atHome,.offRoute) #stepHead > :not(.stepMoves),.work:is(.atHome,.offRoute) .stepMoves > :not(.projectBox){display:none}
+}
+/* Design round 13 (5A): the steps, with how far each is, head the overview. */
+.homeRouteList{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.homeRouteList li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.homeRouteList li .small{color:var(--soft)}
+.pageHead{display:grid;gap:8px;justify-items:start;margin-bottom:16px}
+.pageHead p{margin:0}
 .homePage{display:grid;gap:16px}
 .homeTitle{margin:0;font-size:24px;line-height:1.25} /* the page heading here, since the step heading is hidden */
 .homePage .lede{margin:0}

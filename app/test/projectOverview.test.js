@@ -54,12 +54,12 @@ test('the codebook counts come from the codes, categories and code cards', () =>
   assert.deepEqual(codebookCounts(project), { codes: 2, categories: 0, loose: 2, undefinedCodes: 2 });
 });
 
-test('a kept project with work opens on the overview, and the Project menu has it', () => {
+test('a kept project with work opens on the overview, and the step header opens it', () => {
   const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(main, /const returning = project\.readAnswers\.size > 0 \|\| project\.codes\.names\(\)\.length > 0/);
   assert.match(main, /mountWorkspace\(startStep\(steps, project\.step\), \{ opening: true \}\)/);
-  const bar = fs.readFileSync(new URL('../src/ui/projectBar.js', import.meta.url), 'utf8');
-  assert.match(bar, /id="overviewButton"[^>]*>Project overview</);
+  const route = fs.readFileSync(new URL('../src/ui/routeBar.js', import.meta.url), 'utf8');
+  assert.match(route, /id="routeToggle"[^>]*>Overview</);
   const home = fs.readFileSync(new URL('../src/ui/coding/homeTab.js', import.meta.url), 'utf8');
   assert.ok(!/\.text\b/.test(home), 'the overview never reads an answer’s text');
 });
@@ -81,7 +81,7 @@ test('coding can keep to one question, and the choice is kept and written in the
 
 test('the tab title names the overview, not the hidden step', async () => {
   const src = fs.readFileSync(new URL('../src/ui/tabTitle.js', import.meta.url), 'utf8');
-  assert.match(src, /\.atHome \.homeTitle/);
+  assert.match(src, /\.atHome, \.offRoute\) \.homeTitle/);
 });
 
 test('re-entry walk: long code lists are cut down and grouped, and Carry on goes back to real work', () => {

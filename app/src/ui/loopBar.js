@@ -131,7 +131,9 @@ export class LoopBar {
   // Design round 10 (cause K4): the loop says which steps repeat, so it is
   // not shown on De-identify and the report, which are not part of any
   // round. The box stays, empty, so the loop can come back on other steps.
-  shown() { return !OUTSIDE_LOOPS.includes(this.ws.routeNav?.step?.tool); }
+  // Design round 13 (4A): the loop is drawn on the Project overview, under
+  // the steps, not above every step.
+  shown() { return this.ws.tab === 'home' || !OUTSIDE_LOOPS.includes(this.ws.routeNav?.step?.tool); }
 
   boxHtml() { return this.shown() ? loopHtml(this.ws.project, this.answerIds(), this.starting, this.compact(), this.folded()) : ''; }
 

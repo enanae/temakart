@@ -1,5 +1,6 @@
 // The project overview (design round 9, direction B): the page a kept
-// project opens on, and the first item of the Project menu. It is built
+// project opens on, and what the Overview button in the step header opens
+// (design round 13, 5A): it lists the steps with how far each one is. It is built
 // only from what the project already keeps, so it adds no new record:
 // where you were in your steps, your last session from the audit trail,
 // the memos on the project, the data as a table of students by questions
@@ -12,6 +13,7 @@ import { memoBlockHtml, memoWhen } from '../memoBlock.js';
 import { lastSession, dataGrid, codebookCounts, medianInterviewWords } from '../../core/overview.js';
 import { MODES } from '../../core/familiarisation.js';
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
+import { groupWords } from '../../core/methods.js';
 
 const MEMOS_SHOWN = 3;
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
@@ -19,6 +21,41 @@ const num = (n) => n.toLocaleString('en-GB');
 
 function questionLabels(ws, questions) {
   return questions.map((q, i) => ({ short: `Q${i + 1}`, name: ws.corpus.questionName(q) || String(q) }));
+}
+
+// How far a step is, from counts the project already keeps; nothing for
+// a step whose progress has no count.
+function stepStatus(ws, step) {
+  const coded = ws.project.codes.byAnswer.size;
+  const total = ws.answers.length;
+  if (step.tool === 'deidentify') return ws.wordsLeft ? `${plural(ws.wordsLeft, 'word')} to check` : 'all words checked';
+  if (step.tool === 'familiarisation') return `${num(ws.project.readAnswers.size)} of ${num(total)} answers read`;
+  if (['readCode', 'preliminaryCoding'].includes(step.tool)) return `${num(coded)} of ${num(total)} answers coded`;
+  if (step.tool === 'codeCards') {
+    const c = codebookCounts(ws.project);
+    return c.codes ? `${plural(c.codes, 'code')}, ${num(c.undefinedCodes)} without a definition` : '';
+  }
+  if (step.tool === 'categories') {
+    const n = ws.project.categories.categories.length;
+    const g = groupWords(ws.project.method);
+    return n ? plural(n, g.one, g.many) : '';
+  }
+  return '';
+}
+
+function stepsHtml(ws) {
+  const { steps } = ws.routeNav;
+  const at = ws.workStep ?? ws.routeNav.current;
+  const items = steps.map((step, i) => {
+    if (!step.home) return '';
+    const status = stepStatus(ws, step);
+    return `<li${i === at ? ' class="here"' : ''}><button class="btn small${i === at ? ' on' : ''}" data-home-step="${i}" data-focus="home-step-${i}"${i === at ? ' aria-current="step"' : ''}>${step.number ? `${step.number} ` : ''}${esc(step.label)}</button>${step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span>' : ''}${status ? `<span class="small">${esc(status)}</span>` : ''}</li>`;
+  }).join('');
+  return `<section class="box homeRoute" aria-labelledby="homeRouteTitle">
+    <h3 id="homeRouteTitle">Your steps</h3>
+    <ol class="homeRouteList">${items}</ol>
+    <div id="loopBox"></div>
+  </section>`;
 }
 
 function carryOnHtml(ws) {
@@ -140,11 +177,12 @@ export function renderHomeTab(body, ws) {
     <p class="lede">${esc(ws.fileName ?? '')}: ${plural(ws.answers.length, 'answer')} from ${plural(people, 'student')} to ${plural(questions, 'question')}. You have read ${num(ws.project.readAnswers.size)}.</p>
     ${carryOnHtml(ws)}
     <div class="homeCols">
-      <div class="homeCol">${memosHtml(ws)}${codebookHtml(ws)}${sessionHtml(ws)}</div>
+      <div class="homeCol">${stepsHtml(ws)}${memosHtml(ws)}${codebookHtml(ws)}${sessionHtml(ws)}</div>
       <div class="homeCol">${gridHtml(ws)}${howItReadsHtml(ws)}</div>
     </div>
   </div>`;
   $('#homeCarryOn', body)?.addEventListener('click', () => ws.routeNav.open(ws.workStep ?? ws.routeNav.current, ws));
+  for (const button of $$('[data-home-step]', body)) button.onclick = () => ws.routeNav.open(Number(button.dataset.homeStep), ws);
   $('#homeTrail', body)?.addEventListener('click', () => ws.projectBar.open('history'));
   $('#homeBook', body)?.addEventListener('click', () => ws.openStepWithTab('codebook'));
   wireGridKeys(body);
