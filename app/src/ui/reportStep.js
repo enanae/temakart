@@ -133,13 +133,15 @@ export function renderReportStep(body, ws) {
 }
 
 // Round 9, problem 2: on a narrow screen the results come first and the
-// methods section draft and the exports are folded under them. On a wide
-// screen both are open, the draft beside the results. A section the
-// person opens or closes stays so for this visit.
+// methods section draft is folded under them; on a wide screen the draft
+// is open beside the results. The exports are folded at every size: open,
+// eight files each with its own check were the most closed doors of any
+// screen on a laptop (screen limits, 6 Dec). A section the person opens or
+// closes stays so for this visit.
 const NARROW = '(max-width: 900px)';
 function foldOpen(ws, part) {
   const chosen = ws.reportFolds?.[part];
-  const open = chosen ?? !window.matchMedia(NARROW).matches;
+  const open = chosen ?? (part === 'exports' ? false : !window.matchMedia(NARROW).matches);
   return open ? ' open' : '';
 }
 

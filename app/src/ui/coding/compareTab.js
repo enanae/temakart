@@ -68,12 +68,12 @@ function grid(ws, groups, seen) {
       const chosen = chosenRow && ws.compareChoice.group === group.key;
       const kind = !read ? 'unread' : count ? '' : 'z';
       const text = read ? `${count} of ${read}` : 'not read yet';
-      return `<td class="${kind}${chosen ? ' sel' : ''}"><button class="cellBtn" data-cat="${category.id}" data-group="${esc(group.key)}" data-focus="cell-${category.id}-${esc(group.key)}" aria-pressed="${chosen}">${text}${stripHtml({ count, read, size }, unit, category.colour)}</button></td>`;
+      return `<td class="${kind}${chosen ? ' sel' : ''}"><button class="cellBtn" data-arrow-cell data-cat="${category.id}" data-group="${esc(group.key)}" data-focus="cell-${category.id}-${esc(group.key)}" aria-pressed="${chosen}">${text}${stripHtml({ count, read, size }, unit, category.colour)}</button></td>`;
     }).join('');
     return `<tr class="${chosenRow ? 'chosenRow' : ''}"><th scope="row" class="rowName">
       <span class="swatch" style="background:var(${category.colour})"></span> ${rowIndent(ws, category)}${esc(category.name)}</th>${cells}</tr>`;
   }).join('');
-  return `<div class="gridWrap"><table class="cmp"><caption class="srOnly">Students with each ${rowWord(ws)}, out of the students read in each group</caption>${head}${rows}</table></div>`;
+  return `<div class="gridWrap"><table class="cmp" data-arrows data-columns="${groups.length}"><caption class="srOnly">Students with each ${rowWord(ws)}, out of the students read in each group</caption>${head}${rows}</table></div>`;
 }
 
 // Only says what the table actually shows.

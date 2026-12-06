@@ -19,7 +19,7 @@ export const MOST_PRESSES_TO_FIRST_CODE = 10;
 const WHAT = {
   wordsInView: 'words in the first view',
   words: 'words on the page',
-  controlsInView: 'things to press in the first view',
+  controlsInView: 'things to press in the first view (an arrow-key group counts once)',
   doors: 'closed folds and menus',
   filledInView: 'filled buttons in the first view',
 };
@@ -37,7 +37,8 @@ export function countScreen() {
   const height = innerHeight;
   const width = innerWidth;
   const inView = (r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < height && r.right > 0 && r.left < width;
-  const unseen = (el) => el.closest('script,style,.srOnly,[aria-hidden="true"],[hidden]');
+  // Chromium gives the content of a closed fold a box, though it is not on screen.
+  const unseen = (el) => el.closest('script,style,.srOnly,[aria-hidden="true"],[hidden],details:not([open]) > :not(summary)');
   const wordCount = (text) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
   let words = 0;
@@ -66,13 +67,18 @@ export function countScreen() {
     return a > 0.5 && 0.299 * r + 0.587 * g + 0.114 * b < 128;
   };
   const filledInView = controlsInView.filter((el) => el.tagName === 'BUTTON' && dark(getComputedStyle(el).backgroundColor)).length;
+  // A group moved through with the arrow keys (code lists, a table of
+  // results, a set of options) is one stop for the hand and the eye, as
+  // for Tab: it counts once.
+  const GROUP = '[data-arrows],[role="radiogroup"],[role="tablist"],[role="grid"]';
+  const stops = (list) => new Set(list.map((el) => el.closest(GROUP) ?? el)).size;
 
   return {
     wordsInView,
     words,
     screens: Math.round((document.documentElement.scrollHeight / height) * 10) / 10,
-    controlsInView: controlsInView.length,
-    controls: controls.length,
+    controlsInView: stops(controlsInView),
+    controls: stops(controls),
     doors: closedFolds + closedMenus,
     filledInView,
   };

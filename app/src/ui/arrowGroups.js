@@ -4,7 +4,10 @@
 // stop: Tab enters on the chosen code (or the first), the arrow keys,
 // Home and End move inside it, and Tab leaves (the WAI-ARIA "roving
 // tabindex" pattern). The group itself carries role="group" and a label.
-const ITEMS = ':scope > button, :scope > details > button, :scope > [data-arrow-item] > button';
+// A table of results marks its cell buttons data-arrow-cell and gives the
+// group data-columns, so up and down move by a row (screen limits, 6 Dec:
+// Counts per code per group was 18 Tab stops for 3 codes).
+const ITEMS = ':scope > button, :scope > details > button, :scope > [data-arrow-item] > button, :scope [data-arrow-cell]';
 
 function itemsOf(group) {
   return [...group.querySelectorAll(ITEMS)].filter((item) => !item.disabled && item.offsetParent !== null);
@@ -19,8 +22,6 @@ export function settleTabStops(group) {
   for (const item of items) item.tabIndex = item === stop ? 0 : -1;
 }
 
-const MOVES = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-
 function onKey(event) {
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   const group = event.target.closest?.('[data-arrows]');
@@ -29,7 +30,9 @@ function onKey(event) {
   const at = items.indexOf(event.target);
   if (at < 0) return;
   let next = null;
-  if (event.key in MOVES) next = items[Math.max(0, Math.min(items.length - 1, at + MOVES[event.key]))];
+  const row = Number(group.dataset.columns) || 1;
+  const by = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: row, ArrowUp: -row }[event.key];
+  if (by !== undefined) next = items[Math.max(0, Math.min(items.length - 1, at + by))];
   else if (event.key === 'Home') next = items[0];
   else if (event.key === 'End') next = items[items.length - 1];
   if (!next) return;

@@ -253,7 +253,8 @@ test('round 9, problem 2: on a narrow screen the Report opens on the results; th
   const src = readFileSync(new URL('../src/ui/reportStep.js', import.meta.url), 'utf8');
   assert.match(src, /<details class="box reportDraft reportFold" data-fold="draft"/);
   assert.match(src, /<details class="box reportExports reportFold" data-fold="exports"/);
-  assert.match(src, /const open = chosen \?\? !window\.matchMedia\(NARROW\)\.matches;/, 'open on a wide screen, folded on a narrow one, the person\'s choice kept');
+  // Screen limits (6 Dec): the exports are folded at every size; the draft opens on a wide screen.
+  assert.match(src, /const open = chosen \?\? \(part === 'exports' \? false : !window\.matchMedia\(NARROW\)\.matches\);/, 'draft open on a wide screen, exports folded, the person\'s choice kept');
   const exportsSrc = readFileSync(new URL('../src/ui/reportExports.js', import.meta.url), 'utf8');
   assert.match(exportsSrc, /<summary><h3 id="exportsTitle">Other exports<\/h3><\/summary>/, 'same heading, no new label');
 });
