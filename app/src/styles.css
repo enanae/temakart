@@ -564,8 +564,13 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 /* phone: move buttons in a bar at the bottom in thumb reach, similar answers before the picture */
 @media (max-width:600px){
   .cmp th[scope=row]{white-space:normal;max-width:120px}
-  .sideHead{order:-2}
-  .side .cards{order:-1}
+  /* design round 19: the small map beside the "Similar answers" heading, the note under the answers */
+  .similarOpen{grid-template-columns:minmax(0,1fr) 128px;grid-template-areas:"head map" "cards cards" "note note";align-items:start}
+  .similarOpen .sideHead{grid-area:head;flex-direction:column;align-items:flex-start;gap:6px}
+  .similarOpen .nearTop{display:contents}
+  .similarOpen .nearMap{grid-area:map}
+  .similarOpen .nearNote{grid-area:note}
+  .similarOpen .cards{grid-area:cards}
   .page{padding-top:16px}
   .foot{padding-bottom:calc(96px + var(--routeH) + env(safe-area-inset-bottom,0px))}
   /* the route sits at the bottom, in thumb reach; the reading buttons sit on it */
@@ -1142,3 +1147,10 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .mineGroup{padding-left:8px;border-left:4px solid var(--c,var(--line));font-weight:600;color:var(--ink)}
 .mineGroups .mine{display:inline-flex;flex-wrap:wrap}
 .mineOthers{margin:6px 0 0}
+
+/* Design round 19: on a phone or iPad, Give sits on the similar answer's own last line, not on a row of its own */
+@media (max-width:860px){
+  .nearCard{position:relative;gap:0}
+  .nearCard .card small{display:flex;align-items:center;min-height:44px;padding-right:calc(100% - 170px)}
+  .nearCard .give{position:absolute;right:10px;bottom:6px;max-width:calc(100% - 190px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}

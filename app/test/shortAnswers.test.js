@@ -38,7 +38,8 @@ test('screens say “answers”, not “interview”, about one student’s text
 test('round 12: similar answers come right after a short cloud of codes, coverage after them', () => {
   const src = read('ui/coding/readCodeTab.js');
   // Design round 13: in the short-answer list on a narrow screen the similar answers follow the row instead.
-  assert.match(src, /\$\{yourCodes\(ws\)\}\s*\$\{similarInRow \? '' : similarBox\(ws\)\}\s*\$\{varietyBar\(ws\)\}/);
+  // Design round 19: on a phone or iPad the similar answers come before the list of your codes.
+  assert.match(src, /\$\{similarFirst \? '' : yourCodes\(ws\)\}\s*\$\{similarInRow \? '' : similarBox\(ws\)\}\s*\$\{similarFirst \? yourCodes\(ws\) : ''\}\s*\$\{varietyBar\(ws\)\}/);
   assert.match(src, /<ul class="mine">/);
   assert.doesNotMatch(src, /mineRow/);
   assert.doesNotMatch(read('styles.css'), /\.mineRow/);
