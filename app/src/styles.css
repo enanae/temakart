@@ -41,7 +41,7 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .privacy .how{flex-basis:100%;margin:4px 0 0;max-width:70ch}
 .privacy .how p{margin:0 0 4px}
 .narrowOnly{display:none}
-.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.srOnly{position:absolute;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* left:0: text for screen readers inside a scrolled table must not widen the page */
 .privacy.alert b{color:var(--alert)}
 .page{max-width:1180px;margin:0 auto;padding-block:28px 48px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 
@@ -569,6 +569,8 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
   .page{padding-top:16px}
   .foot{padding-bottom:calc(96px + var(--routeH) + env(safe-area-inset-bottom,0px))}
   /* the route sits at the bottom, in thumb reach; the reading buttons sit on it */
+  /* a long label wraps instead of widening the page (route check, 6 Dec) */
+  .btn{white-space:normal;max-width:100%;padding-block:8px}
   .route{position:fixed;left:0;right:0;bottom:0;z-index:6;height:var(--routeH);box-sizing:border-box;background:var(--paper);border-top:1px solid var(--line);padding:6px max(12px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
   .route ol{gap:6px;flex-wrap:nowrap}
   .routeStep{min-height:44px;padding:0 10px 0 6px;font-size:14px}
@@ -714,7 +716,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .reportStep{display:grid;gap:12px}.reportStep h2{margin:0}
 .reportCols{display:grid;grid-template-columns:minmax(0,3fr) minmax(280px,2fr);gap:16px;align-items:start}
 @media (max-width:900px){.reportCols{grid-template-columns:1fr}}
-.reportCols.wide{grid-template-columns:1fr} /* the framework matrix needs the width */
+.reportCols.wide{grid-template-columns:minmax(0,1fr)} /* the framework matrix needs the width; it scrolls inside, the page does not */
 .reportProduct h3,.reportDraft h3{margin:0}
 .reportCat{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
 .reportCat h4{margin:0;display:flex;gap:8px;align-items:center;font-size:17px}

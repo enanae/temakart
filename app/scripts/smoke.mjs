@@ -4,29 +4,12 @@
 // request may carry a body.
 //
 //   npm run build && node scripts/smoke.mjs [screenshot folder]
-import http from 'node:http';
-import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { serveDist } from './lib/serveDist.mjs';
 
 // Playwright is installed globally on the test machine, not as a dependency.
 const { chromium } = createRequire(import.meta.url)('playwright');
-
-const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist');
-const SHOTS = process.argv[2];
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2' };
-
-function serve() {
-  const server = http.createServer((req, res) => {
-    const file = path.join(DIST, decodeURIComponent(new URL(req.url, 'http://x').pathname));
-    const target = fs.existsSync(file) && fs.statSync(file).isDirectory() ? path.join(file, 'index.html') : file;
-    if (!target.startsWith(DIST) || !fs.existsSync(target)) { res.writeHead(404).end(); return; }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(target)] ?? 'application/octet-stream' });
-    fs.createReadStream(target).pipe(res);
-  });
-  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
-}
 
 const check = (ok, message) => { if (!ok) throw new Error(message); console.log(`ok  ${message}`); };
 
@@ -38,7 +21,7 @@ async function chooseOwnToolsWhileReading() {
   await page.check('input[name="help"][value="while"]');
 }
 
-const server = await serve();
+const server = await serveDist();
 const home = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });

@@ -18,6 +18,15 @@ let openNext = false;
 // Asks the overview to draw this section open, once (from "Why these?").
 export function openHowItReadsNext() { openNext = true; }
 
+// "Why these?" and the codebook's "How?" open the explanation on the
+// Project overview, scrolled into view: it sits below the steps, so
+// without the scroll the overview's top was all that showed (route check).
+export function showHowItReads(ws) {
+  openHowItReadsNext();
+  ws.showTab('home', 'howReads');
+  document.getElementById('howReads')?.scrollIntoView({ block: 'start' });
+}
+
 function barsHtml(vector) {
   const part = [...vector.slice(0, BARS)];
   const top = Math.max(...part.map(Math.abs)) || 1;
