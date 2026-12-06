@@ -82,12 +82,16 @@ export function howItReadsHtml(ws) {
     <summary data-focus="howReads"><h3>How the computer reads your answers</h3>
       <span class="small">Each answer becomes a list of numbers; answers whose numbers point the same way count as similar. What that catches and what it misses.</span></summary>
     <div class="readSteps">${exampleHtml(ws, modelName)}${closenessHtml(ws)}${neverHtml(ws)}${missesHtml(modelName)}</div>
+    <p><button class="btn small show" id="howModel" data-focus="howModel">Embedding model and settings</button></p>
   </details>`;
 }
 
 export function wireHowItReads(body, ws) {
   const section = $('#howReads', body);
   if (section) section.ontoggle = () => { ws.howReadsOpen = section.open; };
+  // Design round 23: the model is chosen where it is explained (one home).
+  const model = $('#howModel', body);
+  if (model) model.onclick = () => ws.method?.computerTools?.();
   const button = $('#countNever', body);
   if (!button) return;
   button.onclick = () => {

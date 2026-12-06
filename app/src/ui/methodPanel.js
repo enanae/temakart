@@ -67,18 +67,15 @@ export function methodPanelHtml(project, adding) {
       <button class="btn small make" id="addSteps" data-focus="addSteps" aria-expanded="${adding}">Add steps from another method</button></div>
     ${adding ? addHtml() : ''}
     ${groupsHtml(switches)}
-    ${aboutHtml(switches)}
-    <div class="nav"><button class="btn small show" id="openComputerTools" data-focus="openComputerTools">Embedding model and settings</button></div>`;
+    ${aboutHtml(switches)}`;
 }
 
 // actions: { choose(), switchTool(id, on), addSteps(methodId, kindId),
-// computerTools() }.
+// }.
 // Both changes draw the workspace again, with this panel open.
 export function wireMethodPanel(box, actions, { toggleAdding }) {
   fillHelp($('#methodHelp', box), $('#methodHelpBtn', box), box);
   $('#changeMethod', box).onclick = actions.choose;
-  const tools = $('#openComputerTools', box);
-  if (tools) tools.onclick = actions.computerTools;
   const add = $('#addSteps', box);
   if (add) add.onclick = toggleAdding;
   const yes = $('#addStepsYes', box);

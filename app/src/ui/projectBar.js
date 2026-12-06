@@ -94,9 +94,6 @@ export function wireProjectBar(container, { project, method, onChange = () => {}
       choose: method.choose,
       switchTool: (id, on) => method.switchTool(id, on, `switch-${id}`),
       addSteps: (methodId, kindId) => { adding = false; method.addSteps(methodId, kindId, 'addSteps'); },
-      // The panel closes first, so its Escape does not wait behind the
-      // Computer tools screen (walk of 5 Dec, T2).
-      computerTools: () => { close(); method.computerTools(); },
     }, {
       toggleAdding: () => { adding = !adding; showMethod(adding ? 'addMethod' : 'addSteps'); },
     });
