@@ -943,7 +943,8 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .listRow:focus-visible{outline:3px solid var(--dblue);outline-offset:2px}
 .listRow .rowText{line-height:1.45}
 .listRow .rowCodes{grid-column:2;color:var(--soft)}
-.listPrompt{margin:8px 0 4px;font-size:17px}
+.listPrompt{margin:0;font-size:17px}
+.listHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:8px 0 4px}
 @media (min-width:901px){.read2.listMode .side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}}
 @media (max-width:600px){.listRow{grid-template-columns:1fr}.listRow .rowCodes{grid-column:1}}
 .famAnswers{margin:0;padding:0;list-style:none;display:grid;gap:0}

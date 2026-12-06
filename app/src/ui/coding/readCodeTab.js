@@ -56,27 +56,26 @@ function rowHtml(ws, j) {
     <span class="rowText">${shownHtml(ws.project, answer, partsDecorator(ws, answer))}</span>${codes.length ? `<span class="rowCodes small">${codes.map((c) => esc(c)).join(' · ')}</span>` : ''}</button></li>`;
 }
 
-// Rows drawn on each side of the open answer. Drawing all 100+ rows after
-// every code made coding twice as slow on a weak phone (performance is a
-// standing requirement); the rest are one press away.
+// Rows drawn after the open answer. Drawing all 100+ rows after every code
+// made coding twice as slow on a weak phone (performance is a standing
+// requirement); the rest are one press away.
+// First-session study (6 Dec): the open answer comes first, so the answer
+// and the code field are in view when the step opens; the rows before it
+// pushed the field 1.4 laptop screens down.
 const NEAR = 8;
 
 function nearRows(ws, rows) {
-  if (ws.wholeList) return { shown: rows, before: 0, after: 0 };
-  const at = rows.indexOf(ws.current);
-  const from = Math.max(0, at - NEAR);
+  if (ws.wholeList) return { shown: rows, hidden: 0 };
+  const at = Math.max(0, rows.indexOf(ws.current));
   const to = Math.min(rows.length, at + NEAR + 1);
-  return { shown: rows.slice(from, to), before: from, after: rows.length - to };
-}
-
-function moreRow(count, where) {
-  return count ? `<li class="listMore"><button class="btn small" data-whole-list data-focus="wholeList-${where}">Show the ${plural(count, `${where} answer`)}</button></li>` : '';
+  return { shown: rows.slice(at, to), hidden: rows.length - (to - at) };
 }
 
 function listItems(ws, rows, hereLi) {
-  const { shown, before, after } = nearRows(ws, rows);
+  const { shown, hidden } = nearRows(ws, rows);
   const items = shown.map((j) => (j === ws.current ? hereLi : rowHtml(ws, j))).join('');
-  return `${moreRow(before, 'earlier')}${items}${moreRow(after, 'later')}`;
+  const more = hidden ? `<li class="listMore"><button class="btn small" data-whole-list data-focus="wholeList">Show all ${plural(rows.length, 'answer')}</button></li>` : '';
+  return `${items}${more}`;
 }
 
 // The same keys in every step: J moves on, K goes back, D opens the most
@@ -305,6 +304,8 @@ export function renderReadCodeTab(body, ws) {
   const prompt = promptName(ws, answer.question);
   const sentences = hasSentences(answer.text);
   const inList = listMode(ws);
+  // First-session study: no "Codes for this answer" block before the first code; the field says what to do.
+  const coded = ws.project.codes.wholeCodesOf(answer.id).length + ws.project.codes.segmentsOf(answer.id).length > 0;
   // On a narrow screen the similar answers follow the row being coded;
   // beside the list they stay in view as it scrolls.
   const similarInRow = inList && window.matchMedia('(max-width:900px)').matches;
@@ -313,7 +314,7 @@ export function renderReadCodeTab(body, ws) {
       ${pageTabs(ws)}
       ${prompt && !inList ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
       <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer))}</p>
-      <div>
+      <div${coded ? '' : ' hidden'}>
         <div class="small label" id="codesLabel">Codes for this answer</div>
         <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
       </div>
@@ -330,7 +331,7 @@ export function renderReadCodeTab(body, ws) {
   const rows = inList ? questionRows(ws) : [];
   const hereLi = `<li class="here" aria-current="true" data-li="${ws.current}">${here}</li>`;
   const work = inList
-    ? `${prompt ? `<h3 class="listPrompt">${esc(prompt)} · ${plural(rows.length, 'answer')}</h3>` : ''}
+    ? `<div class="listHead">${prompt ? `<h3 class="listPrompt">${esc(prompt)} · ${plural(rows.length, 'answer')}</h3>` : ''}${questionScope(ws)}</div>
       <ol class="answerList" aria-label="Answers to this question">${listItems(ws, rows, hereLi)}</ol>`
     : here;
   const html = `<div class="read2${inList ? ' listMode' : ''}">
@@ -340,7 +341,7 @@ export function renderReadCodeTab(body, ws) {
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="A random order, the same on every visit">Random order ${key('J')}</button>
         <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Most different ${key('D')}</button>
       </div>
-      ${questionScope(ws)}
+      ${inList ? '' : questionScope(ws)}
       ${ws.hasMeaning ? '' : '<p class="srOnly" id="differentWait">“Most different” is ready once the similar answers are ready.</p>'}
       ${work}
     </div>

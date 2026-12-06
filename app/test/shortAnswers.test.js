@@ -209,3 +209,11 @@ test('design round 17: the overview opens on where you stopped and your last ses
   const method = readFileSync(new URL('../src/ui/methodScreen.js', import.meta.url), 'utf8');
   assert.match(method, /<details><summary>Answers by length/, 'length bands folded');
 });
+
+test('first-session study: the coding list opens on the answer being coded, no rows before it, one Show all button', () => {
+  const src = readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
+  assert.match(src, /return \{ shown: rows\.slice\(at, to\), hidden: rows\.length - \(to - at\) \};/);
+  assert.doesNotMatch(src, /earlier answer/, 'no rows drawn above the open answer');
+  assert.match(src, /<div class="listHead">/, 'the question choice sits in the list heading, not a row of its own');
+  assert.match(src, /<div\$\{coded \? '' : ' hidden'\}>/, 'no empty codes block before the first code');
+});
