@@ -1027,5 +1027,8 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .key.read{--c:var(--lblue)}
 .key.coded{--c:var(--yellow)}
 .key{display:inline-block;width:14px;height:8px;border-radius:3px;background:var(--c);vertical-align:1px}
-.homeQuestions{margin:0;padding-left:0;list-style:none;font-size:14px;display:grid;gap:4px}
+.homeQuestions{margin:0;padding-left:0;list-style:none;font-size:14px;display:grid;gap:6px}
+.homeQuestions li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
+.btn.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.questionScope{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 @media (max-width:900px){.homeCols{grid-template-columns:1fr}}
