@@ -200,3 +200,12 @@ test('semantic search in every method: the code chip opens answers close to the 
   assert.match(read('codingWorkspace.js'), /if \(panel === 'close'\) this\.findCloseToCode/);
   assert.match(read('codebookTab.js'), /ws\.keepsCodebook\(\) \|\| rule/, 'no coding rule field where the method keeps no codebook');
 });
+
+test('design round 17: the overview opens on where you stopped and your last session, no codebook box; the method list is not pushed down', () => {
+  const home = readFileSync(new URL('../src/ui/coding/homeTab.js', import.meta.url), 'utf8');
+  assert.match(home, /\$\{lastTimeHtml\(ws\)\}\s*<div class="homeCols">/, 'one box at the top');
+  assert.doesNotMatch(home, /homeCodebook|homeSession/, 'no codebook box, no separate last-session box');
+  assert.match(home, /const MEMOS_SHOWN = 1;/);
+  const method = readFileSync(new URL('../src/ui/methodScreen.js', import.meta.url), 'utf8');
+  assert.match(method, /<details><summary>Answers by length/, 'length bands folded');
+});
