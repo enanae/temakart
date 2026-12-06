@@ -59,7 +59,7 @@ const READING_TOOLS = ['readCode', 'readParagraphs', 'similar'];
 const FIRST = ['De-identify', 'deidentify'];
 
 const LEGACY = {
-  [HELP.WHILE]: [FIRST, ['Read', 'readParagraphs'], ['Grow a theme', 'growTheme'], ['Outliers', 'outliers']],
+  [HELP.WHILE]: [FIRST, ['Read', 'readParagraphs'], ['Theme suggestions', 'growTheme'], ['Outliers', 'outliers']],
   [HELP.AFTER]: [FIRST, ['Read and code', 'readCode'], ['Codebook', 'codeCards'], ['Codes to categories', 'categories'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare']],
 };
 

@@ -34,7 +34,7 @@ export class CodeCards {
 
   // Returns true when the field changed.
   set(code, field, value) {
-    if (!CARD_FIELDS.includes(field) && field !== 'fromCodebook' && field !== 'origin') throw new Error(`A code card has no field “${field}”.`);
+    if (!CARD_FIELDS.includes(field) && field !== 'fromCodebook' && field !== 'origin') throw new Error(`A codebook entry has no field “${field}”.`);
     const clean = typeof value === 'string' ? value.trim() : value;
     const card = this.of(code);
     if (card[field] === clean) return false;

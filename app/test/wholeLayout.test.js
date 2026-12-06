@@ -92,5 +92,5 @@ test('the audit trail gets the map settings once', () => {
   assert.equal(recordMap(history, request, 0.55), true);
   assert.equal(recordMap(history, request, 0.55), false);
   assert.equal(history.size, 1);
-  assert.match(mapTrailLine(request, 0.55), /^Whole map of 2 answers laid out with UMAP .* keeps 55% of each answer’s 5 closest answers/);
+  assert.match(mapTrailLine(request, 0.55), /^Map of all 2 answers laid out with UMAP .* keeps 55% of each answer’s 5 closest answers/);
 });

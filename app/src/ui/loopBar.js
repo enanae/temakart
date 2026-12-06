@@ -24,7 +24,7 @@ function changesLine(project) {
     c.codesAdded && `${plural(c.codesAdded, 'new code', 'new codes')}`,
     c.codesRemoved && `${plural(c.codesRemoved, 'code', 'codes')} removed`,
     c.answersRecoded && `${plural(c.answersRecoded, 'answer', 'answers')} coded differently`,
-    c.cardsChanged && `${plural(c.cardsChanged, 'code card', 'code cards')} changed`,
+    c.cardsChanged && `${plural(c.cardsChanged, 'codebook entry', 'codebook entries')} changed`,
   ].filter(Boolean);
   return parts.length ? `Since round ${last.n}: ${parts.join(', ')}.` : `Nothing has changed since round ${last.n}.`;
 }

@@ -51,7 +51,7 @@ export function suggestionsHtml(deciding, what) {
     return `<section class="ctDecide" aria-label="Make a code from this">${head}
       <div class="ctRow"><label for="ctCodeName" class="srOnly">Name of the code</label>
         <input id="ctCodeName" class="field" placeholder="Name of the code, in your words" data-focus="ctCodeName" autocomplete="off">
-        <button class="btn make" id="ctCodeStart" data-focus="ctCodeStart">Start the code</button>
+        <button class="btn make" id="ctCodeStart" data-focus="ctCodeStart">Create code</button>
         <button class="btn" id="ctCodeCancel">Not now</button></div>
       <p class="small warn" id="ctCodeError" role="alert"></p></section>`;
   }
@@ -61,7 +61,7 @@ export function suggestionsHtml(deciding, what) {
     const d = deciding.decided.get(i);
     const acts = d
       ? `<span class="small">${d === 'yes' ? `Has “${esc(code)}”` : 'Not this'}</span> <button class="btn small" data-undo="${i}" data-focus="undo-${i}">Undo</button>`
-      : `<button class="btn small make" data-yes="${i}" data-focus="yes-${i}">Give it the code</button><button class="btn small" data-no="${i}" data-focus="no-${i}">Not this</button>`;
+      : `<button class="btn small make" data-yes="${i}" data-focus="yes-${i}">Apply code</button><button class="btn small" data-no="${i}" data-focus="no-${i}">Not this</button>`;
     return `<li class="ctSuggestion${d ? ' done' : ''}"><span class="t">${esc(what.items[i].text)}</span><span class="small">${esc(what.meta(i))}</span><span class="nav">${acts}</span></li>`;
   }).join('');
   const more = indexes.length > deciding.shown ? `<button class="btn small show" id="ctMore" data-focus="ctMore">Show ${Math.min(MORE, indexes.length - deciding.shown)} more of ${indexes.length}</button>` : '';

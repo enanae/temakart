@@ -41,7 +41,7 @@ const MAP = { about: 'map' };
 export function mapTrailLine({ kind, modelId, texts }, kept) {
   const unit = kind === 'paragraphs' ? 'paragraph' : 'answer';
   const share = kept === null ? '' : `; it keeps ${Math.round(kept * 100)}% of each ${unit}’s ${CLOSEST} closest ${unit}s from other students among its ${CLOSEST} closest dots`;
-  return `Whole map of ${texts.length.toLocaleString('en-GB')} ${unit}s laid out with ${settingsLine(texts.length)}, from the embeddings of ${modelId}${share}`;
+  return `Map of all ${texts.length.toLocaleString('en-GB')} ${unit}s laid out with ${settingsLine(texts.length)}, from the embeddings of ${modelId}${share}`;
 }
 
 export function recordMap(history, request, kept) {

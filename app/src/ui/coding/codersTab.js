@@ -81,7 +81,7 @@ function walker(ws, rows) {
   const newField = ws.coderNew ? `<div class="walkNew"><label class="small label" for="settleCode">The new code</label>
       <input class="field" id="settleCode" data-focus="settleCode" list="settleCodes" autocomplete="off" value="${esc(ws.coderNewDraft ?? '')}">
       <datalist id="settleCodes">${ws.project.codeNames().map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
-      <button class="btn small make" id="settleNewGo" data-focus="settleNewGo">Give this code</button><p class="formError" id="settleError" role="alert"></p></div>` : '';
+      <button class="btn small make" id="settleNewGo" data-focus="settleNewGo">Use this code</button><p class="formError" id="settleError" role="alert"></p></div>` : '';
   return `<div class="coderWalk">
     <p class="walkTop"><b>Answer ${at + 1} of ${rows.length} coded differently</b> · ${settled} settled${decided ? ` · <span class="done">This one: ${esc(decided.choice === 'new' ? `${DONE_WORDS.new} “${decided.codes.at(-1)}”` : DONE_WORDS[decided.choice])}</span>` : ''}</p>
     <label class="cardField"><span>Why (optional, goes in the audit trail)</span>

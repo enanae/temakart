@@ -7,7 +7,7 @@ export const WAYS = Object.freeze({ VARIATION: 'variation', MIXED: 'mixed', OTHE
 
 export const WAY_NAMES = Object.freeze({
   [WAYS.VARIATION]: '“Next most different” (maximum variation)',
-  [WAYS.MIXED]: '“Next in mixed order”',
+  [WAYS.MIXED]: '“Next in random order”',
   [WAYS.OTHER]: 'another way, such as from a list',
 });
 

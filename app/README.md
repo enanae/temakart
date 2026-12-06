@@ -18,7 +18,7 @@ anywhere, and the page shows a live count of what it has sent out.
 | Check the columns | Confirms which columns hold the answer, the person and the question (guessed for them), and ticks which background columns to show beside each answer (faculty by default; gender and age off) |
 | Finding similar answers | Watches the model load and read each paragraph, inside a line marked "Your computer" |
 | Read | Reads one answer with its 5 most similar answers from other people, as a list and as a small map. Tags themes, makes new ones, "Next unread" (key J), "Next similar" (K), "Back" (B), "Only other questions", whole interview one click away. The move buttons sit above the answer (in a bar at the bottom on a phone) so they never move |
-| Grow a theme | Says yes or no (keys Y and N) to answers close to the ones already confirmed. Nothing joins a theme without a yes; a no is remembered. Also where themes are made without an answer (a codebook), renamed, and deleted with Undo. Theme names are unique |
+| Theme suggestions | Says yes or no (keys Y and N) to answers close to the ones already confirmed. Nothing joins a theme without a yes; a no is remembered. Also where themes are made without an answer (a codebook), renamed, and deleted with Undo. Theme names are unique |
 | Outliers | The 5% of paragraphs with no close neighbour from anyone else, leaving out answers that repeat a sentence from someone else |
 
 Focus stays on the control that was pressed after every change, and screen
@@ -105,7 +105,7 @@ once per visit and reused for the next file. Device profiles for the
 simulated users are in the project's user-profiles/devices.md.
 
 People can press "Start reading now" while the model works: they read and
-make themes at once, and the similar answers, theme proposals and unusual
+make themes at once, and the similar answers, theme suggestions and unusual
 answers appear when the model is done (the model's progress shows where
 they will appear). Leaving the file stops the model, so the processor is
 not kept busy for nothing.
