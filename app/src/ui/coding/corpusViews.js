@@ -18,8 +18,25 @@ import { STOP_WORDS, STOP_WORDS_VERSION, SPOKEN_FILLERS } from '../../core/stopW
 import { corpusToolOn } from '../../core/route.js';
 import { stopWordsFor } from '../../core/corpusTools.js';
 
-const SHOWN_WORDS = 40;
-const SHOWN_COUNTS = 50;
+// Design round 24: a list to look things up in opens on its top 10, with
+// the find field above it, and "Show N more" adds the next ones.
+const FIRST_SHOWN = 10;
+const MORE_SHOWN = 40;
+const shownOf = (ws, list) => ws.listShown?.[list] ?? FIRST_SHOWN;
+function moreHtml(ws, list, total) {
+  const left = total - shownOf(ws, list);
+  return left > 0 ? `<button class="btn small show" data-more="${list}" data-focus="more-${list}">Show ${Math.min(MORE_SHOWN, left)} more of ${left}</button>` : '';
+}
+function wireMore(body, ws) {
+  for (const button of body.querySelectorAll('[data-more]')) {
+    button.onclick = () => {
+      const list = button.dataset.more;
+      ws.listShown = { ...ws.listShown, [list]: shownOf(ws, list) + MORE_SHOWN };
+      ws.focusNext(button.dataset.focus);
+      ws.render();
+    };
+  }
+}
 const SHIPPED = new Set([...STOP_WORDS, ...SPOKEN_FILLERS]);
 
 // The paragraphs as they show, placeholders and all.
@@ -160,12 +177,12 @@ export function wordsView(ws, groups) {
   const picker = `<div class="seg keyGroups" role="group" data-arrows aria-label="Group">${groups.map((g) => `<button class="${g === target ? 'on' : ''}" data-key-group="${esc(g.key)}" data-focus="kg-${esc(g.key)}" aria-pressed="${g === target}">${esc(g.label)}</button>`).join('')}</div>`;
   const small = target.students.length < SMALL_GROUP
     ? `<p class="small few">${esc(target.label)} has ${plural(target.students.length, 'student')}, under ${SMALL_GROUP}, so its keywords say little on their own.</p>` : '';
-  const rows = words.slice(0, SHOWN_WORDS).map((w) => `<tr><th scope="row">${wordButton(ws, w.word, esc(w.word), chosen)}</th>
+  const rows = words.slice(0, shownOf(ws, 'keywords')).map((w) => `<tr><th scope="row">${wordButton(ws, w.word, esc(w.word), chosen)}</th>
       <td>${w.timesMore >= 100 ? 'over 100' : w.timesMore.toFixed(1)}</td><td>${w.logLikelihood.toFixed(1)}</td><td>${w.students}</td><td>${w.uses}</td></tr>`).join('');
   const table = words.length
     ? `<div class="gridWrap"><table class="keyTable"><caption>More common in ${esc(target.label)} than in the other groups, and not likely by chance${corpusToolOn(ws.project, 'concordance') ? '. Press a word for every use.' : ''}</caption>
         <thead><tr><th scope="col">Word</th><th scope="col">Times more often</th><th scope="col">Log-likelihood</th><th scope="col">Students here</th><th scope="col">Uses here</th></tr></thead>
-        <tbody>${rows}</tbody></table></div>${words.length > SHOWN_WORDS ? `<p class="small">The ${SHOWN_WORDS} most typical of ${words.length}.</p>` : ''}`
+        <tbody>${rows}</tbody></table></div>${moreHtml(ws, 'keywords', words.length)}`
     : `<p class="small" role="status">No word is used by at least ${plural(min, 'student')} in ${esc(target.label)} and clearly more often than in the other groups.</p>`;
   const list = `${table}
     <label class="small keyMin">Leave out words used by fewer than <input class="field" type="number" min="1" max="50" id="keyMin" data-focus="keyMin" value="${min}"> students</label>`;
@@ -182,6 +199,7 @@ export function wireWords(body, ws) {
   for (const button of $$('[data-key-group]', body)) button.onclick = () => { ws.keyGroup = button.dataset.keyGroup; ws.focusNext(button.dataset.focus); ws.render(); };
   wireRulesLine(body, ws);
   wireWordList(body, ws);
+  wireMore(body, ws);
   const min = $('#keyMin', body);
   if (min) {
     min.onchange = () => {
@@ -249,9 +267,9 @@ export function countsView(ws, groups, paneKey = 'counts') {
   const texts = shownTexts(ws);
   const out = leftOut(ws);
   const { words, counted } = wordFrequencies(texts, { stopWords: out, groupOf: (id) => groupOf.get(id) ?? null });
-  const shown = words.slice(0, ws.countsShown ?? SHOWN_COUNTS);
+  const shown = words.slice(0, shownOf(ws, 'counts'));
   const kwic = corpusToolOn(ws.project, 'concordance');
-  const more = words.length > shown.length ? `<button class="btn small show" id="countsMore" data-focus="countsMore">Show ${Math.min(SHOWN_COUNTS, words.length - shown.length)} more of ${words.length - shown.length}</button>` : '';
+  const more = moreHtml(ws, 'counts', words.length);
   const total = `<p class="small">${counted.toLocaleString('en-GB')} words counted, ${words.length.toLocaleString('en-GB')} different.</p>`;
   if (groups.length) {
     return `<div class="keyWords countWords">
@@ -272,6 +290,6 @@ export function wireCounts(body, ws) {
   wireRulesLine(body, ws);
   wireFind(body, ws);
   wireWordList(body, ws);
-  $('#countsMore', body)?.addEventListener('click', () => { ws.countsShown = (ws.countsShown ?? SHOWN_COUNTS) + SHOWN_COUNTS; ws.focusNext('countsMore'); ws.render(); });
+  wireMore(body, ws);
   $('#countsStudent', body)?.addEventListener('change', (event) => { ws.countsStudent = event.target.value; ws.focusNext('countsStudent'); ws.render(); });
 }

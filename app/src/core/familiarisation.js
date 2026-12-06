@@ -26,14 +26,25 @@ export class Familiarisation {
   // null. order: one of ORDERS, or null to follow the method's computer
   // help (see orderIn). mode: one of MODES, or null to follow the
   // answers' length. question: the question open in question mode.
-  // questionsRead: questions opened in question mode.
-  constructor({ read = [], current = null, order = null, mode = null, question = null, questionsRead = [] } = {}) {
+  // questionsRead: questions opened in question mode. groupsRead: per
+  // question and order, the groups (clusters, or runs of GROUP_SIZE
+  // answers) the person has finished, kept for when they come back.
+  constructor({ read = [], current = null, order = null, mode = null, question = null, questionsRead = [], groupsRead = {} } = {}) {
     this.read = new Set(read);
     this.current = current;
     this.order = order;
     this.mode = mode;
     this.question = question;
     this.questionsRead = new Set(questionsRead);
+    this.groupsRead = Object.fromEntries(Object.entries(groupsRead).map(([k, v]) => [k, new Set(v)]));
+  }
+
+  // The groups finished in one question read in one order.
+  groupsReadIn(question, order) { return this.groupsRead[groupKey(question, order)] ?? new Set(); }
+
+  finishGroup(question, order, n) {
+    const key = groupKey(question, order);
+    (this.groupsRead[key] ??= new Set()).add(n);
   }
 
   // The mode in use: the person's choice, else by question for short answers.
@@ -60,7 +71,23 @@ export class Familiarisation {
     this.read.add(personId);
   }
 
-  toJSON() { return { read: [...this.read], current: this.current, order: this.order, mode: this.mode, question: this.question, questionsRead: [...this.questionsRead] }; }
+  toJSON() { return { read: [...this.read], current: this.current, order: this.order, mode: this.mode, question: this.question, questionsRead: [...this.questionsRead], groupsRead: Object.fromEntries(Object.entries(this.groupsRead).map(([k, v]) => [k, [...v]])) }; }
+}
+
+const groupKey = (question, order) => `${order}\u0000${question}`;
+
+// Design round 24 (one shape for long lists): a list read through is cut
+// into groups the reader finishes one at a time. Without clusters, the
+// answers in the chosen order come in runs of this many.
+export const GROUP_SIZE = 20;
+
+// Runs of GROUP_SIZE over count items: [{ indexes }].
+export function runsOf(count, size = GROUP_SIZE) {
+  const runs = [];
+  for (let start = 0; start < count; start += size) {
+    runs.push({ indexes: Array.from({ length: Math.min(size, count - start) }, (_, i) => start + i) });
+  }
+  return runs;
 }
 
 // The interviews in the file's order: [{ personId, answers, group }],

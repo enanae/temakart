@@ -177,7 +177,6 @@ Close the list	baseline 2026-12-06
 Closeness	baseline 2026-12-06
 Cluster	baseline 2026-12-06
 Cluster …	baseline 2026-12-06
-Cluster … · …	baseline 2026-12-06
 Clustering and maps	baseline 2026-12-06
 Clustering method	baseline 2026-12-06
 Clusters and topic models	baseline 2026-12-06
@@ -758,7 +757,6 @@ Shortest first	baseline 2026-12-06
 Show	baseline 2026-12-06
 Show all of this student’s answers	baseline 2026-12-06
 Show all …	baseline 2026-12-06
-Show all … (… more)	baseline 2026-12-06
 Show all … codes	baseline 2026-12-06
 Show as a map	baseline 2026-12-06
 Show as a table	baseline 2026-12-06
@@ -768,7 +766,6 @@ Show for this answer	baseline 2026-12-06
 Show from now on	baseline 2026-12-06
 Show the answers as	baseline 2026-12-06
 Show the first …	baseline 2026-12-06
-Show the most typical only	baseline 2026-12-06
 Show the whole answer	baseline 2026-12-06
 Show the words	baseline 2026-12-06
 Show the … you said no to	baseline 2026-12-06
@@ -1053,3 +1050,9 @@ part …	baseline 2026-12-06
 ← Back to the table check	baseline 2026-12-06
 ← Back …	baseline 2026-12-06
 ↻ Steps can be revisited	baseline 2026-12-06
+Answers …–…	plain: a run of answers by number
+Answers read	plain: progress bar name
+read	plain: tick on a finished group
+Next cluster	field: cluster (cluster analysis)
+Next answers	plain: the next run of answers
+Mark as read	software: email and feed readers

@@ -19,7 +19,7 @@ import { plural } from './plural.js';
 import { collocations, MIN_PAIR, SPAN } from '../core/collocations.js';
 import { stopWordsOf } from '../core/wordCounts.js';
 
-const SHOWN = 200;
+const SHOWN = 50; // design round 24: lines to read through, 50 at a time
 const SORT_NAMES = { [ORDERS.BEFORE]: 'Words before', [ORDERS.AFTER]: 'Words after' };
 
 let overlay = null; // the panel over the content

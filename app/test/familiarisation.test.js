@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
-import { interviewsOf, orderInterviews, ORDERS } from '../src/core/familiarisation.js';
+import { interviewsOf, orderInterviews, ORDERS, Familiarisation, runsOf } from '../src/core/familiarisation.js';
 import { routeOf } from '../src/core/route.js';
 
 const answer = (id, personId, faculty) => ({ id, personId, question: 'q1', background: { Fakultet: faculty }, text: 'x' });
@@ -65,4 +65,21 @@ test('design round 18: a question\'s answers fold into clusters, most typical fi
   assert.equal(fam.orderIn('after'), ORDERS.FILE);
   fam.order = ORDERS.LENGTH;
   assert.equal(fam.orderIn('while'), ORDERS.LENGTH);
+});
+
+test('design round 24: groups finished are kept per question and order, and survive saving', () => {
+  const fam = new Familiarisation();
+  fam.finishGroup('q1', ORDERS.SIMILAR, 0);
+  fam.finishGroup('q1', ORDERS.SIMILAR, 2);
+  fam.finishGroup('q1', ORDERS.FILE, 1);
+  const back = Familiarisation.fromJSON(JSON.parse(JSON.stringify(fam)));
+  assert.deepEqual([...back.groupsReadIn('q1', ORDERS.SIMILAR)], [0, 2]);
+  assert.deepEqual([...back.groupsReadIn('q1', ORDERS.FILE)], [1]);
+  assert.equal(back.groupsReadIn('q2', ORDERS.SIMILAR).size, 0);
+});
+
+test('design round 24: answers without clusters come in runs of 20', () => {
+  assert.deepEqual(runsOf(45).map((r) => r.indexes.length), [20, 20, 5]);
+  assert.equal(runsOf(45)[2].indexes[0], 40);
+  assert.deepEqual(runsOf(0), []);
 });
