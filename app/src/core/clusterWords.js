@@ -3,10 +3,14 @@
 // word's share of the cluster's words, weighted by how rare it is across
 // all clusters. Stop words and de-identification placeholders are left
 // out, and a word must be used by at least two students in the cluster.
+// Round 5, S11: a word must also be clearly more common in the cluster
+// than in all the items (lift of at least 1.5), so words spread evenly
+// over every cluster (fikk, helt, ganske, godt) are not called typical.
 import { wordsOf } from './keyness.js';
 
 export const TYPICAL_WORDS = 8;
 const MIN_STUDENTS = 2;
+export const MIN_LIFT = 1.5;
 
 // items: [{ text, personId }] as they show; groups: [{ indexes }].
 // Returns one list of words per group, most typical first.
@@ -28,9 +32,11 @@ export function typicalWordsOf(items, groups, { stopWords = new Set(), top = TYP
   });
   const overall = new Map();
   for (const g of perGroup) for (const [w, c] of g.counts) overall.set(w, (overall.get(w) ?? 0) + c);
-  const average = perGroup.reduce((s, g) => s + g.total, 0) / Math.max(1, perGroup.length);
+  const grand = perGroup.reduce((s, g) => s + g.total, 0);
+  const average = grand / Math.max(1, perGroup.length);
+  const lift = (w, c, total) => (c / (total || 1)) / (overall.get(w) / (grand || 1));
   return perGroup.map(({ counts, people, total }) => [...counts]
-    .filter(([w]) => people.get(w).size >= MIN_STUDENTS)
+    .filter(([w, c]) => people.get(w).size >= MIN_STUDENTS && lift(w, c, total) >= MIN_LIFT)
     .map(([w, c]) => ({ word: w, score: (c / (total || 1)) * Math.log(1 + average / overall.get(w)) }))
     .sort((a, b) => b.score - a.score || a.word.localeCompare(b.word, 'nb'))
     .slice(0, top)

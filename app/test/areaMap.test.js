@@ -19,12 +19,20 @@ test('an outline goes round the inner dots and leaves one stray out', () => {
 
 test('where outlines overlap, the smaller one is chosen', () => {
   const big = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }, { x: 50, y: 50 }, { x: 10, y: 10 }, { x: 90, y: 90 }, { x: 10, y: 90 }, { x: 90, y: 10 }, { x: 50, y: 10 }];
-  const small = [{ x: 40, y: 40 }, { x: 60, y: 40 }, { x: 50, y: 60 }];
+  const small = [{ x: 40, y: 40 }, { x: 60, y: 40 }, { x: 60, y: 60 }, { x: 40, y: 60 }, { x: 50, y: 50 }];
   const dots = [...big, ...small];
-  const shapes = areaShapes(dots, [{ indexes: big.map((_, i) => i) }, { indexes: [10, 11, 12] }]);
+  const shapes = areaShapes(dots, [{ indexes: big.map((_, i) => i) }, { indexes: [10, 11, 12, 13, 14] }]);
   assert.equal(areaAt(shapes, 50, 46), 1);
   assert.equal(areaAt(shapes, 20, 80), 0);
   assert.equal(areaAt(shapes, 300, 300), -1);
+});
+
+test('a few dots, or dots in a line, get a ring each instead of a long thin outline (round 5, S11)', () => {
+  const line = [{ x: 0, y: 0 }, { x: 50, y: 51 }, { x: 100, y: 100 }, { x: 150, y: 149 }, { x: 200, y: 200 }, { x: 250, y: 251 }];
+  const [shape] = areaShapes(line, [{ indexes: line.map((_, i) => i) }]);
+  assert.ok(shape.rings, 'a line of dots is not a region');
+  assert.equal(areaAt([shape], 125, 125), -1, 'the empty middle of the band is not the cluster');
+  assert.equal(areaAt([shape], 101, 101), 0);
 });
 
 test('dots are placed in the box and found by tap and by arrow key', () => {
