@@ -12,7 +12,6 @@ import { fanOut } from './core/fanOut.js';
 import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey } from './core/session.js';
 import { HELP } from './core/project.js';
 import { routeOf, startStep, toolSwitches, SCREENS } from './core/route.js';
-import { OWN } from './core/methods.js';
 import { keepFile, forgetFile } from './core/keptFiles.js';
 import { MapLayouts } from './map/layoutClient.js';
 import { startMaps } from './map/wholeMap.js';
@@ -151,7 +150,7 @@ function read(file) {
     onChoose: (method, preconceptions) => {
       session.project.chooseMethod(method, preconceptions);
       saveSession(file.sessionKey, { ...session, about: { fileName: file.fileName, savedAt: Date.now() } });
-      startReading(file, session, { toolsFirst: method.id === OWN.id });
+      startReading(file, session);
     },
   });
 }
@@ -181,9 +180,10 @@ function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) 
 // reading and coding need no model, so the working screen opens at once.
 // Either way the working screen shows the model's progress where the
 // features that need it will appear.
-// toolsFirst: open the Computer tools screen once the workspace is there
-// (after "I'll choose the tools myself", epic H7).
-async function startReading(file, session, { toolsFirst = false } = {}) {
+// Every method, "I'll choose the tools myself" too, starts at step 1,
+// De-identify; Computer tools are one press away in the Method panel
+// (round 5, S14: it opened on the technical settings before any work).
+async function startReading(file, session) {
   const { answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, buffer, sessionKey } = file;
   const mine = ++opened;
   if (remembering === false) { forgetFile(sessionKey); forgetLayoutsOwnedBy(sessionKey); }
@@ -284,12 +284,10 @@ async function startReading(file, session, { toolsFirst = false } = {}) {
       preconceptions: project.expectation?.text ?? '',
       onCancel: back,
       onChoose: (method, preconceptions) => {
-        const toOwn = method.id === OWN.id && project.method?.id !== OWN.id;
         project.chooseMethod(method, preconceptions);
         steps = routeOf(project);
         workspace.save();
-        if (toOwn) openComputerTools();
-        else back();
+        back();
       },
     });
     $('.methodChoice h1', screen)?.focus({ preventScroll: true }); // not left on the page itself
@@ -326,7 +324,6 @@ async function startReading(file, session, { toolsFirst = false } = {}) {
   if (project.help === HELP.AFTER) {
     openWorkspace();
     focusStep(screen); // a new project opens on its first word to check
-    if (toolsFirst) openComputerTools();
   } else {
     // Focus goes to the answer, so reading and its keys start at once.
     readingScreen = renderReadingScreen(screen, { fileName, onStartNow: () => { openWorkspace(); focusStep(screen); } });
