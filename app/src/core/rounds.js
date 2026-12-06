@@ -10,7 +10,7 @@ import { sameName } from './names.js';
 // the code cards' definitions and rules.
 export function snapshotOf(project) {
   return {
-    codes: JSON.parse(JSON.stringify(project.codes.toJSON())),
+    codes: project.codes.perAnswer(), // whole answers and parts together
     categories: project.categories.categories.map(({ id, name, codes, parent }) => ({ id, name, codes: [...codes], parent: parent ?? null })),
     cards: Object.fromEntries(project.codes.names().map((code) => {
       const card = project.codeCards.of(code);

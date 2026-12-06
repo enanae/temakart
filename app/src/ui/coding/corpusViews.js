@@ -113,14 +113,14 @@ export function wordButton(ws, word, inner = esc(word), chosen = '') {
 }
 
 // The two columns: the list, and the pane its concordance shows in.
-export const besidePane = (list, paneKey, { wide = false, quoting = true } = {}) => `<div class="wordsTwo${wide ? ' wide' : ''}"><div class="wordList" data-pane="${esc(paneKey)}" data-quoting="${quoting}">${list}</div><section class="kwicHost" id="kwicHost"></section></div>`;
+export const besidePane = (list, paneKey, { wide = false, quoting = true, coding = false } = {}) => `<div class="wordsTwo${wide ? ' wide' : ''}"><div class="wordList" data-pane="${esc(paneKey)}" data-quoting="${quoting}" data-coding="${coding}">${list}</div><section class="kwicHost" id="kwicHost"></section></div>`;
 
 // J and K go through the words of a list, choosing each where the pane is
 // in view; Enter on a word moves into its lines.
 export function wireWordList(body, ws) {
   const list = $('.wordList', body);
   const host = $('#kwicHost', body);
-  if (host) mountPane(ws, host, list.dataset.pane, { quoting: list.dataset.quoting !== 'false' });
+  if (host) mountPane(ws, host, list.dataset.pane, { quoting: list.dataset.quoting !== 'false', coding: list.dataset.coding === 'true' });
   for (const button of $$('[data-uses]', body)) {
     button.onclick = (event) => openUses(ws, button.dataset.uses, button, { intoLines: event.detail === 0 && list?.contains(button) });
   }

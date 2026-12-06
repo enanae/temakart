@@ -940,3 +940,23 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .reviewList{margin:0;padding-left:20px;display:grid;gap:12px}
 .reviewItem p{margin:0 0 4px}
 .reviewPick{align-items:center}
+
+/* Design round 6: coded segments. The highlighter marks coded words; two
+   overlapping segments are marked stronger; the open code's words get an
+   edge. Sentences can be chosen with a click. */
+.quote .sent{cursor:pointer}
+mark.coded{background:color-mix(in srgb,var(--yellow) 45%,white);color:inherit;border-radius:3px;padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+mark.coded2{background:color-mix(in srgb,var(--yellow) 80%,white)}
+mark.coded.on{background:var(--yellow);text-decoration:underline 2px var(--ink);text-underline-offset:3px}
+.code.part{position:relative;padding-left:16px}
+.code.part::before{content:"";position:absolute;left:6px;top:7px;bottom:7px;width:4px;border-radius:2px;background:var(--yellow);outline:1px solid var(--ink)}
+.segList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.segList li{display:grid;gap:4px;justify-items:start;border-left:3px solid var(--yellow);padding-left:10px}
+.segList q{font-size:14px}
+.kwicPick{width:2em;vertical-align:top}
+.kwicCodes{min-width:10em;vertical-align:top}
+.kwicCodes .codeChip{display:inline-block;line-height:1.3;margin:0 4px 4px 0;border-radius:10px}
+@media (pointer:coarse){.kwicPick input{width:26px;height:26px}}
+.useCoding{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.useCoding label{flex-basis:100%}
+.useCoding .field{flex:1 1 14em}

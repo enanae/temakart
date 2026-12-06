@@ -1,5 +1,5 @@
 // The app's own small bar for words selected in an answer, in any reading
-// step: Concordance, every use of the word in context (epic C1), Hide
+// step: Code, for the answer being coded (design round 6), Concordance, every use of the word in context (epic C1), Hide
 // this detail (epic B2), and Use as quote, for the report (epic D1). A
 // longer selection, up to a few sentences, offers only Use as quote. On a
 // phone or tablet, tapping a word selects it and opens the same bar, since
@@ -15,6 +15,7 @@ let workspace = null;
 let bar = null;
 let words = null; // the part with the word buttons
 let noting = null; // the part that asks why this quote, once kept
+let coding = null; // the part that asks for a code (design round 6)
 let selected = null; // what was selected when the bar was placed
 
 const boxOf = (node) => (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest('.deidText');
@@ -69,7 +70,9 @@ function selection() {
   const isWords = text.length <= LONGEST && !text.includes('\n') && !range.cloneContents().querySelector('.placeholder');
   const quote = quotePlace(box, range);
   if (!isWords && !quote) return null;
-  return { words: isWords ? text : null, quote, rect: range.getBoundingClientRect(), answer: box.closest('[tabindex], button') };
+  const tools = workspace.partTools;
+  const codable = Boolean(quote && tools && box.closest('.quote') && quote.answerId === tools.answerId);
+  return { words: isWords ? text : null, quote, codable, rect: range.getBoundingClientRect(), answer: box.closest('[tabindex], button') };
 }
 
 function moveTo(rect) {
@@ -78,13 +81,15 @@ function moveTo(rect) {
 }
 
 function place() {
-  if (!noting.hidden) return; // the why box stays until it is closed
+  if (!noting.hidden || !coding.hidden) return; // the why box and the code field stay until closed
   selected = workspace && selection();
   bar.hidden = !selected;
   if (!selected) return;
   words.querySelectorAll('[data-words]').forEach((b) => { b.hidden = !selected.words; });
   bar.querySelector('#barUses').hidden ||= !corpusToolOn(workspace.project, 'concordance');
   bar.querySelector('#useQuote').hidden = !selected.quote;
+  bar.querySelector('#barCode').hidden = !selected.codable;
+  bar.querySelector('#barSentence').hidden = !selected.codable || workspace.partTools.isWhole(selected.quote);
   bar.dataset.words = selected.words ?? '';
   bar.returnTo = selected.answer;
   moveTo(selected.rect);
@@ -149,6 +154,68 @@ function saveNote() {
   closeNote();
 }
 
+// ---- Code (design round 6): the selected words, or the chosen
+// sentences, get a code. Enter codes; Shift+Enter codes and chooses the
+// next sentence; Esc closes. ----
+function showCoding() {
+  const field = coding.querySelector('#partCode');
+  field.value = '';
+  coding.querySelector('#partError').textContent = '';
+  const n = selected.quote.words;
+  coding.querySelector('#partSaid').textContent = `Code for these ${n === 1 ? 'word' : `${n} words`}`;
+  words.hidden = true;
+  coding.hidden = false;
+  bar.hidden = false;
+  moveTo(selected.rect);
+  field.focus();
+}
+
+// Opens the code field for what is selected in the answer, from the C key.
+// Returns whether there was something to code.
+export function openCodeForm() {
+  if (!bar || !workspace) return false;
+  if (coding.hidden) {
+    if (!noting.hidden) return false;
+    selected = selection();
+  }
+  if (!selected?.codable) return false;
+  showCoding();
+  return true;
+}
+
+function closeCoding({ keepFocus = false } = {}) {
+  coding.hidden = true;
+  words.hidden = false;
+  bar.hidden = true;
+  if (keepFocus) return;
+  const returnTo = bar.returnTo;
+  if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
+  else document.querySelector('.quote')?.focus({ preventScroll: true });
+}
+
+function codeSelected(thenNext) {
+  const field = coding.querySelector('#partCode');
+  try {
+    const { code, added } = workspace.codePart(selected.quote, field.value);
+    if (!added) {
+      coding.querySelector('#partError').textContent = `These words already have “${code}”.`;
+      field.focus();
+      return;
+    }
+    closeCoding({ keepFocus: true });
+    document.getSelection()?.removeAllRanges();
+    workspace.say(`Code “${code}” given to ${selected.quote.words === 1 ? 'one word' : `${selected.quote.words} words`}.`);
+    if (thenNext) workspace.partTools?.next();
+  } catch (error) {
+    coding.querySelector('#partError').textContent = error.message;
+    field.focus();
+  }
+}
+
+function widenToSentences() {
+  workspace.partTools?.widen(selected.quote);
+}
+
 // A tap on a touch screen selects the word under the finger.
 function selectWordAt(event) {
   if (event.pointerType !== 'touch' || !event.target.closest?.('.deidText')) return;
@@ -208,7 +275,13 @@ export function wireSelectionBar(ws) {
   const quote = button('Use as quote', 'make', useAsQuote);
   quote.id = 'useQuote';
   quote.title = 'Keep these words as a quote for the report';
-  words.append(concordance, hide, quote);
+  const code = button('Code', 'make', () => showCoding());
+  code.id = 'barCode';
+  code.title = 'Give these words a code (C)';
+  const sentence = button('Whole sentence', 'show', widenToSentences);
+  sentence.id = 'barSentence';
+  sentence.title = 'Choose the whole sentence these words are in';
+  words.append(code, sentence, concordance, hide, quote);
   noting = document.createElement('form');
   noting.className = 'quoteNote';
   noting.hidden = true;
@@ -219,7 +292,22 @@ export function wireSelectionBar(ws) {
   noting.addEventListener('submit', (event) => { event.preventDefault(); saveNote(); });
   noting.querySelector('#quoteDone').onclick = closeNote;
   noting.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeNote(); } });
-  bar.append(words, noting);
+  coding = document.createElement('form');
+  coding.className = 'quoteNote';
+  coding.hidden = true;
+  coding.innerHTML = `<label class="small" for="partCode" id="partSaid">Code for these words</label>
+    <input class="field" id="partCode" list="codeList" autocomplete="off" aria-describedby="partError partHow">
+    <p class="formError" id="partError" role="alert"></p>
+    <p class="small" id="partHow">Enter codes · Shift+Enter codes and chooses the next sentence · Esc closes</p>
+    <div class="nav"><button class="btn small make" type="submit">Code</button><button class="btn small" type="button" id="partClose">Close</button></div>`;
+  coding.addEventListener('submit', (event) => { event.preventDefault(); codeSelected(false); });
+  coding.querySelector('#partClose').onclick = () => closeCoding();
+  coding.querySelector('#partCode').addEventListener('input', () => { coding.querySelector('#partError').textContent = ''; });
+  coding.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeCoding(); }
+    if (event.key === 'Enter' && event.shiftKey) { event.preventDefault(); codeSelected(true); }
+  });
+  bar.append(words, noting, coding);
   document.body.append(bar);
   let timer = null;
   document.addEventListener('selectionchange', () => { clearTimeout(timer); timer = setTimeout(place, 120); });

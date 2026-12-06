@@ -8,6 +8,7 @@ import { METHODS } from '../../core/methods.js';
 import { plural } from '../plural.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
+import { partsDecorator } from './parts.js';
 
 // Epic A4: "Bring in a codebook" opens a file picker; the file is read in
 // this browser like the interview file, and only the codes, definitions,
@@ -86,10 +87,13 @@ function codeList(ws, shown) {
   return `<div class="bookList"><h2>${plural(counts.length, 'code')}</h2><p class="small" id="bookNote">${note}</p>${rows}</div>`;
 }
 
-function answerLine(ws, id) {
+// code: mark the parts of the answer that have it (design round 6).
+function answerLine(ws, id, code = null) {
   const i = ws.indexById.get(id);
   if (i === undefined) return null;
-  return { i, html: shownHtml(ws.project, ws.answer(i)), who: ws.studentName(i) };
+  const answer = ws.answer(i);
+  const decorate = code ? partsDecorator(ws, answer, { open: code, sentences: false, only: code }) : undefined;
+  return { i, html: shownHtml(ws.project, answer, decorate), who: ws.studentName(i) };
 }
 
 function exampleBox(ws, code) {
@@ -101,7 +105,7 @@ function exampleBox(ws, code) {
 // The code's answers, each with one button: open it, or use it as the
 // example.
 function answerList(ws, code, mode) {
-  const lines = ws.project.codes.answersWith(code).map((id) => answerLine(ws, id)).filter(Boolean);
+  const lines = ws.project.codes.answersWith(code).map((id) => answerLine(ws, id, code)).filter(Boolean);
   const action = mode === 'example' ? 'Use as the example' : `Open in ${coding(ws)}`;
   return `<div class="bookAnswers">${lines.map(({ i, html, who }, k) => `<div class="bookAnswer"><p><span class="t">${html}</span> <small>${esc(who)}</small></p>
       <button class="btn small ${mode === 'example' ? 'make' : 'go'}" data-${mode === 'example' ? 'example' : 'go'}="${i}" data-focus="${mode}-${k}">${action}</button></div>`).join('')}</div>`;
@@ -151,7 +155,7 @@ function mergePanel(ws, code) {
 }
 
 function splitPanel(ws, code) {
-  const lines = ws.project.codes.answersWith(code).map((id) => [id, answerLine(ws, id)]).filter(([, line]) => line);
+  const lines = ws.project.codes.answersWith(code).map((id) => [id, answerLine(ws, id, code)]).filter(([, line]) => line);
   const names = ws.project.codeNames().filter((n) => n !== code);
   return `<form class="bookForm" id="splitForm">
     <p class="small">Tick the answers that belong to a new or another code.</p>

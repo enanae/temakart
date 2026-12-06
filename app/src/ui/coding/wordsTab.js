@@ -38,7 +38,36 @@ function contextList(ws) {
   return `${studied}${findForm()}<h3>Most used words</h3><div class="wordPicks">${picks}</div>`;
 }
 
+// Design round 6 (S1): Code the uses, in summative content analysis. The
+// search terms on the left; on the right each term's concordance, where
+// every use can get a code.
+const USES = 'uses';
+function usesList(ws) {
+  const chosen = paneWord(USES);
+  const terms = ws.project.studiedWords;
+  if (!terms.length) {
+    const step = ws.routeNav.steps.findIndex((s) => s.tool === 'concordance');
+    return `<h3>Search terms</h3><p class="small">No search terms yet. Choose “Add to search terms” beside a word’s lines${step < 0 ? '' : ` in step ${step + 1}, ${esc(ws.routeNav.steps[step].label)}`}.</p>
+      ${step < 0 ? '' : `<button class="btn small go" id="toTerms" data-focus="toTerms" data-step="${step}">Go to step ${step + 1}</button>`}`;
+  }
+  const texts = ws.corpus.units.map((u) => ({ text: ws.project.deid.shown(u.text, u.personId, u.id), personId: u.personId, id: u.id }));
+  const items = terms.map((w) => {
+    const found = keywordInContext(texts, w, ws.project.formsOf(w));
+    return `<li>${wordButton(ws, w, esc(w), chosen)}<span class="small">${found.uses} uses</span></li>`;
+  }).join('');
+  return `<h3 id="usesHead">Search terms</h3><ul class="studiedWords" aria-labelledby="usesHead">${items}</ul>
+    <p class="small">A use is coded as the sentence it stands in. Its codes count for the answer and the student, as any code does.</p>`;
+}
+
+function renderUses(body, ws) {
+  body.innerHTML = `<div class="keyWords wordSearch">${besidePane(usesList(ws), USES, { quoting: false, coding: true })}</div>`;
+  wireWordList(body, ws);
+  const go = $('#toTerms', body);
+  if (go) go.onclick = () => ws.routeNav.open(Number(go.dataset.step), ws);
+}
+
 export function renderWordsTab(body, ws) {
+  if (ws.wordsView === USES) { renderUses(body, ws); return; }
   const counts = corpusToolOn(ws.project, 'wordCounts');
   const kwic = corpusToolOn(ws.project, 'concordance');
   if (!counts && !kwic) {

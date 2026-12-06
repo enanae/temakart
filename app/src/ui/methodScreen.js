@@ -8,7 +8,7 @@ import { plural } from './plural.js';
 import { renderNotSureScreen } from './notSureScreen.js';
 import { HELP_NAMES } from '../core/project.js';
 import {
-  GROUPS, METHODS, OWN, TOOL_STATE, CALLED, UNIT_NAMES, CODING_UNIT, HELPS,
+  GROUPS, METHODS, OWN, TOOL_STATE, CALLED, CODING_UNIT, CODING_UNIT_NAME, partName, HELPS,
   methodById, kindOf, presetFor, toolById, helpBuilt, TOOLS,
 } from '../core/methods.js';
 import { routeOf, builtCount, homeOf } from '../core/route.js';
@@ -96,10 +96,12 @@ function settingsHtml(state, method, codesBrought) {
   const helpNotes = [];
   if (state.methodHelp === HELPS.WORDS) helpNotes.push('Your method starts from words. Word tools come in a later update, so you start by reading and coding.');
   if (codesBrought && state.help === HELPS.WHILE) helpNotes.push(`Your ${codesBrought === 1 ? 'code' : `${codesBrought} codes`} from the file are shown on each answer, but can only be changed with “${HELP_NAMES.after}”.`);
-  const unitNote = method.unit === CODING_UNIT ? '' : `Your method often codes ${UNIT_PLURALS[method.unit]}. Here you code whole answers, everywhere in the app; similar answers are found paragraph by paragraph.`;
+  const how = 'To code part of an answer, click a sentence or select words; the field under the answer codes the whole answer. Counts are per answer and per student.';
+  const called = partName(method.id, state.kind) ?? (method.unit === CODING_UNIT ? null : UNIT_PLURALS[method.unit]);
+  const unitNote = called ? `Your method often codes ${called}. ${how}` : `Your method usually codes whole answers. ${how}`;
   const settings = [
     { id: 'help', label: 'Computer helps', value: HELP_NAMES[state.help], note: helpNotes.join(' '), options: [[HELPS.WHILE, HELP_NAMES.while], [HELPS.AFTER, HELP_NAMES.after]] },
-    { id: 'unit', label: 'Coding unit', value: UNIT_NAMES[CODING_UNIT], note: unitNote },
+    { id: 'unit', label: 'Coding unit', value: CODING_UNIT_NAME, note: unitNote },
     { id: 'called', label: 'Groups of codes are called', value: state.called, options: CALLED.map((c) => [c, c]) },
   ];
   return `<div class="settings">${settings.map((s) => settingHtml(s, state.open)).join('')}</div>`;

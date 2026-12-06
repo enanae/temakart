@@ -16,10 +16,14 @@ import { shownHtml } from '../shownText.js';
 import { mapOn, wireViewSwitch, renderReadingMap } from '../../map/readingMap.js';
 import { answerSource } from '../../map/mapSources.js';
 import { closestSentence } from '../../core/closestSentence.js';
+import { quoteText } from '../../core/quotes.js';
+import { isWholeSentences, partsDecorator, selectSentences, sentencesCovering, sentencesOf } from './parts.js';
+import { openCodeForm } from '../selectionBar.js';
 
 // The same keys in every step: J moves on, K goes back, D opens the most
 // different answer and S the next similar one (round 4, snag R10).
 const KEYS = { j: 'nextInOrder', k: 'back', d: 'mostDifferent' };
+const GRANEHEIM = 'graneheim';
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 
 // "advantages" -> "Advantages"; ordinary files say "Question 3".
@@ -44,7 +48,9 @@ function codeChips(ws) {
   if (!codes.length) return '<span class="small">No codes yet.</span>';
   return codes.map((code) => {
     const open = ws.peekCode === code;
-    return `<button class="code${open ? ' chosen' : ''}" data-peek="${esc(code)}" data-focus="chip-${esc(code)}" aria-expanded="${open}" aria-controls="peekCard">${esc(code)}</button>`;
+    // A code only on part of the answer carries a highlighter mark.
+    const part = !ws.project.codes.onWhole(ws.answer(ws.current).id, code);
+    return `<button class="code${open ? ' chosen' : ''}${part ? ' part' : ''}" title="${part ? 'On part of the answer' : 'On the whole answer'}" data-peek="${esc(code)}" data-focus="chip-${esc(code)}" aria-expanded="${open}" aria-controls="peekCard">${esc(code)}</button>`;
   }).join('');
 }
 
@@ -52,11 +58,34 @@ function peekCard(ws) {
   const code = ws.peekCode;
   if (!code) return '';
   const { definition } = ws.project.codeCards.of(code);
+  const answer = ws.answer(ws.current);
+  const onWhole = ws.project.codes.onWhole(answer.id, code);
   return `<div class="peek" id="peekCard" role="dialog" aria-label="Codebook entry for ${esc(code)}">
     <div class="peekHead"><b>${esc(code)}</b><span class="small">${plural(studentsWith(ws, code), 'student')}</span></div>
     <p class="small">${definition ? esc(definition) : 'No definition yet. Open it in the codebook to write one.'}</p>
-    <div class="nav"><button class="btn small away" id="peekRemove" data-focus="peekOpen">Remove from this answer</button><button class="btn small go" id="peekCardOpen">Open in codebook</button></div>
+    ${segmentRows(ws, answer, code, !onWhole)}
+    <div class="nav">${onWhole ? '<button class="btn small away" id="peekRemove" data-focus="peekOpen">Remove from this answer</button>' : ''}<button class="btn small go" id="peekCardOpen"${onWhole ? '' : ' data-focus="peekOpen"'}>Open in codebook</button></div>
   </div>`;
+}
+
+// The parts of this answer that have the code, each with its words as
+// they show (placeholders and all) and its own Remove. Graneheim and
+// Lundman's kind also condenses each meaning unit.
+function segmentRows(ws, answer, code, focusFirst) {
+  const segments = ws.project.codes.segmentsOf(answer.id).filter((s) => s.codes.some((c) => c.toLocaleLowerCase() === code.toLocaleLowerCase()));
+  if (!segments.length) return '';
+  const condense = ws.project.method?.kind === GRANEHEIM;
+  const rows = segments.map((s, k) => {
+    const words = quoteText(ws.project.deid, { ...s, personId: answer.personId }, answer.text);
+    const field = condense
+      ? `<label class="small" for="condense-${esc(s.id)}">Condensed meaning unit (optional)</label>
+        <input class="field" id="condense-${esc(s.id)}" data-condense="${esc(s.id)}" data-focus="condense-${esc(s.id)}" value="${esc(s.condensed ?? '')}" autocomplete="off">`
+      : '';
+    const quoted = ws.project.quotes.ofAnswer(answer.id).some((q) => q.from === s.from && q.to === s.to);
+    return `<li><q>${esc(words)}</q>${field}
+      <div class="nav"><button class="btn small make" data-quote-seg="${esc(s.id)}" data-focus="quote-${esc(s.id)}"${quoted ? ' disabled' : ''}>${quoted ? 'Kept as a quote' : 'Use as quote'}</button><button class="btn small away" data-uncode="${esc(s.id)}" data-focus="${focusFirst && k === 0 ? 'peekOpen' : `uncode-${esc(s.id)}`}">Remove from these words</button></div></li>`;
+  }).join('');
+  return `<p class="small">On ${segments.length === 1 ? 'these words' : `${segments.length} parts`} of the answer:</p><ul class="segList">${rows}</ul>`;
 }
 
 function answerMemos(ws) {
@@ -173,19 +202,20 @@ export function renderReadCodeTab(body, ws) {
       <div class="meta">${metaLine(ws)}</div>
       ${pageTabs(ws)}
       ${prompt ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
-      <p class="quote" tabindex="-1" data-focus="quote">${shownHtml(ws.project, answer)}</p>
+      <p class="quote" tabindex="-1" data-focus="quote" aria-describedby="partKeys">${shownHtml(ws.project, answer, partsDecorator(ws, answer))}</p>
       <div>
         <div class="small label" id="codesLabel">Codes for this answer</div>
         <div class="peekWrap"><div class="codes" id="answerCodes" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
       </div>
       ${surpriseHtml(ws.project, answer.id)}
       <form class="newTheme" id="newCode">
-        <input class="field" id="codeName" data-focus="codeName" list="codeList" placeholder="${esc(codingWords(ws.project.method).field)}" aria-label="New code" aria-describedby="codeError codeKeys" autocomplete="off">
+        <input class="field" id="codeName" data-focus="codeName" list="codeList" placeholder="${esc(codingWords(ws.project.method).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off">
         <datalist id="codeList">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
         <button class="btn make" type="submit" data-focus="codeName">Add code</button>
         <p class="formError" id="codeError" role="alert"></p>
       </form>
       <p class="small keyLine" id="codeKeys">Enter adds · Shift+Enter adds and opens the next answer · Esc leaves the field</p>
+      <p class="small keyLine" id="partKeys">To code part of the answer, click a sentence or select words. With the answer in focus: ↓ ↑ choose a sentence, Shift+↓ takes the next one too, C codes it.</p>
       ${answerMemos(ws)}
     </div>
     <div class="side" id="side">
@@ -198,6 +228,78 @@ export function renderReadCodeTab(body, ws) {
   </div>`;
   wire(body, ws);
   if (withMap) wireViewSwitch(ws);
+}
+
+// Choosing sentences (design round 6, A2). A click on a sentence chooses
+// it, Shift+click chooses up to it; a drag still selects any words. On a
+// touch screen a tap selects one word, as before (selectionBar.js), and the
+// bar offers Whole sentence.
+function choose(body, ws, s, extend, from = null) {
+  const anchor = from ?? (extend && ws.part ? ws.part.anchor : s);
+  if (selectSentences(body, anchor, s)) ws.part = { anchor, end: s };
+}
+
+function wireParts(body, ws) {
+  const quote = $('.quote', body);
+  const answer = ws.answer(ws.current);
+  const count = sentencesOf(answer).length;
+  // What the selection bar asks of this screen.
+  ws.partTools = {
+    answerId: answer.id,
+    isWhole: (place) => isWholeSentences(answer, place.from, place.to),
+    widen: (place) => {
+      const range = sentencesCovering(answer, place.from, place.to);
+      if (range) choose(body, ws, range[1], false, range[0]);
+    },
+    // After Shift+Enter: the sentence after the one just coded.
+    next: () => {
+      const end = ws.part?.end ?? -1;
+      if (end + 1 >= count) { ws.say('That was the last sentence of this answer.'); return; }
+      choose(body, ws, end + 1, false);
+      ws.say(`Sentence ${end + 2} of ${count} chosen. Press C to code.`);
+    },
+  };
+  let pointer = 'mouse';
+  quote.addEventListener('pointerdown', (event) => { pointer = event.pointerType; });
+  quote.addEventListener('click', (event) => {
+    if (pointer === 'touch') return;
+    const sentence = event.target.closest('[data-s]');
+    if (!sentence) return;
+    const selection = document.getSelection();
+    // A drag over words is the person's own selection: leave it.
+    if (!event.shiftKey && selection && !selection.isCollapsed) return;
+    choose(body, ws, Number(sentence.dataset.s), event.shiftKey);
+  });
+}
+
+// Keys on the answer: ↓ ↑ choose the next or previous sentence, Shift
+// takes more, C opens the code field for what is chosen. Returns whether
+// the key was used.
+function partKey(event, body, ws) {
+  if (!event.target.closest?.('.quote')) return false;
+  const count = sentencesOf(ws.answer(ws.current)).length;
+  const key = event.key;
+  if (key === 'ArrowDown' || key === 'ArrowUp') {
+    event.preventDefault();
+    const step = key === 'ArrowDown' ? 1 : -1;
+    const from = ws.part ? ws.part.end : (step > 0 ? -1 : count);
+    const s = Math.max(0, Math.min(count - 1, from + step));
+    choose(body, ws, s, event.shiftKey);
+    const n = ws.part.anchor === ws.part.end ? `Sentence ${s + 1} of ${count} chosen.` : `Sentences ${Math.min(ws.part.anchor, s) + 1} to ${Math.max(ws.part.anchor, s) + 1} of ${count} chosen.`;
+    ws.say(`${n} Press C to code.`);
+    return true;
+  }
+  if (key.toLowerCase() === 'c' && !event.shiftKey) {
+    event.preventDefault();
+    if (!openCodeForm()) ws.say('Choose a sentence with ↓ or select words first.');
+    return true;
+  }
+  if (key === 'Escape' && ws.part) {
+    ws.part = null;
+    document.getSelection()?.removeAllRanges();
+    return true;
+  }
+  return false;
 }
 
 // Each similar answer is cut to a few lines; scroll its text so the
@@ -251,6 +353,13 @@ function wire(body, ws) {
   for (const chip of $$('[data-peek]', body)) chip.onclick = () => ws.peek(chip.dataset.peek);
   $('#peekRemove', body)?.addEventListener('click', () => ws.removeCode(ws.peekCode));
   $('#peekCardOpen', body)?.addEventListener('click', () => ws.openCard(ws.peekCode));
+  for (const b of $$('[data-uncode]', body)) b.onclick = () => ws.uncodePart(b.dataset.uncode, ws.peekCode);
+  for (const b of $$('[data-quote-seg]', body)) b.onclick = () => ws.quotePart(b.dataset.quoteSeg);
+  for (const field of $$('[data-condense]', body)) {
+    field.onchange = () => ws.condensePart(field.dataset.condense, field.value);
+    field.onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); field.blur(); } };
+  }
+  wireParts(body, ws);
   for (const card of $$('[data-go]', body)) card.onclick = () => ws.go(Number(card.dataset.go));
   for (const tab of $$('[data-page]', body)) tab.onclick = () => ws.go(Number(tab.dataset.page));
   showNearSentences(body);
@@ -262,6 +371,7 @@ function wire(body, ws) {
   document.onkeydown = (event) => {
     if (event.key === 'Escape' && ws.peekCode) { event.preventDefault(); ws.closePeek(); return; }
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (partKey(event, body, ws)) return;
     const action = KEYS[event.key.toLowerCase()];
     if (!action) return;
     event.preventDefault();

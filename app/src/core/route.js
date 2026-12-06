@@ -53,6 +53,10 @@ const HOMES = {
   // Words step; keywords need them, so they open in Compare groups.
   wordCounts: { screen: SCREENS.CODING, tab: 'words', view: 'counts', within: 'Compare groups' },
   concordance: { screen: SCREENS.CODING, tab: 'words', view: 'search', within: 'the bar over a selected word' },
+  // Design round 6 (S1): the search terms' concordance with a code for each
+  // use. The step keeps its place in the route (it was Read and code), so
+  // saved work needs no move.
+  codeUses: { screen: SCREENS.CODING, tab: 'words', view: 'uses' },
   keywords: { screen: SCREENS.CODING, tab: 'compare', view: 'words', within: 'Compare groups' },
   // A List or Map switch inside the reading steps, never a step (epic G2).
   wholeMap: { within: 'reading steps' },
@@ -218,6 +222,9 @@ const RELATE_PURPOSE = {
 // says what this step does there (design round 5: Graneheim and Lundman's
 // themes are a level above their categories, on the same board).
 const STEP_PURPOSES = {
+  // Design round 6: the parts these steps code, in the method's words.
+  'Meaning units and coding': 'Code the meaning units of each answer: click a sentence or select words, then Code. Each can have a condensed meaning unit (Graneheim and Lundman 2004).',
+  'Initial coding': 'Code line by line, close to the data: ↓ chooses the next sentence, C codes it (Charmaz 2014).',
   'Themes (latent)': 'Group your categories under themes: the latent meaning that runs through them. Use “Group under” on each category.',
   'Summarising the data': 'Read each interview whole and write a short summary of what the student says, before you apply the codes (Fereday and Muir-Cochrane 2006).',
 };
@@ -233,7 +240,7 @@ export function purposeOf(tool, method) {
   if (tool === 'newCodesCurve' && method?.id === 'gt') return 'Judge, category by category, whether new data still adds to it, and write why; the curve of new codes is evidence beside it.';
   if (tool === 'relate') return (method?.id === 'gt' ? RELATE_PURPOSE[method.kind] ?? RELATE_PURPOSE.constructivist : RELATE_PURPOSE.other);
   if (tool === 'readCode' && METHODS.find(({ id }) => id === method?.id)?.group !== 'inductive' && method) {
-    return 'Read whole answers and code them with your codebook, adding codes where it falls short.';
+    return 'Read whole answers and code them, or parts of them, with your codebook, adding codes where it falls short.';
   }
   const note = TOOLS.find(({ id }) => id === tool)?.note ?? '';
   const called = method?.called;

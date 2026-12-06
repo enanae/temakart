@@ -12,7 +12,10 @@ import { codebookSheet, readCodebook, aboutPairs, ABOUT_SHEET, ABOUT_KEYS, metho
 export const CODING_FORMAT = 'temakart coding, version 1';
 const CODING_SHEET = 'Coding';
 const KEY = Object.freeze({ coder: 'Coder', answers: 'Answers looked at', model: 'Embedding model' });
-const HEAD = Object.freeze({ id: 'Answer id', fingerprint: 'Answer fingerprint', code: 'Code' });
+// Start and End (design round 6): a code on part of an answer, as
+// character places in the answer's text; empty for a whole-answer code. A
+// file without them reads as whole-answer codes, as before.
+const HEAD = Object.freeze({ id: 'Answer id', fingerprint: 'Answer fingerprint', code: 'Code', start: 'Start', end: 'End' });
 
 // What this project keeps about the two coders: the name or initials this
 // coder puts in the coding file, and (from F3) the partner's coding.
@@ -45,15 +48,18 @@ export function codingOf(project) {
 export function codingFileSheets(project, { fingerprints, coder = '', at = Date.now() }) {
   const coding = codingOf(project);
   const ids = Object.keys(coding).filter((id) => id in fingerprints.byAnswer);
-  const rows = [[HEAD.id, HEAD.fingerprint, HEAD.code]];
+  const rows = [[HEAD.id, HEAD.fingerprint, HEAD.code, HEAD.start, HEAD.end]];
   for (const id of ids) {
-    const codes = coding[id].length ? coding[id] : [''];
-    for (const code of codes) rows.push([id, fingerprints.byAnswer[id], code]);
+    const whole = project.codes.wholeCodesOf(id);
+    const segments = project.codes.segmentsOf(id);
+    if (!whole.length && !segments.length) rows.push([id, fingerprints.byAnswer[id], '', '', '']);
+    for (const code of whole) rows.push([id, fingerprints.byAnswer[id], code, '', '']);
+    for (const s of segments) for (const code of s.codes) rows.push([id, fingerprints.byAnswer[id], code, s.from, s.to]);
   }
   const codes = project.codeNames().length;
   const about = [
     ['What this is', 'One coder’s coding from temakart. The other coder brings it in on the two-coder step; you can also bring your own back in on a computer that does not keep your work.'],
-    ['What it holds', `For ${ids.length} ${ids.length === 1 ? 'answer' : 'answers'} looked at: the answer id, a fingerprint of the answer and its codes (an empty code means the answer was read and given none). Also the codebook: ${codes} ${codes === 1 ? 'code' : 'codes'} with definitions, coding rules and the answer id of each example.`],
+    ['What it holds', `For ${ids.length} ${ids.length === 1 ? 'answer' : 'answers'} looked at: the answer id, a fingerprint of the answer and its codes (an empty code means the answer was read and given none). A code on part of an answer has Start and End: where the part starts and ends in the answer, counted in characters. Also the codebook: ${codes} ${codes === 1 ? 'code' : 'codes'} with definitions, coding rules and the answer id of each example.`],
     ['What it never holds', 'Interview text, memos, or the computer’s readings of the answers.'],
     ['About the fingerprints', 'A fingerprint is a short code made from an answer’s id and text, so the app can check that both coders coded the same answers. The text cannot be read back from it. Someone who guessed a very short answer word for word could check the guess against it.'],
     [KEY.coder, coder.trim()],
@@ -97,6 +103,8 @@ export function readCodingFile(sheets) {
   if (format !== CODING_FORMAT || !sheet) throw new Error('This is not a coding file from temakart. Ask your partner to save one on the two-coder step.');
   const fingerprints = {};
   const coding = {};
+  const segments = {}; // { answerId: [{ from, to, code }] }
+  const whole = {}; // { answerId: [code] }: codes given without Start and End
   for (const row of sheet.rows) {
     const id = String(row[HEAD.id] ?? '').trim();
     if (!id) continue;
@@ -104,10 +112,14 @@ export function readCodingFile(sheets) {
     coding[id] ??= [];
     const code = String(row[HEAD.code] ?? '').trim();
     if (code && !coding[id].some((c) => sameName(c, code))) coding[id].push(code);
+    const from = Number.parseInt(row[HEAD.start], 10);
+    const to = Number.parseInt(row[HEAD.end], 10);
+    if (code && Number.isInteger(from) && Number.isInteger(to) && to > from) (segments[id] ??= []).push({ from, to, code });
+    else if (code) (whole[id] ??= []).push(code);
   }
   let book = null;
   try { book = readCodebook(sheets.filter((s) => s.name !== CODING_SHEET)); } catch { book = null; }
-  return { coder: about.get(KEY.coder) ?? '', model: about.get(KEY.model) ?? '', fingerprint: about.get(ABOUT_KEYS.fingerprint) ?? '', method: about.get(ABOUT_KEYS.method) ?? '', fingerprints, coding, book };
+  return { coder: about.get(KEY.coder) ?? '', model: about.get(KEY.model) ?? '', fingerprint: about.get(ABOUT_KEYS.fingerprint) ?? '', method: about.get(ABOUT_KEYS.method) ?? '', fingerprints, coding, segments, whole, book };
 }
 
 // Whether a coding file was made from this interview file. mine: from
@@ -128,7 +140,12 @@ export function restoreOwnCoding(project, file, fileName, exampleOf) {
   let codes = 0;
   for (const [id, list] of Object.entries(file.coding)) {
     project.readAnswers.add(id);
-    for (const code of list) if (project.codeAnswer(id, code) !== null) codes++;
+    const parts = file.segments?.[id] ?? [];
+    // A code with a Start and End goes back on its part; a code also given
+    // without them goes on the whole answer.
+    for (const { from, to, code } of parts) if (project.codeSegment(id, from, to, code).code !== null) codes++;
+    const onPartsOnly = (code) => parts.some((p) => sameName(p.code, code)) && !file.whole?.[id]?.some((c) => sameName(c, code));
+    for (const code of list) if (!onPartsOnly(code) && project.codeAnswer(id, code) !== null) codes++;
   }
   const answers = Object.keys(file.coding).length;
   project.history.add(`Brought back my own coding file “${fileName}”: ${answers} ${answers === 1 ? 'answer' : 'answers'}, ${codes} ${codes === 1 ? 'code' : 'codes'} given`);

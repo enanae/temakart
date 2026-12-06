@@ -14,6 +14,7 @@ import { SCREENS } from '../../core/route.js';
 import { RouteNav, renderLaterStep, renderPreconceptionsStep, tidyToolHeading } from '../routeBar.js';
 import { saveSession } from '../../core/session.js';
 import { answersFromUnits, answerVectors, blindNumbers, mixedOrder } from '../../core/answers.js';
+import { quoteText, wordsIn } from '../../core/quotes.js';
 import { VarietyTracker } from '../../core/variety.js';
 import { dot } from '../../core/neighbours.js';
 import { MeaningStatus } from '../meaningStatus.js';
@@ -26,6 +27,7 @@ import { WAYS } from '../../core/readingWays.js';
 import { renderSaturationTab } from './saturationTab.js';
 import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, renderMemosStep, wireProjectBar } from '../projectBar.js';
 import { renderReadCodeTab } from './readCodeTab.js';
+import { snapToWords } from './parts.js';
 import { renderCodebookTab } from './codebookTab.js';
 import { renderRelateTab } from './relateTab.js';
 import { renderNoCodeTab } from './noCodeTab.js';
@@ -110,6 +112,7 @@ export class CodingWorkspace {
     if (first.view) this.setView(first.tab, first.view);
     this.chosenCode = null; // the code whose "Move to" line is showing
     this.peekCode = null; // the code whose small card is open on the answer
+    this.part = null; // { anchor, end }: the sentences chosen in the answer (design round 6)
     this.bookCode = null; // the code shown in the Codebook tab
     this.bookPanel = null; // null, 'answers', 'example', 'merge' or 'split'
     this.memoWriting = null; // { key, draft }: the memo being written
@@ -192,6 +195,7 @@ export class CodingWorkspace {
     progress.hidden = this.tab !== 'code'; // one count, on the coding step only
     progress.textContent = `${this.project.readAnswers.size.toLocaleString('en-GB')} of ${this.answers.length.toLocaleString('en-GB')} answers read`;
     document.onkeydown = null; // each tab sets its own keys
+    this.partTools = null; // set by the coding step, for the selection bar's Code
     $('#viewSlot', this.container).innerHTML = ''; // reading steps put the List or Map switch here (epic G2)
     const body = $('#tabBody', this.container);
     if (this.tab === 'later') renderLaterStep(body, this.routeNav.step);
@@ -297,6 +301,7 @@ export class CodingWorkspace {
     this.current = i;
     this.openedHere = null; // similar answers seal again for the next answer
     this.peekCode = null;
+    this.part = null;
     if (this.memoWriting?.key.startsWith('answer|')) this.memoWriting = null;
     this.markRead(i);
     this.tab = 'code';
@@ -361,6 +366,46 @@ export class CodingWorkspace {
     this.focusNext('quote');
     this.changed();
     this.say(`Removed “${code}” from this answer.`);
+  }
+
+  // ---- coded segments (design round 6): part of the current answer ----
+  // place: { answerId, from, to } in the answer's text (selectionBar.js).
+  codePart(place, name) {
+    const isNew = !this.project.findCode(name);
+    const answer = this.answers[this.indexById.get(place.answerId)];
+    const { from, to } = snapToWords(answer.text, place.from, place.to);
+    const { code } = this.project.codeSegment(place.answerId, from, to, name);
+    if (code === null) return { code: name.trim(), added: false };
+    if (isNew) this.project.history.add(`Made the code “${code}”`);
+    this.focusNext('quote');
+    this.changed();
+    return { code, added: true };
+  }
+
+  uncodePart(segmentId, code) {
+    this.project.uncodeSegment(segmentId, code);
+    if (!this.project.codes.find(code)) this.project.history.add(`Removed the code “${code}”`);
+    if (!this.project.codes.hasCode(this.answers[this.current].id, code)) this.peekCode = null;
+    this.focusNext(this.peekCode ? 'peekOpen' : 'quote');
+    this.changed();
+    this.say(`Removed “${code}” from these words.`);
+  }
+
+  // A coded segment kept as a quote for the report, as Use as quote does
+  // for selected words.
+  quotePart(segmentId) {
+    const segment = this.project.codes.segmentById(segmentId);
+    if (!segment) return;
+    const answer = this.answers[this.indexById.get(segment.answerId)];
+    const words = wordsIn(quoteText(this.project.deid, { ...segment, personId: answer.personId }, answer.text));
+    this.project.chooseQuote({ answerId: answer.id, personId: answer.personId, from: segment.from, to: segment.to }, { who: this.quoteWho(answer.id), words });
+    this.focusNext(`quote-${segmentId}`);
+    this.changed();
+    this.say(`Kept as a quote for the report (${this.project.quotes.size} so far).`);
+  }
+
+  condensePart(segmentId, text) {
+    if (this.project.condenseSegment(segmentId, text)) this.changed();
   }
 
   // ---- code cards (epic A1): a small card at the code, the full card in
