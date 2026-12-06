@@ -1,15 +1,16 @@
 // Epic H1: which method are you using? Shown after the file check, in place
 // of "When should the computer help?", and again from the Method button.
-// The left side lists the ten methods in three groups; the right side shows
-// the picked method: its kinds, its steps, three settings and what it
-// leaves out at the start. Nothing is picked in advance.
+// The left side lists the method families (right-sizing, 6 Dec: 7, not
+// 10 methods); the right side shows the picked one: its approaches, its
+// steps, three settings and what it leaves out at the start. Nothing is
+// picked in advance.
 import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { BANDS, SHORT_WORDS } from '../core/dataShape.js';
 import { renderNotSureScreen } from './notSureScreen.js';
 import { HELP_NAMES } from '../core/project.js';
 import {
-  GROUPS, METHODS, OWN, TOOL_STATE, CALLED, CODING_UNIT, CODING_UNIT_NAME, partName, HELPS,
+  GROUPS, FAMILIES, familyOf, approachOf, OWN, TOOL_STATE, CALLED, CODING_UNIT, CODING_UNIT_NAME, partName, HELPS,
   methodById, kindOf, presetFor, toolById, helpBuilt, TOOLS,
 } from '../core/methods.js';
 import { routeOf, builtCount, homeOf } from '../core/route.js';
@@ -17,24 +18,44 @@ import { routeOf, builtCount, homeOf } from '../core/route.js';
 const lowerFirst = (text) => text.charAt(0).toLocaleLowerCase() + text.slice(1);
 const UNIT_PLURALS = { paragraph: 'paragraphs', sentence: 'sentences' };
 
+// picked: the family (or 'own') whose method is chosen.
 const methodButton = ({ id, name, line }, picked) => `<button class="mth${picked === id ? ' on' : ''}" data-method="${id}" data-focus="method-${id}" aria-pressed="${picked === id}">
     <b>${esc(name)}</b><span class="small">${esc(line)}</span></button>`;
 
-function listHtml(picked) {
-  const groups = GROUPS.map((group) => `<div class="mthGroup">
-      <h2>${esc(group.title)} <span class="small">· ${esc(group.term)}</span></h2>
-      ${METHODS.filter((m) => m.group === group.id).map((m) => methodButton(m, picked)).join('')}
-    </div>`).join('');
+// The family a method belongs to, as the list names it.
+const pickedOf = (methodId) => (methodId === OWN.id ? OWN.id : familyOf(methodId)?.id ?? null);
+
+function listHtml(methodId) {
+  const picked = pickedOf(methodId);
   // Design round 10: “I’m not sure” comes first, for people who do not
   // know their method’s name yet (choice overload is worst when
   // preferences are unclear, Chernev et al. 2015).
   return `<div class="mthOther mthUnsure">${methodButton({ id: 'unsure', name: 'I’m not sure', line: 'Answer three questions' }, picked)}</div>
-    ${groups}<div class="mthOther">
+    <div class="mthGroup">${FAMILIES.map((f) => methodButton(f, picked)).join('')}</div><div class="mthOther">
       ${methodButton({ id: OWN.id, name: 'I’ll choose the tools myself', line: 'For a method not listed here' }, picked)}
     </div>`;
 }
 
+// A family with several approaches (qualitative content analysis, thematic
+// analysis) asks which one at once: they start from different places.
+function approachesHtml(state) {
+  const family = familyOf(state.method);
+  if (!family || family.approaches.length < 2) return '';
+  const here = approachOf(state.method, state.kind);
+  const term = (a) => a.term || GROUPS.find((g) => g.id === methodById(a.method).group)?.term;
+  const radios = family.approaches.map((a, k) => {
+    const on = a === here;
+    return `<button class="kind${on ? ' on' : ''}" role="radio" data-approach="${k}" data-focus="approach-${k}" aria-checked="${on}" tabindex="${on ? 0 : -1}">${esc(a.name)} <span class="small">· ${esc(term(a))}</span></button>`;
+  }).join('');
+  const method = methodById(state.method);
+  const what = here?.kind ? kindOf(method, here.kind).note : method.about;
+  return `<div class="mthPart"><h3 id="approachLabel">Which approach?</h3>
+    <div class="kinds approaches" role="radiogroup" aria-labelledby="approachLabel">${radios}</div>
+    <p class="small">${esc(what)}</p></div>`;
+}
+
 function kindsHtml(method, kind) {
+  if (approachOf(method.id, kind.id)?.kind) return ''; // the approach is the kind
   if (method.kinds.length === 1) return kind.note ? `<p class="small">${esc(kind.note)}</p>` : '';
   const radios = method.kinds.map((k) => `<button class="kind${k.id === kind.id ? ' on' : ''}" role="radio" data-kind="${k.id}" data-focus="kind-${k.id}"
       aria-checked="${k.id === kind.id}" tabindex="${k.id === kind.id ? 0 : -1}">${esc(k.name)}</button>`).join('');
@@ -70,9 +91,9 @@ function stepsHtml(state, kind) {
 // "I'll choose the tools myself" (snag N7): the person ticks the tools
 // that become steps, instead of getting every tool as a step. Only tools
 // that open a screen can be a step; De-identify and the report always are.
-const OWN_STEP_TOOLS = TOOLS.filter(({ id }) => homeOf(id)?.screen && !homeOf(id).within && !['similar', 'readParagraphs'].includes(id));
+const OWN_STEP_TOOLS = TOOLS.filter(({ id, unused }) => !unused && homeOf(id)?.screen && !homeOf(id).within && !['similar', 'readParagraphs'].includes(id));
 const OWN_TICKED = new Set(OWN.kinds[0].steps.map(([, tool]) => tool));
-export const ownTools = () => Object.fromEntries(OWN_STEP_TOOLS.map(({ id }) => [id, OWN_TICKED.has(id)]));
+export const ownTools = () => Object.fromEntries([...OWN_STEP_TOOLS.map(({ id }) => [id, OWN_TICKED.has(id)]), ...TOOLS.filter((t) => t.unused).map(({ id }) => [id, false])]);
 
 function ownToolsHtml(state) {
   if (state.method !== OWN.id) return '';
@@ -130,8 +151,10 @@ function detailHtml(state, codesBrought) {
   const details = state.details
     ? `<div id="mthDetails">${kindsHtml(method, kind)}${settingsHtml(state, method, codesBrought)}${leftOutHtml(preset)}</div>`
     : '';
-  return `${note}<h2>${esc(method.name)}</h2><p>${esc(method.about)}</p>
-    ${setupLineHtml(state, method, kind)}${details}${ownToolsHtml(state)}${stepsHtml(state, kind)}`;
+  const family = familyOf(method.id);
+  const several = family?.approaches.length > 1;
+  return `${note}<h2>${esc(several ? family.name : method.name)}</h2><p>${esc(several ? family.about : method.about)}</p>
+    ${approachesHtml(state)}${setupLineHtml(state, method, kind)}${details}${ownToolsHtml(state)}${stepsHtml(state, kind)}`;
 }
 
 // Design round 10 (cause K1): picking a method already settles its kind,
@@ -139,7 +162,7 @@ function detailHtml(state, codesBrought) {
 // as one line, set by the method, with one Change that opens them all.
 function setupLineHtml(state, method, kind) {
   const parts = [
-    method.kinds.length > 1 ? kind.name : null,
+    method.kinds.length > 1 && !approachOf(method.id, kind.id)?.kind ? kind.name : null,
     `computer helps ${lowerFirst(HELP_NAMES[state.help])}`,
     `groups of codes are called ${state.called}`,
   ].filter(Boolean);
@@ -276,7 +299,8 @@ export function renderMethodScreen(container, options) {
 
   const pick = (id) => {
     if (id === 'unsure') { askQuestions(); return; }
-    state = presetState(id, null);
+    const first = FAMILIES.find((f) => f.id === id)?.approaches[0] ?? { method: id };
+    state = presetState(first.method, first.kind ?? null);
     for (const button of $$('.mth', list)) {
       const on = button.dataset.method === id;
       button.classList.toggle('on', on);
@@ -285,7 +309,7 @@ export function renderMethodScreen(container, options) {
     start.disabled = false;
     const narrow = placeDetail(id);
     showDetail();
-    $('#methodSay', container).textContent = `${methodById(state.method).name}. Its steps are shown ${narrow ? 'right below it' : 'next to the list'}.`;
+    $('#methodSay', container).textContent = `${FAMILIES.find((f) => f.id === id)?.name ?? methodById(state.method).name}. Its steps are shown ${narrow ? 'right below it' : 'next to the list'}.`;
   };
 
   // On a narrow screen the method's details open right under its button,
@@ -309,14 +333,31 @@ export function renderMethodScreen(container, options) {
   });
 
   function wireDetail() {
-    const kinds = $$('.kind', detail);
+    const kinds = $$('.kind[data-kind]', detail);
     const pickKind = (kindId) => {
       state = { ...presetState(state.method, kindId, state.note), details: true };
       showDetail();
       detail.querySelector(`[data-kind="${CSS.escape(kindId)}"]`)?.focus();
     };
     for (const radio of kinds) radio.onclick = () => pickKind(radio.dataset.kind);
-    detail.querySelector('.kinds')?.addEventListener('keydown', (event) => {
+    // An approach is a method, or one kind of it.
+    const family = familyOf(state.method);
+    const approaches = $$('[data-approach]', detail);
+    const pickApproach = (k) => {
+      const a = family.approaches[k];
+      state = { ...presetState(a.method, a.kind ?? null, state.note), details: state.details };
+      showDetail();
+      $$('[data-approach]', detail)[k]?.focus();
+    };
+    for (const radio of approaches) radio.onclick = () => pickApproach(Number(radio.dataset.approach));
+    detail.querySelector('.approaches')?.addEventListener('keydown', (event) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const at = approaches.findIndex((r) => r.getAttribute('aria-checked') === 'true');
+      pickApproach((at + step + approaches.length) % approaches.length);
+    });
+    detail.querySelector('.kinds:not(.approaches)')?.addEventListener('keydown', (event) => {
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
       if (!step) return;
       event.preventDefault();

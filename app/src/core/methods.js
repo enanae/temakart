@@ -8,7 +8,11 @@
 
 // built: false for tools from later epics. They stay in the table so the
 // profiles are complete, but the app shows only built tools. note: one line
-// for the Method panel.
+// for the Method panel. Right-sizing (6 Dec): phase: a tool that is one
+// method's own phase (focused coding, the outcome space, the framework
+// matrix...); the Method panel lists it only while it is on, so other
+// methods do not show it. unused: no method's route opens it; it stays for
+// projects that switched it on, and is otherwise not offered.
 export const TOOLS = Object.freeze([
   { id: 'deidentify', note: 'Find names and other details that could identify a student. Always step 1.', name: 'De-identify', built: true },
   { id: 'preconceptions', note: 'Write what you expect before reading, as a reflexive note.', name: 'Your preconceptions', built: true },
@@ -16,7 +20,7 @@ export const TOOLS = Object.freeze([
   { id: 'readCode', note: 'Read whole answers and code them, or parts of them, in your own words.', name: 'Read and code', built: true },
   { id: 'similar', note: 'Similar answers shown beside the answer you read.', name: 'Similar answers while reading', built: true },
   { id: 'growTheme', note: 'The computer suggests answers for a theme; you say yes or no.', name: 'Theme suggestions', built: true },
-  { id: 'focusedCoding', note: 'Choose the most significant or frequent initial codes as focused codes, group others under them, then code the remaining answers with only those.', name: 'Focused coding', built: true },
+  { id: 'focusedCoding', note: 'Choose the most significant or frequent initial codes as focused codes, group others under them, then code the remaining answers with only those.', name: 'Focused coding', built: true, phase: true },
   { id: 'codeCards', note: 'A definition, an example and a coding rule for each code.', name: 'Codebook', built: true },
   { id: 'memos', note: 'Dated notes on codes, categories, answers and the project, and on how they relate.', name: 'Memos', built: true },
   // Epic C5: the corpus tools. They have no step of their own unless the
@@ -26,22 +30,22 @@ export const TOOLS = Object.freeze([
   { id: 'concordance', note: 'Every use of a word with the words around it (keyword in context).', name: 'Concordance', built: true },
   // Design round 6: summative content analysis codes each use of a search
   // term in its concordance; a use is coded as the sentence it stands in.
-  { id: 'codeUses', note: 'Each use of a search term, with the words around it, gets a code; the use is coded as the sentence it stands in.', name: 'Code the uses', built: true },
+  { id: 'codeUses', note: 'Each use of a search term, with the words around it, gets a code; the use is coded as the sentence it stands in.', name: 'Code the uses', built: true, phase: true },
   { id: 'keywords', note: 'Words much more common in one group than in the others, in Compare groups.', name: 'Keywords (keyness)', built: true },
   { id: 'categories', note: 'Put codes that share a meaning together in a category, and name each category. Codes can move as your understanding changes.', name: 'Group codes into categories', built: true },
-  { id: 'separates', note: 'Write how each category differs from the others.', name: 'What separates them (critical aspects)', built: true },
-  { id: 'defineCategories', note: 'Name each category and write what it is about and where it ends.', name: 'Defining and naming', built: true },
-  { id: 'preliminaryCoding', note: 'Code the first few students’ answers openly, in your own words, before you write the framework or template.', name: 'Preliminary coding', built: true },
-  { id: 'reviewThemes', note: 'One theme at a time: read every answer coded with it and keep, take off or move each code; then see the answers you read that are in no theme.', name: 'Reviewing themes', built: true },
-  { id: 'selectiveCoding', note: 'Choose the core category, tick the codes that relate to it, then code the remaining answers only for those (Glaser 1978).', name: 'Selective coding', built: true },
+  { id: 'separates', note: 'Write how each category differs from the others.', name: 'What separates them (critical aspects)', built: true, unused: true },
+  { id: 'defineCategories', note: 'Name each category and write what it is about and where it ends.', name: 'Defining and naming', built: true, phase: true },
+  { id: 'preliminaryCoding', note: 'Code the first few students’ answers openly, in your own words, before you write the framework or template.', name: 'Preliminary coding', built: true, phase: true },
+  { id: 'reviewThemes', note: 'One theme at a time: read every answer coded with it and keep, take off or move each code; then see the answers you read that are in no theme.', name: 'Reviewing themes', built: true, phase: true },
+  { id: 'selectiveCoding', note: 'Choose the core category, tick the codes that relate to it, then code the remaining answers only for those (Glaser 1978).', name: 'Selective coding', built: true, phase: true },
   { id: 'relate', note: 'Compare two categories or codes side by side and write how they relate (theoretical or axial coding).', name: 'Relate categories and codes', built: true },
-  { id: 'outcomeSpace', note: 'The categories in order, from the least to the most inclusive way of seeing, with what each level adds.', name: 'Outcome space', built: true },
+  { id: 'outcomeSpace', note: 'The categories in order, from the least to the most inclusive way of seeing, with what each level adds.', name: 'Outcome space', built: true, phase: true },
   { id: 'negativeCases', note: 'The computer shows answers a code may have missed or may not fit.', name: 'Negative cases', built: true },
   { id: 'wholeMap', note: 'Every answer on one map, placed by the embedding model: a List or Map switch while reading.', name: 'Map of all answers', built: true },
   { id: 'outliers', note: 'Answers with no close neighbour in anyone else’s answers, to read on purpose as possible surprises.', name: 'Outliers', built: true },
-  { id: 'noCodeFits', note: 'The answers you read and gave no code, one at a time: give each a new code from the data, or a codebook code if it fits on a second look.', name: 'Answers no code fits', built: true },
+  { id: 'noCodeFits', note: 'The answers you read and gave no code, one at a time: give each a new code from the data, or a codebook code if it fits on a second look.', name: 'Answers no code fits', built: true, phase: true },
   { id: 'compare', note: 'Codes and categories by faculty and year, shown only here.', name: 'Compare groups', built: true },
-  { id: 'frameworkMatrix', note: 'A matrix of students by codes, a summary in each cell, one sheet per theme (charting).', name: 'Framework matrix', built: true },
+  { id: 'frameworkMatrix', note: 'A matrix of students by codes, a summary in each cell, one sheet per theme (charting).', name: 'Framework matrix', built: true, phase: true },
   { id: 'intercoder', note: 'Two coders code the same answers alone, then compare their codes (intercoder agreement).', name: 'Intercoder reliability', built: true },
   { id: 'newCodesCurve', note: 'New codes per 20 answers coded: evidence for a saturation argument, never a verdict.', name: 'Saturation curve (new codes)', built: true },
   { id: 'groupsHidden', name: 'Blind coding (groups hidden)', built: true },
@@ -216,6 +220,43 @@ export const METHODS = Object.freeze([
     ],
   },
 ]);
+
+// Right-sizing (6 Dec 2026, Ane made Claude product owner for the
+// evening): the method screen lists 7 method families, not 10 methods.
+// Directed and summative content analysis are approaches of qualitative
+// content analysis, as Hsieh and Shannon (2005) name its three approaches;
+// the hybrid approach is a kind of thematic analysis, as Fereday and
+// Muir-Cochrane (2006) present it. The methods underneath, their kinds,
+// steps and citations, and every saved project, are unchanged: a family
+// only groups them on the screen. An approach is a method, or one kind of
+// it; its starting point (inductive, deductive, combined) is the method's.
+export const FAMILIES = Object.freeze([
+  { id: 'qca', name: 'Qualitative content analysis', line: 'Codes and categories: from the answers, from a codebook, or from chosen words',
+    about: 'Hsieh and Shannon (2005) describe three approaches. Conventional: the categories come from the answers. Directed: you start from a codebook made from theory. Summative: you count chosen words, then read how they are used.',
+    approaches: [{ method: 'qca', name: 'Conventional' }, { method: 'dca', name: 'Directed' }, { method: 'sum', name: 'Summative' }] },
+  { id: 'ta', name: 'Thematic analysis', line: 'Codes grouped into themes that tell a story',
+    about: 'You build themes from codes. The kinds differ in whether a codebook, codes from theory and agreement scores belong in the work at all.',
+    approaches: [{ method: 'ta', kind: 'reflexive', name: 'Reflexive' }, { method: 'ta', kind: 'codebook', name: 'Codebook (template)', term: 'combined' }, { method: 'ta', kind: 'reliability', name: 'Coding reliability', term: 'deductive' }, { method: 'hyb', name: 'Hybrid inductive and deductive' }] },
+  { id: 'gt', approaches: [{ method: 'gt' }] },
+  { id: 'phen', approaches: [{ method: 'phen' }] },
+  { id: 'fw', approaches: [{ method: 'fw' }] },
+  { id: 'quant', approaches: [{ method: 'quant' }] },
+  { id: 'abd', approaches: [{ method: 'abd' }] },
+].map((family) => {
+  const first = METHODS.find((m) => m.id === family.approaches[0].method);
+  return { name: first.name, line: first.line, about: first.about, ...family };
+}));
+
+export const familyOf = (methodId) => FAMILIES.find((f) => f.approaches.some((a) => a.method === methodId)) ?? null;
+
+// The approach a method and kind belong to: the one that names the kind,
+// else the one for the whole method.
+export function approachOf(methodId, kindId) {
+  const family = familyOf(methodId);
+  if (!family) return null;
+  return family.approaches.find((a) => a.method === methodId && a.kind === kindId)
+    ?? family.approaches.find((a) => a.method === methodId && !a.kind) ?? null;
+}
 
 // "I'll choose the tools myself": not one of the ten methods, so it is kept
 // apart from the list. Every built tool is on.
