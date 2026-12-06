@@ -13,11 +13,13 @@ import { itemsFor } from './items.js';
 import { runJob } from './workerJob.js';
 import { suggestionsHtml, wireSuggestions, pickCellHtml, makeFromPickedHtml, wirePick } from './suggestions.js';
 
+// Design round 23: one short note per option; the rest is under Help.
 const METHODS = [
-  ['lda', 'LDA (latent Dirichlet allocation)', 'Built for long texts such as articles, where each text mixes several topics. Answers of a few sentences leave it little to count, so its topics often mix unrelated words and change from run to run.'],
-  ['nmf', 'NMF (non-negative matrix factorisation)', 'Splits the table of words per text (weighted by TF-IDF) into topics. Also built for longer texts; on short answers a topic often follows one common word.'],
-  ['gsdmm', 'GSDMM (for short texts)', 'Made for short texts: each answer gets one topic, and it finds the number of topics itself, up to the number you set. An answer that mixes topics is put in one.'],
+  ['lda', 'LDA (latent Dirichlet allocation)', 'For long texts that mix topics.'],
+  ['nmf', 'NMF (non-negative matrix factorisation)', 'For longer texts; TF-IDF weighted.'],
+  ['gsdmm', 'GSDMM (for short texts)', 'One topic per answer.'],
 ];
+const METHOD_HELP = 'LDA is built for long texts such as articles, where each text mixes several topics; answers of a few sentences leave it little to count, so its topics often mix unrelated words and change from run to run. NMF splits the table of words per text (weighted by TF-IDF) into topics; it is also built for longer texts, and on short answers a topic often follows one common word. GSDMM is made for short texts: each answer gets one topic, and it finds the number of topics itself, up to the number you set, so an answer that mixes topics is put in one.';
 const SHOWN_PAIRS = 40;
 const MAX_K = 30;
 
@@ -82,16 +84,17 @@ export function topicPartHtml({ project, corpus }, fileName) {
   // the co-occurrence network stays here.
   const kinds = [['network', 'Co-occurrence network: words in the same text']];
   return `<h2 id="ctTopicTitle">Topic models and word co-occurrence</h2>
-    <p class="small">These count words, not meanings, so they need no embedding model and miss ideas said in different words. Use them to compare with the clusters. Stop words and placeholders are left out. They work on ${unit}, with the seed set in Embedding model and settings.</p>
+    <p data-help="Topic models and word co-occurrence">Topic models count words, so they need no embedding model and miss ideas said in different words. Use them to compare with the clusters. Stop words and placeholders are left out. They work on ${unit}, with the same seed as clustering.</p>
+    <p data-help="Topic models and word co-occurrence">${esc(METHOD_HELP)}</p>
+    <p data-help="Topic models and word co-occurrence">The stability check runs every time: the model runs again with the next seed. On short answers, expect topics to change.</p>
     <fieldset class="ctField"><legend>Topic model</legend>${radios('ctTopicMethod', METHODS, visit.method)}</fieldset>
     <div class="ctField"><label for="ctTopicK"><b>${visit.method === 'gsdmm' ? 'Most topics' : 'Number of topics'}</b></label>
       <div class="ctRow"><input id="ctTopicK" class="field ctK" type="number" min="2" max="${MAX_K}" value="${visit.k}" data-focus="ctTopicK"></div></div>
     <div class="nav"><button class="btn go" id="ctTopicRun" data-focus="ctTopicRun"${ready && !visit.running ? '' : ' disabled'}>Run topic model</button> ${status}</div>
-    <p class="small">The stability check runs every time: the model runs again with the next seed. On short answers, expect topics to change.</p>
     ${result}
     <h3>Co-occurrence network</h3>
-    <p class="small">Collocates of a single word are beside its concordance, on the Words step.</p>
-    <p class="small"><b>Few pairs are reliable in short answers.</b> 200 students write only some thousand words per question, so most pairs are seen once or twice. A pair is listed only when it is seen ${MIN_PAIR} times or more, by 2 students or more. Scores are log-Dice (highest 14), which does not grow with the size of the file.</p>
+    <p class="small">Pairs seen ${MIN_PAIR} times or more, by 2 students or more. Scores are log-Dice (highest 14).</p>
+    <p data-help="Topic models and word co-occurrence">Few word pairs are reliable in short answers: 200 students write only some thousand words per question, so most pairs are seen once or twice. log-Dice does not grow with the size of the file. Collocates of a single word are beside its concordance.</p>
     ${kinds.length > 1 ? `<fieldset class="ctField"><legend class="srOnly">Kind of pairs</legend><div class="ctRow">${kinds.map(([id, label]) => `<label class="toggle"><input type="radio" name="ctPairs" value="${id}" data-focus="ctPairs-${id}"${visit.pairsKind === id ? ' checked' : ''}> ${esc(label)}</label>`).join('')}</div></fieldset>` : ''}
     <div class="nav"><button class="btn go" id="ctPairsRun" data-focus="ctPairsRun"${ready ? '' : ' disabled'}>Find co-occurrences</button></div>
     ${pairsHtml(visit)}`;

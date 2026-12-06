@@ -195,17 +195,10 @@ async function chooseMethod(page, variant, run) {
   else run.problems.push('the method screen does not show “Your data”');
   await press(page, run, startsWith(variant.familyName));
   if (variant.approachName) await press(page, run, startsWith(variant.approachName), 'radio');
+  // The kinds are in view as soon as the method is picked (design round 21).
+  if (variant.kindName) await press(page, run, variant.kindName, 'radio');
   await sleep(300);
   await measure(page, run, 'Method choice, method picked');
-  if (variant.kindName) {
-    // The kinds sit behind Change (design round 10: the method sets its details).
-    if (!(await onScreen(page, variant.kindName, 'radio').count())) {
-      await press(page, run, 'Change');
-      await sleep(300);
-      await measure(page, run, 'Method choice, Change opened');
-    }
-    await press(page, run, variant.kindName, 'radio');
-  }
   await press(page, run, /^(Use this method|Start reading)$/);
   await page.waitForSelector('#stepHead', { timeout: 30000 });
 }

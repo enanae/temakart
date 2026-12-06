@@ -234,3 +234,26 @@ test('design round 21: with categories, the most used codes are grouped under th
   assert.match(src, /<ul class="mineGroups">/);
   assert.match(src, /mineOthers">Also: /, 'categories with none of them are named');
 });
+
+test('round 9, problem 1: clusters wait in place while the computer reads; the list never re-orders under a reader', async () => {
+  const src = readFileSync(new URL('../src/ui/coding/familiariseTab.js', import.meta.url), 'utf8');
+  assert.match(src, /const waiting = chosen === ORDERS\.SIMILAR && !ready && !ws\.meaningStatus\.error;/);
+  assert.match(src, /\$\{waiting \? waitingHtml\(ws\)/, 'no list drawn while waiting');
+  assert.doesNotMatch(src, /\(when ready\)/, 'clusters can be chosen while the computer reads');
+  const { MeaningStatus } = await import('../src/ui/meaningStatus.js');
+  const status = new MeaningStatus({ querySelectorAll: () => [] });
+  let told = false;
+  status.onFailed = () => { told = true; };
+  status.failed(new Error('no model'));
+  assert.equal(status.error?.message, 'no model');
+  assert.ok(told, 'a failure lets the waiting step fall back to file order');
+});
+
+test('round 9, problem 2: on a narrow screen the Report opens on the results; the draft and the exports are folded under them', () => {
+  const src = readFileSync(new URL('../src/ui/reportStep.js', import.meta.url), 'utf8');
+  assert.match(src, /<details class="box reportDraft reportFold" data-fold="draft"/);
+  assert.match(src, /<details class="box reportExports reportFold" data-fold="exports"/);
+  assert.match(src, /const open = chosen \?\? !window\.matchMedia\(NARROW\)\.matches;/, 'open on a wide screen, folded on a narrow one, the person\'s choice kept');
+  const exportsSrc = readFileSync(new URL('../src/ui/reportExports.js', import.meta.url), 'utf8');
+  assert.match(exportsSrc, /<summary><h3 id="exportsTitle">Other exports<\/h3><\/summary>/, 'same heading, no new label');
+});

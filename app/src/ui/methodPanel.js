@@ -44,10 +44,10 @@ export function methodPanelHtml(project, adding) {
     return `<h2>Method</h2><p class="small">No method chosen yet. Your work keeps the tools it had.</p>
       <div class="nav"><button class="btn small go" id="changeMethod" data-focus="changeMethod">Choose a method</button></div>`;
   }
-  const { id, kind, called } = project.method;
+  const { id, kind } = project.method;
   const switches = toolSwitches(project);
   return `<h2>Method</h2>
-    <p><b>${esc(methodLabel(id, kind))}</b>. Groups of codes are called ${esc(called)}. The computer helps: ${esc(HELP_NAMES[project.help])}.</p>
+    <p><b>${esc(methodLabel(id, kind))}</b>. The computer helps: ${esc(HELP_NAMES[project.help])}.</p>
     <div class="nav"><button class="btn small go" id="changeMethod" data-focus="changeMethod">Change method</button>
       <button class="btn small make" id="addSteps" data-focus="addSteps" aria-expanded="${adding}">Add steps from another method</button></div>
     ${adding ? addHtml() : ''}

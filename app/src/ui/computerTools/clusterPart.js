@@ -20,17 +20,21 @@ import { itemsFor } from './items.js';
 import { runJob } from './workerJob.js';
 import { suggestionsHtml, wireSuggestions, pickCellHtml, makeFromPickedHtml, wirePick } from './suggestions.js';
 
+// Design round 23: one short note per option; the full comparison is
+// under Help (METHOD_HELP, LAYOUT_HELP).
 const METHODS = [
-  ['none', 'None', 'No clusters. The default.'],
-  ['kmeans', 'k-means', 'Splits everything into k clusters of similar embeddings. Every item lands in a cluster, also items that fit none well.'],
-  ['agglomerative', 'Agglomerative clustering', `Joins the closest items step by step (average linkage) until k clusters are left. No random start. Up to ${MAX_AGGLOMERATIVE.toLocaleString('en-GB')} items.`],
-  ['hdbscan', 'BERTopic-style (UMAP + HDBSCAN)', 'Finds dense regions after UMAP; you do not choose k. Items in no dense region are left out and counted. Built for many short texts.'],
+  ['none', 'None', 'No clusters.'],
+  ['kmeans', 'k-means', 'You choose k; simplest to report.'],
+  ['agglomerative', 'Agglomerative clustering', 'You choose k; no random start.'],
+  ['hdbscan', 'BERTopic-style (UMAP + HDBSCAN)', 'Finds k itself; leaves outliers out.'],
 ];
+const METHOD_HELP = `If you are unsure, start with k-means: it is the simplest to describe in a method section. k-means splits everything into k clusters of similar embeddings; every item lands in a cluster, also items that fit none well. Agglomerative clustering joins the closest items step by step (average linkage) until k clusters are left, with no random start, for up to ${MAX_AGGLOMERATIVE.toLocaleString('en-GB')} items. BERTopic-style clustering finds dense regions after UMAP, so you do not choose k; items in no dense region are left out and counted. It is built for many short texts.`;
 const LAYOUTS = [
-  ['umap', 'UMAP', 'The same layout as the map of all answers.'],
-  ['classical', 'Classical scaling', 'The two directions in which the embeddings differ most (the same as principal component analysis here). Keeps large distances best.'],
-  ['tsne', 't-SNE', `Keeps close neighbours close and pulls clusters apart. Up to ${MAX_TSNE.toLocaleString('en-GB')} items.`],
+  ['umap', 'UMAP', 'Same layout as the map of all answers.'],
+  ['classical', 'Classical scaling', 'Keeps large distances best.'],
+  ['tsne', 't-SNE', 'Keeps close neighbours close.'],
 ];
+const LAYOUT_HELP = `Classical scaling shows the two directions in which the embeddings differ most (the same as principal component analysis here). t-SNE keeps close neighbours close and pulls clusters apart, for up to ${MAX_TSNE.toLocaleString('en-GB')} items.`;
 const LAYOUT_NAMES = Object.fromEntries(LAYOUTS.map(([id, name]) => [id, name]));
 const MAX_K = 40;
 
@@ -49,7 +53,7 @@ function runTableHtml(run, words, picked) {
   const rows = run.groups.map((g, k) => `<tr><th scope="row">${pickCellHtml('ctPickCluster', k, `Cluster ${k + 1}`, picked)}</th><td>${g.indexes.length}</td>
     <td>${words[k].length ? esc(words[k].join(', ')) : '<span class="small">no word used by two students or more</span>'}</td>
     <td>${run.check.matches[k] >= MOSTLY_SAME ? 'Mostly the same' : 'Changed'}</td></tr>`).join('');
-  return `<div class="gridWrap"><table class="ctTable"><caption>Clusters, largest first. Computer suggestions: the computer does not name them.</caption>
+  return `<div class="gridWrap"><table class="ctTable"><caption>Clusters, largest first</caption>
     <thead><tr><th scope="col">Cluster</th><th scope="col">${run.unit === 'answer' ? 'Answers' : 'Paragraphs'}</th><th scope="col">Typical words (class-based TF-IDF)</th><th scope="col">Stable on a rerun?</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
     ${makeFromPickedHtml('ctMakeCluster', 'cluster', picked)}`;
@@ -65,7 +69,7 @@ function earlierHtml(visit) {
       <button class="btn small show" data-show-run="${visit.runs.indexOf(r)}" data-focus="run-${visit.runs.indexOf(r)}">Show this run</button></li>`;
   }).join('');
   return `<h3>Earlier runs in this session</h3>
-    <p class="small">Compare models, seeds and methods on the same items. An adjusted Rand index of 1 means the same clusters, 0 no more alike than chance.</p>
+    <p data-help="Clustering">Earlier runs compare models, seeds and methods on the same items. An adjusted Rand index of 1 means the same clusters, 0 no more alike than chance.</p>
     <ul class="ctRuns">${rows}</ul>`;
 }
 
@@ -76,9 +80,11 @@ export function clusterPartHtml({ project, inUse }, fileName) {
   const kOn = visit.method === 'kmeans' || visit.method === 'agglomerative';
   const status = visit.running ? `<span class="small" role="status">${esc(visit.running)}</span>` : `<span class="small warn" role="alert">${esc(visit.error)}</span>`;
   return `<h2 id="ctClusterTitle">Clustering and maps</h2>
-    <p class="small">Clustering puts ${unit} with similar embeddings together. Clusters are computer suggestions to read and question, for example as prompts for constant comparison; they are not codes or categories until you make them so. Needs the file read by the embedding model. On the 200 made-up interviews, k-means took 5 seconds and BERTopic-style with t-SNE 10 seconds on 2 processor cores; a weak laptop may take 3 times as long. The unit and seed are set in Embedding model and settings.</p>
+    <p data-help="Clustering">Clustering puts ${unit} with similar embeddings together. Clusters are computer suggestions to read and question, for example as prompts for constant comparison; they are not codes or categories until you make them so, and the computer does not name them.</p>
+    <p data-help="Clustering">${esc(METHOD_HELP)}</p>
+    <p data-help="Clustering">${esc(LAYOUT_HELP)} On a map, items close together have similar embeddings. Distances between groups far apart mean little, and how big a clump looks says nothing about how many items it holds: the table has the counts.</p>
+    <p data-help="Clustering">On the 200 made-up interviews, k-means took 5 seconds and BERTopic-style with t-SNE 10 seconds on 2 processor cores; a weak laptop may take 3 times as long.</p>
     <fieldset class="ctField"><legend>Clustering method</legend>
-      <p class="small">If you are unsure, start with k-means: it is the simplest to describe in a method section. Each other method says when it suits.</p>
       ${radios('ctMethod', METHODS, visit.method)}</fieldset>
     <div class="ctField"${kOn ? '' : ' hidden'}><label for="ctK"><b>Number of clusters (k)</b></label>
       <div class="ctRow"><input id="ctK" class="field ctK" type="number" min="2" max="${MAX_K}" value="${visit.k}" data-focus="ctK"></div></div>
@@ -145,7 +151,6 @@ async function showRun(part, options, visit) {
   box.innerHTML = `<h3>Run shown: ${esc(settingsOfRun(r))}</h3>
     <p class="ctStable">${plural(r.groups.length, 'cluster')}${outside ? `, ${plural(outside, r.unit)} in no cluster` : ''}. ${esc(stabilityWords(r))}</p>
     <div id="ctMap"><p class="small" role="status">Drawing the map (${esc(LAYOUT_NAMES[visit.layout])})…</p></div>
-    <p class="small">Map: ${esc(LAYOUT_NAMES[visit.layout])}. Items close together have similar embeddings. Distances between groups far apart on the map mean little, and how big a clump looks says nothing about how many items it holds: the table has the counts.</p>
     ${runTableHtml(r, words, visit.picked)}
     <div id="ctDecide">${visit.deciding ? suggestionsHtml(visit.deciding, what) : ''}</div>
     ${earlierHtml(visit)}`;

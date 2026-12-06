@@ -1,6 +1,6 @@
 // Design round 10 (6 December 2026, direction B): the app asks only what
 // the method does not already answer. Guards: no screen that only waits
-// for the model; the method's details fold into one line; the
+// for the model; the method page asks only for the kind; the
 // preconceptions note has one door per method; the loop note is not shown
 // on steps outside every loop; the summative method's note is true.
 import test from 'node:test';
@@ -16,13 +16,26 @@ test('no waiting screen between the method and step 1 (cause K4)', () => {
   assert.doesNotMatch(read('../src/main.js'), /renderReadingScreen|startNow/);
 });
 
-test('a method’s details start folded, set by the method (cause K1)', () => {
-  for (const method of METHODS) {
-    for (const kind of method.kinds) assert.equal(presetState(method.id, kind.id).details, false, `${method.id}/${kind.id}`);
-  }
+test('the method page asks only for the kind: nothing behind a Change button (design round 21)', () => {
   const screen = read('../src/ui/methodScreen.js');
-  assert.match(screen, /id="changeDetails"/);
-  assert.doesNotMatch(screen, /data-setting=/, 'one Change for all details, not one per setting');
+  assert.doesNotMatch(screen, /id="changeDetails"/);
+  assert.doesNotMatch(screen, /Groups of codes are called/, 'the method sets the word for groups of codes');
+  assert.doesNotMatch(screen, /name="help"/, 'when the computer helps is the Method panel switch, not a second choice here');
+  assert.doesNotMatch(read('../src/ui/methodPanel.js'), /Groups of codes are called/);
+  for (const method of METHODS) {
+    for (const kind of method.kinds) assert.equal(presetState(method.id, kind.id).details, undefined, `${method.id}/${kind.id}`);
+  }
+});
+
+test('every method says which computational and corpus tools it starts with', async () => {
+  const { computerHelp } = await import('../src/ui/methodScreen.js');
+  const gtNelson = computerHelp(presetState('gt', 'computational'));
+  assert.equal(gtNelson.on[0], 'clusters and topic models');
+  assert.ok(gtNelson.on.includes('similar answers while you read'));
+  const reflexive = computerHelp(presetState('ta', 'reflexive'));
+  assert.ok(reflexive.on.includes('similar answers only when you open them'));
+  assert.ok(!reflexive.away.includes('clusters and topic models'), 'left out by Braun and Clarke, so not offered as one switch away');
+  assert.ok(computerHelp(presetState('gt', 'constructivist')).away.includes('clusters and topic models'));
 });
 
 test('methods with a preconceptions step write the note there, not also on the method screen', () => {

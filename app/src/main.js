@@ -180,9 +180,6 @@ function showColumns({ sheets, fileName, key, buffer, onTable = null, refiCodes 
   });
 }
 
-// How many codes came in with the file, for the method screen's notes.
-const codesBrought = (project) => (project.broughtIn.length ? project.codes.names().length : 0);
-
 // Asks once per project which method is used, then reads.
 function read(file) {
   const session = loadSession(file.sessionKey);
@@ -195,7 +192,6 @@ function read(file) {
   }
   atTop();
   renderMethodScreen(screen, {
-    codesBrought: codesBrought(session.project),
     shape: dataShape(file.answers),
     nameOf: (question) => file.questionTexts?.get?.(question) || `${file.questionPrefix ?? 'Question '}${question}`,
     onChoose: (method, preconceptions) => {
@@ -363,7 +359,6 @@ async function startReading(file, session) {
       $('#projectMenu')?.focus();
     };
     renderMethodScreen(screen, {
-      codesBrought: codesBrought(project),
       current: project.method && { ...project.method, help: project.help },
       resets: project.methodResets,
       preconceptions: project.expectation?.text ?? '',

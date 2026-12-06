@@ -172,15 +172,11 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .kind.on{border:2px solid var(--ink);padding:7px 11px}
 .mthSteps{margin:0;padding-left:22px;list-style:decimal}
 .mthSteps li{margin:0 0 2px}
-.settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.setting{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:grid;gap:4px;align-content:start}
-.setting .btn{justify-self:start}
-.settingChoices{border:0;padding:0;margin:4px 0 0;display:grid;gap:4px}
-.settingChoices input{flex:none}
+.computerHelp p{margin:0}
 .leftOut{margin:0;padding-left:20px;font-size:15px}
 .leftOut li{margin-bottom:4px}
 :is(.mth,.kind):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@media (max-width:900px){.mthCols{grid-template-columns:minmax(0,1fr)}.mthDetail{position:static}.settings{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.mthCols{grid-template-columns:minmax(0,1fr)}.mthDetail{position:static}}
 .expect:empty{display:none}
 .expect:has(> #addExpectation:only-child){border:0;padding:0}
 .expect > #addExpectation{justify-self:start}
@@ -194,8 +190,6 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .dataShape summary{cursor:pointer;font-size:14px;color:var(--soft)}
 .dataShape details[open] .shapeBands{margin-top:6px}
 .mthUnsure{margin-bottom:14px}
-.setupLine{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.setupLine p{margin:0}
 .expect{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px;max-width:760px}
 .expect textarea{min-height:84px;padding:10px 12px;border:1px solid #c9cacc;border-radius:var(--r);font:16px/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
 .expect textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -733,6 +727,11 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .draftText{min-height:320px;padding:10px 12px;line-height:1.5;resize:vertical;width:100%;box-sizing:border-box;font-family:inherit}
 /* Epic D and B3: other exports, each checked before it is saved. */
 .reportExports h3{margin:0}.reportExports p{margin:0}
+.reportFold>summary{cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none;min-height:44px}.reportFold>summary::-webkit-details-marker{display:none}
+.reportFold>summary::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform .15s}
+.reportFold[open]>summary::before{transform:rotate(90deg)}
+.reportFold[open]>summary{margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){.reportFold>summary::before{transition:none}}
 .exportList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .exportItem{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
 .exportCheck{grid-column:1/-1;display:grid;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--paper)}
@@ -747,12 +746,21 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
    so the work starts high on a laptop. On a phone the row stays at the
    bottom of the screen, within reach of a thumb. */
 .stepHead{order:0;flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;padding:0 0 8px}
-.stepTitle{display:flex;align-items:baseline;gap:12px;min-width:0}
+.stepTitle{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;min-width:0}
+.stepTitle .helpBtn{align-self:center}
 .stepName{margin:0;font-size:24px;line-height:1.2}
 .stepName:focus{outline:none}
 .stepOf{white-space:nowrap}
 .stepMoves{display:flex;gap:8px;flex-wrap:wrap}
-.stepPurpose,.stepSame{flex:1 1 100%;margin:0}
+.stepSame{flex:1 1 100%;margin:0}
+/* Design round 23: one Help per screen. Explanations marked data-help are
+   read in the panel under the title, never in place. */
+[data-help]{display:none!important}
+.helpPanel{flex:1 1 100%;border:1px solid var(--lblue);border-radius:var(--r);background:#f2f9fb;padding:10px 14px;margin:4px 0 0;font-size:15px;max-width:72ch}
+.helpPanel>div{margin:0 0 8px}.helpPanel>div:last-child{margin:0}.helpPanel ul{margin:4px 0;padding-left:20px}
+.helpPanel h3{font-size:15px;margin:10px 0 4px}
+.titleRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 10px}.titleRow>h1,.titleRow>h2{margin:0}
+.titleRow+.helpPanel{margin:0 0 16px}
 .work .route{display:none}
 @media (max-width:600px){
   .work .route{display:block}
@@ -780,7 +788,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
   .route li:has(.routeStep.later){display:none} /* steps not built yet keep the thumb bar for real steps (round 4, R17) */
   /* the move bar sits at the bottom here. The form is a grid item, so its
      z-index would still lift it over the move bar (round 5, S1): reset it. */
-  .read2 #newCode{position:static;z-index:auto;box-shadow:none}
+  .read2 #newCode{position:static;z-index:auto;box-shadow:none;flex-wrap:nowrap} /* field and Add code share one row (design round 21) */
   /* a field or button brought into view never ends up behind the two bars */
   .work :is(input,textarea,button){scroll-margin-bottom:calc(var(--routeH) + 80px)}
 }
@@ -1129,6 +1137,8 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .groupTable td{text-align:center;font-variant-numeric:tabular-nums}
 .groupTable th small{display:block;color:var(--soft);font-weight:400}
 /* Design round 18: a question's answers in clusters while reading */
+.famWaiting{padding:12px 0;min-height:40vh}
+.famWaiting .meaningStatus{font-size:1rem;margin:0 0 6px}
 .famClusterNote{margin:8px 0 4px}
 .famCluster{border-top:2px solid var(--line);padding:10px 0 12px}
 .famCluster h4{margin:0 0 2px}
@@ -1162,4 +1172,16 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
   .work:has(.moveBar) .route{display:none}
   .work:has(.moveBar) .stepOf{position:static;width:auto;height:auto;overflow:visible;clip:auto}
   .work:has(.moveBar) .stepTitle{flex-wrap:wrap;row-gap:0}
+}
+
+/* Design round 21: on a phone, less around the answer. The choice of which answers come next
+   sits in the row with List and Map, in place of the count (the Overview has it); the code
+   field and Add code share one row. */
+@media (max-width:600px){
+  .viewSlot.withScope{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+  .work:has(.viewSlot.withScope) #progress{display:none}
+  .read2 #newCode .field{flex:1 1 0;min-width:0}
+  .read2 #newCode .formError{display:none}
+  .read2 #newCode .formError:not(:empty){display:block;flex-basis:100%}
+  .read2 #newCode:has(.formError:not(:empty)){flex-wrap:wrap}
 }

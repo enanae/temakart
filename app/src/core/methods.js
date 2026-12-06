@@ -98,22 +98,6 @@ const PROFILES = {
 export const HELPS = Object.freeze({ WHILE: 'while', AFTER: 'after', WORDS: 'words' });
 export const UNITS = Object.freeze({ PARAGRAPH: 'paragraph', SENTENCE: 'sentence', ANSWER: 'answer' });
 export const UNIT_NAMES = Object.freeze({ paragraph: 'Paragraph', sentence: 'Sentence', answer: 'Whole answer' });
-// Codes go on whole answers, or on parts of answers (coded segments,
-// design round 6, 6 December). Similar answers are found paragraph by
-// paragraph, but counts are per answer: an answer has a code when the
-// whole answer or any part of it has it (round 5, S4).
-export const CODING_UNIT = UNITS.ANSWER;
-export const CODING_UNIT_NAME = 'Whole answers or parts of answers (coded segments)';
-
-// What a method calls the parts it codes, in its own words.
-export function partName(methodId, kindId) {
-  if (kindId === 'graneheim') return 'meaning units';
-  if (methodId === 'gt') return 'lines (line-by-line coding)';
-  if (methodId === 'sum') return 'each use of a search term';
-  return null;
-}
-// What the groups of codes can be called.
-export const CALLED = Object.freeze(['categories', 'themes', 'categories of description', 'codes']);
 
 export const GROUPS = Object.freeze([
   { id: 'inductive', title: 'Start from the answers', term: 'inductive' },
@@ -152,11 +136,11 @@ export const METHODS = Object.freeze([
     ],
   },
   {
-    id: 'gt', group: 'inductive', name: 'Grounded theory', line: 'Build a theory from the data with constant comparison',
-    about: 'You compare each new answer with earlier ones and write memos, until your categories explain a process. The kinds use different coding steps and names; the computational kind starts from clusters and topic models.',
+    id: 'gt', group: 'inductive', name: 'Grounded theory', line: 'Build a theory from the data with constant comparison. Four kinds, one computational (Nelson)',
+    about: 'You compare each new answer with earlier ones and write memos, until your categories explain a process.',
     help: HELPS.WHILE, unit: UNITS.SENTENCE, called: 'categories', profile: 'gt',
     kinds: [
-      { id: 'constructivist', name: 'Constructivist (Charmaz)', note: 'Initial coding, then focused coding, then theoretical coding, with memos throughout (Charmaz 2014).',
+      { id: 'constructivist', name: 'Constructivist (Charmaz)', note: 'Initial coding (often line by line), then focused coding, then theoretical coding, with memos throughout (Charmaz 2014).',
         steps: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']],
         stepsBefore11: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Constant comparison', 'similar'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'straussian', name: 'Straussian', note: 'Open coding, axial coding (relating categories), then selective coding around a core category (Strauss and Corbin 1990).',

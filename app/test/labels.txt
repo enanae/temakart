@@ -1,6 +1,10 @@
 # Every label a person sees in temakart, a tab, and where the word comes from.
 # Read the top of test/labels.test.js before adding a line. Sources: guide | field: … | software: … | plain: …
 # "baseline 2026-12-06": in the app before the gate; read in the 6 Dec terminology audits.
+Choose a file or drop it here Spreadsheet, Word or text transcripts, or .qdpx. Files are read on this computer and never uploaded.	plain: the same words, shortened (design round 23)
+Column names Rows above it are skipped …	plain: the same words, shortened (design round 23)
+Help	software: NVivo, ATLAS.ti, MAXQDA (their Help menu); design round 23: one Help button per screen
+Show beside each answer Background columns, also for comparing groups	plain: the same words, shortened (design round 23)
 … · … · closest other answer is only …	baseline 2026-12-06
 … · …, … uses	baseline 2026-12-06
 … (… of … charted)	baseline 2026-12-06
@@ -157,7 +161,6 @@ Category definition and level of abstraction	baseline 2026-12-06
 Category or code	baseline 2026-12-06
 Category or theme	baseline 2026-12-06
 Cell …	baseline 2026-12-06
-Change	baseline 2026-12-06
 Change columns	baseline 2026-12-06
 Change counting rules	baseline 2026-12-06
 Change method	baseline 2026-12-06
@@ -178,7 +181,6 @@ Check before saving: …	baseline 2026-12-06
 Check how we read your table	baseline 2026-12-06
 Check the columns	baseline 2026-12-06
 Choose a code…	baseline 2026-12-06
-Choose a file or drop it here A spreadsheet (Excel, OpenDocument or CSV), or interview transcripts: several Word or text files at once, or a REFI-QDA project (.qdpx) from NVivo, ATLAS.ti or MAXQDA, with its codes. Add a spreadsheet of variables with one row per transcript, if you have one. Files are read on this computer and never uploaded.	baseline 2026-12-06
 Choose a method	baseline 2026-12-06
 Choose a student	baseline 2026-12-06
 Choose an example	baseline 2026-12-06
@@ -270,16 +272,13 @@ Coding reliability	baseline 2026-12-06
 Coding rule	baseline 2026-12-06
 Coding rule …	baseline 2026-12-06
 Coding rule:	baseline 2026-12-06
-Coding unit	baseline 2026-12-06
 Column …	baseline 2026-12-06
-Column names The row that names the columns. Rows above it are skipped. …	baseline 2026-12-06
 Compare by	baseline 2026-12-06
 Compare groups	baseline 2026-12-06
 Compare this answer with The most similar answers …	baseline 2026-12-06
 Compare your coding	baseline 2026-12-06
 Computational (Nelson)	baseline 2026-12-06
 Computational tools: unit of analysis set to …	baseline 2026-12-06
-Computer helps	baseline 2026-12-06
 Concordance	baseline 2026-12-06
 Concordance (keyword in context)	baseline 2026-12-06
 Concordance line	guide
@@ -448,7 +447,6 @@ How the categories relate	baseline 2026-12-06
 How the computer reads	baseline 2026-12-06
 How the computer reads your answers	baseline 2026-12-06
 How the computer reads your answers Each answer becomes a list of numbers; answers whose numbers point the same way count as similar. What that catches and what it misses.	baseline 2026-12-06
-How the words are found	baseline 2026-12-06
 Hsieh and Shannon	baseline 2026-12-06
 Hybrid inductive and deductive	baseline 2026-12-06
 I’ll choose the tools myself	baseline 2026-12-06
@@ -463,7 +461,6 @@ Import these codes	baseline 2026-12-06
 Imported … on … from the REFI-QDA project	baseline 2026-12-06
 Imported a codebook with … from …	baseline 2026-12-06
 In clusters of similar answers	baseline 2026-12-06
-In clusters of similar answers (when ready)	baseline 2026-12-06
 In no … yet	baseline 2026-12-06
 In no category yet	baseline 2026-12-06
 In no theme yet	baseline 2026-12-06
@@ -633,7 +630,6 @@ Not identifying	baseline 2026-12-06
 Not identifying N	baseline 2026-12-06
 Not in a category	baseline 2026-12-06
 Not now	baseline 2026-12-06
-Not offered	baseline 2026-12-06
 Not read yet	baseline 2026-12-06
 Not this	baseline 2026-12-06
 Not under any of the … yet	baseline 2026-12-06
@@ -797,7 +793,6 @@ Show all … codes	baseline 2026-12-06
 Show all of this student’s answers	baseline 2026-12-06
 Show as a map	baseline 2026-12-06
 Show as a table	baseline 2026-12-06
-Show beside each answer Background columns, for comparing groups later. Tick the ones you want to see while you read.	baseline 2026-12-06
 Show every use	baseline 2026-12-06
 Show for this answer	baseline 2026-12-06
 Show from now on	baseline 2026-12-06
@@ -964,7 +959,6 @@ What are you thinking? The memo is kept with today's date.	baseline 2026-12-06
 What changed in “…”	baseline 2026-12-06
 What do you want to end with?	baseline 2026-12-06
 What does this code mean? When does an answer get it?	baseline 2026-12-06
-What is kept, and what is not	baseline 2026-12-06
 What it holds	baseline 2026-12-06
 What it never holds	baseline 2026-12-06
 What it predicts in this data	baseline 2026-12-06
@@ -992,7 +986,6 @@ While I read	baseline 2026-12-06
 While I read: show similar answers	baseline 2026-12-06
 Whole answer	baseline 2026-12-06
 Whole answers	baseline 2026-12-06
-Whole answers or parts of answers (coded segments)	baseline 2026-12-06
 Whole sentence	baseline 2026-12-06
 Whole transcripts first	baseline 2026-12-06
 Why (optional, goes in the audit trail)	baseline 2026-12-06

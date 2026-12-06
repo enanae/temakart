@@ -142,7 +142,7 @@ test('the audit trail keeps the method record: method, kind, help, preconception
   project.writeMemo({ kind: 'project' }, 'Not part of the method record');
   const record = project.history.about('method');
   assert.deepEqual(record.map((e) => e.text), [
-    'Chose the method: Thematic analysis, Reflexive; groups of codes are called themes',
+    'Chose the method: Thematic analysis, Reflexive',
     'Chose when the computer helps: After I have coded',
     'Wrote down my preconceptions',
     'Switched off Compare groups; what was made with it is kept',

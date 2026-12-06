@@ -1,6 +1,7 @@
 // First screen: pick a spreadsheet, or try the synthetic test interviews.
 import { isTranscript, transcriptsAsSheet } from '../file/transcriptFiles.js';
 import { $ } from './dom.js';
+import { titleWithHelpHtml, fillHelp } from './help.js';
 import { savedWork } from '../core/session.js';
 import { keptHtml, wireKept } from './keptData.js';
 import { carryOnHtml, wireCarryOn } from './carryOn.js';
@@ -35,20 +36,22 @@ export function renderStartScreen(container, { onFile, models, onChooseModel }, 
     tableSaved ? '' : '<button class="btn" id="tryTable">Try it with a made-up survey table</button>',
   ].join('');
   const error = '<p class="small" id="startError" role="alert"></p>';
-  const lede = '<p class="lede">Load a spreadsheet with one answer per row, a survey table laid out for people to read, or interview transcripts. You code the answers with the method you choose, and can see the most similar answers from other people beside each one.</p>';
+  // Design round 23: what the app does and which files it reads are under Help.
+  const lede = '<p data-help="">Load a spreadsheet with one answer per row, a survey table laid out for people to read, or interview transcripts. You code the answers with the method you choose, and can see the most similar answers from other people beside each one.</p>'
+    + '<p data-help="Files">A spreadsheet (Excel, OpenDocument or CSV), or interview transcripts: several Word or text files at once, or a REFI-QDA project (.qdpx) from NVivo, ATLAS.ti or MAXQDA, with its codes. Add a spreadsheet of variables with one row per transcript, if you have one.</p>';
   const head = saved.length
-    ? `<h1 tabindex="-1">Welcome back</h1>
+    ? `${titleWithHelpHtml('<h1 tabindex="-1">Welcome back</h1>')}
       <p class="small" id="removed" role="status">${removed ? `Removed ${removed} from this browser.` : ''}</p>
       ${carryOnHtml(saved, confirming)}${error}
       <h2 class="startNew">Start something new</h2>${lede}`
-    : `<h1 tabindex="-1">Code interview and survey answers, with similar answers beside each one</h1>${lede}
+    : `${titleWithHelpHtml('<h1 tabindex="-1">Code interview and survey answers, with similar answers beside each one</h1>')}${lede}
       <p class="small" id="removed" role="status">${removed ? `Removed ${removed} from this browser.` : ''}</p>`;
   container.innerHTML = `<section class="start">
     ${head}
     <label class="drop" id="drop">
       <input type="file" id="fileInput" accept=".xlsx,.xls,.ods,.csv,.txt,.docx,.qdpx" multiple>
       <span class="btn${saved.length ? '' : ' go'} dropBtn">Choose a file</span><span>or drop it here</span>
-      <span class="small">A spreadsheet (Excel, OpenDocument or CSV), or interview transcripts: several Word or text files at once, or a REFI-QDA project (.qdpx) from NVivo, ATLAS.ti or MAXQDA, with its codes. Add a spreadsheet of variables with one row per transcript, if you have one. Files are read on this computer and never uploaded.</span>
+      <span class="small">Spreadsheet, Word or text transcripts, or .qdpx. Files are read on this computer and never uploaded.</span>
     </label>
     ${tries ? `<div class="or"><span>or</span></div><div class="nav">${tries}</div>` : ''}
     ${saved.length ? '' : error}
@@ -56,6 +59,7 @@ export function renderStartScreen(container, { onFile, models, onChooseModel }, 
     ${modelChoiceHtml()}
   </section>`;
 
+  fillHelp($('#screenHelp', container), $('#screenHelpBtn', container), container);
   const again = (state) => renderStartScreen(container, { onFile, models, onChooseModel }, state);
   wireKept(container, saved, { again, models });
   wireModelChoice(container, { onChoose: onChooseModel });
