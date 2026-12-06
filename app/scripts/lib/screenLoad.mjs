@@ -67,10 +67,10 @@ export function countScreen() {
     return a > 0.5 && 0.299 * r + 0.587 * g + 0.114 * b < 128;
   };
   const filledInView = controlsInView.filter((el) => el.tagName === 'BUTTON' && dark(getComputedStyle(el).backgroundColor)).length;
-  // A group moved through with the arrow keys (code lists, a table of
-  // results, a set of options) is one stop for the hand and the eye, as
-  // for Tab: it counts once.
-  const GROUP = '[data-arrows],[role="radiogroup"],[role="tablist"],[role="grid"]';
+  // A group moved through with the arrow keys (code lists, a set of
+  // options) is one stop for the hand and the eye, as for Tab, and so is a
+  // table of cells to press (the overview's data grid): each counts once.
+  const GROUP = '[data-arrows],[role="radiogroup"],[role="tablist"],[role="grid"],table';
   const stops = (list) => new Set(list.map((el) => el.closest(GROUP) ?? el)).size;
 
   return {
