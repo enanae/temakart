@@ -36,14 +36,17 @@ const MAINS = { fw: MAIN.MATRIX, sum: MAIN.WORDS };
 // counts: students per group; agreement: between two coders; separates:
 // what separates the categories of description; memos: the memo trail;
 // noCode: answers read that no code fits; surprises: the answers marked
-// surprising for each theory brought (abductive analysis).
+// surprising for each theory brought (abductive analysis); relations:
+// how categories or codes relate, and the core category (theoretical or
+// axial coding).
 export const EXTRAS = Object.freeze({
   taReflexive: ['memos'],
   taReliability: ['counts', 'agreement'],
-  gt: ['memos'],
+  gt: ['relations', 'memos'],
   phen: ['separates'],
   dca: ['noCode'],
   abd: ['surprises', 'memos'],
+  hyb: ['relations'],
   quant: ['counts', 'agreement'],
 });
 

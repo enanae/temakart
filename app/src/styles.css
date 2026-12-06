@@ -902,3 +902,23 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .famAnswer h4{margin:8px 0 2px;font-size:14px;color:var(--soft)}
 .famAnswer .quote{margin:0}
 @media (max-width:900px){.famCols{grid-template-columns:1fr}.famOrder{margin-left:0}}
+/* Theoretical coding (design round 4): compare two, relate, sort memos */
+.relateStep{display:grid;gap:16px;max-width:1100px}
+.relateStep h3{margin:0}
+.relatePicks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}
+.relatePick{display:grid;gap:4px;min-width:min(260px,100%)}
+.relateColumns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+.relateColumn{border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;min-width:0}
+.relateColumn h4{margin:0}
+.relateStep h4{margin:12px 0 4px}
+.relateStep p.small{margin:4px 0}
+.relateList{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
+.relateQuote{font-size:1rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.relateForm{margin-top:16px;display:grid;gap:6px}
+.relateForm h4{margin:0}
+.relateSentence{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}
+.relateSentence select,.relatePick select,#coreCategory{min-height:44px;max-width:100%}
+.relationList,.sortList{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.relationRow,.sortRow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
+.sortRow p{margin:0}
+@media (max-width:760px){.relateColumns{grid-template-columns:1fr}}

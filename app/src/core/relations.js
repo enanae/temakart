@@ -1,0 +1,91 @@
+// Theoretical coding and axial coding (design round 4, option A): relations
+// between categories or codes, named in the method's own words, a core
+// category, and the order the researcher sorts her memos into
+// (theoretical sorting). Glaser (1978) gives coding families, of which the
+// six Cs are the best known; Strauss and Corbin (1990) the paradigm model;
+// Charmaz (2014) uses Glaser's families as options, not rules.
+
+export const RELATION_WORDS = Object.freeze({
+  glaser: ['is a cause of', 'is the context of', 'is a contingency of', 'is a consequence of', 'varies with', 'is a condition for'],
+  paradigm: ['is a condition for', 'is an action or interaction in', 'is a consequence of'],
+});
+export const RELATES_TO = 'relates to';
+
+// The relation words a method's kind offers, "relates to" last.
+export function relationWords(method) {
+  if (method?.id === 'gt') return [...(method.kind === 'straussian' ? RELATION_WORDS.paradigm : RELATION_WORDS.glaser), RELATES_TO];
+  return [RELATES_TO];
+}
+
+// Whether the method names a core category (Strauss and Corbin's selective
+// coding; Glaser's core variable; Charmaz may have one).
+export const hasCoreCategory = (method) => method?.id === 'gt';
+
+const sameThing = (a, b) => a.kind === b.kind && (a.kind === 'code' ? a.ref.toLowerCase() === b.ref.toLowerCase() : a.ref === b.ref);
+
+export class RelationBook {
+  // relations: [{ id, from: { kind, ref }, to: { kind, ref }, words, at }];
+  // kind 'category' (ref: category id) or 'code' (ref: code name).
+  // core: { kind, ref } or null. memoOrder: [memo id], the sorted outline.
+  constructor({ relations = [], core = null, memoOrder = [], next = 1 } = {}) {
+    this.relations = relations.map((r) => ({ ...r, from: { ...r.from }, to: { ...r.to } }));
+    this.core = core ? { ...core } : null;
+    this.memoOrder = [...memoOrder];
+    this.next = next;
+  }
+
+  static fromJSON(json) { return new RelationBook(json ?? {}); }
+
+  byId(id) { return this.relations.find((r) => r.id === id) ?? null; }
+
+  add(from, words, to, at = Date.now()) {
+    if (sameThing(from, to)) throw new Error('Choose two different things to relate.');
+    if (!words.trim()) throw new Error('Choose how they relate.');
+    if (this.relations.some((r) => sameThing(r.from, from) && sameThing(r.to, to) && r.words === words)) throw new Error('You have this relation already.');
+    const relation = { id: `r${this.next++}`, from: { ...from }, to: { ...to }, words, at };
+    this.relations.push(relation);
+    return relation;
+  }
+
+  remove(id) {
+    const relation = this.byId(id);
+    this.relations = this.relations.filter((r) => r.id !== id);
+    return relation;
+  }
+
+  // Relations that involve one thing.
+  involving(thing) { return this.relations.filter((r) => sameThing(r.from, thing) || sameThing(r.to, thing)); }
+
+  // A renamed or merged code keeps its relations.
+  moveCode(old, name) {
+    for (const r of this.relations) for (const end of [r.from, r.to]) if (end.kind === 'code' && end.ref.toLowerCase() === old.toLowerCase()) end.ref = name;
+    if (this.core?.kind === 'code' && this.core.ref.toLowerCase() === old.toLowerCase()) this.core.ref = name;
+  }
+
+  // A removed category takes its relations with it.
+  dropCategory(id) {
+    this.relations = this.relations.filter((r) => !(r.from.kind === 'category' && r.from.ref === id) && !(r.to.kind === 'category' && r.to.ref === id));
+    if (this.core?.kind === 'category' && this.core.ref === id) this.core = null;
+  }
+
+  // The memos in the sorted order: memos sorted first, then the rest,
+  // oldest first. memos: [{ id }].
+  sortedMemos(memos) {
+    const byId = new Map(memos.map((m) => [m.id, m]));
+    const sorted = this.memoOrder.filter((id) => byId.has(id)).map((id) => byId.get(id));
+    return [...sorted, ...memos.filter((m) => !this.memoOrder.includes(m.id))];
+  }
+
+  // Moves a memo one place up (-1) or down (+1) in the sorted order.
+  moveMemo(memos, id, by) {
+    const order = this.sortedMemos(memos).map((m) => m.id);
+    const at = order.indexOf(id);
+    const to = at + by;
+    if (at < 0 || to < 0 || to >= order.length) return false;
+    [order[at], order[to]] = [order[to], order[at]];
+    this.memoOrder = order;
+    return true;
+  }
+
+  toJSON() { return { relations: this.relations, core: this.core, memoOrder: this.memoOrder, next: this.next }; }
+}
