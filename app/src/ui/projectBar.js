@@ -88,7 +88,7 @@ function memosHtml(project, writing, target, { heading = true } = {}) {
   return `${heading ? '<h2>Memos</h2>' : ''}
     <p class="small">Your memos on codes, categories, answers and the whole project, newest first. Kept in this browser with your codes; nothing in them is sent anywhere.</p>
     ${memoBlockHtml({ kind: 'project' }, [], writing, { heading: 'On the whole project' })}
-    ${all.length ? `<ul class="allMemos">${items}</ul>` : '<p class="small">No memos yet. Write one here, or on a code card, a category or an answer.</p>'}`;
+    ${all.length ? `<ul class="allMemos">${items}</ul>` : '<p class="small">No memos yet. Write one here, or on a codebook entry, a category or an answer.</p>'}`;
 }
 
 // The list of all memos with a box for a memo on the whole project, in the

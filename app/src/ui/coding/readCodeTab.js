@@ -52,10 +52,10 @@ function peekCard(ws) {
   const code = ws.peekCode;
   if (!code) return '';
   const { definition } = ws.project.codeCards.of(code);
-  return `<div class="peek" id="peekCard" role="dialog" aria-label="Code card for ${esc(code)}">
+  return `<div class="peek" id="peekCard" role="dialog" aria-label="Codebook entry for ${esc(code)}">
     <div class="peekHead"><b>${esc(code)}</b><span class="small">${plural(studentsWith(ws, code), 'student')}</span></div>
-    <p class="small">${definition ? esc(definition) : 'No definition yet. Open the card to write one.'}</p>
-    <div class="nav"><button class="btn small away" id="peekRemove" data-focus="peekOpen">Remove from this answer</button><button class="btn small go" id="peekCardOpen">Open the card</button></div>
+    <p class="small">${definition ? esc(definition) : 'No definition yet. Open it in the codebook to write one.'}</p>
+    <div class="nav"><button class="btn small away" id="peekRemove" data-focus="peekOpen">Remove from this answer</button><button class="btn small go" id="peekCardOpen">Open in codebook</button></div>
   </div>`;
 }
 
@@ -96,12 +96,12 @@ function yourCodes(ws) {
 
 function varietyBar(ws) {
   if (!ws.hasMeaning) {
-    return `<div class="variety"><span class="small"><b>Range covered</b> · how much of the range is like something you have read, shown once the similar answers are ready</span>${ws.meaningStatus.slot()}</div>`;
+    return `<div class="variety"><span class="small"><b>Coverage of the variation</b> · how much of all the answers is close to one you have read, shown once the similar answers are ready</span>${ws.meaningStatus.slot()}</div>`;
   }
   const likeSeen = ws.variety.likeSeen();
   const words = varietyWords(likeSeen, ws.project.readAnswers.size);
   // The bar shows how much of the range is covered, never a score.
-  return `<div class="variety"><span class="small"><b>Range covered</b> · ${esc(words)}</span>
+  return `<div class="variety"><span class="small"><b>Coverage of the variation</b> · ${esc(words)}</span>
     <div class="bar" aria-hidden="true"><i style="width:${Math.round(likeSeen * 100)}%"></i></div>
     <p class="small">“Most different” (D) reads by maximum variation: you see the full range early.</p></div>`;
 }
@@ -166,7 +166,7 @@ export function renderReadCodeTab(body, ws) {
     <div class="answer">
       <div class="nav moveBar">
         <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K" aria-label="Back" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly" aria-hidden="true"> Back</span> ${key('K')}</button>
-        <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" aria-label="Next in mixed order">Mixed order ${key('J')}</button>
+        <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" aria-label="Next in random order" title="A random order, the same on every visit">Random order ${key('J')}</button>
         <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" aria-label="Next most different" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Most different ${key('D')}</button>
       </div>
       ${ws.hasMeaning ? '' : '<p class="small" id="differentWait">“Most different” is ready once the similar answers are ready.</p>'}

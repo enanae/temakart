@@ -107,7 +107,7 @@ const atAnswer = (change, answers) => (change ? `answer ${change.place} of ${ans
 const place = (change, answers) => (change ? `${change.place} of ${answers}` : '–');
 
 function changeItem(ws, change, answers) {
-  if (change.kind === CHANGE.CARD) return `<li><b>At ${atAnswer(change, answers)}:</b> the code card of “${esc(change.code)}” got a new definition or rule.</li>`;
+  if (change.kind === CHANGE.CARD) return `<li><b>At ${atAnswer(change, answers)}:</b> the codebook entry for “${esc(change.code)}” got a new definition or rule.</li>`;
   const i = ws.indexById.get(change.answerId);
   if (i === undefined) return `<li><b>At ${atAnswer(change, answers)}:</b> new code “${esc(change.code)}”, on an answer not in this file.</li>`;
   return `<li><b>At ${atAnswer(change, answers)}:</b> new code “${esc(change.code)}”, in ${esc(ws.studentName(i).toLowerCase())}'s answer.${answerPeek(ws, i, change.answerId)}</li>`;
@@ -145,10 +145,10 @@ function rowsSection(ws, answers) {
   const open = rows.find((r) => rowKey(r) === ws.saturationRow) ?? null;
   return `<section class="satRows" aria-labelledby="satRowsTitle">
     <h3 id="satRowsTitle">${esc(title)}: when each last changed</h3>
-    <p class="small">For theoretical saturation: whether your ${esc(called)} still gain codes or change meaning. A row changes when one of its codes is used for the first time, or when a code card gets a new definition or rule. Moving a code from one to another has no time kept, so it is not shown here. Press a name to see its changes.</p>
+    <p class="small">For theoretical saturation: whether your ${esc(called)} still gain codes or change meaning. A row changes when one of its codes is used for the first time, or when a codebook entry gets a new definition or rule. Moving a code from one to another has no time kept, so it is not shown here. Press a name to see its changes.</p>
     <div class="satTable"><table>
       <caption class="srOnly">${esc(title)}, with the answer at which each last changed, counted in the order the answers were first coded</caption>
-      <tr><th scope="col">${esc(title)}</th><th scope="col">Codes</th><th scope="col">Last new code, at answer</th><th scope="col">Last code card change, at answer</th><th scope="col">Answers coded since</th></tr>
+      <tr><th scope="col">${esc(title)}</th><th scope="col">Codes</th><th scope="col">Last new code, at answer</th><th scope="col">Last codebook change, at answer</th><th scope="col">Answers coded since</th></tr>
       ${rows.map((row) => rowHtml(row, answers, row === open)).join('')}</table></div>
     ${changesList(ws, open, answers)}</section>`;
 }

@@ -26,7 +26,7 @@ import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, renderMemosStep
 
 const TABS = [
   ['read', 'Read', renderReadTab],
-  ['grow', 'Grow a theme', renderGrowTab],
+  ['grow', 'Theme suggestions', renderGrowTab],
   ['unusual', 'Outliers', renderUnusualTab],
 ];
 

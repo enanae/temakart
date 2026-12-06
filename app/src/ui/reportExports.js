@@ -117,7 +117,7 @@ const EXPORTS = [
   },
   {
     id: 'map',
-    label: 'Whole map (picture)',
+    label: 'Map of all answers (picture)',
     about: 'The map of all answers as a PNG picture, with a legend and a caption that says what the map can and cannot show.',
     shown: (ws, context) => mapOn(ws) && Boolean(context.vectors),
     make(ws, context) {

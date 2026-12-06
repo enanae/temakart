@@ -135,7 +135,7 @@ function versionList(ws, code) {
   const rows = ws.project.codeCards.earlier(code).map((v) => `<div class="version"><b class="small">${esc(when(v.at))}</b>
       <p><span class="small">Definition:</span> ${v.definition ? esc(v.definition) : none}</p>
       <p><span class="small">Coding rule:</span> ${v.rule ? esc(v.rule) : none}</p></div>`).join('');
-  return `<div class="bookForm"><p class="small">Earlier versions of the definition and rule, newest first. The one in use is in the card above.</p>${rows}</div>`;
+  return `<div class="bookForm"><p class="small">Earlier versions of the definition and rule, newest first. The one in use is in the entry above.</p>${rows}</div>`;
 }
 
 function mergePanel(ws, code) {

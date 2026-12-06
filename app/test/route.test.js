@@ -36,7 +36,7 @@ test('the route follows the kind’s own steps and ends with the report', () => 
 });
 
 test('a project from before methods keeps the tabs it had', () => {
-  assert.deepEqual(routeOf(Project.fromJSON({ help: 'while' })).map((s) => s.label), ['De-identify', 'Read', 'Grow a theme', 'Outliers']);
+  assert.deepEqual(routeOf(Project.fromJSON({ help: 'while' })).map((s) => s.label), ['De-identify', 'Read', 'Theme suggestions', 'Outliers']);
   assert.deepEqual(routeOf(Project.fromJSON({ help: 'after' })).slice(1).map((s) => s.home.screen), Array(5).fill(SCREENS.CODING));
 });
 
@@ -70,7 +70,7 @@ test('a new method starts its route from the beginning', () => {
 test('tools the method has on, but in no step, get a step right after the first reading step', () => {
   const labels = (help) => routeOf(withMethod('qca', 'eloKyngas', help)).map((s) => s.label);
   assert.deepEqual(labels('while').slice(2, 5), ['Open coding', 'Similar answers while reading', 'Codebook']);
-  assert.ok(!labels('while').includes('Grow a theme'), 'no theme step in a categories method (round 5, S3c)');
+  assert.ok(!labels('while').includes('Theme suggestions'), 'no theme step in a categories method (round 5, S3c)');
   assert.ok(!labels('after').includes('Similar answers while reading'), 'similar answers go with how the computer helps');
   assert.ok(!routeOf(withMethod('ta', 'reflexive')).some((s) => s.tool === 'growTheme'), 'a tool the method leaves out gets no step');
 });

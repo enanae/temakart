@@ -33,7 +33,7 @@ function decisionRow(ws, i, note, action) {
 }
 
 function memberList(ws, theme) {
-  if (!theme.members.size) return `<p class="small">No answers yet. Tag an answer with this theme in ${reading(ws)}, and answers like it will be proposed here.</p>`;
+  if (!theme.members.size) return `<p class="small">No answers yet. Code an answer with this theme in ${reading(ws)}, and answers like it will be suggested here.</p>`;
   return `<div class="list">${knownUnits(ws, theme.members).map(([id, i], k) => {
     const from = theme.proposed.has(id) ? ' · proposed by the tool, confirmed by you' : '';
     return decisionRow(ws, i, from, `<button class="btn small decide" data-takeout="${esc(id)}" data-k="${k}" data-focus="takeout-${k}">Take out</button>`);
@@ -53,9 +53,9 @@ function rejectedList(ws, theme) {
 }
 
 function proposalList(ws, theme, proposals) {
-  if (!ws.corpus.hasMeaning) return `<p class="small">Proposals start once the similar answers are ready.</p>${ws.meaningStatus.slot()}`;
-  if (!theme.members.size) return '<p class="small">Proposals start once the theme has an answer.</p>';
-  if (!proposals.length) return `<p class="small" tabindex="-1" data-focus="proposalsEnd">No more close answers. Tag another answer in ${reading(ws)} to widen the search.</p>`;
+  if (!ws.corpus.hasMeaning) return `<p class="small">Suggestions start once the similar answers are ready.</p>${ws.meaningStatus.slot()}`;
+  if (!theme.members.size) return '<p class="small">Suggestions start once the theme has an answer.</p>';
+  if (!proposals.length) return `<p class="small" tabindex="-1" data-focus="proposalsEnd">No more close answers. Code another answer with this theme in ${reading(ws)} to widen the search.</p>`;
   return proposals.map((id, k) => {
     const unit = ws.corpus.unit(ws.corpus.indexOf(id));
     return `<div class="proposal${k ? '' : ' first'}" data-id="${esc(id)}">

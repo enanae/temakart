@@ -101,7 +101,7 @@ const KINDS = [
   ['deidentify', 'De-identification'],
   ['quote', 'Quotes for the report'],
   ['export', 'Files saved'],
-  ['map', 'Whole map'],
+  ['map', 'Map of all answers'],
   ['corpus', 'Corpus tools'],
   ['matrix', 'Framework matrix'],
   [null, 'Coding and categories'],
