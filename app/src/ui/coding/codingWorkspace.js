@@ -764,12 +764,31 @@ export class CodingWorkspace {
     this.render();
   }
 
-  createCategory(name) {
-    const category = this.project.categories.create(name);
-    this.project.history.add(`Made the category “${category.name}”`);
+  // parentId: the category to group it under, or null for the top level.
+  createCategory(name, parentId = null) {
+    const category = this.project.categories.create(name, parentId);
+    const parent = this.project.categories.parentOf(category);
+    this.project.history.add(`Made the category “${category.name}”${parent ? ` under “${parent.name}”` : ''}`);
     this.focusNext('categoryName');
     this.changed();
     this.say(`Category “${category.name}” made.`);
+  }
+
+  // Design round 5: categories at several levels.
+  groupCategoryUnder(category, parentId, field) {
+    const book = this.project.categories;
+    try {
+      book.setParent(category, parentId);
+    } catch (error) {
+      field.value = category.parent ?? '';
+      this.say(error.message);
+      return;
+    }
+    const parent = book.parentOf(category);
+    this.project.history.add(parent ? `Grouped the category “${category.name}” under “${parent.name}”` : `Moved the category “${category.name}” to the top level`);
+    this.focusNext(`parent-${category.id}`);
+    this.changed();
+    this.say(parent ? `“${category.name}” is now under “${parent.name}”.` : `“${category.name}” is now at the top level.`);
   }
 
   renameCategory(category, name, field) {
@@ -821,11 +840,18 @@ export class CodingWorkspace {
   }
 
   removeCategory(category) {
-    const removed = this.project.categories.remove(category);
+    let removed;
+    try {
+      removed = this.project.categories.remove(category);
+    } catch (error) {
+      this.say(error.message);
+      return null;
+    }
     const relations = this.project.relations.involving({ kind: 'category', ref: category.id }).length;
     this.project.relations.dropCategory(category.id);
     const lost = relations ? `, and its ${relations === 1 ? 'relation was' : `${relations} relations were`} removed` : '';
-    this.project.history.add(`Removed the category “${category.name}”; its codes are uncategorised again${lost}`);
+    const up = removed.children.length ? `; the ${removed.children.length === 1 ? 'category' : `${removed.children.length} categories`} under it moved up a level` : '';
+    this.project.history.add(`Removed the category “${category.name}”; its codes are uncategorised again${up}${lost}`);
     this.focusNext('categoryName');
     this.changed();
     this.say(`Category “${category.name}” removed. Its codes are uncategorised again.`);

@@ -170,7 +170,7 @@ export function routeOf(project) {
     const where = home && JSON.stringify([home.screen, home.tab, home.view, home.page]);
     const sameAs = where ? seen.get(where) ?? null : null;
     if (where && !sameAs) seen.set(where, { number, label });
-    return { label, tool, home, inLoop, number, sameAs, purpose: purposeOf(tool, project.method) };
+    return { label, tool, home, inLoop, number, sameAs, purpose: STEP_PURPOSES[label] ?? purposeOf(tool, project.method) };
   });
 }
 
@@ -205,6 +205,13 @@ const RELATE_PURPOSE = {
   classic: 'Compare two categories, relate them with the coding families, such as the six Cs, choose a core category and sort your memos.',
   constructivist: 'Compare two categories, relate them with theoretical codes if they fit, choose a core category and sort your memos.',
   other: 'Compare two codes or themes and write how they relate.',
+};
+
+// A step that opens a screen an earlier step opened, for another job,
+// says what this step does there (design round 5: Graneheim and Lundman's
+// themes are a level above their categories, on the same board).
+const STEP_PURPOSES = {
+  'Themes (latent)': 'Group your categories under themes: the latent meaning that runs through them. Use “Group under” on each category.',
 };
 
 // Epic K1: one sentence on what a step is for, in the method's own word

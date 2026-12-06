@@ -3,18 +3,26 @@
 // separates them (the lines on the map). Categories wear the theme
 // highlighter colours, six at most at once, as in the style guide.
 // Codes are referred to by name, so nothing here holds interview text.
+// Levels (design round 5, option A): a category can be grouped under
+// another, up to three levels of categories above the codes (Elo and
+// Kyngäs's subcategories, generic and main categories; Braun and Clarke's
+// subthemes, themes and overarching themes; King's hierarchical template).
+// A category below the top wears its top category's colour, so the six
+// colours limit only the top level.
 import { HIGHLIGHTERS } from './themes.js';
 
-export const MAX_CATEGORIES = HIGHLIGHTERS.length;
+export const MAX_CATEGORIES = HIGHLIGHTERS.length; // at the top level
+export const MAX_LEVELS = 3;
 
 import { sameName } from './names.js';
 const pairKey = (a, b) => [a, b].sort().join('|');
 
 export class CategoryBook {
-  // categories: [{ id, name, colour, codes: [name], difference }]
+  // categories: [{ id, name, colour, codes: [name], difference, parent }]
+  // parent: the id of the category it is grouped under, or null.
   // pairs: { "idA|idB": text }
   constructor({ categories = [], pairs = {}, next = 1 } = {}) {
-    this.categories = categories.map((c) => ({ ...c, codes: [...c.codes] }));
+    this.categories = categories.map((c) => ({ ...c, codes: [...c.codes], parent: c.parent ?? null }));
     this.pairs = { ...pairs };
     this.next = next;
   }
@@ -25,16 +33,79 @@ export class CategoryBook {
 
   categoryOf(code) { return this.categories.find((c) => c.codes.some((k) => sameName(k, code))) ?? null; }
 
+  // ---- levels ----
+  parentOf(category) { return category.parent ? this.byId(category.parent) ?? null : null; }
+
+  childrenOf(category) { return this.categories.filter((c) => c.parent === (category?.id ?? null)); }
+
+  get top() { return this.childrenOf(null); }
+
+  // 0 at the top level.
+  depthOf(category) {
+    let depth = 0;
+    for (let c = this.parentOf(category); c; c = this.parentOf(c)) depth += 1;
+    return depth;
+  }
+
+  topOf(category) {
+    let c = category;
+    while (this.parentOf(c)) c = this.parentOf(c);
+    return c;
+  }
+
+  // Levels of categories from this one down: 1 with no subcategories.
+  heightOf(category) { return 1 + Math.max(0, ...this.childrenOf(category).map((c) => this.heightOf(c))); }
+
+  descendantsOf(category) { return this.childrenOf(category).flatMap((c) => [c, ...this.descendantsOf(c)]); }
+
+  // The category with every category under it, in the order they show.
+  ordered() { return this.top.flatMap((c) => [c, ...this.descendantsOf(c)]); }
+
+  // Its own codes and the codes of every category under it.
+  allCodes(category) { return [category, ...this.descendantsOf(category)].flatMap((c) => c.codes); }
+
+  // Categories a category can be grouped under: not itself or one under
+  // it, and only where the levels stay within MAX_LEVELS.
+  placesFor(category) {
+    const below = new Set(this.descendantsOf(category).map((c) => c.id));
+    const height = this.heightOf(category);
+    return this.ordered().filter((c) => c !== category && !below.has(c.id) && this.depthOf(c) + 1 + height <= MAX_LEVELS);
+  }
+
+  // parentId: a category id, or null for the top level.
+  setParent(category, parentId) {
+    if ((category.parent ?? null) === (parentId ?? null)) return;
+    if (parentId) {
+      const parent = this.byId(parentId);
+      if (!this.placesFor(category).includes(parent)) throw new Error(`“${category.name}” cannot go under “${parent?.name}”: at most ${MAX_LEVELS} levels, and never under itself or one of its own.`);
+      category.parent = parentId;
+      this.colourTree(category, this.topOf(parent).colour);
+      return;
+    }
+    if (this.top.length >= MAX_CATEGORIES) throw new Error('Six at the top level at most, one per highlighter colour. Group it under another one, or move one of the top ones under another first.');
+    category.parent = null;
+    this.colourTree(category, this.freeColour());
+  }
+
+  freeColour() { return HIGHLIGHTERS.find((h) => !this.top.some((c) => c.colour === h)); }
+
+  colourTree(category, colour) {
+    for (const c of [category, ...this.descendantsOf(category)]) c.colour = colour;
+  }
+
   // Codes not in any category, in the order given.
   loose(allCodes) { return allCodes.filter((code) => !this.categoryOf(code)); }
 
   // Throws with a message for the person when the name is empty or taken,
-  // or when six categories are already in use.
-  create(name) {
+  // or when six categories are already at the top level.
+  // parentId: the category to group it under, or null for the top level.
+  create(name, parentId = null) {
     this.checkName(name);
-    if (this.categories.length >= MAX_CATEGORIES) throw new Error(`Six categories at most, one per highlighter colour. Move codes into the ones you have, or remove one first.`);
-    const colour = HIGHLIGHTERS.find((h) => !this.categories.some((c) => c.colour === h));
-    const category = { id: `c${this.next++}`, name: name.trim(), colour, codes: [], difference: '' };
+    const parent = parentId ? this.byId(parentId) : null;
+    if (parent && this.depthOf(parent) + 1 >= MAX_LEVELS) throw new Error(`At most ${MAX_LEVELS} levels. Group it under a category higher up.`);
+    if (!parent && this.top.length >= MAX_CATEGORIES) throw new Error('Six at the top level at most, one per highlighter colour. Group the new one under one of them, or remove one first.');
+    const colour = parent ? this.topOf(parent).colour : this.freeColour();
+    const category = { id: `c${this.next++}`, name: name.trim(), colour, codes: [], difference: '', parent: parent?.id ?? null };
     this.categories.push(category);
     return category;
   }
@@ -49,22 +120,32 @@ export class CategoryBook {
     if (this.categories.some((c) => c !== except && sameName(c.name, name))) throw new Error(`There is already a category called “${name.trim()}”.`);
   }
 
-  // Returns what restore() needs to put the category back.
+  // Returns what restore() needs to put the category back. The categories
+  // under it move up one level, to where it was.
   remove(category) {
+    const children = this.childrenOf(category);
+    if (!category.parent && this.top.length - 1 + children.length > MAX_CATEGORIES) {
+      throw new Error(`Its ${children.length} categories would move to the top level, which has room for six. Group them under another category first.`);
+    }
+    for (const child of children) child.parent = category.parent ?? null;
     const index = this.categories.indexOf(category);
     this.categories.splice(index, 1);
+    // The first one up keeps the removed category's colour.
+    if (!category.parent) children.forEach((child, k) => this.colourTree(child, k ? this.freeColour() : category.colour));
     const pairs = Object.fromEntries(Object.entries(this.pairs).filter(([key]) => key.split('|').includes(category.id)));
     for (const key of Object.keys(pairs)) delete this.pairs[key];
-    return { category, index, pairs };
+    return { category, index, pairs, children: children.map((c) => c.id) };
   }
 
-  restore({ category, index, pairs }) {
+  restore({ category, index, pairs, children = [] }) {
     // Codes moved elsewhere since the removal go back to this category.
     for (const code of category.codes) {
       const other = this.categoryOf(code);
       if (other) other.codes = other.codes.filter((k) => !sameName(k, code));
     }
     this.categories.splice(Math.min(index, this.categories.length), 0, category);
+    for (const id of children) { const child = this.byId(id); if (child) child.parent = category.id; }
+    this.colourTree(category, category.parent ? this.topOf(category).colour : category.colour);
     Object.assign(this.pairs, pairs);
   }
 
@@ -103,10 +184,11 @@ export class CategoryBook {
     return this.categories.flatMap((a, i) => this.categories.slice(i + 1).map((b) => ({ a, b, text: this.pairText(a, b) })));
   }
 
-  // The students in a category: anyone with one of its codes.
+  // The students in a category: anyone with one of its codes, or a code
+  // of a category under it.
   // answersWith(code) -> answer ids; studentOf(answerId) -> student.
   students(category, answersWith, studentOf) {
-    return new Set(category.codes.flatMap((code) => answersWith(code)).map(studentOf));
+    return new Set(this.allCodes(category).flatMap((code) => answersWith(code)).map(studentOf));
   }
 
   toJSON() { return { categories: this.categories, pairs: this.pairs, next: this.next }; }

@@ -41,9 +41,11 @@ const allFew = (groups, seen) => groups.every((g) => readIn(g, seen) < SMALL_GRO
 // (quantitative content analysis counts codes per group).
 const CODE_ROW = 'code:';
 function rowsOf(ws) {
-  if (viewOf(ws) !== 'codes') return ws.project.categories.categories;
+  if (viewOf(ws) !== 'codes') return ws.project.categories.ordered();
   return ws.project.codes.names().map((code) => ({ id: `${CODE_ROW}${code}`, name: code, colour: '--lblue', codes: [code] }));
 }
+// A category under another shows a dash per level, so the tree reads.
+const rowIndent = (ws, row) => (row.parent ? '– '.repeat(ws.project.categories.depthOf(row)) : '');
 const rowById = (ws, id) => rowsOf(ws).find((row) => row.id === id) ?? null;
 const rowWord = (ws) => (viewOf(ws) === 'codes' ? 'code' : 'category');
 
@@ -68,7 +70,7 @@ function grid(ws, groups, seen) {
       return `<td class="${kind}${chosen ? ' sel' : ''}" style="${style}"><button class="cellBtn" data-cat="${category.id}" data-group="${esc(group.key)}" data-focus="cell-${category.id}-${esc(group.key)}" aria-pressed="${chosen}">${text}</button></td>`;
     }).join('');
     return `<tr class="${chosenRow ? 'chosenRow' : ''}"><th scope="row" class="rowName"><button class="rowBtn" data-row="${category.id}" data-focus="row-${category.id}" aria-pressed="${chosenRow}">
-      <span class="swatch" style="background:var(${category.colour})"></span> ${esc(category.name)}</button></th>${cells}</tr>`;
+      <span class="swatch" style="background:var(${category.colour})"></span> ${rowIndent(ws, category)}${esc(category.name)}</button></th>${cells}</tr>`;
   }).join('');
   return `<div class="gridWrap"><table class="cmp"><caption class="srOnly">Students with each ${rowWord(ws)}, out of the students read in each group</caption>${head}${rows}</table></div>`;
 }
@@ -125,7 +127,7 @@ function answersBox(ws, groups) {
   const category = rowById(ws, choice?.category);
   const group = groups.find((g) => g.key === choice?.group);
   if (!category || !group) return '<div class="box"><p class="small">Choose a cell to read the answers behind it.</p></div>';
-  const codes = new Set(category.codes.map((c) => c.toLocaleLowerCase()));
+  const codes = new Set((viewOf(ws) === 'codes' ? category.codes : ws.project.categories.allCodes(category)).map((c) => c.toLocaleLowerCase()));
   const students = new Set(group.students);
   const indexes = ws.answers.map((a, i) => i).filter((i) => students.has(ws.answer(i).personId)
     && ws.project.codes.codesOf(ws.answer(i).id).some((c) => codes.has(c.toLocaleLowerCase())));

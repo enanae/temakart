@@ -7,6 +7,7 @@ import { plural } from './plural.js';
 import { piecesHtml } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
 import { productName, quotesByCategory, studentsIn, extrasOf, mainOf, MAIN } from '../core/report.js';
+import { levelName } from '../core/methods.js';
 import { matrixHtml, wordsHtml } from './reportMain.js';
 import { extrasHtml } from './reportProducts.js';
 import { piecesOfAnswer, piecesText, quotePieces } from '../core/quotes.js';
@@ -64,8 +65,11 @@ function groupsHtml(ws) {
   if (!groups.length && !loose.length) {
     return `<p>Nothing here yet. Your ${esc(called)} show here with the quotes you choose for them.</p>${howTo}`;
   }
-  const blocks = groups.map(({ category, codes, quotes }) => `<section class="reportCat" aria-labelledby="cat-${category.id}">
-    <h4 id="cat-${category.id}"><span class="swatch" style="background:var(${category.colour})" aria-hidden="true"></span>${esc(category.name)}</h4>
+  const levels = groups.some((g) => g.depth > 0);
+  const book = project.categories;
+  const levelOf = (category) => levelName(project.method, book.heightOf(book.topOf(category)), book.depthOf(category));
+  const blocks = groups.map(({ category, codes, quotes, number, depth }) => `<section class="reportCat${depth ? ' reportSub' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}">
+    <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}"><span class="swatch" style="background:var(${category.colour})" aria-hidden="true"></span>${levels ? `${number} ` : ''}${esc(category.name)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
     <p class="small">${plural(studentsIn(project, category, personOf), 'student')}${codes.length ? ` · codes: ${codes.map(esc).join(', ')}` : ' · no codes yet'}</p>
     ${category.difference ? `<p class="small">What sets it apart: ${esc(category.difference)}</p>` : ''}
     ${quotesHtml(ws, quotes, category.id)}</section>`).join('');
