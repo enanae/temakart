@@ -137,7 +137,9 @@ function html(ws, st, pinned, found) {
   const forms = word ? ws.project.formsOf(word) : [];
   if (pinned && !word) {
     return `<h2 id="kwicTitle">Concordance</h2>
-      <p class="kwicEmpty">Choose a word on the left to read every use of it here, with the words around it (keyword in context). <kbd>J</kbd> and <kbd>K</kbd> go down and up the list.</p>`;
+      <p class="kwicEmpty">${st.coding
+        ? 'The uses of the search term you choose on the left show here, each with the words around it, ready to code.'
+        : 'Choose a word on the left to read every use of it here, with the words around it (keyword in context).'} <kbd>J</kbd> and <kbd>K</kbd> go down and up the list.</p>`;
   }
   const search = pinned ? '' : `<p class="small kwicLede" id="kwicLede">Every use of a word in the answers, with the words just before and after it (keyword in context).</p>
     <form class="kwicSearch" id="kwicSearchForm">

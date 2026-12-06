@@ -186,7 +186,8 @@ function panelButton(ws, panel, code) {
     example: hasExample ? PANELS.example : 'Choose an example',
   }[panel] ?? PANELS[panel];
   const open = ws.bookPanel === panel;
-  return `<button class="btn small show${open ? ' on' : ''}" data-panel="${panel}" data-focus="panel-${panel}" aria-expanded="${open}">${esc(label)}</button>`;
+  const style = panel === 'example' && !hasExample ? 'make' : 'show';
+  return `<button class="btn small ${style}${open ? ' on' : ''}" data-panel="${panel}" data-focus="panel-${panel}" aria-expanded="${open}">${esc(label)}</button>`;
 }
 
 function categoryLine(ws, code) {

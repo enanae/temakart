@@ -12,7 +12,7 @@ import { plural } from './plural.js';
 import { shownHtml } from './shownText.js';
 import { mapOn, wireViewSwitch, renderReadingMap } from '../map/readingMap.js';
 import { paragraphSource } from '../map/mapSources.js';
-import { codingWords } from '../core/methods.js';
+import { codingWords, groupWords } from '../core/methods.js';
 import { surpriseHtml, wireSurprise } from './surprise.js';
 import { answersFromUnits } from '../core/answers.js';
 
@@ -154,19 +154,32 @@ function waitingSide(ws) {
 // either the most similar answers (data with data) or the answers coded
 // with one code (data with codes). The choice stays while moving on.
 function compareCode(ws) {
-  if (!ws.codesHere || !ws.compareCode) return null;
+  if (!ws.codesHere || !ws.compareCode || ws.compareCode.startsWith(CAT)) return null;
   return ws.project.findCode(ws.compareCode);
+}
+
+// Round 6 (T11): grounded theory compares data with categories too
+// (Charmaz 2014), so a category can be chosen beside the codes.
+const CAT = 'category:';
+function compareCategory(ws) {
+  if (!ws.codesHere || !ws.compareCode?.startsWith(CAT)) return null;
+  return ws.project.categories.byId(ws.compareCode.slice(CAT.length)) ?? null;
 }
 
 function compareSwitch(ws) {
   const names = ws.codesHere ? ws.project.codes.names() : [];
   if (!names.length) return '';
   const chosen = compareCode(ws);
+  const chosenCategory = compareCategory(ws);
   const sorted = [...names].sort((a, b) => a.localeCompare(b, 'nb'));
+  const codeOptions = sorted.map((n) => `<option value="${esc(n)}"${chosen === n ? ' selected' : ''}>Answers coded “${esc(n)}”</option>`).join('');
+  const categories = ws.project.categories.ordered();
+  const g = groupWords(ws.project.method);
+  const categoryOptions = categories.map((c) => `<option value="${CAT}${esc(c.id)}"${chosenCategory?.id === c.id ? ' selected' : ''}>Answers in the ${esc(g.one)} “${esc(c.name)}”</option>`).join('');
   return `<label class="compareWith"><span class="small"><b>Compare this answer with</b></span>
     <select class="field" id="compareWith" data-focus="compareWith">
       <option value="">The most similar answers</option>
-      ${sorted.map((n) => `<option value="${esc(n)}"${chosen === n ? ' selected' : ''}>Answers coded “${esc(n)}”</option>`).join('')}
+      ${categories.length ? `<optgroup label="Codes">${codeOptions}</optgroup><optgroup label="${esc(g.Many)}">${categoryOptions}</optgroup>` : codeOptions}
     </select></label>`;
 }
 
@@ -198,6 +211,35 @@ function codedSide(ws, code) {
     </div>`;
 }
 
+// The answers in a category, through all its codes and subcategories.
+function categorySide(ws, category) {
+  const unit = ws.corpus.unit(ws.current);
+  const answers = answersOf(ws.corpus);
+  const codes = ws.project.categories.allCodes(category);
+  const inIt = new Set(codes.flatMap((code) => ws.project.codes.answersWith(code)));
+  const has = inIt.has(unit.answerId);
+  inIt.delete(unit.answerId);
+  const ids = [...inIt];
+  const shown = ids.slice(0, ws.codedShown ?? CODED_SHOWN).map((id) => answers.get(id)).filter(Boolean);
+  const g = groupWords(ws.project.method);
+  const cards = shown.map((answer, k) => {
+    const first = answer.unitIndexes[0];
+    const read = ws.isRead(first);
+    return `<button class="card${read ? ' isRead' : ''}" data-i="${first}" data-k="${k}" data-focus="coded-${k}">
+      <span class="num">${k + 1}</span>
+      <span><span class="t">${shownHtml(ws.project, answer, partsDecorator(ws, answer, { open: codes, sentences: false }))}</span>
+      <small>${metaLine(ws, ws.corpus.unit(first))}${read ? ' · read' : ''}</small></span></button>`;
+  }).join('');
+  const more = ids.length - shown.length;
+  return `<div class="side" id="side">${compareSwitch(ws)}
+      <div class="sideHead"><h2>Answers in the ${esc(g.one)} “${esc(category.name)}”</h2></div>
+      <p class="why">${ids.length ? `${plural(ids.length, 'other answer')} with its codes (${esc(codes.join(', '))}). Does the answer you are reading fit the ${esc(g.one)}, stretch it, or show something else?` : `No other answer has a code in this ${esc(g.one)} yet.`}</p>
+      ${has ? `<p class="small">This answer is in the ${esc(g.one)} too.</p>` : ''}
+      <div class="cards" id="cards">${cards}</div>
+      ${more > 0 ? `<button class="btn small" id="moreCoded" data-focus="moreCoded">Show ${Math.min(more, CODED_SHOWN)} more</button>` : ''}
+    </div>`;
+}
+
 // Whole answers by id, worked out once per file.
 const answersByFile = new WeakMap();
 function answersOf(corpus) {
@@ -217,7 +259,8 @@ function wireCompare(body, ws) {
     ws.codedShown = CODED_SHOWN;
     ws.focusNext('compareWith');
     ws.render();
-    ws.say(select.value ? `Showing the answers coded “${select.value}”.` : 'Showing the most similar answers.');
+    const category = compareCategory(ws);
+    ws.say(category ? `Showing the answers in “${category.name}”.` : select.value ? `Showing the answers coded “${select.value}”.` : 'Showing the most similar answers.');
   };
   $('#addCompared', body)?.addEventListener('click', () => {
     const code = compareCode(ws);
@@ -258,6 +301,7 @@ export function renderReadTab(body, ws) {
   const question = corpus.questionText(unit.question);
   const similarCount = ws.neighbours().length;
   const compared = compareCode(ws);
+  const comparedCategory = compareCategory(ws);
   body.innerHTML = `<div class="read">
     <div class="answer">
       <div class="nav moveBar">
@@ -272,12 +316,12 @@ export function renderReadTab(body, ws) {
       ${surpriseHtml(ws.project, unit.answerId)}
       <div class="answerTools">
         <button class="btn small show" id="interviewToggle" data-focus="interview" aria-expanded="false">Show the whole interview</button>
-        <button class="btn small go toSimilar" id="toSimilar">${compared ? `Answers coded “${esc(compared)}”` : ready ? plural(similarCount, 'similar answer') : 'Similar answers'} <span aria-hidden="true">↓</span></button>
+        <button class="btn small go toSimilar" id="toSimilar">${compared ? `Answers coded “${esc(compared)}”` : comparedCategory ? `Answers in “${esc(comparedCategory.name)}”` : ready ? plural(similarCount, 'similar answer') : 'Similar answers'} <span aria-hidden="true">↓</span></button>
       </div>
       <div class="interview" id="interview" hidden></div>
       ${ws.codesHere ? codeForm(ws, unit) : themeForm(ws)}
     </div>
-    ${compared ? codedSide(ws, compared) : ready ? similarSide(ws) : waitingSide(ws)}
+    ${compared ? codedSide(ws, compared) : comparedCategory ? categorySide(ws, comparedCategory) : ready ? similarSide(ws) : waitingSide(ws)}
   </div>`;
 
   wireReadTab(body, ws);

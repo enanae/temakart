@@ -974,3 +974,15 @@ mark.coded.on{background:var(--yellow);text-decoration:underline 2px var(--ink);
 .useCoding{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .useCoding label{flex-basis:100%}
 .useCoding .field{flex:1 1 14em}
+
+/* Round 6 (T6): one filled main button per screen. Where the work has its
+   own main move (Random order in coding), Next step is drawn in outline. */
+.btn.go.second,body:has(#nextInOrder) #nextStep{background:var(--paper);color:var(--ink);border-color:var(--ink)}
+.btn.make.on,.btn.make[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
+/* Round 6 (T4): a heading takes focus so screen readers start there; it is
+   not a control, so it draws no focus box. */
+:is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}
+.matrixPick .field{flex:1 1 320px;max-width:100%}
+/* Round 6 (T8): the tick boxes in Code the uses are big enough to hit. */
+.kwicPick input{width:20px;height:20px;margin:0;cursor:pointer}
+@media (pointer:coarse){.kwicPick input{width:28px;height:28px}}
