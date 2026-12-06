@@ -519,8 +519,10 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .projectPanels{order:1}
   .panelStack{position:static;width:auto;margin-top:12px}
   .panelStack > *{box-shadow:none}}
-/* narrow windows, including a laptop at 200 % zoom: the one-line header */
-@media (max-width:700px){
+/* narrow windows, including a laptop at 200 % zoom, and windows up to 1100 px
+   since the Project button joined the top bar (round 5, S5): the one-line
+   header. The full privacy line, logo and Project need about 1,070 px. */
+@media (max-width:1100px){
   .top{flex-wrap:nowrap;padding-block:8px}
   .privacy{flex-wrap:wrap;justify-content:flex-end;gap:4px 10px}
   .wideOnly{display:none}
