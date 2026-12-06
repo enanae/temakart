@@ -2,9 +2,10 @@
 // project opens on, and what the Overview button in the step header opens
 // (design round 13, 5A): it lists the steps with how far each one is. It is built
 // only from what the project already keeps, so it adds no new record:
-// where you were in your steps, your last session from the audit trail,
-// the memos on the project, the data as a table of students by questions
-// (counts only, never interview text), and the codebook's counts. Last,
+// where you were in your steps and your last session from the audit trail
+// (one box, design round 17), the newest memo on the project, the data as
+// a table of students by questions (counts only, never interview text),
+// with the step list carrying the codebook's counts. Last,
 // folded, how the computer reads the answers (round 13): the one answer
 // it uses as its example shows only once that section is opened.
 import { $, $$, esc } from '../dom.js';
@@ -15,7 +16,7 @@ import { MODES } from '../../core/familiarisation.js';
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
 import { groupWords } from '../../core/methods.js';
 
-const MEMOS_SHOWN = 3;
+const MEMOS_SHOWN = 1;
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
 const num = (n) => n.toLocaleString('en-GB');
 
@@ -30,7 +31,12 @@ function stepStatus(ws, step) {
   const total = ws.answers.length;
   if (step.tool === 'deidentify') return ws.wordsLeft ? `${plural(ws.wordsLeft, 'word')} to check` : 'all words checked';
   if (step.tool === 'familiarisation') return `${num(ws.project.readAnswers.size)} of ${num(total)} answers read`;
-  if (['readCode', 'preliminaryCoding'].includes(step.tool)) return `${num(coded)} of ${num(total)} answers coded`;
+  if (['readCode', 'preliminaryCoding'].includes(step.tool)) {
+    // Design round 17: no codebook box, so a route without a Codebook step
+    // gives the number of codes here.
+    const codes = ws.keepsCodebook() ? 0 : codebookCounts(ws.project).codes;
+    return `${num(coded)} of ${num(total)} answers coded${codes ? `, ${plural(codes, 'code')}` : ''}`;
+  }
   if (step.tool === 'codeCards') {
     const c = codebookCounts(ws.project);
     return c.codes ? `${plural(c.codes, 'code')}, ${num(c.undefinedCodes)} without a definition` : '';
@@ -58,13 +64,20 @@ function stepsHtml(ws) {
   </section>`;
 }
 
-function carryOnHtml(ws) {
+// Design round 17 (round 8, problem 1): where you stopped and what you did
+// last time are one box at the top, so coming back needs no scrolling.
+// The audit trail itself is one press away.
+function lastTimeHtml(ws) {
   const { steps } = ws.routeNav;
   const step = steps[ws.workStep ?? ws.routeNav.current];
   if (!step) return '';
   const where = step.number ? `step ${step.number}: ${step.label}` : step.label;
-  return `<div class="homeWhere"><p>You were at <b>${esc(where)}</b>.</p>
-    <button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Carry on at ${esc(step.number ? `step ${step.number}` : step.label)}</button></div>`;
+  const session = lastSession(ws.project.history.entries, ws.project.codingTimes.byAnswer);
+  const length = session?.minutes >= 5 ? `, for about ${plural(session.minutes, 'minute')}` : '';
+  const last = session ? ` Last session ${esc(memoWhen(session.start))}${length}.${doneHtml(session)}` : '';
+  return `<section class="homeWhere" aria-label="Where you stopped"><p>You were at <b>${esc(where)}</b>.${last}</p>
+    <div class="nav"><button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Carry on at ${esc(step.number ? `step ${step.number}` : step.label)}</button>
+    ${session ? '<button class="btn small show" id="homeTrail" data-focus="homeTrail">Audit trail</button>' : ''}</div></section>`;
 }
 
 // What the session did, in one sentence, or nothing when it coded nothing.
@@ -76,25 +89,15 @@ function doneHtml(session) {
   return both ? ` You ${both}.` : '';
 }
 
-function sessionHtml(ws) {
-  const session = lastSession(ws.project.history.entries, ws.project.codingTimes.byAnswer);
-  if (!session) return '';
-  const length = session.minutes >= 5 ? `, about ${plural(session.minutes, 'minute')}` : '';
-  return `<section class="box homeSession" aria-labelledby="homeSessionTitle">
-    <h3 id="homeSessionTitle">Your last session</h3>
-    <p>${esc(memoWhen(session.start))}${length}.${doneHtml(session)}</p>
-    <p class="small">Last in the audit trail:</p>
-    <ul class="homeSteps">${session.lastSteps.map((text) => `<li>${esc(text)}</li>`).join('')}</ul>
-    <div class="nav"><button class="btn small show" id="homeTrail" data-focus="homeTrail">Audit trail</button></div>
-  </section>`;
-}
-
+// The newest memo on the project only; the rest are on the Memos page.
 function memosHtml(ws) {
-  const memos = ws.memosAbout({ kind: 'project' }).slice(0, MEMOS_SHOWN);
+  const all = ws.memosAbout({ kind: 'project' });
+  const memos = all.slice(0, MEMOS_SHOWN);
   // The hint shows until the first memo on the project; then the memos speak for themselves.
   return `<section class="box homeMemos">
     ${memos.length ? '' : '<p class="small">A memo on the project before you stop is the quickest way back in: what you were doing, and what you meant to try next.</p>'}
     ${memoBlockHtml({ kind: 'project' }, memos, ws.memoWriting, { heading: 'Memos on the project' })}
+    ${all.length > MEMOS_SHOWN ? `<div class="nav"><button class="btn small show" id="homeMemosAll" data-focus="homeMemosAll">All memos</button></div>` : ''}
   </section>`;
 }
 
@@ -134,18 +137,6 @@ function gridHtml(ws) {
   </section>`;
 }
 
-function codebookHtml(ws) {
-  const c = codebookCounts(ws.project);
-  if (!c.codes) return '';
-  const parts = [plural(c.codes, 'code'), c.categories ? plural(c.categories, 'category', 'categories') : ''].filter(Boolean).join(' in ');
-  const notes = [c.loose && c.categories ? `${plural(c.loose, 'code')} in no category yet` : '', c.undefinedCodes ? `${num(c.undefinedCodes)} without a definition` : ''].filter(Boolean);
-  return `<section class="box homeCodebook" aria-labelledby="homeBookTitle">
-    <h3 id="homeBookTitle">Your codebook</h3>
-    <p>${esc(parts)}.${notes.length ? ` ${esc(notes.join('; '))}.` : ''}</p>
-    <div class="nav"><button class="btn small show" id="homeBook" data-focus="homeBook">Review the codebook</button></div>
-  </section>`;
-}
-
 // The table is one stop for Tab; the arrow keys move between squares
 // (the grid pattern), so a keyboard user does not tab through 120 squares.
 function wireGridKeys(body) {
@@ -175,16 +166,16 @@ export function renderHomeTab(body, ws) {
   body.innerHTML = `<div class="homePage">
     <h1 class="homeTitle" id="homeTitle" tabindex="-1" data-focus="homeTitle">Project overview</h1>
     <p class="lede">${esc(ws.fileName ?? '')}: ${plural(ws.answers.length, 'answer')} from ${plural(people, 'student')} to ${plural(questions, 'question')}. You have read ${num(ws.project.readAnswers.size)}.</p>
-    ${carryOnHtml(ws)}
+    ${lastTimeHtml(ws)}
     <div class="homeCols">
-      <div class="homeCol">${stepsHtml(ws)}${memosHtml(ws)}${codebookHtml(ws)}${sessionHtml(ws)}</div>
+      <div class="homeCol">${stepsHtml(ws)}${memosHtml(ws)}</div>
       <div class="homeCol">${gridHtml(ws)}${howItReadsHtml(ws)}</div>
     </div>
   </div>`;
   $('#homeCarryOn', body)?.addEventListener('click', () => ws.routeNav.open(ws.workStep ?? ws.routeNav.current, ws));
   for (const button of $$('[data-home-step]', body)) button.onclick = () => ws.routeNav.open(Number(button.dataset.homeStep), ws);
   $('#homeTrail', body)?.addEventListener('click', () => ws.projectBar.open('history'));
-  $('#homeBook', body)?.addEventListener('click', () => ws.openStepWithTab('codebook'));
+  $('#homeMemosAll', body)?.addEventListener('click', () => ws.showTab('memos', 'memoText'));
   wireGridKeys(body);
   wireHowItReads(body, ws);
   const values = [...new Set(ws.answers.map((a) => a.question))];

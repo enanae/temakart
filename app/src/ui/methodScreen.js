@@ -223,11 +223,13 @@ function shapeHtml(shape, nameOf) {
     ? `<ul class="shapeQuestions small">${shape.questions.map((q) => `<li><b>${esc(nameOf(q.question))}</b>: ${plural(q.answers, 'answer')}, median ${plural(q.medianWords, 'word')}</li>`).join('')}</ul>`
     : '';
   const extra = [shape.short && `${shape.short} of ${SHORT_WORDS} words or fewer`, shape.lists && `${plural(shape.lists, 'list')}`].filter(Boolean).join(', ');
+  // Design round 17 (round 8, problem 3): one sentence, the bars and the
+  // questions folded, so the method list is in view on a phone too.
   return `<section class="dataShape" aria-labelledby="shapeTitle">
-    <h2 id="shapeTitle">Your data</h2>
-    <p>${plural(shape.answers, 'answer')} from ${plural(shape.students, 'student')}${shape.questions.length > 1 ? ` to ${plural(shape.questions.length, 'question')}` : ''}. Half the answers have ${plural(shape.medianWords, 'word')} or fewer${extra ? ` (${extra})` : ''}.</p>
+    <p><b id="shapeTitle">Your data:</b> ${plural(shape.answers, 'answer')} from ${plural(shape.students, 'student')}${shape.questions.length > 1 ? ` to ${plural(shape.questions.length, 'question')}` : ''}. Half the answers have ${plural(shape.medianWords, 'word')} or fewer${extra ? ` (${extra})` : ''}.</p>
+    <details><summary>Answers by length${per ? ' and by question' : ''}</summary>
     <ul class="shapeBands" aria-label="Answers by length">${bars}</ul>
-    ${per}
+    ${per}</details>
   </section>`;
 }
 

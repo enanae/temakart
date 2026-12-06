@@ -190,7 +190,9 @@ kbd{font:600 12px/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);
 .shapeBands{list-style:none;margin:0;padding:0;display:grid;gap:3px;max-width:440px}
 .shapeBands li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;align-items:center}
 .shapeBar{display:block;height:10px;border-radius:5px;background:var(--lblue);min-width:2px}
-.shapeQuestions{margin:0;padding-left:18px}
+.shapeQuestions{margin:6px 0 0;padding-left:18px}
+.dataShape summary{cursor:pointer;font-size:14px;color:var(--soft)}
+.dataShape details[open] .shapeBands{margin-top:6px}
 .mthUnsure{margin-bottom:14px}
 .setupLine{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .setupLine p{margin:0}
@@ -1055,7 +1057,6 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .homeCols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;align-items:start}
 .homeCol{display:grid;gap:16px}
 .homePage h3{margin:0;font-size:17px}
-.homeSteps{margin:0;padding-left:20px;font-size:14px;color:var(--soft)}
 .gridScroll{overflow-x:auto}
 .dataGrid{border-collapse:separate;border-spacing:4px;font-size:13px;font-variant-numeric:tabular-nums}
 .dataGrid th{font-weight:600;text-align:left;white-space:nowrap;color:var(--soft)}
