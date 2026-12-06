@@ -39,6 +39,8 @@ const HOMES = {
   frameworkMatrix: { screen: SCREENS.CODING, tab: 'matrix' }, // epic D0
   // Theoretical or axial coding: compare two, relate, sort memos (round 4).
   relate: { screen: SCREENS.CODING, tab: 'relate' },
+  // Directed content analysis: what the codebook could not code.
+  noCodeFits: { screen: SCREENS.CODING, tab: 'nocode' },
   // Epic C5: the corpus tools open as steps only where the method names
   // them (within: never a step of their own). Groups stay hidden on the
   // Words step; keywords need them, so they open in Compare groups.

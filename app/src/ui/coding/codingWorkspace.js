@@ -28,6 +28,7 @@ import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, renderMemosStep
 import { renderReadCodeTab } from './readCodeTab.js';
 import { renderCodebookTab } from './codebookTab.js';
 import { renderRelateTab } from './relateTab.js';
+import { renderNoCodeTab } from './noCodeTab.js';
 import { renderFocusedTab } from './focusedTab.js';
 import { renderFamiliariseTab } from './familiariseTab.js';
 import { renderCategoriesTab } from './categoriesTab.js';
@@ -62,6 +63,7 @@ const TABS = [
   ['coders', 'Intercoder reliability', renderCodersTab],
   ['matrix', 'Framework matrix', renderMatrixTab],
   ['relate', 'Relate categories and codes', renderRelateTab],
+  ['nocode', 'Answers no code fits', renderNoCodeTab],
 ];
 const SIMILAR_SHOWN = 5;
 
