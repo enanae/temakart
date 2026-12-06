@@ -12,7 +12,7 @@ import { matrixHtml, wordsHtml } from './reportMain.js';
 import { extrasHtml } from './reportProducts.js';
 import { piecesOfAnswer, piecesText, quotePieces } from '../core/quotes.js';
 import { methodDraft, coreqCovered, draftText } from '../core/methodDraft.js';
-import { toolOn } from '../core/route.js';
+import { toolOn, routeOf } from '../core/route.js';
 import { BUILD_ID } from './version.js';
 import { exportsHtml, wireExports } from './reportExports.js';
 
@@ -48,8 +48,16 @@ const quotesHtml = (ws, quotes, where) => (quotes.length
   ? `<ul class="reportQuotes">${quotes.map((q) => quoteHtml(ws, q, where)).join('')}</ul>`
   : '<p class="small">No quotes chosen yet.</p>');
 
+// Design round 14: the report shows the group table of Compare groups
+// wherever the route has that step, so results are counted one way.
+function extrasFor(project) {
+  const extras = extrasOf(project);
+  const compares = project.method && routeOf(project).some((s) => s.tool === 'compare');
+  return compares && !extras.includes('counts') ? ['counts', ...extras] : extras;
+}
+
 function productHtml(ws, context) {
-  const extras = extrasHtml(ws, extrasOf(ws.project), context);
+  const extras = extrasHtml(ws, extrasFor(ws.project), context);
   const main = mainOf(ws.project);
   if (main === MAIN.WORDS) return `${wordsHtml(ws, context, (quotes, where) => quotesHtml(ws, quotes, where))}${extras}`;
   const groups = groupsHtml(ws);

@@ -140,6 +140,10 @@ export function corpusToolOn(project, tool) { return project.method ? toolOn(pro
 // step gets a step of its own, after the first reading step.
 const FIRST_PASS = ['focusedCoding'];
 const BEFORE_READING = ['familiarisation'];
+// Design round 14: comparing groups needs the categories or themes, so a
+// Compare groups step the method does not place goes right before the
+// report. compareEarly: the route as it was before (routes version 10).
+const AT_THE_END = ['compare'];
 
 // Shape check (6 Dec 2026): similar answers are on the coding screen, so
 // "Similar answers while reading" is no longer a step of its own, unless a
@@ -148,7 +152,7 @@ const BEFORE_READING = ['familiarisation'];
 // for thematic analysis with Theme suggestions).
 
 
-function methodSteps(project, { withSimilarStep = false } = {}) {
+function methodSteps(project, { withSimilarStep = false, compareEarly = false } = {}) {
   const joined = joinedSteps(project.method);
   const on = (tool) => tool === 'report' || toolOn(project, tool, joined);
   const named = new Set(joined.map(([, tool]) => tool));
@@ -165,10 +169,15 @@ function methodSteps(project, { withSimilarStep = false } = {}) {
   let at = reading >= 0 ? reading + 1 : kept.length - 1;
   while (reading >= 0 && FIRST_PASS.includes(kept[at]?.[1])) at += 1;
   // Familiarisation switched on comes before the reading, as its name says.
+  const atEnd = (id) => !compareEarly && AT_THE_END.includes(id);
   const before = extras.filter(([, id]) => BEFORE_READING.includes(id));
-  const after = extras.filter(([, id]) => !BEFORE_READING.includes(id));
+  const after = extras.filter(([, id]) => !BEFORE_READING.includes(id) && !atEnd(id));
+  const end = extras.filter(([, id]) => atEnd(id));
   const start = reading >= 0 ? reading : at;
-  return joinLoop([...first, ...kept.slice(0, start), ...before, ...kept.slice(start, at), ...after, ...kept.slice(at)]);
+  const steps = [...first, ...kept.slice(0, start), ...before, ...kept.slice(start, at), ...after, ...kept.slice(at)];
+  const report = steps.map(([, tool]) => tool).lastIndexOf('report');
+  const endAt = report >= 0 ? report : steps.length;
+  return joinLoop([...steps.slice(0, endAt), ...end, ...steps.slice(endAt)]);
 }
 
 // The loop is one unbroken arc: a step that lands between two steps of the

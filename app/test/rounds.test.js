@@ -94,5 +94,5 @@ test('the loop is one unbroken arc, also when an extra step lands inside it', ()
     }
   }
   const mayring = routeOf(withMethod('qca', 'mayringInductive'));
-  assert.ok(mayring.find((s) => s.tool === 'compare').inLoop);
+  assert.ok(!mayring.find((s) => s.tool === 'compare').inLoop, 'Compare groups comes after the loop, before the report (design round 14)');
 });
