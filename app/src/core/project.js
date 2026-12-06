@@ -10,6 +10,7 @@ import { CodingTimes } from './codingTimes.js';
 import { ReadingWays } from './readingWays.js';
 import { MemoBook } from './memos.js';
 import { TheoryBook } from './theories.js';
+import { FocusedCodes } from './focusedCoding.js';
 import { presetFor, toolById, methodById, kindOf, TOOL_STATE } from './methods.js';
 import { snapshotOf } from './rounds.js';
 import { Deidentification, REASONS, LIST_VERSION, findWords, keyOf } from './deidentify.js';
@@ -44,11 +45,12 @@ function noteCodes(entries, answerIds, codes) {
 // The version of the method routes this app draws. Saved work records it,
 // so a later change to a route can move a saved step to the same tool
 // (core/stepMigration.js). 1: up to 6 December 2026. 2: Åkerlind's
-// phenomenography reads and codes before drafting categories.
-export const ROUTES_VERSION = 2;
+// phenomenography reads and codes before drafting categories. 3: grounded
+// theory no longer has a Codebook step (focused coding, round 1 design).
+export const ROUTES_VERSION = 3;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -68,6 +70,7 @@ export class Project {
     this.report = { draft: report.draft ?? null, smallGroups: { ...report.smallGroups } };
     this.loopEnded = loopEnded; // { at, round } once the person ended the loop
     this.expectation = expectation; // { text, at } or null
+    this.focused = FocusedCodes.fromJSON(focused); // grounded theory: focused codes over the initial ones
     this.theories = TheoryBook.fromJSON(theories); // abductive analysis: theories you bring, and the answers that surprise them
     this.history = ProjectHistory.fromJSON(history);
     this.codes = CodeBook.fromJSON(codes);
@@ -361,6 +364,38 @@ export class Project {
     return on;
   }
 
+  // Focused coding (Charmaz): choose the most significant or frequent
+  // initial codes as focused codes, group others under them, then code the
+  // answers that have none. Initial codes stay on the answers.
+  chooseFocusedCode(code) {
+    const name = this.findCode(code) ?? code;
+    if (this.focused.choose(name)) this.history.add(`Chose “${name}” as a focused code`, METHOD);
+  }
+
+  unchooseFocusedCode(code) {
+    const ungrouped = this.focused.unchoose(code);
+    if (ungrouped === null) return;
+    const note = ungrouped.length ? `; ${ungrouped.map((c) => `“${c}”`).join(', ')} no longer grouped under it` : '';
+    this.history.add(`“${code}” is no longer a focused code${note}`, METHOD);
+  }
+
+  // focused: a focused code, or '' to take the code out of its group.
+  groupUnderFocusedCode(code, focused) {
+    if (!focused) {
+      const was = this.focused.ungroup(code);
+      if (was) this.history.add(`Took the initial code “${code}” out from under the focused code “${was}”`, METHOD);
+      return;
+    }
+    this.focused.groupUnder(code, focused);
+    this.history.add(`Grouped the initial code “${code}” under the focused code “${this.focused.groupOf(code)}”`, METHOD);
+  }
+
+  // label: the student, for the audit trail.
+  noFocusedCodeFits(answerId, label) {
+    this.focused.noneFits.add(answerId);
+    this.history.add(`Focused coding: no focused code fits the answer from ${label}`, METHOD);
+  }
+
   // A project from before methods keeps its tools; the note is shown once.
   get offerMethod() { return this.method === null && !this.methodNoteSeen; }
 
@@ -566,6 +601,7 @@ export class Project {
     this.codingTimes.move(old, renamed, ids);
     this.codeCards.rename(old, renamed);
     this.memos.moveCode(old, renamed);
+    this.focused.moveCode(old, renamed);
     this.categories.renameCode(old, renamed);
     this.renameChallenge(old, renamed);
     this.renameBroughtIn(old, renamed);
@@ -586,6 +622,7 @@ export class Project {
     this.codeCards.commit(target);
     this.categories.mergeCode(source, target);
     this.memos.moveCode(source, target);
+    this.focused.moveCode(source, target);
     this.mergeChallenge(source, target);
     this.renameBroughtIn(source, target);
     this.matrix.moveCode(source, target);
@@ -670,6 +707,7 @@ export class Project {
       report: this.report,
       expectation: this.expectation,
       theories: this.theories.toJSON(),
+      focused: this.focused.toJSON(),
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),
       categories: this.categories.toJSON(),
