@@ -12,8 +12,6 @@ export const NOT_OFFERED = Object.freeze([
 ]);
 
 export function notOfferedHtml() {
-  return `<section class="ctPart ctNot" aria-labelledby="ctNotTitle">
-    <h2 id="ctNotTitle">Not offered</h2>
-    <ul class="ctNotList">${NOT_OFFERED.map(([name, why]) => `<li><b>${esc(name)}</b> <span class="small">${esc(why)}</span></li>`).join('')}</ul>
-  </section>`;
+  // Design round 23: read under Help.
+  return `<div data-help="Not offered"><ul>${NOT_OFFERED.map(([name, why]) => `<li><b>${esc(name)}</b>: ${esc(why)}</li>`).join('')}</ul></div>`;
 }

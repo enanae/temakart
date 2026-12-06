@@ -207,7 +207,7 @@ export function exportsHtml(ws, context) {
     ${checked ? checkHtml(ws, checked, context) : ''}</li>`;
   }).join('');
   const saved = ws.reportSaved ? `<p class="small" role="status">Saved to this computer only: ${esc(ws.reportSaved)}.</p>` : '';
-  return `<h3 id="exportsTitle">Other exports</h3>
+  return `<summary><h3 id="exportsTitle">Other exports</h3></summary>
     <p class="small">Each file is checked for words that may identify a student first. Files are made in this browser and saved to this computer only; nothing is sent.</p>
     ${saved}<ul class="exportList">${items}</ul>`;
 }

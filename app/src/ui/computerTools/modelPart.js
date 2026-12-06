@@ -32,6 +32,12 @@ export function coresLine(threads = modelThreads()) {
     : 'On this computer the model reads with one processor core.';
 }
 
+// Design round 23: the option says the memory in a few words.
+const memoryOf = (model) => {
+  const gb = /about ([\d.]+ GB)/.exec(model.memory ?? '')?.[1];
+  return gb ? `, about ${gb} of memory` : '';
+};
+
 const bytesOf = (manifest) => [...Object.values(manifest.files), manifest.runtime].reduce((sum, e) => sum + e.bytes, 0);
 
 function optionHtml({ model, manifest }, { chosen, inUse, kept }) {
@@ -45,7 +51,7 @@ function optionHtml({ model, manifest }, { chosen, inUse, kept }) {
     <span class="ctModelText"><span><b>${esc(model.name)}</b> ${tags}</span>
       <span class="small mono">${esc(model.technical)}</span>
       <span class="small">${esc(model.reads)}</span>
-      <span class="small">${formatBytes(bytesOf(manifest))} download${kept ? ', kept' : ''}. ${esc(model.memory)} ${esc(model.speed)}</span>
+      <span class="small">${formatBytes(bytesOf(manifest))} download${kept ? ', kept' : ''}${memoryOf(model)}. ${esc(model.speed.split(':')[0].replace(/\.?$/, '.'))}</span>
       ${fit.note ? `<span class="small fit${fit.allowed ? '' : ' warn'}">${esc(fit.note)}</span>` : ''}</span></label>`;
 }
 
@@ -53,14 +59,15 @@ function unitHtml(unit) {
   const radio = (value, label) => `<label class="toggle"><input type="radio" name="ctUnit" value="${value}" data-focus="ctUnit-${value}"${unit === value ? ' checked' : ''}> ${label}</label>`;
   return `<fieldset class="ctField"><legend>Unit of analysis</legend>
     <div class="ctRow">${radio(COMPUTER_UNITS.ANSWER, 'Whole answers')}${radio(COMPUTER_UNITS.PARAGRAPH, 'Paragraphs')}</div>
-    <p class="small">What clustering and topic models group and count. The model always reads paragraphs; a whole answer is the mean of its paragraphs’ embeddings. Sentences are not offered: the model is not reliable on very short texts.</p></fieldset>`;
+    <p data-help="Unit of analysis">What clustering and topic models group and count. The model always reads paragraphs; a whole answer is the mean of its paragraphs’ embeddings. Sentences are not offered: the model is not reliable on very short texts.</p></fieldset>`;
 }
 
 function seedHtml(seed) {
   return `<div class="ctField"><label for="ctSeed"><b>Random seed</b></label>
     <div class="ctRow"><input id="ctSeed" class="field ctSeed" inputmode="numeric" autocomplete="off" value="${seed}" data-focus="ctSeed" aria-describedby="ctSeedNote">
       <button class="btn small make" id="ctSeedSet" data-focus="ctSeedSet">Use this seed</button></div>
-    <p class="small" id="ctSeedNote">A whole number from 0 to 2,147,483,647. Clustering and topic models start from it, so the same file, model, unit and seed produce the same result again. The map of all answers always uses seed 42, so its picture does not move.</p>
+    <p class="small" id="ctSeedNote">A whole number from 0 to 2,147,483,647.</p>
+    <p data-help="Random seed">Clustering and topic models start from the seed, so the same file, model, unit and seed produce the same result again. The map of all answers always uses seed 42, so its picture does not move.</p>
     <p class="small warn" id="ctSeedError" role="alert"></p></div>`;
 }
 
@@ -83,14 +90,13 @@ export function modelPartHtml({ project, inUse }) {
   const { unit, seed, model } = project.computerTools;
   const read = model ? `This file was last read with <span class="mono">${esc(model.id)}</span>, version ${esc(model.version)}.` : 'The file has not been read by a model yet.';
   return `<h2 id="ctModelTitle">Embedding model</h2>
-    <p class="small">The embedding model turns each paragraph into a list of numbers (an embedding), so that paragraphs with similar meaning get similar numbers. Similar answers, the map of all answers and clustering all use it. ${read}</p>
-    <p class="small">${esc(coresLine())}</p>
+    <p data-help="Embedding model">The embedding model turns each paragraph into a list of numbers (an embedding), so that paragraphs with similar meaning get similar numbers. Similar answers, the map of all answers and clustering all use it. Model, version, unit and seed are written in the audit trail when they change.</p>
+    <p class="small">${read} ${esc(coresLine())}</p>
     <fieldset class="ctField ctModels" id="ctModels"><legend class="srOnly">Embedding model</legend><p class="small">Finding the models…</p></fieldset>
     <div class="nav"><button class="btn go" id="ctModelRun" data-focus="ctModelRun" disabled>Use this model</button>
       <span class="small" id="ctModelHelp">${inUse ? '' : 'Wait until the file has been read.'}</span></div>
     ${unitHtml(unit)}
-    ${seedHtml(seed)}
-    <p class="small">Model, version, unit and seed are written in the audit trail when they change.</p>`;
+    ${seedHtml(seed)}`;
 }
 
 export async function wireModelPart(part, { project, models, inUse, onSwitchModel, onChange, redraw }) {

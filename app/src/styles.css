@@ -727,6 +727,11 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .draftText{min-height:320px;padding:10px 12px;line-height:1.5;resize:vertical;width:100%;box-sizing:border-box;font-family:inherit}
 /* Epic D and B3: other exports, each checked before it is saved. */
 .reportExports h3{margin:0}.reportExports p{margin:0}
+.reportFold>summary{cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none;min-height:44px}.reportFold>summary::-webkit-details-marker{display:none}
+.reportFold>summary::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform .15s}
+.reportFold[open]>summary::before{transform:rotate(90deg)}
+.reportFold[open]>summary{margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){.reportFold>summary::before{transition:none}}
 .exportList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .exportItem{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
 .exportCheck{grid-column:1/-1;display:grid;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--paper)}
@@ -741,12 +746,21 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
    so the work starts high on a laptop. On a phone the row stays at the
    bottom of the screen, within reach of a thumb. */
 .stepHead{order:0;flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;padding:0 0 8px}
-.stepTitle{display:flex;align-items:baseline;gap:12px;min-width:0}
+.stepTitle{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;min-width:0}
+.stepTitle .helpBtn{align-self:center}
 .stepName{margin:0;font-size:24px;line-height:1.2}
 .stepName:focus{outline:none}
 .stepOf{white-space:nowrap}
 .stepMoves{display:flex;gap:8px;flex-wrap:wrap}
-.stepPurpose,.stepSame{flex:1 1 100%;margin:0}
+.stepSame{flex:1 1 100%;margin:0}
+/* Design round 23: one Help per screen. Explanations marked data-help are
+   read in the panel under the title, never in place. */
+[data-help]{display:none!important}
+.helpPanel{flex:1 1 100%;border:1px solid var(--lblue);border-radius:var(--r);background:#f2f9fb;padding:10px 14px;margin:4px 0 0;font-size:15px;max-width:72ch}
+.helpPanel>div{margin:0 0 8px}.helpPanel>div:last-child{margin:0}.helpPanel ul{margin:4px 0;padding-left:20px}
+.helpPanel h3{font-size:15px;margin:10px 0 4px}
+.titleRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 10px}.titleRow>h1,.titleRow>h2{margin:0}
+.titleRow+.helpPanel{margin:0 0 16px}
 .work .route{display:none}
 @media (max-width:600px){
   .work .route{display:block}

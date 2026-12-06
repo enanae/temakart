@@ -5,6 +5,7 @@
 // how they relate; Timmermans and Tavory: memos keep surprises and hunches.
 import { $, $$, esc } from './dom.js';
 import { memoWhen } from './memoBlock.js';
+import { titleWithHelpHtml, fillHelp } from './help.js';
 import { subjectsOf } from '../core/memos.js';
 import { sameName } from '../core/names.js';
 
@@ -44,10 +45,10 @@ export function renderMemosPage(body, ws, ownPage) {
   const step = ws.routeNav.steps[ws.routeNav.current]; // the step the person came from
   const head = document.createElement('div');
   head.className = 'pageHead';
-  head.innerHTML = `<h2 class="homeTitle" id="memosTitle" tabindex="-1" data-focus="memosTitle">Memos</h2>
-    <p class="small">Every memo in the project, by what it is about. Memos on an answer, a code or a category are written there and listed here too.</p>
+  head.innerHTML = `${titleWithHelpHtml('<h2 class="homeTitle" id="memosTitle" tabindex="-1" data-focus="memosTitle">Memos</h2>', 'memosHelp')}
     ${step ? `<button class="btn small back" id="memosBack" data-focus="memosBack">Back to ${esc(step.number ? `step ${step.number}, ${step.label}` : step.label)}</button>` : ''}`;
   body.prepend(head);
+  fillHelp($('#memosHelp', body), $('#memosHelpBtn', body), body);
   $('#memosBack', body)?.addEventListener('click', () => ws.routeNav.open(ws.routeNav.current, ws));
 }
 
@@ -90,10 +91,11 @@ function listHtml(project, label, memoTarget) {
   const without = project.codes.names().filter((code) => !project.memos.about('code', code).length);
   const missing = without.length
     ? `<div class="memoMissing"><p class="small"><b>Codes without a memo:</b></p><div class="nav" data-arrows role="group" aria-label="Codes without a memo">${without.map((code, k) => `<button class="btn small" data-write="${esc(code)}" data-focus="write-${k}">${esc(code)}</button>`).join('')}</div>
-      <p class="small">Press one to write a memo about it.</p></div>`
+</div>`
     : '';
   return `<section class="box memoAll" aria-labelledby="memoAllTitle"><h3 id="memoAllTitle">Your memos</h3>
-    <p class="small">By what they are about, newest first. Kept in this browser with your codes; nothing in them is sent anywhere.</p>
+    <p data-help="">Every memo in the project, by what it is about, newest first. Memos on an answer, a code or a category are written there and listed here too. Press a code without a memo to write one.</p>
+    <p class="small">Kept in this browser with your codes; nothing in them is sent anywhere.</p>
     ${blocks || '<p class="small">No memos yet.</p>'}${missing}</section>`;
 }
 
