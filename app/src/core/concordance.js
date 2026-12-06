@@ -38,6 +38,7 @@ export function keywordInContext(texts, word, forms = []) {
         end,
         before: (start > CONTEXT ? '…' : '') + text.slice(Math.max(0, start - CONTEXT), start),
         match: match[0],
+        personId,
         after: text.slice(end, end + CONTEXT) + (end + CONTEXT < text.length ? '…' : ''),
       });
       people.add(personId);
@@ -57,4 +58,35 @@ export function sortLines(lines, order) {
   if (order === ORDERS.FILE) return [...lines];
   const keyOf = order === ORDERS.BEFORE ? nearestBefore : nearestAfter;
   return [...lines].sort((a, b) => keyOf(a).localeCompare(keyOf(b), 'nb') || a.i - b.i);
+}
+
+// Design round 2 (6 December 2026): the counts in the word list are of the
+// word as written, while the concordance also finds longer words. So the
+// concordance says both, and the first number matches the list. Returns
+// { written: { uses, students }, longer: [{ form, uses }], longerUses }:
+// written counts uses that are exactly the word or one of the person's
+// forms; longer lists the other forms found, most used first.
+export function splitUses(found, word, forms = []) {
+  const exact = new Set([word, ...forms].map((w) => w.trim().toLocaleLowerCase('nb')).filter(Boolean));
+  const people = new Set();
+  const longer = new Map();
+  let uses = 0;
+  for (const line of found.lines) {
+    const form = line.match.toLocaleLowerCase('nb');
+    if (exact.has(form)) {
+      uses += 1;
+      people.add(line.personId);
+    } else {
+      longer.set(form, (longer.get(form) ?? 0) + 1);
+    }
+  }
+  const list = [...longer].map(([form, n]) => ({ form, uses: n })).sort((a, b) => b.uses - a.uses || a.form.localeCompare(b.form, 'nb'));
+  return { written: { uses, students: people.size }, longer: list, longerUses: found.uses - uses };
+}
+
+// Only the uses that are the word as written (or one of the person's forms).
+export function writtenOnly(found, word, forms = []) {
+  const exact = new Set([word, ...forms].map((w) => w.trim().toLocaleLowerCase('nb')).filter(Boolean));
+  const lines = found.lines.filter((l) => exact.has(l.match.toLocaleLowerCase('nb')));
+  return { lines, uses: lines.length, students: new Set(lines.map((l) => l.personId)).size };
 }
