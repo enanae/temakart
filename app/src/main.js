@@ -32,6 +32,7 @@ import { noteModel } from './core/computerTools.js';
 import { mountVersion } from './ui/version.js';
 import { followScreen } from './ui/tabTitle.js';
 import { startArrowGroups } from './ui/arrowGroups.js';
+import { startIsolation } from './isolation.js';
 
 const watch = new NetworkWatch();
 const model = new ModelClient(watch);
@@ -45,6 +46,7 @@ const atTop = () => window.scrollTo(0, 0);
 // Each file opened gets a new number; work for an older file stops
 // touching the screen.
 let opened = 0;
+let fileChosen = false; // a reload for isolation.js would lose it
 
 // Where focus lands when a workspace opens: the answer, the first word to
 // check, or else the step's heading, never the page itself.
@@ -68,6 +70,7 @@ function showStart() {
 // can be read as last time.
 // refiCodes: codes a REFI-QDA project had put on its transcripts, if any.
 async function showFile(buffer, fileName, resume = null, refiCodes = null) {
+  fileChosen = true;
   const sheets = readSheets(buffer);
   if (!sheets.length) throw new Error('it has no rows with data');
   const key = await fileKey(buffer);
@@ -455,6 +458,7 @@ function asError(value) {
   return value instanceof Error ? value : new Error(String(value));
 }
 
+startIsolation({ atStart: () => !fileChosen }); // lets the embedding model use several processor cores
 mountPrivacyStrip($('#privacy'), watch);
 startArrowGroups();
 mountVersion($('#version'));

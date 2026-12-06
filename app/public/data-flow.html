@@ -52,6 +52,7 @@
   <tr><td>A copy of the interview file (for transcripts: one table of the answers made from them, not the transcript files)</td><td>The browser's IndexedDB on this computer, only if you tick "Remember this file"</td><td>Yes</td></tr>
   <tr><td>Remembered similar answers and maps (embeddings, each paragraph's closest paragraphs, and map layouts)</td><td>IndexedDB on this computer, only for remembered files</td><td>Yes: text can partly be rebuilt from embeddings</td></tr>
   <tr><td>The embedding model</td><td>The browser's Cache Storage on this computer</td><td>No</td></tr>
+  <tr><td>A service worker (isolation-sw.js, from temakart's own website). It keeps nothing: it only adds two security headers to the app's own files, which lets the embedding model use several processor cores</td><td>Registered in the browser for the temakart website</td><td>No</td></tr>
 </table>
 <p>Everything stays until you delete it, also after the browser is closed. Another browser, browser profile or computer starts empty. The browser does not encrypt its storage: it is as safe as the computer's disk, so use a computer with full-disk encryption, as the universities require for red data.</p>
 
@@ -64,7 +65,7 @@
 
 <h2>Deleting it</h2>
 <ul>
-  <li>On the start page, <b>Delete everything temakart keeps</b> empties all of the above, the models included. A single project can be removed from its card.</li>
+  <li>On the start page, <b>Delete everything temakart keeps</b> empties all of the above, the models included; the service worker stays, since it holds nothing. A single project can be removed from its card.</li>
   <li>Clearing the browser's data for the temakart site does the same.</li>
   <li>Exported files are ordinary files in your downloads: delete or move them as your data management plan says.</li>
 </ul>

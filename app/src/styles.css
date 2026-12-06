@@ -1154,3 +1154,12 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
   .nearCard .card small{display:flex;align-items:center;min-height:44px;padding-right:calc(100% - 170px)}
   .nearCard .apply{position:absolute;right:10px;bottom:6px;max-width:calc(100% - 190px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+/* Design round 20: on a phone, a reading step has one bar at the bottom, the move buttons.
+   The row of steps folds away there (the Overview lists every step, as on a laptop),
+   and the header says which step this is. */
+@media (max-width:600px){
+  .work:has(.moveBar){--routeH:0px}
+  .work:has(.moveBar) .route{display:none}
+  .work:has(.moveBar) .stepOf{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  .work:has(.moveBar) .stepTitle{flex-wrap:wrap;row-gap:0}
+}

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { groupCopies, ModelClient, workerCount } from '../src/embed/modelClient.js';
+import { groupCopies, ModelClient } from '../src/embed/modelClient.js';
+import { modelThreads } from '../src/embed/threads.js';
 import { batchesOf, BATCH_SIZE } from '../src/embed/batches.js';
 
 test('repeated texts are grouped, so each is read once', () => {
@@ -15,12 +16,11 @@ test('texts are read shortest first, a few at a time', () => {
   assert.deepEqual(batchesOf(texts), [[1, 3, 0, 2], [4]]);
 });
 
-test('a second worker only on a computer with memory to spare', () => {
-  assert.equal(workerCount({ hardwareConcurrency: 8, deviceMemory: 8 }), 2);
-  assert.equal(workerCount({ hardwareConcurrency: 8, deviceMemory: 4 }), 1, 'Chrome on a 4 GB laptop');
-  assert.equal(workerCount({ hardwareConcurrency: 2, deviceMemory: 8 }), 1, 'two cores: the page needs one');
-  assert.equal(workerCount({ hardwareConcurrency: 6 }), 1, 'an iPhone: Safari does not tell its memory');
-  assert.equal(workerCount({ hardwareConcurrency: 10 }), 2, 'a Mac with Safari');
+test('the model uses several cores only on a cross-origin isolated page, at most 4', () => {
+  assert.equal(modelThreads({ crossOriginIsolated: false, navigator: { hardwareConcurrency: 8 } }), 1);
+  assert.equal(modelThreads({ crossOriginIsolated: true, navigator: { hardwareConcurrency: 2 } }), 2, 'a weak laptop');
+  assert.equal(modelThreads({ crossOriginIsolated: true, navigator: { hardwareConcurrency: 12 } }), 4);
+  assert.equal(modelThreads({ crossOriginIsolated: true, navigator: {} }), 1);
 });
 
 // Stands in for the model worker: "reads" a text as a vector holding its
@@ -47,12 +47,9 @@ class FakeWorker {
 
 globalThis.document = { baseURI: 'http://localhost/' };
 globalThis.Worker = FakeWorker;
-const computer = (navigator) => Object.defineProperty(globalThis, 'navigator', { value: navigator, configurable: true });
 const embedded = (worker) => worker.seen.filter((m) => m.type === 'embed').flatMap((m) => m.texts);
-const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 test('the client loads the model once and returns vectors in the original order', async () => {
-  computer({ hardwareConcurrency: 2 });
   FakeWorker.made = [];
   const reports = [];
   const client = new ModelClient({ addReport: (counts) => reports.push(counts) });
@@ -70,23 +67,7 @@ test('the client loads the model once and returns vectors in the original order'
   assert.deepEqual(progress, ['4/4']);
 });
 
-test('with memory to spare, two workers share the batches and give the same vectors', async () => {
-  computer({ hardwareConcurrency: 8, deviceMemory: 8 });
-  FakeWorker.made = [];
-  const client = new ModelClient({ addReport() {} });
-  await client.load();
-  await settle(); // the second worker starts after the first
-  assert.equal(FakeWorker.made.length, 2);
-  const texts = Array.from({ length: 20 }, (_, i) => 'x'.repeat(i + 1));
-  const vectors = await client.read(texts);
-  assert.deepEqual(vectors.map((v) => v[0]), texts.map((t) => t.length));
-  const [first, second] = FakeWorker.made.map(embedded);
-  assert.ok(first.length && second.length, 'both workers read');
-  assert.equal(first.length + second.length, 20, 'each text once');
-});
-
 test('a newer read stops the one before', async () => {
-  computer({ hardwareConcurrency: 2 });
   const client = new ModelClient({ addReport() {} });
   await client.load();
   const old = client.read(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']);
@@ -96,7 +77,6 @@ test('a newer read stops the one before', async () => {
 });
 
 test('a failure inside the worker reaches the caller as an error', async () => {
-  computer({ hardwareConcurrency: 2 });
   const answer = FakeWorker.prototype.answer;
   FakeWorker.prototype.answer = function fail() { this.onmessage({ data: { type: 'failed', message: 'no memory' } }); };
   try {
@@ -107,7 +87,6 @@ test('a failure inside the worker reaches the caller as an error', async () => {
 });
 
 test('a worker that fails to start gets one fresh try', async () => {
-  computer({ hardwareConcurrency: 2 });
   FakeWorker.made = [];
   const answer = FakeWorker.prototype.answer;
   FakeWorker.prototype.answer = function crash(message) {

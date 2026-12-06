@@ -4,11 +4,9 @@
 // The model is loaded once per visit and reused for the next file, until
 // the person chooses the other model.
 //
-// Reading is the slow part, and one worker uses one processor core. A
-// computer with cores and memory to spare gets a second worker, started
-// once the first is ready, and each worker takes the next batch when it
-// finishes one: reading takes about half the time. The batches are the
-// same as with one worker, so the vectors are too.
+// The page forms the batches (batches.js) and hands the worker one at a
+// time, so a newer read can start between two batches. The worker's model
+// uses several processor cores where the page allows it (threads.js).
 import { MODELS, chosenModel, chooseModel } from './modelChoice.js';
 import { modelVersion } from '../core/computerTools.js';
 import { batchesOf } from './batches.js';
@@ -36,21 +34,8 @@ export function groupCopies(texts) {
   return { unique, copiesOf };
 }
 
-// One worker, or two on a computer with memory to spare. Each worker holds
-// its own copy of the model: the second one adds 0.35 to 0.6 GB, so it
-// only starts with 8 GB of memory or more (measured 6 Dec 2026: the 200
-// made-up interviews read in 29 s instead of 53 s). Safari and Firefox do
-// not tell their memory; 8 processor cores or more stand in for it there,
-// which leaves phones (6 cores or fewer on iPhones) with one.
-export const ENOUGH_GB = 8;
-
-export function workerCount({ hardwareConcurrency = 1, deviceMemory } = globalThis.navigator ?? {}) {
-  const roomy = deviceMemory === undefined ? hardwareConcurrency >= 8 : deviceMemory >= ENOUGH_GB;
-  return roomy && hardwareConcurrency >= 4 ? 2 : 1;
-}
-
-// One background worker with its own copy of the model. It does one thing
-// at a time: a request waits for the one before it.
+// The background worker that holds the model. It does one thing at a
+// time: a request waits for the one before it.
 class ModelWorker {
   constructor(watch) {
     this.handlers = {};
@@ -101,13 +86,12 @@ class ModelWorker {
 }
 
 export class ModelClient {
-  // watch: the page's NetworkWatch; the workers report their own traffic to it.
+  // watch: the page's NetworkWatch; the worker reports its own traffic to it.
   constructor(watch) {
     this.watch = watch;
-    this.workers = []; // the started ones, the first one first
+    this.worker = null; // once its model has started
     this.loading = null;
     this.readId = 0;
-    this.feed = null; // hands the running read's next batch to a worker
     this.stopRead = null;
     this.progress = { bytes: () => {}, starting: () => {} };
   }
@@ -141,8 +125,8 @@ export class ModelClient {
     chooseModel(id);
     if (chosenModel().id === this.using?.id) return;
     this.stop();
-    for (const worker of this.workers) worker.terminate();
-    this.workers = [];
+    this.worker?.terminate();
+    this.worker = null;
     this.loading = null;
     this.manifest = null;
     this.using = null;
@@ -161,34 +145,21 @@ export class ModelClient {
   }
 
   // onProgress(receivedBytes, totalBytes), then onStarting() once the
-  // files are here. Resolves when the first worker's model has started;
-  // a second worker, if any, starts after it (one start at a time keeps
-  // the memory peak of one) and joins the reading when it is ready.
+  // files are here. Resolves when the model has started.
   load(onProgress = () => {}, onStarting = () => {}) {
     this.progress = { bytes: onProgress, starting: onStarting };
     if (!this.loading) {
       const start = () => {
         const worker = new ModelWorker(this.watch);
         return worker.load(document.baseURI, this.choice().manifest, (r, t) => this.progress.bytes(r, t), () => this.progress.starting())
-          .then(() => { this.workers = [worker]; });
+          .then(() => { this.worker = worker; });
       };
       // A worker that fails to start once (seen right after a new version
       // went live) gets one fresh try before the person is told.
       this.loading = start().catch((error) => { if (error instanceof WorkerCrashed) return start(); throw error; });
-      this.loading.then(() => this.addHelpers(), () => { this.loading = null; });
+      this.loading.catch(() => { this.loading = null; });
     }
     return this.loading;
-  }
-
-  addHelpers() {
-    for (let k = 1; k < workerCount(); k++) {
-      const helper = new ModelWorker(this.watch);
-      helper.load(document.baseURI, this.choice().manifest).then(() => {
-        if (!this.workers.length) { helper.terminate(); return; } // switched model meanwhile
-        this.workers.push(helper);
-        this.feed?.(helper);
-      }, () => helper.terminate()); // without it, reading takes longer; nothing else changes
-    }
   }
 
   // Reads texts; onProgress(done, total, indexes, share) after each batch,
@@ -217,25 +188,16 @@ export class ModelClient {
         characters += batch.reduce((sum, u) => sum + unique[u].length, 0);
         onProgress(done, texts.length, originals, characters / allCharacters);
       };
-      const feed = (worker) => {
+      const next = () => {
         const batch = queue.shift();
         if (!batch || id !== this.readId) return;
-        worker.embed(batch.map((u) => unique[u])).then((read) => {
+        this.worker.embed(batch.map((u) => unique[u])).then((read) => {
           if (id !== this.readId) return;
           keep(batch, read);
-          if (--left === 0) { this.feed = null; this.stopRead = null; resolve(vectors); } else feed(worker);
-        }, (error) => {
-          if (id !== this.readId) return;
-          if (worker === this.workers[0]) { reject(error); return; }
-          // A helper that breaks is let go; its batch goes to the first worker.
-          this.workers = this.workers.filter((w) => w !== worker);
-          worker.terminate();
-          queue.unshift(batch);
-          feed(this.workers[0]);
-        });
+          if (--left === 0) { this.stopRead = null; resolve(vectors); } else next();
+        }, (error) => { if (id === this.readId) reject(error); });
       };
-      this.feed = feed;
-      for (const worker of this.workers) feed(worker);
+      next();
     });
   }
 
@@ -245,16 +207,15 @@ export class ModelClient {
   // the text's vector.
   async readOne(text, onStarting = () => {}) {
     await this.load(() => {}, onStarting);
-    const [vector] = await this.workers[0].embed([text]);
+    const [vector] = await this.worker.embed([text]);
     return vector;
   }
 
-  // Stops the running read, if any (the person left this file). Each
+  // Stops the running read, if any (the person left this file). The
   // worker finishes the batch it has; nothing more is handed out.
   stop() {
     this.readId++;
     this.stopRead?.();
     this.stopRead = null;
-    this.feed = null;
   }
 }
