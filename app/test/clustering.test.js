@@ -79,6 +79,17 @@ test('typical words leave out stop words and words only one student used', () =>
   assert.deepEqual(words, [['samarbeid'], ['labben', 'målinger']]);
 });
 
+test('a word spread evenly over every cluster is not typical of any (round 5, S11)', () => {
+  const items = [
+    { text: 'fikk samarbeid', personId: 'a' },
+    { text: 'fikk samarbeid', personId: 'b' },
+    { text: 'fikk labben', personId: 'c' },
+    { text: 'fikk labben', personId: 'd' },
+  ];
+  const words = typicalWordsOf(items, [{ indexes: [0, 1] }, { indexes: [2, 3] }]);
+  assert.deepEqual(words, [['samarbeid'], ['labben']]);
+});
+
 test('a code made from a cluster says where it came from', () => {
   const project = new Project();
   const code = startCodeFrom(project, ' Samarbeid ', 'cluster 2 of 8, k-means');

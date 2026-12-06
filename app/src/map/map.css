@@ -42,3 +42,6 @@
 .mapAreaList li{display:grid;gap:2px}
 /* View B: one small map per group, in Compare groups (G3). All maps share
    one size, so a dot sits in the same place in each. */
+
+/* Round 5, S11: on narrow screens the list of clusters grows with its content instead of scrolling inside a box */
+@media (max-width:860px){.areaMap .mapSide{height:auto;max-height:none;overflow:visible}}

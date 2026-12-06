@@ -160,14 +160,32 @@ export function areaShapes(dots, groups) {
       const gap = Math.hypot(p.x - centre.x, p.y - centre.y) || 1;
       return { x: p.x + ((p.x - centre.x) / gap) * OUTLINE_PAD, y: p.y + ((p.y - centre.y) / gap) * OUTLINE_PAD };
     });
-    return { centre, corners, count: indexes.length };
+    // Round 5, S11: a few dots, or dots strung out in a line, get a ring
+    // each instead of an outline, which would draw a long thin band.
+    const rings = mine.length < MIN_OUTLINED || thin(corners) ? mine : null;
+    return { centre, corners: rings ? [] : corners, rings, count: indexes.length };
   });
+}
+
+const MIN_OUTLINED = 5;
+
+// An outline whose area is small for its length (a band, not a region).
+function thin(corners) {
+  if (corners.length < 3) return true;
+  let area = 0;
+  let length = 0;
+  for (let i = 0, j = corners.length - 1; i < corners.length; j = i++) {
+    area += corners[j].x * corners[i].y - corners[i].x * corners[j].y;
+    length += Math.hypot(corners[i].x - corners[j].x, corners[i].y - corners[j].y);
+  }
+  return Math.abs(area / 2) / (length * length) < 0.025;
 }
 
 // Is (x, y) inside the outline? Ray casting; a group of one or two dots
 // counts within OUTLINE_PAD of its centre.
 export function inside(shape, x, y) {
   const { corners, centre } = shape;
+  if (shape.rings) return shape.rings.some((p) => Math.hypot(x - p.x, y - p.y) <= OUTLINE_PAD);
   if (corners.length < 3) return Math.hypot(x - centre.x, y - centre.y) <= OUTLINE_PAD * 2;
   let crossings = false;
   for (let i = 0, j = corners.length - 1; i < corners.length; j = i++) {
@@ -195,25 +213,32 @@ export function drawAreas(g, shapes, { chosen = -1 } = {}) {
   g.save();
   g.font = '600 12px Figtree, system-ui, sans-serif';
   g.textAlign = 'center';
+  const placed = []; // labels already drawn, so two counts never print on top of each other
   shapes.forEach((shape, k) => {
-    const { corners, centre, count } = shape;
+    const { corners, centre, count, rings } = shape;
     g.setLineDash([5, 4]);
     g.lineWidth = k === chosen ? 2 : 1.25;
     g.strokeStyle = k === chosen ? ink : pencil;
     g.beginPath();
-    if (corners.length >= 3) {
+    if (rings) {
+      for (const p of rings) { g.moveTo(p.x + OUTLINE_PAD, p.y); g.arc(p.x, p.y, OUTLINE_PAD, 0, Math.PI * 2); }
+    } else if (corners.length >= 3) {
       corners.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
       g.closePath();
     } else g.arc(centre.x, centre.y, OUTLINE_PAD * 2, 0, Math.PI * 2);
     g.stroke();
-    const top = Math.min(...corners.map((p) => p.y), centre.y - OUTLINE_PAD * 2);
+    const ys = rings ? rings.map((p) => p.y - OUTLINE_PAD) : corners.map((p) => p.y);
     const label = String(count);
     const width = g.measureText(label).width + 8;
+    const box = { x: centre.x - width / 2, y: Math.min(...ys, centre.y - OUTLINE_PAD * 2) - 16, w: width, h: 15 };
+    const hits = (b) => placed.some((o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h);
+    for (let tries = 0; tries < 12 && hits(box); tries++) box.y -= 16;
+    placed.push(box);
     g.setLineDash([]);
     g.fillStyle = paper;
-    g.fillRect(centre.x - width / 2, top - 16, width, 15);
+    g.fillRect(box.x, box.y, box.w, box.h);
     g.fillStyle = k === chosen ? ink : cssVar('--soft');
-    g.fillText(label, centre.x, top - 4);
+    g.fillText(label, centre.x, box.y + 12);
   });
   g.restore();
 }
