@@ -193,6 +193,8 @@ export function preconceptionsHelp(methodId) {
 export function purposeOf(tool, method) {
   if (!homeOf(tool)) return 'This step comes in a later update.';
   if (tool === 'preconceptions') return PRECONCEPTIONS[method?.id] ?? PRECONCEPTIONS.other;
+  // Constant comparison: data with data, and data with codes (round 1).
+  if (tool === 'similar' && method?.id === 'gt') return 'Compare each answer with the most similar answers, or with the answers coded with one of your codes.';
   if (tool === 'readCode' && METHODS.find(({ id }) => id === method?.id)?.group !== 'inductive' && method) {
     return 'Read whole answers and code them with your codebook, adding codes where it falls short.';
   }
