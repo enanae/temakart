@@ -166,7 +166,7 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, cod
       <div class="box">
         <h2>${plural(layout.students.length, 'student')}, ${plural(layout.answerCount, 'answer')} with text</h2>
         <div id="counts"></div>
-        <div class="list" id="preview"></div>
+        <div class="list" id="preview" tabindex="0" role="region" aria-label="Preview of the answers"></div>
         <p class="small">${layout.emptyCells ? `${plural(layout.emptyCells, 'cell was', 'cells were')} empty and ${layout.emptyCells === 1 ? 'is' : 'are'} left out.` : 'No empty cells.'} Only students with at least one answer are counted, so a note in the sheet may give a higher number.</p>
         <p class="small" id="codesLine" aria-live="polite">${codesLine(codeImport, bringing)}</p>
       </div>

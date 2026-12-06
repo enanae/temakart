@@ -1,0 +1,57 @@
+// Accessibility audit (6 Dec): a list of codes was one Tab stop per code,
+// so 91 codes meant 91 presses of Tab to get past them, and a screen
+// reader read them as loose buttons. A group marked data-arrows is one Tab
+// stop: Tab enters on the chosen code (or the first), the arrow keys,
+// Home and End move inside it, and Tab leaves (the WAI-ARIA "roving
+// tabindex" pattern). The group itself carries role="group" and a label.
+const ITEMS = ':scope > button, :scope > details > button, :scope > [data-arrow-item] > button';
+
+function itemsOf(group) {
+  return [...group.querySelectorAll(ITEMS)].filter((item) => !item.disabled && item.offsetParent !== null);
+}
+
+export function settleTabStops(group) {
+  const items = itemsOf(group);
+  if (!items.length) return;
+  const stop = items.find((item) => item === document.activeElement)
+    ?? items.find((item) => item.getAttribute('aria-pressed') === 'true' || item.getAttribute('aria-expanded') === 'true')
+    ?? items[0];
+  for (const item of items) item.tabIndex = item === stop ? 0 : -1;
+}
+
+const MOVES = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+
+function onKey(event) {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const group = event.target.closest?.('[data-arrows]');
+  if (!group || event.target.tagName !== 'BUTTON') return;
+  const items = itemsOf(group);
+  const at = items.indexOf(event.target);
+  if (at < 0) return;
+  let next = null;
+  if (event.key in MOVES) next = items[Math.max(0, Math.min(items.length - 1, at + MOVES[event.key]))];
+  else if (event.key === 'Home') next = items[0];
+  else if (event.key === 'End') next = items[items.length - 1];
+  if (!next) return;
+  event.preventDefault();
+  for (const item of items) item.tabIndex = item === next ? 0 : -1;
+  next.focus();
+}
+
+// Once, at start: every group, now and after each render, gets its one
+// Tab stop.
+export function startArrowGroups(root = document.body) {
+  const settleAll = () => { for (const group of root.querySelectorAll('[data-arrows]')) settleTabStops(group); };
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    queueMicrotask(() => { queued = false; settleAll(); });
+  }).observe(root, { childList: true, subtree: true });
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('focusin', (event) => {
+    const group = event.target.closest?.('[data-arrows]');
+    if (group) settleTabStops(group);
+  });
+  settleAll();
+}

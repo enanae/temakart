@@ -107,7 +107,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
         <div class="box">
           <h2 id="count"></h2>
           <p class="small" id="leftOut"></p>
-          <div class="list" id="preview"></div>
+          <div class="list" id="preview" tabindex="0" role="region" aria-label="Preview of the answers"></div>
         </div>
       </div>
       ${rememberChoiceHtml()}

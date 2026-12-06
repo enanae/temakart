@@ -89,7 +89,7 @@ function looseBox(ws) {
       <p class="formError" id="categoryError" role="alert">${full ? `Six ${g.many} at most, one per highlighter colour.` : topFull ? `Six at the top level, one per highlighter colour; a new one goes under one of them.` : ''}</p>
     </form>
     <div class="moveSlot">${moveLine(ws, null)}</div>
-    <div class="codes">${loose.map((code) => codeItem(ws, code)).join('') || (ws.project.codes.names().length ? `<span class="small">None. Every code is in a ${g.one}.</span>` : `<span class="small">No codes yet. Codes you give answers while coding show up here.</span>`)}</div>
+    <div class="codes" data-arrows role="group" aria-label="Codes in no ${g.one} yet">${loose.map((code) => codeItem(ws, code)).join('') || (ws.project.codes.names().length ? `<span class="small">None. Every code is in a ${g.one}.</span>` : `<span class="small">No codes yet. Codes you give answers while coding show up here.</span>`)}</div>
   </div>`;
 }
 
@@ -122,7 +122,7 @@ function categoryCard(ws, category) {
     <div class="name"><span class="swatch" style="background:var(${category.colour})"></span>
       <input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off"></div>
     ${groupUnderHtml(ws, category)}
-    <div class="codes">${codes.map((code) => codeItem(ws, code)).join('') || '<span class="small">Drag codes here, or choose a code and use “Move to”.</span>'}</div>
+    <div class="codes" data-arrows role="group" aria-label="${esc(`Codes in ${category.name}`)}">${codes.map((code) => codeItem(ws, code)).join('') || '<span class="small">Drag codes here, or choose a code and use “Move to”.</span>'}</div>
     ${moveLine(ws, category.id)}
     ${aspectsHtml(ws, category, `What sets these answers apart from the other ${g.many}?`)}
     ${memoBlockHtml({ kind: 'category', ref: category.id }, ws.memosAbout({ kind: 'category', ref: category.id }), ws.memoWriting)}

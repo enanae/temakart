@@ -6,16 +6,16 @@ import { stepForTab, builtCount, nextBuilt, preconceptionsHelp } from '../core/r
 import { renderTheoriesStep } from './theoriesStep.js';
 
 // A step not built yet keeps its place in the method's order, without a
-// number, and says so (round 4, R17).
+// number, and says so (round 4, R17). The button's name is its visible
+// text ("3 Codebook"), so speech input users can say what they see
+// (WCAG 2.5.3); the numbered list tells a screen reader how many steps.
 export function routeHtml(steps, current) {
   const total = builtCount(steps);
   const items = steps.map((step, i) => {
     const here = i === current;
     const same = step.sameAs ? `Same screen as step ${step.sameAs.number}, ${step.sameAs.label}.` : '';
-    const name = step.home ? `Step ${step.number} of ${total}: ${esc(step.label)}` : `${esc(step.label)}, not built yet`;
-    return `<li><button class="routeStep${step.home ? '' : ' later'}${step.inLoop ? ' inLoop' : ''}" data-step="${i}" data-number="${step.number ?? ''}" data-total="${total}" data-tool="${step.tool}" data-label="${esc(step.label)}" data-purpose="${esc(step.purpose ?? '')}" data-same="${esc(same)}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}
-      aria-label="${name}${step.inLoop ? ', repeats in the loop' : ''}">
-      <span class="n" aria-hidden="true">${step.number ?? '–'}</span><span aria-hidden="true">${esc(step.label)}${step.home ? '' : ' <span class="small">(not built yet)</span>'}</span>${step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span>' : ''}</button></li>`;
+    return `<li><button class="routeStep${step.home ? '' : ' later'}${step.inLoop ? ' inLoop' : ''}" data-step="${i}" data-number="${step.number ?? ''}" data-total="${total}" data-tool="${step.tool}" data-label="${esc(step.label)}" data-purpose="${esc(step.purpose ?? '')}" data-same="${esc(same)}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}>
+      <span class="n"${step.home ? '' : ' aria-hidden="true"'}>${step.number ?? '–'}</span> <span>${esc(step.label)}${step.home ? '' : ' <span class="small">(not built yet)</span>'}</span>${step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span><span class="srOnly">, repeats in the loop</span>' : ''}</button></li>`;
   }).join('');
   return `${stepHeadHtml(steps, current)}<nav class="route" id="routeList" aria-label="Your steps"><ol>${items}</ol></nav>`;
 }
@@ -170,12 +170,26 @@ export class RouteNav {
 // the field's term ("Concordance" under "Words in context") stays as a
 // line under it, not as a second heading.
 export function tidyToolHeading(body, step) {
+  if (!step) return;
   const head = body.querySelector('.toolHead');
-  if (!head || !step) return;
-  const same = head.textContent.trim().toLowerCase() === step.label.trim().toLowerCase();
-  if (same) { head.remove(); return; }
-  const line = document.createElement('p');
-  line.className = 'toolName';
-  line.append(...head.childNodes);
-  head.replaceWith(line);
+  if (head && head.textContent.trim().toLowerCase() === step.label.trim().toLowerCase()) head.remove();
+  else if (head) {
+    const line = document.createElement('p');
+    line.className = 'toolName';
+    line.append(...head.childNodes);
+    head.replaceWith(line);
+  }
+  liftHeadings(body);
+}
+
+// Under the step's h1, a tool whose sections start at h3 would skip a
+// level, and a screen reader user jumping by heading thinks one is missing
+// (accessibility audit, 6 Dec). Each heading then moves up one level,
+// unless the tool has headings of its own at level 2.
+function liftHeadings(body) {
+  if (body.querySelector('h2, [aria-level="2"]')) return;
+  for (const h of body.querySelectorAll('h3, h4, h5, h6, [role="heading"]')) {
+    const level = Number(h.getAttribute('aria-level') ?? h.tagName.slice(1));
+    if (level > 2) h.setAttribute('aria-level', String(level - 1));
+  }
 }

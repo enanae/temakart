@@ -551,6 +551,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
   .top{flex-wrap:nowrap;padding-block:8px}
   .privacy{flex-wrap:wrap;justify-content:flex-end;gap:4px 10px}
   .wideOnly{display:none}
+  .btn.back .wideOnly{display:inline;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* the word stays in the button's name */
   .narrowOnly{display:inline}
   .privacy .btn.show::before{display:none}
   .privacy .how .narrowOnly{display:block}
@@ -581,7 +582,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
   .moveBar #back{flex:0 0 auto}
   .toSimilar{display:inline-block}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
 /* code cards (epic A1): a small card under the code on the answer, lying
    over the page so nothing moves, and the full card in the Codebook tab */
