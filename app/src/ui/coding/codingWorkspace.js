@@ -11,7 +11,7 @@ import { $ } from '../dom.js';
 import { plural } from '../plural.js';
 import { HELP } from '../../core/project.js';
 import { SCREENS } from '../../core/route.js';
-import { RouteNav, renderLaterStep, renderPreconceptionsStep } from '../routeBar.js';
+import { RouteNav, renderLaterStep, renderPreconceptionsStep, tidyToolHeading } from '../routeBar.js';
 import { saveSession } from '../../core/session.js';
 import { answersFromUnits, answerVectors, blindNumbers, mixedOrder } from '../../core/answers.js';
 import { VarietyTracker } from '../../core/variety.js';
@@ -187,6 +187,7 @@ export class CodingWorkspace {
     else if (this.tab === 'deidentify') renderDeidentifyStep(body, this);
     else if (this.tab === 'report') renderReportStep(body, this);
     else TABS.find(([id]) => id === this.tab)[2](body, this);
+    tidyToolHeading(body, this.routeNav.step);
     this.wireMemos($('#tabBody', this.container));
     this.projectBar.refresh();
     if (focusKey) this.refocus(focusKey);

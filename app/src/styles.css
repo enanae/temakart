@@ -786,3 +786,5 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .defineRow{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px}
 .defineRow .small{margin:0}
 .memoStep{display:grid;gap:12px;max-width:760px}
+/* Round 5, S7: a tool's name under the step's heading, not a second heading */
+.toolName{margin:0;font-weight:600;font-size:16px;color:var(--soft)}

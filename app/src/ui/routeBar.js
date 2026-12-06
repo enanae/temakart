@@ -91,7 +91,7 @@ export function wireRoute(container, onStep) {
 // was written on the method screen, and a way to add to it.
 export function renderPreconceptionsStep(body, ws) {
   const written = ws.project.expectation?.text ?? '';
-  body.innerHTML = `<div class="box preStep"><h2>Your preconceptions</h2>
+  body.innerHTML = `<div class="box preStep"><h2 class="toolHead">Your preconceptions</h2>
     <p class="small" id="preHelp">A reflexive note: what do you expect to find? Only you see this. It is kept with the project and shown next to your results when you compare groups. A change is written in the audit trail.</p>
     <label class="srOnly" for="preText">Your preconceptions</label>
     <textarea id="preText" class="field" data-focus="preText" aria-describedby="preHelp">${esc(written)}</textarea>
@@ -106,7 +106,7 @@ export function renderPreconceptionsStep(body, ws) {
 
 // The page for a step whose tool is not built yet.
 export function renderLaterStep(body, step) {
-  body.innerHTML = `<div class="empty"><h2>${esc(step.label)}</h2>
+  body.innerHTML = `<div class="empty"><h2 class="toolHead">${esc(step.label)}</h2>
     <p>This step comes in a later update. Until then, the other steps work as usual, and your memos and the audit trail keep what you decide.</p></div>`;
 }
 
@@ -160,4 +160,19 @@ export class RouteNav {
     markStep(container, this.current);
     this.onStepChange(this.current);
   }
+}
+
+// Round 5, S7: the step's name is the page's heading. A tool's own heading
+// (class toolHead) that says the same goes; one that names the tool in
+// the field's term ("Concordance" under "Words in context") stays as a
+// line under it, not as a second heading.
+export function tidyToolHeading(body, step) {
+  const head = body.querySelector('.toolHead');
+  if (!head || !step) return;
+  const same = head.textContent.trim().toLowerCase() === step.label.trim().toLowerCase();
+  if (same) { head.remove(); return; }
+  const line = document.createElement('p');
+  line.className = 'toolName';
+  line.append(...head.childNodes);
+  head.replaceWith(line);
 }

@@ -110,7 +110,7 @@ export function renderReportStep(body, ws) {
     vectors: ws.corpus.vectors ? () => answerVectors(answers, ws.corpus.vectors) : null,
   };
   body.innerHTML = `<div class="reportStep">
-    <h2>${esc(label)}</h2>
+    <h2 class="toolHead">${esc(label)}</h2>
     <div class="reportCols${mainOf(ws.project) === MAIN.MATRIX ? ' wide' : ''}">
       <section class="box reportProduct" aria-labelledby="productTitle"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${productHtml(ws, context)}</section>
       <section class="box reportDraft" aria-labelledby="draftTitle">${draftHtml(ws)}</section>

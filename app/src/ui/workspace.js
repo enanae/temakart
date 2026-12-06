@@ -9,7 +9,7 @@
 import { $, esc } from './dom.js';
 import { SCREENS, toolOn } from '../core/route.js';
 import { blindNumbers } from '../core/answers.js';
-import { RouteNav, renderLaterStep, renderPreconceptionsStep } from './routeBar.js';
+import { RouteNav, renderLaterStep, renderPreconceptionsStep, tidyToolHeading } from './routeBar.js';
 import { saveSession } from '../core/session.js';
 import { proposalsFor } from '../core/themes.js';
 import { renderReadTab } from './readTab.js';
@@ -143,6 +143,7 @@ export class Workspace {
     else if (this.tab === 'deidentify') renderDeidentifyStep(body, this);
     else if (this.tab === 'report') renderReportStep(body, this);
     else TABS.find(([id]) => id === this.tab)[2](body, this);
+    tidyToolHeading(body, this.routeNav.step);
     if (focusKey) this.refocus(focusKey);
   }
 

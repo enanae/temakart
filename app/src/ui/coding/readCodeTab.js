@@ -5,7 +5,7 @@
 // The move buttons sit at the top of the answer, so they stay in place
 // whatever the answer's length; on a phone they sit in a bar at the bottom.
 import { HELP } from '../../core/project.js';
-import { codingWords } from '../../core/methods.js';
+import { codingWords, methodById, HELPS } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { closenessLabel } from '../../core/closeness.js';
@@ -92,15 +92,22 @@ function varietyBar(ws) {
 
 const SEAL_ICON = '<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="3"/><path d="M6 14l18 13 18-13"/><circle cx="24" cy="27" r="5" fill="var(--yellow)"/></svg>';
 
+// Round 5, S16: "code blind" belongs to methods that read answers first; a
+// method that starts from words just keeps similar answers out of the way.
+function sealHeading(ws) {
+  const fromWords = methodById(ws.project.method?.id)?.help === HELPS.WORDS;
+  return fromWords ? 'Similar answers are hidden' : 'Hidden while you code blind';
+}
+
 function similarBox(ws) {
   if (!ws.hasMeaning) {
     if (ws.similarVisible) return '<div class="seal"><h2>Similar answers</h2><p class="small">Similar answers appear here once the computer has read the answers.</p></div>';
-    return `<div class="seal">${SEAL_ICON}<h2>Hidden while you code blind</h2>
+    return `<div class="seal">${SEAL_ICON}<h2>${sealHeading(ws)}</h2>
       <p class="small">Similar answers can be shown once the computer has read the answers.</p></div>`;
   }
   const list = ws.similarTo(ws.current);
   if (!ws.similarVisible) {
-    return `<div class="seal">${SEAL_ICON}<h2>Hidden while you code blind</h2>
+    return `<div class="seal">${SEAL_ICON}<h2>${sealHeading(ws)}</h2>
       <p class="small">Hidden: the ${plural(list.length, 'answer')} from other students closest in meaning to this one. Many researchers code blind first, so their own view forms before the computer's. Showing them is always allowed and is written in the audit trail.</p>
       <div class="nav"><button class="btn small show" id="openHere" data-focus="openHere">Show for this answer</button><button class="btn small show" id="openForGood" data-focus="openForGood">Show from now on</button></div></div>`;
   }

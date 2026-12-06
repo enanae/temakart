@@ -32,7 +32,7 @@ function searchView(ws) {
   const { words } = wordFrequencies(texts, { stopWords: stopWordsFor(ws.project) });
   const picks = words.slice(0, PICKS).map((w) => `<button class="wordPick" data-uses="${esc(w.word)}" data-focus="pick-${esc(w.word)}">${esc(w.word)} <small>${w.uses}</small></button>`).join('');
   return `<div class="keyWords wordSearch">
-    <h2>Concordance</h2>
+    <h2 class="toolHead">Concordance</h2>
     <p class="small">Every use of a word with the words around it (keyword in context), to read what the word means in each answer.</p>
     <form class="kwicForms" id="lookUp">
       <label class="small" for="lookWord">Word to look up</label>

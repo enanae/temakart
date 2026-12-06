@@ -86,7 +86,7 @@ export function countsView(ws, groups) {
   const student = ws.countsStudent && ws.students().some((st) => st.id === ws.countsStudent) ? ws.countsStudent : '';
   const studentWords = student ? wordsOfStudent(texts, student, stopWords).slice(0, 20) : [];
   return `<div class="keyWords countWords">
-    <h2>Word frequencies</h2>
+    <h2 class="toolHead">Word frequencies</h2>
     <p class="small">How often each word is used, and by how many students, in all answers${groups.length ? ' and in each group' : ''}. ${counted.toLocaleString('en-GB')} words counted.</p>
     <label class="check small"><input type="checkbox" id="useStop" data-focus="useStop" ${useStop ? 'checked' : ''}> Leave out stop words: common words such as “og”, “det” and “jeg” (${stopWordsOf(ws.project.stopWordChanges).size} words, list of ${STOP_WORDS_VERSION})</label>
     ${useStop ? `<label class="check small"><input type="checkbox" id="useFillers" data-focus="useFillers" ${ws.project.corpusTools.leaveOutFillers ? 'checked' : ''}> Leave out spoken fillers too: ${SPOKEN_FILLERS.join(', ')}. Fillers and hedges can be data, so they are counted until you tick this.</label>` : ''}
