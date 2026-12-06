@@ -141,11 +141,11 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.SENTENCE, called: 'categories', profile: 'gt',
     kinds: [
       { id: 'constructivist', name: 'Constructivist (Charmaz)', note: 'Initial coding, then focused coding, then theoretical coding, with memos throughout (Charmaz 2014).',
-        steps: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Constant comparison', 'similar'], ['Memos', 'memos'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
+        steps: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Constant comparison', 'similar'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'straussian', name: 'Straussian', note: 'Open coding, axial coding (relating categories), then selective coding around a core category (Strauss and Corbin 1990).',
-        steps: [['Open coding', 'readCode'], ['Axial coding', 'relate'], ['Categories', 'categories'], ['Memos', 'memos'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
+        steps: [['Open coding', 'readCode'], ['Axial coding', 'relate'], ['Categories', 'categories'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'classic', name: 'Classic (Glaser)', note: 'Open coding, then selective and theoretical coding; the theory should emerge, not be forced (Glaser 1978).',
-        steps: [['Open coding', 'readCode'], ['Selective coding', 'selectiveCoding'], ['Theoretical coding', 'relate'], ['Memos and sorting', 'memos'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
+        steps: [['Open coding', 'readCode'], ['Selective coding', 'selectiveCoding'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
     ],
   },
   {
@@ -154,7 +154,7 @@ export const METHODS = Object.freeze([
     help: HELPS.AFTER, unit: UNITS.ANSWER, called: 'categories of description', profile: 'phen',
     kinds: [
       { id: 'marton', name: 'Marton', note: 'Categories of description and the outcome space that relates them (Marton 1981).',
-        steps: [['Your preconceptions', 'preconceptions'], ['Read and code whole answers', 'readCode'], ['Categories of description', 'categories'], ['Outcome space', 'outcomeSpace'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] },
+        steps: [['Your preconceptions', 'preconceptions'], ['Familiarisation', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Categories of description', 'categories'], ['Outcome space', 'outcomeSpace'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] },
       { id: 'akerlind', name: 'Åkerlind', note: 'Same aim, with explicit steps for the whole transcript and for testing the categories against each other (Åkerlind 2005).',
         steps: [['Your preconceptions', 'preconceptions'], ['Whole transcripts first', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Draft categories', 'categories'], ['Test against every answer', 'negativeCases'], ['Outcome space', 'outcomeSpace'], ['Compare groups', 'compare'], ['Report', 'report']] },
     ],
@@ -212,7 +212,7 @@ export const METHODS = Object.freeze([
     help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'abd',
     kinds: [
       { id: 'timmermans', name: 'Timmermans and Tavory', note: 'Surprising findings drive new theorising (Timmermans and Tavory 2012).',
-        steps: [['Theories you bring', 'preconceptions'], ['Read and code', 'readCode'], ['Outliers and surprises', 'outliers'], ['Memos', 'memos'], ['Negative cases', 'negativeCases'], ['Report', 'report']] },
+        steps: [['Theories you bring', 'preconceptions'], ['Familiarisation', 'familiarisation'], ['Read and code', 'readCode'], ['Outliers and surprises', 'outliers'], ['Negative cases', 'negativeCases'], ['Report', 'report']] },
     ],
   },
 ]);
