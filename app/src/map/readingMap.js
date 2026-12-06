@@ -102,7 +102,7 @@ function closestList(ws, source, picked, positions) {
 function sidePanel(ws, source, positions) {
   const picked = ws.mapPicked;
   if (picked === null || picked === undefined) {
-    return `<p class="small">Pick a dot to read it here, with lines to the ${source.unit}s the model finds closest. Keys: Tab to the map, arrow keys to move, Enter to open in the list, Esc back to the list.</p>`;
+    return `<p class="small">Pick a dot to read it here. Keys: arrows, Enter, Esc.</p><p data-help="Map">A picked dot shows lines to the ${source.unit}s the model finds closest. Keys: Tab to the map, arrow keys to move, Enter to open in the list, Esc back to the list.</p>`;
   }
   return `<div class="mapPicked"><p class="small">${esc(source.meta(picked))}${picked === source.current ? ' · the one you are reading' : ''}</p>
       <p class="t">${source.textHtml(picked)}</p>

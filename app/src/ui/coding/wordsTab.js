@@ -60,7 +60,7 @@ function usesList(ws) {
     return `<li>${wordButton(ws, w, esc(w), chosen)}<span class="small">${plural(split.written.uses, 'use')}${longer}</span></li>`;
   }).join('');
   return `<h3 id="usesHead">Search terms</h3><ul class="studiedWords" aria-labelledby="usesHead">${items}</ul>
-    <p class="small">A use is coded as the sentence it stands in. Its codes count for the answer and the student, as any code does.</p>`;
+    <p data-help="Code the uses">A use is coded as the sentence it stands in. Its codes count for the answer and the student, as any code does.</p>`;
 }
 
 function renderUses(body, ws) {
@@ -81,7 +81,7 @@ export function renderWordsTab(body, ws) {
   // The Words in context step of summative content analysis; or the
   // concordance alone, with word frequencies switched off.
   const context = !counts || (ws.wordsView === 'search' && kwic);
-  const groupsNote = '<p class="small">Groups stay hidden here. Counts for each group, and keywords, are in Compare groups.</p>';
+  const groupsNote = '<p data-help="">Groups stay hidden here. Counts for each group, and keywords, are in Compare groups.</p>';
   if (!context) {
     if (ws.project.useCorpusTool('counts')) ws.save();
     body.innerHTML = `${countsView(ws, [], PANE)}${groupsNote}`;

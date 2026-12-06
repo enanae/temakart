@@ -49,7 +49,7 @@ export function renderReviewTab(body, ws) {
   const at = themes.indexOf(chosen);
   body.innerHTML = `<div class="focusedStep reviewStep">
     <h2 class="toolHead">Reviewing ${g.many}</h2>
-    <p class="small">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against everything you read.</p>
+    <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against everything you read.</p>
     <div class="nav reviewPick"><label class="small" for="reviewTheme">${g.One}</label>
       <select class="field" id="reviewTheme" data-focus="reviewTheme">${themes.map((c) => `<option value="${c.id}"${c === chosen ? ' selected' : ''}>${'– '.repeat(book.depthOf(c))}${esc(c.name)} (${(project.review[c.id] ?? []).length} of ${answersOf(ws, c).length} checked)</option>`).join('')}</select>
       <button class="btn small" id="reviewNext" data-focus="reviewNext"${at < themes.length - 1 ? '' : ' disabled'}>Next ${g.one}</button></div>

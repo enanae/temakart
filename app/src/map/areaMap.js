@@ -31,7 +31,7 @@ function openedHtml(options, shape, indexes) {
   const shown = indexes.slice(0, LISTED);
   const more = indexes.length > shown.length ? `<p class="small">And ${plural(indexes.length - shown.length, 'more')}; Read these takes all ${indexes.length}.</p>` : '';
   return `<h3>${options.name ?? 'Outline'}, ${plural(shape.count, options.unit)}</h3>
-    <p class="small">A computer suggestion: the embedding model finds these close. Read them and decide what, if anything, they share.</p>
+    <p class="small">A computer suggestion: read them and decide what, if anything, they share.</p>
     ${options.onRead ? '<button class="btn go" id="areaRead" data-focus="areaRead">Read these</button>' : ''}
     <ol class="mapAreaList">${shown.map((i) => `<li><span class="t">${options.textHtml(i)}</span><span class="small">${esc(options.meta(i))}</span></li>`).join('')}</ol>${more}`;
 }
@@ -47,7 +47,8 @@ export function renderAreaMap(box, options) {
         aria-label="Map with ${plural(groups.length, `computer-made ${name}`)}, each shown by its count. The chosen one is drawn with a dashed outline. This is a picture: they are also listed beside it. Arrow keys move between them, Enter opens one."></canvas></div>
       <aside class="mapSide" id="areaSide" aria-live="polite"></aside>
     </div>
-    <p class="small">${plural(groups.length, name)}. ${outside ? `${plural(outside, unit)} in no ${name}.` : `Every ${unit} is in a ${name}.`} Each ${name} shows only its count: the computer does not name them. Choose one to see its dots in black inside a dashed outline round the inner 80% of them; the other dots turn grey. One outline at a time, because ${name}s found in the embeddings can lie on top of each other on a flat map.</p>
+    <p class="small">${plural(groups.length, name)}. ${outside ? `${plural(outside, unit)} in no ${name}.` : `Every ${unit} is in a ${name}.`} Choose one to see its dots.</p>
+    <p data-help="Map">Each ${name} shows only its count: the computer does not name them. Choosing one shows its dots in black inside a dashed outline round the inner 80% of them; the other dots turn grey. One outline at a time, because ${name}s found in the embeddings can lie on top of each other on a flat map.</p>
   </div>`;
   new AreaMap(box, options).start();
 }

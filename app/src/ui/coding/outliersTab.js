@@ -43,7 +43,7 @@ export function renderOutliersTab(body, ws) {
   const more = Math.min(PAGE, unread.length - shown.length);
   body.innerHTML = `<div class="unusual">
     <p class="unusualCount" role="status"><b>${read.length} of ${all.length} read</b>${unread.length ? '' : ' · every outlier is read'}</p>
-    <p class="lede">Very short answers are left out, because they are lonely only because they say little. So are answers that repeat a sentence from someone else's answer. Press one to read and code it.</p>
+    <p data-help="">Very short answers are left out, because they are lonely only because they say little. So are answers that repeat a sentence from someone else's answer. Press one to read and code it.</p>
     <div class="cards">${shown.map((o) => card(ws, o, false)).join('')}</div>
     ${more > 0 ? `<button class="btn" id="moreOutliers" data-focus="moreOutliers">Show ${more} more</button>` : ''}
     ${read.length ? `<details class="readOutliers"${ws.outliersReadOpen ? ' open' : ''}><summary class="btn small show">Read (${read.length})</summary><div class="cards">${read.map((o) => card(ws, o, true)).join('')}</div></details>` : ''}

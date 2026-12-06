@@ -51,7 +51,7 @@ function rulesHtml(ws) {
     ...removed.map((w) => `<li>${esc(w)} counted <button class="btn small back" data-leave-out="${esc(w)}" data-focus="leave-${esc(w)}">Leave it out again</button></li>`),
   ].join('');
   return `<h2 id="rulesTitle">Counting rules</h2>
-    <p class="small">Word frequencies, the most used words, keywords and the counts per group all follow these rules. Changes go in the audit trail.</p>
+    <p data-help="Counting rules">Word frequencies, the most used words, keywords and the counts per group all follow these rules. Changes go in the audit trail.</p>
     <label class="check"><input type="checkbox" id="useStop" data-focus="useStop" ${useStopWords ? 'checked' : ''}> Leave out stop words: common words such as “og”, “det” and “jeg” (list of ${STOP_WORDS_VERSION})</label>
     <label class="check"><input type="checkbox" id="useFillers" data-focus="useFillers" ${leaveOutFillers ? 'checked' : ''} ${useStopWords ? '' : 'disabled'}> Leave out spoken fillers too: ${SPOKEN_FILLERS.join(', ')}. Fillers and hedges can be data, so they are counted until you tick this.</label>
     <form class="kwicForms" id="stopForm">
@@ -62,7 +62,7 @@ function rulesHtml(ws) {
       <span class="small" role="alert" id="stopError"></span>
     </form>
     ${changes ? `<ul class="kwicFormList" aria-label="Your changes to the stop words">${changes}</ul>` : ''}
-    <p class="small">The concordance shows longer words that start with the word too, and says how many; the counts in the lists are of each word as written.</p>
+    <p data-help="Counting rules">The concordance shows longer words that start with the word too, and says how many; the counts in the lists are of each word as written.</p>
     <div class="rulesFoot"><button class="btn" id="rulesDone" data-focus="rulesDone">Done <kbd>Esc</kbd></button></div>`;
 }
 
@@ -170,11 +170,11 @@ export function wordsView(ws, groups) {
   const list = `${table}
     <label class="small keyMin">Leave out words used by fewer than <input class="field" type="number" min="1" max="50" id="keyMin" data-focus="keyMin" value="${min}"> students</label>`;
   return `<div class="keyWords">
-    <p class="small">Words much more common in this group than in the others. Each word in the group is compared with the same word in all the other groups. “Times more often” comes from the log ratio, the size of the difference. Log-likelihood (G²) says how unlikely the difference is by chance; a word is kept at 3.84 or more (p &lt; 0.05).</p>
+    <p data-help="Keywords (keyness)">Words much more common in this group than in the others. Each word in the group is compared with the same word in all the other groups. “Times more often” comes from the log ratio, the size of the difference. Log-likelihood (G²) says how unlikely the difference is by chance; a word is kept at 3.84 or more (p &lt; 0.05).</p>
     ${rulesLine(ws)}
     ${picker}${small}
     ${corpusToolOn(ws.project, 'concordance') ? besidePane(list, paneKey, { wide: true }) : list}
-    <p class="small kwicNote"><b>What this shows and what it misses.</b> Words, counted as written, that set a group apart. It misses ideas said in different words. A word can also look typical because of how a group writes, such as nynorsk or dialect spelling (“eg”, “ein”), or because one question was asked only in some groups. Placeholders are not counted. It needs no embedding model.</p>
+    <p data-help="What this shows and what it misses">Words, counted as written, that set a group apart. It misses ideas said in different words. A word can also look typical because of how a group writes, such as nynorsk or dialect spelling (“eg”, “ein”), or because one question was asked only in some groups. Placeholders are not counted. It needs no embedding model.</p>
   </div>`;
 }
 
@@ -255,16 +255,16 @@ export function countsView(ws, groups, paneKey = 'counts') {
   const total = `<p class="small">${counted.toLocaleString('en-GB')} words counted, ${words.length.toLocaleString('en-GB')} different.</p>`;
   if (groups.length) {
     return `<div class="keyWords countWords">
-      <p class="small">How often each word is used, and by how many students, in all answers and in each group.</p>
+      <p data-help="">How often each word is used, and by how many students, in all answers and in each group.</p>
       ${rulesLine(ws)}${total}${groupTable(ws, groups, shown)}${more}${oneStudent(ws, texts, out)}
-      <p class="small kwicNote"><b>What this shows and what it misses.</b> Words counted as written: “samarbeid” and “samarbeidet” are two words, and a word means different things in different answers. Placeholders are not counted. It needs no embedding model.</p>
+      <p data-help="What this shows and what it misses">Words counted as written: “samarbeid” and “samarbeidet” are two words, and a word means different things in different answers. Placeholders are not counted. It needs no embedding model.</p>
     </div>`;
   }
   const list = `${kwic ? findForm() : ''}${total}${rankedList(ws, words, shown, paneWord(paneKey))}${more}${oneStudent(ws, texts, out)}`;
   return `<div class="keyWords countWords">
     ${rulesLine(ws)}
     ${kwic ? besidePane(list, paneKey, { quoting: false }) : `<div class="wordList">${list}</div>`}
-    <p class="small kwicNote"><b>What this shows and what it misses.</b> Words counted as written: “samarbeid” and “samarbeidet” are two words, and a word means different things in different answers. Placeholders are not counted. It needs no embedding model.</p>
+    <p data-help="What this shows and what it misses">Words counted as written: “samarbeid” and “samarbeidet” are two words, and a word means different things in different answers. Placeholders are not counted. It needs no embedding model.</p>
   </div>`;
 }
 

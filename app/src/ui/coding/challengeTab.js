@@ -45,7 +45,7 @@ function closeList(ws, code, list) {
 function unlikeList(ws, code, list, codedCount) {
   const head = '<h2>Coded, but unlike the others</h2>';
   if (codedCount < 3) return `${head}<p class="small">Needs at least three coded answers to compare.</p>`;
-  if (!list.length) return `${head}<p class="small" tabindex="-1" data-focus="unlikeEnd">None stands further from the rest than the others do. That does not mean they are alike: in a mixed code, the answers can all be far apart. Very short answers are never flagged, since a few words carry little meaning.</p>`;
+  if (!list.length) return `${head}<p class="small" tabindex="-1" data-focus="unlikeEnd">None stands further from the rest than the others do.</p><p data-help="">That does not mean the answers are alike: in a mixed code, the answers can all be far apart. Very short answers are never flagged, since a few words carry little meaning.</p>`;
   const [first] = list;
   const maybe = ws.maybeOtherCode(first.index, code);
   return `${head}<div class="proposal first">
@@ -62,8 +62,8 @@ export function renderChallengeTab(body, ws) {
   // One model for themes (6 Dec 2026): Theme suggestions open this list too.
   const suggesting = ws.routeNav.step?.tool === 'growTheme';
   const intro = suggesting
-    ? '<p class="small challengeNote">Nothing gets the code until you say yes. The computer points, you decide. It reads meaning, not opinion, and may miss irony or dialect.</p>'
-    : '<p class="lede challengeNote"><b>Negative case analysis:</b> look for answers that do not fit a code, or that the code missed.</p><p class="small challengeNote">The computer points, you decide. It reads meaning, not opinion, and may miss irony or dialect.</p>';
+    ? '<p data-help="">Nothing gets the code until you say yes. The computer points, you decide. It reads meaning, not opinion, and may miss irony or dialect.</p>'
+    : '<p data-help="">Negative case analysis: look for answers that do not fit a code, or that the code missed. The computer points, you decide. It reads meaning, not opinion, and may miss irony or dialect.</p>';
   if (!codes.length) {
     body.innerHTML = `${intro}<div class="empty"><p>No codes yet. Code some answers in ${ws.routeNav.nameOf(['readCode'], 'the coding step')} first, then ${suggesting ? 'see the suggestions' : 'look for negative cases'} here.</p><button class="btn go" id="toRead">Go to ${ws.routeNav.nameOf(['readCode'], 'the coding step')}</button></div>`;
     $('#toRead', body).onclick = () => ws.showTab('code');
@@ -78,7 +78,7 @@ export function renderChallengeTab(body, ws) {
   } else {
     const { close, unlike, codedCount, together } = ws.challenge(code);
     const whole = together.length
-      ? `<p class="small challengeNote">${plural(together.length, 'student')} got this code from the file's codes column, which codes the whole student. For each, the computer uses the one answer closest to the code's other answers.</p>`
+      ? `<p data-help="">${plural(together.length, 'student')} got this code from the file's codes column, which codes the whole student. For each, the computer uses the one answer closest to the code's other answers.</p>`
       : '';
     body.innerHTML = `${intro}${picker}${whole}<div class="chal">
       <div class="side">${closeList(ws, code, close)}</div>

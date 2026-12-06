@@ -9,7 +9,8 @@ export function renderTheoriesStep(body, ws) {
   const editing = ws.theoryEditing ?? null;
   const removing = ws.theoryRemoving ?? null;
   body.innerHTML = `<div class="box preStep theoryStep"><h2 class="toolHead">Theories you bring</h2>
-    <p class="small" id="theoryHelp">Abduction starts from the theories you read with. Name each one and what it would lead you to expect. While you read, mark an answer “Surprising for” a theory when it does not fit what the theory predicts. Changes are written in the audit trail.</p>
+    <p class="small" id="theoryHelp">Name each theory and what it would lead you to expect.</p>
+    <p data-help="">Abduction starts from the theories you read with (Timmermans and Tavory 2012). While you read, mark an answer “Surprising for” a theory when it does not fit what the theory predicts. Changes are written in the audit trail.</p>
     ${book.size ? `<ul class="theoryList">${book.theories.map((t) => item(t, book, editing, removing)).join('')}</ul>` : '<p class="small">No theories yet.</p>'}
     ${editing ? '' : addForm(book.size)}
     ${expectationNote(ws.project.expectation)}

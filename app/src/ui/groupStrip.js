@@ -15,4 +15,4 @@ export function stripHtml({ count, read, size }, unit, colour) {
   return `<span class="strip${unit >= 4 ? ' marks' : ''}" aria-hidden="true" style="--u:${unit.toFixed(2)}px;--has:var(${colour})">${part('has', count)}${part('no', read - count)}${part('unread', size - read)}</span>`;
 }
 
-export const STRIP_KEY = 'Each mark is a student: filled has it, open is read without it, hatched is not read yet. A short strip is a small group.';
+export const STRIP_KEY = 'Each mark is a student: filled has it, open is read without it, hatched is not read yet.';

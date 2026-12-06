@@ -130,7 +130,7 @@ function formsHtml(forms) {
     </form>${forms.length ? `<ul class="kwicFormList" aria-label="Forms in the search">${list}</ul>` : ''}`;
 }
 
-const NOTE = '<p class="small kwicNote"><b>What this shows and what it misses.</b> Every use of the word as written, and of longer words that start with it, in every answer, with the words around it. It misses the same idea in other words, and compounds where the word is not at the start, such as “fagtverr”. It needs no embedding model.</p>';
+const NOTE = '<p data-help="What this shows and what it misses">Every use of the word as written, and of longer words that start with it, in every answer, with the words around it. It misses the same idea in other words, and compounds where the word is not at the start, such as “fagtverr”. It needs no embedding model.</p>';
 const KEYS = '<p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the lines, <kbd>Enter</kbd> opens the full answer, <kbd>Esc</kbd> goes back.</p>';
 const CODING_KEYS = '<p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the lines, <kbd>X</kbd> ticks a line, <kbd>C</kbd> types the code, <kbd>Enter</kbd> codes, <kbd>Esc</kbd> goes back.</p>';
 
@@ -143,7 +143,7 @@ function html(ws, st, pinned, found) {
         ? 'The uses of the search term you choose on the left show here, each with the words around it, ready to code.'
         : 'Choose a word on the left to read every use of it here, with the words around it (keyword in context).'} <kbd>J</kbd> and <kbd>K</kbd> go down and up the list.</p>`;
   }
-  const search = pinned ? '' : `<p class="small kwicLede" id="kwicLede">Every use of a word in the answers, with the words just before and after it (keyword in context).</p>
+  const search = pinned ? '' : `<p data-help="Concordance">Every use of a word in the answers, with the words just before and after it (keyword in context).</p>
     <form class="kwicSearch" id="kwicSearchForm">
       <label class="small" for="kwicWord">Word</label>
       <input class="field" id="kwicWord" data-focus="kwicWord" value="${esc(word)}" autocomplete="off">

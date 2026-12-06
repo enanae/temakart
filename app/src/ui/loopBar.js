@@ -75,7 +75,7 @@ function definedHtml(project, loop, answerIds, starting) {
     ${loop.note ? `<p class="small">${esc(loop.note)}</p>` : ''}
     ${evidenceLines(project, loop, answerIds).map((line) => `<p class="small evidence">${esc(line)}</p>`).join('')}
     ${ended}${start}
-    <p class="small loopHow">Starting a round saves the codebook and categories as they stand, and writes it in the audit trail. The app shows the evidence; you decide when the loop is done.</p>
+    <p data-help="Rounds">Starting a round saves the codebook and categories as they stand, and writes it in the audit trail. The app shows the evidence; you decide when the loop is done.</p>
   </section>`;
 }
 

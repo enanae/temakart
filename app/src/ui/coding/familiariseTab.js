@@ -78,7 +78,8 @@ export function renderFamiliariseTab(body, ws) {
       </article>
       <section class="box famMemo" aria-labelledby="famMemoTitle">
         <h3 id="famMemoTitle">First ideas about this interview</h3>
-        <p class="small" id="famMemoHelp">A memo, without codes. Note what strikes you; coding comes in a later step.</p>
+        <p class="small" id="famMemoHelp">A memo, without codes.</p>
+        <p data-help="Memo">Note what strikes you; coding comes in a later step.</p>
         <form id="famMemoForm" class="memoFormStep">
           <label class="srOnly" for="interviewMemo">First ideas about this interview</label>
           <textarea class="field" id="interviewMemo" data-focus="interviewMemo" rows="5" aria-describedby="famMemoHelp">${esc(draft)}</textarea>
@@ -198,7 +199,8 @@ function renderByQuestion(body, ws) {
       </article>
       <section class="box famMemo" aria-labelledby="famMemoTitle">
         <h3 id="famMemoTitle">First ideas about this question</h3>
-        <p class="small" id="famMemoHelp">A memo on the project, starting with the question’s name, without codes. Note the range you see: what most say, what few say, what surprises you.</p>
+        <p class="small" id="famMemoHelp">A memo on the project, without codes.</p>
+        <p data-help="Memo">It starts with the question’s name. Note the range you see: what most say, what few say, what surprises you.</p>
         <form id="famMemoForm" class="memoFormStep">
           <label class="srOnly" for="interviewMemo">First ideas about this question</label>
           <textarea class="field" id="interviewMemo" data-focus="interviewMemo" rows="5" aria-describedby="famMemoHelp">${esc(draft)}</textarea>
@@ -257,8 +259,9 @@ function clustersHtml(ws, question, answers, clusters, once, item) {
   const items = answers.map((a) => ({ text: ws.project.deid.shown(a.text, a.personId), personId: a.personId }));
   const words = typicalWordsOf(items, clusters, { stopWords: stopWordsOf(ws.project.stopWordChanges), top: TYPICAL_SHOWN });
   const folded = clusters.filter((_, n) => !opened(ws).has(clusterKey(question, n))).length;
-  return `<p class="small famClusterNote" id="famClusterNote">${plural(clusters.length, 'cluster')} made by the computer from the embedding model, for an overview before coding; they are not codes or themes. Most typical answers first.${folded ? ` ${folded} of ${clusters.length} collapsed.` : ''}
-    <button class="btn small show" id="famHow" data-focus="famHow">How the computer reads</button></p>
+  return `<p data-help="Clusters">Clusters are made by the computer from the embedding model, for an overview before coding; they are not codes or themes. Most typical answers come first in each.</p>
+    <p class="small famClusterNote" id="famClusterNote">${plural(clusters.length, 'cluster')}, most typical answers first.${folded ? ` ${folded} of ${clusters.length} collapsed.` : ''}</p>
+    <div class="nav"><button class="btn small show" id="famHow" data-focus="famHow">How the computer reads</button></div>
     ${clusters.map((cluster, n) => {
       const all = cluster.indexes.map((i) => answers[i]);
       const open = opened(ws).has(clusterKey(question, n));
