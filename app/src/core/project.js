@@ -49,7 +49,7 @@ function noteCodes(entries, answerIds, codes) {
 // (core/stepMigration.js). 1: up to 6 December 2026. 2: Åkerlind's
 // phenomenography reads and codes before drafting categories. 3: grounded
 // theory no longer has a Codebook step (focused coding, round 1 design).
-export const ROUTES_VERSION = 3;
+export const ROUTES_VERSION = 4;
 
 export class Project {
   constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {} } = {}) {

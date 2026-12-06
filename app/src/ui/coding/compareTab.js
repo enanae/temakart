@@ -12,7 +12,7 @@ import { wordsView, wireWords, countsView, wireCounts } from './corpusViews.js';
 import { corpusToolOn } from '../../core/route.js';
 
 // Each corpus view shows while its tool is on (epic C5).
-const VIEWS = [['categories', 'Categories by group', null], ['words', 'Keywords (keyness)', 'keywords'], ['counts', 'Word frequencies', 'wordCounts']];
+const VIEWS = [['categories', 'Categories by group', null], ['codes', 'Codes by group', null], ['words', 'Keywords (keyness)', 'keywords'], ['counts', 'Word frequencies', 'wordCounts']];
 
 // With more groups than this, the table takes the full width and the
 // answers move under it.
@@ -37,14 +37,27 @@ function switcher(ws) {
 const readIn = (g, seen) => g.students.filter((id) => seen.has(id)).length;
 const allFew = (groups, seen) => groups.every((g) => readIn(g, seen) < SMALL_GROUP);
 
+// The rows of the table: the categories, or each code as a row of its own
+// (quantitative content analysis counts codes per group).
+const CODE_ROW = 'code:';
+function rowsOf(ws) {
+  if (viewOf(ws) !== 'codes') return ws.project.categories.categories;
+  return ws.project.codes.names().map((code) => ({ id: `${CODE_ROW}${code}`, name: code, colour: '--lblue', codes: [code] }));
+}
+const rowById = (ws, id) => rowsOf(ws).find((row) => row.id === id) ?? null;
+const rowWord = (ws) => (viewOf(ws) === 'codes' ? 'code' : 'category');
+
+// Codes by group is the first view where the method counts codes.
+const viewOf = (ws) => ws.compareView ?? (ws.project.method?.called === 'codes' ? 'codes' : 'categories');
+
 function grid(ws, groups, seen) {
   const markEach = !allFew(groups, seen);
-  const head = `<tr><th scope="col" class="rowName"><span class="srOnly">Category</span></th>${groups.map((g) => {
+  const head = `<tr><th scope="col" class="rowName"><span class="srOnly">${rowWord(ws) === 'code' ? 'Code' : 'Category'}</span></th>${groups.map((g) => {
     const read = readIn(g, seen);
     const few = markEach && read < SMALL_GROUP;
     return `<th scope="col">${g.values.map(esc).join('<br>')}<small>${plural(g.students.length, 'student')}</small><small class="${few ? 'few' : ''}">${read} read</small></th>`;
   }).join('')}</tr>`;
-  const rows = ws.project.categories.categories.map((category) => {
+  const rows = rowsOf(ws).map((category) => {
     const counts = countByGroup(groups, ws.categoryStudents(category), seen);
     const chosenRow = ws.compareChoice?.category === category.id;
     const cells = counts.map(({ group, count, read }) => {
@@ -57,11 +70,11 @@ function grid(ws, groups, seen) {
     return `<tr class="${chosenRow ? 'chosenRow' : ''}"><th scope="row" class="rowName"><button class="rowBtn" data-row="${category.id}" data-focus="row-${category.id}" aria-pressed="${chosenRow}">
       <span class="swatch" style="background:var(${category.colour})"></span> ${esc(category.name)}</button></th>${cells}</tr>`;
   }).join('');
-  return `<div class="gridWrap"><table class="cmp"><caption class="srOnly">Students in each category, out of the students read in each group</caption>${head}${rows}</table></div>`;
+  return `<div class="gridWrap"><table class="cmp"><caption class="srOnly">Students with each ${rowWord(ws)}, out of the students read in each group</caption>${head}${rows}</table></div>`;
 }
 
 // Only says what the table actually shows.
-function sizesNote(groups, seen) {
+function sizesNote(ws, groups, seen) {
   const sizes = groups.map((g) => g.students.length);
   const reads = groups.map((g) => g.students.filter((id) => seen.has(id)).length);
   const parts = [];
@@ -70,15 +83,16 @@ function sizesNote(groups, seen) {
   if (allFew(groups, seen)) parts.push(`<span class="few">Every group has under ${SMALL_GROUP} students read, so each count says little on its own.</span>`);
   else if (reads.some((n) => n > 0 && n < SMALL_GROUP)) parts.push(`<span class="few">Groups with under ${SMALL_GROUP} students read are marked; a count there says little on its own.</span>`);
   if (reads.some((n) => n === 0)) parts.push('“Not read yet” means you have read nobody in that group.');
-  parts.push('Empty cells are dashed: nobody you have read in that group is in that category.');
+  parts.push(`Empty cells are dashed: nobody you have read in that group ${rowWord(ws) === 'code' ? 'has that code' : 'is in that category'}.`);
   return `<p class="small">${parts.join(' ')}</p>`;
 }
 
 // One dot per student in each group: filled when the student is in the
 // category, faint when nobody has read the student yet.
 function dotRows(ws, groups, seen) {
-  const category = ws.project.categories.byId(ws.compareChoice?.category);
-  if (!category) return '<p class="small">Choose a category name in the table to see each student as a dot.</p>';
+  const category = rowById(ws, ws.compareChoice?.category);
+  const word = rowWord(ws);
+  if (!category) return `<p class="small">Choose a ${word} name in the table to see each student as a dot.</p>`;
   const inCategory = ws.categoryStudents(category);
   const chosen = ws.compareChoice?.student;
   const rows = groups.map((group) => {
@@ -87,12 +101,12 @@ function dotRows(ws, groups, seen) {
     <div class="dts">${group.students.map((id) => {
       const on = inCategory.has(id);
       const unread = !on && !seen.has(id);
-      const state = on ? ', in the category' : unread ? ', not read yet' : '';
+      const state = on ? (word === 'code' ? ', has the code' : ', in the category') : unread ? ', not read yet' : '';
       return `<button class="dot${on ? ' f' : ''}${unread ? ' u' : ''}${chosen === id ? ' sel' : ''}" data-student="${esc(id)}" data-focus="dot-${esc(id)}" aria-pressed="${chosen === id}" aria-label="${esc(ws.personName(id))}${state}" ${on ? `style="--dot:var(${category.colour})"` : ''}></button>`;
     }).join('')}</div></div>`;
   }).join('');
   return `<h2 class="dotHead"><span class="swatch" style="background:var(${category.colour})"></span> ${esc(category.name)}: each dot is a student</h2>
-    <p class="small dotKey">Filled: in the category. Open: read, not in it. Small and dotted: not read yet.</p>
+    <p class="small dotKey">Filled: ${word === 'code' ? 'has the code. Open: read, does not have it.' : 'in the category. Open: read, not in it.'} Small and dotted: not read yet.</p>
     <div class="dotrows">${rows}</div>`;
 }
 
@@ -108,7 +122,7 @@ function answersBox(ws, groups) {
     const indexes = ws.answers.map((a, i) => i).filter((i) => ws.answer(i).personId === choice.student);
     return `<div class="box"><b>${esc(ws.personInFile(choice.student))}</b><div class="list">${indexes.map((i) => answerLine(ws, i)).join('')}</div></div>`;
   }
-  const category = ws.project.categories.byId(choice?.category);
+  const category = rowById(ws, choice?.category);
   const group = groups.find((g) => g.key === choice?.group);
   if (!category || !group) return '<div class="box"><p class="small">Choose a cell to read the answers behind it.</p></div>';
   const codes = new Set(category.codes.map((c) => c.toLocaleLowerCase()));
@@ -127,7 +141,7 @@ function expectationBox(ws) {
 }
 
 function viewSwitch(ws) {
-  const view = ws.compareView ?? 'categories';
+  const view = viewOf(ws);
   // The Map view (one map per group, G3) was dropped after round 5 (G5).
   const views = VIEWS.filter(([, , tool]) => !tool || corpusToolOn(ws.project, tool));
   return `<div class="seg cmpView" role="group" aria-label="Show">${views.map(([id, label]) => `<button class="${view === id ? 'on' : ''}" data-view="${id}" data-focus="view-${id}" aria-pressed="${view === id}">${label}</button>`).join('')}</div>`;
@@ -162,7 +176,12 @@ export function renderCompareTab(body, ws) {
     for (const button of $$('[data-by]', body)) button.onclick = () => ws.compareOn(button.dataset.by.split('\n'), button.dataset.focus);
     return;
   }
-  if (!ws.project.categories.categories.length) {
+  if (viewOf(ws) === 'codes' && !ws.project.codes.names().length) {
+    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div><div class="empty"><p>No codes yet. Code some answers first, then count them by group here.</p></div>${expectationBox(ws)}`;
+    wireViews(body, ws);
+    return;
+  }
+  if (viewOf(ws) === 'categories' && !ws.project.categories.categories.length) {
     body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}</div><div class="empty"><p>No categories yet. Group your codes into categories first, then compare them here. Keywords need no categories.</p><button class="btn go" id="toCategories">Group codes into categories</button></div>${expectationBox(ws)}`;
     $('#toCategories', body).onclick = () => ws.showTab('categories');
     wireViews(body, ws);
@@ -173,11 +192,11 @@ export function renderCompareTab(body, ws) {
   body.innerHTML = `${intro}
     <div class="cmpTop">${viewSwitch(ws)}</div>
     <div class="cmpTop">
-      <div><h2>Your categories by group</h2><span class="small">Students, out of those you have read in each group. Choose a cell to read those answers, or a category to see each student.</span></div>
+      <div><h2>Your ${rowWord(ws) === 'code' ? 'codes' : 'categories'} by group</h2><span class="small">Students, out of those you have read in each group. Choose a cell to read those answers, or a ${rowWord(ws)} to see each student.</span></div>
       ${switcher(ws)}
     </div>
     <div class="cmpBody${groups.length > WIDE_FROM ? ' wide' : ''}">
-      <div class="cmpGrid">${grid(ws, groups, seen)}${sizesNote(groups, seen)}</div>
+      <div class="cmpGrid">${grid(ws, groups, seen)}${sizesNote(ws, groups, seen)}</div>
       <div class="side">${expectationBox(ws)}${answersBox(ws, groups)}</div>
       <div class="dotsWrap">${dotRows(ws, groups, seen)}</div>
     </div>`;

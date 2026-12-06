@@ -13,6 +13,9 @@
 //   routes lose the Codebook step they had after the first reading step.
 //   Charmaz's Focused coding step gets its own tool and now comes before
 //   Codes to categories.
+// - Routes version 4 (method coverage check, 6 Dec): directed and
+//   quantitative content analysis count codes, not words, so their Word
+//   frequencies step is gone (the view stays in Compare groups).
 import { routeOf } from './route.js';
 
 export const ROUND_5_ROUTES_LIVE = Date.UTC(2026, 11, 6, 0, 35, 41);
@@ -53,6 +56,16 @@ const categoriesFirst = (now) => {
   [before[focused], before[categories]] = ['categories', 'focusedCoding'];
   return before;
 };
+// Before version 4: Word frequencies sat just before the step named here.
+const wordCountsBefore = (tool) => (now) => {
+  const at = now.indexOf(tool);
+  return at < 0 ? null : [...now.slice(0, at), 'wordCounts', ...now.slice(at)];
+};
+const ROUTES_BEFORE_VERSION_4 = {
+  'dca/hsiehShannon': wordCountsBefore('compare'),
+  'dca/mayringDeductive': wordCountsBefore('report'),
+  'quant/krippendorff': wordCountsBefore('compare'),
+};
 const ROUTES_BEFORE_VERSION_3 = { 'gt/straussian': withCodebook, 'gt/classic': withCodebook, 'gt/constructivist': categoriesFirst };
 
 // Whether the person changed the route: tools switched on or off, or
@@ -85,6 +98,7 @@ export function moveSavedStep(project, savedAt, routesVersion) {
     savedAt < ROUND_5_ROUTES_LIVE && ROUTES_BEFORE_ROUND_5[key],
     !(routesVersion >= 2) && ROUTES_BEFORE_VERSION_2[key],
     !(routesVersion >= 3) && ROUTES_BEFORE_VERSION_3[key]?.(now),
+    !(routesVersion >= 4) && ROUTES_BEFORE_VERSION_4[key]?.(now),
   ].filter(Boolean);
   const routes = [...changes, now];
   for (let i = 0; i < changes.length; i += 1) {
