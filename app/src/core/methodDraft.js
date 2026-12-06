@@ -52,9 +52,9 @@ export function methodDraft(project, facts) {
     say(`Codes were given to whole answers: ${count(coded, 'answer')} got at least one of ${count(codes, 'code')}, and an answer could have more than one.`, [25]);
   }
   const { focused } = project;
-  if (focused?.raised.length) {
-    const folded = Object.keys(focused.folded).length;
-    say(`In focused coding, I raised ${count(focused.raised.length, 'initial code')} that carried the most weight as focused codes${folded ? ` and folded ${count(folded, 'other initial code')} into them` : ''}, then went through the answers with no focused code again using only those${focused.noneFits.size ? `; for ${count(focused.noneFits.size, 'answer')} none of them fit` : ''} (Charmaz 2014).`, [25]);
+  if (focused?.chosen.length) {
+    const grouped = Object.keys(focused.groupedUnder).length;
+    say(`In focused coding, I chose ${count(focused.chosen.length, 'initial code')} as focused codes, the most significant or frequent ones${grouped ? `, grouped ${count(grouped, 'other initial code')} under them` : ''}, and coded the remaining answers again with only those${focused.noneFits.size ? `; for ${count(focused.noneFits.size, 'answer')} none of them fit` : ''} (Charmaz 2014).`, [25]);
   }
   const categories = project.categories.categories.length;
   if (categories) say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}, each with a written description of what sets it apart.`, [25]);

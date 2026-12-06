@@ -872,12 +872,12 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .surprise{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 .focusedStep{display:grid;gap:16px;max-width:900px}
 .focusedStep h3{margin:0}
-.raiseList{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.raiseRow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
-.raiseRow.raised{border-color:var(--ink)}
-.raiseRow .raiseName{flex:1 1 220px}
-.foldLabel{display:flex;gap:6px;align-items:center}
-.foldLabel select{min-height:44px}
-.siftCard{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
-.siftCard p{margin:0}
-.siftButtons{display:flex;flex-wrap:wrap;gap:8px}
+.focusList{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.focusRow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
+.focusRow.chosen{border-color:var(--ink)}
+.focusRow .focusName{flex:1 1 220px}
+.groupLabel{display:flex;gap:6px;align-items:center}
+.groupLabel select{min-height:44px}
+.recodeCard{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.recodeCard p{margin:0}
+.recodeButtons{display:flex;flex-wrap:wrap;gap:8px}

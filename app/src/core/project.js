@@ -364,38 +364,37 @@ export class Project {
     return on;
   }
 
-  // Focused coding (Charmaz): raise strong initial codes, fold others into
-  // them, then sift the answers with no focused code. Initial codes stay.
-  raiseCode(code) {
+  // Focused coding (Charmaz): choose the most significant or frequent
+  // initial codes as focused codes, group others under them, then code the
+  // answers that have none. Initial codes stay on the answers.
+  chooseFocusedCode(code) {
     const name = this.findCode(code) ?? code;
-    if (this.focused.raise(name)) this.history.add(`Raised “${name}” as a focused code`, METHOD);
+    if (this.focused.choose(name)) this.history.add(`Chose “${name}” as a focused code`, METHOD);
   }
 
-  lowerCode(code) {
-    const unfolded = this.focused.lower(code);
-    if (unfolded === null) return;
-    const note = unfolded.length ? `; ${unfolded.map((c) => `“${c}”`).join(', ')} no longer folded into it` : '';
-    this.history.add(`Lowered “${code}”: no longer a focused code${note}`, METHOD);
+  unchooseFocusedCode(code) {
+    const ungrouped = this.focused.unchoose(code);
+    if (ungrouped === null) return;
+    const note = ungrouped.length ? `; ${ungrouped.map((c) => `“${c}”`).join(', ')} no longer grouped under it` : '';
+    this.history.add(`“${code}” is no longer a focused code${note}`, METHOD);
   }
 
-  // into: a focused code, or '' to unfold.
-  foldCode(code, into) {
-    if (!into) {
-      const was = this.focused.unfold(code);
-      if (was) this.history.add(`Unfolded “${code}” from the focused code “${was}”`, METHOD);
+  // focused: a focused code, or '' to take the code out of its group.
+  groupUnderFocusedCode(code, focused) {
+    if (!focused) {
+      const was = this.focused.ungroup(code);
+      if (was) this.history.add(`Took the initial code “${code}” out from under the focused code “${was}”`, METHOD);
       return;
     }
-    this.focused.fold(code, into);
-    this.history.add(`Folded the initial code “${code}” into the focused code “${this.focused.foldedInto(code)}”`, METHOD);
+    this.focused.groupUnder(code, focused);
+    this.history.add(`Grouped the initial code “${code}” under the focused code “${this.focused.groupOf(code)}”`, METHOD);
   }
 
   // label: the student, for the audit trail.
-  siftNoneFits(answerId, label) {
+  noFocusedCodeFits(answerId, label) {
     this.focused.noneFits.add(answerId);
     this.history.add(`Focused coding: no focused code fits the answer from ${label}`, METHOD);
   }
-
-  siftUndoNone(answerId) { this.focused.noneFits.delete(answerId); }
 
   // A project from before methods keeps its tools; the note is shown once.
   get offerMethod() { return this.method === null && !this.methodNoteSeen; }

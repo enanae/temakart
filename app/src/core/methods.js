@@ -16,7 +16,7 @@ export const TOOLS = Object.freeze([
   { id: 'readCode', note: 'Read whole answers and code them in your own words.', name: 'Read and code', built: true },
   { id: 'similar', note: 'Similar answers shown beside the answer you read.', name: 'Similar answers while reading', built: true },
   { id: 'growTheme', note: 'The computer suggests answers for a theme; you say yes or no.', name: 'Grow a theme', built: true },
-  { id: 'focusedCoding', note: 'Raise your strongest initial codes, fold others into them, then sift the answers with only those.', name: 'Focused coding', built: true },
+  { id: 'focusedCoding', note: 'Choose the most significant or frequent initial codes as focused codes, group others under them, then code the remaining answers with only those.', name: 'Focused coding', built: true },
   { id: 'codeCards', note: 'A definition, an example and a coding rule for each code.', name: 'Codebook', built: true },
   { id: 'memos', note: 'Dated notes on codes, categories, answers and the project.', name: 'Memos', built: true },
   // Epic C5: the corpus tools. They have no step of their own unless the
