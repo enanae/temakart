@@ -23,6 +23,11 @@ export function helpButtonHtml(id) {
   return `<button type="button" class="btn small show helpBtn" id="${id}Btn" aria-expanded="false" aria-controls="${id}" data-focus="${id}Btn" hidden>Help</button>`;
 }
 
+// The title of a screen outside the steps, with its Help button beside it.
+export function titleWithHelpHtml(titleHtml, id = 'screenHelp') {
+  return `<div class="titleRow">${titleHtml}${helpButtonHtml(id)}</div>${helpPanelHtml(id)}`;
+}
+
 export function helpPanelHtml(id) {
   return `<div class="helpPanel" id="${id}" role="region" aria-label="Help" hidden></div>`;
 }
