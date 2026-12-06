@@ -236,7 +236,7 @@ export class CodingWorkspace {
     tidyToolHeading(body, this.routeNav.step);
     this.loopBar.draw(); // on the overview, under the steps
     // Round 6 (T6): one filled main button. Where the step has its own main
-    // move (Random order), Next step is drawn in outline.
+    // move (Next answer), Next step is drawn in outline.
     $('#nextStep', this.container)?.classList.toggle('second', Boolean($('#nextInOrder', body)));
     this.wireMemos($('#tabBody', this.container));
     this.projectBar.refresh();

@@ -7,6 +7,7 @@
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
+import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { groupWords } from '../../core/methods.js';
 import { memoBlockHtml } from '../memoBlock.js';
 
@@ -36,7 +37,9 @@ export function renderReviewTab(body, ws) {
   const g = groupWords(project.method);
   const themes = book.ordered();
   if (!themes.length) {
-    body.innerHTML = `<h2 class="toolHead">Reviewing ${g.many}</h2><div class="empty"><p>No ${g.many} yet. Make them first; then review each one against its coded answers.</p></div>`;
+    // Design round 24: say what the step needs and offer the step that makes it.
+    body.innerHTML = `<h2 class="toolHead">Reviewing ${g.many}</h2>${readyLineHtml(ws, `Reviewing checks each of your ${g.many} against its coded answers. You have no ${g.many} yet.`)}`;
+    wireReadyLine(body, ws);
     return;
   }
   const chosen = book.byId(ws.reviewTheme) ?? themes[0];

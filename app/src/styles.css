@@ -536,6 +536,9 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .yesNo{display:flex;gap:8px;flex-wrap:wrap}
 .empty{border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:10px;justify-items:start;max-width:640px}
 .empty p{margin:0}
+/* Design round 24: what a step needs, what you have, and the step that makes it. */
+.readyLine{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-width:760px}
+.readyLine p{margin:0;flex:1 1 280px}
 
 /* read: codes from coding first */
 .codesHere{margin:0}
@@ -1054,7 +1057,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .useCoding .field{flex:1 1 14em}
 
 /* Round 6 (T6): one filled main button per screen. Where the work has its
-   own main move (Random order in coding), Next step is drawn in outline. */
+   own main move (Next answer in coding), Next step is drawn in outline. */
 .btn.go.second{background:var(--paper);color:var(--ink);border-color:var(--ink)}
 .btn.make.on,.btn.make[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
 /* Round 6 (T4): a heading takes focus so screen readers start there; it is

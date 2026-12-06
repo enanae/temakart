@@ -10,6 +10,7 @@ import { plural } from '../plural.js';
 import { newCodesCurve, categoryRows, CHANGE, STEP_SIZES, DEFAULT_STEP } from '../../core/saturation.js';
 import { WAYS, WAY_NAMES } from '../../core/readingWays.js';
 import { groupWords } from '../../core/methods.js';
+import { readyLineHtml, wireReadyLine } from './readyLine.js';
 
 // The chart is drawn at the width of its box, so its text stays readable
 // on a phone.
@@ -174,7 +175,12 @@ function rowsSection(ws, answers) {
   const gt = isGT(ws);
   const called = ws.project.method?.called ?? 'categories';
   const title = called.charAt(0).toUpperCase() + called.slice(1);
-  if (!rows.length) return gt ? `<section class="satRows"><h2>Theoretical saturation: your ${esc(called)}</h2><p class="small">Group your codes into ${esc(called)} first; saturation is judged per ${esc(groupWords(ws.project.method).one)}.</p></section>` : '';
+  // Design round 24: with no categories yet (only the row of codes not in
+  // one), there is nothing to judge; say so, and offer the step that makes them.
+  if (!rows.some((r) => r.id)) {
+    const g = groupWords(ws.project.method);
+    return gt ? readyLineHtml(ws, `Theoretical saturation is judged per ${g.one}. You have no ${g.many} yet.`) : '';
+  }
   const open = rows.find((r) => rowKey(r) === ws.saturationRow) ?? null;
   const judged = rows.filter((r) => r.id && ws.project.saturated[r.id]).length;
   const heading = gt
@@ -278,6 +284,7 @@ export function renderSaturationTab(body, ws) {
     ${gt ? '' : rowsSection(ws, curve.answers)}
   </div>`;
   wireJudging(body, ws);
+  wireReadyLine(body, ws);
   for (const button of $$('[data-row]', body)) {
     button.onclick = () => {
       ws.saturationRow = ws.saturationRow === button.dataset.row ? null : button.dataset.row;

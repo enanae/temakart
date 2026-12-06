@@ -32,7 +32,6 @@ A codebook file for a second coder	baseline 2026-12-06
 A matrix of people by themes, with summaries	baseline 2026-12-06
 A new code, or one you have	baseline 2026-12-06
 A note on round … (optional)	baseline 2026-12-06
-A random order, the same on every visit	baseline 2026-12-06
 A spread across groups	baseline 2026-12-06
 A table of people by themes, with summaries	baseline 2026-12-06
 Abductive analysis	baseline 2026-12-06
@@ -573,6 +572,7 @@ New theme, in your own words	baseline 2026-12-06
 New …	baseline 2026-12-06
 New …, in your own words	baseline 2026-12-06
 Next J	baseline 2026-12-06
+Next answer …	plain: names the move, as "Next interview" on Familiarisation (design round 24)
 Next code	baseline 2026-12-06
 Next interview …	baseline 2026-12-06
 Next question …	baseline 2026-12-06
@@ -629,6 +629,7 @@ Open the answer	baseline 2026-12-06
 Open the code	baseline 2026-12-06
 Open the codebook	baseline 2026-12-06
 Open the project	baseline 2026-12-06
+Open …	plain: opens a route step by its name (design round 24)
 Order File order A spread across groups	baseline 2026-12-06
 Order …	baseline 2026-12-06
 Other capitalised words	baseline 2026-12-06
@@ -670,7 +671,6 @@ Quotes as a spreadsheet	baseline 2026-12-06
 Quotes as text	baseline 2026-12-06
 Quotes for the report	baseline 2026-12-06
 Quotes not under any of your … yet	baseline 2026-12-06
-Random order …	baseline 2026-12-06
 Random seed	baseline 2026-12-06
 Rank	baseline 2026-12-06
 Read	baseline 2026-12-06
@@ -855,6 +855,7 @@ The method you picked	baseline 2026-12-06
 The method’s authors leave this out: …	baseline 2026-12-06
 The most similar answers	baseline 2026-12-06
 The new code	baseline 2026-12-06
+The next answer in a random order, the same on every visit	plain: what Next answer does
 The overall meaning: what the phenomenon is in these answers	baseline 2026-12-06
 The sheet “…”	baseline 2026-12-06
 The template fits the data	baseline 2026-12-06
@@ -997,6 +998,8 @@ Wrote why the quote from … was chosen	baseline 2026-12-06
 Wrote …: “…”	baseline 2026-12-06
 Year	baseline 2026-12-06
 Yes, it belongs	baseline 2026-12-06
+You have no … yet	plain: what you have, in a ready line
+You have one …	plain: what you have, in a ready line
 You, as first coded	baseline 2026-12-06
 Your changes to the stop words	baseline 2026-12-06
 Your codes	baseline 2026-12-06
@@ -1023,7 +1026,6 @@ Zero-shot classification	baseline 2026-12-06
 all questions	baseline 2026-12-06
 log-Dice	baseline 2026-12-06
 part …	baseline 2026-12-06
-“Next in random order”	baseline 2026-12-06
 “Next most different” (maximum variation)	baseline 2026-12-06
 “Read and code”	baseline 2026-12-06
 “…” (sheet …)	baseline 2026-12-06

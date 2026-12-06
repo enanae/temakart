@@ -1,5 +1,5 @@
 // How each answer was first reached on the coding screen: by "Next most
-// different" (maximum variation), by "Next in mixed order", or another way
+// different" (maximum variation), by "Next answer" (a random order), or another way
 // (going back, a link from a list). The new-codes curve (epic E1) says
 // which reading order it was built from, because maximum variation brings
 // new codes early. Kept by answer id only; no interview text.
@@ -7,7 +7,7 @@ export const WAYS = Object.freeze({ VARIATION: 'variation', MIXED: 'mixed', OTHE
 
 export const WAY_NAMES = Object.freeze({
   [WAYS.VARIATION]: '“Next most different” (maximum variation)',
-  [WAYS.MIXED]: '“Next in random order”',
+  [WAYS.MIXED]: '“Next answer” (a random order, the same on every visit)',
   [WAYS.OTHER]: 'another way, such as from a list',
 });
 
