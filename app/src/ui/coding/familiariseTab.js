@@ -163,8 +163,14 @@ function renderByQuestion(body, ws) {
   const chosen = fam.orderIn(ws.project.help);
   const vectorOf = (id) => (ready ? ws.vectors[ws.indexById.get(id)] : null);
   const clusters = chosen === ORDERS.SIMILAR ? clustersOf(answers.get(question), vectorOf) : null;
-  const order = chosen === ORDERS.SIMILAR && !clusters ? ORDERS.FILE : chosen;
-  const ordered = clusters ? answers.get(question) : orderAnswers(answers.get(question), order, vectorOf);
+  // Round 9, problem 1: the page never re-orders itself under a reader.
+  // While the computer is still reading, clusters wait in place (the same
+  // progress line as the coding screen) instead of showing the list in
+  // file order and then turning into clusters. A question too short for
+  // clusters, or a model that failed, reads in file order.
+  const waiting = chosen === ORDERS.SIMILAR && !ready && !ws.meaningStatus.error;
+  const order = chosen === ORDERS.SIMILAR && !clusters && !waiting ? ORDERS.FILE : chosen;
+  const ordered = clusters || waiting ? answers.get(question) : orderAnswers(answers.get(question), order, vectorOf);
   // The same short answer from many students ("None") shows once, with who wrote it.
   const once = (some) => groupSameText(some.map((a, index) => ({ ...a, index })), some.map((a) => a.text));
   const list = once(ordered);
@@ -182,13 +188,13 @@ function renderByQuestion(body, ws) {
       <p class="famCount" role="status"><b>Question ${at + 1} of ${questions.length}</b> · ${plural(ordered.length, 'answer')}${list.length < ordered.length ? `, ${plural(ordered.length - list.length, 'repeat')} shown once` : ''}${order === ORDERS.SPREAD ? ' · taking turns between groups; group names hidden' : ''}</p>
       <label class="famOrder"><span class="small">Order</span>
         <select class="field small" id="famOrder" data-focus="famOrder">
-          ${opt(ORDERS.FILE, 'File order')}${opt(ORDERS.SPREAD, 'A spread across groups')}${opt(ORDERS.LENGTH, 'Shortest first')}${opt(ORDERS.SIMILAR, ready ? 'In clusters of similar answers' : 'In clusters of similar answers (when ready)', !ready)}
+          ${opt(ORDERS.FILE, 'File order')}${opt(ORDERS.SPREAD, 'A spread across groups')}${opt(ORDERS.LENGTH, 'Shortest first')}${opt(ORDERS.SIMILAR, 'In clusters of similar answers', Boolean(ws.meaningStatus.error))}
         </select></label>
     </div>
     <div class="famCols">
       <article class="box famInterview" aria-labelledby="famWho">
         <h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(name)}</h3>
-        ${clusters ? clustersHtml(ws, question, answers.get(question), clusters, once, item) : `<ol class="famAnswers">${list.map(item).join('')}</ol>`}
+        ${waiting ? waitingHtml(ws) : clusters ? clustersHtml(ws, question, answers.get(question), clusters, once, item) : `<ol class="famAnswers">${list.map(item).join('')}</ol>`}
       </article>
       <section class="box famMemo" aria-labelledby="famMemoTitle">
         <h3 id="famMemoTitle">First ideas about this question</h3>
@@ -233,6 +239,11 @@ function renderByQuestion(body, ws) {
     else if (k === 'k') { event.preventDefault(); move(at - 1); }
   };
 }
+
+// While the computer reads: where the clusters will be, its progress line,
+// and the way to read now (the Order menu above).
+const waitingHtml = (ws) => `<div class="famWaiting">${ws.meaningStatus.slot()}
+  <p class="small">The answers show here in clusters when it is done. To read them now, choose another order above.</p></div>`;
 
 // ---- clusters (design round 18) ----
 const SHOWN_FIRST = 2; // the most typical answers shown while a cluster is folded

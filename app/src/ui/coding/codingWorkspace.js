@@ -114,6 +114,8 @@ export class CodingWorkspace {
     this.compareBy = shown.slice(0, 1); // the first group, such as Faculty
     this.compareChoice = null; // { category, group } or { category, student }
     this.meaningStatus = new MeaningStatus(container);
+    // Clusters waiting in Familiarisation turn into the list in file order.
+    this.meaningStatus.onFailed = () => { if (this.container.querySelector('.famWaiting')) this.render(); };
     this.variety = null;
     this.vectors = null;
     if (corpus.hasMeaning) this.useMeaning();
@@ -152,9 +154,10 @@ export class CodingWorkspace {
 
   // Called by main.js when the model has read every paragraph.
   meaningReady() {
+    const waiting = this.tab === 'familiarise' && Boolean(this.container.querySelector('.famWaiting'));
     this.useMeaning();
     this.render();
-    this.say('Next most different is ready.');
+    this.say(waiting ? 'The answers are now shown in clusters.' : 'Next most different is ready.');
   }
 
   // The closest answers from other students, best first: [[index, similarity]].
