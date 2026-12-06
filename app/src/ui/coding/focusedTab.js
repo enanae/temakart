@@ -71,7 +71,7 @@ function recodeHtml(ws) {
       <p class="small">${esc(ws.studentName(i))} · ${initial.length ? `initial ${initial.length === 1 ? 'code' : 'codes'}: ${initial.map(esc).join(', ')}` : 'no initial codes'}</p>
       <p class="quote recodeQuote" tabindex="-1" data-focus="recodeQuote">${markedHtml(ws, ws.answers[i])}</p>
       <div class="nav recodeButtons" role="group" aria-label="Focused codes">
-        ${focused.chosen.map((code, k) => `<button class="btn small make" data-give="${esc(code)}" data-focus="give-${k}"${k < 9 ? ` aria-keyshortcuts="${k + 1}"` : ''}>${esc(code)}${k < 9 ? ` ${key(k + 1)}` : ''}</button>`).join('')}
+        ${focused.chosen.map((code, k) => `<button class="btn small make" data-apply="${esc(code)}" data-focus="apply-${k}"${k < 9 ? ` aria-keyshortcuts="${k + 1}"` : ''}>${esc(code)}${k < 9 ? ` ${key(k + 1)}` : ''}</button>`).join('')}
         <button class="btn small" id="noneFits" data-focus="noneFits" aria-keyshortcuts="N">None fits ${key('N')}</button>
         <button class="btn small go" id="recodeSkip" data-focus="recodeSkip" aria-keyshortcuts="J">Skip ${key('J')}</button>
       </div>
@@ -101,11 +101,11 @@ function wire(body, ws) {
   if (!card) return;
   const id = card.dataset.answer;
   const label = ws.studentName(ws.indexById.get(id));
-  const give = (code) => {
+  const apply = (code) => {
     project.codeAnswer(id, code);
     ws.focusNext('recodeQuote');
     ws.changed();
-    ws.say(`Gave the answer from ${label} the focused code “${code}”.`);
+    ws.say(`Applied the focused code “${code}” to the answer from ${label}.`);
   };
   const none = () => {
     project.noFocusedCodeFits(id, label);
@@ -114,14 +114,14 @@ function wire(body, ws) {
     ws.say('Marked: no focused code fits.');
   };
   const skip = () => { ws.focusedSkipped.add(id); ws.focusNext('recodeQuote'); ws.render(); };
-  for (const button of $$('[data-give]', body)) button.onclick = () => give(button.dataset.give);
+  for (const button of $$('[data-apply]', body)) button.onclick = () => apply(button.dataset.apply);
   $('#noneFits', body).onclick = none;
   $('#recodeSkip', body).onclick = skip;
   document.onkeydown = (event) => {
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     const k = event.key.toLowerCase();
     const n = Number(k);
-    if (Number.isInteger(n) && n >= 1 && n <= Math.min(9, project.focused.chosen.length)) { event.preventDefault(); give(project.focused.chosen[n - 1]); }
+    if (Number.isInteger(n) && n >= 1 && n <= Math.min(9, project.focused.chosen.length)) { event.preventDefault(); apply(project.focused.chosen[n - 1]); }
     else if (k === 'n') { event.preventDefault(); none(); }
     else if (k === 'j') { event.preventDefault(); skip(); }
   };

@@ -1,6 +1,6 @@
 # Walks every method's route in the built app, on laptop and phone sizes,
 # in Chromium and WebKit (Safari's engine), with the made-up data only.
-# See app/scripts/routes.mjs for what it checks.
+# See app/scripts/routes.mjs for what it checks. Runs the unit tests first.
 name: Route check
 
 on:
@@ -34,6 +34,10 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
       - run: npm ci
+      # Unit tests on every pull request, the terminology gate among them
+      # (test/labels.test.js): a label without a source fails here.
+      - name: Unit tests and terminology gate
+        run: npm test
       - run: npm run fetch-model
       - run: npm run build
       - run: npm install --global playwright@1.63.0

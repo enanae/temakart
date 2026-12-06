@@ -223,7 +223,7 @@ function codeSelected(thenNext) {
     }
     closeCoding({ keepFocus: true });
     document.getSelection()?.removeAllRanges();
-    workspace.say(`Code “${code}” given to ${selected.quote.words === 1 ? 'one word' : `${selected.quote.words} words`}.`);
+    workspace.say(`Applied “${code}” to ${selected.quote.words === 1 ? 'one word' : `${selected.quote.words} words`}.`);
     if (thenNext) workspace.partTools?.next();
   } catch (error) {
     coding.querySelector('#partError').textContent = error.message;
@@ -296,7 +296,7 @@ export function wireSelectionBar(ws) {
   quote.title = 'Keep these words as a quote for the report';
   const code = button('Code', 'make', () => showCoding());
   code.id = 'barCode';
-  code.title = 'Give these words a code (C)';
+  code.title = 'Code the selection (C)';
   const sentence = button('Whole sentence', 'show', widenToSentences);
   sentence.id = 'barSentence';
   sentence.title = 'Choose the whole sentence these words are in';

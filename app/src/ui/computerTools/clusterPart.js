@@ -50,7 +50,7 @@ function runTableHtml(run, words, picked) {
     <td>${words[k].length ? esc(words[k].join(', ')) : '<span class="small">no word used by two students or more</span>'}</td>
     <td>${run.check.matches[k] >= MOSTLY_SAME ? 'Mostly the same' : 'Changed'}</td></tr>`).join('');
   return `<div class="gridWrap"><table class="ctTable"><caption>Clusters, largest first. Computer suggestions: the computer does not name them.</caption>
-    <thead><tr><th scope="col">Cluster</th><th scope="col">${run.unit === 'answer' ? 'Answers' : 'Paragraphs'}</th><th scope="col">Typical words (class-based TF-IDF)</th><th scope="col">When run again</th></tr></thead>
+    <thead><tr><th scope="col">Cluster</th><th scope="col">${run.unit === 'answer' ? 'Answers' : 'Paragraphs'}</th><th scope="col">Typical words (class-based TF-IDF)</th><th scope="col">Stable on a rerun?</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
     ${makeFromPickedHtml('ctMakeCluster', 'cluster', picked)}`;
 }

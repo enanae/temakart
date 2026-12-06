@@ -246,7 +246,7 @@ function clustersHtml(ws, question, answers, clusters, once, item) {
   const items = answers.map((a) => ({ text: ws.project.deid.shown(a.text, a.personId), personId: a.personId }));
   const words = typicalWordsOf(items, clusters, { stopWords: stopWordsOf(ws.project.stopWordChanges), top: TYPICAL_SHOWN });
   const folded = clusters.filter((_, n) => !opened(ws).has(clusterKey(question, n))).length;
-  return `<p class="small famClusterNote" id="famClusterNote">${plural(clusters.length, 'cluster')} made by the computer from the embedding model, to give an overview before coding; they are not codes or themes. Most typical answers first.${folded ? ` ${folded} of ${clusters.length} folded.` : ''}
+  return `<p class="small famClusterNote" id="famClusterNote">${plural(clusters.length, 'cluster')} made by the computer from the embedding model, for an overview before coding; they are not codes or themes. Most typical answers first.${folded ? ` ${folded} of ${clusters.length} collapsed.` : ''}
     <button class="btn small show" id="famHow" data-focus="famHow">How the computer reads</button></p>
     ${clusters.map((cluster, n) => {
       const all = cluster.indexes.map((i) => answers[i]);

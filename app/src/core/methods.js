@@ -19,7 +19,7 @@ export const TOOLS = Object.freeze([
   { id: 'familiarisation', note: 'Read the data before coding, one student or one question at a time, and note first ideas, without codes.', name: 'Familiarisation', built: true },
   { id: 'readCode', note: 'Read whole answers and code them, or parts of them, in your own words.', name: 'Read and code', built: true },
   { id: 'similar', note: 'Similar answers shown beside the answer you read.', name: 'Similar answers while reading', built: true },
-  { id: 'growTheme', note: 'Answers close in meaning to the ones you gave a code, but without it yet; you say yes or no.', name: 'Theme suggestions', built: true },
+  { id: 'growTheme', note: 'Answers close in meaning to the ones you coded, but without the code yet; you say yes or no.', name: 'Theme suggestions', built: true },
   { id: 'focusedCoding', note: 'Choose the most significant or frequent initial codes as focused codes, group others under them, then code the remaining answers with only those.', name: 'Focused coding', built: true, phase: true },
   { id: 'codeCards', note: 'A definition, an example and a coding rule for each code.', name: 'Codebook', built: true },
   { id: 'memos', note: 'Dated notes on codes, categories, answers and the project, and on how they relate.', name: 'Memos', built: true },
@@ -48,7 +48,7 @@ export const TOOLS = Object.freeze([
   // tools screen, which no method opened.
   { id: 'patterns', note: 'The computer groups answers by their embeddings (clustering) or by the words they share (topic models); each group can start a code.', name: 'Clusters and topic models', built: true },
   { id: 'outliers', note: 'Answers with no close neighbour in anyone else’s answers, to read on purpose as possible surprises.', name: 'Outliers', built: true },
-  { id: 'noCodeFits', note: 'The answers you read and gave no code, one at a time: give each a new code from the data, or a codebook code if it fits on a second look.', name: 'Answers no code fits', built: true, phase: true },
+  { id: 'noCodeFits', note: 'The answers you read and did not code, one at a time: code each with a new code from the data, or with a codebook code if it fits on a second look.', name: 'Answers no code fits', built: true, phase: true },
   { id: 'compare', note: 'Codes and categories by faculty and year, shown only here.', name: 'Compare groups', built: true },
   { id: 'frameworkMatrix', note: 'A matrix of students by codes, a summary in each cell, one sheet per theme (charting).', name: 'Framework matrix', built: true, phase: true },
   { id: 'intercoder', note: 'Two coders code the same answers alone, then compare their codes (intercoder agreement).', name: 'Intercoder reliability', built: true },

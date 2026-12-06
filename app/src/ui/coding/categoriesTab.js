@@ -89,7 +89,7 @@ function looseBox(ws) {
       <p class="formError" id="categoryError" role="alert">${full ? `Six ${g.many} at most, one per highlighter colour.` : topFull ? `Six at the top level, one per highlighter colour; a new one goes under one of them.` : ''}</p>
     </form>
     <div class="moveSlot">${moveLine(ws, null)}</div>
-    <div class="codes" data-arrows role="group" aria-label="Codes in no ${g.one} yet">${loose.map((code) => codeItem(ws, code)).join('') || (ws.project.codes.names().length ? `<span class="small">None. Every code is in a ${g.one}.</span>` : `<span class="small">No codes yet. Codes you give answers while coding show up here.</span>`)}</div>
+    <div class="codes" data-arrows role="group" aria-label="Codes in no ${g.one} yet">${loose.map((code) => codeItem(ws, code)).join('') || (ws.project.codes.names().length ? `<span class="small">None. Every code is in a ${g.one}.</span>` : `<span class="small">No codes yet. Codes you apply while coding show up here.</span>`)}</div>
   </div>`;
 }
 
@@ -205,13 +205,13 @@ function defineRow(ws, category) {
 function define(ws) {
   const categories = ws.project.categories.ordered();
   const g = groupWords(ws.project.method);
-  if (!categories.length) return `<div class="empty"><p>No ${g.many} yet. Make them on the board first.</p><button class="btn" data-view="board" data-focus="view-board">Open the board</button></div>`;
+  if (!categories.length) return `<div class="empty"><p>No ${g.many} yet. Make them in Grouping first.</p><button class="btn" data-view="board" data-focus="view-board">Open Grouping</button></div>`;
   const written = categories.filter((c) => c.difference?.trim()).length;
   return `<p class="small" role="status" id="definedCount">${written} of ${plural(categories.length, g.one)} defined.</p>
     <div class="defineList">${categories.map((c) => defineRow(ws, c)).join('')}</div>`;
 }
 
-const VIEW_NAMES = { board: 'Board', map: 'Map', define: 'Names and definitions' };
+const VIEW_NAMES = { board: 'Grouping', map: 'Map', define: 'Names and definitions' };
 const viewName = (ws, v) => (v === 'map' && isPhen(ws) ? 'Outcome space' : VIEW_NAMES[v]);
 
 // Phenomenography's outcome space (design round 11, option A): the
@@ -223,7 +223,7 @@ function outcomeSpace(ws) {
   const book = ws.project.categories;
   const g = groupWords(ws.project.method);
   const levels = book.levels();
-  if (!levels.length) return `<div class="empty"><p>No ${g.many} yet. Make them on the board first.</p><button class="btn" data-view="board" data-focus="view-board">Open the board</button></div>`;
+  if (!levels.length) return `<div class="empty"><p>No ${g.many} yet. Make them in Grouping first.</p><button class="btn" data-view="board" data-focus="view-board">Open Grouping</button></div>`;
   const order = book.outcomeOrder();
   const row = (category, level) => {
     const at = order.indexOf(category);

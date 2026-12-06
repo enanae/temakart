@@ -84,7 +84,7 @@ test('the tab title names the overview, not the hidden step', async () => {
   assert.match(src, /\.atHome, \.offRoute\) \.homeTitle/);
 });
 
-test('re-entry walk: long code lists are cut down and grouped, and Carry on goes back to real work', () => {
+test('re-entry walk: long code lists are cut down and grouped, and Continue goes back to real work', () => {
   const read = fs.readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
   assert.match(read, /const CODES_BESIDE = 12;/);
   assert.match(read, /counts\.slice\(0, CODES_BESIDE\)/);

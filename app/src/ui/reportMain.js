@@ -43,7 +43,7 @@ export function wordsHtml(ws, context, quotesHtml) {
       <thead><tr><th scope="col">Group</th><th scope="col">Frequency</th><th scope="col">Students</th></tr></thead>
       <tbody>${t.groups.map((g) => `<tr><th scope="row">${esc(g.label)}</th><td>${g.uses}</td><td>${g.students} of ${g.of}</td></tr>`).join('')}</tbody></table></div>` : '';
     const meanings = t.meanings.length
-      ? `<p class="small">Codes given to the answers that use it: ${t.meanings.map((m) => `${esc(ws.project.deid.shown(m.code, null))} (${plural(m.students, 'student')})`).join(', ')}.</p>`
+      ? `<p class="small">Codes applied to the answers that use it: ${t.meanings.map((m) => `${esc(ws.project.deid.shown(m.code, null))} (${plural(m.students, 'student')})`).join(', ')}.</p>`
       : `<p class="small">No answer that uses it has a code yet. The codes say what the uses mean.</p>`;
     return `<section class="reportCat" aria-labelledby="word-${i}"><h4 id="word-${i}">${esc(t.word)}</h4>
       <p><b>${plural(t.uses, 'use')}</b> by <b>${plural(t.students, 'student')}</b>. <span class="small">Forms counted: ${[t.word, ...t.forms].map((f) => `“${esc(f)}”`).join(', ')}, and longer words that start with them.</span></p>

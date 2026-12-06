@@ -17,9 +17,9 @@ function reportHtml(ws) {
   if (!r) return '';
   const close = '<button class="btn small" id="codersClose" data-focus="codersClose">Close</button>';
   if (r.error) return `<div class="notice" role="alert"><span>${esc(r.error)}</span>${close}</div>`;
-  if (r.saved) return `<div class="notice" role="status"><span>Saved “${esc(r.saved)}” to your downloads. Give it to your partner.</span>${close}</div>`;
+  if (r.saved) return `<div class="notice" role="status"><span>Saved “${esc(r.saved)}” to your downloads. Send it to your partner.</span>${close}</div>`;
   const { fileName, answers, codes } = r.restored;
-  return `<div class="notice" role="status"><span>Brought back “${esc(fileName)}”: ${plural(answers, 'answer')} and ${plural(codes, 'code')} given. You can go on coding where you left off.</span>${close}</div>`;
+  return `<div class="notice" role="status"><span>Imported “${esc(fileName)}”: ${plural(answers, 'answer')} and ${plural(codes, 'code')} applied. You can go on coding where you left off.</span>${close}</div>`;
 }
 
 function sharePart(ws) {
@@ -31,7 +31,7 @@ function sharePart(ws) {
 function savePart(ws) {
   const seen = lookedAt(ws.project).filter((id) => ws.indexById.has(id)).length;
   return `<li class="coderPart"><h3>Code alone, then save your coding file</h3>
-    <p>Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and give it to your partner. It holds, for the ${plural(seen, 'answer')} you have looked at, the answer id, a fingerprint of the answer and your codes. It never holds interview text or memos.</p>
+    <p>Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the ${plural(seen, 'answer')} you have looked at, the answer id, a fingerprint of the answer and your codes. It never holds interview text or memos.</p>
     <label class="cardField"><span>Your name or initials, so the two files can be told apart</span>
       <input class="field" id="coderName" data-focus="coderName" value="${esc(ws.project.coders.me)}" autocomplete="off" maxlength="40"></label>
     <div class="nav"><button class="btn small make" id="saveCoding" data-focus="saveCoding"${seen ? '' : ' disabled'}>Export my coding file</button>
@@ -70,15 +70,15 @@ function alphaBlock(ws) {
   const on = ws.project.coders.alphaOn;
   const head = `<div class="alphaSwitch"><button class="toolSwitch" role="switch" aria-checked="${on}" id="alphaSwitch" data-focus="alphaSwitch" aria-describedby="alphaNote">
       <span class="track" aria-hidden="true"><span class="knob"></span></span><b>Krippendorff’s alpha</b></button>
-    <span class="small" id="alphaNote">Agreement beyond chance, on the two codings as they were before you settled anything: 1 is full agreement, 0 is what chance would give. Krippendorff suggests at least 0.800, or 0.667 for tentative conclusions. Reflexive approaches do not use it.</span></div>`;
+    <span class="small" id="alphaNote">Agreement beyond chance, on the two codings as they were before you settled anything: 1 is full agreement, 0 is what chance alone would produce. Krippendorff suggests at least 0.800, or 0.667 for tentative conclusions. Reflexive approaches do not use it.</span></div>`;
   if (!on) return head;
   const a = agreementOf(ws.project);
   const rows = a.codes.map((c) => `<tr><th scope="row">${esc(c.code)}</th><td>${c.both}</td><td>${c.onlyMine}</td><td>${c.onlyTheirs}</td><td>${alphaText(c.alpha)}</td></tr>`).join('');
   return `${head}<h3 class="unitHead" id="answerTitle">By whole answer</h3><div class="satTable alphaTable"><table aria-labelledby="answerTitle">
-    <thead><tr><th scope="col">Code</th><th scope="col">Both gave it</th><th scope="col">Only you</th><th scope="col">Only ${esc(partnerLower(ws))}</th><th scope="col">Alpha</th></tr></thead>
+    <thead><tr><th scope="col">Code</th><th scope="col">Both applied it</th><th scope="col">Only you</th><th scope="col">Only ${esc(partnerLower(ws))}</th><th scope="col">Alpha</th></tr></thead>
     <tbody>${rows}</tbody>
     <tfoot><tr><th scope="row">All codes</th><td></td><td></td><td></td><td>${alphaText(a.overall)}</td></tr></tfoot></table>
-    <p class="small">From the ${plural(a.answers, 'answer')} you both coded. An answer has a code when the whole answer or any part of it has it. All codes counts every answer and code once. Alpha cannot be computed for a code neither of you used on these answers, or one you both gave every answer.</p></div>
+    <p class="small">From the ${plural(a.answers, 'answer')} you both coded. An answer has a code when the whole answer or any part of it has it. All codes counts every answer and code once. Alpha cannot be computed for a code neither of you used on these answers, or one you both applied to every answer.</p></div>
     ${segmentTable(ws)}`;
 }
 
@@ -90,11 +90,11 @@ function chips(ws, codes, shared, cardOf, where = () => '') {
     const both = shared.some((c) => c === code);
     const definition = cardOf(code)?.definition;
     const place = where(code);
-    return `<li><span class="codeChip${both ? ' both' : ''}">${esc(code)}</span>${both || place ? ` <span class="small">${[both ? 'you both gave it' : '', place ? `here: ${place}` : ''].filter(Boolean).join('; ')}</span>` : ''}${definition ? `<span class="small def">${esc(definition)}</span>` : ''}</li>`;
+    return `<li><span class="codeChip${both ? ' both' : ''}">${esc(code)}</span>${both || place ? ` <span class="small">${[both ? 'you both applied it' : '', place ? `here: ${place}` : ''].filter(Boolean).join('; ')}</span>` : ''}${definition ? `<span class="small def">${esc(definition)}</span>` : ''}</li>`;
   }).join('')}</ul>`;
 }
 
-const DONE_WORDS = { mine: 'kept your codes', theirs: 'took their codes', new: 'gave a new code' };
+const DONE_WORDS = { mine: 'kept your codes', theirs: 'took their codes', new: 'applied a new code' };
 
 function walker(ws, rows) {
   const at = Math.min(ws.coderAt ?? 0, rows.length - 1);
@@ -147,7 +147,7 @@ function comparePart(ws) {
   const rows = ws.shownDisagreements();
   const both = Object.keys(partner.mine).filter((id) => id in partner.coding).length;
   const onlyWhere = rows.filter((r) => !r.onlyMine.length && !r.onlyTheirs.length).length;
-  const summary = `${theirName(ws)} coding file “${esc(partner.fileName)}”: you both coded ${plural(both, 'answer')}, and ${rows.length ? `coded ${plural(rows.length, 'answer')} differently${onlyWhere ? ` (in ${onlyWhere} of them you gave the same codes to different words)` : ''}` : 'agree on every one'}.`;
+  const summary = `${theirName(ws)} coding file “${esc(partner.fileName)}”: you both coded ${plural(both, 'answer')}, and ${rows.length ? `coded ${plural(rows.length, 'answer')} differently${onlyWhere ? ` (in ${onlyWhere} of them you applied the same codes to different words)` : ''}` : 'agree on every one'}.`;
   const models = otherModel(ws.project);
   const modelNote = models ? `<p class="small">Your similar answers and computer suggestions came from another embedding model than your partner’s: yours ${esc(models.mine)}, theirs ${esc(models.theirs)}. The codes compare as usual; say so in your method section if either of you used the suggestions.</p>` : '';
   return `<li class="coderPart"><h3>Compare your coding</h3>

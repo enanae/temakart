@@ -200,7 +200,7 @@ function codedSide(ws, code) {
   return `<div class="side" id="side">${compareSwitch(ws)}
       <div class="sideHead"><h2>Answers coded “${esc(code)}”</h2></div>
       <p class="why">${ids.length ? `${plural(ids.length, 'other answer')} with this code. Does the answer you are reading fit it, stretch it, or show something else?` : 'No other answer has this code yet.'}</p>
-      ${has ? `<p class="small">This answer is coded “${esc(code)}” too.</p>` : `<div class="nav"><button class="btn small make" id="addCompared" data-focus="addCompared">Add “${esc(code)}” to this answer</button></div>`}
+      ${has ? `<p class="small">This answer is coded “${esc(code)}” too.</p>` : `<div class="nav"><button class="btn small make" id="addCompared" data-focus="addCompared">Apply code “${esc(code)}”</button></div>`}
       <div class="cards" id="cards">${cards}</div>
       ${more > 0 ? `<button class="btn small" id="moreCoded" data-focus="moreCoded">Show ${Math.min(more, CODED_SHOWN)} more</button>` : ''}
     </div>`;

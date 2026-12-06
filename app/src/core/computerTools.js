@@ -113,7 +113,7 @@ export function startCodeFrom(project, name, origin) {
 
 // After the person went through the suggested answers.
 export function noteSuggestionsDecided(history, code, accepted, rejected) {
-  history.add(`Code “${code}” from a computer suggestion: gave it to ${accepted} ${accepted === 1 ? 'answer' : 'answers'}, said “not this” to ${rejected}`, COMPUTER);
+  history.add(`Code “${code}” from a computer suggestion: applied it to ${accepted} ${accepted === 1 ? 'answer' : 'answers'}, said “not this” to ${rejected}`, COMPUTER);
 }
 
 export const TOPIC_NAMES = Object.freeze({

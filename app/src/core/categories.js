@@ -196,7 +196,7 @@ export class CategoryBook {
   }
 
   checkName(name, except = null) {
-    if (!name.trim()) throw new Error('Give the category a name first.');
+    if (!name.trim()) throw new Error('Type a name for the category first.');
     if (this.categories.some((c) => c !== except && sameName(c.name, name))) throw new Error(`There is already a category called “${name.trim()}”.`);
   }
 

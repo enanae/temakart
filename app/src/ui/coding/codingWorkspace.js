@@ -270,7 +270,7 @@ export class CodingWorkspace {
   say(text) { $('#announce', this.container).textContent = text; }
 
   changed() {
-    this.workStep = this.routeNav.current; // re-entry walk: Carry on goes back to real work, not a look
+    this.workStep = this.routeNav.current; // re-entry walk: Continue goes back to real work, not a look
     this.save();
     this.render();
   }
@@ -425,14 +425,14 @@ export class CodingWorkspace {
     return { code, added: true };
   }
 
-  // Shape check (6 Dec 2026): gives a similar answer (index j) the code,
+  // Shape check (6 Dec 2026): applies the code to a similar answer (index j),
   // from the similar answers beside the answer being read. The audit trail
   // says so, and focus stays on the button.
-  giveCode(j, code, focus, foundAs = 'a similar answer') {
+  applyCode(j, code, focus, foundAs = 'a similar answer') {
     if (!code) return;
     const added = this.project.codeAnswer(this.answers[j].id, code);
     if (added === null) return;
-    this.project.history.add(`Gave “${added}” to ${foundAs} (${this.studentName(j).toLowerCase()})`);
+    this.project.history.add(`Applied “${added}” to ${foundAs} (${this.studentName(j).toLowerCase()})`);
     this.focusNext(focus);
     this.changed();
   }

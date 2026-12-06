@@ -87,7 +87,7 @@ function queueHtml(ws) {
       <p class="small">${esc(ws.studentName(i))} · ${had.length ? `codes now: ${had.map(esc).join(', ')}` : 'no codes yet'}</p>
       <p class="quote recodeQuote" tabindex="-1" data-focus="selectiveQuote">${markedHtml(ws, ws.answers[i])}</p>
       <div class="nav recodeButtons" role="group" aria-label="Codes for the core">
-        ${codes.map((code, k) => `<button class="btn small make" data-give="${esc(code)}" data-focus="give-${k}"${k < 9 ? ` aria-keyshortcuts="${k + 1}"` : ''}>${esc(code)}${k < 9 ? ` ${key(k + 1)}` : ''}</button>`).join('')}
+        ${codes.map((code, k) => `<button class="btn small make" data-apply="${esc(code)}" data-focus="apply-${k}"${k < 9 ? ` aria-keyshortcuts="${k + 1}"` : ''}>${esc(code)}${k < 9 ? ` ${key(k + 1)}` : ''}</button>`).join('')}
         <button class="btn small" id="notCore" data-focus="notCore" aria-keyshortcuts="N">Not about the core ${key('N')}</button>
         <button class="btn small go" id="selectiveSkip" data-focus="selectiveSkip" aria-keyshortcuts="J">Skip ${key('J')}</button>
       </div>
@@ -116,7 +116,7 @@ function wire(body, ws) {
   const id = card.dataset.answer;
   const label = ws.studentName(ws.indexById.get(id));
   const codes = codesFor(project);
-  const give = (code) => {
+  const apply = (code) => {
     project.codeAnswer(id, code);
     ws.focusNext('selectiveQuote');
     ws.changed();
@@ -129,14 +129,14 @@ function wire(body, ws) {
     ws.say('Marked: not about the core category.');
   };
   const skip = () => { ws.selectiveSkipped.add(id); ws.focusNext('selectiveQuote'); ws.render(); };
-  for (const button of $$('[data-give]', body)) button.onclick = () => give(button.dataset.give);
+  for (const button of $$('[data-apply]', body)) button.onclick = () => apply(button.dataset.apply);
   $('#notCore', body).onclick = off;
   $('#selectiveSkip', body).onclick = skip;
   document.onkeydown = (event) => {
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     const k = event.key.toLowerCase();
     const n = Number(k);
-    if (Number.isInteger(n) && n >= 1 && n <= Math.min(9, codes.length)) { event.preventDefault(); give(codes[n - 1]); }
+    if (Number.isInteger(n) && n >= 1 && n <= Math.min(9, codes.length)) { event.preventDefault(); apply(codes[n - 1]); }
     else if (k === 'n') { event.preventDefault(); off(); }
     else if (k === 'j') { event.preventDefault(); skip(); }
   };

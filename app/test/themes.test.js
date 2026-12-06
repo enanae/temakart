@@ -56,7 +56,7 @@ test('a theme name can only be used once, whatever the case', () => {
   const book = new ThemeBook();
   book.create('Workload');
   assert.throws(() => book.create(' workload '), /already a theme called/);
-  assert.throws(() => book.create('   '), /name first/);
+  assert.throws(() => book.create('   '), /a name for the (code|theme) first/);
   assert.equal(book.themes.length, 1);
 });
 
