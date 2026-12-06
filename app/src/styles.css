@@ -1123,6 +1123,8 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .groupTable td{text-align:center;font-variant-numeric:tabular-nums}
 .groupTable th small{display:block;color:var(--soft);font-weight:400}
 /* Design round 18: a question's answers in clusters while reading */
+.famWaiting{padding:12px 0;min-height:40vh}
+.famWaiting .meaningStatus{font-size:1rem;margin:0 0 6px}
 .famClusterNote{margin:8px 0 4px}
 .famCluster{border-top:2px solid var(--line);padding:10px 0 12px}
 .famCluster h4{margin:0 0 2px}

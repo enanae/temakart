@@ -17,6 +17,7 @@ export class MeaningStatus {
     this.container = container;
     this.text = 'Getting the embedding model ready on this computer…';
     this.baseline = null; // { at, share } of the first progress this object saw
+    this.error = null; // set when the similar answers could not be found
   }
 
   // Markup for a slot that this object keeps up to date.
@@ -49,5 +50,9 @@ export class MeaningStatus {
 
   neighbours() {}
 
-  failed(error) { this.show(`Similar answers could not be found: ${error.message}. Nothing was sent anywhere. Your themes are saved; try reloading the page.`); }
+  failed(error) {
+    this.error = error;
+    this.show(`Similar answers could not be found: ${error.message}. Nothing was sent anywhere. Your themes are saved; try reloading the page.`);
+    this.onFailed?.();
+  }
 }
