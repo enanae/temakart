@@ -936,3 +936,7 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .reportSub{margin-left:calc(var(--depth) * 20px);border-left:3px solid var(--line);padding-left:12px}
 .groupLabel>span{white-space:nowrap}
 .cat .groupLabel{flex-wrap:wrap}
+/* Reviewing themes (design round 5) */
+.reviewList{margin:0;padding-left:20px;display:grid;gap:12px}
+.reviewItem p{margin:0 0 4px}
+.reviewPick{align-items:center}

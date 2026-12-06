@@ -28,6 +28,8 @@ export const TOOLS = Object.freeze([
   { id: 'categories', note: 'Group codes into categories.', name: 'Group codes into categories', built: true },
   { id: 'separates', note: 'Write how each category differs from the others.', name: 'What separates them (critical aspects)', built: true },
   { id: 'defineCategories', note: 'Name each category and write what it is about and where it ends.', name: 'Defining and naming', built: true },
+  { id: 'preliminaryCoding', note: 'Code the first few interviews openly, in your own words, before you write the framework or template.', name: 'Preliminary coding', built: true },
+  { id: 'reviewThemes', note: 'One theme at a time: read every answer coded with it and keep, take off or move each code; then see the answers you read that are in no theme.', name: 'Reviewing themes', built: true },
   { id: 'selectiveCoding', note: 'Choose the core category, tick the codes that relate to it, then code the remaining answers only for those (Glaser 1978).', name: 'Selective coding', built: true },
   { id: 'relate', note: 'Compare two categories or codes side by side and write how they relate (theoretical or axial coding).', name: 'Relate categories and codes', built: true },
   { id: 'outcomeSpace', note: 'A map of how the categories relate, with what separates each pair.', name: 'Outcome space', built: true },
@@ -113,9 +115,9 @@ export const METHODS = Object.freeze([
     help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'themes', profile: 'taReflexive',
     kinds: [
       { id: 'reflexive', name: 'Reflexive (Braun and Clarke)', profile: 'taReflexive', note: 'Themes are built by the researcher, not found. The six phases can be revisited in any order (Braun and Clarke 2006, 2021).',
-        steps: [['Familiarisation', 'familiarisation'], ['Coding', 'readCode'], ['Generating initial themes', 'categories'], ['Defining and naming themes', 'defineCategories'], ['Writing up', 'report']] },
+        steps: [['Familiarisation', 'familiarisation'], ['Coding', 'readCode'], ['Generating initial themes', 'categories'], ['Reviewing themes', 'reviewThemes'], ['Defining and naming themes', 'defineCategories'], ['Writing up', 'report']] },
       { id: 'codebook', name: 'Codebook (template analysis)', profile: 'taCodebook', help: HELPS.WHILE, note: 'A structured codebook guides the coding and is revised as you go (King; Braun and Clarke call this codebook thematic analysis).',
-        steps: [['Familiarisation', 'familiarisation'], ['First template of codes', 'codeCards'], ['Coding and revising the template', 'readCode'], ['Themes', 'categories'], ['Themes and report', 'report']] },
+        steps: [['Familiarisation', 'familiarisation'], ['Preliminary coding', 'preliminaryCoding'], ['First template of codes', 'codeCards'], ['Coding and revising the template', 'readCode'], ['Themes', 'categories'], ['Themes and report', 'report']] },
       { id: 'reliability', name: 'Coding reliability', profile: 'taReliability', help: HELPS.WHILE, note: 'Codes are defined in advance and two coders check agreement (Boyatzis 1998; Guest and colleagues 2012).',
         steps: [['Codebook with definitions', 'codeCards'], ['Two coders code a sample', 'intercoder'], ['Code the rest', 'readCode'], ['Themes and counts', 'categories'], ['Report', 'report']] },
     ],
@@ -179,7 +181,7 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'themes', profile: 'hyb',
     kinds: [
       { id: 'fereday', name: 'Fereday and Muir-Cochrane', note: 'A template of codes from theory, combined with data-driven codes (Fereday and Muir-Cochrane 2006).',
-        steps: [['Codebook from theory', 'codeCards'], ['Code, adding data-driven codes', 'readCode'], ['Connect codes', 'relate'], ['Themes', 'categories'], ['Check against the data', 'negativeCases'], ['Report', 'report']] },
+        steps: [['Codebook from theory', 'codeCards'], ['Summarising the data', 'familiarisation'], ['Code, adding data-driven codes', 'readCode'], ['Connect codes', 'relate'], ['Themes', 'categories'], ['Check against the data', 'negativeCases'], ['Report', 'report']] },
     ],
   },
   {
@@ -188,7 +190,7 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.ANSWER, called: 'themes', profile: 'fw',
     kinds: [
       { id: 'gale', name: 'Gale and colleagues', note: 'Seven stages, from transcription to interpretation (Gale and colleagues 2013).',
-        steps: [['Familiarisation', 'familiarisation'], ['Working analytical framework', 'codeCards'], ['Indexing', 'readCode'], ['Charting into the matrix', 'frameworkMatrix'], ['Interpreting', 'categories'], ['Report', 'report']] },
+        steps: [['Familiarisation', 'familiarisation'], ['Coding', 'preliminaryCoding'], ['Working analytical framework', 'codeCards'], ['Indexing', 'readCode'], ['Charting into the matrix', 'frameworkMatrix'], ['Interpreting', 'categories'], ['Report', 'report']] },
     ],
   },
   {
@@ -228,7 +230,7 @@ const LOOPS = {
   'qca/graneheim': free('Graneheim and Lundman (2004): move back and forth between the whole and its parts.'),
   'qca/mayringInductive': defined(1, 3, 'Revise the categories after 10 to 50 percent of the answers, then work through all of them again.', 'The categories are revised', EVIDENCE.CHANGES, 'Mayring (2014)'),
   'ta/reflexive': free('Braun and Clarke (2006, 2021): the phases are recursive, not linear; moving back and forth is expected.'),
-  'ta/codebook': defined(1, 2, 'Apply the template, revise it, and apply it again until it covers the data.', 'The template fits the data', EVIDENCE.COVERAGE, 'King (2012)'),
+  'ta/codebook': defined(2, 3, 'Apply the template, revise it, and apply it again until it covers the data.', 'The template fits the data', EVIDENCE.COVERAGE, 'King (2012)'),
   'ta/reliability': defined(0, 1, 'Code a sample, check agreement and revise the codebook until the coders agree.', 'The coders agree', EVIDENCE.AGREEMENT, 'Boyatzis (1998); Guest and colleagues (2012)'),
   'gt/constructivist': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Charmaz (2014)', SATURATION),
   'gt/straussian': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Strauss and Corbin (1990)', SATURATION),
@@ -240,8 +242,8 @@ const LOOPS = {
   'phen/akerlind': defined(3, 5, 'Draft the categories and the outcome space, and test them against every answer until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Åkerlind (2005)'),
   'dca/mayringDeductive': defined(0, 1, 'Trial-code, then revise the coding agenda before the main run.', 'The coding agenda is revised', EVIDENCE.CHANGES, 'Mayring (2014)'),
   'quant/krippendorff': defined(0, 1, 'Pilot-code and test reliability, revising the codebook, until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
-  'hyb/fereday': defined(0, 1, 'Test the code manual on a sample before applying it to all answers.', 'The code manual works', EVIDENCE.COVERAGE, 'Fereday and Muir-Cochrane (2006)'),
-  'fw/gale': defined(1, 2, 'Refine the working framework over rounds of coding before applying it to all answers.', 'The framework is stable', EVIDENCE.CHANGES, 'Gale and colleagues (2013)'),
+  'hyb/fereday': defined(0, 2, 'Test the code manual on a sample before applying it to all answers.', 'The code manual works', EVIDENCE.COVERAGE, 'Fereday and Muir-Cochrane (2006)'),
+  'fw/gale': defined(1, 3, 'Refine the working framework over rounds of coding before applying it to all answers.', 'The framework is stable', EVIDENCE.CHANGES, 'Gale and colleagues (2013)'),
   'abd/timmermans': free('Timmermans and Tavory (2012): move freely between surprising observations and theories.'),
 };
 const NO_LOOP = Object.freeze({ type: LOOP.NONE });

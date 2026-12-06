@@ -72,6 +72,14 @@ const ROUTES_BEFORE_VERSION_4 = {
 // Before version 5: no Selective coding tool; its place opened the board.
 const withoutSelective = (now) => (now.includes('selectiveCoding') ? now.filter((tool) => tool !== 'selectiveCoding') : null);
 const ROUTES_BEFORE_VERSION_5 = { 'gt/classic': withoutSelective };
+// Before version 6: the route without the step added for a missing phase.
+const without = (tool) => (now) => (now.includes(tool) ? now.filter((t) => t !== tool) : null);
+const ROUTES_BEFORE_VERSION_6 = {
+  'ta/reflexive': without('reviewThemes'),
+  'ta/codebook': without('preliminaryCoding'),
+  'fw/gale': without('preliminaryCoding'),
+  'hyb/fereday': without('familiarisation'),
+};
 const ROUTES_BEFORE_VERSION_3 = { 'gt/straussian': withCodebook, 'gt/classic': withCodebook, 'gt/constructivist': categoriesFirst };
 
 // Whether the person changed the route: tools switched on or off, or
@@ -104,7 +112,7 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
-  for (const [version, table] of [[5, ROUTES_BEFORE_VERSION_5], [4, ROUTES_BEFORE_VERSION_4], [3, ROUTES_BEFORE_VERSION_3]]) {
+  for (const [version, table] of [[6, ROUTES_BEFORE_VERSION_6], [5, ROUTES_BEFORE_VERSION_5], [4, ROUTES_BEFORE_VERSION_4], [3, ROUTES_BEFORE_VERSION_3]]) {
     const before = table[key]?.(later);
     if (!before) continue;
     if (!(routesVersion >= version)) worked.unshift(before);

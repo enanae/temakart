@@ -246,7 +246,9 @@ test('a step that opens the same screen as an earlier step names it', () => {
 // Round 5, S2 and S3: a step has a screen of its own, unless the method's
 // own loop goes back to an earlier step (Mayring revises the categories).
 test('no two steps of a method open the same screen, except a revision the method names', () => {
-  const revisions = ['qca/mayringInductive', 'qca/graneheim'];
+  // Graneheim's themes are the board's level above; Gale's Indexing and
+  // King's template coding reopen the coding screen of the preliminary step.
+  const revisions = ['qca/mayringInductive', 'qca/graneheim', 'fw/gale', 'ta/codebook'];
   for (const method of METHODS) {
     for (const kind of method.kinds) {
       const shared = routeOf(withMethod(method.id, kind.id)).filter((s) => s.sameAs).map((s) => s.label);

@@ -84,3 +84,17 @@ test('theoretical saturation is marked with a memo saying why, and can be taken 
   assert.equal(project.saturated[category.id], undefined);
   assert.equal(new Project(JSON.parse(JSON.stringify(project.toJSON()))).memos.size, 1);
 });
+
+test('reviewing themes keeps, takes off or moves a code on one answer', () => {
+  const project = new Project();
+  const theme = project.categories.create('Working together');
+  theme.codes.push('samarbeid');
+  for (const id of ['a1', 'a2', 'a3']) project.codeAnswer(id, 'samarbeid');
+  project.reviewFits(theme, 'a1', 'student 1');
+  project.reviewTakeOff(theme, 'a2', 'samarbeid', 'student 2');
+  project.reviewMove(theme, 'a3', 'samarbeid', 'tid', 'student 3');
+  assert.deepEqual(project.review[theme.id], ['a1']);
+  assert.deepEqual(project.codes.codesOf('a2'), []);
+  assert.deepEqual(project.codes.codesOf('a3'), ['tid']);
+  assert.deepEqual(new Project(JSON.parse(JSON.stringify(project.toJSON()))).review, { [theme.id]: ['a1'] });
+});
