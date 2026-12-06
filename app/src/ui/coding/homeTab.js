@@ -7,7 +7,8 @@
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { memoBlockHtml, memoWhen } from '../memoBlock.js';
-import { lastSession, dataGrid, codebookCounts } from '../../core/overview.js';
+import { lastSession, dataGrid, codebookCounts, medianInterviewWords } from '../../core/overview.js';
+import { MODES } from '../../core/familiarisation.js';
 
 const MEMOS_SHOWN = 3;
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
@@ -89,7 +90,7 @@ function gridHtml(ws) {
     </table></div>
     <ul class="homeQuestions">${questions}</ul>
     ${chosen === null ? '' : '<div class="nav"><button class="btn small" id="homeAllQuestions" data-focus="homeAllQuestions">Code all questions</button></div>'}
-    <div class="nav"><button class="btn small show" id="homeInterview" data-focus="homeInterview">Read one whole interview</button></div>
+    <div class="nav"><button class="btn small show" id="homeInterview" data-focus="homeInterview">${ws.project.familiarisation.modeFor(medianInterviewWords(ws.answers)) === MODES.QUESTION ? 'Read every answer to one question' : 'Read one whole interview'}</button></div>
   </section>`;
 }
 

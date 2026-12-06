@@ -96,3 +96,26 @@ test('re-entry walk: long code lists are cut down and grouped, and Carry on goes
   const home = fs.readFileSync(new URL('../src/ui/coding/homeTab.js', import.meta.url), 'utf8');
   assert.match(home, /ws\.routeNav\.open\(ws\.workStep \?\? ws\.routeNav\.current, ws\)/);
 });
+
+test('short answers: familiarisation reads by question when whole interviews are short, in a chosen order', async () => {
+  const { Familiarisation, MODES, ORDERS, orderAnswers, SHORT_INTERVIEW } = await import('../src/core/familiarisation.js');
+  const { medianInterviewWords } = await import('../src/core/overview.js');
+  const short = [];
+  for (let p = 0; p < 5; p++) for (const q of ['adv', 'dis']) short.push({ id: `${p}${q}`, personId: `p${p}`, question: q, text: 'kort svar her' });
+  assert.equal(medianInterviewWords(short), 6);
+  const fam = new Familiarisation();
+  assert.equal(fam.modeFor(6), MODES.QUESTION);
+  assert.equal(fam.modeFor(SHORT_INTERVIEW + 50), MODES.INTERVIEW);
+  fam.mode = MODES.INTERVIEW;
+  assert.equal(fam.modeFor(6), MODES.INTERVIEW, 'the person’s choice wins');
+  fam.openQuestion('dis');
+  const again = new Familiarisation(JSON.parse(JSON.stringify(fam)));
+  assert.equal(again.question, 'dis');
+  assert.ok(again.questionsRead.has('dis'));
+  const answers = [{ id: 'a', text: 'one two three', group: 'HF' }, { id: 'b', text: 'one', group: 'HF' }, { id: 'c', text: 'one two', group: 'SV' }];
+  assert.deepEqual(orderAnswers(answers, ORDERS.LENGTH).map((a) => a.id), ['b', 'c', 'a']);
+  assert.deepEqual(orderAnswers(answers, ORDERS.SPREAD).map((a) => a.id), ['a', 'c', 'b']);
+  const v = { a: [1, 0], b: [0, 1], c: [0.9, 0.1] };
+  assert.deepEqual(orderAnswers(answers, ORDERS.SIMILAR, (id) => v[id]).map((a) => a.id), ['a', 'c', 'b']);
+  assert.deepEqual(orderAnswers(answers, ORDERS.SIMILAR, () => null).map((a) => a.id), ['a', 'b', 'c'], 'file order before the similar answers are ready');
+});

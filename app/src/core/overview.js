@@ -33,6 +33,18 @@ export const wordCount = (text) => (String(text).match(/[\p{L}\p{N}]+/gu) ?? [])
 
 const median = (sorted) => sorted[Math.floor(sorted.length / 2)] ?? 0;
 
+// The median length of a student's whole interview in words (all their
+// answers together), kept per list of answers.
+const medians = new WeakMap();
+export function medianInterviewWords(answers) {
+  if (!medians.has(answers)) {
+    const byPerson = new Map();
+    for (const a of answers) byPerson.set(a.personId, (byPerson.get(a.personId) ?? 0) + wordCount(a.text));
+    medians.set(answers, median([...byPerson.values()].sort((x, y) => x - y)));
+  }
+  return medians.get(answers);
+}
+
 // The data as one table: questions as columns, bands of students (in
 // their blind numbers' order) as rows. Each cell counts answers, read and
 // coded, with no interview text, so the table is safe on a shared screen
