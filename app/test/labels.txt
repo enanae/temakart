@@ -149,7 +149,7 @@ Check how we read your table	baseline 2026-12-06
 Check the columns	baseline 2026-12-06
 Checks and comparisons	plain: groups intercoder reliability, saturation curve and Compare groups
 Choose a code…	baseline 2026-12-06
-Choose a file or drop it here A spreadsheet (Excel, OpenDocument or CSV), or interview transcripts: several Word or text files at once, or a REFI-QDA project (.qdpx) from NVivo, ATLAS.ti or MAXQDA, with its codes. Add a spreadsheet of variables with one row per transcript, if you have one. Files are read on this computer and never uploaded.	baseline 2026-12-06
+Choose a file or drop it here Spreadsheet, Word or text transcripts, or .qdpx. Files are read on this computer and never uploaded.	plain: the same words, shortened (design round 23)
 Choose a method	baseline 2026-12-06
 Choose a student	baseline 2026-12-06
 Choose an example	baseline 2026-12-06
@@ -241,7 +241,7 @@ Coding reliability	baseline 2026-12-06
 Coding rule	baseline 2026-12-06
 Coding rule …	baseline 2026-12-06
 Coding rule:	baseline 2026-12-06
-Column names The row that names the columns. Rows above it are skipped. …	baseline 2026-12-06
+Column names Rows above it are skipped …	plain: the same words, shortened (design round 23)
 Column …	baseline 2026-12-06
 Compare by	baseline 2026-12-06
 Compare groups	baseline 2026-12-06
@@ -397,6 +397,7 @@ Grouped under	baseline 2026-12-06
 Grouping	field: Elo and Kyngäs 2008 (open coding, grouping, categorisation, abstraction)
 Grouping and abstraction	baseline 2026-12-06
 Groups of codes are called	baseline 2026-12-06
+Help	software: NVivo, ATLAS.ti, MAXQDA (their Help menu); design round 23: one Help button per screen
 Hid similar answers again	baseline 2026-12-06
 Hidden	baseline 2026-12-06
 Hidden while you code blind	baseline 2026-12-06
@@ -417,7 +418,6 @@ How the categories relate	baseline 2026-12-06
 How the computer reads	baseline 2026-12-06
 How the computer reads your answers	baseline 2026-12-06
 How the computer reads your answers Each answer becomes a list of numbers; answers whose numbers point the same way count as similar. What that catches and what it misses.	baseline 2026-12-06
-How the words are found	baseline 2026-12-06
 Hsieh and Shannon	baseline 2026-12-06
 Hybrid inductive and deductive	baseline 2026-12-06
 Id in the file	baseline 2026-12-06
@@ -600,7 +600,6 @@ Not identifying	baseline 2026-12-06
 Not identifying N	baseline 2026-12-06
 Not in a category	baseline 2026-12-06
 Not now	baseline 2026-12-06
-Not offered	baseline 2026-12-06
 Not read yet	baseline 2026-12-06
 Not this	baseline 2026-12-06
 Not under any of the … yet	baseline 2026-12-06
@@ -763,7 +762,7 @@ Show all … (… more)	baseline 2026-12-06
 Show all … codes	baseline 2026-12-06
 Show as a map	baseline 2026-12-06
 Show as a table	baseline 2026-12-06
-Show beside each answer Background columns, for comparing groups later. Tick the ones you want to see while you read.	baseline 2026-12-06
+Show beside each answer Background columns, also for comparing groups	plain: the same words, shortened (design round 23)
 Show every use	baseline 2026-12-06
 Show for this answer	baseline 2026-12-06
 Show from now on	baseline 2026-12-06
@@ -930,8 +929,6 @@ What are you thinking? The memo is kept with today's date.	baseline 2026-12-06
 What changed in “…”	baseline 2026-12-06
 What do you want to end with?	baseline 2026-12-06
 What does this code mean? When does an answer get it?	baseline 2026-12-06
-What each tool does	plain: heading of the reference text about the tools
-What is kept, and what is not	baseline 2026-12-06
 What it holds	baseline 2026-12-06
 What it never holds	baseline 2026-12-06
 What it predicts in this data	baseline 2026-12-06
