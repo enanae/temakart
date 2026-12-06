@@ -405,7 +405,16 @@ export class Project {
   setFamiliarisationOrder(order) {
     if (order === this.familiarisation.order) return;
     this.familiarisation.order = order;
-    this.history.add(order === ORDERS.SPREAD ? 'Familiarisation: read the interviews in a spread across groups, group names hidden' : 'Familiarisation: read the interviews in file order', METHOD);
+    const how = { [ORDERS.SPREAD]: 'in a spread across groups, group names hidden', [ORDERS.LENGTH]: 'shortest first', [ORDERS.SIMILAR]: 'with similar answers next to each other', [ORDERS.FILE]: 'in file order' }[order];
+    this.history.add(`Familiarisation: read ${this.familiarisation.mode === 'question' ? 'the answers' : 'the interviews'} ${how}`, METHOD);
+  }
+
+  // Familiarisation: read one interview at a time, or every answer to one
+  // question at a time (short answers).
+  setFamiliarisationMode(mode) {
+    if (mode === this.familiarisation.mode) return;
+    this.familiarisation.mode = mode;
+    this.history.add(mode === 'question' ? 'Familiarisation: read every answer to one question at a time' : 'Familiarisation: read one whole interview at a time', METHOD);
   }
 
   // label: the student, for the audit trail.
