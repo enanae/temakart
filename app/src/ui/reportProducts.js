@@ -51,7 +51,7 @@ function memosHtml(ws) {
   const memos = sorted ? relations.sortedMemos(ws.project.memos.memos) : ws.project.memos.memos;
   const items = memos.map((m) => `<li><p class="small">${day(m.at)} · on ${memoAbout(ws, m)}</p><p>${esc(ws.project.deid.shown(m.text, null))}</p></li>`).join('');
   return `<section class="reportCat" aria-labelledby="extraMemos"><h4 id="extraMemos">${sorted ? 'Memos in sorted order' : 'Memos by date'}</h4>
-    <p class="small">${plural(memos.length, 'memo')}, ${sorted ? 'in the order you sorted them (theoretical sorting)' : 'oldest first, so the dates show how the thinking moved'}.</p>
+    <p class="small">${plural(memos.length, 'memo')}, ${sorted ? 'in the order you sorted them (theoretical sorting)' : 'oldest first'}.</p>${sorted ? '' : '<p data-help="Memos">Oldest first, so the dates show how the thinking moved.</p>'}
     ${items ? `<ol class="reportList memoTrail">${items}</ol>` : ''}</section>`;
 }
 
@@ -145,7 +145,7 @@ function relationsHtml(ws) {
   const core = relations.core ? `<p><b>Core category:</b> ${name(relations.core)}</p>` : '';
   const items = relations.relations.map((r) => `<li>${name(r.from)} <b>${esc(r.words)}</b> ${name(r.to)}</li>`).join('');
   return `<section class="reportCat" aria-labelledby="extraRelations"><h4 id="extraRelations">How the categories relate</h4>
-    ${core}${items ? `<ul class="reportList">${items}</ul>` : '<p class="small">No relations written yet. Add them in the step that compares two categories or codes and relates them.</p>'}</section>`;
+    ${core}${items ? `<ul class="reportList">${items}</ul>` : '<p class="small">No relations written yet.</p><p data-help="Relations">Relations are written in the step that compares two categories or codes and relates them.</p>'}</section>`;
 }
 
 const PARTS = { relations: relationsHtml, separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml };

@@ -88,6 +88,8 @@ async function stepState(page) {
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
         const el = n.parentElement;
         if (!el || el.closest(`${CONTROL},${DATA},.srOnly,[hidden],[aria-hidden=true]`)) continue;
+        // Chromium gives text in a closed fold a box; it is not on screen.
+        if (el.closest('details:not([open]) > :not(summary)') || el.checkVisibility?.() === false) continue;
         const range = document.createRange();
         range.selectNodeContents(n);
         const box = [...range.getClientRects()].find((r) => r.width > 0 && r.height > 0);

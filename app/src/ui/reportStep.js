@@ -103,7 +103,7 @@ function draftHtml(ws) {
   const edited = ws.project.report.draft;
   const covered = coreqCovered(sentences);
   return `<summary><h3 id="draftTitle">Methods section draft</h3></summary>
-    <p class="small" id="draftHelp">Written from your project and its audit trail; your edits are kept.</p>
+    <p class="small" id="draftHelp">Written from your audit trail; your edits are kept.</p>
     <label class="srOnly" for="draftText">Methods section draft</label>
     <textarea id="draftText" class="field draftText" data-focus="draftText" aria-describedby="draftHelp">${esc(edited ?? draftText(sentences))}</textarea>
     <p data-help="Methods section draft">Covers these COREQ items (Tong and colleagues 2007): ${covered.map((c) => `${c.n} ${esc(c.name.toLowerCase())}`).join('; ')}.</p>

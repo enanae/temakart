@@ -63,6 +63,7 @@ const EXPORTS = [
   {
     id: 'quotesText',
     label: 'Quotes as text',
+    short: 'Each category with its quotes. Opens in Word.',
     about: 'Each category or theme with its quotes, student and group. Opens in Word.',
     make(ws, context) {
       const rows = quoteRows(ws.project, context);
@@ -73,6 +74,7 @@ const EXPORTS = [
   {
     id: 'quotesSheet',
     label: 'Quotes as a spreadsheet',
+    short: 'For sorting and filtering in Excel.',
     about: 'One row per quote, for sorting and filtering in Excel.',
     make(ws, context) {
       const rows = quoteRows(ws.project, context);
