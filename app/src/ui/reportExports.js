@@ -114,7 +114,7 @@ const EXPORTS = [
   {
     id: 'qdpx',
     label: 'Project for NVivo, ATLAS.ti or MAXQDA (REFI-QDA)',
-    about: 'The whole project in the exchange format these programs import: each student as one document and one case with their groups, your codes and coded segments under their categories, memos and the audit trail. It holds the answers, with placeholders, so keep it as safe as the interview file.',
+    about: 'The whole project in the exchange format these programs import: each student as one document and one case with their groups, your codes and coded segments under their categories, memos and the audit trail. It holds the answers, with placeholders, so keep it as safe as the data file.',
     button: 'Save (.qdpx)',
     make(ws, context) {
       const made = projectQdpx(ws.project, { ...context, origin: origin(context) });

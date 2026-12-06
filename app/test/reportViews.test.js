@@ -64,7 +64,8 @@ test('charting a summary fills the cell, and the trail never holds the summary',
   assert.equal(p.chartSummary('s1', 'shared language', '  had to agree on terms ', 'student 1'), true);
   assert.equal(p.chartSummary('s1', 'shared language', 'had to agree on terms', 'student 1'), false);
   assert.equal(p.matrix.summary('s1', 'Shared Language'), 'had to agree on terms');
-  assert.deepEqual(chartedOf(p, answers, 'shared language'), { charted: 1, of: 2 });
+  // s2's answer has 6 words, so their own words stand as the summary.
+  assert.deepEqual(chartedOf(p, answers, 'shared language'), { charted: 2, of: 2 });
   const last = p.history.entries.at(-1);
   assert.equal(last.about, 'matrix');
   assert.doesNotMatch(last.text, /agree/);
@@ -102,7 +103,7 @@ test('the matrix tables: an empty cell is not indexed, a coded cell without summ
   const [sheet, loose] = matrixTables(p, context, (text) => p.deid.shown(text, null));
   assert.deepEqual(sheet.rows.map((r) => r.personId), ['s1', 's2']);
   assert.deepEqual(sheet.rows[0].cells, ['[person 1] helped with terms', CELL.NOT_CHARTED]);
-  assert.deepEqual(sheet.rows[1].cells, [CELL.NOT_CHARTED, CELL.NOT_INDEXED]);
+  assert.deepEqual(sheet.rows[1].cells, ['“Tverrfaglig arbeid ga meg nye venner.”', CELL.NOT_INDEXED], 'a short answer stands as its own summary');
   assert.deepEqual(sheet.rows[1].groups, ['MN']);
   assert.equal(loose.name, 'Codes in no theme yet');
   const book = matrixWorkbook(p, context);

@@ -40,7 +40,7 @@ export function renderStartScreen(container, { onFile, models, onChooseModel }, 
       <p class="small" id="removed" role="status">${removed ? `Removed ${removed} from this browser.` : ''}</p>
       ${carryOnHtml(saved, confirming)}${error}
       <h2 class="startNew">Start something new</h2>${lede}`
-    : `<h1 tabindex="-1">Code your interviews, with similar answers beside each one</h1>${lede}
+    : `<h1 tabindex="-1">Code interview and survey answers, with similar answers beside each one</h1>${lede}
       <p class="small" id="removed" role="status">${removed ? `Removed ${removed} from this browser.` : ''}</p>`;
   container.innerHTML = `<section class="start">
     ${head}

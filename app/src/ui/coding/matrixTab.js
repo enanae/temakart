@@ -9,7 +9,7 @@
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
-import { matrixSheetsOf, studentsWithCode, chartedOf } from '../../core/frameworkMatrix.js';
+import { matrixSheetsOf, studentsWithCode, chartedOf, isCharted, ownWordsOf } from '../../core/frameworkMatrix.js';
 
 const HELP = 'Summarise in your own words, keeping the student’s words where you can (Gale et al. 2013).';
 
@@ -55,7 +55,7 @@ function cardHtml(ws, code) {
 // for Tab; arrow keys move along it, Enter goes to the student.
 function stripHtml(ws, code, students) {
   const squares = students.map((s, i) => {
-    const done = Boolean(ws.project.matrix.summary(s.personId, code));
+    const done = isCharted(ws.project, s, code);
     return `<button class="cellSquare${done ? ' done' : ''}" data-square="${esc(s.personId)}" tabindex="${i ? -1 : 0}" aria-label="${esc(ws.personName(s.personId))}: ${done ? 'charted' : 'no summary yet'}"></button>`;
   }).join('');
   const { charted, of } = chartedOf(ws.project, ws.answers, code);
@@ -76,7 +76,7 @@ function rowHtml(ws, code, { personId, answers }) {
     <div class="chartAnswer${open ? '' : ' folded'}">${texts}</div>
     ${open ? '' : `<button class="btn small show" data-unfold="${esc(personId)}" data-focus="unfold-${esc(personId)}">Show the whole answer</button>`}
     <label class="small" for="${fieldKey(personId)}">Summary for ${esc(name)}</label>
-    <textarea class="field chartField" id="${fieldKey(personId)}" data-person="${esc(personId)}" data-focus="${fieldKey(personId)}" rows="2" aria-describedby="chartHelp">${esc(ws.project.matrix.summary(personId, code))}</textarea>
+    <textarea class="field chartField" id="${fieldKey(personId)}" data-person="${esc(personId)}" data-focus="${fieldKey(personId)}" rows="2" aria-describedby="chartHelp"${ownWordsOf(answers) ? ' placeholder="Short answer: the student’s own words count as the summary. Write one to replace them."' : ''}>${esc(ws.project.matrix.summary(personId, code))}</textarea>
   </li>`;
 }
 
@@ -134,11 +134,11 @@ function wire(body, ws, code) {
     if (!ws.project.chartSummary(person, code, field.value, ws.personName(person).toLowerCase())) return;
     ws.save();
     const square = $(`[data-square="${CSS.escape(person)}"]`, body);
-    const done = Boolean(ws.project.matrix.summary(person, code));
+    const done = isCharted(ws.project, studentsWithCode(ws.project, ws.answers, code).find((s) => s.personId === person), code);
     square.classList.toggle('done', done);
     square.setAttribute('aria-label', `${ws.personName(person)}: ${done ? 'charted' : 'no summary yet'}`);
     const { charted, of } = chartedOf(ws.project, ws.answers, code);
-    $('#matrixCount', body).textContent = `${charted} of ${plural(of, 'student')} with this code charted`;
+    $('#matrixCount', body).textContent = `${charted} of ${plural(of, 'student')} charted:`;
   };
   fields.forEach((field, i) => {
     field.onchange = () => keep(field);

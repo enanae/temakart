@@ -38,7 +38,7 @@ function oneAbout(ws, { kind, ref }) {
   if (kind === 'code') return `the code “${own(ref)}”`;
   if (kind === 'category') return `“${own(ws.project.categories.byId(ref)?.name ?? 'a category since removed')}”`;
   if (kind === 'answer') return 'an answer';
-  if (kind === 'interview') return 'an interview';
+  if (kind === 'interview') return 'a student’s answers';
   return 'the project';
 }
 

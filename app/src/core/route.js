@@ -226,7 +226,7 @@ const STEP_PURPOSES = {
   'Meaning units and coding': 'Code the meaning units of each answer: click a sentence or select words, then Code. Each can have a condensed meaning unit (Graneheim and Lundman 2004).',
   'Initial coding': 'Code line by line, close to the data: ↓ chooses the next sentence, C codes it (Charmaz 2014).',
   'Themes (latent)': 'Group your categories under themes: the latent meaning that runs through them. Use “Group under” on each category.',
-  'Summarising the data': 'Read each interview whole and write a short summary of what the student says, before you apply the codes (Fereday and Muir-Cochrane 2006).',
+  'Summarising the data': 'Read each student’s answers whole and write a short summary of what the student says, before you apply the codes (Fereday and Muir-Cochrane 2006).',
 };
 
 // Epic K1: one sentence on what a step is for, in the method's own word

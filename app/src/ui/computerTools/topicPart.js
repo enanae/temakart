@@ -88,7 +88,7 @@ export function topicPartHtml({ project, corpus }, fileName) {
     <p class="small">The stability check runs every time: the model runs again with the next seed. On short answers, expect topics to change.</p>
     ${result}
     <h3>Collocations</h3>
-    <p class="small"><b>Few pairs are reliable in short answers.</b> 200 interviews give only some thousand words per question, so most pairs are seen once or twice. A pair is listed only when it is seen ${MIN_PAIR} times or more, by 2 students or more. Scores are log-Dice (highest 14), which does not grow with the size of the file.</p>
+    <p class="small"><b>Few pairs are reliable in short answers.</b> 200 students give only some thousand words per question, so most pairs are seen once or twice. A pair is listed only when it is seen ${MIN_PAIR} times or more, by 2 students or more. Scores are log-Dice (highest 14), which does not grow with the size of the file.</p>
     <fieldset class="ctField"><legend class="srOnly">Kind of pairs</legend><div class="ctRow">${kinds.map(([id, label]) => `<label class="toggle"><input type="radio" name="ctPairs" value="${id}" data-focus="ctPairs-${id}"${visit.pairsKind === id ? ' checked' : ''}> ${esc(label)}</label>`).join('')}</div></fieldset>
     <div class="nav"><button class="btn go" id="ctPairsRun" data-focus="ctPairsRun"${ready ? '' : ' disabled'}>Find collocations</button></div>
     ${pairsHtml(visit)}`;

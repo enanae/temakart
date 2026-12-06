@@ -82,7 +82,7 @@ export function codingFileSheets(project, { fingerprints, coder = '', at = Date.
   const about = [
     ['What this is', 'One coder’s coding from temakart. The other coder brings it in on the two-coder step; you can also bring your own back in on a computer that does not keep your work.'],
     ['What it holds', `For ${ids.length} ${ids.length === 1 ? 'answer' : 'answers'} looked at: the answer id, a fingerprint of the answer and its codes (an empty code means the answer was read and given none). A code on part of an answer has Start and End: where the part starts and ends in the answer, counted in characters. Also the codebook: ${codes} ${codes === 1 ? 'code' : 'codes'} with definitions, coding rules and the answer id of each example.`],
-    ['What it never holds', 'Interview text, memos, or the computer’s readings of the answers.'],
+    ['What it never holds', 'Answer text, memos, or the computer’s readings of the answers.'],
     ['About the fingerprints', 'A fingerprint is a short code made from an answer’s id and text, so the app can check that both coders coded the same answers. The text cannot be read back from it. Someone who guessed a very short answer word for word could check the guess against it.'],
     [KEY.coder, coder.trim()],
     [KEY.answers, String(ids.length)],

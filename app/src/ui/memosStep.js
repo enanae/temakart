@@ -23,7 +23,7 @@ function nameOf(project, { kind, ref }) {
   if (kind === 'code') return `the code “${ref}”`;
   if (kind === 'category') return `the category “${project.categories.byId(ref)?.name ?? 'since removed'}”`;
   if (kind === 'answer') return 'an answer';
-  if (kind === 'interview') return 'an interview';
+  if (kind === 'interview') return 'a student’s answers';
   return 'the whole project';
 }
 
@@ -70,7 +70,7 @@ function listHtml(project, label, memoTarget) {
   }
   const order = { code: 0, category: 1, interview: 2, answer: 3, project: 4 };
   const sorted = [...groups.values()].sort((a, b) => order[a.subject.kind] - order[b.subject.kind] || label(a.subject).localeCompare(label(b.subject), 'nb'));
-  const heading = (subject) => (subject.kind === 'answer' ? 'Answers' : subject.kind === 'interview' ? 'Interviews (familiarisation)' : label(subject).replace(/^the /, (t) => t.charAt(0).toUpperCase() + t.slice(1)));
+  const heading = (subject) => (subject.kind === 'answer' ? 'Answers' : subject.kind === 'interview' ? 'Students (familiarisation)' : label(subject).replace(/^the /, (t) => t.charAt(0).toUpperCase() + t.slice(1)));
   const blocks = sorted.map(({ subject, memos }) => `<section class="memoGroup"><h4>${esc(heading(subject))}</h4><ul class="memoList">${memos.map((m) => memoItem(project, m, subject, label, memoTarget)).join('')}</ul></section>`).join('');
   const without = project.codes.names().filter((code) => !project.memos.about('code', code).length);
   const missing = without.length

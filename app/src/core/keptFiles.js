@@ -1,7 +1,7 @@
 // Keeps a copy of a file in this browser, only when the person ticks
 // "Remember this file" (Ane, 2026-12-03: so people can reopen their file
 // with one click after an update or on a new visit, in every browser).
-// The copy holds the interview text, so it is kept only on request, and is
+// The copy holds the answer text, so it is kept only on request, and is
 // deleted when the box is unticked or the saved work is removed.
 // Each copy belongs to one saved work (a session key).
 import { openDb, inTransaction, requestValue, quietly } from './idb.js';

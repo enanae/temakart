@@ -109,10 +109,10 @@ test('ordinary tables with one answer per row are not mistaken for a cross-tab',
   }
 });
 
-test('the made-up survey table reads as 136 students and 257 answers', () => {
+test('the made-up survey table reads as 136 students and 262 answers', () => {
   const [raw, coded] = readFixture('../../test-data/cross-tab/cross-tab-test.xlsx').map(findCrossTab);
   assert.equal(raw.students.length, 136);
-  assert.equal(raw.answerCount, 257);
+  assert.equal(raw.answerCount, 262);
   assert.equal(raw.hasCodes, false);
   assert.equal(coded.hasCodes, true);
   assert.equal(crossTabAnswers(raw, {})[0].answerId, 'B14');

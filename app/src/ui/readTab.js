@@ -315,7 +315,7 @@ export function renderReadTab(body, ws) {
       ${codesLine(ws, unit)}
       ${surpriseHtml(ws.project, unit.answerId)}
       <div class="answerTools">
-        <button class="btn small show" id="interviewToggle" data-focus="interview" aria-expanded="false">Show the whole interview</button>
+        <button class="btn small show" id="interviewToggle" data-focus="interview" aria-expanded="false">Show all of this student’s answers</button>
         <button class="btn small go toSimilar" id="toSimilar">${compared ? `Answers coded “${esc(compared)}”` : comparedCategory ? `Answers in “${esc(comparedCategory.name)}”` : ready ? plural(similarCount, 'similar answer') : 'Similar answers'} <span aria-hidden="true">↓</span></button>
       </div>
       <div class="interview" id="interview" hidden></div>
@@ -351,7 +351,7 @@ function wireReadTab(body, ws) {
     const box = $('#interview', body);
     box.hidden = !box.hidden;
     if (!box.hidden) box.innerHTML = wholeInterview(ws);
-    event.currentTarget.textContent = box.hidden ? 'Show the whole interview' : 'Hide the whole interview';
+    event.currentTarget.textContent = box.hidden ? 'Show all of this student’s answers' : 'Hide this student’s other answers';
     event.currentTarget.setAttribute('aria-expanded', String(!box.hidden));
   };
   $('#toSimilar', body).onclick = () => $('#side', body).scrollIntoView({ block: 'start', behavior: 'smooth' });
