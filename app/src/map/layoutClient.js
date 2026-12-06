@@ -5,7 +5,7 @@
 // give the same layout, so a kept one is found again by a fingerprint of
 // those three.
 import { LAYOUT } from '../core/wholeLayout.js';
-import { recallLayout, rememberLayout } from './keptLayouts.js';
+import { recallLayout, rememberLayout } from '../core/keptResults.js';
 
 export const WORKER_URL = 'map-worker.js';
 

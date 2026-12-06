@@ -16,7 +16,7 @@ import { routeOf, startStep, toolSwitches, SCREENS } from './core/route.js';
 import { keepFile, forgetFile } from './core/keptFiles.js';
 import { MapLayouts } from './map/layoutClient.js';
 import { startMaps } from './map/wholeMap.js';
-import { forgetLayoutsOwnedBy } from './map/keptLayouts.js';
+import { forgetResultsOwnedBy } from './core/keptResults.js';
 import { placeInAnswers, placeInParagraphs } from './core/answers.js';
 import { ModelClient, ReadStopped } from './embed/modelClient.js';
 import { mountPrivacyStrip } from './ui/privacyStrip.js';
@@ -260,7 +260,7 @@ function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) 
 async function startReading(file, session) {
   const { answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, buffer, sessionKey } = file;
   const mine = ++opened;
-  if (remembering === false) { forgetFile(sessionKey); forgetLayoutsOwnedBy(sessionKey); }
+  if (remembering === false) { forgetFile(sessionKey); forgetResultsOwnedBy(sessionKey); }
   atTop();
   const corpus = prepareCorpus({ answers, questionTexts: texts, questionPrefix });
   corpus.maps = maps;
