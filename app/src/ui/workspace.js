@@ -22,7 +22,7 @@ import { renderReportStep } from './reportStep.js';
 import { refreshWordsToCheck } from './shownText.js';
 import { wireSelectionBar } from './selectionBar.js';
 import { LoopBar } from './loopBar.js';
-import { projectButtonsHtml, projectPanelsHtml, wireProjectBar } from './projectBar.js';
+import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, wireProjectBar } from './projectBar.js';
 
 const TABS = [
   ['read', 'Read', renderReadTab],
@@ -106,7 +106,8 @@ export class Workspace {
     </section>`;
     this.routeNav.wire(this.container, this);
     this.loopBar.wire($('#loopBox', this.container));
-    $('#newFile', this.container).onclick = this.onNewFile;
+    placeProjectBox($('.work', this.container));
+    $('#newFile').onclick = this.onNewFile;
     this.projectBar = wireProjectBar(this.container, { project: this.project, method: this.method, onChange: () => this.changed() });
     wireSelectionBar(this);
     this.render();

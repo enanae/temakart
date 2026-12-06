@@ -83,6 +83,6 @@ function drawReminder(ws, left) {
   line.hidden = !left || step < 0 || ws.tab === 'deidentify';
   if (line.hidden) return;
   line.innerHTML = `${left} ${left === 1 ? 'word' : 'words'} to check in step ${step + 1}, De-identify
-    <button class="btn small go" id="deidGo" data-focus="deidGo">Go to De-identify</button>`;
+    <button class="btn small" id="deidGo" data-focus="deidGo">Go to De-identify</button>`;
   line.querySelector('#deidGo').onclick = () => ws.routeNav.open(step, ws);
 }

@@ -508,8 +508,10 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (max-width:860px){.read,.read2,.grow,.columnsGrid,.probe,.choice,.boardWrap,.chal{grid-template-columns:minmax(0,1fr)}.cmpBody,.cmpBody.wide{grid-template-columns:minmax(0,1fr);grid-template-areas:"grid" "side" "dots"}.cmpBody.wide .side{grid-template-columns:minmax(0,1fr)}.drow{grid-template-columns:minmax(0,1fr);gap:4px}.answer{position:static}
   .route ol{flex-wrap:nowrap} /* one line that scrolls sideways, so the answer starts high */
   #tabBody{order:2}
-  .workInfo{order:3;flex:1 1 100%;justify-content:flex-start;border-top:1px solid var(--line);padding:12px 0 0;margin:24px 0 0}
-  .projectPanels{order:4}
+  /* iPad and narrow windows: the view switch and the count stay above the
+     work, and panels open there too (round 5, S6) */
+  .workInfo{order:1;flex:1 1 100%;justify-content:flex-start;border-top:0;padding:0 0 10px;margin:0}
+  .projectPanels{order:1}
   .panelStack{position:static;width:auto;margin-top:12px}
   .panelStack > *{box-shadow:none}}
 /* narrow windows, including a laptop at 200 % zoom: the one-line header */
@@ -770,12 +772,12 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .kwic td.kwicAct{white-space:nowrap;text-align:right}
 @media (pointer:coarse){.cellSquare{width:24px;height:24px}}
 
-/* Round 4, Q20 and Q21: on a phone, Method, Memos, Audit trail and Load
-   another file fold behind one Project button. */
-.projectMenu{display:none}
-.projectButtons{display:contents}
-@media (max-width:600px){
-  .projectMenu{display:inline-block}
-  .projectButtons{display:none}
-  .projectButtons.open{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
-}
+/* Round 5, S5: Method, Memos, Audit trail and Load another file fold behind
+   one Project button. Wide screens: in the top bar, its box lies over the
+   page. Phones: in the step header, the row opens under it (Q20, Q21). */
+.topProject{display:flex;align-items:center;margin-right:auto;position:relative}
+.topProject:empty{display:none}
+.projectBox{display:contents}
+.projectButtons{display:none}
+.topProject .projectButtons.open{display:flex;flex-direction:column;align-items:stretch;gap:8px;position:absolute;top:calc(100% + 8px);left:0;z-index:20;width:max-content;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.workInfo .projectButtons.open{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
