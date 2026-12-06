@@ -88,11 +88,15 @@ export const ownTools = () => Object.fromEntries([...OWN_STEP_TOOLS.map(({ id })
 
 function ownToolsHtml(state) {
   if (state.method !== OWN.id) return '';
-  const boxes = OWN_STEP_TOOLS.map(({ id, name, note }) => `<label class="toggle"><input type="checkbox" data-tool="${id}" data-focus="tool-${id}"${state.tools[id] ? ' checked' : ''}>
-    <span><b>${esc(name)}</b> <span class="small">${esc(note)}</span></span></label>`).join('');
+  // Design round 26: the tick list is names only; what each tool does is
+  // reference text, behind the page's Help button.
+  const boxes = OWN_STEP_TOOLS.map(({ id, name }) => `<label class="toggle"><input type="checkbox" data-tool="${id}" data-focus="tool-${id}"${state.tools[id] ? ' checked' : ''}>
+    <span>${esc(name)}</span></label>`).join('');
+  const notes = OWN_STEP_TOOLS.map(({ name, note }) => `<li><b>${esc(name)}.</b> ${esc(note)}</li>`).join('');
   return `<fieldset class="mthPart ownTools"><legend><h3>Which tools do you want as steps?</h3></legend>
-    <p class="small">De-identify is always first and the report last. Word frequencies and the concordance stay inside Compare groups and the bar over a selected word. You can switch tools on or off later in the Method panel.</p>
-    <div class="checks">${boxes}</div></fieldset>`;
+    <p class="small">De-identify is always first and the report last.</p>
+    <div class="checks">${boxes}</div></fieldset>
+    <div data-help="The tools"><p>Word frequencies and the concordance stay inside Compare groups and the bar over a selected word. You can switch tools on or off later in the Method panel.</p><ul>${notes}</ul></div>`;
 }
 
 // The bar's line: the method and how many steps it gives.
