@@ -406,7 +406,9 @@ export class CodingWorkspace {
   }
 
   // ---- codes ----
-  addCode(name) {
+  // draw: false when the next answer opens at once (Shift+Enter), so the
+  // screen is drawn once, not twice (performance on slow phones).
+  addCode(name, { draw = true } = {}) {
     const isNew = !this.project.findCode(name);
     const code = this.project.codeAnswer(this.answers[this.current].id, name);
     if (code === null) return { code: name.trim(), added: false };
@@ -414,7 +416,8 @@ export class CodingWorkspace {
     // Focus leaves the field for the answer, so the move keys (J, K, D) work again
     // instead of typing into the field (user test round 3).
     this.focusNext('quote');
-    this.changed();
+    if (draw) this.changed();
+    else this.save();
     return { code, added: true };
   }
 

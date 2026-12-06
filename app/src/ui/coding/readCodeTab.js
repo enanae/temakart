@@ -43,11 +43,40 @@ function questionRows(ws) {
   return rows.sort((x, y) => number(x) - number(y));
 }
 
+// What a plain row shows that can change: its codes and its marks.
+function rowSig(ws, j) {
+  const { id } = ws.answer(j);
+  return `${[...ws.project.codes.codesOf(id)].join('|')}#${ws.project.codes.segmentsOf(id).length}`;
+}
+
 function rowHtml(ws, j) {
   const answer = ws.answer(j);
   const codes = [...ws.project.codes.codesOf(answer.id)];
-  return `<li><button class="listRow" data-row="${j}" data-focus="row-${j}"><span class="small rowWho">${esc(ws.studentName(j))}</span>
+  return `<li data-li="${j}" data-sig="${esc(rowSig(ws, j))}"><button class="listRow" data-row="${j}" data-focus="row-${j}"><span class="small rowWho">${esc(ws.studentName(j))}</span>
     <span class="rowText">${shownHtml(ws.project, answer, partsDecorator(ws, answer))}</span>${codes.length ? `<span class="rowCodes small">${codes.map((c) => esc(c)).join(' · ')}</span>` : ''}</button></li>`;
+}
+
+// Rows drawn on each side of the open answer. Drawing all 100+ rows after
+// every code made coding twice as slow on a weak phone (performance is a
+// standing requirement); the rest are one press away.
+const NEAR = 8;
+
+function nearRows(ws, rows) {
+  if (ws.wholeList) return { shown: rows, before: 0, after: 0 };
+  const at = rows.indexOf(ws.current);
+  const from = Math.max(0, at - NEAR);
+  const to = Math.min(rows.length, at + NEAR + 1);
+  return { shown: rows.slice(from, to), before: from, after: rows.length - to };
+}
+
+function moreRow(count, where) {
+  return count ? `<li class="listMore"><button class="btn small" data-whole-list data-focus="wholeList-${where}">Show the ${plural(count, `${where} answer`)}</button></li>` : '';
+}
+
+function listItems(ws, rows, hereLi) {
+  const { shown, before, after } = nearRows(ws, rows);
+  const items = shown.map((j) => (j === ws.current ? hereLi : rowHtml(ws, j))).join('');
+  return `${moreRow(before, 'earlier')}${items}${moreRow(after, 'later')}`;
 }
 
 // The same keys in every step: J moves on, K goes back, D opens the most
@@ -299,11 +328,12 @@ export function renderReadCodeTab(body, ws) {
       ${answerMemos(ws)}
       ${similarInRow ? similarBox(ws) : ''}`;
   const rows = inList ? questionRows(ws) : [];
+  const hereLi = `<li class="here" aria-current="true" data-li="${ws.current}">${here}</li>`;
   const work = inList
     ? `${prompt ? `<h3 class="listPrompt">${esc(prompt)} · ${plural(rows.length, 'answer')}</h3>` : ''}
-      <ol class="answerList" aria-label="Every answer to this question">${rows.map((j) => (j === ws.current ? `<li class="here" aria-current="true">${here}</li>` : rowHtml(ws, j))).join('')}</ol>`
+      <ol class="answerList" aria-label="Answers to this question">${listItems(ws, rows, hereLi)}</ol>`
     : here;
-  body.innerHTML = `<div class="read2${inList ? ' listMode' : ''}">
+  const html = `<div class="read2${inList ? ' listMode' : ''}">
     <div class="answer">
       <div class="nav moveBar">
         <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly"> Back</span> ${key('K')}</button>
@@ -322,6 +352,7 @@ export function renderReadCodeTab(body, ws) {
         <button class="btn small go" id="toChallenge" data-focus="toChallenge">Negative cases</button></div>`}
     </div>
   </div>`;
+  body.innerHTML = html;
   wire(body, ws);
   if (inList) wireList(body, ws, rows);
   if (withMap) wireViewSwitch(ws);
@@ -334,6 +365,9 @@ function wireList(body, ws, rows) {
   const at = rows.indexOf(ws.current);
   const open = (j) => { if (j === undefined) return; ws.focusNext('codeField'); ws.go(j); };
   ws.nextInList = () => open(rows[at + 1]);
+  for (const more of $$('[data-whole-list]', body)) {
+    more.onclick = () => { ws.wholeList = true; ws.focusNext('codeField'); ws.render(); };
+  }
   for (const row of $$('.listRow', body)) {
     row.onclick = () => open(Number(row.dataset.row));
     row.onkeydown = (event) => {
@@ -348,9 +382,6 @@ function wireList(body, ws, rows) {
   field.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown' && !field.value && !event.shiftKey) { event.preventDefault(); ws.nextInList(); }
   });
-  const here = $('.answerList .here', body);
-  const box = here.getBoundingClientRect();
-  if (box.top < 0 || box.bottom > window.innerHeight) here.scrollIntoView({ block: 'nearest' });
 }
 
 // Choosing sentences (design round 6, A2). A click on a sentence chooses
@@ -453,9 +484,9 @@ function wire(body, ws) {
   const field = $('#codeField', body);
   attachCodeSuggest(field, () => ws.project.codeNames());
   // Returns whether the code was added.
-  const add = () => {
+  const add = (draw = true) => {
     try {
-      const { code, added } = ws.addCode(field.value);
+      const { code, added } = ws.addCode(field.value, { draw });
       ws.say(added ? `Code “${code}” added.` : `This answer already has “${code}”.`);
       if (!added) { $('#codeError', body).textContent = `This answer already has “${code}”.`; field.focus(); }
       return added;
@@ -475,7 +506,7 @@ function wire(body, ws) {
     if (event.key === 'Escape') $('.quote', body).focus({ preventScroll: true });
     if (event.key === 'Enter' && event.shiftKey) {
       event.preventDefault();
-      if (!add()) return;
+      if (!add(false)) return;
       ws.focusNext('codeField'); // the next answer opens with the field ready
       if (listMode(ws)) ws.nextInList?.();
       else ws.goNextInMixedOrder();

@@ -184,6 +184,14 @@ test('design round 14: one mark per student, the same width across a table, so s
   assert.match(small, /aria-hidden="true"/);
   const src = readFileSync(new URL('../src/ui/coding/compareTab.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /tint\(|data-student/, 'no shading by share, no dot buttons');
+
+});
+
+test('the coding list draws only the answers near the open one, the rest one press away (speed on weak phones)', () => {
+  const src = read('ui/coding/readCodeTab.js');
+  assert.match(src, /const NEAR = \d+;/);
+  assert.match(src, /listItems\(ws, rows, hereLi\)/);
+  assert.match(src, /data-whole-list/);
 });
 
 test('semantic search in every method: the code chip opens answers close to the code, one search', () => {
