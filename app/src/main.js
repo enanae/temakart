@@ -11,7 +11,6 @@ import { codesOffer, codeCount } from './core/fileCodes.js';
 import { prepareCorpus, findMeaning, isRemembered } from './core/readFile.js';
 import { fanOut } from './core/fanOut.js';
 import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey, rememberSetup, setupFor } from './core/session.js';
-import { HELP } from './core/project.js';
 import { routeOf, startStep, toolSwitches, SCREENS } from './core/route.js';
 import { keepFile, forgetFile } from './core/keptFiles.js';
 import { MapLayouts } from './map/layoutClient.js';
@@ -23,7 +22,6 @@ import { mountPrivacyStrip } from './ui/privacyStrip.js';
 import { renderStartScreen } from './ui/startScreen.js';
 import { renderColumnsScreen } from './ui/columnsScreen.js';
 import { renderTableScreen } from './ui/tableScreen.js';
-import { renderReadingScreen } from './ui/readingScreen.js';
 import { Workspace } from './ui/workspace.js';
 import { CodingWorkspace } from './ui/coding/codingWorkspace.js';
 import { renderMethodScreen, methodLabel } from './ui/methodScreen.js';
@@ -216,11 +214,8 @@ function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) 
   saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
 }
 
-// "While I read": the reading screen shows the model at work, and the person
-// can start reading at once ("Start reading now"). "After I have coded":
-// reading and coding need no model, so the working screen opens at once.
-// Either way the working screen shows the model's progress where the
-// features that need it will appear.
+// The working screen opens at once and shows the model's progress where
+// the features that need it will appear.
 // Every method, "I'll choose the tools myself" too, starts at step 1,
 // De-identify; Computer tools are one press away in the Method panel
 // (round 5, S14: it opened on the technical settings before any work).
@@ -233,7 +228,6 @@ async function startReading(file, session) {
   corpus.maps = maps;
   const { project } = session;
   let workspace = null;
-  let readingScreen = null;
   let choosingMethod = false; // the method screen or Computer tools covers the workspace
   let modelInUse = null; // the model's id once it has read the file
   const progress = fanOut();
@@ -258,7 +252,6 @@ async function startReading(file, session) {
     const to = steps[step].home?.screen ?? from ?? steps.find((s) => s.home?.screen)?.home.screen ?? SCREENS.CODING;
     if (from && from !== to) carryPlace(from);
     if (workspace) progress.remove(workspace.meaningStatus);
-    if (readingScreen) progress.remove(readingScreen);
     atTop();
     const Kind = to === SCREENS.CODING ? CodingWorkspace : Workspace;
     const route = { steps, step, onOpenStep: openStep, onStepChange: keepStep };
@@ -362,14 +355,11 @@ async function startReading(file, session) {
     });
   }
 
-  if (project.help === HELP.AFTER) {
-    openWorkspace();
-    focusStep(screen); // a new project opens on its first word to check
-  } else {
-    // Focus goes to the answer, so reading and its keys start at once.
-    readingScreen = renderReadingScreen(screen, { fileName, onStartNow: () => { openWorkspace(); focusStep(screen); } });
-    progress.add(readingScreen);
-  }
+  // Design round 10 (cause K4): no screen that only waits for the model.
+  // Every project opens on its step at once; the step shows the model's
+  // progress where the features that need it will appear.
+  openWorkspace();
+  focusStep(screen); // a new project opens on its first word to check
   progress.units(corpus.units);
 
   // Some failures happen outside our own promises (inside the model

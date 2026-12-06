@@ -24,6 +24,10 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
   let mapping = guessColumns(sheet);
   let shown = null; // background columns to show beside each answer
   let remember = null; // the remember tick box, wired on each render
+  // Design round 10 (cause K1): when the guesses are sure, the screen says
+  // in one sentence what it read; Change columns opens every control here.
+  // Without a person column the guess is unsure, so the controls show.
+  let changing = !mapping.person;
 
   const field = (id, label, help, allowNone) => `<label class="pick"><span><b>${label}</b><span class="small">${help}</span></span>
     <select class="field" id="${id}">${options(sheet.columns, mapping[id], { allowNone })}</select></label>`;
@@ -44,7 +48,19 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     $('#preview', container).innerHTML = answers.slice(0, PREVIEW_ROWS).map((a) => `<p>${esc(a.text.length > 220 ? `${a.text.slice(0, 220)}…` : a.text)}
       <small>${[esc(a.personId), a.question ? `Question ${esc(a.question)}` : '', ...shown.map((c) => esc(a.background[c]))].filter(Boolean).join(' · ')}</small></p>`).join('');
     $('#go', container).disabled = answers.length < 2;
+    $('#guessed', container).innerHTML = guessedHtml(shown);
     remember.check(answers);
+  }
+
+  // What the app read, as one sentence: the columns it uses and the ones
+  // shown beside each answer.
+  function guessedHtml(shownNow) {
+    const parts = [`the answers from <b>${esc(mapping.text)}</b>`];
+    if (mapping.person) parts.push(`who answered from <b>${esc(mapping.person)}</b>`);
+    if (mapping.question) parts.push(`the question from <b>${esc(mapping.question)}</b>`);
+    const last = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0];
+    const beside = shownNow.length ? ` Shown beside each answer: <b>${shownNow.map(esc).join(', ')}</b>.` : '';
+    return `Read ${last}${sheets.length > 1 ? `, on the sheet <b>${esc(sheet.name)}</b>` : ''}.${beside}`;
   }
 
   // The tick boxes are only re-drawn when the list of columns changes, so
@@ -72,9 +88,10 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     delete container.dataset.background;
     container.innerHTML = `<section class="columns">
       <h1>Check the columns</h1>
-      <p class="lede">From <b>${esc(fileName)}</b>. These are guesses; change any that are wrong.</p>
-      <div class="columnsGrid">
-        <div class="box">
+      <p class="lede">From <b>${esc(fileName)}</b>. <span id="guessed"></span></p>
+      <p><button class="btn" id="changeColumns" aria-expanded="${changing}" aria-controls="columnPicks">${changing ? 'Done' : 'Change columns'}</button></p>
+      <div class="columnsGrid${changing ? '' : ' guessesKept'}">
+        <div class="box" id="columnPicks"${changing ? '' : ' hidden'}>
           <label class="pick"><span><b>Sheet</b><span class="small">The one with one answer per row</span></span>
             <select class="field" id="sheet">${sheets.map((s) => `<option ${s === sheet ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
           <label class="pick"><span><b>Column names</b><span class="small">The row that names the columns. Rows above it are skipped.</span></span>
@@ -119,6 +136,11 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     for (const key of ['text', 'person', 'question']) {
       $(`#${key}`, container).onchange = (e) => { mapping = { ...mapping, [key]: e.target.value }; preview(); };
     }
+    $('#changeColumns', container).onclick = () => {
+      changing = !changing;
+      render();
+      $(changing ? '#sheet' : '#changeColumns', container).focus();
+    };
     remember = wireRememberChoice(container, isRemembered);
     $('#back', container).onclick = onBack;
     if (onTable) $('#toTable', container).onclick = onTable;
