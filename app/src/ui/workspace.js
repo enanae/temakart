@@ -67,7 +67,7 @@ export class Workspace {
     this.growTheme = 0;
     this.notice = null; // { text, undo } shown in place after a delete
     this.renaming = null; // the theme whose name is being edited in Grow a theme
-    this.settings = { otherQuestionsOnly: false, showSpace: true, showRejected: false, howCloseness: false };
+    this.settings = { otherQuestionsOnly: false, showSpace: true, showRejected: false };
     this.read.add(corpus.unit(this.current).id);
     this.mount();
     this.announce();
