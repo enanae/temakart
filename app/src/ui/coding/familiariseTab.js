@@ -6,13 +6,22 @@
 // Short answers (Ane, 6 Dec 2026): when answers are short, the same step
 // reads by question instead: every answer to one question on one page, in
 // file order, a spread across groups, shortest first, or with similar
-// answers next to each other. J and K move between questions. The choice
+// answers in clusters. J and K move between questions. The choice
 // follows the median answer length until the person picks one.
+//
+// Design round 18 (round 8, problem 4): "In clusters" folds a question's
+// answers into clusters, each with its size, typical words (evidence,
+// never a name) and its two most typical answers, so a question of 117
+// answers fits about two screens. It is the default order where the
+// method's computer help is "while reading".
 import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
 import { memoWhen } from '../memoBlock.js';
-import { interviewsOf, orderInterviews, orderAnswers, ORDERS, MODES } from '../../core/familiarisation.js';
+import { interviewsOf, orderInterviews, orderAnswers, clustersOf, ORDERS, MODES } from '../../core/familiarisation.js';
+import { typicalWordsOf } from '../../core/clusterWords.js';
+import { stopWordsOf } from '../../core/wordCounts.js';
+import { openHowItReadsNext } from './howItReads.js';
 import { medianInterviewWords } from '../../core/overview.js';
 import { groupSameText } from '../../core/challenge.js';
 
@@ -58,7 +67,7 @@ export function renderFamiliariseTab(body, ws) {
       <p class="famCount" role="status"><b>Interview ${at + 1} of ${list.length}</b> · ${fam.read.size} read${fam.order === ORDERS.SPREAD ? ' · taking turns between groups; group names stay hidden' : ''}</p>
       <label class="famOrder"><span class="small">Order</span>
         <select class="field small" id="famOrder" data-focus="famOrder">
-          <option value="${ORDERS.FILE}"${fam.order === ORDERS.FILE ? ' selected' : ''}>File order</option>
+          <option value="${ORDERS.FILE}"${fam.order !== ORDERS.SPREAD ? ' selected' : ''}>File order</option>
           <option value="${ORDERS.SPREAD}"${fam.order === ORDERS.SPREAD ? ' selected' : ''}>A spread across groups</option>
         </select></label>
     </div>
@@ -151,11 +160,15 @@ function renderByQuestion(body, ws) {
   if (at < 0) { at = 0; fam.openQuestion(questions[0]); ws.save(); }
   const question = questions[at];
   const ready = ws.hasMeaning;
-  const order = fam.order === ORDERS.SIMILAR && !ready ? ORDERS.FILE : fam.order;
+  const chosen = fam.orderIn(ws.project.help);
   const vectorOf = (id) => (ready ? ws.vectors[ws.indexById.get(id)] : null);
-  const ordered = orderAnswers(answers.get(question), order, vectorOf);
+  const clusters = chosen === ORDERS.SIMILAR ? clustersOf(answers.get(question), vectorOf) : null;
+  const order = chosen === ORDERS.SIMILAR && !clusters ? ORDERS.FILE : chosen;
+  const ordered = clusters ? answers.get(question) : orderAnswers(answers.get(question), order, vectorOf);
   // The same short answer from many students ("None") shows once, with who wrote it.
-  const list = groupSameText(ordered.map((a, index) => ({ ...a, index })), ordered.map((a) => a.text));
+  const once = (some) => groupSameText(some.map((a, index) => ({ ...a, index })), some.map((a) => a.text));
+  const list = once(ordered);
+  const item = (a) => `<li><span class="small">${a.same.length > 1 ? `${plural(a.same.length, 'student')}` : esc(ws.personName(a.personId))}</span><p class="quote">${markedHtml(ws, a)}</p></li>`;
   const name = questionName(ws, question) || `Question ${at + 1}`;
   const draft = ws.questionDraft?.question === question ? ws.questionDraft.text : '';
   const opt = (value, label, disabled = false) => `<option value="${value}"${order === value ? ' selected' : ''}${disabled ? ' disabled' : ''}>${label}</option>`;
@@ -169,13 +182,13 @@ function renderByQuestion(body, ws) {
       <p class="famCount" role="status"><b>Question ${at + 1} of ${questions.length}</b> · ${plural(ordered.length, 'answer')}${list.length < ordered.length ? `, ${plural(ordered.length - list.length, 'repeat')} shown once` : ''}${order === ORDERS.SPREAD ? ' · taking turns between groups; group names hidden' : ''}</p>
       <label class="famOrder"><span class="small">Order</span>
         <select class="field small" id="famOrder" data-focus="famOrder">
-          ${opt(ORDERS.FILE, 'File order')}${opt(ORDERS.SPREAD, 'A spread across groups')}${opt(ORDERS.LENGTH, 'Shortest first')}${opt(ORDERS.SIMILAR, ready ? 'Similar answers next to each other' : 'Similar answers next to each other (when ready)', !ready)}
+          ${opt(ORDERS.FILE, 'File order')}${opt(ORDERS.SPREAD, 'A spread across groups')}${opt(ORDERS.LENGTH, 'Shortest first')}${opt(ORDERS.SIMILAR, ready ? 'In clusters of similar answers' : 'In clusters of similar answers (when ready)', !ready)}
         </select></label>
     </div>
     <div class="famCols">
       <article class="box famInterview" aria-labelledby="famWho">
         <h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(name)}</h3>
-        <ol class="famAnswers">${list.map((a) => `<li><span class="small">${a.same.length > 1 ? `${plural(a.same.length, 'student')}` : esc(ws.personName(a.personId))}</span><p class="quote">${markedHtml(ws, a)}</p></li>`).join('')}</ol>
+        ${clusters ? clustersHtml(ws, question, answers.get(question), clusters, once, item) : `<ol class="famAnswers">${list.map(item).join('')}</ol>`}
       </article>
       <section class="box famMemo" aria-labelledby="famMemoTitle">
         <h3 id="famMemoTitle">First ideas about this question</h3>
@@ -200,6 +213,7 @@ function renderByQuestion(body, ws) {
   $('#famBack', body).onclick = () => move(at - 1);
   $('#famNext', body).onclick = () => move(at + 1);
   wireChoices(body, ws);
+  wireClusters(body, ws);
   const text = $('#interviewMemo', body);
   text.oninput = () => { ws.questionDraft = { question, text: text.value }; $('#famMemoError', body).textContent = ''; };
   text.onkeydown = (event) => { if (event.key === 'Escape') { event.preventDefault(); $('#famWho', body).focus(); } };
@@ -218,4 +232,44 @@ function renderByQuestion(body, ws) {
     if (k === 'j') { event.preventDefault(); move(at + 1); }
     else if (k === 'k') { event.preventDefault(); move(at - 1); }
   };
+}
+
+// ---- clusters (design round 18) ----
+const SHOWN_FIRST = 2; // the most typical answers shown while a cluster is folded
+const TYPICAL_SHOWN = 5;
+
+// Clusters opened with "Show all", per question, for this visit.
+const opened = (ws) => (ws.famOpened ??= new Set());
+const clusterKey = (question, n) => `${question}\u0000${n}`;
+
+function clustersHtml(ws, question, answers, clusters, once, item) {
+  const items = answers.map((a) => ({ text: ws.project.deid.shown(a.text, a.personId), personId: a.personId }));
+  const words = typicalWordsOf(items, clusters, { stopWords: stopWordsOf(ws.project.stopWordChanges), top: TYPICAL_SHOWN });
+  const folded = clusters.filter((_, n) => !opened(ws).has(clusterKey(question, n))).length;
+  return `<p class="small famClusterNote" id="famClusterNote">${plural(clusters.length, 'cluster')} made by the computer from the embedding model, to give an overview before coding; they are not codes or themes. Most typical answers first.${folded ? ` ${folded} of ${clusters.length} folded.` : ''}
+    <button class="btn small show" id="famHow" data-focus="famHow">How the computer reads</button></p>
+    ${clusters.map((cluster, n) => {
+      const all = cluster.indexes.map((i) => answers[i]);
+      const open = opened(ws).has(clusterKey(question, n));
+      const shown = once(open ? all : all.slice(0, SHOWN_FIRST));
+      const left = all.length - (open ? all.length : Math.min(SHOWN_FIRST, all.length));
+      return `<section class="famCluster" aria-labelledby="famCl${n}">
+        <h4 id="famCl${n}">Cluster ${n + 1} · ${plural(all.length, 'answer')}</h4>
+        ${words[n]?.length ? `<p class="small">Typical words: ${words[n].map((w) => esc(w.word ?? w)).join(', ')}</p>` : ''}
+        <ol class="famAnswers">${shown.map(item).join('')}</ol>
+        ${all.length > SHOWN_FIRST ? `<button class="btn small" data-fam-cluster="${n}" data-focus="famCluster${n}" aria-expanded="${open}">${open ? 'Show the most typical only' : `Show all ${all.length} (${left} more)`}</button>` : ''}
+      </section>`;
+    }).join('')}`;
+}
+
+function wireClusters(body, ws) {
+  $('#famHow', body)?.addEventListener('click', () => { openHowItReadsNext(); ws.showTab('home', 'howReads'); });
+  for (const button of body.querySelectorAll('[data-fam-cluster]')) {
+    button.onclick = () => {
+      const key = clusterKey(ws.project.familiarisation.question, Number(button.dataset.famCluster));
+      if (opened(ws).has(key)) opened(ws).delete(key); else opened(ws).add(key);
+      ws.focusNext(button.dataset.focus);
+      ws.changed();
+    };
+  }
 }
