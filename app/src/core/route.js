@@ -139,7 +139,12 @@ export function toolOn(project, tool, steps = joinedSteps(project.method)) {
 }
 
 // A corpus tool in a project from before methods is on, as it was.
-export function corpusToolOn(project, tool) { return project.method ? toolOn(project, tool) : true; }
+// Design round 23: the concordance is always there, and word frequencies
+// and keywords come with Compare groups (or with a step of their own).
+export function corpusToolOn(project, tool) {
+  if (!project.method || tool === 'concordance') return true;
+  return toolOn(project, tool) || ((tool === 'wordCounts' || tool === 'keywords') && toolOn(project, 'compare'));
+}
 
 // Switched-off tools leave the route; a tool switched on but named in no
 // step gets a step of its own, after the first reading step.
@@ -298,11 +303,22 @@ export function loopOf(project) {
 // the app, with its note and, when the method leaves it out, the reason.
 // Pages that are not a step in every method still have a place.
 const ELSEWHERE = {
-  preconceptions: (steps) => (steps.some((s) => s.tool === 'compare' && s.number)
-    ? 'On the method screen, and beside your results in Compare groups'
-    : 'On the method screen (Project, then Method, then Change method)'),
-  memos: () => 'In the Project menu, and on each code, category and answer',
+  preconceptions: () => 'On the method page',
 };
+
+// Design round 23 (who decides what, 6 Dec 2026): the method decides what
+// it can. These tools are always there, so they get no switch: every route
+// starts with De-identify and codes answers, Memos is in the Project menu,
+// the concordance opens from any selected word, and word frequencies and
+// keywords are views of Compare groups (one switch, one home).
+export const NO_SWITCH = Object.freeze(['deidentify', 'readCode', 'memos', 'concordance', 'wordCounts', 'keywords', 'report', 'auditTrail', 'groupsHidden']);
+
+// The panel's three groups, in the order a project meets them.
+export const SWITCH_GROUPS = Object.freeze([
+  ['Reading and coding', ['preconceptions', 'familiarisation', 'focusedCoding', 'preliminaryCoding', 'codeCards', 'codeUses', 'categories', 'defineCategories', 'separates', 'outcomeSpace', 'relate', 'selectiveCoding', 'reviewThemes', 'noCodeFits', 'frameworkMatrix']],
+  ['Computer suggestions', ['similar', 'wholeMap', 'growTheme', 'negativeCases', 'outliers', 'patterns']],
+  ['Checks and comparisons', ['compare', 'intercoder', 'newCodesCurve']],
+]);
 
 // where: where a switched-on tool shows, so the panel never promises a
 // step that is not there: "Step 3, Open coding", or "Inside Compare
@@ -318,7 +334,7 @@ export function toolSwitches(project) {
   };
   // Right-sizing (6 Dec): the report is always the last step, so it is no
   // switch; a method's own phase tools and unused tools show only while on.
-  const offered = ({ id, phase, unused }) => homeOf(id) && id !== 'report' && (!(phase || unused) || toolOn(project, id));
+  const offered = ({ id, phase, unused }) => homeOf(id) && !NO_SWITCH.includes(id) && (!(phase || unused) || toolOn(project, id));
   return TOOLS.filter(offered).map(({ id, name, note }) => {
     const on = toolOn(project, id);
     return { id, name: project.method.called === 'codes' ? name : inOwnWords(name, 'categories', project.method.called), note: purposeOf(id, project.method) || note, on, where: on ? whereOf(id) : null, reason: preset.tools[id].state === TOOL_STATE.OFF ? preset.tools[id].reason : null };

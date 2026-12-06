@@ -251,7 +251,10 @@ function panelButton(ws, panel, code) {
     example: hasExample ? PANELS.example : 'Choose an example',
   }[panel] ?? PANELS[panel];
   const open = ws.bookPanel === panel;
-  const style = panel === 'example' && !hasExample ? 'make' : 'show';
+  // Look and feel review (6 Dec): the eye means show or hide. Merge and
+  // Split open a small form whose own button does the change, so they are
+  // plain buttons; the change inside keeps its colour.
+  const style = panel === 'example' && !hasExample ? 'make' : ['merge', 'split'].includes(panel) ? 'plain' : 'show';
   return `<button class="btn small ${style}${open ? ' on' : ''}" data-panel="${panel}" data-focus="panel-${panel}" aria-expanded="${open}">${esc(label)}</button>`;
 }
 
