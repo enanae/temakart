@@ -52,8 +52,9 @@ const NEVER = [
   [/\bmeaning model\b/i, 'say "embedding model"'],
   [/\bby meaning\b/i, 'say "similar answers" or "clustering"'],
 ];
-// A piece of prose, not an id, class name or selector.
-const isProse = (text) => /\s/.test(text) || /^[A-Z“]/.test(text);
+// A piece of prose, not an id, class name, selector or internal status
+// such as 'gave up': it starts with a capital, or runs to three words.
+const isProse = (text) => /^[A-Z“]/.test(text) || text.trim().split(/\s+/).length >= 3;
 
 test('the label finder reads labels out of templates, with values as …', () => {
   const pieces = stringPieces('const a = `<button class="x" title="Hi “${esc(c)}”">Apply code “${x ? `${y}` : \'z\'}”</button>`; // Give\nconst b = /`[^`]*`/g; const c = \'Undo\';');
