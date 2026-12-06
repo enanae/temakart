@@ -49,10 +49,10 @@ function noteCodes(entries, answerIds, codes) {
 // (core/stepMigration.js). 1: up to 6 December 2026. 2: Åkerlind's
 // phenomenography reads and codes before drafting categories. 3: grounded
 // theory no longer has a Codebook step (focused coding, round 1 design).
-export const ROUTES_VERSION = 5;
+export const ROUTES_VERSION = 6;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -76,6 +76,9 @@ export class Project {
     // Theoretical saturation (design round 5): categories the person judged
     // saturated, { [categoryId]: { at, memo } }, the memo saying why.
     this.saturated = { ...saturated };
+    // Reviewing themes (Braun and Clarke's phase 4): per theme, the answers
+    // the person checked and found to fit, { [categoryId]: [answerId] }.
+    this.review = Object.fromEntries(Object.entries(review).map(([id, ids]) => [id, [...ids]]));
     this.relations = RelationBook.fromJSON(relations); // theoretical or axial coding: how categories and codes relate
     this.focused = FocusedCodes.fromJSON(focused); // grounded theory: focused codes over the initial ones
     this.theories = TheoryBook.fromJSON(theories); // abductive analysis: theories you bring, and the answers that surprise them
@@ -456,6 +459,26 @@ export class Project {
     this.history.add(`Selective coding: the answer from ${label} is not about the core category`, METHOD);
   }
 
+  // Reviewing themes, level 1: does this answer fit the theme? label: the
+  // student, for the audit trail.
+  reviewFits(category, answerId, label) {
+    const checked = (this.review[category.id] ??= []);
+    if (checked.includes(answerId)) return;
+    checked.push(answerId);
+    this.history.add(`Reviewing themes: the answer from ${label} fits “${category.name}”`, METHOD);
+  }
+
+  reviewTakeOff(category, answerId, code, label) {
+    this.uncodeAnswer(answerId, code);
+    this.history.add(`Reviewing themes: took “${code}” off the answer from ${label}; it did not fit “${category.name}”`, METHOD);
+  }
+
+  reviewMove(category, answerId, code, to, label) {
+    const target = this.splitCode(code, [answerId], to);
+    this.history.add(`Reviewing themes: the answer from ${label} did not fit “${category.name}”; moved its code “${code}” to “${target}”`, METHOD);
+    return target;
+  }
+
   // Theoretical saturation is the researcher's judgement about a category
   // (Glaser and Strauss 1967; Charmaz 2014), so marking one asks why.
   markSaturated(category, why) {
@@ -788,6 +811,7 @@ export class Project {
       familiarisation: this.familiarisation.toJSON(),
       relations: this.relations.toJSON(),
       saturated: this.saturated,
+      review: this.review,
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),
       categories: this.categories.toJSON(),

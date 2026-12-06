@@ -39,6 +39,11 @@ const HOMES = {
   frameworkMatrix: { screen: SCREENS.CODING, tab: 'matrix' }, // epic D0
   // Theoretical or axial coding: compare two, relate, sort memos (round 4).
   relate: { screen: SCREENS.CODING, tab: 'relate' },
+  // Gale's stage 3 and King's preliminary coding: open coding of a few
+  // interviews on the coding screen, before the framework or template.
+  preliminaryCoding: { screen: SCREENS.CODING, tab: 'code' },
+  // Braun and Clarke's phase 4 (round 5, A).
+  reviewThemes: { screen: SCREENS.CODING, tab: 'review' },
   // Glaser's selective coding: code for the core category (round 5, A2).
   selectiveCoding: { screen: SCREENS.CODING, tab: 'selective' },
   // Directed content analysis: what the codebook could not code.
@@ -214,6 +219,7 @@ const RELATE_PURPOSE = {
 // themes are a level above their categories, on the same board).
 const STEP_PURPOSES = {
   'Themes (latent)': 'Group your categories under themes: the latent meaning that runs through them. Use “Group under” on each category.',
+  'Summarising the data': 'Read each interview whole and write a short summary of what the student says, before you apply the codes (Fereday and Muir-Cochrane 2006).',
 };
 
 // Epic K1: one sentence on what a step is for, in the method's own word

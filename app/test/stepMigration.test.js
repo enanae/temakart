@@ -65,7 +65,7 @@ test('a project saved after round 5, or with its route changed by the person, is
   moveSavedStep(own, BEFORE);
   assert.equal(own.step, 4);
   const untouched = projectWith('ta', 'reflexive', 4);
-  moveSavedStep(untouched, BEFORE);
+  moveSavedStep(untouched, BEFORE, ROUTES_VERSION);
   assert.equal(untouched.step, 4);
 });
 
@@ -177,4 +177,21 @@ test('routes version 5: Glaser’s Selective coding has its own step, after Grou
   const v2 = projectWith('gt', 'classic', 4); // deidentify readCode codeCards categories relate
   moveSavedStep(v2, AFTER, 2);
   assert.equal(toolAt(v2), 'relate');
+});
+
+test('routes version 6: new steps for missing phases keep saved work on its step', () => {
+  // [method, kind, saved step, tool now] for work saved with version 5 (help: after)
+  const cases = [
+    ['ta', 'reflexive', 4, 'defineCategories'], // was: deidentify familiarisation readCode categories defineCategories
+    ['ta', 'reflexive', 3, 'categories'],
+    ['ta', 'codebook', 2, 'codeCards'], // was: deidentify familiarisation codeCards readCode
+    ['ta', 'codebook', 3, 'readCode'],
+    ['fw', 'gale', 3, 'readCode'], // Indexing, not the new Coding step
+    ['hyb', 'fereday', 2, 'readCode'], // was: deidentify codeCards readCode
+  ];
+  for (const [id, kind, step, tool] of cases) {
+    const project = projectWith(id, kind, step);
+    moveSavedStep(project, AFTER, 5);
+    assert.equal(toolAt(project), tool, `${id}/${kind} step ${step}`);
+  }
 });
