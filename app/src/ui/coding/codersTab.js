@@ -5,7 +5,7 @@
 import { $, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
-import { lookedAt, agreementOf, otherModel, segmentAgreementOf, partsOfAnswer } from '../../core/coders.js';
+import { lookedAt, agreementOf, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept } from '../../core/coders.js';
 import { OVERLAPS } from '../../core/segmentAgreement.js';
 import { markedHtml, twoCodingsHtml, placeWords } from './parts.js';
 
@@ -90,7 +90,7 @@ function chips(ws, codes, shared, cardOf, where = () => '') {
     const both = shared.some((c) => c === code);
     const definition = cardOf(code)?.definition;
     const place = where(code);
-    return `<li><span class="codeChip${both ? ' both' : ''}">${esc(code)}</span>${both || place ? ` <span class="small">${[both ? 'both' : '', place].filter(Boolean).join(', ')}</span>` : ''}${definition ? `<span class="small def">${esc(definition)}</span>` : ''}</li>`;
+    return `<li><span class="codeChip${both ? ' both' : ''}">${esc(code)}</span>${both || place ? ` <span class="small">${[both ? 'you both gave it' : '', place ? `here: ${place}` : ''].filter(Boolean).join('; ')}</span>` : ''}${definition ? `<span class="small def">${esc(definition)}</span>` : ''}</li>`;
   }).join('')}</ul>`;
 }
 
@@ -131,7 +131,7 @@ function walker(ws, rows) {
       <div><h4>You, as first coded</h4>${chips(ws, [...row.shared, ...row.onlyMine], row.shared, (c) => ws.project.codeCards.of(c), places ? whereIn(places.mine) : undefined)}</div>
       <div><h4>${esc(partnerName(ws))}, as first coded</h4>${chips(ws, [...row.shared, ...row.onlyTheirs], row.shared, theirCard, places ? whereIn(places.theirs) : undefined)}</div>
     </div>
-    ${settled === rows.length ? `<p class="notice" role="status">All ${plural(rows.length, 'answer')} you coded differently ${rows.length === 1 ? 'is' : 'are'} settled, and each decision is in the audit trail. You can still change one here.</p>` : ''}
+    ${settled === rows.length ? `<p class="notice" role="status">${rows.length === 1 ? 'The answer you coded differently is' : `All ${plural(rows.length, 'answer')} you coded differently are`} settled, and each decision is in the audit trail. You can still change one here.</p>` : ''}
   </div>`;
 }
 
@@ -152,6 +152,7 @@ function comparePart(ws) {
   const modelNote = models ? `<p class="small">Your similar answers and computer suggestions came from another embedding model than your partner’s: yours ${esc(models.mine)}, theirs ${esc(models.theirs)}. The codes compare as usual; say so in your method section if either of you used the suggestions.</p>` : '';
   return `<li class="coderPart"><h3>Compare your coding</h3>
     <p>${summary}</p>
+    ${hasPartsKept(partner) ? '' : '<p class="notice">This file was imported before the app kept where each code sits, so codes on different words of the same answer are not compared. Import your partner’s coding file again to compare coded segments.</p>'}
     ${modelNote}
     ${alphaBlock(ws)}
     ${rows.length ? walker(ws, rows) : ''}
