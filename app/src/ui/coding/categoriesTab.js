@@ -80,7 +80,8 @@ function looseBox(ws) {
   const g = groupWords(ws.project.method);
   return `<div class="loose" data-drop="loose">
     <h2>Codes in no ${g.one} yet</h2>
-    <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. The other ${plural(names.length - left.length, 'initial code')} are left out here; choose more focused codes in Focused coding.` : `Not in a ${g.one} yet.`} The number is how many students have the code. Choose a code to move it, or drag it.</span>
+    <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. The other ${plural(names.length - left.length, 'initial code')} are left out here; choose more focused codes in Focused coding.` : `Not in a ${g.one} yet.`}</span>
+    <p data-help="">The number beside a code is how many students have it. Choose a code to move it, or drag it.</p>
     <form class="newTheme" id="newCategory">
       <input class="field" id="categoryField" data-focus="categoryField" placeholder="New ${g.one}, in your own words" aria-label="New ${g.one}" aria-describedby="categoryError" autocomplete="off" ${full ? 'disabled' : ''}>
       ${under.length ? `<label class="small groupLabel"><span>Group under</span><select class="field small" id="newCategoryParent" data-focus="newCategoryParent">
@@ -240,7 +241,7 @@ function outcomeSpace(ws) {
     </li>`;
   };
   const html = [...levels].reverse().map(({ level, categories }) => `<li class="osLevel"><span class="osNumber">Level ${level}</span><ol class="osCats">${categories.map((c) => row(c, level)).join('')}</ol></li>`).join('');
-  return `<p class="small osHelp">In an outcome space the ${g.many} are usually ordered: each more inclusive way of seeing takes in what the ones below it see, and adds something. Put the least inclusive at the bottom, and say what each level adds. Two ways of seeing that neither includes the other can share a level.</p>
+  return `<p data-help="Outcome space">In an outcome space the ${g.many} are usually ordered: each more inclusive way of seeing takes in what the ones below it see, and adds something. Put the least inclusive at the bottom, and say what each level adds. Two ways of seeing that neither includes the other can share a level.</p>
     <ol class="outcomeSpace" aria-label="Outcome space, most inclusive first">${html}</ol>`;
 }
 const viewsOf = (ws) => (ws.project.method && toolOn(ws.project, 'defineCategories') ? ['board', 'define', 'map'] : ['board', 'map']);
@@ -249,7 +250,7 @@ function map(ws) {
   if (isPhen(ws)) return outcomeSpace(ws);
   return `${ws.project.categories.categories.length ? mapSvg(ws) : ''}
     <h2 class="pairsHead">What separates two ${groupWords(ws.project.method).many} (critical aspects)</h2>
-    <p class="small">A line joins two ${groupWords(ws.project.method).many} on the map once you write what separates them.</p>
+    <p data-help="">A line joins two ${groupWords(ws.project.method).many} on the map once you write what separates them.</p>
     ${pairList(ws)}`;
 }
 

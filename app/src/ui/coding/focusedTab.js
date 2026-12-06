@@ -29,7 +29,7 @@ function chooseHtml(ws, counts) {
   const rows = (all ? counts : counts.slice(0, SHOWN)).map(({ code, students }, k) => rowHtml(focused, code, students, k)).join('');
   const grouped = Object.keys(focused.groupedUnder).length;
   return `${title}
-    <p class="small">Your initial codes, most students first. Tick the most significant or frequent ones as focused codes. Group an initial code under a focused code when it says the same thing. The initial codes stay on the answers. Each choice is written in the audit trail.</p>
+    <p data-help="">Your initial codes, most students first. Tick the most significant or frequent ones as focused codes (Charmaz 2014). Group an initial code under a focused code when it says the same thing. The initial codes stay on the answers. Each choice is written in the audit trail.</p>
     <p class="small"><b>${plural(focused.chosen.length, 'focused code')}</b>${grouped ? ` · ${plural(grouped, 'code')} grouped under them` : ''} · ${plural(counts.length, 'initial code')}</p>
     <ul class="focusList">${rows}</ul>
     ${all ? '' : `<button class="btn small" id="focusAll" data-focus="focusAll">Show all ${counts.length} codes</button>`}`;

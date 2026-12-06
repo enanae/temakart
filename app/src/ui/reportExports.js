@@ -38,6 +38,7 @@ const EXPORTS = [
   {
     id: 'matrix',
     label: 'Framework matrix',
+    short: 'Spreadsheet: a sheet per theme, students by codes.',
     about: 'A spreadsheet with one sheet per theme: students as rows, codes as columns, your summary in each cell (Gale and colleagues 2013).',
     shown: (ws) => mainOf(ws.project) === MAIN.MATRIX,
     make(ws, context) {
@@ -49,6 +50,7 @@ const EXPORTS = [
   {
     id: 'words',
     label: 'Word counts and concordance lines',
+    short: 'Spreadsheet of your search terms and chosen lines.',
     about: 'A spreadsheet of the words you studied: uses and students in all answers and in each group, the codes applied to the answers that use them, and the lines you chose.',
     shown: (ws) => mainOf(ws.project) === MAIN.WORDS,
     make(ws, context) {
@@ -80,6 +82,7 @@ const EXPORTS = [
   {
     id: 'counts',
     label: 'Counts per group, student and answer',
+    short: 'Spreadsheet, one sheet per table.',
     about: 'A spreadsheet with one sheet per table: students per group for each category and code, codes per student, codes per answer.',
     make(ws, context) {
       const { sheets, texts } = countSheets(ws.project, context);
@@ -89,6 +92,7 @@ const EXPORTS = [
   {
     id: 'codebook',
     label: 'Codebook',
+    short: 'Definitions, rules and examples, for an appendix.',
     about: 'Codes with their category, definition, coding rule and example answer, the categories with what sets them apart, and earlier versions. For an appendix, or to import into NVivo, ATLAS.ti or MAXQDA (REFI-QDA codebook).',
     button: 'Save for Excel (.xlsx)',
     make(ws, context) {
@@ -114,6 +118,7 @@ const EXPORTS = [
   {
     id: 'qdpx',
     label: 'Project for NVivo, ATLAS.ti or MAXQDA (REFI-QDA)',
+    short: 'Holds the answers, with placeholders: keep it as safe as the data file.',
     about: 'The whole project in the exchange format these programs import: each student as one document and one case with their groups, your codes and coded segments under their categories, memos and the audit trail. It holds the answers, with placeholders, so keep it as safe as the data file.',
     button: 'Save (.qdpx)',
     make(ws, context) {
@@ -125,6 +130,7 @@ const EXPORTS = [
   {
     id: 'trail',
     label: 'Audit trail',
+    short: 'Every decision and memo, by day. Opens in Word.',
     about: 'Every decision and memo, by day and by kind, as text that opens in Word. For a supervisor or examiner.',
     make(ws) {
       const { text, texts } = trailText(ws.project, { title: `Audit trail: ${productName(ws.project).toLowerCase()}` });
@@ -134,6 +140,7 @@ const EXPORTS = [
   {
     id: 'answers',
     label: 'One row per answer (CSV)',
+    short: 'Codes and categories per answer, for your own tools.',
     about: 'For your own tools: each answer with its codes, categories and the answer as shown, with placeholders. A settings file is saved beside it.',
     make(ws, context) {
       const vectors = ws.reportVectors && context.vectors ? context.vectors() : null;
@@ -158,6 +165,7 @@ const EXPORTS = [
   {
     id: 'map',
     label: 'Map of all answers (picture)',
+    short: 'PNG with a legend and caption.',
     about: 'The map of all answers as a PNG picture, with a legend and a caption that says what the map can and cannot show.',
     shown: (ws, context) => mapOn(ws) && Boolean(context.vectors),
     make(ws, context) {
@@ -200,7 +208,8 @@ export function exportsHtml(ws, context) {
     const formats = formatsOf(entry);
     const buttons = formats.map(buttonHtml).join('');
     const checked = formats.find((f) => f.id === open);
-    return `<li class="exportItem"><div><b>${esc(entry.label)}</b><p class="small">${esc(entry.about)}</p></div>
+    // Design round 23: one short line here; what the file holds is under Help.
+    return `<li class="exportItem"><div><b>${esc(entry.label)}</b><p class="small">${esc(entry.short ?? entry.about)}</p>${entry.short ? `<p data-help="Exports"><b>${esc(entry.label)}:</b> ${esc(entry.about)}</p>` : ''}</div>
     ${formats.length > 1 ? `<div class="nav">${buttons}</div>` : buttons}
     ${entry.id === 'map' ? mapChoiceHtml(ws, context) : ''}
     ${entry.id === 'answers' && context.vectors ? vectorsHtml(ws, ws.corpus.vectors[0]?.length ?? 0) : ''}
@@ -208,14 +217,15 @@ export function exportsHtml(ws, context) {
   }).join('');
   const saved = ws.reportSaved ? `<p class="small" role="status">Saved to this computer only: ${esc(ws.reportSaved)}.</p>` : '';
   return `<h3 id="exportsTitle">Other exports</h3>
-    <p class="small">Each file is checked for words that may identify a student first. Files are made in this browser and saved to this computer only; nothing is sent.</p>
+    <p class="small">Each file is checked for identifying words first, and saved to this computer only; nothing is sent.</p>
     ${saved}<ul class="exportList">${items}</ul>`;
 }
 
 // Embeddings go in only when asked for, with what they are and why to
 // take care with them.
 const vectorsHtml = (ws, dims) => `<div class="vectorChoice"><label class="toggle"><input type="checkbox" id="withVectors" data-focus="withVectors"${ws.reportVectors ? ' checked' : ''} aria-describedby="vectorsHelp"> Include the embeddings</label>
-  <p class="small" id="vectorsHelp">The embedding of each answer: ${dims} numbers per answer, made from its words. Studies show text can partly be rebuilt from such numbers, so keep this file as safe as the answers themselves.</p></div>`;
+  <p class="small" id="vectorsHelp">Text can partly be rebuilt from embeddings: keep this file as safe as the answers.</p>
+  <p data-help="Exports">The embedding of each answer is ${dims} numbers per answer, made from its words. Studies show text can partly be rebuilt from such numbers, so keep this file as safe as the answers themselves.</p></div>`;
 
 const WHERE = { answer: 'in an answer', 'example answer': 'in an example answer', memo: 'in a memo', 'audit trail': 'in the audit trail', 'note in the audit trail': 'in a note in the audit trail', 'code definition': 'in a code definition', 'coding rule': 'in a coding rule', 'method choices draft': 'in the method choices draft', 'code or category name': 'in a code or category name', quote: 'in a quote', 'note on a quote': 'in your note on a quote', 'category name': 'in a category name', 'what sets a category apart': 'in what sets a category apart', 'code name': 'in a code name', 'summary in the framework matrix': 'in a summary in the framework matrix', 'studied word': 'in a word you study', 'condensed meaning unit': 'in a condensed meaning unit' };
 

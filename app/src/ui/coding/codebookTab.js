@@ -37,7 +37,7 @@ function sharePanel(ws) {
     <p>It holds your ${plural(codes, 'code')} with their definitions and coding rules, the answer id of each example, your de-identification decisions${memos ? `, your method settings and ${plural(memos, 'memo')} on codes` : ' and your method settings'}. Each de-identified word is named only by a fingerprint, so the words themselves stay out. It never holds interview text, which codes you applied to which answers, or the computer’s readings of the answers.</p>
     ${tick}
     ${ownDecided ? `<p class="small">${plural(ownDecided, 'word or phrase', 'words or phrases')} you typed in yourself on the De-identify step cannot go in without the words themselves. Tell your partner which, so they can add them.</p>` : ''}
-    <p class="small">Your partner opens the same interview file in their own browser and brings this file in on the Codebook step. A fingerprint of the interview file goes with it, so their app can check that you both have the same file.</p>
+    <p data-help="Share with a second coder">Your partner opens the same interview file in their own browser and brings this file in on the Codebook step. A fingerprint of the interview file goes with it, so their app can check that you both have the same file.</p>
     <div class="nav"><button class="btn small make" id="shareSave" data-focus="shareSave">Export the codebook</button><button class="btn small" id="shareCancel" data-focus="shareCancel">Cancel</button></div>
   </div>`;
 }
@@ -169,7 +169,7 @@ function versionList(ws, code) {
   const rows = ws.project.codeCards.earlier(code).map((v) => `<div class="version"><b class="small">${esc(when(v.at))}</b>
       <p><span class="small">Definition:</span> ${v.definition ? esc(v.definition) : none}</p>
       <p><span class="small">Coding rule:</span> ${v.rule ? esc(v.rule) : none}</p></div>`).join('');
-  return `<div class="bookForm"><p class="small">Earlier versions of the definition and rule, newest first. The one in use is in the entry above.</p>${rows}</div>`;
+  return `<div class="bookForm"><p class="small">Earlier versions, newest first.</p>${rows}</div>`;
 }
 
 // Design round 14: the answers closest in meaning to the code, from its
@@ -201,7 +201,9 @@ function closeList(ws, code, search) {
     return `<div class="bookAnswer"><p><span class="t">${html}</span> <small>${esc(who)}</small></p>
       <div class="nav"><button class="btn small make" data-apply-close="${index}" data-focus="closeApply-${k}">Apply code “${esc(code)}”</button><button class="btn small go" data-go="${index}" data-focus="closeGo-${k}">Open in ${coding(ws)}</button></div></div>`;
   }).join('');
-  return `<p class="small" tabindex="-1" data-focus="closeLede">Answers without “${esc(code)}”, closest in meaning to ${searchedWith(Boolean(search.definition), search.coded)} first. The embedding model reads them in this browser. It ranks, it does not judge: read each answer before you apply the code. <button class="btn small show" id="closeHow" data-focus="closeHow">How the computer reads</button></p>
+  return `<p class="small" tabindex="-1" data-focus="closeLede">Answers without “${esc(code)}”, closest in meaning to ${searchedWith(Boolean(search.definition), search.coded)} first.</p>
+    <div class="nav"><button class="btn small show" id="closeHow" data-focus="closeHow">How the computer reads</button></div>
+    <p data-help="Answers close to a code">The embedding model reads them in this browser. It ranks, it does not judge: read each answer before you apply the code.</p>
     ${changed}
     <div class="bookAnswers">${cards}</div>
     ${more > 0 ? `<button class="btn small" id="moreClose" data-focus="moreClose">Show ${more} more</button>` : ''}`;
@@ -215,7 +217,7 @@ function mergePanel(ws, code) {
     <label class="small label" for="mergeInto">Merge “${esc(code)}” into</label>
     <select class="field" id="mergeInto" data-focus="mergeInto">${others.map((c) => `<option value="${esc(c.code)}">${esc(c.code)} (${plural(c.students, 'student')})</option>`).join('')}</select>
     <div class="nav"><button class="btn small make" type="submit" data-focus="mergeGo">Merge ${plural(answers, 'answer')}</button><button class="btn small" type="button" id="mergeCancel">Cancel</button></div>
-    <p class="small">The code you merge into keeps its own definition and rule. Its empty fields are filled from “${esc(code)}”, and the audit trail says what was not kept.</p>
+    <p data-help="Merge">The code you merge into keeps its own definition and rule. Its empty fields are filled from “${esc(code)}”, and the audit trail says what was not kept.</p>
   </form>`;
 }
 
@@ -334,8 +336,8 @@ export function renderCodebookTab(body, ws) {
     return;
   }
   const head = ws.keepsCodebook()
-    ? `<div><h2 class="toolHead">Codebook</h2><span class="small">What each code means: a definition, an example and a coding rule for borderline answers.</span></div><div class="nav">${BRING_IN}${shareButton(ws)}</div>`
-    : '<div><h2 class="toolHead">Your codes</h2><span class="small">What each code means in your words, its answers and your memos about it.</span></div>';
+    ? `<div><h2 class="toolHead">Codebook</h2><span data-help="">What each code means: a definition, an example and a coding rule for borderline answers.</span></div><div class="nav">${BRING_IN}${shareButton(ws)}</div>`
+    : '<div><h2 class="toolHead">Your codes</h2><span data-help="">What each code means in your words, its answers and your memos about it.</span></div>';
   body.innerHTML = `${reportHtml(ws)}<div class="cmpTop">${head}</div>
     ${sharePanel(ws)}${defineHtml(ws)}
     <div class="book">${codeList(ws, code)}${card(ws, code)}</div>`;

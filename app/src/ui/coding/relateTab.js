@@ -75,7 +75,7 @@ function compareHtml(ws, things) {
     <button class="btn small" id="relateSwap" data-focus="relateSwap"${a && b ? '' : ' disabled'}>Swap A and B</button>
     ${pickHtml('relateB', 'B', things, b)}</div>`;
   const head = `<h3 id="compareTitle">1. Compare two categories or codes</h3>
-    <p class="small">Choose two. You see the answers that have only A, only B, or both, and how many students said each.</p>${picks}`;
+    <p data-help="">Choose two codes or categories. You see the answers that have only A, only B, or both, and how many students said each.</p>${picks}`;
   if (!a || !b) return head;
   if (valueOf(a) === valueOf(b)) return `${head}<p class="small">Choose two different ones.</p>`;
   const inA = answersOf(project, a);
@@ -161,7 +161,7 @@ function sortHtml(ws) {
   const { project } = ws;
   const memos = project.relations.sortedMemos(project.memos.memos);
   const title = '<h3 id="sortTitle">3. Sort memos (theoretical sorting)</h3>';
-  if (!memos.length) return `${title}<p class="small">No memos yet. Write memos on codes, categories and relations, then sort them here into the order of your theory.</p>`;
+  if (!memos.length) return `${title}<p class="small">No memos yet.</p><p data-help="Theoretical sorting">Write memos on codes, categories and relations, then sort them here into the order of your theory.</p>`;
   const items = memos.map((m, k) => `<li class="sortRow"><div><p class="small">On ${memoLine(project, m)}</p><p>${esc(project.deid.shown(m.text, null))}</p></div>
     <div class="nav sortButtons"><button class="btn small" data-move="${esc(m.id)}" data-by="-1" data-focus="up-${k}"${k === 0 ? ' disabled' : ''}>Move up</button>
     <button class="btn small" data-move="${esc(m.id)}" data-by="1" data-focus="down-${k}"${k === memos.length - 1 ? ' disabled' : ''}>Move down</button></div></li>`).join('');

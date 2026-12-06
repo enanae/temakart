@@ -38,7 +38,7 @@ function coreHtml(ws) {
   const categories = book.ordered().map((c) => `<option value="${esc(valueOf({ kind: 'category', ref: c.id }))}"${core?.kind === 'category' && core.ref === c.id ? ' selected' : ''}>${'– '.repeat(book.depthOf(c))}${esc(c.name)}</option>`).join('');
   const codes = project.codes.names().map((c) => `<option value="${esc(valueOf({ kind: 'code', ref: c }))}"${core?.kind === 'code' && core.ref.toLowerCase() === c.toLowerCase() ? ' selected' : ''}>${esc(c)}</option>`).join('');
   return `<h3 id="coreTitle">1. Choose the core category</h3>
-    <p class="small">The category your other categories relate to most, which explains most of what goes on in the answers. From here you code only for it and what relates to it. Theoretical coding shows the same core category.</p>
+    <p data-help="Core category">The category your other categories relate to most, which explains most of what goes on in the answers. From here you code only for it and what relates to it. Theoretical coding shows the same core category.</p>
     ${categories || codes ? `<label class="small"><span class="srOnly">Core category</span><select class="field" id="selectiveCore" data-focus="selectiveCore">
       <option value="">(none chosen yet)</option>
       ${categories ? `<optgroup label="Categories">${categories}</optgroup>` : ''}${codes ? `<optgroup label="Codes">${codes}</optgroup>` : ''}</select></label>`

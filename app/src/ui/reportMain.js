@@ -26,7 +26,8 @@ export function matrixHtml(ws, context) {
   const charted = table.rows.reduce((n, r) => n + r.cells.filter((c) => c && c !== CELL.NOT_CHARTED).length, 0);
   const cells = table.rows.reduce((n, r) => n + r.cells.filter(Boolean).length, 0);
   return `<section class="reportCat matrixReport" aria-labelledby="matrixTitle"><h4 id="matrixTitle">Framework matrix</h4>
-    <p class="small">One sheet per theme, one row per student with a code of the theme, one column per code. An empty cell: the student’s answers have no such code. “No summary yet”: they have it, but it is not charted. ${charted} of ${plural(cells, 'coded cell')} on this sheet have a summary.</p>
+    <p data-help="Framework matrix">One sheet per theme, one row per student with a code of the theme, one column per code. An empty cell: the student’s answers have no such code. “No summary yet”: they have it, but it is not charted.</p>
+    <p class="small">${charted} of ${plural(cells, 'coded cell')} on this sheet have a summary.</p>
     ${sheets}
     <div class="satTable matrixTable"><table><caption class="small">${esc(table.name)}: ${plural(table.rows.length, 'student')}</caption>
     <thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div></section>`;

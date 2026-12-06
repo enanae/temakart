@@ -91,7 +91,8 @@ export function renderPreconceptionsStep(body, ws) {
   if (ws.project.method?.id === 'abd') { renderTheoriesStep(body, ws); return; }
   const written = ws.project.expectation?.text ?? '';
   body.innerHTML = `<div class="box preStep"><h2 class="toolHead">Your preconceptions</h2>
-    <p class="small" id="preHelp">${preconceptionsHelp(ws.project.method?.id)} Only you see this. It is kept with the project and shown next to your results when you compare groups. A change is written in the audit trail.</p>
+    <p class="small" id="preHelp">${preconceptionsHelp(ws.project.method?.id)}</p>
+    <p data-help="">Only you see this. It is kept with the project and shown next to your results when you compare groups. A change is written in the audit trail.</p>
     <label class="srOnly" for="preText">Your preconceptions</label>
     <textarea id="preText" class="field" data-focus="preText" aria-describedby="preHelp">${esc(written)}</textarea>
     <div class="nav"><button class="btn" id="preSave" data-focus="preSave">Save</button></div></div>`;

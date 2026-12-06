@@ -24,20 +24,21 @@ function reportHtml(ws) {
 
 function sharePart(ws) {
   return `<li class="coderPart"><h3>Share the codebook</h3>
-    <p>Start from the same codes, definitions and coding rules. You export the codebook on ${codebook(ws)}, and your partner imports it there.</p>
+    <p class="small">Export it on ${codebook(ws)}; your partner imports it there.</p>
     <div class="nav"><button class="btn small go" id="toBook" data-focus="toBook">Go to ${codebook(ws)}</button></div></li>`;
 }
 
 function savePart(ws) {
   const seen = lookedAt(ws.project).filter((id) => ws.indexById.has(id)).length;
   return `<li class="coderPart"><h3>Code alone, then save your coding file</h3>
-    <p>Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the ${plural(seen, 'answer')} you have looked at, the answer id, a fingerprint of the answer and your codes. It never holds interview text or memos.</p>
+    <p class="small">It holds ids, fingerprints and your codes for ${plural(seen, 'answer')}, never interview text or memos.</p>
+    <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have looked at, the answer id, a fingerprint of the answer and your codes. It never holds interview text or memos.</p>
     <label class="cardField"><span>Your name or initials, so the two files can be told apart</span>
       <input class="field" id="coderName" data-focus="coderName" value="${esc(ws.project.coders.me)}" autocomplete="off" maxlength="40"></label>
     <div class="nav"><button class="btn small make" id="saveCoding" data-focus="saveCoding"${seen ? '' : ' disabled'}>Export my coding file</button>
       <label class="btn small fileBtn">Import my own coding file
         <input type="file" id="ownCodingFile" data-focus="ownCodingFile" accept=".xlsx" class="srOnly"></label></div>
-    <p class="small">${seen ? '' : `Code a few answers in ${coding(ws)} first. `}On a computer that does not keep your work, such as a shared lab PC, the coding file is the only thing you need to keep: bring it back here next time.</p></li>`;
+    <p class="small">${seen ? '' : `Code a few answers in ${coding(ws)} first. `}</p><p data-help="Coding file">On a computer that does not keep your work, such as a shared lab PC, the coding file is the only thing you need to keep: bring it back here next time.</p></li>`;
 }
 
 const partnerName = (ws) => ws.project.coders.partner?.name || 'Your partner';
@@ -62,7 +63,8 @@ function segmentTable(ws) {
     <thead><tr><th scope="col">Code</th><th scope="col">Matched</th><th scope="col">Only you</th><th scope="col">Only ${esc(partnerLower(ws))}</th><th scope="col">Agreement</th><th scope="col">Alpha</th></tr></thead>
     <tbody>${rows}</tbody>
     <tfoot><tr><th scope="row">All codes</th><td>${o.matched}</td><td>${o.onlyMine}</td><td>${o.onlyTheirs}</td><td>${percent(o.agreement)}</td><td>${alphaText(o.alpha)}</td></tr></tfoot></table>
-    <p class="small">From the ${plural(r.answers, 'answer')} you both coded. A code on a whole answer counts as a segment over the whole answer. Agreement: matched pairs out of all segments, a pair counted once. Alpha: Krippendorff’s alpha on the text (unitized alpha; ATLAS.ti calls it alpha binary), character by character, with text neither of you coded counted too; it needs no match rule.</p></div>`;
+    <p class="small">From the ${plural(r.answers, 'answer')} you both coded.</p>
+    <p data-help="By coded segment">A code on a whole answer counts as a segment over the whole answer. Agreement: matched pairs out of all segments, a pair counted once. Alpha: Krippendorff’s alpha on the text (unitized alpha; ATLAS.ti calls it alpha binary), character by character, with text neither of you coded counted too; it needs no match rule.</p></div>`;
 }
 
 // F4: off by default; one line says what it measures.
@@ -70,7 +72,7 @@ function alphaBlock(ws) {
   const on = ws.project.coders.alphaOn;
   const head = `<div class="alphaSwitch"><button class="toolSwitch" role="switch" aria-checked="${on}" id="alphaSwitch" data-focus="alphaSwitch" aria-describedby="alphaNote">
       <span class="track" aria-hidden="true"><span class="knob"></span></span><b>Krippendorff’s alpha</b></button>
-    <span class="small" id="alphaNote">Agreement beyond chance, on the two codings as they were before you settled anything: 1 is full agreement, 0 is what chance alone would produce. Krippendorff suggests at least 0.800, or 0.667 for tentative conclusions. Reflexive approaches do not use it.</span></div>`;
+    <span class="small" id="alphaNote">1 is full agreement, 0 is chance. Krippendorff suggests at least 0.800 (0.667 for tentative conclusions).</span><span data-help="Krippendorff’s alpha">Agreement beyond chance, on the two codings as they were before you settled anything: 1 is full agreement, 0 is what chance alone would produce. Krippendorff suggests at least 0.800, or 0.667 for tentative conclusions. Reflexive approaches do not use it.</span></div>`;
   if (!on) return head;
   const a = agreementOf(ws.project);
   const rows = a.codes.map((c) => `<tr><th scope="row">${esc(c.code)}</th><td>${c.both}</td><td>${c.onlyMine}</td><td>${c.onlyTheirs}</td><td>${alphaText(c.alpha)}</td></tr>`).join('');
@@ -78,7 +80,8 @@ function alphaBlock(ws) {
     <thead><tr><th scope="col">Code</th><th scope="col">Both applied it</th><th scope="col">Only you</th><th scope="col">Only ${esc(partnerLower(ws))}</th><th scope="col">Alpha</th></tr></thead>
     <tbody>${rows}</tbody>
     <tfoot><tr><th scope="row">All codes</th><td></td><td></td><td></td><td>${alphaText(a.overall)}</td></tr></tfoot></table>
-    <p class="small">From the ${plural(a.answers, 'answer')} you both coded. An answer has a code when the whole answer or any part of it has it. All codes counts every answer and code once. Alpha cannot be computed for a code neither of you used on these answers, or one you both applied to every answer.</p></div>
+    <p class="small">From the ${plural(a.answers, 'answer')} you both coded.</p>
+    <p data-help="By answer">An answer has a code when the whole answer or any part of it has it. All codes counts every answer and code once. Alpha cannot be computed for a code neither of you used on these answers, or one you both applied to every answer.</p></div>
     ${segmentTable(ws)}`;
 }
 
@@ -141,7 +144,8 @@ function comparePart(ws) {
       <input type="file" id="partnerFile" data-focus="partnerFile" accept=".xlsx" class="srOnly"></label>`;
   if (!partner) {
     return `<li class="coderPart"><h3>Compare your coding</h3>
-      <p>When you have both finished, import your partner’s coding file. Until then their codes stay out of this browser, so your judgements stay independent.</p>
+      <p class="small">Do this when you have both finished.</p>
+      <p data-help="Compare your coding">Import your partner’s coding file when you have both finished. Until then their codes stay out of this browser, so your judgements stay independent.</p>
       <div class="nav">${bringIn('Import my partner’s coding file')}</div></li>`;
   }
   const rows = ws.shownDisagreements();
@@ -162,7 +166,8 @@ function comparePart(ws) {
 export function renderCodersTab(body, ws) {
   const step = ws.routeNav.step?.tool === 'intercoder' ? ws.routeNav.step.label : 'Intercoder reliability';
   body.innerHTML = `${reportHtml(ws)}<div class="cmpTop"><div><h2 class="toolHead">${esc(step)}</h2>
-    <span class="small">Two coders code the same answers alone, then compare. The files go between you the way you already share documents; this app sends nothing.</span></div></div>
+    <span class="small">This app sends nothing; you share the files yourselves.</span>
+    <span data-help="">Two coders code the same answers alone, then compare. The files go between you the way you already share documents.</span></div></div>
     <ol class="coderParts">${sharePart(ws)}${savePart(ws)}${comparePart(ws)}</ol>`;
   wireCompare(body, ws);
   $('#codersClose', body)?.addEventListener('click', () => ws.closeCodersReport());
