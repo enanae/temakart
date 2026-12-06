@@ -377,7 +377,7 @@ GSDMM (for short texts)	baseline 2026-12-06
 Gale and colleagues	baseline 2026-12-06
 Gale and colleagues (2013)	baseline 2026-12-06
 Generating initial themes	baseline 2026-12-06
-Getting the embedding model ready on this computer…	baseline 2026-12-06
+Finding similar answers on this computer: …	plain: design round 25, one percentage for the whole wait
 Glaser and Strauss (1967)	baseline 2026-12-06
 Glaser’s classic variant	baseline 2026-12-06
 Go through the skipped answers again	baseline 2026-12-06
@@ -398,7 +398,6 @@ Groups of codes are called	baseline 2026-12-06
 Help	software: NVivo, ATLAS.ti, MAXQDA (their Help menu); design round 23: one Help button per screen
 Hid similar answers again	baseline 2026-12-06
 Hidden	baseline 2026-12-06
-Hidden while you code blind	baseline 2026-12-06
 Hide again	baseline 2026-12-06
 Hide details	baseline 2026-12-06
 Hide how this is measured	baseline 2026-12-06
@@ -762,7 +761,7 @@ Show as a map	baseline 2026-12-06
 Show as a table	baseline 2026-12-06
 Show beside each answer Background columns, also for comparing groups	plain: the same words, shortened (design round 23)
 Show every use	baseline 2026-12-06
-Show for this answer	baseline 2026-12-06
+Show similar answers	plain: design round 25, the one button while coding blind ("similar answers" as in the guide)
 Show from now on	baseline 2026-12-06
 Show the answers as	baseline 2026-12-06
 Show the first …	baseline 2026-12-06
@@ -779,7 +778,6 @@ Showed similar answers from now on	baseline 2026-12-06
 Shown too	baseline 2026-12-06
 Similar	baseline 2026-12-06
 Similar answers	baseline 2026-12-06
-Similar answers are hidden	baseline 2026-12-06
 Similar answers while reading	baseline 2026-12-06
 Skip the questions	baseline 2026-12-06
 Skip …	baseline 2026-12-06
@@ -797,7 +795,6 @@ Start reading	baseline 2026-12-06
 Start round …	baseline 2026-12-06
 Start something new	baseline 2026-12-06
 Started before methods were added	baseline 2026-12-06
-Starting the embedding model on this computer…	baseline 2026-12-06
 Static embedding models (model2vec)	baseline 2026-12-06
 Step … of …	baseline 2026-12-06
 Step … repeats	baseline 2026-12-06

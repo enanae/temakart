@@ -317,11 +317,11 @@ try {
   check(/Looks familiar · /.test(await page.textContent('.variety')) && !/\d/.test(await page.textContent('.variety')), 'Looks familiar is words, not a number');
   await page.click('#mostDifferent');
   check(await stays('#mostDifferent', 5) <= 1, 'Next most different stays in place over 5 presses');
-  check((await page.locator('.seal').count()) === 1, 'similar answers start sealed');
+  check((await page.locator('.sealed').count()) === 1, 'similar answers start sealed');
   await page.click('#openHere');
   check((await page.locator('.similarOpen .card').count()) === 5, 'opening shows five similar answers for this answer');
   await page.click('#nextInOrder');
-  check((await page.locator('.seal').count()) === 1, 'the seal closes again on the next answer');
+  check((await page.locator('.sealed').count()) === 1, 'the seal closes again on the next answer');
   // Codes to categories.
   await page.click('[data-tool="categories"]');
   await page.fill('#categoryName', 'Changing as a person');

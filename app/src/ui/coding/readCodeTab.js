@@ -4,6 +4,7 @@
 // on its button. K is Back here, as in every step (round 4, R10).
 // The move buttons sit at the top of the answer, so they stay in place
 // whatever the answer's length; on a phone they sit in a bar at the bottom.
+import { readyLineHtml } from './readyLine.js';
 import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
 import { codingWords, methodById, HELPS, groupWords } from '../../core/methods.js';
@@ -231,9 +232,9 @@ function yourCodes(ws) {
 }
 
 function varietyBar(ws) {
-  // Design round 10 (cause K5): until the similar answers are ready only
-  // their progress shows here; the coverage line comes when it can be used.
-  if (!ws.hasMeaning) return `<div class="variety">${ws.meaningStatus.slot()}</div>`;
+  // Design round 10 (cause K5) and 25: the coverage line comes when it can
+  // be used; until then nothing shows here.
+  if (!ws.hasMeaning) return '';
   const likeSeen = ws.variety.likeSeen();
   const words = varietyWords(likeSeen, ws.project.readAnswers.size);
   // The bar shows how much of the range is covered, never a score.
@@ -242,13 +243,12 @@ function varietyBar(ws) {
     <p class="small">“Most different” (D) reads by maximum variation: you see the full range early.</p></div>`;
 }
 
-const SEAL_ICON = '<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="3"/><path d="M6 14l18 13 18-13"/><circle cx="24" cy="27" r="5" fill="var(--yellow)"/></svg>';
 
 // Round 5, S16: "code blind" belongs to methods that read answers first; a
 // method that starts from words just keeps similar answers out of the way.
-function sealHeading(ws) {
+function hiddenWhy(ws) {
   const fromWords = methodById(ws.project.method?.id)?.help === HELPS.WORDS;
-  return fromWords ? 'Similar answers are hidden' : 'Hidden while you code blind';
+  return fromWords ? 'Similar answers are kept out of the way until you ask for them.' : 'Similar answers are hidden while you code blind, so your own view forms before the computer\'s.';
 }
 
 // A similar answer as it shows in the project (placeholders and all),
@@ -267,26 +267,26 @@ function hasSentences(text) {
   return sentenceRanges(text).length > 1;
 }
 
+// Design round 25: computer help is silent until it is asked for. While
+// the similar answers are hidden (coding blind), the column has one plain
+// button, and nothing about the computer; once asked for, or where the
+// method shows them while reading, the shared ready line says how far the
+// computer is until they are ready.
 function similarBox(ws) {
-  if (!ws.hasMeaning) {
-    if (ws.similarVisible) return '<div class="seal"><h2>Similar answers</h2><p class="small">Similar answers appear here once they are ready.</p></div>';
-    return `<div class="seal">${SEAL_ICON}<h2>${sealHeading(ws)}</h2>
-      <p class="small">Similar answers can be shown once they are ready.</p></div>`;
-  }
-  const list = ws.similarTo(ws.current);
   if (!ws.similarVisible) {
-    return `<div class="seal">${SEAL_ICON}<h2>${sealHeading(ws)}</h2>
-      <p class="small">Hidden: the ${plural(list.length, 'answer')} from other students closest to this one.</p>
-      <p data-help="Similar answers">Many researchers code blind first, so their own view forms before the computer's. Showing the similar answers is always allowed and is written in the audit trail.</p>
-      <div class="nav"><button class="btn small show" id="openHere" data-focus="openHere">Show for this answer</button><button class="btn small show" id="openForGood" data-focus="openForGood">Show from now on</button></div></div>`;
+    return `<div class="sealed"><button class="btn small show" id="openHere" data-focus="openHere">Show similar answers</button>
+      <p data-help="Similar answers">${hiddenWhy(ws)} Showing them is always allowed and is written in the audit trail. “Show similar answers” shows them for this answer; “Show from now on”, beside them, keeps them shown.</p></div>`;
   }
+  if (!ws.hasMeaning) return readyLineHtml(ws, 'Similar answers show here once the computer has found them.', { waiting: true });
+  const list = ws.similarTo(ws.current);
   const here = ws.answer(ws.current).text;
   const apply = codeToApply(ws);
   const cards = list.map(([j, similarity], k) => `<div class="nearCard" data-arrow-item><button class="card plain" data-go="${j}" data-focus="similar-${k}">
       <span class="t clip">${nearHtml(ws, ws.answer(j), here)}</span><small><span class="nearNo" aria-hidden="true">${k + 1}</span>${closenessLabel(similarity)} · ${esc(ws.studentName(j))}</small></button>${applyHtml(ws, apply, j, k)}</div>`).join('');
-  const seal = ws.project.similarOpen
+  const blind = ws.project.help !== HELP.WHILE;
+  const seal = !blind ? '' : ws.project.similarOpen
     ? '<button class="btn small show" id="sealAgain" data-focus="sealAgain">Hide again</button>'
-    : '<span class="small">Hidden again when you move on.</span>';
+    : '<button class="btn small show" id="openForGood" data-focus="openForGood">Show from now on</button>';
   const why = '<button class="btn small show" id="whyThese" data-focus="whyThese">Why these?</button>';
   return `<div class="similarOpen"><div class="sideHead"><h2>Similar answers</h2>${why}${seal}</div>
     <div class="nearTop"><p class="small nearNote">${list.some(([j]) => hasSentences(ws.answer(j).text)) ? 'Underlined: the sentence with most words in common. ' : ''}Press one to open it.</p><p data-help="Similar answers">Press a similar answer to open it${apply ? `, or apply code “${esc(apply)}” to it` : ''}. Closer to the middle of the picture is more similar.</p><div class="nearMap" id="nearMap"></div></div>
@@ -366,10 +366,9 @@ export function renderReadCodeTab(body, ws) {
       <div class="nav moveBar">
         <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly"> Back</span> ${key('K')}</button>
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${key('J')}</button>
-        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${ws.hasMeaning ? '' : 'disabled aria-describedby="differentWait"'}>Most different ${key('D')}</button>
+        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${ws.hasMeaning ? '' : 'disabled hidden'}>Most different ${key('D')}</button>
       </div>
       ${inList ? '' : questionScope(ws)}
-      ${ws.hasMeaning ? '' : '<p class="srOnly" id="differentWait">“Most different” is ready once the similar answers are ready.</p>'}
       ${work}
     </div>
     <div class="side" id="side">
@@ -377,8 +376,6 @@ export function renderReadCodeTab(body, ws) {
       ${similarInRow ? '' : similarBox(ws)}
       ${similarFirst ? yourCodes(ws) : ''}
       ${varietyBar(ws)}
-      ${ws.project.help === HELP.WHILE ? '' : `<div class="waiting"><b>The computer is waiting</b><p data-help="Negative cases">You chose to code first. When a code feels settled, look for negative cases: the computer shows answers the code may have missed and answers that may not fit.</p>
-        <button class="btn small go" id="toChallenge" data-focus="toChallenge">Negative cases</button></div>`}
     </div>
   </div>`;
   body.innerHTML = html;
@@ -574,7 +571,6 @@ function wire(body, ws) {
   drawNear(body, ws);
   for (const tab of $$('[data-page]', body)) tab.onclick = () => ws.go(Number(tab.dataset.page));
   showNearSentences(body);
-  $('#toChallenge', body)?.addEventListener('click', () => ws.showTab('challenge', 'challengeCode'));
   $('#toBook', body)?.addEventListener('click', () => ws.openStepWithTab('codebook'));
   $('#openHere', body)?.addEventListener('click', () => ws.openSimilarHere());
   $('#openForGood', body)?.addEventListener('click', () => ws.openSimilarForGood());

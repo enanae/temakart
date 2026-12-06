@@ -2,6 +2,7 @@
 // tab of the reading screen): answers with a paragraph that has no close
 // neighbour in anyone else's answers. Read on purpose, one by one; pressing
 // one opens it for coding. Unread first, ten at a time; read ones fold.
+import { readyLineHtml } from './readyLine.js';
 import { $, $$, esc } from '../dom.js';
 import { closenessLabel } from '../../core/closeness.js';
 import { markedHtml } from './parts.js';
@@ -31,7 +32,7 @@ function card(ws, { i, best }, seen) {
 
 export function renderOutliersTab(body, ws) {
   if (!ws.hasMeaning) {
-    body.innerHTML = `<div class="unusual"><p class="lede">Outliers are answers with no close neighbour in anyone else's answers. They can be listed once the similar answers are ready.</p>${ws.meaningStatus.slot()}</div>`;
+    body.innerHTML = `<div class="unusual">${readyLineHtml(ws, 'Outliers are answers with no close neighbour in anyone else\'s answers. The computer is still finding the similar answers.', { waiting: true })}</div>`;
     return;
   }
   const all = outlierAnswers(ws);

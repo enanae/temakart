@@ -88,6 +88,8 @@ test('De-identify groups words by the rule that found them, one decision per gro
 
 test('the coding screen shows no explanation for tools not ready yet (cause K5)', () => {
   const tab = read('../src/ui/coding/readCodeTab.js');
-  assert.match(tab, /<p class="srOnly" id="differentWait">/, 'the wait is told to screen readers only; the disabled button keeps its place');
+  // Design round 25: a move that can't work yet is not shown at all.
+  assert.match(tab, /\$\{ws\.hasMeaning \? '' : 'disabled hidden'\}/, 'Most different is hidden until the similar answers are ready');
+  assert.doesNotMatch(tab, /The computer is waiting/, 'no box about computer help that is off');
   assert.doesNotMatch(tab, /shown once the similar answers are ready/);
 });

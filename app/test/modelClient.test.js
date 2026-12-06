@@ -112,8 +112,3 @@ test('progress calls reach every listener that has the method, including late on
   assert.deepEqual(seen, ['a1', 'a2', 'b2', 'b failed']);
 });
 
-test('time left follows the share of work done', async () => {
-  const { timeLeft } = await import('../src/ui/meaningStatus.js');
-  assert.equal(timeLeft(0, 0.25, 10000), 30, 'a quarter done in 10 s leaves 30 s');
-  assert.equal(timeLeft(0, 0, 10000), null, 'no estimate before any work is done');
-});
