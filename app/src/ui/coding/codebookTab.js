@@ -78,14 +78,38 @@ function codeList(ws, shown) {
   const counts = ws.project.codeNames()
     .map((code) => ({ code, students: students(ws, code) }))
     .sort((a, b) => b.students - a.students || a.code.localeCompare(b.code));
-  const rows = counts.map(({ code, students: n }) => {
+  const row = ({ code, students: n }) => {
     const on = code === shown;
     return `<button class="bookRow${on ? ' on' : ''}" data-book="${esc(code)}" data-focus="book-${esc(code)}" aria-pressed="${on}">
       <b>${esc(code)}</b><span class="small">${plural(n, 'student')}</span></button>`;
-  }).join('');
+  };
+  const rows = groupedRows(ws, counts, shown, row);
   const undefinedCount = counts.filter(({ code }) => !isDefined(ws, code)).length;
   const note = undefinedCount ? `${plural(undefinedCount, 'code')} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. Defining them helps before you hand the codebook to a second coder.` : 'Every code has a definition.';
   return `<div class="bookList"><h2>${plural(counts.length, 'code')}</h2><p class="small" id="bookNote">${note}</p>${rows}</div>`;
+}
+
+// Re-entry walk (6 Dec): 91 codes in one flat list were five to seven
+// screens. With categories, the list follows them, each a fold that opens
+// on the code shown; codes in no category come last.
+function groupedRows(ws, counts, shown, row) {
+  const book = ws.project.categories;
+  if (!book.top.length) return counts.map(row).join('');
+  const inCategory = (category) => new Set(book.allCodes(category).map((c) => c.toLocaleLowerCase()));
+  const fold = (name, list, colour = null) => {
+    if (!list.length) return '';
+    const open = list.some((c) => c.code === shown);
+    return `<details class="bookGroup"${open ? ' open' : ''}><summary>${colour ? `<span class="swatch" style="background:var(${esc(colour)})"></span>` : ''}<b>${esc(name)}</b> <span class="small">${plural(list.length, 'code')}</span></summary>${list.map(row).join('')}</details>`;
+  };
+  const placed = new Set();
+  const groups = book.top.map((category) => {
+    const names = inCategory(category);
+    const list = counts.filter((c) => names.has(c.code.toLocaleLowerCase()));
+    for (const c of list) placed.add(c.code);
+    return fold(category.name, list, category.colour);
+  });
+  const loose = counts.filter((c) => !placed.has(c.code));
+  return groups.join('') + fold('In no category yet', loose);
 }
 
 // code: mark the parts of the answer that have it (design round 6).

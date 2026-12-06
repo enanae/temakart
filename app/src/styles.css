@@ -582,6 +582,11 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;align-items:start}
 .bookList{display:grid;gap:6px;align-content:start}
 .bookList p{margin:6px 0 0}
+.bookGroup{display:grid;gap:6px}
+.bookGroup>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;border-bottom:1px solid var(--line)}
+.bookGroup[open]>summary{margin-bottom:4px}
+.bookGroup .swatch{width:12px;height:12px;border-radius:3px;flex:none}
+.moreCodes{margin:4px 0 0}
 .bookRow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px;padding:6px 12px;text-align:left;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);cursor:pointer;font:inherit;color:var(--ink)}
 .bookRow.on{border-color:var(--ink);box-shadow:inset 6px 0 0 var(--green)}
 .bookRow:hover{border-color:var(--ink)}
@@ -1008,6 +1013,8 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .homePage{display:grid;gap:16px}
 .homeTitle{margin:0;font-size:24px}
 .homePage .lede{margin:0}
+.homeWhere{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.homeWhere p{margin:0}
 .homeCols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;align-items:start}
 .homeCol{display:grid;gap:16px}
 .homePage h3{margin:0;font-size:17px}
@@ -1019,9 +1026,9 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .dataGrid tfoot td{text-align:center;color:var(--soft)}
 .gridCell{padding:0}
 .gridCell.none{text-align:center;color:var(--pencil)}
-.gridOpen{display:block;width:48px;height:40px;padding:0;border:1px solid var(--line);border-radius:6px;cursor:pointer;
+.gridOpen{display:block;width:48px;height:44px;padding:0;border:1px solid var(--line);border-radius:6px;cursor:pointer;
   background:linear-gradient(90deg,var(--lblue) var(--readW),var(--line) var(--readW)) 6px 10px/calc(100% - 12px) 8px no-repeat,
-    linear-gradient(90deg,var(--yellow) var(--codedW),var(--line) var(--codedW)) 6px 22px/calc(100% - 12px) 8px no-repeat,var(--panel)}
+    linear-gradient(90deg,var(--yellow) var(--codedW),var(--line) var(--codedW)) 6px 24px/calc(100% - 12px) 8px no-repeat,var(--panel)}
 .gridOpen:hover{border-color:var(--ink)}
 .gridOpen:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .key.read{--c:var(--lblue)}

@@ -18,12 +18,12 @@ function questionLabels(ws, questions) {
 }
 
 function carryOnHtml(ws) {
-  const { steps, current } = ws.routeNav;
-  const step = steps[current];
+  const { steps } = ws.routeNav;
+  const step = steps[ws.workStep ?? ws.routeNav.current];
   if (!step) return '';
   const where = step.number ? `step ${step.number}: ${step.label}` : step.label;
-  return `<p>You were at <b>${esc(where)}</b>.</p>
-    <div class="nav"><button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Carry on at ${esc(step.number ? `step ${step.number}` : step.label)}</button></div>`;
+  return `<div class="homeWhere"><p>You were at <b>${esc(where)}</b>.</p>
+    <button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Carry on at ${esc(step.number ? `step ${step.number}` : step.label)}</button></div>`;
 }
 
 // What the session did, in one sentence, or nothing when it coded nothing.
@@ -50,8 +50,9 @@ function sessionHtml(ws) {
 
 function memosHtml(ws) {
   const memos = ws.memosAbout({ kind: 'project' }).slice(0, MEMOS_SHOWN);
+  // The hint shows until the first memo on the project; then the memos speak for themselves.
   return `<section class="box homeMemos">
-    <p class="small">A memo on the project before you stop is the quickest way back in: what you were doing, and what you meant to try next.</p>
+    ${memos.length ? '' : '<p class="small">A memo on the project before you stop is the quickest way back in: what you were doing, and what you meant to try next.</p>'}
     ${memoBlockHtml({ kind: 'project' }, memos, ws.memoWriting, { heading: 'Memos on the project' })}
   </section>`;
 }
@@ -135,11 +136,11 @@ export function renderHomeTab(body, ws) {
     <p class="lede">${esc(ws.fileName ?? '')}: ${plural(ws.answers.length, 'answer')} from ${plural(people, 'student')} to ${plural(questions, 'question')}. You have read ${num(ws.project.readAnswers.size)}.</p>
     ${carryOnHtml(ws)}
     <div class="homeCols">
-      <div class="homeCol">${memosHtml(ws)}${sessionHtml(ws)}${codebookHtml(ws)}</div>
+      <div class="homeCol">${memosHtml(ws)}${codebookHtml(ws)}${sessionHtml(ws)}</div>
       <div class="homeCol">${gridHtml(ws)}</div>
     </div>
   </div>`;
-  $('#homeCarryOn', body)?.addEventListener('click', () => ws.routeNav.open(ws.routeNav.current, ws));
+  $('#homeCarryOn', body)?.addEventListener('click', () => ws.routeNav.open(ws.workStep ?? ws.routeNav.current, ws));
   $('#homeTrail', body)?.addEventListener('click', () => ws.projectBar.open('history'));
   $('#homeBook', body)?.addEventListener('click', () => ws.openStepWithTab('codebook'));
   wireGridKeys(body);

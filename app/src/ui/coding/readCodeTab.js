@@ -136,12 +136,19 @@ function pageTabs(ws) {
   return `<nav class="pageTabs" aria-label="This student's answers">${tabs}</nav>`;
 }
 
+// Re-entry walk (6 Dec): with 91 codes the full list beside the answer was
+// six screens. It shows the most used; the code field still suggests every
+// code as you type, and the Codebook has them all.
+const CODES_BESIDE = 12;
+
 function yourCodes(ws) {
   const counts = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
-  const rows = counts.map(({ code, students }) => `<div class="mineRow"><span class="code">${esc(code)}</span><span class="small">${plural(students, 'student')}</span></div>`).join('');
+  const more = counts.length - CODES_BESIDE;
+  const rows = counts.slice(0, CODES_BESIDE).map(({ code, students }) => `<div class="mineRow"><span class="code">${esc(code)}</span><span class="small">${plural(students, 'student')}</span></div>`).join('');
   return `<div class="sideHead"><h2>Your codes</h2><span class="small">${plural(counts.length, 'code')}, by students</span></div>
     <p class="small">${esc(codingWords(ws.project.method).hint)}</p>
-    <div class="mine">${rows || '<p class="small">Codes you add show here, with how many students have each.</p>'}</div>`;
+    <div class="mine">${rows || '<p class="small">Codes you add show here, with how many students have each.</p>'}</div>
+    ${more > 0 ? `<p class="small moreCodes">The ${CODES_BESIDE} used by most students. ${plural(more, 'more code')}: type in the code field to find one.</p><div class="nav"><button class="btn small show" id="toBook" data-focus="toBook">Open the codebook</button></div>` : ''}`;
 }
 
 function varietyBar(ws) {
@@ -380,6 +387,7 @@ function wire(body, ws) {
   for (const tab of $$('[data-page]', body)) tab.onclick = () => ws.go(Number(tab.dataset.page));
   showNearSentences(body);
   $('#toChallenge', body)?.addEventListener('click', () => ws.showTab('challenge', 'challengeCode'));
+  $('#toBook', body)?.addEventListener('click', () => ws.openStepWithTab('codebook'));
   $('#openHere', body)?.addEventListener('click', () => ws.openSimilarHere());
   $('#openForGood', body)?.addEventListener('click', () => ws.openSimilarForGood());
   $('#sealAgain', body)?.addEventListener('click', () => ws.sealSimilar());
