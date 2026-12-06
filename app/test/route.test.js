@@ -221,14 +221,18 @@ test('a project from before methods keeps every corpus tool', () => {
 // Round 4, R17 and R1: steps not built yet keep their place but get no
 // number, Next skips them, and a step that opens the same screen as an
 // earlier one says so.
-test('steps not built yet have no number, and the next built step follows', () => {
-  const steps = routeOf(withMethod('dca', 'hsiehShannon')); // Answers no code fits is not built yet
-  const later = steps.find((s) => !s.home);
-  assert.equal(later.number, null);
-  assert.deepEqual(steps.filter((s) => s.home).map((s) => s.number), steps.filter((s) => s.home).map((_, i) => i + 1));
-  assert.equal(builtCount(steps), steps.length - steps.filter((s) => !s.home).length);
-  const at = steps.indexOf(later);
-  assert.equal(nextBuilt(steps, at - 1), at + 1);
+test('every step in every route is built now', () => {
+  for (const method of METHODS) for (const kind of method.kinds) {
+    assert.ok(routeOf(withMethod(method.id, kind.id)).every((s) => s.home && s.number), `${method.id}/${kind.id}`);
+  }
+});
+
+// The rule stays for tools from later epics: a step with no screen gets
+// no number, and Next goes past it.
+test('a step not built yet would have no number, and Next skips it', () => {
+  const steps = [{ home: {} }, { home: null }, { home: {} }];
+  assert.equal(builtCount(steps), 2);
+  assert.equal(nextBuilt(steps, 0), 2);
 });
 
 test('a step that opens the same screen as an earlier step names it', () => {
