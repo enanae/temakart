@@ -4,12 +4,14 @@
 // the picked method: its kinds, its steps, three settings and what it
 // leaves out at the start. Nothing is picked in advance.
 import { $, $$, esc } from './dom.js';
+import { plural } from './plural.js';
 import { renderNotSureScreen } from './notSureScreen.js';
 import { HELP_NAMES } from '../core/project.js';
 import {
   GROUPS, METHODS, OWN, TOOL_STATE, CALLED, UNIT_NAMES, CODING_UNIT, HELPS,
-  methodById, kindOf, presetFor, toolById, helpBuilt,
+  methodById, kindOf, presetFor, toolById, helpBuilt, TOOLS,
 } from '../core/methods.js';
+import { routeOf, builtCount, homeOf } from '../core/route.js';
 
 const UNIT_PLURALS = { paragraph: 'paragraphs', sentence: 'sentences' };
 
@@ -36,9 +38,47 @@ function kindsHtml(method, kind) {
     <p class="small">${esc(kind.note)}</p></div>`;
 }
 
-function stepsHtml(steps) {
-  const items = steps.map(([label, tool]) => `<li>${esc(label)}${toolById(tool).built ? '' : ' <span class="small">(comes in a later update)</span>'}</li>`).join('');
+// The route the method will get, as the route shows it (snag N6: the list
+// named the method's own steps only, so qca showed 5 where the route has 7).
+export function routeFor(state) {
+  const method = { id: state.method, kind: state.kind, called: state.called, tools: state.tools ?? {}, added: [] };
+  return routeOf({ method, help: state.help });
+}
+
+// Why a step the method does not name is in its route.
+const WHY = { deidentify: 'always first', similar: 'the computer helps while you read' };
+
+function stepsHtml(state, kind) {
+  const named = new Set(kind.steps.map(([, tool]) => tool));
+  const own = state.method === OWN.id;
+  const items = routeFor(state).map(({ label, tool, home, number }) => {
+    const why = named.has(tool) || (own && tool !== 'deidentify') ? '' : WHY[tool] ?? 'a tool this method uses';
+    const notes = [home ? '' : 'comes in a later update', why].filter(Boolean).map((n) => ` <span class="small">(${n})</span>`).join('');
+    return `<li${number ? ` value="${number}"` : ' class="unnumbered"'}>${esc(label)}${notes}</li>`;
+  }).join('');
   return `<div class="mthPart"><h3>Your steps</h3><ol class="mthSteps">${items}</ol></div>`;
+}
+
+// "I'll choose the tools myself" (snag N7): the person ticks the tools
+// that become steps, instead of getting every tool as a step. Only tools
+// that open a screen can be a step; De-identify and the report always are.
+const OWN_STEP_TOOLS = TOOLS.filter(({ id }) => homeOf(id)?.screen && !homeOf(id).within && !['similar', 'readParagraphs'].includes(id));
+const OWN_TICKED = new Set(OWN.kinds[0].steps.map(([, tool]) => tool));
+export const ownTools = () => Object.fromEntries(OWN_STEP_TOOLS.map(({ id }) => [id, OWN_TICKED.has(id)]));
+
+function ownToolsHtml(state) {
+  if (state.method !== OWN.id) return '';
+  const boxes = OWN_STEP_TOOLS.map(({ id, name, note }) => `<label class="toggle"><input type="checkbox" data-tool="${id}" data-focus="tool-${id}"${state.tools[id] ? ' checked' : ''}>
+    <span><b>${esc(name)}</b> <span class="small">${esc(note)}</span></span></label>`).join('');
+  return `<fieldset class="mthPart ownTools"><legend><h3>Which tools do you want as steps?</h3></legend>
+    <p class="small">De-identify is always first and the report last. Word frequencies and the concordance stay inside Compare groups and the bar over a selected word. You can switch tools on or off later in the Method panel.</p>
+    <div class="checks">${boxes}</div></fieldset>`;
+}
+
+// The bar's line: the method and how many steps it gives.
+function summaryText(state) {
+  if (!state.method) return 'Choose a method first.';
+  return `<b>${esc(methodLabel(state.method, state.kind))}</b> <span class="nowrap">· ${plural(builtCount(routeFor(state)), 'step')}</span>`;
 }
 
 function choicesHtml(name, options, value) {
@@ -79,20 +119,25 @@ function detailHtml(state, codesBrought) {
   const preset = presetFor(method.id, kind.id);
   const note = state.note ? `<p class="notice" role="status">${esc(state.note)}</p>` : '';
   return `${note}<h2>${esc(method.name)}</h2><p>${esc(method.about)}</p>
-    ${kindsHtml(method, kind)}${stepsHtml(kind.steps)}${settingsHtml(state, method, codesBrought)}${leftOutHtml(preset)}`;
+    ${kindsHtml(method, kind)}${ownToolsHtml(state)}${stepsHtml(state, kind)}${settingsHtml(state, method, codesBrought)}${leftOutHtml(preset)}`;
 }
 
 // The method's own settings, for a newly picked method or kind. note: a
 // line shown above the method, such as why the questions chose it.
-function presetState(methodId, kindId, note = null) {
+export function presetState(methodId, kindId, note = null) {
   const preset = presetFor(methodId, kindId);
-  return { method: methodId, kind: preset.kind, methodHelp: preset.help, help: helpBuilt(preset.help), called: preset.called, note, open: null };
+  const tools = methodId === OWN.id ? ownTools() : {};
+  return { method: methodId, kind: preset.kind, methodHelp: preset.help, help: helpBuilt(preset.help), called: preset.called, tools, note, open: null };
 }
 
 // Where the screen starts: the project's method when it is changed later,
 // the questions' answer, or nothing picked.
 function firstState(current, start) {
-  if (current) return { ...presetState(current.id, current.kind), help: current.help, called: current.called };
+  if (current) {
+    const state = presetState(current.id, current.kind);
+    const tools = current.id === OWN.id ? { ...state.tools, ...current.tools } : state.tools;
+    return { ...state, help: current.help, called: current.called, tools };
+  }
   if (!start) return { method: null };
   const state = presetState(start.method, start.kind, start.note);
   return start.help ? { ...state, methodHelp: start.help, help: helpBuilt(start.help) } : state;
@@ -103,6 +148,15 @@ export function methodLabel(methodId, kindId) {
   const method = methodById(methodId);
   const kind = kindOf(method, kindId);
   return method.kinds.length > 1 ? `${method.name}, ${kind.name}` : method.name;
+}
+
+// For the audit trail: the method, and for "own" the tools ticked, so the
+// record says what the route was made of.
+function chosenLabel({ method, kind, tools }) {
+  const label = methodLabel(method, kind);
+  if (method !== OWN.id) return label;
+  const ticked = OWN_STEP_TOOLS.filter(({ id }) => tools[id]).map(({ name }) => name);
+  return `${label} (${ticked.length ? ticked.join(', ') : 'no tools ticked'})`;
 }
 
 // current: the project's method ({ id, kind, called }) and help, to start
@@ -126,11 +180,11 @@ export function renderMethodScreen(container, options) {
       <span class="small" id="expectationHelp">A reflexive note: what do you expect to find? Only you see this. It is kept with the project and shown next to your results when you compare groups.</span>
       <textarea id="expectation" aria-describedby="expectationHelp">${esc(preconceptions)}</textarea>
     </div>
-    <div class="nav startNav">
-      ${resets.length ? `<p class="small resetNote" role="note">Steps you added and tools you switched go back to this method’s defaults: ${esc(resets.join('; '))}. Your codes stay.</p>` : ''}
-      <button class="btn go" id="start" data-focus="start"${picked ? '' : ' disabled'}>${current ? 'Use this method' : 'Start reading'}</button>
+    ${resets.length ? `<p class="small resetNote" role="note">Steps you added and tools you switched go back to this method’s defaults: ${esc(resets.join('; '))}. Your codes stay.</p>` : ''}
+    <div class="nav startNav setupBar">
+      <p class="barSummary" id="startHelp">${summaryText(state)}</p>
       ${onCancel ? `<button class="btn" id="cancel">${current ? 'Keep my method' : 'Not now'}</button>` : ''}
-      <span class="small" id="startHelp">${picked ? '' : 'Choose a method first.'}</span>
+      <button class="btn go" id="start" data-focus="start"${picked ? '' : ' disabled'}>${current ? 'Use this method' : 'Start reading'}</button>
     </div>
     <p class="srOnly" id="methodSay" aria-live="polite"></p>
   </section>`;
@@ -142,6 +196,7 @@ export function renderMethodScreen(container, options) {
   const showDetail = () => {
     const focused = document.activeElement?.closest?.('#methodDetail [data-focus]')?.dataset.focus;
     detail.innerHTML = detailHtml(state, codesBrought);
+    $('#startHelp', container).innerHTML = summaryText(state);
     if (focused) detail.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus();
     wireDetail();
   };
@@ -163,7 +218,6 @@ export function renderMethodScreen(container, options) {
       button.setAttribute('aria-pressed', String(on));
     }
     start.disabled = false;
-    $('#startHelp', container).textContent = '';
     const narrow = placeDetail(id);
     showDetail();
     $('#methodSay', container).textContent = `${methodById(state.method).name}. Its steps are shown ${narrow ? 'right below it' : 'next to the list'}.`;
@@ -210,6 +264,9 @@ export function renderMethodScreen(container, options) {
     for (const radio of $$('.settingChoices input', detail)) {
       radio.onchange = () => { state[radio.name] = radio.value; showDetail(); };
     }
+    for (const box of $$('[data-tool]', detail)) {
+      box.onchange = () => { state.tools = { ...state.tools, [box.dataset.tool]: box.checked }; showDetail(); };
+    }
   }
 
   detail.addEventListener('keydown', (event) => {
@@ -221,8 +278,8 @@ export function renderMethodScreen(container, options) {
   });
 
   start.onclick = () => {
-    const { method, kind, called, help } = state;
-    onChoose({ id: method, kind, called, help, label: methodLabel(method, kind) }, $('#expectation', container).value);
+    const { method, kind, called, help, tools } = state;
+    onChoose({ id: method, kind, called, help, tools, label: chosenLabel(state) }, $('#expectation', container).value);
   };
   if (onCancel) $('#cancel', container).onclick = onCancel;
   if (picked) placeDetail(picked);

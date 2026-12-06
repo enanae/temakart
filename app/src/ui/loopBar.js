@@ -104,7 +104,6 @@ export function loopHtml(project, answerIds, starting = null, compact = false, f
 }
 
 // Shared by both screens, so the note is shown in full only once.
-const seenFreeNote = { first: null };
 
 // The loop under the route, kept up to date on each draw of the screen.
 export class LoopBar {
@@ -123,11 +122,9 @@ export class LoopBar {
 
   // A free loop's note shows in full on the first step it is seen on, in
   // either screen; after that it is folded (epic K2).
-  folded() {
-    const step = this.ws.routeNav.step?.label ?? null;
-    seenFreeNote.first ??= step;
-    return step !== seenFreeNote.first;
-  }
+  // Round 5, S9: folded on every step, step 1 too. The full note pushed
+  // De-identify's list down; it opens on a press.
+  folded() { return true; }
 
   html() { return `<div id="loopBox">${loopHtml(this.ws.project, this.answerIds(), this.starting, this.compact(), this.folded())}</div>`; }
 
