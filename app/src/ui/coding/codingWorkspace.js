@@ -24,7 +24,7 @@ import { wireSelectionBar } from '../selectionBar.js';
 import { LoopBar } from '../loopBar.js';
 import { WAYS } from '../../core/readingWays.js';
 import { renderSaturationTab } from './saturationTab.js';
-import { projectButtonsHtml, projectPanelsHtml, wireProjectBar } from '../projectBar.js';
+import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, wireProjectBar } from '../projectBar.js';
 import { renderReadCodeTab } from './readCodeTab.js';
 import { renderCodebookTab } from './codebookTab.js';
 import { renderCategoriesTab } from './categoriesTab.js';
@@ -151,7 +151,8 @@ export class CodingWorkspace {
     </section>`;
     this.routeNav.wire(this.container, this);
     this.loopBar.wire($('#loopBox', this.container));
-    $('#newFile', this.container).onclick = this.onNewFile;
+    placeProjectBox($('.work', this.container));
+    $('#newFile').onclick = this.onNewFile;
     wireSelectionBar(this);
     this.projectBar = wireProjectBar(this.container, {
       project: this.project,

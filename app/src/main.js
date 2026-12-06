@@ -275,7 +275,7 @@ async function startReading(file, session, { toolsFirst = false } = {}) {
     const back = () => {
       choosingMethod = false;
       mountWorkspace();
-      $('#methodButton')?.focus();
+      $('#projectMenu')?.focus();
     };
     renderMethodScreen(screen, {
       codesBrought: codesBrought(project),
@@ -318,7 +318,7 @@ async function startReading(file, session, { toolsFirst = false } = {}) {
       onBack: () => {
         choosingMethod = false;
         mountWorkspace();
-        $('#methodButton')?.focus();
+        $('#projectMenu')?.focus();
       },
     });
   }
