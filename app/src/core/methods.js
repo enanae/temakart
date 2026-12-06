@@ -19,7 +19,7 @@ export const TOOLS = Object.freeze([
   { id: 'familiarisation', note: 'Read the data before coding, one student or one question at a time, and note first ideas, without codes.', name: 'Familiarisation', built: true },
   { id: 'readCode', note: 'Read whole answers and code them, or parts of them, in your own words.', name: 'Read and code', built: true },
   { id: 'similar', note: 'Similar answers shown beside the answer you read.', name: 'Similar answers while reading', built: true },
-  { id: 'growTheme', note: 'The computer suggests answers for a theme; you say yes or no.', name: 'Theme suggestions', built: true },
+  { id: 'growTheme', note: 'Answers close in meaning to the ones you gave a code, but without it yet; you say yes or no.', name: 'Theme suggestions', built: true },
   { id: 'focusedCoding', note: 'Choose the most significant or frequent initial codes as focused codes, group others under them, then code the remaining answers with only those.', name: 'Focused coding', built: true, phase: true },
   { id: 'codeCards', note: 'A definition, an example and a coding rule for each code.', name: 'Codebook', built: true },
   { id: 'memos', note: 'Dated notes on codes, categories, answers and the project, and on how they relate.', name: 'Memos', built: true },

@@ -53,6 +53,27 @@ export class Theme {
   }
 }
 
+// One model for themes (6 Dec 2026): in a project with a method, a theme
+// made on the old reading screen becomes a code with the same name, on
+// every answer that has one of its confirmed paragraphs. Once, written in
+// the audit trail; the themes themselves are kept as they were.
+// answerIdOf(unitId): the answer a paragraph belongs to, or undefined.
+export function carryThemesIntoCodes(project, book, answerIdOf) {
+  if (!project.method || project.themesCarried) return 0;
+  let carried = 0;
+  for (const theme of book.themes) {
+    const answers = new Set([...theme.members].map(answerIdOf).filter(Boolean));
+    let added = 0;
+    for (const answerId of answers) if (project.codeAnswer(answerId, theme.name) !== null) added++;
+    if (answers.size) {
+      project.history.add(`Theme “${theme.name}” from Theme suggestions became the code “${project.findCode(theme.name) ?? theme.name}” on ${answers.size} ${answers.size === 1 ? 'answer' : 'answers'}`);
+      carried++;
+    }
+  }
+  project.themesCarried = true;
+  return carried;
+}
+
 export class ThemeBook {
   constructor(themes = []) { this.themes = themes; }
 
