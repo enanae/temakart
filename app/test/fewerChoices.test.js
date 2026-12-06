@@ -38,7 +38,7 @@ test('methods with a preconceptions step write the note there, not also on the m
 test('“I’m not sure” is the first choice in the method list', () => {
   const screen = read('../src/ui/methodScreen.js');
   const list = screen.slice(screen.indexOf('function listHtml'));
-  assert.ok(list.indexOf("id: 'unsure'") < list.indexOf('${groups}'));
+  assert.ok(list.indexOf("id: 'unsure'") < list.indexOf('FAMILIES.map'));
 });
 
 test('the summative method no longer says word tools come later', () => {

@@ -295,7 +295,10 @@ export function toolSwitches(project) {
     const within = homeOf(id)?.within;
     return within ? `Inside ${within}` : ELSEWHERE[id]?.(steps) ?? null;
   };
-  return TOOLS.filter(({ id }) => homeOf(id)).map(({ id, name, note }) => {
+  // Right-sizing (6 Dec): the report is always the last step, so it is no
+  // switch; a method's own phase tools and unused tools show only while on.
+  const offered = ({ id, phase, unused }) => homeOf(id) && id !== 'report' && (!(phase || unused) || toolOn(project, id));
+  return TOOLS.filter(offered).map(({ id, name, note }) => {
     const on = toolOn(project, id);
     return { id, name: project.method.called === 'codes' ? name : inOwnWords(name, 'categories', project.method.called), note: purposeOf(id, project.method) || note, on, where: on ? whereOf(id) : null, reason: preset.tools[id].state === TOOL_STATE.OFF ? preset.tools[id].reason : null };
   });
