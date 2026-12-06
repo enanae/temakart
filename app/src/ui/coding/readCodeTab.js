@@ -18,7 +18,7 @@ import { mapOn, wireViewSwitch, renderReadingMap } from '../../map/readingMap.js
 import { answerSource } from '../../map/mapSources.js';
 import { closestSentence } from '../../core/closestSentence.js';
 import { quoteText } from '../../core/quotes.js';
-import { isWholeSentences, partsDecorator, selectSentences, sentencesCovering, sentencesOf } from './parts.js';
+import { isWholeSentences, partsDecorator, partsOf, placeWords, selectSentences, sentencesCovering, sentencesOf } from './parts.js';
 import { openCodeForm } from '../selectionBar.js';
 
 // The same keys in every step: J moves on, K goes back, D opens the most
@@ -44,15 +44,30 @@ function studentsWith(ws, code) {
 
 // Pressing a code opens its small card under the codes, over the page, so
 // nothing moves (epic A1, option C). Taking a code off takes two presses.
+const chip = (ws, code) => {
+  const open = ws.peekCode === code;
+  return `<button class="code${open ? ' chosen' : ''}" data-peek="${esc(code)}" data-focus="chip-${esc(code)}" aria-expanded="${open}" aria-controls="peekCard">${esc(code)}</button>`;
+};
+
+// Design round 7, option C (round 6, T1 and T12): codes on the whole
+// answer are chips; each coded part is a numbered row with its place and
+// codes, the number matching the one after its words. In Graneheim and
+// Lundman's kind the row also holds the condensed meaning unit, so the
+// table on screen is theirs: meaning unit, condensed meaning unit, code.
 function codeChips(ws) {
-  const codes = ws.project.codes.codesOf(ws.answer(ws.current).id);
-  if (!codes.length) return '<span class="small">No codes yet.</span>';
-  return codes.map((code) => {
-    const open = ws.peekCode === code;
-    // A code only on part of the answer carries a highlighter mark.
-    const part = !ws.project.codes.onWhole(ws.answer(ws.current).id, code);
-    return `<button class="code${open ? ' chosen' : ''}${part ? ' part' : ''}" title="${part ? 'On part of the answer' : 'On the whole answer'}" data-peek="${esc(code)}" data-focus="chip-${esc(code)}" aria-expanded="${open}" aria-controls="peekCard">${esc(code)}</button>`;
+  const answer = ws.answer(ws.current);
+  const whole = ws.project.codes.wholeCodesOf(answer.id);
+  const parts = partsOf(answer, ws.project.codes.segmentsOf(answer.id));
+  if (!whole.length && !parts.length) return '<span class="small">No codes yet.</span>';
+  const condense = ws.project.method?.kind === GRANEHEIM;
+  const rows = parts.map((part, k) => {
+    const n = k + 1;
+    const unit = !condense ? '' : ws.condensing === part.id
+      ? `<label class="srOnly" for="condense-${esc(part.id)}">Condensed meaning unit for part ${n}</label><input class="field condenseField" id="condense-${esc(part.id)}" data-condense="${esc(part.id)}" data-focus="condense-${esc(part.id)}" value="${esc(part.condensed ?? '')}" autocomplete="off" placeholder="Condensed meaning unit">`
+      : `${part.condensed ? `<span class="condensed">${esc(part.condensed)}</span>` : ''}<button class="btn small make" data-condense-open="${esc(part.id)}" data-focus="condense-${esc(part.id)}"${part.condensed ? ` aria-label="Edit condensed meaning unit for part ${n}"` : ''}>${part.condensed ? 'Edit' : 'Condense'}</button>`;
+    return `<li class="partRow" data-part="${n}"><span class="partNo" aria-hidden="true">${n}</span><span class="srOnly">Part ${n}, </span><span class="small partWhere">${esc(placeWords(answer, [part]))}</span><span class="codes">${part.codes.map((code) => chip(ws, code)).join('')}</span>${unit}</li>`;
   }).join('');
+  return `${whole.length ? `<span class="codes">${whole.map((code) => chip(ws, code)).join('')}</span>` : ''}${parts.length ? `<ol class="partList" aria-label="Coded parts">${rows}</ol>` : ''}`;
 }
 
 function peekCard(ws) {
@@ -70,20 +85,15 @@ function peekCard(ws) {
 }
 
 // The parts of this answer that have the code, each with its words as
-// they show (placeholders and all) and its own Remove. Graneheim and
-// Lundman's kind also condenses each meaning unit.
+// they show (placeholders and all) and its own Remove. (Condensing is on
+// the part's row under the answer.)
 function segmentRows(ws, answer, code, focusFirst) {
   const segments = ws.project.codes.segmentsOf(answer.id).filter((s) => s.codes.some((c) => c.toLocaleLowerCase() === code.toLocaleLowerCase()));
   if (!segments.length) return '';
-  const condense = ws.project.method?.kind === GRANEHEIM;
   const rows = segments.map((s, k) => {
     const words = quoteText(ws.project.deid, { ...s, personId: answer.personId }, answer.text);
-    const field = condense
-      ? `<label class="small" for="condense-${esc(s.id)}">Condensed meaning unit (optional)</label>
-        <input class="field" id="condense-${esc(s.id)}" data-condense="${esc(s.id)}" data-focus="condense-${esc(s.id)}" value="${esc(s.condensed ?? '')}" autocomplete="off">`
-      : '';
     const quoted = ws.project.quotes.ofAnswer(answer.id).some((q) => q.from === s.from && q.to === s.to);
-    return `<li><q>${esc(words)}</q>${field}
+    return `<li><q>${esc(words)}</q>
       <div class="nav"><button class="btn small make" data-quote-seg="${esc(s.id)}" data-focus="quote-${esc(s.id)}"${quoted ? ' disabled' : ''}>${quoted ? 'Kept as a quote' : 'Use as quote'}</button><button class="btn small away" data-uncode="${esc(s.id)}" data-focus="${focusFirst && k === 0 ? 'peekOpen' : `uncode-${esc(s.id)}`}">Remove from these words</button></div></li>`;
   }).join('');
   return `<p class="small">On ${segments.length === 1 ? 'these words' : `${segments.length} parts`} of the answer:</p><ul class="segList">${rows}</ul>`;
@@ -194,7 +204,7 @@ export function renderReadCodeTab(body, ws) {
       <p class="quote" tabindex="-1" data-focus="quote" aria-describedby="partKeys">${shownHtml(ws.project, answer, partsDecorator(ws, answer))}</p>
       <div>
         <div class="small label" id="codesLabel">Codes for this answer</div>
-        <div class="peekWrap"><div class="codes" id="answerCodes" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
+        <div class="peekWrap"><div class="answerCodes" id="answerCodes" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
       </div>
       ${surpriseHtml(ws.project, answer.id)}
       <form class="newTheme" id="newCode">
@@ -344,10 +354,8 @@ function wire(body, ws) {
   $('#peekCardOpen', body)?.addEventListener('click', () => ws.openCard(ws.peekCode));
   for (const b of $$('[data-uncode]', body)) b.onclick = () => ws.uncodePart(b.dataset.uncode, ws.peekCode);
   for (const b of $$('[data-quote-seg]', body)) b.onclick = () => ws.quotePart(b.dataset.quoteSeg);
-  for (const field of $$('[data-condense]', body)) {
-    field.onchange = () => ws.condensePart(field.dataset.condense, field.value);
-    field.onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); field.blur(); } };
-  }
+  wireCondense(body, ws);
+  wirePartLinks(body);
   wireParts(body, ws);
   for (const card of $$('[data-go]', body)) card.onclick = () => ws.go(Number(card.dataset.go));
   for (const tab of $$('[data-page]', body)) tab.onclick = () => ws.go(Number(tab.dataset.page));
@@ -368,4 +376,51 @@ function wire(body, ws) {
     if (!button.disabled) button.focus({ preventScroll: true });
     actions[action]();
   };
+}
+
+// Graneheim and Lundman: Condense on a part's row opens its field in the
+// row; Enter or leaving the field keeps the text, Esc keeps the old one.
+function wireCondense(body, ws) {
+  for (const b of $$('[data-condense-open]', body)) {
+    b.onclick = () => { ws.condensing = b.dataset.condenseOpen; ws.focusNext(`condense-${ws.condensing}`); ws.render(); };
+  }
+  const field = $('[data-condense]', body);
+  if (!field) return;
+  const close = (keep) => {
+    const id = field.dataset.condense;
+    ws.condensing = null;
+    field.onblur = null;
+    ws.focusNext(`condense-${id}`);
+    if (!(keep && ws.condensePart(id, field.value))) ws.render();
+  };
+  field.onblur = () => close(true);
+  field.onkeydown = (event) => {
+    if (event.key === 'Enter') { event.preventDefault(); close(true); }
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(false); }
+  };
+}
+
+// Pointing at a coded part, or its number, underlines its row under the
+// answer, and pointing at a row marks its words, so it is always clear
+// which code is where (design round 7, common fix).
+function wirePartLinks(body) {
+  const list = $('.partList', body);
+  if (!list) return;
+  const light = (numbers, on) => {
+    for (const n of numbers) {
+      for (const el of $$(`.partRow[data-part="${n}"], .partNo[data-part="${n}"]`, body)) el.classList.toggle('hot', on);
+      for (const mark of $$('mark[data-parts]', body)) if (mark.dataset.parts.split(' ').includes(n)) mark.classList.toggle('hot', on);
+    }
+  };
+  const numbersAt = (target) => {
+    const at = target.closest?.('mark[data-parts], .partNo[data-part], .partRow');
+    if (!at) return [];
+    return (at.dataset.parts ?? at.dataset.part).split(' ');
+  };
+  for (const box of [$('.quote', body), list]) {
+    box.addEventListener('pointerover', (event) => light(numbersAt(event.target), true));
+    box.addEventListener('pointerout', (event) => light(numbersAt(event.target), false));
+    box.addEventListener('focusin', (event) => light(numbersAt(event.target), true));
+    box.addEventListener('focusout', (event) => light(numbersAt(event.target), false));
+  }
 }

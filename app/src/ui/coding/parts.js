@@ -23,6 +23,10 @@ export function partsDecorator(ws, answer, { open = ws.peekCode, sentences: choo
   const has = (s, code) => s.codes.some((c) => sameName(c, code));
   const strong = [open ?? []].flat();
   const segments = ws.project.codes.segmentsOf(answer.id).filter((s) => !only || has(s, only));
+  // Design round 7, C: on the coding step each part gets its number right
+  // after its words, the same number as its row under the answer.
+  const numbered = choosing ? partsOf(answer, segments) : [];
+  const numberOf = (s) => numbered.indexOf(s) + 1;
   const cuts = new Set([...sentences.flatMap((s) => [s.start, s.end]), ...segments.flatMap((s) => [s.from, s.to]), ...(near ? [near.start, near.end] : [])]);
   let cursor = 0;
   const sentenceAt = (i) => sentences.findIndex((s) => s.start <= i && i < s.end);
@@ -30,10 +34,13 @@ export function partsDecorator(ws, answer, { open = ws.peekCode, sentences: choo
     const piece = esc(text.slice(from, to));
     const covering = segments.filter((s) => s.from <= from && to <= s.to);
     const on = covering.some((s) => strong.some((code) => has(s, code)));
-    const coded = covering.length ? `<mark class="coded${covering.length > 1 ? ' coded2' : ''}${on ? ' on' : ''}">${piece}</mark>` : piece;
+    const nums = covering.map(numberOf).filter((n) => n > 0);
+    const parts = nums.length ? ` data-parts="${nums.join(' ')}"` : '';
+    const coded = covering.length ? `<mark class="coded${covering.length > 1 ? ' coded2' : ''}${on ? ' on' : ''}"${parts}>${piece}</mark>` : piece;
     const marked = near && near.start <= from && to <= near.end ? `<u class="near">${coded}</u>` : coded;
+    const ending = numbered.filter((seg) => seg.to === to).map((seg) => partNumber(numberOf(seg))).join('');
     const s = sentenceAt(from);
-    return s < 0 ? marked : `<span class="sent" data-s="${s}">${marked}</span>`;
+    return (s < 0 ? marked : `<span class="sent" data-s="${s}">${marked}</span>`) + ending;
   };
   return (piece) => {
     const at = text.indexOf(piece, cursor);
@@ -45,6 +52,14 @@ export function partsDecorator(ws, answer, { open = ws.peekCode, sentences: choo
     return edges.slice(1).map((to, k) => stretch(edges[k], to)).join('');
   };
 }
+
+// The coded parts of an answer, in text order: segments that are not the
+// whole answer. Their place in this list is their number on screen.
+export const partsOf = (answer, segments) => segments
+  .filter((s) => s.from > 0 || s.to < answer.text.length)
+  .sort((a, b) => a.from - b.from || a.to - b.to);
+
+const partNumber = (n) => `<sup class="partNo" data-part="${n}" aria-label="part ${n}">${n}</sup>`;
 
 // An answer as it shows in a list (Reviewing themes, constant comparison,
 // the two-coder walk and the rest): its coded segments carry the

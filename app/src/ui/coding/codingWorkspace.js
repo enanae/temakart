@@ -407,8 +407,11 @@ export class CodingWorkspace {
     this.say(`Kept as a quote for the report (${this.project.quotes.size} so far).`);
   }
 
+  // Returns whether the text changed (and the screen was drawn again).
   condensePart(segmentId, text) {
-    if (this.project.condenseSegment(segmentId, text)) this.changed();
+    if (!this.project.condenseSegment(segmentId, text)) return false;
+    this.changed();
+    return true;
   }
 
   // ---- code cards (epic A1): a small card at the code, the full card in
