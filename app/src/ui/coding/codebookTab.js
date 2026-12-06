@@ -19,7 +19,7 @@ const BRING_IN = `<label class="btn small make fileBtn">Bring in a codebook
 // holds and saves it to the person's downloads.
 function shareButton(ws) {
   const open = ws.bookPanel === 'share';
-  return `<button class="btn small go${open ? ' on' : ''}" id="shareBook" data-focus="panel-share" aria-expanded="${open}">Share the codebook</button>`;
+  return `<button class="btn small${open ? ' on' : ''}" id="shareBook" data-focus="panel-share" aria-expanded="${open}">Share the codebook</button>`;
 }
 
 function sharePanel(ws) {
