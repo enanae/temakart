@@ -16,6 +16,7 @@ const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', 
 export function projectButtonsHtml() {
   return `<span class="projectBox" id="projectBox"><button class="btn small show projectMenu" id="projectMenu" data-focus="projectMenu" aria-expanded="false" aria-controls="projectButtons">Project</button>
     <span class="projectButtons" id="projectButtons">
+    <button class="btn small show" id="overviewButton" data-focus="overviewButton">Project overview</button>
     <button class="btn small show" id="methodButton" data-focus="methodButton" aria-expanded="false" aria-controls="projectMethod">Method</button>
     <button class="btn small show" id="memosToggle" data-focus="memosToggle" aria-expanded="false" aria-controls="projectMemos">Memos</button>
     <button class="btn small show" id="historyToggle" data-focus="historyToggle" aria-expanded="false" aria-controls="projectHistory">Audit trail</button>
@@ -140,6 +141,8 @@ export function wireProjectBar(container, { project, method, memoTarget = null, 
   const memosButton = find('#memosToggle');
   const methodBox = $('#projectMethod', container);
   const methodButton = find('#methodButton');
+  const overviewButton = find('#overviewButton');
+  if (overviewButton) overviewButton.onclick = () => { close(); method.overview?.(); };
   let adding = false;
 
   const showMethod = (focusKey = null) => {

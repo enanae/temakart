@@ -1,0 +1,65 @@
+// Design round 9 (6 December 2026, direction B): a kept project opens on
+// its overview. It is built from what the project already keeps (audit
+// trail, coding times, read answers, codes) and shows no interview text.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { lastSession, dataGrid, codebookCounts, wordCount, SESSION_GAP } from '../src/core/overview.js';
+import { Project } from '../src/core/project.js';
+
+const HOUR = 60 * 60 * 1000;
+
+test('the last session is the newest run of entries without a long gap', () => {
+  const day = 10 * 24 * HOUR;
+  const entries = [
+    { at: 0, text: 'Chose the method: thematic analysis' },
+    { at: day, text: 'Made the code “teamwork”' },
+    { at: day + 20 * 60000, text: 'Made the code “time pressure”' },
+    { at: day + 40 * 60000, text: 'Merged “time” into “time pressure”' },
+  ];
+  const times = { a1: { teamwork: day + 60000 }, a2: { 'time pressure': day + 21 * 60000 }, a3: { teamwork: 1000 } };
+  const session = lastSession(entries, times);
+  assert.equal(session.start, day);
+  assert.equal(session.minutes, 40);
+  assert.equal(session.answersCoded, 2, 'the answer coded in an earlier session is not counted');
+  assert.deepEqual(session.codesMade, ['teamwork', 'time pressure']);
+  assert.equal(session.lastSteps[0], 'Merged “time” into “time pressure”');
+  assert.equal(lastSession([]), null);
+  assert.ok(SESSION_GAP >= HOUR);
+});
+
+test('the data table counts answers, read and coded per band of students and question, with no text', () => {
+  const answers = [];
+  for (let p = 1; p <= 12; p++) for (const q of ['1', '2']) answers.push({ id: `${p}-${q}`, personId: `p${p}`, question: q, text: 'one two three' });
+  const numberOf = (id) => String(id.slice(1)).padStart(3, '0');
+  const read = new Set(['1-1', '2-1', '11-2']);
+  const coded = new Set(['1-1']);
+  const grid = dataGrid(answers, numberOf, read, coded);
+  assert.deepEqual(grid.questions, ['1', '2']);
+  assert.equal(grid.rows.length, 2);
+  assert.equal(grid.rows[0].from, '001');
+  assert.equal(grid.rows[0].to, '010', 'blind numbers sort as numbers');
+  assert.deepEqual({ ...grid.rows[0].cells[0], ids: undefined }, { question: '1', answers: 10, read: 2, coded: 1, ids: undefined });
+  assert.equal(grid.rows[1].cells[1].read, 1);
+  assert.deepEqual(grid.totals.map((t) => [t.answers, t.read, t.coded, t.medianWords]), [[12, 2, 1, 3], [12, 1, 0, 3]]);
+  assert.ok(!JSON.stringify(grid).includes('one two'), 'no interview text');
+});
+
+test('words are counted in any script', () => {
+  assert.equal(wordCount('Det er 3 år siden, ikke sant?'), 7);
+});
+
+test('the codebook counts come from the codes, categories and code cards', () => {
+  const project = new Project({ codes: { a1: ['teamwork', 'time'], a2: ['time'] } });
+  assert.deepEqual(codebookCounts(project), { codes: 2, categories: 0, loose: 2, undefinedCodes: 2 });
+});
+
+test('a kept project with work opens on the overview, and the Project menu has it', () => {
+  const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /const returning = project\.readAnswers\.size > 0 \|\| project\.codes\.names\(\)\.length > 0/);
+  assert.match(main, /mountWorkspace\(startStep\(steps, project\.step\), \{ opening: true \}\)/);
+  const bar = fs.readFileSync(new URL('../src/ui/projectBar.js', import.meta.url), 'utf8');
+  assert.match(bar, /id="overviewButton"[^>]*>Project overview</);
+  const home = fs.readFileSync(new URL('../src/ui/coding/homeTab.js', import.meta.url), 'utf8');
+  assert.ok(!/\.text\b/.test(home), 'the overview never reads an answer’s text');
+});
