@@ -2,34 +2,41 @@
 // or the whole project, so her reasoning is kept where it happened (epic
 // A3; the memo habit of grounded theory and reflexive thematic analysis).
 // A memo is never changed after it is written; a new one is added instead,
-// so the dates tell how the thinking moved.
+// so the dates tell how the thinking moved. A memo can be about more than
+// one thing, such as how two codes relate (round 1 design, option A):
+// `about` is the first, `also` the others.
 import { sameName } from './names.js';
 
 export const MEMO_KINDS = Object.freeze(['code', 'category', 'answer', 'project']);
 
+// Everything a memo is about, first the one it was written from.
+export const subjectsOf = (memo) => [memo.about, ...(memo.also ?? [])];
+
 export class MemoBook {
-  // memos: [{ id, at, about: { kind, ref }, text }], oldest first.
+  // memos: [{ id, at, about: { kind, ref }, also?: [{ kind, ref }], text }], oldest first.
   // ref: the code's name, the category's id, the answer's id, or null.
   constructor({ memos = [], next = 1 } = {}) {
-    this.memos = memos.map((m) => ({ ...m, about: { ...m.about } }));
+    this.memos = memos.map((m) => ({ ...m, about: { ...m.about }, ...(m.also?.length ? { also: m.also.map((a) => ({ ...a })) } : {}) }));
     this.next = next;
   }
 
   static fromJSON(json) { return new MemoBook(json ?? {}); }
 
-  add(about, text, at = Date.now()) {
+  // also: more things the memo is about, besides `about`.
+  add(about, text, at = Date.now(), also = []) {
     const clean = text.trim();
     if (!clean) throw new Error('Write the memo first.');
-    if (!MEMO_KINDS.includes(about.kind)) throw new Error(`A memo cannot be about “${about.kind}”.`);
+    for (const one of [about, ...also]) if (!MEMO_KINDS.includes(one.kind)) throw new Error(`A memo cannot be about “${one.kind}”.`);
     const memo = { id: `m${this.next++}`, at, about: { kind: about.kind, ref: about.ref ?? null }, text: clean };
+    if (also.length) memo.also = also.map((a) => ({ kind: a.kind, ref: a.ref ?? null }));
     this.memos.push(memo);
     return memo;
   }
 
-  // Memos about one thing, newest first.
+  // Memos about one thing, alone or with others, newest first.
   about(kind, ref = null) {
     const same = kind === 'code' ? (r) => r !== null && sameName(r, ref) : (r) => r === ref;
-    return this.memos.filter((m) => m.about.kind === kind && same(m.about.ref)).reverse();
+    return this.memos.filter((m) => subjectsOf(m).some((a) => a.kind === kind && same(a.ref))).reverse();
   }
 
   newestFirst() { return [...this.memos].reverse(); }
@@ -38,7 +45,7 @@ export class MemoBook {
 
   // A renamed or merged code takes its memos with it.
   moveCode(code, name) {
-    for (const memo of this.memos) if (memo.about.kind === 'code' && sameName(memo.about.ref, code)) memo.about.ref = name;
+    for (const memo of this.memos) for (const one of subjectsOf(memo)) if (one.kind === 'code' && sameName(one.ref, code)) one.ref = name;
   }
 
   toJSON() { return { memos: this.memos, next: this.next }; }

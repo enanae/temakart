@@ -883,3 +883,12 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .recodeButtons{display:flex;flex-wrap:wrap;gap:8px}
 .compareWith{display:grid;gap:4px;margin-bottom:12px}
 .compareWith select{min-height:44px;max-width:100%}
+.memoStep{display:grid;gap:16px;max-width:900px}
+.memoStep h3,.memoStep h4{margin:0}
+.memoAbout{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.memoAdd{display:grid;gap:4px;max-width:420px}
+.memoFormStep{display:grid;gap:8px}
+.memoFormStep textarea{min-height:110px;padding:10px 12px;font:16px/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
+.memoGroup{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.memoMissing{border-top:1px solid var(--line);padding-top:10px}
+.memoMissing .nav{display:flex;flex-wrap:wrap;gap:6px}
