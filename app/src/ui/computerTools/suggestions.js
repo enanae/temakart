@@ -49,8 +49,8 @@ export function suggestionsHtml(deciding, what) {
   const head = `<h3>Make a code from this</h3><p class="small">From ${esc(origin)}. The computer does not name it, and nothing is coded until you press.</p>`;
   if (!code) {
     return `<section class="ctDecide" aria-label="Make a code from this">${head}
-      <div class="ctRow"><label for="ctCodeName" class="srOnly">Name of the code</label>
-        <input id="ctCodeName" class="field" placeholder="Name of the code, in your words" data-focus="ctCodeName" autocomplete="off">
+      <div class="ctRow"><label for="ctCodeField" class="srOnly">Code</label>
+        <input id="ctCodeField" class="field" placeholder="A code, in your own words" data-focus="ctCodeField" autocomplete="off">
         <button class="btn make" id="ctCodeStart" data-focus="ctCodeStart">Create code</button>
         <button class="btn" id="ctCodeCancel">Not now</button></div>
       <p class="small warn" id="ctCodeError" role="alert"></p></section>`;
@@ -76,7 +76,7 @@ export function wireSuggestions(box, { project, visit, what, onChange, redraw })
   const keep = (focus) => { onChange(); redraw(focus); };
   const start = $('#ctCodeStart', box);
   if (start) {
-    const name = $('#ctCodeName', box);
+    const name = $('#ctCodeField', box);
     const go = () => {
       try {
         deciding.code = startCodeFrom(project, name.value, deciding.origin);

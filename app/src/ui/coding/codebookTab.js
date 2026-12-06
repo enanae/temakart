@@ -4,6 +4,7 @@
 // definition, example and coding rule, and is where a code is renamed,
 // merged or split. Each change goes to the audit trail.
 import { $, $$, esc } from '../dom.js';
+import { attachCodeSuggest } from '../codeSuggest.js';
 import { METHODS } from '../../core/methods.js';
 import { plural } from '../plural.js';
 import { memoBlockHtml } from '../memoBlock.js';
@@ -156,13 +157,11 @@ function mergePanel(ws, code) {
 
 function splitPanel(ws, code) {
   const lines = ws.project.codes.answersWith(code).map((id) => [id, answerLine(ws, id, code)]).filter(([, line]) => line);
-  const names = ws.project.codeNames().filter((n) => n !== code);
   return `<form class="bookForm" id="splitForm">
     <p class="small">Tick the answers that belong to a new or another code.</p>
     <div class="bookAnswers">${lines.map(([id, { html, who }], k) => `<label class="pickAnswer"><input type="checkbox" value="${esc(id)}" data-focus="split-${k}"><span><span class="t">${html}</span> <small>${esc(who)}</small></span></label>`).join('')}</div>
     <label class="small label" for="splitTo">Move to</label>
-    <input class="field" id="splitTo" data-focus="splitTo" list="splitCodes" placeholder="A new code, or one you have" autocomplete="off">
-    <datalist id="splitCodes">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+    <input class="field" id="splitTo" data-focus="splitTo" placeholder="A new code, or one you have" autocomplete="off">
     <p class="formError" id="splitError" role="alert"></p>
     <div class="nav"><button class="btn small make" type="submit" id="splitGo" data-focus="splitGo">Move 0 answers</button><button class="btn small" type="button" id="splitCancel">Cancel</button></div>
   </form>`;
@@ -203,7 +202,7 @@ function card(ws, code) {
   const { definition, rule } = ws.project.codeCards.of(code);
   return `<div class="codeCard">
     <label class="cardField"><span>Name</span>
-      <input class="field" id="cardName" data-focus="cardName" value="${esc(code)}" autocomplete="off" aria-describedby="nameError"></label>
+      <input class="field" id="cardCodeField" data-focus="cardCodeField" value="${esc(code)}" autocomplete="off" aria-describedby="nameError"></label>
     <p class="formError" id="nameError" role="alert"></p>
     ${originLine(ws.project.codeCards.of(code).origin)}
     <label class="cardField"><span>Definition</span>
@@ -227,8 +226,8 @@ function card(ws, code) {
 function defineHtml(ws) {
   if (codingWordsGroup(ws) === 'inductive') return '';
   return `<form class="newTheme defineCode" id="defineCode">
-    <input class="field" id="defineName" data-focus="defineName" placeholder="A code from your theory or framework" aria-label="New code for the codebook" aria-describedby="defineError" autocomplete="off">
-    <button class="btn small make" type="submit" data-focus="defineName">Add code</button>
+    <input class="field" id="defineField" data-focus="defineField" placeholder="A code from your theory or framework" aria-label="New code for the codebook" aria-describedby="defineError" autocomplete="off">
+    <button class="btn small make" type="submit" data-focus="defineField">Add code</button>
     <p class="formError" id="defineError" role="alert"></p></form>`;
 }
 
@@ -240,14 +239,14 @@ function wireDefine(body, ws) {
   form.onsubmit = (event) => {
     event.preventDefault();
     try {
-      const code = ws.project.defineCode($('#defineName', body).value);
+      const code = ws.project.defineCode($('#defineField', body).value);
       ws.say(`Code “${code}” added to the codebook.`);
       ws.changed();
       ws.chooseBookCode(code);
-      $('#defineName', ws.container)?.focus(); // ready for the next code
+      $('#defineField', ws.container)?.focus(); // ready for the next code
     } catch (error) {
       $('#defineError', body).textContent = error.message;
-      $('#defineName', body).focus();
+      $('#defineField', body).focus();
     }
   };
 }
@@ -301,7 +300,7 @@ function wire(body, ws, code) {
     button.onclick = () => ws.showBookPanel(panel, firstFocus);
   }
 
-  const name = $('#cardName', body);
+  const name = $('#cardCodeField', body);
   name.onchange = () => {
     const error = ws.renameCodeTo(code, name.value);
     if (error) {
@@ -340,6 +339,7 @@ function wire(body, ws, code) {
       const error = ws.splitCode(code, ticked(), $('#splitTo', body).value);
       if (error) $('#splitError', body).textContent = error;
     };
+    attachCodeSuggest($('#splitTo', body), () => ws.project.codeNames().filter((n) => n !== code));
     $('#splitTo', body).oninput = () => { $('#splitError', body).textContent = ''; };
     $('#splitCancel', body).onclick = () => ws.showBookPanel('split');
   }

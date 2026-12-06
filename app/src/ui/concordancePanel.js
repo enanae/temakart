@@ -10,6 +10,7 @@
 // answer being read does not move. Both say how many uses are the word as
 // written, the number in the word list, and how many are longer words.
 import { $, $$, esc } from './dom.js';
+import { attachCodeSuggest } from './codeSuggest.js';
 import { mayIdentify } from './shownText.js';
 import { keywordInContext, sortLines, splitUses, writtenOnly, ORDERS } from '../core/concordance.js';
 import { mainOf, MAIN } from '../core/report.js';
@@ -77,12 +78,10 @@ function codesOfLine(ws, line) {
 }
 
 function codingFormHtml(ws, st) {
-  const names = ws.project.codeNames();
   const n = st.picked.size;
   return `<form class="useCoding" id="useCodeForm">
       <label class="small" for="useCode">${n ? `Code for the ${plural(n, 'chosen use')}` : 'Tick the uses to code (X), then type the code (C)'}</label>
-      <input class="field" id="useCode" data-focus="useCode" list="useCodeList" autocomplete="off" aria-describedby="useCodeError">
-      <datalist id="useCodeList">${names.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
+      <input class="field" id="useCode" data-focus="useCode" autocomplete="off" aria-describedby="useCodeError">
       <button class="btn small make" data-focus="useCodeYes"${n ? '' : ' disabled'}>Code</button>
       <span class="formError" role="alert" id="useCodeError"></span>
     </form>`;
@@ -224,6 +223,7 @@ function wire() {
   for (const button of $$('[data-line]', root)) button.onclick = () => keepLine(button.dataset.line);
   for (const box of $$('[data-pick]', root)) box.onchange = () => pick(box.dataset.pick, box.checked);
   $('#useCodeForm', root)?.addEventListener('submit', (event) => { event.preventDefault(); codeUses(); });
+  attachCodeSuggest($('#useCode', root), () => current?.ws.project.codeNames() ?? []);
   $('#useCode', root)?.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); (root.querySelector('tbody tr') ?? root).focus(); }
   });

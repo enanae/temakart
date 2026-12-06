@@ -75,10 +75,10 @@ function looseBox(ws) {
     <h2>Codes in no ${g.one} yet</h2>
     <span class="small">Not in a ${g.one} yet. The number is how many students have the code. Choose a code to move it, or drag it.</span>
     <form class="newTheme" id="newCategory">
-      <input class="field" id="categoryName" data-focus="categoryName" placeholder="New ${g.one}, in your own words" aria-label="New ${g.one} name" aria-describedby="categoryError" autocomplete="off" ${full ? 'disabled' : ''}>
+      <input class="field" id="categoryField" data-focus="categoryField" placeholder="New ${g.one}, in your own words" aria-label="New ${g.one}" aria-describedby="categoryError" autocomplete="off" ${full ? 'disabled' : ''}>
       ${under.length ? `<label class="small groupLabel"><span>Group under</span><select class="field small" id="newCategoryParent" data-focus="newCategoryParent">
         ${topFull ? '' : '<option value="">(top level)</option>'}${under.map((c) => `<option value="${c.id}"${ws.newCategoryParent === c.id ? ' selected' : ''}>${indent(book, c)}${esc(c.name)}</option>`).join('')}</select></label>` : ''}
-      <button class="btn small make" type="submit" data-focus="categoryName" ${full ? 'disabled' : ''}>New ${g.one}</button>
+      <button class="btn small make" type="submit" data-focus="categoryField" ${full ? 'disabled' : ''}>New ${g.one}</button>
       <p class="formError" id="categoryError" role="alert">${full ? `Six ${g.many} at most, one per highlighter colour.` : topFull ? `Six at the top level, one per highlighter colour; a new one goes under one of them.` : ''}</p>
     </form>
     <div class="moveSlot">${moveLine(ws, null)}</div>
@@ -96,7 +96,7 @@ function categoryCard(ws, category) {
   return `<div class="cat${category.parent ? ' sub' : ''}" data-drop="${category.id}" role="group" aria-label="${esc(level ? `${level}: ${category.name}` : category.name)}">
     ${level ? `<span class="small levelName">${esc(level.charAt(0).toUpperCase() + level.slice(1))}</span>` : ''}
     <div class="name"><span class="swatch" style="background:var(${category.colour})"></span>
-      <input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)} name"></div>
+      <input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off"></div>
     ${groupUnderHtml(ws, category)}
     <div class="codes">${codes.map((code) => codeItem(ws, code)).join('') || '<span class="small">Drag codes here, or choose a code and use “Move to”.</span>'}</div>
     ${moveLine(ws, category.id)}
@@ -173,7 +173,7 @@ function defineRow(ws, category) {
   const students = ws.categoryStudents(category).size;
   return `<div class="defineRow">
     <div class="name"><span class="swatch" style="background:var(${category.colour})"></span>
-      <input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One} name"></div>
+      <input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One}" autocomplete="off"></div>
     <p class="small">${codes.length ? `Codes: ${codes.map(esc).join(', ')}` : 'No codes yet'} · ${plural(students, 'student')}</p>
     <label class="diff"><b>What makes it different</b>
       <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="3" placeholder="What this ${g.one} is about, and where it ends">${esc(category.difference)}</textarea></label>
@@ -231,10 +231,10 @@ function wire(body, ws) {
     try {
       const parent = $('#newCategoryParent', body)?.value || null;
       ws.newCategoryParent = null; // the next one starts at the top level again
-      ws.createCategory($('#categoryName', body).value, parent);
+      ws.createCategory($('#categoryField', body).value, parent);
     } catch (error) {
       $('#categoryError', body).textContent = error.message;
-      $('#categoryName', body).focus();
+      $('#categoryField', body).focus();
     }
   });
   for (const chip of $$('[data-drag]', body)) chip.onclick = () => ws.chooseCode(chip.dataset.drag);

@@ -3,6 +3,7 @@
 // The move buttons sit above the answer, so they stay in place whatever the
 // answer's length; on a phone they sit in a bar at the bottom instead.
 import { $, $$, esc } from './dom.js';
+import { attachCodeSuggest } from './codeSuggest.js';
 import { closenessLabel, VERY_SIMILAR, SIMILAR } from '../core/closeness.js';
 import { drawLocalMap } from './localMap.js';
 import { themeStyle } from './themeLook.js';
@@ -74,8 +75,8 @@ function themeForm(ws) {
         <div class="themes" id="chips">${themeChips(ws)}</div>
       </div>
       <form class="newTheme" id="newTheme">
-        <input class="field" id="themeName" data-focus="themeName" placeholder="New theme, in your own words" aria-label="New theme name" aria-describedby="themeError" autocomplete="off">
-        <button class="btn make" type="submit" data-focus="themeName">Make theme</button>
+        <input class="field" id="themeField" data-focus="themeField" placeholder="New theme, in your own words" aria-label="New theme" aria-describedby="themeError" autocomplete="off">
+        <button class="btn make" type="submit" data-focus="themeField">Make theme</button>
         <p class="formError" id="themeError" role="alert"></p>
       </form>`;
 }
@@ -85,7 +86,6 @@ function themeForm(ws) {
 // codes as in the coding step. Themes stay for projects from before methods.
 function codeForm(ws, unit) {
   const codes = ws.project.codes.codesOf(unit.answerId);
-  const names = ws.project.codeNames();
   const chips = codes.length
     ? codes.map((code) => `<button class="chip on" data-uncode="${esc(code)}" data-focus="code-${esc(code)}" aria-label="Remove the code ${esc(code)} from this answer">✓ ${esc(code)}</button>`).join('')
     : '<span class="small">No codes yet. A code here goes on the whole answer; to code part of it, open the answer in the coding step.</span>';
@@ -94,8 +94,7 @@ function codeForm(ws, unit) {
         <div class="themes" id="chips">${chips}</div>
       </div>
       <form class="newTheme" id="newCodeHere">
-        <input class="field" id="codeHere" data-focus="codeHere" list="codeHereList" placeholder="${esc(codingWords(ws.project.method).field)}" aria-label="New code" aria-describedby="codeHereError" autocomplete="off">
-        <datalist id="codeHereList">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+        <input class="field" id="codeHere" data-focus="codeHere" placeholder="${esc(codingWords(ws.project.method).field)}" aria-label="New code" aria-describedby="codeHereError" autocomplete="off">
         <button class="btn make" type="submit" data-focus="codeHere">Add code</button>
         <p class="formError" id="codeHereError" role="alert"></p>
       </form>`;
@@ -105,6 +104,7 @@ function wireCodeForm(body, ws) {
   const form = $('#newCodeHere', body);
   if (!form) return;
   const field = $('#codeHere', body);
+  attachCodeSuggest(field, () => ws.project.codeNames());
   form.onsubmit = (event) => {
     event.preventDefault();
     try {
@@ -317,7 +317,7 @@ function wireReadTab(body, ws) {
   });
   if ($('#newTheme', body)) $('#newTheme', body).onsubmit = (event) => {
     event.preventDefault();
-    const field = $('#themeName', body);
+    const field = $('#themeField', body);
     try {
       // Focus leaves the field for the new theme's tag, so the move keys work
       // again instead of typing into the field.
@@ -330,8 +330,8 @@ function wireReadTab(body, ws) {
       field.focus();
     }
   };
-  if ($('#themeName', body)) $('#themeName', body).oninput = () => { $('#themeError', body).textContent = ''; };
-  if ($('#themeName', body)) $('#themeName', body).onkeydown = (event) => {
+  if ($('#themeField', body)) $('#themeField', body).oninput = () => { $('#themeError', body).textContent = ''; };
+  if ($('#themeField', body)) $('#themeField', body).onkeydown = (event) => {
     if (event.key !== 'Escape') return;
     event.currentTarget.value = '';
     $('#themeError', body).textContent = '';

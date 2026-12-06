@@ -154,7 +154,7 @@ async function showRun(part, options, visit) {
     onMake: (k) => {
       visit.deciding = { run: r, k, code: null, decided: new Map(), shown: 20, origin: `cluster ${k + 1} of ${r.groups.length}, ${settingsOfRun(r)}` };
       options.redraw(null);
-      $('#ctCodeName', part)?.focus();
+      $('#ctCodeField', part)?.focus();
     },
   });
   for (const b of $$('[data-show-run]', box)) b.onclick = () => { visit.shown = visit.runs[Number(b.dataset.showRun)]; visit.picked = null; visit.deciding = null; options.redraw('ctRun'); };

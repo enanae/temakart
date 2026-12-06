@@ -8,6 +8,7 @@ import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
 import { codingWords, methodById, HELPS } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
+import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { closenessLabel } from '../../core/closeness.js';
 import { varietyWords } from '../../core/variety.js';
@@ -190,7 +191,6 @@ export function renderReadCodeTab(body, ws) {
   if (withMap && ws.mapView) { renderReadingMap(body, ws, answerSource(ws)); return; }
   const answer = ws.answer(ws.current);
   const prompt = promptName(ws, answer.question);
-  const names = ws.project.codeNames();
   body.innerHTML = `<div class="read2">
     <div class="answer">
       <div class="nav moveBar">
@@ -209,9 +209,8 @@ export function renderReadCodeTab(body, ws) {
       </div>
       ${surpriseHtml(ws.project, answer.id)}
       <form class="newTheme" id="newCode">
-        <input class="field" id="codeName" data-focus="codeName" list="codeList" placeholder="${esc(codingWords(ws.project.method).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off">
-        <datalist id="codeList">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
-        <button class="btn make" type="submit" data-focus="codeName">Add code</button>
+        <input class="field" id="codeField" data-focus="codeField" placeholder="${esc(codingWords(ws.project.method).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off">
+        <button class="btn make" type="submit" data-focus="codeField">Add code</button>
         <p class="formError" id="codeError" role="alert"></p>
       </form>
       <p class="small keyLine" id="codeKeys">Enter adds · Shift+Enter adds and opens the next answer · Esc leaves the field</p>
@@ -319,7 +318,8 @@ function wire(body, ws) {
   };
   for (const [id, act] of Object.entries(actions)) $(`#${id}`, body).onclick = act;
 
-  const field = $('#codeName', body);
+  const field = $('#codeField', body);
+  attachCodeSuggest(field, () => ws.project.codeNames());
   // Returns whether the code was added.
   const add = () => {
     try {
@@ -344,7 +344,7 @@ function wire(body, ws) {
     if (event.key === 'Enter' && event.shiftKey) {
       event.preventDefault();
       if (!add()) return;
-      ws.focusNext('codeName'); // the next answer opens with the field ready
+      ws.focusNext('codeField'); // the next answer opens with the field ready
       ws.goNextInMixedOrder();
     }
   };

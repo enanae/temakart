@@ -148,7 +148,7 @@ export function wireTopicPart(part, options) {
       const r = visit.shown;
       visit.deciding = { k: t, indexes: r.groups[t].indexes, code: null, decided: new Map(), shown: 20, origin: `topic ${t + 1} of ${r.groups.length} (top words: ${r.words[t].slice(0, 5).join(', ')}), ${settingsOfTopicRun(r)}` };
       redraw(null);
-      $('#ctCodeName', part)?.focus();
+      $('#ctCodeField', part)?.focus();
     },
   });
   const decide = $('#ctTopicDecide', part);

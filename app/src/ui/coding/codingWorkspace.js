@@ -428,7 +428,7 @@ export class CodingWorkspace {
     this.peekCode = null;
     this.bookCode = this.project.findCode(code) ?? code;
     this.bookPanel = null;
-    this.showTab('codebook', 'cardName');
+    this.showTab('codebook', 'cardCodeField');
   }
 
   // The code shown in the Codebook tab: the one chosen, else the first.
@@ -681,7 +681,7 @@ export class CodingWorkspace {
     try {
       const renamed = this.project.renameCode(code, name);
       this.renameInView(code, renamed);
-      this.focusNext('cardName');
+      this.focusNext('cardCodeField');
       this.changed();
       this.say(`Renamed to “${renamed}”.`);
       return null;
@@ -818,7 +818,7 @@ export class CodingWorkspace {
     const category = this.project.categories.create(name, parentId);
     const parent = this.project.categories.parentOf(category);
     this.project.history.add(`Made the category “${category.name}”${parent ? ` under “${parent.name}”` : ''}`);
-    this.focusNext('categoryName');
+    this.focusNext('categoryField');
     this.changed();
     this.say(`Category “${category.name}” made.`);
   }
@@ -901,7 +901,7 @@ export class CodingWorkspace {
     const lost = relations ? `, and its ${relations === 1 ? 'relation was' : `${relations} relations were`} removed` : '';
     const up = removed.children.length ? `; the ${removed.children.length === 1 ? 'category' : `${removed.children.length} categories`} under it moved up a level` : '';
     this.project.history.add(`Removed the category “${category.name}”; its codes are uncategorised again${up}${lost}`);
-    this.focusNext('categoryName');
+    this.focusNext('categoryField');
     this.changed();
     this.say(`Category “${category.name}” removed. Its codes are uncategorised again.`);
     return removed;

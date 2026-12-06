@@ -64,7 +64,7 @@ function definedHtml(project, loop, answerIds, starting) {
   const ended = loop.ended ? `<p class="small"><b>You ended the loop after round ${loop.ended.round}.</b> You can still start another round.</p>` : '';
   const start = starting
     ? `<div class="loopStart"><label class="small" for="roundNote">A note on round ${project.round} (optional)</label>
-        <input class="field" id="roundNote" data-focus="roundNote" value="${esc(starting.draft)}">
+        <input class="field" id="roundNote" data-focus="roundNote" value="${esc(starting.draft)}" autocomplete="off">
         <button class="btn small make" id="roundYes" data-focus="roundYes">Start round ${next}</button>
         <button class="btn small back" id="roundNo" data-focus="roundNo">Cancel</button></div>`
     : `<div class="nav"><button class="btn small make" id="startRound" data-focus="startRound">Start round ${next}</button>

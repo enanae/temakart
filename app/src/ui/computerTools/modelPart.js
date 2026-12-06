@@ -50,7 +50,7 @@ function unitHtml(unit) {
 
 function seedHtml(seed) {
   return `<div class="ctField"><label for="ctSeed"><b>Random seed</b></label>
-    <div class="ctRow"><input id="ctSeed" class="field ctSeed" inputmode="numeric" value="${seed}" data-focus="ctSeed" aria-describedby="ctSeedNote">
+    <div class="ctRow"><input id="ctSeed" class="field ctSeed" inputmode="numeric" autocomplete="off" value="${seed}" data-focus="ctSeed" aria-describedby="ctSeedNote">
       <button class="btn small make" id="ctSeedSet" data-focus="ctSeedSet">Use this seed</button></div>
     <p class="small" id="ctSeedNote">A whole number from 0 to 2,147,483,647. Clustering and topic models start from it, so the same file, model, unit and seed give the same result again. The whole map always uses seed 42, so its picture does not move.</p>
     <p class="small warn" id="ctSeedError" role="alert"></p></div>`;

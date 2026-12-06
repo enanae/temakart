@@ -75,8 +75,8 @@ function noticeLine(ws) {
 
 function newThemeForm() {
   return `<form class="newTheme" id="codebookTheme">
-    <input class="field" id="codebookName" data-focus="codebookName" placeholder="New theme, in your own words" aria-label="New theme name" aria-describedby="codebookError" autocomplete="off">
-    <button class="btn make" type="submit" data-focus="codebookName">Make theme</button>
+    <input class="field" id="codebookField" data-focus="codebookField" placeholder="New theme, in your own words" aria-label="New theme" aria-describedby="codebookError" autocomplete="off">
+    <button class="btn make" type="submit" data-focus="codebookField">Make theme</button>
     <p class="formError" id="codebookError" role="alert"></p>
   </form>`;
 }
@@ -84,7 +84,7 @@ function newThemeForm() {
 function themeHeading(ws, theme) {
   if (ws.renaming === theme) {
     return `<form class="newTheme" id="renameForm">
-      <input class="field" id="renameField" data-focus="renameField" value="${esc(theme.name)}" aria-label="Theme name" aria-describedby="renameError" autocomplete="off">
+      <input class="field" id="renameField" data-focus="renameField" value="${esc(theme.name)}" aria-label="Theme" aria-describedby="renameError" autocomplete="off">
       <button class="btn make" type="submit" data-focus="rename">Save name</button>
       <button class="btn" type="button" id="renameCancel" data-focus="rename">Cancel</button>
       <p class="formError" id="renameError" role="alert"></p>
@@ -181,7 +181,7 @@ function wireThemeHeading(body, ws, theme) {
 function wireCommon(body, ws) {
   const undo = $('#undo', body);
   if (undo) undo.onclick = () => ws.notice.undo();
-  const field = $('#codebookName', body);
+  const field = $('#codebookField', body);
   field.oninput = () => { $('#codebookError', body).textContent = ''; };
   $('#codebookTheme', body).onsubmit = (event) => {
     event.preventDefault();
