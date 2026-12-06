@@ -6,6 +6,7 @@ import { $, $$, esc, formatNumber } from './dom.js';
 import { plural } from './plural.js';
 import { columnLetter } from '../file/grid.js';
 import { rememberChoiceHtml, wireRememberChoice } from './rememberChoice.js';
+import { titleWithHelpHtml, fillHelp } from './help.js';
 import { crossTabAnswers, studentCounts, describeCell, groupNames, cellName, DEFAULT_NAMES } from '../file/crossTab.js';
 
 const PREVIEW_ANSWERS = 3;
@@ -152,8 +153,9 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, cod
   const labelLetter = columnLetter(layout.labelColumn + layout.origin.col);
 
   container.innerHTML = `<section class="columns tableCheck">
-    <h1>Check how we read your table</h1>
-    <p class="lede">From <b>${esc(fileName)}</b>${sheetNote}. This sheet is laid out for people to read, not one answer per row, so we reshaped it to one answer per row. Change anything that is wrong.</p>
+    ${titleWithHelpHtml('<h1>Check how we read your table</h1>')}
+    <p class="lede">From <b>${esc(fileName)}</b>${sheetNote}, reshaped to one answer per row.</p>
+    <p data-help="">This sheet is laid out for people to read, not one answer per row, so we reshaped it to one answer per row. Change any name that is wrong. If the reading itself is wrong, “This is wrong” opens “Check the columns”, where you pick the columns yourself. “Point at a cell” shows what we make of any cell.</p>
     <div class="columnsGrid">
       <div class="box">
         <h2>What we found</h2>
@@ -242,6 +244,7 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, cod
   wireCodes();
   $('#wrong', container).onclick = onColumns;
   $('#back', container).onclick = onBack;
+  fillHelp($('#screenHelp', container), $('#screenHelpBtn', container), container);
   const remember = wireRememberChoice(container, isRemembered);
   remember.check(crossTabAnswers(layout, names)); // the text decides, not the group names
   $('#go', container).onclick = () => onConfirm({ answers: crossTabAnswers(layout, names), names, remembering: remember.remembering, bringCodes: bringing });

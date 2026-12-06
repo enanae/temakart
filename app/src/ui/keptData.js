@@ -54,7 +54,7 @@ export function keptHtml(saved, { confirmingAll = false } = {}) {
     <ul class="modelLines" id="modelLines" hidden></ul>
     <p class="small keptTotal"><span id="keptTotal"></span> ${deleteAllLine(confirmingAll)}</p>
     <p class="small where">${WHERE}</p>
-    <details class="small whatKept"><summary class="btn small show">What is kept, and what is not</summary><p>${WHAT}</p></details>
+    <p data-help="Data stored in this browser">${WHAT}</p>
   </section>`;
 }
 

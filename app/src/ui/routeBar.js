@@ -4,6 +4,7 @@
 import { $, $$, esc, keepInRow } from './dom.js';
 import { stepForTab, builtCount, nextBuilt, preconceptionsHelp } from '../core/route.js';
 import { renderTheoriesStep } from './theoriesStep.js';
+import { helpButtonHtml, helpPanelHtml, fillHelp } from './help.js';
 
 // A step not built yet keeps its place in the method's order, without a
 // number, and says so (round 4, R17). The button's name is its visible
@@ -27,12 +28,12 @@ export function routeHtml(steps, current) {
 // at the bottom of the screen.
 function stepHeadHtml(steps, current) {
   return `<header class="stepHead" id="stepHead">
-      <div class="stepTitle"><span class="small stepOf" id="stepOf"></span><h1 class="stepName" id="stepName" tabindex="-1"></h1></div>
+      <div class="stepTitle"><span class="small stepOf" id="stepOf"></span><h1 class="stepName" id="stepName" tabindex="-1"></h1>${helpButtonHtml('stepHelp')}</div>
       <div class="stepMoves">
         <button class="btn small back" id="routeToggle" data-focus="routeToggle">Overview</button>
         <button class="btn small go" id="nextStep" data-focus="nextStep"></button>
       </div>
-      <p class="small stepPurpose" id="stepPurpose"></p>
+      ${helpPanelHtml('stepHelp')}
       <p class="small stepSame" id="stepSame" hidden></p>
     </header>`;
 }
@@ -42,7 +43,6 @@ function fillStepHead(container, steps, current) {
   if (!step || !$('#stepHead', container)) return;
   $('#stepOf', container).textContent = step.number ? `Step ${step.number} of ${step.total}` : 'Not built yet';
   $('#stepName', container).textContent = step.label;
-  $('#stepPurpose', container).textContent = step.purpose ?? '';
   const same = $('#stepSame', container);
   same.textContent = step.same ?? '';
   same.hidden = !step.same;
@@ -170,6 +170,10 @@ export class RouteNav {
 export function tidyToolHeading(body, step) {
   if (!step) return;
   const head = body.querySelector('.toolHead');
+  // Design round 23: what the step is for, and the screen's explanations,
+  // are read under Help.
+  const scope = body.closest('.work') ?? document;
+  fillHelp(scope?.querySelector('#stepHelp'), scope?.querySelector('#stepHelpBtn'), body, step.purpose);
   if (head && head.textContent.trim().toLowerCase() === step.label.trim().toLowerCase()) head.remove();
   else if (head) {
     const line = document.createElement('p');
