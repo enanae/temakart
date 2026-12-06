@@ -11,6 +11,7 @@ import { shownHtml } from './shownText.js';
 import { mapOn, wireViewSwitch, renderReadingMap } from '../map/readingMap.js';
 import { paragraphSource } from '../map/mapSources.js';
 import { codingWords } from '../core/methods.js';
+import { surpriseHtml, wireSurprise } from './surprise.js';
 
 // The same keys in every step: J moves on, K goes back, S opens the next
 // similar answer and D the most different one (round 4, snag R10).
@@ -183,6 +184,7 @@ export function renderReadTab(body, ws) {
       ${question ? `<p class="question">${esc(question)}</p>` : ''}
       <p class="quote" tabindex="-1" data-focus="quote">${shownHtml(ws.project, unit)}</p>
       ${codesLine(ws, unit)}
+      ${surpriseHtml(ws.project, unit.answerId)}
       <div class="answerTools">
         <button class="btn small show" id="interviewToggle" data-focus="interview" aria-expanded="false">Show the whole interview</button>
         <button class="btn small go toSimilar" id="toSimilar">${ready ? plural(similarCount, 'similar answer') : 'Similar answers'} <span aria-hidden="true">↓</span></button>
@@ -225,6 +227,10 @@ function wireReadTab(body, ws) {
   };
   $('#toSimilar', body).onclick = () => $('#side', body).scrollIntoView({ block: 'start', behavior: 'smooth' });
   wireCodeForm(body, ws);
+  wireSurprise(body, ws, () => {
+    const unit = ws.corpus.unit(ws.current);
+    return { answerId: unit.answerId, label: ws.personName?.(unit.personId) ?? unit.personId };
+  });
   if ($('#newTheme', body)) $('#newTheme', body).onsubmit = (event) => {
     event.preventDefault();
     const field = $('#themeName', body);

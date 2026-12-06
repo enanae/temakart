@@ -9,6 +9,7 @@ import { sameName } from './names.js';
 import { CodingTimes } from './codingTimes.js';
 import { ReadingWays } from './readingWays.js';
 import { MemoBook } from './memos.js';
+import { TheoryBook } from './theories.js';
 import { presetFor, toolById, methodById, kindOf, TOOL_STATE } from './methods.js';
 import { snapshotOf } from './rounds.js';
 import { Deidentification, REASONS, LIST_VERSION, findWords, keyOf } from './deidentify.js';
@@ -47,7 +48,7 @@ function noteCodes(entries, answerIds, codes) {
 export const ROUTES_VERSION = 2;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [] } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -67,6 +68,7 @@ export class Project {
     this.report = { draft: report.draft ?? null, smallGroups: { ...report.smallGroups } };
     this.loopEnded = loopEnded; // { at, round } once the person ended the loop
     this.expectation = expectation; // { text, at } or null
+    this.theories = TheoryBook.fromJSON(theories); // abductive analysis: theories you bring, and the answers that surprise them
     this.history = ProjectHistory.fromJSON(history);
     this.codes = CodeBook.fromJSON(codes);
     this.categories = CategoryBook.fromJSON(categories);
@@ -329,6 +331,34 @@ export class Project {
     this.expectation = { text: text.trim(), at: Date.now() };
     this.history.add(first ? 'Wrote down my preconceptions' : 'Changed my preconceptions', METHOD);
     return true;
+  }
+
+  // Abductive analysis: the theories you bring. Each change is written in
+  // the audit trail, so the reader can see what was brought before reading.
+  addTheory(name, predicts) {
+    const theory = this.theories.add(name, predicts);
+    this.history.add(`Brought a theory: ${theory.name}${theory.predicts ? `, which predicts: ${theory.predicts}` : ''}`, METHOD);
+    return theory;
+  }
+
+  updateTheory(id, fields) {
+    const change = this.theories.update(id, fields);
+    if (change) this.history.add(`Changed a theory I bring: ${change}`, METHOD);
+    return change;
+  }
+
+  removeTheory(id) {
+    const theory = this.theories.remove(id);
+    if (theory) this.history.add(`Took away the theory ${theory.name}, and the surprises marked for it`, METHOD);
+    return theory;
+  }
+
+  // label: how the answer is named in the audit trail (who said it).
+  toggleSurprise(answerId, theoryId, label) {
+    const on = this.theories.toggleSurprise(answerId, theoryId);
+    const { name } = this.theories.byId(theoryId);
+    this.history.add(on ? `Marked an answer from ${label} as surprising for ${name}` : `Unmarked an answer from ${label} as surprising for ${name}`, METHOD);
+    return on;
   }
 
   // A project from before methods keeps its tools; the note is shown once.
@@ -639,6 +669,7 @@ export class Project {
       studiedWords: this.studiedWords,
       report: this.report,
       expectation: this.expectation,
+      theories: this.theories.toJSON(),
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),
       categories: this.categories.toJSON(),

@@ -38,6 +38,11 @@ export function methodDraft(project, facts) {
   } else if (method) {
     say('The steps of the analysis were chosen one by one rather than taken from one published method.', [10]);
   }
+  if (project.theories?.size) {
+    const names = project.theories.theories.map((t) => t.name);
+    const surprising = project.theories.surprisingAnswers;
+    say(`Before reading, I named the theories I brought to the material and what each would lead me to expect: ${names.join('; ')}. While reading, I marked ${count(surprising, 'answer')} as surprising for one or more of them; these surprises were the starting point for new theorising.`, [9]);
+  }
   if (project.expectation?.text) say(`Before reading the answers, I wrote down my preconceptions about what I expected to find (${date(project.expectation.at)}), to make my own assumptions visible.`, [9]);
 
   say(`The material was ${count(facts.answers, 'free-text answer')} from ${count(facts.students, 'student')}.`);

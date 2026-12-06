@@ -837,3 +837,8 @@ button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .ownTools .toggle{align-items:flex-start}
 .ownTools .toggle input{margin-top:3px;flex:none}
 .nowrap{white-space:nowrap}
+.theoryList{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.theory{border:1px solid var(--line);border-radius:var(--r);padding:12px;display:grid;gap:6px}
+.theory .nav,.theoryAdd .nav{display:flex;flex-wrap:wrap;gap:8px}
+.theoryAdd{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.surprise{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
