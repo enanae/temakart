@@ -26,8 +26,9 @@ export const TOOLS = Object.freeze([
   { id: 'keywords', note: 'Words much more common in one group than in the others, in Compare groups.', name: 'Keywords (keyness)', built: true },
   { id: 'categories', note: 'Group codes into categories.', name: 'Codes to categories', built: true },
   { id: 'separates', note: 'Write how each category differs from the others.', name: 'What separates them', built: true },
+  { id: 'defineCategories', note: 'Name each category and write what it is about and where it ends.', name: 'Defining and naming', built: true },
   { id: 'relate', name: 'Relate categories', built: false },
-  { id: 'outcomeSpace', note: 'A map of how the categories relate.', name: 'Outcome space', built: true },
+  { id: 'outcomeSpace', note: 'A map of how the categories relate, with what separates each pair.', name: 'Outcome space', built: true },
   { id: 'negativeCases', note: 'The computer shows answers a code may have missed or may not fit.', name: 'Negative cases', built: true },
   { id: 'wholeMap', note: 'Every answer on one map, placed by the embedding model: a List or Map switch while reading.', name: 'Whole map', built: true },
   { id: 'outliers', note: 'Answers unlike any other, to read on purpose.', name: 'Outliers', built: true },
@@ -58,12 +59,12 @@ const WHY = {
 // on: on at the start; off: { tool: reason }; every other tool is one
 // switch away.
 const PROFILES = {
-  qca: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'familiarisation', 'similar', 'growTheme', 'concordance', 'keywords', 'wordCounts', 'wholeMap'], off: {} },
+  qca: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'familiarisation', 'similar', 'concordance', 'keywords', 'wordCounts', 'wholeMap'], off: {} },
   taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growReflexive, codeCards: WHY.codebookReflexive, intercoder: WHY.intercoderReflexive, newCodesCurve: WHY.curveReflexive } },
   taCodebook: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   taReliability: { on: ['readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance'], off: {} },
-  gt: { on: ['preconceptions', 'readCode', 'similar', 'codeCards', 'memos', 'categories', 'relate', 'negativeCases', 'newCodesCurve', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: { growTheme: WHY.growGT } },
-  phen: { on: ['preconceptions', 'familiarisation', 'readCode', 'categories', 'separates', 'outcomeSpace', 'negativeCases', 'compare', 'groupsHidden', 'report', 'auditTrail', 'concordance'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen } },
+  gt: { on: ['preconceptions', 'readCode', 'similar', 'codeCards', 'memos', 'categories', 'relate', 'newCodesCurve', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: { growTheme: WHY.growGT } },
+  phen: { on: ['preconceptions', 'familiarisation', 'readCode', 'categories', 'outcomeSpace', 'negativeCases', 'compare', 'groupsHidden', 'report', 'auditTrail', 'concordance'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen } },
   dca: { on: ['readCode', 'codeCards', 'memos', 'categories', 'noCodeFits', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance', 'keywords', 'wordCounts'], off: {} },
   quant: { on: ['readCode', 'codeCards', 'concordance', 'keywords', 'wordCounts', 'compare', 'intercoder', 'report', 'auditTrail'], off: {} },
   sum: { on: ['readCode', 'concordance', 'keywords', 'wordCounts', 'compare', 'report', 'auditTrail'], off: {} },
@@ -95,7 +96,7 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'qca',
     kinds: [
       { id: 'eloKyngas', name: 'Elo and Kyngäs', note: 'Open coding, creating categories, abstraction (Elo and Kyngäs 2008).',
-        steps: [['Familiarisation', 'familiarisation'], ['Open coding', 'readCode'], ['Grouping codes', 'categories'], ['Categories and main categories', 'categories'], ['Compare groups', 'compare'], ['Report with quotes', 'report']] },
+        steps: [['Familiarisation', 'familiarisation'], ['Open coding', 'readCode'], ['Grouping and abstraction', 'categories'], ['Compare groups', 'compare'], ['Report with quotes', 'report']] },
       { id: 'graneheim', name: 'Graneheim and Lundman', note: 'Meaning units are condensed, coded, then sorted into categories (manifest content) and themes (latent content) (Graneheim and Lundman 2004).',
         steps: [['Familiarisation', 'familiarisation'], ['Meaning units and coding', 'readCode'], ['Categories (manifest)', 'categories'], ['Themes (latent)', 'separates'], ['Report with quotes', 'report']] },
       { id: 'mayringInductive', name: 'Mayring, inductive', note: 'Inductive category formation with a written rule for what counts, revised after part of the material (Mayring 2014).',
@@ -108,7 +109,7 @@ export const METHODS = Object.freeze([
     help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'themes', profile: 'taReflexive',
     kinds: [
       { id: 'reflexive', name: 'Reflexive (Braun and Clarke)', profile: 'taReflexive', note: 'Themes are built by the researcher, not found. The six phases can be revisited in any order (Braun and Clarke 2006, 2021).',
-        steps: [['Familiarisation', 'familiarisation'], ['Coding', 'readCode'], ['Generating initial themes', 'categories'], ['Defining and naming themes', 'separates'], ['Writing up', 'report']] },
+        steps: [['Familiarisation', 'familiarisation'], ['Coding', 'readCode'], ['Generating initial themes', 'categories'], ['Defining and naming themes', 'defineCategories'], ['Writing up', 'report']] },
       { id: 'codebook', name: 'Codebook (template analysis)', profile: 'taCodebook', help: HELPS.WHILE, note: 'A structured codebook guides the coding and is revised as you go (King; Braun and Clarke call this codebook thematic analysis).',
         steps: [['Familiarisation', 'familiarisation'], ['First template of codes', 'codeCards'], ['Coding and revising the template', 'readCode'], ['Themes', 'categories'], ['Themes and report', 'report']] },
       { id: 'reliability', name: 'Coding reliability', profile: 'taReliability', help: HELPS.WHILE, note: 'Codes are defined in advance and two coders check agreement (Boyatzis 1998; Guest and colleagues 2012).',
@@ -121,7 +122,7 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.SENTENCE, called: 'categories', profile: 'gt',
     kinds: [
       { id: 'constructivist', name: 'Constructivist (Charmaz)', note: 'Initial coding, then focused coding, then theoretical coding, with memos throughout (Charmaz 2014).',
-        steps: [['Initial coding', 'readCode'], ['Focused coding', 'codeCards'], ['Constant comparison', 'negativeCases'], ['Memos', 'memos'], ['Theoretical coding', 'relate'], ['Saturation', 'newCodesCurve'], ['Report', 'report']] },
+        steps: [['Initial coding', 'readCode'], ['Focused coding', 'codeCards'], ['Constant comparison', 'similar'], ['Memos', 'memos'], ['Theoretical coding', 'relate'], ['Saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'straussian', name: 'Straussian', note: 'Open coding, axial coding (relating categories), then selective coding around a core category (Strauss and Corbin 1990).',
         steps: [['Open coding', 'readCode'], ['Axial coding', 'relate'], ['Categories', 'categories'], ['Memos', 'memos'], ['Saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'classic', name: 'Classic (Glaser)', note: 'Open coding, then selective and theoretical coding; the theory should emerge, not be forced (Glaser 1978).',
@@ -134,7 +135,7 @@ export const METHODS = Object.freeze([
     help: HELPS.AFTER, unit: UNITS.ANSWER, called: 'categories of description', profile: 'phen',
     kinds: [
       { id: 'marton', name: 'Marton', note: 'Categories of description and the outcome space that relates them (Marton 1981).',
-        steps: [['Your preconceptions', 'preconceptions'], ['Read and code whole answers', 'readCode'], ['Categories of description', 'categories'], ['What separates them', 'separates'], ['Outcome space', 'outcomeSpace'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] },
+        steps: [['Your preconceptions', 'preconceptions'], ['Read and code whole answers', 'readCode'], ['Categories of description', 'categories'], ['Outcome space: what separates them', 'outcomeSpace'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] },
       { id: 'akerlind', name: 'Åkerlind', note: 'Same aim, with explicit steps for the whole transcript and for testing the categories against each other (Åkerlind 2005).',
         steps: [['Your preconceptions', 'preconceptions'], ['Whole transcripts first', 'familiarisation'], ['Draft categories', 'categories'], ['Test against every answer', 'negativeCases'], ['Outcome space', 'outcomeSpace'], ['Compare groups', 'compare'], ['Report', 'report']] },
     ],

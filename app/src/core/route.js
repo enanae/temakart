@@ -10,14 +10,15 @@ import { HELP } from './project.js';
 export const SCREENS = Object.freeze({ CODING: 'coding', READING: 'reading' });
 
 // tool id -> where its step opens: { screen, tab, view } for a tab on one
-// screen, { page } for a page either screen can show, { panel } for a
-// panel of the top bar. A tool that is not here is not built, so its step
-// opens a short "comes in a later update" page.
+// screen, { page } for a page either screen can show. A tool that is not
+// here is not built, so its step opens a short "comes in a later update"
+// page.
 const HOMES = {
   deidentify: { page: 'deidentify' },
   preconceptions: { page: 'preconceptions' },
   report: { page: 'report' }, // epic D0
-  memos: { panel: 'memos' },
+  // Its own page since round 5 (S3a): it opened the panel over the step before.
+  memos: { page: 'memos' },
   readCode: { screen: SCREENS.CODING, tab: 'code' },
   codeCards: { screen: SCREENS.CODING, tab: 'codebook' },
   categories: { screen: SCREENS.CODING, tab: 'categories', view: 'board' },
@@ -25,6 +26,8 @@ const HOMES = {
   // until round 4, snag R1).
   separates: { screen: SCREENS.CODING, tab: 'categories', view: 'map' },
   outcomeSpace: { screen: SCREENS.CODING, tab: 'categories', view: 'map' },
+  // Names and definitions, one category under the other (round 5, S2).
+  defineCategories: { screen: SCREENS.CODING, tab: 'categories', view: 'define' },
   negativeCases: { screen: SCREENS.CODING, tab: 'challenge' },
   compare: { screen: SCREENS.CODING, tab: 'compare' },
   newCodesCurve: { screen: SCREENS.CODING, tab: 'saturation' },
@@ -136,7 +139,7 @@ export function routeOf(project) {
   return steps.map(([label, tool, inLoop = false]) => {
     const home = homeOf(tool);
     const number = home ? ++shown : null;
-    const where = home && JSON.stringify([home.screen, home.tab, home.view, home.page, home.panel]);
+    const where = home && JSON.stringify([home.screen, home.tab, home.view, home.page]);
     const sameAs = where ? seen.get(where) ?? null : null;
     if (where && !sameAs) seen.set(where, { number, label });
     return { label, tool, home, inLoop, number, sameAs, purpose: purposeOf(tool, project.method) };
