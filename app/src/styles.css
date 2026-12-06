@@ -977,7 +977,7 @@ mark.coded.on{background:var(--yellow);text-decoration:underline 2px var(--ink);
 
 /* Round 6 (T6): one filled main button per screen. Where the work has its
    own main move (Random order in coding), Next step is drawn in outline. */
-.btn.go.second,body:has(#nextInOrder) #nextStep{background:var(--paper);color:var(--ink);border-color:var(--ink)}
+.btn.go.second{background:var(--paper);color:var(--ink);border-color:var(--ink)}
 .btn.make.on,.btn.make[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
 /* Round 6 (T4): a heading takes focus so screen readers start there; it is
    not a control, so it draws no focus box. */
