@@ -131,9 +131,11 @@ export const METHODS = Object.freeze([
       { id: 'eloKyngas', name: 'Elo and Kyngäs', note: 'Open coding, creating categories, abstraction (Elo and Kyngäs 2008).',
         steps: [['Familiarisation', 'familiarisation'], ['Open coding', 'readCode'], ['Grouping and abstraction', 'categories'], ['Compare groups', 'compare'], ['Report with quotes', 'report']] },
       { id: 'graneheim', name: 'Graneheim and Lundman', note: 'Meaning units are condensed, coded, then sorted into categories (manifest content) and themes (latent content) (Graneheim and Lundman 2004).',
-        steps: [['Familiarisation', 'familiarisation'], ['Meaning units and coding', 'readCode'], ['Categories (manifest)', 'categories'], ['Themes (latent)', 'categories'], ['Report with quotes', 'report']] },
+        steps: [['Familiarisation', 'familiarisation'], ['Meaning units and coding', 'readCode'], ['Categories (manifest) and themes (latent)', 'categories'], ['Report with quotes', 'report']],
+        stepsBefore11: [['Familiarisation', 'familiarisation'], ['Meaning units and coding', 'readCode'], ['Categories (manifest)', 'categories'], ['Themes (latent)', 'categories'], ['Report with quotes', 'report']] },
       { id: 'mayringInductive', name: 'Mayring, inductive', note: 'Inductive category formation with a written rule for what counts, revised after part of the material (Mayring 2014).',
-        steps: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Revise after 10 to 50 % of the answers', 'codeCards'], ['Categories', 'categories'], ['Counts and quotes per category', 'report']] },
+        steps: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Categories', 'categories'], ['Counts and quotes per category', 'report']],
+        stepsBefore11: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Revise after 10 to 50 % of the answers', 'codeCards'], ['Categories', 'categories'], ['Counts and quotes per category', 'report']] },
     ],
   },
   {
@@ -155,7 +157,8 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.SENTENCE, called: 'categories', profile: 'gt',
     kinds: [
       { id: 'constructivist', name: 'Constructivist (Charmaz)', note: 'Initial coding, then focused coding, then theoretical coding, with memos throughout (Charmaz 2014).',
-        steps: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Constant comparison', 'similar'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
+        steps: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']],
+        stepsBefore11: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Constant comparison', 'similar'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'straussian', name: 'Straussian', note: 'Open coding, axial coding (relating categories), then selective coding around a core category (Strauss and Corbin 1990).',
         steps: [['Open coding', 'readCode'], ['Axial coding', 'relate'], ['Categories', 'categories'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'classic', name: 'Classic (Glaser)', note: 'Open coding, then selective and theoretical coding; the theory should emerge, not be forced (Glaser 1978).',
@@ -294,11 +297,11 @@ const SATURATION = 'Theoretical sampling here means choosing which answers to re
 const LOOPS = {
   'qca/eloKyngas': free('Elo and Kyngäs (2008): abstraction is carried on as far as is reasonable; any step can be reopened.'),
   'qca/graneheim': free('Graneheim and Lundman (2004): move back and forth between the whole and its parts.'),
-  'qca/mayringInductive': defined(1, 3, 'Revise the categories after 10 to 50 percent of the answers, then work through all of them again.', 'The categories are revised', EVIDENCE.CHANGES, 'Mayring (2014)'),
+  'qca/mayringInductive': defined(0, 1, 'Revise the category definition after 10 to 50 percent of the answers, then work through all of them again.', 'The categories are revised', EVIDENCE.CHANGES, 'Mayring (2014)'),
   'ta/reflexive': free('Braun and Clarke (2006, 2021): the phases are recursive, not linear; moving back and forth is expected.'),
   'ta/codebook': defined(2, 3, 'Apply the template, revise it, and apply it again until it covers the data.', 'The template fits the data', EVIDENCE.COVERAGE, 'King (2012)'),
   'ta/reliability': defined(0, 1, 'Code a sample, check agreement and revise the codebook until the coders agree.', 'The coders agree', EVIDENCE.AGREEMENT, 'Boyatzis (1998); Guest and colleagues (2012)'),
-  'gt/constructivist': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Charmaz (2014)', SATURATION),
+  'gt/constructivist': defined(0, 2, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Charmaz (2014)', SATURATION),
   'gt/straussian': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Strauss and Corbin (1990)', SATURATION),
   'gt/classic': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Glaser and Strauss (1967)', SATURATION),
   'phen/marton': defined(2, 3, 'Draft the categories and test them against every answer until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Marton (1986)'),
@@ -330,6 +333,8 @@ export function kindOf(method, kindId) {
 // The settings and tool states for one method and kind: { help, unit,
 // called, steps, tools: { id: { state, reason } } }. A kind may override
 // the method's profile and help.
+// stepsBefore11: a kind's steps before routes version 11 (design round 17,
+// one name per screen), kept so saved projects find their step again.
 export function presetFor(methodId, kindId = null) {
   const method = methodById(methodId);
   if (!method) throw new Error(`There is no method “${methodId}”.`);
@@ -341,7 +346,7 @@ export function presetFor(methodId, kindId = null) {
     return [id, { state: profile.on.includes(id) ? TOOL_STATE.ON : TOOL_STATE.AWAY }];
   }));
   const loop = LOOPS[`${method.id}/${kind.id}`] ?? NO_LOOP;
-  return { method: method.id, kind: kind.id, help: kind.help ?? method.help, unit: method.unit, called: method.called, steps: kind.steps, tools, loop };
+  return { method: method.id, kind: kind.id, help: kind.help ?? method.help, unit: method.unit, called: method.called, steps: kind.steps, stepsBefore11: kind.stepsBefore11 ?? kind.steps, tools, loop };
 }
 
 // The way of working the app has today for a method's help. Word tools are

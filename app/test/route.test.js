@@ -50,13 +50,14 @@ test('the start step is the saved one, else the first built one', () => {
 });
 
 test('a tab change moves the route to a step that opens that tab', () => {
-  const steps = routeOf(withMethod('qca', 'mayringInductive'));
-  const [a, b] = steps.flatMap((s, i) => (s.tool === 'codeCards' ? [i] : []));
-  // two steps open the codebook (Mayring's revision): pressing the second stays on it
-  assert.equal(stepForTab(steps, b, SCREENS.CODING, 'codebook'), b);
-  assert.equal(stepForTab(steps, 2, SCREENS.CODING, 'codebook'), a);
+  const steps = routeOf(withMethod('fw', 'gale'));
+  const [a, b] = steps.flatMap((s, i) => (s.home?.tab === 'code' ? [i] : []));
+  const matrix = steps.findIndex((s) => s.tool === 'frameworkMatrix');
+  // two steps open the coding screen (Gale's coding, then indexing): pressing the second stays on it
+  assert.equal(stepForTab(steps, b, SCREENS.CODING, 'code'), b);
+  assert.equal(stepForTab(steps, matrix, SCREENS.CODING, 'code'), a);
   // a tab no step opens keeps the current step
-  assert.equal(stepForTab(steps, 2, SCREENS.CODING, 'challenge'), 2);
+  assert.equal(stepForTab(steps, matrix, SCREENS.CODING, 'challenge'), matrix);
 });
 
 test('a new method starts its route from the beginning', () => {
@@ -72,7 +73,7 @@ test('tools the method has on, but in no step, get a step right after the first 
   assert.deepEqual(labels('while').slice(2, 4), ['Open coding', 'Codebook']);
   assert.ok(!labels('while').includes('Similar answers while reading'), 'similar answers are on the coding screen, not a step (shape check)');
   assert.ok(!routeOf(withMethod('ta', 'codebook', 'while')).some((s) => s.tool === 'similar'), 'theme suggestions work on codes, so no separate reading step (one model, 6 Dec)');
-  assert.ok(routeOf(withMethod('gt', 'constructivist', 'while')).some((s) => s.label === 'Constant comparison'), 'kept where the method names it');
+  assert.ok(!routeOf(withMethod('gt', 'constructivist', 'while')).some((s) => s.tool === 'similar'), 'constant comparison is part of the coding steps (design round 17)');
   assert.ok(!labels('while').includes('Theme suggestions'), 'no theme step in a categories method (round 5, S3c)');
   assert.ok(!labels('after').includes('Similar answers while reading'), 'similar answers go with how the computer helps');
   assert.ok(!routeOf(withMethod('ta', 'reflexive')).some((s) => s.tool === 'growTheme'), 'a tool the method leaves out gets no step');
@@ -239,9 +240,9 @@ test('a step not built yet would have no number, and Next skips it', () => {
 });
 
 test('a step that opens the same screen as an earlier step names it', () => {
-  const steps = routeOf(withMethod('qca', 'mayringInductive'));
-  const first = steps.find((s) => s.label === 'Category definition and level of abstraction');
-  const again = steps.find((s) => s.label === 'Revise after 10 to 50 % of the answers');
+  const steps = routeOf(withMethod('fw', 'gale'));
+  const first = steps.find((s) => s.label === 'Coding');
+  const again = steps.find((s) => s.label === 'Indexing');
   assert.equal(first.sameAs, null);
   assert.deepEqual(again.sameAs, { number: first.number, label: first.label });
 });
@@ -249,9 +250,10 @@ test('a step that opens the same screen as an earlier step names it', () => {
 // Round 5, S2 and S3: a step has a screen of its own, unless the method's
 // own loop goes back to an earlier step (Mayring revises the categories).
 test('no two steps of a method open the same screen, except a revision the method names', () => {
-  // Graneheim's themes are the board's level above; Gale's Indexing and
-  // King's template coding reopen the coding screen of the preliminary step.
-  const revisions = ['qca/mayringInductive', 'qca/graneheim', 'fw/gale', 'ta/codebook'];
+  // Gale's Indexing and King's template coding reopen the coding screen of
+  // the preliminary step: a sample first, then every answer. Where two
+  // names were one phase, they are one step (design round 17).
+  const revisions = ['fw/gale', 'ta/codebook'];
   for (const method of METHODS) {
     for (const kind of method.kinds) {
       const shared = routeOf(withMethod(method.id, kind.id)).filter((s) => s.sameAs).map((s) => s.label);
@@ -269,8 +271,9 @@ test('the outcome space opens the categories map; defining and naming its own vi
   assert.equal(ta.find((s) => s.label === 'Defining and naming themes').home.view, 'define');
 });
 
-test('constant comparison opens similar answers, and memos open a page of their own', () => {
+test('constant comparison is said in the coding steps, and memos open a page of their own', () => {
   const gt = routeOf(withMethod('gt', 'constructivist', 'while'));
-  assert.equal(gt.find((s) => s.label === 'Constant comparison').tool, 'similar');
+  assert.match(gt.find((s) => s.label === 'Initial coding').purpose, /constant comparison/);
+  assert.match(gt.find((s) => s.label === 'Focused coding').purpose, /constant comparison/);
   assert.ok(!gt.some((s) => s.tool === 'memos'), 'memos are a page in the Project menu, not a step (round 13)');
 });
