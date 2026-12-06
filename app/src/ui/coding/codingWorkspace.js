@@ -15,6 +15,8 @@ import { RouteNav, renderLaterStep, renderPreconceptionsStep, tidyToolHeading } 
 import { saveSession } from '../../core/session.js';
 import { answersFromUnits, answerVectors, blindNumbers, mixedOrder } from '../../core/answers.js';
 import { searchVector, closestAnswers, searchedWith } from '../../core/closeToCode.js';
+import { carryThemesIntoCodes } from '../../core/themes.js';
+import { renderOutliersTab } from './outliersTab.js';
 import { quoteText, wordsIn } from '../../core/quotes.js';
 import { VarietyTracker } from '../../core/variety.js';
 import { dot } from '../../core/neighbours.js';
@@ -76,6 +78,7 @@ const TABS = [
   ['nocode', 'Answers no code fits', renderNoCodeTab],
   ['selective', 'Selective coding', renderSelectiveTab],
   ['review', 'Reviewing themes', renderReviewTab],
+  ['outliers', 'Outliers', renderOutliersTab],
 ];
 const SIMILAR_SHOWN = 5;
 
@@ -100,6 +103,7 @@ export class CodingWorkspace {
     this.loopBar = new LoopBar(this);
     this.answers = answersFromUnits(corpus.units);
     this.indexById = new Map(this.answers.map((a, i) => [a.id, i]));
+    carryThemesIntoCodes(this.project, session.themes, (unitId) => corpus.unit(corpus.indexOf(unitId))?.answerId);
     this.numbers = blindNumbers(this.answers.map((a) => a.personId));
     this.sharedWords = new SharedWords(this.answers.map((a) => a.text));
     this.challengeCode = null;

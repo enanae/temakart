@@ -101,3 +101,48 @@ test('shape check: similar answers carry a small map and a Give button for the l
   assert.match(read('ui/coding/codingWorkspace.js'), /giveCode\(j, code, focus\b/);
   assert.match(read('ui/methodScreen.js'), /\$\{current \? '' : shapeHtml\(shape, nameOf\)\}/);
 });
+
+test('one model: Theme suggestions work on codes, so method routes never open the reading screen', async () => {
+  const { routeOf, SCREENS } = await import('../src/core/route.js');
+  const { METHODS, presetFor } = await import('../src/core/methods.js');
+  for (const method of METHODS) {
+    for (const variant of method.kinds) {
+      const p = presetFor(method.id, variant.id);
+      const route = routeOf({ method: { id: method.id, kind: variant.id, tools: {} }, help: p.help });
+      assert.ok(route.every((s) => s.home.screen !== SCREENS.READING), `${method.id}/${variant.id} opens the reading screen`);
+    }
+  }
+  const ta = presetFor('ta', 'codebook');
+  const growStep = routeOf({ method: { id: 'ta', kind: 'codebook', tools: {} }, help: ta.help }).find((s) => s.tool === 'growTheme');
+  assert.equal(growStep.home.tab, 'challenge', 'Theme suggestions open “close in meaning, but not coded”');
+});
+
+test('one model: a codebook project saved on the old similar step reopens on the reading step before it', async () => {
+  const { routeOf } = await import('../src/core/route.js');
+  const { moveSavedStep } = await import('../src/core/stepMigration.js');
+  const { presetFor } = await import('../src/core/methods.js');
+  const p = presetFor('ta', 'codebook');
+  const project = { method: { id: 'ta', kind: 'codebook', tools: {} }, help: p.help };
+  const old = routeOf(project, { withSimilarStep: true });
+  const growAt = old.findIndex((s) => s.tool === 'growTheme');
+  const onGrow = { ...project, step: growAt };
+  moveSavedStep(onGrow, Date.now(), 8);
+  assert.equal(routeOf(onGrow)[onGrow.step].tool, 'growTheme', 'later steps keep their place');
+  const onSimilar = { ...project, step: old.findIndex((s) => s.tool === 'similar') };
+  moveSavedStep(onSimilar, Date.now(), 8);
+  assert.equal(routeOf(onSimilar)[onSimilar.step].tool, 'readCode');
+});
+
+test('one model: old themes become codes once, with a line in the audit trail', async () => {
+  const { carryThemesIntoCodes, ThemeBook } = await import('../src/core/themes.js');
+  const { Project } = await import('../src/core/project.js');
+  const project = new Project({ name: 't' });
+  project.chooseMethod({ id: 'ta', kind: 'codebook', called: 'themes', help: 'while', label: 'Codebook thematic analysis' });
+  const book = new ThemeBook();
+  const theme = book.create('Working with others', 'a1#0');
+  theme.members.add('a2#0');
+  const answerOf = (unit) => unit.split('#')[0];
+  assert.equal(carryThemesIntoCodes(project, book, answerOf), 1);
+  assert.equal(carryThemesIntoCodes(project, book, answerOf), 0, 'only once');
+  assert.equal(Project.fromJSON(project.toJSON()).themesCarried, true);
+});

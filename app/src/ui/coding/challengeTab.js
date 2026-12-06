@@ -59,9 +59,13 @@ function unlikeList(ws, code, list, codedCount) {
 
 export function renderChallengeTab(body, ws) {
   const codes = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
-  const intro = '<p class="lede challengeNote"><b>Negative case analysis:</b> look for answers that do not fit a code, or that the code missed.</p><p class="small challengeNote">The computer points, you decide. It reads meaning, not opinion, and may miss irony or dialect.</p>';
+  // One model for themes (6 Dec 2026): Theme suggestions open this list too.
+  const suggesting = ws.routeNav.step?.tool === 'growTheme';
+  const intro = suggesting
+    ? '<p class="small challengeNote">Nothing gets the code until you say yes. The computer points, you decide. It reads meaning, not opinion, and may miss irony or dialect.</p>'
+    : '<p class="lede challengeNote"><b>Negative case analysis:</b> look for answers that do not fit a code, or that the code missed.</p><p class="small challengeNote">The computer points, you decide. It reads meaning, not opinion, and may miss irony or dialect.</p>';
   if (!codes.length) {
-    body.innerHTML = `${intro}<div class="empty"><p>No codes yet. Code some answers in ${ws.routeNav.nameOf(['readCode'], 'the coding step')} first, then look for negative cases here.</p><button class="btn go" id="toRead">Go to ${ws.routeNav.nameOf(['readCode'], 'the coding step')}</button></div>`;
+    body.innerHTML = `${intro}<div class="empty"><p>No codes yet. Code some answers in ${ws.routeNav.nameOf(['readCode'], 'the coding step')} first, then ${suggesting ? 'see the suggestions' : 'look for negative cases'} here.</p><button class="btn go" id="toRead">Go to ${ws.routeNav.nameOf(['readCode'], 'the coding step')}</button></div>`;
     $('#toRead', body).onclick = () => ws.showTab('code');
     return;
   }
