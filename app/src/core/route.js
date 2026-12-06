@@ -67,6 +67,8 @@ const HOMES = {
   // the reading screen any more.
   growTheme: { screen: SCREENS.CODING, tab: 'challenge' },
   outliers: { screen: SCREENS.CODING, tab: 'outliers' },
+  // Design round 15: clustering and topic models, as a step.
+  patterns: { screen: SCREENS.CODING, tab: 'patterns' },
   // Similar answers beside the answer being coded (grounded theory names
   // this Constant comparison).
   similar: { screen: SCREENS.CODING, tab: 'code' },
