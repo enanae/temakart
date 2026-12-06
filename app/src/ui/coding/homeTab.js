@@ -3,12 +3,15 @@
 // only from what the project already keeps, so it adds no new record:
 // where you were in your steps, your last session from the audit trail,
 // the memos on the project, the data as a table of students by questions
-// (counts only, never interview text), and the codebook's counts.
+// (counts only, never interview text), and the codebook's counts. Last,
+// folded, how the computer reads the answers (round 13): the one answer
+// it uses as its example shows only once that section is opened.
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { memoBlockHtml, memoWhen } from '../memoBlock.js';
 import { lastSession, dataGrid, codebookCounts, medianInterviewWords } from '../../core/overview.js';
 import { MODES } from '../../core/familiarisation.js';
+import { howItReadsHtml, wireHowItReads } from './howItReads.js';
 
 const MEMOS_SHOWN = 3;
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
@@ -133,18 +136,19 @@ export function renderHomeTab(body, ws) {
   const people = new Set(ws.answers.map((a) => a.personId)).size;
   const questions = new Set(ws.answers.map((a) => a.question)).size;
   body.innerHTML = `<div class="homePage">
-    <h2 class="homeTitle" id="homeTitle" tabindex="-1" data-focus="homeTitle">Project overview</h2>
+    <h1 class="homeTitle" id="homeTitle" tabindex="-1" data-focus="homeTitle">Project overview</h1>
     <p class="lede">${esc(ws.fileName ?? '')}: ${plural(ws.answers.length, 'answer')} from ${plural(people, 'student')} to ${plural(questions, 'question')}. You have read ${num(ws.project.readAnswers.size)}.</p>
     ${carryOnHtml(ws)}
     <div class="homeCols">
       <div class="homeCol">${memosHtml(ws)}${codebookHtml(ws)}${sessionHtml(ws)}</div>
-      <div class="homeCol">${gridHtml(ws)}</div>
+      <div class="homeCol">${gridHtml(ws)}${howItReadsHtml(ws)}</div>
     </div>
   </div>`;
   $('#homeCarryOn', body)?.addEventListener('click', () => ws.routeNav.open(ws.workStep ?? ws.routeNav.current, ws));
   $('#homeTrail', body)?.addEventListener('click', () => ws.projectBar.open('history'));
   $('#homeBook', body)?.addEventListener('click', () => ws.openStepWithTab('codebook'));
   wireGridKeys(body);
+  wireHowItReads(body, ws);
   const values = [...new Set(ws.answers.map((a) => a.question))];
   const codeQuestion = (question) => { ws.openStepWithTab('code'); ws.codeQuestion(question); };
   for (const button of $$('[data-question]', body)) button.onclick = () => codeQuestion(values[Number(button.dataset.question)]);

@@ -14,6 +14,7 @@ import { closenessLabel } from '../../core/closeness.js';
 import { varietyWords } from '../../core/variety.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
+import { openHowItReadsNext } from './howItReads.js';
 import { mapOn, wireViewSwitch, renderReadingMap } from '../../map/readingMap.js';
 import { answerSource } from '../../map/mapSources.js';
 import { closestSentence, sentenceRanges } from '../../core/closestSentence.js';
@@ -209,7 +210,8 @@ function similarBox(ws) {
   const seal = ws.project.similarOpen
     ? '<button class="btn small show" id="sealAgain" data-focus="sealAgain">Hide again</button>'
     : '<span class="small">Hidden again when you move on.</span>';
-  return `<div class="similarOpen"><div class="sideHead"><h2>Similar answers</h2>${seal}</div>
+  const why = '<button class="btn small show" id="whyThese" data-focus="whyThese">Why these?</button>';
+  return `<div class="similarOpen"><div class="sideHead"><h2>Similar answers</h2>${why}${seal}</div>
     <div class="nearTop"><p class="small nearNote">${list.some(([j]) => hasSentences(ws.answer(j).text)) ? 'Underlined: the sentence with most words in common. ' : ''}Press one to open it${give ? `, or give it “${esc(give)}”` : ''}. Closer to the middle of the picture is more similar.</p><div class="nearMap" id="nearMap"></div></div>
     <div class="cards" data-arrows role="group" aria-label="Similar answers">${cards}</div></div>`;
 }
@@ -432,6 +434,7 @@ function wire(body, ws) {
   $('#openHere', body)?.addEventListener('click', () => ws.openSimilarHere());
   $('#openForGood', body)?.addEventListener('click', () => ws.openSimilarForGood());
   $('#sealAgain', body)?.addEventListener('click', () => ws.sealSimilar());
+  $('#whyThese', body)?.addEventListener('click', () => { openHowItReadsNext(); ws.showTab('home', 'howReads'); });
 
   document.onkeydown = (event) => {
     if (event.key === 'Escape' && ws.peekCode) { event.preventDefault(); ws.closePeek(); return; }
