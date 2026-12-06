@@ -185,14 +185,14 @@ test('steps added from another method use the first method’s word for groups (
 
 test('summative content analysis starts from words: two word steps after De-identify (C5)', () => {
   const steps = routeOf(withMethod('sum', 'hsiehShannon'));
-  assert.deepEqual(steps.slice(0, 4).map((s) => s.label), ['De-identify', 'Word frequencies', 'Words in context', 'Code the uses']);
+  assert.deepEqual(steps.slice(0, 4).map((s) => s.label), ['De-identify', 'Word frequencies', 'Concordance (words in context)', 'Code the uses']);
   assert.deepEqual(steps[1].home, { screen: SCREENS.CODING, tab: 'words', view: 'counts', within: 'Compare groups' });
   assert.equal(steps[2].home.view, 'search');
 });
 
 test('directed and quantitative content analysis get one Words step (C5)', () => {
   for (const [id, kind] of [['quant', 'krippendorff'], ['dca', 'hsiehShannon'], ['dca', 'mayringDeductive']]) {
-    assert.equal(routeOf(withMethod(id, kind)).filter((s) => s.label === 'Words').length, 1, `${id}/${kind}`);
+    assert.equal(routeOf(withMethod(id, kind)).filter((s) => s.label === 'Word frequencies').length, 1, `${id}/${kind}`);
   }
 });
 

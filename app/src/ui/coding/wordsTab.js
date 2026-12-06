@@ -26,12 +26,12 @@ function contextList(ws) {
   const studying = mainOf(ws.project) === MAIN.WORDS;
   const texts = studying ? ws.corpus.units.map((u) => ({ text: ws.project.deid.shown(u.text, u.personId, u.id), personId: u.personId, id: u.id })) : [];
   const studied = studying
-    ? `<h3 id="studiedHead">Words you study</h3>${ws.project.studiedWords.length
+    ? `<h3 id="studiedHead">Search terms</h3>${ws.project.studiedWords.length
       ? `<ul class="studiedWords" aria-labelledby="studiedHead">${ws.project.studiedWords.map((w) => {
         const found = keywordInContext(texts, w, ws.project.formsOf(w));
         return `<li>${wordButton(ws, w, esc(w), chosen)}<span class="small">${found.uses} uses, ${found.students} students</span></li>`;
       }).join('')}</ul>`
-      : '<p class="small">None yet. Choose “Study this word in the report” beside a word’s lines, here or in Word frequencies.</p>'}`
+      : '<p class="small">None yet. Choose “Add to search terms” beside a word’s lines, here or in Word frequencies.</p>'}`
     : '';
   const { words } = wordFrequencies(shownTexts(ws), { stopWords: leftOut(ws) });
   const picks = words.slice(0, PICKS).map((w) => wordButton(ws, w.word, `${esc(w.word)} <small>${w.uses}</small>`, chosen)).join('');

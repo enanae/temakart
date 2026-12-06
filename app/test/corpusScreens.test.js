@@ -45,7 +45,7 @@ test('the concordance pane starts empty, on no word the computer chose', () => {
 
 test('the concordance says how many uses are the word as written, as the list counts it', () => {
   assert.match(panel, /as written in all answers/);
-  assert.match(panel, /Show only as written/);
+  assert.match(panel, /Exact word only/);
 });
 
 test('keys: J and K choose words, Enter goes into the lines, Esc goes back to the word', () => {

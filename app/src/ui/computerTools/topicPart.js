@@ -35,7 +35,7 @@ function topicTableHtml(run, picked) {
     <td>${run.words[k].length ? esc(run.words[k].join(', ')) : '<span class="small">no words</span>'}</td>
     <td>${run.check.matches[k] >= MOSTLY_SAME ? 'Mostly the same' : 'Changed'}</td></tr>`).join('');
   return `<div class="gridWrap"><table class="ctTable"><caption>Topics, largest first, each with the texts where it is the main topic. Computer suggestions: the computer does not name them.</caption>
-    <thead><tr><th scope="col">Topic</th><th scope="col">${run.unit === 'answer' ? 'Answers' : 'Paragraphs'}</th><th scope="col">Top words</th><th scope="col">When run again</th></tr></thead>
+    <thead><tr><th scope="col">Topic</th><th scope="col">${run.unit === 'answer' ? 'Answers' : 'Paragraphs'}</th><th scope="col">Top words</th><th scope="col">Stable on a rerun?</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
     ${makeFromPickedHtml('ctMakeTopic', 'topic', picked)}`;
 }
@@ -58,7 +58,7 @@ function pairsHtml(visit) {
     if (!pairs.length) return '<p class="small" role="status">No pair passes the limits.</p>';
     const rows = pairs.slice(0, SHOWN_PAIRS).map((p) => `<tr><th scope="row">${esc(p.a)} · ${esc(p.b)}</th><td>${p.logDice.toFixed(1)}</td><td>${p.count}</td><td>${p.students}</td></tr>`).join('');
     return `<div class="gridWrap"><table class="ctTable"><caption>Collocations, strongest first${pairs.length > SHOWN_PAIRS ? ` (${SHOWN_PAIRS} of ${pairs.length})` : ''}</caption>
-      <thead><tr><th scope="col">Pair</th><th scope="col">log-Dice</th><th scope="col">Seen together</th><th scope="col">Students</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      <thead><tr><th scope="col">Pair</th><th scope="col">log-Dice</th><th scope="col">Co-occurrences</th><th scope="col">Students</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   if (!network.length) return '<p class="small" role="status">No pair passes the limits.</p>';
   const rows = network.slice(0, SHOWN_PAIRS).map((n) => `<tr><th scope="row">${esc(n.word)}</th><td>${n.texts}</td><td>${n.partners.map((p) => `${esc(p.word)} <span class="small">${p.logDice.toFixed(1)}</span>`).join(', ')}</td></tr>`).join('');
@@ -87,10 +87,10 @@ export function topicPartHtml({ project, corpus }, fileName) {
     <div class="nav"><button class="btn go" id="ctTopicRun" data-focus="ctTopicRun"${ready && !visit.running ? '' : ' disabled'}>Run topic model</button> ${status}</div>
     <p class="small">The stability check runs every time: the model runs again with the next seed. On short answers, expect topics to change.</p>
     ${result}
-    <h3>Word pairs</h3>
+    <h3>Collocations</h3>
     <p class="small"><b>Few pairs are reliable in short answers.</b> 200 interviews give only some thousand words per question, so most pairs are seen once or twice. A pair is listed only when it is seen ${MIN_PAIR} times or more, by 2 students or more. Scores are log-Dice (highest 14), which does not grow with the size of the file.</p>
     <fieldset class="ctField"><legend class="srOnly">Kind of pairs</legend><div class="ctRow">${kinds.map(([id, label]) => `<label class="toggle"><input type="radio" name="ctPairs" value="${id}" data-focus="ctPairs-${id}"${visit.pairsKind === id ? ' checked' : ''}> ${esc(label)}</label>`).join('')}</div></fieldset>
-    <div class="nav"><button class="btn go" id="ctPairsRun" data-focus="ctPairsRun"${ready ? '' : ' disabled'}>Count word pairs</button></div>
+    <div class="nav"><button class="btn go" id="ctPairsRun" data-focus="ctPairsRun"${ready ? '' : ' disabled'}>Find collocations</button></div>
     ${pairsHtml(visit)}`;
 }
 

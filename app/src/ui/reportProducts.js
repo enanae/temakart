@@ -23,7 +23,7 @@ function separatesHtml(ws) {
     const [a, b] = key.split('|').map((id) => categories.byId(id));
     return a && b ? `<li><b>${own(a.name)}</b> and <b>${own(b.name)}</b>: ${own(text)}</li>` : '';
   }).join('');
-  return `<section class="reportCat" aria-labelledby="extraSeparates"><h4 id="extraSeparates">What separates them</h4>
+  return `<section class="reportCat" aria-labelledby="extraSeparates"><h4 id="extraSeparates">What separates them (critical aspects)</h4>
     ${pairs ? `<ul class="reportList">${pairs}</ul>` : '<p class="small">Nothing written yet. Write what separates two categories of description in the outcome space.</p>'}</section>`;
 }
 

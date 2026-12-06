@@ -59,7 +59,7 @@ export function noteModel(settings, history, model, texts) {
 export function setUnit(settings, history, unit) {
   if (!Object.values(COMPUTER_UNITS).includes(unit) || unit === settings.unit) return false;
   settings.unit = unit;
-  history.add(`Computer tools: unit of analysis set to ${unitName(unit)}`, COMPUTER);
+  history.add(`Computational tools: unit of analysis set to ${unitName(unit)}`, COMPUTER);
   return true;
 }
 
@@ -68,7 +68,7 @@ export function setSeed(settings, history, value) {
   if (seed === null || seed === settings.seed) return false;
   const before = settings.seed;
   settings.seed = seed;
-  history.add(`Computer tools: random seed set to ${seed} (was ${before})`, COMPUTER);
+  history.add(`Computational tools: random seed set to ${seed} (was ${before})`, COMPUTER);
   return true;
 }
 

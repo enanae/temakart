@@ -63,9 +63,9 @@ export function methodPanelHtml(project, adding) {
 
 // Epic H7: the way to the Computer tools screen, closed until asked for.
 function computerToolsHtml() {
-  return `<h3>Computer tools</h3>
+  return `<h3>Computational tools</h3>
     <p class="small">Embedding model, unit of analysis, random seed, clustering and topic models, for technical work.</p>
-    <div class="nav"><button class="btn small show" id="openComputerTools" data-focus="openComputerTools">Open Computer tools</button></div>`;
+    <div class="nav"><button class="btn small show" id="openComputerTools" data-focus="openComputerTools">Open computational tools</button></div>`;
 }
 
 // actions: { choose(), switchTool(id, on), addSteps(methodId, kindId),

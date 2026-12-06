@@ -22,7 +22,7 @@ export const PRODUCTS = Object.freeze({
   quant: 'Counts per group, agreement between coders, and quotes',
   abd: 'Categories with quotes, and the surprises for each theory you bring',
   fw: 'Framework matrix with summaries, and quotes',
-  sum: 'Word counts and lines in context',
+  sum: 'Word counts and concordance lines',
 });
 
 // What the product is built from first. groups (the default): each

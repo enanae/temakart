@@ -203,7 +203,7 @@ function rankedList(ws, words, shown, chosen) {
   const most = words[0]?.uses ?? 1;
   const rows = shown.map((w, i) => `<tr><td class="rank">${i + 1}</td><th scope="row">${wordButton(ws, w.word, esc(w.word), chosen)}</th><td>${w.uses}</td><td class="barCell">${bar(w.uses, most)}</td><td>${w.students}</td></tr>`).join('');
   return `<div class="gridWrap"><table class="keyTable countTable rankTable"><caption class="srOnly">Uses and students for each word, most used first</caption>
-      <thead><tr><th scope="col"><span class="srOnly">Rank</span></th><th scope="col">Word</th><th scope="col">Uses</th><th scope="col"><span class="srOnly">Uses as a bar</span></th><th scope="col">Students</th></tr></thead>
+      <thead><tr><th scope="col"><span class="srOnly">Rank</span></th><th scope="col">Word</th><th scope="col">Frequency</th><th scope="col"><span class="srOnly">Frequency as a bar</span></th><th scope="col">Students</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`;
 }
 
@@ -213,7 +213,7 @@ function groupTable(ws, groups, shown) {
   const rows = shown.map((w) => `<tr><th scope="row">${wordButton(ws, w.word)}</th><td>${w.uses}</td><td>${w.students}</td>
       ${groups.map((g) => { const c = w.byGroup[g.key]; return `<td>${c ? `${c.uses} · ${c.students}` : '–'}</td>`; }).join('')}</tr>`).join('');
   return `<div class="gridWrap"><table class="keyTable countTable"><caption>Uses and students for each word, most used first${corpusToolOn(ws.project, 'concordance') ? '. Press a word for every use.' : ''}</caption>
-      <thead><tr><th scope="col">Word</th><th scope="col">Uses</th><th scope="col">Students</th>${groupHeads}</tr></thead>
+      <thead><tr><th scope="col">Word</th><th scope="col">Frequency</th><th scope="col">Students</th>${groupHeads}</tr></thead>
       <tbody>${rows}</tbody></table></div>`;
 }
 

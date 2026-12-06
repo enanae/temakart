@@ -41,8 +41,8 @@ const lineKey = (l) => `${l.id}:${l.at}`;
 function studyHtml(ws, word) {
   if (!word || !forReport(ws)) return '';
   return ws.project.studiedWords.includes(wordKey(word))
-    ? `<p class="small kwicStudy"><b>Studied in the report.</b> <button class="btn small back" id="kwicUnstudy" data-focus="kwicUnstudy">Stop studying it</button></p>`
-    : `<p class="kwicStudy"><button class="btn small make" id="kwicStudy" data-focus="kwicStudy">Study this word in the report</button></p>`;
+    ? `<p class="small kwicStudy"><b>A search term in the report.</b> <button class="btn small back" id="kwicUnstudy" data-focus="kwicUnstudy">Remove from search terms</button></p>`
+    : `<p class="kwicStudy"><button class="btn small make" id="kwicStudy" data-focus="kwicStudy">Add to search terms</button></p>`;
 }
 
 function sortHeader(st, order) {
@@ -57,8 +57,8 @@ function countHtml(st, split) {
   if (!split.longerUses) return `<p class="kwicCount" role="status">${written}</p>`;
   const forms = split.longer.slice(0, 4).map((f) => `${esc(f.form)} ${f.uses}`).join(', ') + (split.longer.length > 4 ? ', …' : '');
   const toggle = st.only
-    ? '<button class="btn small back" id="kwicOnly" data-focus="kwicOnly" aria-pressed="true">Show longer words too</button>'
-    : '<button class="btn small back" id="kwicOnly" data-focus="kwicOnly" aria-pressed="false">Show only as written</button>';
+    ? '<button class="btn small back" id="kwicOnly" data-focus="kwicOnly" aria-pressed="true">Include words that start with it</button>'
+    : '<button class="btn small back" id="kwicOnly" data-focus="kwicOnly" aria-pressed="false">Exact word only</button>';
   return `<p class="kwicCount" role="status">${written} ${st.only ? 'Hidden' : 'Shown too'}: ${plural(split.longerUses, 'use')} in longer words (${forms}). ${toggle}</p>`;
 }
 
@@ -175,7 +175,7 @@ function wire() {
   const studied = (focus) => { ws.save?.(); if (pinned) { ws.focusNext(focus); ws.render(); } else draw(focus); };
   $('#kwicStudy', root)?.addEventListener('click', () => {
     ws.project.studyWord(st.word, named());
-    ws.say?.(`“${st.word}” is studied in the report: its counts per group, the codes of the answers that use it, and the lines you keep as quotes.`);
+    ws.say?.(`“${st.word}” is a search term now. The report shows its counts per group, the codes of the answers that use it, and the lines you keep as quotes.`);
     studied('kwicUnstudy');
   });
   $('#kwicUnstudy', root)?.addEventListener('click', () => {

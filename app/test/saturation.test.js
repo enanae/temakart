@@ -69,7 +69,7 @@ test('grounded theory opens the curve as its Saturation step; elsewhere it is on
   const qca = withMethod('qca', 'eloKyngas');
   assert.ok(!routeOf(qca).some((s) => s.tool === 'newCodesCurve'));
   assert.equal(toolSwitches(qca).find((t) => t.id === 'newCodesCurve').on, false);
-  qca.switchTool('newCodesCurve', true, { name: 'New-codes curve' });
+  qca.switchTool('newCodesCurve', true, { name: 'Saturation curve (new codes)' });
   assert.ok(routeOf(qca).some((s) => s.tool === 'newCodesCurve'));
   const reflexive = toolSwitches(withMethod('ta', 'reflexive')).find((t) => t.id === 'newCodesCurve');
   assert.match(reflexive.reason, /Braun and Clarke/);
