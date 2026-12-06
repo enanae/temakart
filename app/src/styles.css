@@ -935,6 +935,17 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .setupBar .barSummary{margin:0 auto 0 0;font-size:var(--t-body)}
 .methodChoice:has(textarea:focus) .setupBar{position:static}
 .mthSteps li.unnumbered{list-style:none}
+/* Design round 26: steps in one line; on a phone the picked method is a page of its own. */
+.mthStepsLine{margin:0}
+.mthPageHead{display:grid;gap:4px;justify-items:start}
+.mthPageHead h2{margin:4px 0 0;font-size:var(--t-large)}
+.mthPageHead .small{margin:0}
+@media (max-width:600px){
+  .methodChoice:not(.mthOnPage) #methodDetail{display:none}
+  .methodChoice.mthOnPage :is(.dataShape,.lede,#methodList,.titleRow h1){display:none}
+  .methodChoice.mthOnPage .titleRow{justify-content:flex-end}
+  .methodChoice.mthOnPage #methodDetail{border:0;background:none;padding:0}
+}
 .ownTools{border:0;padding:0;margin:0}
 .ownTools legend{padding:0}
 .ownTools .checks{display:grid;gap:8px}

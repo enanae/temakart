@@ -8,6 +8,7 @@
 // are called, so neither is asked.
 import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
+import { titleWithHelpHtml, fillHelp } from './help.js';
 import { BANDS, SHORT_WORDS } from '../core/dataShape.js';
 import {
   GROUPS, FAMILIES, familyOf, approachOf, OWN, TOOL_STATE, HELPS,
@@ -71,18 +72,11 @@ export function routeFor(state) {
 // True when the method's route has a step for writing preconceptions.
 export const hasPreconceptionsStep = (state) => routeFor(state).some((s) => s.tool === 'preconceptions' && s.number);
 
-// Why a step the method does not name is in its route.
-const WHY = { deidentify: 'always first', similar: 'the computer helps while you read' };
 
-function stepsHtml(state, kind) {
-  const named = new Set(kind.steps.map(([, tool]) => tool));
-  const own = state.method === OWN.id;
-  const items = routeFor(state).map(({ label, tool, home, number }) => {
-    const why = named.has(tool) || (own && tool !== 'deidentify') ? '' : WHY[tool] ?? 'a tool this method uses';
-    const notes = [home ? '' : 'comes in a later update', why].filter(Boolean).map((n) => ` <span class="small">(${n})</span>`).join('');
-    return `<li${number ? ` value="${number}"` : ' class="unnumbered"'}>${esc(label)}${notes}</li>`;
-  }).join('');
-  return `<div class="mthPart"><h3>Your steps</h3><ol class="mthSteps">${items}</ol></div>`;
+// Design round 26: the steps in one line, in their order.
+function stepsHtml(state) {
+  const steps = routeFor(state).filter((s) => s.number && s.home).map((s) => esc(s.label));
+  return `<p class="mthStepsLine"><b>${plural(steps.length, 'step')}:</b> ${steps.join(', ')}</p>`;
 }
 
 // "I'll choose the tools myself" (snag N7): the person ticks the tools
@@ -94,11 +88,15 @@ export const ownTools = () => Object.fromEntries([...OWN_STEP_TOOLS.map(({ id })
 
 function ownToolsHtml(state) {
   if (state.method !== OWN.id) return '';
-  const boxes = OWN_STEP_TOOLS.map(({ id, name, note }) => `<label class="toggle"><input type="checkbox" data-tool="${id}" data-focus="tool-${id}"${state.tools[id] ? ' checked' : ''}>
-    <span><b>${esc(name)}</b> <span class="small">${esc(note)}</span></span></label>`).join('');
+  // Design round 26: the tick list is names only; what each tool does is
+  // reference text, behind the page's Help button.
+  const boxes = OWN_STEP_TOOLS.map(({ id, name }) => `<label class="toggle"><input type="checkbox" data-tool="${id}" data-focus="tool-${id}"${state.tools[id] ? ' checked' : ''}>
+    <span>${esc(name)}</span></label>`).join('');
+  const notes = OWN_STEP_TOOLS.map(({ name, note }) => `<li><b>${esc(name)}.</b> ${esc(note)}</li>`).join('');
   return `<fieldset class="mthPart ownTools"><legend><h3>Which tools do you want as steps?</h3></legend>
-    <p class="small">De-identify is always first and the report last. Word frequencies and the concordance stay inside Compare groups and the bar over a selected word. You can switch tools on or off later in the Method panel.</p>
-    <div class="checks">${boxes}</div></fieldset>`;
+    <p class="small">De-identify is always first and the report last.</p>
+    <div class="checks">${boxes}</div></fieldset>
+    <div data-help="The tools"><p>Word frequencies and the concordance stay inside Compare groups and the bar over a selected word. You can switch tools on or off later in the Method panel.</p><ul>${notes}</ul></div>`;
 }
 
 // The bar's line: the method and how many steps it gives.
@@ -110,7 +108,8 @@ function summaryText(state) {
 function leftOutHtml(preset) {
   const off = Object.entries(preset.tools).filter(([, t]) => t.state === TOOL_STATE.OFF);
   if (!off.length) return '';
-  return `<div class="mthPart"><h3>Left out at the start</h3><ul class="leftOut">
+  // Design round 26: reference text, behind the page's Help button.
+  return `<div data-help="Left out at the start"><ul class="leftOut">
     ${off.map(([id, t]) => `<li><b>${esc(toolById(id).name)}.</b> ${esc(t.reason)}</li>`).join('')}</ul></div>`;
 }
 
@@ -123,7 +122,7 @@ function detailHtml(state) {
   // are for, so only a method with no choices keeps its one-line about.
   const choices = familyOf(method.id)?.approaches.length > 1 || method.kinds.length > 1;
   return `${choices ? '' : `<p>${esc(method.about)}</p>`}
-    ${approachesHtml(state)}${kindsHtml(method, kind)}${computerHelpHtml(state, preset)}${ownToolsHtml(state)}${stepsHtml(state, kind)}${leftOutHtml(preset)}`;
+    ${approachesHtml(state)}${kindsHtml(method, kind)}${computerHelpHtml(state, preset)}${ownToolsHtml(state)}${stepsHtml(state)}${leftOutHtml(preset)}`;
 }
 
 // Design round 21 (6 Dec): what the computer does in this method, worked
@@ -218,7 +217,7 @@ export function renderMethodScreen(container, options) {
 
   container.innerHTML = `<section class="methodChoice">
     ${current ? '' : shapeHtml(shape, nameOf)}
-    <h1 tabindex="-1">Which method are you using?</h1>
+    ${titleWithHelpHtml('<h1 tabindex="-1">Which method are you using?</h1>', 'methodPageHelp')}
     <p class="lede">It sets your steps. You can change it later; nothing you code is lost.</p>
     <div class="mthCols">
       <nav class="mthList" id="methodList" aria-label="Methods">${listHtml(picked)}</nav>
@@ -259,10 +258,24 @@ export function renderMethodScreen(container, options) {
     if (add) add.onclick = () => { noteOpen = true; showExpect(); $('#expectation', container).focus(); };
   };
 
+  // Design round 26 (phone first): on a phone the picked method opens as
+  // its own page, with a way back to the list; wider screens keep the list
+  // and the method side by side.
+  const phone = () => window.matchMedia('(max-width: 600px)').matches;
+  let onPage = false;
+  const pageHead = () => {
+    const button = list.querySelector('.mth.on');
+    const end = button?.querySelector('b')?.textContent ?? '';
+    const name = button?.querySelector('.small')?.textContent ?? '';
+    return `<div class="mthPageHead"><button class="btn back" id="mthBack" data-focus="mthBack"><span aria-hidden="true">‹</span> Methods</button>
+      <h2 id="mthPageTitle" tabindex="-1">${esc(end)}</h2><p class="small">${esc(name)}</p></div>`;
+  };
   const showDetail = () => {
     const focused = document.activeElement?.closest?.('#methodDetail [data-focus]')?.dataset.focus;
     showExpect();
-    detail.innerHTML = detailHtml(state);
+    detail.innerHTML = `${onPage ? pageHead() : ''}${detailHtml(state)}`;
+    $('#mthBack', detail)?.addEventListener('click', leavePage);
+    fillHelp($('#methodPageHelp', container), $('#methodPageHelpBtn', container), container);
     $('#startHelp', container).innerHTML = summaryText(state);
     if (focused) detail.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus();
     wireDetail();
@@ -278,14 +291,25 @@ export function renderMethodScreen(container, options) {
     }
     start.disabled = false;
     const narrow = placeDetail(id);
+    onPage = phone();
+    container.querySelector('.methodChoice').classList.toggle('mthOnPage', onPage);
     showDetail();
+    if (onPage) { window.scrollTo(0, 0); $('#mthPageTitle', detail).focus(); return; }
     $('#methodSay', container).textContent = `${FAMILIES.find((f) => f.id === id)?.name ?? methodById(state.method).name}. Its steps are shown ${narrow ? 'right below it' : 'next to the list'}.`;
+  };
+
+  // Back to the list, on the picked method.
+  const leavePage = () => {
+    onPage = false;
+    container.querySelector('.methodChoice').classList.remove('mthOnPage');
+    showDetail();
+    list.querySelector('.mth.on')?.focus();
   };
 
   // On a narrow screen the method's details open right under its button,
   // so nobody has to scroll past the whole list; the button stays put.
   const placeDetail = (id) => {
-    const narrow = window.matchMedia('(max-width: 900px)').matches;
+    const narrow = window.matchMedia('(max-width: 900px)').matches && !phone();
     if (narrow) list.querySelector(`[data-method="${CSS.escape(id)}"]`).after(detail);
     else list.after(detail);
     return narrow;
