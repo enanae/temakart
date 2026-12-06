@@ -9,6 +9,10 @@
 // answers each, one interview at a time cuts the data into tiny pages.
 // The same step can instead show every answer to one question on one
 // page. LENGTH and SIMILAR order the answers to a question.
+// Design round 18 (round 8, problem 4): SIMILAR folds the answers into
+// clusters, so one question gives an overview instead of a long list.
+import { kmeans } from './clustering.js';
+import { HELPS } from './methods.js';
 export const ORDERS = Object.freeze({ FILE: 'file', SPREAD: 'spread', LENGTH: 'length', SIMILAR: 'similar' });
 export const MODES = Object.freeze({ INTERVIEW: 'interview', QUESTION: 'question' });
 
@@ -19,10 +23,11 @@ export const SHORT_INTERVIEW = 100;
 
 export class Familiarisation {
   // read: [personId] opened on this step. current: the interview open, or
-  // null. order: one of ORDERS. mode: one of MODES, or null to follow the
+  // null. order: one of ORDERS, or null to follow the method's computer
+  // help (see orderIn). mode: one of MODES, or null to follow the
   // answers' length. question: the question open in question mode.
   // questionsRead: questions opened in question mode.
-  constructor({ read = [], current = null, order = ORDERS.FILE, mode = null, question = null, questionsRead = [] } = {}) {
+  constructor({ read = [], current = null, order = null, mode = null, question = null, questionsRead = [] } = {}) {
     this.read = new Set(read);
     this.current = current;
     this.order = order;
@@ -35,6 +40,12 @@ export class Familiarisation {
   // interviewWords: the median length of a whole interview in words.
   modeFor(interviewWords) {
     return this.mode ?? (interviewWords < SHORT_INTERVIEW ? MODES.QUESTION : MODES.INTERVIEW);
+  }
+
+  // The order in use: the person's choice, else clusters of similar
+  // answers where the computer helps while reading, else file order.
+  orderIn(help) {
+    return this.order ?? (help === HELPS.WHILE ? ORDERS.SIMILAR : ORDERS.FILE);
   }
 
   openQuestion(question) {
@@ -95,29 +106,40 @@ function spread(items) {
 export function orderAnswers(answers, order, vectorOf = () => null) {
   if (order === ORDERS.SPREAD) return spread(answers);
   if (order === ORDERS.LENGTH) return [...answers].sort((a, b) => words(a.text) - words(b.text));
-  if (order === ORDERS.SIMILAR) return similarChain(answers, vectorOf);
+  if (order === ORDERS.SIMILAR) {
+    const clusters = clustersOf(answers, vectorOf);
+    return clusters ? clusters.flatMap((c) => c.indexes.map((i) => answers[i])) : answers;
+  }
   return answers;
 }
 
 const words = (text) => (String(text).match(/[\p{L}\p{N}]+/gu) ?? []).length;
 
-// Nearest-neighbour chain: each answer is followed by the unread one most
-// like it, so answers with the same content sit together and a change of
-// content shows as a change of subject on the page.
-function similarChain(answers, vectorOf) {
+export const MIN_CLUSTERED = 12; // fewer answers than this are shown as a list
+const MAX_CLUSTERS = 8;
+const CLUSTER_SEED = 18;
+
+// The answers to one question in clusters (k-means on their embeddings
+// with a fixed seed, so everyone sees the same clusters; average linkage
+// was tried and gave one cluster of nearly everything plus a few tiny
+// ones on short survey answers). Between 2 and 8 clusters, about one per 15 answers,
+// largest first; in each, answers from most to least typical (closest to
+// the cluster's mean first). Returns [{ indexes }] into answers, or null
+// before the similar answers are ready or for too few answers to cluster.
+export function clustersOf(answers, vectorOf) {
   const vectors = answers.map((a) => vectorOf(a.id));
-  if (vectors.some((v) => !v)) return answers;
-  const dot = (x, y) => { let s = 0; for (let i = 0; i < x.length; i++) s += x[i] * y[i]; return s; };
-  const left = new Set(answers.map((_, i) => i));
-  const out = [];
-  let at = 0;
-  while (left.size) {
-    left.delete(at);
-    out.push(answers[at]);
-    let best = null;
-    for (const j of left) if (best === null || dot(vectors[at], vectors[j]) > dot(vectors[at], vectors[best])) best = j;
-    if (best === null) break;
-    at = best;
-  }
-  return out;
+  if (answers.length < MIN_CLUSTERED || vectors.some((v) => !v)) return null;
+  const k = Math.max(2, Math.min(MAX_CLUSTERS, Math.round(answers.length / 15)));
+  const labels = kmeans(vectors, k, CLUSTER_SEED);
+  const groups = new Map();
+  labels.forEach((label, i) => { if (!groups.has(label)) groups.set(label, []); groups.get(label).push(i); });
+  const dot = (x, y) => { let sum = 0; for (let d = 0; d < x.length; d++) sum += x[d] * y[d]; return sum; };
+  return [...groups.values()]
+    .map((indexes) => {
+      const mean = new Float32Array(vectors[0].length);
+      for (const i of indexes) vectors[i].forEach((x, d) => { mean[d] += x; });
+      const closeness = new Map(indexes.map((i) => [i, dot(vectors[i], mean)]));
+      return { indexes: [...indexes].sort((a, b) => closeness.get(b) - closeness.get(a) || a - b) };
+    })
+    .sort((a, b) => b.indexes.length - a.indexes.length || a.indexes[0] - b.indexes[0]);
 }

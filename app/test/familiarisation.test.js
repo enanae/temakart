@@ -40,3 +40,29 @@ test('Familiarisation is a numbered step that comes before coding, in the method
   assert.ok(steps[fam].number);
   assert.ok(fam < steps.findIndex((s) => s.tool === 'readCode'));
 });
+
+test('design round 18: a question\'s answers fold into clusters, most typical first', async () => {
+  const { clustersOf, Familiarisation, ORDERS, MIN_CLUSTERED } = await import('../src/core/familiarisation.js');
+  const unit = (v) => { const n = Math.hypot(...v); return v.map((x) => x / n); };
+  // Three directions, fifteen answers each (k = 45 / 15 = 3), with a little noise.
+  const answers = Array.from({ length: 45 }, (_, i) => ({ id: `a${i}`, text: `answer ${i}` }));
+  const vectors = new Map(answers.map((a, i) => {
+    const base = [0, 0, 0]; base[i % 3] = 1;
+    return [a.id, unit(base.map((x, d) => x + ((i * 7 + d * 3) % 5) * 0.02))];
+  }));
+  const clusters = clustersOf(answers, (id) => vectors.get(id));
+  assert.equal(clusters.length, 2 <= clusters.length && clusters.length <= 8 ? clusters.length : -1);
+  for (const c of clusters) {
+    const kinds = new Set(c.indexes.map((i) => i % 3));
+    assert.equal(kinds.size, 1, 'each cluster holds one direction');
+  }
+  assert.equal(clusters.reduce((s, c) => s + c.indexes.length, 0), 45);
+  assert.equal(clustersOf(answers.slice(0, MIN_CLUSTERED - 1), (id) => vectors.get(id)), null, 'too few answers stay a list');
+  assert.equal(clustersOf(answers, () => null), null, 'nothing before the similar answers are ready');
+  // The default order follows the method's computer help; a choice wins.
+  const fam = new Familiarisation();
+  assert.equal(fam.orderIn('while'), ORDERS.SIMILAR);
+  assert.equal(fam.orderIn('after'), ORDERS.FILE);
+  fam.order = ORDERS.LENGTH;
+  assert.equal(fam.orderIn('while'), ORDERS.LENGTH);
+});
