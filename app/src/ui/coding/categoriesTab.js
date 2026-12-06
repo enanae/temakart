@@ -169,7 +169,7 @@ export function renderCategoriesTab(body, ws) {
   const view = views.includes(ws.categoryView) ? ws.categoryView : 'board';
   const show = { board, map, define }[view];
   body.innerHTML = `<div class="cmpTop">
-      <div><h2>Codes to ${groupWords(ws.project.method).many}</h2><span class="small">Group your codes. ${groupWords(ws.project.method).Many} count students, not answers.</span></div>
+      <div><h2 class="toolHead">Codes to ${groupWords(ws.project.method).many}</h2><span class="small">Group your codes. ${groupWords(ws.project.method).Many} count students, not answers.</span></div>
       <div class="seg" role="group" aria-label="View">
         ${views.map((v) => `<button class="${view === v ? 'on' : ''}" data-view="${v}" data-focus="view-${v}" aria-pressed="${view === v}">${VIEW_NAMES[v]}</button>`).join('')}
       </div>

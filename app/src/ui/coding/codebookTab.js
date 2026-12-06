@@ -257,14 +257,14 @@ export function renderCodebookTab(body, ws) {
     const how = fromTheory
       ? 'Write the codes from your theory or framework in the field above, one at a time, then write what each one means.'
       : `Codes you add in ${coding(ws)} show here, where you can write what each one means.`;
-    body.innerHTML = `${reportHtml(ws)}${defineHtml(ws)}<div class="empty"><h2>Codebook</h2><p>No codes yet. ${how} If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can bring it in.</p>
+    body.innerHTML = `${reportHtml(ws)}${defineHtml(ws)}<div class="empty"><h2 class="toolHead">Codebook</h2><p>No codes yet. ${how} If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can bring it in.</p>
       <div class="nav">${fromTheory ? '' : `<button class="btn small go" id="toCode" data-focus="toCode">Go to ${coding(ws)}</button>`}${BRING_IN}</div></div>`;
     $('#toCode', body)?.addEventListener('click', () => ws.showTab('code', 'quote'));
     wireBringIn(body, ws);
     wireDefine(body, ws);
     return;
   }
-  body.innerHTML = `${reportHtml(ws)}<div class="cmpTop"><div><h2>Codebook</h2><span class="small">What each code means: a definition, an example and a coding rule for borderline answers.</span></div><div class="nav">${BRING_IN}${shareButton(ws)}</div></div>
+  body.innerHTML = `${reportHtml(ws)}<div class="cmpTop"><div><h2 class="toolHead">Codebook</h2><span class="small">What each code means: a definition, an example and a coding rule for borderline answers.</span></div><div class="nav">${BRING_IN}${shareButton(ws)}</div></div>
     ${sharePanel(ws)}${defineHtml(ws)}
     <div class="book">${codeList(ws, code)}${card(ws, code)}</div>`;
   wire(body, ws, code);
