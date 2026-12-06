@@ -1123,3 +1123,9 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .cmp th[scope=row] .swatch,.groupTable th .swatch{display:inline-block;vertical-align:-3px;margin-right:4px}
 .groupTable td{text-align:center;font-variant-numeric:tabular-nums}
 .groupTable th small{display:block;color:var(--soft);font-weight:400}
+/* Design round 18: a question's answers in clusters while reading */
+.famClusterNote{margin:8px 0 4px}
+.famCluster{border-top:2px solid var(--line);padding:10px 0 12px}
+.famCluster h4{margin:0 0 2px}
+.famCluster > .small{margin:0 0 4px}
+.famCluster > .btn{margin-top:8px}

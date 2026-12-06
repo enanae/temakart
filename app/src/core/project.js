@@ -406,7 +406,7 @@ export class Project {
   setFamiliarisationOrder(order) {
     if (order === this.familiarisation.order) return;
     this.familiarisation.order = order;
-    const how = { [ORDERS.SPREAD]: 'in a spread across groups, group names hidden', [ORDERS.LENGTH]: 'shortest first', [ORDERS.SIMILAR]: 'with similar answers next to each other', [ORDERS.FILE]: 'in file order' }[order];
+    const how = { [ORDERS.SPREAD]: 'in a spread across groups, group names hidden', [ORDERS.LENGTH]: 'shortest first', [ORDERS.SIMILAR]: 'in clusters of similar answers', [ORDERS.FILE]: 'in file order' }[order];
     this.history.add(`Familiarisation: read ${this.familiarisation.mode === 'question' ? 'the answers' : 'the interviews'} ${how}`, METHOD);
   }
 
