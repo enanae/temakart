@@ -186,3 +186,14 @@ test('a segment that touches a placeholder takes all of it', () => {
 test('the writer escapes text and attributes and drops characters XML cannot hold', () => {
   assert.equal(element('A', { name: 'a "b" <c>\nd' }, [{ text: 'x & y\u0001' }]), '<A name="a &quot;b&quot; &lt;c&gt;&#10;d">x &amp; y</A>');
 });
+
+test('a .qdpx saved by this app opens again with its codes on the same words', async () => {
+  const { qdpxTranscripts } = await import('../src/file/qdpx.js');
+  const { p, context, guid } = setup();
+  const { bytes } = projectQdpx(p, context, { guid, at: Date.UTC(2026, 11, 6) });
+  const { files } = await qdpxTranscripts(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  const coded = files.flatMap((f) => f.codings.map((c) => [c.code, f.text.slice(c.start, c.end)]));
+  assert.ok(coded.some(([code, words]) => code === 'møter' && words === 'møter'), 'a part after an emoji keeps its place');
+  assert.ok(coded.some(([code, words]) => code === 'tidsbruk' && words.startsWith('Mye tid')));
+  assert.ok(coded.some(([code, words]) => code === 'nytte' && words === 'Nyttig å se andre fag.'));
+});

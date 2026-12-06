@@ -48,7 +48,7 @@ export function renderStartScreen(container, { onFile, models, onChooseModel }, 
     <label class="drop" id="drop">
       <input type="file" id="fileInput" accept=".xlsx,.xls,.ods,.csv,.txt,.docx,.qdpx" multiple>
       <span class="btn${saved.length ? '' : ' go'} dropBtn">Choose a file</span><span>or drop it here</span>
-      <span class="small">A spreadsheet (Excel, OpenDocument or CSV), or interview transcripts: several Word or text files at once, or a REFI-QDA project (.qdpx). Add a spreadsheet of variables with one row per transcript, if you have one. Files are read on this computer and never uploaded.</span>
+      <span class="small">A spreadsheet (Excel, OpenDocument or CSV), or interview transcripts: several Word or text files at once, or a REFI-QDA project (.qdpx) from NVivo, ATLAS.ti or MAXQDA, with its codes. Add a spreadsheet of variables with one row per transcript, if you have one. Files are read on this computer and never uploaded.</span>
     </label>
     ${tries ? `<div class="or"><span>or</span></div><div class="nav">${tries}</div>` : ''}
     ${saved.length ? '' : error}
@@ -63,7 +63,8 @@ export function renderStartScreen(container, { onFile, models, onChooseModel }, 
   const open = async (getBuffer, name, resume = null, transcripts = null) => {
     try {
       const buffer = await getBuffer();
-      await onFile(buffer, name ?? (await transcripts).name, resume);
+      const made = await transcripts;
+      await onFile(buffer, name ?? made.name, resume, made?.codes ?? null);
     } catch (error) {
       $('#startError', container).textContent = `Could not open the file: ${error.message}`;
     }
