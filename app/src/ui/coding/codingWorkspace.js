@@ -216,6 +216,7 @@ export class CodingWorkspace {
     document.onkeydown = null; // each tab sets its own keys
     this.partTools = null; // set by the coding step, for the selection bar's Code
     $('#viewSlot', this.container).innerHTML = ''; // reading steps put the List or Map switch here (epic G2)
+    $('#viewSlot', this.container).classList.remove('withScope'); // and, on a phone, the choice of answers (design round 21)
     const body = $('#tabBody', this.container);
     $('.work', this.container).classList.toggle('atHome', this.tab === 'home');
     // Design round 13 (4A): Memos is a page of its own, reached from the
