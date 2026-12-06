@@ -283,7 +283,7 @@ function codeToGive(ws) {
 function giveHtml(ws, code, j, k) {
   if (!code) return '';
   const has = ws.project.codes.hasCode(ws.answer(j).id, code);
-  return `<button class="btn small give" data-give="${j}" data-focus="give-${k}"${has ? ' disabled' : ''}>${has ? `Has “${esc(code)}”` : `Give “${esc(code)}”`}</button>`;
+  return `<button class="btn small give" data-give="${j}" data-focus="give-${k}" title="${has ? `Has “${esc(code)}”` : `Give “${esc(code)}”`}"${has ? ' disabled' : ''}>${has ? `Has “${esc(code)}”` : `Give “${esc(code)}”`}</button>`;
 }
 
 // The small map beside the similar answers: this answer in the middle,
@@ -308,6 +308,11 @@ export function renderReadCodeTab(body, ws) {
   // On a narrow screen the similar answers follow the row being coded;
   // beside the list they stay in view as it scrolls.
   const similarInRow = inList && window.matchMedia('(max-width:900px)').matches;
+  // Design round 19: on a phone or iPad, where the side panel falls under
+  // the answer, the similar answers come straight after it and the list of
+  // your codes after them, so confirming similar answers is close to the
+  // code field. Screen readers hear the same order as it shows.
+  const similarFirst = window.matchMedia('(max-width:860px)').matches;
   const keyText = inList ? 'Enter adds · Shift+Enter, or ↓ in an empty field, opens the next answer' : 'Enter adds · Shift+Enter adds and opens the next answer · Esc leaves the field';
   const here = `<div class="meta">${metaLine(ws)}</div>
       ${pageTabs(ws)}
@@ -345,8 +350,9 @@ export function renderReadCodeTab(body, ws) {
       ${work}
     </div>
     <div class="side" id="side">
-      ${yourCodes(ws)}
+      ${similarFirst ? '' : yourCodes(ws)}
       ${similarInRow ? '' : similarBox(ws)}
+      ${similarFirst ? yourCodes(ws) : ''}
       ${varietyBar(ws)}
       ${ws.project.help === HELP.WHILE ? '' : `<div class="waiting"><b>The computer is waiting</b><p class="small">You chose to code first. When a code feels settled, look for negative cases: the computer shows answers the code may have missed and answers that may not fit.</p>
         <button class="btn small go" id="toChallenge" data-focus="toChallenge">Negative cases</button></div>`}
