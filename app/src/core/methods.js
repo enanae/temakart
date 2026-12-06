@@ -77,8 +77,10 @@ const PROFILES = {
 export const HELPS = Object.freeze({ WHILE: 'while', AFTER: 'after', WORDS: 'words' });
 export const UNITS = Object.freeze({ PARAGRAPH: 'paragraph', SENTENCE: 'sentence', ANSWER: 'answer' });
 export const UNIT_NAMES = Object.freeze({ paragraph: 'Paragraph', sentence: 'Sentence', answer: 'Whole answer' });
-// The unit the app reads in today; the others come with epic H7.
-export const UNIT_BUILT = UNITS.PARAGRAPH;
+// Codes go on whole answers in every method until coding part of an
+// answer is built (deferred by Ane, 4 December). Similar answers are found
+// paragraph by paragraph, but counts and codes are per answer (round 5, S4).
+export const CODING_UNIT = UNITS.ANSWER;
 // What the groups of codes can be called.
 export const CALLED = Object.freeze(['categories', 'themes', 'categories of description', 'codes']);
 
