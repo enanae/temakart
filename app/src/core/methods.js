@@ -13,7 +13,7 @@ export const TOOLS = Object.freeze([
   { id: 'deidentify', note: 'Find names and other details that could identify a student. Always step 1.', name: 'De-identify', built: true },
   { id: 'preconceptions', note: 'Write what you expect before reading, as a reflexive note.', name: 'Your preconceptions', built: true },
   { id: 'familiarisation', note: 'Read whole interviews before coding and note first ideas, without codes.', name: 'Familiarisation', built: true },
-  { id: 'readCode', note: 'Read whole answers and code them in your own words.', name: 'Read and code', built: true },
+  { id: 'readCode', note: 'Read whole answers and code them, or parts of them, in your own words.', name: 'Read and code', built: true },
   { id: 'similar', note: 'Similar answers shown beside the answer you read.', name: 'Similar answers while reading', built: true },
   { id: 'growTheme', note: 'The computer suggests answers for a theme; you say yes or no.', name: 'Theme suggestions', built: true },
   { id: 'focusedCoding', note: 'Choose the most significant or frequent initial codes as focused codes, group others under them, then code the remaining answers with only those.', name: 'Focused coding', built: true },
@@ -24,6 +24,9 @@ export const TOOLS = Object.freeze([
   // concordance in the bar over a selected word.
   { id: 'wordCounts', note: 'How often each word is used, and by how many students.', name: 'Word frequencies', built: true },
   { id: 'concordance', note: 'Every use of a word with the words around it (keyword in context).', name: 'Concordance', built: true },
+  // Design round 6: summative content analysis codes each use of a search
+  // term in its concordance; a use is coded as the sentence it stands in.
+  { id: 'codeUses', note: 'Each use of a search term, with the words around it, gets a code; the use is coded as the sentence it stands in.', name: 'Code the uses', built: true },
   { id: 'keywords', note: 'Words much more common in one group than in the others, in Compare groups.', name: 'Keywords (keyness)', built: true },
   { id: 'categories', note: 'Group codes into categories.', name: 'Group codes into categories', built: true },
   { id: 'separates', note: 'Write how each category differs from the others.', name: 'What separates them (critical aspects)', built: true },
@@ -71,7 +74,7 @@ const PROFILES = {
   phen: { on: ['preconceptions', 'readCode', 'categories', 'outcomeSpace', 'negativeCases', 'compare', 'groupsHidden', 'report', 'auditTrail', 'concordance'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen } },
   dca: { on: ['readCode', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance', 'keywords', 'wordCounts'], off: {} },
   quant: { on: ['readCode', 'codeCards', 'concordance', 'keywords', 'wordCounts', 'compare', 'intercoder', 'report', 'auditTrail'], off: {} },
-  sum: { on: ['readCode', 'concordance', 'keywords', 'wordCounts', 'compare', 'report', 'auditTrail'], off: {} },
+  sum: { on: ['concordance', 'codeUses', 'keywords', 'wordCounts', 'compare', 'report', 'auditTrail'], off: {} },
   hyb: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   fw: { on: ['preconceptions', 'familiarisation', 'readCode', 'codeCards', 'memos', 'categories', 'frameworkMatrix', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   own: { on: TOOLS.filter((t) => t.built).map((t) => t.id), off: {} },
@@ -81,10 +84,20 @@ const PROFILES = {
 export const HELPS = Object.freeze({ WHILE: 'while', AFTER: 'after', WORDS: 'words' });
 export const UNITS = Object.freeze({ PARAGRAPH: 'paragraph', SENTENCE: 'sentence', ANSWER: 'answer' });
 export const UNIT_NAMES = Object.freeze({ paragraph: 'Paragraph', sentence: 'Sentence', answer: 'Whole answer' });
-// Codes go on whole answers in every method until coding part of an
-// answer is built (deferred by Ane, 4 December). Similar answers are found
-// paragraph by paragraph, but counts and codes are per answer (round 5, S4).
+// Codes go on whole answers, or on parts of answers (coded segments,
+// design round 6, 6 December). Similar answers are found paragraph by
+// paragraph, but counts are per answer: an answer has a code when the
+// whole answer or any part of it has it (round 5, S4).
 export const CODING_UNIT = UNITS.ANSWER;
+export const CODING_UNIT_NAME = 'Whole answers or parts of answers (coded segments)';
+
+// What a method calls the parts it codes, in its own words.
+export function partName(methodId, kindId) {
+  if (kindId === 'graneheim') return 'meaning units';
+  if (methodId === 'gt') return 'lines (line-by-line coding)';
+  if (methodId === 'sum') return 'each use of a search term';
+  return null;
+}
 // What the groups of codes can be called.
 export const CALLED = Object.freeze(['categories', 'themes', 'categories of description', 'codes']);
 
@@ -172,7 +185,7 @@ export const METHODS = Object.freeze([
     help: HELPS.WORDS, unit: UNITS.SENTENCE, called: 'codes', profile: 'sum',
     kinds: [
       { id: 'hsiehShannon', name: 'Hsieh and Shannon', note: 'Counting is followed by interpreting the context (Hsieh and Shannon 2005).',
-        steps: [['Word frequencies', 'wordCounts'], ['Concordance (words in context)', 'concordance'], ['Code the uses', 'readCode'], ['Compare groups', 'compare'], ['Report', 'report']] },
+        steps: [['Word frequencies', 'wordCounts'], ['Concordance (words in context)', 'concordance'], ['Code the uses', 'codeUses'], ['Compare groups', 'compare'], ['Report', 'report']] },
     ],
   },
   {

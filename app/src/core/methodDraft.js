@@ -49,7 +49,9 @@ export function methodDraft(project, facts) {
   const codes = project.codes.names().length;
   if (codes) {
     const coded = project.codes.byAnswer.size;
-    say(`Codes were given to whole answers: ${count(coded, 'answer')} got at least one of ${count(codes, 'code')}, and an answer could have more than one.`, [25]);
+    const parts = project.codes.segments.length;
+    const where = parts ? `Codes were given to whole answers and to parts of answers (${count(parts, 'coded segment')}, each a stretch of words chosen by me)` : 'Codes were given to whole answers';
+    say(`${where}: ${count(coded, 'answer')} got at least one of ${count(codes, 'code')}, and an answer could have more than one.`, [25]);
   }
   const { focused } = project;
   if (focused?.chosen.length) {

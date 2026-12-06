@@ -52,7 +52,7 @@ function noteCodes(entries, answerIds, codes) {
 export const ROUTES_VERSION = 6;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -83,7 +83,7 @@ export class Project {
     this.focused = FocusedCodes.fromJSON(focused); // grounded theory: focused codes over the initial ones
     this.theories = TheoryBook.fromJSON(theories); // abductive analysis: theories you bring, and the answers that surprise them
     this.history = ProjectHistory.fromJSON(history);
-    this.codes = CodeBook.fromJSON(codes);
+    this.codes = CodeBook.fromJSON(codes, segments); // whole answers, and coded segments (design round 6)
     this.categories = CategoryBook.fromJSON(categories);
     this.codeCards = CodeCards.fromJSON(codeCards);
     this.codingTimes = CodingTimes.fromJSON(codingTimes);
@@ -675,6 +675,29 @@ export class Project {
     this.codingTimes.forget(answerId, code);
   }
 
+  // Codes part of an answer (design round 6): characters from..to of its
+  // text. The time is kept per answer and code, as for whole answers, so
+  // the saturation curve and rechecks count the answer once. Returns
+  // { code, segment }, code null when that stretch already had it.
+  codeSegment(answerId, from, to, name, at = Date.now()) {
+    const hadIt = this.codes.hasCode(answerId, this.findCode(name) ?? name);
+    const result = this.codes.addToSegment(answerId, from, to, this.findCode(name) ?? name);
+    if (result.code !== null && !hadIt) this.codingTimes.mark(answerId, result.code, at);
+    return result;
+  }
+
+  uncodeSegment(segmentId, code) {
+    const segment = this.codes.removeFromSegment(segmentId, code);
+    if (segment && !this.codes.hasCode(segment.answerId, code)) this.codingTimes.forget(segment.answerId, code);
+    return segment;
+  }
+
+  // Graneheim and Lundman's condensed meaning unit, in the researcher's
+  // own words.
+  condenseSegment(segmentId, text) {
+    return this.codes.condense(segmentId, text);
+  }
+
   // Answers with the code that were coded, or last rechecked, before its
   // definition or rule last changed (epic A2).
   codedBeforeChange(code) {
@@ -814,6 +837,7 @@ export class Project {
       review: this.review,
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),
+      segments: this.codes.segmentsJSON(),
       categories: this.categories.toJSON(),
       challenges: this.challenges,
       broughtIn: this.broughtIn,

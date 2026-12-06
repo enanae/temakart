@@ -68,6 +68,18 @@ export function productName(project) {
   return `${capital(project.method?.called ?? 'themes')} with quotes`;
 }
 
+// The codes a quote stands for (design round 6): the whole answer's codes
+// and the codes of every coded segment the quote overlaps. A quote that
+// overlaps no coded segment of an answer coded only in parts stands for
+// all the answer's codes, so no quote is lost from the report.
+export function codesOfQuote(project, quote) {
+  const { codes } = project;
+  const whole = codes.wholeCodesOf(quote.answerId);
+  const overlapping = codes.segmentsOf(quote.answerId).filter((s) => s.from < quote.to && quote.from < s.to).flatMap((s) => s.codes);
+  if (!whole.length && !overlapping.length) return codes.codesOf(quote.answerId);
+  return [...whole, ...overlapping.filter((c) => !whole.some((w) => sameName(w, c)))];
+}
+
 // Each category with the quotes from answers that have one of its codes,
 // in the order chosen; then the quotes under no category yet.
 // Returns { groups: [{ category, codes, quotes }], loose: [quote] }.
@@ -76,7 +88,7 @@ export function productName(project) {
 // of its own codes, so no quote shows twice.
 export function quotesByCategory(project) {
   const quotes = project.quotes.quotes;
-  const codesOf = (quote) => project.codes.codesOf(quote.answerId);
+  const codesOf = (quote) => codesOfQuote(project, quote);
   const book = project.categories;
   const numbers = numberTree(book);
   const groups = book.ordered().map((category) => {

@@ -24,7 +24,7 @@ let current = null; // { ws, root, pinned, st, returnTo }: the concordance on sc
 const paneStates = new Map(); // pane key -> its state, kept across renders
 let pane = null; // { ws, host, key }: the pane mounted in the page, if any
 
-const freshState = (word = '', quoting = true) => ({ word: word.trim(), order: ORDERS.FILE, shown: SHOWN, kept: new Set(), only: false, quoting });
+const freshState = (word = '', quoting = true, coding = false) => ({ word: word.trim(), order: ORDERS.FILE, shown: SHOWN, kept: new Set(), only: false, quoting, coding, picked: new Set() });
 
 // The paragraphs as they show in the project, placeholders and all.
 function shownTexts(ws) {
@@ -62,6 +62,32 @@ function countHtml(st, split) {
   return `<p class="kwicCount" role="status">${written} ${st.only ? 'Hidden' : 'Shown too'}: ${plural(split.longerUses, 'use')} in longer words (${forms}). ${toggle}</p>`;
 }
 
+// Design round 6 (S1): in the Code the uses step of summative content
+// analysis each line can get a code. A use is coded as the sentence it
+// stands in, a coded segment of its answer. Tick lines (X), then type
+// the code (C); a line's codes show at its end.
+function placeOfLine(ws, line) {
+  const { texts } = current;
+  return quoteOfLine(ws.project.deid, ws.corpus.units, texts[line.i].text, line.id, line.at, line.end);
+}
+
+function codesOfLine(ws, line) {
+  const place = placeOfLine(ws, line);
+  return ws.project.codes.segmentsOf(place.answerId).filter((s) => s.from === place.from && s.to === place.to).flatMap((s) => s.codes);
+}
+
+function codingFormHtml(ws, st) {
+  const names = ws.project.codeNames();
+  const n = st.picked.size;
+  return `<form class="useCoding" id="useCodeForm">
+      <label class="small" for="useCode">${n ? `Code for the ${plural(n, 'chosen use')}` : 'Tick the uses to code (X), then type the code (C)'}</label>
+      <input class="field" id="useCode" data-focus="useCode" list="useCodeList" autocomplete="off" aria-describedby="useCodeError">
+      <datalist id="useCodeList">${names.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
+      <button class="btn small make" data-focus="useCodeYes"${n ? '' : ' disabled'}>Code</button>
+      <span class="formError" role="alert" id="useCodeError"></span>
+    </form>`;
+}
+
 function resultsHtml(ws, st, found) {
   if (!found.uses) return `<p class="small" role="status">No uses of “${esc(st.word)}”. Words hidden by de-identification are never found.</p>`;
   const shownFound = st.only ? writtenOnly(found, st.word, ws.project.formsOf(st.word)) : found;
@@ -72,12 +98,23 @@ function resultsHtml(ws, st, found) {
     const kept = st.kept.has(lineKey(l));
     return `<td class="kwicAct"><button class="btn small make" data-line="${esc(lineKey(l))}" data-focus="line-${esc(lineKey(l))}"${kept ? ' disabled' : ''}>${kept ? 'Kept as a quote' : 'Use as quote'}</button></td>`;
   };
-  const rows = lines.map((l) => `<tr tabindex="0" data-id="${esc(l.id)}" data-focus="kwic-${esc(l.id)}-${l.at}"><td class="before">${esc(l.before)}</td><td class="word">${esc(l.match)}</td><td class="after">${esc(l.after)}</td>${quoteCell(l)}</tr>`).join('');
+  const coding = st.coding;
+  const pickCell = (l) => {
+    if (!coding) return '';
+    const key = lineKey(l);
+    return `<td class="kwicPick"><input type="checkbox" data-pick="${esc(key)}" aria-label="Choose this use"${st.picked.has(key) ? ' checked' : ''}></td>`;
+  };
+  const codeCell = (l) => {
+    if (!coding) return '';
+    const codes = codesOfLine(ws, l);
+    return `<td class="kwicCodes">${codes.map((c) => `<span class="codeChip">${esc(c)}</span>`).join(' ')}</td>`;
+  };
+  const rows = lines.map((l) => `<tr tabindex="0" data-id="${esc(l.id)}" data-line-key="${esc(lineKey(l))}" data-focus="kwic-${esc(l.id)}-${l.at}">${pickCell(l)}<td class="before">${esc(l.before)}</td><td class="word">${esc(l.match)}</td><td class="after">${esc(l.after)}</td>${quoteCell(l)}${codeCell(l)}</tr>`).join('');
   const left = shownFound.uses - lines.length;
   const more = left > 0 ? `<button class="btn small show" id="kwicMore" data-focus="kwicMore">Show ${Math.min(SHOWN, left)} more of ${left}</button>` : '';
-  return `${countHtml(st, splitUses(found, st.word, ws.project.formsOf(st.word)))}
+  return `${countHtml(st, splitUses(found, st.word, ws.project.formsOf(st.word)))}${coding ? codingFormHtml(ws, st) : ''}
     <table class="kwic"><caption class="srOnly">Concordance of ${esc(st.word)}: each use with the words before and after</caption>
-      <thead><tr>${sortHeader(st, ORDERS.BEFORE)}<th scope="col">Word</th>${sortHeader(st, ORDERS.AFTER)}${quoting ? '<th scope="col"><span class="srOnly">For the report</span></th>' : ''}</tr></thead>
+      <thead><tr>${coding ? '<th scope="col"><span class="srOnly">Chosen</span></th>' : ''}${sortHeader(st, ORDERS.BEFORE)}<th scope="col">Word</th>${sortHeader(st, ORDERS.AFTER)}${quoting ? '<th scope="col"><span class="srOnly">For the report</span></th>' : ''}${coding ? '<th scope="col">Codes</th>' : ''}</tr></thead>
       <tbody>${rows}</tbody></table>${more}
     <p class="small">Sorted ${st.order === ORDERS.FILE ? 'in file order' : `by the ${st.order === ORDERS.BEFORE ? 'word just before' : 'word just after'}`}. ${st.order === ORDERS.FILE ? '' : '<button class="btn small back" id="kwicFileOrder" data-focus="kwicFileOrder">Back to file order</button>'}</p>`;
 }
@@ -94,6 +131,7 @@ function formsHtml(forms) {
 
 const NOTE = '<p class="small kwicNote"><b>What this shows and what it misses.</b> Every use of the word as written, and of longer words that start with it, in every answer, with the words around it. It misses the same idea in other words, and compounds where the word is not at the start, such as “fagtverr”. It needs no embedding model.</p>';
 const KEYS = '<p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the lines, <kbd>Enter</kbd> opens the full answer, <kbd>Esc</kbd> goes back.</p>';
+const CODING_KEYS = '<p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the lines, <kbd>X</kbd> ticks a line, <kbd>C</kbd> types the code, <kbd>Enter</kbd> codes, <kbd>Esc</kbd> goes back.</p>';
 
 function html(ws, st, pinned, found) {
   const { word } = st;
@@ -110,6 +148,7 @@ function html(ws, st, pinned, found) {
     </form>`;
   const top = `<div class="kwicTop"><h2 id="kwicTitle">Concordance${word ? `: “${esc(word)}”` : ''}</h2>${pinned ? '' : '<button class="btn small back" id="kwicClose" data-focus="kwicClose">Close <kbd>Esc</kbd></button>'}</div>`;
   if (!word) return `${top}${search}<p class="small">Type a word to see every use of it.</p>`;
+  if (st.coding) return `${top}${resultsHtml(ws, st, found)}${CODING_KEYS}`;
   return `${top}${studyHtml(ws, word)}${search}${resultsHtml(ws, st, found)}${formsHtml(forms)}${NOTE}${KEYS}`;
 }
 
@@ -183,6 +222,48 @@ function wire() {
     studied('kwicStudy');
   });
   for (const button of $$('[data-line]', root)) button.onclick = () => keepLine(button.dataset.line);
+  for (const box of $$('[data-pick]', root)) box.onchange = () => pick(box.dataset.pick, box.checked);
+  $('#useCodeForm', root)?.addEventListener('submit', (event) => { event.preventDefault(); codeUses(); });
+  $('#useCode', root)?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); (root.querySelector('tbody tr') ?? root).focus(); }
+  });
+}
+
+function pick(key, on) {
+  const { st, root } = current;
+  if (on) st.picked.add(key); else st.picked.delete(key);
+  const n = st.picked.size;
+  $('label[for="useCode"]', root).textContent = n ? `Code for the ${plural(n, 'chosen use')}` : 'Tick the uses to code (X), then type the code (C)';
+  $('#useCodeForm button', root).disabled = !n;
+}
+
+function codeUses() {
+  const { ws, st, found, root } = current;
+  const field = $('#useCode', root);
+  const lines = found.lines.filter((l) => st.picked.has(lineKey(l)));
+  if (!lines.length) { $('#useCodeError', root).textContent = 'Tick at least one use first.'; return; }
+  const name = field.value;
+  let given = 0;
+  try {
+    const isNew = !ws.project.findCode(name);
+    for (const line of lines) {
+      const place = placeOfLine(ws, line);
+      if (ws.project.codeSegment(place.answerId, place.from, place.to, name).code !== null) given++;
+    }
+    const code = ws.project.findCode(name);
+    if (isNew && code) ws.project.history.add(`Made the code “${code}”`);
+    ws.project.history.add(`Coded ${plural(given, 'use')} of the search term “${st.word}” with “${code}”`);
+  } catch (error) {
+    $('#useCodeError', root).textContent = error.message;
+    field.focus();
+    return;
+  }
+  const first = lineKey(lines[0]);
+  st.picked = new Set();
+  ws.save?.();
+  ws.say?.(`${plural(given, 'use')} coded.`);
+  draw(null);
+  root.querySelector(`[data-line-key="${CSS.escape(first)}"]`)?.focus();
 }
 
 // The sentence around the use becomes a quote, as Use as quote does in an
@@ -208,6 +289,12 @@ function onKey(event) {
   const key = event.key.toLowerCase();
   if (key === 'j' || key === 'k') {
     rows[at < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, at + (key === 'j' ? 1 : -1)))]?.focus();
+  } else if (key === 'x' && at >= 0 && current.st.coding) {
+    const box = rows[at].querySelector('[data-pick]');
+    box.checked = !box.checked;
+    pick(box.dataset.pick, box.checked);
+  } else if (key === 'c' && current.st.coding) {
+    $('#useCode', current.root)?.focus();
   } else if (event.key === 'Enter' && at >= 0 && !event.target.closest('button')) {
     current.ws.openParagraph(rows[at].dataset.id);
     rows[at].focus();
@@ -249,10 +336,11 @@ export const paneWord = (key) => paneStates.get(key)?.word ?? '';
 // kept quotes across renders of the step. quoting: lines can be kept as
 // quotes here (summative content analysis keeps them in Words in context,
 // not while choosing words in Word frequencies).
-export function mountPane(ws, host, key, { quoting = true } = {}) {
+export function mountPane(ws, host, key, { quoting = true, coding = false } = {}) {
   if (overlay && !overlay.hidden) overlay.hidden = true;
   if (!paneStates.has(key)) paneStates.set(key, freshState());
   paneStates.get(key).quoting = quoting;
+  paneStates.get(key).coding = coding;
   pane = { ws, host, key };
   host.classList.add('kwicPane');
   host.setAttribute('role', 'region');
@@ -264,8 +352,8 @@ export function mountPane(ws, host, key, { quoting = true } = {}) {
 
 function choosePaneWord(word, { intoLines }) {
   const st = paneStates.get(pane.key);
-  const { kept, quoting } = st;
-  Object.assign(st, freshState(word, quoting), { kept });
+  const { kept, quoting, coding } = st;
+  Object.assign(st, freshState(word, quoting, coding), { kept });
   current = { ws: pane.ws, root: pane.host, pinned: true, st, returnTo: null };
   draw(null);
   for (const button of $$('.wordList [data-uses]')) {

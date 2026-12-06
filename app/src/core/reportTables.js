@@ -170,6 +170,25 @@ export function answerTable(project, { answers, numbers, groupNames, shownAnswer
   return { csv: csvOf([head, ...rows]), texts };
 }
 
+// Design round 6: one row per coded segment (a code on part of an
+// answer), beside the answers file. start and end are character places in
+// the answer's text as in the interview file; coded_words is the part as
+// shown, with placeholders. shownPart(answer, segment) gives those words.
+export function segmentTable(project, { answers, numbers, shownPart }) {
+  const { texts, add } = collector();
+  const own = (text) => add(project.deid.shown(text, null), 'code name or condensed meaning unit');
+  const byId = new Map(answers.map((a) => [a.id, a]));
+  const head = ['answer_id', 'student', 'code', 'start', 'end', 'coded_words', 'condensed_meaning_unit'];
+  const rows = [];
+  for (const segment of project.codes.segmentsInOrder()) {
+    const answer = byId.get(segment.answerId);
+    if (!answer) continue;
+    const words = add(shownPart(answer, segment), 'coded segment');
+    for (const code of segment.codes) rows.push([segment.answerId, numbers.get(answer.personId), own(code), segment.from, segment.to, words, segment.condensed ? own(segment.condensed) : '']);
+  }
+  return { csv: csvOf([head, ...rows]), texts, rows: rows.length };
+}
+
 export function settingsText({ draft, modelId, version, groupNames, vectors, at = Date.now() }) {
   return [
     'Settings for the answers file from temakart',
@@ -178,6 +197,7 @@ export function settingsText({ draft, modelId, version, groupNames, vectors, at 
     'Columns: answer_id and id_in_file are from the interview file; student is the blind number used in the project;',
     `group_ columns: ${groupNames.length ? groupNames.join(', ') : 'none'}; codes and categories are separated by "; ";`,
     'quotes: how many quotes were chosen from the answer; answer_shown: the answer with placeholders for words that could identify a student.',
+    'codes: every code of the answer, on the whole answer or on part of it. Codes on parts (coded segments) are also in the coded-segments file, one row per code and part, with start and end as character places in the answer.',
     vectors ? `v1 to vN: the embedding of each answer from ${modelId}, the mean of its paragraphs, scaled to length 1.` : 'No embeddings are included.',
     '',
     'Method choices, as drafted in the Report step:',

@@ -9,7 +9,8 @@ import { writeSheets } from '../file/workbook.js';
 import { projectTexts, REASONS } from '../core/deidentify.js';
 import { wordsLeft, smallGroups } from '../core/exportCheck.js';
 import { quoteRows, quoteFileTexts, quotesText, quotesSheet } from '../core/reportFiles.js';
-import { countSheets, codebookSheets, trailText, answerTable, settingsText } from '../core/reportTables.js';
+import { countSheets, codebookSheets, trailText, answerTable, segmentTable, settingsText } from '../core/reportTables.js';
+import { quoteText } from '../core/quotes.js';
 import { methodDraft, draftText } from '../core/methodDraft.js';
 import { productName, mainOf, MAIN } from '../core/report.js';
 import { matrixWorkbook } from '../core/frameworkMatrix.js';
@@ -108,9 +109,16 @@ const EXPORTS = [
       const draft = ws.project.report.draft ?? draftText(methodDraft(ws.project, context.draftFacts));
       const settings = settingsText({ draft: ws.project.deid.shown(draft, null), modelId: context.draftFacts.modelId, version: context.draftFacts.version, groupNames: context.groupNames, vectors: Boolean(vectors) });
       texts.push({ text: ws.project.deid.shown(draft, null), where: 'methods section draft' });
+      const files = [{ name: datedName('answers').replace(/\.xlsx$/, '.csv'), bytes: encode(csv), type: 'text/csv;charset=utf-8' },
+        { name: textName('answers-settings'), bytes: encode(settings), type: TEXT_TYPE }];
+      if (ws.project.codes.segments.length) {
+        const shownPart = (a, s) => quoteText(ws.project.deid, { ...s, personId: a.personId }, a.text);
+        const parts = segmentTable(ws.project, { ...context, shownPart });
+        texts.push(...parts.texts);
+        files.push({ name: datedName('coded-segments').replace(/\.xlsx$/, '.csv'), bytes: encode(parts.csv), type: 'text/csv;charset=utf-8' });
+      }
       return {
-        files: [{ name: datedName('answers').replace(/\.xlsx$/, '.csv'), bytes: encode(csv), type: 'text/csv;charset=utf-8' },
-          { name: textName('answers-settings'), bytes: encode(settings), type: TEXT_TYPE }],
+        files,
         texts, quoted: context.answers, held: `${plural(context.answers.length, 'answer')}${vectors ? ', with embeddings' : ''}`,
       };
     },
