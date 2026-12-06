@@ -49,7 +49,7 @@ import { readSheets } from '../../file/workbook.js';
 import { readCodebook, findExampleAnswer, codebookFileSheets, codeMemos } from '../../core/codebookFile.js';
 import { writeSheets } from '../../file/workbook.js';
 import { answerFingerprints } from '../../core/fingerprint.js';
-import { methodById, kindOf } from '../../core/methods.js';
+import { methodById, kindOf, groupWords } from '../../core/methods.js';
 import { saveFile, datedName } from '../saveFile.js';
 import { deidSheet, readDeidSheet, applySharedDeid } from '../../core/sharedDeid.js';
 import { projectTexts } from '../../core/deidentify.js';
@@ -820,7 +820,7 @@ export class CodingWorkspace {
     this.project.history.add(`Made the category “${category.name}”${parent ? ` under “${parent.name}”` : ''}`);
     this.focusNext('categoryName');
     this.changed();
-    this.say(`Category “${category.name}” made.`);
+    this.say(`${groupWords(this.project.method).One} “${category.name}” made.`);
   }
 
   // Design round 5: categories at several levels.
@@ -903,7 +903,7 @@ export class CodingWorkspace {
     this.project.history.add(`Removed the category “${category.name}”; its codes are uncategorised again${up}${lost}`);
     this.focusNext('categoryName');
     this.changed();
-    this.say(`Category “${category.name}” removed. Its codes are uncategorised again.`);
+    this.say(`${groupWords(this.project.method).One} “${category.name}” removed. Its codes are in no ${groupWords(this.project.method).one} again.`);
     return removed;
   }
 

@@ -8,7 +8,7 @@
 // hidden here, as in every step before Compare groups.
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
-import { shownHtml } from '../shownText.js';
+import { markedHtml } from './parts.js';
 import { matrixSheetsOf, studentsWithCode, chartedOf } from '../../core/frameworkMatrix.js';
 
 const HELP = 'Summarise in your own words, keeping the student’s words where you can (Gale et al. 2013).';
@@ -70,7 +70,7 @@ function rowHtml(ws, code, { personId, answers }) {
   const readBefore = answers.length && ws.project.codeNames().some((c) => c !== code && ws.project.matrix.summary(personId, c));
   const open = !readBefore || ws.matrixOpen?.has(personId);
   const name = ws.personName(personId);
-  const texts = answers.map((a) => `<p class="quote">${shownHtml(ws.project, a)}</p>`).join('');
+  const texts = answers.map((a) => `<p class="quote">${markedHtml(ws, a, code)}</p>`).join('');
   return `<li class="chartRow" id="row-${esc(personId)}">
     <h4>${esc(name)}</h4>
     <div class="chartAnswer${open ? '' : ' folded'}">${texts}</div>

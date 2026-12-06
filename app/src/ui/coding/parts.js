@@ -6,27 +6,32 @@
 import { $$, esc } from '../dom.js';
 import { sentenceRanges } from '../../core/closestSentence.js';
 import { sameName } from '../../core/names.js';
+import { shownHtml } from '../shownText.js';
 
 // How plain pieces of the answer become HTML: each stretch is wrapped in
 // its sentence (data-s, for choosing it), and the words of coded segments
 // are marked. The pieces come in text order, so each is found in the
 // answer's text from where the last one ended (as nearHtml does).
-// open: the code whose words are marked strongest (the open small card,
-// or the code a list is about). sentences: wrap sentences for choosing;
-// off where an answer is only shown. only: mark only that code's parts.
-export function partsDecorator(ws, answer, { open = ws.peekCode, sentences: choosing = true, only = null } = {}) {
+// open: the code (or codes) whose words are marked strongest (the open
+// small card, or the codes a list is about). sentences: wrap sentences for
+// choosing; off where an answer is only shown. only: mark only that code's
+// parts. near: { start, end }, a sentence to underline (the sentence of a
+// similar answer closest to the answer being coded).
+export function partsDecorator(ws, answer, { open = ws.peekCode, sentences: choosing = true, only = null, near = null } = {}) {
   const { text } = answer;
   const sentences = choosing ? sentenceRanges(text) : [];
   const has = (s, code) => s.codes.some((c) => sameName(c, code));
+  const strong = [open ?? []].flat();
   const segments = ws.project.codes.segmentsOf(answer.id).filter((s) => !only || has(s, only));
-  const cuts = new Set([...sentences.flatMap((s) => [s.start, s.end]), ...segments.flatMap((s) => [s.from, s.to])]);
+  const cuts = new Set([...sentences.flatMap((s) => [s.start, s.end]), ...segments.flatMap((s) => [s.from, s.to]), ...(near ? [near.start, near.end] : [])]);
   let cursor = 0;
   const sentenceAt = (i) => sentences.findIndex((s) => s.start <= i && i < s.end);
   const stretch = (from, to) => {
     const piece = esc(text.slice(from, to));
     const covering = segments.filter((s) => s.from <= from && to <= s.to);
-    const on = open && covering.some((s) => has(s, open));
-    const marked = covering.length ? `<mark class="coded${covering.length > 1 ? ' coded2' : ''}${on ? ' on' : ''}">${piece}</mark>` : piece;
+    const on = covering.some((s) => strong.some((code) => has(s, code)));
+    const coded = covering.length ? `<mark class="coded${covering.length > 1 ? ' coded2' : ''}${on ? ' on' : ''}">${piece}</mark>` : piece;
+    const marked = near && near.start <= from && to <= near.end ? `<u class="near">${coded}</u>` : coded;
     const s = sentenceAt(from);
     return s < 0 ? marked : `<span class="sent" data-s="${s}">${marked}</span>`;
   };
@@ -40,6 +45,14 @@ export function partsDecorator(ws, answer, { open = ws.peekCode, sentences: choo
     return edges.slice(1).map((to, k) => stretch(edges[k], to)).join('');
   };
 }
+
+// An answer as it shows in a list (Reviewing themes, constant comparison,
+// the two-coder walk and the rest): its coded segments carry the
+// highlighter mark, as on the coding step, so the reader sees which words
+// hold a code wherever the answer appears. open: the code or codes the
+// list is about, marked strongest. Nothing to choose here, so sentences
+// are not wrapped.
+export const markedHtml = (ws, answer, open = null) => shownHtml(ws.project, answer, partsDecorator(ws, answer, { open, sentences: false }));
 
 export const sentencesOf = (answer) => sentenceRanges(answer.text);
 

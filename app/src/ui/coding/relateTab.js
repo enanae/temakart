@@ -7,7 +7,7 @@
 // 4. In grounded theory, sort the memos (theoretical sorting).
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
-import { shownHtml } from '../shownText.js';
+import { markedHtml } from './parts.js';
 import { relationWords, hasCoreCategory } from '../../core/relations.js';
 import { subjectsOf } from '../../core/memos.js';
 
@@ -90,7 +90,7 @@ function compareHtml(ws, things) {
     const shown = all ? ids : ids.slice(0, SHOWN);
     const items = shown.map((id) => {
       const i = ws.indexById.get(id);
-      return i === undefined ? '' : `<li><p class="small">${esc(ws.studentName(i))}</p><p class="quote relateQuote">${shownHtml(project, ws.answers[i])}</p></li>`;
+      return i === undefined ? '' : `<li><p class="small">${esc(ws.studentName(i))}</p><p class="quote relateQuote">${markedHtml(ws, ws.answers[i])}</p></li>`;
     }).join('');
     return `<div class="relateColumn"><h4>${title}</h4>
       <p class="small"><b>${plural(ids.length, 'answer')}</b> · ${plural(students, 'student')}</p>

@@ -6,7 +6,7 @@
 // the answers you read that are in no theme.
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
-import { shownHtml } from '../shownText.js';
+import { markedHtml } from './parts.js';
 import { groupWords } from '../../core/methods.js';
 import { memoBlockHtml } from '../memoBlock.js';
 
@@ -72,8 +72,8 @@ function itemHtml(ws, category, { id, codes }, k) {
   const others = ws.project.codes.names().filter((c) => !codes.some((k2) => sameName(k2, c)));
   const code = codes[0];
   return `<li class="reviewItem" data-answer="${esc(id)}">
-    <p class="small">${esc(ws.studentName(i))} · coded ${codes.map((c) => `“${esc(c)}”`).join(', ')}</p>
-    <p class="quote relateQuote">${shownHtml(ws.project, ws.answers[i])}</p>
+    <p class="small">${esc(ws.studentName(i))} · coded ${codes.map((c) => `“${esc(c)}”${ws.project.codes.onWhole(id, c) ? '' : ' (part of the answer, marked)'}`).join(', ')}</p>
+    <p class="quote relateQuote">${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(category))}</p>
     <div class="nav">
       <button class="btn small" data-fits="${esc(id)}" data-focus="fits-${k}">Fits</button>
       <button class="btn small away" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${k}">Take “${esc(code)}” off</button>
@@ -93,7 +93,7 @@ function levelTwoHtml(ws, g) {
     ${shown.length ? `<ul class="reviewList">${shown.map((id) => {
       const i = ws.indexById.get(id);
       const codes = project.codes.codesOf(id);
-      return `<li class="reviewItem"><p class="small">${esc(ws.studentName(i))} · ${codes.length ? `coded ${codes.map((c) => `“${esc(c)}”`).join(', ')}` : 'no code'}</p><p class="quote relateQuote">${shownHtml(project, ws.answers[i])}</p>
+      return `<li class="reviewItem"><p class="small">${esc(ws.studentName(i))} · ${codes.length ? `coded ${codes.map((c) => `“${esc(c)}”`).join(', ')}` : 'no code'}</p><p class="quote relateQuote">${markedHtml(ws, ws.answers[i])}</p>
         <div class="nav"><button class="btn small go" data-open-answer="${i}" data-focus="open-${esc(id)}">Open the answer</button></div></li>`;
     }).join('')}</ul>` : ''}`;
 }

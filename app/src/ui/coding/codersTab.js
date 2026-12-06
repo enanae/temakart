@@ -5,7 +5,7 @@
 import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { lookedAt, disagreements, agreementOf, otherModel } from '../../core/coders.js';
-import { shownHtml } from '../shownText.js';
+import { markedHtml } from './parts.js';
 
 const coding = (ws) => ws.routeNav.nameOf(['readCode'], 'the coding step');
 const codebook = (ws) => ws.routeNav.nameOf(['codeCards'], 'the Codebook step');
@@ -95,7 +95,7 @@ function walker(ws, rows) {
     </div>
     ${newField}
     <div class="walkAnswer"><p class="small">${answer ? `${esc(ws.studentName(i))}${answer.question ? ` · ${esc(ws.corpus.questionName(answer.question))}` : ''}` : esc(row.id)}</p>
-      <p class="t">${answer ? shownHtml(ws.project, answer) : 'This answer is not in the file you have open.'}</p></div>
+      <p class="t">${answer ? markedHtml(ws, answer) : 'This answer is not in the file you have open.'}</p></div>
     ${decided ? `<p class="walkNow"><b>Now in your project:</b> ${decided.codes.length ? decided.codes.map((c) => `<span class="codeChip both">${esc(c)}</span>`).join(' ') : 'no code'}</p>` : ''}
     <div class="walkCols">
       <div><h4>You, as first coded</h4>${chips(ws, [...row.shared, ...row.onlyMine], row.shared, (c) => ws.project.codeCards.of(c))}</div>

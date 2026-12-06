@@ -4,7 +4,7 @@
 // one before, as in every other step. Group names stay hidden.
 import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
-import { shownHtml } from '../shownText.js';
+import { markedHtml } from './parts.js';
 import { memoWhen } from '../memoBlock.js';
 import { interviewsOf, orderInterviews, ORDERS } from '../../core/familiarisation.js';
 
@@ -49,7 +49,7 @@ export function renderFamiliariseTab(body, ws) {
     <div class="famCols">
       <article class="box famInterview" aria-labelledby="famWho">
         <h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(ws.personName(interview.personId))} · ${plural(interview.answers.length, 'answer')}</h3>
-        ${interview.answers.map((answer) => `<section class="famAnswer">${questionName(ws, answer.question) ? `<h4>${esc(questionName(ws, answer.question))}</h4>` : ''}<p class="quote">${shownHtml(ws.project, answer)}</p></section>`).join('')}
+        ${interview.answers.map((answer) => `<section class="famAnswer">${questionName(ws, answer.question) ? `<h4>${esc(questionName(ws, answer.question))}</h4>` : ''}<p class="quote">${markedHtml(ws, answer)}</p></section>`).join('')}
       </article>
       <section class="box famMemo" aria-labelledby="famMemoTitle">
         <h3 id="famMemoTitle">First ideas about this interview</h3>

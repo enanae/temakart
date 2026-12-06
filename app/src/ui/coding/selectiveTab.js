@@ -6,7 +6,7 @@
 // number gives that code, N says the answer is not about the core, J skips.
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
-import { shownHtml } from '../shownText.js';
+import { markedHtml } from './parts.js';
 import { nameOf } from './relateTab.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
@@ -85,7 +85,7 @@ function queueHtml(ws) {
   return `${head}
     <div class="recodeCard" data-answer="${esc(next)}">
       <p class="small">${esc(ws.studentName(i))} · ${had.length ? `codes now: ${had.map(esc).join(', ')}` : 'no codes yet'}</p>
-      <p class="quote recodeQuote" tabindex="-1" data-focus="selectiveQuote">${shownHtml(project, ws.answers[i])}</p>
+      <p class="quote recodeQuote" tabindex="-1" data-focus="selectiveQuote">${markedHtml(ws, ws.answers[i])}</p>
       <div class="nav recodeButtons" role="group" aria-label="Codes for the core">
         ${codes.map((code, k) => `<button class="btn small make" data-give="${esc(code)}" data-focus="give-${k}"${k < 9 ? ` aria-keyshortcuts="${k + 1}"` : ''}>${esc(code)}${k < 9 ? ` ${key(k + 1)}` : ''}</button>`).join('')}
         <button class="btn small" id="notCore" data-focus="notCore" aria-keyshortcuts="N">Not about the core ${key('N')}</button>

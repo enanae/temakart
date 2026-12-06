@@ -5,7 +5,7 @@
 // number gives that codebook code, J skips.
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
-import { shownHtml } from '../shownText.js';
+import { markedHtml } from './parts.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 
@@ -36,7 +36,7 @@ function queueHtml(ws) {
   return `${head}
     <div class="recodeCard" data-answer="${esc(next)}">
       <p class="small">${esc(ws.studentName(i))}</p>
-      <p class="quote recodeQuote" tabindex="-1" data-focus="noCodeQuote">${shownHtml(project, ws.answers[i])}</p>
+      <p class="quote recodeQuote" tabindex="-1" data-focus="noCodeQuote">${markedHtml(ws, ws.answers[i])}</p>
       <form class="noCodeNew" id="noCodeForm">
         <label class="small" for="noCodeName">New code</label>
         <div class="nav"><input class="field" id="noCodeName" data-focus="noCodeName" autocomplete="off">

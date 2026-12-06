@@ -11,6 +11,7 @@
 //   open(i)        read this one in the list
 import { cssVar } from '../ui/dom.js';
 import { shownHtml } from '../ui/shownText.js';
+import { markedHtml } from '../ui/coding/parts.js';
 import { HELP } from '../core/project.js';
 import { paragraphMapRequest, answerMapRequest } from './wholeMap.js';
 
@@ -55,7 +56,7 @@ export function answerSource(ws) {
     },
     legend: 'coded',
     legendFill: '--yellow',
-    textHtml: (i) => shownHtml(ws.project, ws.answers[i]),
+    textHtml: (i) => markedHtml(ws, ws.answers[i]),
     meta: (i) => [ws.studentName(i), ws.corpus.questionName(ws.answers[i].question)].filter(Boolean).join(' · '),
     closest: (i) => (blind() ? null : ws.similarTo(i).slice(0, CLOSEST)),
     open: (i) => ws.go(i),
