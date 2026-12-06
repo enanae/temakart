@@ -151,3 +151,11 @@ test('phenomenography: an ordered outcome space with levels, and both aspects ke
   assert.equal(book.outcomeOrder()[0], b);
   assert.equal(b.sameLevel, false, 'the lowest has nothing below it');
 });
+
+test('the data table has at most 8 rows: a square holds more students when there are many (phone length)', async () => {
+  const { gridBand } = await import('../src/core/overview.js');
+  assert.equal(gridBand(60), 10);
+  assert.equal(gridBand(136), 20);
+  assert.equal(gridBand(200), 25);
+  for (const n of [1, 80, 81, 136, 200, 999]) assert.ok(Math.ceil(n / gridBand(n)) <= 8, String(n));
+});

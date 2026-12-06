@@ -52,6 +52,13 @@ export function medianInterviewWords(answers) {
 // median length of its answers in words.
 // answers: [{ id, personId, question, text }]; numberOf(personId): the
 // student's blind number ('007'); read and coded: Sets of answer ids.
+// Round 9 follow-up (6 Dec): at most this many rows, so the table stays
+// about one phone screen; a square then holds more students, in steps of 5.
+export const GRID_ROWS = 8;
+export function gridBand(students, rows = GRID_ROWS) {
+  return Math.max(10, Math.ceil(students / rows / 5) * 5);
+}
+
 export function dataGrid(answers, numberOf, read, coded, band = 10) {
   const questions = [...new Set(answers.map((a) => a.question))];
   const people = [...new Set(answers.map((a) => a.personId))].sort((a, b) => Number(numberOf(a)) - Number(numberOf(b)));

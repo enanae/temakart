@@ -11,7 +11,7 @@
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { memoBlockHtml, memoWhen } from '../memoBlock.js';
-import { lastSession, dataGrid, codebookCounts, medianInterviewWords } from '../../core/overview.js';
+import { lastSession, dataGrid, gridBand, codebookCounts, medianInterviewWords } from '../../core/overview.js';
 import { MODES } from '../../core/familiarisation.js';
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
 import { groupWords } from '../../core/methods.js';
@@ -111,7 +111,8 @@ function cellHtml(cell, label) {
 
 function gridHtml(ws) {
   const coded = new Set(ws.project.codes.byAnswer.keys());
-  const grid = dataGrid(ws.answers, (id) => ws.numbers.get(id), ws.project.readAnswers, coded);
+  const band = gridBand(new Set(ws.answers.map((x) => x.personId)).size);
+  const grid = dataGrid(ws.answers, (id) => ws.numbers.get(id), ws.project.readAnswers, coded, band);
   const labels = questionLabels(ws, grid.questions);
   const head = labels.map((l) => `<th scope="col" title="${esc(l.name)}">${l.short}</th>`).join('');
   const rows = grid.rows.map((row) => {
@@ -124,7 +125,7 @@ function gridHtml(ws) {
     <button class="btn small${t.question === chosen ? ' on' : ''}" data-question="${i}" data-focus="question-${i}"${t.question === chosen ? ' aria-pressed="true"' : ''}>Code ${labels[i].short} only</button></li>`).join('');
   return `<section class="box homeData" aria-labelledby="homeDataTitle">
     <h3 id="homeDataTitle">Your data</h3>
-    <p class="small">Each square is up to ten students’ answers to one question. <span class="key read"></span> read, <span class="key coded"></span> coded. Choose a square to open an answer there you haven’t read; the arrow keys move between squares.</p>
+    <p class="small">Each square is up to ${band} students’ answers to one question. <span class="key read"></span> read, <span class="key coded"></span> coded. Choose a square to open an answer there you haven’t read; the arrow keys move between squares.</p>
     <div class="gridScroll"><table class="dataGrid">
       <thead><tr><th scope="col">Students</th>${head}</tr></thead>
       <tbody>${rows}</tbody>
