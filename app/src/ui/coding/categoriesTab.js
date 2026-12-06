@@ -1,5 +1,5 @@
-// Codes to categories: loose codes on the left, categories in highlighter
-// colours on the right. Codes move by dragging or with the "Move to" list
+// Codes to categories: loose codes on the left (above, on a phone),
+// categories in highlighter colours on the right. Codes move by dragging or with the "Move to" list
 // on each code. Each category says what makes it different. A second view,
 // the map, draws a line between two categories only where the person has
 // written what separates them; the same pairs are listed under it.
@@ -27,7 +27,7 @@ function moveLine(ws, here) {
     .map((c) => `<option value="${c.id}">${indent(book, c)}${esc(c.name)}</option>`);
   if (here) options.unshift(`<option value="loose">Codes in no ${groupWords(ws.project.method).one} yet</option>`);
   if (!options.length) return `<span class="small">Make a ${groupWords(ws.project.method).one} to move this code into.</span>`;
-  return `<label class="small moveLine">Move “${esc(code)}” to <select class="moveTo" id="moveTo" data-focus="moveTo"><option value="">Choose…</option>${options.join('')}</select></label>`;
+  return `<label class="small moveLine"><span class="moveWhat">Move “${esc(code)}” to</span> <select class="moveTo" id="moveTo" data-focus="moveTo"><option value="">Choose…</option>${options.join('')}</select></label>`;
 }
 
 // Options show their level by a dash per level, so the tree reads in a list.
@@ -137,7 +137,7 @@ function board(ws) {
   const { top } = ws.project.categories;
   return `<div class="boardWrap">
     ${looseBox(ws)}
-    <div class="cats">${top.map((c) => categoryCard(ws, c)).join('') || `<div class="empty"><p>No ${groupWords(ws.project.method).many} yet. Name one on the left, then move codes into it.</p></div>`}</div>
+    <div class="cats">${top.map((c) => categoryCard(ws, c)).join('') || `<div class="empty"><p>No ${groupWords(ws.project.method).many} yet.</p></div>`}</div>
   </div>`;
 }
 

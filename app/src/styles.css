@@ -35,6 +35,7 @@ h3{font-size:var(--t-title3)}
 }
 [hidden]{display:none!important}
 h1{font:700 clamp(30px,4vw,40px)/1.05 "Figtree",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+small{font-size:var(--t-foot)}
 h2{font:700 var(--t-title2)/1.25 "Figtree",system-ui,sans-serif;margin:0}
 .lede{font-size:var(--t-body);color:var(--soft);max-width:66ch;margin:0 0 20px}
 .lede b{color:var(--ink);font-weight:600}
@@ -204,7 +205,7 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .kind::before{content:"";grid-row:span 2;width:14px;height:14px;margin-top:2px;border:2px solid var(--soft);border-radius:50%;box-sizing:border-box}
 .kind b{font-weight:600}
 .kind .small{grid-column:2}
-.kind.on{border:2px solid var(--ink);padding:7px 11px}
+.kind.on{border:2px solid var(--ink);padding:7px 11px;background:color-mix(in srgb,var(--green) 22%,white)} /* chosen = green, as a chosen method (laptop review 2) */
 .kind.on::before{border-color:var(--ink);background:radial-gradient(var(--ink) 40%,transparent 46%)}
 .mthAsk{margin:0;font-size:var(--t-sub);font-weight:600;color:var(--soft)}
 .mthSteps{margin:0;padding-left:22px;list-style:decimal}
@@ -262,6 +263,15 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .toolSwitch:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
 .toolSwitches .why{display:block}
 .projectHistory .why{display:block}
+/* Look and feel review 2: on a laptop the Method panel and the Audit trail
+   are a side sheet at the right edge, full height, scrolling on their own,
+   with Close at the top (as in Gmail's or GitHub's side panels). Under
+   861 px they stay in the page, above the work. */
+.sheetClose{justify-self:end;margin-bottom:-44px}
+@media (min-width:861px){
+  .sheetClose{position:sticky;top:0;z-index:1}
+  .panelStack > .projectHistory:not([hidden]){position:fixed;top:0;right:0;bottom:0;z-index:40;width:min(520px,100vw);margin:0;border-width:0 0 0 1px;border-radius:0;overflow:auto;overscroll-behavior:contain;align-content:start;padding:16px 20px 32px}
+}
 .route{order:1;flex:1 1 100%;min-width:0;overflow-x:auto;padding:2px 2px 12px}
 .route ol{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 #loopBox:empty{display:none}
@@ -1296,4 +1306,28 @@ html{-webkit-tap-highlight-color:transparent}
   .rowsTable tbody tr{display:flex;flex-wrap:wrap;column-gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
   .rowsTable tbody td{border:0;padding:0;color:var(--soft)}
   .rowsTable tbody td.answerCell{flex-basis:100%;min-width:0;color:var(--ink);font-size:var(--t-sub)}
+}
+
+/* iPhone review 2 (after round 10). Coming back to the list of short answers: no box around the
+   list, as the open answer has its own frame, so it starts higher. Grouping: choosing a code puts
+   "Move to" in a bar at the bottom, above Overview and Next, in thumb reach and in view however far
+   down the code is (HIG Toolbars: actions for the current selection). */
+@media (max-width:600px){
+  .read2.listMode .answer{border:0;border-radius:0;padding:0}
+  .read2.listMode .listHead{margin-top:0}
+  .read2 .meta{font-size:var(--t-foot)} /* HIG Footnote, for the line about the answer */
+  .viewSlot.withScope{flex-wrap:nowrap;gap:8px}
+  .viewSlot.withScope .seg{flex:none;flex-wrap:nowrap}
+  .viewSlot.withScope .questionScope{flex:1 1 auto;min-width:0;flex-wrap:nowrap;white-space:nowrap}
+  .viewSlot.withScope .questionScope select{flex:1 1 auto;min-width:0;width:100%}
+  .loose .moveSlot{min-height:0}
+  .moveLine{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:7;
+    flex-wrap:nowrap;gap:8px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));
+    background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 12px rgba(17,17,17,.06)}
+  .moveWhat{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .moveTo{flex:0 1 auto;max-width:55%;min-height:44px}
+  .work:has(.moveLine) #tabBody{padding-bottom:64px}
+  /* The Project overview starts with its title: no empty row and line above it. */
+  .work.atHome .workInfo{display:none}
+  .work.atHome #tabBody{border-top:0;padding-top:0}
 }
