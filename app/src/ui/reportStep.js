@@ -108,7 +108,7 @@ export function renderReportStep(body, ws) {
   const { answers, byId, numbers } = answersOf(ws);
   const { deid } = ws.project;
   const context = {
-    answers, answersById: byId, numbers, groupNames: groupNamesOf(ws),
+    answers, answersById: byId, numbers, groupNames: groupNamesOf(ws), fileName: ws.fileName ?? '',
     shownAnswer: (a) => piecesText(piecesOfAnswer(deid, a.id, a.personId, a.text)),
     draftFacts: draftFacts(ws),
     vectors: ws.corpus.vectors ? () => answerVectors(answers, ws.corpus.vectors) : null,
