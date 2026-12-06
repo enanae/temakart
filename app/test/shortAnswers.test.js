@@ -34,3 +34,11 @@ test('screens say “answers”, not “interview”, about one student’s text
   const hits = files.filter((f) => said.test(readFileSync(f, 'utf8')));
   assert.deepEqual(hits, []);
 });
+
+test('round 12: similar answers come right after a short cloud of codes, coverage after them', () => {
+  const src = read('ui/coding/readCodeTab.js');
+  assert.match(src, /\$\{yourCodes\(ws\)\}\s*\$\{similarBox\(ws\)\}\s*\$\{varietyBar\(ws\)\}/);
+  assert.match(src, /<ul class="mine">/);
+  assert.doesNotMatch(src, /mineRow/);
+  assert.doesNotMatch(read('styles.css'), /\.mineRow/);
+});

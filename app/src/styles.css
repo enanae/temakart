@@ -397,9 +397,9 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .codeSuggest li{min-height:36px;padding:6px 10px;border-radius:6px;cursor:pointer;display:flex;align-items:center}
 .codeSuggest li:hover,.codeSuggest li[aria-selected="true"]{background:var(--panel);outline:2px solid var(--lblue);outline-offset:-2px}
 @media (pointer:coarse){.codeSuggest li{min-height:44px}}
-.mine{display:grid;gap:8px}
-.mine p{margin:0}
-.mineRow{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:6px;font-size:15px}
+.mine{display:flex;flex-wrap:wrap;gap:6px 10px;list-style:none;margin:0;padding:0}
+.mineChip{display:inline-flex;align-items:center;gap:4px;font-size:15px}
+.mineChip .small{font-variant-numeric:tabular-nums}
 .variety{display:grid;gap:4px}
 .variety b{color:var(--ink)}
 .variety .bar{height:8px;border-radius:4px;margin:0}
