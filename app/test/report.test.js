@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
-import { productName, quotesByCategory, studentsIn, extrasOf } from '../src/core/report.js';
+import { productName, quotesByCategory, studentsIn, extrasOf, quoteCandidates } from '../src/core/report.js';
 import { methodDraft, coreqCovered, draftText } from '../src/core/methodDraft.js';
 
 function project() {
@@ -65,4 +65,20 @@ test('the edited draft is kept with the project', () => {
   const p = project();
   p.report.draft = 'My own words.';
   assert.equal(new Project(JSON.parse(JSON.stringify(p.toJSON()))).report.draft, 'My own words.');
+});
+
+test('quotes to choose from in the report: coded answers and segments of the category, not yet quoted (design round 28)', () => {
+  const p = project();
+  const texts = { a1: 'Hello world', a2: 'Other text', a3: 'We worked well together' };
+  p.codes.addToSegment('a2', 6, 10, 'samarbeid');
+  const category = p.categories.ordered()[0];
+  const { passages, more } = quoteCandidates(p, category, (id) => texts[id]);
+  assert.deepEqual(passages, [
+    { answerId: 'a1', from: 0, to: 11 },
+    { answerId: 'a2', from: 6, to: 10 },
+    { answerId: 'a3', from: 0, to: 23 },
+  ]);
+  assert.equal(more, 0);
+  p.chooseQuote({ answerId: 'a3', personId: 's1', from: 0, to: 23 }, { who: 'x', words: 4 });
+  assert.deepEqual(quoteCandidates(p, category, (id) => texts[id], 1), { passages: [{ answerId: 'a1', from: 0, to: 11 }], more: 1 });
 });

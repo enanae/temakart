@@ -23,7 +23,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--paper)}
 body{margin:0;color:var(--ink);font:var(--t-body)/1.55 "Figtree",system-ui,sans-serif;overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 h3{font-size:var(--t-title3)}
 /* On a phone the sizes are iOS's Footnote 13, Subheadline 15, Body 17, Title 3 20, Title 2 22 and
    Title 1 28, in Figtree, and answers are read at Body size (HIG Typography). In Safari on iOS the
@@ -990,6 +990,9 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .famAnswer .quote{margin:0}
 .famStep .famMemo{position:sticky;top:12px}
 @media (max-width:900px){.famStep .famMemo{position:static}.famCols .famMemo{order:-1}} /* the memo before a long list (design round 13) */
+/* Design round 28: on a narrow screen the answers come first; the memo is one "Write a memo" button above them until pressed */
+.famMemoHead{display:none}
+@media (max-width:900px){.famMemoHead{display:flex}.famMemo:not(.open)>:not(.famMemoHead):not(.memoList){display:none}.famCols .famMemo:not(.open){border:0;padding:0;background:none;box-shadow:none}.famMemo.open .famMemoHead{display:none}}
 /* Design round 13 (3A): short answers are coded in the list of every
    answer to the question; the row being coded opens in place. */
 .answerList{margin:0;padding:0;list-style:none;display:grid;gap:0}

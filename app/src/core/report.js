@@ -99,6 +99,25 @@ export function quotesByCategory(project) {
   return { groups, loose };
 }
 
+// Design round 28: passages to choose quotes from, in the report, for one
+// category: the coded segments and the whole answers that carry one of
+// its codes (or a code of a category under it), in the file's order, not
+// yet quoted. textOf(answerId) gives the answer's original text.
+export function quoteCandidates(project, category, textOf, most = 10) {
+  const codes = project.categories.allCodes(category);
+  const inIt = (list) => list.some((code) => codes.some((c) => sameName(c, code)));
+  const quoted = new Set(project.quotes.quotes.map((q) => `${q.answerId}|${q.from}|${q.to}`));
+  const found = [];
+  for (const [answerId] of project.codes.byAnswer) {
+    const text = textOf(answerId);
+    if (text == null) continue;
+    if (inIt(project.codes.wholeCodesOf(answerId))) found.push({ answerId, from: 0, to: text.length });
+    for (const s of project.codes.segmentsOf(answerId)) if (inIt(s.codes)) found.push({ answerId, from: s.from, to: s.to });
+  }
+  const fresh = found.filter((p) => !quoted.has(`${p.answerId}|${p.from}|${p.to}`));
+  return { passages: fresh.slice(0, most), more: Math.max(0, fresh.length - most) };
+}
+
 // "1", "1.2", "1.2.1": each category's place in the tree.
 export function numberTree(book) {
   const numbers = new Map();

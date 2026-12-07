@@ -76,21 +76,42 @@ export function renderFamiliariseTab(body, ws) {
         <h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(ws.personName(interview.personId))} · ${plural(interview.answers.length, 'answer')}</h3>
         ${interview.answers.map((answer) => `<section class="famAnswer">${questionName(ws, answer.question) ? `<h4>${esc(questionName(ws, answer.question))}</h4>` : ''}<p class="quote">${markedHtml(ws, answer)}</p></section>`).join('')}
       </article>
-      <section class="box famMemo" aria-labelledby="famMemoTitle">
-        <h3 id="famMemoTitle">First ideas about this interview</h3>
-        <p class="small" id="famMemoHelp">A memo, without codes.</p>
-        <p data-help="Memo">Note what strikes you; coding comes in a later step.</p>
+      ${memoSectionHtml(ws, 'First ideas about this interview', 'A memo, without codes.', 'Note what strikes you; coding comes in a later step.', draft, memos.length ? `<ul class="memoList">${memos.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>` : '')}
+    </div>
+  </div>`;
+  wire(body, ws, list, at);
+}
+
+// Design round 28 (round 11, problem 5): a reading step opens on the
+// answers. On a narrow screen the memo is one "Write a memo" button above
+// them, as in the coding steps, and its box opens when pressed (or when a
+// draft is waiting); on a wide screen it stays open beside the answers.
+function memoSectionHtml(ws, title, help, more, draft, list) {
+  const open = Boolean(ws.famMemoOpen || draft);
+  return `<section class="box famMemo${open ? ' open' : ''}" aria-labelledby="famMemoTitle">
+        <div class="famMemoHead"><button class="btn small make" id="famMemoOpen" data-focus="famMemoOpen" aria-expanded="${open}" aria-controls="famMemoForm">Write a memo</button></div>
+        <h3 id="famMemoTitle">${title}</h3>
+        <p class="small" id="famMemoHelp">${help}</p>
+        <p data-help="Memo">${more}</p>
         <form id="famMemoForm" class="memoFormStep">
-          <label class="srOnly" for="interviewMemo">First ideas about this interview</label>
+          <label class="srOnly" for="interviewMemo">${title}</label>
           <textarea class="field" id="interviewMemo" data-focus="interviewMemo" rows="5" aria-describedby="famMemoHelp">${esc(draft)}</textarea>
           <p class="formError" id="famMemoError" role="alert"></p>
           <div class="nav"><button class="btn make" type="submit" data-focus="famMemoSave">Save memo</button></div>
         </form>
-        ${memos.length ? `<ul class="memoList">${memos.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>` : ''}
-      </section>
-    </div>
-  </div>`;
-  wire(body, ws, list, at);
+        ${list}
+      </section>`;
+}
+
+function wireMemoOpen(body, ws) {
+  const open = $('#famMemoOpen', body);
+  if (!open) return;
+  open.onclick = () => {
+    ws.famMemoOpen = true;
+    $('.famMemo', body).classList.add('open');
+    open.setAttribute('aria-expanded', 'true');
+    $('#interviewMemo', body).focus();
+  };
 }
 
 function wire(body, ws, list, at) {
@@ -106,6 +127,7 @@ function wire(body, ws, list, at) {
   $('#famBack', body).onclick = () => move(at - 1);
   $('#famNext', body).onclick = () => move(at + 1);
   wireChoices(body, ws);
+  wireMemoOpen(body, ws);
   const personId = list[at].personId;
   const text = $('#interviewMemo', body);
   text.oninput = () => { ws.interviewDraft = { personId, text: text.value }; $('#famMemoError', body).textContent = ''; };
@@ -197,17 +219,7 @@ function renderByQuestion(body, ws) {
         <h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(name)}</h3>
         ${waiting ? waitingHtml(ws) : groupsHtml(ws, question, order, clusters ? clusterGroups(ws, answers.get(question), clusters, once) : runGroups(list), item)}
       </article>
-      <section class="box famMemo" aria-labelledby="famMemoTitle">
-        <h3 id="famMemoTitle">First ideas about this question</h3>
-        <p class="small" id="famMemoHelp">A memo on the project, without codes.</p>
-        <p data-help="Memo">It starts with the question’s name. Note the range you see: what most say, what few say, what surprises you.</p>
-        <form id="famMemoForm" class="memoFormStep">
-          <label class="srOnly" for="interviewMemo">First ideas about this question</label>
-          <textarea class="field" id="interviewMemo" data-focus="interviewMemo" rows="5" aria-describedby="famMemoHelp">${esc(draft)}</textarea>
-          <p class="formError" id="famMemoError" role="alert"></p>
-          <div class="nav"><button class="btn make" type="submit" data-focus="famMemoSave">Save memo</button></div>
-        </form>
-      </section>
+      ${memoSectionHtml(ws, 'First ideas about this question', 'A memo on the project, without codes.', 'It starts with the question’s name. Note the range you see: what most say, what few say, what surprises you.', draft, '')}
     </div>
   </div>`;
   const move = (to) => {
@@ -222,6 +234,7 @@ function renderByQuestion(body, ws) {
   $('#famNext', body).onclick = () => move(at + 1);
   wireChoices(body, ws);
   wireGroups(body, ws, question, order);
+  wireMemoOpen(body, ws);
   const text = $('#interviewMemo', body);
   text.oninput = () => { ws.questionDraft = { question, text: text.value }; $('#famMemoError', body).textContent = ''; };
   text.onkeydown = (event) => { if (event.key === 'Escape') { event.preventDefault(); $('#famWho', body).focus(); } };
