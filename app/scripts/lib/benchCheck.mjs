@@ -20,7 +20,7 @@ export function layoutProblems() {
   const wrapped = [];
   for (const row of work.querySelectorAll(ROWS)) {
     if (!shown(row) || getComputedStyle(row).position === 'fixed') continue; // a phone's bottom bar has its own rules
-    const kids = [...row.children].filter(shown);
+    const kids = [...row.children].filter((k) => shown(k) && getComputedStyle(k).position !== 'fixed'); // a part pinned to the phone's bottom bar is not on the row
     const tops = kids.map((k) => k.getBoundingClientRect()).map((r) => r.top + r.height / 2);
     if (kids.length > 1 && Math.max(...tops) - Math.min(...tops) > 12) wrapped.push(name(row));
   }
@@ -30,7 +30,8 @@ export function layoutProblems() {
     if (!shown(el)) continue;
     const box = el.getBoundingClientRect();
     if (!box.width) continue;
-    if (box.right > innerWidth + 1) { spilled.push(`${label(el)} (out of the window)`); continue; }
+    const slides = (node) => { for (let up = node.parentElement; up && up !== document.body; up = up.parentElement) if (['auto', 'scroll'].includes(getComputedStyle(up).overflowX)) return true; return false; };
+    if (box.right > innerWidth + 1 && !slides(el)) { spilled.push(`${label(el)} (out of the window)`); continue; }
     if (el.tagName === 'BUTTON' && box.width >= 40 && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === 'visible') { spilled.push(`${label(el)} (its words run out of the button)`); continue; }
     // The nearest box around it: one with an edge, a fill or its own scrolling.
     let frame = el.parentElement;
