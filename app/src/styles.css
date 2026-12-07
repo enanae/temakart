@@ -1595,3 +1595,12 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
   .relateGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
   .relateRight{position:sticky;top:0}
 }
+/* Ane, 7 Dec 15:55 UTC: the main job never scrolls away. The page is the one
+   scroll (the wheel works anywhere); the part you work in stays in sight. */
+@media (min-width:1024px){
+  .book .codeCard{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto} /* the code you edit stays beside the long list */
+  .loose .newTheme{position:sticky;top:0;z-index:4;background:var(--paper);padding:8px 0} /* name a category while you pick codes further down */
+  section[aria-labelledby="coreTitle"]{position:sticky;top:0;z-index:3;background:var(--paper)} /* the core stays in sight while you tick */
+  .boardWrap{grid-template-columns:minmax(20em,1fr) minmax(0,2.2fr)}
+  .boardWrap > .cats{position:sticky;top:0;max-height:100vh;overflow:auto} /* the categories stay in sight while you pick codes */
+}
