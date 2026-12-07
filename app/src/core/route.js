@@ -277,6 +277,8 @@ const STEP_PURPOSES = {
 const VARIANT_PURPOSES = {
   'qca/eloKyngas|Grouping and abstraction': 'Put codes that share a meaning together in a subcategory, then group subcategories under generic and main categories with “Group under” (Elo and Kyngäs 2008).',
   'qca/mayringInductive|Inductive category formation': 'Read the answers; for each passage that fits your definition, make a new category or subsume it under one you have, at the level of abstraction you set (Mayring 2014).',
+  'qca/mayringInductive|Categories': 'Optional: if you have many categories, group them under main categories (Mayring 2014).',
+  'hyb/fereday|Test the codebook, then code': 'Apply the codebook to a few answers first and change the codes that did not fit (Fereday and Muir-Cochrane 2006). Then code all answers with it, adding data-driven codes where it falls short.',
   'ta/codebook|Coding and revising the template': 'Read whole answers and code them, or parts of them, with your template, revising it where it falls short (King 2012).',
   'ta/reliability|Code the rest': 'Code the remaining answers with the codebook the two coders agreed on.',
   'gt/computational|Pattern refinement': 'Read the answers of each pattern closely, most typical first, and code them in your own words (Nelson 2020).',
