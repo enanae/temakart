@@ -233,7 +233,9 @@ async function codeSome(page, device, run, waitForMeaning) {
     await field.fill(code);
     if (code === 'working together') {
       // design round 37: with a code typed, adding it is the next move.
-      await sleep(50);
+      // The mark follows on the next frame; headless WebKit can take longer
+      // than 50 ms to draw one, so wait up to a second for it.
+      await page.waitForFunction(() => /^Add code/.test(document.querySelector('.btn.main')?.textContent.trim() ?? ''), null, { timeout: 1000 }).catch(() => {});
       const main = await page.evaluate(() => document.querySelector('.btn.main')?.textContent.trim() ?? '');
       if (!/^Add code/.test(main)) run.problems.push(`with a code typed, the filled button is "${main}", not Add code`);
       else seen.add('typing a code fills Add code');
