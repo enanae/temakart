@@ -213,7 +213,7 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .kind{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;min-height:40px;padding:8px 12px;border:1px solid var(--pencil);border-radius:8px;background:var(--paper);color:var(--ink);font:400 var(--t-sub)/1.3 "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
 .kind::before{content:"";grid-row:span 2;width:14px;height:14px;margin-top:2px;border:2px solid var(--soft);border-radius:50%;box-sizing:border-box}
 .kind b{font-weight:600}
-.kind .small,.kind .stopDots{grid-column:2}
+.kind .small{grid-column:2}
 .kind.on{border:2px solid var(--ink);padding:7px 11px;background:color-mix(in srgb,var(--green) 22%,white)} /* chosen = green, as a chosen method (laptop review 2) */
 .kind.on::before{border-color:var(--ink);background:radial-gradient(var(--ink) 40%,transparent 46%)}
 .mthAsk{margin:0;font-size:var(--t-sub);font-weight:600;color:var(--soft)}
@@ -1418,13 +1418,6 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .misleads{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .misleads li{display:grid;gap:0}
 .misleads .small{color:var(--soft)}
-.stopDots{display:inline-flex;align-items:center;gap:0;margin-top:4px;position:relative;justify-self:start;width:max-content}
-.stopDots::before{content:"";position:absolute;left:4px;right:4px;top:50%;height:2px;margin-top:-1px;background:var(--line)}
-.stopDots i{position:relative;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--pencil);background:var(--paper);margin-right:14px;box-sizing:border-box}
-.stopDots i:last-child{margin-right:0}
-.stopDots i.on{background:var(--dblue);border-color:var(--dblue)}
-.stopKey{display:grid;gap:2px;margin:0 0 8px;color:var(--soft)}
-.stopKey .stopLine{max-width:360px;font-size:var(--t-foot)}
 .compHelp ul{max-height:none;overflow:visible}
 .compHelp #howReads{scroll-margin-top:64px}
 /* Design round 27 (3A): Check the columns shows the sheet coloured by role,
@@ -1679,3 +1672,6 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .catMore[open] > summary{margin-bottom:8px}
 .cat:has(.catMore[open]) .catDifference{display:none}
 .catDifference{margin:0}
+
+/* Round 13: when the computer suggests, in words on each method choice. */
+.stopWords{display:block;margin-top:2px;color:var(--soft)}

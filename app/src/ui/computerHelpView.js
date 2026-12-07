@@ -9,15 +9,15 @@ import { esc } from './dom.js';
 import { STOPS, MISLEADS, MISLEAD_SOURCES, misleadsOf } from '../core/computerHelp.js';
 import { toolById } from '../core/methods.js';
 
-const stopWords = (ids) => STOPS.filter((s) => ids.includes(s.id)).map((s) => s.name.toLowerCase()).join(', ');
-
-// The small mark on a method choice: three dots, the stops it covers
-// filled. Its words are the choice's description for screen readers (the
-// button's aria-describedby names `id`), so the choice's name stays its
-// own words; the key above the list says it once for everyone.
-export function stopDotsHtml(ids, id) {
-  const dots = STOPS.map((s) => `<i${ids.includes(s.id) ? ' class="on"' : ''}></i>`).join('');
-  return `<span class="stopDots" aria-hidden="true">${dots}</span><span class="srOnly" id="${esc(id)}" aria-hidden="true">The computer suggests: ${esc(stopWords(ids))}.</span>`;
+// Round 13 (7 Dec 2026): on a method choice, when the computer suggests,
+// in words. The three dots and their key above the list read as a slider
+// and as page dots to every fresh reader, on the screen with the most at
+// stake; words need no key.
+const STOP_WORDS = { first: 'first', while: 'while you read', after: 'after you code' };
+export function stopWordsHtml(ids) {
+  const words = STOPS.filter((s) => ids.includes(s.id)).map((s) => STOP_WORDS[s.id]);
+  const list = words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0];
+  return `<span class="small stopWords">Computer suggests ${esc(list)}</span>`;
 }
 
 // The line with its three stops named; `here` is filled. As an ordered
