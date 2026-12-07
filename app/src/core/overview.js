@@ -9,6 +9,25 @@
 export const SESSION_GAP = 2 * 60 * 60 * 1000;
 
 const MADE = /^Made the code “(.+)”$/;
+const REMOVED = /^Removed the code “(.+)”$/;
+const RENAMED = /^Renamed the code “(.+)” to “(.+)”$/;
+const MERGED = /^Merged the code “(.+?)” into “(.+?)”/;
+
+// The codes made in a session that still exist at its end, under their
+// latest names: a code made and removed again (or merged away) is not
+// reported as made (live walk, 7 December 2026).
+function codesStillMade(inSession) {
+  const made = [];
+  for (const { text } of inSession) {
+    const [, added] = text.match(MADE) ?? [];
+    const [, removed] = text.match(REMOVED) ?? text.match(MERGED) ?? [];
+    const [, from, to] = text.match(RENAMED) ?? [];
+    if (added && !made.includes(added)) made.push(added);
+    if (removed && made.includes(removed)) made.splice(made.indexOf(removed), 1);
+    if (from && made.includes(from)) made[made.indexOf(from)] = to;
+  }
+  return made;
+}
 
 // The last working session, from the audit trail and the coding times:
 // { start, end, minutes, answersCoded, codesMade: [names], lastSteps: [text] },
@@ -24,7 +43,7 @@ export function lastSession(entries, codingTimes = {}, gap = SESSION_GAP) {
   const end = inSession.at(-1).at;
   const codedAt = Object.values(codingTimes).map((byCode) => Math.max(...Object.values(byCode)));
   const answersCoded = codedAt.filter((at) => at >= start - gap && at <= end + gap).length;
-  const codesMade = inSession.map((e) => e.text.match(MADE)?.[1]).filter(Boolean);
+  const codesMade = codesStillMade(inSession);
   const lastSteps = inSession.slice(-3).reverse().map((e) => e.text);
   return { start, end, minutes: Math.round((end - start) / 60000), answersCoded, codesMade, lastSteps };
 }

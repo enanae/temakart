@@ -1364,9 +1364,13 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
 .lineBefore .lineChips{margin:0}
 /* On the method page the line runs across and wraps, so it stays short. */
 .routeLine.across{display:flex;flex-wrap:wrap;gap:6px 0}
-.routeLine.across > .stop{padding:0 18px 0 34px}
+.routeLine.across > .stop{padding:0 8px 0 34px}
 .routeLine.across > .stop::before{width:24px;height:24px;top:7px;font-size:12px;line-height:20px}
-.routeLine.across > .stop::after{left:auto;right:3px;top:18px;bottom:auto;width:12px;height:3px}
+/* The link to the next step sits right after the step's name, not after
+   its chips: a step with wide chips left it floating far away (live walk,
+   7 Dec). */
+.routeLine.across > .stop::after{display:none}
+.routeLine.across > .stop:not(:last-child) > .stopHead::after{content:"";flex:none;width:12px;height:3px;border-radius:2px;background:var(--dblue);margin-left:-4px}
 .routeLine.across .lineChips{margin:0 0 4px}
 .routeLine.across .lineChip{min-height:26px;font-size:var(--t-foot)}
 .mthStepsLine h3{margin:0}
