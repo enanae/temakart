@@ -1060,6 +1060,7 @@ Several topics per answer, for long texts (LDA)	field: LDA, documents as mixture
 Several topics per answer, from word weights (NMF)	field: NMF topic models on TF-IDF weights (Lee and Seung 1999); guide rule 3 (design round 32)
 Comparing … to …s: … of … done…	plain: progress of the comparison of numbers of clusters (design round 32)
 …s: …/… stable	plain: screen reader words of a bar, number of clusters and how many are stable on a rerun (design round 32)
+Settings and rerun	plain: folded settings of clustering once clusters are found; the clusters come first (Ane, 7 Dec: main job first)
 Similar answers: …	plain: design round 34 meter (same words as "similar answers" everywhere)
 Similar answers ready	plain: design round 34 meter
 “…” (… of … read)	plain: methods draft, round 12 (say how much of a pattern was read)

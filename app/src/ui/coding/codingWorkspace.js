@@ -59,7 +59,7 @@ import { writeSheets } from '../../file/workbook.js';
 import { answerFingerprints } from '../../core/fingerprint.js';
 import { methodById, kindOf, groupWords } from '../../core/methods.js';
 import { saveFile, datedName } from '../saveFile.js';
-import { fitBench, watchBench, keepInView } from '../bench.js';
+import { fitBench, watchBench, keepInView, watchLists } from '../bench.js';
 import { deidSheet, readDeidSheet, applySharedDeid } from '../../core/sharedDeid.js';
 import { projectTexts } from '../../core/deidentify.js';
 
@@ -193,6 +193,7 @@ export class CodingWorkspace {
     placeProjectBox($('.work', this.container));
     watchWidth(() => markRail(this.container, this));
     watchBench(this.container);
+    watchLists(this.container);
     $('#newFile').onclick = this.onNewFile;
     wireSelectionBar(this);
     this.projectBar = wireProjectBar(this.container, {
