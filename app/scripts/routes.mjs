@@ -361,7 +361,7 @@ async function overviewAndMemos(page, run) {
   await press(page, run, 'Method');
   await sleep(600);
   await measure(page, run, 'Method panel');
-  await press(page, run, 'Memos');
+  await press(page, run, /^Memos( \d+)?$/);
   await sleep(600);
   // Design round 29, part 3: on a laptop Memos opens in the side sheet
   // (and closes the Method sheet); on a phone it is a page.
