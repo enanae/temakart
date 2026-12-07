@@ -85,9 +85,13 @@ test('choosing a question stops reading a pattern', () => {
 
 test('the methods draft says the clusters chose what was read and the categories come from the codes', () => {
   const { project, book } = make();
-  namePattern(book, { run, k: 0, name: 'time', answerIds: ['a1'] });
-  const lines = computerHelpLines(project, {});
-  assert.ok(lines.some((l) => /named one cluster or topic as a pattern \(“time”\).*categories come from the codes I applied/.test(l)), lines.join('\n'));
+  namePattern(book, { run, k: 0, name: 'time', answerIds: ['a1', 'a2'] });
+  // Round 12: nothing read yet, so the draft claims no reading.
+  let lines = computerHelpLines(project, {});
+  assert.ok(lines.some((l) => /named one cluster or topic as a pattern: “time” \(0 of 2 answers read\)\.$/.test(l)), lines.join('\n'));
+  project.readAnswers.add('a1');
+  lines = computerHelpLines(project, {});
+  assert.ok(lines.some((l) => /“time” \(1 of 2 answers read\)\. Each was read most typical answer first.*categories come from the codes I applied/.test(l)), lines.join('\n'));
 });
 
 test('a rerun carries each name to the new cluster that shares most of its answers; others stay, listed, with their answers', () => {
