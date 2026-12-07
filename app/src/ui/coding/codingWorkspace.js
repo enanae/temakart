@@ -129,7 +129,8 @@ export class CodingWorkspace {
     this.categoryView = 'board';
     this.wordsView = 'counts'; // epic C5: the Words step shows counts or the concordance
     if (first.view) this.setView(first.tab, first.view);
-    this.chosenCode = null; // the code whose "Move to" line is showing
+    this.chosenCode = null; // the code in a category whose "Move to" line is showing
+    this.picked = []; // loose codes pressed together (design round 28)
     this.peekCode = null; // the code whose small card is open on the answer
     this.part = null; // { anchor, end }: the sentences chosen in the answer (design round 6)
     this.bookCode = null; // the code shown in the Codebook tab
@@ -843,6 +844,7 @@ export class CodingWorkspace {
     if (same(this.bookCode)) this.bookCode = name;
     if (same(this.challengeCode)) this.challengeCode = name;
     if (same(this.chosenCode)) this.chosenCode = name;
+    this.picked = this.picked.map((c) => (same(c) ? name : c));
   }
 
   mergeCode(from, into) {
@@ -962,13 +964,37 @@ export class CodingWorkspace {
   }
 
   // parentId: the category to group it under, or null for the top level.
+  // Design round 28: the loose codes pressed before go into it.
   createCategory(name, parentId = null) {
+    const codes = this.pickedCodes();
     const category = this.project.categories.create(name, parentId);
+    for (const code of codes) this.project.categories.move(code, category.id);
+    this.picked = [];
     const parent = this.project.categories.parentOf(category);
-    this.project.history.add(`Made the category “${category.name}”${parent ? ` under “${parent.name}”` : ''}`);
+    const what = codes.length ? ` with the ${codes.length === 1 ? 'code' : 'codes'} ${codes.map((c) => `“${c}”`).join(', ')}` : '';
+    this.project.history.add(`Made the category “${category.name}”${parent ? ` under “${parent.name}”` : ''}${what}`);
     this.focusNext('categoryField');
     this.changed();
-    this.say(`${groupWords(this.project.method).One} “${category.name}” made.`);
+    this.say(`${groupWords(this.project.method).One} “${category.name}” made${codes.length ? ` with ${codes.length === 1 ? 'one code' : `${codes.length} codes`}` : ''}.`);
+  }
+
+  // The loose codes pressed together, as they still are: a code renamed,
+  // merged or moved since drops out.
+  pickedCodes() {
+    const names = new Set(this.project.codes.names());
+    this.picked = this.picked.filter((code) => names.has(code) && !this.project.categories.categoryOf(code));
+    return this.picked;
+  }
+
+  moveCodes(codes, toId) {
+    if (codes.length === 1) { this.picked = []; this.moveCode(codes[0], toId); return; }
+    for (const code of codes) this.project.categories.move(code, toId);
+    const to = toId ? `“${this.project.categories.byId(toId).name}”` : 'loose codes';
+    this.project.history.add(`Moved the codes ${codes.map((c) => `“${c}”`).join(', ')} to ${to}`);
+    this.picked = [];
+    this.focusNext('categoryField');
+    this.changed();
+    this.say(`Moved ${codes.length} codes to ${to}.`);
   }
 
   // Design round 5: categories at several levels.
@@ -1002,6 +1028,16 @@ export class CodingWorkspace {
   }
 
   chooseCode(code) {
+    if (!this.project.categories.categoryOf(code)) {
+      // A loose code: pressing picks it or lets it go, several at a time.
+      this.chosenCode = null;
+      const picked = this.pickedCodes();
+      this.picked = picked.includes(code) ? picked.filter((c) => c !== code) : [...picked, code];
+      this.focusNext(`code-${code}`);
+      this.render();
+      return;
+    }
+    this.picked = [];
     this.chosenCode = this.chosenCode === code ? null : code;
     // With no category to move it into there is no "Move to" list, so
     // focus stays on the code instead of falling off the page.
