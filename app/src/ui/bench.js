@@ -1,0 +1,74 @@
+// Design round 32 (Ane, 7 Dec 2026): "what do the users need to keep in
+// sight, and what is okay to be scrolling through?" Every step fits the
+// window on a laptop: the step's title, Help, Overview and Next stay put,
+// and only the step's body scrolls, inside itself, so nothing is cut off
+// at the bottom of the window. Where two things must be seen together (a
+// list and the card it opens, answers and their codes, a form and its
+// picture), the screen marks a split view .bench and the parts that
+// scroll .pane; then each pane scrolls on its own. The Project overview
+// stays a page.
+import { $ } from './dom.js';
+
+export const BENCH = '(min-width: 1024px) and (min-height: 560px)';
+const GAP_BELOW = 16;
+
+// The panes' height: the window, less what sits above the step's body.
+export function fitBench(container, key = '') {
+  const work = $('.work', container);
+  const body = $('#tabBody', container);
+  if (!work || !body) return;
+  const on = matchMedia(BENCH).matches && !work.classList.contains('atHome');
+  work.classList.toggle('fit', on);
+  work.classList.toggle('split', on && Boolean($('.bench', body)));
+  document.body.classList.toggle('benchFit', on);
+  if (!on) { body.style.removeProperty('--benchH'); body.style.marginRight = ''; return; }
+  // Another step or view starts at its top, as a new page would.
+  if (key && body.dataset.benchKey !== key) {
+    body.dataset.benchKey = key;
+    for (const part of [body, ...body.querySelectorAll('.pane')]) part.scrollTop = 0;
+  }
+  const top = body.getBoundingClientRect().top + window.scrollY;
+  body.style.setProperty('--benchH', `${Math.max(320, Math.floor(window.innerHeight - top - GAP_BELOW))}px`);
+  // A body that scrolls as one keeps its right edge under the header's:
+  // the scrollbar sits in the margin, not over the content.
+  body.style.marginRight = '';
+  const bar = work.classList.contains('split') ? 0 : body.offsetWidth - body.clientWidth;
+  body.style.setProperty('--sbw', `${bar}px`);
+  body.style.marginRight = bar ? `${-bar}px` : '';
+  requestAnimationFrame(() => scrollParts(body).forEach(markMore));
+}
+
+// A part that has more below its bottom edge fades out there, so a cut-off
+// button reads as "scroll for more", not as missing.
+const scrollParts = (body) => [body, ...body.querySelectorAll('.pane')];
+function markMore(part) {
+  part.classList.toggle('moreBelow', part.scrollHeight - part.scrollTop - part.clientHeight > 4);
+}
+let scrollWatch = null;
+function watchScroll(container) {
+  if (scrollWatch) scrollWatch.container.removeEventListener('scroll', scrollWatch.mark, true);
+  const mark = (event) => { if (event.target.matches?.('#tabBody, .pane')) markMore(event.target); };
+  container.addEventListener('scroll', mark, { capture: true, passive: true });
+  scrollWatch = { container, mark };
+}
+
+// Fits again when the window changes or anything above the body grows
+// (Help opened, a panel shown).
+let watched = null;
+export function watchBench(container) {
+  if (watched) { watched.observer.disconnect(); window.removeEventListener('resize', watched.fit); }
+  const fit = () => fitBench(container);
+  const observer = new ResizeObserver(fit);
+  for (const part of container.querySelectorAll('#stepHead, .workInfo, .projectPanels')) observer.observe(part);
+  window.addEventListener('resize', fit);
+  watchScroll(container);
+  watched = { observer, fit };
+}
+
+// Keeps an element in view in the pane that holds it, or in the window.
+export function keepInView(element, block = 'center') {
+  const pane = element.closest('.work.fit .pane') ?? element.closest('.work.fit:not(.split) #tabBody');
+  const frame = pane ? pane.getBoundingClientRect() : { top: 0, bottom: window.innerHeight, height: window.innerHeight };
+  const box = element.getBoundingClientRect();
+  if (box.top < frame.top || box.bottom > frame.bottom) element.scrollIntoView({ block: box.height > frame.height ? 'start' : block });
+}

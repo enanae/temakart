@@ -135,7 +135,8 @@ function compareHtml(ws, things) {
       ${!all && ids.length > SHOWN ? `<button class="btn small" data-show-all="${key}" data-focus="showAll-${key}">Show all ${ids.length}</button>` : ''}</div>`;
   // How they relate comes first: it is what the step makes; the answers
   // below are the evidence for it.
-  return `${head}${relateFormHtml(ws, a, b)}<p class="small">A is ${esc(nameOf(project, a))}. B is ${esc(nameOf(project, b))}.</p>${overlapHtml(counts, ws.relatePart)}${column}`;
+  return `<div class="relateGrid"><div class="relateLeft">${head}${relateFormHtml(ws, a, b)}</div>
+    <div class="relateRight"><p class="small">A is ${esc(nameOf(project, a))}. B is ${esc(nameOf(project, b))}.</p>${overlapHtml(counts, ws.relatePart)}${column}</div></div>`;
 }
 
 function relateFormHtml(ws, a, b) {
