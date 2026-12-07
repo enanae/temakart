@@ -22,7 +22,7 @@ import { GROUP_KINDS, TYPICAL, RANDOM, defaultSettings, runToKeep, shownGroups, 
 import { modelPartHtml, wireModelPart } from './modelPart.js';
 import { memoBlockHtml, wireMemoBlocks, aboutOf } from '../memoBlock.js';
 import { itemsFor, itemsOfQuestion } from './items.js';
-import { namePattern, patternOf } from '../../core/patterns.js';
+import { carryPatterns, namePattern, patternOf } from '../../core/patterns.js';
 import { runJob } from './workerJob.js';
 
 const METHODS = {
@@ -224,10 +224,11 @@ async function run(options, visit) {
     else noteTopicRun(project.history, r, outside);
     const kept = runToKeep(kind, r);
     project.computerTools.groups = kept;
+    const { carried } = carryNames(project, kept, what);
     visit.runs.push({ ...kept, line: kind === GROUP_KINDS.CLUSTER ? settingsOfRun(r) : settingsOfTopicRun(r) });
     visit.open = null;
     visit.all.clear();
-    options.say(`${plural(r.groups.length, NOUN[kind])} found. ${stableLine(r, NOUN[kind])}`);
+    options.say(`${plural(r.groups.length, NOUN[kind])} found. ${stableLine(r, NOUN[kind])}${carried.length ? ` ${plural(carried.length, 'name')} carried to the new ${NOUN[kind]}s.` : ''}`);
     onChange();
   } catch (error) {
     visit.error = `It stopped: ${error.message}`;
@@ -256,7 +257,11 @@ function showRun(part, options, visit, run) {
   const total = groups.reduce((s, g) => s + g.indexes.length, 0);
   const read = groups.reduce((s, g) => s + (done.has(g.k) ? g.indexes.length : 0), 0);
   const box = $('#ctResult', part);
-  box.innerHTML = `<p class="ctStable">${plural(groups.length, noun)}${outside ? `, ${plural(outside, what.unit)} in no ${noun}` : ''}. ${esc(stableLine(run, noun))}</p>
+  // Names from a run shown before this fix (or saved elsewhere) are carried
+  // when this run is drawn, once; the saved project keeps the result.
+  if (project.computerTools.patterns.some((p) => p.runAt !== run.at) && carryNames(project, run, what).carried.length) options.onChange();
+  const elsewhere = project.computerTools.patterns.filter((p) => p.runAt !== run.at);
+  box.innerHTML = `${elsewhere.length ? `<p class="ctElsewhere small">Named in an earlier run, with no matching ${noun} in this one: ${elsewhere.map((p) => `<span class="ctPatternName">“${esc(p.name)}”</span> ${plural(p.answerIds.length, 'answer')}`).join(', ')}. They stay in Pattern refinement, under Read.</p>` : ''}<p class="ctStable">${plural(groups.length, noun)}${outside ? `, ${plural(outside, what.unit)} in no ${noun}` : ''}. ${esc(stableLine(run, noun))}</p>
     ${earlierHtml(visit, run)}
     <div class="ctGroupsAndMap">
       <div>
@@ -321,12 +326,20 @@ function showRun(part, options, visit, run) {
     b.onclick = () => {
       const r = visit.runs[Number(b.dataset.showRun)];
       project.computerTools.groups = { ...r, read: [...r.read] };
+      carryNames(project, project.computerTools.groups, itemsOfQuestion(itemsFor(options.corpus, project, r.unit), r.question));
       visit.open = null;
       options.onChange();
       options.redraw('ctRun');
     };
   }
   if (run.kind === GROUP_KINDS.CLUSTER) drawMap(box, options, run, groups, at, what);
+}
+
+// Design round 31 fix (Ane, 7 Dec): a rerun or an earlier run shown again
+// carries each name to the cluster that shares most of its answers.
+function carryNames(project, run, what) {
+  const clusters = shownGroups(run).map((g, n) => ({ k: g.k, shownNumber: n + 1, answerIds: [...new Set(g.indexes.map((i) => what.items[i].answerId))] }));
+  return carryPatterns({ patterns: project.computerTools.patterns, history: project.history }, run, clusters, NOUN[run.kind]);
 }
 
 // Groups in the run's own numbering (k), for the typical words.

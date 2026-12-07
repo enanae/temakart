@@ -88,3 +88,43 @@ export function scopeAnswerIds(patterns, scope, runAnswerIds = []) {
   }
   return patternById(patterns, scope)?.answerIds ?? null;
 }
+
+// A name carries to a cluster of a new run when they share at least half
+// of their answers (Jaccard index), so a rerun does not take names off
+// (Ane, 7 Dec: Rerun hid every name).
+export const CARRY_OVERLAP = 0.5;
+
+const jaccard = (a, b) => {
+  let both = 0;
+  for (const x of a) if (b.has(x)) both++;
+  return both / (a.size + b.size - both || 1);
+};
+
+// After a rerun: moves each named pattern of an earlier run to the new
+// cluster it overlaps most, if that is at least CARRY_OVERLAP and no other
+// name took it first (largest overlap first). A pattern keeps the answers it
+// was named with. clusters: [{ k, answerIds, shownNumber }].
+// Returns { carried: [{ pattern, k, overlap }], left: [pattern] }.
+export function carryPatterns({ patterns, history }, run, clusters, noun = 'cluster') {
+  const earlier = patterns.filter((p) => p.runAt !== run.at);
+  const sets = clusters.map((c) => ({ ...c, ids: new Set(c.answerIds) }));
+  const pairs = [];
+  for (const p of earlier) {
+    const mine = new Set(p.answerIds);
+    for (const c of sets) pairs.push({ p, c, overlap: jaccard(mine, c.ids) });
+  }
+  pairs.sort((x, y) => y.overlap - x.overlap);
+  const usedP = new Set();
+  const usedK = new Set(patterns.filter((p) => p.runAt === run.at).map((p) => p.k));
+  const carried = [];
+  for (const { p, c, overlap } of pairs) {
+    if (overlap < CARRY_OVERLAP || usedP.has(p) || usedK.has(c.k)) continue;
+    usedP.add(p);
+    usedK.add(c.k);
+    p.runAt = run.at;
+    p.k = c.k;
+    carried.push({ pattern: p, k: c.k, overlap });
+    history.add(`Carried the name “${p.name}” to ${noun} ${c.shownNumber} of the new run (${Math.round(overlap * 100)} % of the answers shared)`);
+  }
+  return { carried, left: earlier.filter((p) => !usedP.has(p)) };
+}

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
-import { UNNAMED, categoryForPattern, namePattern, patternOf, patternsOf, patternsOfRun, scopeAnswerIds } from '../src/core/patterns.js';
+import { UNNAMED, carryPatterns, categoryForPattern, namePattern, patternOf, patternsOf, patternsOfRun, scopeAnswerIds } from '../src/core/patterns.js';
 import { computerHelpLines } from '../src/core/methodDraft.js';
 
 const run = { at: 1000, kind: 'cluster' };
@@ -88,4 +88,26 @@ test('the methods draft says the clusters chose what was read and the categories
   namePattern(book, { run, k: 0, name: 'time', answerIds: ['a1'] });
   const lines = computerHelpLines(project, {});
   assert.ok(lines.some((l) => /named one cluster or topic as a pattern \(“time”\).*categories come from the codes I applied/.test(l)), lines.join('\n'));
+});
+
+test('a rerun carries each name to the new cluster that shares most of its answers; others stay, listed, with their answers', () => {
+  const { project, book } = make();
+  const a = namePattern(book, { run, k: 0, name: 'terms', answerIds: ['a1', 'a2', 'a3', 'a4'] });
+  const b = namePattern(book, { run, k: 1, name: 'effort', answerIds: ['b1', 'b2'] });
+  const c = namePattern(book, { run, k: 2, name: 'rare', answerIds: ['c1', 'c2', 'c3'] });
+  const rerun = { at: 2000 };
+  const clusters = [
+    { k: 5, shownNumber: 1, answerIds: ['a1', 'a2', 'a3', 'x1'] }, // 3 of 5 shared with "terms"
+    { k: 6, shownNumber: 2, answerIds: ['b1', 'b2', 'c1'] }, // "effort" 2 of 3; "rare" 1 of 5
+    { k: 7, shownNumber: 3, answerIds: ['c2', 'x2', 'x3', 'x4'] }, // "rare" 1 of 6
+  ];
+  const { carried, left } = carryPatterns(book, rerun, clusters);
+  assert.deepEqual(carried.map((x) => [x.pattern.name, x.k]), [['effort', 6], ['terms', 5]]);
+  assert.deepEqual(left, [c]);
+  assert.equal(patternOf(project.computerTools.patterns, rerun, 5), a);
+  assert.equal(patternOf(project.computerTools.patterns, rerun, 6), b);
+  assert.deepEqual(a.answerIds, ['a1', 'a2', 'a3', 'a4'], 'a pattern keeps the answers it was named with');
+  assert.equal(project.computerTools.patterns.length, 3, 'no name is lost');
+  assert.match(project.history.entries.at(-1).text, /^Carried the name “terms” to cluster 1 of the new run \(60 % of the answers shared\)/);
+  assert.deepEqual(carryPatterns(book, rerun, clusters).carried, [], 'carrying again changes nothing');
 });
