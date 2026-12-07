@@ -1106,9 +1106,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
   .work.offRoute #stepHead > :not(.stepMoves),.work.offRoute .stepMoves > :not(.projectBox){display:none}
 }
 /* Design round 13 (5A): the steps, with how far each is, head the overview. */
-.homeRouteList{margin:0;padding:0;list-style:none;display:grid;gap:6px}
-.homeRouteList li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
-.homeRouteList li .small{color:var(--soft)}
+.homeRouteList .small{color:var(--soft)}
 .pageHead{display:grid;gap:8px;justify-items:start;margin-bottom:16px}
 .pageHead p{margin:0}
 .homePage{display:grid;gap:16px}
@@ -1293,16 +1291,10 @@ html{-webkit-tap-highlight-color:transparent}
   .work.atHome #nextStep{display:none}
   .work.atHome .stepMoves{position:static;display:block;padding:0;border:0;background:none}
   .work.atHome .stepMoves .projectBox{display:block}
-  .work.atHome .projectButtons,.homeRouteList{display:grid;gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--paper)}
+  .work.atHome .projectButtons{display:grid;gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--paper)}
   .work.atHome .projectButtons{margin:0 0 16px}
-  .work.atHome .projectButtons .btn,.homeRouteList .btn{width:100%;max-width:none;min-height:44px;justify-content:flex-start;text-align:left;border:0;border-radius:0;background:var(--paper);color:var(--ink);padding:0 16px}
+  .work.atHome .projectButtons .btn{width:100%;max-width:none;min-height:44px;justify-content:flex-start;text-align:left;border:0;border-radius:0;background:var(--paper);color:var(--ink);padding:0 16px}
   .work.atHome .projectButtons .btn + .btn{border-top:1px solid var(--line)}
-  .homeRouteList li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;border-top:1px solid var(--line)}
-  .homeRouteList li:first-child{border-top:0}
-  .homeRouteList li > .btn{grid-column:1;grid-row:1}
-  .homeRouteList li > span.small{grid-column:2;grid-row:1;max-width:11em;padding-right:16px;text-align:right;pointer-events:none}
-  .homeRouteList li > .loopMark{display:none}
-  .homeRouteList li.here .btn{font-weight:700;box-shadow:inset 4px 0 0 var(--dblue)}
 }
 /* Design round 25, phone: each reshaped row is its student, groups and question on one line, the answer under it */
 @media (max-width:600px){
@@ -1338,3 +1330,48 @@ html{-webkit-tap-highlight-color:transparent}
   .work.atHome .workInfo{display:none}
   .work.atHome #tabBody{border-top:0;padding-top:0}
 }
+
+/* Design round 27: your steps as one line (ui/routeLine.js), in the Method
+   panel, on the method page, for "I'll choose the tools myself" and on the
+   overview. A stop is a numbered circle on a dark blue line; a tool inside
+   a step hangs under it as a light blue chip; tools not in your steps wait
+   in a grey tray below (dashed lines stay for computer suggestions). */
+.routeLine{list-style:none;margin:8px 0;padding:0}
+.routeLine > .stop{position:relative;padding:0 0 10px 38px}
+.routeLine > .stop::before{content:attr(data-n);position:absolute;left:0;top:5px;width:28px;height:28px;border-radius:50%;border:2px solid var(--dblue);background:var(--paper);color:var(--ink);font:700 13px/24px "Figtree",system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums;z-index:1}
+.routeLine > .stop::after{content:"";position:absolute;left:13px;top:30px;bottom:-6px;width:3px;border-radius:2px;background:var(--dblue)}
+.routeLine > .stop:last-child::after{display:none}
+.routeLine > .stop.here::before{background:var(--dblue);color:var(--paper)}
+.stopHead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:38px}
+.stopName{font-weight:600}
+.stopHead .small{color:var(--soft)}
+.stopBar{flex-basis:100%;display:block;height:5px;max-width:200px;border-radius:3px;background:var(--line);overflow:hidden}
+.stopBar i{display:block;height:100%;background:var(--lblue)}
+.stopBar.coded i{background:var(--yellow)}
+.lineChips{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.lineChip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--lblue);background:#e7f4f7;color:var(--ink);font:600 var(--t-sub)/1.2 "Figtree",system-ui,sans-serif}
+button.lineChip,button.stopName{cursor:pointer}
+button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border:1px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);font:600 var(--t-body)/1.2 "Figtree",system-ui,sans-serif;text-align:left}
+.move .x{font-weight:400;color:var(--soft);font-size:1.15em;line-height:1}
+.lineChip.add{border:1px solid var(--pencil);background:var(--paper);font-weight:400}
+.lineChip.add span{font-weight:700}
+:is(button.lineChip,button.stopName):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.landed{outline:3px solid var(--yellow);outline-offset:2px}
+.routeTray{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:10px 12px;margin:4px 0 12px}
+.routeTray h3{margin:0 0 6px;font-size:var(--t-sub);font-weight:600;color:var(--soft)}
+.leftOutTools{margin-top:8px}
+.leftOutTools summary{cursor:pointer;font-size:var(--t-sub);color:var(--soft);min-height:32px}
+.leftOutList{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
+.leftOutList p{margin:0 0 2px}
+.lineBefore{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 0 38px}
+.lineBefore .lineChips{margin:0}
+/* On the method page the line runs across and wraps, so it stays short. */
+.routeLine.across{display:flex;flex-wrap:wrap;gap:6px 0}
+.routeLine.across > .stop{padding:0 18px 0 34px}
+.routeLine.across > .stop::before{width:24px;height:24px;top:7px;font-size:12px;line-height:20px}
+.routeLine.across > .stop::after{left:auto;right:3px;top:18px;bottom:auto;width:12px;height:3px}
+.routeLine.across .lineChips{margin:0 0 4px}
+.routeLine.across .lineChip{min-height:26px;font-size:var(--t-foot)}
+.mthStepsLine h3{margin:0}
+@media (pointer:coarse){button.lineChip,button.stopName{min-height:44px}}
+.projectHistory .lineChips{display:flex;max-height:none;overflow:visible}
