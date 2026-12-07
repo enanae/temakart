@@ -1562,6 +1562,17 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .sideHead.inPanel{flex-direction:column;align-items:flex-start;gap:8px}
 .read2.listMode .answer{border:0;padding:0} /* the open answer has its own frame; no card around the list */
 .sidePanel > .btn{justify-self:start}
+/* Design round 39: the theoretical sampling form, one field under the other */
+.sampleForm{display:grid;gap:8px;justify-items:start;margin-top:12px}
+.sampleForm h3{margin:0}
+.sampleForm textarea,.sampleForm select{width:100%;max-width:560px}
+.sampleForm p{margin:0}
+/* Design round 39: the student's whole account in the side panel, one answer per row, the one being coded marked */
+.studentAnswers{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.studentAnswer{display:grid;gap:4px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.45 "Figtree",system-ui,sans-serif;cursor:pointer}
+button.studentAnswer:hover{border-color:var(--ink)}
+button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.studentAnswer.here{border-left:3px solid var(--ink);background:var(--panel);cursor:default}
 /* Design round 32 (Ane: keep the workbench in sight, scroll inside it): on a laptop a screen marked
    .bench fits the window; toolbars stay, each .pane scrolls inside itself (ui/bench.js sets the height). */
 @media (min-width:1024px) and (min-height:560px){

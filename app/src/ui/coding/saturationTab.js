@@ -11,6 +11,7 @@ import { newCodesCurve, categoryRows, CHANGE, STEP_SIZES, DEFAULT_STEP } from '.
 import { WAYS, WAY_NAMES } from '../../core/readingWays.js';
 import { groupWords } from '../../core/methods.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
+import { SAMPLE_SIZE } from '../../core/theoreticalSampling.js';
 
 // The chart is drawn at the width of its box, so its text stays readable
 // on a phone.
@@ -134,7 +135,7 @@ function judgeCells(ws, row) {
   const judged = ws.project.saturated[row.id];
   const judge = judged
     ? `<b>Saturated</b> <span class="small">(${day(judged.at)})</span> <button class="btn small" data-unjudge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Not yet</button>`
-    : `<button class="btn small decide" data-judge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Mark saturated</button>`;
+    : `<button class="btn small" data-sample="${esc(row.id)}" data-focus="sample-${esc(row.id)}" aria-expanded="${ws.samplingCategory === row.id}" aria-controls="sampleForm">Theoretical sampling</button> <button class="btn small decide" data-judge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Mark saturated</button>`;
   return `<td>${memoCell}</td><td>${judge}</td>`;
 }
 
@@ -153,9 +154,51 @@ function judgeForm(ws) {
   return `<form class="satJudge" id="satJudgeForm">
     <label for="satWhy"><b>Why do you judge “${esc(category.name)}” saturated?</b></label>
     <p class="small">For example: the last answers coded with it added no new properties, and your memos on it stopped changing. The memo is kept with today’s date.</p>
-    <textarea class="field" id="satWhy" data-focus="satWhy" rows="3"></textarea>
+    <textarea class="field" id="satWhy" data-focus="satWhy" rows="3">${esc(ws.satWhyDraft ?? '')}</textarea>
     <div class="nav"><button class="btn small decide" type="submit" data-focus="satWhySave">Mark saturated</button><button class="btn small" type="button" id="satWhyCancel">Cancel</button></div>
     <p class="formError" id="satWhyError" role="alert"></p>
+  </form>`;
+}
+
+// Design round 39: theoretical sampling for a category not yet saturated.
+// The file is fixed, so this chooses which answers to read next: the
+// closest to the category's coded answers, from every group or one
+// (Glaser and Strauss 1967: minimise or maximise differences between
+// groups). A memo says what the category still lacks (Charmaz 2014).
+function groupOptions(ws, category) {
+  if (!ws.hidden.length) return '';
+  const codes = new Set(ws.project.categories.allCodes(category).map((c) => c.toLocaleLowerCase()));
+  const has = new Set(ws.answers.filter((a) => ws.project.codes.codesOf(a.id).some((c) => codes.has(c.toLocaleLowerCase()))).map((a) => a.personId));
+  const students = ws.students();
+  return ws.hidden.map((by) => {
+    const values = [...new Set(students.map((s) => s.groups[by] ?? ''))].filter(Boolean);
+    const options = values.map((value) => {
+      const inIt = students.filter((s) => s.groups[by] === value);
+      const n = inIt.filter((s) => has.has(s.id)).length;
+      return `<option value="${esc(JSON.stringify({ by, value }))}">${esc(value)} · ${n} of ${plural(inIt.length, 'student')} have it</option>`;
+    }).join('');
+    return `<optgroup label="${esc(by)}">${options}</optgroup>`;
+  }).join('');
+}
+
+function sampleForm(ws) {
+  const category = ws.project.categories.byId(ws.samplingCategory);
+  if (!category) return '';
+  const groups = groupOptions(ws, category);
+  const where = groups ? `<label class="small" for="sampleWhere">Read answers from</label>
+    <select class="field" id="sampleWhere" data-focus="sampleWhere"><option value="">all groups</option>${groups}</select>` : '';
+  // What was typed and chosen survives a redraw (the similar answers can finish while the form is open).
+  const ready = ws.hasMeaning ? '' : ' disabled';
+  return `<form class="satJudge sampleForm" id="sampleForm" aria-labelledby="sampleTitle">
+    <h3 id="sampleTitle">Theoretical sampling for “${esc(category.name)}”</h3>
+    <p class="small">Your file is fixed: you cannot ask new questions or new students. Here, theoretical sampling means choosing which answers to read next for this category (Corbin and Strauss 2015).</p>
+    <p data-help="Theoretical sampling">Theoretical sampling looks for data that fills out a category, not for a representative sample (Glaser and Strauss 1967; Charmaz 2014). The app finds the ${SAMPLE_SIZE} answers you have not read that are closest to the answers coded with the category, with the same search as “Find answers close to this code”. Reading one group where few students have it shows how far the category varies; reading all groups fills it out. The coding step then reads them closest first, from the Read list.</p>
+    <label for="sampleMemo"><b>What do you still want to learn about it?</b> <span class="small">(a memo, optional)</span></label>
+    <textarea class="field" id="sampleMemo" data-focus="sampleMemo" rows="2">${esc(ws.sampleDraft?.memo ?? '')}</textarea>
+    ${where}
+    <div class="nav"><button class="btn small decide" type="submit" data-focus="sampleGo"${ready}>Read these answers</button><button class="btn small" type="button" id="sampleCancel">Cancel</button></div>
+    ${ws.hasMeaning ? '' : '<p class="small">Ready once the similar answers are found.</p>'}
+    <p class="formError" id="sampleError" role="alert"></p>
   </form>`;
 }
 
@@ -184,8 +227,8 @@ function rowsSection(ws, answers) {
   const open = rows.find((r) => rowKey(r) === ws.saturationRow) ?? null;
   const judged = rows.filter((r) => r.id && ws.project.saturated[r.id]).length;
   const heading = gt
-    ? `<h2 id="satRowsTitle">Theoretical saturation: your ${esc(called)}</h2>
-      <p data-help="Theoretical saturation">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows when each last changed and how many memos you wrote on it, and marking one saturated asks you to write why.</p>
+    ? `<h2 id="satRowsTitle">Theoretical sampling and saturation: your ${esc(called)}</h2>
+      <p data-help="Theoretical saturation">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows when each last changed and how many memos you wrote on it, and marking one saturated asks you to write why. For a category not yet saturated, Theoretical sampling chooses which answers to read next for it.</p>
       <p class="small">${judged} of ${plural(rows.filter((r) => r.id).length, groupWords(ws.project.method).one, groupWords(ws.project.method).many)} judged saturated.</p>`
     : `<h3 id="satRowsTitle">${esc(title)}: when each last changed</h3>
       <p class="small">For theoretical saturation: whether your ${esc(called)} still gain codes or change meaning.</p>`;
@@ -196,7 +239,7 @@ function rowsSection(ws, answers) {
       <caption class="srOnly">${esc(title)}, with the answer at which each last changed, counted in the order the answers were first coded</caption>
       <tr><th scope="col">${esc(title)}</th><th scope="col">Codes</th><th scope="col">Last new code, at answer</th><th scope="col">Last codebook change, at answer</th><th scope="col">Answers coded since</th>${gt ? '<th scope="col">Memos</th><th scope="col">Your judgement</th>' : ''}</tr>
       ${rows.map((row) => rowHtml(ws, row, answers, row === open, gt)).join('')}</table></div>
-    ${gt ? judgeForm(ws) : ''}
+    ${gt ? judgeForm(ws) + sampleForm(ws) : ''}
     ${changesList(ws, open, answers)}</section>`;
 }
 
@@ -236,7 +279,7 @@ function wireBars(body, ws, step, count) {
 function wireJudging(body, ws) {
   const { project } = ws;
   const book = project.categories;
-  for (const button of $$('[data-judge]', body)) button.onclick = () => { ws.saturationJudge = button.dataset.judge; ws.focusNext('satWhy'); ws.render(); };
+  for (const button of $$('[data-judge]', body)) button.onclick = () => { ws.saturationJudge = button.dataset.judge; ws.samplingCategory = null; ws.satWhyDraft = null; ws.focusNext('satWhy'); ws.render(); };
   for (const button of $$('[data-unjudge]', body)) button.onclick = () => {
     const category = book.byId(button.dataset.unjudge);
     project.unmarkSaturated(category);
@@ -244,6 +287,30 @@ function wireJudging(body, ws) {
     ws.changed();
     ws.say(`“${category.name}” is no longer judged saturated.`);
   };
+  for (const button of $$('[data-sample]', body)) button.onclick = () => {
+    const id = button.dataset.sample;
+    ws.samplingCategory = ws.samplingCategory === id ? null : id;
+    ws.sampleDraft = null;
+    ws.saturationJudge = null;
+    ws.focusNext(ws.samplingCategory ? 'sampleMemo' : `sample-${id}`);
+    ws.render();
+  };
+  $('#satWhy', body)?.addEventListener('input', (event) => { ws.satWhyDraft = event.target.value; });
+  const draft = () => ({ memo: $('#sampleMemo', body)?.value ?? '', where: $('#sampleWhere', body)?.value ?? '' });
+  $('#sampleMemo', body)?.addEventListener('input', () => { ws.sampleDraft = draft(); });
+  $('#sampleWhere', body)?.addEventListener('change', () => { ws.sampleDraft = draft(); });
+  if ($('#sampleWhere', body) && ws.sampleDraft?.where) $('#sampleWhere', body).value = ws.sampleDraft.where;
+  $('#sampleCancel', body)?.addEventListener('click', () => { const id = ws.samplingCategory; ws.samplingCategory = null; ws.sampleDraft = null; ws.focusNext(`sample-${id}`); ws.render(); });
+  $('#sampleForm', body)?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const category = book.byId(ws.samplingCategory);
+    const where = $('#sampleWhere', body)?.value;
+    const group = where ? JSON.parse(where) : null;
+    const n = ws.sampleFor(category, { group, memo: $('#sampleMemo', body).value });
+    if (n) ws.sampleDraft = null;
+    if (!n) { $('#sampleError', body).textContent = 'No answers left to read for it there: every answer in that group has been read or coded with it.'; return; }
+    ws.samplingCategory = null;
+  });
   $('#satWhyCancel', body)?.addEventListener('click', () => { const id = ws.saturationJudge; ws.saturationJudge = null; ws.focusNext(`judge-${id}`); ws.render(); });
   $('#satJudgeForm', body)?.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -251,6 +318,7 @@ function wireJudging(body, ws) {
     if (!why.trim()) { $('#satWhyError', body).textContent = 'Write why first: the judgement is yours, and the memo is your evidence.'; $('#satWhy', body).focus(); return; }
     const category = book.byId(ws.saturationJudge);
     project.markSaturated(category, why);
+    ws.satWhyDraft = null;
     ws.saturationJudge = null;
     ws.focusNext(`judge-${category.id}`);
     ws.changed();

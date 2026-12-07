@@ -22,7 +22,7 @@ test('constructivist grounded theory needs no core category and no coding family
 
 test('saturation steps say the curve shows code saturation only', () => {
   for (const kind of ['constructivist', 'straussian', 'classic']) {
-    assert.match(purposeOf('gt', kind, 'Theoretical saturation'), /shows code saturation only/, kind);
+    assert.match(purposeOf('gt', kind, 'Theoretical sampling and saturation'), /shows code saturation only/, kind);
   }
 });
 
@@ -48,7 +48,7 @@ test('Straussian: categories before axial coding, then selective coding; a proje
   const { moveSavedStep } = await import('../src/core/stepMigration.js');
   const { presetFor } = await import('../src/core/methods.js');
   assert.deepEqual(routeOf(withMethod('gt', 'straussian')).filter((s) => s.number).map((s) => s.label),
-    ['De-identify', 'Open coding', 'Categories', 'Axial coding', 'Selective coding', 'Theoretical saturation', 'Report']);
+    ['De-identify', 'Open coding', 'Categories', 'Axial coding', 'Selective coding', 'Theoretical sampling and saturation', 'Report']);
   const preset = presetFor('gt', 'straussian');
   for (const tool of ['relate', 'categories', 'newCodesCurve']) {
     const project = { method: { id: 'gt', kind: 'straussian', called: preset.called, tools: {} }, help: preset.help };

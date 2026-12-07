@@ -141,16 +141,16 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.SENTENCE, called: 'categories', profile: 'gt',
     kinds: [
       { id: 'constructivist', name: 'Constructivist (Charmaz)', does: 'Initial codes, then focused codes, memos throughout', cite: 'Constructivist, Charmaz 2014', note: 'Initial coding (often line by line), then focused coding, then theoretical coding, with memos throughout (Charmaz 2014).',
-        steps: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']],
+        steps: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Theoretical coding', 'relate'], ['Theoretical sampling and saturation', 'newCodesCurve'], ['Report', 'report']],
         stepsBefore11: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Constant comparison', 'similar'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'straussian', name: 'Straussian', does: 'Relate categories to each other, then around a core category', cite: 'Straussian, Strauss and Corbin 1990', note: 'Open coding, axial coding (relating categories), then selective coding around a core category (Strauss and Corbin 1990).',
         // Design round 36: categories come out of open coding before axial
         // coding relates them, and selective coding has its own step
         // (Strauss and Corbin 1990); routes version 12.
-        steps: [['Open coding', 'readCode'], ['Categories', 'categories'], ['Axial coding', 'relate'], ['Selective coding', 'selectiveCoding'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']],
+        steps: [['Open coding', 'readCode'], ['Categories', 'categories'], ['Axial coding', 'relate'], ['Selective coding', 'selectiveCoding'], ['Theoretical sampling and saturation', 'newCodesCurve'], ['Report', 'report']],
         stepsBefore11: [['Open coding', 'readCode'], ['Axial coding', 'relate'], ['Categories', 'categories'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'classic', name: 'Classic (Glaser)', does: 'Let the theory emerge: selective, then theoretical coding', cite: 'Classic, Glaser 1978', note: 'Open coding, then selective and theoretical coding; the theory should emerge, not be forced (Glaser 1978).',
-        steps: [['Open coding', 'readCode'], ['Selective coding', 'selectiveCoding'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
+        steps: [['Open coding', 'readCode'], ['Selective coding', 'selectiveCoding'], ['Theoretical coding', 'relate'], ['Theoretical sampling and saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'computational', name: 'Computational (Nelson)', does: 'The computer finds patterns; you check them by reading', cite: 'Computational, Nelson 2020', profile: 'gtComputational', note: 'The computer finds patterns with clustering or topic models; you refine them by close reading, then confirm them against the answers (Nelson 2020).',
         // Design round 29: Nelson's confirmation tests the refined codes
         // across all the answers, so Pattern confirmation opens Negative

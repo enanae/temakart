@@ -815,7 +815,6 @@ Themes with quotes	baseline 2026-12-06
 Themes with quotes, beside the memos by date	baseline 2026-12-06
 Theoretical coding	baseline 2026-12-06
 Theoretical saturation	baseline 2026-12-06
-Theoretical saturation: your …	baseline 2026-12-06
 Theoretical sorting: moved a memo to place …	baseline 2026-12-06
 Theories you bring	baseline 2026-12-06
 Theory (and author, if you like)	baseline 2026-12-06
@@ -1069,3 +1068,12 @@ Exports	plain: design round 35 (heading in the Draft and exports sheet)
 … Details	plain: a category card's student count and its folded details (Ane, 7 Dec: many categories readable at once)
 Code suggestions	plain: design round 36 (the step suggests answers for codes; themes do not exist yet there)
 Ready once the similar answers are found	guide
+Theoretical sampling and saturation	field: Glaser and Strauss 1967; Charmaz 2014 (theoretical sampling until theoretical saturation)
+Theoretical sampling and saturation: your …	field: Glaser and Strauss 1967; Charmaz 2014
+Theoretical sampling	field: Glaser and Strauss 1967; Charmaz 2014; Corbin and Strauss 2015
+… · … of … have it	plain: design round 39, students per group who have the category
+Read answers from	plain: design round 39, where theoretical sampling looks (Glaser and Strauss 1967 comparison groups)
+all groups	plain: every faculty and year
+Read these answers	plain: design round 39, opens the coding step on the sample
+Theoretical sampling for “…”	field: Charmaz 2014 (theoretical sampling for a category)
+What do you still want to learn about it? (a memo, optional)	field: Charmaz 2014 (memo on what a category lacks guides theoretical sampling)

@@ -1,6 +1,7 @@
 // Everything a person decides in one project, beyond themes: when the
 // computer helps, what they expected to find, their codes, and the history
 // of decisions. Saved with the themes, in this browser only.
+import { SAMPLE, sampleOf, sampleWhere } from './theoreticalSampling.js';
 import { ProjectHistory } from './history.js';
 import { CodeBook } from './codes.js';
 import { CategoryBook } from './categories.js';
@@ -52,14 +53,20 @@ function noteCodes(entries, answerIds, codes) {
 // theory no longer has a Codebook step (focused coding, round 1 design).
 export const ROUTES_VERSION = 12;
 
+// Step names kept in visitedSteps and workedSteps; a renamed step keeps
+// its mark (design round 39: the grounded theory saturation step also
+// holds theoretical sampling).
+const RENAMED_STEPS = Object.freeze({ 'Theoretical saturation': 'Theoretical sampling and saturation' });
+const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
+
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
     this.step = step; // the route step last open, or null
-    this.visitedSteps = new Set(visitedSteps); // names of the steps opened (design round 29)
-    this.workedSteps = new Set(workedSteps); // names of the steps where work was saved (design round 33: marks show work, not visits)
+    this.visitedSteps = new Set(visitedSteps.map(renamedStep)); // names of the steps opened (design round 29)
+    this.workedSteps = new Set(workedSteps.map(renamedStep)); // names of the steps where work was saved (design round 33: marks show work, not visits)
     this.workStep = Number.isInteger(workStep) ? workStep : null; // the step of the last real work: where Continue goes (design round 29, part 4)
     this.rounds = rounds; // epic H12: [{ n, at, note, saved }] for each round finished
     this.deid = Deidentification.fromJSON(deid); // epic B: decisions on words that may identify a student
@@ -78,7 +85,8 @@ export class Project {
     this.expectation = expectation; // { text, at } or null
     this.familiarisation = Familiarisation.fromJSON(familiarisation); // whole interviews read before coding
     this.codingQuestion = codingQuestion; // design round 9: code one question at a time, or null for all
-    this.codingPattern = codingPattern; // design round 31: read one named pattern (its id), the unnamed clusters ('unnamed'), or null
+    this.codingPattern = codingPattern; // design round 31: read one named pattern (its id), the unnamed clusters ('unnamed'), the theoretical sample ('sample'), or null
+    this.codingSample = sampleOf(codingSample); // design round 39: the last theoretical sample, { categoryId, name, group, ids, at }
     // Theoretical saturation (design round 5): categories the person judged
     // saturated, { [categoryId]: { at, memo } }, the memo saying why.
     this.saturated = { ...saturated };
@@ -506,6 +514,17 @@ export class Project {
     this.history.add(`Judged the category “${category.name}” saturated: “${memo.text}”`, METHOD);
   }
 
+  // Theoretical sampling (design round 39): the next answers to read for a
+  // category, with a memo on what it still lacks when the person wrote one.
+  sampleFor(category, { group = null, ids, memo = '' }) {
+    if (memo.trim()) this.writeMemo({ kind: 'category', ref: category.id }, memo, `the category “${category.name}”`);
+    this.codingSample = { categoryId: category.id, name: category.name, group, ids: [...ids], at: Date.now() };
+    this.codingPattern = SAMPLE;
+    this.codingQuestion = null;
+    const where = sampleWhere(group);
+    this.history.add(`Theoretical sampling for the category “${category.name}”: the ${ids.length} closest answers not yet read, from ${where}`, METHOD);
+  }
+
   unmarkSaturated(category) {
     if (!this.saturated[category.id]) return;
     delete this.saturated[category.id];
@@ -920,6 +939,7 @@ export class Project {
       readingWays: this.readingWays.toJSON(),
       codingQuestion: this.codingQuestion,
       codingPattern: this.codingPattern,
+      codingSample: this.codingSample,
     };
   }
 }

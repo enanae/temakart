@@ -23,6 +23,7 @@ export function stepStatus(ws, step) {
     const scope = ws.patternScope?.();
     if (scope) {
       const read = scope.ids.filter((id) => ws.project.readAnswers.has(id)).length;
+      if (scope.sample) return `${num(read)} of ${num(scope.ids.length)} read in theoretical sampling for “${scope.sample.name}”`;
       return `${num(read)} read in ${scope.pattern ? `“${scope.pattern.name}”` : 'unnamed clusters'}`;
     }
   }
