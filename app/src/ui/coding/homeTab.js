@@ -12,11 +12,11 @@ import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { titleWithHelpHtml, fillHelp } from '../help.js';
 import { memoBlockHtml, memoWhen } from '../memoBlock.js';
-import { lastSession, dataGrid, gridBand, codebookCounts, medianInterviewWords } from '../../core/overview.js';
+import { lastSession, dataGrid, gridBand, medianInterviewWords } from '../../core/overview.js';
 import { MODES } from '../../core/familiarisation.js';
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
-import { groupWords } from '../../core/methods.js';
 import { routeLineHtml } from '../routeLine.js';
+import { stepStatus, stepShare } from '../stepStatus.js';
 
 const MEMOS_SHOWN = 1;
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
@@ -24,40 +24,6 @@ const num = (n) => n.toLocaleString('en-GB');
 
 function questionLabels(ws, questions) {
   return questions.map((q, i) => ({ short: `Q${i + 1}`, name: ws.corpus.questionName(q) || String(q) }));
-}
-
-// How far a step is, from counts the project already keeps; nothing for
-// a step whose progress has no count.
-function stepStatus(ws, step) {
-  const coded = ws.project.codes.byAnswer.size;
-  const total = ws.answers.length;
-  if (step.tool === 'deidentify') return ws.wordsLeft ? `${plural(ws.wordsLeft, 'word')} to check` : 'all words checked';
-  if (step.tool === 'familiarisation') return `${num(ws.project.readAnswers.size)} of ${num(total)} answers read`;
-  if (['readCode', 'preliminaryCoding'].includes(step.tool)) {
-    // Design round 17: no codebook box, so a route without a Codebook step
-    // gives the number of codes here.
-    const codes = ws.keepsCodebook() ? 0 : codebookCounts(ws.project).codes;
-    return `${num(coded)} of ${num(total)} answers coded${codes ? `, ${plural(codes, 'code')}` : ''}`;
-  }
-  if (step.tool === 'codeCards') {
-    const c = codebookCounts(ws.project);
-    return c.codes ? `${plural(c.codes, 'code')}, ${num(c.undefinedCodes)} without a definition` : '';
-  }
-  if (step.tool === 'categories') {
-    const n = ws.project.categories.categories.length;
-    const g = groupWords(ws.project.method);
-    return n ? plural(n, g.one, g.many) : '';
-  }
-  return '';
-}
-
-// A thin bar under a step whose progress is a share of the answers.
-function stepShare(ws, step) {
-  const total = ws.answers.length;
-  if (!total) return null;
-  if (step.tool === 'familiarisation') return { share: share(ws.project.readAnswers.size, total), kind: 'read' };
-  if (['readCode', 'preliminaryCoding'].includes(step.tool)) return { share: share(ws.project.codes.byAnswer.size, total), kind: 'coded' };
-  return null;
 }
 
 // Design round 27: the steps are the route line, as in the Method panel

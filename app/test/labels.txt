@@ -654,7 +654,6 @@ Phenomenography	baseline 2026-12-06
 Places and institutions	baseline 2026-12-06
 Predicts: …	baseline 2026-12-06
 Preliminary coding	baseline 2026-12-06
-Preview of the answers	baseline 2026-12-06
 Previous K	baseline 2026-12-06
 Project	baseline 2026-12-06
 Project for NVivo, ATLAS.ti or MAXQDA (REFI-QDA)	baseline 2026-12-06
@@ -684,7 +683,6 @@ Read every answer to one question	baseline 2026-12-06
 Read one whole interview	baseline 2026-12-06
 Read the answers	baseline 2026-12-06
 Read these	baseline 2026-12-06
-Read ….…	baseline 2026-12-06
 Recheck …	baseline 2026-12-06
 Rechecked “…” for …: still fits	baseline 2026-12-06
 Referential aspect: what it is seen as …	baseline 2026-12-06
@@ -762,7 +760,6 @@ Show all …	baseline 2026-12-06
 Show all … codes	baseline 2026-12-06
 Show as a map	baseline 2026-12-06
 Show as a table	baseline 2026-12-06
-Show beside each answer Background columns, also for comparing groups	plain: the same words, shortened (design round 23)
 Show every use	baseline 2026-12-06
 Show similar answers	plain: design round 25, the one button while coding blind ("similar answers" as in the guide)
 Show from now on	baseline 2026-12-06
@@ -1054,3 +1051,6 @@ Not in your steps	plain: the tray of tools the route does not use (design round 
 Steps of this method	plain: screen reader name for the method page's route line
 Take … out of your steps	plain: says what the press does (design round 27, route line)
 Your data by question and students	plain: screen reader name for the overview's strips (design round 27)
+Shown with each answer (attribute)	software: NVivo and ATLAS.ti call background variables attributes; plain words first (guide rule 3)
+Not used	plain: a column the app does not read
+Shown with each answer (attribute) Background columns, also for comparing groups	software: NVivo attributes; same words as the sheet key

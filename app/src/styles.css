@@ -1374,3 +1374,14 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
 .mthStepsLine h3{margin:0}
 @media (pointer:coarse){button.lineChip,button.stopName{min-height:44px}}
 .projectHistory .lineChips{display:flex;max-height:none;overflow:visible}
+
+/* Design round 27 (3A): Check the columns shows the sheet coloured by role,
+   in the table check's colours: question yellow, attribute light blue. */
+.colSheet{min-width:0}
+.xl .cAnswer{max-width:340px;font-weight:600}
+.xl .cPerson,.sheetKey .cPerson{background:color-mix(in srgb,var(--green) 25%,white)}
+.xl .cUnused{color:var(--pencil);max-width:64px}
+.sheetKey .cUnused{background:var(--panel)}
+.xl.colSheet th{font-weight:700}
+.xl.colSheet td{cursor:default}
+.xl.colSheet td:hover{outline:0}

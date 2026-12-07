@@ -7,7 +7,9 @@ import { plural } from './plural.js';
 import { rememberChoiceHtml, wireRememberChoice } from './rememberChoice.js';
 import { titleWithHelpHtml, fillHelp } from './help.js';
 
-const PREVIEW_ROWS = 3;
+const PREVIEW_ROWS = 4;
+const CELL_CHARS = 70;
+const clip = (text) => (text.length > CELL_CHARS ? `${text.slice(0, CELL_CHARS)}…` : text);
 // Shown beside each answer unless the person changes it: the group people
 // most often compare. Personal details such as gender and age stay off.
 const SHOWN_BY_DEFAULT = /fakultet|faculty|department|institutt|studieprogram|programme/i;
@@ -46,22 +48,35 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     $('#barCount', container).innerHTML = `<b>${count}</b>`;
     $('#leftOut', container).textContent = leftOut ? `${plural(leftOut, 'row')} without an answer left out.` : '';
     if (container.dataset.background !== background.join('\n')) renderBackground(background);
-    $('#preview', container).innerHTML = answers.slice(0, PREVIEW_ROWS).map((a) => `<p>${esc(a.text.length > 220 ? `${a.text.slice(0, 220)}…` : a.text)}
-      <small>${[esc(a.personId), a.question ? `Question ${esc(a.question)}` : '', ...shown.map((c) => esc(a.background[c]))].filter(Boolean).join(' · ')}</small></p>`).join('');
+    $('#preview', container).innerHTML = sheetHtml(shown);
     $('#go', container).disabled = answers.length < 2;
-    $('#guessed', container).innerHTML = guessedHtml(shown);
     remember.check(answers);
   }
 
-  // What the app read, as one sentence: the columns it uses and the ones
-  // shown beside each answer.
-  function guessedHtml(shownNow) {
-    const parts = [`the answers from <b>${esc(mapping.text)}</b>`];
-    if (mapping.person) parts.push(`who answered from <b>${esc(mapping.person)}</b>`);
-    if (mapping.question) parts.push(`the question from <b>${esc(mapping.question)}</b>`);
-    const last = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0];
-    const beside = shownNow.length ? ` Shown beside each answer: <b>${shownNow.map(esc).join(', ')}</b>.` : '';
-    return `Read ${last}${sheets.length > 1 ? `, on the sheet <b>${esc(sheet.name)}</b>` : ''}.${beside}`;
+  // Design round 27 (3A): what the app read, shown on the person's own
+  // sheet: each column coloured by what it is used for, with a key in the
+  // column names, as the table check does for survey tables. It replaced a
+  // sentence naming four columns and answer cards that showed none of them.
+  const roleOf = (column, shownNow) => {
+    if (column === mapping.text) return ['cAnswer', 'Answer'];
+    if (column === mapping.person) return ['cPerson', 'Person'];
+    if (column === mapping.question) return ['cQuestion', 'Question'];
+    if (shownNow.includes(column)) return ['cGroup', 'Shown with each answer (attribute)'];
+    return ['cUnused', 'Not used'];
+  };
+  function sheetHtml(shownNow) {
+    const keyed = new Map();
+    for (const column of sheet.columns) {
+      const [cls, role] = roleOf(column, shownNow);
+      if (!keyed.has(role)) keyed.set(role, { cls, names: [] });
+      keyed.get(role).names.push(column);
+    }
+    const ORDER = ['Answer', 'Person', 'Question', 'Shown with each answer (attribute)', 'Not used'];
+    const key = [...keyed].sort(([a], [b]) => ORDER.indexOf(a) - ORDER.indexOf(b)).map(([role, { cls, names }]) => `<li><i class="${cls}"></i>${esc(role)}${cls === 'cUnused' ? '' : `: <b>${names.map(esc).join(', ')}</b>`}</li>`).join('');
+    const head = sheet.columns.map((c) => `<th scope="col" class="${roleOf(c, shownNow)[0]}">${esc(c)}</th>`).join('');
+    const rows = sheet.rows.slice(0, PREVIEW_ROWS).map((row) => `<tr>${sheet.columns.map((c) => `<td class="${roleOf(c, shownNow)[0]}">${esc(clip(String(row[c] ?? '').trim()))}</td>`).join('')}</tr>`).join('');
+    return `<ul class="sheetKey small">${key}</ul>
+      <div class="gridWrap"><table class="xl colSheet"><caption class="srOnly">The first rows of ${esc(sheet.name)}, each column marked with what it is used for</caption><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
   // The tick boxes are only re-drawn when the list of columns changes, so
@@ -89,7 +104,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     delete container.dataset.background;
     container.innerHTML = `<section class="columns">
       ${titleWithHelpHtml('<h1>Check the columns</h1>')}
-      <p class="lede">From <b>${esc(fileName)}</b>. <span id="guessed"></span></p>
+      <p class="lede">From <b>${esc(fileName)}</b>${sheets.length > 1 ? `, sheet <b>${esc(sheet.name)}</b>` : ''}.</p>
       <p><button class="btn" id="changeColumns" aria-expanded="${changing}" aria-controls="columnPicks">${changing ? 'Done' : 'Change columns'}</button></p>
       <div class="columnsGrid${changing ? '' : ' guessesKept'}">
         <div class="box" id="columnPicks"${changing ? '' : ' hidden'}>
@@ -101,14 +116,14 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
           ${field('person', 'Person', 'Who answered, so similar answers come from other people', true)}
           ${field('question', 'Question', 'Lets you look at answers to other questions', true)}
           <fieldset class="pick shownColumns">
-            <legend><b>Show beside each answer</b><span class="small">Background columns, also for comparing groups</span></legend>
+            <legend><b>Shown with each answer (attribute)</b><span class="small">Background columns, also for comparing groups</span></legend>
             <div class="checks" id="background"></div>
           </fieldset>
         </div>
         <div class="box">
           <h2 id="count"></h2>
           <p class="small" id="leftOut"></p>
-          <div class="list" id="preview" tabindex="0" role="region" aria-label="Preview of the answers"></div>
+          <div id="preview" role="region" aria-label="Your sheet"></div>
         </div>
       </div>
       ${rememberChoiceHtml()}
