@@ -140,9 +140,9 @@ function groupHtml(ctx, g, n, open) {
   const random = randomPick(ordered, typical, RANDOM, run.settings.seed + g.k);
   const all = visit.all.has(g.k);
   const list = all
-    ? `<h5>All ${g.indexes.length}, most typical first</h5><ol class="famAnswers">${ordered.map((i) => answerHtml(what, i)).join('')}</ol>`
-    : `<h5>Most typical</h5><ol class="famAnswers">${typical.map((i) => answerHtml(what, i)).join('')}</ol>
-       ${random.length ? `<h5>Random</h5><ol class="famAnswers">${random.map((i) => answerHtml(what, i)).join('')}</ol>` : ''}`;
+    ? `<div class="ctAnswers"><h5>All ${g.indexes.length}, most typical first</h5><ol class="famAnswers">${ordered.map((i) => answerHtml(what, i)).join('')}</ol></div>`
+    : `<div class="ctAnswers"><h5>Most typical</h5><ol class="famAnswers">${typical.map((i) => answerHtml(what, i)).join('')}</ol>
+       ${random.length ? `<h5>Random</h5><ol class="famAnswers">${random.map((i) => answerHtml(what, i)).join('')}</ol>` : ''}</div>`;
   const others = ctx.groups.some((x, m) => m !== n && !done.has(x.k));
   // Design round 31: a memo on a pattern with a category is a memo on it.
   const memoAbout = pattern?.categoryId && project.categories.byId(pattern.categoryId) ? { kind: 'category', ref: pattern.categoryId } : { kind: 'project', ref: null };
@@ -192,7 +192,9 @@ export function groupsPartHtml(options) {
     : visit.error ? `<span class="small warn" role="alert">${esc(visit.error)}</span>` : '';
   const kinds = [[GROUP_KINDS.CLUSTER, 'Similar answers (clustering)'], [GROUP_KINDS.TOPIC, 'Shared words (topic model)']];
   // Design round 31: Nelson's word; "groups" means faculty or year elsewhere.
-  return `<fieldset class="ctKinds"><legend>Patterns from</legend><div class="segmented">${kinds.map(([id, label]) => `<label><input type="radio" name="ctKind" value="${id}" data-focus="ctKind-${id}"${id === kind ? ' checked' : ''}> ${esc(label)}</label>`).join('')}</div></fieldset>
+  // Ane, 7 Dec: the main job comes first. Once there are clusters, reading
+  // and naming them is the work; the settings and the rerun fold away above.
+  const settings = `<fieldset class="ctKinds"><legend>Patterns from</legend><div class="segmented">${kinds.map(([id, label]) => `<label><input type="radio" name="ctKind" value="${id}" data-focus="ctKind-${id}"${id === kind ? ' checked' : ''}> ${esc(label)}</label>`).join('')}</div></fieldset>
     <p data-help="Clusters and topic models">${esc(HELP.cluster)}</p>
     <p data-help="Clusters and topic models">${esc(HELP.topic)}</p>
     <p data-help="Clusters and topic models">${esc(HELP.read)}</p>
@@ -201,7 +203,9 @@ export function groupsPartHtml(options) {
     ${sentenceHtml(project, visit, modelNameOf(project), Boolean(visit.modelOpen), options.corpus)}
     ${visit.modelOpen && kind === GROUP_KINDS.CLUSTER ? `<div id="ctModelBox">${modelPartHtml(options)}</div>` : ''}
     <div class="nav"><button class="btn go" id="ctRun" data-focus="ctRun"${ready && !visit.running ? '' : ' disabled'}>${run ? 'Rerun' : `Find ${noun}s`}</button>${ready ? status : '<span class="small">The clusters can be found once the similar answers are ready.</span>'}</div>
-    ${visit.running && visit.sweepLive?.length ? barsHtml(visit.sweepLive, null, noun, true, visit.sweepKs) : ''}
+    ${visit.running && visit.sweepLive?.length ? barsHtml(visit.sweepLive, null, noun, true, visit.sweepKs) : ''}`;
+  const folded = run && !visit.running;
+  return `${folded ? `<details class="ctSettings"${visit.settingsOpen ? ' open' : ''}><summary class="btn small show">Settings and rerun</summary>${settings}</details>` : settings}
     <div id="ctResult"></div>`;
 }
 
@@ -209,6 +213,8 @@ export function wireGroupsPart(part, options) {
   const { project, corpus, fileName, redraw, onChange, medianWords } = options;
   const visit = visitOf(fileName, project, medianWords, options);
   const setting = () => visit.settings[visit.kind];
+  const fold = $('.ctSettings', part);
+  if (fold) fold.ontoggle = () => { visit.settingsOpen = fold.open; };
   for (const r of $$('input[name="ctKind"]', part)) r.onchange = () => { visit.kind = r.value; visit.open = null; redraw(`ctKind-${r.value}`); };
   $('#ctMethod', part).onchange = (event) => { setting().method = event.target.value; redraw('ctMethod'); };
   $('#ctK', part)?.addEventListener('change', (event) => { setting().k = Number(event.target.value); visit.touched[visit.kind] = true; });
@@ -355,8 +361,6 @@ function showRun(part, options, visit, run) {
   if (project.computerTools.patterns.some((p) => p.runAt !== run.at) && carryNames(project, run, what).carried.length) options.onChange();
   const elsewhere = project.computerTools.patterns.filter((p) => p.runAt !== run.at);
   box.innerHTML = `${elsewhere.length ? `<p class="ctElsewhere small">Named in an earlier run, with no matching ${noun} in this one: ${elsewhere.map((p) => `<span class="ctPatternName">“${esc(p.name)}”</span> ${plural(p.answerIds.length, 'answer')}`).join(', ')}. They stay in Pattern refinement, under Read.</p>` : ''}<p class="ctStable">${plural(groups.length, noun)}${run.picked && run.sweep ? `, the most stable number from ${run.sweep[0].k} to ${run.sweep.at(-1).k}` : ''}${outside ? `, ${plural(outside, what.unit)} in no ${noun}` : ''}. ${esc(stableLine(run, noun))}</p>
-    ${visit.running ? '' : barsHtml(hasNumber(run.settings.method) ? run.sweep : null, run.settings.k, noun)}
-    ${earlierHtml(visit, run)}
     <div class="ctGroupsAndMap">
       <div>
         <p class="famProgress"><b>${esc(readLine(run))}</b> · ${read} of ${plural(total, what.unit)}</p>
@@ -364,7 +368,9 @@ function showRun(part, options, visit, run) {
         <div class="famGroups">${groups.map((g, n) => groupHtml(ctx, g, n, n === at)).join('')}</div>
       </div>
       ${run.kind === GROUP_KINDS.CLUSTER ? '<div class="ctMapBeside" id="ctMap" aria-hidden="true"></div>' : ''}
-    </div>`;
+    </div>
+    ${visit.running ? '' : barsHtml(hasNumber(run.settings.method) ? run.sweep : null, run.settings.k, noun)}
+    ${earlierHtml(visit, run)}`;
   for (const b of $$('[data-sweep-k]', box)) b.onclick = () => showNumber(options, visit, Number(b.dataset.sweepK));
   for (const b of $$('[data-ct-group]', box)) b.onclick = () => { visit.open = Number(b.dataset.ctGroup); visit.memo = null; visit.nameError = ''; options.redraw(`ctGroup${visit.open}`); };
   const nameForm = $('.ctName', box);

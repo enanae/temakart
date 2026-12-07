@@ -1616,3 +1616,8 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
 /* Long lists end at the bottom of the window and scroll inside (ui/bench.js fitLists). */
 .boundList{overflow-y:auto;overscroll-behavior:auto;border-bottom:1px solid var(--line)}
 .boardWrap > .cats.boundList{position:static}
+/* Pattern detection: settings fold away once there are clusters (Ane, 7 Dec: main job first). */
+.ctSettings > summary{display:inline-flex;align-items:center;width:max-content;list-style:none;cursor:pointer}
+.ctSettings > summary::-webkit-details-marker{display:none}
+.ctSettings[open] > summary{margin-bottom:12px}
+.ctSettings{margin-bottom:8px}
