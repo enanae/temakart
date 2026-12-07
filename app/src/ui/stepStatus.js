@@ -1,0 +1,43 @@
+// How far each step is, from counts the project already keeps: the
+// overview's route line and the side list of steps both show it (moved out
+// of the overview, design round 27/29).
+import { plural } from './plural.js';
+import { codebookCounts } from '../core/overview.js';
+import { groupWords } from '../core/methods.js';
+
+const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
+const num = (n) => n.toLocaleString('en-GB');
+
+// How far a step is, from counts the project already keeps; nothing for
+// a step whose progress has no count.
+export function stepStatus(ws, step) {
+  const coded = ws.project.codes.byAnswer.size;
+  const total = ws.answers.length;
+  if (step.tool === 'deidentify') return ws.wordsLeft ? `${plural(ws.wordsLeft, 'word')} to check` : 'all words checked';
+  if (step.tool === 'familiarisation') return `${num(ws.project.readAnswers.size)} of ${num(total)} answers read`;
+  if (['readCode', 'preliminaryCoding'].includes(step.tool)) {
+    // Design round 17: no codebook box, so a route without a Codebook step
+    // gives the number of codes here.
+    const codes = ws.keepsCodebook() ? 0 : codebookCounts(ws.project).codes;
+    return `${num(coded)} of ${num(total)} answers coded${codes ? `, ${plural(codes, 'code')}` : ''}`;
+  }
+  if (step.tool === 'codeCards') {
+    const c = codebookCounts(ws.project);
+    return c.codes ? `${plural(c.codes, 'code')}, ${num(c.undefinedCodes)} without a definition` : '';
+  }
+  if (step.tool === 'categories') {
+    const n = ws.project.categories.categories.length;
+    const g = groupWords(ws.project.method);
+    return n ? plural(n, g.one, g.many) : '';
+  }
+  return '';
+}
+
+// A thin bar under a step whose progress is a share of the answers.
+export function stepShare(ws, step) {
+  const total = ws.answers.length;
+  if (!total) return null;
+  if (step.tool === 'familiarisation') return { share: share(ws.project.readAnswers.size, total), kind: 'read' };
+  if (['readCode', 'preliminaryCoding'].includes(step.tool)) return { share: share(ws.project.codes.byAnswer.size, total), kind: 'coded' };
+  return null;
+}

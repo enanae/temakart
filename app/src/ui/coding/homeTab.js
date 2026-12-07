@@ -4,7 +4,7 @@
 // only from what the project already keeps, so it adds no new record:
 // where you were in your steps and your last session from the audit trail
 // (one box, design round 17), the newest memo on the project, the data as
-// a table of students by questions (counts only, never interview text),
+// one row per question with a strip of students (counts only, never interview text),
 // with the step list carrying the codebook's counts. Last,
 // folded, how the computer reads the answers (round 13): the one answer
 // it uses as its example shows only once that section is opened.
@@ -12,11 +12,11 @@ import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { titleWithHelpHtml, fillHelp } from '../help.js';
 import { memoBlockHtml, memoWhen } from '../memoBlock.js';
-import { lastSession, dataGrid, gridBand, codebookCounts, medianInterviewWords } from '../../core/overview.js';
+import { lastSession, dataGrid, gridBand, medianInterviewWords } from '../../core/overview.js';
 import { MODES } from '../../core/familiarisation.js';
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
-import { groupWords } from '../../core/methods.js';
 import { routeLineHtml } from '../routeLine.js';
+import { stepStatus, stepShare } from '../stepStatus.js';
 
 const MEMOS_SHOWN = 1;
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
@@ -24,40 +24,6 @@ const num = (n) => n.toLocaleString('en-GB');
 
 function questionLabels(ws, questions) {
   return questions.map((q, i) => ({ short: `Q${i + 1}`, name: ws.corpus.questionName(q) || String(q) }));
-}
-
-// How far a step is, from counts the project already keeps; nothing for
-// a step whose progress has no count.
-function stepStatus(ws, step) {
-  const coded = ws.project.codes.byAnswer.size;
-  const total = ws.answers.length;
-  if (step.tool === 'deidentify') return ws.wordsLeft ? `${plural(ws.wordsLeft, 'word')} to check` : 'all words checked';
-  if (step.tool === 'familiarisation') return `${num(ws.project.readAnswers.size)} of ${num(total)} answers read`;
-  if (['readCode', 'preliminaryCoding'].includes(step.tool)) {
-    // Design round 17: no codebook box, so a route without a Codebook step
-    // gives the number of codes here.
-    const codes = ws.keepsCodebook() ? 0 : codebookCounts(ws.project).codes;
-    return `${num(coded)} of ${num(total)} answers coded${codes ? `, ${plural(codes, 'code')}` : ''}`;
-  }
-  if (step.tool === 'codeCards') {
-    const c = codebookCounts(ws.project);
-    return c.codes ? `${plural(c.codes, 'code')}, ${num(c.undefinedCodes)} without a definition` : '';
-  }
-  if (step.tool === 'categories') {
-    const n = ws.project.categories.categories.length;
-    const g = groupWords(ws.project.method);
-    return n ? plural(n, g.one, g.many) : '';
-  }
-  return '';
-}
-
-// A thin bar under a step whose progress is a share of the answers.
-function stepShare(ws, step) {
-  const total = ws.answers.length;
-  if (!total) return null;
-  if (step.tool === 'familiarisation') return { share: share(ws.project.readAnswers.size, total), kind: 'read' };
-  if (['readCode', 'preliminaryCoding'].includes(step.tool)) return { share: share(ws.project.codes.byAnswer.size, total), kind: 'coded' };
-  return null;
 }
 
 // Design round 27: the steps are the route line, as in the Method panel
@@ -121,11 +87,11 @@ function memosHtml(ws) {
 }
 
 function cellHtml(cell, label) {
-  if (!cell.answers) return '<td class="gridCell none">–</td>';
+  if (!cell.answers) return '<span class="gridCell none" aria-hidden="true"></span>';
   const read = share(cell.read, cell.answers);
   const coded = share(cell.coded, cell.answers);
   const words = `${label}: ${plural(cell.answers, 'answer')}, ${cell.read} read, ${cell.coded} coded`;
-  return `<td class="gridCell"><button class="gridOpen" tabindex="-1" style="--readW:${read}%;--codedW:${coded}%" data-ids="${esc(cell.ids.join(' '))}" aria-label="${esc(words)}. Open an unread answer" title="${esc(words)}"></button></td>`;
+  return `<button class="gridOpen" data-arrow-cell tabindex="-1" style="--readW:${read}%;--codedW:${coded}%" data-ids="${esc(cell.ids.join(' '))}" aria-label="${esc(words)}. Open an unread answer" title="${esc(words)}"></button>`;
 }
 
 function gridHtml(ws) {
@@ -133,52 +99,30 @@ function gridHtml(ws) {
   const band = gridBand(new Set(ws.answers.map((x) => x.personId)).size);
   const grid = dataGrid(ws.answers, (id) => ws.numbers.get(id), ws.project.readAnswers, coded, band);
   const labels = questionLabels(ws, grid.questions);
-  const head = labels.map((l) => `<th scope="col" title="${esc(l.name)}">${l.short}</th>`).join('');
-  const rows = grid.rows.map((row) => {
-    const who = `Students ${row.from}–${row.to}`;
-    return `<tr><th scope="row"><span class="srOnly">Students </span>${esc(`${row.from}–${row.to}`)}</th>${row.cells.map((cell, i) => cellHtml(cell, `${who}, ${labels[i].short}`)).join('')}</tr>`;
-  }).join('');
-  const total = (key) => grid.totals.map((t) => `<td>${key(t)}</td>`).join('');
   const chosen = ws.project.codingQuestion;
-  const questions = grid.totals.map((t, i) => `<li><span><b>${labels[i].short}</b> ${esc(labels[i].name)} · ${plural(t.answers, 'answer')}, about ${plural(t.medianWords, 'word')} each (median)</span>
-    <button class="btn small${t.question === chosen ? ' on' : ''}" data-question="${i}" data-focus="question-${i}"${t.question === chosen ? ' aria-pressed="true"' : ''}>Code ${labels[i].short} only</button></li>`).join('');
+  // Design round 27 (2B): one row per question. The grid of squares turned
+  // on its side and joined the line about each question, which said the
+  // same thing in another shape: the strip runs over the students in file
+  // order, each piece up to `band` students, and still opens an unread
+  // answer there. The strips are one Tab stop (arrowGroups.js): the arrow
+  // keys move along a strip and up or down to the next question.
+  const first = grid.rows[0]?.from;
+  const last = grid.rows.at(-1)?.to;
+  const questions = grid.totals.map((t, i) => {
+    const cells = grid.rows.map((row) => cellHtml(row.cells[i], `${labels[i].short}, students ${row.from}–${row.to}`)).join('');
+    return `<li class="qRow">
+      <p class="qHead"><b>${labels[i].short}</b> ${esc(labels[i].name)} <span class="small">· ${plural(t.answers, 'answer')}, median ${plural(t.medianWords, 'word')} · ${share(t.read, t.answers)}% read, ${share(t.coded, t.answers)}% coded</span></p>
+      <div class="qStrip" role="group" aria-label="${esc(`${labels[i].short} by students`)}">${cells}</div>
+      <button class="btn small${t.question === chosen ? ' on' : ''}" data-question="${i}" data-focus="question-${i}"${t.question === chosen ? ' aria-pressed="true"' : ''}>Code ${labels[i].short} only</button></li>`;
+  }).join('');
   return `<section class="box homeData" aria-labelledby="homeDataTitle">
     <h3 id="homeDataTitle">Your data</h3>
-    <p class="small">Up to ${band} students a square. <span class="key read"></span> read, <span class="key coded"></span> coded.</p>
-    <p data-help="Your data">Each square is up to ${band} students’ answers to one question. Choose a square to open an answer there you haven’t read; the arrow keys move between squares.</p>
-    <div class="gridScroll"><table class="dataGrid">
-      <thead><tr><th scope="col">Students</th>${head}</tr></thead>
-      <tbody>${rows}</tbody>
-      <tfoot><tr><th scope="row">Read</th>${total((t) => `${share(t.read, t.answers)}%`)}</tr>
-        <tr><th scope="row">Coded</th>${total((t) => `${share(t.coded, t.answers)}%`)}</tr></tfoot>
-    </table></div>
-    <ul class="homeQuestions">${questions}</ul>
+    <p class="small">Students ${esc(String(first ?? ''))} to ${esc(String(last ?? ''))}, left to right, up to ${band} a piece. <span class="key read"></span> read, <span class="key coded"></span> coded.</p>
+    <p data-help="Your data">Each row is one question; each piece of its strip is up to ${band} students’ answers. Choose a piece to open an answer there you haven’t read; the arrow keys move between pieces and questions.</p>
+    <ul class="homeQuestions" data-arrows data-columns="${grid.rows.length}" role="group" aria-label="Your data by question and students">${questions}</ul>
     ${chosen === null ? '' : '<div class="nav"><button class="btn small" id="homeAllQuestions" data-focus="homeAllQuestions">Code all questions</button></div>'}
     <div class="nav"><button class="btn small show" id="homeInterview" data-focus="homeInterview">${ws.project.familiarisation.modeFor(medianInterviewWords(ws.answers)) === MODES.QUESTION ? 'Read every answer to one question' : 'Read one whole interview'}</button></div>
   </section>`;
-}
-
-// The table is one stop for Tab; the arrow keys move between squares
-// (the grid pattern), so a keyboard user does not tab through 120 squares.
-function wireGridKeys(body) {
-  const rows = $$('.dataGrid tbody tr', body).map((tr) => $$('.gridOpen', tr));
-  const all = rows.flat();
-  if (!all.length) return;
-  all[0].tabIndex = 0;
-  const STEP = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] };
-  $('.dataGrid', body).addEventListener('keydown', (event) => {
-    const move = STEP[event.key];
-    const at = rows.findIndex((r) => r.includes(event.target));
-    if (!move || at < 0) return;
-    const col = rows[at].indexOf(event.target);
-    const row = rows[Math.max(0, Math.min(rows.length - 1, at + move[0]))];
-    const next = row[Math.max(0, Math.min(row.length - 1, col + move[1]))];
-    if (!next) return;
-    event.preventDefault();
-    for (const b of all) b.tabIndex = -1;
-    next.tabIndex = 0;
-    next.focus();
-  });
 }
 
 export function renderHomeTab(body, ws) {
@@ -197,7 +141,6 @@ export function renderHomeTab(body, ws) {
   for (const button of $$('[data-home-step]', body)) button.onclick = () => ws.routeNav.open(Number(button.dataset.homeStep), ws);
   $('#homeMemosAll', body)?.addEventListener('click', () => ws.showTab('memos', 'memoText'));
   fillHelp($('#homeHelp', body), $('#homeHelpBtn', body), body);
-  wireGridKeys(body);
   wireHowItReads(body, ws);
   const values = [...new Set(ws.answers.map((a) => a.question))];
   const codeQuestion = (question) => { ws.openStepWithTab('code'); ws.codeQuestion(question); };
