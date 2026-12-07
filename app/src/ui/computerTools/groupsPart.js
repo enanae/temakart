@@ -202,7 +202,7 @@ export function groupsPartHtml(options) {
     <p data-help="Clusters and topic models">${esc(HELP.number)}</p>
     ${sentenceHtml(project, visit, modelNameOf(project), Boolean(visit.modelOpen), options.corpus)}
     ${visit.modelOpen && kind === GROUP_KINDS.CLUSTER ? `<div id="ctModelBox">${modelPartHtml(options)}</div>` : ''}
-    <div class="nav"><button class="btn go" id="ctRun" data-focus="ctRun"${ready && !visit.running ? '' : ' disabled'}>${run ? 'Rerun' : `Find ${noun}s`}</button>${ready ? status : '<span class="small">The clusters can be found once the similar answers are ready.</span>'}</div>
+    <div class="nav"><button class="btn go" id="ctRun" data-focus="ctRun"${ready && !visit.running ? '' : ' disabled'}>${run ? 'Rerun' : `Find ${noun}s`}</button>${ready ? status : (options.waiting ?? '<span class="small">The clusters can be found once the similar answers are ready.</span>')}</div>
     ${visit.running && visit.sweepLive?.length ? barsHtml(visit.sweepLive, null, noun, true, visit.sweepKs) : ''}`;
   const folded = run && !visit.running;
   return `${folded ? `<details class="ctSettings"${visit.settingsOpen ? ' open' : ''}><summary class="btn small show">Settings and rerun</summary>${settings}</details>` : settings}

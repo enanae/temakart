@@ -3,19 +3,19 @@
 // the same progress calls as the reading screen and keeps that line up to
 // date in place, without re-drawing the tab (so focus and scrolling stay).
 import { $$, esc } from './dom.js';
+import { clock, howFar, shareOfModel, shareOfEmbedding, MODEL_SHARE } from './computerWait.js';
 
 // Design round 25: one number for the whole wait, loading the model and
 // finding the similar answers together, with no megabytes or seconds
 // (both fresh-eyes readers in round 10 read those as stuck or sending).
-// Loading the model counts as the first fifth of the work.
-const MODEL_SHARE = 0.2;
-const percent = (share) => `${Math.floor(Math.min(1, Math.max(0, share)) * 100)}%`;
-const working = (share) => `Finding similar answers on this computer: ${percent(share)}`;
+// Design round 34: the time left joins it once the speed is known, in
+// the same words as the meter in the top bar.
+const working = () => `Finding similar answers on this computer: ${howFar()}`;
 
 export class MeaningStatus {
   constructor(container) {
     this.container = container;
-    this.text = working(0);
+    this.text = working();
     this.error = null; // set when the similar answers could not be found
   }
 
@@ -31,13 +31,15 @@ export class MeaningStatus {
 
   units() {}
 
-  model(received, total) { this.show(working(total ? (MODEL_SHARE * received) / total : 0)); }
+  // The meter in the top bar notes each share on the clock first (it
+  // listens from the start); noting again here is harmless.
+  model(received, total) { clock.note(shareOfModel(received, total)); this.show(working()); }
 
-  modelStarting() { this.show(working(MODEL_SHARE)); }
+  modelStarting() { clock.note(MODEL_SHARE); this.show(working()); }
 
   modelReady() {}
 
-  embedded(done, total, batch, share) { this.show(working(MODEL_SHARE + (1 - MODEL_SHARE) * share)); }
+  embedded(done, total, batch, share) { clock.note(shareOfEmbedding(share)); this.show(working()); }
 
   recalled() { this.show('Using the similar answers remembered on this computer…'); }
 
