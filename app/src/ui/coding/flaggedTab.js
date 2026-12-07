@@ -61,6 +61,16 @@ function tabsOf(ws) {
   return { shown, open };
 }
 
+// Design round 30: where the method guards against being steered (Nelson's
+// Pattern confirmation, blind coding), the computer's reason stays hidden
+// until the person has decided (Buçinca et al. 2021).
+const hiddenFirst = (ws) => ws.routeNav.step?.label === 'Pattern confirmation' || toolOn(ws.project, 'groupsHidden');
+
+const HIDDEN_SIDE = `<div class="flagSide hiddenSide">
+    <h3 class="small">Suggestion hidden until you decide</h3>
+    <p class="small">What the computer compared it with shows after you decide, so your own reading comes first.</p>
+  </div>`;
+
 // Skipped answers go to the end of their list, for this visit only.
 function skippedSet(ws, kind, code) {
   ws.flagSkipped ??= new Map();
@@ -129,19 +139,19 @@ function decisionsHtml(keys) {
 
 const left = (n) => (n > 1 ? `<p class="small">${plural(n - 1, 'more answer')} after this one.</p>` : '');
 
-function suggestionHtml(ws, code, list) {
+function suggestionHtml(ws, code, list, hidden) {
   if (!list.length) return `<p class="small" tabindex="-1" data-focus="closeEnd">No answer without “${esc(code)}” is close in meaning to the coded ones.</p>`;
   const [first] = list;
   return `<div class="flagPair">
-      ${side('Not coded', ws, first.index, code, `${closenessLabel(first.similarity)}${shared(ws, first.index, first.nearest)} · ${sameNote(ws, first)}`)}
-      ${side(`Coded “${esc(code)}”`, ws, first.nearest, code, esc(ws.studentName(first.nearest)))}
+      ${side('Not coded', ws, first.index, code, hidden ? sameNote(ws, first) : `${closenessLabel(first.similarity)}${shared(ws, first.index, first.nearest)} · ${sameNote(ws, first)}`)}
+      ${hidden ? HIDDEN_SIDE : side(`Coded “${esc(code)}”`, ws, first.nearest, code, esc(ws.studentName(first.nearest)))}
     </div>
     ${whyField()}
     ${decisionsHtml([['Add the code', 'addCode', 'Y'], ['Not this', 'notThis', 'N'], ['Skip', 'flagSkip', 'J']])}
     ${left(list.length)}`;
 }
 
-function negativeHtml(ws, code, list, codedCount) {
+function negativeHtml(ws, code, list, codedCount, hidden) {
   if (codedCount < 3) return '<p class="small" tabindex="-1" data-focus="unlikeEnd">Needs at least three coded answers to compare.</p>';
   if (!list.length) return `<p class="small" tabindex="-1" data-focus="unlikeEnd">No coded answer stands further from the rest than the others do.</p><p data-help="">That does not mean the answers are alike: in a mixed code, the answers can all be far apart. Very short answers are never flagged, since a few words carry little meaning.</p>`;
   const [first] = list;
@@ -149,8 +159,8 @@ function negativeHtml(ws, code, list, codedCount) {
   const [typical] = typicalOrder(others, { vectors: ws.vectors });
   const maybe = ws.maybeOtherCode(first.index, code);
   return `<div class="flagPair">
-      ${side(`Coded “${esc(code)}”`, ws, first.index, code, `Furthest from the rest of this code${maybe ? ` · maybe “${esc(maybe)}”?` : ''} · ${esc(ws.studentName(first.index))}`)}
-      ${typical === undefined ? '' : side(`Most typical of “${esc(code)}”`, ws, typical, code, esc(ws.studentName(typical)))}
+      ${side(`Coded “${esc(code)}”`, ws, first.index, code, hidden ? esc(ws.studentName(first.index)) : `Furthest from the rest of this code${maybe ? ` · maybe “${esc(maybe)}”?` : ''} · ${esc(ws.studentName(first.index))}`)}
+      ${hidden ? HIDDEN_SIDE : typical === undefined ? '' : side(`Most typical of “${esc(code)}”`, ws, typical, code, esc(ws.studentName(typical)))}
     </div>
     ${whyField()}
     ${decisionsHtml([['Keep the code', 'keepCode', 'Y'], [`Remove “${code}”`, 'removeCode', 'N'], ['Skip', 'flagSkip', 'J']])}
@@ -197,8 +207,8 @@ export function renderFlaggedTab(body, ws) {
       ? `<p data-help="">${plural(lists.together.length, 'student')} got this code from the file's codes column, which codes the whole student. For each, the computer uses the one answer closest to the code's other answers.</p>`
       : '';
     panel = codePicker(ws, codes, code) + whole + (open === FLAG_KINDS.SUGGESTIONS
-      ? suggestionHtml(ws, code, lists[FLAG_KINDS.SUGGESTIONS])
-      : negativeHtml(ws, code, lists[FLAG_KINDS.NEGATIVE], lists.codedCount));
+      ? suggestionHtml(ws, code, lists[FLAG_KINDS.SUGGESTIONS], hiddenFirst(ws))
+      : negativeHtml(ws, code, lists[FLAG_KINDS.NEGATIVE], lists.codedCount, hiddenFirst(ws)));
   }
   body.innerHTML = `${help}${tabs}<div class="flagPanel" role="region" aria-label="${TAB_NAMES[open]}">${panel}</div>`;
   wire(body, ws, open, code, lists);
@@ -224,11 +234,17 @@ function wire(body, ws, open, code, lists) {
     ws.focusNext('flagSkip');
     ws.render();
   };
+  // Once decided, a hidden reason is said, so the person can compare.
+  const reveal = () => {
+    if (!hiddenFirst(ws) || !first) return;
+    if (open === FLAG_KINDS.SUGGESTIONS) ws.say(`Decided. The computer found it ${closenessLabel(first.similarity).toLowerCase()} to the coded answer from ${ws.studentName(first.nearest).toLowerCase()}.`);
+    else ws.say(`Decided. The computer found it the furthest from the rest of “${code}”.`);
+  };
   const actions = {
-    addCode: () => ws.decideClose(true, why(), first),
-    notThis: () => ws.decideClose(false, why(), first),
-    keepCode: () => ws.decideUnlike(true, why(), first),
-    removeCode: () => ws.decideUnlike(false, why(), first),
+    addCode: () => { ws.decideClose(true, why(), first); reveal(); },
+    notThis: () => { ws.decideClose(false, why(), first); reveal(); },
+    keepCode: () => { ws.decideUnlike(true, why(), first); reveal(); },
+    removeCode: () => { ws.decideUnlike(false, why(), first); reveal(); },
     outlierOpen: () => { ws.go(first.i); ws.focusNext('quote'); ws.openStepWithTab('code'); },
     outlierRead: () => { ws.markRead(first.i); ws.save(); ws.focusNext('outlierRead'); ws.render(); ws.say('Marked as read.'); },
     flagSkip: skip,

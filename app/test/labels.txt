@@ -1050,3 +1050,4 @@ Skip	software: Skip, as in the no-code step and MAXQDA
 Most typical of “…”	field: most typical (prototypical) answer of a code, as in the clusters step
 Outlier	field: outlier (one of the Outliers)
 Closest other answer	plain: the most similar answer from another student
+Suggestion hidden until you decide	field: decide before you see the computer's reason (Buçinca et al. 2021); design round 30

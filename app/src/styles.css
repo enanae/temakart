@@ -528,6 +528,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .flagSide{display:grid;align-content:start;gap:6px;padding:12px;border:1px solid var(--line);border-radius:var(--r)}
 .flagSide:first-child{border-color:var(--ink)}
 .flagSide h3{margin:0;font-weight:600}
+.hiddenSide{border-style:dashed;border-color:var(--pencil);background:var(--panel)}
 .flagSide p{margin:0;font-size:var(--t-body);line-height:1.45}
 @media (max-width:700px){.flagPair{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.flagTabs{display:flex;flex-wrap:nowrap;width:100%}.flagTabs button{flex:1 1 0;white-space:normal;padding:4px 6px;line-height:1.2}.flagTabs .count{display:block;margin:0}}
