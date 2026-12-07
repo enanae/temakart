@@ -1015,7 +1015,6 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .relateStep h3{margin:0}
 .relatePicks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}
 .relatePick{display:grid;gap:4px;min-width:min(260px,100%)}
-.relateColumns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
 .relateColumn{border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;min-width:0}
 .relateColumn h4{margin:0}
 .relateStep h4{margin:12px 0 4px}
@@ -1029,7 +1028,6 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .relationList,.sortList{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 .relationRow,.sortRow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
 .sortRow p{margin:0}
-@media (max-width:760px){.relateColumns{grid-template-columns:1fr}}
 .matrixTop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
 .matrixTop .matrixPick{flex:none;flex-wrap:nowrap;align-items:center}
 .matrixTop .matrixPick label{white-space:nowrap}
@@ -1117,13 +1115,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .homeCols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;align-items:start}
 .homeCol{display:grid;gap:16px}
 .homePage h3{margin:0;font-size:var(--t-body)}
-.gridScroll{overflow-x:auto}
-.dataGrid{border-collapse:separate;border-spacing:4px;font-size:var(--t-foot);font-variant-numeric:tabular-nums}
-.dataGrid th{font-weight:600;text-align:left;white-space:nowrap;color:var(--soft)}
-.dataGrid thead th{text-align:center;cursor:help}
-.dataGrid tfoot td{text-align:center;color:var(--soft)}
-.gridCell{padding:0}
-.gridCell.none{text-align:center;color:var(--pencil)}
+.gridCell.none{display:block}
 .gridOpen{display:block;width:48px;height:44px;padding:0;border:1px solid var(--line);border-radius:6px;cursor:pointer;
   background:linear-gradient(90deg,var(--lblue) var(--readW),var(--line) var(--readW)) 6px 10px/calc(100% - 12px) 8px no-repeat,
     linear-gradient(90deg,var(--yellow) var(--codedW),var(--line) var(--codedW)) 6px 24px/calc(100% - 12px) 8px no-repeat,var(--panel)}
@@ -1133,8 +1125,13 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .key.read{--c:var(--lblue)}
 .key.coded{--c:var(--yellow)}
 .key{display:inline-block;width:14px;height:8px;border-radius:3px;background:var(--c);vertical-align:1px}
-.homeQuestions{margin:0;padding-left:0;list-style:none;font-size:var(--t-sub);display:grid;gap:6px}
-.homeQuestions li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
+.homeQuestions{margin:0;padding-left:0;list-style:none;font-size:var(--t-sub);display:grid;gap:12px}
+/* Design round 27: a question per row, its strip of students, its button. */
+.qRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.qHead{grid-column:1 / -1;margin:0}
+.qHead .small{color:var(--soft)}
+.qStrip{display:flex;gap:3px;min-width:0}
+.qStrip .gridOpen,.qStrip .gridCell{flex:1 1 0;width:auto;min-width:0}
 .btn.on{box-shadow:inset 0 0 0 2px var(--ink)}
 .questionScope{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 @media (max-width:900px){.homeCols{grid-template-columns:1fr}}
@@ -1375,3 +1372,37 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
 .mthStepsLine h3{margin:0}
 @media (pointer:coarse){button.lineChip,button.stopName{min-height:44px}}
 .projectHistory .lineChips{display:flex;max-height:none;overflow:visible}
+
+/* Design round 27 (3A): Check the columns shows the sheet coloured by role,
+   in the table check's colours: question yellow, attribute light blue. */
+.colSheet{min-width:0}
+.xl .cAnswer{max-width:340px;font-weight:600}
+.xl .cPerson,.sheetKey .cPerson{background:color-mix(in srgb,var(--green) 25%,white)}
+.xl .cUnused{color:var(--pencil);max-width:64px}
+.sheetKey .cUnused{background:var(--panel)}
+.xl.colSheet th{font-weight:700}
+.xl.colSheet td{cursor:default}
+.xl.colSheet td:hover{outline:0}
+
+/* Design round 27: relating categories. The overlap of A and B as two
+   circles (A light blue, B yellow), and the relations as a diagram. */
+.overlapBox{display:grid;justify-items:center;gap:6px;margin:12px 0 8px}
+.overlap{width:100%;max-width:320px;height:auto}
+.overlap .circA{fill:color-mix(in srgb,var(--lblue) 40%,white);stroke:var(--ink);fill-opacity:.8}
+.overlap .circB{fill:color-mix(in srgb,var(--yellow) 45%,white);stroke:var(--ink);fill-opacity:.7}
+.overlap text{font:700 18px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink);cursor:pointer}
+.overlap text.on{text-decoration:underline;text-decoration-thickness:2px}
+.overlap text.lab{font-size:13px;cursor:default;fill:var(--soft)}
+.relateStep .relateColumn{max-width:760px;width:100%;margin:0 auto}
+.relationsMap{margin:8px 0 12px}
+.relationsMap{display:grid;justify-items:center}
+.relationsMap svg{max-width:100%;height:auto}
+@media (max-width:600px){.relationsMap{overflow-x:auto;justify-items:start}.relationsMap svg{max-width:none}} /* at its own size on a phone, so the words stay readable; it scrolls sideways */
+.relNode rect{fill:var(--paper);stroke:var(--ink);stroke-width:1}
+.relNode.core rect{stroke-width:3}
+.relNode text{font:600 13px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
+.relArrow{stroke:var(--dblue);stroke-width:2}
+.relHeadPath{fill:var(--dblue)}
+.relWordsBg{fill:#e7f4f7}
+.relWords{font:400 11px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
+.relChip{display:inline-block;border:1px solid var(--ink);border-radius:8px;padding:1px 8px;font-weight:600}
