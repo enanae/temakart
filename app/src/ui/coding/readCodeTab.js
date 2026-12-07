@@ -376,25 +376,27 @@ export function renderReadCodeTab(body, ws) {
   const work = inList
     ? `<ol class="answerList" aria-label="Answers to this question">${listItems(ws, rows, hereLi)}</ol>`
     : here;
-  // Design round 32: one toolbar over the work, as wide as the page, so it
-  // never wraps: which answers you read on the left (the Read list names
-  // the question or pattern; the student's tabs on the answer say which
-  // question this answer is to, so no heading repeats it), how you move on the
-  // right. On a phone the moves sit in the bottom bar and the Read list
-  // beside List and Map, as before.
-  const html = `<div class="readBar">
-      <div class="readWhat">${questionScope(ws)}</div>
+  // Design round 32: one toolbar over the work with how you move. Which
+  // answers you read is chosen at the top of the side panel (Ane, 7 Dec:
+  // the main job, the answer and its codes, starts at the top of the work
+  // column and nothing about choosing what to read sits above it). On a
+  // phone the moves sit in the bottom bar and the Read list beside List
+  // and Map, as before.
+  const scopeHtml = questionScope(ws);
+  const moves = `<div class="readBar">
       <div class="nav moveBar">
         <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly"> Back</span> ${key('K')}</button>
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${key('J')}</button>
         <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${ws.hasMeaning ? '' : 'disabled hidden'}>Most different ${key('D')}</button>
       </div>
-    </div>
-  <div class="read2 bench${inList ? ' listMode' : ''}">
+    </div>`;
+  const html = `<div class="read2 bench${inList ? ' listMode' : ''}">
     <div class="answer pane">
+      ${moves}
       ${work}
     </div>
     <div class="side pane" id="side">
+      ${scopeHtml ? `<div class="sideRead">${scopeHtml}</div>` : ''}
       ${similarInRow ? `<h2>Your codes</h2>${yourCodes(ws)}` : sidePanel(ws)}
       ${varietyBar(ws)}
     </div>

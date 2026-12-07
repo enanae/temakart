@@ -1520,7 +1520,11 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
 .readBar{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
 .readWhat{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;min-width:0}
 .readBar .moveBar{flex-wrap:nowrap;margin-left:auto}
-.readWhat select{max-width:min(22em,40vw)} /* a long pattern name must not push the moves onto a second line */
+.readWhat select{max-width:min(22em,40vw)}
+.sideRead .questionScope{display:flex;align-items:center;gap:8px}
+.sideRead select{flex:1 1 auto;min-width:0;max-width:100%}
+.sideRead{margin-bottom:12px}
+.answer > .readBar{margin-bottom:0;padding-bottom:10px} /* a long pattern name must not push the moves onto a second line */
 .sideTabs{display:flex;width:100%}
 .sideTabs button{flex:1 1 0;min-height:36px}
 .sideTabs .n,.codeRow .n,.mineGroup .n{font-variant-numeric:tabular-nums;color:var(--soft);font-weight:600}
