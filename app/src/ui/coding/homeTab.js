@@ -60,7 +60,14 @@ function lastTimeHtml(ws) {
   const session = lastSession(ws.project.history.entries, ws.project.codingTimes.byAnswer);
   const length = session?.minutes >= 5 ? `, for about ${plural(session.minutes, 'minute')}` : '';
   const last = session ? ` Last session ${esc(memoWhen(session.start))}${length}.${doneHtml(session)}` : '';
-  return `<section class="homeWhere" aria-label="Where you stopped"><p>You were at <b>${esc(where)}</b>.${last}</p>
+  // Round 12 walk + Ane, 7 Dec (main job first): the note you left yourself
+  // for next time sits with where you stopped, not below the window.
+  // (A memo the user wrote, never an answer: the overview shows no answer text.)
+  const [newest] = ws.memosAbout({ kind: 'project' });
+  const { text: note = '', at } = newest ?? {};
+  const shown = note.length > 280 ? `${note.slice(0, 280)}…` : note;
+  const memoLine = newest ? `<p class="homeLastMemo"><span class="small">Your last memo, ${esc(memoWhen(at))}</span><br>${esc(shown)}</p>` : '';
+  return `<section class="homeWhere" aria-label="Where you stopped"><p>You were at <b>${esc(where)}</b>.${last}</p>${memoLine}
     <div class="nav"><button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Continue at ${esc(step.number ? `step ${step.number}` : step.label)}</button></div></section>`;
 }
 

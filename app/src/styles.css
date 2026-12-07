@@ -1639,3 +1639,20 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
 .computerMeter .meterBar{position:relative;width:48px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .computerMeter .meterBar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--soft)}
 .computerMeter .meterWords{font-variant-numeric:tabular-nums}
+/* De-identify (Ane, 7 Dec: main job first): the groups of words to decide on
+   the left, scrolling inside; progress, the switch and Add a word beside them. */
+@media (min-width:1024px){
+  .deidCols{display:grid;grid-template-columns:minmax(0,2fr) minmax(16em,1fr);gap:24px;align-items:start}
+  .deidCols > .deidSide{grid-column:2;grid-row:1;display:grid;gap:12px;align-content:start}
+  .deidCols > .deidGroups{grid-column:1;grid-row:1}
+  .deidSide .deidAdd{flex-wrap:wrap}
+}
+/* Category cards (Ane, 7 Dec: many categories readable at once): name and
+   codes show; Group under, what makes it different, memos and Remove open
+   under Details. */
+.catMore > summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px;cursor:pointer;list-style:none}
+.catMore > summary::-webkit-details-marker{display:none}
+.catMore .catMoreLabel{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.catMore[open] > summary{margin-bottom:8px}
+.cat:has(.catMore[open]) .catDifference{display:none}
+.catDifference{margin:0}

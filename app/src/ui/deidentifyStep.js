@@ -179,6 +179,7 @@ export function renderDeidentifyStep(body, ws) {
     <p data-help="">Words that may identify a student, found on this computer by simple rules. The original file always keeps the real words, so the result is pseudonymised, not anonymised.</p>
     <p data-help="How the words are found">The rules look for names on a list of first names, places, universities and colleges, course codes, and capital letters in the middle of a sentence. They look at the answers and at your own text: memos, code names, definitions and what separates your categories. The rules can miss things, such as “the only Sámi student in my class”, so add those yourself, here or by selecting the words in any answer while you read and choosing Replace with a placeholder.</p>
     <p data-help="Placeholders">Replace shows a placeholder such as [person 1], numbered within each student’s answers, here and in every export. The original file keeps the word, and similar answers are found from the original words.</p>
+    <div class="deidCols"><div class="deidSide">
     <p class="deidProgress" role="status"><b>${checked} of ${rows.length} words checked</b>${groups.length > 1 ? `, in ${groups.length} groups` : ''}${rows.length && checked === rows.length ? ' · Every word found is settled. Add any the rules missed, or go on to the next step.' : ''}</p>
     <p class="toolSwitches"><button class="toolSwitch" role="switch" aria-checked="${Boolean(project.deid.showToCheck)}" id="deidMarks" data-focus="switch-deidMarks">
       <span class="track" aria-hidden="true"><span class="knob"></span></span><b>Show words to check while reading</b></button></p>
@@ -188,8 +189,10 @@ export function renderDeidentifyStep(body, ws) {
       <button class="btn small make" data-focus="deidAddYes">Add</button>
       <span class="small" id="deidAddError" role="alert"></span>
     </form>
-    ${rows.length ? groups.map((g) => groupHtml(g, texts, ws)).join('') : '<p>No words found by the rules. Add any the rules miss above.</p>'}
     <p class="small keyLine"><kbd>J</kbd> and <kbd>K</kbd> move through the groups and words.</p>
+    </div>
+    <div class="deidGroups">${rows.length ? groups.map((g) => groupHtml(g, texts, ws)).join('') : '<p>No words found by the rules. Add any the rules miss beside this list.</p>'}</div>
+    </div>
   </div>`;
   wire(body, ws, rows, texts);
 }
