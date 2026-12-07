@@ -7,6 +7,7 @@
 //
 // Every change re-draws the tab, so the workspace puts focus back on the
 // control that had it and tells screen readers what happened.
+import { markRail, watchWidth } from '../frameRail.js';
 import { $ } from '../dom.js';
 import { plural } from '../plural.js';
 import { HELP } from '../../core/project.js';
@@ -187,6 +188,7 @@ export class CodingWorkspace {
     </section>`;
     this.routeNav.wire(this.container, this);
     placeProjectBox($('.work', this.container));
+    watchWidth(() => markRail(this.container, this));
     $('#newFile').onclick = this.onNewFile;
     wireSelectionBar(this);
     this.projectBar = wireProjectBar(this.container, {
@@ -223,6 +225,7 @@ export class CodingWorkspace {
     $('#viewSlot', this.container).classList.remove('withScope'); // and, on a phone, the choice of answers (design round 21)
     const body = $('#tabBody', this.container);
     $('.work', this.container).classList.toggle('atHome', this.tab === 'home');
+    markRail(this.container, this);
     // Design round 13 (4A): Memos is a page of its own, reached from the
     // Project menu on any step; it has its own heading unless the method
     // still lists it as a step.
