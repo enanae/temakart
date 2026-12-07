@@ -1,6 +1,7 @@
 // Design round 13 (6 Dec): one place for each job. The overview lists the
 // steps and holds the loop; the step pages lose the words-to-check line
-// and the loop row; Memos is one page, opened from the Project menu.
+// and the loop row; Memos opens from the project buttons (a side sheet on a
+// laptop, a page on a phone).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -35,11 +36,13 @@ test('short answers are coded in the list of every answer to the question', () =
   assert.match(read('styles.css'), /\.famCols \.famMemo\{order:-1\}/);
 });
 
-test('Memos is one page: no panel in the Project menu, no overview item there', () => {
+// Design round 29, part 3: on a laptop Memos opens in the one side sheet
+// (with Help, Method, Audit trail); under 861 px it stays one page.
+test('Memos: one side sheet on a laptop, one page on a phone, no overview item', () => {
   const bar = read('ui/projectBar.js');
-  assert.ok(!bar.includes('id="projectMemos"'), 'no memos panel');
+  assert.ok(bar.includes('id="projectMemos"'), 'the memos side sheet');
   assert.ok(!bar.includes('overviewButton'), 'the overview is reached from the step header');
-  assert.match(bar, /memosButton\.onclick = \(\) => \{ close\(\); openMemos\(\); \}/);
+  assert.match(bar, /if \(sheetsAtSide\(\)\) toggle\('memos'\); else \{ close\(\); openMemos\(\); \}/);
   assert.match(read('ui/memosStep.js'), /export function renderMemosPage/);
   assert.match(read('main.js'), /opening: 'memos'/);
 });

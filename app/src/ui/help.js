@@ -8,7 +8,13 @@
 // shows a copy, so a part that draws itself again keeps working.
 // Once opened, Help stays open on the next screens until it is closed, so
 // a first-time user opens it once (walk of round 23).
+//
+// Design round 29, part 3: on a laptop (861 px and wider) Help opens in the
+// same side sheet as Memos, Method and Audit trail, one sheet at a time.
+// It stays open on the next screens only where the sheet sits beside the
+// work (1440 px and wider); under that it would cover each new screen.
 import { esc } from './dom.js';
+import { sheetOpened, sheetClosed, sheetsAtSide, sheetBeside } from './sheets.js';
 
 const KEY = 'temakart.helpOpen';
 
@@ -49,15 +55,30 @@ export function fillHelp(panel, button, scope, lead = '') {
   // Buttons and fields stay where they work; Help is text to read.
   for (const control of panel.querySelectorAll('button, input, select, textarea')) control.remove();
   for (const el of panel.querySelectorAll('[id]')) el.removeAttribute('id');
+  panel.insertAdjacentHTML('afterbegin', `${CLOSE}<h2 class="sheetTitle">Help</h2>`);
   const has = parts.length > 0;
   button.hidden = !has;
-  const open = has && remembered();
-  panel.hidden = !open;
-  button.setAttribute('aria-expanded', String(open));
+  const show = (open, { focus = false } = {}) => {
+    panel.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    if (open) sheetOpened(close, panel);
+    else sheetClosed(close);
+    if (focus) button.focus();
+  };
+  const close = () => show(false);
+  show(has && remembered() && (sheetBeside() || !sheetsAtSide()));
   button.onclick = () => {
     const now = panel.hidden;
-    panel.hidden = !now;
-    button.setAttribute('aria-expanded', String(now));
+    show(now);
     remember(now);
   };
+  panel.querySelector('[data-close-help]').onclick = () => { show(false, { focus: true }); remember(false); };
+  panel.onkeydown = (event) => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    show(false, { focus: true });
+    remember(false);
+  };
 }
+
+const CLOSE = '<button class="btn small sheetClose" type="button" data-close-help>Close <kbd aria-hidden="true">Esc</kbd></button>';

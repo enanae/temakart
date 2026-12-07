@@ -294,9 +294,21 @@ async function overviewAndMemos(page, run) {
   await measure(page, run, 'Method panel');
   await press(page, run, 'Memos');
   await sleep(600);
-  if (await page.locator('.offRoute').count()) run.seen.add('Memos page');
-  else run.problems.push('the Memos page did not open');
-  await measure(page, run, 'Memos page');
+  // Design round 29, part 3: on a laptop Memos opens in the side sheet
+  // (and closes the Method sheet); on a phone it is a page.
+  if (await page.locator('#projectMemos:not([hidden])').count()) {
+    if (await page.locator('#projectMethod:not([hidden])').count()) run.problems.push('Memos opened with the Method sheet still open');
+    else run.seen.add('Memos side sheet');
+    await measure(page, run, 'Memos sheet');
+    await page.keyboard.press('Escape');
+    await sleep(300);
+    if (await page.locator('#projectMemos:not([hidden])').count()) run.problems.push('Esc did not close the Memos sheet');
+    await page.locator('[data-home-step]').first().click();
+    await sleep(600);
+  } else if (await page.locator('.offRoute').count()) {
+    run.seen.add('Memos page');
+    await measure(page, run, 'Memos page');
+  } else run.problems.push('Memos did not open');
   // The browser's Back goes to the place before, the Project overview.
   await page.goBack();
   await sleep(600);

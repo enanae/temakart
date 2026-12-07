@@ -3,6 +3,8 @@
 // plain list. How the computer helps is changed on the method screen.
 import { $, esc } from './dom.js';
 import { methodPanelHtml, wireMethodPanel } from './methodPanel.js';
+import { renderMemosStep } from './memosStep.js';
+import { sheetOpened, sheetClosed, sheetsAtSide } from './sheets.js';
 
 // Each panel starts with its own Close (look and feel review 2: on a
 // laptop the Method panel is a side sheet several screens long, and its
@@ -20,7 +22,7 @@ export function projectButtonsHtml() {
   return `<span class="projectBox" id="projectBox">
     <span class="projectButtons" id="projectButtons" role="group" aria-label="Project" data-arrows>
     <button class="btn small show" id="methodButton" data-focus="methodButton" aria-expanded="false" aria-controls="projectMethod">Method</button>
-    <button class="btn small show" id="memosToggle" data-focus="memosToggle">Memos</button>
+    <button class="btn small show" id="memosToggle" data-focus="memosToggle" aria-expanded="false" aria-controls="projectMemos">Memos</button>
     <button class="btn small show" id="historyToggle" data-focus="historyToggle" aria-expanded="false" aria-controls="projectHistory">Audit trail</button>
     <button class="btn small back" id="newFile" data-focus="newFile">Load another file</button></span></span>`;
 }
@@ -42,7 +44,8 @@ export function projectPanelsHtml(project) {
     : '';
   return `<div class="panelStack">${note}
     <section class="projectHistory" id="projectMethod" hidden aria-label="Method"></section>
-    <section class="projectHistory" id="projectHistory" hidden aria-label="Audit trail"></section></div>`;
+    <section class="projectHistory" id="projectHistory" hidden aria-label="Audit trail"></section>
+    <section class="projectHistory" id="projectMemos" hidden aria-label="Memos"></section></div>`;
 }
 
 function historyHtml(project) {
@@ -59,20 +62,20 @@ function historyHtml(project) {
 // category stay where they are written and are listed here too.
 export { renderMemosStep, renderMemosPage } from './memosStep.js';
 
-// onChange(): the project changed (the method note), so the workspace
-// saves it. openMemos(): opens the Memos page.
+// onChange(): the project changed (a memo, the method note), so the
+// workspace saves it. openMemos(): opens the Memos page (under 861 px;
+// wider, Memos open in the side sheet, design round 29).
 // method: { choose(), switchTool(id, on, focusKey), addSteps(methodId,
 // kindId, focusKey) }. choose opens the method screen; the other two change
 // the route, so the workspace is drawn again and opens this panel anew.
 // explain: { html(), wire(box) } for the folded explanation of how similar
 // answers are found, from a workspace that can draw it (design round 29).
-export function wireProjectBar(container, { project, method, explain = null, onChange = () => {}, openMemos = () => {} }) {
+// memoTarget(about): how the screen names and opens an answer a memo is about.
+export function wireProjectBar(container, { project, method, explain = null, memoTarget = null, onChange = () => {}, openMemos = () => {} }) {
   const find = (selector) => $(selector, container) ?? $(selector);
-  const historyBox = $('#projectHistory', container);
-  const historyButton = find('#historyToggle');
-  const memosButton = find('#memosToggle');
   const methodBox = $('#projectMethod', container);
-  const methodButton = find('#methodButton');
+  const historyBox = $('#projectHistory', container);
+  const memosBox = $('#projectMemos', container);
   let adding = false;
 
   const showMethod = (focusKey = null) => {
@@ -88,12 +91,43 @@ export function wireProjectBar(container, { project, method, explain = null, onC
     });
     if (focusKey) methodBox.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`)?.focus();
   };
-  methodButton.onclick = () => {
-    if (methodBox.hidden) closeHistory(); // one side sheet at a time
-    methodBox.hidden = !methodBox.hidden;
-    methodButton.setAttribute('aria-expanded', String(!methodBox.hidden));
-    if (!methodBox.hidden) showMethod('changeMethod');
+  const showHistory = () => { historyBox.innerHTML = CLOSE + historyHtml(project); };
+  const showMemos = () => {
+    memosBox.innerHTML = `${CLOSE}<h2 tabindex="-1">Memos</h2><div class="sheetMemos"></div>`;
+    const body = $('.sheetMemos', memosBox);
+    renderMemosStep(body, { project, memoTarget, onChange: () => { onChange(); showMemos(); } });
   };
+
+  // The side sheets, one open at a time. show(): fills the sheet as it opens.
+  const panels = {
+    method: { box: methodBox, button: find('#methodButton'), show: () => showMethod('changeMethod') },
+    history: { box: historyBox, button: find('#historyToggle'), show: () => { showHistory(); $('h2', historyBox).focus(); } },
+    memos: { box: memosBox, button: find('#memosToggle'), show: () => { showMemos(); $('h2', memosBox).focus(); } },
+  };
+  const openName = () => Object.keys(panels).find((name) => !panels[name].box.hidden) ?? null;
+  // Closes the panels; focus goes back to the button that opened one.
+  const close = ({ focus = false } = {}) => {
+    const name = openName();
+    for (const { box, button } of Object.values(panels)) { box.hidden = true; button.setAttribute('aria-expanded', 'false'); }
+    sheetClosed(close);
+    if (focus && name) panels[name].button.focus();
+    return name !== null;
+  };
+  const toggle = (name) => {
+    const opening = panels[name].box.hidden;
+    close();
+    if (!opening) return;
+    const { box, button, show } = panels[name];
+    box.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    sheetOpened(close, box);
+    show();
+  };
+  panels.method.button.onclick = () => toggle('method');
+  panels.history.button.onclick = () => toggle('history');
+  // Under 861 px Memos is its own page, as the panels stay in the page there.
+  panels.memos.button.onclick = () => { if (sheetsAtSide()) toggle('memos'); else { close(); openMemos(); } };
+
   const note = $('#methodNote', container);
   if (note) {
     $('#methodNoteYes', note).onclick = method.choose;
@@ -105,50 +139,26 @@ export function wireProjectBar(container, { project, method, explain = null, onC
     };
   }
 
-  const showHistory = () => { historyBox.innerHTML = CLOSE + historyHtml(project); };
-  const closeHistory = () => { historyBox.hidden = true; historyButton.setAttribute('aria-expanded', 'false'); };
-  historyButton.onclick = () => {
-    if (historyBox.hidden && !methodBox.hidden) { methodBox.hidden = true; methodButton.setAttribute('aria-expanded', 'false'); }
-    historyBox.hidden = !historyBox.hidden;
-    historyButton.setAttribute('aria-expanded', String(!historyBox.hidden));
-    if (!historyBox.hidden) {
-      showHistory();
-      $('h2', historyBox).focus(); // the button is folded away, so focus goes to the panel
-    }
-  };
-  memosButton.onclick = () => { close(); openMemos(); };
-
-  // Closes the panels; focus goes back to the button that opened one.
-  const close = ({ focus = false } = {}) => {
-    const opener = !methodBox.hidden ? methodButton : !historyBox.hidden ? historyButton : null;
-    methodBox.hidden = true;
-    methodButton.setAttribute('aria-expanded', 'false');
-    historyBox.hidden = true;
-    historyButton.setAttribute('aria-expanded', 'false');
-    if (focus && opener) opener.focus();
-    return opener !== null;
-  };
   const onEscape = (event) => {
     if (event.key !== 'Escape') return;
     if (close({ focus: true })) event.stopPropagation();
   };
   container.addEventListener('keydown', onEscape, true);
-  for (const box of [methodBox, historyBox]) box.addEventListener('click', (event) => { if (event.target.closest('[data-close-panel]')) close({ focus: true }); });
+  for (const { box } of Object.values(panels)) box.addEventListener('click', (event) => { if (event.target.closest('[data-close-panel]')) close({ focus: true }); });
   find('#projectBox')?.addEventListener('keydown', (event) => { if (!container.contains(event.target)) onEscape(event); }, true);
-  // refresh: keeps an open history list up to date after a change.
-  // close: for a change of tab, so a panel never covers the new tab.
-  const buttons = { method: methodButton, history: historyButton };
-  const boxes = { method: methodBox, history: historyBox };
   return {
     // open('history'): opens a panel if it is closed.
     // focusKey: where focus goes in the Method panel.
-    open: (panel, focusKey = null) => {
-      if (boxes[panel].hidden) buttons[panel].click();
-      if (panel === 'method' && focusKey) showMethod(focusKey);
+    open: (name, focusKey = null) => {
+      if (panels[name].box.hidden) toggle(name);
+      if (name === 'method' && focusKey) showMethod(focusKey);
     },
+    // refresh: keeps an open audit trail or memo list up to date after a change.
     refresh: () => {
       if (!historyBox.hidden) showHistory();
+      if (!memosBox.hidden && !memosBox.contains(document.activeElement)) showMemos();
     },
+    // close: for a change of tab, so a panel never covers the new tab.
     close,
   };
 }
