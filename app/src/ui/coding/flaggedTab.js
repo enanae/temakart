@@ -19,6 +19,8 @@ import { closenessLabel } from '../../core/closeness.js';
 import { typicalOrder } from '../../core/groupRuns.js';
 import { toolOn } from '../../core/route.js';
 import { markedHtml } from './parts.js';
+import { searchedWith } from '../../core/closeToCode.js';
+import { fromSearch, sampleOf, seedFor, nearestCoded, wouldSuggest, agreement, SAMPLE_SIZE } from '../../core/suggestionSources.js';
 
 export const FLAG_KINDS = Object.freeze({ SUGGESTIONS: 'suggestions', NEGATIVE: 'negative', OUTLIERS: 'outliers' });
 
@@ -48,7 +50,7 @@ export function outlierAnswers(ws) {
 // The tabs this method shows, and the one open now.
 function tabsOf(ws) {
   const tool = ws.routeNav.step?.tool;
-  const fallback = ws.tab === 'outliers' ? FLAG_KINDS.OUTLIERS : (KIND_OF_TOOL[tool] ?? FLAG_KINDS.NEGATIVE);
+  const fallback = ws.tab === 'outliers' ? FLAG_KINDS.OUTLIERS : sampleMode(ws) ? FLAG_KINDS.SUGGESTIONS : (KIND_OF_TOOL[tool] ?? FLAG_KINDS.NEGATIVE);
   const choice = ws.flagChoice?.tab === ws.tab && ws.flagChoice?.tool === tool ? ws.flagChoice.kind : null;
   const open = choice ?? fallback;
   const on = (t) => toolOn(ws.project, t);
@@ -64,7 +66,10 @@ function tabsOf(ws) {
 // Design round 30: where the method guards against being steered (Nelson's
 // Pattern confirmation, blind coding), the computer's reason stays hidden
 // until the person has decided (Buçinca et al. 2021).
-const hiddenFirst = (ws) => ws.routeNav.step?.label === 'Pattern confirmation' || toolOn(ws.project, 'groupsHidden');
+// Opened from "Find answers close to this code", the tab searches instead.
+const searchAsked = (ws) => ws.closeFor?.tab === ws.tab && ws.closeFor?.tool === ws.routeNav.step?.tool;
+const sampleMode = (ws) => ws.routeNav.step?.label === 'Pattern confirmation' && !searchAsked(ws);
+const hiddenFirst = (ws) => sampleMode(ws) || toolOn(ws.project, 'groupsHidden');
 
 const HIDDEN_SIDE = `<div class="flagSide hiddenSide">
     <h3 class="small">Suggestion hidden until you decide</h3>
@@ -83,12 +88,41 @@ function skippedLast(list, skipped, indexOf) {
   return [...list.filter((x) => !skipped.has(indexOf(x))), ...list.filter((x) => skipped.has(indexOf(x)))];
 }
 
+// Where the Suggestions come from (core/suggestionSources.js): a random
+// sample in Pattern confirmation; else a search from the code's definition
+// and its answers when it has a definition; else the answers close to a
+// coded answer. { kind, items, state, error }.
+function suggestionsOf(ws, code, close) {
+  const coded = ws.indexesWith(code);
+  const notThis = ws.project.challengeOf(code).notThis.map((id) => ws.indexById.get(id)).filter((i) => i !== undefined);
+  const decided = new Set([...coded, ...notThis]);
+  if (sampleMode(ws)) {
+    ws.flagSamples ??= new Map();
+    if (!ws.flagSamples.has(code)) {
+      const uncoded = ws.answers.map((_, i) => i).filter((i) => !decided.has(i));
+      ws.flagSamples.set(code, sampleOf(uncoded, seedFor(ws.project.computerTools.seed, code)));
+    }
+    const items = ws.flagSamples.get(code).filter((i) => !decided.has(i)).map((i) => ({ index: i, same: [i], ...nearestCoded(ws.vectors, i, coded) }));
+    return { kind: 'sample', items };
+  }
+  const definition = ws.project.codeCards.of(code).definition.trim();
+  if (!definition) return { kind: 'close', items: close, coded: coded.length };
+  const search = ws.closeSearch;
+  const current = search && search.code === code && search.definition === definition && search.coded === coded.length;
+  if (!current) ws.findCloseToCode(code);
+  const now = ws.closeSearch;
+  if (now?.state !== 'ready') return { kind: 'search', items: [], state: now?.state ?? 'reading', error: now?.error, coded: coded.length };
+  return { kind: 'search', items: fromSearch(ws.vectors, now.hits, coded, decided), state: 'ready', coded: coded.length };
+}
+
 // Every list, for the counts on the tabs and the answer shown.
 function listsOf(ws, code) {
   const lists = { [FLAG_KINDS.SUGGESTIONS]: [], [FLAG_KINDS.NEGATIVE]: [], [FLAG_KINDS.OUTLIERS]: [], codedCount: 0, together: [] };
   if (code) {
     const { close, unlike, codedCount, together } = ws.challenge(code);
-    lists[FLAG_KINDS.SUGGESTIONS] = skippedLast(close, skippedSet(ws, FLAG_KINDS.SUGGESTIONS, code), (x) => x.index);
+    const source = suggestionsOf(ws, code, close);
+    lists.source = source;
+    lists[FLAG_KINDS.SUGGESTIONS] = skippedLast(source.items, skippedSet(ws, FLAG_KINDS.SUGGESTIONS, code), (x) => x.index);
     lists[FLAG_KINDS.NEGATIVE] = skippedLast(unlike, skippedSet(ws, FLAG_KINDS.NEGATIVE, code), (x) => x.index);
     Object.assign(lists, { codedCount, together });
   }
@@ -97,9 +131,11 @@ function listsOf(ws, code) {
   return lists;
 }
 
-function tabsHtml(shown, open, lists) {
+const tabName = (ws, kind) => (kind === FLAG_KINDS.SUGGESTIONS && sampleMode(ws) ? 'Random sample' : TAB_NAMES[kind]);
+
+function tabsHtml(ws, shown, open, lists) {
   if (shown.length < 2) return '';
-  return `<div class="seg flagTabs" role="group" data-arrows aria-label="What the computer flagged">${shown.map((kind) => `<button class="${kind === open ? 'on' : ''}" aria-pressed="${kind === open}" data-flag-kind="${kind}" data-focus="flag-${kind}">${TAB_NAMES[kind]} <span class="count">${lists[kind].length}</span></button>`).join('')}</div>`;
+  return `<div class="seg flagTabs" role="group" data-arrows aria-label="What the computer flagged">${shown.map((kind) => `<button class="${kind === open ? 'on' : ''}" aria-pressed="${kind === open}" data-flag-kind="${kind}" data-focus="flag-${kind}">${tabName(ws, kind)} <span class="count">${lists[kind].length}</span></button>`).join('')}</div>`;
 }
 
 function codePicker(ws, codes, code) {
@@ -139,12 +175,39 @@ function decisionsHtml(keys) {
 
 const left = (n) => (n > 1 ? `<p class="small">${plural(n - 1, 'more answer')} after this one.</p>` : '');
 
-function suggestionHtml(ws, code, list, hidden) {
-  if (!list.length) return `<p class="small" tabindex="-1" data-focus="closeEnd">No answer without “${esc(code)}” is close in meaning to the coded ones.</p>`;
+// What the list is, in one line above the answer.
+function sourceLine(ws, code, source) {
+  if (source.kind === 'sample') return `<p class="small">A random sample of ${SAMPLE_SIZE} answers without “${esc(code)}”. Decide for each; then you see whether the computer would have suggested it.</p>`;
+  if (source.kind === 'search') return `<p class="small">Answers without “${esc(code)}”, closest in meaning to ${searchedWith(true, source.coded)} first.</p>`;
+  return '';
+}
+
+function sampleDone(ws, code) {
+  const log = ws.sampleLog?.get(code) ?? [];
+  if (!log.length) return `<p class="small" tabindex="-1" data-focus="closeEnd">Every answer in the sample has “${esc(code)}” already.</p>`;
+  const a = agreement(log);
+  return `<p tabindex="-1" data-focus="closeEnd"><b>Random sample done.</b> You added “${esc(code)}” to ${a.added} of ${plural(a.decided, 'answer')}; the computer would have suggested ${a.suggested}. You agreed on ${a.agreed} of ${a.decided}.</p>`;
+}
+
+function suggestionHtml(ws, code, list, hidden, source) {
+  if (source.kind === 'search' && source.state !== 'ready') {
+    return source.state === 'failed'
+      ? `<p class="formError" role="alert" tabindex="-1" data-focus="closeEnd">The search did not work: ${esc(source.error)}</p>`
+      : '<p class="small" role="status" tabindex="-1" data-focus="closeEnd">Reading the definition with the embedding model, in this browser.</p>';
+  }
+  if (!list.length) {
+    if (source.kind === 'sample') return sampleDone(ws, code);
+    if (source.kind === 'close' && !source.coded) return `<p class="small" tabindex="-1" data-focus="closeEnd">Write a definition of “${esc(code)}” in the codebook, or code an answer with it, first. A code's name alone says too little.</p>`;
+    return `<p class="small" tabindex="-1" data-focus="closeEnd">No answer without “${esc(code)}” is close in meaning to the coded ones.</p>`;
+  }
   const [first] = list;
-  return `<div class="flagPair">
-      ${side('Not coded', ws, first.index, code, hidden ? sameNote(ws, first) : `${closenessLabel(first.similarity)}${shared(ws, first.index, first.nearest)} · ${sameNote(ws, first)}`)}
-      ${hidden ? HIDDEN_SIDE : side(`Coded “${esc(code)}”`, ws, first.nearest, code, esc(ws.studentName(first.nearest)))}
+  const how = first.nearest === null ? 'close to the definition' : `${closenessLabel(first.similarity)}${shared(ws, first.index, first.nearest)}`;
+  const compared = first.nearest === null
+    ? `<div class="flagSide"><h3 class="small">Definition of “${esc(code)}”</h3><p>${esc(ws.project.codeCards.of(code).definition)}</p></div>`
+    : side(`Coded “${esc(code)}”`, ws, first.nearest, code, esc(ws.studentName(first.nearest)));
+  return `${sourceLine(ws, code, source)}<div class="flagPair">
+      ${side('Not coded', ws, first.index, code, hidden ? sameNote(ws, first) : `${how} · ${sameNote(ws, first)}`)}
+      ${hidden ? HIDDEN_SIDE : compared}
     </div>
     ${whyField()}
     ${decisionsHtml([['Add the code', 'addCode', 'Y'], ['Not this', 'notThis', 'N'], ['Skip', 'flagSkip', 'J']])}
@@ -195,7 +258,7 @@ export function renderFlaggedTab(body, ws) {
   const code = ws.challengeCode ?? codes[0]?.code ?? null;
   ws.challengeCode = code;
   const lists = listsOf(ws, code);
-  const tabs = tabsHtml(shown, open, lists);
+  const tabs = tabsHtml(ws, shown, open, lists);
   let panel;
   if (open === FLAG_KINDS.OUTLIERS) {
     panel = outlierHtml(ws, lists[FLAG_KINDS.OUTLIERS]);
@@ -207,11 +270,29 @@ export function renderFlaggedTab(body, ws) {
       ? `<p data-help="">${plural(lists.together.length, 'student')} got this code from the file's codes column, which codes the whole student. For each, the computer uses the one answer closest to the code's other answers.</p>`
       : '';
     panel = codePicker(ws, codes, code) + whole + (open === FLAG_KINDS.SUGGESTIONS
-      ? suggestionHtml(ws, code, lists[FLAG_KINDS.SUGGESTIONS], hiddenFirst(ws))
+      ? suggestionHtml(ws, code, lists[FLAG_KINDS.SUGGESTIONS], hiddenFirst(ws), lists.source)
       : negativeHtml(ws, code, lists[FLAG_KINDS.NEGATIVE], lists.codedCount, hiddenFirst(ws)));
   }
-  body.innerHTML = `${help}${tabs}<div class="flagPanel" role="region" aria-label="${TAB_NAMES[open]}">${panel}</div>`;
+  body.innerHTML = `${help}${tabs}<div class="flagPanel" role="region" aria-label="${tabName(ws, open)}">${panel}</div>`;
   wire(body, ws, open, code, lists);
+}
+
+// A decision on the Suggestions tab. In the random sample the person
+// decided before seeing the computer's view, so the code is theirs, and
+// the decision counts towards how often the two agreed.
+function decideSuggestion(ws, code, belongs, why, item, lists) {
+  const sample = lists.source?.kind === 'sample';
+  if (sample) {
+    ws.sampleLog ??= new Map();
+    if (!ws.sampleLog.has(code)) ws.sampleLog.set(code, []);
+    ws.sampleLog.get(code).push({ added: belongs, suggested: wouldSuggest(item) });
+  }
+  ws.decideClose(belongs, why, item, sample ? { suggested: false, step: 'Pattern confirmation, random sample' } : {});
+  if (sample && lists[FLAG_KINDS.SUGGESTIONS].length === 1) {
+    const a = agreement(ws.sampleLog.get(code));
+    ws.project.history.add(`Pattern confirmation, “${code}”: random sample of ${plural(a.decided, 'answer')} (seed ${ws.project.computerTools.seed}); added the code to ${a.added}, the computer would have suggested ${a.suggested}, agreed on ${a.agreed}`);
+    ws.save();
+  }
 }
 
 function wire(body, ws, open, code, lists) {
@@ -219,6 +300,7 @@ function wire(body, ws, open, code, lists) {
   for (const button of $$('[data-flag-kind]', body)) {
     button.onclick = () => {
       ws.flagChoice = { tab: ws.tab, tool, kind: button.dataset.flagKind };
+      ws.closeFor = null;
       ws.focusNext(`flag-${button.dataset.flagKind}`);
       ws.render();
     };
@@ -237,12 +319,13 @@ function wire(body, ws, open, code, lists) {
   // Once decided, a hidden reason is said, so the person can compare.
   const reveal = () => {
     if (!hiddenFirst(ws) || !first) return;
-    if (open === FLAG_KINDS.SUGGESTIONS) ws.say(`Decided. The computer found it ${closenessLabel(first.similarity).toLowerCase()} to the coded answer from ${ws.studentName(first.nearest).toLowerCase()}.`);
+    if (open === FLAG_KINDS.SUGGESTIONS && sampleMode(ws)) ws.say(`Decided. The computer ${wouldSuggest(first) ? 'would have suggested it' : 'would not have suggested it'}${first.nearest === null ? '' : `: ${closenessLabel(first.similarity).toLowerCase()} to the coded answer from ${ws.studentName(first.nearest).toLowerCase()}`}.`);
+    else if (open === FLAG_KINDS.SUGGESTIONS) ws.say(`Decided. The computer found it ${first.nearest === null ? 'close to the definition' : `${closenessLabel(first.similarity).toLowerCase()} to the coded answer from ${ws.studentName(first.nearest).toLowerCase()}`}.`);
     else ws.say(`Decided. The computer found it the furthest from the rest of “${code}”.`);
   };
   const actions = {
-    addCode: () => { ws.decideClose(true, why(), first); reveal(); },
-    notThis: () => { ws.decideClose(false, why(), first); reveal(); },
+    addCode: () => { decideSuggestion(ws, code, true, why(), first, lists); reveal(); },
+    notThis: () => { decideSuggestion(ws, code, false, why(), first, lists); reveal(); },
     keepCode: () => { ws.decideUnlike(true, why(), first); reveal(); },
     removeCode: () => { ws.decideUnlike(false, why(), first); reveal(); },
     outlierOpen: () => { ws.go(first.i); ws.focusNext('quote'); ws.openStepWithTab('code'); },

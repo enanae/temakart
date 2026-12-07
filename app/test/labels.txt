@@ -530,9 +530,7 @@ NMF (non-negative matrix factorisation of TF-IDF)	baseline 2026-12-06
 Name	baseline 2026-12-06
 Names and definitions	baseline 2026-12-06
 Negative cases	baseline 2026-12-06
-Negative cases, “…”: added the code to …	baseline 2026-12-06
 Negative cases, “…”: kept the code for …	baseline 2026-12-06
-Negative cases, “…”: not this, …	baseline 2026-12-06
 Negative cases, “…”: removed the code from …	baseline 2026-12-06
 New code	baseline 2026-12-06
 New code for the codebook	baseline 2026-12-06
@@ -697,7 +695,6 @@ Save name	baseline 2026-12-06
 Save note	baseline 2026-12-06
 Save the file…	baseline 2026-12-06
 Saved … (…) to this computer	baseline 2026-12-06
-Search again	baseline 2026-12-06
 Search terms	baseline 2026-12-06
 See its answers	baseline 2026-12-06
 See its …	baseline 2026-12-06
@@ -1047,3 +1044,6 @@ Closest other answer	plain: the most similar answer from another student
 Suggestion hidden until you decide	field: decide before you see the computer's reason (Buçinca et al. 2021); design round 30
 Show the …	plain: show the answers counted just before (design round 30)
 Remove the …	software: Remove, as on every other code button here; undo all suggested codings (Schroeder et al. 2025)
+Random sample	field: confirmation on a random sample of the data (Nelson 2020)
+Definition of “…”	guide
+Pattern confirmation, random sample	field: pattern confirmation (Nelson 2020)

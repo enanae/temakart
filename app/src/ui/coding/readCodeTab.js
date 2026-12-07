@@ -563,7 +563,7 @@ function wire(body, ws) {
   for (const chip of $$('[data-peek]', body)) chip.onclick = () => ws.peek(chip.dataset.peek);
   $('#peekRemove', body)?.addEventListener('click', () => ws.removeCode(ws.peekCode));
   $('#peekCardOpen', body)?.addEventListener('click', () => ws.openCard(ws.peekCode));
-  $('#peekClose', body)?.addEventListener('click', () => ws.openCard(ws.peekCode, 'close'));
+  $('#peekClose', body)?.addEventListener('click', () => ws.openSuggestions(ws.peekCode));
   for (const b of $$('[data-uncode]', body)) b.onclick = () => ws.uncodePart(b.dataset.uncode, ws.peekCode);
   for (const b of $$('[data-quote-seg]', body)) b.onclick = () => ws.quotePart(b.dataset.quoteSeg);
   wireCondense(body, ws);

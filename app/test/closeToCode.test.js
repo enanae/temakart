@@ -26,11 +26,13 @@ test('the search is described in words', () => {
   assert.equal(searchedWith(false, 3), 'the 3 answers that have it');
 });
 
-test('the codebook entry offers the search, and it is written to the audit trail', async () => {
+test('the codebook entry offers the search on the Suggestions tab (one door, design round 30), and it is written to the audit trail', async () => {
   const fs = await import('node:fs');
   const book = fs.readFileSync(new URL('../src/ui/coding/codebookTab.js', import.meta.url), 'utf8');
   const ws = fs.readFileSync(new URL('../src/ui/coding/codingWorkspace.js', import.meta.url), 'utf8');
   assert.match(book, /close: 'Find answers close to this code'/);
-  assert.match(book, /\['merge', 'split', 'answers', 'close'\]/);
+  assert.match(book, /ws\.openSuggestions\(code\)/);
+  const tab = fs.readFileSync(new URL('../src/ui/coding/flaggedTab.js', import.meta.url), 'utf8');
+  assert.match(tab, /ws\.findCloseToCode\(code\)/, 'the Suggestions tab searches from the definition');
   assert.match(ws, /Searched for answers close in meaning to the code/);
 });
