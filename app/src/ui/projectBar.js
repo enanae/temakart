@@ -22,10 +22,18 @@ export function projectButtonsHtml() {
   return `<span class="projectBox" id="projectBox">
     <span class="projectButtons" id="projectButtons" role="group" aria-label="Project" data-arrows>
     <button class="btn small show" id="methodButton" data-focus="methodButton" aria-expanded="false" aria-controls="projectMethod">Method</button>
-    <button class="btn small show" id="memosToggle" data-focus="memosToggle" aria-expanded="false" aria-controls="projectMemos">Memos</button>
+    <button class="btn small show" id="memosToggle" data-focus="memosToggle" aria-expanded="false" aria-controls="projectMemos">Memos <span class="n" data-memo-count></span></button>
     <button class="btn small show" id="historyToggle" data-focus="historyToggle" aria-expanded="false" aria-controls="projectHistory">Audit trail</button>
     <button class="btn small show" id="outputsToggle" data-focus="outputsToggle" aria-expanded="false" aria-controls="projectOutputs">Draft and exports</button>
     <button class="btn small back" id="newFile" data-focus="newFile">Load another file</button></span></span>`;
+}
+
+// Round 13 (7 Dec): the expert reader found that nothing showed whether
+// memos were being written ("throughout" in name only; the report said 0
+// at the end). The Memos button carries the count, as Your codes does.
+export function showMemoCount(container, project) {
+  const n = project.memos?.memos?.length ?? 0;
+  for (const el of container.querySelectorAll('[data-memo-count]')) el.textContent = String(n);
 }
 
 // Puts the project buttons in the step header, which the Project overview

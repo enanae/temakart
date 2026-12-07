@@ -1681,3 +1681,5 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 @media (min-width:1024px) and (max-width:1365px){
   .readBar .btn.back .wideOnly{display:inline;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+/* Round 13: the memo count on the Memos button, as on Your codes. */
+[data-memo-count]{margin-left:6px;color:var(--soft);font-weight:400}
