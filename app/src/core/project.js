@@ -596,8 +596,7 @@ export class Project {
       return code ?? null;
     });
     if (report.made || report.placed) {
-      const left = report.left ? `; ${report.left} ${report.left === 1 ? 'code' : 'codes'} left ungrouped, as six categories were already at the top level` : '';
-      this.history.add(`Grouped ${report.placed} imported ${report.placed === 1 ? 'code' : 'codes'} into ${report.made} ${report.made === 1 ? 'category' : 'categories'} from the parent codes in the REFI-QDA project${left}`);
+      this.history.add(`Grouped ${report.placed} imported ${report.placed === 1 ? 'code' : 'codes'} into ${report.made} ${report.made === 1 ? 'category' : 'categories'} from the parent codes in the REFI-QDA project`);
     }
     return report;
   }

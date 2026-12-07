@@ -1,17 +1,17 @@
 // Categories group a researcher's codes, after coding. Each says what makes
 // it different from the others, and pairs of categories can say what
 // separates them (the lines on the map). Categories wear the theme
-// highlighter colours, six at most at once, as in the style guide.
+// highlighter colours. There are six; from the seventh top-level category
+// on, a colour is used again (the least used one), so a Nelson run with
+// many named patterns is not cut off at six (design round 31).
 // Codes are referred to by name, so nothing here holds interview text.
 // Levels (design round 5, option A): a category can be grouped under
 // another, up to three levels of categories above the codes (Elo and
 // Kyngäs's subcategories, generic and main categories; Braun and Clarke's
 // subthemes, themes and overarching themes; King's hierarchical template).
-// A category below the top wears its top category's colour, so the six
-// colours limit only the top level.
+// A category below the top wears its top category's colour.
 import { HIGHLIGHTERS } from './themes.js';
 
-export const MAX_CATEGORIES = HIGHLIGHTERS.length; // at the top level
 export const MAX_LEVELS = 3;
 
 import { sameName } from './names.js';
@@ -126,12 +126,18 @@ export class CategoryBook {
       this.colourTree(category, this.topOf(parent).colour);
       return;
     }
-    if (this.top.length >= MAX_CATEGORIES) throw new Error('Six at the top level at most, one per highlighter colour. Group it under another one, or move one of the top ones under another first.');
     category.parent = null;
-    this.colourTree(category, this.freeColour());
+    this.colourTree(category, this.freeColour(category));
   }
 
-  freeColour() { return HIGHLIGHTERS.find((h) => !this.top.some((c) => c.colour === h)); }
+  // An unused highlighter, or else the one the fewest top-level categories
+  // wear (the first of those), so colours repeat as evenly as they can.
+  freeColour(except = null) {
+    const uses = new Map(HIGHLIGHTERS.map((h) => [h, 0]));
+    for (const c of this.top) if (c !== except && uses.has(c.colour)) uses.set(c.colour, uses.get(c.colour) + 1);
+    const fewest = Math.min(...uses.values());
+    return HIGHLIGHTERS.find((h) => uses.get(h) === fewest);
+  }
 
   colourTree(category, colour) {
     for (const c of [category, ...this.descendantsOf(category)]) c.colour = colour;
@@ -143,10 +149,10 @@ export class CategoryBook {
   // project has it, or null when the project does not have it; only codes
   // the project has are placed, and a code already in a category stays
   // where it is. Below the third level, codes go in the third-level
-  // category; with six categories at the top already, a tree stays out.
-  // tree: [{ name, children }]. Returns { made, placed, left } counts.
+  // category.
+  // tree: [{ name, children }]. Returns { made, placed } counts.
   bringInTree(tree, stored) {
-    const report = { made: 0, placed: 0, left: 0 };
+    const report = { made: 0, placed: 0 };
     const has = (node) => stored(node.name) !== null || node.children.some(has);
     const codesIn = (node) => [stored(node.name), ...node.children.flatMap(codesIn)].filter((c) => c !== null);
     const put = (code, category) => {
@@ -162,7 +168,6 @@ export class CategoryBook {
       if (depth >= MAX_LEVELS) { for (const c of codesIn(node)) put(c, parent); return; }
       let category = this.categories.find((c) => sameName(c.name, node.name));
       if (!category) {
-        if (!parent && this.top.length >= MAX_CATEGORIES) { report.left += codesIn(node).length; return; }
         category = this.create(node.name, parent?.id ?? null);
         report.made++;
       }
@@ -177,13 +182,12 @@ export class CategoryBook {
   loose(allCodes) { return allCodes.filter((code) => !this.categoryOf(code)); }
 
   // Throws with a message for the person when the name is empty or taken,
-  // or when six categories are already at the top level.
+  // or when the place it would go is too deep.
   // parentId: the category to group it under, or null for the top level.
   create(name, parentId = null) {
     this.checkName(name);
     const parent = parentId ? this.byId(parentId) : null;
     if (parent && this.depthOf(parent) + 1 >= MAX_LEVELS) throw new Error(`At most ${MAX_LEVELS} levels. Group it under a category higher up.`);
-    if (!parent && this.top.length >= MAX_CATEGORIES) throw new Error('Six at the top level at most, one per highlighter colour. Group the new one under one of them, or remove one first.');
     const colour = parent ? this.topOf(parent).colour : this.freeColour();
     const category = { id: `c${this.next++}`, name: name.trim(), colour, codes: [], difference: '', parent: parent?.id ?? null };
     this.categories.push(category);
@@ -204,9 +208,6 @@ export class CategoryBook {
   // under it move up one level, to where it was.
   remove(category) {
     const children = this.childrenOf(category);
-    if (!category.parent && this.top.length - 1 + children.length > MAX_CATEGORIES) {
-      throw new Error(`Its ${children.length} categories would move to the top level, which has room for six. Group them under another category first.`);
-    }
     for (const child of children) child.parent = category.parent ?? null;
     const index = this.categories.indexOf(category);
     this.categories.splice(index, 1);
