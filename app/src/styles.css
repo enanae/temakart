@@ -1015,7 +1015,6 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .relateStep h3{margin:0}
 .relatePicks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}
 .relatePick{display:grid;gap:4px;min-width:min(260px,100%)}
-.relateColumns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
 .relateColumn{border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;min-width:0}
 .relateColumn h4{margin:0}
 .relateStep h4{margin:12px 0 4px}
@@ -1029,7 +1028,6 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .relationList,.sortList{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 .relationRow,.sortRow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
 .sortRow p{margin:0}
-@media (max-width:760px){.relateColumns{grid-template-columns:1fr}}
 .matrixTop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
 .matrixTop .matrixPick{flex:none;flex-wrap:nowrap;align-items:center}
 .matrixTop .matrixPick label{white-space:nowrap}
@@ -1385,3 +1383,26 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
 .xl.colSheet th{font-weight:700}
 .xl.colSheet td{cursor:default}
 .xl.colSheet td:hover{outline:0}
+
+/* Design round 27: relating categories. The overlap of A and B as two
+   circles (A light blue, B yellow), and the relations as a diagram. */
+.overlapBox{display:grid;justify-items:center;gap:6px;margin:12px 0 8px}
+.overlap{width:100%;max-width:320px;height:auto}
+.overlap .circA{fill:color-mix(in srgb,var(--lblue) 40%,white);stroke:var(--ink);fill-opacity:.8}
+.overlap .circB{fill:color-mix(in srgb,var(--yellow) 45%,white);stroke:var(--ink);fill-opacity:.7}
+.overlap text{font:700 18px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink);cursor:pointer}
+.overlap text.on{text-decoration:underline;text-decoration-thickness:2px}
+.overlap text.lab{font-size:13px;cursor:default;fill:var(--soft)}
+.relateStep .relateColumn{max-width:760px;width:100%;margin:0 auto}
+.relationsMap{margin:8px 0 12px}
+.relationsMap{display:grid;justify-items:center}
+.relationsMap svg{max-width:100%;height:auto}
+@media (max-width:600px){.relationsMap{overflow-x:auto;justify-items:start}.relationsMap svg{max-width:none}} /* at its own size on a phone, so the words stay readable; it scrolls sideways */
+.relNode rect{fill:var(--paper);stroke:var(--ink);stroke-width:1}
+.relNode.core rect{stroke-width:3}
+.relNode text{font:600 13px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
+.relArrow{stroke:var(--dblue);stroke-width:2}
+.relHeadPath{fill:var(--dblue)}
+.relWordsBg{fill:#e7f4f7}
+.relWords{font:400 11px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
+.relChip{display:inline-block;border:1px solid var(--ink);border-radius:8px;padding:1px 8px;font-weight:600}

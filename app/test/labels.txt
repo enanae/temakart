@@ -1054,3 +1054,4 @@ Your data by question and students	plain: screen reader name for the overview's 
 Shown with each answer (attribute)	software: NVivo and ATLAS.ti call background variables attributes; plain words first (guide rule 3)
 Not used	plain: a column the app does not read
 Shown with each answer (attribute) Background columns, also for comparing groups	software: NVivo attributes; same words as the sheet key
+Answers to show	plain: screen reader name for the Only A / Both / Only B choice (design round 27)
