@@ -66,7 +66,7 @@ kbd{font:600 var(--t-foot)/1 "Figtree",system-ui,sans-serif;border:1px solid var
 .btn{min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:600;cursor:pointer;white-space:nowrap}
 /* One INTED colour per kind of effect, each with its own icon so colour is never the only sign.
    A plain white button backs out safely (Cancel, Keep it, Undo, Close). */
-/* Design round 35 (7 Dec): one rule for how buttons look.
+/* Design round 37 (7 Dec): one rule for how buttons look.
    1 Colour says what a button does (go, make, show, decide, away; 12-04 mapping).
    2 A full fill means "your next move": one per view, set by ui/mainMove.js
      from the screen's main job (class main). Every other coloured button
@@ -452,7 +452,7 @@ u.near{text-decoration:underline 3px var(--lblue);text-underline-offset:3px;text
 button.code{cursor:pointer;color:var(--ink)}
 button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .code .x{color:var(--soft);font-weight:400}
-/* Design round 35: codes on an answer are tags, not buttons: grey, flat, 28 px */
+/* design round 37: codes on an answer are tags, not buttons: grey, flat, 28 px */
 #answerCodes .code,span.code{min-height:28px;padding:0 9px;background:#eeeef0}
 #answerCodes .code:not(.fromSuggestion),span.code{border:0} /* a code applied from a suggestion keeps its dashed edge */
 #answerCodes .code:hover{background:#e2e2e6}
@@ -479,7 +479,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .seg,.pageTabs{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;background:#ececee;border-radius:calc(var(--r) + 2px);border:0}
 .seg button,.pageTab{min-height:28px;min-width:44px;padding:0 12px;border:1px solid transparent;border-radius:var(--r);background:transparent;color:var(--ink);font:600 var(--t-sub)/1.2 "Figtree",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .seg button:not(.on):hover,.pageTab:not([aria-current]):hover{background:rgba(17,17,17,.06)}
-.seg button.on,.pageTab[aria-current="page"]{background:var(--paper);box-shadow:0 1px 2px rgba(17,17,17,.22);cursor:default} /* design round 35: selected = raised white, not an ink ring */
+.seg button.on,.pageTab[aria-current="page"]{background:var(--paper);box-shadow:0 1px 2px rgba(17,17,17,.22);cursor:default} /* design round 37: selected = raised white, not an ink ring */
 .seg button:focus-visible,.pageTab:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pageTabs{width:max-content;max-width:100%}
 @media (pointer:coarse){.seg button,.pageTab{min-height:40px}}
@@ -1376,7 +1376,7 @@ button.lineChip,button.stopName{cursor:pointer}
 button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border:1px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);font:600 var(--t-body)/1.2 "Figtree",system-ui,sans-serif;text-align:left}
 .move .x{font-weight:400;color:var(--soft);font-size:1.15em;line-height:1}
 .lineChip.add{border:1px solid var(--pencil);background:var(--paper);font-weight:400}
-span.lineChip{border:0;background:#eeeef0} /* design round 35: a step's tool that is not pressable is a tag */
+span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool that is not pressable is a tag */
 .lineChip.add span{font-weight:700}
 :is(button.lineChip,button.stopName):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .landed{outline:3px solid var(--yellow);outline-offset:2px}

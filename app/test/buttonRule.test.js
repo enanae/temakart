@@ -1,4 +1,4 @@
-// Design round 35 (7 Dec): one rule for how buttons look. Colour says what a
+// Design round 37 (7 Dec): one rule for how buttons look. Colour says what a
 // button does; a full fill means "your next move" (one per view, chosen by
 // ui/mainMove.js); open and selected are a light-blue wash; the ink ring is
 // keyboard focus only; codes on an answer are flat grey tags.

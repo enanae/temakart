@@ -484,5 +484,5 @@ const meter = computerMeter($('#privacy'));
 startArrowGroups();
 startSubmitKey();
 mountVersion($('#version'));
-watchMainMove(); // design round 35: one full fill per view, the next move
+watchMainMove(); // design round 37: one full fill per view, the next move
 showStart(places.left?.session);

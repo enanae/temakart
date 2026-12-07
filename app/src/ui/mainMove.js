@@ -1,4 +1,4 @@
-// Design round 35 (7 Dec): one full fill per view, and it means "your next
+// Design round 37 (7 Dec): one full fill per view, and it means "your next
 // move". Every other coloured button wears a wash of its colour (styles.css).
 // The screen's main job decides which move that is: MAIN_MOVES lists them in
 // order, and the first one that is shown and can be pressed gets class

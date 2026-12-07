@@ -6,7 +6,7 @@
 //
 // Limits are per device. They are set so that the heaviest screens of
 // 6 December fail (main a46cf18), about the top tenth for each count; lower
-// them as the screens get lighter. Filled buttons: since design round 35 a
+// them as the screens get lighter. Filled buttons: since design round 37 a
 // full fill means "your next move" (ui/mainMove.js), so one per view.
 export const LIMITS = {
   laptop: { wordsInView: 260, words: 500, controlsInView: 20, doors: 9, filledInView: 1 },
