@@ -115,6 +115,7 @@ const ROUTES_BEFORE_VERSION_6 = {
   'fw/gale': without('preliminaryCoding'),
   'hyb/fereday': without('familiarisation'),
 };
+const ROUTES_BEFORE_VERSION_12 = ['gt/straussian'];
 const ROUTES_BEFORE_VERSION_3 = { 'gt/straussian': withCodebook, 'gt/classic': withCodebook, 'gt/constructivist': categoriesFirst };
 
 // Whether the person changed the route: tools switched on or off, or
@@ -159,6 +160,16 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
+  // Version 12 (design round 36): the Straussian route makes categories
+  // before axial coding and gains Selective coding. Its route before that
+  // is the one version 11 kept (stepsBefore11).
+  if (ROUTES_BEFORE_VERSION_12.includes(key)) {
+    const before12 = routeOf(project, { before11: true }).map((step) => step.tool);
+    if (before12.join() !== later.join()) {
+      if (!(routesVersion >= 12)) worked.unshift(before12);
+      later = before12;
+    }
+  }
   // Version 11, the newest: the kinds' steps before design round 17. Every
   // older route is worked out from these.
   const old = routeOf(project, { before11: true }).map((step) => step.tool);

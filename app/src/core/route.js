@@ -248,7 +248,7 @@ export function preconceptionsHelp(methodId) {
 // Theoretical coding (Glaser, Charmaz), axial coding (Strauss and Corbin),
 // connecting codes (hybrid).
 const RELATE_PURPOSE = {
-  straussian: 'Relate subcategories to each category with the paradigm model (conditions, actions and interactions, consequences), then choose a core category (selective coding) and sort your memos.',
+  straussian: 'Relate subcategories to each category with the paradigm model (conditions, actions and interactions, consequences), and sort your memos.',
   classic: 'Relate the categories to the core category with the coding families, such as the six Cs, and sort your memos.',
   constructivist: 'Compare two categories and say how they relate, in your own words or with theoretical codes if they fit, and sort your memos.',
   other: 'Compare two codes or themes and write how they relate.',
@@ -289,6 +289,7 @@ const VARIANT_PURPOSES = {
   'dca/mayringDeductive|Categories': 'Optional: group the categories of the coding agenda under main categories.',
   'quant/krippendorff|Code all answers': 'Code all answers with the codebook as it stood when the coders agreed; a changed codebook needs a new agreement test (Krippendorff 2019).',
   'fw/gale|Interpreting': 'Read across the matrix: compare students and groups, map connections, and write your interpretation (Gale et al. 2013).',
+  'gt/straussian|Selective coding': 'Choose the core category, tick the categories and codes that relate to it, and code the remaining answers for those (Strauss and Corbin 1990).',
   'abd/timmermans|Read and code': 'Read whole answers and code them, or parts of them, in your own words, noting where the theories you bring do not explain them (Timmermans and Tavory 2012).',
 };
 const variantPurpose = (method, label) => (method ? VARIANT_PURPOSES[`${method.id}/${method.kind}|${label}`] ?? null : null);
