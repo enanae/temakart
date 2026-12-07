@@ -209,6 +209,7 @@ export class CodingWorkspace {
 
   showTab(tab, focusKey = null) {
     this.tab = tab;
+    this.closeFor = null; // a search asked for from a code lasts until another step or tab opens
     this.projectBar?.close();
     if (focusKey) this.focusNext(focusKey);
     this.render();
@@ -532,14 +533,26 @@ export class CodingWorkspace {
     this.render();
   }
 
-  // panel: a panel of the entry to open with it, such as 'close' (answers
-  // close to the code, from the code's chip in every method).
+  // panel: a panel of the entry to open with it.
   openCard(code, panel = null) {
     this.peekCode = null;
     this.bookCode = this.project.findCode(code) ?? code;
     this.bookPanel = panel;
-    if (panel === 'close') this.findCloseToCode(this.bookCode);
-    this.showTab('codebook', panel === 'close' ? 'closeLede' : 'cardCodeField');
+    this.showTab('codebook', 'cardCodeField');
+  }
+
+  // Design round 30: "Find answers close to this code" opens the Suggestions
+  // tab for that code, where the search from its definition runs (one door).
+  // In Pattern confirmation it shows the search, not the random sample.
+  openSuggestions(code) {
+    this.peekCode = null;
+    this.challengeCode = this.project.findCode(code) ?? code;
+    this.openStepWithTab('challenge');
+    const tool = this.routeNav.step?.tool;
+    this.flagChoice = { tab: this.tab, tool, kind: 'suggestions' };
+    this.closeFor = { tab: this.tab, tool };
+    this.focusNext('flag-suggestions');
+    this.render();
   }
 
   // A method with a Codebook step keeps a codebook; grounded theory,
@@ -579,17 +592,26 @@ export class CodingWorkspace {
     if (!this.hasMeaning) { search.state = 'waiting'; return; }
     if (!definition && !coded.length) { search.state = 'empty'; return; }
     try {
-      const said = definition ? await this.readOne(definition, () => this.say('Starting the embedding model to read the definition.')) : null;
+      // A definition is read once; adding answers to the code searches again without reading it again.
+      this.definitionVectors ??= new Map();
+      if (definition && !this.definitionVectors.has(definition)) this.definitionVectors.set(definition, await this.readOne(definition, () => this.say('Starting the embedding model to read the definition.')));
+      const said = definition ? this.definitionVectors.get(definition) : null;
       search.hits = closestAnswers(this.vectors, searchVector(said, coded.map((i) => this.vectors[i])), new Set(coded));
       search.state = 'ready';
       if (this.closeSearch !== search) return;
-      this.project.history.add(`Searched for answers close in meaning to the code “${code}”, from ${searchedWith(Boolean(definition), coded.length)}`);
-      this.save();
+      // One audit-trail line per code and definition, not one per decision.
+      this.searchesNoted ??= new Set();
+      if (!this.searchesNoted.has(`${code}\n${definition}`)) {
+        this.searchesNoted.add(`${code}\n${definition}`);
+        this.project.history.add(`Searched for answers close in meaning to the code “${code}”, from ${searchedWith(Boolean(definition), coded.length)}`);
+        this.save();
+      }
     } catch (error) {
       search.state = 'failed';
       search.error = error?.message ?? String(error);
     }
-    if (this.closeSearch === search && this.bookPanel === 'close' && this.shownCode() === code) this.render();
+    // Later, not inside the render that asked for the search.
+    if (this.closeSearch === search && ['challenge', 'outliers'].includes(this.tab)) queueMicrotask(() => this.render());
   }
 
   showBookPanel(panel, focusKey) {
@@ -1180,18 +1202,20 @@ export class CodingWorkspace {
   // belongs: "Add the code" (true) or "Not this" (false), for the first
   // answer in "Close in meaning, but not coded".
   // shown: the answer on screen, when skipped ones moved it (design round 30).
-  decideClose(belongs, why, shown = null) {
+  // options.suggested: false where the person decided before seeing the
+  // computer's view (random sample); options.step names it in the audit trail.
+  decideClose(belongs, why, shown = null, { suggested = true, step = 'Negative cases' } = {}) {
     const code = this.challengeCode;
     const first = shown ?? this.challenge(code).close[0];
     // Answers with the same words are one decision (user test round 3).
     const answers = first.same.map((i) => this.answers[i]);
     const who = this.whoOf(first.same);
     for (const answer of answers) {
-      if (belongs) this.project.codeAnswer(answer.id, code, Date.now(), { suggested: true });
+      if (belongs) this.project.codeAnswer(answer.id, code, Date.now(), { suggested });
       else this.project.challengeOf(code).notThis.push(answer.id);
     }
-    if (belongs) this.project.history.add(`Negative cases, “${code}”: added the code to ${who}`, { note: why });
-    else this.project.history.add(`Negative cases, “${code}”: not this, ${who}`, { note: why });
+    if (belongs) this.project.history.add(`${step}, “${code}”: added the code to ${who}`, { note: why });
+    else this.project.history.add(`${step}, “${code}”: not this, ${who}`, { note: why });
     this.focusNext(belongs ? 'addCode' : 'notThis');
     this.changed();
     const count = answers.length > 1 ? ` to ${answers.length} answers` : '';
