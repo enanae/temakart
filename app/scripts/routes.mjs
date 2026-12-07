@@ -174,23 +174,46 @@ async function checkLayout(page, run, screen) {
   for (const part of cutOff) run.problems.push(`“${screen}”: ${part}`);
 }
 
-// The first coding step on a small laptop window (1280 × 720): the code
+// The first coding step on a small laptop window (1280 × 650): the code
 // field is in the first view and the bench fits, then back to the size
 // the route runs at.
 async function checkSmallLaptop(page, run, screen) {
   const was = page.viewportSize();
-  await page.setViewportSize({ width: 1280, height: 720 });
+  // Ane's laptop window, 7 Dec: about 1290 x 650-700 CSS px.
+  await page.setViewportSize({ width: 1280, height: 650 });
   await sleep(500);
   await page.evaluate(() => scrollTo(0, 0));
   const field = await page.evaluate(() => {
     const box = document.querySelector('#codeField')?.getBoundingClientRect();
     return box ? Math.round(box.bottom - innerHeight) : null;
   });
-  if (field !== null && field > 0) run.problems.push(`“${screen}” at 1280 × 720: the code field is ${field} px below the window`);
-  else run.seen.add('code field in view at 1280 × 720');
-  await checkLayout(page, run, `${screen}, 1280 × 720`);
+  if (field !== null && field > 0) run.problems.push(`“${screen}” at 1280 × 650: the code field is ${field} px below the window`);
+  else run.seen.add('code field in view at 1280 × 650');
+  await checkLayout(page, run, `${screen}, 1280 × 650`);
+  await checkWheel(page, run, screen);
+  await page.evaluate(() => scrollTo(0, 0));
   await page.setViewportSize(was);
   await sleep(300);
+}
+
+// Ane, 7 Dec 15:52 UTC: "i am trying to scroll but hardly any of it works".
+// A real wheel over the answer and over the side panel must move something
+// (the page, or the part under the pointer) while there is more to see.
+async function checkWheel(page, run, screen) {
+  const moved = () => page.evaluate(() => scrollY + [...document.querySelectorAll('*')].reduce((sum, el) => sum + el.scrollTop, 0));
+  for (const part of ['.read2 > .answer', '#side']) {
+    const box = await page.locator(part).first().boundingBox().catch(() => null);
+    if (!box) continue;
+    const more = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY);
+    if (more < 40) continue;
+    const before = await moved();
+    await page.mouse.move(box.x + box.width / 2, Math.min(box.y + box.height / 2, 600));
+    await page.mouse.wheel(0, 300);
+    await sleep(400);
+    if (await moved() === before) run.problems.push(`“${screen}” at 1280 × 650: the wheel over ${part} scrolls nothing`);
+    else run.seen.add('the wheel scrolls over the answer and the side panel');
+    await page.evaluate(() => scrollTo(0, 0));
+  }
 }
 
 // Codes a few answers on the first coding step, and tries what PRs 148-158
