@@ -1,0 +1,105 @@
+// Design round 33 (round 12 walk, 7 Dec 2026): the list of steps says only
+// what was done. A step's mark fills with the step's own measure; a step
+// with no count shows that work was done there; a visit alone shows
+// nothing. All three fresh-eyes reviewers read the old "been here" tick as
+// "done", which made a methods draft and a list of ticks claim work no one
+// had done.
+import { codebookCounts } from '../core/overview.js';
+import { shownGroups } from '../core/groupRuns.js';
+import { wordRows } from './shownText.js';
+
+// { share } for a step that has a count (0 to 1), or { worked } for one
+// that has none; worked is true once work was saved on that step (or, for
+// projects saved before 7 Dec, once the project holds that step's work).
+export function stepProgress(ws, step) {
+  const share = shareOf(ws, step);
+  if (share !== null) return { share };
+  return { worked: ws.project.workedSteps.has(step.label) || heldWork(ws.project, step.tool) };
+}
+
+// Steps whose job is to look (a table, a chart, a list of words): Next
+// is never held back on them, because reading them is the work.
+const VIEWS = new Set(['compare', 'newCodesCurve', 'wordCounts', 'concordance', 'keywords', 'similar', 'outliers', 'wholeMap', 'auditTrail', 'groupsHidden']);
+export const isView = (tool) => VIEWS.has(tool);
+
+// Full ring: the step's own end is met.
+export const isFull = (progress) => progress.share !== undefined && progress.share >= 1;
+// Started: any count above zero, or work saved on a step with no count.
+export const isStarted = (progress) => (progress.share ?? 0) > 0 || Boolean(progress.worked);
+
+function shareOf(ws, step) {
+  const { project } = ws;
+  const total = ws.answers?.length ?? 0;
+  const of = (part, whole) => (whole ? Math.min(1, part / whole) : null);
+  switch (step.tool) {
+    case 'deidentify': {
+      const rows = safeRows(ws);
+      return rows ? of(rows.filter((r) => project.deid.isChecked(r.key)).length, rows.length) ?? 1 : null;
+    }
+    case 'familiarisation': return of(project.readAnswers.size, total);
+    case 'readCode':
+    case 'preliminaryCoding': {
+      const scope = project.codingPattern !== null ? ws.patternScope?.() : null;
+      if (scope) return of(scope.ids.filter((id) => project.readAnswers.has(id)).length, scope.ids.length);
+      return of(project.codes.byAnswer.size, total);
+    }
+    case 'codeCards': {
+      const c = codebookCounts(project);
+      return c.codes ? of(c.codes - c.undefinedCodes, c.codes) : null;
+    }
+    case 'categories': {
+      const names = project.codes.names();
+      if (!names.length || !project.categories.categories.length) return null;
+      return of(names.length - project.categories.loose(names).length, names.length);
+    }
+    case 'patterns': {
+      const run = project.computerTools.groups;
+      return run ? of(run.read.length, shownGroups(run).length) : null;
+    }
+    default: return null;
+  }
+}
+
+function safeRows(ws) {
+  try { return ws.answers ? wordRows(ws) : null; } catch { return null; }
+}
+
+// Work a project already holds for a step with no count, so projects saved
+// before workedSteps was kept show their work too.
+function heldWork(project, tool) {
+  switch (tool) {
+    case 'preconceptions': return Boolean(project.expectation?.text) || (project.theories?.size ?? 0) > 0;
+    case 'focusedCoding': return (project.focused?.chosen.length ?? 0) > 0;
+    case 'relate':
+    case 'selectiveCoding': return (project.relations?.relations.length ?? 0) > 0 || Boolean(project.relations?.core);
+    case 'report': return (project.quotes?.size ?? 0) > 0;
+    case 'memos': return project.memos.memos.length > 0;
+    default: return false;
+  }
+}
+
+// The mark around a step's number: an arc that fills with the share, a
+// full green ring with a tick when the step's end is met, a dot in the
+// ring for work on a step with no count, a plain grey ring otherwise.
+// Any started share draws at least a visible arc (fresh-eyes check:
+// a 3% arc was missed).
+export function ringSvg(progress, number) {
+  const r = 10;
+  const c = 2 * Math.PI * r;
+  const label = `<text x="12" y="16" text-anchor="middle">${number}</text>`;
+  if (isFull(progress)) return `<svg class="ring full" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><path d="M7.5 12.5l3 3 6-6" /></svg>`;
+  const base = `<circle class="track" cx="12" cy="12" r="${r}" />`;
+  if (progress.share > 0) {
+    const shown = Math.max(0.08, progress.share) * c;
+    return `<svg class="ring part" viewBox="0 0 24 24" aria-hidden="true">${base}<circle class="arc" cx="12" cy="12" r="${r}" stroke-dasharray="${shown.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 12 12)" />${label}</svg>`;
+  }
+  return `<svg class="ring${progress.worked ? ' worked' : ''}" viewBox="0 0 24 24" aria-hidden="true">${base}${label}</svg>`;
+}
+
+// What a screen reader hears after the step's name.
+export function progressWords(progress) {
+  if (isFull(progress)) return 'finished';
+  if (progress.share > 0) return `${Math.round(progress.share * 100)}% done`;
+  if (progress.worked) return 'started';
+  return 'not started';
+}

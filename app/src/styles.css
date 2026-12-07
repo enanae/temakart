@@ -1093,8 +1093,8 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 
 /* Round 6 (T6): one filled main button per screen. Where the work has its
    own main move (Next answer in coding), Next step is drawn in outline. */
-.btn.go.second{background:var(--paper);color:var(--ink);border-color:var(--ink)}
-.btn.go.second::before{display:none} /* design round 32: plain like Overview, so only Next answer reads as the move */
+#nextStep[data-not-ready],.btn.go.second{background:var(--paper);color:var(--ink);border-color:var(--ink)}
+#nextStep[data-not-ready]::before,.btn.go.second::before{display:none} /* design round 32: plain like Overview, so only Next answer reads as the move */
 .btn.make.on,.btn.make[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
 /* Round 6 (T4): a heading takes focus so screen readers start there; it is
    not a control, so it draws no focus box. */
@@ -1452,7 +1452,7 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
    current step's measure, and Memos, Method, Audit trail at its foot.
    The list takes no height of its own in the grid (so short steps keep
    their rows) and stays in view while the step scrolls. */
-.railMethod,.railTick,.stepMeasure{display:none}
+.railMethod,.railTick,.railRing,.stepMeasure{display:none}
 @media (min-width:1024px){
   .work:not(.atHome){display:grid;grid-template-columns:208px minmax(0,1fr);column-gap:32px;align-items:start;min-height:560px}
   .work:not(.atHome) > *{grid-column:2}
@@ -1467,8 +1467,18 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
   .work:not(.atHome) .routeStep[aria-current="step"] .n{background:var(--dblue);border-color:var(--dblue);color:#fff}
   .work:not(.atHome) .routeStep[aria-current="step"] .loopMark{color:var(--dblue)}
   .work:not(.atHome) .routeStep .n{flex:none;width:22px;height:22px}
-  .work:not(.atHome) .routeStep.visited .n{display:none}
-  .work:not(.atHome) .routeStep.visited .railTick:not([hidden]){display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:var(--t-foot)}
+  /* design round 33: a ring that fills with the step's work replaces the number's circle */
+  .work:not(.atHome) .routeStep:has(.railRing) > .n{display:none}
+  .work:not(.atHome) .railRing{display:inline-grid;flex:none;width:24px;height:24px}
+  .work:not(.atHome) .railRing svg{width:24px;height:24px;overflow:visible}
+  .ring .track{fill:none;stroke:#c9cdd2;stroke-width:1.5}
+  .ring.part .track{stroke:#e1e4e8;stroke-width:3}
+  .ring .arc{fill:none;stroke:var(--dblue);stroke-width:3;stroke-linecap:round}
+  .ring.worked .track{stroke:var(--dblue);stroke-width:1.5}
+  .ring text{font:600 10.5px Figtree,system-ui,sans-serif;fill:var(--ink)}
+  .ring.full circle{fill:var(--green)}
+  .ring.full path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .work:not(.atHome) .routeStep[aria-current="step"] .ring:not(.full) .track{fill:#fff}
   .work:not(.atHome) .stepMeasure:not([hidden]){display:block;margin:-2px 0 4px 38px;color:var(--soft);font-size:var(--t-foot)}
   .work:not(.atHome) .route .projectBox{display:block;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
   .work:not(.atHome) .route .projectButtons{display:grid;gap:2px}

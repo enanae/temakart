@@ -265,7 +265,12 @@ export function renderSaturationTab(body, ws) {
   // Grounded theory leads with the categories; the curve is code
   // saturation, evidence beside them (design round 5).
   const gt = isGT(ws);
-  const head = `<h${gt ? 3 : 2}>${gt ? 'Code saturation: n' : 'N'}ew codes per ${step} answers coded</h${gt ? 3 : 2}><p class="small" id="satCaption">Evidence for an argument, not a verdict. Press a bar to see the answers that brought its new codes.</p><p data-help="Saturation curve (new codes)">${CAPTION}</p>`;
+  // Design round 33 (round 12 walk): the chart names what it measures,
+  // and how much of the material it covers, so a curve that falls after a
+  // few per cent of the answers does not read as saturation reached.
+  const total = ws.answers?.length ?? 0;
+  const cover = curve.answers && total ? `After ${curve.answers.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} answers (${Math.max(1, Math.round((100 * curve.answers) / total))}%). ` : '';
+  const head = `<h${gt ? 3 : 2}>Code saturation: new codes per ${step} answers coded</h${gt ? 3 : 2}><p class="small" id="satCaption">${cover}Evidence for an argument, not a verdict. Press a bar to see the answers that brought its new codes.</p><p data-help="Saturation curve (new codes)">${CAPTION}</p>`;
   if (!curve.answers) {
     body.innerHTML = `<div class="box satStep">${head}<div class="empty"><p>The chart appears once you have coded answers in ${esc(ws.routeNav.nameOf(['readCode'], '“Read and code”'))}.</p></div></div>`;
     return;

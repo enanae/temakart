@@ -44,11 +44,12 @@ test('the method choices draft says what was done, in plain sentences, and names
   p.notePreconceptions('I expect cooperation to matter most.');
   const sentences = methodDraft(p, facts());
   const text = draftText(sentences);
-  assert.match(text, /qualitative content analysis, following Elo and Kyngäs, an inductive approach/);
+  assert.match(text, /The analysis follows qualitative content analysis as described by Elo and Kyngäs \(2008\), an inductive approach\./);
+  assert.ok(!/Open coding, creating categories, abstraction/.test(text), 'design round 33: no textbook steps the trail does not hold');
   assert.match(text, /3 free-text answers from 2 students/);
   assert.match(text, /embedding model paraphrase-multilingual-MiniLM-L12-v2/);
   assert.match(text, /fakultet was hidden while coding \(blind coding\)/);
-  assert.match(text, /One coder coded all the answers/);
+  assert.match(text, /One coder did all the coding/);
   assert.match(text, /2 quotes were chosen/);
   assert.match(text, /version abc1234/);
   assert.ok(!text.includes('samarbeid') && !text.includes('cooperation'), 'no code names or own text');

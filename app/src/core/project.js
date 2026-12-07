@@ -53,12 +53,13 @@ function noteCodes(entries, answerIds, codes) {
 export const ROUTES_VERSION = 11;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, themesCarried = false, visitedSteps = [], workStep = null } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
     this.step = step; // the route step last open, or null
-    this.visitedSteps = new Set(visitedSteps); // names of the steps opened (design round 29: ticks in the list of steps)
+    this.visitedSteps = new Set(visitedSteps); // names of the steps opened (design round 29)
+    this.workedSteps = new Set(workedSteps); // names of the steps where work was saved (design round 33: marks show work, not visits)
     this.workStep = Number.isInteger(workStep) ? workStep : null; // the step of the last real work: where Continue goes (design round 29, part 4)
     this.rounds = rounds; // epic H12: [{ n, at, note, saved }] for each round finished
     this.deid = Deidentification.fromJSON(deid); // epic B: decisions on words that may identify a student
@@ -880,6 +881,7 @@ export class Project {
       methodNoteSeen: this.methodNoteSeen,
       step: this.step,
       visitedSteps: [...this.visitedSteps],
+      workedSteps: [...this.workedSteps],
       workStep: this.workStep,
       rounds: this.rounds,
       loopEnded: this.loopEnded,
