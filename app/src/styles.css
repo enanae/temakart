@@ -1117,13 +1117,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .homeCols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;align-items:start}
 .homeCol{display:grid;gap:16px}
 .homePage h3{margin:0;font-size:var(--t-body)}
-.gridScroll{overflow-x:auto}
-.dataGrid{border-collapse:separate;border-spacing:4px;font-size:var(--t-foot);font-variant-numeric:tabular-nums}
-.dataGrid th{font-weight:600;text-align:left;white-space:nowrap;color:var(--soft)}
-.dataGrid thead th{text-align:center;cursor:help}
-.dataGrid tfoot td{text-align:center;color:var(--soft)}
-.gridCell{padding:0}
-.gridCell.none{text-align:center;color:var(--pencil)}
+.gridCell.none{display:block}
 .gridOpen{display:block;width:48px;height:44px;padding:0;border:1px solid var(--line);border-radius:6px;cursor:pointer;
   background:linear-gradient(90deg,var(--lblue) var(--readW),var(--line) var(--readW)) 6px 10px/calc(100% - 12px) 8px no-repeat,
     linear-gradient(90deg,var(--yellow) var(--codedW),var(--line) var(--codedW)) 6px 24px/calc(100% - 12px) 8px no-repeat,var(--panel)}
@@ -1133,8 +1127,13 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .key.read{--c:var(--lblue)}
 .key.coded{--c:var(--yellow)}
 .key{display:inline-block;width:14px;height:8px;border-radius:3px;background:var(--c);vertical-align:1px}
-.homeQuestions{margin:0;padding-left:0;list-style:none;font-size:var(--t-sub);display:grid;gap:6px}
-.homeQuestions li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
+.homeQuestions{margin:0;padding-left:0;list-style:none;font-size:var(--t-sub);display:grid;gap:12px}
+/* Design round 27: a question per row, its strip of students, its button. */
+.qRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.qHead{grid-column:1 / -1;margin:0}
+.qHead .small{color:var(--soft)}
+.qStrip{display:flex;gap:3px;min-width:0}
+.qStrip .gridOpen,.qStrip .gridCell{flex:1 1 0;width:auto;min-width:0}
 .btn.on{box-shadow:inset 0 0 0 2px var(--ink)}
 .questionScope{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 @media (max-width:900px){.homeCols{grid-template-columns:1fr}}

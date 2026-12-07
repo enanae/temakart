@@ -208,7 +208,6 @@ Codebook for NVivo, ATLAS.ti or MAXQDA	baseline 2026-12-06
 Codebook from theory	baseline 2026-12-06
 Codebook versions	baseline 2026-12-06
 Codebook with definitions	baseline 2026-12-06
-Coded	baseline 2026-12-06
 Coded parts	baseline 2026-12-06
 Coded “…”	guide
 Coded, but unlike the others	baseline 2026-12-06
@@ -816,8 +815,6 @@ Students (familiarisation)	baseline 2026-12-06
 Students here	baseline 2026-12-06
 Students per group	baseline 2026-12-06
 Students with this code, filled when charted. Arrow keys move, Enter goes to the student.	baseline 2026-12-06
-Students …	baseline 2026-12-06
-Students …–…	baseline 2026-12-06
 Summarising the data	baseline 2026-12-06
 Summary for …	baseline 2026-12-06
 Summative	baseline 2026-12-06
@@ -1056,3 +1053,4 @@ Left out by this method (…)	plain: the Method panel's existing wording for a t
 Not in your steps	plain: the tray of tools the route does not use (design round 27)
 Steps of this method	plain: screen reader name for the method page's route line
 Take … out of your steps	plain: says what the press does (design round 27, route line)
+Your data by question and students	plain: screen reader name for the overview's strips (design round 27)
