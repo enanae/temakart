@@ -517,14 +517,20 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 /* challenge a code */
 /* The answer being decided has a fixed height, five lines, scrolling inside
    when longer, so the buttons under it stay put from one answer to the next. */
-.chal .proposal.first > p{height:calc(5 * 1.45em);overflow-y:auto}
-.chal .proposal.first > small{min-height:2.9em}
 .challengeNote{margin:0 0 16px}
 .challengePick{max-width:420px;margin-bottom:20px}
-.chal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
-.chal .side{align-content:start}
-.chal .side > p{margin:0}
 .whyNote{display:grid;gap:4px}
+/* Design round 30 part 2: the flagged answer beside the answer it is compared with. */
+.flagTabs{margin:0 0 12px}
+.flagTabs .count{margin-left:4px;font-weight:400}
+.flagPanel{display:grid;gap:12px;max-width:1100px}
+.flagPair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.flagSide{display:grid;align-content:start;gap:6px;padding:12px;border:1px solid var(--line);border-radius:var(--r)}
+.flagSide:first-child{border-color:var(--ink)}
+.flagSide h3{margin:0;font-weight:600}
+.flagSide p{margin:0;font-size:var(--t-body);line-height:1.45}
+@media (max-width:700px){.flagPair{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.flagTabs{display:flex;flex-wrap:nowrap;width:100%}.flagTabs button{flex:1 1 0;white-space:normal;padding:4px 6px;line-height:1.2}.flagTabs .count{display:block;margin:0}}
 
 /* compare groups */
 .expectText{margin:0}
@@ -574,7 +580,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 /* unusual */
 .unusual{max-width:780px}
 
-@media (max-width:860px){.read,.read2,.grow,.columnsGrid,.choice,.boardWrap,.chal{grid-template-columns:minmax(0,1fr)}.cmpBody,.cmpBody.wide{grid-template-columns:minmax(0,1fr);grid-template-areas:"grid" "side"}.cmpBody.wide .side{grid-template-columns:minmax(0,1fr)}.answer{position:static}
+@media (max-width:860px){.read,.read2,.grow,.columnsGrid,.choice,.boardWrap{grid-template-columns:minmax(0,1fr)}.cmpBody,.cmpBody.wide{grid-template-columns:minmax(0,1fr);grid-template-areas:"grid" "side"}.cmpBody.wide .side{grid-template-columns:minmax(0,1fr)}.answer{position:static}
   .route ol{flex-wrap:nowrap} /* one line that scrolls sideways, so the answer starts high */
   #tabBody{order:2}
   /* iPad and narrow windows: the view switch and the count stay above the

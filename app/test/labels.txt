@@ -164,7 +164,6 @@ Cleared what separates “…” and “…”	baseline 2026-12-06
 Cleared …	baseline 2026-12-06
 Close	baseline 2026-12-06
 Close Esc	baseline 2026-12-06
-Close in meaning, but not coded “…”	baseline 2026-12-06
 Close the list	baseline 2026-12-06
 Closeness	baseline 2026-12-06
 Cluster …	baseline 2026-12-06
@@ -199,7 +198,6 @@ Codebook versions	baseline 2026-12-06
 Codebook with definitions	baseline 2026-12-06
 Coded parts	baseline 2026-12-06
 Coded “…”	guide
-Coded, but unlike the others	baseline 2026-12-06
 Coder	baseline 2026-12-06
 Codes	baseline 2026-12-06
 Codes applied to answers that use it (students)	software: ATLAS.ti "Apply codes"
@@ -670,7 +668,6 @@ Remove from search terms	baseline 2026-12-06
 Remove from these words	baseline 2026-12-06
 Remove from this answer	baseline 2026-12-06
 Remove from this browser	baseline 2026-12-06
-Remove the code	baseline 2026-12-06
 Remove the code … from this answer	baseline 2026-12-06
 Remove “…”	software: Remove, as on every other code button here
 Remove …	baseline 2026-12-06
@@ -1046,3 +1043,10 @@ Groups from	plain: what the groups are made from
 It stopped: …	plain: an error said in words
 …s read	plain: the progress line of lists you finish (design round 24)
 … ✓ been here, …	plain: screen reader words for the tick on a step you have opened (design round 29)
+Suggestions	field: suggested codes in CAQDAS (ATLAS.ti AI Coding, MAXQDA AI Assist); design round 30
+What the computer flagged	plain: screen reader name for the Suggestions / Negative cases / Outliers choice
+Not coded	plain: the answer has no such code yet
+Skip	software: Skip, as in the no-code step and MAXQDA
+Most typical of “…”	field: most typical (prototypical) answer of a code, as in the clusters step
+Outlier	field: outlier (one of the Outliers)
+Closest other answer	plain: the most similar answer from another student

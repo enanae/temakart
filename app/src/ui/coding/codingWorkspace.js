@@ -18,7 +18,6 @@ import { saveSession } from '../../core/session.js';
 import { answersFromUnits, answerVectors, blindNumbers, mixedOrder } from '../../core/answers.js';
 import { searchVector, closestAnswers, searchedWith } from '../../core/closeToCode.js';
 import { carryThemesIntoCodes } from '../../core/themes.js';
-import { renderOutliersTab } from './outliersTab.js';
 import { renderPatternsTab } from './patternsTab.js';
 import { quoteText, wordsIn } from '../../core/quotes.js';
 import { VarietyTracker } from '../../core/variety.js';
@@ -42,7 +41,7 @@ import { renderReviewTab } from './reviewTab.js';
 import { renderFocusedTab } from './focusedTab.js';
 import { renderFamiliariseTab } from './familiariseTab.js';
 import { renderCategoriesTab } from './categoriesTab.js';
-import { renderChallengeTab } from './challengeTab.js';
+import { renderFlaggedTab } from './flaggedTab.js';
 import { renderCompareTab } from './compareTab.js';
 import { renderWordsTab } from './wordsTab.js';
 import { renderHomeTab } from './homeTab.js';
@@ -71,7 +70,7 @@ const TABS = [
   ['focused', 'Focused coding', renderFocusedTab],
   ['familiarise', 'Familiarisation', renderFamiliariseTab],
   ['categories', 'Group codes into categories', renderCategoriesTab],
-  ['challenge', 'Negative cases', renderChallengeTab],
+  ['challenge', 'Negative cases', renderFlaggedTab],
   ['compare', 'Compare groups', renderCompareTab],
   ['words', 'Word frequencies', renderWordsTab],
   ['saturation', 'Saturation', renderSaturationTab],
@@ -81,7 +80,7 @@ const TABS = [
   ['nocode', 'Answers no code fits', renderNoCodeTab],
   ['selective', 'Selective coding', renderSelectiveTab],
   ['review', 'Reviewing themes', renderReviewTab],
-  ['outliers', 'Outliers', renderOutliersTab],
+  ['outliers', 'Outliers', renderFlaggedTab],
   ['patterns', 'Clusters and topic models', renderPatternsTab],
 ];
 const SIMILAR_SHOWN = 5;
@@ -1164,9 +1163,10 @@ export class CodingWorkspace {
 
   // belongs: "Add the code" (true) or "Not this" (false), for the first
   // answer in "Close in meaning, but not coded".
-  decideClose(belongs, why) {
+  // shown: the answer on screen, when skipped ones moved it (design round 30).
+  decideClose(belongs, why, shown = null) {
     const code = this.challengeCode;
-    const [first] = this.challenge(code).close;
+    const first = shown ?? this.challenge(code).close[0];
     // Answers with the same words are one decision (user test round 3).
     const answers = first.same.map((i) => this.answers[i]);
     const who = this.whoOf(first.same);
@@ -1191,10 +1191,10 @@ export class CodingWorkspace {
 
   // keep: "Keep the code" (true) or "Remove the code" (false), for the
   // first answer in "Coded, but unlike the others".
-  decideUnlike(keep, why) {
+  decideUnlike(keep, why, shown = null) {
     const code = this.challengeCode;
     const { unlike, together } = this.challenge(code);
-    const [first] = unlike;
+    const first = shown ?? unlike[0];
     const answer = this.answers[first.index];
     const who = this.studentName(first.index).toLowerCase();
     if (keep) {
