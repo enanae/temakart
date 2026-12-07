@@ -10,7 +10,9 @@ const src = fs.readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.me
 const css = fs.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
 
 test('the same student\'s answers are page tabs, not full texts', () => {
-  assert.match(src, /class="pageTabs" aria-label="This student's answers"/);
+  assert.match(src, /class="pageTabs" aria-label="This student's answers"/, 'kept on a narrow list of short answers');
+  assert.ok(src.includes("tab('student', `This student"), 'design round 39: the whole account is a side-panel tab');
+  assert.ok(src.includes("similarInRow ? pageTabs(ws) : ''"), 'no page tabs where the side panel shows');
   assert.match(src, /aria-current="page"/);
   assert.doesNotMatch(src, /Same person, \$\{/);
 });

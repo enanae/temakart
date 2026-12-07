@@ -29,6 +29,7 @@ import { refreshWordsToCheck } from '../shownText.js';
 import { wireSelectionBar } from '../selectionBar.js';
 import { LoopBar } from '../loopBar.js';
 import { WAYS } from '../../core/readingWays.js';
+import { SAMPLE, sampleIds, sampleWhere } from '../../core/theoreticalSampling.js';
 import { UNNAMED, categoryForPattern, patternById, patternsOfRun, scopeAnswerIds } from '../../core/patterns.js';
 import { renderSaturationTab } from './saturationTab.js';
 import { placeProjectBox, showMemoCount, projectButtonsHtml, projectPanelsHtml, renderMemosPage, wireProjectBar } from '../projectBar.js';
@@ -393,6 +394,13 @@ export class CodingWorkspace {
   patternScope() {
     const scope = this.project.codingPattern;
     if (scope === null) return null;
+    if (scope === SAMPLE) {
+      // Design round 39: a theoretical sample, read closest first.
+      const sample = this.project.codingSample;
+      if (!sample) return null;
+      const known = sample.ids.filter((id) => this.indexById.has(id));
+      return { pattern: null, sample, ids: known, set: new Set(known) };
+    }
     const { patterns, groups: run } = this.project.computerTools;
     const runIds = run ? this.answers.filter((a) => run.question === null || a.question === run.question).map((a) => a.id) : [];
     const ids = scopeAnswerIds(scope === UNNAMED ? patternsOfRun(patterns, run) : patterns, scope, runIds);
@@ -409,6 +417,25 @@ export class CodingWorkspace {
       if (i !== null) { this.go(i, { way: WAYS.MIXED }); return; }
     }
     this.changed();
+  }
+
+  // Design round 39: theoretical sampling for a category. The answers
+  // closest to the ones coded with it that are not read yet, from every
+  // group or one (group: { by, value } or null). Opens the coding step
+  // on the first of them. Returns the number of answers, 0 when none.
+  sampleFor(category, { group = null, memo = '' } = {}) {
+    if (!this.hasMeaning) return 0;
+    const codes = new Set(this.project.categories.allCodes(category).map((c) => c.toLocaleLowerCase()));
+    const coded = this.answers.map((a, i) => i).filter((i) => this.project.codes.codesOf(this.answers[i].id).some((c) => codes.has(c.toLocaleLowerCase())));
+    const ids = sampleIds({ vectors: this.vectors, answers: this.answers, coded, read: this.project.readAnswers, group });
+    if (!ids.length) return 0;
+    this.project.sampleFor(category, { group, ids, memo });
+    this.save();
+    this.openStepWithTab('code');
+    this.go(this.indexById.get(ids[0]));
+    window.scrollTo(0, 0); // the coding step starts at its top, not where the form was
+    this.say(`Theoretical sampling for “${category.name}”: ${plural(ids.length, 'answer')} from ${sampleWhere(group)}, closest first.`);
+    return ids.length;
   }
 
   // Codes one question at a time (question: its value in the file), or
@@ -446,7 +473,7 @@ export class CodingWorkspace {
   nextInMixedOrder(from = this.current) {
     // Design round 31: a named pattern is read most typical answer first.
     const pattern = this.patternScope();
-    if (pattern?.pattern) {
+    if (pattern?.pattern || pattern?.sample) {
       const list = pattern.ids.map((id) => this.indexById.get(id));
       const unread = list.find((i) => i !== from && !this.project.readAnswers.has(this.answers[i].id));
       if (unread !== undefined) return unread;
@@ -478,7 +505,7 @@ export class CodingWorkspace {
     }
     this.lastMove = 'different';
     const i = this.variety.mostDifferent(this.project.codingQuestion === null && this.project.codingPattern === null ? null : (j) => this.inScope(j));
-    if (i === null) this.say(this.project.codingPattern !== null ? 'Every answer in this pattern has been read.' : this.project.codingQuestion === null ? 'Every answer has been read.' : 'Every answer to this question has been read.');
+    if (i === null) this.say(this.project.codingPattern === SAMPLE ? 'Every answer in this sample has been read.' : this.project.codingPattern !== null ? 'Every answer in this pattern has been read.' : this.project.codingQuestion === null ? 'Every answer has been read.' : 'Every answer to this question has been read.');
     else this.go(i, { way: WAYS.VARIATION });
   }
 

@@ -65,7 +65,7 @@ test('grounded theory opens the curve as its Saturation step; elsewhere it is on
     return project;
   };
   const gt = routeOf(withMethod('gt', 'constructivist')).find((s) => s.tool === 'newCodesCurve');
-  assert.deepEqual([gt.label, gt.home.tab], ['Theoretical saturation', 'saturation']);
+  assert.deepEqual([gt.label, gt.home.tab], ['Theoretical sampling and saturation', 'saturation']);
   const qca = withMethod('qca', 'eloKyngas');
   assert.ok(!routeOf(qca).some((s) => s.tool === 'newCodesCurve'));
   assert.equal(toolSwitches(qca).find((t) => t.id === 'newCodesCurve').on, false);

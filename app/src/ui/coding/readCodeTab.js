@@ -26,6 +26,7 @@ import { openCodeForm } from '../selectionBar.js';
 import { MODES } from '../../core/familiarisation.js';
 import { medianInterviewWords } from '../../core/overview.js';
 import { UNNAMED, patternsOfRun } from '../../core/patterns.js';
+import { SAMPLE } from '../../core/theoreticalSampling.js';
 
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
@@ -184,7 +185,8 @@ function tabLabel(ws, question) {
 function questionScope(ws) {
   const questions = [...new Set(ws.answers.map((a) => a.question))];
   const { patterns, groups: run } = ws.project.computerTools;
-  if (questions.length < 2 && !patterns.length) return '';
+  const sample = ws.project.codingSample;
+  if (questions.length < 2 && !patterns.length && !sample) return '';
   const chosen = ws.project.codingQuestion;
   const pattern = ws.project.codingPattern;
   const option = (value, label, selected) => `<option value="${esc(value)}"${selected ? ' selected' : ''}>${esc(label)}</option>`;
@@ -192,11 +194,21 @@ function questionScope(ws) {
   const named = patterns.map((p) => option(`p:${p.id}`, `“${p.name}” · ${plural(p.answerIds.length, 'answer')}`, pattern === p.id));
   const unnamed = run && patternsOfRun(patterns, run).length ? [option(`p:${UNNAMED}`, 'Unnamed clusters', pattern === UNNAMED)] : [];
   const patternOptions = named.length ? `<optgroup label="Patterns">${[...named, ...unnamed].join('')}</optgroup>` : '';
-  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', 'all answers', chosen === null && pattern === null)}${questionOptions}${patternOptions}</select></label>`;
+  // Design round 39: the last theoretical sample, made in the saturation step.
+  const sampleOption = sample ? `<optgroup label="Theoretical sampling">${option(`p:${SAMPLE}`, `for “${sample.name}” · ${plural(sample.ids.length, 'answer')}`, pattern === SAMPLE)}</optgroup>` : '';
+  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', 'all answers', chosen === null && pattern === null)}${questionOptions}${patternOptions}${sampleOption}</select></label>`;
 }
 
+// The student's answers, in file order, as indexes; one entry when the
+// student answered only once.
+function studentPages(ws) {
+  return [ws.current, ...ws.otherAnswers(ws.current)].sort((a, b) => a - b);
+}
+
+// On a narrow screen with a list of short answers there is no side panel,
+// so the student's other answers stay as page tabs on the answer.
 function pageTabs(ws) {
-  const pages = [ws.current, ...ws.otherAnswers(ws.current)].sort((a, b) => a - b);
+  const pages = studentPages(ws);
   if (pages.length < 2) return '';
   const tabs = pages.map((j) => {
     const { question } = ws.answer(j);
@@ -205,6 +217,27 @@ function pageTabs(ws) {
     return `<button class="pageTab" data-page="${j}" data-focus="page-${j}"${here ? ' aria-current="page"' : ''} title="${esc(full)}">${esc(tabLabel(ws, question))}</button>`;
   }).join('');
   return `<nav class="pageTabs" aria-label="This student's answers">${tabs}</nav>`;
+}
+
+// Design round 39 (7 Dec): the student's whole account beside the answer
+// you code, so a code can be compared with what the same student says
+// elsewhere (Charmaz 2014: compare within an account, then across). It
+// replaced the page tabs over the answer: one home, and the answer column
+// keeps only the answer, its codes and the field. Pressing an answer
+// opens it; the one you code is marked and not a button.
+function thisStudent(ws) {
+  const rows = studentPages(ws).map((j) => {
+    const answer = ws.answer(j);
+    const prompt = promptName(ws, answer.question) || tabLabel(ws, answer.question);
+    const codes = ws.project.codes.codesOf(answer.id);
+    const codeLine = codes.length ? `<span class="small">Codes: ${codes.map((c) => `“${esc(c)}”`).join(', ')}</span>` : '';
+    const body = `<span class="small prompt">${esc(prompt)}</span><span class="t">${shownHtml(ws.project, answer, partsDecorator(ws, answer, { open: null, sentences: false }))}</span>${codeLine}`;
+    if (j === ws.current) return `<li class="studentAnswer here" aria-current="true"><span class="small"><b>Coding now</b></span>${body}</li>`;
+    return `<li><button class="studentAnswer" data-page="${j}" data-focus="page-${j}">${body}</button></li>`;
+  }).join('');
+  return `<div class="sideHead"><h2>This student's answers</h2></div>
+    <p data-help="This student">Every answer by this student, in the order of the file, with its codes. Compare what you code with what the same student says elsewhere (Charmaz 2014). Press an answer to open it.</p>
+    <ol class="studentAnswers">${rows}</ol>`;
 }
 
 // Design round 32 (7 Dec, Ane: overwhelmed on arrival). The 12 most used
@@ -235,15 +268,20 @@ function yourCodes(ws) {
 // helps while you read open on the similar answers; the others on your
 // codes. The panel keeps the last view chosen while the project is open.
 function sideView(ws) {
-  return ws.sideView ?? (ws.project.help === HELP.WHILE ? 'similar' : 'codes');
+  const fallback = ws.project.help === HELP.WHILE ? 'similar' : 'codes';
+  if (ws.sideView === 'student' && studentPages(ws).length < 2) return fallback;
+  return ws.sideView ?? fallback;
 }
 
 function sidePanel(ws) {
   const view = sideView(ws);
   const codes = ws.project.codes.countsByStudent((id) => ws.studentOf(id)).length;
   const tab = (id, label) => `<button role="tab" id="side-${id}" class="${view === id ? 'on' : ''}" aria-selected="${view === id}" aria-controls="sidePanel" data-side="${id}" data-focus="side-${id}">${label}</button>`;
-  return `<div class="seg sideTabs" role="tablist" aria-label="Beside the answer" data-arrows>${tab('similar', 'Similar answers')}${tab('codes', `Your codes <span class="n">${codes}</span>`)}</div>
-    <div class="sidePanel" id="sidePanel" role="tabpanel" aria-labelledby="side-${view}">${view === 'similar' ? similarBox(ws, true) : yourCodes(ws)}</div>`;
+  const pages = studentPages(ws).length;
+  const student = pages > 1 ? tab('student', `This student <span class="n">${pages}</span>`) : '';
+  const shown = view === 'student' ? thisStudent(ws) : view === 'similar' ? similarBox(ws, true) : yourCodes(ws);
+  return `<div class="seg sideTabs" role="tablist" aria-label="Beside the answer" data-arrows>${tab('similar', 'Similar answers')}${tab('codes', `Your codes <span class="n">${codes}</span>`)}${student}</div>
+    <div class="sidePanel" id="sidePanel" role="tabpanel" aria-labelledby="side-${view}">${shown}</div>`;
 }
 
 function varietyBar(ws) {
@@ -354,7 +392,7 @@ export function renderReadCodeTab(body, ws) {
   const similarInRow = inList && window.matchMedia('(max-width:900px)').matches;
   const keyText = inList ? 'Enter adds · Shift+Enter, or ↓ in an empty field, opens the next answer' : 'Enter adds · Shift+Enter adds and opens the next answer · Esc leaves the field';
   const here = `<div class="meta">${metaLine(ws)}</div>
-      ${pageTabs(ws)}
+      ${similarInRow ? pageTabs(ws) : ''}
       ${prompt && !inList ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
       <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer))}</p>
       <div${coded ? '' : ' hidden'}>
@@ -543,7 +581,7 @@ function wire(body, ws) {
     scope.onchange = () => {
       ws.focusNext('questionScope');
       if (scope.value.startsWith('p:')) {
-        ws.readPattern(scope.value.slice(2), scope.value === `p:${UNNAMED}` ? 'the unnamed clusters' : `the pattern ${scope.selectedOptions[0].textContent.split(' · ')[0]}`);
+        ws.readPattern(scope.value.slice(2), scope.value === `p:${SAMPLE}` ? `the theoretical sample ${scope.selectedOptions[0].textContent.split(' · ')[0]}` : scope.value === `p:${UNNAMED}` ? 'the unnamed clusters' : `the pattern ${scope.selectedOptions[0].textContent.split(' · ')[0]}`);
         return;
       }
       const value = scope.value.slice(2);
@@ -598,6 +636,13 @@ function wire(body, ws) {
   for (const b of $$('[data-apply]', body)) b.onclick = () => ws.applyCode(Number(b.dataset.apply), codeToApply(ws), b.dataset.focus.replace('apply-', 'similar-'));
   drawNear(body, ws);
   for (const tab of $$('[data-page]', body)) tab.onclick = () => ws.go(Number(tab.dataset.page));
+  // The answer being coded is in view in the student's list (design round 39).
+  const here = $('.studentAnswer.here', body);
+  const pane = here?.closest('.pane');
+  if (here && pane) {
+    const off = here.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    if (off > pane.clientHeight - 80) pane.scrollTop += off - 120;
+  }
   showNearSentences(body);
   $('#toBook', body)?.addEventListener('click', () => ws.openStepWithTab('codebook'));
   for (const b of $$('[data-code-row]', body)) b.onclick = () => ws.openCard(b.dataset.codeRow);
