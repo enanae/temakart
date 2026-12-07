@@ -12,6 +12,8 @@
 // because it is a download kept on this computer. What each project was
 // read with is written here and in the audit trail.
 
+import { keptRunOf } from './groupRuns.js';
+
 export const COMPUTER = Object.freeze({ about: 'computer' });
 
 export const COMPUTER_UNITS = Object.freeze({ ANSWER: 'answer', PARAGRAPH: 'paragraph' });
@@ -20,7 +22,13 @@ const MAX_SEED = 2 ** 31 - 1;
 
 export function computerSettingsOf(json = {}) {
   const unit = Object.values(COMPUTER_UNITS).includes(json.unit) ? json.unit : COMPUTER_UNITS.ANSWER;
-  return { unit, seed: cleanSeed(json.seed) ?? DEFAULT_SEED, model: json.model ? { id: json.model.id, version: json.model.version } : null };
+  return {
+    unit,
+    seed: cleanSeed(json.seed) ?? DEFAULT_SEED,
+    model: json.model ? { id: json.model.id, version: json.model.version } : null,
+    // Design round 30: the clusters or topics shown, with the groups read.
+    groups: keptRunOf(json.groups),
+  };
 }
 
 // A whole number from 0 to 2^31 - 1, or null when it is not one.

@@ -39,6 +39,7 @@ export function wireMemoBlocks(root, handlers) {
   for (const button of $$('[data-memo-cancel]', root)) button.onclick = () => handlers.cancel(button.dataset.memoCancel);
   for (const area of $$('[data-memo-text]', root)) {
     area.oninput = () => handlers.draft(area.dataset.memoText, area.value);
+    area.onfocus = () => keepWritingAtEnd(area);
     area.onkeydown = (event) => {
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); handlers.cancel(area.dataset.memoText); }
     };
@@ -49,5 +50,12 @@ export function wireMemoBlocks(root, handlers) {
       const error = handlers.save(form.dataset.memoForm, $('textarea', form).value);
       if (error) { $('.formError', form).textContent = error; $('textarea', form).focus(); }
     };
+  }
+}
+
+// A memo that opens with a start text (what it is about) is continued after it, not before it.
+function keepWritingAtEnd(area) {
+  if (area.selectionStart === 0 && area.selectionEnd === 0 && area.value) {
+    area.setSelectionRange(area.value.length, area.value.length);
   }
 }

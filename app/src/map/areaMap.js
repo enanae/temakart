@@ -37,6 +37,18 @@ function openedHtml(options, shape, indexes) {
 }
 
 export function renderAreaMap(box, options) {
+  // Design round 30: as a picture beside the list of groups (picture: true)
+  // the map has no list of its own; it shows the group open in the list
+  // (chosen) and is hidden from screen readers, since the list says it all.
+  if (options.picture) {
+    box.innerHTML = '<div class="areaMap picture"><div class="mapBox"><canvas id="areaCanvas" aria-hidden="true"></canvas></div></div>';
+    const map = new AreaMap(box, options);
+    map.chosen = options.chosen ?? -1;
+    map.draw();
+    map.resize = new ResizeObserver(() => (map.canvas.isConnected ? map.draw() : map.resize.disconnect()));
+    map.resize.observe(map.canvas);
+    return map;
+  }
   const { layout, groups, unit } = options;
   const inGroups = new Set(groups.flatMap((g) => g.indexes));
   const outside = layout.positions.length / 2 - inGroups.size;
