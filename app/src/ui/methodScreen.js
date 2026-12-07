@@ -11,12 +11,15 @@ import { plural } from './plural.js';
 import { titleWithHelpHtml, fillHelp } from './help.js';
 import { BANDS, SHORT_WORDS } from '../core/dataShape.js';
 import {
-  GROUPS, FAMILIES, familyOf, approachOf, OWN, TOOL_STATE, HELPS,
+  GROUPS, FAMILIES, familyOf, approachOf, OWN, TOOL_STATE,
   methodById, kindOf, presetFor, toolById, helpBuilt, TOOLS,
 } from '../core/methods.js';
 import { routeOf, builtCount, homeOf } from '../core/route.js';
+import { readOnlyLine, routeLineHtml, trayHtml, wireRouteLine } from './routeLine.js';
 
-const lowerFirst = (text) => text.charAt(0).toLocaleLowerCase() + text.slice(1);
+
+// The picked method as a project, for the route.
+const projectOf = (state) => ({ method: { id: state.method, kind: state.kind, called: state.called, tools: state.tools ?? {}, added: [] }, help: state.help });
 
 // picked: the family (or 'own') whose method is chosen. Design round 25:
 // the button says what the method ends with; its name is under it.
@@ -65,18 +68,20 @@ function kindsHtml(method, kind) {
 // The route the method will get, as the route shows it (snag N6: the list
 // named the method's own steps only, so qca showed 5 where the route has 7).
 export function routeFor(state) {
-  const method = { id: state.method, kind: state.kind, called: state.called, tools: state.tools ?? {}, added: [] };
-  return routeOf({ method, help: state.help });
+  return routeOf(projectOf(state));
 }
 
 // True when the method's route has a step for writing preconceptions.
 export const hasPreconceptionsStep = (state) => routeFor(state).some((s) => s.tool === 'preconceptions' && s.number);
 
 
-// Design round 26: the steps in one line, in their order.
+// Design round 26: the steps in one line, in their order. Design round 27:
+// that line is the route line drawn across, with the computational and
+// corpus tools under the step they work in, as in the Method panel.
 function stepsHtml(state) {
-  const steps = routeFor(state).filter((s) => s.number && s.home).map((s) => esc(s.label));
-  return `<p class="mthStepsLine"><b>${plural(steps.length, 'step')}:</b> ${steps.join(', ')}</p>`;
+  if (state.method === OWN.id) return ownLineHtml(state);
+  const line = readOnlyLine(projectOf(state));
+  return `<div class="mthStepsLine"><h3 class="small">${plural(line.stops.length, 'step')}</h3>${routeLineHtml(line, { label: 'Steps of this method' }).replace('class="routeLine"', 'class="routeLine across"')}</div>`;
 }
 
 // "I'll choose the tools myself" (snag N7): the person ticks the tools
@@ -86,17 +91,24 @@ const OWN_STEP_TOOLS = TOOLS.filter(({ id, unused }) => !unused && homeOf(id)?.s
 const OWN_TICKED = new Set(OWN.kinds[0].steps.map(([, tool]) => tool));
 export const ownTools = () => Object.fromEntries([...OWN_STEP_TOOLS.map(({ id }) => [id, OWN_TICKED.has(id)]), ...TOOLS.filter((t) => t.unused).map(({ id }) => [id, false])]);
 
+// Design round 27: the 16 tick boxes became the route line with a tray:
+// press a tool in the tray to make it a step, press a step to take it out.
+// De-identify and the report are always there, so they cannot be pressed.
+function ownLineHtml(state) {
+  const own = new Set(OWN_STEP_TOOLS.map(({ id }) => id));
+  const steps = routeFor(state).filter((s) => s.number && s.home);
+  const stops = steps.map((step) => ({ step, tool: step.tool, name: step.label, switchable: own.has(step.tool), chips: [] }));
+  const tray = OWN_STEP_TOOLS.filter(({ id }) => !state.tools[id]).map(({ id, name }) => ({ id, name }));
+  return `<div class="mthPart ownTools"><h3>Your steps</h3>
+    ${routeLineHtml({ stops, before: [] })}${trayHtml(tray, { title: 'Press a tool to add it as a step' })}</div>`;
+}
+
 function ownToolsHtml(state) {
   if (state.method !== OWN.id) return '';
-  // Design round 26: the tick list is names only; what each tool does is
-  // reference text, behind the page's Help button.
-  const boxes = OWN_STEP_TOOLS.map(({ id, name }) => `<label class="toggle"><input type="checkbox" data-tool="${id}" data-focus="tool-${id}"${state.tools[id] ? ' checked' : ''}>
-    <span>${esc(name)}</span></label>`).join('');
+  // Design round 26: what each tool does is reference text, behind the
+  // page's Help button.
   const notes = OWN_STEP_TOOLS.map(({ name, note }) => `<li><b>${esc(name)}.</b> ${esc(note)}</li>`).join('');
-  return `<fieldset class="mthPart ownTools"><legend><h3>Which tools do you want as steps?</h3></legend>
-    <p class="small">De-identify is always first and the report last.</p>
-    <div class="checks">${boxes}</div></fieldset>
-    <div data-help="The tools"><p>Word frequencies and the concordance stay inside Compare groups and the bar over a selected word. You can switch tools on or off later in the Method panel.</p><ul>${notes}</ul></div>`;
+  return `<div data-help="The tools"><p>De-identify is always first and the report last. Word frequencies and the concordance stay inside Compare groups and the bar over a selected word. You can add or take out tools later in the Method panel.</p><ul>${notes}</ul></div>`;
 }
 
 // The bar's line: the method and how many steps it gives.
@@ -122,34 +134,7 @@ function detailHtml(state) {
   // are for, so only a method with no choices keeps its one-line about.
   const choices = familyOf(method.id)?.approaches.length > 1 || method.kinds.length > 1;
   return `${choices ? '' : `<p>${esc(method.about)}</p>`}
-    ${approachesHtml(state)}${kindsHtml(method, kind)}${computerHelpHtml(state, preset)}${ownToolsHtml(state)}${stepsHtml(state)}${leftOutHtml(preset)}`;
-}
-
-// Design round 21 (6 Dec): what the computer does in this method, worked
-// out from the method. It replaces the "Computer helps" setting, which was
-// the same switch as "Similar answers while reading" in the Method panel
-// (one job, two homes). It also answers "which methods use clustering or
-// topic models?" without a section of its own.
-export const COMPUTER_TOOLS = Object.freeze(['patterns', 'similar', 'growTheme', 'wholeMap', 'outliers', 'negativeCases', 'wordCounts', 'concordance', 'keywords']);
-const toolWords = (id) => lowerFirst(toolById(id).name);
-
-// { on: words for the tools on at the start, away: one switch away }.
-export function computerHelp(state, preset = presetFor(state.method, state.kind)) {
-  const similar = state.help === HELPS.WHILE ? 'similar answers while you read' : 'similar answers only when you open them';
-  const stateOf = (id) => preset.tools[id].state;
-  const on = COMPUTER_TOOLS.filter((id) => id === 'similar' || stateOf(id) === TOOL_STATE.ON).map((id) => (id === 'similar' ? similar : toolWords(id)));
-  const away = COMPUTER_TOOLS.filter((id) => id !== 'similar' && stateOf(id) === TOOL_STATE.AWAY).map(toolWords);
-  return { on, away };
-}
-
-const listWords = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
-
-// "I'll choose the tools myself" ticks its own tools, so it has no line.
-function computerHelpHtml(state, preset) {
-  if (state.method === OWN.id) return '';
-  const { on, away } = computerHelp(state, preset);
-  const more = away.length ? ` <span class="small">${away.length} more in the Method panel.</span>` : '';
-  return `<div class="mthPart computerHelp"><p><b>Computational and corpus tools:</b> ${esc(listWords(on))}.${more}</p></div>`;
+    ${approachesHtml(state)}${kindsHtml(method, kind)}${ownToolsHtml(state)}${stepsHtml(state)}${leftOutHtml(preset)}`;
 }
 
 // The method's own settings, for a newly picked method or kind.
@@ -358,9 +343,7 @@ export function renderMethodScreen(container, options) {
       const at = kinds.findIndex((k) => k.dataset.kind === state.kind);
       pickKind(kinds[(at + step + kinds.length) % kinds.length].dataset.kind);
     });
-    for (const box of $$('[data-tool]', detail)) {
-      box.onchange = () => { state.tools = { ...state.tools, [box.dataset.tool]: box.checked }; showDetail(); };
-    }
+    wireRouteLine(detail, (id, on) => { state.tools = { ...state.tools, [id]: on }; showDetail(); });
   }
 
   start.onclick = () => {

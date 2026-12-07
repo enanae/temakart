@@ -271,7 +271,7 @@ export function approachOf(methodId, kindId) {
 // apart from the list. Every built tool is on.
 export const OWN = Object.freeze({
   id: 'own', group: null, name: 'Your own choice of tools',
-  about: 'For a method not listed here. Tick the tools you want as steps, and use them in any order.',
+  about: 'For a method not listed here. Add the tools you want as steps, and use them in any order.',
   help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'own',
   kinds: [{ id: 'own', name: 'Your own', note: '', steps: [['Read and code', 'readCode'], ['Codebook', 'codeCards'], ['Group codes into categories', 'categories'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] }],
 });

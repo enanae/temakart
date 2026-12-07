@@ -27,17 +27,6 @@ test('the method page asks only for the kind: nothing behind a Change button (de
   }
 });
 
-test('every method says which computational and corpus tools it starts with', async () => {
-  const { computerHelp } = await import('../src/ui/methodScreen.js');
-  const gtNelson = computerHelp(presetState('gt', 'computational'));
-  assert.equal(gtNelson.on[0], 'clusters and topic models');
-  assert.ok(gtNelson.on.includes('similar answers while you read'));
-  const reflexive = computerHelp(presetState('ta', 'reflexive'));
-  assert.ok(reflexive.on.includes('similar answers only when you open them'));
-  assert.ok(!reflexive.away.includes('clusters and topic models'), 'left out by Braun and Clarke, so not offered as one switch away');
-  assert.ok(computerHelp(presetState('gt', 'constructivist')).away.includes('clusters and topic models'));
-});
-
 test('methods with a preconceptions step write the note there, not also on the method screen', () => {
   const withStep = [];
   for (const method of METHODS) {

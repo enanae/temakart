@@ -313,13 +313,6 @@ const ELSEWHERE = {
 // keywords are views of Compare groups (one switch, one home).
 export const NO_SWITCH = Object.freeze(['deidentify', 'readCode', 'memos', 'concordance', 'wordCounts', 'keywords', 'report', 'auditTrail', 'groupsHidden']);
 
-// The panel's three groups, in the order a project meets them.
-export const SWITCH_GROUPS = Object.freeze([
-  ['Reading and coding', ['preconceptions', 'familiarisation', 'focusedCoding', 'preliminaryCoding', 'codeCards', 'codeUses', 'categories', 'defineCategories', 'separates', 'outcomeSpace', 'relate', 'selectiveCoding', 'reviewThemes', 'noCodeFits', 'frameworkMatrix']],
-  ['Computer suggestions', ['similar', 'wholeMap', 'growTheme', 'negativeCases', 'outliers', 'patterns']],
-  ['Checks and comparisons', ['compare', 'intercoder', 'newCodesCurve']],
-]);
-
 // where: where a switched-on tool shows, so the panel never promises a
 // step that is not there: "Step 3, Open coding", or "Inside Compare
 // groups" for a tool that lives within another step.
