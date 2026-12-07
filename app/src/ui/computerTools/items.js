@@ -41,3 +41,19 @@ export function itemsFor(corpus, project, unit) {
 }
 
 const meta = (corpus, numbers, item) => [`Student ${numbers.get(item.personId)}`, corpus.questionName(item.question)].filter(Boolean).join(' · ');
+
+// Design round 31: a run can keep to the answers to one question (null for
+// all). The items keep their order; fullIndex maps back to the whole list,
+// for the map of all answers.
+export function itemsOfQuestion(what, question) {
+  if (question === null || question === undefined) return { ...what, fullIndex: null };
+  const fullIndex = [];
+  what.items.forEach((item, i) => { if (item.question === question) fullIndex.push(i); });
+  return {
+    ...what,
+    items: fullIndex.map((i) => what.items[i]),
+    vectors: what.vectors ? fullIndex.map((i) => what.vectors[i]) : null,
+    meta: (i) => what.meta(fullIndex[i]),
+    fullIndex,
+  };
+}

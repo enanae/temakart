@@ -29,6 +29,7 @@ import { refreshWordsToCheck } from '../shownText.js';
 import { wireSelectionBar } from '../selectionBar.js';
 import { LoopBar } from '../loopBar.js';
 import { WAYS } from '../../core/readingWays.js';
+import { UNNAMED, categoryForPattern, patternById, patternsOfRun, scopeAnswerIds } from '../../core/patterns.js';
 import { renderSaturationTab } from './saturationTab.js';
 import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, renderMemosPage, wireProjectBar } from '../projectBar.js';
 import { renderReadCodeTab } from './readCodeTab.js';
@@ -372,8 +373,34 @@ export class CodingWorkspace {
 
   // Design round 9: whether an answer is in the question being coded.
   inScope(i) {
+    const pattern = this.patternScope();
+    if (pattern) return pattern.set.has(this.answers[i].id);
     const question = this.project.codingQuestion;
     return question === null || this.answers[i].question === question;
+  }
+
+  // Design round 31: the pattern being read in Pattern refinement, as
+  // { pattern (null for the unnamed clusters), ids in reading order, set },
+  // or null when no pattern is chosen (or it was unnamed since).
+  patternScope() {
+    const scope = this.project.codingPattern;
+    if (scope === null) return null;
+    const { patterns, groups: run } = this.project.computerTools;
+    const runIds = run ? this.answers.filter((a) => run.question === null || a.question === run.question).map((a) => a.id) : [];
+    const ids = scopeAnswerIds(scope === UNNAMED ? patternsOfRun(patterns, run) : patterns, scope, runIds);
+    if (!ids) return null;
+    const known = ids.filter((id) => this.indexById.has(id));
+    return { pattern: scope === UNNAMED ? null : patternById(patterns, scope), ids: known, set: new Set(known) };
+  }
+
+  // Reads one pattern (its id, or UNNAMED). label: it in words.
+  readPattern(scope, label) {
+    this.project.readPattern(scope, label);
+    if (!this.inScope(this.current) || this.project.readAnswers.has(this.answers[this.current].id)) {
+      const i = this.nextInMixedOrder();
+      if (i !== null) { this.go(i, { way: WAYS.MIXED }); return; }
+    }
+    this.changed();
   }
 
   // Codes one question at a time (question: its value in the file), or
@@ -387,6 +414,21 @@ export class CodingWorkspace {
     this.changed();
   }
 
+  // Design round 31: a new code made while reading a named pattern goes
+  // into the pattern's category, made with the first code. Codes can be
+  // moved later (Group codes into categories).
+  codeIntoPattern(code) {
+    const pattern = this.patternScope()?.pattern;
+    if (!pattern || this.project.categories.categoryOf(code)) return;
+    try {
+      const { category, made } = categoryForPattern(this.project, pattern);
+      this.project.categories.move(code, category.id);
+      this.say(made ? `Category “${category.name}” made with the code “${code}”.` : `“${code}” is in the category “${category.name}”.`);
+    } catch (error) {
+      this.say(`“${code}” is in no category: ${error.message}`);
+    }
+  }
+
   back() {
     if (this.trail.length) this.go(this.trail.pop(), { remember: false });
   }
@@ -394,6 +436,15 @@ export class CodingWorkspace {
   // The next answer after `from` in the mixed order, unread ones first.
   // from: an answer index, or null to start at the beginning.
   nextInMixedOrder(from = this.current) {
+    // Design round 31: a named pattern is read most typical answer first.
+    const pattern = this.patternScope();
+    if (pattern?.pattern) {
+      const list = pattern.ids.map((id) => this.indexById.get(id));
+      const unread = list.find((i) => i !== from && !this.project.readAnswers.has(this.answers[i].id));
+      if (unread !== undefined) return unread;
+      const at = list.indexOf(from);
+      return list.length ? list[(at + 1) % list.length] : null;
+    }
     const n = this.order.length;
     const start = from === null ? -1 : this.placeInOrder.get(from);
     const at = (k) => this.order[(start + k + n) % n];
@@ -418,8 +469,8 @@ export class CodingWorkspace {
       return;
     }
     this.lastMove = 'different';
-    const i = this.variety.mostDifferent(this.project.codingQuestion === null ? null : (j) => this.inScope(j));
-    if (i === null) this.say(this.project.codingQuestion === null ? 'Every answer has been read.' : 'Every answer to this question has been read.');
+    const i = this.variety.mostDifferent(this.project.codingQuestion === null && this.project.codingPattern === null ? null : (j) => this.inScope(j));
+    if (i === null) this.say(this.project.codingPattern !== null ? 'Every answer in this pattern has been read.' : this.project.codingQuestion === null ? 'Every answer has been read.' : 'Every answer to this question has been read.');
     else this.go(i, { way: WAYS.VARIATION });
   }
 
@@ -431,6 +482,7 @@ export class CodingWorkspace {
     const code = this.project.codeAnswer(this.answers[this.current].id, name);
     if (code === null) return { code: name.trim(), added: false };
     if (isNew) this.project.history.add(`Made the code “${code}”`);
+    if (isNew) this.codeIntoPattern(code);
     // Focus leaves the field for the answer, so the move keys (J, K, D) work again
     // instead of typing into the field (user test round 3).
     this.focusNext('quote');
@@ -482,6 +534,7 @@ export class CodingWorkspace {
     const { code } = this.project.codeSegment(place.answerId, from, to, name);
     if (code === null) return { code: name.trim(), added: false };
     if (isNew) this.project.history.add(`Made the code “${code}”`);
+    if (isNew) this.codeIntoPattern(code);
     this.focusNext('quote');
     this.changed();
     return { code, added: true };

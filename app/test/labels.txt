@@ -77,7 +77,6 @@ Answers in “…”	baseline 2026-12-06
 Answers looked at	baseline 2026-12-06
 Answers no code fits	baseline 2026-12-06
 Answers per bar	baseline 2026-12-06
-Answers to all questions …	baseline 2026-12-06
 Answers to this question	baseline 2026-12-06
 Answers … to …: …	baseline 2026-12-06
 Applied “…” to … (…)	software: ATLAS.ti "Apply codes" (audit trail line)
@@ -958,7 +957,6 @@ Your work	baseline 2026-12-06
 Your … by group	baseline 2026-12-06
 Your …, with a line between two where you wrote what separates them. The same pairs are listed below.	baseline 2026-12-06
 Zero-shot classification	baseline 2026-12-06
-all questions	baseline 2026-12-06
 part …	baseline 2026-12-06
 “Next most different” (maximum variation)	baseline 2026-12-06
 “Read and code”	baseline 2026-12-06
@@ -971,7 +969,6 @@ part …	baseline 2026-12-06
 … and …	baseline 2026-12-06
 … download…. …	baseline 2026-12-06
 … on a map	baseline 2026-12-06
-… only	baseline 2026-12-06
 … read	baseline 2026-12-06
 … read with no code	baseline 2026-12-06
 … students	baseline 2026-12-06
@@ -1033,7 +1030,6 @@ Similar answers (clustering)	guide
 Shared words (topic model)	field: topic models count shared words (Blei, Ng and Jordan 2003)
 Rerun	guide
 Find …s	plain: find clusters or topics, the run button
-Groups from	plain: what the groups are made from
 It stopped: …	plain: an error said in words
 …s read	plain: the progress line of lists you finish (design round 24)
 … ✓ been here, …	plain: screen reader words for the tick on a step you have opened (design round 29)
@@ -1047,3 +1043,14 @@ Closest other answer	plain: the most similar answer from another student
 Suggestion hidden until you decide	field: decide before you see the computer's reason (Buçinca et al. 2021); design round 30
 Show the …	plain: show the answers counted just before (design round 30)
 Remove the …	software: Remove, as on every other code button here; undo all suggested codings (Schroeder et al. 2025)
+Removed the name “…” from …	field: Nelson 2020 (naming patterns); guide: Remove
+Named … “…” (…), a pattern to read	field: Nelson 2020 (pattern detection: the researcher interprets and names patterns)
+Renamed the pattern “…” “…”…	field: Nelson 2020 (pattern)
+Reading …	plain: audit trail line for the reading list chosen (design round 31)
+“…” is in no category: …	field: Elo and Kyngäs 2008 (category)
+Unnamed clusters	field: clustering (cluster); plain: clusters the person did not name (design round 31)
+Read …	plain: what to read next, the reading list (design round 31 fresh-eyes review)
+Answers to	plain: the question a run keeps to (survey and interview guides)
+Name it	plain: names the pattern (Nelson 2020)
+Name this pattern	field: Nelson 2020 (pattern detection: researcher names the patterns)
+Patterns from	field: Nelson 2020 (pattern detection)

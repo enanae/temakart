@@ -24,13 +24,15 @@ export function defaultSettings(kind, medianWords) {
 export function keptRunOf(json) {
   if (!json || !Array.isArray(json.labels) || !json.check || !Object.values(GROUP_KINDS).includes(json.kind)) return null;
   const read = Array.isArray(json.read) ? json.read.filter(Number.isInteger) : [];
-  return { ...json, read };
+  // Design round 31: when it was made (patterns name it) and the question
+  // it kept to (null for all; runs before round 31 had all).
+  return { ...json, read, at: json.at ?? null, question: json.question ?? null, questionLabel: json.questionLabel ?? null };
 }
 
 // What is kept of a finished run: no texts, only numbers and settings.
-export function runToKeep(kind, run) {
-  const { settings, unit, model = null, labels, check, words = null, vocabulary = null } = run;
-  return { kind, settings, unit, model, labels, check, words, vocabulary, read: [] };
+export function runToKeep(kind, run, at = Date.now()) {
+  const { settings, unit, model = null, labels, check, words = null, vocabulary = null, question = null, questionLabel = null } = run;
+  return { kind, settings, unit, model, labels, check, words, vocabulary, read: [], at, question, questionLabel };
 }
 
 export const isStable = (run, k) => run.check.matches[k] >= MOSTLY_SAME;

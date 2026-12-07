@@ -13,6 +13,7 @@
 // read with is written here and in the audit trail.
 
 import { keptRunOf } from './groupRuns.js';
+import { patternsOf } from './patterns.js';
 
 export const COMPUTER = Object.freeze({ about: 'computer' });
 
@@ -28,6 +29,8 @@ export function computerSettingsOf(json = {}) {
     model: json.model ? { id: json.model.id, version: json.model.version } : null,
     // Design round 30: the clusters or topics shown, with the groups read.
     groups: keptRunOf(json.groups),
+    // Design round 31: clusters or topics the person named (core/patterns.js).
+    patterns: patternsOf(json.patterns),
   };
 }
 
@@ -90,10 +93,13 @@ export const CLUSTER_NAMES = Object.freeze({
 
 // run: { settings: { method, k, seed }, unit, model: { id, version },
 // groups, check: { by, ari, same } }.
-export function settingsOfRun({ settings, unit, model }) {
+// Design round 31: a run can keep to the answers to one question.
+const toQuestion = (questionLabel) => (questionLabel ? ` to ${questionLabel}` : '');
+
+export function settingsOfRun({ settings, unit, model, questionLabel = null }) {
   const k = settings.method === 'hdbscan' ? '' : `, k = ${settings.k}`;
   const seed = settings.method === 'agglomerative' ? '' : `, seed ${settings.seed}`;
-  return `${CLUSTER_NAMES[settings.method]}${k}, ${unitName(unit)}${seed}, embeddings of ${model.id} (version ${model.version})`;
+  return `${CLUSTER_NAMES[settings.method]}${k}, ${unitName(unit)}${toQuestion(questionLabel)}${seed}, embeddings of ${model.id} (version ${model.version})`;
 }
 
 // The stability check in plain words, beside the number.
@@ -130,9 +136,9 @@ export const TOPIC_NAMES = Object.freeze({
   gsdmm: 'GSDMM (Dirichlet multinomial mixture for short texts)',
 });
 
-export function settingsOfTopicRun({ settings, unit }) {
+export function settingsOfTopicRun({ settings, unit, questionLabel = null }) {
   const k = settings.method === 'gsdmm' ? `at most ${settings.k} topics` : `${settings.k} topics`;
-  return `${TOPIC_NAMES[settings.method]}, ${k}, ${unitName(unit)}, seed ${settings.seed}`;
+  return `${TOPIC_NAMES[settings.method]}, ${k}, ${unitName(unit)}${toQuestion(questionLabel)}, seed ${settings.seed}`;
 }
 
 export function topicStabilityWords({ groups, check }) {

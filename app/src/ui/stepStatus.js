@@ -5,6 +5,7 @@ import { plural } from './plural.js';
 import { codebookCounts } from '../core/overview.js';
 import { groupWords } from '../core/methods.js';
 import { readLine } from '../core/groupRuns.js';
+import { patternsOfRun } from '../core/patterns.js';
 
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
 const num = (n) => n.toLocaleString('en-GB');
@@ -16,6 +17,15 @@ export function stepStatus(ws, step) {
   const total = ws.answers.length;
   if (step.tool === 'deidentify') return ws.wordsLeft ? `${plural(ws.wordsLeft, 'word')} to check` : 'all words checked';
   if (step.tool === 'familiarisation') return `${num(ws.project.readAnswers.size)} of ${num(total)} answers read`;
+  if (step.tool === 'readCode' && ws.project.codingPattern !== null) {
+    // Design round 31: reading a pattern has no total to finish; guided
+    // reading stops when new answers stop changing the pattern.
+    const scope = ws.patternScope?.();
+    if (scope) {
+      const read = scope.ids.filter((id) => ws.project.readAnswers.has(id)).length;
+      return `${num(read)} read in ${scope.pattern ? `“${scope.pattern.name}”` : 'unnamed clusters'}`;
+    }
+  }
   if (['readCode', 'preliminaryCoding'].includes(step.tool)) {
     // Design round 17: no codebook box, so a route without a Codebook step
     // gives the number of codes here.
@@ -28,7 +38,8 @@ export function stepStatus(ws, step) {
   }
   if (step.tool === 'patterns') {
     const run = ws.project.computerTools.groups;
-    return run ? readLine(run) : '';
+    const named = patternsOfRun(ws.project.computerTools.patterns, run).length;
+    return run ? `${readLine(run)}${named ? `, ${num(named)} named` : ''}` : '';
   }
   if (step.tool === 'categories') {
     const n = ws.project.categories.categories.length;

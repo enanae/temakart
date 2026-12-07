@@ -139,6 +139,12 @@ export function computerHelpLines(project, facts) {
     const shown = runs.slice(-RUNS_SHOWN).map((t) => t.replace(/\.$/, ''));
     lines.push(`${runs.length === 1 ? 'One clustering or topic model run' : `${count(runs.length, 'clustering or topic model run')}`} ${runs.length === 1 ? 'was' : 'were'} made${runs.length > RUNS_SHOWN ? `; the last ${RUNS_SHOWN}` : ''}: ${shown.join('; ')}. A cluster or topic was treated as a pattern to read, not as a finding (Nelson 2020).`);
   }
+  // Design round 31: patterns named in Pattern detection and read in
+  // Pattern refinement (Nelson 2020).
+  const patterns = project.computerTools?.patterns ?? [];
+  if (patterns.length) {
+    lines.push(`I named ${patterns.length === 1 ? 'one cluster or topic' : `${count(patterns.length, 'cluster or topic', 'clusters or topics')}`} as ${patterns.length === 1 ? 'a pattern' : 'patterns'} (${patterns.map((p) => `“${p.name}”`).join(', ')}) and read ${patterns.length === 1 ? 'its' : 'their'} answers most typical first. The clusters chose what was read first; the categories come from the codes I applied.`);
+  }
   if (facts.modelId && (fromSimilar || accepted || runs.length || project.help === HELP.WHILE)) {
     lines.push('The embedding model can miss irony, some negations and very short answers, and suggestions seen while coding can anchor the coder (Parasuraman and Manzey 2010).');
   }

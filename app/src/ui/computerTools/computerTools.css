@@ -53,3 +53,9 @@
 .ctEarlier[open] .ctRuns{margin-top:8px}
 .ctModelInPlace{display:grid;gap:10px;margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
 .ctModelInPlace p{margin:0}
+/* Design round 31: a cluster you name becomes a pattern to read. */
+.ctName{display:grid;gap:6px;margin:14px 0 4px}
+.ctName label{font-weight:700}
+.ctNameRow{display:flex;flex-wrap:wrap;gap:8px}
+.ctNameRow .field{flex:1 1 14em;min-width:0}
+.ctPatternName{display:inline-block;padding:0 6px;border-radius:6px;background:color-mix(in srgb,var(--yellow) 45%,white);font-weight:700}

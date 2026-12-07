@@ -25,6 +25,7 @@ import { isWholeSentences, partsDecorator, partsOf, placeWords, selectSentences,
 import { openCodeForm } from '../selectionBar.js';
 import { MODES } from '../../core/familiarisation.js';
 import { medianInterviewWords } from '../../core/overview.js';
+import { UNNAMED, patternsOfRun } from '../../core/patterns.js';
 
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
@@ -177,12 +178,21 @@ function tabLabel(ws, question) {
 
 // Design round 9: the moves can keep to one question. One small choice
 // beside the moves; the overview's question list sets it too.
+// Design round 31: the same choice reads one pattern named in Pattern
+// detection, or the answers in the clusters left unnamed, so the clusters
+// lead into close reading (Nelson 2020). One list, called "Read".
 function questionScope(ws) {
   const questions = [...new Set(ws.answers.map((a) => a.question))];
-  if (questions.length < 2) return '';
+  const { patterns, groups: run } = ws.project.computerTools;
+  if (questions.length < 2 && !patterns.length) return '';
   const chosen = ws.project.codingQuestion;
-  const options = questions.map((q) => `<option value="${esc(String(q))}"${q === chosen ? ' selected' : ''}>${esc(promptName(ws, q) || tabLabel(ws, q))} only</option>`).join('');
-  return `<label class="questionScope small">Answers to <select class="field small" id="questionScope" data-focus="questionScope"><option value=""${chosen === null ? ' selected' : ''}>all questions</option>${options}</select></label>`;
+  const pattern = ws.project.codingPattern;
+  const option = (value, label, selected) => `<option value="${esc(value)}"${selected ? ' selected' : ''}>${esc(label)}</option>`;
+  const questionOptions = questions.length < 2 ? '' : questions.map((q) => option(`q:${q}`, `answers to ${promptName(ws, q) || tabLabel(ws, q)}`, pattern === null && q === chosen)).join('');
+  const named = patterns.map((p) => option(`p:${p.id}`, `“${p.name}” · ${plural(p.answerIds.length, 'answer')}`, pattern === p.id));
+  const unnamed = run && patternsOfRun(patterns, run).length ? [option(`p:${UNNAMED}`, 'Unnamed clusters', pattern === UNNAMED)] : [];
+  const patternOptions = named.length ? `<optgroup label="Patterns">${[...named, ...unnamed].join('')}</optgroup>` : '';
+  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', 'all answers', chosen === null && pattern === null)}${questionOptions}${patternOptions}</select></label>`;
 }
 
 function pageTabs(ws) {
@@ -521,8 +531,13 @@ function wire(body, ws) {
   const scope = $('#questionScope', body);
   if (scope) {
     scope.onchange = () => {
-      const question = scope.value === '' ? null : ws.answers.find((a) => String(a.question) === scope.value)?.question ?? null;
       ws.focusNext('questionScope');
+      if (scope.value.startsWith('p:')) {
+        ws.readPattern(scope.value.slice(2), scope.value === `p:${UNNAMED}` ? 'the unnamed clusters' : `the pattern ${scope.selectedOptions[0].textContent.split(' · ')[0]}`);
+        return;
+      }
+      const value = scope.value.slice(2);
+      const question = scope.value === '' ? null : ws.answers.find((a) => String(a.question) === value)?.question ?? null;
       ws.codeQuestion(question);
     };
   }
