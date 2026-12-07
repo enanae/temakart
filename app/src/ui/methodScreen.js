@@ -16,6 +16,8 @@ import {
 } from '../core/methods.js';
 import { routeOf, builtCount, homeOf } from '../core/route.js';
 import { readOnlyLine, routeLineHtml, trayHtml, wireRouteLine } from './routeLine.js';
+import { stopsOfFamily, stopOfKind } from '../core/computerHelp.js';
+import { stopDotsHtml, stopLineHtml } from './computerHelpView.js';
 
 
 // The picked method as a project, for the route.
@@ -23,25 +25,40 @@ const projectOf = (state) => ({ method: { id: state.method, kind: state.kind, ca
 
 // picked: the family (or 'own') whose method is chosen. Design round 25:
 // the button says what the method ends with; its name is under it.
-const methodButton = ({ id, end, name, hint }, picked) => `<button class="mth${picked === id ? ' on' : ''}" data-method="${id}" data-focus="method-${id}" aria-pressed="${picked === id}">
-    <b>${esc(end)}</b><span class="small">${esc(name)}${hint ? ` · ${esc(hint)}` : ''}</span></button>`;
+// Design round 29: each family shows, as three dots, when the computer
+// suggests in its kinds (computer first, while you read, after you code),
+// so a student told to "use AI" sees how much the computer does before
+// choosing. It replaced the hint "four kinds, one computational (Nelson)".
+const methodButton = ({ id, end, name }, picked, stops = []) => `<button class="mth${picked === id ? ' on' : ''}" data-method="${id}" data-focus="method-${id}" aria-pressed="${picked === id}"${stops.length ? ` aria-describedby="stops-${id}"` : ''}>
+    <b>${esc(end)}</b><span class="small">${esc(name)}</span>${stops.length ? stopDotsHtml(stops, `stops-${id}`) : ''}</button>`;
 
 // A choice inside a method: what it is for, then its established name.
-const choiceHtml = (does, name) => `<b>${esc(does)}</b><span class="small">${esc(name)}</span>`;
+const choiceHtml = (does, name, stops = [], id = '') => `<b>${esc(does)}</b><span class="small">${esc(name)}</span>${stops.length ? stopDotsHtml(stops, id) : ''}`;
+
+// The key to the dots, once, above the list.
+const stopKeyHtml = () => `<div class="stopKey small"><span>When the computer suggests</span>${stopLineHtml(null)}</div>`;
 
 // The family a method belongs to, as the list names it.
 const pickedOf = (methodId) => (methodId === OWN.id ? OWN.id : familyOf(methodId)?.id ?? null);
 
 function listHtml(methodId) {
   const picked = pickedOf(methodId);
-  return `<h2 class="mthAsk" id="endLabel">What do you want to end with?</h2>
-    <div class="mthGroup">${FAMILIES.map((f) => methodButton(f, picked)).join('')}</div><div class="mthOther">
+  return `<h2 class="mthAsk" id="endLabel">What do you want to end with?</h2>${stopKeyHtml()}
+    <div class="mthGroup">${FAMILIES.map((f) => methodButton(f, picked, stopsOfFamily(f.id))).join('')}</div><div class="mthOther">
       ${methodButton({ id: OWN.id, end: 'Something else: I’ll choose the tools myself', name: 'For a method not listed here' }, picked)}
     </div>`;
 }
 
 // A family with several approaches (qualitative content analysis, thematic
 // analysis) asks which one at once: they start from different places.
+// The stops of an approach: its kind's, or every kind of its method.
+function approachStops(a) {
+  const method = methodById(a.method);
+  const kinds = a.kind ? [a.kind] : method.kinds.map((k) => k.id);
+  const found = new Set(kinds.map((k) => stopOfKind(method.id, k)));
+  return ['first', 'while', 'after'].filter((id) => found.has(id));
+}
+
 function approachesHtml(state) {
   const family = familyOf(state.method);
   if (!family || family.approaches.length < 2) return '';
@@ -50,7 +67,7 @@ function approachesHtml(state) {
   const cite = (a) => (a.kind ? `, ${kindOf(methodById(a.method), a.kind).cite}` : '');
   const radios = family.approaches.map((a, k) => {
     const on = a === here;
-    return `<button class="kind${on ? ' on' : ''}" role="radio" data-approach="${k}" data-focus="approach-${k}" aria-checked="${on}" tabindex="${on ? 0 : -1}">${choiceHtml(a.from, `${a.name} (${term(a)}${cite(a)})`)}</button>`;
+    return `<button class="kind${on ? ' on' : ''}" role="radio" data-approach="${k}" data-focus="approach-${k}" aria-checked="${on}" tabindex="${on ? 0 : -1}" aria-describedby="stops-approach-${k}">${choiceHtml(a.from, `${a.name} (${term(a)}${cite(a)})`, approachStops(a), `stops-approach-${k}`)}</button>`;
   }).join('');
   return `<div class="mthPart"><h3 id="approachLabel">Where do your codes come from?</h3>
     <div class="kinds approaches" role="radiogroup" aria-labelledby="approachLabel">${radios}</div></div>`;
@@ -60,7 +77,7 @@ function kindsHtml(method, kind) {
   if (approachOf(method.id, kind.id)?.kind) return ''; // the approach is the kind
   if (method.kinds.length === 1) return kind.note ? `<p class="small">${esc(kind.note)}</p>` : '';
   const radios = method.kinds.map((k) => `<button class="kind${k.id === kind.id ? ' on' : ''}" role="radio" data-kind="${k.id}" data-focus="kind-${k.id}"
-      aria-checked="${k.id === kind.id}" tabindex="${k.id === kind.id ? 0 : -1}">${choiceHtml(k.does, k.cite)}</button>`).join('');
+      aria-checked="${k.id === kind.id}" tabindex="${k.id === kind.id ? 0 : -1}" aria-describedby="stops-kind-${k.id}">${choiceHtml(k.does, k.cite, [stopOfKind(method.id, k.id)], `stops-kind-${k.id}`)}</button>`).join('');
   return `<div class="mthPart"><h3 id="kindsLabel">How do you get there?</h3>
     <div class="kinds" role="radiogroup" aria-labelledby="kindsLabel">${radios}</div></div>`;
 }

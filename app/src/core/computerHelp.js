@@ -1,0 +1,73 @@
+// Design round 29 (7 Dec 2026, "Guide new students to computer help"):
+// what the computer does in a method, said the same way on the method page
+// and in the Method panel. A student told to "use AI for coding" needs to
+// see three things before choosing: when the computer suggests (before you
+// read, while you read, or only after you code), that there is no chatbot,
+// and where each computational tool can mislead. The terms computer-led and
+// computer-assisted are Carlsen and Ralund's (2022).
+import { FAMILIES, HELPS, TOOL_STATE, methodById, presetFor, helpBuilt } from './methods.js';
+
+// The three stops, in time order: the computer first, side by side, after.
+export const STOPS = Object.freeze([
+  { id: 'first', name: 'Computer first', term: 'computer-led' },
+  { id: 'while', name: 'While you read', term: 'computer-assisted' },
+  { id: 'after', name: 'After you code', term: '' },
+]);
+
+// When the computer first suggests, from which tools are on and when
+// similar answers show: clustering or topic models as a step put the
+// computer first; similar answers while reading or theme suggestions put it
+// beside you; otherwise it shows things only when you open them.
+export function stopFrom({ help, isOn }) {
+  if (isOn('patterns')) return 'first';
+  if (helpBuilt(help) === HELPS.WHILE || isOn('growTheme')) return 'while';
+  return 'after';
+}
+
+export function stopOfKind(methodId, kindId) {
+  const preset = presetFor(methodId, kindId);
+  return stopFrom({ help: preset.help, isOn: (id) => preset.tools[id]?.state === TOOL_STATE.ON });
+}
+
+// The stops a family's kinds cover, in time order: thematic analysis spans
+// reflexive (after you code) and codebook (while you read).
+export function stopsOfFamily(familyId) {
+  const family = FAMILIES.find((f) => f.id === familyId);
+  if (!family) return [];
+  const found = new Set();
+  for (const approach of family.approaches) {
+    const method = methodById(approach.method);
+    const kinds = approach.kind ? [approach.kind] : method.kinds.map((k) => k.id);
+    for (const kind of kinds) found.add(stopOfKind(method.id, kind));
+  }
+  return STOPS.map((s) => s.id).filter((id) => found.has(id));
+}
+
+// Where each computational tool can mislead, in one short line. The
+// sources are in the Method panel's Help (MISLEAD_SOURCES).
+export const MISLEADS = Object.freeze({
+  patterns: 'Groups change with k, the seed and the word list.',
+  similar: 'You may code to match them (anchoring).',
+  wholeMap: 'Near on the map is not always similar.',
+  growTheme: 'Favours typical answers; rare ones get less attention.',
+  negativeCases: 'Finds only what the embedding model can see.',
+  outliers: 'Finds only what the embedding model can see.',
+  wordCounts: 'Dialect spellings count as different words.',
+  keywords: 'Depends on spelling and the stop-word list.',
+});
+
+// The tools in MISLEADS that are on in this project, in the order above.
+export function misleadsOf(isOn) {
+  return Object.keys(MISLEADS).filter((id) => isOn(id));
+}
+
+// The longer story, with its sources, for the Method panel's Help.
+export const MISLEAD_SOURCES = Object.freeze([
+  ['The embedding model', 'Trained on other people’s text, mostly standard written language. It carries that text’s associations and misses irony, some negations and very short answers. Name the model and its version in your method section.', 'Reimers and Gurevych 2020; Caliskan, Bryson and Narayanan 2017'],
+  ['Similar answers, Apply code and theme suggestions', 'People tend to accept what a system suggests and look less for what it misses (automation bias), and the first thing seen anchors what follows. Apply code codes a similar answer without opening it. Code an answer yourself first, then look; the audit trail keeps what you applied and what you turned down.', 'Tversky and Kahneman 1974; Parasuraman and Manzey 2010; Chen and colleagues 2018'],
+  ['Reading order', 'What you read first shapes your first codes. Next most different reads by maximum variation, Next answer in a random order; the method section draft says which you used.', 'Patton 2015'],
+  ['Clustering and topic models', 'The groups change with the number of groups (k), the random seed, the unit and the word list, so the app runs each again with another seed. A cluster is a pattern to read, not a finding. Topic models fit short answers poorly; GSDMM is made for short texts.', 'Denny and Spirling 2018; Grimmer and Stewart 2013; Chang and colleagues 2009; Yin and Wang 2014'],
+  ['Computer first (computer-led)', 'If you only name the computer’s groups, the categories are the algorithm’s. Nelson’s computational grounded theory detects patterns, refines them by close reading, then confirms them across all the answers.', 'Nelson 2020; Carlsen and Ralund 2022; Baumer and colleagues 2017'],
+  ['Word frequencies and keywords', 'Counts depend on spelling: dialect forms count as different words, and the stop-word list decides what disappears. Search the variants and name the list.', 'Baker 2006; Denny and Spirling 2018'],
+  ['Chatbots (generative AI)', 'Not in temakart. Sending interview text to an outside service is usually not allowed for yellow or red data, and for reflexive work Braun, Clarke and co-signers reject it.', 'Jowsey and colleagues 2025'],
+]);

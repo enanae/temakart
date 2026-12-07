@@ -17,7 +17,7 @@ export function settleTabStops(group) {
   const items = itemsOf(group);
   if (!items.length) return;
   const stop = items.find((item) => item === document.activeElement)
-    ?? items.find((item) => item.getAttribute('aria-pressed') === 'true' || item.getAttribute('aria-expanded') === 'true')
+    ?? items.find((item) => item.getAttribute('aria-pressed') === 'true' || item.getAttribute('aria-expanded') === 'true' || item.hasAttribute('aria-current'))
     ?? items[0];
   for (const item of items) item.tabIndex = item === stop ? 0 : -1;
 }

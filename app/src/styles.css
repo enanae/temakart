@@ -23,7 +23,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--paper)}
 body{margin:0;color:var(--ink);font:var(--t-body)/1.55 "Figtree",system-ui,sans-serif;overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 h3{font-size:var(--t-title3)}
 /* On a phone the sizes are iOS's Footnote 13, Subheadline 15, Body 17, Title 3 20, Title 2 22 and
    Title 1 28, in Figtree, and answers are read at Body size (HIG Typography). In Safari on iOS the
@@ -56,7 +56,7 @@ kbd{font:600 var(--t-foot)/1 "Figtree",system-ui,sans-serif;border:1px solid var
 .narrowOnly{display:none}
 .srOnly{position:absolute;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* left:0: text for screen readers inside a scrolled table must not widen the page */
 .privacy.alert b{color:var(--alert)}
-.page{max-width:1180px;margin:0 auto;padding-block:28px 48px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.page{max-width:var(--pageW,1180px);margin:0 auto;padding-block:28px 48px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 
 /* version line at the foot of every screen; the update notice joins it when a newer version is live */
 .foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:var(--t-foot);color:var(--soft);border-top:1px solid var(--line);padding-block:12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
@@ -98,7 +98,7 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 }
 /* The header and footer line up with the page's own edges on a wide screen. */
 @media (min-width:601px){
-  .top,.foot{padding-left:calc(max((100% - 1180px) / 2, 0px) + max(4vw,16px,env(safe-area-inset-left,0px)));padding-right:calc(max((100% - 1180px) / 2, 0px) + max(4vw,16px,env(safe-area-inset-right,0px)))}
+  .top,.foot{padding-left:calc(max((100% - var(--pageW,1180px)) / 2, 0px) + max(4vw,16px,env(safe-area-inset-left,0px)));padding-right:calc(max((100% - var(--pageW,1180px)) / 2, 0px) + max(4vw,16px,env(safe-area-inset-right,0px)))}
 }
 :is(.btn,.routeStep,.field,.card,.chip,.drop):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .nav{display:flex;gap:8px;flex-wrap:wrap}
@@ -204,7 +204,7 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .kind{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;min-height:40px;padding:8px 12px;border:1px solid var(--pencil);border-radius:8px;background:var(--paper);color:var(--ink);font:400 var(--t-sub)/1.3 "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
 .kind::before{content:"";grid-row:span 2;width:14px;height:14px;margin-top:2px;border:2px solid var(--soft);border-radius:50%;box-sizing:border-box}
 .kind b{font-weight:600}
-.kind .small{grid-column:2}
+.kind .small,.kind .stopDots{grid-column:2}
 .kind.on{border:2px solid var(--ink);padding:7px 11px;background:color-mix(in srgb,var(--green) 22%,white)} /* chosen = green, as a chosen method (laptop review 2) */
 .kind.on::before{border-color:var(--ink);background:radial-gradient(var(--ink) 40%,transparent 46%)}
 .mthAsk{margin:0;font-size:var(--t-sub);font-weight:600;color:var(--soft)}
@@ -990,6 +990,9 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .famAnswer .quote{margin:0}
 .famStep .famMemo{position:sticky;top:12px}
 @media (max-width:900px){.famStep .famMemo{position:static}.famCols .famMemo{order:-1}} /* the memo before a long list (design round 13) */
+/* Design round 28: on a narrow screen the answers come first; the memo is one "Write a memo" button above them until pressed */
+.famMemoHead{display:none}
+@media (max-width:900px){.famMemoHead{display:flex}.famMemo:not(.open)>:not(.famMemoHead):not(.memoList){display:none}.famCols .famMemo:not(.open){border:0;padding:0;background:none;box-shadow:none}.famMemo.open .famMemoHead{display:none}}
 /* Design round 13 (3A): short answers are coded in the list of every
    answer to the question; the row being coded opens in place. */
 .answerList{margin:0;padding:0;list-style:none;display:grid;gap:0}
@@ -1141,9 +1144,9 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
    of the project overview, the only place this is explained */
 .howReads>summary{cursor:pointer;display:grid;gap:4px;list-style:none}
 .howReads>summary::-webkit-details-marker{display:none}
-.howReads>summary h3{display:flex;align-items:center;gap:8px}
-.howReads>summary h3::before{content:"";width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);transition:transform .15s}
-.howReads[open]>summary h3::before{transform:rotate(45deg)}
+.howReads>summary h3,.howReads>summary h4{display:flex;align-items:center;gap:8px;margin:0}
+.howReads>summary h4::before,.howReads>summary h3::before{content:"";width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);transition:transform .15s}
+.howReads[open]>summary h4::before,.howReads[open]>summary h3::before{transform:rotate(45deg)}
 .howReads>summary:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
 .readSteps{display:grid;gap:18px;margin-top:6px}
 .readStep{display:grid;gap:6px}
@@ -1159,7 +1162,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .readNear li .small{grid-column:2}
 .readMeter{display:block;height:10px;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:var(--paper)}
 .readMeter i{display:block;height:100%;background:var(--ink)}
-.readMeter.loose i{background:var(--pencil)}
+.readMeter.readLoose i{background:var(--pencil)}
 .readMisses{border-collapse:collapse;width:100%;font-size:var(--t-sub)}
 .readMisses th,.readMisses td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .readMisses th{color:var(--soft);font-weight:600}
@@ -1364,15 +1367,43 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
 .lineBefore .lineChips{margin:0}
 /* On the method page the line runs across and wraps, so it stays short. */
 .routeLine.across{display:flex;flex-wrap:wrap;gap:6px 0}
-.routeLine.across > .stop{padding:0 18px 0 34px}
+.routeLine.across > .stop{padding:0 8px 0 34px}
 .routeLine.across > .stop::before{width:24px;height:24px;top:7px;font-size:12px;line-height:20px}
-.routeLine.across > .stop::after{left:auto;right:3px;top:18px;bottom:auto;width:12px;height:3px}
+/* The link to the next step sits right after the step's name, not after
+   its chips: a step with wide chips left it floating far away (live walk,
+   7 Dec). */
+.routeLine.across > .stop::after{display:none}
+.routeLine.across > .stop:not(:last-child) > .stopHead::after{content:"";flex:none;width:12px;height:3px;border-radius:2px;background:var(--dblue);margin-left:-4px}
 .routeLine.across .lineChips{margin:0 0 4px}
 .routeLine.across .lineChip{min-height:26px;font-size:var(--t-foot)}
 .mthStepsLine h3{margin:0}
 @media (pointer:coarse){button.lineChip,button.stopName{min-height:44px}}
 .projectHistory .lineChips{display:flex;max-height:none;overflow:visible}
 
+/* Design round 29: computer help in one home (ui/computerHelpView.js). The
+   three stops in time order, the method's own stop filled; on the method
+   page the same stops as three small dots on each choice. */
+.compHelp{display:grid;gap:8px;margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.compHelp>h3,.compHelp>p{margin:0}
+.stopLine{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 0;padding:0;position:relative;font-size:var(--t-sub)}
+.stopLine::before{content:"";position:absolute;left:8px;right:8px;top:8px;height:3px;border-radius:2px;background:var(--dblue)}
+.stopLine li{position:relative;padding-top:24px;text-align:center}
+.stopLine li:first-child{text-align:left}.stopLine li:last-child{text-align:right}
+.stopLine li::before{content:"";position:absolute;top:0;left:calc(50% - 9px);width:18px;height:18px;border-radius:50%;border:2px solid var(--dblue);background:var(--paper);box-sizing:border-box}
+.stopLine li:first-child::before{left:0}.stopLine li:last-child::before{left:auto;right:0}
+.stopLine li.on::before{background:var(--dblue);outline:3px solid var(--yellow)}
+.misleads{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.misleads li{display:grid;gap:0}
+.misleads .small{color:var(--soft)}
+.stopDots{display:inline-flex;align-items:center;gap:0;margin-top:4px;position:relative;justify-self:start;width:max-content}
+.stopDots::before{content:"";position:absolute;left:4px;right:4px;top:50%;height:2px;margin-top:-1px;background:var(--line)}
+.stopDots i{position:relative;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--pencil);background:var(--paper);margin-right:14px;box-sizing:border-box}
+.stopDots i:last-child{margin-right:0}
+.stopDots i.on{background:var(--dblue);border-color:var(--dblue)}
+.stopKey{display:grid;gap:2px;margin:0 0 8px;color:var(--soft)}
+.stopKey .stopLine{max-width:360px;font-size:var(--t-foot)}
+.compHelp ul{max-height:none;overflow:visible}
+.compHelp #howReads{scroll-margin-top:64px}
 /* Design round 27 (3A): Check the columns shows the sheet coloured by role,
    in the table check's colours: question yellow, attribute light blue. */
 .colSheet{min-width:0}
@@ -1406,3 +1437,50 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
 .relWordsBg{fill:#e7f4f7}
 .relWords{font:400 11px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
 .relChip{display:inline-block;border:1px solid var(--ink);border-radius:8px;padding:1px 8px;font-weight:600}
+/* Design round 29 (round 11, problems 1 and 6; Ane's brief on trust): on a
+   laptop the steps are a lasting list at the left of every step, with the
+   method and its source on top, a tick on steps you have been to, the
+   current step's measure, and Memos, Method, Audit trail at its foot.
+   The list takes no height of its own in the grid (so short steps keep
+   their rows) and stays in view while the step scrolls. */
+.railMethod,.railTick,.stepMeasure{display:none}
+@media (min-width:1024px){
+  .work:not(.atHome){display:grid;grid-template-columns:208px minmax(0,1fr);column-gap:32px;align-items:start;min-height:560px}
+  .work:not(.atHome) > *{grid-column:2}
+  .work:not(.atHome) > .route{display:block;grid-column:1;grid-row:1 / span 40;height:0;overflow:visible;position:sticky;top:12px;padding:0;align-self:start}
+  .work:not(.atHome) .route .railMethod{display:grid;gap:2px;margin:4px 0 12px;font-size:var(--t-sub);line-height:1.3}
+  .work:not(.atHome) .route .railMethod .small{color:var(--soft)}
+  .work:not(.atHome) .route ol{display:grid;gap:2px;flex-wrap:nowrap}
+  .work:not(.atHome) .route li{display:grid}
+  .work:not(.atHome) .routeStep{width:100%;justify-content:flex-start;white-space:normal;text-align:left;line-height:1.25;min-height:36px;padding:6px 8px;border-color:transparent;background:none;font-weight:600;font-size:var(--t-sub)}
+  .work:not(.atHome) .routeStep:hover{background:var(--panel);border-color:var(--line)}
+  .work:not(.atHome) .routeStep[aria-current="step"]{background:#e7f1fb;border-color:#e7f1fb;color:var(--ink)}
+  .work:not(.atHome) .routeStep[aria-current="step"] .n{background:var(--dblue);border-color:var(--dblue);color:#fff}
+  .work:not(.atHome) .routeStep[aria-current="step"] .loopMark{color:var(--dblue)}
+  .work:not(.atHome) .routeStep .n{flex:none;width:22px;height:22px}
+  .work:not(.atHome) .routeStep.visited .n{display:none}
+  .work:not(.atHome) .routeStep.visited .railTick:not([hidden]){display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:var(--t-foot)}
+  .work:not(.atHome) .stepMeasure:not([hidden]){display:block;margin:-2px 0 4px 38px;color:var(--soft);font-size:var(--t-foot)}
+  .work:not(.atHome) .route .projectBox{display:block;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+  .work:not(.atHome) .route .projectButtons{display:grid;gap:2px}
+  .work:not(.atHome) .route .projectButtons .btn{justify-content:flex-start;border-color:transparent;background:none;font-weight:600;width:100%}
+  .work:not(.atHome) .route .projectButtons .btn::before{display:none}
+  .work:not(.atHome) .route .projectButtons .btn:hover{background:var(--panel);border-color:var(--line)}
+  .work:not(.atHome) .route .projectButtons #newFile{display:none} /* on the overview, with the file */
+}
+
+@media (min-width:1024px){
+  :root{--pageW:1320px} /* room for the list of steps beside the work */
+  .work:not(.atHome) #progress{display:none} /* the list gives the step's count */
+  .work:not(.atHome) .route .projectButtons .btn{display:flex;text-align:left}
+}
+/* Design round 29: the privacy meter is one line at every size, "0 bytes
+   sent out", with Details as a small sheet over the page instead of text
+   that pushes the page down (laptop and iPhone reviews, round 11). */
+.privacy{position:relative}
+.privacy .wideOnly{display:none}
+.privacy .narrowOnly{display:inline}
+.privacy .how .narrowOnly{display:block}
+.privacy #howMeasured{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.privacy #howMeasured::before{display:none}
+.privacy .how:not([hidden]){position:absolute;right:0;top:calc(100% + 8px);z-index:45;width:min(440px,calc(100vw - 32px));box-sizing:border-box;margin:0;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 8px 24px rgba(0,0,0,.14);color:var(--ink);text-align:left}

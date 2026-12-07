@@ -83,7 +83,7 @@ const PROFILES = {
   taReliability: { on: ['readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance'], off: {} },
   // Nelson (2020): the computer finds patterns first, the researcher
   // refines them by reading, then checks them across the whole data.
-  gtComputational: { on: ['patterns', 'readCode', 'similar', 'memos', 'codeCards', 'compare', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: {} },
+  gtComputational: { on: ['patterns', 'readCode', 'similar', 'memos', 'negativeCases', 'compare', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: {} },
   gt: { on: ['preconceptions', 'readCode', 'similar', 'memos', 'categories', 'relate', 'newCodesCurve', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: { growTheme: WHY.growGT } },
   phen: { on: ['preconceptions', 'readCode', 'categories', 'outcomeSpace', 'negativeCases', 'compare', 'groupsHidden', 'report', 'auditTrail', 'concordance'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen, patterns: WHY.patternsPhen } },
   dca: { on: ['readCode', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance', 'keywords', 'wordCounts'], off: {} },
@@ -148,7 +148,11 @@ export const METHODS = Object.freeze([
       { id: 'classic', name: 'Classic (Glaser)', does: 'Let the theory emerge: selective, then theoretical coding', cite: 'Classic, Glaser 1978', note: 'Open coding, then selective and theoretical coding; the theory should emerge, not be forced (Glaser 1978).',
         steps: [['Open coding', 'readCode'], ['Selective coding', 'selectiveCoding'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'computational', name: 'Computational (Nelson)', does: 'The computer finds patterns; you check them by reading', cite: 'Computational, Nelson 2020', profile: 'gtComputational', note: 'The computer finds patterns with clustering or topic models; you refine them by close reading, then check them across all the answers (Nelson 2020).',
-        steps: [['Pattern detection', 'patterns'], ['Pattern refinement', 'readCode'], ['Pattern confirmation', 'codeCards'], ['Compare groups', 'compare'], ['Report', 'report']] },
+        // Design round 29: Nelson's confirmation tests the refined codes
+        // across all the answers, so Pattern confirmation opens Negative
+        // cases (answers a code may have missed or may not fit); it opened
+        // the codebook, which is now one press away in the Method panel.
+        steps: [['Pattern detection', 'patterns'], ['Pattern refinement', 'readCode'], ['Pattern confirmation', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] },
     ],
   },
   {
@@ -246,7 +250,7 @@ export const FAMILIES = Object.freeze([
       { method: 'ta', kind: 'codebook', name: 'Codebook (template)', term: 'combined', from: 'From a codebook you revise as you code' },
       { method: 'ta', kind: 'reliability', name: 'Coding reliability', term: 'deductive', from: 'Defined first; two coders check agreement' },
       { method: 'hyb', name: 'Hybrid inductive and deductive', from: 'From theory, plus new codes from the answers' }] },
-  { id: 'gt', end: 'An explanation of a process', hint: 'four kinds, one computational (Nelson)', approaches: [{ method: 'gt' }] },
+  { id: 'gt', end: 'An explanation of a process', approaches: [{ method: 'gt' }] },
   { id: 'phen', end: 'The different ways people see something', approaches: [{ method: 'phen' }] },
   { id: 'fw', end: 'A table of people by themes, with summaries', approaches: [{ method: 'fw' }] },
   { id: 'quant', end: 'Counts and tables', approaches: [{ method: 'quant' }] },

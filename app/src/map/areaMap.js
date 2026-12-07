@@ -29,7 +29,10 @@ function groupButtons(shapes, unit, chosen, name) {
 
 function openedHtml(options, shape, indexes) {
   const shown = indexes.slice(0, LISTED);
-  const more = indexes.length > shown.length ? `<p class="small">And ${plural(indexes.length - shown.length, 'more')}; Read these takes all ${indexes.length}.</p>` : '';
+  // "And 337 more", never "mores"; the button is named only where it is
+  // shown (live walk, 7 Dec: Pattern detection has no Read these).
+  const rest = indexes.length - shown.length;
+  const more = rest > 0 ? `<p class="small">And ${rest.toLocaleString('en')} more.${options.onRead ? ` Read these opens all ${indexes.length.toLocaleString('en')}.` : ''}</p>` : '';
   return `<h3>${options.name ?? 'Outline'}, ${plural(shape.count, options.unit)}</h3>
     <p class="small">A computer suggestion: read them and decide what, if anything, they share.</p>
     ${options.onRead ? '<button class="btn go" id="areaRead" data-focus="areaRead">Read these</button>' : ''}

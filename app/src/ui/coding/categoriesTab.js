@@ -18,7 +18,10 @@ function codeCount(ws, code) {
 // One "Move to" line, under the codes of the box holding the chosen code,
 // as in the mockup. Choosing a code (click, or Enter on it) shows the line.
 function moveLine(ws, here) {
-  const code = ws.chosenCode;
+  // Design round 28: loose codes are picked several at a time; a code in a
+  // category is chosen on its own, as before.
+  const picked = here ? [] : ws.pickedCodes();
+  const code = here ? ws.chosenCode : picked[0];
   if (!code) return '';
   const holder = ws.project.categories.categoryOf(code);
   if ((holder?.id ?? null) !== here) return '';
@@ -27,8 +30,9 @@ function moveLine(ws, here) {
     .filter((c) => c.id !== here)
     .map((c) => `<option value="${c.id}">${indent(book, c)}${esc(c.name)}</option>`);
   if (here) options.unshift(`<option value="loose">Codes in no ${groupWords(ws.project.method).one} yet</option>`);
-  if (!options.length) return `<span class="small">Make a ${groupWords(ws.project.method).one} to move this code into.</span>`;
-  return `<label class="small moveLine"><span class="moveWhat">Move “${esc(code)}” to</span> <select class="moveTo" id="moveTo" data-focus="moveTo"><option value="">Choose…</option>${options.join('')}</select></label>`;
+  if (!options.length) return '';
+  const what = picked.length > 1 ? `these ${picked.length} codes` : `“${esc(code)}”`;
+  return `<label class="small moveLine"><span class="moveWhat">Move ${what} to</span> <select class="moveTo" id="moveTo" data-focus="moveTo"><option value="">Choose…</option>${options.join('')}</select></label>`;
 }
 
 // Options show their level by a dash per level, so the tree reads in a list.
@@ -55,7 +59,7 @@ function groupUnderHtml(ws, category) {
 }
 
 function codeItem(ws, code) {
-  const chosen = ws.chosenCode === code;
+  const chosen = ws.chosenCode === code || ws.pickedCodes().includes(code);
   return `<button class="code${chosen ? ' chosen' : ''}" draggable="true" data-drag="${esc(code)}" data-focus="code-${esc(code)}" aria-pressed="${chosen}">${esc(code)} <span class="count" aria-label="${plural(codeCount(ws, code), 'student')}">${codeCount(ws, code)}</span></button>`;
 }
 
@@ -79,15 +83,16 @@ function looseBox(ws) {
   // The new-category field sits above the codes, so it stays in view however
   // many codes there are (Ane, 2026-12-04).
   const g = groupWords(ws.project.method);
+  const picked = ws.pickedCodes();
   return `<div class="loose" data-drop="loose">
     <h2>Codes in no ${g.one} yet</h2>
-    <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. The other ${plural(names.length - left.length, 'initial code')} are left out here; choose more focused codes in Focused coding.` : `Not in a ${g.one} yet.`}</span>
-    <p data-help="">The number beside a code is how many students have it. Choose a code to move it, or drag it.</p>
+    <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. The other ${plural(names.length - left.length, 'initial code')} are left out here; choose more focused codes in Focused coding.` : ''}${loose.length ? ` Press the codes that belong together, then name their ${g.one}.` : ''}</span>
+    <p data-help="">The number beside a code is how many students have it. Press codes to choose them, then name a new ${g.one} for them or move them into one you have. You can also drag a code.</p>
     <form class="newTheme" id="newCategory">
       <input class="field" id="categoryField" data-focus="categoryField" placeholder="New ${g.one}, in your own words" aria-label="New ${g.one}" aria-describedby="categoryError" autocomplete="off" ${full ? 'disabled' : ''}>
       ${under.length ? `<label class="small groupLabel"><span>Group under</span><select class="field small" id="newCategoryParent" data-focus="newCategoryParent">
         ${topFull ? '' : '<option value="">(top level)</option>'}${under.map((c) => `<option value="${c.id}"${ws.newCategoryParent === c.id ? ' selected' : ''}>${indent(book, c)}${esc(c.name)}</option>`).join('')}</select></label>` : ''}
-      <button class="btn small make" type="submit" data-focus="categoryField" ${full ? 'disabled' : ''}>New ${g.one}</button>
+      <button class="btn small make" type="submit" data-focus="categoryField" ${full ? 'disabled' : ''}>New ${g.one}${picked.length ? ` with ${plural(picked.length, 'code')}` : ''}</button>
       <p class="formError" id="categoryError" role="alert">${full ? `Six ${g.many} at most, one per highlighter colour.` : topFull ? `Six at the top level, one per highlighter colour; a new one goes under one of them.` : ''}</p>
     </form>
     <div class="moveSlot">${moveLine(ws, null)}</div>
@@ -124,7 +129,7 @@ function categoryCard(ws, category) {
     <div class="name"><span class="swatch" style="background:var(${category.colour})"></span>
       <input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off"></div>
     ${groupUnderHtml(ws, category)}
-    <div class="codes" data-arrows role="group" aria-label="${esc(`Codes in ${category.name}`)}">${codes.map((code) => codeItem(ws, code)).join('') || '<span class="small">Drag codes here, or choose a code and use “Move to”.</span>'}</div>
+    <div class="codes" data-arrows role="group" aria-label="${esc(`Codes in ${category.name}`)}">${codes.map((code) => codeItem(ws, code)).join('') || '<span class="small">Drag codes here, or press codes and use “Move to”.</span>'}</div>
     ${moveLine(ws, category.id)}
     ${aspectsHtml(ws, category, `What sets these answers apart from the other ${g.many}?`)}
     ${memoBlockHtml({ kind: 'category', ref: category.id }, ws.memosAbout({ kind: 'category', ref: category.id }), ws.memoWriting)}
@@ -308,7 +313,13 @@ function wire(body, ws) {
   });
   for (const chip of $$('[data-drag]', body)) chip.onclick = () => ws.chooseCode(chip.dataset.drag);
   const moveTo = $('#moveTo', body);
-  if (moveTo) moveTo.onchange = () => { if (moveTo.value) ws.moveCode(ws.chosenCode, moveTo.value === 'loose' ? null : moveTo.value); };
+  if (moveTo) {
+    moveTo.onchange = () => {
+      if (!moveTo.value) return;
+      const to = moveTo.value === 'loose' ? null : moveTo.value;
+      if (moveTo.closest('.loose')) ws.moveCodes(ws.pickedCodes(), to); else ws.moveCode(ws.chosenCode, to);
+    };
+  }
   for (const input of $$('[data-rename]', body)) {
     input.onchange = () => ws.renameCategory(book.byId(input.dataset.rename), input.value, input);
   }

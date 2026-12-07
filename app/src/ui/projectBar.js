@@ -18,7 +18,7 @@ const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', 
 // this first, in the iPhone review).
 export function projectButtonsHtml() {
   return `<span class="projectBox" id="projectBox">
-    <span class="projectButtons" id="projectButtons" role="group" aria-label="Project">
+    <span class="projectButtons" id="projectButtons" role="group" aria-label="Project" data-arrows>
     <button class="btn small show" id="methodButton" data-focus="methodButton" aria-expanded="false" aria-controls="projectMethod">Method</button>
     <button class="btn small show" id="memosToggle" data-focus="memosToggle">Memos</button>
     <button class="btn small show" id="historyToggle" data-focus="historyToggle" aria-expanded="false" aria-controls="projectHistory">Audit trail</button>
@@ -64,7 +64,9 @@ export { renderMemosStep, renderMemosPage } from './memosStep.js';
 // method: { choose(), switchTool(id, on, focusKey), addSteps(methodId,
 // kindId, focusKey) }. choose opens the method screen; the other two change
 // the route, so the workspace is drawn again and opens this panel anew.
-export function wireProjectBar(container, { project, method, onChange = () => {}, openMemos = () => {} }) {
+// explain: { html(), wire(box) } for the folded explanation of how similar
+// answers are found, from a workspace that can draw it (design round 29).
+export function wireProjectBar(container, { project, method, explain = null, onChange = () => {}, openMemos = () => {} }) {
   const find = (selector) => $(selector, container) ?? $(selector);
   const historyBox = $('#projectHistory', container);
   const historyButton = find('#historyToggle');
@@ -74,13 +76,15 @@ export function wireProjectBar(container, { project, method, onChange = () => {}
   let adding = false;
 
   const showMethod = (focusKey = null) => {
-    methodBox.innerHTML = CLOSE + methodPanelHtml(project, adding);
+    methodBox.innerHTML = CLOSE + methodPanelHtml(project, adding, explain?.html() ?? '');
     wireMethodPanel(methodBox, {
       choose: method.choose,
+      computerTools: method.computerTools,
       switchTool: (id, on) => method.switchTool(id, on, `switch-${id}`),
       addSteps: (methodId, kindId) => { adding = false; method.addSteps(methodId, kindId, 'addSteps'); },
     }, {
       toggleAdding: () => { adding = !adding; showMethod(adding ? 'addMethod' : 'addSteps'); },
+      wireExplain: (box) => explain?.wire(box),
     });
     if (focusKey) methodBox.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`)?.focus();
   };

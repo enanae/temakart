@@ -176,7 +176,7 @@ function versionList(ws, code) {
 // definition and its answers, each with Apply code and Open. A list to read
 // from, never a verdict, so there is no cut-off and no score.
 const CLOSE_STATES = {
-  waiting: (ws) => `<p class="small" tabindex="-1" data-focus="closeLede">Answers close to a code can be found once the embedding model has read the file.</p>${ws.meaningStatus.slot()}`,
+  waiting: (ws) => `<p class="small" tabindex="-1" data-focus="closeLede">Answers close to a code can be found once the similar answers are ready.</p>${ws.meaningStatus.slot()}`,
   empty: (ws, code) => `<p class="small" tabindex="-1" data-focus="closeLede">Write a definition above, or apply “${esc(code)}” to an answer, first. The search uses those; a code's name alone says too little.</p>`,
   reading: () => '<p class="small" role="status" tabindex="-1" data-focus="closeLede">Reading the definition with the embedding model, in this browser.</p>',
   failed: (ws, code, search) => `<p class="formError" role="alert" tabindex="-1" data-focus="closeLede">The search did not work: ${esc(search.error)}</p>`,
