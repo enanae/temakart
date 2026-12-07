@@ -125,7 +125,7 @@ function groupHtml(ctx, g, n, open) {
   const naming = `<form class="ctName" data-k="${g.k}" data-n="${n}">
       <label for="ctPatternField">Name this pattern</label>
       <div class="ctNameRow"><input class="field" id="ctPatternField" data-focus="ctPatternField" autocomplete="off" value="${esc(pattern?.name ?? '')}">
-      <button class="btn make" type="submit" data-focus="ctNameIt">${pattern ? 'Rename' : 'Name it'}</button></div>
+      <button class="btn${pattern ? '' : ' make'}" type="submit" data-focus="ctNameIt">${pattern ? 'Rename' : 'Name it'}</button></div>
       ${visit.nameError ? `<p class="small warn" role="alert">${esc(visit.nameError)}</p>` : ''}
     </form>`;
   const memo = memoBlockHtml(memoAbout, memoAbout.kind === 'category' ? project.memos.about('category', memoAbout.ref) : [], visit.memo, { heading: `Memo on ${name.toLowerCase()}` });
