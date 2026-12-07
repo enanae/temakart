@@ -18,7 +18,8 @@
 // Options (environment):
 //   BROWSER=chromium|webkit   (default chromium; CI runs both)
 //   SIZES=laptop,phone        (default both)
-//   ONLY=qca,ta               (families to walk; default all, plus own tools)
+//   ONLY=qca,ta/reflexive     (families, or single methods as method/kind,
+//                              to walk; default all, plus own tools)
 //   MEANING=first|all|none    (wait for similar answers: in the first route
 //                              of each size, in every route, or never)
 //   SHOTS=folder              (a screenshot of every screen it counts)
@@ -81,7 +82,7 @@ export function variants() {
     });
   }
   list.push({ family: OWN.id, familyName: 'For a method not listed here', approachName: null, kindName: null, label: 'own tools' });
-  return ONLY ? list.filter((v) => ONLY.includes(v.family)) : list;
+  return ONLY ? list.filter((v) => ONLY.includes(v.family) || ONLY.includes(v.label)) : list;
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
