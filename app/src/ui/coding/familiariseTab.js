@@ -21,7 +21,7 @@ import { memoWhen } from '../memoBlock.js';
 import { interviewsOf, orderInterviews, orderAnswers, clustersOf, runsOf, ORDERS, MODES } from '../../core/familiarisation.js';
 import { typicalWordsOf } from '../../core/clusterWords.js';
 import { stopWordsOf } from '../../core/wordCounts.js';
-import { openHowItReadsNext } from './howItReads.js';
+import { showHowItReads } from './howItReads.js';
 import { medianInterviewWords } from '../../core/overview.js';
 import { groupSameText } from '../../core/challenge.js';
 
@@ -328,7 +328,7 @@ function groupsHtml(ws, question, order, groups, item) {
 }
 
 function wireGroups(body, ws, question, order) {
-  $('#famHow', body)?.addEventListener('click', () => { openHowItReadsNext(); ws.showTab('home', 'howReads'); });
+  $('#famHow', body)?.addEventListener('click', () => showHowItReads(ws));
   for (const button of body.querySelectorAll('[data-fam-group]')) {
     button.onclick = () => {
       const n = Number(button.dataset.famGroup);

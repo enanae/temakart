@@ -1,7 +1,8 @@
 // Design round 13 (direction 4 of the shape check, Ane approved 6 Dec):
-// the one place that explains how the computer reads the answers. It is a
-// folded section of the project overview, so every method has it, and the
-// "Why these?" button beside similar answers opens it. It shows the answer
+// the one place that explains how similar answers are found. Design round
+// 29 (7 Dec): it moved from the project overview into the Method panel's
+// Computational tools, beside where each tool can mislead, so computer help
+// has one home; "Why these?" beside similar answers opens it there. It shows the answer
 // you were on turning into numbers, what closeness means, and where the
 // embedding model goes wrong, measured. It replaces the separate
 // "How is closeness measured?" note.
@@ -18,12 +19,11 @@ let openNext = false;
 // Asks the overview to draw this section open, once (from "Why these?").
 export function openHowItReadsNext() { openNext = true; }
 
-// "Why these?" and the codebook's "How?" open the explanation on the
-// Project overview, scrolled into view: it sits below the steps, so
-// without the scroll the overview's top was all that showed (route check).
+// "Why these?" and the codebook's "How?" open the explanation in the
+// Method panel, scrolled into view.
 export function showHowItReads(ws) {
   openHowItReadsNext();
-  ws.showTab('home', 'howReads');
+  ws.projectBar?.open('method', 'howReads');
   document.getElementById('howReads')?.scrollIntoView({ block: 'start' });
 }
 
@@ -54,7 +54,7 @@ function closenessHtml(ws) {
     return `<div class="readStep"><h4>2. Closeness</h4><p class="small">${how}</p>
       ${ws.hasMeaning ? '<p class="small">Similar answers are hidden while you code, so none are shown for this answer.</p>' : ''}</div>`;
   }
-  const rows = ws.similarTo(ws.current).map(([j, s]) => `<li><b>${s.toFixed(2)}</b><span class="readMeter${s < VERY_SIMILAR ? ' loose' : ''}"><i style="width:${Math.max(0, s) * 100}%"></i></span><span class="small">${closenessLabel(s)} · ${esc(ws.studentName(j))}</span></li>`).join('');
+  const rows = ws.similarTo(ws.current).map(([j, s]) => `<li><b>${s.toFixed(2)}</b><span class="readMeter${s < VERY_SIMILAR ? ' readLoose' : ''}"><i style="width:${Math.max(0, s) * 100}%"></i></span><span class="small">${closenessLabel(s)} · ${esc(ws.studentName(j))}</span></li>`).join('');
   return `<div class="readStep"><h4>2. Closeness to its similar answers</h4><ul class="readNear">${rows}</ul><p class="small">${how}</p></div>`;
 }
 
@@ -79,19 +79,15 @@ export function howItReadsHtml(ws) {
   const open = ws.howReadsOpen;
   const modelName = ws.project.computerTools?.model?.id ?? MEASURED_WITH;
   return `<details class="box howReads" id="howReads"${open ? ' open' : ''}>
-    <summary data-focus="howReads"><h3>How the computer reads your answers</h3>
-      <span class="small">Each answer becomes a list of numbers; answers whose numbers point the same way count as similar. What that catches and what it misses.</span></summary>
+    <summary data-focus="howReads"><h4>How similar answers are found</h4>
+      <span class="small">Each answer becomes a list of numbers; answers whose numbers point the same way count as similar. What that catches and what it misses, measured.</span></summary>
     <div class="readSteps">${exampleHtml(ws, modelName)}${closenessHtml(ws)}${neverHtml(ws)}${missesHtml(modelName)}</div>
-    <p><button class="btn small show" id="howModel" data-focus="howModel">Embedding model and settings</button></p>
   </details>`;
 }
 
 export function wireHowItReads(body, ws) {
   const section = $('#howReads', body);
   if (section) section.ontoggle = () => { ws.howReadsOpen = section.open; };
-  // Design round 23: the model is chosen where it is explained (one home).
-  const model = $('#howModel', body);
-  if (model) model.onclick = () => ws.method?.computerTools?.();
   const button = $('#countNever', body);
   if (!button) return;
   button.onclick = () => {

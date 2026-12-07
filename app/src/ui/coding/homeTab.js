@@ -14,7 +14,6 @@ import { titleWithHelpHtml, fillHelp } from '../help.js';
 import { memoBlockHtml, memoWhen } from '../memoBlock.js';
 import { lastSession, dataGrid, gridBand, medianInterviewWords } from '../../core/overview.js';
 import { MODES } from '../../core/familiarisation.js';
-import { howItReadsHtml, wireHowItReads } from './howItReads.js';
 import { routeLineHtml } from '../routeLine.js';
 import { stepStatus, stepShare } from '../stepStatus.js';
 
@@ -134,14 +133,13 @@ export function renderHomeTab(body, ws) {
     ${lastTimeHtml(ws)}
     <div class="homeCols">
       <div class="homeCol">${stepsHtml(ws)}${memosHtml(ws)}</div>
-      <div class="homeCol">${gridHtml(ws)}${howItReadsHtml(ws)}</div>
+      <div class="homeCol">${gridHtml(ws)}</div>
     </div>
   </div>`;
   $('#homeCarryOn', body)?.addEventListener('click', () => ws.routeNav.open(ws.workStep ?? ws.routeNav.current, ws));
   for (const button of $$('[data-home-step]', body)) button.onclick = () => ws.routeNav.open(Number(button.dataset.homeStep), ws);
   $('#homeMemosAll', body)?.addEventListener('click', () => ws.showTab('memos', 'memoText'));
   fillHelp($('#homeHelp', body), $('#homeHelpBtn', body), body);
-  wireHowItReads(body, ws);
   const values = [...new Set(ws.answers.map((a) => a.question))];
   const codeQuestion = (question) => { ws.openStepWithTab('code'); ws.codeQuestion(question); };
   for (const button of $$('[data-question]', body)) button.onclick = () => codeQuestion(values[Number(button.dataset.question)]);

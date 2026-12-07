@@ -7,6 +7,7 @@
 import { methodById, kindOf, GROUPS } from './methods.js';
 import { HELP } from './project.js';
 import { corpusLine } from './corpusTools.js';
+import { WAYS } from './readingWays.js';
 
 export const COREQ = Object.freeze({
   9: 'Interviewer characteristics (bias, assumptions)',
@@ -84,6 +85,7 @@ export function methodDraft(project, facts) {
   if (facts.modelId) say(`Similarity was measured with the embedding model ${facts.modelId}, run inside the web browser; no answer text was sent to any other computer.`, [27]);
   if (corpusLine(project)) say(corpusLine(project), [27]);
   if (facts.toolOn('wholeMap')) say('A whole-dataset map laid out with UMAP was available beside the list of answers.', [27]);
+  computerHelpLines(project, facts).forEach((text) => say(text, [27]));
 
   const partner = project.coders.partner;
   if (partner) say(`Two coders coded the answers independently; each disagreement was settled one at a time and written in the audit trail.`, [24]);
@@ -102,6 +104,45 @@ export function methodDraft(project, facts) {
     say(`The analysis ran ${first === last ? `on ${first}` : `from ${first} to ${last}`}; every decision is kept in the audit trail (${count(trail.length, 'entry', 'entries')}). It was done in temakart, version ${facts.version}.`, [27]);
   }
   return out;
+}
+
+// Design round 29 (7 Dec 2026): the method section says which computer
+// help was used and how, for every method, so a reader can judge where an
+// algorithm may have shaped the analysis: the reading order, codes applied
+// from similar answers and from computer suggestions, and the settings of
+// each clustering and topic model run. All of it comes from the audit trail
+// and the reading record; none of it is answer text.
+const RUNS_SHOWN = 3;
+export function computerHelpLines(project, facts) {
+  const lines = [];
+  const entries = project.history.entries.map((e) => e.text);
+  const read = project.readAnswers?.size ?? 0;
+  if (read) {
+    const ways = project.readingWays.countOf([...project.readAnswers]);
+    const parts = [];
+    if (ways[WAYS.VARIATION]) parts.push(`${count(ways[WAYS.VARIATION], 'answer')} by “Next most different” (maximum variation, Patton 2015)`);
+    if (ways[WAYS.MIXED]) parts.push(`${count(ways[WAYS.MIXED], 'answer')} by “Next answer” (a random order)`);
+    if (parts.length) lines.push(`Of the ${count(read, 'answer')} I read, I first reached ${parts.join(' and ')}.`);
+  }
+  const fromSimilar = entries.filter((t) => /^Applied “.+” to (a similar answer|an answer found close to the code)/.test(t)).length;
+  if (fromSimilar) lines.push(`I applied a code to ${count(fromSimilar, 'answer')} from the similar answers or the answers close to a code.`);
+  let accepted = 0;
+  let rejected = 0;
+  for (const t of entries) {
+    const m = /from a computer suggestion: applied it to (\d+) answers?, said “not this” to (\d+)/.exec(t);
+    if (m) { accepted += Number(m[1]); rejected += Number(m[2]); }
+  }
+  const started = entries.filter((t) => /^Started the code “.+” from a computer suggestion/.test(t)).length;
+  if (started || accepted || rejected) lines.push(`${started ? `${count(started, 'code')} started from a computer suggestion (a cluster or topic), which I named myself. ` : ''}${accepted || rejected ? `Of the answers the computer suggested for a code, I applied it to ${count(accepted, 'answer')} and turned down ${count(rejected, 'answer')}.` : ''}`.trim());
+  const runs = entries.filter((t) => /^(Clustering|Topic model): /.test(t));
+  if (runs.length) {
+    const shown = runs.slice(-RUNS_SHOWN).map((t) => t.replace(/\.$/, ''));
+    lines.push(`${runs.length === 1 ? 'One clustering or topic model run' : `${count(runs.length, 'clustering or topic model run')}`} ${runs.length === 1 ? 'was' : 'were'} made${runs.length > RUNS_SHOWN ? `; the last ${RUNS_SHOWN}` : ''}: ${shown.join('; ')}. A cluster or topic was treated as a pattern to read, not as a finding (Nelson 2020).`);
+  }
+  if (facts.modelId && (fromSimilar || accepted || runs.length || project.help === HELP.WHILE)) {
+    lines.push('The embedding model can miss irony, some negations and very short answers, and suggestions seen while coding can anchor the coder (Parasuraman and Manzey 2010).');
+  }
+  return lines;
 }
 
 // The COREQ items the draft covers, in number order.

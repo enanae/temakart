@@ -415,8 +415,6 @@ How is the map made?	baseline 2026-12-06
 How is this measured?	baseline 2026-12-06
 How the categories relate	baseline 2026-12-06
 How the computer reads	baseline 2026-12-06
-How the computer reads your answers	baseline 2026-12-06
-How the computer reads your answers Each answer becomes a list of numbers; answers whose numbers point the same way count as similar. What that catches and what it misses.	baseline 2026-12-06
 Hsieh and Shannon	baseline 2026-12-06
 Hsieh and Shannon 2005	field: citation
 Hybrid inductive and deductive	baseline 2026-12-06
@@ -1052,6 +1050,24 @@ Left out by this method (…)	plain: the Method panel's existing wording for a t
 Not in your steps	plain: the tray of tools the route does not use (design round 27)
 Steps of this method	plain: screen reader name for the method page's route line
 Take … out of your steps	plain: says what the press does (design round 27, route line)
+Computer first	field: Carlsen and Ralund 2022 (computer-led text analysis), plain words first
+While you read	field: Carlsen and Ralund 2022 (computer-assisted text analysis), plain words first
+After you code	plain: when similar answers show only after your own coding (profiles: "only after I have coded")
+Computer first (computer-led)	field: Carlsen and Ralund 2022
+When the computer suggests	plain: suggests (guide: Suggestions)
+Computational tools	guide
+The embedding model	guide
+Similar answers, Apply code and theme suggestions	guide
+Reading order	field: Patton 2015 (purposeful sampling order); plain
+Patton 2015	field: citation (maximum variation)
+Clustering and topic models	guide
+Word frequencies and keywords	guide
+Baker 2006; Denny and Spirling 2018	field: citations (corpus linguistics; text preprocessing)
+Chatbots (generative AI)	field: generative AI (Jowsey and colleagues 2025); plain: chatbot
+Jowsey and colleagues 2025	field: citation (open letter on generative AI in reflexive qualitative research)
+One clustering or topic model run	guide
+How similar answers are found	plain: guide term Finding similar answers (embedding step)
+How similar answers are found Each answer becomes a list of numbers; answers whose numbers point the same way count as similar. What that catches and what it misses, measured.	plain: guide term Finding similar answers (embedding step)
 Your data by question and students	plain: screen reader name for the overview's strips (design round 27)
 Shown with each answer (attribute)	software: NVivo and ATLAS.ti call background variables attributes; plain words first (guide rule 3)
 Not used	plain: a column the app does not read
