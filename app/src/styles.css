@@ -66,21 +66,30 @@ kbd{font:600 var(--t-foot)/1 "Figtree",system-ui,sans-serif;border:1px solid var
 .btn{min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:600;cursor:pointer;white-space:nowrap}
 /* One INTED colour per kind of effect, each with its own icon so colour is never the only sign.
    A plain white button backs out safely (Cancel, Keep it, Undo, Close). */
-.btn.go{background:var(--dblue);border-color:var(--dblue);color:#fff}
-.btn.make{background:var(--yellow)}
-.btn.show{background:var(--lblue)}
-.btn.decide{background:var(--orange)}
+/* Design round 35 (7 Dec): one rule for how buttons look.
+   1 Colour says what a button does (go, make, show, decide, away; 12-04 mapping).
+   2 A full fill means "your next move": one per view, set by ui/mainMove.js
+     from the screen's main job (class main). Every other coloured button
+     wears a pale wash of its colour with an ink edge and ink words.
+   3 Open and selected are a light-blue wash (open things add ▾); the ink
+     ring is keyboard focus only.
+   4 Codes on an answer are tags: grey and flat (pressing one opens its entry).
+   Disabled stays grey with a grey edge, so a wash never reads as disabled. */
+.btn.go{--c:var(--dblue);--wash:22%}.btn.make{--c:var(--yellow);--wash:30%}.btn.show{--c:var(--lblue);--wash:22%}.btn.decide{--c:var(--orange);--wash:22%}
+.btn:is(.go,.make,.show,.decide){background:color-mix(in srgb,var(--c) var(--wash),var(--paper));border-color:var(--ink);color:var(--ink)}
+.btn.main.go{background:var(--dblue);border-color:var(--dblue);color:#fff}
+.btn.main:is(.make,.decide){background:var(--c)}
 .btn.away{border:1.5px solid var(--red)}
 .btn.away.final{background:var(--redFill);border:1px solid var(--ink)}
 .btn:is(.go:not(.back),.make,.show,.decide,.away)::before{content:"";display:inline-block;vertical-align:-3px;margin-right:6px;width:16px;height:16px;background:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
 .btn.go{--icon:var(--i-go)}.btn.make{--icon:var(--i-make)}.btn.show{--icon:var(--i-show)}.btn.decide{--icon:var(--i-decide)}.btn.away{--icon:var(--i-away)}
 .btn.away::before{background:var(--red)}
 .btn.away.final::before{background:var(--ink)}
-.btn.show.on,.btn.show[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
-.btn.go.on,.btn.go[aria-expanded="true"]{box-shadow:inset 0 0 0 2px #fff}
+.btn:is(.on,[aria-expanded="true"]):not(.main){background:color-mix(in srgb,var(--lblue) 45%,var(--paper));border-color:var(--ink);color:var(--ink)}
+.btn[aria-expanded="true"]::after{content:"▾";margin-left:6px;font-size:.8em}
 .btn.small{min-height:36px;padding:0 12px;font-size:var(--t-sub)}
 .answer .btn.small{justify-self:start}
-.btn:disabled{background:var(--panel);border-color:var(--line);color:var(--pencil);cursor:default}
+.btn:disabled,.btn.main:disabled{background:var(--panel);border-color:var(--line);color:var(--pencil);cursor:default}
 .btn:hover:not(:disabled){filter:brightness(.96)}
 .field{min-height:44px;padding:0 12px;font-size:var(--t-body);border:1px solid #c9cacc;border-radius:var(--r);background:var(--paper)}
 /* Look and feel on a laptop (review, 6 Dec). One focus ring for everything:
@@ -443,6 +452,11 @@ u.near{text-decoration:underline 3px var(--lblue);text-underline-offset:3px;text
 button.code{cursor:pointer;color:var(--ink)}
 button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .code .x{color:var(--soft);font-weight:400}
+/* Design round 35: codes on an answer are tags, not buttons: grey, flat, 28 px */
+#answerCodes .code,span.code{min-height:28px;padding:0 9px;background:#eeeef0}
+#answerCodes .code:not(.fromSuggestion),span.code{border:0} /* a code applied from a suggestion keeps its dashed edge */
+#answerCodes .code:hover{background:#e2e2e6}
+#answerCodes .code[aria-expanded="true"]{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
 /* Codes you have, under a code field (codeSuggest.js): opens once you type, or with the down arrow */
 ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none;overflow-y:auto;background:var(--paper);border:1px solid var(--ink);border-radius:var(--r);box-shadow:0 6px 18px rgba(0,0,0,.12)}
 .codeSuggest li{min-height:36px;padding:6px 10px;border-radius:6px;cursor:pointer;display:flex;align-items:center}
@@ -465,7 +479,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .seg,.pageTabs{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;background:#ececee;border-radius:calc(var(--r) + 2px);border:0}
 .seg button,.pageTab{min-height:28px;min-width:44px;padding:0 12px;border:1px solid transparent;border-radius:var(--r);background:transparent;color:var(--ink);font:600 var(--t-sub)/1.2 "Figtree",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .seg button:not(.on):hover,.pageTab:not([aria-current]):hover{background:rgba(17,17,17,.06)}
-.seg button.on,.pageTab[aria-current="page"]{background:var(--paper);border-color:var(--ink);cursor:default}
+.seg button.on,.pageTab[aria-current="page"]{background:var(--paper);box-shadow:0 1px 2px rgba(17,17,17,.22);cursor:default} /* design round 35: selected = raised white, not an ink ring */
 .seg button:focus-visible,.pageTab:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pageTabs{width:max-content;max-width:100%}
 @media (pointer:coarse){.seg button,.pageTab{min-height:40px}}
@@ -487,7 +501,8 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .cat .diff textarea:focus-visible,.defineRow .diff textarea:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .catFoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .code[draggable]{cursor:grab;white-space:nowrap}
-.code.chosen{background:var(--green);color:var(--ink)}
+.code.chosen{background:color-mix(in srgb,var(--green) 55%,var(--paper));color:var(--ink)}
+.code[aria-pressed="true"]::before{content:"✓";font-weight:700}
 .code.chosen .count{color:var(--ink)}
 .moveLine{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .code .count{color:var(--soft);font-variant-numeric:tabular-nums}
@@ -713,7 +728,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .satTable td:nth-child(2){text-align:right;white-space:nowrap}
 .satRows{display:grid;gap:8px}.satRows h3{margin:8px 0 0}
 .satRow{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 10px;border:1px solid var(--ink);border-radius:var(--r);background:var(--paper);font:600 var(--t-sub) "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
-.satRow[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--ink);background:var(--panel)}
+.satRow[aria-expanded="true"]{background:color-mix(in srgb,var(--lblue) 30%,var(--paper))}
 .satRow .swatch{width:14px;height:14px;border-radius:4px;flex:none}
 .satChanges ol{display:grid;gap:10px;padding-left:20px;margin:0}
 .satChanges h4{margin:4px 0 8px}
@@ -1095,7 +1110,6 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
    own main move (Next answer in coding), Next step is drawn in outline. */
 #nextStep[data-not-ready],.btn.go.second{background:var(--paper);color:var(--ink);border-color:var(--ink)}
 #nextStep[data-not-ready]::before,.btn.go.second::before{display:none} /* design round 32: plain like Overview, so only Next answer reads as the move */
-.btn.make.on,.btn.make[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
 /* Round 6 (T4): a heading takes focus so screen readers start there; it is
    not a control, so it draws no focus box. */
 :is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}
@@ -1144,7 +1158,6 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .qHead .small{color:var(--soft)}
 .qStrip{display:flex;gap:3px;min-width:0}
 .qStrip .gridOpen,.qStrip .gridCell{flex:1 1 0;width:auto;min-width:0}
-.btn.on{box-shadow:inset 0 0 0 2px var(--ink)}
 .questionScope{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 @media (max-width:900px){.homeCols{grid-template-columns:1fr}}
 .noCopy p{margin:6px 0 0;max-width:70ch}
@@ -1363,6 +1376,7 @@ button.lineChip,button.stopName{cursor:pointer}
 button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border:1px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);font:600 var(--t-body)/1.2 "Figtree",system-ui,sans-serif;text-align:left}
 .move .x{font-weight:400;color:var(--soft);font-size:1.15em;line-height:1}
 .lineChip.add{border:1px solid var(--pencil);background:var(--paper);font-weight:400}
+span.lineChip{border:0;background:#eeeef0} /* design round 35: a step's tool that is not pressable is a tag */
 .lineChip.add span{font-weight:700}
 :is(button.lineChip,button.stopName):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .landed{outline:3px solid var(--yellow);outline-offset:2px}
