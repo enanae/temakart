@@ -12,6 +12,8 @@
 //               { task: 'layout', method: 'classical' | 'tsne', dim, vectors }
 //               { task: 'cluster', settings: { method, k, seed }, dim, vectors }
 //               { task: 'topics', settings: { method, k, seed }, texts, stopWords }
+//               { task: 'sweep', kind: 'cluster' | 'topic', ks, settings, dim, vectors | texts, stopWords }
+//                 (design round 32: one run per number, each posted as it finishes)
 // Messages out: { type: 'progress', done, total }
 //               { type: 'done', positions: Float32Array, kept } (whole map)
 //               { type: 'done', result } (Computer tools)
@@ -32,8 +34,22 @@ const rowsOf = (dim, vectors) => {
 };
 const progress = (done, total) => self.postMessage({ type: 'progress', done, total });
 
-function computerTool({ task, dim, vectors, method, settings, texts, stopWords }) {
+function computerTool({ task, dim, vectors, method, settings, texts, stopWords, kind, ks }) {
   if (task === 'topics') return topicsWithCheck(texts, settings, new Set(stopWords));
+  if (task === 'sweep') {
+    const rows = kind === 'topic' ? null : rowsOf(dim, vectors);
+    const words = new Set(stopWords ?? []);
+    return ks.map((k, n) => {
+      let result;
+      try {
+        result = kind === 'topic' ? topicsWithCheck(texts, { ...settings, k }, words) : clusterWithCheck(rows, { ...settings, k });
+      } catch (error) {
+        result = { error: error?.message ?? String(error) };
+      }
+      self.postMessage({ type: 'partial', k, result, done: n + 1, total: ks.length });
+      return { k, result };
+    });
+  }
   const rows = rowsOf(dim, vectors);
   if (task === 'layout') return method === 'tsne' ? tsne(rows, { onProgress: progress }) : classicalScaling(rows);
   if (task === 'cluster') return clusterWithCheck(rows, settings);
