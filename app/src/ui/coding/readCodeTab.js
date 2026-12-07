@@ -207,41 +207,43 @@ function pageTabs(ws) {
   return `<nav class="pageTabs" aria-label="This student's answers">${tabs}</nav>`;
 }
 
-// Re-entry walk (6 Dec): with 91 codes the full list beside the answer was
-// six screens. It shows the most used; the code field still suggests every
-// code as you type, and the Codebook has them all.
-// Design round 12: shown as a short cloud of chips, not one row per code,
-// so the similar answers below stay in view as the codebook grows.
-const CODES_BESIDE = 12;
-
+// Design round 32 (7 Dec, Ane: overwhelmed on arrival). The 12 most used
+// codes were a wall of outlined chips that looked like buttons but did
+// nothing, above the similar answers. Now every code is a row in one list,
+// grouped under its category (with the category's colour), the count of
+// students right-aligned, scrolling inside the panel. A row opens the
+// code card, as a code under the answer does. The code field still
+// suggests every code as you type.
 function yourCodes(ws) {
   const counts = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
-  const more = counts.length - CODES_BESIDE;
-  const chip = ({ code, students }) => `<li class="mineChip"><span class="code">${esc(code)}</span> <span class="small" aria-label="${plural(students, 'student')}">${students}</span></li>`;
-  const top = counts.slice(0, CODES_BESIDE);
   const book = ws.project.categories;
   const g = groupWords(ws.project.method);
-  // Re-entry study (design round 21): in a project with categories, the
-  // same most used codes are grouped under the category each is in, and
-  // the categories with none of them are named, so the structure built in
-  // earlier sessions is in view while coding. No second list.
-  const groups = new Map();
-  for (const item of top) {
-    const category = book.categoryOf(item.code);
-    const key = category?.id ?? '';
-    if (!groups.has(key)) groups.set(key, { category, items: [] });
-    groups.get(key).items.push(item);
-  }
-  const withCategories = book.categories.length > 0;
-  const rows = !top.length ? '' : !withCategories
-    ? `<ul class="mine">${top.map(chip).join('')}</ul>`
-    : `<ul class="mineGroups">${[...groups.values()].sort((a, b) => (a.category ? 0 : 1) - (b.category ? 0 : 1)).map(({ category, items }) => `<li><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? esc(category.name) : `In no ${g.one} yet`}</span><ul class="mine">${items.map(chip).join('')}</ul></li>`).join('')}</ul>`;
-  const others = book.categories.filter((c) => c.codes.length && !groups.has(c.id)).map((c) => c.name);
-  const head = `${plural(counts.length, 'code')}${withCategories ? ` in ${plural(book.categories.length, g.one, g.many)}` : ''}, with how many students have each`;
-  return `<div class="sideHead"><h2>Your codes</h2><span class="small">${esc(head)}</span></div>
-    ${rows || `<p class="small">${esc(codingWords(ws.project.method).hint)} Codes you add show here, with how many students have each.</p>`}
-    ${others.length ? `<p class="small mineOthers">Also: ${others.map(esc).join(', ')}.</p>` : ''}
-    ${more > 0 ? `<p class="small moreCodes">The ${CODES_BESIDE} most used. ${plural(more, 'more code')}: type in the code field, or <button class="btn small show" id="toBook" data-focus="toBook">Open the codebook</button></p>` : ''}`;
+  if (!counts.length) return `<p class="small">${esc(codingWords(ws.project.method).hint)} Codes you add show here, with how many students have each.</p>`;
+  const groups = new Map(book.categories.map((c) => [c.id, { category: c, items: [] }]));
+  const loose = { category: null, items: [] };
+  for (const item of counts) (groups.get(book.categoryOf(item.code)?.id) ?? loose).items.push(item);
+  const row = ({ code, students }) => `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName">${esc(code)}</span><span class="n" aria-label="${plural(students, 'student')}">${students}</span></button></li>`;
+  const group = ({ category, items }) => !items.length ? '' : !book.categories.length ? items.map(row).join('') : `<li class="codeGroup"><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? esc(category.name) : `In no ${g.one} yet`} <span class="n">${plural(items.length, 'code')}</span></span><ul>${items.map(row).join('')}</ul></li>`;
+  const head = `${plural(counts.length, 'code')}${book.categories.length ? ` in ${plural(book.categories.length, g.one, g.many)}` : ''} · students who have each`;
+  return `<p class="small codesHead">${esc(head)}</p>
+    <ul class="codeRows" data-arrows role="group" aria-label="Your codes">${[...groups.values(), loose].map(group).join('')}</ul>
+    <button class="btn small" id="toBook" data-focus="toBook">Open the codebook</button>`;
+}
+
+// Design round 32: one panel beside the answer, with two views a press
+// apart: the similar answers and your codes. Methods where the computer
+// helps while you read open on the similar answers; the others on your
+// codes. The panel keeps the last view chosen while the project is open.
+function sideView(ws) {
+  return ws.sideView ?? (ws.project.help === HELP.WHILE ? 'similar' : 'codes');
+}
+
+function sidePanel(ws) {
+  const view = sideView(ws);
+  const codes = ws.project.codes.countsByStudent((id) => ws.studentOf(id)).length;
+  const tab = (id, label) => `<button role="tab" id="side-${id}" class="${view === id ? 'on' : ''}" aria-selected="${view === id}" aria-controls="sidePanel" data-side="${id}" data-focus="side-${id}">${label}</button>`;
+  return `<div class="seg sideTabs" role="tablist" aria-label="Beside the answer" data-arrows>${tab('similar', 'Similar answers')}${tab('codes', `Your codes <span class="n">${codes}</span>`)}</div>
+    <div class="sidePanel" id="sidePanel" role="tabpanel" aria-labelledby="side-${view}">${view === 'similar' ? similarBox(ws, true) : yourCodes(ws)}</div>`;
 }
 
 function varietyBar(ws) {
@@ -285,7 +287,7 @@ function hasSentences(text) {
 // button, and nothing about the computer; once asked for, or where the
 // method shows them while reading, the shared ready line says how far the
 // computer is until they are ready.
-function similarBox(ws) {
+function similarBox(ws, inPanel = false) {
   if (!ws.similarVisible) {
     return `<div class="sealed"><button class="btn small show" id="openHere" data-focus="openHere">Show similar answers</button>
       <p data-help="Similar answers">${hiddenWhy(ws)} Showing them is always allowed and is written in the audit trail. “Show similar answers” shows them for this answer; “Show from now on”, beside them, keeps them shown.</p></div>`;
@@ -301,8 +303,14 @@ function similarBox(ws) {
     ? '<button class="btn small show" id="sealAgain" data-focus="sealAgain">Hide again</button>'
     : '<button class="btn small show" id="openForGood" data-focus="openForGood">Show from now on</button>';
   const why = '<button class="btn small show" id="whyThese" data-focus="whyThese">Why these?</button>';
-  return `<div class="similarOpen"><div class="sideHead"><h2>Similar answers</h2>${why}${seal}</div>
-    <div class="nearTop"><p class="small nearNote">${list.some(([j]) => hasSentences(ws.answer(j).text)) ? 'Underlined: the sentence with most words in common. ' : ''}Press one to open it.</p><p data-help="Similar answers">Press a similar answer to open it${apply ? `, or apply code “${esc(apply)}” to it` : ''}. Closer to the middle of the picture is more similar.</p><div class="nearMap" id="nearMap"></div></div>
+  const note = `<p class="small nearNote">${list.some(([j]) => hasSentences(ws.answer(j).text)) ? 'Underlined: the sentence with most words in common. ' : ''}Press one to open it.</p>`;
+  // Design round 32: in the panel the tab names the view, so the note and
+  // its buttons share the space beside the picture; no row of its own.
+  const top = inPanel
+    ? `<div class="nearTop"><div class="sideHead inPanel">${note}<div class="nav">${why}${seal}</div></div>`
+    : `<div class="sideHead"><h2>Similar answers</h2>${why}${seal}</div>
+    <div class="nearTop">${note}`;
+  return `<div class="similarOpen">${top}<p data-help="Similar answers">Press a similar answer to open it${apply ? `, or apply code “${esc(apply)}” to it` : ''}. Closer to the middle of the picture is more similar.</p><div class="nearMap" id="nearMap"></div></div>
     <div class="cards" data-arrows role="group" aria-label="Similar answers">${cards}</div></div>`;
 }
 
@@ -344,11 +352,6 @@ export function renderReadCodeTab(body, ws) {
   // On a narrow screen the similar answers follow the row being coded;
   // beside the list they stay in view as it scrolls.
   const similarInRow = inList && window.matchMedia('(max-width:900px)').matches;
-  // Design round 19: on a phone or iPad, where the side panel falls under
-  // the answer, the similar answers come straight after it and the list of
-  // your codes after them, so confirming similar answers is close to the
-  // code field. Screen readers hear the same order as it shows.
-  const similarFirst = window.matchMedia('(max-width:860px)').matches;
   const keyText = inList ? 'Enter adds · Shift+Enter, or ↓ in an empty field, opens the next answer' : 'Enter adds · Shift+Enter adds and opens the next answer · Esc leaves the field';
   const here = `<div class="meta">${metaLine(ws)}</div>
       ${pageTabs(ws)}
@@ -371,23 +374,28 @@ export function renderReadCodeTab(body, ws) {
   const rows = inList ? questionRows(ws) : [];
   const hereLi = `<li class="here" aria-current="true" data-li="${ws.current}">${here}</li>`;
   const work = inList
-    ? `<div class="listHead">${prompt ? `<h3 class="listPrompt">${esc(prompt)} · ${plural(rows.length, 'answer')}</h3>` : ''}${questionScope(ws)}</div>
-      <ol class="answerList" aria-label="Answers to this question">${listItems(ws, rows, hereLi)}</ol>`
+    ? `<ol class="answerList" aria-label="Answers to this question">${listItems(ws, rows, hereLi)}</ol>`
     : here;
-  const html = `<div class="read2${inList ? ' listMode' : ''}">
-    <div class="answer">
+  // Design round 32: one toolbar over the work, as wide as the page, so it
+  // never wraps: which answers you read on the left (the Read list names
+  // the question or pattern; the student's tabs on the answer say which
+  // question this answer is to, so no heading repeats it), how you move on the
+  // right. On a phone the moves sit in the bottom bar and the Read list
+  // beside List and Map, as before.
+  const html = `<div class="readBar">
+      <div class="readWhat">${questionScope(ws)}</div>
       <div class="nav moveBar">
         <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly"> Back</span> ${key('K')}</button>
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${key('J')}</button>
         <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${ws.hasMeaning ? '' : 'disabled hidden'}>Most different ${key('D')}</button>
       </div>
-      ${inList ? '' : questionScope(ws)}
+    </div>
+  <div class="read2 bench${inList ? ' listMode' : ''}">
+    <div class="answer pane">
       ${work}
     </div>
-    <div class="side" id="side">
-      ${similarFirst ? '' : yourCodes(ws)}
-      ${similarInRow ? '' : similarBox(ws)}
-      ${similarFirst ? yourCodes(ws) : ''}
+    <div class="side pane" id="side">
+      ${similarInRow ? `<h2>Your codes</h2>${yourCodes(ws)}` : sidePanel(ws)}
       ${varietyBar(ws)}
     </div>
   </div>`;
@@ -590,6 +598,15 @@ function wire(body, ws) {
   for (const tab of $$('[data-page]', body)) tab.onclick = () => ws.go(Number(tab.dataset.page));
   showNearSentences(body);
   $('#toBook', body)?.addEventListener('click', () => ws.openStepWithTab('codebook'));
+  for (const b of $$('[data-code-row]', body)) b.onclick = () => ws.openCard(b.dataset.codeRow);
+  for (const b of $$('[data-side]', body)) {
+    b.onclick = () => {
+      if (sideView(ws) === b.dataset.side) return;
+      ws.sideView = b.dataset.side;
+      ws.focusNext(`side-${b.dataset.side}`);
+      ws.render();
+    };
+  }
   $('#openHere', body)?.addEventListener('click', () => ws.openSimilarHere());
   $('#openForGood', body)?.addEventListener('click', () => ws.openSimilarForGood());
   $('#sealAgain', body)?.addEventListener('click', () => ws.sealSimilar());

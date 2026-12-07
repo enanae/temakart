@@ -39,8 +39,8 @@ test('round 12: similar answers come right after a short cloud of codes, coverag
   const src = read('ui/coding/readCodeTab.js');
   // Design round 13: in the short-answer list on a narrow screen the similar answers follow the row instead.
   // Design round 19: on a phone or iPad the similar answers come before the list of your codes.
-  assert.match(src, /\$\{similarFirst \? '' : yourCodes\(ws\)\}\s*\$\{similarInRow \? '' : similarBox\(ws\)\}\s*\$\{similarFirst \? yourCodes\(ws\) : ''\}\s*\$\{varietyBar\(ws\)\}/);
-  assert.match(src, /<ul class="mine">/);
+  // Design round 32: one panel beside the answer, Similar answers or Your codes; coverage after it.
+  assert.match(src, /\$\{similarInRow \? `<h2>Your codes<\/h2>\$\{yourCodes\(ws\)\}` : sidePanel\(ws\)\}\s*\$\{varietyBar\(ws\)\}/);
   assert.doesNotMatch(src, /mineRow/);
   assert.doesNotMatch(read('styles.css'), /\.mineRow/);
 });
@@ -215,7 +215,7 @@ test('first-session study: the coding list opens on the answer being coded, no r
   const src = readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
   assert.match(src, /return \{ shown: rows\.slice\(at, to\), hidden: rows\.length - \(to - at\) \};/);
   assert.doesNotMatch(src, /earlier answer/, 'no rows drawn above the open answer');
-  assert.match(src, /<div class="listHead">/, 'the question choice sits in the list heading, not a row of its own');
+  assert.match(src, /<div class="readBar">\s*<div class="readWhat">\$\{questionScope\(ws\)\}<\/div>/, 'design round 32: the Read list sits in the one toolbar, no heading repeats it');
   assert.match(src, /<div\$\{coded \? '' : ' hidden'\}>/, 'no empty codes block before the first code');
 });
 
@@ -228,11 +228,10 @@ test('first-session study, causes 2 and 3: the cell check is folded, setup text 
   assert.match(readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8'), /\.stepOf\{position:absolute;width:1px/);
 });
 
-test('design round 21: with categories, the most used codes are grouped under their categories beside the answer (no second list)', () => {
+test('design round 21 and 32: with categories, the codes are grouped under their categories beside the answer (no second list)', () => {
   const src = readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
-  assert.match(src, /const top = counts\.slice\(0, CODES_BESIDE\);/, 'still the 12 most used');
-  assert.match(src, /<ul class="mineGroups">/);
-  assert.match(src, /mineOthers">Also: /, 'categories with none of them are named');
+  assert.match(src, /<li class="codeGroup"><span class="mineGroup small"/);
+  assert.match(src, /In no \$\{g\.one\} yet/);
 });
 
 test('round 9, problem 1: clusters wait in place while the computer reads; the list never re-orders under a reader', async () => {

@@ -82,7 +82,7 @@ function looseBox(ws) {
   // many codes there are (Ane, 2026-12-04).
   const g = groupWords(ws.project.method);
   const picked = ws.pickedCodes();
-  return `<div class="loose" data-drop="loose">
+  return `<div class="loose pane" data-drop="loose">
     <h2>Codes in no ${g.one} yet</h2>
     <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. The other ${plural(names.length - left.length, 'initial code')} are left out here; choose more focused codes in Focused coding.` : ''}${loose.length ? ` Press the codes that belong together, then name their ${g.one}.` : ''}</span>
     <p data-help="">The number beside a code is how many students have it. Press codes to choose them, then name a new ${g.one} for them or move them into one you have. You can also drag a code.</p>
@@ -139,9 +139,9 @@ function categoryCard(ws, category) {
 
 function board(ws) {
   const { top } = ws.project.categories;
-  return `<div class="boardWrap">
+  return `<div class="boardWrap bench">
     ${looseBox(ws)}
-    <div class="cats">${top.map((c) => categoryCard(ws, c)).join('') || `<div class="empty"><p>No ${groupWords(ws.project.method).many} yet.</p></div>`}</div>
+    <div class="cats pane">${top.map((c) => categoryCard(ws, c)).join('') || `<div class="empty"><p>No ${groupWords(ws.project.method).many} yet.</p></div>`}</div>
   </div>`;
 }
 

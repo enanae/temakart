@@ -651,7 +651,6 @@ Reflexive	baseline 2026-12-06
 Reflexive (Braun and Clarke)	baseline 2026-12-06
 Relate categories and codes	baseline 2026-12-06
 Related …	baseline 2026-12-06
-Relates to the core	baseline 2026-12-06
 Reload to update	baseline 2026-12-06
 Remember this file on this computer …	baseline 2026-12-06
 Remembered similar answers and map	baseline 2026-12-06
@@ -1053,6 +1052,7 @@ Patterns from	field: Nelson 2020 (pattern detection)
 Random sample	field: confirmation on a random sample of the data (Nelson 2020)
 Definition of “…”	guide
 Pattern confirmation, random sample	field: pattern confirmation (Nelson 2020)
+Beside the answer	plain: screen-reader name for the two views beside the answer (design round 32)
 (the most stable)	plain: audit-trail words for the number the app showed first (design round 32)
 (chosen)	plain: audit-trail words for a number the person chose (design round 32)
 Every answer in a cluster (k-means)	field: k-means (MacQueen 1967); plain words first, guide rule 3 (design round 32)

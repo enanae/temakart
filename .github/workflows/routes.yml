@@ -1,11 +1,17 @@
-# Walks every method's route in the built app, on laptop and phone sizes,
-# in Chromium and WebKit (Safari's engine), with the made-up data only.
-# See app/scripts/routes.mjs for what it checks. Runs the unit tests first.
+# Fast checks on every pull request that touches the app: unit tests (the
+# terminology gate among them), the build, and one short route walk
+# (Thematic analysis, reflexive, on laptop and phone, in Chromium).
+# About 2 to 3 minutes.
+#
+# The full route check (every method, both sizes, Chromium and WebKit, with
+# the screen measures) is in routes-full.yml. It runs every night, by hand
+# from the Actions tab, and on a pull request labelled "full route check"
+# (use that label for big shape changes before merging).
 name: Route check
 
 on:
   pull_request:
-    paths: ['app/**', '.github/workflows/routes.yml']
+    paths: ['app/**', '.github/workflows/routes.yml', '.github/workflows/routes-full.yml']
   workflow_dispatch:
 
 permissions:
@@ -15,14 +21,15 @@ concurrency:
   group: routes-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # The app runs the model in the browser. onnxruntime-node (pulled in by
+  # transformers.js) needs none of its optional extra downloads here.
+  ONNXRUNTIME_NODE_INSTALL: skip
+
 jobs:
-  routes:
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium, webkit]
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: app
@@ -41,12 +48,12 @@ jobs:
       - run: npm run fetch-model
       - run: npm run build
       - run: npm install --global playwright@1.63.0
-      - run: playwright install --with-deps ${{ matrix.browser }}
-      - name: Walk every route
-        run: NODE_PATH="$(npm root --global)" BROWSER=${{ matrix.browser }} SHOTS=route-shots node scripts/routes.mjs
+      - run: playwright install --with-deps chromium
+      - name: Walk one route (Thematic analysis, laptop and phone)
+        run: NODE_PATH="$(npm root --global)" BROWSER=chromium ONLY=ta/reflexive SHOTS=route-shots node scripts/routes.mjs
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: route-shots-${{ matrix.browser }}
+          name: route-shots-smoke
           path: app/route-shots
           retention-days: 7

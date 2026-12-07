@@ -89,7 +89,7 @@ function codeList(ws, shown) {
   const rows = groupedRows(ws, counts, shown, row);
   const undefinedCount = counts.filter(({ code }) => !isDefined(ws, code)).length;
   const note = undefinedCount ? `${plural(undefinedCount, 'code')} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. ${ws.keepsCodebook() ? 'Defining them helps before you hand the codebook to a second coder.' : 'A definition also helps find answers close to the code.'}` : 'Every code has a definition.';
-  return `<div class="bookList" data-arrows role="group" aria-labelledby="bookCount"><h2 id="bookCount">${plural(counts.length, 'code')}</h2><p class="small" id="bookNote">${note}</p>${rows}</div>`;
+  return `<div class="bookList pane" data-arrows role="group" aria-labelledby="bookCount"><h2 id="bookCount">${plural(counts.length, 'code')}</h2><p class="small" id="bookNote">${note}</p>${rows}</div>`;
 }
 
 // Re-entry walk (6 Dec): 91 codes in one flat list were five to seven
@@ -245,7 +245,7 @@ const originLine = (origin) => (origin ? `<p class="small cardOrigin">Started fr
 
 function card(ws, code) {
   const { definition, rule } = ws.project.codeCards.of(code);
-  return `<div class="codeCard">
+  return `<div class="codeCard pane">
     <label class="cardField"><span>Name</span>
       <input class="field" id="cardCodeField" data-focus="cardCodeField" value="${esc(code)}" autocomplete="off" aria-describedby="nameError"></label>
     <p class="formError" id="nameError" role="alert"></p>
@@ -318,7 +318,7 @@ export function renderCodebookTab(body, ws) {
     : '<div><h2 class="toolHead">Your codes</h2><span data-help="">What each code means in your words, its answers and your memos about it.</span></div>';
   body.innerHTML = `${reportHtml(ws)}<div class="cmpTop">${head}</div>
     ${sharePanel(ws)}${defineHtml(ws)}
-    <div class="book">${codeList(ws, code)}${card(ws, code)}</div>`;
+    <div class="book bench">${codeList(ws, code)}${card(ws, code)}</div>`;
   wire(body, ws, code);
   wireDefine(body, ws);
 }
