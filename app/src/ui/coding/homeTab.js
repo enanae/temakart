@@ -67,10 +67,10 @@ function lastTimeHtml(ws) {
 // What the session did, in one sentence, or nothing when it coded nothing.
 function doneHtml(session) {
   const names = session.codesMade.slice(0, 5).map((c) => `“${esc(c)}”`).join(', ') + (session.codesMade.length > 5 ? ', …' : '');
-  const made = session.codesMade.length ? `made ${plural(session.codesMade.length, 'code')} (${names})` : '';
+  const made = session.codesMade.length ? `made ${plural(session.codesMade.length, 'new code')} (${names})` : ''; // round 12: "new", so it does not read as the project's total
   const coded = session.answersCoded ? `coded ${plural(session.answersCoded, 'answer')}` : '';
   const both = [coded, made].filter(Boolean).join(' and ');
-  return both ? ` You ${both}.` : '';
+  return both ? ` In it you ${both}.` : '';
 }
 
 // The newest memo on the project only; the rest are on the Memos page.

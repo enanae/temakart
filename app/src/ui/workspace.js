@@ -173,6 +173,8 @@ export class Workspace {
 
   changed() {
     this.project.workStep = this.routeNav?.current ?? this.project.step; // where Continue goes back to (design round 29)
+    const label = this.routeNav?.steps[this.project.workStep]?.label;
+    if (label) this.project.workedSteps.add(label); // design round 33: the step's mark shows work, not a visit
     this.save();
     this.render();
   }

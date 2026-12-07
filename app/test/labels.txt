@@ -176,7 +176,6 @@ Code for these words	baseline 2026-12-06
 Code for these …	baseline 2026-12-06
 Code from your codebook, or a new one	baseline 2026-12-06
 Code interview and survey answers, with similar answers beside each one	baseline 2026-12-06
-Code saturation: n	baseline 2026-12-06
 Code the answers	baseline 2026-12-06
 Code the rest	baseline 2026-12-06
 Code the selection (C)	software: NVivo "Code Selection"
@@ -1062,3 +1061,5 @@ Several topics per answer, from word weights (NMF)	field: NMF topic models on TF
 Comparing … to …s: … of … done…	plain: progress of the comparison of numbers of clusters (design round 32)
 …s: …/… stable	plain: screen reader words of a bar, number of clusters and how many are stable on a rerun (design round 32)
 Settings and rerun	plain: folded settings of clustering once clusters are found; the clusters come first (Ane, 7 Dec: main job first)
+“…” (… of … read)	plain: methods draft, round 12 (say how much of a pattern was read)
+I named … as …: ….…	plain: methods draft, round 12 (say how much of a pattern was read)

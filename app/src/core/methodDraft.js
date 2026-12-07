@@ -48,7 +48,14 @@ export function methodDraft(project, facts) {
 
   if (method && method.id !== 'own') {
     const group = GROUPS.find((g) => g.id === method.group);
-    say(`The answers were analysed with ${method.name.toLowerCase()}${method.kinds.length > 1 ? `, following ${DRAFT_KIND[kind.id] ?? kind.name}` : ''}${group ? `, ${/^[aeiou]/.test(group.term) ? 'an' : 'a'} ${group.term} approach` : ''}. ${kind.note}`, [10]);
+    // Design round 33 (round 12 walk): the draft names the method and its
+    // source, but never describes the method's textbook steps: those
+    // sentences claimed focused coding, theoretical coding and memos that
+    // had not been done. What was done comes from the audit trail below.
+    const source = sourceOf(kind);
+    const variant = DRAFT_KIND[kind.id];
+    const how = variant ? `, ${variant}${source ? ` (${source})` : ''}` : source ? ` as described by ${authorYear(source)}` : '';
+    say(`The analysis follows ${method.name.toLowerCase()}${how}${group ? `, ${/^[aeiou]/.test(group.term) ? 'an' : 'a'} ${group.term} approach` : ''}.`, [10]);
   } else if (method) {
     say('The steps of the analysis were chosen one by one rather than taken from one published method.', [10]);
   }
@@ -65,7 +72,8 @@ export function methodDraft(project, facts) {
     const coded = project.codes.byAnswer.size;
     const parts = project.codes.segments.length;
     const where = parts ? `Codes were applied to whole answers and to parts of answers (${count(parts, 'coded segment')}, each a stretch of words chosen by me)` : 'Codes were applied to whole answers';
-    say(`${where}: ${count(coded, 'answer')} got at least one of ${count(codes, 'code')}, and an answer could have more than one.`, [25]);
+    const of = facts.answers && coded < facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} (${Math.max(1, Math.round((100 * coded) / facts.answers))}%)` : '';
+    say(`${where}: ${count(coded, 'answer')}${of} got at least one of ${count(codes, 'code')}, and an answer could have more than one.`, [25]);
   }
   const { focused } = project;
   if (focused?.chosen.length) {
@@ -80,7 +88,7 @@ export function methodDraft(project, facts) {
   else if (codes) say(`The codes were derived from the data while reading, not fixed in advance.`, [26]);
   if (project.rounds.length) say(`The analysis went through ${count(project.rounds.length + 1, 'round')}; the codebook and ${called} were saved at the end of each (${project.rounds.map((r) => date(r.at)).join(', ')}).`, [25]);
 
-  if (project.help === HELP.WHILE) say('The computer showed answers similar in meaning beside each answer while I read and coded.', [27]);
+  if (project.help === HELP.WHILE && facts.modelId) say('The computer showed answers similar in meaning beside each answer while I read and coded.', [27]);
   else if (project.help === HELP.AFTER) say(`I coded on my own first; the computer showed similar answers only ${project.similarOpen ? 'after I had coded, when I chose to open them' : 'if I chose to open them, which I did not'}.`, [27]);
   if (facts.modelId) say(`Similarity was measured with the embedding model ${facts.modelId}, run inside the web browser; no answer text was sent to any other computer.`, [27]);
   if (corpusLine(project)) say(corpusLine(project), [27]);
@@ -89,7 +97,7 @@ export function methodDraft(project, facts) {
 
   const partner = project.coders.partner;
   if (partner) say(`Two coders coded the answers independently; each disagreement was settled one at a time and written in the audit trail.`, [24]);
-  else if (codes) say('One coder coded all the answers.', [24]);
+  else if (codes) say('One coder did all the coding.', [24]);
   if (facts.groupNames.length && facts.toolOn('groupsHidden')) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} hidden while coding (blind coding) and shown only when comparing groups.`);
   else if (facts.groupNames.length) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} shown while coding (blind coding was off).`);
 
@@ -103,7 +111,24 @@ export function methodDraft(project, facts) {
     const last = date(trail.at(-1).at);
     say(`The analysis ran ${first === last ? `on ${first}` : `from ${first} to ${last}`}; every decision is kept in the audit trail (${count(trail.length, 'entry', 'entries')}). It was done in temakart, version ${facts.version}.`, [27]);
   }
+  // Design round 33: the method's steps with no work in the audit trail,
+  // named once in brackets, so the draft never reads as finished before
+  // the work is (fresh-eyes check: a supervisor writes this in the margin).
+  if (facts.notDone?.length) say(`[Not in the audit trail yet: ${facts.notDone.map((l) => l.toLowerCase()).join(', ')}. Describe each here once it is done, or say why it was left out.]`);
   return out;
+}
+
+// "Elo and Kyngäs 2008", "Charmaz 2014": the source at the end of the
+// kind's note, for the draft's first sentence.
+// "Elo and Kyngäs 2008" reads "Elo and Kyngäs (2008)" in a sentence.
+function authorYear(source) {
+  const m = /^(.*?\D)\s+(\d{4}.*)$/.exec(source);
+  return m ? `${m[1]} (${m[2]})` : source;
+}
+
+function sourceOf(kind) {
+  const m = /\(([^()]*\d{4}[^()]*)\)\.?\s*$/.exec(kind?.note ?? '');
+  return m ? m[1] : '';
 }
 
 // Design round 29 (7 Dec 2026): the method section says which computer
@@ -137,13 +162,17 @@ export function computerHelpLines(project, facts) {
   const runs = entries.filter((t) => /^(Clustering|Topic model): /.test(t));
   if (runs.length) {
     const shown = runs.slice(-RUNS_SHOWN).map((t) => t.replace(/\.$/, ''));
-    lines.push(`${runs.length === 1 ? 'One clustering or topic model run' : `${count(runs.length, 'clustering or topic model run')}`} ${runs.length === 1 ? 'was' : 'were'} made${runs.length > RUNS_SHOWN ? `; the last ${RUNS_SHOWN}` : ''}: ${shown.join('; ')}. A cluster or topic was treated as a pattern to read, not as a finding (Nelson 2020).`);
+    lines.push(`${runs.length === 1 ? 'One clustering or topic model run' : `${count(runs.length, 'clustering or topic model run')}`} ${runs.length === 1 ? 'was' : 'were'} made${runs.length > RUNS_SHOWN ? `; the last ${RUNS_SHOWN}` : ''}: ${shown.join('; ')}.`);
   }
   // Design round 31: patterns named in Pattern detection and read in
   // Pattern refinement (Nelson 2020).
   const patterns = project.computerTools?.patterns ?? [];
   if (patterns.length) {
-    lines.push(`I named ${patterns.length === 1 ? 'one cluster or topic' : `${count(patterns.length, 'cluster or topic', 'clusters or topics')}`} as ${patterns.length === 1 ? 'a pattern' : 'patterns'} (${patterns.map((p) => `“${p.name}”`).join(', ')}) and read ${patterns.length === 1 ? 'its' : 'their'} answers most typical first. The clusters chose what was read first; the categories come from the codes I applied.`);
+    // Round 12: say how much of each pattern was read, never "read its answers" for a pattern barely opened.
+    const readIn = (p) => p.answerIds.filter((id) => project.readAnswers?.has(id)).length;
+    const named = patterns.map((p) => `“${p.name}” (${readIn(p).toLocaleString('en-GB')} of ${count(p.answerIds.length, 'answer')} read)`).join(', ');
+    const anyRead = patterns.some((p) => readIn(p) > 0);
+    lines.push(`I named ${patterns.length === 1 ? 'one cluster or topic' : `${count(patterns.length, 'cluster or topic', 'clusters or topics')}`} as ${patterns.length === 1 ? 'a pattern' : 'patterns'}: ${named}.${anyRead ? ' Each was read most typical answer first, as a pattern to read, not as a finding (Nelson 2020). The clusters chose what was read first; the categories come from the codes I applied.' : ''}`);
   }
   if (facts.modelId && (fromSimilar || accepted || runs.length || project.help === HELP.WHILE)) {
     lines.push('The embedding model can miss irony, some negations and very short answers, and suggestions seen while coding can anchor the coder (Parasuraman and Manzey 2010).');
