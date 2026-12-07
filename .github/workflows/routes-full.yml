@@ -1,0 +1,93 @@
+# Walks every method's route in the built app, on laptop and phone sizes,
+# in Chromium and WebKit (Safari's engine), with the made-up data only, and
+# measures every step screen. See app/scripts/routes.mjs for what it checks.
+# About 10 to 15 minutes, so it does not run on every pull request.
+#
+# Runs:
+#   - every night on main (a failure opens or updates the issue
+#     "Nightly route check failed"; the next green night closes it),
+#   - by hand from the Actions tab (any branch),
+#   - on a pull request labelled "full route check" (big shape changes).
+name: Full route check
+
+on:
+  schedule:
+    - cron: '30 1 * * *'   # 02:30 Oslo in winter
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: routes-full-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+
+jobs:
+  routes:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full route check')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - name: Unit tests and terminology gate
+        run: npm test
+      - run: npm run fetch-model
+      - run: npm run build
+      - run: npm install --global playwright@1.63.0
+      - run: playwright install --with-deps ${{ matrix.browser }}
+      - name: Walk every route
+        run: NODE_PATH="$(npm root --global)" BROWSER=${{ matrix.browser }} SHOTS=route-shots node scripts/routes.mjs
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: route-shots-${{ matrix.browser }}
+          path: app/route-shots
+          retention-days: 7
+
+  # Nightly only: tell the threads. One open issue at a time.
+  report:
+    needs: routes
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.routes.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="Nightly route check failed"
+          OPEN="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')"
+          if [[ "$RESULT" == "success" ]]; then
+            if [[ -n "$OPEN" ]]; then
+              gh issue close "$OPEN" --repo "$GITHUB_REPOSITORY" --comment "Green again on $(date -u +%F) at ${GITHUB_SHA::7}: $RUN_URL"
+            fi
+          elif [[ -n "$OPEN" ]]; then
+            gh issue comment "$OPEN" --repo "$GITHUB_REPOSITORY" --body "Still failing on $(date -u +%F) at ${GITHUB_SHA::7} ($RESULT): $RUN_URL"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "The nightly full route check ($RESULT) failed on $(date -u +%F) at ${GITHUB_SHA::7}.
+
+          Run, with screenshots of the failing screens: $RUN_URL
+
+          Whoever fixes it: link the fixing PR here. The next green night closes this issue."
+          fi
