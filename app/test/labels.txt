@@ -1054,3 +1054,4 @@ Patterns from	field: Nelson 2020 (pattern detection)
 Random sample	field: confirmation on a random sample of the data (Nelson 2020)
 Definition of “…”	guide
 Pattern confirmation, random sample	field: pattern confirmation (Nelson 2020)
+Beside the answer	plain: screen-reader name for the two views beside the answer (design round 32)

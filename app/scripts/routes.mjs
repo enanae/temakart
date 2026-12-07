@@ -31,6 +31,7 @@ import { createRequire } from 'node:module';
 import { serveDist } from './lib/serveDist.mjs';
 import { countScreen, overLimits, LIMITS as SCREEN_LIMITS, MOST_PRESSES_TO_FIRST_CODE } from './lib/screenLoad.mjs';
 import { FAMILIES, OWN, methodById } from '../src/core/methods.js';
+import { layoutProblems } from './lib/benchCheck.mjs';
 
 // Playwright is installed globally on the test machine, not as a dependency.
 const playwright = createRequire(import.meta.url)('playwright');
@@ -163,6 +164,34 @@ async function stepState(page) {
   }));
 }
 
+// Design round 32: rows of buttons on one line, nothing sticking out of
+// its box or the window, and a workbench that fits the window.
+async function checkLayout(page, run, screen) {
+  const { wrapped, spilled, cutOff } = await page.evaluate(layoutProblems);
+  for (const row of wrapped) run.problems.push(`“${screen}”: the row ${row} wraps onto a second line`);
+  for (const part of spilled) run.problems.push(`“${screen}”: ${part} sticks out`);
+  for (const part of cutOff) run.problems.push(`“${screen}”: ${part}`);
+}
+
+// The first coding step on a small laptop window (1280 × 720): the code
+// field is in the first view and the bench fits, then back to the size
+// the route runs at.
+async function checkSmallLaptop(page, run, screen) {
+  const was = page.viewportSize();
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await sleep(500);
+  await page.evaluate(() => scrollTo(0, 0));
+  const field = await page.evaluate(() => {
+    const box = document.querySelector('#codeField')?.getBoundingClientRect();
+    return box ? Math.round(box.bottom - innerHeight) : null;
+  });
+  if (field !== null && field > 0) run.problems.push(`“${screen}” at 1280 × 720: the code field is ${field} px below the window`);
+  else run.seen.add('code field in view at 1280 × 720');
+  await checkLayout(page, run, `${screen}, 1280 × 720`);
+  await page.setViewportSize(was);
+  await sleep(300);
+}
+
 // Codes a few answers on the first coding step, and tries what PRs 148-158
 // put there: Apply code on a similar answer, Why these?, a code's close answers,
 // and the short-answer list.
@@ -261,8 +290,10 @@ async function walkRoute(page, device, run, waitForMeaning) {
     if (state.sentenceWords > WORD_BUDGET) run.problems.push(`“${state.name}” has ${state.sentenceWords} words in sentences on its first screen (at most ${WORD_BUDGET}; design round 23: explanations go under Help)`);
     if (state.tooWide) run.problems.push(`“${state.name}” is wider than the screen (${state.widest || 'unknown element'})`);
     await measure(page, run, `Step: ${state.name}`);
+    await checkLayout(page, run, state.name);
     if (!coded && await page.locator('#codeField').count()) {
       coded = true;
+      if (!device.short) await checkSmallLaptop(page, run, state.name);
       await codeSome(page, device, run, waitForMeaning);
       await run.shot(`${state.name}, coded`);
       // The code's close answers and Why these? open other places; come back.

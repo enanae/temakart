@@ -59,6 +59,7 @@ import { writeSheets } from '../../file/workbook.js';
 import { answerFingerprints } from '../../core/fingerprint.js';
 import { methodById, kindOf, groupWords } from '../../core/methods.js';
 import { saveFile, datedName } from '../saveFile.js';
+import { fitBench, watchBench, keepInView } from '../bench.js';
 import { deidSheet, readDeidSheet, applySharedDeid } from '../../core/sharedDeid.js';
 import { projectTexts } from '../../core/deidentify.js';
 
@@ -191,6 +192,7 @@ export class CodingWorkspace {
     this.routeNav.wire(this.container, this);
     placeProjectBox($('.work', this.container));
     watchWidth(() => markRail(this.container, this));
+    watchBench(this.container);
     $('#newFile').onclick = this.onNewFile;
     wireSelectionBar(this);
     this.projectBar = wireProjectBar(this.container, {
@@ -249,6 +251,7 @@ export class CodingWorkspace {
     $('#nextStep', this.container)?.classList.toggle('second', Boolean($('#nextInOrder, .readyLine.withMove', body)));
     this.wireMemos($('#tabBody', this.container));
     this.projectBar.refresh();
+    fitBench(this.container); // design round 32: a workbench fits the window, its panes scroll
     if (focusKey) this.refocus(focusKey);
   }
 
@@ -363,13 +366,10 @@ export class CodingWorkspace {
     this.announce();
     // In the short-answer list the row being coded is kept in view (design round 13).
     const row = $('.answerList .here', this.container);
-    if (row) {
-      const box = row.getBoundingClientRect();
-      if (box.top < 0 || box.bottom > window.innerHeight) row.scrollIntoView({ block: box.height > window.innerHeight ? 'start' : 'center' });
-      return;
-    }
+    if (row) { keepInView(row); return; }
     const answerBox = $('.answer', this.container);
-    if (answerBox && answerBox.getBoundingClientRect().top < 0) answerBox.scrollIntoView({ block: 'start' });
+    if (answerBox?.classList.contains('pane')) answerBox.scrollTop = 0; // a new answer starts at its top
+    else if (answerBox && answerBox.getBoundingClientRect().top < 0) answerBox.scrollIntoView({ block: 'start' });
   }
 
   // Design round 9: whether an answer is in the question being coded.
