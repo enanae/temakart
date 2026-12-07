@@ -6,12 +6,11 @@
 //
 // Limits are per device. They are set so that the heaviest screens of
 // 6 December fail (main a46cf18), about the top tenth for each count; lower
-// them as the screens get lighter. Filled buttons: Next is filled on every
-// step, so 2 means a second main action competes with it; counted, not yet
-// held to one.
+// them as the screens get lighter. Filled buttons: since design round 37 a
+// full fill means "your next move" (ui/mainMove.js), so one per view.
 export const LIMITS = {
-  laptop: { wordsInView: 260, words: 500, controlsInView: 20, doors: 9, filledInView: 2 },
-  phone: { wordsInView: 160, words: 600, controlsInView: 14, doors: 9, filledInView: 2 },
+  laptop: { wordsInView: 260, words: 500, controlsInView: 20, doors: 9, filledInView: 1 },
+  phone: { wordsInView: 160, words: 600, controlsInView: 14, doors: 9, filledInView: 1 },
 };
 // Presses from the start screen to the first code, in any route.
 export const MOST_PRESSES_TO_FIRST_CODE = 10;
@@ -61,12 +60,9 @@ export function countScreen() {
   const controlsInView = controls.filter((el) => inView(el.getBoundingClientRect()));
   const closedFolds = [...document.querySelectorAll('details:not([open]) > summary')].filter(shown).length;
   const closedMenus = controls.filter((el) => el.getAttribute('aria-expanded') === 'false').length;
-  // A filled button: a dark background behind light text.
-  const dark = (colour) => {
-    const [r, g, b, a = 1] = (colour.match(/[\d.]+/g) ?? []).map(Number);
-    return a > 0.5 && 0.299 * r + 0.587 * g + 0.114 * b < 128;
-  };
-  const filledInView = controlsInView.filter((el) => el.tagName === 'BUTTON' && dark(getComputedStyle(el).backgroundColor)).length;
+  // A filled button: a full INTED colour behind it (a wash, white or grey is not).
+  const FULL = ['rgb(0, 95, 148)', 'rgb(249, 201, 67)', 'rgb(111, 192, 207)', 'rgb(232, 130, 66)', 'rgb(222, 86, 103)'];
+  const filledInView = controlsInView.filter((el) => el.matches('button, .btn') && FULL.includes(getComputedStyle(el).backgroundColor)).length;
   // A group moved through with the arrow keys (code lists, a set of
   // options) is one stop for the hand and the eye, as for Tab, and so is a
   // table of cells to press (the overview's data grid): each counts once.

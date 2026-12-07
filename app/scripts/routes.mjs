@@ -109,6 +109,10 @@ async function press(page, run, name, role = 'button') {
 // Counts what the screen asks of a person, as it opens (and takes its picture).
 async function measure(page, run, screen) {
   run.screens.push({ screen, counts: await page.evaluate(countScreen) });
+  // design round 37: a full fill means "your next move", so at most one shows.
+  await page.waitForTimeout(50); // ui/mainMove.js settles once per frame
+  const mains = await page.evaluate(() => [...document.querySelectorAll('.btn.main')].filter((el) => el.getClientRects().length).map((el) => el.textContent.trim()));
+  if (mains.length > 1) run.problems.push(`${screen}: ${mains.length} main moves (${mains.join(', ')}); one full fill per view`);
   await run.shot(screen);
 }
 
@@ -226,6 +230,13 @@ async function codeSome(page, device, run, waitForMeaning) {
   for (const code of ['working together', 'time', 'own growth']) {
     await field.click();
     await field.fill(code);
+    if (code === 'working together') {
+      // design round 37: with a code typed, adding it is the next move.
+      await sleep(50);
+      const main = await page.evaluate(() => document.querySelector('.btn.main')?.textContent.trim() ?? '');
+      if (!/^Add code/.test(main)) run.problems.push(`with a code typed, the filled button is "${main}", not Add code`);
+      else seen.add('typing a code fills Add code');
+    }
     await page.keyboard.press(device.short ? 'Shift+Enter' : 'Enter');
     await sleep(400);
   }

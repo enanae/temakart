@@ -32,6 +32,7 @@ import { noteModel } from './core/computerTools.js';
 import { mountVersion } from './ui/version.js';
 import { followScreen } from './ui/tabTitle.js';
 import { startArrowGroups } from './ui/arrowGroups.js';
+import { watchMainMove } from './ui/mainMove.js';
 import { startIsolation } from './isolation.js';
 import { PlaceHistory } from './ui/placeHistory.js';
 import { railHeadHtml } from './ui/frameRail.js';
@@ -483,4 +484,5 @@ const meter = computerMeter($('#privacy'));
 startArrowGroups();
 startSubmitKey();
 mountVersion($('#version'));
+watchMainMove(); // design round 37: one full fill per view, the next move
 showStart(places.left?.session);
