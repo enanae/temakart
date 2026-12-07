@@ -288,6 +288,8 @@ export class CodingWorkspace {
   changed() {
     this.workStep = this.routeNav.current; // re-entry walk: Continue goes back to real work, not a look
     this.project.workStep = this.workStep;
+    const label = this.routeNav.steps[this.workStep]?.label;
+    if (label) this.project.workedSteps.add(label); // design round 33: the step's mark shows work, not a visit
     this.save();
     this.render();
   }

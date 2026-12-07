@@ -13,6 +13,7 @@ import { matrixHtml, wordsHtml } from './reportMain.js';
 import { extrasHtml } from './reportProducts.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
 import { methodDraft, coreqCovered, draftText } from '../core/methodDraft.js';
+import { stepProgress, isStarted, isView } from './stepProgress.js';
 import { toolOn, routeOf } from '../core/route.js';
 import { BUILD_ID } from './version.js';
 import { exportsHtml, wireExports } from './reportExports.js';
@@ -118,7 +119,18 @@ function draftFacts(ws) {
     groupNames: groupNamesOf(ws),
     toolOn: (id) => (ws.project.method ? toolOn(ws.project, id) : false),
     version: BUILD_ID,
+    notDone: stepsNotStarted(ws),
   };
+}
+
+// Design round 33: the route's steps before the report that hold no work,
+// for the draft's closing bracket. Steps that only show something (a
+// table, a chart) are left out: looking at them leaves nothing to report.
+function stepsNotStarted(ws) {
+  const steps = ws.routeNav?.steps ?? [];
+  return steps.filter((step) => step.home && step.number && step.tool !== 'report' && !isView(step.tool))
+    .filter((step) => { try { return !isStarted(stepProgress(ws, step)); } catch { return false; } })
+    .map((step) => step.label);
 }
 
 function draftHtml(ws) {
@@ -130,7 +142,7 @@ function draftHtml(ws) {
     <label class="srOnly" for="draftText">Methods section draft</label>
     <textarea id="draftText" class="field draftText" data-focus="draftText" aria-describedby="draftHelp">${esc(edited ?? draftText(sentences))}</textarea>
     <p data-help="Methods section draft">Covers these COREQ items (Tong and colleagues 2007): ${covered.map((c) => `${c.n} ${esc(c.name.toLowerCase())}`).join('; ')}.</p>
-    <div class="nav"><button class="btn small go" id="draftCopy" data-focus="draftCopy">Copy the draft</button>
+    <div class="nav"><button class="btn small${draftFacts(ws).notDone.length ? '' : ' go'}" id="draftCopy" data-focus="draftCopy">Copy the draft</button>
     ${edited === null ? '' : '<button class="btn small" id="draftAgain" data-focus="draftAgain">Write it again from the audit trail</button>'}</div>`;
 }
 

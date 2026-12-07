@@ -48,7 +48,14 @@ export function methodDraft(project, facts) {
 
   if (method && method.id !== 'own') {
     const group = GROUPS.find((g) => g.id === method.group);
-    say(`The answers were analysed with ${method.name.toLowerCase()}${method.kinds.length > 1 ? `, following ${DRAFT_KIND[kind.id] ?? kind.name}` : ''}${group ? `, ${/^[aeiou]/.test(group.term) ? 'an' : 'a'} ${group.term} approach` : ''}. ${kind.note}`, [10]);
+    // Design round 33 (round 12 walk): the draft names the method and its
+    // source, but never describes the method's textbook steps: those
+    // sentences claimed focused coding, theoretical coding and memos that
+    // had not been done. What was done comes from the audit trail below.
+    const source = sourceOf(kind);
+    const variant = DRAFT_KIND[kind.id];
+    const how = variant ? `, ${variant}${source ? ` (${source})` : ''}` : source ? ` as described by ${authorYear(source)}` : '';
+    say(`The analysis follows ${method.name.toLowerCase()}${how}${group ? `, ${/^[aeiou]/.test(group.term) ? 'an' : 'a'} ${group.term} approach` : ''}.`, [10]);
   } else if (method) {
     say('The steps of the analysis were chosen one by one rather than taken from one published method.', [10]);
   }
@@ -65,7 +72,8 @@ export function methodDraft(project, facts) {
     const coded = project.codes.byAnswer.size;
     const parts = project.codes.segments.length;
     const where = parts ? `Codes were applied to whole answers and to parts of answers (${count(parts, 'coded segment')}, each a stretch of words chosen by me)` : 'Codes were applied to whole answers';
-    say(`${where}: ${count(coded, 'answer')} got at least one of ${count(codes, 'code')}, and an answer could have more than one.`, [25]);
+    const of = facts.answers && coded < facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} (${Math.max(1, Math.round((100 * coded) / facts.answers))}%)` : '';
+    say(`${where}: ${count(coded, 'answer')}${of} got at least one of ${count(codes, 'code')}, and an answer could have more than one.`, [25]);
   }
   const { focused } = project;
   if (focused?.chosen.length) {
@@ -89,7 +97,7 @@ export function methodDraft(project, facts) {
 
   const partner = project.coders.partner;
   if (partner) say(`Two coders coded the answers independently; each disagreement was settled one at a time and written in the audit trail.`, [24]);
-  else if (codes) say('One coder coded all the answers.', [24]);
+  else if (codes) say('One coder did all the coding.', [24]);
   if (facts.groupNames.length && facts.toolOn('groupsHidden')) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} hidden while coding (blind coding) and shown only when comparing groups.`);
   else if (facts.groupNames.length) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} shown while coding (blind coding was off).`);
 
@@ -103,7 +111,24 @@ export function methodDraft(project, facts) {
     const last = date(trail.at(-1).at);
     say(`The analysis ran ${first === last ? `on ${first}` : `from ${first} to ${last}`}; every decision is kept in the audit trail (${count(trail.length, 'entry', 'entries')}). It was done in temakart, version ${facts.version}.`, [27]);
   }
+  // Design round 33: the method's steps with no work in the audit trail,
+  // named once in brackets, so the draft never reads as finished before
+  // the work is (fresh-eyes check: a supervisor writes this in the margin).
+  if (facts.notDone?.length) say(`[Not in the audit trail yet: ${facts.notDone.map((l) => l.toLowerCase()).join(', ')}. Describe each here once it is done, or say why it was left out.]`);
   return out;
+}
+
+// "Elo and Kyngäs 2008", "Charmaz 2014": the source at the end of the
+// kind's note, for the draft's first sentence.
+// "Elo and Kyngäs 2008" reads "Elo and Kyngäs (2008)" in a sentence.
+function authorYear(source) {
+  const m = /^(.*?\D)\s+(\d{4}.*)$/.exec(source);
+  return m ? `${m[1]} (${m[2]})` : source;
+}
+
+function sourceOf(kind) {
+  const m = /\(([^()]*\d{4}[^()]*)\)\.?\s*$/.exec(kind?.note ?? '');
+  return m ? m[1] : '';
 }
 
 // Design round 29 (7 Dec 2026): the method section says which computer

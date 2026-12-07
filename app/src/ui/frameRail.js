@@ -1,14 +1,15 @@
 // Design round 29 (7 Dec 2026, round 11 problems 1 and 6; Ane's brief:
 // trust the path without text in front of you, and respect people who
 // know their method). On a laptop the row of steps becomes a lasting list
-// at the left of every step: the method and its source at the top, a tick
-// on each step you have been to, how far the current step is, and the
+// at the left of every step: the method and its source at the top, a ring
+// on each step that fills with its work (design round 33), how far the current step is, and the
 // project's Memos, Method and Audit trail at its foot. Every row stays
 // pressable, in any order. On the Project overview the list is not shown:
 // the overview's own picture of the steps is the large version of it.
 import { $, $$, esc } from './dom.js';
 import { methodById, kindOf } from '../core/methods.js';
 import { stepStatus } from './stepStatus.js';
+import { stepProgress, ringSvg, progressWords, isFull, isView } from './stepProgress.js';
 
 export const WIDE = '(min-width: 1024px)';
 
@@ -20,25 +21,47 @@ export function railHeadHtml(project) {
   return `<p class="railMethod"><b>${esc(method.name)}</b>${kind?.cite ? `<span class="small">${esc(kind.cite)}</span>` : ''}</p>`;
 }
 
-// Each draw: ticks on the steps you have been to, the current step's
+// Each draw: a ring on each step that fills with the work done there
+// (design round 33; it replaced the "been here" tick of design round 29,
+// which three fresh-eyes reviewers read as "done"), the current step's
 // measure, and where the project's buttons sit.
 export function markRail(container, ws) {
   const { steps, current } = ws.routeNav;
-  const visited = ws.project.visitedSteps;
   for (const button of $$('.routeStep', container)) {
     const i = Number(button.dataset.step);
     const step = steps[i];
-    const been = i !== current && visited.has(step.label);
-    button.classList.toggle('visited', been);
     const tick = $('.railTick', button);
-    if (tick) tick.hidden = !been;
+    if (tick) tick.hidden = true;
+    button.classList.toggle('visited', false);
+    if (step.home && step.number) {
+      let progress = { worked: false };
+      try { progress = stepProgress(ws, step); } catch { /* counts not ready yet: an empty ring */ }
+      let ring = $('.railRing', button);
+      if (!ring) { ring = document.createElement('span'); ring.className = 'railRing'; button.prepend(ring); }
+      ring.innerHTML = `${ringSvg(progress, step.number)}<span class="srOnly">${progressWords(progress)},</span>`;
+    }
     const measure = button.parentElement.querySelector('.stepMeasure');
     if (!measure) continue;
     const text = i === current ? measureOf(ws, step) : '';
     measure.textContent = text;
     measure.hidden = !text;
   }
+  markNext(container, ws);
   placeProjectButtons(container);
+}
+
+// Design round 33: Next is the filled (main) button only once this step's
+// work is done: its ring is full, or a step with no count holds work. Until
+// then it is plain like Overview, and still pressable, so the method's
+// order guides without stopping anyone.
+function markNext(container, ws) {
+  const next = $('#nextStep', container);
+  const step = ws.routeNav.steps[ws.routeNav.current];
+  if (!next || !step) return;
+  let progress = { worked: false };
+  try { progress = stepProgress(ws, step); } catch { /* counts not ready yet */ }
+  const ready = !matchMedia(WIDE).matches || isView(step.tool) || (progress.share !== undefined ? isFull(progress) : progress.worked); // laptop first (Ane, 7 Dec): phones keep their look
+  if (ready) delete next.dataset.notReady; else next.dataset.notReady = '';
 }
 
 // The coding screen knows its counts; the other screen has none to give.
