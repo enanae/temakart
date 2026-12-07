@@ -126,13 +126,16 @@ function categoryCard(ws, category) {
     ${level ? `<span class="small levelName">${esc(level.charAt(0).toUpperCase() + level.slice(1))}</span>` : ''}
     <div class="name"><span class="swatch" style="background:var(${category.colour})"></span>
       <input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off"></div>
-    ${groupUnderHtml(ws, category)}
     <div class="codes" data-arrows role="group" aria-label="${esc(`Codes in ${category.name}`)}">${codes.map((code) => codeItem(ws, code)).join('') || '<span class="small">Drag codes here, or press codes and use “Move to”.</span>'}</div>
     ${moveLine(ws, category.id)}
-    ${aspectsHtml(ws, category, `What sets these answers apart from the other ${g.many}?`)}
-    ${memoBlockHtml({ kind: 'category', ref: category.id }, ws.memosAbout({ kind: 'category', ref: category.id }), ws.memoWriting)}
-    <div class="catFoot"><span class="small">${plural(students, 'student')}${children.length ? ', counting the ones under it' : ''}</span>
-      <button class="btn small away" data-remove-cat="${category.id}" data-focus="removecat-${category.id}">Remove ${g.one}</button></div>
+    ${category.difference && !ws.catOpen?.has(category.id) ? `<p class="small catDifference">${esc(category.difference)}</p>` : ''}
+    <details class="catMore" data-cat-more="${category.id}"${ws.catOpen?.has(category.id) || ws.memoWriting?.key?.endsWith(`|${category.id}`) ? ' open' : ''}>
+      <summary class="small"><span>${plural(students, 'student')}${children.length ? ', counting the ones under it' : ''}</span> <span class="catMoreLabel">Details</span></summary>
+      ${groupUnderHtml(ws, category)}
+      ${aspectsHtml(ws, category, `What sets these answers apart from the other ${g.many}?`)}
+      ${memoBlockHtml({ kind: 'category', ref: category.id }, ws.memosAbout({ kind: 'category', ref: category.id }), ws.memoWriting)}
+      <div class="catFoot"><button class="btn small away" data-remove-cat="${category.id}" data-focus="removecat-${category.id}">Remove ${g.one}</button></div>
+    </details>
     ${children.length ? `<div class="subCats">${children.map((c) => categoryCard(ws, c)).join('')}</div>` : ''}
   </div>`;
 }
@@ -339,6 +342,14 @@ function wire(body, ws) {
   for (const box of $$('[data-same]', body)) box.onchange = () => ws.setSameLevel(book.byId(box.dataset.same), box.checked);
   $('#newCategoryParent', body)?.addEventListener('change', (event) => { ws.newCategoryParent = event.target.value || null; });
   for (const select of $$('[data-parent]', body)) select.onchange = () => ws.groupCategoryUnder(book.byId(select.dataset.parent), select.value || null, select);
+  // Ane, 7 Dec: many categories readable at once; a card's details open on demand.
+  for (const more of $$('[data-cat-more]', body)) {
+    more.ontoggle = () => {
+      ws.catOpen ??= new Set();
+      if (more.open) ws.catOpen.add(more.dataset.catMore);
+      else ws.catOpen.delete(more.dataset.catMore);
+    };
+  }
   for (const button of $$('[data-remove-cat]', body)) button.onclick = () => ws.removeCategory(book.byId(button.dataset.removeCat));
   for (const input of $$('[data-pair]', body)) {
     input.onchange = () => {

@@ -1065,3 +1065,4 @@ Similar answers: …	plain: design round 34 meter (same words as "similar answer
 Similar answers ready	plain: design round 34 meter
 “…” (… of … read)	plain: methods draft, round 12 (say how much of a pattern was read)
 I named … as …: ….…	plain: methods draft, round 12 (say how much of a pattern was read)
+… Details	plain: a category card's student count and its folded details (Ane, 7 Dec: many categories readable at once)
