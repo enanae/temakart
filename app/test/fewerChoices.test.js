@@ -86,8 +86,10 @@ test('De-identify groups words by the rule that found them, one decision per gro
 
 test('the coding screen shows no explanation for tools not ready yet (cause K5)', () => {
   const tab = read('../src/ui/coding/readCodeTab.js');
-  // Design round 25: a move that can't work yet is not shown at all.
-  assert.match(tab, /\$\{ws\.hasMeaning \? '' : 'disabled hidden'\}/, 'Most different is hidden until the similar answers are ready');
+  // Design round 25 hid a move that can't work yet. Round 13 (7 Dec): users
+  // could not find Most different while the similar answers were found, so
+  // it shows greyed, with no box of text; it is hidden only if they fail.
+  assert.match(tab, /if \(ws\.meaningStatus\?\.error\) return 'disabled hidden';/, 'Most different is hidden only when the similar answers cannot be found');
   assert.doesNotMatch(tab, /The computer is waiting/, 'no box about computer help that is off');
   assert.doesNotMatch(tab, /shown once the similar answers are ready/);
 });

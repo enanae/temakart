@@ -22,7 +22,10 @@ export function computerMeter(privacy) {
     words.textContent = text;
     bar.style.width = `${Math.round(Math.min(1, share) * 100)}%`;
   };
-  const working = () => show(`Similar answers: ${howFar()}`, clock.share());
+  // Round 13: "Similar answers: 44%, about 3 min left" read as time left to
+// code, and as a loss when a reload started it lower. A verb says it is
+// the computer's work, being done (again).
+  const working = () => show(`Finding similar answers: ${howFar()}`, clock.share());
   const leave = (text) => {
     show(text, 1);
     leaving = setTimeout(() => { button.hidden = true; }, READY_MS);

@@ -387,7 +387,7 @@ export function renderReadCodeTab(body, ws) {
       <div class="nav moveBar">
         <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly"> Back</span> ${key('K')}</button>
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${key('J')}</button>
-        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${ws.hasMeaning ? '' : 'disabled hidden'}>Most different ${key('D')}</button>
+        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${mostDifferentState(ws)}>Most different ${key('D')}</button>
       </div>
     </div>`;
   const html = `<div class="read2 bench${inList ? ' listMode' : ''}">
@@ -672,4 +672,13 @@ function wirePartLinks(body) {
     box.addEventListener('focusin', (event) => light(numbersAt(event.target), true));
     box.addEventListener('focusout', (event) => light(numbersAt(event.target), false));
   }
+}
+
+// Round 13: a tool that waits for the similar answers shows, greyed, while
+// they are found, instead of being missing (two users could not find it).
+// It leaves only if they cannot be found.
+function mostDifferentState(ws) {
+  if (ws.hasMeaning) return '';
+  if (ws.meaningStatus?.error) return 'disabled hidden';
+  return 'disabled title="Ready once the similar answers are found"';
 }
