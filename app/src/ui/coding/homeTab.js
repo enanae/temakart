@@ -16,6 +16,7 @@ import { lastSession, dataGrid, gridBand, codebookCounts, medianInterviewWords }
 import { MODES } from '../../core/familiarisation.js';
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
 import { groupWords } from '../../core/methods.js';
+import { routeLineHtml } from '../routeLine.js';
 
 const MEMOS_SHOWN = 1;
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
@@ -50,17 +51,35 @@ function stepStatus(ws, step) {
   return '';
 }
 
+// A thin bar under a step whose progress is a share of the answers.
+function stepShare(ws, step) {
+  const total = ws.answers.length;
+  if (!total) return null;
+  if (step.tool === 'familiarisation') return { share: share(ws.project.readAnswers.size, total), kind: 'read' };
+  if (['readCode', 'preliminaryCoding'].includes(step.tool)) return { share: share(ws.project.codes.byAnswer.size, total), kind: 'coded' };
+  return null;
+}
+
+// Design round 27: the steps are the route line, as in the Method panel
+// and on the method page; each stop is the button that opens the step,
+// with how far it is beside it.
 function stepsHtml(ws) {
   const { steps } = ws.routeNav;
   const at = ws.workStep ?? ws.routeNav.current;
-  const items = steps.map((step, i) => {
-    if (!step.home) return '';
-    const status = stepStatus(ws, step);
-    return `<li${i === at ? ' class="here"' : ''}><button class="btn small${i === at ? ' on' : ''}" data-home-step="${i}" data-focus="home-step-${i}"${i === at ? ' aria-current="step"' : ''}>${step.number ? `${step.number} ` : ''}${esc(step.label)}</button>${step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span>' : ''}${status ? `<span class="small">${esc(status)}</span>` : ''}</li>`;
-  }).join('');
+  const shown = steps.map((step, i) => ({ step, i })).filter(({ step }) => step.home);
+  const stops = shown.map(({ step }) => ({ step, tool: step.tool, name: step.label, switchable: false, chips: [] }));
+  const button = (stop, k) => {
+    const { i } = shown[k];
+    return `<button class="btn small${i === at ? ' on' : ''}" data-home-step="${i}" data-focus="home-step-${i}"${i === at ? ' aria-current="step"' : ''}><span class="srOnly">${stop.step.number ?? ''} </span>${esc(stop.name)}</button>`;
+  };
+  const inner = (stop) => {
+    const status = stepStatus(ws, stop.step);
+    const bar = stepShare(ws, stop.step);
+    return `${stop.step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span>' : ''}${status ? `<span class="small">${esc(status)}</span>` : ''}${bar ? `<span class="stopBar ${bar.kind}" aria-hidden="true"><i style="width:${bar.share}%"></i></span>` : ''}`;
+  };
   return `<section class="box homeRoute" aria-labelledby="homeRouteTitle">
     <h3 id="homeRouteTitle">Your steps</h3>
-    <ol class="homeRouteList">${items}</ol>
+    ${routeLineHtml({ stops, before: [] }, { name: button, inner, here: shown.findIndex(({ i }) => i === at) }).replace('class="routeLine"', 'class="routeLine homeRouteList"')}
     <div id="loopBox"></div>
   </section>`;
 }

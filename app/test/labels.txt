@@ -144,7 +144,6 @@ Check against the data	baseline 2026-12-06
 Check before saving: …	baseline 2026-12-06
 Check how we read your table	baseline 2026-12-06
 Check the columns	baseline 2026-12-06
-Checks and comparisons	plain: groups intercoder reliability, saturation curve and Compare groups
 Choose a code…	baseline 2026-12-06
 Choose a file or drop it here Spreadsheet, Word or text transcripts, or .qdpx. Files are read on this computer and never uploaded.	plain: the same words, shortened (design round 23)
 Choose a method	baseline 2026-12-06
@@ -248,7 +247,6 @@ Compare your coding	baseline 2026-12-06
 Computational (Nelson)	baseline 2026-12-06
 Computational tools: unit of analysis set to …	baseline 2026-12-06
 Computational, Nelson 2020	field: citation (computational grounded theory)
-Computer suggestions	plain: the guide's word "suggestions" for what the computer finds
 Concordance	baseline 2026-12-06
 Concordance (keyword in context)	baseline 2026-12-06
 Concordance line	guide
@@ -688,7 +686,6 @@ Read one whole interview	baseline 2026-12-06
 Read the answers	baseline 2026-12-06
 Read these	baseline 2026-12-06
 Read ….…	baseline 2026-12-06
-Reading and coding	plain: from "Read and code", kept on purpose in the guide
 Recheck …	baseline 2026-12-06
 Rechecked “…” for …: still fits	baseline 2026-12-06
 Referential aspect: what it is seen as …	baseline 2026-12-06
@@ -948,7 +945,6 @@ Where your data goes	baseline 2026-12-06
 Which codes	baseline 2026-12-06
 Which method are you using?	baseline 2026-12-06
 Which parts or features are in focus, and which are left in the background	baseline 2026-12-06
-Which tools do you want as steps?	baseline 2026-12-06
 While I read	baseline 2026-12-06
 Whole answer	baseline 2026-12-06
 Whole answers	baseline 2026-12-06
@@ -1055,3 +1051,8 @@ Next cluster	field: cluster (cluster analysis)
 Next answers	plain: the next run of answers
 Mark as read	software: email and feed readers
 ‹ Methods	software: iOS back button names the list it returns to
+Add … to your steps	plain: says what the press does (design round 27, route line tray)
+Left out by this method (…)	plain: the Method panel's existing wording for a tool the method's authors leave out, with the reason
+Not in your steps	plain: the tray of tools the route does not use (design round 27)
+Steps of this method	plain: screen reader name for the method page's route line
+Take … out of your steps	plain: says what the press does (design round 27, route line)

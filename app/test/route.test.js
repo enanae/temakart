@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
-import { routeOf, startStep, stepForTab, toolSwitches, corpusToolOn, HOME_TOOLS, SCREENS, builtCount, nextBuilt, SWITCH_GROUPS } from '../src/core/route.js';
+import { routeOf, startStep, stepForTab, toolSwitches, corpusToolOn, HOME_TOOLS, SCREENS, builtCount, nextBuilt } from '../src/core/route.js';
 import { toolById, METHODS, OWN } from '../src/core/methods.js';
 
 const withMethod = (id, kind, help = 'after') => {
@@ -221,15 +221,6 @@ test('word frequencies and keywords come with Compare groups; the concordance is
   assert.equal(corpusToolOn(reflexive, 'wordCounts'), false, 'reflexive TA has no Compare groups');
   for (const p of [project, reflexive]) {
     assert.ok(!toolSwitches(p).some((t) => ['wordCounts', 'keywords', 'concordance', 'memos', 'readCode', 'deidentify'].includes(t.id)));
-  }
-});
-
-test('every switch in every method sits in one of the panel\'s three groups', () => {
-  const grouped = new Set(SWITCH_GROUPS.flatMap(([, ids]) => ids));
-  for (const method of [...METHODS, OWN]) {
-    for (const kind of method.kinds) {
-      for (const tool of toolSwitches(withMethod(method.id, kind.id))) assert.ok(grouped.has(tool.id), `${method.id}/${kind.id}: ${tool.id}`);
-    }
   }
 });
 
