@@ -88,7 +88,7 @@ export function methodDraft(project, facts) {
   else if (codes) say(`The codes were derived from the data while reading, not fixed in advance.`, [26]);
   if (project.rounds.length) say(`The analysis went through ${count(project.rounds.length + 1, 'round')}; the codebook and ${called} were saved at the end of each (${project.rounds.map((r) => date(r.at)).join(', ')}).`, [25]);
 
-  if (project.help === HELP.WHILE) say('The computer showed answers similar in meaning beside each answer while I read and coded.', [27]);
+  if (project.help === HELP.WHILE && facts.modelId) say('The computer showed answers similar in meaning beside each answer while I read and coded.', [27]);
   else if (project.help === HELP.AFTER) say(`I coded on my own first; the computer showed similar answers only ${project.similarOpen ? 'after I had coded, when I chose to open them' : 'if I chose to open them, which I did not'}.`, [27]);
   if (facts.modelId) say(`Similarity was measured with the embedding model ${facts.modelId}, run inside the web browser; no answer text was sent to any other computer.`, [27]);
   if (corpusLine(project)) say(corpusLine(project), [27]);
@@ -162,13 +162,17 @@ export function computerHelpLines(project, facts) {
   const runs = entries.filter((t) => /^(Clustering|Topic model): /.test(t));
   if (runs.length) {
     const shown = runs.slice(-RUNS_SHOWN).map((t) => t.replace(/\.$/, ''));
-    lines.push(`${runs.length === 1 ? 'One clustering or topic model run' : `${count(runs.length, 'clustering or topic model run')}`} ${runs.length === 1 ? 'was' : 'were'} made${runs.length > RUNS_SHOWN ? `; the last ${RUNS_SHOWN}` : ''}: ${shown.join('; ')}. A cluster or topic was treated as a pattern to read, not as a finding (Nelson 2020).`);
+    lines.push(`${runs.length === 1 ? 'One clustering or topic model run' : `${count(runs.length, 'clustering or topic model run')}`} ${runs.length === 1 ? 'was' : 'were'} made${runs.length > RUNS_SHOWN ? `; the last ${RUNS_SHOWN}` : ''}: ${shown.join('; ')}.`);
   }
   // Design round 31: patterns named in Pattern detection and read in
   // Pattern refinement (Nelson 2020).
   const patterns = project.computerTools?.patterns ?? [];
   if (patterns.length) {
-    lines.push(`I named ${patterns.length === 1 ? 'one cluster or topic' : `${count(patterns.length, 'cluster or topic', 'clusters or topics')}`} as ${patterns.length === 1 ? 'a pattern' : 'patterns'} (${patterns.map((p) => `“${p.name}”`).join(', ')}) and read ${patterns.length === 1 ? 'its' : 'their'} answers most typical first. The clusters chose what was read first; the categories come from the codes I applied.`);
+    // Round 12: say how much of each pattern was read, never "read its answers" for a pattern barely opened.
+    const readIn = (p) => p.answerIds.filter((id) => project.readAnswers?.has(id)).length;
+    const named = patterns.map((p) => `“${p.name}” (${readIn(p).toLocaleString('en-GB')} of ${count(p.answerIds.length, 'answer')} read)`).join(', ');
+    const anyRead = patterns.some((p) => readIn(p) > 0);
+    lines.push(`I named ${patterns.length === 1 ? 'one cluster or topic' : `${count(patterns.length, 'cluster or topic', 'clusters or topics')}`} as ${patterns.length === 1 ? 'a pattern' : 'patterns'}: ${named}.${anyRead ? ' Each was read most typical answer first, as a pattern to read, not as a finding (Nelson 2020). The clusters chose what was read first; the categories come from the codes I applied.' : ''}`);
   }
   if (facts.modelId && (fromSimilar || accepted || runs.length || project.help === HELP.WHILE)) {
     lines.push('The embedding model can miss irony, some negations and very short answers, and suggestions seen while coding can anchor the coder (Parasuraman and Manzey 2010).');

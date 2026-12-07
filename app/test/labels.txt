@@ -1062,3 +1062,5 @@ Comparing … to …s: … of … done…	plain: progress of the comparison of n
 …s: …/… stable	plain: screen reader words of a bar, number of clusters and how many are stable on a rerun (design round 32)
 Similar answers: …	plain: design round 34 meter (same words as "similar answers" everywhere)
 Similar answers ready	plain: design round 34 meter
+“…” (… of … read)	plain: methods draft, round 12 (say how much of a pattern was read)
+I named … as …: ….…	plain: methods draft, round 12 (say how much of a pattern was read)
