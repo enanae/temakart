@@ -452,7 +452,7 @@ Leave them out	baseline 2026-12-06
 Let the theory emerge: selective, then theoretical coding	field: Glaser 1978 (emergence, selective coding, theoretical coding)
 Lets you look at answers to other questions	baseline 2026-12-06
 Light model	baseline 2026-12-06
-Line-by-line codes, then focused codes, memos throughout	field: Charmaz 2014 (line-by-line coding, focused coding, memo-writing)
+Initial codes, then focused codes, memos throughout	field: Charmaz 2014 (initial coding, focused coding, memo-writing; design round 36)
 List	baseline 2026-12-06
 Load another file	baseline 2026-12-06
 Local language models (chatbots)	baseline 2026-12-06
@@ -780,7 +780,7 @@ Take out	baseline 2026-12-06
 Take out of the report	baseline 2026-12-06
 Take … off this memo	baseline 2026-12-06
 Take … out of the search	baseline 2026-12-06
-Test against every answer	baseline 2026-12-06
+Test categories against the answers	field: Åkerlind 2005 (testing categories against the data; design round 36)
 Text	baseline 2026-12-06
 Text in quotation marks	baseline 2026-12-06
 The answer you coded differently is	baseline 2026-12-06
@@ -886,7 +886,7 @@ Which parts or features are in focus, and which are left in the background	basel
 While I read	baseline 2026-12-06
 Whole answer	baseline 2026-12-06
 Whole sentence	baseline 2026-12-06
-Whole transcripts first	baseline 2026-12-06
+Each student’s answers whole	field: Åkerlind 2005 (reading each transcript whole, worded for interviews and survey answers; design round 36)
 Why (optional, goes in the audit trail)	baseline 2026-12-06
 Why (optional, kept in the audit trail)	baseline 2026-12-06
 Why do you judge “…” saturated?	baseline 2026-12-06

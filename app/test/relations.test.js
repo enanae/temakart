@@ -6,10 +6,11 @@ import { Project } from '../src/core/project.js';
 const code = (ref) => ({ kind: 'code', ref });
 const name = (thing) => `“${thing.ref}”`;
 
-test('each grounded theory kind offers its own relation words, "relates to" last', () => {
+test('each grounded theory kind offers its own relation words, "relates to" last, except constructivist where it is first', () => {
   assert.equal(relationWords({ id: 'gt', kind: 'straussian' })[1], 'is an action or interaction in');
   assert.ok(relationWords({ id: 'gt', kind: 'classic' }).includes('varies with'));
-  assert.equal(relationWords({ id: 'gt', kind: 'constructivist' }).at(-1), RELATES_TO);
+  assert.equal(relationWords({ id: 'gt', kind: 'constructivist' })[0], RELATES_TO, 'constructivist: your own words first (Charmaz 2014)');
+  assert.equal(relationWords({ id: 'gt', kind: 'classic' }).at(-1), RELATES_TO);
   assert.deepEqual(relationWords({ id: 'hyb' }), [RELATES_TO]);
   assert.equal(hasCoreCategory({ id: 'gt' }), true);
   assert.equal(hasCoreCategory({ id: 'hyb' }), false);
