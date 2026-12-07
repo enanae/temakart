@@ -21,7 +21,7 @@ export function fitBench(container, key = '') {
   work.classList.toggle('fit', on);
   work.classList.toggle('split', on && Boolean($('.bench', body)));
   document.body.classList.toggle('benchFit', on);
-  if (!on) { body.style.removeProperty('--benchH'); return; }
+  if (!on) { body.style.removeProperty('--benchH'); body.style.marginRight = ''; return; }
   // Another step or view starts at its top, as a new page would.
   if (key && body.dataset.benchKey !== key) {
     body.dataset.benchKey = key;
@@ -29,6 +29,27 @@ export function fitBench(container, key = '') {
   }
   const top = body.getBoundingClientRect().top + window.scrollY;
   body.style.setProperty('--benchH', `${Math.max(320, Math.floor(window.innerHeight - top - GAP_BELOW))}px`);
+  // A body that scrolls as one keeps its right edge under the header's:
+  // the scrollbar sits in the margin, not over the content.
+  body.style.marginRight = '';
+  const bar = work.classList.contains('split') ? 0 : body.offsetWidth - body.clientWidth;
+  body.style.setProperty('--sbw', `${bar}px`);
+  body.style.marginRight = bar ? `${-bar}px` : '';
+  requestAnimationFrame(() => scrollParts(body).forEach(markMore));
+}
+
+// A part that has more below its bottom edge fades out there, so a cut-off
+// button reads as "scroll for more", not as missing.
+const scrollParts = (body) => [body, ...body.querySelectorAll('.pane')];
+function markMore(part) {
+  part.classList.toggle('moreBelow', part.scrollHeight - part.scrollTop - part.clientHeight > 4);
+}
+let scrollWatch = null;
+function watchScroll(container) {
+  if (scrollWatch) scrollWatch.container.removeEventListener('scroll', scrollWatch.mark, true);
+  const mark = (event) => { if (event.target.matches?.('#tabBody, .pane')) markMore(event.target); };
+  container.addEventListener('scroll', mark, { capture: true, passive: true });
+  scrollWatch = { container, mark };
 }
 
 // Fits again when the window changes or anything above the body grows
@@ -40,6 +61,7 @@ export function watchBench(container) {
   const observer = new ResizeObserver(fit);
   for (const part of container.querySelectorAll('#stepHead, .workInfo, .projectPanels')) observer.observe(part);
   window.addEventListener('resize', fit);
+  watchScroll(container);
   watched = { observer, fit };
 }
 

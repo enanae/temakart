@@ -1547,6 +1547,21 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
   .work.fit section[aria-labelledby="coreTitle"]{position:sticky;top:0;z-index:3;background:var(--paper)} /* the core stays in sight while you tick */
   .work.fit .cmpTop{flex:none}
 }
+/* Fresh-eyes fixes (design round 32): rows that wrap keep their height; parts start at the top; a fade
+   marks a part with more below; the one-scroll body's scrollbar sits outside the header's right edge. */
+@media (min-width:1024px) and (min-height:560px){
+  .work.fit.split #tabBody{scrollbar-gutter:auto}
+  .work.fit:not(.split) #tabBody{border-top:0;padding-top:21px;background:linear-gradient(var(--line),var(--line)) 0 0/calc(100% - var(--sbw,0px)) 1px no-repeat}
+  .work.fit .bench > .pane{align-content:start}
+  .work.fit .bookList.pane{display:flex;flex-direction:column;gap:6px}
+  .work.fit .bookList.pane > *{flex:none}
+  .work.fit .boardWrap.bench{grid-template-columns:minmax(20em,1fr) minmax(0,2.2fr)}
+  .work.fit .moreBelow::after{content:"";display:block;position:sticky;bottom:0;height:32px;margin-top:-32px;flex:none;grid-column:1/-1;pointer-events:none;
+    background:linear-gradient(to bottom,transparent,var(--paper) 90%);box-shadow:0 1px 0 var(--line)}
+}
+.loose .formError:empty,.loose .moveSlot:empty{display:none}
+.relateLeft .relatePicks{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.relateLeft .relatePick{min-width:0}
 .relatedPick{display:flex;align-items:center;gap:10px;flex:1 1 auto;cursor:pointer}
 .relatedPick input{flex:none;width:20px;height:20px;margin:0}
 .relateGrid{display:grid;gap:20px}
