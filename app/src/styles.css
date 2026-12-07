@@ -1638,3 +1638,6 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
 .sheetOutputs section + section{margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
 .sheetOutputs h3{margin:12px 0 4px}
 .sheetOutputs .draftText{min-height:16em}
+/* Round 35 route check: on a phone the header has room for the bar only;
+   its words stay in the button name for screen readers. */
+@media (max-width:600px){.computerMeter .meterWords{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
