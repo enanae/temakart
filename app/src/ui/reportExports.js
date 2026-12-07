@@ -204,7 +204,7 @@ export function exportsHtml(ws, context) {
   const formatsOf = (entry) => [entry, ...shown.filter((e) => e.inside === entry.id)];
   const buttonHtml = (entry) => {
     const disabled = (entry.id === 'map' && !ws.reportLayout) || entry.disabled?.(ws);
-    return `<button class="btn small go" data-export="${entry.id}" data-focus="export-${entry.id}" aria-expanded="${open === entry.id}"${disabled ? ' disabled' : ''}>${esc(entry.button ?? 'Save')}</button>`;
+    return `<button class="btn small" data-export="${entry.id}" data-focus="export-${entry.id}" aria-expanded="${open === entry.id}"${disabled ? ' disabled' : ''}>${esc(entry.button ?? 'Save')}</button>`;
   };
   const items = shown.filter((entry) => !entry.inside).map((entry) => {
     const formats = formatsOf(entry);
@@ -218,7 +218,7 @@ export function exportsHtml(ws, context) {
     ${checked ? checkHtml(ws, checked, context) : ''}</li>`;
   }).join('');
   const saved = ws.reportSaved ? `<p class="small" role="status">Saved to this computer only: ${esc(ws.reportSaved)}.</p>` : '';
-  return `<summary><h3 id="exportsTitle">Other exports</h3></summary>
+  return `<h3 id="exportsTitle">Exports</h3>
     <p class="small">Each file is checked for words that may identify a student, made in this browser and saved to this computer only; nothing is sent.</p>
     ${saved}<ul class="exportList">${items}</ul>`;
 }
@@ -254,7 +254,7 @@ function checkHtml(ws, entry, context) {
     <button class="btn small" data-check-close data-focus="checkClose">Cancel</button></div></div>`;
 }
 
-function save(ws, entry, context) {
+function save(ws, entry, context, after = () => {}) {
   const { made, words, groups } = checkOf(ws, entry, context);
   made.files.forEach(({ name, bytes, type }, i) => setTimeout(() => saveFile(name, bytes, type), i * 400));
   const name = made.files.map((f) => f.name).join(' and ');
@@ -266,17 +266,20 @@ function save(ws, entry, context) {
   ws.focusNext(`export-${entry.id}`);
   ws.say(`Saved to this computer only: ${name}.`);
   ws.changed();
+  after(`export-${entry.id}`);
 }
 
-export function wireExports(body, ws, context) {
+// after(focusKey): the sheet that holds the exports draws itself again
+// (design round 35: they live in the Draft and exports sheet).
+export function wireExports(body, ws, context, after = () => {}) {
   const { project } = ws;
-  const redraw = (focus, said) => { ws.focusNext(focus); if (said) ws.say(said); ws.changed(); };
+  const redraw = (focus, said) => { ws.focusNext(focus); if (said) ws.say(said); ws.changed(); after(focus); };
   for (const button of $$('[data-export]', body)) {
     button.onclick = () => {
       const entry = exportById(button.dataset.export);
       const { words, groups } = checkOf(ws, entry, context);
       ws.reportSaved = null;
-      if (!words.length && !groups.length) { save(ws, entry, context); return; }
+      if (!words.length && !groups.length) { save(ws, entry, context, after); return; }
       ws.reportCheck = entry.id;
       redraw('checkTitle', `${words.length + groups.length} things to look at before saving.`);
     };
@@ -295,7 +298,7 @@ export function wireExports(body, ws, context) {
       redraw('checkTitle', leave ? 'The group is left out of this file.' : 'The group stays in the file.');
     };
   }
-  for (const button of $$('[data-save]', body)) button.onclick = () => save(ws, exportById(button.dataset.save), context);
+  for (const button of $$('[data-save]', body)) button.onclick = () => save(ws, exportById(button.dataset.save), context, after);
   const vectors = $('#withVectors', body);
   if (vectors) vectors.onchange = () => { ws.reportVectors = vectors.checked; };
   const close = $('[data-check-close]', body);

@@ -24,7 +24,7 @@ import { VarietyTracker } from '../../core/variety.js';
 import { dot } from '../../core/neighbours.js';
 import { MeaningStatus } from '../meaningStatus.js';
 import { renderDeidentifyStep } from '../deidentifyStep.js';
-import { renderReportStep } from '../reportStep.js';
+import { renderReportStep, renderOutputs } from '../reportStep.js';
 import { refreshWordsToCheck } from '../shownText.js';
 import { wireSelectionBar } from '../selectionBar.js';
 import { LoopBar } from '../loopBar.js';
@@ -202,6 +202,7 @@ export class CodingWorkspace {
       memoTarget: (about) => this.memoTarget(about),
       onChange: () => this.changed(),
       openMemos: () => this.showTab('memos', 'memoText'),
+      outputs: (box, draw) => renderOutputs(box, this, draw), // design round 35
     });
     this.render();
   }

@@ -19,7 +19,7 @@ import { renderUnusualTab } from './unusualTab.js';
 import { plural } from './plural.js';
 import { MeaningStatus } from './meaningStatus.js';
 import { renderDeidentifyStep } from './deidentifyStep.js';
-import { renderReportStep } from './reportStep.js';
+import { renderReportStep, renderOutputs } from './reportStep.js';
 import { refreshWordsToCheck } from './shownText.js';
 import { wireSelectionBar } from './selectionBar.js';
 import { LoopBar } from './loopBar.js';
@@ -107,7 +107,7 @@ export class Workspace {
     placeProjectBox($('.work', this.container));
     watchWidth(() => markRail(this.container, this));
     $('#newFile').onclick = this.onNewFile;
-    this.projectBar = wireProjectBar(this.container, { project: this.project, method: this.method, onChange: () => this.changed(), openMemos: () => this.method.memos?.() });
+    this.projectBar = wireProjectBar(this.container, { project: this.project, method: this.method, onChange: () => this.changed(), openMemos: () => this.method.memos?.(), outputs: (box, draw) => renderOutputs(box, this, draw) });
     wireSelectionBar(this);
     this.render();
   }

@@ -249,12 +249,14 @@ test('round 9, problem 1: clusters wait in place while the computer reads; the l
   assert.ok(told, 'a failure lets the waiting step fall back to file order');
 });
 
-test('round 9, problem 2: on a narrow screen the Report opens on the results; the draft and the exports are folded under them', () => {
+test('design round 35: the Report opens on the results; the draft and the exports are one project sheet, reachable from every step', () => {
   const src = readFileSync(new URL('../src/ui/reportStep.js', import.meta.url), 'utf8');
-  assert.match(src, /<details class="box reportDraft reportFold" data-fold="draft"/);
-  assert.match(src, /<details class="box reportExports reportFold" data-fold="exports"/);
-  // Screen limits (6 Dec): the exports are folded at every size; the draft opens on a wide screen.
-  assert.match(src, /const open = chosen \?\? \(part === 'exports' \? false : !window\.matchMedia\(NARROW\)\.matches\);/, 'draft open on a wide screen, exports folded, the person\'s choice kept');
-  const exportsSrc = readFileSync(new URL('../src/ui/reportExports.js', import.meta.url), 'utf8');
-  assert.match(exportsSrc, /<summary><h3 id="exportsTitle">Other exports<\/h3><\/summary>/, 'same heading, no new label');
+  assert.doesNotMatch(src, /data-fold="draft"|data-fold="exports"/, 'no longer folded inside the last step');
+  assert.match(src, /id="reportOutputs"[^>]*>Draft and exports</, 'one button from the Report step');
+  assert.match(src, /export function renderOutputs\(box, ws, draw\)/);
+  const bar = readFileSync(new URL('../src/ui/projectBar.js', import.meta.url), 'utf8');
+  assert.match(bar, /id="outputsToggle"[^>]*>Draft and exports</, 'beside Method, Memos and Audit trail');
+  for (const ws of ['../src/ui/workspace.js', '../src/ui/coding/codingWorkspace.js']) {
+    assert.match(readFileSync(new URL(ws, import.meta.url), 'utf8'), /outputs: \(box, draw\) => renderOutputs\(box, this, draw\)/, ws);
+  }
 });

@@ -358,6 +358,16 @@ async function overviewAndMemos(page, run) {
     await page.keyboard.press('Escape');
     await sleep(300);
     if (await page.locator('#projectMemos:not([hidden])').count()) run.problems.push('Esc did not close the Memos sheet');
+    // Design round 35: the methods section draft and the exports are one
+    // project sheet, beside Memos, reachable before the last step.
+    await press(page, run, 'Draft and exports');
+    await sleep(600);
+    if (!(await page.locator('#projectOutputs:not([hidden]) #draftText').isVisible())) run.problems.push('Draft and exports did not show the methods section draft');
+    else if (!(await page.locator('#projectOutputs [data-export]').count())) run.problems.push('Draft and exports shows no export');
+    else run.seen.add('Draft and exports sheet');
+    await measure(page, run, 'Draft and exports sheet');
+    await page.keyboard.press('Escape');
+    await sleep(300);
     await page.locator('[data-home-step]').first().click();
     await sleep(600);
   } else if (await page.locator('.offRoute').count()) {

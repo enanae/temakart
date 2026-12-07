@@ -24,6 +24,7 @@ export function projectButtonsHtml() {
     <button class="btn small show" id="methodButton" data-focus="methodButton" aria-expanded="false" aria-controls="projectMethod">Method</button>
     <button class="btn small show" id="memosToggle" data-focus="memosToggle" aria-expanded="false" aria-controls="projectMemos">Memos</button>
     <button class="btn small show" id="historyToggle" data-focus="historyToggle" aria-expanded="false" aria-controls="projectHistory">Audit trail</button>
+    <button class="btn small show" id="outputsToggle" data-focus="outputsToggle" aria-expanded="false" aria-controls="projectOutputs">Draft and exports</button>
     <button class="btn small back" id="newFile" data-focus="newFile">Load another file</button></span></span>`;
 }
 
@@ -45,7 +46,8 @@ export function projectPanelsHtml(project) {
   return `<div class="panelStack">${note}
     <section class="projectHistory" id="projectMethod" hidden aria-label="Method"></section>
     <section class="projectHistory" id="projectHistory" hidden aria-label="Audit trail"></section>
-    <section class="projectHistory" id="projectMemos" hidden aria-label="Memos"></section></div>`;
+    <section class="projectHistory" id="projectMemos" hidden aria-label="Memos"></section>
+    <section class="projectHistory" id="projectOutputs" hidden aria-label="Draft and exports"></section></div>`;
 }
 
 function historyHtml(project) {
@@ -71,11 +73,13 @@ export { renderMemosStep, renderMemosPage } from './memosStep.js';
 // explain: { html(), wire(box) } for the folded explanation of how similar
 // answers are found, from a workspace that can draw it (design round 29).
 // memoTarget(about): how the screen names and opens an answer a memo is about.
-export function wireProjectBar(container, { project, method, explain = null, memoTarget = null, onChange = () => {}, openMemos = () => {} }) {
+// outputs(box, draw): draws the Draft and exports sheet (design round 35).
+export function wireProjectBar(container, { project, method, explain = null, memoTarget = null, onChange = () => {}, openMemos = () => {}, outputs = null }) {
   const find = (selector) => $(selector, container) ?? $(selector);
   const methodBox = $('#projectMethod', container);
   const historyBox = $('#projectHistory', container);
   const memosBox = $('#projectMemos', container);
+  const outputsBox = $('#projectOutputs', container);
   let adding = false;
 
   const showMethod = (focusKey = null) => {
@@ -98,11 +102,19 @@ export function wireProjectBar(container, { project, method, explain = null, mem
     renderMemosStep(body, { project, memoTarget, onChange: () => { onChange(); showMemos(); } });
   };
 
+  const showOutputs = () => {
+    outputsBox.innerHTML = `${CLOSE}<div class="sheetOutputs"></div>`;
+    const body = $('.sheetOutputs', outputsBox);
+    const draw = () => outputs?.(body, draw);
+    draw();
+  };
+
   // The side sheets, one open at a time. show(): fills the sheet as it opens.
   const panels = {
     method: { box: methodBox, button: find('#methodButton'), show: () => showMethod('changeMethod') },
     history: { box: historyBox, button: find('#historyToggle'), show: () => { showHistory(); $('h2', historyBox).focus(); } },
     memos: { box: memosBox, button: find('#memosToggle'), show: () => { showMemos(); $('h2', memosBox).focus(); } },
+    outputs: { box: outputsBox, button: find('#outputsToggle'), show: () => { showOutputs(); $('h2', outputsBox)?.focus(); } },
   };
   const openName = () => Object.keys(panels).find((name) => !panels[name].box.hidden) ?? null;
   // Closes the panels; focus goes back to the button that opened one.
@@ -125,6 +137,7 @@ export function wireProjectBar(container, { project, method, explain = null, mem
   };
   panels.method.button.onclick = () => toggle('method');
   panels.history.button.onclick = () => toggle('history');
+  panels.outputs.button.onclick = () => toggle('outputs');
   // Under 861 px Memos is its own page, as the panels stay in the page there.
   panels.memos.button.onclick = () => { if (sheetsAtSide()) toggle('memos'); else { close(); openMemos(); } };
 
