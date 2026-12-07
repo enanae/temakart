@@ -1653,6 +1653,15 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .computerMeter .meterBar{position:relative;width:48px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .computerMeter .meterBar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--soft)}
 .computerMeter .meterWords{font-variant-numeric:tabular-nums}
+
+/* Design round 35: the Draft and exports sheet. */
+.sheetOutputs h2{margin:0 0 8px}
+.sheetOutputs section + section{margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
+.sheetOutputs h3{margin:12px 0 4px}
+.sheetOutputs .draftText{min-height:16em}
+/* Round 35 route check: on a phone the header has room for the bar only;
+   its words stay in the button name for screen readers. */
+@media (max-width:600px){.computerMeter .meterWords{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 /* De-identify (Ane, 7 Dec: main job first): the groups of words to decide on
    the left, scrolling inside; progress, the switch and Add a word beside them. */
 @media (min-width:1024px){

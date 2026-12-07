@@ -137,7 +137,7 @@ function draftHtml(ws) {
   const sentences = methodDraft(ws.project, draftFacts(ws));
   const edited = ws.project.report.draft;
   const covered = coreqCovered(sentences);
-  return `<summary><h3 id="draftTitle">Methods section draft</h3></summary>
+  return `<h3 id="draftTitle">Methods section draft</h3>
     <p class="small" id="draftHelp">Written from your audit trail; your edits are kept.</p>
     <label class="srOnly" for="draftText">Methods section draft</label>
     <textarea id="draftText" class="field draftText" data-focus="draftText" aria-describedby="draftHelp">${esc(edited ?? draftText(sentences))}</textarea>
@@ -148,44 +148,43 @@ function draftHtml(ws) {
 
 export function renderReportStep(body, ws) {
   const label = ws.routeNav.step?.label ?? 'Report';
+  const context = contextOf(ws);
+  body.innerHTML = `<div class="reportStep">
+    <h2 class="toolHead">${esc(label)}</h2>
+    <section class="box reportProduct" aria-labelledby="productTitle"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${productHtml(ws, context)}</section>
+    <div class="nav"><button class="btn show" id="reportOutputs" data-focus="reportOutputs">Draft and exports</button></div></div>`;
+  wireReport(body, ws);
+  $('#reportOutputs', body).onclick = () => ws.projectBar?.open('outputs');
+}
+
+// Design round 35 (round 12, cause 4): the methods section draft and the
+// exports belong to the project, not to the last step. They are one sheet,
+// "Draft and exports", opened from the side list on every step (and from
+// the Report step). draw() draws the sheet again after a change in it.
+function contextOf(ws) {
   const { answers, byId, numbers } = answersOf(ws);
   const { deid } = ws.project;
-  const context = {
+  return {
     answers, answersById: byId, numbers, groupNames: groupNamesOf(ws), fileName: ws.fileName ?? '',
     shownAnswer: (a) => piecesText(piecesOfAnswer(deid, a.id, a.personId, a.text)),
     draftFacts: draftFacts(ws),
     vectors: ws.corpus.vectors ? () => answerVectors(answers, ws.corpus.vectors) : null,
   };
-  body.innerHTML = `<div class="reportStep">
-    <h2 class="toolHead">${esc(label)}</h2>
-    <div class="reportCols${mainOf(ws.project) === MAIN.MATRIX ? ' wide' : ''}">
-      <section class="box reportProduct" aria-labelledby="productTitle"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${productHtml(ws, context)}</section>
-      <details class="box reportDraft reportFold" data-fold="draft"${foldOpen(ws, 'draft')}>${draftHtml(ws)}</details>
-    </div>
-    <details class="box reportExports reportFold" data-fold="exports"${foldOpen(ws, 'exports')}>${exportsHtml(ws, context)}</details></div>`;
-  wireReport(body, ws);
-  wireExports(body, ws, context);
 }
 
-// Round 9, problem 2: on a narrow screen the results come first and the
-// methods section draft is folded under them; on a wide screen the draft
-// is open beside the results. The exports are folded at every size: open,
-// eight files each with its own check were the most closed doors of any
-// screen on a laptop (screen limits, 6 Dec). A section the person opens or
-// closes stays so for this visit.
-const NARROW = '(max-width: 900px)';
-function foldOpen(ws, part) {
-  const chosen = ws.reportFolds?.[part];
-  const open = chosen ?? (part === 'exports' ? false : !window.matchMedia(NARROW).matches);
-  return open ? ' open' : '';
+export function renderOutputs(box, ws, draw) {
+  const context = contextOf(ws);
+  box.innerHTML = `<h2 tabindex="-1">Draft and exports</h2>
+    <section class="reportDraft">${draftHtml(ws)}</section>
+    <section class="reportExports">${exportsHtml(ws, context)}</section>`;
+  const after = (focus) => { draw(); if (focus) box.querySelector(`[data-focus="${CSS.escape(focus)}"]`)?.focus(); };
+  wireDraft(box, ws, after);
+  wireExports(box, ws, context, after);
 }
 
 function wireReport(body, ws) {
   const { project } = ws;
   wireReadyLine(body, ws);
-  for (const fold of $$('[data-fold]', body)) {
-    fold.ontoggle = () => { ws.reportFolds = { ...ws.reportFolds, [fold.dataset.fold]: fold.open }; };
-  }
   const who = (quote) => ws.quoteWho?.(quote.answerId) ?? `answer ${quote.answerId}`;
   for (const button of $$('[data-out]', body)) {
     button.onclick = () => {
@@ -224,11 +223,15 @@ function wireReport(body, ws) {
   for (const button of $$('[data-open]', body)) {
     button.onclick = () => openQuoted(ws, project.quotes.byId(button.dataset.open));
   }
+}
+
+function wireDraft(body, ws, after) {
+  const { project } = ws;
   const draft = $('#draftText', body);
   draft.oninput = () => {
     project.report.draft = draft.value;
     ws.save();
-    if (!$('#draftAgain', body)) $('#draftCopy', body).after(againButton(ws));
+    if (!$('#draftAgain', body)) $('#draftCopy', body).after(againButton(ws, after));
   };
   $('#draftCopy', body).onclick = async () => {
     try {
@@ -239,11 +242,11 @@ function wireReport(body, ws) {
       ws.say('Copying was blocked by the browser. The draft is selected: press Ctrl+C or Command+C.');
     }
   };
-  $('#draftAgain', body)?.replaceWith(againButton(ws));
+  $('#draftAgain', body)?.replaceWith(againButton(ws, after));
 }
 
 // Shown once the person has edited the draft.
-function againButton(ws) {
+function againButton(ws, after) {
   const again = document.createElement('button');
   again.className = 'btn small';
   again.id = 'draftAgain';
@@ -254,6 +257,7 @@ function againButton(ws) {
     ws.focusNext('draftText');
     ws.say('The draft is written again from your audit trail.');
     ws.changed();
+    after('draftText');
   };
   return again;
 }

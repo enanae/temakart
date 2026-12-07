@@ -598,7 +598,6 @@ Open …	plain: opens a route step by its name (design round 24)
 Order File order A spread across groups	baseline 2026-12-06
 Order …	baseline 2026-12-06
 Other capitalised words	baseline 2026-12-06
-Other exports	baseline 2026-12-06
 Outcome space	baseline 2026-12-06
 Outcome space, most inclusive first	baseline 2026-12-06
 Outliers	baseline 2026-12-06
@@ -1065,5 +1064,7 @@ Similar answers: …	plain: design round 34 meter (same words as "similar answer
 Similar answers ready	plain: design round 34 meter
 “…” (… of … read)	plain: methods draft, round 12 (say how much of a pattern was read)
 I named … as …: ….…	plain: methods draft, round 12 (say how much of a pattern was read)
+Draft and exports	plain: design round 35 (the methods section draft and the exports, one project sheet)
+Exports	plain: design round 35 (heading in the Draft and exports sheet)
 … Details	plain: a category card's student count and its folded details (Ane, 7 Dec: many categories readable at once)
 Code suggestions	plain: design round 36 (the step suggests answers for codes; themes do not exist yet there)
