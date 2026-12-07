@@ -5,8 +5,8 @@ import { WORKER_URL, flat } from '../../map/layoutClient.js';
 
 // job: { task, ... } as map/mapWorker.js reads it; vectors (optional) are
 // handed over end to end. watch: the page's NetworkWatch. Returns
-// { promise, stop() }.
-export function runJob({ vectors = null, ...job }, { watch = null, onProgress = () => {} } = {}) {
+// { promise, stop() }. onPartial gets each finished part of a sweep.
+export function runJob({ vectors = null, ...job }, { watch = null, onProgress = () => {}, onPartial = () => {} } = {}) {
   const worker = new Worker(new URL(WORKER_URL, document.baseURI), { type: 'module' });
   let stop;
   const promise = new Promise((resolve, reject) => {
@@ -15,6 +15,7 @@ export function runJob({ vectors = null, ...job }, { watch = null, onProgress = 
     worker.onmessage = ({ data }) => {
       if (data.type === 'network') watch?.addReport(data.counts);
       else if (data.type === 'progress') onProgress(data.done, data.total);
+      else if (data.type === 'partial') onPartial(data);
       else if (data.type === 'done') { finish(); resolve(data.result); }
       else if (data.type === 'failed') { finish(); reject(new Error(data.message)); }
     };

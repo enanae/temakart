@@ -1,7 +1,7 @@
 // Design round 30 part 1: clusters and topics as groups to read.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GROUP_KINDS, defaultSettings, keptRunOf, runToKeep, shownGroups, typicalOrder, randomPick, readLine, stableLine } from '../src/core/groupRuns.js';
+import { GROUP_KINDS, defaultSettings, keptRunOf, runToKeep, shownGroups, typicalOrder, randomPick, readLine, stableLine, SWEEP_KS, hasNumber, mostStable, sweepRow, sweepTrailLine } from '../src/core/groupRuns.js';
 
 const run = {
   kind: GROUP_KINDS.CLUSTER,
@@ -46,4 +46,31 @@ test('typical answers come first and random ones are other answers, the same eac
 test('lines say how many groups were read and how many held on a rerun', () => {
   assert.equal(readLine({ ...run, read: [0] }), '1 of 3 clusters read');
   assert.equal(stableLine(run, 'cluster'), '2 of 3 clusters stable on a rerun (adjusted Rand index 0.50).');
+});
+
+// Design round 32: stable on a rerun, by number of clusters.
+test('the most stable number is the largest share of stable groups, then the higher index, then fewer groups', () => {
+  const sweep = [
+    { k: 3, same: 2, n: 3, ari: 0.42 }, { k: 4, same: 0, n: 4, ari: 0.26 }, { k: 7, same: 6, n: 7, ari: 0.55 },
+    { k: 8, same: 3, n: 8, ari: 0.31 }, { k: 10, same: 6, n: 10, ari: 0.5 },
+  ];
+  assert.equal(mostStable(sweep), 7);
+  assert.equal(mostStable([{ k: 6, same: 3, n: 6, ari: 0.5 }, { k: 4, same: 2, n: 4, ari: 0.5 }, { k: 8, same: 4, n: 8, ari: 0.6 }]), 8);
+  assert.equal(mostStable([{ k: 6, same: 3, n: 6, ari: 0.5 }, { k: 4, same: 2, n: 4, ari: 0.5 }]), 4);
+  assert.equal(mostStable([]), null);
+  assert.equal(hasNumber('hdbscan'), false);
+  assert.equal(hasNumber('kmeans'), true);
+  assert.deepEqual(SWEEP_KS, [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+});
+
+test('the comparison is one audit-trail line and is kept with the run', () => {
+  const sweep = [{ k: 3, same: 2, n: 3, ari: 0.4 }, { k: 4, same: 1, n: 4, ari: 0.2 }];
+  assert.equal(sweepTrailLine(sweep, 3, 'cluster', true), 'Numbers of clusters 3 to 4 compared, clusters stable on a rerun: 3: 2 of 3, 4: 1 of 4. 3 kept (the most stable).');
+  assert.match(sweepTrailLine(sweep, 4, 'topic', false), /4 kept \(chosen\)\.$/);
+  const kept = runToKeep('cluster', { settings: { method: 'kmeans', k: 3, seed: 42 }, unit: 'answer', labels: [0, 1], check: { by: 'seed', ari: 1, matches: [1, 1], same: 2 }, sweep, picked: true });
+  const back = keptRunOf(JSON.parse(JSON.stringify(kept)));
+  assert.deepEqual(back.sweep, sweep);
+  assert.equal(back.picked, true);
+  assert.equal(keptRunOf({ ...kept, sweep: undefined, picked: undefined }).sweep, null);
+  assert.equal(sweepRow(5, { check: { same: 2, matches: [1, 1, 0, 0, 1], ari: 0.3 } }).n, 5);
 });

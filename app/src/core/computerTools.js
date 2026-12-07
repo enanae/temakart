@@ -109,6 +109,10 @@ export function stabilityWords({ groups, check }) {
   return `${how}, ${check.same} of ${groups.length} clusters stayed mostly the same (adjusted Rand index ${ari}).`;
 }
 
+export function noteSweep(history, line) {
+  history.add(line, COMPUTER);
+}
+
 export function noteClusterRun(history, run, outside) {
   const none = outside ? `, ${outside.toLocaleString('en-GB')} in no cluster` : '';
   history.add(`Clustering: ${settingsOfRun(run)}: ${run.groups.length} clusters${none}. ${stabilityWords(run)}`, COMPUTER);

@@ -59,3 +59,21 @@
 .ctNameRow{display:flex;flex-wrap:wrap;gap:8px}
 .ctNameRow .field{flex:1 1 14em;min-width:0}
 .ctPatternName{display:inline-block;padding:0 6px;border-radius:6px;background:color-mix(in srgb,var(--yellow) 45%,white);font-weight:700}
+/* Design round 32: stable on a rerun, by number of clusters. One bar per
+   number; the number shown is the pressed one. */
+.ctSweep{display:grid;gap:4px;max-width:34rem;margin-bottom:8px}
+.ctSweep h5{margin:0;font-size:var(--t-foot);color:var(--soft)}
+.ctBars{display:flex;gap:4px;align-items:stretch}
+.ctBar{flex:1 1 0;min-width:0;min-height:96px;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:2px;padding:2px 0 0;border:1px solid transparent;border-radius:6px;background:none;font:inherit;font-size:var(--t-foot);color:var(--soft);cursor:pointer}
+.ctBar .ctBarShare{order:1;text-align:center;font-variant-numeric:tabular-nums}
+.ctBar .ctBarFill{order:2;display:block;height:calc(var(--share,0) * 56px + 2px);margin:0 3px;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--dblue) 35%,white)}
+.ctBar .ctBarK{order:3;text-align:center;font-weight:600;color:var(--ink);border-top:1px solid var(--line);padding:2px 0}
+.ctBar .srOnly{order:4}
+.ctBar[aria-pressed="true"]{border-color:var(--ink);color:var(--ink)}
+.ctBar[aria-pressed="true"] .ctBarFill{background:var(--dblue)}
+.ctBar[aria-pressed="true"] .ctBarShare{font-weight:700}
+.ctBar:hover:not(:disabled) .ctBarFill{background:color-mix(in srgb,var(--dblue) 60%,white)}
+.ctBar:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ctBar:disabled,.ctBar.pending{cursor:default}
+.ctBar.pending .ctBarFill{background:none}
+@media (max-width:600px){.ctBars{gap:1px}.ctBar{font-size:11.5px}}
