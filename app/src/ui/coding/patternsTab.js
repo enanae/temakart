@@ -21,6 +21,7 @@ export function renderPatternsTab(body, ws) {
     model: settings.model,
     onChange: () => ws.save(),
     say: (text) => ws.say(text),
+    ...ws.modelChoice(), // design round 30: the model is chosen in place
   };
   const part = (id, html, wire) => {
     const draw = (focusKey = null) => {

@@ -43,7 +43,7 @@ export function computerHelpHtml({ here, isOn, explain = '' }) {
     ${stopLineHtml(here)}
     ${rows ? `<ul class="misleads">${rows}</ul>` : ''}
     ${explain}
-    <p><button class="btn small show" id="howModel" data-focus="howModel">Embedding model and settings</button></p>
+    <p><button class="btn small show" id="howModel" data-focus="howModel">Embedding model</button></p>
     ${sourcesHtml()}
   </section>`;
 }

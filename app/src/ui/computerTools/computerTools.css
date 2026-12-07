@@ -26,7 +26,6 @@
 .lowMemory{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 /* H8: clustering and maps */
 .ctStable{font-weight:600}
-.ctModelShort{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .ctRuns{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .ctRuns li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:var(--t-sub)}
 .cardOrigin{margin:0;border-left:2px dashed var(--pencil);padding-left:8px}
@@ -43,6 +42,8 @@
 .ctWord{display:inline-block;width:auto;min-height:36px;padding:2px 8px;margin:0 2px;font-weight:600;border:1px solid var(--ink);border-radius:8px;background:var(--paper);vertical-align:baseline}
 .ctSentence .ctWord{width:auto;max-width:100%}
 .ctSeedWord{width:7ch;text-align:center}
+.ctSentence .field.ctWord{width:auto;min-width:0}
+.ctSentence .field.ctSeedWord{width:8ch}
 .ctGroupsAndMap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 @media (min-width:1100px){.ctGroupsAndMap{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.ctMapBeside{position:sticky;top:16px}}
 .ctMapBeside .mapBox{height:320px;min-height:0}
@@ -50,3 +51,5 @@
 .ctEarlier summary{list-style:none;display:inline-block}
 .ctEarlier summary::-webkit-details-marker{display:none}
 .ctEarlier[open] .ctRuns{margin-top:8px}
+.ctModelInPlace{display:grid;gap:10px;margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.ctModelInPlace p{margin:0}

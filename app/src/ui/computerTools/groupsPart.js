@@ -19,6 +19,7 @@ import { typicalWordsOf } from '../../core/clusterWords.js';
 import { stopWordsOf } from '../../core/wordCounts.js';
 import { noteClusterRun, noteTopicRun, setSeed, setUnit, settingsOfRun, settingsOfTopicRun, COMPUTER_UNITS } from '../../core/computerTools.js';
 import { GROUP_KINDS, TYPICAL, RANDOM, defaultSettings, runToKeep, shownGroups, typicalOrder, randomPick, stableLine, readLine } from '../../core/groupRuns.js';
+import { modelPartHtml, wireModelPart } from './modelPart.js';
 import { memoBlockHtml, wireMemoBlocks, aboutOf } from '../memoBlock.js';
 import { itemsFor } from './items.js';
 import { runJob } from './workerJob.js';
@@ -61,7 +62,7 @@ function select(id, label, options, value) {
 }
 
 // The run's settings as one sentence, each setting a control in it.
-function sentenceHtml(project, visit, modelName) {
+function sentenceHtml(project, visit, modelName, modelOpen) {
   const { kind } = visit;
   const s = visit.settings[kind];
   const counts = Array.from({ length: MAX_K - 1 }, (_, n) => [n + 2, `${n + 2} ${NOUN[kind]}s`]);
@@ -71,7 +72,9 @@ function sentenceHtml(project, visit, modelName) {
     : `${s.method === 'gsdmm' ? 'at most ' : ''}${select('ctK', kind === GROUP_KINDS.CLUSTER ? 'Number of clusters' : 'Number of topics', counts, s.k)}`;
   const unit = select('ctUnit', 'Unit of analysis', [[COMPUTER_UNITS.ANSWER, 'whole answers'], [COMPUTER_UNITS.PARAGRAPH, 'paragraphs']], project.computerTools.unit);
   const seed = s.method === 'agglomerative' ? 'no random start' : `seed <input class="field small ctWord ctSeedWord" id="ctSeed" data-focus="ctSeed" inputmode="numeric" autocomplete="off" aria-label="Random seed" value="${esc(String(project.computerTools.seed))}">`;
-  const model = kind === GROUP_KINDS.CLUSTER ? `, embeddings of ${esc(modelName ?? 'the embedding model')}` : ', counting words';
+  const model = kind === GROUP_KINDS.CLUSTER
+    ? `, embeddings of <button class="btn small show ctWord" id="ctModelWord" data-focus="ctModelWord" aria-expanded="${modelOpen}" aria-controls="ctModelBox">${esc(modelName ?? 'the embedding model')}</button>`
+    : ', counting words';
   return `<p class="ctSentence">${method} with ${k} on ${unit}${model}, ${seed}.</p>`;
 }
 
@@ -140,7 +143,8 @@ export function groupsPartHtml(options) {
     <p data-help="Clusters and topic models">${esc(HELP.topic)}</p>
     <p data-help="Clusters and topic models">${esc(HELP.read)}</p>
     <p data-help="Clusters and topic models">${esc(HELP.map)}</p>
-    ${sentenceHtml(project, visit, project.computerTools.model?.id ?? null)}
+    ${sentenceHtml(project, visit, project.computerTools.model?.id ?? null, Boolean(visit.modelOpen))}
+    ${visit.modelOpen && kind === GROUP_KINDS.CLUSTER ? `<div id="ctModelBox">${modelPartHtml(options)}</div>` : ''}
     <div class="nav"><button class="btn go" id="ctRun" data-focus="ctRun"${ready && !visit.running ? '' : ' disabled'}>${run ? 'Rerun' : `Find ${noun}s`}</button>${ready ? status : '<span class="small">The clusters can be found once the similar answers are ready.</span>'}</div>
     <div id="ctResult"></div>`;
 }
@@ -156,6 +160,10 @@ export function wireGroupsPart(part, options) {
   const seed = $('#ctSeed', part);
   if (seed) seed.onchange = () => { if (setSeed(project.computerTools, project.history, seed.value)) onChange(); else seed.value = project.computerTools.seed; };
   $('#ctRun', part).onclick = () => run(options, visit);
+  const modelWord = $('#ctModelWord', part);
+  if (modelWord) modelWord.onclick = () => { visit.modelOpen = !visit.modelOpen; redraw('ctModelWord'); };
+  const modelBox = $('#ctModelBox', part);
+  if (modelBox) wireModelPart(modelBox, options);
   const shown = shownRun(project, visit);
   if (shown && (shown.kind === GROUP_KINDS.TOPIC || corpus?.vectors)) showRun(part, options, visit, shown);
 }

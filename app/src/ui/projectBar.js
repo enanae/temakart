@@ -79,7 +79,7 @@ export function wireProjectBar(container, { project, method, explain = null, onC
     methodBox.innerHTML = CLOSE + methodPanelHtml(project, adding, explain?.html() ?? '');
     wireMethodPanel(methodBox, {
       choose: method.choose,
-      computerTools: method.computerTools,
+      modelChoice: method.modelChoice,
       switchTool: (id, on) => method.switchTool(id, on, `switch-${id}`),
       addSteps: (methodId, kindId) => { adding = false; method.addSteps(methodId, kindId, 'addSteps'); },
     }, {

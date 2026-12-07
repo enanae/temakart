@@ -102,9 +102,12 @@ function studentsWith(ws, code) {
 
 // Pressing a code opens its small card under the codes, over the page, so
 // nothing moves (epic A1, option C). Taking a code off takes two presses.
+// Design round 30: a code applied from a computer suggestion keeps a
+// dashed edge (the computer's mark) until the person moves on from the answer.
 const chip = (ws, code) => {
   const open = ws.peekCode === code;
-  return `<button class="code${open ? ' chosen' : ''}" data-peek="${esc(code)}" data-focus="chip-${esc(code)}" aria-expanded="${open}" aria-controls="peekCard">${esc(code)}</button>`;
+  const suggested = ws.project.suggested.unseen(ws.answer(ws.current).id, code);
+  return `<button class="code${open ? ' chosen' : ''}${suggested ? ' fromSuggestion' : ''}" data-peek="${esc(code)}" data-focus="chip-${esc(code)}" aria-expanded="${open}" aria-controls="peekCard">${esc(code)}${suggested ? '<span class="srOnly">, applied from a suggestion</span>' : ''}</button>`;
 };
 
 // Design round 7, option C (round 6, T1 and T12): codes on the whole
