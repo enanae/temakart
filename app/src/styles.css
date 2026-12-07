@@ -1608,7 +1608,6 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
 /* Ane, 7 Dec 15:55 UTC: the main job never scrolls away. The page is the one
    scroll (the wheel works anywhere); the part you work in stays in sight. */
 @media (min-width:1024px){
-  .book .codeCard{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto} /* the code you edit stays beside the long list */
   .loose .newTheme{position:sticky;top:0;z-index:4;background:var(--paper);padding:8px 0} /* name a category while you pick codes further down */
   section[aria-labelledby="coreTitle"]{position:sticky;top:0;z-index:3;background:var(--paper)} /* the core stays in sight while you tick */
   .boardWrap{grid-template-columns:minmax(20em,1fr) minmax(0,2.2fr)}
@@ -1624,6 +1623,14 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
 /* Ane, 7 Dec 16:18 UTC: the sticky side panel scrolls inside itself, which
    clipped the focus ring of the Read list at its edges; room for the ring. */
 @media (min-width:901px){.read2.listMode .side{padding:4px;margin:-4px}}
+/* Long lists end at the bottom of the window and scroll inside (ui/bench.js fitLists). */
+.boundList{overflow-y:auto;overscroll-behavior:auto;border-bottom:1px solid var(--line)}
+.boardWrap > .cats.boundList{position:static}
+/* Pattern detection: settings fold away once there are clusters (Ane, 7 Dec: main job first). */
+.ctSettings > summary{display:inline-flex;align-items:center;width:max-content;list-style:none;cursor:pointer}
+.ctSettings > summary::-webkit-details-marker{display:none}
+.ctSettings[open] > summary{margin-bottom:12px}
+.ctSettings{margin-bottom:8px}
 
 /* Design round 34: the computer's work, one still meter beside the
    privacy line while the similar answers are found; it leaves when done. */

@@ -140,14 +140,14 @@ export const METHODS = Object.freeze([
     about: 'You compare each new answer with earlier ones and write memos, until your categories explain a process.',
     help: HELPS.WHILE, unit: UNITS.SENTENCE, called: 'categories', profile: 'gt',
     kinds: [
-      { id: 'constructivist', name: 'Constructivist (Charmaz)', does: 'Line-by-line codes, then focused codes, memos throughout', cite: 'Constructivist, Charmaz 2014', note: 'Initial coding (often line by line), then focused coding, then theoretical coding, with memos throughout (Charmaz 2014).',
+      { id: 'constructivist', name: 'Constructivist (Charmaz)', does: 'Initial codes, then focused codes, memos throughout', cite: 'Constructivist, Charmaz 2014', note: 'Initial coding (often line by line), then focused coding, then theoretical coding, with memos throughout (Charmaz 2014).',
         steps: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']],
         stepsBefore11: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Constant comparison', 'similar'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'straussian', name: 'Straussian', does: 'Relate categories to each other, then around a core category', cite: 'Straussian, Strauss and Corbin 1990', note: 'Open coding, axial coding (relating categories), then selective coding around a core category (Strauss and Corbin 1990).',
         steps: [['Open coding', 'readCode'], ['Axial coding', 'relate'], ['Categories', 'categories'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'classic', name: 'Classic (Glaser)', does: 'Let the theory emerge: selective, then theoretical coding', cite: 'Classic, Glaser 1978', note: 'Open coding, then selective and theoretical coding; the theory should emerge, not be forced (Glaser 1978).',
         steps: [['Open coding', 'readCode'], ['Selective coding', 'selectiveCoding'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
-      { id: 'computational', name: 'Computational (Nelson)', does: 'The computer finds patterns; you check them by reading', cite: 'Computational, Nelson 2020', profile: 'gtComputational', note: 'The computer finds patterns with clustering or topic models; you refine them by close reading, then check them across all the answers (Nelson 2020).',
+      { id: 'computational', name: 'Computational (Nelson)', does: 'The computer finds patterns; you check them by reading', cite: 'Computational, Nelson 2020', profile: 'gtComputational', note: 'The computer finds patterns with clustering or topic models; you refine them by close reading, then confirm them against the answers (Nelson 2020).',
         // Design round 29: Nelson's confirmation tests the refined codes
         // across all the answers, so Pattern confirmation opens Negative
         // cases (answers a code may have missed or may not fit); it opened
@@ -162,8 +162,8 @@ export const METHODS = Object.freeze([
     kinds: [
       { id: 'marton', name: 'Marton', does: 'Categories of description and the outcome space that relates them', cite: 'Marton 1981', note: 'Categories of description and the outcome space that relates them (Marton 1981).',
         steps: [['Your preconceptions', 'preconceptions'], ['Familiarisation', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Categories of description', 'categories'], ['Outcome space', 'outcomeSpace'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] },
-      { id: 'akerlind', name: 'Åkerlind', does: 'The same, with explicit steps to test the categories', cite: 'Åkerlind 2005', note: 'Same aim, with explicit steps for the whole transcript and for testing the categories against each other (Åkerlind 2005).',
-        steps: [['Your preconceptions', 'preconceptions'], ['Whole transcripts first', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Draft categories', 'categories'], ['Test against every answer', 'negativeCases'], ['Outcome space', 'outcomeSpace'], ['Compare groups', 'compare'], ['Report', 'report']] },
+      { id: 'akerlind', name: 'Åkerlind', does: 'The same, with explicit steps to test the categories', cite: 'Åkerlind 2005', note: 'Same aim, with explicit steps for reading each student whole and for testing the categories against the answers (Åkerlind 2005).',
+        steps: [['Your preconceptions', 'preconceptions'], ['Each student’s answers whole', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Draft categories', 'categories'], ['Test categories against the answers', 'negativeCases'], ['Outcome space', 'outcomeSpace'], ['Compare groups', 'compare'], ['Report', 'report']] },
     ],
   },
   {

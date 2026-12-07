@@ -452,7 +452,7 @@ Leave them out	baseline 2026-12-06
 Let the theory emerge: selective, then theoretical coding	field: Glaser 1978 (emergence, selective coding, theoretical coding)
 Lets you look at answers to other questions	baseline 2026-12-06
 Light model	baseline 2026-12-06
-Line-by-line codes, then focused codes, memos throughout	field: Charmaz 2014 (line-by-line coding, focused coding, memo-writing)
+Initial codes, then focused codes, memos throughout	field: Charmaz 2014 (initial coding, focused coding, memo-writing; design round 36)
 List	baseline 2026-12-06
 Load another file	baseline 2026-12-06
 Local language models (chatbots)	baseline 2026-12-06
@@ -779,7 +779,7 @@ Take out	baseline 2026-12-06
 Take out of the report	baseline 2026-12-06
 Take … off this memo	baseline 2026-12-06
 Take … out of the search	baseline 2026-12-06
-Test against every answer	baseline 2026-12-06
+Test categories against the answers	field: Åkerlind 2005 (testing categories against the data; design round 36)
 Text	baseline 2026-12-06
 Text in quotation marks	baseline 2026-12-06
 The answer you coded differently is	baseline 2026-12-06
@@ -885,7 +885,7 @@ Which parts or features are in focus, and which are left in the background	basel
 While I read	baseline 2026-12-06
 Whole answer	baseline 2026-12-06
 Whole sentence	baseline 2026-12-06
-Whole transcripts first	baseline 2026-12-06
+Each student’s answers whole	field: Åkerlind 2005 (reading each transcript whole, worded for interviews and survey answers; design round 36)
 Why (optional, goes in the audit trail)	baseline 2026-12-06
 Why (optional, kept in the audit trail)	baseline 2026-12-06
 Why do you judge “…” saturated?	baseline 2026-12-06
@@ -1059,6 +1059,7 @@ Several topics per answer, for long texts (LDA)	field: LDA, documents as mixture
 Several topics per answer, from word weights (NMF)	field: NMF topic models on TF-IDF weights (Lee and Seung 1999); guide rule 3 (design round 32)
 Comparing … to …s: … of … done…	plain: progress of the comparison of numbers of clusters (design round 32)
 …s: …/… stable	plain: screen reader words of a bar, number of clusters and how many are stable on a rerun (design round 32)
+Settings and rerun	plain: folded settings of clustering once clusters are found; the clusters come first (Ane, 7 Dec: main job first)
 Similar answers: …	plain: design round 34 meter (same words as "similar answers" everywhere)
 Similar answers ready	plain: design round 34 meter
 “…” (… of … read)	plain: methods draft, round 12 (say how much of a pattern was read)

@@ -76,3 +76,49 @@ export function keepInView(element, block = 'center') {
   const box = element.getBoundingClientRect();
   if (box.top < frame.top || box.bottom > frame.bottom) element.scrollIntoView({ block: box.height > frame.height ? 'start' : block });
 }
+
+// Ane, 7 Dec 16:25 UTC: long lists ran far below the window ("a lot of
+// overflow"), pushing what you work with out of sight. On a laptop a long
+// list gets a height that ends at the bottom of the window, with room for
+// what follows it in its column (a "Next cluster" button), and scrolls
+// inside. The page still scrolls as one, and a list hands the wheel back to
+// the page at its ends, so no part of the screen is dead to the wheel (the
+// trap of PR 219).
+export const LONG_LISTS = '.ctAnswers, .famCluster:not(.ctGroup) .famAnswers, .famInterview, .loose .codes, .boardWrap > .cats, .bookList, .book .codeCard, .focusList, .recodeButtons, .relateList, .chartRows';
+const LAPTOP = '(min-width: 1024px) and (min-height: 560px)';
+const kept = new Map(); // where each list was scrolled to, so a redraw keeps the place
+const seen = new WeakSet();
+// The same list drawn again (same step, same first row) keeps its place; another group of answers starts at its top.
+const keyOf = (list) => `${location.hash}|${LONG_LISTS.split(', ').find((s) => list.matches(s))}|${(list.firstElementChild?.textContent ?? '').slice(0, 60)}`;
+export function fitLists(container) {
+  const on = matchMedia(LAPTOP).matches;
+  for (const list of container.querySelectorAll(LONG_LISTS)) {
+    if (!on || !list.getClientRects().length) { list.style.maxHeight = ''; list.classList.remove('boundList'); continue; }
+    let below = 0;
+    for (let next = list.nextElementSibling; next; next = next.nextElementSibling) below += next.getBoundingClientRect().height;
+    const top = list.getBoundingClientRect().top + window.scrollY;
+    const room = Math.max(160, Math.floor(window.innerHeight - top - Math.min(below, 200) - 24));
+    const long = list.scrollHeight > room + 8; // the content's height, bounded or not
+    list.style.maxHeight = long ? `${room}px` : '';
+    list.classList.toggle('boundList', long);
+    if (!seen.has(list)) {
+      seen.add(list);
+      const key = keyOf(list);
+      if (long && kept.has(key)) list.scrollTop = kept.get(key);
+      list.addEventListener('scroll', () => kept.set(key, list.scrollTop), { passive: true });
+    }
+  }
+}
+// Fits again after any redraw (a step drawing only its own part, too) and
+// when the window changes.
+let listWatch = null;
+export function watchLists(container) {
+  if (listWatch) { window.removeEventListener('resize', listWatch.fit); listWatch.observer.disconnect(); }
+  let queued = false;
+  const fit = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; fitLists(container); }); };
+  const observer = new MutationObserver(fit);
+  observer.observe(container, { childList: true, subtree: true });
+  window.addEventListener('resize', fit);
+  listWatch = { fit, observer };
+  fit();
+}
