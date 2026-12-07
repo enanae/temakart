@@ -346,6 +346,9 @@ export class CodingWorkspace {
   go(i, { remember = true, way = WAYS.OTHER } = {}) {
     this.project.readingWays.note(this.answers[i].id, way);
     if (remember && i !== this.current) this.trail.push(this.current);
+    // Design round 30: leaving an answer keeps the codes applied to it from
+    // suggestions; their chips are drawn as the person's own from now on.
+    if (i !== this.current && this.answers[this.current]) this.project.suggested.see(this.answers[this.current].id);
     this.current = i;
     this.openedHere = null; // similar answers seal again for the next answer
     this.peekCode = null;
@@ -440,11 +443,23 @@ export class CodingWorkspace {
   // says so, and focus stays on the button.
   applyCode(j, code, focus, foundAs = 'a similar answer') {
     if (!code) return;
-    const added = this.project.codeAnswer(this.answers[j].id, code);
+    const added = this.project.codeAnswer(this.answers[j].id, code, Date.now(), { suggested: true });
     if (added === null) return;
     this.project.history.add(`Applied “${added}” to ${foundAs} (${this.studentName(j).toLowerCase()})`);
     this.focusNext(focus);
     this.changed();
+  }
+
+  // Design round 30: takes a code off every answer it was applied to from
+  // a suggestion, in one step that the audit trail records.
+  removeSuggested(code) {
+    const ids = this.project.suggested.answersFrom(code, this.project.codes.answersWith(code));
+    for (const id of ids) this.project.uncodeAnswer(id, code);
+    this.project.history.add(`Removed “${code}” from the ${ids.length === 1 ? 'answer' : `${ids.length} answers`} it was applied to from suggestions`);
+    this.bookPanel = null;
+    this.focusNext('panel-answers');
+    this.changed();
+    this.say(`Removed “${code}” from ${ids.length === 1 ? '1 answer' : `${ids.length} answers`}.`);
   }
 
   removeCode(code) {
@@ -1171,7 +1186,7 @@ export class CodingWorkspace {
     const answers = first.same.map((i) => this.answers[i]);
     const who = this.whoOf(first.same);
     for (const answer of answers) {
-      if (belongs) this.project.codeAnswer(answer.id, code);
+      if (belongs) this.project.codeAnswer(answer.id, code, Date.now(), { suggested: true });
       else this.project.challengeOf(code).notThis.push(answer.id);
     }
     if (belongs) this.project.history.add(`Negative cases, “${code}”: added the code to ${who}`, { note: why });

@@ -135,10 +135,24 @@ function exampleBox(ws, code) {
 // The code's answers, each with one button: open it, or use it as the
 // example.
 function answerList(ws, code, mode) {
-  const lines = ws.project.codes.answersWith(code).map((id) => answerLine(ws, id, code)).filter(Boolean);
+  const all = ws.project.codes.answersWith(code);
+  const ids = mode === 'suggested' ? ws.project.suggested.answersFrom(code, all) : all;
+  const lines = ids.map((id) => answerLine(ws, id, code)).filter(Boolean);
   const action = mode === 'example' ? 'Use as the example' : `Open in ${coding(ws)}`;
   return `<div class="bookAnswers">${lines.map(({ i, html, who }, k) => `<div class="bookAnswer"><p><span class="t">${html}</span> <small>${esc(who)}</small></p>
       <button class="btn small ${mode === 'example' ? 'make' : 'go'}" data-${mode === 'example' ? 'example' : 'go'}="${i}" data-focus="${mode}-${k}">${action}</button></div>`).join('')}</div>`;
+}
+
+// Design round 30: how many answers got the code from a computer
+// suggestion, with a way to see them and to take them all back.
+function suggestedLine(ws, code) {
+  const all = ws.project.codes.answersWith(code);
+  const from = ws.project.suggested.answersFrom(code, all).length;
+  if (!from) return '';
+  const open = ws.bookPanel === 'suggested';
+  return `<div class="changeLine"><p class="small" tabindex="-1" data-focus="suggestedLine">${plural(all.length, 'answer')}: ${all.length - from} coded by you, ${from} applied from suggestions</p>
+    <div class="nav"><button class="btn small show${open ? ' on' : ''}" data-panel="suggested" data-focus="panel-suggested" aria-expanded="${open}">Show the ${from}</button><button class="btn small away" id="removeSuggested" data-focus="removeSuggested">Remove the ${from}</button></div></div>
+    ${open ? answerList(ws, code, 'suggested') : ''}`;
 }
 
 // A2: when the definition or rule last changed, and which answers were
@@ -284,6 +298,7 @@ function card(ws, code) {
     ${ws.keepsCodebook() || rule ? `<label class="cardField"><span>Coding rule</span>
       <textarea class="field" data-card="rule" data-focus="card-rule" rows="2" placeholder="For borderline answers: when does it count, and when not?">${esc(rule)}</textarea></label>` : ''}
     ${changeLine(ws, code)}
+    ${suggestedLine(ws, code)}
     ${['recheck', 'versions'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
     <div class="cardActs nav">${['merge', 'split', 'answers', 'close'].map((p) => panelButton(ws, p, code)).join('')}</div>
     ${['merge', 'split', 'answers', 'close'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
@@ -380,13 +395,14 @@ function wire(body, ws, code) {
   for (const row of $$('[data-book]', body)) row.onclick = () => ws.chooseBookCode(row.dataset.book);
   for (const button of $$('[data-panel]', body)) {
     const panel = button.dataset.panel;
-    const firstFocus = { answers: 'answers-0', example: 'example-0', merge: 'mergeInto', split: 'split-0', recheck: 'recheck-0', versions: 'panel-versions', close: 'closeLede' }[panel];
+    const firstFocus = { answers: 'answers-0', example: 'example-0', merge: 'mergeInto', split: 'split-0', recheck: 'recheck-0', versions: 'panel-versions', close: 'closeLede', suggested: 'suggested-0' }[panel];
     button.onclick = () => {
       if (panel === 'close' && ws.bookPanel !== 'close') ws.findCloseToCode(code);
       ws.showBookPanel(panel, firstFocus);
     };
   }
   wireClose(body, ws, code);
+  $('#removeSuggested', body)?.addEventListener('click', () => ws.removeSuggested(code));
 
   const name = $('#cardCodeField', body);
   name.onchange = () => {

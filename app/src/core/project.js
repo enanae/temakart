@@ -7,6 +7,7 @@ import { CategoryBook } from './categories.js';
 import { CodeCards, CARD_FIELD_NAMES } from './codeCards.js';
 import { sameName } from './names.js';
 import { CodingTimes } from './codingTimes.js';
+import { SuggestedCodings } from './suggestedCodings.js';
 import { ReadingWays } from './readingWays.js';
 import { MemoBook } from './memos.js';
 import { TheoryBook } from './theories.js';
@@ -52,7 +53,7 @@ function noteCodes(entries, answerIds, codes) {
 export const ROUTES_VERSION = 11;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, themesCarried = false, visitedSteps = [] } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, themesCarried = false, visitedSteps = [] } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -90,6 +91,7 @@ export class Project {
     this.categories = CategoryBook.fromJSON(categories);
     this.codeCards = CodeCards.fromJSON(codeCards);
     this.codingTimes = CodingTimes.fromJSON(codingTimes);
+    this.suggested = SuggestedCodings.fromJSON(suggested); // design round 30: codings applied from a suggestion
     this.memos = MemoBook.fromJSON(memos);
     // Challenge decisions per code: { code: { notThis: [answerId], kept: [answerId] } }
     this.challenges = Object.fromEntries(Object.entries(challenges).map(([code, d]) => [code, { notThis: [...(d.notThis ?? [])], kept: [...(d.kept ?? [])] }]));
@@ -698,23 +700,26 @@ export class Project {
     return memo;
   }
 
-  // Gives an answer a code and remembers when. Returns the code as stored,
-  // or null when the answer already had it.
-  codeAnswer(answerId, name, at = Date.now()) {
+  // Gives an answer a code and remembers when, and whether it was applied
+  // from a computer suggestion. Returns the code as stored, or null when
+  // the answer already had it.
+  codeAnswer(answerId, name, at = Date.now(), { suggested = false } = {}) {
     const code = this.codes.add(answerId, this.findCode(name) ?? name);
     if (code !== null) this.codingTimes.mark(answerId, code, at);
+    if (code !== null && suggested) this.suggested.mark(answerId, code, at);
     return code;
   }
 
   uncodeAnswer(answerId, code) {
     this.codes.remove(answerId, code);
     this.codingTimes.forget(answerId, code);
+    this.suggested.forget(answerId, code);
   }
 
   // Takes a code off the whole answer, leaving it on any part.
   uncodeWhole(answerId, code) {
     this.codes.removeWhole(answerId, code);
-    if (!this.codes.hasCode(answerId, code)) this.codingTimes.forget(answerId, code);
+    if (!this.codes.hasCode(answerId, code)) { this.codingTimes.forget(answerId, code); this.suggested.forget(answerId, code); }
   }
 
   // Codes part of an answer (design round 6): characters from..to of its
@@ -730,7 +735,7 @@ export class Project {
 
   uncodeSegment(segmentId, code) {
     const segment = this.codes.removeFromSegment(segmentId, code);
-    if (segment && !this.codes.hasCode(segment.answerId, code)) this.codingTimes.forget(segment.answerId, code);
+    if (segment && !this.codes.hasCode(segment.answerId, code)) { this.codingTimes.forget(segment.answerId, code); this.suggested.forget(segment.answerId, code); }
     return segment;
   }
 
@@ -762,6 +767,7 @@ export class Project {
     const renamed = this.codes.rename(old, name);
     if (renamed === old) return renamed;
     this.codingTimes.move(old, renamed, ids);
+    this.suggested.move(old, renamed, ids);
     this.codeCards.rename(old, renamed);
     this.memos.moveCode(old, renamed);
     this.focused.moveCode(old, renamed);
@@ -780,6 +786,8 @@ export class Project {
     const source = this.findCode(from) ?? from;
     const target = this.findCode(into);
     if (!target) throw new Error(`There is no code called “${into.trim()}”.`);
+    const hadTarget = new Set(this.codes.answersWith(target).filter((id) => !this.suggested.has(id, target)));
+    this.suggested.move(source, target, this.codes.answersWith(source), (id) => hadTarget.has(id));
     this.codingTimes.move(source, target, this.codes.answersWith(source));
     const answers = this.codes.merge(source, target);
     const lost = this.codeCards.merge(source, target);
@@ -804,7 +812,7 @@ export class Project {
     const moved = this.codes.move(source, name, answerIds);
     const to = this.findCode(name);
     const now = Date.now();
-    for (const id of moved) { this.codingTimes.forget(id, source); this.codingTimes.mark(id, to, now); }
+    for (const id of moved) { this.codingTimes.forget(id, source); this.codingTimes.mark(id, to, now); this.suggested.forget(id, source); }
     this.codeCards.forgetExample(source, moved);
     this.splitBroughtIn(source, moved);
     const count = `${moved.length} ${moved.length === 1 ? 'answer' : 'answers'}`;
@@ -888,6 +896,7 @@ export class Project {
       codesLeftOut: this.codesLeftOut,
       codeCards: this.codeCards.toJSON(),
       codingTimes: this.codingTimes.toJSON(),
+      suggested: this.suggested.toJSON(),
       memos: this.memos.toJSON(),
       similarOpen: this.similarOpen,
       readAnswers: [...this.readAnswers],

@@ -1051,3 +1051,5 @@ Most typical of “…”	field: most typical (prototypical) answer of a code, a
 Outlier	field: outlier (one of the Outliers)
 Closest other answer	plain: the most similar answer from another student
 Suggestion hidden until you decide	field: decide before you see the computer's reason (Buçinca et al. 2021); design round 30
+Show the …	plain: show the answers counted just before (design round 30)
+Remove the …	software: Remove, as on every other code button here; undo all suggested codings (Schroeder et al. 2025)
