@@ -205,7 +205,7 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'themes', profile: 'hyb',
     kinds: [
       { id: 'fereday', name: 'Fereday and Muir-Cochrane', cite: 'Fereday and Muir-Cochrane 2006', note: 'A template of codes from theory, combined with data-driven codes (Fereday and Muir-Cochrane 2006).',
-        steps: [['Codebook from theory', 'codeCards'], ['Summarising the data', 'familiarisation'], ['Code, adding data-driven codes', 'readCode'], ['Connect codes', 'relate'], ['Themes', 'categories'], ['Check against the data', 'negativeCases'], ['Report', 'report']] },
+        steps: [['Codebook from theory', 'codeCards'], ['Summarising the data', 'familiarisation'], ['Test the codebook, then code', 'readCode'], ['Connect codes', 'relate'], ['Themes', 'categories'], ['Check against the data', 'negativeCases'], ['Report', 'report']] },
     ],
   },
   {

@@ -61,3 +61,10 @@ test('Straussian: categories before axial coding, then selective coding; a proje
     assert.equal(saved12.step, 2, 'work saved with routes version 12 is not moved');
   }
 });
+
+test('Fereday tests the codebook before coding all answers; Mayring inductive forms categories while coding', () => {
+  assert.match(purposeOf('hyb', 'fereday', 'Test the codebook, then code'), /^Apply the codebook to a few answers first/);
+  const categories = purposeOf('qca', 'mayringInductive', 'Categories');
+  assert.match(categories, /^Optional: .*main categories/);
+  assert.doesNotMatch(categories, /Put codes that share a meaning together/);
+});
