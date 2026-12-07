@@ -204,7 +204,7 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .kind{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;min-height:40px;padding:8px 12px;border:1px solid var(--pencil);border-radius:8px;background:var(--paper);color:var(--ink);font:400 var(--t-sub)/1.3 "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
 .kind::before{content:"";grid-row:span 2;width:14px;height:14px;margin-top:2px;border:2px solid var(--soft);border-radius:50%;box-sizing:border-box}
 .kind b{font-weight:600}
-.kind .small{grid-column:2}
+.kind .small,.kind .stopDots{grid-column:2}
 .kind.on{border:2px solid var(--ink);padding:7px 11px;background:color-mix(in srgb,var(--green) 22%,white)} /* chosen = green, as a chosen method (laptop review 2) */
 .kind.on::before{border-color:var(--ink);background:radial-gradient(var(--ink) 40%,transparent 46%)}
 .mthAsk{margin:0;font-size:var(--t-sub);font-weight:600;color:var(--soft)}
@@ -1144,9 +1144,10 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
    of the project overview, the only place this is explained */
 .howReads>summary{cursor:pointer;display:grid;gap:4px;list-style:none}
 .howReads>summary::-webkit-details-marker{display:none}
-.howReads>summary h3{display:flex;align-items:center;gap:8px}
+.howReads>summary h3,.howReads>summary h4{display:flex;align-items:center;gap:8px;margin:0}
+.howReads>summary h4::before,display:flex;align-items:center;gap:8px}
 .howReads>summary h3::before{content:"";width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);transition:transform .15s}
-.howReads[open]>summary h3::before{transform:rotate(45deg)}
+.howReads[open]>summary h4::before,.howReads[open]>summary h3::before{transform:rotate(45deg)}
 .howReads>summary:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
 .readSteps{display:grid;gap:18px;margin-top:6px}
 .readStep{display:grid;gap:6px}
@@ -1162,7 +1163,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .readNear li .small{grid-column:2}
 .readMeter{display:block;height:10px;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:var(--paper)}
 .readMeter i{display:block;height:100%;background:var(--ink)}
-.readMeter.loose i{background:var(--pencil)}
+.readMeter.readLoose i{background:var(--pencil)}
 .readMisses{border-collapse:collapse;width:100%;font-size:var(--t-sub)}
 .readMisses th,.readMisses td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .readMisses th{color:var(--soft);font-weight:600}
@@ -1375,3 +1376,28 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
 .mthStepsLine h3{margin:0}
 @media (pointer:coarse){button.lineChip,button.stopName{min-height:44px}}
 .projectHistory .lineChips{display:flex;max-height:none;overflow:visible}
+
+/* Design round 29: computer help in one home (ui/computerHelpView.js). The
+   three stops in time order, the method's own stop filled; on the method
+   page the same stops as three small dots on each choice. */
+.compHelp{display:grid;gap:8px;margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.compHelp>h3,.compHelp>p{margin:0}
+.stopLine{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 0;padding:0;position:relative;font-size:var(--t-sub)}
+.stopLine::before{content:"";position:absolute;left:8px;right:8px;top:8px;height:3px;border-radius:2px;background:var(--dblue)}
+.stopLine li{position:relative;padding-top:24px;text-align:center}
+.stopLine li:first-child{text-align:left}.stopLine li:last-child{text-align:right}
+.stopLine li::before{content:"";position:absolute;top:0;left:calc(50% - 9px);width:18px;height:18px;border-radius:50%;border:2px solid var(--dblue);background:var(--paper);box-sizing:border-box}
+.stopLine li:first-child::before{left:0}.stopLine li:last-child::before{left:auto;right:0}
+.stopLine li.on::before{background:var(--dblue);outline:3px solid var(--yellow)}
+.misleads{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.misleads li{display:grid;gap:0}
+.misleads .small{color:var(--soft)}
+.stopDots{display:inline-flex;align-items:center;gap:0;margin-top:4px;position:relative;justify-self:start;width:max-content}
+.stopDots::before{content:"";position:absolute;left:4px;right:4px;top:50%;height:2px;margin-top:-1px;background:var(--line)}
+.stopDots i{position:relative;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--pencil);background:var(--paper);margin-right:14px;box-sizing:border-box}
+.stopDots i:last-child{margin-right:0}
+.stopDots i.on{background:var(--dblue);border-color:var(--dblue)}
+.stopKey{display:grid;gap:2px;margin:0 0 8px;color:var(--soft)}
+.stopKey .stopLine{max-width:360px;font-size:var(--t-foot)}
+.compHelp ul{max-height:none;overflow:visible}
+.compHelp #howReads{scroll-margin-top:64px}

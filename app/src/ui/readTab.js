@@ -398,5 +398,5 @@ function wireReadTab(body, ws) {
 function wireSimilarSide(body, ws) {
   $('#otherQuestions', body).onchange = (e) => ws.setting('otherQuestionsOnly', e.target.checked);
   $('#showSpace', body).onchange = (e) => ws.setting('showSpace', e.target.checked);
-  $('#whyThese', body).onclick = () => { openHowItReadsNext(); ws.method.overview?.(); };
+  $('#whyThese', body).onclick = () => { openHowItReadsNext(); ws.projectBar?.open('method', 'howModel'); };
 }

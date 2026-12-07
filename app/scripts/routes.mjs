@@ -197,17 +197,20 @@ async function codeSome(page, device, run, waitForMeaning) {
   if (await onScreen(page, 'Why these?').count()) {
     await press(page, run, 'Why these?');
     await sleep(500);
-    // PR 149: the explanation is a section of the Project overview.
+    // Design round 29: the explanation is a section of the Method panel's
+    // Computational tools.
     const how = await page.evaluate(() => {
-      const section = document.querySelector('.atHome #howReads');
+      const section = document.querySelector('#projectMethod:not([hidden]) #howReads');
       const top = section?.getBoundingClientRect().top;
       return { open: Boolean(section?.open), inView: top !== undefined && top > -2 && top < innerHeight, top: Math.round(top), y: Math.round(scrollY) };
     });
     if (how.open && how.inView) seen.add('Why these? opens the explanation');
     else run.problems.push(`Why these? ${how.open ? `opened the explanation out of view (${how.top} px down, page scrolled ${how.y} px)` : 'did not open the explanation'}`);
-    // Close it again, as a reader would, so the overview is later counted
-    // as it opens, not with the explanation the check opened.
-    if (how.open) await page.getByText('How the computer reads your answers', { exact: true }).click();
+    // Close it and the panel again, as a reader would, so later screens are
+    // counted as they open, not with the explanation the check opened.
+    if (how.open) await page.getByText('How similar answers are found', { exact: true }).click();
+    await page.keyboard.press('Escape');
+    await sleep(300);
   }
   const chip = page.getByRole('group', { name: 'Codes for this answer' }).getByRole('button').filter({ visible: true }).first();
   if (await chip.count()) {

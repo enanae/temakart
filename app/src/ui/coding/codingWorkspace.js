@@ -7,6 +7,7 @@
 //
 // Every change re-draws the tab, so the workspace puts focus back on the
 // control that had it and tells screen readers what happened.
+import { howItReadsHtml, wireHowItReads } from './howItReads.js';
 import { $ } from '../dom.js';
 import { plural } from '../plural.js';
 import { HELP } from '../../core/project.js';
@@ -191,6 +192,7 @@ export class CodingWorkspace {
     this.projectBar = wireProjectBar(this.container, {
       project: this.project,
       method: this.method,
+      explain: { html: () => howItReadsHtml(this), wire: (box) => wireHowItReads(box, this) },
       memoTarget: (about) => this.memoTarget(about),
       onChange: () => this.changed(),
       openMemos: () => this.showTab('memos', 'memoText'),

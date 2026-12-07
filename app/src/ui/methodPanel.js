@@ -6,7 +6,9 @@
 // that reason. Taking a tool out never deletes what was made with it.
 import { $, esc } from './dom.js';
 import { METHODS } from '../core/methods.js';
-import { toolSwitches, routeOf } from '../core/route.js';
+import { toolSwitches, routeOf, toolOn, corpusToolOn } from '../core/route.js';
+import { stopFrom } from '../core/computerHelp.js';
+import { computerHelpHtml } from './computerHelpView.js';
 import { lineOf, routeLineHtml, trayHtml, wireRouteLine } from './routeLine.js';
 import { methodLabel } from './methodScreen.js';
 import { titleWithHelpHtml, fillHelp } from './help.js';
@@ -32,7 +34,17 @@ function aboutHtml(switches) {
     <p>Press a tool to move it into or out of your steps. Taking one out never deletes what you made with it. Every change is in the audit trail.</p></div>`;
 }
 
-export function methodPanelHtml(project, adding) {
+// Design round 29: what the computer does in this project's method, and
+// where each tool in use can mislead (ui/computerHelpView.js). Word
+// frequencies and keywords count as in use when Compare groups shows them.
+function computerBlock(project, explain) {
+  const isOn = (id) => (['wordCounts', 'keywords'].includes(id) ? corpusToolOn(project, id) : toolOn(project, id));
+  return computerHelpHtml({ here: stopFrom({ help: project.help, isOn }), isOn, explain });
+}
+
+// explain: the folded explanation of how similar answers are found, when
+// the workspace can draw it (it needs the answers and their embeddings).
+export function methodPanelHtml(project, adding, explain = '') {
   if (!project.method) {
     return `<h2>Method</h2><p class="small">No method chosen yet. Your work keeps the tools it had.</p>
       <div class="nav"><button class="btn small go" id="changeMethod" data-focus="changeMethod">Choose a method</button></div>`;
@@ -48,13 +60,14 @@ export function methodPanelHtml(project, adding) {
     ${adding ? addHtml() : ''}
     ${routeLineHtml(line)}
     ${trayHtml(line.tray)}
+    ${computerBlock(project, explain)}
     ${aboutHtml(switches)}`;
 }
 
 // actions: { choose(), switchTool(id, on), addSteps(methodId, kindId),
 // }.
 // Both changes draw the workspace again, with this panel open.
-export function wireMethodPanel(box, actions, { toggleAdding }) {
+export function wireMethodPanel(box, actions, { toggleAdding, wireExplain = () => {} }) {
   fillHelp($('#methodHelp', box), $('#methodHelpBtn', box), box);
   $('#changeMethod', box).onclick = actions.choose;
   const add = $('#addSteps', box);
@@ -67,4 +80,8 @@ export function wireMethodPanel(box, actions, { toggleAdding }) {
     };
   }
   wireRouteLine(box, (id, on) => actions.switchTool(id, on, `switch-${id}`));
+  // Design round 23: the model is chosen where it is explained (one home).
+  const model = $('#howModel', box);
+  if (model) model.onclick = () => actions.computerTools?.();
+  wireExplain(box);
 }
