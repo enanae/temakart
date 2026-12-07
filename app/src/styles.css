@@ -1494,6 +1494,26 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
 .privacy #howMeasured::before{display:none}
 .privacy .how:not([hidden]){position:absolute;right:0;top:calc(100% + 8px);z-index:45;width:min(440px,calc(100vw - 32px));box-sizing:border-box;margin:0;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 8px 24px rgba(0,0,0,.14);color:var(--ink);text-align:left}
 
+/* Design round 29, part 3 (round 11, problem 6): Help, Memos, Method and
+   Audit trail open in one side sheet at the right edge, one at a time
+   (ui/sheets.js). Under 1440 px it lies over the work; from 1440 px the
+   page moves left so the sheet sits beside the work and can stay open. */
+:root{--sheetW:440px}
+.helpPanel .sheetTitle{display:none}
+.sheetMemos{margin-top:12px}
+@media (min-width:861px){
+  .panelStack > .projectHistory:not([hidden]),
+  .helpPanel:not([hidden]){position:fixed;top:0;right:0;bottom:0;z-index:40;width:min(var(--sheetW),100vw);max-width:none;box-sizing:border-box;margin:0;border-width:0 0 0 1px;border-radius:0;overflow:auto;overscroll-behavior:contain;align-content:start;padding:16px 20px 32px;box-shadow:-8px 0 24px rgba(0,0,0,.08)}
+  .helpPanel:not([hidden]){display:grid;gap:8px;background:var(--paper);border-color:var(--line);font-size:var(--t-body)}
+  .helpPanel .sheetTitle{display:block;margin:0;font-size:var(--t-title2)}
+  .sheetMemos .memoStep{max-width:none}
+}
+@media (max-width:860px){.helpPanel .sheetClose{display:none}} /* in the page, Help closes from its own button */
+@media (min-width:1440px){
+  body.sheetOpen .page{margin-right:var(--sheetW)}
+  body.sheetOpen .top,body.sheetOpen .foot{padding-right:calc(var(--sheetW) + max(4vw,16px))}
+  .panelStack > .projectHistory:not([hidden]),.helpPanel:not([hidden]){box-shadow:none}
+}
 /* Design round 32 (7 Dec): the coding screen on arrival. One toolbar over the work, as wide as
    the page (which answers on the left, the moves on the right), so it never wraps; one panel beside
    the answer with two views (Similar answers, Your codes); your codes as rows, not a wall of chips. */

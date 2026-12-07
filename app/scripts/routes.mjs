@@ -294,6 +294,7 @@ async function walkRoute(page, device, run, waitForMeaning) {
     await checkLayout(page, run, state.name);
     if (!coded && await page.locator('#codeField').count()) {
       coded = true;
+      run.codedAt = state.name;
       if (!device.short) await checkSmallLaptop(page, run, state.name);
       await codeSome(page, device, run, waitForMeaning);
       await run.shot(`${state.name}, coded`);
@@ -325,14 +326,47 @@ async function overviewAndMemos(page, run) {
   await measure(page, run, 'Method panel');
   await press(page, run, 'Memos');
   await sleep(600);
-  if (await page.locator('.offRoute').count()) run.seen.add('Memos page');
-  else run.problems.push('the Memos page did not open');
-  await measure(page, run, 'Memos page');
+  // Design round 29, part 3: on a laptop Memos opens in the side sheet
+  // (and closes the Method sheet); on a phone it is a page.
+  if (await page.locator('#projectMemos:not([hidden])').count()) {
+    if (await page.locator('#projectMethod:not([hidden])').count()) run.problems.push('Memos opened with the Method sheet still open');
+    else run.seen.add('Memos side sheet');
+    await measure(page, run, 'Memos sheet');
+    await page.keyboard.press('Escape');
+    await sleep(300);
+    if (await page.locator('#projectMemos:not([hidden])').count()) run.problems.push('Esc did not close the Memos sheet');
+    await page.locator('[data-home-step]').first().click();
+    await sleep(600);
+  } else if (await page.locator('.offRoute').count()) {
+    run.seen.add('Memos page');
+    await measure(page, run, 'Memos page');
+  } else run.problems.push('Memos did not open');
   // The browser's Back goes to the place before, the Project overview.
   await page.goBack();
   await sleep(600);
   if (await page.locator('.atHome').count()) run.seen.add('browser Back');
   else run.problems.push('browser Back did not open the Project overview again');
+}
+
+// Design round 29, part 4: a reload keeps your place, and Continue on the
+// overview goes back to the step with the last work, not the last look.
+async function reloadAndContinue(page, run) {
+  const stops = page.locator('[data-home-step]');
+  if (!(await stops.count())) return;
+  await stops.last().click();
+  await sleep(800);
+  const before = (await stepState(page)).name;
+  await page.reload();
+  await page.waitForFunction((was) => document.querySelector('#stepName')?.textContent.trim() === was, before, { timeout: 20000 })
+    .then(() => run.seen.add('reload keeps the step'), () => run.problems.push(`a reload on “${before}” did not open it again`));
+  if (!run.codedAt) return;
+  await press(page, run, 'Overview');
+  await sleep(600);
+  await press(page, run, /^Continue at /);
+  await sleep(800);
+  const at = (await stepState(page)).name;
+  if (at === run.codedAt) run.seen.add('Continue goes to the step with the last work');
+  else run.problems.push(`Continue opened “${at}”, not “${run.codedAt}” where the work was`);
 }
 
 async function runOne(browser, size, variant, waitForMeaning, origin) {
@@ -361,6 +395,7 @@ async function runOne(browser, size, variant, waitForMeaning, origin) {
     await chooseMethod(page, variant, run);
     await walkRoute(page, device, run, waitForMeaning);
     await overviewAndMemos(page, run);
+    await reloadAndContinue(page, run);
   } catch (error) {
     // The first line says what failed; the call log names what it waited for.
     const waited = error.message.split('\n').find((line) => line.includes('waiting for'))?.trim();

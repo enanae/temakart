@@ -20,7 +20,7 @@ let pendingResume = null;
 // kept. onChooseModel(id): the person picked another embedding model.
 // onFile(bytes, name, resume): resume is the key of the saved work to carry
 // on with, when the file was opened from its card.
-export function renderStartScreen(container, { onFile, models, onChooseModel }, { confirming = null, confirmingAll = false, removed = '' } = {}) {
+export function renderStartScreen(container, { onFile, models, onChooseModel, reopen = null }, { confirming = null, confirmingAll = false, removed = '' } = {}) {
   const saved = savedWork();
   const testSaved = saved.some((s) => s.fileName === TEST_NAME);
   const tableSaved = saved.some((s) => s.fileName === TABLE_NAME);
@@ -113,7 +113,7 @@ export function renderStartScreen(container, { onFile, models, onChooseModel }, 
 
   const nameOf = (key) => saved.find((s) => s.key === key).fileName;
   const testUrl = (key) => ({ [TEST_NAME]: TEST_FILE, [TABLE_NAME]: TABLE_FILE })[nameOf(key)];
-  wireCarryOn(container, {
+  const carry = {
     hasCopy: async (key) => Boolean(testUrl(key)) || (await keptFileSizes()).has(key),
     open: async (key) => {
       const copy = await keptFile(key);
@@ -122,7 +122,11 @@ export function renderStartScreen(container, { onFile, models, onChooseModel }, 
       return false;
     },
     choose: (key) => { pendingResume = key; $('#fileInput', container).click(); },
-  });
+  };
+  wireCarryOn(container, carry);
+  // A reload opens the project it left, when the file is kept here
+  // (design round 29, part 4); otherwise its card waits as usual.
+  if (reopen && saved.some((s) => s.key === reopen)) carry.hasCopy(reopen).then((can) => can && carry.open(reopen));
   // Focus starts on what a person came back to do (snag P2), or on the
   // page's heading, never on the page itself.
   if (!confirming && !confirmingAll) ($('[data-carry]', container) ?? $('h1', container)).focus({ preventScroll: true });

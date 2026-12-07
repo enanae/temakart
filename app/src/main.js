@@ -62,13 +62,15 @@ function focusStep(screen) {
   target.focus({ preventScroll: true });
 }
 
-function showStart() {
+// reopen: the saved project a reload left, opened again if this browser
+// keeps its file (design round 29, part 4).
+function showStart(reopen = null) {
   opened++;
   places.newFile(opened);
-  places.record('start', showStart);
+  places.record('start', () => showStart());
   model.stop(); // no need to keep the processor busy for a file left behind
   atTop();
-  renderStartScreen(screen, { onFile: showFile, models: model.allModelFiles(), onChooseModel: (id) => model.switchTo(id) });
+  renderStartScreen(screen, { onFile: showFile, models: model.allModelFiles(), onChooseModel: (id) => model.switchTo(id), reopen });
 }
 
 // A table made for people (a cross-tab) is unfolded on its own screen; any
@@ -266,7 +268,7 @@ function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) 
 async function startReading(file, session) {
   const { answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, buffer, sessionKey } = file;
   const mine = ++opened;
-  places.newFile(mine);
+  places.newFile(mine, sessionKey);
   if (remembering === false) { forgetFile(sessionKey); forgetResultsOwnedBy(sessionKey); }
   atTop();
   const corpus = prepareCorpus({ answers, questionTexts: texts, questionPrefix });
@@ -433,6 +435,13 @@ async function startReading(file, session) {
     openWorkspace();
     focusStep(screen); // a new project opens on its first word to check
   }
+  // After a reload, the place the page was on (design round 29, part 4).
+  const left = places.takeLeft(sessionKey);
+  const leftStep = /^step:(\d+)$/.exec(left ?? '');
+  if (leftStep && Number(leftStep[1]) < steps.length && workspace) {
+    workspace.routeNav.open(Number(leftStep[1]), workspace);
+    focusStep(screen);
+  } else if (left === 'memos') methodActions.memos();
   progress.units(corpus.units);
 
   // Some failures happen outside our own promises (inside the model
@@ -472,4 +481,4 @@ mountPrivacyStrip($('#privacy'), watch);
 startArrowGroups();
 startSubmitKey();
 mountVersion($('#version'));
-showStart();
+showStart(places.left?.session);

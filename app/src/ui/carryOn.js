@@ -17,7 +17,7 @@ export function placeOf(key) {
   const { project } = loadSession(key);
   if (!project.chosen) return { method: 'No method chosen yet', step: '', number: null };
   const steps = routeOf(project);
-  const at = steps[startStep(steps, project.step)];
+  const at = steps[startStep(steps, project.workStep ?? project.step)]; // the last step with work, not one only looked at
   const method = project.method ? methodLabel(project.method.id, project.method.kind) : 'Started before methods were added';
   if (!at?.number) return { method, step: '', number: null };
   return { method, step: `step ${at.number} of ${builtCount(steps)}, ${at.label}`, number: at.number };
