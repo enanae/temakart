@@ -1604,3 +1604,13 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
   .boardWrap{grid-template-columns:minmax(20em,1fr) minmax(0,2.2fr)}
   .boardWrap > .cats{position:sticky;top:0;max-height:100vh;overflow:auto} /* the categories stay in sight while you pick codes */
 }
+/* Ane, 7 Dec 16:17 UTC: answers waiting below the open answer pull the eye
+   down and away from coding it. On a laptop the work column holds only the
+   answer being coded; Next answer and the Read list in the side panel say
+   what comes next. (On a phone the list stays: one column, read in order.) */
+@media (min-width:1024px){
+  .read2.listMode .answerList > li:not(.here){display:none}
+}
+/* Ane, 7 Dec 16:18 UTC: the sticky side panel scrolls inside itself, which
+   clipped the focus ring of the Read list at its edges; room for the ring. */
+@media (min-width:901px){.read2.listMode .side{padding:4px;margin:-4px}}
