@@ -217,7 +217,7 @@ export function routeOf(project, options = {}) {
     const where = home && JSON.stringify([home.screen, home.tab, home.view, home.page]);
     const sameAs = where ? seen.get(where) ?? null : null;
     if (where && !sameAs) seen.set(where, { number, label });
-    return { label, tool, home, inLoop, number, sameAs, purpose: STEP_PURPOSES[label] ?? purposeOf(tool, project.method) };
+    return { label, tool, home, inLoop, number, sameAs, purpose: variantPurpose(project.method, label) ?? STEP_PURPOSES[label] ?? purposeOf(tool, project.method) };
   });
 }
 
@@ -248,9 +248,9 @@ export function preconceptionsHelp(methodId) {
 // Theoretical coding (Glaser, Charmaz), axial coding (Strauss and Corbin),
 // connecting codes (hybrid).
 const RELATE_PURPOSE = {
-  straussian: 'Compare two categories, relate them with the paradigm model (conditions, actions and interactions, consequences), choose a core category and sort your memos.',
-  classic: 'Compare two categories, relate them with the coding families, such as the six Cs, choose a core category and sort your memos.',
-  constructivist: 'Compare two categories, relate them with theoretical codes if they fit, choose a core category and sort your memos.',
+  straussian: 'Relate subcategories to each category with the paradigm model (conditions, actions and interactions, consequences), then choose a core category (selective coding) and sort your memos.',
+  classic: 'Relate the categories to the core category with the coding families, such as the six Cs, and sort your memos.',
+  constructivist: 'Compare two categories and say how they relate, in your own words or with theoretical codes if they fit, and sort your memos.',
   other: 'Compare two codes or themes and write how they relate.',
 };
 
@@ -259,15 +259,39 @@ const RELATE_PURPOSE = {
 // themes are a level above their categories, on the same board).
 const STEP_PURPOSES = {
   // Design round 6: the parts these steps code, in the method's words.
-  'Meaning units and coding': 'Code the meaning units of each answer: click a sentence or select words, then Code. Each can have a condensed meaning unit (Graneheim and Lundman 2004).',
+  'Meaning units and coding': 'Mark the meaning units of each answer: click a sentence or select words. Condense each one, then code it (Graneheim and Lundman 2004).',
   // Design round 17: constant comparison runs through the coding (Charmaz
   // 2014), so it is said here instead of being a step of its own.
-  'Initial coding': 'Code line by line, close to the data: ↓ chooses the next sentence, C codes it. Compare each answer with the similar answers beside it and with what you coded before (constant comparison; Charmaz 2014).',
+  'Initial coding': 'Code close to the data, line by line in long answers and incident by incident in short ones: ↓ chooses the next sentence, C codes it. Compare each answer with the similar answers beside it and with what you coded before (constant comparison; Charmaz 2014).',
   'Focused coding': 'Choose the most significant or frequent initial codes as focused codes, group others under them, then code the remaining answers with only those, still comparing answer with answer and answer with code (constant comparison).',
-  'Categories (manifest) and themes (latent)': 'Sort your codes into categories, the manifest content; then group the categories under themes, the latent meaning that runs through them, with “Group under” (Graneheim and Lundman 2004).',
+  'Categories (manifest) and themes (latent)': 'Sort your codes into categories, the manifest content; then name themes, the latent meaning that runs through the categories, with “Group under” (Graneheim and Lundman 2004).',
   'Category definition and level of abstraction': 'Write what counts as a category and how abstract the categories should be. After 10 to 50 % of the answers, come back here and revise it (Mayring 2014).',
   'Summarising the data': 'Read each student’s answers whole and write a short summary of what the student says, before you apply the codes (Fereday and Muir-Cochrane 2006).',
 };
+
+// Design round 36 (round 12, cause 5): where one variant's step does
+// something its own sources describe differently from the tool's general
+// sentence, the step says it in that variant's terms. Checked against the
+// sources by a methods reviewer (7 Dec); words fit interviews and short
+// survey answers alike.
+const VARIANT_PURPOSES = {
+  'qca/eloKyngas|Grouping and abstraction': 'Put codes that share a meaning together in a subcategory, then group subcategories under generic and main categories with “Group under” (Elo and Kyngäs 2008).',
+  'qca/mayringInductive|Inductive category formation': 'Read the answers; for each passage that fits your definition, make a new category or subsume it under one you have, at the level of abstraction you set (Mayring 2014).',
+  'ta/codebook|Coding and revising the template': 'Read whole answers and code them, or parts of them, with your template, revising it where it falls short (King 2012).',
+  'ta/reliability|Code the rest': 'Code the remaining answers with the codebook the two coders agreed on.',
+  'gt/computational|Pattern refinement': 'Read the answers of each pattern closely, most typical first, and code them in your own words (Nelson 2020).',
+  'phen/marton|Categories of description': 'Sort answers that show the same way of seeing into a category of description, and name each one (Marton 1981).',
+  'phen/akerlind|Draft categories': 'Sort answers that show the same way of seeing into a draft category of description, and name each one (Åkerlind 2005).',
+  'phen/marton|Negative cases': 'Check your categories of description against answers that may not fit them.',
+  'phen/akerlind|Test categories against the answers': 'Check your draft categories against answers that may not fit them, and revise the categories (Åkerlind 2005).',
+  'dca/hsiehShannon|Group codes into categories': 'Put new codes under the categories from theory, or make new categories for what the theory does not cover (Hsieh and Shannon 2005).',
+  'dca/mayringDeductive|Trial coding and revision': 'Code part of the answers with the coding agenda, then revise its definitions, anchor examples and coding rules where they did not decide (Mayring 2014).',
+  'dca/mayringDeductive|Categories': 'Optional: group the categories of the coding agenda under main categories.',
+  'quant/krippendorff|Code all answers': 'Code all answers with the codebook as it stood when the coders agreed; a changed codebook needs a new agreement test (Krippendorff 2019).',
+  'fw/gale|Interpreting': 'Read across the matrix: compare students and groups, map connections, and write your interpretation (Gale et al. 2013).',
+  'abd/timmermans|Read and code': 'Read whole answers and code them, or parts of them, in your own words, noting where the theories you bring do not explain them (Timmermans and Tavory 2012).',
+};
+const variantPurpose = (method, label) => (method ? VARIANT_PURPOSES[`${method.id}/${method.kind}|${label}`] ?? null : null);
 
 // Epic K1: one sentence on what a step is for, in the method's own word
 // for a group of codes ("Group codes into themes" in thematic analysis).
@@ -277,7 +301,7 @@ export function purposeOf(tool, method) {
   if (tool === 'preconceptions') return PRECONCEPTIONS[method?.id] ?? PRECONCEPTIONS.other;
   // Constant comparison: data with data, and data with codes (round 1).
   if (tool === 'similar' && method?.id === 'gt') return 'Compare each answer with the most similar answers, or with the answers coded with one of your codes.';
-  if (tool === 'newCodesCurve' && method?.id === 'gt') return 'Judge, category by category, whether new data still adds to it, and write why; the curve of new codes is evidence beside it.';
+  if (tool === 'newCodesCurve' && method?.id === 'gt') return 'Judge, category by category, whether new data still adds to it, and write why; the curve of new codes beside it shows code saturation only.';
   if (tool === 'relate') return (method?.id === 'gt' ? RELATE_PURPOSE[method.kind] ?? RELATE_PURPOSE.constructivist : RELATE_PURPOSE.other);
   if (tool === 'readCode' && METHODS.find(({ id }) => id === method?.id)?.group !== 'inductive' && method) {
     return 'Read whole answers and code them, or parts of them, with your codebook, adding codes where it falls short.';

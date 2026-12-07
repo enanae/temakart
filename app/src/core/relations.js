@@ -13,6 +13,9 @@ export const RELATES_TO = 'relates to';
 
 // The relation words a method's kind offers, "relates to" last.
 export function relationWords(method) {
+  // Design round 36: in constructivist grounded theory theoretical codes are
+  // optional (Charmaz 2014), so your own words ("relates to" and a memo) come first.
+  if (method?.id === 'gt' && method.kind === 'constructivist') return [RELATES_TO, ...RELATION_WORDS.glaser];
   if (method?.id === 'gt') return [...(method.kind === 'straussian' ? RELATION_WORDS.paradigm : RELATION_WORDS.glaser), RELATES_TO];
   return [RELATES_TO];
 }
