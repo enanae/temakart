@@ -20,6 +20,7 @@ import { forgetResultsOwnedBy } from './core/keptResults.js';
 import { placeInAnswers, placeInParagraphs } from './core/answers.js';
 import { ModelClient, ReadStopped } from './embed/modelClient.js';
 import { mountPrivacyStrip } from './ui/privacyStrip.js';
+import { computerMeter } from './ui/computerMeter.js';
 import { renderStartScreen } from './ui/startScreen.js';
 import { renderColumnsScreen } from './ui/columnsScreen.js';
 import { renderTableScreen } from './ui/tableScreen.js';
@@ -277,7 +278,7 @@ async function startReading(file, session) {
   let workspace = null;
   let choosingMethod = false; // the method screen or Computer tools covers the workspace
   let modelInUse = null; // the model's id once it has read the file
-  const progress = fanOut();
+  const progress = fanOut(meter); // design round 34: the meter in the top bar listens from the start
   const save = () => saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
 
   // The route (epic H4): the method's steps. A step opens on the screen
@@ -478,6 +479,7 @@ function asError(value) {
 
 startIsolation({ atStart: () => !fileChosen }); // lets the embedding model use several processor cores
 mountPrivacyStrip($('#privacy'), watch);
+const meter = computerMeter($('#privacy'));
 startArrowGroups();
 startSubmitKey();
 mountVersion($('#version'));

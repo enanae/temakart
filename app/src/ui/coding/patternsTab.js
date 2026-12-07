@@ -21,6 +21,7 @@ export function renderPatternsTab(body, ws) {
     model: settings.model,
     onChange: () => ws.save(),
     say: (text) => ws.say(text),
+    waiting: ws.meaningStatus.slot(), // design round 34: the same progress line as everywhere that waits
     ...ws.modelChoice(), // design round 30: the model is chosen in place
   };
   const part = (id, html, wire) => {
