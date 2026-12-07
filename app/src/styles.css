@@ -1675,3 +1675,9 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 
 /* Round 13: when the computer suggests, in words on each method choice. */
 .stopWords{display:block;margin-top:2px;color:var(--soft)}
+/* Round 13: Most different now shows (greyed) while the similar answers are
+   found, so three moves share the work column from the start. Below 1366 px
+   Back keeps only its arrow and key, as on a phone; its word stays its name. */
+@media (min-width:1024px) and (max-width:1365px){
+  .readBar .btn.back .wideOnly{display:inline;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
