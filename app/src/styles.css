@@ -1094,6 +1094,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 /* Round 6 (T6): one filled main button per screen. Where the work has its
    own main move (Next answer in coding), Next step is drawn in outline. */
 .btn.go.second{background:var(--paper);color:var(--ink);border-color:var(--ink)}
+.btn.go.second::before{display:none} /* design round 32: plain like Overview, so only Next answer reads as the move */
 .btn.make.on,.btn.make[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
 /* Round 6 (T4): a heading takes focus so screen readers start there; it is
    not a control, so it draws no focus box. */
