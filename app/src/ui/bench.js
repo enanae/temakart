@@ -1,24 +1,32 @@
 // Design round 32 (Ane, 7 Dec 2026): "what do the users need to keep in
-// sight, and what is okay to be scrolling through?" A workbench screen
-// fits the window on a laptop: its head and toolbars stay put, and only
-// its panes scroll, each inside itself, so nothing is cut off at the
-// bottom and the whole bench is in view. A screen opts in by marking its
-// split view .bench and the parts that scroll .pane. Documents (overview,
-// report) keep scrolling as pages.
+// sight, and what is okay to be scrolling through?" Every step fits the
+// window on a laptop: the step's title, Help, Overview and Next stay put,
+// and only the step's body scrolls, inside itself, so nothing is cut off
+// at the bottom of the window. Where two things must be seen together (a
+// list and the card it opens, answers and their codes, a form and its
+// picture), the screen marks a split view .bench and the parts that
+// scroll .pane; then each pane scrolls on its own. The Project overview
+// stays a page.
 import { $ } from './dom.js';
 
 export const BENCH = '(min-width: 1024px) and (min-height: 560px)';
 const GAP_BELOW = 16;
 
 // The panes' height: the window, less what sits above the step's body.
-export function fitBench(container) {
+export function fitBench(container, key = '') {
   const work = $('.work', container);
   const body = $('#tabBody', container);
   if (!work || !body) return;
-  const on = Boolean($('.bench', body)) && matchMedia(BENCH).matches && !work.classList.contains('atHome');
+  const on = matchMedia(BENCH).matches && !work.classList.contains('atHome');
   work.classList.toggle('fit', on);
+  work.classList.toggle('split', on && Boolean($('.bench', body)));
   document.body.classList.toggle('benchFit', on);
   if (!on) { body.style.removeProperty('--benchH'); return; }
+  // Another step or view starts at its top, as a new page would.
+  if (key && body.dataset.benchKey !== key) {
+    body.dataset.benchKey = key;
+    for (const part of [body, ...body.querySelectorAll('.pane')]) part.scrollTop = 0;
+  }
   const top = body.getBoundingClientRect().top + window.scrollY;
   body.style.setProperty('--benchH', `${Math.max(320, Math.floor(window.innerHeight - top - GAP_BELOW))}px`);
 }
@@ -37,7 +45,7 @@ export function watchBench(container) {
 
 // Keeps an element in view in the pane that holds it, or in the window.
 export function keepInView(element, block = 'center') {
-  const pane = element.closest('.work.fit .pane');
+  const pane = element.closest('.work.fit .pane') ?? element.closest('.work.fit:not(.split) #tabBody');
   const frame = pane ? pane.getBoundingClientRect() : { top: 0, bottom: window.innerHeight, height: window.innerHeight };
   const box = element.getBoundingClientRect();
   if (box.top < frame.top || box.bottom > frame.bottom) element.scrollIntoView({ block: box.height > frame.height ? 'start' : block });

@@ -251,7 +251,7 @@ export class CodingWorkspace {
     $('#nextStep', this.container)?.classList.toggle('second', Boolean($('#nextInOrder, .readyLine.withMove', body)));
     this.wireMemos($('#tabBody', this.container));
     this.projectBar.refresh();
-    fitBench(this.container); // design round 32: a workbench fits the window, its panes scroll
+    fitBench(this.container, `${this.routeNav.current}|${this.tab}`); // design round 32: a workbench fits the window, its panes scroll
     if (focusKey) this.refocus(focusKey);
   }
 
@@ -368,7 +368,7 @@ export class CodingWorkspace {
     const row = $('.answerList .here', this.container);
     if (row) { keepInView(row); return; }
     const answerBox = $('.answer', this.container);
-    if (answerBox?.classList.contains('pane')) answerBox.scrollTop = 0; // a new answer starts at its top
+    if (answerBox?.closest('.work.fit')) answerBox.scrollTop = 0; // a new answer starts at its top
     else if (answerBox && answerBox.getBoundingClientRect().top < 0) answerBox.scrollIntoView({ block: 'start' });
   }
 

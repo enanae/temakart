@@ -1524,10 +1524,11 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
 @media (min-width:1024px) and (min-height:560px){
   body.benchFit .page{padding-bottom:0}
   body.benchFit .foot{display:none}
-  body.benchFit .foot:has(.update:not([hidden])){display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--paper)} /* an update notice still shows, over the bench */
-  .work.fit #tabBody{height:var(--benchH);display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
-  .work.fit #tabBody > *{flex:none}
-  .work.fit #tabBody > .bench{flex:1 1 0;min-height:0;align-items:stretch}
+  body.benchFit .foot:has(.update:not([hidden])){display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--paper);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))} /* an update notice still shows, over the bench */
+  .work.fit #tabBody{position:relative;height:var(--benchH);overflow:auto;overscroll-behavior:contain;padding-bottom:0;scrollbar-gutter:stable}
+  .work.fit.split #tabBody{display:flex;flex-direction:column;overflow:hidden}
+  .work.fit.split #tabBody > *{flex:none}
+  .work.fit.split #tabBody > .bench{flex:1 1 0;min-height:0;align-items:stretch}
   .work.fit .bench > .pane{min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;position:static;scrollbar-gutter:stable}
   .work.fit .read2 > .answer.pane{padding-right:8px}
   .work.fit .read2 #newCode{position:static;box-shadow:none}
@@ -1535,3 +1536,21 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
   .work.fit .sidePanel .codeRows{max-height:none;overflow:visible}
 }
 @media (min-width:1024px) and (min-height:560px){.work.fit .bench > .pane{border-bottom:1px solid var(--line)}}
+/* Design round 32: a long code name wraps inside its own chip instead of running into the next panel. */
+.code[draggable]{white-space:normal;max-width:100%;line-height:1.25;padding-block:6px;text-align:left;overflow-wrap:anywhere}
+.code[draggable] .count{white-space:nowrap}
+
+/* Design round 32: what stays in sight on each step (laptop). */
+@media (min-width:1024px) and (min-height:560px){
+  .work.fit .book.bench,.work.fit .boardWrap.bench{align-items:stretch}
+  .work.fit .codeCard.pane{align-self:start;max-height:100%}
+  .work.fit section[aria-labelledby="coreTitle"]{position:sticky;top:0;z-index:3;background:var(--paper)} /* the core stays in sight while you tick */
+  .work.fit .cmpTop{flex:none}
+}
+.relatedPick{display:flex;align-items:center;gap:10px;flex:1 1 auto;cursor:pointer}
+.relatedPick input{flex:none;width:20px;height:20px;margin:0}
+.relateGrid{display:grid;gap:20px}
+@media (min-width:1100px){
+  .relateGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .relateRight{position:sticky;top:0}
+}

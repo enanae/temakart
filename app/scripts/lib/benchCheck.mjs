@@ -31,6 +31,7 @@ export function layoutProblems() {
     const box = el.getBoundingClientRect();
     if (!box.width) continue;
     if (box.right > innerWidth + 1) { spilled.push(`${label(el)} (out of the window)`); continue; }
+    if (el.tagName === 'BUTTON' && box.width >= 40 && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === 'visible') { spilled.push(`${label(el)} (its words run out of the button)`); continue; }
     // The nearest box around it: one with an edge, a fill or its own scrolling.
     let frame = el.parentElement;
     while (frame && frame !== work) {
