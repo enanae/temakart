@@ -23,7 +23,7 @@ import { renderReportStep, renderOutputs } from './reportStep.js';
 import { refreshWordsToCheck } from './shownText.js';
 import { wireSelectionBar } from './selectionBar.js';
 import { LoopBar } from './loopBar.js';
-import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, renderMemosPage, wireProjectBar } from './projectBar.js';
+import { placeProjectBox, showMemoCount, projectButtonsHtml, projectPanelsHtml, renderMemosPage, wireProjectBar } from './projectBar.js';
 
 const TABS = [
   ['read', 'Read', renderReadTab],
@@ -105,6 +105,7 @@ export class Workspace {
     </section>`;
     this.routeNav.wire(this.container, this);
     placeProjectBox($('.work', this.container));
+    showMemoCount(this.container, this.project);
     watchWidth(() => markRail(this.container, this));
     $('#newFile').onclick = this.onNewFile;
     this.projectBar = wireProjectBar(this.container, { project: this.project, method: this.method, onChange: () => this.changed(), openMemos: () => this.method.memos?.(), outputs: (box, draw) => renderOutputs(box, this, draw) });
@@ -180,6 +181,7 @@ export class Workspace {
   }
 
   save() {
+    showMemoCount(this.container, this.project);
     saveSession(this.key, {
       themes: this.themes,
       read: this.read,

@@ -31,7 +31,7 @@ import { LoopBar } from '../loopBar.js';
 import { WAYS } from '../../core/readingWays.js';
 import { UNNAMED, categoryForPattern, patternById, patternsOfRun, scopeAnswerIds } from '../../core/patterns.js';
 import { renderSaturationTab } from './saturationTab.js';
-import { placeProjectBox, projectButtonsHtml, projectPanelsHtml, renderMemosPage, wireProjectBar } from '../projectBar.js';
+import { placeProjectBox, showMemoCount, projectButtonsHtml, projectPanelsHtml, renderMemosPage, wireProjectBar } from '../projectBar.js';
 import { renderReadCodeTab } from './readCodeTab.js';
 import { snapToWords } from './parts.js';
 import { renderCodebookTab } from './codebookTab.js';
@@ -191,6 +191,7 @@ export class CodingWorkspace {
     </section>`;
     this.routeNav.wire(this.container, this);
     placeProjectBox($('.work', this.container));
+    showMemoCount(this.container, this.project);
     watchWidth(() => markRail(this.container, this));
     watchBench(this.container);
     watchLists(this.container);
@@ -298,6 +299,7 @@ export class CodingWorkspace {
 
   // Saves without re-drawing, for text typed into a field.
   save() {
+    showMemoCount(this.container, this.project);
     this.project.currentAnswer = this.answers[this.current].id;
     saveSession(this.key, {
       themes: this.session.themes,
