@@ -87,7 +87,6 @@ Audit trail: …	baseline 2026-12-06
 Axial coding	baseline 2026-12-06
 BERTopic-style clustering (UMAP to 5 dimensions, then HDBSCAN)	baseline 2026-12-06
 Back to file order	baseline 2026-12-06
-Back to my work	baseline 2026-12-06
 Back to numbers	baseline 2026-12-06
 Back to …	baseline 2026-12-06
 Before the first guide question	baseline 2026-12-06
@@ -123,7 +122,6 @@ Cell …	baseline 2026-12-06
 Change columns	baseline 2026-12-06
 Change counting rules	baseline 2026-12-06
 Change method	baseline 2026-12-06
-Change model, unit or seed	baseline 2026-12-06
 Change to yes	baseline 2026-12-06
 Change your own label	baseline 2026-12-06
 Changed	baseline 2026-12-06
@@ -304,7 +302,6 @@ Edit condensed meaning unit for part …	baseline 2026-12-06
 Elo and Kyngäs	baseline 2026-12-06
 Elo and Kyngäs 2008	field: citation
 Embedding model	baseline 2026-12-06
-Embedding model and settings	baseline 2026-12-06
 Embedding model: …, read …	baseline 2026-12-06
 Empty cell	baseline 2026-12-06
 End	baseline 2026-12-06
@@ -613,7 +610,6 @@ Outliers and surprises	baseline 2026-12-06
 Outline	baseline 2026-12-06
 Overview	baseline 2026-12-06
 Paragraph	baseline 2026-12-06
-Paragraphs	baseline 2026-12-06
 Pattern confirmation	baseline 2026-12-06
 Pattern detection	baseline 2026-12-06
 Pattern refinement	baseline 2026-12-06
@@ -857,7 +853,6 @@ Use the light model	baseline 2026-12-06
 Use this code	baseline 2026-12-06
 Use this method	baseline 2026-12-06
 Use this model	baseline 2026-12-06
-Use this seed	baseline 2026-12-06
 User	baseline 2026-12-06
 Users	baseline 2026-12-06
 Uses	baseline 2026-12-06
@@ -896,7 +891,6 @@ Which method are you using?	baseline 2026-12-06
 Which parts or features are in focus, and which are left in the background	baseline 2026-12-06
 While I read	baseline 2026-12-06
 Whole answer	baseline 2026-12-06
-Whole answers	baseline 2026-12-06
 Whole sentence	baseline 2026-12-06
 Whole transcripts first	baseline 2026-12-06
 Why (optional, goes in the audit trail)	baseline 2026-12-06

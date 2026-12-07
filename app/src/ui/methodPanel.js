@@ -4,6 +4,7 @@
 // not in them in a tray below. A tool the method's authors leave out says
 // why (in Help); adding it is allowed and written in the audit trail with
 // that reason. Taking a tool out never deletes what was made with it.
+import { modelPartHtml, wireModelPart } from './computerTools/modelPart.js';
 import { $, esc } from './dom.js';
 import { METHODS } from '../core/methods.js';
 import { toolSwitches, routeOf, toolOn, corpusToolOn } from '../core/route.js';
@@ -81,7 +82,24 @@ export function wireMethodPanel(box, actions, { toggleAdding, wireExplain = () =
   }
   wireRouteLine(box, (id, on) => actions.switchTool(id, on, `switch-${id}`));
   // Design round 23: the model is chosen where it is explained (one home).
+  // Design round 30: the model is chosen in place, under its button.
   const model = $('#howModel', box);
-  if (model) model.onclick = () => actions.computerTools?.();
+  if (model) {
+    model.setAttribute('aria-expanded', 'false');
+    model.onclick = () => {
+      const open = model.getAttribute('aria-expanded') !== 'true';
+      model.setAttribute('aria-expanded', String(open));
+      model.closest('p').nextElementSibling?.classList.contains('ctModelBox') && model.closest('p').nextElementSibling.remove();
+      if (!open) return;
+      const choice = actions.modelChoice?.();
+      if (!choice) return;
+      const holder = document.createElement('div');
+      holder.className = 'ctModelBox';
+      holder.innerHTML = modelPartHtml(choice);
+      model.closest('p').after(holder);
+      fillHelp($('#methodHelp', box), $('#methodHelpBtn', box), box);
+      wireModelPart(holder, choice);
+    };
+  }
   wireExplain(box);
 }

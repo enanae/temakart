@@ -27,7 +27,6 @@ import { Workspace } from './ui/workspace.js';
 import { CodingWorkspace } from './ui/coding/codingWorkspace.js';
 import { renderMethodScreen, methodLabel } from './ui/methodScreen.js';
 import { dataShape } from './core/dataShape.js';
-import { renderComputerTools } from './ui/computerTools/screen.js';
 import { noteModel } from './core/computerTools.js';
 import { mountVersion } from './ui/version.js';
 import { followScreen } from './ui/tabTitle.js';
@@ -303,7 +302,7 @@ async function startReading(file, session) {
     atTop();
     const Kind = opening || to === SCREENS.CODING ? CodingWorkspace : Workspace;
     const route = { steps, step, onOpenStep: openStep, onStepChange: keepStep, onPlace: recordPlace, head: railHeadHtml(project) };
-    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, method: methodActions, route, opening, readOne: (text, onStarting) => model.readOne(text, onStarting), watch, modelInUse: () => modelInUse });
+    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, method: methodActions, route, opening, readOne: (text, onStarting) => model.readOne(text, onStarting), watch, modelInUse: () => modelInUse, modelChoice: () => modelChoice() });
     keepStep(step);
     progress.add(workspace.meaningStatus);
   };
@@ -361,7 +360,7 @@ async function startReading(file, session) {
       project.switchTool(id, on, { name, reason });
     }, focusKey),
     addSteps: (methodId, kindId, focusKey) => changeRoute(() => project.addSteps(methodId, kindId, methodLabel(methodId, kindId)), focusKey),
-    computerTools: () => openComputerTools(),
+    modelChoice: () => modelChoice(),
     overview: () => {
       if (workspace instanceof CodingWorkspace) workspace.showTab('home', 'homeTitle');
       else mountWorkspace(project.step ?? startStep(steps, null), { opening: true });
@@ -404,33 +403,21 @@ async function startReading(file, session) {
     $('.methodChoice h1', screen)?.focus({ preventScroll: true }); // not left on the page itself
   }
 
-  // Epic H7: the Computer tools screen covers the workspace until Back.
-  // Reading the file with another model starts the reading again; the
-  // saved work stays.
-  function openComputerTools() {
-    choosingMethod = true;
-    places.record('tools', openComputerTools);
-    atTop();
-    renderComputerTools(screen, {
+  // Design round 30: the embedding model is chosen in place (Method panel,
+  // Clusters and topic models). Reading the file with another model starts
+  // the reading again; the saved work stays.
+  function modelChoice() {
+    return {
       project,
-      corpus,
-      fileName,
-      watch,
       models: model.allModelFiles(),
       inUse: modelInUse,
-      onChange: () => (workspace ? workspace.save() : save()),
       onSwitchModel: (id) => {
         if (workspace) workspace.save();
         else save();
         model.switchTo(id);
         startReading(file, session);
       },
-      onBack: () => {
-        choosingMethod = false;
-        mountWorkspace();
-        $('#routeToggle')?.focus();
-      },
-    });
+    };
   }
 
   // A kept project with work in it opens on its overview, whatever the

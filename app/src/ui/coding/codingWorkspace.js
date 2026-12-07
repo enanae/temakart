@@ -91,10 +91,11 @@ export class CodingWorkspace {
   // route: { steps, step, onOpenStep, onStepChange }, see ui/routeBar.js.
   // opening: a kept project opens on its overview (design round 9);
   // 'memos' opens the Memos page instead (design round 13).
-  constructor(container, { corpus, session, key, fileName, shown, onNewFile, method, route, opening = false, readOne = null, watch = null, modelInUse = () => null }) {
+  constructor(container, { corpus, session, key, fileName, shown, onNewFile, method, route, opening = false, readOne = null, watch = null, modelInUse = () => null, modelChoice = () => ({}) }) {
     this.container = container;
     this.watch = watch; // the page's NetworkWatch, for clustering jobs (design round 15)
     this.modelInUse = modelInUse; // the id of the model that read the file, or null
+    this.modelChoice = modelChoice; // { models, inUse, onSwitchModel }: choosing the model in place (design round 30)
     this.readOne = readOne; // reads one text with the embedding model (design round 14)
     this.corpus = corpus;
     this.session = session;
