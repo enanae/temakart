@@ -1017,7 +1017,6 @@ Shown with each answer (attribute)	software: NVivo and ATLAS.ti call background 
 Not used	plain: a column the app does not read
 Shown with each answer (attribute) Background columns, also for comparing groups	software: NVivo attributes; same words as the sheet key
 Answers to show	plain: screen reader name for the Only A / Both / Only B choice (design round 27)
-BERTopic-style clustering (UMAP + HDBSCAN)	software: BERTopic (Grootendorst 2022)
 Number of clusters	field: k in k-means clustering (MacQueen 1967)
 Memo on …	guide
 Show …	plain: show more of the same list
@@ -1054,3 +1053,11 @@ Random sample	field: confirmation on a random sample of the data (Nelson 2020)
 Definition of “…”	guide
 Pattern confirmation, random sample	field: pattern confirmation (Nelson 2020)
 Beside the answer	plain: screen-reader name for the two views beside the answer (design round 32)
+(the most stable)	plain: audit-trail words for the number the app showed first (design round 32)
+(chosen)	plain: audit-trail words for a number the person chose (design round 32)
+Every answer in a cluster (k-means)	field: k-means (MacQueen 1967); plain words first, guide rule 3 (design round 32)
+One topic per answer, for short answers (GSDMM)	field: GSDMM, one topic per short text (Yin and Wang 2014); guide rule 3 (design round 32)
+Several topics per answer, for long texts (LDA)	field: LDA, documents as mixtures of topics (Blei, Ng and Jordan 2003); guide rule 3 (design round 32)
+Several topics per answer, from word weights (NMF)	field: NMF topic models on TF-IDF weights (Lee and Seung 1999); guide rule 3 (design round 32)
+Comparing … to …s: … of … done…	plain: progress of the comparison of numbers of clusters (design round 32)
+…s: …/… stable	plain: screen reader words of a bar, number of clusters and how many are stable on a rerun (design round 32)

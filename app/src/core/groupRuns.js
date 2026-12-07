@@ -15,6 +15,38 @@ export const RANDOM = 2;
 // GSDMM is built for short texts (Yin and Wang 2014); LDA for longer ones.
 export const SHORT_MEDIAN_WORDS = 30;
 
+// Design round 32 (7 Dec 2026, focus group): nobody could say how many
+// clusters to ask for, and on the test file the old default of 8 was one of
+// the least stable numbers (3 of 8; 7 gave 6 of 7). The app runs every
+// number from 3 to 12, each with its rerun check, and shows how many
+// groups came back the same for each. Stable means found again, not true.
+export const SWEEP_KS = Object.freeze([3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+// Methods that find the number themselves have nothing to compare.
+export const hasNumber = (method) => method !== 'hdbscan';
+
+// One row per number: { k, same, n, ari }, from the finished runs.
+export const sweepRow = (k, result) => ({ k, same: result.check.same, n: result.check.matches.length, ari: result.check.ari });
+
+// The number with the largest share of groups stable on a rerun; a tie
+// goes to the higher adjusted Rand index, then to fewer groups.
+export function mostStable(sweep) {
+  let best = null;
+  for (const row of sweep) {
+    if (!row.n) continue;
+    const share = row.same / row.n;
+    const bestShare = best ? best.same / best.n : -1;
+    if (share > bestShare + 1e-9 || (Math.abs(share - bestShare) < 1e-9 && (row.ari > best.ari + 1e-9 || (Math.abs(row.ari - best.ari) < 1e-9 && row.k < best.k)))) best = row;
+  }
+  return best?.k ?? null;
+}
+
+// The audit-trail line for a comparison of numbers.
+export function sweepTrailLine(sweep, kept, noun, picked) {
+  const rows = sweep.map((r) => `${r.k}: ${r.same} of ${r.n}`).join(', ');
+  const why = picked ? ' (the most stable)' : ' (chosen)';
+  return `Numbers of ${noun}s ${sweep[0].k} to ${sweep.at(-1).k} compared, ${noun}s stable on a rerun: ${rows}. ${kept} kept${why}.`;
+}
+
 export function defaultSettings(kind, medianWords) {
   if (kind === GROUP_KINDS.TOPIC) return { method: medianWords <= SHORT_MEDIAN_WORDS ? 'gsdmm' : 'lda', k: 8 };
   return { method: 'kmeans', k: 8 };
@@ -26,13 +58,14 @@ export function keptRunOf(json) {
   const read = Array.isArray(json.read) ? json.read.filter(Number.isInteger) : [];
   // Design round 31: when it was made (patterns name it) and the question
   // it kept to (null for all; runs before round 31 had all).
-  return { ...json, read, at: json.at ?? null, question: json.question ?? null, questionLabel: json.questionLabel ?? null };
+  const sweep = Array.isArray(json.sweep) ? json.sweep.filter((r) => Number.isInteger(r?.k) && Number.isInteger(r.same) && Number.isInteger(r.n)) : null;
+  return { ...json, read, at: json.at ?? null, question: json.question ?? null, questionLabel: json.questionLabel ?? null, sweep: sweep?.length ? sweep : null, picked: Boolean(json.picked) };
 }
 
 // What is kept of a finished run: no texts, only numbers and settings.
 export function runToKeep(kind, run, at = Date.now()) {
-  const { settings, unit, model = null, labels, check, words = null, vocabulary = null, question = null, questionLabel = null } = run;
-  return { kind, settings, unit, model, labels, check, words, vocabulary, read: [], at, question, questionLabel };
+  const { settings, unit, model = null, labels, check, words = null, vocabulary = null, question = null, questionLabel = null, sweep = null, picked = false } = run;
+  return { kind, settings, unit, model, labels, check, words, vocabulary, read: [], at, question, questionLabel, sweep, picked };
 }
 
 export const isStable = (run, k) => run.check.matches[k] >= MOSTLY_SAME;

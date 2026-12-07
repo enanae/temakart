@@ -17,24 +17,34 @@ import { renderAreaMap } from '../../map/areaMap.js';
 import { adjustedRand } from '../../core/clustering.js';
 import { typicalWordsOf } from '../../core/clusterWords.js';
 import { stopWordsOf } from '../../core/wordCounts.js';
-import { noteClusterRun, noteTopicRun, setSeed, setUnit, settingsOfRun, settingsOfTopicRun, COMPUTER_UNITS } from '../../core/computerTools.js';
-import { GROUP_KINDS, TYPICAL, RANDOM, defaultSettings, runToKeep, shownGroups, typicalOrder, randomPick, stableLine, readLine } from '../../core/groupRuns.js';
+import { noteClusterRun, noteTopicRun, noteSweep, setSeed, setUnit, settingsOfRun, settingsOfTopicRun, COMPUTER_UNITS } from '../../core/computerTools.js';
+import { GROUP_KINDS, TYPICAL, RANDOM, SWEEP_KS, defaultSettings, runToKeep, shownGroups, typicalOrder, randomPick, stableLine, readLine, hasNumber, sweepRow, mostStable, sweepTrailLine } from '../../core/groupRuns.js';
+import { MODELS, chosenModel } from '../../embed/modelChoice.js';
 import { modelPartHtml, wireModelPart } from './modelPart.js';
 import { memoBlockHtml, wireMemoBlocks, aboutOf } from '../memoBlock.js';
 import { itemsFor, itemsOfQuestion } from './items.js';
 import { carryPatterns, namePattern, patternOf } from '../../core/patterns.js';
 import { runJob } from './workerJob.js';
 
+// Design round 32 (focus group, 7 Dec 2026): each method says what it does
+// to your answers first, its established name in brackets (terminology
+// rule 3). The names alone told 1 to 3 of 9 people what would happen.
+// Agglomerative clustering (average linkage) is no longer offered: on the
+// test file it put 160 to 195 of 200 answers in one cluster and was still
+// reported as the most stable. Runs made with it before still show.
 const METHODS = {
-  [GROUP_KINDS.CLUSTER]: [['kmeans', 'k-means'], ['agglomerative', 'agglomerative clustering'], ['hdbscan', 'BERTopic-style clustering (UMAP + HDBSCAN)']],
-  [GROUP_KINDS.TOPIC]: [['gsdmm', 'GSDMM'], ['lda', 'LDA'], ['nmf', 'NMF']],
+  [GROUP_KINDS.CLUSTER]: [['kmeans', 'Every answer in a cluster (k-means)'], ['hdbscan', 'Clear clusters only; the rest in no cluster (HDBSCAN, as in BERTopic)']],
+  [GROUP_KINDS.TOPIC]: [['gsdmm', 'One topic per answer, for short answers (GSDMM)'], ['lda', 'Several topics per answer, for long texts (LDA)'], ['nmf', 'Several topics per answer, from word weights (NMF)']],
 };
+// The established name alone, for the status line and the screen reader.
+const SHORT = { kmeans: 'k-means', hdbscan: 'HDBSCAN', gsdmm: 'GSDMM', lda: 'LDA', nmf: 'NMF', agglomerative: 'agglomerative clustering' };
 const NOUN = { [GROUP_KINDS.CLUSTER]: 'cluster', [GROUP_KINDS.TOPIC]: 'topic' };
 const MAX_K = 30;
 
 const HELP = {
-  cluster: 'Clustering puts answers with similar embeddings together. k-means splits everything into k clusters; every answer lands in one, also answers that fit none well, so it is the simplest to report. Agglomerative clustering joins the closest answers step by step (average linkage) until k are left, with no random start. BERTopic-style clustering finds dense regions after UMAP, so it chooses the number itself and leaves some answers in no cluster.',
+  cluster: 'Clustering puts answers with similar embeddings together. k-means splits everything into k clusters; every answer lands in one, also answers that fit none well, so it is the simplest to report. HDBSCAN, as in BERTopic, finds dense regions after UMAP, so it chooses the number itself and puts answers that fit no cluster well in no cluster: read those on purpose, they may be the rare views.',
   topic: 'Topic models count words, so they need no embedding model and miss ideas said in other words. GSDMM is made for short texts: each answer gets one topic, and it finds the number itself, up to the number set (Yin and Wang 2014). LDA and NMF are built for longer texts that mix topics; on answers of a sentence or two their topics often follow one common word.',
+  number: 'Stable on a rerun means the app ran the same settings again with the next random seed, and the cluster came back with mostly the same answers. The bars show that for every number of clusters from 3 to 12, so you can choose a number you can defend. Stable means found again, not true: a stable cluster is still a pattern to read.',
   read: 'Most typical answers are the closest to the middle of the group (clusters) or use most of its top words (topics). The two random answers are picked with the seed, so you see more than the best examples. A group that changed on a rerun with the next seed is shown last: read it with care, or try another number of groups.',
   map: 'The map is a picture: distances on it are approximate (UMAP), and how big a clump looks says nothing about how many answers it holds.',
 };
@@ -56,11 +66,13 @@ function visitOf(fileName, project, medianWords, options = {}) {
       [GROUP_KINDS.CLUSTER]: defaultSettings(GROUP_KINDS.CLUSTER, medianWords),
       [GROUP_KINDS.TOPIC]: defaultSettings(GROUP_KINDS.TOPIC, medianWords),
     };
-    if (kept) settings[kept.kind] = { method: kept.settings.method, k: kept.settings.k };
+    if (kept && METHODS[kept.kind].some(([id]) => id === kept.settings.method)) settings[kept.kind] = { method: kept.settings.method, k: kept.settings.k };
     // Design round 31: one question by default, so the clusters follow
     // what students said rather than which question they answered.
     const question = kept ? kept.question : (questionsOf(options.corpus)[0] ?? null);
-    visits.set(fileName, { kind, settings, question, runs: [], open: null, all: new Set(), running: false, error: '', memo: null, naming: '' });
+    // touched: the person chose the number in the sentence or by a bar, so
+    // a run keeps it instead of showing the most stable one.
+    visits.set(fileName, { kind, settings, question, runs: [], open: null, all: new Set(), running: false, error: '', memo: null, naming: '', touched: { [GROUP_KINDS.CLUSTER]: kept?.kind === GROUP_KINDS.CLUSTER, [GROUP_KINDS.TOPIC]: kept?.kind === GROUP_KINDS.TOPIC } });
   }
   return visits.get(fileName);
 }
@@ -77,19 +89,33 @@ function sentenceHtml(project, visit, modelName, modelOpen, corpus) {
   const s = visit.settings[kind];
   const counts = Array.from({ length: MAX_K - 1 }, (_, n) => [n + 2, `${n + 2} ${NOUN[kind]}s`]);
   const method = select('ctMethod', kind === GROUP_KINDS.CLUSTER ? 'Clustering method' : 'Topic model', METHODS[kind], s.method);
-  const k = s.method === 'hdbscan'
+  const k = !hasNumber(s.method)
     ? 'the number of clusters it finds'
     : `${s.method === 'gsdmm' ? 'at most ' : ''}${select('ctK', kind === GROUP_KINDS.CLUSTER ? 'Number of clusters' : 'Number of topics', counts, s.k)}`;
-  const unit = select('ctUnit', 'Unit of analysis', [[COMPUTER_UNITS.ANSWER, 'whole answers'], [COMPUTER_UNITS.PARAGRAPH, 'paragraphs']], project.computerTools.unit);
+  // Design round 32: asked only when some answer has more than one paragraph.
+  const unit = multiParagraph(corpus)
+    ? ` on ${select('ctUnit', 'Unit of analysis', [[COMPUTER_UNITS.ANSWER, 'whole answers'], [COMPUTER_UNITS.PARAGRAPH, 'paragraphs']], project.computerTools.unit)}`
+    : '';
   const questions = questionsOf(corpus);
   const question = questions.length
     ? ` to ${select('ctQuestion', 'Answers to', [['', 'all questions'], ...questions.map((q) => [String(q), questionLabel(corpus, q)])], visit.question === null ? '' : String(visit.question))}`
     : '';
-  const seed = s.method === 'agglomerative' ? 'no random start' : `seed <input class="field small ctWord ctSeedWord" id="ctSeed" data-focus="ctSeed" inputmode="numeric" autocomplete="off" aria-label="Random seed" value="${esc(String(project.computerTools.seed))}">`;
+  const seed = `random seed <input class="field small ctWord ctSeedWord" id="ctSeed" data-focus="ctSeed" inputmode="numeric" autocomplete="off" aria-label="Random seed" value="${esc(String(project.computerTools.seed))}">`;
   const model = kind === GROUP_KINDS.CLUSTER
-    ? `, embeddings of <button class="btn small show ctWord" id="ctModelWord" data-focus="ctModelWord" aria-expanded="${modelOpen}" aria-controls="ctModelBox">${esc(modelName ?? 'the embedding model')}</button>`
+    ? `, embeddings of <button class="btn small show ctWord" id="ctModelWord" data-focus="ctModelWord" aria-expanded="${modelOpen}" aria-controls="ctModelBox">${esc(modelName)}</button>`
     : ', counting words';
-  return `<p class="ctSentence">${method} with ${k} on ${unit}${question}${model}, ${seed}.</p>`;
+  return `<p class="ctSentence">${method} with ${k}${unit}${question}${model}, ${seed}.</p>`;
+}
+
+const multiParagraph = (corpus) => Boolean(corpus?.units?.length) && new Set(corpus.units.map((u) => u.answerId)).size < corpus.units.length;
+
+// Design round 32: the model's short name ("Full model"); its technical
+// name is shown where it is chosen, and in the audit trail.
+function modelNameOf(project) {
+  const id = project.computerTools.model?.id;
+  const chosen = chosenModel();
+  if (!id || chosen.technical.startsWith(id)) return chosen.name;
+  return MODELS.find((m) => m.technical.startsWith(id))?.name ?? id;
 }
 
 const questionLabel = (corpus, q) => corpus.questionName(q) || `Question ${q}`;
@@ -171,9 +197,11 @@ export function groupsPartHtml(options) {
     <p data-help="Clusters and topic models">${esc(HELP.topic)}</p>
     <p data-help="Clusters and topic models">${esc(HELP.read)}</p>
     <p data-help="Clusters and topic models">${esc(HELP.map)}</p>
-    ${sentenceHtml(project, visit, project.computerTools.model?.id ?? null, Boolean(visit.modelOpen), options.corpus)}
+    <p data-help="Clusters and topic models">${esc(HELP.number)}</p>
+    ${sentenceHtml(project, visit, modelNameOf(project), Boolean(visit.modelOpen), options.corpus)}
     ${visit.modelOpen && kind === GROUP_KINDS.CLUSTER ? `<div id="ctModelBox">${modelPartHtml(options)}</div>` : ''}
     <div class="nav"><button class="btn go" id="ctRun" data-focus="ctRun"${ready && !visit.running ? '' : ' disabled'}>${run ? 'Rerun' : `Find ${noun}s`}</button>${ready ? status : '<span class="small">The clusters can be found once the similar answers are ready.</span>'}</div>
+    ${visit.running && visit.sweepLive?.length ? barsHtml(visit.sweepLive, null, noun, true, visit.sweepKs) : ''}
     <div id="ctResult"></div>`;
 }
 
@@ -183,10 +211,11 @@ export function wireGroupsPart(part, options) {
   const setting = () => visit.settings[visit.kind];
   for (const r of $$('input[name="ctKind"]', part)) r.onchange = () => { visit.kind = r.value; visit.open = null; redraw(`ctKind-${r.value}`); };
   $('#ctMethod', part).onchange = (event) => { setting().method = event.target.value; redraw('ctMethod'); };
-  $('#ctK', part)?.addEventListener('change', (event) => { setting().k = Number(event.target.value); });
+  $('#ctK', part)?.addEventListener('change', (event) => { setting().k = Number(event.target.value); visit.touched[visit.kind] = true; });
   const questionBox = $('#ctQuestion', part);
   if (questionBox) questionBox.onchange = () => { visit.question = questionBox.value === '' ? null : questionsOf(corpus).find((q) => String(q) === questionBox.value) ?? null; };
-  $('#ctUnit', part).onchange = (event) => { if (setUnit(project.computerTools, project.history, event.target.value)) onChange(); };
+  const unitBox = $('#ctUnit', part);
+  if (unitBox) unitBox.onchange = (event) => { if (setUnit(project.computerTools, project.history, event.target.value)) onChange(); };
   const seed = $('#ctSeed', part);
   if (seed) seed.onchange = () => { if (setSeed(project.computerTools, project.history, seed.value)) onChange(); else seed.value = project.computerTools.seed; };
   $('#ctRun', part).onclick = () => run(options, visit);
@@ -198,43 +227,107 @@ export function wireGroupsPart(part, options) {
   if (shown && (shown.kind === GROUP_KINDS.TOPIC || corpus?.vectors)) showRun(part, options, visit, shown);
 }
 
-async function run(options, visit) {
-  const { project, corpus, inUse, redraw, onChange, watch } = options;
+// What a sweep's results can be reused for: the same settings but the number.
+const sweepKey = (project, visit, kind) => JSON.stringify([kind, visit.settings[kind].method, project.computerTools.seed, project.computerTools.unit, visit.question, project.computerTools.model?.id ?? null]);
+
+// chosenK: a number pressed in the bars, kept as the person's choice.
+async function run(options, visit, chosenK = null) {
+  const { project, corpus, redraw } = options;
   const { kind } = visit;
   const { unit, seed } = project.computerTools;
   const question = visit.question;
   const what = itemsOfQuestion(itemsFor(corpus, project, unit), question);
+  if (chosenK !== null) { visit.settings[kind].k = chosenK; visit.touched[kind] = true; }
   const settings = { ...visit.settings[kind], seed };
-  const name = METHODS[kind].find(([id]) => id === settings.method)[1];
+  const noun = NOUN[kind];
+  const texts = kind === GROUP_KINDS.TOPIC ? what.items.map((i) => i.text) : null;
+  const stopWords = kind === GROUP_KINDS.TOPIC ? [...stopWordsOf(project.stopWordChanges)] : null;
+  const input = kind === GROUP_KINDS.CLUSTER ? { vectors: what.vectors } : { texts, stopWords };
   visit.error = '';
-  visit.running = `Running ${name} on ${plural(what.items.length, what.unit)}, then again with the next seed to check it…`;
-  redraw('ctRun');
   try {
-    let result;
-    if (kind === GROUP_KINDS.CLUSTER) {
-      result = await runJob({ task: 'cluster', settings, vectors: what.vectors }, { watch }).promise;
+    if (!hasNumber(settings.method)) {
+      visit.running = `Running ${SHORT[settings.method]} on ${plural(what.items.length, what.unit)}, then again with the next seed to check it…`;
+      redraw('ctRun');
+      const result = await runJob({ task: 'cluster', settings, ...input }, { watch: options.watch }).promise;
+      keep(options, visit, { result, settings, what, sweep: null, picked: false });
     } else {
-      const stopWords = [...stopWordsOf(project.stopWordChanges)];
-      result = await runJob({ task: 'topics', settings, texts: what.items.map((i) => i.text), stopWords }, { watch }).promise;
+      // Design round 32: every number from 3 to 12 (and the one chosen),
+      // each with its rerun check; the bars fill in as each finishes.
+      const ks = [...new Set([...SWEEP_KS, ...(visit.touched[kind] ? [settings.k] : [])])].filter((k) => k < what.items.length).sort((a, b) => a - b);
+      visit.sweepLive = [];
+      visit.sweepKs = ks;
+      visit.running = `Comparing ${ks[0]} to ${ks.at(-1)} ${noun}s, each run twice to check it…`;
+      redraw('ctRun');
+      const parts = await runJob({ task: 'sweep', kind, ks, settings, ...input }, {
+        watch: options.watch,
+        onPartial: (part) => {
+          if (!part.result.error) visit.sweepLive.push(sweepRow(part.k, part.result));
+          visit.running = `Comparing ${ks[0]} to ${ks.at(-1)} ${noun}s: ${part.done} of ${part.total} done…`;
+          redraw('ctRun');
+        },
+      }).promise;
+      const done = parts.filter((p) => !p.result.error);
+      if (!done.length) throw new Error(parts[0]?.result.error ?? 'no run finished');
+      const sweep = done.map((p) => sweepRow(p.k, p.result));
+      const best = mostStable(sweep);
+      const k = visit.touched[kind] && done.some((p) => p.k === settings.k) ? settings.k : best;
+      const picked = !visit.touched[kind];
+      visit.settings[kind].k = k;
+      visit.sweepResults = { key: sweepKey(project, visit, kind), byK: new Map(done.map((p) => [p.k, p.result])) };
+      noteSweep(project.history, sweepTrailLine(sweep, k, noun, picked));
+      keep(options, visit, { result: done.find((p) => p.k === k).result, settings: { ...settings, k }, what, sweep, picked });
     }
-    const model = kind === GROUP_KINDS.CLUSTER ? project.computerTools.model ?? { id: inUse, version: 'unknown' } : null;
-    const r = { ...result, settings, unit: what.unit, model, question, questionLabel: question === null ? null : questionLabel(corpus, question) };
-    const outside = r.labels.filter((x) => x < 0).length;
-    if (kind === GROUP_KINDS.CLUSTER) noteClusterRun(project.history, r, outside);
-    else noteTopicRun(project.history, r, outside);
-    const kept = runToKeep(kind, r);
-    project.computerTools.groups = kept;
-    const { carried } = carryNames(project, kept, what);
-    visit.runs.push({ ...kept, line: kind === GROUP_KINDS.CLUSTER ? settingsOfRun(r) : settingsOfTopicRun(r) });
-    visit.open = null;
-    visit.all.clear();
-    options.say(`${plural(r.groups.length, NOUN[kind])} found. ${stableLine(r, NOUN[kind])}${carried.length ? ` ${plural(carried.length, 'name')} carried to the new ${NOUN[kind]}s.` : ''}`);
-    onChange();
   } catch (error) {
     visit.error = `It stopped: ${error.message}`;
   }
+  visit.sweepLive = null;
   visit.running = false;
   redraw('ctRun');
+}
+
+// Keeps a finished run as the one shown: audit trail, names carried, said aloud.
+function keep(options, visit, { result, settings, what, sweep, picked }) {
+  const { project, corpus, inUse, onChange } = options;
+  const { kind } = visit;
+  const question = visit.question;
+  const model = kind === GROUP_KINDS.CLUSTER ? project.computerTools.model ?? { id: inUse, version: 'unknown' } : null;
+  const r = { ...result, settings, unit: what.unit, model, question, questionLabel: question === null ? null : questionLabel(corpus, question), sweep, picked };
+  const outside = r.labels.filter((x) => x < 0).length;
+  if (kind === GROUP_KINDS.CLUSTER) noteClusterRun(project.history, r, outside);
+  else noteTopicRun(project.history, r, outside);
+  const kept = runToKeep(kind, r);
+  project.computerTools.groups = kept;
+  const { carried } = carryNames(project, kept, what);
+  visit.runs.push({ ...kept, line: kind === GROUP_KINDS.CLUSTER ? settingsOfRun(r) : settingsOfTopicRun(r) });
+  visit.open = null;
+  visit.all.clear();
+  const why = picked ? `, the most stable number from ${sweep[0].k} to ${sweep.at(-1).k}` : '';
+  options.say(`${plural(r.groups.length, NOUN[kind])}${why}. ${stableLine(r, NOUN[kind])}${carried.length ? ` ${plural(carried.length, 'name')} carried to the new ${NOUN[kind]}s.` : ''}`);
+  onChange();
+}
+
+// A number pressed in the bars: shown at once when the comparison already
+// ran it with these settings, otherwise run.
+function showNumber(options, visit, k) {
+  const { project, corpus, redraw } = options;
+  const { kind } = visit;
+  const shown = shownRun(project, visit);
+  const ready = visit.sweepResults?.key === sweepKey(project, visit, kind) ? visit.sweepResults.byK.get(k) : null;
+  if (!ready || !shown) { run(options, visit, k); return; }
+  visit.settings[kind].k = k;
+  visit.touched[kind] = true;
+  const what = itemsOfQuestion(itemsFor(corpus, project, project.computerTools.unit), visit.question);
+  keep(options, visit, { result: ready, settings: { ...visit.settings[kind], seed: project.computerTools.seed }, what, sweep: shown.sweep, picked: false });
+  redraw(`ctBar${k}`);
+}
+
+// Design round 32: one bar per number, its height the share of groups
+// stable on a rerun; the number shown is pressed. One Tab stop, arrow keys.
+function barsHtml(sweep, shownK, noun, live = false, allKs = []) {
+  if (!sweep?.length) return '';
+  const pending = allKs.filter((k) => !sweep.some((r) => r.k === k));
+  return `<div class="ctSweep"><h5 id="ctSweepHead">Stable on a rerun, by number of ${noun}s</h5>
+    <div class="ctBars" role="group" aria-labelledby="ctSweepHead" data-arrows>${sweep.map((r) => `<button class="ctBar" data-sweep-k="${r.k}" data-focus="ctBar${r.k}" aria-pressed="${r.k === shownK}"${live ? ' disabled' : ''}><span class="ctBarK">${r.k}</span><span class="srOnly"> ${noun}s: </span><span class="ctBarShare">${r.same}/${r.n}</span><span class="srOnly"> stable</span><span class="ctBarFill" style="--share:${r.n ? (r.same / r.n).toFixed(3) : 0}" aria-hidden="true"></span></button>`).join('')}${pending.map((k) => `<span class="ctBar pending" aria-hidden="true"><span class="ctBarK">${k}</span><span class="ctBarShare">…</span><span class="ctBarFill"></span></span>`).join('')}</div></div>`;
 }
 
 const mapsDrawn = new WeakMap();
@@ -261,7 +354,8 @@ function showRun(part, options, visit, run) {
   // when this run is drawn, once; the saved project keeps the result.
   if (project.computerTools.patterns.some((p) => p.runAt !== run.at) && carryNames(project, run, what).carried.length) options.onChange();
   const elsewhere = project.computerTools.patterns.filter((p) => p.runAt !== run.at);
-  box.innerHTML = `${elsewhere.length ? `<p class="ctElsewhere small">Named in an earlier run, with no matching ${noun} in this one: ${elsewhere.map((p) => `<span class="ctPatternName">“${esc(p.name)}”</span> ${plural(p.answerIds.length, 'answer')}`).join(', ')}. They stay in Pattern refinement, under Read.</p>` : ''}<p class="ctStable">${plural(groups.length, noun)}${outside ? `, ${plural(outside, what.unit)} in no ${noun}` : ''}. ${esc(stableLine(run, noun))}</p>
+  box.innerHTML = `${elsewhere.length ? `<p class="ctElsewhere small">Named in an earlier run, with no matching ${noun} in this one: ${elsewhere.map((p) => `<span class="ctPatternName">“${esc(p.name)}”</span> ${plural(p.answerIds.length, 'answer')}`).join(', ')}. They stay in Pattern refinement, under Read.</p>` : ''}<p class="ctStable">${plural(groups.length, noun)}${run.picked && run.sweep ? `, the most stable number from ${run.sweep[0].k} to ${run.sweep.at(-1).k}` : ''}${outside ? `, ${plural(outside, what.unit)} in no ${noun}` : ''}. ${esc(stableLine(run, noun))}</p>
+    ${visit.running ? '' : barsHtml(hasNumber(run.settings.method) ? run.sweep : null, run.settings.k, noun)}
     ${earlierHtml(visit, run)}
     <div class="ctGroupsAndMap">
       <div>
@@ -271,6 +365,7 @@ function showRun(part, options, visit, run) {
       </div>
       ${run.kind === GROUP_KINDS.CLUSTER ? '<div class="ctMapBeside" id="ctMap" aria-hidden="true"></div>' : ''}
     </div>`;
+  for (const b of $$('[data-sweep-k]', box)) b.onclick = () => showNumber(options, visit, Number(b.dataset.sweepK));
   for (const b of $$('[data-ct-group]', box)) b.onclick = () => { visit.open = Number(b.dataset.ctGroup); visit.memo = null; visit.nameError = ''; options.redraw(`ctGroup${visit.open}`); };
   const nameForm = $('.ctName', box);
   if (nameForm) {
