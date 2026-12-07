@@ -11,13 +11,17 @@ import { $ } from './dom.js';
 
 export const BENCH = '(min-width: 1024px) and (min-height: 560px)';
 const GAP_BELOW = 16;
+const FITTED = false;
 
 // The panes' height: the window, less what sits above the step's body.
 export function fitBench(container, key = '') {
   const work = $('.work', container);
   const body = $('#tabBody', container);
   if (!work || !body) return;
-  const on = matchMedia(BENCH).matches && !work.classList.contains('atHome');
+  // Off for now (Ane, 7 Dec 15:52 UTC: "i am trying to scroll but hardly
+  // any of it works"): panes that scroll on their own left most of the
+  // screen dead to the wheel. The page scrolls again until the redo.
+  const on = FITTED && matchMedia(BENCH).matches && !work.classList.contains('atHome');
   work.classList.toggle('fit', on);
   work.classList.toggle('split', on && Boolean($('.bench', body)));
   document.body.classList.toggle('benchFit', on);
