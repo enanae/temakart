@@ -263,6 +263,7 @@ async function walkRoute(page, device, run, waitForMeaning) {
     await measure(page, run, `Step: ${state.name}`);
     if (!coded && await page.locator('#codeField').count()) {
       coded = true;
+      run.codedAt = state.name;
       await codeSome(page, device, run, waitForMeaning);
       await run.shot(`${state.name}, coded`);
       // The code's close answers and Why these? open other places; come back.
@@ -303,6 +304,27 @@ async function overviewAndMemos(page, run) {
   else run.problems.push('browser Back did not open the Project overview again');
 }
 
+// Design round 29, part 4: a reload keeps your place, and Continue on the
+// overview goes back to the step with the last work, not the last look.
+async function reloadAndContinue(page, run) {
+  const stops = page.locator('[data-home-step]');
+  if (!(await stops.count())) return;
+  await stops.last().click();
+  await sleep(800);
+  const before = (await stepState(page)).name;
+  await page.reload();
+  await page.waitForFunction((was) => document.querySelector('#stepName')?.textContent.trim() === was, before, { timeout: 20000 })
+    .then(() => run.seen.add('reload keeps the step'), () => run.problems.push(`a reload on “${before}” did not open it again`));
+  if (!run.codedAt) return;
+  await press(page, run, 'Overview');
+  await sleep(600);
+  await press(page, run, /^Continue at /);
+  await sleep(800);
+  const at = (await stepState(page)).name;
+  if (at === run.codedAt) run.seen.add('Continue goes to the step with the last work');
+  else run.problems.push(`Continue opened “${at}”, not “${run.codedAt}” where the work was`);
+}
+
 async function runOne(browser, size, variant, waitForMeaning, origin) {
   const device = DEVICES[size];
   const context = await browser.newContext(device.context);
@@ -329,6 +351,7 @@ async function runOne(browser, size, variant, waitForMeaning, origin) {
     await chooseMethod(page, variant, run);
     await walkRoute(page, device, run, waitForMeaning);
     await overviewAndMemos(page, run);
+    await reloadAndContinue(page, run);
   } catch (error) {
     // The first line says what failed; the call log names what it waited for.
     const waited = error.message.split('\n').find((line) => line.includes('waiting for'))?.trim();

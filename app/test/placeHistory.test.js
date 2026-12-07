@@ -97,3 +97,22 @@ test('Cmd or Ctrl with Enter in a text box of a form sends it; Enter alone does 
   assert.ok(!submitsForm({ key: 'Enter', ctrlKey: true, target: { tagName: 'TEXTAREA', form: null } }));
   assert.ok(!submitsForm({ key: 'Enter', ctrlKey: true, target: { tagName: 'INPUT', form: {} } }));
 });
+
+// Design round 29, part 4: a reload keeps your place.
+test('a reload remembers the project and the place it was on, once', () => {
+  const { browser, places } = setUp();
+  places.newFile(2, 'project-a');
+  places.record('step:3', () => {});
+  const reloaded = new PlaceHistory({ history: browser.history, target: browser.target });
+  assert.deepEqual(reloaded.left, { session: 'project-a', key: 'step:3' });
+  assert.equal(reloaded.takeLeft('project-b'), null);
+  assert.equal(reloaded.takeLeft('project-a'), 'step:3');
+  assert.equal(reloaded.takeLeft('project-a'), null);
+});
+
+test('the start page names no project, so a reload there stays on the start page', () => {
+  const { browser, showStart } = setUp();
+  showStart();
+  const reloaded = new PlaceHistory({ history: browser.history, target: browser.target });
+  assert.equal(reloaded.left, null);
+});

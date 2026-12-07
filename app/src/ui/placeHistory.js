@@ -5,6 +5,10 @@
 // 6 Dec). The address stays the same: the data lives in this browser, so
 // a link to a step could not open it anywhere else.
 //
+// A reload keeps your place (design round 29, part 4): the browser keeps
+// the entry's state through a reload, so the entry also names the saved
+// project, and the page that loads opens that project on that place again.
+//
 // Each place is recorded with a key and a function that opens it again.
 // Drawing the same place again adds no entry. Going back runs the
 // place's function; a place from a file that is no longer open (or from
@@ -17,11 +21,22 @@ export class PlaceHistory {
     this.file = 0; // which opened file the places belong to
     this.restoring = false;
     this.fallback = null; // opens the start page
+    this.session = null; // the saved project the places belong to
+    const { session, key } = this.history.state ?? {};
+    this.left = session && key ? { session, key } : null; // where the page was before a reload
     target.addEventListener('popstate', (event) => this.back(event.state?.place));
   }
 
   // A new file was opened: its places are new ones.
-  newFile(file) { this.file = file; }
+  newFile(file, session = null) { this.file = file; this.session = session; }
+
+  // The place a reload left in this project, once: null if none.
+  takeLeft(session) {
+    if (this.left?.session !== session) return null;
+    const { key } = this.left;
+    this.left = null;
+    return key;
+  }
 
   // The page with the start screen, for places that cannot be opened again.
   startPage(open) { this.fallback = open; }
@@ -33,8 +48,9 @@ export class PlaceHistory {
     const place = `${this.file}:${key}`;
     this.places.set(place, { file: this.file, open });
     if (this.history.state?.place === place) return;
-    if (this.history.state?.place) this.history.pushState({ place }, '');
-    else this.history.replaceState({ place }, '');
+    const state = this.session ? { place, session: this.session, key } : { place };
+    if (this.history.state?.place) this.history.pushState(state, '');
+    else this.history.replaceState(state, '');
   }
 
   back(place) {

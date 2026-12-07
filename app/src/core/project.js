@@ -53,12 +53,13 @@ function noteCodes(entries, answerIds, codes) {
 export const ROUTES_VERSION = 11;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, themesCarried = false, visitedSteps = [] } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, themesCarried = false, visitedSteps = [], workStep = null } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
     this.step = step; // the route step last open, or null
     this.visitedSteps = new Set(visitedSteps); // names of the steps opened (design round 29: ticks in the list of steps)
+    this.workStep = Number.isInteger(workStep) ? workStep : null; // the step of the last real work: where Continue goes (design round 29, part 4)
     this.rounds = rounds; // epic H12: [{ n, at, note, saved }] for each round finished
     this.deid = Deidentification.fromJSON(deid); // epic B: decisions on words that may identify a student
     this.wordForms = { ...wordForms }; // epic C1: { word: [forms the person added] }
@@ -126,6 +127,7 @@ export class Project {
     this.methodNoteSeen = true;
     this.step = null; // the new route starts at its first step
     this.visitedSteps = new Set();
+    this.workStep = null;
     if (otherLoop) { this.rounds = []; this.loopEnded = null; } // another method's loop starts at round 1
     this.history.add(`${first ? 'Chose' : 'Changed'} the method: ${label}`, { ...METHOD, flag: resets.length ? `Back to this method’s defaults: ${resets.join('; ')}. The codes stay.` : '' });
     if (this.help === null) this.history.add(`Chose when the computer helps: ${HELP_NAMES[help]}`, METHOD);
@@ -878,6 +880,7 @@ export class Project {
       methodNoteSeen: this.methodNoteSeen,
       step: this.step,
       visitedSteps: [...this.visitedSteps],
+      workStep: this.workStep,
       rounds: this.rounds,
       loopEnded: this.loopEnded,
       deid: this.deid,

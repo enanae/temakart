@@ -172,6 +172,7 @@ export class Workspace {
   }
 
   changed() {
+    this.project.workStep = this.routeNav?.current ?? this.project.step; // where Continue goes back to (design round 29)
     this.save();
     this.render();
   }
