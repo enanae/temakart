@@ -7,11 +7,11 @@ import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { piecesHtml } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
-import { productName, quotesByCategory, studentsIn, extrasOf, mainOf, MAIN } from '../core/report.js';
+import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, MAIN } from '../core/report.js';
 import { levelName } from '../core/methods.js';
 import { matrixHtml, wordsHtml } from './reportMain.js';
 import { extrasHtml } from './reportProducts.js';
-import { piecesOfAnswer, piecesText, quotePieces } from '../core/quotes.js';
+import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
 import { methodDraft, coreqCovered, draftText } from '../core/methodDraft.js';
 import { toolOn, routeOf } from '../core/route.js';
 import { BUILD_ID } from './version.js';
@@ -70,9 +70,8 @@ function groupsHtml(ws) {
   const { groups, loose } = quotesByCategory(project);
   const personOf = (id) => answersOf(ws).byId.get(id)?.personId;
   const called = project.method?.called ?? 'themes';
-  const howTo = '<p class="small">To add a quote, select words in an answer and press <b>Use as quote</b>.</p>';
   if (!groups.length && !loose.length) {
-    return `${readyLineHtml(ws, `Your ${called} show here with the quotes you choose. You have no quotes yet: select words in an answer and press Use as quote.`, { tab: 'code' })}<p data-help="Quotes">Your ${esc(called)} show here with the quotes you choose for them. To choose a quote, select words in an answer in any reading step and press Use as quote.</p>`;
+    return `${readyLineHtml(ws, `Your ${called} show here, and you choose quotes for each of them here. You have no ${called} yet.`)}<p data-help="Quotes">Under each of your ${esc(called)}, Choose quotes lists the answers and coded words that carry its codes. Use as quote keeps the whole passage shown. To quote only some words, select them in an answer in any reading step and press Use as quote there.</p>`;
   }
   const levels = groups.some((g) => g.depth > 0);
   const book = project.categories;
@@ -81,10 +80,33 @@ function groupsHtml(ws) {
     <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}"><span class="swatch" style="background:var(${category.colour})" aria-hidden="true"></span>${levels ? `${number} ` : ''}${esc(category.name)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
     <p class="small">${plural(studentsIn(project, category, personOf), 'student')}${codes.length ? ` · codes: ${codes.map(esc).join(', ')}` : ' · no codes yet'}</p>
     ${category.difference ? `<p class="small">What sets it apart: ${esc(category.difference)}</p>` : ''}
-    ${quotesHtml(ws, quotes, category.id)}</section>`).join('');
+    ${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}</section>`).join('');
   const rest = loose.length ? `<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
     <p class="small">Their answers have no code that is in one of your ${esc(called)}.</p>${quotesHtml(ws, loose, 'loose')}</section>` : '';
-  return `${howTo}${blocks}${rest}`;
+  return `${blocks}${rest}`;
+}
+
+// Design round 28 (round 11, problem 3): quotes are chosen here, under
+// the category they are for, from the passages that carry its codes.
+const SHOWN_WORDS = 60;
+function chooseQuotesHtml(ws, category) {
+  const open = ws.reportChoosing === category.id;
+  const button = `<div class="nav"><button class="btn small show" data-choose-quotes="${category.id}" data-focus="choose-${category.id}" aria-expanded="${open}">Choose quotes</button></div>`;
+  if (!open) return button;
+  const { byId } = answersOf(ws);
+  const { passages, more } = quoteCandidates(ws.project, category, (id) => byId.get(id)?.text ?? null);
+  if (!passages.length) return `${button}<p class="small">No answers to quote: every passage with its codes is a quote already, or none has its codes yet.</p>`;
+  const items = passages.map((p) => {
+    const answer = byId.get(p.answerId);
+    const words = piecesText(quotePieces(piecesOfAnswer(ws.project.deid, answer.id, answer.personId, answer.text), p)).trim().split(/\s+/);
+    const shown = words.length > SHOWN_WORDS ? `${words.slice(0, SHOWN_WORDS).join(' ')} …` : words.join(' ');
+    const key = `${p.answerId}|${p.from}|${p.to}`;
+    return `<li class="reportQuote"><blockquote>“${esc(shown)}”</blockquote>
+      <div class="nav"><button class="btn small make" data-pick-quote="${esc(key)}" data-focus="pick-${esc(key)}">Use as quote</button>
+      <button class="btn small go" data-open-answer="${esc(p.answerId)}">Open the answer</button></div></li>`;
+  }).join('');
+  return `${button}<p class="small">Use as quote keeps the whole passage. To quote fewer words, open the answer and select them.</p>
+    <ul class="reportQuotes">${items}</ul>${more ? `<p class="small">${plural(more, 'more passage')} after these.</p>` : ''}`;
 }
 
 function draftFacts(ws) {
@@ -164,6 +186,25 @@ function wireReport(body, ws) {
   }
   for (const button of $$('[data-sheet]', body)) {
     button.onclick = () => { ws.reportSheet = Number(button.dataset.sheet); ws.focusNext(button.dataset.focus); ws.render(); };
+  }
+  for (const button of $$('[data-choose-quotes]', body)) {
+    button.onclick = () => {
+      ws.reportChoosing = ws.reportChoosing === button.dataset.chooseQuotes ? null : button.dataset.chooseQuotes;
+      ws.focusNext(button.dataset.focus);
+      ws.render();
+    };
+  }
+  for (const button of $$('[data-pick-quote]', body)) {
+    button.onclick = () => {
+      const [answerId, from, to] = button.dataset.pickQuote.split('|');
+      const answer = answersOf(ws).byId.get(answerId);
+      const place = { answerId, personId: answer.personId, from: Number(from), to: Number(to) };
+      const words = wordsIn(piecesText(quotePieces(piecesOfAnswer(project.deid, answerId, answer.personId, answer.text), place)));
+      project.chooseQuote(place, { who: ws.quoteWho?.(answerId) ?? `answer ${answerId}`, words });
+      ws.focusNext(`choose-${ws.reportChoosing}`);
+      ws.changed();
+      ws.say(`Kept as a quote for the report (${project.quotes.size} so far).`);
+    };
   }
   for (const button of $$('[data-open-answer]', body)) {
     button.onclick = () => openQuoted(ws, { answerId: button.dataset.openAnswer, from: 0 });

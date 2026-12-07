@@ -1,7 +1,9 @@
 // Theoretical coding (Glaser 1978, Charmaz 2014), axial coding (Strauss
 // and Corbin 1990), connecting codes (hybrid): design round 4, option A.
 // 1. Compare two categories or codes: the answers only in one, only in the
-//    other, and in both, with student counts.
+//    other, and in both, with student counts. Design round 27: drawn as two
+//    overlapping circles; one part's answers show at a time (Both first).
+// 3. Design round 27: the relations are also drawn, core in the middle.
 // 2. Name how they relate, in the method's own words, with a memo.
 // 3. The relations so far; in grounded theory, the core category.
 // 4. In grounded theory, sort the memos (theoretical sorting).
@@ -12,6 +14,7 @@ import { relationWords, hasCoreCategory } from '../../core/relations.js';
 import { subjectsOf } from '../../core/memos.js';
 import { groupWords } from '../../core/methods.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
+import { overlapHtml, relationsMapHtml } from './relateDrawings.js';
 
 const SHOWN = 3;
 
@@ -115,22 +118,24 @@ function compareHtml(ws, things) {
     ['Only B', [...inB].filter((id) => !inA.has(id)), 'onlyB'],
   ];
   ws.relateShowAll ??= new Set();
-  const columns = lists.map(([title, ids, key]) => {
-    const students = new Set(ids.map((id) => ws.studentOf(id))).size;
-    const all = ws.relateShowAll.has(key);
-    const shown = all ? ids : ids.slice(0, SHOWN);
-    const items = shown.map((id) => {
-      const i = ws.indexById.get(id);
-      return i === undefined ? '' : `<li><p class="small">${esc(ws.studentName(i))}</p><p class="quote relateQuote">${markedHtml(ws, ws.answers[i])}</p></li>`;
-    }).join('');
-    return `<div class="relateColumn"><h4>${title}</h4>
+  const counts = Object.fromEntries(lists.map(([, ids, key]) => [key, ids.length]));
+  // Both first; when no answer has both, the first part that has answers.
+  ws.relatePart ??= counts.both ? 'both' : lists.find(([, ids]) => ids.length)?.[2] ?? 'both';
+  const [title, ids, key] = lists.find(([, , k]) => k === ws.relatePart);
+  const students = new Set(ids.map((id) => ws.studentOf(id))).size;
+  const all = ws.relateShowAll.has(key);
+  const shown = all ? ids : ids.slice(0, SHOWN);
+  const items = shown.map((id) => {
+    const i = ws.indexById.get(id);
+    return i === undefined ? '' : `<li><p class="small">${esc(ws.studentName(i))}</p><p class="quote relateQuote">${markedHtml(ws, ws.answers[i])}</p></li>`;
+  }).join('');
+  const column = `<div class="relateColumn"><h4>${title}</h4>
       <p class="small"><b>${plural(ids.length, 'answer')}</b> · ${plural(students, 'student')}</p>
       ${items ? `<ul class="relateList">${items}</ul>` : ''}
       ${!all && ids.length > SHOWN ? `<button class="btn small" data-show-all="${key}" data-focus="showAll-${key}">Show all ${ids.length}</button>` : ''}</div>`;
-  }).join('');
   // How they relate comes first: it is what the step makes; the answers
   // below are the evidence for it.
-  return `${head}${relateFormHtml(ws, a, b)}<p class="small">A is ${esc(nameOf(project, a))}. B is ${esc(nameOf(project, b))}.</p><div class="relateColumns">${columns}</div>`;
+  return `${head}${relateFormHtml(ws, a, b)}<p class="small">A is ${esc(nameOf(project, a))}. B is ${esc(nameOf(project, b))}.</p>${overlapHtml(counts, ws.relatePart)}${column}`;
 }
 
 function relateFormHtml(ws, a, b) {
@@ -156,10 +161,15 @@ function relationsHtml(ws, gt) {
   const { project } = ws;
   const { relations } = project;
   const name = (thing) => esc(nameOf(project, thing));
-  const items = relations.relations.map((r, k) => `<li class="relationRow"><span>${name(r.from)} <b>${esc(r.words)}</b> ${name(r.to)}</span>
+  const label = (thing) => thingsOf(project).find((t) => valueOf(t) === valueOf(thing))?.label ?? nameOf(project, thing);
+  const chip = (thing) => `<span class="relChip">${esc(label(thing))}</span>`;
+  const items = relations.relations.map((r, k) => `<li class="relationRow"><span><span class="srOnly">${name(r.from)} ${esc(r.words)} ${name(r.to)}</span><span aria-hidden="true">${chip(r.from)} → ${esc(r.words)} → ${chip(r.to)}</span></span>
     <button class="btn small away" data-remove-relation="${esc(r.id)}" data-focus="removeRelation-${k}">Remove</button></li>`).join('');
   const core = gt ? coreHtml(ws) : '';
+  const map = relationsMapHtml(thingsOf(project).map((t) => ({ key: valueOf(t), label: t.label })),
+    relations.relations.map((r) => ({ from: valueOf(r.from), words: r.words, to: valueOf(r.to) })), gt ? valueOf(relations.core) || null : null);
   return `<h3 id="relationsTitle">2. Your relations</h3>
+    ${map}
     ${items ? `<ul class="relationList">${items}</ul>` : '<p class="small">No relations yet. Compare two above and add how they relate.</p>'}
     ${core}`;
 }
@@ -205,6 +215,7 @@ function wire(body, ws) {
   const pick = (side) => (event) => {
     ws.relatePick[side] = thingOf(event.target.value);
     ws.relateShowAll = new Set();
+    ws.relatePart = null;
     ws.focusNext(event.target.dataset.focus);
     ws.render();
   };
@@ -216,6 +227,12 @@ function wire(body, ws) {
     ws.focusNext('relateSwap');
     ws.render();
     ws.say('Swapped A and B.');
+  });
+  // The circles and the three buttons under them choose the same part.
+  for (const part of $$('[data-part]', body)) part.addEventListener('click', () => {
+    ws.relatePart = part.dataset.part;
+    ws.focusNext(`part-${part.dataset.part}`);
+    ws.render();
   });
   for (const button of $$('[data-show-all]', body)) button.onclick = () => {
     ws.relateShowAll.add(button.dataset.showAll);

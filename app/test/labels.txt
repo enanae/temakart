@@ -208,7 +208,6 @@ Codebook for NVivo, ATLAS.ti or MAXQDA	baseline 2026-12-06
 Codebook from theory	baseline 2026-12-06
 Codebook versions	baseline 2026-12-06
 Codebook with definitions	baseline 2026-12-06
-Coded	baseline 2026-12-06
 Coded parts	baseline 2026-12-06
 Coded “…”	guide
 Coded, but unlike the others	baseline 2026-12-06
@@ -550,7 +549,6 @@ Move to	baseline 2026-12-06
 Move up	baseline 2026-12-06
 Move “…” down	baseline 2026-12-06
 Move “…” to Choose a code…	baseline 2026-12-06
-Move “…” to Choose…	baseline 2026-12-06
 Move “…” up	baseline 2026-12-06
 Move …	baseline 2026-12-06
 Moved the category “…” to the top level	baseline 2026-12-06
@@ -653,7 +651,6 @@ Phenomenography	baseline 2026-12-06
 Places and institutions	baseline 2026-12-06
 Predicts: …	baseline 2026-12-06
 Preliminary coding	baseline 2026-12-06
-Preview of the answers	baseline 2026-12-06
 Previous K	baseline 2026-12-06
 Project	baseline 2026-12-06
 Project for NVivo, ATLAS.ti or MAXQDA (REFI-QDA)	baseline 2026-12-06
@@ -683,7 +680,6 @@ Read every answer to one question	baseline 2026-12-06
 Read one whole interview	baseline 2026-12-06
 Read the answers	baseline 2026-12-06
 Read these	baseline 2026-12-06
-Read ….…	baseline 2026-12-06
 Recheck …	baseline 2026-12-06
 Rechecked “…” for …: still fits	baseline 2026-12-06
 Referential aspect: what it is seen as …	baseline 2026-12-06
@@ -761,7 +757,6 @@ Show all …	baseline 2026-12-06
 Show all … codes	baseline 2026-12-06
 Show as a map	baseline 2026-12-06
 Show as a table	baseline 2026-12-06
-Show beside each answer Background columns, also for comparing groups	plain: the same words, shortened (design round 23)
 Show every use	baseline 2026-12-06
 Show similar answers	plain: design round 25, the one button while coding blind ("similar answers" as in the guide)
 Show from now on	baseline 2026-12-06
@@ -814,8 +809,6 @@ Students (familiarisation)	baseline 2026-12-06
 Students here	baseline 2026-12-06
 Students per group	baseline 2026-12-06
 Students with this code, filled when charted. Arrow keys move, Enter goes to the student.	baseline 2026-12-06
-Students …	baseline 2026-12-06
-Students …–…	baseline 2026-12-06
 Summarising the data	baseline 2026-12-06
 Summary for …	baseline 2026-12-06
 Summative	baseline 2026-12-06
@@ -1049,6 +1042,9 @@ Next cluster	field: cluster (cluster analysis)
 Next answers	plain: the next run of answers
 Mark as read	software: email and feed readers
 ‹ Methods	software: iOS back button names the list it returns to
+Move … to Choose…	plain: the same Move to list, for one or several codes pressed together (design round 28)
+Moved the codes … to …	plain: audit trail line for Move to with several codes (design round 28)
+Choose quotes	plain: as Use as quote; opens the passages of a category to quote from, in the report (design round 28)
 Add … to your steps	plain: says what the press does (design round 27, route line tray)
 Left out by this method (…)	plain: the Method panel's existing wording for a tool the method's authors leave out, with the reason
 Not in your steps	plain: the tray of tools the route does not use (design round 27)
@@ -1072,3 +1068,8 @@ Jowsey and colleagues 2025	field: citation (open letter on generative AI in refl
 One clustering or topic model run	guide
 How similar answers are found	plain: guide term Finding similar answers (embedding step)
 How similar answers are found Each answer becomes a list of numbers; answers whose numbers point the same way count as similar. What that catches and what it misses, measured.	plain: guide term Finding similar answers (embedding step)
+Your data by question and students	plain: screen reader name for the overview's strips (design round 27)
+Shown with each answer (attribute)	software: NVivo and ATLAS.ti call background variables attributes; plain words first (guide rule 3)
+Not used	plain: a column the app does not read
+Shown with each answer (attribute) Background columns, also for comparing groups	software: NVivo attributes; same words as the sheet key
+Answers to show	plain: screen reader name for the Only A / Both / Only B choice (design round 27)
