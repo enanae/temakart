@@ -10,8 +10,6 @@ import { plural } from '../plural.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
 import { partsDecorator } from './parts.js';
-import { searchedWith } from '../../core/closeToCode.js';
-import { showHowItReads } from './howItReads.js';
 
 // Epic A4: "Bring in a codebook" opens a file picker; the file is read in
 // this browser like the interview file, and only the codes, definitions,
@@ -186,43 +184,6 @@ function versionList(ws, code) {
   return `<div class="bookForm"><p class="small">Earlier versions, newest first.</p>${rows}</div>`;
 }
 
-// Design round 14: the answers closest in meaning to the code, from its
-// definition and its answers, each with Apply code and Open. A list to read
-// from, never a verdict, so there is no cut-off and no score.
-const CLOSE_STATES = {
-  waiting: (ws) => `<p class="small" tabindex="-1" data-focus="closeLede">Answers close to a code can be found once the similar answers are ready.</p>${ws.meaningStatus.slot()}`,
-  empty: (ws, code) => `<p class="small" tabindex="-1" data-focus="closeLede">Write a definition above, or apply “${esc(code)}” to an answer, first. The search uses those; a code's name alone says too little.</p>`,
-  reading: () => '<p class="small" role="status" tabindex="-1" data-focus="closeLede">Reading the definition with the embedding model, in this browser.</p>',
-  failed: (ws, code, search) => `<p class="formError" role="alert" tabindex="-1" data-focus="closeLede">The search did not work: ${esc(search.error)}</p>`,
-  ready: (ws, code, search) => closeList(ws, code, search),
-};
-
-function closePanel(ws, code) {
-  const search = ws.closeSearch;
-  if (!search || search.code !== code) return '';
-  return `<div class="bookForm">${CLOSE_STATES[search.state](ws, code, search)}</div>`;
-}
-
-function closeList(ws, code, search) {
-  const has = new Set(ws.project.codes.answersWith(code));
-  const open = search.hits.filter(({ index }) => !has.has(ws.answer(index).id));
-  const shown = open.slice(0, search.shown);
-  const more = Math.min(10, open.length - shown.length);
-  const changed = search.definition !== ws.project.codeCards.of(code).definition.trim()
-    ? '<p class="small">The definition has changed since this search. <button class="btn small go" id="closeAgain" data-focus="closeAgain">Search again</button></p>' : '';
-  const cards = shown.map(({ index }, k) => {
-    const { html, who } = answerLine(ws, ws.answer(index).id);
-    return `<div class="bookAnswer"><p><span class="t">${html}</span> <small>${esc(who)}</small></p>
-      <div class="nav"><button class="btn small make" data-apply-close="${index}" data-focus="closeApply-${k}">Apply code “${esc(code)}”</button><button class="btn small go" data-go="${index}" data-focus="closeGo-${k}">Open in ${coding(ws)}</button></div></div>`;
-  }).join('');
-  return `<p class="small" tabindex="-1" data-focus="closeLede">Answers without “${esc(code)}”, closest in meaning to ${searchedWith(Boolean(search.definition), search.coded)} first.</p>
-    <div class="nav"><button class="btn small show" id="closeHow" data-focus="closeHow">How the computer reads</button></div>
-    <p data-help="Answers close to a code">The embedding model reads them in this browser. It ranks, it does not judge: read each answer before you apply the code.</p>
-    ${changed}
-    <div class="bookAnswers">${cards}</div>
-    ${more > 0 ? `<button class="btn small" id="moreClose" data-focus="moreClose">Show ${more} more</button>` : ''}`;
-}
-
 function mergePanel(ws, code) {
   const others = ws.project.codeNames().filter((c) => c !== code).map((c) => ({ code: c, students: students(ws, c) }));
   if (!others.length) return '<p class="small">There is no other code to merge with yet.</p>';
@@ -255,7 +216,6 @@ function panelBody(ws, code) {
     case 'split': return splitPanel(ws, code);
     case 'recheck': return recheckList(ws, code);
     case 'versions': return versionList(ws, code);
-    case 'close': return closePanel(ws, code);
     default: return '';
   }
 }
@@ -300,8 +260,8 @@ function card(ws, code) {
     ${changeLine(ws, code)}
     ${suggestedLine(ws, code)}
     ${['recheck', 'versions'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
-    <div class="cardActs nav">${['merge', 'split', 'answers', 'close'].map((p) => panelButton(ws, p, code)).join('')}</div>
-    ${['merge', 'split', 'answers', 'close'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
+    <div class="cardActs nav">${['merge', 'split', 'answers'].map((p) => panelButton(ws, p, code)).join('')}<button class="btn small" id="bookClose" data-focus="bookClose">${PANELS.close}</button></div>
+    ${['merge', 'split', 'answers'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
     ${categoryLine(ws, code)}
     ${memoBlockHtml({ kind: 'code', ref: code }, ws.memosAbout({ kind: 'code', ref: code }), ws.memoWriting)}
   </div>`;
@@ -380,28 +340,19 @@ function wireShare(body, ws) {
   $('#shareSave', body)?.addEventListener('click', () => ws.shareCodebook());
 }
 
-function wireClose(body, ws, code) {
-  for (const button of $$('[data-apply-close]', body)) {
-    button.onclick = () => ws.applyCode(Number(button.dataset.applyClose), code, button.dataset.focus, 'an answer found close to the code');
-  }
-  $('#moreClose', body)?.addEventListener('click', () => { ws.closeSearch.shown += 10; ws.focusNext('moreClose'); ws.render(); });
-  $('#closeAgain', body)?.addEventListener('click', () => { ws.findCloseToCode(code); ws.focusNext('closeLede'); ws.render(); });
-  $('#closeHow', body)?.addEventListener('click', () => showHowItReads(ws));
-}
-
 function wire(body, ws, code) {
   wireBringIn(body, ws);
   wireShare(body, ws);
   for (const row of $$('[data-book]', body)) row.onclick = () => ws.chooseBookCode(row.dataset.book);
   for (const button of $$('[data-panel]', body)) {
     const panel = button.dataset.panel;
-    const firstFocus = { answers: 'answers-0', example: 'example-0', merge: 'mergeInto', split: 'split-0', recheck: 'recheck-0', versions: 'panel-versions', close: 'closeLede', suggested: 'suggested-0' }[panel];
+    const firstFocus = { answers: 'answers-0', example: 'example-0', merge: 'mergeInto', split: 'split-0', recheck: 'recheck-0', versions: 'panel-versions', suggested: 'suggested-0' }[panel];
     button.onclick = () => {
-      if (panel === 'close' && ws.bookPanel !== 'close') ws.findCloseToCode(code);
       ws.showBookPanel(panel, firstFocus);
     };
   }
-  wireClose(body, ws, code);
+  // Design round 30: answers close to the code are found on the Suggestions tab (one door).
+  $('#bookClose', body)?.addEventListener('click', () => ws.openSuggestions(code));
   $('#removeSuggested', body)?.addEventListener('click', () => ws.removeSuggested(code));
 
   const name = $('#cardCodeField', body);

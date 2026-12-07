@@ -197,8 +197,8 @@ test('the coding list draws only the answers near the open one, the rest one pre
 
 test('semantic search in every method: the code chip opens answers close to the code, one search', () => {
   const read = (f) => readFileSync(new URL(`../src/ui/coding/${f}`, import.meta.url), 'utf8');
-  assert.match(read('readCodeTab.js'), /openCard\(ws\.peekCode, 'close'\)/);
-  assert.match(read('codingWorkspace.js'), /if \(panel === 'close'\) this\.findCloseToCode/);
+  assert.match(read('readCodeTab.js'), /openSuggestions\(ws\.peekCode\)/);
+  assert.match(read('codingWorkspace.js'), /openSuggestions\(code\) \{/);
   assert.match(read('codebookTab.js'), /ws\.keepsCodebook\(\) \|\| rule/, 'no coding rule field where the method keeps no codebook');
 });
 
