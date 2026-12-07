@@ -18,7 +18,7 @@ export function mountPrivacyStrip(container, watch) {
   container.innerHTML = `<span class="lock">${LOCK_ICON} <span class="wideOnly">Runs on your computer</span></span>
     <span><span class="wideOnly">Text sent out: </span><b id="sentBytes">0 bytes</b><span class="narrowOnly"> sent out</span></span>
     <span class="wideOnly">Other websites contacted: <b class="otherSites">0</b></span>
-    <button class="btn small show" id="howMeasured" aria-expanded="false" aria-controls="howText"><span class="wideOnly">${LABELS.wide[0]}</span><span class="narrowOnly">${LABELS.narrow[0]}</span></button>
+    <button class="btn small" id="howMeasured" aria-expanded="false" aria-controls="howText"><span class="wideOnly">${LABELS.wide[0]}</span><span class="narrowOnly">${LABELS.narrow[0]}</span></button>
     <div class="how" id="howText" hidden>
       <p class="narrowOnly">Runs on your computer. Other websites contacted: <b class="otherSites">0</b>.</p>
       <p>The page counts every upload it makes and every file it asks for from a website other than its own. The embedding model and all other files come from the same place as the app. Your file is read in memory and is never uploaded. ${VERSION_CHECK} The browser is also told to block any connection to another website.</p>
@@ -29,13 +29,17 @@ export function mountPrivacyStrip(container, watch) {
     for (const b of $$('.otherSites', container)) b.textContent = String(otherSiteRequests);
     container.classList.toggle('alert', bytesSent > 0 || otherSiteRequests > 0);
   });
-  $('#howMeasured', container).onclick = (event) => {
-    const text = $('#howText', container);
-    text.hidden = !text.hidden;
-    const open = Number(!text.hidden);
-    const button = event.currentTarget;
-    button.setAttribute('aria-expanded', String(!text.hidden));
-    $('.wideOnly', button).textContent = LABELS.wide[open];
-    $('.narrowOnly', button).textContent = LABELS.narrow[open];
+  const button = $('#howMeasured', container);
+  const text = $('#howText', container);
+  const show = (open) => {
+    text.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    $('.wideOnly', button).textContent = LABELS.wide[Number(open)];
+    $('.narrowOnly', button).textContent = LABELS.narrow[Number(open)];
   };
+  button.onclick = () => show(text.hidden);
+  // Design round 29: the details lie over the page, so a press elsewhere
+  // or Escape closes them, as with any small sheet.
+  document.addEventListener('pointerdown', (event) => { if (!text.hidden && !container.contains(event.target)) show(false); });
+  container.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !text.hidden) { show(false); button.focus(); } });
 }

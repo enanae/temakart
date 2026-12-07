@@ -6,6 +6,7 @@
 // Every change re-draws the tab, so the workspace remembers which control
 // had focus and puts focus back on it, and tells screen readers when the
 // answer being read changes.
+import { markRail, watchWidth } from './frameRail.js';
 import { $, esc } from './dom.js';
 import { SCREENS, toolOn } from '../core/route.js';
 import { blindNumbers } from '../core/answers.js';
@@ -104,6 +105,7 @@ export class Workspace {
     </section>`;
     this.routeNav.wire(this.container, this);
     placeProjectBox($('.work', this.container));
+    watchWidth(() => markRail(this.container, this));
     $('#newFile').onclick = this.onNewFile;
     this.projectBar = wireProjectBar(this.container, { project: this.project, method: this.method, onChange: () => this.changed(), openMemos: () => this.method.memos?.() });
     wireSelectionBar(this);
@@ -127,6 +129,7 @@ export class Workspace {
     const focusKey = this.takeFocusRequest() ?? document.activeElement?.closest?.('[data-focus]')?.dataset.focus;
     refreshWordsToCheck(this);
     this.routeNav.follow(this.container, this.tab);
+    markRail(this.container, this);
     const progress = $('#progress', this.container);
     progress.hidden = this.tab !== 'read'; // one count, on the reading step only
     progress.textContent = this.readCount();

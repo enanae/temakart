@@ -34,6 +34,7 @@ import { followScreen } from './ui/tabTitle.js';
 import { startArrowGroups } from './ui/arrowGroups.js';
 import { startIsolation } from './isolation.js';
 import { PlaceHistory } from './ui/placeHistory.js';
+import { railHeadHtml } from './ui/frameRail.js';
 import { startSubmitKey } from './ui/submitKey.js';
 
 const watch = new NetworkWatch();
@@ -285,6 +286,7 @@ async function startReading(file, session) {
   // The screen in use saves, so its own place (such as the paragraph being
   // read) is kept with the step.
   const keepStep = (i) => {
+    if (steps[i]?.home) project.visitedSteps.add(steps[i].label);
     if (project.step === i) return;
     project.step = i;
     if (workspace) workspace.save();
@@ -300,7 +302,7 @@ async function startReading(file, session) {
     if (workspace) progress.remove(workspace.meaningStatus);
     atTop();
     const Kind = opening || to === SCREENS.CODING ? CodingWorkspace : Workspace;
-    const route = { steps, step, onOpenStep: openStep, onStepChange: keepStep, onPlace: recordPlace };
+    const route = { steps, step, onOpenStep: openStep, onStepChange: keepStep, onPlace: recordPlace, head: railHeadHtml(project) };
     workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, method: methodActions, route, opening, readOne: (text, onStarting) => model.readOne(text, onStarting), watch, modelInUse: () => modelInUse });
     keepStep(step);
     progress.add(workspace.meaningStatus);

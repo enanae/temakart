@@ -56,7 +56,7 @@ kbd{font:600 var(--t-foot)/1 "Figtree",system-ui,sans-serif;border:1px solid var
 .narrowOnly{display:none}
 .srOnly{position:absolute;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* left:0: text for screen readers inside a scrolled table must not widen the page */
 .privacy.alert b{color:var(--alert)}
-.page{max-width:1180px;margin:0 auto;padding-block:28px 48px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.page{max-width:var(--pageW,1180px);margin:0 auto;padding-block:28px 48px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 
 /* version line at the foot of every screen; the update notice joins it when a newer version is live */
 .foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:var(--t-foot);color:var(--soft);border-top:1px solid var(--line);padding-block:12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
@@ -98,7 +98,7 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 }
 /* The header and footer line up with the page's own edges on a wide screen. */
 @media (min-width:601px){
-  .top,.foot{padding-left:calc(max((100% - 1180px) / 2, 0px) + max(4vw,16px,env(safe-area-inset-left,0px)));padding-right:calc(max((100% - 1180px) / 2, 0px) + max(4vw,16px,env(safe-area-inset-right,0px)))}
+  .top,.foot{padding-left:calc(max((100% - var(--pageW,1180px)) / 2, 0px) + max(4vw,16px,env(safe-area-inset-left,0px)));padding-right:calc(max((100% - var(--pageW,1180px)) / 2, 0px) + max(4vw,16px,env(safe-area-inset-right,0px)))}
 }
 :is(.btn,.routeStep,.field,.card,.chip,.drop):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .nav{display:flex;gap:8px;flex-wrap:wrap}
@@ -1413,3 +1413,50 @@ button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;p
 .relWordsBg{fill:#e7f4f7}
 .relWords{font:400 11px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
 .relChip{display:inline-block;border:1px solid var(--ink);border-radius:8px;padding:1px 8px;font-weight:600}
+/* Design round 29 (round 11, problems 1 and 6; Ane's brief on trust): on a
+   laptop the steps are a lasting list at the left of every step, with the
+   method and its source on top, a tick on steps you have been to, the
+   current step's measure, and Memos, Method, Audit trail at its foot.
+   The list takes no height of its own in the grid (so short steps keep
+   their rows) and stays in view while the step scrolls. */
+.railMethod,.railTick,.stepMeasure{display:none}
+@media (min-width:1024px){
+  .work:not(.atHome){display:grid;grid-template-columns:208px minmax(0,1fr);column-gap:32px;align-items:start;min-height:560px}
+  .work:not(.atHome) > *{grid-column:2}
+  .work:not(.atHome) > .route{display:block;grid-column:1;grid-row:1 / span 40;height:0;overflow:visible;position:sticky;top:12px;padding:0;align-self:start}
+  .work:not(.atHome) .route .railMethod{display:grid;gap:2px;margin:4px 0 12px;font-size:var(--t-sub);line-height:1.3}
+  .work:not(.atHome) .route .railMethod .small{color:var(--soft)}
+  .work:not(.atHome) .route ol{display:grid;gap:2px;flex-wrap:nowrap}
+  .work:not(.atHome) .route li{display:grid}
+  .work:not(.atHome) .routeStep{width:100%;justify-content:flex-start;white-space:normal;text-align:left;line-height:1.25;min-height:36px;padding:6px 8px;border-color:transparent;background:none;font-weight:600;font-size:var(--t-sub)}
+  .work:not(.atHome) .routeStep:hover{background:var(--panel);border-color:var(--line)}
+  .work:not(.atHome) .routeStep[aria-current="step"]{background:#e7f1fb;border-color:#e7f1fb;color:var(--ink)}
+  .work:not(.atHome) .routeStep[aria-current="step"] .n{background:var(--dblue);border-color:var(--dblue);color:#fff}
+  .work:not(.atHome) .routeStep[aria-current="step"] .loopMark{color:var(--dblue)}
+  .work:not(.atHome) .routeStep .n{flex:none;width:22px;height:22px}
+  .work:not(.atHome) .routeStep.visited .n{display:none}
+  .work:not(.atHome) .routeStep.visited .railTick:not([hidden]){display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:var(--t-foot)}
+  .work:not(.atHome) .stepMeasure:not([hidden]){display:block;margin:-2px 0 4px 38px;color:var(--soft);font-size:var(--t-foot)}
+  .work:not(.atHome) .route .projectBox{display:block;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+  .work:not(.atHome) .route .projectButtons{display:grid;gap:2px}
+  .work:not(.atHome) .route .projectButtons .btn{justify-content:flex-start;border-color:transparent;background:none;font-weight:600;width:100%}
+  .work:not(.atHome) .route .projectButtons .btn::before{display:none}
+  .work:not(.atHome) .route .projectButtons .btn:hover{background:var(--panel);border-color:var(--line)}
+  .work:not(.atHome) .route .projectButtons #newFile{display:none} /* on the overview, with the file */
+}
+
+@media (min-width:1024px){
+  :root{--pageW:1320px} /* room for the list of steps beside the work */
+  .work:not(.atHome) #progress{display:none} /* the list gives the step's count */
+  .work:not(.atHome) .route .projectButtons .btn{display:flex;text-align:left}
+}
+/* Design round 29: the privacy meter is one line at every size, "0 bytes
+   sent out", with Details as a small sheet over the page instead of text
+   that pushes the page down (laptop and iPhone reviews, round 11). */
+.privacy{position:relative}
+.privacy .wideOnly{display:none}
+.privacy .narrowOnly{display:inline}
+.privacy .how .narrowOnly{display:block}
+.privacy #howMeasured{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.privacy #howMeasured::before{display:none}
+.privacy .how:not([hidden]){position:absolute;right:0;top:calc(100% + 8px);z-index:45;width:min(440px,calc(100vw - 32px));box-sizing:border-box;margin:0;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 8px 24px rgba(0,0,0,.14);color:var(--ink);text-align:left}
