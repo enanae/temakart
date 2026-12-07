@@ -66,8 +66,7 @@ export function namePattern({ patterns, categories, history }, { run, k, name, a
 }
 
 // The category of a pattern, made when the first code is added while
-// reading it. Returns { category, made }. Throws with the category book's
-// message when it cannot be made (six at the top level).
+// reading it. Returns { category, made }.
 export function categoryForPattern({ categories, history }, pattern) {
   const kept = pattern.categoryId ? categories.byId(pattern.categoryId) : null;
   if (kept) return { category: kept, made: false };

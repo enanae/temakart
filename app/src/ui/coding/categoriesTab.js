@@ -5,7 +5,7 @@
 // written what separates them; the same pairs are listed under it.
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
-import { MAX_CATEGORIES, MAX_LEVELS } from '../../core/categories.js';
+import { MAX_LEVELS } from '../../core/categories.js';
 import { groupWords, levelName } from '../../core/methods.js';
 import { toolOn } from '../../core/route.js';
 import { memoBlockHtml } from '../memoBlock.js';
@@ -53,7 +53,7 @@ function groupUnderHtml(ws, category) {
   if (!places.length && !category.parent) return '';
   return `<label class="small groupLabel"><span>Group under</span>
     <select class="field small" data-parent="${category.id}" data-focus="parent-${category.id}" aria-label="Group “${esc(category.name)}” under">
-      ${category.parent && book.top.length >= MAX_CATEGORIES ? '' : `<option value=""${category.parent ? '' : ' selected'}>(top level)</option>`}
+      <option value=""${category.parent ? '' : ' selected'}>(top level)</option>
       ${places.map((c) => `<option value="${c.id}"${category.parent === c.id ? ' selected' : ''}>${indent(book, c)}${esc(c.name)}</option>`).join('')}
     </select></label>`;
 }
@@ -78,8 +78,6 @@ function looseBox(ws) {
     .map(([code]) => code);
   const book = ws.project.categories;
   const under = book.ordered().filter((c) => book.depthOf(c) + 1 < MAX_LEVELS);
-  const topFull = book.top.length >= MAX_CATEGORIES;
-  const full = topFull && !under.length;
   // The new-category field sits above the codes, so it stays in view however
   // many codes there are (Ane, 2026-12-04).
   const g = groupWords(ws.project.method);
@@ -89,11 +87,11 @@ function looseBox(ws) {
     <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. The other ${plural(names.length - left.length, 'initial code')} are left out here; choose more focused codes in Focused coding.` : ''}${loose.length ? ` Press the codes that belong together, then name their ${g.one}.` : ''}</span>
     <p data-help="">The number beside a code is how many students have it. Press codes to choose them, then name a new ${g.one} for them or move them into one you have. You can also drag a code.</p>
     <form class="newTheme" id="newCategory">
-      <input class="field" id="categoryField" data-focus="categoryField" placeholder="New ${g.one}, in your own words" aria-label="New ${g.one}" aria-describedby="categoryError" autocomplete="off" ${full ? 'disabled' : ''}>
+      <input class="field" id="categoryField" data-focus="categoryField" placeholder="New ${g.one}, in your own words" aria-label="New ${g.one}" aria-describedby="categoryError" autocomplete="off">
       ${under.length ? `<label class="small groupLabel"><span>Group under</span><select class="field small" id="newCategoryParent" data-focus="newCategoryParent">
-        ${topFull ? '' : '<option value="">(top level)</option>'}${under.map((c) => `<option value="${c.id}"${ws.newCategoryParent === c.id ? ' selected' : ''}>${indent(book, c)}${esc(c.name)}</option>`).join('')}</select></label>` : ''}
-      <button class="btn small make" type="submit" data-focus="categoryField" ${full ? 'disabled' : ''}>New ${g.one}${picked.length ? ` with ${plural(picked.length, 'code')}` : ''}</button>
-      <p class="formError" id="categoryError" role="alert">${full ? `Six ${g.many} at most, one per highlighter colour.` : topFull ? `Six at the top level, one per highlighter colour; a new one goes under one of them.` : ''}</p>
+        <option value="">(top level)</option>${under.map((c) => `<option value="${c.id}"${ws.newCategoryParent === c.id ? ' selected' : ''}>${indent(book, c)}${esc(c.name)}</option>`).join('')}</select></label>` : ''}
+      <button class="btn small make" type="submit" data-focus="categoryField">New ${g.one}${picked.length ? ` with ${plural(picked.length, 'code')}` : ''}</button>
+      <p class="formError" id="categoryError" role="alert"></p>
     </form>
     <div class="moveSlot">${moveLine(ws, null)}</div>
     <div class="codes" data-arrows role="group" aria-label="Codes in no ${g.one} yet">${loose.map((code) => codeItem(ws, code)).join('') || (ws.project.codes.names().length ? `<span class="small">None. Every code is in a ${g.one}.</span>` : `<span class="small">No codes yet. Codes you apply while coding show up here.</span>`)}</div>

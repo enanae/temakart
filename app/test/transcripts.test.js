@@ -109,8 +109,8 @@ test('parent codes in a REFI-QDA project become categories, at most three levels
   assert.deepEqual(named('L3').codes, ['deep'], 'below the third level, codes go in the third-level category');
   assert.ok(!named('L4'));
   assert.equal(cats.categoryOf('alone'), null, 'a code with nothing above it stays ungrouped');
-  assert.deepEqual(report, { made: 5, placed: 3, left: 0 });
+  assert.deepEqual(report, { made: 5, placed: 3 });
   assert.match(p.history.entries?.at?.(-1)?.text ?? JSON.stringify(p.history), /Grouped 3 imported codes into 5 categories/);
   // Opening the same project again changes nothing.
-  assert.deepEqual(p.bringInCodeTree(tree), { made: 0, placed: 0, left: 0 });
+  assert.deepEqual(p.bringInCodeTree(tree), { made: 0, placed: 0 });
 });

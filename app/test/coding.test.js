@@ -105,12 +105,21 @@ test('codes move into categories and back; categories count students', async () 
   assert.equal(students.size, 2);
 });
 
-test('six categories at the top level at most; names are unique', async () => {
+test('no limit on top-level categories: past six, colours repeat as evenly as they can; names are unique', async () => {
   const { CategoryBook } = await import('../src/core/categories.js');
   const book = new CategoryBook();
   for (const n of [1, 2, 3, 4, 5, 6]) book.create(`C${n}`);
-  assert.throws(() => book.create('C7'), /Six at the top level/);
-  assert.equal(book.create('C7', book.top[0].id).colour, book.top[0].colour); // under one: no limit
+  assert.equal(new Set(book.top.map((c) => c.colour)).size, 6, 'the first six all differ');
+  const seventh = book.create('C7');
+  assert.equal(seventh.colour, book.top[0].colour, 'the seventh reuses the first colour');
+  for (const n of [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]) book.create(`C${n}`);
+  const uses = Object.values(book.top.reduce((m, c) => ({ ...m, [c.colour]: (m[c.colour] ?? 0) + 1 }), {}));
+  assert.ok(Math.max(...uses) - Math.min(...uses) <= 1, `even spread: ${uses}`);
+  const under = book.create('Under', book.top[0].id);
+  assert.equal(under.colour, book.top[0].colour);
+  book.setParent(under, null);
+  assert.equal(book.top.length, 21);
+  book.remove(book.top[0]);
   assert.throws(() => new CategoryBook().create(' '), /name/);
   const two = new CategoryBook();
   two.create('A');
