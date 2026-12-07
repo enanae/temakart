@@ -146,7 +146,7 @@ function relateFormHtml(ws, a, b) {
   if (!words.includes(ws.relateDraft.words)) ws.relateDraft.words = words[0];
   const help = project.method?.id !== 'gt' ? ''
     : project.method.kind === 'straussian' ? 'The words follow the paradigm model: conditions, actions and interactions, consequences.'
-      : project.method.kind === 'constructivist' ? 'Say how they relate in your own words, in the memo; Glaser’s six Cs are there if one fits (Charmaz 2014).'
+      : project.method.kind === 'constructivist' ? 'Say how they relate in your own words, in the memo; Glaser’s six Cs (Glaser 1978) are there if one fits.'
         : 'The words are the six Cs, Glaser’s best-known coding family. Use “relates to” when none fits.';
   return `<div class="relateForm">
     <h4>How do they relate?</h4>

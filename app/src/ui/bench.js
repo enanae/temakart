@@ -94,8 +94,14 @@ export function fitLists(container) {
   const on = matchMedia(LAPTOP).matches;
   for (const list of container.querySelectorAll(LONG_LISTS)) {
     if (!on || !list.getClientRects().length) { list.style.maxHeight = ''; list.classList.remove('boundList'); continue; }
+    // Only what sits under the list in its column needs room; a sibling
+    // beside it (the codebook's entry next to its list) does not (round 13).
+    const bottom = list.getBoundingClientRect().bottom;
     let below = 0;
-    for (let next = list.nextElementSibling; next; next = next.nextElementSibling) below += next.getBoundingClientRect().height;
+    for (let next = list.nextElementSibling; next; next = next.nextElementSibling) {
+      const box = next.getBoundingClientRect();
+      if (box.top >= bottom - 1) below += box.height;
+    }
     const top = list.getBoundingClientRect().top + window.scrollY;
     const room = Math.max(160, Math.floor(window.innerHeight - top - Math.min(below, 200) - 24));
     const long = list.scrollHeight > room + 8; // the content's height, bounded or not

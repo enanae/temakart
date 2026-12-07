@@ -100,7 +100,7 @@ function segmentSentence(ws, context) {
 function agreementHtml(ws, context) {
   const a = agreementOf(ws.project);
   let body;
-  if (!a) body = '<p class="small">Shows here once a second coder’s file is imported, in the Intercoder reliability step.</p>';
+  if (!a) body = '<p class="small">Shows here once a second coder’s file is imported.</p>';
   else {
     const totals = a.codes.reduce((t, c) => ({ both: t.both + c.both, mine: t.mine + c.onlyMine, theirs: t.theirs + c.onlyTheirs }), { both: 0, mine: 0, theirs: 0 });
     const alpha = ws.project.coders.alphaOn ? ` Krippendorff’s alpha over all codes: ${a.overall === null ? 'cannot be computed' : a.overall.toFixed(3)}.` : '';
