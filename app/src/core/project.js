@@ -53,7 +53,7 @@ function noteCodes(entries, answerIds, codes) {
 export const ROUTES_VERSION = 11;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, themesCarried = false, visitedSteps = [] } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, themesCarried = false, visitedSteps = [] } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -76,6 +76,7 @@ export class Project {
     this.expectation = expectation; // { text, at } or null
     this.familiarisation = Familiarisation.fromJSON(familiarisation); // whole interviews read before coding
     this.codingQuestion = codingQuestion; // design round 9: code one question at a time, or null for all
+    this.codingPattern = codingPattern; // design round 31: read one named pattern (its id), the unnamed clusters ('unnamed'), or null
     // Theoretical saturation (design round 5): categories the person judged
     // saturated, { [categoryId]: { at, memo } }, the memo saying why.
     this.saturated = { ...saturated };
@@ -688,9 +689,20 @@ export class Project {
   // Design round 9: the coding order keeps to one question (its value in
   // the file), or to all questions with null. label: the question in words.
   codeOneQuestion(question, label) {
-    if (question === this.codingQuestion) return;
+    if (question === this.codingQuestion && this.codingPattern === null) return;
     this.codingQuestion = question;
+    this.codingPattern = null;
     this.history.add(question === null ? 'Coding all questions again' : `Coding one question at a time: ${label}`);
+  }
+
+  // Design round 31: Pattern refinement reads one pattern at a time
+  // (its id, or 'unnamed' for the answers in no named pattern).
+  // label: the pattern in words, for the audit trail.
+  readPattern(scope, label) {
+    if (scope === this.codingPattern) return;
+    this.codingPattern = scope;
+    this.codingQuestion = null;
+    this.history.add(`Reading ${label}`);
   }
 
   // label: what the memo is about, in words. also: more things it is about.
@@ -903,6 +915,7 @@ export class Project {
       currentAnswer: this.currentAnswer,
       readingWays: this.readingWays.toJSON(),
       codingQuestion: this.codingQuestion,
+      codingPattern: this.codingPattern,
     };
   }
 }
