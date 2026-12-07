@@ -43,3 +43,21 @@ test('no step speaks of transcripts or checking every answer', () => {
     }
   }
 });
+
+test('Straussian: categories before axial coding, then selective coding; a project saved on the old route keeps its step (routes version 12)', async () => {
+  const { moveSavedStep } = await import('../src/core/stepMigration.js');
+  const { presetFor } = await import('../src/core/methods.js');
+  assert.deepEqual(routeOf(withMethod('gt', 'straussian')).filter((s) => s.number).map((s) => s.label),
+    ['De-identify', 'Open coding', 'Categories', 'Axial coding', 'Selective coding', 'Theoretical saturation', 'Report']);
+  const preset = presetFor('gt', 'straussian');
+  for (const tool of ['relate', 'categories', 'newCodesCurve']) {
+    const project = { method: { id: 'gt', kind: 'straussian', called: preset.called, tools: {} }, help: preset.help };
+    const old = routeOf(project, { before11: true });
+    project.step = old.findIndex((s) => s.tool === tool);
+    moveSavedStep(project, Date.now(), 11);
+    assert.equal(routeOf(project)[project.step].tool, tool, tool);
+    const saved12 = { ...project, step: 2 };
+    moveSavedStep(saved12, Date.now(), 12);
+    assert.equal(saved12.step, 2, 'work saved with routes version 12 is not moved');
+  }
+});

@@ -19,7 +19,7 @@ export const TOOLS = Object.freeze([
   { id: 'familiarisation', note: 'Read the data before coding, one student or one question at a time, and note first ideas, without codes.', name: 'Familiarisation', built: true },
   { id: 'readCode', note: 'Read whole answers and code them, or parts of them, in your own words.', name: 'Read and code', built: true },
   { id: 'similar', note: 'Similar answers shown beside the answer you read.', name: 'Similar answers while reading', built: true },
-  { id: 'growTheme', note: 'Answers close in meaning to the ones you coded, but without the code yet; you say yes or no.', name: 'Theme suggestions', built: true },
+  { id: 'growTheme', note: 'Answers close in meaning to the ones you coded, but without the code yet; you say yes or no.', name: 'Code suggestions', built: true }, // design round 36: it suggests answers for codes, and comes before themes exist
   { id: 'focusedCoding', note: 'Choose the most significant or frequent initial codes as focused codes, group others under them, then code the remaining answers with only those.', name: 'Focused coding', built: true, phase: true },
   { id: 'codeCards', note: 'A definition, an example and a coding rule for each code.', name: 'Codebook', built: true },
   { id: 'memos', note: 'Dated notes on codes, categories, answers and the project, and on how they relate.', name: 'Memos', built: true },
@@ -144,7 +144,11 @@ export const METHODS = Object.freeze([
         steps: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']],
         stepsBefore11: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Constant comparison', 'similar'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'straussian', name: 'Straussian', does: 'Relate categories to each other, then around a core category', cite: 'Straussian, Strauss and Corbin 1990', note: 'Open coding, axial coding (relating categories), then selective coding around a core category (Strauss and Corbin 1990).',
-        steps: [['Open coding', 'readCode'], ['Axial coding', 'relate'], ['Categories', 'categories'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
+        // Design round 36: categories come out of open coding before axial
+        // coding relates them, and selective coding has its own step
+        // (Strauss and Corbin 1990); routes version 12.
+        steps: [['Open coding', 'readCode'], ['Categories', 'categories'], ['Axial coding', 'relate'], ['Selective coding', 'selectiveCoding'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']],
+        stepsBefore11: [['Open coding', 'readCode'], ['Axial coding', 'relate'], ['Categories', 'categories'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'classic', name: 'Classic (Glaser)', does: 'Let the theory emerge: selective, then theoretical coding', cite: 'Classic, Glaser 1978', note: 'Open coding, then selective and theoretical coding; the theory should emerge, not be forced (Glaser 1978).',
         steps: [['Open coding', 'readCode'], ['Selective coding', 'selectiveCoding'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'computational', name: 'Computational (Nelson)', does: 'The computer finds patterns; you check them by reading', cite: 'Computational, Nelson 2020', profile: 'gtComputational', note: 'The computer finds patterns with clustering or topic models; you refine them by close reading, then confirm them against the answers (Nelson 2020).',
@@ -300,13 +304,13 @@ const LOOPS = {
   'ta/codebook': defined(2, 3, 'Apply the template, revise it, and apply it again until it covers the data.', 'The template fits the data', EVIDENCE.COVERAGE, 'King (2012)'),
   'ta/reliability': defined(0, 1, 'Code a sample, check agreement and revise the codebook until the coders agree.', 'The coders agree', EVIDENCE.AGREEMENT, 'Boyatzis (1998); Guest and colleagues (2012)'),
   'gt/constructivist': defined(0, 2, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Charmaz (2014)', SATURATION),
-  'gt/straussian': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Strauss and Corbin (1990)', SATURATION),
+  'gt/straussian': defined(0, 4, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Strauss and Corbin (1990)', SATURATION),
   'gt/classic': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Glaser and Strauss (1967)', SATURATION),
-  'phen/marton': defined(2, 3, 'Draft the categories and test them against every answer until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Marton (1986)'),
+  'phen/marton': defined(2, 3, 'Draft the categories and test them against the answers until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Marton (1986)'),
   // Åkerlind works on the categories and the structure between them (the
   // outcome space) together, so the outcome space is inside the loop, as it
   // is for Marton.
-  'phen/akerlind': defined(3, 5, 'Draft the categories and the outcome space, and test them against every answer until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Åkerlind (2005)'),
+  'phen/akerlind': defined(3, 5, 'Draft the categories and the outcome space, and test them against the answers until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Åkerlind (2005)'),
   'dca/mayringDeductive': defined(0, 1, 'Trial-code, then revise the coding agenda before the main run.', 'The coding agenda is revised', EVIDENCE.CHANGES, 'Mayring (2014)'),
   'quant/krippendorff': defined(0, 1, 'Pilot-code and test reliability, revising the codebook, until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
   'hyb/fereday': defined(0, 2, 'Test the code manual on a sample before applying it to all answers.', 'The code manual works', EVIDENCE.COVERAGE, 'Fereday and Muir-Cochrane (2006)'),
