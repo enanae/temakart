@@ -9,7 +9,7 @@ const trail = (project) => project.history.about('computer').map((e) => e.text);
 
 test('a new project counts whole answers with seed 42 and no model yet', () => {
   const { computerTools } = new Project();
-  assert.deepEqual(computerTools, { unit: 'answer', seed: DEFAULT_SEED, model: null });
+  assert.deepEqual(computerTools, { unit: 'answer', seed: DEFAULT_SEED, model: null, groups: null });
 });
 
 test('the settings survive saving and opening again', () => {
@@ -18,7 +18,7 @@ test('the settings survive saving and opening again', () => {
   setSeed(project.computerTools, project.history, '7');
   noteModel(project.computerTools, project.history, { id: 'nb-sbert-v2-base', version: '1bdb55d2dc71' }, 10);
   const again = Project.fromJSON(JSON.parse(JSON.stringify(project)));
-  assert.deepEqual(again.computerTools, { unit: 'paragraph', seed: 7, model: { id: 'nb-sbert-v2-base', version: '1bdb55d2dc71' } });
+  assert.deepEqual(again.computerTools, { unit: 'paragraph', seed: 7, model: { id: 'nb-sbert-v2-base', version: '1bdb55d2dc71' }, groups: null });
 });
 
 test('only whole numbers from 0 to 2^31 - 1 are seeds', () => {

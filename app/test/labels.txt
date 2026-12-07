@@ -9,7 +9,6 @@
 (not grouped)	baseline 2026-12-06
 (part of the answer, marked)	baseline 2026-12-06
 (top level)	baseline 2026-12-06
-(… of …)	baseline 2026-12-06
 1 Keep mine	baseline 2026-12-06
 1. Choose focused codes	baseline 2026-12-06
 1. Choose the core category	baseline 2026-12-06
@@ -27,7 +26,6 @@
 3. Sort memos (theoretical sorting)	baseline 2026-12-06
 4. Where it goes wrong, measured	baseline 2026-12-06
 A code from your theory or framework	baseline 2026-12-06
-A code, in your own words	baseline 2026-12-06
 A codebook file for a second coder	baseline 2026-12-06
 A new code, or one you have	baseline 2026-12-06
 A note on round … (optional)	baseline 2026-12-06
@@ -54,7 +52,6 @@ Add to search terms	baseline 2026-12-06
 Add … theory	baseline 2026-12-06
 Added the steps of …	baseline 2026-12-06
 After I have coded	baseline 2026-12-06
-Agglomerative clustering	baseline 2026-12-06
 Agreement	baseline 2026-12-06
 Agreement between coders	baseline 2026-12-06
 All	baseline 2026-12-06
@@ -84,12 +81,10 @@ Answers to all questions …	baseline 2026-12-06
 Answers to this question	baseline 2026-12-06
 Answers … to …: …	baseline 2026-12-06
 Applied “…” to … (…)	software: ATLAS.ti "Apply codes" (audit trail line)
-Apply code	software: ATLAS.ti "Apply codes"; guide row "Applying a code"
 Apply code “…”	software: ATLAS.ti "Apply codes"; guide row "Applying a code"
 Audit trail	baseline 2026-12-06
 Audit trail: …	baseline 2026-12-06
 Axial coding	baseline 2026-12-06
-BERTopic-style (UMAP + HDBSCAN)	baseline 2026-12-06
 BERTopic-style clustering (UMAP to 5 dimensions, then HDBSCAN)	baseline 2026-12-06
 Back to file order	baseline 2026-12-06
 Back to my work	baseline 2026-12-06
@@ -162,7 +157,6 @@ Chose … as the core category	baseline 2026-12-06
 Chosen	baseline 2026-12-06
 Classic (Glaser)	baseline 2026-12-06
 Classic, Glaser 1978	field: citation
-Classical scaling	baseline 2026-12-06
 Cleared the summary	baseline 2026-12-06
 Cleared the … of “…”	baseline 2026-12-06
 Cleared what makes “…” different	baseline 2026-12-06
@@ -173,14 +167,9 @@ Close Esc	baseline 2026-12-06
 Close in meaning, but not coded “…”	baseline 2026-12-06
 Close the list	baseline 2026-12-06
 Closeness	baseline 2026-12-06
-Cluster	baseline 2026-12-06
 Cluster …	baseline 2026-12-06
-Clustering and maps	baseline 2026-12-06
 Clustering method	baseline 2026-12-06
 Clusters and topic models	baseline 2026-12-06
-Co-occurrence network	baseline 2026-12-06
-Co-occurrence network: words in the same text	baseline 2026-12-06
-Co-occurrences	baseline 2026-12-06
 Code	baseline 2026-12-06
 Code all answers	baseline 2026-12-06
 Code all questions	baseline 2026-12-06
@@ -279,7 +268,6 @@ Counts per code per group	baseline 2026-12-06
 Counts per group, agreement between coders, and quotes	baseline 2026-12-06
 Counts per group, student and answer	baseline 2026-12-06
 Course codes	baseline 2026-12-06
-Create code	baseline 2026-12-06
 Data stored in this browser	baseline 2026-12-06
 Date	baseline 2026-12-06
 De-identification	baseline 2026-12-06
@@ -312,8 +300,6 @@ Done	baseline 2026-12-06
 Done Esc	baseline 2026-12-06
 Down	baseline 2026-12-06
 Draft categories	baseline 2026-12-06
-Earlier runs in this session	baseline 2026-12-06
-Earlier topic models in this session	baseline 2026-12-06
 Earlier versions	baseline 2026-12-06
 Edit	baseline 2026-12-06
 Edit condensed meaning unit for part …	baseline 2026-12-06
@@ -346,7 +332,6 @@ File order	baseline 2026-12-06
 Files saved	baseline 2026-12-06
 Find a word, or the start of one	baseline 2026-12-06
 Find answers close to this code	baseline 2026-12-06
-Find co-occurrences	guide
 First ideas about this interview	baseline 2026-12-06
 First ideas about this question	baseline 2026-12-06
 First names	baseline 2026-12-06
@@ -373,7 +358,6 @@ From reading the answers	baseline 2026-12-06
 From theory, plus new codes from the answers	field: Fereday and Muir-Cochrane 2006 (hybrid inductive and deductive)
 Full model	baseline 2026-12-06
 GSDMM (Dirichlet multinomial mixture for short texts)	baseline 2026-12-06
-GSDMM (for short texts)	baseline 2026-12-06
 Gale and colleagues	baseline 2026-12-06
 Gale and colleagues (2013)	baseline 2026-12-06
 Generating initial themes	baseline 2026-12-06
@@ -453,7 +437,6 @@ Kept as a quote	baseline 2026-12-06
 Kept as written	baseline 2026-12-06
 Keywords (keyness)	baseline 2026-12-06
 Kind	baseline 2026-12-06
-Kind of pairs	baseline 2026-12-06
 King (2012)	baseline 2026-12-06
 King 2012	field: citation (template analysis)
 Krippendorff	baseline 2026-12-06
@@ -490,12 +473,8 @@ Made the code “…”	baseline 2026-12-06
 Made the code “…” in the codebook	baseline 2026-12-06
 Made-up survey table (test data)	baseline 2026-12-06
 Made: …, temakart version …	baseline 2026-12-06
-Make a code from the chosen …	baseline 2026-12-06
-Make a code from this	baseline 2026-12-06
-Make a code from …	baseline 2026-12-06
 Make theme	baseline 2026-12-06
 Map	baseline 2026-12-06
-Map layout	baseline 2026-12-06
 Map of all answers	baseline 2026-12-06
 Map of all answers (picture)	baseline 2026-12-06
 Map of all …. This is a picture: every … is also in the list. Arrow keys move between dots, Enter opens one in the list, Esc goes back to the list.	baseline 2026-12-06
@@ -540,9 +519,7 @@ Methods section draft	baseline 2026-12-06
 More like these	baseline 2026-12-06
 Most different …	baseline 2026-12-06
 Most similar answers	baseline 2026-12-06
-Most topics	baseline 2026-12-06
 Most used words	baseline 2026-12-06
-Mostly the same	baseline 2026-12-06
 Move 0 answers	baseline 2026-12-06
 Move down	baseline 2026-12-06
 Move to	baseline 2026-12-06
@@ -555,7 +532,6 @@ Moved the category “…” to the top level	baseline 2026-12-06
 Moved the code “…” to …	baseline 2026-12-06
 Moved “…” … in the outcome space	baseline 2026-12-06
 NMF (non-negative matrix factorisation of TF-IDF)	baseline 2026-12-06
-NMF (non-negative matrix factorisation)	baseline 2026-12-06
 Name	baseline 2026-12-06
 Names and definitions	baseline 2026-12-06
 Negative cases	baseline 2026-12-06
@@ -590,7 +566,6 @@ No method chosen yet	baseline 2026-12-06
 No such field: …	baseline 2026-12-06
 No surprising answers yet	baseline 2026-12-06
 No themes yet	baseline 2026-12-06
-None	baseline 2026-12-06
 None chosen	baseline 2026-12-06
 None fits …	baseline 2026-12-06
 Norwegian model	baseline 2026-12-06
@@ -608,7 +583,6 @@ Not yet	baseline 2026-12-06
 Note	baseline 2026-12-06
 Note: …	baseline 2026-12-06
 Notes	baseline 2026-12-06
-Number of clusters (k)	baseline 2026-12-06
 Number of data coders	baseline 2026-12-06
 Number of topics	baseline 2026-12-06
 On the method page	plain: names the place, as the Project menu does
@@ -640,7 +614,6 @@ Outliers	baseline 2026-12-06
 Outliers and surprises	baseline 2026-12-06
 Outline	baseline 2026-12-06
 Overview	baseline 2026-12-06
-Pair	baseline 2026-12-06
 Paragraph	baseline 2026-12-06
 Paragraphs	baseline 2026-12-06
 Pattern confirmation	baseline 2026-12-06
@@ -718,11 +691,7 @@ Reviewing themes: the answer from … fits “…”	baseline 2026-12-06
 Reviewing …	baseline 2026-12-06
 Round details	baseline 2026-12-06
 Row …	baseline 2026-12-06
-Run clustering	baseline 2026-12-06
-Run shown: …	baseline 2026-12-06
-Run topic model	baseline 2026-12-06
 Running again with another seed	baseline 2026-12-06
-Running … on …	baseline 2026-12-06
 Same level as the one below	baseline 2026-12-06
 Saturation	baseline 2026-12-06
 Saturation curve (new codes)	baseline 2026-12-06
@@ -783,7 +752,6 @@ Source …	baseline 2026-12-06
 Sources	baseline 2026-12-06
 Split “…”: moved … to … “…”	baseline 2026-12-06
 Split: move some answers	baseline 2026-12-06
-Stable on a rerun?	guide
 Start	baseline 2026-12-06
 Start from a codebook, theory or words	baseline 2026-12-06
 Start from the answers	baseline 2026-12-06
@@ -828,13 +796,11 @@ Take … out of the search	baseline 2026-12-06
 Test against every answer	baseline 2026-12-06
 Text	baseline 2026-12-06
 Text in quotation marks	baseline 2026-12-06
-Texts	baseline 2026-12-06
 The answer you coded differently is	baseline 2026-12-06
 The aspect discerned here that the levels below do not discern	baseline 2026-12-06
 The categories are revised	baseline 2026-12-06
 The categories are saturated	baseline 2026-12-06
 The categories are stable	baseline 2026-12-06
-The clustering stopped: …	baseline 2026-12-06
 The code manual works	baseline 2026-12-06
 The coders agree	baseline 2026-12-06
 The coding agenda is revised	baseline 2026-12-06
@@ -848,7 +814,6 @@ The next answer in a random order, the same on every visit	plain: what Next answ
 The overall meaning: what the phenomenon is in these answers	baseline 2026-12-06
 The sheet “…”	baseline 2026-12-06
 The template fits the data	baseline 2026-12-06
-The topic model stopped: …	baseline 2026-12-06
 The … against everything you read	baseline 2026-12-06
 The … closest from other students	baseline 2026-12-06
 Thematic analysis	baseline 2026-12-06
@@ -875,10 +840,7 @@ This student's answers	baseline 2026-12-06
 Times more often	baseline 2026-12-06
 Timmermans and Tavory	baseline 2026-12-06
 Top words	baseline 2026-12-06
-Topic	baseline 2026-12-06
 Topic model	baseline 2026-12-06
-Topic models and word co-occurrence	baseline 2026-12-06
-Topic …	baseline 2026-12-06
 Trial coding and revision	baseline 2026-12-06
 Try it with 200 made-up student interviews	baseline 2026-12-06
 Try it with a made-up survey table	baseline 2026-12-06
@@ -899,7 +861,6 @@ Use this code	baseline 2026-12-06
 Use this method	baseline 2026-12-06
 Use this model	baseline 2026-12-06
 Use this seed	baseline 2026-12-06
-Used most with it (collocates)	field: collocate (Sinclair 1991; AntConc Collocates)
 User	baseline 2026-12-06
 Users	baseline 2026-12-06
 Uses	baseline 2026-12-06
@@ -1007,7 +968,6 @@ Your … by group	baseline 2026-12-06
 Your …, with a line between two where you wrote what separates them. The same pairs are listed below.	baseline 2026-12-06
 Zero-shot classification	baseline 2026-12-06
 all questions	baseline 2026-12-06
-log-Dice	baseline 2026-12-06
 part …	baseline 2026-12-06
 “Next most different” (maximum variation)	baseline 2026-12-06
 “Read and code”	baseline 2026-12-06
@@ -1073,4 +1033,16 @@ Shown with each answer (attribute)	software: NVivo and ATLAS.ti call background 
 Not used	plain: a column the app does not read
 Shown with each answer (attribute) Background columns, also for comparing groups	software: NVivo attributes; same words as the sheet key
 Answers to show	plain: screen reader name for the Only A / Both / Only B choice (design round 27)
+BERTopic-style clustering (UMAP + HDBSCAN)	software: BERTopic (Grootendorst 2022)
+Number of clusters	field: k in k-means clustering (MacQueen 1967)
+Memo on …	guide
+Show …	plain: show more of the same list
+Earlier runs (…)	plain: runs made before, to compare (Roberts et al. 2016)
+Similar answers (clustering)	guide
+Shared words (topic model)	field: topic models count shared words (Blei, Ng and Jordan 2003)
+Rerun	guide
+Find …s	plain: find clusters or topics, the run button
+Groups from	plain: what the groups are made from
+It stopped: …	plain: an error said in words
+…s read	plain: the progress line of lists you finish (design round 24)
 … ✓ been here, …	plain: screen reader words for the tick on a step you have opened (design round 29)

@@ -4,6 +4,7 @@
 import { plural } from './plural.js';
 import { codebookCounts } from '../core/overview.js';
 import { groupWords } from '../core/methods.js';
+import { readLine } from '../core/groupRuns.js';
 
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
 const num = (n) => n.toLocaleString('en-GB');
@@ -24,6 +25,10 @@ export function stepStatus(ws, step) {
   if (step.tool === 'codeCards') {
     const c = codebookCounts(ws.project);
     return c.codes ? `${plural(c.codes, 'code')}, ${num(c.undefinedCodes)} without a definition` : '';
+  }
+  if (step.tool === 'patterns') {
+    const run = ws.project.computerTools.groups;
+    return run ? readLine(run) : '';
   }
   if (step.tool === 'categories') {
     const n = ws.project.categories.categories.length;

@@ -25,28 +25,28 @@
 .modelLines{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .lowMemory{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 /* H8: clustering and maps */
-.ctChoice{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:6px 0;cursor:pointer}
-.ctChoice input{flex:none;width:18px;height:18px;margin-top:3px;accent-color:var(--ink)}
-.ctChoice>span{display:grid;gap:1px}
-.ctK{width:6em}
 .ctStable{font-weight:600}
-.ctTable{border-collapse:collapse;width:100%;font-size:var(--t-sub)}
-.ctTable caption{text-align:left;color:var(--soft);padding-bottom:6px}
-.ctTable th,.ctTable td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
-.ctTable tbody th{font-weight:600;white-space:nowrap;border-left:2px dashed var(--pencil)}
-.ctPick{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}
-.ctPick input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--ink)}
-.ctTable tbody tr{cursor:pointer}
-.ctTable tbody tr:has(.ctPick input:checked){background:var(--paper)}
 .ctModelShort{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-@media (pointer:coarse){.ctPick{min-height:44px}}
 .ctRuns{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .ctRuns li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:var(--t-sub)}
-.ctDecide{border:1.5px dashed var(--pencil);border-radius:var(--r);background:var(--paper);padding:16px;display:grid;gap:10px}
-.ctDecide h3{margin:0}
-.ctSuggestions{margin:0;padding:0 0 0 22px;display:grid;gap:10px}
-.ctSuggestion{display:grid;gap:4px}
-.ctSuggestion .t{white-space:pre-line}
-.ctSuggestion.done .t{color:var(--soft)}
 .cardOrigin{margin:0;border-left:2px dashed var(--pencil);padding-left:8px}
 @media (max-width:600px){.ctPart{padding:16px 14px}.ctPart h2{font-size:var(--t-title2)}}
+/* Design round 30: clusters and topics as groups to read */
+.ctKinds{border:0;margin:0;padding:0}
+.ctKinds legend{font-weight:700;padding:0;margin-bottom:6px}
+.ctKinds .segmented{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;background:#ececee;border-radius:calc(var(--r) + 2px)}
+.ctKinds .segmented label{display:flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid transparent;border-radius:var(--r);font-weight:600;font-size:var(--t-sub);cursor:pointer}
+.ctKinds .segmented label:has(input:checked){background:var(--paper);border-color:var(--ink)}
+.ctKinds .segmented label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.ctKinds .segmented input{position:absolute;opacity:0;width:1px;height:1px}
+.ctSentence{line-height:2.4;max-width:62ch}
+.ctWord{display:inline-block;width:auto;min-height:36px;padding:2px 8px;margin:0 2px;font-weight:600;border:1px solid var(--ink);border-radius:8px;background:var(--paper);vertical-align:baseline}
+.ctSentence .ctWord{width:auto;max-width:100%}
+.ctSeedWord{width:7ch;text-align:center}
+.ctGroupsAndMap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media (min-width:1100px){.ctGroupsAndMap{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.ctMapBeside{position:sticky;top:16px}}
+.ctMapBeside .mapBox{height:320px;min-height:0}
+.ctGroup h5{margin:10px 0 4px;font-size:var(--t-foot);color:var(--soft)}
+.ctEarlier summary{list-style:none;display:inline-block}
+.ctEarlier summary::-webkit-details-marker{display:none}
+.ctEarlier[open] .ctRuns{margin-top:8px}
