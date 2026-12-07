@@ -18,7 +18,7 @@ const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', 
 // this first, in the iPhone review).
 export function projectButtonsHtml() {
   return `<span class="projectBox" id="projectBox">
-    <span class="projectButtons" id="projectButtons" role="group" aria-label="Project">
+    <span class="projectButtons" id="projectButtons" role="group" aria-label="Project" data-arrows>
     <button class="btn small show" id="methodButton" data-focus="methodButton" aria-expanded="false" aria-controls="projectMethod">Method</button>
     <button class="btn small show" id="memosToggle" data-focus="memosToggle">Memos</button>
     <button class="btn small show" id="historyToggle" data-focus="historyToggle" aria-expanded="false" aria-controls="projectHistory">Audit trail</button>

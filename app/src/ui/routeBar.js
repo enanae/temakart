@@ -10,15 +10,15 @@ import { helpButtonHtml, helpPanelHtml, fillHelp } from './help.js';
 // number, and says so (round 4, R17). The button's name is its visible
 // text ("3 Codebook"), so speech input users can say what they see
 // (WCAG 2.5.3); the numbered list tells a screen reader how many steps.
-export function routeHtml(steps, current) {
+export function routeHtml(steps, current, head = '') {
   const total = builtCount(steps);
   const items = steps.map((step, i) => {
     const here = i === current;
     const same = step.sameAs ? `Same screen as step ${step.sameAs.number}, ${step.sameAs.label}.` : '';
-    return `<li><button class="routeStep${step.home ? '' : ' later'}${step.inLoop ? ' inLoop' : ''}" data-step="${i}" data-number="${step.number ?? ''}" data-total="${total}" data-tool="${step.tool}" data-label="${esc(step.label)}" data-purpose="${esc(step.purpose ?? '')}" data-same="${esc(same)}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}>
-      <span class="n"${step.home ? '' : ' aria-hidden="true"'}>${step.number ?? '–'}</span> <span>${esc(step.label)}${step.home ? '' : ' <span class="small">(not built yet)</span>'}</span>${step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span><span class="srOnly">, repeats in the loop</span>' : ''}</button></li>`;
+    return `<li data-arrow-item><button class="routeStep${step.home ? '' : ' later'}${step.inLoop ? ' inLoop' : ''}" data-step="${i}" data-number="${step.number ?? ''}" data-total="${total}" data-tool="${step.tool}" data-label="${esc(step.label)}" data-purpose="${esc(step.purpose ?? '')}" data-same="${esc(same)}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}>
+      <span class="n"${step.home ? '' : ' aria-hidden="true"'}>${step.number ?? '–'}</span><span class="railTick" hidden><span aria-hidden="true">✓</span><span class="srOnly">been here,</span></span> <span>${esc(step.label)}${step.home ? '' : ' <span class="small">(not built yet)</span>'}</span>${step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span><span class="srOnly">, repeats in the loop</span>' : ''}</button><span class="small stepMeasure" hidden></span></li>`;
   }).join('');
-  return `${stepHeadHtml(steps, current)}<nav class="route" id="routeList" aria-label="Your steps"><ol>${items}</ol></nav>`;
+  return `${stepHeadHtml(steps, current)}<nav class="route" id="routeList" aria-label="Your steps">${head}<ol data-arrows>${items}</ol></nav>`;
 }
 
 // Epic K1 and K2: the step being worked on, as the heading of the page,
@@ -114,7 +114,8 @@ export function renderLaterStep(body, step) {
 // which screen this is; onOpenStep(i): a step that lives on the other
 // screen; onStepChange(i): the current step changed, to keep it.
 export class RouteNav {
-  constructor({ steps, step, screen, onOpenStep, onStepChange, onPlace = null }) {
+  constructor({ steps, step, screen, onOpenStep, onStepChange, onPlace = null, head = '' }) {
+    this.head = head; // the list's heading on a laptop: the method and its source
     this.steps = steps;
     this.current = step;
     this.screen = screen;
@@ -123,7 +124,7 @@ export class RouteNav {
     this.onPlace = onPlace; // the browser's Back and Forward (placeHistory.js)
   }
 
-  html() { return routeHtml(this.steps, this.current); }
+  html() { return routeHtml(this.steps, this.current, this.head); }
 
   get step() { return this.steps[this.current]; }
 

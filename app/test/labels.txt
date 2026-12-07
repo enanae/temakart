@@ -1073,3 +1073,4 @@ Shown with each answer (attribute)	software: NVivo and ATLAS.ti call background 
 Not used	plain: a column the app does not read
 Shown with each answer (attribute) Background columns, also for comparing groups	software: NVivo attributes; same words as the sheet key
 Answers to show	plain: screen reader name for the Only A / Both / Only B choice (design round 27)
+… ✓ been here, …	plain: screen reader words for the tick on a step you have opened (design round 29)

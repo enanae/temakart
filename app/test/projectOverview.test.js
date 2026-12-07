@@ -28,6 +28,19 @@ test('the last session is the newest run of entries without a long gap', () => {
   assert.ok(SESSION_GAP >= HOUR);
 });
 
+test('a code made and removed, merged away or renamed in the session is reported as it ends', () => {
+  const entries = [
+    { at: 1000, text: 'Made the code “test walk code”' },
+    { at: 2000, text: 'Removed the code “test walk code”' },
+    { at: 3000, text: 'Made the code “time”' },
+    { at: 4000, text: 'Made the code “time pressure”' },
+    { at: 5000, text: 'Merged the code “time” into “time pressure” (2 answers)' },
+    { at: 6000, text: 'Made the code “teamwrk”' },
+    { at: 7000, text: 'Renamed the code “teamwrk” to “teamwork”' },
+  ];
+  assert.deepEqual(lastSession(entries).codesMade, ['time pressure', 'teamwork']);
+});
+
 test('the data table counts answers, read and coded per band of students and question, with no text', () => {
   const answers = [];
   for (let p = 1; p <= 12; p++) for (const q of ['1', '2']) answers.push({ id: `${p}-${q}`, personId: `p${p}`, question: q, text: 'one two three' });
