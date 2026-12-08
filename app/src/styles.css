@@ -546,7 +546,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .code.chosen{background:color-mix(in srgb,var(--green) 55%,var(--paper));color:var(--ink)}
 .code[aria-pressed="true"]::before{content:"✓";font-weight:700}
 .code.chosen .count{color:var(--ink)}
-.moveLine{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.moveLine{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.movePair{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0}
 .code .count{color:var(--soft);font-variant-numeric:tabular-nums}
 .moveTo{max-width:12em} /* a select like every other (look and feel review) */
 .moveTo:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
@@ -2002,3 +2002,5 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .machineDots .hdTentative{fill:var(--yellow);opacity:.55}.machineDots .hdReliable{fill:var(--green);opacity:.45}
 .machineRuns{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .machineRuns li{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+.accountCard .accountAnswer{margin:4px 0}.accountQ{color:var(--soft)}.accountHint .hl{padding:0 4px;border-radius:3px;background:color-mix(in srgb,var(--hl) 40%,var(--paper))}

@@ -5,33 +5,42 @@
 // method keeps one sheet per theme. A cell is kept by student and code
 // name, never with interview text: the summary is the person's own words.
 import { sameName } from './names.js';
+import { JudgementBook } from './judgements.js';
 import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
 
+export const SUMMARY = 'summary';
+
+// Since design round 57 a cell is a judgement in the one store: the whole
+// student (unit) under a code (label), with the summary as its value.
+// Saved projects from before kept { cells: { personId: { code: summary } } }.
 export class FrameworkMatrix {
-  // cells: { personId: { code: summary } }
-  constructor({ cells = {} } = {}) {
-    this.cells = Object.fromEntries(Object.entries(cells).map(([personId, row]) => [personId, { ...row }]));
+  constructor(book = new JudgementBook()) {
+    this.book = book;
   }
 
-  static fromJSON(json) { return new FrameworkMatrix(json ?? {}); }
+  static fromJSON(json, book = new JudgementBook()) {
+    const matrix = new FrameworkMatrix(book);
+    for (const [personId, row] of Object.entries(json?.cells ?? {})) {
+      for (const [code, text] of Object.entries(row)) matrix.set(personId, code, String(text));
+    }
+    return matrix;
+  }
 
-  keyOf(personId, code) { return Object.keys(this.cells[personId] ?? {}).find((k) => sameName(k, code)) ?? null; }
+  cellOf(personId, code) {
+    return this.book.where({ role: SUMMARY }).find((j) => j.unit.student === String(personId) && sameName(j.label, code)) ?? null;
+  }
 
   summary(personId, code) {
-    const key = this.keyOf(personId, code);
-    return key ? this.cells[personId][key] : '';
+    return this.cellOf(personId, code)?.value ?? '';
   }
 
   // Returns true when the summary changed. An empty summary clears the cell.
   set(personId, code, text) {
     const clean = text.trim();
     if (this.summary(personId, code) === clean) return false;
-    const row = { ...(this.cells[personId] ?? {}) };
-    const key = this.keyOf(personId, code);
-    if (key) delete row[key];
-    if (clean) row[code] = clean;
-    if (Object.keys(row).length) this.cells[personId] = row;
-    else delete this.cells[personId];
+    const cell = this.cellOf(personId, code);
+    if (cell) this.book.remove(cell.unit, cell.label, SUMMARY);
+    if (clean) this.book.add({ unit: { student: personId }, label: code, role: SUMMARY, value: clean });
     return true;
   }
 
@@ -39,10 +48,11 @@ export class FrameworkMatrix {
   // both codes have a summary for a student, both are kept, one after the
   // other, so no summary is lost.
   moveCode(from, to) {
-    for (const personId of Object.keys(this.cells)) {
+    for (const { personId } of this.all().filter((cell) => sameName(cell.code, from))) {
       const old = this.summary(personId, from);
-      if (!old || sameName(from, to)) {
-        if (old) this.rekey(personId, from, to);
+      if (sameName(from, to)) {
+        this.set(personId, from, '');
+        this.set(personId, to, old);
         continue;
       }
       const there = this.summary(personId, to);
@@ -51,19 +61,17 @@ export class FrameworkMatrix {
     }
   }
 
-  rekey(personId, from, to) {
-    const key = this.keyOf(personId, from);
-    const text = this.cells[personId][key];
-    delete this.cells[personId][key];
-    this.cells[personId][to] = text;
-  }
-
   // Every summary, for the check before export: [{ personId, code, text }].
   all() {
-    return Object.entries(this.cells).flatMap(([personId, row]) => Object.entries(row).map(([code, text]) => ({ personId, code, text })));
+    return this.book.where({ role: SUMMARY }).map((j) => ({ personId: j.unit.student, code: j.label, text: j.value }));
   }
 
-  toJSON() { return { cells: this.cells }; }
+  // { personId: { code: summary } }, as the matrix reads.
+  get cells() {
+    const cells = {};
+    for (const { personId, code, text } of this.all()) (cells[personId] ??= {})[code] = text;
+    return cells;
+  }
 }
 
 // The working framework as the matrix shows it: each theme with its codes,

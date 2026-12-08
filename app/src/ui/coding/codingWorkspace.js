@@ -1275,6 +1275,8 @@ export class CodingWorkspace {
 
   // ---- categories ----
   categoryStudents(category) {
+    // Design round 57: where the kind judges whole students, by where accounts are placed.
+    if (this.project.countsByPlacement()) return this.project.placedIn(category);
     return this.project.categories.students(category, (code) => this.project.codes.answersWith(code), (id) => this.studentOf(id));
   }
 
@@ -1426,13 +1428,24 @@ export class CodingWorkspace {
     this.say(`“${code}” is now value ${book.numberOf(variable, code)} of “${variable.name}”.`);
   }
 
-  moveCode(code, toId) {
-    this.project.categories.move(code, toId);
+  // fromId: the category the code is moved out of, where it sits in several.
+  moveCode(code, toId, fromId = null) {
+    this.project.categories.move(code, toId, fromId);
     const to = toId ? `“${this.project.categories.byId(toId).name}”` : 'loose codes';
     this.project.history.add(`Moved the code “${code}” to ${to}`);
     this.focusNext(`code-${code}`);
     this.changed();
     this.say(`Moved “${code}” to ${to}.`);
+  }
+
+  // Design round 57: a code also put in another category, where the kind allows it.
+  alsoIn(code, toId) {
+    if (!this.project.categories.alsoIn(code, toId)) return;
+    const to = this.project.categories.byId(toId).name;
+    this.project.history.add(`Also put the code “${code}” in “${to}”`);
+    this.focusNext(`code-${code}`);
+    this.changed();
+    this.say(`“${code}” is also in “${to}”.`);
   }
 
   writeDifference(category, text) {

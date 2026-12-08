@@ -1,0 +1,100 @@
+// Design round 57: one model for every method. Judgements put a unit under
+// a label; each kind is a rule set over that model.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { JudgementBook, ROLES } from '../src/core/judgements.js';
+import { KIND_RULES, rulesOf, JUDGES } from '../src/core/kindRules.js';
+import { METHODS } from '../src/core/methods.js';
+import { Project } from '../src/core/project.js';
+
+const allKinds = METHODS.flatMap((m) => m.kinds.map((k) => ({ id: m.id, kind: k.id, steps: k.steps })));
+
+test('every kind of every method has a rule set, and no rule set is left over', () => {
+  const ids = allKinds.map((k) => `${k.id}/${k.kind}`);
+  assert.deepEqual(ids.filter((id) => !KIND_RULES[id]), []);
+  assert.deepEqual(Object.keys(KIND_RULES).filter((id) => !ids.includes(id)), []);
+  for (const r of Object.values(KIND_RULES)) {
+    assert.ok(Object.values(JUDGES).includes(r.judges));
+    assert.ok(['one', 'many'].includes(r.parents));
+    assert.ok(r.levels >= 1 && r.levels <= 3);
+  }
+});
+
+test('a kind whose route reviews themes against the answers may judge that an answer fits', () => {
+  for (const k of allKinds.filter((k) => k.steps.some(([, tool]) => tool === 'reviewThemes'))) {
+    assert.ok(rulesOf(k).roles.includes(ROLES.FITS), `${k.id}/${k.kind}`);
+  }
+});
+
+test('a judgement is added once, found by its unit, and removed', () => {
+  const book = new JudgementBook();
+  assert.equal(book.add({ unit: { answer: 'a1' }, label: 'c1', role: ROLES.FITS }), true);
+  assert.equal(book.add({ unit: { answer: 'a1' }, label: 'c1', role: ROLES.FITS }), false);
+  book.add({ unit: { student: 's4' }, label: 'c1', role: 'primary' });
+  assert.deepEqual(book.answersWith('c1', ROLES.FITS), ['a1']);
+  assert.equal(book.where({ label: 'c1' }).length, 2);
+  assert.equal(book.remove({ answer: 'a1' }, 'c1', ROLES.FITS), true);
+  assert.equal(book.size, 1);
+});
+
+test('a project saved before the one model keeps its reviewing marks as judgements', () => {
+  const old = { categories: {}, review: { t1: ['a1', 'a2'], t2: ['a3'] } };
+  const project = new Project(old);
+  assert.deepEqual(project.fitsOf('t1'), ['a1', 'a2']);
+  assert.deepEqual(project.fitsOf('t2'), ['a3']);
+  const saved = JSON.parse(JSON.stringify(project.toJSON()));
+  assert.equal(saved.review, undefined);
+  assert.deepEqual(new Project(saved).fitsOf('t1'), ['a1', 'a2']);
+  assert.equal(new Project(saved).judgements.size, 3);
+});
+
+test('framework cells are judgements on the whole student, and old saved cells move in', () => {
+  const project = new Project({ matrix: { cells: { s1: { 'shared language': 'agree on terms' } } } });
+  assert.equal(project.matrix.summary('s1', 'Shared language'), 'agree on terms');
+  const cell = project.judgements.where({ role: 'summary' })[0];
+  assert.deepEqual(cell.unit, { student: 's1' });
+  const saved = JSON.parse(JSON.stringify(project.toJSON()));
+  assert.equal(saved.matrix, undefined);
+  assert.equal(new Project(saved).matrix.summary('s1', 'shared language'), 'agree on terms');
+});
+
+test('a kind that judges whole students places each account once, counted by placement', async () => {
+  const { placesAccounts } = await import('../src/core/accounts.js');
+  assert.equal(placesAccounts({ id: 'phen', kind: 'akerlind' }), true);
+  assert.equal(placesAccounts({ id: 'phen', kind: 'marton' }), false);
+  const project = new Project({ method: { id: 'phen', kind: 'akerlind' } });
+  const one = project.categories.create('Level one');
+  const two = project.categories.create('Level two');
+  assert.equal(project.countsByPlacement(), false);
+  project.placeAccount('s1', one, 'Student 1');
+  project.placeAccount('s1', two, 'Student 1');
+  project.placeAccount('s2', two, 'Student 2');
+  assert.equal(project.placementOf('s1'), two.id);
+  assert.deepEqual([...project.placedIn(two)], ['s1', 's2']);
+  assert.equal(project.placedIn(one).size, 0);
+  assert.equal(project.countsByPlacement(), true);
+  const again = new Project(JSON.parse(JSON.stringify(project.toJSON())));
+  assert.equal(again.placementOf('s2'), two.id);
+  project.placeAccount('s2', null, 'Student 2');
+  assert.equal(project.placementOf('s2'), null);
+});
+
+test('where the kind allows it, a code sits in several categories and moves out of one at a time', async () => {
+  const { CategoryBook } = await import('../src/core/categories.js');
+  assert.equal(rulesOf({ id: 'ta', kind: 'reflexive' }).parents, 'many');
+  assert.equal(rulesOf({ id: 'qca', kind: 'eloKyngas' }).parents, 'one');
+  const book = new CategoryBook();
+  const a = book.create('Working together');
+  const b = book.create('Learning to argue');
+  book.move('argue across fields', a.id);
+  assert.equal(book.alsoIn('argue across fields', b.id), true);
+  assert.equal(book.alsoIn('argue across fields', b.id), false);
+  assert.deepEqual(book.categoriesOf('argue across fields').map((c) => c.name), ['Working together', 'Learning to argue']);
+  book.renameCode('argue across fields', 'arguing across fields');
+  assert.deepEqual(a.codes, ['arguing across fields']);
+  assert.deepEqual(b.codes, ['arguing across fields']);
+  book.move('arguing across fields', null, a.id);
+  assert.deepEqual(book.categoriesOf('arguing across fields').map((c) => c.name), ['Learning to argue']);
+  book.move('arguing across fields', a.id);
+  assert.deepEqual(book.categoriesOf('arguing across fields').map((c) => c.name), ['Working together']);
+});

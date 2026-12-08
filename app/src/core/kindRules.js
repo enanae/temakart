@@ -1,0 +1,49 @@
+// Each kind of method as a short rule set over the one model (design round
+// 57): what a judgement is about, how labels hang together, and what a
+// judgement may carry. Screens, counts, exports and the methods draft read
+// these rules instead of asking which method is open. Taken from the twelve
+// method experts' reports (design-sketches/what-is-judged/experts/).
+//   judges    'part' (part of an answer or the whole answer), 'answer',
+//             'student' (a whole student's answers), 'use' (one use of a
+//             search term)
+//   parents   'one' or 'many': how many places one label may sit
+//   levels    the deepest tree the kind builds
+//   exclusive true when only one label under a parent may go on one unit
+//   ordered   true when the labels under a parent are in an order
+//   roles     what a judgement may say beyond "under this label"
+
+export const JUDGES = Object.freeze({ PART: 'part', ANSWER: 'answer', STUDENT: 'student', USE: 'use' });
+
+const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]) });
+
+const rule = (r) => Object.freeze({ ...DEFAULT, ...r, roles: Object.freeze([...(r.roles ?? [])]) });
+
+export const KIND_RULES = Object.freeze({
+  'qca/eloKyngas': rule({}),
+  'qca/graneheim': rule({ parents: 'many' }), // a theme draws on categories in several branches
+  'qca/malterud': rule({ levels: 2 }),
+  'qca/mayringInductive': rule({ levels: 2 }),
+  'ta/reflexive': rule({ parents: 'many', roles: ['fits'] }),
+  'ta/codebook': rule({ parents: 'many', levels: 3 }),
+  'ta/reliability': rule({ levels: 2 }),
+  'gt/constructivist': rule({ parents: 'many' }),
+  'gt/straussian': rule({}),
+  'gt/classic': rule({}),
+  'gt/computational': rule({ judges: JUDGES.ANSWER, parents: 'many' }),
+  'gt/tjora': rule({ levels: 2 }),
+  'phen/marton': rule({ judges: JUDGES.PART, levels: 1, ordered: true, roles: ['fits', 'borderline'] }),
+  'phen/akerlind': rule({ judges: JUDGES.STUDENT, levels: 1, exclusive: true, ordered: true, roles: ['fits', 'primary', 'secondary', 'borderline'] }),
+  'dca/hsiehShannon': rule({ levels: 2, roles: ['supports', 'contradicts'] }),
+  'dca/mayringDeductive': rule({ levels: 2, exclusive: true, ordered: true }),
+  'quant/krippendorff': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true }),
+  'quant/emergent': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true }),
+  'sum/hsiehShannon': rule({ judges: JUDGES.USE, levels: 2, roles: ['left out'] }),
+  'hyb/fereday': rule({ levels: 3, roles: ['fits'] }),
+  'fw/gale': rule({}),
+  'abd/timmermans': rule({ parents: 'many', roles: ['surprises', 'supports', 'contradicts'] }),
+});
+
+export function rulesOf(method) {
+  if (!method) return DEFAULT;
+  return KIND_RULES[`${method.id}/${method.kind}`] ?? DEFAULT;
+}

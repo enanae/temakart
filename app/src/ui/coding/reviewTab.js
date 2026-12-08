@@ -17,6 +17,8 @@ import { markedHtml } from './parts.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { groupWords } from '../../core/methods.js';
 import { memoBlockHtml } from '../memoBlock.js';
+import { placesAccounts } from '../../core/accounts.js';
+import { renderAccountsBoard, accountThings } from './accountsBoard.js';
 
 const SHOWN = 4; // answers per column before "Show more"
 const OUTSIDE = 10;
@@ -36,15 +38,18 @@ export function answersOf(ws, category) {
 // themes with answers left, the least checked share first; finished last.
 export function reviewThings(ws) {
   const { project } = ws;
+  if (placesAccounts(project.method)) return accountThings(ws);
   return project.categories.top.map((category) => {
     const total = answersOf(ws, category).length;
-    const checked = Math.min(total, (project.review[category.id] ?? []).length);
+    const checked = Math.min(total, project.fitsOf(category.id).length);
     return { id: category.id, category, checked, total, left: total - checked, nameHtml: hlName(category), count: `${checked} of ${total}`, share: [checked, total], colour: category.colour, current: false };
   }).sort((a, b) => (a.left === 0) - (b.left === 0) || a.checked / (a.total || 1) - b.checked / (b.total || 1));
 }
 
 export function renderReviewTab(body, ws) {
   const { project } = ws;
+  // Design round 57: where the kind judges whole students, place whole accounts here.
+  if (placesAccounts(project.method)) { renderAccountsBoard(body, ws); return; }
   const book = project.categories;
   const g = groupWords(project.method);
   const themes = book.top;
@@ -74,7 +79,7 @@ export function renderReviewTab(body, ws) {
 function columnHtml(ws, theme, n, g) {
   const { project } = ws;
   const answers = answersOf(ws, theme);
-  const fits = new Set(project.review[theme.id] ?? []);
+  const fits = new Set(project.fitsOf(theme.id));
   const open = answers.filter((a) => !fits.has(a.id));
   const shown = ws.reviewShown[theme.id] ?? SHOWN;
   const moving = ws.reviewMoving?.to === theme.id ? ws.reviewMoving : null;
