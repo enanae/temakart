@@ -16,6 +16,7 @@ import { sameName } from '../core/names.js';
 import { subjectsOf } from '../core/memos.js';
 import { groupWords } from '../core/methods.js';
 import { checkFit, placedRight } from '../core/patterns.js';
+import { evidenceFor, relationLabel, theoryLabel } from '../core/evidence.js';
 
 const day = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 const NO_CODE_SHOWN = 10;
@@ -140,12 +141,21 @@ function noCodeHtml(ws, context) {
     ${shown ? `<ul class="reportQuotes">${shown}</ul>` : ''}</section>`;
 }
 
+// Story B2: the answers that go against a theory or relation, as quotes.
+function evidenceQuotesHtml(context, answers, key) {
+  if (!answers.length) return '';
+  return `<ul class="reportQuotes">${answers.map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
+      <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in the file</p>
+      <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="against-${key}-${esc(a.id)}">Open the answer</button></div></li>`).join('')}</ul>`;
+}
+
 // Abductive analysis: each theory brought, what it predicts, and the
 // answers marked surprising for it, where new theory starts.
 function surprisesHtml(ws, context) {
   const book = ws.project.theories;
   if (!book.size) return `<section class="reportCat" aria-labelledby="extraSurprises"><h4 id="extraSurprises">Surprises for the theories you bring</h4>
     <p class="small">No theories written yet. Add them in the step “Theories you bring”.</p></section>`;
+  const fitting = (theory) => evidenceFor(ws.project, theoryLabel(theory.id)).supports.length; // story B2
   const theories = book.theories.map((theory) => {
     const answers = book.surprisesFor(theory.id).map((id) => context.answersById.get(id)).filter(Boolean);
     const items = answers.map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
@@ -154,18 +164,25 @@ function surprisesHtml(ws, context) {
       <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="surprise-${theory.id}-${esc(a.id)}">Open the answer</button></div></li>`).join('');
     return `<h5>${esc(theory.name)}</h5>
       ${theory.predicts ? `<p class="small">Predicts: ${esc(ws.project.deid.shown(theory.predicts, null))}</p>` : ''}
-      <p class="small">${answers.length ? plural(answers.length, 'answer') + ' marked surprising' : 'No answer marked surprising yet'}</p>
+      <p class="small">${answers.length ? plural(answers.length, 'answer') + ' marked surprising' : 'No answer marked surprising yet'}${fitting(theory) ? `; ${plural(fitting(theory), 'answer')} marked as fitting it` : ''}</p>
       ${items ? `<ul class="reportQuotes">${items}</ul>` : ''}`;
   }).join('');
   return `<section class="reportCat" aria-labelledby="extraSurprises"><h4 id="extraSurprises">Surprises for the theories you bring</h4>${theories}</section>`;
 }
 
 // Theoretical or axial coding: the core category and each relation.
-function relationsHtml(ws) {
+// Story B2: beside each relation, how many answers support it and the
+// answers that contradict it (negative cases for the relation).
+function relationsHtml(ws, context) {
   const { relations } = ws.project;
   const name = (thing) => oneAbout(ws, thing);
   const core = relations.core ? `<p><b>Core category:</b> ${name(relations.core)}</p>` : '';
-  const items = relations.relations.map((r) => `<li>${name(r.from)} <b>${esc(r.words)}</b> ${name(r.to)}</li>`).join('');
+  const items = relations.relations.map((r) => {
+    const { supports, contradicts } = evidenceFor(ws.project, relationLabel(r.id));
+    const against = contradicts.map((id) => context?.answersById.get(id)).filter(Boolean);
+    const tally = supports.length || contradicts.length ? `<p class="small">${plural(supports.length, 'answer')} ${supports.length === 1 ? 'supports' : 'support'} it; ${plural(contradicts.length, 'answer')} ${contradicts.length === 1 ? 'contradicts' : 'contradict'} it.</p>` : '';
+    return `<li>${name(r.from)} <b>${esc(r.words)}</b> ${name(r.to)}${tally}${evidenceQuotesHtml(context, against, `rel-${r.id}`)}</li>`;
+  }).join('');
   return `<section class="reportCat" aria-labelledby="extraRelations"><h4 id="extraRelations">How the ${groupWords(ws.project.method).many} relate</h4>
     ${core}${items ? `<ul class="reportList">${items}</ul>` : '<p class="small">No relations written yet.</p><p data-help="Relations">Relations are written in the step that compares two categories or codes and relates them.</p>'}</section>`;
 }

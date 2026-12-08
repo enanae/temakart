@@ -33,6 +33,7 @@ import { termLabel, termCheckOf } from './termCheck.js';
 import { FindingBook } from './findings.js';
 import { ChangeBook, CHANGE, DECISION, openChanges, changeName } from './changes.js';
 import { placedBeforeRewrite } from './lookAgain.js';
+import { EVIDENCE, theoryLabel, relationLabel, evidenceOf, setEvidence, forgetEvidence } from './evidence.js';
 
 const DEID = Object.freeze({ about: 'deidentify' });
 import { computerSettingsOf } from './computerTools.js';
@@ -442,6 +443,7 @@ export class Project {
 
   removeTheory(id) {
     const theory = this.theories.remove(id);
+    if (theory) forgetEvidence(this, theoryLabel(id)); // story B2
     if (theory) this.history.add(`Took away the theory ${theory.name}, and the surprises marked for it`, METHOD);
     return theory;
   }
@@ -478,8 +480,21 @@ export class Project {
   // label: how the answer is named in the audit trail (who said it).
   toggleSurprise(answerId, theoryId, label) {
     const on = this.theories.toggleSurprise(answerId, theoryId);
+    if (on) setEvidence(this, theoryLabel(theoryId), answerId, null); // story B2: surprising, so it no longer fits
     const { name } = this.theories.byId(theoryId);
     this.history.add(on ? `Marked an answer from ${label} as surprising for ${name}` : `Unmarked an answer from ${label} as surprising for ${name}`, METHOD);
+    return on;
+  }
+
+  // Story B2: the answer fits the theory (evidence for it). Fitting and
+  // surprising exclude each other. Returns whether it now fits.
+  toggleTheoryFits(answerId, theoryId, label) {
+    const theory = this.theories.byId(theoryId);
+    if (!theory) throw new Error('No such theory.');
+    const on = evidenceOf(this, theoryLabel(theoryId), answerId) !== EVIDENCE.SUPPORTS;
+    if (on && this.theories.isSurprising(answerId, theoryId)) this.theories.toggleSurprise(answerId, theoryId);
+    setEvidence(this, theoryLabel(theoryId), answerId, on ? EVIDENCE.SUPPORTS : null);
+    this.history.add(on ? `Marked an answer from ${label} as fitting ${theory.name}` : `Unmarked an answer from ${label} as fitting ${theory.name}`, METHOD);
     return on;
   }
 
@@ -576,7 +591,18 @@ export class Project {
     return relation;
   }
 
+  // Story B2: an answer supports a relation, contradicts it (a negative
+  // case for it), or neither (role null). label: the student, for the trail.
+  judgeRelation(relationId, answerId, role, label, name) {
+    const relation = this.relations.relations.find((r) => r.id === relationId);
+    if (!relation || !setEvidence(this, relationLabel(relationId), answerId, role)) return false;
+    const claim = `${name(relation.from)} ${relation.words} ${name(relation.to)}`;
+    this.history.add(role ? `The answer from ${label} ${role === EVIDENCE.SUPPORTS ? 'supports' : 'contradicts'} the relation: ${claim}` : `The answer from ${label} is no longer evidence for or against the relation: ${claim}`, METHOD);
+    return true;
+  }
+
   removeRelation(id, name) {
+    forgetEvidence(this, relationLabel(id)); // story B2
     const relation = this.relations.remove(id);
     if (relation) this.history.add(`Removed the relation: ${name(relation.from)} ${relation.words} ${name(relation.to)}`, METHOD);
   }

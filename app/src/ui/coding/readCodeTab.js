@@ -349,7 +349,7 @@ const machineOn = (ws) => usesVariables(ws.project.method) && ws.routeNav?.step?
 function sideView(ws) {
   const fallback = ws.project.help === HELP.WHILE ? 'similar' : 'codes';
   if (ws.sideView === 'student' && studentPages(ws).length < 2) return fallback;
-  if (ws.sideView === 'machine' && !machineOn(ws)) return fallback;
+  if (ws.sideView === 'machine') return fallback;
   return ws.sideView ?? fallback;
 }
 
@@ -359,9 +359,8 @@ function sidePanel(ws) {
   const tab = (id, label) => `<button role="tab" id="side-${id}" class="${view === id ? 'on' : ''}" aria-selected="${view === id}" aria-controls="sidePanel" data-side="${id}" data-focus="side-${id}">${label}</button>`;
   const pages = studentPages(ws).length;
   const student = pages > 1 ? tab('student', `This student <span class="n">${pages}</span>`) : '';
-  const machine = machineOn(ws) ? tab('machine', 'Machine-assisted coding') : '';
   const shown = view === 'machine' ? machineViewHtml(ws) : view === 'student' ? thisStudent(ws) : view === 'similar' ? similarBox(ws, true) : yourCodes(ws);
-  return `<div class="seg sideTabs" role="tablist" aria-label="Beside the answer" data-arrows>${tab('similar', 'Similar answers')}${tab('codes', `Your codes <span class="n">${codes}</span>`)}${student}${machine}</div>
+  return `<div class="seg sideTabs" role="tablist" aria-label="Beside the answer" data-arrows>${tab('similar', 'Similar answers')}${tab('codes', `Your codes <span class="n">${codes}</span>`)}${student}</div>
     <div class="sidePanel" id="sidePanel" role="tabpanel" aria-labelledby="side-${view}">${shown}</div>`;
 }
 
@@ -493,9 +492,47 @@ function changedBookLine(ws) {
     <button class="btn small go" id="toTest" data-focus="toTest">Test again</button></div>`;
 }
 
+// Round 16 re-walk (8 Dec): machine-assisted coding is a second way to do
+// the step's job, so it is a view of the step beside manual coding, in the
+// line above the work where List and Map sit (press in place), not a fourth
+// side tab: four tabs did not fit the side panel at 1366 px.
+function machineSwitchHtml(ws) {
+  const on = (machine) => (Boolean(ws.machineView) === machine ? 'on' : '');
+  return `<div class="seg" role="group" data-arrows aria-label="Code the answers by">
+      <button class="${on(false)}" data-machineview="hand" data-focus="view-hand" aria-pressed="${!ws.machineView}">Manual coding</button>
+      <button class="${on(true)}" data-machineview="machine" data-focus="view-machine" aria-pressed="${Boolean(ws.machineView)}">Machine-assisted coding</button>
+    </div>`;
+}
+
+function wireMachineSwitch(ws) {
+  const slot = $('#viewSlot', ws.container);
+  if (!slot) return;
+  slot.querySelector('[data-machineview]')?.parentElement.remove();
+  slot.insertAdjacentHTML('beforeend', machineSwitchHtml(ws));
+  for (const button of $$('[data-machineview]', slot)) {
+    button.onclick = () => {
+      const machine = button.dataset.machineview === 'machine';
+      if (Boolean(ws.machineView) === machine) return;
+      ws.machineView = machine;
+      ws.focusNext(machine ? 'view-machine' : 'view-hand');
+      ws.render();
+    };
+  }
+}
+
 export function renderReadCodeTab(body, ws) {
   const withMap = mapOn(ws);
-  if (withMap && ws.mapView) { renderReadingMap(body, ws, answerSource(ws)); return; }
+  const machine = machineOn(ws);
+  if (!machine) ws.machineView = false;
+  if (machine && ws.machineView) {
+    body.innerHTML = `<div class="pane machinePane">${machineViewHtml(ws)}</div>`;
+    wireMachineView(body, ws);
+    const slot = $('#viewSlot', ws.container);
+    if (slot) slot.innerHTML = '';
+    wireMachineSwitch(ws);
+    return;
+  }
+  if (withMap && ws.mapView) { renderReadingMap(body, ws, answerSource(ws)); if (machine) wireMachineSwitch(ws); return; }
   const answer = ws.answer(ws.current);
   const prompt = promptName(ws, answer.question);
   const parts = !codesWholeAnswers(ws.project.method);
@@ -573,6 +610,7 @@ export function renderReadCodeTab(body, ws) {
   wire(body, ws);
   if (inList) wireList(body, ws, rows);
   if (withMap) wireViewSwitch(ws);
+  if (machine) wireMachineSwitch(ws);
   placeScopeOnPhone(body, ws);
 }
 

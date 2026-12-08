@@ -18,6 +18,7 @@ import { groupWords } from '../../core/methods.js';
 import { fromCodes } from '../../core/accounts.js';
 import { placedBeforeRewrite, stalePlacements } from '../../core/lookAgain.js';
 import { rulesFor } from '../../core/kindRules.js';
+import { partnerPlacement } from '../../core/teamFile.js';
 import { memoBlockHtml } from '../memoBlock.js';
 
 const SHOWN = 4;
@@ -148,10 +149,15 @@ function cardHtml(ws, col, { personId, indexes }, k) {
     const q = a.question ? ws.corpus?.questionName?.(a.question) : '';
     return `<p class="quote accountAnswer">${q ? `<span class="small accountQ">${esc(q)}</span> ` : ''}${markedHtml(ws, a)}</p>`;
   }).join('');
+  // Story B3 (design round 60, side by side, no score): where the second
+  // coder placed the same account, by name; dotted when it differs.
+  const partner = ws.project.coders.partner;
+  const theirs = partner && !partner.self ? partnerPlacement(partner, personId) : null;
+  const side = theirs ? `<p class="small accountTheirs">${esc(partner.name || 'Second coder')} placed it in <span class="sbsCode${category && theirs.toLowerCase() === category.name.toLowerCase() ? '' : ' only'}">${esc(theirs)}</span></p>` : '';
   const hint = codes && col !== codes.id ? `<p class="small accountHint">Your codes point to <span class="hl" style="${hlStyle(codes.colour)}">${esc(codes.name)}</span></p>` : '';
   return `<li class="reviewCard accountCard" tabindex="0" draggable="true" data-person="${esc(personId)}" data-from="${col}" data-focus="acct-${col}-${k}"${again ? ' data-again' : ''} aria-label="${esc(`Account of ${name}${again ? ', placed before the description was rewritten' : ''}`)}">
     <p class="small"><b>${esc(name)}</b> · ${plural(indexes.length, 'answer')}</p>
-    ${again}${answers}${hint}
+    ${again}${side}${answers}${hint}
     <div class="reviewCardFoot"><button class="btn small" data-open-answer="${indexes[0]}" data-focus="openAcct-${col}-${k}">Open the answer</button></div></li>`;
 }
 

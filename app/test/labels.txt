@@ -1477,9 +1477,29 @@ The theme “…” runs through “…”	field: audit trail, Graneheim and Lun
 The theme “…” no longer runs through “…”	field: audit trail, Graneheim and Lundman 2004
 Removed the theme “…”	plain: audit trail
 Themes and categories with quotes	field: Graneheim and Lundman 2004 (themes lead, then categories), round 16 check walk
+Manual coding	field: manual coding, as against machine-assisted coding (Nelson and colleagues 2021), round 16 re-walk
+Code the answers by	plain: group name of the Manual / Machine-assisted coding switch (round 16 re-walk)
 Since the search term “…” changed	plain: story B1, as “Since “…” changed” (design round 58); search term = field: Hsieh and Shannon 2005, summative content analysis
 Since a search term changed	plain: story B1, the same item when the trail may not name the term
 Since … was rewritten	plain: story B1, as design round 58; a category of description rewritten (Åkerlind 2005, iterative rewriting of descriptions)
 Since “…” was recoded	plain: story B1, as design round 58; recoding = field term (Gale and colleagues 2013, indexing and charting)
 Summary stands	plain: story B1, as “Codes stand” (design round 58); summary = field: framework matrix cell summary (Gale and colleagues 2013)
+Marked an answer from … as fitting …	plain: story B2, audit trail; fit = field: Timmermans and Tavory 2012 (observations that fit the theories brought)
+Unmarked an answer from … as fitting …	plain: story B2, audit trail, undoing the line above
+The answer from … the relation: …	plain: story B2, audit trail; supports or contradicts a relation (Corbin and Strauss 2015, checking relations against the data)
+Supports	field: supporting evidence (Hsieh and Shannon 2005; Corbin and Strauss 2015)
+Contradicts	field: contradicting evidence, negative case (Lincoln and Guba 1985; Corbin and Strauss 2015)
+Evidence for the relation	plain: story B2, screen-reader name of the Supports / Contradicts group
+Fits	field: Timmermans and Tavory 2012, an observation that fits a theory brought
+Surprising	field: Timmermans and Tavory 2012, surprising observation (was “Surprising for:” on this row)
+Judgements and patterns	plain: story B3, a line in the coding file's About sheet; judgement = the one-model record (design round 57)
+Judgements	plain: story B3, sheet name in the coding file
+Patterns	field: Nelson 2020, computational grounded theory (pattern detection); sheet name in the coding file
+Unit kind	plain: story B3, column in the coding file; unit = field: unit of analysis (Krippendorff 2019)
+Unit	field: unit of analysis (Krippendorff 2019); column in the coding file
+Label kind	plain: story B3, column in the coding file
+Label	plain: story B3, column in the coding file (code, category, theory, relation)
+Role	plain: story B3, column in the coding file (fits, primary, summary, supports …)
+When	plain: story B3, column in the coding file
+Pattern	field: Nelson 2020; column in the coding file
 Students per …, by group	plain: name of the scrollable clusters-by-group table for screen readers (WCAG 2.1.1)
