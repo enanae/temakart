@@ -116,7 +116,8 @@ test('matchingStep falls back to the last step when nothing after is left', () =
 
 test('an Åkerlind project saved with routes version 1 opens on the step it was on', () => {
   // [saved step, tool that step opened in version 1]
-  const cases = [[2, 'familiarisation'], [3, 'categories'], [4, 'negativeCases'], [5, 'outcomeSpace'], [6, 'compare'], [7, 'readCode'], [8, 'report']];
+  // Routes version 14: the Test step opens the Reviewing columns.
+  const cases = [[2, 'familiarisation'], [3, 'categories'], [4, 'reviewThemes'], [5, 'outcomeSpace'], [6, 'compare'], [7, 'readCode'], [8, 'report']];
   for (const [step, tool] of cases) {
     const project = projectWith('phen', 'akerlind', step);
     moveSavedStep(project, AFTER, undefined);
@@ -225,7 +226,7 @@ test('routes version 6: new steps for missing phases keep saved work on its step
   const cases = [
     ['ta', 'reflexive', 4, 'defineCategories'], // was: deidentify familiarisation readCode categories defineCategories
     ['ta', 'reflexive', 3, 'categories'],
-    ['ta', 'codebook', 2, 'codeCards'], // was: deidentify familiarisation codeCards readCode
+    ['ta', 'codebook', 2, 'categories'], // was: deidentify familiarisation codeCards readCode; First template opens the categories since version 14
     ['ta', 'codebook', 3, 'readCode'],
     ['fw', 'gale', 3, 'readCode'], // Indexing, not the new Coding step
     ['hyb', 'fereday', 2, 'readCode'], // was: deidentify codeCards readCode

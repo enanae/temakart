@@ -915,6 +915,9 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
   .work :is(input,textarea,button){scroll-margin-bottom:calc(var(--routeH) + 80px)}
 }
 .defineCode{max-width:640px;margin-bottom:16px}
+.selectionRule{display:grid;gap:4px;max-width:640px;margin-bottom:16px}
+.selectionRule .field{width:100%}
+.matrixStep.matrixWhole{max-width:none}
 .unusualCount{margin:0 0 8px}
 /* Epic D0: charting into the framework matrix, one code at a time */
 .matrixStep{display:grid;gap:14px;max-width:880px}

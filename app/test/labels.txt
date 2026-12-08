@@ -1248,3 +1248,15 @@ Before reading, I named	plain: methods section draft sentence (method review 8 D
 While reading, I named	plain: methods section draft sentence (method review 8 Dec, abductive A8)
 The codebook was first tried out on	field: trial coding, Mayring 2014; Fereday and Muir-Cochrane 2006 (methods draft)
 The codes were first developed on	plain: methods section draft sentence (design round 42)
+Interpreting the matrix	field: Gale et al. 2013, stage 7 mapping and interpretation (design round 54)
+Choose search terms	field: search terms / keywords chosen before counting, Hsieh and Shannon 2005 (design round 54)
+Connect codes and identify themes	field: Fereday and Muir-Cochrane 2006, stage 5 connecting the codes and identifying themes
+Wrote	plain: audit trail line, the selection criterion was written (design round 54)
+Removed …	plain: audit trail line, the selection criterion was removed (design round 54)
+Came from	plain: codebook export column, codebook or answers (design round 54, code origin)
+From your codebook	plain: heading over codes defined before coding (design round 54; deductive codes, Fereday and Muir-Cochrane 2006)
+Added from the answers	plain: heading over codes added while coding (design round 54; data-driven codes, Fereday and Muir-Cochrane 2006)
+Selection criterion: what in the answers counts as material for a category	field: selection criterion, Mayring 2014 inductive category formation
+Level of abstraction: how general a category should be	field: level of abstraction, Mayring 2014 inductive category formation
+For example: every statement about what working across disciplines meant to the student	plain: example placeholder for the selection criterion
+For example: concrete benefits, not general attitudes	plain: example placeholder for the level of abstraction

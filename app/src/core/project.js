@@ -54,16 +54,16 @@ function noteCodes(entries, answerIds, codes) {
 // (core/stepMigration.js). 1: up to 6 December 2026. 2: Åkerlind's
 // phenomenography reads and codes before drafting categories. 3: grounded
 // theory no longer has a Codebook step (focused coding, round 1 design).
-export const ROUTES_VERSION = 13;
+export const ROUTES_VERSION = 14;
 
 // Step names kept in visitedSteps and workedSteps; a renamed step keeps
 // its mark (design round 39: the grounded theory saturation step also
 // holds theoretical sampling).
-const RENAMED_STEPS = Object.freeze({ 'Theoretical saturation': 'Theoretical sampling and saturation' });
+const RENAMED_STEPS = Object.freeze({ 'Theoretical saturation': 'Theoretical sampling and saturation', 'Outliers and surprises': 'Outliers', 'Connect codes': 'Connect codes and identify themes' });
 const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -73,6 +73,9 @@ export class Project {
     this.workStep = Number.isInteger(workStep) ? workStep : null; // the step of the last real work: where Continue goes (design round 29, part 4)
     // Design round 41 (round 14): the step a memo on the project said to start
     // at next time. Continue follows it until the next real work.
+    // Design round 54 (Mayring, inductive, Q1): the selection criterion and
+    // the level of abstraction, written before categories are formed.
+    this.selection = { criterion: selection?.criterion ?? '', abstraction: selection?.abstraction ?? '' };
     this.plan = plan?.label ? { label: plan.label, at: plan.at ?? null } : null;
     this.rounds = rounds; // epic H12: [{ n, at, note, saved }] for each round finished
     this.deid = Deidentification.fromJSON(deid); // epic B: decisions on words that may identify a student
@@ -455,6 +458,19 @@ export class Project {
     }
     this.focused.groupUnder(code, focused);
     this.history.add(`Grouped the initial code “${code}” under the focused code “${this.focused.groupOf(code)}”`, METHOD);
+  }
+
+  // Design round 54: Mayring's selection criterion ('criterion') or level
+  // of abstraction ('abstraction'), in the person's words. Returns whether
+  // it changed.
+  setSelection(field, text) {
+    const value = text.trim();
+    if (!(field in this.selection) || value === this.selection[field]) return false;
+    const had = Boolean(this.selection[field]);
+    this.selection[field] = value;
+    const what = field === 'criterion' ? 'the selection criterion' : 'the level of abstraction';
+    this.history.add(value ? `${had ? 'Changed' : 'Wrote'} ${what}: ${value}` : `Removed ${what}`, METHOD);
+    return true;
   }
 
   // Familiarisation: the order whole interviews are read in.
@@ -1001,6 +1017,7 @@ export class Project {
       workedSteps: [...this.workedSteps],
       workStep: this.workStep,
       plan: this.plan ? { label: this.plan.label, at: this.plan.at } : null,
+      selection: this.selection,
       rounds: this.rounds,
       loopEnded: this.loopEnded,
       deid: this.deid,

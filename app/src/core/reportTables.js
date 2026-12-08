@@ -7,7 +7,7 @@ import { sameName } from './names.js';
 import { groupStudents } from './groups.js';
 import { groupKeyOf } from './exportCheck.js';
 import { cooccurrenceRows } from './cooccurrence.js';
-import { inMethodWords } from './methods.js';
+import { inMethodWords, startsFromCodebook } from './methods.js';
 import { measureColumns, spssSyntax, usesVariables } from './variables.js';
 
 // Design round 47: sheet names and the app's own column heads say the
@@ -107,6 +107,9 @@ export function codebookSheets(project, { answersById, shownAnswer }) {
   // Design round 48: a quantitative codebook is a coding form: variables,
   // their value numbers, and the unit of analysis.
   const quant = usesVariables(project.method);
+  // Design round 54: kinds that start from a codebook say where each code
+  // came from (Hsieh and Shannon 2005; Fereday and Muir-Cochrane 2006).
+  const origin = startsFromCodebook(project.method);
   const rowOf = (code) => {
     const card = project.codeCards.of(code);
     const example = card.example && answersById.get(card.example);
@@ -115,13 +118,13 @@ export function codebookSheets(project, { answersById, shownAnswer }) {
     // measurement (Neuendorf 2017, ch. 5).
     const level = category ? (project.categories.isOrdinal(category) ? 'Ordinal' : 'Nominal') : 'Present or absent';
     return [category ? own(category.name, 'category name') : '', own(code, 'code name'), ...(quant ? [category ? project.categories.numberOf(category, code) : '', level] : []), own(card.definition, 'code definition'),
-      own(card.rule, 'coding rule'), example ? add(shownAnswer(example), 'example answer') : '', card.example ?? ''];
+      own(card.rule, 'coding rule'), example ? add(shownAnswer(example), 'example answer') : '', card.example ?? '', ...(origin ? [card.fromCodebook ? 'Codebook' : 'Answers'] : [])];
   };
   // In quantitative content analysis a variable's values are in number order.
   const inCategory = (c) => (quant ? c.codes.map((v) => codes.find((code) => sameName(code, v))).filter(Boolean) : codes.filter((code) => project.categories.categoryOf(code) === c));
   const ordered = [...project.categories.ordered().flatMap(inCategory),
     ...codes.filter((code) => !project.categories.categoryOf(code))];
-  const sheets = [{ name: 'Codebook', rows: [['Category', 'Code', ...(quant ? ['Value number', 'Level of measurement'] : []), 'Definition', 'Coding rule', 'Example answer', 'Example answer id'], ...ordered.map(rowOf)] }];
+  const sheets = [{ name: 'Codebook', rows: [['Category', 'Code', ...(quant ? ['Value number', 'Level of measurement'] : []), 'Definition', 'Coding rule', 'Example answer', 'Example answer id', ...(origin ? ['Came from'] : [])], ...ordered.map(rowOf)] }];
   if (quant) sheets.push({ name: 'About', rows: [['About', ''], ['Unit of analysis', 'One answer: one student’s answer to one question, as a row of the data file. Each answer is coded on every variable.'], ['Variables', 'An answer has one value of each variable, numbered as in the Value number column. A value keeps its number when other values are taken out, so numbers can have gaps. A code in no variable is present (1) or absent (0).'], ['Level of measurement', 'Nominal: the values have no order. Ordinal: the values are in order, lowest number lowest (Stevens 1946).']] });
   const book = project.categories;
   // Design round 44: grounded theory categories have a definition and

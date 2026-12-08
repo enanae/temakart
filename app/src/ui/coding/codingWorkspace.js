@@ -1225,6 +1225,7 @@ export class CodingWorkspace {
     if (tab === 'categories') this.categoryView = view;
     if (tab === 'words') this.wordsView = view;
     if (tab === 'compare') this.compareView = view;
+    if (tab === 'matrix') this.matrixView = view;
   }
 
   showCategoryView(view) {

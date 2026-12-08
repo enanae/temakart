@@ -90,6 +90,10 @@ export function methodDraft(project, facts) {
     const when = !late ? 'Before reading, I named' : late === names.length ? 'While reading, I named' : `Before and while reading (${names.length - late} before, ${late} during), I named`;
     say(`${when} the theories I brought to the material and what each would lead me to expect: ${names.join('; ')}. I marked ${count(surprising, 'answer')} as surprising for one or more of them. [Say which surprises led to a new explanation, and what it was.]`, [9], ['preconceptions', ...READ]);
   }
+  // Design round 54 (Mayring, inductive): the criterion and level set
+  // before categories were formed, in the person's words.
+  const { criterion, abstraction } = project.selection ?? {};
+  if (criterion || abstraction) say(`Before forming categories, I wrote ${[criterion && `the selection criterion (${criterion})`, abstraction && `the level of abstraction (${abstraction})`].filter(Boolean).join(' and ')} (Mayring 2014).`, [], ['codeCards']);
   if (project.expectation?.text) say(`Before reading the answers, I wrote down my preconceptions about what I expected to find (${date(project.expectation.at)}), to make my own assumptions visible.`, [9], ['preconceptions']);
 
   say(`The material was ${count(facts.answers, 'free-text answer')} from ${count(facts.students, 'student')}.`);
