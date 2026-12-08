@@ -62,6 +62,9 @@ function covered(intervals) {
 // { pressed: px | null (gone), moved: { px, text } (above the pointer),
 // pushed: { px, text } (below it), above: px, scroll: px, focus: { what, d } }.
 export async function measureStill(page, target, { wait = 700, key = null } = {}) {
+  // A person scrolls a control into view before pressing it.
+  await target.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {});
+  await page.waitForTimeout(150);
   const box = await target.boundingBox();
   if (!box) throw new Error('not on the screen');
   const x = box.x + box.width / 2;
