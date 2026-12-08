@@ -170,3 +170,10 @@ export function watchWidth(redraw) {
   watching = matchMedia(WIDE);
   watching.onchange = redraw;
 }
+
+// After a step draws itself, its own things (ui/stepThings.js) follow what
+// it opened, such as the code it chose when none was chosen yet.
+export function markRailThings(container, ws) {
+  const row = $(`.routeStep[data-step="${ws.routeNav.current}"]`, container)?.parentElement;
+  if (row?.querySelector('.railThings')) markThings(container, ws, row);
+}

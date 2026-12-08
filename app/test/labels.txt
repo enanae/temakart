@@ -1181,7 +1181,6 @@ Choose the code it moves to	plain: the codes of the column an answer was moved t
 Take “…” off this answer	plain: same wording as Remove a code from an answer (guidelines round 8 Dec (review columns))
 Answer from …	plain: the student who gave the answer (guidelines round 8 Dec (review columns))
 Fits F	plain: Reviewing themes keeps an answer that fits its theme, key F (guidelines round 8 Dec (review columns))
-… of …	plain: checked of all, in the list of steps (guidelines round 8 Dec (review columns))
 Your categories. Press two to compare them: the first is A. Pressing A or B again swaps them.	plain: design round 50, direct manipulation; A and B as in the step
 Press two categories on the drawing	plain: design round 50, press as everywhere in the app
 Choose two codes or categories	plain: the step's own words since design round 4
@@ -1192,3 +1191,6 @@ What separates “…” and “…”	field: Åkerlind 2005 (critical aspects; 
 Closeness to …, from … to 1	field: cosine similarity (closeness), Help since design round 13
 Shared: …	plain: words two answers share (core/sharedWords.js, round 2)
 No words in common	plain: opposite of Shared
+Pattern “…”	field: Nelson 2020 pattern, as in Pattern confirmation (guidelines round 8 Dec, step list things)
+Patterns and codes to check	plain: same as the Pattern or code to check picker (guidelines round 8 Dec, step list things)
+Show fewer	plain: opposite of Show all (guidelines round 8 Dec, step list things)

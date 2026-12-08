@@ -1877,3 +1877,11 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
   .work:not(.atHome) .railThing.btn{white-space:normal;justify-content:stretch;align-items:stretch;flex-direction:column;display:grid}
   .work .route .railThing.btn::before{display:none}
 }
+@media (min-width:1024px){
+  .work:not(.atHome) .railThing[aria-current="true"]:not(.main){background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
+  .railThing .railThingCount.plain{grid-template-columns:1fr}
+  .work:not(.atHome):has(.railThings) .challengePick{display:none}
+}
+@media (min-width:1024px){
+  .work:not(.atHome) .railThing.main[aria-current="true"]{box-shadow:inset 4px 0 0 var(--lblue)}
+}

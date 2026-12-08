@@ -13,6 +13,7 @@
 // decide; J skips, since J moves on in every step (round 4, R10) and S
 // already opens the next similar answer.
 import { readyLineHtml } from './readyLine.js';
+import { hlName } from '../highlight.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { closenessLabel } from '../../core/closeness.js';
@@ -514,4 +515,43 @@ function wire(body, ws, open, code, lists, pattern) {
     event.preventDefault();
     button.click();
   };
+}
+
+// The guidelines round (8 Dec): on a laptop the step's patterns and codes
+// are listed in the list of steps (ui/stepThings.js) in place of the
+// "Pattern or code to check" dropdown, which stays for narrow windows.
+// Patterns first, the one with most left to check on top; then the codes,
+// most students first. A code's check has no end, so it says how many
+// students have it instead of how far it is.
+const THING_PATTERN = 'pattern:';
+const THING_CODE = 'code:';
+
+export function flagThings(ws) {
+  if (!ws.hasMeaning) return [];
+  const { open } = tabsOf(ws);
+  if (open === FLAG_KINDS.OUTLIERS) return [];
+  const book = ws.project.categories;
+  const codes = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
+  const patterns = open === FLAG_KINDS.SUGGESTIONS ? checkablePatterns(ws) : [];
+  const onPattern = patterns.some((p) => p.id === ws.checkPattern);
+  const most = Math.max(1, ...codes.map((c) => c.students));
+  const patternThings = patterns.map((p) => {
+    const sample = patternItems(ws, p);
+    const checked = sample.filter((x) => ws.answers[x.index].id in (p.checked ?? {})).length;
+    return { id: THING_PATTERN + p.id, nameHtml: `Pattern “${esc(p.name)}”`, count: `${checked} of ${sample.length}`, share: [checked, sample.length], colour: null, left: sample.length - checked, current: onPattern && ws.checkPattern === p.id };
+  }).sort((a, b) => (a.left === 0) - (b.left === 0));
+  const codeThings = codes.map((c) => {
+    const holder = book.categoryOf(c.code);
+    return { id: THING_CODE + c.code, nameHtml: holder ? hlName(holder, esc(c.code)) : esc(c.code), count: plural(c.students, 'student'), share: [c.students, most], colour: holder?.colour ?? null, left: null, current: !onPattern && ws.challengeCode === c.code };
+  });
+  return [...patternThings, ...codeThings];
+}
+
+export function pickFlagThing(ws, id, container) {
+  ws.checkPicked = true;
+  ws.flagShown = null;
+  if (id.startsWith(THING_PATTERN)) ws.checkPattern = id.slice(THING_PATTERN.length);
+  else { ws.checkPattern = null; ws.challengeCode = id.slice(THING_CODE.length); }
+  ws.render();
+  container.querySelector(`[data-thing="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
 }
