@@ -28,8 +28,15 @@ function moveLine(ws, here) {
   // category is chosen on its own, as before.
   const picked = here ? [] : ws.pickedCodes();
   const code = here ? ws.chosenCode : picked[0];
-  if (!code) return '';
   const book = ws.project.categories;
+  // Stillness (8 Dec): above the loose codes the line is always there, off
+  // until a code is pressed, so pressing a code does not push the codes
+  // down from under the pointer.
+  if (!code && !here) {
+    if (!book.ordered().length) return '';
+    return `<div class="small moveLine off"><span class="movePair"><span class="moveWhat">Move the codes you press to</span> <select class="moveTo" disabled aria-label="Move the codes you press to"><option>Choose…</option></select></span></div>`;
+  }
+  if (!code) return '';
   const holders = book.categoriesOf(code);
   if (here ? !holders.some((c) => c.id === here) : holders.length) return '';
   const options = book.ordered()

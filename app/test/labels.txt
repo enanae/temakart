@@ -946,7 +946,7 @@ part …	baseline 2026-12-06
 … students … read	plain: same header as Compare groups, students in the group and how many read (round 14)
 … uses · students	baseline 2026-12-06
 … · … · closest other answer is only …	baseline 2026-12-06
-… · …, … uses	baseline 2026-12-06
+… · …, … uses…	baseline 2026-12-06
 …. Open an unread answer	baseline 2026-12-06
 …: names and definitions	baseline 2026-12-06
 …: when each last changed	baseline 2026-12-06
@@ -1163,7 +1163,7 @@ Answers in the column	plain: column total of a cross-tab of answers (design roun
 In the cluster	plain: whether the answer was in the cluster, shown after the blind decision (Ane, 8 Dec)
 Not in the cluster	plain: opposite of In the cluster (Ane, 8 Dec)
 Pattern confirmation, “…”: … (…)	field: Nelson 2020; audit trail note on one blind decision (Ane, 8 Dec)
-Next answer	plain: names the move, as "Next interview" on Familiarisation (design round 24)
+Next answer J	plain: names the move, as "Next interview" on Familiarisation (design round 24)
 Removed “…”	guide
 Memo: does “…” hold together?	field: Braun and Clarke phase 4, does the theme hold together (guidelines round 8 Dec (review columns))
 Choose the code it moves to	plain: the codes of the column an answer was moved to (guidelines round 8 Dec (review columns))
@@ -1408,3 +1408,4 @@ Left the answers still to look at: …	plain: design round 58, going back after 
 Read again	plain: design round 58, going back after a change (expert reports, design-sketches/going-back)
 Codes stand	plain: design round 58, going back after a change (expert reports, design-sketches/going-back)
 Since the rerun of “…”	plain: design round 58, Nelson 2020: detection and refinement repeat; answers that joined or left a named pattern are read again
+Move the codes you press to	plain: the same move line as when codes are pressed, shown greyed before any is pressed (layout stability, 8 Dec)

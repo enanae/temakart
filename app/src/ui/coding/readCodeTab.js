@@ -485,6 +485,10 @@ export function renderReadCodeTab(body, ws) {
   const sentences = parts && hasSentences(answer.text);
   const inList = listMode(ws);
   // First-session study: no "Codes for this answer" block before the first code; the field says what to do.
+  // Stillness sweep (8 Dec): the field comes before the answer's codes, so a code just added shows
+  // under the field it was typed in and does not push the field from under the caret; the codes'
+  // place is kept, unseen, before the first code, so a dock held at the window's foot (long answers)
+  // does not lift the field either.
   // Round 15 (per-action check): the answer's codes and the field form one dock that stays in view at the
   // bottom of a long answer, so a code just added shows beside the field it was typed in.
   const coded = ws.project.codes.wholeCodesOf(answer.id).filter((code) => !variableOf(ws.project, code)).length + ws.project.codes.segmentsOf(answer.id).length > 0;
@@ -498,17 +502,17 @@ export function renderReadCodeTab(body, ws) {
       <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer, { sentences: parts }))}</p>
       ${valueRows(ws)}
       <div class="codeDock">
-      <div${coded ? '' : ' hidden'}>
-        <div class="small label" id="codesLabel">Codes for this answer</div>
-        <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
-      </div>
-      ${surpriseHtml(ws.project, answer.id)}
-      ${changeHtml(ws, answer.id)}
       <form class="newTheme" id="newCode">
         <input class="field" id="codeField" data-focus="codeField" placeholder="${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off" enterkeyhint="done">
         <button class="btn make" type="submit" data-focus="codeField">Add code</button>
         <p class="formError" id="codeError" role="alert"></p>
       </form>
+      <div class="codesSlot${coded ? '' : ' empty'}">
+        <div class="small label" id="codesLabel">Codes for this answer</div>
+        <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
+      </div>
+      ${surpriseHtml(ws.project, answer.id)}
+      ${changeHtml(ws, answer.id)}
       </div>
       <p class="small keyLine" id="codeKeys">${keyText}</p>
       ${sentences ? '<p class="small" id="partKeys">Click a sentence or select words to code part of it.<span class="keyLine"> Keys: ↓ ↑, Shift+↓, C.</span></p>' : ''}
