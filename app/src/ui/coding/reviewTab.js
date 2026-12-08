@@ -20,7 +20,7 @@ import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { groupWords } from '../../core/methods.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { placesAccounts } from '../../core/accounts.js';
-import { renderAccountsBoard, accountThings } from './accountsBoard.js';
+import { renderAccountsBoard, accountThings, AGAIN } from './accountsBoard.js';
 
 const SHOWN = 4; // answers per column before "Show more"
 const OUTSIDE = 10;
@@ -282,8 +282,9 @@ function wire(body, ws, themes) {
 // The step list's things (frameRail): pressing one brings its column into
 // view and puts focus on its first answer.
 export function pickReviewThing(ws, id, container) {
-  const col = container.querySelector(`.reviewCol[data-col="${CSS.escape(id)}"]`);
+  const again = id.startsWith(AGAIN); // story B1: the first account to look at again
+  const col = container.querySelector(`.reviewCol[data-col="${CSS.escape(again ? id.slice(AGAIN.length) : id)}"]`);
   if (!col) return;
   col.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  (col.querySelector('.reviewCard') ?? col.querySelector('button'))?.focus({ preventScroll: true });
+  ((again && col.querySelector('.reviewCard[data-again]')) || col.querySelector('.reviewCard') || col.querySelector('button'))?.focus({ preventScroll: true });
 }

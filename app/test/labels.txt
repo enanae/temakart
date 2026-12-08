@@ -1479,3 +1479,16 @@ Removed the theme “…”	plain: audit trail
 Themes and categories with quotes	field: Graneheim and Lundman 2004 (themes lead, then categories), round 16 check walk
 Manual coding	field: manual coding, as against machine-assisted coding (Nelson and colleagues 2021), round 16 re-walk
 Code the answers by	plain: group name of the Manual / Machine-assisted coding switch (round 16 re-walk)
+Since the search term “…” changed	plain: story B1, as “Since “…” changed” (design round 58); search term = field: Hsieh and Shannon 2005, summative content analysis
+Since a search term changed	plain: story B1, the same item when the trail may not name the term
+Since … was rewritten	plain: story B1, as design round 58; a category of description rewritten (Åkerlind 2005, iterative rewriting of descriptions)
+Since “…” was recoded	plain: story B1, as design round 58; recoding = field term (Gale and colleagues 2013, indexing and charting)
+Summary stands	plain: story B1, as “Codes stand” (design round 58); summary = field: framework matrix cell summary (Gale and colleagues 2013)
+Marked an answer from … as fitting …	plain: story B2, audit trail; fit = field: Timmermans and Tavory 2012 (observations that fit the theories brought)
+Unmarked an answer from … as fitting …	plain: story B2, audit trail, undoing the line above
+The answer from … the relation: …	plain: story B2, audit trail; supports or contradicts a relation (Corbin and Strauss 2015, checking relations against the data)
+Supports	field: supporting evidence (Hsieh and Shannon 2005; Corbin and Strauss 2015)
+Contradicts	field: contradicting evidence, negative case (Lincoln and Guba 1985; Corbin and Strauss 2015)
+Evidence for the relation	plain: story B2, screen-reader name of the Supports / Contradicts group
+Fits	field: Timmermans and Tavory 2012, an observation that fits a theory brought
+Surprising	field: Timmermans and Tavory 2012, surprising observation (was “Surprising for:” on this row)

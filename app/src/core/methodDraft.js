@@ -15,6 +15,7 @@ import { agreementRule, AGREEMENT, rulesOf, rulesFor } from './kindRules.js';
 import { valueVariables, isOrdinal } from './variables.js';
 import { placedRight, checkFit } from './patterns.js';
 import { hypothesisText } from './hypotheses.js';
+import { stalePlacements, recodedCells } from './lookAgain.js';
 
 export const COREQ = Object.freeze({
   9: 'Interviewer characteristics (bias, assumptions)',
@@ -204,14 +205,24 @@ export function methodDraft(project, facts) {
   // Design round 58: what was looked at again after changes, from the audit
   // trail and the change lists, so the draft says what was done, not what
   // the method assumes (method review cause 7).
-  const again = project.history.entries.filter((e) => /^(Rechecked “|Looked again at |Read the answer from |Checked the codes of )/.test(e.text)).length
+  const againOf = (pattern) => project.history.entries.filter((e) => pattern.test(e.text)).length;
+  const againAccounts = againOf(/^Looked again at the account of /); // story B1
+  const againSummaries = againOf(/^Looked again at the summary for /);
+  const again = againOf(/^(Rechecked “|Looked again at |Read the answer from |Checked the codes of )/) - againAccounts - againSummaries
     + (project.changes?.made ?? []).reduce((n, c) => n + Object.values(c.decided).filter((d) => d === 'coded').length, 0);
   const leftLists = Object.values(project.changes?.left ?? {});
   const stillOpen = project.openChanges?.().reduce((n, c) => n + c.ids.length, 0) ?? 0;
-  if (again || leftLists.length || stillOpen) {
-    const parts = [again ? `${count(again, 'earlier answer')} ${again === 1 ? 'was' : 'were'} looked at again after a code, category or theory changed, and recoded where needed` : 'After codes, categories or theories changed, no earlier answer has been looked at again yet'];
+  // Story B1: accounts placed, and framework summaries charted, before a change.
+  const accountsOpen = stalePlacements(project).reduce((n, x) => n + x.students.length, 0);
+  const cellsOpen = recodedCells(project).length;
+  if (again || againAccounts || againSummaries || leftLists.length || stillOpen || accountsOpen || cellsOpen) {
+    const parts = [again ? `${count(again, 'earlier answer')} ${again === 1 ? 'was' : 'were'} looked at again after a code, category, theory or search term changed, and recoded where needed` : 'After codes, categories or theories changed, no earlier answer has been looked at again yet'];
+    if (againAccounts) parts.push(`${count(againAccounts, 'account was', 'accounts were')} looked at again after ${againAccounts === 1 ? 'its' : 'their'} category’s description was rewritten`);
+    if (againSummaries) parts.push(`${count(againSummaries, 'framework summary was', 'framework summaries were')} looked at again after the answers were recoded`);
     if (leftLists.length) parts.push(`${count(leftLists.length, 'list')} of answers to look at again ${leftLists.length === 1 ? 'was' : 'were'} left, with the reason written in the audit trail`);
     if (stillOpen) parts.push(`${count(stillOpen, 'answer')} ${stillOpen === 1 ? 'is' : 'are'} still to look at again`);
+    if (accountsOpen) parts.push(`${count(accountsOpen, 'account')} placed before ${accountsOpen === 1 ? 'its' : 'their'} category’s description was rewritten ${accountsOpen === 1 ? 'is' : 'are'} still to look at again`);
+    if (cellsOpen) parts.push(`${count(cellsOpen, 'framework summary', 'framework summaries')} charted before the answers were recoded ${cellsOpen === 1 ? 'is' : 'are'} still to look at again`);
     say(`${parts.join('; ')}.`, [25]);
   }
   if (project.rounds.length && project.rounds.every((r) => r.version)) say(`${count(project.rounds.length, 'version')} of the codes and ${called} ${project.rounds.length === 1 ? 'was' : 'were'} saved along the way (${project.rounds.map((r) => date(r.at)).join(', ')}), so the changes between them can be shown.`, [25]);
