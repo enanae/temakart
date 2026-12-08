@@ -147,7 +147,7 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .field.inline,select.field.inline{min-height:36px;font-size:var(--t-sub)}
 .colNote{background:var(--panel);border-radius:var(--r);padding:8px 12px;margin:0 0 12px;max-width:80ch}
 .colsLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:20px;align-items:start}
-.colList{max-height:calc(100vh - 330px);min-height:320px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:var(--r);padding:0 12px 8px}
+.colList{border:1px solid var(--line);border-radius:var(--r);padding:0 12px 8px}
 .colTray h2{position:sticky;top:0;z-index:1;background:var(--paper);font-size:var(--t-title3);padding:10px 0 6px;margin:0;border-bottom:1px solid var(--line)}
 .colTray h2 .small{color:var(--soft);font-weight:600;margin-left:4px}
 .colTray + .colTray{margin-top:8px}
@@ -172,13 +172,17 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .colName select.kindPick{min-height:30px;border-color:var(--line);font-size:var(--t-foot);padding:0 28px 0 8px;background-position:right 8px center;background-size:12px;justify-self:start;margin:2px 0;color:var(--soft)}
 .colMoved{animation:colMoved 1.6s ease-out}@keyframes colMoved{from{background:color-mix(in srgb,var(--yellow) 45%,white)}to{background:transparent}}
 @media (prefers-reduced-motion:reduce){.colMoved{animation:none;outline:2px solid var(--yellow)}}
-.colSide{display:grid;gap:16px;max-height:calc(100vh - 330px);overflow:auto;overscroll-behavior:contain}
+/* Plan C1 (9 Dec): one scroll area on the column check. The page scrolls the
+   list; the student and the data's shape stay beside it (sticky), and the
+   bar with Read the answers stays at the bottom. Before, a short laptop
+   (1366 by 768) had three: the page, the list and the side. */
+.colSide{display:grid;gap:16px;position:sticky;top:12px}
 .colStudent h2{font-size:var(--t-title3);margin:0 0 4px}
 .colAnswers{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
 .colAnswers li{display:grid;border-left:3px solid var(--ink);padding-left:10px}
 .colAnswers .small{color:var(--soft)}
 .columns .colSide .dataShape{margin:0}.columns .colSide .shapeCols{grid-template-columns:minmax(0,1fr)}
-@media (max-width:860px){.colsLayout{grid-template-columns:minmax(0,1fr)}.colList{max-height:none}.colRow{grid-template-columns:minmax(0,1fr) auto}.colAt,.colVals{display:none}}
+@media (max-width:860px){.colsLayout{grid-template-columns:minmax(0,1fr)}.colRow{grid-template-columns:minmax(0,1fr) auto}.colAt,.colVals{display:none}}
 .shownColumns legend{display:grid;padding:0;margin-bottom:6px}
 .checks{display:flex;flex-wrap:wrap;gap:6px 16px}
 .kept{border:1px solid var(--ink);border-radius:var(--r);padding:14px 16px;margin:4px 0 20px;display:grid;gap:8px}
@@ -1684,6 +1688,11 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .answer > .readBar{margin-bottom:0;padding-bottom:10px} /* a long pattern name must not push the moves onto a second line */
 .sideTabs{display:flex;flex-wrap:wrap;width:100%}
 .sideTabs button{flex:1 1 auto;min-height:36px;white-space:nowrap}
+/* Plan C1 (9 Dec): with four views (Machine-assisted coding in quantitative
+   content analysis) the row stays one row; the longest name breaks inside
+   its own segment instead of pushing a segment onto a second line. */
+.sideTabs:has(> :nth-child(4)){flex-wrap:nowrap}
+.sideTabs:has(> :nth-child(4)) button{white-space:normal;text-wrap:balance;line-height:1.2;padding-block:4px}
 .sideTabs .n,.codeRow .n,.mineGroup .n{font-variant-numeric:tabular-nums;color:var(--soft);font-weight:600}
 .sidePanel{display:grid;gap:12px;align-content:start}
 .sideHead.inPanel{justify-content:flex-end}

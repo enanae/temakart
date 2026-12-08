@@ -171,3 +171,60 @@ test('the spot check takes strata as a list', () => {
   const r = spotCheck({ computer, person, values: ['x', 'y'], groupOf: (id) => ['Humaniora', id < 'a3' ? 'Question 1' : 'Question 2'] });
   assert.deepEqual(r.groups.map((g) => g.group).sort(), ['Humaniora', 'Question 1', 'Question 2']);
 });
+
+// Two-week plan C1 (survey-export and round 59 leftovers).
+import { machineInputs } from '../src/ui/coding/machineView.js';
+import { groupStudents, groupsByStudent } from '../src/core/groups.js';
+import { Ticks } from '../src/core/ticks.js';
+
+function fakeWorkspace({ ticks }) {
+  const answers = [];
+  const students = [];
+  for (let p = 0; p < 4; p += 1) {
+    const id = `S${p}`;
+    students.push({ id, groups: { Programme: p === 0 ? ticks : new Ticks([p % 2 ? 'Bachelor' : 'Master']) } });
+    for (const q of ['fri', 'fri2']) answers.push({ id: `${id}-${q}`, personId: id, question: q, text: '' });
+  }
+  const codes = new Map(answers.map((a) => [a.id, ['yes']]));
+  return {
+    answers,
+    order: answers.map((_, i) => i),
+    vectors: answers.map(() => Float32Array.from([1, 0])),
+    compareBy: ['Programme'],
+    students: () => students,
+    corpus: null,
+    project: {
+      machineCoded: () => new Set(),
+      readAnswers: new Set(answers.map((a) => a.id)),
+      codes: { byAnswer: codes, hasCode: (id, v) => (codes.get(id) ?? []).includes(v) },
+    },
+  };
+}
+
+test('a student ticked in two boxes is counted in both groups, never only the last', () => {
+  const groups = groupStudents([{ id: 'a', groups: { P: new Ticks(['Bachelor', 'Master']) } }, { id: 'b', groups: { P: new Ticks(['Master']) } }], ['P']);
+  const byStudent = groupsByStudent(groups);
+  assert.deepEqual(byStudent.get('a'), ['Bachelor', 'Master']);
+  assert.deepEqual(byStudent.get('b'), ['Master']);
+  const ws = fakeWorkspace({ ticks: new Ticks(['Bachelor', 'Master']) });
+  const { labelled } = machineInputs(ws, { name: 'v', codes: ['yes', 'no'] });
+  const first = labelled.find((r) => r.id === 'S0-fri');
+  assert.ok(first.strata.includes('Group 1') && first.strata.includes('Group 2'), `strata were ${first.strata}`);
+});
+
+test('the spot check counts a two-box student in each group', () => {
+  const ids = Array.from({ length: 12 }, (_, i) => `a${i}`);
+  const computer = Object.fromEntries(ids.map((id) => [id, 'x']));
+  const person = Object.fromEntries(ids.map((id) => [id, ['x']]));
+  const r = spotCheck({ computer, person, values: ['x', 'y'], groupOf: () => ['Bachelor', 'Master'] });
+  assert.deepEqual(r.groups.map((g) => [g.group, g.n]), [['Bachelor', 12], ['Master', 12]]);
+});
+
+test('machine-coding alpha learns only from the questions a variable applies to', () => {
+  const ws = fakeWorkspace({ ticks: new Ticks(['Bachelor']) });
+  const all = machineInputs(ws, { name: 'v', codes: ['yes', 'no'] });
+  const one = machineInputs(ws, { name: 'v', codes: ['yes', 'no'], questions: ['fri2'] });
+  assert.equal(all.labelled.length, 8);
+  assert.equal(one.labelled.length, 4);
+  assert.ok(one.labelled.every((r) => r.id.endsWith('fri2')));
+});
