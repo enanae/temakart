@@ -7,6 +7,9 @@
 // a cross-tabulation, tested with chi-square and Cramér's V (Neuendorf
 // 2017, ch. 8). Pure functions; no interview text.
 import { sameName } from './names.js';
+import { valueNumberOf, isOrdinal } from './categories.js';
+
+export { isOrdinal };
 
 export const usesVariables = (method) => method?.id === 'quant';
 
@@ -16,8 +19,10 @@ export function variableOf(project, code) {
   return project.categories.categoryOf(code) ?? null;
 }
 
-// 1 for the first value, as in the codebook and the answers file.
-export const valueNumber = (variable, code) => variable.codes.findIndex((c) => sameName(c, code)) + 1;
+// The value's number, as in the codebook and the answers file. Since
+// design round 51 a value keeps its number when others are taken out, so
+// the numbers can have gaps; the values are always in number order.
+export const valueNumber = (variable, code) => valueNumberOf(variable, code);
 
 // The variable's value on the answer, or null when it has none.
 export function valueOn(project, answerId, variable) {
@@ -43,13 +48,14 @@ export function answersWithTwoValues(project, variable) {
 }
 
 // The variables, then the codes in none, as rows of a cross-tabulation:
-// [{ id, name, values: [code], yesNo }]. A yes-or-no code is a variable
-// with one value, present or absent.
+// [{ id, name, values: [code], numbers: [value number], ordinal, yesNo }].
+// A yes-or-no code is a variable with one value, present or absent.
+// Values are in number order, lowest first for an ordinal variable.
 export function measures(project) {
   const variables = project.categories.ordered().filter((c) => c.codes.length)
-    .map((c) => ({ id: c.id, name: c.name, values: [...c.codes], yesNo: false }));
+    .map((c) => ({ id: c.id, name: c.name, values: [...c.codes], numbers: c.codes.map((v) => valueNumberOf(c, v)), ordinal: isOrdinal(c), yesNo: false }));
   const loose = project.categories.loose(project.codeNames())
-    .map((code) => ({ id: `code:${code}`, name: code, values: [code], yesNo: true }));
+    .map((code) => ({ id: `code:${code}`, name: code, values: [code], numbers: [1], ordinal: false, yesNo: true }));
   return [...variables, ...loose];
 }
 
@@ -116,7 +122,85 @@ export function chiSquare(table) {
 const noZero = (x, places) => x.toFixed(places).replace(/^0\./, '.').replace(/^-0\./, '-.');
 export function testLine(test) {
   const p = test.p < 0.001 ? 'p < .001' : `p = ${noZero(test.p, 3)}`;
+  if (test.kind === 'kruskal') return `H(${test.df}) = ${test.H.toFixed(1)}, ${p}, ε² = ${noZero(test.epsilon2, 2)}`;
+  if (test.kind === 'mann') return `U = ${Number.isInteger(test.U) ? test.U : test.U.toFixed(1)}, z = ${test.z.toFixed(2)}, ${p}, r = ${noZero(test.r, 2)}`;
   return `χ²(${test.df}) = ${test.chi2.toFixed(1)}, ${p}, Cramér’s V = ${noZero(test.v, 2)}`;
+}
+
+// ---- rank tests for ordinal variables (design round 51) ----
+// samples: one array per group of places in the order (0 lowest). Ranks
+// are mid-ranks for ties.
+function midRanks(all) {
+  const sorted = all.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]);
+  const ranks = new Array(all.length);
+  let tieTerm = 0;
+  for (let i = 0; i < sorted.length;) {
+    let j = i;
+    while (j + 1 < sorted.length && sorted[j + 1][0] === sorted[i][0]) j += 1;
+    const t = j - i + 1;
+    tieTerm += t ** 3 - t;
+    for (let k = i; k <= j; k += 1) ranks[sorted[k][1]] = (i + j) / 2 + 1;
+    i = j + 1;
+  }
+  return { ranks, tieTerm };
+}
+
+// Kruskal-Wallis H with the correction for ties, df = groups - 1, p from
+// chi-square; effect size ε² = H / (N - 1) (Kruskal and Wallis 1952;
+// Siegel and Castellan 1988, 8.3; Tomczak and Tomczak 2014). Groups with
+// no one in them are left out. Returns null with fewer than two groups.
+export function kruskalWallis(samples) {
+  const kept = samples.filter((s) => s.length);
+  if (kept.length < 2) return null;
+  const all = kept.flat();
+  const N = all.length;
+  const { ranks, tieTerm } = midRanks(all);
+  let at = 0; let sum = 0;
+  for (const s of kept) {
+    let r = 0;
+    for (let k = 0; k < s.length; k += 1) r += ranks[at + k];
+    at += s.length;
+    sum += (r * r) / s.length;
+  }
+  const correction = 1 - tieTerm / (N ** 3 - N);
+  if (correction <= 0) return null; // every student has the same value
+  const H = ((12 / (N * (N + 1))) * sum - 3 * (N + 1)) / correction;
+  const df = kept.length - 1;
+  return { kind: 'kruskal', H, df, p: chiSquareP(H, df), epsilon2: H / (N - 1), n: N, smallest: Math.min(...kept.map((s) => s.length)) };
+}
+
+// Mann-Whitney U for two groups, normal approximation with the correction
+// for ties and no continuity correction (as SPSS's asymptotic p), r = |z|
+// / √N (Mann and Whitney 1947; Siegel and Castellan 1988, 6.6; Rosenthal
+// 1991).
+export function mannWhitney(a, b) {
+  if (!a.length || !b.length) return null;
+  const N = a.length + b.length;
+  const { ranks, tieTerm } = midRanks([...a, ...b]);
+  const r1 = ranks.slice(0, a.length).reduce((x, y) => x + y, 0);
+  const u1 = r1 - (a.length * (a.length + 1)) / 2;
+  const U = Math.min(u1, a.length * b.length - u1);
+  const variance = ((a.length * b.length) / 12) * ((N + 1) - tieTerm / (N * (N - 1)));
+  if (variance <= 0) return null;
+  const z = (U - (a.length * b.length) / 2) / Math.sqrt(variance);
+  return { kind: 'mann', U, z, p: chiSquareP(z * z, 1), r: Math.abs(z) / Math.sqrt(N), n: N, smallest: Math.min(a.length, b.length) };
+}
+
+// One test per ordinal variable: Mann-Whitney U for two groups with
+// students, Kruskal-Wallis H for more.
+export function rankTest(samples) {
+  const kept = samples.filter((s) => s.length);
+  if (kept.length < 2) return null;
+  return kept.length === 2 ? mannWhitney(kept[0], kept[1]) : kruskalWallis(kept);
+}
+
+// The median place of a sample: one place, or two when it falls between
+// them ([low, high]); null for an empty sample.
+export function medianPlaces(sample) {
+  if (!sample.length) return null;
+  const s = [...sample].sort((x, y) => x - y);
+  const mid = s.length / 2;
+  return s.length % 2 ? [s[Math.floor(mid)]] : [...new Set([s[mid - 1], s[mid]])];
 }
 
 // The cross-tabulation of one measure by group. answers: [{ id, personId,
@@ -127,7 +211,9 @@ export function testLine(test) {
 // students and the test runs. With all questions a student can be in
 // several cells, so there is no test.
 // Returns { rows: [{ label, number, counts: [n per group] }], totals,
-// test, once }.
+// test, once }; for an ordinal variable (design round 51) the test is a
+// rank test and medians: [[value] per group, two values when the median
+// falls between them, or null].
 export function crossTab(project, measure, { answers, groups, isRead, question = null }) {
   const groupOf = new Map();
   groups.forEach((g, k) => { for (const id of g.students) groupOf.set(id, k); });
@@ -140,9 +226,17 @@ export function crossTab(project, measure, { answers, groups, isRead, question =
   const rows = measure.yesNo
     ? [{ label: 'With it', number: 1, counts: countWhere((a) => has(a, measure.values[0])) },
       { label: 'Without it', number: 0, counts: countWhere((a) => !has(a, measure.values[0])) }]
-    : measure.values.map((value, k) => ({ label: value, number: k + 1, counts: countWhere((a) => has(a, value)) }));
+    : measure.values.map((value, k) => ({ label: value, number: measure.numbers?.[k] ?? k + 1, counts: countWhere((a) => has(a, value)) }));
   const totals = groups.map((_, k) => [...perStudent.keys()].filter((id) => groupOf.get(id) === k
     && (measure.yesNo || perStudent.get(id).some((a) => measure.values.some((v) => has(a, v))))).length);
+  if (measure.ordinal && !measure.yesNo) {
+    // Design round 51: the place in the order of each student's value, per
+    // group; a rank test and medians use the order.
+    const samples = groups.map((_, k) => [...perStudent.entries()].filter(([id]) => groupOf.get(id) === k)
+      .map(([, list]) => measure.values.findIndex((v) => list.some((a) => has(a, v)))).filter((place) => place >= 0));
+    const medians = samples.map((sample) => medianPlaces(sample)?.map((place) => measure.values[place]) ?? null);
+    return { rows, totals, test: once ? rankTest(samples) : null, once, medians };
+  }
   const test = once ? chiSquare(rows.map((r) => r.counts)) : null;
   return { rows, totals, test, once };
 }
@@ -163,7 +257,7 @@ export function crossMeasures(project, rowMeasure, colMeasure, { answers, isRead
   const has = (a, code) => project.codes.codesOf(a.id).some((c) => sameName(c, code));
   const sides = (m) => (m.yesNo
     ? [{ label: 'With it', number: 1, test: (a) => has(a, m.values[0]) }, { label: 'Without it', number: 0, test: (a) => !has(a, m.values[0]) }]
-    : m.values.map((value, k) => ({ label: value, number: k + 1, test: (a) => has(a, value) })));
+    : m.values.map((value, k) => ({ label: value, number: m.numbers?.[k] ?? k + 1, test: (a) => has(a, value) })));
   const columns = sides(colMeasure);
   const rows = sides(rowMeasure).map((r) => ({ label: r.label, number: r.number, counts: columns.map((c) => inScope.filter((a) => r.test(a) && c.test(a)).length) }));
   const totals = columns.map((c) => inScope.filter((a) => c.test(a) && (rowMeasure.yesNo || rowMeasure.values.some((v) => has(a, v)))).length);
@@ -188,12 +282,19 @@ export function columnName(name, prefix, taken) {
 // The columns a quantitative project adds to the answers file: one per
 // variable (its value number, empty for no value) and one per yes-or-no
 // code (1 present, 0 absent). taken: column names already used.
-// Returns [{ column, label, values: [[number, label]], valueOf(answerId) }].
+// Returns [{ column, label, values: [[number, label]], ordinal, valueOf(answerId) }].
 export function measureColumns(project, taken = new Set()) {
   if (!usesVariables(project.method)) return [];
   return measures(project).map((m) => (m.yesNo
     ? { column: columnName(m.name, 'c_', taken), label: m.name, values: [[0, 'Absent'], [1, 'Present']], valueOf: (id) => (project.codes.hasCode(id, m.values[0]) ? 1 : 0) }
-    : { column: columnName(m.name, 'v_', taken), label: m.name, values: m.values.map((v, k) => [k + 1, v]), valueOf: (id) => { const n = m.values.findIndex((v) => project.codes.hasCode(id, v)); return n < 0 ? '' : n + 1; } }));
+    : { column: columnName(m.name, 'v_', taken), label: m.name, values: m.values.map((v, k) => [m.numbers[k], v]), ordinal: m.ordinal, valueOf: (id) => { const n = m.values.findIndex((v) => project.codes.hasCode(id, v)); return n < 0 ? '' : m.numbers[n]; } }));
+}
+
+function levelLines(columns) {
+  const ordinal = columns.filter((c) => c.ordinal).map((c) => c.column);
+  const nominal = columns.filter((c) => !c.ordinal).map((c) => c.column);
+  const parts = [ordinal.length ? `${ordinal.join(' ')} (ORDINAL)` : '', nominal.length ? `${nominal.join(' ')} (NOMINAL)` : ''].filter(Boolean);
+  return ['VARIABLE LEVEL', `  ${parts.join('\r\n  /')}.`];
 }
 
 // SPSS syntax that labels those columns after the file is opened.
@@ -209,6 +310,8 @@ export function spssSyntax(columns, shown = (t) => t) {
     `  ${columns.map((c) => `${c.column} ${q(c.label)}`).join('\r\n  /')}.`,
     'VALUE LABELS',
     `  ${columns.map((c) => `${c.column} ${c.values.map(([n, label]) => `${n} ${q(label)}`).join(' ')}`).join('\r\n  /')}.`,
+    // Design round 51: the level of measurement of each column.
+    ...levelLines(columns),
     'EXECUTE.',
     '',
   ].join('\r\n');
