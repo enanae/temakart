@@ -12,7 +12,7 @@ import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.j
 import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
 import { countsSwitchHtml, wireCountsSwitch } from './countsSwitch.js';
 import { levelName, propertiesLabel, groupWords } from '../core/methods.js';
-import { writingHtml, writingSideHtml, wireWriting, writesHere, condensing, condenseHtml, findingHolders } from './reportWriting.js';
+import { writingHtml, writingSideHtml, wireWriting, writesHere, condensing, condenseHtml, findingHolders, oneAtATime, writingFocusId, writeRowHtml, showAllHtml } from './reportWriting.js';
 import { matrixHtml, wordsHtml } from './reportMain.js';
 import { extrasHtml } from './reportProducts.js';
 import { frequencyTablesHtml } from './frequencyTables.js';
@@ -96,9 +96,12 @@ function productHtml(ws, context) {
 // tool as each category's analysis (storyline, each theory's surprises,
 // the matrix's interpretation, each search term's meaning).
 function findingsHtml(ws) {
-  return findingHolders(ws).map(({ subject, holder }, i) => `<section class="reportCat finding${ws.reportFocus === holder.id ? ' writing' : ''}" aria-labelledby="finding-${i}" data-writing="${esc(holder.id)}">
+  const focus = writingFocusId(ws);
+  const rows = findingHolders(ws).filter(({ holder }) => oneAtATime(ws) && holder.id !== focus);
+  const open = findingHolders(ws).filter(({ holder }) => !oneAtATime(ws) || holder.id === focus);
+  return `${rows.length && writeRowHtml(ws, rows[0].holder, '') ? `<ol class="writeRows">${rows.map(({ holder }) => writeRowHtml(ws, holder, esc(holder.name))).join('')}</ol>` : ''}${open.map(({ subject, holder }, i) => `<section class="reportCat finding${ws.reportFocus === holder.id ? ' writing' : ''}" aria-labelledby="finding-${i}" data-writing="${esc(holder.id)}">
     <h4 id="finding-${i}">${esc(holder.name)}</h4>
-    ${writingHtml(ws, holder, [], (q, where, placedIn) => quoteHtml(ws, q, where, placedIn), subject.prompt)}</section>`).join('');
+    ${writingHtml(ws, holder, [], (q, where, placedIn) => quoteHtml(ws, q, where, placedIn), subject.prompt)}</section>`).join('')}`;
 }
 const capitalised = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -124,14 +127,19 @@ function groupsHtml(ws) {
   const writes = writesHere(ws);
   const book = project.categories;
   const levelOf = (category) => levelName(project.method, book.heightOf(book.topOf(category)), book.depthOf(category));
-  const blocks = groups.map(({ category, codes, quotes, number, depth }) => `<section class="reportCat${depth ? ' reportSub' : ''}${writes && ws.reportFocus === category.id ? ' writing' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}" data-writing="${category.id}">
+  // Round 16, cause 3: one theme written at a time, the others one line each.
+  const focus = writes ? writingFocusId(ws) : null;
+  const short = (g) => writes && oneAtATime(ws) && g.category.id !== focus;
+  const nameOf = ({ category, number }) => hlName(category, `${levels ? `${number} ` : ''}${esc(category.name)}`);
+  const blocks = groups.map((g) => (short(g) ? `<ol class="writeRows">${writeRowHtml(ws, g.category, nameOf(g), g.depth)}</ol>` : sectionOf(g))).join('').replace(/<\/ol><ol class="writeRows">/g, '').replace(/<ol class="writeRows"><\/ol>/g, '');
+  function sectionOf({ category, codes, quotes, number, depth }) { return `<section class="reportCat${depth ? ' reportSub' : ''}${writes && ws.reportFocus === category.id ? ' writing' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}" data-writing="${category.id}">
     <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}">${hlName(category, `${levels ? `${number} ` : ''}${esc(category.name)}`)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
     <p class="small">${[project.countsShown() ? `${studentsIn(project, category, personOf)} of ${plural(answersOf(ws).students, 'student')}` : '', codes.length ? `codes: ${codes.map(esc).join(', ')}` : 'no codes yet', ws.categoryQuestions?.(category) ?? ''].filter(Boolean).join(' · ')}</p>
     ${categoryText(project, category)}
-    ${writes ? writingHtml(ws, category, quotes, (q, where, placedIn) => quoteHtml(ws, q, where, placedIn)) : `${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}`}</section>`).join('');
+    ${writes ? writingHtml(ws, category, quotes, (q, where, placedIn) => quoteHtml(ws, q, where, placedIn)) : `${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}`}</section>`; }
   const rest = loose.length ? `<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
     <p class="small">Their answers have no code that is in one of your ${esc(called)}.</p>${quotesHtml(ws, loose, 'loose')}</section>` : '';
-  return `${blocks}${rest}`;
+  return `${blocks}${rest}${writes ? showAllHtml(ws) : ''}`;
 }
 
 // Design round 28 (round 11, problem 3): quotes are chosen here, under

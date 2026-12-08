@@ -145,7 +145,7 @@ function judgeCells(ws, row, answers) {
   const judged = ws.project.saturated[row.id];
   const judge = judged
     ? `<b>Saturated</b> <span class="small">(${day(judged.at)})</span> <button class="btn small" data-unjudge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Not yet</button>`
-    : `<button class="btn small" data-sample="${esc(row.id)}" data-focus="sample-${esc(row.id)}" aria-expanded="${ws.samplingCategory === row.id}" aria-controls="sampleForm">Theoretical sampling</button> ${notYetLine(ws, row, answers) || `<button class="btn small decide" data-judge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Mark saturated</button>`}`;
+    : `<button class="btn small" data-sample="${esc(row.id)}" data-focus="sample-${esc(row.id)}" aria-expanded="${ws.samplingCategory === row.id}" aria-controls="sampleForm">Theoretical sampling</button> <button class="btn small decide" data-judge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Mark saturated</button> ${notYetLine(ws, row, answers)}`;
   return `<td>${memoCell}</td><td>${judge}</td>`;
 }
 
@@ -245,7 +245,7 @@ function rowsSection(ws, answers) {
   const judged = rows.filter((r) => r.id && ws.project.saturated[r.id]).length;
   const heading = gt
     ? `<h2 id="satRowsTitle">Theoretical sampling and saturation: your ${esc(called)}</h2>
-      <p data-help="Theoretical saturation">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows when each last changed and how many memos you wrote on it, and marking one saturated asks you to write why. Mark saturated is offered once ${STEADY} answers have been coded since the category last changed${properties ? ', and once it has a property' : ''}. For a category not yet saturated, Theoretical sampling chooses which answers to read next for it.</p>
+      <p data-help="Theoretical saturation">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows when each last changed and how many memos you wrote on it, and marking one saturated asks you to write why. Beside Mark saturated, the table says when a category changed less than ${STEADY} answers ago${properties ? ' or has no property yet' : ''}, as evidence against judging it saturated now. For a category not yet saturated, Theoretical sampling chooses which answers to read next for it.</p>
       <p class="small">${judged} of ${plural(rows.filter((r) => r.id).length, groupWords(ws.project.method).one, groupWords(ws.project.method).many)} judged saturated.</p>`
     : `<h3 id="satRowsTitle">${esc(title)}: when each last changed</h3>
       <p class="small">For theoretical saturation: whether your ${esc(called)} still gain codes or change meaning.</p>`;

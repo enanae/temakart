@@ -350,8 +350,57 @@ export function renderCategoriesTab(body, ws) {
         ${views.map((v) => `<button class="${view === v ? 'on' : ''}" data-view="${v}" data-focus="view-${v}" aria-pressed="${view === v}">${viewName(ws, v)}</button>`).join('')}
       </div>
     </div>
-    ${show(ws)}`;
+    ${view === 'board' ? latentThemesHtml(ws) : ''}${show(ws)}`;
   wire(body, ws);
+  wireLatentThemes(body, ws);
+}
+
+// Round 16 walk, cause 4: Graneheim and Lundman's step promises themes
+// (latent content) beside the categories (manifest content). A theme is a
+// thread of underlying meaning through several categories (Graneheim and
+// Lundman 2004), so it is named here and ticked against the categories it
+// runs through; its text is written in the report, which it leads.
+const hasLatentThemes = (ws) => ws.project.method?.id === 'qca' && ws.project.method.kind === 'graneheim';
+
+function latentThemesHtml(ws) {
+  if (!hasLatentThemes(ws)) return '';
+  const { project } = ws;
+  const categories = project.categories.top;
+  const themes = project.findings.themes;
+  const themeHtml = (t) => `<li class="latentTheme"><b>${esc(t.name)}</b>
+      <fieldset class="tickRow small"><legend>Runs through</legend>${categories.map((c) => `<label class="toggle small"><input type="checkbox" data-theme-cat="${esc(t.id)}|${esc(c.id)}" data-focus="themeCat-${esc(t.id)}-${esc(c.id)}"${t.categories.includes(c.id) ? ' checked' : ''}> ${hlName(c)}</label>`).join('') || '<span>No categories yet</span>'}</fieldset>
+      <button class="btn small away" data-theme-remove="${esc(t.id)}" data-focus="themeRemove-${esc(t.id)}">Remove</button></li>`;
+  return `<section class="latentThemes" aria-labelledby="latentHead"><h3 id="latentHead">Themes (latent)</h3>
+    <p data-help="Themes (latent)">A theme is a thread of underlying meaning running through categories; categories say what the text says, themes what it means (Graneheim and Lundman 2004). Name a theme, then tick the categories it runs through. Its text is written in the report, which it leads.</p>
+    ${themes.length ? `<ul class="latentList">${themes.map(themeHtml).join('')}</ul>` : ''}
+    <form class="inline" id="themeForm"><label class="srOnly" for="themeField">New theme</label><input class="field" id="themeField" data-focus="themeField" placeholder="New theme, a thread of meaning" autocomplete="off">
+      <button class="btn small make" type="submit" data-focus="themeAdd">Add theme</button></form>
+    <p class="formError" id="themeError" role="alert"></p></section>`;
+}
+
+function wireLatentThemes(body, ws) {
+  if (!hasLatentThemes(ws)) return;
+  const { project } = ws;
+  const themeById = (id) => project.findings.themes.find((t) => t.id === id);
+  $('#themeForm', body)?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    try { project.addLatentTheme($('#themeField', body).value); } catch (error) { $('#themeError', body).textContent = error.message; return; }
+    ws.focusNext('themeField');
+    ws.changed();
+  });
+  for (const box of $$('[data-theme-cat]', body)) box.onchange = () => {
+    const [themeId, categoryId] = box.dataset.themeCat.split('|');
+    project.toggleLatentThemeCategory(themeById(themeId), project.categories.byId(categoryId));
+    ws.focusNext(box.dataset.focus);
+    ws.changed();
+  };
+  for (const button of $$('[data-theme-remove]', body)) button.onclick = () => {
+    const theme = themeById(button.dataset.themeRemove);
+    project.removeLatentTheme(theme);
+    ws.focusNext('themeField');
+    ws.changed();
+    ws.say(`The theme “${theme.name}” is removed. Its text, if any, is gone from the report.`);
+  };
 }
 
 function wire(body, ws) {
