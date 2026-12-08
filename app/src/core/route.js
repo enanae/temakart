@@ -6,6 +6,7 @@
 // moves between them, so the person sees one row of steps.
 import { presetFor, TOOLS, TOOL_STATE, LOOP, METHODS, startsFromCodebook } from './methods.js';
 import { HELP } from './project.js';
+import { rulesOf } from './kindRules.js';
 
 export const SCREENS = Object.freeze({ CODING: 'coding', READING: 'reading' });
 
@@ -233,7 +234,7 @@ export function routeOf(project, options = {}) {
     const where = home && JSON.stringify([home.screen, home.tab, home.view, home.page]);
     const sameAs = where ? seen.get(where) ?? null : null;
     if (where && !sameAs) seen.set(where, { number, label });
-    return { label, tool, home, inLoop, number, sameAs, purpose: variantPurpose(project.method, label) ?? STEP_PURPOSES[label] ?? purposeOf(tool, project.method) };
+    return { label, tool, home, inLoop, number, sameAs, allAnswers: rulesOf(project.method).allFrom === label, purpose: variantPurpose(project.method, label) ?? STEP_PURPOSES[label] ?? purposeOf(tool, project.method) };
   });
 }
 
@@ -295,10 +296,13 @@ const VARIANT_PURPOSES = {
   'qca/mayringInductive|Inductive category formation': 'Read the answers; for each passage that fits your definition, make a new category or subsume it under one you have, at the level of abstraction you set (Mayring 2014).',
   'qca/mayringInductive|Categories': 'Optional: if you have many categories, group them under main categories (Mayring 2014).',
   'hyb/fereday|Test the codebook, then code': 'Apply the codebook to a few answers first and change the codes that did not fit (Fereday and Muir-Cochrane 2006). Then code all answers with it, adding data-driven codes where it falls short.',
+  // Design round 60 (H2): stage 2, testing the codes, with a second coder.
+  'hyb/fereday|Test the codes with a second coder': 'A second coder applies the codebook to a few answers on their own; compare the two codings and change the codes that were applied differently (Fereday and Muir-Cochrane 2006, stage 2).',
+  'hyb/fereday|Code with the codebook': 'Code all answers with the tested codebook, adding data-driven codes where it falls short (Fereday and Muir-Cochrane 2006).',
   'ta/codebook|Coding and revising the template': 'Read whole answers and code them, or parts of them, with your template, revising it where it falls short (King 2012).',
   'ta/reliability|Code the rest': 'Code the remaining answers with the codebook the two coders agreed on.',
   'gt/computational|Pattern refinement': 'Read the answers of each pattern closely, most typical first, and code them in your own words (Nelson 2020).',
-  'phen/marton|Categories of description': 'Sort answers that show the same way of seeing into a category of description, and name each one (Marton 1981).',
+  'phen/marton|Categories of description': 'Sort answers that show the same way of seeing into a category of description, and name each one (Marton and Booth 1997).',
   'phen/akerlind|Draft categories': 'Sort answers that show the same way of seeing into a draft category of description, and name each one (Åkerlind 2005).',
   'phen/marton|Test categories against the answers': 'Go back to the answers: does each one sit in the category you put it in, and does each category show a way of seeing that differs from the others? Move answers and revise the categories until they are stable (Marton 1986).',
   'phen/akerlind|Test categories against the answers': 'Read each student’s answers together and place the account in your draft categories, at the most inclusive level it reaches. Revise the categories where accounts fit none (Åkerlind 2005).',
@@ -311,6 +315,7 @@ const VARIANT_PURPOSES = {
   'quant/krippendorff|Codebook with definitions': 'Write the codebook from theory: variables with values that exclude each other, each with a definition. The unit of analysis is one answer: each answer gets one value of each variable (Neuendorf 2017).',
   'quant/emergent|Code all answers': 'Code all answers with the codebook as it stood when the coders agreed; a changed codebook needs a new agreement test (Krippendorff 2019).',
   'quant/krippendorff|Code all answers': 'Code all answers with the codebook as it stood when the coders agreed; a changed codebook needs a new agreement test (Krippendorff 2019).',
+  'fw/gale|Indexing': 'Apply the working framework to all the answers. The first students’ answers are indexed already; opening this step goes on with the rest (Gale et al. 2013).',
   'fw/gale|Interpreting': 'Read across the matrix: compare students and groups, map connections, and write your interpretation (Gale et al. 2013).',
   // Design round 52: Malterud (2012), systematic text condensation.
   'qca/malterud|Total impression': 'Read all the answers for an overall impression and note preliminary themes: from chaos to themes (Malterud 2012).',

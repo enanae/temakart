@@ -12,7 +12,7 @@ import { newCodesCurve, categoryRows, CHANGE, STEP_SIZES, DEFAULT_STEP, STEADY, 
 import { WAYS, WAY_NAMES } from '../../core/readingWays.js';
 import { groupWords, propertiesLabel } from '../../core/methods.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
-import { SAMPLE_SIZE } from '../../core/theoreticalSampling.js';
+import { SAMPLE_SIZE, TOWARD } from '../../core/theoreticalSampling.js';
 
 // The chart is drawn at the width of its box, so its text stays readable
 // on a phone.
@@ -204,9 +204,13 @@ function sampleForm(ws) {
   return `<form class="satJudge sampleForm" id="sampleForm" aria-labelledby="sampleTitle">
     <h3 id="sampleTitle">Theoretical sampling for “${esc(category.name)}”</h3>
     <p class="small">Your file is fixed: you cannot ask new questions or new students. Here, theoretical sampling means choosing which answers to read next for this category (Corbin and Strauss 2015).</p>
-    <p data-help="Theoretical sampling">Theoretical sampling looks for data that fills out a category, not for a representative sample (Glaser and Strauss 1967; Charmaz 2014). The app finds the ${SAMPLE_SIZE} answers you have not read that are closest to the answers coded with the category, with the same search as “Find answers close to this code”. Reading one group where few students have it shows how far the category varies; reading all groups fills it out. The coding step then reads them closest first, from the Read list.</p>
+    <p data-help="Theoretical sampling">Theoretical sampling looks for data that fills out a category, not for a representative sample (Glaser and Strauss 1967; Charmaz 2014). The app ranks the answers you have not read by how close they are to the answers coded with the category, with the same search as “Find answers close to this code”. Closest reads the ${SAMPLE_SIZE} nearest, to fill the category out. At its edge reads ${SAMPLE_SIZE} from the far end of its neighbourhood, farthest first, to see where it varies or stops holding. Reading one group where few students have it shows how far the category varies across groups. The coding step reads them from the Read list.</p>
     <label for="sampleMemo"><b>What do you still want to learn about it?</b> <span class="small">(a memo, optional)</span></label>
     <textarea class="field" id="sampleMemo" data-focus="sampleMemo" rows="2">${esc(ws.sampleDraft?.memo ?? '')}</textarea>
+    <fieldset class="sampleToward"><legend class="small">Read answers</legend>
+      <label class="tickRow"><input type="radio" name="sampleToward" value="${TOWARD.CLOSE}" data-focus="towardClose"${ws.sampleDraft?.toward === TOWARD.EDGE ? '' : ' checked'}> closest to it, to fill it out</label>
+      <label class="tickRow"><input type="radio" name="sampleToward" value="${TOWARD.EDGE}" data-focus="towardEdge"${ws.sampleDraft?.toward === TOWARD.EDGE ? ' checked' : ''}> at its edge, to see where it varies or does not hold</label>
+    </fieldset>
     ${where}
     <div class="nav"><button class="btn small decide" type="submit" data-focus="sampleGo"${ready}>Read these answers</button><button class="btn small" type="button" id="sampleCancel">Cancel</button></div>
     ${ws.hasMeaning ? '' : ws.meaningStatus.slot()}
@@ -309,7 +313,9 @@ function wireJudging(body, ws) {
     ws.render();
   };
   $('#satWhy', body)?.addEventListener('input', (event) => { ws.satWhyDraft = event.target.value; });
-  const draft = () => ({ memo: $('#sampleMemo', body)?.value ?? '', where: $('#sampleWhere', body)?.value ?? '' });
+  const toward = () => $('[name="sampleToward"]:checked', body)?.value ?? TOWARD.CLOSE;
+  const draft = () => ({ memo: $('#sampleMemo', body)?.value ?? '', where: $('#sampleWhere', body)?.value ?? '', toward: toward() });
+  for (const radio of $$('[name="sampleToward"]', body)) radio.addEventListener('change', () => { ws.sampleDraft = draft(); });
   $('#sampleMemo', body)?.addEventListener('input', () => { ws.sampleDraft = draft(); });
   $('#sampleWhere', body)?.addEventListener('change', () => { ws.sampleDraft = draft(); });
   if ($('#sampleWhere', body) && ws.sampleDraft?.where) $('#sampleWhere', body).value = ws.sampleDraft.where;
@@ -319,7 +325,7 @@ function wireJudging(body, ws) {
     const category = book.byId(ws.samplingCategory);
     const where = $('#sampleWhere', body)?.value;
     const group = where ? JSON.parse(where) : null;
-    const n = ws.sampleFor(category, { group, memo: $('#sampleMemo', body).value });
+    const n = ws.sampleFor(category, { group, memo: $('#sampleMemo', body).value, toward: toward() });
     if (n) ws.sampleDraft = null;
     if (!n) { $('#sampleError', body).textContent = 'No answers left to read for it there: every answer in that group has been read or coded with it.'; return; }
     ws.samplingCategory = null;

@@ -397,7 +397,7 @@ Inductive category formation	baseline 2026-12-06
 Initial coding	baseline 2026-12-06
 Inside …	baseline 2026-12-06
 Integer	baseline 2026-12-06
-Intercoder reliability	baseline 2026-12-06
+Second coder	field: second coder (Boyatzis 1998; MacQueen and colleagues 1998), design round 60
 Interpreting	baseline 2026-12-06
 Interview	baseline 2026-12-06
 Interview file fingerprint	baseline 2026-12-06
@@ -455,9 +455,7 @@ Map of all …s	baseline 2026-12-06
 Map with …, each shown by its count. The chosen one is drawn with a dashed outline. This is a picture: they are also listed beside it. Arrow keys move between them, Enter opens one.	baseline 2026-12-06
 Map …	baseline 2026-12-06
 Mark saturated	baseline 2026-12-06
-Marton	baseline 2026-12-06
 Marton (1986)	baseline 2026-12-06
-Marton 1981	field: citation
 Matched	baseline 2026-12-06
 Mayring (2014)	baseline 2026-12-06
 Mayring 2014, deductive	field: citation (Mayring 2014, deductive category application)
@@ -788,7 +786,7 @@ Themes with quotes	baseline 2026-12-06
 Themes with quotes, beside the memos by date	baseline 2026-12-06
 Theoretical coding	baseline 2026-12-06
 Theoretical saturation	baseline 2026-12-06
-Theoretical sorting: moved a memo to place …	baseline 2026-12-06
+Theoretical sorting: put a memo under “…”	baseline 2026-12-06
 Theories you bring	baseline 2026-12-06
 Theory codes not found in the data	field: Fereday and Muir-Cochrane 2006; Hsieh and Shannon 2005 (codes without supporting data)
 Theory (and author, if you like)	baseline 2026-12-06
@@ -933,9 +931,9 @@ part …	baseline 2026-12-06
 … and …	baseline 2026-12-06
 … download…. …	baseline 2026-12-06
 … on a map	baseline 2026-12-06
-… read	baseline 2026-12-06
+… read…	baseline 2026-12-06
 … read with no code	baseline 2026-12-06
-… students … read	plain: same header as Compare groups, students in the group and how many read (round 14)
+… students … read…	plain: same header as Compare groups, students in the group and how many read (round 14)
 … uses · students	baseline 2026-12-06
 … · … · closest other answer is only …	baseline 2026-12-06
 … · …, … uses	baseline 2026-12-06
@@ -1425,3 +1423,21 @@ sheet …	plain: the file's sheet
 Column names in …	plain: the row that holds the column names
 Your columns	plain: screen reader name of the list of columns
 No box ticked	plain: students who ticked none of a set of tick boxes (SPSS counts them as missing)
+Only the … of the sample	field: reliability sample (Neuendorf 2017; O’Connor and Joffe 2020), design round 60 F8
+4 Disagreement stands	field: recorded disagreement after discussion (Braun and Clarke 2021; Sandberg 1997), design round 60
+Add … codes on the … only they coded	software: merge projects (NVivo, MAXQDA); team codebook work (MacQueen and colleagues 1998), design round 60
+Test the codes with a second coder	field: Fereday and Muir-Cochrane 2006, stage 2 testing the reliability of codes (design round 60, H2)
+Code with the codebook	field: Fereday and Muir-Cochrane 2006, stage 4 applying the template of codes (design round 60, H2)
+Patterns and how they held	field: Nelson 2020 patterns with the data they were found in and the confirmation test (expert review F10)
+Second test: the pattern’s typical words on every answer	field: Nelson 2020 computational confirmation by word counts (expert review F3)
+Answers in the pattern	plain: column head, F3 second test
+Answers outside	plain: column head, F3 second test
+Read answers	plain: theoretical sampling choice, closest or at the edge (expert review GT4)
+closest to it, to fill it out	field: theoretical sampling to fill out a category (Glaser and Strauss 1967; Charmaz 2014), GT4
+at its edge, to see where it varies or does not hold	field: theoretical sampling for variation, maximising differences (Glaser and Strauss 1967), GT4
+Why it does not fit “…” (optional)	field: alternative casing, Timmermans and Tavory 2012 (expert review A7)
+Pool of meanings	field: Marton 1986 (pool of meanings), phenomenography kind by working mode (expert review P13)
+Whole accounts	field: Åkerlind 2005, 2012 (each transcript as a whole), phenomenography kind by working mode (expert review P13)
+Marton 1986; Marton and Booth 1997	field: citation
+No pile yet	field: memo sorting into piles by category (Glaser 1978), expert review GT16
+Discussed with a colleague	plain: memo records a discussion with a supervisor or co-author (design round 60; expert review Q14, P7)

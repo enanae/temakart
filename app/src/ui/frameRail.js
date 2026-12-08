@@ -8,6 +8,7 @@
 // the overview's own picture of the steps is the large version of it.
 import { $, $$, esc } from './dom.js';
 import { methodById, kindOf } from '../core/methods.js';
+import { rulesFor } from '../core/kindRules.js';
 import { stepStatus } from './stepStatus.js';
 import { stepProgress, ringSvg, progressWords, isFull, isView } from './stepProgress.js';
 import { markThings } from './stepThings.js';
@@ -94,6 +95,7 @@ function markBracket(container, ws) {
   const sample = ws.project.activeSample;
   const bracket = bracketOf(ws.routeNav.steps, sample);
   if (!bracket) return;
+  if (rulesFor(ws.project).allFrom) bracket.foot = false; // F15: the step itself goes on with the rest
   const rows = $$('.routeStep', container)
     .filter((button) => Number(button.dataset.step) >= bracket.from && Number(button.dataset.step) <= bracket.to)
     .map((button) => button.parentElement);

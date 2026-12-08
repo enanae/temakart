@@ -23,7 +23,8 @@ const HEAD = Object.freeze({ id: 'Answer id', fingerprint: 'Answer fingerprint',
 // What this project keeps about the two coders: the name or initials this
 // coder puts in the coding file, and (from F3) the partner's coding.
 export class CoderWork {
-  constructor({ me = '', partner = null, decisions = {}, alphaOn = false, overlap = DEFAULT_OVERLAP, sample = null, recode = null, bar = null, earlier = [], tested = null } = {}) {
+  constructor({ me = '', partner = null, decisions = {}, alphaOn = false, overlap = DEFAULT_OVERLAP, sample = null, recode = null, bar = null, earlier = [], tested = null, added = [] } = {}) {
+    this.added = [...added]; // design round 60: [{ by, ids, at }], answers coded by another coder and added
     this.me = me;
     // Design round 56: the smallest acceptable alpha, { alpha, at } or null,
     // set (and logged) before the scores are seen; optional.
@@ -52,7 +53,7 @@ export class CoderWork {
 
   static fromJSON(json) { return new CoderWork(json ?? {}); }
 
-  toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn, overlap: this.overlap, sample: this.sample, recode: this.recode, bar: this.bar, earlier: this.earlier, tested: this.tested }; }
+  toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn, overlap: this.overlap, sample: this.sample, recode: this.recode, bar: this.bar, earlier: this.earlier, tested: this.tested, added: this.added }; }
 }
 
 // The answers this coder looked at: read in the coding step, or coded.
@@ -85,9 +86,11 @@ export function filePartsOf(file) {
 
 // The sheets of the coding file: [{ name, rows }]. fingerprints: from
 // answerFingerprints. coder: the name or initials typed, or ''.
-export function codingFileSheets(project, { fingerprints, coder = '', at = Date.now() }) {
+// only: a set of answer ids to keep to (design round 60, F8: the
+// reliability sample), or null for every answer looked at.
+export function codingFileSheets(project, { fingerprints, coder = '', at = Date.now(), only = null }) {
   const coding = codingOf(project);
-  const ids = Object.keys(coding).filter((id) => id in fingerprints.byAnswer);
+  const ids = Object.keys(coding).filter((id) => id in fingerprints.byAnswer && (!only || only.has(id)));
   const rows = [[HEAD.id, HEAD.fingerprint, HEAD.code, HEAD.start, HEAD.end]];
   for (const id of ids) {
     const whole = project.codes.wholeCodesOf(id);
@@ -317,9 +320,11 @@ export function partsOfAnswer(project, id, length) {
   return { mine: segmentsIn(partner.mineParts, id, length), theirs: segmentsIn(partner.parts, id, length) };
 }
 
-export const CHOICES = Object.freeze({ MINE: 'mine', THEIRS: 'theirs', NEW: 'new' });
-const CHOICE_WORDS = { mine: 'kept my codes', theirs: 'took the partner’s codes', new: 'applied a new code' };
-const SELF_WORDS = { mine: 'kept my second coding', theirs: 'went back to my first coding', new: 'applied a new code' };
+// Design round 60: a difference can also be left standing after
+// discussion; the codes stay as they are and the record says so.
+export const CHOICES = Object.freeze({ MINE: 'mine', THEIRS: 'theirs', NEW: 'new', STANDS: 'stands' });
+const CHOICE_WORDS = { mine: 'kept my codes', theirs: 'took the partner’s codes', new: 'applied a new code', stands: 'discussed; the disagreement stands' };
+const SELF_WORDS = { mine: 'kept my second coding', theirs: 'went back to my first coding', new: 'applied a new code', stands: 'left both codings as they are' };
 
 const listed = (codes) => (codes.length ? codes.map((c) => `“${c}”`).join(', ') : 'no code');
 
@@ -335,7 +340,15 @@ export function settle(project, row, { choice, code = '', reason = '', who }) {
   else if (choice === CHOICES.NEW) {
     if (!code.trim()) throw new Error('Type the new code first.');
     target = [...row.shared, project.findCode(code) ?? code.trim()];
+  } else if (choice === CHOICES.STANDS) {
+    target = [...project.codes.codesOf(row.id)];
   } else throw new Error(`There is no choice “${choice}”.`);
+  if (choice === CHOICES.STANDS) {
+    project.coders.decisions = { ...project.coders.decisions, [row.id]: { choice, codes: target, reason: reason.trim(), at: Date.now() } };
+    const name = partner.name || 'the partner';
+    project.history.add(`Compare coders, ${who}: ${(partner.self ? SELF_WORDS : CHOICE_WORDS).stands}. I had ${listed([...row.shared, ...row.onlyMine])}, ${name} had ${listed([...row.shared, ...row.onlyTheirs])}`, { note: reason.trim() });
+    return;
+  }
   const now = project.codes.codesOf(row.id);
   const placed = choice !== CHOICES.NEW && hasPartsKept(partner) ? (choice === CHOICES.MINE ? partner.mineParts : partner.parts)[row.id] : null;
   const added = placed ? placeCoding(project, row.id, placed) : (() => {
@@ -586,4 +599,47 @@ export function compareWithFirstCoding(project, lengthOf = null, at = Date.now()
 export function sampleLine(project) {
   const sample = project.coders.sample;
   return sample ? `${sample.ids.length} answers, the first in temakart’s fixed random order: ${sample.ids.join(', ')}` : '';
+}
+
+// Design round 60 (working with others): the answers only the partner
+// coded, so a team that split the answers can put the shares together.
+export function onlyTheirs(project) {
+  const partner = project.coders.partner;
+  if (!partner || partner.self) return [];
+  const mine = new Set(lookedAt(project));
+  return Object.keys(partner.coding).filter((id) => !mine.has(id) && partner.coding[id].length);
+}
+
+// Adds the partner's codes on the answers only they coded, with where each
+// code sits when the file kept it, and the codebook entries that came with
+// them. Recorded as theirs: project.coders.added [{ by, ids, at }].
+export function addTheirs(project, at = Date.now()) {
+  const partner = project.coders.partner;
+  const ids = onlyTheirs(project);
+  if (!ids.length) return 0;
+  for (const id of ids) {
+    const placed = hasPartsKept(partner) ? partner.parts[id] : null;
+    if (placed) placeCoding(project, id, placed);
+    else for (const code of partner.coding[id]) project.codeAnswer(id, code);
+    for (const code of project.codes.codesOf(id)) {
+      const card = partner.cards[Object.keys(partner.cards).find((k) => sameName(k, code))];
+      if (!card) continue;
+      for (const field of ['definition', 'rule']) if (card[field] && !project.codeCards.of(code)[field]) project.codeCards.set(code, field, card[field]);
+      project.codeCards.commit(code);
+    }
+  }
+  const by = partner.name || 'the second coder';
+  project.coders.added = [...(project.coders.added ?? []), { by, ids, at }];
+  project.history.add(`Added ${by}’s codes on the ${ids.length} ${ids.length === 1 ? 'answer' : 'answers'} only they coded (file “${partner.fileName}”)`);
+  return ids.length;
+}
+
+// What the methods draft says about working with others: the differences
+// settled by kind of decision, and the answers added from another coder.
+export function teamWork(project) {
+  const decisions = Object.values(project.coders.decisions ?? {});
+  const count = (choice) => decisions.filter((d) => d.choice === choice).length;
+  const added = (project.coders.added ?? []).reduce((n, a) => n + a.ids.length, 0);
+  const by = [...new Set((project.coders.added ?? []).map((a) => a.by))];
+  return { settled: decisions.length, mine: count(CHOICES.MINE), theirs: count(CHOICES.THEIRS), fresh: count(CHOICES.NEW), stands: count(CHOICES.STANDS), added, by, partner: project.coders.partner?.self ? '' : project.coders.partner?.name ?? '' };
 }

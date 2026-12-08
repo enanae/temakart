@@ -97,7 +97,13 @@ function columnHtml(ws, theme, n, g) {
   const answers = answersOf(ws, theme);
   const checked = project.checkedIn(theme.id);
   const kept = (a) => ws.reviewKept.has(`${theme.id}|${a.id}`);
-  const open = answers.filter((a) => !checked.has(a.id) || kept(a));
+  // An answer whose last code of this theme was taken off on this visit
+  // keeps its place, marked, until the next visit (stillness).
+  const had = new Map(answers.map((a) => [a.id, a]));
+  const inColumn = ws.order.map((i) => ws.answers[i].id)
+    .filter((id) => had.has(id) || ws.reviewKept.get(`${theme.id}|${id}`) === 'out')
+    .map((id) => had.get(id) ?? { id, codes: [] });
+  const open = inColumn.filter((a) => !checked.has(a.id) || kept(a));
   const borderline = project.borderlineOf(theme.id).length;
   const shown = (ws.reviewShown[theme.id] ?? SHOWN) + open.filter(kept).length;
   const moving = ws.reviewMoving?.to === theme.id ? ws.reviewMoving : null;
@@ -105,7 +111,7 @@ function columnHtml(ws, theme, n, g) {
   return `<section class="reviewCol" role="listitem" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-labelledby="col-${theme.id}"${ws.reviewTheme === theme.id ? ' data-memo' : ''}>
     <header class="reviewColHead">
       <h3 id="col-${theme.id}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${hlName(theme)}</h3>
-      <p class="small">${wholeReading(project.method) ? '' : `<span>${answers.length - open.length} of ${plural(answers.length, 'answer')} checked</span>${rulerHtml(answers.length - open.length, answers.length || 1, theme.colour)}<span class="srOnly">, </span>`}<span>${ws.ofStudents(students)}</span>${ws.categoryQuestions(theme) ? `<span class="srOnly">, </span><span>${ws.categoryQuestions(theme)}</span>` : ''}${borderline ? `<span class="srOnly">, </span><span>${borderline} borderline</span>` : ''}${theme.rewrittenAt ? `<span class="srOnly">, </span><span>description rewritten ${new Date(theme.rewrittenAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>` : ''}</p>
+      <p class="small">${wholeReading(project.method) ? '' : `<span>${answers.length - open.length} of ${plural(answers.length, 'answer')} checked</span>${rulerHtml(answers.length - open.length, answers.length || 1, theme.colour)}<span class="srOnly">, </span>`}<span>${ws.ofStudents(students)}</span>${ws.categoryQuestions(theme) ? `<span class="srOnly">, </span><span>${ws.categoryQuestions(theme)}</span>` : ''}${allowsBorderline(ws) ? `<span class="srOnly">, </span><span>${borderline} borderline</span>` : ''}${theme.rewrittenAt ? `<span class="srOnly">, </span><span>description rewritten ${new Date(theme.rewrittenAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>` : ''}</p>
       <button class="btn small reviewMemoBtn" data-memo-theme="${theme.id}" data-focus="memoFor-${theme.id}" aria-pressed="${ws.reviewTheme === theme.id}">Memo</button>
       ${moving ? movingHtml(ws, theme, moving) : ''}
     </header>
@@ -131,11 +137,11 @@ const allowsBorderline = (ws) => rulesFor(ws.project).roles.includes(ROLES.BORDE
 // stays with both buttons, the chosen one marked (stillness).
 function cardHtml(ws, theme, { id, codes }, k, kept) {
   const i = ws.indexById.get(id);
-  const tags = codes.map((code) => `<span class="code">${esc(code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}<button class="tagX" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${theme.id}-${k}" aria-label="${esc(`Take “${code}” off this answer`)}">×</button></span>`).join('');
-  return `<li class="reviewCard${kept ? ' kept' : ''}" tabindex="0" draggable="${!kept}" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
+  const tags = kept === 'out' ? `<span class="small">Not in this ${groupWords(ws.project.method).one} any more</span>` : codes.map((code) => `<span class="code">${esc(code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}<button class="tagX" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${theme.id}-${k}" aria-label="${esc(`Take “${code}” off this answer`)}">×</button></span>`).join('');
+  return `<li class="reviewCard${kept ? ' decided' : ''}" tabindex="0" draggable="${!kept}" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
     <p class="small">${esc(ws.studentName(i))}</p>
     <p class="quote">${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(theme))}</p>
-    <div class="reviewCardFoot"><span class="reviewTags">${tags}</span><span class="reviewActs">${kept
+    <div class="reviewCardFoot"><span class="reviewTags">${tags}</span><span class="reviewActs">${kept === 'out' ? '' : kept
       ? `<button class="btn small${kept === 'fits' ? ' on' : ''}" disabled aria-pressed="${kept === 'fits'}" data-focus="fits-${theme.id}-${k}">Fits<kbd>F</kbd></button>${allowsBorderline(ws) ? `<button class="btn small${kept === 'borderline' ? ' on' : ''}" disabled aria-pressed="${kept === 'borderline'}" data-focus="border-${theme.id}-${k}">Borderline<kbd>B</kbd></button>` : ''}`
       : `<button class="btn small" data-fits="${esc(id)}" data-focus="fits-${theme.id}-${k}">Fits<kbd>F</kbd></button>${allowsBorderline(ws) ? `<button class="btn small" data-borderline="${esc(id)}" data-focus="border-${theme.id}-${k}">Borderline<kbd>B</kbd></button>` : ''}`}</span></div></li>`;
 }
@@ -209,8 +215,12 @@ function wire(body, ws, themes) {
   for (const button of $$('[data-borderline]', body)) button.onclick = () => borderline(button.closest('.reviewCard'));
   for (const button of $$('[data-takeoff]', body)) button.onclick = () => {
     const card = button.closest('.reviewCard');
-    project.reviewTakeOff(themeOf(card), button.dataset.takeoff, button.dataset.code, label(button.dataset.takeoff));
-    done(card.dataset.focus, `Took “${button.dataset.code}” off the answer.`);
+    const theme = themeOf(card);
+    project.reviewTakeOff(theme, button.dataset.takeoff, button.dataset.code, label(button.dataset.takeoff));
+    const said = `Took “${button.dataset.code}” off the answer.`;
+    // Its last code of the theme gone: the answer stays where it was, marked.
+    if (!answersOf(ws, theme).some((a) => a.id === card.dataset.answer)) keep(card, 'out', said);
+    else done(card.dataset.focus, said);
   };
   for (const button of $$('[data-more]', body)) button.onclick = () => {
     ws.reviewShown[button.dataset.more] = (ws.reviewShown[button.dataset.more] ?? SHOWN) + SHOWN;
@@ -233,7 +243,7 @@ function wire(body, ws, themes) {
   // Cards: keys and dragging.
   for (const card of $$('.reviewCard', body)) {
     card.onkeydown = (event) => {
-      if (event.target !== card || card.classList.contains('kept') || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.target !== card || card.classList.contains('decided') || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === 'f' || event.key === 'F') { event.preventDefault(); fits(card); return; }
       if ((event.key === 'b' || event.key === 'B') && allowsBorderline(ws)) { event.preventDefault(); borderline(card); return; }
       const n = Number(event.key);

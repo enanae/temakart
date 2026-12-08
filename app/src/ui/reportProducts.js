@@ -7,13 +7,15 @@
 // (abductive analysis), how categories relate (theoretical coding). Text the person wrote shows with its
 // placeholders.
 import { esc } from './dom.js';
+import { rulerHtml } from './ruler.js';
 import { plural } from './plural.js';
-import { groupStudents, SMALL_GROUP, smallGroupsWarning } from '../core/groups.js';
+import { groupStudents, smallGroupsWarning } from '../core/groups.js';
 import { stripHtml, studentWidth, STRIP_KEY } from './groupStrip.js';
 import { segmentAgreementOf, agreementOf, variableAgreementOf, lowestFirst } from '../core/coders.js';
 import { sameName } from '../core/names.js';
 import { subjectsOf } from '../core/memos.js';
 import { groupWords } from '../core/methods.js';
+import { checkFit, placedRight } from '../core/patterns.js';
 
 const day = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 const NO_CODE_SHOWN = 10;
@@ -51,9 +53,10 @@ function oneAbout(ws, { kind, ref }) {
 // them; otherwise by date.
 function memosHtml(ws) {
   const { relations } = ws.project;
-  const sorted = relations.memoOrder.length > 0;
-  const memos = sorted ? relations.sortedMemos(ws.project.memos.memos) : ws.project.memos.memos;
-  const items = memos.map((m) => `<li><p class="small">${day(m.at)} · on ${memoAbout(ws, m)}</p><p>${esc(ws.project.deid.shown(m.text, null))}</p></li>`).join('');
+  const sorted = relations.memoOrder.length > 0 || Object.keys(relations.memoPiles).length > 0;
+  // Expert review GT16: sorted memos are read pile by pile.
+  const memos = sorted ? relations.piles(ws.project.memos.memos, ws.project.categories).flatMap((p) => p.memos) : ws.project.memos.memos;
+  const items = memos.map((m) => `<li><p class="small">${day(m.at)} · on ${memoAbout(ws, m)}${m.discussed ? ' · discussed with a colleague' : ''}</p><p>${esc(ws.project.deid.shown(m.text, null))}</p></li>`).join('');
   return `<section class="reportCat" aria-labelledby="extraMemos"><h4 id="extraMemos">${sorted ? 'Memos in sorted order' : 'Memos by date'}</h4>
     <p class="small">${plural(memos.length, 'memo')}, ${sorted ? 'in the order you sorted them (theoretical sorting)' : 'oldest first'}.</p>${sorted ? '' : '<p data-help="Memos">Oldest first, so the dates show how the thinking moved.</p>'}
     ${items ? `<ol class="reportList memoTrail">${items}</ol>` : ''}</section>`;
@@ -79,7 +82,7 @@ function countsHtml(ws, context) {
   // As in Compare groups: how many were read in each group, and the same
   // warning when that is few (round 14).
   const readIn = (g) => g.students.filter((id) => read.has(id)).length;
-  const head = groups.map((g) => `<th scope="col">${esc(g.label)}<small>${g.students.length} students</small><small class="${readIn(g) < SMALL_GROUP ? 'few' : ''}">${readIn(g)} read</small></th>`).join('');
+  const head = groups.map((g) => `<th scope="col">${esc(g.label)}<small>${g.students.length} students</small><small class="readOf">${readIn(g)} read${rulerHtml(readIn(g), g.students.length || 1)}</small></th>`).join('');
   const small = smallGroupsWarning(groups, read);
   const rows = things.map((thing) => {
     const has = withIt(thing);
@@ -94,7 +97,7 @@ function countsHtml(ws, context) {
   if (!rows) return ''; // design round 25: an empty table is left out
   return `<section class="reportCat" aria-labelledby="extraCounts"><h4 id="extraCounts">Students per group</h4>
     <div class="satTable groupTable"><table><caption class="small">Students with the ${word}, out of the students read in each group</caption>
-    <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : g.One}</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="small stripKey">${STRIP_KEY}</p>${small ? `<p class="small"><span class="few">${small}</span></p>` : ''}</section>`;
+    <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : g.One}</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="small stripKey">${STRIP_KEY}</p>${small ? `<p class="small">${small}</p>` : ''}</section>`;
 }
 
 // Design round 7: the same by coded segment, when either coder coded a part.
@@ -147,6 +150,7 @@ function surprisesHtml(ws, context) {
     const answers = book.surprisesFor(theory.id).map((id) => context.answersById.get(id)).filter(Boolean);
     const items = answers.map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
       <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in the file</p>
+      ${book.whyOf(a.id, theory.id) ? `<p class="small">Why it does not fit: ${esc(ws.project.deid.shown(book.whyOf(a.id, theory.id), null))}</p>` : ''}
       <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="surprise-${theory.id}-${esc(a.id)}">Open the answer</button></div></li>`).join('');
     return `<h5>${esc(theory.name)}</h5>
       ${theory.predicts ? `<p class="small">Predicts: ${esc(ws.project.deid.shown(theory.predicts, null))}</p>` : ''}
@@ -174,6 +178,31 @@ function unusedHtml(ws) {
     ${unused.length ? `<ul class="reportList">${unused.map((code) => `<li>${esc(code)}</li>`).join('')}</ul>` : '<p class="small">Every code from your codebook was applied to at least one answer.</p>'}</section>`;
 }
 
-const PARTS = { unused: unusedHtml, relations: relationsHtml, separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml };
+// Expert review F10 (Nelson 2020): each named pattern with the data it was
+// found in: its size, how many of its answers were read, its most typical
+// answers, and the blind check in Pattern confirmation.
+const PATTERN_QUOTES = 2;
+function patternsHtml(ws, context) {
+  const patterns = (ws.project.computerTools?.patterns ?? []).filter((p) => p.answerIds.some((id) => context.answersById.has(id)));
+  const head = '<h4 id="extraPatterns">Patterns and how they held</h4>';
+  if (!patterns.length) return `<section class="reportCat" aria-labelledby="extraPatterns">${head}<p class="small">No pattern named yet. Name clusters in the step “Pattern detection”.</p></section>`;
+  const items = patterns.map((p) => {
+    const answers = p.answerIds.map((id) => context.answersById.get(id)).filter(Boolean);
+    const read = answers.filter((a) => ws.project.readAnswers.has(a.id)).length;
+    const fit = checkFit(p);
+    const decided = fit.inside.of + fit.outside.of;
+    const bar = p.bar ? `; ${placedRight(fit)} of ${decided} placed right, ${placedRight(fit) >= p.bar.placed ? 'at or above' : 'below'} the ${p.bar.placed} set before the first answer` : '';
+    const check = decided ? `Blind check: fits ${fit.inside.fits} of ${fit.inside.of} in the cluster, ${fit.outside.fits} of ${fit.outside.of} outside${bar}.` : 'Not checked in Pattern confirmation yet.';
+    const quotes = answers.slice(0, PATTERN_QUOTES).map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
+      <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in the file</p>
+      <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="pattern-${esc(p.id)}-${esc(a.id)}">Open the answer</button></div></li>`).join('');
+    return `<h5>${esc(p.name)}</h5>
+      <p class="small">${plural(answers.length, 'answer')}, ${read} read. ${check}</p>
+      ${quotes ? `<ul class="reportQuotes">${quotes}</ul>` : ''}`;
+  }).join('');
+  return `<section class="reportCat" aria-labelledby="extraPatterns">${head}${items}</section>`;
+}
+
+const PARTS = { patterns: patternsHtml, unused: unusedHtml, relations: relationsHtml, separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml };
 
 export const extrasHtml = (ws, extras, context) => extras.map((part) => PARTS[part](ws, context)).join('');

@@ -6,7 +6,7 @@ import { placesAccounts, PRIMARY } from './accounts.js';
 import { rulesOf, rulesFor, changesOf } from './kindRules.js';
 import { otherValues } from './variables.js';
 import { keepQuotes, wordCount, placeQuote, unplaceQuote } from './analysis.js';
-import { SAMPLE, sampleOf, sampleWhere } from './theoreticalSampling.js';
+import { SAMPLE, sampleOf, sampleWhere, sampleWhich, TOWARD } from './theoreticalSampling.js';
 import { sampleSourceOf, drawSample } from './firstSample.js';
 import { ProjectHistory } from './history.js';
 import { CodeBook } from './codes.js';
@@ -61,7 +61,7 @@ function noteCodes(entries, answerIds, codes) {
 // (core/stepMigration.js). 1: up to 6 December 2026. 2: Åkerlind's
 // phenomenography reads and codes before drafting categories. 3: grounded
 // theory no longer has a Codebook step (focused coding, round 1 design).
-export const ROUTES_VERSION = 16;
+export const ROUTES_VERSION = 17;
 
 // Step names kept in visitedSteps and workedSteps; a renamed step keeps
 // its mark (design round 39: the grounded theory saturation step also
@@ -477,6 +477,13 @@ export class Project {
     return on;
   }
 
+  // Expert review A7: why a surprising answer does not fit the theory.
+  setSurpriseWhy(answerId, theoryId, text, label) {
+    if (!this.theories.setWhy(answerId, theoryId, text)) return;
+    const { name } = this.theories.byId(theoryId);
+    this.history.add(`Wrote why an answer from ${label} does not fit ${name}`, METHOD);
+  }
+
   // Focused coding (Charmaz): choose the most significant or frequent
   // initial codes as focused codes, group others under them, then code the
   // answers that have none. Initial codes stay on the answers.
@@ -576,9 +583,18 @@ export class Project {
 
   // Theoretical sorting: by -1 moves a memo up, +1 down.
   moveMemoInSort(id, by) {
-    if (!this.relations.moveMemo(this.memos.memos, id, by)) return false;
-    const place = this.relations.sortedMemos(this.memos.memos).findIndex((m) => m.id === id) + 1;
-    this.history.add(`Theoretical sorting: moved a memo to place ${place}`, METHOD);
+    if (!this.relations.moveMemo(this.memos.memos, id, by, this.categories)) return false;
+    this.history.add(`Theoretical sorting: moved a memo ${by < 0 ? 'up' : 'down'} in its pile`, METHOD);
+    return true;
+  }
+
+  // Expert review GT16: a memo put in the pile under a category, or in no
+  // pile with ''.
+  putMemoInPile(id, categoryId) {
+    const memo = this.memos.memos.find((m) => m.id === id);
+    if (!memo || !this.relations.putInPile(memo, categoryId, this.categories)) return false;
+    const name = this.categories.byId(categoryId)?.name;
+    this.history.add(name ? `Theoretical sorting: put a memo under “${name}”` : 'Theoretical sorting: took a memo out of its pile', METHOD);
     return true;
   }
 
@@ -756,13 +772,13 @@ export class Project {
 
   // Theoretical sampling (design round 39): the next answers to read for a
   // category, with a memo on what it still lacks when the person wrote one.
-  sampleFor(category, { group = null, ids, memo = '' }) {
+  sampleFor(category, { group = null, ids, memo = '', toward = TOWARD.CLOSE }) {
     if (memo.trim()) this.writeMemo({ kind: 'category', ref: category.id }, memo, `the category “${category.name}”`);
-    this.codingSample = { categoryId: category.id, name: category.name, group, ids: [...ids], at: Date.now() };
+    this.codingSample = { categoryId: category.id, name: category.name, group, toward, ids: [...ids], at: Date.now() };
     this.codingPattern = SAMPLE;
     this.codingQuestion = null;
     const where = sampleWhere(group);
-    this.history.add(`Theoretical sampling for the category “${category.name}”: the ${ids.length} closest answers not yet read, from ${where}`, METHOD);
+    this.history.add(`Theoretical sampling for the category “${category.name}”: ${ids.length} ${sampleWhich(toward)} not yet read, from ${where}`, METHOD);
   }
 
   unmarkSaturated(category) {
@@ -1113,8 +1129,8 @@ export class Project {
   // label: what the memo is about, in words. also: more things it is about.
   // next: for a memo on the whole project, the label of the step to start
   // at next time (design round 41), or null.
-  writeMemo(about, text, label, also = [], { next = null } = {}) {
-    const memo = this.memos.add(about, text, Date.now(), also);
+  writeMemo(about, text, label, also = [], { next = null, discussed = false } = {}) {
+    const memo = this.memos.add(about, text, Date.now(), also, { discussed });
     const plan = about.kind === 'project' && next ? next : null;
     if (plan) this.plan = { label: plan, at: memo.at, fresh: true };
     this.history.add(about.kind === 'project' ? `Wrote a memo on the project${plan ? `; planned next: ${plan}` : ''}` : `Wrote a memo on ${label}`);

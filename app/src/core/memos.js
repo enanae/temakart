@@ -14,7 +14,10 @@ export const MEMO_KINDS = Object.freeze(['code', 'category', 'answer', 'intervie
 export const subjectsOf = (memo) => [memo.about, ...(memo.also ?? [])];
 
 export class MemoBook {
-  // memos: [{ id, at, about: { kind, ref }, also?: [{ kind, ref }], text }], oldest first.
+  // memos: [{ id, at, about: { kind, ref }, also?: [{ kind, ref }], text,
+  // discussed? }], oldest first. discussed: true when the memo records a
+  // discussion with a colleague, such as a supervisor or co-author
+  // (design round 60; expert review Q14, P7).
   // ref: the code's name, the category's id, the answer's id, or null.
   constructor({ memos = [], next = 1 } = {}) {
     this.memos = memos.map((m) => ({ ...m, about: { ...m.about }, ...(m.also?.length ? { also: m.also.map((a) => ({ ...a })) } : {}) }));
@@ -24,12 +27,13 @@ export class MemoBook {
   static fromJSON(json) { return new MemoBook(json ?? {}); }
 
   // also: more things the memo is about, besides `about`.
-  add(about, text, at = Date.now(), also = []) {
+  add(about, text, at = Date.now(), also = [], { discussed = false } = {}) {
     const clean = text.trim();
     if (!clean) throw new Error('Write the memo first.');
     for (const one of [about, ...also]) if (!MEMO_KINDS.includes(one.kind)) throw new Error(`A memo cannot be about “${one.kind}”.`);
     const memo = { id: `m${this.next++}`, at, about: { kind: about.kind, ref: about.ref ?? null }, text: clean };
     if (also.length) memo.also = also.map((a) => ({ kind: a.kind, ref: a.ref ?? null }));
+    if (discussed) memo.discussed = true;
     this.memos.push(memo);
     return memo;
   }

@@ -263,16 +263,32 @@ function memoLine(project, memo) {
   return esc(about);
 }
 
+// Expert review GT16: memos sorted into piles, one under each category, as
+// on a table (Glaser 1978). A memo moves to another pile by dragging it
+// there or pressing the pile's number; Move up and Move down order it in
+// its pile. The report reads the piles in order.
 function sortHtml(ws) {
   const { project } = ws;
-  const memos = project.relations.sortedMemos(project.memos.memos);
+  const memos = project.memos.memos;
   const title = '<h3 id="sortTitle">3. Sort memos (theoretical sorting)</h3>';
   if (!memos.length) return `${title}<p class="small">No memos yet.</p><p data-help="Theoretical sorting">Write memos on codes, categories and relations, then sort them here into the order of your theory.</p>`;
-  const items = memos.map((m, k) => `<li class="sortRow"><div><p class="small">On ${memoLine(project, m)}</p><p>${esc(project.deid.shown(m.text, null))}</p></div>
-    <div class="nav sortButtons"><button class="btn small" data-move="${esc(m.id)}" data-by="-1" data-focus="up-${k}"${k === 0 ? ' disabled' : ''}>Move up</button>
-    <button class="btn small" data-move="${esc(m.id)}" data-by="1" data-focus="down-${k}"${k === memos.length - 1 ? ' disabled' : ''}>Move down</button></div></li>`).join('');
-  return `${title}<p class="small">Put your memos in the order the theory should be told. The report shows them in this order.</p>
-    <ol class="sortList">${items}</ol>`;
+  // The memos in no pile come first, as the heap to sort from.
+  const all = project.relations.piles(memos, project.categories);
+  const piles = [...all.filter((p) => !p.categoryId && p.memos.length), ...all.filter((p) => p.categoryId)];
+  const numbered = (pile) => all.findIndex((p) => p === pile);
+  const cols = piles.map((pile) => {
+    const n = numbered(pile);
+    const name = pile.categoryId ? project.categories.byId(pile.categoryId).name : 'No pile yet';
+    const items = pile.memos.map((m, k) => `<li class="reviewCard sortRow" tabindex="0" draggable="true" data-memo-card="${esc(m.id)}" data-pile="${esc(pile.categoryId)}" data-focus="memo-${esc(m.id)}">
+      <p class="small">On ${memoLine(project, m)}</p><p>${esc(project.deid.shown(m.text, null))}</p>
+      <div class="nav sortButtons"><button class="btn small" data-move="${esc(m.id)}" data-by="-1" data-focus="up-${esc(m.id)}"${k === 0 ? ' disabled' : ''}>Move up</button>
+      <button class="btn small" data-move="${esc(m.id)}" data-by="1" data-focus="down-${esc(m.id)}"${k === pile.memos.length - 1 ? ' disabled' : ''}>Move down</button></div></li>`).join('');
+    return `<section class="reviewCol sortPile" data-pile-col="${esc(pile.categoryId)}" aria-label="${esc(name)}">
+      <h4 class="small">${pile.categoryId ? `${n + 1} ` : ''}${esc(project.deid.shown(name, null))} <span class="small">· ${plural(pile.memos.length, 'memo')}</span></h4>
+      <ol class="reviewList">${items}</ol></section>`;
+  }).join('');
+  return `${title}<p class="small">Sort your memos into piles under the categories, then into the order the theory should be told. Drag a memo to another pile, or press the pile’s number. The report reads the piles in this order.</p>
+    <div class="reviewBoard sortBoard">${cols}</div>`;
 }
 
 function wire(body, ws) {
@@ -367,14 +383,57 @@ function wire(body, ws) {
     ws.say(thing ? `${name(thing)} is the core category.` : 'No core category chosen.');
   });
   for (const button of $$('[data-move]', body)) button.onclick = () => {
-    const by = Number(button.dataset.by);
-    if (!project.moveMemoInSort(button.dataset.move, by)) return;
-    const order = project.relations.sortedMemos(project.memos.memos).findIndex((m) => m.id === button.dataset.move);
-    const last = project.memos.memos.length - 1;
+    const id = button.dataset.move;
+    if (!project.moveMemoInSort(id, Number(button.dataset.by))) return;
+    const pile = project.relations.piles(project.memos.memos, project.categories).find((p) => p.memos.some((m) => m.id === id));
+    const place = pile.memos.findIndex((m) => m.id === id);
     // The same button, unless the memo reached the end it was moving to.
-    const direction = (by < 0 && order === 0) || (by > 0 && order < last) ? 'down' : 'up';
-    ws.focusNext(`${direction}-${order}`);
+    const direction = place === 0 ? 'down' : place === pile.memos.length - 1 ? 'up' : button.dataset.by < 0 ? 'up' : 'down';
+    ws.focusNext(`${direction}-${id}`);
     ws.changed();
-    ws.say(`Memo moved to place ${order + 1}.`);
+    ws.say(`Memo moved to place ${place + 1} in its pile.`);
   };
+  wirePiles(body, ws);
+}
+
+function wirePiles(body, ws) {
+  const { project } = ws;
+  const piles = $$('[data-pile-col]', body).map((col) => col.dataset.pileCol).filter(Boolean);
+  const put = (id, categoryId) => {
+    if (!project.putMemoInPile(id, categoryId)) return;
+    ws.focusNext(`memo-${id}`);
+    ws.changed();
+    ws.say(categoryId ? `Memo put under “${project.categories.byId(categoryId).name}”.` : 'Memo taken out of its pile.');
+  };
+  for (const card of $$('[data-memo-card]', body)) {
+    card.onkeydown = (event) => {
+      if (event.target !== card || event.metaKey || event.ctrlKey || event.altKey) return;
+      const n = Number(event.key);
+      if (n >= 1 && n <= Math.min(9, piles.length)) { event.preventDefault(); put(card.dataset.memoCard, piles[n - 1]); }
+    };
+    card.ondragstart = (event) => {
+      event.dataTransfer.setData('text/plain', card.dataset.memoCard);
+      event.dataTransfer.effectAllowed = 'move';
+      body.dataset.dragMemo = card.dataset.memoCard;
+      body.dataset.dragPile = card.dataset.pile;
+      card.classList.add('dragging');
+    };
+    card.ondragend = () => { card.classList.remove('dragging'); for (const col of $$('.sortPile.dropHere', body)) col.classList.remove('dropHere'); };
+  }
+  for (const col of $$('[data-pile-col]', body)) {
+    col.ondragover = (event) => {
+      if (!body.dataset.dragMemo || body.dataset.dragPile === col.dataset.pileCol) return;
+      event.preventDefault();
+      col.classList.add('dropHere');
+    };
+    col.ondragleave = (event) => { if (!col.contains(event.relatedTarget)) col.classList.remove('dropHere'); };
+    col.ondrop = (event) => {
+      event.preventDefault();
+      col.classList.remove('dropHere');
+      const id = body.dataset.dragMemo;
+      delete body.dataset.dragMemo;
+      delete body.dataset.dragPile;
+      if (id) put(id, col.dataset.pileCol);
+    };
+  }
 }

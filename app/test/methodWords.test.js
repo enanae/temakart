@@ -63,7 +63,8 @@ test('Straussian: categories before axial coding, then selective coding; a proje
 });
 
 test('Fereday tests the codebook before coding all answers; Mayring inductive forms categories while coding', () => {
-  assert.match(purposeOf('hyb', 'fereday', 'Test the codebook, then code'), /^Apply the codebook to a few answers first/);
+  assert.match(purposeOf('hyb', 'fereday', 'Test the codes with a second coder'), /^A second coder applies the codebook to a few answers/);
+  assert.match(purposeOf('hyb', 'fereday', 'Code with the codebook'), /^Code all answers with the tested codebook/);
   const categories = purposeOf('qca', 'mayringInductive', 'Categories');
   assert.match(categories, /^Optional: .*main categories/);
   assert.doesNotMatch(categories, /Put codes that share a meaning together/);

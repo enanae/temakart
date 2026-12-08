@@ -153,6 +153,18 @@ async function main() {
     const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
     await context.clock.setFixedTime(new Date('2026-12-01T10:00:00'));
     const page = await context.newPage();
+    // TRACE=1: every scroll of the window is logged with the code that caused it.
+    if (process.env.TRACE) {
+      await page.addInitScript(() => {
+        let last = 0;
+        addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - last) > 40) console.log(`SCROLL ${last} -> ${y} ${new Error().stack.split('\n').slice(2, 6).join(' | ')}`); last = y; }, true);
+        for (const [proto, name] of [[Element.prototype, 'scrollIntoView'], [HTMLElement.prototype, 'focus'], [window, 'scrollTo'], [Element.prototype, 'scrollTo']]) {
+          const orig = proto[name];
+          proto[name] = function (...args) { console.log(`CALL ${name} ${this?.className ?? ''} ${JSON.stringify(args)} ${new Error().stack.split('\n').slice(2, 5).join(' | ')}`); return orig.apply(this, args); };
+        }
+      });
+      page.on('console', (m) => { if (/^(SCROLL|CALL)/.test(m.text())) console.log(m.text()); });
+    }
     page.setDefaultTimeout(8000);
     page.on('filechooser', () => {});
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
@@ -163,13 +175,14 @@ async function main() {
       // Nelson's route needs found and named clusters; others a filled project.
       if (variant.label === 'gt/computational') await findClusters(page);
       else await fillProject(page);
-      const labels = await steps(page);
+      // STEP=regex and CONTROL=regex narrow a sweep to what is being fixed.
+      const labels = (await steps(page)).filter((l) => !process.env.STEP || new RegExp(process.env.STEP).test(l));
       if (!labels.length) await page.screenshot({ path: path.join(OUT, `nosteps-${variant.label.replace(/\W+/g, "-")}.png`) });
       for (const label of labels) {
         await openStep(page, label);
         if (process.env.ARRIVE) await page.screenshot({ path: path.join(OUT, `arrive-${variant.label.replace(/\W+/g, '-')}-${label.replace(/\W+/g, '-')}.png`) });
         const saved = await page.evaluate(() => JSON.stringify(Object.entries(localStorage)));
-        const list = (await controls(page)).filter((c) => !LEAVES.test(c.name) && !ENDS.test(c.name)).slice(0, MOST);
+        const list = (await controls(page)).filter((c) => !LEAVES.test(c.name) && !ENDS.test(c.name) && (!process.env.CONTROL || new RegExp(process.env.CONTROL).test(c.name))).slice(0, MOST);
         list.push(...(await page.locator('#codeField').filter({ visible: true }).count() ? [{ name: 'Enter in the code field', nth: 0, key: 'Enter' }] : []));
         for (const c of list) {
           const id = `${label}\t${c.name}\t${c.nth}`;

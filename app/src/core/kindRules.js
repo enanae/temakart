@@ -19,15 +19,26 @@
 //   recodeTrial true when the answers of the first sample are coded again
 //             with the revised categories before the rest (Mayring 2014;
 //             emergent coding, Neuendorf 2017)
+//   groupsIn  the screens (workspace tabs) where the students' groups show
+//             beside the answers before Compare groups: abductive analysis
+//             reads variation and context while casing (Timmermans and
+//             Tavory 2012); the framework method charts with the case's
+//             attributes in view (Gale and colleagues 2013). Elsewhere the
+//             groups stay hidden until Compare groups (blind coding).
+//   allFrom   the step where the first sample ends and the rest of the
+//             answers begin, or null: framework indexing applies the
+//             working framework to all the data (Gale and colleagues
+//             2013), so opening Indexing codes the remaining answers and
+//             there is no separate "Code the remaining answers"
 //   newCodes  true when a code made after answers were read reopens
 //             those answers (kinds that code against a codebook: the
 //             new code was not there when they were read)
 
 export const JUDGES = Object.freeze({ PART: 'part', ANSWER: 'answer', STUDENT: 'student', USE: 'use' });
 
-const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false, recodeTrial: false });
+const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false, recodeTrial: false, groupsIn: Object.freeze([]), allFrom: null });
 
-const rule = (r) => Object.freeze({ ...DEFAULT, ...r, roles: Object.freeze([...(r.roles ?? [])]) });
+const rule = (r) => Object.freeze({ ...DEFAULT, ...r, roles: Object.freeze([...(r.roles ?? [])]), groupsIn: Object.freeze([...(r.groupsIn ?? [])]) });
 
 export const KIND_RULES = Object.freeze({
   'qca/eloKyngas': rule({ goingBack: 'offered' }),
@@ -50,9 +61,33 @@ export const KIND_RULES = Object.freeze({
   'quant/emergent': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true, newCodes: true, recodeTrial: true }),
   'sum/hsiehShannon': rule({ judges: JUDGES.USE, levels: 2, roles: ['left out', 'fits', 'does not fit'] }),
   'hyb/fereday': rule({ levels: 3, roles: ['fits'], newCodes: true }),
-  'fw/gale': rule({ newCodes: true }),
-  'abd/timmermans': rule({ parents: 'many', roles: ['surprises', 'supports', 'contradicts'] }),
+  'fw/gale': rule({ newCodes: true, groupsIn: ['matrix'], allFrom: 'Indexing' }),
+  'abd/timmermans': rule({ groupsIn: ['code', 'matrix'], parents: 'many', roles: ['surprises', 'supports', 'contradicts'] }),
 });
+
+// Design round 60 (working with others, 12 method experts): a second coder
+// is offered in every kind; whether the two codings are scored is the
+// kind's rule. 'on': agreement scores are shown (the method reports them);
+// 'offered': one press away; 'off': never shown, with the method's reason.
+export const AGREEMENT = Object.freeze({ ON: 'on', OFFERED: 'offered', OFF: 'off' });
+const AGREEMENT_OF = {
+  'ta/reliability': [AGREEMENT.ON],
+  'quant/krippendorff': [AGREEMENT.ON],
+  'quant/emergent': [AGREEMENT.ON],
+  'qca/mayringInductive': [AGREEMENT.ON],
+  'dca/mayringDeductive': [AGREEMENT.ON],
+  'ta/reflexive': [AGREEMENT.OFF, 'Braun and Clarke (2021): agreement scores do not fit reflexive work. A second person’s reading is for discussion, to question and deepen the themes.'],
+  'ta/codebook': [AGREEMENT.OFF, 'King and Brooks (2017) advise against intercoder statistics in template analysis: compare codings to agree the template, and record how it changed.'],
+  'gt/constructivist': [AGREEMENT.OFF, 'Charmaz (2014): codes are interpretations. A second reader challenges them in discussion; an agreement score would claim what the method does not.'],
+  'gt/classic': [AGREEMENT.OFF, 'Glaser (1978): others respond to the emerging theory; its quality is fit, workability and relevance, not agreement between coders.'],
+  'phen/marton': [AGREEMENT.OFF, 'Sandberg (1997): agreement between judges does not show that categories are valid. A second reader checks that the categories communicate, and each difference is discussed.'],
+  'phen/akerlind': [AGREEMENT.OFF, 'Åkerlind (2012): the categories are tested through dialogue and challenge, not an agreement coefficient.'],
+  'abd/timmermans': [AGREEMENT.OFF, 'Timmermans and Tavory (2012): a community of inquiry challenges an explanation; consensus between readers is not the aim.'],
+};
+export function agreementRule(method) {
+  const [use, why = ''] = (method && AGREEMENT_OF[`${method.id}/${method.kind}`]) ?? [AGREEMENT.OFFERED];
+  return { use, why };
+}
 
 export function rulesOf(method) {
   if (!method) return DEFAULT;

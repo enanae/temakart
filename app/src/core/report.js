@@ -40,7 +40,10 @@ const MAINS = { fw: MAIN.MATRIX, sum: MAIN.WORDS, quant: MAIN.TABLES };
 // surprising for each theory brought (abductive analysis); relations:
 // how categories or codes relate, and the core category (theoretical or
 // axial coding); unused: theory codes no answer has, a finding in itself
-// (Fereday and Muir-Cochrane 2006; Hsieh and Shannon 2005).
+// (Fereday and Muir-Cochrane 2006; Hsieh and Shannon 2005); patterns: the
+// patterns named in Pattern detection with their size, how many were read
+// and the blind check (Nelson 2020: patterns are reported with the data
+// they were found in and the test on answers they were not built on).
 export const EXTRAS = Object.freeze({
   taReflexive: ['memos'],
   taReliability: ['counts', 'agreement'],
@@ -50,6 +53,7 @@ export const EXTRAS = Object.freeze({
   abd: ['surprises', 'memos'],
   hyb: ['relations', 'unused'],
   quant: ['agreement'],
+  gtComputational: ['patterns', 'memos'],
 });
 
 export function profileOf(project) {
@@ -63,7 +67,7 @@ export const extrasOf = (project) => EXTRAS[profileOf(project)] ?? [];
 // with quotes: the method's own result (Strauss and Corbin 1990, Charmaz
 // 2014: a theory around a core category; Timmermans and Tavory 2012: a
 // theorisation of surprising findings).
-const LEADS = { gt: ['relations'], abd: ['surprises'] };
+const LEADS = { gt: ['relations'], abd: ['surprises'], gtComputational: ['patterns'] };
 export const leadOf = (project) => LEADS[profileOf(project)] ?? [];
 export const mainOf = (project) => MAINS[profileOf(project)] ?? MAIN.GROUPS;
 

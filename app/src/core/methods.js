@@ -61,7 +61,7 @@ export const TOOLS = Object.freeze([
   // Quantitative content analysis only (onlyFor): it needs variables and a
   // codebook tested for agreement (expert panel, 8 Dec 2026).
   { id: 'machineCoding', note: 'The computer learns from the answers you coded and codes the rest only where it is sure, after it is checked like a second coder, per variable and per group.', name: 'Machine-assisted coding', built: true, methodOnly: true, onlyFor: ['quant'] },
-  { id: 'intercoder', note: 'Two coders code the same answers alone, then compare their codes (intercoder agreement).', name: 'Intercoder reliability', built: true },
+  { id: 'intercoder', note: 'A second coder codes the same answers, or a share of them, alone; then you lay the two codings side by side, settle each difference, and, where your method uses it, compute agreement.', name: 'Second coder', built: true },
   { id: 'newCodesCurve', note: 'New codes per 20 answers coded: evidence for a saturation argument, never a verdict.', name: 'Saturation curve (new codes)', built: true },
   { id: 'groupsHidden', name: 'Blind coding (groups hidden)', built: true },
   // Design round 53: Malterud's systematic text condensation, step 3: a
@@ -80,14 +80,13 @@ const WHY = {
   machineQuant: 'Machine-assisted coding needs variables and a codebook tested for agreement, which quantitative content analysis has (Nelson and colleagues 2021).',
   growReflexive: 'Braun and Clarke see themes as built by the researcher, not suggested by the computer.',
   codebookReflexive: 'Reflexive thematic analysis uses no codebook fixed in advance or used to measure agreement (Braun and Clarke 2021).',
-  intercoderReflexive: 'Braun and Clarke argue that agreement scores do not fit reflexive work, where the researcher’s own reading is the point.',
   curveReflexive: 'Braun and Clarke (2021) argue that saturation does not fit reflexive thematic analysis.',
   growGT: 'Grounded theory builds its categories through constant comparison; ready-made clusters would skip that step.',
   growPhen: 'Phenomenography looks for the researcher’s own grasp of the variation; ready-made clusters would steer it.',
   similarPhen: 'Phenomenography reads each answer on its own first; suggestions while reading would steer what you see.',
   growAbd: 'Abductive analysis looks for what surprises a theory; clusters the computer makes pull towards the typical.',
   patternsReflexive: 'Braun and Clarke (2021) see themes as built by the researcher, not found by an algorithm such as a topic model.',
-  patternsPhen: 'Categories of description come from reading the variation across whole answers (Marton 1981; Åkerlind 2005), not from clusters the computer makes.',
+  patternsPhen: 'Categories of description come from reading the variation across whole answers (Marton and Booth 1997; Åkerlind 2005), not from clusters the computer makes.',
 };
 
 // on: on at the start; off: { tool: reason }; every other tool is one
@@ -104,7 +103,7 @@ const PROFILES = {
   // Design round 52: Malterud (2012) asks for preconceptions to be written
   // down; she names no codebook, group comparison or agreement score.
   qcaMalterud: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'memos', 'categories', 'condensation', 'report', 'auditTrail', 'concordance', 'wholeMap'], off: {} },
-  taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'relate', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growReflexive, patterns: WHY.patternsReflexive, codeCards: WHY.codebookReflexive, intercoder: WHY.intercoderReflexive, newCodesCurve: WHY.curveReflexive } },
+  taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'relate', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growReflexive, patterns: WHY.patternsReflexive, codeCards: WHY.codebookReflexive, newCodesCurve: WHY.curveReflexive } },
   taCodebook: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'growTheme', 'noCodeFits', 'memos', 'categories', 'relate', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   taReliability: { on: ['readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance'], off: {} },
   // Nelson (2020): the computer finds patterns first, the researcher
@@ -118,7 +117,7 @@ const PROFILES = {
   dca: { on: ['readCode', 'codeCards', 'noCodeFits', 'negativeCases', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance', 'keywords', 'wordCounts'], off: {} },
   quant: { on: ['readCode', 'codeCards', 'concordance', 'keywords', 'wordCounts', 'compare', 'intercoder', 'hypotheses', 'report', 'auditTrail'], off: {} },
   sum: { on: ['concordance', 'codeUses', 'keywords', 'wordCounts', 'compare', 'report', 'auditTrail'], off: {} },
-  hyb: { on: ['preconceptions', 'readCode', 'codeCards', 'noCodeFits', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
+  hyb: { on: ['preconceptions', 'readCode', 'codeCards', 'intercoder', 'noCodeFits', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   fw: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'frameworkMatrix', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   own: { on: TOOLS.filter((t) => t.built && !t.methodOnly).map((t) => t.id), off: {} }, // a method-only phase (condensation) needs its method's route
   abd: { on: ['preconceptions', 'readCode', 'memos', 'categories', 'relate', 'negativeCases', 'outliers', 'compare', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growAbd } },
@@ -212,12 +211,17 @@ export const METHODS = Object.freeze([
     id: 'phen', group: 'inductive', name: 'Phenomenography',
     about: 'You look for the qualitatively different ways students see something. Variation matters more than frequency: a rare way of seeing counts as much as a common one.',
     help: HELPS.AFTER, unit: UNITS.ANSWER, called: 'categories of description', profile: 'phen',
+    // Expert review P13: the two kinds differ in how the analyst works, not
+    // by school: a pool of meanings cut from all the answers (Marton 1986;
+    // Marton and Booth 1997), or each student's answers kept whole as one
+    // account and the categories tested against them (Åkerlind 2005, 2012).
+    // Ids stay, so saved projects keep their kind.
     kinds: [
-      { id: 'marton', name: 'Marton', does: 'Categories of description and the outcome space that relates them', cite: 'Marton 1981', note: 'Categories of description and the outcome space that relates them (Marton 1981).',
+      { id: 'marton', name: 'Pool of meanings', does: 'Answers from all students pooled and sorted into categories of description, then the outcome space', cite: 'Marton 1986; Marton and Booth 1997', note: 'Answers from all students are pooled and sorted into categories of description, which the outcome space then relates (Marton 1986; Marton and Booth 1997).',
         steps: [['Your preconceptions', 'preconceptions'], ['Familiarisation', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Categories of description', 'categories'], ['Outcome space', 'outcomeSpace'], ['Test categories against the answers', 'reviewThemes'], ['Report', 'report']],
         stepsBefore16: [['Your preconceptions', 'preconceptions'], ['Familiarisation', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Categories of description', 'categories'], ['Outcome space', 'outcomeSpace'], ['Test categories against the answers', 'reviewThemes'], ['Compare groups', 'compare'], ['Report', 'report']],
         stepsBefore14: [['Your preconceptions', 'preconceptions'], ['Familiarisation', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Categories of description', 'categories'], ['Outcome space', 'outcomeSpace'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] },
-      { id: 'akerlind', name: 'Åkerlind', does: 'The same, with explicit steps to test the categories', cite: 'Åkerlind 2005', note: 'Same aim, with explicit steps for reading each student whole and for testing the categories against the answers (Åkerlind 2005).',
+      { id: 'akerlind', name: 'Whole accounts', does: 'Each student’s answers read as one account; draft categories tested against the accounts', cite: 'Åkerlind 2005, 2012', note: 'Each student’s answers are read together as one account; draft categories are tested against the accounts before the outcome space (Åkerlind 2005, 2012).',
         steps: [['Your preconceptions', 'preconceptions'], ['Each student’s answers whole', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Draft categories', 'categories'], ['Test categories against the answers', 'reviewThemes'], ['Outcome space', 'outcomeSpace'], ['Report', 'report']],
         stepsBefore16: [['Your preconceptions', 'preconceptions'], ['Each student’s answers whole', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Draft categories', 'categories'], ['Test categories against the answers', 'reviewThemes'], ['Outcome space', 'outcomeSpace'], ['Compare groups', 'compare'], ['Report', 'report']],
         stepsBefore14: [['Your preconceptions', 'preconceptions'], ['Each student’s answers whole', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Draft categories', 'categories'], ['Test categories against the answers', 'negativeCases'], ['Outcome space', 'outcomeSpace'], ['Compare groups', 'compare'], ['Report', 'report']] },
@@ -268,7 +272,10 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'themes', profile: 'hyb',
     kinds: [
       { id: 'fereday', name: 'Fereday and Muir-Cochrane', cite: 'Fereday and Muir-Cochrane 2006', note: 'A template of codes from theory, combined with data-driven codes (Fereday and Muir-Cochrane 2006).',
-        steps: [['Codebook from theory', 'codeCards'], ['Summarising the data', 'familiarisation'], ['Test the codebook, then code', 'readCode'], ['Connect codes and identify themes', 'categories'], ['Check against the data', 'reviewThemes'], ['Report', 'report']],
+        // Design round 60 (expert review H2): stage 2, testing the codes, is
+        // a second coder on a few answers (Fereday and Muir-Cochrane 2006).
+        steps: [['Codebook from theory', 'codeCards'], ['Test the codes with a second coder', 'intercoder'], ['Summarising the data', 'familiarisation'], ['Code with the codebook', 'readCode'], ['Connect codes and identify themes', 'categories'], ['Check against the data', 'reviewThemes'], ['Report', 'report']],
+        stepsBefore16: [['Codebook from theory', 'codeCards'], ['Summarising the data', 'familiarisation'], ['Test the codebook, then code', 'readCode'], ['Connect codes and identify themes', 'categories'], ['Check against the data', 'reviewThemes'], ['Report', 'report']],
         stepsBefore14: [['Codebook from theory', 'codeCards'], ['Summarising the data', 'familiarisation'], ['Test the codebook, then code', 'readCode'], ['Connect codes', 'relate'], ['Themes', 'categories'], ['Check against the data', 'negativeCases'], ['Report', 'report']] },
     ],
   },
@@ -388,7 +395,7 @@ const LOOPS = {
   'quant/emergent': defined(0, 2, 'Draft the codebook on the first sample, test reliability, and revise it until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
   'quant/krippendorff': defined(0, 1, 'Pilot-code and test reliability, revising the codebook, until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
   'hyb/fereday': defined(0, 2, 'Test the code manual on a sample before applying it to all answers.', 'The code manual works', EVIDENCE.COVERAGE, 'Fereday and Muir-Cochrane (2006)'),
-  'fw/gale': defined(1, 3, 'Refine the working framework over rounds of coding before applying it to all answers.', 'The framework is stable', EVIDENCE.CHANGES, 'Gale and colleagues (2013)'),
+  'fw/gale': defined(1, 2, 'Refine the working framework over rounds of coding before applying it to all answers.', 'The framework is stable', EVIDENCE.CHANGES, 'Gale and colleagues (2013)'),
   // Design round 58: Nelson (2020) repeats detection and refinement, with
   // changed settings or more answers, until the patterns are useful (F6).
   'gt/computational': defined(0, 1, 'Detect patterns, read them closely, and run detection again with changed settings until the patterns are useful.', 'The patterns are useful', EVIDENCE.CHANGES, 'Nelson (2020)'),

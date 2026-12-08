@@ -69,6 +69,15 @@ export function heldOutPool(pattern, insideIds, wasRead, half) {
 
 // How many answers of a check were placed right: the inside ones said to
 // fit, the outside ones said not to.
+// The blind check's result, from the decisions kept per answer id:
+// { inside: { fits, of }, outside: { fits, of } }.
+export function checkFit(pattern) {
+  const inside = new Set(pattern.answerIds);
+  const decided = Object.entries(pattern.checked ?? {});
+  const half = (want) => { const d = decided.filter(([id]) => inside.has(id) === want); return { fits: d.filter(([, fits]) => fits).length, of: d.length }; };
+  return { inside: half(true), outside: half(false) };
+}
+
 export const placedRight = (fit) => fit.inside.fits + (fit.outside.of - fit.outside.fits);
 
 // Names, renames or (with an empty name) unnames cluster k of the run.

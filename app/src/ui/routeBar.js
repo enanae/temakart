@@ -4,6 +4,7 @@
 import { $, $$, esc, keepInRow } from './dom.js';
 import { stepForTab, builtCount, nextBuilt, preconceptionsHelp } from '../core/route.js';
 import { methodById } from '../core/methods.js';
+import { rulesFor } from '../core/kindRules.js';
 import { renderTheoriesStep } from './theoriesStep.js';
 import { helpButtonHtml, helpPanelHtml, fillHelp } from './help.js';
 import { methodDraft, draftAbout } from '../core/methodDraft.js';
@@ -18,7 +19,7 @@ export function routeHtml(steps, current, head = '') {
   const total = builtCount(steps);
   const items = steps.map((step, i) => {
     const here = i === current;
-    const same = step.sameAs ? `Same screen as step ${step.sameAs.number}, ${step.sameAs.label}.` : '';
+    const same = step.sameAs ? `Same screen as step ${step.sameAs.number}, ${step.sameAs.label}${step.allAnswers ? ', now on all the answers' : ''}.` : ''; // F15
     return `<li data-arrow-item><button class="routeStep${step.home ? '' : ' later'}${step.inLoop ? ' inLoop' : ''}" data-step="${i}" data-number="${step.number ?? ''}" data-total="${total}" data-tool="${step.tool}" data-label="${esc(step.label)}" data-purpose="${esc(step.purpose ?? '')}" data-same="${esc(same)}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}>
       <span class="n"${step.home ? '' : ' aria-hidden="true"'}>${step.number ?? '–'}</span><span class="railTick" hidden><span aria-hidden="true">✓</span><span class="srOnly">been here,</span></span> <span>${esc(step.label)}${step.home ? '' : ' <span class="small">(not built yet)</span>'}</span>${step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span><span class="srOnly">, repeats in the loop</span>' : ''}</button><span class="small stepMeasure" hidden></span></li>`;
   }).join('');
@@ -153,6 +154,14 @@ export class RouteNav {
   open(i, ws) {
     const home = this.steps[i].home;
     this.current = i;
+    // Expert review F15: the step where the kind applies its framework to
+    // all the answers ends the first sample.
+    const project = ws.project;
+    if (project?.activeSample && rulesFor(project).allFrom === this.steps[i].label) {
+      project.codeRemainingAnswers();
+      ws.save?.();
+      ws.say?.(`${this.steps[i].label}: the first sample is done, and every step now counts the whole file.`);
+    }
     if (!home) { ws.showTab('later'); return; }
     if (home.page) { ws.showTab(home.page); return; }
     if (home.screen !== this.screen) { this.onOpenStep(i); return; }

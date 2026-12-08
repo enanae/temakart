@@ -667,7 +667,6 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 /* the category names stay in view while the groups scroll sideways */
 .cmp .rowName{position:sticky;left:0;z-index:1;background:var(--paper)}
 .cmp th small{display:block;color:var(--soft);font-weight:400;white-space:nowrap}
-.cmp th small.few{color:var(--alert);font-weight:600}
 .cmp td{padding:0;border-radius:8px;text-align:center;font-variant-numeric:tabular-nums;border:1px solid transparent}
 /* Round 15: a cell where nobody has the code is pale text with its open strip, no box of its own (a boxed zero read as an empty input). */
 .cmp td.z{color:var(--pencil)}
@@ -1929,7 +1928,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
   .railThing.main .railThingCount{color:inherit}
 }
 .reviewBoard{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px;margin:8px 0 16px;align-items:start}
-.reviewCard.kept .btn.on:disabled{background:color-mix(in srgb,var(--hl,var(--c)) 45%,var(--paper));border-color:var(--ink);color:var(--ink)}
+.reviewCard.decided .btn.on:disabled{background:color-mix(in srgb,var(--hl,var(--c)) 45%,var(--paper));border-color:var(--ink);color:var(--ink)}
 .reviewCol{display:grid;gap:8px;align-content:start;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--hl,var(--panel)) 14%,var(--paper))}
 .reviewCol.dropHere{outline:2px solid var(--ink);outline-offset:-2px}
 .reviewCol[data-memo] .reviewMemoBtn{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
@@ -1945,7 +1944,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .reviewCard p{margin:0}
 .reviewCard .quote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
 .reviewCard:focus-visible .quote{display:block}
-.reviewCardFoot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.reviewCardFoot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;min-height:36px} /* an answer taken out of the theme keeps the row's height (stillness) */
 .reviewTags{display:flex;flex-wrap:wrap;gap:4px}
 .tagX{border:0;background:none;padding:0 0 0 4px;font:inherit;font-weight:400;color:var(--soft);cursor:pointer;min-width:20px;min-height:24px}
 .tagX:hover{color:var(--ink)}
@@ -2094,3 +2093,6 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .appliesField legend, .accountQuestions legend { padding: 0; margin-bottom: 0.25rem; }
 .appliesField legend { font: 600 var(--t-sub)/1.3 "Figtree", system-ui, sans-serif; }
 .tickRow { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+/* Compare groups: how much of each group is read, on a ruler (guidelines round, 8 Dec). */
+th small.readOf{display:grid;gap:3px;justify-items:start}
+th small.readOf .ruler{width:100%;max-width:90px}

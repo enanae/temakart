@@ -7,6 +7,7 @@
 // of 52, and the dot rows under the table). Choosing a cell shows the
 // answers beside the grid, next to what the person expected to find.
 import { hlName } from '../highlight.js';
+import { rulerHtml } from '../ruler.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { groupStudents, countByGroup, SMALL_GROUP, smallGroupsWarning } from '../../core/groups.js';
@@ -74,8 +75,10 @@ function grid(ws, groups, seen) {
   const markEach = !allFew(groups, seen);
   const head = `<tr><th scope="col" class="rowName"><span class="srOnly">${rowWord(ws) === 'code' ? 'Code' : 'Category'}</span></th>${groups.map((g) => {
     const read = readIn(g, seen);
+    // Guidelines round (8 Dec, rule 0 and Cleveland and McGill): how much
+    // of the group is read is a position on a ruler, not a red number.
     const few = markEach && read < SMALL_GROUP;
-    return `<th scope="col">${g.values.map(esc).join('<br>')}<small>${plural(g.students.length, 'student')}</small><small class="${few ? 'few' : ''}">${read} read</small></th>`;
+    return `<th scope="col">${g.values.map(esc).join('<br>')}<small>${plural(g.students.length, 'student')}</small><small class="readOf${few ? ' fewRead' : ''}">${read} read${rulerHtml(read, g.students.length || 1)}</small></th>`;
   }).join('')}</tr>`;
   const unit = studentWidth(Math.max(...groups.map((g) => g.students.length)));
   const rows = rowsOf(ws).map((category) => {
@@ -102,7 +105,7 @@ function sizesNote(ws, groups, seen) {
   if (sizes.length > 1) parts.push(`${plural(groups.length, 'group')}, from ${Math.min(...sizes)} to ${Math.max(...sizes)} students.`);
   parts.push('Each count is out of the students you have read in that group.');
   const small = smallGroupsWarning(groups, seen);
-  if (small) warn.push(`<span class="few">${small}</span>`);
+  if (small) warn.push(small);
   if (reads.some((n) => n === 0)) parts.push('“Not read yet” means you have read nobody in that group.');
   parts.push(`Pale cells: nobody you have read in that group ${rowWord(ws) === 'code' ? 'has that code' : 'is in that category'}.`);
   // Design round 23: the key and any warning stay; the rest is under Help.
