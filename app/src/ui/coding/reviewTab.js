@@ -15,6 +15,8 @@ import { hlName, hlStyle } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
+
+const num = (n) => n.toLocaleString('en-GB');
 import { markedHtml } from './parts.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { groupWords } from '../../core/methods.js';
@@ -50,7 +52,11 @@ export function reviewThings(ws) {
     const total = answersOf(ws, category).length;
     const checked = Math.min(total, project.checkedIn(category.id).size);
     const whole = wholeReading(project.method);
-    return { id: category.id, category, checked, total, left: total - checked, nameHtml: hlName(category), count: whole ? `${total}` : `${checked} of ${total}`, share: whole ? null : [checked, total], colour: category.colour, current: false };
+    // Round 16 cause A: the unit of the columns beside it (students when the
+    // kind reads whole students, else answers checked).
+    // The bare number keeps a theme's name on one line; the column says "of 200 students".
+    const count = whole ? num(ws.categoryStudents(category).size) : `${checked} of ${total}`;
+    return { id: category.id, category, checked, total, left: total - checked, nameHtml: hlName(category), count, spoken: whole ? 'students' : 'answers checked', share: whole ? null : [checked, total], colour: category.colour, current: false };
   }).sort((a, b) => (a.left === 0) - (b.left === 0) || a.checked / (a.total || 1) - b.checked / (b.total || 1));
 }
 

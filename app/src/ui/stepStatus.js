@@ -6,7 +6,7 @@ import { codebookCounts } from '../core/overview.js';
 import { groupWords } from '../core/methods.js';
 import { readLine } from '../core/groupRuns.js';
 import { patternsOfRun } from '../core/patterns.js';
-import { sampleOf } from './stepProgress.js';
+import { sampleOf, familiarisationProgress } from './stepProgress.js';
 
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
 const num = (n) => n.toLocaleString('en-GB');
@@ -19,8 +19,9 @@ export function stepStatus(ws, step) {
   if (step.tool === 'deidentify') return ws.wordsLeft ? `${plural(ws.wordsLeft, 'word')} to check` : 'all words checked';
   const inSample = sampleOf(ws);
   if (step.tool === 'familiarisation') {
-    if (inSample) return `${num(inSample.filter((a) => ws.project.readAnswers.has(a.id)).length)} of ${num(inSample.length)} answers read in the first sample`;
-    return `${num(ws.project.readAnswers.size)} of ${num(total)} answers read`;
+    // Round 16 cause A: the reader's own count, in the unit it reads in.
+    const p = familiarisationProgress(ws);
+    return `${num(p.done)} of ${plural(p.of, p.unit)} read${inSample ? ' in the first sample' : ''}`;
   }
   if (step.tool === 'readCode' && ws.project.codingPattern !== null) {
     // Design round 31: reading a pattern has no total to finish; guided
