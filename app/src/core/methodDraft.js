@@ -22,6 +22,9 @@ export const COREQ = Object.freeze({
 
 const date = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const count = (n, one, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
+// The tools of steps where answers are read and coded (design round 51).
+const READ = ['readCode', 'preliminaryCoding', 'similar', 'noCodeFits', 'codeUses'];
+const GROUPING = ['categories', 'defineCategories', 'reviewThemes', 'outcomeSpace'];
 const ONE = { themes: 'theme', categories: 'category', 'categories of description': 'category of description', 'code groups': 'code group', codes: 'code' };
 
 // facts: what the screen knows beyond the project: { answers, students,
@@ -43,7 +46,9 @@ const DRAFT_KIND = {
 
 export function methodDraft(project, facts) {
   const out = [];
-  const say = (text, coreq = []) => out.push({ text, coreq });
+  // steps: the tools of the route steps the sentence is about, for the
+  // step's Help (design round 51); none for a sentence about the whole.
+  const say = (text, coreq = [], steps = []) => out.push({ text, coreq, steps });
   const method = project.method && methodById(project.method.id);
   const kind = method && kindOf(method, project.method.kind);
   const called = project.method?.called ?? 'themes';
@@ -64,57 +69,57 @@ export function methodDraft(project, facts) {
   if (project.theories?.size) {
     const names = project.theories.theories.map((t) => t.name);
     const surprising = project.theories.surprisingAnswers;
-    say(`Before reading, I named the theories I brought to the material and what each would lead me to expect: ${names.join('; ')}. While reading, I marked ${count(surprising, 'answer')} as surprising for one or more of them; these surprises were the starting point for new theorising.`, [9]);
+    say(`Before reading, I named the theories I brought to the material and what each would lead me to expect: ${names.join('; ')}. While reading, I marked ${count(surprising, 'answer')} as surprising for one or more of them; these surprises were the starting point for new theorising.`, [9], ['preconceptions', ...READ]);
   }
-  if (project.expectation?.text) say(`Before reading the answers, I wrote down my preconceptions about what I expected to find (${date(project.expectation.at)}), to make my own assumptions visible.`, [9]);
+  if (project.expectation?.text) say(`Before reading the answers, I wrote down my preconceptions about what I expected to find (${date(project.expectation.at)}), to make my own assumptions visible.`, [9], ['preconceptions']);
 
   say(`The material was ${count(facts.answers, 'free-text answer')} from ${count(facts.students, 'student')}.`);
   // Design round 42: the first sample, with its size, how it was drawn and its source.
   const first = project.firstSample;
-  if (first) say(`The codes were first developed on a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}), following ${first.source}${first.done ? '; the remaining answers were then coded with them' : '; the remaining answers are not coded yet'}.`, [25]);
+  if (first) say(`The codes were first developed on a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}), following ${first.source}${first.done ? '; the remaining answers were then coded with them' : '; the remaining answers are not coded yet'}.`, [25], READ);
   const codes = project.codes.names().length;
   if (codes) {
     const coded = project.codes.byAnswer.size;
     const parts = project.codes.segments.length;
     const where = parts ? `Codes were applied to whole answers and to parts of answers (${count(parts, 'coded segment')}, each a stretch of words chosen by me)` : 'Codes were applied to whole answers';
     const of = facts.answers && coded < facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} (${Math.max(1, Math.round((100 * coded) / facts.answers))}%)` : '';
-    say(`${where}: ${count(coded, 'answer')}${of} got at least one of ${count(codes, 'code')}, and an answer could have more than one.`, [25]);
+    say(`${where}: ${count(coded, 'answer')}${of} got at least one of ${count(codes, 'code')}, and an answer could have more than one.`, [25], READ);
   }
   const { focused } = project;
   if (focused?.chosen.length) {
     const grouped = Object.keys(focused.groupedUnder).length;
-    say(`In focused coding, I chose ${count(focused.chosen.length, 'initial code')} as focused codes, the most significant or frequent ones${grouped ? `, grouped ${count(grouped, 'other initial code')} under them` : ''}, and coded the remaining answers again with only those${focused.noneFits.size ? `; for ${count(focused.noneFits.size, 'answer')} none of them fit` : ''} (Charmaz 2014).`, [25]);
+    say(`In focused coding, I chose ${count(focused.chosen.length, 'initial code')} as focused codes, the most significant or frequent ones${grouped ? `, grouped ${count(grouped, 'other initial code')} under them` : ''}, and coded the remaining answers again with only those${focused.noneFits.size ? `; for ${count(focused.noneFits.size, 'answer')} none of them fit` : ''} (Charmaz 2014).`, [25], ['focusedCoding']);
   }
   const categories = project.categories.categories.length;
   const withProperties = project.categories.categories.filter((c) => project.categories.propertiesOf(c).length).length;
-  if (categories && withProperties) say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}; ${withProperties === categories ? 'each' : `${withProperties} of them`} got a definition and properties, each property with the range along which it varies (Strauss and Corbin 1990; Charmaz 2014).`, [25]);
-  else if (categories) say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}, each with a written description of what sets it apart.`, [25]);
+  if (categories && withProperties) say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}; ${withProperties === categories ? 'each' : `${withProperties} of them`} got a definition and properties, each property with the range along which it varies (Strauss and Corbin 1990; Charmaz 2014).`, [25], GROUPING);
+  else if (categories) say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}, each with a written description of what sets it apart.`, [25], GROUPING);
 
   const broughtIn = project.history.entries.some((e) => /^(Imported|Brought in) a codebook/.test(e.text));
-  if (broughtIn) say(`Coding started from a codebook imported from a file, and codes found in the data were added to it.`, [26]);
-  else if (codes) say(`The codes were derived from the data while reading, not fixed in advance.`, [26]);
+  if (broughtIn) say(`Coding started from a codebook imported from a file, and codes found in the data were added to it.`, [26], ['codeCards']);
+  else if (codes) say(`The codes were derived from the data while reading, not fixed in advance.`, [26], READ);
   if (project.rounds.length) say(`The analysis went through ${count(project.rounds.length + 1, 'round')}; the codebook and ${called} were saved at the end of each (${project.rounds.map((r) => date(r.at)).join(', ')}).`, [25]);
 
-  if (project.help === HELP.WHILE && facts.modelId) say('The computer showed answers similar in meaning beside each answer while I read and coded.', [27]);
-  else if (project.help === HELP.AFTER) say(`I coded on my own first; the computer showed similar answers only ${project.similarOpen ? 'after I had coded, when I chose to open them' : 'if I chose to open them, which I did not'}.`, [27]);
-  if (facts.modelId) say(`Similarity was measured with the embedding model ${facts.modelId}, run inside the web browser; no answer text was sent to any other computer.`, [27]);
-  if (corpusLine(project)) say(corpusLine(project), [27]);
-  if (facts.toolOn('wholeMap')) say('A whole-dataset map laid out with UMAP was available beside the list of answers.', [27]);
-  computerHelpLines(project, facts).forEach((text) => say(text, [27]));
+  if (project.help === HELP.WHILE && facts.modelId) say('The computer showed answers similar in meaning beside each answer while I read and coded.', [27], READ);
+  else if (project.help === HELP.AFTER) say(`I coded on my own first; the computer showed similar answers only ${project.similarOpen ? 'after I had coded, when I chose to open them' : 'if I chose to open them, which I did not'}.`, [27], READ);
+  if (facts.modelId) say(`Similarity was measured with the embedding model ${facts.modelId}, run inside the web browser; no answer text was sent to any other computer.`, [27], [...READ, 'growTheme', 'negativeCases', 'outliers', 'patterns']);
+  if (corpusLine(project)) say(corpusLine(project), [27], ['wordCounts', 'concordance', 'keywords', 'compare', 'codeUses']);
+  if (facts.toolOn('wholeMap')) say('A whole-dataset map laid out with UMAP was available beside the list of answers.', [27], READ);
+  computerHelpLines(project, facts, true).forEach(({ text, steps }) => say(text, [27], steps));
 
   const partner = project.coders.partner;
   const sample = project.coders.sample;
   const sampleWords = sample ? `a random sample of ${sample.ids.length} answers (the first in the app's fixed random order, made from each answer's id, so the same for every coder)` : 'the answers';
   const scores = scoresLine(project);
-  if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings; each difference was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24]);
-  else if (partner) say(`Two coders coded ${sampleWords} independently; each disagreement was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24]);
-  else if (codes) say('One coder did all the coding.', [24]);
-  if (facts.groupNames.length && facts.toolOn('groupsHidden')) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} hidden while coding (blind coding) and shown only when comparing groups.`);
-  else if (facts.groupNames.length) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} shown while coding (blind coding was off).`);
+  if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings; each difference was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
+  else if (partner) say(`Two coders coded ${sampleWords} independently; each disagreement was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
+  else if (codes) say('One coder did all the coding.', [24], ['intercoder']);
+  if (facts.groupNames.length && facts.toolOn('groupsHidden')) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} hidden while coding (blind coding) and shown only when comparing groups.`, [], [...READ, 'compare']);
+  else if (facts.groupNames.length) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} shown while coding (blind coding was off).`, [], [...READ, 'compare']);
 
   const replaced = Object.keys(project.deid.replaced).length;
-  if (replaced) say(`Before reporting, ${count(replaced, 'word or phrase', 'words or phrases')} that could identify a student ${replaced === 1 ? 'was' : 'were'} replaced with placeholders such as [person 1]. The data are pseudonymised, not anonymised: the original file still exists.`);
-  if (project.quotes.size) say(`${count(project.quotes.size, 'quote')} ${project.quotes.size === 1 ? 'was' : 'were'} chosen for the report, each marked with the student's id in the file.`, [29]);
+  if (replaced) say(`Before reporting, ${count(replaced, 'word or phrase', 'words or phrases')} that could identify a student ${replaced === 1 ? 'was' : 'were'} replaced with placeholders such as [person 1]. The data are pseudonymised, not anonymised: the original file still exists.`, [], ['deidentify']);
+  if (project.quotes.size) say(`${count(project.quotes.size, 'quote')} ${project.quotes.size === 1 ? 'was' : 'were'} chosen for the report, each marked with the student's id in the file.`, [29], ['report']);
 
   const trail = project.history.entries;
   if (trail.length) {
@@ -149,8 +154,11 @@ function sourceOf(kind) {
 // each clustering and topic model run. All of it comes from the audit trail
 // and the reading record; none of it is answer text.
 const RUNS_SHOWN = 3;
-export function computerHelpLines(project, facts) {
+export function computerHelpLines(project, facts, tagged = false) {
   const lines = [];
+  const push = lines.push.bind(lines);
+  let about = READ;
+  const line = (text) => push({ text, steps: about });
   const entries = project.history.entries.map((e) => e.text);
   const read = project.readAnswers?.size ?? 0;
   if (read) {
@@ -158,10 +166,10 @@ export function computerHelpLines(project, facts) {
     const parts = [];
     if (ways[WAYS.VARIATION]) parts.push(`${count(ways[WAYS.VARIATION], 'answer')} by “Next most different” (maximum variation, Patton 2015)`);
     if (ways[WAYS.MIXED]) parts.push(`${count(ways[WAYS.MIXED], 'answer')} by “Next answer” (a random order)`);
-    if (parts.length) lines.push(`Of the ${count(read, 'answer')} I read, I first reached ${parts.join(' and ')}.`);
+    if (parts.length) line(`Of the ${count(read, 'answer')} I read, I first reached ${parts.join(' and ')}.`);
   }
   const fromSimilar = entries.filter((t) => /^Applied “.+” to (a similar answer|an answer found close to the code)/.test(t)).length;
-  if (fromSimilar) lines.push(`I applied a code to ${count(fromSimilar, 'answer')} from the similar answers or the answers close to a code.`);
+  if (fromSimilar) line(`I applied a code to ${count(fromSimilar, 'answer')} from the similar answers or the answers close to a code.`);
   let accepted = 0;
   let rejected = 0;
   for (const t of entries) {
@@ -169,11 +177,13 @@ export function computerHelpLines(project, facts) {
     if (m) { accepted += Number(m[1]); rejected += Number(m[2]); }
   }
   const started = entries.filter((t) => /^Started the code “.+” from a computer suggestion/.test(t)).length;
-  if (started || accepted || rejected) lines.push(`${started ? `${count(started, 'code')} started from a computer suggestion (a cluster or topic), which I named myself. ` : ''}${accepted || rejected ? `Of the answers the computer suggested for a code, I applied it to ${count(accepted, 'answer')} and turned down ${count(rejected, 'answer')}.` : ''}`.trim());
+  about = ['growTheme', 'negativeCases', 'patterns'];
+  if (started || accepted || rejected) line(`${started ? `${count(started, 'code')} started from a computer suggestion (a cluster or topic), which I named myself. ` : ''}${accepted || rejected ? `Of the answers the computer suggested for a code, I applied it to ${count(accepted, 'answer')} and turned down ${count(rejected, 'answer')}.` : ''}`.trim());
   const runs = entries.filter((t) => /^(Clustering|Topic model): /.test(t));
   if (runs.length) {
     const shown = runs.slice(-RUNS_SHOWN).map((t) => t.replace(/\.$/, ''));
-    lines.push(`${runs.length === 1 ? 'One clustering or topic model run' : `${count(runs.length, 'clustering or topic model run')}`} ${runs.length === 1 ? 'was' : 'were'} made${runs.length > RUNS_SHOWN ? `; the last ${RUNS_SHOWN}` : ''}: ${shown.join('; ')}.`);
+    about = ['patterns'];
+    line(`${runs.length === 1 ? 'One clustering or topic model run' : `${count(runs.length, 'clustering or topic model run')}`} ${runs.length === 1 ? 'was' : 'were'} made${runs.length > RUNS_SHOWN ? `; the last ${RUNS_SHOWN}` : ''}: ${shown.join('; ')}.`);
   }
   // Design round 31: patterns named in Pattern detection and read in
   // Pattern refinement (Nelson 2020).
@@ -183,7 +193,8 @@ export function computerHelpLines(project, facts) {
     const readIn = (p) => p.answerIds.filter((id) => project.readAnswers?.has(id)).length;
     const named = patterns.map((p) => `“${p.name}” (${readIn(p).toLocaleString('en-GB')} of ${count(p.answerIds.length, 'answer')} read)`).join(', ');
     const anyRead = patterns.some((p) => readIn(p) > 0);
-    lines.push(`I named ${patterns.length === 1 ? 'one cluster or topic' : `${count(patterns.length, 'cluster or topic', 'clusters or topics')}`} as ${patterns.length === 1 ? 'a pattern' : 'patterns'}: ${named}.${anyRead ? ' Each was read most typical answer first, as a pattern to read, not as a finding (Nelson 2020). The clusters chose what was read first; the categories come from the codes I applied.' : ''}`);
+    about = ['patterns', 'readCode'];
+    line(`I named ${patterns.length === 1 ? 'one cluster or topic' : `${count(patterns.length, 'cluster or topic', 'clusters or topics')}`} as ${patterns.length === 1 ? 'a pattern' : 'patterns'}: ${named}.${anyRead ? ' Each was read most typical answer first, as a pattern to read, not as a finding (Nelson 2020). The clusters chose what was read first; the categories come from the codes I applied.' : ''}`);
     // Design round 42: names checked blind in Pattern confirmation.
     const checked = patterns.filter((p) => Object.keys(p.checked ?? {}).length);
     if (checked.length) {
@@ -192,13 +203,21 @@ export function computerHelpLines(project, facts) {
         const part = (want) => { const d = Object.entries(p.checked).filter(([id]) => inside.has(id) === want); return `${d.filter(([, fits]) => fits).length} of ${d.length}`; };
         return `“${p.name}” fit ${part(true)} answers in the cluster and ${part(false)} outside`;
       };
-      lines.push(`In Pattern confirmation I checked ${checked.length === 1 ? 'the name' : 'each name'} on a random sample of answers to the same question, half from the cluster and half from outside it, without seeing which was which until I had decided (Nelson 2020): ${checked.map(result).join('; ')}.`);
+      about = ['negativeCases'];
+      line(`In Pattern confirmation I checked ${checked.length === 1 ? 'the name' : 'each name'} on a random sample of answers to the same question, half from the cluster and half from outside it, without seeing which was which until I had decided (Nelson 2020): ${checked.map(result).join('; ')}.`);
     }
   }
   if (facts.modelId && (fromSimilar || accepted || runs.length || project.help === HELP.WHILE)) {
-    lines.push('The embedding model can miss irony, some negations and very short answers, and suggestions seen while coding can anchor the coder (Parasuraman and Manzey 2010).');
+    about = [...READ, 'growTheme', 'negativeCases', 'outliers'];
+    line('The embedding model can miss irony, some negations and very short answers, and suggestions seen while coding can anchor the coder (Parasuraman and Manzey 2010).');
   }
-  return lines;
+  return tagged ? lines : lines.map((l) => l.text);
+}
+
+// Design round 51: the draft's sentences about one route step's tool, for
+// that step's Help ("In your methods section draft").
+export function draftAbout(sentences, tool) {
+  return sentences.filter((s) => s.steps?.includes(tool)).map((s) => s.text);
 }
 
 // The COREQ items the draft covers, in number order.

@@ -143,7 +143,7 @@ export class Workspace {
     else if (this.tab === 'deidentify') renderDeidentifyStep(body, this);
     else if (this.tab === 'report') renderReportStep(body, this);
     else TABS.find(([id]) => id === this.tab)[2](body, this);
-    tidyToolHeading(body, this.routeNav.step);
+    tidyToolHeading(body, this.routeNav.step, this);
     if (focusKey) this.refocus(focusKey);
   }
 

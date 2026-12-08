@@ -207,7 +207,7 @@ export function groupsPartHtml(options) {
   // Ane, 7 Dec: the main job comes first. Once there are clusters, reading
   // and naming them is the work; the settings and the rerun fold away above.
   const kindsHtml = `<fieldset class="ctKinds"><legend>Patterns from</legend><div class="segmented">${kinds.map(([id, label]) => `<label><input type="radio" name="ctKind" value="${id}" data-focus="ctKind-${id}"${id === kind ? ' checked' : ''}> ${esc(label)}</label>`).join('')}</div></fieldset>
-    <p data-help="Clusters and topic models">${esc(HELP.cluster)}</p>
+    <p data-help="Clusters and topic models" data-computer="patterns">${esc(HELP.cluster)}</p>
     <p data-help="Clusters and topic models">${esc(HELP.topic)}</p>
     <p data-help="Clusters and topic models">${esc(HELP.read)}</p>
     <p data-help="Clusters and topic models">${esc(HELP.map)}</p>

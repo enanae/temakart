@@ -54,7 +54,30 @@ export const MISLEADS = Object.freeze({
   outliers: 'Finds only what the embedding model can see.',
   wordCounts: 'Dialect spellings count as different words.',
   keywords: 'Depends on spelling and the stop-word list.',
+  // Design round 51 (Help panels): the rules that find words to check.
+  deidentify: 'Misses details that identify without a name.',
 });
+
+// Design round 51 (8 Dec 2026, Help panels by job): a screen marks the
+// computer output it shows with data-computer (a tool id); its Help says,
+// under "Computer help here", what the computer did there and where it can
+// mislead, for those outputs only, instead of a general text about all of
+// them. Name and one line of what it did, in plain words.
+export const COMPUTER_DID = Object.freeze({
+  similar: ['Similar answers', 'Found on this computer by the embedding model: answers whose embeddings point the same way as this one.'],
+  wholeMap: ['Map of all answers', 'Every answer placed by the embedding model, so that similar answers lie near each other.'],
+  growTheme: ['Suggestions', 'Answers close to the ones with a code, but without it yet.'],
+  negativeCases: ['Negative cases', 'Coded answers least like the rest of their code, by their embeddings.'],
+  outliers: ['Outliers', 'Answers with no close neighbour among other students’ answers. Very short answers and answers that repeat someone else’s sentence are left out.'],
+  patterns: ['Clusters and topic models', 'Clusters of answers from their embeddings, or topics from the words they share.'],
+  wordCounts: ['Word frequencies', 'Words counted as written, on this computer.'],
+  keywords: ['Keywords (keyness)', 'Words much more common in one group than in the others (log-likelihood).'],
+  deidentify: ['Words to check', 'Found by simple rules: lists of first names, places, universities and colleges, course codes, and capital letters in the middle of a sentence.'],
+});
+
+// The one line shown on the screen itself, where a computer suggestion
+// meets a decision (all three fresh-eyes readers asked for it there).
+export const misleadLine = (id) => (MISLEADS[id] ? `Can mislead: ${MISLEADS[id].charAt(0).toLowerCase()}${MISLEADS[id].slice(1)}` : '');
 
 // The tools in MISLEADS that are on in this project, in the order above.
 export function misleadsOf(isOn) {

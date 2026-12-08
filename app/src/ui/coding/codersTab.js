@@ -236,8 +236,7 @@ function comparePart(ws) {
 export function renderCodersTab(body, ws) {
   const step = ws.routeNav.step?.tool === 'intercoder' ? ws.routeNav.step.label : 'Intercoder reliability';
   body.innerHTML = `${reportHtml(ws)}<div class="cmpTop"><div><h2 class="toolHead">${esc(step)}</h2>
-    <span class="small">This app sends nothing; you share the files yourselves.</span>
-    <span data-help="">Two coders code the same answers alone, then compare. The files go between you the way you already share documents.</span></div></div>
+    <span class="small">This app sends nothing; you share the files yourselves.</span></div></div>
     <ol class="coderParts">${sharePart(ws)}${savePart(ws)}${comparePart(ws)}</ol>`;
   wireCompare(body, ws);
   $('#codersClose', body)?.addEventListener('click', () => ws.closeCodersReport());

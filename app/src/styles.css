@@ -1903,3 +1903,9 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 @media (min-width:1024px){
   .work:not(.atHome) .railThing.main[aria-current="true"]{box-shadow:inset 4px 0 0 var(--lblue)}
 }
+/* Design round 51: one "Can mislead" line where a computer suggestion meets
+   a decision; the same words open Help's "Computer help here". */
+.misleadLine{color:var(--soft);margin:4px 0 10px}
+.helpComputer{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.helpMislead{display:block;color:var(--soft)}
+.helpDraft{font-style:italic;margin:4px 0 8px}

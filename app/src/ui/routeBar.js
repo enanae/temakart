@@ -3,8 +3,11 @@
 // sits at the bottom of the screen, within reach of a thumb.
 import { $, $$, esc, keepInRow } from './dom.js';
 import { stepForTab, builtCount, nextBuilt, preconceptionsHelp } from '../core/route.js';
+import { methodById } from '../core/methods.js';
 import { renderTheoriesStep } from './theoriesStep.js';
 import { helpButtonHtml, helpPanelHtml, fillHelp } from './help.js';
+import { methodDraft, draftAbout } from '../core/methodDraft.js';
+import { draftFacts } from './reportStep.js';
 
 // A step not built yet keeps its place in the method's order, without a
 // number, and says so (round 4, R17). The button's name is its visible
@@ -169,13 +172,13 @@ export class RouteNav {
 // (class toolHead) that says the same goes; one that names the tool in
 // the field's term ("Concordance" under "Words in context") stays as a
 // line under it, not as a second heading.
-export function tidyToolHeading(body, step) {
+export function tidyToolHeading(body, step, ws = null) {
   if (!step) return;
   const head = body.querySelector('.toolHead');
   // Design round 23: what the step is for, and the screen's explanations,
   // are read under Help.
   const scope = body.closest('.work') ?? document;
-  fillHelp(scope?.querySelector('#stepHelp'), scope?.querySelector('#stepHelpBtn'), body, step.purpose);
+  fillHelp(scope?.querySelector('#stepHelp'), scope?.querySelector('#stepHelpBtn'), body, step.purpose, ws && stepHelpOf(ws, step));
   if (head && head.textContent.trim().toLowerCase() === step.label.trim().toLowerCase()) head.remove();
   else if (head) {
     const line = document.createElement('p');
@@ -185,6 +188,18 @@ export function tidyToolHeading(body, step) {
   }
   liftHeadings(body);
 }
+
+// Design round 51: the step's Help names the method ("This step in grounded
+// theory") and ends with the methods section draft's sentences about it.
+function stepHelpOf(ws, step) {
+  const method = ws.project.method && methodById(ws.project.method.id);
+  if (!method) return null;
+  return {
+    method: method.id === 'own' ? 'your own route' : METHOD_IN[method.id] ?? method.name.charAt(0).toLowerCase() + method.name.slice(1),
+    draft: () => draftAbout(methodDraft(ws.project, draftFacts(ws, { light: true })), step.tool),
+  };
+}
+const METHOD_IN = { fw: 'the framework method', hyb: 'hybrid inductive and deductive analysis' };
 
 // Under the step's h1, a tool whose sections start at h3 would skip a
 // level, and a screen reader user jumping by heading thinks one is missing

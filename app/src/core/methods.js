@@ -54,7 +54,7 @@ export const TOOLS = Object.freeze([
   { id: 'intercoder', note: 'Two coders code the same answers alone, then compare their codes (intercoder agreement).', name: 'Intercoder reliability', built: true },
   { id: 'newCodesCurve', note: 'New codes per 20 answers coded: evidence for a saturation argument, never a verdict.', name: 'Saturation curve (new codes)', built: true },
   { id: 'groupsHidden', name: 'Blind coding (groups hidden)', built: true },
-  { id: 'report', note: 'Your codes and categories with counts and quotes. The methods section draft and the exports are under Draft and exports, from any step.', name: 'Report', built: true },
+  { id: 'report', note: 'Your codes and categories with counts and quotes.', name: 'Report', built: true },
   { id: 'auditTrail', name: 'Audit trail', built: true },
 ]);
 
