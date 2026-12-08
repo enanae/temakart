@@ -7,7 +7,7 @@
 // 2026: a counter there read as a signal to stop).
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
-import { newCodesCurve, categoryRows, CHANGE, STEP_SIZES, DEFAULT_STEP } from '../../core/saturation.js';
+import { newCodesCurve, categoryRows, CHANGE, STEP_SIZES, DEFAULT_STEP, STEADY, notReadyToJudge } from '../../core/saturation.js';
 import { WAYS, WAY_NAMES } from '../../core/readingWays.js';
 import { groupWords, propertiesLabel } from '../../core/methods.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
@@ -129,14 +129,22 @@ const day = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', m
 
 // Grounded theory (design round 5, A): memos and the person's own
 // judgement per category, beside the evidence.
-function judgeCells(ws, row) {
+// What stands in for "Mark saturated" while the evidence cannot support it.
+function notYetLine(ws, row, answers) {
+  const not = notReadyToJudge(row, answers, { needsProperty: Boolean(propertiesLabel(ws.project.method)) });
+  if (!not) return '';
+  if (not.why === 'noProperty') return '<span class="small satNotYet">No properties yet</span>';
+  return `<span class="small satNotYet">${not.since ? `Changed ${plural(not.since, 'answer')} ago` : 'Changed at the last answer'}</span>`;
+}
+
+function judgeCells(ws, row, answers) {
   if (!row.id) return '<td>–</td><td>–</td>';
   const memos = ws.project.memos.about('category', row.id);
   const memoCell = memos.length ? `${memos.length} (last ${day(memos[0].at)})` : '0';
   const judged = ws.project.saturated[row.id];
   const judge = judged
     ? `<b>Saturated</b> <span class="small">(${day(judged.at)})</span> <button class="btn small" data-unjudge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Not yet</button>`
-    : `<button class="btn small" data-sample="${esc(row.id)}" data-focus="sample-${esc(row.id)}" aria-expanded="${ws.samplingCategory === row.id}" aria-controls="sampleForm">Theoretical sampling</button> <button class="btn small decide" data-judge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Mark saturated</button>`;
+    : `<button class="btn small" data-sample="${esc(row.id)}" data-focus="sample-${esc(row.id)}" aria-expanded="${ws.samplingCategory === row.id}" aria-controls="sampleForm">Theoretical sampling</button> ${notYetLine(ws, row, answers) || `<button class="btn small decide" data-judge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Mark saturated</button>`}`;
   return `<td>${memoCell}</td><td>${judge}</td>`;
 }
 
@@ -148,7 +156,7 @@ function rowHtml(ws, row, answers, on, judging, properties) {
   const swatch = row.colour ? `<span class="swatch" style="background:var(${row.colour})" aria-hidden="true"></span>` : '';
   const depth = row.id ? ws.project.categories.depthOf(ws.project.categories.byId(row.id)) : 0;
   return `<tr><th scope="row"><button class="satRow" data-row="${esc(rowKey(row))}" data-focus="row-${esc(rowKey(row))}" aria-expanded="${on}" aria-controls="satChanges">${swatch}${'– '.repeat(depth)}${esc(row.name)}</button></th>
-    <td>${row.codes}</td><td>${place(row.lastNew, answers)}</td>${properties ? `<td>${row.id && !row.properties ? 'none yet' : place(row.lastProperty, answers)}</td>` : ''}<td>${place(row.lastCard, answers)}</td><td>${row.changes.length ? answers - last : '–'}</td>${judging ? judgeCells(ws, row) : ''}</tr>`;
+    <td>${row.codes}</td><td>${place(row.lastNew, answers)}</td>${properties ? `<td>${row.id && !row.properties ? 'none yet' : place(row.lastProperty, answers)}</td>` : ''}<td>${place(row.lastCard, answers)}</td><td>${row.changes.length ? answers - last : '–'}</td>${judging ? judgeCells(ws, row, answers) : ''}</tr>`;
 }
 
 // The memo that says why, under the table.
@@ -233,7 +241,7 @@ function rowsSection(ws, answers) {
   const judged = rows.filter((r) => r.id && ws.project.saturated[r.id]).length;
   const heading = gt
     ? `<h2 id="satRowsTitle">Theoretical sampling and saturation: your ${esc(called)}</h2>
-      <p data-help="Theoretical saturation">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows when each last changed and how many memos you wrote on it, and marking one saturated asks you to write why. For a category not yet saturated, Theoretical sampling chooses which answers to read next for it.</p>
+      <p data-help="Theoretical saturation">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows when each last changed and how many memos you wrote on it, and marking one saturated asks you to write why. Mark saturated is offered once ${STEADY} answers have been coded since the category last changed${properties ? ', and once it has a property' : ''}. For a category not yet saturated, Theoretical sampling chooses which answers to read next for it.</p>
       <p class="small">${judged} of ${plural(rows.filter((r) => r.id).length, groupWords(ws.project.method).one, groupWords(ws.project.method).many)} judged saturated.</p>`
     : `<h3 id="satRowsTitle">${esc(title)}: when each last changed</h3>
       <p class="small">For theoretical saturation: whether your ${esc(called)} still gain codes or change meaning.</p>`;

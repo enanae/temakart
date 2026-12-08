@@ -66,3 +66,14 @@ test('exports and the de-identification check read the properties', () => {
   const texts = projectTexts(project, []);
   assert.ok(texts.some((t) => t.text === 'only Kari' && t.where === 'range of a property'));
 });
+
+test('Mark saturated waits until the evidence could support it', async () => {
+  const { notReadyToJudge, STEADY } = await import('../src/core/saturation.js');
+  const row = (place, properties = 1) => ({ properties, changes: [{ place }], lastNew: { place }, lastCard: null, lastProperty: null });
+  assert.deepEqual(notReadyToJudge(row(24), 24), { why: 'changing', since: 0 });
+  assert.deepEqual(notReadyToJudge(row(10), 10 + STEADY - 1), { why: 'changing', since: STEADY - 1 });
+  assert.equal(notReadyToJudge(row(10), 10 + STEADY), null);
+  assert.deepEqual(notReadyToJudge(row(10, 0), 200, { needsProperty: true }), { why: 'noProperty' });
+  assert.equal(notReadyToJudge(row(10, 0), 200), null, 'no property needed outside grounded theory');
+  assert.equal(notReadyToJudge({ properties: 1, changes: [] }, 5), null, 'no timed change: the person judges');
+});
