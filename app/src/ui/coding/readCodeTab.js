@@ -18,7 +18,7 @@ import { closenessLabel } from '../../core/closeness.js';
 import { varietyWords } from '../../core/variety.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
-import { showHowItReads } from './howItReads.js';
+import { whyState, whyCentre, whyHtml, sharedLine, wireWhy } from './whyThese.js';
 import { mapOn, wireViewSwitch, renderReadingMap } from '../../map/readingMap.js';
 import { answerSource } from '../../map/mapSources.js';
 import { closestSentence, sentenceRanges } from '../../core/closestSentence.js';
@@ -365,24 +365,28 @@ function similarBox(ws, inPanel = false) {
       <p data-help="Similar answers">${hiddenWhy(ws)} Showing them is always allowed and is written in the audit trail. “Show similar answers” shows them for this answer; “Show from now on”, beside them, keeps them shown.</p></div>`;
   }
   if (!ws.hasMeaning) return readyLineHtml(ws, '', { waiting: true });
-  const list = ws.similarTo(ws.current);
-  const here = ws.answer(ws.current).text;
+  // Design round 50: "Why these?" explains them in place (whyThese.js);
+  // centred on a similar answer, the list is that answer's own.
+  const why = whyState(ws);
+  const list = ws.similarTo(why.open ? whyCentre(ws) : ws.current);
+  const here = ws.answer(why.open ? whyCentre(ws) : ws.current).text;
   const apply = codeToApply(ws);
   const cards = list.map(([j, similarity], k) => `<div class="nearCard" data-arrow-item><button class="card plain" data-go="${j}" data-focus="similar-${k}">
-      <span class="t clip">${nearHtml(ws, ws.answer(j), here)}</span><small><span class="nearNo" aria-hidden="true">${k + 1}</span>${closenessLabel(similarity)} · ${esc(ws.studentName(j))}</small></button>${applyHtml(ws, apply, j, k)}</div>`).join('');
+      <span class="t clip">${nearHtml(ws, ws.answer(j), here)}</span><small><span class="nearNo" aria-hidden="true">${k + 1}</span>${why.open ? similarity.toFixed(2) : closenessLabel(similarity)} · ${esc(ws.studentName(j))}${why.open ? ` · ${sharedLine(ws, j)}` : ''}</small></button>${applyHtml(ws, apply, j, k)}</div>`).join('');
   const blind = ws.project.help !== HELP.WHILE;
   const seal = !blind ? '' : ws.project.similarOpen
     ? '<button class="btn small show" id="sealAgain" data-focus="sealAgain">Hide again</button>'
     : '<button class="btn small show" id="openForGood" data-focus="openForGood">Show from now on</button>';
-  const why = '<button class="btn small show" id="whyThese" data-focus="whyThese">Why these?</button>';
+  const whyButton = `<button class="btn small show${why.open ? ' on' : ''}" id="whyThese" data-focus="whyThese" aria-pressed="${why.open}">Why these?</button>`;
   const note = `<p class="small nearNote">${list.some(([j]) => hasSentences(ws.answer(j).text)) ? 'Underlined: the sentence with most words in common. ' : ''}Press one to open it.</p>`;
   // Design round 32: in the panel the tab names the view, so the note and
   // its buttons share the space beside the picture; no row of its own.
   const top = inPanel
-    ? `<div class="nearTop"><div class="sideHead inPanel">${note}<div class="nav">${why}${seal}</div></div>`
-    : `<div class="sideHead"><h2>Similar answers</h2>${why}${seal}</div>
+    ? `<div class="nearTop"><div class="sideHead inPanel">${note}<div class="nav">${whyButton}${seal}</div></div>`
+    : `<div class="sideHead"><h2>Similar answers</h2>${whyButton}${seal}</div>
     <div class="nearTop">${note}`;
-  return `<div class="similarOpen">${top}<p data-help="Similar answers">Press a similar answer to open it${apply ? `, or apply code “${esc(apply)}” to it` : ''}. Closer to the middle of the picture is more similar.</p><div class="nearMap" id="nearMap"></div></div>
+  return `<div class="similarOpen">${top}<p data-help="Similar answers">Press a similar answer to open it${apply ? `, or apply code “${esc(apply)}” to it` : ''}. Closer to the middle of the picture is more similar. “Why these?” shows how close each one is and the words it shares; how closeness is measured is under Method, Computational tools.</p><div class="nearMap" id="nearMap"></div></div>
+    ${why.open ? whyHtml(ws, list) : ''}
     <div class="cards" data-arrows role="group" aria-label="Similar answers">${cards}</div></div>`;
 }
 
@@ -405,9 +409,10 @@ function applyHtml(ws, code, j, k) {
 function drawNear(body, ws) {
   const box = $('#nearMap', body);
   if (!box) return;
+  const centre = whyState(ws).open ? whyCentre(ws) : ws.current;
   drawNearMap(box, {
-    centre: ws.vectors[ws.current],
-    near: ws.similarTo(ws.current).map(([j]) => ({ i: j, vector: ws.vectors[j] })),
+    centre: ws.vectors[centre],
+    near: ws.similarTo(centre).map(([j]) => ({ i: j, vector: ws.vectors[j] })),
     onPick: (j) => ws.go(j),
   });
 }
@@ -712,7 +717,15 @@ function wire(body, ws) {
   $('#openHere', body)?.addEventListener('click', () => ws.openSimilarHere());
   $('#openForGood', body)?.addEventListener('click', () => ws.openSimilarForGood());
   $('#sealAgain', body)?.addEventListener('click', () => ws.sealSimilar());
-  $('#whyThese', body)?.addEventListener('click', () => showHowItReads(ws));
+  $('#whyThese', body)?.addEventListener('click', () => {
+    const why = whyState(ws);
+    why.open = !why.open;
+    if (!why.open) Object.assign(why, { centre: null, out: new Set(), scores: null });
+    ws.focusNext('whyThese');
+    ws.render();
+    ws.say(why.open ? 'Closeness and shared words shown.' : 'Closeness and shared words hidden.');
+  });
+  if (ws.hasMeaning && whyState(ws).open && $('#whyThese-panel', body)) wireWhy(body, ws, ws.similarTo(whyCentre(ws)));
 
   document.onkeydown = (event) => {
     if (event.key === 'Escape' && ws.peekCode) { event.preventDefault(); ws.closePeek(); return; }

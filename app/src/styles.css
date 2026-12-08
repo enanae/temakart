@@ -452,6 +452,20 @@ body:not(.keysInUse) :is(.keyHint,.keyLine,.btn kbd,.keysOnly){display:none} /* 
 /* A similar answer is cut to three lines around the sentence it shares most words with. */
 .card .clip{display:block;max-height:calc(1.45em * 3);overflow:hidden;position:relative}
 p.nearNote{margin:0}
+/* Design round 50: "Why these?" in place. */
+.whyThese{display:grid;gap:6px;margin:4px 0 8px}
+.whyLine{margin:0}
+.whyRuler{position:relative;height:96px;margin:0 14px}
+.whyAxis{position:absolute;left:0;right:0;top:56px;height:2px;background:var(--line)}
+.whyTick{position:absolute;top:72px;transform:translateX(-50%);font-size:var(--t-foot);color:var(--soft)}
+.whyDot{position:absolute;width:26px;height:26px;margin-left:-13px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);font:700 13px "Figtree",system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;transition:left .4s ease,top .4s ease}
+.whyDot:hover{background:var(--panel)}
+@media (prefers-reduced-motion:reduce){.whyDot{transition:none}}
+.whyLeave{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.whyLeave .btn.on{text-decoration:line-through;color:var(--soft)}
+mark.sharedWord{background:color-mix(in srgb,var(--lblue) 35%,white);border-radius:3px;padding:0 1px;color:inherit}
+.whyShared{color:var(--soft)}
+
 u.near{text-decoration:underline 3px var(--lblue);text-underline-offset:3px;text-decoration-skip-ink:none}
 button.code{cursor:pointer;color:var(--ink)}
 button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -521,13 +535,24 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .code .count{color:var(--soft);font-variant-numeric:tabular-nums}
 .moveTo{max-width:12em} /* a select like every other (look and feel review) */
 .moveTo:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-.space{border:1px solid var(--line);border-radius:var(--r);overflow-x:auto;margin-bottom:16px}
-.space svg{display:block;width:100%;min-width:620px;height:auto}
-.mapLines{stroke:var(--ink);stroke-width:1.5}
-.mapLabels text{font:var(--t-sub) "Figtree",system-ui,sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:6px}
-.mapBoxes text{font:700 var(--t-body) "Figtree",system-ui,sans-serif}
+/* Design round 50: themes or categories over their answers; press two. */
+.themeMap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.themeMap{grid-template-columns:1fr}}
+.tmPicture{border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+.tmSvg{display:block;width:100%;height:auto;cursor:pointer}
+.tmSvg path.on{stroke:var(--ink);stroke-width:1.5}
+.tmDots circle{fill:var(--ink)}.tmDots circle.out{fill:#c8cacf}
+.tmLines line{stroke:var(--ink);stroke-width:2}
+.tmName rect{stroke:var(--paper);stroke-width:2}
+.tmName text{font:600 15px "Figtree",system-ui,sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none}
+.tmName.on rect{stroke:var(--ink);stroke-width:2.5}
+.tmName:focus{outline:none}.tmName:focus-visible rect{stroke:var(--dblue);stroke-width:3}
+.tmSide{display:grid;gap:8px;align-content:start}
+.tmWrittenHead{font-size:var(--t-sub);margin:10px 0 0}
+.tmWritten{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tmWritten li{display:grid;gap:2px;justify-items:start}
+.tmPlaced{margin-top:6px}
 .pairsHead{margin:8px 0 4px}
-.pairs{display:grid;gap:10px;max-width:760px;margin-top:10px}
 .outcomeSpace{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px;max-width:860px}
 .osLevel{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;align-items:start;border-left:4px solid var(--line);padding-left:12px}
 .osNumber{font-weight:600;color:var(--soft);padding-top:10px}
@@ -1472,6 +1497,16 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .overlap text.on{text-decoration:underline;text-decoration-thickness:2px}
 .overlap text.lab{font-size:13px;cursor:default;fill:var(--soft)}
 .relateStep .relateColumn{max-width:760px;width:100%;margin:0 auto}
+.pickMap{margin:6px 0 10px;display:grid;justify-items:center}
+.pickMap svg{width:100%;max-width:560px;height:auto}
+.pickNode{cursor:pointer}
+.pickNode rect{fill:var(--paper);stroke:var(--paper);stroke-width:2}
+.pickNode.on rect{stroke:var(--ink);stroke-width:2.5}
+.pickNode.core rect{stroke:var(--ink);stroke-width:1;stroke-dasharray:none}
+.pickNode.core.on rect{stroke-width:3}
+.pickNode text{font:600 15px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink);pointer-events:none}
+.pickNode:focus{outline:none}.pickNode:focus-visible rect{stroke:var(--dblue);stroke-width:3}
+.togetherLine{stroke:#c8cacf;stroke-linecap:round}
 .relationsMap{margin:8px 0 12px}
 .relationsMap{display:grid;justify-items:center}
 .relationsMap svg{max-width:100%;height:auto}

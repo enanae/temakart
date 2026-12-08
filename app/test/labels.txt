@@ -14,7 +14,6 @@
 1. Compare two categories or codes	baseline 2026-12-06
 1. The answer you were on	baseline 2026-12-06
 2. Closeness	baseline 2026-12-06
-2. Closeness to its similar answers	baseline 2026-12-06
 2. Code the remaining answers	baseline 2026-12-06
 2. Codes that relate to the core	baseline 2026-12-06
 2. Your relations	baseline 2026-12-06
@@ -942,7 +941,6 @@ Your sheet	plain: the person’s own spreadsheet
 Your steps	baseline 2026-12-06
 Your work	baseline 2026-12-06
 Your … by group	baseline 2026-12-06
-Your …, with a line between two where you wrote what separates them. The same pairs are listed below.	baseline 2026-12-06
 Zero-shot classification	baseline 2026-12-06
 part …	baseline 2026-12-06
 “Next most different” (maximum variation)	baseline 2026-12-06
@@ -1177,3 +1175,13 @@ Not in the cluster	plain: opposite of In the cluster (Ane, 8 Dec)
 Pattern confirmation, “…”: … (…)	field: Nelson 2020; audit trail note on one blind decision (Ane, 8 Dec)
 Next answer	plain: names the move, as "Next interview" on Familiarisation (design round 24)
 Removed “…”	guide
+Your categories. Press two to compare them: the first is A. Pressing A or B again swaps them.	plain: design round 50, direct manipulation; A and B as in the step
+Press two categories on the drawing	plain: design round 50, press as everywhere in the app
+Choose two codes or categories	plain: the step's own words since design round 4
+Your … on a map. Press two to write what separates them.	field: Åkerlind 2005 (critical aspects; guide: What separates them)
+Written	plain: pairs already written, design round 50
+What separates “…” and “…”	field: Åkerlind 2005 (critical aspects; guide: What separates them)
+…: …, …. Centre on this answer	plain: design round 50, centre as in a map view (Victor 2011 explorable explanations)
+Closeness to …, from … to 1	field: cosine similarity (closeness), Help since design round 13
+Shared: …	plain: words two answers share (core/sharedWords.js, round 2)
+No words in common	plain: opposite of Shared
