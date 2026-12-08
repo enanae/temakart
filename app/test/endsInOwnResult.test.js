@@ -46,3 +46,34 @@ test('the report opens on the kind’s own result', () => {
   assert.match(productName(abd), /^Surprises for each theory/);
   assert.deepEqual(leadOf(projectWith('ta', 'reflexive')), []);
 });
+
+// Part 2: the kind's own result is written with the same writing tool.
+import { findingSubjects } from '../src/core/findings.js';
+import { setText, placeQuote, analysisOf } from '../src/core/analysis.js';
+import { findingsFileTexts } from '../src/core/reportFiles.js';
+
+test('each kind writes about its own unit: storyline, surprises per theory, interpretation, meaning per term', () => {
+  assert.deepEqual(findingSubjects(projectWith('gt', 'constructivist')).map((s) => s.id), ['storyline']);
+  assert.deepEqual(findingSubjects(projectWith('gt', 'computational')), [], 'Nelson writes about patterns as categories');
+  const abd = projectWith('abd', 'timmermans');
+  abd.theories.add('Disciplinary identity');
+  assert.deepEqual(findingSubjects(abd).map((s) => s.name), ['Surprises for “Disciplinary identity”']);
+  assert.deepEqual(findingSubjects(projectWith('fw', 'gale')).map((s) => s.id), ['interpretation']);
+  const sum = projectWith('sum', 'hsiehShannon');
+  sum.studiedWords = ['fag'];
+  assert.deepEqual(findingSubjects(sum).map((s) => s.id), ['word:fag']);
+  assert.deepEqual(findingSubjects(projectWith('ta', 'reflexive')), [], 'themes are written under each theme');
+});
+
+test('a written finding is kept, its quotes leave with the quote, and its words go through the name check', () => {
+  const p = projectWith('gt', 'constructivist');
+  const story = p.findings.holder('storyline', 'Storyline');
+  setText(story, 0, 'Students juggle time first.');
+  const quote = p.chooseQuote({ answerId: 'a1', personId: 'p1', from: 0, to: 5 }, { who: 'student 1', words: 1 });
+  placeQuote(story, quote.id);
+  const again = Project.fromJSON(JSON.parse(JSON.stringify(p)));
+  assert.equal(analysisOf(again.findings.byId('storyline'))[0].text, 'Students juggle time first.');
+  p.removeQuote(quote.id, 'student 1');
+  assert.ok(!analysisOf(story).some((b) => b.quote === quote.id));
+  assert.ok(findingsFileTexts(p, []).some((t) => t.text === 'Students juggle time first.'));
+});

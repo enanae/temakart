@@ -1282,3 +1282,7 @@ Student counts	plain: switch for student counts on the board and report (design 
 Least typical	plain: what the computer measures (least like the rest of the code by embeddings); coordinator 8 Dec, not "negative cases", which the researcher judges
 Fits the code	plain: the decision that the least typical answer still fits its code (design round 51 follow-up)
 Negative case	field: negative case analysis, Lincoln and Guba 1985; the researcher judges the answer contradicts the code
+Storyline	field: storyline, Strauss and Corbin 1990 (design round 55)
+Surprises for “…”	field: surprising findings, Timmermans and Tavory 2012 (design round 55)
+Interpretation	field: mapping and interpretation, Gale et al. 2013 (design round 55)
+What “…” means	plain: summative content analysis, interpreting the uses of a search term, Hsieh and Shannon 2005 (design round 55)

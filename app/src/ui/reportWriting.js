@@ -18,6 +18,18 @@ import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes
 import { sameName } from '../core/names.js';
 import { subjectsOf } from '../core/memos.js';
 import { markRailThings } from './frameRail.js';
+import { findingSubjects } from '../core/findings.js';
+
+// Design round 55, part 2: besides its categories, a kind writes about its
+// own unit (core/findings.js): the storyline, each theory's surprises, the
+// matrix's interpretation, each search term's meaning. These holders are
+// written with the same tool and lead the report.
+export function findingHolders(ws) {
+  return findingSubjects(ws.project).map((s) => ({ subject: s, holder: ws.project.findings.holder(s.id, s.name) }));
+}
+const holderOf = (ws, id) => ws.project.categories.byId(id) ?? findingHolders(ws).find((f) => f.subject.id === id)?.holder ?? null;
+const subjectOf = (ws, id) => findingHolders(ws).find((f) => f.subject.id === id)?.subject ?? null;
+const WRITE_WORDS = { analysis: 'Analysis', condensate: null };
 
 const SHOWN = 10; // design round 24: a look-up list shows its first ten
 const SHOWN_WORDS = 60;
@@ -28,6 +40,7 @@ const NARROW = '(max-width: 900px)';
 export function writesHere(ws) {
   const { project } = ws;
   if (condensing(ws)) return project.categories.categories.length > 0;
+  if (findingSubjects(project).length) return true;
   return Boolean(project.method && writingWords(project.method) && mainOf(project) !== MAIN.WORDS && project.categories.categories.length);
 }
 
@@ -59,18 +72,17 @@ export function condenseHtml(ws) {
 // The theme whose evidence the side panel shows: the one last written in,
 // or the first.
 function focusOf(ws) {
-  const book = ws.project.categories;
-  const ordered = book.ordered();
-  if (!ws.reportFocus || !book.byId(ws.reportFocus)) ws.reportFocus = ordered[0]?.id ?? null;
-  return book.byId(ws.reportFocus);
+  const ordered = condensing(ws) ? ws.project.categories.ordered() : [...findingHolders(ws).map((f) => f.holder), ...ws.project.categories.ordered()];
+  if (!ws.reportFocus || !holderOf(ws, ws.reportFocus)) ws.reportFocus = ordered[0]?.id ?? null;
+  return ws.reportFocus ? holderOf(ws, ws.reportFocus) : null;
 }
 
 const rows = (value) => Math.max(2, Math.min(18, Math.ceil(value.length / 70) + (value.match(/\n/g)?.length ?? 0)));
 
 // The analysis under one theme. quotes: the quotes chosen for it (by its
 // codes); quoteHtml(quote, where, placedIn) draws one quote.
-export function writingHtml(ws, category, quotes, quoteHtml) {
-  const words = writingWords(ws.project.method);
+export function writingHtml(ws, category, quotes, quoteHtml, prompt = null) {
+  const words = prompt ? WRITE_WORDS : writingWords(ws.project.method) ?? WRITE_WORDS;
   const g = groupWords(ws.project.method);
   const blocks = analysisOf(category);
   const placed = new Set(placedQuotes(category));
@@ -82,7 +94,7 @@ export function writingHtml(ws, category, quotes, quoteHtml) {
     }
     paragraph += 1;
     const label = `${words.analysis} of “${category.name}”${blocks.length > 1 ? `, paragraph ${paragraph}` : ''}`;
-    return `<textarea class="field analysisText" data-para="${category.id}" data-k="${k}" data-focus="para-${category.id}-${k}" rows="${rows(block.text)}" aria-label="${esc(label)}"${k === 0 && blocks.length === 1 ? ` placeholder="${esc(`${words.analysis} of this ${g.one}`)}"` : ''}>${esc(block.text)}</textarea>`;
+    return `<textarea class="field analysisText" data-para="${category.id}" data-k="${k}" data-focus="para-${category.id}-${k}" rows="${rows(block.text)}" aria-label="${esc(label)}"${k === 0 && blocks.length === 1 ? ` placeholder="${esc(prompt ?? `${words.analysis} of this ${g.one}`)}"` : ''}>${esc(block.text)}</textarea>`;
   }).join('');
   const waiting = quotes.filter((q) => !placed.has(q.id));
   const narrow = matchMedia(NARROW).matches && ws.reportFocus === category.id;
@@ -98,14 +110,17 @@ export function writingHtml(ws, category, quotes, quoteHtml) {
 // this visit, shown in place as "In the text".
 function passagesOf(ws, category, byId) {
   const { project } = ws;
-  const codes = project.categories.allCodes(category);
+  const codes = findingCodes(ws, category) ?? project.categories.allCodes(category);
   const inIt = (list) => list.some((code) => codes.some((c) => sameName(c, code)));
   const quoted = new Set(project.quotes.quotes.map((q) => `${q.answerId}|${q.from}|${q.to}`));
   const keep = ws.reportPlaced ?? new Set();
   const found = [];
-  for (const [answerId] of project.codes.byAnswer) {
+  const marked = surprising(ws, category);
+  const ids = marked ? [...marked] : [...project.codes.byAnswer.keys()];
+  for (const answerId of ids) {
     const answer = byId.get(answerId);
     if (!answer) continue;
+    if (marked) { found.push({ answerId, from: 0, to: answer.text.length }); continue; }
     if (inIt(project.codes.wholeCodesOf(answerId))) found.push({ answerId, from: 0, to: answer.text.length });
     for (const s of project.codes.segmentsOf(answerId)) if (inIt(s.codes)) found.push({ answerId, from: s.from, to: s.to });
   }
@@ -113,10 +128,30 @@ function passagesOf(ws, category, byId) {
   return found.filter((p) => !quoted.has(key(p)) || keep.has(key(p))).map((p) => ({ ...p, key: key(p), inText: quoted.has(key(p)) }));
 }
 
+// A finding's evidence: the core category's codes for the storyline; the
+// answers marked surprising for a theory; otherwise its memos only.
+function findingCodes(ws, holder) {
+  const subject = subjectOf(ws, holder.id);
+  if (!subject) return null;
+  const core = ws.project.relations.core;
+  if (subject.id === 'storyline' && core?.kind === 'category') {
+    const category = ws.project.categories.byId(core.ref);
+    return category ? ws.project.categories.allCodes(category) : [];
+  }
+  if (subject.id === 'storyline' && core?.kind === 'code') return [core.ref];
+  return [];
+}
+function surprising(ws, holder) {
+  const theoryId = subjectOf(ws, holder.id)?.theoryId;
+  if (!theoryId) return null;
+  return new Set(ws.project.theories.surprisesFor(theoryId));
+}
+
 // Memos on the theme, on a theme under it, or on one of its codes,
-// newest first.
+// newest first; for a finding, every memo, newest first.
 function memosOf(ws, category) {
   const { project } = ws;
+  if (subjectOf(ws, category.id)) return project.memos.newestFirst();
   const codes = project.categories.allCodes(category);
   const ids = new Set();
   const walk = (c) => { ids.add(c.id); project.categories.childrenOf(c).forEach(walk); };
@@ -202,7 +237,7 @@ export function wireWriting(body, ws, known, openAnswer) {
   for (const area of $$('[data-para]', body)) {
     grow(area);
     area.oninput = () => {
-      const category = book.byId(area.dataset.para);
+      const category = holderOf(ws, area.dataset.para);
       setText(category, Number(area.dataset.k), area.value);
       grow(area);
       remember(ws, area);
@@ -210,7 +245,7 @@ export function wireWriting(body, ws, known, openAnswer) {
       ws.save();
     };
     for (const type of ['keyup', 'click', 'select', 'focus']) area.addEventListener(type, () => remember(ws, area));
-    area.onchange = () => { project.noteAnalysis(book.byId(area.dataset.para)); ws.save(); if (ws.container) markRailThings(ws.container, ws); };
+    area.onchange = () => { project.noteAnalysis(holderOf(ws, area.dataset.para)); ws.save(); if (ws.container) markRailThings(ws.container, ws); };
   }
   for (const area of $$('[data-condensate]', body)) {
     grow(area);
@@ -220,7 +255,7 @@ export function wireWriting(body, ws, known, openAnswer) {
   const who = (answerId) => ws.quoteWho?.(answerId) ?? `answer ${answerId}`;
   for (const button of $$('[data-place]', body)) {
     button.onclick = () => {
-      const category = book.byId(button.dataset.cat);
+      const category = holderOf(ws, button.dataset.cat);
       const quote = project.quotes.byId(button.dataset.place);
       const { k, caret } = caretIn(ws, category);
       const after = project.placeQuoteIn(category, quote.id, who(quote.answerId), k, caret);
@@ -229,7 +264,7 @@ export function wireWriting(body, ws, known, openAnswer) {
   }
   for (const button of $$('[data-unplace]', body)) {
     button.onclick = () => {
-      const category = book.byId(button.dataset.cat);
+      const category = holderOf(ws, button.dataset.cat);
       const quote = project.quotes.byId(button.dataset.unplace);
       project.unplaceQuoteFrom(category, quote.id, who(quote.answerId));
       ws.focusNext(`place-${category.id}-${quote.id}`);
@@ -296,16 +331,20 @@ function wireSide(side, ws, known, openAnswer) {
 // how much of its analysis is written; the first with none is the main move.
 export function writingThings(ws) {
   if (!writesHere(ws)) return [];
-  return ws.project.categories.ordered().map((c) => {
+  const findings = condensing(ws) ? [] : findingHolders(ws).map(({ holder }) => {
+    const words = wordCount(holder);
+    return { id: holder.id, nameHtml: esc(holder.name), count: words ? plural(words, 'word') : 'Not written', share: null, colour: null, left: words ? 0 : 1, current: ws.reportFocus === holder.id };
+  });
+  return [...findings, ...ws.project.categories.ordered().map((c) => {
     const words = condensing(ws) ? String(c.condensate ?? '').split(/\s+/).filter(Boolean).length : wordCount(c);
     return { id: c.id, nameHtml: hlName(c), count: words ? plural(words, 'word') : 'Not written', share: null, colour: c.colour, left: words ? 0 : 1, current: ws.reportFocus === c.id };
-  });
+  })];
 }
 
 export function pickWritingThing(ws, id, container) {
   ws.reportFocus = id;
   ws.reportPlaced = new Set();
-  const blocks = analysisOf(ws.project.categories.byId(id));
+  const blocks = analysisOf(holderOf(ws, id));
   ws.focusNext(`para-${id}-${blocks.length - 1}`);
   ws.render();
   container?.querySelector(`[data-writing="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'start' });

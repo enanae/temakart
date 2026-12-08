@@ -11,7 +11,7 @@ import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.j
 import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
 import { countsSwitchHtml, wireCountsSwitch } from './countsSwitch.js';
 import { levelName, propertiesLabel, groupWords } from '../core/methods.js';
-import { writingHtml, writingSideHtml, wireWriting, writesHere, condensing, condenseHtml } from './reportWriting.js';
+import { writingHtml, writingSideHtml, wireWriting, writesHere, condensing, condenseHtml, findingHolders } from './reportWriting.js';
 import { matrixHtml, wordsHtml } from './reportMain.js';
 import { extrasHtml } from './reportProducts.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
@@ -73,10 +73,19 @@ function productHtml(ws, context) {
   const extras = extrasHtml(ws, parts.filter((part) => !lead.includes(part)), context);
   const first = extrasHtml(ws, lead, context);
   const main = mainOf(ws.project);
-  if (main === MAIN.WORDS) return `${wordsHtml(ws, context, (quotes, where) => quotesHtml(ws, quotes, where))}${extras}`;
+  const written = findingsHtml(ws);
+  if (main === MAIN.WORDS) return `${written}${wordsHtml(ws, context, (quotes, where) => quotesHtml(ws, quotes, where))}${extras}`;
   const groups = groupsHtml(ws);
-  if (main === MAIN.MATRIX) return `${matrixHtml(ws, context)}<h4 class="reportPart">Themes with quotes</h4>${groups}${extras}`;
-  return lead.length ? `${first}<h4 class="reportPart">${esc(capitalised(ws.project.method?.called ?? 'categories'))} with quotes</h4>${groups}${extras}` : `${groups}${extras}`;
+  if (main === MAIN.MATRIX) return `${matrixHtml(ws, context)}${written}<h4 class="reportPart">Themes with quotes</h4>${groups}${extras}`;
+  return lead.length || written ? `${written}${first}<h4 class="reportPart">${esc(capitalised(ws.project.method?.called ?? 'categories'))} with quotes</h4>${groups}${extras}` : `${groups}${extras}`;
+}
+// Design round 55, part 2: the kind's own result, written with the same
+// tool as each category's analysis (storyline, each theory's surprises,
+// the matrix's interpretation, each search term's meaning).
+function findingsHtml(ws) {
+  return findingHolders(ws).map(({ subject, holder }, i) => `<section class="reportCat finding${ws.reportFocus === holder.id ? ' writing' : ''}" aria-labelledby="finding-${i}" data-writing="${esc(holder.id)}">
+    <h4 id="finding-${i}">${esc(holder.name)}</h4>
+    ${writingHtml(ws, holder, [], (q, where, placedIn) => quoteHtml(ws, q, where, placedIn), subject.prompt)}</section>`).join('');
 }
 const capitalised = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 

@@ -26,6 +26,7 @@ import { CoderWork } from './coders.js';
 import { QuoteBook } from './quotes.js';
 import { FrameworkMatrix } from './frameworkMatrix.js';
 import { wordKey } from './studiedWords.js';
+import { FindingBook } from './findings.js';
 
 const DEID = Object.freeze({ about: 'deidentify' });
 import { computerSettingsOf } from './computerTools.js';
@@ -64,7 +65,7 @@ const RENAMED_STEPS = Object.freeze({ 'Theoretical saturation': 'Theoretical sam
 const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -79,6 +80,7 @@ export class Project {
     // Design round 55: student counts on interpretive screens; null keeps
     // the kind's default (countsByDefault).
     this.showCounts = typeof showCounts === 'boolean' ? showCounts : null;
+    this.findings = FindingBook.fromJSON(findings); // design round 55: the kind's own result, written
     this.selection = { criterion: selection?.criterion ?? '', abstraction: selection?.abstraction ?? '' };
     this.plan = plan?.label ? { label: plan.label, at: plan.at ?? null } : null;
     this.rounds = rounds; // epic H12: [{ n, at, note, saved }] for each round finished
@@ -774,7 +776,7 @@ export class Project {
   removeQuote(id, who) {
     const quote = this.quotes.remove(id);
     if (quote) {
-      for (const category of this.categories.categories) keepQuotes(category, (q) => q !== id);
+      for (const holder of [...this.categories.categories, ...this.findings.all]) keepQuotes(holder, (q) => q !== id);
       this.history.add(`Took the quote from ${who} out of the report`, { about: QUOTE });
     }
     return quote;
@@ -1064,6 +1066,7 @@ export class Project {
       plan: this.plan ? { label: this.plan.label, at: this.plan.at } : null,
       selection: this.selection,
       showCounts: this.showCounts,
+      findings: this.findings.toJSON(),
       rounds: this.rounds,
       loopEnded: this.loopEnded,
       deid: this.deid,
