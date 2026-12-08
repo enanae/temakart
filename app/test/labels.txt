@@ -962,7 +962,7 @@ Next cluster	field: cluster (cluster analysis)
 Next answers	plain: the next run of answers
 Mark as read	software: email and feed readers
 ‹ Methods	software: iOS back button names the list it returns to
-Move … to Choose…	plain: the same Move to list, for one or several codes pressed together (design round 28)
+Move … to	plain: the same Move to list, for one or several codes pressed together (design round 28)
 Moved the codes … to …	plain: audit trail line for Move to with several codes (design round 28)
 Choose quotes	plain: as Use as quote; opens the passages of a category to quote from, in the report (design round 28)
 Add … to your steps	plain: says what the press does (design round 27, route line tray)
@@ -1329,3 +1329,5 @@ Place each account	field: each participant's account placed in one category of d
 Level … ·	field: level of the outcome space, Åkerlind 2005 (design round 57)
 0 Not placed yet	plain: key 0 and the column of accounts not placed (design round 57)
 Account of …	field: a participant's whole account, Åkerlind 2005 (design round 57)
+Also in	plain: a code also put in a second theme or category, where the method allows it (Braun and Clarke 2006; King 2012), design round 57
+Also put the code “…” in “…”	plain: audit trail for a code put in a second category (design round 57)
