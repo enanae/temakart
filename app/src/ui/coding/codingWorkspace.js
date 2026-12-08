@@ -10,6 +10,7 @@
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
 import { markRail, watchWidth } from '../frameRail.js';
 import { $ } from '../dom.js';
+import { waitingWords } from '../computerWait.js';
 import { plural } from '../plural.js';
 import { HELP } from '../../core/project.js';
 import { SCREENS } from '../../core/route.js';
@@ -500,7 +501,7 @@ export class CodingWorkspace {
 
   goMostDifferent() {
     if (!this.hasMeaning) {
-      this.say('Next most different is ready once the similar answers are ready.');
+      this.say(`Next most different: ${waitingWords()}`);
       return;
     }
     this.lastMove = 'different';

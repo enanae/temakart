@@ -8,7 +8,7 @@ import { shownHtml } from './shownText.js';
 export function renderUnusualTab(body, ws) {
   const { corpus } = ws;
   if (!corpus.hasMeaning) {
-    body.innerHTML = `<div class="unusual"><p class="lede">Outliers are answers with no close neighbour in anyone else's answers. They can be listed once the similar answers are ready.</p>${ws.meaningStatus.slot()}</div>`;
+    body.innerHTML = `<div class="unusual"><p class="lede">Outliers are answers with no close neighbour in anyone else's answers.</p>${ws.meaningStatus.slot()}</div>`;
     return;
   }
   // Round 4, R19 and round 5, S8: outliers are read on purpose, one by one.

@@ -197,7 +197,7 @@ function sampleForm(ws) {
     <textarea class="field" id="sampleMemo" data-focus="sampleMemo" rows="2">${esc(ws.sampleDraft?.memo ?? '')}</textarea>
     ${where}
     <div class="nav"><button class="btn small decide" type="submit" data-focus="sampleGo"${ready}>Read these answers</button><button class="btn small" type="button" id="sampleCancel">Cancel</button></div>
-    ${ws.hasMeaning ? '' : '<p class="small">Ready once the similar answers are found.</p>'}
+    ${ws.hasMeaning ? '' : ws.meaningStatus.slot()}
     <p class="formError" id="sampleError" role="alert"></p>
   </form>`;
 }

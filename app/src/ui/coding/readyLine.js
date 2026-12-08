@@ -29,10 +29,11 @@ function stepButton(target) {
 // options.button: a button of the step's own, in place of the route step
 // (a view of the same step, for example).
 // options.waiting: the step waits for the similar answers; the line shows
-// how far the computer is, and has no button.
+// how far the computer is, and has no button. text then says only what
+// the tool does, or is empty (design round 40: one waiting line).
 export function readyLineHtml(ws, text, options = {}) {
   if (options.waiting) {
-    return `<div class="readyLine"><p>${esc(text)}</p>${ws.meaningStatus.slot()}</div>`;
+    return `<div class="readyLine">${text ? `<p>${esc(text)}</p>` : ''}${ws.meaningStatus.slot()}</div>`;
   }
   const target = stepWith(ws, options.tab ?? 'categories');
   const own = options.button ?? '';

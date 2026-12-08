@@ -354,7 +354,6 @@ GSDMM (Dirichlet multinomial mixture for short texts)	baseline 2026-12-06
 Gale and colleagues	baseline 2026-12-06
 Gale and colleagues (2013)	baseline 2026-12-06
 Generating initial themes	baseline 2026-12-06
-Finding similar answers on this computer: …	plain: design round 25, one percentage for the whole wait
 Glaser and Strauss (1967)	baseline 2026-12-06
 Glaser’s classic variant	baseline 2026-12-06
 Go through the skipped answers again	baseline 2026-12-06
@@ -1067,7 +1066,6 @@ Draft and exports	plain: design round 35 (the methods section draft and the expo
 Exports	plain: design round 35 (heading in the Draft and exports sheet)
 … Details	plain: a category card's student count and its folded details (Ane, 7 Dec: many categories readable at once)
 Code suggestions	plain: design round 36 (the step suggests answers for codes; themes do not exist yet there)
-Ready once the similar answers are found	guide
 Theoretical sampling and saturation	field: Glaser and Strauss 1967; Charmaz 2014 (theoretical sampling until theoretical saturation)
 Theoretical sampling and saturation: your …	field: Glaser and Strauss 1967; Charmaz 2014
 Theoretical sampling	field: Glaser and Strauss 1967; Charmaz 2014; Corbin and Strauss 2015
@@ -1077,3 +1075,6 @@ all groups	plain: every faculty and year
 Read these answers	plain: design round 39, opens the coding step on the sample
 Theoretical sampling for “…”	field: Charmaz 2014 (theoretical sampling for a category)
 What do you still want to learn about it? (a memo, optional)	field: Charmaz 2014 (memo on what a category lacks guides theoretical sampling)
+Waits for the similar answers	plain: guide term "once the similar answers are ready"; design round 40, one line everywhere that waits
+Settings	software: settings (every tool); folded clustering settings before the first run (design round 40)
+Next most different: …	field: Patton, maximum variation (kept on purpose); followed by the waiting line

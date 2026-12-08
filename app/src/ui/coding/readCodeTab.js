@@ -9,6 +9,7 @@ import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
 import { codingWords, methodById, HELPS, groupWords } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
+import { WAITS } from '../computerWait.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { closenessLabel } from '../../core/closeness.js';
@@ -330,7 +331,7 @@ function similarBox(ws, inPanel = false) {
     return `<div class="sealed"><button class="btn small show" id="openHere" data-focus="openHere">Show similar answers</button>
       <p data-help="Similar answers">${hiddenWhy(ws)} Showing them is always allowed and is written in the audit trail. “Show similar answers” shows them for this answer; “Show from now on”, beside them, keeps them shown.</p></div>`;
   }
-  if (!ws.hasMeaning) return readyLineHtml(ws, 'Similar answers show here once the computer has found them.', { waiting: true });
+  if (!ws.hasMeaning) return readyLineHtml(ws, '', { waiting: true });
   const list = ws.similarTo(ws.current);
   const here = ws.answer(ws.current).text;
   const apply = codeToApply(ws);
@@ -725,5 +726,5 @@ function wirePartLinks(body) {
 function mostDifferentState(ws) {
   if (ws.hasMeaning) return '';
   if (ws.meaningStatus?.error) return 'disabled hidden';
-  return 'disabled title="Ready once the similar answers are found"';
+  return `disabled title="${WAITS}"`;
 }
