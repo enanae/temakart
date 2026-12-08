@@ -1204,3 +1204,4 @@ Code grouping	field: Tjora 2021 (kodegruppering, step 2 of SDI)
 Concept development	field: Tjora 2021 (begrepsutvikling, step 3 of SDI)
 Concept …	field: Tjora 2021 (begrepsutvikling: one concept per code group)
 What is this code group about?	field: Tjora 2021 (concept test: what is this about?)
+Code in vivo	software: NVivo "Code In Vivo", ATLAS.ti "Code in Vivo"; field: in vivo codes, Strauss 1987, Charmaz 2014, Saldaña 2021

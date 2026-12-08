@@ -117,7 +117,7 @@ function levelTwoHtml(ws, g) {
   const shown = ws.reviewOutsideOpen ? outside.slice(0, OUTSIDE) : [];
   return `<h3 id="levelTwoTitle">The ${g.many} against everything you read</h3>
     <p class="small">${plural(outside.length, 'answer')} you read ${outside.length === 1 ? 'is' : 'are'} in no ${g.one}. Do your ${g.many} still tell the story of the data, or is something missing?</p>
-    ${outside.length ? `<div class="nav"><button class="btn small show" id="reviewOutside" data-focus="reviewOutside" aria-expanded="${Boolean(ws.reviewOutsideOpen)}">${ws.reviewOutsideOpen ? 'Hide them' : `Show the first ${Math.min(OUTSIDE, outside.length)}`}</button></div>` : ''}
+    ${outside.length ? `<div class="nav"><button class="btn small show showHide" id="reviewOutside" data-focus="reviewOutside" aria-expanded="${Boolean(ws.reviewOutsideOpen)}">${ws.reviewOutsideOpen ? 'Hide them' : `Show the first ${Math.min(OUTSIDE, outside.length)}`}</button></div>` : ''}
     ${shown.length ? `<ul class="reviewOutsideList">${shown.map((id) => {
       const i = ws.indexById.get(id);
       const codes = project.codes.codesOf(id);

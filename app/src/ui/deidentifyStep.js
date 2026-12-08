@@ -159,7 +159,7 @@ function groupHtml(group, texts, ws) {
     ? `<button class="btn small decide" data-group-replace="${id}" data-focus="groupReplace-${id}">Replace ${left.length === 1 ? 'it' : `all ${left.length}`} <kbd>R</kbd></button>
        <button class="btn small" data-group-not="${id}" data-focus="groupNot-${id}">Not identifying <kbd>N</kbd></button>`
     : '';
-  const toggle = `<button class="btn small show" data-group-open="${id}" data-focus="groupOpen-${id}" aria-expanded="${open}" aria-controls="deidWords-${id}">${open ? 'Close the list' : left.length ? 'Decide one by one' : 'Show the words'}</button>`;
+  const toggle = `<button class="btn small show showHide" data-group-open="${id}" data-focus="groupOpen-${id}" aria-expanded="${open}" aria-controls="deidWords-${id}">${open ? 'Close the list' : left.length ? 'Decide one by one' : 'Show the words'}</button>`;
   const count = ws.deidShown[group.id] ?? PAGE;
   const listed = group.rows.slice(0, count);
   const list = open
@@ -186,7 +186,7 @@ export function renderDeidentifyStep(body, ws) {
   ws.deidOpen ??= new Set();
   ws.deidShown ??= {};
   const groups = groupRows(rows);
-  body.innerHTML = `<div class="box deidStep">
+  body.innerHTML = `<div class="deidStep">
     <h2 class="toolHead">De-identify</h2>
     <p data-help="">Words that may identify a student, found on this computer by simple rules. The original file always keeps the real words, so the result is pseudonymised, not anonymised.</p>
     <p data-help="How the words are found">The rules look for names on a list of first names, places, universities and colleges, course codes, and capital letters in the middle of a sentence. They look at the answers and at your own text: memos, code names, definitions and what separates your categories. The rules can miss things, such as “the only Sámi student in my class”, so add those yourself, here or by selecting the words in any answer while you read and choosing Replace with a placeholder.</p>

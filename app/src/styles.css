@@ -81,7 +81,10 @@ kbd{font:600 var(--t-foot)/1 "Figtree",system-ui,sans-serif;border:1px solid var
 .btn.main:is(.make,.decide){background:var(--c)}
 .btn.away{border:1.5px solid var(--red)}
 .btn.away.final{background:var(--redFill);border:1px solid var(--ink)}
-.btn:is(.go:not(.back),.make,.show,.decide,.away)::before{content:"";display:inline-block;vertical-align:-3px;margin-right:6px;width:16px;height:16px;background:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+/* Guidelines assessment (8 Dec, Norman signifiers): the eye means "show or hide this here", so
+   only a show button that shows or hides something in place wears it (class showHide). Buttons
+   that open Help, a sheet, a list or a tool keep the light-blue wash without the eye. */
+.btn:is(.go:not(.back),.make,.show.showHide,.decide,.away)::before{content:"";display:inline-block;vertical-align:-3px;margin-right:6px;width:16px;height:16px;background:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
 .btn.go{--icon:var(--i-go)}.btn.make{--icon:var(--i-make)}.btn.show{--icon:var(--i-show)}.btn.decide{--icon:var(--i-decide)}.btn.away{--icon:var(--i-away)}
 .btn.away::before{background:var(--red)}
 .btn.away.final::before{background:var(--ink)}
@@ -302,7 +305,9 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .routeStep[aria-current="step"]{border-color:var(--dblue);background:var(--dblue);color:#fff}
 .routeStep[aria-current="step"] .n{border-color:#fff}
 .preStep{max-width:760px}
-.deidStep{max-width:900px}
+/* Guidelines assessment (8 Dec, data-ink; space before boxes): the step itself has no frame;
+   each list of words to check is the one box. */
+.deidStep{max-width:900px;display:grid;gap:12px;align-content:start}
 .deidProgress{margin:0}
 .deidAdd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .deidAdd label{flex:1 1 100%}
@@ -575,7 +580,6 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .osCat .diff{display:grid;gap:4px}
 .osCat .diff textarea{width:100%;box-sizing:border-box;min-height:64px;padding:8px 12px;font:inherit}
 .pair{display:grid;gap:4px;font-weight:600}
-.pair .swatch{display:inline-block;vertical-align:-2px}
 
 /* challenge a code */
 /* The answer being decided has a fixed height, five lines, scrolling inside
@@ -616,7 +620,8 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .cmp th small{display:block;color:var(--soft);font-weight:400;white-space:nowrap}
 .cmp th small.few{color:var(--alert);font-weight:600}
 .cmp td{padding:0;border-radius:8px;text-align:center;font-variant-numeric:tabular-nums;border:1px solid transparent}
-.cmp td.z{border:1px solid var(--line);color:var(--pencil)}
+/* Round 15: a cell where nobody has the code is pale text with its open strip, no box of its own (a boxed zero read as an empty input). */
+.cmp td.z{color:var(--pencil)}
 .cmp td.sel{border:2px solid var(--ink)}
 .cellBtn{all:unset;box-sizing:border-box;display:block;white-space:nowrap;width:100%;min-height:40px;padding:8px;cursor:pointer;border-radius:8px;text-align:center}
 .cmp td.z .cellBtn{color:var(--pencil)}
@@ -629,7 +634,6 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .picker{margin-bottom:16px}
 .grow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:start}
 .grow h2{display:flex;align-items:center;gap:8px}
-.swatch{width:16px;height:16px;border-radius:4px;border:1px solid var(--ink);flex:none}
 .proposal{display:grid;gap:8px;padding:12px;border:1px dashed var(--pencil);border-radius:var(--r)}
 .proposal.first{border-style:solid;border-color:var(--ink)}
 .proposal p{margin:0;font-size:var(--t-body);line-height:1.45}
@@ -639,6 +643,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 /* Design round 24: what a step needs, what you have, and the step that makes it. */
 .readyLine{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-width:760px}
 .readyLine p{margin:0;flex:1 1 280px}
+.box .readyLine{border:0;padding:0} /* inside a box the line takes no frame of its own (one border per region) */
 
 /* read: codes from coding first */
 .codesHere{margin:0}
@@ -716,7 +721,6 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .bookGroup{display:grid;gap:6px}
 .bookGroup>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;border-bottom:1px solid var(--line)}
 .bookGroup[open]>summary{margin-bottom:4px}
-.bookGroup .swatch{width:12px;height:12px;border-radius:3px;flex:none}
 .moreCodes{margin:4px 0 0}
 .bookRow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px;padding:6px 12px;text-align:left;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);cursor:pointer;font:inherit;color:var(--ink)}
 .bookRow.on{border-color:var(--ink);box-shadow:inset 6px 0 0 var(--green)}
@@ -738,7 +742,6 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .bookAnswer p{margin:0;font-size:var(--t-body);line-height:1.45}
 .pickAnswer{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:var(--t-body);line-height:1.45;cursor:pointer}
 .pickAnswer input{width:18px;height:18px;margin-top:3px;accent-color:var(--ink);flex:none}
-.categoryLine .swatch,.codeCard .swatch{display:inline-block;vertical-align:-3px}
 @media (max-width:860px){.book{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.bookAnswer{grid-template-columns:minmax(0,1fr)}}
 /* codebook versions (epic A2) */
@@ -783,7 +786,6 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .satRows{display:grid;gap:8px}.satRows h3{margin:8px 0 0}
 .satRow{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 10px;border:1px solid var(--ink);border-radius:var(--r);background:var(--paper);font:600 var(--t-sub) "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
 .satRow[aria-expanded="true"]{background:color-mix(in srgb,var(--lblue) 30%,var(--paper))}
-.satRow .swatch{width:14px;height:14px;border-radius:4px;flex:none}
 .satChanges ol{display:grid;gap:10px;padding-left:20px;margin:0}
 .satChanges h4{margin:4px 0 8px}
 .satSnippet{display:block;color:var(--soft);font-size:var(--t-sub);margin:4px 0}
@@ -835,6 +837,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .reportCols{display:grid;grid-template-columns:minmax(0,3fr) minmax(280px,2fr);gap:16px;align-items:start}
 @media (max-width:900px){.reportCols{grid-template-columns:1fr}}
 .reportCols.wide{grid-template-columns:minmax(0,1fr)} /* the framework matrix needs the width; it scrolls inside, the page does not */
+.reportProduct{display:grid;gap:12px;align-content:start;padding-top:4px}
 .reportProduct h3,.reportDraft h3{margin:0}
 .reportCat{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
 .reportCat h4{margin:0;display:flex;gap:8px;align-items:center;font-size:var(--t-body)}
@@ -1266,7 +1269,6 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .strip.marks > span{-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(var(--u) - 1px),transparent calc(var(--u) - 1px) var(--u));mask:repeating-linear-gradient(90deg,#000 0 calc(var(--u) - 1px),transparent calc(var(--u) - 1px) var(--u))}
 .stripKey{margin:4px 0 0}
 .cmp th[scope=row]{vertical-align:middle;white-space:nowrap}
-.cmp th[scope=row] .swatch,.groupTable th .swatch{display:inline-block;vertical-align:-3px;margin-right:4px}
 .groupTable td{text-align:center;font-variant-numeric:tabular-nums}
 .groupTable th small{display:block;color:var(--soft);font-weight:400}
 /* Design round 18: a question's answers in clusters while reading */
@@ -1434,9 +1436,6 @@ html{-webkit-tap-highlight-color:transparent}
 .stopHead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:38px}
 .stopName{font-weight:600}
 .stopHead .small{color:var(--soft)}
-.stopBar{flex-basis:100%;display:block;height:5px;max-width:200px;border-radius:3px;background:var(--line);overflow:hidden}
-.stopBar i{display:block;height:100%;background:var(--lblue)}
-.stopBar.coded i{background:var(--yellow)}
 .lineChips{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .lineChip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--lblue);background:#e7f4f7;color:var(--ink);font:600 var(--t-sub)/1.2 "Figtree",system-ui,sans-serif}
 button.lineChip,button.stopName{cursor:pointer}
@@ -1455,17 +1454,20 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .leftOutList p{margin:0 0 2px}
 .lineBefore{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 0 38px}
 .lineBefore .lineChips{margin:0}
-/* On the method page the line runs across and wraps, so it stays short. */
-.routeLine.across{display:flex;flex-wrap:wrap;gap:6px 0}
-.routeLine.across > .stop{padding:0 8px 0 34px}
-.routeLine.across > .stop::before{width:24px;height:24px;top:7px;font-size:12px;line-height:20px}
-/* The link to the next step sits right after the step's name, not after
-   its chips: a step with wide chips left it floating far away (live walk,
-   7 Dec). */
-.routeLine.across > .stop::after{display:none}
-.routeLine.across > .stop:not(:last-child) > .stopHead::after{content:"";flex:none;width:12px;height:3px;border-radius:2px;background:var(--dblue);margin-left:-4px}
-.routeLine.across .lineChips{margin:0 0 4px}
-.routeLine.across .lineChip{min-height:26px;font-size:var(--t-foot)}
+/* On the method page the line runs across on one line (guidelines assessment, 8 Dec: the
+   wrapped line broke the path and the bottom bar cut it). Each step is a numbered circle on the
+   line with its name under it, wrapping inside its own column (a stepper). Narrow windows keep
+   the line going down. */
+@media (min-width:600px){
+  .routeLine.across{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .routeLine.across > .stop{padding:32px 4px 0;text-align:center}
+  .routeLine.across > .stop::before{left:50%;transform:translateX(-50%);top:0;width:26px;height:26px;font-size:12px;line-height:22px}
+  .routeLine.across > .stop::after{left:calc(50% + 15px);right:calc(15px - 50%);top:12px;bottom:auto;width:auto;height:3px}
+  .routeLine.across .stopHead{justify-content:center;min-height:0}
+  .routeLine.across .stopName{font-size:var(--t-sub);line-height:1.25;hyphens:auto}
+  .routeLine.across .lineChips{justify-content:center;margin:4px 0}
+  .routeLine.across .lineChip{min-height:26px;font-size:var(--t-foot)}
+}
 .mthStepsLine h3{margin:0}
 @media (pointer:coarse){button.lineChip,button.stopName{min-height:44px}}
 .projectHistory .lineChips{display:flex;max-height:none;overflow:visible}
@@ -1491,10 +1493,11 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
    in the table check's colours: question yellow, attribute light blue. */
 .colSheet{min-width:0}
 .xl .cAnswer{max-width:340px;font-weight:600}
-.xl .cPerson,.sheetKey .cPerson{background:color-mix(in srgb,var(--green) 25%,white)}
+.xl .cPerson{background:color-mix(in srgb,var(--green) 25%,white)}
 .xl .cUnused{color:var(--pencil);max-width:64px}
-.sheetKey .cUnused{background:var(--panel)}
-.xl.colSheet th{font-weight:700}
+.xl.colSheet th{font-weight:700;vertical-align:bottom}
+.xl.colSheet .colRole{display:block;font-weight:400;font-size:var(--t-foot);color:var(--soft);white-space:normal}
+.xl.colSheet th.cAnswer{border-bottom:2px solid var(--ink)}
 .xl.colSheet td{cursor:default}
 .xl.colSheet td:hover{outline:0}
 
@@ -1537,6 +1540,18 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
    The list takes no height of its own in the grid (so short steps keep
    their rows) and stays in view while the step scrolls. */
 .railMethod,.railTick,.railRing,.stepMeasure{display:none}
+/* The step ring (design round 33), in the list of steps and on the project overview. */
+.ring .track{fill:none;stroke:#c9cdd2;stroke-width:1.5}
+.ring.part .track{stroke:#e1e4e8;stroke-width:3}
+.ring .arc{fill:none;stroke:var(--dblue);stroke-width:3;stroke-linecap:round}
+.ring.worked .track{stroke:var(--dblue);stroke-width:1.5}
+.ring text{font:600 10.5px Figtree,system-ui,sans-serif;fill:var(--ink)}
+.ring.full circle{fill:var(--green)}
+.ring.full path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.homeRouteList > .stop::before{content:none}
+.homeRouteList .stopRing{position:absolute;left:0;top:3px;width:28px;height:28px;background:var(--paper)}
+.homeRouteList .stopRing svg{width:28px;height:28px;overflow:visible}
+.homeRouteList > .stop::after{top:32px}
 @media (min-width:1024px){
   .work:not(.atHome){display:grid;grid-template-columns:208px minmax(0,1fr);column-gap:32px;align-items:start;min-height:560px}
   .work:not(.atHome) > *{grid-column:2}
@@ -1555,13 +1570,6 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
   .work:not(.atHome) .routeStep:has(.railRing) > .n{display:none}
   .work:not(.atHome) .railRing{display:inline-grid;flex:none;width:24px;height:24px}
   .work:not(.atHome) .railRing svg{width:24px;height:24px;overflow:visible}
-  .ring .track{fill:none;stroke:#c9cdd2;stroke-width:1.5}
-  .ring.part .track{stroke:#e1e4e8;stroke-width:3}
-  .ring .arc{fill:none;stroke:var(--dblue);stroke-width:3;stroke-linecap:round}
-  .ring.worked .track{stroke:var(--dblue);stroke-width:1.5}
-  .ring text{font:600 10.5px Figtree,system-ui,sans-serif;fill:var(--ink)}
-  .ring.full circle{fill:var(--green)}
-  .ring.full path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .work:not(.atHome) .routeStep[aria-current="step"] .ring:not(.full) .track{fill:#fff}
   .work:not(.atHome) .stepMeasure:not([hidden]){display:block;margin:-2px 0 4px 38px;color:var(--soft);font-size:var(--t-foot)}
   .work:not(.atHome) .route .projectBox{display:block;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}

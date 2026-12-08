@@ -364,7 +364,7 @@ function hasSentences(text) {
 // computer is until they are ready.
 function similarBox(ws, inPanel = false) {
   if (!ws.similarVisible) {
-    return `<div class="sealed"><button class="btn small show" id="openHere" data-focus="openHere">Show similar answers</button>
+    return `<div class="sealed"><button class="btn small show showHide" id="openHere" data-focus="openHere">Show similar answers</button>
       <p data-help="Similar answers">${hiddenWhy(ws)} Showing them is always allowed and is written in the audit trail. “Show similar answers” shows them for this answer; “Show from now on”, beside them, keeps them shown.</p></div>`;
   }
   if (!ws.hasMeaning) return readyLineHtml(ws, '', { waiting: true });
@@ -378,8 +378,8 @@ function similarBox(ws, inPanel = false) {
       <span class="t clip">${nearHtml(ws, ws.answer(j), here)}</span><small><span class="nearNo" aria-hidden="true">${k + 1}</span>${why.open ? similarity.toFixed(2) : closenessLabel(similarity)} · ${esc(ws.studentName(j))}${why.open ? ` · ${sharedLine(ws, j)}` : ''}</small></button>${applyHtml(ws, apply, j, k)}</div>`).join('');
   const blind = ws.project.help !== HELP.WHILE;
   const seal = !blind ? '' : ws.project.similarOpen
-    ? '<button class="btn small show" id="sealAgain" data-focus="sealAgain">Hide again</button>'
-    : '<button class="btn small show" id="openForGood" data-focus="openForGood">Show from now on</button>';
+    ? '<button class="btn small show showHide" id="sealAgain" data-focus="sealAgain">Hide again</button>'
+    : '<button class="btn small show showHide" id="openForGood" data-focus="openForGood">Show from now on</button>';
   const whyButton = `<button class="btn small show${why.open ? ' on' : ''}" id="whyThese" data-focus="whyThese" aria-pressed="${why.open}">Why these?</button>`;
   const note = `<p class="small nearNote">${list.some(([j]) => hasSentences(ws.answer(j).text)) ? 'Underlined: the sentence with most words in common. ' : ''}Press one to open it.</p>`;
   // Design round 32: in the panel the tab names the view, so the note and
