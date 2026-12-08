@@ -66,8 +66,6 @@ Answer fingerprint	baseline 2026-12-06
 Answer id	baseline 2026-12-06
 Answer text	baseline 2026-12-06
 Answers	baseline 2026-12-06
-Answers by length	baseline 2026-12-06
-Answers by length…	baseline 2026-12-06
 Answers coded since	baseline 2026-12-06
 Answers coded “…”	baseline 2026-12-06
 Answers in the … “…”	baseline 2026-12-06
@@ -1075,6 +1073,15 @@ Settings	software: settings (every tool); folded clustering settings before the 
 Next most different: …	field: Patton, maximum variation (kept on purpose); followed by the waiting line
 Next time, start at Where I stopped …	plain: design round 41, a memo on the project names where to start next time (the overview says where you stopped)
 Where I stopped	plain: design round 41, the default of "Next time, start at" (same words as the overview)
+Answers by length in words	plain: names the bars (design round 42)
+Answers by question	plain: names the bars (design round 42)
+By question	plain: heading of the bars (design round 42)
+By length in words	plain: heading of the bars (design round 42)
+Key: …	software: tooltip naming a keyboard shortcut, as in macOS and Windows (design round 42)
+First sample: … of … students	field: random sample; Schreier 2012 trial coding, Mayring 2014 (design round 42)
+Code the remaining answers	guide
+(… of …, drawn at random)	field: random sample (design round 42)
+First sample of the students before the remaining answers…	field: trial coding on part of the material, Schreier 2012; Mayring 2014 (design round 42)
 Properties and dimensions	field: Strauss and Corbin 1990; Corbin and Strauss 2015 (properties and dimensions of a category; design round 44)
 Properties	field: Charmaz 2014 ch. 7; Glaser 1978 (properties of a category; design round 44)
 Properties: …	field: Strauss and Corbin 1990 (category properties, in the exported description)

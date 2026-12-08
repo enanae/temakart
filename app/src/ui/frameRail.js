@@ -47,7 +47,36 @@ export function markRail(container, ws) {
     measure.hidden = !text;
   }
   markNext(container, ws);
+  markSample(container, ws);
   placeProjectButtons(container);
+}
+
+// Design round 42: while there is a first sample, the list says so under
+// the method, and ends with the move to the remaining answers.
+function markSample(container, ws) {
+  const sample = ws.project.activeSample;
+  const head = $('.railMethod', container);
+  let line = $('.railSample', container);
+  if (head && !line) { line = document.createElement('span'); line.className = 'small railSample'; head.append(line); }
+  if (line) {
+    line.textContent = sample ? `First sample: ${sample.students.length} of ${sample.of} students` : '';
+    line.hidden = !sample;
+  }
+  const list = $('#routeList ol', container);
+  let row = $('#remainingRow', container);
+  if (list && !row && ws.codeRemaining) {
+    row = document.createElement('p');
+    row.id = 'remainingRow';
+    row.className = 'remainingRow';
+    row.innerHTML = '<button class="btn small" id="codeRemaining" data-focus="codeRemaining">Code the remaining answers</button>';
+    list.after(row);
+    $('#codeRemaining', row).onclick = () => ws.codeRemaining();
+  }
+  if (row) {
+    row.hidden = !sample;
+    const left = sample ? ws.answers.length - ws.sampleAnswers().length : 0;
+    $('#codeRemaining', row).title = sample ? `${left.toLocaleString('en-GB')} answers from the other ${sample.of - sample.students.length} students` : '';
+  }
 }
 
 // Design round 33: Next is the filled (main) button only once this step's
@@ -62,6 +91,8 @@ function markNext(container, ws) {
   try { progress = stepProgress(ws, step); } catch { /* counts not ready yet */ }
   const ready = !matchMedia(WIDE).matches || isView(step.tool) || (progress.share !== undefined ? isFull(progress) : progress.worked); // laptop first (Ane, 7 Dec): phones keep their look
   if (ready) delete next.dataset.notReady; else next.dataset.notReady = '';
+  // Design round 42: a full count makes the next step the main move.
+  if (matchMedia(WIDE).matches && isFull(progress)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;
 }
 
 // The coding screen knows its counts; the other screen has none to give.
@@ -79,6 +110,14 @@ function placeProjectButtons(container) {
   const inRail = matchMedia(WIDE).matches && !work.classList.contains('atHome');
   const target = inRail ? $('#routeList', container) : $('#stepHead .stepMoves', container);
   if (target && box.parentElement !== target) target.append(box);
+  // Design round 42: on a laptop Overview is the first of the project's
+  // buttons in the list, so the step's header holds only Help and Next.
+  const overview = $('#routeToggle', container);
+  const buttons = $('#projectButtons', container);
+  const moves = $('#stepHead .stepMoves', container);
+  if (!overview || !buttons || !moves) return;
+  if (inRail && overview.parentElement !== buttons) buttons.prepend(overview);
+  if (!inRail && overview.parentElement !== moves) moves.prepend(overview);
 }
 
 // The list follows the window when it is made narrower or wider.

@@ -2,6 +2,7 @@
 // computer helps, what they expected to find, their codes, and the history
 // of decisions. Saved with the themes, in this browser only.
 import { SAMPLE, sampleOf, sampleWhere } from './theoreticalSampling.js';
+import { sampleSourceOf, drawSample } from './firstSample.js';
 import { ProjectHistory } from './history.js';
 import { CodeBook } from './codes.js';
 import { CategoryBook } from './categories.js';
@@ -60,7 +61,7 @@ const RENAMED_STEPS = Object.freeze({ 'Theoretical saturation': 'Theoretical sam
 const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -87,6 +88,7 @@ export class Project {
     this.loopEnded = loopEnded; // { at, round } once the person ended the loop
     this.expectation = expectation; // { text, at } or null
     this.familiarisation = Familiarisation.fromJSON(familiarisation); // whole interviews read before coding
+    this.firstSample = firstSample; // design round 42: { students, seed, of, source, done } , null for the whole file, undefined until the file is known
     this.codingQuestion = codingQuestion; // design round 9: code one question at a time, or null for all
     this.codingPattern = codingPattern; // design round 31: read one named pattern (its id), the unnamed clusters ('unnamed'), the theoretical sample ('sample'), or null
     this.codingSample = sampleOf(codingSample); // design round 39: the last theoretical sample, { categoryId, name, group, ids, at }
@@ -141,7 +143,8 @@ export class Project {
     this.visitedSteps = new Set();
     this.workStep = null;
     this.plan = null; // a plan names a step of the old route
-    if (otherLoop) { this.rounds = []; this.loopEnded = null; } // another method's loop starts at round 1
+    if (otherLoop) { this.rounds = []; this.loopEnded = null; }
+    if (!first && !this.readAnswers.size && !this.codes.byAnswer.size) this.firstSample = undefined; // design round 42: drawn again for the new method // another method's loop starts at round 1
     this.history.add(`${first ? 'Chose' : 'Changed'} the method: ${label}`, { ...METHOD, flag: resets.length ? `Back to this method’s defaults: ${resets.join('; ')}. The codes stay.` : '' });
     if (this.help === null) this.history.add(`Chose when the computer helps: ${HELP_NAMES[help]}`, METHOD);
     else if (help !== this.help) this.history.add(`Switched when the computer helps to: ${HELP_NAMES[help]}`, METHOD);
@@ -711,6 +714,47 @@ export class Project {
     return quote;
   }
 
+  // Design round 42: the first sample, drawn once the file is known, for a
+  // method whose sources develop the codes on part of the material. A
+  // project that already holds reading or codes (saved before 8 Dec 2026)
+  // keeps working on the whole file. Returns whether anything changed.
+  ensureFirstSample(personIds, seed = Date.now() % 2147483647) {
+    if (this.firstSample !== undefined || !this.method) return false;
+    const source = sampleSourceOf(this.method);
+    const fresh = !this.readAnswers.size && !this.codes.byAnswer.size;
+    const drawn = source && fresh ? drawSample(personIds, seed) : null;
+    this.firstSample = drawn ? { ...drawn, source, done: false } : null;
+    if (drawn) this.history.add(`First sample: ${drawn.students.length} of ${drawn.of} students drawn at random (seed ${seed}), to develop the codes before coding the remaining answers; ${source}`, METHOD);
+    return true;
+  }
+
+  // The first sample while it is being worked on, or null.
+  get activeSample() { return this.firstSample && !this.firstSample.done ? this.firstSample : null; }
+
+  // Turns from the first sample to the remaining answers.
+  codeRemainingAnswers() {
+    if (!this.activeSample) return;
+    this.firstSample = { ...this.firstSample, done: true };
+    this.history.add(`Coding the remaining answers, after the first sample of ${this.firstSample.students.length} students`, METHOD);
+  }
+
+  // The Method panel's choice: a first sample (drawn again if there was
+  // none), or the whole file from the start.
+  useFirstSample(on, personIds, seed = Date.now() % 2147483647) {
+    if (on && this.activeSample) return;
+    if (!on) {
+      if (!this.activeSample) return;
+      this.firstSample = null;
+      this.history.add('Switched off the first sample: every step counts the whole file', METHOD);
+      return;
+    }
+    const source = sampleSourceOf(this.method) ?? 'developing the codes on part of the material before coding the rest (Schreier 2012)';
+    const drawn = drawSample(personIds, seed);
+    if (!drawn) return;
+    this.firstSample = { ...drawn, source, done: false };
+    this.history.add(`First sample: ${drawn.students.length} of ${drawn.of} students drawn at random (seed ${seed}), to develop the codes before coding the remaining answers; ${source}`, METHOD);
+  }
+
   // Design round 9: the coding order keeps to one question (its value in
   // the file), or to all questions with null. label: the question in words.
   codeOneQuestion(question, label) {
@@ -958,6 +1002,7 @@ export class Project {
       codingQuestion: this.codingQuestion,
       codingPattern: this.codingPattern,
       codingSample: this.codingSample,
+      firstSample: this.firstSample,
     };
   }
 }

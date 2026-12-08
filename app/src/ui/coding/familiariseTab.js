@@ -51,7 +51,8 @@ const modeChoice = (mode) => `<label class="famOrder"><span class="small">Read</
 export function renderFamiliariseTab(body, ws) {
   const fam = ws.project.familiarisation;
   if (fam.modeFor(medianInterviewWords(ws.answers)) === MODES.QUESTION) { renderByQuestion(body, ws); return; }
-  const list = interviews(ws);
+  // Design round 42: while there is a first sample, only its students.
+  const list = interviews(ws).filter((iv) => ws.inSample(iv.personId));
   let at = list.findIndex((iv) => iv.personId === fam.current);
   if (at < 0) { at = 0; fam.open(list[0].personId); ws.save(); }
   const interview = list[at];
@@ -169,7 +170,7 @@ function wireChoices(body, ws) {
 function byQuestion(ws) {
   const questions = [];
   const answers = new Map();
-  for (const a of ws.answers) {
+  for (const a of ws.sampleAnswers()) {
     if (!answers.has(a.question)) { answers.set(a.question, []); questions.push(a.question); }
     answers.get(a.question).push({ ...a, group: Object.values(a.background ?? {}).join(' · ') });
   }

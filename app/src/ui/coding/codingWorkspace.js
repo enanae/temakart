@@ -114,6 +114,7 @@ export class CodingWorkspace {
     this.loopBar = new LoopBar(this);
     this.answers = answersFromUnits(corpus.units);
     this.indexById = new Map(this.answers.map((a, i) => [a.id, i]));
+    this.sampleDrawn = this.project.ensureFirstSample(this.answers.map((a) => a.personId)); // design round 42, saved on mount
     carryThemesIntoCodes(this.project, session.themes, (unitId) => corpus.unit(corpus.indexOf(unitId))?.answerId);
     this.numbers = blindNumbers(this.answers.map((a) => a.personId));
     this.sharedWords = new SharedWords(this.answers.map((a) => a.text));
@@ -210,6 +211,7 @@ export class CodingWorkspace {
       openMemos: () => this.showTab('memos', 'memoText'),
       outputs: (box, draw) => renderOutputs(box, this, draw), // design round 35
     });
+    if (this.sampleDrawn) { this.sampleDrawn = false; this.save(); }
     this.render();
   }
 
@@ -384,10 +386,36 @@ export class CodingWorkspace {
     else if (answerBox && answerBox.getBoundingClientRect().top < 0) answerBox.scrollIntoView({ block: 'start' });
   }
 
+  // Design round 42: whether a student is in the first sample, while there
+  // is one (every student otherwise).
+  inSample(personId) {
+    const sample = this.project.activeSample;
+    if (!sample) return true;
+    if (this.sampleSet?.from !== sample) this.sampleSet = { from: sample, set: new Set(sample.students) };
+    return this.sampleSet.set.has(personId);
+  }
+
+  // The answers of the first sample, or all answers when there is none.
+  sampleAnswers() {
+    return this.project.activeSample ? this.answers.filter((a) => this.inSample(a.personId)) : this.answers;
+  }
+
+  // Design round 42: from the first sample to the remaining answers, on
+  // the coding step.
+  codeRemaining() {
+    this.project.codeRemainingAnswers();
+    this.save();
+    this.openStepWithTab('code');
+    const i = this.nextInMixedOrder();
+    if (i !== null) this.go(i);
+    this.say('Coding the remaining answers. Every step now counts the whole file.');
+  }
+
   // Design round 9: whether an answer is in the question being coded.
   inScope(i) {
     const pattern = this.patternScope();
     if (pattern) return pattern.set.has(this.answers[i].id);
+    if (!this.inSample(this.answers[i].personId)) return false;
     const question = this.project.codingQuestion;
     return question === null || this.answers[i].question === question;
   }

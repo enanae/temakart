@@ -7,6 +7,7 @@
 import { modelPartHtml, wireModelPart } from './computerTools/modelPart.js';
 import { $, esc } from './dom.js';
 import { METHODS } from '../core/methods.js';
+import { sampleSourceOf } from '../core/firstSample.js';
 import { toolSwitches, routeOf, toolOn, corpusToolOn } from '../core/route.js';
 import { stopFrom } from '../core/computerHelp.js';
 import { computerHelpHtml } from './computerHelpView.js';
@@ -59,10 +60,23 @@ export function methodPanelHtml(project, adding, explain = '') {
     <div class="nav"><button class="btn small go" id="changeMethod" data-focus="changeMethod">Change method</button>
       <button class="btn small make" id="addSteps" data-focus="addSteps" aria-expanded="${adding}">Add steps from another method</button></div>
     ${adding ? addHtml() : ''}
+    ${firstSampleHtml(project)}
     ${routeLineHtml(line)}
     ${trayHtml(line.tray)}
     ${computerBlock(project, explain)}
     ${aboutHtml(switches)}`;
+}
+
+// Design round 42: whether the codes are developed on a first sample of
+// the students, with the method's source; gone once the remaining answers
+// are being coded.
+function firstSampleHtml(project) {
+  const sample = project.firstSample;
+  if (sample?.done) return '';
+  const on = Boolean(sample);
+  const source = sample?.source ?? sampleSourceOf(project.method);
+  return `<label class="toggle firstSampleChoice"><input type="checkbox" id="firstSample" data-focus="firstSample"${on ? ' checked' : ''}> First sample of the students before the remaining answers${on ? ` (${sample.students.length} of ${sample.of}, drawn at random)` : ''}</label>
+    ${source ? `<p class="small">${esc(source.charAt(0).toUpperCase() + source.slice(1))}.</p>` : ''}`;
 }
 
 // actions: { choose(), switchTool(id, on), addSteps(methodId, kindId),
@@ -71,6 +85,8 @@ export function methodPanelHtml(project, adding, explain = '') {
 export function wireMethodPanel(box, actions, { toggleAdding, wireExplain = () => {} }) {
   fillHelp($('#methodHelp', box), $('#methodHelpBtn', box), box);
   $('#changeMethod', box).onclick = actions.choose;
+  const sample = $('#firstSample', box);
+  if (sample) sample.onchange = () => actions.firstSample?.(sample.checked);
   const add = $('#addSteps', box);
   if (add) add.onclick = toggleAdding;
   const yes = $('#addStepsYes', box);

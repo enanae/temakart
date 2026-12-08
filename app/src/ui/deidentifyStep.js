@@ -54,7 +54,11 @@ function contextOf(row, texts, deid) {
   if (!row.places.length) return 'Not found yet. It is checked for again whenever this step opens.';
   const use = row.places[0];
   const replaced = deid.isReplaced(row.key) && !deid.isByUse(row.key);
-  return contextAt(texts, use, replaced ? () => tag(deid.labelFor(row.key, texts[use.i].personId)) : markedWord);
+  if (replaced) return contextAt(texts, use, () => tag(deid.labelFor(row.key, texts[use.i].personId)));
+  // Design round 42: pointing at or focusing Replace shows, in this
+  // example, the placeholder the word would become (styles.css .deidPreview).
+  const label = row.kind ? deid.previewLabel(row, texts[use.i].personId) : '';
+  return contextAt(texts, use, (word) => `${markedWord(word)}${label ? `<span class="placeholder deidPreview" aria-hidden="true">${esc(label)}</span>` : ''}`);
 }
 
 // Use by use: each use in the answers with its own Replace and Keep.
@@ -184,7 +188,7 @@ export function renderDeidentifyStep(body, ws) {
     <p class="toolSwitches"><button class="toolSwitch" role="switch" aria-checked="${Boolean(project.deid.showToCheck)}" id="deidMarks" data-focus="switch-deidMarks">
       <span class="track" aria-hidden="true"><span class="knob"></span></span><b>Show words to check while reading</b></button></p>
     <form class="deidAdd" id="deidAddForm">
-      <label for="deidAdd" class="small">Add a word or phrase to check <kbd>A</kbd></label>
+      <label for="deidAdd" class="small">Add a word or phrase to check <kbd class="keyHint">A</kbd></label>
       <input class="field" id="deidAdd" data-focus="deidAdd" autocomplete="off">
       <button class="btn small make" data-focus="deidAddYes">Add</button>
       <span class="small" id="deidAddError" role="alert"></span>

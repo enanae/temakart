@@ -9,7 +9,7 @@
 import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { titleWithHelpHtml, fillHelp } from './help.js';
-import { BANDS, SHORT_WORDS } from '../core/dataShape.js';
+import { shapeHtml } from './dataShapeView.js';
 import {
   GROUPS, FAMILIES, familyOf, approachOf, OWN, TOOL_STATE,
   methodById, kindOf, presetFor, toolById, helpBuilt, TOOLS,
@@ -192,24 +192,6 @@ function chosenLabel({ method, kind, tools }) {
 // Shape check (6 Dec 2026): the data comes before the method. A short
 // overview of the answers, counts only, on top of the first choice.
 // shape: dataShape(answers); nameOf(question): the question as shown.
-function shapeHtml(shape, nameOf) {
-  if (!shape?.answers) return '';
-  const most = Math.max(...shape.bands);
-  const bars = BANDS.map(([label], k) => `<li><span class="small">${esc(label)}: ${shape.bands[k]}</span><span class="shapeBar" style="width:${Math.round((shape.bands[k] / most) * 100)}%"></span></li>`).join('');
-  const per = shape.questions.length > 1 && shape.questions.length <= 8
-    ? `<ul class="shapeQuestions small">${shape.questions.map((q) => `<li><b>${esc(nameOf(q.question))}</b>: ${plural(q.answers, 'answer')}, median ${plural(q.medianWords, 'word')}</li>`).join('')}</ul>`
-    : '';
-  const extra = [shape.short && `${shape.short} of ${SHORT_WORDS} words or fewer`, shape.lists && `${plural(shape.lists, 'list')}`].filter(Boolean).join(', ');
-  // Design round 17 (round 8, problem 3): one sentence, the bars and the
-  // questions folded, so the method list is in view on a phone too.
-  return `<section class="dataShape" aria-labelledby="shapeTitle">
-    <p><b id="shapeTitle">Your data:</b> ${plural(shape.answers, 'answer')} from ${plural(shape.students, 'student')}${shape.questions.length > 1 ? ` to ${plural(shape.questions.length, 'question')}` : ''}. Half the answers have ${plural(shape.medianWords, 'word')} or fewer${extra ? ` (${extra})` : ''}.</p>
-    <details><summary>Answers by length${per ? ' and by question' : ''}</summary>
-    <ul class="shapeBands" aria-label="Answers by length">${bars}</ul>
-    ${per}</details>
-  </section>`;
-}
-
 export function renderMethodScreen(container, options) {
   const { current = null, preconceptions = '', onChoose, onCancel = null, resets = [], shape = null, nameOf = (q) => q } = options;
   let state = firstState(current);

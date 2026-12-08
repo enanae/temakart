@@ -68,6 +68,9 @@ export function methodDraft(project, facts) {
   if (project.expectation?.text) say(`Before reading the answers, I wrote down my preconceptions about what I expected to find (${date(project.expectation.at)}), to make my own assumptions visible.`, [9]);
 
   say(`The material was ${count(facts.answers, 'free-text answer')} from ${count(facts.students, 'student')}.`);
+  // Design round 42: the first sample, with its size, how it was drawn and its source.
+  const first = project.firstSample;
+  if (first) say(`The codes were first developed on a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}), following ${first.source}${first.done ? '; the remaining answers were then coded with them' : '; the remaining answers are not coded yet'}.`, [25]);
   const codes = project.codes.names().length;
   if (codes) {
     const coded = project.codes.byAnswer.size;

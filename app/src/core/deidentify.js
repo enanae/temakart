@@ -303,6 +303,15 @@ export class Deidentification {
     return entry.label ?? `[${PLACEHOLDER_NAMES[entry.kind]} ${this.#numberFor(key, personId)}]`;
   }
 
+  // The placeholder a word not yet replaced would show in one student's
+  // answers, without replacing it (design round 42: Replace previews it).
+  previewLabel(row, personId) {
+    if (this.replaced[row.key]) return this.labelFor(row.key, personId);
+    const scope = scopeOf(personId);
+    const used = Object.values(this.replaced).filter((e) => e.kind === row.kind).map((e) => e.numbers[scope] ?? 0);
+    return `[${PLACEHOLDER_NAMES[row.kind]} ${Math.max(0, ...used) + 1}]`;
+  }
+
   // The labels a word shows, one per student, in number order.
   labelsOf(key) {
     const entry = this.replaced[key];

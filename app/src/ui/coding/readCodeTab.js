@@ -188,8 +188,9 @@ function questionScope(ws) {
   const questions = [...new Set(ws.answers.map((a) => a.question))];
   const { patterns, groups: run } = ws.project.computerTools;
   const sample = ws.project.codingSample;
+  const first = ws.project.activeSample; // design round 42
   const check = sampleProgress(ws.project);
-  if (questions.length < 2 && !patterns.length && !sample && !check) return '';
+  if (questions.length < 2 && !patterns.length && !sample && !check && !first) return '';
   const chosen = ws.project.codingQuestion;
   const pattern = ws.project.codingPattern;
   const option = (value, label, selected) => `<option value="${esc(value)}"${selected ? ' selected' : ''}>${esc(label)}</option>`;
@@ -199,9 +200,13 @@ function questionScope(ws) {
   const patternOptions = named.length ? `<optgroup label="Patterns">${[...named, ...unnamed].join('')}</optgroup>` : '';
   // Design round 39: the last theoretical sample, made in the saturation step.
   const sampleOption = sample ? `<optgroup label="Theoretical sampling">${option(`p:${SAMPLE}`, `for “${sample.name}” · ${plural(sample.ids.length, 'answer')}`, pattern === SAMPLE)}</optgroup>` : '';
+  // Design round 42: while there is a first sample, "all answers" is its
+  // answers, and the remaining answers are one choice away.
+  const all = first ? `the first sample · ${plural(first.students.length, 'student')}` : 'all answers';
+  const remaining = first ? option('remaining', 'the remaining answers', false) : '';
   // Design round 43: the reliability sample, with how far it is coded.
   const checkOption = check ? option(`p:${RELIABILITY}`, `the reliability sample · ${check.done} of ${check.size} read`, pattern === RELIABILITY) : '';
-  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', 'all answers', chosen === null && pattern === null)}${checkOption}${questionOptions}${patternOptions}${sampleOption}</select></label>`;
+  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${questionOptions}${patternOptions}${sampleOption}</select></label>`;
 }
 
 // The student's answers, in file order, as indexes; one entry when the
@@ -411,7 +416,7 @@ export function renderReadCodeTab(body, ws) {
         <p class="formError" id="codeError" role="alert"></p>
       </form>
       <p class="small keyLine" id="codeKeys">${keyText}</p>
-      ${sentences ? '<p class="small keyLine" id="partKeys">Click a sentence or select words to code part of it. Keys: ↓ ↑, Shift+↓, C.</p><p data-help="Coding part of an answer">To code part of the answer, click a sentence or select words. With the answer in focus: ↓ ↑ choose a sentence, Shift+↓ takes the next one too, C codes it.</p>' : ''}
+      ${sentences ? '<p class="small" id="partKeys">Click a sentence or select words to code part of it.<span class="keyLine"> Keys: ↓ ↑, Shift+↓, C.</span></p><p data-help="Coding part of an answer">To code part of the answer, click a sentence or select words. With the answer in focus: ↓ ↑ choose a sentence, Shift+↓ takes the next one too, C codes it.</p>' : ''}
       ${answerMemos(ws)}
       ${similarInRow ? similarBox(ws) : ''}`;
   const rows = inList ? questionRows(ws) : [];
@@ -585,6 +590,7 @@ function wire(body, ws) {
   if (scope) {
     scope.onchange = () => {
       ws.focusNext('questionScope');
+      if (scope.value === 'remaining') { ws.codeRemaining(); return; } // design round 42
       if (scope.value.startsWith('p:')) {
         ws.readPattern(scope.value.slice(2), scope.value === `p:${RELIABILITY}` ? 'the reliability sample' : scope.value === `p:${SAMPLE}` ? `the theoretical sample ${scope.selectedOptions[0].textContent.split(' · ')[0]}` : scope.value === `p:${UNNAMED}` ? 'the unnamed clusters' : `the pattern ${scope.selectedOptions[0].textContent.split(' · ')[0]}`);
         return;

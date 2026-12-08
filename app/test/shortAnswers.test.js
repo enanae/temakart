@@ -20,7 +20,7 @@ test('a framework cell counts a short answer as the student’s own words', () =
 test('one-sentence answers get no underline and no sentence-keys line', () => {
   const src = read('ui/coding/readCodeTab.js');
   assert.match(src, /const near = hasSentences\(item\.text\) \? closestSentence/);
-  assert.match(src, /\$\{sentences \? '<p class="small keyLine" id="partKeys">/);
+  assert.match(src, /\$\{sentences \? '<p class="small" id="partKeys">/);
 });
 
 test('screens say “answers”, not “interview”, about one student’s text', () => {
@@ -208,7 +208,10 @@ test('design round 17: the overview opens on where you stopped and your last ses
   assert.doesNotMatch(home, /homeCodebook|homeSession/, 'no codebook box, no separate last-session box');
   assert.match(home, /const MEMOS_SHOWN = 1;/);
   const method = readFileSync(new URL('../src/ui/methodScreen.js', import.meta.url), 'utf8');
-  assert.match(method, /<details><summary>Answers by length/, 'length bands folded');
+  assert.match(method, /\$\{current \? '' : shapeHtml\(shape, nameOf\)\}/, 'the shape sits above the method list only when given');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /shape: file\.shapeShown \? null : dataShape/, 'design round 42: files checked on the column check, where the shape is open, do not show it again above the methods');
+  assert.doesNotMatch(readFileSync(new URL('../src/ui/dataShapeView.js', import.meta.url), 'utf8'), /<details/, 'design round 42: the shape is open, not folded');
 });
 
 test('first-session study: the coding list opens on the answer being coded, no rows before it, one Show all button', () => {

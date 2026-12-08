@@ -36,11 +36,18 @@ function shareOf(ws, step) {
       const rows = safeRows(ws);
       return rows ? of(rows.filter((r) => project.deid.isChecked(r.key)).length, rows.length) ?? 1 : null;
     }
-    case 'familiarisation': return of(project.readAnswers.size, total);
+    case 'familiarisation': {
+      // Design round 42: while there is a first sample, its answers.
+      const inSample = sampleOf(ws);
+      if (inSample) return of(inSample.filter((a) => project.readAnswers.has(a.id)).length, inSample.length);
+      return of(project.readAnswers.size, total);
+    }
     case 'readCode':
     case 'preliminaryCoding': {
       const scope = project.codingPattern !== null ? ws.patternScope?.() : null;
       if (scope) return of(scope.ids.filter((id) => project.readAnswers.has(id)).length, scope.ids.length);
+      const inSample = sampleOf(ws);
+      if (inSample) return of(inSample.filter((a) => project.codes.codesOf(a.id).length).length, inSample.length);
       return of(project.codes.byAnswer.size, total);
     }
     case 'codeCards': {
@@ -58,6 +65,11 @@ function shareOf(ws, step) {
     }
     default: return null;
   }
+}
+
+// The first sample's answers while there is one, else null.
+export function sampleOf(ws) {
+  return ws.project.activeSample && ws.sampleAnswers ? ws.sampleAnswers() : null;
 }
 
 function safeRows(ws) {

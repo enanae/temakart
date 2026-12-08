@@ -37,6 +37,7 @@ import { startIsolation } from './isolation.js';
 import { PlaceHistory } from './ui/placeHistory.js';
 import { railHeadHtml } from './ui/frameRail.js';
 import { startSubmitKey } from './ui/submitKey.js';
+import { watchKeys } from './ui/keysInUse.js';
 
 const watch = new NetworkWatch();
 const model = new ModelClient(watch);
@@ -191,6 +192,7 @@ function showColumns({ sheets, fileName, key, buffer, onTable = null, refiCodes 
         fileName,
         buffer,
         sessionKey: columnsSessionKey(key, mapping),
+        shapeShown: true,
       });
     },
   });
@@ -208,7 +210,8 @@ function read(file) {
   }
   atTop();
   renderMethodScreen(screen, {
-    shape: dataShape(file.answers),
+    // Design round 42: shown on the column check; only files that skipped it get it here.
+    shape: file.shapeShown ? null : dataShape(file.answers),
     nameOf: (question) => file.questionTexts?.get?.(question) || `${file.questionPrefix ?? 'Question '}${question}`,
     onChoose: (method, preconceptions) => {
       session.project.chooseMethod(method, preconceptions);
@@ -370,6 +373,8 @@ async function startReading(file, session) {
     }, focusKey),
     addSteps: (methodId, kindId, focusKey) => changeRoute(() => project.addSteps(methodId, kindId, methodLabel(methodId, kindId)), focusKey),
     modelChoice: () => modelChoice(),
+    // Design round 42: a first sample of the students, or the whole file.
+    firstSample: (on) => changeRoute(() => project.useFirstSample(on, corpus.units.map((u) => u.personId)), 'firstSample'),
     overview: () => {
       if (workspace instanceof CodingWorkspace) workspace.showTab('home', 'homeTitle');
       else mountWorkspace(project.step ?? startStep(steps, null), { opening: true });
@@ -489,5 +494,6 @@ const meter = computerMeter($('#privacy'));
 startArrowGroups();
 startSubmitKey();
 mountVersion($('#version'));
+watchKeys(); // design round 42: key letters once the keyboard is in use
 watchMainMove(); // design round 37: one full fill per view, the next move
 showStart(places.left?.session);
