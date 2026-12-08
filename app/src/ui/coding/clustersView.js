@@ -50,7 +50,7 @@ export function clustersView(ws, groups) {
   }).join('')}</tr>`).join('');
   const scope = run.questionLabel ? ` in ${esc(run.questionLabel)}` : '';
   return `<div class="cmpTop"><div><h2>${clustersViewLabel(run)}</h2><span class="small">Students with an answer in each ${noun}${scope}, out of the students in each group</span></div></div>
-    <div class="gridWrap"><table class="cmp"><caption class="srOnly">Students with an answer in each ${noun}, out of the students in each group</caption>${head}${body}</table></div>
+    <div class="gridWrap" tabindex="0" role="region" aria-label="Students per ${noun}, by group"><table class="cmp"><caption class="srOnly">Students with an answer in each ${noun}, out of the students in each group</caption>${head}${body}</table></div>
     ${run.question === null ? `<p class="small">A student with answers in more than one ${noun} counts in each of them.</p>` : ''}
     <p class="small">The computer formed these ${noun}s: each is a pattern to read, not a finding (Nelson 2020). Code the answers to count what they mean.</p>`;
 }
