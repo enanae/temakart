@@ -104,7 +104,7 @@ function looseBox(ws) {
 // field as "What makes it different" in other methods.
 const isPhen = (ws) => ws.project.method?.id === 'phen';
 
-// Design round 43, option A: in grounded theory the same box is the
+// Design round 44, option A: in grounded theory the same box is the
 // category's definition, and under it its properties, each with its
 // dimension as a range. A blank row at the end takes the next property.
 function propertiesHtml(ws, category) {
@@ -403,7 +403,7 @@ function wire(body, ws) {
   }
 }
 
-// Design round 43: properties are kept as typed; the audit trail gets a
+// Design round 44: properties are kept as typed; the audit trail gets a
 // line when a box is left. Enter in a range box goes on to the next row.
 function wireProperties(body, ws) {
   const book = ws.project.categories;

@@ -140,7 +140,7 @@ function judgeCells(ws, row) {
   return `<td>${memoCell}</td><td>${judge}</td>`;
 }
 
-// Design round 43: where categories have properties, a column says when
+// Design round 44: where categories have properties, a column says when
 // each last gained one (Charmaz 2014: saturated when new data no longer
 // brings out new properties).
 function rowHtml(ws, row, answers, on, judging, properties) {

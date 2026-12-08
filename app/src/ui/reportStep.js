@@ -66,7 +66,7 @@ function productHtml(ws, context) {
   return main === MAIN.MATRIX ? `${matrixHtml(ws, context)}<h4 class="reportPart">Themes with quotes</h4>${groups}${extras}` : `${groups}${extras}`;
 }
 
-// Design round 43: a grounded theory category shows its definition and
+// Design round 44: a grounded theory category shows its definition and
 // its properties with their ranges; other methods what sets it apart.
 function categoryText(project, category) {
   if (!propertiesLabel(project.method)) return category.difference ? `<p class="small">What sets it apart: ${esc(category.difference)}</p>` : '';

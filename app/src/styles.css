@@ -499,7 +499,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .cat .diff b,.defineRow .diff b{color:var(--ink);font-weight:600;font-size:var(--t-foot)}
 .cat .diff textarea,.defineRow .diff textarea{font:var(--t-sub)/1.45 "Figtree",system-ui,sans-serif;border:1px solid var(--line);border-radius:8px;padding:6px 8px;resize:vertical;color:var(--ink)}
 .cat .diff textarea:focus-visible,.defineRow .diff textarea:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-/* Design round 43: a grounded theory category's properties, each with its
+/* Design round 44: a grounded theory category's properties, each with its
    range (dimension), in a grid under the definition. */
 .cat .props{display:grid;gap:4px;font-size:var(--t-sub);color:var(--soft)}
 .cat .props>b{color:var(--ink);font-weight:600;font-size:var(--t-foot)}
@@ -726,7 +726,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 
 /* Epic E1: the Saturation step */
 .satStep{display:grid;gap:12px;max-width:760px}.satStep h2,.satStep p{margin:0}
-/* Design round 43: the per-category table has a column more in grounded
+/* Design round 44: the per-category table has a column more in grounded
    theory; it takes the room beside it rather than wrapping every heading. */
 .satStep:has(.satRows){max-width:1120px}
 .satChart{display:block;max-width:100%;height:auto}
@@ -993,7 +993,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .theoryAdd{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
 .surprise{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 .focusedStep{display:grid;gap:16px;max-width:1200px}
-/* Design round 43, F1: the code pressed in the list shows beside it. */
+/* Design round 44, F1: the code pressed in the list shows beside it. */
 .focusSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
 @media (max-width:900px){.focusSplit{grid-template-columns:minmax(0,1fr)}}
 .focusView{position:sticky;top:8px;display:grid;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--paper)}

@@ -92,7 +92,7 @@ export function newInLast(project, n = DEFAULT_STEP) {
 // changes, oldest first: [{ kind: 'new' | 'card' | 'property', code?, property?, answerId?, at, place }];
 // lastNew and lastCard: the last change of each kind, or null. A last row
 // with id null holds the codes in no category, when there are any.
-// Design round 43: in grounded theory a category also changes when it
+// Design round 44: in grounded theory a category also changes when it
 // gains a property (kind 'property', with the property's name).
 export const CHANGE = Object.freeze({ NEW: 'new', CARD: 'card', PROPERTY: 'property' });
 

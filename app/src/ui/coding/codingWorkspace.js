@@ -1199,7 +1199,7 @@ export class CodingWorkspace {
     this.save();
   }
 
-  // ---- design round 43: a category's properties and dimensions ----
+  // ---- design round 44: a category's properties and dimensions ----
   // A new property is work on the step; typing a range is kept as typed.
   addProperty(category, name) {
     const property = this.project.categories.addProperty(category, name, Date.now());

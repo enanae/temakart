@@ -1,4 +1,4 @@
-// Design round 43, option A: a grounded theory category has a definition
+// Design round 44, option A: a grounded theory category has a definition
 // and properties, each with its dimension as a range; the saturation table
 // says when a category last gained a property.
 import { test } from 'node:test';
