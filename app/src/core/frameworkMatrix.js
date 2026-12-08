@@ -143,7 +143,7 @@ export function matrixTables(project, { answers, numbers, groupNames, leaveOut =
     const rows = [...people.values()].filter((p) => codes.some((code) => has(p.personId, code))).map((p) => ({
       personId: p.personId,
       student: `Student ${numbers.get(p.personId)}`,
-      groups: groupNames.map((name) => (leaveOut.has(groupKeyOf(p.background, groupNames)) ? LEFT_OUT : p.background?.[name] || '(none)')),
+      groups: groupNames.map((name) => (leaveOut.has(groupKeyOf(p.background, groupNames)) ? LEFT_OUT : String(p.background?.[name] || '(none)'))),
       cells: codes.map((code) => {
         if (!has(p.personId, code)) return CELL.NOT_INDEXED;
         const text = project.matrix.summary(p.personId, code);

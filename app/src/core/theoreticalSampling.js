@@ -7,6 +7,7 @@
 // Strauss (2015) allow in data already collected. The sample is the
 // answers closest to the category's coded answers that have not been
 // read, from every group or from one; only answer ids are kept.
+import { inGroupValue, NONE } from './ticks.js';
 import { searchVector, closestAnswers } from './closeToCode.js';
 
 export const SAMPLE = 'sample';
@@ -31,7 +32,7 @@ export function sampleIds({ vectors, answers, coded, read, group = null, size = 
   const search = searchVector(null, coded.map((i) => vectors[i]));
   const skip = new Set(coded);
   answers.forEach((a, i) => { if (read.has(a.id)) skip.add(i); });
-  const inGroup = (i) => !group || (answers[i].background?.[group.by] ?? '') === group.value;
+  const inGroup = (i) => !group || inGroupValue(answers[i].background?.[group.by] ?? '', group.value || NONE);
   const ranked = closestAnswers(vectors, search, skip).filter(({ index }) => inGroup(index));
   if (toward !== TOWARD.EDGE) return ranked.slice(0, size).map(({ index }) => answers[index].id);
   const wide = Math.max(size * NEIGHBOURHOOD_SAMPLES, Math.ceil(ranked.length * NEIGHBOURHOOD_SHARE));

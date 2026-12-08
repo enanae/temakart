@@ -70,8 +70,8 @@ test('each open question becomes an answer of the same person, named by its cell
   assert.equal(answers.length, 12 * 2 - 2 - 1);
   assert.deepEqual(answers.slice(0, 2).map((a) => [a.answerId, a.personId, a.question]), [['H2', '47190', 'fordel'], ['I2', '47190', 'ulempe']]);
   assert.ok(!answers.some((a) => a.personId === '47195'));
-  assert.equal(answers[0].background.retning, 'eng');
-  assert.equal(answers[2].background.retning, 'hum');
+  assert.equal(String(answers[0].background.retning), 'eng');
+  assert.equal(String(answers[2].background.retning), 'hum');
 });
 
 test('a saved setup from before 8 Dec, with one text column, reads as before', () => {

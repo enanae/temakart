@@ -68,3 +68,37 @@ test('the methods section draft says how many rows were left out for consent', (
   const text = methodDraft(new Project(), facts).map((s) => s.text).join(' ');
   assert.match(text, /2 rows where the consent question \(samtykke\) was answered no were left out before reading\./);
 });
+
+// Follow-up stories (8 Dec): a person can change a column's kind, and a
+// tick-box set is compared box by box (multiple response set).
+test('a chosen kind is read from the values; a set can be read as separate columns and joined again', () => {
+  const asChoice = readKinds(survey, { 'tidlutd.fri': 'category' });
+  assert.equal(asChoice.find((k) => k.name === 'tidlutd.fri').kind, 'category');
+  assert.equal(asChoice.find((k) => k.name === 'tidlutd.fri').read, 'open');
+  const split = readKinds(survey, { tverrerf: 'split' });
+  assert.ok(!split.some((k) => k.name === 'tverrerf'));
+  assert.deepEqual(split.filter((k) => k.splitFrom === 'tverrerf').map((k) => k.name), ['tverrerf.ingen', 'tverrerf.litt', 'tverrerf.mye']);
+  assert.ok(!kinds.find((k) => k.name === 'alder').kinds.includes('consent'), 'a number is never offered as consent');
+  assert.ok(!split.find((k) => k.name === 'tverrerf.litt').kinds.includes('consent'), 'a 0/1 column is never offered as consent');
+});
+
+test('a saved choice of kinds is used when the answers are read again', () => {
+  const mapping = { ...guessColumns(survey), kinds: { 'tidlutd.fri': 'category' } };
+  assert.ok(backgroundColumns(survey, mapping).includes('tidlutd.fri'));
+});
+
+test('tick boxes are compared box by box: a student who ticked two is in both groups', async () => {
+  const { groupStudents, overlapping } = await import('../src/core/groups.js');
+  const { Ticks } = await import('../src/core/ticks.js');
+  const students = [
+    { id: 'a', groups: { retning: new Ticks(['hum', 'samf']), year: '1' } },
+    { id: 'b', groups: { retning: new Ticks(['hum']), year: '2' } },
+    { id: 'c', groups: { retning: '', year: '1' } },
+  ];
+  const byBox = groupStudents(students, ['retning']);
+  assert.deepEqual(byBox.map((g) => [g.label, g.students]), [['hum', ['a', 'b']], ['samf', ['a']], ['(none)', ['c']]]);
+  assert.ok(overlapping(byBox));
+  assert.deepEqual(groupStudents(students, ['retning', 'year']).map((g) => g.label), ['hum · 1', 'samf · 1', 'hum · 2', '(none) · 1']);
+  assert.ok(!overlapping(groupStudents(students, ['year'])));
+  assert.equal(`${students[0].groups.retning}`, 'hum + samf');
+});

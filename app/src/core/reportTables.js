@@ -77,7 +77,7 @@ export function countSheets(project, { answers, numbers, groupNames }) {
   }
   sheets.push({ name: 'By student', rows: [
     ['Student', 'Id in the file', ...groupNames, ...things.map((t) => `${t.name} (${t.kind.toLowerCase()})`)],
-    ...people.map((p) => [`Student ${numbers.get(p.personId)}`, p.personId, ...groupNames.map((n) => p.background?.[n] || '(none)'),
+    ...people.map((p) => [`Student ${numbers.get(p.personId)}`, p.personId, ...groupNames.map((n) => String(p.background?.[n] || '(none)')),
       ...things.map((t) => answersOf(p.personId).filter(t.has).length)]),
   ] });
   sheets.push({ name: 'By answer', rows: [
@@ -205,7 +205,7 @@ export function answerTable(project, { answers, numbers, groupNames, shownAnswer
   for (let d = 0; d < dims; d += 1) head.push(`v${d + 1}`);
   const rows = answers.map((a, i) => {
     const hidden = leaveOut.has(groupKeyOf(a.background, groupNames));
-    return [a.id, numbers.get(a.personId), a.personId, a.question ?? '', ...groupNames.map((n) => (hidden ? 'left out' : a.background?.[n] || '')),
+    return [a.id, numbers.get(a.personId), a.personId, a.question ?? '', ...groupNames.map((n) => (hidden ? 'left out' : String(a.background?.[n] || ''))),
       project.codes.codesOf(a.id).map(own).join('; '), categoriesOf(project, a.id).map((c) => own(c.name)).join('; '),
       project.quotes.ofAnswer(a.id).length, add(shownAnswer(a), 'answer'),
       ...measured.map((c) => c.valueOf(a.id)),

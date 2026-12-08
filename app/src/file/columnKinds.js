@@ -23,6 +23,8 @@
 // Pure functions over a sheet ({ columns, rows }), so they can be tested
 // without a browser and give the same result on every visit.
 
+import { Ticks } from '../core/ticks.js';
+
 const cellText = (value) => String(value ?? '').trim();
 
 export const KINDS = Object.freeze(['open', 'short', 'category', 'set', 'scale', 'number', 'id', 'date', 'consent', 'same', 'empty']);
@@ -122,16 +124,34 @@ function rangesOf(filled) {
 function valuesOf(rows, valueOf) {
   const counts = new Map();
   for (const row of rows) {
-    const v = valueOf(row);
+    const v = String(valueOf(row));
     if (v) counts.set(v, (counts.get(v) ?? 0) + 1);
   }
   return [...counts].map(([value, count]) => ({ value, count }));
 }
 
+// The kinds a person may choose for one column instead of the one read
+// (walk of the built screen: tverrerf looked like one choice, read as tick
+// boxes, with no way to say so). Only kinds its values can carry.
+function kindsFor(p, read) {
+  const values = [...p.counts.keys()];
+  const kinds = ['open', 'short', 'category'];
+  if (mostly(p.filled, NUMBER) && p.counts.size > 2) kinds.push('number');
+  if (p.counts.size === p.filled.length && all(p.filled, NO_SPACES)) kinds.push('id');
+  if (values.length && values.every((v) => YES.test(v) || NO.test(v)) && !all(values, WHOLE)) kinds.push('consent');
+  return KINDS.filter((k) => kinds.includes(k) || k === read);
+}
+
+// SPLIT: a set read as its separate columns.
+export const SPLIT = 'split';
+
 // Returns [{ name, kind, columns, valueOf(row), values: [{ value, count }],
-// filled, meanChars, range? }], in the order the columns come in the sheet.
-// A set or scale takes the place of its first column.
-export function readKinds(sheet) {
+// filled, meanChars, range?, kinds (the kinds it may be given), read (the
+// kind read from its values), splitFrom? }], in the order the columns come
+// in the sheet. A set or scale takes the place of its first column.
+// overrides: { [variable name]: kind }, the kinds a person chose; a set's
+// name with SPLIT reads its columns one by one.
+export function readKinds(sheet, overrides = {}) {
   const { columns, rows } = sheet;
   const profiles = columns.map((c) => profile(rows, c));
 
@@ -141,13 +161,21 @@ export function readKinds(sheet) {
     const tick = tickStem(p);
     if (tick) stems.set(tick.stem, [...(stems.get(tick.stem) ?? []), { p, label: tick.label }]);
   }
+  const names = new Set(columns);
+  const setName = (stem) => (names.has(stem) ? `${stem} (tick boxes)` : stem);
   const inSet = new Map();
-  for (const [stem, members] of stems) if (members.length >= 2) for (const m of members) inSet.set(m.p.column, { stem, members });
+  const splitFrom = new Map();
+  for (const [stem, members] of stems) {
+    if (members.length < 2) continue;
+    if (overrides[setName(stem)] === SPLIT) for (const m of members) splitFrom.set(m.p.column, setName(stem));
+    else for (const m of members) inSet.set(m.p.column, { stem, members });
+  }
+  const chosen = (p) => overrides[p.column] && overrides[p.column] !== SPLIT;
 
   // Three or more columns of small whole numbers are rating statements. The
   // scale's top is the one most of them reach, so a statement nobody rated
   // 5 still belongs to the 1-5 statements.
-  const candidates = profiles.filter((p) => !inSet.has(p.column)).map((p) => ({ p, range: scaleRange(p) })).filter((c) => c.range);
+  const candidates = profiles.filter((p) => !inSet.has(p.column) && !splitFrom.has(p.column) && !chosen(p)).map((p) => ({ p, range: scaleRange(p) })).filter((c) => c.range);
   const tops = new Map();
   for (const { range } of candidates) tops.set(range.high, (tops.get(range.high) ?? 0) + 1);
   const top = [...tops].sort((a, b) => b[1] - a[1])[0]?.[0];
@@ -158,7 +186,6 @@ export function readKinds(sheet) {
     for (const { p } of members) inScale.set(p.column, label);
   }
 
-  const names = new Set(columns);
   const variables = [];
   const done = new Set();
   for (const p of profiles) {
@@ -166,23 +193,29 @@ export function readKinds(sheet) {
     if (inSet.has(p.column)) {
       const { stem, members } = inSet.get(p.column);
       for (const m of members) done.add(m.p.column);
-      const name = names.has(stem) ? `${stem} (tick boxes)` : stem;
-      const valueOf = (row) => members.filter((m) => cellText(row[m.p.column]) === '1').map((m) => m.label).join(' + ');
+      const name = setName(stem);
+      const valueOf = (row) => {
+        const ticked = members.filter((m) => cellText(row[m.p.column]) === '1').map((m) => m.label);
+        return ticked.length ? new Ticks(ticked) : '';
+      };
       // Each box on its own, and the students who ticked none (walk of the
       // built screen: combinations alone hid how many ticked each box).
       const boxes = members.map((m) => ({ value: m.label, count: m.p.filled.filter((v) => v === '1').length }));
       const none = rows.filter((row) => !valueOf(row)).length;
-      variables.push({ name, kind: 'set', columns: members.map((m) => m.p.column), labels: members.map((m) => m.label), valueOf, values: valuesOf(rows, valueOf), boxes, none });
+      variables.push({ name, kind: 'set', columns: members.map((m) => m.p.column), labels: members.map((m) => m.label), valueOf, values: valuesOf(rows, valueOf), boxes, none, read: 'set', kinds: ['set', SPLIT] });
       continue;
     }
     done.add(p.column);
-    const kind = inScale.has(p.column) ? 'scale' : singleKind(p, rows.length);
+    const read = inScale.has(p.column) ? 'scale' : singleKind(p, rows.length);
+    const kinds = kindsFor(p, read);
+    const kind = kinds.includes(overrides[p.column]) ? overrides[p.column] : read;
     let valueOf = (row) => cellText(row[p.column]);
     if (kind === 'number') {
       const range = rangesOf(p.filled);
       valueOf = (row) => range(cellText(row[p.column]));
     }
-    const variable = { name: p.column, kind, columns: [p.column], valueOf, filled: p.filled.length, meanChars: p.meanChars };
+    const variable = { name: p.column, kind, read, kinds, columns: [p.column], valueOf, filled: p.filled.length, meanChars: p.meanChars };
+    if (splitFrom.has(p.column)) variable.splitFrom = splitFrom.get(p.column);
     if (GROUP_KINDS.includes(kind) || kind === 'consent') variable.values = valuesOf(rows, valueOf);
     if (kind === 'scale') variable.range = inScale.get(p.column);
     variables.push(variable);

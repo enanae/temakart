@@ -169,6 +169,7 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .colFold summary{cursor:pointer;padding:8px 0;font-weight:600;border-bottom:1px solid var(--line)}
 .colFold .colRow{padding-left:16px}
 .colNone{padding:8px 0}
+.colName select.kindPick{min-height:30px;border-color:var(--line);font-size:var(--t-foot);padding:0 28px 0 8px;background-position:right 8px center;background-size:12px;justify-self:start;margin:2px 0;color:var(--soft)}
 .colMoved{animation:colMoved 1.6s ease-out}@keyframes colMoved{from{background:color-mix(in srgb,var(--yellow) 45%,white)}to{background:transparent}}
 @media (prefers-reduced-motion:reduce){.colMoved{animation:none;outline:2px solid var(--yellow)}}
 .colSide{display:grid;gap:16px;max-height:calc(100vh - 330px);overflow:auto;overscroll-behavior:contain}

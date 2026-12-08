@@ -12,7 +12,7 @@
 // person sees what will be read. Rows move to the tray their switch names.
 import { $, $$, esc, formatNumber } from './dom.js';
 import { guessSheet, guessColumns, backgroundColumns, toAnswers, textsOf, withoutConsent } from '../file/columns.js';
-import { readKinds } from '../file/columnKinds.js';
+import { readKinds, SPLIT } from '../file/columnKinds.js';
 import { sheetFromGrid, columnLetter } from '../file/grid.js';
 import { plural } from './plural.js';
 import { rememberChoiceHtml, wireRememberChoice } from './rememberChoice.js';
@@ -32,6 +32,7 @@ const clip = (text, n) => (text.length > n ? `${text.slice(0, n)}…` : text);
 const KIND_WORDS = {
   open: 'Open question', short: 'Short text', category: 'One choice', set: 'Tick boxes', scale: 'Rating statement',
   number: 'Number, in ranges', id: 'Id', date: 'Date', consent: 'Consent', same: 'Same in every row', empty: 'Empty',
+  [SPLIT]: 'Separate columns',
 };
 const ROLE_WORDS = { ans: 'Read', attr: 'Attribute', person: 'Person', question: 'Question', consent: 'Consent', off: 'Not used' };
 // Only one column can be the person, the question or the consent.
@@ -44,9 +45,11 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
   let sheet = guessSheet(sheets);
   let kinds = [];
   let roles = new Map(); // variable name -> ans | attr | person | question | consent | off
+  let overrides = {}; // variable name -> the kind the person chose (columnKinds)
   let remember = null;
 
   function guess() {
+    overrides = {};
     kinds = readKinds(sheet);
     const mapping = guessColumns(sheet, kinds);
     const background = backgroundColumns(sheet, mapping, kinds);
@@ -61,7 +64,8 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
   function mappingNow() {
     const texts = withRole('ans');
     const one = (role) => withRole(role)[0] ?? '';
-    return { text: texts[0] ?? '', texts, person: one('person'), question: one('question'), consent: one('consent') };
+    const chosen = Object.keys(overrides).length ? { kinds: { ...overrides } } : {};
+    return { text: texts[0] ?? '', texts, person: one('person'), question: one('question'), consent: one('consent'), ...chosen };
   }
 
   // The uses a column can have, from its kind; its present use is always one.
@@ -112,6 +116,43 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     return sample ? `<span class="colSample">${esc(clip(sample, SAMPLE_CHARS))}</span>` : '';
   }
 
+  // What the column is, read from its values; where the values allow
+  // another reading, the person can choose it here, on the row itself.
+  function kindHtml(k, boxes) {
+    const choices = k.splitFrom ? [k.kind, 'set'] : k.kinds ?? [k.kind];
+    if (choices.length < 2) return `${KIND_WORDS[k.kind]}${boxes}`;
+    const word = (kind) => (kind === 'set' && k.splitFrom ? `Tick boxes, with ${k.splitFrom}` : `${KIND_WORDS[kind]}${kind === k.kind ? boxes : ''}`);
+    const options = [...new Set(choices)].map((kind) => `<option value="${kind}" ${kind === k.kind ? 'selected' : ''}>${esc(word(kind))}</option>`).join('');
+    return `<select class="field inline kindPick" data-kind-of="${esc(k.name)}" aria-label="What ${esc(clip(k.name, 40))} is">${options}</select>`;
+  }
+
+  // A chosen kind is read again from the values; the column's use follows
+  // its new kind (Read for an open question, Attribute for one choice).
+  function setKind(name, kind) {
+    const k = kinds.find((v) => v.name === name);
+    if (kind === 'set' && k?.splitFrom) delete overrides[k.splitFrom];
+    else if (kind === k?.read) delete overrides[name];
+    else overrides[name] = kind;
+    kinds = readKinds(sheet, overrides);
+    for (const v of kinds) {
+      if (!roles.has(v.name)) roles.set(v.name, 'off');
+      const allowed = rolesFor(v);
+      if (v.name === name) {
+        if (SINGLE.includes(allowed[0])) for (const [other, r] of roles) if (r === allowed[0]) roles.set(other, 'off');
+        roles.set(name, allowed[0]);
+      }
+      else if (!allowed.includes(roles.get(v.name))) roles.set(v.name, 'off');
+    }
+    const rejoined = kind === 'set' && k?.splitFrom;
+    const shown = rejoined ? k.splitFrom : (kinds.some((v) => v.name === name) ? name : kinds.find((v) => v.splitFrom === name)?.name);
+    $('#colList', container).innerHTML = listHtml();
+    const pick = $$('select[data-kind-of]', container).find((s) => s.dataset.kindOf === shown);
+    pick?.focus({ preventScroll: true });
+    pick?.closest('.colRow')?.scrollIntoView({ block: 'nearest' });
+    pick?.closest('.colRow')?.classList.add('colMoved');
+    summary();
+  }
+
   function rowHtml(k) {
     const role = roles.get(k.name);
     const answered = ['open', 'short'].includes(k.kind) ? ` · ${formatNumber(k.filled)} of ${formatNumber(sheet.rows.length)} answered` : '';
@@ -119,7 +160,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     const switches = rolesFor(k).map((r) => `<button class="${r === role ? 'on' : ''}" aria-pressed="${r === role}" data-var="${esc(k.name)}" data-role="${r}" data-focus="${esc(`${k.name}:${r}`)}">${ROLE_WORDS[r]}</button>`).join('');
     return `<li class="colRow r-${role}">
       <span class="colAt">${esc(lettersOf(k))}</span>
-      <span class="colName"><b title="${esc(k.name)}">${esc(clip(k.name, 70))}</b><span class="small">${KIND_WORDS[k.kind]}${boxes}${answered}</span></span>
+      <span class="colName"><b title="${esc(k.name)}">${esc(clip(k.name, 70))}</b><span class="small">${kindHtml(k, boxes)}${answered}</span></span>
       <span class="colVals">${valuesHtml(k)}</span>
       ${rolesFor(k).length > 1 ? `<span class="seg" role="group" data-arrows aria-label="Use ${esc(clip(k.name, 40))} as">${switches}</span>` : '<span class="small colOnly">Not used</span>'}
     </li>`;
@@ -220,6 +261,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
       </div>
       ${rememberChoiceHtml()}
       <p data-help="What each column is">The kind of each column is read from its values: an open question has long, mostly different answers; one choice repeats a few values; tick boxes are 0 and 1 columns that share a name (retning.hum, retning.real), read as one attribute; rating statements are three or more columns of small whole numbers; a number such as age is put in four ranges of about equal size.</p>
+      <p data-help="Change what a column is">If a column was read as the wrong kind, choose another in the menu under its name. Tick boxes can be read as separate columns, and joined again from any of them. In Compare groups a set of tick boxes is counted box by box: a student who ticked two boxes counts in both groups.</p>
       <p data-help="Consent">A column named consent or samtykke with yes and no leaves out the rows that say no. Choose Not used on it to read every row.</p>
       <div class="nav setupBar">
         <p class="barSummary" id="barCount"></p>
@@ -243,6 +285,9 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
       $('#headerRow', container).focus();
     };
     $('#colList', container).addEventListener('toggle', (e) => { if (e.target.matches('.colFold details')) statementsOpen = e.target.open; }, true);
+    $('#colList', container).addEventListener('change', (e) => {
+      if (e.target.matches('select[data-kind-of]')) setKind(e.target.dataset.kindOf, e.target.value);
+    });
     $('#colList', container).addEventListener('click', (e) => {
       const button = e.target.closest('button[data-role]');
       if (button && !button.classList.contains('on')) setRole(button.dataset.var, button.dataset.role);

@@ -4,21 +4,35 @@
 // because a count there says little on its own. Pure functions over
 // students and their groups.
 
+import { groupValues } from './ticks.js';
+
 export const SMALL_GROUP = 12;
 
 // students: [{ id, groups: { Faculty: 'HF', Year: '1.year' } }]
 // by: a list of group names, such as ['Faculty'] or ['Faculty', 'Year'].
 // Returns the groups in first-seen order: [{ key, label, values, students: [id] }].
+// A tick-box set (Ticks) puts a student in one group per ticked box, as
+// survey tools count a multiple response set, so a student can be in more
+// than one group and the groups' students add up to more than all.
 export function groupStudents(students, by) {
   const groups = new Map();
   for (const student of students) {
-    const values = by.map((name) => student.groups[name] || '(none)');
-    const key = values.join('\n');
-    if (!groups.has(key)) groups.set(key, { key, label: values.join(' · '), values, students: [] });
-    groups.get(key).students.push(student.id);
+    let combos = [[]];
+    for (const name of by) combos = combos.flatMap((combo) => groupValues(student.groups[name]).map((v) => [...combo, v]));
+    for (const values of combos) {
+      const key = values.join('\n');
+      if (!groups.has(key)) groups.set(key, { key, label: values.join(' · '), values, students: [] });
+      groups.get(key).students.push(student.id);
+    }
   }
   return [...groups.values()];
 }
+
+// Whether some student is in more than one of these groups (a tick-box set).
+export const overlapping = (groups) => {
+  const seen = new Set();
+  return groups.some((g) => g.students.some((id) => seen.has(id) || !seen.add(id)));
+};
 
 // For one set of students (a category), how many of each group are in it,
 // out of the students read in that group (seen: a Set of student ids).

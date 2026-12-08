@@ -10,7 +10,7 @@ import { hlName } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
-import { groupStudents, countByGroup, SMALL_GROUP, smallGroupsWarning } from '../../core/groups.js';
+import { groupStudents, countByGroup, SMALL_GROUP, smallGroupsWarning, overlapping } from '../../core/groups.js';
 import { markedHtml } from './parts.js';
 import { stripHtml, studentWidth, STRIP_KEY } from '../groupStrip.js';
 import { wordsView, wireWords, countsView, wireCounts } from './corpusViews.js';
@@ -106,6 +106,8 @@ function sizesNote(ws, groups, seen) {
   parts.push('Each count is out of the students you have read in that group.');
   const small = smallGroupsWarning(groups, seen);
   if (small) warn.push(small);
+  // A tick-box set is compared box by box (multiple response set).
+  if (overlapping(groups)) warn.push('A student who ticked more than one box is counted in each of those groups.');
   if (reads.some((n) => n === 0)) parts.push('“Not read yet” means you have read nobody in that group.');
   parts.push(`Pale cells: nobody you have read in that group ${rowWord(ws) === 'code' ? 'has that code' : 'is in that category'}.`);
   // Design round 23: the key and any warning stay; the rest is under Help.
