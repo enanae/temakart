@@ -107,15 +107,15 @@ test('a quote stands for the codes of the parts it overlaps', async () => {
   assert.deepEqual(codesOfQuote(project, { answerId: 'A1', from: 12, to: 18 }), ['whole']);
 });
 
-test('the coded-segments export has one row per code and part, never more text than the part', async () => {
-  const { segmentTable } = await import('../src/core/reportTables.js');
+test('the analysis table has one row per code and part, never more text than the part', async () => {
+  const { judgementTable } = await import('../src/core/reportTables.js');
   const project = new Project();
   project.codeSegment('A1', 4, 9, 'tid');
   project.condenseSegment(project.codes.segments[0].id, 'short of time');
-  const answers = [{ id: 'A1', personId: 'P1', text: 'Det tok tid, mye tid.' }];
-  const { csv, rows } = segmentTable(project, { answers, numbers: new Map([['P1', '001']]), shownPart: (a, s) => a.text.slice(s.from, s.to) });
+  const answers = [{ id: 'A1', personId: 'P1', question: 'Q1', text: 'Det tok tid, mye tid.' }];
+  const { csv, rows } = judgementTable(project, { answers, numbers: new Map([['P1', '001']]), shownPart: (a, s) => a.text.slice(s.from, s.to) });
   assert.equal(rows, 1);
-  assert.match(csv, /^answer_id,student,code,start,end,coded_words,condensed_meaning_unit\r\nA1,001,tid,4,9,tok t,short of time\r\n$/);
+  assert.match(csv, /^student,question,answer_id,unit,start,end,coded_words,condensed_meaning_unit,label,placed_in,role,value,by\r\n001,Q1,A1,part of an answer,4,9,tok t,short of time,tid,,,,\r\n$/);
 });
 
 test('summative content analysis codes the uses in their own step, at the place Read and code had', async () => {
