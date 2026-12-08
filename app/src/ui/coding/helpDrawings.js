@@ -73,3 +73,56 @@ export function alphaScaleSvg(value) {
     ${value === null || value === undefined ? '' : `<circle cx="${x(value).toFixed(1)}" cy="27" r="6" class="hdMe"/>${text(x(value), 12, `α ${value.toFixed(3)}`, x(value) > R - 40 ? 'end' : 'middle', 'hdText')}`}`;
   return svg(W, H, `Krippendorff’s alpha for all codes${value === null || value === undefined ? '' : ` is ${value.toFixed(3)}`}. Krippendorff (2004): 0.667 or more for tentative conclusions, 0.800 or more for reliable ones.`, body, 'hdAlpha');
 }
+
+// The step drawn as what goes in and what comes out, with this project's
+// own names and counts (design round 51: Help shows the step before it
+// says it). Only for steps whose in and out are things on the screen;
+// others keep their sentence. Returns '' when there is nothing to draw.
+const IN_OUT = {
+  readCode: ['answers', 'codes'], preliminaryCoding: ['answers', 'codes'], focusedCoding: ['codes', 'codes'],
+  categories: ['codes', 'categories'], defineCategories: ['codes', 'categories'],
+  intercoder: ['codes', 'agreement'],
+};
+const short = (name) => (name.length > 18 ? `${name.slice(0, 17)}…` : name);
+
+function answersGlyph(x, n) {
+  const card = (dx, dy) => `<rect x="${x + dx}" y="${8 + dy}" width="70" height="34" rx="5" class="hdBox"/><path d="M${x + dx + 8} ${20 + dy}h52M${x + dx + 8} ${30 + dy}h36" class="hdAxis"/>`;
+  return { w: 84, body: card(10, 10) + card(5, 5) + card(0, 0) + text(x, 70, `${n} answers`) };
+}
+function codesGlyph(x, names, n) {
+  const shown = names.slice(0, 3);
+  const w = Math.max(70, ...shown.map((c) => short(c).length * 6.6 + 16));
+  const chips = shown.map((c, i) => `<rect x="${x}" y="${4 + i * 20}" width="${w}" height="17" rx="5" class="hdBox"/>${text(x + 7, 16 + i * 20, short(c), 'start', 'hdText')}`).join('');
+  return { w, body: chips + text(x, 76, `${n} codes`) };
+}
+function categoriesGlyph(x, cats) {
+  const shown = cats.slice(0, 2);
+  const w = Math.max(80, ...shown.map((c) => short(c.name).length * 6.8 + 20));
+  const body = shown.map((c, i) => `<rect x="${x}" y="${2 + i * 30}" width="${w}" height="26" rx="12" class="hdCat hdCat${(i % 6) + 1}"/>${text(x + 10, 19 + i * 30, short(c.name), 'start', 'hdText')}`).join('');
+  return { w, body: body + text(x, 76, `${cats.length} ${cats.length === 1 ? 'category' : 'categories'}`) };
+}
+function agreementGlyph(x) {
+  const s = (v) => x + v * 110;
+  return { w: 120, body: `<rect x="${s(0.667)}" y="26" width="${s(0.8) - s(0.667)}" height="10" class="hdTentative"/><rect x="${s(0.8)}" y="26" width="${s(1) - s(0.8)}" height="10" class="hdReliable"/><path d="M${x} 36H${s(1)}" class="hdAxis"/>${text(x, 18, 'agreement (α)', 'start', 'hdText')}${text(s(0.8), 52, '0.8', 'middle')}` };
+}
+
+export function inOutSvg(ws, tool) {
+  const kinds = IN_OUT[tool];
+  if (!kinds || !ws?.project) return '';
+  const { project } = ws;
+  const names = project.codes.names();
+  const byUse = [...names].sort((a, b) => project.codes.answersWith(b).length - project.codes.answersWith(a).length);
+  const cats = project.categories?.ordered?.() ?? [];
+  const glyph = (kind, x) => {
+    if (kind === 'answers') return answersGlyph(x, ws.answers?.length ?? 0);
+    if (kind === 'codes') return codesGlyph(x, byUse, names.length);
+    if (kind === 'categories') return categoriesGlyph(x, cats.length ? cats : [{ name: 'your category' }]);
+    return agreementGlyph(x);
+  };
+  const left = glyph(kinds[0], 0);
+  if (kinds[0] === 'codes' && !names.length) return '';
+  const right = glyph(kinds[1], left.w + 50);
+  const W = left.w + 50 + right.w;
+  const label = `This step turns ${kinds[0]} into ${kinds[1]}.`;
+  return svg(W, 80, label, `${left.body}${arrow(left.w + 8, 30, left.w + 42)}${right.body}`, 'hdInOut');
+}

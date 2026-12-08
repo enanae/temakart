@@ -1944,3 +1944,5 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .whyThisOne{display:flex;align-items:center;gap:12px;margin:0 0 6px}.whyThisOne .helpDrawing{margin:0;flex:1 1 auto;max-width:520px}
 .count.students::before{content:'';display:inline-block;width:.7em;height:.85em;margin-right:2px;vertical-align:-.05em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Ccircle cx='6' cy='4' r='3.6'/%3E%3Cpath d='M0 16Q0 8.5 6 8.5Q12 8.5 12 16Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Ccircle cx='6' cy='4' r='3.6'/%3E%3Cpath d='M0 16Q0 8.5 6 8.5Q12 8.5 12 16Z'/%3E%3C/svg%3E") center/contain no-repeat}
 .studentsKey .count{color:var(--soft)}
+.hdInOut{width:auto;max-width:100%}
+.helpDrawing .hdCat{opacity:.75}.helpDrawing .hdCat1{fill:var(--hl1)}.helpDrawing .hdCat2{fill:var(--hl2)}.helpDrawing .hdCat3{fill:var(--hl3)}.helpDrawing .hdCat4{fill:var(--hl4)}.helpDrawing .hdCat5{fill:var(--hl5)}.helpDrawing .hdCat6{fill:var(--hl6)}
