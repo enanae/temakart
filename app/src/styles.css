@@ -1769,3 +1769,26 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
 .crossTab td small{display:block;color:var(--soft);font-size:var(--t-foot)}
 .crossTab tfoot th,.crossTab tfoot td{border-top:1.5px solid var(--ink);font-weight:600}
 .testLine{margin:10px 0 4px;font-variant-numeric:tabular-nums}
+
+/* Design guidelines directions II and III (8 Dec). II: a theme or category
+   is the user's own highlighter, drawn on its name and on its codes, not a
+   square beside it (brand mark rule). III: counts people compare are bars
+   on one scale per list (Cleveland and McGill), the number beside. */
+mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border-radius:4px;padding:0 .25em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.cat{border:0;background:color-mix(in srgb,var(--hl,var(--line)) 26%,#fff)}
+.cat.sub{border:0;background:color-mix(in srgb,var(--hl,var(--line)) 14%,#fff)}
+.cat.over{background:color-mix(in srgb,var(--hl,var(--line)) 45%,#fff)}
+.cat .code{background:#fff}
+.cat .catName:hover{border-color:color-mix(in srgb,var(--hl) 70%,var(--ink))}
+.defineRow{border-left:6px solid color-mix(in srgb,var(--hl,var(--line)) 70%,#fff)}
+#answerCodes .code[data-tint]:not([aria-expanded="true"]){background:color-mix(in srgb,var(--hl) 40%,#fff)}
+#answerCodes .code[data-tint]:not([aria-expanded="true"]):hover{background:color-mix(in srgb,var(--hl) 55%,#fff)}
+.ruler{display:block;height:6px;border-radius:3px;background:#efeff1;position:relative;overflow:hidden;min-width:32px}
+.ruler>span{position:absolute;left:0;top:0;bottom:0;background:var(--soft);border-radius:3px}
+.codeRow{grid-template-columns:minmax(0,1fr) minmax(48px,.6fr) 2.2em 12px}
+.codeRow .n{text-align:right}
+.catMore > summary .catSize{display:flex;align-items:center;gap:8px;flex:1;max-width:16em}
+.catMore > summary .catSize .ruler{flex:1}
+.catMore > summary .catSize .ruler>span{background:var(--hl,var(--ink))}
+/* "Details" is a button, not underlined text (buttons look like buttons) */
+.catMore .catMoreLabel{text-decoration:none;border:1px solid var(--ink);border-radius:8px;padding:2px 10px;font-weight:600;font-size:var(--t-foot);background:#fff}

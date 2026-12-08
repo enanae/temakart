@@ -3,6 +3,7 @@
 // which codes are defined; the card on the right holds the name,
 // definition, example and coding rule, and is where a code is renamed,
 // merged or split. Each change goes to the audit trail.
+import { hlName } from '../highlight.js';
 import { usesVariables, variableOf, valueNumber, answersWithTwoValues } from '../../core/variables.js';
 import { $, $$, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
@@ -104,7 +105,7 @@ function groupedRows(ws, counts, shown, row) {
   const fold = (name, list, colour = null) => {
     if (!list.length) return '';
     const open = list.some((c) => c.code === shown);
-    return `<details class="bookGroup"${open ? ' open' : ''}><summary>${colour ? `<span class="swatch" style="background:var(${esc(colour)})"></span>` : ''}<b>${esc(name)}</b> <span class="small">${plural(list.length, 'code')}</span></summary>${list.map(row).join('')}</details>`;
+    return `<details class="bookGroup"${open ? ' open' : ''}><summary><b>${colour ? hlName({ colour: esc(colour), name }) : esc(name)}</b> <span class="small">${plural(list.length, 'code')}</span></summary>${list.map(row).join('')}</details>`;
   };
   const placed = new Set();
   const groups = book.top.map((category) => {
@@ -268,7 +269,7 @@ function variableLine(ws, code) {
 function categoryLine(ws, code) {
   if (usesVariables(ws.project.method)) return variableLine(ws, code);
   const category = ws.project.categories.categoryOf(code);
-  const where = category ? `in the category <span class="swatch" style="background:var(${category.colour})"></span> ${esc(category.name)}` : 'not in a category yet';
+  const where = category ? `in the category ${hlName(category)}` : 'not in a category yet';
   return `<p class="small">${plural(students(ws, code), 'student')} · ${where}</p>`;
 }
 

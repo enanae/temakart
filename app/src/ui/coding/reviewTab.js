@@ -4,6 +4,7 @@
 // gives facts, not verdicts: students, and answers shared with other
 // themes. A memo on the theme says whether it holds together. Level 2:
 // the answers you read that are in no theme.
+import { hlName } from '../highlight.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
@@ -57,7 +58,7 @@ export function renderReviewTab(body, ws) {
       <select class="field" id="reviewTheme" data-focus="reviewTheme">${themes.map((c) => `<option value="${c.id}"${c === chosen ? ' selected' : ''}>${'– '.repeat(book.depthOf(c))}${esc(c.name)} (${(project.review[c.id] ?? []).length} of ${answersOf(ws, c).length} checked)</option>`).join('')}</select>
       <button class="btn small" id="reviewNext" data-focus="reviewNext"${at < themes.length - 1 ? '' : ' disabled'}>Next ${g.one}</button></div>
     <section class="box" aria-labelledby="reviewTitle">
-      <h3 id="reviewTitle"><span class="swatch" style="background:var(${chosen.colour})" aria-hidden="true"></span> ${esc(chosen.name)}</h3>
+      <h3 id="reviewTitle">${hlName(chosen)}</h3>
       <p class="small" role="status">${plural(students, 'student')} · ${plural(answers.length, 'answer')}, ${answers.length - open.length} checked${overlap.length ? ` · shares ${overlap.map((s) => `${plural(s.n, 'answer')} with “${esc(s.other.name)}”`).join(', ')}` : ''}</p>
       ${chosen.difference ? `<p class="small">What makes it different: ${esc(chosen.difference)}</p>` : ''}
       ${open.length ? `<ol class="reviewList">${open.slice(0, ws.reviewShown ?? SHOWN).map((a, k) => itemHtml(ws, chosen, a, k)).join('')}</ol>

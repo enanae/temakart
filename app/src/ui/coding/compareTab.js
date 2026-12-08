@@ -6,6 +6,7 @@
 // replaced the shading by share, which made 3 of 7 look weightier than 20
 // of 52, and the dot rows under the table). Choosing a cell shows the
 // answers beside the grid, next to what the person expected to find.
+import { hlName } from '../highlight.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { groupStudents, countByGroup, SMALL_GROUP, smallGroupsWarning } from '../../core/groups.js';
@@ -82,7 +83,7 @@ function grid(ws, groups, seen) {
       return `<td class="${kind}${chosen ? ' sel' : ''}"><button class="cellBtn" data-arrow-cell data-cat="${category.id}" data-group="${esc(group.key)}" data-focus="cell-${category.id}-${esc(group.key)}" aria-pressed="${chosen}">${text}${stripHtml({ count, read, size }, unit, category.colour)}</button></td>`;
     }).join('');
     return `<tr class="${chosenRow ? 'chosenRow' : ''}"><th scope="row" class="rowName">
-      <span class="swatch" style="background:var(${category.colour})"></span> ${rowIndent(ws, category)}${esc(category.name)}</th>${cells}</tr>`;
+      ${rowIndent(ws, category)}${viewOf(ws) === 'codes' ? esc(category.name) : hlName(category)}</th>${cells}</tr>`;
   }).join('');
   return `<div class="gridWrap"><table class="cmp" data-arrows data-columns="${groups.length}"><caption class="srOnly">Students with each ${rowWord(ws)}, out of the students read in each group</caption>${head}${rows}</table></div>`;
 }
