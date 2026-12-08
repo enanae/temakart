@@ -38,6 +38,7 @@ const DRAFT_KIND = {
   straussian: 'the Straussian variant (Strauss and Corbin)',
   classic: 'Glaser’s classic variant',
   tjora: 'in the form of Tjora’s stepwise-deductive induction',
+  malterud: 'in the form of Malterud’s systematic text condensation',
   reflexive: 'Braun and Clarke’s reflexive variant',
   codebook: 'the codebook variant (template analysis)',
   reliability: 'the coding reliability variant',

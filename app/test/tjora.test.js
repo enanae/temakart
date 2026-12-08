@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
 import { routeOf, loopOf } from '../src/core/route.js';
-import { presetFor, groupWords, levelName, propertiesLabel, inMethodWords, LOOP, TOOL_STATE } from '../src/core/methods.js';
+import { codingWords, presetFor, groupWords, levelName, propertiesLabel, inMethodWords, LOOP, TOOL_STATE } from '../src/core/methods.js';
 import { methodDraft } from '../src/core/methodDraft.js';
 
 const tjora = () => {
@@ -53,4 +53,9 @@ test('the deductive tests are the loop over the three stages, and nothing Tjora 
 test('the methods draft names stepwise-deductive induction and its source', () => {
   const text = methodDraft(tjora(), { answers: 4, students: 4, modelId: null, groupNames: [], toolOn: () => false, version: 'x' }).map((s) => s.text).join(' ');
   assert.match(text, /Tjora’s stepwise-deductive induction \(Tjora 2021\)/);
+});
+
+test('the coding step asks for codes close to the student’s words, not in your own', () => {
+  assert.match(codingWords({ id: 'gt', kind: 'tjora' }).hint, /student’s own words/);
+  assert.match(codingWords({ id: 'gt', kind: 'constructivist' }).hint, /your own words/);
 });
