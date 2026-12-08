@@ -77,11 +77,16 @@ export async function measureStill(page, target, { wait = 700, key = null } = {}
     await page.mouse.move(x, y);
     await page.waitForTimeout(250);
   }
+  const watch = () => (process.env.STILL_WATCH ? page.evaluate((sel) => [...document.querySelectorAll(sel)].slice(0, 6).map((e) => `${e.className}:${Math.round(e.getBoundingClientRect().top)}+${Math.round(e.getBoundingClientRect().height)} [${getComputedStyle(e).borderTopWidth} ${getComputedStyle(e).paddingTop} ${getComputedStyle(e).outlineStyle}]`).join(' '), process.env.STILL_WATCH) : null);
+  const watched = await watch();
+  if (process.env.STILL_CROP) await page.screenshot({ path: `${process.env.STILL_CROP}-before.png` });
   const before = await page.evaluate(snapshot, focusId);
   if (key) await page.keyboard.press(key);
   else await page.mouse.click(x, y);
   await page.waitForTimeout(wait);
   const after = await page.evaluate(snapshot, focusId);
+  if (process.env.STILL_CROP) await page.screenshot({ path: `${process.env.STILL_CROP}-after.png` });
+  if (process.env.STILL_WATCH) console.log('WATCH', watched, '=>', await watch());
   await page.evaluate(() => document.querySelector('[data-still-pressed]')?.removeAttribute('data-still-pressed')).catch(() => {});
 
   const was = new Map(before.blocks.map((b) => [b.key, b]));
