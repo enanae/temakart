@@ -407,7 +407,7 @@ export function renderReadCodeTab(body, ws) {
         <p class="formError" id="codeError" role="alert"></p>
       </form>
       <p class="small keyLine" id="codeKeys">${keyText}</p>
-      ${sentences ? '<p class="small keyLine" id="partKeys">Click a sentence or select words to code part of it. Keys: ↓ ↑, Shift+↓, C.</p><p data-help="Coding part of an answer">To code part of the answer, click a sentence or select words. With the answer in focus: ↓ ↑ choose a sentence, Shift+↓ takes the next one too, C codes it.</p>' : ''}
+      ${sentences ? '<p class="small" id="partKeys">Click a sentence or select words to code part of it.<span class="keyLine"> Keys: ↓ ↑, Shift+↓, C.</span></p><p data-help="Coding part of an answer">To code part of the answer, click a sentence or select words. With the answer in focus: ↓ ↑ choose a sentence, Shift+↓ takes the next one too, C codes it.</p>' : ''}
       ${answerMemos(ws)}
       ${similarInRow ? similarBox(ws) : ''}`;
   const rows = inList ? questionRows(ws) : [];

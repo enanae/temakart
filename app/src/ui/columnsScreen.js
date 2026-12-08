@@ -6,6 +6,8 @@ import { sheetFromGrid } from '../file/grid.js';
 import { plural } from './plural.js';
 import { rememberChoiceHtml, wireRememberChoice } from './rememberChoice.js';
 import { titleWithHelpHtml, fillHelp } from './help.js';
+import { dataShape } from '../core/dataShape.js';
+import { shapeHtml } from './dataShapeView.js';
 
 const PREVIEW_ROWS = 4;
 const CELL_CHARS = 70;
@@ -42,7 +44,9 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     const people = new Set(answers.map((a) => a.personId)).size;
     const leftOut = sheet.dataRows - answers.length;
     const count = `${formatNumber(answers.length)} answers with text, from ${formatNumber(people)} people`;
-    $('#count', container).textContent = count;
+    // Design round 42: the data's shape, open, where the person meets the
+    // data (it was a fold on the method page); the bar keeps the count.
+    $('#count', container).innerHTML = shapeHtml(dataShape(answers), (q) => (/^\d+$/.test(String(q)) ? `Question ${q}` : String(q))) || `<h2>${count}</h2>`;
     // Snag Q14: the count and Read the answers stay in view in a bar at
     // the bottom of the window, however long the page is.
     $('#barCount', container).innerHTML = `<b>${count}</b>`;
@@ -121,9 +125,9 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
           </fieldset>
         </div>
         <div class="box">
-          <h2 id="count"></h2>
           <p class="small" id="leftOut"></p>
           <div id="preview" role="region" aria-label="Your sheet"></div>
+          <div id="count"></div>
         </div>
       </div>
       ${rememberChoiceHtml()}

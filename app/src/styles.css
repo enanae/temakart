@@ -231,11 +231,14 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .dataShape h2{margin:0;font-size:var(--t-title3)}
 .dataShape p{margin:0}
 .shapeBands{list-style:none;margin:0;padding:0;display:grid;gap:3px;max-width:440px}
-.shapeBands li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;align-items:center}
+.shapeBands li{display:grid;grid-template-columns:96px minmax(0,1fr) 3.5em;gap:8px;align-items:center}
+.shapeN{text-align:right;font-variant-numeric:tabular-nums}
+.shapeCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 32px}
+.shapeCols h3{margin:0 0 4px;font-weight:600;color:var(--soft)}
+.columns .dataShape{border:0;padding:0;margin:16px 0 0}
+.columns .shapeBands{gap:1px}
 .shapeBar{display:block;height:10px;border-radius:5px;background:var(--lblue);min-width:2px}
 .shapeQuestions{margin:6px 0 0;padding-left:18px}
-.dataShape summary{cursor:pointer;font-size:var(--t-sub);color:var(--soft)}
-.dataShape details[open] .shapeBands{margin-top:6px}
 .expect{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px;max-width:760px}
 .expect textarea{min-height:84px;padding:10px 12px;border:1px solid #c9cacc;border-radius:var(--r);font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
 .expect textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -401,7 +404,8 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .answerTools{display:flex;gap:8px;flex-wrap:wrap}
 .toSimilar{display:none}
 .btn kbd{margin-left:6px;background:transparent;color:inherit;border-color:currentColor;opacity:.7}
-@media (hover:none),(pointer:coarse),(max-width:600px){.keyHint,.keyLine,.btn kbd{display:none}}
+@media (hover:none),(pointer:coarse),(max-width:600px){.keyHint,.keyLine,.btn kbd,#partKeys{display:none}}
+body:not(.keysInUse) :is(.keyHint,.keyLine,.btn kbd,.keysOnly){display:none} /* design round 42: shown once the keyboard is in use */
 .notice{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;margin-bottom:16px;border:1px solid var(--ink);border-radius:var(--r)}
 .themeHead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
 .pickerRow{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:start;justify-content:space-between;margin-bottom:16px}
@@ -1701,3 +1705,9 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
 }
 /* Round 13: the memo count on the Memos button, as on Your codes. */
 [data-memo-count]{margin-left:6px;color:var(--soft);font-weight:400}
+
+/* Design round 42: Replace shows its placeholder in the example, in place */
+.deidPreview{display:none}
+.deidGroupHead:has([data-group-replace]:is(:hover,:focus-visible)) .deidContext .deidWord{display:none}
+.deidGroupHead:has([data-group-replace]:is(:hover,:focus-visible)) .deidContext .deidPreview{display:inline}
+.work.atHome .projectButtons #routeToggle{display:none} /* design round 42: in the list on a laptop; the overview needs no way to itself */

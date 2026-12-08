@@ -68,8 +68,6 @@ Answer fingerprint	baseline 2026-12-06
 Answer id	baseline 2026-12-06
 Answer text	baseline 2026-12-06
 Answers	baseline 2026-12-06
-Answers by length	baseline 2026-12-06
-Answers by length…	baseline 2026-12-06
 Answers coded since	baseline 2026-12-06
 Answers coded “…”	baseline 2026-12-06
 Answers in the … “…”	baseline 2026-12-06
@@ -1080,3 +1078,8 @@ Settings	software: settings (every tool); folded clustering settings before the 
 Next most different: …	field: Patton, maximum variation (kept on purpose); followed by the waiting line
 Next time, start at Where I stopped …	plain: design round 41, a memo on the project names where to start next time (the overview says where you stopped)
 Where I stopped	plain: design round 41, the default of "Next time, start at" (same words as the overview)
+Answers by length in words	plain: names the bars (design round 42)
+Answers by question	plain: names the bars (design round 42)
+By question	plain: heading of the bars (design round 42)
+By length in words	plain: heading of the bars (design round 42)
+Key: …	software: tooltip naming a keyboard shortcut, as in macOS and Windows (design round 42)

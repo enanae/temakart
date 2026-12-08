@@ -79,6 +79,14 @@ function placeProjectButtons(container) {
   const inRail = matchMedia(WIDE).matches && !work.classList.contains('atHome');
   const target = inRail ? $('#routeList', container) : $('#stepHead .stepMoves', container);
   if (target && box.parentElement !== target) target.append(box);
+  // Design round 42: on a laptop Overview is the first of the project's
+  // buttons in the list, so the step's header holds only Help and Next.
+  const overview = $('#routeToggle', container);
+  const buttons = $('#projectButtons', container);
+  const moves = $('#stepHead .stepMoves', container);
+  if (!overview || !buttons || !moves) return;
+  if (inRail && overview.parentElement !== buttons) buttons.prepend(overview);
+  if (!inRail && overview.parentElement !== moves) moves.prepend(overview);
 }
 
 // The list follows the window when it is made narrower or wider.
