@@ -20,7 +20,7 @@ test('the themes that need you most come first, finished ones last', () => {
     order: [0, 1, 2, 3, 4],
     answers: [1, 2, 3, 4, 5].map((id) => ({ id })),
     project: {
-      review: { a: [1, 2], b: [3] },
+      fitsOf: (id) => ({ a: [1, 2], b: [3] })[id] ?? [],
       codes: { codesOf: (id) => coded[id] ?? [] },
       categories: { top: themes, allCodes: (c) => c.codes },
     },
