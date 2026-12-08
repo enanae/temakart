@@ -84,3 +84,5 @@
 .areaMap canvas.pickable{cursor:pointer}
 .ctHowMade{margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
 @media (min-width:1024px){.work:not(.atHome):has(.railThings) .famGroups > .famGroupLine{display:none}}
+/* Guidelines rule 3 and 9 (8 Dec): in the Pattern detection step the part is the page, not a box around the cluster and map boxes. */
+.computerTools.inStep > .ctPart{border:0;background:none;padding:0}
