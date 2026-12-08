@@ -1257,6 +1257,12 @@ export class Project {
     return this.categories.categories.length > 0 || this.codeNames().some((c) => !sameName(c, code) && this.codeCards.of(c).fromCodebook);
   }
 
+  // Design round 58 (Nelson 2020): a rerun moved answers in or out of a
+  // named pattern; they are listed to read before the pattern is used.
+  patternRerun(name, ids) {
+    if (this.changes.madeOther(CHANGE.PATTERN, name, ids)) this.history.add(`${ids.length} ${ids.length === 1 ? 'answer' : 'answers'} joined or left the pattern “${name}” in the new run: listed to read again`, METHOD);
+  }
+
   // Design round 58: the changes with answers still to look at.
   openChanges() { return openChanges(this, rulesFor(this).goingBack === 'required'); }
 
@@ -1271,7 +1277,8 @@ export class Project {
       return;
     }
     this.changes.decide(change.id, answerId, decision);
-    if (change.what === CHANGE.THEORY) this.history.add(`Read the answer from ${who} again through ${change.label}`);
+    if (change.what === CHANGE.PATTERN) this.history.add(`Read the answer from ${who} again after the pattern “${change.label}” changed in a rerun`);
+    else if (change.what === CHANGE.THEORY) this.history.add(`Read the answer from ${who} again through ${change.label}`);
     else if (change.what === CHANGE.TRIAL) this.history.add(`Checked the codes of ${who} against the revised categories: they stand`);
     else this.history.add(`Looked again at ${who} for the new code “${change.label}”: not this code`);
   }

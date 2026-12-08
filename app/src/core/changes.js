@@ -16,7 +16,7 @@ import { sameName } from './names.js';
 // the earlier surprises are read again through it), and the first sample
 // read again with the revised categories (Mayring: after the pilot, the
 // material is coded again from the beginning).
-export const CHANGE = Object.freeze({ NEW: 'new', DEFINITION: 'definition', THEORY: 'theory', TRIAL: 'trial' });
+export const CHANGE = Object.freeze({ NEW: 'new', DEFINITION: 'definition', THEORY: 'theory', TRIAL: 'trial', PATTERN: 'pattern' });
 // What a person decided about one reopened answer.
 export const DECISION = Object.freeze({ FITS: 'fits', NOT: 'not this', CODED: 'coded', READ: 'read again' });
 
@@ -102,5 +102,6 @@ export function openChanges(project, required = true) {
 export function changeName({ what, label }) {
   if (what === CHANGE.THEORY) return `Since you added the theory “${label}”`;
   if (what === CHANGE.TRIAL) return 'The first sample, coded again';
+  if (what === CHANGE.PATTERN) return `Since the rerun of “${label}”`;
   return what === CHANGE.NEW ? `Since “${label}” was made` : `Since “${label}” changed`;
 }

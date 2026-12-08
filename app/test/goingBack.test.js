@@ -185,3 +185,14 @@ test('the methods draft says how many earlier answers were looked at again, and 
   assert.match(text, /1 earlier answer was looked at again/);
   assert.match(text, /2 answers are still to look at again/);
 });
+
+test('a rerun lists the answers that joined or left a named pattern', async () => {
+  const { carryPatterns } = await import('../src/core/patterns.js');
+  const project = new Project({ method: { id: 'gt', kind: 'computational' } });
+  const patterns = [{ id: 'p1', name: 'working across fields', k: 0, runAt: 1, answerIds: ['a1', 'a2', 'a3', 'a4'], checked: {} }];
+  const { carried } = carryPatterns({ patterns, history: project.history }, { at: 2 }, [{ k: 3, shownNumber: 1, answerIds: ['a1', 'a2', 'a3', 'a5'] }]);
+  for (const { pattern, moved } of carried) project.patternRerun(pattern.name, moved);
+  const [change] = project.openChanges();
+  assert.equal(change.what, CHANGE.PATTERN);
+  assert.deepEqual(change.ids.sort(), ['a4', 'a5']);
+});

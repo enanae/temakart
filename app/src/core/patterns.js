@@ -148,7 +148,10 @@ export function carryPatterns({ patterns, history }, run, clusters, noun = 'clus
     usedK.add(c.k);
     p.runAt = run.at;
     p.k = c.k;
-    carried.push({ pattern: p, k: c.k, overlap });
+    // Design round 58 (Nelson F6): the answers that joined or left the
+    // named pattern in the new run, to read again.
+    const moved = [...c.answerIds.filter((id) => !p.answerIds.includes(id)), ...p.answerIds.filter((id) => !c.ids.has(id))];
+    carried.push({ pattern: p, k: c.k, overlap, moved });
     history.add(`Carried the name “${p.name}” to ${noun} ${c.shownNumber} of the new run (${Math.round(overlap * 100)} % of the answers shared)`);
   }
   return { carried, left: earlier.filter((p) => !usedP.has(p)) };

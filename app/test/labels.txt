@@ -1407,3 +1407,4 @@ Read the answer from … again through …	plain: design round 58, going back af
 Left the answers still to look at: …	plain: design round 58, going back after a change (expert reports, design-sketches/going-back)
 Read again	plain: design round 58, going back after a change (expert reports, design-sketches/going-back)
 Codes stand	plain: design round 58, going back after a change (expert reports, design-sketches/going-back)
+Since the rerun of “…”	plain: design round 58, Nelson 2020: detection and refinement repeat; answers that joined or left a named pattern are read again

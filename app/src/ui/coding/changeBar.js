@@ -46,11 +46,12 @@ export function changeHtml(ws, answerId) {
     [CHANGE.DEFINITION]: `Coded “${esc(change.label)}” before its definition or rule changed:`,
     [CHANGE.THEORY]: `Surprising before you added “${esc(change.label)}”. Read it through that theory, mark it above if it surprises that one too, then`,
     [CHANGE.TRIAL]: 'Coded in the first sample, before the categories were revised: change its codes, or',
+    [CHANGE.PATTERN]: `Joined or left “${esc(change.label)}” in the new run. Read it, code it if it changes the pattern, then`,
   }[change.what];
   // A new code: Not this leaves the answer as it is. A changed definition:
   // Not this takes the code off, so it looks like a removal.
   const fits = change.what === CHANGE.DEFINITION ? `<button class="btn small decide" data-change-decide="${DECISION.FITS}" data-focus="changeFits">Still fits</button>` : '';
-  const not = change.what === CHANGE.THEORY ? `<button class="btn small decide" data-change-decide="${DECISION.READ}" data-focus="changeNot">Read again</button>`
+  const not = change.what === CHANGE.THEORY || change.what === CHANGE.PATTERN ? `<button class="btn small decide" data-change-decide="${DECISION.READ}" data-focus="changeNot">Read again</button>`
     : change.what === CHANGE.TRIAL ? `<button class="btn small decide" data-change-decide="${DECISION.FITS}" data-focus="changeNot">Codes stand</button>`
       : `<button class="btn small${change.what === CHANGE.DEFINITION ? ' away' : ''}" data-change-decide="${DECISION.NOT}" data-focus="changeNot">Not this</button>`;
   const leaving = ws.leavingChange === change.id
