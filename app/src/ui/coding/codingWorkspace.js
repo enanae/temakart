@@ -39,7 +39,7 @@ import { SAMPLE, sampleIds, sampleWhere, sampleWhich, TOWARD } from '../../core/
 import { CHANGE_SCOPE, readingChange } from './changeBar.js';
 import { changeName } from '../../core/changes.js';
 import { RELIABILITY, addTheirs, sideBySide, groupingKey, recordGrouping } from '../../core/coders.js';
-import { groupStudents } from '../../core/groups.js';
+import { groupStudents, groupsByStudent } from '../../core/groups.js';
 import { isOrdinal } from '../../core/categories.js';
 import { spotCheck } from '../../core/machineCoding.js';
 import { machineQuestions } from './machineView.js';
@@ -1286,15 +1286,14 @@ export class CodingWorkspace {
     if (ids.includes(this.answers[this.current]?.id) || ids.some((id) => !this.project.readAnswers.has(id))) return;
     const variable = this.project.categories.ordered().find((c) => c.name === run.variable);
     if (!variable) return;
-    const groupOf = new Map();
-    for (const g of groupStudents(this.students(), this.compareBy ?? [])) for (const p of g.students) groupOf.set(p, g.label);
+    const groupsOf = groupsByStudent(groupStudents(this.students(), this.compareBy ?? []));
     const personOf = new Map(this.answers.map((a) => [a.id, a.personId]));
     const person = Object.fromEntries(ids.map((id) => [id, [...this.project.codes.codesOf(id)]]));
     const computer = Object.fromEntries(ids.map((id) => [id, run.codes[id]]));
     // Round 16: per question too, named like the groups (by the question's name).
     const { labelOf, names } = machineQuestions(this, variable);
     const questionOf = new Map(this.answers.map((a) => [a.id, a.question]));
-    const strata = (id) => [groupOf.get(personOf.get(id)) ?? null, names[labelOf(questionOf.get(id))] ?? null];
+    const strata = (id) => [...(groupsOf.get(personOf.get(id)) ?? []), names[labelOf(questionOf.get(id))] ?? null];
     const result = spotCheck({ computer, person, values: variable.codes, ordinal: isOrdinal(variable), groupOf: strata });
     this.project.finishSpotCheck(run.id, result);
     this.say?.(`Spot check of “${run.variable}” finished: alpha ${result.alpha === null ? 'cannot be judged' : result.alpha.toFixed(2)} between you and the computer.`);
