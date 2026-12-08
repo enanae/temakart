@@ -105,7 +105,8 @@ test('re-entry walk: long code lists are cut down and grouped, and Continue goes
   assert.match(book, /function groupedRows/);
   assert.match(book, /In no category yet/);
   const ws = fs.readFileSync(new URL('../src/ui/coding/codingWorkspace.js', import.meta.url), 'utf8');
-  assert.match(ws, /changed\(\) \{\n {4}this\.workStep = this\.routeNav\.current;/);
+  assert.match(ws, /changedInPlace\(\) \{\n {4}this\.workStep = this\.routeNav\.current;/);
+  assert.match(ws, /changed\(\) \{\n {4}this\.changedInPlace\(\);/);
   const home = fs.readFileSync(new URL('../src/ui/coding/homeTab.js', import.meta.url), 'utf8');
   assert.match(home, /at: ws\.workStep \?\? ws\.routeNav\.current, planned: false/);
   assert.match(home, /ws\.routeNav\.open\(continueTarget\(ws\)\.at, ws\)/); // design round 41: a plan may pick the step

@@ -296,13 +296,22 @@ export class CodingWorkspace {
   say(text) { $('#announce', this.container).textContent = text; }
 
   changed() {
+    this.changedInPlace();
+    this.render();
+  }
+
+  // Work saved by a part that draws itself (Pattern detection's clusters):
+  // the same as changed(), without drawing the tab again, but the list of
+  // steps and Next follow the work (Ane, 8 Dec: all clusters read and
+  // named, yet Next stayed plain until the screen was opened again).
+  changedInPlace() {
     this.workStep = this.routeNav.current; // re-entry walk: Continue goes back to real work, not a look
     this.project.workStep = this.workStep;
     const label = this.routeNav.steps[this.workStep]?.label;
     if (label) this.project.workedSteps.add(label); // design round 33: the step's mark shows work, not a visit
     this.project.noteWork(); // design round 41: work after a plan ends it
     this.save();
-    this.render();
+    markRail(this.container, this);
   }
 
   // Saves without re-drawing, for text typed into a field.

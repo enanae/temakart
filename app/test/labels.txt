@@ -1172,3 +1172,8 @@ All questions	plain: every question of the file (design round 48)
 Students read	plain: as Compare groups, read students (design round 48)
 Students with a value	plain: column total of a cross-tab (design round 48)
 … by group	field: Neuendorf 2017, cross-tabulation (design round 48)
+In the cluster	plain: whether the answer was in the cluster, shown after the blind decision (Ane, 8 Dec)
+Not in the cluster	plain: opposite of In the cluster (Ane, 8 Dec)
+Pattern confirmation, “…”: … (…)	field: Nelson 2020; audit trail note on one blind decision (Ane, 8 Dec)
+Next answer	plain: names the move, as "Next interview" on Familiarisation (design round 24)
+Removed “…”	guide
