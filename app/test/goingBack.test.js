@@ -142,3 +142,34 @@ test('rewriting a category description reopens the answers judged against the ol
   try { project.reviewFits(level, 'a1', 'Student 1'); } finally { Date.now = realNow; }
   assert.deepEqual(project.fitsOf(level.id), ['a1']);
 });
+
+test('a theory added after reading began lists the earlier surprises to read again through it', () => {
+  const project = new Project({ method: { id: 'abd', kind: 'timmermans' } });
+  const first = project.addTheory('Human capital', 'Students want jobs');
+  project.toggleSurprise('a1', first.id, 'student 1');
+  project.toggleSurprise('a2', first.id, 'student 2');
+  project.addTheory('Bourdieu', 'Capital is cultural');
+  const [change] = project.openChanges();
+  assert.equal(change.what, CHANGE.THEORY);
+  assert.deepEqual(change.ids.sort(), ['a1', 'a2']);
+  project.decideChange(change, 'a1', DECISION.READ, 'student 1');
+  assert.deepEqual(project.openChanges()[0].ids, ['a2']);
+});
+
+test('in Mayring, turning to the remaining answers lists the first sample to code again', () => {
+  const project = new Project({ method: { id: 'qca', kind: 'mayringInductive' } });
+  project.useFirstSample(true, ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10'], 7);
+  for (const id of ['a1', 'a2']) { project.readAnswers.add(id); project.codeAnswer(id, 'Cooperation'); }
+  project.codeRemainingAnswers();
+  const [change] = project.openChanges();
+  assert.equal(change.what, CHANGE.TRIAL);
+  assert.deepEqual(change.ids.sort(), ['a1', 'a2']);
+  project.codeAnswer('a1', 'Shared work');
+  project.decideChange(change, 'a2', DECISION.FITS, 'student 2');
+  assert.deepEqual(project.openChanges(), []);
+  const reflexive = new Project({ method: REFLEXIVE });
+  reflexive.useFirstSample(true, ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10'], 7);
+  reflexive.readAnswers.add('a1'); reflexive.codeAnswer('a1', 'x');
+  reflexive.codeRemainingAnswers();
+  assert.deepEqual(reflexive.openChanges(), []);
+});

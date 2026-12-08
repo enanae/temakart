@@ -31,7 +31,7 @@ import { FrameworkMatrix } from './frameworkMatrix.js';
 import { wordKey } from './studiedWords.js';
 import { termLabel, termCheckOf } from './termCheck.js';
 import { FindingBook } from './findings.js';
-import { ChangeBook, DECISION, openChanges } from './changes.js';
+import { ChangeBook, CHANGE, DECISION, openChanges, changeName } from './changes.js';
 
 const DEID = Object.freeze({ about: 'deidentify' });
 import { computerSettingsOf } from './computerTools.js';
@@ -415,6 +415,10 @@ export class Project {
   addTheory(name, predicts) {
     const theory = this.theories.add(name, predicts);
     this.history.add(`Brought a theory: ${theory.name}${theory.predicts ? `, which predicts: ${theory.predicts}` : ''}`, METHOD);
+    // Design round 58 (abductive A6, A9): the answers that surprised the
+    // theories brought before are read again through the new one.
+    const earlier = Object.keys(this.theories.surprises ?? {}).filter((id) => (this.theories.surprises[id] ?? []).length);
+    if (this.changes.madeOther(CHANGE.THEORY, theory.name, earlier)) this.history.add(`${earlier.length} ${earlier.length === 1 ? 'answer' : 'answers'} surprising for earlier theories are listed to read again through ${theory.name}`, METHOD);
     return theory;
   }
 
@@ -1041,6 +1045,12 @@ export class Project {
     if (!this.activeSample) return;
     this.firstSample = { ...this.firstSample, done: true };
     this.history.add(`Coding the remaining answers, after the first sample of ${this.firstSample.students.length} students`, METHOD);
+    // Design round 58 (Mayring D7, emergent Q8): the first sample's answers
+    // are coded again with the categories as they are now.
+    if (rulesFor(this).recodeTrial) {
+      const ids = [...this.readAnswers].filter((id) => this.codes.codesOf(id).length);
+      if (this.changes.madeOther(CHANGE.TRIAL, 'the first sample', ids)) this.history.add(`${ids.length} ${ids.length === 1 ? 'answer' : 'answers'} of the first sample are listed to code again with the revised categories`, METHOD);
+    }
   }
 
   // The Method panel's choice: a first sample (drawn again if there was
@@ -1261,13 +1271,15 @@ export class Project {
       return;
     }
     this.changes.decide(change.id, answerId, decision);
-    this.history.add(`Looked again at ${who} for the new code “${change.label}”: not this code`);
+    if (change.what === CHANGE.THEORY) this.history.add(`Read the answer from ${who} again through ${change.label}`);
+    else if (change.what === CHANGE.TRIAL) this.history.add(`Checked the codes of ${who} against the revised categories: they stand`);
+    else this.history.add(`Looked again at ${who} for the new code “${change.label}”: not this code`);
   }
 
   // The person leaves the rest of a list, with a reason.
   leaveChange(change, reason) {
     this.changes.leave(change.id, reason);
-    this.history.add(`Left the answers still to look at since “${change.label}” ${change.what === 'definition' ? 'changed' : 'was made'}${reason.trim() ? `: “${reason.trim()}”` : ''}`);
+    this.history.add(`Left the answers still to look at: ${changeName(change)}${reason.trim() ? `: “${reason.trim()}”` : ''}`);
   }
 
   renameCode(code, name) {

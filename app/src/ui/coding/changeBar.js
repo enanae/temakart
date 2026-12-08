@@ -41,13 +41,18 @@ export function changeHtml(ws, answerId) {
   const change = readingChange(ws);
   if (!change || !change.ids.includes(answerId)) return '';
   const left = change.required ? ` · ${change.ids.length} to look at` : '';
-  const ask = change.what === CHANGE.NEW
-    ? `Read before “${esc(change.label)}” was made: code it, or`
-    : `Coded “${esc(change.label)}” before its definition or rule changed:`;
+  const ask = {
+    [CHANGE.NEW]: `Read before “${esc(change.label)}” was made: code it, or`,
+    [CHANGE.DEFINITION]: `Coded “${esc(change.label)}” before its definition or rule changed:`,
+    [CHANGE.THEORY]: `Surprising before you added “${esc(change.label)}”. Read it through that theory, mark it above if it surprises that one too, then`,
+    [CHANGE.TRIAL]: 'Coded in the first sample, before the categories were revised: change its codes, or',
+  }[change.what];
   // A new code: Not this leaves the answer as it is. A changed definition:
   // Not this takes the code off, so it looks like a removal.
   const fits = change.what === CHANGE.DEFINITION ? `<button class="btn small decide" data-change-decide="${DECISION.FITS}" data-focus="changeFits">Still fits</button>` : '';
-  const not = `<button class="btn small${change.what === CHANGE.DEFINITION ? ' away' : ''}" data-change-decide="${DECISION.NOT}" data-focus="changeNot">Not this</button>`;
+  const not = change.what === CHANGE.THEORY ? `<button class="btn small decide" data-change-decide="${DECISION.READ}" data-focus="changeNot">Read again</button>`
+    : change.what === CHANGE.TRIAL ? `<button class="btn small decide" data-change-decide="${DECISION.FITS}" data-focus="changeNot">Codes stand</button>`
+      : `<button class="btn small${change.what === CHANGE.DEFINITION ? ' away' : ''}" data-change-decide="${DECISION.NOT}" data-focus="changeNot">Not this</button>`;
   const leaving = ws.leavingChange === change.id
     ? `<form class="changeLeave" id="changeLeave"><label class="small" for="changeReason">Why leave the rest? (goes in the audit trail)</label><input class="field small" id="changeReason" data-focus="changeReason" autocomplete="off"><div class="nav"><button class="btn small" type="submit" data-focus="changeReason">Leave the rest</button><button class="btn small" type="button" data-change-cancel data-focus="changeLeave">Cancel</button></div></form>`
     : '';

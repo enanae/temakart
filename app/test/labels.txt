@@ -1384,3 +1384,9 @@ Save version …	plain: design round 58, versions in every loop (Braun and Clark
 A note on this version (optional)	plain: design round 58, versions in every loop (Braun and Clarke thematic maps; reflexive TA expert)
 Save this version	plain: design round 58, versions in every loop (Braun and Clarke thematic maps; reflexive TA expert)
 ↻ Steps can be revisited · …	plain: design round 58, versions in every loop (Braun and Clarke thematic maps; reflexive TA expert)
+Since you added the theory “…”	plain: design round 58, abductive analysis rereads earlier surprises through a new theory (Timmermans and Tavory 2012)
+The first sample, coded again	plain: design round 58, Mayring 2014: after the pilot the material is coded again from the beginning
+Read the answer from … again through …	plain: design round 58, going back after a change (expert reports, design-sketches/going-back)
+Left the answers still to look at: …	plain: design round 58, going back after a change (expert reports, design-sketches/going-back)
+Read again	plain: design round 58, going back after a change (expert reports, design-sketches/going-back)
+Codes stand	plain: design round 58, going back after a change (expert reports, design-sketches/going-back)

@@ -16,13 +16,16 @@
 //             methods draft says how far it went), 'offered' when how far
 //             to go back is the analyst's judgement (a reading list, no
 //             count)
+//   recodeTrial true when the answers of the first sample are coded again
+//             with the revised categories before the rest (Mayring 2014;
+//             emergent coding, Neuendorf 2017)
 //   newCodes  true when a code made after answers were read reopens
 //             those answers (kinds that code against a codebook: the
 //             new code was not there when they were read)
 
 export const JUDGES = Object.freeze({ PART: 'part', ANSWER: 'answer', STUDENT: 'student', USE: 'use' });
 
-const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false });
+const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false, recodeTrial: false });
 
 const rule = (r) => Object.freeze({ ...DEFAULT, ...r, roles: Object.freeze([...(r.roles ?? [])]) });
 
@@ -30,7 +33,7 @@ export const KIND_RULES = Object.freeze({
   'qca/eloKyngas': rule({ goingBack: 'offered' }),
   'qca/graneheim': rule({ parents: 'many', goingBack: 'offered' }), // a theme draws on categories in several branches
   'qca/malterud': rule({ levels: 2 }),
-  'qca/mayringInductive': rule({ levels: 2 }),
+  'qca/mayringInductive': rule({ levels: 2, recodeTrial: true }),
   'ta/reflexive': rule({ parents: 'many', roles: ['fits'], goingBack: 'offered' }),
   'ta/codebook': rule({ parents: 'many', levels: 5, newCodes: true }), // King and Brooks: as many levels as the data need
   'ta/reliability': rule({ levels: 2, newCodes: true }),
@@ -42,9 +45,9 @@ export const KIND_RULES = Object.freeze({
   'phen/marton': rule({ judges: JUDGES.PART, levels: 1, ordered: true, roles: ['fits', 'borderline'] }),
   'phen/akerlind': rule({ judges: JUDGES.STUDENT, levels: 1, exclusive: true, ordered: true, roles: ['fits', 'primary', 'secondary', 'borderline'] }),
   'dca/hsiehShannon': rule({ levels: 2, roles: ['supports', 'contradicts'], goingBack: 'offered', newCodes: true }),
-  'dca/mayringDeductive': rule({ levels: 2, exclusive: true, ordered: true, newCodes: true }),
+  'dca/mayringDeductive': rule({ levels: 2, exclusive: true, ordered: true, newCodes: true, recodeTrial: true }),
   'quant/krippendorff': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true, newCodes: true }),
-  'quant/emergent': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true, newCodes: true }),
+  'quant/emergent': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true, newCodes: true, recodeTrial: true }),
   'sum/hsiehShannon': rule({ judges: JUDGES.USE, levels: 2, roles: ['left out', 'fits', 'does not fit'] }),
   'hyb/fereday': rule({ levels: 3, roles: ['fits'], newCodes: true }),
   'fw/gale': rule({ newCodes: true }),
