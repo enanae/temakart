@@ -53,7 +53,7 @@ import { renderWordsTab } from './wordsTab.js';
 import { renderHomeTab } from './homeTab.js';
 import { renderMatrixTab } from './matrixTab.js';
 import { renderCodersTab } from './codersTab.js';
-import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, setOverlap, setSample, recodeSample, undoRecode, compareWithFirstCoding, defaultSampleSize, sampleProgress } from '../../core/coders.js';
+import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, setOverlap, setSample, recodeSample, undoRecode, compareWithFirstCoding, defaultSampleSize, sampleProgress, freshSample } from '../../core/coders.js';
 import { closeButNotCoded, codedButUnlike, closenessWithin, closestOtherCode, pickAnswers, groupSameText } from '../../core/challenge.js';
 import { SharedWords } from '../../core/sharedWords.js';
 import { aboutOf, wireMemoBlocks } from '../memoBlock.js';
@@ -843,7 +843,7 @@ export class CodingWorkspace {
         if (method && (!mine || mine.id !== id || mine.kind !== kind)) this.bookReport.otherMethod = method.kinds.length > 1 ? `${method.name}, ${kindOf(method, kind).name}` : method.name;
         // Design round 43: the partner's reliability sample comes with the
         // codebook, so both code the same answers.
-        if (book.about.sampleSize && !this.project.coders.sample && !this.bookReport.otherFile) this.bookReport.sample = setSample(this.project, this.reliabilityPool(book.about.sampleSkip), book.about.sampleSize, { skip: this.reliabilitySkip(book.about.sampleSkip) }).ids.length;
+        if (book.about.sampleSize && !this.project.coders.sample && !this.bookReport.otherFile) this.bookReport.sample = setSample(this.project, this.reliabilityPool(book.about.sampleSkip), book.about.sampleSize, { skip: this.reliabilitySkip(book.about.sampleSkip), from: book.about.sampleFrom }).ids.length;
       }
       this.bookCode = null;
     } catch (error) {
@@ -1023,7 +1023,7 @@ export class CodingWorkspace {
   setSampleSize(size) {
     try {
       const skip = this.project.coders.sample?.skip ?? this.reliabilitySkip();
-      setSample(this.project, this.reliabilityPool(skip), size, { skip });
+      setSample(this.project, this.reliabilityPool(skip), size, { skip, from: this.project.coders.sample?.from ?? 0 });
     } catch (error) {
       this.say(error.message);
       return error.message;
@@ -1031,6 +1031,20 @@ export class CodingWorkspace {
     this.focusNext('sampleSize');
     this.changed();
     return null;
+  }
+
+  // Design round 54 (expert review Q3): a new round of the loop tests on
+  // answers not in an earlier round's sample. Returns a sentence for the
+  // person, or '' when nothing moved.
+  freshSampleForRound() {
+    const sample = this.project.coders.sample;
+    if (!sample) return '';
+    try {
+      const next = freshSample(this.project, this.reliabilityPool(sample.skip ?? []));
+      return next ? ` The reliability sample is ${next.ids.length} fresh answers, none tested before.` : '';
+    } catch (error) {
+      return ` ${error.message}`;
+    }
   }
 
   // Opens the coding step on the sample's next unread answer.
@@ -1191,7 +1205,17 @@ export class CodingWorkspace {
   }
 
   // ---- similar answers, sealed until opened ----
-  get similarVisible() { return this.project.help === HELP.WHILE || this.project.similarOpen || this.openedHere === this.current; }
+  get similarVisible() { return !this.sampleBlind && (this.project.help === HELP.WHILE || this.project.similarOpen || this.openedHere === this.current); }
+
+  // Design round 54 (expert review Q5): while the reliability sample is
+  // coded (before the codings are compared), its answers are coded from the
+  // codebook alone: no similar answers beside them, whatever the setting,
+  // so both coders work under the same conditions.
+  get sampleBlind() {
+    const { sample, partner } = this.project.coders;
+    if (!sample || partner || this.current === null) return false;
+    return sample.ids.includes(this.answers[this.current]?.id);
+  }
 
   openSimilarHere() {
     this.openedHere = this.current;

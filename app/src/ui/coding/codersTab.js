@@ -6,8 +6,9 @@ import { $, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { reliabilitySampleSize } from '../../core/hypotheses.js';
-import { lookedAt, agreementOf, variableAgreementOf, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
+import { lookedAt, agreementOf, variableAgreementOf, lowestFirst, FEW_IN_SAMPLE, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
 import { OVERLAPS } from '../../core/segmentAgreement.js';
+import { usesVariables } from '../../core/variables.js';
 import { markedHtml, twoCodingsHtml, placeWords } from './parts.js';
 import { sampleStripSvg, dataFlowSvg, alphaScaleSvg } from './helpDrawings.js';
 
@@ -39,6 +40,7 @@ function samplePart(ws) {
   const skip = sample?.skip ?? ws.reliabilitySkip?.() ?? [];
   const total = skip.length && ws.reliabilityPool ? ws.reliabilityPool(skip).length : ws.answers.length;
   const size = sample ? sample.ids.length : defaultSampleSize(total);
+  const from = sample?.from ?? 0;
   // Design round 53: Lacy and Riffe (1996), for this file.
   const least = reliabilitySampleSize(total);
   const progress = sampleProgress(ws.project);
@@ -48,9 +50,9 @@ function samplePart(ws) {
   return `<div class="sampleLine">
       <label class="small" for="sampleSize">Sample</label>
       <input class="field sampleSize" type="number" min="1" max="${total}" id="sampleSize" data-focus="sampleSize" value="${size}">
-      <span class="small">answers of ${total}${skip.length ? ' outside the first sample' : ''} (${shareOf(size, total)}), in random order, the same for your partner. Lacy and Riffe (1996): at least ${least}.</span></div>
-    ${sampleStripSvg(size, total, least)}
-    <p data-help="Reliability sample">The coding step shows answers in a fixed random order, made from each answer’s id, so it is the same on every computer with the same data file. The sample is its first answers. Check reliability on at least 10 % of the answers (O’Connor and Joffe 2020 suggest 10 to 25 %) and at least 50 (Neuendorf 2017). Lacy and Riffe’s number is the smallest sample with 95 % confidence that the coders agree on at least 85 % of all the answers, if they agree on 90 % of the sample. Answers of the students you drafted the codes on (the first sample) are left out, since agreement on them would look better than it is. The size goes with your codebook file, and the coding file lists the sample’s answer ids.</p>
+      <span class="small">answers of ${total}${skip.length ? ' outside the first sample' : ''} (${shareOf(size, total)}), in random order, the same for your partner${from ? `, starting after the ${from} answers tested in earlier rounds` : ''}. Lacy and Riffe (1996): at least ${least}.</span></div>
+    ${sampleStripSvg(size, total, least, from)}
+    <p data-help="Reliability sample">The coding step shows answers in a fixed random order, made from each answer’s id, so it is the same on every computer with the same data file. The sample is its first answers. Check reliability on at least 10 % of the answers (O’Connor and Joffe 2020 suggest 10 to 25 %) and at least 50 (Neuendorf 2017). Lacy and Riffe’s number is the smallest sample with 95 % confidence that the coders agree on at least 85 % of all the answers, if they agree on 90 % of the sample. Answers of the students you drafted the codes on (the first sample) are left out, since agreement on them would look better than it is. For the same reason, when you start a new round after comparing, the next sample starts after the answers already tested. The size goes with your codebook file, and the coding file lists the sample’s answer ids.</p>
     <div class="nav"><button class="btn small ${done ? '' : 'go '}" id="codeSample" data-focus="codeSample">${recoding ? 'Code the sample again' : 'Code the sample'}</button>${count}</div>`;
 }
 
@@ -100,14 +102,24 @@ function segmentTable(ws) {
 // share of agreement, Cohen's kappa and Krippendorff's alpha.
 // Design round 48: in quantitative content analysis, by variable first,
 // the scores the method reports (Krippendorff 2019, ch. 12).
+// Design round 54 (expert review Q1, Q6, Q7): lowest alpha first; a column
+// for answers where only one coding has a value (a disagreement, counted in
+// alpha); the rarest value in the sample beside the scores, marked when so
+// few answers have it that alpha is unsure.
+function rarestCell(v) {
+  if (!v.rarest) return '<td></td>';
+  const few = v.rarest.n < FEW_IN_SAMPLE;
+  return `<td${few ? ' class="few"' : ''}>“${esc(v.rarest.value)}” ${v.rarest.n}${few ? ' <span class="small warn">too few: alpha unsure</span>' : ''}</td>`;
+}
+
 function variableTable(ws) {
-  const rows = variableAgreementOf(ws.project);
+  const rows = lowestFirst(variableAgreementOf(ws.project));
   if (!rows.length) return '';
-  const body = rows.map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal: weighted kappa, ordinal alpha)</span>' : ''}</th><td>${v.answers}</td><td>${percent(v.agreement)}</td><td>${fixed(v.kappa)}</td><td>${alphaText(v.alpha)}</td></tr>`).join('');
-  return `<h3 class="unitHead" id="variableTitle">By variable</h3><div class="satTable alphaTable"><table aria-labelledby="variableTitle">
-    <thead><tr><th scope="col">Variable</th><th scope="col">Both coded it</th><th scope="col">Same value</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th></tr></thead>
+  const body = rows.map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal: weighted kappa, ordinal alpha)</span>' : ''}</th><td>${v.oneEmpty}</td><td>${percent(v.agreement)}</td><td>${fixed(v.kappa)}</td><td>${alphaText(v.alpha)}</td>${rarestCell(v)}</tr>`).join('');
+  return `<h3 class="unitHead" id="variableTitle">By variable, lowest alpha first</h3><div class="satTable alphaTable"><table aria-labelledby="variableTitle">
+    <thead><tr><th scope="col">Variable</th><th scope="col">One coding has no value</th><th scope="col">Same value</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th><th scope="col">Rarest value in the sample</th></tr></thead>
     <tbody>${body}</tbody></table>
-    <p data-help="By variable">Each variable has one value per answer. Same value and kappa count the answers where both codings have a value of the variable; alpha is nominal across the values, with no value counted as missing (Krippendorff 2019). For a variable whose values are in order (ordinal), a near miss counts as less wrong than a far one: kappa is weighted with quadratic weights (Cohen 1968) and alpha uses the ordinal metric (Krippendorff 2019, ch. 12).</p></div>`;
+    <p data-help="By variable">Each answer has one value of each variable, or no value. No value counts as a value of its own, so an answer where one coding has a value and the other none is a disagreement: does the variable apply at all? Report the lowest alpha, not a mean over the variables (Krippendorff 2019). A value few answers in the sample have leaves alpha unsure: add answers to the sample, or merge the value with another. For a variable whose values are in order (ordinal), a near miss counts as less wrong than a far one: kappa is weighted with quadratic weights (Cohen 1968) and alpha uses the ordinal metric (Krippendorff 2019, ch. 12) on the answers where both codings have a value.</p></div>`;
 }
 
 // Design round 50 (round 15: kappa not found): the scores are always
@@ -125,7 +137,7 @@ function scoresToCome(ws) {
   const codes = ws.project.codes.names();
   return `<h3 class="unitHead" id="answerTitle">Agreement scores</h3>${SCORES_HELP}<div class="satTable alphaTable"><table aria-labelledby="answerTitle">
     <thead><tr><th scope="col">Code</th>${SCORE_HEADS}</tr></thead>
-    <tbody>${codes.map((c) => row(c)).join('')}</tbody><tfoot>${row('', true)}</tfoot></table></div>`;
+    <tbody>${codes.map((c) => row(c)).join('')}</tbody>${usesVariables(ws.project.method) ? '' : `<tfoot>${row('', true)}</tfoot>`}</table></div>`;
 }
 
 function alphaBlock(ws) {
@@ -133,10 +145,12 @@ function alphaBlock(ws) {
   const a = agreementOf(ws.project);
   const rows = a.codes.map((c) => `<tr><th scope="row">${esc(c.code)}</th><td>${c.both}</td><td>${c.onlyMine}</td><td>${c.onlyTheirs}</td><td>${percent(c.agreement)}</td><td>${fixed(c.kappa)}</td><td>${alphaText(c.alpha)}</td></tr>`).join('');
   const sampled = ws.project.coders.sample ? ' in the reliability sample' : '';
-  return `${head}${alphaScaleSvg(a.overall)}${variableTable(ws)}<h3 class="unitHead" id="answerTitle">By whole answer</h3><div class="satTable alphaTable"><table aria-labelledby="answerTitle">
+  const lowest = lowestFirst(variableAgreementOf(ws.project))[0];
+  const scale = lowest ? alphaScaleSvg(lowest.alpha, lowest.name) : alphaScaleSvg(a.overall);
+  const foot = lowest ? '' : `<tfoot><tr><th scope="row">All codes</th><td></td><td></td><td></td><td>${percent(a.agreement)}</td><td>${fixed(a.kappa)}</td><td>${alphaText(a.overall)}</td></tr></tfoot>`;
+  return `${head}${scale}${variableTable(ws)}<h3 class="unitHead" id="answerTitle">By whole answer</h3><div class="satTable alphaTable"><table aria-labelledby="answerTitle">
     <thead><tr><th scope="col">Code</th><th scope="col">Both applied it</th><th scope="col">${self(ws) ? 'Only the second time' : 'Only you'}</th><th scope="col">Only ${esc(partnerLower(ws))}</th><th scope="col">Agreement</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th></tr></thead>
-    <tbody>${rows}</tbody>
-    <tfoot><tr><th scope="row">All codes</th><td></td><td></td><td></td><td>${percent(a.agreement)}</td><td>${fixed(a.kappa)}</td><td>${alphaText(a.overall)}</td></tr></tfoot></table>
+    <tbody>${rows}</tbody>${foot}</table>
     <p class="small">From the ${plural(a.answers, 'answer')}${sampled} ${self(ws) ? 'you coded both times' : 'you both coded'}.</p>
     <p data-help="By answer">An answer has a code when the whole answer or any part of it has it. All codes counts every answer and code once. A score cannot be computed for a code neither coding used on these answers, or one both applied to every answer.</p></div>
     ${segmentTable(ws)}`;

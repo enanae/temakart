@@ -168,12 +168,20 @@ export function weightedKappa(pairs, size) {
 
 // Agreement per variable (quantitative content analysis, design round 48):
 // on each answer both coded, the value each coder gave the variable, or
-// none. Alpha is nominal across the values, with "no value" as missing
-// (Krippendorff 2019, ch. 12); agreement and kappa count the answers where
-// both gave a value. Design round 51: a variable in order (ordinal: true,
-// values lowest first) gets the ordinal alpha and quadratic-weighted
-// kappa. variables: [{ name, values: [code], ordinal }].
-// Returns [{ name, answers, agreement, kappa, alpha, ordinal }].
+// none. Design round 54 (expert review Q1): every variable is exhaustive,
+// so "no value" on an answer both coders looked at is a value of its own
+// (NO_VALUE) in alpha, kappa and agreement: one coding with a value and
+// one without is a disagreement, the commonest one in coding open answers
+// (does the variable apply at all?). Krippendorff (2019, ch. 12) counts a
+// unit as missing only when a coder did not code it. Design round 51: a
+// variable in order (ordinal: true, values lowest first) gets the ordinal
+// alpha and quadratic-weighted kappa on the answers where both gave a
+// value, since "no value" has no place in the order; oneEmpty counts the
+// rest, shown beside them. Design round 54 (Q7): rarest is the value
+// fewest answers in the sample have from either coder, { value, n }.
+// variables: [{ name, values: [code], ordinal }].
+// Returns [{ name, answers, agreement, kappa, alpha, ordinal, oneEmpty, rarest }].
+export const NO_VALUE = '\u0000no value';
 export function variableAgreement(mine, theirs, variables, within = null) {
   const answers = Object.keys(mine).filter((id) => id in theirs && (!within || within.has(id)));
   const valueIn = (coding, id, values) => values.find((v) => has(coding, id, v)) ?? null;
@@ -181,12 +189,17 @@ export function variableAgreement(mine, theirs, variables, within = null) {
   return variables.map(({ name, values, ordinal = false }) => {
     const units = answers.map((id) => [low(valueIn(mine, id, values)), low(valueIn(theirs, id, values))]);
     const both = units.filter(([a, b]) => a !== null && b !== null);
+    const oneEmpty = units.filter(([a, b]) => (a === null) !== (b === null)).length;
+    const counted = values.map((v) => ({ value: v, n: units.filter(([a, b]) => a === low(v) || b === low(v)).length }));
+    const rarest = counted.length ? counted.reduce((least, c) => (c.n < least.n ? c : least)) : null;
+    const extra = { oneEmpty, rarest };
     if (ordinal) {
       const order = values.map((v) => v.toLocaleLowerCase());
       const k = weightedKappa(both.map(([a, b]) => [order.indexOf(a), order.indexOf(b)]), order.length);
-      return { name, answers: both.length, agreement: k.observed, kappa: k.kappa, alpha: krippendorffAlphaOrdinal(units, order).alpha, ordinal: true };
+      return { name, answers: both.length, agreement: k.observed, kappa: k.kappa, alpha: krippendorffAlphaOrdinal(units, order).alpha, ordinal: true, ...extra };
     }
-    const k = nominalKappa(both);
-    return { name, answers: both.length, agreement: k.observed, kappa: k.kappa, alpha: krippendorffAlpha(units).alpha, ordinal: false };
+    const full = units.map(([a, b]) => [a ?? NO_VALUE, b ?? NO_VALUE]);
+    const k = nominalKappa(full);
+    return { name, answers: full.length, agreement: k.observed, kappa: k.kappa, alpha: krippendorffAlpha(full).alpha, ordinal: false, ...extra };
   });
 }

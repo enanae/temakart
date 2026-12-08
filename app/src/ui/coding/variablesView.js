@@ -168,7 +168,11 @@ export function variablesView(ws, groups) {
     return `<td>${n}${total ? `<small>${Math.round((n / total) * 100)} %</small>${ci}` : ''}</td>`;
   }).join('')}</tr>`).join('');
   const median = tab.medians && tab.once ? `<tr><th scope="row">Median</th>${tab.medians.map((m) => `<td>${m ? m.map(esc).join(' to ') : ''}</td>`).join('')}</tr>` : '';
-  const foot = `${median}<tr><th scope="row">${measure.yesNo ? 'Students read' : 'Students with a value'}</th>${tab.totals.map((n) => `<td>${n}</td>`).join('')}</tr>`;
+  // Design round 54 (expert review Q2): students read with no value of the
+  // variable, under the total they are left out of.
+  const empty = tab.noValue?.some((n) => n > 0)
+    ? `<tr class="noValueRow"><th scope="row">No value <span class="small">(not in the % or the test)</span></th>${tab.noValue.map((n) => `<td>${n}</td>`).join('')}</tr>` : '';
+  const foot = `${median}<tr><th scope="row">${measure.yesNo ? 'Students read' : 'Students with a value'}</th>${tab.totals.map((n) => `<td>${n}</td>`).join('')}</tr>${empty}`;
   return `<div class="cmpTop"><div><h2>${esc(measure.name)} by group</h2><span class="small">${measure.ordinal ? 'Values in order, lowest first. ' : ''}Students${question === null && questions.length > 1 ? ' with each value in any answer' : ''}, out of those ${measure.yesNo ? 'read' : 'with a value'} in each group; % of the column</span></div></div>
     <div class="variablePick">${pick}${askQuestion}</div>
     <div class="gridWrap"><table class="cmp crossTab"><caption class="srOnly">${esc(measure.name)} by group: students per value</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>

@@ -158,7 +158,11 @@ export function methodDraft(project, facts) {
 
   const partner = project.coders.partner;
   const sample = project.coders.sample;
-  const sampleWords = sample ? `a random sample of ${sample.ids.length} answers (the first in the app's fixed random order, made from each answer's id, so the same for every coder)` : 'the answers';
+  // Design round 54 (expert review Q3): after pilot rounds, the final test
+  // was on fresh answers, and the draft says so.
+  const sampleWords = !sample ? 'the answers'
+    : sample.from ? `a fresh random sample of ${sample.ids.length} answers (the next in the app's fixed random order, made from each answer's id, so the same for every coder), none of them among the ${sample.from} answers tested in the earlier, pilot rounds`
+      : `a random sample of ${sample.ids.length} answers (the first in the app's fixed random order, made from each answer's id, so the same for every coder)`;
   const scores = scoresLine(project);
   if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings; each difference was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
   else if (partner) say(`Two coders coded ${sampleWords} independently; each disagreement was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);

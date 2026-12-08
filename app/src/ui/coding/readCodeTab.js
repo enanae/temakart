@@ -32,7 +32,7 @@ import { MODES } from '../../core/familiarisation.js';
 import { medianInterviewWords } from '../../core/overview.js';
 import { UNNAMED, patternsOfRun } from '../../core/patterns.js';
 import { SAMPLE } from '../../core/theoreticalSampling.js';
-import { RELIABILITY, sampleProgress } from '../../core/coders.js';
+import { RELIABILITY, sampleProgress, bookChangesSinceTest } from '../../core/coders.js';
 import { usesVariables, variableOf, valueNumber, isOrdinal } from '../../core/variables.js';
 
 // Design round 13 (3A): when the answers are short (the rule
@@ -367,6 +367,10 @@ function hasSentences(text) {
 // method shows them while reading, the shared ready line says how far the
 // computer is until they are ready.
 function similarBox(ws, inPanel = false) {
+  if (ws.sampleBlind) {
+    return `<div class="sealed"><p class="small">Hidden while you code the reliability sample, so that you and your partner both code from the codebook alone.</p>
+      <p data-help="Similar answers">Coders in a reliability test work under the same conditions, from the written codebook (Neuendorf 2017). Similar answers come back once the sample is coded and compared.</p></div>`;
+  }
   if (!ws.similarVisible) {
     return `<div class="sealed"><button class="btn small show showHide" id="openHere" data-focus="openHere">Show similar answers</button>
       <p data-help="Similar answers">${hiddenWhy(ws)} Showing them is always allowed and is written in the audit trail. “Show similar answers” shows them for this answer; “Show from now on”, beside them, keeps them shown.</p></div>`;
@@ -424,6 +428,26 @@ function drawNear(body, ws) {
     near: ws.similarTo(centre).map(([j]) => ({ i: j, vector: ws.vectors[j] })),
     onPick: (j) => ws.go(j),
   });
+}
+
+// Design round 54 (expert review Q4): on a coding step after the agreement
+// test, a codebook changed since the test says so beside the work, in
+// counts, with the way back to the test. Before the test, or on a step of
+// the loop that revises the codebook, changes are expected and nothing shows.
+function afterTest(ws) {
+  const nav = ws.routeNav;
+  const test = nav?.steps?.findIndex((s) => s.home?.tab === 'coders') ?? -1;
+  return test >= 0 && nav.current > test;
+}
+
+function changedBookLine(ws) {
+  if (!afterTest(ws)) return '';
+  const c = bookChangesSinceTest(ws.project);
+  if (!c || !c.total) return '';
+  const parts = [c.added && plural(c.added, 'code') + ' added', c.removed && plural(c.removed, 'code') + ' removed', c.moved && plural(c.moved, 'code') + ' moved to another variable', c.defined && `${plural(c.defined, 'definition')} or ${c.defined === 1 ? 'rule' : 'rules'} changed`].filter(Boolean);
+  return `<div class="changedBook" role="status"><p class="small"><b>Codebook changed since the agreement test:</b> ${parts.join(', ')}.</p>
+    <p data-help="Codebook changed since the agreement test">The agreement scores describe the codebook as it was tested. Changed codes or definitions need a new test before they are applied to all answers (Krippendorff 2019; Neuendorf 2017).</p>
+    <button class="btn small go" id="toTest" data-focus="toTest">Test again</button></div>`;
 }
 
 export function renderReadCodeTab(body, ws) {
@@ -488,6 +512,7 @@ export function renderReadCodeTab(body, ws) {
     </div>
     <div class="side pane" id="side">
       ${scopeHtml ? `<div class="sideRead">${scopeHtml}</div>` : ''}
+      ${changedBookLine(ws)}
       ${similarInRow ? `<h2>Your codes</h2>${yourCodes(ws)}` : sidePanel(ws)}
       ${varietyBar(ws)}
     </div>
@@ -718,6 +743,7 @@ function wire(body, ws) {
   }
   showNearSentences(body);
   $('#toBook', body)?.addEventListener('click', () => ws.openStepWithTab('codebook'));
+  $('#toTest', body)?.addEventListener('click', () => ws.openStepWithTab('coders'));
   for (const b of $$('[data-code-row]', body)) b.onclick = () => ws.openCard(b.dataset.codeRow);
   for (const b of $$('[data-side]', body)) {
     b.onclick = () => {

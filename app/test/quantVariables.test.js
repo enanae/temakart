@@ -92,16 +92,22 @@ test('the cross-tab counts each student once in one question, and has no test ac
   assert.equal(all.test, null);
 });
 
-test('agreement per variable: nominal kappa and alpha over the values, no value as missing', () => {
+test('agreement per variable: nominal kappa and alpha over the values, no value as a value of its own (review Q1)', () => {
   const mine = { 1: ['Positive'], 2: ['Neutral'], 3: ['Negative'], 4: ['Positive'], 5: [] };
   const theirs = { 1: ['Positive'], 2: ['Neutral'], 3: ['Neutral'], 4: ['Positive'], 5: ['Positive'] };
   const [tone] = variableAgreement(mine, theirs, [{ name: 'Tone', values: ['Positive', 'Neutral', 'Negative'] }]);
-  assert.equal(tone.answers, 4);
-  assert.equal(tone.agreement, 0.75);
+  // Answer 5: one coding has no value, the other "Positive": a disagreement.
+  assert.equal(tone.answers, 5);
+  assert.equal(tone.agreement, 0.6);
+  assert.equal(tone.oneEmpty, 1);
+  assert.deepEqual(tone.rarest, { value: 'Negative', n: 1 });
   const k = nominalKappa([['p', 'p'], ['n', 'n'], ['x', 'n'], ['p', 'p']]);
   // observed .75, expected .5*.5 + .25*.5 + .25*0 = .375
   assert.ok(Math.abs(k.kappa - (0.75 - 0.375) / 0.625) < 1e-9);
   assert.ok(tone.alpha > 0 && tone.alpha < 1);
+  // Leaving the variable empty where the partner gave a value lowers alpha.
+  const [same] = variableAgreement({ ...mine, 5: ['Positive'] }, theirs, [{ name: 'Tone', values: ['Positive', 'Neutral', 'Negative'] }]);
+  assert.ok(same.alpha > tone.alpha);
 });
 
 test('column names suit SPSS and R, and stay unique', () => {

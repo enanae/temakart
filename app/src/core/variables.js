@@ -211,7 +211,7 @@ export function medianPlaces(sample) {
 // students and the test runs. With all questions a student can be in
 // several cells, so there is no test.
 // Returns { rows: [{ label, number, counts: [n per group] }], totals,
-// test, once }; for an ordinal variable (design round 51) the test is a
+// test, once, noValue: [students read with no value, per group] or null }; for an ordinal variable (design round 51) the test is a
 // rank test and medians: [[value] per group, two values when the median
 // falls between them, or null].
 export function crossTab(project, measure, { answers, groups, isRead, question = null }) {
@@ -229,16 +229,20 @@ export function crossTab(project, measure, { answers, groups, isRead, question =
     : measure.values.map((value, k) => ({ label: value, number: measure.numbers?.[k] ?? k + 1, counts: countWhere((a) => has(a, value)) }));
   const totals = groups.map((_, k) => [...perStudent.keys()].filter((id) => groupOf.get(id) === k
     && (measure.yesNo || perStudent.get(id).some((a) => measure.values.some((v) => has(a, v))))).length);
+  // Design round 54 (expert review Q2): every variable is exhaustive, so
+  // students read with no value of it are counted and shown, not dropped
+  // silently; they stay out of the percentages and the test.
+  const noValue = measure.yesNo ? null : groups.map((_, k) => [...perStudent.keys()].filter((id) => groupOf.get(id) === k).length - totals[k]);
   if (measure.ordinal && !measure.yesNo) {
     // Design round 51: the place in the order of each student's value, per
     // group; a rank test and medians use the order.
     const samples = groups.map((_, k) => [...perStudent.entries()].filter(([id]) => groupOf.get(id) === k)
       .map(([, list]) => measure.values.findIndex((v) => list.some((a) => has(a, v)))).filter((place) => place >= 0));
     const medians = samples.map((sample) => medianPlaces(sample)?.map((place) => measure.values[place]) ?? null);
-    return { rows, totals, test: once ? rankTest(samples) : null, once, medians };
+    return { rows, totals, test: once ? rankTest(samples) : null, once, medians, noValue };
   }
   const test = once ? chiSquare(rows.map((r) => r.counts)) : null;
-  return { rows, totals, test, once };
+  return { rows, totals, test, once, noValue };
 }
 
 // Design round 50: which codes occur together, as a cross-tabulation of
