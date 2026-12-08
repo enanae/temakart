@@ -26,8 +26,11 @@ function separatesHtml(ws) {
     const [a, b] = key.split('|').map((id) => categories.byId(id));
     return a && b ? `<li><b>${own(a.name)}</b> and <b>${own(b.name)}</b>: ${own(text)}</li>` : '';
   }).join('');
+  // Design round 45: the dimensions of variation, as in the step.
+  const order = categories.outcomeOrder();
+  const dims = categories.dimensions.length && order.length ? `<p class="small">Dimensions of variation (Åkerlind 2005):</p><div class="satTable"><table><thead><tr><th scope="col">Dimension</th>${order.map((c, k) => `<th scope="col">${k + 1} ${own(c.name)}</th>`).join('')}</tr></thead><tbody>${categories.dimensions.map((d) => `<tr><th scope="row">${own(d.name)}</th>${order.map((c) => `<td>${own(d.cells[c.id] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
   return `<section class="reportCat" aria-labelledby="extraSeparates"><h4 id="extraSeparates">Outcome space, most inclusive first</h4>
-    ${space}${pairs ? `<p class="small">What separates two categories, written earlier:</p><ul class="reportList">${pairs}</ul>` : ''}${space || pairs ? '' : '<p class="small">Nothing written yet. Order the categories of description in the outcome space.</p>'}</section>`;
+    ${space}${dims}${pairs ? `<p class="small">What separates two categories, written earlier:</p><ul class="reportList">${pairs}</ul>` : ''}${space || pairs ? '' : '<p class="small">Nothing written yet. Order the categories of description in the outcome space.</p>'}</section>`;
 }
 
 function memoAbout(ws, memo) {

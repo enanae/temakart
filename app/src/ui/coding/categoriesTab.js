@@ -287,7 +287,25 @@ function outcomeSpace(ws) {
   };
   const html = [...levels].reverse().map(({ level, categories }) => `<li class="osLevel"><span class="osNumber">Level ${level}</span><ol class="osCats">${categories.map((c) => row(c, level)).join('')}</ol></li>`).join('');
   return `<p data-help="Outcome space">In an outcome space the ${g.many} are usually ordered: each more inclusive way of seeing takes in what the ones below it see, and adds something. Put the least inclusive at the bottom, and say what each level adds. Two ways of seeing that neither includes the other can share a level.</p>
-    <ol class="outcomeSpace" aria-label="Outcome space, most inclusive first">${html}</ol>`;
+    <ol class="outcomeSpace" aria-label="Outcome space, most inclusive first">${html}</ol>
+    ${dimensionsHtml(ws, order)}`;
+}
+
+// Design round 45: Åkerlind's dimensions of variation (themes of expanding
+// awareness), a table under the levels: the categories as columns, least
+// inclusive first, one row per dimension, a short text in each cell.
+function dimensionsHtml(ws, order) {
+  const book = ws.project.categories;
+  const head = order.map((c, k) => `<th scope="col">${k + 1} ${esc(c.name)}</th>`).join('');
+  const rows = book.dimensions.map((d, r) => `<tr><th scope="row">${esc(d.name)}
+      <button class="btn small away" data-dim-remove="${esc(d.id)}" data-focus="dimRemove-${r}" aria-label="Remove the dimension “${esc(d.name)}”">Remove</button></th>
+      ${order.map((c) => `<td><textarea class="field" rows="2" data-dim="${esc(d.id)}" data-dim-cat="${esc(c.id)}" data-focus="dim-${esc(d.id)}-${esc(c.id)}" aria-label="${esc(d.name)} in “${esc(c.name)}”">${esc(d.cells[c.id] ?? '')}</textarea></td>`).join('')}</tr>`).join('');
+  const table = book.dimensions.length ? `<div class="satTable dimTable"><table aria-labelledby="dimTitle"><thead><tr><th scope="col">Dimension</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>` : '';
+  return `<section class="dimensions" aria-labelledby="dimTitle"><h3 id="dimTitle">Dimensions of variation (themes of expanding awareness)</h3>
+    <p data-help="Dimensions of variation">Åkerlind (2005, 2012): aspects that run through every category, each seen more fully from the least to the most inclusive way of seeing. Name a dimension, then say in each column how that way of seeing treats it.</p>
+    ${table}
+    <form class="nav dimAdd" id="dimAdd"><label class="srOnly" for="dimNew">A new dimension of variation</label><input class="field" id="dimNew" data-focus="dimNew" autocomplete="off" placeholder="A dimension, such as who learns">
+      <button class="btn small make" type="submit" data-focus="dimAddGo">Add a dimension</button></form><p class="formError" id="dimError" role="alert"></p></section>`;
 }
 const viewsOf = (ws) => (ws.project.method && toolOn(ws.project, 'defineCategories') ? ['board', 'define', 'map'] : ['board', 'map']);
 
@@ -368,6 +386,18 @@ function wire(body, ws) {
   wireProperties(body, ws);
   for (const button of $$('[data-order]', body)) button.onclick = () => ws.moveInOutcomeSpace(book.byId(button.dataset.order), Number(button.dataset.step));
   for (const box of $$('[data-same]', body)) box.onchange = () => ws.setSameLevel(book.byId(box.dataset.same), box.checked);
+  // Design round 45: dimensions of variation.
+  $('#dimAdd', body)?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const error = ws.addDimension($('#dimNew', body).value);
+    if (error) $('#dimError', body).textContent = error;
+  });
+  for (const area of $$('[data-dim]', body)) {
+    const dimension = () => book.dimensionById(area.dataset.dim);
+    area.oninput = () => ws.writeDimensionCell(dimension(), area.dataset.dimCat, area.value);
+    area.onchange = () => ws.noteDimensionCell(dimension(), book.byId(area.dataset.dimCat));
+  }
+  for (const button of $$('[data-dim-remove]', body)) button.onclick = () => ws.removeDimension(book.dimensionById(button.dataset.dimRemove));
   $('#newCategoryParent', body)?.addEventListener('change', (event) => { ws.newCategoryParent = event.target.value || null; });
   for (const select of $$('[data-parent]', body)) select.onchange = () => ws.groupCategoryUnder(book.byId(select.dataset.parent), select.value || null, select);
   // Ane, 7 Dec: many categories readable at once; a card's details open on demand.
