@@ -57,3 +57,19 @@ test('F15: framework indexing starts the remaining answers, outside the loop', a
   const { loop } = presetFor('fw', 'gale');
   assert.deepEqual([loop.from, loop.to], [1, 2]);
 });
+
+// Design round 60, expert review Q14 and P7: a memo can record a
+// discussion with a colleague, and the methods draft counts them.
+test('Q14: memos discussed with a colleague are kept and counted in the methods draft', async () => {
+  const { Project } = await import('../src/core/project.js');
+  const { methodDraft } = await import('../src/core/methodDraft.js');
+  const project = new Project();
+  project.writeMemo({ kind: 'project', ref: null }, 'Supervisor asked whether two categories are one.', 'the project', [], { discussed: true });
+  project.writeMemo({ kind: 'project', ref: null }, 'My own note.', 'the project');
+  assert.deepEqual(project.memos.memos.map((m) => Boolean(m.discussed)), [true, false]);
+  const again = Project.fromJSON ? Project.fromJSON(JSON.parse(JSON.stringify(project))) : null;
+  if (again) assert.equal(again.memos.memos[0].discussed, true);
+  const facts = { answers: 3, students: 2, modelId: null, groupNames: [], toolOn: () => false, version: 'abc1234' };
+  const text = methodDraft(project, facts).map((x) => x.text).join(' ');
+  assert.match(text, /1 memo records a discussion of the analysis with a colleague/);
+});

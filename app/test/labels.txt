@@ -1430,3 +1430,4 @@ Pool of meanings	field: Marton 1986 (pool of meanings), phenomenography kind by 
 Whole accounts	field: Åkerlind 2005, 2012 (each transcript as a whole), phenomenography kind by working mode (expert review P13)
 Marton 1986; Marton and Booth 1997	field: citation
 No pile yet	field: memo sorting into piles by category (Glaser 1978), expert review GT16
+Discussed with a colleague	plain: memo records a discussion with a supervisor or co-author (design round 60; expert review Q14, P7)

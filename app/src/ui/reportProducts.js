@@ -55,7 +55,7 @@ function memosHtml(ws) {
   const sorted = relations.memoOrder.length > 0 || Object.keys(relations.memoPiles).length > 0;
   // Expert review GT16: sorted memos are read pile by pile.
   const memos = sorted ? relations.piles(ws.project.memos.memos, ws.project.categories).flatMap((p) => p.memos) : ws.project.memos.memos;
-  const items = memos.map((m) => `<li><p class="small">${day(m.at)} · on ${memoAbout(ws, m)}</p><p>${esc(ws.project.deid.shown(m.text, null))}</p></li>`).join('');
+  const items = memos.map((m) => `<li><p class="small">${day(m.at)} · on ${memoAbout(ws, m)}${m.discussed ? ' · discussed with a colleague' : ''}</p><p>${esc(ws.project.deid.shown(m.text, null))}</p></li>`).join('');
   return `<section class="reportCat" aria-labelledby="extraMemos"><h4 id="extraMemos">${sorted ? 'Memos in sorted order' : 'Memos by date'}</h4>
     <p class="small">${plural(memos.length, 'memo')}, ${sorted ? 'in the order you sorted them (theoretical sorting)' : 'oldest first'}.</p>${sorted ? '' : '<p data-help="Memos">Oldest first, so the dates show how the thinking moved.</p>'}
     ${items ? `<ol class="reportList memoTrail">${items}</ol>` : ''}</section>`;

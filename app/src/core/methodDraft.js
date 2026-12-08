@@ -252,6 +252,10 @@ export function methodDraft(project, facts) {
     const parts = [team.mine && `${team.mine} kept as I had coded`, team.theirs && `${team.theirs} changed to the other coder’s codes`, team.fresh && `${team.fresh} coded with a new code`, team.stands && `in ${team.stands} the disagreement stands`].filter(Boolean);
     say(`Of the ${count(team.settled, 'difference')} we discussed, ${parts.join(', ')}; each decision and its reason is in the audit trail.`, [24], ['intercoder']);
   }
+  // Expert review Q14, P7: discussion with a supervisor or co-author, kept
+  // as memos, counted (agreement by discussion, not by a coefficient).
+  const discussed = (project.memos?.memos ?? []).filter((m) => m.discussed).length;
+  if (discussed) say(`${count(discussed, 'memo records', 'memos record')} a discussion of the analysis with a colleague, such as a supervisor or co-author; the memos say what was discussed and what changed.`, [24], ['memos']);
   if (team.added) say(`We split the answers: ${count(team.added, 'answer was', 'answers were')} coded by ${team.by.join(' and ')} alone and added to this project with their codes.`, [24], ['intercoder']);
   // Answers read and left without a code (Hsieh and Shannon 2005).
   if (facts.toolOn('noCodeFits') && project.readAnswers?.size) {

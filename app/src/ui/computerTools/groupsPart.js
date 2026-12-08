@@ -445,9 +445,9 @@ function showRun(part, options, visit, run) {
   wireMemoBlocks(box, {
     open: (key) => { visit.memo = { key, draft: memoStart(run, groups, at, words, noun) }; options.redraw('memoText'); },
     cancel: () => { visit.memo = null; options.redraw('ctNextGroup'); },
-    draft: (_, text) => { if (visit.memo) visit.memo.draft = text; },
-    save: (key, text) => {
-      try { project.memos.add(aboutOf(key), text); } catch (error) { return error.message; }
+    draft: (_, text, discussed) => { if (!visit.memo) return; visit.memo.draft = text; if (discussed !== undefined) visit.memo.discussed = discussed; },
+    save: (key, text, { discussed = false } = {}) => {
+      try { project.memos.add(aboutOf(key), text, Date.now(), [], { discussed }); } catch (error) { return error.message; }
       visit.memo = null;
       options.onChange();
       options.redraw('ctNextGroup');
