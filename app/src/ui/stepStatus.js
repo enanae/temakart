@@ -6,6 +6,7 @@ import { codebookCounts } from '../core/overview.js';
 import { groupWords } from '../core/methods.js';
 import { readLine } from '../core/groupRuns.js';
 import { patternsOfRun } from '../core/patterns.js';
+import { sampleOf } from './stepProgress.js';
 
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
 const num = (n) => n.toLocaleString('en-GB');
@@ -16,7 +17,11 @@ export function stepStatus(ws, step) {
   const coded = ws.project.codes.byAnswer.size;
   const total = ws.answers.length;
   if (step.tool === 'deidentify') return ws.wordsLeft ? `${plural(ws.wordsLeft, 'word')} to check` : 'all words checked';
-  if (step.tool === 'familiarisation') return `${num(ws.project.readAnswers.size)} of ${num(total)} answers read`;
+  const inSample = sampleOf(ws);
+  if (step.tool === 'familiarisation') {
+    if (inSample) return `${num(inSample.filter((a) => ws.project.readAnswers.has(a.id)).length)} of ${num(inSample.length)} answers read`;
+    return `${num(ws.project.readAnswers.size)} of ${num(total)} answers read`;
+  }
   if (step.tool === 'readCode' && ws.project.codingPattern !== null) {
     // Design round 31: reading a pattern has no total to finish; guided
     // reading stops when new answers stop changing the pattern.
@@ -31,7 +36,8 @@ export function stepStatus(ws, step) {
     // Design round 17: no codebook box, so a route without a Codebook step
     // gives the number of codes here.
     const codes = ws.keepsCodebook() ? 0 : codebookCounts(ws.project).codes;
-    return `${num(coded)} of ${num(total)} answers coded${codes ? `, ${plural(codes, 'code')}` : ''}`;
+    const done = inSample ? inSample.filter((a) => ws.project.codes.codesOf(a.id).length).length : coded;
+    return `${num(done)} of ${num(inSample ? inSample.length : total)} answers coded${codes ? `, ${plural(codes, 'code')}` : ''}`;
   }
   if (step.tool === 'codeCards') {
     const c = codebookCounts(ws.project);

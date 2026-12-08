@@ -187,7 +187,8 @@ function questionScope(ws) {
   const questions = [...new Set(ws.answers.map((a) => a.question))];
   const { patterns, groups: run } = ws.project.computerTools;
   const sample = ws.project.codingSample;
-  if (questions.length < 2 && !patterns.length && !sample) return '';
+  const first = ws.project.activeSample; // design round 42
+  if (questions.length < 2 && !patterns.length && !sample && !first) return '';
   const chosen = ws.project.codingQuestion;
   const pattern = ws.project.codingPattern;
   const option = (value, label, selected) => `<option value="${esc(value)}"${selected ? ' selected' : ''}>${esc(label)}</option>`;
@@ -197,7 +198,11 @@ function questionScope(ws) {
   const patternOptions = named.length ? `<optgroup label="Patterns">${[...named, ...unnamed].join('')}</optgroup>` : '';
   // Design round 39: the last theoretical sample, made in the saturation step.
   const sampleOption = sample ? `<optgroup label="Theoretical sampling">${option(`p:${SAMPLE}`, `for “${sample.name}” · ${plural(sample.ids.length, 'answer')}`, pattern === SAMPLE)}</optgroup>` : '';
-  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', 'all answers', chosen === null && pattern === null)}${questionOptions}${patternOptions}${sampleOption}</select></label>`;
+  // Design round 42: while there is a first sample, "all answers" is its
+  // answers, and the remaining answers are one choice away.
+  const all = first ? `the first sample · ${plural(first.students.length, 'student')}` : 'all answers';
+  const remaining = first ? option('remaining', 'the remaining answers', false) : '';
+  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${questionOptions}${patternOptions}${sampleOption}</select></label>`;
 }
 
 // The student's answers, in file order, as indexes; one entry when the
@@ -581,6 +586,7 @@ function wire(body, ws) {
   if (scope) {
     scope.onchange = () => {
       ws.focusNext('questionScope');
+      if (scope.value === 'remaining') { ws.codeRemaining(); return; } // design round 42
       if (scope.value.startsWith('p:')) {
         ws.readPattern(scope.value.slice(2), scope.value === `p:${SAMPLE}` ? `the theoretical sample ${scope.selectedOptions[0].textContent.split(' · ')[0]}` : scope.value === `p:${UNNAMED}` ? 'the unnamed clusters' : `the pattern ${scope.selectedOptions[0].textContent.split(' · ')[0]}`);
         return;

@@ -296,7 +296,7 @@ async function chooseMethod(page, variant, run) {
   await sleep(300);
   await measure(page, run, 'Method choice');
   if ((await page.textContent('.methodChoice')).includes('Your data')) run.seen.add('Your data before the method');
-  else run.problems.push('the method screen does not show “Your data”');
+  else if (!run.seen.has('Your data before the method')) run.problems.push('neither the column check nor the method screen shows “Your data”');
   // Design round 25: a choice reads “what it is for”, then its name (and
   // for a kind, its source), so each is found by the name inside it.
   await press(page, run, contains(variant.familyName));
@@ -438,6 +438,8 @@ async function runOne(browser, size, variant, waitForMeaning, origin) {
     await page.waitForSelector('#go');
     await sleep(300);
     await measure(page, run, device.check);
+    // Design round 42: the data's shape is open on the column check.
+    if (await page.locator('.columns .dataShape').count()) run.seen.add('Your data before the method');
     await press(page, run, device.looksRight);
     await chooseMethod(page, variant, run);
     await walkRoute(page, device, run, waitForMeaning);

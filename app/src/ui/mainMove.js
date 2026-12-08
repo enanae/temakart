@@ -15,6 +15,9 @@ const typed = (button) => [...(button.form?.querySelectorAll('input.field, texta
 
 export const MAIN_MOVES = [
   TYPED,
+  // Design round 42: a step whose own count is full (all of its answers,
+  // or its first sample's): the next step is the move.
+  '#nextStep[data-step-done]',
   // Arriving: choose a file, check the columns, start with a method.
   '.dropBtn.go', '#go', '#start',
   // Coming back: continue where you stopped.
@@ -52,7 +55,7 @@ export function watchMainMove(root = document.body) {
     queued = true;
     requestAnimationFrame(() => { queued = false; markMainMove(root); });
   };
-  new MutationObserver(settle).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden'] });
+  new MutationObserver(settle).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'data-step-done'] });
   root.addEventListener('input', settle);
   settle();
 }

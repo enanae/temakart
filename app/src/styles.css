@@ -1711,3 +1711,13 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
 .deidGroupHead:has([data-group-replace]:is(:hover,:focus-visible)) .deidContext .deidWord{display:none}
 .deidGroupHead:has([data-group-replace]:is(:hover,:focus-visible)) .deidContext .deidPreview{display:inline}
 .work.atHome .projectButtons #routeToggle{display:none} /* design round 42: in the list on a laptop; the overview needs no way to itself */
+
+/* Design round 42: the first sample under the method, and the move on to the remaining answers */
+.railSample:not([hidden]){display:block;margin-top:2px}
+.remainingRow{display:none}
+@media (min-width:1024px){
+  .work:not(.atHome) .remainingRow:not([hidden]){display:block;margin:0}
+  .work:not(.atHome) .remainingRow .btn{width:100%;justify-content:flex-start;border-color:transparent;background:none;font-weight:600;padding-left:44px;color:var(--soft)}
+  .work:not(.atHome) .remainingRow .btn:hover{background:var(--panel);border-color:var(--line);color:var(--ink)}
+  .work:not(.atHome) .remainingRow .btn::before{display:none}
+}

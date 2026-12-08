@@ -1083,3 +1083,7 @@ Answers by question	plain: names the bars (design round 42)
 By question	plain: heading of the bars (design round 42)
 By length in words	plain: heading of the bars (design round 42)
 Key: …	software: tooltip naming a keyboard shortcut, as in macOS and Windows (design round 42)
+First sample: … of … students	field: random sample; Schreier 2012 trial coding, Mayring 2014 (design round 42)
+Code the remaining answers	guide
+(… of …, drawn at random)	field: random sample (design round 42)
+First sample of the students before the remaining answers…	field: trial coding on part of the material, Schreier 2012; Mayring 2014 (design round 42)

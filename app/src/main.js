@@ -373,6 +373,8 @@ async function startReading(file, session) {
     }, focusKey),
     addSteps: (methodId, kindId, focusKey) => changeRoute(() => project.addSteps(methodId, kindId, methodLabel(methodId, kindId)), focusKey),
     modelChoice: () => modelChoice(),
+    // Design round 42: a first sample of the students, or the whole file.
+    firstSample: (on) => changeRoute(() => project.useFirstSample(on, corpus.units.map((u) => u.personId)), 'firstSample'),
     overview: () => {
       if (workspace instanceof CodingWorkspace) workspace.showTab('home', 'homeTitle');
       else mountWorkspace(project.step ?? startStep(steps, null), { opening: true });
