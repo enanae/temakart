@@ -134,6 +134,8 @@ export function methodDraft(project, facts) {
   if (project.expectation?.text) say(`Before reading the answers, I wrote down my preconceptions about what I expected to find (${date(project.expectation.at)}), to make my own assumptions visible.`, [9], ['preconceptions']);
 
   say(`The material was ${count(facts.answers, 'free-text answer')} from ${count(facts.students, 'student')}.`);
+  // Epic "Read a survey export as it is": rows that said no to consent.
+  if (facts.consent?.rows) say(`${count(facts.consent.rows, 'row')} where the consent question (${facts.consent.column}) was answered no ${facts.consent.rows === 1 ? 'was' : 'were'} left out before reading.`);
   // Design round 42: the first sample, with its size, how it was drawn and its source.
   const first = project.firstSample;
   const tries = TRIES_CODEBOOK.has(method?.id);

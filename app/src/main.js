@@ -5,7 +5,7 @@ import { plural } from './ui/plural.js';
 import { $ } from './ui/dom.js';
 import { NetworkWatch } from './privacy/networkWatch.js';
 import { readSheets } from './file/workbook.js';
-import { toAnswers, questionTexts, backgroundColumns } from './file/columns.js';
+import { toAnswers, questionTexts, backgroundColumns, textsOf, withoutConsent } from './file/columns.js';
 import { sheetFromGrid } from './file/grid.js';
 import { findCrossTab, codesForStudents, crossTabAnswers, groupNames } from './file/crossTab.js';
 import { codesOffer, codeCount } from './core/fileCodes.js';
@@ -110,12 +110,12 @@ async function resumeFile({ sheets, fileName, key, buffer, layouts, sessionKey }
     if (!sheet || columnsSessionKey(key, setup.mapping) !== sessionKey) return false;
     if (setup.headerRow !== sheet.headerRow) sheet = sheetFromGrid(sheet.name, sheet.grid, setup.headerRow);
     const { mapping } = setup;
-    if (!sheet.columns.includes(mapping.text)) return false;
+    if (!textsOf(mapping).every((c) => sheet.columns.includes(c))) return false;
     const background = backgroundColumns(sheet, mapping);
     const answers = toAnswers(sheet, mapping, background);
     if (answers.length < 2) return false;
     const remembering = await remembered(answers);
-    read({ ...file, answers, questionTexts: questionTexts(sheet, mapping), shown: (setup.shown ?? []).filter((c) => background.includes(c)), remembering });
+    read({ ...file, answers, questionTexts: questionTexts(sheet, mapping), shown: (setup.shown ?? []).filter((c) => background.includes(c)), remembering, consent: consentOf(sheet, mapping) });
     return true;
   }
   if (setup?.kind === 'table') {
@@ -128,6 +128,13 @@ async function resumeFile({ sheets, fileName, key, buffer, layouts, sessionKey }
     return true;
   }
   return false;
+}
+
+// Rows left out because they say no in a consent column (epic "Read a
+// survey export as it is"), for the methods section draft.
+function consentOf(sheet, mapping) {
+  const rows = withoutConsent(sheet, mapping);
+  return rows ? { column: mapping.consent, rows } : null;
 }
 
 // codesLayout: a sheet with a KODER column of hand-typed codes, if any.
@@ -189,6 +196,7 @@ function showColumns({ sheets, fileName, key, buffer, onTable = null, refiCodes 
         questionTexts: questionTexts(sheet, mapping),
         shown,
         remembering,
+        consent: consentOf(sheet, mapping),
         fileName,
         buffer,
         sessionKey: columnsSessionKey(key, mapping),
@@ -276,7 +284,7 @@ function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) 
 // De-identify; Computer tools are one press away in the Method panel
 // (round 5, S14: it opened on the technical settings before any work).
 async function startReading(file, session) {
-  const { answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, buffer, sessionKey } = file;
+  const { answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, buffer, sessionKey, consent = null } = file;
   const mine = ++opened;
   places.newFile(mine, sessionKey);
   if (remembering === false) { forgetFile(sessionKey); forgetResultsOwnedBy(sessionKey); }
@@ -314,7 +322,7 @@ async function startReading(file, session) {
     atTop();
     const Kind = opening || to === SCREENS.CODING ? CodingWorkspace : Workspace;
     const route = { steps, step, onOpenStep: openStep, onStepChange: keepStep, onPlace: recordPlace, head: railHeadHtml(project) };
-    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, onNewFile: showStart, method: methodActions, route, opening, readOne: (text, onStarting) => model.readOne(text, onStarting), watch, modelInUse: () => modelInUse, modelChoice: () => modelChoice() });
+    workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, consent, onNewFile: showStart, method: methodActions, route, opening, readOne: (text, onStarting) => model.readOne(text, onStarting), watch, modelInUse: () => modelInUse, modelChoice: () => modelChoice() });
     keepStep(step);
     progress.add(workspace.meaningStatus);
   };

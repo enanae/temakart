@@ -41,7 +41,7 @@ const FOCUS_FALLBACK = {
 
 export class Workspace {
   // route: { steps, step, onOpenStep, onStepChange }, see ui/routeBar.js.
-  constructor(container, { corpus, session, key, fileName, shown, onNewFile, method, route }) {
+  constructor(container, { corpus, session, key, fileName, shown, onNewFile, method, route, consent = null }) {
     this.container = container;
     this.project = session.project;
     this.method = method; // see wireProjectBar
@@ -52,6 +52,7 @@ export class Workspace {
     this.read = session.read;
     this.key = key;
     this.fileName = fileName;
+    this.consent = consent; // { column, rows } left out for saying no to consent
     // Epic K4: when the method hides groups while coding, they stay hidden
     // on this screen too, and people get the same numbers as in coding.
     this.blind = Boolean(this.project?.method) && toolOn(this.project, 'readCode'); // coding always hides groups
