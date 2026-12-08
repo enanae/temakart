@@ -11,6 +11,7 @@ import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { SMALL_GROUP } from '../../core/groups.js';
 import { typicalWords, MIN_STUDENTS } from '../../core/keyness.js';
+import { headOf } from '../../core/wordList.js';
 import { openUses, mountPane, paneWord, paneShown } from '../concordancePanel.js';
 import { mayIdentify } from '../shownText.js';
 import { wordFrequencies, wordsOfStudent } from '../../core/wordCounts.js';
@@ -171,7 +172,7 @@ export function wordsView(ws, groups) {
   const out = leftOut(ws);
   // Round 2: keywords follow the counting rules, so “i” and “en” are not
   // listed; the sums the test uses still count every word.
-  const words = typicalWords(shownTexts(ws), (id) => groupOf.get(id), target.key, { minStudents: min }).words.filter((w) => !out.has(w.word));
+  const words = typicalWords(shownTexts(ws), (id) => groupOf.get(id), target.key, { minStudents: min, head: headOf(ws.project.wordForms) }).words.filter((w) => !out.has(w.word));
   const paneKey = `keywords:${target.key}`;
   const chosen = paneWord(paneKey);
   const picker = `<div class="seg keyGroups" role="group" data-arrows aria-label="Group">${groups.map((g) => `<button class="${g === target ? 'on' : ''}" data-key-group="${esc(g.key)}" data-focus="kg-${esc(g.key)}" aria-pressed="${g === target}">${esc(g.label)}</button>`).join('')}</div>`;
@@ -266,7 +267,7 @@ export function countsView(ws, groups, paneKey = 'counts') {
   const groupOf = new Map(groups.flatMap((g) => g.students.map((id) => [id, g.key])));
   const texts = shownTexts(ws);
   const out = leftOut(ws);
-  const { words, counted } = wordFrequencies(texts, { stopWords: out, groupOf: (id) => groupOf.get(id) ?? null });
+  const { words, counted } = wordFrequencies(texts, { stopWords: out, groupOf: (id) => groupOf.get(id) ?? null, head: headOf(ws.project.wordForms) });
   const shown = words.slice(0, shownOf(ws, 'counts'));
   const kwic = corpusToolOn(ws.project, 'concordance');
   const more = moreHtml(ws, 'counts', words.length);

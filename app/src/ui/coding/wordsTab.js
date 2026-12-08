@@ -8,6 +8,7 @@
 // and the concordance together. Where summative content analysis has two,
 // each does its own job: Word frequencies is for choosing the words to
 // study, Words in context for reading them and keeping quotes.
+import { headOf } from '../../core/wordList.js';
 import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { countsView, wireCounts, besidePane, wireWordList, rulesLine, wireRulesLine, findForm, wireFind, wordButton, shownTexts, leftOut } from './corpusViews.js';
@@ -34,7 +35,7 @@ function contextList(ws) {
       }).join('')}</ul>`
       : '<p class="small">None yet. Choose “Add to search terms” beside a word’s lines, here or in Word frequencies.</p>'}`
     : '';
-  const { words } = wordFrequencies(shownTexts(ws), { stopWords: leftOut(ws) });
+  const { words } = wordFrequencies(shownTexts(ws), { stopWords: leftOut(ws), head: headOf(ws.project.wordForms) });
   const picks = words.slice(0, PICKS).map((w) => wordButton(ws, w.word, `${esc(w.word)} <small>${w.uses}</small>`, chosen)).join('');
   return `${studied}${findForm()}<h3>Most used words</h3><div class="wordPicks">${picks}</div>`;
 }

@@ -18,6 +18,7 @@ import { renderAreaMap } from '../../map/areaMap.js';
 import { adjustedRand } from '../../core/clustering.js';
 import { typicalWordsOf } from '../../core/clusterWords.js';
 import { stopWordsOf } from '../../core/wordCounts.js';
+import { headOf } from '../../core/wordList.js';
 import { noteClusterRun, noteTopicRun, noteSweep, setSeed, setUnit, settingsOfRun, settingsOfTopicRun, COMPUTER_UNITS } from '../../core/computerTools.js';
 import { GROUP_KINDS, TYPICAL, RANDOM, SWEEP_KS, defaultSettings, runToKeep, shownGroups, typicalOrder, randomPick, stableLine, stayedOf, readLine, hasNumber, sweepRow, mostStable, sweepTrailLine } from '../../core/groupRuns.js';
 import { MODELS, chosenModel } from '../../embed/modelChoice.js';
@@ -277,7 +278,7 @@ async function run(options, visit, chosenK = null) {
   const noun = NOUN[kind];
   const texts = kind === GROUP_KINDS.TOPIC ? what.items.map((i) => i.text) : null;
   const stopWords = kind === GROUP_KINDS.TOPIC ? [...stopWordsOf(project.stopWordChanges)] : null;
-  const input = kind === GROUP_KINDS.CLUSTER ? { vectors: what.vectors } : { texts, stopWords };
+  const input = kind === GROUP_KINDS.CLUSTER ? { vectors: what.vectors } : { texts, stopWords, wordForms: project.wordForms };
   visit.error = '';
   try {
     if (!hasNumber(settings.method)) {
@@ -375,7 +376,7 @@ function showRun(part, options, visit, run) {
   const words = run.kind === GROUP_KINDS.TOPIC
     ? run.words
     : (() => {
-      const raw = typicalWordsOf(what.items, groupsInOrder(run), { stopWords: stopWordsOf(project.stopWordChanges) });
+      const raw = typicalWordsOf(what.items, groupsInOrder(run), { stopWords: stopWordsOf(project.stopWordChanges), head: headOf(project.wordForms) });
       return raw.map((list) => list.map((w) => w.word ?? w));
     })();
   const done = new Set(run.read);

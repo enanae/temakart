@@ -135,6 +135,7 @@ function formsHtml(forms, term = false) {
       <input class="field" id="kwicForm" data-focus="kwicForm" autocomplete="off">
       <button class="btn small make" data-focus="kwicFormYes">Add word</button>
       <span class="small" role="alert" id="kwicFormError"></span>
+      ${WILDCARD}
     </form>`;
   }
   const list = forms.map((f) => `<li>${esc(f)} <button class="btn small back" data-remove-form="${esc(f)}" data-focus="form-${esc(f)}" aria-label="Take ${esc(f)} out of the search">Take out</button></li>`).join('');
@@ -143,10 +144,13 @@ function formsHtml(forms, term = false) {
       <input class="field" id="kwicForm" data-focus="kwicForm" autocomplete="off">
       <button class="btn small make" data-focus="kwicFormYes">Add form</button>
       <span class="small" role="alert" id="kwicFormError"></span>
+      ${WILDCARD}
     </form>${forms.length ? `<ul class="kwicFormList" aria-label="Forms in the search">${list}</ul>` : ''}`;
 }
 
-const NOTE = '<p data-help="What this shows and what it misses">Every use of the word as written, and of longer words that start with it, in every answer, with the words around it. It misses the same idea in other words, and compounds where the word is not at the start, such as “fagtverr”. It needs no embedding model.</p>';
+const NOTE = '<p data-help="What this shows and what it misses">Every use of the word as written, and of longer words that start with it, in every answer, with the words around it. It misses the same idea in other words. Compounds where the word is not at the start, such as “gruppearbeid”, are found by a form with a wildcard, “*arbeid”. Word frequencies, keywords and topic models count the forms under this word too. It needs no embedding model.</p>';
+// Design round 59: one word list with wildcards anywhere (wordList.js).
+const WILDCARD = '<p class="small wildcardLine">A * is a wildcard for any letters: “*arbeid” finds “gruppearbeid”, “samarbeid*” finds “samarbeidet”.</p>';
 const KEYS = '<p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the lines, <kbd>Enter</kbd> opens the full answer, <kbd>Esc</kbd> goes back.</p>';
 const CODING_KEYS = '<p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the lines, <kbd>X</kbd> ticks a line, <kbd>C</kbd> types the code, <kbd>Enter</kbd> codes, <kbd>Esc</kbd> goes back.</p>';
 

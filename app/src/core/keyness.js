@@ -18,9 +18,11 @@ const ZERO = 0.5; // stands in for a count of 0 in the log ratio
 const PLACEHOLDER = /\[[^\]\n]*\]/gu;
 const WORD = /\p{L}[\p{L}\p{N}-]*/gu;
 
-// The words of one text, in small letters, without placeholders.
-export function wordsOf(text) {
-  return (text.replace(PLACEHOLDER, ' ').match(WORD) ?? []).map((w) => w.toLocaleLowerCase('nb'));
+// The words of one text, in small letters, without placeholders. head
+// (wordList.js) counts a form under the head word the person chose.
+export function wordsOf(text, head = null) {
+  const words = (text.replace(PLACEHOLDER, ' ').match(WORD) ?? []).map((w) => w.toLocaleLowerCase('nb'));
+  return head ? words.map(head) : words;
 }
 
 function logLikelihood(a, b, c, d) {
@@ -34,7 +36,7 @@ function logLikelihood(a, b, c, d) {
 // groupOf(personId): the group's key. Returns the words typical of the
 // target group, most typical first: [{ word, uses, others, students,
 // timesMore, logRatio, logLikelihood }], and the word totals.
-export function typicalWords(texts, groupOf, target, { minStudents = MIN_STUDENTS } = {}) {
+export function typicalWords(texts, groupOf, target, { minStudents = MIN_STUDENTS, head = null } = {}) {
   const inGroup = new Map();
   const inOthers = new Map();
   const studentsOf = new Map();
@@ -42,7 +44,7 @@ export function typicalWords(texts, groupOf, target, { minStudents = MIN_STUDENT
   let otherWords = 0;
   for (const { text, personId } of texts) {
     const mine = groupOf(personId) === target;
-    for (const word of wordsOf(text)) {
+    for (const word of wordsOf(text, head)) {
       if (mine) {
         groupWords += 1;
         inGroup.set(word, (inGroup.get(word) ?? 0) + 1);
