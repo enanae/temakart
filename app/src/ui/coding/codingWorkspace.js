@@ -253,7 +253,7 @@ export class CodingWorkspace {
     else if (this.tab === 'deidentify') renderDeidentifyStep(body, this);
     else if (this.tab === 'report') renderReportStep(body, this);
     else TABS.find(([id]) => id === this.tab)[2](body, this);
-    tidyToolHeading(body, this.routeNav.step);
+    tidyToolHeading(body, this.routeNav.step, this);
     markRailThings(this.container, this);
     this.loopBar.draw(); // on the overview, under the steps
     // Round 6 (T6): one filled main button. Where the step has its own main

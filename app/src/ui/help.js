@@ -16,6 +16,7 @@
 // new screen.
 import { esc } from './dom.js';
 import { sheetOpened, sheetClosed, sheetsAtSide, sheetBeside } from './sheets.js';
+import { COMPUTER_DID, MISLEADS, misleadLine } from '../core/computerHelp.js';
 
 const KEY = 'temakart.helpOpen';
 
@@ -39,20 +40,50 @@ export function helpPanelHtml(id) {
   return `<div class="helpPanel" id="${id}" role="region" aria-label="Help" hidden></div>`;
 }
 
-// Fills the panel from the lead text and the scope's marked explanations,
-// shows the button only when there is something to read, and wires it.
-export function fillHelp(panel, button, scope, lead = '') {
-  if (!panel || !button) return;
+// Design round 51 (8 Dec 2026, Help panels judged by the job they do):
+// a step's Help has the same parts in the same order on every step, so a
+// person knows what it holds before opening it (Carroll's minimal manual:
+// anchor in the task; Nielsen's heuristic 10: focused on the task):
+//   1 "This step in <method>": what the step is for, with its source;
+//   2 "Computer help here": what the computer did on this screen and where
+//     it can mislead, only for the outputs the screen shows (data-computer),
+//     or "None on this step";
+//   3 the screen's own reference parts (data-help), each once;
+//   4 "In your methods section draft": the draft's sentences about this step.
+// How to operate a screen and what its marks mean are on the screen, not
+// here (Norman: knowledge in the world).
+// step: { method: heading words, draft(): the draft's sentences about this
+// step, asked for only when Help opens }, for route steps only.
+export function helpPartsHtml(scope, lead = '', step = null) {
   const parts = [];
-  if (lead) parts.push(`<div>${esc(lead)}</div>`);
+  if (lead) parts.push(step?.method ? `<h3>This step in ${esc(step.method)}</h3><div>${esc(lead)}</div>` : `<div>${esc(lead)}</div>`);
+  if (step) {
+    const ids = [...new Set([...(scope?.querySelectorAll('[data-computer]') ?? [])].flatMap((el) => el.dataset.computer.split(/\s+/)).filter((id) => COMPUTER_DID[id]))];
+    const rows = ids.map((id) => `<li><b>${esc(COMPUTER_DID[id][0])}.</b> ${esc(COMPUTER_DID[id][1])}${MISLEADS[id] ? ` <span class="helpMislead">${esc(misleadLine(id))}</span>` : ''}</li>`).join('');
+    parts.push(`<h3>Computer help here</h3>${rows ? `<ul class="helpComputer">${rows}</ul>` : '<div>None on this step.</div>'}`);
+  }
   let part = null;
+  const seen = new Set();
   for (const el of scope?.querySelectorAll('[data-help]') ?? []) {
     const name = el.dataset.help;
+    // A part drawn once per thing (a category's properties) is read once.
+    const key = `${name || part}\n${el.innerHTML}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
     if (name && name !== part) parts.push(`<h3>${esc(name)}</h3>`);
     part = name || part;
     parts.push(`<div>${el.innerHTML}</div>`);
   }
+  return parts;
+}
+
+// Fills the panel from the lead text and the scope's marked explanations,
+// shows the button only when there is something to read, and wires it.
+export function fillHelp(panel, button, scope, lead = '', step = null) {
+  if (!panel || !button) return;
+  const parts = helpPartsHtml(scope, lead, step);
   panel.innerHTML = parts.join('');
+  delete panel.dataset.drafted; // the same panel serves the next step
   // Buttons and fields stay where they work; Help is text to read.
   for (const control of panel.querySelectorAll('button, input, select, textarea')) control.remove();
   for (const el of panel.querySelectorAll('[id]')) el.removeAttribute('id');
@@ -60,6 +91,12 @@ export function fillHelp(panel, button, scope, lead = '') {
   const has = parts.length > 0;
   button.hidden = !has;
   const show = (open, { focus = false } = {}) => {
+    if (open && step?.draft && !panel.dataset.drafted) {
+      panel.dataset.drafted = '1';
+      let draft = [];
+      try { draft = step.draft(); } catch { /* the draft needs data the screen lacks */ }
+      if (draft.length) panel.insertAdjacentHTML('beforeend', `<h3>In your methods section draft</h3>${draft.map((t) => `<p class="helpDraft">${esc(t)}</p>`).join('')}`);
+    }
     panel.hidden = !open;
     button.setAttribute('aria-expanded', String(open));
     if (open) sheetOpened(close, panel);

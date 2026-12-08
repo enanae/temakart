@@ -30,9 +30,14 @@ function addHtml() {
     <button class="btn small make" id="addStepsYes" data-focus="addStepsYes">Add steps</button></div>`;
 }
 
+// Design round 51: a tool in your steps is explained in its own step's
+// Help ("This step in …"), so this part lists only the tools you could add,
+// with why the method leaves them out (the 260 to 415 words of every tool
+// were the longest Help in the app, and repeated the steps' Help).
 function aboutHtml(switches) {
   const line = ({ name, note, reason }) => `<li><b>${esc(name)}</b>: ${esc(note ?? '')}${reason ? ` <span class="small">Left out by this method: ${esc(reason)}</span>` : ''}</li>`;
-  return `<div data-help="Tools"><ul>${switches.map(line).join('')}</ul>
+  const out = switches.filter((t) => !t.on);
+  return `<div data-help="Tools not in your steps">${out.length ? `<ul>${out.map(line).join('')}</ul>` : ''}
     <p>Press a tool to move it into or out of your steps. Taking one out never deletes what you made with it. Every change is in the audit trail.</p></div>`;
 }
 

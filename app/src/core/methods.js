@@ -57,7 +57,7 @@ export const TOOLS = Object.freeze([
   // Design round 53: Malterud's systematic text condensation, step 3: a
   // condensate per code group, on the report page beside its coded answers.
   { id: 'condensation', note: 'Write a condensate for each code group: its meaning units retold as one text, in the participants’ words (Malterud 2012).', name: 'Condensation', built: true, phase: true, unused: true },
-  { id: 'report', note: 'Your codes and categories with counts and quotes. The methods section draft and the exports are under Draft and exports, from any step.', name: 'Report', built: true },
+  { id: 'report', note: 'Your codes and categories with counts and quotes.', name: 'Report', built: true },
   { id: 'auditTrail', name: 'Audit trail', built: true },
 ]);
 

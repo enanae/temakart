@@ -265,7 +265,7 @@ const STEP_PURPOSES = {
   'Meaning units and coding': 'Mark the meaning units of each answer: click a sentence or select words. Condense each one, then code it (Graneheim and Lundman 2004).',
   // Design round 17: constant comparison runs through the coding (Charmaz
   // 2014), so it is said here instead of being a step of its own.
-  'Initial coding': 'Code close to the data, line by line in long answers and incident by incident in short ones: ↓ chooses the next sentence, C codes it. Compare each answer with the similar answers beside it and with what you coded before (constant comparison; Charmaz 2014).',
+  'Initial coding': 'Code close to the data, line by line in long answers and incident by incident in short ones. Compare each answer with the similar answers beside it and with what you coded before (constant comparison; Glaser and Strauss 1967; Charmaz 2014).',
   'Focused coding': 'Choose the most significant or frequent initial codes as focused codes, group others under them, then code the remaining answers with only those, still comparing answer with answer and answer with code (constant comparison).',
   'Categories (manifest) and themes (latent)': 'Sort your codes into categories, the manifest content; then name themes, the latent meaning that runs through the categories, with “Group under” (Graneheim and Lundman 2004).',
   'Category definition and level of abstraction': 'Write what counts as a category and how abstract the categories should be. After 10 to 50 % of the answers, come back here and revise it (Mayring 2014).',

@@ -22,7 +22,7 @@ export function renderUnusualTab(body, ws) {
   body.innerHTML = `<div class="unusual">
     <p class="unusualCount" role="status"><b>${read.length} of ${corpus.unusual.length} read</b>${unread.length ? '' : ' · every outlier is read'}</p>
     <p class="small">${corpus.unusual.length} answers with no close neighbour in anyone else's answers.</p>
-    <p data-help="Outliers">Very short answers are left out, because they are lonely only because they say little. So are answers that repeat a sentence from someone else's answer.</p>
+    <p data-help="Outliers" data-computer="outliers">Very short answers are left out, because they are lonely only because they say little. So are answers that repeat a sentence from someone else's answer.</p>
     <div class="cards">${shown.map((o) => card(ws, o, false)).join('')}</div>
     ${more > 0 ? `<button class="btn" id="moreOutliers" data-focus="moreOutliers">Show ${more} more</button>` : ''}
     ${read.length ? `<details class="readOutliers"${ws.outliersReadOpen ? ' open' : ''}><summary class="btn small show">Read (${read.length})</summary><div class="cards">${read.map((o) => card(ws, o, true)).join('')}</div></details>` : ''}

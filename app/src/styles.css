@@ -1920,3 +1920,9 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .reportSide.inline{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:10px}
 @media (max-width:900px){.report2{grid-template-columns:minmax(0,1fr)}.report2>.reportSide{display:none}}
 @media (prefers-reduced-motion:reduce){.placedQuote.flash blockquote{transition:none}}
+/* Design round 51: one "Can mislead" line where a computer suggestion meets
+   a decision; the same words open Help's "Computer help here". */
+.misleadLine{color:var(--soft);margin:4px 0 10px}
+.helpComputer{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.helpMislead{display:block;color:var(--soft)}
+.helpDraft{font-style:italic;margin:4px 0 8px}
