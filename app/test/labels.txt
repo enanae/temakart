@@ -1052,12 +1052,10 @@ By question	plain: heading of the bars (design round 42)
 By length in words	plain: heading of the bars (design round 42)
 Key: …	software: tooltip naming a keyboard shortcut, as in macOS and Windows (design round 42)
 Code the remaining answers	guide
-(… of …, drawn at random)	field: random sample (design round 42)
 First sample · …	field: random sample; Schreier 2012 trial coding, Mayring 2014 (design round 49, bracket label)
 Round …	field: rounds of the loop, epic H12; Mayring 2014, King 2012, Gale and colleagues 2013 (design round 49, bracket label)
 … answers from the other … students	plain: count of the answers left after the first sample (design round 42, moved to the bracket in round 49)
 First sample	field: random sample; Schreier 2012 (design round 49: the round note when the sample ends a loop round)
-First sample of the students before the remaining answers…	field: trial coding on part of the material, Schreier 2012; Mayring 2014 (design round 42)
 Properties and dimensions	field: Strauss and Corbin 1990; Corbin and Strauss 2015 (properties and dimensions of a category; design round 44)
 Properties	field: Charmaz 2014 ch. 7; Glaser 1978 (properties of a category; design round 44)
 Properties: …	field: Strauss and Corbin 1990 (category properties, in the exported description)
@@ -1294,7 +1292,6 @@ By hand	plain: coding by the person
 With the computer	plain: coding with machine-assisted coding
 Time left	plain: time to code the answers left
 Of … answers left, the computer codes … and you code …	plain: the split of the answers left (design round 55)
-Krippendorff’s alpha between you and the computer per group	field: Krippendorff 2019; per-group validation (TeBlunthuis, Hase and Chan 2024)
 Apply to …	plain: apply codes, as Apply code (terminology guide)
 Alpha … overall	field: Krippendorff's alpha
 Under … in …	plain: alpha under 0.800 in named groups
@@ -1309,7 +1306,6 @@ Smallest acceptable alpha	field: Krippendorff 2019, decide the smallest acceptab
 Set before the scores	field: pre-registration of the reliability level, Krippendorff 2019 (design round 56)
 Holds if at least	plain: the bar for Pattern confirmation's blind check, Nelson 2020 (design round 56)
 Set before the first answer	field: pre-registration, set before the check's result is seen (design round 56)
-(by group: …)	plain: alpha per group in the methods draft, TeBlunthuis, Hase and Chan 2024
 (level …)	field: level in the outcome space, Åkerlind 2005 (design round 57)
 Took the account of … out of “…”	plain: audit trail for taking a student's account out of a category (design round 57)
 Placed the account of … in “…”…	field: a whole account placed in a category of description, Åkerlind 2005 (design round 57)
@@ -1327,8 +1323,6 @@ What is the one idea these codes share? A shared topic is not enough.	field: Bra
 Thematic map	field: Braun and Clarke 2006 (thematic map)
 Also in	plain: a code also put in a second theme or category, where the method allows it (Braun and Clarke 2006; King 2012), design round 57
 Also put the code “…” in “…”	plain: audit trail for a code put in a second category (design round 57)
-A code can sit in more than one …	plain: Braun and Clarke 2006; King 2012: a code in several themes (design round 57)
-Up to 5 levels of …	plain: King and Brooks 2017, template analysis with as many levels as needed (design round 57)
 One value per answer (scaling)	field: Mayring 2014, scaling structuring: values of a dimension, one per coding unit (design round 57, expert review D8)
 Its relation to the full sample	field: Lombard, Snyder-Duch and Bracken 2002, reporting elements for intercoder reliability (expert review Q9)
 Amount coded by each coder	field: Lombard, Snyder-Duch and Bracken 2002, reporting elements for intercoder reliability (expert review Q9)
@@ -1444,3 +1438,17 @@ Discussed with a colleague	plain: memo records a discussion with a supervisor or
 Separate columns	plain: a set of tick boxes read column by column, not as one variable
 Tick boxes, with …	plain: joins a separated tick box back into its set (SPSS multiple response set)
 What … is	plain: screen reader name of a column's kind menu (SPSS variable view: Measure)
+All answers	plain: coding every answer from the start, the opposite of a first sample (design round 62)
+First sample, then the rest	field: trial coding on part of the material, Schreier 2012; Mayring 2014 (design round 42, 62)
+Where coding starts	plain: whether coding begins on a first sample (design round 62)
+Where a code can sit	plain: Braun and Clarke 2006; King 2012: a code in one or several themes (design round 57, 62)
+In one …	plain: one category or variable per code; mutually exclusive categories, Krippendorff 2019 (design round 62)
+In several …	plain: Braun and Clarke 2006; King 2012: a code in several themes (design round 62)
+How deep the … go	plain: levels of a category hierarchy, King and Brooks 2017; NVivo hierarchy (design round 62)
+(by group and question: …)	plain: alpha per group in the methods draft, TeBlunthuis, Hase and Chan 2024; per question, round 16
+Krippendorff’s alpha between you and the computer per group and question	field: Krippendorff 2019; per-group validation (TeBlunthuis, Hase and Chan 2024); per question, round 16
+Group or question	plain: column heading for the strata of the machine check (round 16)
+Use machine-assisted coding	field: machine-assisted coding, Nelson and colleagues 2021 (design round 62)
+Search term	field: search terms, Hsieh and Shannon 2005 (column of the exchange file, round 16)
+Imported … from “…”	software: Import (audit trail of search terms from a partner file, round 16)
+From “…”:	plain: names the imported file (round 16)

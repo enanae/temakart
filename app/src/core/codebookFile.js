@@ -130,7 +130,7 @@ export function codebookFileSheets(project, { fingerprint, answers, withQuoting 
       : `${quoting.length} ${quoting.length === 1 ? 'memo quotes' : 'memos quote'} an answer, so ${quoting.length === 1 ? 'it was' : 'they were'} left out.`;
   const about = [
     ['What this is', 'A codebook from temakart, to send to a second coder. Import it on the Codebook step.'],
-    ['What it holds', `${codes.length} ${codes.length === 1 ? 'code' : 'codes'} with their definitions and coding rules, the answer id of each example, the method settings, and ${memos.length} ${memos.length === 1 ? 'memo' : 'memos'} on codes.`],
+    ['What it holds', `${codes.length} ${codes.length === 1 ? 'code' : 'codes'} with their definitions and coding rules, the answer id of each example, the method settings, ${project.studiedWords?.length ? `the search terms and their words (${project.studiedWords.length}), ` : ''}and ${memos.length} ${memos.length === 1 ? 'memo' : 'memos'} on codes.`],
     ['What it never holds', 'Answer text, which answers have which codes (your coding), or the computer’s readings of the answers.'],
     ['Memos that quote an answer', quotingLine],
     ['De-identification', deidLine(deid)],
@@ -151,6 +151,8 @@ export function codebookFileSheets(project, { fingerprint, answers, withQuoting 
     [KEY.format, FORMAT],
   ];
   const sheets = [codebookSheet(project), { name: ABOUT_SHEET, rows: [['About', ''], ...about] }];
+  const terms = searchTermsSheet(project);
+  if (terms) sheets.push(terms);
   if (deid?.sheet) sheets.push(deid.sheet);
   if (memos.length) sheets.push({ name: MEMO_SHEET, rows: [['Code', 'Date', 'Memo'], ...memos.map((m) => [m.about.ref, isoDay(m.at), m.text])] });
   return sheets;
@@ -165,6 +167,27 @@ function deidLine(deid) {
 
 // The Codebook sheet: one row per code with its card. Examples are answer
 // ids, never text.
+// Round 16 (deferred item): summative content analysis's search terms
+// travel in the codebook and coding files, so a second coder codes the uses
+// of the same terms (Hsieh and Shannon 2005). One row per word, under the
+// search term's name (design round 61: one term, several words).
+export const TERMS_SHEET = 'Search terms';
+export function searchTermsSheet(project) {
+  const words = project.studiedWords ?? [];
+  if (!words.length) return null;
+  return { name: TERMS_SHEET, rows: [['Search term', 'Word'], ...words.map((w) => [project.termName(w), w])] };
+}
+// [{ term, word }] from a file's Search terms sheet, or [].
+export function readSearchTerms(sheets) {
+  const sheet = sheets.find((s) => s.name === TERMS_SHEET);
+  if (!sheet) return [];
+  // Rows as read from a file are keyed by the column names.
+  const col = (name) => (sheet.columns ?? []).find((c) => clean(c).toLowerCase() === name) ?? null;
+  const term = col('search term'); const word = col('word');
+  if (!word) return [];
+  return sheet.rows.map((r) => ({ term: clean(r[term ?? word]), word: clean(r[word]) })).filter((r) => r.word);
+}
+
 export function codebookSheet(project) {
   return { name: BOOK_SHEET, rows: [['Code', 'Definition', 'Coding rule', 'Example answer id', 'Source'], ...project.codeNames().map((code) => {
     const card = project.codeCards.of(code);

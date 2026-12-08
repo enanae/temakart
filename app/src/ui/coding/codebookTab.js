@@ -51,7 +51,8 @@ function reportHtml(ws) {
   if (!r) return '';
   if (r.saved) return `<div class="notice" role="status"><span>Saved “${esc(r.saved)}” to your downloads. Send it to your partner, who imports it on the Codebook step.</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
   if (r.error) return `<div class="notice" role="alert"><span>The codebook could not be read: ${esc(r.error)}</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
-  const parts = [`Imported ${plural(r.codes, 'code')} from “${esc(r.fileName)}”${r.added ? `, ${r.added} of them new` : ''}.`];
+  const parts = [r.codes || !r.terms ? `Imported ${plural(r.codes, 'code')} from “${esc(r.fileName)}”${r.added ? `, ${r.added} of them new` : ''}.` : `From “${esc(r.fileName)}”:`];
+  if (r.terms) parts.push(`${plural(r.terms, 'search term word')} added to your search terms.`);
   // An example is kept only when its words appear in exactly one answer.
   if (r.examplesFound) parts.push(`${plural(r.examplesFound, 'example')} matched to an answer in this file.`);
   if (r.examplesMissing) parts.push(`${plural(r.examplesMissing, 'example')} did not match exactly one answer in this file, so ${r.examplesMissing === 1 ? 'it was' : 'they were'} left out; you can choose one in the codebook entry.`);

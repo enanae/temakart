@@ -10,7 +10,7 @@ import { mixedOrder } from './answers.js';
 import { codeAgreement, codesOfBoth, variableAgreement } from './agreement.js';
 import { usesVariables, appliesTo, questionsOfVariable } from './variables.js';
 import { DEFAULT_OVERLAP, hasParts, partsDiffer, segmentAgreement, segmentsIn } from './segmentAgreement.js';
-import { codebookSheet, readCodebook, aboutPairs, ABOUT_SHEET, ABOUT_KEYS, methodLabel, isoDay } from './codebookFile.js';
+import { codebookSheet, searchTermsSheet, readCodebook, aboutPairs, ABOUT_SHEET, ABOUT_KEYS, methodLabel, isoDay } from './codebookFile.js';
 
 export const CODING_FORMAT = 'temakart coding, version 1';
 const CODING_SHEET = 'Coding';
@@ -115,7 +115,8 @@ export function codingFileSheets(project, { fingerprints, coder = '', at = Date.
     ['Made', isoDay(at)],
     [ABOUT_KEYS.format, CODING_FORMAT],
   ];
-  return [{ name: CODING_SHEET, rows }, codebookSheet(project), { name: ABOUT_SHEET, rows: [['About', ''], ...about] }];
+  const terms = searchTermsSheet(project);
+  return [{ name: CODING_SHEET, rows }, codebookSheet(project), ...(terms ? [terms] : []), { name: ABOUT_SHEET, rows: [['About', ''], ...about] }];
 }
 
 // The embedding model behind similar answers and computer suggestions, so

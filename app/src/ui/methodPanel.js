@@ -6,8 +6,10 @@
 // that reason. Taking a tool out never deletes what was made with it.
 import { modelPartHtml, wireModelPart } from './computerTools/modelPart.js';
 import { $, esc } from './dom.js';
-import { METHODS, groupWords } from '../core/methods.js';
-import { rulesFor, JUDGES } from '../core/kindRules.js';
+import { METHODS, groupWords, methodById } from '../core/methods.js';
+
+const kindCite = (method) => methodById(method?.id)?.kinds.find((k) => k.id === method.kind)?.cite ?? null;
+import { rulesFor, rulesOf, JUDGES, CHANGEABLE, parentsFixed, levelsFixed } from '../core/kindRules.js';
 import { sampleSourceOf } from '../core/firstSample.js';
 import { toolSwitches, routeOf, toolOn, corpusToolOn } from '../core/route.js';
 import { stopFrom } from '../core/computerHelp.js';
@@ -74,16 +76,43 @@ export function methodPanelHtml(project, adding, explain = '') {
     ${aboutHtml(switches)}`;
 }
 
-// Design round 42: whether the codes are developed on a first sample of
-// the students, with the method's source; gone once the remaining answers
-// are being coded.
+// Design round 62 (round 16 cause 5): each rule of the method is a choice
+// between pictures (rule 0: show, don't tell; the container schema), the
+// method's own choice tagged "your method" with its source. A choice the
+// method rules out is not offered, with the reason. Design round 42's first
+// sample is the same kind of choice: all answers, or a first sample first.
+const OWN_TAG = '<span class="ownTag">your method</span>';
+
+// A code chip in one container, or in two (the second dashed).
+function placesSvg(many) {
+  const box = (x) => `<rect x="${x}" y="1" width="30" height="22" rx="4" class="rpBox"/>`;
+  const chip = (x, dashed) => `<rect x="${x}" y="8" width="18" height="8" rx="3" class="rpChip${dashed ? ' dashed' : ''}"/>`;
+  return `<svg class="rulePic" viewBox="0 0 66 24" width="66" height="24" aria-hidden="true">${box(1)}${box(35)}${chip(7)}${many ? chip(41, true) : ''}</svg>`;
+}
+// A tree n levels deep, one row per level, each further in.
+function levelsSvg(n) {
+  const rows = Array.from({ length: n }, (_, k) => `<rect x="${2 + k * 6}" y="${2 + k * 5}" width="${26 - k * 4}" height="3" rx="1.5" class="rpChip"/>`).join('');
+  return `<svg class="rulePic" viewBox="0 0 32 28" width="32" height="28" aria-hidden="true">${rows}</svg>`;
+}
+// Answers in a row, a first part highlighted.
+function sampleSvg(first) {
+  const dots = Array.from({ length: 10 }, (_, k) => `<circle cx="${4 + k * 6}" cy="12" r="2.2" class="${first && k < 3 ? 'rpChip' : 'rpDot'}"/>`).join('');
+  return `<svg class="rulePic" viewBox="0 0 64 24" width="64" height="24" aria-hidden="true">${first ? '<rect x="0.5" y="6" width="17" height="12" rx="4" class="rpBox"/>' : ''}${dots}</svg>`;
+}
+
+const choice = (rule, value, on, pic, label, own) => `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-rule="${rule}" data-value="${value}" data-focus="rule-${rule}-${value}">${pic}<span>${label}</span>${own ? OWN_TAG : ''}</button>`;
+const ruleRow = (title, body, note = '') => `<div class="ruleRow"><p class="small"><b>${title}</b></p>${body}${note}</div>`;
+
 function firstSampleHtml(project) {
   const sample = project.firstSample;
   if (sample?.done) return '';
   const on = Boolean(sample);
   const source = sample?.source ?? sampleSourceOf(project.method);
-  return `<label class="toggle firstSampleChoice"><input type="checkbox" id="firstSample" data-focus="firstSample"${on ? ' checked' : ''}> First sample of the students before the remaining answers${on ? ` (${sample.students.length} of ${sample.of}, drawn at random)` : ''}</label>
-    ${source ? `<p class="small">${esc(source.charAt(0).toUpperCase() + source.slice(1))}.</p>` : ''}`;
+  const body = `<div class="seg ruleSeg" role="group" aria-label="Where coding starts" data-arrows>
+    ${choice('sample', 'all', !on, sampleSvg(false), 'All answers', !source)}${choice('sample', 'first', on, sampleSvg(true), 'First sample, then the rest', Boolean(source))}</div>`;
+  const note = on ? `<p class="small">${sample.students.length} of ${sample.of} students, drawn at random.${source ? ` ${esc(source.charAt(0).toUpperCase() + source.slice(1))}.` : ''}</p>`
+    : source ? `<p class="small">${esc(source.charAt(0).toUpperCase() + source.slice(1))}.</p>` : '';
+  return ruleRow('Where coding starts', body, note);
 }
 
 // Design round 57: what this kind judges, and the two rules an experienced
@@ -96,11 +125,21 @@ const JUDGED = {
 };
 
 function rulesHtml(project) {
+  const own = rulesOf(project.method);
   const rules = rulesFor(project);
   const g = groupWords(project.method);
-  return `<div class="methodRules"><p class="small">You judge ${JUDGED[rules.judges]}.</p>
-    <label class="toggle"><input type="checkbox" id="ruleParents" data-focus="ruleParents"${rules.parents === 'many' ? ' checked' : ''}> A code can sit in more than one ${esc(g.one)}</label>
-    <label class="toggle"><input type="checkbox" id="ruleLevels" data-focus="ruleLevels"${rules.levels > 3 ? ' checked' : ''}> Up to 5 levels of ${esc(g.many)}</label></div>`;
+  const cite = kindCite(project.method);
+  const source = cite ? ` (${esc(cite)})` : '';
+  const changed = (name) => (rules[name] !== own[name] ? '<p class="small ruleChanged">You changed this from your method’s choice; it is in the audit trail and the methods section draft.</p>' : '');
+  const places = parentsFixed(own)
+    ? ruleRow(`Where a code can sit`, `<p class="ruleFixed">${placesSvg(false)}<span>In one ${esc(g.one)}: one value per answer${source}.</span></p>`)
+    : ruleRow('Where a code can sit', `<div class="seg ruleSeg" role="group" aria-label="Where a code can sit" data-arrows>
+      ${choice('parents', 'one', rules.parents === 'one', placesSvg(false), `In one ${esc(g.one)}`, own.parents === 'one')}${choice('parents', 'many', rules.parents === 'many', placesSvg(true), `In several ${esc(g.many)}`, own.parents === 'many')}</div>`, changed('parents'));
+  const depths = [...new Set([own.levels, ...CHANGEABLE.levels])].sort((a, b) => a - b);
+  const levels = levelsFixed(own) ? ''
+    : ruleRow(`How deep the ${esc(g.many)} go`, `<div class="seg ruleSeg" role="group" aria-label="How deep the ${esc(g.many)} go" data-arrows>
+      ${depths.map((n) => choice('levels', n, rules.levels === n, levelsSvg(n), `${n} level${n === 1 ? '' : 's'}`, own.levels === n)).join('')}</div>`, changed('levels'));
+  return `<div class="methodRules"><p class="small">You judge ${JUDGED[rules.judges]}.</p>${places}${levels}</div>`;
 }
 
 // actions: { choose(), switchTool(id, on), addSteps(methodId, kindId),
@@ -109,12 +148,14 @@ function rulesHtml(project) {
 export function wireMethodPanel(box, actions, { toggleAdding, wireExplain = () => {} }) {
   fillHelp($('#methodHelp', box), $('#methodHelpBtn', box), box);
   $('#changeMethod', box).onclick = actions.choose;
-  const sample = $('#firstSample', box);
-  if (sample) sample.onchange = () => actions.firstSample?.(sample.checked);
-  const parents = $('#ruleParents', box);
-  if (parents) parents.onchange = () => actions.setRule?.('parents', parents.checked ? 'many' : 'one', 'ruleParents');
-  const levels = $('#ruleLevels', box);
-  if (levels) levels.onchange = () => actions.setRule?.('levels', levels.checked ? 5 : 3, 'ruleLevels');
+  for (const b of box.querySelectorAll('[data-rule]')) {
+    b.onclick = () => {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      const { rule, value, focus } = b.dataset;
+      if (rule === 'sample') actions.firstSample?.(value === 'first');
+      else actions.setRule?.(rule, rule === 'levels' ? Number(value) : value, focus);
+    };
+  }
   const add = $('#addSteps', box);
   if (add) add.onclick = toggleAdding;
   const yes = $('#addStepsYes', box);

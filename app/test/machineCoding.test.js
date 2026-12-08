@@ -85,7 +85,7 @@ test('a run goes on dashed, is in the audit trail and the methods draft, and und
   assert.equal(project.codes.hasCode('a1', 'Positive'), true);
   assert.equal(project.suggested.unseen('a1', 'Positive'), true);
   assert.deepEqual([...project.machineCoded()].sort(), ['a1', 'a2']);
-  assert.match(project.history.entries.at(-1).text, /^Machine-assisted coding of “Tone” .* coded 2 of 10 answers left, where at least 90 % sure; .* alpha 0\.86; by group: Humaniora 0\.84/);
+  assert.match(project.history.entries.at(-1).text, /^Machine-assisted coding of “Tone” .* coded 2 of 10 answers left, where at least 90 % sure; .* alpha 0\.86; by group and question: Humaniora 0\.84/);
   assert.match(computerHelpLines(project, {}).join(' '), /machine-assisted coding .* for “Tone”, the computer coded 2 answers of the 10 left/);
   // The person opened a2 and kept it: that code stays.
   project.suggested.see('a2');
@@ -139,12 +139,35 @@ test('a run holds back its spot check sample blind, records the result, and says
   assert.match(computerHelpLines(project, {}).join(' '), /a blind spot check of 1 answer it coded was not finished/);
   project.finishSpotCheck(run.id, { n: 12, alpha: 0.91, groups: [{ group: 'Humaniora', n: 12, alpha: 0.9 }] });
   assert.equal(project.openSpotCheck(), null);
-  assert.match(project.history.entries.at(-1).text, /^Spot check of machine-assisted coding of “Tone”: coded 12 of its answers, drawn at random, without seeing the computer’s codes; Krippendorff’s alpha between you and the computer 0\.91; by group: Humaniora 0\.90$/);
-  assert.match(computerHelpLines(project, {}).join(' '), /in a blind spot check of 12 answers it coded, drawn at random and coded by me without seeing its codes, alpha was 0\.91 \(by group: Humaniora 0\.90\)/);
+  assert.match(project.history.entries.at(-1).text, /^Spot check of machine-assisted coding of “Tone”: coded 12 of its answers, drawn at random, without seeing the computer’s codes; Krippendorff’s alpha between you and the computer 0\.91; by group and question: Humaniora 0\.90$/);
+  assert.match(computerHelpLines(project, {}).join(' '), /in a blind spot check of 12 answers it coded, drawn at random and coded by me without seeing its codes, alpha was 0\.91 \(by group and question: Humaniora 0\.90\)/);
   // Undo takes off only the computer's codes, never the person's own on the sample.
   project.codeAnswer('a3', 'Positive');
   assert.equal(project.undoMachineRun(run.id), 2);
   assert.equal(project.codes.hasCode('a3', 'Positive'), true);
   const back = Project.fromJSON(JSON.parse(JSON.stringify(project.toJSON())));
   assert.equal(back.machine.runs[0].spot.alpha, 0.91);
+});
+
+// Round 16 (deferred item): agreement per question as well as per group.
+test('the check is judged per question too: a question it codes badly blocks the best setting', () => {
+  const good = data(160, 3, 0.4).map((r, i) => ({ ...r, strata: [i % 2 ? 'Group 1' : 'Group 2', 'Q1'] }));
+  // Q2: labels unrelated to the vectors, so the computer cannot learn them there.
+  let s = 5;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const bad = data(160, 3, 0.4, 13).map((r, i) => ({ ...r, label: Math.floor(rnd() * 3), strata: [i % 2 ? 'Group 1' : 'Group 2', 'Q2'] }));
+  const check = machineCheck({ labelled: [...good, ...bad], left: [], classes: ['a', 'b', 'c'], codable: [true, true, true] });
+  const point = pointAt(check, 0.6);
+  const names = point.groups.map((g) => g.group).sort();
+  assert.deepEqual(names, ['Group 1', 'Group 2', 'Q1', 'Q2']);
+  const q2 = point.groups.find((g) => g.group === 'Q2');
+  assert.ok(q2.alpha === null || q2.alpha < GOOD);
+  if (check.best !== null) assert.ok(pointAt(check, check.best).groups.every((g) => g.alpha === null || g.alpha >= GOOD));
+});
+
+test('the spot check takes strata as a list', () => {
+  const computer = { a1: 'x', a2: 'y', a3: 'x', a4: 'y' };
+  const person = { a1: ['x'], a2: ['y'], a3: ['x'], a4: ['y'] };
+  const r = spotCheck({ computer, person, values: ['x', 'y'], groupOf: (id) => ['Humaniora', id < 'a3' ? 'Question 1' : 'Question 2'] });
+  assert.deepEqual(r.groups.map((g) => g.group).sort(), ['Humaniora', 'Question 1', 'Question 2']);
 });
