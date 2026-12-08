@@ -9,7 +9,7 @@
 // control that had it and tells screen readers what happened.
 import { otherValues, variableOf } from '../../core/variables.js';
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
-import { markRail, watchWidth } from '../frameRail.js';
+import { markRail, markRailThings, watchWidth } from '../frameRail.js';
 import { $ } from '../dom.js';
 import { waitingWords } from '../computerWait.js';
 import { plural } from '../plural.js';
@@ -254,6 +254,7 @@ export class CodingWorkspace {
     else if (this.tab === 'report') renderReportStep(body, this);
     else TABS.find(([id]) => id === this.tab)[2](body, this);
     tidyToolHeading(body, this.routeNav.step);
+    markRailThings(this.container, this);
     this.loopBar.draw(); // on the overview, under the steps
     // Round 6 (T6): one filled main button. Where the step has its own main
     // move (Next answer), or can't work yet and offers the step that makes

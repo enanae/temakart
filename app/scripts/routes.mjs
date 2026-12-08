@@ -350,15 +350,27 @@ const MOST_HOVERED = 25;
 async function checkHoverStill(page, run, name) {
   const buttons = page.locator('#screen .btn').filter({ visible: true });
   const count = Math.min(await buttons.count(), MOST_HOVERED);
-  for (let k = 0; k < count; k++) {
-    const button = buttons.nth(k);
+  const moved = (a, b) => a && b && (Math.abs(b.y - a.y) > 1 || Math.abs(b.x - a.x) > 1);
+  // Pointing at the button, from away: how far it moves.
+  const point = async (button) => {
     await page.mouse.move(0, 0);
     const before = await button.boundingBox();
-    if (!before) continue;
+    if (!before) return null;
     await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
     await sleep(40);
-    const after = await button.boundingBox();
-    if (after && (Math.abs(after.y - before.y) > 1 || Math.abs(after.x - before.x) > 1)) {
+    return { before, after: await button.boundingBox() };
+  };
+  for (let k = 0; k < count; k++) {
+    const button = buttons.nth(k);
+    let seen = await point(button);
+    // The page can still shift on its own, such as when the computer's
+    // meter in the top bar goes away (CI, phone, 8 Dec: every button 27 px
+    // up at once). A move counts only if pointing again, once the page is
+    // still, moves the button again.
+    if (seen && moved(seen.before, seen.after)) { await sleep(400); seen = await point(button); }
+    if (!seen) continue;
+    const { before, after } = seen;
+    if (moved(before, after)) {
       run.problems.push(`“${name}”: pointing at “${(await button.textContent()).trim()}” moves it ${Math.round(after.y - before.y)} px; a button must stay under the pointer`);
     }
   }
