@@ -5,9 +5,16 @@
 // "main". It follows the work: once a code is typed, Add code is the move;
 // with the field empty, Next answer is.
 
+// A name, code or memo typed into a form's field: sending it is the move.
+// Read from the field's value, not :placeholder-shown, which never matches
+// a field without a placeholder (round 14: an empty Familiarisation memo
+// took the fill from Next interview).
+export const TYPED = 'form button[type="submit"]';
+const typed = (button) => [...(button.form?.querySelectorAll('input.field, textarea') ?? [])]
+  .some((field) => field.type !== 'hidden' && field.value.trim() !== '');
+
 export const MAIN_MOVES = [
-  // A name or code typed into a field: adding it is the move.
-  'form:has(.field:not(:placeholder-shown)) button[type="submit"]',
+  TYPED,
   // Arriving: choose a file, check the columns, start with a method.
   '.dropBtn.go', '#go', '#start',
   // Coming back: continue where you stopped.
@@ -25,7 +32,7 @@ const pressable = (el) => !el.disabled && !el.closest('[hidden],[inert]') && el.
 
 export function pickMainMove(root) {
   for (const selector of MAIN_MOVES) {
-    const found = [...root.querySelectorAll(selector)].find(pressable);
+    const found = [...root.querySelectorAll(selector)].find((el) => pressable(el) && (selector !== TYPED || typed(el)));
     if (found) return found;
   }
   return null;
