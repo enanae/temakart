@@ -243,6 +243,15 @@ async function codeSome(page, device, run, waitForMeaning) {
     await page.keyboard.press(device.short ? 'Shift+Enter' : 'Enter');
     await sleep(400);
   }
+  // 8 Dec (Ane): after a click on Next answer, typing goes into the code field.
+  const next = page.locator('#nextInOrder').filter({ visible: true });
+  if (!device.short && await next.count()) {
+    await next.click();
+    await sleep(400);
+    const focused = await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
+    if (focused !== 'codeField') run.problems.push(`after a click on Next answer the cursor is on ${focused}, not in the code field`);
+    else seen.add('Next answer puts the cursor in the code field');
+  }
   if (await page.locator('.answerList').count()) {
     seen.add('short-answer list');
     const rows = await page.locator('.answerList > li').count();
@@ -317,6 +326,29 @@ async function openStep(page, run, label, useNext) {
   await press(page, run, stepButton(label));
 }
 
+// 8 Dec (Ane): pointing at a button must not move it. On De-identify,
+// pointing at Replace showed the placeholder in the example, the line
+// rewrapped, the buttons jumped, the pointer fell off and it flickered.
+// A real pointer, over each visible button in turn: its box must stay put.
+const MOST_HOVERED = 25;
+async function checkHoverStill(page, run, name) {
+  const buttons = page.locator('#screen .btn').filter({ visible: true });
+  const count = Math.min(await buttons.count(), MOST_HOVERED);
+  for (let k = 0; k < count; k++) {
+    const button = buttons.nth(k);
+    await page.mouse.move(0, 0);
+    const before = await button.boundingBox();
+    if (!before) continue;
+    await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+    await sleep(40);
+    const after = await button.boundingBox();
+    if (after && (Math.abs(after.y - before.y) > 1 || Math.abs(after.x - before.x) > 1)) {
+      run.problems.push(`“${name}”: pointing at “${(await button.textContent()).trim()}” moves it ${Math.round(after.y - before.y)} px; a button must stay under the pointer`);
+    }
+  }
+  await page.mouse.move(0, 0);
+}
+
 async function walkRoute(page, device, run, waitForMeaning) {
   let coded = false;
   for (let i = 0; i < MAX_STEPS; i++) {
@@ -329,6 +361,7 @@ async function walkRoute(page, device, run, waitForMeaning) {
     if (state.tooWide) run.problems.push(`“${state.name}” is wider than the screen (${state.widest || 'unknown element'})`);
     await measure(page, run, `Step: ${state.name}`);
     await checkLayout(page, run, state.name);
+    await checkHoverStill(page, run, state.name);
     if (!coded && await page.locator('#codeField').count()) {
       coded = true;
       run.codedAt = state.name;

@@ -186,17 +186,18 @@ function patternResultLine(pattern, fit) {
 function patternHtml(ws, pattern, sample) {
   const skipped = skippedSet(ws, FLAG_KINDS.SUGGESTIONS, PATTERN_PREFIX + pattern.id);
   const open = skippedLast(sample.filter((x) => !(ws.answers[x.index].id in (pattern.checked ?? {}))), skipped, (x) => x.index);
-  const last = lastLine(ws, PATTERN_PREFIX + pattern.id);
+  const shown = shownHtml(ws, shownKey(ws, FLAG_KINDS.SUGGESTIONS, PATTERN_PREFIX + pattern.id));
+  if (shown) return shown;
   if (!open.length) {
     const fit = patternFit(patternDecided(ws, pattern, sample));
     const detection = ws.routeNav.steps.findIndex((st) => st.tool === 'patterns');
-    return `${last}<p tabindex="-1" data-focus="closeEnd"><b>${esc(patternResultLine(pattern, fit))}.</b></p>
+    return `<p tabindex="-1" data-focus="closeEnd"><b>${esc(patternResultLine(pattern, fit))}.</b></p>
       <p>${esc(patternFitReading(fit))}</p>
       ${detection >= 0 ? `<div class="nav"><button class="btn small" id="toDetection" data-step="${detection}" data-focus="toDetection">Go to ${esc(ws.routeNav.nameOf(['patterns'], ''))}</button></div>` : ''}`;
   }
   const [first] = open;
   const half = sample.length / 2;
-  return `${last}<p class="small">${sample.length} answers to the same question: ${half} from the pattern “${esc(pattern.name)}”, ${half} from outside it, mixed. Whether an answer is in the cluster shows after you decide.</p>
+  return `<p class="small">${sample.length} answers to the same question: ${half} from the pattern “${esc(pattern.name)}”, ${half} from outside it, mixed. Whether an answer is in the cluster shows after you decide.</p>
     <div class="flagPair">
       ${side('Answer', ws, first.index, null, esc(ws.studentName(first.index)))}
       <div class="flagSide hiddenSide">
@@ -208,14 +209,28 @@ function patternHtml(ws, pattern, sample) {
     ${left(open.length)}`;
 }
 
-// Design round 42: what the last decision revealed, in sight (it reached
-// only screen readers before), for the list it was made in.
-function lastLine(ws, key) {
-  return ws.flagLast?.key === key && ws.flagLast.text ? `<p class="small flagLast" role="status">${esc(ws.flagLast.text)}</p>` : '';
+// Ane, 8 Dec: where the reason is hidden until you decide, the answer you
+// just decided stays, and what was hidden opens in the dashed box beside
+// it, where it said it would show (design guidelines 2: show what just
+// happened where you are looking). You move on with Next answer (J), so
+// you can think about it first. ws.flagShown: { key, html, note }.
+function shownKey(ws, open, listKey) { return `${ws.tab}\n${open}\n${listKey ?? ''}`; }
+
+function shownHtml(ws, key) {
+  const shown = ws.flagShown;
+  if (!shown || shown.key !== key) return null;
+  return `${shown.html}
+    ${shown.note ? whyField('Why (optional, kept in the audit trail)') : ''}
+    ${decisionsHtml([['Next answer', 'flagNext', 'J']])}`;
 }
 
-function whyField() {
-  return `<label class="whyNote"><span class="small">Why (optional, kept in the audit trail)</span>
+// The box beside the answer, opened: heading and one line, solid edge.
+function revealedSide(heading, line) {
+  return `<div class="flagSide revealedSide" role="status"><h3 class="small">${heading}</h3>${line ? `<p>${line}</p>` : ''}</div>`;
+}
+
+function whyField(label = 'Why (optional, kept in the audit trail)') {
+  return `<label class="whyNote"><span class="small">${label}</span>
     <input class="field" id="flagWhy" data-focus="flagWhy" autocomplete="off"></label>`;
 }
 
@@ -241,7 +256,7 @@ function side(heading, ws, index, code, note) {
 
 // keys: [[label, id, key]], the two decisions and Skip.
 function decisionsHtml(keys) {
-  return `<div class="yesNo">${keys.map(([label, id, key]) => `<button class="btn small ${id === 'flagSkip' ? '' : 'decide'}" id="${id}" data-focus="${id}" aria-keyshortcuts="${key}">${esc(label)} <kbd>${key}</kbd></button>`).join('')}</div>`;
+  return `<div class="yesNo">${keys.map(([label, id, key]) => `<button class="btn small ${id === 'flagSkip' ? '' : id === 'flagNext' ? 'go' : 'decide'}" id="${id}" data-focus="${id}" aria-keyshortcuts="${key}">${esc(label)} <kbd>${key}</kbd></button>`).join('')}</div>`;
 }
 
 const left = (n) => (n > 1 ? `<p class="small">${plural(n - 1, 'more answer')} after this one.</p>` : '');
@@ -255,10 +270,9 @@ function sourceLine(ws, code, source) {
 
 function sampleDone(ws, code) {
   const log = ws.sampleLog?.get(code) ?? [];
-  const last = lastLine(ws, code);
   if (!log.length) return `<p class="small" tabindex="-1" data-focus="closeEnd">Every answer in the sample has “${esc(code)}” already.</p>`;
   const a = agreement(log);
-  return `${last}<p tabindex="-1" data-focus="closeEnd"><b>Random sample done.</b> You added “${esc(code)}” to ${a.added} of ${plural(a.decided, 'answer')}; the computer would have suggested ${a.suggested}. You agreed on ${a.agreed} of ${a.decided}.</p>`;
+  return `<p tabindex="-1" data-focus="closeEnd"><b>Random sample done.</b> You added “${esc(code)}” to ${a.added} of ${plural(a.decided, 'answer')}; the computer would have suggested ${a.suggested}. You agreed on ${a.agreed} of ${a.decided}.</p>`;
 }
 
 function suggestionHtml(ws, code, list, hidden, source) {
@@ -267,6 +281,8 @@ function suggestionHtml(ws, code, list, hidden, source) {
       ? `<p class="formError" role="alert" tabindex="-1" data-focus="closeEnd">The search did not work: ${esc(source.error)}</p>`
       : '<p class="small" role="status" tabindex="-1" data-focus="closeEnd">Reading the definition with the embedding model, in this browser.</p>';
   }
+  const shown = shownHtml(ws, shownKey(ws, FLAG_KINDS.SUGGESTIONS, code));
+  if (shown) return shown;
   if (!list.length) {
     if (source.kind === 'sample') return sampleDone(ws, code);
     if (source.kind === 'close' && !source.coded) return `<p class="small" tabindex="-1" data-focus="closeEnd">Write a definition of “${esc(code)}” in the codebook, or code an answer with it, first. A code's name alone says too little.</p>`;
@@ -277,7 +293,7 @@ function suggestionHtml(ws, code, list, hidden, source) {
   const compared = first.nearest === null
     ? `<div class="flagSide"><h3 class="small">Definition of “${esc(code)}”</h3><p>${esc(ws.project.codeCards.of(code).definition)}</p></div>`
     : side(`Coded “${esc(code)}”`, ws, first.nearest, code, esc(ws.studentName(first.nearest)));
-  return `${lastLine(ws, code)}${sourceLine(ws, code, source)}<div class="flagPair">
+  return `${sourceLine(ws, code, source)}<div class="flagPair">
       ${side('Not coded', ws, first.index, code, hidden ? sameNote(ws, first) : `${how} · ${sameNote(ws, first)}`)}
       ${hidden ? HIDDEN_SIDE : compared}
     </div>
@@ -287,6 +303,8 @@ function suggestionHtml(ws, code, list, hidden, source) {
 }
 
 function negativeHtml(ws, code, list, codedCount, hidden) {
+  const shown = shownHtml(ws, shownKey(ws, FLAG_KINDS.NEGATIVE, code));
+  if (shown) return shown;
   if (codedCount < 3) return '<p class="small" tabindex="-1" data-focus="unlikeEnd">Needs at least three coded answers to compare.</p>';
   if (!list.length) return `<p class="small" tabindex="-1" data-focus="unlikeEnd">No coded answer stands further from the rest than the others do.</p><p data-help="">That does not mean the answers are alike: in a mixed code, the answers can all be far apart. Very short answers are never flagged, since a few words carry little meaning.</p>`;
   const [first] = list;
@@ -379,6 +397,7 @@ function wire(body, ws, open, code, lists, pattern) {
   const tool = ws.routeNav.step?.tool;
   for (const button of $$('[data-flag-kind]', body)) {
     button.onclick = () => {
+      ws.flagShown = null;
       ws.flagChoice = { tab: ws.tab, tool, kind: button.dataset.flagKind };
       ws.closeFor = null;
       ws.focusNext(`flag-${button.dataset.flagKind}`);
@@ -390,6 +409,7 @@ function wire(body, ws, open, code, lists, pattern) {
   if (picker) {
     picker.onchange = () => {
       ws.checkPicked = true;
+      ws.flagShown = null;
       if (picker.value.startsWith(PATTERN_PREFIX)) ws.checkPattern = picker.value.slice(PATTERN_PREFIX.length);
       else { ws.checkPattern = null; ws.challengeCode = picker.value; }
       ws.focusNext('challengeCode');
@@ -405,16 +425,29 @@ function wire(body, ws, open, code, lists, pattern) {
     ws.focusNext('flagSkip');
     ws.render();
   };
-  // Once decided, a hidden reason is said, so the person can compare.
-  const reveal = () => {
+  // Once decided, what was hidden opens beside the same answer (Ane, 8 Dec).
+  const reveal = (decision) => {
     if (!hiddenFirst(ws) || !first) return;
-    if (open === FLAG_KINDS.SUGGESTIONS && sampleMode(ws)) {
-      const text = `Last answer: the computer ${wouldSuggest(first) ? 'would have suggested it' : 'would not have suggested it'}${first.nearest === null ? '' : `, ${closenessLabel(first.similarity).toLowerCase()} to the coded answer from ${ws.studentName(first.nearest).toLowerCase()}`}.`;
-      ws.flagLast = { key: code, text };
-      ws.say(text);
+    let answer;
+    let box;
+    let text;
+    if (open === FLAG_KINDS.SUGGESTIONS) {
+      const suggested = sampleMode(ws) ? wouldSuggest(first) : true;
+      const how = first.nearest === null ? 'close to the definition' : `${closenessLabel(first.similarity).toLowerCase()} to the coded answer from ${ws.studentName(first.nearest).toLowerCase()}`;
+      text = sampleMode(ws) ? `The computer ${suggested ? 'would have suggested it' : 'would not have suggested it'}${first.nearest === null ? '' : `: ${how}`}.` : `The computer found it ${how}.`;
+      answer = side(decision ? `Coded “${esc(code)}”` : 'Not coded', ws, first.index, code, sameNote(ws, first));
+      box = first.nearest === null
+        ? revealedSide(esc(text), '')
+        : `<div class="flagSide revealedSide" role="status"><h3 class="small">${esc(text)}</h3><p>${markedHtml(ws, ws.answer(first.nearest), code)}</p><small class="small">${esc(ws.studentName(first.nearest))}</small></div>`;
+    } else {
+      text = `The computer found it the furthest from the rest of “${code}”.`;
+      answer = side(decision ? `Coded “${esc(code)}”` : `Removed “${esc(code)}”`, ws, first.index, code, esc(ws.studentName(first.index)));
+      box = revealedSide(esc(text), '');
     }
-    else if (open === FLAG_KINDS.SUGGESTIONS) ws.say(`Decided. The computer found it ${first.nearest === null ? 'close to the definition' : `${closenessLabel(first.similarity).toLowerCase()} to the coded answer from ${ws.studentName(first.nearest).toLowerCase()}`}.`);
-    else ws.say(`Decided. The computer found it the furthest from the rest of “${code}”.`);
+    ws.flagShown = { key: shownKey(ws, open, code), html: `<div class="flagPair">${answer}${box}</div>`, note: null };
+    ws.focusNext('flagNext');
+    ws.render();
+    ws.say(text);
   };
   // Design round 42: a pattern's name, fits or not; then whether the
   // answer was in the cluster is shown, and at the end the result is kept.
@@ -422,25 +455,41 @@ function wire(body, ws, open, code, lists, pattern) {
     const id = ws.answers[first.index].id;
     pattern.checked ??= {};
     pattern.checked[id] = fits;
-    const text = `Last answer: ${first.inside ? 'in the cluster' : 'not in the cluster'}${fits ? '' : ', and you said it doesn’t fit'}.`;
-    ws.flagLast = { key: PATTERN_PREFIX + pattern.id, text };
+    const where = first.inside ? 'In the cluster' : 'Not in the cluster';
+    const agree = fits === first.inside;
+    const said = fits ? `You said it fits “${pattern.name}”.` : 'You said it doesn’t fit.';
+    const text = `${where}. ${said}`;
     if (lists[FLAG_KINDS.SUGGESTIONS].length === 1) {
       const fit = patternFit(patternDecided(ws, pattern, patternItems(ws, pattern)));
-      const why = $('#flagWhy', body)?.value.trim();
-      ws.project.history.add(`Pattern confirmation, ${patternResultLine(pattern, fit)} (blind sample of ${fit.inside.of + fit.outside.of} answers to the same question, seed ${ws.project.computerTools.seed})${why ? `: ${why}` : ''}`);
+      ws.project.history.add(`Pattern confirmation, ${patternResultLine(pattern, fit)} (blind sample of ${fit.inside.of + fit.outside.of} answers to the same question, seed ${ws.project.computerTools.seed})`);
     }
+    // The answer stays, the box beside it opens; a note is asked for
+    // where your reading and the cluster differ.
+    ws.flagShown = {
+      key: shownKey(ws, FLAG_KINDS.SUGGESTIONS, PATTERN_PREFIX + pattern.id),
+      html: `<div class="flagPair">${side(fits ? `Fits “${esc(pattern.name)}”` : 'Doesn’t fit', ws, first.index, null, esc(ws.studentName(first.index)))}${revealedSide(where, `${esc(said)} ${agree ? 'Your reading and the cluster agree.' : 'Your reading and the cluster differ.'}`)}</div>`,
+      note: `Pattern confirmation, “${pattern.name}”: ${ws.studentName(first.index)} ${fits ? 'fits' : 'doesn’t fit'} (${where.toLowerCase()})`,
+    };
     ws.save();
-    ws.focusNext(lists[FLAG_KINDS.SUGGESTIONS].length === 1 ? 'closeEnd' : 'patternFits');
+    ws.focusNext(agree ? 'flagNext' : 'flagWhy');
     ws.render();
     ws.say(text);
   };
   const actions = {
     patternFits: () => decidePattern(true),
     patternNot: () => decidePattern(false),
-    addCode: () => { decideSuggestion(ws, code, true, why(), first, lists); reveal(); },
-    notThis: () => { decideSuggestion(ws, code, false, why(), first, lists); reveal(); },
-    keepCode: () => { ws.decideUnlike(true, why(), first); reveal(); },
-    removeCode: () => { ws.decideUnlike(false, why(), first); reveal(); },
+    addCode: () => { decideSuggestion(ws, code, true, why(), first, lists); reveal(true); },
+    notThis: () => { decideSuggestion(ws, code, false, why(), first, lists); reveal(false); },
+    keepCode: () => { ws.decideUnlike(true, why(), first); reveal(true); },
+    removeCode: () => { ws.decideUnlike(false, why(), first); reveal(false); },
+    flagNext: () => {
+      const note = ws.flagShown?.note;
+      const typed = why().trim();
+      if (note && typed) { ws.project.history.add(`${note}: ${typed}`); ws.save(); }
+      ws.flagShown = null;
+      ws.focusNext(pattern ? 'patternFits' : open === FLAG_KINDS.NEGATIVE ? 'keepCode' : 'addCode');
+      ws.render();
+    },
     outlierOpen: () => { ws.go(first.i); ws.focusNext('quote'); ws.openStepWithTab('code'); },
     outlierRead: () => { ws.markRead(first.i); ws.save(); ws.focusNext('outlierRead'); ws.render(); ws.say('Marked as read.'); },
     flagSkip: skip,
@@ -450,8 +499,13 @@ function wire(body, ws, open, code, lists, pattern) {
     if (button) button.onclick = act;
   }
   const field = $('#flagWhy', body);
-  if (field) field.onkeydown = (event) => { if (event.key === 'Escape') field.blur(); };
-  const keys = { y: ['addCode', 'keepCode', 'outlierOpen', 'patternFits'], n: ['notThis', 'removeCode', 'outlierRead', 'patternNot'], j: ['flagSkip'] };
+  if (field) {
+    field.onkeydown = (event) => {
+      if (event.key === 'Escape') field.blur();
+      if (event.key === 'Enter' && $('#flagNext', body)) { event.preventDefault(); $('#flagNext', body).click(); }
+    };
+  }
+  const keys = { y: ['addCode', 'keepCode', 'outlierOpen', 'patternFits'], n: ['notThis', 'removeCode', 'outlierRead', 'patternNot'], j: ['flagSkip', 'flagNext'] };
   document.onkeydown = (event) => {
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     const ids = keys[event.key.toLowerCase()];

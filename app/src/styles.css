@@ -565,6 +565,8 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .flagSide h3{margin:0;font-weight:600}
 .code.fromSuggestion{border:2px dashed var(--pencil);padding:0 9px} /* design round 30: applied from a suggestion, until you move on */
 .hiddenSide{border-style:dashed;border-color:var(--pencil);background:var(--panel)}
+.revealedSide{border-color:var(--ink);border-width:2px}
+.revealedSide h3{font-size:var(--t-body);color:var(--ink)}
 .flagSide p{margin:0;font-size:var(--t-body);line-height:1.45}
 @media (max-width:700px){.flagPair{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.flagTabs{display:flex;flex-wrap:nowrap;width:100%}.flagTabs button{flex:1 1 0;white-space:normal;padding:4px 6px;line-height:1.2}.flagTabs .count{display:block;margin:0}}
@@ -1739,9 +1741,10 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
 [data-memo-count]{margin-left:6px;color:var(--soft);font-weight:400}
 
 /* Design round 42: Replace shows its placeholder in the example, in place */
-.deidPreview{display:none}
-.deidGroupHead:has([data-group-replace]:is(:hover,:focus-visible)) .deidContext .deidWord{display:none}
-.deidGroupHead:has([data-group-replace]:is(:hover,:focus-visible)) .deidContext .deidPreview{display:inline}
+.deidSwap{display:grid}
+.deidSwap > *{grid-area:1/1}
+.deidAsPreview,.deidGroupHead:has([data-group-replace]:is(:hover,:focus-visible)) .deidAsIs{visibility:hidden}
+.deidGroupHead:has([data-group-replace]:is(:hover,:focus-visible)) .deidAsPreview{visibility:visible}
 .work.atHome .projectButtons #routeToggle{display:none} /* design round 42: in the list on a laptop; the overview needs no way to itself */
 
 /* Design round 42: the first sample under the method, and the move on to the remaining answers */

@@ -1176,3 +1176,8 @@ Another code (co-occurrence)	field: Neuendorf 2017, code co-occurrence as a cros
 Columns: another code or variable	plain: names the row of buttons that sets the table's columns (design round 50)
 Answers in the column	plain: column total of a cross-tab of answers (design round 50)
 … with …	field: Neuendorf 2017, cross-tabulation of two variables (design round 50)
+In the cluster	plain: whether the answer was in the cluster, shown after the blind decision (Ane, 8 Dec)
+Not in the cluster	plain: opposite of In the cluster (Ane, 8 Dec)
+Pattern confirmation, “…”: … (…)	field: Nelson 2020; audit trail note on one blind decision (Ane, 8 Dec)
+Next answer	plain: names the move, as "Next interview" on Familiarisation (design round 24)
+Removed “…”	guide

@@ -54,3 +54,19 @@ test('the methods draft says how each checked name fared, inside and outside', a
   const lines = computerHelpLines(project, {});
   assert.ok(lines.some((l) => l.includes('“Changing study” fit 1 of 2 answers in the cluster and 1 of 3 outside')), lines.join('\n'));
 });
+
+// Ane, 8 Dec: the reveal showed as a line far above, and the answer was
+// replaced at once. Guard: the decided answer stays beside the opened box,
+// and only Next answer moves on.
+test('a blind decision keeps the answer and opens the box beside it; Next answer moves on', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../src/ui/coding/flaggedTab.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /flagLast/);
+  assert.match(src, /ws\.flagShown = \{ key: shownKey\(ws, open, code\), html: `<div class="flagPair">\$\{answer\}\$\{box\}<\/div>`/);
+  assert.match(src, /html: `<div class="flagPair">\$\{side\(fits/);
+  assert.match(src, /\['Next answer', 'flagNext', 'J'\]/);
+  for (const fn of ['patternHtml', 'suggestionHtml', 'negativeHtml']) {
+    const body = src.slice(src.indexOf(`function ${fn}(`), src.indexOf(`function ${fn}(`) + 800);
+    assert.match(body, /const shown = shownHtml\(ws, shownKey\(/, fn);
+  }
+});
