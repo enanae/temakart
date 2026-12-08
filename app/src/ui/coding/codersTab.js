@@ -9,6 +9,8 @@ import { reliabilitySampleSize } from '../../core/hypotheses.js';
 import { DEFAULT_BAR, lookedAt, agreementOf, variableAgreementOf, lowestFirst, FEW_IN_SAMPLE, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
 import { OVERLAPS } from '../../core/segmentAgreement.js';
 import { usesVariables } from '../../core/variables.js';
+import { agreementRule, AGREEMENT } from '../../core/kindRules.js';
+import { onlyTheirs } from '../../core/coders.js';
 import { markedHtml, twoCodingsHtml, placeWords } from './parts.js';
 import { sampleStripSvg, dataFlowSvg, alphaScaleSvg } from './helpDrawings.js';
 
@@ -56,11 +58,24 @@ function samplePart(ws) {
     <div class="nav"><button class="btn small ${done ? '' : 'go '}" id="codeSample" data-focus="codeSample">${recoding ? 'Code the sample again' : 'Code the sample'}</button>${count}</div>`;
 }
 
+// Design round 60 (F8): while there is a reliability sample, the coding
+// file holds the sample's answers only, unless the coder unticks it to
+// send their share of a split (the partner adds it with Add).
+function onlySampleBox(ws) {
+  const sample = ws.project.coders.sample;
+  if (!sample) return '';
+  const on = ws.coderOnlySample ?? true;
+  return `<label class="toggle small"><input type="checkbox" id="onlySample" data-focus="onlySample"${on ? ' checked' : ''}> Only the ${plural(sample.ids.length, 'answer')} of the sample</label>`;
+}
+
 function savePart(ws) {
-  const seen = lookedAt(ws.project).filter((id) => ws.indexById.has(id)).length;
+  const sample = ws.project.coders.sample;
+  const kept = sample && (ws.coderOnlySample ?? true) ? new Set(sample.ids) : null;
+  const seen = lookedAt(ws.project).filter((id) => ws.indexById.has(id) && (!kept || kept.has(id))).length;
   return `<li class="coderPart"><h3>Code the sample alone, then export your coding file</h3>
     ${samplePart(ws)}
-    <p class="small">The coding file holds ids, fingerprints and your codes for the ${plural(seen, 'answer')} you have looked at, never interview text or memos.</p>
+    <p class="small">The coding file holds ids, fingerprints and your codes for the ${plural(seen, 'answer')} you have looked at${kept ? ' in the sample' : ''}, never interview text or memos.</p>
+    ${onlySampleBox(ws)}
     <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have looked at, the answer id, a fingerprint of the answer and your codes. It never holds interview text or memos.</p>
     <label class="cardField"><span>Your name or initials, so the two files can be told apart</span>
       <input class="field" id="coderName" data-focus="coderName" value="${esc(ws.project.coders.me)}" autocomplete="off" maxlength="40"></label>
@@ -195,7 +210,7 @@ function chips(ws, codes, shared, cardOf, where = () => '') {
   }).join('')}</ul>`;
 }
 
-const DONE_WORDS = { mine: 'kept your codes', theirs: 'took their codes', new: 'applied a new code' };
+const DONE_WORDS = { mine: 'kept your codes', theirs: 'took their codes', new: 'applied a new code', stands: 'the disagreement stands' };
 
 function walker(ws, rows) {
   const at = Math.min(ws.coderAt ?? 0, rows.length - 1);
@@ -220,6 +235,7 @@ function walker(ws, rows) {
       <button class="btn small decide" id="settleMine" data-focus="settleMine"><kbd>1</kbd> ${self(ws) ? 'Keep the second coding' : 'Keep mine'}</button>
       <button class="btn small decide" id="settleTheirs" data-focus="settleTheirs"><kbd>2</kbd> ${self(ws) ? 'Take the first coding' : 'Take theirs'}</button>
       <button class="btn small show${ws.coderNew ? ' on' : ''}" id="settleNew" data-focus="settleNew" aria-expanded="${Boolean(ws.coderNew)}"><kbd>3</kbd> A new code</button>
+      <button class="btn small decide" id="settleStands" data-focus="settleStands"><kbd>4</kbd> Disagreement stands</button>
       <span class="walkMove"><button class="btn small back" id="walkPrev" data-focus="walkPrev"${at === 0 ? ' disabled' : ''}>Previous <kbd>K</kbd></button>
       <button class="btn small go" id="walkNext" data-focus="walkNext"${at === rows.length - 1 ? ' disabled' : ''}>Next <kbd>J</kbd></button></span>
     </div>
@@ -252,6 +268,30 @@ function recodeLine(ws) {
     <p data-help="Recode the sample yourself">Intracoder agreement (Mayring 2014): code the sample again without seeing your first codes, then compare the two codings as you would with a partner. Your first coding is kept, and you can put it back.${replaces}</p>`;
 }
 
+// Design round 60: whether the two codings are scored is the kind's rule
+// (kindRules.js agreementRule): shown, one press away, or left out with
+// the method's reason. The differences are laid side by side in every kind.
+function scoresBefore(ws) {
+  const rule = agreementRule(ws.project.method);
+  if (rule.use === AGREEMENT.OFF) return `<p class="small noScores">${esc(rule.why)}</p>`;
+  return `${barLine(ws)}${scoresToCome(ws)}`;
+}
+
+function scoresAfter(ws) {
+  const rule = agreementRule(ws.project.method);
+  if (rule.use === AGREEMENT.OFF) return `<p class="small noScores">No agreement scores in this method. ${esc(rule.why)}</p>`;
+  if (rule.use === AGREEMENT.OFFERED) return `<details class="scoresMore"${ws.scoresOpen ? ' open' : ''}><summary class="btn small show" data-focus="scoresMore">Agreement scores</summary>${alphaBlock(ws)}</details>`;
+  return alphaBlock(ws);
+}
+
+// Design round 60: a team that split the answers puts the shares together.
+function addLine(ws) {
+  const ids = onlyTheirs(ws.project);
+  if (!ids.length) return '';
+  return `<div class="nav addTheirs"><button class="btn small make" id="addTheirs" data-focus="addTheirs">Add ${esc(theirName(ws).replace(/^Your partner’s$/, 'your partner’s'))} codes on the ${plural(ids.length, 'answer')} only they coded</button></div>
+    <p data-help="Add their codes">When the two of you split the answers, each codes a share and sends a coding file with “Only the sample” unticked. Adding puts their codes on the answers only they coded; answers you both coded stay as you settled them. The audit trail and the methods draft say whose codes were added.</p>`;
+}
+
 function comparePart(ws) {
   const partner = ws.project.coders.partner;
   const bringIn = (label) => `<label class="btn small ${partner ? '' : 'make '}fileBtn">${label}
@@ -261,7 +301,7 @@ function comparePart(ws) {
       <p class="small">Do this when you have both finished.</p>
       <p data-help="Compare your coding">Import your partner’s coding file when you have both finished. Until then their codes stay out of this browser, so your judgements stay independent.</p>
       ${ws.project.coders.recode ? '' : `<div class="nav">${bringIn('Import my partner’s coding file')}</div>`}
-      ${ws.project.coders.recode ? '' : `${barLine(ws)}${scoresToCome(ws)}`}
+      ${ws.project.coders.recode ? '' : scoresBefore(ws)}
       ${recodeLine(ws)}</li>`;
   }
   const rows = ws.shownDisagreements();
@@ -274,14 +314,15 @@ function comparePart(ws) {
     <p>${summary}</p>
     ${hasPartsKept(partner) ? '' : '<p class="notice">This file was imported before the app kept where each code sits, so codes on different words of the same answer are not compared. Import your partner’s coding file again to compare coded segments.</p>'}
     ${modelNote}
-    ${alphaBlock(ws)}
+    ${scoresAfter(ws)}
     ${rows.length ? walker(ws, rows) : ''}
+    ${addLine(ws)}
     <div class="nav">${bringIn(self(ws) ? 'Import my partner’s coding file' : 'Import a newer file from your partner')}</div>
     ${recodeLine(ws)}</li>`;
 }
 
 export function renderCodersTab(body, ws) {
-  const step = ws.routeNav.step?.tool === 'intercoder' ? ws.routeNav.step.label : 'Intercoder reliability';
+  const step = ws.routeNav.step?.tool === 'intercoder' ? ws.routeNav.step.label : 'Second coder';
   body.innerHTML = `${reportHtml(ws)}<div class="cmpTop"><div><h2 class="toolHead">${esc(step)}</h2>
     ${dataFlowSvg()}</div></div>
     <ol class="coderParts">${sharePart(ws)}${savePart(ws)}${comparePart(ws)}</ol>`;
@@ -314,7 +355,7 @@ export function renderCodersTab(body, ws) {
 
 // J and K move between disagreements; 1, 2 and 3 pick mine, theirs or a
 // new code (the keyboard-first user in the walk).
-const KEYS = { j: 'walkNext', k: 'walkPrev', 1: 'settleMine', 2: 'settleTheirs', 3: 'settleNew' };
+const KEYS = { j: 'walkNext', k: 'walkPrev', 1: 'settleMine', 2: 'settleTheirs', 3: 'settleNew', 4: 'settleStands' };
 
 function wireCompare(body, ws) {
   const partnerFile = $('#partnerFile', body);
@@ -322,6 +363,11 @@ function wireCompare(body, ws) {
     const [file] = partnerFile.files;
     if (file) ws.bringInPartnerFile(file.name, await file.arrayBuffer());
   };
+  $('#addTheirs', body)?.addEventListener('click', () => ws.addTheirCodes());
+  const more = $('.scoresMore', body);
+  if (more) more.ontoggle = () => { ws.scoresOpen = more.open; };
+  const only = $('#onlySample', body);
+  if (only) only.onchange = () => { ws.coderOnlySample = only.checked; ws.focusNext('onlySample'); ws.render(); };
   const rule = $('#overlapRule', body);
   if (rule) rule.onchange = () => ws.setOverlapShown(Number(rule.value));
   if (!$('.coderWalk', body)) { document.onkeydown = null; return; }
@@ -331,6 +377,7 @@ function wireCompare(body, ws) {
     settleMine: () => ws.settleShown('mine'),
     settleTheirs: () => ws.settleShown('theirs'),
     settleNew: () => ws.openNewCode(),
+    settleStands: () => ws.settleShown('stands'),
     walkNext: () => ws.moveDisagreement(1),
     walkPrev: () => ws.moveDisagreement(-1),
   };

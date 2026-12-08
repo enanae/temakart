@@ -295,6 +295,9 @@ const VARIANT_PURPOSES = {
   'qca/mayringInductive|Inductive category formation': 'Read the answers; for each passage that fits your definition, make a new category or subsume it under one you have, at the level of abstraction you set (Mayring 2014).',
   'qca/mayringInductive|Categories': 'Optional: if you have many categories, group them under main categories (Mayring 2014).',
   'hyb/fereday|Test the codebook, then code': 'Apply the codebook to a few answers first and change the codes that did not fit (Fereday and Muir-Cochrane 2006). Then code all answers with it, adding data-driven codes where it falls short.',
+  // Design round 60 (H2): stage 2, testing the codes, with a second coder.
+  'hyb/fereday|Test the codes with a second coder': 'A second coder applies the codebook to a few answers on their own; compare the two codings and change the codes that were applied differently (Fereday and Muir-Cochrane 2006, stage 2).',
+  'hyb/fereday|Code with the codebook': 'Code all answers with the tested codebook, adding data-driven codes where it falls short (Fereday and Muir-Cochrane 2006).',
   'ta/codebook|Coding and revising the template': 'Read whole answers and code them, or parts of them, with your template, revising it where it falls short (King 2012).',
   'ta/reliability|Code the rest': 'Code the remaining answers with the codebook the two coders agreed on.',
   'gt/computational|Pattern refinement': 'Read the answers of each pattern closely, most typical first, and code them in your own words (Nelson 2020).',

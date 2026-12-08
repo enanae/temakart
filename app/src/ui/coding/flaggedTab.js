@@ -26,6 +26,10 @@ import { searchedWith } from '../../core/closeToCode.js';
 import { whyThisOneSvg } from './helpDrawings.js';
 import { fromSearch, sampleOf, seedFor, nearestCoded, wouldSuggest, agreement, SAMPLE_SIZE, PATTERN_HALF, patternSample, patternFit, patternFitReading } from '../../core/suggestionSources.js';
 import { heldOutPool, placedRight } from '../../core/patterns.js';
+import { wordTest } from '../../core/clusterWords.js';
+import { stopWordsOf } from '../../core/wordCounts.js';
+import { headOf } from '../../core/wordList.js';
+import { openUses } from '../concordancePanel.js';
 
 export const FLAG_KINDS = Object.freeze({ SUGGESTIONS: 'suggestions', NEGATIVE: 'negative', OUTLIERS: 'outliers' });
 
@@ -242,6 +246,7 @@ function patternHtml(ws, pattern, sample) {
     const detection = ws.routeNav.steps.findIndex((st) => st.tool === 'patterns');
     return `<p tabindex="-1" data-focus="closeEnd"><b>${esc(patternResultLine(pattern, fit))}.</b></p>
       <p>${esc(patternFitReading(fit))}</p>
+      ${wordTestHtml(ws, pattern)}
       ${detection >= 0 ? `<div class="nav"><button class="btn small" id="toDetection" data-step="${detection}" data-focus="toDetection">Go to ${esc(ws.routeNav.nameOf(['patterns'], ''))}</button></div>` : ''}`;
   }
   const [first] = open;
@@ -256,6 +261,24 @@ function patternHtml(ws, pattern, sample) {
     </div>
     ${decisionsHtml(PATTERN_DECISIONS(pattern.name))}
     ${left(open.length)}`;
+}
+
+// Expert review F3: after the blind check, a second test by counting
+// (Nelson 2020): the pattern's typical words on every answer to the same
+// questions, inside the pattern and outside it. Shown only once the check
+// is done, so the words do not steer the reading. A word opens its
+// concordance.
+function wordTestHtml(ws, pattern) {
+  const mine = new Set(pattern.answerIds.map((id) => ws.indexById.get(id)).filter((i) => i !== undefined));
+  const questions = new Set([...mine].map((i) => ws.answers[i].question));
+  const all = ws.answers.map((_, i) => i).filter((i) => questions.has(ws.answers[i].question));
+  const items = ws.answers.map((a) => ({ text: ws.project.deid.shown(a.text, a.personId), personId: a.personId }));
+  const rows = wordTest(items, all.filter((i) => mine.has(i)), all.filter((i) => !mine.has(i)), { stopWords: stopWordsOf(ws.project.stopWordChanges), head: headOf(ws.project.wordForms) });
+  if (!rows.length) return '';
+  const share = ({ uses, of }) => `${uses} of ${of}`;
+  const body = rows.map((r) => `<tr><th scope="row"><button class="btn small" data-uses="${esc(r.word)}" data-focus="uses-${esc(r.word)}">${esc(r.word)}</button></th><td>${share(r.inside)}</td><td>${share(r.outside)}</td></tr>`).join('');
+  return `<section class="wordTest" aria-labelledby="wordTestHead"><h3 class="small" id="wordTestHead">Second test: the pattern’s typical words on every answer</h3>
+    <table class="small"><thead><tr><th scope="col">Word</th><th scope="col">Answers in the pattern</th><th scope="col">Answers outside</th></tr></thead><tbody>${body}</tbody></table></section>`;
 }
 
 // Ane, 8 Dec: where the reason is hidden until you decide, the answer you
@@ -484,6 +507,7 @@ function wire(body, ws, open, code, lists, pattern) {
       ws.render();
     };
   }
+  for (const button of $$('[data-uses]', body)) button.addEventListener('click', () => openUses(ws, button.dataset.uses, button));
   $('#toDetection', body)?.addEventListener('click', (event) => ws.routeNav.open(Number(event.currentTarget.dataset.step), ws));
   const why = () => $('#flagWhy', body)?.value ?? '';
   const first = lists[open][0];

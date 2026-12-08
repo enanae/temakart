@@ -10,9 +10,10 @@ import { methodById, kindOf, GROUPS, approachOf, groupWords } from './methods.js
 import { HELP } from './project.js';
 import { corpusLine } from './corpusTools.js';
 import { WAYS } from './readingWays.js';
-import { scoresLine, barFirst, suggestedAfterTest, lookedAt } from './coders.js';
+import { scoresLine, barFirst, suggestedAfterTest, lookedAt, teamWork } from './coders.js';
+import { agreementRule, AGREEMENT, rulesOf } from './kindRules.js';
 import { valueVariables, isOrdinal } from './variables.js';
-import { placedRight } from './patterns.js';
+import { placedRight, checkFit } from './patterns.js';
 import { hypothesisText } from './hypotheses.js';
 
 export const COREQ = Object.freeze({
@@ -223,9 +224,12 @@ export function methodDraft(project, facts) {
   const partner = project.coders.partner;
   const sample = project.coders.sample;
   const sampleWords = sample ? `a random sample of ${sample.ids.length} answers (the first in the app's fixed random order, made from each answer's id, so the same for every coder)` : 'the answers';
-  const scores = scoresLine(project);
+  // Design round 60: no agreement scores where the method's rule leaves them out.
+  const scored = agreementRule(project.method).use !== AGREEMENT.OFF;
+  const scores = scored ? scoresLine(project) : '';
   if (quant && (partner || sample)) quantReliability(project, facts, say);
   else if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings; each difference was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
+  else if (partner && !scored) say(`A second reader${partner.name ? ` (${partner.name})` : ''} coded ${sampleWords} on their own; we laid the two codings side by side and discussed each difference. No agreement score was computed: ${agreementRule(project.method).why}`, [24], ['intercoder']);
   else if (partner) say(`Two coders coded ${sampleWords} independently; each disagreement was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
   else if (codes) say('One coder did all the coding.', [24], ['intercoder'], quant ? [3, 4] : []);
   // Design round 56: the draft says the procedure that was tested, from
@@ -241,6 +245,14 @@ export function methodDraft(project, facts) {
     if (after) parts.push(`After the test, ${count(after, 'coding was', 'codings were')} applied from the computer’s suggestions or similar answers; the test did not include coding with them`);
     if (parts.length) say(`${parts.join('. ')}.`, [24], ['intercoder']);
   }
+  // Design round 60: how the differences were settled, and the shares added
+  // from another coder, from the records kept.
+  const team = teamWork(project);
+  if (team.settled && !partner?.self) {
+    const parts = [team.mine && `${team.mine} kept as I had coded`, team.theirs && `${team.theirs} changed to the other coder’s codes`, team.fresh && `${team.fresh} coded with a new code`, team.stands && `in ${team.stands} the disagreement stands`].filter(Boolean);
+    say(`Of the ${count(team.settled, 'difference')} we discussed, ${parts.join(', ')}; each decision and its reason is in the audit trail.`, [24], ['intercoder']);
+  }
+  if (team.added) say(`We split the answers: ${count(team.added, 'answer was', 'answers were')} coded by ${team.by.join(' and ')} alone and added to this project with their codes.`, [24], ['intercoder']);
   // Answers read and left without a code (Hsieh and Shannon 2005).
   if (facts.toolOn('noCodeFits') && project.readAnswers?.size) {
     const all = project.history.entries.map((e) => e.text);
@@ -261,6 +273,9 @@ export function methodDraft(project, facts) {
     say(`I chose to describe the counts only (${date(hyp.describeOnly)}), with no hypotheses and no planned tests.`, [], ['hypotheses']);
   }
   if (hyp?.exploratory.length) say(`${count(hyp.exploratory.length, 'further test was', 'further tests were')} exploratory: chosen after seeing the tables, not planned, and reported as exploratory.`, [], ['compare']);
+  // Expert review A13, F4: where the kind reads with the groups in view.
+  const groupsIn = rulesOf(project.method).groupsIn;
+  if (facts.groupNames.length && groupsIn.length) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} in view while ${groupsIn.includes('code') ? 'coding and charting' : 'charting'}, as ${groupsIn.includes('code') ? 'abductive analysis reads variation across cases (Timmermans and Tavory 2012)' : 'the framework method charts with each case’s attributes (Gale and colleagues 2013)'}.`, [], [...READ, 'frameworkMatrix']);
   if (facts.groupNames.length && facts.toolOn('groupsHidden')) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} hidden while coding (blind coding) and shown only when comparing groups.`, [], [...READ, 'compare']);
   else if (facts.groupNames.length) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} shown while coding (blind coding was off).`, [], [...READ, 'compare']);
 
@@ -346,11 +361,9 @@ export function computerHelpLines(project, facts, tagged = false) {
     const checked = patterns.filter((p) => Object.keys(p.checked ?? {}).length);
     if (checked.length) {
       const result = (p) => {
-        const inside = new Set(p.answerIds);
-        const part = (want) => { const d = Object.entries(p.checked).filter(([id]) => inside.has(id) === want); return `${d.filter(([, fits]) => fits).length} of ${d.length}`; };
-        const d = Object.entries(p.checked);
-        const fit = { inside: { fits: d.filter(([id, f]) => inside.has(id) && f).length, of: d.filter(([id]) => inside.has(id)).length }, outside: { fits: d.filter(([id, f]) => !inside.has(id) && f).length, of: d.filter(([id]) => !inside.has(id)).length } };
-        const bar = p.bar ? `, ${placedRight(fit)} of ${d.length} placed right against a bar of ${p.bar.placed} set before the first answer` : '';
+        const fit = checkFit(p);
+        const part = (want) => { const h = want ? fit.inside : fit.outside; return `${h.fits} of ${h.of}`; };
+        const bar = p.bar ? `, ${placedRight(fit)} of ${fit.inside.of + fit.outside.of} placed right against a bar of ${p.bar.placed} set before the first answer` : '';
         const held = p.heldOut === true ? ', the cluster’s half drawn from answers not read in refinement' : p.heldOut === false ? ', the cluster’s half including answers read in refinement (too few unread were left)' : '';
         return `“${p.name}” fit ${part(true)} answers in the cluster and ${part(false)} outside${bar}${held}`;
       };

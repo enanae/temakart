@@ -14,6 +14,7 @@ import { segmentAgreementOf, agreementOf, variableAgreementOf, lowestFirst } fro
 import { sameName } from '../core/names.js';
 import { subjectsOf } from '../core/memos.js';
 import { groupWords } from '../core/methods.js';
+import { checkFit, placedRight } from '../core/patterns.js';
 
 const day = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 const NO_CODE_SHOWN = 10;
@@ -174,6 +175,31 @@ function unusedHtml(ws) {
     ${unused.length ? `<ul class="reportList">${unused.map((code) => `<li>${esc(code)}</li>`).join('')}</ul>` : '<p class="small">Every code from your codebook was applied to at least one answer.</p>'}</section>`;
 }
 
-const PARTS = { unused: unusedHtml, relations: relationsHtml, separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml };
+// Expert review F10 (Nelson 2020): each named pattern with the data it was
+// found in: its size, how many of its answers were read, its most typical
+// answers, and the blind check in Pattern confirmation.
+const PATTERN_QUOTES = 2;
+function patternsHtml(ws, context) {
+  const patterns = (ws.project.computerTools?.patterns ?? []).filter((p) => p.answerIds.some((id) => context.answersById.has(id)));
+  const head = '<h4 id="extraPatterns">Patterns and how they held</h4>';
+  if (!patterns.length) return `<section class="reportCat" aria-labelledby="extraPatterns">${head}<p class="small">No pattern named yet. Name clusters in the step “Pattern detection”.</p></section>`;
+  const items = patterns.map((p) => {
+    const answers = p.answerIds.map((id) => context.answersById.get(id)).filter(Boolean);
+    const read = answers.filter((a) => ws.project.readAnswers.has(a.id)).length;
+    const fit = checkFit(p);
+    const decided = fit.inside.of + fit.outside.of;
+    const bar = p.bar ? `; ${placedRight(fit)} of ${decided} placed right, ${placedRight(fit) >= p.bar.placed ? 'at or above' : 'below'} the ${p.bar.placed} set before the first answer` : '';
+    const check = decided ? `Blind check: fits ${fit.inside.fits} of ${fit.inside.of} in the cluster, ${fit.outside.fits} of ${fit.outside.of} outside${bar}.` : 'Not checked in Pattern confirmation yet.';
+    const quotes = answers.slice(0, PATTERN_QUOTES).map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
+      <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in the file</p>
+      <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="pattern-${esc(p.id)}-${esc(a.id)}">Open the answer</button></div></li>`).join('');
+    return `<h5>${esc(p.name)}</h5>
+      <p class="small">${plural(answers.length, 'answer')}, ${read} read. ${check}</p>
+      ${quotes ? `<ul class="reportQuotes">${quotes}</ul>` : ''}`;
+  }).join('');
+  return `<section class="reportCat" aria-labelledby="extraPatterns">${head}${items}</section>`;
+}
+
+const PARTS = { patterns: patternsHtml, unused: unusedHtml, relations: relationsHtml, separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml };
 
 export const extrasHtml = (ws, extras, context) => extras.map((part) => PARTS[part](ws, context)).join('');

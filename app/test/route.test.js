@@ -71,7 +71,7 @@ test('a new method starts its route from the beginning', () => {
 test('tools the method has on, but in no step, get a step right after the first reading step', () => {
   const labels = (help) => routeOf(withMethod('qca', 'eloKyngas', help)).map((s) => s.label);
   const hybrid = routeOf(withMethod('hyb', 'fereday')).map((s) => s.label);
-  assert.equal(hybrid[hybrid.indexOf('Test the codebook, then code') + 1], 'Answers no code fits');
+  assert.equal(hybrid[hybrid.indexOf('Code with the codebook') + 1], 'Answers no code fits');
   assert.ok(!labels('while').includes('Similar answers while reading'), 'similar answers are on the coding screen, not a step (shape check)');
   assert.ok(!routeOf(withMethod('ta', 'codebook', 'while')).some((s) => s.tool === 'similar'), 'theme suggestions work on codes, so no separate reading step (one model, 6 Dec)');
   assert.ok(!routeOf(withMethod('gt', 'constructivist', 'while')).some((s) => s.tool === 'similar'), 'constant comparison is part of the coding steps (design round 17)');
@@ -158,7 +158,7 @@ test('steps the first method’s authors argue against are added with a plain no
   project.addSteps('ta', 'reliability', 'Thematic analysis, Coding reliability');
   const [added] = project.history.newestFirst();
   assert.match(added.flag, /^The method’s authors leave this out: /);
-  assert.match(added.flag, /Intercoder/i);
+  assert.match(added.flag, /codebook/i);
   assert.ok(routeOf(project).some((s) => s.tool === 'intercoder'));
 });
 

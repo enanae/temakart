@@ -106,6 +106,7 @@ function promptName(ws, question) {
 }
 
 function metaLine(ws) {
+  if (ws.groupsShownHere()) return esc(`${ws.studentName(ws.current)}${ws.groupsLine(ws.answer(ws.current))}`);
   const hidden = ws.hidden.length ? ` · ${ws.hidden.map((h) => h.toLocaleLowerCase()).join(' and ')} hidden while you code` : '';
   return `${esc(ws.studentName(ws.current))}${esc(hidden)}`;
 }

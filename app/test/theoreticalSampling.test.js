@@ -37,7 +37,7 @@ test('the project keeps the sample, reads it, and writes the memo and the audit 
   assert.equal(project.codingPattern, SAMPLE);
   assert.deepEqual(project.codingSample.ids, ['c', 'd']);
   assert.equal(project.memos.about('category', category.id).length, 1);
-  assert.match(project.history.entries.at(-1).text, /Theoretical sampling for the category “Learning other ways of thinking”: the 2 closest answers not yet read, from Faculty: MN/);
+  assert.match(project.history.entries.at(-1).text, /Theoretical sampling for the category “Learning other ways of thinking”: 2 closest answers not yet read, from Faculty: MN/);
   const again = new Project(JSON.parse(JSON.stringify(project.toJSON())));
   assert.deepEqual(again.codingSample, project.codingSample);
   assert.equal(sampleOf({ nonsense: true }), null);
@@ -53,4 +53,13 @@ test('the saturation step offers theoretical sampling and says honestly what it 
   const src = fs.readFileSync(new URL('../src/ui/coding/saturationTab.js', import.meta.url), 'utf8');
   assert.match(src, /data-sample=/);
   assert.match(src, /Your file is fixed: you cannot ask new questions or new students/);
+});
+
+// Expert review GT4: a sample can read the edge of the category's
+// neighbourhood, farthest first, to see where it varies or does not hold.
+test('an edge sample takes the far end of the neighbourhood, farthest first', () => {
+  assert.deepEqual(sampleIds({ vectors, answers, coded: [0], read: new Set(), size: 1, toward: 'edge' }), ['e']);
+  assert.deepEqual(sampleIds({ vectors, answers, coded: [0], read: new Set(), size: 2, toward: 'edge' }), ['d', 'e']);
+  assert.equal(sampleOf({ categoryId: 'c1', ids: [], toward: 'edge' }).toward, 'edge');
+  assert.equal(sampleOf({ categoryId: 'c1', ids: [] }).toward, 'close');
 });

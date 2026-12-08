@@ -143,6 +143,8 @@ const ROUTES_BEFORE_VERSION_13 = { 'quant/krippendorff': without('hypotheses') }
 // Before version 15 (design round 56): the tools switched on then, which
 // every older route was without.
 const NEW_IN_15 = { 'dca/hsiehShannon': ['negativeCases'], 'dca/mayringDeductive': ['noCodeFits', 'negativeCases'], 'ta/codebook': ['noCodeFits'] };
+// Version 17 (design round 60, H2): Fereday's test with a second coder.
+const NEW_IN_17 = { 'hyb/fereday': ['intercoder'] };
 // Version 14: a step that kept its place under another name.
 const SAME_STEP_14 = { 'phen/marton': { 'Negative cases': 'Test categories against the answers' } };
 // Before version 16: the defaults that changed, as switches.
@@ -203,7 +205,14 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
-  // Version 16, the newest (method review): new defaults and steps. Every
+  // Version 17, the newest (design round 60): the second coder's step.
+  const added17 = NEW_IN_17[key] ?? [];
+  const before17 = later.filter((tool) => !added17.includes(tool));
+  if (before17.join() !== later.join()) {
+    if (!(routesVersion >= 17)) worked.unshift(before17);
+    later = before17;
+  }
+  // Version 16 (method review): new defaults and steps. Every
   // older route is worked out from the project as it was then.
   const was = before16(project, key);
   const route16 = routeOf(was, { before16: true }).map((step) => step.tool);
