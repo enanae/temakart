@@ -79,3 +79,9 @@ test('a saved setup from before 8 Dec, with one text column, reads as before', (
   assert.equal(answers.length, 12);
   assert.equal(answers[0].answerId, 'R2');
 });
+
+test('short export names are read too: samtyk is a consent column', async () => {
+  const { readKinds } = await import('../src/file/columnKinds.js');
+  const rows = Array.from({ length: 10 }, (_, i) => ({ samtyk: i === 4 ? 'nei' : 'ja' }));
+  assert.equal(readKinds({ columns: ['samtyk'], rows })[0].kind, 'consent');
+});
