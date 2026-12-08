@@ -6,7 +6,7 @@ import { placesAccounts, PRIMARY } from './accounts.js';
 import { rulesOf, rulesFor, changesOf } from './kindRules.js';
 import { otherValues } from './variables.js';
 import { keepQuotes, wordCount, placeQuote, unplaceQuote } from './analysis.js';
-import { SAMPLE, sampleOf, sampleWhere } from './theoreticalSampling.js';
+import { SAMPLE, sampleOf, sampleWhere, sampleWhich, TOWARD } from './theoreticalSampling.js';
 import { sampleSourceOf, drawSample } from './firstSample.js';
 import { ProjectHistory } from './history.js';
 import { CodeBook } from './codes.js';
@@ -756,13 +756,13 @@ export class Project {
 
   // Theoretical sampling (design round 39): the next answers to read for a
   // category, with a memo on what it still lacks when the person wrote one.
-  sampleFor(category, { group = null, ids, memo = '' }) {
+  sampleFor(category, { group = null, ids, memo = '', toward = TOWARD.CLOSE }) {
     if (memo.trim()) this.writeMemo({ kind: 'category', ref: category.id }, memo, `the category “${category.name}”`);
-    this.codingSample = { categoryId: category.id, name: category.name, group, ids: [...ids], at: Date.now() };
+    this.codingSample = { categoryId: category.id, name: category.name, group, toward, ids: [...ids], at: Date.now() };
     this.codingPattern = SAMPLE;
     this.codingQuestion = null;
     const where = sampleWhere(group);
-    this.history.add(`Theoretical sampling for the category “${category.name}”: the ${ids.length} closest answers not yet read, from ${where}`, METHOD);
+    this.history.add(`Theoretical sampling for the category “${category.name}”: ${ids.length} ${sampleWhich(toward)} not yet read, from ${where}`, METHOD);
   }
 
   unmarkSaturated(category) {

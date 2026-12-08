@@ -4,8 +4,9 @@
 // students). The code's definition and coding rule stay on top; below,
 // each student with the code, their answer and a summary field. Enter
 // keeps the summary and goes to the next student, Shift+Enter to the one
-// before. A strip of squares shows which cells are charted. Groups stay
-// hidden here, as in every step before Compare groups.
+// before. A strip of squares shows which cells are charted. Since the
+// expert review (F4) each student's groups show beside their name, as Gale
+// and colleagues (2013) chart with the case's attributes in view.
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
@@ -74,7 +75,7 @@ function rowHtml(ws, code, { personId, answers }) {
   const name = ws.personName(personId);
   const texts = answers.map((a) => `<p class="quote">${markedHtml(ws, a, code)}</p>`).join('');
   return `<li class="chartRow" id="row-${esc(personId)}">
-    <h4>${esc(name)}</h4>
+    <h4>${esc(name)}${answers.length && ws.groupsLine(answers[0]) ? `<span class="small">${esc(ws.groupsLine(answers[0]))}</span>` : ''}</h4>
     <div class="chartAnswer${open ? '' : ' folded'}">${texts}</div>
     ${open ? '' : `<button class="btn small show showHide" data-unfold="${esc(personId)}" data-focus="unfold-${esc(personId)}">Show the whole answer</button>`}
     <label class="small" for="${fieldKey(personId)}">Summary for ${esc(name)}</label>

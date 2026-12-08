@@ -1420,3 +1420,10 @@ Only the … of the sample	field: reliability sample (Neuendorf 2017; O’Connor
 Add … codes on the … only they coded	software: merge projects (NVivo, MAXQDA); team codebook work (MacQueen and colleagues 1998), design round 60
 Test the codes with a second coder	field: Fereday and Muir-Cochrane 2006, stage 2 testing the reliability of codes (design round 60, H2)
 Code with the codebook	field: Fereday and Muir-Cochrane 2006, stage 4 applying the template of codes (design round 60, H2)
+Patterns and how they held	field: Nelson 2020 patterns with the data they were found in and the confirmation test (expert review F10)
+Second test: the pattern’s typical words on every answer	field: Nelson 2020 computational confirmation by word counts (expert review F3)
+Answers in the pattern	plain: column head, F3 second test
+Answers outside	plain: column head, F3 second test
+Read answers	plain: theoretical sampling choice, closest or at the edge (expert review GT4)
+closest to it, to fill it out	field: theoretical sampling to fill out a category (Glaser and Strauss 1967; Charmaz 2014), GT4
+at its edge, to see where it varies or does not hold	field: theoretical sampling for variation, maximising differences (Glaser and Strauss 1967), GT4

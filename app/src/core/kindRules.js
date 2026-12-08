@@ -19,15 +19,21 @@
 //   recodeTrial true when the answers of the first sample are coded again
 //             with the revised categories before the rest (Mayring 2014;
 //             emergent coding, Neuendorf 2017)
+//   groupsIn  the screens (workspace tabs) where the students' groups show
+//             beside the answers before Compare groups: abductive analysis
+//             reads variation and context while casing (Timmermans and
+//             Tavory 2012); the framework method charts with the case's
+//             attributes in view (Gale and colleagues 2013). Elsewhere the
+//             groups stay hidden until Compare groups (blind coding).
 //   newCodes  true when a code made after answers were read reopens
 //             those answers (kinds that code against a codebook: the
 //             new code was not there when they were read)
 
 export const JUDGES = Object.freeze({ PART: 'part', ANSWER: 'answer', STUDENT: 'student', USE: 'use' });
 
-const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false, recodeTrial: false });
+const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false, recodeTrial: false, groupsIn: Object.freeze([]) });
 
-const rule = (r) => Object.freeze({ ...DEFAULT, ...r, roles: Object.freeze([...(r.roles ?? [])]) });
+const rule = (r) => Object.freeze({ ...DEFAULT, ...r, roles: Object.freeze([...(r.roles ?? [])]), groupsIn: Object.freeze([...(r.groupsIn ?? [])]) });
 
 export const KIND_RULES = Object.freeze({
   'qca/eloKyngas': rule({ goingBack: 'offered' }),
@@ -50,8 +56,8 @@ export const KIND_RULES = Object.freeze({
   'quant/emergent': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true, newCodes: true, recodeTrial: true }),
   'sum/hsiehShannon': rule({ judges: JUDGES.USE, levels: 2, roles: ['left out', 'fits', 'does not fit'] }),
   'hyb/fereday': rule({ levels: 3, roles: ['fits'], newCodes: true }),
-  'fw/gale': rule({ newCodes: true }),
-  'abd/timmermans': rule({ parents: 'many', roles: ['surprises', 'supports', 'contradicts'] }),
+  'fw/gale': rule({ newCodes: true, groupsIn: ['matrix'] }),
+  'abd/timmermans': rule({ groupsIn: ['code', 'matrix'], parents: 'many', roles: ['surprises', 'supports', 'contradicts'] }),
 });
 
 // Design round 60 (working with others, 12 method experts): a second coder

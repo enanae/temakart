@@ -42,3 +42,17 @@ export function typicalWordsOf(items, groups, { stopWords = new Set(), top = TYP
     .slice(0, top)
     .map((x) => x.word));
 }
+
+// Expert review F3 (Nelson 2020: a pattern found by reading is confirmed
+// with a second, computational test, such as counting its words on all the
+// data). The pattern's typical words against the other answers to the same
+// questions, each counted as answers that use it inside and outside.
+// items: [{ text, personId }]; inside, outside: indexes into items.
+// Returns [{ word, inside: { uses, of }, outside: { uses, of } }].
+export function wordTest(items, inside, outside, { stopWords = new Set(), top = 5, head = null } = {}) {
+  const [words = []] = typicalWordsOf(items, [{ indexes: inside }, { indexes: outside }], { stopWords, top, head });
+  const sets = new Map();
+  const wordsIn = (i) => { if (!sets.has(i)) sets.set(i, new Set(wordsOf(items[i].text, head))); return sets.get(i); };
+  const count = (indexes, word) => ({ uses: indexes.filter((i) => wordsIn(i).has(word)).length, of: indexes.length });
+  return words.map((word) => ({ word, inside: count(inside, word), outside: count(outside, word) }));
+}

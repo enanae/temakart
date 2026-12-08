@@ -7,6 +7,7 @@
 //
 // Every change re-draws the tab, so the workspace puts focus back on the
 // control that had it and tells screen readers what happened.
+import { rulesFor } from '../../core/kindRules.js';
 import { isShortSurvey, questionsOf, questionsLine } from '../../core/surveyFit.js';
 import { dataShape } from '../../core/dataShape.js';
 import { renderHypothesesTab } from './hypothesesTab.js';
@@ -34,7 +35,7 @@ import { refreshWordsToCheck } from '../shownText.js';
 import { wireSelectionBar } from '../selectionBar.js';
 import { LoopBar } from '../loopBar.js';
 import { WAYS } from '../../core/readingWays.js';
-import { SAMPLE, sampleIds, sampleWhere } from '../../core/theoreticalSampling.js';
+import { SAMPLE, sampleIds, sampleWhere, sampleWhich, TOWARD } from '../../core/theoreticalSampling.js';
 import { CHANGE_SCOPE, readingChange } from './changeBar.js';
 import { changeName } from '../../core/changes.js';
 import { RELIABILITY, addTheirs } from '../../core/coders.js';
@@ -512,18 +513,18 @@ export class CodingWorkspace {
   // closest to the ones coded with it that are not read yet, from every
   // group or one (group: { by, value } or null). Opens the coding step
   // on the first of them. Returns the number of answers, 0 when none.
-  sampleFor(category, { group = null, memo = '' } = {}) {
+  sampleFor(category, { group = null, memo = '', toward = TOWARD.CLOSE } = {}) {
     if (!this.hasMeaning) return 0;
     const codes = new Set(this.project.categories.allCodes(category).map((c) => c.toLocaleLowerCase()));
     const coded = this.answers.map((a, i) => i).filter((i) => this.project.codes.codesOf(this.answers[i].id).some((c) => codes.has(c.toLocaleLowerCase())));
-    const ids = sampleIds({ vectors: this.vectors, answers: this.answers, coded, read: this.project.readAnswers, group });
+    const ids = sampleIds({ vectors: this.vectors, answers: this.answers, coded, read: this.project.readAnswers, group, toward });
     if (!ids.length) return 0;
-    this.project.sampleFor(category, { group, ids, memo });
+    this.project.sampleFor(category, { group, ids, memo, toward });
     this.save();
     this.openStepWithTab('code');
     this.go(this.indexById.get(ids[0]));
     window.scrollTo(0, 0); // the coding step starts at its top, not where the form was
-    this.say(`Theoretical sampling for “${category.name}”: ${plural(ids.length, 'answer')} from ${sampleWhere(group)}, closest first.`);
+    this.say(`Theoretical sampling for “${category.name}”: ${ids.length} ${sampleWhich(toward)}, from ${sampleWhere(group)}.`);
     return ids.length;
   }
 
@@ -1325,6 +1326,16 @@ export class CodingWorkspace {
     const used = questionsOf(this.project, category, (id) => this.answers[this.indexById.get(id)]?.question);
     return questionsLine(used, all, (q) => this.corpus.questionShort(q));
   }
+
+  // Expert review A13, F4: the student's groups as one line (" · Humanities
+  // · Year 2"), on the screens where the kind reads with them; '' elsewhere.
+  groupsLine(answer) {
+    if (!rulesFor(this.project).groupsIn.includes(this.tab)) return '';
+    const values = this.hidden.map((name) => answer?.background?.[name]).filter(Boolean);
+    return values.length ? ` · ${values.join(' · ')}` : '';
+  }
+
+  groupsShownHere() { return rulesFor(this.project).groupsIn.includes(this.tab); }
 
   // Design round 59: a variable applies to the questions chosen for it.
   setVariableQuestion(code, question, on, focus) {
