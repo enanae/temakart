@@ -2118,3 +2118,42 @@ th small.readOf .ruler{width:100%;max-width:90px}
   .work:not(.atHome) .route .projectButtons .btn{padding-inline:8px}
   .work:not(.atHome) .route .projectButtons > :last-child:nth-child(odd){grid-column:1 / -1}
 }
+/* Design round 62: a method's rules as choices between small pictures, the
+   method's own choice tagged (container schema; rule 0). */
+.ruleRow{margin:10px 0 4px}.ruleRow>p{margin:0 0 4px}
+.ruleSeg{display:flex;flex-direction:column;align-items:stretch}.ruleSeg button{display:flex;align-items:center;gap:8px;min-height:40px;text-align:left}
+.rulePic{flex:none;color:var(--ink)}.rpBox{fill:none;stroke:currentColor;stroke-width:1.2}.rpChip{fill:var(--hl1)}.rpChip.dashed{stroke:currentColor;stroke-dasharray:2 2}.rpDot{fill:currentColor;opacity:.35}
+.ownTag{font-size:12px;font-weight:400;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.ruleFixed{display:flex;gap:8px;align-items:center;margin:0;font-size:var(--t-sub)}
+.ruleChanged{margin:4px 0 0}
+
+/* Round 16, side by side: your categories and your partner's, read-only, in
+   two columns; the record line runs under each pair that differs. */
+.sbs{display:grid;gap:8px;margin:8px 0}
+.sbsRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.sbsHead b{font-size:var(--t-sub)}
+.sbsCell{border:1px solid var(--line,#ddd);border-radius:var(--r);padding:8px 10px;background:color-mix(in srgb,var(--hl,var(--paper)) 30%,var(--paper))}
+.sbsCell.none{background:transparent;color:var(--muted,#555)}
+.sbsName{display:block;margin-bottom:4px}
+.sbsCodes{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 10px}
+.sbsCode.only{text-decoration:underline dotted;text-underline-offset:3px}
+.sbsRecord,.sbsSame{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:end;margin:0 0 6px}
+.sbsWhy{display:flex;flex-direction:column;gap:2px;min-width:16em;flex:1}
+/* Round 16, cause 3: one theme written at a time; the others are one line each. */
+.writeRows{list-style:none;margin:0;padding:0;display:grid;gap:2px;border-top:1px solid var(--line);padding-top:8px}
+.writeRow{display:flex;align-items:baseline;gap:10px;padding-inline-start:calc(var(--depth,0) * 18px);min-width:0}
+.writeRow .small{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.writeAll{margin:0 0 10px}
+.condensate.readOnly p{margin:4px 0 0;white-space:pre-wrap}
+.interpretWrite{display:grid;gap:6px;margin-bottom:14px}
+.latentThemes{display:grid;gap:10px;margin:4px 0 14px}
+.latentList{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.latentList .latentTheme{padding:10px 0;border-bottom:1px solid var(--line)}
+.latentTheme{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.latentTheme fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.latentTheme legend{float:left;margin-inline-end:4px}
+.latentThemes #themeField{min-width:22em}
+
+/* Saturation: the why or sampling form opens under its own row. */
+.satFormRow td{background:var(--paper);padding:8px 12px 14px}
+.satFormRow textarea{width:100%;max-width:560px}

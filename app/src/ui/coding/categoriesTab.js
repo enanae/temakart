@@ -16,6 +16,8 @@ import { themeMapHtml, wireThemeMap } from './themeMap.js';
 import { hlName, hlStyle } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { countsSwitchHtml, wireCountsSwitch } from '../countsSwitch.js';
+import { sideBySide, groupingKey, GROUPING } from '../../core/coders.js';
+import { sameName } from '../../core/names.js';
 
 function codeCount(ws, code) {
   return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
@@ -267,7 +269,7 @@ function define(ws) {
     <div class="defineList">${categories.map((c) => defineRow(ws, c)).join('')}</div>`;
 }
 
-const VIEW_NAMES = { board: 'Grouping', map: 'Map', define: 'Names and definitions' };
+const VIEW_NAMES = { board: 'Grouping', themes: 'Themes (latent)', map: 'Map', define: 'Names and definitions', beside: 'Side by side' };
 // Method review RTA-07: in reflexive thematic analysis the thematic map is
 // the Relate step (themes and how they relate); this one maps answers.
 const viewName = (ws, v) => (v === 'map' && isPhen(ws) ? 'Outcome space' : v === 'map' && asksConcept(ws.project.method) ? 'Answers map' : VIEW_NAMES[v]);
@@ -319,7 +321,59 @@ function dimensionsHtml(ws, order) {
     <form class="nav dimAdd" id="dimAdd"><label class="srOnly" for="dimNew">A new dimension of variation</label><input class="field" id="dimNew" data-focus="dimNew" autocomplete="off" placeholder="A dimension, such as who learns">
       <button class="btn small make" type="submit" data-focus="dimAddGo">Add a dimension</button></form><p class="formError" id="dimError" role="alert"></p></section>`;
 }
-const viewsOf = (ws) => (ws.project.method && toolOn(ws.project, 'defineCategories') ? ['board', 'define', 'map'] : ['board', 'map']);
+// Check walk of round 16 cause 4: the themes sat above the grouping board
+// and pushed the step's first job down; they are the step's second job
+// (categories first, then themes: Graneheim and Lundman 2004), so they get
+// their own view beside the board.
+const viewsOf = (ws) => [...(ws.project.method && toolOn(ws.project, 'defineCategories') ? ['board', 'define', 'map'] : ['board', ...(hasLatentThemes(ws) ? ['themes'] : []), 'map']), ...(sideBySide(ws.project).length ? ['beside'] : [])];
+
+// Round 16 (design round 60, side by side, no score): the partner's
+// categories from their coding file, read-only, each beside the one of
+// yours that shares most codes. A code shared by the two is shown plain; a
+// code in it on one side only has a dotted underline. One record per
+// difference: Kept, Changed after discussion, Disagreement stands.
+const RECORD_WORDS = { [GROUPING.KEPT]: 'Kept', [GROUPING.CHANGED]: 'Changed after discussion', [GROUPING.STANDS]: 'Disagreement stands' };
+
+function sideCodes(codes, shared) {
+  return codes.map((code) => {
+    const both = shared.some((c) => sameName(c, code));
+    return `<li class="sbsCode${both ? '' : ' only'}">${esc(code)}${both ? '' : '<span class="srOnly"> (on this side only)</span>'}</li>`;
+  }).join('');
+}
+
+function sideCell(group, shared, empty) {
+  if (!group) return `<div class="sbsCell none" role="cell"><p class="small">${esc(empty)}</p></div>`;
+  return `<div class="sbsCell" role="cell"${group.colour ? ` style="${hlStyle(group.colour)}"` : ''}><b class="sbsName">${esc(group.name)}</b><ul class="sbsCodes">${sideCodes(group.codes, shared)}</ul></div>`;
+}
+
+function recordLine(ws, row) {
+  const key = groupingKey(row);
+  const record = ws.project.coders.groupings?.[key];
+  const reason = ws.groupingReasons?.[key] ?? record?.reason ?? '';
+  return `<div class="sbsRecord" role="group" aria-label="Record this difference">
+    <label class="small sbsWhy"><span>Why (optional, goes in the audit trail)</span><input class="field small" data-grouping-why="${esc(key)}" data-focus="why-${esc(key)}" value="${esc(reason)}" autocomplete="off"></label>
+    <div class="seg" role="group" data-arrows aria-label="What you did">${Object.entries(RECORD_WORDS).map(([choice, label]) => `<button class="${record?.choice === choice ? 'on' : ''}" data-grouping="${esc(key)}" data-choice="${choice}" data-focus="grouping-${esc(key)}-${choice}" aria-pressed="${record?.choice === choice}">${label}</button>`).join('')}</div>
+  </div>`;
+}
+
+function beside(ws) {
+  const g = groupWords(ws.project.method);
+  const partner = ws.project.coders.partner;
+  const who = partner.name || 'Your partner';
+  const rows = sideBySide(ws.project);
+  const differ = rows.filter((r) => !r.same);
+  const recorded = differ.filter((r) => ws.project.coders.groupings?.[groupingKey(r)]).length;
+  return `<p class="small" role="status" id="sbsCount">${recorded} of ${plural(differ.length, 'difference')} recorded. From “${esc(partner.fileName)}”, with no agreement score.</p>
+    <div class="sbs" role="table" aria-label="${esc(`Your ${g.many} beside ${who}’s`)}">
+      <div class="sbsRow sbsHead" role="row"><b role="columnheader">You</b><b role="columnheader">${esc(who)}</b></div>
+      ${rows.map((row) => `<div class="sbsRow${row.same ? ' same' : ''}" role="row">
+        ${sideCell(row.mine, row.shared, `No ${g.one} of yours with these codes`)}
+        ${sideCell(row.theirs, row.shared, `No ${g.one} with these codes`)}
+        ${row.same ? '<p class="small sbsSame">Same codes</p>' : recordLine(ws, row)}
+      </div>`).join('')}
+    </div>
+    <p data-help="Side by side">Your ${g.many} on the left, read-only here; change them in Grouping. On the right, the ${g.many} in ${esc(who)}’s coding file, each beside the one of yours that shares most codes with it. A code with a dotted underline is in this ${g.one} on one side only. Talk each difference through and record what you did: kept as you had it, changed after discussion, or the disagreement stands. The methods section draft counts the records. There is no agreement score here: as in reflexive thematic analysis, themes are discussed rather than scored (Braun and Clarke 2021).</p>`;
+}
 
 function map(ws) {
   if (isPhen(ws)) return outcomeSpace(ws);
@@ -334,8 +388,10 @@ function map(ws) {
 function toolTitle(ws, view) {
   const g = groupWords(ws.project.method);
   if (view === 'define') return `<h2 class="toolHead">${g.Many}: names and definitions</h2>`;
+  if (view === 'themes') return '<h2 class="toolHead">Themes (latent)</h2>';
   if (view === 'map' && isPhen(ws)) return '<h2 class="toolHead">Outcome space</h2>';
   if (view === 'map') return `<h2 class="toolHead">${g.Many} on a map</h2>`;
+  if (view === 'beside') return `<h2 class="toolHead">Your ${g.many} beside your partner’s</h2>`;
   const key = ws.project.countsShown() ? '<span class="small studentsKey" aria-label="Numbers count students, not answers."><span class="count students" aria-hidden="true">12</span> = 12 students</span>' : '';
   return `<h2 class="toolHead">Your codes and ${g.many}</h2>${key}${countsSwitchHtml(ws)}`;
 }
@@ -343,7 +399,7 @@ function toolTitle(ws, view) {
 export function renderCategoriesTab(body, ws) {
   const views = viewsOf(ws);
   const view = views.includes(ws.categoryView) ? ws.categoryView : 'board';
-  const show = { board, map, define }[view];
+  const show = { board, map, define, beside, themes: latentThemesHtml }[view];
   body.innerHTML = `<div class="cmpTop">
       <div>${toolTitle(ws, view)}</div>
       <div class="seg" role="group" data-arrows aria-label="View">
@@ -352,6 +408,56 @@ export function renderCategoriesTab(body, ws) {
     </div>
     ${show(ws)}`;
   wire(body, ws);
+  wireLatentThemes(body, ws);
+}
+
+// Round 16 walk, cause 4: Graneheim and Lundman's step promises themes
+// (latent content) beside the categories (manifest content). A theme is a
+// thread of underlying meaning through several categories (Graneheim and
+// Lundman 2004), so it is named here and ticked against the categories it
+// runs through; its text is written in the report, which it leads.
+const hasLatentThemes = (ws) => ws.project.method?.id === 'qca' && ws.project.method.kind === 'graneheim';
+
+function latentThemesHtml(ws) {
+  if (!hasLatentThemes(ws)) return '';
+  const { project } = ws;
+  const categories = project.categories.top;
+  const themes = project.findings.themes;
+  const themeHtml = (t) => `<li class="latentTheme"><b>${esc(t.name)}</b>
+      <fieldset class="tickRow small"><legend>Runs through</legend>${categories.map((c) => `<label class="toggle small"><input type="checkbox" data-theme-cat="${esc(t.id)}|${esc(c.id)}" data-focus="themeCat-${esc(t.id)}-${esc(c.id)}"${t.categories.includes(c.id) ? ' checked' : ''}> ${hlName(c)}</label>`).join('') || '<span>No categories yet</span>'}</fieldset>
+      <button class="btn small away" data-theme-remove="${esc(t.id)}" data-focus="themeRemove-${esc(t.id)}">Remove</button></li>`;
+  if (!categories.length) return notYet(ws, 'A theme runs through categories, so it is named once there are categories to tick.');
+  return `<section class="latentThemes" aria-label="Themes (latent)">
+    <p data-help="Themes (latent)">A theme is a thread of underlying meaning running through categories; categories say what the text says, themes what it means (Graneheim and Lundman 2004). Name a theme, then tick the categories it runs through. Its text is written in the report, which it leads.</p>
+    ${themes.length ? `<ul class="latentList">${themes.map(themeHtml).join('')}</ul>` : ''}
+    <form class="inline" id="themeForm"><label class="srOnly" for="themeField">New theme</label><input class="field" id="themeField" data-focus="themeField" placeholder="New theme, a thread of meaning" autocomplete="off">
+      <button class="btn small make" type="submit" data-focus="themeAdd">Add theme</button></form>
+    <p class="formError" id="themeError" role="alert"></p></section>`;
+}
+
+function wireLatentThemes(body, ws) {
+  if (!hasLatentThemes(ws)) return;
+  const { project } = ws;
+  const themeById = (id) => project.findings.themes.find((t) => t.id === id);
+  $('#themeForm', body)?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    try { project.addLatentTheme($('#themeField', body).value); } catch (error) { $('#themeError', body).textContent = error.message; return; }
+    ws.focusNext('themeField');
+    ws.changed();
+  });
+  for (const box of $$('[data-theme-cat]', body)) box.onchange = () => {
+    const [themeId, categoryId] = box.dataset.themeCat.split('|');
+    project.toggleLatentThemeCategory(themeById(themeId), project.categories.byId(categoryId));
+    ws.focusNext(box.dataset.focus);
+    ws.changed();
+  };
+  for (const button of $$('[data-theme-remove]', body)) button.onclick = () => {
+    const theme = themeById(button.dataset.themeRemove);
+    project.removeLatentTheme(theme);
+    ws.focusNext('themeField');
+    ws.changed();
+    ws.say(`The theme “${theme.name}” is removed. Its text, if any, is gone from the report.`);
+  };
 }
 
 function wire(body, ws) {
@@ -427,6 +533,12 @@ function wire(body, ws) {
   }
   for (const button of $$('[data-remove-cat]', body)) button.onclick = () => ws.removeCategory(book.byId(button.dataset.removeCat));
   wireThemeMap(body, ws, (a, b, text) => ws.writePair(a, b, text));
+  for (const input of $$('[data-grouping-why]', body)) {
+    input.oninput = () => { ws.groupingReasons = { ...ws.groupingReasons, [input.dataset.groupingWhy]: input.value }; };
+  }
+  for (const button of $$('[data-grouping]', body)) {
+    button.onclick = () => ws.recordGrouping(button.dataset.grouping, button.dataset.choice);
+  }
 
   // Dragging a code onto the loose box or a category moves it there.
   for (const chip of $$('[data-drag]', body)) {

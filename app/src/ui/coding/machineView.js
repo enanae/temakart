@@ -15,9 +15,25 @@ import { groupStudents } from '../../core/groups.js';
 import { misleadLine } from '../../core/computerHelp.js';
 import { machineCheck, pointAt, weakGroups, unjudged, codingPace, duration, conditionsOf, spotSample, GOOD, MIN_EXAMPLES, WORTH_MINUTES } from '../../core/machineCoding.js';
 import { readyLineHtml } from './readyLine.js';
+import { toolOn } from '../../core/route.js';
+import { appliesTo } from '../../core/variables.js';
 
-// Group k -> the group's name, in the order of Compare groups.
-const machineNames = (ws) => Object.fromEntries(groupStudents(ws.students(), ws.compareBy ?? []).map((g, k) => [`Group ${k + 1}`, g.label]));
+// Round 16 (deferred item): a variable is checked on the questions it
+// applies to (design round 59, part 5), and per question when it applies to
+// more than one, as Q1, Q2 … in the order of the file.
+export function machineQuestions(ws, variable) {
+  const all = [...new Set(ws.answers.map((a) => a.question).filter((q) => q !== null && q !== undefined && q !== ''))];
+  const asked = all.filter((q) => appliesTo(variable, q));
+  const label = new Map(asked.map((q) => [String(q), `Q${all.indexOf(q) + 1}`]));
+  return { asked, labelOf: (q) => (asked.length > 1 ? label.get(String(q)) ?? null : null), names: Object.fromEntries(asked.map((q) => [label.get(String(q)), ws.corpus?.questionName?.(q) || String(q)])) };
+}
+
+// Group k -> the group's name, in the order of Compare groups; with a
+// variable, Q k -> the question's name too.
+const machineNames = (ws, variable = null) => ({
+  ...Object.fromEntries(groupStudents(ws.students(), ws.compareBy ?? []).map((g, k) => [`Group ${k + 1}`, g.label])),
+  ...(variable ? machineQuestions(ws, variable).names : {}),
+});
 
 const variablesOf = (ws) => ws.project.categories.ordered().filter((c) => c.codes.length);
 
@@ -37,7 +53,8 @@ export function machineInputs(ws, variable) {
   const groups = groupStudents(ws.students(), ws.compareBy ?? []);
   const groupOf = new Map();
   groups.forEach((g, k) => { for (const id of g.students) groupOf.set(id, `Group ${k + 1}`); });
-  const names = Object.fromEntries(groups.map((g, k) => [`Group ${k + 1}`, g.label]));
+  const questions = machineQuestions(ws, variable);
+  const names = { ...Object.fromEntries(groups.map((g, k) => [`Group ${k + 1}`, g.label])), ...questions.names };
   const valueOf = (id) => {
     const at = values.findIndex((v) => ws.project.codes.hasCode(id, v));
     return at < 0 ? classes.length - 1 : at;
@@ -46,8 +63,8 @@ export function machineInputs(ws, variable) {
   for (const i of ws.order) {
     const a = ws.answers[i];
     const x = ws.vectors?.[i];
-    if (!x || machine.has(a.id)) continue;
-    if (seen.has(a.id)) labelled.push({ x, label: valueOf(a.id), group: groupOf.get(a.personId) ?? null, id: a.id });
+    if (!x || machine.has(a.id) || !appliesTo(variable, a.question)) continue;
+    if (seen.has(a.id)) labelled.push({ x, label: valueOf(a.id), strata: [groupOf.get(a.personId) ?? null, questions.labelOf(a.question)], id: a.id });
     else { left.push(x); leftIds.push(a.id); }
   }
   const counts = values.map((value, k) => ({ value, n: labelled.filter((r) => r.label === k).length }));
@@ -108,14 +125,14 @@ function dotsSvg(point) {
     const weak = g.alpha < GOOD;
     return `${label}<circle cx="${x(g.alpha).toFixed(1)}" cy="${y}" r="5" class="${weak ? 'msWeak' : 'msDot'}"/>${weak ? `<text x="${(x(g.alpha) + 8).toFixed(1)}" y="${y + 4}" class="msText weak">${g.alpha.toFixed(2)}</text>` : ''}`;
   }).join('');
-  return `<svg class="machineDots" viewBox="0 0 ${W} ${H + 24}" width="100%" role="img" aria-label="Krippendorff’s alpha between you and the computer per group">
+  return `<svg class="machineDots" viewBox="0 0 ${W} ${H + 24}" width="100%" role="img" aria-label="Krippendorff’s alpha between you and the computer per group and question">
     <rect x="${x(0.667)}" y="6" width="${x(0.8) - x(0.667)}" height="${H}" class="hdTentative"/><rect x="${x(0.8)}" y="6" width="${x(1) - x(0.8)}" height="${H}" class="hdReliable"/>
     ${dots}<text x="${x(0.667)}" y="${H + 18}" text-anchor="middle" class="msText">0.667</text><text x="${x(0.8)}" y="${H + 18}" text-anchor="middle" class="msText">0.8</text><text x="${x(1)}" y="${H + 18}" text-anchor="end" class="msText">1</text></svg>`;
 }
 
 function tableHtml(point, caption = 'Alpha between you and the computer on held-out answers') {
   const n = (a) => (a === null ? 'too few to judge' : a.toFixed(3));
-  return `<table class="srOnly"><caption>${caption}</caption><thead><tr><th scope="col">Group</th><th scope="col">Answers</th><th scope="col">Alpha</th></tr></thead>
+  return `<table class="srOnly"><caption>${caption}</caption><thead><tr><th scope="col">Group or question</th><th scope="col">Answers</th><th scope="col">Alpha</th></tr></thead>
     <tbody><tr><th scope="row">All</th><td>${point.n}</td><td>${n(point.alpha)}</td></tr>${point.groups.map((g) => `<tr><th scope="row">${esc(g.group)}</th><td>${g.n}</td><td>${n(g.alpha)}</td></tr>`).join('')}</tbody></table>`;
 }
 
@@ -131,12 +148,12 @@ function checkHtml(ws, variable, state) {
       : `<p class="small warn">${point.alpha === null || point.alpha < GOOD ? `Alpha ${point.alpha === null ? 'cannot be judged' : point.alpha.toFixed(2)} overall` : `Under ${GOOD.toFixed(1)} in ${weak.join(', ')}`}.</p>
         <div class="nav"><button class="btn small" id="machineApply" data-focus="machineApply" data-anyway>Apply anyway</button><span class="small">or keep coding “${esc(variable.name)}” yourself</span></div>`;
   return `<div class="machineCheck">
-    <label class="small" for="machineSure">How sure, at least: <b id="machineSureOut">${Math.round(t * 100)} %</b>${check.best === null ? '' : t === check.best ? ' <span class="small">(the surest setting needed for 0.800 in every group)</span>' : ''}</label>
+    <label class="small" for="machineSure">How sure, at least: <b id="machineSureOut">${Math.round(t * 100)} %</b>${check.best === null ? '' : t === check.best ? ' <span class="small">(the surest setting needed for 0.800 in every group and question)</span>' : ''}</label>
     <input type="range" id="machineSure" data-focus="machineSure" min="0.5" max="0.99" step="0.01" value="${t}" aria-valuetext="${Math.round(t * 100)} %: the computer codes ${point.coded}, alpha ${point.alpha === null ? 'cannot be judged' : point.alpha.toFixed(2)}">
     ${stripSvg(point.coded, state.inputs.left.length)}
     ${dotsSvg(point)}${tableHtml(point)}
     ${few.length ? `<p class="small">Too few held-out answers to judge ${few.join(', ')}.</p>` : ''}
-    <p data-help="Machine-assisted coding">For each answer you coded, a model that did not learn from it says which value it would apply and how sure it is (5-fold cross-validation, multinomial logistic regression on the embeddings). The dots are Krippendorff’s alpha between you and the computer on the answers it is sure of, per group, on the same scale as your agreement test. A group under 0.800 would make a comparison between groups biased (TeBlunthuis, Hase and Chan 2024). Surer means fewer answers coded by the computer and better agreement (Schonlau and Couper 2016). The computer never codes “no value”, and never a value with fewer than ${MIN_EXAMPLES} examples: those answers stay with you.</p>
+    <p data-help="Machine-assisted coding">For each answer you coded, a model that did not learn from it says which value it would apply and how sure it is (5-fold cross-validation, multinomial logistic regression on the embeddings). The dots are Krippendorff’s alpha between you and the computer on the answers it is sure of, per group and, where the variable applies to more than one question, per question (Q1, Q2 …), on the same scale as your agreement test. A group or question under 0.800 would bias a comparison between them (TeBlunthuis, Hase and Chan 2024). The computer codes a variable only on the questions it applies to. Surer means fewer answers coded by the computer and better agreement (Schonlau and Couper 2016). The computer never codes “no value”, and never a value with fewer than ${MIN_EXAMPLES} examples: those answers stay with you.</p>
     ${apply}</div>`;
 }
 
@@ -154,7 +171,8 @@ function spotHtml(ws, run) {
       <rect x="1" y="2" width="${W - 2}" height="14" rx="4" class="msTrack"/>${done ? `<rect x="1" y="2" width="${Math.max(0, w - 2)}" height="14" rx="4" class="msYou"/>` : ''}</svg>
       <p class="small" data-help="Spot check">These answers come first in your answers left, without the computer’s codes, so you code them blind. When you have done the last one, alpha between you and the computer on them shows here (Grimmer and Stewart 2013; Song and colleagues 2020).</p></div>`;
   }
-  const hidden = new Map(Object.entries(machineNames(ws)).map(([k, label]) => [label, k]));
+  const variable = ws.project.categories.ordered().find((c) => c.name === run.variable) ?? null;
+  const hidden = new Map(Object.entries(machineNames(ws, variable)).map(([k, label]) => [label, k]));
   const point = { alpha: spot.alpha, n: spot.n, groups: spot.groups.map((g) => ({ ...g, group: hidden.get(g.group) ?? g.group })).sort((a, b) => a.group.localeCompare(b.group, 'en', { numeric: true })) };
   const weak = weakGroups(point);
   const low = point.alpha !== null && point.alpha < GOOD;
@@ -178,6 +196,12 @@ export function machineViewHtml(ws) {
   const pick = list.length > 1 ? `<div class="seg" role="group" data-arrows aria-label="Variable">${list.map((v) => `<button class="${v === variable ? 'on' : ''}" aria-pressed="${v === variable}" data-machine-variable="${esc(v.id)}" data-focus="mv-${esc(v.id)}">${esc(v.name)}</button>`).join('')}</div>` : `<p class="small"><b>${esc(variable.name)}</b></p>`;
   const inputs = machineInputs(ws, variable);
   const c = conditionsFor(ws, variable, inputs);
+  if (!toolOn(ws.project, 'machineCoding')) {
+    return `<div class="machineView" data-computer="machineCoding">${pick}${conditionsHtml(c)}
+      <div class="nav"><button class="btn show" id="machineTurnOn" data-focus="machineTurnOn">Use machine-assisted coding</button></div>
+      <p class="small">Off until you turn it on. The audit trail and the methods section draft say when you did.</p>
+      <p class="small misleadLine">${esc(misleadLine('machineCoding'))}</p></div>`;
+  }
   const state = ws.machineChecks?.[variable.id];
   const fresh = state && state.labelled === inputs.labelled.length && state.left === inputs.left.length;
   const coded = fresh ? pointAt(state.check, ws.machineT?.[variable.id] ?? state.check.best ?? 0.9).coded : null;
@@ -190,6 +214,15 @@ export function machineViewHtml(ws) {
 }
 
 export function wireMachineView(body, ws) {
+  const turnOn = $('#machineTurnOn', body);
+  if (turnOn) {
+    turnOn.onclick = () => {
+      ws.project.switchTool('machineCoding', true, { name: 'Machine-assisted coding' });
+      ws.say?.('Machine-assisted coding is on for this project.');
+      ws.focusNext('machineRun');
+      ws.changed();
+    };
+  }
   for (const b of $$('[data-machine-variable]', body)) b.onclick = () => { ws.machineVariable = b.dataset.machineVariable; ws.focusNext(b.dataset.focus); ws.render(); };
   const run = $('#machineRun', body);
   if (run) {

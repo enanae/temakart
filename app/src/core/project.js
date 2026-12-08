@@ -3,7 +3,7 @@
 // of decisions. Saved with the themes, in this browser only.
 import { JudgementBook, ROLES } from './judgements.js';
 import { placesAccounts, PRIMARY } from './accounts.js';
-import { rulesOf, rulesFor, changesOf } from './kindRules.js';
+import { rulesOf, rulesFor, changesOf, parentsFixed, levelsFixed } from './kindRules.js';
 import { otherValues } from './variables.js';
 import { keepQuotes, wordCount, placeQuote, unplaceQuote } from './analysis.js';
 import { SAMPLE, sampleOf, sampleWhere, sampleWhich, TOWARD } from './theoreticalSampling.js';
@@ -618,6 +618,7 @@ export class Project {
   // change. Written in the audit trail.
   setRule(name, value) {
     const own = rulesOf(this.method)[name];
+    if ((name === 'parents' && parentsFixed(rulesOf(this.method))) || (name === 'levels' && levelsFixed(rulesOf(this.method)))) return false;
     const before = rulesFor(this)[name];
     if (before === value) return false;
     if (value === own) delete this.ruleChanges[name]; else this.ruleChanges = changesOf({ ...this.ruleChanges, [name]: value });
@@ -969,6 +970,22 @@ export class Project {
     return true;
   }
 
+  // Round 16 (deferred item): search terms from a partner's codebook or
+  // coding file ([{ term, word }]). A word you study already keeps your own
+  // name for it. Returns how many words were added.
+  bringInSearchTerms(terms, fileName) {
+    let added = 0;
+    for (const { term, word } of terms) {
+      const key = wordKey(word);
+      if (!key || this.studiedWords.includes(key)) continue;
+      this.studiedWords = [...this.studiedWords, key];
+      if (term && term !== key) this.termNames = { ...this.termNames, [key]: term };
+      added += 1;
+    }
+    if (added) this.history.add(`Imported ${added} ${added === 1 ? 'search term word' : 'search term words'} from “${fileName}”`, CORPUS);
+    return added;
+  }
+
   // Design round 61: a search term's own name ("Cooperation" for
   // samarbeid, team, sammen). An empty name gives the word back.
   termName(word) { const key = wordKey(word); return this.termNames[key] || key; }
@@ -1049,6 +1066,24 @@ export class Project {
 
   unplaceQuoteFrom(category, quoteId, who) {
     if (unplaceQuote(category, quoteId)) this.history.add(`Took the quote from ${who} out of the analysis of “${category.name}”`, { about: QUOTE });
+  }
+
+  // Round 16 walk, cause 4: Graneheim and Lundman's latent themes.
+  addLatentTheme(name) {
+    const theme = this.findings.addTheme(name);
+    this.history.add(`Made the theme “${theme.name}” (latent content)`, METHOD);
+    return theme;
+  }
+
+  toggleLatentThemeCategory(theme, category) {
+    const on = this.findings.toggleThemeCategory(theme, category.id);
+    this.history.add(on ? `The theme “${theme.name}” runs through “${category.name}”` : `The theme “${theme.name}” no longer runs through “${category.name}”`, METHOD);
+    return on;
+  }
+
+  removeLatentTheme(theme) {
+    this.findings.removeTheme(theme);
+    this.history.add(`Removed the theme “${theme.name}”`, METHOD);
   }
 
   writeCondensate(category, text) {
@@ -1178,7 +1213,7 @@ export class Project {
     this.machine.runs.push(run);
     const n = (x) => (x === null || x === undefined ? 'cannot be computed' : x.toFixed(2));
     const perGroup = groups.map((g) => `${g.group} ${g.alpha === null ? `too few to judge (${g.n})` : n(g.alpha)}`).join(', ');
-    this.history.add(`Machine-assisted coding of “${variable}” (multinomial logistic regression on the embeddings): coded ${run.share.coded.toLocaleString('en-GB')} of ${left.toLocaleString('en-GB')} answers left, where at least ${Math.round(threshold * 100)} % sure; checked on held-out answers (5-fold cross-validation), Krippendorff’s alpha ${n(alpha)}; by group: ${perGroup}${weak.length ? `. Applied although alpha was under 0.800 in: ${weak.join(', ')}` : ''}${held.size ? `. Held back ${held.size} answer${held.size === 1 ? "" : "s"} it coded, at random, for a blind spot check` : ''}`, METHOD);
+    this.history.add(`Machine-assisted coding of “${variable}” (multinomial logistic regression on the embeddings): coded ${run.share.coded.toLocaleString('en-GB')} of ${left.toLocaleString('en-GB')} answers left, where at least ${Math.round(threshold * 100)} % sure; checked on held-out answers (5-fold cross-validation), Krippendorff’s alpha ${n(alpha)}; by group and question: ${perGroup}${weak.length ? `. Applied although alpha was under 0.800 in: ${weak.join(', ')}` : ''}${held.size ? `. Held back ${held.size} answer${held.size === 1 ? "" : "s"} it coded, at random, for a blind spot check` : ''}`, METHOD);
     return run;
   }
 
@@ -1194,7 +1229,7 @@ export class Project {
     if (!run?.spot || run.spot.done) return;
     Object.assign(run.spot, { done: at, n, alpha, groups });
     const v = (x) => (x === null ? `too few to judge` : x.toFixed(2));
-    const perGroup = groups.length ? `; by group: ${groups.map((g) => `${g.group} ${v(g.alpha)}${g.alpha === null ? ` (${g.n})` : ''}`).join(', ')}` : '';
+    const perGroup = groups.length ? `; by group and question: ${groups.map((g) => `${g.group} ${v(g.alpha)}${g.alpha === null ? ` (${g.n})` : ''}`).join(', ')}` : '';
     this.history.add(`Spot check of machine-assisted coding of “${run.variable}”: coded ${n} of its answers, drawn at random, without seeing the computer’s codes; Krippendorff’s alpha between you and the computer ${v(alpha)}${perGroup}`, METHOD);
   }
 

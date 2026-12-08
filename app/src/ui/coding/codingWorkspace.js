@@ -38,10 +38,11 @@ import { WAYS } from '../../core/readingWays.js';
 import { SAMPLE, sampleIds, sampleWhere, sampleWhich, TOWARD } from '../../core/theoreticalSampling.js';
 import { CHANGE_SCOPE, readingChange } from './changeBar.js';
 import { changeName } from '../../core/changes.js';
-import { RELIABILITY, addTheirs } from '../../core/coders.js';
+import { RELIABILITY, addTheirs, sideBySide, groupingKey, recordGrouping } from '../../core/coders.js';
 import { groupStudents } from '../../core/groups.js';
 import { isOrdinal } from '../../core/categories.js';
 import { spotCheck } from '../../core/machineCoding.js';
+import { machineQuestions } from './machineView.js';
 import { UNNAMED, patternById, patternsOfRun, scopeAnswerIds } from '../../core/patterns.js';
 import { renderSaturationTab } from './saturationTab.js';
 import { placeProjectBox, showMemoCount, projectButtonsHtml, projectPanelsHtml, renderMemosPage, wireProjectBar } from '../projectBar.js';
@@ -66,7 +67,7 @@ import { closeButNotCoded, codedButUnlike, closenessWithin, closestOtherCode, pi
 import { SharedWords } from '../../core/sharedWords.js';
 import { aboutOf, wireMemoBlocks } from '../memoBlock.js';
 import { readSheets } from '../../file/workbook.js';
-import { readCodebook, findExampleAnswer, codebookFileSheets, codeMemos } from '../../core/codebookFile.js';
+import { readCodebook, readSearchTerms, findExampleAnswer, codebookFileSheets, codeMemos } from '../../core/codebookFile.js';
 import { readQdc } from '../../core/refiQda.js';
 import { writeSheets } from '../../file/workbook.js';
 import { answerFingerprints } from '../../core/fingerprint.js';
@@ -864,12 +865,16 @@ export class CodingWorkspace {
         return;
       }
       const sheets = readSheets(buffer);
-      const book = readCodebook(sheets);
-      const report = this.project.bringInCodebook({ ...book, fileName }, (row) => this.exampleOf(row));
-      this.bookReport = { ...report, fileName };
+      // Round 16: search terms come with the codebook (summative content
+      // analysis), also in a file that holds no codes yet.
+      const terms = readSearchTerms(sheets);
+      let book;
+      try { book = readCodebook(sheets); } catch (error) { if (!terms.length) throw error; book = null; }
+      const report = book ? this.project.bringInCodebook({ ...book, fileName }, (row) => this.exampleOf(row)) : { codes: 0, added: 0, kept: [] };
+      this.bookReport = { ...report, fileName, terms: this.project.bringInSearchTerms(terms, fileName) };
       const shared = readDeidSheet(sheets);
       if (shared) this.bookReport.deid = await this.bringInDeid(shared, fileName);
-      if (book.about) {
+      if (book?.about) {
         const { file } = await this.fingerprints();
         this.bookReport.otherFile = Boolean(book.about.fingerprint) && book.about.fingerprint !== file;
         const [id, kind] = book.about.method.split('/');
@@ -1286,7 +1291,11 @@ export class CodingWorkspace {
     const personOf = new Map(this.answers.map((a) => [a.id, a.personId]));
     const person = Object.fromEntries(ids.map((id) => [id, [...this.project.codes.codesOf(id)]]));
     const computer = Object.fromEntries(ids.map((id) => [id, run.codes[id]]));
-    const result = spotCheck({ computer, person, values: variable.codes, ordinal: isOrdinal(variable), groupOf: (id) => groupOf.get(personOf.get(id)) ?? null });
+    // Round 16: per question too, named like the groups (by the question's name).
+    const { labelOf, names } = machineQuestions(this, variable);
+    const questionOf = new Map(this.answers.map((a) => [a.id, a.question]));
+    const strata = (id) => [groupOf.get(personOf.get(id)) ?? null, names[labelOf(questionOf.get(id))] ?? null];
+    const result = spotCheck({ computer, person, values: variable.codes, ordinal: isOrdinal(variable), groupOf: strata });
     this.project.finishSpotCheck(run.id, result);
     this.say?.(`Spot check of “${run.variable}” finished: alpha ${result.alpha === null ? 'cannot be judged' : result.alpha.toFixed(2)} between you and the computer.`);
   }
@@ -1519,6 +1528,17 @@ export class CodingWorkspace {
   }
 
   // Design round 57 (D8): a category's codes become values on a scale, one per answer.
+  // Round 16, side by side: one record per difference in grouping, with
+  // the reason typed beside it. The buttons stay; the chosen one is marked.
+  recordGrouping(key, choice) {
+    const row = sideBySide(this.project).find((r) => groupingKey(r) === key);
+    if (!row) return;
+    recordGrouping(this.project, row, { choice, reason: this.groupingReasons?.[key] ?? '' });
+    this.focusNext(`grouping-${key}-${choice}`);
+    this.changed();
+    this.say('Recorded. It is in the audit trail.');
+  }
+
   setExclusive(categoryId, on) {
     const category = this.project.categories.byId(categoryId);
     if (!category || Boolean(category.exclusive) === on) return;

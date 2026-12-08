@@ -59,6 +59,14 @@ export function outlierAnswers(ws) {
   return [...seen].map(([i, best]) => ({ i, best }));
 }
 
+// The step a list belongs to: its own tool's step, and Suggestions with
+// Negative cases where no step is its own.
+function ownStep(ws, kindTool, current) {
+  const has = (t) => (ws.routeNav.steps ?? []).some((st) => st.tool === t);
+  const home = kindTool === 'growTheme' && !has('growTheme') ? 'negativeCases' : kindTool;
+  return home !== current && has(home);
+}
+
 // The tabs this method shows, and the one open now.
 function tabsOf(ws) {
   const tool = ws.routeNav.step?.tool;
@@ -71,7 +79,11 @@ function tabsOf(ws) {
     codesOn || open === FLAG_KINDS.SUGGESTIONS ? FLAG_KINDS.SUGGESTIONS : null,
     codesOn || open === FLAG_KINDS.NEGATIVE ? FLAG_KINDS.NEGATIVE : null,
     on('outliers') || open === FLAG_KINDS.OUTLIERS ? FLAG_KINDS.OUTLIERS : null,
-  ].filter(Boolean);
+  ].filter(Boolean)
+    // Round 16 walk, cause 4: a list with its own step in the route shows
+    // in that step only, so two steps do not hold the same list (abductive
+    // analysis has both Outliers and Negative cases).
+    .filter((kind) => kind === open || !ownStep(ws, TOOL_OF_KIND[kind], tool));
   return { shown, open };
 }
 

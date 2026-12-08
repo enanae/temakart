@@ -17,7 +17,7 @@ import { analysisOf, setText, addParagraph, placedQuotes, wordCount } from '../c
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
 import { sameName } from '../core/names.js';
 import { subjectsOf } from '../core/memos.js';
-import { markRailThings } from './frameRail.js';
+import { markRailThings, WIDE } from './frameRail.js';
 import { findingSubjects } from '../core/findings.js';
 
 // Design round 55, part 2: besides its categories, a kind writes about its
@@ -51,7 +51,7 @@ const condensateWord = (ws) => writingWords(ws.project.method)?.condensate ?? 'C
 
 function condensateHtml(ws, category, label) {
   return `<label class="diff condensate"><b>${esc(label)}</b>
-      <textarea class="field analysisText" data-condensate="${category.id}" data-focus="condensate-${category.id}" rows="${rows(category.condensate ?? '')}">${esc(category.condensate ?? '')}</textarea></label>`;
+      <textarea class="field analysisText" data-condensate="${category.id}" data-focus="condensate-${category.id}" rows="${rows(category.condensate ?? '', oneAtATime(ws) ? OPEN_ROWS : 2)}">${esc(category.condensate ?? '')}</textarea></label>`;
 }
 
 // The condensation step: each code group (and each group under it) with
@@ -60,24 +60,63 @@ export function condenseHtml(ws) {
   const book = ws.project.categories;
   const g = groupWords(ws.project.method);
   const label = condensateWord(ws);
-  focusOf(ws);
-  return book.ordered().map((category) => `<section class="reportCat${book.depthOf(category) ? ' reportSub' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${book.depthOf(category)}" data-writing="${category.id}">
+  const focus = writingFocusId(ws);
+  const one = oneAtATime(ws);
+  const listOf = (list) => (list.length && !matchMedia(WIDE).matches ? `<ol class="writeRows">${list.map((c) => writeRowHtml(ws, c, hlName(c), book.depthOf(c))).join('')}</ol>` : '');
+  const ordered = book.ordered();
+  const at = ordered.findIndex((c) => c.id === focus);
+  if (one && at >= 0) return `${showAllHtml(ws)}${listOf(ordered.slice(0, at))}${condenseOne(ws, ordered[at], label, g)}${listOf(ordered.slice(at + 1))}`;
+  return `${showAllHtml(ws)}${ordered.map((category) => condenseOne(ws, category, label, g)).join('')}`;
+}
+
+function condenseOne(ws, category, label, g) {
+  const book = ws.project.categories;
+  return `<section class="reportCat${book.depthOf(category) ? ' reportSub' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${book.depthOf(category)}" data-writing="${category.id}">
       <h4 id="cat-${category.id}">${hlName(category)}</h4>
       <p class="small">${category.codes.length ? `Codes: ${category.codes.map(esc).join(', ')}` : 'No codes yet'}</p>
       ${condensateHtml(ws, category, `${label} of this ${g.one}`)}
       ${matchMedia(NARROW).matches && ws.reportFocus === category.id ? `<div class="reportSide inline">${writingSideHtml(ws, null)}</div>` : ''}
-    </section>`).join('');
+    </section>`;
 }
 
+// Journey walk round 16, cause 3: the writing steps opened on every theme
+// at once, a stack of empty boxes that read as a form. Now one theme is
+// written at a time (the one chosen in the step list, or the first not
+// written); the others are one line each, a contents list in the report's
+// order (Shneiderman: overview first, details on demand). Show all opens
+// the whole stack, to read it through.
+export const oneAtATime = (ws) => !ws.reportAll;
+export const writingFocusId = (ws) => focusOf(ws)?.id ?? null;
+
+// One line for a theme not being written now: its name, how much is
+// written, and the first words; pressing it writes it.
+// Where the step list beside the page lists the themes (laptop), it is
+// the one list; the page shows no second copy.
+export function writeRowHtml(ws, holder, nameHtml, depth = 0) {
+  if (matchMedia(WIDE).matches) return '';
+  const words = condensing(ws) ? String(holder.condensate ?? '').split(/\s+/).filter(Boolean).length : wordCount(holder);
+  const first = condensing(ws) ? String(holder.condensate ?? '') : analysisOf(holder).find((b) => b.quote === undefined && b.text.trim())?.text ?? '';
+  const start = first.trim().split(/\s+/).slice(0, 12).join(' ');
+  return `<li class="writeRow" style="--depth:${depth}"><button class="btn small" data-write-open="${esc(holder.id)}" data-focus="write-${esc(holder.id)}">${nameHtml}</button>
+    <span class="small">${words ? `${plural(words, 'word')}${start ? ` · ${esc(start)}${first.trim().split(/\s+/).length > 12 ? '…' : ''}` : ''}` : 'Not started'}</span></li>`;
+}
+
+export const showAllHtml = (ws) => `<div class="nav writeAll"><button class="btn small show" id="writeAll" data-focus="writeAll" aria-pressed="${Boolean(ws.reportAll)}">${ws.reportAll ? 'One at a time' : 'Show all'}</button></div>`;
+
 // The theme whose evidence the side panel shows: the one last written in,
-// or the first.
+// or the first not written yet, or the first.
 function focusOf(ws) {
   const ordered = condensing(ws) ? ws.project.categories.ordered() : [...findingHolders(ws).map((f) => f.holder), ...ws.project.categories.ordered()];
-  if (!ws.reportFocus || !holderOf(ws, ws.reportFocus)) ws.reportFocus = ordered[0]?.id ?? null;
+  const notWritten = ordered.find((h) => !(condensing(ws) ? String(h.condensate ?? '').trim() : wordCount(h)));
+  if (!ws.reportFocus || !holderOf(ws, ws.reportFocus)) ws.reportFocus = (notWritten ?? ordered[0])?.id ?? null;
   return ws.reportFocus ? holderOf(ws, ws.reportFocus) : null;
 }
 
-const rows = (value) => Math.max(2, Math.min(18, Math.ceil(value.length / 70) + (value.match(/\n/g)?.length ?? 0)));
+// Check walk of round 16 cause 3: the one theme open for writing got the
+// two-line box sized for a stack of them; writing is that screen's job, so
+// its box opens eight lines tall.
+const OPEN_ROWS = 8;
+const rows = (value, least = 2) => Math.max(least, Math.min(18, Math.ceil(value.length / 70) + (value.match(/\n/g)?.length ?? 0)));
 
 // The analysis under one theme. quotes: the quotes chosen for it (by its
 // codes); quoteHtml(quote, where, placedIn) draws one quote.
@@ -87,6 +126,8 @@ export function writingHtml(ws, category, quotes, quoteHtml, prompt = null) {
   const blocks = analysisOf(category);
   const placed = new Set(placedQuotes(category));
   let paragraph = 0;
+  const lastText = blocks.findLastIndex((b) => b.quote === undefined);
+  const least = (k) => (oneAtATime(ws) && ws.reportFocus === category.id && k === lastText ? OPEN_ROWS : 2);
   const body = blocks.map((block, k) => {
     if (block.quote !== undefined) {
       const quote = ws.project.quotes.byId(block.quote);
@@ -94,11 +135,15 @@ export function writingHtml(ws, category, quotes, quoteHtml, prompt = null) {
     }
     paragraph += 1;
     const label = `${words.analysis} of “${category.name}”${blocks.length > 1 ? `, paragraph ${paragraph}` : ''}`;
-    return `<textarea class="field analysisText" data-para="${category.id}" data-k="${k}" data-focus="para-${category.id}-${k}" rows="${rows(block.text)}" aria-label="${esc(label)}"${k === 0 && blocks.length === 1 ? ` placeholder="${esc(prompt ?? `${words.analysis} of this ${g.one}`)}"` : ''}>${esc(block.text)}</textarea>`;
+    return `<textarea class="field analysisText" data-para="${category.id}" data-k="${k}" data-focus="para-${category.id}-${k}" rows="${rows(block.text, least(k))}" aria-label="${esc(label)}"${k === 0 && blocks.length === 1 ? ` placeholder="${esc(prompt ?? `${words.analysis} of this ${g.one}`)}"` : ''}>${esc(block.text)}</textarea>`;
   }).join('');
   const waiting = quotes.filter((q) => !placed.has(q.id));
   const narrow = matchMedia(NARROW).matches && ws.reportFocus === category.id;
-  const condensate = words.condensate ? condensateHtml(ws, category, words.condensate) : '';
+  // Round 16, cause 3: the condensate is written in Condensation; here it
+  // is shown to write from, not asked for again.
+  const condensate = words.condensate && String(category.condensate ?? '').trim()
+    ? `<div class="diff condensate readOnly"><b>${esc(words.condensate)}</b><p>${esc(category.condensate)}</p></div>`
+    : words.condensate && !prompt ? `<p class="small">No ${esc(words.condensate.toLowerCase())} written for it yet in ${esc(ws.routeNav?.nameOf?.(['condensation'], 'Condensation') || 'Condensation')}.</p>` : '';
   return `${condensate}<div class="analysis" role="group" aria-label="${esc(`${words.analysis} of “${category.name}”`)}">${words.condensate ? `<b>${esc(words.analysis)}</b>` : ''}${body}</div>
     ${waiting.length ? `<div class="notInText"><p class="small">${plural(waiting.length, 'quote')} not in the text yet</p>
       <ul class="reportQuotes">${waiting.map((q) => quoteHtml(q, category.id).replace('<div class="nav">', `<div class="nav"><button class="btn small make" data-place="${q.id}" data-cat="${category.id}" data-focus="place-${category.id}-${q.id}">Place in the text</button>`)).join('')}</ul></div>` : ''}
@@ -139,6 +184,12 @@ function findingCodes(ws, holder) {
     return category ? ws.project.categories.allCodes(category) : [];
   }
   if (subject.id === 'storyline' && core?.kind === 'code') return [core.ref];
+  // Check walk: a latent theme's evidence is the answers of the categories
+  // it runs through (Graneheim and Lundman 2004), not none.
+  if (subject.id.startsWith('theme:')) {
+    const theme = ws.project.findings.themes.find((t) => t.id === subject.id);
+    return (theme?.categories ?? []).map((id) => ws.project.categories.byId(id)).filter(Boolean).flatMap((c) => ws.project.categories.allCodes(c));
+  }
   return [];
 }
 function surprising(ws, holder) {
@@ -160,7 +211,16 @@ function memosOf(ws, category) {
 }
 
 function aboutLine(ws, memo) {
-  return subjectsOf(memo).map(({ kind, ref }) => (kind === 'code' ? `the code “${esc(ref)}”` : kind === 'category' ? `“${esc(ws.project.categories.byId(ref)?.name ?? '')}”` : '')).filter(Boolean).join(' and ');
+  return subjectsOf(memo).map(({ kind, ref }) => (kind === 'code' ? `the code “${esc(ref)}”` : kind === 'category' ? `“${esc(ws.project.categories.byId(ref)?.name ?? '')}”` : '')).filter(Boolean).join(' and ') || 'the project';
+}
+
+// Why the coded answers list is empty, said truly for each kind of item.
+function emptyAnswers(ws, holder) {
+  const subject = subjectOf(ws, holder.id);
+  if (subject?.id.startsWith('theme:') && !findingCodes(ws, holder).length) return 'Tick the categories this theme runs through in “Categories (manifest) and themes (latent)”, view Themes (latent); their coded answers then show here.';
+  if (subject?.id === 'storyline' && !ws.project.relations.core) return 'No core category chosen yet, so no coded answers show here; the memos do.';
+  if (subject && !subject.id.startsWith('theme:') && subject.id !== 'storyline') return 'This part is written from the memos; it has no coded answers of its own.';
+  return 'No coded answers left to quote: each is a quote already, or none has its codes yet.';
 }
 
 // The side panel: the evidence for the theme being written.
@@ -169,9 +229,11 @@ export function writingSideHtml(ws, known) {
   if (!category) return '';
   const byId = known?.byId ?? ws.reportKnown?.byId;
   if (!byId) return '';
-  const view = ws.reportSideView === 'memos' ? 'memos' : 'answers';
   const passages = passagesOf(ws, category, byId);
   const memos = memosOf(ws, category);
+  // A finding with no coded answers behind it, such as a storyline written
+  // from sorted memos (Glaser 1978), opens on its memos.
+  const view = ws.reportSideView === 'memos' || (!ws.reportSideView && !passages.length && memos.length) ? 'memos' : 'answers';
   const text = analysisOf(category).map((b) => b.text ?? '').join('\n');
   const { deid } = ws.project;
   const all = ws.reportSideAll === category.id;
@@ -186,7 +248,7 @@ export function writingSideHtml(ws, known) {
         <div class="nav">${condensing(ws) ? '' : p.inText ? '<span class="small doneMark" role="status">In the text</span>' : `<button class="btn small make" data-use-quote="${esc(p.key)}" data-focus="use-${esc(p.key)}">Use as quote</button>`}
         <button class="btn small go" data-open-answer="${esc(p.answerId)}">Open the answer</button></div></li>`;
     }).join('')}</ul>${passages.length > SHOWN ? `<button class="btn small" data-side-all data-focus="sideAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${passages.length}`}</button>` : ''}`
-      : `<p class="small">No coded answers left to quote: each is a quote already, or none has its codes yet.</p>`;
+      : `<p class="small">${emptyAnswers(ws, category)}</p>`;
   } else {
     list = memos.length ? `<ul class="memoList sideList">${memos.map((m) => {
       const inText = text.includes(m.text.trim());
@@ -234,6 +296,8 @@ export function wireWriting(body, ws, known, openAnswer) {
     if (matchMedia(NARROW).matches) ws.render(); else redrawSide();
   };
   for (const section of $$('[data-writing]', body)) section.addEventListener('focusin', () => focusTheme(section.dataset.writing));
+  for (const button of $$('[data-write-open]', body)) button.onclick = () => pickWritingThing(ws, button.dataset.writeOpen, ws.container);
+  $('#writeAll', body)?.addEventListener('click', () => { ws.reportAll = !ws.reportAll; ws.focusNext('writeAll'); ws.render(); });
   for (const area of $$('[data-para]', body)) {
     grow(area);
     area.oninput = () => {
@@ -333,11 +397,11 @@ export function writingThings(ws) {
   if (!writesHere(ws)) return [];
   const findings = condensing(ws) ? [] : findingHolders(ws).map(({ holder }) => {
     const words = wordCount(holder);
-    return { id: holder.id, nameHtml: esc(holder.name), count: words ? plural(words, 'word') : 'Not written', share: null, colour: null, left: words ? 0 : 1, current: ws.reportFocus === holder.id };
+    return { id: holder.id, nameHtml: esc(holder.name), count: words ? plural(words, 'word') : 'Not started', share: null, colour: null, left: words ? 0 : 1, current: ws.reportFocus === holder.id };
   });
   return [...findings, ...ws.project.categories.ordered().map((c) => {
     const words = condensing(ws) ? String(c.condensate ?? '').split(/\s+/).filter(Boolean).length : wordCount(c);
-    return { id: c.id, nameHtml: hlName(c), count: words ? plural(words, 'word') : 'Not written', share: null, colour: c.colour, left: words ? 0 : 1, current: ws.reportFocus === c.id };
+    return { id: c.id, nameHtml: hlName(c), count: words ? plural(words, 'word') : 'Not started', share: null, colour: c.colour, left: words ? 0 : 1, current: ws.reportFocus === c.id };
   })];
 }
 
@@ -345,7 +409,7 @@ export function pickWritingThing(ws, id, container) {
   ws.reportFocus = id;
   ws.reportPlaced = new Set();
   const blocks = analysisOf(holderOf(ws, id));
-  ws.focusNext(`para-${id}-${blocks.length - 1}`);
+  ws.focusNext(condensing(ws) ? `condensate-${id}` : `para-${id}-${blocks.length - 1}`);
   ws.render();
-  container?.querySelector(`[data-writing="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'start' });
+  container?.querySelector(`[data-writing="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest' });
 }

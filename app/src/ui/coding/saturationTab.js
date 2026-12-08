@@ -145,7 +145,7 @@ function judgeCells(ws, row, answers) {
   const judged = ws.project.saturated[row.id];
   const judge = judged
     ? `<b>Saturated</b> <span class="small">(${day(judged.at)})</span> <button class="btn small" data-unjudge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Not yet</button>`
-    : `<button class="btn small" data-sample="${esc(row.id)}" data-focus="sample-${esc(row.id)}" aria-expanded="${ws.samplingCategory === row.id}" aria-controls="sampleForm">Theoretical sampling</button> ${notYetLine(ws, row, answers) || `<button class="btn small decide" data-judge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Mark saturated</button>`}`;
+    : `<button class="btn small" data-sample="${esc(row.id)}" data-focus="sample-${esc(row.id)}" aria-expanded="${ws.samplingCategory === row.id}" aria-controls="sampleForm">Theoretical sampling</button> <button class="btn small decide" data-judge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Mark saturated</button> ${notYetLine(ws, row, answers)}`;
   return `<td>${memoCell}</td><td>${judge}</td>`;
 }
 
@@ -159,7 +159,18 @@ function rowHtml(ws, row, answers, on, judging, properties) {
     <td>${row.codes}</td><td>${place(row.lastNew, answers)}</td>${properties ? `<td>${row.id && !row.properties ? 'none yet' : place(row.lastProperty, answers)}</td>` : ''}<td>${place(row.lastCard, answers)}</td><td>${row.changes.length ? answers - last : '–'}</td>${judging ? judgeCells(ws, row, answers) : ''}</tr>`;
 }
 
-// The memo that says why, under the table.
+// Click-through of round 16 fixes (8 Dec): the form a row's button opens
+// sits in a row straight under it, so it appears where the person pressed
+// (it opened under the whole table, out of view, from the first rows).
+function formRow(ws, row, properties) {
+  if (!row.id) return '';
+  const form = row.id === ws.saturationJudge ? judgeForm(ws) : row.id === ws.samplingCategory ? sampleForm(ws) : '';
+  if (!form) return '';
+  const columns = 7 + (properties ? 1 : 0);
+  return `<tr class="satFormRow"><td colspan="${columns}">${form}</td></tr>`;
+}
+
+// The memo that says why, under the row being judged.
 function judgeForm(ws) {
   const category = ws.project.categories.byId(ws.saturationJudge);
   if (!category) return '';
@@ -245,7 +256,7 @@ function rowsSection(ws, answers) {
   const judged = rows.filter((r) => r.id && ws.project.saturated[r.id]).length;
   const heading = gt
     ? `<h2 id="satRowsTitle">Theoretical sampling and saturation: your ${esc(called)}</h2>
-      <p data-help="Theoretical saturation">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows when each last changed and how many memos you wrote on it, and marking one saturated asks you to write why. Mark saturated is offered once ${STEADY} answers have been coded since the category last changed${properties ? ', and once it has a property' : ''}. For a category not yet saturated, Theoretical sampling chooses which answers to read next for it.</p>
+      <p data-help="Theoretical saturation">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows when each last changed and how many memos you wrote on it, and marking one saturated asks you to write why. Beside Mark saturated, the table says when a category changed less than ${STEADY} answers ago${properties ? ' or has no property yet' : ''}, as evidence against judging it saturated now. For a category not yet saturated, Theoretical sampling chooses which answers to read next for it.</p>
       <p class="small">${judged} of ${plural(rows.filter((r) => r.id).length, groupWords(ws.project.method).one, groupWords(ws.project.method).many)} judged saturated.</p>`
     : `<h3 id="satRowsTitle">${esc(title)}: when each last changed</h3>
       <p class="small">For theoretical saturation: whether your ${esc(called)} still gain codes or change meaning.</p>`;
@@ -255,8 +266,7 @@ function rowsSection(ws, answers) {
     <div class="satTable"><table>
       <caption class="srOnly">${esc(title)}, with the answer at which each last changed, counted in the order the answers were first coded</caption>
       <tr><th scope="col">${esc(title)}</th><th scope="col">Codes</th><th scope="col">Last new code, at answer</th>${properties ? '<th scope="col">Last new property, at answer</th>' : ''}<th scope="col">Last codebook change, at answer</th><th scope="col">Answers coded since</th>${gt ? '<th scope="col">Memos</th><th scope="col">Your judgement</th>' : ''}</tr>
-      ${rows.map((row) => rowHtml(ws, row, answers, row === open, gt, properties)).join('')}</table></div>
-    ${gt ? judgeForm(ws) + sampleForm(ws) : ''}
+      ${rows.map((row) => rowHtml(ws, row, answers, row === open, gt, properties) + (gt ? formRow(ws, row, properties) : '')).join('')}</table></div>
     ${changesList(ws, open, answers)}</section>`;
 }
 

@@ -92,7 +92,15 @@ export function rulesOf(method) {
 // Two rules an experienced researcher may change in the Method panel
 // (design round 57, D): whether a code may sit in more than one place, and
 // a deeper tree. Each change is in the audit trail and the methods draft.
-export const CHANGEABLE = Object.freeze({ parents: ['one', 'many'], levels: [3, 5] });
+export const CHANGEABLE = Object.freeze({ parents: ['one', 'many'], levels: [2, 3, 5] });
+
+// Design round 62: a kind whose codes are values of mutually exclusive
+// variables or categories (one value per answer) never lets a code sit in
+// two places: the choice is not offered, and an old change is ignored.
+export const parentsFixed = (rules) => Boolean(rules.exclusive) && rules.judges !== JUDGES.STUDENT;
+// A kind without a tree (phenomenography's categories of description) has
+// no depth to choose.
+export const levelsFixed = (rules) => rules.levels < 2;
 
 export function changesOf(changes = {}) {
   const out = {};
@@ -102,5 +110,9 @@ export function changesOf(changes = {}) {
 
 // The kind's rules with the researcher's changes.
 export function rulesFor(project) {
-  return { ...rulesOf(project?.method), ...changesOf(project?.ruleChanges) };
+  const own = rulesOf(project?.method);
+  const changes = changesOf(project?.ruleChanges);
+  if (parentsFixed(own)) delete changes.parents;
+  if (levelsFixed(own)) delete changes.levels;
+  return { ...own, ...changes };
 }

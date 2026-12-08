@@ -13,6 +13,8 @@ import { markedHtml } from './parts.js';
 import { matrixHtml } from '../reportMain.js';
 import { answersOf, groupNamesOf } from '../reportStep.js';
 import { matrixSheetsOf, studentsWithCode, chartedOf, isCharted, ownWordsOf } from '../../core/frameworkMatrix.js';
+import { analysisOf, setText, placedQuotes } from '../../core/analysis.js';
+import { findingSubjects } from '../../core/findings.js';
 
 const HELP = 'Summarise in your own words, keeping the student’s words where you can (Gale et al. 2013).';
 
@@ -93,9 +95,33 @@ function emptyHtml(ws) {
 // reads the whole matrix, across rows (one student) and down columns (one
 // code), with the students' groups beside them. Charting is done by then,
 // so the groups show here, as in the report.
+// Round 16 walk, cause 4: Interpreting is where the interpretation is
+// written (Gale and colleagues 2013, stage 7), under the matrix it reads.
+// It is the same text the report leads with; quotes are placed in it there.
+function interpretationOf(ws) {
+  const subject = findingSubjects(ws.project).find((s) => s.id === 'interpretation');
+  return subject ? { subject, holder: ws.project.findings.holder(subject.id, subject.name) } : null;
+}
+
+function interpretationHtml(ws) {
+  const it = interpretationOf(ws);
+  if (!it) return '';
+  const blocks = analysisOf(it.holder);
+  const quotes = placedQuotes(it.holder).length;
+  const paragraphs = blocks.map((b, k) => [b, k]).filter(([b]) => b.quote === undefined);
+  return `<section class="interpretWrite" aria-labelledby="interpretHead"><h3 id="interpretHead">${esc(it.subject.name)}</h3>
+    ${paragraphs.map(([b, k], n) => `<textarea class="field analysisText" data-interpret="${k}" data-focus="interpret-${k}" rows="${Math.max(3, Math.min(14, Math.ceil(b.text.length / 80) + 1))}" aria-label="${esc(`${it.subject.name}${paragraphs.length > 1 ? `, paragraph ${n + 1}` : ''}`)}"${n === 0 ? ` placeholder="${esc(it.subject.prompt)}"` : ''}>${esc(b.text)}</textarea>`).join('')}
+    ${quotes ? `<p class="small">${plural(quotes, 'quote')} placed in it; they show in the report.</p>` : ''}</section>`;
+}
+
 function renderWhole(body, ws) {
   const { answers, numbers } = answersOf(ws);
-  body.innerHTML = `<div class="matrixStep matrixWhole">${matrixHtml(ws, { answers, numbers, groupNames: groupNamesOf(ws) })}</div>`;
+  body.innerHTML = `<div class="matrixStep matrixWhole">${interpretationOf(ws) && ws.routeNav?.step?.tool === 'interpretMatrix' ? interpretationHtml(ws) : ''}${matrixHtml(ws, { answers, numbers, groupNames: groupNamesOf(ws) })}</div>`;
+  const it = interpretationOf(ws);
+  for (const area of $$('[data-interpret]', body)) {
+    area.oninput = () => { setText(it.holder, Number(area.dataset.interpret), area.value); ws.save(); };
+    area.onchange = () => { ws.project.noteAnalysis(it.holder); ws.save(); };
+  }
   for (const button of $$('[data-sheet]', body)) {
     button.onclick = () => { ws.reportSheet = Number(button.dataset.sheet); ws.focusNext(button.dataset.focus); ws.render(); };
   }
