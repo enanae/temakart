@@ -13,6 +13,7 @@ import { reviewThings, pickReviewThing } from './coding/reviewTab.js';
 import { flagThings, pickFlagThing } from './coding/flaggedTab.js';
 import { clusterThings, pickCluster } from './computerTools/groupsPart.js';
 import { writingThings, pickWritingThing } from './reportWriting.js';
+import { changeThings, pickChange } from './coding/changeBar.js';
 
 const SHOWN = 10; // design round 24: a look-up list shows its first ten
 
@@ -21,6 +22,7 @@ const KINDS = {
   challenge: { label: 'Patterns and codes to check', things: flagThings, pick: pickFlagThing },
   patterns: { label: 'Clusters', things: clusterThings, pick: pickCluster },
   report: { label: 'Analyses', things: writingThings, pick: pickWritingThing },
+  code: { label: 'To look at again', things: changeThings, pick: pickChange }, // design round 58
 };
 
 export function stepThingsOf(ws) {

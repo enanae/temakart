@@ -1,0 +1,110 @@
+// Design round 58: going back after a change. A change to a code reopens
+// earlier answers, by the kind's rule, and a person decides on each one.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Project } from '../src/core/project.js';
+import { CHANGE, DECISION } from '../src/core/changes.js';
+import { KIND_RULES } from '../src/core/kindRules.js';
+import { presetFor } from '../src/core/methods.js';
+
+const FEREDAY = { id: 'hyb', kind: 'fereday' };
+const REFLEXIVE = { id: 'ta', kind: 'reflexive' };
+
+function fereday() {
+  const project = new Project({ method: FEREDAY });
+  project.defineCode('Belonging'); // a code from theory, in the codebook
+  for (const id of ['a1', 'a2', 'a3']) project.readAnswers.add(id);
+  project.codeAnswer('a1', 'Belonging');
+  return project;
+}
+
+test('a code made after answers were read reopens them, in a kind that codes against a codebook', () => {
+  const project = fereday();
+  project.readAnswers.add('a4');
+  project.codeAnswer('a4', 'Peer feedback');
+  const [change] = project.openChanges();
+  assert.equal(change.what, CHANGE.NEW);
+  assert.equal(change.label, 'Peer feedback');
+  assert.deepEqual(change.ids, ['a1', 'a2', 'a3']);
+  assert.equal(change.required, true);
+});
+
+test('coding a reopened answer, or Not this, decides it; the computer decides nothing', () => {
+  const project = fereday();
+  project.readAnswers.add('a4');
+  project.codeAnswer('a4', 'Peer feedback');
+  project.codeAnswer('a2', 'Peer feedback');
+  let [change] = project.openChanges();
+  assert.deepEqual(change.ids, ['a1', 'a3']);
+  project.decideChange(change, 'a1', DECISION.NOT, 'student 1');
+  [change] = project.openChanges();
+  assert.deepEqual(change.ids, ['a3']);
+  project.codeAnswer('a3', 'Peer feedback', Date.now(), { suggested: true }); // a suggestion is not a decision
+  assert.deepEqual(project.openChanges()[0].ids, ['a3']);
+});
+
+test('no list when the codebook does not exist yet, or the kind leaves new codes to the analyst', () => {
+  const early = new Project({ method: FEREDAY });
+  early.readAnswers.add('a1');
+  early.codeAnswer('a2', 'First code');
+  assert.deepEqual(early.openChanges(), []);
+  const reflexive = new Project({ method: REFLEXIVE });
+  reflexive.readAnswers.add('a1');
+  reflexive.codeAnswer('a2', 'Late code');
+  assert.deepEqual(reflexive.openChanges(), []);
+});
+
+test('a changed definition reopens the answers coded before it; Still fits and Not this decide', () => {
+  const project = new Project({ method: REFLEXIVE });
+  project.codeAnswer('a1', 'Trust', 1000);
+  project.codeAnswer('a2', 'Trust', 1000);
+  project.codeCards.set('Trust', 'definition', 'First');
+  project.codeCards.commit('Trust', 2000);
+  assert.deepEqual(project.openChanges(), [], 'writing the first definition is not a change');
+  project.codeCards.set('Trust', 'definition', 'Narrower');
+  project.codeCards.commit('Trust', 3000);
+  let [change] = project.openChanges();
+  assert.equal(change.what, CHANGE.DEFINITION);
+  assert.equal(change.required, false, 'reflexive TA: offered, not counted');
+  assert.deepEqual(change.ids.sort(), ['a1', 'a2']);
+  project.decideChange(change, 'a1', DECISION.FITS, 'student 1');
+  project.decideChange(change, 'a2', DECISION.NOT, 'student 2');
+  assert.deepEqual(project.openChanges(), []);
+  assert.equal(project.codes.hasCode('a2', 'Trust'), false);
+});
+
+test('leaving the rest of a list is kept, with its reason, and survives saving', () => {
+  const project = fereday();
+  project.readAnswers.add('a4');
+  project.codeAnswer('a4', 'Peer feedback');
+  project.leaveChange(project.openChanges()[0], 'Only answers to Q3 can hold it');
+  const again = new Project(JSON.parse(JSON.stringify(project.toJSON())));
+  assert.deepEqual(again.openChanges(), []);
+  assert.match(again.history.entries?.at?.(-1)?.text ?? JSON.stringify(project.toJSON().history), /Only answers to Q3/);
+});
+
+test('renaming a code keeps its list; merging it away ends the list', () => {
+  const project = fereday();
+  project.readAnswers.add('a4');
+  project.codeAnswer('a4', 'Peer feedback');
+  project.renameCode('Peer feedback', 'Feedback from peers');
+  assert.equal(project.openChanges()[0].label, 'Feedback from peers');
+  project.mergeCodes('Feedback from peers', 'Belonging');
+  assert.deepEqual(project.openChanges().filter((c) => c.what === CHANGE.NEW), []);
+});
+
+test('every kind says whether going back is required or offered', () => {
+  for (const [id, rule] of Object.entries(KIND_RULES)) assert.ok(['required', 'offered'].includes(rule.goingBack), id);
+  for (const id of ['ta/reflexive', 'gt/constructivist', 'qca/eloKyngas', 'qca/graneheim']) assert.equal(KIND_RULES[id].goingBack, 'offered', id);
+  for (const id of ['dca/mayringDeductive', 'quant/krippendorff', 'hyb/fereday', 'fw/gale', 'ta/reliability']) assert.equal(KIND_RULES[id].goingBack, 'required', id);
+});
+
+test('theoretical sampling is inside the round in grounded theory, and Nelson and summative loop', () => {
+  for (const kind of ['constructivist', 'classic', 'straussian']) {
+    const { loop, steps } = presetFor('gt', kind);
+    const sampling = steps.findIndex(([, tool]) => tool === 'newCodesCurve');
+    assert.ok(loop.to >= sampling, `${kind}: sampling at ${sampling}, loop to ${loop.to}`);
+  }
+  assert.equal(presetFor('gt', 'computational').loop.type, 'defined');
+  assert.equal(presetFor('sum', 'hsiehShannon').loop.type, 'free');
+});

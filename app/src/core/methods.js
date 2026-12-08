@@ -375,7 +375,7 @@ const LOOPS = {
   'ta/reflexive': free('Braun and Clarke (2006, 2021): the phases are recursive, not linear; moving back and forth is expected.'),
   'ta/codebook': defined(2, 3, 'Apply the template, revise it, and apply it again until it covers the data.', 'The template fits the data', EVIDENCE.COVERAGE, 'King (2012)'),
   'ta/reliability': defined(1, 3, 'Code a sample, check agreement and revise the codebook until the coders agree.', 'The coders agree', EVIDENCE.AGREEMENT, 'Boyatzis (1998); Guest and colleagues (2012)'),
-  'gt/constructivist': defined(0, 2, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Charmaz (2014)', SATURATION),
+  'gt/constructivist': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Charmaz (2014)', SATURATION),
   'gt/straussian': defined(0, 4, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Strauss and Corbin (1990)', SATURATION),
   'gt/classic': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Glaser and Strauss (1967)', SATURATION),
   'gt/tjora': defined(0, 2, 'Test each stage against the one below: codes against the answers, code groups against the codes, concepts against the code groups.', 'Every code is in a code group and each group has a concept', EVIDENCE.CHANGES, 'Tjora (2021)'),
@@ -389,6 +389,12 @@ const LOOPS = {
   'quant/krippendorff': defined(0, 1, 'Pilot-code and test reliability, revising the codebook, until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
   'hyb/fereday': defined(0, 2, 'Test the code manual on a sample before applying it to all answers.', 'The code manual works', EVIDENCE.COVERAGE, 'Fereday and Muir-Cochrane (2006)'),
   'fw/gale': defined(1, 3, 'Refine the working framework over rounds of coding before applying it to all answers.', 'The framework is stable', EVIDENCE.CHANGES, 'Gale and colleagues (2013)'),
+  // Design round 58: Nelson (2020) repeats detection and refinement, with
+  // changed settings or more answers, until the patterns are useful (F6).
+  'gt/computational': defined(0, 1, 'Detect patterns, read them closely, and run detection again with changed settings until the patterns are useful.', 'The patterns are useful', EVIDENCE.CHANGES, 'Nelson (2020)'),
+  // Design round 58: search terms are found before and during the analysis
+  // (Hsieh and Shannon 2005), so going back to add one is expected (S11).
+  'sum/hsiehShannon': free('Hsieh and Shannon (2005): search terms are found before and during the analysis; go back and add a term when you find one.'),
   'abd/timmermans': free('Timmermans and Tavory (2012): move freely between surprising observations and theories.'),
 };
 const NO_LOOP = Object.freeze({ type: LOOP.NONE });
