@@ -23,8 +23,14 @@ const HEAD = Object.freeze({ id: 'Answer id', fingerprint: 'Answer fingerprint',
 // What this project keeps about the two coders: the name or initials this
 // coder puts in the coding file, and (from F3) the partner's coding.
 export class CoderWork {
-  constructor({ me = '', partner = null, decisions = {}, alphaOn = false, overlap = DEFAULT_OVERLAP, sample = null, recode = null } = {}) {
+  constructor({ me = '', partner = null, decisions = {}, alphaOn = false, overlap = DEFAULT_OVERLAP, sample = null, recode = null, bar = null, earlier = [] } = {}) {
     this.me = me;
+    // Design round 56: the smallest acceptable alpha, { alpha, at } or null,
+    // set (and logged) before the scores are seen; optional.
+    this.bar = bar && Number.isFinite(bar.alpha) && Number.isFinite(bar.at) ? { alpha: bar.alpha, at: bar.at } : null;
+    // Design round 56: the samples of earlier rounds of the loop, kept aside
+    // so a new round's sample draws other answers: [{ round, ids, at }].
+    this.earlier = Array.isArray(earlier) ? earlier.filter((e) => e && Array.isArray(e.ids)).map((e) => ({ round: e.round, at: e.at, ids: e.ids.filter((x) => typeof x === 'string') })) : [];
     // Design round 43: the reliability sample, { size, ids } or null: the
     // first `size` answers of the coding step's fixed random order.
     this.sample = sample && Array.isArray(sample.ids) ? { size: sample.ids.length, ids: sample.ids.filter((x) => typeof x === 'string'), ...(Array.isArray(sample.skip) && sample.skip.length ? { skip: sample.skip.map(String) } : {}) } : null;
@@ -43,7 +49,7 @@ export class CoderWork {
 
   static fromJSON(json) { return new CoderWork(json ?? {}); }
 
-  toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn, overlap: this.overlap, sample: this.sample, recode: this.recode }; }
+  toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn, overlap: this.overlap, sample: this.sample, recode: this.recode, bar: this.bar, earlier: this.earlier }; }
 }
 
 // The answers this coder looked at: read in the coding step, or coded.
@@ -395,6 +401,54 @@ export function setSample(project, answerIds, size, { skip = [] } = {}) {
   const outside = skip.length ? `, outside the first sample of ${skip.length} students` : '';
   project.history.add(`Reliability sample: the first ${capped} of ${answerIds.length} answers (${share} %) in the coding step’s random order${outside}`);
   return project.coders.sample;
+}
+
+// ---- Design round 56: checks protected from what they check ----
+
+// Krippendorff (2019): decide the smallest acceptable alpha before the
+// test. The default offered is his 0.800.
+export const DEFAULT_BAR = 0.8;
+
+// Sets the smallest acceptable alpha. Logged with whether the scores had
+// been seen, since a bar set after them protects nothing.
+export function setBar(project, value, at = Date.now()) {
+  const alpha = Math.round(Number(value) * 1000) / 1000;
+  if (!Number.isFinite(alpha) || alpha <= 0 || alpha > 1) throw new Error('Type an alpha between 0 and 1, such as 0.80.');
+  if (project.coders.bar?.alpha === alpha) return false;
+  project.coders.bar = { alpha, at };
+  const seen = project.coders.partner && project.coders.partner.at <= at;
+  project.history.add(`Set the smallest acceptable Krippendorff’s alpha at ${alpha.toFixed(2)}, ${seen ? 'after' : 'before'} the agreement scores were seen`);
+  return true;
+}
+
+// Whether the bar was set before the partner's coding was compared.
+export const barFirst = (project) => Boolean(project.coders.bar && (!project.coders.partner || project.coders.bar.at <= project.coders.partner.at));
+
+// The answer ids of earlier rounds' samples, which a new sample leaves out.
+export const usedInEarlierRounds = (project) => new Set(project.coders.earlier.flatMap((e) => e.ids));
+
+// When the next round of the loop starts after the two codings were
+// compared: the sample is kept aside and the comparison closed, so the
+// next round's agreement is tested on answers the codebook was not just
+// revised on. The scores stay in the audit trail. Returns whether it did.
+export function keepSampleAside(project, round, at = Date.now()) {
+  const { sample, partner } = project.coders;
+  if (!sample || !partner || partner.self) return false;
+  project.coders.earlier = [...project.coders.earlier, { round, at, ids: [...sample.ids] }];
+  project.coders.sample = null;
+  project.coders.partner = null;
+  project.coders.decisions = {};
+  project.coders.recode = null;
+  project.history.add(`Kept round ${round}’s reliability sample of ${sample.ids.length} answers aside; the next sample is drawn from other answers`);
+  return true;
+}
+
+// Codings applied from the computer's suggestions after the two codings
+// were compared: the test did not include them (Lombard et al. 2002).
+export function suggestedAfterTest(project) {
+  const after = project.coders.partner?.at;
+  if (!Number.isFinite(after)) return 0;
+  return Object.values(project.suggested.byAnswer).reduce((n, codes) => n + Object.values(codes).filter((v) => v.at > after).length, 0);
 }
 
 // How far the sample is coded: { done, size }. An answer counts once it is

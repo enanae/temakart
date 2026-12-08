@@ -8,7 +8,8 @@ import { methodById, kindOf, GROUPS, approachOf } from './methods.js';
 import { HELP } from './project.js';
 import { corpusLine } from './corpusTools.js';
 import { WAYS } from './readingWays.js';
-import { scoresLine } from './coders.js';
+import { scoresLine, barFirst, suggestedAfterTest } from './coders.js';
+import { placedRight } from './patterns.js';
 import { hypothesisText } from './hypotheses.js';
 
 export const COREQ = Object.freeze({
@@ -163,6 +164,26 @@ export function methodDraft(project, facts) {
   if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings; each difference was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
   else if (partner) say(`Two coders coded ${sampleWords} independently; each disagreement was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
   else if (codes) say('One coder did all the coding.', [24], ['intercoder']);
+  // Design round 56: the draft says the procedure that was tested, from
+  // what was kept: the bar and when it was set, whether the sample held
+  // answers already used, and the codings the test did not include.
+  if (partner && !partner.self) {
+    const bar = project.coders.bar;
+    const earlier = project.coders.earlier ?? [];
+    const parts = [];
+    if (bar) parts.push(`I set the smallest acceptable Krippendorff’s alpha at ${bar.alpha.toFixed(2)} ${barFirst(project) ? 'before' : 'after'} the scores were seen (Krippendorff 2019)`);
+    if (earlier.length && sample) parts.push(`The sample held none of the answers in ${earlier.length === 1 ? 'the earlier round’s sample' : `the ${earlier.length} earlier rounds’ samples`}`);
+    const after = suggestedAfterTest(project);
+    if (after) parts.push(`After the test, ${count(after, 'coding was', 'codings were')} applied from the computer’s suggestions or similar answers; the test did not include coding with them`);
+    if (parts.length) say(`${parts.join('. ')}.`, [24], ['intercoder']);
+  }
+  // Answers read and left without a code (Hsieh and Shannon 2005).
+  if (facts.toolOn('noCodeFits') && project.readAnswers?.size) {
+    const all = project.history.entries.map((e) => e.text);
+    const later = all.filter((t) => /^Applied “.+” to an answer no code fit/.test(t)).length;
+    const left = [...project.readAnswers].filter((id) => !project.codes.codesOf(id).length).length;
+    if (later || left) say(`The answers I read and left without a code were listed apart (Answers no code fits; Hsieh and Shannon 2005)${later ? `: I coded ${count(later, 'of them', 'of them')} afterwards` : ''}${left ? `${later ? ', and' : ':'} ${count(left, 'answer is', 'answers are')} still without a code` : ''}.`, [25], ['noCodeFits']);
+  }
   // Method review (quant Q3, Q4): what was planned before the main coding,
   // and what was not, from the hypotheses kept with the project (design
   // round 53). Never more than the records show.
@@ -263,7 +284,11 @@ export function computerHelpLines(project, facts, tagged = false) {
       const result = (p) => {
         const inside = new Set(p.answerIds);
         const part = (want) => { const d = Object.entries(p.checked).filter(([id]) => inside.has(id) === want); return `${d.filter(([, fits]) => fits).length} of ${d.length}`; };
-        return `“${p.name}” fit ${part(true)} answers in the cluster and ${part(false)} outside`;
+        const d = Object.entries(p.checked);
+        const fit = { inside: { fits: d.filter(([id, f]) => inside.has(id) && f).length, of: d.filter(([id]) => inside.has(id)).length }, outside: { fits: d.filter(([id, f]) => !inside.has(id) && f).length, of: d.filter(([id]) => !inside.has(id)).length } };
+        const bar = p.bar ? `, ${placedRight(fit)} of ${d.length} placed right against a bar of ${p.bar.placed} set before the first answer` : '';
+        const held = p.heldOut === true ? ', the cluster’s half drawn from answers not read in refinement' : p.heldOut === false ? ', the cluster’s half including answers read in refinement (too few unread were left)' : '';
+        return `“${p.name}” fit ${part(true)} answers in the cluster and ${part(false)} outside${bar}${held}`;
       };
       about = ['negativeCases'];
       line(`In Pattern confirmation I checked ${checked.length === 1 ? 'the name' : 'each name'} on a random sample of answers to the same question, half from the cluster and half from outside it, without seeing which was which until I had decided (Nelson 2020): ${checked.map(result).join('; ')}.`);

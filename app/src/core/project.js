@@ -22,7 +22,7 @@ import { RelationBook } from './relations.js';
 import { presetFor, toolById, methodById, kindOf, TOOL_STATE, countsByDefault } from './methods.js';
 import { snapshotOf } from './rounds.js';
 import { Deidentification, REASONS, LIST_VERSION, findWords, keyOf } from './deidentify.js';
-import { CoderWork } from './coders.js';
+import { CoderWork, keepSampleAside } from './coders.js';
 import { QuoteBook } from './quotes.js';
 import { FrameworkMatrix } from './frameworkMatrix.js';
 import { wordKey } from './studiedWords.js';
@@ -56,7 +56,7 @@ function noteCodes(entries, answerIds, codes) {
 // (core/stepMigration.js). 1: up to 6 December 2026. 2: Åkerlind's
 // phenomenography reads and codes before drafting categories. 3: grounded
 // theory no longer has a Codebook step (focused coding, round 1 design).
-export const ROUTES_VERSION = 14;
+export const ROUTES_VERSION = 15;
 
 // Step names kept in visitedSteps and workedSteps; a renamed step keeps
 // its mark (design round 39: the grounded theory saturation step also
@@ -366,6 +366,7 @@ export class Project {
     this.rounds = [...this.rounds, { n, at: Date.now(), note: note.trim(), saved: snapshotOf(this) }];
     this.loopEnded = null;
     this.history.add(`Started round ${n + 1}; the codebook and categories were saved as round ${n}`, { ...METHOD, note });
+    keepSampleAside(this, n);
   }
 
   // The person ends the loop; end is the method's own words for it.
