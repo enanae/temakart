@@ -11,35 +11,46 @@
 //   exclusive true when only one label under a parent may go on one unit
 //   ordered   true when the labels under a parent are in an order
 //   roles     what a judgement may say beyond "under this label"
+//   goingBack design round 58: 'required' when the method requires going
+//             back over earlier work after a change (counted, and the
+//             methods draft says how far it went), 'offered' when how far
+//             to go back is the analyst's judgement (a reading list, no
+//             count)
+//   recodeTrial true when the answers of the first sample are coded again
+//             with the revised categories before the rest (Mayring 2014;
+//             emergent coding, Neuendorf 2017)
+//   newCodes  true when a code made after answers were read reopens
+//             those answers (kinds that code against a codebook: the
+//             new code was not there when they were read)
 
 export const JUDGES = Object.freeze({ PART: 'part', ANSWER: 'answer', STUDENT: 'student', USE: 'use' });
 
-const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]) });
+const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false, recodeTrial: false });
 
 const rule = (r) => Object.freeze({ ...DEFAULT, ...r, roles: Object.freeze([...(r.roles ?? [])]) });
 
 export const KIND_RULES = Object.freeze({
-  'qca/eloKyngas': rule({}),
-  'qca/graneheim': rule({ parents: 'many' }), // a theme draws on categories in several branches
+  'qca/eloKyngas': rule({ goingBack: 'offered' }),
+  'qca/graneheim': rule({ parents: 'many', goingBack: 'offered' }), // a theme draws on categories in several branches
   'qca/malterud': rule({ levels: 2 }),
-  'qca/mayringInductive': rule({ levels: 2 }),
-  'ta/reflexive': rule({ parents: 'many', roles: ['fits'] }),
-  'ta/codebook': rule({ parents: 'many', levels: 5 }), // King and Brooks: as many levels as the data need
-  'ta/reliability': rule({ levels: 2 }),
-  'gt/constructivist': rule({ parents: 'many' }),
+  'qca/mayringInductive': rule({ levels: 2, recodeTrial: true }),
+  'ta/reflexive': rule({ parents: 'many', roles: ['fits'], goingBack: 'offered' }),
+  'ta/codebook': rule({ parents: 'many', levels: 5, newCodes: true }), // King and Brooks: as many levels as the data need
+  'ta/reliability': rule({ levels: 2, newCodes: true }),
+  'gt/constructivist': rule({ parents: 'many', goingBack: 'offered' }),
   'gt/straussian': rule({}),
   'gt/classic': rule({}),
   'gt/computational': rule({ judges: JUDGES.ANSWER, parents: 'many' }),
   'gt/tjora': rule({ levels: 2 }),
   'phen/marton': rule({ judges: JUDGES.PART, levels: 1, ordered: true, roles: ['fits', 'borderline'] }),
   'phen/akerlind': rule({ judges: JUDGES.STUDENT, levels: 1, exclusive: true, ordered: true, roles: ['fits', 'primary', 'secondary', 'borderline'] }),
-  'dca/hsiehShannon': rule({ levels: 2, roles: ['supports', 'contradicts'] }),
-  'dca/mayringDeductive': rule({ levels: 2, exclusive: true, ordered: true }),
-  'quant/krippendorff': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true }),
-  'quant/emergent': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true }),
+  'dca/hsiehShannon': rule({ levels: 2, roles: ['supports', 'contradicts'], goingBack: 'offered', newCodes: true }),
+  'dca/mayringDeductive': rule({ levels: 2, exclusive: true, ordered: true, newCodes: true, recodeTrial: true }),
+  'quant/krippendorff': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true, newCodes: true }),
+  'quant/emergent': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true, newCodes: true, recodeTrial: true }),
   'sum/hsiehShannon': rule({ judges: JUDGES.USE, levels: 2, roles: ['left out', 'fits', 'does not fit'] }),
-  'hyb/fereday': rule({ levels: 3, roles: ['fits'] }),
-  'fw/gale': rule({}),
+  'hyb/fereday': rule({ levels: 3, roles: ['fits'], newCodes: true }),
+  'fw/gale': rule({ newCodes: true }),
   'abd/timmermans': rule({ parents: 'many', roles: ['surprises', 'supports', 'contradicts'] }),
 });
 

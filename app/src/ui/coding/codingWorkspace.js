@@ -33,6 +33,8 @@ import { wireSelectionBar } from '../selectionBar.js';
 import { LoopBar } from '../loopBar.js';
 import { WAYS } from '../../core/readingWays.js';
 import { SAMPLE, sampleIds, sampleWhere } from '../../core/theoreticalSampling.js';
+import { CHANGE_SCOPE, readingChange } from './changeBar.js';
+import { changeName } from '../../core/changes.js';
 import { RELIABILITY } from '../../core/coders.js';
 import { groupStudents } from '../../core/groups.js';
 import { isOrdinal } from '../../core/categories.js';
@@ -444,6 +446,13 @@ export class CodingWorkspace {
   patternScope() {
     const scope = this.project.codingPattern;
     if (scope === null) return null;
+    if (scope.startsWith?.(CHANGE_SCOPE)) {
+      // Design round 58: the answers a change reopened, still to look at.
+      const change = readingChange(this);
+      if (!change) return null;
+      const known = change.ids.filter((id) => this.indexById.has(id));
+      return { pattern: null, change, ids: known, set: new Set(known) };
+    }
     if (scope === RELIABILITY) {
       // Design round 43: the reliability sample, in the random order.
       const sample = this.project.coders.sample;
@@ -473,6 +482,26 @@ export class CodingWorkspace {
       const i = this.nextInMixedOrder();
       if (i !== null) { this.go(i, { way: WAYS.MIXED }); return; }
     }
+    this.changed();
+  }
+
+  // Design round 58: reads the answers a change reopened.
+  readChange(change) {
+    this.project.readPattern(`${CHANGE_SCOPE}${change.id}`, `the answers to look at again ${changeName(change).replace(/^Since/, 'since')}`);
+    this.leavingChange = null;
+    const first = this.patternScope()?.ids.map((id) => this.indexById.get(id))[0];
+    if (this.tab !== 'code') this.tab = 'code';
+    if (first !== undefined) { this.focusNext('quote'); this.go(first, { way: WAYS.OTHER }); return; }
+    this.changed();
+  }
+
+  // After a decision: the next answer the change reopened, or back to all
+  // answers when none is left.
+  nextInChange(change) {
+    const i = this.nextInMixedOrder();
+    if (i !== null && this.patternScope()?.change) { this.go(i, { way: WAYS.OTHER }); return; }
+    this.project.codingPattern = null;
+    this.say(`Every answer ${changeName(change).replace(/^Since/, 'since')} has been looked at.`);
     this.changed();
   }
 
@@ -515,6 +544,11 @@ export class CodingWorkspace {
   nextInMixedOrder(from = this.current) {
     // Design round 31: a named pattern is read most typical answer first.
     const pattern = this.patternScope();
+    if (pattern?.change) {
+      // Every one was read before; the ones not yet decided come next.
+      const list = pattern.ids.map((id) => this.indexById.get(id));
+      return list.find((i) => i !== from) ?? null;
+    }
     if (pattern?.pattern || pattern?.sample) {
       const list = pattern.ids.map((id) => this.indexById.get(id));
       const unread = list.find((i) => i !== from && !this.project.readAnswers.has(this.answers[i].id));
@@ -1109,15 +1143,6 @@ export class CodingWorkspace {
     this.render();
   }
 
-  // A2: the answer still fits the code after the definition changed.
-  stillFits(code, i) {
-    this.project.stillFits(code, this.answers[i].id, this.studentName(i).toLowerCase());
-    const left = this.project.codedBeforeChange(code).length;
-    if (!left) this.bookPanel = null;
-    this.focusNext(left ? 'recheck-0' : 'recheckDone');
-    this.changed();
-    this.say(left ? `Still fits. ${left} left to recheck.` : 'Still fits. Every answer has been rechecked.');
-  }
 
   // Returns an error message for the person, or null when renamed.
   renameCodeTo(code, name) {
@@ -1465,6 +1490,7 @@ export class CodingWorkspace {
   }
 
   noteDifference(category) {
+    this.project.noteDescription(category, 'difference');
     const text = category.difference?.trim();
     if (propertiesLabel(this.project.method)) this.project.history.add(text ? `Wrote the definition of “${category.name}”: “${text}”` : `Cleared the definition of “${category.name}”`);
     else this.project.history.add(text ? `Wrote what makes “${category.name}” different: “${text}”` : `Cleared what makes “${category.name}” different`);
@@ -1519,6 +1545,7 @@ export class CodingWorkspace {
   }
 
   noteAspect(category, field) {
+    this.project.noteDescription(category, field);
     const text = category[field]?.trim();
     const what = { difference: `the referential aspect of “${category.name}”`, structural: `the structural aspect of “${category.name}”`, added: `what “${category.name}” adds to the levels below` }[field];
     this.project.history.add(text ? `Wrote ${what}: “${text}”` : `Cleared ${what}`);

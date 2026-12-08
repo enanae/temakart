@@ -10,6 +10,8 @@ import { codeTint } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
+import { changeHtml, wireChange, CHANGE_SCOPE } from './changeBar.js';
+import { changeName } from '../../core/changes.js';
 import { codingWords, methodById, HELPS, groupWords, readsBeforeCoding, startsFromCodebook, codesWholeAnswers } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
 import { WIDE } from '../frameRail.js';
@@ -219,7 +221,8 @@ function questionScope(ws) {
   const sample = ws.project.codingSample;
   const first = ws.project.activeSample; // design round 42
   const check = sampleProgress(ws.project);
-  if (questions.length < 2 && !patterns.length && !sample && !check && !first) return '';
+  const changes = ws.project.openChanges(); // design round 58
+  if (questions.length < 2 && !patterns.length && !sample && !check && !first && !changes.length) return '';
   const chosen = ws.project.codingQuestion;
   const pattern = ws.project.codingPattern;
   const option = (value, label, selected) => `<option value="${esc(value)}"${selected ? ' selected' : ''}>${esc(label)}</option>`;
@@ -237,7 +240,9 @@ function questionScope(ws) {
   const remaining = first && !matchMedia(WIDE).matches ? option('remaining', 'the remaining answers', false) : '';
   // Design round 43: the reliability sample, with how far it is coded.
   const checkOption = check ? option(`p:${RELIABILITY}`, `the reliability sample · ${check.done} of ${check.size} read`, pattern === RELIABILITY) : '';
-  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${questionOptions}${patternOptions}${sampleOption}</select></label>`;
+  // Design round 58: the answers a change reopened, as in the list of steps.
+  const changeOptions = changes.length ? `<optgroup label="To look at again">${changes.map((c) => option(`p:${CHANGE_SCOPE}${c.id}`, `${changeName(c).replace(/^Since/, 'since')}${c.required ? ` · ${plural(c.ids.length, 'answer')}` : ''}`, pattern === `${CHANGE_SCOPE}${c.id}`)).join('')}</optgroup>` : '';
+  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${questionOptions}${patternOptions}${sampleOption}${changeOptions}</select></label>`;
 }
 
 // The student's answers, in file order, as indexes; one entry when the
@@ -507,6 +512,7 @@ export function renderReadCodeTab(body, ws) {
         <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
       </div>
       ${surpriseHtml(ws.project, answer.id)}
+      ${changeHtml(ws, answer.id)}
       </div>
       <p class="small keyLine" id="codeKeys">${keyText}</p>
       ${sentences ? '<p class="small" id="partKeys">Click a sentence or select words to code part of it.<span class="keyLine"> Keys: ↓ ↑, Shift+↓, C.</span></p>' : ''}
@@ -694,6 +700,11 @@ function wire(body, ws) {
     scope.onchange = () => {
       ws.focusNext('questionScope');
       if (scope.value === 'remaining') { ws.codeRemaining(); return; } // design round 42
+      if (scope.value.startsWith(`p:${CHANGE_SCOPE}`)) {
+        const change = ws.project.openChanges().find((c) => `p:${CHANGE_SCOPE}${c.id}` === scope.value);
+        if (change) ws.readChange(change);
+        return;
+      }
       if (scope.value.startsWith('p:')) {
         ws.readPattern(scope.value.slice(2), scope.value === `p:${RELIABILITY}` ? 'the reliability sample' : scope.value === `p:${SAMPLE}` ? `the theoretical sample ${scope.selectedOptions[0].textContent.split(' · ')[0]}` : scope.value === `p:${UNNAMED}` ? 'the unnamed clusters' : `the pattern ${scope.selectedOptions[0].textContent.split(' · ')[0]}`);
         return;
@@ -737,6 +748,7 @@ function wire(body, ws) {
   };
 
   wireSurprise(body, ws, () => ({ answerId: ws.answer(ws.current).id, label: ws.studentName(ws.current) }));
+  wireChange(body, ws);
   for (const chip of $$('[data-peek]', body)) chip.onclick = () => ws.peek(chip.dataset.peek);
   for (const b of $$('[data-value]', body)) b.onclick = () => ws.pressValue(b.dataset.value, b.dataset.focus);
   // A value's number on the keyboard, in its variable's row.
