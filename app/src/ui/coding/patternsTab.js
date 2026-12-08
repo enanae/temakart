@@ -19,7 +19,7 @@ export function renderPatternsTab(body, ws) {
     watch: ws.watch,
     inUse: ws.hasMeaning ? ws.modelInUse() : null,
     model: settings.model,
-    onChange: () => ws.save(),
+    onChange: () => ws.changedInPlace(), // the steps' rings and Next follow each cluster read
     say: (text) => ws.say(text),
     waiting: ws.meaningStatus.slot(), // design round 34: the same progress line as everywhere that waits
     ...ws.modelChoice(), // design round 30: the model is chosen in place
