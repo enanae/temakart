@@ -49,6 +49,19 @@ const codePointsBefore = (text, index) => {
   return n;
 };
 
+// Line breaks are written as LF only. An answer typed in Excel on Windows
+// can hold CR LF; a program that reads the file and joins CR LF into one
+// break (as text editors and .NET readers do) would count one character
+// fewer per break, and every coded place after it would drift. With LF
+// only, every reader counts the same. Lone CR becomes LF too.
+const lineFeedsOnly = (text) => text.replace(/\r\n?/g, '\n');
+// A place in a text, as a place in the same text with LF only.
+const lfPlace = (text, index) => {
+  let dropped = 0;
+  for (let i = 0; i < index; i++) if (text.charCodeAt(i) === 13 && text.charCodeAt(i + 1) === 10) dropped += 1;
+  return index - dropped;
+};
+
 // A place in the original answer, as a place in the answer as shown. A
 // place inside a placeholder moves to its start, or its end when toEnd,
 // so a segment that touches a placeholder takes all of it.
@@ -236,9 +249,11 @@ export function projectQde(project, context, { guid = newGuid, at = Date.now() }
       }
     }
     const fileGuid = guid();
-    sources.push({ guid: fileGuid, text: doc.text });
+    const text = lineFeedsOnly(doc.text);
+    const place = (at) => codePointsBefore(text, lfPlace(doc.text, at));
+    sources.push({ guid: fileGuid, text });
     sourceXml.push(element('TextSource', { guid: sourceGuid, name, plainTextPath: `internal://${fileGuid}.txt`, creatingUser: userGuid, creationDateTime: isoTime(at) }, [
-      ...selections.sort((a, b) => a.from - b.from || a.to - b.to).map((s) => s.xml(codePointsBefore(doc.text, s.from), codePointsBefore(doc.text, s.to))),
+      ...selections.sort((a, b) => a.from - b.from || a.to - b.to).map((s) => s.xml(place(s.from), place(s.to))),
       ...noteRefs('interview', personId),
       ...variableValues(personId),
     ]));
