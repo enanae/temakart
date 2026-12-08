@@ -1,6 +1,7 @@
 // Everything a person decides in one project, beyond themes: when the
 // computer helps, what they expected to find, their codes, and the history
 // of decisions. Saved with the themes, in this browser only.
+import { JudgementBook, ROLES } from './judgements.js';
 import { otherValues } from './variables.js';
 import { keepQuotes, wordCount, placeQuote, unplaceQuote } from './analysis.js';
 import { SAMPLE, sampleOf, sampleWhere } from './theoreticalSampling.js';
@@ -65,7 +66,7 @@ const RENAMED_STEPS = Object.freeze({ 'Theoretical saturation': 'Theoretical sam
 const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -109,7 +110,7 @@ export class Project {
     this.themesCarried = themesCarried; // one model for themes: old reading-screen themes became codes
     // Reviewing themes (Braun and Clarke's phase 4): per theme, the answers
     // the person checked and found to fit, { [categoryId]: [answerId] }.
-    this.review = Object.fromEntries(Object.entries(review).map(([id, ids]) => [id, [...ids]]));
+    this.judgements = JudgementBook.fromJSON(judgements, { review }); // design round 57: one model; old review marks become judgements
     this.relations = RelationBook.fromJSON(relations); // theoretical or axial coding: how categories and codes relate
     this.focused = FocusedCodes.fromJSON(focused); // grounded theory: focused codes over the initial ones
     this.hypotheses = HypothesisBook.fromJSON(hypotheses); // quantitative content analysis: hypotheses, or describe only (design round 53)
@@ -567,10 +568,13 @@ export class Project {
   // Reviewing themes, level 1: does this answer fit the theme? label: the
   // student, for the audit trail.
   reviewFits(category, answerId, label) {
-    const checked = (this.review[category.id] ??= []);
-    if (checked.includes(answerId)) return;
-    checked.push(answerId);
+    if (!this.judgements.add({ unit: { answer: answerId }, label: category.id, role: ROLES.FITS })) return;
     this.history.add(`Reviewing themes: the answer from ${label} fits “${category.name}”`, METHOD);
+  }
+
+  // The answers judged to fit this theme or category, in the order judged.
+  fitsOf(categoryId) {
+    return this.judgements.answersWith(categoryId, ROLES.FITS);
   }
 
   reviewTakeOff(category, answerId, code, label) {
@@ -1130,7 +1134,7 @@ export class Project {
       relations: this.relations.toJSON(),
       saturated: this.saturated,
       themesCarried: this.themesCarried,
-      review: this.review,
+      judgements: this.judgements.toJSON(),
       history: this.history.toJSON(),
       codes: this.codes.toJSON(),
       segments: this.codes.segmentsJSON(),

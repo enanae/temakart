@@ -38,7 +38,7 @@ export function reviewThings(ws) {
   const { project } = ws;
   return project.categories.top.map((category) => {
     const total = answersOf(ws, category).length;
-    const checked = Math.min(total, (project.review[category.id] ?? []).length);
+    const checked = Math.min(total, project.fitsOf(category.id).length);
     return { id: category.id, category, checked, total, left: total - checked, nameHtml: hlName(category), count: `${checked} of ${total}`, share: [checked, total], colour: category.colour, current: false };
   }).sort((a, b) => (a.left === 0) - (b.left === 0) || a.checked / (a.total || 1) - b.checked / (b.total || 1));
 }
@@ -74,7 +74,7 @@ export function renderReviewTab(body, ws) {
 function columnHtml(ws, theme, n, g) {
   const { project } = ws;
   const answers = answersOf(ws, theme);
-  const fits = new Set(project.review[theme.id] ?? []);
+  const fits = new Set(project.fitsOf(theme.id));
   const open = answers.filter((a) => !fits.has(a.id));
   const shown = ws.reviewShown[theme.id] ?? SHOWN;
   const moving = ws.reviewMoving?.to === theme.id ? ws.reviewMoving : null;
