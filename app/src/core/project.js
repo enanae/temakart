@@ -3,6 +3,7 @@
 // of decisions. Saved with the themes, in this browser only.
 import { JudgementBook, ROLES } from './judgements.js';
 import { placesAccounts, PRIMARY } from './accounts.js';
+import { rulesOf, rulesFor, changesOf } from './kindRules.js';
 import { otherValues } from './variables.js';
 import { keepQuotes, wordCount, placeQuote, unplaceQuote } from './analysis.js';
 import { SAMPLE, sampleOf, sampleWhere } from './theoreticalSampling.js';
@@ -21,7 +22,7 @@ import { HypothesisBook, hypothesisText } from './hypotheses.js';
 import { FocusedCodes } from './focusedCoding.js';
 import { Familiarisation, ORDERS } from './familiarisation.js';
 import { RelationBook } from './relations.js';
-import { presetFor, toolById, methodById, kindOf, TOOL_STATE, countsByDefault } from './methods.js';
+import { presetFor, toolById, methodById, kindOf, TOOL_STATE, countsByDefault, groupWords } from './methods.js';
 import { snapshotOf } from './rounds.js';
 import { Deidentification, REASONS, LIST_VERSION, findWords, keyOf } from './deidentify.js';
 import { CoderWork, keepSampleAside } from './coders.js';
@@ -67,7 +68,7 @@ const RENAMED_STEPS = Object.freeze({ 'Theoretical saturation': 'Theoretical sam
 const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {}, ruleChanges = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -124,6 +125,8 @@ export class Project {
     this.history = ProjectHistory.fromJSON(history);
     this.codes = CodeBook.fromJSON(codes, segments); // whole answers, and coded segments (design round 6)
     this.categories = CategoryBook.fromJSON(categories);
+    this.ruleChanges = changesOf(ruleChanges); // design round 57: the researcher's changes to the kind's rules
+    this.categories.levelsOf = () => rulesFor(this).levels;
     this.codeCards = CodeCards.fromJSON(codeCards);
     this.codingTimes = CodingTimes.fromJSON(codingTimes);
     this.suggested = SuggestedCodings.fromJSON(suggested); // design round 30: codings applied from a suggestion
@@ -568,6 +571,23 @@ export class Project {
 
   // Reviewing themes, level 1: does this answer fit the theme? label: the
   // student, for the audit trail.
+  // Design round 57 (D): an experienced researcher changes one of the two
+  // rules the Method panel offers; back to the kind's own value removes the
+  // change. Written in the audit trail.
+  setRule(name, value) {
+    const own = rulesOf(this.method)[name];
+    const before = rulesFor(this)[name];
+    if (before === value) return false;
+    if (value === own) delete this.ruleChanges[name]; else this.ruleChanges = changesOf({ ...this.ruleChanges, [name]: value });
+    if (rulesFor(this)[name] === before) return false;
+    const g = groupWords(this.method);
+    const text = name === 'parents'
+      ? (value === 'many' ? `Changed the method’s rule: a code can sit in more than one ${g.one}` : `Changed the method’s rule: a code sits in one ${g.one} only`)
+      : `Changed the method’s rule: ${g.many} can have up to ${value} levels`;
+    this.history.add(text, METHOD);
+    return true;
+  }
+
   // Design round 57: where the kind judges whole students, a student's
   // account sits in one category (null takes it out). label: the student's
   // name, for the audit trail.
@@ -1149,6 +1169,7 @@ export class Project {
       selection: this.selection,
       showCounts: this.showCounts,
       findings: this.findings.toJSON(),
+      ruleChanges: this.ruleChanges,
       rounds: this.rounds,
       loopEnded: this.loopEnded,
       deid: this.deid,

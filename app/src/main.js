@@ -375,6 +375,8 @@ async function startReading(file, session) {
     modelChoice: () => modelChoice(),
     // Design round 42: a first sample of the students, or the whole file.
     firstSample: (on) => changeRoute(() => project.useFirstSample(on, corpus.units.map((u) => u.personId)), 'firstSample'),
+    // Design round 57 (D): one of the two rules an experienced researcher may change.
+    setRule: (name, value, focusKey) => changeRoute(() => project.setRule(name, value), focusKey),
     overview: () => {
       if (workspace instanceof CodingWorkspace) workspace.showTab('home', 'homeTitle');
       else mountWorkspace(project.step ?? startStep(steps, null), { opening: true });

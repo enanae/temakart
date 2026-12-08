@@ -159,6 +159,10 @@ export class CategoryBook {
 
   descendantsOf(category) { return this.childrenOf(category).flatMap((c) => [c, ...this.descendantsOf(c)]); }
 
+  // Design round 57: how deep the tree may go. The project sets levelsOf
+  // from the kind's rules (template analysis goes deeper); never under three.
+  maxLevels() { return Math.max(MAX_LEVELS, this.levelsOf?.() ?? MAX_LEVELS); }
+
   // The category with every category under it, in the order they show.
   ordered() { return this.top.flatMap((c) => [c, ...this.descendantsOf(c)]); }
 
@@ -166,11 +170,11 @@ export class CategoryBook {
   allCodes(category) { return [category, ...this.descendantsOf(category)].flatMap((c) => c.codes); }
 
   // Categories a category can be grouped under: not itself or one under
-  // it, and only where the levels stay within MAX_LEVELS.
+  // it, and only where the levels stay within maxLevels().
   placesFor(category) {
     const below = new Set(this.descendantsOf(category).map((c) => c.id));
     const height = this.heightOf(category);
-    return this.ordered().filter((c) => c !== category && !below.has(c.id) && this.depthOf(c) + 1 + height <= MAX_LEVELS);
+    return this.ordered().filter((c) => c !== category && !below.has(c.id) && this.depthOf(c) + 1 + height <= this.maxLevels());
   }
 
   // parentId: a category id, or null for the top level.
@@ -178,7 +182,7 @@ export class CategoryBook {
     if ((category.parent ?? null) === (parentId ?? null)) return;
     if (parentId) {
       const parent = this.byId(parentId);
-      if (!this.placesFor(category).includes(parent)) throw new Error(`“${category.name}” cannot go under “${parent?.name}”: at most ${MAX_LEVELS} levels, and never under itself or one of its own.`);
+      if (!this.placesFor(category).includes(parent)) throw new Error(`“${category.name}” cannot go under “${parent?.name}”: at most ${this.maxLevels()} levels, and never under itself or one of its own.`);
       category.parent = parentId;
       this.colourTree(category, this.topOf(parent).colour);
       return;
@@ -222,7 +226,7 @@ export class CategoryBook {
       const code = stored(node.name);
       if (!node.children.some(has)) { if (parent && code !== null) put(code, parent); return; }
       const depth = parent ? this.depthOf(parent) + 1 : 0; // 0 = top level
-      if (depth >= MAX_LEVELS) { for (const c of codesIn(node)) put(c, parent); return; }
+      if (depth >= this.maxLevels()) { for (const c of codesIn(node)) put(c, parent); return; }
       let category = this.categories.find((c) => sameName(c.name, node.name));
       if (!category) {
         category = this.create(node.name, parent?.id ?? null);
@@ -244,7 +248,7 @@ export class CategoryBook {
   create(name, parentId = null) {
     this.checkName(name);
     const parent = parentId ? this.byId(parentId) : null;
-    if (parent && this.depthOf(parent) + 1 >= MAX_LEVELS) throw new Error(`At most ${MAX_LEVELS} levels. Group it under a category higher up.`);
+    if (parent && this.depthOf(parent) + 1 >= this.maxLevels()) throw new Error(`At most ${this.maxLevels()} levels. Group it under a category higher up.`);
     const colour = parent ? this.topOf(parent).colour : this.freeColour();
     const category = { id: `c${this.next++}`, name: name.trim(), colour, codes: [], difference: '', parent: parent?.id ?? null };
     this.categories.push(category);

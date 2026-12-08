@@ -24,7 +24,7 @@ export const KIND_RULES = Object.freeze({
   'qca/malterud': rule({ levels: 2 }),
   'qca/mayringInductive': rule({ levels: 2 }),
   'ta/reflexive': rule({ parents: 'many', roles: ['fits'] }),
-  'ta/codebook': rule({ parents: 'many', levels: 3 }),
+  'ta/codebook': rule({ parents: 'many', levels: 5 }), // King and Brooks: as many levels as the data need
   'ta/reliability': rule({ levels: 2 }),
   'gt/constructivist': rule({ parents: 'many' }),
   'gt/straussian': rule({}),
@@ -46,4 +46,20 @@ export const KIND_RULES = Object.freeze({
 export function rulesOf(method) {
   if (!method) return DEFAULT;
   return KIND_RULES[`${method.id}/${method.kind}`] ?? DEFAULT;
+}
+
+// Two rules an experienced researcher may change in the Method panel
+// (design round 57, D): whether a code may sit in more than one place, and
+// a deeper tree. Each change is in the audit trail and the methods draft.
+export const CHANGEABLE = Object.freeze({ parents: ['one', 'many'], levels: [3, 5] });
+
+export function changesOf(changes = {}) {
+  const out = {};
+  for (const [name, values] of Object.entries(CHANGEABLE)) if (values.includes(changes?.[name])) out[name] = changes[name];
+  return out;
+}
+
+// The kind's rules with the researcher's changes.
+export function rulesFor(project) {
+  return { ...rulesOf(project?.method), ...changesOf(project?.ruleChanges) };
 }

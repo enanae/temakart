@@ -97,6 +97,7 @@ export function wireProjectBar(container, { project, method, explain = null, mem
       modelChoice: method.modelChoice,
       switchTool: (id, on) => method.switchTool(id, on, `switch-${id}`),
       firstSample: (on) => method.firstSample?.(on),
+      setRule: (name, value, focusKey) => method.setRule?.(name, value, focusKey),
       addSteps: (methodId, kindId) => { adding = false; method.addSteps(methodId, kindId, 'addSteps'); },
     }, {
       toggleAdding: () => { adding = !adding; showMethod(adding ? 'addMethod' : 'addSteps'); },
