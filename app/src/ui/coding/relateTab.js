@@ -3,6 +3,8 @@
 // 1. Compare two categories or codes: the answers only in one, only in the
 //    other, and in both, with student counts. Design round 27: drawn as two
 //    overlapping circles; one part's answers show at a time (Both first).
+//    Design round 50: with two or more categories, they are chosen by
+//    pressing two on a drawing of every category (pickMapHtml).
 // 3. Design round 27: the relations are also drawn, core in the middle.
 // 2. Name how they relate, in the method's own words, with a memo.
 // 3. The relations so far; in grounded theory, the core category.
@@ -14,7 +16,7 @@ import { relationWords, hasCoreCategory } from '../../core/relations.js';
 import { subjectsOf } from '../../core/memos.js';
 import { groupWords } from '../../core/methods.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
-import { overlapHtml, relationsMapHtml } from './relateDrawings.js';
+import { overlapHtml, relationsMapHtml, pickMapHtml } from './relateDrawings.js';
 import { strongestPairs } from '../../core/cooccurrence.js';
 
 const SHOWN = 3;
@@ -108,6 +110,8 @@ function pairsHtml(ws, things, a, b) {
     <p data-help="Occur together most">Code co-occurrence: pairs that have the most answers in common, on the whole answer or any part of it. It shows where codes meet, not why; how they relate is yours to write. The full table is the sheet “Codes together” in the counts spreadsheet.</p></div>`;
 }
 
+const colourOf = (project, thing) => (thing?.kind === 'category' ? project.categories.byId(thing.ref)?.colour : null);
+
 const sameThing = (x, y) => Boolean(x && y) && x.kind === y.kind && x.ref === y.ref;
 
 // Every category, then every code: [{ kind, ref, label }].
@@ -128,15 +132,30 @@ function pickHtml(id, label, things, chosen) {
     <optgroup label="Codes">${options('code')}</optgroup></select></label>`;
 }
 
+// Design round 50: two or more categories are chosen on the drawing; with
+// fewer, codes stand in and are chosen from the two lists as before.
+const onDrawing = (project) => project.categories.categories.length >= 2;
+
+function drawingHtml(ws, a, b) {
+  const { project } = ws;
+  const things = thingsOf(project).filter((t) => t.kind === 'category');
+  const nodes = things.map((t) => ({ key: valueOf(t), label: t.label, colour: project.categories.byId(t.ref)?.colour }));
+  const together = pairsOf(ws, thingsOf(project), 'category').map((p) => ({ a: valueOf(p.a), b: valueOf(p.b), both: p.both }));
+  const relations = project.relations.relations.map((r) => ({ from: valueOf(r.from), words: r.words, to: valueOf(r.to) }));
+  const core = hasCoreCategory(project.method) ? valueOf(project.relations.core) || null : null;
+  return `<p class="small">Press two categories: the first is A. Grey lines: most answers in common.</p>
+    ${pickMapHtml(nodes, together, relations, { a: valueOf(a), b: valueOf(b) }, core)}`;
+}
+
 function compareHtml(ws, things) {
   const { project } = ws;
   ws.relatePick ??= startingPair(ws, things);
   const { a, b } = ws.relatePick;
-  const picks = `<div class="relatePicks">${pickHtml('relateA', 'A', things, a)}
+  const picks = onDrawing(project) ? drawingHtml(ws, a, b) : `<div class="relatePicks">${pickHtml('relateA', 'A', things, a)}
     <button class="btn small" id="relateSwap" data-focus="relateSwap"${a && b ? '' : ' disabled'}>Swap A and B</button>
     ${pickHtml('relateB', 'B', things, b)}</div>${pairsHtml(ws, things, a, b)}`;
   const head = `<h3 id="compareTitle">1. Compare two categories or codes</h3>
-    <p data-help="">Choose two codes or categories. You see the answers that have only A, only B, or both, and how many students said each.</p>${picks}`;
+    <p data-help="">${onDrawing(project) ? 'Press two categories on the drawing' : 'Choose two codes or categories'}. You see the answers that have only A, only B, or both, and how many students said each.</p>${picks}`;
   if (!a || !b) return head;
   if (valueOf(a) === valueOf(b)) return `${head}<p class="small">Choose two different ones.</p>`;
   const inA = answersOf(project, a);
@@ -165,7 +184,7 @@ function compareHtml(ws, things) {
   // How they relate comes first: it is what the step makes; the answers
   // below are the evidence for it.
   return `<div class="relateGrid"><div class="relateLeft">${head}${relateFormHtml(ws, a, b)}</div>
-    <div class="relateRight"><p class="small">A is ${esc(nameOf(project, a))}. B is ${esc(nameOf(project, b))}.</p>${overlapHtml(counts, ws.relatePart)}${column}</div></div>`;
+    <div class="relateRight"><p class="small">A is ${esc(nameOf(project, a))}. B is ${esc(nameOf(project, b))}.</p>${overlapHtml(counts, ws.relatePart, { a: colourOf(project, a), b: colourOf(project, b) })}${column}</div></div>`;
 }
 
 function relateFormHtml(ws, a, b) {
@@ -197,7 +216,7 @@ function relationsHtml(ws, gt) {
   const items = relations.relations.map((r, k) => `<li class="relationRow"><span><span class="srOnly">${name(r.from)} ${esc(r.words)} ${name(r.to)}</span><span aria-hidden="true">${chip(r.from)} → ${esc(r.words)} → ${chip(r.to)}</span></span>
     <button class="btn small away" data-remove-relation="${esc(r.id)}" data-focus="removeRelation-${k}">Remove</button></li>`).join('');
   const core = gt ? coreHtml(ws) : '';
-  const map = relationsMapHtml(thingsOf(project).map((t) => ({ key: valueOf(t), label: t.label })),
+  const map = onDrawing(project) ? '' : relationsMapHtml(thingsOf(project).map((t) => ({ key: valueOf(t), label: t.label })),
     relations.relations.map((r) => ({ from: valueOf(r.from), words: r.words, to: valueOf(r.to) })), gt ? valueOf(relations.core) || null : null);
   return `<h3 id="relationsTitle">2. Your relations</h3>
     ${map}
@@ -268,6 +287,25 @@ function wire(body, ws) {
     ws.render();
     ws.say(`A is ${name(ws.relatePick.a)}, B is ${name(ws.relatePick.b)}.`);
   });
+  // Design round 50: a press on a category: pressing A or B swaps them;
+  // any other becomes B, and the old B becomes A (the first pressed is A).
+  for (const node of $$('[data-node]', body)) {
+    const press = () => {
+      const thing = thingOf(node.dataset.node);
+      const { a, b } = ws.relatePick;
+      ws.relatePick = sameThing(thing, a) || sameThing(thing, b) ? { a: b, b: a } : { a: b, b: thing };
+      ws.relateShowAll = new Set();
+      ws.relatePart = null;
+      ws.focusNext(node.dataset.focus);
+      ws.render();
+      const now = ws.relatePick;
+      ws.say(now.a && now.b ? `A is ${name(now.a)}, B is ${name(now.b)}.` : `${name(thing)} chosen.`);
+    };
+    node.addEventListener('click', press);
+    node.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); press(); }
+    });
+  }
   $('#morePairs', body)?.addEventListener('click', () => { ws.relateAllPairs = true; ws.focusNext('pair-0'); ws.render(); });
   // The circles and the three buttons under them choose the same part.
   for (const part of $$('[data-part]', body)) part.addEventListener('click', () => {

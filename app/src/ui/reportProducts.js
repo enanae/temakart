@@ -102,7 +102,7 @@ function segmentSentence(ws, context) {
   const r = segmentAgreementOf(ws.project, (id) => context.answersById.get(id)?.text.length);
   if (!r || r.again) return '';
   const o = r.overall;
-  const alpha = ws.project.coders.alphaOn ? ` Krippendorff’s alpha on the text (unitized): ${o.alpha === null ? 'cannot be computed' : o.alpha.toFixed(3)}.` : '';
+  const alpha = ` Krippendorff’s alpha on the text (unitized): ${o.alpha === null ? 'cannot be computed' : o.alpha.toFixed(3)}.`;
   return `<p>By coded segment, two segments with the same code matching when they share at least ${Math.round(r.overlap * 100)}% of their text: ${o.matched} matched, ${o.onlyMine} only yours, ${o.onlyTheirs} only your partner’s${o.agreement === null ? '' : `, ${Math.round(o.agreement * 100)}% agreement`}.${alpha}</p>`;
 }
 
@@ -112,7 +112,7 @@ function agreementHtml(ws, context) {
   if (!a) body = '<p class="small">Shows here once a second coder’s file is imported.</p>';
   else {
     const totals = a.codes.reduce((t, c) => ({ both: t.both + c.both, mine: t.mine + c.onlyMine, theirs: t.theirs + c.onlyTheirs }), { both: 0, mine: 0, theirs: 0 });
-    const alpha = ws.project.coders.alphaOn ? ` Krippendorff’s alpha over all codes: ${a.overall === null ? 'cannot be computed' : a.overall.toFixed(3)}.` : '';
+    const alpha = ` Krippendorff’s alpha over all codes: ${a.overall === null ? 'cannot be computed' : a.overall.toFixed(3)}.`;
     body = `<p>On the ${plural(a.answers, 'answer')} both coders coded, a code was applied by both ${totals.both} times, by you alone ${totals.mine} times and by your partner alone ${totals.theirs} times.${alpha}</p>${segmentSentence(ws, context)}`;
   }
   return `<section class="reportCat" aria-labelledby="extraAgreement"><h4 id="extraAgreement">Agreement between coders</h4>${body}</section>`;
