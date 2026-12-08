@@ -6,9 +6,13 @@
 // body.sheetOpen). Under 861 px the panels stay in the page.
 // The design round said 1280 px; at 1366 px the work was left 520 px
 // wide beside the sheet (answers wrapped every few words), so 1440 px.
+// Round 14 (8 Dec): at 1440 px the coding screen beside the sheet had
+// 630 px for answer and side panel together; Next answer and Most
+// different ran out of their buttons and the side tabs were cut. From
+// 1720 px the work keeps about what a 1366 px window gives it.
 
 export const SIDE = '(min-width: 861px)';
-export const BESIDE = '(min-width: 1440px)';
+export const BESIDE = '(min-width: 1720px)';
 
 const matches = (query) => globalThis.matchMedia?.(query).matches ?? false;
 export const sheetsAtSide = () => matches(SIDE);
@@ -27,12 +31,17 @@ const tidy = () => { if (open?.sheet && !open.sheet.isConnected) forget(); };
 // sheet: its element.
 export function sheetOpened(close, sheet = null) {
   tidy();
-  if (open && open.close !== close) open.close();
+  // The same sheet wired again (a screen drawn again) is not another sheet:
+  // closing it would hide the sheet just opened (round 14).
+  if (open && open.close !== close && !(sheet && open.sheet === sheet)) open.close();
   open = { close, sheet };
   globalThis.document?.body.classList.add('sheetOpen');
 }
 
-export function sheetClosed(close) {
+// sheet: its element. A screen that wires its sheet again passes a new
+// close(), so the element also counts (round 14: after a reload Help
+// closed but the page kept the room for it).
+export function sheetClosed(close, sheet = null) {
   tidy();
-  if (open?.close === close) forget();
+  if (open && (open.close === close || (sheet && open.sheet === sheet))) forget();
 }
