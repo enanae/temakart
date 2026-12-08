@@ -1482,3 +1482,11 @@ Since a search term changed	plain: story B1, the same item when the trail may no
 Since … was rewritten	plain: story B1, as design round 58; a category of description rewritten (Åkerlind 2005, iterative rewriting of descriptions)
 Since “…” was recoded	plain: story B1, as design round 58; recoding = field term (Gale and colleagues 2013, indexing and charting)
 Summary stands	plain: story B1, as “Codes stand” (design round 58); summary = field: framework matrix cell summary (Gale and colleagues 2013)
+Marked an answer from … as fitting …	plain: story B2, audit trail; fit = field: Timmermans and Tavory 2012 (observations that fit the theories brought)
+Unmarked an answer from … as fitting …	plain: story B2, audit trail, undoing the line above
+The answer from … the relation: …	plain: story B2, audit trail; supports or contradicts a relation (Corbin and Strauss 2015, checking relations against the data)
+Supports	field: supporting evidence (Hsieh and Shannon 2005; Corbin and Strauss 2015)
+Contradicts	field: contradicting evidence, negative case (Lincoln and Guba 1985; Corbin and Strauss 2015)
+Evidence for the relation	plain: story B2, screen-reader name of the Supports / Contradicts group
+Fits	field: Timmermans and Tavory 2012, an observation that fits a theory brought
+Surprising	field: Timmermans and Tavory 2012, surprising observation (was “Surprising for:” on this row)
