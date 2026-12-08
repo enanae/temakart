@@ -85,6 +85,7 @@ function heldWork(project, tool) {
     case 'relate':
     case 'selectiveCoding': return (project.relations?.relations.length ?? 0) > 0 || Boolean(project.relations?.core);
     case 'report': return (project.quotes?.size ?? 0) > 0;
+    case 'hypotheses': return Boolean(project.hypotheses?.decided); // design round 53
     case 'memos': return project.memos.memos.length > 0;
     default: return false;
   }

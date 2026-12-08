@@ -15,7 +15,8 @@ export const MIN_STUDENTS = 5;
 
 // The method's source for developing the codes on part of the material,
 // by method id or "method/kind"; a method not listed works on the whole file.
-// Coding reliability and quantitative content analysis are left out: their
+// Coding reliability and a priori quantitative content analysis are left
+// out (emergent coding drafts its code frame on a sample, design round 53): their
 // routes already have the sample as steps (two coders code a sample, then
 // code the rest), so a second way to do it would only compete.
 const SOURCES = {
@@ -27,6 +28,7 @@ const SOURCES = {
   dca: 'trial coding on part of the material (Mayring 2014; Schreier 2012)',
   hyb: 'testing the code manual on a sample before applying it to all answers (Fereday and Muir-Cochrane 2006)',
   fw: 'coding the first transcripts before writing the working analytical framework (Gale and colleagues 2013)',
+  'quant/emergent': 'drafting the codebook on a sample of the answers (Neuendorf 2017, emergent coding; Züll 2016)',
   'ta/codebook': 'an initial template from a subset of the data, applied to the rest (King 2012)',
   'gt/constructivist': 'initial coding of early data, then focused coding of the rest (Charmaz 2014)',
 };

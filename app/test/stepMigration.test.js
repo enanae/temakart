@@ -189,9 +189,21 @@ test('routes version 4: directed and quantitative content analysis without Word 
     moveSavedStep(project, AFTER, 3);
     assert.equal(toolAt(project), tool, `${id}/${kind} step ${step}`);
   }
-  const now = projectWith('quant', 'krippendorff', 4);
+  const now = projectWith('quant', 'krippendorff', 5);
   moveSavedStep(now, AFTER, ROUTES_VERSION);
   assert.equal(toolAt(now), 'compare');
+});
+
+// Design round 53: routes version 13 puts a Hypotheses step before Code all
+// answers in quantitative content analysis; work saved before stays on its
+// tool.
+test('routes version 13: quantitative content analysis gains Hypotheses and saved steps keep their tool', () => {
+  // Version 12 route: deidentify codeCards intercoder readCode compare report
+  for (const [step, tool] of [[1, 'codeCards'], [2, 'intercoder'], [3, 'readCode'], [4, 'compare'], [5, 'report']]) {
+    const project = projectWith('quant', 'krippendorff', step);
+    moveSavedStep(project, AFTER, 12);
+    assert.equal(toolAt(project), tool, `step ${step}`);
+  }
 });
 
 test('routes version 5: Glaser’s Selective coding has its own step, after Group codes into categories', () => {

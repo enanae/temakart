@@ -27,7 +27,7 @@ export class CoderWork {
     this.me = me;
     // Design round 43: the reliability sample, { size, ids } or null: the
     // first `size` answers of the coding step's fixed random order.
-    this.sample = sample && Array.isArray(sample.ids) ? { size: sample.ids.length, ids: sample.ids.filter((x) => typeof x === 'string') } : null;
+    this.sample = sample && Array.isArray(sample.ids) ? { size: sample.ids.length, ids: sample.ids.filter((x) => typeof x === 'string'), ...(Array.isArray(sample.skip) && sample.skip.length ? { skip: sample.skip.map(String) } : {}) } : null;
     // Design round 43: recoding the sample yourself (intracoder agreement,
     // Mayring 2014): { at, answers: { answerId: { whole, parts } } }, the
     // first coding of the sample, kept while the sample is coded again.
@@ -381,13 +381,19 @@ export const sampleSet = (project) => (project.coders.sample ? new Set(project.c
 
 // Sets the sample to the first `size` answers. answerIds: every answer in
 // the file. Returns the sample.
-export function setSample(project, answerIds, size) {
+// Design round 53: answerIds leaves out the answers of the students the
+// codes were drafted on (the first sample), when there was one: agreement
+// tested on answers a coder built the codes from looks better than it is.
+// skip: those students' ids, kept with the sample and sent in the codebook
+// file, so the partner's app leaves out the same students.
+export function setSample(project, answerIds, size, { skip = [] } = {}) {
   const n = Math.round(Number(size));
   if (!Number.isFinite(n) || n < 1) throw new Error('Type how many answers the sample should have.');
   const capped = Math.min(n, answerIds.length);
-  project.coders.sample = { size: capped, ids: reliabilitySample(answerIds, capped) };
+  project.coders.sample = { size: capped, ids: reliabilitySample(answerIds, capped), ...(skip.length ? { skip: [...skip] } : {}) };
   const share = Math.round((100 * capped) / answerIds.length);
-  project.history.add(`Reliability sample: the first ${capped} of ${answerIds.length} answers (${share} %) in the coding step’s random order`);
+  const outside = skip.length ? `, outside the first sample of ${skip.length} students` : '';
+  project.history.add(`Reliability sample: the first ${capped} of ${answerIds.length} answers (${share} %) in the coding step’s random order${outside}`);
   return project.coders.sample;
 }
 

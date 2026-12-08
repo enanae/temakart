@@ -423,7 +423,6 @@ Keywords (keyness)	baseline 2026-12-06
 Kind	baseline 2026-12-06
 King (2012)	baseline 2026-12-06
 King 2012	field: citation (template analysis)
-Krippendorff	baseline 2026-12-06
 Krippendorff (2019); Neuendorf (2017)	baseline 2026-12-06
 Krippendorff’s alpha	baseline 2026-12-06
 LDA (latent Dirichlet allocation)	baseline 2026-12-06
@@ -1222,6 +1221,29 @@ Concept development	field: Tjora 2021 (begrepsutvikling, step 3 of SDI)
 Concept …	field: Tjora 2021 (begrepsutvikling: one concept per code group)
 What is this code group about?	field: Tjora 2021 (concept test: what is this about?)
 Code in vivo	software: NVivo "Code In Vivo", ATLAS.ti "Code in Vivo"; field: in vivo codes, Strauss 1987, Charmaz 2014, Saldaña 2021
+Reliability sample leaves out students	plain: the students of the first sample, left out of the reliability sample (design round 53)
+“…” differs by …	field: research hypothesis of a difference between groups (Riffe, Lacy, Watson and Fico 2019, ch. 3)
+Hypotheses	field: Riffe, Lacy, Watson and Fico 2019, ch. 3; Neuendorf 2017, ch. 4
+A priori coding	field: Neuendorf 2017, ch. 6 (a priori coding)
+A priori coding, Krippendorff 2019; Neuendorf 2017	field: Neuendorf 2017, ch. 6 (a priori coding); sources of the kind
+Emergent coding	field: Neuendorf 2017, ch. 6 (emergent coding)
+Emergent coding, Neuendorf 2017; Züll 2016	field: Neuendorf 2017, ch. 6 (emergent coding); Züll 2016, GESIS Survey Guidelines
+(written after coding all answers had begun)	plain: when the hypothesis was written (design round 53)
+Wrote hypothesis H…: …	field: hypothesis numbering H1, H2 (Riffe et al. 2019)
+Removed hypothesis H…: …	field: hypothesis numbering (Riffe et al. 2019)
+No longer describe only	plain: undoing "Describe only" (design round 53)
+Exploratory test (not planned): …	field: exploratory versus confirmatory analysis (Tukey 1977)
+Expected: … ·	plain: what the person expects, as written
+(code)	baseline 2026-12-06
+Describe only, no tests	field: descriptive analysis (Riffe et al. 2019; Neuendorf 2017)
+Add hypothesis	plain: Add per guide
+Variable or code	field: variable (Neuendorf 2017); code per guide
+Group column or another code	plain: the file's group columns (Compare groups); code per guide
+What you expect (optional)	plain: the expected direction of the difference
+Write hypotheses instead	plain: undoing "Describe only"
+Describe only	field: descriptive analysis (Riffe et al. 2019)
+Not in your hypotheses	plain: a table no hypothesis names (design round 53)
+Test anyway (exploratory)	field: exploratory test (Tukey 1977)
 Before reading, I named	plain: methods section draft sentence (method review 8 Dec, abductive A8)
 While reading, I named	plain: methods section draft sentence (method review 8 Dec, abductive A8)
 The codebook was first tried out on	field: trial coding, Mayring 2014; Fereday and Muir-Cochrane 2006 (methods draft)
