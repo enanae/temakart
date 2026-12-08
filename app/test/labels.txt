@@ -181,7 +181,7 @@ Code the rest	baseline 2026-12-06
 Code the selection (C)	software: NVivo "Code Selection"
 Code the uses	baseline 2026-12-06
 Code to chart	baseline 2026-12-06
-Code to check …	baseline 2026-12-06
+Code to check	baseline 2026-12-06
 Code … only	baseline 2026-12-06
 Test the codebook, then code	plain: design round 36 (Fereday and Muir-Cochrane's stage 2, testing the codes, before applying them)
 Codebook	baseline 2026-12-06
@@ -1080,8 +1080,8 @@ Settings	software: settings (every tool); folded clustering settings before the 
 Next most different: …	field: Patton, maximum variation (kept on purpose); followed by the waiting line
 Next time, start at Where I stopped …	plain: design round 41, a memo on the project names where to start next time (the overview says where you stopped)
 Where I stopped	plain: design round 41, the default of "Next time, start at" (same words as the overview)
-Properties and dimensions	field: Strauss and Corbin 1990; Corbin and Strauss 2015 (properties and dimensions of a category; design round 42)
-Properties	field: Charmaz 2014 ch. 7; Glaser 1978 (properties of a category; design round 42)
+Properties and dimensions	field: Strauss and Corbin 1990; Corbin and Strauss 2015 (properties and dimensions of a category; design round 43)
+Properties	field: Charmaz 2014 ch. 7; Glaser 1978 (properties of a category; design round 43)
 Properties: …	field: Strauss and Corbin 1990 (category properties, in the exported description)
 Property “…”	field: Strauss and Corbin 1990 (property of a category)
 Property	field: Strauss and Corbin 1990 (property of a category)
@@ -1090,8 +1090,8 @@ Range of “…” to	field: Corbin and Strauss 2015 (dimensional range of a pro
 Remove the property “…”	plain: Remove, as for codes and categories
 from	field: Corbin and Strauss 2015 (a dimension ranges from one end to the other)
 to	field: Corbin and Strauss 2015 (a dimension ranges from one end to the other)
-New property of “…”	plain: as "New category" (design round 42)
-New property	plain: as "New category" (design round 42)
+New property of “…”	plain: as "New category" (design round 43)
+New property	plain: as "New category" (design round 43)
 What this … is, in your words	field: Charmaz 2014 (define the category)
 Wrote the definition of “…”: “…”	field: Charmaz 2014 (define the category); audit trail line
 Cleared the definition of “…”	field: Charmaz 2014; audit trail line
@@ -1102,3 +1102,8 @@ Removed the property “…” from “…”	field: Strauss and Corbin 1990; au
 Initial codes	field: Charmaz 2014 (initial coding)
 Memos on this code	plain: as "Memos on this answer"
 Last new property, at answer	field: Charmaz 2014 (saturated when new data no longer brings out new properties); same form as "Last new code, at answer"
+Pattern “…” (…)	field: Nelson 2020 (pattern); design round 42
+Pattern or code to check	field: Nelson 2020 (pattern confirmation); design round 42
+Fits “…”	plain: the person's judgement that an answer fits a name, as Reviewing themes' fits (design round 42)
+Doesn’t fit	plain: opposite of Fits (design round 42)
+In the cluster or not: shown after you decide	plain: blind check, as Suggestion hidden until you decide (design round 42)

@@ -425,7 +425,7 @@ export function groupWords(method) {
   return { many, one, Many: cap(many), One: cap(one) };
 }
 
-// Design round 42: what a category holds. In grounded theory (not the
+// Design round 43: what a category holds. In grounded theory (not the
 // computational kind) a category has a definition and properties, each
 // with its dimension as a range (Strauss and Corbin 1990; Corbin and
 // Strauss 2015; Charmaz 2014, ch. 7; Glaser 1978). Other methods write

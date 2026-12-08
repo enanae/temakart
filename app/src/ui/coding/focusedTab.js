@@ -40,7 +40,7 @@ function chooseHtml(ws, counts) {
     </div>`;
 }
 
-// Design round 42, F1: the code pressed in the list, with its answers
+// Design round 43, F1: the code pressed in the list, with its answers
 // (the coded parts marked) and its memos, beside the list: comparing data
 // with codes while choosing (Charmaz 2014). The first code shows until
 // another is pressed, so the space is never empty.

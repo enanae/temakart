@@ -100,7 +100,7 @@ export function codebookSheets(project, { answersById, shownAnswer }) {
     ...codes.filter((code) => !project.categories.categoryOf(code))];
   const sheets = [{ name: 'Codebook', rows: [['Category', 'Code', 'Definition', 'Coding rule', 'Example answer', 'Example answer id'], ...ordered.map(rowOf)] }];
   const book = project.categories;
-  // Design round 42: grounded theory categories have a definition and
+  // Design round 43: grounded theory categories have a definition and
   // properties with their ranges.
   const withProperties = book.categories.some((c) => book.propertiesOf(c).length);
   const categories = book.ordered().map((c) => [own(c.name, 'category name'), book.parentOf(c) ? own(book.parentOf(c).name, 'category name') : '', own(c.difference, 'what sets a category apart'),

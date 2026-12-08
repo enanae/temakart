@@ -20,7 +20,7 @@ const pairKey = (a, b) => [a, b].sort().join('|');
 export class CategoryBook {
   // categories: [{ id, name, colour, codes: [name], difference, parent,
   //   structural?, added?, sameLevel?, properties? }]
-  // properties (grounded theory, design round 42): [{ id, name, from, to,
+  // properties (grounded theory, design round 43): [{ id, name, from, to,
   //   at }], a category's characteristics, each with its dimension as a
   //   range from one end to the other (Strauss and Corbin 1990; Corbin and
   //   Strauss 2015; Charmaz 2014). at: when it was added, so the saturation
@@ -258,7 +258,7 @@ export class CategoryBook {
 
   setDifference(category, text) { category.difference = text; }
 
-  // ---- properties and dimensions (design round 42) ----
+  // ---- properties and dimensions (design round 43) ----
   propertiesOf(category) { return category.properties ?? []; }
 
   // Throws with a message for the person when the name is empty or taken.
