@@ -1,7 +1,7 @@
 // Design round 30 part 1: clusters and topics as groups to read.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GROUP_KINDS, defaultSettings, keptRunOf, runToKeep, shownGroups, typicalOrder, randomPick, readLine, stableLine, SWEEP_KS, hasNumber, mostStable, sweepRow, sweepTrailLine } from '../src/core/groupRuns.js';
+import { GROUP_KINDS, defaultSettings, keptRunOf, runToKeep, shownGroups, typicalOrder, randomPick, readLine, stableLine, stayedOf, SWEEP_KS, hasNumber, mostStable, sweepRow, sweepTrailLine } from '../src/core/groupRuns.js';
 
 const run = {
   kind: GROUP_KINDS.CLUSTER,
@@ -45,7 +45,20 @@ test('typical answers come first and random ones are other answers, the same eac
 
 test('lines say how many groups were read and how many held on a rerun', () => {
   assert.equal(readLine({ ...run, read: [0] }), '1 of 3 clusters read');
-  assert.equal(stableLine(run, 'cluster'), '2 of 3 clusters stable on a rerun (adjusted Rand index 0.50).');
+  assert.equal(stableLine(run, 'cluster'), '2 of 3 clusters stable on a rerun with the next random seed (adjusted Rand index 0.50).');
+});
+
+// Design round 42: stability in answers, and which answers moved.
+test('a run with the rerun kept says how many answers stayed, per cluster and in all', () => {
+  const kept = { ...run, check: { ...run.check, again: [0, 0, 1, 1, 2, 2, -1] } };
+  const s = stayedOf(kept);
+  assert.deepEqual(s.byK.map((g) => [g.stayed, g.total]), [[2, 3], [2, 2], [1, 1]]);
+  assert.deepEqual(s.byK[0].moved, [4]);
+  assert.deepEqual([s.stayed, s.total], [5, 6]);
+  assert.equal(stableLine(kept, 'cluster'), 'On a rerun with the next random seed, 5 of 6 answers in clusters stayed in the same cluster.');
+  assert.equal(stayedOf(run), null);
+  // An answer in no cluster on the rerun has moved.
+  assert.deepEqual(stayedOf({ ...run, labels: [0, 0, 0], check: { ...run.check, again: [3, 3, -1] } }).byK[0].moved, [2]);
 });
 
 // Design round 32: stable on a rerun, by number of clusters.

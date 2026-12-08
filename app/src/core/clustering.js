@@ -332,5 +332,7 @@ export function clusterWithCheck(vectors, settings) {
   const ari = adjustedRand(both.map((i) => labels[i]), both.map((i) => again[i]));
   const present = (g) => ({ indexes: g.indexes.filter((i) => again[i] !== -1 || checkedBy === 'seed') });
   const matches = bestMatches(groups.map(present), again);
-  return { groups, labels, check: { by: checkedBy, ari, matches, same: matches.filter((m) => m >= MOSTLY_SAME).length } };
+  // Design round 42: the rerun's labels are kept, so the app can say how
+  // many answers stayed in the same cluster, and which moved.
+  return { groups, labels, check: { by: checkedBy, ari, matches, same: matches.filter((m) => m >= MOSTLY_SAME).length, again: [...again] } };
 }

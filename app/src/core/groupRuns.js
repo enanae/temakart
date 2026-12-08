@@ -122,9 +122,43 @@ export function randomPick(ordered, typical, count, seed) {
   return pool.slice(0, count);
 }
 
-// "6 of 9 clusters stable on a rerun (adjusted Rand index 0.53)."
-export function stableLine(run, noun) {
+// Design round 42 (round 14 cause 6): stability said in answers. For each
+// group, the group on the rerun that shares most of it (Jaccard, as
+// bestMatches) and the answers that landed there; the rest moved. On a
+// resample, answers left out of the rerun are not counted. null for runs
+// kept before the rerun's labels were kept.
+// { byK: [{ stayed, total, moved: [indexes] }], stayed, total }
+export function stayedOf(run) {
+  const again = run.check?.again;
+  if (!Array.isArray(again) || again.length !== run.labels.length) return null;
+  const sizes = new Map();
+  for (const x of again) if (x >= 0) sizes.set(x, (sizes.get(x) ?? 0) + 1);
+  const byK = groupsOf(run.labels).groups.map(({ indexes }) => {
+    const present = indexes.filter((i) => again[i] >= 0 || run.check.by !== 'resample');
+    const overlap = new Map();
+    for (const i of present) if (again[i] >= 0) overlap.set(again[i], (overlap.get(again[i]) ?? 0) + 1);
+    let best = null;
+    let bestShare = -1;
+    for (const [c, n] of overlap) {
+      const share = n / (present.length + sizes.get(c) - n);
+      if (share > bestShare) { best = c; bestShare = share; }
+    }
+    const moved = present.filter((i) => again[i] !== best);
+    return { stayed: present.length - moved.length, total: present.length, moved };
+  });
+  return { byK, stayed: byK.reduce((s, g) => s + g.stayed, 0), total: byK.reduce((s, g) => s + g.total, 0) };
+}
+
+// "On a rerun with the next random seed, 126 of 200 answers stayed in the
+// same cluster." Runs kept before round 42: "6 of 9 clusters stable on a
+// rerun (adjusted Rand index 0.53)."
+export function stableLine(run, noun, unit = 'answer') {
+  const how = run.check.by === 'resample' ? 'on a rerun without a random tenth of the answers' : 'on a rerun with the next random seed';
+  const s = stayedOf(run);
+  if (s) {
+    const inGroups = run.labels.some((x) => x < 0) ? ` in ${noun}s` : '';
+    return `${how.charAt(0).toUpperCase()}${how.slice(1)}, ${s.stayed.toLocaleString('en-GB')} of ${s.total.toLocaleString('en-GB')} ${s.total === 1 ? unit : `${unit}s`}${inGroups} stayed in the same ${noun}.`;
+  }
   const n = run.check.matches.length;
-  const how = run.check.by === 'resample' ? 'on a rerun without a random tenth of the answers' : 'on a rerun';
   return `${run.check.same} of ${n} ${n === 1 ? noun : `${noun}s`} stable ${how} (adjusted Rand index ${run.check.ari.toFixed(2)}).`;
 }

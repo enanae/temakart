@@ -173,6 +173,16 @@ export function computerHelpLines(project, facts) {
     const named = patterns.map((p) => `“${p.name}” (${readIn(p).toLocaleString('en-GB')} of ${count(p.answerIds.length, 'answer')} read)`).join(', ');
     const anyRead = patterns.some((p) => readIn(p) > 0);
     lines.push(`I named ${patterns.length === 1 ? 'one cluster or topic' : `${count(patterns.length, 'cluster or topic', 'clusters or topics')}`} as ${patterns.length === 1 ? 'a pattern' : 'patterns'}: ${named}.${anyRead ? ' Each was read most typical answer first, as a pattern to read, not as a finding (Nelson 2020). The clusters chose what was read first; the categories come from the codes I applied.' : ''}`);
+    // Design round 42: names checked blind in Pattern confirmation.
+    const checked = patterns.filter((p) => Object.keys(p.checked ?? {}).length);
+    if (checked.length) {
+      const result = (p) => {
+        const inside = new Set(p.answerIds);
+        const part = (want) => { const d = Object.entries(p.checked).filter(([id]) => inside.has(id) === want); return `${d.filter(([, fits]) => fits).length} of ${d.length}`; };
+        return `“${p.name}” fit ${part(true)} answers in the cluster and ${part(false)} outside`;
+      };
+      lines.push(`In Pattern confirmation I checked ${checked.length === 1 ? 'the name' : 'each name'} on a random sample of answers to the same question, half from the cluster and half from outside it, without seeing which was which until I had decided (Nelson 2020): ${checked.map(result).join('; ')}.`);
+    }
   }
   if (facts.modelId && (fromSimilar || accepted || runs.length || project.help === HELP.WHILE)) {
     lines.push('The embedding model can miss irony, some negations and very short answers, and suggestions seen while coding can anchor the coder (Parasuraman and Manzey 2010).');

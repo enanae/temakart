@@ -19,7 +19,7 @@ import { adjustedRand } from '../../core/clustering.js';
 import { typicalWordsOf } from '../../core/clusterWords.js';
 import { stopWordsOf } from '../../core/wordCounts.js';
 import { noteClusterRun, noteTopicRun, noteSweep, setSeed, setUnit, settingsOfRun, settingsOfTopicRun, COMPUTER_UNITS } from '../../core/computerTools.js';
-import { GROUP_KINDS, TYPICAL, RANDOM, SWEEP_KS, defaultSettings, runToKeep, shownGroups, typicalOrder, randomPick, stableLine, readLine, hasNumber, sweepRow, mostStable, sweepTrailLine } from '../../core/groupRuns.js';
+import { GROUP_KINDS, TYPICAL, RANDOM, SWEEP_KS, defaultSettings, runToKeep, shownGroups, typicalOrder, randomPick, stableLine, stayedOf, readLine, hasNumber, sweepRow, mostStable, sweepTrailLine } from '../../core/groupRuns.js';
 import { MODELS, chosenModel } from '../../embed/modelChoice.js';
 import { modelPartHtml, wireModelPart } from './modelPart.js';
 import { memoBlockHtml, wireMemoBlocks, aboutOf } from '../memoBlock.js';
@@ -41,11 +41,12 @@ const METHODS = {
 const SHORT = { kmeans: 'k-means', hdbscan: 'HDBSCAN', gsdmm: 'GSDMM', lda: 'LDA', nmf: 'NMF', agglomerative: 'agglomerative clustering' };
 const NOUN = { [GROUP_KINDS.CLUSTER]: 'cluster', [GROUP_KINDS.TOPIC]: 'topic' };
 const MAX_K = 30;
+const BEST = 'best';
 
 const HELP = {
   cluster: 'Clustering puts answers with similar embeddings together. k-means splits everything into k clusters; every answer lands in one, also answers that fit none well, so it is the simplest to report. HDBSCAN, as in BERTopic, finds dense regions after UMAP, so it chooses the number itself and puts answers that fit no cluster well in no cluster: read those on purpose, they may be the rare views.',
   topic: 'Topic models count words, so they need no embedding model and miss ideas said in other words. GSDMM is made for short texts: each answer gets one topic, and it finds the number itself, up to the number set (Yin and Wang 2014). LDA and NMF are built for longer texts that mix topics; on answers of a sentence or two their topics often follow one common word.',
-  number: 'Stable on a rerun means the app ran the same settings again with the next random seed, and the cluster came back with mostly the same answers. The bars show that for every number of clusters from 3 to 12, so you can choose a number you can defend. Stable means found again, not true: a stable cluster is still a pattern to read.',
+  number: 'A rerun is the same settings run again with the next random seed. An answer stayed when it landed in the same cluster again; Moved on a rerun lists the ones that did not. A cluster is stable on a rerun when it and its match share at least half their answers. The bars show that for every number of clusters from 3 to 12, so you can choose a number you can defend. The adjusted Rand index compares the whole run with its rerun: 1 means the same clusters again, 0 means no closer than chance (Hubert and Arabie 1985); it is in the audit trail and under Earlier runs. Stable means found again, not true: a stable cluster is still a pattern to read.',
   read: 'Most typical answers are the closest to the middle of the group (clusters) or use most of its top words (topics). The two random answers are picked with the seed, so you see more than the best examples. A group that changed on a rerun with the next seed is shown last: read it with care, or try another number of groups.',
   map: 'The map is a picture: distances on it are approximate (UMAP), and how big a clump looks says nothing about how many answers it holds.',
 };
@@ -73,7 +74,7 @@ function visitOf(fileName, project, medianWords, options = {}) {
     const question = kept ? kept.question : (questionsOf(options.corpus)[0] ?? null);
     // touched: the person chose the number in the sentence or by a bar, so
     // a run keeps it instead of showing the most stable one.
-    visits.set(fileName, { kind, settings, question, runs: [], open: null, all: new Set(), running: false, error: '', memo: null, naming: '', touched: { [GROUP_KINDS.CLUSTER]: kept?.kind === GROUP_KINDS.CLUSTER, [GROUP_KINDS.TOPIC]: kept?.kind === GROUP_KINDS.TOPIC } });
+    visits.set(fileName, { kind, settings, question, runs: [], open: null, all: new Set(), running: false, error: '', memo: null, naming: '', touched: { [GROUP_KINDS.CLUSTER]: kept?.kind === GROUP_KINDS.CLUSTER && !kept.picked, [GROUP_KINDS.TOPIC]: kept?.kind === GROUP_KINDS.TOPIC && !kept.picked } });
   }
   return visits.get(fileName);
 }
@@ -92,7 +93,9 @@ function sentenceHtml(project, visit, modelName, modelOpen, corpus) {
   const method = select('ctMethod', kind === GROUP_KINDS.CLUSTER ? 'Clustering method' : 'Topic model', METHODS[kind], s.method);
   const k = !hasNumber(s.method)
     ? 'the number of clusters it finds'
-    : `${s.method === 'gsdmm' ? 'at most ' : ''}${select('ctK', kind === GROUP_KINDS.CLUSTER ? 'Number of clusters' : 'Number of topics', counts, s.k)}`;
+    : `${s.method === 'gsdmm' ? 'at most ' : ''}${select('ctK', kind === GROUP_KINDS.CLUSTER ? 'Number of clusters' : 'Number of topics', [[BEST, `the most stable number from ${SWEEP_KS[0]} to ${SWEEP_KS.at(-1)}`], ...counts], visit.touched[kind] ? s.k : BEST)}`;
+  // Design round 42: until a number is chosen, Find compares 3 to 12 and
+  // keeps the most stable, so the sentence says that, not the default 8.
   // Design round 32: asked only when some answer has more than one paragraph.
   const unit = multiParagraph(corpus)
     ? ` on ${select('ctUnit', 'Unit of analysis', [[COMPUTER_UNITS.ANSWER, 'whole answers'], [COMPUTER_UNITS.PARAGRAPH, 'paragraphs']], project.computerTools.unit)}`
@@ -121,8 +124,8 @@ function modelNameOf(project) {
 
 const questionLabel = (corpus, q) => corpus.questionName(q) || `Question ${q}`;
 
-function answerHtml(what, i) {
-  return `<li><span class="small">${esc(what.meta(i))}</span><span class="t">${esc(what.items[i].text)}</span></li>`;
+function answerHtml(what, i, note = '') {
+  return `<li><span class="small">${esc(what.meta(i))}${note}</span><span class="t">${esc(what.items[i].text)}</span></li>`;
 }
 
 function groupHtml(ctx, g, n, open) {
@@ -130,7 +133,9 @@ function groupHtml(ctx, g, n, open) {
   const pattern = patternOf(project.computerTools.patterns, run, g.k);
   const unitNoun = run.unit === 'paragraph' ? 'paragraph' : 'answer';
   const name = `${noun.charAt(0).toUpperCase()}${noun.slice(1)} ${n + 1}`;
-  const stable = g.stable ? 'stable on a rerun' : 'not stable on a rerun';
+  // Design round 42: stability in answers when the rerun is kept.
+  const stayed = ctx.stayed?.byK[g.k];
+  const stable = stayed ? `${stayed.stayed} of ${stayed.total} stayed` : g.stable ? 'stable on a rerun' : 'not stable on a rerun';
   const top = words[g.k] ?? [];
   const head = `<b>${esc(name)}</b>${pattern ? ` <span class="ctPatternName">“${esc(pattern.name)}”</span>` : ''} · ${plural(g.indexes.length, unitNoun)}${top.length ? ` · ${top.slice(0, 3).map(esc).join(', ')}` : ''} · ${stable}`;
   if (!open) {
@@ -140,10 +145,16 @@ function groupHtml(ctx, g, n, open) {
   const typical = ordered.slice(0, TYPICAL);
   const random = randomPick(ordered, typical, RANDOM, run.settings.seed + g.k);
   const all = visit.all.has(g.k);
+  // Design round 42: the answers that landed elsewhere on the rerun, the
+  // least typical first, so the edge of the cluster can be read too.
+  const movedSet = new Set(stayed?.moved ?? []);
+  const moved = ordered.filter((i) => movedSet.has(i) && !typical.includes(i) && !random.includes(i)).reverse().slice(0, RANDOM);
+  const movedNote = (i) => (movedSet.has(i) ? ' · moved on a rerun' : '');
   const list = all
-    ? `<div class="ctAnswers"><h5>All ${g.indexes.length}, most typical first</h5><ol class="famAnswers">${ordered.map((i) => answerHtml(what, i)).join('')}</ol></div>`
-    : `<div class="ctAnswers"><h5>Most typical</h5><ol class="famAnswers">${typical.map((i) => answerHtml(what, i)).join('')}</ol>
-       ${random.length ? `<h5>Random</h5><ol class="famAnswers">${random.map((i) => answerHtml(what, i)).join('')}</ol>` : ''}</div>`;
+    ? `<div class="ctAnswers"><h5>All ${g.indexes.length}, most typical first</h5><ol class="famAnswers">${ordered.map((i) => answerHtml(what, i, movedNote(i))).join('')}</ol></div>`
+    : `<div class="ctAnswers"><h5>Most typical</h5><ol class="famAnswers">${typical.map((i) => answerHtml(what, i, movedNote(i))).join('')}</ol>
+       ${random.length ? `<h5>Random</h5><ol class="famAnswers">${random.map((i) => answerHtml(what, i, movedNote(i))).join('')}</ol>` : ''}
+       ${moved.length ? `<h5>Moved on a rerun (${movedSet.size})</h5><ol class="famAnswers">${moved.map((i) => answerHtml(what, i)).join('')}</ol>` : ''}</div>`;
   const others = ctx.groups.some((x, m) => m !== n && !done.has(x.k));
   // Design round 31: a memo on a pattern with a category is a memo on it.
   const memoAbout = pattern?.categoryId && project.categories.byId(pattern.categoryId) ? { kind: 'category', ref: pattern.categoryId } : { kind: 'project', ref: null };
@@ -228,7 +239,11 @@ export function wireGroupsPart(part, options) {
   if (fold) fold.ontoggle = () => { visit[fold.classList.contains('ctFirstSettings') ? 'firstSettingsOpen' : 'settingsOpen'] = fold.open; };
   for (const r of $$('input[name="ctKind"]', part)) r.onchange = () => { visit.kind = r.value; visit.open = null; redraw(`ctKind-${r.value}`); };
   $('#ctMethod', part).onchange = (event) => { setting().method = event.target.value; redraw('ctMethod'); };
-  $('#ctK', part)?.addEventListener('change', (event) => { setting().k = Number(event.target.value); visit.touched[visit.kind] = true; });
+  $('#ctK', part)?.addEventListener('change', (event) => {
+    const best = event.target.value === BEST;
+    if (!best) setting().k = Number(event.target.value);
+    visit.touched[visit.kind] = !best;
+  });
   const questionBox = $('#ctQuestion', part);
   if (questionBox) questionBox.onchange = () => { visit.question = questionBox.value === '' ? null : questionsOf(corpus).find((q) => String(q) === questionBox.value) ?? null; };
   const unitBox = $('#ctUnit', part);
@@ -319,7 +334,7 @@ function keep(options, visit, { result, settings, what, sweep, picked }) {
   visit.open = null;
   visit.all.clear();
   const why = picked ? `, the most stable number from ${sweep[0].k} to ${sweep.at(-1).k}` : '';
-  options.say(`${plural(r.groups.length, NOUN[kind])}${why}. ${stableLine(r, NOUN[kind])}${carried.length ? ` ${plural(carried.length, 'name')} carried to the new ${NOUN[kind]}s.` : ''}`);
+  options.say(`${plural(r.groups.length, NOUN[kind])}${why}. ${stableLine(r, NOUN[kind], what.unit)}${carried.length ? ` ${plural(carried.length, 'name')} carried to the new ${NOUN[kind]}s.` : ''}`);
   onChange();
 }
 
@@ -362,7 +377,7 @@ function showRun(part, options, visit, run) {
     })();
   const done = new Set(run.read);
   const at = visit.open ?? groups.findIndex((g) => !done.has(g.k));
-  const ctx = { run, what, words, visit, noun, done, groups, project };
+  const ctx = { run, what, words, visit, noun, done, groups, project, stayed: stayedOf(run) };
   const outside = run.labels.filter((x) => x < 0).length;
   const total = groups.reduce((s, g) => s + g.indexes.length, 0);
   const read = groups.reduce((s, g) => s + (done.has(g.k) ? g.indexes.length : 0), 0);
@@ -371,7 +386,7 @@ function showRun(part, options, visit, run) {
   // when this run is drawn, once; the saved project keeps the result.
   if (project.computerTools.patterns.some((p) => p.runAt !== run.at) && carryNames(project, run, what).carried.length) options.onChange();
   const elsewhere = project.computerTools.patterns.filter((p) => p.runAt !== run.at);
-  box.innerHTML = `${elsewhere.length ? `<p class="ctElsewhere small">Named in an earlier run, with no matching ${noun} in this one: ${elsewhere.map((p) => `<span class="ctPatternName">“${esc(p.name)}”</span> ${plural(p.answerIds.length, 'answer')}`).join(', ')}. They stay in Pattern refinement, under Read.</p>` : ''}<p class="ctStable">${plural(groups.length, noun)}${run.picked && run.sweep ? `, the most stable number from ${run.sweep[0].k} to ${run.sweep.at(-1).k}` : ''}${outside ? `, ${plural(outside, what.unit)} in no ${noun}` : ''}. ${esc(stableLine(run, noun))}</p>
+  box.innerHTML = `${elsewhere.length ? `<p class="ctElsewhere small">Named in an earlier run, with no matching ${noun} in this one: ${elsewhere.map((p) => `<span class="ctPatternName">“${esc(p.name)}”</span> ${plural(p.answerIds.length, 'answer')}`).join(', ')}. They stay in Pattern refinement, under Read.</p>` : ''}<p class="ctStable">${plural(groups.length, noun)}${run.picked && run.sweep ? `, the most stable number from ${run.sweep[0].k} to ${run.sweep.at(-1).k}` : ''}${outside ? `, ${plural(outside, what.unit)} in no ${noun}` : ''}. ${esc(stableLine(run, noun, what.unit))}</p>
     <div class="ctGroupsAndMap">
       <div>
         <p class="famProgress"><b>${esc(readLine(run))}</b> · ${read} of ${plural(total, what.unit)}</p>
