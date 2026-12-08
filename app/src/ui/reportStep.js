@@ -14,6 +14,8 @@ import { levelName, propertiesLabel, groupWords } from '../core/methods.js';
 import { writingHtml, writingSideHtml, wireWriting, writesHere, condensing, condenseHtml, findingHolders } from './reportWriting.js';
 import { matrixHtml, wordsHtml } from './reportMain.js';
 import { extrasHtml } from './reportProducts.js';
+import { frequencyTablesHtml } from './frequencyTables.js';
+import { ALL as ALL_QUESTIONS } from './coding/variablesView.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
 import { methodDraft, checklistOf, draftText } from '../core/methodDraft.js';
 import { stepProgress, isStarted, isView } from './stepProgress.js';
@@ -60,6 +62,8 @@ const quotesHtml = (ws, quotes, where) => (quotes.length
 function extrasFor(project) {
   const extras = extrasOf(project).filter((part) => part !== 'counts' || project.countsShown());
   const compares = project.method && routeOf(project).some((s) => s.tool === 'compare');
+  // Expert review Q10: the frequency tables replace students per group.
+  if (mainOf(project) === MAIN.TABLES) return extras;
   return compares && project.countsShown() && !extras.includes('counts') ? ['counts', ...extras] : extras;
 }
 
@@ -74,6 +78,14 @@ function productHtml(ws, context) {
   const first = extrasHtml(ws, lead, context);
   const main = mainOf(ws.project);
   const written = findingsHtml(ws);
+  // Expert review Q10: the tables first, then agreement; the step that
+  // counts by group keeps the group tables; quotes are optional.
+  if (main === MAIN.TABLES) {
+    const groupStep = ws.routeNav?.steps?.find((st) => st.tool === 'compare');
+    return `${frequencyTablesHtml(ws)}${extras}
+      ${groupStep ? `<p class="small">Tables by group and the tests are in ${groupStep.number ? `step ${groupStep.number}, ` : ''}${esc(groupStep.label)}.</p>` : ''}
+      <details class="quotesOptional"${ws.quotesOpen ? ' open' : ''}><summary class="btn small show">Quotes (optional)</summary>${groupsHtml(ws)}</details>`;
+  }
   if (main === MAIN.WORDS) return `${written}${wordsHtml(ws, context, (quotes, where) => quotesHtml(ws, quotes, where))}${extras}`;
   const groups = groupsHtml(ws);
   if (main === MAIN.MATRIX) return `${matrixHtml(ws, context)}${written}<h4 class="reportPart">Themes with quotes</h4>${groups}${extras}`;
@@ -195,7 +207,7 @@ export function renderReportStep(body, ws) {
       <section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>
       <p data-help="Analysis">Under each of your ${esc(ws.project.method?.called ?? 'themes')}, write what it shows, with its quotes inside the text (Braun and Clarke 2006: extracts embedded in an analytic narrative). The panel beside shows the one you are writing: Use as quote puts a coded answer where your cursor was; Use in the text copies a memo in as a paragraph you can edit, and the memo stays as written. Quotes stay linked to their answers, so placeholders from De-identify show in them. Findings as text, under Draft and exports, saves it all for Word.</p>`
-    : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>`}
+    : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${mainOf(ws.project) === MAIN.TABLES ? '' : countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>`}
     ${condensing(ws) ? '' : '<div class="nav"><button class="btn show" id="reportOutputs" data-focus="reportOutputs">Draft and exports</button></div>'}</div>`;
   wireReport(body, ws);
   if (writesHere(ws)) wireWriting(body, ws, answersOf(ws), (answerId) => openQuoted(ws, { answerId, from: 0 }));
@@ -244,6 +256,11 @@ function wireReport(body, ws) {
   const { project } = ws;
   wireCountsSwitch(body, ws);
   wireReadyLine(body, ws);
+  // Expert review Q10: the question of the frequency tables, and whether
+  // the quotes are open, kept while the step redraws.
+  for (const b of $$('.reportProduct [data-question]', body)) b.onclick = () => { ws.variableQuestion = b.dataset.question; ws.focusNext(b.dataset.focus); ws.render(); };
+  const optional = $('.quotesOptional', body);
+  if (optional) optional.ontoggle = () => { ws.quotesOpen = optional.open; };
   const who = (quote) => ws.quoteWho?.(quote.answerId) ?? `answer ${quote.answerId}`;
   for (const button of $$('[data-out]', body)) {
     button.onclick = () => {

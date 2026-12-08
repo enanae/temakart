@@ -249,7 +249,6 @@ Counts and quotes per category	baseline 2026-12-06
 Counts and tables	baseline 2026-12-06
 Counts per category	baseline 2026-12-06
 Counts per code per group	baseline 2026-12-06
-Counts per group, agreement between coders, and quotes	baseline 2026-12-06
 Counts per group, student and answer	baseline 2026-12-06
 Course codes	baseline 2026-12-06
 Data stored in this browser	baseline 2026-12-06
@@ -1351,3 +1350,14 @@ Reliability for each variable	field: Lombard, Snyder-Duch and Bracken 2002, repo
 Training of the coders	field: Lombard, Snyder-Duch and Bracken 2002, reporting elements for intercoder reliability (expert review Q9)
 Where the coding instrument can be found	field: Lombard, Snyder-Duch and Bracken 2002, reporting elements for intercoder reliability (expert review Q9)
 (… ordinal, the rest nominal)	field: levels of measurement, Stevens 1946; Neuendorf 2017
+Frequency tables and agreement between coders	field: frequency table per variable, Neuendorf 2017 ch. 8; APA 7 table form (expert review Q10)
+No value (not in the %)	field: frequency table per variable, Neuendorf 2017 ch. 8; APA 7 table form (expert review Q10)
+(code, present or absent)	field: frequency table per variable, Neuendorf 2017 ch. 8; APA 7 table form (expert review Q10)
+(ordinal, lowest first)	field: frequency table per variable, Neuendorf 2017 ch. 8; APA 7 table form (expert review Q10)
+(nominal)	field: frequency table per variable, Neuendorf 2017 ch. 8; APA 7 table form (expert review Q10)
+Total	field: frequency table per variable, Neuendorf 2017 ch. 8; APA 7 table form (expert review Q10)
+Quotes (optional)	field: frequency table per variable, Neuendorf 2017 ch. 8; APA 7 table form (expert review Q10)
+Intracoder	field: intercoder reliability reporting, Lombard, Snyder-Duch and Bracken 2002; Krippendorff 2019 (expert review Q10)
+Intercoder	field: intercoder reliability reporting, Lombard, Snyder-Duch and Bracken 2002; Krippendorff 2019 (expert review Q10)
+% agreement	field: intercoder reliability reporting, Lombard, Snyder-Duch and Bracken 2002; Krippendorff 2019 (expert review Q10)
+Kappa	field: intercoder reliability reporting, Lombard, Snyder-Duch and Bracken 2002; Krippendorff 2019 (expert review Q10)

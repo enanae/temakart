@@ -65,3 +65,11 @@ test('Q11: in quantitative content analysis the unit is the whole answer, and no
   assert.equal(codesWholeAnswers({ id: 'qca', kind: 'conventional' }), false);
   assert.equal(codesWholeAnswers(null), false);
 });
+
+test('Q10: the quant report leads with frequency tables and agreement; no students-per-group table', async () => {
+  const { mainOf, productName, extrasOf, MAIN } = await import('../src/core/report.js');
+  const project = new Project({ method: QUANT });
+  assert.equal(mainOf(project), MAIN.TABLES);
+  assert.equal(productName(project), 'Frequency tables and agreement between coders');
+  assert.deepEqual(extrasOf(project), ['agreement']);
+});
