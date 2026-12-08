@@ -4,7 +4,7 @@
 // code, codebook, categories, negative cases, compare groups) and "reading"
 // (paragraphs with similar ones beside, grow a theme, outliers). The route
 // moves between them, so the person sees one row of steps.
-import { presetFor, TOOLS, TOOL_STATE, LOOP, METHODS } from './methods.js';
+import { presetFor, TOOLS, TOOL_STATE, LOOP, METHODS, startsFromCodebook } from './methods.js';
 import { HELP } from './project.js';
 
 export const SCREENS = Object.freeze({ CODING: 'coding', READING: 'reading' });
@@ -39,7 +39,11 @@ const HOMES = {
   compare: { screen: SCREENS.CODING, tab: 'compare' },
   newCodesCurve: { screen: SCREENS.CODING, tab: 'saturation' },
   intercoder: { screen: SCREENS.CODING, tab: 'coders' }, // epic F
-  frameworkMatrix: { screen: SCREENS.CODING, tab: 'matrix' }, // epic D0
+  // Design round 53: quantitative content analysis, before coding all answers.
+  hypotheses: { screen: SCREENS.CODING, tab: 'hypotheses' },
+  frameworkMatrix: { screen: SCREENS.CODING, tab: 'matrix', view: 'chart' }, // epic D0
+  // Design round 54: Gale's Interpreting, the whole matrix to read across.
+  interpretMatrix: { screen: SCREENS.CODING, tab: 'matrix', view: 'whole' },
   // Theoretical or axial coding: compare two, relate, sort memos (round 4).
   relate: { screen: SCREENS.CODING, tab: 'relate' },
   // Gale's stage 3 and King's preliminary coding: open coding of a few
@@ -108,10 +112,10 @@ function inOwnWords(label, from, to) {
 
 // A step of the kind's own loop (epic H12) carries true as a third item.
 // before11: the kind's steps as they were before routes version 11.
-function joinedSteps(method, before11 = false) {
+function joinedSteps(method, before11 = false, before14 = false) {
   const preset = presetFor(method.id, method.kind);
   const { loop } = preset;
-  const own = before11 ? preset.stepsBefore11 : preset.steps;
+  const own = before11 ? preset.stepsBefore11 : before14 ? preset.stepsBefore14 : preset.steps;
   const steps = own.map(([label, tool], i) => [label, tool, loop.type === LOOP.DEFINED && i >= loop.from && i <= loop.to]);
   const named = new Set(steps.map(([, tool]) => tool));
   const added = [];
@@ -151,7 +155,9 @@ export function corpusToolOn(project, tool) {
 
 // Switched-off tools leave the route; a tool switched on but named in no
 // step gets a step of its own, after the first reading step.
-const FIRST_PASS = ['focusedCoding'];
+// Design round 54 (directed D3): Hsieh and Shannon code what fits no code
+// right after coding with the codebook, before grouping or testing.
+const FIRST_PASS = ['focusedCoding', 'noCodeFits'];
 const BEFORE_READING = ['familiarisation'];
 // Design round 14: comparing groups needs the categories or themes, so a
 // Compare groups step the method does not place goes right before the
@@ -165,8 +171,8 @@ const AT_THE_END = ['compare'];
 // for thematic analysis with Theme suggestions).
 
 
-function methodSteps(project, { withSimilarStep = false, compareEarly = false, before11 = false } = {}) {
-  const joined = joinedSteps(project.method, before11);
+function methodSteps(project, { withSimilarStep = false, compareEarly = false, before11 = false, before14 = false } = {}) {
+  const joined = joinedSteps(project.method, before11, before14);
   const on = (tool) => tool === 'report' || toolOn(project, tool, joined);
   const named = new Set(joined.map(([, tool]) => tool));
   const ownStep = (id) => id !== 'similar' || withSimilarStep;
@@ -287,11 +293,14 @@ const VARIANT_PURPOSES = {
   'gt/computational|Pattern refinement': 'Read the answers of each pattern closely, most typical first, and code them in your own words (Nelson 2020).',
   'phen/marton|Categories of description': 'Sort answers that show the same way of seeing into a category of description, and name each one (Marton 1981).',
   'phen/akerlind|Draft categories': 'Sort answers that show the same way of seeing into a draft category of description, and name each one (Åkerlind 2005).',
-  'phen/marton|Negative cases': 'Check your categories of description against answers that may not fit them.',
-  'phen/akerlind|Test categories against the answers': 'Check your draft categories against answers that may not fit them, and revise the categories (Åkerlind 2005).',
+  'phen/marton|Test categories against the answers': 'Go back to the answers: does each one sit in the category you put it in, and does each category show a way of seeing that differs from the others? Move answers and revise the categories until they are stable (Marton 1986).',
+  'phen/akerlind|Test categories against the answers': 'Go back to the answers with your draft categories: move answers that sit in the wrong category, and revise the categories where answers do not fit any (Åkerlind 2005).',
   'dca/hsiehShannon|Group codes into categories': 'Put new codes under the categories from theory, or make new categories for what the theory does not cover (Hsieh and Shannon 2005).',
   'dca/mayringDeductive|Trial coding and revision': 'Code part of the answers with the coding agenda, then revise its definitions, anchor examples and coding rules where they did not decide (Mayring 2014).',
   'dca/mayringDeductive|Categories': 'Optional: group the categories of the coding agenda under main categories.',
+  'quant/emergent|Preliminary coding': 'Code the first sample openly, in your own words, until new codes stop coming. These codes become your codebook in the next step (Neuendorf 2017, emergent coding).',
+  'quant/emergent|Codebook with definitions': 'Turn your codes into a codebook: merge and rename them, write a definition for each, and group values under variables. Then the codebook is fixed (Neuendorf 2017).',
+  'quant/emergent|Code all answers': 'Code all answers with the codebook as it stood when the coders agreed; a changed codebook needs a new agreement test (Krippendorff 2019).',
   'quant/krippendorff|Code all answers': 'Code all answers with the codebook as it stood when the coders agreed; a changed codebook needs a new agreement test (Krippendorff 2019).',
   'fw/gale|Interpreting': 'Read across the matrix: compare students and groups, map connections, and write your interpretation (Gale et al. 2013).',
   // Design round 52: Malterud (2012), systematic text condensation.
@@ -303,8 +312,17 @@ const VARIANT_PURPOSES = {
   'gt/tjora|Empirical close coding': 'Code close to the words in the answers, often in the students’ own words (in vivo codes), not in the words of your questions or theory (Tjora 2021).',
   'gt/tjora|Code grouping': 'Put codes that belong together in a code group and name it. Go on until every code is in a group (Tjora 2021).',
   'gt/tjora|Concept development': 'Name a concept for each code group: say what the group is about, and check that the concept fits the codes in it (Tjora 2021).',
-  'gt/straussian|Selective coding': 'Choose the core category, tick the categories and codes that relate to it, and code the remaining answers for those (Strauss and Corbin 1990).',
+  'gt/straussian|Selective coding': 'Choose the core category, relate the other categories to it, and write the storyline that integrates them; code the remaining answers for those (Strauss and Corbin 1990).',
   'abd/timmermans|Read and code': 'Read whole answers and code them, or parts of them, in your own words, noting where the theories you bring do not explain them (Timmermans and Tavory 2012).',
+  // Design round 54 (method review, 8 Dec 2026): each step says the job
+  // its own kind gives it.
+  'fw/gale|Working analytical framework': 'Group the codes from the first students’ answers into categories; this is the framework you will index the rest with, and you may still change it (Gale et al. 2013).',
+  'ta/codebook|First template of codes': 'Group the codes from preliminary coding into a first template: themes, with codes under them (King 2012).',
+  'hyb/fereday|Connect codes and identify themes': 'Put codes that belong together, from the codebook and from the answers, under a theme and name it (Fereday and Muir-Cochrane 2006).',
+  'hyb/fereday|Check against the data': 'Go back to the answers, theme by theme: does each coded answer fit its theme? Move or remove the ones that do not (Fereday and Muir-Cochrane 2006).',
+  'gt/computational|Pattern confirmation': 'Check each pattern on answers it was not found in: read a sample blind and decide whether the pattern holds (Nelson 2020).',
+  'abd/timmermans|Outliers': 'Read the answers least like the others: which ones surprise you, in the light of the theories you bring (Timmermans and Tavory 2012)?',
+  'sum/hsiehShannon|Choose search terms': 'Choose the words or phrases to study, from your question, from the literature, or from the word frequencies (Hsieh and Shannon 2005).',
 };
 const variantPurpose = (method, label) => (method ? VARIANT_PURPOSES[`${method.id}/${method.kind}|${label}`] ?? null : null);
 
@@ -318,7 +336,7 @@ export function purposeOf(tool, method) {
   if (tool === 'similar' && method?.id === 'gt') return 'Compare each answer with the most similar answers, or with the answers coded with one of your codes.';
   if (tool === 'newCodesCurve' && method?.id === 'gt') return 'Judge, category by category, whether new data still adds to it, and write why. For one that is not yet saturated, choose which answers to read next (theoretical sampling). The curve of new codes shows code saturation only.';
   if (tool === 'relate') return (method?.id === 'gt' ? RELATE_PURPOSE[method.kind] ?? RELATE_PURPOSE.constructivist : RELATE_PURPOSE.other);
-  if (tool === 'readCode' && METHODS.find(({ id }) => id === method?.id)?.group !== 'inductive' && method) {
+  if (tool === 'readCode' && method && startsFromCodebook(method)) {
     return 'Read whole answers and code them, or parts of them, with your codebook, adding codes where it falls short.';
   }
   const note = TOOLS.find(({ id }) => id === tool)?.note ?? '';

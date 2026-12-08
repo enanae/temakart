@@ -5,9 +5,11 @@
 import { $, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
+import { reliabilitySampleSize } from '../../core/hypotheses.js';
 import { lookedAt, agreementOf, variableAgreementOf, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
 import { OVERLAPS } from '../../core/segmentAgreement.js';
 import { markedHtml, twoCodingsHtml, placeWords } from './parts.js';
+import { sampleStripSvg, dataFlowSvg, alphaScaleSvg } from './helpDrawings.js';
 
 const coding = (ws) => ws.routeNav.nameOf(['readCode'], 'the coding step');
 const codebook = (ws) => ws.routeNav.nameOf(['codeCards'], 'the Codebook step');
@@ -33,9 +35,12 @@ function sharePart(ws) {
 const shareOf = (n, total) => { const p = (100 * n) / Math.max(1, total); return p < 1 ? 'under 1 %' : `${Math.round(p)} %`; };
 
 function samplePart(ws) {
-  const total = ws.answers.length;
   const sample = ws.project.coders.sample;
+  const skip = sample?.skip ?? ws.reliabilitySkip?.() ?? [];
+  const total = skip.length && ws.reliabilityPool ? ws.reliabilityPool(skip).length : ws.answers.length;
   const size = sample ? sample.ids.length : defaultSampleSize(total);
+  // Design round 53: Lacy and Riffe (1996), for this file.
+  const least = reliabilitySampleSize(total);
   const progress = sampleProgress(ws.project);
   const recoding = ws.project.coders.recode;
   const done = progress && progress.done >= progress.size;
@@ -43,8 +48,9 @@ function samplePart(ws) {
   return `<div class="sampleLine">
       <label class="small" for="sampleSize">Sample</label>
       <input class="field sampleSize" type="number" min="1" max="${total}" id="sampleSize" data-focus="sampleSize" value="${size}">
-      <span class="small">answers of ${total} (${shareOf(size, total)}), in random order, the same for your partner</span></div>
-    <p data-help="Reliability sample">The coding step shows answers in a fixed random order, made from each answer’s id, so it is the same on every computer with the same data file. The sample is its first answers. Check reliability on at least 10 % of the answers (O’Connor and Joffe 2020 suggest 10 to 25 %) and at least 50 (Neuendorf 2017). The size goes with your codebook file, and the coding file lists the sample’s answer ids.</p>
+      <span class="small">answers of ${total}${skip.length ? ' outside the first sample' : ''} (${shareOf(size, total)}), in random order, the same for your partner. Lacy and Riffe (1996): at least ${least}.</span></div>
+    ${sampleStripSvg(size, total, least)}
+    <p data-help="Reliability sample">The coding step shows answers in a fixed random order, made from each answer’s id, so it is the same on every computer with the same data file. The sample is its first answers. Check reliability on at least 10 % of the answers (O’Connor and Joffe 2020 suggest 10 to 25 %) and at least 50 (Neuendorf 2017). Lacy and Riffe’s number is the smallest sample with 95 % confidence that the coders agree on at least 85 % of all the answers, if they agree on 90 % of the sample. Answers of the students you drafted the codes on (the first sample) are left out, since agreement on them would look better than it is. The size goes with your codebook file, and the coding file lists the sample’s answer ids.</p>
     <div class="nav"><button class="btn small ${done ? '' : 'go '}" id="codeSample" data-focus="codeSample">${recoding ? 'Code the sample again' : 'Code the sample'}</button>${count}</div>`;
 }
 
@@ -52,7 +58,7 @@ function savePart(ws) {
   const seen = lookedAt(ws.project).filter((id) => ws.indexById.has(id)).length;
   return `<li class="coderPart"><h3>Code the sample alone, then export your coding file</h3>
     ${samplePart(ws)}
-    <p class="small">The coding file holds ids, fingerprints and your codes for ${plural(seen, 'answer')}, never interview text or memos.</p>
+    <p class="small">The coding file holds ids, fingerprints and your codes for the ${plural(seen, 'answer')} you have looked at, never interview text or memos.</p>
     <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have looked at, the answer id, a fingerprint of the answer and your codes. It never holds interview text or memos.</p>
     <label class="cardField"><span>Your name or initials, so the two files can be told apart</span>
       <input class="field" id="coderName" data-focus="coderName" value="${esc(ws.project.coders.me)}" autocomplete="off" maxlength="40"></label>
@@ -127,7 +133,7 @@ function alphaBlock(ws) {
   const a = agreementOf(ws.project);
   const rows = a.codes.map((c) => `<tr><th scope="row">${esc(c.code)}</th><td>${c.both}</td><td>${c.onlyMine}</td><td>${c.onlyTheirs}</td><td>${percent(c.agreement)}</td><td>${fixed(c.kappa)}</td><td>${alphaText(c.alpha)}</td></tr>`).join('');
   const sampled = ws.project.coders.sample ? ' in the reliability sample' : '';
-  return `${head}${variableTable(ws)}<h3 class="unitHead" id="answerTitle">By whole answer</h3><div class="satTable alphaTable"><table aria-labelledby="answerTitle">
+  return `${head}${alphaScaleSvg(a.overall)}${variableTable(ws)}<h3 class="unitHead" id="answerTitle">By whole answer</h3><div class="satTable alphaTable"><table aria-labelledby="answerTitle">
     <thead><tr><th scope="col">Code</th><th scope="col">Both applied it</th><th scope="col">${self(ws) ? 'Only the second time' : 'Only you'}</th><th scope="col">Only ${esc(partnerLower(ws))}</th><th scope="col">Agreement</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th></tr></thead>
     <tbody>${rows}</tbody>
     <tfoot><tr><th scope="row">All codes</th><td></td><td></td><td></td><td>${percent(a.agreement)}</td><td>${fixed(a.kappa)}</td><td>${alphaText(a.overall)}</td></tr></tfoot></table>
@@ -236,7 +242,7 @@ function comparePart(ws) {
 export function renderCodersTab(body, ws) {
   const step = ws.routeNav.step?.tool === 'intercoder' ? ws.routeNav.step.label : 'Intercoder reliability';
   body.innerHTML = `${reportHtml(ws)}<div class="cmpTop"><div><h2 class="toolHead">${esc(step)}</h2>
-    <span class="small">This app sends nothing; you share the files yourselves.</span></div></div>
+    ${dataFlowSvg()}</div></div>
     <ol class="coderParts">${sharePart(ws)}${savePart(ws)}${comparePart(ws)}</ol>`;
   wireCompare(body, ws);
   $('#codersClose', body)?.addEventListener('click', () => ws.closeCodersReport());

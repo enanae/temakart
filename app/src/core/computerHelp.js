@@ -64,10 +64,10 @@ export const MISLEADS = Object.freeze({
 // mislead, for those outputs only, instead of a general text about all of
 // them. Name and one line of what it did, in plain words.
 export const COMPUTER_DID = Object.freeze({
-  similar: ['Similar answers', 'Found on this computer by the embedding model: answers whose embeddings point the same way as this one.'],
+  similar: ['Similar answers', 'Found on this computer by the embedding model: the answers closest in meaning to this one. The underline marks the words they share with it.'],
   wholeMap: ['Map of all answers', 'Every answer placed by the embedding model, so that similar answers lie near each other.'],
   growTheme: ['Suggestions', 'Answers close to the ones with a code, but without it yet.'],
-  negativeCases: ['Negative cases', 'Coded answers least like the rest of their code, by their embeddings.'],
+  negativeCases: ['Least typical', 'Coded answers least like the rest of their code, by their embeddings. Only you can judge whether one contradicts the code, which makes it a negative case.'],
   outliers: ['Outliers', 'Answers with no close neighbour among other students’ answers. Very short answers and answers that repeat someone else’s sentence are left out.'],
   patterns: ['Clusters and topic models', 'Clusters of answers from their embeddings, or topics from the words they share.'],
   wordCounts: ['Word frequencies', 'Words counted as written, on this computer.'],

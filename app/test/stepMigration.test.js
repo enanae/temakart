@@ -116,7 +116,8 @@ test('matchingStep falls back to the last step when nothing after is left', () =
 
 test('an Åkerlind project saved with routes version 1 opens on the step it was on', () => {
   // [saved step, tool that step opened in version 1]
-  const cases = [[2, 'familiarisation'], [3, 'categories'], [4, 'negativeCases'], [5, 'outcomeSpace'], [6, 'compare'], [7, 'readCode'], [8, 'report']];
+  // Routes version 14: the Test step opens the Reviewing columns.
+  const cases = [[2, 'familiarisation'], [3, 'categories'], [4, 'reviewThemes'], [5, 'outcomeSpace'], [6, 'compare'], [7, 'readCode'], [8, 'report']];
   for (const [step, tool] of cases) {
     const project = projectWith('phen', 'akerlind', step);
     moveSavedStep(project, AFTER, undefined);
@@ -189,9 +190,21 @@ test('routes version 4: directed and quantitative content analysis without Word 
     moveSavedStep(project, AFTER, 3);
     assert.equal(toolAt(project), tool, `${id}/${kind} step ${step}`);
   }
-  const now = projectWith('quant', 'krippendorff', 4);
+  const now = projectWith('quant', 'krippendorff', 5);
   moveSavedStep(now, AFTER, ROUTES_VERSION);
   assert.equal(toolAt(now), 'compare');
+});
+
+// Design round 53: routes version 13 puts a Hypotheses step before Code all
+// answers in quantitative content analysis; work saved before stays on its
+// tool.
+test('routes version 13: quantitative content analysis gains Hypotheses and saved steps keep their tool', () => {
+  // Version 12 route: deidentify codeCards intercoder readCode compare report
+  for (const [step, tool] of [[1, 'codeCards'], [2, 'intercoder'], [3, 'readCode'], [4, 'compare'], [5, 'report']]) {
+    const project = projectWith('quant', 'krippendorff', step);
+    moveSavedStep(project, AFTER, 12);
+    assert.equal(toolAt(project), tool, `step ${step}`);
+  }
 });
 
 test('routes version 5: Glaser’s Selective coding has its own step, after Group codes into categories', () => {
@@ -213,7 +226,7 @@ test('routes version 6: new steps for missing phases keep saved work on its step
   const cases = [
     ['ta', 'reflexive', 4, 'defineCategories'], // was: deidentify familiarisation readCode categories defineCategories
     ['ta', 'reflexive', 3, 'categories'],
-    ['ta', 'codebook', 2, 'codeCards'], // was: deidentify familiarisation codeCards readCode
+    ['ta', 'codebook', 2, 'categories'], // was: deidentify familiarisation codeCards readCode; First template opens the categories since version 14
     ['ta', 'codebook', 3, 'readCode'],
     ['fw', 'gale', 3, 'readCode'], // Indexing, not the new Coding step
     ['hyb', 'fereday', 2, 'readCode'], // was: deidentify codeCards readCode

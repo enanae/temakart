@@ -63,7 +63,7 @@ function groupUnderHtml(ws, category) {
 
 function codeItem(ws, code) {
   const chosen = ws.chosenCode === code || ws.pickedCodes().includes(code);
-  return `<button class="code${chosen ? ' chosen' : ''}" draggable="true" data-drag="${esc(code)}" data-focus="code-${esc(code)}" aria-pressed="${chosen}">${esc(code)} <span class="count" aria-label="${plural(codeCount(ws, code), 'student')}">${codeCount(ws, code)}</span></button>`;
+  return `<button class="code${chosen ? ' chosen' : ''}" draggable="true" data-drag="${esc(code)}" data-focus="code-${esc(code)}" aria-pressed="${chosen}">${esc(code)} <span class="count students" aria-label="${plural(codeCount(ws, code), 'student')}">${codeCount(ws, code)}</span></button>`;
 }
 
 function looseBox(ws) {
@@ -291,7 +291,7 @@ function toolTitle(ws, view) {
   if (view === 'define') return `<h2 class="toolHead">${g.Many}: names and definitions</h2>`;
   if (view === 'map' && isPhen(ws)) return '<h2 class="toolHead">Outcome space</h2>';
   if (view === 'map') return `<h2 class="toolHead">${g.Many} on a map</h2>`;
-  return `<h2 class="toolHead">Your codes and ${g.many}</h2><span class="small">Numbers count students, not answers.</span>`;
+  return `<h2 class="toolHead">Your codes and ${g.many}</h2><span class="small studentsKey" aria-label="Numbers count students, not answers."><span class="count students" aria-hidden="true">12</span> = 12 students</span>`;
 }
 
 export function renderCategoriesTab(body, ws) {

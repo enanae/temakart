@@ -31,11 +31,19 @@
 //   reading" is no longer a step where the coding screen already shows
 //   similar answers. A project on that step moves to the reading step
 //   before it, which shows the same answers.
+// - Routes version 13 (design round 53, 8 Dec): quantitative content
+//   analysis gets a Hypotheses step before Code all answers.
 // - Routes version 11 (design round 17, 6 Dec): a step that opened the
 //   same screen as an earlier step of the same phase is gone (Charmaz's
 //   Constant comparison, Graneheim and Lundman's Themes (latent), Mayring's
 //   Revise after 10 to 50 %). A project on one moves to the step that
 //   opens that screen.
+// - Routes version 14 (design round 54, method review): each step opens
+//   its own kind's tool (Gale's Interpreting the whole matrix,
+//   phenomenography's and Fereday's tests the Reviewing columns, the
+//   working framework and first template the categories), and steps that
+//   shared one job are merged (template Themes, Fereday's Connect codes).
+//   The routes before are the kinds' stepsBefore14.
 import { routeOf } from './route.js';
 
 export const ROUND_5_ROUTES_LIVE = Date.UTC(2026, 11, 6, 0, 35, 41);
@@ -116,6 +124,11 @@ const ROUTES_BEFORE_VERSION_6 = {
   'hyb/fereday': without('familiarisation'),
 };
 const ROUTES_BEFORE_VERSION_12 = ['gt/straussian'];
+// Before version 13 (design round 53): no Hypotheses step in quantitative
+// content analysis.
+const ROUTES_BEFORE_VERSION_13 = { 'quant/krippendorff': without('hypotheses') };
+// Version 14: a step that kept its place under another name.
+const SAME_STEP_14 = { 'phen/marton': { 'Negative cases': 'Test categories against the answers' } };
 const ROUTES_BEFORE_VERSION_3 = { 'gt/straussian': withCodebook, 'gt/classic': withCodebook, 'gt/constructivist': categoriesFirst };
 
 // Whether the person changed the route: tools switched on or off, or
@@ -160,6 +173,24 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
+  // Version 14, the newest (design round 54). Some steps kept their name
+  // and place but open another tool now, so a step is matched to today's
+  // by its name first (bridge), and by its tool before that.
+  const steps14 = routeOf(project, { before14: true });
+  const before14 = steps14.map((step) => step.tool);
+  const today = routeOf(project);
+  const renamed = SAME_STEP_14[key] ?? {};
+  const bridge = steps14.map(({ label, tool }) => today.find((step) => step.label === (renamed[label] ?? label))?.tool ?? tool);
+  if (before14.join() !== later.join()) {
+    if (!(routesVersion >= 14)) worked.unshift(before14);
+    later = before14;
+  }
+  // Version 13, the newest (design round 53): the Hypotheses step.
+  const before13 = ROUTES_BEFORE_VERSION_13[key]?.(later);
+  if (before13) {
+    if (!(routesVersion >= 13)) worked.unshift(before13);
+    later = before13;
+  }
   // Version 12 (design round 36): the Straussian route makes categories
   // before axial coding and gains Selective coding. Its route before that
   // is the one version 11 kept (stepsBefore11).
@@ -170,7 +201,7 @@ export function moveSavedStep(project, savedAt, routesVersion) {
       later = before12;
     }
   }
-  // Version 11, the newest: the kinds' steps before design round 17. Every
+  // Version 11: the kinds' steps before design round 17. Every
   // older route is worked out from these.
   const old = routeOf(project, { before11: true }).map((step) => step.tool);
   if (old.join() !== later.join()) {
@@ -218,6 +249,6 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   const routes = [...changes, now];
   for (let i = 0; i < changes.length; i += 1) {
     if (project.step >= routes[i].length) return;
-    project.step = matchingStep(routes[i], routes[i + 1], project.step);
+    project.step = matchingStep(routes[i] === before14 ? bridge : routes[i], routes[i + 1], project.step);
   }
 }

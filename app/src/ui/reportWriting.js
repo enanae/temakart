@@ -37,8 +37,8 @@ export const condensing = (ws) => ws.routeNav?.step?.tool === 'condensation';
 const condensateWord = (ws) => writingWords(ws.project.method)?.condensate ?? 'Condensate';
 
 function condensateHtml(ws, category, label) {
-  return `<label class="diff"><b>${esc(label)}</b>
-      <textarea class="field" data-condensate="${category.id}" data-focus="condensate-${category.id}" rows="${rows(category.condensate ?? '')}">${esc(category.condensate ?? '')}</textarea></label>`;
+  return `<label class="diff condensate"><b>${esc(label)}</b>
+      <textarea class="field analysisText" data-condensate="${category.id}" data-focus="condensate-${category.id}" rows="${rows(category.condensate ?? '')}">${esc(category.condensate ?? '')}</textarea></label>`;
 }
 
 // The condensation step: each code group (and each group under it) with
@@ -215,7 +215,7 @@ export function wireWriting(body, ws, known, openAnswer) {
   for (const area of $$('[data-condensate]', body)) {
     grow(area);
     area.oninput = () => { project.writeCondensate(book.byId(area.dataset.condensate), area.value); grow(area); ws.save(); };
-    area.onchange = () => { project.noteCondensate(book.byId(area.dataset.condensate)); ws.save(); };
+    area.onchange = () => { project.noteCondensate(book.byId(area.dataset.condensate)); ws.save(); if (ws.container) markRailThings(ws.container, ws); };
   }
   const who = (answerId) => ws.quoteWho?.(answerId) ?? `answer ${answerId}`;
   for (const button of $$('[data-place]', body)) {
@@ -297,7 +297,7 @@ function wireSide(side, ws, known, openAnswer) {
 export function writingThings(ws) {
   if (!writesHere(ws)) return [];
   return ws.project.categories.ordered().map((c) => {
-    const words = wordCount(c);
+    const words = condensing(ws) ? String(c.condensate ?? '').split(/\s+/).filter(Boolean).length : wordCount(c);
     return { id: c.id, nameHtml: hlName(c), count: words ? plural(words, 'word') : 'Not written', share: null, colour: c.colour, left: words ? 0 : 1, current: ws.reportFocus === c.id };
   });
 }
