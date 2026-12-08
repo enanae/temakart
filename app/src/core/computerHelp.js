@@ -56,6 +56,8 @@ export const MISLEADS = Object.freeze({
   keywords: 'Depends on spelling and the stop-word list.',
   // Design round 51 (Help panels): the rules that find words to check.
   deidentify: 'Misses details that identify without a name.',
+  // Design round 55.
+  machineCoding: 'Copies your mistakes; may code some groups worse.',
 });
 
 // Design round 51 (8 Dec 2026, Help panels by job): a screen marks the
@@ -72,6 +74,7 @@ export const COMPUTER_DID = Object.freeze({
   patterns: ['Clusters and topic models', 'Clusters of answers from their embeddings, or topics from the words they share.'],
   wordCounts: ['Word frequencies', 'Words counted as written, on this computer.'],
   keywords: ['Keywords (keyness)', 'Words much more common in one group than in the others (log-likelihood).'],
+  machineCoding: ['Machine-assisted coding', 'A model trained on this computer from the answers you coded (logistic regression on their embeddings), checked on answers it did not learn from. Kept only while the page is open.'],
   deidentify: ['Words to check', 'Found by simple rules: lists of first names, places, universities and colleges, course codes, and capital letters in the middle of a sentence.'],
 });
 
@@ -91,6 +94,7 @@ export const MISLEAD_SOURCES = Object.freeze([
   ['Reading order', 'What you read first shapes your first codes. Next most different reads by maximum variation, Next answer in a random order; the method section draft says which you used.', 'Patton 2015'],
   ['Clustering and topic models', 'Clusters and topics change with their number (k), the random seed, the unit and the word list, so the app runs each again with another seed. A cluster is a pattern to read, not a finding. Topic models fit short answers poorly; GSDMM is made for short texts.', 'Denny and Spirling 2018; Grimmer and Stewart 2013; Chang and colleagues 2009; Yin and Wang 2014'],
   ['Computer first (computer-led)', 'If you only name the computer’s clusters, the categories are the algorithm’s. Nelson’s computational grounded theory detects patterns, refines them by close reading, then confirms them across all the answers.', 'Nelson 2020; Carlsen and Ralund 2022; Baumer and colleagues 2017'],
+  ['Machine-assisted coding', 'A classifier learns your coding, mistakes included, and is checked against you on answers it did not learn from. Errors that differ by group bias a comparison between groups, so it is checked per group; it codes only where it is sure and only values with enough examples.', 'Schonlau and Couper 2016; Song and colleagues 2020; TeBlunthuis, Hase and Chan 2024'],
   ['Word frequencies and keywords', 'Counts depend on spelling: dialect forms count as different words, and the stop-word list decides what disappears. Search the variants and name the list.', 'Baker 2006; Denny and Spirling 2018'],
   ['Chatbots (generative AI)', 'Not in temakart. Sending interview text to an outside service is usually not allowed for yellow or red data, and for reflexive work Braun, Clarke and co-signers reject it.', 'Jowsey and colleagues 2025'],
 ]);

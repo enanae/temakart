@@ -521,9 +521,11 @@ export class CodingWorkspace {
     const n = this.order.length;
     const start = from === null ? -1 : this.placeInOrder.get(from);
     const at = (k) => this.order[(start + k + n) % n];
+    // Design round 55: answers the computer coded are skipped like read ones.
+    const machine = this.project.machineCoded();
     for (let k = 1; k <= n; k++) {
       const i = at(k);
-      if (this.inScope(i) && !this.project.readAnswers.has(this.answers[i].id)) return i;
+      if (this.inScope(i) && !this.project.readAnswers.has(this.answers[i].id) && !machine.has(this.answers[i].id)) return i;
     }
     for (let k = 1; k < n; k++) if (this.inScope(at(k))) return at(k);
     return null;

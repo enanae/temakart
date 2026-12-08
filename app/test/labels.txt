@@ -1297,6 +1297,25 @@ One coding has no value	field: a value left empty by one coder counts as a disag
 Rarest value in the sample	field: rare values in the reliability sample (Krippendorff 2019, ch. 12)
 Test again	plain: run the agreement test again (Neuendorf 2017)
 No value (not in the % or the test)	field: missing values in a cross-tabulation (Neuendorf 2017, ch. 8)
+Machine-assisted coding	field: Nelson and colleagues 2021 (machine-assisted coding); Schonlau and Couper 2016 (semi-automatic coding)
+Group …	plain: groups numbered while group names stay hidden in coding (design round 55)
+(met)	plain: screen reader text for a met condition
+(not met)	plain: screen reader text for an unmet condition
+Codebook unchanged since the agreement test	field: codebook fixed before main coding (Neuendorf 2017)
+By hand	plain: coding by the person
+With the computer	plain: coding with machine-assisted coding
+Time left	plain: time to code the answers left
+Of … answers left, the computer codes … and you code …	plain: the split of the answers left (design round 55)
+Krippendorff’s alpha between you and the computer per group	field: Krippendorff 2019; per-group validation (TeBlunthuis, Hase and Chan 2024)
+Apply to …	plain: apply codes, as Apply code (terminology guide)
+Alpha … overall	field: Krippendorff's alpha
+Under … in …	plain: alpha under 0.800 in named groups
+Apply anyway	plain: as "Test anyway (exploratory)"
+How sure, at least: … % …	field: classification threshold on predicted probability (Schonlau and Couper 2016)
+Undo this run	plain: Undo per guide; run as for clustering runs
+Check again with your new codes	plain: re-run the check (design round 55)
+Check the computer	plain: validation of the classifier against the person's coding (Song and colleagues 2020)
+Checking on the answers you coded…	plain: progress line
 Reliability sample leaves out answers	plain: earlier rounds' reliability samples kept aside, held-out data (design round 56)
 Smallest acceptable alpha	field: Krippendorff 2019, decide the smallest acceptable alpha before the test (design round 56)
 Set before the scores	field: pre-registration of the reliability level, Krippendorff 2019 (design round 56)

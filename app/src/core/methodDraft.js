@@ -302,6 +302,15 @@ export function computerHelpLines(project, facts, tagged = false) {
     about = ['negativeCases'];
     line(`I read ${count(leastRead, 'coded answer')} that the computer placed least like the rest of their code, and judged ${negative ? count(negative, 'of them', 'of them') : 'none of them'} to contradict the code (negative case analysis; Lincoln and Guba 1985).`);
   }
+  // Design round 55: machine-assisted coding, run by run, from the runs
+  // kept (never more than the records show).
+  const machine = (project.machine?.runs ?? []).filter((r) => !r.undone);
+  if (machine.length) {
+    about = ['machineCoding', 'readCode'];
+    const n = (x) => (x === null || x === undefined ? 'could not be computed' : x.toFixed(2));
+    const each = machine.map((r) => `for “${r.variable}”, the computer coded ${count(Object.keys(r.codes).length, 'answer')} of the ${(r.share?.left ?? 0).toLocaleString('en-GB')} left, where it was at least ${Math.round(r.threshold * 100)} % sure; its agreement with my coding on answers it had not learned from was alpha ${n(r.alpha)} (by group: ${r.groups.map((g) => `${g.group} ${g.alpha === null ? 'too few to judge' : n(g.alpha)}`).join(', ')})`).join('; ');
+    line(`After the codebook was fixed and tested for agreement, I used machine-assisted coding (Nelson and colleagues 2021): a multinomial logistic regression on the answers’ embeddings learned from the answers I had coded, and was checked like a second coder with 5-fold cross-validation, per group (TeBlunthuis, Hase and Chan 2024). It coded only where it was sure, only values with at least 20 coded examples, and the rest I coded myself (Schonlau and Couper 2016): ${each}. The model was not kept or shared.`);
+  }
   if (facts.modelId && (fromSimilar || accepted || runs.length || project.help === HELP.WHILE)) {
     about = [...READ, 'growTheme', 'negativeCases', 'outliers'];
     line('The embedding model can miss irony, some negations and very short answers, and suggestions seen while coding can anchor the coder (Parasuraman and Manzey 2010).');
