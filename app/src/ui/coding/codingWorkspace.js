@@ -7,6 +7,8 @@
 //
 // Every change re-draws the tab, so the workspace puts focus back on the
 // control that had it and tells screen readers what happened.
+import { isShortSurvey, questionsOf, questionsLine } from '../../core/surveyFit.js';
+import { dataShape } from '../../core/dataShape.js';
 import { renderHypothesesTab } from './hypothesesTab.js';
 import { otherValues, variableOf } from '../../core/variables.js';
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
@@ -1304,6 +1306,23 @@ export class CodingWorkspace {
     if (this.project.countsByPlacement()) return this.project.placedIn(category);
     return this.project.categories.students(category, (code) => this.project.codes.answersWith(code), (id) => this.studentOf(id));
   }
+
+  // Design round 59: the questions a theme or category draws on, as one
+  // line ("2 of 6 questions: Q1, Q3"); empty with one question.
+  categoryQuestions(category) {
+    const all = this.allQuestions ??= [...new Set(this.answers.map((a) => a.question))].filter((q) => q !== undefined && q !== null && q !== '');
+    const used = questionsOf(this.project, category, (id) => this.answers[this.indexById.get(id)]?.question);
+    return questionsLine(used, all, (q) => this.corpus.questionShort(q));
+  }
+
+  // Design round 59: every count says its base, "139 of 200 students".
+  ofStudents(count) {
+    const total = this.studentTotal ??= new Set(this.answers.map((a) => a.personId)).size;
+    return `${count} of ${total} ${total === 1 ? 'student' : 'students'}`;
+  }
+
+  // Design round 59: short answers to two or more fixed questions.
+  isSurveyFile() { return isShortSurvey(this.fileShape ??= dataShape(this.answers)); }
 
   // A route step opens its tab on one view.
   setView(tab, view) {

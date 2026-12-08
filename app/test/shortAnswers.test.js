@@ -219,7 +219,7 @@ test('first-session study: the coding list opens on the answer being coded, no r
   const src = readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
   assert.match(src, /return \{ shown: rows\.slice\(at, to\), hidden: rows\.length - \(to - at\) \};/);
   assert.doesNotMatch(src, /earlier answer/, 'no rows drawn above the open answer');
-  assert.match(src, /<div class="sideRead">\$\{scopeHtml\}<\/div>/, 'Ane, 7 Dec: the Read list sits at the top of the side panel, not above the answer');
+  assert.match(src, /<div class="sideRead">\$\{scopeHtml\}(\$\{acrossLine\(ws\)\})?<\/div>/, 'Ane, 7 Dec: the Read list sits at the top of the side panel, not above the answer');
   assert.match(src, /<div class="readBar">\s*<div class="nav moveBar">/, 'only the moves sit over the answer');
   assert.match(src, /<div class="codesSlot\$\{coded \? '' : ' empty'\}">/, 'no empty codes block before the first code');
 });

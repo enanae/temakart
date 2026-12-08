@@ -14,8 +14,6 @@
 // never a name) and its two most typical answers, so a question of 117
 // answers fits about two screens. It is the default order where the
 // method's computer help is "while reading".
-import { isShortSurvey } from '../../core/surveyFit.js';
-import { dataShape } from '../../core/dataShape.js';
 import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
@@ -59,7 +57,7 @@ export function renderFamiliariseTab(body, ws) {
   if (at < 0) { at = 0; fam.open(list[0].personId); ws.save(); }
   const interview = list[at];
   // Design round 59: survey answers are a student's answers, not an interview.
-  const who = isShortSurvey(ws.fileShape ??= dataShape(ws.answers)) ? 'student' : 'interview';
+  const who = ws.isSurveyFile() ? 'student' : 'interview';
   const memos = ws.project.memos.about('interview', interview.personId);
   const draft = ws.interviewDraft?.personId === interview.personId ? ws.interviewDraft.text : '';
   body.innerHTML = `<div class="famStep">
