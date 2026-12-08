@@ -1343,3 +1343,4 @@ Also in	plain: a code also put in a second theme or category, where the method a
 Also put the code “…” in “…”	plain: audit trail for a code put in a second category (design round 57)
 A code can sit in more than one …	plain: Braun and Clarke 2006; King 2012: a code in several themes (design round 57)
 Up to 5 levels of …	plain: King and Brooks 2017, template analysis with as many levels as needed (design round 57)
+One value per answer (scaling)	field: Mayring 2014, scaling structuring: values of a dimension, one per coding unit (design round 57, expert review D8)

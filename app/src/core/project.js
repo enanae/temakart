@@ -969,9 +969,10 @@ export class Project {
   // Gives an answer a code and remembers when, and whether it was applied
   // from a computer suggestion. Returns the code as stored, or null when
   // the answer already had it.
-  // In quantitative content analysis (design round 48) a code that is a
-  // value of a variable takes the variable's other value off the answer:
-  // an answer has one value per variable.
+  // Where the kind's values exclude each other (quantitative content
+  // analysis, design round 48; Mayring deductive, design round 57) a code
+  // that is a value takes the other value off the answer: one value per
+  // variable or dimension.
   codeAnswer(answerId, name, at = Date.now(), { suggested = false } = {}) {
     const replaced = otherValues(this, answerId, this.findCode(name) ?? name);
     const code = this.codes.add(answerId, this.findCode(name) ?? name);

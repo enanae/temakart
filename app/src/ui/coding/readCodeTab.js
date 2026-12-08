@@ -35,7 +35,7 @@ import { SAMPLE } from '../../core/theoreticalSampling.js';
 import { RELIABILITY, sampleProgress, bookChangesSinceTest } from '../../core/coders.js';
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
-import { usesVariables, variableOf, valueNumber, isOrdinal } from '../../core/variables.js';
+import { usesVariables, variableOf, valueVariables, valueNumber, isOrdinal } from '../../core/variables.js';
 
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
@@ -131,8 +131,7 @@ const chip = (ws, code) => {
 // row under the answer with its values as one radio group (Neuendorf's
 // coding form). Values on the answer show there, not as chips.
 function valueRows(ws) {
-  if (!usesVariables(ws.project.method)) return '';
-  const variables = ws.project.categories.ordered().filter((c) => c.codes.length);
+  const variables = valueVariables(ws.project);
   if (!variables.length) return '';
   const answer = ws.answer(ws.current);
   const whole = ws.project.codes.wholeCodesOf(answer.id).map((c) => c.toLocaleLowerCase());
@@ -146,7 +145,7 @@ function valueRows(ws) {
     const higher = isOrdinal(v) ? '<span class="small valueEnd" aria-hidden="true">→ higher</span>' : '';
     return `<div class="valueRow"><span class="valueName" id="var-${esc(v.id)}">${esc(v.name)}${isOrdinal(v) ? '<span class="srOnly"> (in order, lowest first)</span>' : ''}</span><div class="seg" role="radiogroup" data-arrows data-variable="${esc(v.id)}" aria-labelledby="var-${esc(v.id)}">${values}${higher}</div></div>`;
   }).join('');
-  return `<div class="valueRows" role="group" aria-label="Variables">${rows}</div>`;
+  return `<div class="valueRows" role="group" aria-label="${esc(groupWords(ws.project.method).Many)}">${rows}</div>`;
 }
 
 function codeChips(ws) {
