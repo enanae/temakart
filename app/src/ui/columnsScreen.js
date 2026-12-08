@@ -58,9 +58,9 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
   }
 
   // Design round 27 (3A): what the app read, shown on the person's own
-  // sheet: each column coloured by what it is used for, with a key in the
-  // column names, as the table check does for survey tables. It replaced a
-  // sentence naming four columns and answer cards that showed none of them.
+  // sheet: each column coloured by what it is used for. Guidelines
+  // assessment (8 Dec, Gestalt proximity): the role is written in the
+  // column's own head, so there is no key above the sheet to match up.
   const roleOf = (column, shownNow) => {
     if (column === mapping.text) return ['cAnswer', 'Answer'];
     if (column === mapping.person) return ['cPerson', 'Person'];
@@ -69,18 +69,14 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     return ['cUnused', 'Not used'];
   };
   function sheetHtml(shownNow) {
-    const keyed = new Map();
-    for (const column of sheet.columns) {
-      const [cls, role] = roleOf(column, shownNow);
-      if (!keyed.has(role)) keyed.set(role, { cls, names: [] });
-      keyed.get(role).names.push(column);
-    }
-    const ORDER = ['Answer', 'Person', 'Question', 'Shown with each answer (attribute)', 'Not used'];
-    const key = [...keyed].sort(([a], [b]) => ORDER.indexOf(a) - ORDER.indexOf(b)).map(([role, { cls, names }]) => `<li><i class="${cls}"></i>${esc(role)}${cls === 'cUnused' ? '' : `: <b>${names.map(esc).join(', ')}</b>`}</li>`).join('');
-    const head = sheet.columns.map((c) => `<th scope="col" class="${roleOf(c, shownNow)[0]}">${esc(c)}</th>`).join('');
+    const head = sheet.columns.map((c) => {
+      const [cls, role] = roleOf(c, shownNow);
+      // A column the app does not read is grey, with no role over it.
+      const over = cls === 'cUnused' ? '' : `<span class="colRole">${esc(role)}</span>`;
+      return `<th scope="col" class="${cls}">${over}${esc(c)}</th>`;
+    }).join('');
     const rows = sheet.rows.slice(0, PREVIEW_ROWS).map((row) => `<tr>${sheet.columns.map((c) => `<td class="${roleOf(c, shownNow)[0]}">${esc(clip(String(row[c] ?? '').trim()))}</td>`).join('')}</tr>`).join('');
-    return `<ul class="sheetKey small">${key}</ul>
-      <div class="gridWrap"><table class="xl colSheet"><caption class="srOnly">The first rows of ${esc(sheet.name)}, each column marked with what it is used for</caption><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="gridWrap"><table class="xl colSheet"><caption class="srOnly">The first rows of ${esc(sheet.name)}, each column headed by what it is used for</caption><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
   // The tick boxes are only re-drawn when the list of columns changes, so

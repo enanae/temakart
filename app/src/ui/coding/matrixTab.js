@@ -74,7 +74,7 @@ function rowHtml(ws, code, { personId, answers }) {
   return `<li class="chartRow" id="row-${esc(personId)}">
     <h4>${esc(name)}</h4>
     <div class="chartAnswer${open ? '' : ' folded'}">${texts}</div>
-    ${open ? '' : `<button class="btn small show" data-unfold="${esc(personId)}" data-focus="unfold-${esc(personId)}">Show the whole answer</button>`}
+    ${open ? '' : `<button class="btn small show showHide" data-unfold="${esc(personId)}" data-focus="unfold-${esc(personId)}">Show the whole answer</button>`}
     <label class="small" for="${fieldKey(personId)}">Summary for ${esc(name)}</label>
     <textarea class="field chartField" id="${fieldKey(personId)}" data-person="${esc(personId)}" data-focus="${fieldKey(personId)}" rows="2" aria-describedby="chartHelp"${ownWordsOf(answers) ? ' placeholder="Short answer: the student’s own words count as the summary. Write one to replace them."' : ''}>${esc(ws.project.matrix.summary(personId, code))}</textarea>
   </li>`;

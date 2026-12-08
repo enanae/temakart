@@ -49,7 +49,7 @@ function addForm(count) {
 // nothing the person wrote is hidden.
 function expectationNote(expectation) {
   if (!expectation?.text) return '';
-  return `<details class="theoryNote"><summary class="btn small show">Your note from the method screen</summary><p class="small expectText">${esc(expectation.text)}</p></details>`;
+  return `<details class="theoryNote"><summary class="btn small show showHide">Your note from the method screen</summary><p class="small expectText">${esc(expectation.text)}</p></details>`;
 }
 
 function wire(body, ws) {

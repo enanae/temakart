@@ -99,7 +99,7 @@ function sizesNote(ws, groups, seen) {
   const small = smallGroupsWarning(groups, seen);
   if (small) warn.push(`<span class="few">${small}</span>`);
   if (reads.some((n) => n === 0)) parts.push('“Not read yet” means you have read nobody in that group.');
-  parts.push(`Empty cells are dashed: nobody you have read in that group ${rowWord(ws) === 'code' ? 'has that code' : 'is in that category'}.`);
+  parts.push(`Pale cells: nobody you have read in that group ${rowWord(ws) === 'code' ? 'has that code' : 'is in that category'}.`);
   // Design round 23: the key and any warning stay; the rest is under Help.
   return `<p class="small stripKey">${STRIP_KEY}</p>${warn.length ? `<p class="small">${warn.join(' ')}</p>` : ''}<p data-help="Compare groups">${parts.join(' ')} A short strip is a small group.</p>`;
 }

@@ -162,7 +162,7 @@ export function renderReportStep(body, ws) {
   const context = contextOf(ws);
   body.innerHTML = `<div class="reportStep">
     <h2 class="toolHead">${esc(label)}</h2>
-    <section class="box reportProduct" aria-labelledby="productTitle"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${productHtml(ws, context)}</section>
+    <section class="reportProduct" aria-labelledby="productTitle"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${productHtml(ws, context)}</section>
     <div class="nav"><button class="btn show" id="reportOutputs" data-focus="reportOutputs">Draft and exports</button></div></div>`;
   wireReport(body, ws);
   $('#reportOutputs', body).onclick = () => ws.projectBar?.open('outputs');

@@ -11,7 +11,7 @@ const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) 
 
 test('no category or theme is drawn as a colour square', () => {
   const offenders = files(new URL('../src/ui', import.meta.url).pathname)
-    .filter((f) => f.endsWith('.js') && !f.endsWith('growTab.js'))
+    .filter((f) => f.endsWith('.js'))
     .filter((f) => /class="swatch"/.test(fs.readFileSync(f, 'utf8')));
   assert.deepEqual(offenders, []);
 });

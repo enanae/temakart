@@ -55,12 +55,3 @@ export function stepStatus(ws, step) {
   }
   return '';
 }
-
-// A thin bar under a step whose progress is a share of the answers.
-export function stepShare(ws, step) {
-  const total = ws.answers.length;
-  if (!total) return null;
-  if (step.tool === 'familiarisation') return { share: share(ws.project.readAnswers.size, total), kind: 'read' };
-  if (['readCode', 'preliminaryCoding'].includes(step.tool)) return { share: share(ws.project.codes.byAnswer.size, total), kind: 'coded' };
-  return null;
-}

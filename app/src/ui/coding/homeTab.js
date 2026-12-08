@@ -15,7 +15,8 @@ import { memoBlockHtml, memoWhen } from '../memoBlock.js';
 import { lastSession, dataGrid, gridBand, medianInterviewWords } from '../../core/overview.js';
 import { MODES } from '../../core/familiarisation.js';
 import { routeLineHtml } from '../routeLine.js';
-import { stepStatus, stepShare } from '../stepStatus.js';
+import { stepStatus } from '../stepStatus.js';
+import { stepProgress, ringSvg, progressWords } from '../stepProgress.js';
 
 const MEMOS_SHOWN = 1;
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
@@ -27,20 +28,29 @@ function questionLabels(ws, questions) {
 
 // Design round 27: the steps are the route line, as in the Method panel
 // and on the method page; each stop is the button that opens the step,
-// with how far it is beside it.
+// with how far it is beside it. Guidelines assessment (8 Dec, Gestalt
+// similarity, one way per job): each stop wears the same ring as the list
+// of steps beside every other screen, filled by the same measure, in place
+// of a plain circle and a second bar. Repeated steps are named in the
+// round line under the list, not with a loop arrow (round 15: read as reload).
 function stepsHtml(ws) {
   const { steps } = ws.routeNav;
   const at = ws.workStep ?? ws.routeNav.current;
   const shown = steps.map((step, i) => ({ step, i })).filter(({ step }) => step.home);
   const stops = shown.map(({ step }) => ({ step, tool: step.tool, name: step.label, switchable: false, chips: [] }));
+  const ring = (step) => {
+    if (!step.number) return '';
+    let progress = { worked: false };
+    try { progress = stepProgress(ws, step); } catch { /* counts not ready yet: an empty ring */ }
+    return `<span class="stopRing">${ringSvg(progress, step.number)}<span class="srOnly">${progressWords(progress)},</span></span>`;
+  };
   const button = (stop, k) => {
     const { i } = shown[k];
-    return `<button class="btn small${i === at ? ' on' : ''}" data-home-step="${i}" data-focus="home-step-${i}"${i === at ? ' aria-current="step"' : ''}><span class="srOnly">${stop.step.number ?? ''} </span>${esc(stop.name)}</button>`;
+    return `${ring(stop.step)}<button class="btn small${i === at ? ' on' : ''}" data-home-step="${i}" data-focus="home-step-${i}"${i === at ? ' aria-current="step"' : ''}><span class="srOnly">${stop.step.number ?? ''} </span>${esc(stop.name)}</button>`;
   };
   const inner = (stop) => {
     const status = stepStatus(ws, stop.step);
-    const bar = stepShare(ws, stop.step);
-    return `${stop.step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span>' : ''}${status ? `<span class="small">${esc(status)}</span>` : ''}${bar ? `<span class="stopBar ${bar.kind}" aria-hidden="true"><i style="width:${bar.share}%"></i></span>` : ''}`;
+    return status ? `<span class="small">${esc(status)}</span>` : '';
   };
   return `<section class="box homeRoute" aria-labelledby="homeRouteTitle">
     <h3 id="homeRouteTitle">Your steps</h3>
