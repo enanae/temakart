@@ -591,6 +591,23 @@ export class Project {
     return true;
   }
 
+  // Design round 57 (expert review, Fereday and Muir-Cochrane 2006, stage
+  // 3): a summary of every answer to one question, in the person's words.
+  // A judgement on the question as unit; an empty text clears it.
+  questionSummary(question) {
+    return this.judgements.find({ question }, `question:${question}`, ROLES.SUMMARY)?.value ?? '';
+  }
+
+  setQuestionSummary(question, text, name) {
+    const clean = String(text ?? '').trim();
+    if (clean === this.questionSummary(question)) return false;
+    const label = `question:${question}`;
+    const had = this.judgements.remove({ question }, label, ROLES.SUMMARY);
+    if (clean) this.judgements.add({ unit: { question }, label, role: ROLES.SUMMARY, value: clean });
+    this.history.add(clean ? `${had ? 'Changed' : 'Wrote'} the summary of “${name}”` : `Cleared the summary of “${name}”`, METHOD);
+    return true;
+  }
+
   // Design round 57: where the kind judges whole students, a student's
   // account sits in one category (null takes it out). label: the student's
   // name, for the audit trail.

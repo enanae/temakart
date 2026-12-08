@@ -1,7 +1,8 @@
 // One model for every method (design round 57, redone with experts from all
 // method families). A judgement puts a unit of the data under a label:
 //   unit   { answer } a whole answer, { answer, segment } part of one, or
-//          { student } a whole student's answers taken together
+//          { student } a whole student's answers taken together, or
+//          { question } every answer to one question (Fereday's summary)
 //   label  the id of a code, category, theme, level or pattern
 //   role   what the judgement says about the unit, e.g. 'fits'
 //   value  optional: a text, a level or an option
@@ -12,12 +13,13 @@
 
 // DOES_NOT_FIT (design round 61): a unit read and judged not to belong
 // under the label; one unit never holds both.
-export const ROLES = Object.freeze({ FITS: 'fits', DOES_NOT_FIT: 'does not fit' });
+export const ROLES = Object.freeze({ FITS: 'fits', SUMMARY: 'summary', DOES_NOT_FIT: 'does not fit' });
 
-const sameUnit = (a, b) => a.answer === b.answer && a.segment === b.segment && a.student === b.student;
+const sameUnit = (a, b) => a.answer === b.answer && a.segment === b.segment && a.student === b.student && a.question === b.question;
 
-function unitOf({ answer, segment, student } = {}) {
+function unitOf({ answer, segment, student, question } = {}) {
   const unit = {};
+  if (question != null) unit.question = String(question);
   if (answer != null) unit.answer = String(answer);
   if (segment != null) unit.segment = String(segment);
   if (student != null) unit.student = String(student);

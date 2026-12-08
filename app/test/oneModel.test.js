@@ -171,3 +171,19 @@ test('the analysis table holds every kind of judgement in one row each', async (
   assert.ok(lines.some((l) => l === '001,,,whole student,,,,,argue,Working together | Learning to argue,summary,argues across fields,you'));
   assert.ok(lines.some((l) => l === '001,,,whole student,,,,,Learning to argue,Learning to argue,primary,,you'));
 });
+
+test('Fereday: a summary of every answer to one question is a judgement on the question', async () => {
+  const { judgementTable } = await import('../src/core/reportTables.js');
+  const project = new Project({ method: { id: 'hyb', kind: 'fereday' } });
+  assert.equal(project.setQuestionSummary('Q2', ' Most name shared projects. ', 'Question 2'), true);
+  assert.equal(project.questionSummary('Q2'), 'Most name shared projects.');
+  assert.equal(project.setQuestionSummary('Q2', 'Most name shared projects; few name grades.', 'Question 2'), true);
+  assert.equal(project.judgements.where({ role: 'summary' }).length, 1);
+  const again = new Project(JSON.parse(JSON.stringify(project.toJSON())));
+  assert.equal(again.questionSummary('Q2'), 'Most name shared projects; few name grades.');
+  assert.ok(project.history.entries.some((e) => e.text === 'Changed the summary of “Question 2”'));
+  const { csv } = judgementTable(project, { answers: [], numbers: new Map(), shownPart: () => '' });
+  assert.match(csv, /\r\n,Q2,,every answer to the question,,,,,,,summary,"Most name shared projects; few name grades\.",you\r\n$/);
+  project.setQuestionSummary('Q2', '', 'Question 2');
+  assert.equal(project.judgements.size, 0);
+});

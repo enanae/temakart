@@ -282,7 +282,7 @@ const STEP_PURPOSES = {
   'Focused coding': 'Choose the most significant or frequent initial codes as focused codes, group others under them, then code the remaining answers with only those, still comparing answer with answer and answer with code (constant comparison).',
   'Categories (manifest) and themes (latent)': 'Sort your codes into categories, the manifest content; then name themes, the latent meaning that runs through the categories, with “Group under” (Graneheim and Lundman 2004).',
   'Category definition and level of abstraction': 'Write what counts as a category and how abstract the categories should be. After 10 to 50 % of the answers, come back here and revise it (Mayring 2014).',
-  'Summarising the data': 'Read each student’s answers whole and write a short summary of what the student says, before you apply the codes (Fereday and Muir-Cochrane 2006).',
+  'Summarising the data': 'Read the answers one student or one question at a time, and write a short summary of each in your own words, before you apply the codes (Fereday and Muir-Cochrane 2006).',
 };
 
 // Design round 36 (round 12, cause 5): where one variant's step does
