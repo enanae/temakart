@@ -56,7 +56,9 @@ export const TOOLS = Object.freeze([
   { id: 'groupsHidden', name: 'Blind coding (groups hidden)', built: true },
   // Design round 53: Malterud's systematic text condensation, step 3: a
   // condensate per code group, on the report page beside its coded answers.
-  { id: 'condensation', note: 'Write a condensate for each code group: its meaning units retold as one text, in the participants’ words (Malterud 2012).', name: 'Condensation', built: true, phase: true, unused: true },
+  // methodOnly: it needs its method's words (writingWords), so "Your own
+  // choice of tools" does not offer it (design round 52).
+  { id: 'condensation', note: 'Write a condensate for each code group: its meaning units retold as one text, in the participants’ words (Malterud 2012).', name: 'Condensation', built: true, phase: true, methodOnly: true },
   { id: 'report', note: 'Your codes and categories with counts and quotes. The methods section draft and the exports are under Draft and exports, from any step.', name: 'Report', built: true },
   { id: 'auditTrail', name: 'Audit trail', built: true },
 ]);
@@ -81,6 +83,9 @@ const WHY = {
 // switch away.
 const PROFILES = {
   qca: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'similar', 'concordance', 'keywords', 'wordCounts', 'wholeMap'], off: {} },
+  // Design round 52: Malterud (2012) asks for preconceptions to be written
+  // down; she names no codebook, group comparison or agreement score.
+  qcaMalterud: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'memos', 'categories', 'condensation', 'report', 'auditTrail', 'concordance', 'wholeMap'], off: {} },
   taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growReflexive, patterns: WHY.patternsReflexive, codeCards: WHY.codebookReflexive, intercoder: WHY.intercoderReflexive, newCodesCurve: WHY.curveReflexive } },
   taCodebook: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   taReliability: { on: ['readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance'], off: {} },
@@ -97,7 +102,7 @@ const PROFILES = {
   sum: { on: ['concordance', 'codeUses', 'keywords', 'wordCounts', 'compare', 'report', 'auditTrail'], off: {} },
   hyb: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   fw: { on: ['preconceptions', 'familiarisation', 'readCode', 'codeCards', 'memos', 'categories', 'frameworkMatrix', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
-  own: { on: TOOLS.filter((t) => t.built && !(t.unused && t.phase)).map((t) => t.id), off: {} }, // a method's own unused phase (condensation) needs its method's route
+  own: { on: TOOLS.filter((t) => t.built && !t.methodOnly).map((t) => t.id), off: {} }, // a method-only phase (condensation) needs its method's route
   abd: { on: ['preconceptions', 'readCode', 'memos', 'categories', 'negativeCases', 'outliers', 'compare', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growAbd } },
 };
 
@@ -123,6 +128,11 @@ export const METHODS = Object.freeze([
       { id: 'graneheim', name: 'Graneheim and Lundman', does: 'Meaning units; categories for what is said, themes for what is meant', cite: 'Graneheim and Lundman 2004', note: 'Meaning units are condensed, coded, then sorted into categories (manifest content) and themes (latent content) (Graneheim and Lundman 2004).',
         steps: [['Familiarisation', 'familiarisation'], ['Meaning units and coding', 'readCode'], ['Categories (manifest) and themes (latent)', 'categories'], ['Report with quotes', 'report']],
         stepsBefore11: [['Familiarisation', 'familiarisation'], ['Meaning units and coding', 'readCode'], ['Categories (manifest)', 'categories'], ['Themes (latent)', 'categories'], ['Report with quotes', 'report']] },
+      // Design round 52 (option B): Malterud's systematic text condensation,
+      // her four steps, with code groups and subgroups made on the board and
+      // condensed on the writing screen (Malterud 2012).
+      { id: 'malterud', name: 'Systematic text condensation (Malterud)', does: 'Meaning units in code groups, a condensate per subgroup, then an analytic text per group', cite: 'Malterud 2012', profile: 'qcaMalterud', called: 'code groups', condensate: 'Condensate', analysis: 'Analytic text', note: 'Total impression, meaning units sorted into code groups, condensation, and synthesising (Malterud 2012).',
+        steps: [['Total impression', 'familiarisation'], ['Meaning units and code groups', 'readCode'], ['Code groups and subgroups', 'categories'], ['Condensation', 'condensation'], ['Synthesising', 'report']] },
       { id: 'mayringInductive', name: 'Mayring, inductive', does: 'A written rule for each category, checked after part of the answers', cite: 'Mayring 2014, inductive', note: 'Inductive category formation with a written rule for what counts, revised after part of the material (Mayring 2014).',
         steps: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Categories', 'categories'], ['Counts and quotes per category', 'report']],
         stepsBefore11: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Revise after 10 to 50 % of the answers', 'codeCards'], ['Categories', 'categories'], ['Counts and quotes per category', 'report']] },
@@ -312,6 +322,7 @@ const SATURATION = 'Theoretical sampling here means choosing which answers to re
 const LOOPS = {
   'qca/eloKyngas': free('Elo and Kyngäs (2008): abstraction is carried on as far as is reasonable; any step can be reopened.'),
   'qca/graneheim': free('Graneheim and Lundman (2004): move back and forth between the whole and its parts.'),
+  'qca/malterud': free('Malterud (2012): in synthesising, go back to the whole data to check that the descriptions still hold (recontextualisation).'),
   'qca/mayringInductive': defined(0, 1, 'Revise the category definition after 10 to 50 percent of the answers, then work through all of them again.', 'The categories are revised', EVIDENCE.CHANGES, 'Mayring (2014)'),
   'ta/reflexive': free('Braun and Clarke (2006, 2021): the phases are recursive, not linear; moving back and forth is expected.'),
   'ta/codebook': defined(2, 3, 'Apply the template, revise it, and apply it again until it covers the data.', 'The template fits the data', EVIDENCE.COVERAGE, 'King (2012)'),

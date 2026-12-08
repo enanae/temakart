@@ -1233,3 +1233,10 @@ Not written	plain: a theme whose analysis has no text yet (design round 53)
 Quotes not in the text yet:	plain: export heading for quotes chosen but not placed in the analysis (design round 53)
 Condensation	field: Malterud 2012, systematic text condensation, step 3
 Condensate	field: Malterud 2012 (condensate, "artificial quotation")
+Systematic text condensation (Malterud)	field: Malterud 2012, Systematic text condensation (design round 52)
+Malterud 2012	field: citation
+Analytic text	field: Malterud 2012 (step 4: an analytic text per code group)
+Total impression	field: Malterud 2012 (step 1: total impression, from chaos to themes)
+Meaning units and code groups	field: Malterud 2012 (step 2: identifying and sorting meaning units into code groups)
+Code groups and subgroups	field: Malterud 2012 (code groups divided into subgroups, step 3)
+Synthesising	field: Malterud 2012 (step 4: synthesising)

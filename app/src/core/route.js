@@ -294,6 +294,11 @@ const VARIANT_PURPOSES = {
   'dca/mayringDeductive|Categories': 'Optional: group the categories of the coding agenda under main categories.',
   'quant/krippendorff|Code all answers': 'Code all answers with the codebook as it stood when the coders agreed; a changed codebook needs a new agreement test (Krippendorff 2019).',
   'fw/gale|Interpreting': 'Read across the matrix: compare students and groups, map connections, and write your interpretation (Gale et al. 2013).',
+  // Design round 52: Malterud (2012), systematic text condensation.
+  'qca/malterud|Total impression': 'Read all the answers for an overall impression and note preliminary themes: from chaos to themes (Malterud 2012).',
+  'qca/malterud|Meaning units and code groups': 'Mark the meaning units that speak to your preliminary themes: click a sentence or select words, and code each one (Malterud 2012).',
+  'qca/malterud|Code groups and subgroups': 'Put codes that belong together in a code group, then sort each code group into subgroups with “Group under” (Malterud 2012).',
+  'qca/malterud|Synthesising': 'For each code group, write an analytic text from its condensates, with a quote that shows it, and check it against the whole data (Malterud 2012).',
   // Design round 52: Tjora (2021), stepwise-deductive induction.
   'gt/tjora|Empirical close coding': 'Code close to the words in the answers, often in the students’ own words (in vivo codes), not in the words of your questions or theory (Tjora 2021).',
   'gt/tjora|Code grouping': 'Put codes that belong together in a code group and name it. Go on until every code is in a group (Tjora 2021).',

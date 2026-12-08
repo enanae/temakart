@@ -102,7 +102,7 @@ function stepsHtml(state) {
 // "I'll choose the tools myself" (snag N7): the person ticks the tools
 // that become steps, instead of getting every tool as a step. Only tools
 // that open a screen can be a step; De-identify and the report always are.
-const OWN_STEP_TOOLS = TOOLS.filter(({ id, unused }) => !unused && homeOf(id)?.screen && !homeOf(id).within && !['similar', 'readParagraphs'].includes(id));
+const OWN_STEP_TOOLS = TOOLS.filter(({ id, unused, methodOnly }) => !unused && !methodOnly && homeOf(id)?.screen && !homeOf(id).within && !['similar', 'readParagraphs'].includes(id));
 const OWN_TICKED = new Set(OWN.kinds[0].steps.map(([, tool]) => tool));
 export const ownTools = () => Object.fromEntries([...OWN_STEP_TOOLS.map(({ id }) => [id, OWN_TICKED.has(id)]), ...TOOLS.filter((t) => t.unused).map(({ id }) => [id, false])]);
 
