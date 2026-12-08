@@ -9,7 +9,8 @@ import { methodById, kindOf, GROUPS, approachOf, groupWords } from './methods.js
 import { HELP } from './project.js';
 import { corpusLine } from './corpusTools.js';
 import { WAYS } from './readingWays.js';
-import { scoresLine, barFirst, suggestedAfterTest } from './coders.js';
+import { scoresLine, barFirst, suggestedAfterTest, lookedAt } from './coders.js';
+import { valueVariables, isOrdinal } from './variables.js';
 import { placedRight } from './patterns.js';
 import { hypothesisText } from './hypotheses.js';
 
@@ -21,6 +22,20 @@ export const COREQ = Object.freeze({
   26: 'Derivation of themes',
   27: 'Software',
   29: 'Quotations presented',
+});
+
+// Expert review Q9: quantitative content analysis reports intercoder
+// reliability with Lombard, Snyder-Duch and Bracken's (2002) elements, not
+// with COREQ, which is written for qualitative interviews.
+export const LOMBARD = Object.freeze({
+  1: 'Size of the reliability sample and how it was drawn',
+  2: 'Its relation to the full sample',
+  3: 'Number of coders, and whether they include the researcher',
+  4: 'Amount coded by each coder',
+  5: 'Index chosen, and why',
+  6: 'Reliability for each variable',
+  7: 'Training of the coders',
+  8: 'Where the coding instrument can be found',
 });
 
 const date = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -68,7 +83,8 @@ export function methodDraft(project, facts) {
   const out = [];
   // steps: the tools of the route steps the sentence is about, for the
   // step's Help (design round 51); none for a sentence about the whole.
-  const say = (text, coreq = [], steps = []) => out.push({ text, coreq, steps });
+  const say = (text, coreq = [], steps = [], lombard = []) => out.push({ text, coreq, steps, lombard });
+  const quant = project.method?.id === 'quant';
   const method = project.method && methodById(project.method.id);
   const kind = method && kindOf(method, project.method.kind);
   const called = project.method?.called ?? 'themes';
@@ -119,7 +135,17 @@ export function methodDraft(project, facts) {
   const tries = TRIES_CODEBOOK.has(method?.id);
   if (first) say(`${tries ? 'The codebook was first tried out on' : 'The codes were first developed on'} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}), following ${first.source}${first.done ? `; the remaining answers were then coded with ${tries ? 'it' : 'them'}` : '; the remaining answers are not coded yet'}.`, [25], READ);
   const codes = project.codes.names().length;
-  if (codes) {
+  if (codes && quant) {
+    // Expert review Q9: variables and values, one value of each per answer.
+    const variables = valueVariables(project);
+    const loose = project.codeNames().filter((c) => !project.categories.categoryOf(c)).length;
+    const sizes = variables.map((v) => v.codes.length);
+    const ordinal = variables.filter((v) => isOrdinal(v)).length;
+    const coded = lookedAt(project).length;
+    const of = facts.answers && coded < facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} (${Math.max(1, Math.round((100 * coded) / facts.answers))}%)` : '';
+    const range = sizes.length ? ` with ${Math.min(...sizes) === Math.max(...sizes) ? sizes[0] : `${Math.min(...sizes)} to ${Math.max(...sizes)}`} values each${ordinal ? ` (${ordinal === variables.length ? 'all' : ordinal} ordinal, the rest nominal)` : ', all nominal'}` : '';
+    say(`The unit of analysis was one answer: one student’s answer to one question. The codebook had ${count(variables.length, 'variable')}${range}${loose ? `, and ${count(loose, 'code')} coded as present or absent` : ''}; each answer got at most one value of each variable, and an answer with none counted as “no value” (Neuendorf 2017). I coded ${count(coded, 'answer')}${of}. [Say where the variables came from: theory, earlier studies or the research questions.]`, [], ['codeCards', ...READ], [8]);
+  } else if (codes) {
     const coded = project.codes.byAnswer.size;
     const parts = project.codes.segments.length;
     const where = parts ? `Codes were applied to whole answers and to parts of answers (${count(parts, 'coded segment')}, each a stretch of words chosen by me)` : 'Codes were applied to whole answers';
@@ -181,13 +207,14 @@ export function methodDraft(project, facts) {
   const sample = project.coders.sample;
   const sampleWords = sample ? `a random sample of ${sample.ids.length} answers (the first in the app's fixed random order, made from each answer's id, so the same for every coder)` : 'the answers';
   const scores = scoresLine(project);
-  if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings; each difference was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
+  if (quant && (partner || sample)) quantReliability(project, facts, say);
+  else if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings; each difference was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
   else if (partner) say(`Two coders coded ${sampleWords} independently; each disagreement was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
-  else if (codes) say('One coder did all the coding.', [24], ['intercoder']);
+  else if (codes) say('One coder did all the coding.', [24], ['intercoder'], quant ? [3, 4] : []);
   // Design round 56: the draft says the procedure that was tested, from
   // what was kept: the bar and when it was set, whether the sample held
   // answers already used, and the codings the test did not include.
-  if (partner && !partner.self) {
+  if (partner && !partner.self && !quant) {
     const bar = project.coders.bar;
     const earlier = project.coders.earlier ?? [];
     const parts = [];
@@ -349,6 +376,46 @@ export function draftAbout(sentences, tool) {
 }
 
 // The COREQ items the draft covers, in number order.
+// Expert review Q9: the reliability test in quantitative content analysis,
+// sentence by sentence along Lombard and colleagues' (2002) elements:
+// the sample and how it was drawn, its share of the full file, the coders
+// and how much each coded, the index and why, alpha per variable (lowest
+// first), the bar, training, and where the codebook is.
+function quantReliability(project, facts, say) {
+  const { partner, sample, bar, earlier = [] } = project.coders;
+  const steps = ['intercoder'];
+  const self = Boolean(partner?.self);
+  if (sample) {
+    const share = facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} answers (${Math.max(1, Math.round((100 * sample.ids.length) / facts.answers))}%)` : '';
+    say(`The reliability sample was ${count(sample.ids.length, 'answer')}${share}, drawn at random from the whole file: the first answers in the app’s fixed random order, made from each answer’s id, so the same for every coder (at least 50 answers or a tenth; Neuendorf 2017)${earlier.length ? `. It held none of the answers in ${earlier.length === 1 ? 'the earlier round’s sample' : `the ${earlier.length} earlier rounds’ samples`}` : ''}.`, [], steps, [1, 2]);
+  }
+  const coded = lookedAt(project).length;
+  if (self) say(`One coder (me, the researcher) coded all ${count(coded, 'answer')}, and coded the reliability sample again some time later without seeing the first codes, for intracoder agreement (Mayring 2014; no second coder).`, [24], steps, [3, 4]);
+  else if (partner) say(`Two coders coded the sample independently from the written codebook: I, the researcher, and a second coder. I coded all ${count(coded, 'answer')}; the second coder coded the reliability sample only.`, [24], steps, [3, 4]);
+  if (!partner) {
+    say('[The reliability sample is drawn but not yet coded by a second coder: report the agreement once it is.]', [], steps, []);
+    return;
+  }
+  say(`Agreement is reported as Krippendorff’s alpha, which corrects for agreement by chance and works for any number of coders and values, nominal or ordinal (Krippendorff 2019); Cohen’s kappa is reported beside it for comparison${bar ? `. I set the smallest acceptable alpha at ${bar.alpha.toFixed(2)} ${barFirst(project) ? 'before' : 'after'} the scores were seen` : ''}.`, [], steps, [5]);
+  const scores = scoresLine(project);
+  if (scores) say(`${scores}. Each disagreement was then settled one at a time and written in the audit trail.`, [], steps, [6]);
+  const after = suggestedAfterTest(project);
+  if (after) say(`After the test, ${count(after, 'coding was', 'codings were')} applied from the computer’s suggestions or similar answers; the test did not include coding with them.`, [], steps, []);
+  say('[Say how the coders were trained before the test: on which answers, for about how many hours, and in how many pilot rounds (Lombard, Snyder-Duch and Bracken 2002).] [Say where readers can find the codebook with its definitions and value numbers, for example as an appendix; Draft and exports saves it as a file.]', [], steps, [7, 8]);
+}
+
+// The reporting checklist the draft follows, with the items it covers and
+// those it does not: COREQ for qualitative methods (Tong and colleagues
+// 2007), Lombard and colleagues (2002) for quantitative content analysis.
+export function checklistOf(project, sentences) {
+  if (project.method?.id === 'quant') {
+    const had = new Set(sentences.flatMap((s) => s.lombard ?? []));
+    const all = Object.keys(LOMBARD).map(Number);
+    return { name: 'the reporting elements for intercoder reliability (Lombard, Snyder-Duch and Bracken 2002)', covered: all.filter((n) => had.has(n)).map((n) => ({ n, name: LOMBARD[n] })), missing: all.filter((n) => !had.has(n)).map((n) => ({ n, name: LOMBARD[n] })) };
+  }
+  return { name: 'these COREQ items (Tong and colleagues 2007)', covered: coreqCovered(sentences), missing: [] };
+}
+
 export function coreqCovered(sentences) {
   const items = [...new Set(sentences.flatMap((s) => s.coreq))].sort((a, b) => a - b);
   return items.map((n) => ({ n, name: COREQ[n] }));

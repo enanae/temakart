@@ -19,7 +19,7 @@ export const PRODUCTS = Object.freeze({
   gt: 'Theory: the core category, how the categories relate, and the memos by date',
   phen: 'Outcome space: categories of description, what separates them, and quotes',
   dca: 'Codes with quotes, and the answers no code fits',
-  quant: 'Counts per group, agreement between coders, and quotes',
+  quant: 'Frequency tables and agreement between coders',
   abd: 'Surprises for each theory you bring, and the categories with quotes',
   fw: 'Framework matrix with summaries, and quotes',
   sum: 'Word counts and concordance lines',
@@ -29,8 +29,9 @@ export const PRODUCTS = Object.freeze({
 // category or theme with its quotes. matrix: the framework matrix, one
 // sheet per theme, then the themes with their quotes. words: the words
 // studied, with counts, codes and lines; no groups of codes.
-export const MAIN = Object.freeze({ GROUPS: 'groups', MATRIX: 'matrix', WORDS: 'words' });
-const MAINS = { fw: MAIN.MATRIX, sum: MAIN.WORDS };
+export const MAIN = Object.freeze({ GROUPS: 'groups', MATRIX: 'matrix', WORDS: 'words', TABLES: 'tables' });
+// Expert review Q10: quantitative content analysis reports frequency tables first.
+const MAINS = { fw: MAIN.MATRIX, sum: MAIN.WORDS, quant: MAIN.TABLES };
 
 // What each product shows besides its groups of codes with quotes.
 // counts: students per group; agreement: between two coders; separates:
@@ -48,7 +49,7 @@ export const EXTRAS = Object.freeze({
   dca: ['noCode', 'unused'],
   abd: ['surprises', 'memos'],
   hyb: ['relations', 'unused'],
-  quant: ['counts', 'agreement'],
+  quant: ['agreement'],
 });
 
 export function profileOf(project) {
