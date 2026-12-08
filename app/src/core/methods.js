@@ -51,6 +51,11 @@ export const TOOLS = Object.freeze([
   { id: 'noCodeFits', note: 'The answers you read and did not code, one at a time: code each with a new code from the data, or with a codebook code if it fits on a second look.', name: 'Answers no code fits', built: true, phase: true },
   { id: 'compare', note: 'Codes and categories by faculty and year, shown only here.', name: 'Compare groups', built: true },
   { id: 'frameworkMatrix', note: 'A matrix of students by codes, a summary in each cell, one sheet per theme (charting).', name: 'Framework matrix', built: true, phase: true },
+  // Design round 53: what will be tested, written before coding all answers.
+  { id: 'hypotheses', note: 'Write what you will test before coding all answers, or choose to describe only. Tests you did not plan are labelled exploratory.', name: 'Hypotheses', built: true, phase: true },
+  // Design round 54 (framework F1, F3): Gale's Interpreting reads across the
+  // whole matrix; a view of the matrix step, not a tool of its own.
+  { id: 'interpretMatrix', note: 'The whole framework matrix, students by themes, with their groups: read across rows and down columns, and write memos (Gale and colleagues 2013).', name: 'Interpreting the matrix', built: true, phase: true },
   { id: 'intercoder', note: 'Two coders code the same answers alone, then compare their codes (intercoder agreement).', name: 'Intercoder reliability', built: true },
   { id: 'newCodesCurve', note: 'New codes per 20 answers coded: evidence for a saturation argument, never a verdict.', name: 'Saturation curve (new codes)', built: true },
   { id: 'groupsHidden', name: 'Blind coding (groups hidden)', built: true },
@@ -82,7 +87,7 @@ const WHY = {
 const PROFILES = {
   qca: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'similar', 'concordance', 'keywords', 'wordCounts', 'wholeMap'], off: {} },
   taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growReflexive, patterns: WHY.patternsReflexive, codeCards: WHY.codebookReflexive, intercoder: WHY.intercoderReflexive, newCodesCurve: WHY.curveReflexive } },
-  taCodebook: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
+  taCodebook: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'growTheme', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   taReliability: { on: ['readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance'], off: {} },
   // Nelson (2020): the computer finds patterns first, the researcher
   // refines them by reading, then checks them across the whole data.
@@ -91,12 +96,12 @@ const PROFILES = {
   // coding; concepts are written on the code groups.
   gtTjora: { on: ['readCode', 'similar', 'memos', 'categories', 'defineCategories', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: {} },
   gt: { on: ['preconceptions', 'readCode', 'similar', 'memos', 'categories', 'relate', 'newCodesCurve', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: { growTheme: WHY.growGT } },
-  phen: { on: ['preconceptions', 'readCode', 'categories', 'outcomeSpace', 'negativeCases', 'compare', 'groupsHidden', 'report', 'auditTrail', 'concordance'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen, patterns: WHY.patternsPhen } },
+  phen: { on: ['preconceptions', 'readCode', 'categories', 'outcomeSpace', 'compare', 'groupsHidden', 'report', 'auditTrail', 'concordance'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen, patterns: WHY.patternsPhen } },
   dca: { on: ['readCode', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance', 'keywords', 'wordCounts'], off: {} },
-  quant: { on: ['readCode', 'codeCards', 'concordance', 'keywords', 'wordCounts', 'compare', 'intercoder', 'report', 'auditTrail'], off: {} },
+  quant: { on: ['readCode', 'codeCards', 'concordance', 'keywords', 'wordCounts', 'compare', 'intercoder', 'hypotheses', 'report', 'auditTrail'], off: {} },
   sum: { on: ['concordance', 'codeUses', 'keywords', 'wordCounts', 'compare', 'report', 'auditTrail'], off: {} },
   hyb: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
-  fw: { on: ['preconceptions', 'familiarisation', 'readCode', 'codeCards', 'memos', 'categories', 'frameworkMatrix', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
+  fw: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'frameworkMatrix', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   own: { on: TOOLS.filter((t) => t.built && !(t.unused && t.phase)).map((t) => t.id), off: {} }, // a method's own unused phase (condensation) needs its method's route
   abd: { on: ['preconceptions', 'readCode', 'memos', 'categories', 'negativeCases', 'outliers', 'compare', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growAbd } },
 };
@@ -136,7 +141,8 @@ export const METHODS = Object.freeze([
       { id: 'reflexive', name: 'Reflexive (Braun and Clarke)', cite: 'Braun and Clarke 2006, 2021', profile: 'taReflexive', note: 'Themes are built by the researcher, not found. The six phases can be revisited in any order (Braun and Clarke 2006, 2021).',
         steps: [['Familiarisation', 'familiarisation'], ['Coding', 'readCode'], ['Generating initial themes', 'categories'], ['Reviewing themes', 'reviewThemes'], ['Defining and naming themes', 'defineCategories'], ['Writing up', 'report']] },
       { id: 'codebook', name: 'Codebook (template analysis)', cite: 'King 2012', profile: 'taCodebook', help: HELPS.WHILE, note: 'A structured codebook guides the coding and is revised as you go (King; Braun and Clarke call this codebook thematic analysis).',
-        steps: [['Familiarisation', 'familiarisation'], ['Preliminary coding', 'preliminaryCoding'], ['First template of codes', 'codeCards'], ['Coding and revising the template', 'readCode'], ['Themes', 'categories'], ['Themes and report', 'report']] },
+        steps: [['Familiarisation', 'familiarisation'], ['Preliminary coding', 'preliminaryCoding'], ['First template of codes', 'categories'], ['Coding and revising the template', 'readCode'], ['Themes and report', 'report']],
+        stepsBefore14: [['Familiarisation', 'familiarisation'], ['Preliminary coding', 'preliminaryCoding'], ['First template of codes', 'codeCards'], ['Coding and revising the template', 'readCode'], ['Themes', 'categories'], ['Themes and report', 'report']] },
       { id: 'reliability', name: 'Coding reliability', cite: 'Boyatzis 1998', profile: 'taReliability', help: HELPS.WHILE, note: 'Codes are defined in advance and two coders check agreement (Boyatzis 1998; Guest and colleagues 2012).',
         steps: [['Codebook with definitions', 'codeCards'], ['Two coders code a sample', 'intercoder'], ['Code the rest', 'readCode'], ['Themes and counts', 'categories'], ['Report', 'report']] },
     ],
@@ -178,9 +184,11 @@ export const METHODS = Object.freeze([
     help: HELPS.AFTER, unit: UNITS.ANSWER, called: 'categories of description', profile: 'phen',
     kinds: [
       { id: 'marton', name: 'Marton', does: 'Categories of description and the outcome space that relates them', cite: 'Marton 1981', note: 'Categories of description and the outcome space that relates them (Marton 1981).',
-        steps: [['Your preconceptions', 'preconceptions'], ['Familiarisation', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Categories of description', 'categories'], ['Outcome space', 'outcomeSpace'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] },
+        steps: [['Your preconceptions', 'preconceptions'], ['Familiarisation', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Categories of description', 'categories'], ['Outcome space', 'outcomeSpace'], ['Test categories against the answers', 'reviewThemes'], ['Compare groups', 'compare'], ['Report', 'report']],
+        stepsBefore14: [['Your preconceptions', 'preconceptions'], ['Familiarisation', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Categories of description', 'categories'], ['Outcome space', 'outcomeSpace'], ['Negative cases', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] },
       { id: 'akerlind', name: 'Åkerlind', does: 'The same, with explicit steps to test the categories', cite: 'Åkerlind 2005', note: 'Same aim, with explicit steps for reading each student whole and for testing the categories against the answers (Åkerlind 2005).',
-        steps: [['Your preconceptions', 'preconceptions'], ['Each student’s answers whole', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Draft categories', 'categories'], ['Test categories against the answers', 'negativeCases'], ['Outcome space', 'outcomeSpace'], ['Compare groups', 'compare'], ['Report', 'report']] },
+        steps: [['Your preconceptions', 'preconceptions'], ['Each student’s answers whole', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Draft categories', 'categories'], ['Test categories against the answers', 'reviewThemes'], ['Outcome space', 'outcomeSpace'], ['Compare groups', 'compare'], ['Report', 'report']],
+        stepsBefore14: [['Your preconceptions', 'preconceptions'], ['Each student’s answers whole', 'familiarisation'], ['Read and code whole answers', 'readCode'], ['Draft categories', 'categories'], ['Test categories against the answers', 'negativeCases'], ['Outcome space', 'outcomeSpace'], ['Compare groups', 'compare'], ['Report', 'report']] },
     ],
   },
   {
@@ -199,8 +207,15 @@ export const METHODS = Object.freeze([
     about: 'You code with a fixed codebook, two coders check agreement, and the result is counts and tables.',
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'codes', profile: 'quant',
     kinds: [
-      { id: 'krippendorff', name: 'Krippendorff', note: 'Reliability is reported as Krippendorff’s alpha (Krippendorff 2019).',
-        steps: [['Codebook with definitions', 'codeCards'], ['Two coders, a sample', 'intercoder'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
+      // Design round 53: the two kinds split on where the codes come from
+      // (Neuendorf 2017, ch. 6: a priori and emergent coding). Both write
+      // hypotheses, or choose to describe, before coding all answers
+      // (Riffe, Lacy, Watson and Fico 2019, ch. 3).
+      { id: 'krippendorff', name: 'A priori coding', does: 'Codes come from theory or earlier studies; you define them before coding', cite: 'A priori coding, Krippendorff 2019; Neuendorf 2017', note: 'Codes are defined from theory before coding; reliability is reported as Krippendorff’s alpha (Krippendorff 2019; Neuendorf 2017).',
+        steps: [['Codebook with definitions', 'codeCards'], ['Two coders, a sample', 'intercoder'], ['Hypotheses', 'hypotheses'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']],
+        stepsBefore11: [['Codebook with definitions', 'codeCards'], ['Two coders, a sample', 'intercoder'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
+      { id: 'emergent', name: 'Emergent coding', does: 'Codes come from reading a sample of the answers; then the codebook is fixed', cite: 'Emergent coding, Neuendorf 2017; Züll 2016', note: 'The codebook is drafted on a sample of the answers, then fixed, tested by two coders and applied to all answers (Neuendorf 2017; Züll 2016).',
+        steps: [['Preliminary coding', 'preliminaryCoding'], ['Codebook with definitions', 'codeCards'], ['Two coders, a sample', 'intercoder'], ['Hypotheses', 'hypotheses'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
     ],
   },
   {
@@ -209,7 +224,7 @@ export const METHODS = Object.freeze([
     help: HELPS.WORDS, unit: UNITS.SENTENCE, called: 'codes', profile: 'sum',
     kinds: [
       { id: 'hsiehShannon', name: 'Hsieh and Shannon', note: 'Counting is followed by interpreting the context (Hsieh and Shannon 2005).',
-        steps: [['Word frequencies', 'wordCounts'], ['Concordance (keyword in context)', 'concordance'], ['Code the uses', 'codeUses'], ['Compare groups', 'compare'], ['Report', 'report']] },
+        steps: [['Choose search terms', 'wordCounts'], ['Concordance (keyword in context)', 'concordance'], ['Code the uses', 'codeUses'], ['Compare groups', 'compare'], ['Report', 'report']] },
     ],
   },
   {
@@ -218,7 +233,8 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'themes', profile: 'hyb',
     kinds: [
       { id: 'fereday', name: 'Fereday and Muir-Cochrane', cite: 'Fereday and Muir-Cochrane 2006', note: 'A template of codes from theory, combined with data-driven codes (Fereday and Muir-Cochrane 2006).',
-        steps: [['Codebook from theory', 'codeCards'], ['Summarising the data', 'familiarisation'], ['Test the codebook, then code', 'readCode'], ['Connect codes', 'relate'], ['Themes', 'categories'], ['Check against the data', 'negativeCases'], ['Report', 'report']] },
+        steps: [['Codebook from theory', 'codeCards'], ['Summarising the data', 'familiarisation'], ['Test the codebook, then code', 'readCode'], ['Connect codes and identify themes', 'categories'], ['Check against the data', 'reviewThemes'], ['Report', 'report']],
+        stepsBefore14: [['Codebook from theory', 'codeCards'], ['Summarising the data', 'familiarisation'], ['Test the codebook, then code', 'readCode'], ['Connect codes', 'relate'], ['Themes', 'categories'], ['Check against the data', 'negativeCases'], ['Report', 'report']] },
     ],
   },
   {
@@ -227,7 +243,8 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.ANSWER, called: 'themes', profile: 'fw',
     kinds: [
       { id: 'gale', name: 'Gale and colleagues', note: 'Seven stages, from transcription to interpretation (Gale and colleagues 2013).',
-        steps: [['Familiarisation', 'familiarisation'], ['Coding', 'preliminaryCoding'], ['Working analytical framework', 'codeCards'], ['Indexing', 'readCode'], ['Charting into the matrix', 'frameworkMatrix'], ['Interpreting', 'categories'], ['Report', 'report']] },
+        steps: [['Familiarisation', 'familiarisation'], ['Coding', 'preliminaryCoding'], ['Working analytical framework', 'categories'], ['Indexing', 'readCode'], ['Charting into the matrix', 'frameworkMatrix'], ['Interpreting', 'interpretMatrix'], ['Report', 'report']],
+        stepsBefore14: [['Familiarisation', 'familiarisation'], ['Coding', 'preliminaryCoding'], ['Working analytical framework', 'codeCards'], ['Indexing', 'readCode'], ['Charting into the matrix', 'frameworkMatrix'], ['Interpreting', 'categories'], ['Report', 'report']] },
     ],
   },
   {
@@ -235,8 +252,10 @@ export const METHODS = Object.freeze([
     about: 'You read with several theories in mind and pay most attention to answers that none of them explains well.',
     help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'abd',
     kinds: [
-      { id: 'timmermans', name: 'Timmermans and Tavory', note: 'Surprising findings drive new theorising (Timmermans and Tavory 2012).',
-        steps: [['Theories you bring', 'preconceptions'], ['Familiarisation', 'familiarisation'], ['Read and code', 'readCode'], ['Outliers and surprises', 'outliers'], ['Negative cases', 'negativeCases'], ['Report', 'report']] },
+      // Design round 54 (abductive A1): abduction is not deduction plus
+      // induction, so coding reads as open coding, with theories beside it.
+      { id: 'timmermans', start: 'inductive', name: 'Timmermans and Tavory', note: 'Surprising findings drive new theorising (Timmermans and Tavory 2012).',
+        steps: [['Theories you bring', 'preconceptions'], ['Familiarisation', 'familiarisation'], ['Read and code', 'readCode'], ['Outliers', 'outliers'], ['Negative cases', 'negativeCases'], ['Report', 'report']] },
     ],
   },
 ]);
@@ -320,12 +339,13 @@ const LOOPS = {
   'gt/straussian': defined(0, 4, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Strauss and Corbin (1990)', SATURATION),
   'gt/classic': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Glaser and Strauss (1967)', SATURATION),
   'gt/tjora': defined(0, 2, 'Test each stage against the one below: codes against the answers, code groups against the codes, concepts against the code groups.', 'Every code is in a code group and each group has a concept', EVIDENCE.CHANGES, 'Tjora (2021)'),
-  'phen/marton': defined(2, 3, 'Draft the categories and test them against the answers until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Marton (1986)'),
+  'phen/marton': defined(3, 5, 'Draft the categories and test them against the answers until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Marton (1986)'),
   // Åkerlind works on the categories and the structure between them (the
   // outcome space) together, so the outcome space is inside the loop, as it
   // is for Marton.
   'phen/akerlind': defined(3, 5, 'Draft the categories and the outcome space, and test them against the answers until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Åkerlind (2005)'),
   'dca/mayringDeductive': defined(0, 1, 'Trial-code, then revise the coding agenda before the main run.', 'The coding agenda is revised', EVIDENCE.CHANGES, 'Mayring (2014)'),
+  'quant/emergent': defined(0, 2, 'Draft the codebook on the first sample, test reliability, and revise it until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
   'quant/krippendorff': defined(0, 1, 'Pilot-code and test reliability, revising the codebook, until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
   'hyb/fereday': defined(0, 2, 'Test the code manual on a sample before applying it to all answers.', 'The code manual works', EVIDENCE.COVERAGE, 'Fereday and Muir-Cochrane (2006)'),
   'fw/gale': defined(1, 3, 'Refine the working framework over rounds of coding before applying it to all answers.', 'The framework is stable', EVIDENCE.CHANGES, 'Gale and colleagues (2013)'),
@@ -362,7 +382,7 @@ export function presetFor(methodId, kindId = null) {
     return [id, { state: profile.on.includes(id) ? TOOL_STATE.ON : TOOL_STATE.AWAY }];
   }));
   const loop = LOOPS[`${method.id}/${kind.id}`] ?? NO_LOOP;
-  return { method: method.id, kind: kind.id, help: kind.help ?? method.help, unit: method.unit, called: kind.called ?? method.called, steps: kind.steps, stepsBefore11: kind.stepsBefore11 ?? kind.steps, tools, loop };
+  return { method: method.id, kind: kind.id, help: kind.help ?? method.help, unit: method.unit, called: kind.called ?? method.called, steps: kind.steps, stepsBefore14: kind.stepsBefore14 ?? kind.steps, stepsBefore11: kind.stepsBefore11 ?? kind.stepsBefore14 ?? kind.steps, tools, loop };
 }
 
 // The way of working the app has today for a method's help. Word tools are
@@ -405,10 +425,31 @@ const CODING_WORDS = Object.freeze({
   deductive: { hint: 'Code with your codebook. Add a new code only when nothing in it fits.', field: 'Code from your codebook, or a new one' },
   combined: { hint: 'Use the codes from theory, and add data-driven codes where the answers show something they miss.', field: 'Code from your codebook, or a new one' },
 });
-export function codingWords(method) {
-  const group = METHODS.find(({ id }) => id === method?.id)?.group;
-  return CODING_WORDS[group] ?? CODING_WORDS.inductive;
+// Preliminary coding is open coding in every method that has it, "in your
+// own words" (King 2012; Gale and colleagues 2013; Neuendorf 2017,
+// emergent coding), so it speaks as inductive coding does (design round 53).
+// Otherwise the kind's own start (design round 54), never its family's.
+export function codingWords(method, tool = null) {
+  if (tool === 'preliminaryCoding') return CODING_WORDS.inductive;
+  return CODING_WORDS[startOf(method)] ?? CODING_WORDS.inductive;
 }
+
+// Design round 54 (method review, 8 Dec 2026): where a kind's codes start:
+// 'inductive' (from the answers), 'deductive' (from a codebook) or
+// 'combined'. The kind's own start first, then its approach's term on the
+// method screen (template analysis is combined, coding reliability
+// deductive, inside a thematic analysis family filed as inductive), then
+// the method's group. Every shared screen reads this, never the group.
+export function startOf(method) {
+  const m = METHODS.find(({ id }) => id === method?.id);
+  if (!m) return 'inductive';
+  const kind = kindOf(m, method.kind);
+  return kind.start ?? approachOf(m.id, kind.id)?.term ?? m.group;
+}
+
+// Design round 54: kinds that work from a codebook show where each code
+// came from (directed D2, hybrid H1, template F10).
+export const startsFromCodebook = (method) => startOf(method) !== 'inductive';
 
 // Epic K3: the method's own word for a group of codes, for the screens
 // they share. Methods whose groups are codes (counting methods) group

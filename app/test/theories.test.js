@@ -73,5 +73,6 @@ test('the abductive report lists surprises per theory, and the draft names the t
   const theory = p.addTheory('Communities of practice', 'a shared language');
   p.toggleSurprise('a1', theory.id, 'Student 1');
   const text = methodDraft(p, facts).map((s) => s.text).join(' ');
-  assert.match(text, /theories I brought .*Communities of practice\. While reading, I marked 1 answer as surprising/);
+  assert.match(text, /theories I brought .*Communities of practice\. I marked 1 answer as surprising/);
+  assert.doesNotMatch(text, /starting point for new theorising/, "the draft never claims theorising it cannot see");
 });

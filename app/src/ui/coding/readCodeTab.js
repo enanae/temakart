@@ -291,7 +291,7 @@ function yourCodes(ws) {
   const counts = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
   const book = ws.project.categories;
   const g = groupWords(ws.project.method);
-  if (!counts.length) return `<p class="small">${esc(codingWords(ws.project.method).hint)} Codes you add show here, with how many students have each.</p>`;
+  if (!counts.length) return `<p class="small">${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).hint)} Codes you add show here, with how many students have each.</p>`;
   const groups = new Map(book.categories.map((c) => [c.id, { category: c, items: [] }]));
   const loose = { category: null, items: [] };
   for (const item of counts) (groups.get(book.categoryOf(item.code)?.id) ?? loose).items.push(item);
@@ -453,7 +453,7 @@ export function renderReadCodeTab(body, ws) {
       </div>
       ${surpriseHtml(ws.project, answer.id)}
       <form class="newTheme" id="newCode">
-        <input class="field" id="codeField" data-focus="codeField" placeholder="${esc(codingWords(ws.project.method).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off" enterkeyhint="done">
+        <input class="field" id="codeField" data-focus="codeField" placeholder="${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off" enterkeyhint="done">
         <button class="btn make" type="submit" data-focus="codeField">Add code</button>
         <p class="formError" id="codeError" role="alert"></p>
       </form>

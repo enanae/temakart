@@ -7,7 +7,7 @@ import { hlName } from '../highlight.js';
 import { usesVariables, variableOf, valueNumber, answersWithTwoValues, isOrdinal } from '../../core/variables.js';
 import { $, $$, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
-import { METHODS } from '../../core/methods.js';
+import { startOf, startsFromCodebook } from '../../core/methods.js';
 import { plural } from '../plural.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
@@ -81,18 +81,32 @@ function students(ws, code) {
 function isDefined(ws, code) { return Boolean(ws.project.codeCards.of(code).definition); }
 
 function codeList(ws, shown) {
+  // Design round 54: where each code came from, by position, in kinds
+  // that start from a codebook (Hsieh and Shannon: supporting evidence and
+  // new codes; Fereday and Muir-Cochrane: a priori and data-driven codes).
+  const origin = startsFromCodebook(ws.project.method);
+  const fromBook = (code) => ws.project.codeCards.of(code).fromCodebook;
   const counts = ws.project.codeNames()
     .map((code) => ({ code, students: students(ws, code) }))
     .sort((a, b) => b.students - a.students || a.code.localeCompare(b.code));
   const row = ({ code, students: n }) => {
     const on = code === shown;
     return `<button class="bookRow${on ? ' on' : ''}" data-book="${esc(code)}" data-focus="book-${esc(code)}" aria-pressed="${on}">
-      <b>${esc(code)}</b><span class="small">${plural(n, 'student')}</span></button>`;
+      <b>${esc(code)}</b><span class="small">${plural(n, 'student')}${origin && !fromBook(code) && ws.project.categories.top.length ? ' · added from the answers' : ''}</span></button>`;
   };
-  const rows = usesVariables(ws.project.method) ? variableRows(ws, counts, shown, row) : groupedRows(ws, counts, shown, row);
+  const rows = usesVariables(ws.project.method) ? variableRows(ws, counts, shown, row) : origin && !ws.project.categories.top.length ? originRows(counts, row, fromBook) : groupedRows(ws, counts, shown, row);
   const undefinedCount = counts.filter(({ code }) => !isDefined(ws, code)).length;
   const note = undefinedCount ? `${plural(undefinedCount, 'code')} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. ${ws.keepsCodebook() ? 'Defining them helps before you hand the codebook to a second coder.' : 'A definition also helps find answers close to the code.'}` : 'Every code has a definition.';
   return `<div class="bookList pane" data-arrows role="group" aria-labelledby="bookCount"><h2 id="bookCount">${plural(counts.length, 'code')}</h2><p class="small" id="bookNote">${note}</p>${rows}</div>`;
+}
+
+// Design round 54: before there are categories, the codebook's own codes
+// first, then those added from the answers, under their own headings.
+function originRows(counts, row, fromBook) {
+  const book = counts.filter(({ code }) => fromBook(code));
+  const data = counts.filter(({ code }) => !fromBook(code));
+  const part = (title, list) => (list.length ? `<h3 class="bookOrigin small">${title} · ${list.length}</h3>${list.map(row).join('')}` : '');
+  return part('From your codebook', book) + part('Added from the answers', data);
 }
 
 // Re-entry walk (6 Dec): 91 codes in one flat list were five to seven
@@ -338,7 +352,28 @@ function defineHtml(ws) {
     <p class="formError" id="defineError" role="alert"></p></form>`;
 }
 
-const codingWordsGroup = (ws) => METHODS.find(({ id }) => id === ws.project.method?.id)?.group ?? 'inductive';
+const codingWordsGroup = (ws) => startOf(ws.project.method);
+
+// Design round 54 (method review, Mayring Q1): inductive category formation
+// starts from a written selection criterion and level of abstraction
+// (Mayring 2014), so the codebook of that kind opens on the two fields.
+const SELECTION_KINDS = new Set(['mayringInductive']);
+function selectionHtml(ws) {
+  if (!SELECTION_KINDS.has(ws.project.method?.kind)) return '';
+  const { criterion, abstraction } = ws.project.selection;
+  return `<div class="selectionRule">
+    <label class="small" for="selCriterion">Selection criterion: what in the answers counts as material for a category</label>
+    <textarea class="field" id="selCriterion" data-focus="selCriterion" data-selection="criterion" rows="2" placeholder="For example: every statement about what working across disciplines meant to the student">${esc(criterion)}</textarea>
+    <label class="small" for="selAbstraction">Level of abstraction: how general a category should be</label>
+    <input class="field" id="selAbstraction" data-focus="selAbstraction" data-selection="abstraction" placeholder="For example: concrete benefits, not general attitudes" value="${esc(abstraction)}" autocomplete="off">
+  </div>`;
+}
+
+function wireSelection(body, ws) {
+  for (const field of $$('[data-selection]', body)) {
+    field.onchange = () => { if (ws.project.setSelection(field.dataset.selection, field.value)) ws.save(); };
+  }
+}
 
 function wireDefine(body, ws) {
   const form = $('#defineCode', body);
@@ -367,21 +402,23 @@ export function renderCodebookTab(body, ws) {
     const how = fromTheory
       ? 'Write the codes from your theory or framework in the field above, one at a time, then write what each one means.'
       : `Codes you add in ${coding(ws)} show here, where you can write what each one means.`;
-    body.innerHTML = `${reportHtml(ws)}${defineHtml(ws)}<div class="empty"><h2 class="toolHead">Codebook</h2><p>No codes yet. ${how} If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can bring it in.</p>
+    body.innerHTML = `${reportHtml(ws)}${selectionHtml(ws)}${defineHtml(ws)}<div class="empty"><h2 class="toolHead">Codebook</h2><p>No codes yet. ${how} If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can bring it in.</p>
       <div class="nav">${fromTheory ? '' : `<button class="btn small go" id="toCode" data-focus="toCode">Go to ${coding(ws)}</button>`}${BRING_IN}</div></div>`;
     $('#toCode', body)?.addEventListener('click', () => ws.showTab('code', 'quote'));
     wireBringIn(body, ws);
     wireDefine(body, ws);
+    wireSelection(body, ws);
     return;
   }
   const head = ws.keepsCodebook()
     ? `<div><h2 class="toolHead">Codebook</h2></div><div class="nav">${BRING_IN}${shareButton(ws)}</div>`
     : '<div><h2 class="toolHead">Your codes</h2><span data-help="">What each code means in your words, its answers and your memos about it.</span></div>';
   body.innerHTML = `${reportHtml(ws)}<div class="cmpTop">${head}</div>
-    ${sharePanel(ws)}${defineHtml(ws)}
+    ${sharePanel(ws)}${selectionHtml(ws)}${defineHtml(ws)}
     <div class="book bench">${codeList(ws, code)}${card(ws, code)}</div>`;
   wire(body, ws, code);
   wireDefine(body, ws);
+  wireSelection(body, ws);
 }
 
 function wireBringIn(body, ws) {

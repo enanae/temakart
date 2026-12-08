@@ -915,6 +915,9 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
   .work :is(input,textarea,button){scroll-margin-bottom:calc(var(--routeH) + 80px)}
 }
 .defineCode{max-width:640px;margin-bottom:16px}
+.selectionRule{display:grid;gap:4px;max-width:640px;margin-bottom:16px}
+.selectionRule .field{width:100%}
+.matrixStep.matrixWhole{max-width:none}
 .unusualCount{margin:0 0 8px}
 /* Epic D0: charting into the framework matrix, one code at a time */
 .matrixStep{display:grid;gap:14px;max-width:880px}
@@ -1464,7 +1467,7 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
   .routeLine.across > .stop::before{left:50%;transform:translateX(-50%);top:0;width:26px;height:26px;font-size:12px;line-height:22px}
   .routeLine.across > .stop::after{left:calc(50% + 15px);right:calc(15px - 50%);top:12px;bottom:auto;width:auto;height:3px}
   .routeLine.across .stopHead{justify-content:center;min-height:0}
-  .routeLine.across .stopName{font-size:var(--t-sub);line-height:1.25;hyphens:auto}
+  .routeLine.across .stopName{font-size:var(--t-sub);line-height:1.25;hyphens:auto;overflow-wrap:break-word}
   .routeLine.across .lineChips{justify-content:center;margin:4px 0}
   .routeLine.across .lineChip{min-height:26px;font-size:var(--t-foot)}
 }
@@ -1934,3 +1937,37 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .condenseEmpty .ghostName{display:block;width:9em;height:14px;border-radius:4px;background:var(--panel);border:1px solid var(--line)}
 @media (max-width:900px){.condenseEmpty>.reportSide{display:grid}}
 .reportCat label.condensate{display:grid;gap:6px;width:100%}
+
+/* Design round 53: hypotheses, planned and exploratory tests, intervals */
+.hypothesisList{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px}
+.hypothesis{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.hypothesis>.btn{margin-left:auto}
+.hypothesis .small{flex-basis:100%;color:var(--soft)}
+.lateTag{display:inline-block;border:1px solid var(--orange);border-radius:999px;padding:0 8px;color:var(--ink);font-size:var(--t-foot)}
+.hypothesisAdd{display:grid;gap:8px;max-width:760px}
+.hypothesisAdd .sentence{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hypothesisAdd .sentence select{width:auto;max-width:100%;min-height:44px}
+.hypothesisAdd .nav{display:flex;flex-wrap:wrap;gap:8px}
+.describeState{border:1px solid var(--line);border-radius:var(--r);padding:12px;display:grid;gap:6px;max-width:760px}
+.testLabel{margin:12px 0 0}
+.testLabel.planned{border-left:4px solid var(--green);padding-left:8px}
+.testLabel.exploratory{border-left:4px solid var(--orange);padding-left:8px}
+.testLabel.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.crossTab .ci{display:block;position:relative;height:6px;margin:3px 0 0 auto;width:64px;background:var(--line);border-radius:3px}
+.crossTab .ci i{position:absolute;top:0;bottom:0;background:var(--lblue);border-radius:3px}
+.crossTab .ci b{position:absolute;top:-2px;width:2px;height:10px;margin-left:-1px;background:var(--ink)}
+/* Design round 51, second pass: help drawn where the work is (helpDrawings.js). */
+.helpDrawing{display:block;max-width:100%;height:auto;margin:4px 0 8px;font:var(--t-foot) Figtree,system-ui,sans-serif;overflow:visible}
+.helpDrawing .hdSoft{fill:var(--soft)}.helpDrawing .hdText{fill:var(--ink)}.helpDrawing .hdInk{fill:var(--ink)}
+.helpDrawing .hdLine{stroke:var(--ink);stroke-width:2;fill:none}.helpDrawing .hdAxis{stroke:var(--line);stroke-width:1.5}
+.helpDrawing .hdTick{stroke:var(--ink);stroke-width:1.5}.helpDrawing .hdTrack{fill:var(--line)}.helpDrawing .hdFill{fill:var(--dblue)}
+.helpDrawing .hdDot{fill:var(--ink)}.helpDrawing .hdMe{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}.helpDrawing .hdRing{fill:none;stroke:var(--alert);stroke-width:2}
+.helpDrawing .hdZone{fill:var(--alert);opacity:.08}.helpDrawing .hdBox{fill:var(--paper);stroke:var(--ink);stroke-width:1.3}
+.helpDrawing .hdFile{fill:var(--yellow);stroke:var(--ink)}.helpDrawing .hdCloud{fill:none;stroke:var(--pencil);stroke-dasharray:4 3}.helpDrawing .hdCross{stroke:var(--alert);stroke-width:2}
+.helpDrawing .hdTentative{fill:var(--yellow);opacity:.55}.helpDrawing .hdReliable{fill:var(--green);opacity:.45}
+.hdFlow{width:400px;margin:2px 0 0}.hdAlpha,.hdSample,.hdWhy{width:520px}
+.whyThisOne{display:flex;align-items:center;gap:12px;margin:0 0 6px}.whyThisOne .helpDrawing{margin:0;flex:1 1 auto;max-width:520px}
+.count.students::before{content:'';display:inline-block;width:.7em;height:.85em;margin-right:2px;vertical-align:-.05em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Ccircle cx='6' cy='4' r='3.6'/%3E%3Cpath d='M0 16Q0 8.5 6 8.5Q12 8.5 12 16Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Ccircle cx='6' cy='4' r='3.6'/%3E%3Cpath d='M0 16Q0 8.5 6 8.5Q12 8.5 12 16Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.studentsKey .count{color:var(--soft)}
+.hdInOut{width:auto;max-width:100%}
+.helpDrawing .hdCat{opacity:.75}.helpDrawing .hdCat1{fill:var(--hl1)}.helpDrawing .hdCat2{fill:var(--hl2)}.helpDrawing .hdCat3{fill:var(--hl3)}.helpDrawing .hdCat4{fill:var(--hl4)}.helpDrawing .hdCat5{fill:var(--hl5)}.helpDrawing .hdCat6{fill:var(--hl6)}

@@ -7,6 +7,7 @@
 //
 // Every change re-draws the tab, so the workspace puts focus back on the
 // control that had it and tells screen readers what happened.
+import { renderHypothesesTab } from './hypothesesTab.js';
 import { otherValues, variableOf } from '../../core/variables.js';
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
 import { markRail, markRailThings, watchWidth } from '../frameRail.js';
@@ -53,7 +54,7 @@ import { renderHomeTab } from './homeTab.js';
 import { renderMatrixTab } from './matrixTab.js';
 import { renderCodersTab } from './codersTab.js';
 import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, setOverlap, setSample, recodeSample, undoRecode, compareWithFirstCoding, defaultSampleSize, sampleProgress } from '../../core/coders.js';
-import { closeButNotCoded, codedButUnlike, closestOtherCode, pickAnswers, groupSameText } from '../../core/challenge.js';
+import { closeButNotCoded, codedButUnlike, closenessWithin, closestOtherCode, pickAnswers, groupSameText } from '../../core/challenge.js';
 import { SharedWords } from '../../core/sharedWords.js';
 import { aboutOf, wireMemoBlocks } from '../memoBlock.js';
 import { readSheets } from '../../file/workbook.js';
@@ -81,6 +82,7 @@ const TABS = [
   ['words', 'Word frequencies', renderWordsTab],
   ['saturation', 'Saturation', renderSaturationTab],
   ['coders', 'Intercoder reliability', renderCodersTab],
+  ['hypotheses', 'Hypotheses', renderHypothesesTab],
   ['matrix', 'Framework matrix', renderMatrixTab],
   ['relate', 'Relate categories and codes', renderRelateTab],
   ['nocode', 'Answers no code fits', renderNoCodeTab],
@@ -841,7 +843,7 @@ export class CodingWorkspace {
         if (method && (!mine || mine.id !== id || mine.kind !== kind)) this.bookReport.otherMethod = method.kinds.length > 1 ? `${method.name}, ${kindOf(method, kind).name}` : method.name;
         // Design round 43: the partner's reliability sample comes with the
         // codebook, so both code the same answers.
-        if (book.about.sampleSize && !this.project.coders.sample && !this.bookReport.otherFile) this.bookReport.sample = setSample(this.project, this.answers.map((a) => a.id), book.about.sampleSize).ids.length;
+        if (book.about.sampleSize && !this.project.coders.sample && !this.bookReport.otherFile) this.bookReport.sample = setSample(this.project, this.reliabilityPool(book.about.sampleSkip), book.about.sampleSize, { skip: this.reliabilitySkip(book.about.sampleSkip) }).ids.length;
       }
       this.bookCode = null;
     } catch (error) {
@@ -1005,9 +1007,23 @@ export class CodingWorkspace {
 
   // ---- design round 43: the reliability sample ----
 
+  // Design round 53: the students the codes were drafted on (the first
+  // sample, while open or after), or the ones a partner's codebook file
+  // names, are left out of the reliability sample.
+  reliabilitySkip(fromFile = null) {
+    if (fromFile?.length) return [...fromFile];
+    return this.project.firstSample?.students ? [...this.project.firstSample.students].map(String) : [];
+  }
+
+  reliabilityPool(fromFile = null) {
+    const skip = new Set(this.reliabilitySkip(fromFile));
+    return this.answers.filter((a) => !skip.has(String(a.personId))).map((a) => a.id);
+  }
+
   setSampleSize(size) {
     try {
-      setSample(this.project, this.answers.map((a) => a.id), size);
+      const skip = this.project.coders.sample?.skip ?? this.reliabilitySkip();
+      setSample(this.project, this.reliabilityPool(skip), size, { skip });
     } catch (error) {
       this.say(error.message);
       return error.message;
@@ -1209,6 +1225,7 @@ export class CodingWorkspace {
     if (tab === 'categories') this.categoryView = view;
     if (tab === 'words') this.wordsView = view;
     if (tab === 'compare') this.compareView = view;
+    if (tab === 'matrix') this.matrixView = view;
   }
 
   showCategoryView(view) {
@@ -1526,6 +1543,7 @@ export class CodingWorkspace {
     return {
       close: groupSameText(closeButNotCoded(this.vectors, examples, skip), texts),
       unlike: codedButUnlike(this.vectors, examples, texts, new Set(asIndexes(decisions.kept))),
+      spread: closenessWithin(this.vectors, examples),
       codedCount: examples.length,
       together,
     };

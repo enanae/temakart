@@ -39,6 +39,11 @@ export function stepStatus(ws, step) {
     const done = inSample ? inSample.filter((a) => ws.project.codes.codesOf(a.id).length).length : coded;
     return `${num(done)} of ${num(inSample ? inSample.length : total)} answers coded${inSample ? ' in the first sample' : ''}${codes ? `, ${plural(codes, 'code')}` : ''}`;
   }
+  if (step.tool === 'hypotheses') {
+    // Design round 53.
+    const book = ws.project.hypotheses;
+    return book.size ? plural(book.size, 'hypothesis', 'hypotheses') : book.describeOnly ? 'Describe only' : '';
+  }
   if (step.tool === 'codeCards') {
     const c = codebookCounts(ws.project);
     return c.codes ? `${plural(c.codes, 'code')}, ${num(c.undefinedCodes)} without a definition` : '';

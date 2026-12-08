@@ -56,7 +56,8 @@ export function helpPanelHtml(id) {
 // step, asked for only when Help opens }, for route steps only.
 export function helpPartsHtml(scope, lead = '', step = null) {
   const parts = [];
-  if (lead) parts.push(step?.method ? `<h3>This step in ${esc(step.method)}</h3><div>${esc(lead)}</div>` : `<div>${esc(lead)}</div>`);
+  const drawn = step?.inOut?.() ?? '';
+  if (lead || drawn) parts.push(step?.method ? `<h3>This step in ${esc(step.method)}</h3>${drawn}${lead ? `<div>${esc(lead)}</div>` : ''}` : `${drawn}<div>${esc(lead)}</div>`);
   if (step) {
     const ids = [...new Set([...(scope?.querySelectorAll('[data-computer]') ?? [])].flatMap((el) => el.dataset.computer.split(/\s+/)).filter((id) => COMPUTER_DID[id]))];
     const rows = ids.map((id) => `<li><b>${esc(COMPUTER_DID[id][0])}.</b> ${esc(COMPUTER_DID[id][1])}${MISLEADS[id] ? ` <span class="helpMislead">${esc(misleadLine(id))}</span>` : ''}</li>`).join('');

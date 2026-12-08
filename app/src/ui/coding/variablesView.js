@@ -7,6 +7,8 @@
 import { $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { measures, crossTab, crossMeasures, testLine } from '../../core/variables.js';
+import { holm, wilson } from '../../core/hypotheses.js';
+import { groupStudents } from '../../core/groups.js';
 
 const ALL = 'all';
 
@@ -40,6 +42,56 @@ function testHtml(tab, unit = 'student') {
     : `<span class="few">${tab.test.low} of ${tab.test.cells} cells expected under 5: too many for the test to be trusted. Merge values or groups, or report the counts only.</span>`;
   return `<p class="testLine"><b>Chi-square test</b> ${esc(testLine(tab.test))} · ${plural(tab.test.n, unit)}. ${warn}</p>
     <p data-help="Chi-square test">Pearson’s chi-square test of independence: whether the values are spread over the groups differently from what chance alone would produce. Cramér’s V is the strength of the difference, from 0 (none) to 1. With more than a fifth of the cells expected under 5 the test is not reliable (Cochran 1954). Test the variables you planned to test; each extra test adds a chance of a false finding. The answers file has a column per variable for SPSS or R.</p>`;
+}
+
+// Design round 53: a table's test is shown when a hypothesis planned it,
+// or when the person asked for it, labelled exploratory (Tukey 1977); every
+// other table describes, with 95 % intervals in its cells. With more than
+// one planned test the p-value is adjusted for them (Holm 1979).
+const comparisonOf = (ws, measure, against, question) => ({ measure: measure.id, by: against ? null : ws.compareBy, against: against?.id ?? null, question });
+
+function plannedP(ws, h, list, isRead) {
+  const measure = list.find((m) => m.id === h.measure);
+  if (!measure) return null;
+  if (h.against) {
+    const against = list.find((m) => m.id === h.against);
+    return against ? crossMeasures(ws.project, measure, against, { answers: ws.answers, isRead, question: h.question }).test?.p ?? null : null;
+  }
+  const groups = groupStudents(ws.students(), h.by ?? []);
+  return crossTab(ws.project, measure, { answers: ws.answers, groups, isRead, question: h.question }).test?.p ?? null;
+}
+
+const pText = (p) => (p < 0.001 ? 'p < .001' : `p = ${p.toFixed(3).replace(/^0\./, '.')}`);
+
+function holmLine(ws, h, isRead) {
+  const book = ws.project.hypotheses;
+  if (book.size < 2) return '';
+  const list = measures(ws.project);
+  const family = book.hypotheses.map((x) => ({ x, p: plannedP(ws, x, list, isRead) })).filter((f) => f.p !== null);
+  const at = family.findIndex((f) => f.x.id === h.id);
+  if (at < 0 || family.length < 2) return '';
+  const adjusted = holm(family.map((f) => f.p));
+  return ` Holm-adjusted for ${family.length} planned tests: <b>${pText(adjusted[at])}</b>.`;
+}
+
+function verdictHtml(ws, tab, comparison, unit, words, isRead) {
+  const book = ws.project.hypotheses;
+  const h = book.planned(comparison);
+  if (h) return `<p class="testLabel planned"><b>H${h.number}, planned.</b>${tab.test ? holmLine(ws, h, isRead) : ''}</p>${testHtml(tab, unit)}`;
+  if (book.isExploratory(comparison)) return `<p class="testLabel exploratory" data-focus="explore" tabindex="-1"><b>Exploratory test, not planned.</b></p>${testHtml(tab, unit)}`;
+  if (!tab.once) return testHtml(tab, unit);
+  return `<div class="nav testLabel"><button class="btn small" data-explore="${esc(words)}" data-focus="explore">Test anyway (exploratory)</button>
+    <span class="small">${book.describeOnly ? 'Describe only' : 'Not in your hypotheses'}: shares with 95 % intervals.</span></div>
+    <p data-help="Test anyway (exploratory)">A test you did not plan before coding all answers is exploratory: worth reporting, but as a lead, not as a finding (Tukey 1977). It is labelled so here, in the audit trail and in the methods section draft. The bar in each cell is the 95 % interval of the share (Wilson 1927): the range the share among all students like these would likely fall in.</p>`;
+}
+
+// A share's 95 % interval as a bar under the percentage, so the eye
+// compares the ranges along one scale (Cleveland and McGill 1984).
+function ciHtml(n, total) {
+  const ci = wilson(n, total);
+  if (!ci) return '';
+  const [lo, hi] = ci.map((x) => Math.round(x * 100));
+  return `<span class="ci" aria-hidden="true"><i style="left:${lo}%;width:${Math.max(1, hi - lo)}%"></i><b style="left:${Math.round((100 * n) / total)}%"></b></span><span class="srOnly">95 % interval ${lo} to ${hi} %</span>`;
 }
 
 // Design round 50 (round 15: "which codes occur together" was not found in
@@ -87,7 +139,7 @@ function togetherView(ws, measure, against, { pick, askQuestion, question, isRea
     <div class="variablePick">${pick}${askQuestion}</div>
     <div class="variablePick"><span class="small">Columns</span>${againstPick(ws, measure, against)}</div>
     <div class="gridWrap"><table class="cmp crossTab"><caption class="srOnly">${esc(measure.name)} with ${esc(against.name)}: answers with both</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>
-    ${testHtml(tab, 'answer')}
+    ${verdictHtml(ws, tab, comparisonOf(ws, measure, against, question), 'answer', `${measure.name} with ${against.name}${inQuestion ? ` in ${ws.corpus.questionName(question) || String(question)}` : ''}`, isRead)}
     <p data-help="Another code (co-occurrence)">Code co-occurrence: how often two codes or variables are on the same answer, on the whole answer or any part of it. It shows where codes meet, not why. Every pair is in the sheet “Codes together” of the counts spreadsheet.</p>`;
 }
 
@@ -110,21 +162,29 @@ export function variablesView(ws, groups) {
   const against = againstOf(ws);
   if (against) return togetherView(ws, measure, against, { pick, askQuestion, question, isRead });
   const head = `<tr><th scope="col">${esc(measure.name)}${question !== null ? ` · ${esc(ws.corpus.questionName(question) || String(question))}` : ''}</th>${groups.map((g) => `<th scope="col">${g.values.map(esc).join('<br>')}</th>`).join('')}</tr>`;
-  const rows = tab.rows.map((r) => `<tr><th scope="row">${measure.yesNo ? '' : `<span class="valueNo">${r.number}</span> `}${esc(r.label)}</th>${r.counts.map((n, k) => {
+  const rows = tab.rows.map((r, i) => `<tr><th scope="row">${measure.yesNo ? '' : `<span class="valueNo">${r.number}</span> `}${esc(r.label)}</th>${r.counts.map((n, k) => {
     const total = tab.totals[k];
-    return `<td>${n}${total ? `<small>${Math.round((n / total) * 100)} %</small>` : ''}</td>`;
+    const ci = measure.yesNo && i > 0 ? '' : ciHtml(n, total); // "Without it" is the rest of "With it"
+    return `<td>${n}${total ? `<small>${Math.round((n / total) * 100)} %</small>${ci}` : ''}</td>`;
   }).join('')}</tr>`).join('');
   const median = tab.medians && tab.once ? `<tr><th scope="row">Median</th>${tab.medians.map((m) => `<td>${m ? m.map(esc).join(' to ') : ''}</td>`).join('')}</tr>` : '';
   const foot = `${median}<tr><th scope="row">${measure.yesNo ? 'Students read' : 'Students with a value'}</th>${tab.totals.map((n) => `<td>${n}</td>`).join('')}</tr>`;
   return `<div class="cmpTop"><div><h2>${esc(measure.name)} by group</h2><span class="small">${measure.ordinal ? 'Values in order, lowest first. ' : ''}Students${question === null && questions.length > 1 ? ' with each value in any answer' : ''}, out of those ${measure.yesNo ? 'read' : 'with a value'} in each group; % of the column</span></div></div>
     <div class="variablePick">${pick}${askQuestion}</div>
     <div class="gridWrap"><table class="cmp crossTab"><caption class="srOnly">${esc(measure.name)} by group: students per value</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>
-    ${testHtml(tab)}`;
+    ${verdictHtml(ws, tab, comparisonOf(ws, measure, null, question), 'student', `${measure.name} by ${ws.compareBy.join(' and ')}${question !== null ? ` in ${ws.corpus.questionName(question) || String(question)}` : ''}`, isRead)}`;
 }
 
 export function wireVariables(body, ws) {
   for (const b of $$('[data-measure]', body)) b.onclick = () => { ws.variableShown = b.dataset.measure; ws.focusNext(b.dataset.focus); ws.render(); };
   for (const b of $$('[data-against]', body)) b.onclick = () => { ws.compareAgainst = againstOf(ws) ? null : firstOther(ws); ws.focusNext(b.dataset.focus); ws.render(); };
   for (const b of $$('[data-against-measure]', body)) b.onclick = () => { ws.compareAgainst = b.dataset.againstMeasure; ws.focusNext(b.dataset.focus); ws.render(); };
+  for (const b of $$('[data-explore]', body)) b.onclick = () => {
+    const list = measures(ws.project);
+    const measure = list.find((m) => m.id === ws.variableShown) ?? list[0];
+    ws.project.testExploratory(comparisonOf(ws, measure, againstOf(ws), questionOf(ws)), b.dataset.explore);
+    ws.focusNext('explore');
+    ws.changed();
+  };
   for (const b of $$('[data-question]', body)) b.onclick = () => { ws.variableQuestion = b.dataset.question; ws.focusNext(b.dataset.focus); ws.render(); };
 }

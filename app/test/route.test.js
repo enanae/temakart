@@ -189,7 +189,7 @@ test('steps added from another method use the first method’s word for groups (
 
 test('summative content analysis starts from words: two word steps after De-identify (C5)', () => {
   const steps = routeOf(withMethod('sum', 'hsiehShannon'));
-  assert.deepEqual(steps.slice(0, 4).map((s) => s.label), ['De-identify', 'Word frequencies', 'Concordance (keyword in context)', 'Code the uses']);
+  assert.deepEqual(steps.slice(0, 4).map((s) => s.label), ['De-identify', 'Choose search terms', 'Concordance (keyword in context)', 'Code the uses']);
   assert.deepEqual(steps[1].home, { screen: SCREENS.CODING, tab: 'words', view: 'counts', within: 'Compare groups' });
   assert.equal(steps[2].home.view, 'search');
 });
@@ -259,7 +259,9 @@ test('no two steps of a method open the same screen, except a revision the metho
   // Gale's Indexing and King's template coding reopen the coding screen of
   // the preliminary step: a sample first, then every answer. Where two
   // names were one phase, they are one step (design round 17).
-  const revisions = ['fw/gale', 'ta/codebook'];
+  // Emergent coding (design round 53) codes the first sample openly, then
+  // every answer with the codebook.
+  const revisions = ['fw/gale', 'ta/codebook', 'quant/emergent'];
   for (const method of METHODS) {
     for (const kind of method.kinds) {
       const shared = routeOf(withMethod(method.id, kind.id)).filter((s) => s.sameAs).map((s) => s.label);

@@ -8,6 +8,7 @@ import { renderTheoriesStep } from './theoriesStep.js';
 import { helpButtonHtml, helpPanelHtml, fillHelp } from './help.js';
 import { methodDraft, draftAbout } from '../core/methodDraft.js';
 import { draftFacts } from './reportStep.js';
+import { inOutSvg } from './coding/helpDrawings.js';
 
 // A step not built yet keeps its place in the method's order, without a
 // number, and says so (round 4, R17). The button's name is its visible
@@ -197,6 +198,7 @@ function stepHelpOf(ws, step) {
   return {
     method: method.id === 'own' ? 'your own route' : METHOD_IN[method.id] ?? method.name.charAt(0).toLowerCase() + method.name.slice(1),
     draft: () => draftAbout(methodDraft(ws.project, draftFacts(ws, { light: true })), step.tool),
+    inOut: () => inOutSvg(ws, step.tool),
   };
 }
 const METHOD_IN = { fw: 'the framework method', hyb: 'hybrid inductive and deductive analysis' };
