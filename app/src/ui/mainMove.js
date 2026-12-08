@@ -59,7 +59,7 @@ export function watchMainMove(root = document.body) {
     queued = true;
     requestAnimationFrame(() => { queued = false; markMainMove(root); });
   };
-  new MutationObserver(settle).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'data-step-done'] });
+  new MutationObserver(settle).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'data-step-done', 'data-next'] });
   root.addEventListener('input', settle);
   settle();
 }

@@ -12,6 +12,25 @@ import { rulerHtml } from './ruler.js';
 import { reviewThings, pickReviewThing } from './coding/reviewTab.js';
 import { flagThings, pickFlagThing } from './coding/flaggedTab.js';
 import { clusterThings, pickCluster } from './computerTools/groupsPart.js';
+import { hlName } from './highlight.js';
+
+// Defining and naming (the Grouping step's Names and definitions view):
+// each theme, those not defined yet first. A mark says defined or not
+// (design-guidelines rule 0: show, don't tell). Pressing one puts the
+// cursor in its definition.
+function defineThings(ws) {
+  if (ws.categoryView !== 'define') return [];
+  return ws.project.categories.ordered().map((c) => {
+    const done = Boolean(c.difference?.trim());
+    return { id: c.id, nameHtml: `<span class="thingMark${done ? ' done' : ''}" aria-hidden="true"></span>${hlName(c)}`, count: '', spoken: done ? 'written' : 'not written yet', share: null, colour: c.colour, left: done ? 0 : 1, current: false };
+  }).sort((a, b) => b.left - a.left);
+}
+
+function pickDefine(ws, id, container) {
+  const field = container.querySelector(`[data-diff="${CSS.escape(id)}"]`);
+  field?.scrollIntoView({ block: 'nearest' });
+  field?.focus({ preventScroll: true });
+}
 import { writingThings, pickWritingThing } from './reportWriting.js';
 
 const SHOWN = 10; // design round 24: a look-up list shows its first ten
@@ -20,6 +39,7 @@ const KINDS = {
   review: { label: 'Themes', things: reviewThings, pick: pickReviewThing },
   challenge: { label: 'Patterns and codes to check', things: flagThings, pick: pickFlagThing },
   patterns: { label: 'Clusters', things: clusterThings, pick: pickCluster },
+  categories: { label: 'Names and definitions', things: defineThings, pick: pickDefine },
   report: { label: 'Analyses', things: writingThings, pick: pickWritingThing },
 };
 
@@ -37,7 +57,7 @@ export function railThingsHtml({ label, things }, all = false) {
   const more = things.length > SHOWN ? `<li><button class="btn small railThingsMore" data-things-all data-focus="thingsAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${things.length}`}</button></li>` : '';
   return `<ol class="railThings" aria-label="${esc(label)}">${shown.map((t) => `<li><button class="railThing" data-thing="${esc(t.id)}" data-focus="thing-${esc(t.id)}"${t === next ? ' data-next' : ''}${t.current ? ' aria-current="true"' : ''}>
     <span class="railThingName">${t.nameHtml}</span>
-    <span class="railThingCount${t.share ? '' : ' plain'}"><span>${esc(t.count)}</span>${t.share ? rulerHtml(t.share[0], t.share[1] || 1, t.colour) : ''}</span></button></li>`).join('')}${more}</ol>`;
+    ${t.count || t.share ? `<span class="railThingCount${t.share ? '' : ' plain'}"><span>${esc(t.count)}</span>${t.share ? rulerHtml(t.share[0], t.share[1] || 1, t.colour) : ''}</span>` : ''}${t.spoken ? `<span class="srOnly">, ${esc(t.spoken)}</span>` : ''}</button></li>`).join('')}${more}</ol>`;
 }
 
 // Draws the list under the current step's row, or takes it away.
@@ -49,7 +69,37 @@ export function markThings(container, ws, row) {
   const html = railThingsHtml(shown, ws.railThingsAll === ws.tab);
   if (list) list.outerHTML = html; else row.insertAdjacentHTML('beforeend', html);
   for (const button of row.querySelectorAll('[data-thing]')) button.onclick = () => shown.pick(ws, button.dataset.thing, container);
+  // Work typed into the step (a definition, a name) shows in the list
+  // once the field is left, without drawing the step again.
+  if (!container.dataset.thingsWatch) {
+    container.dataset.thingsWatch = '1';
+    container.addEventListener('change', (event) => {
+      const at = event.target instanceof Element && event.target.closest('#tabBody') && container.querySelector('.railThings')?.parentElement;
+      if (at) refreshInPlace(at, ws);
+    });
+  }
   const all = $('[data-things-all]', row);
   if (all) all.onclick = () => { ws.railThingsAll = ws.railThingsAll === ws.tab ? null : ws.tab; markThings(container, ws, row); $('[data-things-all]', row)?.focus(); };
   return true;
+}
+
+// After typing, each listed thing shows its new state where it is. Only
+// its words and mark change: a press already under way on the list (the
+// field is left by pressing the next thing) must keep its target.
+function refreshInPlace(row, ws) {
+  const shown = stepThingsOf(ws);
+  if (!shown) return;
+  const byId = new Map(shown.things.map((t) => [t.id, t]));
+  for (const button of row.querySelectorAll('[data-thing]')) {
+    const t = byId.get(button.dataset.thing);
+    if (!t) continue;
+    const count = button.querySelector('.railThingCount > span');
+    if (count && count.textContent !== t.count) count.textContent = t.count;
+    button.querySelector('.thingMark')?.classList.toggle('done', t.left === 0);
+    const spoken = button.querySelector('.srOnly');
+    if (spoken && t.spoken) spoken.textContent = `, ${t.spoken}`;
+  }
+  // The move goes to the first one, in the list's order, with work left.
+  const next = [...row.querySelectorAll('[data-thing]')].find((b) => byId.get(b.dataset.thing)?.left > 0);
+  for (const button of row.querySelectorAll('[data-thing]')) button.toggleAttribute('data-next', button === next);
 }

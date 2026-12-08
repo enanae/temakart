@@ -2020,3 +2020,8 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .termRows{display:grid;gap:6px}.termRows>div{display:grid;grid-template-columns:110px auto 1fr;align-items:center;gap:10px}
 .termAnswer{white-space:pre-wrap;max-height:40vh;overflow:auto}
 .reviewActs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+/* Defining and naming: a ring for not defined yet, a filled dot once defined. */
+.thingMark{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--pencil);margin-right:6px;vertical-align:1px}
+.thingMark.done{background:var(--green);border-color:var(--green)}
+.railThing.main .thingMark{border-color:#fff}
+@media (min-width:1024px){.work:not(.atHome):has(.railThings) #definedCount{display:none}}
