@@ -196,15 +196,13 @@ test('F3: disagreements are listed, settled one by one, each an audit trail entr
   assert.deepEqual(agreementOf(again), before);
 });
 
-test('F4: the loop line shows alpha only when switched on', async () => {
+test('F4, design round 50: the loop line shows alpha as soon as the partner file is in, with no switch', async () => {
   const { evidenceLines } = await import('../src/ui/loopBar.js');
-  const { bringInPartner, switchAlpha } = await import('../src/core/coders.js');
+  const { bringInPartner } = await import('../src/core/coders.js');
   const project = new Project({ codes: { a: ['Time'], b: ['Money'] } });
   const loop = { evidence: 'agreement' };
   assert.match(evidenceLines(project, loop, [])[0], /once your partner’s coding file is in/);
   bringInPartner(project, { coder: '', coding: { a: ['Time'], b: ['Time'] }, book: null }, 'x.xlsx');
-  assert.match(evidenceLines(project, loop, [])[0], /Switch on Krippendorff’s alpha/);
-  switchAlpha(project, true);
   assert.match(evidenceLines(project, loop, [])[0], /^Krippendorff’s alpha, all codes: -?\d\.\d{3}, from 2 answers coded by both\.$/);
 });
 

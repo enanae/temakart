@@ -14,7 +14,7 @@ import { stripHtml, studentWidth, STRIP_KEY } from '../groupStrip.js';
 import { wordsView, wireWords, countsView, wireCounts } from './corpusViews.js';
 import { corpusToolOn } from '../../core/route.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
-import { variablesView, wireVariables } from './variablesView.js';
+import { variablesView, wireVariables, againstButton, againstOf } from './variablesView.js';
 import { usesVariables } from '../../core/variables.js';
 
 // Each corpus view shows while its tool is on (epic C5).
@@ -27,13 +27,16 @@ const WIDE_FROM = 5;
 const day = (time) => new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 
 
-function switcher(ws) {
+// extra: more buttons in the same row (design round 50: another code as
+// the columns, in quantitative content analysis); while one of them is
+// on, no group button is.
+function switcher(ws, extra = '', groupsOn = true) {
   const options = ws.hidden.map((name) => [name, [name]]);
   if (ws.hidden.length > 1) options.push(['Both', ws.hidden]);
   return `<div class="seg" role="group" data-arrows aria-label="Compare by">${options.map(([label, by]) => {
-    const on = by.join('\n') === ws.compareBy.join('\n');
+    const on = groupsOn && by.join('\n') === ws.compareBy.join('\n');
     return `<button class="${on ? 'on' : ''}" data-by="${esc(by.join('\n'))}" data-focus="by-${esc(label)}" aria-pressed="${on}">${esc(label)}</button>`;
-  }).join('')}</div>`;
+  }).join('')}${extra}</div>`;
 }
 
 // When every group is small, one line under the table says so, instead of
@@ -164,10 +167,10 @@ export function renderCompareTab(body, ws) {
   }
   if (viewOf(ws) === 'variables') {
     const groups = groupStudents(ws.students(), ws.compareBy);
-    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws)}</div>${variablesView(ws, groups)}`;
+    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws, againstButton(ws), !againstOf(ws))}</div>${variablesView(ws, groups)}`;
     wireViews(body, ws);
     wireVariables(body, ws);
-    for (const button of $$('[data-by]', body)) button.onclick = () => ws.compareOn(button.dataset.by.split('\n'), button.dataset.focus);
+    for (const button of $$('[data-by]', body)) button.onclick = () => { ws.compareAgainst = null; ws.compareOn(button.dataset.by.split('\n'), button.dataset.focus); };
     return;
   }
   if (viewOf(ws) === 'codes' && !ws.project.codes.names().length) {
