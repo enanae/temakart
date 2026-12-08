@@ -139,7 +139,7 @@ function groupsHtml(ws) {
     ${writes ? writingHtml(ws, category, quotes, (q, where, placedIn) => quoteHtml(ws, q, where, placedIn)) : `${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}`}</section>`; }
   const rest = loose.length ? `<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
     <p class="small">Their answers have no code that is in one of your ${esc(called)}.</p>${quotesHtml(ws, loose, 'loose')}</section>` : '';
-  return `${blocks}${rest}${writes ? showAllHtml(ws) : ''}`;
+  return `${writes ? showAllHtml(ws) : ''}${blocks}${rest}`;
 }
 
 // Design round 28 (round 11, problem 3): quotes are chosen here, under

@@ -65,8 +65,8 @@ export function condenseHtml(ws) {
   const listOf = (list) => (list.length && !matchMedia(WIDE).matches ? `<ol class="writeRows">${list.map((c) => writeRowHtml(ws, c, hlName(c), book.depthOf(c))).join('')}</ol>` : '');
   const ordered = book.ordered();
   const at = ordered.findIndex((c) => c.id === focus);
-  if (one && at >= 0) return `${listOf(ordered.slice(0, at))}${condenseOne(ws, ordered[at], label, g)}${listOf(ordered.slice(at + 1))}${showAllHtml(ws)}`;
-  return `${ordered.map((category) => condenseOne(ws, category, label, g)).join('')}${showAllHtml(ws)}`;
+  if (one && at >= 0) return `${showAllHtml(ws)}${listOf(ordered.slice(0, at))}${condenseOne(ws, ordered[at], label, g)}${listOf(ordered.slice(at + 1))}`;
+  return `${showAllHtml(ws)}${ordered.map((category) => condenseOne(ws, category, label, g)).join('')}`;
 }
 
 function condenseOne(ws, category, label, g) {
