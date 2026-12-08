@@ -1933,3 +1933,4 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .condenseEmpty .ghostLine{display:block;height:8px;border-radius:4px;background:var(--line)}
 .condenseEmpty .ghostName{display:block;width:9em;height:14px;border-radius:4px;background:var(--panel);border:1px solid var(--line)}
 @media (max-width:900px){.condenseEmpty>.reportSide{display:grid}}
+.reportCat label.condensate{display:grid;gap:6px;width:100%}
