@@ -947,7 +947,7 @@ part …	baseline 2026-12-06
 … students … read	plain: same header as Compare groups, students in the group and how many read (round 14)
 … uses · students	baseline 2026-12-06
 … · … · closest other answer is only …	baseline 2026-12-06
-… · …, … uses…	baseline 2026-12-06
+… · …, … uses	baseline 2026-12-06
 …. Open an unread answer	baseline 2026-12-06
 …: names and definitions	baseline 2026-12-06
 …: when each last changed	baseline 2026-12-06
