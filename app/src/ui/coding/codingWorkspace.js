@@ -54,7 +54,7 @@ import { renderHomeTab } from './homeTab.js';
 import { renderMatrixTab } from './matrixTab.js';
 import { renderCodersTab } from './codersTab.js';
 import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, setOverlap, setSample, recodeSample, undoRecode, compareWithFirstCoding, defaultSampleSize, sampleProgress } from '../../core/coders.js';
-import { closeButNotCoded, codedButUnlike, closestOtherCode, pickAnswers, groupSameText } from '../../core/challenge.js';
+import { closeButNotCoded, codedButUnlike, closenessWithin, closestOtherCode, pickAnswers, groupSameText } from '../../core/challenge.js';
 import { SharedWords } from '../../core/sharedWords.js';
 import { aboutOf, wireMemoBlocks } from '../memoBlock.js';
 import { readSheets } from '../../file/workbook.js';
@@ -1542,6 +1542,7 @@ export class CodingWorkspace {
     return {
       close: groupSameText(closeButNotCoded(this.vectors, examples, skip), texts),
       unlike: codedButUnlike(this.vectors, examples, texts, new Set(asIndexes(decisions.kept))),
+      spread: closenessWithin(this.vectors, examples),
       codedCount: examples.length,
       together,
     };
