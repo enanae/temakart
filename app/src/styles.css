@@ -2052,3 +2052,9 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .thingMark.done{background:var(--green);border-color:var(--green)}
 .railThing.main .thingMark{border-color:#fff}
 @media (min-width:1024px){.work:not(.atHome):has(.railThings) #definedCount{display:none}}
+
+/* Design round 59: a row of ticks, one per question (a variable's questions; Åkerlind accounts). */
+.appliesField, .accountQuestions { border: 0; padding: 0; margin: 0.5rem 0 0; min-width: 0; }
+.appliesField legend, .accountQuestions legend { padding: 0; margin-bottom: 0.25rem; }
+.appliesField legend { font: 600 var(--t-sub)/1.3 "Figtree", system-ui, sans-serif; }
+.tickRow { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }

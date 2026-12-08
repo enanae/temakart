@@ -8,7 +8,7 @@ import { sameName } from './names.js';
 import { compareFingerprints } from './fingerprint.js';
 import { mixedOrder } from './answers.js';
 import { codeAgreement, codesOfBoth, variableAgreement } from './agreement.js';
-import { usesVariables } from './variables.js';
+import { usesVariables, appliesTo, questionsOfVariable } from './variables.js';
 import { DEFAULT_OVERLAP, hasParts, partsDiffer, segmentAgreement, segmentsIn } from './segmentAgreement.js';
 import { codebookSheet, readCodebook, aboutPairs, ABOUT_SHEET, ABOUT_KEYS, methodLabel, isoDay } from './codebookFile.js';
 
@@ -387,7 +387,8 @@ export function agreementOf(project) {
 export function variableAgreementOf(project) {
   const partner = project.coders.partner;
   if (!partner || !usesVariables(project.method)) return [];
-  const variables = project.categories.ordered().filter((c) => c.codes.length).map((c) => ({ name: c.name, values: c.codes, ordinal: project.categories.isOrdinal(c) }));
+  const questionOf = project.questionOfAnswer;
+  const variables = project.categories.ordered().filter((c) => c.codes.length).map((c) => ({ name: c.name, values: c.codes, ordinal: project.categories.isOrdinal(c), applies: questionOf && questionsOfVariable(c) ? (id) => appliesTo(c, questionOf(id)) : null }));
   return variableAgreement(partner.mine, partner.coding, variables, sampleSet(project));
 }
 

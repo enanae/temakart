@@ -186,8 +186,10 @@ export function variableAgreement(mine, theirs, variables, within = null) {
   const answers = Object.keys(mine).filter((id) => id in theirs && (!within || within.has(id)));
   const valueIn = (coding, id, values) => values.find((v) => has(coding, id, v)) ?? null;
   const low = (v) => (v === null ? null : v.toLocaleLowerCase());
-  return variables.map(({ name, values, ordinal = false }) => {
-    const units = answers.map((id) => [low(valueIn(mine, id, values)), low(valueIn(theirs, id, values))]);
+  // Design round 59: applies(answerId) keeps a variable to the answers of
+  // the questions it applies to.
+  return variables.map(({ name, values, ordinal = false, applies = null }) => {
+    const units = answers.filter((id) => !applies || applies(id)).map((id) => [low(valueIn(mine, id, values)), low(valueIn(theirs, id, values))]);
     const both = units.filter(([a, b]) => a !== null && b !== null);
     const oneEmpty = units.filter(([a, b]) => (a === null) !== (b === null)).length;
     const counted = values.map((v) => ({ value: v, n: units.filter(([a, b]) => a === low(v) || b === low(v)).length }));

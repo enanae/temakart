@@ -5,7 +5,7 @@
 // merged or split. Each change goes to the audit trail.
 import { CHANGE } from '../../core/changes.js';
 import { hlName } from '../highlight.js';
-import { usesVariables, variableOf, valueNumber, answersWithTwoValues, isOrdinal } from '../../core/variables.js';
+import { usesVariables, variableOf, valueNumber, answersWithTwoValues, isOrdinal, questionsOfVariable } from '../../core/variables.js';
 import { $, $$, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { startOf, startsFromCodebook, groupWords } from '../../core/methods.js';
@@ -280,7 +280,7 @@ function variableLine(ws, code) {
     <div class="nav"><input class="field" id="variableField" data-focus="variableField" value="${esc(variable?.name ?? '')}" placeholder="Empty: a yes-or-no code" autocomplete="off" aria-describedby="variableNote">
     <button class="btn small make" type="submit" data-focus="variableField">Set</button></div>
     <p class="small" id="variableNote">${variable ? `Value ${valueNumber(variable, code)}${isOrdinal(variable) ? `, ${placeWord(variable, code)}` : ''}; an answer has one value of it.` : 'Present or absent on each answer. Name a variable to make it one of its values.'}${both ? ` <span class="few">${plural(both, 'answer')} coded before ${both === 1 ? 'has' : 'have'} two values of it: code ${both === 1 ? 'it' : 'them'} again.</span>` : ''} ${plural(students(ws, code), 'student')}.</p>
-  </form>${variable ? levelLine(variable, code) : ''}`;
+  </form>${variable ? `${levelLine(variable, code)}${appliesLine(ws, variable)}` : ''}`;
 }
 
 // Design round 51: the level of measurement belongs to the variable
@@ -307,6 +307,21 @@ function levelLine(variable, code) {
     ${move}
     <p class="small">Numbers stay with their values, so files you exported keep their meaning.${ordinal ? ' Moving a value swaps its number with its neighbour’s.' : ''}</p>
     <p data-help="Level of measurement">Nominal: the values are kinds, with no order. Ordinal: the values are ranked, lowest first (Stevens 1946). An ordinal variable gets a rank test across groups (Mann-Whitney U or Kruskal-Wallis), weighted kappa and Krippendorff’s alpha with the ordinal metric, and is marked ordinal in the SPSS file. Set it before coding, as part of the codebook (Neuendorf 2017).</p></div>`;
+}
+
+// Design round 59: the questions a variable applies to (an open-ended
+// survey asks a different thing in each box). Every question by default.
+function appliesLine(ws, variable) {
+  const questions = [...new Set(ws.answers.map((a) => a.question))].filter((q) => q !== undefined && q !== null && q !== '');
+  if (questions.length < 2) return '';
+  const chosen = questionsOfVariable(variable);
+  const button = (q) => {
+    const on = !chosen || chosen.includes(String(q));
+    return `<label class="toggle small" title="${esc(ws.corpus.questionName(q))}"><input type="checkbox" data-applies="${esc(String(q))}" data-focus="applies-${esc(String(q))}"${on ? ' checked' : ''}> ${esc(ws.corpus.questionShort(q))}</label>`;
+  };
+  return `<fieldset class="cardField appliesField"><legend>Questions “${esc(variable.name)}” applies to</legend>
+    <div class="tickRow">${questions.map(button).join('')}</div>
+    <p data-help="Questions a variable applies to">A variable is coded only on answers to the questions it applies to: its values show on those answers, and its table and agreement count only them (Neuendorf 2017).</p></fieldset>`;
 }
 
 function categoryLine(ws, code) {
@@ -462,6 +477,7 @@ function wire(body, ws, code) {
     ws.setVariable(code, $('#variableField', body).value);
   });
   for (const button of $$('[data-level]', body)) button.onclick = () => ws.setLevel(code, button.dataset.level === 'ordinal', button.dataset.focus);
+  for (const box of $$('[data-applies]', body)) box.onchange = () => ws.setVariableQuestion(code, box.dataset.applies, box.checked, box.dataset.focus);
   for (const button of $$('[data-move-value]', body)) button.onclick = () => ws.moveValue(code, Number(button.dataset.moveValue), button.dataset.focus);
   const name = $('#cardCodeField', body);
   name.onchange = () => {
