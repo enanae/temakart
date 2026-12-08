@@ -1732,9 +1732,10 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
 [data-memo-count]{margin-left:6px;color:var(--soft);font-weight:400}
 
 /* Design round 42: Replace shows its placeholder in the example, in place */
-.deidPreview{display:none}
-.deidGroupHead:has([data-group-replace]:is(:hover,:focus-visible)) .deidContext .deidWord{display:none}
-.deidGroupHead:has([data-group-replace]:is(:hover,:focus-visible)) .deidContext .deidPreview{display:inline}
+.deidSwap{display:grid}
+.deidSwap > *{grid-area:1/1}
+.deidAsPreview,.deidGroupHead:has([data-group-replace]:is(:hover,:focus-visible)) .deidAsIs{visibility:hidden}
+.deidGroupHead:has([data-group-replace]:is(:hover,:focus-visible)) .deidAsPreview{visibility:visible}
 .work.atHome .projectButtons #routeToggle{display:none} /* design round 42: in the list on a laptop; the overview needs no way to itself */
 
 /* Design round 42: the first sample under the method, and the move on to the remaining answers */
