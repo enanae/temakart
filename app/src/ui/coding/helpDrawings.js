@@ -62,8 +62,9 @@ export function dataFlowSvg() {
 
 // Krippendorff's alpha on its own scale, with his two lines: 0.667 for
 // tentative conclusions, 0.800 for reliable ones (Krippendorff 2004).
-// value: the overall alpha, or null.
-export function alphaScaleSvg(value, bar = null) {
+// value: the overall alpha, or null. Design round 54 (review Q6): with
+// variables, the lowest variable's alpha and its name.
+export function alphaScaleSvg(value, bar = null, variable = null) {
   const W = 520, H = 54, L = 10, R = W - 10;
   const x = (v) => L + Math.max(0, Math.min(1, v)) * (R - L);
   const mark = (v) => `<path d="M${x(v).toFixed(1)} 22V32" class="hdTick"/>${text(x(v), 46, String(v), 'middle')}`;
@@ -71,8 +72,8 @@ export function alphaScaleSvg(value, bar = null) {
     <path d="M${L} 32H${R}" class="hdAxis"/>${[0, 0.5, 0.667, 0.8, 1].map(mark).join('')}
     ${text((x(0.667) + x(0.8)) / 2, 16, 'tentative', 'middle')}${text((x(0.8) + x(1)) / 2, 16, 'reliable', 'middle')}
     ${bar ? `<path d="M${x(bar).toFixed(1)} 18V36" class="hdBar"/>` : ''}
-    ${value === null || value === undefined ? '' : `<circle cx="${x(value).toFixed(1)}" cy="27" r="6" class="hdMe"/>${text(x(value), 12, `α ${value.toFixed(3)}`, x(value) > R - 40 ? 'end' : 'middle', 'hdText')}`}`;
-  return svg(W, H, `Krippendorff’s alpha for all codes${value === null || value === undefined ? '' : ` is ${value.toFixed(3)}`}. Krippendorff (2004): 0.667 or more for tentative conclusions, 0.800 or more for reliable ones.${bar ? ` Your smallest acceptable alpha: ${bar.toFixed(2)}.` : ''}`, body, 'hdAlpha');
+    ${value === null || value === undefined ? '' : `<circle cx="${x(value).toFixed(1)}" cy="27" r="6" class="hdMe"/>${text(x(value), 12, `${variable ? `lowest, ${short(variable)}: ` : ''}α ${value.toFixed(3)}`, x(value) > R - (variable ? 120 : 40) ? 'end' : variable && x(value) < L + 120 ? 'start' : 'middle', 'hdText')}`}`;
+  return svg(W, H, `Krippendorff’s alpha for ${variable ? `the lowest variable, ${variable},` : 'all codes'}${value === null || value === undefined ? '' : ` is ${value.toFixed(3)}`}. Krippendorff (2004): 0.667 or more for tentative conclusions, 0.800 or more for reliable ones.${bar ? ` Your smallest acceptable alpha: ${bar.toFixed(2)}.` : ''}`, body, 'hdAlpha');
 }
 
 // The step drawn as what goes in and what comes out, with this project's

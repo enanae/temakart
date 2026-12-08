@@ -1977,3 +1977,10 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .productHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
 .countsSwitch{margin-left:auto}
 .cmpTop .countsSwitch{margin-left:12px}
+
+/* Design round 54: the rarest value of a variable, too few in the sample */
+.alphaTable td.few{background:color-mix(in srgb,var(--orange) 14%,white)}
+.helpDrawing .hdUsed{fill:color-mix(in srgb,var(--dblue) 30%,white)}
+.changedBook{border-left:4px solid var(--orange);padding:6px 10px;margin:0 0 10px;display:grid;gap:6px;justify-items:start}
+.changedBook p{margin:0}
+.crossTab .noValueRow th,.crossTab .noValueRow td{color:var(--alert)}

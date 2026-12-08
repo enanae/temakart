@@ -23,7 +23,7 @@ const HEAD = Object.freeze({ id: 'Answer id', fingerprint: 'Answer fingerprint',
 // What this project keeps about the two coders: the name or initials this
 // coder puts in the coding file, and (from F3) the partner's coding.
 export class CoderWork {
-  constructor({ me = '', partner = null, decisions = {}, alphaOn = false, overlap = DEFAULT_OVERLAP, sample = null, recode = null, bar = null, earlier = [] } = {}) {
+  constructor({ me = '', partner = null, decisions = {}, alphaOn = false, overlap = DEFAULT_OVERLAP, sample = null, recode = null, bar = null, earlier = [], tested = null } = {}) {
     this.me = me;
     // Design round 56: the smallest acceptable alpha, { alpha, at } or null,
     // set (and logged) before the scores are seen; optional.
@@ -31,6 +31,9 @@ export class CoderWork {
     // Design round 56: the samples of earlier rounds of the loop, kept aside
     // so a new round's sample draws other answers: [{ round, ids, at }].
     this.earlier = Array.isArray(earlier) ? earlier.filter((e) => e && Array.isArray(e.ids)).map((e) => ({ round: e.round, at: e.at, ids: e.ids.filter((x) => typeof x === 'string') })) : [];
+    // Design round 54 (expert review Q4): the codebook as it stood when the
+    // last agreement test came in, { at, book } (bookOf), or null.
+    this.tested = tested && tested.book ? tested : null;
     // Design round 43: the reliability sample, { size, ids } or null: the
     // first `size` answers of the coding step's fixed random order.
     this.sample = sample && Array.isArray(sample.ids) ? { size: sample.ids.length, ids: sample.ids.filter((x) => typeof x === 'string'), ...(Array.isArray(sample.skip) && sample.skip.length ? { skip: sample.skip.map(String) } : {}) } : null;
@@ -49,7 +52,7 @@ export class CoderWork {
 
   static fromJSON(json) { return new CoderWork(json ?? {}); }
 
-  toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn, overlap: this.overlap, sample: this.sample, recode: this.recode, bar: this.bar, earlier: this.earlier }; }
+  toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn, overlap: this.overlap, sample: this.sample, recode: this.recode, bar: this.bar, earlier: this.earlier, tested: this.tested }; }
 }
 
 // The answers this coder looked at: read in the coding step, or coded.
@@ -198,8 +201,40 @@ const without = (list, others) => list.filter((x) => !others.some((y) => sameNam
 // Brings in the partner's coding file. Keeps a copy of this coder's coding
 // as it stands, so agreement is always measured on the two independent
 // codings, whatever is settled later. Returns { both, differ }.
+// Design round 54 (expert review Q4): the codebook in short, by name: the
+// codes, the category (variable) each sits in, and each code's definition
+// and rule. No interview text.
+export function bookOf(project) {
+  const categoryOf = (code) => project.categories.categories.find((c) => c.codes.some((x) => sameName(x, code)))?.id ?? null;
+  const names = project.codeNames();
+  for (const c of project.categories.categories) for (const code of c.codes) if (!names.some((n) => sameName(n, code))) names.push(code);
+  return Object.fromEntries(names.map((code) => {
+    const card = project.codeCards.of(code);
+    return [code.toLocaleLowerCase(), { category: categoryOf(code), definition: card.definition ?? '', rule: card.rule ?? '' }];
+  }));
+}
+
+// What changed in the codebook since the last agreement test came in:
+// { added, removed, moved, defined, total }, or null before any test.
+// Changing the codebook after the test means the test no longer measures
+// the codebook used (Krippendorff 2019; Neuendorf 2017).
+export function bookChangesSinceTest(project) {
+  const tested = project.coders.tested;
+  if (!tested) return null;
+  const then = tested.book;
+  const now = bookOf(project);
+  const names = (book) => Object.keys(book);
+  const added = names(now).filter((c) => !(c in then)).length;
+  const removed = names(then).filter((c) => !(c in now)).length;
+  const kept = names(now).filter((c) => c in then);
+  const moved = kept.filter((c) => now[c].category !== then[c].category).length;
+  const defined = kept.filter((c) => now[c].definition !== then[c].definition || now[c].rule !== then[c].rule).length;
+  return { added, removed, moved, defined, total: added + removed + moved + defined };
+}
+
 export function bringInPartner(project, file, fileName, at = Date.now(), lengthOf = null, { self = false } = {}) {
   const mine = codingOf(project);
+  project.coders.tested = { at, book: bookOf(project) };
   const cards = Object.fromEntries((file.book?.rows ?? []).map(({ name, definition, rule }) => [name, { definition, rule }]));
   project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, model: file.model ?? '', coding: file.coding, cards, mine, parts: filePartsOf(file), mineParts: partsOf(project), ...(self ? { self: true } : {}) };
   project.coders.decisions = {};
@@ -216,17 +251,34 @@ export function bringInPartner(project, file, fileName, at = Date.now(), lengthO
   return { both, differ };
 }
 
+// Design round 54 (expert review Q6): variables lowest alpha first, a
+// score that cannot be computed first of all, since it is the least sure.
+// Krippendorff (2019) asks for the lowest variable's alpha, not a mean.
+export const lowestFirst = (rows) => [...rows].sort((a, b) => (a.alpha ?? -Infinity) - (b.alpha ?? -Infinity));
+
+// Design round 54 (Q7): a value fewer answers in the sample than this have
+// leaves the variable's alpha unsure; add answers to the sample or merge
+// the value (Krippendorff 2019, ch. 12, on rare values).
+export const FEW_IN_SAMPLE = 5;
+
 // The agreement scores in words, for the audit trail and the methods
 // section draft, or '' when there is nothing to score (design round 43).
+// Design round 54 (Q6): with variables, the scores are by variable,
+// lowest alpha first and named, and no score over all codes.
 export function scoresLine(project) {
   const a = agreementOf(project);
   if (!a || !a.answers) return '';
   const n = (x) => (x === null ? 'cannot be computed' : x.toFixed(2));
   const kind = project.coders.partner?.self ? 'Intracoder agreement' : 'Intercoder agreement';
-  const byVariable = variableAgreementOf(project).map((v) => (v.ordinal
-    ? `; ${v.name} (ordinal): weighted kappa (quadratic) ${n(v.kappa)}, Krippendorff’s alpha (ordinal) ${n(v.alpha)}`
-    : `; ${v.name}: Cohen’s kappa ${n(v.kappa)}, Krippendorff’s alpha ${n(v.alpha)}`)).join('');
-  return `${kind} on ${a.answers} ${a.answers === 1 ? 'answer' : 'answers'}, all codes: ${a.agreement === null ? '' : `${Math.round(a.agreement * 100)} % agreement, `}Cohen’s kappa ${n(a.kappa)} (pooled), Krippendorff’s alpha ${n(a.overall)}${byVariable}`;
+  const variables = lowestFirst(variableAgreementOf(project));
+  if (variables.length) {
+    const each = variables.map((v) => (v.ordinal
+      ? `${v.name} (ordinal): weighted kappa (quadratic) ${n(v.kappa)}, Krippendorff’s alpha (ordinal) ${n(v.alpha)}`
+      : `${v.name}: Cohen’s kappa ${n(v.kappa)}, Krippendorff’s alpha ${n(v.alpha)}`)).join('; ');
+    const few = variables.filter((v) => v.rarest && v.rarest.n < FEW_IN_SAMPLE).map((v) => `“${v.rarest.value}” (${v.name}) on ${v.rarest.n}`);
+    return `${kind} on ${a.answers} ${a.answers === 1 ? 'answer' : 'answers'}, by variable, lowest alpha first, no value counted as a value: ${each}${few.length ? `; values on fewer than ${FEW_IN_SAMPLE} sample answers: ${few.join(', ')}` : ''}`;
+  }
+  return `${kind} on ${a.answers} ${a.answers === 1 ? 'answer' : 'answers'}, all codes: ${a.agreement === null ? '' : `${Math.round(a.agreement * 100)} % agreement, `}Cohen’s kappa ${n(a.kappa)} (pooled), Krippendorff’s alpha ${n(a.overall)}`;
 }
 
 // Whether both codings were kept with where each code sits (partner files

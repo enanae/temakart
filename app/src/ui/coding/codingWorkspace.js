@@ -1202,7 +1202,17 @@ export class CodingWorkspace {
   }
 
   // ---- similar answers, sealed until opened ----
-  get similarVisible() { return this.project.help === HELP.WHILE || this.project.similarOpen || this.openedHere === this.current; }
+  get similarVisible() { return !this.sampleBlind && (this.project.help === HELP.WHILE || this.project.similarOpen || this.openedHere === this.current); }
+
+  // Design round 54 (expert review Q5): while the reliability sample is
+  // coded (before the codings are compared), its answers are coded from the
+  // codebook alone: no similar answers beside them, whatever the setting,
+  // so both coders work under the same conditions.
+  get sampleBlind() {
+    const { sample, partner } = this.project.coders;
+    if (!sample || partner || this.current === null) return false;
+    return sample.ids.includes(this.answers[this.current]?.id);
+  }
 
   openSimilarHere() {
     this.openedHere = this.current;

@@ -215,7 +215,10 @@ export const METHODS = Object.freeze([
   {
     id: 'quant', group: 'deductive', name: 'Quantitative content analysis',
     about: 'You code with a fixed codebook, two coders check agreement, and the result is counts and tables.',
-    help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'codes', profile: 'quant',
+    // Design round 54 (expert review Q5): coders code from the written
+    // codebook alone, under the same conditions (Neuendorf 2017), so the
+    // computer's similar answers wait until after coding, as in reflexive TA.
+    help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'codes', profile: 'quant',
     kinds: [
       // Design round 53: the two kinds split on where the codes come from
       // (Neuendorf 2017, ch. 6: a priori and emergent coding). Both write

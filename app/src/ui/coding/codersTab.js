@@ -6,8 +6,9 @@ import { $, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { reliabilitySampleSize } from '../../core/hypotheses.js';
-import { DEFAULT_BAR, lookedAt, agreementOf, variableAgreementOf, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
+import { DEFAULT_BAR, lookedAt, agreementOf, variableAgreementOf, lowestFirst, FEW_IN_SAMPLE, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
 import { OVERLAPS } from '../../core/segmentAgreement.js';
+import { usesVariables } from '../../core/variables.js';
 import { markedHtml, twoCodingsHtml, placeWords } from './parts.js';
 import { sampleStripSvg, dataFlowSvg, alphaScaleSvg } from './helpDrawings.js';
 
@@ -101,14 +102,24 @@ function segmentTable(ws) {
 // share of agreement, Cohen's kappa and Krippendorff's alpha.
 // Design round 48: in quantitative content analysis, by variable first,
 // the scores the method reports (Krippendorff 2019, ch. 12).
+// Design round 54 (expert review Q1, Q6, Q7): lowest alpha first; a column
+// for answers where only one coding has a value (a disagreement, counted in
+// alpha); the rarest value in the sample beside the scores, marked when so
+// few answers have it that alpha is unsure.
+function rarestCell(v) {
+  if (!v.rarest) return '<td></td>';
+  const few = v.rarest.n < FEW_IN_SAMPLE;
+  return `<td${few ? ' class="few"' : ''}>“${esc(v.rarest.value)}” ${v.rarest.n}${few ? ' <span class="small warn">too few: alpha unsure</span>' : ''}</td>`;
+}
+
 function variableTable(ws) {
-  const rows = variableAgreementOf(ws.project);
+  const rows = lowestFirst(variableAgreementOf(ws.project));
   if (!rows.length) return '';
-  const body = rows.map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal: weighted kappa, ordinal alpha)</span>' : ''}</th><td>${v.answers}</td><td>${percent(v.agreement)}</td><td>${fixed(v.kappa)}</td><td>${alphaText(v.alpha)}</td></tr>`).join('');
-  return `<h3 class="unitHead" id="variableTitle">By variable</h3><div class="satTable alphaTable"><table aria-labelledby="variableTitle">
-    <thead><tr><th scope="col">Variable</th><th scope="col">Both coded it</th><th scope="col">Same value</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th></tr></thead>
+  const body = rows.map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal: weighted kappa, ordinal alpha)</span>' : ''}</th><td>${v.oneEmpty}</td><td>${percent(v.agreement)}</td><td>${fixed(v.kappa)}</td><td>${alphaText(v.alpha)}</td>${rarestCell(v)}</tr>`).join('');
+  return `<h3 class="unitHead" id="variableTitle">By variable, lowest alpha first</h3><div class="satTable alphaTable"><table aria-labelledby="variableTitle">
+    <thead><tr><th scope="col">Variable</th><th scope="col">One coding has no value</th><th scope="col">Same value</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th><th scope="col">Rarest value in the sample</th></tr></thead>
     <tbody>${body}</tbody></table>
-    <p data-help="By variable">Each variable has one value per answer. Same value and kappa count the answers where both codings have a value of the variable; alpha is nominal across the values, with no value counted as missing (Krippendorff 2019). For a variable whose values are in order (ordinal), a near miss counts as less wrong than a far one: kappa is weighted with quadratic weights (Cohen 1968) and alpha uses the ordinal metric (Krippendorff 2019, ch. 12).</p></div>`;
+    <p data-help="By variable">Each answer has one value of each variable, or no value. No value counts as a value of its own, so an answer where one coding has a value and the other none is a disagreement: does the variable apply at all? Report the lowest alpha, not a mean over the variables (Krippendorff 2019). A value few answers in the sample have leaves alpha unsure: add answers to the sample, or merge the value with another. For a variable whose values are in order (ordinal), a near miss counts as less wrong than a far one: kappa is weighted with quadratic weights (Cohen 1968) and alpha uses the ordinal metric (Krippendorff 2019, ch. 12) on the answers where both codings have a value.</p></div>`;
 }
 
 // Design round 50 (round 15: kappa not found): the scores are always
@@ -126,7 +137,7 @@ function scoresToCome(ws) {
   const codes = ws.project.codes.names();
   return `<h3 class="unitHead" id="answerTitle">Agreement scores</h3>${SCORES_HELP}<div class="satTable alphaTable"><table aria-labelledby="answerTitle">
     <thead><tr><th scope="col">Code</th>${SCORE_HEADS}</tr></thead>
-    <tbody>${codes.map((c) => row(c)).join('')}</tbody><tfoot>${row('', true)}</tfoot></table></div>`;
+    <tbody>${codes.map((c) => row(c)).join('')}</tbody>${usesVariables(ws.project.method) ? '' : `<tfoot>${row('', true)}</tfoot>`}</table></div>`;
 }
 
 // Design round 56 (method review F5): in coding reliability thematic
@@ -147,11 +158,11 @@ function barLine(ws) {
     ${bar ? alphaScaleSvg(null, bar.alpha) : ''}`;
 }
 
-function barResult(ws, alpha) {
+function barResult(ws, alpha, variable = null) {
   const bar = ws.project.coders.bar;
   if (!hasBar(ws) || !bar || alpha === null || alpha === undefined) return '';
   const first = bar.at <= ws.project.coders.partner.at;
-  return `<p class="small">Your smallest acceptable alpha, ${bar.alpha.toFixed(2)}, was set ${first ? 'before' : 'after'} the scores were seen. Alpha for all codes is ${alpha.toFixed(3)}: ${alpha >= bar.alpha ? 'at or above it' : 'below it'}.</p>`;
+  return `<p class="small">Your smallest acceptable alpha, ${bar.alpha.toFixed(2)}, was set ${first ? 'before' : 'after'} the scores were seen. Alpha for ${variable ? `the lowest variable, “${esc(variable)}”,` : 'all codes'} is ${alpha.toFixed(3)}: ${alpha >= bar.alpha ? 'at or above it' : 'below it'}.</p>`;
 }
 
 function alphaBlock(ws) {
@@ -159,10 +170,14 @@ function alphaBlock(ws) {
   const a = agreementOf(ws.project);
   const rows = a.codes.map((c) => `<tr><th scope="row">${esc(c.code)}</th><td>${c.both}</td><td>${c.onlyMine}</td><td>${c.onlyTheirs}</td><td>${percent(c.agreement)}</td><td>${fixed(c.kappa)}</td><td>${alphaText(c.alpha)}</td></tr>`).join('');
   const sampled = ws.project.coders.sample ? ' in the reliability sample' : '';
-  return `${head}${alphaScaleSvg(a.overall, ws.project.coders.bar?.alpha)}${barResult(ws, a.overall)}${variableTable(ws)}<h3 class="unitHead" id="answerTitle">By whole answer</h3><div class="satTable alphaTable"><table aria-labelledby="answerTitle">
+  const lowest = lowestFirst(variableAgreementOf(ws.project))[0];
+  // Design round 54 (Q6): with variables, the scale and the bar judge the
+  // lowest variable's alpha, not one over all codes.
+  const judged = lowest ? lowest.alpha : a.overall;
+  const foot = lowest ? '' : `<tfoot><tr><th scope="row">All codes</th><td></td><td></td><td></td><td>${percent(a.agreement)}</td><td>${fixed(a.kappa)}</td><td>${alphaText(a.overall)}</td></tr></tfoot>`;
+  return `${head}${alphaScaleSvg(judged, ws.project.coders.bar?.alpha, lowest?.name)}${barResult(ws, judged, lowest?.name)}${variableTable(ws)}<h3 class="unitHead" id="answerTitle">By whole answer</h3><div class="satTable alphaTable"><table aria-labelledby="answerTitle">
     <thead><tr><th scope="col">Code</th><th scope="col">Both applied it</th><th scope="col">${self(ws) ? 'Only the second time' : 'Only you'}</th><th scope="col">Only ${esc(partnerLower(ws))}</th><th scope="col">Agreement</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th></tr></thead>
-    <tbody>${rows}</tbody>
-    <tfoot><tr><th scope="row">All codes</th><td></td><td></td><td></td><td>${percent(a.agreement)}</td><td>${fixed(a.kappa)}</td><td>${alphaText(a.overall)}</td></tr></tfoot></table>
+    <tbody>${rows}</tbody>${foot}</table>
     <p class="small">From the ${plural(a.answers, 'answer')}${sampled} ${self(ws) ? 'you coded both times' : 'you both coded'}.</p>
     <p data-help="By answer">An answer has a code when the whole answer or any part of it has it. All codes counts every answer and code once. A score cannot be computed for a code neither coding used on these answers, or one both applied to every answer.</p></div>
     ${segmentTable(ws)}`;

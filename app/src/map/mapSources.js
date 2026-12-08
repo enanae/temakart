@@ -44,7 +44,7 @@ export function paragraphSource(ws, metaLine) {
 // with the highlighter. While coding blind, the closest answers stay hidden
 // here too, as beside the answer.
 export function answerSource(ws) {
-  const blind = () => ws.project.help !== HELP.WHILE && !ws.project.similarOpen;
+  const blind = () => ws.sampleBlind || (ws.project.help !== HELP.WHILE && !ws.project.similarOpen);
   return {
     request: () => answerMapRequest(ws.corpus, ws.answers, ws.vectors),
     unit: 'answer',
