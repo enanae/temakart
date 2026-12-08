@@ -1725,3 +1725,4 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
 }
 /* Round 13: the memo count on the Memos button, as on Your codes. */
 [data-memo-count]{margin-left:6px;color:var(--soft);font-weight:400}
+.relatePairs .row{display:flex;flex-wrap:wrap;gap:6px}
