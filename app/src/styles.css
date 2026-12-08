@@ -1827,6 +1827,11 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
 .valueName{font-weight:600;font-size:var(--t-sub)}
 .valueRows .seg button.on{cursor:pointer}
 .valueNo{color:var(--soft);font-weight:600;margin-right:2px}
+.valueEnd{color:var(--soft)}
+.seg>.valueEnd{align-self:center;padding:0 10px} /* design round 51: an ordinal row ends with "-> higher" */
+.bookGroup>.valueEnd{padding-left:12px}
+.levelField .seg{margin:4px 0}
+.valueMove{gap:8px;margin:4px 0}
 .variablePick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
 .crossTab td{padding:6px 10px;border-bottom:1px solid var(--line);border-radius:0;text-align:right}
 .crossTab td small{display:block;color:var(--soft);font-size:var(--t-foot)}

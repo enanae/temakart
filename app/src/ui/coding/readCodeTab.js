@@ -32,7 +32,7 @@ import { medianInterviewWords } from '../../core/overview.js';
 import { UNNAMED, patternsOfRun } from '../../core/patterns.js';
 import { SAMPLE } from '../../core/theoreticalSampling.js';
 import { RELIABILITY, sampleProgress } from '../../core/coders.js';
-import { usesVariables, variableOf, valueNumber } from '../../core/variables.js';
+import { usesVariables, variableOf, valueNumber, isOrdinal } from '../../core/variables.js';
 
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
@@ -138,7 +138,10 @@ function valueRows(ws) {
       const on = whole.includes(code.toLocaleLowerCase());
       return `<button role="radio" class="${on ? 'on' : ''}" aria-checked="${on}" data-value="${esc(code)}" data-focus="value-${esc(v.id)}-${valueNumber(v, code)}"><span class="valueNo" aria-hidden="true">${valueNumber(v, code)}</span> ${esc(code)}</button>`;
     }).join('');
-    return `<div class="valueRow"><span class="valueName" id="var-${esc(v.id)}">${esc(v.name)}</span><div class="seg" role="radiogroup" data-arrows data-variable="${esc(v.id)}" aria-labelledby="var-${esc(v.id)}">${values}</div></div>`;
+    // Design round 51: an ordinal variable reads lowest to highest.
+    // The mark flows after the last value, also when the values wrap.
+    const higher = isOrdinal(v) ? '<span class="small valueEnd" aria-hidden="true">→ higher</span>' : '';
+    return `<div class="valueRow"><span class="valueName" id="var-${esc(v.id)}">${esc(v.name)}${isOrdinal(v) ? '<span class="srOnly"> (in order, lowest first)</span>' : ''}</span><div class="seg" role="radiogroup" data-arrows data-variable="${esc(v.id)}" aria-labelledby="var-${esc(v.id)}">${values}${higher}</div></div>`;
   }).join('');
   return `<div class="valueRows" role="group" aria-label="Variables">${rows}</div>`;
 }

@@ -22,8 +22,19 @@ function questionOf(ws) {
   return questions.find((q) => String(q) === String(ws.variableQuestion)) ?? questions[0];
 }
 
+// Design round 51: an ordinal variable is tested on ranks, one test set by
+// its level of measurement in the codebook, not chosen here.
+function rankTestHtml(tab) {
+  if (!tab.test) return '<p class="small testLine">No test yet: it needs two groups with students in them, and students with different values.</p>';
+  const name = tab.test.kind === 'mann' ? 'Mann-Whitney U test' : 'Kruskal-Wallis test';
+  const warn = tab.test.smallest < 5 ? ` <span class="few">A group has fewer than 5 students: the p is only a rough guide.</span>` : '';
+  return `<p class="testLine"><b>${name}</b> ${esc(testLine(tab.test))} · ${plural(tab.test.n, 'student')}. Values in order: the test uses the order.${warn}</p>
+    <p data-help="${name}">The values are in order (ordinal, set in the codebook), so the test compares the groups on ranks: Mann-Whitney U for two groups, Kruskal-Wallis H for more (Siegel and Castellan 1988). It uses the order, which a chi-square test ignores. Effect size: r for two groups, ε² for more, both from 0 (no difference) to 1 (Tomczak and Tomczak 2014). The median row is the middle value in each group; two values when it falls between them. Test the variables you planned to test; each extra test adds a chance of a false finding.</p>`;
+}
+
 function testHtml(tab, unit = 'student') {
   if (!tab.once) return '<p class="small testLine">Choose one question for a test: across all questions a student can count in more than one row.</p>';
+  if (tab.medians) return rankTestHtml(tab);
   if (!tab.test) return '<p class="small testLine">No test yet: it needs at least two values and two groups with students in them.</p>';
   const warn = tab.test.reliable ? `${tab.test.low ? `${plural(tab.test.low, 'cell')} of ${tab.test.cells} expected under 5.` : 'No cell expected under 5.'}`
     : `<span class="few">${tab.test.low} of ${tab.test.cells} cells expected under 5: too many for the test to be trusted. Merge values or groups, or report the counts only.</span>`;
@@ -103,8 +114,9 @@ export function variablesView(ws, groups) {
     const total = tab.totals[k];
     return `<td>${n}${total ? `<small>${Math.round((n / total) * 100)} %</small>` : ''}</td>`;
   }).join('')}</tr>`).join('');
-  const foot = `<tr><th scope="row">${measure.yesNo ? 'Students read' : 'Students with a value'}</th>${tab.totals.map((n) => `<td>${n}</td>`).join('')}</tr>`;
-  return `<div class="cmpTop"><div><h2>${esc(measure.name)} by group</h2><span class="small">Students${question === null && questions.length > 1 ? ' with each value in any answer' : ''}, out of those ${measure.yesNo ? 'read' : 'with a value'} in each group; % of the column</span></div></div>
+  const median = tab.medians && tab.once ? `<tr><th scope="row">Median</th>${tab.medians.map((m) => `<td>${m ? m.map(esc).join(' to ') : ''}</td>`).join('')}</tr>` : '';
+  const foot = `${median}<tr><th scope="row">${measure.yesNo ? 'Students read' : 'Students with a value'}</th>${tab.totals.map((n) => `<td>${n}</td>`).join('')}</tr>`;
+  return `<div class="cmpTop"><div><h2>${esc(measure.name)} by group</h2><span class="small">${measure.ordinal ? 'Values in order, lowest first. ' : ''}Students${question === null && questions.length > 1 ? ' with each value in any answer' : ''}, out of those ${measure.yesNo ? 'read' : 'with a value'} in each group; % of the column</span></div></div>
     <div class="variablePick">${pick}${askQuestion}</div>
     <div class="gridWrap"><table class="cmp crossTab"><caption class="srOnly">${esc(measure.name)} by group: students per value</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>
     ${testHtml(tab)}`;
