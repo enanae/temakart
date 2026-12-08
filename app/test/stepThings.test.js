@@ -11,7 +11,7 @@ const read = (p) => fs.readFileSync(new URL(`../src/${p}`, import.meta.url), 'ut
 
 test('Reviewing, Pattern confirmation and Pattern detection list their things', () => {
   const src = read('ui/stepThings.js');
-  for (const tab of ['review:', 'challenge:', 'patterns:']) assert.match(src, new RegExp(tab));
+  for (const tab of ['review:', 'challenge:', 'patterns:', 'categories:']) assert.match(src, new RegExp(tab));
 });
 
 test('the first thing with work left is the move; none when nothing says how far', () => {
