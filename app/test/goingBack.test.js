@@ -124,3 +124,21 @@ test('a free loop saves versions that keep descriptions and placements, and say 
   const again = new Project(JSON.parse(JSON.stringify(project.toJSON())));
   assert.equal(again.rounds[0].note, 'candidate map');
 });
+
+test('rewriting a category description reopens the answers judged against the old one', () => {
+  const project = new Project({ method: { id: 'phen', kind: 'marton' } });
+  const level = project.categories.create('Learning to argue');
+  project.categories.setDifference(level, 'Arguing as winning');
+  assert.equal(project.noteDescription(level, 'difference'), false, 'the first description is not a rewrite');
+  project.reviewFits(level, 'a1', 'Student 1');
+  assert.deepEqual([...project.checkedIn(level.id)], ['a1']);
+  level.rewrittenAt = undefined;
+  project.categories.setDifference(level, 'Arguing as understanding the other side');
+  const realNow = Date.now;
+  Date.now = () => realNow() + 1000;
+  try { assert.equal(project.noteDescription(level, 'difference'), true); } finally { Date.now = realNow; }
+  assert.deepEqual([...project.checkedIn(level.id)], [], 'judged against the old description: open again');
+  Date.now = () => realNow() + 2000;
+  try { project.reviewFits(level, 'a1', 'Student 1'); } finally { Date.now = realNow; }
+  assert.deepEqual(project.fitsOf(level.id), ['a1']);
+});

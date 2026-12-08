@@ -1490,6 +1490,7 @@ export class CodingWorkspace {
   }
 
   noteDifference(category) {
+    this.project.noteDescription(category, 'difference');
     const text = category.difference?.trim();
     if (propertiesLabel(this.project.method)) this.project.history.add(text ? `Wrote the definition of “${category.name}”: “${text}”` : `Cleared the definition of “${category.name}”`);
     else this.project.history.add(text ? `Wrote what makes “${category.name}” different: “${text}”` : `Cleared what makes “${category.name}” different`);
@@ -1544,6 +1545,7 @@ export class CodingWorkspace {
   }
 
   noteAspect(category, field) {
+    this.project.noteDescription(category, field);
     const text = category[field]?.trim();
     const what = { difference: `the referential aspect of “${category.name}”`, structural: `the structural aspect of “${category.name}”`, added: `what “${category.name}” adds to the levels below` }[field];
     this.project.history.add(text ? `Wrote ${what}: “${text}”` : `Cleared ${what}`);

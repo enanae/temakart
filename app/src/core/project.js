@@ -69,6 +69,9 @@ export const ROUTES_VERSION = 16;
 const RENAMED_STEPS = Object.freeze({ 'Theoretical saturation': 'Theoretical sampling and saturation', 'Outliers and surprises': 'Outliers', 'Connect codes': 'Connect codes and identify themes' });
 const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
 
+// When a judgement was made, in milliseconds (judgements keep an ISO time).
+const timeOf = (j) => (j.at ? Date.parse(j.at) || 0 : 0);
+
 export class Project {
   constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {} } = {}) {
     this.help = help; // null until chosen
@@ -654,6 +657,7 @@ export class Project {
   }
 
   reviewFits(category, answerId, label) {
+    this.judgeAgain(category, answerId, ROLES.FITS);
     if (!this.judgements.add({ unit: { answer: answerId }, label: category.id, role: ROLES.FITS })) return;
     this.history.add(`Reviewing themes: the answer from ${label} fits “${category.name}”`, METHOD);
   }
@@ -667,6 +671,7 @@ export class Project {
   // the border of a category is kept aside as borderline; such answers
   // sharpen the category's description. Where the kind's rules allow it.
   reviewBorderline(category, answerId, label) {
+    this.judgeAgain(category, answerId, ROLES.BORDERLINE);
     if (!this.judgements.add({ unit: { answer: answerId }, label: category.id, role: ROLES.BORDERLINE })) return;
     this.history.add(`Reviewing: the answer from ${label} is borderline for “${category.name}”`, METHOD);
   }
@@ -675,9 +680,34 @@ export class Project {
     return this.judgements.answersWith(categoryId, ROLES.BORDERLINE);
   }
 
-  // The answers decided in reviewing: fits or borderline.
+  // The answers decided in reviewing: fits or borderline. Design round 58:
+  // a decision made before the category's description was rewritten is
+  // open again, since it was made against the old description (Marton
+  // 1986; Braun and Clarke 2006, phase 4).
   checkedIn(categoryId) {
-    return new Set([...this.fitsOf(categoryId), ...this.borderlineOf(categoryId)]);
+    const since = this.categories.byId(categoryId)?.rewrittenAt ?? 0;
+    const after = (role) => this.judgements.where({ label: categoryId, role }).filter((j) => timeOf(j) >= since).map((j) => j.unit.answer);
+    return new Set([...after(ROLES.FITS), ...after(ROLES.BORDERLINE)]);
+  }
+
+  // A decision taken again replaces one made before a rewrite.
+  judgeAgain(category, answerId, role) {
+    const old = this.judgements.find({ answer: answerId }, category.id, role);
+    if (old && timeOf(old) < (category.rewrittenAt ?? 0)) this.judgements.remove({ answer: answerId }, category.id, role);
+  }
+
+  // Design round 58: the person left a category's description (or an
+  // aspect of it). Rewriting a description that was already written
+  // reopens the decisions made against it. Returns whether it reopened.
+  noteDescription(category, field) {
+    const text = (category[field] ?? '').trim();
+    const before = (category.noted ?? {})[field] ?? '';
+    category.noted = { ...category.noted, [field]: text };
+    if (!before || before === text) return false;
+    category.rewrittenAt = Date.now();
+    const reopened = this.judgements.where({ label: category.id }).filter((j) => j.role === ROLES.FITS || j.role === ROLES.BORDERLINE).length;
+    if (reopened) this.history.add(`Rewrote the description of “${category.name}”: ${reopened} ${reopened === 1 ? 'answer judged' : 'answers judged'} against the old one ${reopened === 1 ? 'is' : 'are'} to look at again`, METHOD);
+    return reopened > 0;
   }
 
   reviewTakeOff(category, answerId, code, label) {
