@@ -78,3 +78,23 @@ test('a kind that judges whole students places each account once, counted by pla
   project.placeAccount('s2', null, 'Student 2');
   assert.equal(project.placementOf('s2'), null);
 });
+
+test('where the kind allows it, a code sits in several categories and moves out of one at a time', async () => {
+  const { CategoryBook } = await import('../src/core/categories.js');
+  assert.equal(rulesOf({ id: 'ta', kind: 'reflexive' }).parents, 'many');
+  assert.equal(rulesOf({ id: 'qca', kind: 'eloKyngas' }).parents, 'one');
+  const book = new CategoryBook();
+  const a = book.create('Working together');
+  const b = book.create('Learning to argue');
+  book.move('argue across fields', a.id);
+  assert.equal(book.alsoIn('argue across fields', b.id), true);
+  assert.equal(book.alsoIn('argue across fields', b.id), false);
+  assert.deepEqual(book.categoriesOf('argue across fields').map((c) => c.name), ['Working together', 'Learning to argue']);
+  book.renameCode('argue across fields', 'arguing across fields');
+  assert.deepEqual(a.codes, ['arguing across fields']);
+  assert.deepEqual(b.codes, ['arguing across fields']);
+  book.move('arguing across fields', null, a.id);
+  assert.deepEqual(book.categoriesOf('arguing across fields').map((c) => c.name), ['Learning to argue']);
+  book.move('arguing across fields', a.id);
+  assert.deepEqual(book.categoriesOf('arguing across fields').map((c) => c.name), ['Working together']);
+});

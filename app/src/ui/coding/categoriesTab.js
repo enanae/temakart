@@ -3,6 +3,7 @@
 // on each code. Each category says what makes it different. A second view,
 // the map (themeMap.js), draws the categories over their answers; press
 // two to write what separates them.
+import { rulesOf } from '../../core/kindRules.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { MAX_LEVELS } from '../../core/categories.js';
@@ -27,16 +28,28 @@ function moveLine(ws, here) {
   const picked = here ? [] : ws.pickedCodes();
   const code = here ? ws.chosenCode : picked[0];
   if (!code) return '';
-  const holder = ws.project.categories.categoryOf(code);
-  if ((holder?.id ?? null) !== here) return '';
   const book = ws.project.categories;
+  const holders = book.categoriesOf(code);
+  if (here ? !holders.some((c) => c.id === here) : holders.length) return '';
   const options = book.ordered()
     .filter((c) => c.id !== here)
     .map((c) => `<option value="${c.id}">${indent(book, c)}${esc(c.name)}</option>`);
   if (here) options.unshift(`<option value="loose">Codes in no ${groupWords(ws.project.method).one} yet</option>`);
   if (!options.length) return '';
   const what = picked.length > 1 ? `these ${picked.length} codes` : `“${esc(code)}”`;
-  return `<label class="small moveLine"><span class="moveWhat">Move ${what} to</span> <select class="moveTo" id="moveTo" data-focus="moveTo"><option value="">Choose…</option>${options.join('')}</select></label>`;
+  return `<div class="small moveLine"><span class="movePair"><label class="moveWhat" for="moveTo">Move ${what} to</label> <select class="moveTo" id="moveTo" data-focus="moveTo"><option value="">Choose…</option>${options.join('')}</select></span>${here ? alsoInLine(ws, code, holders) : ''}</div>`;
+}
+
+// Design round 57: where the kind's rules let a code sit in more than one
+// place (Braun and Clarke 2006; King 2012; Charmaz 2014), a code in a
+// category can also go in another.
+function alsoInLine(ws, code, holders) {
+  if (rulesOf(ws.project.method).parents !== 'many') return '';
+  const book = ws.project.categories;
+  const options = book.ordered().filter((c) => !holders.includes(c))
+    .map((c) => `<option value="${c.id}">${indent(book, c)}${esc(c.name)}</option>`);
+  if (!options.length) return '';
+  return ` <span class="movePair"><label class="moveWhat" for="alsoIn">Also in</label> <select class="moveTo" id="alsoIn" data-focus="alsoIn"><option value="">Choose…</option>${options.join('')}</select></span>`;
 }
 
 // Options show their level by a dash per level, so the tree reads in a list.
@@ -341,12 +354,14 @@ function wire(body, ws) {
     }
   });
   for (const chip of $$('[data-drag]', body)) chip.onclick = () => ws.chooseCode(chip.dataset.drag);
+  const alsoIn = $('#alsoIn', body);
+  if (alsoIn) alsoIn.onchange = () => { if (alsoIn.value) ws.alsoIn(ws.chosenCode, alsoIn.value); };
   const moveTo = $('#moveTo', body);
   if (moveTo) {
     moveTo.onchange = () => {
       if (!moveTo.value) return;
       const to = moveTo.value === 'loose' ? null : moveTo.value;
-      if (moveTo.closest('.loose')) ws.moveCodes(ws.pickedCodes(), to); else ws.moveCode(ws.chosenCode, to);
+      if (moveTo.closest('.loose')) ws.moveCodes(ws.pickedCodes(), to); else ws.moveCode(ws.chosenCode, to, moveTo.closest('[data-drop]')?.dataset.drop ?? null);
     };
   }
   for (const input of $$('[data-rename]', body)) {
