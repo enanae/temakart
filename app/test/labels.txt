@@ -1135,3 +1135,13 @@ Codes together	software: ATLAS.ti Code Co-occurrence Table; MAXQDA Code Relation
 More pairs	plain: shows the rest of the list
 Changed … ago	plain: when the category last changed, in answers coded (saturation table, design round 44)
 Changed at the last answer	plain: as "Changed … ago"
+… in “…”	plain: a cell of the dimensions table (dimension in category)
+… Remove	plain: row header with its Remove button
+Remove the dimension “…”	plain: Remove, as elsewhere
+Dimension	field: Åkerlind 2005
+Add a dimension	field: Åkerlind 2005 (dimensions of variation)
+Dimensions of variation (themes of expanding awareness)	field: Åkerlind 2005, 2012
+A new dimension of variation	field: Åkerlind 2005
+A dimension, such as who learns	plain: example placeholder
+Outcome space: added the dimension of variation “…”	field: Åkerlind 2005
+Outcome space: removed the dimension of variation “…”	field: Åkerlind 2005

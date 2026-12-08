@@ -33,12 +33,34 @@ export class CategoryBook {
   // seen as), structural the structural aspect (what is discerned and in
   // focus), added what a level takes in that the levels below do not, and
   // sameLevel puts a category beside the one below it, not above.
-  constructor({ categories = [], pairs = {}, next = 1, order = [] } = {}) {
+  // dimensions (design round 45): Åkerlind's dimensions of variation, rows
+  // across the outcome space: [{ id, name, cells: { categoryId: text } }].
+  constructor({ categories = [], pairs = {}, next = 1, order = [], dimensions = [] } = {}) {
     this.categories = categories.map((c) => ({ ...c, codes: [...c.codes], parent: c.parent ?? null, ...(c.properties ? { properties: c.properties.map((p) => ({ ...p })) } : {}) }));
     this.pairs = { ...pairs };
     this.next = next;
     this.order = [...order];
+    this.dimensions = dimensions.filter((d) => d && typeof d.name === 'string').map((d) => ({ id: String(d.id), name: d.name, cells: { ...(d.cells ?? {}) } }));
   }
+
+  // ---- dimensions of variation (Åkerlind 2005, 2012) ----
+  addDimension(name) {
+    const clean = String(name ?? '').trim();
+    if (!clean) throw new Error('Name the dimension first.');
+    if (this.dimensions.some((d) => sameName(d.name, clean))) throw new Error(`There is already a dimension called “${clean}”.`);
+    const dimension = { id: `d${this.next++}`, name: clean, cells: {} };
+    this.dimensions.push(dimension);
+    return dimension;
+  }
+
+  dimensionById(id) { return this.dimensions.find((d) => d.id === id) ?? null; }
+
+  setDimensionCell(dimension, categoryId, text) {
+    const clean = String(text ?? '');
+    if (clean.trim()) dimension.cells[categoryId] = clean; else delete dimension.cells[categoryId];
+  }
+
+  removeDimension(dimension) { this.dimensions = this.dimensions.filter((d) => d !== dimension); }
 
   // ---- the outcome space ----
   // The top-level categories, least inclusive first.
@@ -314,5 +336,5 @@ export class CategoryBook {
     return new Set(this.allCodes(category).flatMap((code) => answersWith(code)).map(studentOf));
   }
 
-  toJSON() { return { categories: this.categories, pairs: this.pairs, next: this.next, order: this.order }; }
+  toJSON() { return { categories: this.categories, pairs: this.pairs, next: this.next, order: this.order, dimensions: this.dimensions }; }
 }

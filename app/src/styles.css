@@ -1727,3 +1727,4 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
 /* Round 13: the memo count on the Memos button, as on Your codes. */
 [data-memo-count]{margin-left:6px;color:var(--soft);font-weight:400}
 .relatePairs .row{display:flex;flex-wrap:wrap;gap:6px}
+.dimensions{margin-top:20px;display:grid;gap:8px}.dimTable td{min-width:10em;vertical-align:top}.dimTable textarea{width:100%;min-height:3.2em}.dimTable th .btn{margin-top:4px}.dimAdd .field{max-width:320px}
