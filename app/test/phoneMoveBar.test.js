@@ -22,8 +22,8 @@ const zOf = (text, selector) => {
   return z;
 };
 
-test('on phones the code form has no z-index of its own', () => {
-  assert.equal(zOf(phoneBlocks(), '.read2 #newCode'), 'auto');
+test('on phones the code form and its codes have no z-index of their own', () => {
+  assert.equal(zOf(phoneBlocks(), '.read2 .codeDock'), 'auto'); // round 15: the codes and the field are one dock
 });
 
 test('on phones the move bar lies above every layer the page uses in its flow', () => {

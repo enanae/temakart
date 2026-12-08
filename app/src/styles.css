@@ -337,8 +337,11 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .loopFolded[open] summary{margin-bottom:4px}
 /* Round 4 pilot: every small button and route step is 44 px on touch. */
 @media (pointer:coarse){.btn.small{min-height:44px}.routeStep{min-height:44px}}
-/* The form for a new code stays in view at the bottom of the answer. */
-.read2 #newCode{position:sticky;bottom:0;z-index:5;background:var(--paper);padding:8px 0;box-shadow:0 -6px 8px -6px rgba(0,0,0,.12)}
+/* The answer's codes and the form for a new code stay in view at the bottom of the answer, together
+   (round 15: on a long answer a code just added landed below the window, under the sticky field). */
+.codeDock{display:grid;gap:12px}
+.read2 .codeDock{position:sticky;bottom:0;z-index:5;background:var(--paper);padding:8px 6px;margin-inline:-6px;box-shadow:0 -6px 8px -6px rgba(0,0,0,.12)}
+.read2 .codeDock .answerCodes{max-height:30vh;overflow:auto}
 .selectionBar{scroll-margin:12px 0 132px;position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .deidText{-webkit-touch-callout:none}
 /* Epic C2: keywords (keyness) for a group. */
@@ -871,7 +874,8 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
   .route li:has(.routeStep.later){display:none} /* steps not built yet keep the thumb bar for real steps (round 4, R17) */
   /* the move bar sits at the bottom here. The form is a grid item, so its
      z-index would still lift it over the move bar (round 5, S1): reset it. */
-  .read2 #newCode{position:static;z-index:auto;box-shadow:none;flex-wrap:nowrap} /* field and Add code share one row (design round 21) */
+  .read2 .codeDock{position:static;z-index:auto;box-shadow:none}
+  .read2 #newCode{flex-wrap:nowrap} /* field and Add code share one row (design round 21) */
   /* a field or button brought into view never ends up behind the two bars */
   .work :is(input,textarea,button){scroll-margin-bottom:calc(var(--routeH) + 80px)}
 }
@@ -1617,7 +1621,7 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
   .work.fit.split #tabBody > .bench{flex:1 1 0;min-height:0;align-items:stretch}
   .work.fit .bench > .pane{min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;position:static;scrollbar-gutter:stable}
   .work.fit .read2 > .answer.pane{padding-right:8px}
-  .work.fit .read2 #newCode{position:static;box-shadow:none}
+  .work.fit .read2 .codeDock{position:static;box-shadow:none}
   .work.fit .read2:not(.listMode) > .answer.pane{border:1px solid var(--line);padding:20px}
   .work.fit .sidePanel .codeRows{max-height:none;overflow:visible}
 }
