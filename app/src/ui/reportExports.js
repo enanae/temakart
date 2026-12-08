@@ -8,7 +8,7 @@ import { wordRows } from './shownText.js';
 import { writeSheets } from '../file/workbook.js';
 import { projectTexts, REASONS } from '../core/deidentify.js';
 import { wordsLeft, smallGroups } from '../core/exportCheck.js';
-import { quoteRows, quoteFileTexts, quotesText, quotesSheet } from '../core/reportFiles.js';
+import { quoteRows, quoteFileTexts, findingsText, findingsFileTexts, quotesSheet } from '../core/reportFiles.js';
 import { countSheets, codebookSheets, trailText, answerTable, segmentTable, settingsText } from '../core/reportTables.js';
 import { quoteText } from '../core/quotes.js';
 import { methodDraft, draftText } from '../core/methodDraft.js';
@@ -63,13 +63,13 @@ const EXPORTS = [
   },
   {
     id: 'quotesText',
-    label: 'Quotes as text',
-    short: 'Each category with its quotes. Opens in Word.',
-    about: 'Each category with its quotes, student and group. Opens in Word.',
+    label: 'Findings as text',
+    short: 'Each category or theme with its analysis and quotes in place. Opens in Word.',
+    about: 'Each category or theme with what sets it apart, its analysis with the quotes in place, and the quotes not placed yet, each with student and group. Opens in Word.',
     make(ws, context) {
       const rows = quoteRows(ws.project, context);
-      const text = quotesText(rows, { title: productName(ws.project), groupNames: context.groupNames });
-      return { files: [{ name: textName('quotes'), bytes: encode(text), type: TEXT_TYPE }], texts: quoteFileTexts(rows), quoted: rows.map((r) => r.answer), held: plural(rows.length, 'quote') };
+      const text = findingsText(ws.project, rows, { title: productName(ws.project), groupNames: context.groupNames });
+      return { files: [{ name: textName('findings'), bytes: encode(text), type: TEXT_TYPE }], texts: findingsFileTexts(ws.project, rows), quoted: rows.map((r) => r.answer), held: plural(rows.length, 'quote') };
     },
   },
   {

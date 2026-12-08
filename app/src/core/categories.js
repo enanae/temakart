@@ -62,7 +62,7 @@ export class CategoryBook {
   // dimensions (design round 45): Åkerlind's dimensions of variation, rows
   // across the outcome space: [{ id, name, cells: { categoryId: text } }].
   constructor({ categories = [], pairs = {}, next = 1, order = [], dimensions = [] } = {}) {
-    this.categories = categories.map((c) => ({ ...c, codes: [...c.codes], parent: c.parent ?? null, ...(c.properties ? { properties: c.properties.map((p) => ({ ...p })) } : {}), ...(c.numbers ? { numbers: { ...c.numbers } } : {}) }));
+    this.categories = categories.map((c) => ({ ...c, codes: [...c.codes], parent: c.parent ?? null, ...(c.properties ? { properties: c.properties.map((p) => ({ ...p })) } : {}), ...(c.numbers ? { numbers: { ...c.numbers } } : {}), ...(c.analysis ? { analysis: c.analysis.map((b) => ({ ...b })) } : {}) }));
     this.pairs = { ...pairs };
     this.next = next;
     this.order = [...order];

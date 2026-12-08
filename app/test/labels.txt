@@ -611,7 +611,6 @@ Quotations presented	baseline 2026-12-06
 Quote	baseline 2026-12-06
 Quotes	baseline 2026-12-06
 Quotes as a spreadsheet	baseline 2026-12-06
-Quotes as text	baseline 2026-12-06
 Quotes for the report	baseline 2026-12-06
 Quotes not under any of your … yet	baseline 2026-12-06
 Random seed	baseline 2026-12-06
@@ -1217,6 +1216,23 @@ Concept development	field: Tjora 2021 (begrepsutvikling, step 3 of SDI)
 Concept …	field: Tjora 2021 (begrepsutvikling: one concept per code group)
 What is this code group about?	field: Tjora 2021 (concept test: what is this about?)
 Code in vivo	software: NVivo "Code In Vivo", ATLAS.ti "Code in Vivo"; field: in vivo codes, Strauss 1987, Charmaz 2014, Saldaña 2021
+Analysis	field: Braun and Clarke 2006 ("analytic narrative"); Elo and Kyngäs 2008 (description of the category); design round 53
+Analyses	plain: the step list's list of each theme's analysis (design round 53)
+Wrote the analysis of “…” (…)	field: Braun and Clarke 2006, analysis of each theme; audit trail line (design round 53)
+Cleared the analysis of “…”	plain: audit trail line, as "Cleared the definition" (design round 53)
+Wrote the condensate of “…” (…)	field: Malterud 2012, systematic text condensation (condensate)
+Cleared the condensate of “…”	plain: audit trail line (design round 53)
+Take out of the text	plain: as "Take out of the report"; the quote leaves the analysis and waits under it (design round 53)
+Coded answers and memos	field: coded segments (CAQDAS) and memos (Glaser 1978; Charmaz 2014); the side panel of the report step
+Place in the text	plain: puts a chosen quote into the analysis where you were writing (design round 53)
+Use in the text	plain: as "Use as quote"; copies a memo into the analysis (Charmaz 2014, memos become the draft)
+Coded answers …	field: coded segments (CAQDAS); as the side panel of coding steps
+Memos …	guide
+Findings as text	field: findings / results chapter (COREQ items 29-32, Tong and colleagues 2007); software: Word
+Not written	plain: a theme whose analysis has no text yet (design round 53)
+Quotes not in the text yet:	plain: export heading for quotes chosen but not placed in the analysis (design round 53)
+Condensation	field: Malterud 2012, systematic text condensation, step 3
+Condensate	field: Malterud 2012 (condensate, "artificial quotation")
 Reliability sample leaves out students	plain: the students of the first sample, left out of the reliability sample (design round 53)
 “…” differs by …	field: research hypothesis of a difference between groups (Riffe, Lacy, Watson and Fico 2019, ch. 3)
 Hypotheses	field: Riffe, Lacy, Watson and Fico 2019, ch. 3; Neuendorf 2017, ch. 4

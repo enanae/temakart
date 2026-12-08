@@ -10,7 +10,8 @@ import { piecesHtml } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
 import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
 import { countsSwitchHtml, wireCountsSwitch } from './countsSwitch.js';
-import { levelName, propertiesLabel } from '../core/methods.js';
+import { levelName, propertiesLabel, groupWords } from '../core/methods.js';
+import { writingHtml, writingSideHtml, wireWriting, writesHere, condensing, condenseHtml } from './reportWriting.js';
 import { matrixHtml, wordsHtml } from './reportMain.js';
 import { extrasHtml } from './reportProducts.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
@@ -34,7 +35,7 @@ export function answersOf(ws) {
 
 export const groupNamesOf = (ws) => ws.hidden ?? ws.shown ?? [];
 
-function quoteHtml(ws, quote, where) {
+function quoteHtml(ws, quote, where, placedIn = null) {
   const { byId, numbers } = answersOf(ws);
   const answer = byId.get(quote.answerId);
   if (!answer) return `<li class="reportQuote"><p class="small">This quote is from an answer that is not in the file you have open.</p></li>`;
@@ -45,7 +46,7 @@ function quoteHtml(ws, quote, where) {
     <p class="small cite">Student ${numbers.get(answer.personId)} · ${esc(answer.personId)} in the file${groups.length ? ` · ${groups.join(' · ')}` : ''}</p>
     ${quote.note ? `<p class="small why">Why this quote: ${esc(ws.project.deid.shown(quote.note, null))}</p>` : ''}
     <div class="nav"><button class="btn small go" data-open="${quote.id}" data-focus="open-${key}">Open the answer</button>
-    <button class="btn small away" data-out="${quote.id}" data-focus="out-${key}">Take out of the report</button></div></li>`;
+    ${placedIn ? `<button class="btn small" data-unplace="${quote.id}" data-cat="${placedIn}" data-focus="unplace-${key}">Take out of the text</button>` : `<button class="btn small away" data-out="${quote.id}" data-focus="out-${key}">Take out of the report</button>`}</div></li>`;
 }
 
 const quotesHtml = (ws, quotes, where) => (quotes.length
@@ -98,13 +99,14 @@ function groupsHtml(ws) {
     return `${readyLineHtml(ws, `Your ${called} show here, and you choose quotes for each of them here. You have no ${called} yet.`)}<p data-help="Quotes">Under each of your ${esc(called)}, Choose quotes lists the answers and coded words that carry its codes. Use as quote keeps the whole passage shown. To quote only some words, select them in an answer in any reading step and press Use as quote there.</p>`;
   }
   const levels = groups.some((g) => g.depth > 0);
+  const writes = writesHere(ws);
   const book = project.categories;
   const levelOf = (category) => levelName(project.method, book.heightOf(book.topOf(category)), book.depthOf(category));
-  const blocks = groups.map(({ category, codes, quotes, number, depth }) => `<section class="reportCat${depth ? ' reportSub' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}">
+  const blocks = groups.map(({ category, codes, quotes, number, depth }) => `<section class="reportCat${depth ? ' reportSub' : ''}${writes && ws.reportFocus === category.id ? ' writing' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}" data-writing="${category.id}">
     <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}">${hlName(category, `${levels ? `${number} ` : ''}${esc(category.name)}`)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
     <p class="small">${[project.countsShown() ? plural(studentsIn(project, category, personOf), 'student') : '', codes.length ? `codes: ${codes.map(esc).join(', ')}` : 'no codes yet'].filter(Boolean).join(' · ')}</p>
     ${categoryText(project, category)}
-    ${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}</section>`).join('');
+    ${writes ? writingHtml(ws, category, quotes, (q, where, placedIn) => quoteHtml(ws, q, where, placedIn)) : `${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}`}</section>`).join('');
   const rest = loose.length ? `<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
     <p class="small">Their answers have no code that is in one of your ${esc(called)}.</p>${quotesHtml(ws, loose, 'loose')}</section>` : '';
   return `${blocks}${rest}`;
@@ -176,10 +178,32 @@ export function renderReportStep(body, ws) {
   const context = contextOf(ws);
   body.innerHTML = `<div class="reportStep">
     <h2 class="toolHead">${esc(label)}</h2>
-    <section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>
-    <div class="nav"><button class="btn show" id="reportOutputs" data-focus="reportOutputs">Draft and exports</button></div></div>`;
+    ${condensing(ws) && !writesHere(ws) ? condenseEmptyHtml(ws)
+    : condensing(ws) ? `<div class="report2">
+      <section class="reportProduct condense" aria-label="${esc(label)}">${condenseHtml(ws)}</section>
+      <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>`
+    : writesHere(ws) ? `<div class="report2">
+      <section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>
+      <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>
+      <p data-help="Analysis">Under each of your ${esc(ws.project.method?.called ?? 'themes')}, write what it shows, with its quotes inside the text (Braun and Clarke 2006: extracts embedded in an analytic narrative). The panel beside shows the one you are writing: Use as quote puts a coded answer where your cursor was; Use in the text copies a memo in as a paragraph you can edit, and the memo stays as written. Quotes stay linked to their answers, so placeholders from De-identify show in them. Findings as text, under Draft and exports, saves it all for Word.</p>`
+    : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>`}
+    ${condensing(ws) ? '' : '<div class="nav"><button class="btn show" id="reportOutputs" data-focus="reportOutputs">Draft and exports</button></div>'}</div>`;
   wireReport(body, ws);
-  $('#reportOutputs', body).onclick = () => ws.projectBar?.open('outputs');
+  if (writesHere(ws)) wireWriting(body, ws, answersOf(ws), (answerId) => openQuoted(ws, { answerId, from: 0 }));
+  $('#reportOutputs', body)?.addEventListener('click', () => ws.projectBar?.open('outputs'));
+}
+
+// Malterud's condensation before any code group exists (rule 0, show, don't
+// tell): the shape of the step drawn empty, a condensate box beside an
+// empty column of meaning units, and the step that makes code groups.
+function condenseEmptyHtml(ws) {
+  const g = groupWords(ws.project.method);
+  const lines = (n) => Array.from({ length: n }, (_, k) => `<span class="ghostLine" style="width:${92 - (k % 3) * 14}%"></span>`).join('');
+  return `${readyLineHtml(ws, `No ${g.many} yet.`)}
+    <div class="report2 condenseEmpty" aria-hidden="true">
+      <div class="reportProduct"><span class="ghostName"></span><div class="ghostBox">${lines(3)}</div><span class="ghostName"></span><div class="ghostBox">${lines(2)}</div></div>
+      <div class="side reportSide"><span class="ghostName"></span>${Array.from({ length: 4 }, () => `<div class="ghostUnit">${lines(2)}</div>`).join('')}</div>
+    </div>`;
 }
 
 // Design round 35 (round 12, cause 4): the methods section draft and the

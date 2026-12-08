@@ -1906,12 +1906,37 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 @media (min-width:1024px){
   .work:not(.atHome) .railThing.main[aria-current="true"]{box-shadow:inset 4px 0 0 var(--lblue)}
 }
+
+/* Design round 53: the analysis of each theme, written in the report step,
+   with the evidence for the theme being written in a side panel. */
+.report2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(16em,1fr);gap:20px;align-items:start}
+.report2 .reportSide{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;align-content:start}
+.reportSide .sideHead h2{margin:0;font-size:var(--t-title3)}
+.reportSide .sideList{margin-top:4px}
+.analysis{display:grid;gap:10px}
+.analysisText{width:100%;font:inherit;font-size:var(--t-body);line-height:1.55;resize:vertical;min-height:3.2em}
+.placedQuote{margin:0 0 0 12px}
+.placedQuote blockquote{border-left-color:var(--hl,var(--yellow))}
+.placedQuote.flash blockquote{background:var(--panel);transition:background 1.4s}
+.notInText{display:grid;gap:6px;padding-top:6px}
+.doneMark{font-weight:600}
+.reportSide.inline{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+@media (max-width:900px){.report2{grid-template-columns:minmax(0,1fr)}.report2>.reportSide{display:none}}
+@media (prefers-reduced-motion:reduce){.placedQuote.flash blockquote{transition:none}}
 /* Design round 51: one "Can mislead" line where a computer suggestion meets
    a decision; the same words open Help's "Computer help here". */
 .misleadLine{color:var(--soft);margin:4px 0 10px}
 .helpComputer{margin:0;padding-left:1.1em;display:grid;gap:6px}
 .helpMislead{display:block;color:var(--soft)}
 .helpDraft{font-style:italic;margin:4px 0 8px}
+/* Design round 53: the condensation step drawn empty until code groups exist. */
+.condenseEmpty .reportProduct,.condenseEmpty .reportSide{display:grid;gap:10px;align-content:start}
+.condenseEmpty .ghostBox{border:1.5px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:8px;min-height:5em}
+.condenseEmpty .ghostUnit{border-left:3px solid var(--line);padding:4px 0 4px 10px;display:grid;gap:6px}
+.condenseEmpty .ghostLine{display:block;height:8px;border-radius:4px;background:var(--line)}
+.condenseEmpty .ghostName{display:block;width:9em;height:14px;border-radius:4px;background:var(--panel);border:1px solid var(--line)}
+@media (max-width:900px){.condenseEmpty>.reportSide{display:grid}}
+.reportCat label.condensate{display:grid;gap:6px;width:100%}
 
 /* Design round 53: hypotheses, planned and exploratory tests, intervals */
 .hypothesisList{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px}
