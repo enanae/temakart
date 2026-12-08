@@ -4,9 +4,12 @@
 // longer selection, up to a few sentences, offers only Use as quote. On a
 // phone or tablet, tapping a word selects it and opens the same bar, since
 // the system's own selection menu would cover it. U on an answer opens
-// the concordance and asks for the word.
+// the concordance and asks for the word. Code in vivo names a code with
+// the selected words and applies it to them (in vivo coding), in every
+// step where answers are coded by reading them.
 import { projectTexts } from '../core/deidentify.js';
 import { attachCodeSuggest } from './codeSuggest.js';
+import { inVivoName } from '../core/inVivo.js';
 import { openUses } from './concordancePanel.js';
 import { corpusToolOn } from '../core/route.js';
 import { originalPlace, piecesOfAnswer, placeOfUnit, quotePieces, piecesText, trimmedRange, wordsIn } from '../core/quotes.js';
@@ -105,6 +108,7 @@ function place() {
   bar.querySelector('#barUses').hidden ||= !corpusToolOn(workspace.project, 'concordance');
   bar.querySelector('#useQuote').hidden = !selected.quote;
   bar.querySelector('#barCode').hidden = !selected.codable;
+  bar.querySelector('#barInVivo').hidden = !selected.codable || !inVivoName(selected.words);
   bar.querySelector('#barSentence').hidden = !selected.codable || workspace.partTools.isWhole(selected.quote);
   bar.dataset.words = selected.words ?? '';
   bar.returnTo = selected.answer;
@@ -231,6 +235,17 @@ function codeSelected(thenNext) {
   }
 }
 
+// In vivo coding: the selected words are the code's name. Pressed again on
+// the same words, it says they already have that code.
+function codeInVivo() {
+  const name = inVivoName(selected.words);
+  if (!name) return;
+  const { code, added } = workspace.codePart(selected.quote, name, { inVivo: true });
+  bar.hidden = true;
+  document.getSelection()?.removeAllRanges();
+  workspace.say(added ? `Applied the in vivo code “${code}”.` : `These words already have “${code}”.`);
+}
+
 function widenToSentences() {
   workspace.partTools?.widen(selected.quote);
 }
@@ -297,10 +312,13 @@ export function wireSelectionBar(ws) {
   const code = button('Code', 'make', () => showCoding());
   code.id = 'barCode';
   code.title = 'Code the selection (C)';
+  const inVivo = button('Code in vivo', 'make', codeInVivo);
+  inVivo.id = 'barInVivo';
+  inVivo.title = 'Name a code with these words and apply it to them';
   const sentence = button('Whole sentence', 'show', widenToSentences);
   sentence.id = 'barSentence';
   sentence.title = 'Choose the whole sentence these words are in';
-  words.append(code, sentence, concordance, hide, quote);
+  words.append(code, inVivo, sentence, concordance, hide, quote);
   noting = document.createElement('form');
   noting.className = 'quoteNote';
   noting.hidden = true;

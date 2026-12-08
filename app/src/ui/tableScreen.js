@@ -161,7 +161,7 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, cod
     <div class="nav tableNav setupBar">
       <button class="btn back" id="back">← Another file</button>
       <button class="btn" id="wrong" aria-describedby="wrongHelp">This is wrong</button><span class="srOnly" id="wrongHelp">Opens “Check the columns”, where you pick the columns yourself.</span>
-      <button class="btn decide" id="go">Looks right</button>
+      <button class="btn go" id="go">Looks right</button>
     </div>
   </section>`;
 

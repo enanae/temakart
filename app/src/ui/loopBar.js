@@ -69,7 +69,7 @@ function definedHtml(project, loop, answerIds, starting) {
     : `<div class="nav"><button class="btn small make" id="startRound" data-focus="startRound"${project.activeSample ? ' data-sample-open' : ''}>Start round ${next}</button>
         ${loop.ended ? '' : `<button class="btn small" id="endLoop" data-focus="endLoop">${esc(loop.end)}</button>`}</div>`;
   return `<section class="loop" aria-label="Loop">
-    <button class="btn small show loopClose" id="loopClose" data-focus="loopClose" aria-expanded="true">Hide round details</button>
+    <button class="btn small show showHide loopClose" id="loopClose" data-focus="loopClose" aria-expanded="true">Hide round details</button>
     <p><span class="loopMark" aria-hidden="true">↻</span> <b>${listed(loop.steps)}, round ${project.round}.</b> ${esc(loop.rule)} <span class="small loopSource">${esc(loop.source)}</span></p>
     ${loop.note ? `<p class="small">${esc(loop.note)}</p>` : ''}
     ${evidenceLines(project, loop, answerIds).map((line) => `<p class="small evidence">${esc(line)}</p>`).join('')}
@@ -83,7 +83,7 @@ function definedHtml(project, loop, answerIds, starting) {
 // Epic K2: folded on every step, with the round's details on a press.
 function compactHtml(project, loop) {
   return `<p class="small loopNote"><span class="loopMark" aria-hidden="true">↻</span> <b>${listed(loop.steps)}, round ${project.round}.</b>
-    <button class="btn small show" id="loopOpen" data-focus="loopOpen" aria-expanded="false">Round details</button></p>`;
+    <button class="btn small show showHide" id="loopOpen" data-focus="loopOpen" aria-expanded="false">Round details</button></p>`;
 }
 
 // A free loop's note: in full the first time, then folded to ↻ with the

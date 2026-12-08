@@ -168,7 +168,7 @@ function suggestedLine(ws, code) {
   if (!from) return '';
   const open = ws.bookPanel === 'suggested';
   return `<div class="changeLine"><p class="small" tabindex="-1" data-focus="suggestedLine">${plural(all.length, 'answer')}: ${all.length - from} coded by you, ${from} applied from suggestions</p>
-    <div class="nav"><button class="btn small show${open ? ' on' : ''}" data-panel="suggested" data-focus="panel-suggested" aria-expanded="${open}">Show the ${from}</button><button class="btn small away" id="removeSuggested" data-focus="removeSuggested">Remove the ${from}</button></div></div>
+    <div class="nav"><button class="btn small show showHide${open ? ' on' : ''}" data-panel="suggested" data-focus="panel-suggested" aria-expanded="${open}">Show the ${from}</button><button class="btn small away" id="removeSuggested" data-focus="removeSuggested">Remove the ${from}</button></div></div>
     ${open ? answerList(ws, code, 'suggested') : ''}`;
 }
 
@@ -182,7 +182,7 @@ function changeLine(ws, code) {
   const status = before ? `${plural(before, 'answer')} coded before that` : 'every answer was coded or rechecked after that';
   const recheckOpen = ws.bookPanel === 'recheck';
   const buttons = [
-    before ? `<button class="btn small show${recheckOpen ? ' on' : ''}" data-panel="recheck" data-focus="panel-recheck" aria-expanded="${recheckOpen}">Recheck ${plural(before, 'answer')}</button>` : '',
+    before ? `<button class="btn small show showHide${recheckOpen ? ' on' : ''}" data-panel="recheck" data-focus="panel-recheck" aria-expanded="${recheckOpen}">Recheck ${plural(before, 'answer')}</button>` : '',
     earlier ? panelButton(ws, 'versions', code) : '',
   ].join('');
   return `<div class="changeLine"><p class="small" tabindex="-1" data-focus="recheckDone">Definition or rule last changed ${esc(when(change))} · ${status}</p>${buttons ? `<div class="nav">${buttons}</div>` : ''}</div>`;
@@ -249,7 +249,7 @@ function panelButton(ws, panel, code) {
   // Look and feel review (6 Dec): the eye means show or hide. Merge and
   // Split open a small form whose own button does the change, so they are
   // plain buttons; the change inside keeps its colour.
-  const style = panel === 'example' && !hasExample ? 'make' : ['merge', 'split'].includes(panel) ? 'plain' : 'show';
+  const style = panel === 'example' && !hasExample ? 'make' : ['merge', 'split'].includes(panel) ? 'plain' : 'show showHide';
   return `<button class="btn small ${style}${open ? ' on' : ''}" data-panel="${panel}" data-focus="panel-${panel}" aria-expanded="${open}">${esc(label)}</button>`;
 }
 
