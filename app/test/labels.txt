@@ -1337,3 +1337,4 @@ Where it comes from: a theory, an earlier study, the interview guide	plain: plac
 How the … relate	baseline 2026-12-06
 Integrative themes and links	field: King 2012 (integrative themes)
 What is the one idea these codes share? A shared topic is not enough.	field: Braun and Clarke 2019, 2021 (a theme is a shared meaning, not a topic)
+Thematic map	field: Braun and Clarke 2006 (thematic map)

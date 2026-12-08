@@ -36,7 +36,6 @@ import { RELIABILITY, sampleProgress, bookChangesSinceTest } from '../../core/co
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
 import { usesVariables, variableOf, valueNumber, isOrdinal } from '../../core/variables.js';
-import { toolOn } from '../../core/route.js';
 
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being

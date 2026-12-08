@@ -162,7 +162,11 @@ export const METHODS = Object.freeze([
     help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'themes', profile: 'taReflexive',
     kinds: [
       { id: 'reflexive', name: 'Reflexive (Braun and Clarke)', cite: 'Braun and Clarke 2006, 2021', profile: 'taReflexive', note: 'Themes are built by the researcher, not found. The six phases can be revisited in any order (Braun and Clarke 2006, 2021).',
-        steps: [['Familiarisation', 'familiarisation'], ['Coding', 'readCode'], ['Generating initial themes', 'categories'], ['Reviewing themes', 'reviewThemes'], ['Defining and naming themes', 'defineCategories'], ['Writing up', 'report']] },
+        // Routes version 16 (method review RTA-07): the thematic map, themes
+        // and how they relate, is drawn once there are themes (Braun and
+        // Clarke 2006).
+        steps: [['Familiarisation', 'familiarisation'], ['Coding', 'readCode'], ['Generating initial themes', 'categories'], ['Thematic map', 'relate'], ['Reviewing themes', 'reviewThemes'], ['Defining and naming themes', 'defineCategories'], ['Writing up', 'report']],
+        stepsBefore16: [['Familiarisation', 'familiarisation'], ['Coding', 'readCode'], ['Generating initial themes', 'categories'], ['Reviewing themes', 'reviewThemes'], ['Defining and naming themes', 'defineCategories'], ['Writing up', 'report']] },
       { id: 'codebook', name: 'Codebook (template analysis)', cite: 'King 2012', profile: 'taCodebook', labels: { relate: 'Integrative themes and links' }, help: HELPS.WHILE, note: 'A structured codebook guides the coding and is revised as you go (King; Braun and Clarke call this codebook thematic analysis).',
         steps: [['Familiarisation', 'familiarisation'], ['Preliminary coding', 'preliminaryCoding'], ['First template of codes', 'categories'], ['Coding and revising the template', 'readCode'], ['Themes and report', 'report']],
         stepsBefore14: [['Familiarisation', 'familiarisation'], ['Preliminary coding', 'preliminaryCoding'], ['First template of codes', 'codeCards'], ['Coding and revising the template', 'readCode'], ['Themes', 'categories'], ['Themes and report', 'report']] },

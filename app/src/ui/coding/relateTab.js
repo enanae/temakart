@@ -57,7 +57,7 @@ export function renderRelateTab(body, ws) {
   const gt = hasCoreCategory(project.method);
   const things = thingsOf(project);
   body.innerHTML = `<div class="relateStep">
-    <h2 class="toolHead">${gt ? codingName(project.method) : 'Connect codes'}</h2>
+    <h2 class="toolHead">${gt ? codingName(project.method) : project.method?.id === 'ta' && project.method.kind === 'reflexive' ? 'Thematic map' : 'Connect codes'}</h2>
     ${gt ? readyHtml(ws) : ''}
     ${things.length < 2 ? '<p>You need at least two categories or codes to compare. Code some answers and group codes into categories first.</p>' : `
     <section class="box" aria-labelledby="compareTitle">${compareHtml(ws, things)}</section>
