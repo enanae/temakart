@@ -10,6 +10,8 @@ import { groupWords, levelName, propertiesLabel } from '../../core/methods.js';
 import { toolOn } from '../../core/route.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
+import { hlName, hlStyle } from '../highlight.js';
+import { rulerHtml } from '../ruler.js';
 
 function codeCount(ws, code) {
   return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
@@ -149,15 +151,15 @@ function categoryCard(ws, category) {
   const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length);
   const level = levelOf(ws, category);
   const children = book.childrenOf(category);
-  return `<div class="cat${category.parent ? ' sub' : ''}" data-drop="${category.id}" role="group" aria-label="${esc(level ? `${level}: ${category.name}` : category.name)}">
+  const most = Math.max(1, ...book.ordered().map((c) => ws.categoryStudents(c).size));
+  return `<div class="cat${category.parent ? ' sub' : ''}" style="${hlStyle(category.colour)}" data-drop="${category.id}" role="group" aria-label="${esc(level ? `${level}: ${category.name}` : category.name)}">
     ${level ? `<span class="small levelName">${esc(level.charAt(0).toUpperCase() + level.slice(1))}</span>` : ''}
-    <div class="name"><span class="swatch" style="background:var(${category.colour})"></span>
-      <input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off"></div>
+    <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off"></div>
     <div class="codes" data-arrows role="group" aria-label="${esc(`Codes in ${category.name}`)}">${codes.map((code) => codeItem(ws, code)).join('') || '<span class="small">Drag codes here, or press codes and use “Move to”.</span>'}</div>
     ${moveLine(ws, category.id)}
     ${category.difference && !ws.catOpen?.has(category.id) ? `<p class="small catDifference">${esc(category.difference)}</p>` : ''}
     <details class="catMore" data-cat-more="${category.id}"${ws.catOpen?.has(category.id) || ws.memoWriting?.key?.endsWith(`|${category.id}`) ? ' open' : ''}>
-      <summary class="small"><span>${plural(students, 'student')}${children.length ? ', counting the ones under it' : ''}</span> <span class="catMoreLabel">Details</span></summary>
+      <summary class="small"><span class="catSize">${rulerHtml(students, most)}<span>${plural(students, 'student')}${children.length ? ', counting the ones under it' : ''}</span></span> <span class="catMoreLabel">Details</span></summary>
       ${groupUnderHtml(ws, category)}
       ${aspectsHtml(ws, category, `What sets these answers apart from the other ${g.many}?`)}
       ${memoBlockHtml({ kind: 'category', ref: category.id }, ws.memosAbout({ kind: 'category', ref: category.id }), ws.memoWriting)}
@@ -217,7 +219,7 @@ function pairList(ws) {
   const pairs = ws.project.categories.allPairs();
   if (!pairs.length) return `<p class="small">Make at least two ${groupWords(ws.project.method).many} to write what separates them.</p>`;
   return `<div class="pairs">${pairs.map(({ a, b, text }) => `<label class="pair">
-      <span><span class="swatch" style="background:var(${a.colour})"></span> ${esc(a.name)} <span class="small">and</span> <span class="swatch" style="background:var(${b.colour})"></span> ${esc(b.name)}</span>
+      <span>${hlName(a)} <span class="small">and</span> ${hlName(b)}</span>
       <input class="field" data-pair="${a.id}|${b.id}" data-focus="pair-${a.id}-${b.id}" value="${esc(text)}" placeholder="What separates them?" autocomplete="off">
     </label>`).join('')}</div>`;
 }
@@ -229,9 +231,8 @@ function defineRow(ws, category) {
   const g = groupWords(ws.project.method);
   const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length);
   const students = ws.categoryStudents(category).size;
-  return `<div class="defineRow">
-    <div class="name"><span class="swatch" style="background:var(${category.colour})"></span>
-      <input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One}" autocomplete="off"></div>
+  return `<div class="defineRow" style="${hlStyle(category.colour)}">
+    <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One}" autocomplete="off"></div>
     <p class="small">${codes.length ? `Codes: ${codes.map(esc).join(', ')}` : 'No codes yet'} · ${plural(students, 'student')}</p>
     ${aspectsHtml(ws, category, `What this ${g.one} is about, and where it ends`)}
   </div>`;
@@ -275,7 +276,7 @@ function outcomeSpace(ws) {
     const at = order.indexOf(category);
     const lowest = at === 0;
     return `<li class="osCat">
-      <div class="osHead"><span class="swatch" style="background:var(${category.colour})"></span><b>${esc(category.name)}</b>
+      <div class="osHead"><b>${hlName(category)}</b>
         <span class="small">${plural(ws.categoryStudents(category).size, 'student')}</span>
         <span class="nav osMove"><button class="btn small" data-order="${category.id}" data-step="1" data-focus="order-up-${category.id}"${at === order.length - 1 ? ' disabled' : ''} aria-label="Move “${esc(category.name)}” up">Up</button><button class="btn small" data-order="${category.id}" data-step="-1" data-focus="order-down-${category.id}"${lowest ? ' disabled' : ''} aria-label="Move “${esc(category.name)}” down">Down</button></span></div>
       ${category.difference?.trim() ? `<p class="small">Seen as: ${esc(category.difference)}</p>` : ''}
