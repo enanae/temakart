@@ -56,6 +56,11 @@ export const TOOLS = Object.freeze([
   // Design round 54 (framework F1, F3): Gale's Interpreting reads across the
   // whole matrix; a view of the matrix step, not a tool of its own.
   { id: 'interpretMatrix', note: 'The whole framework matrix, students by themes, with their groups: read across rows and down columns, and write memos (Gale and colleagues 2013).', name: 'Interpreting the matrix', built: true, phase: true },
+  // Design round 55: the computer learns from the answers you coded and
+  // codes the rest where it is sure, after a check like a second coder's.
+  // Quantitative content analysis only (onlyFor): it needs variables and a
+  // codebook tested for agreement (expert panel, 8 Dec 2026).
+  { id: 'machineCoding', note: 'The computer learns from the answers you coded and codes the rest only where it is sure, after it is checked like a second coder, per variable and per group.', name: 'Machine-assisted coding', built: true, methodOnly: true, onlyFor: ['quant'] },
   { id: 'intercoder', note: 'Two coders code the same answers alone, then compare their codes (intercoder agreement).', name: 'Intercoder reliability', built: true },
   { id: 'newCodesCurve', note: 'New codes per 20 answers coded: evidence for a saturation argument, never a verdict.', name: 'Saturation curve (new codes)', built: true },
   { id: 'groupsHidden', name: 'Blind coding (groups hidden)', built: true },
@@ -72,6 +77,7 @@ export const TOOL_STATE = Object.freeze({ ON: 'on', AWAY: 'away', OFF: 'off' });
 
 // Shared reasons, so the same argument reads the same everywhere.
 const WHY = {
+  machineQuant: 'Machine-assisted coding needs variables and a codebook tested for agreement, which quantitative content analysis has (Nelson and colleagues 2021).',
   growReflexive: 'Braun and Clarke see themes as built by the researcher, not suggested by the computer.',
   codebookReflexive: 'Reflexive thematic analysis does not work from a fixed codebook (Braun and Clarke 2021).',
   intercoderReflexive: 'Braun and Clarke argue that agreement scores do not fit reflexive work, where the researcher’s own reading is the point.',
@@ -392,6 +398,8 @@ export function presetFor(methodId, kindId = null) {
   const profile = PROFILES[kind.profile ?? method.profile];
   const tools = Object.fromEntries(TOOLS.map(({ id }) => {
     if (ALWAYS_ON.includes(id)) return [id, { state: TOOL_STATE.ON }];
+    const only = TOOLS.find((t) => t.id === id).onlyFor;
+    if (only && !only.includes(method.id)) return [id, { state: TOOL_STATE.OFF, reason: WHY.machineQuant }];
     if (profile.off[id]) return [id, { state: TOOL_STATE.OFF, reason: profile.off[id] }];
     return [id, { state: profile.on.includes(id) ? TOOL_STATE.ON : TOOL_STATE.AWAY }];
   }));

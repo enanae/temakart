@@ -1982,3 +1982,21 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .changedBook{border-left:4px solid var(--orange);padding:6px 10px;margin:0 0 10px;display:grid;gap:6px;justify-items:start}
 .changedBook p{margin:0}
 .crossTab .noValueRow th,.crossTab .noValueRow td{color:var(--alert)}
+
+/* Design round 55: machine-assisted coding beside the answers left */
+.machineView{display:grid;gap:10px}
+.machineView p{margin:0}
+.machineConditions{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:var(--t-foot)}
+.machineConditions .tick{color:var(--green);font-weight:700}.machineConditions .cross{color:var(--alert);font-weight:700}
+.machineTime{display:grid;gap:4px}
+.timeRow{display:grid;grid-template-columns:9em 1fr auto;gap:8px;align-items:center}
+.timeBar{display:block;height:10px;width:var(--w);border-radius:5px}
+.timeBar.hand{background:var(--yellow)}.timeBar.with{background:color-mix(in srgb,var(--yellow) 45%,white)}
+.machineCheck{display:grid;gap:6px}
+.machineCheck input[type=range]{width:100%;min-height:44px;accent-color:var(--dblue)}
+.machineStrip .msComputer{fill:#fff;stroke:var(--pencil);stroke-dasharray:4 3}.machineStrip .msYou{fill:var(--yellow)}
+.machineView .msText{font-size:11px;fill:var(--ink)}.machineView .msText.soft{fill:var(--soft)}.machineView .msText.weak{fill:var(--alert)}
+.machineDots .msDot{fill:var(--dblue)}.machineDots .msWeak{fill:var(--orange)}
+.machineDots .hdTentative{fill:var(--yellow);opacity:.55}.machineDots .hdReliable{fill:var(--green);opacity:.45}
+.machineRuns{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.machineRuns li{display:flex;flex-wrap:wrap;gap:6px;align-items:center}

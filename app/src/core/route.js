@@ -67,6 +67,7 @@ const HOMES = {
   keywords: { screen: SCREENS.CODING, tab: 'compare', view: 'words', within: 'Compare groups' },
   // A List or Map switch inside the reading steps, never a step (epic G2).
   wholeMap: { within: 'reading steps' },
+  machineCoding: { within: 'Code all answers' }, // design round 55: a view beside the answers left
   // One model for themes (6 Dec 2026): Theme suggestions are the answers
   // close to a code's answers but not coded with it, yes or no, on the
   // coding screen (the same list negative case analysis uses). Outliers and

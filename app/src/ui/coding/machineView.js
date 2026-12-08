@@ -1,0 +1,222 @@
+// Design round 55 (option A2 + B3 + C2): machine-assisted coding, a view
+// beside the answers left in Code all answers. The main job: see how much
+// coding the computer could take off you, how well it agrees with you on the
+// answers it is sure of in each group, and apply it variable by variable or
+// keep coding yourself. Shown, not told (rule 0): the conditions are ticks,
+// the time saved a bar, the check dots on the alpha scale, and the
+// threshold a slider that moves the strip of answers left and the dots.
+// Groups show as Group 1, 2 … here, since group names stay hidden while
+// you code; the audit trail and Counts per code per group name them.
+import { $, $$, esc } from '../dom.js';
+import { plural } from '../plural.js';
+import { lookedAt, bookChangesSinceTest, variableAgreementOf } from '../../core/coders.js';
+import { NO_VALUE } from '../../core/agreement.js';
+import { groupStudents } from '../../core/groups.js';
+import { misleadLine } from '../../core/computerHelp.js';
+import { machineCheck, pointAt, weakGroups, unjudged, codingPace, duration, conditionsOf, GOOD, MIN_EXAMPLES, WORTH_MINUTES } from '../../core/machineCoding.js';
+import { readyLineHtml } from './readyLine.js';
+
+const variablesOf = (ws) => ws.project.categories.ordered().filter((c) => c.codes.length);
+
+function chosenVariable(ws) {
+  const list = variablesOf(ws);
+  return list.find((v) => v.id === ws.machineVariable) ?? list[0] ?? null;
+}
+
+// What the computer learns from and what it would code, for one variable.
+// labelled: answers you looked at (read or coded), never ones the computer
+// coded, in the coding step's fixed random order; left: answers neither.
+export function machineInputs(ws, variable) {
+  const machine = ws.project.machineCoded();
+  const seen = new Set(lookedAt(ws.project));
+  const values = variable.codes;
+  const classes = [...values, NO_VALUE];
+  const groups = groupStudents(ws.students(), ws.compareBy ?? []);
+  const groupOf = new Map();
+  groups.forEach((g, k) => { for (const id of g.students) groupOf.set(id, `Group ${k + 1}`); });
+  const names = Object.fromEntries(groups.map((g, k) => [`Group ${k + 1}`, g.label]));
+  const valueOf = (id) => {
+    const at = values.findIndex((v) => ws.project.codes.hasCode(id, v));
+    return at < 0 ? classes.length - 1 : at;
+  };
+  const labelled = []; const left = []; const leftIds = [];
+  for (const i of ws.order) {
+    const a = ws.answers[i];
+    const x = ws.vectors?.[i];
+    if (!x || machine.has(a.id)) continue;
+    if (seen.has(a.id)) labelled.push({ x, label: valueOf(a.id), group: groupOf.get(a.personId) ?? null, id: a.id });
+    else { left.push(x); leftIds.push(a.id); }
+  }
+  const counts = values.map((value, k) => ({ value, n: labelled.filter((r) => r.label === k).length }));
+  return { classes, labelled, left, leftIds, counts, names };
+}
+
+function conditionsFor(ws, variable, inputs) {
+  const tested = variableAgreementOf(ws.project).find((v) => v.name === variable.name)?.alpha ?? null;
+  const changes = bookChangesSinceTest(ws.project);
+  return conditionsOf({ tested: ws.project.coders.tested ? tested : null, changed: changes ? changes.total : null, counts: inputs.counts });
+}
+
+const mark = (ok) => (ok ? '<span class="tick" aria-hidden="true">✓</span>' : '<span class="cross" aria-hidden="true">✗</span>');
+
+function conditionsHtml(c) {
+  const row = (ok, text) => `<li class="${ok ? 'met' : 'unmet'}">${mark(ok)} ${text}<span class="srOnly">${ok ? ' (met)' : ' (not met)'}</span></li>`;
+  const values = c.values.map((v) => `<span class="${v.enough ? '' : 'small'}">${esc(v.value)} ${v.n}${v.enough ? '' : ': stays with you'}</span>`).join(' · ');
+  return `<ul class="machineConditions">
+    ${row(c.fixed, 'Codebook unchanged since the agreement test')}
+    ${row(c.agreed, `Alpha in the agreement test ${c.tested === null ? 'not measured yet' : c.tested.toFixed(3)}, at least ${GOOD.toFixed(3)}`)}
+    ${row(c.values.some((v) => v.enough), `At least ${MIN_EXAMPLES} answers coded with a value: ${values}`)}
+  </ul>`;
+}
+
+// Hours left by hand and with the computer, as two bars on one scale.
+function timeHtml(ws, inputs, coded) {
+  const machine = ws.project.machineCoded();
+  const times = Object.fromEntries(Object.entries(ws.project.codingTimes.byAnswer).filter(([id]) => !machine.has(id)));
+  const pace = codingPace(times);
+  const left = inputs.left.length;
+  if (!pace) return `<p class="small">${plural(left, 'answer')} left. Your pace shows once you have coded about 20 answers.</p>`;
+  const byHand = (left * pace) / 60;
+  const withIt = coded === null ? null : ((left - coded) * pace) / 60;
+  const bar = (minutes, label, cls) => `<div class="timeRow"><span class="small">${label}</span><span class="timeBar ${cls}" style="--w:${Math.max(2, Math.round((100 * minutes) / Math.max(1, byHand)))}%"></span><span class="small">${duration(minutes)}</span></div>`;
+  const small = byHand < WORTH_MINUTES ? `<p class="small"><b>Small enough to code by hand:</b> about ${duration(byHand)} left at your pace.</p>` : '';
+  return `<div class="machineTime" role="group" aria-label="Time left">${bar(byHand, 'By hand', 'hand')}${withIt === null ? '' : bar(withIt, 'With the computer', 'with')}
+    <p class="small">${plural(left, 'answer')} left, at your pace of ${Math.round(pace)} seconds an answer.</p>${small}</div>`;
+}
+
+// The strip of answers left: the computer's part dashed, yours highlighted.
+function stripSvg(coded, left) {
+  const W = 300; const w = left ? Math.round((W * coded) / left) : 0;
+  return `<svg class="machineStrip" viewBox="0 0 ${W} 34" width="100%" role="img" aria-label="Of ${left} answers left, the computer codes ${coded} and you code ${left - coded}">
+    <rect x="1" y="2" width="${Math.max(0, w - 2)}" height="14" rx="4" class="msComputer"/><rect x="${w}" y="2" width="${W - w - 1}" height="14" rx="4" class="msYou"/>
+    <text x="2" y="30" class="msText">the computer ${coded}</text><text x="${W - 2}" y="30" text-anchor="end" class="msText">you ${left - coded}</text></svg>`;
+}
+
+// Alpha per group as dots on the same scale as the agreement test.
+function dotsSvg(point) {
+  const W = 300; const L = 70; const R = W - 8;
+  const x = (v) => L + Math.max(0, Math.min(1, v)) * (R - L);
+  const rows = [{ group: 'All', n: point.n, alpha: point.alpha }, ...point.groups];
+  const H = 14 + rows.length * 20;
+  const dots = rows.map((g, k) => {
+    const y = 18 + k * 20;
+    const label = `<text x="0" y="${y + 4}" class="msText">${esc(g.group)}</text>`;
+    if (g.alpha === null) return `${label}<text x="${L}" y="${y + 4}" class="msText soft">too few to judge (${g.n})</text>`;
+    const weak = g.alpha < GOOD;
+    return `${label}<circle cx="${x(g.alpha).toFixed(1)}" cy="${y}" r="5" class="${weak ? 'msWeak' : 'msDot'}"/>${weak ? `<text x="${(x(g.alpha) + 8).toFixed(1)}" y="${y + 4}" class="msText weak">${g.alpha.toFixed(2)}</text>` : ''}`;
+  }).join('');
+  return `<svg class="machineDots" viewBox="0 0 ${W} ${H + 14}" width="100%" role="img" aria-label="Krippendorff’s alpha between you and the computer per group">
+    <rect x="${x(0.667)}" y="6" width="${x(0.8) - x(0.667)}" height="${H}" class="hdTentative"/><rect x="${x(0.8)}" y="6" width="${x(1) - x(0.8)}" height="${H}" class="hdReliable"/>
+    ${dots}<text x="${x(0.667)}" y="${H + 18}" text-anchor="middle" class="msText">0.667</text><text x="${x(0.8)}" y="${H + 18}" text-anchor="middle" class="msText">0.8</text><text x="${x(1)}" y="${H + 18}" text-anchor="end" class="msText">1</text></svg>`;
+}
+
+function tableHtml(point) {
+  const n = (a) => (a === null ? 'too few to judge' : a.toFixed(3));
+  return `<table class="srOnly"><caption>Alpha between you and the computer on held-out answers</caption><thead><tr><th scope="col">Group</th><th scope="col">Answers</th><th scope="col">Alpha</th></tr></thead>
+    <tbody><tr><th scope="row">All</th><td>${point.n}</td><td>${n(point.alpha)}</td></tr>${point.groups.map((g) => `<tr><th scope="row">${esc(g.group)}</th><td>${g.n}</td><td>${n(g.alpha)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function checkHtml(ws, variable, state) {
+  const { check } = state;
+  const t = ws.machineT?.[variable.id] ?? check.best ?? 0.9;
+  const point = pointAt(check, t);
+  const weak = weakGroups(point);
+  const few = unjudged(point);
+  const good = point.alpha !== null && point.alpha >= GOOD && !weak.length;
+  const apply = !point.coded ? '<p class="small">At this setting the computer is sure of no answer left.</p>'
+    : good ? `<button class="btn make" id="machineApply" data-focus="machineApply">Apply to ${plural(point.coded, 'answer')}</button>`
+      : `<p class="small warn">${point.alpha === null || point.alpha < GOOD ? `Alpha ${point.alpha === null ? 'cannot be judged' : point.alpha.toFixed(2)} overall` : `Under ${GOOD.toFixed(1)} in ${weak.join(', ')}`}.</p>
+        <div class="nav"><button class="btn small" id="machineApply" data-focus="machineApply" data-anyway>Apply anyway</button><span class="small">or keep coding “${esc(variable.name)}” yourself</span></div>`;
+  return `<div class="machineCheck">
+    <label class="small" for="machineSure">How sure, at least: <b id="machineSureOut">${Math.round(t * 100)} %</b>${check.best === null ? '' : t === check.best ? ' <span class="small">(the surest setting needed for 0.800 in every group)</span>' : ''}</label>
+    <input type="range" id="machineSure" data-focus="machineSure" min="0.5" max="0.99" step="0.01" value="${t}" aria-valuetext="${Math.round(t * 100)} %: the computer codes ${point.coded}, alpha ${point.alpha === null ? 'cannot be judged' : point.alpha.toFixed(2)}">
+    ${stripSvg(point.coded, state.inputs.left.length)}
+    ${dotsSvg(point)}${tableHtml(point)}
+    ${few.length ? `<p class="small">Too few held-out answers to judge ${few.join(', ')}.</p>` : ''}
+    <p data-help="Machine-assisted coding">For each answer you coded, a model that did not learn from it says which value it would apply and how sure it is (5-fold cross-validation, multinomial logistic regression on the embeddings). The dots are Krippendorff’s alpha between you and the computer on the answers it is sure of, per group, on the same scale as your agreement test. A group under 0.800 would make a comparison between groups biased (TeBlunthuis, Hase and Chan 2024). Surer means fewer answers coded by the computer and better agreement (Schonlau and Couper 2016). The computer never codes “no value”, and never a value with fewer than ${MIN_EXAMPLES} examples: those answers stay with you.</p>
+    ${apply}</div>`;
+}
+
+function runsHtml(ws, variable) {
+  const runs = ws.project.machine.runs.filter((r) => r.variable === variable.name && !r.undone);
+  if (!runs.length) return '';
+  return `<ul class="machineRuns">${runs.map((r) => `<li><span class="small">${new Date(r.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}: the computer coded ${plural(Object.keys(r.codes).length, 'answer')}, at least ${Math.round(r.threshold * 100)} % sure. Dashed until you open them.</span>
+    <button class="btn small back" data-undo-run="${esc(r.id)}" data-focus="undo-${esc(r.id)}">Undo this run</button></li>`).join('')}</ul>`;
+}
+
+export function machineViewHtml(ws) {
+  const variable = chosenVariable(ws);
+  if (!variable) return '<p class="small">Machine-assisted coding works per variable. Put values in a variable in the codebook first.</p>';
+  if (!ws.hasMeaning) return readyLineHtml(ws, '', { waiting: true });
+  const list = variablesOf(ws);
+  const pick = list.length > 1 ? `<div class="seg" role="group" data-arrows aria-label="Variable">${list.map((v) => `<button class="${v === variable ? 'on' : ''}" aria-pressed="${v === variable}" data-machine-variable="${esc(v.id)}" data-focus="mv-${esc(v.id)}">${esc(v.name)}</button>`).join('')}</div>` : `<p class="small"><b>${esc(variable.name)}</b></p>`;
+  const inputs = machineInputs(ws, variable);
+  const c = conditionsFor(ws, variable, inputs);
+  const state = ws.machineChecks?.[variable.id];
+  const fresh = state && state.labelled === inputs.labelled.length && state.left === inputs.left.length;
+  const coded = fresh ? pointAt(state.check, ws.machineT?.[variable.id] ?? state.check.best ?? 0.9).coded : null;
+  const body = !c.ok ? '<p class="small">The computer is offered once every condition is met.</p>'
+    : fresh ? checkHtml(ws, variable, { ...state, inputs })
+      : `<div class="nav"><button class="btn go" id="machineRun" data-focus="machineRun">${state ? 'Check again with your new codes' : 'Check the computer'}</button><span class="small" id="machineBusy" role="status"></span></div>`;
+  return `<div class="machineView" data-computer="machineCoding">
+    ${pick}${conditionsHtml(c)}${timeHtml(ws, inputs, coded)}${body}${runsHtml(ws, variable)}
+    <p class="small misleadLine">${esc(misleadLine('machineCoding'))}</p></div>`;
+}
+
+export function wireMachineView(body, ws) {
+  for (const b of $$('[data-machine-variable]', body)) b.onclick = () => { ws.machineVariable = b.dataset.machineVariable; ws.focusNext(b.dataset.focus); ws.render(); };
+  const run = $('#machineRun', body);
+  if (run) {
+    run.onclick = () => {
+      run.disabled = true;
+      $('#machineBusy', body).textContent = 'Checking on the answers you coded…';
+      // Let the line show before the work holds the page for a moment.
+      setTimeout(() => {
+        const variable = chosenVariable(ws);
+        const inputs = machineInputs(ws, variable);
+        const codable = inputs.classes.map((_, k) => k < inputs.counts.length && inputs.counts[k].n >= MIN_EXAMPLES);
+        const check = machineCheck({ labelled: inputs.labelled, left: inputs.left, classes: inputs.classes, codable });
+        ws.machineChecks = { ...ws.machineChecks, [variable.id]: { check, labelled: inputs.labelled.length, left: inputs.left.length } };
+        ws.focusNext('machineSure');
+        ws.render();
+      }, 30);
+    };
+  }
+  const sure = $('#machineSure', body);
+  if (sure) {
+    sure.oninput = () => {
+      const variable = chosenVariable(ws);
+      ws.machineT = { ...ws.machineT, [variable.id]: Number(sure.value) };
+      ws.focusNext('machineSure');
+      ws.render();
+    };
+  }
+  const apply = $('#machineApply', body);
+  if (apply) {
+    apply.onclick = () => {
+      const variable = chosenVariable(ws);
+      const state = ws.machineChecks[variable.id];
+      const inputs = machineInputs(ws, variable);
+      const t = ws.machineT?.[variable.id] ?? state.check.best ?? 0.9;
+      const point = pointAt(state.check, t);
+      const codes = {};
+      state.check.left.forEach((a, k) => {
+        if (a.sure >= t && k < inputs.leftIds.length && a.at < variable.codes.length && inputs.counts[a.at].n >= MIN_EXAMPLES) codes[inputs.leftIds[k]] = variable.codes[a.at];
+      });
+      const named = (g) => `${inputs.names[g] ?? g}`;
+      ws.project.applyMachineRun({ variable: variable.name, threshold: t, codes, alpha: point.alpha, groups: point.groups.map((g) => ({ ...g, group: named(g.group) })), left: inputs.left.length, weak: apply.dataset.anyway !== undefined ? [...(point.alpha === null || point.alpha < GOOD ? ['all answers'] : []), ...weakGroups(point).map(named)] : [] });
+      ws.machineChecks = { ...ws.machineChecks, [variable.id]: null };
+      ws.say?.(`The computer coded ${plural(Object.keys(codes).length, 'answer')} for “${variable.name}”. They are dashed until you open them.`);
+      ws.focusNext('machineRun');
+      ws.changed();
+    };
+  }
+  for (const b of $$('[data-undo-run]', body)) {
+    b.onclick = () => {
+      const off = ws.project.undoMachineRun(b.dataset.undoRun);
+      ws.say?.(`Took ${plural(off, 'computer code')} off.`);
+      ws.focusNext('machineRun');
+      ws.changed();
+    };
+  }
+}

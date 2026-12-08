@@ -33,6 +33,8 @@ import { medianInterviewWords } from '../../core/overview.js';
 import { UNNAMED, patternsOfRun } from '../../core/patterns.js';
 import { SAMPLE } from '../../core/theoreticalSampling.js';
 import { RELIABILITY, sampleProgress, bookChangesSinceTest } from '../../core/coders.js';
+import { toolOn } from '../../core/route.js';
+import { machineViewHtml, wireMachineView } from './machineView.js';
 import { usesVariables, variableOf, valueNumber, isOrdinal } from '../../core/variables.js';
 
 // Design round 13 (3A): when the answers are short (the rule
@@ -308,9 +310,15 @@ function yourCodes(ws) {
 // apart: the similar answers and your codes. Methods where the computer
 // helps while you read open on the similar answers; the others on your
 // codes. The panel keeps the last view chosen while the project is open.
+// Design round 55: machine-assisted coding is a third view on the step
+// that codes all answers, once the tool is on (quantitative content
+// analysis only).
+const machineOn = (ws) => usesVariables(ws.project.method) && toolOn(ws.project, 'machineCoding') && ws.routeNav?.step?.tool === 'readCode';
+
 function sideView(ws) {
   const fallback = ws.project.help === HELP.WHILE ? 'similar' : 'codes';
   if (ws.sideView === 'student' && studentPages(ws).length < 2) return fallback;
+  if (ws.sideView === 'machine' && !machineOn(ws)) return fallback;
   return ws.sideView ?? fallback;
 }
 
@@ -320,8 +328,9 @@ function sidePanel(ws) {
   const tab = (id, label) => `<button role="tab" id="side-${id}" class="${view === id ? 'on' : ''}" aria-selected="${view === id}" aria-controls="sidePanel" data-side="${id}" data-focus="side-${id}">${label}</button>`;
   const pages = studentPages(ws).length;
   const student = pages > 1 ? tab('student', `This student <span class="n">${pages}</span>`) : '';
-  const shown = view === 'student' ? thisStudent(ws) : view === 'similar' ? similarBox(ws, true) : yourCodes(ws);
-  return `<div class="seg sideTabs" role="tablist" aria-label="Beside the answer" data-arrows>${tab('similar', 'Similar answers')}${tab('codes', `Your codes <span class="n">${codes}</span>`)}${student}</div>
+  const machine = machineOn(ws) ? tab('machine', 'Machine-assisted coding') : '';
+  const shown = view === 'machine' ? machineViewHtml(ws) : view === 'student' ? thisStudent(ws) : view === 'similar' ? similarBox(ws, true) : yourCodes(ws);
+  return `<div class="seg sideTabs" role="tablist" aria-label="Beside the answer" data-arrows>${tab('similar', 'Similar answers')}${tab('codes', `Your codes <span class="n">${codes}</span>`)}${student}${machine}</div>
     <div class="sidePanel" id="sidePanel" role="tabpanel" aria-labelledby="side-${view}">${shown}</div>`;
 }
 
@@ -744,6 +753,7 @@ function wire(body, ws) {
   showNearSentences(body);
   $('#toBook', body)?.addEventListener('click', () => ws.openStepWithTab('codebook'));
   $('#toTest', body)?.addEventListener('click', () => ws.openStepWithTab('coders'));
+  wireMachineView(body, ws);
   for (const b of $$('[data-code-row]', body)) b.onclick = () => ws.openCard(b.dataset.codeRow);
   for (const b of $$('[data-side]', body)) {
     b.onclick = () => {

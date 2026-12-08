@@ -65,7 +65,7 @@ const RENAMED_STEPS = Object.freeze({ 'Theoretical saturation': 'Theoretical sam
 const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -113,6 +113,11 @@ export class Project {
     this.relations = RelationBook.fromJSON(relations); // theoretical or axial coding: how categories and codes relate
     this.focused = FocusedCodes.fromJSON(focused); // grounded theory: focused codes over the initial ones
     this.hypotheses = HypothesisBook.fromJSON(hypotheses); // quantitative content analysis: hypotheses, or describe only (design round 53)
+    // Design round 55: machine-assisted coding runs, { runs, next }; each run
+    // { id, at, variable, threshold, codes: { answerId: value }, alpha,
+    // groups: [{ group, n, alpha }], share, undone }. Codes and numbers only;
+    // the model itself is never kept.
+    this.machine = { runs: Array.isArray(machine?.runs) ? machine.runs.filter((r) => r && r.codes) : [], next: Number.isInteger(machine?.next) ? machine.next : 1 };
     this.theories = TheoryBook.fromJSON(theories); // abductive analysis: theories you bring, and the answers that surprise them
     this.history = ProjectHistory.fromJSON(history);
     this.codes = CodeBook.fromJSON(codes, segments); // whole answers, and coded segments (design round 6)
@@ -904,6 +909,42 @@ export class Project {
     return code;
   }
 
+  // Design round 55: applies a machine-assisted coding run for one
+  // variable. codes: { answerId: value }. Each code goes on dashed (the
+  // computer's mark) and the run is written in the audit trail with its
+  // check. Returns the run.
+  applyMachineRun({ variable, threshold, codes, alpha, groups, left, weak = [] }, at = Date.now()) {
+    const run = { id: `m${this.machine.next++}`, at, variable, threshold, codes: { ...codes }, alpha, groups, share: { coded: Object.keys(codes).length, left }, undone: null };
+    for (const [id, value] of Object.entries(codes)) this.codeAnswer(id, value, at, { suggested: true });
+    this.machine.runs.push(run);
+    const n = (x) => (x === null || x === undefined ? 'cannot be computed' : x.toFixed(2));
+    const perGroup = groups.map((g) => `${g.group} ${g.alpha === null ? `too few to judge (${g.n})` : n(g.alpha)}`).join(', ');
+    this.history.add(`Machine-assisted coding of “${variable}” (multinomial logistic regression on the embeddings): coded ${run.share.coded} of ${left} answers left, where at least ${Math.round(threshold * 100)} % sure; checked on held-out answers (5-fold cross-validation), Krippendorff’s alpha ${n(alpha)}; by group: ${perGroup}${weak.length ? `. Applied although alpha was under 0.800 in: ${weak.join(', ')}` : ''}`, METHOD);
+    return run;
+  }
+
+  // Takes a run's codes off, where the answer still has the value the
+  // computer gave and the person has not looked at it since. Returns how
+  // many came off.
+  undoMachineRun(runId, at = Date.now()) {
+    const run = this.machine.runs.find((r) => r.id === runId && !r.undone);
+    if (!run) return 0;
+    let off = 0;
+    for (const [id, value] of Object.entries(run.codes)) {
+      if (this.codes.hasCode(id, value) && this.suggested.unseen(id, value)) { this.uncodeAnswer(id, value); off += 1; }
+    }
+    run.undone = at;
+    this.history.add(`Undid machine-assisted coding of “${run.variable}”: took ${off} computer codes off${off < Object.keys(run.codes).length ? `; ${Object.keys(run.codes).length - off} you had looked at stay` : ''}`, METHOD);
+    return off;
+  }
+
+  // The answers coded by a machine-assisted run that is not undone.
+  machineCoded() {
+    const ids = new Set();
+    for (const run of this.machine.runs) if (!run.undone) for (const id of Object.keys(run.codes)) ids.add(id);
+    return ids;
+  }
+
   uncodeAnswer(answerId, code) {
     this.codes.remove(answerId, code);
     this.codingTimes.forget(answerId, code);
@@ -1082,6 +1123,7 @@ export class Project {
       expectation: this.expectation,
       theories: this.theories.toJSON(),
       hypotheses: this.hypotheses.toJSON(),
+      machine: this.machine,
       focused: this.focused.toJSON(),
       familiarisation: this.familiarisation.toJSON(),
       relations: this.relations.toJSON(),
