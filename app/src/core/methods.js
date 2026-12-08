@@ -240,7 +240,7 @@ export const METHODS = Object.freeze([
     // Design round 54 (expert review Q5): coders code from the written
     // codebook alone, under the same conditions (Neuendorf 2017), so the
     // computer's similar answers wait until after coding, as in reflexive TA.
-    help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'codes', profile: 'quant',
+    help: HELPS.AFTER, unit: UNITS.ANSWER, called: 'codes', profile: 'quant', wholeAnswers: true,
     kinds: [
       // Design round 53: the two kinds split on where the codes come from
       // (Neuendorf 2017, ch. 6: a priori and emergent coding). Both write
@@ -577,3 +577,9 @@ export function writingWords(method) {
   const kind = full ? kindOf(full, method.kind) : null;
   return { analysis: kind?.analysis ?? 'Analysis', condensate: kind?.condensate ?? null };
 }
+
+// Expert review Q11: methods whose unit of analysis is the whole answer,
+// fixed in advance (quantitative content analysis; Neuendorf 2017, ch. 4).
+// There, part of an answer is not coded: no sentence choosing, no Code in
+// the selection bar.
+export const codesWholeAnswers = (method) => Boolean(method && methodById(method.id)?.wholeAnswers);

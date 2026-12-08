@@ -10,14 +10,14 @@ import { measures, crossTab, crossMeasures, testLine } from '../../core/variable
 import { holm, wilson } from '../../core/hypotheses.js';
 import { groupStudents } from '../../core/groups.js';
 
-const ALL = 'all';
+export const ALL = 'all';
 
-function questionsOf(ws) {
+export function questionsOf(ws) {
   return [...new Set(ws.answers.map((a) => a.question).filter((q) => q !== undefined && q !== null && q !== ''))];
 }
 
 // The question shown: the one chosen, else the first; null for all.
-function questionOf(ws) {
+export function questionOf(ws) {
   const questions = questionsOf(ws);
   if (questions.length < 2) return null;
   if (ws.variableQuestion === ALL) return null;

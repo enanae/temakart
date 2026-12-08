@@ -10,7 +10,7 @@ import { codeTint } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
-import { codingWords, methodById, HELPS, groupWords, readsBeforeCoding, startsFromCodebook } from '../../core/methods.js';
+import { codingWords, methodById, HELPS, groupWords, readsBeforeCoding, startsFromCodebook, codesWholeAnswers } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
 import { WIDE } from '../frameRail.js';
 import { WAITS } from '../computerWait.js';
@@ -476,7 +476,8 @@ export function renderReadCodeTab(body, ws) {
   if (withMap && ws.mapView) { renderReadingMap(body, ws, answerSource(ws)); return; }
   const answer = ws.answer(ws.current);
   const prompt = promptName(ws, answer.question);
-  const sentences = hasSentences(answer.text);
+  const parts = !codesWholeAnswers(ws.project.method);
+  const sentences = parts && hasSentences(answer.text);
   const inList = listMode(ws);
   // First-session study: no "Codes for this answer" block before the first code; the field says what to do.
   // Round 15 (per-action check): the answer's codes and the field form one dock that stays in view at the
@@ -489,7 +490,7 @@ export function renderReadCodeTab(body, ws) {
   const here = `<div class="meta">${metaLine(ws)}</div>
       ${similarInRow ? pageTabs(ws) : ''}
       ${prompt && !inList ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
-      <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer))}</p>
+      <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer, { sentences: parts }))}</p>
       ${valueRows(ws)}
       <div class="codeDock">
       <div${coded ? '' : ' hidden'}>
@@ -597,6 +598,8 @@ function choose(body, ws, s, extend, from = null) {
 }
 
 function wireParts(body, ws) {
+  // Expert review Q11: the whole answer is the unit; nothing to choose.
+  if (codesWholeAnswers(ws.project.method)) { ws.partTools = null; return; }
   const quote = $('.quote', body);
   const answer = ws.answer(ws.current);
   const count = sentencesOf(answer).length;

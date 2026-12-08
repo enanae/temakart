@@ -10,7 +10,7 @@ import { esc } from './dom.js';
 import { plural } from './plural.js';
 import { groupStudents, SMALL_GROUP, smallGroupsWarning } from '../core/groups.js';
 import { stripHtml, studentWidth, STRIP_KEY } from './groupStrip.js';
-import { segmentAgreementOf, agreementOf } from '../core/coders.js';
+import { segmentAgreementOf, agreementOf, variableAgreementOf, lowestFirst } from '../core/coders.js';
 import { sameName } from '../core/names.js';
 import { subjectsOf } from '../core/memos.js';
 import { groupWords } from '../core/methods.js';
@@ -109,8 +109,16 @@ function segmentSentence(ws, context) {
 function agreementHtml(ws, context) {
   const a = agreementOf(ws.project);
   let body;
+  const variables = a ? lowestFirst(variableAgreementOf(ws.project)) : [];
+  const n = (x) => (x === null || x === undefined ? 'cannot be computed' : x.toFixed(3));
   if (!a) body = '<p class="small">Shows here once a second coder’s file is imported.</p>';
-  else {
+  else if (variables.length) {
+    // Expert review Q6 and Q10: by variable, lowest alpha first, as a
+    // table, with no score over all codes (Krippendorff 2019).
+    const rows = variables.map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal)</span>' : ''}</th><td>${v.answers}</td><td>${v.agreement === null ? '' : `${(100 * v.agreement).toFixed(1)}`}</td><td>${n(v.kappa)}</td><td>${n(v.alpha)}</td></tr>`).join('');
+    body = `<table class="freqTable"><caption>${ws.project.coders.partner?.self ? 'Intracoder' : 'Intercoder'} agreement by variable, lowest alpha first</caption>
+      <thead><tr><th scope="col">Variable</th><th scope="col">Answers</th><th scope="col">% agreement</th><th scope="col">Kappa</th><th scope="col">Alpha</th></tr></thead><tbody>${rows}</tbody></table>${segmentSentence(ws, context)}`;
+  } else {
     const totals = a.codes.reduce((t, c) => ({ both: t.both + c.both, mine: t.mine + c.onlyMine, theirs: t.theirs + c.onlyTheirs }), { both: 0, mine: 0, theirs: 0 });
     const alpha = ` Krippendorff’s alpha over all codes: ${a.overall === null ? 'cannot be computed' : a.overall.toFixed(3)}.`;
     body = `<p>On the ${plural(a.answers, 'answer')} both coders coded, a code was applied by both ${totals.both} times, by you alone ${totals.mine} times and by your partner alone ${totals.theirs} times.${alpha}</p>${segmentSentence(ws, context)}`;
