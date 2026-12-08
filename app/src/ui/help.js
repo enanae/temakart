@@ -12,7 +12,8 @@
 // Design round 29, part 3: on a laptop (861 px and wider) Help opens in the
 // same side sheet as Memos, Method and Audit trail, one sheet at a time.
 // It stays open on the next screens only where the sheet sits beside the
-// work (1440 px and wider); under that it would cover each new screen.
+// work (1720 px and wider, ui/sheets.js); under that it would cover each
+// new screen.
 import { esc } from './dom.js';
 import { sheetOpened, sheetClosed, sheetsAtSide, sheetBeside } from './sheets.js';
 
@@ -62,23 +63,31 @@ export function fillHelp(panel, button, scope, lead = '') {
     panel.hidden = !open;
     button.setAttribute('aria-expanded', String(open));
     if (open) sheetOpened(close, panel);
-    else sheetClosed(close);
+    else sheetClosed(close, panel);
     if (focus) button.focus();
   };
   const close = () => show(false);
-  show(has && remembered() && (sheetBeside() || !sheetsAtSide()));
+  // Only a Help that can be seen opens again by itself (round 14: the
+  // Method panel's Help, filled while its panel was hidden, took the side
+  // sheet, so the page kept room for a sheet no one could see).
+  const seen = button.getClientRects().length > 0;
+  show(has && seen && remembered() && (sheetBeside() || !sheetsAtSide()));
   button.onclick = () => {
     const now = panel.hidden;
     show(now);
     remember(now);
   };
   panel.querySelector('[data-close-help]').onclick = () => { show(false, { focus: true }); remember(false); };
-  panel.onkeydown = (event) => {
-    if (event.key !== 'Escape') return;
+  // Escape closes Help from inside it or from its button (round 14: the
+  // Close button shows Esc, but focus stays on Help after pressing it).
+  const onEscape = (event) => {
+    if (event.key !== 'Escape' || panel.hidden) return;
     event.stopPropagation();
     show(false, { focus: true });
     remember(false);
   };
+  panel.onkeydown = onEscape;
+  button.onkeydown = onEscape;
 }
 
 const CLOSE = '<button class="btn small sheetClose" type="button" data-close-help>Close <kbd aria-hidden="true">Esc</kbd></button>';

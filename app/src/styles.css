@@ -1513,8 +1513,9 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 
 /* Design round 29, part 3 (round 11, problem 6): Help, Memos, Method and
    Audit trail open in one side sheet at the right edge, one at a time
-   (ui/sheets.js). Under 1440 px it lies over the work; from 1440 px the
-   page moves left so the sheet sits beside the work and can stay open. */
+   (ui/sheets.js). Under 1720 px it lies over the work; from 1720 px the
+   page moves left so the sheet sits beside the work and can stay open
+   (round 14: 1440 px left the coding screen too little room). */
 :root{--sheetW:440px}
 .helpPanel .sheetTitle{display:none}
 .sheetMemos{margin-top:12px}
@@ -1526,7 +1527,7 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
   .sheetMemos .memoStep{max-width:none}
 }
 @media (max-width:860px){.helpPanel .sheetClose{display:none}} /* in the page, Help closes from its own button */
-@media (min-width:1440px){
+@media (min-width:1720px){
   body.sheetOpen .page{margin-right:var(--sheetW)}
   body.sheetOpen .top,body.sheetOpen .foot{padding-right:calc(var(--sheetW) + max(4vw,16px))}
   .panelStack > .projectHistory:not([hidden]),.helpPanel:not([hidden]){box-shadow:none}
@@ -1691,6 +1692,12 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
    Back keeps only its arrow and key, as on a phone; its word stays its name. */
 @media (min-width:1024px) and (max-width:1365px){
   .readBar .btn.back .wideOnly{display:inline;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+/* Round 14: the room the three moves have is the answer column's, not the
+   window's (a sheet beside the work makes it narrower at any width). */
+.readBar{container:readbar/inline-size}
+@container readbar (max-width:460px){
+  .moveBar .btn.back .wideOnly{display:inline;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 /* Round 13: the memo count on the Memos button, as on Your codes. */
 [data-memo-count]{margin-left:6px;color:var(--soft);font-weight:400}
