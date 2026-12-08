@@ -31,6 +31,7 @@ import { FrameworkMatrix } from './frameworkMatrix.js';
 import { wordKey } from './studiedWords.js';
 import { termLabel, termCheckOf } from './termCheck.js';
 import { FindingBook } from './findings.js';
+import { ChangeBook, CHANGE, DECISION, openChanges, changeName } from './changes.js';
 
 const DEID = Object.freeze({ about: 'deidentify' });
 import { computerSettingsOf } from './computerTools.js';
@@ -68,8 +69,11 @@ export const ROUTES_VERSION = 16;
 const RENAMED_STEPS = Object.freeze({ 'Theoretical saturation': 'Theoretical sampling and saturation', 'Outliers and surprises': 'Outliers', 'Connect codes': 'Connect codes and identify themes' });
 const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
 
+// When a judgement was made, in milliseconds (judgements keep an ISO time).
+const timeOf = (j) => (j.at ? Date.parse(j.at) || 0 : 0);
+
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -129,6 +133,7 @@ export class Project {
     this.codes = CodeBook.fromJSON(codes, segments); // whole answers, and coded segments (design round 6)
     this.categories = CategoryBook.fromJSON(categories);
     this.ruleChanges = changesOf(ruleChanges); // design round 57: the researcher's changes to the kind's rules
+    this.changes = ChangeBook.fromJSON(changes); // design round 58: changes that reopen earlier work
     this.categories.levelsOf = () => rulesFor(this).levels;
     this.codeCards = CodeCards.fromJSON(codeCards);
     this.codingTimes = CodingTimes.fromJSON(codingTimes);
@@ -382,6 +387,14 @@ export class Project {
     keepSampleAside(this, n);
   }
 
+  // Design round 58: in a free loop, a version saved when the person wants
+  // one (reflexive TA's thematic maps), in the same store as rounds.
+  saveVersion(note = '') {
+    const n = this.round;
+    this.rounds = [...this.rounds, { n, at: Date.now(), note: note.trim(), saved: snapshotOf(this), version: true }];
+    this.history.add(`Saved version ${n} of the codes and categories`, { ...METHOD, note });
+  }
+
   // The person ends the loop; end is the method's own words for it.
   endLoop(end) {
     this.loopEnded = { at: Date.now(), round: this.round };
@@ -402,6 +415,10 @@ export class Project {
   addTheory(name, predicts) {
     const theory = this.theories.add(name, predicts);
     this.history.add(`Brought a theory: ${theory.name}${theory.predicts ? `, which predicts: ${theory.predicts}` : ''}`, METHOD);
+    // Design round 58 (abductive A6, A9): the answers that surprised the
+    // theories brought before are read again through the new one.
+    const earlier = Object.keys(this.theories.surprises ?? {}).filter((id) => (this.theories.surprises[id] ?? []).length);
+    if (this.changes.madeOther(CHANGE.THEORY, theory.name, earlier)) this.history.add(`${earlier.length} ${earlier.length === 1 ? 'answer' : 'answers'} surprising for earlier theories are listed to read again through ${theory.name}`, METHOD);
     return theory;
   }
 
@@ -644,6 +661,7 @@ export class Project {
   }
 
   reviewFits(category, answerId, label) {
+    this.judgeAgain(category, answerId, ROLES.FITS);
     if (!this.judgements.add({ unit: { answer: answerId }, label: category.id, role: ROLES.FITS })) return;
     this.history.add(`Reviewing themes: the answer from ${label} fits “${category.name}”`, METHOD);
   }
@@ -657,6 +675,7 @@ export class Project {
   // the border of a category is kept aside as borderline; such answers
   // sharpen the category's description. Where the kind's rules allow it.
   reviewBorderline(category, answerId, label) {
+    this.judgeAgain(category, answerId, ROLES.BORDERLINE);
     if (!this.judgements.add({ unit: { answer: answerId }, label: category.id, role: ROLES.BORDERLINE })) return;
     this.history.add(`Reviewing: the answer from ${label} is borderline for “${category.name}”`, METHOD);
   }
@@ -665,9 +684,34 @@ export class Project {
     return this.judgements.answersWith(categoryId, ROLES.BORDERLINE);
   }
 
-  // The answers decided in reviewing: fits or borderline.
+  // The answers decided in reviewing: fits or borderline. Design round 58:
+  // a decision made before the category's description was rewritten is
+  // open again, since it was made against the old description (Marton
+  // 1986; Braun and Clarke 2006, phase 4).
   checkedIn(categoryId) {
-    return new Set([...this.fitsOf(categoryId), ...this.borderlineOf(categoryId)]);
+    const since = this.categories.byId(categoryId)?.rewrittenAt ?? 0;
+    const after = (role) => this.judgements.where({ label: categoryId, role }).filter((j) => timeOf(j) >= since).map((j) => j.unit.answer);
+    return new Set([...after(ROLES.FITS), ...after(ROLES.BORDERLINE)]);
+  }
+
+  // A decision taken again replaces one made before a rewrite.
+  judgeAgain(category, answerId, role) {
+    const old = this.judgements.find({ answer: answerId }, category.id, role);
+    if (old && timeOf(old) < (category.rewrittenAt ?? 0)) this.judgements.remove({ answer: answerId }, category.id, role);
+  }
+
+  // Design round 58: the person left a category's description (or an
+  // aspect of it). Rewriting a description that was already written
+  // reopens the decisions made against it. Returns whether it reopened.
+  noteDescription(category, field) {
+    const text = (category[field] ?? '').trim();
+    const before = (category.noted ?? {})[field] ?? '';
+    category.noted = { ...category.noted, [field]: text };
+    if (!before || before === text) return false;
+    category.rewrittenAt = Date.now();
+    const reopened = this.judgements.where({ label: category.id }).filter((j) => j.role === ROLES.FITS || j.role === ROLES.BORDERLINE).length;
+    if (reopened) this.history.add(`Rewrote the description of “${category.name}”: ${reopened} ${reopened === 1 ? 'answer judged' : 'answers judged'} against the old one ${reopened === 1 ? 'is' : 'are'} to look at again`, METHOD);
+    return reopened > 0;
   }
 
   reviewTakeOff(category, answerId, code, label) {
@@ -753,6 +797,7 @@ export class Project {
     this.codeCards.set(typed, 'fromCodebook', true);
     this.codeCards.commit(typed);
     this.history.add(`Made the code “${typed}” in the codebook`);
+    this.reopenForNewCode(typed);
     return typed;
   }
 
@@ -1000,6 +1045,12 @@ export class Project {
     if (!this.activeSample) return;
     this.firstSample = { ...this.firstSample, done: true };
     this.history.add(`Coding the remaining answers, after the first sample of ${this.firstSample.students.length} students`, METHOD);
+    // Design round 58 (Mayring D7, emergent Q8): the first sample's answers
+    // are coded again with the categories as they are now.
+    if (rulesFor(this).recodeTrial) {
+      const ids = [...this.readAnswers].filter((id) => this.codes.codesOf(id).length);
+      if (this.changes.madeOther(CHANGE.TRIAL, 'the first sample', ids)) this.history.add(`${ids.length} ${ids.length === 1 ? 'answer' : 'answers'} of the first sample are listed to code again with the revised categories`, METHOD);
+    }
   }
 
   // The Method panel's choice: a first sample (drawn again if there was
@@ -1067,7 +1118,10 @@ export class Project {
   // variable or dimension.
   codeAnswer(answerId, name, at = Date.now(), { suggested = false } = {}) {
     const replaced = otherValues(this, answerId, this.findCode(name) ?? name);
+    const isNew = !this.findCode(name);
     const code = this.codes.add(answerId, this.findCode(name) ?? name);
+    if (code !== null && isNew && !suggested) this.reopenForNewCode(code, answerId, at);
+    if (code !== null && !suggested) this.changes.coded(code, answerId);
     if (code !== null) for (const other of replaced) this.uncodeAnswer(answerId, other);
     if (code !== null) this.codingTimes.mark(answerId, code, at);
     if (code !== null && suggested) this.suggested.mark(answerId, code, at);
@@ -1154,8 +1208,11 @@ export class Project {
   // { code, segment }, code null when that stretch already had it.
   codeSegment(answerId, from, to, name, at = Date.now()) {
     const hadIt = this.codes.hasCode(answerId, this.findCode(name) ?? name);
+    const isNew = !this.findCode(name);
     const result = this.codes.addToSegment(answerId, from, to, this.findCode(name) ?? name);
     if (result.code !== null && !hadIt) this.codingTimes.mark(answerId, result.code, at);
+    if (result.code !== null && isNew) this.reopenForNewCode(result.code, answerId, at);
+    if (result.code !== null) this.changes.coded(result.code, answerId);
     return result;
   }
 
@@ -1185,6 +1242,53 @@ export class Project {
     this.history.add(`Rechecked “${code}” for ${who}: still fits`);
   }
 
+  // Design round 58: a code made once a codebook, template or framework
+  // exists reopens the answers read before it, in kinds whose rule says
+  // so (the code was not there when they were read). except: the answer
+  // it was made on.
+  reopenForNewCode(code, except = null, at = Date.now()) {
+    if (!rulesFor(this).newCodes || !this.hasCodebook(code)) return;
+    const ids = [...this.readAnswers].filter((id) => id !== except && !this.codes.hasCode(id, code));
+    if (this.changes.madeCode(code, ids, at)) this.history.add(`Made the code “${code}” after ${ids.length} ${ids.length === 1 ? 'answer was' : 'answers were'} read: they are listed to look at again`);
+  }
+
+  // A codebook, template or framework other than the new code itself.
+  hasCodebook(code) {
+    return this.categories.categories.length > 0 || this.codeNames().some((c) => !sameName(c, code) && this.codeCards.of(c).fromCodebook);
+  }
+
+  // Design round 58 (Nelson 2020): a rerun moved answers in or out of a
+  // named pattern; they are listed to read before the pattern is used.
+  patternRerun(name, ids) {
+    if (this.changes.madeOther(CHANGE.PATTERN, name, ids)) this.history.add(`${ids.length} ${ids.length === 1 ? 'answer' : 'answers'} joined or left the pattern “${name}” in the new run: listed to read again`, METHOD);
+  }
+
+  // Design round 58: the changes with answers still to look at.
+  openChanges() { return openChanges(this, rulesFor(this).goingBack === 'required'); }
+
+  // A person's decision on one reopened answer: the code still fits (a
+  // changed definition), or not this code (it comes off, or for a new
+  // code, the answer is looked at and left without it).
+  decideChange(change, answerId, decision, who) {
+    if (change.what === 'definition') {
+      if (decision === DECISION.FITS) { this.stillFits(change.label, answerId, who); return; }
+      this.uncodeAnswer(answerId, change.label);
+      this.history.add(`Rechecked “${change.label}” for ${who}: not this code, taken off`);
+      return;
+    }
+    this.changes.decide(change.id, answerId, decision);
+    if (change.what === CHANGE.PATTERN) this.history.add(`Read the answer from ${who} again after the pattern “${change.label}” changed in a rerun`);
+    else if (change.what === CHANGE.THEORY) this.history.add(`Read the answer from ${who} again through ${change.label}`);
+    else if (change.what === CHANGE.TRIAL) this.history.add(`Checked the codes of ${who} against the revised categories: they stand`);
+    else this.history.add(`Looked again at ${who} for the new code “${change.label}”: not this code`);
+  }
+
+  // The person leaves the rest of a list, with a reason.
+  leaveChange(change, reason) {
+    this.changes.leave(change.id, reason);
+    this.history.add(`Left the answers still to look at: ${changeName(change)}${reason.trim() ? `: “${reason.trim()}”` : ''}`);
+  }
+
   renameCode(code, name) {
     const old = this.findCode(code) ?? code;
     const other = this.findCode(name);
@@ -1202,6 +1306,7 @@ export class Project {
     this.renameChallenge(old, renamed);
     this.renameBroughtIn(old, renamed);
     this.matrix.moveCode(old, renamed);
+    this.changes.rename(old, renamed);
     this.history.add(`Renamed the code “${old}” to “${renamed}”`);
     return renamed;
   }
@@ -1225,6 +1330,7 @@ export class Project {
     this.mergeChallenge(source, target);
     this.renameBroughtIn(source, target);
     this.matrix.moveCode(source, target);
+    this.changes.forget(source);
     const dropped = lost.length ? `; kept the ${lost.map((f) => CARD_FIELD_NAMES[f]).join(' and ')} of “${target}”` : '';
     this.history.add(`Merged the code “${source}” into “${target}” (${answers} ${answers === 1 ? 'answer' : 'answers'})${dropped}`);
     return { into: target, answers, lost };
@@ -1300,6 +1406,7 @@ export class Project {
       showCounts: this.showCounts,
       findings: this.findings.toJSON(),
       ruleChanges: this.ruleChanges,
+      changes: this.changes.toJSON(),
       rounds: this.rounds,
       loopEnded: this.loopEnded,
       deid: this.deid,

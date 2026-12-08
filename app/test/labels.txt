@@ -624,7 +624,6 @@ Read every answer to one question	baseline 2026-12-06
 Read one whole interview	baseline 2026-12-06
 Read the answers	baseline 2026-12-06
 Read these	baseline 2026-12-06
-Recheck …	baseline 2026-12-06
 Rechecked “…” for …: still fits	baseline 2026-12-06
 Referential aspect: what it is seen as …	baseline 2026-12-06
 Reflexive	baseline 2026-12-06
@@ -954,7 +953,6 @@ part …	baseline 2026-12-06
 ← Another file	baseline 2026-12-06
 ← Back to the table check	baseline 2026-12-06
 ← Back …	baseline 2026-12-06
-↻ Steps can be revisited	baseline 2026-12-06
 Answers …–…	plain: a run of answers by number
 Answers read	plain: progress bar name
 read	plain: tick on a finished group
@@ -1385,4 +1383,29 @@ Summary of this question	field: Fereday and Muir-Cochrane 2006, stage 3, summari
 Save summary	software: Save (design round 57)
 Borderline B	field: Marton 1986, borderline excerpts kept aside to sharpen a category (design round 57)
 B borderline,	field: key for Borderline, Marton 1986 (design round 57)
+Since “…” was made	plain: design round 58, a change reopens earlier answers (expert reports, design-sketches/going-back)
+Since “…” changed	plain: design round 58, a changed definition or rule reopens the answers coded before it
+Leave the rest	plain: design round 58, the person leaves the rest of a list of answers to look at again, with a reason
+Why leave the rest? (goes in the audit trail)	plain: design round 58, reason for leaving a list (audit trail, Lincoln and Guba)
+Leave the rest…	plain: design round 58, opens the reason field
+Look at … again	plain: design round 58, the code card opens the answers coded before a definition changed in the coding screen
+To look at again	plain: design round 58, the list of changes under the coding step
+The patterns are useful	plain: design round 58, end of Nelson's loop of detection and refinement (Nelson 2020)
+Nelson (2020)	field: Nelson, L. K. (2020) Computational grounded theory, Sociological Methods and Research
+Read before “…” was made: code it, or	plain: design round 58, an answer read before a new code existed
+Coded “…” before its definition or rule changed:	plain: design round 58, an answer coded before the code’s definition changed (epic A2)
+Saved version … of the codes and categories	plain: design round 58, versions in every loop (Braun and Clarke thematic maps; reflexive TA expert)
+Saved versions	plain: design round 58, versions in every loop (Braun and Clarke thematic maps; reflexive TA expert)
+Version	plain: design round 58, versions in every loop (Braun and Clarke thematic maps; reflexive TA expert)
+Save version …	plain: design round 58, versions in every loop (Braun and Clarke thematic maps; reflexive TA expert)
+A note on this version (optional)	plain: design round 58, versions in every loop (Braun and Clarke thematic maps; reflexive TA expert)
+Save this version	plain: design round 58, versions in every loop (Braun and Clarke thematic maps; reflexive TA expert)
+↻ Steps can be revisited · …	plain: design round 58, versions in every loop (Braun and Clarke thematic maps; reflexive TA expert)
+Since you added the theory “…”	plain: design round 58, abductive analysis rereads earlier surprises through a new theory (Timmermans and Tavory 2012)
+The first sample, coded again	plain: design round 58, Mayring 2014: after the pilot the material is coded again from the beginning
+Read the answer from … again through …	plain: design round 58, going back after a change (expert reports, design-sketches/going-back)
+Left the answers still to look at: …	plain: design round 58, going back after a change (expert reports, design-sketches/going-back)
+Read again	plain: design round 58, going back after a change (expert reports, design-sketches/going-back)
+Codes stand	plain: design round 58, going back after a change (expert reports, design-sketches/going-back)
+Since the rerun of “…”	plain: design round 58, Nelson 2020: detection and refinement repeat; answers that joined or left a named pattern are read again
 Move the codes you press to	plain: the same move line as when codes are pressed, shown greyed before any is pressed (layout stability, 8 Dec)

@@ -11,7 +11,12 @@ import { sameName } from './names.js';
 export function snapshotOf(project) {
   return {
     codes: project.codes.perAnswer(), // whole answers and parts together
-    categories: project.categories.categories.map(({ id, name, codes, parent }) => ({ id, name, codes: [...codes], parent: parent ?? null })),
+    // Design round 58: a version also keeps what each category says (its
+    // description), the order of the outcome space and the placements
+    // (phenomenography, reviewing), which is what changes in some methods.
+    categories: project.categories.categories.map(({ id, name, codes, parent, difference, structural }) => ({ id, name, codes: [...codes], parent: parent ?? null, difference: difference ?? '', structural: structural ?? '' })),
+    order: [...(project.categories.order ?? [])],
+    placements: (project.judgements?.list ?? []).filter((j) => j.role !== 'summary').map((j) => `${JSON.stringify(j.unit)}|${j.label}|${j.role}`),
     cards: Object.fromEntries(project.codes.names().map((code) => {
       const card = project.codeCards.of(code);
       return [code, { definition: card.definition, rule: card.rule }];
@@ -41,6 +46,12 @@ export function changesSince(saved, project) {
     codesAdded: after.filter((code) => !has(before, code)).length,
     codesRemoved: before.filter((code) => !has(after, code)).length,
     answersRecoded: [...answers].filter((id) => !sameSet(saved.codes[id] ?? [], now.codes[id] ?? [])).length,
+    descriptionsChanged: now.categories.filter((c) => {
+      const old = saved.categories.find((o) => o.id === c.id);
+      return old && old.difference !== undefined && ((old.difference ?? '') !== c.difference || (old.structural ?? '') !== c.structural);
+    }).length,
+    orderChanged: Boolean(saved.order) && saved.order.filter((id) => now.order.includes(id)).join() !== now.order.filter((id) => saved.order.includes(id)).join(),
+    placementsChanged: saved.placements ? [...now.placements.filter((p) => !saved.placements.includes(p)), ...saved.placements.filter((p) => !now.placements.includes(p))].length : 0,
     cardsChanged: Object.entries(now.cards).filter(([code, card]) => {
       const old = Object.entries(saved.cards).find(([c]) => sameName(c, code))?.[1];
       return old && (old.definition !== card.definition || old.rule !== card.rule);

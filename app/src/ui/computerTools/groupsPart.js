@@ -471,7 +471,9 @@ function showRun(part, options, visit, run) {
 // carries each name to the cluster that shares most of its answers.
 function carryNames(project, run, what) {
   const clusters = shownGroups(run).map((g, n) => ({ k: g.k, shownNumber: n + 1, answerIds: [...new Set(g.indexes.map((i) => what.items[i].answerId))] }));
-  return carryPatterns({ patterns: project.computerTools.patterns, history: project.history }, run, clusters, NOUN[run.kind]);
+  const result = carryPatterns({ patterns: project.computerTools.patterns, history: project.history }, run, clusters, NOUN[run.kind]);
+  for (const { pattern, moved } of result.carried) project.patternRerun(pattern.name, moved);
+  return result;
 }
 
 // Groups in the run's own numbering (k), for the typical words.

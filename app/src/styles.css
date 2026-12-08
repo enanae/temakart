@@ -1056,6 +1056,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .theory .nav,.theoryAdd .nav{display:flex;flex-wrap:wrap;gap:8px}
 .theoryAdd{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
 .surprise{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.changeBar{border-left:4px solid var(--lblue);padding:6px 10px;margin:8px 0;background:var(--panel);border-radius:6px}.changeBar p{margin:0 0 4px}.changeActs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.changeLeave{display:grid;gap:6px;margin-top:8px}
 .focusedStep{display:grid;gap:16px;max-width:1200px}
 /* Design round 44, F1: the code pressed in the list shows beside it. */
 .focusSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
