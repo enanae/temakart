@@ -1,10 +1,16 @@
-// Reviewing themes, Braun and Clarke's phase 4 (design round 5, option A).
-// Level 1: one theme at a time, every answer coded with it, each to keep
-// ("Fits"), to take the code off, or to move to another code. The header
-// gives facts, not verdicts: students, and answers shared with other
-// themes. A memo on the theme says whether it holds together. Level 2:
-// the answers you read that are in no theme.
-import { hlName } from '../highlight.js';
+// Reviewing themes, Braun and Clarke's phase 4.
+// Design round 5 (option A) set the two levels; the guidelines round of
+// 8 Dec 2026 (double diamond, round 2 lock, direction 1) lays level 1 out
+// as columns, one per theme, because the job of this step is to compare
+// themes with each other (Tufte: small multiples; Gestalt: common region).
+// Each column holds the theme's answers that are not checked yet. An answer
+// is kept with Fits, its code comes off with × on the code's tag, and it
+// moves to another theme by dragging it to that column or pressing the
+// column's number (Shneiderman: direct manipulation). This retired the
+// "Theme" dropdown, Next theme and the Move dropdown on every answer.
+// Level 2: the answers you read that are in no theme.
+import { hlName, hlStyle } from '../highlight.js';
+import { rulerHtml } from '../ruler.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
@@ -12,12 +18,13 @@ import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { groupWords } from '../../core/methods.js';
 import { memoBlockHtml } from '../memoBlock.js';
 
-const SHOWN = 10;
+const SHOWN = 4; // answers per column before "Show more"
+const OUTSIDE = 10;
 const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 
 // The answers coded with a theme (its codes and those of themes under it),
 // in reading order, each with the theme's codes it has.
-function answersOf(ws, category) {
+export function answersOf(ws, category) {
   const codes = ws.project.categories.allCodes(category);
   return ws.order.map((i) => ws.answers[i].id).flatMap((id) => {
     const own = ws.project.codes.codesOf(id).filter((c) => codes.some((k) => sameName(k, c)));
@@ -25,80 +32,93 @@ function answersOf(ws, category) {
   });
 }
 
-// Answers this theme shares with each other top-level theme.
-function shared(ws, category, ids) {
-  const book = ws.project.categories;
-  const mine = new Set(ids);
-  return book.top.filter((c) => c !== book.topOf(category)).map((other) => ({ other, n: answersOf(ws, other).filter((a) => mine.has(a.id)).length })).filter((s) => s.n);
+// Each theme with how far its review is, the one that needs you most first:
+// themes with answers left, the least checked share first; finished last.
+export function reviewThings(ws) {
+  const { project } = ws;
+  return project.categories.top.map((category) => {
+    const total = answersOf(ws, category).length;
+    const checked = Math.min(total, (project.review[category.id] ?? []).length);
+    return { id: category.id, category, checked, total, left: total - checked };
+  }).sort((a, b) => (a.left === 0) - (b.left === 0) || a.checked / (a.total || 1) - b.checked / (b.total || 1));
 }
 
 export function renderReviewTab(body, ws) {
   const { project } = ws;
   const book = project.categories;
   const g = groupWords(project.method);
-  const themes = book.ordered();
+  const themes = book.top;
   if (!themes.length) {
     // Design round 24: say what the step needs and offer the step that makes it.
     body.innerHTML = `<h2 class="toolHead">Reviewing ${g.many}</h2>${readyLineHtml(ws, `Reviewing checks each of your ${g.many} against its coded answers. You have no ${g.many} yet.`)}`;
     wireReadyLine(body, ws);
     return;
   }
-  const chosen = book.byId(ws.reviewTheme) ?? themes[0];
-  ws.reviewTheme = chosen.id;
-  const answers = answersOf(ws, chosen);
-  const fits = new Set(project.review[chosen.id] ?? []);
-  const open = answers.filter((a) => !fits.has(a.id));
-  const overlap = shared(ws, chosen, answers.map((a) => a.id));
-  const students = ws.categoryStudents(chosen).size;
-  const at = themes.indexOf(chosen);
+  const memoTheme = book.byId(ws.reviewTheme) ?? themes[0];
+  ws.reviewTheme = memoTheme.id;
+  ws.reviewShown ??= {};
   body.innerHTML = `<div class="focusedStep reviewStep">
     <h2 class="toolHead">Reviewing ${g.many}</h2>
-    <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against everything you read.</p>
-    <div class="nav reviewPick"><label class="small" for="reviewTheme">${g.One}</label>
-      <select class="field" id="reviewTheme" data-focus="reviewTheme">${themes.map((c) => `<option value="${c.id}"${c === chosen ? ' selected' : ''}>${'– '.repeat(book.depthOf(c))}${esc(c.name)} (${(project.review[c.id] ?? []).length} of ${answersOf(ws, c).length} checked)</option>`).join('')}</select>
-      <button class="btn small" id="reviewNext" data-focus="reviewNext"${at < themes.length - 1 ? '' : ' disabled'}>Next ${g.one}</button></div>
-    <section class="box" aria-labelledby="reviewTitle">
-      <h3 id="reviewTitle">${hlName(chosen)}</h3>
-      <p class="small" role="status">${plural(students, 'student')} · ${plural(answers.length, 'answer')}, ${answers.length - open.length} checked${overlap.length ? ` · shares ${overlap.map((s) => `${plural(s.n, 'answer')} with “${esc(s.other.name)}”`).join(', ')}` : ''}</p>
-      ${chosen.difference ? `<p class="small">What makes it different: ${esc(chosen.difference)}</p>` : ''}
-      ${open.length ? `<ol class="reviewList">${open.slice(0, ws.reviewShown ?? SHOWN).map((a, k) => itemHtml(ws, chosen, a, k)).join('')}</ol>
-        ${open.length > (ws.reviewShown ?? SHOWN) ? `<button class="btn small" id="reviewMore" data-focus="reviewMore">Show ${Math.min(SHOWN, open.length - (ws.reviewShown ?? SHOWN))} more</button>` : ''}`
-        : `<p>Every answer of this ${g.one} is checked.</p>`}
-      ${memoBlockHtml({ kind: 'category', ref: chosen.id }, ws.memosAbout({ kind: 'category', ref: chosen.id }), ws.memoWriting, { heading: `Memo: does this ${g.one} hold together?` })}
+    <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against everything you read. Keep an answer with Fits, take a code off with ×, or move the answer to another ${g.one} by dragging it to that column.</p>
+    <p class="keyLine small">Keys on an answer: F fits, 1 to ${Math.min(9, themes.length)} moves it to that column.</p>
+    <div class="reviewBoard" role="list" style="--cols:${themes.length}">${themes.map((theme, n) => columnHtml(ws, theme, n, g)).join('')}</div>
+    <section class="box reviewMemo" aria-labelledby="reviewMemoTitle">
+      <h3 id="reviewMemoTitle" class="srOnly">Memo on ${esc(memoTheme.name)}</h3>
+      ${memoBlockHtml({ kind: 'category', ref: memoTheme.id }, ws.memosAbout({ kind: 'category', ref: memoTheme.id }), ws.memoWriting, { heading: `Memo: does “${memoTheme.name}” hold together?` })}
     </section>
     <section class="box" aria-labelledby="levelTwoTitle">${levelTwoHtml(ws, g)}</section>
   </div>`;
-  wire(body, ws, chosen);
+  wire(body, ws, themes);
 }
 
-function itemHtml(ws, category, { id, codes }, k) {
+function columnHtml(ws, theme, n, g) {
+  const { project } = ws;
+  const answers = answersOf(ws, theme);
+  const fits = new Set(project.review[theme.id] ?? []);
+  const open = answers.filter((a) => !fits.has(a.id));
+  const shown = ws.reviewShown[theme.id] ?? SHOWN;
+  const moving = ws.reviewMoving?.to === theme.id ? ws.reviewMoving : null;
+  const students = ws.categoryStudents(theme).size;
+  return `<section class="reviewCol" role="listitem" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-labelledby="col-${theme.id}"${ws.reviewTheme === theme.id ? ' data-memo' : ''}>
+    <header class="reviewColHead">
+      <h3 id="col-${theme.id}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${hlName(theme)}</h3>
+      <p class="small"><span>${answers.length - open.length} of ${plural(answers.length, 'answer')} checked</span>${rulerHtml(answers.length - open.length, answers.length || 1, theme.colour)}<span class="srOnly">, </span><span>${plural(students, 'student')}</span></p>
+      <button class="btn small reviewMemoBtn" data-memo-theme="${theme.id}" data-focus="memoFor-${theme.id}" aria-pressed="${ws.reviewTheme === theme.id}">Memo</button>
+      ${moving ? movingHtml(ws, theme, moving) : ''}
+    </header>
+    ${open.length ? `<ol class="reviewList">${open.slice(0, shown).map((a, k) => cardHtml(ws, theme, a, k)).join('')}</ol>
+      ${open.length > shown ? `<button class="btn small reviewMore" data-more="${theme.id}" data-focus="more-${theme.id}">Show ${Math.min(SHOWN, open.length - shown)} more of ${open.length}</button>` : ''}`
+      : `<p class="small reviewDone">${answers.length ? `Every answer of this ${g.one} is checked.` : 'No answers yet.'}</p>`}
+  </section>`;
+}
+
+// A drop on a theme with more than one code asks which code the answer's
+// code joins, in the column's own head.
+function movingHtml(ws, theme, moving) {
+  const codes = ws.project.categories.allCodes(theme);
+  return `<div class="reviewChoose" role="group" aria-label="Choose the code it moves to">
+    <span class="small">Move ${esc(ws.studentName(ws.indexById.get(moving.answerId)))}’s answer to</span>${codes.map((c, k) => `<button class="btn small" data-move-to="${esc(c)}" data-focus="moveTo-${k}">${esc(c)}</button>`).join('')}
+    <button class="btn small" data-move-cancel data-focus="moveCancel">Cancel</button></div>`;
+}
+
+function cardHtml(ws, theme, { id, codes }, k) {
   const i = ws.indexById.get(id);
-  const others = ws.project.codes.names().filter((c) => !codes.some((k2) => sameName(k2, c)));
-  // One Take off and Move per code, so an answer with two of the theme's codes can lose either.
-  const perCode = codes.map((code, j) => {
-    const key = `${k}${j ? `-${j}` : ''}`;
-    return `<button class="btn small away" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${key}">Remove “${esc(code)}”</button>
-      <label class="small groupLabel"><span>Move “${esc(code)}” to</span><select class="field small" data-move="${esc(id)}" data-code="${esc(code)}" data-focus="move-${key}">
-        <option value="">Choose a code…</option>${others.map((c) => `<option>${esc(c)}</option>`).join('')}</select></label>`;
-  });
-  return `<li class="reviewItem" data-answer="${esc(id)}">
-    <p class="small">${esc(ws.studentName(i))} · coded ${codes.map((c) => `“${esc(c)}”${ws.project.codes.onWhole(id, c) ? '' : ' (part of the answer, marked)'}`).join(', ')}</p>
-    <p class="quote relateQuote">${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(category))}</p>
-    <div class="nav">
-      <button class="btn small" data-fits="${esc(id)}" data-focus="fits-${k}">Fits</button>
-      ${perCode.join('\n    </div>\n    <div class="nav">')}
-    </div></li>`;
+  const tags = codes.map((code) => `<span class="code">${esc(code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}<button class="tagX" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${theme.id}-${k}" aria-label="${esc(`Take “${code}” off this answer`)}">×</button></span>`).join('');
+  return `<li class="reviewCard" tabindex="0" draggable="true" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
+    <p class="small">${esc(ws.studentName(i))}</p>
+    <p class="quote">${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(theme))}</p>
+    <div class="reviewCardFoot"><span class="reviewTags">${tags}</span><button class="btn small" data-fits="${esc(id)}" data-focus="fits-${theme.id}-${k}">Fits<kbd>F</kbd></button></div></li>`;
 }
 
 function levelTwoHtml(ws, g) {
   const { project } = ws;
   const book = project.categories;
   const outside = ws.order.map((i) => ws.answers[i].id).filter((id) => project.readAnswers.has(id) && !project.codes.codesOf(id).some((c) => book.categoryOf(c)));
-  const shown = ws.reviewOutsideOpen ? outside.slice(0, SHOWN) : [];
+  const shown = ws.reviewOutsideOpen ? outside.slice(0, OUTSIDE) : [];
   return `<h3 id="levelTwoTitle">The ${g.many} against everything you read</h3>
     <p class="small">${plural(outside.length, 'answer')} you read ${outside.length === 1 ? 'is' : 'are'} in no ${g.one}. Do your ${g.many} still tell the story of the data, or is something missing?</p>
-    ${outside.length ? `<div class="nav"><button class="btn small show" id="reviewOutside" data-focus="reviewOutside" aria-expanded="${Boolean(ws.reviewOutsideOpen)}">${ws.reviewOutsideOpen ? 'Hide them' : `Show the first ${Math.min(SHOWN, outside.length)}`}</button></div>` : ''}
-    ${shown.length ? `<ul class="reviewList">${shown.map((id) => {
+    ${outside.length ? `<div class="nav"><button class="btn small show" id="reviewOutside" data-focus="reviewOutside" aria-expanded="${Boolean(ws.reviewOutsideOpen)}">${ws.reviewOutsideOpen ? 'Hide them' : `Show the first ${Math.min(OUTSIDE, outside.length)}`}</button></div>` : ''}
+    ${shown.length ? `<ul class="reviewOutsideList">${shown.map((id) => {
       const i = ws.indexById.get(id);
       const codes = project.codes.codesOf(id);
       return `<li class="reviewItem"><p class="small">${esc(ws.studentName(i))} · ${codes.length ? `coded ${codes.map((c) => `“${esc(c)}”`).join(', ')}` : 'no code'}</p><p class="quote relateQuote">${markedHtml(ws, ws.answers[i])}</p>
@@ -106,29 +126,111 @@ function levelTwoHtml(ws, g) {
     }).join('')}</ul>` : ''}`;
 }
 
-function wire(body, ws, category) {
+// Moves an answer's codes of one theme to another theme: at once when that
+// theme has one code, else its column asks which code.
+function moveTo(ws, from, answerId, to) {
   const { project } = ws;
+  const book = project.categories;
+  if (from.id === to.id) return;
+  const codes = book.allCodes(to);
+  if (!codes.length) { ws.say(`“${to.name}” has no code to move to.`); return; }
+  if (codes.length === 1) { finishMove(ws, from, answerId, codes[0]); return; }
+  ws.reviewMoving = { from: from.id, answerId, to: to.id };
+  ws.focusNext('moveTo-0');
+  ws.render();
+}
+
+function finishMove(ws, from, answerId, code) {
+  const { project } = ws;
+  const label = ws.studentName(ws.indexById.get(answerId));
+  const own = answersOf(ws, from).find((a) => a.id === answerId)?.codes ?? [];
+  let target = code;
+  for (const c of own) target = project.reviewMove(from, answerId, c, code, label);
+  ws.reviewMoving = null;
+  ws.changed();
+  ws.say(`Moved the answer to “${target}”.`);
+}
+
+// After a decision the answer leaves its column; focus goes to the same
+// place in the column, which is now the next answer.
+function wire(body, ws, themes) {
+  const { project } = ws;
+  const book = project.categories;
   const label = (id) => ws.studentName(ws.indexById.get(id));
-  $('#reviewTheme', body).onchange = (event) => { ws.reviewTheme = event.target.value; ws.reviewShown = SHOWN; ws.focusNext('reviewTheme'); ws.render(); };
-  const themes = project.categories.ordered();
-  $('#reviewNext', body).onclick = () => { ws.reviewTheme = themes[themes.indexOf(category) + 1].id; ws.reviewShown = SHOWN; ws.focusNext('reviewNext'); ws.render(); };
-  $('#reviewMore', body)?.addEventListener('click', () => { ws.reviewShown = (ws.reviewShown ?? SHOWN) + SHOWN; ws.focusNext('reviewMore'); ws.render(); });
-  $('#reviewOutside', body)?.addEventListener('click', () => { ws.reviewOutsideOpen = !ws.reviewOutsideOpen; ws.focusNext('reviewOutside'); ws.render(); });
-  // After a decision the answer leaves the list; focus goes to the same
-  // place in the list, which is now the next answer.
+  const themeOf = (el) => book.byId(el.closest('[data-col]').dataset.col);
   const done = (focus, said) => { ws.focusNext(focus); ws.changed(); ws.say(said); };
-  for (const button of $$('[data-fits]', body)) button.onclick = () => {
-    project.reviewFits(category, button.dataset.fits, label(button.dataset.fits));
-    done(button.dataset.focus, 'Kept: it fits.');
+  const fits = (card) => {
+    const theme = themeOf(card);
+    project.reviewFits(theme, card.dataset.answer, label(card.dataset.answer));
+    done(card.dataset.focus, 'Kept: it fits.');
   };
+  for (const button of $$('[data-fits]', body)) button.onclick = () => fits(button.closest('.reviewCard'));
   for (const button of $$('[data-takeoff]', body)) button.onclick = () => {
-    project.reviewTakeOff(category, button.dataset.takeoff, button.dataset.code, label(button.dataset.takeoff));
-    done(button.dataset.focus.replace('takeoff', 'fits'), `Took “${button.dataset.code}” off the answer.`);
+    const card = button.closest('.reviewCard');
+    project.reviewTakeOff(themeOf(card), button.dataset.takeoff, button.dataset.code, label(button.dataset.takeoff));
+    done(card.dataset.focus, `Took “${button.dataset.code}” off the answer.`);
   };
-  for (const select of $$('[data-move]', body)) select.onchange = () => {
-    if (!select.value) return;
-    const to = project.reviewMove(category, select.dataset.move, select.dataset.code, select.value, label(select.dataset.move));
-    done(select.dataset.focus.replace('move', 'fits'), `Moved the code to “${to}”.`);
+  for (const button of $$('[data-more]', body)) button.onclick = () => {
+    ws.reviewShown[button.dataset.more] = (ws.reviewShown[button.dataset.more] ?? SHOWN) + SHOWN;
+    ws.focusNext(button.dataset.focus);
+    ws.render();
   };
+  for (const button of $$('[data-memo-theme]', body)) button.onclick = () => {
+    ws.reviewTheme = button.dataset.memoTheme;
+    ws.focusNext(`memo-category|${ws.reviewTheme}`);
+    ws.render();
+    $('.reviewMemo', body)?.scrollIntoView({ block: 'nearest' });
+  };
+  const moving = ws.reviewMoving;
+  if (moving) {
+    for (const button of $$('[data-move-to]', body)) button.onclick = () => finishMove(ws, book.byId(moving.from), moving.answerId, button.dataset.moveTo);
+    const cancel = () => { ws.reviewMoving = null; ws.render(); };
+    $('[data-move-cancel]', body)?.addEventListener('click', cancel);
+    $('.reviewChoose', body)?.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); cancel(); } });
+  }
+  // Cards: keys and dragging.
+  for (const card of $$('.reviewCard', body)) {
+    card.onkeydown = (event) => {
+      if (event.target !== card || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === 'f' || event.key === 'F') { event.preventDefault(); fits(card); return; }
+      const n = Number(event.key);
+      if (n >= 1 && n <= Math.min(9, themes.length)) { event.preventDefault(); ws.focusNext(card.dataset.focus); moveTo(ws, themeOf(card), card.dataset.answer, themes[n - 1]); }
+    };
+    card.ondragstart = (event) => {
+      event.dataTransfer.setData('text/plain', card.dataset.answer);
+      event.dataTransfer.effectAllowed = 'move';
+      body.dataset.dragFrom = card.dataset.theme;
+      body.dataset.dragAnswer = card.dataset.answer;
+      card.classList.add('dragging');
+    };
+    card.ondragend = () => { card.classList.remove('dragging'); for (const col of $$('.reviewCol.dropHere', body)) col.classList.remove('dropHere'); };
+  }
+  for (const col of $$('.reviewCol', body)) {
+    col.ondragover = (event) => {
+      if (!body.dataset.dragFrom || body.dataset.dragFrom === col.dataset.col) return;
+      event.preventDefault();
+      col.classList.add('dropHere');
+    };
+    col.ondragleave = (event) => { if (!col.contains(event.relatedTarget)) col.classList.remove('dropHere'); };
+    col.ondrop = (event) => {
+      event.preventDefault();
+      col.classList.remove('dropHere');
+      const from = book.byId(body.dataset.dragFrom);
+      const answerId = body.dataset.dragAnswer;
+      delete body.dataset.dragFrom;
+      delete body.dataset.dragAnswer;
+      if (from && answerId) moveTo(ws, from, answerId, book.byId(col.dataset.col));
+    };
+  }
+  $('#reviewOutside', body)?.addEventListener('click', () => { ws.reviewOutsideOpen = !ws.reviewOutsideOpen; ws.focusNext('reviewOutside'); ws.render(); });
   for (const button of $$('[data-open-answer]', body)) button.onclick = () => ws.go(Number(button.dataset.openAnswer));
+}
+
+// The step list's things (frameRail): pressing one brings its column into
+// view and puts focus on its first answer.
+export function pickReviewThing(ws, id, container) {
+  const col = container.querySelector(`.reviewCol[data-col="${CSS.escape(id)}"]`);
+  if (!col) return;
+  col.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  (col.querySelector('.reviewCard') ?? col.querySelector('button'))?.focus({ preventScroll: true });
 }
