@@ -67,7 +67,7 @@ export function guessColumns(sheet, kinds = readKinds(sheet)) {
 // Background columns: the variables that work as groups to compare
 // (faculty, programme, study year, tick-box sets, rating statements, age
 // in ranges). A set is one variable named by its stem.
-export function backgroundColumns(sheet, mapping, kinds = readKinds(sheet)) {
+export function backgroundColumns(sheet, mapping, kinds = readKinds(sheet, mapping.kinds)) {
   const used = new Set([...textsOf(mapping), mapping.person, mapping.question, mapping.consent].filter(Boolean));
   return kinds
     .filter((k) => GROUP_KINDS.includes(k.kind) && !k.columns.some((c) => used.has(c)))
@@ -85,7 +85,7 @@ export function withoutConsent(sheet, mapping) {
 // each row counts as its own person. One text column keeps the row number
 // as the answer id (R5), as saved projects expect; several text columns
 // use the cell's name (BM5), and the column name is the question.
-export function toAnswers(sheet, mapping, background, kinds = readKinds(sheet)) {
+export function toAnswers(sheet, mapping, background, kinds = readKinds(sheet, mapping.kinds)) {
   const texts = textsOf(mapping);
   const several = texts.length > 1;
   const valueOf = new Map(kinds.map((k) => [k.name, k.valueOf]));

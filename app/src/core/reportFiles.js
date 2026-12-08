@@ -25,7 +25,7 @@ export function quoteRows(project, { answersById, numbers, groupNames, leaveOut 
       quote: text,
       student: `Student ${numbers.get(answer.personId)}`,
       personId: answer.personId,
-      groups: groupNames.map((name) => [name, hidden ? LEFT_OUT : (answer.background?.[name] || '(none)')]),
+      groups: groupNames.map((name) => [name, hidden ? LEFT_OUT : String(answer.background?.[name] || '(none)')]),
       why: own(quote.note),
       answerId: answer.id,
       answer,

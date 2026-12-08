@@ -116,7 +116,7 @@ export function studiedWordsWorkbook(project, tables, { numbers, answersById, gr
     ...tables.flatMap((t) => t.lines.map((q) => {
       const answer = answersById.get(q.answerId);
       return [t.word, add(quoteText(project.deid, q, answer.text), 'quote'), `Student ${numbers.get(answer.personId)}`, answer.personId,
-        ...groupNames.map((n) => (leaveOut.has(groupKeyOf(answer.background, groupNames)) ? LEFT_OUT : answer.background?.[n] || '(none)')), add(project.deid.shown(q.note, null), 'note on a quote')];
+        ...groupNames.map((n) => (leaveOut.has(groupKeyOf(answer.background, groupNames)) ? LEFT_OUT : String(answer.background?.[n] || '(none)'))), add(project.deid.shown(q.note, null), 'note on a quote')];
     }))];
   return { texts, sheets: [{ name: 'Word counts', rows: counts }, { name: 'Concordance lines', rows: lines }, { name: 'About', rows: [
     ['About', ''],
