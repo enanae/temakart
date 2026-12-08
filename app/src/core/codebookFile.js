@@ -68,7 +68,7 @@ const MEMO_SHEET = 'Memos on codes';
 // The keys of the About sheet the app reads back.
 // Design round 47: files saved before it name this key the old way.
 const OLD_CALLED = 'Groups of codes are called';
-const KEY = Object.freeze({ format: 'Format', fingerprint: 'Interview file fingerprint', method: 'Method id', called: 'Categories are called', sample: 'Reliability sample', skip: 'Reliability sample leaves out students' });
+const KEY = Object.freeze({ format: 'Format', fingerprint: 'Interview file fingerprint', method: 'Method id', called: 'Categories are called', sample: 'Reliability sample', skip: 'Reliability sample leaves out students', earlier: 'Reliability sample leaves out answers' });
 
 const QUOTE_WORDS = 5; // a run of this many words from an answer counts as a quote
 const wordsOf = (text) => String(text).toLocaleLowerCase('nb').match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -138,6 +138,9 @@ export function codebookFileSheets(project, { fingerprint, answers, withQuoting 
     // Design round 53: the first sample's students (ids only), left out of
     // the reliability sample, so the partner's sample is the same.
     ...(project.coders?.sample?.skip?.length ? [[KEY.skip, project.coders.sample.skip.join(', ')]] : []),
+    // Design round 56: earlier rounds' samples (answer ids only), so the
+    // partner's next sample leaves out the same answers.
+    ...(project.coders?.earlier?.length ? [[KEY.earlier, [...new Set(project.coders.earlier.flatMap((e) => e.ids))].join(', ')]] : []),
     ['Made', isoDay(at)],
     [KEY.format, FORMAT],
   ];
@@ -178,5 +181,6 @@ export function aboutOf(sheets) {
   if (pairs?.get(KEY.format) !== FORMAT) return null;
   const sample = Number.parseInt(String(pairs.get(KEY.sample) ?? ''), 10);
   return { fingerprint: pairs.get(KEY.fingerprint) ?? '', method: pairs.get(KEY.method) ?? '', called: pairs.get(KEY.called) ?? pairs.get(OLD_CALLED) ?? '', sampleSize: Number.isInteger(sample) && sample > 0 ? sample : null,
-    sampleSkip: String(pairs.get(KEY.skip) ?? '').split(',').map((x) => x.trim()).filter(Boolean) };
+    sampleSkip: String(pairs.get(KEY.skip) ?? '').split(',').map((x) => x.trim()).filter(Boolean),
+    sampleEarlier: String(pairs.get(KEY.earlier) ?? '').split(',').map((x) => x.trim()).filter(Boolean) };
 }

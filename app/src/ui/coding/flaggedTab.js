@@ -24,7 +24,8 @@ import { misleadLine } from '../../core/computerHelp.js';
 import { markedHtml } from './parts.js';
 import { searchedWith } from '../../core/closeToCode.js';
 import { whyThisOneSvg } from './helpDrawings.js';
-import { fromSearch, sampleOf, seedFor, nearestCoded, wouldSuggest, agreement, SAMPLE_SIZE, patternSample, patternFit, patternFitReading } from '../../core/suggestionSources.js';
+import { fromSearch, sampleOf, seedFor, nearestCoded, wouldSuggest, agreement, SAMPLE_SIZE, PATTERN_HALF, patternSample, patternFit, patternFitReading } from '../../core/suggestionSources.js';
+import { heldOutPool, placedRight } from '../../core/patterns.js';
 
 export const FLAG_KINDS = Object.freeze({ SUGGESTIONS: 'suggestions', NEGATIVE: 'negative', OUTLIERS: 'outliers' });
 
@@ -167,17 +168,46 @@ function checkablePatterns(ws) {
 
 // The blind, mixed sample for a pattern, kept for the visit: half from the
 // pattern, half from the other answers to the same question.
+// Design round 56: the pattern's half comes from its answers not read in
+// Pattern refinement (heldOutPool); sample.heldOut says whether it could.
 function patternItems(ws, pattern) {
   ws.patternSamples ??= new Map();
   const key = `${pattern.id}\n${pattern.name}`;
   if (!ws.patternSamples.has(key)) {
-    const inside = pattern.answerIds.map((id) => ws.indexById.get(id)).filter((i) => i !== undefined);
-    const mine = new Set(inside);
+    const all = pattern.answerIds.filter((id) => ws.indexById.has(id));
+    const { pool, heldOut } = heldOutPool(pattern, all, (id) => ws.project.readAnswers.has(id), PATTERN_HALF);
+    const inside = pool.map((id) => ws.indexById.get(id));
+    const mine = new Set(all.map((id) => ws.indexById.get(id)));
     const questions = new Set(inside.map((i) => ws.answers[i].question));
     const outside = ws.answers.map((_, i) => i).filter((i) => !mine.has(i) && questions.has(ws.answers[i].question));
-    ws.patternSamples.set(key, patternSample(inside, outside, seedFor(ws.project.computerTools.seed, pattern.name)));
+    const sample = patternSample(inside, outside, seedFor(ws.project.computerTools.seed, pattern.name));
+    sample.heldOut = heldOut;
+    ws.patternSamples.set(key, sample);
   }
   return ws.patternSamples.get(key);
+}
+
+// Design round 56: an optional bar for the blind check, set before the
+// first answer is decided: how many answers must be placed right (inside
+// said to fit, outside said not to).
+function patternBarHtml(ws, pattern, sample, decided) {
+  const bar = pattern.bar;
+  if (decided) return bar ? `<p class="small">Holds if at least ${bar.placed} of ${bar.of} are placed right (set before the first answer).</p>` : '';
+  const placed = bar?.placed ?? Math.ceil(sample.length * 0.7);
+  return `<div class="sampleLine barLine"><label class="small" for="patternBar">Holds if at least</label>
+      <input class="field sampleSize" type="number" min="1" max="${sample.length}" id="patternBar" data-focus="patternBar" value="${placed}">
+      <span class="small">of ${sample.length} are placed right${bar ? ', set. It goes in your methods draft.' : '.'}</span>
+      ${bar ? '' : '<button class="btn small" id="setPatternBar" data-focus="setPatternBar">Set before the first answer</button><span class="small">Optional.</span>'}</div>`;
+}
+
+function setPatternBar(ws, pattern, sample, value) {
+  const placed = Math.round(Number(value));
+  if (!Number.isInteger(placed) || placed < 1 || placed > sample.length) { ws.say(`Type a number from 1 to ${sample.length}.`); return; }
+  if (pattern.bar?.placed === placed) return;
+  pattern.bar = { placed, of: sample.length, at: Date.now() };
+  ws.project.history.add(`Pattern confirmation, “${pattern.name}”: set before the first answer that the name holds if at least ${placed} of ${sample.length} answers are placed right`);
+  ws.focusNext('patternBar');
+  ws.changed();
 }
 
 // What was decided in this pattern's sample: [{ inside, fits }].
@@ -187,8 +217,12 @@ function patternDecided(ws, pattern, sample) {
 }
 
 function patternResultLine(pattern, fit) {
-  return `Fits “${pattern.name}”: ${fit.inside.fits} of ${fit.inside.of} in the cluster, ${fit.outside.fits} of ${fit.outside.of} outside`;
+  const bar = pattern.bar ? `; placed right ${placedRight(fit)} of ${fit.inside.of + fit.outside.of}, ${placedRight(fit) >= pattern.bar.placed ? 'at or above' : 'below'} the ${pattern.bar.placed} set before the first answer` : '';
+  return `Fits “${pattern.name}”: ${fit.inside.fits} of ${fit.inside.of} in the cluster, ${fit.outside.fits} of ${fit.outside.of} outside${bar}`;
 }
+
+// Where the pattern's half came from, in words.
+const insideWords = (sample) => (sample.heldOut ? 'answers of the pattern you did not read in refinement' : 'the pattern (too few answers you did not read were left, so some you read are in)');
 
 function patternHtml(ws, pattern, sample) {
   const skipped = skippedSet(ws, FLAG_KINDS.SUGGESTIONS, PATTERN_PREFIX + pattern.id);
@@ -204,7 +238,9 @@ function patternHtml(ws, pattern, sample) {
   }
   const [first] = open;
   const half = sample.length / 2;
-  return `<p class="small">${sample.length} answers to the same question: ${half} from the pattern “${esc(pattern.name)}”, ${half} from outside it, mixed. Whether an answer is in the cluster shows after you decide.</p>
+  const decided = sample.length - open.length;
+  return `<p class="small">${sample.length} answers to the same question: ${half} from ${sample.heldOut ? `answers of the pattern “${esc(pattern.name)}” you did not read in refinement` : `the pattern “${esc(pattern.name)}” (too few answers you did not read were left, so some you read are in)`}, ${half} from outside it, mixed. Whether an answer is in the cluster shows after you decide.</p>
+    ${patternBarHtml(ws, pattern, sample, decided)}
     <div class="flagPair">
       ${side('Answer', ws, first.index, null, esc(ws.studentName(first.index)))}
       <div class="flagSide hiddenSide">
@@ -469,7 +505,9 @@ function wire(body, ws, open, code, lists, pattern) {
     const text = `${where}. ${said}`;
     if (lists[FLAG_KINDS.SUGGESTIONS].length === 1) {
       const fit = patternFit(patternDecided(ws, pattern, patternItems(ws, pattern)));
-      ws.project.history.add(`Pattern confirmation, ${patternResultLine(pattern, fit)} (blind sample of ${fit.inside.of + fit.outside.of} answers to the same question, seed ${ws.project.computerTools.seed})`);
+      const sample = patternItems(ws, pattern);
+      pattern.heldOut = Boolean(sample.heldOut);
+      ws.project.history.add(`Pattern confirmation, ${patternResultLine(pattern, fit)} (blind sample of ${fit.inside.of + fit.outside.of} answers to the same question, seed ${ws.project.computerTools.seed}; the cluster’s half from ${insideWords(sample)})`);
     }
     // The answer stays, the box beside it opens; a note is asked for
     // where your reading and the cluster differ.
@@ -506,6 +544,12 @@ function wire(body, ws, open, code, lists, pattern) {
   for (const [id, act] of Object.entries(actions)) {
     const button = $(`#${id}`, body);
     if (button) button.onclick = act;
+  }
+  const barField = $('#patternBar', body);
+  if (barField && pattern) {
+    const sample = patternItems(ws, pattern);
+    $('#setPatternBar', body)?.addEventListener('click', () => setPatternBar(ws, pattern, sample, barField.value));
+    if (pattern.bar) barField.onchange = () => setPatternBar(ws, pattern, sample, barField.value);
   }
   const field = $('#flagWhy', body);
   if (field) {

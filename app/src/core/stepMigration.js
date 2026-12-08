@@ -44,6 +44,9 @@
 //   working framework and first template the categories), and steps that
 //   shared one job are merged (template Themes, Fereday's Connect codes).
 //   The routes before are the kinds' stepsBefore14.
+// - Routes version 15 (design round 56): template analysis and both
+//   directed kinds switch on Answers no code fits, and the directed kinds
+//   Least typical answers, so their routes gain those steps.
 import { routeOf } from './route.js';
 
 export const ROUND_5_ROUTES_LIVE = Date.UTC(2026, 11, 6, 0, 35, 41);
@@ -127,6 +130,9 @@ const ROUTES_BEFORE_VERSION_12 = ['gt/straussian'];
 // Before version 13 (design round 53): no Hypotheses step in quantitative
 // content analysis.
 const ROUTES_BEFORE_VERSION_13 = { 'quant/krippendorff': without('hypotheses') };
+// Before version 15 (design round 56): the tools switched on then, which
+// every older route was without.
+const NEW_IN_15 = { 'dca/hsiehShannon': ['negativeCases'], 'dca/mayringDeductive': ['noCodeFits', 'negativeCases'], 'ta/codebook': ['noCodeFits'] };
 // Version 14: a step that kept its place under another name.
 const SAME_STEP_14 = { 'phen/marton': { 'Negative cases': 'Test categories against the answers' } };
 const ROUTES_BEFORE_VERSION_3 = { 'gt/straussian': withCodebook, 'gt/classic': withCodebook, 'gt/constructivist': categoriesFirst };
@@ -173,12 +179,22 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
-  // Version 14, the newest (design round 54). Some steps kept their name
-  // and place but open another tool now, so a step is matched to today's
-  // by its name first (bridge), and by its tool before that.
-  const steps14 = routeOf(project, { before14: true });
+  // Version 15, the newest (design round 56): steps for tools switched on
+  // by default (answers no code fits, least typical answers).
+  const added15 = NEW_IN_15[key] ?? [];
+  // Every older route is without them, so they are left out of each.
+  const toolsBefore15 = (options) => routeOf(project, options).map((step) => step.tool).filter((tool) => !added15.includes(tool));
+  const before15 = later.filter((tool) => !added15.includes(tool));
+  if (before15.join() !== later.join()) {
+    if (!(routesVersion >= 15)) worked.unshift(before15);
+    later = before15;
+  }
+  // Version 14 (design round 54). Some steps kept their name and place but
+  // open another tool now, so a step is matched to today's by its name
+  // first (bridge), and by its tool before that.
+  const steps14 = routeOf(project, { before14: true }).filter((step) => !added15.includes(step.tool));
   const before14 = steps14.map((step) => step.tool);
-  const today = routeOf(project);
+  const today = routeOf(project).filter((step) => !added15.includes(step.tool));
   const renamed = SAME_STEP_14[key] ?? {};
   const bridge = steps14.map(({ label, tool }) => today.find((step) => step.label === (renamed[label] ?? label))?.tool ?? tool);
   if (before14.join() !== later.join()) {
@@ -195,7 +211,7 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // before axial coding and gains Selective coding. Its route before that
   // is the one version 11 kept (stepsBefore11).
   if (ROUTES_BEFORE_VERSION_12.includes(key)) {
-    const before12 = routeOf(project, { before11: true }).map((step) => step.tool);
+    const before12 = toolsBefore15({ before11: true });
     if (before12.join() !== later.join()) {
       if (!(routesVersion >= 12)) worked.unshift(before12);
       later = before12;
@@ -203,21 +219,21 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   }
   // Version 11: the kinds' steps before design round 17. Every
   // older route is worked out from these.
-  const old = routeOf(project, { before11: true }).map((step) => step.tool);
+  const old = toolsBefore15({ before11: true });
   if (old.join() !== later.join()) {
     if (!(routesVersion >= 11)) worked.unshift(old);
     later = old;
   }
   // Version 10: Compare groups, where the method does not place it, came
   // right after the coding step until then.
-  const early = routeOf(project, { compareEarly: true, before11: true }).map((step) => step.tool);
+  const early = toolsBefore15({ compareEarly: true, before11: true });
   if (early.join() !== later.join()) {
     if (!(routesVersion >= 10)) worked.unshift(early);
     later = early;
   }
   // Version 9: thematic analysis with Theme suggestions had the similar
   // step until then.
-  const withSimilar = routeOf(project, { withSimilarStep: true, compareEarly: true, before11: true }).map((step) => step.tool);
+  const withSimilar = toolsBefore15({ withSimilarStep: true, compareEarly: true, before11: true });
   if (SIMILAR_UNTIL_VERSION_9.includes(key) && withSimilar.join() !== later.join()) {
     if (!(routesVersion >= 9)) worked.unshift(withSimilar);
     later = withSimilar;

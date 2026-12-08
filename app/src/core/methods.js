@@ -92,7 +92,7 @@ const PROFILES = {
   // down; she names no codebook, group comparison or agreement score.
   qcaMalterud: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'memos', 'categories', 'condensation', 'report', 'auditTrail', 'concordance', 'wholeMap'], off: {} },
   taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growReflexive, patterns: WHY.patternsReflexive, codeCards: WHY.codebookReflexive, intercoder: WHY.intercoderReflexive, newCodesCurve: WHY.curveReflexive } },
-  taCodebook: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'growTheme', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
+  taCodebook: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'growTheme', 'noCodeFits', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   taReliability: { on: ['readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance'], off: {} },
   // Nelson (2020): the computer finds patterns first, the researcher
   // refines them by reading, then checks them across the whole data.
@@ -102,7 +102,7 @@ const PROFILES = {
   gtTjora: { on: ['readCode', 'similar', 'memos', 'categories', 'defineCategories', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: {} },
   gt: { on: ['preconceptions', 'readCode', 'similar', 'memos', 'categories', 'relate', 'newCodesCurve', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: { growTheme: WHY.growGT } },
   phen: { on: ['preconceptions', 'readCode', 'categories', 'outcomeSpace', 'compare', 'groupsHidden', 'report', 'auditTrail', 'concordance'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen, patterns: WHY.patternsPhen } },
-  dca: { on: ['readCode', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance', 'keywords', 'wordCounts'], off: {} },
+  dca: { on: ['readCode', 'codeCards', 'noCodeFits', 'negativeCases', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance', 'keywords', 'wordCounts'], off: {} },
   quant: { on: ['readCode', 'codeCards', 'concordance', 'keywords', 'wordCounts', 'compare', 'intercoder', 'hypotheses', 'report', 'auditTrail'], off: {} },
   sum: { on: ['concordance', 'codeUses', 'keywords', 'wordCounts', 'compare', 'report', 'auditTrail'], off: {} },
   hyb: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
@@ -472,6 +472,14 @@ export const startsFromCodebook = (method) => startOf(method) !== 'inductive';
 // and Lundman 2004; Charmaz 2014; Marton and Booth 1997; Gale et al.
 // 2013; Timmermans and Tavory 2012).
 const COUNTS_OFF = new Set(['ta/reflexive', 'ta/codebook', 'qca/eloKyngas', 'qca/graneheim', 'qca/malterud', 'gt/constructivist', 'gt/straussian', 'gt/classic', 'gt/tjora', 'phen/marton', 'phen/akerlind', 'fw/gale', 'hyb/fereday', 'abd/timmermans']);
+// Design round 56 (method review RTA-09, QCA Q13): methods whose coding
+// is the researcher's own engaged reading. A similar answer is opened and
+// read before it is coded, never coded in place (no Apply code) (Braun and
+// Clarke 2021; Marton and Booth 1997; Elo and Kyngäs 2008; Graneheim and
+// Lundman 2004; Mayring 2014; Malterud 2012).
+const READ_BEFORE_CODING = new Set(['ta/reflexive', 'phen/marton', 'phen/akerlind', 'qca/eloKyngas', 'qca/graneheim', 'qca/mayringInductive', 'qca/malterud']);
+export const readsBeforeCoding = (method) => Boolean(method) && READ_BEFORE_CODING.has(`${method.id}/${method.kind}`);
+
 export const countsByDefault = (method) => !method || !COUNTS_OFF.has(`${method.id}/${method.kind}`);
 
 // Epic K3: the method's own word for a group of codes, for the screens

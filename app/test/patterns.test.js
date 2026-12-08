@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
-import { UNNAMED, carryPatterns, categoryForPattern, namePattern, patternOf, patternsOf, patternsOfRun, scopeAnswerIds } from '../src/core/patterns.js';
+import { UNNAMED, carryPatterns, namePattern, patternOf, patternsOf, patternsOfRun, scopeAnswerIds } from '../src/core/patterns.js';
 import { computerHelpLines } from '../src/core/methodDraft.js';
 
 const run = { at: 1000, kind: 'cluster' };
@@ -23,11 +23,11 @@ test('naming a cluster makes a pattern with its answers in reading order, and sa
   assert.match(project.history.entries.at(-1).text, /^Named cluster 3 “misunderstood terms” \(3 answers\)/);
 });
 
-test('a pattern can be renamed (its category with it) and unnamed (the category and codes stay)', () => {
+test('a pattern can be renamed (a category it made before round 56 with it) and unnamed (the category and codes stay)', () => {
   const { project, book } = make();
   const p = namePattern(book, { run, k: 0, name: 'terms', answerIds: ['a1'] });
-  const { category, made } = categoryForPattern(project, p);
-  assert.equal(made, true);
+  const category = project.categories.create('terms');
+  p.categoryId = category.id;
   project.categories.move('shared vocabulary', category.id);
   namePattern(book, { run, k: 0, name: 'language between fields', answerIds: ['a1'] });
   assert.equal(category.name, 'language between fields');
@@ -40,18 +40,6 @@ test('two patterns cannot share a name', () => {
   const { book } = make();
   namePattern(book, { run, k: 0, name: 'time', answerIds: ['a1'] });
   assert.throws(() => namePattern(book, { run, k: 1, name: 'Time', answerIds: ['a2'] }), /already a pattern/);
-});
-
-test('the first code read in a pattern makes its category once; a category of that name is reused', () => {
-  const { project, book } = make();
-  const p = namePattern(book, { run, k: 0, name: 'time', answerIds: ['a1'] });
-  const first = categoryForPattern(project, p);
-  const again = categoryForPattern(project, p);
-  assert.equal(first.category, again.category);
-  assert.equal(again.made, false);
-  const q = namePattern(book, { run, k: 1, name: 'roles', answerIds: ['a2'] });
-  const roles = project.categories.create('Roles');
-  assert.equal(categoryForPattern(project, q).category, roles);
 });
 
 test('the unnamed clusters are the run’s answers outside every named pattern', () => {

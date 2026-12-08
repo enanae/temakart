@@ -58,7 +58,7 @@ function wire(body, ws) {
   const apply = (code, focus) => {
     const name = code.trim();
     if (!name) { ws.say('Write the new code first.'); return; }
-    project.codeAnswer(id, name);
+    if (project.codeAnswer(id, name) !== null) project.history.add(`Applied “${name}” to an answer no code fit (${label.toLowerCase()})`);
     ws.focusNext(focus);
     ws.changed();
     ws.say(`Applied the code “${name}” to the answer from ${label}.`);

@@ -34,7 +34,7 @@ import { LoopBar } from '../loopBar.js';
 import { WAYS } from '../../core/readingWays.js';
 import { SAMPLE, sampleIds, sampleWhere } from '../../core/theoreticalSampling.js';
 import { RELIABILITY } from '../../core/coders.js';
-import { UNNAMED, categoryForPattern, patternById, patternsOfRun, scopeAnswerIds } from '../../core/patterns.js';
+import { UNNAMED, patternById, patternsOfRun, scopeAnswerIds } from '../../core/patterns.js';
 import { renderSaturationTab } from './saturationTab.js';
 import { placeProjectBox, showMemoCount, projectButtonsHtml, projectPanelsHtml, renderMemosPage, wireProjectBar } from '../projectBar.js';
 import { renderReadCodeTab } from './readCodeTab.js';
@@ -53,7 +53,7 @@ import { renderWordsTab } from './wordsTab.js';
 import { renderHomeTab } from './homeTab.js';
 import { renderMatrixTab } from './matrixTab.js';
 import { renderCodersTab } from './codersTab.js';
-import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, setOverlap, setSample, recodeSample, undoRecode, compareWithFirstCoding, defaultSampleSize, sampleProgress } from '../../core/coders.js';
+import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, setOverlap, setSample, recodeSample, undoRecode, compareWithFirstCoding, defaultSampleSize, sampleProgress, usedInEarlierRounds, setBar } from '../../core/coders.js';
 import { closeButNotCoded, codedButUnlike, closenessWithin, closestOtherCode, pickAnswers, groupSameText } from '../../core/challenge.js';
 import { SharedWords } from '../../core/sharedWords.js';
 import { aboutOf, wireMemoBlocks } from '../memoBlock.js';
@@ -502,21 +502,6 @@ export class CodingWorkspace {
     this.changed();
   }
 
-  // Design round 31: a new code made while reading a named pattern goes
-  // into the pattern's category, made with the first code. Codes can be
-  // moved later (Group codes into categories).
-  codeIntoPattern(code) {
-    const pattern = this.patternScope()?.pattern;
-    if (!pattern || this.project.categories.categoryOf(code)) return;
-    try {
-      const { category, made } = categoryForPattern(this.project, pattern);
-      this.project.categories.move(code, category.id);
-      this.say(made ? `${groupWords(this.project.method).One} “${category.name}” made with the code “${code}”.` : `“${code}” is in the ${groupWords(this.project.method).one} “${category.name}”.`);
-    } catch (error) {
-      this.say(`“${code}” is in no category: ${error.message}`);
-    }
-  }
-
   back() {
     if (this.trail.length) this.go(this.trail.pop(), { remember: false });
   }
@@ -574,7 +559,6 @@ export class CodingWorkspace {
     if (isNew) this.project.history.add(`Made the code “${code}”`);
     // Design round 48: one value per variable, and the audit trail says which one went.
     if (replaced.length) this.project.history.add(`Applied “${code}” in place of “${replaced.join('”, “')}” to ${this.studentName(this.current).toLowerCase()} (one value of “${variableOf(this.project, code).name}” per answer)`);
-    if (isNew) this.codeIntoPattern(code);
     // Focus leaves the field for the answer, so the move keys (J, K, D) work again
     // instead of typing into the field (user test round 3).
     this.focusNext('quote');
@@ -645,7 +629,6 @@ export class CodingWorkspace {
     const { code } = this.project.codeSegment(place.answerId, from, to, name);
     if (code === null) return { code: name.trim(), added: false };
     if (isNew) this.project.history.add(inVivo ? `Made the in vivo code “${code}”, from the words of answer ${place.answerId}` : `Made the code “${code}”`);
-    if (isNew) this.codeIntoPattern(code);
     this.focusNext('quote');
     this.changed();
     return { code, added: true };
@@ -843,6 +826,9 @@ export class CodingWorkspace {
         if (method && (!mine || mine.id !== id || mine.kind !== kind)) this.bookReport.otherMethod = method.kinds.length > 1 ? `${method.name}, ${kindOf(method, kind).name}` : method.name;
         // Design round 43: the partner's reliability sample comes with the
         // codebook, so both code the same answers.
+        // Design round 56: answers of earlier rounds' samples are left out
+        // of the next, on both computers.
+        if (book.about.sampleEarlier?.length && !this.bookReport.otherFile) this.leaveOutEarlier(book.about.sampleEarlier);
         if (book.about.sampleSize && !this.project.coders.sample && !this.bookReport.otherFile) this.bookReport.sample = setSample(this.project, this.reliabilityPool(book.about.sampleSkip), book.about.sampleSize, { skip: this.reliabilitySkip(book.about.sampleSkip) }).ids.length;
       }
       this.bookCode = null;
@@ -1017,7 +1003,32 @@ export class CodingWorkspace {
 
   reliabilityPool(fromFile = null) {
     const skip = new Set(this.reliabilitySkip(fromFile));
-    return this.answers.filter((a) => !skip.has(String(a.personId))).map((a) => a.id);
+    const used = usedInEarlierRounds(this.project);
+    return this.answers.filter((a) => !skip.has(String(a.personId)) && !used.has(a.id)).map((a) => a.id);
+  }
+
+  // The partner's codebook file names answers used in earlier rounds'
+  // samples: they are kept aside here too, and a sample that holds any of
+  // them is drawn again.
+  leaveOutEarlier(ids) {
+    const coders = this.project.coders;
+    const used = usedInEarlierRounds(this.project);
+    const fresh = ids.filter((id) => !used.has(id));
+    if (!fresh.length) return;
+    coders.earlier = [...coders.earlier, { round: null, at: Date.now(), ids: fresh }];
+    if (coders.sample?.ids.some((id) => fresh.includes(id))) coders.sample = null;
+  }
+
+  // Design round 56: the smallest acceptable alpha, set before the scores.
+  setBarAlpha(value) {
+    try {
+      if (!setBar(this.project, value)) return;
+    } catch (error) {
+      this.say(error.message);
+      return;
+    }
+    this.focusNext('barAlpha');
+    this.changed();
   }
 
   setSampleSize(size) {
