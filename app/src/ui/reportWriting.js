@@ -1,0 +1,312 @@
+// Design round 53 (8 Dec 2026, coverage gap 6): the analysis of each theme
+// or category is written in the report step, the method's "Writing up".
+// Under each theme: its definition (as before), then its analysis, the
+// person's paragraphs with quotes placed between them (Braun and Clarke
+// 2006: extracts embedded in an analytic narrative). The side panel shows
+// the evidence for the theme being written: the coded answers to quote
+// (what "Choose quotes" listed under each theme before) and the memos on
+// the theme and its codes (Charmaz 2014: memos become the draft). A quote
+// chosen and not placed yet waits under the text until it is.
+import { $, $$, esc } from './dom.js';
+import { plural } from './plural.js';
+import { hlName, hlStyle } from './highlight.js';
+import { memoWhen } from './memoBlock.js';
+import { writingWords, groupWords } from '../core/methods.js';
+import { mainOf, MAIN } from '../core/report.js';
+import { analysisOf, setText, addParagraph, placedQuotes, wordCount } from '../core/analysis.js';
+import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
+import { sameName } from '../core/names.js';
+import { subjectsOf } from '../core/memos.js';
+import { markRailThings } from './frameRail.js';
+
+const SHOWN = 10; // design round 24: a look-up list shows its first ten
+const SHOWN_WORDS = 60;
+const NARROW = '(max-width: 900px)';
+
+// Whether this report writes an analysis per theme: a method that writes
+// one, a report built from themes or categories, and at least one theme.
+export function writesHere(ws) {
+  const { project } = ws;
+  if (condensing(ws)) return project.categories.categories.length > 0;
+  return Boolean(project.method && writingWords(project.method) && mainOf(project) !== MAIN.WORDS && project.categories.categories.length);
+}
+
+// Malterud's step 3 (Condensation): the same page shows only the
+// condensates, one per code group, beside the group's coded answers.
+export const condensing = (ws) => ws.routeNav?.step?.tool === 'condensation';
+const condensateWord = (ws) => writingWords(ws.project.method)?.condensate ?? 'Condensate';
+
+function condensateHtml(ws, category, label) {
+  return `<label class="diff condensate"><b>${esc(label)}</b>
+      <textarea class="field analysisText" data-condensate="${category.id}" data-focus="condensate-${category.id}" rows="${rows(category.condensate ?? '')}">${esc(category.condensate ?? '')}</textarea></label>`;
+}
+
+// The condensation step: each code group (and each group under it) with
+// its condensate. Returns the page's main column.
+export function condenseHtml(ws) {
+  const book = ws.project.categories;
+  const g = groupWords(ws.project.method);
+  const label = condensateWord(ws);
+  focusOf(ws);
+  return book.ordered().map((category) => `<section class="reportCat${book.depthOf(category) ? ' reportSub' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${book.depthOf(category)}" data-writing="${category.id}">
+      <h4 id="cat-${category.id}">${hlName(category)}</h4>
+      <p class="small">${category.codes.length ? `Codes: ${category.codes.map(esc).join(', ')}` : 'No codes yet'}</p>
+      ${condensateHtml(ws, category, `${label} of this ${g.one}`)}
+      ${matchMedia(NARROW).matches && ws.reportFocus === category.id ? `<div class="reportSide inline">${writingSideHtml(ws, null)}</div>` : ''}
+    </section>`).join('');
+}
+
+// The theme whose evidence the side panel shows: the one last written in,
+// or the first.
+function focusOf(ws) {
+  const book = ws.project.categories;
+  const ordered = book.ordered();
+  if (!ws.reportFocus || !book.byId(ws.reportFocus)) ws.reportFocus = ordered[0]?.id ?? null;
+  return book.byId(ws.reportFocus);
+}
+
+const rows = (value) => Math.max(2, Math.min(18, Math.ceil(value.length / 70) + (value.match(/\n/g)?.length ?? 0)));
+
+// The analysis under one theme. quotes: the quotes chosen for it (by its
+// codes); quoteHtml(quote, where, placedIn) draws one quote.
+export function writingHtml(ws, category, quotes, quoteHtml) {
+  const words = writingWords(ws.project.method);
+  const g = groupWords(ws.project.method);
+  const blocks = analysisOf(category);
+  const placed = new Set(placedQuotes(category));
+  let paragraph = 0;
+  const body = blocks.map((block, k) => {
+    if (block.quote !== undefined) {
+      const quote = ws.project.quotes.byId(block.quote);
+      return quote ? `<ul class="reportQuotes placedQuote${ws.reportFlash === `${category.id}|${quote.id}` ? ' flash' : ''}" style="${hlStyle(category.colour)}">${quoteHtml(quote, `${category.id}-in`, category.id)}</ul>` : '';
+    }
+    paragraph += 1;
+    const label = `${words.analysis} of “${category.name}”${blocks.length > 1 ? `, paragraph ${paragraph}` : ''}`;
+    return `<textarea class="field analysisText" data-para="${category.id}" data-k="${k}" data-focus="para-${category.id}-${k}" rows="${rows(block.text)}" aria-label="${esc(label)}"${k === 0 && blocks.length === 1 ? ` placeholder="${esc(`${words.analysis} of this ${g.one}`)}"` : ''}>${esc(block.text)}</textarea>`;
+  }).join('');
+  const waiting = quotes.filter((q) => !placed.has(q.id));
+  const narrow = matchMedia(NARROW).matches && ws.reportFocus === category.id;
+  const condensate = words.condensate ? condensateHtml(ws, category, words.condensate) : '';
+  return `${condensate}<div class="analysis" role="group" aria-label="${esc(`${words.analysis} of “${category.name}”`)}">${words.condensate ? `<b>${esc(words.analysis)}</b>` : ''}${body}</div>
+    ${waiting.length ? `<div class="notInText"><p class="small">${plural(waiting.length, 'quote')} not in the text yet</p>
+      <ul class="reportQuotes">${waiting.map((q) => quoteHtml(q, category.id).replace('<div class="nav">', `<div class="nav"><button class="btn small make" data-place="${q.id}" data-cat="${category.id}" data-focus="place-${category.id}-${q.id}">Place in the text</button>`)).join('')}</ul></div>` : ''}
+    ${narrow ? `<div class="reportSide inline">${writingSideHtml(ws, null)}</div>` : ''}`;
+}
+
+// Coded passages of a theme: whole answers and coded segments that carry
+// one of its codes, in the file's order. keep: keys of passages quoted in
+// this visit, shown in place as "In the text".
+function passagesOf(ws, category, byId) {
+  const { project } = ws;
+  const codes = project.categories.allCodes(category);
+  const inIt = (list) => list.some((code) => codes.some((c) => sameName(c, code)));
+  const quoted = new Set(project.quotes.quotes.map((q) => `${q.answerId}|${q.from}|${q.to}`));
+  const keep = ws.reportPlaced ?? new Set();
+  const found = [];
+  for (const [answerId] of project.codes.byAnswer) {
+    const answer = byId.get(answerId);
+    if (!answer) continue;
+    if (inIt(project.codes.wholeCodesOf(answerId))) found.push({ answerId, from: 0, to: answer.text.length });
+    for (const s of project.codes.segmentsOf(answerId)) if (inIt(s.codes)) found.push({ answerId, from: s.from, to: s.to });
+  }
+  const key = (p) => `${p.answerId}|${p.from}|${p.to}`;
+  return found.filter((p) => !quoted.has(key(p)) || keep.has(key(p))).map((p) => ({ ...p, key: key(p), inText: quoted.has(key(p)) }));
+}
+
+// Memos on the theme, on a theme under it, or on one of its codes,
+// newest first.
+function memosOf(ws, category) {
+  const { project } = ws;
+  const codes = project.categories.allCodes(category);
+  const ids = new Set();
+  const walk = (c) => { ids.add(c.id); project.categories.childrenOf(c).forEach(walk); };
+  walk(category);
+  return project.memos.newestFirst().filter((m) => subjectsOf(m).some((a) => (a.kind === 'category' && ids.has(a.ref)) || (a.kind === 'code' && codes.some((c) => sameName(c, a.ref)))));
+}
+
+function aboutLine(ws, memo) {
+  return subjectsOf(memo).map(({ kind, ref }) => (kind === 'code' ? `the code “${esc(ref)}”` : kind === 'category' ? `“${esc(ws.project.categories.byId(ref)?.name ?? '')}”` : '')).filter(Boolean).join(' and ');
+}
+
+// The side panel: the evidence for the theme being written.
+export function writingSideHtml(ws, known) {
+  const category = focusOf(ws);
+  if (!category) return '';
+  const byId = known?.byId ?? ws.reportKnown?.byId;
+  if (!byId) return '';
+  const view = ws.reportSideView === 'memos' ? 'memos' : 'answers';
+  const passages = passagesOf(ws, category, byId);
+  const memos = memosOf(ws, category);
+  const text = analysisOf(category).map((b) => b.text ?? '').join('\n');
+  const { deid } = ws.project;
+  const all = ws.reportSideAll === category.id;
+  let list;
+  if (view === 'answers') {
+    const shown = all ? passages : passages.slice(0, SHOWN);
+    list = shown.length ? `<ul class="reportQuotes sideList">${shown.map((p) => {
+      const answer = byId.get(p.answerId);
+      const words = piecesText(quotePieces(piecesOfAnswer(deid, answer.id, answer.personId, answer.text), p)).trim().split(/\s+/);
+      const cut = words.length > SHOWN_WORDS ? `${words.slice(0, SHOWN_WORDS).join(' ')} …` : words.join(' ');
+      return `<li class="reportQuote"><blockquote>“${esc(cut)}”</blockquote>
+        <div class="nav">${condensing(ws) ? '' : p.inText ? '<span class="small doneMark" role="status">In the text</span>' : `<button class="btn small make" data-use-quote="${esc(p.key)}" data-focus="use-${esc(p.key)}">Use as quote</button>`}
+        <button class="btn small go" data-open-answer="${esc(p.answerId)}">Open the answer</button></div></li>`;
+    }).join('')}</ul>${passages.length > SHOWN ? `<button class="btn small" data-side-all data-focus="sideAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${passages.length}`}</button>` : ''}`
+      : `<p class="small">No coded answers left to quote: each is a quote already, or none has its codes yet.</p>`;
+  } else {
+    list = memos.length ? `<ul class="memoList sideList">${memos.map((m) => {
+      const inText = text.includes(m.text.trim());
+      return `<li><span class="small">${esc(memoWhen(m.at))} · on ${aboutLine(ws, m)}</span><p>${esc(deid.shown(m.text, null))}</p>
+        <div class="nav">${condensing(ws) ? '' : inText ? '<span class="small doneMark" role="status">In the text</span>' : `<button class="btn small make" data-use-memo="${esc(m.id)}" data-focus="usememo-${esc(m.id)}">Use in the text</button>`}</div></li>`;
+    }).join('')}</ul>` : '<p class="small">No memos on it or its codes yet.</p>';
+  }
+  return `<div class="sideHead"><h2>${hlName(category)}</h2></div>
+    <div class="seg" role="group" data-arrows aria-label="Show">
+      <button class="${view === 'answers' ? 'on' : ''}" data-side-view="answers" data-focus="sideView-answers" aria-pressed="${view === 'answers'}">Coded answers ${passages.filter((p) => !p.inText).length}</button>
+      <button class="${view === 'memos' ? 'on' : ''}" data-side-view="memos" data-focus="sideView-memos" aria-pressed="${view === 'memos'}">Memos ${memos.length}</button>
+    </div>
+    <div class="sidePanel">${list}</div>`;
+}
+
+// Where the person was writing: { cat, k, caret }.
+function remember(ws, area) {
+  ws.reportCaret = { cat: area.dataset.para, k: Number(area.dataset.k), caret: area.selectionStart ?? area.value.length };
+}
+
+function caretIn(ws, category) {
+  const at = ws.reportCaret;
+  return at && at.cat === category.id ? at : { k: null, caret: null };
+}
+
+function grow(area) {
+  area.style.height = 'auto';
+  area.style.height = `${area.scrollHeight + 2}px`;
+}
+
+export function wireWriting(body, ws, known, openAnswer) {
+  const { project } = ws;
+  const book = project.categories;
+  ws.reportKnown = known;
+  const redrawSide = () => {
+    const side = $('#reportSide', body);
+    if (side && !matchMedia(NARROW).matches) { side.innerHTML = writingSideHtml(ws, known); wireSide(side, ws, known, openAnswer); }
+  };
+  const focusTheme = (id) => {
+    if (!id || ws.reportFocus === id) return;
+    ws.reportFocus = id;
+    ws.reportPlaced = new Set();
+    ws.reportSideAll = null;
+    for (const section of $$('[data-writing]', body)) section.classList.toggle('writing', section.dataset.writing === id);
+    if (matchMedia(NARROW).matches) ws.render(); else redrawSide();
+  };
+  for (const section of $$('[data-writing]', body)) section.addEventListener('focusin', () => focusTheme(section.dataset.writing));
+  for (const area of $$('[data-para]', body)) {
+    grow(area);
+    area.oninput = () => {
+      const category = book.byId(area.dataset.para);
+      setText(category, Number(area.dataset.k), area.value);
+      grow(area);
+      remember(ws, area);
+      ws.reportEdited = area.dataset.para;
+      ws.save();
+    };
+    for (const type of ['keyup', 'click', 'select', 'focus']) area.addEventListener(type, () => remember(ws, area));
+    area.onchange = () => { project.noteAnalysis(book.byId(area.dataset.para)); ws.save(); if (ws.container) markRailThings(ws.container, ws); };
+  }
+  for (const area of $$('[data-condensate]', body)) {
+    grow(area);
+    area.oninput = () => { project.writeCondensate(book.byId(area.dataset.condensate), area.value); grow(area); ws.save(); };
+    area.onchange = () => { project.noteCondensate(book.byId(area.dataset.condensate)); ws.save(); if (ws.container) markRailThings(ws.container, ws); };
+  }
+  const who = (answerId) => ws.quoteWho?.(answerId) ?? `answer ${answerId}`;
+  for (const button of $$('[data-place]', body)) {
+    button.onclick = () => {
+      const category = book.byId(button.dataset.cat);
+      const quote = project.quotes.byId(button.dataset.place);
+      const { k, caret } = caretIn(ws, category);
+      const after = project.placeQuoteIn(category, quote.id, who(quote.answerId), k, caret);
+      afterPlacing(ws, category, quote.id, after);
+    };
+  }
+  for (const button of $$('[data-unplace]', body)) {
+    button.onclick = () => {
+      const category = book.byId(button.dataset.cat);
+      const quote = project.quotes.byId(button.dataset.unplace);
+      project.unplaceQuoteFrom(category, quote.id, who(quote.answerId));
+      ws.focusNext(`place-${category.id}-${quote.id}`);
+      ws.say(`The quote is out of the text of “${category.name}”, under it with the quotes not in the text yet.`);
+      ws.changed();
+    };
+  }
+  for (const side of $$('#reportSide, .reportSide.inline', body)) wireSide(side, ws, known, openAnswer);
+}
+
+function afterPlacing(ws, category, quoteId, after) {
+  ws.reportFlash = `${category.id}|${quoteId}`;
+  ws.reportCaret = { cat: category.id, k: after, caret: 0 };
+  ws.focusNext(`para-${category.id}-${after}`);
+  ws.say(`The quote is in the text of “${category.name}”, where you were writing.`);
+  ws.changed();
+  // The new place in the text, in view; the flash fades by itself.
+  requestAnimationFrame(() => {
+    const placed = document.querySelector('.placedQuote.flash');
+    placed?.scrollIntoView({ block: 'nearest' });
+    setTimeout(() => { if (ws.reportFlash === `${category.id}|${quoteId}`) ws.reportFlash = null; placed?.classList.remove('flash'); }, 1600);
+  });
+}
+
+function wireSide(side, ws, known, openAnswer) {
+  const { project } = ws;
+  const category = focusOf(ws);
+  if (!category) return;
+  for (const button of $$('[data-side-view]', side)) {
+    button.onclick = () => { ws.reportSideView = button.dataset.sideView; ws.focusNext(button.dataset.focus); ws.render(); };
+  }
+  $('[data-side-all]', side)?.addEventListener('click', () => { ws.reportSideAll = ws.reportSideAll === category.id ? null : category.id; ws.focusNext('sideAll'); ws.render(); });
+  for (const button of $$('[data-use-quote]', side)) {
+    button.onclick = () => {
+      const [answerId, from, to] = button.dataset.useQuote.split('|');
+      const answer = known.byId.get(answerId);
+      const place = { answerId, personId: answer.personId, from: Number(from), to: Number(to) };
+      const words = wordsIn(piecesText(quotePieces(piecesOfAnswer(project.deid, answerId, answer.personId, answer.text), place)));
+      const who = ws.quoteWho?.(answerId) ?? `answer ${answerId}`;
+      const quote = project.chooseQuote(place, { who, words });
+      ws.reportPlaced = new Set([...(ws.reportPlaced ?? []), button.dataset.useQuote]);
+      const { k, caret } = caretIn(ws, category);
+      afterPlacing(ws, category, quote.id, project.placeQuoteIn(category, quote.id, who, k, caret));
+    };
+  }
+  for (const button of $$('[data-use-memo]', side)) {
+    button.onclick = () => {
+      const memo = project.memos.memos.find((m) => m.id === button.dataset.useMemo);
+      const { k } = caretIn(ws, category);
+      const at = addParagraph(category, memo.text, k);
+      project.noteAnalysis(category);
+      ws.reportCaret = { cat: category.id, k: at, caret: analysisOf(category)[at].text.length };
+      ws.focusNext(`para-${category.id}-${at}`);
+      ws.say(`The memo is in the text of “${category.name}”, as a paragraph you can edit. The memo itself stays as written.`);
+      ws.changed();
+    };
+  }
+  for (const button of $$('[data-open-answer]', side)) {
+    button.onclick = () => openAnswer(button.dataset.openAnswer);
+  }
+}
+
+// The step list under Writing up (design guidelines IV): each theme with
+// how much of its analysis is written; the first with none is the main move.
+export function writingThings(ws) {
+  if (!writesHere(ws)) return [];
+  return ws.project.categories.ordered().map((c) => {
+    const words = condensing(ws) ? String(c.condensate ?? '').split(/\s+/).filter(Boolean).length : wordCount(c);
+    return { id: c.id, nameHtml: hlName(c), count: words ? plural(words, 'word') : 'Not written', share: null, colour: c.colour, left: words ? 0 : 1, current: ws.reportFocus === c.id };
+  });
+}
+
+export function pickWritingThing(ws, id, container) {
+  ws.reportFocus = id;
+  ws.reportPlaced = new Set();
+  const blocks = analysisOf(ws.project.categories.byId(id));
+  ws.focusNext(`para-${id}-${blocks.length - 1}`);
+  ws.render();
+  container?.querySelector(`[data-writing="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'start' });
+}

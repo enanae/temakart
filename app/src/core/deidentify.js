@@ -7,6 +7,7 @@
 // browser's copy keep the real words. The rules can miss things, such as
 // "the only Sámi student in my class", which is why the person can add
 // their own words.
+import { analysisTexts } from './analysis.js';
 
 // Common Norwegian first names (Statistics Norway's most used names, plus
 // some older ones). Only matched with a capital letter, since some are also
@@ -184,6 +185,7 @@ export function projectTexts(project, units) {
       return [...own(code, 'code name'), ...own(card.definition, 'code definition'), ...own(card.rule, 'coding rule')];
     }),
     ...project.categories.categories.flatMap((c) => [...own(c.name, 'category name'), ...own(c.difference, 'what makes a category different'),
+      ...analysisTexts(c).flatMap((t) => own(t, 'analysis of a category')), ...own(c.condensate, 'condensate of a category'),
       ...project.categories.propertiesOf(c).flatMap((p) => [...own(p.name, 'property of a category'), ...own(p.from, 'range of a property'), ...own(p.to, 'range of a property')])]),
     ...Object.values(project.categories.pairs).flatMap((text) => own(text, 'what separates two categories')),
     ...(project.quotes?.quotes ?? []).flatMap((q) => own(q.note, 'note on a quote')),

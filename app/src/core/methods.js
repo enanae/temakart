@@ -59,6 +59,9 @@ export const TOOLS = Object.freeze([
   { id: 'intercoder', note: 'Two coders code the same answers alone, then compare their codes (intercoder agreement).', name: 'Intercoder reliability', built: true },
   { id: 'newCodesCurve', note: 'New codes per 20 answers coded: evidence for a saturation argument, never a verdict.', name: 'Saturation curve (new codes)', built: true },
   { id: 'groupsHidden', name: 'Blind coding (groups hidden)', built: true },
+  // Design round 53: Malterud's systematic text condensation, step 3: a
+  // condensate per code group, on the report page beside its coded answers.
+  { id: 'condensation', note: 'Write a condensate for each code group: its meaning units retold as one text, in the participants’ words (Malterud 2012).', name: 'Condensation', built: true, phase: true, unused: true },
   { id: 'report', note: 'Your codes and categories with counts and quotes.', name: 'Report', built: true },
   { id: 'auditTrail', name: 'Audit trail', built: true },
 ]);
@@ -99,7 +102,7 @@ const PROFILES = {
   sum: { on: ['concordance', 'codeUses', 'keywords', 'wordCounts', 'compare', 'report', 'auditTrail'], off: {} },
   hyb: { on: ['preconceptions', 'readCode', 'codeCards', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   fw: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'frameworkMatrix', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
-  own: { on: TOOLS.filter((t) => t.built).map((t) => t.id), off: {} },
+  own: { on: TOOLS.filter((t) => t.built && !(t.unused && t.phase)).map((t) => t.id), off: {} }, // a method's own unused phase (condensation) needs its method's route
   abd: { on: ['preconceptions', 'readCode', 'memos', 'categories', 'negativeCases', 'outliers', 'compare', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growAbd } },
 };
 
@@ -499,4 +502,16 @@ export function inMethodWords(text, method) {
 export function propertiesLabel(method) {
   if (method?.id !== 'gt' || method.kind === 'computational' || method.kind === 'tjora') return null;
   return method.kind === 'straussian' ? 'Properties and dimensions' : 'Properties';
+}
+
+// Design round 53: what the text written for each theme or category is
+// called, and whether the method also writes a condensate per code group
+// (Malterud's systematic text condensation sets condensate and analysis
+// on its kind). null where the method writes none: quantitative content
+// analysis ends in tables, summative content analysis in its search terms.
+export function writingWords(method) {
+  if (!method || method.id === 'quant' || method.id === 'sum') return null;
+  const full = methodById(method.id);
+  const kind = full ? kindOf(full, method.kind) : null;
+  return { analysis: kind?.analysis ?? 'Analysis', condensate: kind?.condensate ?? null };
 }

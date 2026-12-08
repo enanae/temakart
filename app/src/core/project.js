@@ -2,6 +2,7 @@
 // computer helps, what they expected to find, their codes, and the history
 // of decisions. Saved with the themes, in this browser only.
 import { otherValues } from './variables.js';
+import { keepQuotes, wordCount, placeQuote, unplaceQuote } from './analysis.js';
 import { SAMPLE, sampleOf, sampleWhere } from './theoreticalSampling.js';
 import { sampleSourceOf, drawSample } from './firstSample.js';
 import { ProjectHistory } from './history.js';
@@ -758,8 +759,38 @@ export class Project {
 
   removeQuote(id, who) {
     const quote = this.quotes.remove(id);
-    if (quote) this.history.add(`Took the quote from ${who} out of the report`, { about: QUOTE });
+    if (quote) {
+      for (const category of this.categories.categories) keepQuotes(category, (q) => q !== id);
+      this.history.add(`Took the quote from ${who} out of the report`, { about: QUOTE });
+    }
     return quote;
+  }
+
+  // Design round 53: the analysis of a category, written in the report
+  // step. The trail says how long it is, never its words, as it may be
+  // long and is exported with the trail.
+  noteAnalysis(category) {
+    const words = wordCount(category);
+    this.history.add(words ? `Wrote the analysis of “${category.name}” (${words} ${words === 1 ? 'word' : 'words'})` : `Cleared the analysis of “${category.name}”`, { about: QUOTE });
+  }
+
+  placeQuoteIn(category, quoteId, who, k = null, caret = null) {
+    const after = placeQuote(category, quoteId, k, caret);
+    this.history.add(`Placed the quote from ${who} in the analysis of “${category.name}”`, { about: QUOTE });
+    return after;
+  }
+
+  unplaceQuoteFrom(category, quoteId, who) {
+    if (unplaceQuote(category, quoteId)) this.history.add(`Took the quote from ${who} out of the analysis of “${category.name}”`, { about: QUOTE });
+  }
+
+  writeCondensate(category, text) {
+    category.condensate = text;
+  }
+
+  noteCondensate(category) {
+    const words = String(category.condensate ?? '').split(/\s+/).filter(Boolean).length;
+    this.history.add(words ? `Wrote the condensate of “${category.name}” (${words} ${words === 1 ? 'word' : 'words'})` : `Cleared the condensate of “${category.name}”`, { about: QUOTE });
   }
 
   // Design round 42: the first sample, drawn once the file is known, for a
