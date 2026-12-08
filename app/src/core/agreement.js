@@ -38,21 +38,55 @@ export function krippendorffAlpha(units) {
 
 const has = (coding, id, code) => (coding[id] ?? []).some((c) => sameName(c, code));
 
+// Design round 43: Cohen's kappa for two coders and one yes-or-no code
+// (Cohen 1960): (observed - expected agreement) / (1 - expected), with
+// each coder's own share of yes for the expected. pairs: [[a, b]] of
+// booleans. Returns { kappa, observed, expected }; kappa is null when
+// expected agreement is 1 (both coders said the same thing every time).
+export function cohenKappa(pairs) {
+  const n = pairs.length;
+  if (!n) return { kappa: null, observed: null, expected: null };
+  const observed = pairs.filter(([a, b]) => a === b).length / n;
+  const yesA = pairs.filter(([a]) => a).length / n;
+  const yesB = pairs.filter(([, b]) => b).length / n;
+  const expected = yesA * yesB + (1 - yesA) * (1 - yesB);
+  return { kappa: expected === 1 ? null : (observed - expected) / (1 - expected), observed, expected };
+}
+
+// Kappa over several codes at once: the mean observed and the mean
+// expected agreement of the codes, then the kappa formula (pooled kappa,
+// De Vries et al. 2008). It weighs each code the same, unlike a mean of
+// the codes' kappas, and exists when one code's kappa does not.
+export function pooledKappa(perCode) {
+  const usable = perCode.filter((k) => k.observed !== null);
+  if (!usable.length) return null;
+  const mean = (key) => usable.reduce((sum, k) => sum + k[key], 0) / usable.length;
+  const observed = mean('observed');
+  const expected = mean('expected');
+  return expected === 1 ? null : (observed - expected) / (1 - expected);
+}
+
 // Agreement between two coders, code by code and overall. mine, theirs:
 // { answerId: [code, ...] } for the answers each coder looked at. Only
-// answers both looked at count. Each code is a yes or no for each answer;
-// overall counts every answer and code pair as one unit.
-// Returns { answers, codes: [{ code, alpha, both, onlyMine, onlyTheirs }], overall }.
-export function codeAgreement(mine, theirs, codes) {
-  const answers = Object.keys(mine).filter((id) => id in theirs);
+// answers both looked at count, and only those in `within` (a Set of
+// answer ids, the reliability sample) when given. Each code is a yes or no
+// for each answer; overall alpha counts every answer and code pair as one
+// unit, overall kappa is pooled (design round 43).
+// Returns { answers, codes: [{ code, alpha, kappa, agreement, both, onlyMine, onlyTheirs }], overall, kappa, agreement }.
+export function codeAgreement(mine, theirs, codes, within = null) {
+  const answers = Object.keys(mine).filter((id) => id in theirs && (!within || within.has(id)));
   const all = [];
+  const kappas = [];
   const perCode = codes.map((code) => {
     const units = answers.map((id) => [has(mine, id, code), has(theirs, id, code)]);
     all.push(...units);
     const count = (a, b) => units.filter(([x, y]) => x === a && y === b).length;
-    return { code, alpha: krippendorffAlpha(units).alpha, both: count(true, true), onlyMine: count(true, false), onlyTheirs: count(false, true) };
+    const k = cohenKappa(units);
+    kappas.push(k);
+    return { code, alpha: krippendorffAlpha(units).alpha, kappa: k.kappa, agreement: k.observed, both: count(true, true), onlyMine: count(true, false), onlyTheirs: count(false, true) };
   });
-  return { answers: answers.length, codes: perCode, overall: krippendorffAlpha(all).alpha };
+  const same = all.filter(([a, b]) => a === b).length;
+  return { answers: answers.length, codes: perCode, overall: krippendorffAlpha(all).alpha, kappa: pooledKappa(kappas), agreement: all.length ? same / all.length : null };
 }
 
 // The codes either coder used, in the first spelling met, mine first.

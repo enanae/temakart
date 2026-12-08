@@ -28,6 +28,7 @@ import { MODES } from '../../core/familiarisation.js';
 import { medianInterviewWords } from '../../core/overview.js';
 import { UNNAMED, patternsOfRun } from '../../core/patterns.js';
 import { SAMPLE } from '../../core/theoreticalSampling.js';
+import { RELIABILITY, sampleProgress } from '../../core/coders.js';
 
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
@@ -188,7 +189,8 @@ function questionScope(ws) {
   const { patterns, groups: run } = ws.project.computerTools;
   const sample = ws.project.codingSample;
   const first = ws.project.activeSample; // design round 42
-  if (questions.length < 2 && !patterns.length && !sample && !first) return '';
+  const check = sampleProgress(ws.project);
+  if (questions.length < 2 && !patterns.length && !sample && !check && !first) return '';
   const chosen = ws.project.codingQuestion;
   const pattern = ws.project.codingPattern;
   const option = (value, label, selected) => `<option value="${esc(value)}"${selected ? ' selected' : ''}>${esc(label)}</option>`;
@@ -202,7 +204,9 @@ function questionScope(ws) {
   // answers, and the remaining answers are one choice away.
   const all = first ? `the first sample · ${plural(first.students.length, 'student')}` : 'all answers';
   const remaining = first ? option('remaining', 'the remaining answers', false) : '';
-  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${questionOptions}${patternOptions}${sampleOption}</select></label>`;
+  // Design round 43: the reliability sample, with how far it is coded.
+  const checkOption = check ? option(`p:${RELIABILITY}`, `the reliability sample · ${check.done} of ${check.size} read`, pattern === RELIABILITY) : '';
+  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${questionOptions}${patternOptions}${sampleOption}</select></label>`;
 }
 
 // The student's answers, in file order, as indexes; one entry when the
@@ -588,7 +592,7 @@ function wire(body, ws) {
       ws.focusNext('questionScope');
       if (scope.value === 'remaining') { ws.codeRemaining(); return; } // design round 42
       if (scope.value.startsWith('p:')) {
-        ws.readPattern(scope.value.slice(2), scope.value === `p:${SAMPLE}` ? `the theoretical sample ${scope.selectedOptions[0].textContent.split(' · ')[0]}` : scope.value === `p:${UNNAMED}` ? 'the unnamed clusters' : `the pattern ${scope.selectedOptions[0].textContent.split(' · ')[0]}`);
+        ws.readPattern(scope.value.slice(2), scope.value === `p:${RELIABILITY}` ? 'the reliability sample' : scope.value === `p:${SAMPLE}` ? `the theoretical sample ${scope.selectedOptions[0].textContent.split(' · ')[0]}` : scope.value === `p:${UNNAMED}` ? 'the unnamed clusters' : `the pattern ${scope.selectedOptions[0].textContent.split(' · ')[0]}`);
         return;
       }
       const value = scope.value.slice(2);

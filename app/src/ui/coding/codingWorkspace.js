@@ -31,6 +31,7 @@ import { wireSelectionBar } from '../selectionBar.js';
 import { LoopBar } from '../loopBar.js';
 import { WAYS } from '../../core/readingWays.js';
 import { SAMPLE, sampleIds, sampleWhere } from '../../core/theoreticalSampling.js';
+import { RELIABILITY } from '../../core/coders.js';
 import { UNNAMED, categoryForPattern, patternById, patternsOfRun, scopeAnswerIds } from '../../core/patterns.js';
 import { renderSaturationTab } from './saturationTab.js';
 import { placeProjectBox, showMemoCount, projectButtonsHtml, projectPanelsHtml, renderMemosPage, wireProjectBar } from '../projectBar.js';
@@ -50,7 +51,7 @@ import { renderWordsTab } from './wordsTab.js';
 import { renderHomeTab } from './homeTab.js';
 import { renderMatrixTab } from './matrixTab.js';
 import { renderCodersTab } from './codersTab.js';
-import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, switchAlpha, setOverlap } from '../../core/coders.js';
+import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, switchAlpha, setOverlap, setSample, recodeSample, undoRecode, compareWithFirstCoding, defaultSampleSize, sampleProgress } from '../../core/coders.js';
 import { closeButNotCoded, codedButUnlike, closestOtherCode, pickAnswers, groupSameText } from '../../core/challenge.js';
 import { SharedWords } from '../../core/sharedWords.js';
 import { aboutOf, wireMemoBlocks } from '../memoBlock.js';
@@ -59,7 +60,7 @@ import { readCodebook, findExampleAnswer, codebookFileSheets, codeMemos } from '
 import { readQdc } from '../../core/refiQda.js';
 import { writeSheets } from '../../file/workbook.js';
 import { answerFingerprints } from '../../core/fingerprint.js';
-import { methodById, kindOf, groupWords } from '../../core/methods.js';
+import { methodById, kindOf, groupWords, propertiesLabel } from '../../core/methods.js';
 import { saveFile, datedName } from '../saveFile.js';
 import { fitBench, watchBench, keepInView, watchLists } from '../bench.js';
 import { deidSheet, readDeidSheet, applySharedDeid } from '../../core/sharedDeid.js';
@@ -425,6 +426,13 @@ export class CodingWorkspace {
   patternScope() {
     const scope = this.project.codingPattern;
     if (scope === null) return null;
+    if (scope === RELIABILITY) {
+      // Design round 43: the reliability sample, in the random order.
+      const sample = this.project.coders.sample;
+      if (!sample) return null;
+      const known = sample.ids.filter((id) => this.indexById.has(id));
+      return { pattern: null, sample, reliability: true, ids: known, set: new Set(known) };
+    }
     if (scope === SAMPLE) {
       // Design round 39: a theoretical sample, read closest first.
       const sample = this.project.codingSample;
@@ -536,7 +544,7 @@ export class CodingWorkspace {
     }
     this.lastMove = 'different';
     const i = this.variety.mostDifferent(this.project.codingQuestion === null && this.project.codingPattern === null ? null : (j) => this.inScope(j));
-    if (i === null) this.say(this.project.codingPattern === SAMPLE ? 'Every answer in this sample has been read.' : this.project.codingPattern !== null ? 'Every answer in this pattern has been read.' : this.project.codingQuestion === null ? 'Every answer has been read.' : 'Every answer to this question has been read.');
+    if (i === null) this.say(this.project.codingPattern === SAMPLE || this.project.codingPattern === RELIABILITY ? 'Every answer in this sample has been read.' : this.project.codingPattern !== null ? 'Every answer in this pattern has been read.' : this.project.codingQuestion === null ? 'Every answer has been read.' : 'Every answer to this question has been read.');
     else this.go(i, { way: WAYS.VARIATION });
   }
 
@@ -796,6 +804,9 @@ export class CodingWorkspace {
         const method = methodById(id);
         const mine = this.project.method;
         if (method && (!mine || mine.id !== id || mine.kind !== kind)) this.bookReport.otherMethod = method.kinds.length > 1 ? `${method.name}, ${kindOf(method, kind).name}` : method.name;
+        // Design round 43: the partner's reliability sample comes with the
+        // codebook, so both code the same answers.
+        if (book.about.sampleSize && !this.project.coders.sample && !this.bookReport.otherFile) this.bookReport.sample = setSample(this.project, this.answers.map((a) => a.id), book.about.sampleSize).ids.length;
       }
       this.bookCode = null;
     } catch (error) {
@@ -955,6 +966,60 @@ export class CodingWorkspace {
     this.changed();
     this.say(left ? `Settled. ${left} left to settle${next >= 0 ? `; now answer ${next + 1}` : ''}.` : 'Settled. Every answer you coded differently is settled.');
     return null;
+  }
+
+  // ---- design round 43: the reliability sample ----
+
+  setSampleSize(size) {
+    try {
+      setSample(this.project, this.answers.map((a) => a.id), size);
+    } catch (error) {
+      this.say(error.message);
+      return error.message;
+    }
+    this.focusNext('sampleSize');
+    this.changed();
+    return null;
+  }
+
+  // Opens the coding step on the sample's next unread answer.
+  codeTheSample() {
+    if (!this.project.coders.sample) this.setSampleSize(defaultSampleSize(this.answers.length));
+    this.project.readPattern(RELIABILITY, 'the reliability sample');
+    this.save();
+    this.openStepWithTab('code');
+    // Stay on the answer showing when it is in the sample and not coded
+    // yet; it may already count as read, since it was opened.
+    const here = this.current !== null && this.inScope(this.current) && !this.project.codes.codesOf(this.answers[this.current].id).length;
+    const i = here ? this.current : this.nextInMixedOrder(null);
+    if (i !== null) this.go(i, { way: WAYS.MIXED });
+    window.scrollTo(0, 0);
+    const p = sampleProgress(this.project);
+    this.say(`Reliability sample: ${p.done} of ${p.size} read.`);
+  }
+
+  recodeTheSample() {
+    recodeSample(this.project);
+    this.coderAt = 0;
+    this.codeTheSample();
+  }
+
+  putFirstCodingBack() {
+    undoRecode(this.project);
+    this.focusNext('recodeSample');
+    this.changed();
+    this.say('Your first coding of the sample is back.');
+  }
+
+  compareWithFirst() {
+    const { both, differ } = compareWithFirstCoding(this.project, this.answerLength);
+    this.coderAt = 0;
+    this.coderReason = '';
+    this.coderNew = false;
+    this.codersReport = null;
+    this.say(`Compared: ${plural(both, 'answer')} coded both times, ${differ} coded differently.`);
+    this.focusNext(differ ? 'settleMine' : 'alphaSwitch');
+    this.changed();
   }
 
   toggleAlpha() {
@@ -1222,8 +1287,47 @@ export class CodingWorkspace {
 
   noteDifference(category) {
     const text = category.difference?.trim();
-    this.project.history.add(text ? `Wrote what makes “${category.name}” different: “${text}”` : `Cleared what makes “${category.name}” different`);
+    if (propertiesLabel(this.project.method)) this.project.history.add(text ? `Wrote the definition of “${category.name}”: “${text}”` : `Cleared the definition of “${category.name}”`);
+    else this.project.history.add(text ? `Wrote what makes “${category.name}” different: “${text}”` : `Cleared what makes “${category.name}” different`);
     this.save();
+  }
+
+  // ---- design round 44: a category's properties and dimensions ----
+  // A new property is work on the step; typing a range is kept as typed.
+  addProperty(category, name) {
+    const property = this.project.categories.addProperty(category, name, Date.now());
+    this.project.history.add(`Added the property “${property.name}” to “${category.name}”`);
+    this.catOpen ??= new Set();
+    this.catOpen.add(category.id);
+    this.focusNext(`prop-${property.id}-from`);
+    this.changed();
+    this.say(`Property “${property.name}” added. Write its range next.`);
+  }
+
+  writeProperty(category, property, field, text) {
+    this.project.categories.setProperty(category, property, field, text);
+    this.save();
+  }
+
+  // Throws with a message for the person when a name is emptied or taken.
+  noteProperty(category, property, field, text) {
+    const before = property.name;
+    this.project.categories.setProperty(category, property, field, text);
+    if (field === 'name') {
+      if (before !== property.name) this.project.history.add(`Renamed the property “${before}” of “${category.name}” to “${property.name}”`);
+    } else {
+      const { from, to } = property;
+      this.project.history.add(from.trim() || to.trim() ? `Wrote the range of “${property.name}” in “${category.name}”: from “${from.trim()}” to “${to.trim()}”` : `Cleared the range of “${property.name}” in “${category.name}”`);
+    }
+    this.save();
+  }
+
+  removeProperty(category, property) {
+    this.project.categories.removeProperty(category, property);
+    this.project.history.add(`Removed the property “${property.name}” from “${category.name}”`);
+    this.focusNext(`prop-new-${category.id}`);
+    this.changed();
+    this.say(`Property “${property.name}” removed.`);
   }
 
   // Saves without re-drawing the tab, so focus stays where Tab sent it;

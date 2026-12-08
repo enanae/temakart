@@ -95,7 +95,7 @@ function codeTree(project, { own, guid, noteRefs = () => [], exampleName = () =>
   const codeXml = (code, colour) => element('Code', { guid: guidOf(codeKey(code)), name: own(code, 'code name'), isCodable: 'true', color: colour },
     [textElement('Description', codeDescription(project, code, own, exampleName)), ...(withNotes ? noteRefs('code', code) : [])]);
   const categoryXml = (category) => element('Code', { guid: guidOf(`category:${category.id}`), name: own(category.name, 'category name'), isCodable: 'false', color: colourOf(category) }, [
-    textElement('Description', own(category.difference, 'what sets a category apart')),
+    textElement('Description', [own(category.difference, 'what sets a category apart'), own(book.propertiesLine(category) && `Properties: ${book.propertiesLine(category)}`, 'category properties')].filter(Boolean).join('\n')),
     ...(withNotes ? noteRefs('category', category.id) : []),
     ...book.childrenOf(category).map(categoryXml),
     ...codes.filter((code) => book.categoryOf(code) === category).map((code) => codeXml(code, colourOf(category))),

@@ -9,12 +9,10 @@
 (not grouped)	baseline 2026-12-06
 (part of the answer, marked)	baseline 2026-12-06
 (top level)	baseline 2026-12-06
-1 Keep mine	baseline 2026-12-06
 1. Choose focused codes	baseline 2026-12-06
 1. Choose the core category	baseline 2026-12-06
 1. Compare two categories or codes	baseline 2026-12-06
 1. The answer you were on	baseline 2026-12-06
-2 Take theirs	baseline 2026-12-06
 2. Closeness	baseline 2026-12-06
 2. Closeness to its similar answers	baseline 2026-12-06
 2. Code the remaining answers	baseline 2026-12-06
@@ -167,7 +165,6 @@ Clusters and topic models	baseline 2026-12-06
 Code	baseline 2026-12-06
 Code all answers	baseline 2026-12-06
 Code all questions	baseline 2026-12-06
-Code alone, then save your coding file	baseline 2026-12-06
 Code for the whole answer	baseline 2026-12-06
 Code for the …	baseline 2026-12-06
 Code for these words	baseline 2026-12-06
@@ -179,7 +176,7 @@ Code the rest	baseline 2026-12-06
 Code the selection (C)	software: NVivo "Code Selection"
 Code the uses	baseline 2026-12-06
 Code to chart	baseline 2026-12-06
-Code to check …	baseline 2026-12-06
+Code to check	baseline 2026-12-06
 Code … only	baseline 2026-12-06
 Test the codebook, then code	plain: design round 36 (Fereday and Muir-Cochrane's stage 2, testing the codes, before applying them)
 Codebook	baseline 2026-12-06
@@ -770,7 +767,6 @@ Switched off: show words to check while reading	baseline 2026-12-06
 Switched on: show words to check while reading	baseline 2026-12-06
 Switched when the computer helps to: …	baseline 2026-12-06
 Switched …	baseline 2026-12-06
-Switched … Krippendorff’s alpha for the two coders	baseline 2026-12-06
 Tab	baseline 2026-12-06
 Take out	baseline 2026-12-06
 Take out of the report	baseline 2026-12-06
@@ -965,7 +961,6 @@ part …	baseline 2026-12-06
 … uses · students	baseline 2026-12-06
 … · … · closest other answer is only …	baseline 2026-12-06
 … · …, … uses	baseline 2026-12-06
-…, as first coded	baseline 2026-12-06
 …. Open an unread answer	baseline 2026-12-06
 …: names and definitions	baseline 2026-12-06
 …: when each last changed	baseline 2026-12-06
@@ -1087,3 +1082,61 @@ First sample: … of … students	field: random sample; Schreier 2012 trial codi
 Code the remaining answers	guide
 (… of …, drawn at random)	field: random sample (design round 42)
 First sample of the students before the remaining answers…	field: trial coding on part of the material, Schreier 2012; Mayring 2014 (design round 42)
+Properties and dimensions	field: Strauss and Corbin 1990; Corbin and Strauss 2015 (properties and dimensions of a category; design round 44)
+Properties	field: Charmaz 2014 ch. 7; Glaser 1978 (properties of a category; design round 44)
+Properties: …	field: Strauss and Corbin 1990 (category properties, in the exported description)
+Property “…”	field: Strauss and Corbin 1990 (property of a category)
+Property	field: Strauss and Corbin 1990 (property of a category)
+Range of “…” from	field: Corbin and Strauss 2015 (dimensional range of a property)
+Range of “…” to	field: Corbin and Strauss 2015 (dimensional range of a property)
+Remove the property “…”	plain: Remove, as for codes and categories
+from	field: Corbin and Strauss 2015 (a dimension ranges from one end to the other)
+to	field: Corbin and Strauss 2015 (a dimension ranges from one end to the other)
+New property of “…”	plain: as "New category" (design round 44)
+New property	plain: as "New category" (design round 44)
+What this … is, in your words	field: Charmaz 2014 (define the category)
+Wrote the definition of “…”: “…”	field: Charmaz 2014 (define the category); audit trail line
+Cleared the definition of “…”	field: Charmaz 2014; audit trail line
+Added the property “…” to “…”	field: Strauss and Corbin 1990; audit trail line
+Renamed the property “…” of “…” to “…”	field: Strauss and Corbin 1990; audit trail line
+Cleared the range of “…” in “…”	field: Corbin and Strauss 2015 (dimensional range); audit trail line
+Removed the property “…” from “…”	field: Strauss and Corbin 1990; audit trail line
+Initial codes	field: Charmaz 2014 (initial coding)
+Memos on this code	plain: as "Memos on this answer"
+Last new property, at answer	field: Charmaz 2014 (saturated when new data no longer brings out new properties); same form as "Last new code, at answer"
+Pattern “…” (…)	field: Nelson 2020 (pattern); design round 42
+Pattern or code to check	field: Nelson 2020 (pattern confirmation); design round 42
+Fits “…”	plain: the person's judgement that an answer fits a name, as Reviewing themes' fits (design round 42)
+Doesn’t fit	plain: opposite of Fits (design round 42)
+In the cluster or not: shown after you decide	plain: blind check, as Suggestion hidden until you decide (design round 42)
+Pattern “…” (…)	field: Nelson 2020 (pattern); design round 43
+Pattern or code to check	field: Nelson 2020 (pattern confirmation); design round 43
+Fits “…”	plain: the person's judgement that an answer fits a name, as Reviewing themes' fits (design round 43)
+Doesn’t fit	plain: opposite of Fits (design round 43)
+In the cluster or not: shown after you decide	plain: blind check, as Suggestion hidden until you decide (design round 43)
+Reliability sample	field: Neuendorf 2017; Krippendorff 2019
+Intracoder agreement	field: Mayring 2014
+Intercoder agreement	field: Mayring 2014; O’Connor and Joffe 2020
+Your first coding (…)	plain: the coder's own earlier coding, intracoder check (Mayring 2014)
+Code the sample again	plain: recoding for intracoder agreement (Mayring 2014)
+Code the sample	plain: reliability sample (Neuendorf 2017)
+Sample	field: Neuendorf 2017
+Code the sample alone, then export your coding file	plain: independent coding (Krippendorff 2019); Export per guide
+Agreement scores	software: MAXQDA Intercoder agreement, NVivo Coding comparison
+Only the second time	plain: intracoder check
+Cohen’s kappa	field: Cohen 1960; software: NVivo, MAXQDA
+Keep the second coding	plain: intracoder check, mirrors Keep mine
+Keep mine	plain: settling a disagreement (epic F)
+Take the first coding	plain: intracoder check, mirrors Take theirs
+Take theirs	plain: settling a disagreement (epic F)
+Your second coding	plain: intracoder check (Mayring 2014)
+Compare with my first coding	plain: intracoder check (Mayring 2014)
+Put my first coding back	plain: undo of the recoding
+Recode the sample yourself	field: Mayring 2014 (intracoder agreement)
+Pattern “…” (…)	field: Nelson 2020 (pattern); design round 42
+Pattern or code to check	field: Nelson 2020 (pattern confirmation); design round 42
+Fits “…”	plain: the person's judgement that an answer fits a name, as Reviewing themes' fits (design round 42)
+Doesn’t fit	plain: opposite of Fits (design round 42)
+In the cluster or not: shown after you decide	plain: blind check, as Suggestion hidden until you decide (design round 42)
+Codes together	software: ATLAS.ti Code Co-occurrence Table; MAXQDA Code Relations Browser
+More pairs	plain: shows the rest of the list

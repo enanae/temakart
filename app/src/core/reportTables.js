@@ -6,6 +6,7 @@
 import { sameName } from './names.js';
 import { groupStudents } from './groups.js';
 import { groupKeyOf } from './exportCheck.js';
+import { cooccurrenceRows } from './cooccurrence.js';
 
 const isoDay = (at) => new Date(at).toISOString().slice(0, 10);
 const time = (at) => new Date(at).toISOString().slice(11, 16);
@@ -74,8 +75,11 @@ export function countSheets(project, { answers, numbers, groupNames }) {
       project.codes.codesOf(a.id).map((c) => own(c, 'code name')).join('; '),
       categoriesOf(project, a.id).map((c) => own(c.name, 'category name')).join('; ')]),
   ] });
+  // Design round 44: which codes occur together.
+  if (codes.length > 1) sheets.push({ name: 'Codes together', rows: cooccurrenceRows(codes, (code) => project.codes.answersWith(code)).map((row, i) => (i === 0 ? row.map((c, j) => (j ? own(c, 'code name') : c)) : [own(row[0], 'code name'), ...row.slice(1)])) });
   sheets.push({ name: 'About', rows: [
     ['About', ''],
+    ['Codes together', 'Each cell counts the answers that have both codes, on the whole answer or on any part of it (code co-occurrence). The diagonal counts the answers with the code. It shows where codes meet, not why.'],
     ['By group', 'Each cell counts students with at least one answer that has the category or code, out of the students read in the group, as in the app. Each column name shows the group size and how many students in it were read.'],
     ['By student', 'Each cell counts that student\'s answers with the category or code.'],
     ['De-identification', 'Names and details that could identify a student are shown as placeholders such as [person 1].'],
@@ -100,8 +104,12 @@ export function codebookSheets(project, { answersById, shownAnswer }) {
     ...codes.filter((code) => !project.categories.categoryOf(code))];
   const sheets = [{ name: 'Codebook', rows: [['Category', 'Code', 'Definition', 'Coding rule', 'Example answer', 'Example answer id'], ...ordered.map(rowOf)] }];
   const book = project.categories;
-  const categories = book.ordered().map((c) => [own(c.name, 'category name'), book.parentOf(c) ? own(book.parentOf(c).name, 'category name') : '', own(c.difference, 'what sets a category apart'), c.codes.length]);
-  if (categories.length) sheets.push({ name: 'Categories', rows: [['Category', 'Grouped under', 'What sets it apart', 'Codes'], ...categories] });
+  // Design round 44: grounded theory categories have a definition and
+  // properties with their ranges.
+  const withProperties = book.categories.some((c) => book.propertiesOf(c).length);
+  const categories = book.ordered().map((c) => [own(c.name, 'category name'), book.parentOf(c) ? own(book.parentOf(c).name, 'category name') : '', own(c.difference, 'what sets a category apart'),
+    ...(withProperties ? [own(book.propertiesLine(c), 'category properties')] : []), c.codes.length]);
+  if (categories.length) sheets.push({ name: 'Categories', rows: [['Category', 'Grouped under', withProperties ? 'Definition' : 'What sets it apart', ...(withProperties ? ['Properties and dimensions'] : []), 'Codes'], ...categories] });
   const versions = codes.flatMap((code) => project.codeCards.of(code).versions.map((v) => [own(code, 'code name'), isoDay(v.at), own(v.definition, 'code definition'), own(v.rule, 'coding rule')]));
   if (versions.length) sheets.push({ name: 'Codebook versions', rows: [['Code', 'Date', 'Definition', 'Coding rule'], ...versions] });
   return { sheets, texts };

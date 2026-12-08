@@ -8,6 +8,7 @@ import { methodById, kindOf, GROUPS } from './methods.js';
 import { HELP } from './project.js';
 import { corpusLine } from './corpusTools.js';
 import { WAYS } from './readingWays.js';
+import { scoresLine } from './coders.js';
 
 export const COREQ = Object.freeze({
   9: 'Interviewer characteristics (bias, assumptions)',
@@ -68,8 +69,8 @@ export function methodDraft(project, facts) {
 
   say(`The material was ${count(facts.answers, 'free-text answer')} from ${count(facts.students, 'student')}.`);
   // Design round 42: the first sample, with its size, how it was drawn and its source.
-  const sample = project.firstSample;
-  if (sample) say(`The codes were first developed on a random sample of ${count(sample.students.length, 'student')} of ${sample.of} (random seed ${sample.seed}), following ${sample.source}${sample.done ? '; the remaining answers were then coded with them' : '; the remaining answers are not coded yet'}.`, [25]);
+  const first = project.firstSample;
+  if (first) say(`The codes were first developed on a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}), following ${first.source}${first.done ? '; the remaining answers were then coded with them' : '; the remaining answers are not coded yet'}.`, [25]);
   const codes = project.codes.names().length;
   if (codes) {
     const coded = project.codes.byAnswer.size;
@@ -84,7 +85,9 @@ export function methodDraft(project, facts) {
     say(`In focused coding, I chose ${count(focused.chosen.length, 'initial code')} as focused codes, the most significant or frequent ones${grouped ? `, grouped ${count(grouped, 'other initial code')} under them` : ''}, and coded the remaining answers again with only those${focused.noneFits.size ? `; for ${count(focused.noneFits.size, 'answer')} none of them fit` : ''} (Charmaz 2014).`, [25]);
   }
   const categories = project.categories.categories.length;
-  if (categories) say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}, each with a written description of what sets it apart.`, [25]);
+  const withProperties = project.categories.categories.filter((c) => project.categories.propertiesOf(c).length).length;
+  if (categories && withProperties) say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}; ${withProperties === categories ? 'each' : `${withProperties} of them`} got a definition and properties, each property with the range along which it varies (Strauss and Corbin 1990; Charmaz 2014).`, [25]);
+  else if (categories) say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}, each with a written description of what sets it apart.`, [25]);
 
   const broughtIn = project.history.entries.some((e) => /^(Imported|Brought in) a codebook/.test(e.text));
   if (broughtIn) say(`Coding started from a codebook imported from a file, and codes found in the data were added to it.`, [26]);
@@ -99,7 +102,11 @@ export function methodDraft(project, facts) {
   computerHelpLines(project, facts).forEach((text) => say(text, [27]));
 
   const partner = project.coders.partner;
-  if (partner) say(`Two coders coded the answers independently; each disagreement was settled one at a time and written in the audit trail.`, [24]);
+  const sample = project.coders.sample;
+  const sampleWords = sample ? `a random sample of ${sample.ids.length} answers (the first in the app's fixed random order, made from each answer's id, so the same for every coder)` : 'the answers';
+  const scores = scoresLine(project);
+  if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings; each difference was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24]);
+  else if (partner) say(`Two coders coded ${sampleWords} independently; each disagreement was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24]);
   else if (codes) say('One coder did all the coding.', [24]);
   if (facts.groupNames.length && facts.toolOn('groupsHidden')) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} hidden while coding (blind coding) and shown only when comparing groups.`);
   else if (facts.groupNames.length) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} shown while coding (blind coding was off).`);
@@ -176,6 +183,16 @@ export function computerHelpLines(project, facts) {
     const named = patterns.map((p) => `“${p.name}” (${readIn(p).toLocaleString('en-GB')} of ${count(p.answerIds.length, 'answer')} read)`).join(', ');
     const anyRead = patterns.some((p) => readIn(p) > 0);
     lines.push(`I named ${patterns.length === 1 ? 'one cluster or topic' : `${count(patterns.length, 'cluster or topic', 'clusters or topics')}`} as ${patterns.length === 1 ? 'a pattern' : 'patterns'}: ${named}.${anyRead ? ' Each was read most typical answer first, as a pattern to read, not as a finding (Nelson 2020). The clusters chose what was read first; the categories come from the codes I applied.' : ''}`);
+    // Design round 42: names checked blind in Pattern confirmation.
+    const checked = patterns.filter((p) => Object.keys(p.checked ?? {}).length);
+    if (checked.length) {
+      const result = (p) => {
+        const inside = new Set(p.answerIds);
+        const part = (want) => { const d = Object.entries(p.checked).filter(([id]) => inside.has(id) === want); return `${d.filter(([, fits]) => fits).length} of ${d.length}`; };
+        return `“${p.name}” fit ${part(true)} answers in the cluster and ${part(false)} outside`;
+      };
+      lines.push(`In Pattern confirmation I checked ${checked.length === 1 ? 'the name' : 'each name'} on a random sample of answers to the same question, half from the cluster and half from outside it, without seeing which was which until I had decided (Nelson 2020): ${checked.map(result).join('; ')}.`);
+    }
   }
   if (facts.modelId && (fromSimilar || accepted || runs.length || project.help === HELP.WHILE)) {
     lines.push('The embedding model can miss irony, some negations and very short answers, and suggestions seen while coding can anchor the coder (Parasuraman and Manzey 2010).');

@@ -15,6 +15,7 @@ import { subjectsOf } from '../../core/memos.js';
 import { groupWords } from '../../core/methods.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { overlapHtml, relationsMapHtml } from './relateDrawings.js';
+import { strongestPairs } from '../../core/cooccurrence.js';
 
 const SHOWN = 3;
 
@@ -68,11 +69,14 @@ function readyHtml(ws) {
   return readyLineHtml(ws, `Theoretical coding relates ${g.many}. ${yours}${codes >= 2 ? '; until you have two, your codes can stand in' : ''}.`);
 }
 
-// Design round 24: the step opens on the work, with the two largest
-// categories (or codes, with fewer than two categories) chosen, counted
-// in students; the person changes either. By size, not by meaning.
+// Design round 24: the step opens on the work, with two categories (or
+// codes, with fewer than two categories) chosen; the person changes either.
+// Design round 44: the pair that occurs together on most answers, else
+// the two largest, counted in students.
 export function startingPair(ws, things) {
   const kind = things.filter((t) => t.kind === 'category').length >= 2 ? 'category' : 'code';
+  const [top] = pairsOf(ws, things, kind);
+  if (top) return { a: top.a, b: top.b };
   const students = (thing) => new Set([...answersOf(ws.project, thing)].map((id) => ws.studentOf(id))).size;
   const [a, b] = things.filter((t) => t.kind === kind)
     .map((t) => ({ thing: { kind: t.kind, ref: t.ref }, n: students(t) }))
@@ -80,6 +84,31 @@ export function startingPair(ws, things) {
     .map((x) => x.thing);
   return { a: a ?? null, b: b ?? null };
 }
+
+// Design round 44: the pairs of one kind that occur together, strongest
+// first: [{ a, b, both }] with a and b as { kind, ref }.
+function pairsOf(ws, things, kind) {
+  const list = things.filter((t) => t.kind === kind).map((t) => ({ key: { kind: t.kind, ref: t.ref }, answers: answersOf(ws.project, t) }));
+  return strongestPairs(list);
+}
+
+const PAIRS_SHOWN = 4;
+
+// Design round 44: the strongest pairs, as buttons that choose them.
+function pairsHtml(ws, things, a, b) {
+  const kinds = [...new Set([a?.kind, b?.kind].filter(Boolean))];
+  const kind = kinds.length === 1 ? kinds[0] : (things.filter((t) => t.kind === 'category').length >= 2 ? 'category' : 'code');
+  const pairs = pairsOf(ws, things, kind).filter((p) => !(sameThing(p.a, a) && sameThing(p.b, b)) && !(sameThing(p.a, b) && sameThing(p.b, a)));
+  if (!pairs.length) return '';
+  const label = (thing) => things.find((t) => valueOf(t) === valueOf(thing))?.label ?? thing.ref;
+  const shown = ws.relateAllPairs ? pairs : pairs.slice(0, PAIRS_SHOWN);
+  return `<div class="relatePairs"><p class="small" id="pairsTitle">Occur together most</p>
+    <div class="row" role="group" aria-labelledby="pairsTitle">${shown.map((p, k) => `<button class="btn small" data-pair-a="${esc(valueOf(p.a))}" data-pair-b="${esc(valueOf(p.b))}" data-focus="pair-${k}">${esc(label(p.a))} + ${esc(label(p.b))} · ${plural(p.both, 'answer')}</button>`).join('')}
+    ${!ws.relateAllPairs && pairs.length > PAIRS_SHOWN ? `<button class="btn small" id="morePairs" data-focus="morePairs">More pairs</button>` : ''}</div>
+    <p data-help="Occur together most">Code co-occurrence: pairs that have the most answers in common, on the whole answer or any part of it. It shows where codes meet, not why; how they relate is yours to write. The full table is the sheet “Codes together” in the counts spreadsheet.</p></div>`;
+}
+
+const sameThing = (x, y) => Boolean(x && y) && x.kind === y.kind && x.ref === y.ref;
 
 // Every category, then every code: [{ kind, ref, label }].
 function thingsOf(project) {
@@ -105,7 +134,7 @@ function compareHtml(ws, things) {
   const { a, b } = ws.relatePick;
   const picks = `<div class="relatePicks">${pickHtml('relateA', 'A', things, a)}
     <button class="btn small" id="relateSwap" data-focus="relateSwap"${a && b ? '' : ' disabled'}>Swap A and B</button>
-    ${pickHtml('relateB', 'B', things, b)}</div>`;
+    ${pickHtml('relateB', 'B', things, b)}</div>${pairsHtml(ws, things, a, b)}`;
   const head = `<h3 id="compareTitle">1. Compare two categories or codes</h3>
     <p data-help="">Choose two codes or categories. You see the answers that have only A, only B, or both, and how many students said each.</p>${picks}`;
   if (!a || !b) return head;
@@ -230,6 +259,16 @@ function wire(body, ws) {
     ws.render();
     ws.say('Swapped A and B.');
   });
+  // Design round 44: a pair that occurs together chooses A and B.
+  for (const button of $$('[data-pair-a]', body)) button.addEventListener('click', () => {
+    ws.relatePick = { a: thingOf(button.dataset.pairA), b: thingOf(button.dataset.pairB) };
+    ws.relateShowAll = new Set();
+    ws.relatePart = null;
+    ws.focusNext('relateA');
+    ws.render();
+    ws.say(`A is ${name(ws.relatePick.a)}, B is ${name(ws.relatePick.b)}.`);
+  });
+  $('#morePairs', body)?.addEventListener('click', () => { ws.relateAllPairs = true; ws.focusNext('pair-0'); ws.render(); });
   // The circles and the three buttons under them choose the same part.
   for (const part of $$('[data-part]', body)) part.addEventListener('click', () => {
     ws.relatePart = part.dataset.part;

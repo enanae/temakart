@@ -57,6 +57,7 @@ function reportHtml(ws) {
   if (r.deid?.applied) parts.push(`${plural(r.deid.applied, 'de-identification decision')} came with it and now show in your answers.`);
   if (r.deid?.kept) parts.push(`You had already decided about ${plural(r.deid.kept, 'word')} it covers, so your own decisions were kept.`);
   if (r.otherFile) parts.push('It was made with a different interview file, or another version of it. Check with your partner that you both have the same file before you code.');
+  if (r.sample) parts.push(`Its reliability sample came with it: the first ${r.sample} answers in the coding order, the same answers your partner codes.`);
   if (r.otherMethod) parts.push(`It was made for ${esc(r.otherMethod)}; your project uses another method.`);
   return `<div class="notice" role="status"><span>${parts.join(' ')}</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
 }
@@ -116,7 +117,7 @@ function groupedRows(ws, counts, shown, row) {
 }
 
 // code: mark the parts of the answer that have it (design round 6).
-function answerLine(ws, id, code = null) {
+export function answerLine(ws, id, code = null) {
   const i = ws.indexById.get(id);
   if (i === undefined) return null;
   const answer = ws.answer(i);
