@@ -48,6 +48,16 @@ export function renderAreaMap(box, options) {
     const map = new AreaMap(box, options);
     map.chosen = options.chosen ?? -1;
     map.draw();
+    // Guidelines round (8 Dec): in Pattern detection the picture is the
+    // work area, so pressing a cluster opens it (its list says the same).
+    if (options.onPick) {
+      map.canvas.classList.add('pickable');
+      map.canvas.onclick = (event) => {
+        const at = map.canvas.getBoundingClientRect();
+        const k = pickArea(map.shapes, map.dots, (i) => map.groupOf.get(i) ?? -1, event.clientX - at.left, event.clientY - at.top);
+        if (k >= 0) options.onPick(k);
+      };
+    }
     map.resize = new ResizeObserver(() => (map.canvas.isConnected ? map.draw() : map.resize.disconnect()));
     map.resize.observe(map.canvas);
     return map;

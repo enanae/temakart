@@ -1194,3 +1194,5 @@ No words in common	plain: opposite of Shared
 Pattern “…”	field: Nelson 2020 pattern, as in Pattern confirmation (guidelines round 8 Dec, step list things)
 Patterns and codes to check	plain: same as the Pattern or code to check picker (guidelines round 8 Dec, step list things)
 Show fewer	plain: opposite of Show all (guidelines round 8 Dec, step list things)
+How these …s were made	plain: the run sentence, stability bars and earlier runs under the clusters (guidelines round 8 Dec, round 15 cause 3)
+Clusters	field: Nelson 2020 clusters (guidelines round 8 Dec, step list things)
