@@ -1626,6 +1626,7 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
   .work:not(.atHome) .railRing svg{width:24px;height:24px;overflow:visible}
   .work:not(.atHome) .routeStep[aria-current="step"] .ring:not(.full) .track{fill:#fff}
   .work:not(.atHome) .stepMeasure:not([hidden]){display:block;margin:-2px 0 4px 38px;color:var(--soft);font-size:var(--t-foot)}
+  .work:not(.atHome) .stepMeasure > span{display:block}
   .work:not(.atHome) .route .projectBox{display:block;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
   .work:not(.atHome) .route .projectButtons{display:grid;gap:2px}
   .work:not(.atHome) .route .projectButtons .btn{justify-content:flex-start;border-color:transparent;background:none;font-weight:600;width:100%}
@@ -2112,7 +2113,7 @@ th small.readOf .ruler{width:100%;max-width:90px}
   .work:not(.atHome){grid-template-columns:224px minmax(0,1fr)}
   .work:not(.atHome) .routeStep{min-height:30px;padding-block:4px}
   .work:not(.atHome) .route .railMethod{margin-bottom:8px}
-  .work:not(.atHome) .route .projectBox{margin-top:8px;padding-top:6px}
+  .work:not(.atHome) .route .projectBox{margin-top:6px;padding-top:4px}
   /* the project's buttons two to a row; an odd last one takes the row */
   .work:not(.atHome) .route .projectButtons{grid-template-columns:1fr 1fr}
   .work:not(.atHome) .route .projectButtons .btn{padding-inline:8px}

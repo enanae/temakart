@@ -47,7 +47,10 @@ export function markRail(container, ws) {
     const things = i === current && matchMedia(WIDE).matches && markThings(container, ws, button.parentElement);
     if (!things) button.parentElement.querySelector('.railThings')?.remove();
     const text = i === current && !things ? measureOf(ws, step) : '';
-    measure.textContent = text;
+    // Each fact on a line of its own ("12 of 200 answers coded" / "5 codes"),
+    // so the line count never changes as a number grows or shrinks and the
+    // steps under it stay still (CI, 8 Dec: "0 codes" to "1 code" unwrapped).
+    measure.innerHTML = text.split(', ').map((part) => `<span>${esc(part)}</span>`).join('');
     measure.hidden = !text;
   }
   markNext(container, ws);
