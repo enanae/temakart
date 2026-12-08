@@ -4,7 +4,6 @@
 import { $, $$, esc, keepInRow } from './dom.js';
 import { stepForTab, builtCount, nextBuilt, preconceptionsHelp } from '../core/route.js';
 import { methodById } from '../core/methods.js';
-import { rulesFor } from '../core/kindRules.js';
 import { renderTheoriesStep } from './theoriesStep.js';
 import { helpButtonHtml, helpPanelHtml, fillHelp } from './help.js';
 import { methodDraft, draftAbout } from '../core/methodDraft.js';
@@ -154,10 +153,10 @@ export class RouteNav {
   open(i, ws) {
     const home = this.steps[i].home;
     this.current = i;
-    // Expert review F15: the step where the kind applies its framework to
-    // all the answers ends the first sample.
+    // Expert review F15, journey walk cause 1: the method's own step for
+    // the remaining answers ends the first sample (core/firstSample.js).
     const project = ws.project;
-    if (project?.activeSample && rulesFor(project).allFrom === this.steps[i].label) {
+    if (project?.activeSample && this.steps[i].allAnswers) {
       project.codeRemainingAnswers();
       ws.save?.();
       ws.say?.(`${this.steps[i].label}: the first sample is done, and every step now counts the whole file.`);

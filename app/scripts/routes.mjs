@@ -123,6 +123,15 @@ async function measure(page, run, screen) {
   await page.waitForTimeout(50); // ui/mainMove.js settles once per frame
   const mains = await page.evaluate(() => [...document.querySelectorAll('.btn.main')].filter((el) => el.getClientRects().length).map((el) => el.textContent.trim()));
   if (mains.length > 1) run.problems.push(`${screen}: ${mains.length} main moves (${mains.join(', ')}); one full fill per view`);
+  // Journey walk (8 Dec, cause 2): the side list of steps, with the
+  // project's buttons at its foot, fits the window on a laptop.
+  const railOver = await page.evaluate(() => {
+    const route = document.querySelector('.work:not(.atHome) > .route');
+    if (!route || innerWidth < 1024) return 0;
+    const parts = [...route.querySelectorAll('.projectButtons .btn, .routeStep')].filter((el) => el.getClientRects().length);
+    return parts.length ? Math.round(Math.max(...parts.map((el) => el.getBoundingClientRect().bottom)) - innerHeight) : 0;
+  });
+  if (railOver > 0) run.problems.push(`${screen}: the side list of steps runs ${railOver} px past the bottom of the window`);
   await run.shot(screen);
 }
 

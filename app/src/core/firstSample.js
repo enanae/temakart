@@ -74,3 +74,35 @@ export function drawSample(personIds, seed, share = SHARE) {
   const chosen = new Set(shuffled.slice(0, size));
   return { students: all.filter((id) => chosen.has(id)), seed, of: all.length };
 }
+
+// Design round 49 (8 Dec 2026): the steps the first sample is worked in,
+// as a bracket { from, to, loop, foot } over the route's steps ({ tool,
+// inLoop }), or null. A defined loop is the bracket; otherwise the sample's
+// reading and coding steps up to the codebook. foot: the bracket ends in
+// the one move on to the remaining answers, unless the method has its own
+// step for it: grounded theory's Focused coding, or (journey walk, 8 Dec,
+// cause 1: two doors to one job) a coding step after the bracket, such as
+// "Code all answers" or framework Indexing (sampleEndOf).
+const SAMPLE_TOOLS = ['familiarisation', 'readCode', 'codeCards', 'preliminaryCoding'];
+const CODE_REST = 'readCode';
+
+export function bracketOf(steps, sample) {
+  let from = steps.findIndex((step) => step.inLoop);
+  let to = steps.findLastIndex((step) => step.inLoop);
+  if (from < 0 && sample) {
+    from = steps.findIndex((step) => SAMPLE_TOOLS.includes(step.tool));
+    to = from;
+    while (from >= 0 && to + 1 < steps.length && SAMPLE_TOOLS.includes(steps[to + 1].tool)) to += 1;
+  }
+  if (from < 0) return null;
+  const foot = Boolean(sample) && !steps.some((step) => step.tool === 'focusedCoding') && sampleEndOf(steps, { from, to }) < 0;
+  return { from, to, loop: Boolean(steps[from].inLoop), foot };
+}
+
+// The step where the first sample ends and the remaining answers are
+// coded: the first coding step after the bracket, or -1.
+export function sampleEndOf(steps, bracket = bracketOf(steps, true)) {
+  if (!bracket) return -1;
+  const at = steps.slice(bracket.to + 1).findIndex((step) => step.tool === CODE_REST);
+  return at < 0 ? -1 : bracket.to + 1 + at;
+}

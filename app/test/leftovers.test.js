@@ -50,10 +50,12 @@ test('GT16: a memo starts in the pile of its category, moves to another, and mov
 // Expert review F15: in the framework method Indexing is where the first
 // sample ends; the loop is Coding and the working framework only.
 test('F15: framework indexing starts the remaining answers, outside the loop', async () => {
-  const { rulesOf } = await import('../src/core/kindRules.js');
   const { presetFor } = await import('../src/core/methods.js');
-  assert.equal(rulesOf({ id: 'fw', kind: 'gale' }).allFrom, 'Indexing');
-  assert.equal(rulesOf({ id: 'ta', kind: 'reflexive' }).allFrom, null);
+  const { Project } = await import('../src/core/project.js');
+  const { routeOf } = await import('../src/core/route.js');
+  const route = (id, kind) => { const p = new Project(); p.chooseMethod({ id, kind, called: 'categories', help: 'after', label: id }); return routeOf(p); };
+  assert.deepEqual(route('fw', 'gale').filter((s) => s.allAnswers).map((s) => s.label), ['Indexing']);
+  assert.deepEqual(route('ta', 'reflexive').filter((s) => s.allAnswers), []);
   const { loop } = presetFor('fw', 'gale');
   assert.deepEqual([loop.from, loop.to], [1, 2]);
 });
