@@ -10,6 +10,7 @@ import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { titleWithHelpHtml, fillHelp } from './help.js';
 import { shapeHtml } from './dataShapeView.js';
+import { isShortSurvey, surveyClaim } from '../core/surveyFit.js';
 import {
   GROUPS, FAMILIES, familyOf, approachOf, OWN, TOOL_STATE,
   methodById, kindOf, presetFor, toolById, helpBuilt, TOOLS,
@@ -141,6 +142,14 @@ function leftOutHtml(preset) {
     ${off.map(([id, t]) => `<li><b>${esc(toolById(id).name)}.</b> ${esc(t.reason)}</li>`).join('')}</ul></div>`;
 }
 
+// Design round 59: the file's shape, so a kind can say what it can claim
+// on short answers to fixed questions, once, where the method is chosen.
+let fileShape = null;
+function fitHtml(method, kind) {
+  const claim = isShortSurvey(fileShape) ? surveyClaim({ id: method.id, kind: kind.id }) : null;
+  return claim ? `<p class="small surveyFit"><b>On your file</b> (short answers to fixed questions): ${esc(claim)}.</p>` : '';
+}
+
 function detailHtml(state) {
   if (!state.method) return '<p class="small">Choose a method to see its steps.</p>';
   const method = methodById(state.method);
@@ -150,7 +159,7 @@ function detailHtml(state) {
   // are for, so only a method with no choices keeps its one-line about.
   const choices = familyOf(method.id)?.approaches.length > 1 || method.kinds.length > 1;
   return `${choices ? '' : `<p>${esc(method.about)}</p>`}
-    ${approachesHtml(state)}${kindsHtml(method, kind)}${ownToolsHtml(state)}${stepsHtml(state)}${leftOutHtml(preset)}`;
+    ${approachesHtml(state)}${kindsHtml(method, kind)}${fitHtml(method, kind)}${ownToolsHtml(state)}${stepsHtml(state)}${leftOutHtml(preset)}`;
 }
 
 // The method's own settings, for a newly picked method or kind.
@@ -195,6 +204,7 @@ function chosenLabel({ method, kind, tools }) {
 // shape: dataShape(answers); nameOf(question): the question as shown.
 export function renderMethodScreen(container, options) {
   const { current = null, preconceptions = '', onChoose, onCancel = null, resets = [], shape = null, nameOf = (q) => q } = options;
+  fileShape = shape;
   let state = firstState(current);
   const picked = state.method;
 

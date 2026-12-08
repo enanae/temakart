@@ -2,6 +2,7 @@
 // the method ends in (for categories and themes: each one with the quotes
 // chosen for it, D1), with the method choices draft beside it (D4). It
 // shows on either screen.
+import { dataShape } from '../core/dataShape.js';
 import { hlName } from './highlight.js';
 import { readyLineHtml, wireReadyLine } from './coding/readyLine.js';
 import { $, $$, esc } from './dom.js';
@@ -163,6 +164,7 @@ export function draftFacts(ws, { light = false } = {}) {
   return {
     answers: answers.length,
     students: new Set(answers.map((a) => a.personId)).size,
+    shape: dataShape(answers), // design round 59: what the kind can claim on short survey answers
     modelId: ws.corpus.modelId ?? null,
     groupNames: groupNamesOf(ws),
     toolOn: (id) => (ws.project.method ? toolOn(ws.project, id) : false),
