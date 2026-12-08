@@ -113,6 +113,20 @@ async function readWithout(ws, text, out) {
 
 const dot = (a, b) => a.reduce((s, x, d) => s + x * b[d], 0);
 
+// Draws the screen again and keeps the pressed control where it was on
+// screen (press in place): on a phone the panel sits under the answer, and
+// drawing again would otherwise leave the person far from what they pressed.
+export function renderInPlace(ws, pressed) {
+  const before = pressed?.getBoundingClientRect().top;
+  const focus = pressed?.dataset.focus;
+  ws.render();
+  const now = focus && document.querySelector(`#tabBody [data-focus="${CSS.escape(focus)}"]`);
+  if (before !== undefined && now) window.scrollBy(0, now.getBoundingClientRect().top - before);
+  const panel = document.getElementById('whyThese-panel');
+  const top = panel?.getBoundingClientRect().top;
+  if (top !== undefined && (top < 0 || top > innerHeight - 80)) panel.scrollIntoView({ block: 'nearest' });
+}
+
 export function wireWhy(body, ws, list) {
   markShared(body, ws);
   const why = whyState(ws);
@@ -121,14 +135,14 @@ export function wireWhy(body, ws, list) {
       const j = Number(button.dataset.centre);
       why.centre = j === ws.current ? null : j;
       ws.focusNext(why.centre === null ? 'whyThese' : 'whyBack');
-      ws.render();
+      renderInPlace(ws, button);
       ws.say(why.centre === null ? 'Back to this answer.' : `Centred on ${ws.studentName(j)}: its similar answers are shown.`);
     };
   }
-  $('#whyBack', body)?.addEventListener('click', () => {
+  $('#whyBack', body)?.addEventListener('click', (event) => {
     why.centre = null;
     ws.focusNext('whyThese');
-    ws.render();
+    renderInPlace(ws, event.currentTarget);
   });
   for (const button of $$('[data-leave]', body)) {
     button.onclick = async () => {
@@ -143,7 +157,7 @@ export function wireWhy(body, ws, list) {
         why.scores = vector ? new Map(list.map(([j]) => [j, dot(vector, ws.vectors[j])])) : null;
       }
       ws.focusNext(`leave-${word}`);
-      ws.render();
+      renderInPlace(ws, button);
       const first = list[0];
       const now = why.scores?.get(first[0]) ?? first[1];
       ws.say(why.out.size ? `Without “${[...why.out].join('”, “')}”: answer 1 is ${now.toFixed(2)}, was ${first[1].toFixed(2)}.` : 'All words back.');
