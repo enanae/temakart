@@ -193,6 +193,19 @@ export function methodDraft(project, facts) {
     const start = broughtIn ? `Coding started from a codebook imported from a file (${count(fromBook, 'code')})` : `${count(fromBook, 'code was', 'codes were')} written in the codebook before ${fromBook === 1 ? 'it was' : 'they were'} applied`;
     say(`${start}; ${fromData ? `${count(fromData, 'code was', 'codes were')} added from the data while coding` : 'no codes were added from the data'}. [Say where the codebook came from: theory, earlier studies or the research questions.]`, [26], ['codeCards', ...READ]);
   } else if (codes) say(`The codes were derived from the data while reading, not fixed in advance.`, [26], READ);
+  // Design round 58: what was looked at again after changes, from the audit
+  // trail and the change lists, so the draft says what was done, not what
+  // the method assumes (method review cause 7).
+  const again = project.history.entries.filter((e) => /^(Rechecked “|Looked again at |Read the answer from |Checked the codes of )/.test(e.text)).length
+    + (project.changes?.made ?? []).reduce((n, c) => n + Object.values(c.decided).filter((d) => d === 'coded').length, 0);
+  const leftLists = Object.values(project.changes?.left ?? {});
+  const stillOpen = project.openChanges?.().reduce((n, c) => n + c.ids.length, 0) ?? 0;
+  if (again || leftLists.length || stillOpen) {
+    const parts = [again ? `${count(again, 'earlier answer')} ${again === 1 ? 'was' : 'were'} looked at again after a code, category or theory changed, and recoded where needed` : 'After codes, categories or theories changed, no earlier answer has been looked at again yet'];
+    if (leftLists.length) parts.push(`${count(leftLists.length, 'list')} of answers to look at again ${leftLists.length === 1 ? 'was' : 'were'} left, with the reason written in the audit trail`);
+    if (stillOpen) parts.push(`${count(stillOpen, 'answer')} ${stillOpen === 1 ? 'is' : 'are'} still to look at again`);
+    say(`${parts.join('; ')}.`, [25]);
+  }
   if (project.rounds.length && project.rounds.every((r) => r.version)) say(`${count(project.rounds.length, 'version')} of the codes and ${called} ${project.rounds.length === 1 ? 'was' : 'were'} saved along the way (${project.rounds.map((r) => date(r.at)).join(', ')}), so the changes between them can be shown.`, [25]);
   else if (project.rounds.length) say(`The analysis went through ${count(project.rounds.length + 1, 'round')}; the codebook and ${called} were saved at the end of each (${project.rounds.map((r) => date(r.at)).join(', ')}).`, [25]);
 

@@ -173,3 +173,15 @@ test('in Mayring, turning to the remaining answers lists the first sample to cod
   reflexive.codeRemainingAnswers();
   assert.deepEqual(reflexive.openChanges(), []);
 });
+
+test('the methods draft says how many earlier answers were looked at again, and how many are still open', async () => {
+  const { methodDraft: methodsDraft } = await import('../src/core/methodDraft.js');
+  if (!methodsDraft) return;
+  const project = fereday();
+  project.readAnswers.add('a4');
+  project.codeAnswer('a4', 'Peer feedback');
+  project.codeAnswer('a2', 'Peer feedback');
+  const text = JSON.stringify(methodsDraft(project, { answers: 100, students: 20, groupNames: [], toolOn: () => false, version: 'test' }).map((s) => s.text).join(' '));
+  assert.match(text, /1 earlier answer was looked at again/);
+  assert.match(text, /2 answers are still to look at again/);
+});
