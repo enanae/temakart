@@ -196,3 +196,75 @@ test('a rerun lists the answers that joined or left a named pattern', async () =
   assert.equal(change.what, CHANGE.PATTERN);
   assert.deepEqual(change.ids.sort(), ['a4', 'a5']);
 });
+
+// Story B1 (two-week plan): the last three kinds of going back.
+test('Åkerlind: rewriting a description reopens the accounts placed against the old one', async () => {
+  const { stalePlacements } = await import('../src/core/lookAgain.js');
+  const project = new Project({ method: { id: 'phen', kind: 'akerlind' } });
+  const level = project.categories.create('Learning to argue');
+  const other = project.categories.create('Seeing the other side');
+  project.categories.setDifference(level, 'Arguing as winning');
+  project.noteDescription(level, 'difference');
+  project.placeAccount('s1', level, 'Student 1');
+  project.placeAccount('s2', level, 'Student 2');
+  assert.deepEqual(stalePlacements(project), [], 'nothing to look at before a rewrite');
+  project.categories.setDifference(level, 'Arguing as understanding');
+  assert.equal(project.noteDescription(level, 'difference'), true);
+  level.rewrittenAt = Date.now() + 1000; // placed before the rewrite
+  assert.deepEqual(stalePlacements(project)[0].students.sort(), ['s1', 's2']);
+  assert.match(project.history.entries.at(-1).text, /2 accounts placed against the old one are to look at again/);
+  level.rewrittenAt = Date.now() - 1000; // the decisions below come after it
+  const judged = (id) => project.judgements.where({ label: level.id }).find((j) => j.unit.student === id);
+  judged('s1').at = judged('s2').at = new Date(Date.now() - 2000).toISOString();
+  assert.equal(project.placeAccount('s1', level, 'Student 1'), true, 'placing it again where it is keeps it');
+  assert.equal(project.placeAccount('s2', other, 'Student 2'), true);
+  assert.deepEqual(stalePlacements(project), []);
+  assert.equal(project.placementOf('s1'), level.id);
+  assert.equal(project.history.entries.filter((e) => /^Looked again at the account of /.test(e.text)).length, 2);
+});
+
+test('framework: a cell charted before its student was recoded under the code is to look at again', async () => {
+  const { recodedCells } = await import('../src/core/lookAgain.js');
+  const { methodDraft } = await import('../src/core/methodDraft.js');
+  const project = new Project({ method: { id: 'fw', kind: 'gale' } });
+  const student = { a1: 's1', a2: 's1', a3: 's2' };
+  project.studentOfAnswer = (id) => student[id];
+  const past = (ms) => Date.now() - ms;
+  project.codeAnswer('a1', 'Trust', past(30000));
+  project.codeAnswer('a3', 'Trust', past(30000));
+  project.chartSummary('s1', 'Trust', 'Trusts the group', 'student 1');
+  project.chartSummary('s2', 'Trust', 'Trusts the teacher', 'student 2');
+  for (const j of project.judgements.where({ role: 'summary' })) j.at = new Date(past(20000)).toISOString();
+  assert.deepEqual(recodedCells(project), []);
+  project.codeAnswer('a2', 'Trust', past(10000)); // student 1 gets the code on another answer
+  project.uncodeAnswer('a3', 'Trust'); // student 2 loses it
+  assert.deepEqual(recodedCells(project).map((c) => c.personId).sort(), ['s1', 's2']);
+  const facts = { answers: 3, students: 2, groupNames: [], toolOn: () => false, version: 'test' };
+  assert.match(methodDraft(project, facts).map((s) => s.text).join(' '), /2 framework summaries charted before the answers were recoded are still to look at again/);
+  assert.equal(project.summaryStands('s1', 'Trust', 'student 1'), true);
+  assert.equal(project.chartSummary('s2', 'Trust', '', 'student 2', { again: true }), true);
+  assert.deepEqual(recodedCells(project), []);
+  assert.match(methodDraft(project, facts).map((s) => s.text).join(' '), /2 framework summaries were looked at again after the answers were recoded/);
+  const again = new Project(JSON.parse(JSON.stringify(project.toJSON())));
+  again.studentOfAnswer = project.studentOfAnswer;
+  assert.ok(again.codingChanges.at('a3', 'Trust'), 'when a code came off is saved');
+});
+
+test('summative: changing a search term lists the answers with coded uses; a person decides each', () => {
+  const project = new Project({ method: { id: 'sum', kind: 'hsiehShannon' } });
+  project.studyWord('samarbeid');
+  project.codeSegment('a1', 0, 20, 'Cooperation as duty');
+  project.codeSegment('a2', 0, 20, 'Cooperation as duty');
+  project.reopenTermUses('samarbeid', ['a1']);
+  project.reopenTermUses('samarbeid', ['a1', 'a2']); // a second change adds to the open list
+  const changes = project.openChanges();
+  assert.equal(changes.length, 1);
+  const [change] = changes;
+  assert.equal(change.what, CHANGE.TERM);
+  assert.deepEqual(change.ids, ['a1', 'a2']);
+  assert.equal(change.required, true, 'summative: required, counted');
+  project.codeSegment('a1', 0, 20, 'Cooperation as gain'); // recoding the use decides it
+  project.decideChange(change, 'a2', DECISION.FITS, 'student 2');
+  assert.deepEqual(project.openChanges(), []);
+  assert.match(project.history.entries.at(-1).text, /^Checked the codes of student 2 after the search term “samarbeid” changed: they stand/);
+});

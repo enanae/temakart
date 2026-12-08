@@ -44,6 +44,15 @@ export class FrameworkMatrix {
     return true;
   }
 
+  // Story B1: the cell is judged again as it stands (its time is now).
+  restamp(personId, code) {
+    const cell = this.cellOf(personId, code);
+    if (!cell) return false;
+    this.book.remove(cell.unit, cell.label, SUMMARY);
+    this.book.add({ unit: cell.unit, label: cell.label, role: SUMMARY, value: cell.value });
+    return true;
+  }
+
   // Cells follow a code that is renamed, or merged into another. Where
   // both codes have a summary for a student, both are kept, one after the
   // other, so no summary is lost.

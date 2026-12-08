@@ -8,8 +8,23 @@
 // brought them), and answers without a hit that are about it all the same.
 import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
-import { wordKey } from '../core/studiedWords.js';
+import { wordKey, quoteOfLine } from '../core/studiedWords.js';
+import { toolOn } from '../core/route.js';
 import { termWords, usesByWord, drawTermSample, termCheckOf, termCheckSentence, wordOfUse } from '../core/termCheck.js';
+
+// Story B1: the words of a term changed. Where the method codes the uses
+// (summative content analysis), the answers whose uses were coded under the
+// old words are listed to look at again. found: the concordance of the
+// term's words before the change.
+export function reopenCodedUses(ws, word, found, texts, named) {
+  if (!ws.project.method || !toolOn(ws.project, 'codeUses') || !found?.lines) return;
+  const ids = new Set();
+  for (const line of found.lines) {
+    const place = quoteOfLine(ws.project.deid, ws.corpus.units, texts[line.i].text, line.id, line.at, line.end);
+    if (ws.project.codes.segmentsOf(place.answerId).some((s) => s.from === place.from && s.to === place.to && s.codes.length)) ids.add(place.answerId);
+  }
+  if (ids.size) ws.project.reopenTermUses(word, [...ids], { named });
+}
 
 const SHARE_COLOURS = ['--dblue', '--lblue', '--green', '--orange', '--yellow', '--red'];
 const colourOf = (i) => `var(${SHARE_COLOURS[i % SHARE_COLOURS.length]})`;
@@ -183,6 +198,7 @@ export function wireTerm(root, ws, st, { found, texts, redraw, whole = redraw, n
       event.stopPropagation();
       const form = span.dataset.addWord;
       try { project.addWordForm(key, form, { named }); } catch (error) { ws.say?.(error.message); return; }
+      reopenCodedUses(ws, key, found, texts, named);
       ws.save?.();
       ws.say?.(`“${form}” now counts for “${project.termName(key)}”.`);
       whole(`form-${form}`);

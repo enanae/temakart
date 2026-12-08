@@ -15,10 +15,39 @@ import { answersOf, groupNamesOf } from '../reportStep.js';
 import { matrixSheetsOf, studentsWithCode, chartedOf, isCharted, ownWordsOf } from '../../core/frameworkMatrix.js';
 import { analysisOf, setText, placedQuotes } from '../../core/analysis.js';
 import { findingSubjects } from '../../core/findings.js';
+import { recodedCells } from '../../core/lookAgain.js';
+import { rulesFor } from '../../core/kindRules.js';
 
 const HELP = 'Summarise in your own words, keeping the student’s words where you can (Gale et al. 2013).';
 
 const fieldKey = (personId) => `sum-${personId}`;
+
+// Story B1: the cells of a code charted before the student's answers were
+// recoded under it, as a set of student ids.
+const recodedOf = (ws, code) => new Set(recodedCells(ws.project).filter((c) => c.code === code).map((c) => c.personId));
+
+// The step list's things: one per code with cells to look at again.
+export function recodedThings(ws) {
+  if (ws.matrixView === 'whole') return [];
+  const byCode = new Map();
+  for (const { code } of recodedCells(ws.project)) byCode.set(code, (byCode.get(code) ?? 0) + 1);
+  const required = rulesFor(ws.project).goingBack === 'required';
+  return [...byCode].map(([code, n]) => ({ id: code, nameHtml: `Since “${esc(code)}” was recoded`, count: required ? `${n} to look at` : '', share: null, colour: null, left: n, current: ws.matrixCode === code }));
+}
+
+export function pickRecoded(ws, code) {
+  ws.matrixView = null;
+  ws.matrixCode = code;
+  const first = [...recodedOf(ws, code)][0];
+  if (first !== undefined) ws.focusNext(fieldKey(first));
+  ws.render();
+}
+
+// A student who has a summary for the code but no answer with it now.
+function uncodedRows(ws, code, students) {
+  const listed = new Set(students.map((s) => String(s.personId)));
+  return [...recodedOf(ws, code)].filter((id) => !listed.has(id)).map((personId) => ({ personId, answers: [] }));
+}
 
 // The code being charted: the one chosen before, else the first with a
 // cell left to chart, else the first.
@@ -71,16 +100,18 @@ function stripHtml(ws, code, students) {
 
 // A student's answer opens folded once one of their other cells is
 // charted: they have been read before.
-function rowHtml(ws, code, { personId, answers }) {
+function rowHtml(ws, code, { personId, answers }, recoded = new Set()) {
   const readBefore = answers.length && ws.project.codeNames().some((c) => c !== code && ws.project.matrix.summary(personId, c));
   const open = !readBefore || ws.matrixOpen?.has(personId);
   const name = ws.personName(personId);
+  const again = recoded.has(String(personId))
+    ? `<p class="small chartAgain">${answers.length ? 'Coded differently since this was charted.' : 'No answer of theirs has this code now.'} <button class="btn small decide" data-stands="${esc(personId)}" data-focus="stands-${esc(personId)}">Summary stands</button></p>` : '';
   const texts = answers.map((a) => `<p class="quote">${markedHtml(ws, a, code)}</p>`).join('');
   return `<li class="chartRow" id="row-${esc(personId)}">
     <h4>${esc(name)}${answers.length && ws.groupsLine(answers[0]) ? `<span class="small">${esc(ws.groupsLine(answers[0]))}</span>` : ''}</h4>
     <div class="chartAnswer${open ? '' : ' folded'}">${texts}</div>
     ${open ? '' : `<button class="btn small show showHide" data-unfold="${esc(personId)}" data-focus="unfold-${esc(personId)}">Show the whole answer</button>`}
-    <label class="small" for="${fieldKey(personId)}">Summary for ${esc(name)}</label>
+    ${again}<label class="small" for="${fieldKey(personId)}">Summary for ${esc(name)}</label>
     <textarea class="field chartField" id="${fieldKey(personId)}" data-person="${esc(personId)}" data-focus="${fieldKey(personId)}" rows="2" aria-describedby="chartHelp"${ownWordsOf(answers) ? ' placeholder="Short answer: the student’s own words count as the summary. Write one to replace them."' : ''}>${esc(ws.project.matrix.summary(personId, code))}</textarea>
   </li>`;
 }
@@ -138,11 +169,13 @@ export function renderMatrixTab(body, ws) {
   const code = codeOf(ws, sheets);
   ws.matrixCode = code;
   const students = studentsWithCode(ws.project, ws.answers, code);
+  const recoded = recodedOf(ws, code);
+  const rows = [...students, ...uncodedRows(ws, code, students)];
   body.innerHTML = `<div class="matrixStep">
     <div class="matrixTop">${pickerHtml(ws, sheets, code)}${stripHtml(ws, code, students)}</div>
     ${cardHtml(ws, code)}
     <p class="small" id="chartHelp">${HELP} <span class="keysOnly"><kbd>Enter</kbd> keeps it and goes to the next student, <kbd>Shift+Enter</kbd> to the one before.</span></p>
-    <ol class="chartRows">${students.map((s) => rowHtml(ws, code, s)).join('')}</ol>
+    <ol class="chartRows">${rows.map((s) => rowHtml(ws, code, s, recoded)).join('')}</ol>
   </div>`;
   wire(body, ws, code);
 }
@@ -173,9 +206,12 @@ function wire(body, ws, code) {
   // Kept in place: the list is not drawn again, so nothing moves.
   const keep = (field) => {
     const { person } = field.dataset;
-    if (!ws.project.chartSummary(person, code, field.value, ws.personName(person).toLowerCase())) return;
+    const mark = field.closest('.chartRow')?.querySelector('.chartAgain');
+    if (!ws.project.chartSummary(person, code, field.value, ws.personName(person).toLowerCase(), { again: Boolean(mark) })) return;
     ws.save();
+    if (mark) mark.hidden = true; // looked at again: the mark goes, the row stays where it is
     const square = $(`[data-square="${CSS.escape(person)}"]`, body);
+    if (!square) return;
     const done = isCharted(ws.project, studentsWithCode(ws.project, ws.answers, code).find((s) => s.personId === person), code);
     square.classList.toggle('done', done);
     square.setAttribute('aria-label', `${ws.personName(person)}: ${done ? 'charted' : 'no summary yet'}`);
@@ -193,6 +229,14 @@ function wire(body, ws, code) {
       else ws.say(event.shiftKey ? 'This is the first student with the code.' : 'That was the last student with this code. Choose the next code above.');
     };
   });
+  for (const button of $$('[data-stands]', body)) button.onclick = () => {
+    const person = button.dataset.stands;
+    if (!ws.project.summaryStands(person, code, ws.personName(person).toLowerCase())) return;
+    ws.save();
+    ws.say(`The summary for ${ws.personName(person)} stands.`);
+    ws.focusNext(fieldKey(person));
+    ws.render();
+  };
   const squares = $$('[data-square]', body);
   // The student's name and answer come into view under the code card.
   squares.forEach((square, i) => {

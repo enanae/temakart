@@ -32,6 +32,7 @@ import { wordKey } from './studiedWords.js';
 import { termLabel, termCheckOf } from './termCheck.js';
 import { FindingBook } from './findings.js';
 import { ChangeBook, CHANGE, DECISION, openChanges, changeName } from './changes.js';
+import { placedBeforeRewrite } from './lookAgain.js';
 
 const DEID = Object.freeze({ about: 'deidentify' });
 import { computerSettingsOf } from './computerTools.js';
@@ -73,7 +74,7 @@ const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
 const timeOf = (j) => (j.at ? Date.parse(j.at) || 0 : 0);
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -137,12 +138,17 @@ export class Project {
     // Design round 59: the question of an answer, set by the workspace that
     // has the file (never saved; the file holds it).
     this.questionOfAnswer = null;
+    // Story B1: the student who wrote an answer, set the same way.
+    this.studentOfAnswer = null;
     // Design round 59 (Åkerlind 2005): the questions whose answers form one
     // student's account, or null for every question.
     this.accountQuestions = Array.isArray(accountQuestions) && accountQuestions.length ? accountQuestions.map(String) : null;
     this.categories.levelsOf = () => rulesFor(this).levels;
     this.codeCards = CodeCards.fromJSON(codeCards);
     this.codingTimes = CodingTimes.fromJSON(codingTimes);
+    // Story B1: when each answer last got or lost each code, so a framework
+    // cell charted before a recode can be looked at again.
+    this.codingChanges = CodingTimes.fromJSON(codingChanges);
     this.suggested = SuggestedCodings.fromJSON(suggested); // design round 30: codings applied from a suggestion
     this.memos = MemoBook.fromJSON(memos);
     // Challenge decisions per code: { code: { notThis: [answerId], kept: [answerId] } }
@@ -655,18 +661,28 @@ export class Project {
     return this.judgements.where({ role: PRIMARY }).find((j) => j.unit.student === String(personId))?.label ?? null;
   }
 
+  // Story B1: placing an account again where it is, after the category's
+  // description was rewritten, keeps it there against the new description.
   placeAccount(personId, category, label) {
     const wasId = this.placementOf(personId);
-    if (wasId === (category?.id ?? null)) return false;
+    const was = wasId ? this.categories.byId(wasId) : null;
+    const again = Boolean(was && placedBeforeRewrite(this, was).includes(String(personId)));
+    if (wasId === (category?.id ?? null)) {
+      if (!again) return false;
+      this.judgements.remove({ student: personId }, wasId, PRIMARY);
+      this.judgements.add({ unit: { student: personId }, label: wasId, role: PRIMARY });
+      this.history.add(`Looked again at the account of ${label.toLowerCase()} after the description of “${was.name}” was rewritten: it stays there`, METHOD);
+      return true;
+    }
     if (wasId) this.judgements.remove({ student: personId }, wasId, PRIMARY);
     if (category) this.judgements.add({ unit: { student: personId }, label: category.id, role: PRIMARY });
-    const was = wasId ? this.categories.byId(wasId) : null;
     const level = category ? this.categories.levels().find((l) => l.categories.includes(category))?.level : null;
     const who = label.toLowerCase();
     const at = level ? ` (level ${level})` : '';
     let text = `Took the account of ${who} out of “${was?.name ?? 'its category'}”`;
     if (category && was) text = `Moved the account of ${who} from “${was.name}” to “${category.name}”${at}`;
     else if (category) text = `Placed the account of ${who} in “${category.name}”${at}`;
+    if (again) text = `Looked again at the account of ${who} after the description of “${was.name}” was rewritten: ${text.charAt(0).toLowerCase()}${text.slice(1)}`;
     this.history.add(text, METHOD);
     return true;
   }
@@ -748,8 +764,10 @@ export class Project {
     if (!before || before === text) return false;
     category.rewrittenAt = Date.now();
     const reopened = this.judgements.where({ label: category.id }).filter((j) => j.role === ROLES.FITS || j.role === ROLES.BORDERLINE).length;
+    const placed = this.judgements.where({ label: category.id, role: PRIMARY }).length; // story B1
     if (reopened) this.history.add(`Rewrote the description of “${category.name}”: ${reopened} ${reopened === 1 ? 'answer judged' : 'answers judged'} against the old one ${reopened === 1 ? 'is' : 'are'} to look at again`, METHOD);
-    return reopened > 0;
+    if (placed) this.history.add(`Rewrote the description of “${category.name}”: ${placed} ${placed === 1 ? 'account placed' : 'accounts placed'} against the old one ${placed === 1 ? 'is' : 'are'} to look at again`, METHOD);
+    return reopened + placed > 0;
   }
 
   reviewTakeOff(category, answerId, code, label) {
@@ -944,11 +962,21 @@ export class Project {
 
   // Epic D0: charting a summary into the framework matrix. The trail says
   // whose cell and which code, never the summary. who: "student 4".
-  chartSummary(personId, code, text, who) {
+  // again (story B1): the cell was charted before the student's answers
+  // were recoded, so this is looking at it again.
+  chartSummary(personId, code, text, who, { again = false } = {}) {
     const had = this.matrix.summary(personId, code);
     if (!this.matrix.set(personId, code, text)) return false;
     const what = !text.trim() ? 'Cleared the summary' : had ? 'Changed the summary' : 'Charted a summary';
-    this.history.add(`Framework matrix: ${what.toLowerCase()} for ${who} under the code “${code}”`, { about: 'matrix' });
+    if (again) this.history.add(`Looked again at the summary for ${who} under the code “${code}” after recoding: ${what.toLowerCase()}`, { about: 'matrix' });
+    else this.history.add(`Framework matrix: ${what.toLowerCase()} for ${who} under the code “${code}”`, { about: 'matrix' });
+    return true;
+  }
+
+  // Story B1: a summary charted before a recode still stands.
+  summaryStands(personId, code, who) {
+    if (!this.matrix.restamp(personId, code)) return false;
+    this.history.add(`Looked again at the summary for ${who} under the code “${code}” after recoding: it stands`, { about: 'matrix' });
     return true;
   }
 
@@ -1196,6 +1224,7 @@ export class Project {
     if (code !== null && !suggested) this.changes.coded(code, answerId);
     if (code !== null) for (const other of replaced) this.uncodeAnswer(answerId, other);
     if (code !== null) this.codingTimes.mark(answerId, code, at);
+    if (code !== null) this.codingChanges.mark(answerId, code, at);
     if (code !== null && suggested) this.suggested.mark(answerId, code, at);
     return code;
   }
@@ -1263,6 +1292,7 @@ export class Project {
   }
 
   uncodeAnswer(answerId, code) {
+    if (this.codes.hasCode(answerId, code)) this.codingChanges.mark(answerId, code);
     this.codes.remove(answerId, code);
     this.codingTimes.forget(answerId, code);
     this.suggested.forget(answerId, code);
@@ -1271,6 +1301,7 @@ export class Project {
   // Takes a code off the whole answer, leaving it on any part.
   uncodeWhole(answerId, code) {
     this.codes.removeWhole(answerId, code);
+    this.codingChanges.mark(answerId, code);
     if (!this.codes.hasCode(answerId, code)) { this.codingTimes.forget(answerId, code); this.suggested.forget(answerId, code); }
   }
 
@@ -1283,6 +1314,7 @@ export class Project {
     const isNew = !this.findCode(name);
     const result = this.codes.addToSegment(answerId, from, to, this.findCode(name) ?? name);
     if (result.code !== null && !hadIt) this.codingTimes.mark(answerId, result.code, at);
+    if (result.code !== null) this.codingChanges.mark(answerId, result.code, at);
     if (result.code !== null && isNew) this.reopenForNewCode(result.code, answerId, at);
     if (result.code !== null) this.changes.coded(result.code, answerId);
     return result;
@@ -1338,6 +1370,24 @@ export class Project {
   // Design round 58: the changes with answers still to look at.
   openChanges() { return openChanges(this, rulesFor(this).goingBack === 'required'); }
 
+  // Story B1: a search term's words changed; the answers with uses coded
+  // under its old words are listed to look at again. One open list per
+  // term: a second change adds to it. named: whether the trail may name it.
+  reopenTermUses(word, ids, { named = true } = {}) {
+    const key = wordKey(word);
+    if (!key || !ids.length) return null;
+    const open = this.changes.made.find((c) => c.what === CHANGE.TERM && c.key === key && !this.changes.isLeft(c.id) && this.changes.openIds(c).length);
+    let change = open;
+    if (open) open.ids.push(...ids.filter((id) => !open.ids.includes(id)));
+    else {
+      change = this.changes.madeOther(CHANGE.TERM, named ? this.termName(key) : '', ids);
+      change.key = key;
+    }
+    const n = this.changes.openIds(change).length;
+    this.history.add(`The words of ${named ? `the search term “${this.termName(key)}”` : 'a search term'} changed: ${n} ${n === 1 ? 'answer with coded uses is' : 'answers with coded uses are'} listed to look at again`, CORPUS);
+    return change;
+  }
+
   // A person's decision on one reopened answer: the code still fits (a
   // changed definition), or not this code (it comes off, or for a new
   // code, the answer is looked at and left without it).
@@ -1352,6 +1402,7 @@ export class Project {
     if (change.what === CHANGE.PATTERN) this.history.add(`Read the answer from ${who} again after the pattern “${change.label}” changed in a rerun`);
     else if (change.what === CHANGE.THEORY) this.history.add(`Read the answer from ${who} again through ${change.label}`);
     else if (change.what === CHANGE.TRIAL) this.history.add(`Checked the codes of ${who} against the revised categories: they stand`);
+    else if (change.what === CHANGE.TERM) this.history.add(`Checked the codes of ${who} after ${change.label ? `the search term “${change.label}”` : 'a search term'} changed: they stand`);
     else this.history.add(`Looked again at ${who} for the new code “${change.label}”: not this code`);
   }
 
@@ -1512,6 +1563,7 @@ export class Project {
       codesLeftOut: this.codesLeftOut,
       codeCards: this.codeCards.toJSON(),
       codingTimes: this.codingTimes.toJSON(),
+      codingChanges: this.codingChanges.toJSON(),
       suggested: this.suggested.toJSON(),
       memos: this.memos.toJSON(),
       similarOpen: this.similarOpen,

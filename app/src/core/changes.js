@@ -16,7 +16,7 @@ import { sameName } from './names.js';
 // the earlier surprises are read again through it), and the first sample
 // read again with the revised categories (Mayring: after the pilot, the
 // material is coded again from the beginning).
-export const CHANGE = Object.freeze({ NEW: 'new', DEFINITION: 'definition', THEORY: 'theory', TRIAL: 'trial', PATTERN: 'pattern' });
+export const CHANGE = Object.freeze({ NEW: 'new', DEFINITION: 'definition', THEORY: 'theory', TRIAL: 'trial', PATTERN: 'pattern', TERM: 'term' });
 // What a person decided about one reopened answer.
 export const DECISION = Object.freeze({ FITS: 'fits', NOT: 'not this', CODED: 'coded', READ: 'read again' });
 
@@ -61,7 +61,8 @@ export class ChangeBook {
   // Coding an answer with the label counts as deciding it.
   coded(label, answerId) {
     // Coding a first-sample answer again counts for the first sample too.
-    for (const change of this.made.filter((c) => c.what === CHANGE.TRIAL)) if (change.ids.includes(answerId) && !(answerId in change.decided)) change.decided[answerId] = DECISION.CODED;
+    // So does recoding an answer whose coded uses a search term change reopened (story B1).
+    for (const change of this.made.filter((c) => c.what === CHANGE.TRIAL || c.what === CHANGE.TERM)) if (change.ids.includes(answerId) && !(answerId in change.decided)) change.decided[answerId] = DECISION.CODED;
     for (const change of this.madeOf(label)) if (change.ids.includes(answerId) && !(answerId in change.decided)) change.decided[answerId] = DECISION.CODED;
   }
 
@@ -103,5 +104,6 @@ export function changeName({ what, label }) {
   if (what === CHANGE.THEORY) return `Since you added the theory “${label}”`;
   if (what === CHANGE.TRIAL) return 'The first sample, coded again';
   if (what === CHANGE.PATTERN) return `Since the rerun of “${label}”`;
+  if (what === CHANGE.TERM) return label ? `Since the search term “${label}” changed` : 'Since a search term changed';
   return what === CHANGE.NEW ? `Since “${label}” was made` : `Since “${label}” changed`;
 }

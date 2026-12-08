@@ -15,7 +15,7 @@ import { mayIdentify } from './shownText.js';
 import { keywordInContext, sortLines, splitUses, writtenOnly, ORDERS } from '../core/concordance.js';
 import { mainOf, MAIN } from '../core/report.js';
 import { quoteOfLine, wordKey } from '../core/studiedWords.js';
-import { termHtml, checkHtml, addableHtml, wireTerm } from './termPanel.js';
+import { termHtml, checkHtml, addableHtml, wireTerm, reopenCodedUses } from './termPanel.js';
 import { plural } from './plural.js';
 import { collocations, MIN_PAIR, SPAN } from '../core/collocations.js';
 import { stopWordsOf } from '../core/wordCounts.js';
@@ -258,11 +258,12 @@ function wire() {
       $('#kwicForm', root).focus();
       return;
     }
+    if (isTerm(ws, st.word)) reopenCodedUses(ws, st.word, current.found, current.texts, !mayIdentify(ws, st.word));
     ws.save?.();
     if (isTerm(ws, st.word)) studied('kwicForm'); else draw('kwicForm');
   });
   for (const button of $$('[data-remove-form]', root)) {
-    button.onclick = () => { ws.project.removeWordForm(st.word, button.dataset.removeForm, { named: !mayIdentify(ws, st.word) && !mayIdentify(ws, button.dataset.removeForm) }); ws.save?.(); if (isTerm(ws, st.word)) studied('kwicForm'); else draw('kwicForm'); };
+    button.onclick = () => { ws.project.removeWordForm(st.word, button.dataset.removeForm, { named: !mayIdentify(ws, st.word) && !mayIdentify(ws, button.dataset.removeForm) }); if (isTerm(ws, st.word)) reopenCodedUses(ws, st.word, current.found, current.texts, !mayIdentify(ws, st.word)); ws.save?.(); if (isTerm(ws, st.word)) studied('kwicForm'); else draw('kwicForm'); };
   }
   for (const button of $$('[data-order]', root)) button.onclick = () => { st.order = button.dataset.order; draw(button.dataset.focus); };
   $('#kwicFileOrder', root)?.addEventListener('click', () => { st.order = ORDERS.FILE; draw('kwic-sort-after'); });

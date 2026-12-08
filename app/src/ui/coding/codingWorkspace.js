@@ -128,6 +128,7 @@ export class CodingWorkspace {
     this.answers = answersFromUnits(corpus.units);
     this.indexById = new Map(this.answers.map((a, i) => [a.id, i]));
     this.project.questionOfAnswer = (id) => this.answers[this.indexById.get(id)]?.question;
+    this.project.studentOfAnswer = (id) => { const a = this.answers[this.indexById.get(id)]; return a ? String(a.personId) : null; }; // story B1
     this.sampleDrawn = this.project.ensureFirstSample(this.answers.map((a) => a.personId)); // design round 42, saved on mount
     carryThemesIntoCodes(this.project, session.themes, (unitId) => corpus.unit(corpus.indexOf(unitId))?.answerId);
     this.numbers = blindNumbers(this.answers.map((a) => a.personId));
