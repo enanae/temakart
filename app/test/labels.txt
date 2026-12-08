@@ -1099,3 +1099,10 @@ Your second coding	plain: intracoder check (Mayring 2014)
 Compare with my first coding	plain: intracoder check (Mayring 2014)
 Put my first coding back	plain: undo of the recoding
 Recode the sample yourself	field: Mayring 2014 (intracoder agreement)
+Pattern “…” (…)	field: Nelson 2020 (pattern); design round 42
+Pattern or code to check	field: Nelson 2020 (pattern confirmation); design round 42
+Fits “…”	plain: the person's judgement that an answer fits a name, as Reviewing themes' fits (design round 42)
+Doesn’t fit	plain: opposite of Fits (design round 42)
+In the cluster or not: shown after you decide	plain: blind check, as Suggestion hidden until you decide (design round 42)
+Codes together	software: ATLAS.ti Code Co-occurrence Table; MAXQDA Code Relations Browser
+More pairs	plain: shows the rest of the list

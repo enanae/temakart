@@ -6,6 +6,7 @@
 import { sameName } from './names.js';
 import { groupStudents } from './groups.js';
 import { groupKeyOf } from './exportCheck.js';
+import { cooccurrenceRows } from './cooccurrence.js';
 
 const isoDay = (at) => new Date(at).toISOString().slice(0, 10);
 const time = (at) => new Date(at).toISOString().slice(11, 16);
@@ -74,8 +75,11 @@ export function countSheets(project, { answers, numbers, groupNames }) {
       project.codes.codesOf(a.id).map((c) => own(c, 'code name')).join('; '),
       categoriesOf(project, a.id).map((c) => own(c.name, 'category name')).join('; ')]),
   ] });
+  // Design round 44: which codes occur together.
+  if (codes.length > 1) sheets.push({ name: 'Codes together', rows: cooccurrenceRows(codes, (code) => project.codes.answersWith(code)).map((row, i) => (i === 0 ? row.map((c, j) => (j ? own(c, 'code name') : c)) : [own(row[0], 'code name'), ...row.slice(1)])) });
   sheets.push({ name: 'About', rows: [
     ['About', ''],
+    ['Codes together', 'Each cell counts the answers that have both codes, on the whole answer or on any part of it (code co-occurrence). The diagonal counts the answers with the code. It shows where codes meet, not why.'],
     ['By group', 'Each cell counts students with at least one answer that has the category or code, out of the students read in the group, as in the app. Each column name shows the group size and how many students in it were read.'],
     ['By student', 'Each cell counts that student\'s answers with the category or code.'],
     ['De-identification', 'Names and details that could identify a student are shown as placeholders such as [person 1].'],
