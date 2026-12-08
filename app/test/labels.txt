@@ -10,7 +10,6 @@
 (top level)	baseline 2026-12-06
 1. Choose focused codes	baseline 2026-12-06
 1. Choose the core category	baseline 2026-12-06
-1. Compare two categories or codes	baseline 2026-12-06
 1. The answer you were on	baseline 2026-12-06
 2. Closeness	baseline 2026-12-06
 2. Code the remaining answers	baseline 2026-12-06
@@ -21,7 +20,7 @@
 3. Code the remaining answers	baseline 2026-12-06
 3. Sort memos (theoretical sorting)	baseline 2026-12-06
 4. Where it goes wrong, measured	baseline 2026-12-06
-A code from your theory or framework	baseline 2026-12-06
+A code set in advance	field: Hsieh and Shannon 2005, codes set before coding (method review D13)
 A codebook file for a second coder	baseline 2026-12-06
 A new code, or one you have	baseline 2026-12-06
 A note on round … (optional)	baseline 2026-12-06
@@ -208,8 +207,8 @@ Coding and revising the template	baseline 2026-12-06
 Coding one question at a time: …	baseline 2026-12-06
 Coding reliability	baseline 2026-12-06
 Coding rule	baseline 2026-12-06
-Coding rule …	baseline 2026-12-06
 Coding rule:	baseline 2026-12-06
+Coding rule (optional)	plain: template analysis keeps the rule optional (King 2012)
 Column name for …	plain: names a column of the reshaped table
 Column names Rows above it are skipped …	plain: the same words, shortened (design round 23)
 Column …	baseline 2026-12-06
@@ -266,7 +265,6 @@ De-identify	baseline 2026-12-06
 Decide one by one	baseline 2026-12-06
 Decide use by use	baseline 2026-12-06
 Decision	baseline 2026-12-06
-Defined first; two coders check agreement	field: Boyatzis 1998 (coding reliability)
 Defining and naming	baseline 2026-12-06
 Defining and naming themes	baseline 2026-12-06
 Definition	baseline 2026-12-06
@@ -318,6 +316,7 @@ Find a word, or the start of one	baseline 2026-12-06
 Find answers close to this code	baseline 2026-12-06
 First ideas about this interview	baseline 2026-12-06
 First ideas about this question	baseline 2026-12-06
+Summary of this student	field: Fereday and Muir-Cochrane 2006 (summarising the data)
 First names	baseline 2026-12-06
 First template of codes	baseline 2026-12-06
 Focused code	baseline 2026-12-06
@@ -334,7 +333,6 @@ Framework matrix with summaries, and quotes	baseline 2026-12-06
 Framework method	baseline 2026-12-06
 Frequency	baseline 2026-12-06
 Frequency as a bar	baseline 2026-12-06
-From a codebook made from theory	field: Hsieh and Shannon 2005 (directed approach)
 From a codebook you revise as you code	field: King 2012 (template analysis)
 From chosen words, counted first	field: Hsieh and Shannon 2005 (summative approach)
 From reading the answers	baseline 2026-12-06
@@ -380,7 +378,6 @@ How do they relate?	baseline 2026-12-06
 How do you get there?	plain: question heading over a method’s kinds
 How is the map made?	baseline 2026-12-06
 How is this measured?	baseline 2026-12-06
-How the categories relate	baseline 2026-12-06
 How the computer reads	baseline 2026-12-06
 Hsieh and Shannon	baseline 2026-12-06
 Hsieh and Shannon 2005	field: citation
@@ -456,6 +453,7 @@ Made-up survey table (test data)	baseline 2026-12-06
 Made: …, temakart version …	baseline 2026-12-06
 Make theme	baseline 2026-12-06
 Map	baseline 2026-12-06
+Answers map	plain: the map of answers, kept apart from the thematic map (Braun and Clarke 2006)
 Map of all answers	baseline 2026-12-06
 Map of all answers (picture)	baseline 2026-12-06
 Map of all …. This is a picture: every … is also in the list. Arrow keys move between dots, Enter opens one in the list, Esc goes back to the list.	baseline 2026-12-06
@@ -476,6 +474,7 @@ Mayring’s deductive variant	baseline 2026-12-06
 Mayring’s inductive variant	baseline 2026-12-06
 Meaning units and coding	baseline 2026-12-06
 Memo	baseline 2026-12-06
+Memo on this relation	field: Charmaz 2014; Corbin and Strauss 2015 (a relation is written with its evidence)
 Memo on this relation (optional)	baseline 2026-12-06
 Memo … on … (…)	baseline 2026-12-06
 Memos	baseline 2026-12-06
@@ -577,6 +576,7 @@ Open in …	baseline 2026-12-06
 Open the answer	baseline 2026-12-06
 Open the code	baseline 2026-12-06
 Open the codebook	baseline 2026-12-06
+Your codes and notes	plain: the codes and memos a reflexive analysis keeps (Braun and Clarke 2021: no fixed codebook)
 Open the project	baseline 2026-12-06
 Open …	plain: opens a route step by its name (design round 24)
 Order File order A spread across groups	baseline 2026-12-06
@@ -799,6 +799,7 @@ Theoretical coding	baseline 2026-12-06
 Theoretical saturation	baseline 2026-12-06
 Theoretical sorting: moved a memo to place …	baseline 2026-12-06
 Theories you bring	baseline 2026-12-06
+Theory codes not found in the data	field: Fereday and Muir-Cochrane 2006; Hsieh and Shannon 2005 (codes without supporting data)
 Theory (and author, if you like)	baseline 2026-12-06
 This answer in the middle, its similar answers around it, numbered as in the list. Nearer means more similar.	baseline 2026-12-06
 This is wrong	baseline 2026-12-06
@@ -1211,6 +1212,7 @@ Empirical close coding	field: Tjora 2021 (empirinær koding, step 1 of SDI)
 Code grouping	field: Tjora 2021 (kodegruppering, step 2 of SDI)
 Concept development	field: Tjora 2021 (begrepsutvikling, step 3 of SDI)
 Concept …	field: Tjora 2021 (begrepsutvikling: one concept per code group)
+Central organising concept …	field: Braun and Clarke 2019, 2021 (central organising concept)
 What is this code group about?	field: Tjora 2021 (concept test: what is this about?)
 Code in vivo	software: NVivo "Code In Vivo", ATLAS.ti "Code in Vivo"; field: in vivo codes, Strauss 1987, Charmaz 2014, Saldaña 2021
 Analysis	field: Braun and Clarke 2006 ("analytic narrative"); Elo and Kyngäs 2008 (description of the category); design round 53
@@ -1329,6 +1331,13 @@ Place each account	field: each participant's account placed in one category of d
 Level … ·	field: level of the outcome space, Åkerlind 2005 (design round 57)
 0 Not placed yet	plain: key 0 and the column of accounts not placed (design round 57)
 Account of …	field: a participant's whole account, Åkerlind 2005 (design round 57)
+Source	plain: where a code set in advance comes from (method review D13; Hsieh and Shannon 2005: codes from theory or prior research)
+Where it comes from: a theory, an earlier study, the interview guide	plain: placeholder for the Source field (method review D13)
+1. Compare two … or codes	baseline 2026-12-06
+How the … relate	baseline 2026-12-06
+Integrative themes and links	field: King 2012 (integrative themes)
+What is the one idea these codes share? A shared topic is not enough.	field: Braun and Clarke 2019, 2021 (a theme is a shared meaning, not a topic)
+Thematic map	field: Braun and Clarke 2006 (thematic map)
 Also in	plain: a code also put in a second theme or category, where the method allows it (Braun and Clarke 2006; King 2012), design round 57
 Also put the code “…” in “…”	plain: audit trail for a code put in a second category (design round 57)
 A code can sit in more than one …	plain: Braun and Clarke 2006; King 2012: a code in several themes (design round 57)

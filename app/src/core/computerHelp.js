@@ -19,6 +19,10 @@ export const STOPS = Object.freeze([
 // computer first; similar answers while reading or theme suggestions put it
 // beside you; otherwise it shows things only when you open them.
 export function stopFrom({ help, isOn }) {
+  // Method review (8 Dec, S12): summative content analysis counts chosen
+  // words; unless a tool that finds answers is switched on, the computer
+  // suggests nothing, so no stop is named.
+  if (help === HELPS.WORDS && !['growTheme', 'negativeCases', 'outliers'].some(isOn)) return null;
   if (isOn('patterns')) return 'first';
   if (helpBuilt(help) === HELPS.WHILE || isOn('growTheme')) return 'while';
   return 'after';

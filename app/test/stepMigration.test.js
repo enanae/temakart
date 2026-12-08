@@ -25,7 +25,8 @@ const toolAt = (project) => routeOf(project)[project.step].tool;
 test('a project saved before round 5 opens on the step it was on', () => {
   // [method, kind, saved step, tool that step opened before round 5]
   const cases = [
-    ['qca', 'eloKyngas', 4, 'codeCards'],
+    // The Codebook step left this route in version 16: the next step.
+    ['qca', 'eloKyngas', 4, 'categories'],
     ['qca', 'eloKyngas', 7, 'compare'],
     ['qca', 'mayringInductive', 5, 'codeCards'],
     // Memos left the route in version 8: back to the step before it.
@@ -74,7 +75,7 @@ test('routes version 11: a project on a step that is gone opens the step with th
 test('a step whose tool left the route opens the next step that is still there', () => {
   const project = projectWith('qca', 'eloKyngas', 3); // Grow a theme
   moveSavedStep(project, BEFORE);
-  assert.equal(toolAt(project), 'codeCards');
+  assert.equal(toolAt(project), 'categories', 'Codebook left too, in version 16');
   const marton = projectWith('phen', 'marton', 4); // what separates them
   moveSavedStep(marton, BEFORE);
   assert.equal(toolAt(marton), 'outcomeSpace');
@@ -82,7 +83,7 @@ test('a step whose tool left the route opens the next step that is still there',
 
 test('a project saved after round 5, or with its route changed by the person, is left as it is', () => {
   const later = projectWith('qca', 'eloKyngas', 4);
-  moveSavedStep(later, AFTER, 2);
+  moveSavedStep(later, AFTER, ROUTES_VERSION);
   assert.equal(later.step, 4);
   const own = projectWith('qca', 'eloKyngas', 4);
   own.method.tools = { growTheme: true };
@@ -117,7 +118,8 @@ test('matchingStep falls back to the last step when nothing after is left', () =
 test('an Åkerlind project saved with routes version 1 opens on the step it was on', () => {
   // [saved step, tool that step opened in version 1]
   // Routes version 14: the Test step opens the Reviewing columns.
-  const cases = [[2, 'familiarisation'], [3, 'categories'], [4, 'reviewThemes'], [5, 'outcomeSpace'], [6, 'compare'], [7, 'readCode'], [8, 'report']];
+  // Routes version 16: Compare groups left the route, so its step opens the next.
+  const cases = [[2, 'familiarisation'], [3, 'categories'], [4, 'reviewThemes'], [5, 'outcomeSpace'], [6, 'report'], [7, 'readCode'], [8, 'report']];
   for (const [step, tool] of cases) {
     const project = projectWith('phen', 'akerlind', step);
     moveSavedStep(project, AFTER, undefined);

@@ -124,7 +124,8 @@ test('one model: a codebook project saved on the old similar step reopens on the
   const { presetFor } = await import('../src/core/methods.js');
   const p = presetFor('ta', 'codebook');
   const project = { method: { id: 'ta', kind: 'codebook', tools: {} }, help: p.help };
-  const old = routeOf(project, { withSimilarStep: true });
+  // Relate came in with routes version 16; the old route was without it.
+  const old = routeOf({ ...project, method: { ...project.method, tools: { relate: false } } }, { withSimilarStep: true, before16: true });
   const growAt = old.findIndex((s) => s.tool === 'growTheme');
   const onGrow = { ...project, step: growAt };
   moveSavedStep(onGrow, Date.now(), 8);

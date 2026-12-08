@@ -61,7 +61,8 @@ function approachesHtml(state) {
   const family = familyOf(state.method);
   if (!family || family.approaches.length < 2) return '';
   const here = approachOf(state.method, state.kind);
-  const term = (a) => a.term || GROUPS.find((g) => g.id === methodById(a.method).group)?.term;
+  // shownAs: words in place of the starting point (summative, method review S12).
+  const term = (a) => a.shownAs || a.term || GROUPS.find((g) => g.id === methodById(a.method).group)?.term;
   const cite = (a) => (a.kind ? `, ${kindOf(methodById(a.method), a.kind).cite}` : '');
   const radios = family.approaches.map((a, k) => {
     const on = a === here;
@@ -73,7 +74,7 @@ function approachesHtml(state) {
 
 function kindsHtml(method, kind) {
   if (approachOf(method.id, kind.id)?.kind) return ''; // the approach is the kind
-  if (method.kinds.length === 1) return `${kind.note ? `<p class="small">${esc(kind.note)}</p>` : ''}<p>${stopWordsHtml([stopOfKind(method.id, kind.id)])}</p>`;
+  if (method.kinds.length === 1) return `${kind.note ? `<p class="small">${esc(kind.note)}</p>` : ''}${stopOfKind(method.id, kind.id) ? `<p>${stopWordsHtml([stopOfKind(method.id, kind.id)])}</p>` : ''}`;
   const radios = method.kinds.map((k) => `<button class="kind${k.id === kind.id ? ' on' : ''}" role="radio" data-kind="${k.id}" data-focus="kind-${k.id}"
       aria-checked="${k.id === kind.id}" tabindex="${k.id === kind.id ? 0 : -1}">${choiceHtml(k.does, k.cite, [stopOfKind(method.id, k.id)])}</button>`).join('');
   return `<div class="mthPart"><h3 id="kindsLabel">How do you get there?</h3>

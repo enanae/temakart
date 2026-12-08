@@ -13,7 +13,8 @@ import { groupStudents, countByGroup, SMALL_GROUP, smallGroupsWarning } from '..
 import { markedHtml } from './parts.js';
 import { stripHtml, studentWidth, STRIP_KEY } from '../groupStrip.js';
 import { wordsView, wireWords, countsView, wireCounts } from './corpusViews.js';
-import { corpusToolOn } from '../../core/route.js';
+import { corpusToolOn, toolOn } from '../../core/route.js';
+import { groupWords } from '../../core/methods.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { variablesView, wireVariables, againstButton, againstOf } from './variablesView.js';
 import { usesVariables } from '../../core/variables.js';
@@ -62,6 +63,8 @@ const rowWord = (ws) => (viewOf(ws) === 'codes' ? 'code' : 'category');
 // by group, in place of Categories by group and Codes by group.
 const viewOf = (ws) => {
   if (usesVariables(ws.project.method)) return ['words', 'counts'].includes(ws.compareView) ? ws.compareView : 'variables';
+  const noCategories = ws.project.method && !toolOn(ws.project, 'categories') && !ws.project.categories.categories.length;
+  if (noCategories && (ws.compareView ?? 'categories') === 'categories') return 'codes';
   return ws.compareView ?? (ws.project.method?.called === 'codes' ? 'codes' : 'categories');
 };
 
@@ -133,7 +136,11 @@ function expectationBox(ws) {
 function viewSwitch(ws) {
   const view = viewOf(ws);
   // The Map view (one map per group, G3) was dropped after round 5 (G5).
-  const views = (usesVariables(ws.project.method) ? [['variables', 'Variables by group', null], ...VIEWS.slice(2)] : VIEWS).filter(([, , tool]) => !tool || corpusToolOn(ws.project, tool));
+  // Method review (8 Dec, S12, F17, H10): the tab says the method's own
+  // word for a group of codes, and a route without categories has none.
+  const own = VIEWS.map(([id, label, tool]) => [id, id === 'categories' ? `${groupWords(ws.project.method).Many} by group` : label, tool])
+    .filter(([id]) => id !== 'categories' || !ws.project.method || toolOn(ws.project, 'categories') || ws.project.categories.categories.length);
+  const views = (usesVariables(ws.project.method) ? [['variables', 'Variables by group', null], ...VIEWS.slice(2)] : own).filter(([, , tool]) => !tool || corpusToolOn(ws.project, tool));
   return `<div class="seg cmpView" role="group" data-arrows aria-label="Show">${views.map(([id, label]) => `<button class="${view === id ? 'on' : ''}" data-view="${id}" data-focus="view-${id}" aria-pressed="${view === id}">${label}</button>`).join('')}</div>`;
 }
 
@@ -192,7 +199,7 @@ export function renderCompareTab(body, ws) {
   body.innerHTML = `${intro}
     <div class="cmpTop">${viewSwitch(ws)}</div>
     <div class="cmpTop">
-      <div><h2>Your ${rowWord(ws) === 'code' ? 'codes' : 'categories'} by group</h2><span class="small">Students out of those read in each group</span></div>
+      <div><h2>Your ${rowWord(ws) === 'code' ? 'codes' : groupWords(ws.project.method).many} by group</h2><span class="small">Students out of those read in each group</span></div>
       ${switcher(ws)}
     </div>
     <div class="cmpBody${groups.length > WIDE_FROM ? ' wide' : ''}">

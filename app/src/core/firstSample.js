@@ -20,11 +20,12 @@ export const MIN_STUDENTS = 5;
 // routes already have the sample as steps (two coders code a sample, then
 // code the rest), so a second way to do it would only compete.
 const SOURCES = {
-  // Method review (8 Dec 2026, QCA Q4): Elo and Kyngäs and Graneheim and
-  // Lundman prescribe no trial coding; Schreier's pilot phase is the source.
-  'qca/eloKyngas': 'a pilot phase on part of the material (Schreier 2012)',
-  'qca/graneheim': 'a pilot phase on part of the material (Schreier 2012)',
-  qca: 'trial coding on part of the material (Schreier 2012; Mayring 2014: revise the categories after 10 to 50% of the material)',
+  // Method review (8 Dec 2026, QCA Q4, second pass): only Mayring's
+  // inductive category formation revises the categories after part of the
+  // material. Elo and Kyngäs, Graneheim and Lundman and Malterud prescribe
+  // no trial coding, so they start on the whole file; the Method panel can
+  // still switch a first sample on, with a neutral source line.
+  'qca/mayringInductive': 'trial coding on part of the material (Schreier 2012; Mayring 2014: revise the categories after 10 to 50% of the material)',
   dca: 'trial coding on part of the material (Mayring 2014; Schreier 2012)',
   hyb: 'testing the code manual on a sample before applying it to all answers (Fereday and Muir-Cochrane 2006)',
   fw: 'coding the first transcripts before writing the working analytical framework (Gale and colleagues 2013)',

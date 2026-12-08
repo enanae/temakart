@@ -154,10 +154,18 @@ function relationsHtml(ws) {
   const name = (thing) => oneAbout(ws, thing);
   const core = relations.core ? `<p><b>Core category:</b> ${name(relations.core)}</p>` : '';
   const items = relations.relations.map((r) => `<li>${name(r.from)} <b>${esc(r.words)}</b> ${name(r.to)}</li>`).join('');
-  return `<section class="reportCat" aria-labelledby="extraRelations"><h4 id="extraRelations">How the categories relate</h4>
+  return `<section class="reportCat" aria-labelledby="extraRelations"><h4 id="extraRelations">How the ${groupWords(ws.project.method).many} relate</h4>
     ${core}${items ? `<ul class="reportList">${items}</ul>` : '<p class="small">No relations written yet.</p><p data-help="Relations">Relations are written in the step that compares two categories or codes and relates them.</p>'}</section>`;
 }
 
-const PARTS = { relations: relationsHtml, separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml };
+// Method review H11: codes brought from theory that no answer has.
+function unusedHtml(ws) {
+  const { project } = ws;
+  const unused = project.codeNames().filter((code) => project.codeCards.of(code).fromCodebook && !project.codes.answersWith(code).length);
+  return `<section class="reportCat" aria-labelledby="extraUnused"><h4 id="extraUnused">Theory codes not found in the data</h4>
+    ${unused.length ? `<ul class="reportList">${unused.map((code) => `<li>${esc(code)}</li>`).join('')}</ul>` : '<p class="small">Every code from your codebook was applied to at least one answer.</p>'}</section>`;
+}
+
+const PARTS = { unused: unusedHtml, relations: relationsHtml, separates: separatesHtml, memos: memosHtml, counts: countsHtml, agreement: agreementHtml, noCode: noCodeHtml, surprises: surprisesHtml };
 
 export const extrasHtml = (ws, extras, context) => extras.map((part) => PARTS[part](ws, context)).join('');

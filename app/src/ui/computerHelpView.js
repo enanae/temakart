@@ -16,6 +16,7 @@ import { toolById } from '../core/methods.js';
 const STOP_WORDS = { first: 'first', while: 'while you read', after: 'after you code' };
 export function stopWordsHtml(ids) {
   const words = STOPS.filter((s) => ids.includes(s.id)).map((s) => STOP_WORDS[s.id]);
+  if (!words.length) return '';
   const list = words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0];
   return `<span class="small stopWords">Computer suggests ${esc(list)}</span>`;
 }

@@ -7,7 +7,7 @@ import { hlName } from '../highlight.js';
 import { usesVariables, variableOf, valueNumber, answersWithTwoValues, isOrdinal } from '../../core/variables.js';
 import { $, $$, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
-import { startOf, startsFromCodebook } from '../../core/methods.js';
+import { startOf, startsFromCodebook, groupWords } from '../../core/methods.js';
 import { plural } from '../plural.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
@@ -54,6 +54,7 @@ function reportHtml(ws) {
   // An example is kept only when its words appear in exactly one answer.
   if (r.examplesFound) parts.push(`${plural(r.examplesFound, 'example')} matched to an answer in this file.`);
   if (r.examplesMissing) parts.push(`${plural(r.examplesMissing, 'example')} did not match exactly one answer in this file, so ${r.examplesMissing === 1 ? 'it was' : 'they were'} left out; you can choose one in the codebook entry.`);
+  if (r.grouped) parts.push(`${plural(r.grouped, 'code')} grouped into ${plural(r.categories, groupWords(ws.project.method).one, groupWords(ws.project.method).many)} from its Category column.`);
   if (r.groups) parts.push(`${plural(r.groups, 'group of codes', 'groups of codes')} in it ${r.groups === 1 ? 'was' : 'were'} not imported; group your codes into categories on their own step.`);
   if (r.kept.length) parts.push(`Your own text was kept for the ${r.kept.map(esc).join(', ')}.`);
   if (r.deid?.applied) parts.push(`${plural(r.deid.applied, 'de-identification decision')} came with it and now show in your answers.`);
@@ -96,8 +97,15 @@ function codeList(ws, shown) {
   };
   const rows = usesVariables(ws.project.method) ? variableRows(ws, counts, shown, row) : origin && !ws.project.categories.top.length ? originRows(counts, row, fromBook) : groupedRows(ws, counts, shown, row);
   const undefinedCount = counts.filter(({ code }) => !isDefined(ws, code)).length;
-  const note = undefinedCount ? `${plural(undefinedCount, 'code')} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. ${ws.keepsCodebook() ? 'Defining them helps before you hand the codebook to a second coder.' : 'A definition also helps find answers close to the code.'}` : 'Every code has a definition.';
+  const note = undefinedCount ? `${plural(undefinedCount, 'code')} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. ${ws.keepsCodebook() && !isTemplate(ws.project.method) ? 'Defining them helps before you hand the codebook to a second coder.' : 'A definition also helps find answers close to the code.'}` : 'Every code has a definition.';
   return `<div class="bookList pane" data-arrows role="group" aria-labelledby="bookCount"><h2 id="bookCount">${plural(counts.length, 'code')}</h2><p class="small" id="bookNote">${note}</p>${rows}</div>`;
+}
+
+// Method review F14: template analysis does not hold coding to agreement
+// between coders (King 2012; Braun and Clarke 2021), so its codebook does
+// not point towards a second coder and the coding rule is optional.
+function isTemplate(method) {
+  return method?.id === 'ta' && method.kind === 'codebook';
 }
 
 // Design round 54: before there are categories, the codebook's own codes
@@ -319,7 +327,7 @@ function categoryLine(ws, code) {
 const originLine = (origin) => (origin ? `<p class="small cardOrigin">Started from a computer suggestion: ${esc(origin)}</p>` : '');
 
 function card(ws, code) {
-  const { definition, rule } = ws.project.codeCards.of(code);
+  const { definition, rule, source } = ws.project.codeCards.of(code);
   return `<div class="codeCard pane">
     <label class="cardField"><span>Name</span>
       <input class="field" id="cardCodeField" data-focus="cardCodeField" value="${esc(code)}" autocomplete="off" aria-describedby="nameError"></label>
@@ -330,8 +338,10 @@ function card(ws, code) {
     <div class="cardField"><span>Example</span>${exampleBox(ws, code)}</div>
     <div class="nav">${panelButton(ws, 'example', code)}</div>
     ${ws.bookPanel === 'example' ? panelBody(ws, code) : ''}
-    ${ws.keepsCodebook() || rule ? `<label class="cardField"><span>Coding rule</span>
+    ${ws.keepsCodebook() || rule ? `<label class="cardField"><span>${isTemplate(ws.project.method) ? 'Coding rule (optional)' : 'Coding rule'}</span>
       <textarea class="field" data-card="rule" data-focus="card-rule" rows="2" placeholder="For borderline answers: when does it count, and when not?">${esc(rule)}</textarea></label>` : ''}
+    ${codingWordsGroup(ws) !== 'inductive' || source ? `<label class="cardField"><span>Source</span>
+      <input class="field" data-card="source" data-focus="card-source" value="${esc(source)}" placeholder="Where it comes from: a theory, an earlier study, the interview guide" autocomplete="off"></label>` : ''}
     ${changeLine(ws, code)}
     ${suggestedLine(ws, code)}
     ${['recheck', 'versions'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
@@ -347,7 +357,7 @@ function card(ws, code) {
 function defineHtml(ws) {
   if (codingWordsGroup(ws) === 'inductive') return '';
   return `<form class="newTheme defineCode" id="defineCode">
-    <input class="field" id="defineField" data-focus="defineField" placeholder="A code from your theory or framework" aria-label="New code for the codebook" aria-describedby="defineError" autocomplete="off">
+    <input class="field" id="defineField" data-focus="defineField" placeholder="A code set in advance" aria-label="New code for the codebook" aria-describedby="defineError" autocomplete="off">
     <button class="btn small make" type="submit" data-focus="defineField">Add code</button>
     <p class="formError" id="defineError" role="alert"></p></form>`;
 }

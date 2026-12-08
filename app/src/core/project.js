@@ -59,7 +59,7 @@ function noteCodes(entries, answerIds, codes) {
 // (core/stepMigration.js). 1: up to 6 December 2026. 2: Åkerlind's
 // phenomenography reads and codes before drafting categories. 3: grounded
 // theory no longer has a Codebook step (focused coding, round 1 design).
-export const ROUTES_VERSION = 15;
+export const ROUTES_VERSION = 16;
 
 // Step names kept in visitedSteps and workedSteps; a renamed step keeps
 // its mark (design round 39: the grounded theory saturation step also
@@ -732,7 +732,7 @@ export class Project {
       const given = Boolean(row.example || row.exampleId);
       const example = given ? exampleOf(row) : null;
       if (given) report[example ? 'examplesFound' : 'examplesMissing']++;
-      const incoming = { definition: row.definition, rule: row.rule, example };
+      const incoming = { definition: row.definition, rule: row.rule, source: row.source, example };
       for (const [field, value] of Object.entries(incoming)) {
         if (!value) continue;
         const own = this.codeCards.of(code)[field];
@@ -741,9 +741,20 @@ export class Project {
       }
       this.codeCards.commit(code);
     }
+    // Method review (8 Dec, D9): a Category column groups the codes, as a
+    // theory's main categories do; a code already in a category stays.
+    const byCategory = new Map();
+    for (const row of rows) if (row.category) byCategory.set(row.category, [...(byCategory.get(row.category) ?? []), row.name]);
+    if (byCategory.size) {
+      const tree = [...byCategory].map(([name, codes]) => ({ name, children: codes.map((code) => ({ name: code, children: [] })) }));
+      const grouped = this.categories.bringInTree(tree, (name) => (byCategory.has(name) ? null : this.findCode(name) ?? null));
+      report.categories = grouped.made;
+      report.grouped = grouped.placed;
+    }
     const from = sheetName ? `“${fileName}” (sheet ${sheetName})` : `“${fileName}”`;
     const kept = report.kept.length ? `; kept your own ${report.kept.length === 1 ? report.kept[0] : `text in ${report.kept.length} places`}` : '';
-    this.history.add(`Imported a codebook with ${rows.length} ${rows.length === 1 ? 'code' : 'codes'} from ${from}${kept}`);
+    const grouped = report.grouped ? `; grouped ${report.grouped} ${report.grouped === 1 ? 'code' : 'codes'} into ${report.categories} ${report.categories === 1 ? 'category' : 'categories'} from its Category column` : '';
+    this.history.add(`Imported a codebook with ${rows.length} ${rows.length === 1 ? 'code' : 'codes'} from ${from}${grouped}${kept}`);
     return report;
   }
 
@@ -909,7 +920,7 @@ export class Project {
       this.history.add('Switched off the first sample: every step counts the whole file', METHOD);
       return;
     }
-    const source = sampleSourceOf(this.method) ?? 'developing the codes on part of the material before coding the rest (Schreier 2012)';
+    const source = sampleSourceOf(this.method) ?? 'a pilot phase on part of the material (Schreier 2012)';
     const drawn = drawSample(personIds, seed);
     if (!drawn) return;
     this.firstSample = { ...drawn, source, done: false };

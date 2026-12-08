@@ -45,6 +45,9 @@ const DRAFT_KIND = {
   reliability: 'the coding reliability variant',
   mayringInductive: 'Mayring’s inductive variant',
   mayringDeductive: 'Mayring’s deductive variant',
+  // Method review (8 Dec, CGT F1): Nelson's computational grounded theory
+  // is computer-led, not a constant-comparison process theory.
+  computational: 'Nelson’s computational grounded theory: computer-led pattern detection, guided reading, then a confirmation test',
 };
 
 // Method review (8 Dec 2026): a kind whose sources leave the starting
@@ -52,7 +55,10 @@ const DRAFT_KIND = {
 // names no approach term (Braun and Clarke 2021: reflexive thematic
 // analysis can be inductive or deductive; Timmermans and Tavory 2012:
 // abduction is not deduction plus induction).
-const NO_TERM = new Set(['reflexive', 'timmermans']);
+const NO_TERM = new Set(['reflexive', 'timmermans', 'computational']);
+// Method review (8 Dec, GT3): grounded theory's later stages are abductive
+// (Bryant 2017 calls the inductive label erroneous).
+const TERM_OF = { gt: 'inductive and abductive' };
 // Kinds whose first sample tries out a codebook that already exists,
 // rather than developing the codes on it.
 const TRIES_CODEBOOK = new Set(['dca', 'hyb']);
@@ -68,7 +74,7 @@ export function methodDraft(project, facts) {
 
   if (method && method.id !== 'own') {
     const group = GROUPS.find((g) => g.id === method.group);
-    const term = NO_TERM.has(kind.id) ? null : approachOf(method.id, kind.id)?.term ?? group?.term;
+    const term = NO_TERM.has(kind.id) ? null : TERM_OF[method.id] ?? approachOf(method.id, kind.id)?.term ?? group?.term;
     // Design round 33 (round 12 walk): the draft names the method and its
     // source, but never describes the method's textbook steps: those
     // sentences claimed focused coding, theoretical coding and memos that

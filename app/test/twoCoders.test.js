@@ -91,7 +91,7 @@ test('F1: the codebook file holds codes, cards, settings and plain memos on code
   assert.ok(!all.includes('An answer memo'), 'memos on answers stay out');
   assert.ok(!all.includes('She wrote'), 'a memo that quotes an answer stays out unless ticked');
   assert.deepEqual(sheets.map((s) => s.name), ['Codebook', 'About this file', 'Memos on codes']);
-  assert.deepEqual(sheets[0].rows, [['Code', 'Definition', 'Coding rule', 'Example answer id'], ['fagspråk', 'Words from the subject', 'Only language', 'B14'], ['tid', '', '', '']]);
+  assert.deepEqual(sheets[0].rows, [['Code', 'Definition', 'Coding rule', 'Example answer id', 'Source'], ['fagspråk', 'Words from the subject', 'Only language', 'B14', ''], ['tid', '', '', '', '']]);
   const about = Object.fromEntries(sheets[1].rows);
   assert.match(about['Memos that quote an answer'], /^1 memo quotes an answer, so it was left out\.$/);
   assert.equal(about['Method'], 'Thematic analysis, Coding reliability');
