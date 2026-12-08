@@ -23,7 +23,7 @@ import { shapeHtml } from './dataShapeView.js';
 // Shown beside each answer unless the person changes it: the group people
 // most often compare. Personal details such as gender and age stay off,
 // and so do rating statements (one contained "studieprogram").
-const SHOWN_BY_DEFAULT = /fakultet|faculty|department|institutt|studieprogram|studprog|programme/i;
+const SHOWN_BY_DEFAULT = /fakultet|faculty|department|institutt|prog/i; // studieprogram, studprog, stdprog, programme
 const QUESTION_NAMES = /spørsmålsnr|question ?n|spm|question|spørsmål/i;
 const BARS = 3;
 const SAMPLE_CHARS = 90;

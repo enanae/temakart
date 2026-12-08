@@ -38,7 +38,7 @@ const MAX_SCALE_VALUE = 10;
 const MANY_NUMBERS = 12; // more different numbers than this: ranges
 const RANGES = 4;
 
-const CONSENT_NAMES = /samtykk|consent/i;
+const CONSENT_NAMES = /samty|consent/i; // samtykke, samtykker, samtyk (real exports shorten names)
 const YES = /^(ja|yes|y|j|1|true|sant)$/i;
 const NO = /^(nei|no|n|0|false|usant)$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}([ T]\d{2}:\d{2}(:\d{2})?)?$/;
