@@ -19,6 +19,7 @@ import { plural } from '../plural.js';
 import { closenessLabel } from '../../core/closeness.js';
 import { typicalOrder } from '../../core/groupRuns.js';
 import { toolOn } from '../../core/route.js';
+import { misleadLine } from '../../core/computerHelp.js';
 import { markedHtml } from './parts.js';
 import { searchedWith } from '../../core/closeToCode.js';
 import { fromSearch, sampleOf, seedFor, nearestCoded, wouldSuggest, agreement, SAMPLE_SIZE, patternSample, patternFit, patternFitReading } from '../../core/suggestionSources.js';
@@ -34,7 +35,10 @@ const TAB_NAMES = {
 // The tab a step opens on.
 const KIND_OF_TOOL = { growTheme: FLAG_KINDS.SUGGESTIONS, negativeCases: FLAG_KINDS.NEGATIVE, outliers: FLAG_KINDS.OUTLIERS };
 
-const HELP = 'The computer points, you decide. It reads meaning, not opinion, and may miss irony or dialect. Suggestions are answers close in meaning to the ones you coded, but without the code. Negative cases are coded answers unlike the rest of their code. Outliers are answers with no close neighbour in anyone else\'s answers; very short answers and answers that repeat someone else\'s sentence are left out. Skip moves an answer to the end of the list for now.';
+// Design round 51: what each tab's computer output is, for Help's "Computer
+// help here", and its one "Can mislead" line on the screen, where the
+// suggestion meets the decision.
+const TOOL_OF_KIND = { suggestions: 'growTheme', negative: 'negativeCases', outliers: 'outliers' };
 
 // [{ i, best }] per answer (index in ws.answers), the loneliest paragraph's
 // best closeness, in the order the paragraphs were found.
@@ -339,7 +343,7 @@ function outlierHtml(ws, list) {
 
 export function renderFlaggedTab(body, ws) {
   const { shown, open } = tabsOf(ws);
-  const help = `<p data-help="">${esc(HELP)}</p>`;
+  const help = `<span hidden data-computer="${shown.map((k) => TOOL_OF_KIND[k]).join(' ')}"></span>`;
   if (!ws.hasMeaning) {
     body.innerHTML = `${help}${readyLineHtml(ws, 'The computer compares each answer with the answers closest to it.', { waiting: true })}`;
     return;
@@ -372,7 +376,8 @@ export function renderFlaggedTab(body, ws) {
       ? suggestionHtml(ws, code, lists[FLAG_KINDS.SUGGESTIONS], hiddenFirst(ws), lists.source)
       : negativeHtml(ws, code, lists[FLAG_KINDS.NEGATIVE], lists.codedCount, hiddenFirst(ws)));
   }
-  body.innerHTML = `${help}${tabs}<div class="flagPanel" role="region" aria-label="${tabName(ws, open)}">${panel}</div>`;
+  const misled = pattern ? '' : `<p class="small misleadLine">${esc(misleadLine(TOOL_OF_KIND[open]))}</p>`;
+  body.innerHTML = `${help}${tabs}<div class="flagPanel" role="region" aria-label="${tabName(ws, open)}">${misled}${panel}</div>`;
   wire(body, ws, open, code, lists, pattern);
 }
 

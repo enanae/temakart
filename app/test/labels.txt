@@ -1196,3 +1196,8 @@ Patterns and codes to check	plain: same as the Pattern or code to check picker (
 Show fewer	plain: opposite of Show all (guidelines round 8 Dec, step list things)
 How these …s were made	plain: the run sentence, stability bars and earlier runs under the clusters (guidelines round 8 Dec, round 15 cause 3)
 Clusters	field: Nelson 2020 clusters (guidelines round 8 Dec, step list things)
+Can mislead: …	plain: design round 29 (computer help guidance, 7 Dec), same words as the Method panel's Can mislead list; design round 51 puts the line beside the computer's output
+Computer help here	plain: design round 51 (Help panels by job); 'computer help' is the app's word since design round 29
+In your methods section draft	guide
+This step in …	plain: design round 51; followed by the method's own name
+Words to check	plain: the De-identify step's own words since design round 23 ("15 words to check")

@@ -121,7 +121,9 @@ function chooseQuotesHtml(ws, category) {
     <ul class="reportQuotes">${items}</ul>${more ? `<p class="small">${plural(more, 'more passage')} after these.</p>` : ''}`;
 }
 
-function draftFacts(ws) {
+// light: without the steps not started (design round 51: a step's Help asks
+// for its own sentences only).
+export function draftFacts(ws, { light = false } = {}) {
   const { answers } = answersOf(ws);
   return {
     answers: answers.length,
@@ -130,7 +132,7 @@ function draftFacts(ws) {
     groupNames: groupNamesOf(ws),
     toolOn: (id) => (ws.project.method ? toolOn(ws.project, id) : false),
     version: BUILD_ID,
-    notDone: stepsNotStarted(ws),
+    notDone: light ? [] : stepsNotStarted(ws),
   };
 }
 

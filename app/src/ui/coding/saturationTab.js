@@ -91,7 +91,7 @@ function table(curve, shown) {
 function orderLine(project, curve) {
   const counts = project.readingWays.countOf(curve.order);
   const parts = [WAYS.VARIATION, WAYS.MIXED, WAYS.OTHER].filter((w) => counts[w]).map((w) => `${counts[w].toLocaleString('en-GB')} by ${WAY_NAMES[w]}`);
-  if (counts.unknown) parts.push(`${counts.unknown.toLocaleString('en-GB')} with no way kept (the answer you started on, or read before this update)`);
+  if (counts.unknown) parts.push(`${counts.unknown.toLocaleString('en-GB')} reached in a way not recorded (the answer you started on, or read before this update)`);
   return `Reading order: of the ${plural(curve.answers, 'answer')} counted, you first reached ${parts.join('; ')}. Read by maximum variation, new codes tend to come early, so the bars fall sooner than in a random order.`;
 }
 

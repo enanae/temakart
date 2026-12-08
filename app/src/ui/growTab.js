@@ -129,7 +129,7 @@ export function renderGrowTab(body, ws) {
       </div>
       <div class="box">
         <h2>More like these</h2>
-        <p data-help="Theme suggestions">Answers close to the ones you confirmed. Nothing joins the theme until you say yes.</p><p class="small keyHint">Keys: <kbd>Y</kbd> yes, <kbd>N</kbd> no.</p>
+        <p data-help="Theme suggestions" data-computer="growTheme">Answers close to the ones you confirmed. Nothing joins the theme until you say yes.</p><p class="small keyHint">Keys: <kbd>Y</kbd> yes, <kbd>N</kbd> no.</p>
         ${proposalList(ws, theme, proposals)}
       </div>
     </div>`;

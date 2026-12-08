@@ -4,6 +4,7 @@
 // on its button. K is Back here, as in every step (round 4, R10).
 // The move buttons sit at the top of the answer, so they stay in place
 // whatever the answer's length; on a phone they sit in a bar at the bottom.
+import { misleadLine } from '../../core/computerHelp.js';
 import { readyLineHtml } from './readyLine.js';
 import { codeTint } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
@@ -381,14 +382,16 @@ function similarBox(ws, inPanel = false) {
     ? '<button class="btn small show" id="sealAgain" data-focus="sealAgain">Hide again</button>'
     : '<button class="btn small show" id="openForGood" data-focus="openForGood">Show from now on</button>';
   const whyButton = `<button class="btn small show${why.open ? ' on' : ''}" id="whyThese" data-focus="whyThese" aria-pressed="${why.open}">Why these?</button>`;
-  const note = `<p class="small nearNote">${list.some(([j]) => hasSentences(ws.answer(j).text)) ? 'Underlined: the sentence with most words in common. ' : ''}Press one to open it.</p>`;
+  // Design round 51: the one place where the computer's similar answers meet
+  // the person's coding, so its "Can mislead" line is said here.
+  const note = `<p class="small nearNote" data-computer="similar">${list.some(([j]) => hasSentences(ws.answer(j).text)) ? 'Underlined: the sentence with most words in common. ' : ''}Press one to open it.</p><p class="small misleadLine">${esc(misleadLine('similar'))}</p>`;
   // Design round 32: in the panel the tab names the view, so the note and
   // its buttons share the space beside the picture; no row of its own.
   const top = inPanel
     ? `<div class="nearTop"><div class="sideHead inPanel">${note}<div class="nav">${whyButton}${seal}</div></div>`
     : `<div class="sideHead"><h2>Similar answers</h2>${whyButton}${seal}</div>
     <div class="nearTop">${note}`;
-  return `<div class="similarOpen">${top}<p data-help="Similar answers">Press a similar answer to open it${apply ? `, or apply code “${esc(apply)}” to it` : ''}. Closer to the middle of the picture is more similar. “Why these?” shows how close each one is and the words it shares; how closeness is measured is under Method, Computational tools.</p><div class="nearMap" id="nearMap"></div></div>
+  return `<div class="similarOpen">${top}<p data-help="Similar answers">Press a similar answer to open it${apply ? `, or apply code “${esc(apply)}” to it` : ''}. Closer to the middle of the picture is more similar. “Why these?” shows how close each one is and the words it shares.</p><div class="nearMap" id="nearMap"></div></div>
     ${why.open ? whyHtml(ws, list) : ''}
     <div class="cards" data-arrows role="group" aria-label="Similar answers">${cards}</div></div>`;
 }
@@ -453,7 +456,7 @@ export function renderReadCodeTab(body, ws) {
       </form>
       </div>
       <p class="small keyLine" id="codeKeys">${keyText}</p>
-      ${sentences ? '<p class="small" id="partKeys">Click a sentence or select words to code part of it.<span class="keyLine"> Keys: ↓ ↑, Shift+↓, C.</span></p><p data-help="Coding part of an answer">To code part of the answer, click a sentence or select words. With the answer in focus: ↓ ↑ choose a sentence, Shift+↓ takes the next one too, C codes it.</p>' : ''}
+      ${sentences ? '<p class="small" id="partKeys">Click a sentence or select words to code part of it.<span class="keyLine"> Keys: ↓ ↑, Shift+↓, C.</span></p>' : ''}
       ${answerMemos(ws)}
       ${similarInRow ? similarBox(ws) : ''}`;
   const rows = inList ? questionRows(ws) : [];

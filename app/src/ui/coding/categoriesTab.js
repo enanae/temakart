@@ -88,7 +88,6 @@ function looseBox(ws) {
   return `<div class="loose pane" data-drop="loose">
     <h2>Codes in no ${g.one} yet</h2>
     <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. The other ${plural(names.length - left.length, 'initial code')} are left out here; choose more focused codes in Focused coding.` : ''}${loose.length ? ` Press the codes that belong together, then name their ${g.one}.` : ''}</span>
-    <p data-help="">The number beside a code is how many students have it. Press codes to choose them, then name a new ${g.one} for them or move them into one you have. You can also drag a code.</p>
     <form class="newTheme" id="newCategory">
       <input class="field" id="categoryField" data-focus="categoryField" placeholder="New ${g.one}, in your own words" aria-label="New ${g.one}" aria-describedby="categoryError" autocomplete="off">
       ${under.length ? `<label class="small groupLabel"><span>Group under</span><select class="field small" id="newCategoryParent" data-focus="newCategoryParent">
@@ -276,7 +275,7 @@ function map(ws) {
   const g = groupWords(ws.project.method);
   return `<h2 class="pairsHead">What separates two ${g.many} (critical aspects)</h2>
     ${themeMapHtml(ws)}
-    <p data-help="Map">Every dot is an answer, placed by the embedding model so that similar answers lie near each other; each ${g.one} is drawn round the inner part of its answers. Press two to write what separates them; a line joins two once you have. Placement can mislead: two ${g.many} far apart may still need telling apart.</p>`;
+    <p data-help="Map" data-computer="wholeMap">Every dot is an answer, placed by the embedding model so that similar answers lie near each other; each ${g.one} is drawn round the inner part of its answers. Press two to write what separates them; a line joins two once you have. Placement can mislead: two ${g.many} far apart may still need telling apart.</p>`;
 }
 
 // Each view says what it is for; the board groups, the names view defines
@@ -286,7 +285,7 @@ function toolTitle(ws, view) {
   if (view === 'define') return `<h2 class="toolHead">${g.Many}: names and definitions</h2>`;
   if (view === 'map' && isPhen(ws)) return '<h2 class="toolHead">Outcome space</h2>';
   if (view === 'map') return `<h2 class="toolHead">${g.Many} on a map</h2>`;
-  return `<h2 class="toolHead">Your codes and ${g.many}</h2><span class="small">Group your codes. ${g.Many} count students, not answers.</span>`;
+  return `<h2 class="toolHead">Your codes and ${g.many}</h2><span class="small">Numbers count students, not answers.</span>`;
 }
 
 export function renderCategoriesTab(body, ws) {
