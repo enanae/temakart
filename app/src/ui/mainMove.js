@@ -22,6 +22,8 @@ export const MAIN_MOVES = [
   // Working through the data, in the way you last moved.
   '#nextInOrder.go, #mostDifferent.go', '#famNext', '#famGroupDone', '#nextUnread', '#ctNextGroup',
   '#areaRead', '#mapOpen', '#toIndexing', '#toRead', '#ctModelRun',
+  // Two coders (design round 43): code the sample, then compare.
+  '#codeSample', '#compareFirst',
   // De-identify: the first word not decided yet.
   '[data-group-replace], [data-replace]',
   // Nothing left to do here: the next step.
