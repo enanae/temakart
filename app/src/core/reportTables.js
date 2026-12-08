@@ -7,6 +7,16 @@ import { sameName } from './names.js';
 import { groupStudents } from './groups.js';
 import { groupKeyOf } from './exportCheck.js';
 import { cooccurrenceRows } from './cooccurrence.js';
+import { inMethodWords } from './methods.js';
+
+// Design round 47: sheet names and the app's own column heads say the
+// method's own word (theme, category of description). Names users typed,
+// such as codes and groups, are never changed.
+const HEADS = new Set(['Category', 'Categories', 'Category or code']);
+function inOwnWords(sheets, method) {
+  const w = (t) => (HEADS.has(t) ? inMethodWords(t, method) : t);
+  return sheets.map((s) => ({ ...s, name: w(s.name), rows: s.rows.map((row, i) => (i === 0 || row.includes('Category') ? row.map((c, j) => (i === 0 || (c === 'Category' && j === 1) ? w(c) : c)) : row)) }));
+}
 
 const isoDay = (at) => new Date(at).toISOString().slice(0, 10);
 const time = (at) => new Date(at).toISOString().slice(11, 16);
@@ -84,7 +94,7 @@ export function countSheets(project, { answers, numbers, groupNames }) {
     ['By student', 'Each cell counts that student\'s answers with the category or code.'],
     ['De-identification', 'Names and details that could identify a student are shown as placeholders such as [person 1].'],
   ] });
-  return { sheets, texts };
+  return { sheets: inOwnWords(sheets, project.method), texts };
 }
 
 // D3: the codebook, for an appendix. The example answer is shown with its
@@ -112,7 +122,7 @@ export function codebookSheets(project, { answersById, shownAnswer }) {
   if (categories.length) sheets.push({ name: 'Categories', rows: [['Category', 'Grouped under', withProperties ? 'Definition' : 'What sets it apart', ...(withProperties ? ['Properties and dimensions'] : []), 'Codes'], ...categories] });
   const versions = codes.flatMap((code) => project.codeCards.of(code).versions.map((v) => [own(code, 'code name'), isoDay(v.at), own(v.definition, 'code definition'), own(v.rule, 'coding rule')]));
   if (versions.length) sheets.push({ name: 'Codebook versions', rows: [['Code', 'Date', 'Definition', 'Coding rule'], ...versions] });
-  return { sheets, texts };
+  return { sheets: inOwnWords(sheets, project.method), texts };
 }
 
 // D5: the audit trail as a readable document, by day and by kind, with
@@ -147,7 +157,7 @@ export function trailText(project, { title }) {
     for (const [kind, name] of [...KINDS, ['memo', 'Memos']]) {
       const here = list.filter((e) => e.kind === kind);
       if (!here.length) continue;
-      lines.push('', name);
+      lines.push('', inMethodWords(name, project.method));
       for (const e of here) {
         lines.push(`  ${time(e.at)}  ${own(e.text, e.memo ? 'memo' : 'audit trail')}`);
         if (e.note) lines.push(`         Why: ${own(e.note, 'note in the audit trail')}`);

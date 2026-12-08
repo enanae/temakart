@@ -347,6 +347,6 @@ function wireGroups(body, ws, question, order) {
     ws.changed();
     const heading = $('.famCluster h4', body);
     if (heading) { heading.focus(); heading.scrollIntoView({ block: 'start' }); ws.say(`${heading.textContent}.`); }
-    else ws.say('Every group of this question read.');
+    else ws.say('All answers to this question read.');
   };
 }

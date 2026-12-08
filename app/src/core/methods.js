@@ -46,7 +46,7 @@ export const TOOLS = Object.freeze([
   // like any other, so a method can name them as a step and the Method
   // panel offers them; until then they were only on the Computational
   // tools screen, which no method opened.
-  { id: 'patterns', note: 'The computer groups answers by their embeddings (clustering) or by the words they share (topic models); each group can start a code.', name: 'Clusters and topic models', built: true },
+  { id: 'patterns', note: 'The computer makes clusters of answers from their embeddings (clustering), or topics from the words they share (topic models); each cluster or topic can start a code.', name: 'Clusters and topic models', built: true },
   { id: 'outliers', note: 'Answers with no close neighbour in anyone else’s answers, to read on purpose as possible surprises.', name: 'Outliers', built: true },
   { id: 'noCodeFits', note: 'The answers you read and did not code, one at a time: code each with a new code from the data, or with a codebook code if it fits on a second look.', name: 'Answers no code fits', built: true, phase: true },
   { id: 'compare', note: 'Codes and categories by faculty and year, shown only here.', name: 'Compare groups', built: true },
@@ -66,12 +66,12 @@ const WHY = {
   codebookReflexive: 'Reflexive thematic analysis does not work from a fixed codebook (Braun and Clarke 2021).',
   intercoderReflexive: 'Braun and Clarke argue that agreement scores do not fit reflexive work, where the researcher’s own reading is the point.',
   curveReflexive: 'Braun and Clarke (2021) argue that saturation does not fit reflexive thematic analysis.',
-  growGT: 'Grounded theory builds its categories through constant comparison; ready-made groups would skip that step.',
-  growPhen: 'Phenomenography looks for the researcher’s own grasp of the variation; ready-made groups would steer it.',
+  growGT: 'Grounded theory builds its categories through constant comparison; ready-made clusters would skip that step.',
+  growPhen: 'Phenomenography looks for the researcher’s own grasp of the variation; ready-made clusters would steer it.',
   similarPhen: 'Phenomenography reads each answer on its own first; suggestions while reading would steer what you see.',
-  growAbd: 'Abductive analysis looks for what surprises a theory; computer-made groups pull towards the typical.',
+  growAbd: 'Abductive analysis looks for what surprises a theory; clusters the computer makes pull towards the typical.',
   patternsReflexive: 'Braun and Clarke (2021) see themes as built by the researcher, not found by an algorithm such as a topic model.',
-  patternsPhen: 'Categories of description come from reading the variation across whole answers (Marton 1981; Åkerlind 2005), not from groups the computer makes.',
+  patternsPhen: 'Categories of description come from reading the variation across whole answers (Marton 1981; Åkerlind 2005), not from clusters the computer makes.',
 };
 
 // on: on at the start; off: { tool: reason }; every other tool is one
@@ -423,6 +423,16 @@ export function groupWords(method) {
   const one = SINGULAR[many];
   const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
   return { many, one, Many: cap(many), One: cap(one) };
+}
+
+// Design round 47: screens and files every method shares say the method's
+// own word (theme, category of description) where they would say
+// "category". "Core category" and the codebook's file keys stay as they are.
+export function inMethodWords(text, method) {
+  const g = groupWords(method);
+  if (g.many === 'categories') return text;
+  const swap = { category: g.one, categories: g.many, Category: g.One, Categories: g.Many };
+  return text.replace(/(?<![Cc]ore )\b(category|categories|Category|Categories)\b(?! of description)/g, (w) => swap[w]);
 }
 
 // Design round 44: what a category holds. In grounded theory (not the

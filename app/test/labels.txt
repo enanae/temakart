@@ -362,11 +362,12 @@ Group codes into categories	baseline 2026-12-06
 Group under (not grouped) …	baseline 2026-12-06
 Group under (top level) …	baseline 2026-12-06
 Group “…” under	baseline 2026-12-06
-Grouped the category “…” under “…”	baseline 2026-12-06
+Grouped the … “…” under “…”	plain: audit trail; the method’s word (category, theme), design round 47
 Grouped under	baseline 2026-12-06
 Grouping	field: Elo and Kyngäs 2008 (open coding, grouping, categorisation, abstraction)
 Grouping and abstraction	baseline 2026-12-06
-Groups of codes are called	baseline 2026-12-06
+Groups of codes are called	plain: old codebook file key, kept only to read codebook files saved before design round 47
+Categories are called	field: codebook file key; categories, themes or categories of description by method (design round 47)
 Help	software: NVivo, ATLAS.ti, MAXQDA (their Help menu); design round 23: one Help button per screen
 Hid similar answers again	baseline 2026-12-06
 Hidden	baseline 2026-12-06
@@ -455,7 +456,7 @@ Looks right	baseline 2026-12-06
 Loop	baseline 2026-12-06
 Loosely similar	baseline 2026-12-06
 Made	baseline 2026-12-06
-Made the category “…”…	baseline 2026-12-06
+Made the … “…”…	plain: audit trail; the method’s word (category, theme), design round 47
 Made the code “…”	baseline 2026-12-06
 Made the code “…” in the codebook	baseline 2026-12-06
 Made-up survey table (test data)	baseline 2026-12-06
@@ -515,7 +516,7 @@ Move “…” down	baseline 2026-12-06
 Move “…” to Choose a code…	baseline 2026-12-06
 Move “…” up	baseline 2026-12-06
 Move …	baseline 2026-12-06
-Moved the category “…” to the top level	baseline 2026-12-06
+Moved the … “…” to the top level	plain: audit trail; the method’s word, design round 47
 Moved the code “…” to …	baseline 2026-12-06
 Moved “…” … in the outcome space	baseline 2026-12-06
 NMF (non-negative matrix factorisation of TF-IDF)	baseline 2026-12-06
@@ -658,7 +659,7 @@ Remove …	baseline 2026-12-06
 Removed the code “…”	baseline 2026-12-06
 Removed the relation: …	baseline 2026-12-06
 Rename	baseline 2026-12-06
-Renamed the category “…” to “…”	baseline 2026-12-06
+Renamed the … “…” to “…”	plain: audit trail; the method’s word, design round 47
 Renamed the code “…” to “…”	baseline 2026-12-06
 Replace all R	baseline 2026-12-06
 Replace here	baseline 2026-12-06

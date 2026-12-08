@@ -13,6 +13,7 @@ import { stripHtml, studentWidth, STRIP_KEY } from './groupStrip.js';
 import { segmentAgreementOf, agreementOf } from '../core/coders.js';
 import { sameName } from '../core/names.js';
 import { subjectsOf } from '../core/memos.js';
+import { groupWords } from '../core/methods.js';
 
 const day = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 const NO_CODE_SHOWN = 10;
@@ -88,11 +89,12 @@ function countsHtml(ws, context) {
       return `<td>${seen.length ? `${count} of ${seen.length}` : 'not read yet'}${stripHtml({ count, read: seen.length, size: g.students.length }, unit, thing.colour)}</td>`;
     }).join('')}</tr>`;
   }).join('');
-  const word = byCode ? 'code' : 'category';
+  const g = groupWords(project.method);
+  const word = byCode ? 'code' : g.one;
   if (!rows) return ''; // design round 25: an empty table is left out
   return `<section class="reportCat" aria-labelledby="extraCounts"><h4 id="extraCounts">Students per group</h4>
     <div class="satTable groupTable"><table><caption class="small">Students with the ${word}, out of the students read in each group</caption>
-    <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : 'Category'}</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="small stripKey">${STRIP_KEY}</p>${small ? `<p class="small"><span class="few">${small}</span></p>` : ''}</section>`;
+    <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : g.One}</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="small stripKey">${STRIP_KEY}</p>${small ? `<p class="small"><span class="few">${small}</span></p>` : ''}</section>`;
 }
 
 // Design round 7: the same by coded segment, when either coder coded a part.
