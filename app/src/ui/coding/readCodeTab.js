@@ -606,7 +606,14 @@ function wire(body, ws) {
     mostDifferent: () => ws.goMostDifferent(),
     nextInOrder: () => ws.goNextInMixedOrder(),
   };
-  for (const [id, act] of Object.entries(actions)) $(`#${id}`, body).onclick = act;
+  // 8 Dec (Ane): after pressing Next answer the next job is typing a code,
+  // so the code field takes the cursor, not the button again. The J, K and
+  // D keys call the actions directly and keep their own focus, so a
+  // keyboard user can press them again; a touch screen keeps its keyboard down.
+  const toCodeField = () => {
+    if ($('#codeField', body) && matchMedia('(pointer: fine)').matches) ws.focusNext('codeField');
+  };
+  for (const [id, act] of Object.entries(actions)) $(`#${id}`, body).onclick = () => { toCodeField(); act(); };
   const scope = $('#questionScope', body);
   if (scope) {
     scope.onchange = () => {

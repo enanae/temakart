@@ -55,10 +55,18 @@ function contextOf(row, texts, deid) {
   const use = row.places[0];
   const replaced = deid.isReplaced(row.key) && !deid.isByUse(row.key);
   if (replaced) return contextAt(texts, use, () => tag(deid.labelFor(row.key, texts[use.i].personId)));
-  // Design round 42: pointing at or focusing Replace shows, in this
-  // example, the placeholder the word would become (styles.css .deidPreview).
+  const asIs = contextAt(texts, use, markedWord);
   const label = row.kind ? deid.previewLabel(row, texts[use.i].personId) : '';
-  return contextAt(texts, use, (word) => `${markedWord(word)}${label ? `<span class="placeholder deidPreview" aria-hidden="true">${esc(label)}</span>` : ''}`);
+  return label ? withPreview(asIs, contextAt(texts, use, () => tag(label))) : asIs;
+}
+
+// Design round 42: pointing at or focusing Replace shows, in this example,
+// the placeholder the word would become (styles.css .deidSwap). Both
+// versions sit in one grid cell, so the line is as tall as the taller one
+// and swapping them never moves the buttons below: a move would slide
+// Replace out from under the pointer and the swap would flicker (8 Dec).
+function withPreview(asIs, preview) {
+  return `<span class="deidSwap"><span class="deidAsIs">${asIs}</span><span class="deidAsPreview" aria-hidden="true">${preview}</span></span>`;
 }
 
 // Use by use: each use in the answers with its own Replace and Keep.
