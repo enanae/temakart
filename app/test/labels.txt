@@ -181,7 +181,7 @@ Code the rest	baseline 2026-12-06
 Code the selection (C)	software: NVivo "Code Selection"
 Code the uses	baseline 2026-12-06
 Code to chart	baseline 2026-12-06
-Code to check …	baseline 2026-12-06
+Code to check	baseline 2026-12-06
 Code … only	baseline 2026-12-06
 Test the codebook, then code	plain: design round 36 (Fereday and Muir-Cochrane's stage 2, testing the codes, before applying them)
 Codebook	baseline 2026-12-06
@@ -1080,3 +1080,8 @@ Settings	software: settings (every tool); folded clustering settings before the 
 Next most different: …	field: Patton, maximum variation (kept on purpose); followed by the waiting line
 Next time, start at Where I stopped …	plain: design round 41, a memo on the project names where to start next time (the overview says where you stopped)
 Where I stopped	plain: design round 41, the default of "Next time, start at" (same words as the overview)
+Pattern “…” (…)	field: Nelson 2020 (pattern); design round 42
+Pattern or code to check	field: Nelson 2020 (pattern confirmation); design round 42
+Fits “…”	plain: the person's judgement that an answer fits a name, as Reviewing themes' fits (design round 42)
+Doesn’t fit	plain: opposite of Fits (design round 42)
+In the cluster or not: shown after you decide	plain: blind check, as Suggestion hidden until you decide (design round 42)

@@ -157,7 +157,7 @@ const RUN = { lda, nmf, gsdmm };
 
 // texts: [string] as they show. settings: { method, k, seed }. Returns
 // { groups (largest first), labels, words (per group), vocabulary size,
-// check: { by: 'seed', ari, matches, same } }.
+// check: { by: 'seed', ari, matches, same, again (the rerun's labels) } }.
 export function topicsWithCheck(texts, settings, stopWords = new Set()) {
   const bag = bagOfWords(texts, stopWords);
   if (bag.vocabulary.length < settings.k) throw new Error(`Only ${bag.vocabulary.length} words are used in ${MIN_DOCS} texts or more, too few for ${settings.k} topics.`);
@@ -172,6 +172,6 @@ export function topicsWithCheck(texts, settings, stopWords = new Set()) {
     labels,
     words,
     vocabulary: bag.vocabulary.length,
-    check: { by: 'seed', ari: adjustedRand(labels, again), matches, same: matches.filter((m) => m >= MOSTLY_SAME).length },
+    check: { by: 'seed', ari: adjustedRand(labels, again), matches, same: matches.filter((m) => m >= MOSTLY_SAME).length, again: [...again] },
   };
 }

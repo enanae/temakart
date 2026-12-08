@@ -49,7 +49,7 @@ test('the adjusted Rand index is 1 for the same clusters under other numbers, ab
 test('the stability check says in words how many clusters stayed', () => {
   const { vectors } = blobs(3);
   const run = { ...clusterWithCheck(vectors, { method: 'kmeans', k: 3, seed: 42 }), settings: { method: 'kmeans', k: 3, seed: 42 }, unit: 'answer', model: { id: 'm', version: 'v' } };
-  assert.equal(stabilityWords(run), 'Running again with another seed, 3 of 3 clusters stayed mostly the same (adjusted Rand index 1.00).');
+  assert.equal(stabilityWords(run), `Running again with another seed, 3 of 3 clusters stayed mostly the same, and ${vectors.length} of ${vectors.length} answers stayed in the same cluster (adjusted Rand index 1.00).`);
   assert.equal(settingsOfRun(run), 'k-means, k = 3, whole answers, seed 42, embeddings of m (version v)');
 });
 

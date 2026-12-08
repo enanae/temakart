@@ -10,7 +10,8 @@
 //
 // Kept with the project's computational tool settings, with answer ids
 // only (no answer text):
-//   { id, name, k, runAt, answerIds: [most typical first], categoryId }
+//   { id, name, k, runAt, answerIds: [most typical first], categoryId,
+//     checked: { answerId: fits } (design round 42) }
 import { sameName } from './names.js';
 
 // The reading scope for "the answers in no named pattern".
@@ -24,7 +25,15 @@ export function patternsOf(json) {
   return json.filter(clean).map((p) => ({
     id: p.id, name: p.name.trim(), k: p.k, runAt: p.runAt ?? null,
     answerIds: p.answerIds.filter((x) => typeof x === 'string'), categoryId: p.categoryId ?? null,
+    checked: checkedOf(p.checked),
   }));
+}
+
+// Design round 42: Pattern confirmation's blind check of the name, kept per
+// answer id: true fits the name, false does not.
+function checkedOf(json) {
+  if (!json || typeof json !== 'object' || Array.isArray(json)) return {};
+  return Object.fromEntries(Object.entries(json).filter(([, v]) => typeof v === 'boolean'));
 }
 
 export const patternOf = (patterns, run, k) => patterns.find((p) => p.runAt === run.at && p.k === k) ?? null;
@@ -53,7 +62,7 @@ export function namePattern({ patterns, categories, history }, { run, k, name, a
   }
   if (patterns.some((p) => p !== was && sameName(p.name, typed))) throw new Error(`There is already a pattern called “${typed}”.`);
   if (!was) {
-    const pattern = { id: nextId(patterns), name: typed, k, runAt: run.at ?? null, answerIds: [...answerIds], categoryId: null };
+    const pattern = { id: nextId(patterns), name: typed, k, runAt: run.at ?? null, answerIds: [...answerIds], categoryId: null, checked: {} };
     patterns.push(pattern);
     history.add(`Named ${noun} ${shownNumber} “${typed}” (${answerIds.length} ${answerIds.length === 1 ? 'answer' : 'answers'}), a pattern to read`);
     return pattern;
@@ -62,6 +71,7 @@ export function namePattern({ patterns, categories, history }, { run, k, name, a
   if (category) categories.rename(category, typed);
   history.add(`Renamed the pattern “${was.name}” “${typed}”${category ? ', and its category with it' : ''}`);
   was.name = typed;
+  was.checked = {}; // design round 42: a check was of the old name
   return was;
 }
 

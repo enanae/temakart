@@ -12,7 +12,7 @@
 // because it is a download kept on this computer. What each project was
 // read with is written here and in the audit trail.
 
-import { keptRunOf } from './groupRuns.js';
+import { keptRunOf, stayedOf } from './groupRuns.js';
 import { patternsOf } from './patterns.js';
 
 export const COMPUTER = Object.freeze({ about: 'computer' });
@@ -103,10 +103,17 @@ export function settingsOfRun({ settings, unit, model, questionLabel = null }) {
 }
 
 // The stability check in plain words, beside the number.
-export function stabilityWords({ groups, check }) {
+// Design round 42: ", and 126 of 200 answers stayed in the same cluster".
+function answersStayed(run, noun = 'cluster') {
+  const s = run.labels ? stayedOf(run) : null;
+  const unit = run.unit === 'paragraph' ? 'paragraphs' : 'answers';
+  return s ? `, and ${s.stayed.toLocaleString('en-GB')} of ${s.total.toLocaleString('en-GB')} ${unit} stayed in the same ${noun}` : '';
+}
+
+export function stabilityWords({ groups, labels, check, unit }) {
   const how = check.by === 'seed' ? 'Running again with another seed' : 'Running again without a random tenth of the items';
   const ari = check.ari.toFixed(2);
-  return `${how}, ${check.same} of ${groups.length} clusters stayed mostly the same (adjusted Rand index ${ari}).`;
+  return `${how}, ${check.same} of ${groups.length} clusters stayed mostly the same${answersStayed({ labels, check, unit })} (adjusted Rand index ${ari}).`;
 }
 
 export function noteSweep(history, line) {
@@ -145,8 +152,8 @@ export function settingsOfTopicRun({ settings, unit, questionLabel = null }) {
   return `${TOPIC_NAMES[settings.method]}, ${k}, ${unitName(unit)}${toQuestion(questionLabel)}, seed ${settings.seed}`;
 }
 
-export function topicStabilityWords({ groups, check }) {
-  return `Running again with another seed, ${check.same} of ${groups.length} topics stayed mostly the same (adjusted Rand index ${check.ari.toFixed(2)}).`;
+export function topicStabilityWords({ groups, labels, check, unit }) {
+  return `Running again with another seed, ${check.same} of ${groups.length} topics stayed mostly the same${answersStayed({ labels, check, unit }, 'topic')} (adjusted Rand index ${check.ari.toFixed(2)}).`;
 }
 
 export function noteTopicRun(history, run, outside) {
