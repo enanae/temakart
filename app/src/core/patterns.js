@@ -26,6 +26,11 @@ export function patternsOf(json) {
     id: p.id, name: p.name.trim(), k: p.k, runAt: p.runAt ?? null,
     answerIds: p.answerIds.filter((x) => typeof x === 'string'), categoryId: p.categoryId ?? null,
     checked: checkedOf(p.checked),
+    // Design round 56: whether the check's inside half was held out (drawn
+    // from answers not read in refinement), and the optional bar set
+    // before the first answer was decided ({ placed, of, at }).
+    ...(typeof p.heldOut === 'boolean' ? { heldOut: p.heldOut } : {}),
+    ...(p.bar && Number.isInteger(p.bar.placed) && Number.isInteger(p.bar.of) && Number.isFinite(p.bar.at) ? { bar: { placed: p.bar.placed, of: p.bar.of, at: p.bar.at } } : {}),
   }));
 }
 
@@ -44,6 +49,27 @@ function nextId(patterns) {
   const n = patterns.reduce((most, p) => Math.max(most, Number(p.id.slice(1)) || 0), 0);
   return `p${n + 1}`;
 }
+
+// Design round 56 (method review, Nelson F4): codes made while reading a
+// pattern no longer go into a category named after the pattern, so the
+// categories are built from the codes, not handed down by the clusters.
+// Patterns named before keep the category they made (categoryId).
+
+// The inside half of a blind check is drawn from the pattern's answers not
+// read in Pattern refinement, so the check is not of answers the name was
+// built on (held-out data; Nelson 2020 confirms on new data). Answers
+// already decided in this check stay in. When fewer than `half` are left,
+// every answer of the pattern is used, and the check says so.
+// Returns { pool, heldOut }.
+export function heldOutPool(pattern, insideIds, wasRead, half) {
+  const decided = pattern.checked ?? {};
+  const fresh = insideIds.filter((id) => !wasRead(id) || id in decided);
+  return fresh.length >= half ? { pool: fresh, heldOut: true } : { pool: insideIds, heldOut: false };
+}
+
+// How many answers of a check were placed right: the inside ones said to
+// fit, the outside ones said not to.
+export const placedRight = (fit) => fit.inside.fits + (fit.outside.of - fit.outside.fits);
 
 // Names, renames or (with an empty name) unnames cluster k of the run.
 // answerIds: the cluster's answers, most typical first. categories: the
@@ -72,20 +98,9 @@ export function namePattern({ patterns, categories, history }, { run, k, name, a
   history.add(`Renamed the pattern “${was.name}” “${typed}”${category ? ', and its category with it' : ''}`);
   was.name = typed;
   was.checked = {}; // design round 42: a check was of the old name
+  delete was.bar;
+  delete was.heldOut;
   return was;
-}
-
-// The category of a pattern, made when the first code is added while
-// reading it. Returns { category, made }.
-export function categoryForPattern({ categories, history }, pattern) {
-  const kept = pattern.categoryId ? categories.byId(pattern.categoryId) : null;
-  if (kept) return { category: kept, made: false };
-  const same = categories.categories.find((c) => sameName(c.name, pattern.name));
-  if (same) { pattern.categoryId = same.id; return { category: same, made: false }; }
-  const category = categories.create(pattern.name);
-  pattern.categoryId = category.id;
-  history.add(`Made the category “${category.name}” for the codes found while reading the pattern “${pattern.name}”`);
-  return { category, made: true };
 }
 
 // The answer ids a reading scope covers, in reading order, or null for a

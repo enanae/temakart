@@ -6,7 +6,7 @@ import { $, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { reliabilitySampleSize } from '../../core/hypotheses.js';
-import { lookedAt, agreementOf, variableAgreementOf, lowestFirst, FEW_IN_SAMPLE, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
+import { DEFAULT_BAR, lookedAt, agreementOf, variableAgreementOf, lowestFirst, FEW_IN_SAMPLE, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
 import { OVERLAPS } from '../../core/segmentAgreement.js';
 import { usesVariables } from '../../core/variables.js';
 import { markedHtml, twoCodingsHtml, placeWords } from './parts.js';
@@ -38,9 +38,9 @@ const shareOf = (n, total) => { const p = (100 * n) / Math.max(1, total); return
 function samplePart(ws) {
   const sample = ws.project.coders.sample;
   const skip = sample?.skip ?? ws.reliabilitySkip?.() ?? [];
-  const total = skip.length && ws.reliabilityPool ? ws.reliabilityPool(skip).length : ws.answers.length;
+  const total = ws.reliabilityPool ? ws.reliabilityPool(skip).length : ws.answers.length;
+  const earlier = ws.project.coders.earlier?.length ?? 0;
   const size = sample ? sample.ids.length : defaultSampleSize(total);
-  const from = sample?.from ?? 0;
   // Design round 53: Lacy and Riffe (1996), for this file.
   const least = reliabilitySampleSize(total);
   const progress = sampleProgress(ws.project);
@@ -50,9 +50,9 @@ function samplePart(ws) {
   return `<div class="sampleLine">
       <label class="small" for="sampleSize">Sample</label>
       <input class="field sampleSize" type="number" min="1" max="${total}" id="sampleSize" data-focus="sampleSize" value="${size}">
-      <span class="small">answers of ${total}${skip.length ? ' outside the first sample' : ''} (${shareOf(size, total)}), in random order, the same for your partner${from ? `, starting after the ${from} answers tested in earlier rounds` : ''}. Lacy and Riffe (1996): at least ${least}.</span></div>
-    ${sampleStripSvg(size, total, least, from)}
-    <p data-help="Reliability sample">The coding step shows answers in a fixed random order, made from each answer’s id, so it is the same on every computer with the same data file. The sample is its first answers. Check reliability on at least 10 % of the answers (O’Connor and Joffe 2020 suggest 10 to 25 %) and at least 50 (Neuendorf 2017). Lacy and Riffe’s number is the smallest sample with 95 % confidence that the coders agree on at least 85 % of all the answers, if they agree on 90 % of the sample. Answers of the students you drafted the codes on (the first sample) are left out, since agreement on them would look better than it is. For the same reason, when you start a new round after comparing, the next sample starts after the answers already tested. The size goes with your codebook file, and the coding file lists the sample’s answer ids.</p>
+      <span class="small">answers of ${total}${skip.length ? ' outside the first sample' : ''}${earlier ? `${skip.length ? ' and' : ''} not in earlier rounds’ samples` : ''} (${shareOf(size, total)}), in random order, the same for your partner. Lacy and Riffe (1996): at least ${least}.</span></div>
+    ${sampleStripSvg(size, total, least)}
+    <p data-help="Reliability sample">The coding step shows answers in a fixed random order, made from each answer’s id, so it is the same on every computer with the same data file. The sample is its first answers. Check reliability on at least 10 % of the answers (O’Connor and Joffe 2020 suggest 10 to 25 %) and at least 50 (Neuendorf 2017). Lacy and Riffe’s number is the smallest sample with 95 % confidence that the coders agree on at least 85 % of all the answers, if they agree on 90 % of the sample. Answers of the students you drafted the codes on (the first sample) are left out, since agreement on them would look better than it is. The size goes with your codebook file, and the coding file lists the sample’s answer ids.</p>
     <div class="nav"><button class="btn small ${done ? '' : 'go '}" id="codeSample" data-focus="codeSample">${recoding ? 'Code the sample again' : 'Code the sample'}</button>${count}</div>`;
 }
 
@@ -140,15 +140,42 @@ function scoresToCome(ws) {
     <tbody>${codes.map((c) => row(c)).join('')}</tbody>${usesVariables(ws.project.method) ? '' : `<tfoot>${row('', true)}</tfoot>`}</table></div>`;
 }
 
+// Design round 56 (method review F5): in coding reliability thematic
+// analysis the loop ends on "the coders agree", so the level that counts as
+// agreeing is set, and logged, before the scores show (Krippendorff 2019).
+// Optional; drawn as a mark on the alpha scale.
+const BAR_KINDS = new Set(['ta/reliability']);
+const hasBar = (ws) => BAR_KINDS.has(`${ws.project.method?.id}/${ws.project.method?.kind}`);
+const when = (at) => new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+function barLine(ws) {
+  if (!hasBar(ws)) return '';
+  const bar = ws.project.coders.bar;
+  return `<div class="sampleLine barLine">
+      <label class="small" for="barAlpha">Smallest acceptable alpha</label>
+      <input class="field sampleSize" type="number" min="0.5" max="1" step="0.01" id="barAlpha" data-focus="barAlpha" value="${(bar?.alpha ?? DEFAULT_BAR).toFixed(2)}">
+      ${bar ? `<span class="small">Set ${esc(when(bar.at))}, before the scores. It goes in your methods draft.</span>` : '<button class="btn small" id="setBar" data-focus="setBar">Set before the scores</button><span class="small">Optional. Krippendorff (2019): decide it before the test.</span>'}</div>
+    ${bar ? alphaScaleSvg(null, bar.alpha) : ''}`;
+}
+
+function barResult(ws, alpha, variable = null) {
+  const bar = ws.project.coders.bar;
+  if (!hasBar(ws) || !bar || alpha === null || alpha === undefined) return '';
+  const first = bar.at <= ws.project.coders.partner.at;
+  return `<p class="small">Your smallest acceptable alpha, ${bar.alpha.toFixed(2)}, was set ${first ? 'before' : 'after'} the scores were seen. Alpha for ${variable ? `the lowest variable, “${esc(variable)}”,` : 'all codes'} is ${alpha.toFixed(3)}: ${alpha >= bar.alpha ? 'at or above it' : 'below it'}.</p>`;
+}
+
 function alphaBlock(ws) {
   const head = `<h3 class="unitHead" tabindex="-1" data-focus="scores">Agreement scores</h3>${SCORES_HELP}`;
   const a = agreementOf(ws.project);
   const rows = a.codes.map((c) => `<tr><th scope="row">${esc(c.code)}</th><td>${c.both}</td><td>${c.onlyMine}</td><td>${c.onlyTheirs}</td><td>${percent(c.agreement)}</td><td>${fixed(c.kappa)}</td><td>${alphaText(c.alpha)}</td></tr>`).join('');
   const sampled = ws.project.coders.sample ? ' in the reliability sample' : '';
   const lowest = lowestFirst(variableAgreementOf(ws.project))[0];
-  const scale = lowest ? alphaScaleSvg(lowest.alpha, lowest.name) : alphaScaleSvg(a.overall);
+  // Design round 54 (Q6): with variables, the scale and the bar judge the
+  // lowest variable's alpha, not one over all codes.
+  const judged = lowest ? lowest.alpha : a.overall;
   const foot = lowest ? '' : `<tfoot><tr><th scope="row">All codes</th><td></td><td></td><td></td><td>${percent(a.agreement)}</td><td>${fixed(a.kappa)}</td><td>${alphaText(a.overall)}</td></tr></tfoot>`;
-  return `${head}${scale}${variableTable(ws)}<h3 class="unitHead" id="answerTitle">By whole answer</h3><div class="satTable alphaTable"><table aria-labelledby="answerTitle">
+  return `${head}${alphaScaleSvg(judged, ws.project.coders.bar?.alpha, lowest?.name)}${barResult(ws, judged, lowest?.name)}${variableTable(ws)}<h3 class="unitHead" id="answerTitle">By whole answer</h3><div class="satTable alphaTable"><table aria-labelledby="answerTitle">
     <thead><tr><th scope="col">Code</th><th scope="col">Both applied it</th><th scope="col">${self(ws) ? 'Only the second time' : 'Only you'}</th><th scope="col">Only ${esc(partnerLower(ws))}</th><th scope="col">Agreement</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th></tr></thead>
     <tbody>${rows}</tbody>${foot}</table>
     <p class="small">From the ${plural(a.answers, 'answer')}${sampled} ${self(ws) ? 'you coded both times' : 'you both coded'}.</p>
@@ -234,7 +261,7 @@ function comparePart(ws) {
       <p class="small">Do this when you have both finished.</p>
       <p data-help="Compare your coding">Import your partner’s coding file when you have both finished. Until then their codes stay out of this browser, so your judgements stay independent.</p>
       ${ws.project.coders.recode ? '' : `<div class="nav">${bringIn('Import my partner’s coding file')}</div>`}
-      ${ws.project.coders.recode ? '' : scoresToCome(ws)}
+      ${ws.project.coders.recode ? '' : `${barLine(ws)}${scoresToCome(ws)}`}
       ${recodeLine(ws)}</li>`;
   }
   const rows = ws.shownDisagreements();
@@ -272,6 +299,9 @@ export function renderCodersTab(body, ws) {
     if (!ws.project.coders.sample || Number(size.value) !== ws.project.coders.sample.ids.length) { if (ws.setSampleSize(size.value)) return; }
     ws.codeTheSample();
   };
+  const bar = $('#barAlpha', body);
+  $('#setBar', body)?.addEventListener('click', () => ws.setBarAlpha(bar.value));
+  if (bar && ws.project.coders.bar) bar.onchange = () => ws.setBarAlpha(bar.value);
   $('#recodeSample', body)?.addEventListener('click', () => ws.recodeTheSample());
   $('#compareFirst', body)?.addEventListener('click', () => ws.compareWithFirst());
   $('#undoRecode', body)?.addEventListener('click', () => ws.putFirstCodingBack());

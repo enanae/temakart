@@ -10,7 +10,7 @@ import { codeTint } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
-import { codingWords, methodById, HELPS, groupWords } from '../../core/methods.js';
+import { codingWords, methodById, HELPS, groupWords, readsBeforeCoding } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
 import { WIDE } from '../frameRail.js';
 import { WAITS } from '../computerWait.js';
@@ -301,9 +301,19 @@ function yourCodes(ws) {
   const row = ({ code, students }) => `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName">${esc(code)}</span>${rulerHtml(students, most, book.categoryOf(code)?.colour)}<span class="n" aria-label="${plural(students, 'student')}">${students}</span></button></li>`;
   const group = ({ category, items }) => !items.length ? '' : !book.categories.length ? items.map(row).join('') : `<li class="codeGroup"><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? esc(category.name) : `In no ${g.one} yet`} <span class="n">${plural(items.length, 'code')}</span></span><ul>${items.map(row).join('')}</ul></li>`;
   const head = `${plural(counts.length, 'code')}${book.categories.length ? ` in ${plural(book.categories.length, g.one, g.many)}` : ''} · students who have each`;
-  return `<p class="small codesHead">${esc(head)}</p>
+  return `<p class="small codesHead">${esc(head)}</p>${undefinedLine(ws, counts.map((c) => c.code))}
     <ul class="codeRows" data-arrows role="group" aria-label="Your codes">${[...groups.values(), loose].map(group).join('')}</ul>
     <button class="btn small" id="toBook" data-focus="toBook">Open the codebook</button>`;
+}
+
+// Design round 56 (method review D11): in directed content analysis the
+// codebook's definitions are what the coding is held to, so the codes
+// coded without one are counted on the ruler, where coding happens.
+function undefinedLine(ws, codes) {
+  if (ws.project.method?.id !== 'dca') return '';
+  const without = codes.filter((code) => !ws.project.codeCards.of(code)?.definition?.trim()).length;
+  if (!without) return '';
+  return `<p class="small undefinedCodes"><span>${without} of ${plural(codes.length, 'code')} without a definition</span>${rulerHtml(without, codes.length, '--red')}</p>`;
 }
 
 // Design round 32: one panel beside the answer, with two views a press
@@ -415,7 +425,10 @@ function similarBox(ws, inPanel = false) {
 // Shape check (6 Dec 2026), "make a theme of answers I have confirmed":
 // the code applied last to this answer can be applied to a similar answer
 // in place, without opening it ("Apply code", as in ATLAS.ti).
+// Design round 56: not where coding is the researcher's own reading
+// (readsBeforeCoding): a similar answer is opened and read instead.
 function codeToApply(ws) {
+  if (readsBeforeCoding(ws.project.method)) return null;
   const codes = ws.project.codes.codesOf(ws.answer(ws.current).id);
   return codes.length ? codes[codes.length - 1] : null;
 }

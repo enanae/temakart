@@ -38,17 +38,15 @@ export function whyThisOneSvg(spread, current, code) {
 // The reliability sample on a strip of all the answers, with the usual
 // rules as ticks: 10 % and 25 % (O'Connor and Joffe 2020) and the least
 // sample for this file (Lacy and Riffe 1996).
-// Design round 54: from, the answers earlier rounds tested, drawn hatched
-// before this round's sample, which starts after them.
-export function sampleStripSvg(size, total, least, from = 0) {
+export function sampleStripSvg(size, total, least) {
   if (!total) return '';
   const W = 520, H = 50, L = 2, R = W - 2;
   const x = (n) => L + Math.min(1, n / total) * (R - L);
   const tick = (n, label, y = 12) => `<path d="M${x(n).toFixed(1)} 15V35" class="hdTick"/>${text(x(n) + 3, y, label)}`;
-  const body = `<rect x="${L}" y="20" width="${R - L}" height="10" rx="5" class="hdTrack"/>${from ? `<rect x="${L}" y="20" width="${(x(from) - L).toFixed(1)}" height="10" rx="5" class="hdUsed"/>${text(L, 12, 'tested in earlier rounds')}` : ''}<rect x="${x(from).toFixed(1)}" y="20" width="${(x(from + size) - x(from)).toFixed(1)}" height="10" rx="5" class="hdFill"/>
-    ${from ? '' : `${tick(total * 0.1, '10 %')}${tick(total * 0.25, '25 %')}`}${least ? `<path d="M${x(least).toFixed(1)} 15V35" class="hdTick"/>${text(x(least), 47, `at least ${least}`, x(least) < 60 ? 'start' : 'middle')}` : ''}
+  const body = `<rect x="${L}" y="20" width="${R - L}" height="10" rx="5" class="hdTrack"/><rect x="${L}" y="20" width="${(x(size) - L).toFixed(1)}" height="10" rx="5" class="hdFill"/>
+    ${tick(total * 0.1, '10 %')}${tick(total * 0.25, '25 %')}${least ? `<path d="M${x(least).toFixed(1)} 15V35" class="hdTick"/>${text(x(least), 47, `at least ${least}`, x(least) < 60 ? 'start' : 'middle')}` : ''}
     ${text(R, 47, `${total} answers`, 'end')}`;
-  return svg(W, H, from ? `Sample of ${size} of ${total} answers, after the ${from} tested in earlier rounds.` : `Sample of ${size} of ${total} answers. Ticks: 10 %, 25 %${least ? ` and at least ${least}` : ''}.`, body, 'hdSample');
+  return svg(W, H, `Sample of ${size} of ${total} answers. Ticks: 10 %, 25 %${least ? ` and at least ${least}` : ''}.`, body, 'hdSample');
 }
 
 // Where the coding file goes: from this computer to your partner, by you,
@@ -66,15 +64,16 @@ export function dataFlowSvg() {
 // tentative conclusions, 0.800 for reliable ones (Krippendorff 2004).
 // value: the overall alpha, or null. Design round 54 (review Q6): with
 // variables, the lowest variable's alpha and its name.
-export function alphaScaleSvg(value, variable = null) {
+export function alphaScaleSvg(value, bar = null, variable = null) {
   const W = 520, H = 54, L = 10, R = W - 10;
   const x = (v) => L + Math.max(0, Math.min(1, v)) * (R - L);
   const mark = (v) => `<path d="M${x(v).toFixed(1)} 22V32" class="hdTick"/>${text(x(v), 46, String(v), 'middle')}`;
   const body = `<rect x="${x(0.667)}" y="22" width="${x(0.8) - x(0.667)}" height="10" class="hdTentative"/><rect x="${x(0.8)}" y="22" width="${x(1) - x(0.8)}" height="10" class="hdReliable"/>
     <path d="M${L} 32H${R}" class="hdAxis"/>${[0, 0.5, 0.667, 0.8, 1].map(mark).join('')}
     ${text((x(0.667) + x(0.8)) / 2, 16, 'tentative', 'middle')}${text((x(0.8) + x(1)) / 2, 16, 'reliable', 'middle')}
+    ${bar ? `<path d="M${x(bar).toFixed(1)} 18V36" class="hdBar"/>` : ''}
     ${value === null || value === undefined ? '' : `<circle cx="${x(value).toFixed(1)}" cy="27" r="6" class="hdMe"/>${text(x(value), 12, `${variable ? `lowest, ${short(variable)}: ` : ''}α ${value.toFixed(3)}`, x(value) > R - (variable ? 120 : 40) ? 'end' : variable && x(value) < L + 120 ? 'start' : 'middle', 'hdText')}`}`;
-  return svg(W, H, `Krippendorff’s alpha for ${variable ? `the lowest variable, ${variable},` : 'all codes'}${value === null || value === undefined ? '' : ` is ${value.toFixed(3)}`}. Krippendorff (2004): 0.667 or more for tentative conclusions, 0.800 or more for reliable ones.`, body, 'hdAlpha');
+  return svg(W, H, `Krippendorff’s alpha for ${variable ? `the lowest variable, ${variable},` : 'all codes'}${value === null || value === undefined ? '' : ` is ${value.toFixed(3)}`}. Krippendorff (2004): 0.667 or more for tentative conclusions, 0.800 or more for reliable ones.${bar ? ` Your smallest acceptable alpha: ${bar.toFixed(2)}.` : ''}`, body, 'hdAlpha');
 }
 
 // The step drawn as what goes in and what comes out, with this project's
