@@ -2,6 +2,7 @@
 // pattern detection. Design round 30: one part, groups of answers to read,
 // with the run's settings as one sentence (ui/computerTools/groupsPart.js).
 import { $ } from '../dom.js';
+import { fitLists } from '../bench.js';
 import { groupsPartHtml, wireGroupsPart } from '../computerTools/groupsPart.js';
 import { medianInterviewWords } from '../../core/overview.js';
 
@@ -30,6 +31,11 @@ export function renderPatternsTab(body, ws) {
       if (!box) return;
       box.innerHTML = html();
       wire(box, { ...options, redraw: draw });
+      // Stillness round (8 Dec): the long list of answers gets its height
+      // before focus moves. Bounded a frame later, focus scrolled the page
+      // to where the unbounded list put the button, and the page then
+      // snapped back short (Rename and Show all pulled the page 396 px).
+      fitLists(box);
       if (focusKey) box.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`)?.focus();
     };
     return draw;

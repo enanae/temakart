@@ -174,8 +174,9 @@ function groupHtml(ctx, g, n, open) {
     ${list}
     ${naming}
     <div class="nav">
-      ${g.indexes.length > TYPICAL + RANDOM ? `<button class="btn small show" id="ctAll" data-k="${g.k}" data-focus="ctAll" aria-expanded="${all}">${all ? `Show ${TYPICAL + RANDOM}` : `Show all ${g.indexes.length}`}</button>` : ''}
+      <!-- Stillness round (8 Dec): Next first, so Show all changing its words moves nothing beside it. -->
       <button class="btn go" id="ctNextGroup" data-k="${g.k}" data-focus="ctNextGroup">${others ? `Next ${noun}` : 'Mark as read'}</button>
+      ${g.indexes.length > TYPICAL + RANDOM ? `<button class="btn small show" id="ctAll" data-k="${g.k}" data-focus="ctAll" aria-expanded="${all}">${all ? `Show ${TYPICAL + RANDOM}` : `Show all ${g.indexes.length}`}</button>` : ''}
     </div>
     ${memo}
   </section>`;
