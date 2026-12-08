@@ -24,8 +24,8 @@ const MAX_SHARE = 0.5; // and in at most half of them
 const MAIN_SHARE = 0.4;
 
 // texts: [string]. Returns { docs: [[word index]], vocabulary: [word] }.
-export function bagOfWords(texts, stopWords = new Set()) {
-  const tokenised = texts.map((t) => wordsOf(t).filter((w) => w.length > 1 && !stopWords.has(w)));
+export function bagOfWords(texts, stopWords = new Set(), head = null) {
+  const tokenised = texts.map((t) => wordsOf(t, head).filter((w) => w.length > 1 && !stopWords.has(w)));
   const docFreq = new Map();
   for (const words of tokenised) for (const w of new Set(words)) docFreq.set(w, (docFreq.get(w) ?? 0) + 1);
   const vocabulary = [...docFreq].filter(([, f]) => f >= MIN_DOCS && f <= MAX_SHARE * texts.length).map(([w]) => w).sort();
@@ -158,8 +158,8 @@ const RUN = { lda, nmf, gsdmm };
 // texts: [string] as they show. settings: { method, k, seed }. Returns
 // { groups (largest first), labels, words (per group), vocabulary size,
 // check: { by: 'seed', ari, matches, same, again (the rerun's labels) } }.
-export function topicsWithCheck(texts, settings, stopWords = new Set()) {
-  const bag = bagOfWords(texts, stopWords);
+export function topicsWithCheck(texts, settings, stopWords = new Set(), head = null) {
+  const bag = bagOfWords(texts, stopWords, head);
   if (bag.vocabulary.length < settings.k) throw new Error(`Only ${bag.vocabulary.length} words are used in ${MIN_DOCS} texts or more, too few for ${settings.k} topics.`);
   const first = RUN[settings.method](bag, settings);
   const { groups, labels } = groupsOf(first.main);

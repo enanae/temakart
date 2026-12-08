@@ -21,12 +21,12 @@ export function stopWordsOf(changes = {}, { fillers = false } = {}) {
 // group's key, or null to count without groups. Returns words, most used
 // first: [{ word, uses, students, byGroup: { key: { uses, students } } }],
 // and the number of words counted.
-export function wordFrequencies(texts, { stopWords = new Set(), groupOf = () => null } = {}) {
+export function wordFrequencies(texts, { stopWords = new Set(), groupOf = () => null, head = null } = {}) {
   const found = new Map();
   let counted = 0;
   for (const { text, personId } of texts) {
     const group = groupOf(personId);
-    for (const word of wordsOf(text)) {
+    for (const word of wordsOf(text, head)) {
       if (stopWords.has(word)) continue;
       counted += 1;
       if (!found.has(word)) found.set(word, { word, uses: 0, people: new Set(), byGroup: new Map() });

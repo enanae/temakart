@@ -7,13 +7,16 @@
 // de-identification stand in for the words they hide, and a hidden word is
 // never found. It needs no embedding model.
 
+import { formSource, isForm } from './wordList.js';
+
 const CONTEXT = 60;
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // The search pattern for a word and the person's added forms. Each matches
-// at the start of a word and runs to the end of that word.
+// at the start of a word and runs to the end of that word. Design round
+// 59: a "*" anywhere stands for any letters, so "*arbeid" finds
+// "gruppearbeid" (wordList.js).
 export function patternFor(word, forms = []) {
-  const starts = [word, ...forms].map((w) => w.trim()).filter(Boolean).map(escapeRegExp);
+  const starts = [word, ...forms].map((w) => w.trim()).filter(Boolean).map(formSource);
   if (!starts.length) return null;
   return new RegExp(`(?<![\\p{L}\\p{N}])(?:${starts.join('|')})[\\p{L}\\p{N}-]*`, 'giu');
 }
@@ -67,13 +70,13 @@ export function sortLines(lines, order) {
 // written counts uses that are exactly the word or one of the person's
 // forms; longer lists the other forms found, most used first.
 export function splitUses(found, word, forms = []) {
-  const exact = new Set([word, ...forms].map((w) => w.trim().toLocaleLowerCase('nb')).filter(Boolean));
+  const written = writtenTest(word, forms);
   const people = new Set();
   const longer = new Map();
   let uses = 0;
   for (const line of found.lines) {
     const form = line.match.toLocaleLowerCase('nb');
-    if (exact.has(form)) {
+    if (written(form)) {
       uses += 1;
       people.add(line.personId);
     } else {
@@ -86,7 +89,14 @@ export function splitUses(found, word, forms = []) {
 
 // Only the uses that are the word as written (or one of the person's forms).
 export function writtenOnly(found, word, forms = []) {
-  const exact = new Set([word, ...forms].map((w) => w.trim().toLocaleLowerCase('nb')).filter(Boolean));
-  const lines = found.lines.filter((l) => exact.has(l.match.toLocaleLowerCase('nb')));
+  const written = writtenTest(word, forms);
+  const lines = found.lines.filter((l) => written(l.match));
   return { lines, uses: lines.length, students: new Set(lines.map((l) => l.personId)).size };
+}
+
+// True for a use that is the word as written or one of the forms; a form
+// with a wildcard counts every word it matches whole.
+function writtenTest(word, forms) {
+  const list = [word, ...forms].map((w) => w.trim()).filter(Boolean);
+  return (use) => list.some((form) => isForm(form, use));
 }

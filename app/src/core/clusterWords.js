@@ -14,13 +14,13 @@ export const MIN_LIFT = 1.5;
 
 // items: [{ text, personId }] as they show; groups: [{ indexes }].
 // Returns one list of words per group, most typical first.
-export function typicalWordsOf(items, groups, { stopWords = new Set(), top = TYPICAL_WORDS } = {}) {
+export function typicalWordsOf(items, groups, { stopWords = new Set(), top = TYPICAL_WORDS, head = null } = {}) {
   const perGroup = groups.map(({ indexes }) => {
     const counts = new Map();
     const people = new Map();
     let total = 0;
     for (const i of indexes) {
-      for (const word of wordsOf(items[i].text)) {
+      for (const word of wordsOf(items[i].text, head)) {
         if (stopWords.has(word) || word.length < 2) continue;
         counts.set(word, (counts.get(word) ?? 0) + 1);
         if (!people.has(word)) people.set(word, new Set());

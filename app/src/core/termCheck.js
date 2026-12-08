@@ -9,6 +9,7 @@
 // 57): unit { answer }, label term:<word>, role fits or does not fit.
 // Precision and the share missed are worked out, never stored.
 import { ROLES } from './judgements.js';
+import { hasWildcard, isForm } from './wordList.js';
 
 export const CHECK_HALF = 10;
 
@@ -21,7 +22,8 @@ export const termWords = (project, key) => [key, ...project.formsOf(key)];
 // "samarbeidet" belongs to "samarbeid" rather than "sam".
 export function wordOfUse(words, match) {
   const use = match.toLocaleLowerCase('nb');
-  return [...words].sort((a, b) => b.length - a.length).find((w) => use.startsWith(w.toLocaleLowerCase('nb'))) ?? words[0];
+  const fits = (w) => (hasWildcard(w) ? isForm(w, use) : use.startsWith(w.toLocaleLowerCase('nb')));
+  return [...words].sort((a, b) => b.length - a.length).find(fits) ?? words[0];
 }
 
 // lines: a concordance's lines. Returns [{ word, uses }] in the term's
