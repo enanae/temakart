@@ -130,6 +130,10 @@ export class CategoryBook {
 
   categoryOf(code) { return this.categories.find((c) => c.codes.some((k) => sameName(k, code))) ?? null; }
 
+  // Design round 57: in kinds whose rules let a label sit in more than one
+  // place (parents: 'many'), a code can be in several categories.
+  categoriesOf(code) { return this.categories.filter((c) => c.codes.some((k) => sameName(k, code))); }
+
   // ---- levels ----
   parentOf(category) { return category.parent ? this.byId(category.parent) ?? null : null; }
 
@@ -271,9 +275,11 @@ export class CategoryBook {
     return { category, index, pairs, children: children.map((c) => c.id) };
   }
 
-  restore({ category, index, pairs, children = [] }) {
+  // many: the kind lets a code sit in several categories, so codes placed
+  // elsewhere since stay there too.
+  restore({ category, index, pairs, children = [] }, { many = false } = {}) {
     // Codes moved elsewhere since the removal go back to this category.
-    for (const code of category.codes) {
+    for (const code of many ? [] : category.codes) {
       const other = this.categoryOf(code);
       if (other) this.takeOut(other, code);
     }
@@ -283,17 +289,28 @@ export class CategoryBook {
     Object.assign(this.pairs, pairs);
   }
 
-  // toId: a category id, or null to make the code loose again.
-  move(code, toId) {
-    const from = this.categoryOf(code);
-    if (from) this.takeOut(from, code);
-    if (toId) this.putIn(this.byId(toId), code);
+  // toId: a category id, or null to make the code loose again. fromId: take
+  // it out of that category only (a code in several), else out of all.
+  move(code, toId, fromId = null) {
+    const from = fromId ? [this.byId(fromId)].filter(Boolean) : this.categoriesOf(code);
+    for (const category of from) this.takeOut(category, code);
+    if (toId && !this.categoriesOf(code).some((c) => c.id === toId)) this.putIn(this.byId(toId), code);
+  }
+
+  // Design round 57: the code stays where it is and is also put in toId.
+  alsoIn(code, toId) {
+    const to = this.byId(toId);
+    if (!to || this.categoriesOf(code).includes(to)) return false;
+    this.putIn(to, code);
+    return true;
   }
 
   // A renamed code stays where it was, with its number.
   renameCode(code, name) {
-    const category = this.categoryOf(code);
-    if (!category) return;
+    for (const category of this.categoriesOf(code)) this.renameIn(category, code, name);
+  }
+
+  renameIn(category, code, name) {
     numbered(category);
     const number = category.numbers[key(code)];
     delete category.numbers[key(code)];
@@ -304,9 +321,9 @@ export class CategoryBook {
   // A merged code leaves its category. The code it joins keeps its own
   // place, or takes the merged code's place when it had none.
   mergeCode(from, into) {
-    const place = this.categoryOf(from);
+    const places = this.categoriesOf(from);
     this.move(from, null);
-    if (place && !this.categoryOf(into)) this.putIn(place, into);
+    if (!this.categoryOf(into)) for (const place of places) this.putIn(place, into);
   }
 
   // ---- values of a variable (design round 51) ----
