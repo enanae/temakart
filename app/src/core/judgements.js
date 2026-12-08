@@ -13,7 +13,7 @@
 
 // DOES_NOT_FIT (design round 61): a unit read and judged not to belong
 // under the label; one unit never holds both.
-export const ROLES = Object.freeze({ FITS: 'fits', SUMMARY: 'summary', DOES_NOT_FIT: 'does not fit' });
+export const ROLES = Object.freeze({ FITS: 'fits', SUMMARY: 'summary', BORDERLINE: 'borderline', DOES_NOT_FIT: 'does not fit' });
 
 const sameUnit = (a, b) => a.answer === b.answer && a.segment === b.segment && a.student === b.student && a.question === b.question;
 

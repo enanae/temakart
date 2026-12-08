@@ -2019,3 +2019,4 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .tDot.misfit{background:var(--red)}.tDot.missed{background:var(--yellow);box-shadow:inset 0 0 0 2px var(--soft)}.tDot.out{background:transparent;box-shadow:inset 0 0 0 2px var(--soft)}
 .termRows{display:grid;gap:6px}.termRows>div{display:grid;grid-template-columns:110px auto 1fr;align-items:center;gap:10px}
 .termAnswer{white-space:pre-wrap;max-height:40vh;overflow:auto}
+.reviewActs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}

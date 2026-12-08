@@ -187,3 +187,15 @@ test('Fereday: a summary of every answer to one question is a judgement on the q
   project.setQuestionSummary('Q2', '', 'Question 2');
   assert.equal(project.judgements.size, 0);
 });
+
+test('Marton: a borderline answer is kept aside, counts as checked, and is a row in the analysis table', () => {
+  const project = new Project({ method: { id: 'phen', kind: 'marton' } });
+  assert.ok(rulesOf(project.method).roles.includes(ROLES.BORDERLINE));
+  const level = project.categories.create('Learning to argue');
+  project.reviewFits(level, 'a1', 'Student 1');
+  project.reviewBorderline(level, 'a2', 'Student 2');
+  assert.deepEqual(project.fitsOf(level.id), ['a1']);
+  assert.deepEqual(project.borderlineOf(level.id), ['a2']);
+  assert.deepEqual([...project.checkedIn(level.id)], ['a1', 'a2']);
+  assert.equal(rulesOf({ id: 'ta', kind: 'reflexive' }).roles.includes(ROLES.BORDERLINE), false);
+});
