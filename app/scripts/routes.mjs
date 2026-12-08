@@ -288,20 +288,21 @@ async function codeSome(page, device, run, waitForMeaning) {
   if (await onScreen(page, 'Why these?').count()) {
     await press(page, run, 'Why these?');
     await sleep(500);
-    // Design round 29: the explanation is a section of the Method panel's
-    // Computational tools.
+    // Design round 50: the explanation opens in place, in the similar
+    // answers panel: a ruler of closeness with a numbered dot per answer.
     const how = await page.evaluate(() => {
-      const section = document.querySelector('#projectMethod:not([hidden]) #howReads');
-      const top = section?.getBoundingClientRect().top;
-      return { open: Boolean(section?.open), inView: top !== undefined && top > -2 && top < innerHeight, top: Math.round(top), y: Math.round(scrollY) };
+      const panel = document.querySelector('#whyThese-panel');
+      const top = panel?.getBoundingClientRect().top;
+      return { open: Boolean(panel), dots: panel?.querySelectorAll('.whyDot').length ?? 0, inView: top !== undefined && top > -2 && top < innerHeight, top: Math.round(top), y: Math.round(scrollY) };
     });
-    if (how.open && how.inView) seen.add('Why these? opens the explanation');
-    else run.problems.push(`Why these? ${how.open ? `opened the explanation out of view (${how.top} px down, page scrolled ${how.y} px)` : 'did not open the explanation'}`);
-    // Close it and the panel again, as a reader would, so later screens are
-    // counted as they open, not with the explanation the check opened.
-    if (how.open) await page.getByText('How similar answers are found', { exact: true }).click();
-    await page.keyboard.press('Escape');
-    await sleep(300);
+    if (how.open && how.dots && how.inView) seen.add('Why these? opens the explanation');
+    else run.problems.push(`Why these? ${how.open ? (how.dots ? `opened the explanation out of view (${how.top} px down, page scrolled ${how.y} px)` : 'showed no closeness dots') : 'did not open the explanation'}`);
+    // Close it again, as a reader would, so later screens are counted as
+    // they open, not with the explanation the check opened.
+    if (how.open) {
+      await press(page, run, 'Why these?');
+      await sleep(300);
+    }
   }
   const chip = page.getByRole('group', { name: 'Codes for this answer' }).getByRole('button').filter({ visible: true }).first();
   if (await chip.count()) {
