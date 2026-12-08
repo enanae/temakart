@@ -22,6 +22,7 @@ import { toolOn } from '../../core/route.js';
 import { misleadLine } from '../../core/computerHelp.js';
 import { markedHtml } from './parts.js';
 import { searchedWith } from '../../core/closeToCode.js';
+import { whyThisOneSvg } from './helpDrawings.js';
 import { fromSearch, sampleOf, seedFor, nearestCoded, wouldSuggest, agreement, SAMPLE_SIZE, patternSample, patternFit, patternFitReading } from '../../core/suggestionSources.js';
 
 export const FLAG_KINDS = Object.freeze({ SUGGESTIONS: 'suggestions', NEGATIVE: 'negative', OUTLIERS: 'outliers' });
@@ -124,12 +125,12 @@ function suggestionsOf(ws, code, close) {
 function listsOf(ws, code) {
   const lists = { [FLAG_KINDS.SUGGESTIONS]: [], [FLAG_KINDS.NEGATIVE]: [], [FLAG_KINDS.OUTLIERS]: [], codedCount: 0, together: [] };
   if (code) {
-    const { close, unlike, codedCount, together } = ws.challenge(code);
+    const { close, unlike, codedCount, together, spread } = ws.challenge(code);
     const source = suggestionsOf(ws, code, close);
     lists.source = source;
     lists[FLAG_KINDS.SUGGESTIONS] = skippedLast(source.items, skippedSet(ws, FLAG_KINDS.SUGGESTIONS, code), (x) => x.index);
     lists[FLAG_KINDS.NEGATIVE] = skippedLast(unlike, skippedSet(ws, FLAG_KINDS.NEGATIVE, code), (x) => x.index);
-    Object.assign(lists, { codedCount, together });
+    Object.assign(lists, { codedCount, together, spread });
   }
   const unread = outlierAnswers(ws).filter(({ i }) => !ws.isRead(i));
   lists[FLAG_KINDS.OUTLIERS] = skippedLast(unread, skippedSet(ws, FLAG_KINDS.OUTLIERS, null), (x) => x.i);
@@ -307,7 +308,7 @@ function suggestionHtml(ws, code, list, hidden, source) {
     ${left(list.length)}`;
 }
 
-function negativeHtml(ws, code, list, codedCount, hidden) {
+function negativeHtml(ws, code, list, codedCount, hidden, spread) {
   const shown = shownHtml(ws, shownKey(ws, FLAG_KINDS.NEGATIVE, code));
   if (shown) return shown;
   if (codedCount < 3) return '<p class="small" tabindex="-1" data-focus="unlikeEnd">Needs at least three coded answers to compare.</p>';
@@ -316,7 +317,7 @@ function negativeHtml(ws, code, list, codedCount, hidden) {
   const others = ws.indexesWith(code).filter((i) => i !== first.index);
   const [typical] = typicalOrder(others, { vectors: ws.vectors });
   const maybe = ws.maybeOtherCode(first.index, code);
-  return `<div class="flagPair">
+  return `<div class="whyThisOne"><span class="small"><b>Why this one</b></span>${whyThisOneSvg(spread, first.index, code)}</div><div class="flagPair">
       ${side(`Coded “${esc(code)}”`, ws, first.index, code, hidden ? esc(ws.studentName(first.index)) : `Furthest from the rest of this code${maybe ? ` · maybe “${esc(maybe)}”?` : ''} · ${esc(ws.studentName(first.index))}`)}
       ${hidden ? HIDDEN_SIDE : typical === undefined ? '' : side(`Most typical of “${esc(code)}”`, ws, typical, code, esc(ws.studentName(typical)))}
     </div>
@@ -374,7 +375,7 @@ export function renderFlaggedTab(body, ws) {
       : '';
     panel = codePicker(ws, codes, code, open === FLAG_KINDS.SUGGESTIONS ? patterns : []) + whole + (open === FLAG_KINDS.SUGGESTIONS
       ? suggestionHtml(ws, code, lists[FLAG_KINDS.SUGGESTIONS], hiddenFirst(ws), lists.source)
-      : negativeHtml(ws, code, lists[FLAG_KINDS.NEGATIVE], lists.codedCount, hiddenFirst(ws)));
+      : negativeHtml(ws, code, lists[FLAG_KINDS.NEGATIVE], lists.codedCount, hiddenFirst(ws), lists.spread));
   }
   const misled = pattern ? '' : `<p class="small misleadLine">${esc(misleadLine(TOOL_OF_KIND[open]))}</p>`;
   body.innerHTML = `${help}${tabs}<div class="flagPanel" role="region" aria-label="${tabName(ws, open)}">${misled}${panel}</div>`;

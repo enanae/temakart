@@ -34,16 +34,25 @@ export function closeButNotCoded(vectors, coded, skip = new Set()) {
 // Very short answers are never flagged. kept: indexes already kept.
 // Returns [{ index, closeness }] furthest first.
 export function codedButUnlike(vectors, coded, texts, kept = new Set()) {
-  if (coded.length < MIN_CODED) return [];
-  const closeness = coded.map((i) => {
+  const spread = closenessWithin(vectors, coded);
+  if (!spread) return [];
+  return spread.all
+    .filter((c) => c.closeness < spread.cut && wordCount(texts[c.index]) >= MIN_WORDS && !kept.has(c.index))
+    .sort((a, b) => a.closeness - b.closeness);
+}
+
+// How close each coded answer is to the rest of its code, and the line
+// below which an answer counts as unlike the rest (design round 51: the
+// "Why this one" strip draws exactly what the computer measured).
+// Returns { all: [{ index, closeness }], cut } or null with too few answers.
+export function closenessWithin(vectors, coded) {
+  if (coded.length < MIN_CODED) return null;
+  const all = coded.map((i) => {
     const others = coded.filter((j) => j !== i);
     return { index: i, closeness: others.reduce((sum, j) => sum + dot(vectors[i], vectors[j]), 0) / others.length };
   });
-  const sorted = closeness.map((c) => c.closeness).sort((a, b) => a - b);
-  const median = sorted[Math.floor(sorted.length / 2)];
-  return closeness
-    .filter((c) => c.closeness < median - UNLIKE_MARGIN && wordCount(texts[c.index]) >= MIN_WORDS && !kept.has(c.index))
-    .sort((a, b) => a.closeness - b.closeness);
+  const sorted = all.map((c) => c.closeness).sort((a, b) => a - b);
+  return { all, cut: sorted[Math.floor(sorted.length / 2)] - UNLIKE_MARGIN };
 }
 
 // The other code whose answers sit closest to one answer, as a "maybe".
