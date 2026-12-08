@@ -2176,6 +2176,18 @@ th small.readOf .ruler{width:100%;max-width:90px}
 .evidenceRow{display:flex;flex-wrap:wrap;margin-top:6px;gap:6px}
 .evidenceTally{margin-left:8px;color:var(--soft)}
 .accountAgain,.chartAgain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0}
+/* Guidelines 9 Dec (second look, cause C): a code wears its theme's
+   highlighter wherever it is a tag or chip, not only under the answer; a
+   code in two themes is split in their two colours; grey = no theme yet. */
+.code[data-tint]:not([aria-expanded="true"]):not(.chosen){background:color-mix(in srgb,var(--hl) 40%,#fff);border-color:transparent}
+.code[data-tint="2"]:not([aria-expanded="true"]):not(.chosen){background:linear-gradient(90deg,color-mix(in srgb,var(--hl) 40%,#fff) 50%,color-mix(in srgb,var(--hl2) 40%,#fff) 50%)}
+button.code[data-tint]:not([aria-expanded="true"]):not(.chosen):hover{background:color-mix(in srgb,var(--hl) 58%,#fff)}
+/* Guidelines 9 Dec (second look, causes F and G): the open cluster's facts
+   as two rulers; the open cluster is marked by space and its place in the
+   step list and on the map, not by a black box. */
+.ctFacts{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:4px 18px;margin:2px 0 6px}
+.ctFact{display:grid;gap:3px}
+.computerTools .famGroups .famCluster{border:0;border-radius:0;padding:12px 0;border-block:1px solid var(--line)}
 /* Laptop look and feel review after round 16: a menu for a choice among many options that come from the data */
 .choicePick{display:inline-flex;align-items:center;gap:8px}
 .choicePick select{max-width:100%}

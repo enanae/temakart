@@ -13,7 +13,7 @@ import { toolOn } from '../../core/route.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { themeMapHtml, wireThemeMap } from './themeMap.js';
-import { hlName, hlStyle } from '../highlight.js';
+import { hlName, hlStyle, codeTint } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { countsSwitchHtml, wireCountsSwitch } from '../countsSwitch.js';
 import { sideBySide, groupingKey, GROUPING } from '../../core/coders.js';
@@ -96,7 +96,7 @@ function groupUnderHtml(ws, category) {
 
 function codeItem(ws, code) {
   const chosen = ws.chosenCode === code || ws.pickedCodes().includes(code);
-  return `<button class="code${chosen ? ' chosen' : ''}" draggable="true" data-drag="${esc(code)}" data-focus="code-${esc(code)}" aria-pressed="${chosen}">${esc(code)} <span class="count students" aria-label="${plural(codeCount(ws, code), 'student')}">${codeCount(ws, code)}</span></button>`;
+  return `<button class="code${chosen ? ' chosen' : ''}"${codeTint(ws.project.categories, code)} draggable="true" data-drag="${esc(code)}" data-focus="code-${esc(code)}" aria-pressed="${chosen}">${esc(code)} <span class="count students" aria-label="${plural(codeCount(ws, code), 'student')}">${codeCount(ws, code)}</span></button>`;
 }
 
 function looseBox(ws) {
