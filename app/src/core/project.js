@@ -920,7 +920,7 @@ export class Project {
     this.machine.runs.push(run);
     const n = (x) => (x === null || x === undefined ? 'cannot be computed' : x.toFixed(2));
     const perGroup = groups.map((g) => `${g.group} ${g.alpha === null ? `too few to judge (${g.n})` : n(g.alpha)}`).join(', ');
-    this.history.add(`Machine-assisted coding of “${variable}” (multinomial logistic regression on the embeddings): coded ${run.share.coded} of ${left} answers left, where at least ${Math.round(threshold * 100)} % sure; checked on held-out answers (5-fold cross-validation), Krippendorff’s alpha ${n(alpha)}; by group: ${perGroup}${weak.length ? `. Applied although alpha was under 0.800 in: ${weak.join(', ')}` : ''}`, METHOD);
+    this.history.add(`Machine-assisted coding of “${variable}” (multinomial logistic regression on the embeddings): coded ${run.share.coded.toLocaleString('en-GB')} of ${left.toLocaleString('en-GB')} answers left, where at least ${Math.round(threshold * 100)} % sure; checked on held-out answers (5-fold cross-validation), Krippendorff’s alpha ${n(alpha)}; by group: ${perGroup}${weak.length ? `. Applied although alpha was under 0.800 in: ${weak.join(', ')}` : ''}`, METHOD);
     return run;
   }
 

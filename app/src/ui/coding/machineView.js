@@ -86,7 +86,7 @@ function timeHtml(ws, inputs, coded) {
 
 // The strip of answers left: the computer's part dashed, yours highlighted.
 function stripSvg(coded, left) {
-  const W = 300; const w = left ? Math.round((W * coded) / left) : 0;
+  const W = 440; const w = left ? Math.round((W * coded) / left) : 0;
   return `<svg class="machineStrip" viewBox="0 0 ${W} 34" width="100%" role="img" aria-label="Of ${left} answers left, the computer codes ${coded} and you code ${left - coded}">
     <rect x="1" y="2" width="${Math.max(0, w - 2)}" height="14" rx="4" class="msComputer"/><rect x="${w}" y="2" width="${W - w - 1}" height="14" rx="4" class="msYou"/>
     <text x="2" y="30" class="msText">the computer ${coded}</text><text x="${W - 2}" y="30" text-anchor="end" class="msText">you ${left - coded}</text></svg>`;
@@ -94,7 +94,7 @@ function stripSvg(coded, left) {
 
 // Alpha per group as dots on the same scale as the agreement test.
 function dotsSvg(point) {
-  const W = 300; const L = 70; const R = W - 8;
+  const W = 440; const L = 90; const R = W - 8;
   const x = (v) => L + Math.max(0, Math.min(1, v)) * (R - L);
   const rows = [{ group: 'All', n: point.n, alpha: point.alpha }, ...point.groups];
   const H = 14 + rows.length * 20;
