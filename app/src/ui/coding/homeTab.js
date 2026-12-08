@@ -52,10 +52,21 @@ function stepsHtml(ws) {
 // Design round 17 (round 8, problem 1): where you stopped and what you did
 // last time are one box at the top, so coming back needs no scrolling.
 // The audit trail itself is one press away.
+// Design round 41 (round 14): where Continue goes. The step a memo on the
+// project planned, while no work has been done since; else the step of the
+// last work.
+export function continueTarget(ws) {
+  const { steps } = ws.routeNav;
+  const planned = ws.project.plan ? steps.findIndex((s) => s.number && s.label === ws.project.plan.label) : -1;
+  return planned >= 0 ? { at: planned, planned: true } : { at: ws.workStep ?? ws.routeNav.current, planned: false };
+}
+
 function lastTimeHtml(ws) {
   const { steps } = ws.routeNav;
   const step = steps[ws.workStep ?? ws.routeNav.current];
   if (!step) return '';
+  const go = continueTarget(ws);
+  const goStep = steps[go.at];
   const where = step.number ? `step ${step.number}: ${step.label}` : step.label;
   const session = lastSession(ws.project.history.entries, ws.project.codingTimes.byAnswer);
   const length = session?.minutes >= 5 ? `, for about ${plural(session.minutes, 'minute')}` : '';
@@ -66,9 +77,10 @@ function lastTimeHtml(ws) {
   const [newest] = ws.memosAbout({ kind: 'project' });
   const { text: note = '', at } = newest ?? {};
   const shown = note.length > 280 ? `${note.slice(0, 280)}…` : note;
-  const memoLine = newest ? `<p class="homeLastMemo"><span class="small">Your last memo, ${esc(memoWhen(at))}</span><br>${esc(shown)}</p>` : '';
+  const plannedLine = go.planned ? ` · planned next: step ${goStep.number}, ${esc(goStep.label)}` : '';
+  const memoLine = newest ? `<p class="homeLastMemo"><span class="small">Your last memo, ${esc(memoWhen(at))}${plannedLine}</span><br>${esc(shown)}</p>` : '';
   return `<section class="homeWhere" aria-label="Where you stopped"><p>You were at <b>${esc(where)}</b>.${last}</p>${memoLine}
-    <div class="nav"><button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Continue at ${esc(step.number ? `step ${step.number}` : step.label)}</button></div></section>`;
+    <div class="nav"><button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Continue at ${esc(goStep.number ? `step ${goStep.number}` : goStep.label)}${go.planned ? ', as planned' : ''}</button></div></section>`;
 }
 
 // What the session did, in one sentence, or nothing when it coded nothing.
@@ -143,7 +155,7 @@ export function renderHomeTab(body, ws) {
       <div class="homeCol">${gridHtml(ws)}</div>
     </div>
   </div>`;
-  $('#homeCarryOn', body)?.addEventListener('click', () => ws.routeNav.open(ws.workStep ?? ws.routeNav.current, ws));
+  $('#homeCarryOn', body)?.addEventListener('click', () => ws.routeNav.open(continueTarget(ws).at, ws));
   for (const button of $$('[data-home-step]', body)) button.onclick = () => ws.routeNav.open(Number(button.dataset.homeStep), ws);
   $('#homeMemosAll', body)?.addEventListener('click', () => ws.showTab('memos', 'memoText'));
   fillHelp($('#homeHelp', body), $('#homeHelpBtn', body), body);

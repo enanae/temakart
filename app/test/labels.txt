@@ -914,7 +914,7 @@ Write a memo	baseline 2026-12-06
 Write it again from the audit trail	baseline 2026-12-06
 Write your preconceptions (optional)	baseline 2026-12-06
 Writing up	baseline 2026-12-06
-Wrote a memo on the project	baseline 2026-12-06
+Wrote a memo on the project…	plain: audit trail line; design round 41 adds "; planned next: <step>"
 Wrote a memo on …	baseline 2026-12-06
 Wrote down my preconceptions	baseline 2026-12-06
 Wrote what makes “…” different: “…”	baseline 2026-12-06
@@ -1078,3 +1078,5 @@ What do you still want to learn about it? (a memo, optional)	field: Charmaz 2014
 Waits for the similar answers	plain: guide term "once the similar answers are ready"; design round 40, one line everywhere that waits
 Settings	software: settings (every tool); folded clustering settings before the first run (design round 40)
 Next most different: …	field: Patton, maximum variation (kept on purpose); followed by the waiting line
+Next time, start at Where I stopped …	plain: design round 41, a memo on the project names where to start next time (the overview says where you stopped)
+Where I stopped	plain: design round 41, the default of "Next time, start at" (same words as the overview)

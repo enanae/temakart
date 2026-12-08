@@ -200,6 +200,7 @@ export class CodingWorkspace {
     $('#newFile').onclick = this.onNewFile;
     wireSelectionBar(this);
     this.projectBar = wireProjectBar(this.container, {
+      steps: () => this.routeNav?.steps ?? [],
       project: this.project,
       method: this.method,
       explain: { html: () => howItReadsHtml(this), wire: (box) => wireHowItReads(box, this) },
@@ -295,6 +296,7 @@ export class CodingWorkspace {
     this.project.workStep = this.workStep;
     const label = this.routeNav.steps[this.workStep]?.label;
     if (label) this.project.workedSteps.add(label); // design round 33: the step's mark shows work, not a visit
+    this.project.noteWork(); // design round 41: work after a plan ends it
     this.save();
     this.render();
   }
