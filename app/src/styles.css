@@ -2125,8 +2125,9 @@ th small.readOf .ruler{width:100%;max-width:90px}
 .writeAll{margin:0 0 10px}
 .condensate.readOnly p{margin:4px 0 0;white-space:pre-wrap}
 .interpretWrite{display:grid;gap:6px;margin-bottom:14px}
-.latentThemes{display:grid;gap:6px;margin:4px 0 14px;padding:10px 12px;border-radius:12px;background:var(--panel)}
-.latentList{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.latentThemes{display:grid;gap:10px;margin:4px 0 14px}
+.latentList{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.latentList .latentTheme{padding:10px 0;border-bottom:1px solid var(--line)}
 .latentTheme{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .latentTheme fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .latentTheme legend{float:left;margin-inline-end:4px}

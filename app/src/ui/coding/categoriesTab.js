@@ -269,7 +269,7 @@ function define(ws) {
     <div class="defineList">${categories.map((c) => defineRow(ws, c)).join('')}</div>`;
 }
 
-const VIEW_NAMES = { board: 'Grouping', map: 'Map', define: 'Names and definitions', beside: 'Side by side' };
+const VIEW_NAMES = { board: 'Grouping', themes: 'Themes (latent)', map: 'Map', define: 'Names and definitions', beside: 'Side by side' };
 // Method review RTA-07: in reflexive thematic analysis the thematic map is
 // the Relate step (themes and how they relate); this one maps answers.
 const viewName = (ws, v) => (v === 'map' && isPhen(ws) ? 'Outcome space' : v === 'map' && asksConcept(ws.project.method) ? 'Answers map' : VIEW_NAMES[v]);
@@ -321,7 +321,11 @@ function dimensionsHtml(ws, order) {
     <form class="nav dimAdd" id="dimAdd"><label class="srOnly" for="dimNew">A new dimension of variation</label><input class="field" id="dimNew" data-focus="dimNew" autocomplete="off" placeholder="A dimension, such as who learns">
       <button class="btn small make" type="submit" data-focus="dimAddGo">Add a dimension</button></form><p class="formError" id="dimError" role="alert"></p></section>`;
 }
-const viewsOf = (ws) => [...(ws.project.method && toolOn(ws.project, 'defineCategories') ? ['board', 'define', 'map'] : ['board', 'map']), ...(sideBySide(ws.project).length ? ['beside'] : [])];
+// Check walk of round 16 cause 4: the themes sat above the grouping board
+// and pushed the step's first job down; they are the step's second job
+// (categories first, then themes: Graneheim and Lundman 2004), so they get
+// their own view beside the board.
+const viewsOf = (ws) => [...(ws.project.method && toolOn(ws.project, 'defineCategories') ? ['board', 'define', 'map'] : ['board', ...(hasLatentThemes(ws) ? ['themes'] : []), 'map']), ...(sideBySide(ws.project).length ? ['beside'] : [])];
 
 // Round 16 (design round 60, side by side, no score): the partner's
 // categories from their coding file, read-only, each beside the one of
@@ -384,6 +388,7 @@ function map(ws) {
 function toolTitle(ws, view) {
   const g = groupWords(ws.project.method);
   if (view === 'define') return `<h2 class="toolHead">${g.Many}: names and definitions</h2>`;
+  if (view === 'themes') return '<h2 class="toolHead">Themes (latent)</h2>';
   if (view === 'map' && isPhen(ws)) return '<h2 class="toolHead">Outcome space</h2>';
   if (view === 'map') return `<h2 class="toolHead">${g.Many} on a map</h2>`;
   if (view === 'beside') return `<h2 class="toolHead">Your ${g.many} beside your partner’s</h2>`;
@@ -394,14 +399,14 @@ function toolTitle(ws, view) {
 export function renderCategoriesTab(body, ws) {
   const views = viewsOf(ws);
   const view = views.includes(ws.categoryView) ? ws.categoryView : 'board';
-  const show = { board, map, define, beside }[view];
+  const show = { board, map, define, beside, themes: latentThemesHtml }[view];
   body.innerHTML = `<div class="cmpTop">
       <div>${toolTitle(ws, view)}</div>
       <div class="seg" role="group" data-arrows aria-label="View">
         ${views.map((v) => `<button class="${view === v ? 'on' : ''}" data-view="${v}" data-focus="view-${v}" aria-pressed="${view === v}">${viewName(ws, v)}</button>`).join('')}
       </div>
     </div>
-    ${view === 'board' ? latentThemesHtml(ws) : ''}${show(ws)}`;
+    ${show(ws)}`;
   wire(body, ws);
   wireLatentThemes(body, ws);
 }
@@ -421,7 +426,8 @@ function latentThemesHtml(ws) {
   const themeHtml = (t) => `<li class="latentTheme"><b>${esc(t.name)}</b>
       <fieldset class="tickRow small"><legend>Runs through</legend>${categories.map((c) => `<label class="toggle small"><input type="checkbox" data-theme-cat="${esc(t.id)}|${esc(c.id)}" data-focus="themeCat-${esc(t.id)}-${esc(c.id)}"${t.categories.includes(c.id) ? ' checked' : ''}> ${hlName(c)}</label>`).join('') || '<span>No categories yet</span>'}</fieldset>
       <button class="btn small away" data-theme-remove="${esc(t.id)}" data-focus="themeRemove-${esc(t.id)}">Remove</button></li>`;
-  return `<section class="latentThemes" aria-labelledby="latentHead"><h3 id="latentHead">Themes (latent)</h3>
+  if (!categories.length) return notYet(ws, 'A theme runs through categories, so it is named once there are categories to tick.');
+  return `<section class="latentThemes" aria-label="Themes (latent)">
     <p data-help="Themes (latent)">A theme is a thread of underlying meaning running through categories; categories say what the text says, themes what it means (Graneheim and Lundman 2004). Name a theme, then tick the categories it runs through. Its text is written in the report, which it leads.</p>
     ${themes.length ? `<ul class="latentList">${themes.map(themeHtml).join('')}</ul>` : ''}
     <form class="inline" id="themeForm"><label class="srOnly" for="themeField">New theme</label><input class="field" id="themeField" data-focus="themeField" placeholder="New theme, a thread of meaning" autocomplete="off">
