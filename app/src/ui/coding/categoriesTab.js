@@ -3,6 +3,8 @@
 // on each code. Each category says what makes it different. A second view,
 // the map (themeMap.js), draws the categories over their answers; press
 // two to write what separates them.
+import { usesVariables } from '../../core/variables.js';
+import { placesAccounts } from '../../core/accounts.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
@@ -37,6 +39,15 @@ function moveLine(ws, here) {
   if (!options.length) return '';
   const what = picked.length > 1 ? `these ${picked.length} codes` : `“${esc(code)}”`;
   return `<div class="small moveLine"><span class="movePair"><label class="moveWhat" for="moveTo">Move ${what} to</label> <select class="moveTo" id="moveTo" data-focus="moveTo"><option value="">Choose…</option>${options.join('')}</select></span>${here ? alsoInLine(ws, code, holders) : ''}</div>`;
+}
+
+// Design round 57 (expert review D8): where the kind's rules let values
+// exclude each other but not every category is a variable (Mayring's
+// deductive kind), a category can hold values on a scale, one per answer
+// (Mayring 2014, scaling structuring).
+function scaleLine(ws, category) {
+  if (!rulesFor(ws.project).exclusive || usesVariables(ws.project.method) || placesAccounts(ws.project.method)) return '';
+  return `<label class="toggle small scaleLine"><input type="checkbox" data-exclusive="${category.id}" data-focus="exclusive-${category.id}"${category.exclusive ? ' checked' : ''}> One value per answer (scaling)</label>`;
 }
 
 // Design round 57: where the kind's rules let a code sit in more than one
@@ -182,6 +193,7 @@ function categoryCard(ws, category) {
     <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off"></div>
     <div class="codes" data-arrows role="group" aria-label="${esc(`Codes in ${category.name}`)}">${codes.map((code) => codeItem(ws, code)).join('') || '<span class="small">Drag codes here, or press codes and use “Move to”.</span>'}</div>
     ${moveLine(ws, category.id)}
+    ${scaleLine(ws, category)}
     ${open ? `<div class="catAspects">${aspects}</div>` : ''}
     ${category.difference && !open && !ws.catOpen?.has(category.id) ? `<p class="small catDifference">${esc(category.difference)}</p>` : ''}
     <details class="catMore" data-cat-more="${category.id}"${ws.catOpen?.has(category.id) || ws.memoWriting?.key?.endsWith(`|${category.id}`) ? ' open' : ''}>
@@ -340,6 +352,7 @@ function wire(body, ws) {
     }
   });
   for (const chip of $$('[data-drag]', body)) chip.onclick = () => ws.chooseCode(chip.dataset.drag);
+  for (const box of $$('[data-exclusive]', body)) box.onchange = () => ws.setExclusive(box.dataset.exclusive, box.checked);
   const alsoIn = $('#alsoIn', body);
   if (alsoIn) alsoIn.onchange = () => { if (alsoIn.value) ws.alsoIn(ws.chosenCode, alsoIn.value); };
   const moveTo = $('#moveTo', body);

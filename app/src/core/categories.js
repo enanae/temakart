@@ -351,6 +351,13 @@ export class CategoryBook {
     if (ordinal) category.measurement = 'ordinal'; else delete category.measurement;
   }
 
+  // Design round 57 (expert review D8): a category whose codes are values
+  // that exclude each other, one per answer (Mayring 2014, scaling
+  // structuring). In quantitative content analysis every category is so.
+  setExclusive(category, on) {
+    if (on) category.exclusive = true; else delete category.exclusive;
+  }
+
   // step: -1 one place lower, +1 one place higher. The two values swap
   // places and numbers, so the numbers follow the order. Returns the value
   // it swapped with, or null when it is already at that end.

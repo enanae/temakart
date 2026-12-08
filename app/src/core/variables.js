@@ -8,15 +8,35 @@
 // 2017, ch. 8). Pure functions; no interview text.
 import { sameName } from './names.js';
 import { valueNumberOf, isOrdinal } from './categories.js';
+import { rulesOf, JUDGES } from './kindRules.js';
 
 export { isOrdinal };
 
 export const usesVariables = (method) => method?.id === 'quant';
 
-// The variable a code is a value of, or null (also in every other method).
+// Design round 57 (one model; expert review D8): values exclude each other
+// wherever the kind's rules say so, not only in quantitative content
+// analysis. Mayring's deductive kind has dimensions with values such as
+// high, middle and low (Mayring 2014, scaling structuring).
+export function exclusiveValues(method) {
+  const rules = rulesOf(method);
+  return rules.exclusive && rules.judges !== JUDGES.STUDENT;
+}
+
+// The variable (or dimension) a code is a value of, or null where its
+// values do not exclude each other: every category in quantitative content
+// analysis; a category marked so where the kind's rules allow it.
 export function variableOf(project, code) {
-  if (!usesVariables(project.method)) return null;
-  return project.categories.categoryOf(code) ?? null;
+  if (!exclusiveValues(project.method)) return null;
+  const category = project.categories.categoryOf(code) ?? null;
+  return usesVariables(project.method) || category?.exclusive ? category : null;
+}
+
+// The categories the coding screen shows as rows of values.
+export function valueVariables(project) {
+  if (!exclusiveValues(project.method)) return [];
+  const all = project.categories.ordered().filter((c) => c.codes.length);
+  return usesVariables(project.method) ? all : all.filter((c) => c.exclusive);
 }
 
 // The value's number, as in the codebook and the answers file. Since

@@ -122,3 +122,31 @@ test('an experienced researcher changes two rules; each change is in the audit t
   assert.deepEqual(project.ruleChanges, { levels: 5 });
   assert.equal(new Project({ method: { id: 'ta', kind: 'codebook' } }).categories.maxLevels(), 5);
 });
+
+test('Mayring deductive: a category marked as a scale takes one value per answer; other categories do not', async () => {
+  const { variableOf, valueVariables } = await import('../src/core/variables.js');
+  const project = new Project({ method: { id: 'dca', kind: 'mayringDeductive' } });
+  const scale = project.categories.create('Self-confidence');
+  const theme = project.categories.create('Reasons');
+  for (const v of ['low', 'middle', 'high']) project.categories.move(v, scale.id);
+  for (const v of ['career', 'curiosity']) project.categories.move(v, theme.id);
+  project.codeAnswer('a1', 'career');
+  project.codeAnswer('a1', 'curiosity');
+  project.codeAnswer('a1', 'low');
+  project.codeAnswer('a1', 'high');
+  assert.equal(variableOf(project, 'low'), null);
+  assert.deepEqual(project.codes.codesOf('a1').sort(), ['career', 'curiosity', 'high', 'low']);
+  project.categories.setExclusive(scale, true);
+  assert.equal(variableOf(project, 'low'), scale);
+  assert.deepEqual(valueVariables(project), [scale]);
+  project.codeAnswer('a2', 'low');
+  project.codeAnswer('a2', 'middle');
+  project.codeAnswer('a2', 'career');
+  project.codeAnswer('a2', 'curiosity');
+  assert.deepEqual(project.codes.codesOf('a2').sort(), ['career', 'curiosity', 'middle']);
+  assert.equal(new Project(JSON.parse(JSON.stringify(project.toJSON()))).categories.byId(scale.id).exclusive, true);
+  const quant = new Project({ method: { id: 'quant', kind: 'krippendorff' } });
+  const v = quant.categories.create('Benefit');
+  quant.categories.move('yes', v.id);
+  assert.equal(variableOf(quant, 'yes'), v);
+});

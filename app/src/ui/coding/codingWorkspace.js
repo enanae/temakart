@@ -1403,6 +1403,17 @@ export class CodingWorkspace {
     this.say(`Moved “${code}” to ${to}.`);
   }
 
+  // Design round 57 (D8): a category's codes become values on a scale, one per answer.
+  setExclusive(categoryId, on) {
+    const category = this.project.categories.byId(categoryId);
+    if (!category || Boolean(category.exclusive) === on) return;
+    this.project.categories.setExclusive(category, on);
+    this.project.history.add(on ? `Made the codes of “${category.name}” values on a scale: one per answer` : `The codes of “${category.name}” are no longer values on a scale`);
+    this.focusNext(`exclusive-${categoryId}`);
+    this.changed();
+    this.say(on ? `“${category.name}”: one value per answer.` : `“${category.name}”: any number of its codes per answer.`);
+  }
+
   // Design round 57: a code also put in another category, where the kind allows it.
   alsoIn(code, toId) {
     if (!this.project.categories.alsoIn(code, toId)) return;
