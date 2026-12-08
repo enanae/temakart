@@ -97,8 +97,8 @@ function memoSectionHtml(ws, title, help, more, draft, list, save = 'Save memo')
         <form id="famMemoForm" class="memoFormStep">
           <label class="srOnly" for="interviewMemo">${title}</label>
           <textarea class="field" id="interviewMemo" data-focus="interviewMemo" rows="5" aria-describedby="famMemoHelp">${esc(draft)}</textarea>
-          <p class="formError" id="famMemoError" role="alert"></p>
           <div class="nav"><button class="btn make" type="submit" data-focus="famMemoSave">${save}</button></div>
+          <p class="formError" id="famMemoError" role="alert"></p>
         </form>
         ${list}
       </section>`;
@@ -115,6 +115,16 @@ function wireMemoOpen(body, ws) {
   };
 }
 
+// Stillness (8 Dec): the next interview starts at its top, but the page
+// moves only when the step's top has scrolled out of the window, so Next
+// and Back stay under the pointer.
+function toTop() {
+  const step = $('.famStep');
+  if (step && step.getBoundingClientRect().top < 0) step.scrollIntoView({ block: 'start' });
+  const text = $('.famInterview');
+  if (text) text.scrollTop = 0;
+}
+
 function wire(body, ws, list, at) {
   const fam = ws.project.familiarisation;
   const move = (to) => {
@@ -123,7 +133,7 @@ function wire(body, ws, list, at) {
     ws.focusNext('famWho');
     ws.changed();
     ws.say(`${ws.personName(list[to].personId)}, interview ${to + 1} of ${list.length}.`);
-    $('.famStep')?.scrollIntoView({ block: 'start' });
+    toTop();
   };
   $('#famBack', body).onclick = () => move(at - 1);
   $('#famNext', body).onclick = () => move(at + 1);
@@ -234,7 +244,7 @@ function renderByQuestion(body, ws) {
     ws.focusNext('famWho');
     ws.changed();
     ws.say(`${questionName(ws, questions[to]) || `Question ${to + 1}`}, ${to + 1} of ${questions.length}.`);
-    $('.famStep')?.scrollIntoView({ block: 'start' });
+    toTop();
   };
   $('#famBack', body).onclick = () => move(at - 1);
   $('#famNext', body).onclick = () => move(at + 1);

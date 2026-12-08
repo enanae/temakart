@@ -224,6 +224,14 @@ function patternResultLine(pattern, fit) {
 // Where the pattern's half came from, in words.
 const insideWords = (sample) => (sample.heldOut ? 'answers of the pattern you did not read in refinement' : 'the pattern (too few answers you did not read were left, so some you read are in)');
 
+// What stands over the blind sample; the decided answer's frame repeats it
+// as it was when the decision was pressed, so nothing above it moves.
+function patternLead(ws, pattern, sample, decided) {
+  const half = sample.length / 2;
+  return `<p class="small">${sample.length} answers to the same question: ${half} from ${sample.heldOut ? `answers of the pattern “${esc(pattern.name)}” you did not read in refinement` : `the pattern “${esc(pattern.name)}” (too few answers you did not read were left, so some you read are in)`}, ${half} from outside it, mixed. Whether an answer is in the cluster shows after you decide.</p>
+    ${patternBarHtml(ws, pattern, sample, decided)}`;
+}
+
 function patternHtml(ws, pattern, sample) {
   const skipped = skippedSet(ws, FLAG_KINDS.SUGGESTIONS, PATTERN_PREFIX + pattern.id);
   const open = skippedLast(sample.filter((x) => !(ws.answers[x.index].id in (pattern.checked ?? {}))), skipped, (x) => x.index);
@@ -237,10 +245,8 @@ function patternHtml(ws, pattern, sample) {
       ${detection >= 0 ? `<div class="nav"><button class="btn small" id="toDetection" data-step="${detection}" data-focus="toDetection">Go to ${esc(ws.routeNav.nameOf(['patterns'], ''))}</button></div>` : ''}`;
   }
   const [first] = open;
-  const half = sample.length / 2;
   const decided = sample.length - open.length;
-  return `<p class="small">${sample.length} answers to the same question: ${half} from ${sample.heldOut ? `answers of the pattern “${esc(pattern.name)}” you did not read in refinement` : `the pattern “${esc(pattern.name)}” (too few answers you did not read were left, so some you read are in)`}, ${half} from outside it, mixed. Whether an answer is in the cluster shows after you decide.</p>
-    ${patternBarHtml(ws, pattern, sample, decided)}
+  return `${patternLead(ws, pattern, sample, decided)}
     <div class="flagPair">
       ${side('Answer', ws, first.index, null, esc(ws.studentName(first.index)))}
       <div class="flagSide hiddenSide">
@@ -248,7 +254,7 @@ function patternHtml(ws, pattern, sample) {
         <p class="small">So your reading of the name comes first.</p>
       </div>
     </div>
-    ${decisionsHtml([[`Fits “${pattern.name}”`, 'patternFits', 'Y'], ['Doesn’t fit', 'patternNot', 'N'], ['Skip', 'flagSkip', 'J']])}
+    ${decisionsHtml(PATTERN_DECISIONS(pattern.name))}
     ${left(open.length)}`;
 }
 
@@ -259,12 +265,26 @@ function patternHtml(ws, pattern, sample) {
 // you can think about it first. ws.flagShown: { key, html, note }.
 function shownKey(ws, open, listKey) { return `${ws.tab}\n${open}\n${listKey ?? ''}`; }
 
+// Ane, 8 Dec (stillness sweep): after Fits / Doesn't fit the line above
+// the answer went away, the answer jumped up and the buttons moved. Now
+// the decided view keeps the same frame as the view before it: the same
+// line above (lead), the same answer box, the why field where it was, and
+// Next answer in the row the decision was pressed in, with the note field
+// beside it when one is asked for, and the same line below (after).
 function shownHtml(ws, key) {
   const shown = ws.flagShown;
   if (!shown || shown.key !== key) return null;
-  return `${shown.html}
-    ${shown.note ? whyField('Why (optional, kept in the audit trail)') : ''}
-    ${decisionsHtml([['Next answer', 'flagNext', 'J']])}`;
+  const next = `<button class="btn small go" id="flagNext" data-focus="flagNext" aria-keyshortcuts="J">Next answer <kbd>J</kbd></button>`;
+  const note = shown.note && !shown.whyAbove
+    ? `<label class="whyNote inline"><span class="small">Why (optional, kept in the audit trail)</span><input class="field" id="flagWhy" data-focus="flagWhy" autocomplete="off"></label>`
+    : '';
+  // The decision row stays: the pressed decision shows as pressed, the
+  // others are off until Next answer.
+  const decided = (shown.decisions ?? []).map(([label, id, key]) => `<button class="btn small ${id === 'flagSkip' ? '' : 'decide'}${id === shown.chosen ? ' on' : ''}" disabled aria-pressed="${id === shown.chosen}">${esc(label)} <kbd>${key}</kbd></button>`).join('');
+  return `${shown.lead ?? ''}${shown.html}
+    ${shown.whyAbove ? whyField() : ''}
+    <div class="yesNo">${decided}${next}${note}</div>
+    ${shown.after ?? ''}`;
 }
 
 // The box beside the answer, opened: heading and one line, solid edge.
@@ -301,6 +321,10 @@ function side(heading, ws, index, code, note) {
 function decisionsHtml(keys) {
   return `<div class="yesNo">${keys.map(([label, id, key]) => `<button class="btn small ${id === 'flagSkip' ? '' : id === 'flagNext' ? 'go' : 'decide'}" id="${id}" data-focus="${id}" aria-keyshortcuts="${key}">${esc(label)} <kbd>${key}</kbd></button>`).join('')}</div>`;
 }
+
+const PATTERN_DECISIONS = (name) => [[`Fits “${name}”`, 'patternFits', 'Y'], ['Doesn’t fit', 'patternNot', 'N'], ['Skip', 'flagSkip', 'J']];
+const SUGGESTION_DECISIONS = [['Add the code', 'addCode', 'Y'], ['Not this', 'notThis', 'N'], ['Skip', 'flagSkip', 'J']];
+const NEGATIVE_DECISIONS = (code) => [['Fits the code', 'keepCode', 'Y'], ['Negative case', 'negativeCase', 'X'], [`Remove “${code}”`, 'removeCode', 'N'], ['Skip', 'flagSkip', 'J']];
 
 const left = (n) => (n > 1 ? `<p class="small">${plural(n - 1, 'more answer')} after this one.</p>` : '');
 
@@ -341,7 +365,7 @@ function suggestionHtml(ws, code, list, hidden, source) {
       ${hidden ? HIDDEN_SIDE : compared}
     </div>
     ${whyField()}
-    ${decisionsHtml([['Add the code', 'addCode', 'Y'], ['Not this', 'notThis', 'N'], ['Skip', 'flagSkip', 'J']])}
+    ${decisionsHtml(SUGGESTION_DECISIONS)}
     ${left(list.length)}`;
 }
 
@@ -359,7 +383,7 @@ function negativeHtml(ws, code, list, codedCount, hidden, spread) {
       ${hidden ? HIDDEN_SIDE : typical === undefined ? '' : side(`Most typical of “${esc(code)}”`, ws, typical, code, esc(ws.studentName(typical)))}
     </div>
     ${whyField()}
-    ${decisionsHtml([['Fits the code', 'keepCode', 'Y'], ['Negative case', 'negativeCase', 'X'], [`Remove “${code}”`, 'removeCode', 'N'], ['Skip', 'flagSkip', 'J']])}
+    ${decisionsHtml(NEGATIVE_DECISIONS(code))}
     ${left(list.length)}`;
 }
 
@@ -470,7 +494,7 @@ function wire(body, ws, open, code, lists, pattern) {
     ws.render();
   };
   // Once decided, what was hidden opens beside the same answer (Ane, 8 Dec).
-  const reveal = (decision) => {
+  const reveal = (decision, chosen) => {
     if (!hiddenFirst(ws) || !first) return;
     let answer;
     let box;
@@ -488,7 +512,9 @@ function wire(body, ws, open, code, lists, pattern) {
       answer = side(decision ? `Coded “${esc(code)}”` : `Removed “${esc(code)}”`, ws, first.index, code, esc(ws.studentName(first.index)));
       box = revealedSide(esc(text), '');
     }
-    ws.flagShown = { key: shownKey(ws, open, code), html: `<div class="flagPair">${answer}${box}</div>`, note: null };
+    const lead = open === FLAG_KINDS.SUGGESTIONS ? sourceLine(ws, code, lists.source ?? {}) : $('.whyThisOne', body)?.outerHTML ?? '';
+    const decisions = open === FLAG_KINDS.SUGGESTIONS ? SUGGESTION_DECISIONS : NEGATIVE_DECISIONS(code);
+    ws.flagShown = { key: shownKey(ws, open, code), lead, html: `<div class="flagPair">${answer}${box}</div>`, note: null, whyAbove: true, after: left(lists[open].length), decisions, chosen };
     ws.focusNext('flagNext');
     ws.render();
     ws.say(text);
@@ -498,6 +524,7 @@ function wire(body, ws, open, code, lists, pattern) {
   const decidePattern = (fits) => {
     const id = ws.answers[first.index].id;
     pattern.checked ??= {};
+    const decidedBefore = patternItems(ws, pattern).filter((x) => ws.answers[x.index].id in pattern.checked).length;
     pattern.checked[id] = fits;
     const where = first.inside ? 'In the cluster' : 'Not in the cluster';
     const agree = fits === first.inside;
@@ -511,10 +538,15 @@ function wire(body, ws, open, code, lists, pattern) {
     }
     // The answer stays, the box beside it opens; a note is asked for
     // where your reading and the cluster differ.
+    const sample = patternItems(ws, pattern);
     ws.flagShown = {
       key: shownKey(ws, FLAG_KINDS.SUGGESTIONS, PATTERN_PREFIX + pattern.id),
-      html: `<div class="flagPair">${side(fits ? `Fits “${esc(pattern.name)}”` : 'Doesn’t fit', ws, first.index, null, esc(ws.studentName(first.index)))}${revealedSide(where, `${esc(said)} ${agree ? 'Your reading and the cluster agree.' : 'Your reading and the cluster differ.'}`)}</div>`,
+      lead: patternLead(ws, pattern, sample, decidedBefore),
+      html: `<div class="flagPair">${side('Answer', ws, first.index, null, esc(ws.studentName(first.index)))}${revealedSide(where, `${esc(said)} ${agree ? 'Your reading and the cluster agree.' : 'Your reading and the cluster differ.'}`)}</div>`,
       note: `Pattern confirmation, “${pattern.name}”: ${ws.studentName(first.index)} ${fits ? 'fits' : 'doesn’t fit'} (${where.toLowerCase()})`,
+      after: left(lists[FLAG_KINDS.SUGGESTIONS].length),
+      decisions: PATTERN_DECISIONS(pattern.name),
+      chosen: fits ? 'patternFits' : 'patternNot',
     };
     ws.save();
     ws.focusNext(agree ? 'flagNext' : 'flagWhy');
@@ -524,11 +556,11 @@ function wire(body, ws, open, code, lists, pattern) {
   const actions = {
     patternFits: () => decidePattern(true),
     patternNot: () => decidePattern(false),
-    addCode: () => { decideSuggestion(ws, code, true, why(), first, lists); reveal(true); },
-    notThis: () => { decideSuggestion(ws, code, false, why(), first, lists); reveal(false); },
-    keepCode: () => { ws.decideUnlike(true, why(), first); reveal(true); },
-    negativeCase: () => { ws.decideUnlike('negative', why(), first); reveal(true); },
-    removeCode: () => { ws.decideUnlike(false, why(), first); reveal(false); },
+    addCode: () => { decideSuggestion(ws, code, true, why(), first, lists); reveal(true, 'addCode'); },
+    notThis: () => { decideSuggestion(ws, code, false, why(), first, lists); reveal(false, 'notThis'); },
+    keepCode: () => { ws.decideUnlike(true, why(), first); reveal(true, 'keepCode'); },
+    negativeCase: () => { ws.decideUnlike('negative', why(), first); reveal(true, 'negativeCase'); },
+    removeCode: () => { ws.decideUnlike(false, why(), first); reveal(false, 'removeCode'); },
     flagNext: () => {
       const note = ws.flagShown?.note;
       const typed = why().trim();

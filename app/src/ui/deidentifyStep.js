@@ -154,11 +154,16 @@ function groupHtml(group, texts, ws) {
   const reason = group.id === 'place' ? `${REASONS.place}, or ${REASONS.institution}` : REASONS[group.id];
   const example = left[0] ?? group.rows[0];
   const settled = [replaced ? `${replaced} replaced` : '', kept ? `${kept} not identifying` : ''].filter(Boolean).join(', ');
-  const words = left.length === group.rows.length ? wordList(left) : `${left.length ? `To check: ${wordList(left)}. ` : ''}${settled ? `Settled: ${settled}.` : ''}`;
+  // A settled group lists the same words as before, so the line keeps its
+  // height; what was decided shows beside the count.
+  const words = left.length && left.length < group.rows.length ? `To check: ${wordList(left)}. Settled: ${settled}.` : wordList(group.rows);
+  // Stillness (8 Dec): a settled group keeps its height and its row of
+  // buttons, so the next group does not slide up under the pointer; Undo
+  // stands where the decision was pressed.
   const buttons = left.length
     ? `<button class="btn small decide" data-group-replace="${id}" data-focus="groupReplace-${id}">Replace ${left.length === 1 ? 'it' : `all ${left.length}`} <kbd>R</kbd></button>
        <button class="btn small" data-group-not="${id}" data-focus="groupNot-${id}">Not identifying <kbd>N</kbd></button>`
-    : '';
+    : `<button class="btn small back" data-group-undo="${id}" data-focus="groupUndo-${id}">Undo</button>`;
   const toggle = `<button class="btn small show showHide" data-group-open="${id}" data-focus="groupOpen-${id}" aria-expanded="${open}" aria-controls="deidWords-${id}">${open ? 'Close the list' : left.length ? 'Decide one by one' : 'Show the words'}</button>`;
   const count = ws.deidShown[group.id] ?? PAGE;
   const listed = group.rows.slice(0, count);
@@ -168,10 +173,10 @@ function groupHtml(group, texts, ws) {
     : '';
   return `<section class="deidGroup${left.length ? '' : ' done'}" aria-labelledby="groupTitle-${id}">
     <div class="deidGroupHead" tabindex="0" data-focus="group-${id}" data-group="${id}">
-      <h3 id="groupTitle-${id}">${esc(group.title)} <span class="small">· ${group.rows.length === 1 ? '1 word' : `${group.rows.length} words`}, ${useCount(group.rows)} uses</span></h3>
+      <h3 id="groupTitle-${id}">${esc(group.title)} <span class="small">· ${group.rows.length === 1 ? '1 word' : `${group.rows.length} words`}, ${useCount(group.rows)} uses${left.length ? '' : ` · ${settled}`}</span></h3>
       <p class="small">${esc(reason)}</p>
       <p class="deidWords">${words}</p>
-      ${left.length ? `<p class="small deidContext">${contextOf(example, texts, deid)}</p>` : ''}
+      <p class="small deidContext">${contextOf(example, texts, deid)}</p>
       <div class="nav">${buttons}${toggle}</div>
     </div>
     ${list}
@@ -242,6 +247,19 @@ function wire(body, ws, rows, texts) {
     ws.focusNext(nextGroupAfter(id));
     ws.changed();
   };
+  // Takes back the group's decisions: placeholders and "not identifying".
+  for (const button of $$('[data-group-undo]', body)) {
+    button.onclick = () => {
+      const id = button.dataset.groupUndo;
+      for (const row of groupOf(id).rows) {
+        if (project.deid.isReplaced(row.key)) project.unreplaceWord(row.key);
+        else if (project.deid.notIdentifying[row.key]) project.unmarkNotIdentifying(row.key);
+      }
+      ws.say(`${groupOf(id).title}: to check again.`);
+      ws.focusNext(`groupReplace-${id}`);
+      ws.changed();
+    };
+  }
   for (const button of $$('[data-group-replace]', body)) button.onclick = () => decideGroup(button.dataset.groupReplace, 'replace');
   for (const button of $$('[data-group-not]', body)) button.onclick = () => decideGroup(button.dataset.groupNot, 'not');
   for (const button of $$('[data-group-open]', body)) {

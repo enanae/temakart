@@ -41,6 +41,7 @@ import { serveDist } from './lib/serveDist.mjs';
 import { countScreen, overLimits, LIMITS as SCREEN_LIMITS, MOST_PRESSES_TO_FIRST_CODE } from './lib/screenLoad.mjs';
 import { FAMILIES, OWN, methodById } from '../src/core/methods.js';
 import { layoutProblems } from './lib/benchCheck.mjs';
+import { measureStill, STILL_PX, MOVED_PX } from './lib/stillness.mjs';
 
 // Playwright is installed globally on the test machine, not as a dependency.
 const playwright = createRequire(import.meta.url)('playwright');
@@ -243,6 +244,24 @@ async function checkWheel(page, run, screen) {
   }
 }
 
+// 8 Dec (Ane, after Pattern confirmation jumped): nothing moves unless the
+// person moved it. A press with a real pointer (or a key): the pressed
+// control stays within STILL_PX, text above it neither comes nor goes, and
+// what the person was reading stays within MOVED_PX
+// (scripts/stillness.mjs presses every control; this guards the loop).
+async function checkStill(page, run, screen, target, what, { key = null } = {}) {
+  const r = await measureStill(page, target, { key });
+  const moved = [];
+  if (r.pressed !== null && r.pressed > STILL_PX) moved.push(`${key ? 'the field' : 'the button'} moved ${r.pressed} px`);
+  if (r.moved.px > MOVED_PX) moved.push(`“${r.moved.text}” moved ${r.moved.px} px`);
+  if (r.above > MOVED_PX) moved.push(`${r.above} px of text came or went above it (${r.aboveText.map((t) => `“${t}”`).join(', ')})`);
+  if (Math.abs(r.scroll) > MOVED_PX) moved.push(`the page scrolled ${r.scroll} px by itself`);
+  if (moved.length) run.problems.push(`“${screen}”: ${what}: ${moved.join(', ')}`);
+  if (moved.length && process.env.STILL_SHOTS) await page.screenshot({ path: `${process.env.STILL_SHOTS}/${run.label ?? 'run'}-${what.replace(/\W+/g, '-')}.png` });
+  else run.seen.add(`${what}: nothing else moved`);
+  return r;
+}
+
 // Codes a few answers on the first coding step, and tries what PRs 148-158
 // put there: Apply code on a similar answer, Why these?, a code's close answers,
 // and the short-answer list.
@@ -250,9 +269,15 @@ async function codeSome(page, device, run, waitForMeaning) {
   const seen = run.seen;
   const field = onScreen(page, /^Code for /, 'combobox');
   run.coded = true;
+  const screen = await page.locator('#stepName').first().innerText().catch(() => 'coding');
   for (const code of ['working together', 'time', 'own growth']) {
     await field.click();
     await field.fill(code);
+    // The first code on an answer: the field stays under the cursor.
+    if (code === 'working together' && !device.short) {
+      await checkStill(page, run, screen, field, 'Enter in the code field', { key: 'Enter' });
+      continue;
+    }
     if (code === 'working together') {
       // design round 37: with a code typed, adding it is the next move.
       // The mark follows on the next frame; headless WebKit can take longer
@@ -269,8 +294,7 @@ async function codeSome(page, device, run, waitForMeaning) {
   // 8 Dec (Ane): after a click on Next answer, typing goes into the code field.
   const next = page.locator('#nextInOrder').filter({ visible: true });
   if (!device.short && await next.count()) {
-    await next.click();
-    await sleep(400);
+    await checkStill(page, run, screen, next, 'Next answer');
     const focused = await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
     if (focused !== 'codeField') run.problems.push(`after a click on Next answer the cursor is on ${focused}, not in the code field`);
     else seen.add('Next answer puts the cursor in the code field');
@@ -398,6 +422,17 @@ async function walkRoute(page, device, run, waitForMeaning) {
     await measure(page, run, `Step: ${state.name}`);
     await checkLayout(page, run, state.name);
     await checkHoverStill(page, run, state.name);
+    // Help opens beside the work, and moves nothing (design round 51).
+    const help = onScreen(page, 'Help');
+    if (!device.short && !process.env.NOHELP && await help.count()) {
+      await checkStill(page, run, state.name, help, 'Help');
+      // Close it with its own Close button, so later steps open without it.
+      const closeHelp = page.locator('[data-close-help]').filter({ visible: true }).first();
+      const closed = await closeHelp.count() && await closeHelp.click({ timeout: 3000 }).then(() => true, () => false);
+      if (!closed && await help.getAttribute('aria-expanded').catch(() => null) === 'true') await help.click({ timeout: 3000 }).catch(() => page.keyboard.press('Escape'));
+      await sleep(300);
+      if (await page.locator('[data-close-help]').filter({ visible: true }).count()) run.problems.push(`“${state.name}”: Help did not close`);
+    }
     if (!coded && await page.locator('#codeField').count()) {
       coded = true;
       run.codedAt = state.name;
@@ -615,4 +650,4 @@ function reportLoad(runs) {
 }
 
 // Run as a script; other scripts (the stillness sweep) import variants().
-if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
