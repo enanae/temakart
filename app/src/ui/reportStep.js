@@ -167,6 +167,7 @@ export function draftFacts(ws, { light = false } = {}) {
     shape: dataShape(answers), // design round 59: what the kind can claim on short survey answers
     modelId: ws.corpus.modelId ?? null,
     groupNames: groupNamesOf(ws),
+    consent: ws.consent ?? null,
     toolOn: (id) => (ws.project.method ? toolOn(ws.project, id) : false),
     version: BUILD_ID,
     notDone: light ? [] : stepsNotStarted(ws),

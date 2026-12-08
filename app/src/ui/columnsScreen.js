@@ -1,132 +1,226 @@
-// Second screen: check which columns hold the answer, the person and the
-// question. The guesses are filled in; most people only confirm.
-import { $, esc, formatNumber } from './dom.js';
-import { guessSheet, guessColumns, backgroundColumns, toAnswers } from '../file/columns.js';
-import { sheetFromGrid } from '../file/grid.js';
+// Second screen: check what each column of the file is used for. The
+// guesses are filled in; most people only confirm.
+//
+// Epic "Read a survey export as it is" (8 Dec 2026): a survey export has
+// 69 columns, one row per student, two open questions. The old screen (the
+// own sheet, round 27, plus a tick list) scrolled sideways past the answers
+// and listed 54 tick boxes. Design round (4 options, 19-user walk): three
+// trays as the overview (Answers to read, attributes, not used; direct
+// manipulation, container schema) holding one row per variable as in a
+// statistics package's variable view (kind, values as bars on one scale,
+// a switch for its use), and one student's answers side by side, so the
+// person sees what will be read. Rows move to the tray their switch names.
+import { $, $$, esc, formatNumber } from './dom.js';
+import { guessSheet, guessColumns, backgroundColumns, toAnswers, textsOf, withoutConsent } from '../file/columns.js';
+import { readKinds } from '../file/columnKinds.js';
+import { sheetFromGrid, columnLetter } from '../file/grid.js';
 import { plural } from './plural.js';
 import { rememberChoiceHtml, wireRememberChoice } from './rememberChoice.js';
 import { titleWithHelpHtml, fillHelp } from './help.js';
 import { dataShape } from '../core/dataShape.js';
 import { shapeHtml } from './dataShapeView.js';
 
-const PREVIEW_ROWS = 4;
-const CELL_CHARS = 70;
-const clip = (text) => (text.length > CELL_CHARS ? `${text.slice(0, CELL_CHARS)}…` : text);
 // Shown beside each answer unless the person changes it: the group people
-// most often compare. Personal details such as gender and age stay off.
-const SHOWN_BY_DEFAULT = /fakultet|faculty|department|institutt|studieprogram|programme/i;
+// most often compare. Personal details such as gender and age stay off,
+// and so do rating statements (one contained "studieprogram").
+const SHOWN_BY_DEFAULT = /fakultet|faculty|department|institutt|studieprogram|studprog|programme/i;
+const QUESTION_NAMES = /spørsmålsnr|question ?n|spm|question|spørsmål/i;
+const BARS = 3;
+const SAMPLE_CHARS = 90;
+const clip = (text, n) => (text.length > n ? `${text.slice(0, n)}…` : text);
 
-function options(columns, selected, { allowNone }) {
-  const none = allowNone ? `<option value="">(none)</option>` : '';
-  return none + columns.map((c) => `<option ${c === selected ? 'selected' : ''}>${esc(c)}</option>`).join('');
-}
+const KIND_WORDS = {
+  open: 'Open question', short: 'Short text', category: 'One choice', set: 'Tick boxes', scale: 'Rating statement',
+  number: 'Number, in ranges', id: 'Id', date: 'Date', consent: 'Consent', same: 'Same in every row', empty: 'Empty',
+};
+const ROLE_WORDS = { ans: 'Read', attr: 'Attribute', person: 'Person', question: 'Question', consent: 'Consent', off: 'Not used' };
+// Only one column can be the person, the question or the consent.
+const SINGLE = ['person', 'question', 'consent'];
 
 // isRemembered(answers): resolves true when this browser already keeps a
 // reading of these answers; the box then starts ticked.
 // onTable: when reached from the table check ("This is wrong"), goes back to it.
 export function renderColumnsScreen(container, { fileName, sheets, onConfirm, onBack, onTable = null, isRemembered }) {
   let sheet = guessSheet(sheets);
-  let mapping = guessColumns(sheet);
-  let shown = null; // background columns to show beside each answer
-  let remember = null; // the remember tick box, wired on each render
-  // Design round 10 (cause K1): when the guesses are sure, the screen says
-  // in one sentence what it read; Change columns opens every control here.
-  // Without a person column the guess is unsure, so the controls show.
-  let changing = !mapping.person;
+  let kinds = [];
+  let roles = new Map(); // variable name -> ans | attr | person | question | consent | off
+  let remember = null;
 
-  const field = (id, label, help, allowNone) => `<label class="pick"><span><b>${label}</b><span class="small">${help}</span></span>
-    <select class="field" id="${id}">${options(sheet.columns, mapping[id], { allowNone })}</select></label>`;
+  function guess() {
+    kinds = readKinds(sheet);
+    const mapping = guessColumns(sheet, kinds);
+    const background = backgroundColumns(sheet, mapping, kinds);
+    const shown = kinds.filter((k) => ['category', 'set'].includes(k.kind) && background.includes(k.name) && SHOWN_BY_DEFAULT.test(k.name)).slice(0, 1).map((k) => k.name);
+    roles = new Map(kinds.map((k) => [k.name, 'off']));
+    for (const c of textsOf(mapping)) roles.set(c, 'ans');
+    for (const key of SINGLE) if (mapping[key]) roles.set(mapping[key], key);
+    for (const c of shown) roles.set(c, 'attr');
+  }
 
-  function preview() {
-    const background = backgroundColumns(sheet, mapping);
-    shown = (shown ?? background.filter((c) => SHOWN_BY_DEFAULT.test(c)).slice(0, 1)).filter((c) => background.includes(c));
-    const answers = toAnswers(sheet, mapping, background);
+  const withRole = (role) => kinds.filter((k) => roles.get(k.name) === role).map((k) => k.name);
+  function mappingNow() {
+    const texts = withRole('ans');
+    const one = (role) => withRole(role)[0] ?? '';
+    return { text: texts[0] ?? '', texts, person: one('person'), question: one('question'), consent: one('consent') };
+  }
+
+  // The uses a column can have, from its kind; its present use is always one.
+  function rolesFor(k) {
+    const base = {
+      open: ['ans', 'off'], short: ['ans', 'person', 'off'], id: ['person', 'off'], category: ['attr', 'off'],
+      set: ['attr', 'off'], scale: ['attr', 'off'], number: ['attr', 'off'], consent: ['consent', 'off'],
+    }[k.kind] ?? ['off'];
+    const extra = [];
+    if (k.kind === 'category' && QUESTION_NAMES.test(k.name)) extra.push('question');
+    if (k.kind === 'category' && /intervju|interview|person|respond|deltaker|participant|informant/i.test(k.name)) extra.push('person');
+    const now = roles.get(k.name);
+    const all = [...new Set([...base.slice(0, -1), ...extra, now, 'off'])];
+    return all.filter((r) => r !== 'off').concat('off');
+  }
+
+  const lettersOf = (k) => {
+    const idx = k.columns.map((c) => sheet.columns.indexOf(c));
+    const runs = [];
+    for (const i of idx) {
+      const last = runs.at(-1);
+      if (last && i === last[1] + 1) last[1] = i; else runs.push([i, i]);
+    }
+    return runs.map(([a, b]) => (a === b ? columnLetter(a) : `${columnLetter(a)}-${columnLetter(b)}`)).join(', ');
+  };
+
+  // Values on one scale per variable (Cleveland and McGill: position along
+  // a common scale); a text column shows one of its answers instead.
+  const barsHtml = (list, most) => `<ul class="colBars">${list.map((v) => `<li><span class="colBarName">${esc(clip(v.value, 28))}</span><span class="colBar" style="width:${Math.round((v.count / (most || 1)) * 100)}%"></span><span class="colBarN">${v.count}</span></li>`).join('')}</ul>`;
+
+  function valuesHtml(k) {
+    if (k.kind === 'set') {
+      // Ticks per box on one scale with the students who ticked none; a
+      // student who ticked two belongs to the group of both ("hum + samf").
+      const boxes = [...k.boxes].sort((a, b) => b.count - a.count);
+      const list = [...boxes.slice(0, BARS), { value: 'No box ticked', count: k.none }];
+      const more = boxes.length - BARS;
+      return `${barsHtml(list, Math.max(k.none, ...boxes.map((b) => b.count)))}${more > 0 ? `<span class="small">+ ${plural(more, 'more box', 'more boxes')}</span>` : ''}`;
+    }
+    if (k.values?.length) {
+      const sorted = k.kind === 'scale' || k.kind === 'number' ? [...k.values].sort((a, b) => a.value.localeCompare(b.value, 'en', { numeric: true })) : [...k.values].sort((a, b) => b.count - a.count);
+      const shown = k.kind === 'scale' ? sorted : sorted.slice(0, BARS);
+      const most = Math.max(...k.values.map((v) => v.count));
+      const more = sorted.length - shown.length;
+      return `${barsHtml(shown, most)}${more > 0 ? `<span class="small">+ ${plural(more, 'more value')}</span>` : ''}`;
+    }
+    const sample = sheet.rows.map((row) => String(row[k.columns[0]] ?? '').trim()).find((v) => v.length > 3) ?? '';
+    return sample ? `<span class="colSample">${esc(clip(sample, SAMPLE_CHARS))}</span>` : '';
+  }
+
+  function rowHtml(k) {
+    const role = roles.get(k.name);
+    const answered = ['open', 'short'].includes(k.kind) ? ` · ${formatNumber(k.filled)} of ${formatNumber(sheet.rows.length)} answered` : '';
+    const boxes = k.kind === 'set' ? ` (${k.columns.length})` : '';
+    const switches = rolesFor(k).map((r) => `<button class="${r === role ? 'on' : ''}" aria-pressed="${r === role}" data-var="${esc(k.name)}" data-role="${r}" data-focus="${esc(`${k.name}:${r}`)}">${ROLE_WORDS[r]}</button>`).join('');
+    return `<li class="colRow r-${role}">
+      <span class="colAt">${esc(lettersOf(k))}</span>
+      <span class="colName"><b title="${esc(k.name)}">${esc(clip(k.name, 70))}</b><span class="small">${KIND_WORDS[k.kind]}${boxes}${answered}</span></span>
+      <span class="colVals">${valuesHtml(k)}</span>
+      ${rolesFor(k).length > 1 ? `<span class="seg" role="group" data-arrows aria-label="Use ${esc(clip(k.name, 40))} as">${switches}</span>` : '<span class="small colOnly">Not used</span>'}
+    </li>`;
+  }
+
+  // Rating statements not in use sit together, collapsed, each with its
+  // own switch (walk: a switch on the whole set made all 36 attributes).
+  function trayHtml(role, title, note) {
+    const list = kinds.filter((k) => roles.get(k.name) === role);
+    const statements = role === 'off' ? list.filter((k) => k.kind === 'scale') : [];
+    const rest = list.filter((k) => !statements.includes(k));
+    const folded = statements.length ? `<li class="colFold"><details${statementsOpen ? ' open' : ''}><summary>${plural(statements.length, 'rating statement')} (${esc(statements[0].range)})</summary><ul class="colRows">${statements.map(rowHtml).join('')}</ul></details></li>` : '';
+    const empty = !list.length ? `<li class="small colNone">${note}</li>` : '';
+    return `<section class="colTray t-${role}" aria-labelledby="tray-${role}"><h2 id="tray-${role}">${title} <span class="small">${list.length}</span></h2><ul class="colRows">${rest.map(rowHtml).join('')}${folded}${empty}</ul></section>`;
+  }
+
+  function listHtml() {
+    const rowsRole = kinds.some((k) => SINGLE.includes(roles.get(k.name)));
+    return [
+      trayHtml('ans', 'Answers to read', 'None yet: choose Read on an open question below.'),
+      rowsRole ? `<section class="colTray t-rows" aria-labelledby="tray-rows"><h2 id="tray-rows">Person, question and consent</h2><ul class="colRows">${kinds.filter((k) => SINGLE.includes(roles.get(k.name))).map(rowHtml).join('')}</ul></section>` : '',
+      trayHtml('attr', 'Shown with each answer (attribute)', 'None: choose Attribute on a column to compare its groups.'),
+      trayHtml('off', 'Not used', ''),
+    ].join('');
+  }
+
+  // One student's row as it will be read: each answer beside the others
+  // (one student's answers stay together), with the attributes.
+  function studentHtml(answers, mapping) {
+    if (!answers.length) return '';
+    const first = answers[0].personId;
+    const own = answers.filter((a) => a.personId === first);
+    const attrs = Object.entries(own[0].background).filter(([name]) => roles.get(name) === 'attr');
+    const several = mapping.texts.length > 1;
+    const nameOf = (q) => (/^\d+$/.test(String(q)) ? `Question ${q}` : String(q));
+    return `<section class="colStudent" aria-labelledby="studentTitle"><h2 id="studentTitle">One student, as it will be read</h2>
+      ${attrs.length ? `<p class="small">${attrs.map(([n, v]) => `${esc(clip(n, 30))}: <b>${esc(v || '(none)')}</b>`).join(' · ')}</p>` : ''}
+      <ul class="colAnswers">${own.slice(0, 3).map((a) => `<li>${several || mapping.question ? `<span class="small">${esc(clip(nameOf(a.question), 50))}</span>` : ''}<span>${esc(clip(a.text, 110))}</span></li>`).join('')}</ul></section>`;
+  }
+
+  function summary() {
+    const mapping = mappingNow();
+    const background = backgroundColumns(sheet, mapping, kinds);
+    const answers = mapping.texts.length ? toAnswers(sheet, mapping, background, kinds) : [];
     const people = new Set(answers.map((a) => a.personId)).size;
-    const leftOut = sheet.dataRows - answers.length;
-    const count = `${formatNumber(answers.length)} answers with text, from ${formatNumber(people)} people`;
-    // Design round 42: the data's shape, open, where the person meets the
-    // data (it was a fold on the method page); the bar keeps the count.
-    $('#count', container).innerHTML = shapeHtml(dataShape(answers), (q) => (/^\d+$/.test(String(q)) ? `Question ${q}` : String(q))) || `<h2>${count}</h2>`;
-    // Snag Q14: the count and Read the answers stay in view in a bar at
-    // the bottom of the window, however long the page is.
+    const questions = mapping.texts.length > 1 ? ` to ${plural(mapping.texts.length, 'open question')}` : '';
+    const count = `${formatNumber(answers.length)} answers${questions}, from ${formatNumber(people)} ${people === 1 ? 'person' : 'people'}`;
+    const refused = withoutConsent(sheet, mapping);
+    $('#consentNote', container).innerHTML = refused
+      ? `<b>${plural(refused, 'row')}</b> say no in <b>${esc(mapping.consent)}</b> (consent), so they are left out: not read, shown or counted.`
+      : '';
+    $('#consentNote', container).hidden = !refused;
     $('#barCount', container).innerHTML = `<b>${count}</b>`;
-    $('#leftOut', container).textContent = leftOut ? `${plural(leftOut, 'row')} without an answer left out.` : '';
-    if (container.dataset.background !== background.join('\n')) renderBackground(background);
-    $('#preview', container).innerHTML = sheetHtml(shown);
+    $('#student', container).innerHTML = studentHtml(answers, mapping);
+    $('#count', container).innerHTML = shapeHtml(dataShape(answers), (q) => (/^\d+$/.test(String(q)) ? `Question ${q}` : String(q)));
     $('#go', container).disabled = answers.length < 2;
     remember.check(answers);
+    return { mapping, background };
   }
 
-  // Design round 27 (3A): what the app read, shown on the person's own
-  // sheet: each column coloured by what it is used for. Guidelines
-  // assessment (8 Dec, Gestalt proximity): the role is written in the
-  // column's own head, so there is no key above the sheet to match up.
-  const roleOf = (column, shownNow) => {
-    if (column === mapping.text) return ['cAnswer', 'Answer'];
-    if (column === mapping.person) return ['cPerson', 'Person'];
-    if (column === mapping.question) return ['cQuestion', 'Question'];
-    if (shownNow.includes(column)) return ['cGroup', 'Shown with each answer (attribute)'];
-    return ['cUnused', 'Not used'];
-  };
-  function sheetHtml(shownNow) {
-    const head = sheet.columns.map((c) => {
-      const [cls, role] = roleOf(c, shownNow);
-      // A column the app does not read is grey, with no role over it.
-      const over = cls === 'cUnused' ? '' : `<span class="colRole">${esc(role)}</span>`;
-      return `<th scope="col" class="${cls}">${over}${esc(c)}</th>`;
-    }).join('');
-    const rows = sheet.rows.slice(0, PREVIEW_ROWS).map((row) => `<tr>${sheet.columns.map((c) => `<td class="${roleOf(c, shownNow)[0]}">${esc(clip(String(row[c] ?? '').trim()))}</td>`).join('')}</tr>`).join('');
-    return `<div class="gridWrap"><table class="xl colSheet"><caption class="srOnly">The first rows of ${esc(sheet.name)}, each column headed by what it is used for</caption><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
-  }
-
-  // The tick boxes are only re-drawn when the list of columns changes, so
-  // ticking one keeps focus on it.
-  function renderBackground(background) {
-    container.dataset.background = background.join('\n');
-    $('#background', container).innerHTML = background.length
-      ? background.map((c) => `<label class="toggle"><input type="checkbox" value="${esc(c)}" ${shown.includes(c) ? 'checked' : ''}> ${esc(c)}</label>`).join('')
-      : '<span class="small">None found.</span>';
-    for (const box of container.querySelectorAll('#background input')) {
-      box.onchange = () => {
-        shown = [...container.querySelectorAll('#background input:checked')].map((b) => b.value);
-        preview();
-      };
-    }
+  let statementsOpen = false; // stays open while statements are chosen one by one
+  function setRole(name, role) {
+    if (SINGLE.includes(role)) for (const [other, r] of roles) if (r === role) roles.set(other, 'off');
+    roles.set(name, role);
+    $('#colList', container).innerHTML = listHtml();
+    // The row moved to the tray its switch names: focus goes with it, the
+    // whole row shows below the tray's heading, marked for a moment, and a
+    // screen reader hears where it went.
+    const pressed = $$('[data-focus]', container).find((b) => b.dataset.focus === `${name}:${role}`);
+    const row = pressed?.closest('.colRow');
+    pressed?.focus({ preventScroll: true });
+    row?.scrollIntoView({ block: 'nearest' });
+    row?.classList.add('colMoved');
+    const tray = { ans: 'Answers to read', attr: 'Shown with each answer (attribute)', off: 'Not used' }[role] ?? 'Person, question and consent';
+    $('#colMoved', container).textContent = `${clip(name, 60)} moved to ${tray}.`;
+    summary();
   }
 
   // The first rows of the sheet, so a title row above the names can be skipped.
   const headerRowOptions = () => sheet.grid.slice(0, 10).map((cells, i) => {
     const sample = cells.map((c) => String(c ?? '').trim()).filter(Boolean).slice(0, 3).join(', ');
-    return `<option value="${i}" ${i === sheet.headerRow ? 'selected' : ''}>Row ${i + 1}${sample ? `: ${esc(sample.length > 60 ? `${sample.slice(0, 60)}…` : sample)}` : ' (empty)'}</option>`;
+    return `<option value="${i}" ${i === sheet.headerRow ? 'selected' : ''}>Row ${i + 1}${sample ? `: ${esc(sample.length > 50 ? `${sample.slice(0, 50)}…` : sample)}` : ' (empty)'}</option>`;
   }).join('');
 
   function render() {
-    delete container.dataset.background;
+    const sheetPick = sheets.length > 1
+      ? `<label>sheet <select class="field inline" id="sheet">${sheets.map((s) => `<option ${s === sheet ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>`
+      : `sheet <b>${esc(sheet.name)}</b>`;
     container.innerHTML = `<section class="columns">
       ${titleWithHelpHtml('<h1>Check the columns</h1>')}
-      <p class="lede">From <b>${esc(fileName)}</b>${sheets.length > 1 ? `, sheet <b>${esc(sheet.name)}</b>` : ''}.</p>
-      <p><button class="btn" id="changeColumns" aria-expanded="${changing}" aria-controls="columnPicks">${changing ? 'Done' : 'Change columns'}</button></p>
-      <div class="columnsGrid${changing ? '' : ' guessesKept'}">
-        <div class="box" id="columnPicks"${changing ? '' : ' hidden'}>
-          <label class="pick"><span><b>Sheet</b><span class="small">The one with one answer per row</span></span>
-            <select class="field" id="sheet">${sheets.map((s) => `<option ${s === sheet ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
-          <label class="pick"><span><b>Column names</b><span class="small">Rows above it are skipped</span></span>
-            <select class="field" id="headerRow">${headerRowOptions()}</select></label>
-          ${field('text', 'Answer text', 'What people said', false)}
-          ${field('person', 'Person', 'Who answered, so similar answers come from other people', true)}
-          ${field('question', 'Question', 'Lets you look at answers to other questions', true)}
-          <fieldset class="pick shownColumns">
-            <legend><b>Shown with each answer (attribute)</b><span class="small">Background columns, also for comparing groups</span></legend>
-            <div class="checks" id="background"></div>
-          </fieldset>
-        </div>
-        <div class="box">
-          <p class="small" id="leftOut"></p>
-          <div id="preview" role="region" aria-label="Your sheet"></div>
-          <div id="count"></div>
-        </div>
+      <p class="lede colFrom">From <b>${esc(fileName)}</b>, ${sheetPick}: ${plural(sheet.rows.length, 'row')}, ${plural(sheet.columns.length, 'column')}.
+        <label>Column names in <select class="field inline" id="headerRow">${headerRowOptions()}</select></label></p>
+      <p class="colNote" id="consentNote" hidden></p>
+      <div class="colsLayout">
+        <div class="colList" id="colList" role="region" aria-label="Your columns" tabindex="-1">${listHtml()}</div>
+        <p class="srOnly" id="colMoved" aria-live="polite"></p>
+        <div class="colSide"><div id="student"></div><div id="count"></div></div>
       </div>
       ${rememberChoiceHtml()}
+      <p data-help="What each column is">The kind of each column is read from its values: an open question has long, mostly different answers; one choice repeats a few values; tick boxes are 0 and 1 columns that share a name (retning.hum, retning.real), read as one attribute; rating statements are three or more columns of small whole numbers; a number such as age is put in four ranges of about equal size.</p>
+      <p data-help="Consent">A column named consent or samtykke with yes and no leaves out the rows that say no. Choose Not used on it to read every row.</p>
       <div class="nav setupBar">
         <p class="barSummary" id="barCount"></p>
         <button class="btn back" id="back">← Another file</button>
@@ -134,35 +228,35 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
         <button class="btn go" id="go">Read the answers</button>
       </div>
     </section>`;
-    $('#sheet', container).onchange = (e) => {
+    $('#sheet', container)?.addEventListener('change', (e) => {
       sheet = sheets.find((s) => s.name === e.target.value);
-      mapping = guessColumns(sheet);
-      shown = null;
+      guess();
       render();
-    };
+      $('#sheet', container)?.focus();
+    });
     $('#headerRow', container).onchange = (e) => {
       const index = sheets.indexOf(sheet);
       sheet = sheetFromGrid(sheet.name, sheet.grid, Number(e.target.value));
       sheets[index] = sheet;
-      mapping = guessColumns(sheet);
-      shown = null;
+      guess();
       render();
       $('#headerRow', container).focus();
     };
-    for (const key of ['text', 'person', 'question']) {
-      $(`#${key}`, container).onchange = (e) => { mapping = { ...mapping, [key]: e.target.value }; preview(); };
-    }
-    $('#changeColumns', container).onclick = () => {
-      changing = !changing;
-      render();
-      $(changing ? '#sheet' : '#changeColumns', container).focus();
-    };
+    $('#colList', container).addEventListener('toggle', (e) => { if (e.target.matches('.colFold details')) statementsOpen = e.target.open; }, true);
+    $('#colList', container).addEventListener('click', (e) => {
+      const button = e.target.closest('button[data-role]');
+      if (button && !button.classList.contains('on')) setRole(button.dataset.var, button.dataset.role);
+    });
     fillHelp($('#screenHelp', container), $('#screenHelpBtn', container), container);
     remember = wireRememberChoice(container, isRemembered);
     $('#back', container).onclick = onBack;
     if (onTable) $('#toTable', container).onclick = onTable;
-    $('#go', container).onclick = () => onConfirm({ sheet, mapping, background: backgroundColumns(sheet, mapping), shown, remembering: remember.remembering });
-    preview();
+    $('#go', container).onclick = () => {
+      const { mapping, background } = summary();
+      onConfirm({ sheet, mapping, background, shown: withRole('attr'), remembering: remember.remembering });
+    };
+    summary();
   }
+  guess();
   render();
 }

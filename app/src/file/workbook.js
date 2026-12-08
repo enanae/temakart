@@ -27,14 +27,37 @@ function originOf(worksheet) {
   return { row: s.r, col: s.c };
 }
 
+// Dates are kept as numbers in xlsx files (46267.39 is 2026-09-02 09:22),
+// so a date cell is written as the date it shows (epic "Read a survey
+// export as it is", gap 5). The date stays as typed, with no time zone.
+const EXCEL_DAY_ZERO = Date.UTC(1899, 11, 30);
+const DAY_MS = 86400000;
+const pad = (n) => String(n).padStart(2, '0');
+// A number format that shows a date or time (d, m, y, h, s outside quotes
+// and brackets), not General or a plain number.
+export const isDateFormat = (format) => /[dmyhs]/i.test(String(format).replace(/"[^"]*"|\[[^\]]*\]|general/gi, ''));
+export function excelDate(serial) {
+  const at = new Date(EXCEL_DAY_ZERO + Math.round(serial * DAY_MS / 60000) * 60000);
+  const day = `${at.getUTCFullYear()}-${pad(at.getUTCMonth() + 1)}-${pad(at.getUTCDate())}`;
+  return Number.isInteger(serial) ? day : `${day} ${pad(at.getUTCHours())}:${pad(at.getUTCMinutes())}`;
+}
+function datesAsText(worksheet) {
+  for (const [address, cell] of Object.entries(worksheet)) {
+    if (address[0] === '!' || cell?.t !== 'n' || !cell.z || !isDateFormat(cell.z)) continue;
+    const shown = excelDate(cell.v);
+    Object.assign(cell, { t: 's', v: shown, w: shown });
+  }
+}
+
 // Returns [{ name, grid, origin, headerRow, columns, rows, dataRows }] for
 // every sheet that has data.
 export function readSheets(arrayBuffer) {
   const [data, type] = toSheetJsInput(arrayBuffer);
-  const workbook = XLSX.read(data, { type });
+  const workbook = XLSX.read(data, { type, cellNF: true });
   return workbook.SheetNames
     .map((name) => {
       const worksheet = workbook.Sheets[name];
+      datesAsText(worksheet);
       const grid = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '', blankrows: true });
       return { ...sheetFromGrid(name, grid), origin: originOf(worksheet) };
     })

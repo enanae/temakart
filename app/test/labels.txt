@@ -61,7 +61,6 @@ Anchor example:	baseline 2026-12-06
 Answer	baseline 2026-12-06
 Answer fingerprint	baseline 2026-12-06
 Answer id	baseline 2026-12-06
-Answer text	baseline 2026-12-06
 Answers	baseline 2026-12-06
 Answers coded since	baseline 2026-12-06
 Answers coded “…”	baseline 2026-12-06
@@ -110,7 +109,6 @@ Category definition and level of abstraction	baseline 2026-12-06
 Category or code	baseline 2026-12-06
 Category or theme	baseline 2026-12-06
 Cell …	baseline 2026-12-06
-Change columns	baseline 2026-12-06
 Change counting rules	baseline 2026-12-06
 Change method	baseline 2026-12-06
 Change to yes	baseline 2026-12-06
@@ -210,7 +208,6 @@ Coding rule	baseline 2026-12-06
 Coding rule:	baseline 2026-12-06
 Coding rule (optional)	plain: template analysis keeps the rule optional (King 2012)
 Column name for …	plain: names a column of the reshaped table
-Column names Rows above it are skipped …	plain: the same words, shortened (design round 23)
 Column …	baseline 2026-12-06
 Compare by	baseline 2026-12-06
 Compare groups	baseline 2026-12-06
@@ -278,7 +275,6 @@ Description of the coding tree	baseline 2026-12-06
 Details	baseline 2026-12-06
 Directed	baseline 2026-12-06
 Directed content analysis	baseline 2026-12-06
-Done	baseline 2026-12-06
 Done Esc	baseline 2026-12-06
 Down	baseline 2026-12-06
 Draft categories	baseline 2026-12-06
@@ -434,7 +430,6 @@ Leave out words used by fewer than students	baseline 2026-12-06
 Leave the group out	baseline 2026-12-06
 Leave them out	baseline 2026-12-06
 Let the theory emerge: selective, then theoretical coding	field: Glaser 1978 (emergence, selective coding, theoretical coding)
-Lets you look at answers to other questions	baseline 2026-12-06
 Light model	baseline 2026-12-06
 Initial codes, then focused codes, memos throughout	field: Charmaz 2014 (initial coding, focused coding, memo-writing; design round 36)
 List	baseline 2026-12-06
@@ -681,7 +676,6 @@ Sentiment analysis	baseline 2026-12-06
 Settings for the answers file from temakart	baseline 2026-12-06
 Share the codebook	baseline 2026-12-06
 Sheet	baseline 2026-12-06
-Sheet The one with one answer per row …	baseline 2026-12-06
 Short answer: the student’s own words count as the summary. Write one to replace them.	baseline 2026-12-06
 Shortest first	baseline 2026-12-06
 Show	baseline 2026-12-06
@@ -846,7 +840,6 @@ What it never holds	baseline 2026-12-06
 What it predicts in this data	baseline 2026-12-06
 What it shows	baseline 2026-12-06
 What makes it different …	baseline 2026-12-06
-What people said	baseline 2026-12-06
 What separates them (critical aspects)	baseline 2026-12-06
 What separates them?	baseline 2026-12-06
 What separates two … (critical aspects)	baseline 2026-12-06
@@ -986,7 +979,6 @@ How similar answers are found Each answer becomes a list of numbers; answers who
 Your data by question and students	plain: screen reader name for the overview's strips (design round 27)
 Shown with each answer (attribute)	software: NVivo and ATLAS.ti call background variables attributes; plain words first (guide rule 3)
 Not used	plain: a column the app does not read
-Shown with each answer (attribute) Background columns, also for comparing groups	software: NVivo attributes; same words as the sheet key
 Answers to show	plain: screen reader name for the Only A / Both / Only B choice (design round 27)
 Number of clusters	field: k in k-means clustering (MacQueen 1967)
 Memo on …	guide
@@ -1413,6 +1405,24 @@ Computer-assisted grounded theory (Carlsen and Ralund 2022)	field: Carlsen and R
 The variable “…” applies to every question	field: Neuendorf 2017, unit of analysis and its variables (design round 59, audit trail)
 Questions “…” applies to	field: Neuendorf 2017, a variable and the units it applies to (design round 59)
 An account is the answers to	field: Åkerlind 2005, a student’s account as the unit (design round 59)
+Open question	field: survey research, open-ended question; NVivo survey import (epic "Read a survey export as it is", 8 Dec)
+Short text	plain: a free-text field of a few words ("other, please specify")
+One choice	plain: a single-choice survey question (nominal or ordinal variable)
+Tick boxes	software: SPSS multiple response set (several 0/1 columns read as one variable); plain words first
+Rating statement	field: Likert items (rating-scale statements); plain words first
+Number, in ranges	plain: a number such as age, grouped in four ranges (quartiles)
+Consent	field: data protection, informed consent (GDPR art. 6, 7)
+Same in every row	plain: a column with one value only
+Empty	plain: a column with no values
+Attribute	software: NVivo and ATLAS.ti attributes; the switch on this screen's attribute rows
+Use … as	plain: screen reader name of a column's switch
+Answers to read	plain: the open questions the app reads (design round, 8 Dec)
+Person, question and consent	plain: names the three one-column roles
+One student, as it will be read	plain: one row of the file as answers, a preview
+sheet …	plain: the file's sheet
+Column names in …	plain: the row that holds the column names
+Your columns	plain: screen reader name of the list of columns
+No box ticked	plain: students who ticked none of a set of tick boxes (SPSS counts them as missing)
 Only the … of the sample	field: reliability sample (Neuendorf 2017; O’Connor and Joffe 2020), design round 60 F8
 4 Disagreement stands	field: recorded disagreement after discussion (Braun and Clarke 2021; Sandberg 1997), design round 60
 Add … codes on the … only they coded	software: merge projects (NVivo, MAXQDA); team codebook work (MacQueen and colleagues 1998), design round 60

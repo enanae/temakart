@@ -26,8 +26,11 @@ export function tableSessionKey(file, sheetName) {
   return `${file}:table:${sheetName}`;
 }
 
+// One text column keeps the key saved projects have; a survey read with
+// several open questions names them all.
 export function columnsSessionKey(file, mapping) {
-  return `${file}:${mapping.text}:${mapping.person}`;
+  const texts = mapping.texts?.length > 1 ? mapping.texts.join('+') : mapping.text;
+  return `${file}:${texts}:${mapping.person}`;
 }
 
 export function loadSession(key) {

@@ -142,6 +142,42 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .pick{display:grid;gap:6px}
 .pick > span{display:grid}
 .shownColumns{border:0;padding:0;margin:0}
+/* Epic "Read a survey export as it is" (8 Dec): trays of variable rows (variable view) beside one student */
+.lede.colFrom{max-width:none}.colFrom label{white-space:nowrap}.colFrom select{margin-left:4px;max-width:100%}.colFrom label{max-width:100%}
+.field.inline,select.field.inline{min-height:36px;font-size:var(--t-sub)}
+.colNote{background:var(--panel);border-radius:var(--r);padding:8px 12px;margin:0 0 12px;max-width:80ch}
+.colsLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:20px;align-items:start}
+.colList{max-height:calc(100vh - 330px);min-height:320px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:var(--r);padding:0 12px 8px}
+.colTray h2{position:sticky;top:0;z-index:1;background:var(--paper);font-size:var(--t-title3);padding:10px 0 6px;margin:0;border-bottom:1px solid var(--line)}
+.colTray h2 .small{color:var(--soft);font-weight:600;margin-left:4px}
+.colTray + .colTray{margin-top:8px}
+.colRows{list-style:none;margin:0;padding:0}
+.colRow{scroll-margin-top:52px;display:grid;grid-template-columns:56px minmax(0,1.1fr) minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+.colAt{color:var(--soft);font-size:var(--t-foot);padding-top:2px;overflow-wrap:anywhere}
+.colName{display:grid}.colName b{font-weight:600;overflow-wrap:anywhere}.colName .small{color:var(--soft)}
+.r-off .colName b{font-weight:400;color:var(--soft)}
+.t-ans .colRow{box-shadow:inset 3px 0 0 var(--ink);padding-left:8px}
+.t-attr .colName b{background:color-mix(in srgb,var(--lblue) 35%,white);border-radius:4px;padding:0 4px;justify-self:start}
+.r-person .colName b{background:color-mix(in srgb,var(--green) 25%,white);border-radius:4px;padding:0 4px;justify-self:start}
+.colBars{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.colBars li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:6px;align-items:center;font-size:var(--t-foot)}
+.colBarName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.colBar{height:8px;border-radius:4px;background:var(--lblue);min-width:2px}
+.colBarN{color:var(--soft);font-variant-numeric:tabular-nums}
+.colSample{font-size:var(--t-sub);color:var(--soft)}
+.colRow .seg,.colOnly{justify-self:end}.colOnly{padding:4px 12px;color:var(--soft)}
+.colFold summary{cursor:pointer;padding:8px 0;font-weight:600;border-bottom:1px solid var(--line)}
+.colFold .colRow{padding-left:16px}
+.colNone{padding:8px 0}
+.colMoved{animation:colMoved 1.6s ease-out}@keyframes colMoved{from{background:color-mix(in srgb,var(--yellow) 45%,white)}to{background:transparent}}
+@media (prefers-reduced-motion:reduce){.colMoved{animation:none;outline:2px solid var(--yellow)}}
+.colSide{display:grid;gap:16px;max-height:calc(100vh - 330px);overflow:auto;overscroll-behavior:contain}
+.colStudent h2{font-size:var(--t-title3);margin:0 0 4px}
+.colAnswers{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.colAnswers li{display:grid;border-left:3px solid var(--ink);padding-left:10px}
+.colAnswers .small{color:var(--soft)}
+.columns .colSide .dataShape{margin:0}.columns .colSide .shapeCols{grid-template-columns:minmax(0,1fr)}
+@media (max-width:860px){.colsLayout{grid-template-columns:minmax(0,1fr)}.colList{max-height:none}.colRow{grid-template-columns:minmax(0,1fr) auto}.colAt,.colVals{display:none}}
 .shownColumns legend{display:grid;padding:0;margin-bottom:6px}
 .checks{display:flex;flex-wrap:wrap;gap:6px 16px}
 .kept{border:1px solid var(--ink);border-radius:var(--r);padding:14px 16px;margin:4px 0 20px;display:grid;gap:8px}

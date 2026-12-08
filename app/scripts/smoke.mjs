@@ -56,8 +56,8 @@ try {
   await page.waitForSelector('#tryTest');
   await page.click('#tryTest');
   await page.waitForSelector('#go');
-  check((await page.inputValue('#text')) === 'Svar', 'answer column guessed');
-  check((await page.inputValue('#person')) === 'IntervjuID', 'person column guessed');
+  check((await page.textContent('.t-ans .colName b')) === 'Svar', 'answer column guessed');
+  check(await page.isVisible('button[data-var="IntervjuID"][data-role="person"].on'), 'person column guessed');
   await page.waitForTimeout(500);
   check(!(await page.isChecked('#remember')), 'remembering the similar answers is off by default');
   await page.check('#remember');

@@ -61,10 +61,12 @@ test('the loop note is left out on De-identify and the report', () => {
   assert.match(bar, /OUTSIDE_LOOPS = \['deidentify', 'report'\]/);
 });
 
-test('the columns screen opens on one sentence when the guesses are sure', () => {
+// Epic "Read a survey export as it is" (8 Dec): the guesses show as rows
+// with switches, in trays, so there is no Change columns toggle to open.
+test('the columns screen shows every guess as a switch, no Change columns toggle', () => {
   const screen = read('../src/ui/columnsScreen.js');
-  assert.match(screen, /let changing = !mapping\.person;/);
-  assert.match(screen, /id="changeColumns"/);
+  assert.doesNotMatch(screen, /id="changeColumns"/);
+  assert.match(screen, /trayHtml\('ans', 'Answers to read'/);
 });
 
 test('De-identify groups words by the rule that found them, one decision per group (cause K3)', async () => {
