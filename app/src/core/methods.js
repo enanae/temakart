@@ -113,7 +113,9 @@ const PROFILES = {
   // coding; concepts are written on the code groups.
   gtTjora: { on: ['readCode', 'similar', 'memos', 'categories', 'defineCategories', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: {} },
   gt: { on: ['preconceptions', 'readCode', 'similar', 'memos', 'categories', 'relate', 'newCodesCurve', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: { growTheme: WHY.growGT } },
-  phen: { on: ['preconceptions', 'readCode', 'categories', 'outcomeSpace', 'groupsHidden', 'report', 'auditTrail', 'concordance'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen, patterns: WHY.patternsPhen } },
+  // Guidelines assessment (Ane, 8 Dec): the shared map of all answers is on
+  // where the method looks for variation; similar answers stay off.
+  phen: { on: ['preconceptions', 'readCode', 'categories', 'outcomeSpace', 'groupsHidden', 'report', 'auditTrail', 'concordance', 'wholeMap'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen, patterns: WHY.patternsPhen } },
   dca: { on: ['readCode', 'codeCards', 'noCodeFits', 'negativeCases', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance', 'keywords', 'wordCounts'], off: {} },
   quant: { on: ['readCode', 'codeCards', 'concordance', 'keywords', 'wordCounts', 'compare', 'intercoder', 'hypotheses', 'report', 'auditTrail'], off: {} },
   sum: { on: ['concordance', 'codeUses', 'keywords', 'wordCounts', 'compare', 'report', 'auditTrail'], off: {} },
