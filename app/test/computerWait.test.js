@@ -26,16 +26,17 @@ test('once the speed is known, the time left comes from the embedding speed only
   at(1000, 0.3);
   at(11000, 0.38); // 0.08 per 10 s from 0.3 -> 77.5 s for the last 0.62
   assert.equal(Math.round(c.msLeft()), 77500);
-  assert.equal(howFar(c), '38%, about 2 min left');
+  assert.equal(howFar(c), '38%, ready in about 2 min');
   at(51000, 0.8);
-  assert.equal(howFar(c), '80%, under a minute left');
+  assert.equal(howFar(c), '80%, ready in under a minute');
 });
 
 test('words for the time left', () => {
   assert.equal(leftWords(null), null);
-  assert.equal(leftWords(59000), 'under a minute left');
-  assert.equal(leftWords(61000), 'about 2 min left');
-  assert.equal(leftWords(180000), 'about 3 min left');
+  // Design round 40: "ready in", so it is not read as time left to code.
+  assert.equal(leftWords(59000), 'ready in under a minute');
+  assert.equal(leftWords(61000), 'ready in about 2 min');
+  assert.equal(leftWords(180000), 'ready in about 3 min');
 });
 
 test('a new run starts the clock again', () => {

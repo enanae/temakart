@@ -3,14 +3,15 @@
 // the same progress calls as the reading screen and keeps that line up to
 // date in place, without re-drawing the tab (so focus and scrolling stay).
 import { $$, esc } from './dom.js';
-import { clock, howFar, shareOfModel, shareOfEmbedding, MODEL_SHARE } from './computerWait.js';
+import { clock, waitingWords, shareOfModel, shareOfEmbedding, MODEL_SHARE } from './computerWait.js';
 
 // Design round 25: one number for the whole wait, loading the model and
 // finding the similar answers together, with no megabytes or seconds
 // (both fresh-eyes readers in round 10 read those as stuck or sending).
 // Design round 34: the time left joins it once the speed is known, in
 // the same words as the meter in the top bar.
-const working = () => `Finding similar answers on this computer: ${howFar()}`;
+// Design round 40: the same line in every place that waits.
+const working = () => waitingWords();
 
 export class MeaningStatus {
   constructor(container) {

@@ -33,17 +33,19 @@ export function waitClock(now = () => performance.now()) {
   };
 }
 
-// "about 3 min left", "under a minute left", or null.
+// "ready in about 3 min", "ready in under a minute", or null.
+// Design round 40: "about 4 min left" was read as time left for coding;
+// "ready in" says it is the similar answers that will be ready.
 export function leftWords(ms) {
   if (ms === null || !Number.isFinite(ms)) return null;
-  if (ms < 60000) return 'under a minute left';
-  return `about ${Math.ceil(ms / 60000)} min left`;
+  if (ms < 60000) return 'ready in under a minute';
+  return `ready in about ${Math.ceil(ms / 60000)} min`;
 }
 
 // The one clock for this page: the similar answers are found once per file.
 export const clock = waitClock();
 
-// "37%" until the speed is known, then "37%, about 2 min left".
+// "37%" until the speed is known, then "37%, ready in about 2 min".
 export function howFar(c = clock) {
   const left = leftWords(c.msLeft());
   return `${percent(c.share())}${left ? `, ${left}` : ''}`;
@@ -51,3 +53,8 @@ export function howFar(c = clock) {
 
 export const shareOfModel = (received, total) => (total ? (MODEL_SHARE * received) / total : 0);
 export const shareOfEmbedding = (share) => MODEL_SHARE + (1 - MODEL_SHARE) * share;
+
+// Design round 40: the one line every place that waits for the similar
+// answers shows (there were eight sentences in nine places).
+export const WAITS = 'Waits for the similar answers';
+export const waitingWords = (c = clock) => `${WAITS}: ${howFar(c)}`;

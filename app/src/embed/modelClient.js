@@ -162,9 +162,10 @@ export class ModelClient {
     return this.loading;
   }
 
-  // Reads texts; onProgress(done, total, indexes, share) after each batch,
+  // Reads texts; onProgress(done, total, indexes, share, vectors) after each batch,
   // where share is the part of all characters read so far (short texts go
-  // first, so share is a fairer measure of the time left than done/total).
+  // first, so share is a fairer measure of the time left than done/total)
+  // and vectors are the batch's own, in the order of indexes.
   // Resolves with one vector per text, in the texts' order. A text that
   // appears more than once is read once and shares its vector.
   // Only the newest read runs: starting one stops the one before, whose
@@ -186,7 +187,7 @@ export class ModelClient {
         const originals = batch.flatMap((u, k) => copiesOf[u].map((i) => { vectors[i] = read[k]; return i; }));
         done += originals.length;
         characters += batch.reduce((sum, u) => sum + unique[u].length, 0);
-        onProgress(done, texts.length, originals, characters / allCharacters);
+        onProgress(done, texts.length, originals, characters / allCharacters, originals.map((i) => vectors[i]));
       };
       const next = () => {
         const batch = queue.shift();

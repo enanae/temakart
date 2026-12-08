@@ -250,7 +250,7 @@ export function renderFlaggedTab(body, ws) {
   const { shown, open } = tabsOf(ws);
   const help = `<p data-help="">${esc(HELP)}</p>`;
   if (!ws.hasMeaning) {
-    body.innerHTML = `${help}${readyLineHtml(ws, 'The computer compares each answer with the answers closest to it. It is still finding the similar answers.', { waiting: true })}`;
+    body.innerHTML = `${help}${readyLineHtml(ws, 'The computer compares each answer with the answers closest to it.', { waiting: true })}`;
     return;
   }
   const codes = ws.project.codes.countsByStudent((id) => ws.studentOf(id));

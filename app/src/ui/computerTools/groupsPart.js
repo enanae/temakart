@@ -12,6 +12,7 @@
 // beside each word's concordance), the choice of map layout (the map is a
 // picture beside the list) and the "None" choice.
 import { $, $$, esc } from '../dom.js';
+import { WAITS } from '../computerWait.js';
 import { plural } from '../plural.js';
 import { renderAreaMap } from '../../map/areaMap.js';
 import { adjustedRand } from '../../core/clustering.js';
@@ -194,18 +195,28 @@ export function groupsPartHtml(options) {
   // Design round 31: Nelson's word; "groups" means faculty or year elsewhere.
   // Ane, 7 Dec: the main job comes first. Once there are clusters, reading
   // and naming them is the work; the settings and the rerun fold away above.
-  const settings = `<fieldset class="ctKinds"><legend>Patterns from</legend><div class="segmented">${kinds.map(([id, label]) => `<label><input type="radio" name="ctKind" value="${id}" data-focus="ctKind-${id}"${id === kind ? ' checked' : ''}> ${esc(label)}</label>`).join('')}</div></fieldset>
+  const kindsHtml = `<fieldset class="ctKinds"><legend>Patterns from</legend><div class="segmented">${kinds.map(([id, label]) => `<label><input type="radio" name="ctKind" value="${id}" data-focus="ctKind-${id}"${id === kind ? ' checked' : ''}> ${esc(label)}</label>`).join('')}</div></fieldset>
     <p data-help="Clusters and topic models">${esc(HELP.cluster)}</p>
     <p data-help="Clusters and topic models">${esc(HELP.topic)}</p>
     <p data-help="Clusters and topic models">${esc(HELP.read)}</p>
     <p data-help="Clusters and topic models">${esc(HELP.map)}</p>
-    <p data-help="Clusters and topic models">${esc(HELP.number)}</p>
-    ${sentenceHtml(project, visit, modelNameOf(project), Boolean(visit.modelOpen), options.corpus)}
-    ${visit.modelOpen && kind === GROUP_KINDS.CLUSTER ? `<div id="ctModelBox">${modelPartHtml(options)}</div>` : ''}
-    <div class="nav"><button class="btn go" id="ctRun" data-focus="ctRun"${ready && !visit.running ? '' : ' disabled'}>${run ? 'Rerun' : `Find ${noun}s`}</button>${ready ? status : (options.waiting ?? '<span class="small">The clusters can be found once the similar answers are ready.</span>')}</div>
+    <p data-help="Clusters and topic models">${esc(HELP.number)}</p>`;
+  const sentence = `${sentenceHtml(project, visit, modelNameOf(project), Boolean(visit.modelOpen), options.corpus)}
+    ${visit.modelOpen && kind === GROUP_KINDS.CLUSTER ? `<div id="ctModelBox">${modelPartHtml(options)}</div>` : ''}`;
+  const nav = `<div class="nav"><button class="btn go" id="ctRun" data-focus="ctRun"${ready && !visit.running ? '' : ' disabled'}>${run ? 'Rerun' : `Find ${noun}s`}</button>${ready ? status : (options.waiting ?? `<span class="small">${WAITS}.</span>`)}</div>
     ${visit.running && visit.sweepLive?.length ? barsHtml(visit.sweepLive, null, noun, true, visit.sweepKs) : ''}`;
   const folded = run && !visit.running;
-  return `${folded ? `<details class="ctSettings"${visit.settingsOpen ? ' open' : ''}><summary class="btn small show">Settings and rerun</summary>${settings}</details>` : settings}
+  const open = (folded ? visit.settingsOpen : visit.firstSettingsOpen) || visit.modelOpen ? ' open' : '';
+  // Design round 40: before the first run the screen opens on its job,
+  // the kind of pattern and Find clusters; the settings sentence folds
+  // under Settings, as it does after a run (round 13: the "use AI" reader
+  // gave up at a sentence of settings beside a greyed button).
+  if (!folded) {
+    return `${kindsHtml}<details class="ctSettings ctFirstSettings"${open}><summary class="btn small show">Settings</summary>${sentence}</details>
+    ${nav}
+    <div id="ctResult"></div>`;
+  }
+  return `<details class="ctSettings"${open}><summary class="btn small show">Settings and rerun</summary>${kindsHtml}${sentence}${nav}</details>
     <div id="ctResult"></div>`;
 }
 
@@ -214,7 +225,7 @@ export function wireGroupsPart(part, options) {
   const visit = visitOf(fileName, project, medianWords, options);
   const setting = () => visit.settings[visit.kind];
   const fold = $('.ctSettings', part);
-  if (fold) fold.ontoggle = () => { visit.settingsOpen = fold.open; };
+  if (fold) fold.ontoggle = () => { visit[fold.classList.contains('ctFirstSettings') ? 'firstSettingsOpen' : 'settingsOpen'] = fold.open; };
   for (const r of $$('input[name="ctKind"]', part)) r.onchange = () => { visit.kind = r.value; visit.open = null; redraw(`ctKind-${r.value}`); };
   $('#ctMethod', part).onchange = (event) => { setting().method = event.target.value; redraw('ctMethod'); };
   $('#ctK', part)?.addEventListener('change', (event) => { setting().k = Number(event.target.value); visit.touched[visit.kind] = true; });

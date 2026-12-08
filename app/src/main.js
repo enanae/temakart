@@ -13,7 +13,7 @@ import { prepareCorpus, findMeaning, isRemembered } from './core/readFile.js';
 import { fanOut } from './core/fanOut.js';
 import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey, rememberSetup, setupFor } from './core/session.js';
 import { routeOf, startStep, toolSwitches, SCREENS } from './core/route.js';
-import { keepFile, forgetFile } from './core/keptFiles.js';
+import { keepFile, keptFile, forgetFile } from './core/keptFiles.js';
 import { MapLayouts } from './map/layoutClient.js';
 import { startMaps } from './map/wholeMap.js';
 import { forgetResultsOwnedBy } from './core/keptResults.js';
@@ -98,6 +98,11 @@ async function showFile(buffer, fileName, resume = null, refiCodes = null) {
 // longer fit this file; the check screen then shows as on a first visit.
 async function resumeFile({ sheets, fileName, key, buffer, layouts, sessionKey }) {
   const setup = setupFor(sessionKey);
+  // A kept copy of the file means the person ticked Remember; its
+  // embeddings may be only partly found yet (kept batch by batch since
+  // design round 40), so they are used and kept, not forgotten.
+  const isKept = Boolean(await keptFile(sessionKey));
+  const remembered = async (answers) => isKept || isRemembered(model, answers);
   const file = { fileName, buffer, sessionKey };
   if (setup?.kind === 'columns') {
     let sheet = sheets.find((s) => s.name === setup.sheetName);
@@ -108,7 +113,7 @@ async function resumeFile({ sheets, fileName, key, buffer, layouts, sessionKey }
     const background = backgroundColumns(sheet, mapping);
     const answers = toAnswers(sheet, mapping, background);
     if (answers.length < 2) return false;
-    const remembering = await isRemembered(model, answers);
+    const remembering = await remembered(answers);
     read({ ...file, answers, questionTexts: questionTexts(sheet, mapping), shown: (setup.shown ?? []).filter((c) => background.includes(c)), remembering });
     return true;
   }
@@ -117,7 +122,7 @@ async function resumeFile({ sheets, fileName, key, buffer, layouts, sessionKey }
     if (!layout || tableSessionKey(key, layout.sheetName) !== sessionKey) return false;
     const names = groupNames(setup.names);
     const answers = crossTabAnswers(layout, names);
-    const remembering = await isRemembered(model, answers);
+    const remembering = await remembered(answers);
     read({ ...file, answers, questionTexts: new Map(), questionPrefix: '', shown: [names.group, names.section], remembering });
     return true;
   }
