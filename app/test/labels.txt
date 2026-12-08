@@ -1212,7 +1212,6 @@ Use in the text	plain: as "Use as quote"; copies a memo into the analysis (Charm
 Coded answers …	field: coded segments (CAQDAS); as the side panel of coding steps
 Memos …	guide
 Findings as text	field: findings / results chapter (COREQ items 29-32, Tong and colleagues 2007); software: Word
-Not written	plain: a theme whose analysis has no text yet (design round 53)
 Quotes not in the text yet:	plain: export heading for quotes chosen but not placed in the analysis (design round 53)
 Condensation	field: Malterud 2012, systematic text condensation, step 3
 Condensate	field: Malterud 2012 (condensate, "artificial quotation")
@@ -1464,3 +1463,16 @@ Your … beside …’s	plain: table name, side by side (round 16)
 No … of yours with these codes	plain: empty side, side by side (round 16)
 No … with these codes	plain: empty side, side by side (round 16)
 Your … beside your partner’s	plain: view heading, side by side (round 16)
+Not started	plain: a theme whose analysis has no text yet (round 16 walk, cause 3)
+One at a time	plain: back to writing one theme at a time (round 16 walk, cause 3)
+Show all	plain: the same words as the step list's Show all (round 16 walk, cause 3)
+Theory around the core variable	field: Glaser 1978 (core variable), classic GT result (round 16 walk, cause 4)
+Concepts	field: Tjora 2021 (concept development), result of stepwise-deductive induction (round 16 walk, cause 4)
+Themes (latent)	field: Graneheim and Lundman 2004 (latent content), round 16 walk cause 4
+Runs through	plain: a theme as a thread of meaning through categories (Graneheim and Lundman 2004)
+New theme, a thread of meaning	field: Graneheim and Lundman 2004, theme as a thread of underlying meaning
+Add theme	plain: makes a latent theme (Graneheim and Lundman 2004)
+Made the theme “…” (latent content)	field: audit trail, Graneheim and Lundman 2004
+The theme “…” runs through “…”	field: audit trail, Graneheim and Lundman 2004
+The theme “…” no longer runs through “…”	field: audit trail, Graneheim and Lundman 2004
+Removed the theme “…”	plain: audit trail

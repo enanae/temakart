@@ -73,3 +73,27 @@ test('Q14: memos discussed with a colleague are kept and counted in the methods 
   const text = methodDraft(project, facts).map((x) => x.text).join(' ');
   assert.match(text, /1 memo records a discussion of the analysis with a colleague/);
 });
+
+// Round 16 walk, cause 4: Graneheim and Lundman's latent themes run
+// through categories and lead the report; grounded theory kinds name their
+// own result with their own source.
+test('round 16 cause 4: latent themes and each grounded theory kind’s result', async () => {
+  const { Project } = await import('../src/core/project.js');
+  const { findingSubjects } = await import('../src/core/findings.js');
+  const p = new Project();
+  p.chooseMethod({ id: 'qca', kind: 'graneheim', called: 'categories', help: 'after', label: 'Qualitative content analysis' });
+  const c = p.categories.create('Learning');
+  const t = p.addLatentTheme('Seeing from outside');
+  assert.throws(() => p.addLatentTheme('seeing from outside'), /already/);
+  assert.equal(p.toggleLatentThemeCategory(t, c), true);
+  assert.deepEqual(findingSubjects(p).map((s) => s.name), ['Seeing from outside']);
+  const again = new Project(JSON.parse(JSON.stringify(p)));
+  assert.deepEqual(again.findings.themes[0].categories, [c.id]);
+  p.removeLatentTheme(t);
+  assert.deepEqual(findingSubjects(p), []);
+  const gt = (kind) => { const q = new Project(); q.chooseMethod({ id: 'gt', kind, called: 'categories', help: 'after', label: 'Grounded theory' }); return findingSubjects(q)[0]; };
+  assert.match(gt('constructivist').prompt, /Charmaz 2014/);
+  assert.match(gt('straussian').prompt, /Strauss and Corbin 1990/);
+  assert.match(gt('classic').prompt, /Glaser 1978/);
+  assert.equal(gt('computational'), undefined);
+});

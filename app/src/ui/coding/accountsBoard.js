@@ -74,7 +74,9 @@ export function renderAccountsBoard(body, ws) {
   const memoOn = project.categories.byId(ws.reviewTheme) ?? columns[0];
   ws.reviewTheme = memoOn.id;
   const levels = project.categories.levels();
-  const levelOf = (c) => levels.find((l) => l.categories.includes(c))?.level;
+  // Round 16 walk, cause 4: a level only once the person has ordered the
+  // outcome space; before that the columns' order means nothing.
+  const levelOf = (c) => (project.categories.order.includes(c.id) ? levels.find((l) => l.categories.includes(c))?.level : null);
   const groups = new Map([[OUT, []], ...columns.map((c) => [c.id, []])]);
   for (const a of accounts) groups.get(placedIn(ws, a.personId)?.id ?? OUT).push(a);
   const placed = accounts.length - groups.get(OUT).length;

@@ -1068,6 +1068,24 @@ export class Project {
     if (unplaceQuote(category, quoteId)) this.history.add(`Took the quote from ${who} out of the analysis of “${category.name}”`, { about: QUOTE });
   }
 
+  // Round 16 walk, cause 4: Graneheim and Lundman's latent themes.
+  addLatentTheme(name) {
+    const theme = this.findings.addTheme(name);
+    this.history.add(`Made the theme “${theme.name}” (latent content)`, METHOD);
+    return theme;
+  }
+
+  toggleLatentThemeCategory(theme, category) {
+    const on = this.findings.toggleThemeCategory(theme, category.id);
+    this.history.add(on ? `The theme “${theme.name}” runs through “${category.name}”` : `The theme “${theme.name}” no longer runs through “${category.name}”`, METHOD);
+    return on;
+  }
+
+  removeLatentTheme(theme) {
+    this.findings.removeTheme(theme);
+    this.history.add(`Removed the theme “${theme.name}”`, METHOD);
+  }
+
   writeCondensate(category, text) {
     category.condensate = text;
   }
