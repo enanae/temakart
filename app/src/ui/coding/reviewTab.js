@@ -17,6 +17,8 @@ import { markedHtml } from './parts.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { groupWords } from '../../core/methods.js';
 import { memoBlockHtml } from '../memoBlock.js';
+import { placesAccounts } from '../../core/accounts.js';
+import { renderAccountsBoard, accountThings } from './accountsBoard.js';
 
 const SHOWN = 4; // answers per column before "Show more"
 const OUTSIDE = 10;
@@ -36,6 +38,7 @@ export function answersOf(ws, category) {
 // themes with answers left, the least checked share first; finished last.
 export function reviewThings(ws) {
   const { project } = ws;
+  if (placesAccounts(project.method)) return accountThings(ws);
   return project.categories.top.map((category) => {
     const total = answersOf(ws, category).length;
     const checked = Math.min(total, project.fitsOf(category.id).length);
@@ -45,6 +48,8 @@ export function reviewThings(ws) {
 
 export function renderReviewTab(body, ws) {
   const { project } = ws;
+  // Design round 57: where the kind judges whole students, place whole accounts here.
+  if (placesAccounts(project.method)) { renderAccountsBoard(body, ws); return; }
   const book = project.categories;
   const g = groupWords(project.method);
   const themes = book.top;
