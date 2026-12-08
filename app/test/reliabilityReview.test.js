@@ -1,16 +1,16 @@
 // Design round 54: the expert review of quantitative content analysis,
 // points Q1 to Q7 (reliability). The statistics of Q1 and Q7 are tested in
-// quantVariables.test.js.
+// quantVariables.test.js; Q3 (a fresh sample each round) came with design
+// round 56 (checksProtected.test.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
-import { setSample, freshSample, reliabilitySample, bookOf, bookChangesSinceTest, scoresLine, lowestFirst } from '../src/core/coders.js';
+import { bookOf, bookChangesSinceTest, scoresLine, lowestFirst } from '../src/core/coders.js';
 import { crossTab, measures } from '../src/core/variables.js';
 import { presetFor } from '../src/core/methods.js';
 import { HELP } from '../src/core/project.js';
 
 const QUANT = { id: 'quant', kind: 'krippendorff', called: 'codes' };
-const ids = Array.from({ length: 40 }, (_, k) => `a${k}`);
 
 function quantProject() {
   const project = new Project({ method: QUANT });
@@ -18,30 +18,6 @@ function quantProject() {
   for (const v of ['Positive', 'Negative']) project.categories.move(v, tone.id);
   return { project, tone };
 }
-
-test('Q3: a new round after a comparison tests on answers no earlier round tested', () => {
-  const { project } = quantProject();
-  const first = setSample(project, ids, 10);
-  assert.equal(freshSample(project, ids), null, 'nothing compared yet, so the sample stays');
-  project.coders.partner = { name: 'B', coding: {}, mine: {} };
-  project.startRound();
-  const second = freshSample(project, ids);
-  assert.equal(second.from, 10);
-  assert.deepEqual(second.ids, reliabilitySample(ids, 10, 10));
-  assert.equal(second.ids.filter((id) => first.ids.includes(id)).length, 0);
-  assert.equal(project.coders.partner, null, 'the comparison starts over');
-  assert.match(project.history.entries.at(-1).text, /Reliability sample for round 2: answers 11 to 20 of 40 .* none of them in an earlier round’s sample/);
-  // Kept with the project.
-  const back = Project.fromJSON(JSON.parse(JSON.stringify(project.toJSON())));
-  assert.equal(back.coders.sample.from, 10);
-});
-
-test('Q3: when every answer has been tested, the sample says so', () => {
-  const { project } = quantProject();
-  setSample(project, ids, 40);
-  project.coders.partner = { name: 'B', coding: {}, mine: {} };
-  assert.throws(() => freshSample(project, ids), /Every answer has been in a reliability sample already/);
-});
 
 test('Q4: changes to the codebook after the agreement test are counted', () => {
   const { project, tone } = quantProject();

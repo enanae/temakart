@@ -157,10 +157,9 @@ export class LoopBar {
     on('roundNo', () => { this.starting = null; this.draw('startRound'); });
     on('roundYes', () => {
       project.startRound($('#roundNote', box).value);
-      const fresh = this.ws.freshSampleForRound?.() ?? '';
       this.starting = null;
       this.ws.changed();
-      this.ws.say?.(`Round ${project.round} started. Round ${project.round - 1} is saved.${fresh}`);
+      this.ws.say?.(`Round ${project.round} started. Round ${project.round - 1} is saved.`);
       this.draw('startRound');
     });
     on('endLoop', () => {

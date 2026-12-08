@@ -63,7 +63,7 @@ test('every changed step says its own job', () => {
 });
 
 test('a project saved on the old route keeps its step (routes version 14)', () => {
-  assert.equal(ROUTES_VERSION, 14);
+  assert.ok(ROUTES_VERSION >= 14);
   // [method, kind, step label saved on, the step it opens now]
   const cases = [
     ['fw', 'gale', 'Interpreting', 'Interpreting'],
@@ -78,7 +78,8 @@ test('a project saved on the old route keeps its step (routes version 14)', () =
   ];
   for (const [id, kind, saved, now] of cases) {
     const project = projectWith(id, kind);
-    project.step = routeOf(project, { before14: true }).findIndex((s) => s.label === saved);
+    // Version 15 added steps to template analysis; work saved on 13 was without them.
+    project.step = routeOf(project, { before14: true }).filter((s) => !(id === 'ta' && s.tool === 'noCodeFits')).findIndex((s) => s.label === saved);
     assert.ok(project.step >= 0, `${saved} was a step`);
     moveSavedStep(project, Date.now(), 13);
     assert.equal(routeOf(project)[project.step].label, now, `${id}/${kind} ${saved}`);
