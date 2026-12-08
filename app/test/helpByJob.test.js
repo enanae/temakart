@@ -27,7 +27,7 @@ test('a part drawn once per thing is read once in Help', () => {
 
 test('a step’s Help has its parts in one order, and the computer part names only what the screen shows', () => {
   const parts = helpPartsHtml(scope([el({ computer: 'negativeCases' }), el({ help: 'Skip' }, 'x')]), 'Check your categories.', { method: 'phenomenography' }).join('');
-  const order = ['This step in phenomenography', 'Computer help here', 'Negative cases.', misleadLine('negativeCases')].map((t) => parts.indexOf(t));
+  const order = ['This step in phenomenography', 'Computer help here', 'Least typical.', misleadLine('negativeCases')].map((t) => parts.indexOf(t));
   assert.ok(order.every((i, k) => i >= 0 && (k === 0 || i > order[k - 1])), parts);
   assert.ok(!parts.includes('Outliers') && !parts.includes('Suggestions'), 'only the output on this screen');
   assert.match(helpPartsHtml(scope([]), 'Group codes.', { method: 'grounded theory' }).join(''), /None on this step/);

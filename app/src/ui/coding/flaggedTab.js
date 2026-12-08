@@ -1,7 +1,8 @@
 // Design round 30, part 2: one answer at a time. Everything the computer
 // flags after coding is decided on one screen, with three tabs in the
 // field's terms: Suggestions (close in meaning to a code, but not coded),
-// Negative cases (coded, but unlike the rest of the code) and Outliers
+// Least typical answers (coded, but unlike the rest of the code; the
+// researcher judges which are negative cases) and Outliers
 // (no close neighbour in anyone else's answers). Theme suggestions,
 // Negative cases, Outliers and "Find answers close to this code" each open
 // it on their own tab; tabs the method leaves out are hidden.
@@ -29,7 +30,7 @@ export const FLAG_KINDS = Object.freeze({ SUGGESTIONS: 'suggestions', NEGATIVE: 
 
 const TAB_NAMES = {
   [FLAG_KINDS.SUGGESTIONS]: 'Suggestions',
-  [FLAG_KINDS.NEGATIVE]: 'Negative cases',
+  [FLAG_KINDS.NEGATIVE]: 'Least typical',
   [FLAG_KINDS.OUTLIERS]: 'Outliers',
 };
 
@@ -322,7 +323,7 @@ function negativeHtml(ws, code, list, codedCount, hidden, spread) {
       ${hidden ? HIDDEN_SIDE : typical === undefined ? '' : side(`Most typical of “${esc(code)}”`, ws, typical, code, esc(ws.studentName(typical)))}
     </div>
     ${whyField()}
-    ${decisionsHtml([['Keep the code', 'keepCode', 'Y'], [`Remove “${code}”`, 'removeCode', 'N'], ['Skip', 'flagSkip', 'J']])}
+    ${decisionsHtml([['Fits the code', 'keepCode', 'Y'], ['Negative case', 'negativeCase', 'X'], [`Remove “${code}”`, 'removeCode', 'N'], ['Skip', 'flagSkip', 'J']])}
     ${left(list.length)}`;
 }
 
@@ -488,6 +489,7 @@ function wire(body, ws, open, code, lists, pattern) {
     addCode: () => { decideSuggestion(ws, code, true, why(), first, lists); reveal(true); },
     notThis: () => { decideSuggestion(ws, code, false, why(), first, lists); reveal(false); },
     keepCode: () => { ws.decideUnlike(true, why(), first); reveal(true); },
+    negativeCase: () => { ws.decideUnlike('negative', why(), first); reveal(true); },
     removeCode: () => { ws.decideUnlike(false, why(), first); reveal(false); },
     flagNext: () => {
       const note = ws.flagShown?.note;
@@ -512,7 +514,7 @@ function wire(body, ws, open, code, lists, pattern) {
       if (event.key === 'Enter' && $('#flagNext', body)) { event.preventDefault(); $('#flagNext', body).click(); }
     };
   }
-  const keys = { y: ['addCode', 'keepCode', 'outlierOpen', 'patternFits'], n: ['notThis', 'removeCode', 'outlierRead', 'patternNot'], j: ['flagSkip', 'flagNext'] };
+  const keys = { y: ['addCode', 'keepCode', 'outlierOpen', 'patternFits'], n: ['notThis', 'removeCode', 'outlierRead', 'patternNot'], j: ['flagSkip', 'flagNext'], x: ['negativeCase'] };
   document.onkeydown = (event) => {
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     const ids = keys[event.key.toLowerCase()];
