@@ -2004,3 +2004,4 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .machineRuns li{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 
 .accountCard .accountAnswer{margin:4px 0}.accountQ{color:var(--soft)}.accountHint .hl{padding:0 4px;border-radius:3px;background:color-mix(in srgb,var(--hl) 40%,var(--paper))}
+.reviewActs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
