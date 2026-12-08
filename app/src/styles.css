@@ -1626,6 +1626,7 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
   .work:not(.atHome) .railRing svg{width:24px;height:24px;overflow:visible}
   .work:not(.atHome) .routeStep[aria-current="step"] .ring:not(.full) .track{fill:#fff}
   .work:not(.atHome) .stepMeasure:not([hidden]){display:block;margin:-2px 0 4px 38px;color:var(--soft);font-size:var(--t-foot)}
+  .work:not(.atHome) .stepMeasure > span{display:block}
   .work:not(.atHome) .route .projectBox{display:block;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
   .work:not(.atHome) .route .projectButtons{display:grid;gap:2px}
   .work:not(.atHome) .route .projectButtons .btn{justify-content:flex-start;border-color:transparent;background:none;font-weight:600;width:100%}
@@ -1921,7 +1922,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
    Reviewing themes lays its themes out as columns (Tufte: small multiples). */
 .railThings{display:none}
 @media (min-width:1024px){
-  .work:not(.atHome) .route .railThings{display:grid;gap:2px;list-style:none;margin:2px 0 6px 30px;padding:0;max-height:calc(100vh - 360px);overflow-y:auto}
+  .work:not(.atHome) .route .railThings{display:grid;gap:2px;list-style:none;margin:2px 0 6px 30px;padding:0;overflow-y:auto;overscroll-behavior:contain} /* height: fitRailThings (stepThings.js) */
   .railThing{display:grid;gap:3px;width:100%;text-align:left;padding:5px 8px;border:1px solid transparent;border-radius:8px;background:none;font:600 var(--t-foot)/1.25 "Figtree",system-ui,sans-serif;color:var(--ink);cursor:pointer}
   .railThing:hover{background:var(--panel);border-color:var(--line)}
   .railThing .railThingCount{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;color:var(--soft);font-weight:400}
@@ -2097,6 +2098,27 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 /* Compare groups: how much of each group is read, on a ruler (guidelines round, 8 Dec). */
 th small.readOf{display:grid;gap:3px;justify-items:start}
 th small.readOf .ruler{width:100%;max-width:90px}
+/* Journey walk (8 Dec, cause 2): the side list fits a 768 px window. Each
+   listed thing is one line, its count at the right and its ruler as a thin
+   line under it; the project's buttons are the height of a step row. */
+@media (min-width:1024px){
+  .work:not(.atHome) .railThing{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:6px;row-gap:2px;padding:4px 8px}
+  .work:not(.atHome) .railThing .railThingCount{display:contents}
+  .work:not(.atHome) .railThing .railThingCount > span{grid-column:2;grid-row:1;color:var(--soft);font-weight:400}
+  .work:not(.atHome) .railThing.main .railThingCount > span{color:inherit}
+  .work:not(.atHome) .railThing .railThingCount .ruler{grid-column:1 / -1;grid-row:2}
+  .work:not(.atHome) .route .projectButtons .btn,
+  .work:not(.atHome) .route .bracketFoot .btn{min-height:30px}
+  /* the steps: one line where the column allows, rows as tall as the text */
+  .work:not(.atHome){grid-template-columns:224px minmax(0,1fr)}
+  .work:not(.atHome) .routeStep{min-height:30px;padding-block:4px}
+  .work:not(.atHome) .route .railMethod{margin-bottom:8px}
+  .work:not(.atHome) .route .projectBox{margin-top:6px;padding-top:4px}
+  /* the project's buttons two to a row; an odd last one takes the row */
+  .work:not(.atHome) .route .projectButtons{grid-template-columns:1fr 1fr}
+  .work:not(.atHome) .route .projectButtons .btn{padding-inline:8px}
+  .work:not(.atHome) .route .projectButtons > :last-child:nth-child(odd){grid-column:1 / -1}
+}
 /* Design round 62: a method's rules as choices between small pictures, the
    method's own choice tagged (container schema; rule 0). */
 .ruleRow{margin:10px 0 4px}.ruleRow>p{margin:0 0 4px}

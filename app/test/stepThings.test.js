@@ -33,3 +33,13 @@ test('in Pattern detection the clusters come before the settings and stability',
   assert.ok(src.indexOf('class="ctGroupsAndMap"') < src.indexOf('class="ctHowMade"'), 'clusters before how they were made');
   assert.match(src, /onPick/);
 });
+
+// Journey walk (8 Dec, cause 2): the list of things fits the room the side
+// list leaves, cut halfway through a thing so the cut shows there is more.
+test('the list of things is cut halfway through a thing, within the room', async () => {
+  const { cutHeight } = await import('../src/ui/stepThings.js');
+  assert.equal(cutHeight([30, 30, 30, 30], 80), 75);
+  assert.equal(cutHeight([30, 30, 30, 30], 44), 42);
+  assert.equal(cutHeight([30, 30, 30, 30], 20), 42, 'never less than one thing and the top of the next');
+  assert.equal(cutHeight([30], 10), 30);
+});

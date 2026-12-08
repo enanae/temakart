@@ -46,3 +46,23 @@ test('one door to the remaining answers on a laptop: no head line, no row after 
 test('in grounded theory a focused code applied to the rest ends the first sample', () => {
   assert.match(read('ui/coding/focusedTab.js'), /leaveSample\(\);\n\s+project\.codeAnswer/);
 });
+
+// Journey walk (8 Dec, cause 1): two doors to one job. Where the method has
+// its own coding step after the bracket ("Code all answers", Indexing),
+// that step is the one door; the bracket has no foot.
+test('a coding step after the bracket is the one door to the remaining answers', async () => {
+  const { Project } = await import('../src/core/project.js');
+  const { routeOf } = await import('../src/core/route.js');
+  const route = (id, kind) => { const p = new Project(); p.chooseMethod({ id, kind, called: 'categories', help: 'after', label: id }); return routeOf(p); };
+  for (const [id, kind, label] of [['quant', 'emergent', 'Code all answers'], ['hyb', 'fereday', 'Code with the codebook'], ['fw', 'gale', 'Indexing']]) {
+    const steps = route(id, kind);
+    assert.deepEqual(steps.filter((s) => s.allAnswers).map((s) => s.label), [label], id);
+    assert.equal(bracketOf(steps, sample).foot, false, id);
+  }
+  // Where the coding step is inside the bracket, the foot stays the one door.
+  for (const [id, kind] of [['ta', 'codebook'], ['qca', 'mayringInductive'], ['dca', 'hsiehShannon']]) {
+    const steps = route(id, kind);
+    assert.equal(steps.some((s) => s.allAnswers), false, id);
+    assert.equal(bracketOf(steps, sample).foot, true, id);
+  }
+});
