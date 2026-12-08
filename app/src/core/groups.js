@@ -36,3 +36,13 @@ export function countByGroup(groups, inCategory, seen) {
   });
 }
 
+
+// The one warning about small groups, worded the same in Compare groups and
+// in the report (round 14: the report left it out, so a table of 7 students
+// read out of 200 looked finished). Returns '' when no group is small.
+export function smallGroupsWarning(groups, seen) {
+  const reads = groups.map((g) => g.students.filter((id) => seen.has(id)).length);
+  if (reads.every((n) => n < SMALL_GROUP)) return `Every group has under ${SMALL_GROUP} students read, so each count says little on its own.`;
+  if (reads.some((n) => n > 0 && n < SMALL_GROUP)) return `Groups with under ${SMALL_GROUP} students read are marked; a count there says little on its own.`;
+  return '';
+}
