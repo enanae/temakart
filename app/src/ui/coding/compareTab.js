@@ -8,7 +8,7 @@
 // answers beside the grid, next to what the person expected to find.
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
-import { groupStudents, countByGroup, SMALL_GROUP } from '../../core/groups.js';
+import { groupStudents, countByGroup, SMALL_GROUP, smallGroupsWarning } from '../../core/groups.js';
 import { markedHtml } from './parts.js';
 import { stripHtml, studentWidth, STRIP_KEY } from '../groupStrip.js';
 import { wordsView, wireWords, countsView, wireCounts } from './corpusViews.js';
@@ -85,8 +85,8 @@ function sizesNote(ws, groups, seen) {
   const warn = [];
   if (sizes.length > 1) parts.push(`${plural(groups.length, 'group')}, from ${Math.min(...sizes)} to ${Math.max(...sizes)} students.`);
   parts.push('Each count is out of the students you have read in that group.');
-  if (allFew(groups, seen)) warn.push(`<span class="few">Every group has under ${SMALL_GROUP} students read, so each count says little on its own.</span>`);
-  else if (reads.some((n) => n > 0 && n < SMALL_GROUP)) warn.push(`<span class="few">Groups with under ${SMALL_GROUP} students read are marked; a count there says little on its own.</span>`);
+  const small = smallGroupsWarning(groups, seen);
+  if (small) warn.push(`<span class="few">${small}</span>`);
   if (reads.some((n) => n === 0)) parts.push('“Not read yet” means you have read nobody in that group.');
   parts.push(`Empty cells are dashed: nobody you have read in that group ${rowWord(ws) === 'code' ? 'has that code' : 'is in that category'}.`);
   // Design round 23: the key and any warning stay; the rest is under Help.

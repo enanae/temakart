@@ -8,7 +8,7 @@
 // placeholders.
 import { esc } from './dom.js';
 import { plural } from './plural.js';
-import { groupStudents } from '../core/groups.js';
+import { groupStudents, SMALL_GROUP, smallGroupsWarning } from '../core/groups.js';
 import { stripHtml, studentWidth, STRIP_KEY } from './groupStrip.js';
 import { segmentAgreementOf, agreementOf } from '../core/coders.js';
 import { sameName } from '../core/names.js';
@@ -72,7 +72,11 @@ function countsHtml(ws, context) {
   const withIt = (thing) => new Set(context.answers.filter((a) => project.codes.codesOf(a.id)
     .some((code) => thing.codes.some((c) => sameName(c, code)))).map((a) => a.personId));
   const unit = studentWidth(Math.max(...groups.map((g) => g.students.length)));
-  const head = groups.map((g) => `<th scope="col">${esc(g.label)}<small>${g.students.length} students</small></th>`).join('');
+  // As in Compare groups: how many were read in each group, and the same
+  // warning when that is few (round 14).
+  const readIn = (g) => g.students.filter((id) => read.has(id)).length;
+  const head = groups.map((g) => `<th scope="col">${esc(g.label)}<small>${g.students.length} students</small><small class="${readIn(g) < SMALL_GROUP ? 'few' : ''}">${readIn(g)} read</small></th>`).join('');
+  const small = smallGroupsWarning(groups, read);
   const rows = things.map((thing) => {
     const has = withIt(thing);
     return `<tr><th scope="row">${esc(project.deid.shown(thing.name, null))}</th>${groups.map((g) => {
@@ -85,7 +89,7 @@ function countsHtml(ws, context) {
   if (!rows) return ''; // design round 25: an empty table is left out
   return `<section class="reportCat" aria-labelledby="extraCounts"><h4 id="extraCounts">Students per group</h4>
     <div class="satTable groupTable"><table><caption class="small">Students with the ${word}, out of the students read in each group</caption>
-    <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : 'Category'}</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="small stripKey">${STRIP_KEY}</p></section>`;
+    <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : 'Category'}</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="small stripKey">${STRIP_KEY}</p>${small ? `<p class="small"><span class="few">${small}</span></p>` : ''}</section>`;
 }
 
 // Design round 7: the same by coded segment, when either coder coded a part.
