@@ -136,7 +136,7 @@ function cardHtml(ws, theme, { id, codes }, k, kept) {
     <p class="small">${esc(ws.studentName(i))}</p>
     <p class="quote">${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(theme))}</p>
     <div class="reviewCardFoot"><span class="reviewTags">${tags}</span><span class="reviewActs">${kept
-      ? `<button class="btn small decide${kept === 'fits' ? ' on' : ''}" disabled aria-pressed="${kept === 'fits'}" data-focus="fits-${theme.id}-${k}">Fits<kbd>F</kbd></button>${allowsBorderline(ws) ? `<button class="btn small decide${kept === 'borderline' ? ' on' : ''}" disabled aria-pressed="${kept === 'borderline'}" data-focus="border-${theme.id}-${k}">Borderline<kbd>B</kbd></button>` : ''}`
+      ? `<button class="btn small${kept === 'fits' ? ' on' : ''}" disabled aria-pressed="${kept === 'fits'}" data-focus="fits-${theme.id}-${k}">Fits<kbd>F</kbd></button>${allowsBorderline(ws) ? `<button class="btn small${kept === 'borderline' ? ' on' : ''}" disabled aria-pressed="${kept === 'borderline'}" data-focus="border-${theme.id}-${k}">Borderline<kbd>B</kbd></button>` : ''}`
       : `<button class="btn small" data-fits="${esc(id)}" data-focus="fits-${theme.id}-${k}">Fits<kbd>F</kbd></button>${allowsBorderline(ws) ? `<button class="btn small" data-borderline="${esc(id)}" data-focus="border-${theme.id}-${k}">Borderline<kbd>B</kbd></button>` : ''}`}</span></div></li>`;
 }
 
