@@ -401,7 +401,7 @@ Inductive category formation	baseline 2026-12-06
 Initial coding	baseline 2026-12-06
 Inside …	baseline 2026-12-06
 Integer	baseline 2026-12-06
-Intercoder reliability	baseline 2026-12-06
+Second coder	field: second coder (Boyatzis 1998; MacQueen and colleagues 1998), design round 60
 Interpreting	baseline 2026-12-06
 Interview	baseline 2026-12-06
 Interview file fingerprint	baseline 2026-12-06
@@ -1415,3 +1415,6 @@ Computer-assisted grounded theory (Carlsen and Ralund 2022)	field: Carlsen and R
 The variable “…” applies to every question	field: Neuendorf 2017, unit of analysis and its variables (design round 59, audit trail)
 Questions “…” applies to	field: Neuendorf 2017, a variable and the units it applies to (design round 59)
 An account is the answers to	field: Åkerlind 2005, a student’s account as the unit (design round 59)
+Only the … of the sample	field: reliability sample (Neuendorf 2017; O’Connor and Joffe 2020), design round 60 F8
+4 Disagreement stands	field: recorded disagreement after discussion (Braun and Clarke 2021; Sandberg 1997), design round 60
+Add … codes on the … only they coded	software: merge projects (NVivo, MAXQDA); team codebook work (MacQueen and colleagues 1998), design round 60

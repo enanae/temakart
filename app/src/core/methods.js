@@ -61,7 +61,7 @@ export const TOOLS = Object.freeze([
   // Quantitative content analysis only (onlyFor): it needs variables and a
   // codebook tested for agreement (expert panel, 8 Dec 2026).
   { id: 'machineCoding', note: 'The computer learns from the answers you coded and codes the rest only where it is sure, after it is checked like a second coder, per variable and per group.', name: 'Machine-assisted coding', built: true, methodOnly: true, onlyFor: ['quant'] },
-  { id: 'intercoder', note: 'Two coders code the same answers alone, then compare their codes (intercoder agreement).', name: 'Intercoder reliability', built: true },
+  { id: 'intercoder', note: 'A second coder codes the same answers, or a share of them, alone; then you lay the two codings side by side, settle each difference, and, where your method uses it, compute agreement.', name: 'Second coder', built: true },
   { id: 'newCodesCurve', note: 'New codes per 20 answers coded: evidence for a saturation argument, never a verdict.', name: 'Saturation curve (new codes)', built: true },
   { id: 'groupsHidden', name: 'Blind coding (groups hidden)', built: true },
   // Design round 53: Malterud's systematic text condensation, step 3: a
@@ -80,7 +80,6 @@ const WHY = {
   machineQuant: 'Machine-assisted coding needs variables and a codebook tested for agreement, which quantitative content analysis has (Nelson and colleagues 2021).',
   growReflexive: 'Braun and Clarke see themes as built by the researcher, not suggested by the computer.',
   codebookReflexive: 'Reflexive thematic analysis uses no codebook fixed in advance or used to measure agreement (Braun and Clarke 2021).',
-  intercoderReflexive: 'Braun and Clarke argue that agreement scores do not fit reflexive work, where the researcher’s own reading is the point.',
   curveReflexive: 'Braun and Clarke (2021) argue that saturation does not fit reflexive thematic analysis.',
   growGT: 'Grounded theory builds its categories through constant comparison; ready-made clusters would skip that step.',
   growPhen: 'Phenomenography looks for the researcher’s own grasp of the variation; ready-made clusters would steer it.',
@@ -104,7 +103,7 @@ const PROFILES = {
   // Design round 52: Malterud (2012) asks for preconceptions to be written
   // down; she names no codebook, group comparison or agreement score.
   qcaMalterud: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'memos', 'categories', 'condensation', 'report', 'auditTrail', 'concordance', 'wholeMap'], off: {} },
-  taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'relate', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growReflexive, patterns: WHY.patternsReflexive, codeCards: WHY.codebookReflexive, intercoder: WHY.intercoderReflexive, newCodesCurve: WHY.curveReflexive } },
+  taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'relate', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growReflexive, patterns: WHY.patternsReflexive, codeCards: WHY.codebookReflexive, newCodesCurve: WHY.curveReflexive } },
   taCodebook: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'growTheme', 'noCodeFits', 'memos', 'categories', 'relate', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   taReliability: { on: ['readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance'], off: {} },
   // Nelson (2020): the computer finds patterns first, the researcher

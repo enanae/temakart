@@ -158,7 +158,7 @@ test('steps the first method’s authors argue against are added with a plain no
   project.addSteps('ta', 'reliability', 'Thematic analysis, Coding reliability');
   const [added] = project.history.newestFirst();
   assert.match(added.flag, /^The method’s authors leave this out: /);
-  assert.match(added.flag, /Intercoder/i);
+  assert.match(added.flag, /codebook/i);
   assert.ok(routeOf(project).some((s) => s.tool === 'intercoder'));
 });
 

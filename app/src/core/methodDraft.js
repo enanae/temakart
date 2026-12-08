@@ -10,7 +10,8 @@ import { methodById, kindOf, GROUPS, approachOf, groupWords } from './methods.js
 import { HELP } from './project.js';
 import { corpusLine } from './corpusTools.js';
 import { WAYS } from './readingWays.js';
-import { scoresLine, barFirst, suggestedAfterTest, lookedAt } from './coders.js';
+import { scoresLine, barFirst, suggestedAfterTest, lookedAt, teamWork } from './coders.js';
+import { agreementRule, AGREEMENT } from './kindRules.js';
 import { valueVariables, isOrdinal } from './variables.js';
 import { placedRight } from './patterns.js';
 import { hypothesisText } from './hypotheses.js';
@@ -223,9 +224,12 @@ export function methodDraft(project, facts) {
   const partner = project.coders.partner;
   const sample = project.coders.sample;
   const sampleWords = sample ? `a random sample of ${sample.ids.length} answers (the first in the app's fixed random order, made from each answer's id, so the same for every coder)` : 'the answers';
-  const scores = scoresLine(project);
+  // Design round 60: no agreement scores where the method's rule leaves them out.
+  const scored = agreementRule(project.method).use !== AGREEMENT.OFF;
+  const scores = scored ? scoresLine(project) : '';
   if (quant && (partner || sample)) quantReliability(project, facts, say);
   else if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings; each difference was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
+  else if (partner && !scored) say(`A second reader${partner.name ? ` (${partner.name})` : ''} coded ${sampleWords} on their own; we laid the two codings side by side and discussed each difference. No agreement score was computed: ${agreementRule(project.method).why}`, [24], ['intercoder']);
   else if (partner) say(`Two coders coded ${sampleWords} independently; each disagreement was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
   else if (codes) say('One coder did all the coding.', [24], ['intercoder'], quant ? [3, 4] : []);
   // Design round 56: the draft says the procedure that was tested, from
@@ -241,6 +245,14 @@ export function methodDraft(project, facts) {
     if (after) parts.push(`After the test, ${count(after, 'coding was', 'codings were')} applied from the computer’s suggestions or similar answers; the test did not include coding with them`);
     if (parts.length) say(`${parts.join('. ')}.`, [24], ['intercoder']);
   }
+  // Design round 60: how the differences were settled, and the shares added
+  // from another coder, from the records kept.
+  const team = teamWork(project);
+  if (team.settled && !partner?.self) {
+    const parts = [team.mine && `${team.mine} kept as I had coded`, team.theirs && `${team.theirs} changed to the other coder’s codes`, team.fresh && `${team.fresh} coded with a new code`, team.stands && `in ${team.stands} the disagreement stands`].filter(Boolean);
+    say(`Of the ${count(team.settled, 'difference')} we discussed, ${parts.join(', ')}; each decision and its reason is in the audit trail.`, [24], ['intercoder']);
+  }
+  if (team.added) say(`We split the answers: ${count(team.added, 'answer was', 'answers were')} coded by ${team.by.join(' and ')} alone and added to this project with their codes.`, [24], ['intercoder']);
   // Answers read and left without a code (Hsieh and Shannon 2005).
   if (facts.toolOn('noCodeFits') && project.readAnswers?.size) {
     const all = project.history.entries.map((e) => e.text);

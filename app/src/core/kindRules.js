@@ -54,6 +54,30 @@ export const KIND_RULES = Object.freeze({
   'abd/timmermans': rule({ parents: 'many', roles: ['surprises', 'supports', 'contradicts'] }),
 });
 
+// Design round 60 (working with others, 12 method experts): a second coder
+// is offered in every kind; whether the two codings are scored is the
+// kind's rule. 'on': agreement scores are shown (the method reports them);
+// 'offered': one press away; 'off': never shown, with the method's reason.
+export const AGREEMENT = Object.freeze({ ON: 'on', OFFERED: 'offered', OFF: 'off' });
+const AGREEMENT_OF = {
+  'ta/reliability': [AGREEMENT.ON],
+  'quant/krippendorff': [AGREEMENT.ON],
+  'quant/emergent': [AGREEMENT.ON],
+  'qca/mayringInductive': [AGREEMENT.ON],
+  'dca/mayringDeductive': [AGREEMENT.ON],
+  'ta/reflexive': [AGREEMENT.OFF, 'Braun and Clarke (2021): agreement scores do not fit reflexive work. A second person’s reading is for discussion, to question and deepen the themes.'],
+  'ta/codebook': [AGREEMENT.OFF, 'King and Brooks (2017) advise against intercoder statistics in template analysis: compare codings to agree the template, and record how it changed.'],
+  'gt/constructivist': [AGREEMENT.OFF, 'Charmaz (2014): codes are interpretations. A second reader challenges them in discussion; an agreement score would claim what the method does not.'],
+  'gt/classic': [AGREEMENT.OFF, 'Glaser (1978): others respond to the emerging theory; its quality is fit, workability and relevance, not agreement between coders.'],
+  'phen/marton': [AGREEMENT.OFF, 'Sandberg (1997): agreement between judges does not show that categories are valid. A second reader checks that the categories communicate, and each difference is discussed.'],
+  'phen/akerlind': [AGREEMENT.OFF, 'Åkerlind (2012): the categories are tested through dialogue and challenge, not an agreement coefficient.'],
+  'abd/timmermans': [AGREEMENT.OFF, 'Timmermans and Tavory (2012): a community of inquiry challenges an explanation; consensus between readers is not the aim.'],
+};
+export function agreementRule(method) {
+  const [use, why = ''] = (method && AGREEMENT_OF[`${method.id}/${method.kind}`]) ?? [AGREEMENT.OFFERED];
+  return { use, why };
+}
+
 export function rulesOf(method) {
   if (!method) return DEFAULT;
   return KIND_RULES[`${method.id}/${method.kind}`] ?? DEFAULT;

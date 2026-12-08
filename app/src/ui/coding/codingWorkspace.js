@@ -37,7 +37,7 @@ import { WAYS } from '../../core/readingWays.js';
 import { SAMPLE, sampleIds, sampleWhere } from '../../core/theoreticalSampling.js';
 import { CHANGE_SCOPE, readingChange } from './changeBar.js';
 import { changeName } from '../../core/changes.js';
-import { RELIABILITY } from '../../core/coders.js';
+import { RELIABILITY, addTheirs } from '../../core/coders.js';
 import { groupStudents } from '../../core/groups.js';
 import { isOrdinal } from '../../core/categories.js';
 import { spotCheck } from '../../core/machineCoding.js';
@@ -88,7 +88,7 @@ const TABS = [
   ['compare', 'Compare groups', renderCompareTab],
   ['words', 'Word frequencies', renderWordsTab],
   ['saturation', 'Saturation', renderSaturationTab],
-  ['coders', 'Intercoder reliability', renderCodersTab],
+  ['coders', 'Second coder', renderCodersTab],
   ['hypotheses', 'Hypotheses', renderHypothesesTab],
   ['matrix', 'Framework matrix', renderMatrixTab],
   ['relate', 'Relate categories and codes', renderRelateTab],
@@ -931,7 +931,9 @@ export class CodingWorkspace {
 
   async saveCodingFile() {
     const fingerprints = await this.fingerprints();
-    const sheets = codingFileSheets(this.project, { fingerprints, coder: this.project.coders.me });
+    const sample = this.project.coders.sample;
+    const only = sample && (this.coderOnlySample ?? true) ? new Set(sample.ids) : null;
+    const sheets = codingFileSheets(this.project, { fingerprints, coder: this.project.coders.me, only });
     const answers = sheets[0].rows.length > 1 ? new Set(sheets[0].rows.slice(1).map(([id]) => id)).size : 0;
     const name = datedName(`coding-${this.project.coders.me || 'mine'}`.replace(/[^\p{L}\p{N}-]+/gu, '-'));
     saveFile(name, writeSheets(sheets));
@@ -1017,6 +1019,14 @@ export class CodingWorkspace {
     this.render();
   }
 
+  // Design round 60: the partner's codes on the answers only they coded.
+  addTheirCodes() {
+    const n = addTheirs(this.project);
+    this.focusNext('partnerFile');
+    this.changed();
+    this.say(n ? `Added their codes on ${plural(n, 'answer')}.` : 'No answers only they coded.');
+  }
+
   // Returns an error message for the person, or null when settled. Moves
   // on to the next disagreement not settled yet, if there is one.
   settleShown(choice, code = '') {
@@ -1035,7 +1045,7 @@ export class CodingWorkspace {
     this.coderReason = '';
     this.coderNew = false;
     this.coderNewDraft = '';
-    this.focusNext(choice === 'new' ? 'settleNew' : choice === 'mine' ? 'settleMine' : 'settleTheirs');
+    this.focusNext({ new: 'settleNew', mine: 'settleMine', theirs: 'settleTheirs', stands: 'settleStands' }[choice]);
     this.changed();
     this.say(left ? `Settled. ${left} left to settle${next >= 0 ? `; now answer ${next + 1}` : ''}.` : 'Settled. Every answer you coded differently is settled.');
     return null;
