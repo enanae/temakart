@@ -4,6 +4,7 @@
 // (Tong, Sainsbury and Craig 2007, the consolidated criteria for reporting
 // qualitative research). It holds counts and settings, never interview
 // text, code names or memos.
+import { termCheckOf, termCheckSentence } from './termCheck.js';
 import { methodById, kindOf, GROUPS, approachOf, groupWords } from './methods.js';
 import { HELP } from './project.js';
 import { corpusLine } from './corpusTools.js';
@@ -149,6 +150,11 @@ export function methodDraft(project, facts) {
   // Method review (summative, S2): the search terms behind the counts.
   const terms = project.studiedWords?.length ?? 0;
   if (terms) say(`I followed ${count(terms, 'search term')}; each use was read in its concordance (keyword in context) and coded as the sentence it stands in (Hsieh and Shannon 2005). [List the search terms, where each came from, and which word forms were counted.]`, [26], ['wordCounts', 'concordance', 'codeUses']);
+  // Design round 61: each search term checked on a blind sample, as checked.
+  for (const key of project.studiedWords ?? []) {
+    const check = termCheckOf(project, key);
+    if (check?.done) say(`${termCheckSentence(project.termName(key), check.words, check)}${check.stale ? ' Its words changed after the check.' : ''} (Grimmer and Stewart 2013)`, [], ['concordance']);
+  }
 
   // Method review (directed D1, hybrid H1): where the codes came from is
   // read from each code's own record (made in the codebook, or imported),

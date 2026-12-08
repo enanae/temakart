@@ -7,6 +7,7 @@ import { esc } from './dom.js';
 import { plural } from './plural.js';
 import { matrixTables, CELL } from '../core/frameworkMatrix.js';
 import { studiedWordTables } from '../core/studiedWords.js';
+import { termCheckSentence } from '../core/termCheck.js';
 
 // The paragraphs as they show, for counting words.
 export const shownUnits = (ws) => ws.corpus.units.map((u) => ({ text: ws.project.deid.shown(u.text, u.personId, u.id), personId: u.personId, id: u.id, answerId: u.answerId }));
@@ -46,8 +47,9 @@ export function wordsHtml(ws, context, quotesHtml) {
     const meanings = t.meanings.length
       ? `<p class="small">Codes applied to the answers that use it: ${t.meanings.map((m) => `${esc(ws.project.deid.shown(m.code, null))} (${plural(m.students, 'student')})`).join(', ')}.</p>`
       : `<p class="small">No answer that uses it has a code yet. The codes say what the uses mean.</p>`;
-    return `<section class="reportCat" aria-labelledby="word-${i}"><h4 id="word-${i}">${esc(t.word)}</h4>
+    return `<section class="reportCat" aria-labelledby="word-${i}"><h4 id="word-${i}">${esc(t.name)}</h4>
       <p><b>${plural(t.uses, 'use')}</b> by <b>${plural(t.students, 'student')}</b>. <span class="small">Forms counted: ${[t.word, ...t.forms].map((f) => `“${esc(f)}”`).join(', ')}, and longer words that start with them.</span></p>
+      ${t.check ? `<p class="small">${esc(termCheckSentence(t.name, t.check.words, t.check))}</p>` : ''}
       ${groups}${meanings}
       <h5>Concordance lines</h5>
       ${t.lines.length ? quotesHtml(t.lines, `word-${i}`) : '<p class="small">No lines chosen yet. In the word’s concordance, press <b>Use as quote</b> on a line.</p>'}</section>`;
