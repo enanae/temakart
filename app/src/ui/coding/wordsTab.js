@@ -30,7 +30,7 @@ function contextList(ws) {
     ? `<h3 id="studiedHead">Search terms</h3>${ws.project.studiedWords.length
       ? `<ul class="studiedWords" aria-labelledby="studiedHead">${ws.project.studiedWords.map((w) => {
         const found = keywordInContext(texts, w, ws.project.formsOf(w));
-        return `<li>${wordButton(ws, w, esc(w), chosen)}<span class="small">${found.uses} uses, ${found.students} students</span></li>`;
+        return `<li>${wordButton(ws, w, esc(ws.project.termName(w)), chosen)}<span class="small">${found.uses} uses, ${found.students} students</span></li>`;
       }).join('')}</ul>`
       : '<p class="small">None yet. Choose “Add to search terms” beside a word’s lines, here or in Word frequencies.</p>'}`
     : '';
@@ -57,7 +57,7 @@ function usesList(ws) {
     // uses inside longer words are counted apart, as in the concordance.
     const split = splitUses(keywordInContext(texts, w, ws.project.formsOf(w)), w, ws.project.formsOf(w));
     const longer = split.longerUses ? `, ${split.longerUses} more in longer words` : '';
-    return `<li>${wordButton(ws, w, esc(w), chosen)}<span class="small">${plural(split.written.uses, 'use')}${longer}</span></li>`;
+    return `<li>${wordButton(ws, w, esc(ws.project.termName(w)), chosen)}<span class="small">${plural(split.written.uses, 'use')}${longer}</span></li>`;
   }).join('');
   return `<h3 id="usesHead">Search terms</h3><ul class="studiedWords" aria-labelledby="usesHead">${items}</ul>
     <p data-help="Code the uses">A use is coded as the sentence it stands in. Its codes count for the answer and the student, as any code does.</p>
