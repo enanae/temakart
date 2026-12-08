@@ -1260,3 +1260,6 @@ Selection criterion: what in the answers counts as material for a category	field
 Level of abstraction: how general a category should be	field: level of abstraction, Mayring 2014 inductive category formation
 For example: every statement about what working across disciplines meant to the student	plain: example placeholder for the selection criterion
 For example: concrete benefits, not general attitudes	plain: example placeholder for the level of abstraction
+Before coding all answers, I wrote	field: hypotheses stated before coding, Neuendorf 2017; Krippendorff 2019 (methods draft)
+After coding all answers had begun, I wrote	field: hypotheses stated before coding, Neuendorf 2017 (methods draft)
+I wrote	plain: methods draft sentence opening (hypotheses, some written after coding began)

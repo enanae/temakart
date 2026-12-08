@@ -9,6 +9,7 @@ import { HELP } from './project.js';
 import { corpusLine } from './corpusTools.js';
 import { WAYS } from './readingWays.js';
 import { scoresLine } from './coders.js';
+import { hypothesisText } from './hypotheses.js';
 
 export const COREQ = Object.freeze({
   9: 'Interviewer characteristics (bias, assumptions)',
@@ -161,6 +162,19 @@ export function methodDraft(project, facts) {
   if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings; each difference was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
   else if (partner) say(`Two coders coded ${sampleWords} independently; each disagreement was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
   else if (codes) say('One coder did all the coding.', [24], ['intercoder']);
+  // Method review (quant Q3, Q4): what was planned before the main coding,
+  // and what was not, from the hypotheses kept with the project (design
+  // round 53). Never more than the records show.
+  const hyp = project.hypotheses;
+  if (hyp?.size) {
+    const late = hyp.hypotheses.filter((h) => h.afterCoding).map((h) => `H${h.number}`);
+    const when = !late.length ? 'Before coding all answers, I wrote' : late.length === hyp.size ? 'After coding all answers had begun, I wrote' : `I wrote`;
+    const lateNote = late.length && late.length < hyp.size ? `; ${late.join(' and ')} ${late.length === 1 ? 'was' : 'were'} written after coding all answers had begun` : '';
+    say(`${when} ${count(hyp.size, 'hypothesis', 'hypotheses')}, each tested once (planned tests; p-values Holm-adjusted for the ${count(hyp.size, 'planned test')}, Holm 1979)${lateNote}: ${hyp.hypotheses.map((h) => `H${h.number}, ${hypothesisText(h)}`).join('; ')}.`, [], ['hypotheses', 'compare']);
+  } else if (hyp?.describeOnly) {
+    say(`I chose to describe the counts only (${date(hyp.describeOnly)}), with no hypotheses and no planned tests.`, [], ['hypotheses']);
+  }
+  if (hyp?.exploratory.length) say(`${count(hyp.exploratory.length, 'further test was', 'further tests were')} exploratory: chosen after seeing the tables, not planned, and reported as exploratory.`, [], ['compare']);
   if (facts.groupNames.length && facts.toolOn('groupsHidden')) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} hidden while coding (blind coding) and shown only when comparing groups.`, [], [...READ, 'compare']);
   else if (facts.groupNames.length) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} shown while coding (blind coding was off).`, [], [...READ, 'compare']);
 

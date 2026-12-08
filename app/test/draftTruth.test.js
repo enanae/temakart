@@ -61,3 +61,17 @@ test('summative analysis names its search terms in the draft, with a place to ju
   p.studiedWords = ['samarbeid', 'fag'];
   assert.match(draft(p), /I followed 2 search terms; .*\[List the search terms, where each came from/);
 });
+
+test('quantitative content analysis: the draft says what was planned and what was not (quant Q3, Q4)', () => {
+  const p = project('quant', 'krippendorff');
+  p.addHypothesis({ measure: 'Usefulness', measureName: 'Usefulness', by: ['Faculty'] });
+  p.addHypothesis({ measure: 'Workload', measureName: 'Workload', by: ['Faculty'] }, { afterCoding: true });
+  p.testExploratory({ measure: 'Time', by: ['Faculty'] }, '“Time” differs by Faculty');
+  const text = draft(p);
+  assert.match(text, /I wrote 2 hypotheses, each tested once \(planned tests; p-values Holm-adjusted for the 2 planned tests, Holm 1979\); H2 was written after coding all answers had begun: H1, “Usefulness” differs by Faculty; H2, “Workload” differs by Faculty\./);
+  assert.match(text, /1 further test was exploratory/);
+  const only = project('quant', 'krippendorff');
+  only.setDescribeOnly(true);
+  assert.match(draft(only), /I chose to describe the counts only \(.+\), with no hypotheses and no planned tests\./);
+  assert.doesNotMatch(draft(project('quant', 'krippendorff')), /hypothes|describe the counts only/);
+});
