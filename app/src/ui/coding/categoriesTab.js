@@ -215,7 +215,7 @@ function categoryCard(ws, category) {
     ${open ? `<div class="catAspects">${aspects}</div>` : ''}
     ${category.difference && !open && !ws.catOpen?.has(category.id) ? `<p class="small catDifference">${esc(category.difference)}</p>` : ''}
     <details class="catMore" data-cat-more="${category.id}"${ws.catOpen?.has(category.id) || ws.memoWriting?.key?.endsWith(`|${category.id}`) ? ' open' : ''}>
-      <summary class="small">${ws.project.countsShown() ? `<span class="catSize">${rulerHtml(students, most)}<span>${plural(students, 'student')}${children.length ? ', counting the ones under it' : ''}</span></span> ` : ''}<span class="catMoreLabel">Details</span></summary>
+      <summary class="small">${ws.project.countsShown() ? `<span class="catSize">${rulerHtml(students, most)}<span>${ws.ofStudents(students)}${children.length ? ', counting the ones under it' : ''}</span></span> ` : ''}<span class="catMoreLabel">Details</span></summary>
       ${groupUnderHtml(ws, category)}
       ${open ? '' : aspects}
       ${memoBlockHtml({ kind: 'category', ref: category.id }, ws.memosAbout({ kind: 'category', ref: category.id }), ws.memoWriting)}
@@ -242,7 +242,7 @@ function defineRow(ws, category) {
   const students = ws.categoryStudents(category).size;
   return `<div class="defineRow" style="${hlStyle(category.colour)}">
     <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One}" autocomplete="off"></div>
-    <p class="small">${codes.length ? `Codes: ${codes.map(esc).join(', ')}` : 'No codes yet'} · ${plural(students, 'student')}</p>
+    <p class="small">${codes.length ? `Codes: ${codes.map(esc).join(', ')}` : 'No codes yet'} · ${ws.ofStudents(students)}${ws.categoryQuestions?.(category) ? ` · ${ws.categoryQuestions(category)}` : ''}</p>
     ${aspectsHtml(ws, category, `What this ${g.one} is about, and where it ends`)}
   </div>`;
 }
@@ -288,7 +288,7 @@ function outcomeSpace(ws) {
     const lowest = at === 0;
     return `<li class="osCat">
       <div class="osHead"><b>${hlName(category)}</b>
-        <span class="small">${plural(ws.categoryStudents(category).size, 'student')}</span>
+        <span class="small">${ws.ofStudents(ws.categoryStudents(category).size)}</span>
         <span class="nav osMove"><button class="btn small" data-order="${category.id}" data-step="1" data-focus="order-up-${category.id}"${at === order.length - 1 ? ' disabled' : ''} aria-label="Move “${esc(category.name)}” up">Up</button><button class="btn small" data-order="${category.id}" data-step="-1" data-focus="order-down-${category.id}"${lowest ? ' disabled' : ''} aria-label="Move “${esc(category.name)}” down">Down</button></span></div>
       ${category.difference?.trim() ? `<p class="small">Seen as: ${esc(category.difference)}</p>` : ''}
       ${category.structural?.trim() ? `<p class="small">In focus: ${esc(category.structural)}</p>` : ''}

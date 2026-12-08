@@ -41,3 +41,23 @@ export function surveyClaim(method) {
 }
 
 export const KINDS_WITH_CLAIMS = Object.keys(CLAIMS);
+
+// Kinds whose themes or categories are built across all the questions
+// (reflexive and codebook TA, Tjora, Fereday, framework): reading one
+// question is a way through the data, not where a theme is made.
+const ACROSS_QUESTIONS = new Set(['ta/reflexive', 'ta/codebook', 'gt/tjora', 'hyb/fereday', 'fw/gale']);
+export const buildsAcrossQuestions = (method) => Boolean(method && ACROSS_QUESTIONS.has(`${method.id}/${method.kind}`));
+
+// The questions a theme or category draws on: the questions of the
+// answers that carry its codes. The question is a dimension, not a filter.
+export function questionsOf(project, category, questionOf) {
+  const ids = project.categories.allCodes(category).flatMap((code) => project.codes.answersWith(code));
+  return new Set(ids.map(questionOf).filter((q) => q !== undefined && q !== null && q !== ''));
+}
+
+// "all 6 questions", or "2 of 6 questions: Q1, Q3"; empty with one question.
+export function questionsLine(used, all, short = String) {
+  if (all.length < 2 || !used.size) return '';
+  if (all.every((q) => used.has(q))) return `all ${all.length} questions`;
+  return `${used.size} of ${all.length} questions: ${all.filter((q) => used.has(q)).map(short).join(', ')}`;
+}

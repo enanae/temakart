@@ -40,6 +40,9 @@ export class Corpus {
   // How a question is named on an answer's line: "Question 3", or "advantages".
   questionName(question) { return question ? `${this.questionPrefix}${question}` : ''; }
 
+  // The short name: "Q3" for numbered questions, else the value itself.
+  questionShort(question) { return this.questionPrefix && /^\d+$/.test(String(question)) ? `Q${question}` : String(question ?? ''); }
+
   neighboursOf(i, { otherQuestionsOnly = false, count = 5 } = {}) {
     const own = this.units[i].question;
     return this.neighbours[i]

@@ -12,6 +12,7 @@ import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
 import { changeHtml, wireChange, CHANGE_SCOPE } from './changeBar.js';
 import { changeName } from '../../core/changes.js';
+import { buildsAcrossQuestions } from '../../core/surveyFit.js';
 import { codingWords, methodById, HELPS, groupWords, readsBeforeCoding, startsFromCodebook, codesWholeAnswers } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
 import { WIDE } from '../frameRail.js';
@@ -243,6 +244,15 @@ function questionScope(ws) {
   // Design round 58: the answers a change reopened, as in the list of steps.
   const changeOptions = changes.length ? `<optgroup label="To look at again">${changes.map((c) => option(`p:${CHANGE_SCOPE}${c.id}`, `${changeName(c).replace(/^Since/, 'since')}${c.required ? ` · ${plural(c.ids.length, 'answer')}` : ''}`, pattern === `${CHANGE_SCOPE}${c.id}`)).join('')}</optgroup>` : '';
   return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${questionOptions}${patternOptions}${sampleOption}${changeOptions}</select></label>`;
+}
+
+// Design round 59: in kinds that build themes across the questions, one
+// line beside the Read list while it keeps to one question.
+function acrossLine(ws) {
+  const { project } = ws;
+  if (project.codingQuestion === null || project.codingPattern !== null || !buildsAcrossQuestions(project.method)) return '';
+  const n = new Set(ws.answers.map((a) => a.question)).size;
+  return `<p class="small acrossLine">Your ${esc(groupWords(project.method).many)} are built across all ${n} questions.</p>`;
 }
 
 // The student's answers, in file order, as indexes; one entry when the
@@ -482,7 +492,10 @@ export function renderReadCodeTab(body, ws) {
   const answer = ws.answer(ws.current);
   const prompt = promptName(ws, answer.question);
   const parts = !codesWholeAnswers(ws.project.method);
-  const sentences = parts && hasSentences(answer.text);
+  // Design round 59: on short survey answers the whole answer is the unit;
+  // sentences are not offered to click, but words can still be selected.
+  const choosing = parts && !ws.isSurveyFile();
+  const sentences = choosing && hasSentences(answer.text);
   const inList = listMode(ws);
   // First-session study: no "Codes for this answer" block before the first code; the field says what to do.
   // Stillness sweep (8 Dec): the field comes before the answer's codes, so a code just added shows
@@ -499,7 +512,7 @@ export function renderReadCodeTab(body, ws) {
   const here = `<div class="meta">${metaLine(ws)}</div>
       ${similarInRow ? pageTabs(ws) : ''}
       ${prompt && !inList ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
-      <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer, { sentences: parts }))}</p>
+      <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer, { sentences: choosing }))}</p>
       ${valueRows(ws)}
       <div class="codeDock">
       <form class="newTheme" id="newCode">
@@ -543,7 +556,7 @@ export function renderReadCodeTab(body, ws) {
       ${work}
     </div>
     <div class="side pane" id="side">
-      ${scopeHtml ? `<div class="sideRead">${scopeHtml}</div>` : ''}
+      ${scopeHtml ? `<div class="sideRead">${scopeHtml}${acrossLine(ws)}</div>` : ''}
       ${changedBookLine(ws)}
       ${similarInRow ? `<h2>Your codes</h2>${yourCodes(ws)}` : sidePanel(ws)}
       ${varietyBar(ws)}
