@@ -35,10 +35,11 @@ export function stepStatus(ws, step) {
   }
   if (['readCode', 'preliminaryCoding'].includes(step.tool)) {
     // Design round 17: no codebook box, so a route without a Codebook step
-    // gives the number of codes here.
+    // gives the number of codes here, also when it is 0, so the line
+    // does not wrap and push the steps under it at the first code (stillness).
     const codes = ws.keepsCodebook() ? 0 : codebookCounts(ws.project).codes;
     const done = inSample ? inSample.filter((a) => ws.project.codes.codesOf(a.id).length).length : coded;
-    return `${num(done)} of ${num(inSample ? inSample.length : total)} answers coded${inSample ? ' in the first sample' : ''}${codes ? `, ${plural(codes, 'code')}` : ''}`;
+    return `${num(done)} of ${num(inSample ? inSample.length : total)} answers coded${inSample ? ' in the first sample' : ''}${ws.keepsCodebook() ? '' : `, ${plural(codes, 'code')}`}`;
   }
   if (step.tool === 'hypotheses') {
     // Design round 53.

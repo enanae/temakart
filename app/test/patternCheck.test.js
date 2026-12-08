@@ -62,9 +62,12 @@ test('a blind decision keeps the answer and opens the box beside it; Next answer
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../src/ui/coding/flaggedTab.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /flagLast/);
-  assert.match(src, /ws\.flagShown = \{ key: shownKey\(ws, open, code\), html: `<div class="flagPair">\$\{answer\}\$\{box\}<\/div>`/);
-  assert.match(src, /html: `<div class="flagPair">\$\{side\(fits/);
-  assert.match(src, /\['Next answer', 'flagNext', 'J'\]/);
+  assert.match(src, /ws\.flagShown = \{ key: shownKey\(ws, open, code\), lead, html: `<div class="flagPair">\$\{answer\}\$\{box\}<\/div>`/);
+  assert.match(src, /html: `<div class="flagPair">\$\{side\(/);
+  assert.match(src, /id="flagNext" data-focus="flagNext" aria-keyshortcuts="J">Next answer <kbd>J<\/kbd>/);
+  // Stillness sweep (8 Dec): the decision buttons stay where they were,
+  // the chosen one marked, so nothing moves under the pointer.
+  assert.match(src, /decisions, chosen/);
   for (const fn of ['patternHtml', 'suggestionHtml', 'negativeHtml']) {
     const body = src.slice(src.indexOf(`function ${fn}(`), src.indexOf(`function ${fn}(`) + 800);
     assert.match(body, /const shown = shownHtml\(ws, shownKey\(/, fn);
