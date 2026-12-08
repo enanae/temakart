@@ -1208,4 +1208,12 @@ Kruskal-Wallis test	field: Kruskal and Wallis 1952; Siegel and Castellan 1988 (d
 Median	field: descriptive statistics for ordinal data (Siegel and Castellan 1988) (design round 51)
 How these …s were made	plain: the run sentence, stability bars and earlier runs under the clusters (guidelines round 8 Dec, round 15 cause 3)
 Clusters	field: Nelson 2020 clusters (guidelines round 8 Dec, step list things)
+Stepwise-deductive induction (Tjora)	field: Tjora 2021, Qualitative Research as Stepwise-Deductive Induction (design round 52)
+Tjora 2021	field: citation
+Tjora (2021)	field: citation
+Empirical close coding	field: Tjora 2021 (empirinær koding, step 1 of SDI)
+Code grouping	field: Tjora 2021 (kodegruppering, step 2 of SDI)
+Concept development	field: Tjora 2021 (begrepsutvikling, step 3 of SDI)
+Concept …	field: Tjora 2021 (begrepsutvikling: one concept per code group)
+What is this code group about?	field: Tjora 2021 (concept test: what is this about?)
 Code in vivo	software: NVivo "Code In Vivo", ATLAS.ti "Code in Vivo"; field: in vivo codes, Strauss 1987, Charmaz 2014, Saldaña 2021
