@@ -15,7 +15,7 @@ export const aboutOf = (key) => {
 
 function memoList(memos) {
   if (!memos.length) return '';
-  return `<ul class="memoList">${memos.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>`;
+  return `<ul class="memoList">${memos.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}${m.discussed ? ' · discussed with a colleague' : ''}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>`;
 }
 
 // memos: newest first. writing: { key, draft } or null.
@@ -24,6 +24,7 @@ export function memoBlockHtml(about, memos, writing, { heading = 'Memos' } = {})
   const open = writing?.key === key;
   const form = open ? `<form class="memoForm" data-memo-form="${esc(key)}">
       <textarea class="field" data-memo-text="${esc(key)}" data-focus="memoText" rows="3" aria-label="New memo" placeholder="What are you thinking? The memo is kept with today's date.">${esc(writing.draft)}</textarea>
+      <label class="tickRow small"><input type="checkbox" data-memo-discussed data-focus="memoDiscussed"${writing.discussed ? ' checked' : ''}> Discussed with a colleague</label>
       <p class="formError" role="alert"></p>
       <div class="nav"><button class="btn small make" type="submit" data-focus="memoSave">Save memo</button><button class="btn small" type="button" data-memo-cancel="${esc(key)}">Cancel</button></div>
     </form>` : '';
@@ -33,12 +34,14 @@ export function memoBlockHtml(about, memos, writing, { heading = 'Memos' } = {})
   </div>`;
 }
 
-// handlers: { open(key), cancel(key), draft(key, text), save(key, text) -> error or null }
+// handlers: { open(key), cancel(key), draft(key, text), save(key, text, { discussed }) -> error or null }
 export function wireMemoBlocks(root, handlers) {
   for (const button of $$('[data-memo-open]', root)) button.onclick = () => handlers.open(button.dataset.memoOpen);
   for (const button of $$('[data-memo-cancel]', root)) button.onclick = () => handlers.cancel(button.dataset.memoCancel);
   for (const area of $$('[data-memo-text]', root)) {
     area.oninput = () => handlers.draft(area.dataset.memoText, area.value);
+    const tick = $('[data-memo-discussed]', area.closest('form'));
+    if (tick) tick.onchange = () => handlers.draft(area.dataset.memoText, area.value, tick.checked);
     area.onfocus = () => keepWritingAtEnd(area);
     area.onkeydown = (event) => {
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); handlers.cancel(area.dataset.memoText); }
@@ -47,7 +50,7 @@ export function wireMemoBlocks(root, handlers) {
   for (const form of $$('[data-memo-form]', root)) {
     form.onsubmit = (event) => {
       event.preventDefault();
-      const error = handlers.save(form.dataset.memoForm, $('textarea', form).value);
+      const error = handlers.save(form.dataset.memoForm, $('textarea', form).value, { discussed: Boolean($('[data-memo-discussed]', form)?.checked) });
       if (error) { $('.formError', form).textContent = error; $('textarea', form).focus(); }
     };
   }

@@ -23,3 +23,53 @@ test('F10: the blind check result splits decisions by inside and outside the pat
   assert.deepEqual(checkFit(pattern), { inside: { fits: 1, of: 2 }, outside: { fits: 1, of: 2 } });
   assert.deepEqual(checkFit({ answerIds: [] }), { inside: { fits: 0, of: 0 }, outside: { fits: 0, of: 0 } });
 });
+
+// Expert review GT16: memos sorted into piles under the categories.
+test('GT16: a memo starts in the pile of its category, moves to another, and moves within its pile', async () => {
+  const { CategoryBook } = await import('../src/core/categories.js');
+  const { RelationBook } = await import('../src/core/relations.js');
+  const categories = new CategoryBook();
+  const a = categories.create('Belonging');
+  const b = categories.create('Doubt');
+  const memos = [
+    { id: 'm1', about: { kind: 'category', ref: a.id } },
+    { id: 'm2', about: { kind: 'project', ref: null } },
+    { id: 'm3', about: { kind: 'category', ref: a.id } },
+  ];
+  const book = new RelationBook();
+  const ids = () => book.piles(memos, categories).map((p) => p.memos.map((m) => m.id));
+  assert.deepEqual(ids(), [['m1', 'm3'], [], ['m2']]);
+  assert.equal(book.putInPile(memos[1], b.id, categories), true);
+  assert.deepEqual(ids(), [['m1', 'm3'], ['m2'], []]);
+  assert.equal(book.moveMemo(memos, 'm3', -1, categories), true);
+  assert.deepEqual(ids(), [['m3', 'm1'], ['m2'], []]);
+  assert.equal(book.moveMemo(memos, 'm3', -1, categories), false);
+  assert.deepEqual(new RelationBook(JSON.parse(JSON.stringify(book))).memoPiles, { m2: b.id });
+});
+
+// Expert review F15: in the framework method Indexing is where the first
+// sample ends; the loop is Coding and the working framework only.
+test('F15: framework indexing starts the remaining answers, outside the loop', async () => {
+  const { rulesOf } = await import('../src/core/kindRules.js');
+  const { presetFor } = await import('../src/core/methods.js');
+  assert.equal(rulesOf({ id: 'fw', kind: 'gale' }).allFrom, 'Indexing');
+  assert.equal(rulesOf({ id: 'ta', kind: 'reflexive' }).allFrom, null);
+  const { loop } = presetFor('fw', 'gale');
+  assert.deepEqual([loop.from, loop.to], [1, 2]);
+});
+
+// Design round 60, expert review Q14 and P7: a memo can record a
+// discussion with a colleague, and the methods draft counts them.
+test('Q14: memos discussed with a colleague are kept and counted in the methods draft', async () => {
+  const { Project } = await import('../src/core/project.js');
+  const { methodDraft } = await import('../src/core/methodDraft.js');
+  const project = new Project();
+  project.writeMemo({ kind: 'project', ref: null }, 'Supervisor asked whether two categories are one.', 'the project', [], { discussed: true });
+  project.writeMemo({ kind: 'project', ref: null }, 'My own note.', 'the project');
+  assert.deepEqual(project.memos.memos.map((m) => Boolean(m.discussed)), [true, false]);
+  const again = Project.fromJSON ? Project.fromJSON(JSON.parse(JSON.stringify(project))) : null;
+  if (again) assert.equal(again.memos.memos[0].discussed, true);
+  const facts = { answers: 3, students: 2, modelId: null, groupNames: [], toolOn: () => false, version: 'abc1234' };
+  const text = methodDraft(project, facts).map((x) => x.text).join(' ');
+  assert.match(text, /1 memo records a discussion of the analysis with a colleague/);
+});

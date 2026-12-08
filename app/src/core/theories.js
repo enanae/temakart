@@ -5,11 +5,28 @@
 
 export class TheoryBook {
   // theories: [{ id, name, predicts, at }], in the order they were added.
-  // surprises: { answerId: [theoryId] }.
-  constructor({ theories = [], surprises = {}, next = 1 } = {}) {
+  // surprises: { answerId: [theoryId] }. whys: { answerId: { theoryId:
+  // text } }, expert review A7: why the answer does not fit the theory, in
+  // a line (alternative casing, Timmermans and Tavory 2012).
+  constructor({ theories = [], surprises = {}, whys = {}, next = 1 } = {}) {
     this.theories = theories.map((t) => ({ ...t }));
     this.surprises = Object.fromEntries(Object.entries(surprises).map(([answer, ids]) => [answer, [...ids]]));
+    this.whys = Object.fromEntries(Object.entries(whys ?? {}).filter(([, w]) => w && typeof w === 'object')
+      .map(([answer, w]) => [answer, Object.fromEntries(Object.entries(w).filter(([, text]) => typeof text === 'string' && text.trim()))]));
     this.next = next;
+  }
+
+  // Why the answer does not fit the theory, '' when not written.
+  whyOf(answerId, theoryId) { return this.whys[answerId]?.[theoryId] ?? ''; }
+
+  // Returns whether the text changed.
+  setWhy(answerId, theoryId, text) {
+    const clean = text.trim();
+    if (clean === this.whyOf(answerId, theoryId)) return false;
+    const w = { ...(this.whys[answerId] ?? {}) };
+    if (clean) w[theoryId] = clean; else delete w[theoryId];
+    if (Object.keys(w).length) this.whys[answerId] = w; else delete this.whys[answerId];
+    return true;
   }
 
   static fromJSON(json) { return new TheoryBook(json ?? {}); }
@@ -51,6 +68,7 @@ export class TheoryBook {
     for (const [answer, ids] of Object.entries(this.surprises)) {
       const left = ids.filter((t) => t !== id);
       if (left.length) this.surprises[answer] = left; else delete this.surprises[answer];
+      this.setWhy(answer, id, '');
     }
     return theory;
   }
@@ -70,6 +88,7 @@ export class TheoryBook {
     const on = !ids.includes(theoryId);
     const left = on ? [...ids, theoryId] : ids.filter((t) => t !== theoryId);
     if (left.length) this.surprises[answerId] = left; else delete this.surprises[answerId];
+    if (!on) this.setWhy(answerId, theoryId, '');
     return on;
   }
 
@@ -80,5 +99,5 @@ export class TheoryBook {
 
   get surprisingAnswers() { return Object.keys(this.surprises).length; }
 
-  toJSON() { return { theories: this.theories, surprises: this.surprises, next: this.next }; }
+  toJSON() { return { theories: this.theories, surprises: this.surprises, whys: this.whys, next: this.next }; }
 }

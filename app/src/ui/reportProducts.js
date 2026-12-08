@@ -52,9 +52,10 @@ function oneAbout(ws, { kind, ref }) {
 // them; otherwise by date.
 function memosHtml(ws) {
   const { relations } = ws.project;
-  const sorted = relations.memoOrder.length > 0;
-  const memos = sorted ? relations.sortedMemos(ws.project.memos.memos) : ws.project.memos.memos;
-  const items = memos.map((m) => `<li><p class="small">${day(m.at)} · on ${memoAbout(ws, m)}</p><p>${esc(ws.project.deid.shown(m.text, null))}</p></li>`).join('');
+  const sorted = relations.memoOrder.length > 0 || Object.keys(relations.memoPiles).length > 0;
+  // Expert review GT16: sorted memos are read pile by pile.
+  const memos = sorted ? relations.piles(ws.project.memos.memos, ws.project.categories).flatMap((p) => p.memos) : ws.project.memos.memos;
+  const items = memos.map((m) => `<li><p class="small">${day(m.at)} · on ${memoAbout(ws, m)}${m.discussed ? ' · discussed with a colleague' : ''}</p><p>${esc(ws.project.deid.shown(m.text, null))}</p></li>`).join('');
   return `<section class="reportCat" aria-labelledby="extraMemos"><h4 id="extraMemos">${sorted ? 'Memos in sorted order' : 'Memos by date'}</h4>
     <p class="small">${plural(memos.length, 'memo')}, ${sorted ? 'in the order you sorted them (theoretical sorting)' : 'oldest first'}.</p>${sorted ? '' : '<p data-help="Memos">Oldest first, so the dates show how the thinking moved.</p>'}
     ${items ? `<ol class="reportList memoTrail">${items}</ol>` : ''}</section>`;
@@ -148,6 +149,7 @@ function surprisesHtml(ws, context) {
     const answers = book.surprisesFor(theory.id).map((id) => context.answersById.get(id)).filter(Boolean);
     const items = answers.map((a) => `<li class="reportQuote"><blockquote>${esc(context.shownAnswer(a))}</blockquote>
       <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in the file</p>
+      ${book.whyOf(a.id, theory.id) ? `<p class="small">Why it does not fit: ${esc(ws.project.deid.shown(book.whyOf(a.id, theory.id), null))}</p>` : ''}
       <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="surprise-${theory.id}-${esc(a.id)}">Open the answer</button></div></li>`).join('');
     return `<h5>${esc(theory.name)}</h5>
       ${theory.predicts ? `<p class="small">Predicts: ${esc(ws.project.deid.shown(theory.predicts, null))}</p>` : ''}

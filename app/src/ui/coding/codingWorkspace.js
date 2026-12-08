@@ -1216,11 +1216,11 @@ export class CodingWorkspace {
         this.render();
       },
       cancel: (key) => { this.memoWriting = null; this.focusNext(`memo-${key}`); this.render(); },
-      draft: (key, text) => { this.memoWriting = { key, draft: text }; },
-      save: (key, text) => {
+      draft: (key, text, discussed = this.memoWriting?.discussed ?? false) => { this.memoWriting = { key, draft: text, discussed }; },
+      save: (key, text, { discussed = false } = {}) => {
         const about = aboutOf(key);
         try {
-          this.project.writeMemo(about, text, this.memoTarget(about).label);
+          this.project.writeMemo(about, text, this.memoTarget(about).label, [], { discussed });
         } catch (error) {
           return error.message;
         }
