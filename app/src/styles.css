@@ -1748,3 +1748,14 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
 }
 .relatePairs .row{display:flex;flex-wrap:wrap;gap:6px}
 .dimensions{margin-top:20px;display:grid;gap:8px}.dimTable td{min-width:10em;vertical-align:top}.dimTable textarea{width:100%;min-height:3.2em}.dimTable th .btn{margin-top:4px}.dimAdd .field{max-width:320px}
+/* Design round 48: variables under the answer, one radio group each (quantitative content analysis) */
+.valueRows{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;align-items:center;margin:8px 0 10px}
+.valueRow{display:contents}
+.valueName{font-weight:600;font-size:var(--t-sub)}
+.valueRows .seg button.on{cursor:pointer}
+.valueNo{color:var(--soft);font-weight:600;margin-right:2px}
+.variablePick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.crossTab td{padding:6px 10px;border-bottom:1px solid var(--line);border-radius:0;text-align:right}
+.crossTab td small{display:block;color:var(--soft);font-size:var(--t-foot)}
+.crossTab tfoot th,.crossTab tfoot td{border-top:1.5px solid var(--ink);font-weight:600}
+.testLine{margin:10px 0 4px;font-variant-numeric:tabular-nums}

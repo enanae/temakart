@@ -7,7 +7,8 @@
 import { sameName } from './names.js';
 import { compareFingerprints } from './fingerprint.js';
 import { mixedOrder } from './answers.js';
-import { codeAgreement, codesOfBoth } from './agreement.js';
+import { codeAgreement, codesOfBoth, variableAgreement } from './agreement.js';
+import { usesVariables } from './variables.js';
 import { DEFAULT_OVERLAP, hasParts, partsDiffer, segmentAgreement, segmentsIn } from './segmentAgreement.js';
 import { codebookSheet, readCodebook, aboutPairs, ABOUT_SHEET, ABOUT_KEYS, methodLabel, isoDay } from './codebookFile.js';
 
@@ -216,7 +217,8 @@ export function scoresLine(project) {
   if (!a || !a.answers) return '';
   const n = (x) => (x === null ? 'cannot be computed' : x.toFixed(2));
   const kind = project.coders.partner?.self ? 'Intracoder agreement' : 'Intercoder agreement';
-  return `${kind} on ${a.answers} ${a.answers === 1 ? 'answer' : 'answers'}, all codes: ${a.agreement === null ? '' : `${Math.round(a.agreement * 100)} % agreement, `}Cohen’s kappa ${n(a.kappa)} (pooled), Krippendorff’s alpha ${n(a.overall)}`;
+  const byVariable = variableAgreementOf(project).map((v) => `; ${v.name}: Cohen’s kappa ${n(v.kappa)}, Krippendorff’s alpha ${n(v.alpha)}`).join('');
+  return `${kind} on ${a.answers} ${a.answers === 1 ? 'answer' : 'answers'}, all codes: ${a.agreement === null ? '' : `${Math.round(a.agreement * 100)} % agreement, `}Cohen’s kappa ${n(a.kappa)} (pooled), Krippendorff’s alpha ${n(a.overall)}${byVariable}`;
 }
 
 // Whether both codings were kept with where each code sits (partner files
@@ -318,6 +320,15 @@ export function agreementOf(project) {
   if (!partner) return null;
   const { mine, coding } = partner;
   return codeAgreement(mine, coding, codesOfBoth(mine, coding), sampleSet(project));
+}
+
+// Design round 48: agreement per variable in quantitative content
+// analysis, or [] where the method has no variables or none is made.
+export function variableAgreementOf(project) {
+  const partner = project.coders.partner;
+  if (!partner || !usesVariables(project.method)) return [];
+  const variables = project.categories.ordered().filter((c) => c.codes.length).map((c) => ({ name: c.name, values: c.codes }));
+  return variableAgreement(partner.mine, partner.coding, variables, sampleSet(project));
 }
 
 // Design round 7: agreement on coded segments, or null when nobody coded a

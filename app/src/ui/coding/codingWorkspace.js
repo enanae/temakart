@@ -7,6 +7,7 @@
 //
 // Every change re-draws the tab, so the workspace puts focus back on the
 // control that had it and tells screen readers what happened.
+import { otherValues, variableOf } from '../../core/variables.js';
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
 import { markRail, watchWidth } from '../frameRail.js';
 import { $ } from '../dom.js';
@@ -553,9 +554,13 @@ export class CodingWorkspace {
   // screen is drawn once, not twice (performance on slow phones).
   addCode(name, { draw = true } = {}) {
     const isNew = !this.project.findCode(name);
-    const code = this.project.codeAnswer(this.answers[this.current].id, name);
+    const answerId = this.answers[this.current].id;
+    const replaced = otherValues(this.project, answerId, this.project.findCode(name) ?? name.trim());
+    const code = this.project.codeAnswer(answerId, name);
     if (code === null) return { code: name.trim(), added: false };
     if (isNew) this.project.history.add(`Made the code “${code}”`);
+    // Design round 48: one value per variable, and the audit trail says which one went.
+    if (replaced.length) this.project.history.add(`Applied “${code}” in place of “${replaced.join('”, “')}” to ${this.studentName(this.current).toLowerCase()} (one value of “${variableOf(this.project, code).name}” per answer)`);
     if (isNew) this.codeIntoPattern(code);
     // Focus leaves the field for the answer, so the move keys (J, K, D) work again
     // instead of typing into the field (user test round 3).
@@ -587,6 +592,24 @@ export class CodingWorkspace {
     this.focusNext('panel-answers');
     this.changed();
     this.say(`Removed “${code}” from ${ids.length === 1 ? '1 answer' : `${ids.length} answers`}.`);
+  }
+
+  // Design round 48: a value pressed on the answer's row for its
+  // variable. Pressing the value it has takes it off.
+  pressValue(code, focus) {
+    const answerId = this.answers[this.current].id;
+    this.focusNext(focus);
+    if (this.project.codes.wholeCodesOf(answerId).some((c) => c.toLocaleLowerCase() === code.toLocaleLowerCase())) {
+      this.project.uncodeAnswer(answerId, code);
+      this.changed();
+      this.say(`Removed “${code}” from this answer.`);
+      return;
+    }
+    const replaced = otherValues(this.project, answerId, code);
+    this.addCode(code, { draw: false });
+    this.focusNext(focus);
+    this.changed();
+    this.say(replaced.length ? `“${code}” in place of “${replaced.join('”, “')}”.` : `Code “${code}” added.`);
   }
 
   removeCode(code) {
@@ -1269,6 +1292,30 @@ export class CodingWorkspace {
     const canMove = this.project.categories.categoryOf(code) || this.project.categories.ordered().length;
     this.focusNext(this.chosenCode && canMove ? 'moveTo' : `code-${code}`);
     this.render();
+  }
+
+  // Design round 48: in quantitative content analysis a code becomes a
+  // value of the variable named here (made if new); an empty name makes it
+  // a yes-or-no code again. Answers with two values of the variable keep
+  // both until recoded; the codebook says how many.
+  setVariable(code, name) {
+    const book = this.project.categories;
+    const typed = name.trim();
+    const was = book.categoryOf(code);
+    if (!typed) {
+      if (!was) return;
+      book.move(code, null);
+      this.project.history.add(`Made “${code}” a yes-or-no code again, out of the variable “${was.name}”`);
+    } else {
+      const found = book.categories.find((c) => c.name.toLocaleLowerCase() === typed.toLocaleLowerCase());
+      if (found === was && found) return;
+      const variable = found ?? book.create(typed);
+      book.move(code, variable.id);
+      this.project.history.add(`${found ? '' : `Made the variable “${variable.name}”; `}“${code}” is value ${variable.codes.length} of “${variable.name}”`);
+    }
+    this.focusNext('variableField');
+    this.changed();
+    this.say(typed ? `“${code}” is a value of “${typed}”.` : `“${code}” is a yes-or-no code.`);
   }
 
   moveCode(code, toId) {

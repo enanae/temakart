@@ -143,16 +143,18 @@ const EXPORTS = [
   {
     id: 'answers',
     label: 'One row per answer (CSV)',
-    short: 'Codes and categories per answer, for your own tools.',
+    short: 'Codes and categories per answer, for your own tools such as SPSS or R.',
     about: 'For your own tools: each answer with its codes, categories and the answer as shown, with placeholders. A settings file is saved beside it.',
     make(ws, context) {
       const vectors = ws.reportVectors && context.vectors ? context.vectors() : null;
-      const { csv, texts } = answerTable(ws.project, { ...context, vectors });
+      const { csv, texts, syntax, measured } = answerTable(ws.project, { ...context, vectors });
       const draft = ws.project.report.draft ?? draftText(methodDraft(ws.project, context.draftFacts));
-      const settings = settingsText({ draft: ws.project.deid.shown(draft, null), modelId: context.draftFacts.modelId, version: context.draftFacts.version, groupNames: context.groupNames, vectors: Boolean(vectors) });
+      const settings = settingsText({ draft: ws.project.deid.shown(draft, null), modelId: context.draftFacts.modelId, version: context.draftFacts.version, groupNames: context.groupNames, vectors: Boolean(vectors), measured });
       texts.push({ text: ws.project.deid.shown(draft, null), where: 'methods section draft' });
       const files = [{ name: datedName('answers').replace(/\.xlsx$/, '.csv'), bytes: encode(csv), type: 'text/csv;charset=utf-8' },
         { name: textName('answers-settings'), bytes: encode(settings), type: TEXT_TYPE }];
+      // Design round 48: value labels for SPSS beside the file.
+      if (syntax) files.push({ name: textName('answers-labels').replace(/\.[a-z]+$/, '.sps'), bytes: encode(syntax), type: 'text/plain;charset=utf-8' });
       if (ws.project.codes.segments.length) {
         const shownPart = (a, s) => quoteText(ws.project.deid, { ...s, personId: a.personId }, a.text);
         const parts = segmentTable(ws.project, { ...context, shownPart });

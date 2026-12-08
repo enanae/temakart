@@ -8,6 +8,7 @@ import { groupStudents } from './groups.js';
 import { groupKeyOf } from './exportCheck.js';
 import { cooccurrenceRows } from './cooccurrence.js';
 import { inMethodWords } from './methods.js';
+import { measureColumns, spssSyntax, usesVariables } from './variables.js';
 
 // Design round 47: sheet names and the app's own column heads say the
 // method's own word (theme, category of description). Names users typed,
@@ -103,16 +104,20 @@ export function codebookSheets(project, { answersById, shownAnswer }) {
   const { texts, add } = collector();
   const own = (text, where) => add(project.deid.shown(text ?? '', null), where);
   const codes = project.codeNames();
+  // Design round 48: a quantitative codebook is a coding form: variables,
+  // their value numbers, and the unit of analysis.
+  const quant = usesVariables(project.method);
   const rowOf = (code) => {
     const card = project.codeCards.of(code);
     const example = card.example && answersById.get(card.example);
     const category = project.categories.categoryOf(code);
-    return [category ? own(category.name, 'category name') : '', own(code, 'code name'), own(card.definition, 'code definition'),
+    return [category ? own(category.name, 'category name') : '', own(code, 'code name'), ...(quant ? [category ? category.codes.findIndex((c) => sameName(c, code)) + 1 : ''] : []), own(card.definition, 'code definition'),
       own(card.rule, 'coding rule'), example ? add(shownAnswer(example), 'example answer') : '', card.example ?? ''];
   };
   const ordered = [...project.categories.ordered().flatMap((c) => codes.filter((code) => project.categories.categoryOf(code) === c)),
     ...codes.filter((code) => !project.categories.categoryOf(code))];
-  const sheets = [{ name: 'Codebook', rows: [['Category', 'Code', 'Definition', 'Coding rule', 'Example answer', 'Example answer id'], ...ordered.map(rowOf)] }];
+  const sheets = [{ name: 'Codebook', rows: [['Category', 'Code', ...(quant ? ['Value number'] : []), 'Definition', 'Coding rule', 'Example answer', 'Example answer id'], ...ordered.map(rowOf)] }];
+  if (quant) sheets.push({ name: 'About', rows: [['About', ''], ['Unit of analysis', 'One answer: one student’s answer to one question, as a row of the data file. Each answer is coded on every variable.'], ['Variables', 'An answer has one value of each variable, numbered as in the Value number column. A code in no variable is present (1) or absent (0).']] });
   const book = project.categories;
   // Design round 44: grounded theory categories have a definition and
   // properties with their ranges.
@@ -181,6 +186,9 @@ export function answerTable(project, { answers, numbers, groupNames, shownAnswer
   const { texts, add } = collector();
   const own = (text) => add(project.deid.shown(text, null), 'code or category name');
   const head = ['answer_id', 'student', 'id_in_file', 'question', ...groupNames.map((n) => `group_${n}`), 'codes', 'categories', 'quotes', 'answer_shown'];
+  // Design round 48: a column per variable and per yes-or-no code.
+  const measured = measureColumns(project, new Set(head));
+  head.push(...measured.map((c) => c.column));
   const dims = vectors?.[0]?.length ?? 0;
   for (let d = 0; d < dims; d += 1) head.push(`v${d + 1}`);
   const rows = answers.map((a, i) => {
@@ -188,9 +196,12 @@ export function answerTable(project, { answers, numbers, groupNames, shownAnswer
     return [a.id, numbers.get(a.personId), a.personId, a.question ?? '', ...groupNames.map((n) => (hidden ? 'left out' : a.background?.[n] || '')),
       project.codes.codesOf(a.id).map(own).join('; '), categoriesOf(project, a.id).map((c) => own(c.name)).join('; '),
       project.quotes.ofAnswer(a.id).length, add(shownAnswer(a), 'answer'),
+      ...measured.map((c) => c.valueOf(a.id)),
       ...(dims ? [...vectors[i]].map((v) => v.toFixed(6)) : [])];
   });
-  return { csv: csvOf([head, ...rows]), texts };
+  for (const c of measured) { own(c.label); for (const [, label] of c.values) own(label); }
+  const syntax = spssSyntax(measured, (t) => project.deid.shown(t, null));
+  return { csv: csvOf([head, ...rows]), texts, syntax, measured: measured.length };
 }
 
 // Design round 6: one row per coded segment (a code on part of an
@@ -212,7 +223,7 @@ export function segmentTable(project, { answers, numbers, shownPart }) {
   return { csv: csvOf([head, ...rows]), texts, rows: rows.length };
 }
 
-export function settingsText({ draft, modelId, version, groupNames, vectors, at = Date.now() }) {
+export function settingsText({ draft, modelId, version, groupNames, vectors, measured = 0, at = Date.now() }) {
   return [
     'Settings for the answers file from temakart',
     `Made: ${isoDay(at)}, temakart version ${version}`,
@@ -221,6 +232,7 @@ export function settingsText({ draft, modelId, version, groupNames, vectors, at 
     `group_ columns: ${groupNames.length ? groupNames.join(', ') : 'none'}; codes and categories are separated by "; ";`,
     'quotes: how many quotes were chosen from the answer; answer_shown: the answer with placeholders for words that could identify a student.',
     'codes: every code of the answer, on the whole answer or on part of it. Codes on parts (coded segments) are also in the coded-segments file, one row per code and part, with start and end as character places in the answer.',
+    ...(measured ? ['v_ columns: one per variable, its value number (empty: no value); c_ columns: one per code in no variable, 1 present, 0 absent. The labels are in the .sps file beside it, for SPSS; R reads the CSV as it is (read.csv). One answer is one unit of analysis.'] : []),
     vectors ? `v1 to vN: the embedding of each answer from ${modelId}, the mean of its paragraphs, scaled to length 1.` : 'No embeddings are included.',
     '',
     'Method choices, as drafted in the Report step:',

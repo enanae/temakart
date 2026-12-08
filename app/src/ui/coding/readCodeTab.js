@@ -29,6 +29,7 @@ import { medianInterviewWords } from '../../core/overview.js';
 import { UNNAMED, patternsOfRun } from '../../core/patterns.js';
 import { SAMPLE } from '../../core/theoreticalSampling.js';
 import { RELIABILITY, sampleProgress } from '../../core/coders.js';
+import { usesVariables, variableOf, valueNumber } from '../../core/variables.js';
 
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
@@ -119,9 +120,28 @@ const chip = (ws, code) => {
 // codes, the number matching the one after its words. In Graneheim and
 // Lundman's kind the row also holds the condensed meaning unit, so the
 // table on screen is theirs: meaning unit, condensed meaning unit, code.
+// Design round 48: in quantitative content analysis each variable is a
+// row under the answer with its values as one radio group (Neuendorf's
+// coding form). Values on the answer show there, not as chips.
+function valueRows(ws) {
+  if (!usesVariables(ws.project.method)) return '';
+  const variables = ws.project.categories.ordered().filter((c) => c.codes.length);
+  if (!variables.length) return '';
+  const answer = ws.answer(ws.current);
+  const whole = ws.project.codes.wholeCodesOf(answer.id).map((c) => c.toLocaleLowerCase());
+  const rows = variables.map((v) => {
+    const values = v.codes.map((code) => {
+      const on = whole.includes(code.toLocaleLowerCase());
+      return `<button role="radio" class="${on ? 'on' : ''}" aria-checked="${on}" data-value="${esc(code)}" data-focus="value-${esc(v.id)}-${valueNumber(v, code)}"><span class="valueNo" aria-hidden="true">${valueNumber(v, code)}</span> ${esc(code)}</button>`;
+    }).join('');
+    return `<div class="valueRow"><span class="valueName" id="var-${esc(v.id)}">${esc(v.name)}</span><div class="seg" role="radiogroup" data-arrows data-variable="${esc(v.id)}" aria-labelledby="var-${esc(v.id)}">${values}</div></div>`;
+  }).join('');
+  return `<div class="valueRows" role="group" aria-label="Variables">${rows}</div>`;
+}
+
 function codeChips(ws) {
   const answer = ws.answer(ws.current);
-  const whole = ws.project.codes.wholeCodesOf(answer.id);
+  const whole = ws.project.codes.wholeCodesOf(answer.id).filter((code) => !variableOf(ws.project, code));
   const parts = partsOf(answer, ws.project.codes.segmentsOf(answer.id));
   if (!whole.length && !parts.length) return '<span class="small">No codes yet.</span>';
   const condense = ws.project.method?.kind === GRANEHEIM;
@@ -396,7 +416,7 @@ export function renderReadCodeTab(body, ws) {
   const sentences = hasSentences(answer.text);
   const inList = listMode(ws);
   // First-session study: no "Codes for this answer" block before the first code; the field says what to do.
-  const coded = ws.project.codes.wholeCodesOf(answer.id).length + ws.project.codes.segmentsOf(answer.id).length > 0;
+  const coded = ws.project.codes.wholeCodesOf(answer.id).filter((code) => !variableOf(ws.project, code)).length + ws.project.codes.segmentsOf(answer.id).length > 0;
   // On a narrow screen the similar answers follow the row being coded;
   // beside the list they stay in view as it scrolls.
   const similarInRow = inList && window.matchMedia('(max-width:900px)').matches;
@@ -405,6 +425,7 @@ export function renderReadCodeTab(body, ws) {
       ${similarInRow ? pageTabs(ws) : ''}
       ${prompt && !inList ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
       <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer))}</p>
+      ${valueRows(ws)}
       <div${coded ? '' : ' hidden'}>
         <div class="small label" id="codesLabel">Codes for this answer</div>
         <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
@@ -635,6 +656,18 @@ function wire(body, ws) {
 
   wireSurprise(body, ws, () => ({ answerId: ws.answer(ws.current).id, label: ws.studentName(ws.current) }));
   for (const chip of $$('[data-peek]', body)) chip.onclick = () => ws.peek(chip.dataset.peek);
+  for (const b of $$('[data-value]', body)) b.onclick = () => ws.pressValue(b.dataset.value, b.dataset.focus);
+  // A value's number on the keyboard, in its variable's row.
+  for (const group of $$('[data-variable]', body)) {
+    group.addEventListener('keydown', (event) => {
+      const n = Number(event.key);
+      const button = n ? $$('[data-value]', group)[n - 1] : null;
+      if (!button) return;
+      event.preventDefault();
+      event.stopPropagation();
+      ws.pressValue(button.dataset.value, button.dataset.focus);
+    });
+  }
   $('#peekRemove', body)?.addEventListener('click', () => ws.removeCode(ws.peekCode));
   $('#peekCardOpen', body)?.addEventListener('click', () => ws.openCard(ws.peekCode));
   $('#peekClose', body)?.addEventListener('click', () => ws.openSuggestions(ws.peekCode));

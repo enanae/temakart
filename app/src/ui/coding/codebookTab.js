@@ -3,6 +3,7 @@
 // which codes are defined; the card on the right holds the name,
 // definition, example and coding rule, and is where a code is renamed,
 // merged or split. Each change goes to the audit trail.
+import { usesVariables, variableOf, valueNumber, answersWithTwoValues } from '../../core/variables.js';
 import { $, $$, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { METHODS } from '../../core/methods.js';
@@ -87,7 +88,7 @@ function codeList(ws, shown) {
     return `<button class="bookRow${on ? ' on' : ''}" data-book="${esc(code)}" data-focus="book-${esc(code)}" aria-pressed="${on}">
       <b>${esc(code)}</b><span class="small">${plural(n, 'student')}</span></button>`;
   };
-  const rows = groupedRows(ws, counts, shown, row);
+  const rows = usesVariables(ws.project.method) ? variableRows(ws, counts, shown, row) : groupedRows(ws, counts, shown, row);
   const undefinedCount = counts.filter(({ code }) => !isDefined(ws, code)).length;
   const note = undefinedCount ? `${plural(undefinedCount, 'code')} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. ${ws.keepsCodebook() ? 'Defining them helps before you hand the codebook to a second coder.' : 'A definition also helps find answers close to the code.'}` : 'Every code has a definition.';
   return `<div class="bookList pane" data-arrows role="group" aria-labelledby="bookCount"><h2 id="bookCount">${plural(counts.length, 'code')}</h2><p class="small" id="bookNote">${note}</p>${rows}</div>`;
@@ -114,6 +115,22 @@ function groupedRows(ws, counts, shown, row) {
   });
   const loose = counts.filter((c) => !placed.has(c.code));
   return groups.join('') + fold('In no category yet', loose);
+}
+
+// Design round 48: the codebook as a coding form, a fold per variable
+// with its values in their number order, then the yes-or-no codes.
+function variableRows(ws, counts, shown, row) {
+  const book = ws.project.categories;
+  const variables = book.ordered().filter((v) => v.codes.length);
+  if (!variables.length) return counts.map(row).join('');
+  const byName = new Map(counts.map((c) => [c.code.toLocaleLowerCase(), c]));
+  const fold = (title, list, open) => `<details class="bookGroup"${open ? ' open' : ''}><summary><b>${esc(title)}</b> <span class="small">${plural(list.length, 'value')}</span></summary>${list.join('')}</details>`;
+  const html = variables.map((v) => {
+    const list = v.codes.map((code, k) => (byName.has(code.toLocaleLowerCase()) ? row(byName.get(code.toLocaleLowerCase())).replace('<b>', `<b><span class="valueNo">${k + 1}</span> `) : '')).filter(Boolean);
+    return fold(v.name, list, true);
+  });
+  const loose = counts.filter((c) => !variableOf(ws.project, c.code));
+  return html.join('') + (loose.length ? `<details class="bookGroup" open><summary><b>Yes-or-no codes</b> <span class="small">${plural(loose.length, 'code')}</span></summary>${loose.map(row).join('')}</details>` : '');
 }
 
 // code: mark the parts of the answer that have it (design round 6).
@@ -235,7 +252,21 @@ function panelButton(ws, panel, code) {
   return `<button class="btn small ${style}${open ? ' on' : ''}" data-panel="${panel}" data-focus="panel-${panel}" aria-expanded="${open}">${esc(label)}</button>`;
 }
 
+// Design round 48: in quantitative content analysis the line is a field:
+// the variable this code is a value of, or empty for a yes-or-no code.
+function variableLine(ws, code) {
+  const variable = variableOf(ws.project, code);
+  const both = variable ? answersWithTwoValues(ws.project, variable) : 0;
+  return `<form class="cardField variableForm" id="variableForm">
+    <label for="variableField"><span>Variable</span></label>
+    <div class="nav"><input class="field" id="variableField" data-focus="variableField" value="${esc(variable?.name ?? '')}" placeholder="Empty: a yes-or-no code" autocomplete="off" aria-describedby="variableNote">
+    <button class="btn small make" type="submit" data-focus="variableField">Set</button></div>
+    <p class="small" id="variableNote">${variable ? `Value ${valueNumber(variable, code)} of ${plural(variable.codes.length, 'value')}; an answer has one.` : 'Present or absent on each answer. Name a variable to make it one of its values.'}${both ? ` <span class="few">${plural(both, 'answer')} coded before ${both === 1 ? 'has' : 'have'} two values of it: code ${both === 1 ? 'it' : 'them'} again.</span>` : ''} ${plural(students(ws, code), 'student')}.</p>
+  </form>`;
+}
+
 function categoryLine(ws, code) {
+  if (usesVariables(ws.project.method)) return variableLine(ws, code);
   const category = ws.project.categories.categoryOf(code);
   const where = category ? `in the category <span class="swatch" style="background:var(${category.colour})"></span> ${esc(category.name)}` : 'not in a category yet';
   return `<p class="small">${plural(students(ws, code), 'student')} · ${where}</p>`;
@@ -356,6 +387,11 @@ function wire(body, ws, code) {
   $('#bookClose', body)?.addEventListener('click', () => ws.openSuggestions(code));
   $('#removeSuggested', body)?.addEventListener('click', () => ws.removeSuggested(code));
 
+  if ($('#variableField', body)) attachCodeSuggest($('#variableField', body), () => ws.project.categories.ordered().map((c) => c.name));
+  $('#variableForm', body)?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    ws.setVariable(code, $('#variableField', body).value);
+  });
   const name = $('#cardCodeField', body);
   name.onchange = () => {
     const error = ws.renameCodeTo(code, name.value);

@@ -419,6 +419,8 @@ export function levelName(method, height, depth) {
 
 const SINGULAR = { themes: 'theme', categories: 'category', 'categories of description': 'category of description' };
 export function groupWords(method) {
+  // Design round 48: in quantitative content analysis a category is a variable.
+  if (method?.id === 'quant') return { many: 'variables', one: 'variable', Many: 'Variables', One: 'Variable' };
   const many = SINGULAR[method?.called] ? method.called : 'categories';
   const one = SINGULAR[many];
   const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
