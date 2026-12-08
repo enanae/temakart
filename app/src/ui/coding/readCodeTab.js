@@ -5,6 +5,8 @@
 // The move buttons sit at the top of the answer, so they stay in place
 // whatever the answer's length; on a phone they sit in a bar at the bottom.
 import { readyLineHtml } from './readyLine.js';
+import { codeTint } from '../highlight.js';
+import { rulerHtml } from '../ruler.js';
 import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
 import { codingWords, methodById, HELPS, groupWords } from '../../core/methods.js';
@@ -110,9 +112,10 @@ function studentsWith(ws, code) {
 // Design round 30: a code applied from a computer suggestion keeps a
 // dashed edge (the computer's mark) until the person moves on from the answer.
 const chip = (ws, code) => {
+  const tint = codeTint(ws.project.categories, code);
   const open = ws.peekCode === code;
   const suggested = ws.project.suggested.unseen(ws.answer(ws.current).id, code);
-  return `<button class="code${open ? ' chosen' : ''}${suggested ? ' fromSuggestion' : ''}" data-peek="${esc(code)}" data-focus="chip-${esc(code)}" aria-expanded="${open}" aria-controls="peekCard">${esc(code)}${suggested ? '<span class="srOnly">, applied from a suggestion</span>' : ''}</button>`;
+  return `<button class="code${open ? ' chosen' : ''}${suggested ? ' fromSuggestion' : ''}"${tint} data-peek="${esc(code)}" data-focus="chip-${esc(code)}" aria-expanded="${open}" aria-controls="peekCard">${esc(code)}${suggested ? '<span class="srOnly">, applied from a suggestion</span>' : ''}</button>`;
 };
 
 // Design round 7, option C (round 6, T1 and T12): codes on the whole
@@ -285,7 +288,8 @@ function yourCodes(ws) {
   const groups = new Map(book.categories.map((c) => [c.id, { category: c, items: [] }]));
   const loose = { category: null, items: [] };
   for (const item of counts) (groups.get(book.categoryOf(item.code)?.id) ?? loose).items.push(item);
-  const row = ({ code, students }) => `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName">${esc(code)}</span><span class="n" aria-label="${plural(students, 'student')}">${students}</span></button></li>`;
+  const most = Math.max(1, ...counts.map((c) => c.students));
+  const row = ({ code, students }) => `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName">${esc(code)}</span>${rulerHtml(students, most, book.categoryOf(code)?.colour)}<span class="n" aria-label="${plural(students, 'student')}">${students}</span></button></li>`;
   const group = ({ category, items }) => !items.length ? '' : !book.categories.length ? items.map(row).join('') : `<li class="codeGroup"><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? esc(category.name) : `In no ${g.one} yet`} <span class="n">${plural(items.length, 'code')}</span></span><ul>${items.map(row).join('')}</ul></li>`;
   const head = `${plural(counts.length, 'code')}${book.categories.length ? ` in ${plural(book.categories.length, g.one, g.many)}` : ''} · students who have each`;
   return `<p class="small codesHead">${esc(head)}</p>

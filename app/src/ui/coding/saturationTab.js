@@ -5,6 +5,7 @@
 // the researcher makes; the app never says that anything is saturated.
 // Nothing of this shows on the coding screen (19-user walk, 4 December
 // 2026: a counter there read as a signal to stop).
+import { hlName } from '../highlight.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { newCodesCurve, categoryRows, CHANGE, STEP_SIZES, DEFAULT_STEP, STEADY, notReadyToJudge } from '../../core/saturation.js';
@@ -153,9 +154,9 @@ function judgeCells(ws, row, answers) {
 // brings out new properties).
 function rowHtml(ws, row, answers, on, judging, properties) {
   const last = Math.max(row.lastNew?.place ?? 0, row.lastCard?.place ?? 0, row.lastProperty?.place ?? 0);
-  const swatch = row.colour ? `<span class="swatch" style="background:var(${row.colour})" aria-hidden="true"></span>` : '';
+  const swatch = '';
   const depth = row.id ? ws.project.categories.depthOf(ws.project.categories.byId(row.id)) : 0;
-  return `<tr><th scope="row"><button class="satRow" data-row="${esc(rowKey(row))}" data-focus="row-${esc(rowKey(row))}" aria-expanded="${on}" aria-controls="satChanges">${swatch}${'– '.repeat(depth)}${esc(row.name)}</button></th>
+  return `<tr><th scope="row"><button class="satRow" data-row="${esc(rowKey(row))}" data-focus="row-${esc(rowKey(row))}" aria-expanded="${on}" aria-controls="satChanges">${swatch}${'– '.repeat(depth)}${row.colour ? hlName(row) : esc(row.name)}</button></th>
     <td>${row.codes}</td><td>${place(row.lastNew, answers)}</td>${properties ? `<td>${row.id && !row.properties ? 'none yet' : place(row.lastProperty, answers)}</td>` : ''}<td>${place(row.lastCard, answers)}</td><td>${row.changes.length ? answers - last : '–'}</td>${judging ? judgeCells(ws, row, answers) : ''}</tr>`;
 }
 
