@@ -5,6 +5,7 @@
 import { $, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
+import { reliabilitySampleSize } from '../../core/hypotheses.js';
 import { lookedAt, agreementOf, variableAgreementOf, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
 import { OVERLAPS } from '../../core/segmentAgreement.js';
 import { markedHtml, twoCodingsHtml, placeWords } from './parts.js';
@@ -33,9 +34,12 @@ function sharePart(ws) {
 const shareOf = (n, total) => { const p = (100 * n) / Math.max(1, total); return p < 1 ? 'under 1 %' : `${Math.round(p)} %`; };
 
 function samplePart(ws) {
-  const total = ws.answers.length;
   const sample = ws.project.coders.sample;
+  const skip = sample?.skip ?? ws.reliabilitySkip?.() ?? [];
+  const total = skip.length && ws.reliabilityPool ? ws.reliabilityPool(skip).length : ws.answers.length;
   const size = sample ? sample.ids.length : defaultSampleSize(total);
+  // Design round 53: Lacy and Riffe (1996), for this file.
+  const least = reliabilitySampleSize(total);
   const progress = sampleProgress(ws.project);
   const recoding = ws.project.coders.recode;
   const done = progress && progress.done >= progress.size;
@@ -43,8 +47,8 @@ function samplePart(ws) {
   return `<div class="sampleLine">
       <label class="small" for="sampleSize">Sample</label>
       <input class="field sampleSize" type="number" min="1" max="${total}" id="sampleSize" data-focus="sampleSize" value="${size}">
-      <span class="small">answers of ${total} (${shareOf(size, total)}), in random order, the same for your partner</span></div>
-    <p data-help="Reliability sample">The coding step shows answers in a fixed random order, made from each answer’s id, so it is the same on every computer with the same data file. The sample is its first answers. Check reliability on at least 10 % of the answers (O’Connor and Joffe 2020 suggest 10 to 25 %) and at least 50 (Neuendorf 2017). The size goes with your codebook file, and the coding file lists the sample’s answer ids.</p>
+      <span class="small">answers of ${total}${skip.length ? ' outside the first sample' : ''} (${shareOf(size, total)}), in random order, the same for your partner. Lacy and Riffe (1996): at least ${least}.</span></div>
+    <p data-help="Reliability sample">The coding step shows answers in a fixed random order, made from each answer’s id, so it is the same on every computer with the same data file. The sample is its first answers. Check reliability on at least 10 % of the answers (O’Connor and Joffe 2020 suggest 10 to 25 %) and at least 50 (Neuendorf 2017). Lacy and Riffe’s number is the smallest sample with 95 % confidence that the coders agree on at least 85 % of all the answers, if they agree on 90 % of the sample. Answers of the students you drafted the codes on (the first sample) are left out, since agreement on them would look better than it is. The size goes with your codebook file, and the coding file lists the sample’s answer ids.</p>
     <div class="nav"><button class="btn small ${done ? '' : 'go '}" id="codeSample" data-focus="codeSample">${recoding ? 'Code the sample again' : 'Code the sample'}</button>${count}</div>`;
 }
 

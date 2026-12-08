@@ -1464,7 +1464,7 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
   .routeLine.across > .stop::before{left:50%;transform:translateX(-50%);top:0;width:26px;height:26px;font-size:12px;line-height:22px}
   .routeLine.across > .stop::after{left:calc(50% + 15px);right:calc(15px - 50%);top:12px;bottom:auto;width:auto;height:3px}
   .routeLine.across .stopHead{justify-content:center;min-height:0}
-  .routeLine.across .stopName{font-size:var(--t-sub);line-height:1.25;hyphens:auto}
+  .routeLine.across .stopName{font-size:var(--t-sub);line-height:1.25;hyphens:auto;overflow-wrap:break-word}
   .routeLine.across .lineChips{justify-content:center;margin:4px 0}
   .routeLine.across .lineChip{min-height:26px;font-size:var(--t-foot)}
 }
@@ -1909,3 +1909,22 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .helpComputer{margin:0;padding-left:1.1em;display:grid;gap:6px}
 .helpMislead{display:block;color:var(--soft)}
 .helpDraft{font-style:italic;margin:4px 0 8px}
+
+/* Design round 53: hypotheses, planned and exploratory tests, intervals */
+.hypothesisList{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px}
+.hypothesis{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.hypothesis>.btn{margin-left:auto}
+.hypothesis .small{flex-basis:100%;color:var(--soft)}
+.lateTag{display:inline-block;border:1px solid var(--orange);border-radius:999px;padding:0 8px;color:var(--ink);font-size:var(--t-foot)}
+.hypothesisAdd{display:grid;gap:8px;max-width:760px}
+.hypothesisAdd .sentence{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hypothesisAdd .sentence select{width:auto;max-width:100%;min-height:44px}
+.hypothesisAdd .nav{display:flex;flex-wrap:wrap;gap:8px}
+.describeState{border:1px solid var(--line);border-radius:var(--r);padding:12px;display:grid;gap:6px;max-width:760px}
+.testLabel{margin:12px 0 0}
+.testLabel.planned{border-left:4px solid var(--green);padding-left:8px}
+.testLabel.exploratory{border-left:4px solid var(--orange);padding-left:8px}
+.testLabel.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.crossTab .ci{display:block;position:relative;height:6px;margin:3px 0 0 auto;width:64px;background:var(--line);border-radius:3px}
+.crossTab .ci i{position:absolute;top:0;bottom:0;background:var(--lblue);border-radius:3px}
+.crossTab .ci b{position:absolute;top:-2px;width:2px;height:10px;margin-left:-1px;background:var(--ink)}

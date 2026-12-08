@@ -36,6 +36,8 @@ const HOMES = {
   compare: { screen: SCREENS.CODING, tab: 'compare' },
   newCodesCurve: { screen: SCREENS.CODING, tab: 'saturation' },
   intercoder: { screen: SCREENS.CODING, tab: 'coders' }, // epic F
+  // Design round 53: quantitative content analysis, before coding all answers.
+  hypotheses: { screen: SCREENS.CODING, tab: 'hypotheses' },
   frameworkMatrix: { screen: SCREENS.CODING, tab: 'matrix' }, // epic D0
   // Theoretical or axial coding: compare two, relate, sort memos (round 4).
   relate: { screen: SCREENS.CODING, tab: 'relate' },
@@ -289,6 +291,9 @@ const VARIANT_PURPOSES = {
   'dca/hsiehShannon|Group codes into categories': 'Put new codes under the categories from theory, or make new categories for what the theory does not cover (Hsieh and Shannon 2005).',
   'dca/mayringDeductive|Trial coding and revision': 'Code part of the answers with the coding agenda, then revise its definitions, anchor examples and coding rules where they did not decide (Mayring 2014).',
   'dca/mayringDeductive|Categories': 'Optional: group the categories of the coding agenda under main categories.',
+  'quant/emergent|Preliminary coding': 'Code the first sample openly, in your own words, until new codes stop coming. These codes become your codebook in the next step (Neuendorf 2017, emergent coding).',
+  'quant/emergent|Codebook with definitions': 'Turn your codes into a codebook: merge and rename them, write a definition for each, and group values under variables. Then the codebook is fixed (Neuendorf 2017).',
+  'quant/emergent|Code all answers': 'Code all answers with the codebook as it stood when the coders agreed; a changed codebook needs a new agreement test (Krippendorff 2019).',
   'quant/krippendorff|Code all answers': 'Code all answers with the codebook as it stood when the coders agreed; a changed codebook needs a new agreement test (Krippendorff 2019).',
   'fw/gale|Interpreting': 'Read across the matrix: compare students and groups, map connections, and write your interpretation (Gale et al. 2013).',
   // Design round 52: Tjora (2021), stepwise-deductive induction.

@@ -31,6 +31,8 @@
 //   reading" is no longer a step where the coding screen already shows
 //   similar answers. A project on that step moves to the reading step
 //   before it, which shows the same answers.
+// - Routes version 13 (design round 53, 8 Dec): quantitative content
+//   analysis gets a Hypotheses step before Code all answers.
 // - Routes version 11 (design round 17, 6 Dec): a step that opened the
 //   same screen as an earlier step of the same phase is gone (Charmaz's
 //   Constant comparison, Graneheim and Lundman's Themes (latent), Mayring's
@@ -116,6 +118,9 @@ const ROUTES_BEFORE_VERSION_6 = {
   'hyb/fereday': without('familiarisation'),
 };
 const ROUTES_BEFORE_VERSION_12 = ['gt/straussian'];
+// Before version 13 (design round 53): no Hypotheses step in quantitative
+// content analysis.
+const ROUTES_BEFORE_VERSION_13 = { 'quant/krippendorff': without('hypotheses') };
 const ROUTES_BEFORE_VERSION_3 = { 'gt/straussian': withCodebook, 'gt/classic': withCodebook, 'gt/constructivist': categoriesFirst };
 
 // Whether the person changed the route: tools switched on or off, or
@@ -160,6 +165,12 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
+  // Version 13, the newest (design round 53): the Hypotheses step.
+  const before13 = ROUTES_BEFORE_VERSION_13[key]?.(later);
+  if (before13) {
+    if (!(routesVersion >= 13)) worked.unshift(before13);
+    later = before13;
+  }
   // Version 12 (design round 36): the Straussian route makes categories
   // before axial coding and gains Selective coding. Its route before that
   // is the one version 11 kept (stepsBefore11).

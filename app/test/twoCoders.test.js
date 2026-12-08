@@ -105,7 +105,7 @@ test('F1: the saved file comes back in through Bring in a codebook, with example
   const book = readCodebook(readSheets(writeSheets(sheets).buffer));
   assert.equal(book.sheetName, 'Codebook');
   assert.deepEqual(book.rows[0], { name: 'fagspråk', definition: 'Words from the subject', example: '', rule: 'Only language', exampleId: 'B14' });
-  assert.deepEqual(book.about, { fingerprint: 'abc123', method: 'ta/reliability', called: 'themes', sampleSize: null });
+  assert.deepEqual(book.about, { fingerprint: 'abc123', method: 'ta/reliability', called: 'themes', sampleSize: null, sampleSkip: [] });
   const partner = new Project();
   const report = partner.bringInCodebook({ ...book, fileName: 'codebook.xlsx' }, (row) => (row.exampleId === 'B14' ? 'B14' : null));
   assert.equal(report.examplesFound, 1);
