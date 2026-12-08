@@ -22,7 +22,7 @@ export const COREQ = Object.freeze({
 
 const date = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const count = (n, one, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
-const ONE = { themes: 'theme', categories: 'category', 'categories of description': 'category of description', codes: 'code' };
+const ONE = { themes: 'theme', categories: 'category', 'categories of description': 'category of description', 'code groups': 'code group', codes: 'code' };
 
 // facts: what the screen knows beyond the project: { answers, students,
 // modelId (null when the computer did not read), groupNames, toolOn(id),
@@ -33,6 +33,7 @@ const DRAFT_KIND = {
   constructivist: 'Charmaz’s constructivist variant',
   straussian: 'the Straussian variant (Strauss and Corbin)',
   classic: 'Glaser’s classic variant',
+  tjora: 'in the form of Tjora’s stepwise-deductive induction',
   reflexive: 'Braun and Clarke’s reflexive variant',
   codebook: 'the codebook variant (template analysis)',
   reliability: 'the coding reliability variant',
