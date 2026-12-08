@@ -1248,3 +1248,4 @@ Before reading, I named	plain: methods section draft sentence (method review 8 D
 While reading, I named	plain: methods section draft sentence (method review 8 Dec, abductive A8)
 The codebook was first tried out on	field: trial coding, Mayring 2014; Fereday and Muir-Cochrane 2006 (methods draft)
 The codes were first developed on	plain: methods section draft sentence (design round 42)
+Numbers count students, not answers.	plain: same sentence as before design round 51, now the aria-label of the person-mark key
