@@ -2105,3 +2105,16 @@ th small.readOf .ruler{width:100%;max-width:90px}
 .ownTag{font-size:12px;font-weight:400;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 5px}
 .ruleFixed{display:flex;gap:8px;align-items:center;margin:0;font-size:var(--t-sub)}
 .ruleChanged{margin:4px 0 0}
+
+/* Round 16, side by side: your categories and your partner's, read-only, in
+   two columns; the record line runs under each pair that differs. */
+.sbs{display:grid;gap:8px;margin:8px 0}
+.sbsRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.sbsHead b{font-size:var(--t-sub)}
+.sbsCell{border:1px solid var(--line,#ddd);border-radius:var(--r);padding:8px 10px;background:color-mix(in srgb,var(--hl,var(--paper)) 30%,var(--paper))}
+.sbsCell.none{background:transparent;color:var(--muted,#555)}
+.sbsName{display:block;margin-bottom:4px}
+.sbsCodes{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 10px}
+.sbsCode.only{text-decoration:underline dotted;text-underline-offset:3px}
+.sbsRecord,.sbsSame{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:end;margin:0 0 6px}
+.sbsWhy{display:flex;flex-direction:column;gap:2px;min-width:16em;flex:1}

@@ -255,6 +255,13 @@ export function methodDraft(project, facts) {
     const parts = [team.mine && `${team.mine} kept as I had coded`, team.theirs && `${team.theirs} changed to the other coder’s codes`, team.fresh && `${team.fresh} coded with a new code`, team.stands && `in ${team.stands} the disagreement stands`].filter(Boolean);
     say(`Of the ${count(team.settled, 'difference')} we discussed, ${parts.join(', ')}; each decision and its reason is in the audit trail.`, [24], ['intercoder']);
   }
+  // Round 16, side by side: differences in how the codes were grouped.
+  const grouping = team.grouping;
+  if (grouping.settled && !partner?.self) {
+    const words = groupWords(project.method);
+    const parts = [grouping.kept && `${grouping.kept} kept as I had grouped them`, grouping.changed && `${grouping.changed} changed after discussion`, grouping.stands && `in ${grouping.stands} the disagreement stands`].filter(Boolean);
+    say(`We laid our ${words.many} side by side, without an agreement score. Of the ${count(grouping.settled, 'difference')} in how we grouped the codes that we discussed, ${parts.join(', ')}; each decision and its reason is in the audit trail.`, [24], ['intercoder']);
+  }
   // Expert review Q14, P7: discussion with a supervisor or co-author, kept
   // as memos, counted (agreement by discussion, not by a coefficient).
   const discussed = (project.memos?.memos ?? []).filter((m) => m.discussed).length;

@@ -11,6 +11,7 @@ import { codeAgreement, codesOfBoth, variableAgreement } from './agreement.js';
 import { usesVariables, appliesTo, questionsOfVariable } from './variables.js';
 import { DEFAULT_OVERLAP, hasParts, partsDiffer, segmentAgreement, segmentsIn } from './segmentAgreement.js';
 import { codebookSheet, searchTermsSheet, readCodebook, aboutPairs, ABOUT_SHEET, ABOUT_KEYS, methodLabel, isoDay } from './codebookFile.js';
+import { groupWords } from './methods.js';
 
 export const CODING_FORMAT = 'temakart coding, version 1';
 const CODING_SHEET = 'Coding';
@@ -23,7 +24,10 @@ const HEAD = Object.freeze({ id: 'Answer id', fingerprint: 'Answer fingerprint',
 // What this project keeps about the two coders: the name or initials this
 // coder puts in the coding file, and (from F3) the partner's coding.
 export class CoderWork {
-  constructor({ me = '', partner = null, decisions = {}, alphaOn = false, overlap = DEFAULT_OVERLAP, sample = null, recode = null, bar = null, earlier = [], tested = null, added = [] } = {}) {
+  constructor({ me = '', partner = null, decisions = {}, alphaOn = false, overlap = DEFAULT_OVERLAP, sample = null, recode = null, bar = null, earlier = [], tested = null, added = [], groupings = {} } = {}) {
+    // Round 16, side by side: { partnerCategoryName: { choice, reason, at } },
+    // one record per difference in how the codes were grouped.
+    this.groupings = { ...groupings };
     this.added = [...added]; // design round 60: [{ by, ids, at }], answers coded by another coder and added
     this.me = me;
     // Design round 56: the smallest acceptable alpha, { alpha, at } or null,
@@ -53,7 +57,7 @@ export class CoderWork {
 
   static fromJSON(json) { return new CoderWork(json ?? {}); }
 
-  toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn, overlap: this.overlap, sample: this.sample, recode: this.recode, bar: this.bar, earlier: this.earlier, tested: this.tested, added: this.added }; }
+  toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn, overlap: this.overlap, sample: this.sample, recode: this.recode, bar: this.bar, earlier: this.earlier, tested: this.tested, added: this.added, groupings: this.groupings }; }
 }
 
 // The answers this coder looked at: read in the coding step, or coded.
@@ -102,7 +106,7 @@ export function codingFileSheets(project, { fingerprints, coder = '', at = Date.
   const codes = project.codeNames().length;
   const about = [
     ['What this is', 'One coder’s coding from temakart. The other coder brings it in on the two-coder step; you can also bring your own back in on a computer that does not keep your work.'],
-    ['What it holds', `For ${ids.length} ${ids.length === 1 ? 'answer' : 'answers'} looked at: the answer id, a fingerprint of the answer and its codes (an empty code means the answer was read and not coded). A code on part of an answer has Start and End: where the part starts and ends in the answer, counted in characters. Also the codebook: ${codes} ${codes === 1 ? 'code' : 'codes'} with definitions, coding rules and the answer id of each example.`],
+    ['What it holds', `For ${ids.length} ${ids.length === 1 ? 'answer' : 'answers'} looked at: the answer id, a fingerprint of the answer and its codes (an empty code means the answer was read and not coded). A code on part of an answer has Start and End: where the part starts and ends in the answer, counted in characters. Also the codebook: ${codes} ${codes === 1 ? 'code' : 'codes'} with definitions, coding rules, the answer id of each example and the category each code is grouped into.`],
     ['What it never holds', 'Answer text, memos, or the computer’s readings of the answers.'],
     ['About the fingerprints', 'A fingerprint is a short code made from an answer’s id and text, so the app can check that both coders coded the same answers. The text cannot be read back from it. Someone who guessed a very short answer word for word could check the guess against it.'],
     [KEY.coder, coder.trim()],
@@ -116,7 +120,7 @@ export function codingFileSheets(project, { fingerprints, coder = '', at = Date.
     [ABOUT_KEYS.format, CODING_FORMAT],
   ];
   const terms = searchTermsSheet(project);
-  return [{ name: CODING_SHEET, rows }, codebookSheet(project), ...(terms ? [terms] : []), { name: ABOUT_SHEET, rows: [['About', ''], ...about] }];
+  return [{ name: CODING_SHEET, rows }, codebookSheet(project, { withCategories: true }), ...(terms ? [terms] : []), { name: ABOUT_SHEET, rows: [['About', ''], ...about] }];
 }
 
 // The embedding model behind similar answers and computer suggestions, so
@@ -240,8 +244,9 @@ export function bringInPartner(project, file, fileName, at = Date.now(), lengthO
   const mine = codingOf(project);
   project.coders.tested = { at, book: bookOf(project) };
   const cards = Object.fromEntries((file.book?.rows ?? []).map(({ name, definition, rule }) => [name, { definition, rule }]));
-  project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, model: file.model ?? '', coding: file.coding, cards, mine, parts: filePartsOf(file), mineParts: partsOf(project), ...(self ? { self: true } : {}) };
+  project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, model: file.model ?? '', coding: file.coding, cards, groups: groupsOf(file.book), mine, parts: filePartsOf(file), mineParts: partsOf(project), ...(self ? { self: true } : {}) };
   project.coders.decisions = {};
+  project.coders.groupings = {};
   const within = sampleSet(project);
   const both = Object.keys(mine).filter((id) => id in file.coding && (!within || within.has(id))).length;
   const differ = disagreements(project, null, lengthOf).length;
@@ -635,6 +640,57 @@ export function addTheirs(project, at = Date.now()) {
   return ids.length;
 }
 
+// The partner's categories from their file's Category column:
+// [{ name, codes }], in the file's order.
+function groupsOf(book) {
+  const groups = new Map();
+  for (const row of book?.rows ?? []) if (row.category) groups.set(row.category, [...(groups.get(row.category) ?? []), row.name]);
+  return [...groups].map(([name, codes]) => ({ name, codes }));
+}
+
+// Round 16 (design round 60, side by side, no score): each of the
+// partner's categories beside the one of mine that shares most codes with
+// it. Rows: [{ mine: category or null, theirs: { name, codes } or null,
+// shared: [code], same }], partner's order first, then my categories that
+// share no code with any of theirs.
+export function sideBySide(project) {
+  const partner = project.coders.partner;
+  if (!partner?.groups?.length || partner.self) return [];
+  const book = project.categories;
+  const has = (codes, code) => codes.some((c) => sameName(c, code));
+  const used = new Set();
+  const rows = partner.groups.map((theirs) => {
+    const scored = book.ordered().map((c) => ({ c, shared: c.codes.filter((code) => has(theirs.codes, code)) }))
+      .filter((x) => x.shared.length)
+      .sort((a, b) => b.shared.length - a.shared.length);
+    const best = scored[0] ?? null;
+    if (best) used.add(best.c.id);
+    const mine = best?.c ?? null;
+    const same = Boolean(mine) && mine.codes.length === theirs.codes.length && theirs.codes.every((code) => has(mine.codes, code));
+    return { mine, theirs, shared: best?.shared ?? [], same };
+  });
+  for (const c of book.ordered()) if (!used.has(c.id) && c.codes.length) rows.push({ mine: c, theirs: null, shared: [], same: false });
+  return rows;
+}
+
+export const GROUPING = Object.freeze({ KEPT: 'kept', CHANGED: 'changed', STANDS: 'stands' });
+const GROUPING_WORDS = { kept: 'kept as I had grouped it', changed: 'changed after discussion', stands: 'discussed; the disagreement stands' };
+
+// One record per difference in grouping, named by the partner's category
+// (or, for one of mine they have no match for, by mine), with a reason.
+export function recordGrouping(project, row, { choice, reason = '' }) {
+  if (!GROUPING_WORDS[choice]) throw new Error(`There is no choice “${choice}”.`);
+  const key = groupingKey(row);
+  project.coders.groupings = { ...project.coders.groupings, [key]: { choice, reason: reason.trim(), at: Date.now() } };
+  const name = project.coders.partner?.name || 'the partner';
+  const words = groupWords(project.method);
+  const theirs = row.theirs ? `${name} had “${row.theirs.name}”: ${listed(row.theirs.codes)}` : `${name} had no ${words.one} with these codes`;
+  const mine = row.mine ? `I had “${row.mine.name}”: ${listed(row.mine.codes)}` : `I had no ${words.one} with these codes`;
+  project.history.add(`Side by side, ${words.many}: ${GROUPING_WORDS[choice]}. ${mine}; ${theirs}`, { note: reason.trim() });
+}
+
+export const groupingKey = (row) => (row.theirs ? `theirs:${row.theirs.name}` : `mine:${row.mine.id}`);
+
 // What the methods draft says about working with others: the differences
 // settled by kind of decision, and the answers added from another coder.
 export function teamWork(project) {
@@ -642,5 +698,8 @@ export function teamWork(project) {
   const count = (choice) => decisions.filter((d) => d.choice === choice).length;
   const added = (project.coders.added ?? []).reduce((n, a) => n + a.ids.length, 0);
   const by = [...new Set((project.coders.added ?? []).map((a) => a.by))];
-  return { settled: decisions.length, mine: count(CHOICES.MINE), theirs: count(CHOICES.THEIRS), fresh: count(CHOICES.NEW), stands: count(CHOICES.STANDS), added, by, partner: project.coders.partner?.self ? '' : project.coders.partner?.name ?? '' };
+  const groupings = Object.values(project.coders.groupings ?? {});
+  const grouped = (choice) => groupings.filter((g) => g.choice === choice).length;
+  const grouping = { settled: groupings.length, kept: grouped(GROUPING.KEPT), changed: grouped(GROUPING.CHANGED), stands: grouped(GROUPING.STANDS) };
+  return { grouping, settled: decisions.length, mine: count(CHOICES.MINE), theirs: count(CHOICES.THEIRS), fresh: count(CHOICES.NEW), stands: count(CHOICES.STANDS), added, by, partner: project.coders.partner?.self ? '' : project.coders.partner?.name ?? '' };
 }

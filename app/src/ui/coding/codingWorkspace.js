@@ -38,7 +38,7 @@ import { WAYS } from '../../core/readingWays.js';
 import { SAMPLE, sampleIds, sampleWhere, sampleWhich, TOWARD } from '../../core/theoreticalSampling.js';
 import { CHANGE_SCOPE, readingChange } from './changeBar.js';
 import { changeName } from '../../core/changes.js';
-import { RELIABILITY, addTheirs } from '../../core/coders.js';
+import { RELIABILITY, addTheirs, sideBySide, groupingKey, recordGrouping } from '../../core/coders.js';
 import { groupStudents } from '../../core/groups.js';
 import { isOrdinal } from '../../core/categories.js';
 import { spotCheck } from '../../core/machineCoding.js';
@@ -1528,6 +1528,17 @@ export class CodingWorkspace {
   }
 
   // Design round 57 (D8): a category's codes become values on a scale, one per answer.
+  // Round 16, side by side: one record per difference in grouping, with
+  // the reason typed beside it. The buttons stay; the chosen one is marked.
+  recordGrouping(key, choice) {
+    const row = sideBySide(this.project).find((r) => groupingKey(r) === key);
+    if (!row) return;
+    recordGrouping(this.project, row, { choice, reason: this.groupingReasons?.[key] ?? '' });
+    this.focusNext(`grouping-${key}-${choice}`);
+    this.changed();
+    this.say('Recorded. It is in the audit trail.');
+  }
+
   setExclusive(categoryId, on) {
     const category = this.project.categories.byId(categoryId);
     if (!category || Boolean(category.exclusive) === on) return;

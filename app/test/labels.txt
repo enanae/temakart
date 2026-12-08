@@ -1452,3 +1452,15 @@ Use machine-assisted coding	field: machine-assisted coding, Nelson and colleague
 Search term	field: search terms, Hsieh and Shannon 2005 (column of the exchange file, round 16)
 Imported … from “…”	software: Import (audit trail of search terms from a partner file, round 16)
 From “…”:	plain: names the imported file (round 16)
+I had “…”: …	plain: audit trail of a grouping difference, side by side (round 16)
+I had no … with these codes	plain: audit trail of a grouping difference, side by side (round 16)
+Side by side	plain: second reader's reading beside one's own without a score, design round 60 (Braun and Clarke 2021; Gale and colleagues 2013)
+Kept	field: outcome of discussing a difference, design round 60
+Changed after discussion	field: outcome of discussing a difference (Braun and Clarke 2021), design round 60
+Disagreement stands	field: recorded disagreement after discussion (Braun and Clarke 2021; Sandberg 1997), design round 60
+Record this difference	plain: group of outcome buttons, side by side (round 16)
+What you did	plain: group of outcome buttons, side by side (round 16)
+Your … beside …’s	plain: table name, side by side (round 16)
+No … of yours with these codes	plain: empty side, side by side (round 16)
+No … with these codes	plain: empty side, side by side (round 16)
+Your … beside your partner’s	plain: view heading, side by side (round 16)

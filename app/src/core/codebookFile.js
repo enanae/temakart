@@ -188,10 +188,16 @@ export function readSearchTerms(sheets) {
   return sheet.rows.map((r) => ({ term: clean(r[term ?? word]), word: clean(r[word]) })).filter((r) => r.word);
 }
 
-export function codebookSheet(project) {
-  return { name: BOOK_SHEET, rows: [['Code', 'Definition', 'Coding rule', 'Example answer id', 'Source'], ...project.codeNames().map((code) => {
+// withCategories (round 16, side by side): the coding file also says
+// which category each code is grouped into, so a second reader's grouping
+// can be laid beside one's own. The codebook file for a second coder does
+// not, so their grouping stays their own.
+export function codebookSheet(project, { withCategories = false } = {}) {
+  const head = ['Code', 'Definition', 'Coding rule', 'Example answer id', 'Source', ...(withCategories ? ['Category'] : [])];
+  return { name: BOOK_SHEET, rows: [head, ...project.codeNames().map((code) => {
     const card = project.codeCards.of(code);
-    return [code, card.definition ?? '', card.rule ?? '', card.example ?? '', card.source ?? ''];
+    const row = [code, card.definition ?? '', card.rule ?? '', card.example ?? '', card.source ?? ''];
+    return withCategories ? [...row, project.categories.categoryOf(code)?.name ?? ''] : row;
   })] };
 }
 
