@@ -3,7 +3,9 @@
 // reader read them as loose buttons. A group marked data-arrows is one Tab
 // stop: Tab enters on the chosen code (or the first), the arrow keys,
 // Home and End move inside it, and Tab leaves (the WAI-ARIA "roving
-// tabindex" pattern). The group itself carries role="group" and a label.
+// tabindex" pattern). The group itself carries role="group" and a label;
+// a list (ul, ol) keeps its list role and carries only the label, so its
+// items stay list items to a screen reader (laptop review after round 16).
 // A table of results marks its cell buttons data-arrow-cell and gives the
 // group data-columns, so up and down move by a row (screen limits, 6 Dec:
 // Counts per code per group was 18 Tab stops for 3 codes).

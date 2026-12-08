@@ -1502,3 +1502,4 @@ Label	plain: story B3, column in the coding file (code, category, theory, relati
 Role	plain: story B3, column in the coding file (fits, primary, summary, supports …)
 When	plain: story B3, column in the coding file
 Pattern	field: Nelson 2020; column in the coding file
+Students per …, by group	plain: name of the scrollable clusters-by-group table for screen readers (WCAG 2.1.1)
