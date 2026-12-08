@@ -92,7 +92,8 @@ test('the methods draft says how the codes were first developed', () => {
   p.chooseMethod({ id: 'qca', kind: 'eloKyngas', called: 'categories', help: 'while', label: 'QCA' });
   p.ensureFirstSample(students, 7);
   const text = methodDraft(p, { answers: 1195, students: 200, groupNames: [], toolOn: () => false }).map((s) => s.text ?? s).join(' ');
-  assert.match(text, /random sample of 20 students of 200 \(random seed 7\), following trial coding/);
+  assert.match(text, /random sample of 20 students of 200 \(random seed 7\), following a pilot phase on part of the material \(Schreier 2012\)/);
+  assert.doesNotMatch(text, /Mayring/, "Elo and Kyngäs prescribe no trial coding of Mayring's kind (method review 8 Dec)");
 });
 
 test('routes that already code a sample as steps get no second one', () => {
