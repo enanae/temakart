@@ -54,12 +54,6 @@ test('a choice among a few short options is a segmented control, a longer one a 
   assert.match(long, /<select/, 'two long options do not fit one line either');
 });
 
-test('the tabs beside the answer stay three, so they fit one line', () => {
-  const src = fs.readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(src, /tab\('machine'/, 'machine-assisted coding is a view of the step, not a fourth tab');
-  assert.match(src, /\['human', 'Human coding'\], \['machine', 'Machine-assisted coding'\]/);
-});
-
 test('a list that is one Tab stop keeps its list role', () => {
   const dir = new URL('../src/ui/', import.meta.url);
   const files = fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js'));

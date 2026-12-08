@@ -33,6 +33,7 @@ function pickDefine(ws, id, container) {
 }
 import { writingThings, pickWritingThing } from './reportWriting.js';
 import { changeThings, pickChange } from './coding/changeBar.js';
+import { recodedThings, pickRecoded } from './coding/matrixTab.js';
 
 const SHOWN = 10; // design round 24: a look-up list shows its first ten
 
@@ -43,6 +44,8 @@ const KINDS = {
   categories: { label: 'Names and definitions', things: defineThings, pick: pickDefine },
   report: { label: 'Analyses', things: writingThings, pick: pickWritingThing },
   code: { label: 'To look at again', things: changeThings, pick: pickChange }, // design round 58
+  words: { label: 'To look at again', things: changeThings, pick: pickChange }, // story B1: a search term changed
+  matrix: { label: 'To look at again', things: recodedThings, pick: pickRecoded }, // story B1: cells charted before a recode
 };
 
 // Layout stability (8 Dec): the list keeps the order it had when the step
@@ -96,7 +99,51 @@ export function markThings(container, ws, row) {
   }
   const all = $('[data-things-all]', row);
   if (all) all.onclick = () => { ws.railThingsAll = ws.railThingsAll === ws.tab ? null : ws.tab; markThings(container, ws, row); $('[data-things-all]', row)?.focus(); };
+  fitRailThings(container);
   return true;
+}
+
+// Journey walk (8 Dec, cause 2): the list of things must never push the
+// later steps and the project's buttons (Method, Memos, Draft) out of the
+// window. The list takes the height the rest of the side list leaves,
+// measured from where the list starts on the page, and scrolls inside
+// itself. When it must scroll, it ends partway through a thing, so the cut
+// shows there is more; it keeps at least one thing and the top of the next.
+const ROOM_BELOW = 12;
+const PEEK = 12;
+
+export function fitRailThings(container) {
+  const list = container.querySelector('.route .railThings');
+  if (!list || !list.offsetParent) return;
+  const route = list.closest('.route');
+  const parts = [...route.children].filter((el) => el.offsetParent);
+  if (!parts.length) return;
+  list.style.maxHeight = '';
+  const top = route.getBoundingClientRect().top;
+  const pageTop = Math.max(top, (route.parentElement?.getBoundingClientRect().top ?? top) + window.scrollY);
+  const height = Math.max(...parts.map((el) => el.getBoundingClientRect().bottom)) - top;
+  const room = window.innerHeight - pageTop - (height - list.offsetHeight) - ROOM_BELOW;
+  if (room < list.scrollHeight) list.style.maxHeight = `${cutHeight([...list.children].map((li) => li.offsetHeight + 2), room)}px`;
+  if (!container.dataset.thingsFit) {
+    container.dataset.thingsFit = '1';
+    window.addEventListener('resize', () => fitRailThings(container));
+  }
+}
+
+// The height that shows whole things and then half of the next, within
+// room, given each thing's height; never less than one thing and the top
+// of the next.
+export function cutHeight(heights, room) {
+  let whole = 0;
+  if (heights.length < 2) return Math.round(heights[0] ?? 0);
+  let best = heights[0] + Math.min(PEEK, heights[1] / 2);
+  for (let i = 0; i + 1 < heights.length; i += 1) {
+    whole += heights[i];
+    const cut = whole + heights[i + 1] / 2;
+    if (cut > room) break;
+    best = cut;
+  }
+  return Math.round(best);
 }
 
 // After typing, each listed thing shows its new state where it is. Only

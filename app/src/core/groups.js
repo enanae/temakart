@@ -34,6 +34,21 @@ export const overlapping = (groups) => {
   return groups.some((g) => g.students.some((id) => seen.has(id) || !seen.add(id)));
 };
 
+// Each student's groups, by name: a Map of student id -> [name]. A student
+// ticked in several boxes of a set is in each of those groups, so a check
+// that is judged per group (machine coding, its spot check) counts them in
+// every one, never only the last. nameOf(group, k) names a group.
+export function groupsByStudent(groups, nameOf = (g) => g.label) {
+  const byStudent = new Map();
+  groups.forEach((g, k) => {
+    for (const id of g.students) {
+      if (!byStudent.has(id)) byStudent.set(id, []);
+      byStudent.get(id).push(nameOf(g, k));
+    }
+  });
+  return byStudent;
+}
+
 // For one set of students (a category), how many of each group are in it,
 // out of the students read in that group (seen: a Set of student ids).
 // Returns [{ group, count, read, size, small }].

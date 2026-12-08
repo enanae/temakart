@@ -197,3 +197,28 @@ test('a .qdpx saved by this app opens again with its codes on the same words', a
   assert.ok(coded.some(([code, words]) => code === 'tidsbruk' && words.startsWith('Mye tid')));
   assert.ok(coded.some(([code, words]) => code === 'nytte' && words === 'Nyttig å se andre fag.'));
 });
+
+// Two-week plan C2: an answer typed in Excel on Windows can hold CR LF. The
+// file is written with LF only, so a reader that joins CR LF into one break
+// and a reader that does not count the same places.
+test('line breaks are LF only, and coded places stay on their words after a CR LF', () => {
+  const crlf = [
+    { answerId: 'b1', personId: 's1', question: 'Fordeler', background: {}, text: 'Første linje.\r\nAndre linje.\r\nTredje.' },
+    { answerId: 'b2', personId: 's1', question: 'Ulemper', background: {}, text: 'Gammel Mac\rlinje og tid.' },
+  ];
+  const list = answersFromUnits(buildParagraphUnits(crlf));
+  const p = new Project();
+  p.chooseMethod({ id: 'qca', kind: 'eloKyngas', called: 'categories', help: 'while', label: 'Qualitative content analysis' });
+  p.codeSegment('b1', 15, 27, 'andre'); // "Andre linje."
+  p.codeSegment('b1', 29, 36, 'tredje'); // "Tredje."
+  p.codeAnswer('b2', 'tid');
+  const context = { answers: list, numbers: blindNumbers(list.map((a) => a.personId)), groupNames: [], fileName: 'crlf.xlsx', origin: 'temakart test' };
+  const { qde, sources } = projectQde(p, context);
+  const root = readXml(qde);
+  const doc = all(root, 'TextSource')[0];
+  const source = sources.find((s) => doc.attributes.plainTextPath.includes(s.guid)).text;
+  assert.ok(!source.includes('\r'), 'no CR in the document');
+  const text = [...source];
+  const words = all(doc, 'PlainTextSelection').map((s) => text.slice(Number(s.attributes.startPosition), Number(s.attributes.endPosition)).join(''));
+  assert.deepEqual(words, ['Andre linje.', 'Tredje.', 'Gammel Mac\nlinje og tid.']);
+});

@@ -147,7 +147,7 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .field.inline,select.field.inline{min-height:36px;font-size:var(--t-sub)}
 .colNote{background:var(--panel);border-radius:var(--r);padding:8px 12px;margin:0 0 12px;max-width:80ch}
 .colsLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:20px;align-items:start}
-.colList{max-height:calc(100vh - 330px);min-height:320px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:var(--r);padding:0 12px 8px}
+.colList{border:1px solid var(--line);border-radius:var(--r);padding:0 12px 8px}
 .colTray h2{position:sticky;top:0;z-index:1;background:var(--paper);font-size:var(--t-title3);padding:10px 0 6px;margin:0;border-bottom:1px solid var(--line)}
 .colTray h2 .small{color:var(--soft);font-weight:600;margin-left:4px}
 .colTray + .colTray{margin-top:8px}
@@ -172,13 +172,17 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .colName select.kindPick{min-height:30px;border-color:var(--line);font-size:var(--t-foot);padding:0 28px 0 8px;background-position:right 8px center;background-size:12px;justify-self:start;margin:2px 0;color:var(--soft)}
 .colMoved{animation:colMoved 1.6s ease-out}@keyframes colMoved{from{background:color-mix(in srgb,var(--yellow) 45%,white)}to{background:transparent}}
 @media (prefers-reduced-motion:reduce){.colMoved{animation:none;outline:2px solid var(--yellow)}}
-.colSide{display:grid;gap:16px;max-height:calc(100vh - 330px);overflow:auto;overscroll-behavior:contain}
+/* Plan C1 (9 Dec): one scroll area on the column check. The page scrolls the
+   list; the student and the data's shape stay beside it (sticky), and the
+   bar with Read the answers stays at the bottom. Before, a short laptop
+   (1366 by 768) had three: the page, the list and the side. */
+.colSide{display:grid;gap:16px;position:sticky;top:12px}
 .colStudent h2{font-size:var(--t-title3);margin:0 0 4px}
 .colAnswers{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
 .colAnswers li{display:grid;border-left:3px solid var(--ink);padding-left:10px}
 .colAnswers .small{color:var(--soft)}
 .columns .colSide .dataShape{margin:0}.columns .colSide .shapeCols{grid-template-columns:minmax(0,1fr)}
-@media (max-width:860px){.colsLayout{grid-template-columns:minmax(0,1fr)}.colList{max-height:none}.colRow{grid-template-columns:minmax(0,1fr) auto}.colAt,.colVals{display:none}}
+@media (max-width:860px){.colsLayout{grid-template-columns:minmax(0,1fr)}.colRow{grid-template-columns:minmax(0,1fr) auto}.colAt,.colVals{display:none}}
 .shownColumns legend{display:grid;padding:0;margin-bottom:6px}
 .checks{display:flex;flex-wrap:wrap;gap:6px 16px}
 .kept{border:1px solid var(--ink);border-radius:var(--r);padding:14px 16px;margin:4px 0 20px;display:grid;gap:8px}
@@ -1626,6 +1630,7 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
   .work:not(.atHome) .railRing svg{width:24px;height:24px;overflow:visible}
   .work:not(.atHome) .routeStep[aria-current="step"] .ring:not(.full) .track{fill:#fff}
   .work:not(.atHome) .stepMeasure:not([hidden]){display:block;margin:-2px 0 4px 38px;color:var(--soft);font-size:var(--t-foot)}
+  .work:not(.atHome) .stepMeasure > span{display:block}
   .work:not(.atHome) .route .projectBox{display:block;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
   .work:not(.atHome) .route .projectButtons{display:grid;gap:2px}
   .work:not(.atHome) .route .projectButtons .btn{justify-content:flex-start;border-color:transparent;background:none;font-weight:600;width:100%}
@@ -1684,6 +1689,11 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .answer > .readBar{margin-bottom:0;padding-bottom:10px} /* a long pattern name must not push the moves onto a second line */
 .sideTabs{display:flex;flex-wrap:wrap;width:100%}
 .sideTabs button{flex:1 1 auto;min-height:36px;white-space:nowrap}
+/* Plan C1 (9 Dec): with four views (Machine-assisted coding in quantitative
+   content analysis) the row stays one row; the longest name breaks inside
+   its own segment instead of pushing a segment onto a second line. */
+.sideTabs:has(> :nth-child(4)){flex-wrap:nowrap}
+.sideTabs:has(> :nth-child(4)) button{white-space:normal;text-wrap:balance;line-height:1.2;padding-block:4px}
 .sideTabs .n,.codeRow .n,.mineGroup .n{font-variant-numeric:tabular-nums;color:var(--soft);font-weight:600}
 .sidePanel{display:grid;gap:12px;align-content:start}
 .sideHead.inPanel{justify-content:flex-end}
@@ -1921,7 +1931,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
    Reviewing themes lays its themes out as columns (Tufte: small multiples). */
 .railThings{display:none}
 @media (min-width:1024px){
-  .work:not(.atHome) .route .railThings{display:grid;gap:2px;list-style:none;margin:2px 0 6px 30px;padding:0;max-height:calc(100vh - 360px);overflow-y:auto}
+  .work:not(.atHome) .route .railThings{display:grid;gap:2px;list-style:none;margin:2px 0 6px 30px;padding:0;overflow-y:auto;overscroll-behavior:contain} /* height: fitRailThings (stepThings.js) */
   .railThing{display:grid;gap:3px;width:100%;text-align:left;padding:5px 8px;border:1px solid transparent;border-radius:8px;background:none;font:600 var(--t-foot)/1.25 "Figtree",system-ui,sans-serif;color:var(--ink);cursor:pointer}
   .railThing:hover{background:var(--panel);border-color:var(--line)}
   .railThing .railThingCount{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;color:var(--soft);font-weight:400}
@@ -2097,6 +2107,27 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 /* Compare groups: how much of each group is read, on a ruler (guidelines round, 8 Dec). */
 th small.readOf{display:grid;gap:3px;justify-items:start}
 th small.readOf .ruler{width:100%;max-width:90px}
+/* Journey walk (8 Dec, cause 2): the side list fits a 768 px window. Each
+   listed thing is one line, its count at the right and its ruler as a thin
+   line under it; the project's buttons are the height of a step row. */
+@media (min-width:1024px){
+  .work:not(.atHome) .railThing{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:6px;row-gap:2px;padding:4px 8px}
+  .work:not(.atHome) .railThing .railThingCount{display:contents}
+  .work:not(.atHome) .railThing .railThingCount > span{grid-column:2;grid-row:1;color:var(--soft);font-weight:400}
+  .work:not(.atHome) .railThing.main .railThingCount > span{color:inherit}
+  .work:not(.atHome) .railThing .railThingCount .ruler{grid-column:1 / -1;grid-row:2}
+  .work:not(.atHome) .route .projectButtons .btn,
+  .work:not(.atHome) .route .bracketFoot .btn{min-height:30px}
+  /* the steps: one line where the column allows, rows as tall as the text */
+  .work:not(.atHome){grid-template-columns:224px minmax(0,1fr)}
+  .work:not(.atHome) .routeStep{min-height:30px;padding-block:4px}
+  .work:not(.atHome) .route .railMethod{margin-bottom:8px}
+  .work:not(.atHome) .route .projectBox{margin-top:6px;padding-top:4px}
+  /* the project's buttons two to a row; an odd last one takes the row */
+  .work:not(.atHome) .route .projectButtons{grid-template-columns:1fr 1fr}
+  .work:not(.atHome) .route .projectButtons .btn{padding-inline:8px}
+  .work:not(.atHome) .route .projectButtons > :last-child:nth-child(odd){grid-column:1 / -1}
+}
 /* Design round 62: a method's rules as choices between small pictures, the
    method's own choice tagged (container schema; rule 0). */
 .ruleRow{margin:10px 0 4px}.ruleRow>p{margin:0 0 4px}
@@ -2136,8 +2167,7 @@ th small.readOf .ruler{width:100%;max-width:90px}
 /* Saturation: the why or sampling form opens under its own row. */
 .satFormRow td{background:var(--paper);padding:8px 12px 14px}
 .satFormRow textarea{width:100%;max-width:560px}
-/* Laptop look and feel review after round 16: views of the coding step in quantitative content analysis, on the right like the grouping step's views; a menu for a choice among many data-made options */
-.codeViews{display:flex;justify-content:flex-end;margin:0 0 10px}
+/* Laptop look and feel review after round 16: a menu for a choice among many options that come from the data */
 .choicePick{display:inline-flex;align-items:center;gap:8px}
 .choicePick select{max-width:100%}
 /* Laptop review after round 16: a summary drawn as a button centres its label like every other button (a summary is a block, so the label sat at the top edge) */

@@ -8,10 +8,9 @@
 // the overview's own picture of the steps is the large version of it.
 import { $, $$, esc } from './dom.js';
 import { methodById, kindOf } from '../core/methods.js';
-import { rulesFor } from '../core/kindRules.js';
 import { stepStatus } from './stepStatus.js';
 import { stepProgress, ringSvg, progressWords, isFull, isView } from './stepProgress.js';
-import { markThings } from './stepThings.js';
+import { markThings, fitRailThings } from './stepThings.js';
 
 export const WIDE = '(min-width: 1024px)';
 
@@ -48,12 +47,16 @@ export function markRail(container, ws) {
     const things = i === current && matchMedia(WIDE).matches && markThings(container, ws, button.parentElement);
     if (!things) button.parentElement.querySelector('.railThings')?.remove();
     const text = i === current && !things ? measureOf(ws, step) : '';
-    measure.textContent = text;
+    // Each fact on a line of its own ("12 of 200 answers coded" / "5 codes"),
+    // so the line count never changes as a number grows or shrinks and the
+    // steps under it stay still (CI, 8 Dec: "0 codes" to "1 code" unwrapped).
+    measure.innerHTML = text.split(', ').map((part) => `<span>${esc(part)}</span>`).join('');
     measure.hidden = !text;
   }
   markNext(container, ws);
   markBracket(container, ws);
   placeProjectButtons(container);
+  fitRailThings(container);
 }
 
 // Design round 49 (8 Dec 2026, round 15 cause 1): whatever the method
@@ -63,21 +66,10 @@ export function markRail(container, ws) {
 // first sample but no defined loop (Elo and Kyngäs, Graneheim and Lundman:
 // free loops) gets the bracket over the sample's steps up to the codebook.
 // The bracket's foot holds the one move on to the remaining answers, unless
-// the method has its own step for it (grounded theory: Focused coding).
-const SAMPLE_TOOLS = ['familiarisation', 'readCode', 'codeCards', 'preliminaryCoding'];
+// the method has its own step for it (core/firstSample.js bracketOf).
+import { bracketOf } from '../core/firstSample.js';
 
-export function bracketOf(steps, sample) {
-  let from = steps.findIndex((step) => step.inLoop);
-  let to = steps.findLastIndex((step) => step.inLoop);
-  if (from < 0 && sample) {
-    from = steps.findIndex((step) => SAMPLE_TOOLS.includes(step.tool));
-    to = from;
-    while (from >= 0 && to + 1 < steps.length && SAMPLE_TOOLS.includes(steps[to + 1].tool)) to += 1;
-  }
-  if (from < 0) return null;
-  const foot = Boolean(sample) && !steps.some((step) => step.tool === 'focusedCoding');
-  return { from, to, loop: Boolean(steps[from].inLoop), foot };
-}
+export { bracketOf };
 
 export function bracketLabel(bracket, project) {
   const sample = project.activeSample;
@@ -95,7 +87,6 @@ function markBracket(container, ws) {
   const sample = ws.project.activeSample;
   const bracket = bracketOf(ws.routeNav.steps, sample);
   if (!bracket) return;
-  if (rulesFor(ws.project).allFrom) bracket.foot = false; // F15: the step itself goes on with the rest
   const rows = $$('.routeStep', container)
     .filter((button) => Number(button.dataset.step) >= bracket.from && Number(button.dataset.step) <= bracket.to)
     .map((button) => button.parentElement);

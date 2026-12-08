@@ -12,7 +12,7 @@ import { choicePickHtml, bindChoicePick } from '../choicePick.js';
 import { plural } from '../plural.js';
 import { lookedAt, bookChangesSinceTest, variableAgreementOf } from '../../core/coders.js';
 import { NO_VALUE } from '../../core/agreement.js';
-import { groupStudents } from '../../core/groups.js';
+import { groupStudents, groupsByStudent } from '../../core/groups.js';
 import { misleadLine } from '../../core/computerHelp.js';
 import { machineCheck, pointAt, weakGroups, unjudged, codingPace, duration, conditionsOf, spotSample, GOOD, MIN_EXAMPLES, WORTH_MINUTES } from '../../core/machineCoding.js';
 import { readyLineHtml } from './readyLine.js';
@@ -52,8 +52,7 @@ export function machineInputs(ws, variable) {
   const values = variable.codes;
   const classes = [...values, NO_VALUE];
   const groups = groupStudents(ws.students(), ws.compareBy ?? []);
-  const groupOf = new Map();
-  groups.forEach((g, k) => { for (const id of g.students) groupOf.set(id, `Group ${k + 1}`); });
+  const groupsOf = groupsByStudent(groups, (g, k) => `Group ${k + 1}`);
   const questions = machineQuestions(ws, variable);
   const names = { ...Object.fromEntries(groups.map((g, k) => [`Group ${k + 1}`, g.label])), ...questions.names };
   const valueOf = (id) => {
@@ -65,7 +64,7 @@ export function machineInputs(ws, variable) {
     const a = ws.answers[i];
     const x = ws.vectors?.[i];
     if (!x || machine.has(a.id) || !appliesTo(variable, a.question)) continue;
-    if (seen.has(a.id)) labelled.push({ x, label: valueOf(a.id), strata: [groupOf.get(a.personId) ?? null, questions.labelOf(a.question)], id: a.id });
+    if (seen.has(a.id)) labelled.push({ x, label: valueOf(a.id), strata: [...(groupsOf.get(a.personId) ?? []), questions.labelOf(a.question)], id: a.id });
     else { left.push(x); leftIds.push(a.id); }
   }
   const counts = values.map((value, k) => ({ value, n: labelled.filter((r) => r.label === k).length }));

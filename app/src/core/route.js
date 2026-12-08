@@ -6,7 +6,7 @@
 // moves between them, so the person sees one row of steps.
 import { presetFor, TOOLS, TOOL_STATE, LOOP, METHODS, startsFromCodebook } from './methods.js';
 import { HELP } from './project.js';
-import { rulesOf } from './kindRules.js';
+import { sampleEndOf } from './firstSample.js';
 
 export const SCREENS = Object.freeze({ CODING: 'coding', READING: 'reading' });
 
@@ -228,13 +228,17 @@ export function routeOf(project, options = {}) {
   const steps = project.method ? methodSteps(project, options) : LEGACY[project.help];
   let shown = 0;
   const seen = new Map();
-  return steps.map(([label, tool, inLoop = false]) => {
+  // Journey walk (8 Dec, cause 1): where the method has its own step for
+  // the remaining answers (framework Indexing, "Code all answers"),
+  // opening it ends the first sample; there is no second door to it.
+  const sampleEnd = sampleEndOf(steps.map(([, tool, inLoop = false]) => ({ tool, inLoop })));
+  return steps.map(([label, tool, inLoop = false], i) => {
     const home = homeOf(tool);
     const number = home ? ++shown : null;
     const where = home && JSON.stringify([home.screen, home.tab, home.view, home.page]);
     const sameAs = where ? seen.get(where) ?? null : null;
     if (where && !sameAs) seen.set(where, { number, label });
-    return { label, tool, home, inLoop, number, sameAs, allAnswers: rulesOf(project.method).allFrom === label, purpose: variantPurpose(project.method, label) ?? STEP_PURPOSES[label] ?? purposeOf(tool, project.method) };
+    return { label, tool, home, inLoop, number, sameAs, allAnswers: i === sampleEnd, purpose: variantPurpose(project.method, label) ?? STEP_PURPOSES[label] ?? purposeOf(tool, project.method) };
   });
 }
 
