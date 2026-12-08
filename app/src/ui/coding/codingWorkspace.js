@@ -1584,8 +1584,9 @@ export class CodingWorkspace {
     return `students ${numbers.slice(0, -1).join(', ')} and ${numbers.at(-1)}`;
   }
 
-  // keep: "Keep the code" (true) or "Remove the code" (false), for the
-  // first answer in "Coded, but unlike the others".
+  // keep: "Fits the code" (true), "Negative case" ('negative': it keeps the
+  // code but contradicts it, judged by the researcher; Lincoln and Guba
+  // 1985) or "Remove the code" (false), for the first least typical answer.
   decideUnlike(keep, why, shown = null) {
     const code = this.challengeCode;
     const { unlike, together } = this.challenge(code);
@@ -1594,16 +1595,16 @@ export class CodingWorkspace {
     const who = this.studentName(first.index).toLowerCase();
     if (keep) {
       this.project.challengeOf(code).kept.push(answer.id);
-      this.project.history.add(`Negative cases, “${code}”: kept the code for ${who}`, { note: why });
+      this.project.history.add(keep === 'negative' ? `Negative case for “${code}”: ${who}, judged to contradict the code` : `Least typical for “${code}”: kept the code for ${who}`, { note: why });
     } else {
       // A code brought in for a whole student leaves the whole student.
       const student = together.find((g) => g.includes(first.index)) ?? [first.index];
       for (const i of student) this.project.uncodeAnswer(this.answers[i].id, code);
-      this.project.history.add(`Negative cases, “${code}”: removed the code from ${who}`, { note: why });
+      this.project.history.add(`Least typical for “${code}”: removed the code from ${who}`, { note: why });
     }
     this.focusNext(keep ? 'keepCode' : 'removeCode');
     this.changed();
-    this.say(keep ? 'Code kept.' : `Code “${code}” removed from this answer.`);
+    this.say(keep === 'negative' ? 'Kept as a negative case.' : keep ? 'Code kept.' : `Code “${code}” removed from this answer.`);
   }
 
   // ---- compare groups ----

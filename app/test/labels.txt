@@ -415,7 +415,6 @@ Judged the category “…” saturated: “…”	baseline 2026-12-06
 Keep here	baseline 2026-12-06
 Keep it	baseline 2026-12-06
 Keep my method	baseline 2026-12-06
-Keep the code	baseline 2026-12-06
 Kept as a quote	baseline 2026-12-06
 Kept as written	baseline 2026-12-06
 Keywords (keyness)	baseline 2026-12-06
@@ -515,8 +514,6 @@ NMF (non-negative matrix factorisation of TF-IDF)	baseline 2026-12-06
 Name	baseline 2026-12-06
 Names and definitions	baseline 2026-12-06
 Negative cases	baseline 2026-12-06
-Negative cases, “…”: kept the code for …	baseline 2026-12-06
-Negative cases, “…”: removed the code from …	baseline 2026-12-06
 New code	baseline 2026-12-06
 New code for the codebook	baseline 2026-12-06
 New codes	baseline 2026-12-06
@@ -1266,3 +1263,6 @@ Numbers count students, not answers.	plain: same sentence as before design round
 A to Z	plain: list order (design round 55; frequency must not choose focused codes, method review GT15)
 Student counts	plain: switch for student counts on the board and report (design round 55)
 … with quotes	plain: report part heading, the kind's word for its groups with quotes (design round 55)
+Least typical	plain: what the computer measures (least like the rest of the code by embeddings); coordinator 8 Dec, not "negative cases", which the researcher judges
+Fits the code	plain: the decision that the least typical answer still fits its code (design round 51 follow-up)
+Negative case	field: negative case analysis, Lincoln and Guba 1985; the researcher judges the answer contradicts the code
