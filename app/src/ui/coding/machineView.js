@@ -8,6 +8,7 @@
 // Groups show as Group 1, 2 … here, since group names stay hidden while
 // you code; the audit trail and Counts per code per group name them.
 import { $, $$, esc } from '../dom.js';
+import { choicePickHtml, bindChoicePick } from '../choicePick.js';
 import { plural } from '../plural.js';
 import { lookedAt, bookChangesSinceTest, variableAgreementOf } from '../../core/coders.js';
 import { NO_VALUE } from '../../core/agreement.js';
@@ -193,7 +194,7 @@ export function machineViewHtml(ws) {
   if (!variable) return '<p class="small">Machine-assisted coding works per variable. Put values in a variable in the codebook first.</p>';
   if (!ws.hasMeaning) return readyLineHtml(ws, '', { waiting: true });
   const list = variablesOf(ws);
-  const pick = list.length > 1 ? `<div class="seg" role="group" data-arrows aria-label="Variable">${list.map((v) => `<button class="${v === variable ? 'on' : ''}" aria-pressed="${v === variable}" data-machine-variable="${esc(v.id)}" data-focus="mv-${esc(v.id)}">${esc(v.name)}</button>`).join('')}</div>` : `<p class="small"><b>${esc(variable.name)}</b></p>`;
+  const pick = list.length > 1 ? choicePickHtml({ label: 'Variable', attr: 'machine-variable', focusPrefix: 'mv', items: list.map((v) => ({ value: v.id, text: v.name, on: v === variable })) }) : `<p class="small"><b>${esc(variable.name)}</b></p>`;
   const inputs = machineInputs(ws, variable);
   const c = conditionsFor(ws, variable, inputs);
   if (!toolOn(ws.project, 'machineCoding')) {
@@ -223,7 +224,7 @@ export function wireMachineView(body, ws) {
       ws.changed();
     };
   }
-  for (const b of $$('[data-machine-variable]', body)) b.onclick = () => { ws.machineVariable = b.dataset.machineVariable; ws.focusNext(b.dataset.focus); ws.render(); };
+  bindChoicePick(body, 'machine-variable', (value, focus) => { ws.machineVariable = value; ws.focusNext(focus); ws.render(); });
   const run = $('#machineRun', body);
   if (run) {
     run.onclick = () => {

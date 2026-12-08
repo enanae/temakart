@@ -318,7 +318,7 @@ function yourCodes(ws) {
   const group = ({ category, items }) => !items.length ? '' : !book.categories.length ? items.map(row).join('') : `<li class="codeGroup"><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? esc(category.name) : `In no ${g.one} yet`} <span class="n">${plural(items.length, 'code')}</span></span><ul>${items.map(row).join('')}</ul></li>`;
   const head = `${plural(counts.length, 'code')}${book.categories.length ? ` in ${plural(book.categories.length, g.one, g.many)}` : ''} · students who have each`;
   return `<p class="small codesHead">${esc(head)}</p>${undefinedLine(ws, counts.map((c) => c.code))}
-    <ul class="codeRows" data-arrows role="group" aria-label="Your codes">${[...groups.values(), loose].map(group).join('')}</ul>
+    <ul class="codeRows" data-arrows aria-label="Your codes">${[...groups.values(), loose].map(group).join('')}</ul>
     <button class="btn small" id="toBook" data-focus="toBook">${toolOn(ws.project, 'codeCards') ? 'Open the codebook' : 'Your codes and notes'}</button>`;
 }
 
@@ -343,13 +343,34 @@ function undefinedLine(ws, codes) {
 // view is always beside the answers in "Code all answers", where it saves
 // work; while the tool is off it shows what it needs and one button to turn
 // it on (a setting lives where its effect shows, design round 23).
+// Laptop look and feel review after round 16: as a fourth tab beside the
+// answer it wrapped the tab bar onto two lines (four labels need about
+// 440 px of text in a 450 px panel). It is a board for a whole variable,
+// not help with the answer in view, so it is a view of the step, switched
+// like the views of the grouping step (Human coding | Machine-assisted
+// coding), and the panel beside the answer keeps its tabs on one line.
 const machineOn = (ws) => usesVariables(ws.project.method) && ws.routeNav?.step?.tool === 'readCode'
   && (toolOn(ws.project, 'machineCoding') || ws.routeNav.step.label === 'Code all answers');
+
+function codeViewSwitch(ws) {
+  const on = ws.codeView === 'machine' ? 'machine' : 'human';
+  const views = [['human', 'Human coding'], ['machine', 'Machine-assisted coding']];
+  return `<div class="seg" role="group" data-arrows aria-label="View">${views.map(([id, label]) => `<button class="${on === id ? 'on' : ''}" aria-pressed="${on === id}" data-code-view="${id}" data-focus="codeView-${id}">${label}</button>`).join('')}</div>`;
+}
+
+function wireCodeViews(body, ws) {
+  for (const b of body.querySelectorAll('[data-code-view]')) b.onclick = () => {
+    if ((ws.codeView === 'machine' ? 'machine' : 'human') === b.dataset.codeView) return;
+    ws.codeView = b.dataset.codeView;
+    ws.focusNext(b.dataset.focus);
+    ws.render();
+  };
+}
 
 function sideView(ws) {
   const fallback = ws.project.help === HELP.WHILE ? 'similar' : 'codes';
   if (ws.sideView === 'student' && studentPages(ws).length < 2) return fallback;
-  if (ws.sideView === 'machine' && !machineOn(ws)) return fallback;
+  if (ws.sideView === 'machine') return fallback; // kept in saved sessions from before the step view
   return ws.sideView ?? fallback;
 }
 
@@ -359,9 +380,8 @@ function sidePanel(ws) {
   const tab = (id, label) => `<button role="tab" id="side-${id}" class="${view === id ? 'on' : ''}" aria-selected="${view === id}" aria-controls="sidePanel" data-side="${id}" data-focus="side-${id}">${label}</button>`;
   const pages = studentPages(ws).length;
   const student = pages > 1 ? tab('student', `This student <span class="n">${pages}</span>`) : '';
-  const machine = machineOn(ws) ? tab('machine', 'Machine-assisted coding') : '';
-  const shown = view === 'machine' ? machineViewHtml(ws) : view === 'student' ? thisStudent(ws) : view === 'similar' ? similarBox(ws, true) : yourCodes(ws);
-  return `<div class="seg sideTabs" role="tablist" aria-label="Beside the answer" data-arrows>${tab('similar', 'Similar answers')}${tab('codes', `Your codes <span class="n">${codes}</span>`)}${student}${machine}</div>
+  const shown = view === 'student' ? thisStudent(ws) : view === 'similar' ? similarBox(ws, true) : yourCodes(ws);
+  return `<div class="seg sideTabs" role="tablist" aria-label="Beside the answer" data-arrows>${tab('similar', 'Similar answers')}${tab('codes', `Your codes <span class="n">${codes}</span>`)}${student}</div>
     <div class="sidePanel" id="sidePanel" role="tabpanel" aria-labelledby="side-${view}">${shown}</div>`;
 }
 
@@ -496,6 +516,12 @@ function changedBookLine(ws) {
 export function renderReadCodeTab(body, ws) {
   const withMap = mapOn(ws);
   if (withMap && ws.mapView) { renderReadingMap(body, ws, answerSource(ws)); return; }
+  if (machineOn(ws) && ws.codeView === 'machine') {
+    body.innerHTML = `<div class="codeViews">${codeViewSwitch(ws)}</div>${machineViewHtml(ws)}`;
+    wireCodeViews(body, ws);
+    wireMachineView(body, ws);
+    return;
+  }
   const answer = ws.answer(ws.current);
   const prompt = promptName(ws, answer.question);
   const parts = !codesWholeAnswers(ws.project.method);
@@ -557,7 +583,8 @@ export function renderReadCodeTab(body, ws) {
         <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${mostDifferentState(ws)}>Most different ${key('D')}</button>
       </div>
     </div>`;
-  const html = `<div class="read2 bench${inList ? ' listMode' : ''}">
+  const views = machineOn(ws) ? `<div class="codeViews">${codeViewSwitch(ws)}</div>` : '';
+  const html = `${views}<div class="read2 bench${inList ? ' listMode' : ''}">
     <div class="answer pane">
       ${moves}
       ${work}
@@ -570,6 +597,7 @@ export function renderReadCodeTab(body, ws) {
     </div>
   </div>`;
   body.innerHTML = html;
+  wireCodeViews(body, ws);
   wire(body, ws);
   if (inList) wireList(body, ws, rows);
   if (withMap) wireViewSwitch(ws);

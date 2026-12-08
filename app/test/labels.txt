@@ -1477,3 +1477,5 @@ The theme “…” runs through “…”	field: audit trail, Graneheim and Lun
 The theme “…” no longer runs through “…”	field: audit trail, Graneheim and Lundman 2004
 Removed the theme “…”	plain: audit trail
 Themes and categories with quotes	field: Graneheim and Lundman 2004 (themes lead, then categories), round 16 check walk
+Human coding	field: Krippendorff 2019, Neuendorf 2017 (human coding, beside computer or machine coding)
+Students per …, by group	plain: name of the scrollable clusters-by-group table for screen readers (WCAG 2.1.1)
