@@ -1,8 +1,8 @@
 // Codes to categories: loose codes on the left (above, on a phone),
 // categories in highlighter colours on the right. Codes move by dragging or with the "Move to" list
 // on each code. Each category says what makes it different. A second view,
-// the map, draws a line between two categories only where the person has
-// written what separates them; the same pairs are listed under it.
+// the map (themeMap.js), draws the categories over their answers; press
+// two to write what separates them.
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { MAX_LEVELS } from '../../core/categories.js';
@@ -10,6 +10,7 @@ import { groupWords, levelName, propertiesLabel } from '../../core/methods.js';
 import { toolOn } from '../../core/route.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
+import { themeMapHtml, wireThemeMap } from './themeMap.js';
 import { hlName, hlStyle } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 
@@ -184,53 +185,6 @@ function board(ws) {
   </div>`;
 }
 
-// ---- the map ----
-const WIDTH = 900;
-const HEIGHT = 380;
-const BOX_HEIGHT = 56;
-const boxWidth = (name) => Math.min(260, 40 + name.length * 9);
-
-function positions(categories) {
-  const n = categories.length;
-  return categories.map((c, i) => {
-    const angle = -Math.PI / 2 + (2 * Math.PI * i) / n;
-    const rx = n === 1 ? 0 : WIDTH / 2 - 150;
-    const ry = n === 1 ? 0 : HEIGHT / 2 - 50;
-    return { c, x: WIDTH / 2 + rx * Math.cos(angle), y: HEIGHT / 2 + ry * Math.sin(angle) };
-  });
-}
-
-function mapSvg(ws) {
-  const { categories } = ws.project.categories;
-  const at = positions(categories);
-  const place = new Map(at.map((p) => [p.c.id, p]));
-  const written = ws.project.categories.allPairs().filter((p) => p.text);
-  const lines = written.map(({ a, b }) => {
-    const [p, q] = [place.get(a.id), place.get(b.id)];
-    return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`;
-  }).join('');
-  const labels = written.map(({ a, b, text }) => {
-    const [p, q] = [place.get(a.id), place.get(b.id)];
-    return `<text x="${(p.x + q.x) / 2}" y="${(p.y + q.y) / 2 - 6}">${esc(text.length > 48 ? `${text.slice(0, 48)}…` : text)}</text>`;
-  }).join('');
-  const boxes = at.map(({ c, x, y }) => {
-    const w = boxWidth(c.name);
-    return `<rect x="${x - w / 2}" y="${y - BOX_HEIGHT / 2}" width="${w}" height="${BOX_HEIGHT}" rx="10" fill="var(${c.colour})" stroke="var(--ink)"/>
-      <text x="${x}" y="${y + 5}" text-anchor="middle" fill="var(${c.colour}-ink)">${esc(c.name)}</text>`;
-  }).join('');
-  return `<div class="space"><svg viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Your ${groupWords(ws.project.method).many}, with a line between two where you wrote what separates them. The same pairs are listed below.">
-    <g class="mapLines">${lines}</g><g class="mapLabels">${labels}</g><g class="mapBoxes">${boxes}</g></svg></div>`;
-}
-
-function pairList(ws) {
-  const pairs = ws.project.categories.allPairs();
-  if (!pairs.length) return `<p class="small">Make at least two ${groupWords(ws.project.method).many} to write what separates them.</p>`;
-  return `<div class="pairs">${pairs.map(({ a, b, text }) => `<label class="pair">
-      <span>${hlName(a)} <span class="small">and</span> ${hlName(b)}</span>
-      <input class="field" data-pair="${a.id}|${b.id}" data-focus="pair-${a.id}-${b.id}" value="${esc(text)}" placeholder="What separates them?" autocomplete="off">
-    </label>`).join('')}</div>`;
-}
-
 // Round 5, S2: naming and defining, one category under the other, with the
 // codes it holds (Braun and Clarke's phase "Defining and naming themes").
 // Same name field and the same "What makes it different" text as the board.
@@ -319,10 +273,10 @@ const viewsOf = (ws) => (ws.project.method && toolOn(ws.project, 'defineCategori
 
 function map(ws) {
   if (isPhen(ws)) return outcomeSpace(ws);
-  return `${ws.project.categories.categories.length ? mapSvg(ws) : ''}
-    <h2 class="pairsHead">What separates two ${groupWords(ws.project.method).many} (critical aspects)</h2>
-    <p data-help="">A line joins two ${groupWords(ws.project.method).many} on the map once you write what separates them.</p>
-    ${pairList(ws)}`;
+  const g = groupWords(ws.project.method);
+  return `<h2 class="pairsHead">What separates two ${g.many} (critical aspects)</h2>
+    ${themeMapHtml(ws)}
+    <p data-help="Map">Every dot is an answer, placed by the embedding model so that similar answers lie near each other; each ${g.one} is drawn round the inner part of its answers. Press two to write what separates them; a line joins two once you have. Placement can mislead: two ${g.many} far apart may still need telling apart.</p>`;
 }
 
 // Each view says what it is for; the board groups, the names view defines
@@ -417,14 +371,7 @@ function wire(body, ws) {
     };
   }
   for (const button of $$('[data-remove-cat]', body)) button.onclick = () => ws.removeCategory(book.byId(button.dataset.removeCat));
-  for (const input of $$('[data-pair]', body)) {
-    input.onchange = () => {
-      const [a, b] = input.dataset.pair.split('|').map((id) => book.byId(id));
-      ws.writePair(a, b, input.value);
-      const space = $('.space', body);
-      if (space) space.outerHTML = mapSvg(ws);
-    };
-  }
+  wireThemeMap(body, ws, (a, b, text) => ws.writePair(a, b, text));
 
   // Dragging a code onto the loose box or a category moves it there.
   for (const chip of $$('[data-drag]', body)) {
