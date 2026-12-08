@@ -23,7 +23,7 @@ export const MAIN_MOVES = [
   // Coming back: continue where you stopped.
   '#homeCarryOn', '[data-carry]',
   // Working through the data, in the way you last moved.
-  '#nextInOrder.go, #mostDifferent.go', '#famNext', '#famGroupDone', '#nextUnread', '#ctNextGroup',
+  '#nextInOrder.go, #mostDifferent.go', '#flagNext', '#famNext', '#famGroupDone', '#nextUnread', '#ctNextGroup',
   '#areaRead', '#mapOpen', '#toIndexing', '#toRead', '#ctModelRun',
   // Two coders (design round 43): code the sample, then compare.
   '#codeSample', '#compareFirst',
