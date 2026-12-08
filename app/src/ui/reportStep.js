@@ -21,7 +21,7 @@ import { exportsHtml, wireExports } from './reportExports.js';
 
 // The answers and blind student numbers, worked out once per file.
 const known = new WeakMap();
-function answersOf(ws) {
+export function answersOf(ws) {
   let kept = known.get(ws.corpus);
   if (!kept) {
     const answers = answersFromUnits(ws.corpus.units);

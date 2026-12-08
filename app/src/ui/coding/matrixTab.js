@@ -9,6 +9,8 @@
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
+import { matrixHtml } from '../reportMain.js';
+import { answersOf, groupNamesOf } from '../reportStep.js';
 import { matrixSheetsOf, studentsWithCode, chartedOf, isCharted, ownWordsOf } from '../../core/frameworkMatrix.js';
 
 const HELP = 'Summarise in your own words, keeping the student’s words where you can (Gale et al. 2013).';
@@ -86,6 +88,18 @@ function emptyHtml(ws) {
     ${index >= 0 ? `<button class="btn go" id="toIndexing" data-focus="toIndexing" data-step="${index}">Go to ${esc(ws.routeNav.steps[index].label)}</button>` : ''}</div>`;
 }
 
+// Method review, design round 54 (cause 2): Gale's stage 7, Interpreting,
+// reads the whole matrix, across rows (one student) and down columns (one
+// code), with the students' groups beside them. Charting is done by then,
+// so the groups show here, as in the report.
+function renderWhole(body, ws) {
+  const { answers, numbers } = answersOf(ws);
+  body.innerHTML = `<div class="matrixStep matrixWhole">${matrixHtml(ws, { answers, numbers, groupNames: groupNamesOf(ws) })}</div>`;
+  for (const button of $$('[data-sheet]', body)) {
+    button.onclick = () => { ws.reportSheet = Number(button.dataset.sheet); ws.focusNext(button.dataset.focus); ws.render(); };
+  }
+}
+
 export function renderMatrixTab(body, ws) {
   const sheets = matrixSheetsOf(ws.project);
   if (!sheets.length) {
@@ -93,6 +107,7 @@ export function renderMatrixTab(body, ws) {
     $('#toIndexing', body)?.addEventListener('click', (event) => ws.routeNav.open(Number(event.currentTarget.dataset.step), ws));
     return;
   }
+  if (ws.matrixView === 'whole') { renderWhole(body, ws); return; }
   const code = codeOf(ws, sheets);
   ws.matrixCode = code;
   const students = studentsWithCode(ws.project, ws.answers, code);
