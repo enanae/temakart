@@ -524,7 +524,6 @@ New …, in your own words	baseline 2026-12-06
 Next J	baseline 2026-12-06
 Next answer …	plain: names the move, as "Next interview" on Familiarisation (design round 24)
 Next code	baseline 2026-12-06
-Next interview …	baseline 2026-12-06
 Next question …	baseline 2026-12-06
 Next similar …	baseline 2026-12-06
 Next unread …	baseline 2026-12-06

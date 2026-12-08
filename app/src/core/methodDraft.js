@@ -4,6 +4,7 @@
 // (Tong, Sainsbury and Craig 2007, the consolidated criteria for reporting
 // qualitative research). It holds counts and settings, never interview
 // text, code names or memos.
+import { isShortSurvey, surveyClaim } from './surveyFit.js';
 import { termCheckOf, termCheckSentence } from './termCheck.js';
 import { methodById, kindOf, GROUPS, approachOf, groupWords } from './methods.js';
 import { HELP } from './project.js';
@@ -100,6 +101,9 @@ export function methodDraft(project, facts) {
     const variant = DRAFT_KIND[kind.id];
     const how = variant ? `, ${variant}${source ? ` (${source})` : ''}` : source ? ` as described by ${authorYear(source)}` : '';
     say(`The analysis follows ${method.name.toLowerCase()}${how}${term ? `, ${/^[aeiou]/.test(term) ? 'an' : 'a'} ${term} approach` : ''}.`, [10]);
+    // Design round 59: what the kind can claim on these data, said once.
+    const claim = isShortSurvey(facts.shape) ? surveyClaim(project.method) : null;
+    if (claim) say(`The data were short written answers (median ${facts.shape.medianWords} words) to ${count(facts.shape.questions.length, 'fixed question')}, so ${claim}.`, [10]);
     // Method review (grounded theory, GT2): with a fixed file, theoretical
     // sampling can only choose what to read next.
     if (method.id === 'gt' && kind.id !== 'computational') say('The material was a fixed set of answers, so theoretical sampling meant choosing which answers to read next, not collecting new data; the theory is grounded in this material only.', [10], ['newCodesCurve']);

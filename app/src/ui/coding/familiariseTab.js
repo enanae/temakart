@@ -14,6 +14,8 @@
 // never a name) and its two most typical answers, so a question of 117
 // answers fits about two screens. It is the default order where the
 // method's computer help is "while reading".
+import { isShortSurvey } from '../../core/surveyFit.js';
+import { dataShape } from '../../core/dataShape.js';
 import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
@@ -56,16 +58,18 @@ export function renderFamiliariseTab(body, ws) {
   let at = list.findIndex((iv) => iv.personId === fam.current);
   if (at < 0) { at = 0; fam.open(list[0].personId); ws.save(); }
   const interview = list[at];
+  // Design round 59: survey answers are a student's answers, not an interview.
+  const who = isShortSurvey(ws.fileShape ??= dataShape(ws.answers)) ? 'student' : 'interview';
   const memos = ws.project.memos.about('interview', interview.personId);
   const draft = ws.interviewDraft?.personId === interview.personId ? ws.interviewDraft.text : '';
   body.innerHTML = `<div class="famStep">
     <div class="famBar">
       <div class="nav moveBar">
         <button class="btn back" id="famBack" data-focus="famBack" aria-keyshortcuts="K"${at ? '' : ' disabled'}><span aria-hidden="true">←</span> Back ${key('K')}</button>
-        <button class="btn go" id="famNext" data-focus="famNext" aria-keyshortcuts="J"${at < list.length - 1 ? '' : ' disabled'}>Next interview ${key('J')}</button>
+        <button class="btn go" id="famNext" data-focus="famNext" aria-keyshortcuts="J"${at < list.length - 1 ? '' : ' disabled'}>Next ${who} ${key('J')}</button>
       </div>
       ${modeChoice(MODES.INTERVIEW)}
-      <p class="famCount" role="status"><b>Interview ${at + 1} of ${list.length}</b> · ${fam.read.size} read${fam.order === ORDERS.SPREAD ? ' · taking turns between groups; group names stay hidden' : ''}</p>
+      <p class="famCount" role="status"><b>${who === 'student' ? 'Student' : 'Interview'} ${at + 1} of ${list.length}</b> · ${fam.read.size} read${fam.order === ORDERS.SPREAD ? ' · taking turns between groups; group names stay hidden' : ''}</p>
       <label class="famOrder"><span class="small">Order</span>
         <select class="field small" id="famOrder" data-focus="famOrder">
           <option value="${ORDERS.FILE}"${fam.order !== ORDERS.SPREAD ? ' selected' : ''}>File order</option>

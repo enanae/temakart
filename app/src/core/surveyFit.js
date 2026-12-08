@@ -1,0 +1,43 @@
+// Design round 59 (8 Dec 2026, short Norwegian survey answers). Twelve
+// method experts agreed that each kind should say once what it can claim
+// on short answers to fixed questions, at method choice and in the methods
+// draft, instead of a warning on every screen. The data shape is measured
+// when the file is checked (dataShape.js). Expert reports:
+// design-sketches/short-survey-answers/experts/.
+
+// Short answers to two or more fixed questions: an open-ended survey.
+export const SURVEY_MEDIAN_WORDS = 60;
+export const isShortSurvey = (shape) => Boolean(shape && shape.questions?.length >= 2 && shape.medianWords > 0 && shape.medianWords <= SURVEY_MEDIAN_WORDS);
+
+// What each kind can claim on such data, completing "On short answers to
+// fixed questions, …".
+const CLAIMS = {
+  'ta/reflexive': 'themes are developed across all the questions, and offer breadth of shared meaning rather than depth from single answers (Braun and colleagues 2021)',
+  'ta/codebook': 'the template describes the range of views across the questions rather than depth in any one account',
+  'ta/reliability': 'each theme is coded present or absent in each answer, and agreement is checked on a sample spread over the questions',
+  'gt/constructivist': 'the result is categories built with grounded theory procedures, not a full grounded theory, since fixed questions allow no theoretical sampling of new data',
+  'gt/straussian': 'the result is categories built with grounded theory procedures, not a full grounded theory; relations are drawn across each student’s answers',
+  'gt/classic': 'the result is a core category with the categories related to it, not a full grounded theory, since the fixed questions frame the data in advance',
+  'gt/tjora': 'code groups and concepts are built across the questions, and the concepts stay close to what was written',
+  'gt/computational': 'patterns are recurring kinds of answers within a question, confirmed on other answers from the same file rather than on new data',
+  'qca/eloKyngas': 'the analysis stays descriptive: categories say what the students wrote, and counts are of those who answered each question',
+  'qca/graneheim': 'categories stay mostly manifest; a latent theme is built across a student’s answers, never from one short answer',
+  'qca/malterud': 'the whole answer is the meaning unit, and the information power rests on many short answers rather than a few rich accounts',
+  'qca/mayringInductive': 'categories are formed with a stated selection criterion for each question, and counts are of those who answered it',
+  'phen/marton': 'the categories describe ways of describing the phenomenon in writing, and an answer too short to judge can stay unplaced',
+  'phen/akerlind': 'an account is a student’s answers to the questions about the same phenomenon, and the categories describe ways of describing it in writing',
+  'dca/hsiehShannon': 'each whole answer is coded, and the share of answers that fit no code is reported with the counts for each question',
+  'dca/mayringDeductive': 'the whole answer is the coding unit, so each answer gets one value on each dimension',
+  'quant/krippendorff': 'each answer is coded on the variables that apply to its question, and counts are reported as n and per cent for each question',
+  'quant/emergent': 'the codebook is drafted question by question, and counts are reported as n and per cent for each question',
+  'sum/hsiehShannon': 'a count is of the students who use a term, and not using a word does not show that a student lacks the idea',
+  'hyb/fereday': 'summaries are written for each question and themes across them; the fixed questions framed the codes from theory',
+  'fw/gale': 'the analysis is descriptive and comparative: each student is a row, and interpretation reads across a student’s answers',
+  'abd/timmermans': 'the result is a candidate explanation checked on this material, not a new theory',
+};
+
+export function surveyClaim(method) {
+  return method ? CLAIMS[`${method.id}/${method.kind}`] ?? null : null;
+}
+
+export const KINDS_WITH_CLAIMS = Object.keys(CLAIMS);
