@@ -10,6 +10,7 @@ import { $, $$, esc } from './dom.js';
 import { methodById, kindOf } from '../core/methods.js';
 import { stepStatus } from './stepStatus.js';
 import { stepProgress, ringSvg, progressWords, isFull, isView } from './stepProgress.js';
+import { markThings } from './stepThings.js';
 
 export const WIDE = '(min-width: 1024px)';
 
@@ -42,7 +43,10 @@ export function markRail(container, ws) {
     }
     const measure = button.parentElement.querySelector('.stepMeasure');
     if (!measure) continue;
-    const text = i === current ? measureOf(ws, step) : '';
+    // The guidelines round (8 Dec): the step's own things replace its count line.
+    const things = i === current && matchMedia(WIDE).matches && markThings(container, ws, button.parentElement);
+    if (!things) button.parentElement.querySelector('.railThings')?.remove();
+    const text = i === current && !things ? measureOf(ws, step) : '';
     measure.textContent = text;
     measure.hidden = !text;
   }

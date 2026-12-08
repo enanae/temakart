@@ -36,7 +36,7 @@ export const TOOLS = Object.freeze([
   { id: 'separates', note: 'Write how each category differs from the others.', name: 'What separates them (critical aspects)', built: true, unused: true },
   { id: 'defineCategories', note: 'Name each category and write what it is about and where it ends.', name: 'Defining and naming', built: true, phase: true },
   { id: 'preliminaryCoding', note: 'Code the first few students’ answers openly, in your own words, before you write the framework or template.', name: 'Preliminary coding', built: true, phase: true },
-  { id: 'reviewThemes', note: 'One theme at a time: read every answer coded with it and keep, take off or move each code; then see the answers you read that are in no theme.', name: 'Reviewing themes', built: true, phase: true },
+  { id: 'reviewThemes', note: 'Every theme side by side: keep each answer that fits, take a code off, or move the answer to another theme; then see the answers you read that are in no theme.', name: 'Reviewing themes', built: true, phase: true },
   { id: 'selectiveCoding', note: 'Choose the core category, tick the codes that relate to it, then code the remaining answers only for those (Glaser 1978).', name: 'Selective coding', built: true, phase: true },
   { id: 'relate', note: 'Compare two categories or codes side by side and write how they relate (theoretical or axial coding).', name: 'Relate categories and codes', built: true },
   { id: 'outcomeSpace', note: 'The categories in order, from the least to the most inclusive way of seeing, with what each level adds.', name: 'Outcome space', built: true, phase: true },

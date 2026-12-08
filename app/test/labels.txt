@@ -7,7 +7,6 @@
 (none chosen yet)	baseline 2026-12-06
 (none)	baseline 2026-12-06
 (not grouped)	baseline 2026-12-06
-(part of the answer, marked)	baseline 2026-12-06
 (top level)	baseline 2026-12-06
 1. Choose focused codes	baseline 2026-12-06
 1. Choose the core category	baseline 2026-12-06
@@ -132,7 +131,6 @@ Check against the data	baseline 2026-12-06
 Check before saving: …	baseline 2026-12-06
 Check how we read your table	baseline 2026-12-06
 Check the columns	baseline 2026-12-06
-Choose a code…	baseline 2026-12-06
 Choose a file or drop it here Spreadsheet, Word or text transcripts, or .qdpx. Files are read on this computer and never uploaded.	plain: the same words, shortened (design round 23)
 Choose a method	baseline 2026-12-06
 Choose a student	baseline 2026-12-06
@@ -324,7 +322,6 @@ First ideas about this interview	baseline 2026-12-06
 First ideas about this question	baseline 2026-12-06
 First names	baseline 2026-12-06
 First template of codes	baseline 2026-12-06
-Fits	baseline 2026-12-06
 Focused code	baseline 2026-12-06
 Focused codes	baseline 2026-12-06
 Focused coding	baseline 2026-12-06
@@ -485,7 +482,6 @@ Meaning units and coding	baseline 2026-12-06
 Memo	baseline 2026-12-06
 Memo on this relation (optional)	baseline 2026-12-06
 Memo … on … (…)	baseline 2026-12-06
-Memo: does this … hold together?	baseline 2026-12-06
 Memos	baseline 2026-12-06
 Memos by date	baseline 2026-12-06
 Memos in sorted order	baseline 2026-12-06
@@ -513,7 +509,6 @@ Move down	baseline 2026-12-06
 Move to	baseline 2026-12-06
 Move up	baseline 2026-12-06
 Move “…” down	baseline 2026-12-06
-Move “…” to Choose a code…	baseline 2026-12-06
 Move “…” up	baseline 2026-12-06
 Move …	baseline 2026-12-06
 Moved the … “…” to the top level	plain: audit trail; the method’s word, design round 47
@@ -951,7 +946,6 @@ part …	baseline 2026-12-06
 “…” could not be read: …	baseline 2026-12-06
 “…” is no longer a focused code…	baseline 2026-12-06
 … (… of … charted)	baseline 2026-12-06
-… (… of … checked)	baseline 2026-12-06
 … Choose…	baseline 2026-12-06
 … and …	baseline 2026-12-06
 … download…. …	baseline 2026-12-06
@@ -1177,3 +1171,9 @@ Not in the cluster	plain: opposite of In the cluster (Ane, 8 Dec)
 Pattern confirmation, “…”: … (…)	field: Nelson 2020; audit trail note on one blind decision (Ane, 8 Dec)
 Next answer	plain: names the move, as "Next interview" on Familiarisation (design round 24)
 Removed “…”	guide
+Memo: does “…” hold together?	field: Braun and Clarke phase 4, does the theme hold together (guidelines round 8 Dec (review columns))
+Choose the code it moves to	plain: the codes of the column an answer was moved to (guidelines round 8 Dec (review columns))
+Take “…” off this answer	plain: same wording as Remove a code from an answer (guidelines round 8 Dec (review columns))
+Answer from …	plain: the student who gave the answer (guidelines round 8 Dec (review columns))
+Fits F	plain: Reviewing themes keeps an answer that fits its theme, key F (guidelines round 8 Dec (review columns))
+… of …	plain: checked of all, in the list of steps (guidelines round 8 Dec (review columns))
