@@ -51,7 +51,7 @@ const condensateWord = (ws) => writingWords(ws.project.method)?.condensate ?? 'C
 
 function condensateHtml(ws, category, label) {
   return `<label class="diff condensate"><b>${esc(label)}</b>
-      <textarea class="field analysisText" data-condensate="${category.id}" data-focus="condensate-${category.id}" rows="${rows(category.condensate ?? '')}">${esc(category.condensate ?? '')}</textarea></label>`;
+      <textarea class="field analysisText" data-condensate="${category.id}" data-focus="condensate-${category.id}" rows="${rows(category.condensate ?? '', oneAtATime(ws) ? OPEN_ROWS : 2)}">${esc(category.condensate ?? '')}</textarea></label>`;
 }
 
 // The condensation step: each code group (and each group under it) with
@@ -112,7 +112,11 @@ function focusOf(ws) {
   return ws.reportFocus ? holderOf(ws, ws.reportFocus) : null;
 }
 
-const rows = (value) => Math.max(2, Math.min(18, Math.ceil(value.length / 70) + (value.match(/\n/g)?.length ?? 0)));
+// Check walk of round 16 cause 3: the one theme open for writing got the
+// two-line box sized for a stack of them; writing is that screen's job, so
+// its box opens eight lines tall.
+const OPEN_ROWS = 8;
+const rows = (value, least = 2) => Math.max(least, Math.min(18, Math.ceil(value.length / 70) + (value.match(/\n/g)?.length ?? 0)));
 
 // The analysis under one theme. quotes: the quotes chosen for it (by its
 // codes); quoteHtml(quote, where, placedIn) draws one quote.
@@ -122,6 +126,8 @@ export function writingHtml(ws, category, quotes, quoteHtml, prompt = null) {
   const blocks = analysisOf(category);
   const placed = new Set(placedQuotes(category));
   let paragraph = 0;
+  const lastText = blocks.findLastIndex((b) => b.quote === undefined);
+  const least = (k) => (oneAtATime(ws) && ws.reportFocus === category.id && k === lastText ? OPEN_ROWS : 2);
   const body = blocks.map((block, k) => {
     if (block.quote !== undefined) {
       const quote = ws.project.quotes.byId(block.quote);
@@ -129,7 +135,7 @@ export function writingHtml(ws, category, quotes, quoteHtml, prompt = null) {
     }
     paragraph += 1;
     const label = `${words.analysis} of “${category.name}”${blocks.length > 1 ? `, paragraph ${paragraph}` : ''}`;
-    return `<textarea class="field analysisText" data-para="${category.id}" data-k="${k}" data-focus="para-${category.id}-${k}" rows="${rows(block.text)}" aria-label="${esc(label)}"${k === 0 && blocks.length === 1 ? ` placeholder="${esc(prompt ?? `${words.analysis} of this ${g.one}`)}"` : ''}>${esc(block.text)}</textarea>`;
+    return `<textarea class="field analysisText" data-para="${category.id}" data-k="${k}" data-focus="para-${category.id}-${k}" rows="${rows(block.text, least(k))}" aria-label="${esc(label)}"${k === 0 && blocks.length === 1 ? ` placeholder="${esc(prompt ?? `${words.analysis} of this ${g.one}`)}"` : ''}>${esc(block.text)}</textarea>`;
   }).join('');
   const waiting = quotes.filter((q) => !placed.has(q.id));
   const narrow = matchMedia(NARROW).matches && ws.reportFocus === category.id;
@@ -178,6 +184,12 @@ function findingCodes(ws, holder) {
     return category ? ws.project.categories.allCodes(category) : [];
   }
   if (subject.id === 'storyline' && core?.kind === 'code') return [core.ref];
+  // Check walk: a latent theme's evidence is the answers of the categories
+  // it runs through (Graneheim and Lundman 2004), not none.
+  if (subject.id.startsWith('theme:')) {
+    const theme = ws.project.findings.themes.find((t) => t.id === subject.id);
+    return (theme?.categories ?? []).map((id) => ws.project.categories.byId(id)).filter(Boolean).flatMap((c) => ws.project.categories.allCodes(c));
+  }
   return [];
 }
 function surprising(ws, holder) {
@@ -199,7 +211,16 @@ function memosOf(ws, category) {
 }
 
 function aboutLine(ws, memo) {
-  return subjectsOf(memo).map(({ kind, ref }) => (kind === 'code' ? `the code “${esc(ref)}”` : kind === 'category' ? `“${esc(ws.project.categories.byId(ref)?.name ?? '')}”` : '')).filter(Boolean).join(' and ');
+  return subjectsOf(memo).map(({ kind, ref }) => (kind === 'code' ? `the code “${esc(ref)}”` : kind === 'category' ? `“${esc(ws.project.categories.byId(ref)?.name ?? '')}”` : '')).filter(Boolean).join(' and ') || 'the project';
+}
+
+// Why the coded answers list is empty, said truly for each kind of item.
+function emptyAnswers(ws, holder) {
+  const subject = subjectOf(ws, holder.id);
+  if (subject?.id.startsWith('theme:') && !findingCodes(ws, holder).length) return 'Tick the categories this theme runs through in “Categories (manifest) and themes (latent)”, view Themes (latent); their coded answers then show here.';
+  if (subject?.id === 'storyline' && !ws.project.relations.core) return 'No core category chosen yet, so no coded answers show here; the memos do.';
+  if (subject && !subject.id.startsWith('theme:') && subject.id !== 'storyline') return 'This part is written from the memos; it has no coded answers of its own.';
+  return 'No coded answers left to quote: each is a quote already, or none has its codes yet.';
 }
 
 // The side panel: the evidence for the theme being written.
@@ -208,9 +229,11 @@ export function writingSideHtml(ws, known) {
   if (!category) return '';
   const byId = known?.byId ?? ws.reportKnown?.byId;
   if (!byId) return '';
-  const view = ws.reportSideView === 'memos' ? 'memos' : 'answers';
   const passages = passagesOf(ws, category, byId);
   const memos = memosOf(ws, category);
+  // A finding with no coded answers behind it, such as a storyline written
+  // from sorted memos (Glaser 1978), opens on its memos.
+  const view = ws.reportSideView === 'memos' || (!ws.reportSideView && !passages.length && memos.length) ? 'memos' : 'answers';
   const text = analysisOf(category).map((b) => b.text ?? '').join('\n');
   const { deid } = ws.project;
   const all = ws.reportSideAll === category.id;
@@ -225,7 +248,7 @@ export function writingSideHtml(ws, known) {
         <div class="nav">${condensing(ws) ? '' : p.inText ? '<span class="small doneMark" role="status">In the text</span>' : `<button class="btn small make" data-use-quote="${esc(p.key)}" data-focus="use-${esc(p.key)}">Use as quote</button>`}
         <button class="btn small go" data-open-answer="${esc(p.answerId)}">Open the answer</button></div></li>`;
     }).join('')}</ul>${passages.length > SHOWN ? `<button class="btn small" data-side-all data-focus="sideAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${passages.length}`}</button>` : ''}`
-      : `<p class="small">No coded answers left to quote: each is a quote already, or none has its codes yet.</p>`;
+      : `<p class="small">${emptyAnswers(ws, category)}</p>`;
   } else {
     list = memos.length ? `<ul class="memoList sideList">${memos.map((m) => {
       const inText = text.includes(m.text.trim());

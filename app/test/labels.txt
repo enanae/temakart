@@ -1476,3 +1476,4 @@ Made the theme “…” (latent content)	field: audit trail, Graneheim and Lund
 The theme “…” runs through “…”	field: audit trail, Graneheim and Lundman 2004
 The theme “…” no longer runs through “…”	field: audit trail, Graneheim and Lundman 2004
 Removed the theme “…”	plain: audit trail
+Themes and categories with quotes	field: Graneheim and Lundman 2004 (themes lead, then categories), round 16 check walk

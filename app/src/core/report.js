@@ -78,6 +78,9 @@ const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 export function productName(project) {
   const profile = profileOf(project);
   if (PRODUCTS[profile]) return PRODUCTS[profile];
+  // Check walk of round 16 cause 4: Graneheim and Lundman's report is led
+  // by the themes (latent content), then the categories.
+  if (project.method?.id === 'qca' && project.method.kind === 'graneheim') return 'Themes and categories with quotes';
   return `${capital(project.method?.called ?? 'themes')} with quotes`;
 }
 

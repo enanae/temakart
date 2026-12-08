@@ -87,6 +87,8 @@ test('round 16 cause 4: latent themes and each grounded theory kind’s result',
   assert.throws(() => p.addLatentTheme('seeing from outside'), /already/);
   assert.equal(p.toggleLatentThemeCategory(t, c), true);
   assert.deepEqual(findingSubjects(p).map((s) => s.name), ['Seeing from outside']);
+  const { productName } = await import('../src/core/report.js');
+  assert.equal(productName(p), 'Themes and categories with quotes');
   const again = new Project(JSON.parse(JSON.stringify(p)));
   assert.deepEqual(again.findings.themes[0].categories, [c.id]);
   p.removeLatentTheme(t);
