@@ -1133,3 +1133,13 @@ Doesn’t fit	plain: opposite of Fits (design round 42)
 In the cluster or not: shown after you decide	plain: blind check, as Suggestion hidden until you decide (design round 42)
 Codes together	software: ATLAS.ti Code Co-occurrence Table; MAXQDA Code Relations Browser
 More pairs	plain: shows the rest of the list
+… in “…”	plain: a cell of the dimensions table (dimension in category)
+… Remove	plain: row header with its Remove button
+Remove the dimension “…”	plain: Remove, as elsewhere
+Dimension	field: Åkerlind 2005
+Add a dimension	field: Åkerlind 2005 (dimensions of variation)
+Dimensions of variation (themes of expanding awareness)	field: Åkerlind 2005, 2012
+A new dimension of variation	field: Åkerlind 2005
+A dimension, such as who learns	plain: example placeholder
+Outcome space: added the dimension of variation “…”	field: Åkerlind 2005
+Outcome space: removed the dimension of variation “…”	field: Åkerlind 2005

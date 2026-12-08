@@ -1318,6 +1318,41 @@ export class CodingWorkspace {
     this.save();
   }
 
+  // ---- design round 45: dimensions of variation ----
+  // Returns an error message for the person, or null.
+  addDimension(name) {
+    try {
+      const dimension = this.project.categories.addDimension(name);
+      this.project.history.add(`Outcome space: added the dimension of variation “${dimension.name}”`);
+      this.focusNext(this.project.categories.categories.length ? `dim-${dimension.id}-${this.project.categories.outcomeOrder()[0].id}` : 'dimNew');
+      this.changed();
+      return null;
+    } catch (error) {
+      return error.message;
+    }
+  }
+
+  writeDimensionCell(dimension, categoryId, text) {
+    if (!dimension) return;
+    this.project.categories.setDimensionCell(dimension, categoryId, text);
+    this.save();
+  }
+
+  noteDimensionCell(dimension, category) {
+    if (!dimension || !category) return;
+    const text = dimension.cells[category.id]?.trim();
+    this.project.history.add(text ? `Outcome space: wrote how “${category.name}” treats the dimension “${dimension.name}”: “${text}”` : `Outcome space: cleared how “${category.name}” treats the dimension “${dimension.name}”`);
+    this.save();
+  }
+
+  removeDimension(dimension) {
+    if (!dimension) return;
+    this.project.categories.removeDimension(dimension);
+    this.project.history.add(`Outcome space: removed the dimension of variation “${dimension.name}”`);
+    this.focusNext('dimNew');
+    this.changed();
+  }
+
   moveInOutcomeSpace(category, step) {
     const book = this.project.categories;
     if (!book.moveInOrder(category, step)) return;
