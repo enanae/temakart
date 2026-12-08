@@ -1,6 +1,7 @@
 // Everything a person decides in one project, beyond themes: when the
 // computer helps, what they expected to find, their codes, and the history
 // of decisions. Saved with the themes, in this browser only.
+import { otherValues } from './variables.js';
 import { SAMPLE, sampleOf, sampleWhere } from './theoreticalSampling.js';
 import { sampleSourceOf, drawSample } from './firstSample.js';
 import { ProjectHistory } from './history.js';
@@ -797,8 +798,13 @@ export class Project {
   // Gives an answer a code and remembers when, and whether it was applied
   // from a computer suggestion. Returns the code as stored, or null when
   // the answer already had it.
+  // In quantitative content analysis (design round 48) a code that is a
+  // value of a variable takes the variable's other value off the answer:
+  // an answer has one value per variable.
   codeAnswer(answerId, name, at = Date.now(), { suggested = false } = {}) {
+    const replaced = otherValues(this, answerId, this.findCode(name) ?? name);
     const code = this.codes.add(answerId, this.findCode(name) ?? name);
+    if (code !== null) for (const other of replaced) this.uncodeAnswer(answerId, other);
     if (code !== null) this.codingTimes.mark(answerId, code, at);
     if (code !== null && suggested) this.suggested.mark(answerId, code, at);
     return code;

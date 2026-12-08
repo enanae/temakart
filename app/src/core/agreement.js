@@ -97,3 +97,32 @@ export function codesOfBoth(mine, theirs) {
   }
   return names;
 }
+
+// Design round 48: Cohen's kappa for two coders and one nominal variable
+// with several values (Cohen 1960). pairs: [[a, b]] of values, both given.
+export function nominalKappa(pairs) {
+  const n = pairs.length;
+  if (!n) return { kappa: null, observed: null };
+  const observed = pairs.filter(([a, b]) => a === b).length / n;
+  const values = new Set(pairs.flat());
+  let expected = 0;
+  for (const v of values) expected += (pairs.filter(([a]) => a === v).length / n) * (pairs.filter(([, b]) => b === v).length / n);
+  return { kappa: expected === 1 ? null : (observed - expected) / (1 - expected), observed };
+}
+
+// Agreement per variable (quantitative content analysis, design round 48):
+// on each answer both coded, the value each coder gave the variable, or
+// none. Alpha is nominal across the values, with "no value" as missing
+// (Krippendorff 2019, ch. 12); agreement and kappa count the answers where
+// both gave a value. variables: [{ name, values: [code] }].
+// Returns [{ name, answers, agreement, kappa, alpha }].
+export function variableAgreement(mine, theirs, variables, within = null) {
+  const answers = Object.keys(mine).filter((id) => id in theirs && (!within || within.has(id)));
+  const valueIn = (coding, id, values) => values.find((v) => has(coding, id, v)) ?? null;
+  return variables.map(({ name, values }) => {
+    const units = answers.map((id) => [valueIn(mine, id, values), valueIn(theirs, id, values)]);
+    const both = units.filter(([a, b]) => a !== null && b !== null).map(([a, b]) => [a.toLocaleLowerCase(), b.toLocaleLowerCase()]);
+    const k = nominalKappa(both);
+    return { name, answers: both.length, agreement: k.observed, kappa: k.kappa, alpha: krippendorffAlpha(units.map((u) => u.map((v) => (v === null ? null : v.toLocaleLowerCase())))).alpha };
+  });
+}

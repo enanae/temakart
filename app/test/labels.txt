@@ -1153,3 +1153,22 @@ A new dimension of variation	field: Åkerlind 2005
 A dimension, such as who learns	plain: example placeholder
 Outcome space: added the dimension of variation “…”	field: Åkerlind 2005
 Outcome space: removed the dimension of variation “…”	field: Åkerlind 2005
+Value number	field: Neuendorf 2017, codebook value codes (design round 48)
+With it	plain: yes-or-no code present, cross-tab row (design round 48)
+Without it	plain: yes-or-no code absent, cross-tab row (design round 48)
+Absent	field: Neuendorf 2017, dichotomous presence/absence variable (design round 48)
+Present	field: Neuendorf 2017, dichotomous presence/absence variable (design round 48)
+VARIABLE LABELS	software: SPSS syntax command (design round 48)
+VALUE LABELS	software: SPSS syntax command (design round 48)
+Yes-or-no codes …	plain: codes present or absent, round 48 walk (design round 48)
+Set	software: common form button (design round 48)
+Empty: a yes-or-no code	plain: round 48 walk (design round 48)
+By variable	field: Krippendorff 2019, ch. 12, reliability per variable (design round 48)
+Both coded it	plain: as "Both applied it" (design round 48)
+Same value	plain: percent agreement on a variable (design round 48)
+Made the variable “…”;	field: Neuendorf 2017, variables (design round 48)
+Variables by group	field: Neuendorf 2017, ch. 8, cross-tabulation by group (design round 48)
+All questions	plain: every question of the file (design round 48)
+Students read	plain: as Compare groups, read students (design round 48)
+Students with a value	plain: column total of a cross-tab (design round 48)
+… by group	field: Neuendorf 2017, cross-tabulation (design round 48)

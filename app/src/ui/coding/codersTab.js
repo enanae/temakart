@@ -5,7 +5,7 @@
 import { $, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
-import { lookedAt, agreementOf, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
+import { lookedAt, agreementOf, variableAgreementOf, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
 import { OVERLAPS } from '../../core/segmentAgreement.js';
 import { markedHtml, twoCodingsHtml, placeWords } from './parts.js';
 
@@ -92,6 +92,18 @@ function segmentTable(ws) {
 
 // F4, design round 43: off by default; one switch shows one table with the
 // share of agreement, Cohen's kappa and Krippendorff's alpha.
+// Design round 48: in quantitative content analysis, by variable first,
+// the scores the method reports (Krippendorff 2019, ch. 12).
+function variableTable(ws) {
+  const rows = variableAgreementOf(ws.project);
+  if (!rows.length) return '';
+  const body = rows.map((v) => `<tr><th scope="row">${esc(v.name)}</th><td>${v.answers}</td><td>${percent(v.agreement)}</td><td>${fixed(v.kappa)}</td><td>${alphaText(v.alpha)}</td></tr>`).join('');
+  return `<h3 class="unitHead" id="variableTitle">By variable</h3><div class="satTable alphaTable"><table aria-labelledby="variableTitle">
+    <thead><tr><th scope="col">Variable</th><th scope="col">Both coded it</th><th scope="col">Same value</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th></tr></thead>
+    <tbody>${body}</tbody></table>
+    <p data-help="By variable">Each variable has one value per answer. Same value and kappa count the answers where both codings have a value of the variable; alpha is nominal across the values, with no value counted as missing (Krippendorff 2019).</p></div>`;
+}
+
 function alphaBlock(ws) {
   const on = ws.project.coders.alphaOn;
   const head = `<div class="alphaSwitch"><button class="toolSwitch" role="switch" aria-checked="${on}" id="alphaSwitch" data-focus="alphaSwitch" aria-describedby="alphaNote">
@@ -101,7 +113,7 @@ function alphaBlock(ws) {
   const a = agreementOf(ws.project);
   const rows = a.codes.map((c) => `<tr><th scope="row">${esc(c.code)}</th><td>${c.both}</td><td>${c.onlyMine}</td><td>${c.onlyTheirs}</td><td>${percent(c.agreement)}</td><td>${fixed(c.kappa)}</td><td>${alphaText(c.alpha)}</td></tr>`).join('');
   const sampled = ws.project.coders.sample ? ' in the reliability sample' : '';
-  return `${head}<h3 class="unitHead" id="answerTitle">By whole answer</h3><div class="satTable alphaTable"><table aria-labelledby="answerTitle">
+  return `${head}${variableTable(ws)}<h3 class="unitHead" id="answerTitle">By whole answer</h3><div class="satTable alphaTable"><table aria-labelledby="answerTitle">
     <thead><tr><th scope="col">Code</th><th scope="col">Both applied it</th><th scope="col">${self(ws) ? 'Only the second time' : 'Only you'}</th><th scope="col">Only ${esc(partnerLower(ws))}</th><th scope="col">Agreement</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th></tr></thead>
     <tbody>${rows}</tbody>
     <tfoot><tr><th scope="row">All codes</th><td></td><td></td><td></td><td>${percent(a.agreement)}</td><td>${fixed(a.kappa)}</td><td>${alphaText(a.overall)}</td></tr></tfoot></table>
