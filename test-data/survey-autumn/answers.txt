@@ -1,0 +1,1727 @@
+# Synthetic answer bank, written by hand for this test file. Nothing here comes from a real answer.
+# P: programme code, F: advantages answer, U: disadvantages answer. Indented lines continue an answer on a new line.
+
+P: tvp
+F: Man lærer å se en sak fra mer enn én kant, og det gjør at jeg tenker mindre firkantet.
+U: Det kan bli overfladisk hvis ingen har dyp kunnskap om noe.
+
+P: tvp
+F: Bredde
+  Nye venner
+  At man får brukt det man kan på nye måter
+U: Tar tid
+
+P: tvp
+F: At vi får brukt det hver enkelt er god på, i stedet for at alle prøver å kunne alt selv
+U: Vanskelig å avgjøre hvem som har ansvar for hva når fagene overlapper
+
+P: tvp
+F: jeg synes det er spennende å møte folk som tenker helt annerledes enn meg, man blir litt ydmyk av det
+U: noen ganger føles det som vi bruker halve tiden på å forklare begreper til hverandre
+
+P: tvp
+F: - flere innfallsvinkler
+  - mer kreative løsninger
+  - lærer å kommunisere med folk utenfor egen boble
+U: - tidkrevende
+  - fare for at det blir rotete
+
+P: tvp
+F: Store samfunnsutfordringer som klima og helse lar seg ikke løse innenfor ett fag. Da må man jobbe sammen, og det er nyttig å øve på det allerede mens man studerer.
+U: Det er lett å bli generalist uten å bli ordentlig god på noe. Jeg er litt redd for at arbeidsgivere vil ha folk med klar spesialisering.
+
+P: tvp
+F: Gir et mer helhetlig bilde av problemet
+U: Kan være krevende å finne et felles språk, både faglig og bokstavelig. Ord som "modell", "teori" og "data" betyr forskjellige ting i ulike fag.
+
+P: tvp
+F: Det åpner opp for ideer man aldri hadde kommet på alene. Da jeg hadde et prosjekt med noen fra informatikk fikk jeg se hvor mye data faktisk kan si om sosiale spørsmål, og de fikk se at tallene ikke forklarer alt.
+U: At det ikke alltid er tydelig hva målet er. Man kan ende opp med å diskutere metode i timesvis i stedet for å faktisk gjøre noe.
+
+P: tvp
+F: nye perspektiv
+U: mindre dybde
+
+P: tvp
+F: Jeg blir mer bevisst på hva som er typisk for mitt eget fag, fordi jeg ser det i kontrast til andre.
+U: Noen fag får mer plass enn andre i gruppen, ofte de som er mest "sikre" i metodene sine.
+
+P: tvp
+F: Mer nyanserte svar på kompliserte spørsmål.
+U: Det kan bli vanskelig å bli enige om hva som teller som god kunnskap.
+
+P: tvp
+F: Det er gøy! Og man får et nettverk på tvers av fakultetene som kan være nyttig senere.
+U: Kalenderen. Alle har forskjellige timeplaner og det er nesten umulig å finne tid til å møtes.
+
+P: tvp
+F: Fordelen er at man kan sette sammen kunnskap fra flere områder og dermed få en forståelse som er mer realistisk, siden virkeligheten jo ikke er delt opp i fag. Jeg tror også at det gjør oss bedre forberedt på arbeidslivet, der man sjelden jobber bare med folk som har samme utdanning.
+U: Ulempen er kanskje at det krever mye av hver enkelt. Man må både kunne sitt eget fag godt nok til å bidra, og samtidig være åpen nok til å forstå de andre. Hvis noen i gruppen ikke er villige til det, faller det fort sammen.
+
+P: tvp
+F: samarbeid og forståelse
+U: konflikter
+
+P: tvp
+F: Man blir utfordret på egne antakelser, det er sunt.
+U: Det kan oppleves som ubehagelig å ikke være eksperten i rommet. Jeg er vant til å kunne svare på ting, og det var uvant å måtte spørre om det meste.
+
+P: tvp
+F: Synes det gir mer mening å lære når man ser hvordan ting henger sammen med andre fag
+U: Vet ikke helt, kanskje at man mister litt av fordypningen
+
+P: tvp
+F: Tverrfaglighet gir en bredere verktøykasse. Når én metode ikke fungerer kan man låne fra et annet felt.
+U: Man risikerer å bruke metoder man ikke egentlig forstår.
+
+P: tvp
+F: Får sett eget fag i en større sammenheng
+U: Ikke alle fag passer like godt sammen, og da blir det litt tvunget
+
+P: tvp
+F: Kreativitet, innovasjon, nye løsninger
+U: Ineffektivt, misforståelser
+
+P: tvp
+F: Jeg tror det viktigste er at man lærer å stille bedre spørsmål. Når noen fra et annet fag spør "hvorfor gjør dere det sånn?" må man faktisk tenke gjennom det, og ofte finnes det ikke noe godt svar utover at det er tradisjon.
+U: Det kan være slitsomt å hele tiden måtte forsvare fagets valg. Av og til vil man bare få gjort jobben.
+
+P: tvp
+F: Det blir lettere å forstå politiske debatter når man har litt kunnskap om både økonomi, naturvitenskap og etikk.
+U: Man kan tro at man kan mer enn man gjør.
+  
+  Etter ett emne i økonomi føler man seg kanskje som en økonom, men det er man jo ikke.
+
+P: tvp
+F: Mer helhetlig tenkning
+U: Kan bli for bredt og lite konkret
+
+P: tvp
+F: lære av de andre i gruppa
+U: ujevn arbeidsinnsats, noen tar mer ansvar enn andre
+
+P: tvp
+F: Ulike fag har ulike blindsoner, og sammen dekker man flere av dem.
+U: Samtidig kan man forsterke hverandres blindsoner hvis alle er like.
+
+P: tvp
+F: It gives you a wider perspective and you learn to work with people who think differently.
+U: It takes more time to agree on things.
+
+P: tvp
+F: At man får en bredere forståelse av samfunnet og hvordan ting påvirker hverandre. F.eks at et teknisk problem også har sosiale sider
+U: Det tar lang tid å komme inn i et nytt fagfelt og man får ofte bare skrapt i overflaten
+
+P: tvp
+F: Jeg ser egentlig bare fordeler
+U: Ingen
+
+P: tvp
+F: Man får øvd seg på å forklare ting enkelt. Hvis jeg ikke klarer å forklare noe til en fra et annet fag forstår jeg det kanskje ikke så godt selv.
+U: Noen ganger blir det for enkelt, og nyansene forsvinner når man skal forklare til folk uten bakgrunn.
+
+P: tvp
+F: Det gir rom for å tenke nytt og å utfordre etablerte sannheter i faget. Mange gjennombrudd i forskningen har skjedd i møtet mellom fag.
+U: Det er lite støtte i systemet. Emnene er ikke laget for det, og vurderingen er fortsatt basert på enkeltfag.
+
+P: tvp
+F: bredere kompetanse
+U: mindre spesialisering
+
+P: tvp
+F: Man lærer seg å samarbeide med ulike typer mennesker, ikke bare ulike fag. Det er egentlig like viktig.
+U: Gruppedynamikk kan være vanskelig når folk har veldig ulike forventninger til hvor mye arbeid som skal legges ned.
+
+P: tvp
+F: Det blir lettere å se konsekvenser av det man gjør utenfor sitt eget felt
+U: Det er vanskelig å vurdere kvaliteten på arbeid fra fag man ikke kjenner
+
+P: tvp
+F: Flere perspektiver, bedre løsninger, mer læring
+U: Kommunikasjon kan være krevende, særlig i starten når man ikke kjenner hverandre og ikke vet hvilke begreper de andre bruker
+
+P: tvp
+F: Jeg har lært mye om hvordan naturvitere tenker om usikkerhet. De er mye mer opptatt av feilmarginer enn vi er i humaniora, og det har faktisk gjort meg mer presis i mine egne tekster. Samtidig tror jeg de har lært noe av oss om at begreper ikke er nøytrale. Det er den typen gjensidig læring jeg tenker er den største fordelen.
+U: At det ofte blir en form for hierarki der realfagene blir sett på som "ordentlig" vitenskap og resten som pynt. Det sier ingen høyt, men man merker det i hvem som får siste ord.
+
+P: tvp
+F: - utvidet horisont
+  - bedre til å samarbeide
+  - lærer å forklare eget fag
+U: Litt kaotisk
+
+P: tvp
+F: Det gjør meg mer motivert. Jeg kjeder meg fort hvis det bare er ett fag.
+U: Pensum blir stort og sprikende, og det er vanskelig å vite hva som er viktigst å lese.
+
+P: tvp
+F: man kan kombinere teori og praksis på en bedre måte
+U: Kan være vanskelig å få til i praksis, høres fint ut på papiret. I virkeligheten er det ofte én person som skriver mesteparten og resten legger til et avsnitt hver fra sitt fag.
+
+P: tvp
+F: Tverrfaglig arbeid gjør at man unngår tunnelsyn. Man blir minnet på at ens eget fag bare er én måte å forstå verden på.
+U: Det motsatte kan også skje, at man blir så opptatt av alle perspektivene at man ikke tar standpunkt.
+
+P: tvp
+F: Får brukt både hodet og hjertet, høres kanskje rart ut men det er sånn det føles
+U: hmm, vet ikke helt. Kanskje at det er mindre struktur
+
+P: tvp
+F: Bedre problemløsning.
+  
+  Når flere fag ser på samme problem, oppdager man feil og muligheter som én person alene ikke ville sett.
+U: Krever mye koordinering
+
+P: tvp
+F: Det er nyttig for å forstå hvordan forskning faktisk foregår utenfor universitetet, der prosjekter nesten alltid involverer flere fagfelt
+U: Det kan være uklart hvordan man skal bli vurdert når man har jobbet sammen med folk fra andre fag. Hvem sin standard gjelder?
+
+P: tvp
+F: Jeg synes det beste er samtalene. Man får diskutert ting man aldri ville tatt opp i et vanlig seminar.
+U: Samtalene kan også bli veldig lange uten å lede noe sted. Det er givende i øyeblikket, men når man ser tilbake på et semester har man kanskje mest snakket og lite gjort.
+
+P: tvp
+F: 1. Flere synsvinkler
+  2. Lærer å samarbeide
+  3. Nyttig for jobb senere
+U: 1. Tidkrevende
+  2. Uenighet om metode
+
+P: tvp
+F: Man ser at mange problemer egentlig er de samme, bare beskrevet med ulike ord i ulike fag.
+U: Ulike ord for det samme skaper mye forvirring før man skjønner det.
+
+P: tvp
+F: Gir innsikt i andre fag, noe som er viktig for å forstå hvordan samfunnet er bygd opp
+U: Man risikerer å ikke bli god nok i sitt eget fag. Det er begrenset hvor mange studiepoeng man har, og hver gang man tar et emne utenfor, er det ett mindre i fordypningen.
+
+P: tvp
+F: Fleksibilitet. Jeg føler at jeg har flere dører åpne etter studiet.
+U: Det er vanskelig å forklare hva man egentlig har utdannet seg til.
+
+P: tvp
+F: Det tvinger meg til å lese ting jeg aldri hadde valgt selv
+U: Noe av det man leser føles irrelevant for det jeg vil jobbe med senere. Jeg skjønner at det skal gi bredde, men av og til lurer jeg på hvem som har valgt pensum og hvorfor.
+
+P: tvp
+F: Mer realistiske løsninger på reelle problemer, siden de fleste problemer i verden ikke følger faggrensene.
+U: Tar ofte mer tid enn planlagt, og det er lett å undervurdere hvor mye arbeid det er å samkjøre seg.
+
+P: tvp
+F: vet ikke
+U: vet ikke
+
+P: tvp
+F: Å jobbe tverrfaglig har gitt meg en større forståelse for hvor mye kunnskap som finnes der ute som jeg ikke kjente til. Det er både ydmykende og inspirerende. Jeg tror også at det har gjort meg bedre til å lytte, fordi jeg ikke alltid kan anta at jeg vet best. I tillegg har jeg fått venner fra helt andre fakulteter, noe jeg ellers ikke ville fått.
+U: Den største ulempen er nok tiden. Alt tar lengre tid når man må forklare og forhandle. I et vanlig emne kan man bare sette i gang, men her går første uka ofte med til å finne ut hvordan vi skal jobbe sammen. I tillegg er det noen fagmiljøer som ikke tar det helt seriøst.
+
+P: tvp
+F: kunnskapsdeling
+U: ansvarsfordeling
+
+P: tvp
+F: Man får et mer kritisk blikk på sitt eget fag
+U: Det kan skape usikkerhet rundt egen faglig identitet
+
+P: tvp
+F: Ser sammenhenger som ellers er usynlige
+U: Lett å drukne i informasjon
+
+P: tvp
+F: Jeg tror tverrfaglighet er nødvendig for å løse de store problemene vi står overfor. Ingen fag har alle svarene.
+U: Det er ofte lite tid satt av til det i studieplanen, så det blir et slags tillegg
+
+P: tvp
+F: Utvikler evnen til å tenke kritisk og helhetlig.
+U: Kan føre til at man blir "jack of all trades, master of none"
+
+P: tvp
+F: Gøy å jobbe med andre
+U: Konflikter i gruppa
+
+P: tvp
+F: At man kan bruke det man kan på nye områder, og oppdage at ens eget fag er relevant for flere ting enn man trodde
+U: Kan være vanskelig å finne en felles problemstilling som alle synes er interessant
+
+P: ant
+F: Antropologien handler jo om å forstå andre, så det passer godt å jobbe med folk fra andre fag. Man får trent på det samme blikket.
+U: Andre fag ser ofte på kvalitative data som mindre verdt, og det kan være frustrerende å måtte forsvare feltarbeid som metode.
+
+P: ant
+F: Får høre hvordan økonomer og biologer tenker om de samme temaene vi studerer
+U: Det blir ofte en diskusjon om hva som er "data"
+
+P: ant
+F: Kulturell forståelse kombinert med teknisk kunnskap gir bedre prosjekter, for eksempel i utviklingsarbeid der lokale forhold ofte blir oversett.
+U: Det er lett at det kulturelle blir en slags fotnote i prosjektet, noe man legger til på slutten.
+
+P: ant
+F: Helhetsforståelse.
+  At man forstår hvordan kultur, økonomi og politikk påvirker hverandre lokalt.
+U: Begrepsforvirring. Vi brukte samme ord om helt ulike ting, og det tok altfor lang tid før vi skjønte det
+
+P: ant
+F: Man lærer å oversette mellom ulike måter å tenke på, nesten som å lære et nytt språk
+U: Man blir aldri helt flytende i det andre "språket"
+
+P: ant
+F: mer kontekst
+U: mindre presisjon
+
+P: ant
+F: Det er viktig å ha flere fag inne når man jobber med mennesker, fordi mennesker er komplekse og ikke passer inn i én modell. En psykolog, en sosiolog og en antropolog vil se forskjellige ting i samme situasjon, og alle har noe å bidra med.
+U: Det kan bli en konkurranse om hvem som har den "riktige" forklaringen, i stedet for at man ser at forklaringene utfyller hverandre.
+
+P: ant
+F: At man kan utfordre de etablerte sannhetene i ens eget fag.
+U: Man kan også bli usikker på hva man selv egentlig mener.
+
+P: ant
+F: Man får se hvordan ens egen kunnskap kan brukes i praksis, utenfor det akademiske
+U: Det praktiske tar ofte overhånd og teorien forsvinner
+
+P: ant
+F: Lærer av hverandre
+U: Tidkrevende og krevende å koordinere
+
+P: ant
+F: For meg har det vært nyttig å jobbe med folk fra miljøfag. De har konkrete tall og målinger, mens vi kan si noe om hvordan folk faktisk lever med endringene. Sammen ble det en mye bedre oppgave enn hver for oss.
+U: Vi brukte lang tid på å bli enige om hvordan vi skulle skrive rapporten, fordi fagene har helt ulike skrivetradisjoner. Noen ville ha korte avsnitt med tall, andre ville ha lange beskrivelser.
+
+P: ant
+F: refleksjon
+U: rot
+
+P: ant
+F: Jeg tror det gjør oss mer ydmyke. Man skjønner at man ikke har alle svarene.
+U: Kan være vanskelig hvis noen ikke er villige til å lytte
+
+P: ant
+F: Det gir bredere og mer nyansert kunnskap om sosiale fenomener.
+U: Krever mer tid og energi enn å jobbe alene i eget fag, og man må være forberedt på at det ikke alltid gir bedre karakter. Det kan gjøre at folk heller velger det trygge.
+
+P: ant
+F: Å se kritisk på egne antagelser og fordommer, også om andre fag
+U: Fordommer mellom fag kan også bli bekreftet hvis samarbeidet går dårlig
+
+P: ant
+F: Nye spørsmål, ikke bare nye svar
+U: Mye usikkerhet underveis. Man vet ikke helt om man er på rett spor, fordi det ikke finnes en tydelig standard for hva et godt tverrfaglig produkt er.
+
+P: ant
+F: Tverrfaglighet gjør at man kan ta tak i problemer som er for store for ett fag alene. Klimakrisen er et godt eksempel, den er like mye sosial og politisk som naturvitenskapelig. Hvis vi bare overlater den til naturvitere mister vi viktige deler av bildet, og hvis vi bare overlater den til samfunnsvitere mangler vi grunnlaget.
+U: Problemet er at universitetet er organisert i fakulteter og institutter som konkurrerer om midler. Da blir det lite insentiv for å samarbeide på ordentlig, og tverrfaglighet blir mer et ord i strategidokumenter enn noe man faktisk gjør.
+
+P: ant
+F: man får et bredere blikk
+U: lett å miste fokus
+
+P: ant
+F: Det er interessant
+U: Har ikke opplevd noen ulemper enda
+
+P: ant
+F: Kommunikasjon på tvers, og at man lærer å formidle sitt fag til ikke-eksperter
+U: Kan bli for forenklet når man skal forklare faget sitt til folk som ikke kjenner det, og da kan viktige nyanser forsvinne på veien.
+
+P: ant
+F: Det kan gi helt nye ideer og metoder. Jeg tenker for eksempel på hvordan digitale metoder har blitt tatt i bruk i antropologien.
+U: Nye metoder blir noen ganger tatt i bruk uten at man tenker over de etiske sidene
+
+P: ant
+F: Forstår verden bedre
+U: For mye å sette seg inn i
+
+P: ant
+F: Holistisk forståelse
+U: Fragmentert kunnskap. Man får biter fra mange fag, men ingen hjelper deg å sette dem sammen til noe helhetlig.
+
+P: ant
+F: At man får innblikk i andre fagtradisjoner og hvilke spørsmål de stiller. Det har gjort meg mer bevisst på hvilke spørsmål vi IKKE stiller i vårt fag.
+U: Litt overveldende i starten, man vet ikke helt hvor man skal begynne. Alle har sitt fag å komme med, og det er ingen som har oversikten. Det hjalp når vi fikk en veileder som kunne litt om alle feltene.
+
+P: ant
+F: Mange av de viktigste spørsmålene i dag krever kunnskap fra flere felt, og da er det en fordel å ha øvd på å jobbe sånn
+U: Kan bli mye overfladisk prat uten substans hvis man ikke passer på
+
+P: ant
+F: man lærer å se ting fra andre sider og kanskje bli litt mindre skråsikker
+U: Man kan bli for lite skråsikker og ikke tørre å konkludere noe
+
+P: ant
+F: Ulike metoder kan styrke hverandre. Kvalitative og kvantitative data sammen gir et rikere bilde enn hver for seg.
+U: Det er vanskelig å integrere resultatene. Ofte ender det opp som to separate deler som er limt sammen.
+
+P: ant
+F: Kunnskapsutveksling
+U: Uenigheter
+  Tidsbruk
+  Uklar arbeidsfordeling
+
+P: ant
+F: I like that you get to meet people from other programmes and see how they work
+U: Sometimes communication is hard because of different terms
+
+P: ant
+F: Gir mulighet til å jobbe med virkelige problemer i samfunnet, ikke bare teoretiske øvelser
+U: Ressurser og tid er begrenset, så man må prioritere hardt
+
+P: ant
+F: Jeg har fått et mer kritisk syn på mitt eget fag, på en god måte. Jeg ser nå hvilke styrker antropologien har, men også hva den mangler. For eksempel er vi ikke så gode på å generalisere, og der kan andre fag hjelpe oss. Samtidig er vi gode på å se det som andre overser fordi de bare ser på tall.
+U: Det kan være vanskelig å få anerkjennelse for kvalitativt arbeid i tverrfaglige sammenhenger.
+
+P: ant
+F: bredere kunnskapsbase
+U: mindre fordypning
+
+P: ant
+F: Det skaper møteplasser mellom studenter som ellers aldri ville møttes
+U: Det er ikke alltid alle like engasjerte
+
+P: ant
+F: Komplekse problemer krever komplekse løsninger
+U: Kompleksitet kan bli lammende
+
+P: ant
+F: Får et mer realistisk bilde av hvordan verden fungerer
+U: Det er ikke lett å skjønne hvor grensen går for hva man skal ha med
+
+P: ant
+F: At man lærer seg å lytte, og forstår at andre kan ha gode grunner for å tenke annerledes enn deg selv.
+U: Kan bli mye snakk og lite handling.
+
+P: ant
+F: Bredere forståelse og mer kreative løsninger. Man blir mindre låst i ett fags tankegang
+U: Mangel på dybde, man kan ende opp med å kunne litt om veldig mye
+
+P: ant
+F: Får mer ut av studiene
+U: Mer arbeid
+
+P: ant
+F: Det har vært nyttig for meg å se hvordan jurister tenker om menneskerettigheter, siden vi i antropologien ofte er mer opptatt av hvordan rettighetene oppleves lokalt. De to perspektivene utfyller hverandre godt.
+U: Juristene og vi hadde helt ulike oppfatninger av hva som er et godt argument. Det tok tid før vi fant ut hvordan vi kunne bruke hverandres styrker.
+
+P: ant
+F: Utvikle seg faglig og personlig
+U: Kan være stressende
+
+P: ant
+F: Nysgjerrighet
+U: Forvirring
+
+P: ant
+F: Mer innsikt i hvordan ting påvirker hverandre på tvers av samfunnsområder
+U: Det blir vanskelig å avgrense en oppgave.
+  Det blir vanskelig å vite hva som er relevant.
+  Det blir uklart når man er ferdig.
+
+P: ant
+F: At vi får bedre forutsetninger for å forstå komplekse sosiale problemer, og at vi kan bidra med noe unikt i team med andre fag.
+U: At det ofte er ett fag som dominerer, og at de andre blir statister.
+
+P: ped
+F: Som framtidig lærer er det nyttig å vite noe om psykologi, sosiologi og fagdidaktikk samtidig. Elever er ikke delt opp i fag.
+U: Det blir mye teori fra mange retninger og lite tid til å fordøye det.
+
+P: ped
+F: Bedre forståelse for elevene
+U: Mindre faglig dybde, og noen ganger følelsen av at man ikke blir ferdig med noe før man går videre til neste fag
+
+P: ped
+F: Jeg lærer å se læring fra flere sider, både det individuelle og det samfunnsmessige
+U: Det er vanskelig å holde styr på alle teoriene og hvilket fag de kommer fra
+
+P: ped
+F: Samarbeid med andre profesjoner, f.eks helsesykepleier og PPT, blir lettere hvis man har jobbet tverrfaglig i studiet
+U: Ulike profesjoner har ulike regler for taushetsplikt og ansvar, og det kan skape gnisninger
+
+P: ped
+F: mer variert undervisning
+U: kan bli uoversiktlig
+
+P: ped
+F: Det er lettere å forstå hvorfor ting fungerer som de gjør i skolen når man ser det både fra et historisk, politisk og psykologisk perspektiv. Ellers blir det lett at man bare lærer metoder uten å vite hvorfor.
+U: Noen ganger skulle jeg ønske at vi gikk mer i dybden på én ting i stedet for å hoppe mellom fagene hele tiden.
+
+P: ped
+F: Inspirasjon fra andre fag.
+  Flere måter å undervise på.
+U: Tidsbruk
+
+P: ped
+F: man får se at det finnes mange måter å forstå læring på
+U: man vet ikke alltid hvilken måte som er "riktig" å bruke
+
+P: ped
+F: Bidrar til mer helhetlig tenkning rundt utdanning, både for den enkelte og for samfunnet.
+U: Utdanningsforskning har allerede så mange perspektiver at det kan bli for mye.
+
+P: ped
+F: Jeg synes vi lærer mer når vi må forklare ting for hverandre
+U: Gruppearbeid kan være ujevnt, noen gjør alt og andre ingenting. Det blir verre når de som gjør lite kan skylde på at oppgaven lå utenfor deres fag. Da er det vanskelig å si noe.
+
+P: ped
+F: Bredere perspektiv på barn og unge
+U: Vanskelig å se den røde tråden i studiet når emnene kommer fra så mange forskjellige fag. Jeg skulle ønske noen hjalp oss å koble det sammen.
+
+P: ped
+F: Det gir meg flere verktøy når jeg skal møte elever med ulike behov. Det jeg lærte i et emne om spesialpedagogikk ble mye mer meningsfullt da vi koblet det til sosiologi og ulikhet.
+U: Det er lite koordinering mellom emnene, så vi får ofte de samme teoriene presentert på litt ulike måter av ulike forelesere. Det er forvirrende.
+
+P: ped
+F: At man ikke blir så snever
+U: At man blir for bred, og at det er vanskelig å vite hva man egentlig kan når man er ferdig. Jeg vet ikke om arbeidsgivere skjønner hva vi har lært.
+
+P: ped
+F: Nye idéer til undervisning
+U: Ikke alle ideene er realistiske i en vanlig klasse
+
+P: ped
+F: Det er bra for samarbeidsevnen, og det å kunne samarbeide er kanskje det viktigste i en skole
+U: Kan være vanskelig å bli enige når folk har sterke meninger om hva som er god pedagogikk
+
+P: ped
+F: kunnskap fra flere felt
+U: overfladisk
+
+P: ped
+F: Fordelen er at vi får en mer realistisk forståelse av hvor sammensatt læring er. Det handler ikke bare om metoder i klasserommet, men også om familie, økonomi, helse og kultur. Når vi jobber tverrfaglig blir det tydeligere hvordan alt dette henger sammen, og jeg tror det gjør oss til bedre lærere og rådgivere.
+U: Ulempen er at det er krevende å sette seg inn i så mange fagfelt på kort tid. Man føler ofte at man bare så vidt har forstått noe før man går videre til neste tema. Jeg tror også det kan være vrient å finne ut hva man egentlig er ekspert på når man er ferdig.
+
+P: ped
+F: Bedre helhetsforståelse
+U: Ingen spesielle
+
+P: ped
+F: Det er spennende å se hvordan andre fag løser lignende problemer. Helsefag har for eksempel mye å lære oss om veiledning
+U: Man kan føle seg litt utenfor når de andre bruker fagbegreper man ikke kjenner
+
+P: ped
+F: Hjelper meg å tenke kritisk om hva skolen egentlig er til for
+U: Kritikk uten løsninger blir litt frustrerende
+
+P: ped
+F: Gir et rikere bilde
+U: Krever mye av den enkelte, både tid og vilje til å sette seg inn i noe man ikke kan fra før.
+
+P: ped
+F: At vi kan lære av forskning fra mange felt, ikke bare pedagogikk, f.eks nevrovitenskap og lingvistikk
+U: Faren er at man tar med seg forskning man ikke forstår godt nok, sånn som myter om læringsstiler
+
+P: ped
+F: det er motiverende å se at det vi lærer har betydning utenfor faget
+U: litt usikker
+
+P: ped
+F: Får en større forståelse av samfunnet rundt skolen.
+U: Blir mye lesing
+
+P: ped
+F: Mer kreativitet i oppgaveløsningen
+U: Mangler noen ganger klare rammer for hva som forventes
+
+P: ped
+F: Jeg tror vi blir bedre forberedt på arbeidslivet, der man må jobbe med mange ulike yrkesgrupper. I skolen i dag er det ikke bare lærere, det er miljøterapeuter, helsesykepleiere, sosiallærere og mange andre.
+U: Rollene kan bli uklare når alle har litt kunnskap om alt.
+
+P: ped
+F: Variasjon
+U: Rot
+
+P: ped
+F: Flere måter å tilnærme seg et tema på.
+U: Det kan bli vanskelig å vite hvor man skal begynne.
+
+P: ped
+F: At man ikke tar ting for gitt. Når man ser hvordan ulike fag forklarer det samme, skjønner man at mye av det vi lærer er tolkninger og ikke fasit
+U: Kan gjøre det vanskelig å si hva man skal svare på eksamen
+
+P: ped
+F: Utvikling av sosial kompetanse og evne til å samarbeide
+U: noen er dårlige på å samarbeide og det går ut over alle. i tillegg er det vanskelig å si fra når man ikke kjenner hverandre fra før og bare skal jobbe sammen i noen uker
+
+P: ped
+F: Gir oss en mer kritisk og reflektert holdning til eget fag og praksis. Jeg har merket at jeg stiller flere spørsmål nå enn før.
+U: Det er ikke alltid lett å vite om det er tverrfagligheten eller bare det å bli eldre som har gjort det
+
+P: ped
+F: bredde i kunnskap
+U: tid
+
+P: ped
+F: Lærer å se elever som hele mennesker
+U: Det kan bli for mye ansvar på læreren
+
+P: ped
+F: Det skaper en arena der man kan dele erfaringer og lære av folk som har jobbet i andre deler av sektoren.
+U: Erfaringene er så ulike at det er vanskelig å sammenligne dem.
+
+P: ped
+F: At man kan se sammenhengen mellom teori og praksis på en bedre måte, fordi praksisfeltet uansett er tverrfaglig
+U: Teorien fra de ulike fagene sier av og til imot hverandre, og da vet man ikke hva man skal gjøre i praksis
+
+P: ped
+F: Man får innsikt i andres tankesett.
+U: Uenighet kan ta tid.
+
+P: ped
+F: Økt forståelse
+U: Mindre tid til eget fag
+
+P: ped
+F: Fordelen med tverrfaglig arbeid er at man får flere perspektiver på samme utfordring, og det gjør at løsningene blir bedre tilpasset virkeligheten. Jeg merker det særlig i praksis, der problemene sjelden er rent pedagogiske.
+U: Ulempen er at det kan være vanskelig å samordne, og at ansvaret pulveriseres.
+
+P: ped
+F: Mer engasjement
+U: Mindre struktur
+
+P: ped
+F: får sett ting i en større sammenheng, og blir bedre til å argumentere for egne valg
+U: man må bruke mye tid på å forstå de andre før man kan begynne
+
+P: ped
+F: Når vi jobber med lærerstudenter fra realfag lærer jeg mye om hvordan de tenker om problemløsning, og det har gjort meg mer strukturert.
+U: De synes nok noen ganger at vi i pedagogikk er litt vage.
+
+P: ped
+F: Jeg vet ikke helt, men det føles nyttig
+U: Vet ikke
+
+P: krim
+F: Kriminalitet har så mange årsaker at man trenger både juss, psykologi og sosiologi for å forstå det. Tverrfaglighet er nesten innebygd i faget.
+U: Det er lett at juridiske perspektiver dominerer fordi de har mest konkrete svar.
+
+P: krim
+F: Ser på problemer fra flere vinkler
+U: Kan bli for mange vinkler på samme sak, slik at man aldri kommer fram til en konklusjon. I en rapport må man til slutt velge, og det er vanskelig.
+
+P: krim
+F: At man får både det strukturelle og det individuelle perspektivet
+U: Det kan oppstå spenninger mellom forklaringer som legger vekt på individets ansvar og de som legger vekt på samfunnet
+
+P: krim
+F: forståelse for andre yrker, f.eks politi og barnevern
+U: ulik taushetsplikt gjør samarbeid vanskelig
+
+P: krim
+F: Det gir et mer nyansert bilde av hvorfor folk begår kriminalitet. Hvis man bare ser på det fra ett fag blir forklaringene ofte enkle og stigmatiserende. Jeg har særlig merket det når vi har hatt felles seminarer med psykologistudenter.
+U: Psykologistudentene og vi hadde ofte ulike syn på hvor mye man kan si om enkeltpersoner. Vi er vant til å tenke på grupper og strukturer, de på individet, og det tok tid før vi skjønte at vi snakket forbi hverandre.
+
+P: krim
+F: 1) mer kunnskap
+  2) bedre forståelse for andre yrker
+  3) bedre forebygging på sikt
+U: Mer jobb, rett og slett. Jeg vet at det er meningen, men når man har tre andre emner samtidig blir det tungt. Det er også vanskelig å vite hvor mye man skal lese av de andre fagenes pensum. Skal jeg forstå økonomi like godt som økonomene i gruppa? Det går jo ikke. Så man ender opp med å lese litt av alt og føle at man ikke helt har kontroll. I tillegg er det mange møter, og møter tar tid selv når de er gode. Til slutt satt jeg med følelsen av at jeg hadde jobbet dobbelt så mye som i et vanlig emne, men lært omtrent like mye, bare om andre ting.
+
+P: krim
+F: Lærer å se sammenhenger mellom politikk, lov og samfunn
+U: Ikke lett å vite hvor man skal begrense seg. Kriminalitet henger sammen med nesten alt, fra oppvekst og skole til økonomi og bolig, så hvor skal oppgaven stoppe?
+
+P: krim
+F: At man kan bidra til bedre politikk fordi man forstår flere sider av problemet
+U: Politikere vil ofte ha enkle svar, og tverrfaglige svar er sjelden enkle
+
+P: krim
+F: Kritisk tenkning
+U: Tidspress
+  
+  Alle hadde andre emner med frister samtidig, så prosjektet ble ofte nedprioritert
+
+P: krim
+F: Fordelen er at man kan utfordre stereotypier. Når flere fag ser på samme problem, er det vanskeligere å lene seg på enkle forklaringer om "kriminelle typer".
+U: Det kan også være at man blir så opptatt av kompleksiteten at man glemmer ofrene i det hele.
+
+P: krim
+F: Bedre løsninger
+U: Uenighet
+
+P: krim
+F: At man får en forståelse av hvordan ulike instanser jobber, noe som er helt avgjørende hvis man skal jobbe med forebygging
+U: Byråkratiet og ulike systemer gjør at det tverrfaglige samarbeidet ofte stopper opp i praksis
+
+P: krim
+F: nyttig
+U: tidkrevende
+
+P: krim
+F: Man får testet egne ideer mot folk som tenker annerledes, og blir bedre til å argumentere.
+U: Diskusjonene kan bli veldig polariserte, særlig når det gjelder straff.
+
+P: krim
+F: Jeg tror tverrfaglighet er helt nødvendig i et fag som kriminologi. Uten innspill fra andre fag blir vi en slags kommentatorer som står på sidelinjen. Med dem kan vi faktisk være med på å forme hvordan samfunnet møter kriminalitet.
+U: Det er ikke alltid at andre fag ønsker å høre på oss. Spesielt i rettssystemet er det en tendens til å se samfunnsvitenskap som litt synsing.
+
+P: krim
+F: Ser hvordan ting henger sammen
+U: Litt rotete
+
+P: krim
+F: Får en bredere forståelse for hvordan mennesker havner der de havner
+U: Det kan oppleves som at man unnskylder kriminalitet
+
+P: krim
+F: Det er givende å jobbe sammen med folk som brenner for det samme, men fra ulike ståsteder
+U: Det er ikke alltid man brenner for det samme, og da blir det krevende
+
+P: krim
+F: Mer innsikt i hvordan rettssystemet fungerer i praksis
+U: Fagspråket i juss er vanskelig å forstå
+
+P: krim
+F: Flere perspektiver gir bedre analyser.
+U: Det tar tid å integrere perspektivene.
+
+P: krim
+F: Lærer metoder fra andre fag, som statistikk og intervjuteknikk
+U: Det er krevende å lære nye metoder i tillegg til pensum
+
+P: krim
+F: Bedre forebygging
+U: Mer byråkrati. Flere instanser betyr flere møter, flere skjemaer og flere som må godkjenne ting.
+
+P: krim
+F: Man ser at det samme problemet kan ha helt forskjellige løsninger avhengig av hvilket fag man spør. Det er en øyeåpner.
+U: Det kan være vanskelig å velge mellom løsningene når alle virker fornuftige.
+
+P: krim
+F: samarbeid
+U: misforståelser
+
+P: krim
+F: Ofte er det i grenseland mellom fag at de mest interessante spørsmålene finnes.
+U: I grenselandet er det også ofte uklart hvem som har ansvar.
+
+P: krim
+F: Jeg ser bare fordeler egentlig, men hvis jeg må nevne noe så er det at det gir mer helhet.
+U: Kommer ikke på noe
+
+P: krim
+F: Får et mer realistisk syn på hvor vanskelig det er å endre ting i samfunnet
+U: Kan bli litt deprimerende.
+  
+  Når man ser hvor mange faktorer som må endres samtidig for at noe skal bli bedre, er det lett å miste motet.
+
+P: krim
+F: Økt forståelse for ulike yrkesgruppers arbeidshverdag
+U: Rollekonflikter
+
+P: krim
+F: Tverrfaglig arbeid lar oss koble kunnskap om individ, gruppe og samfunn, noe som er avgjørende for å forstå kriminalitet og kontroll.
+U: Det kreves mye forkunnskap for å bidra meningsfullt i tverrfaglige diskusjoner.
+
+P: krim
+F: interessante diskusjoner
+U: noen dominerer diskusjonene
+
+P: krim
+F: Mer kreative løsninger på kjente problemer
+U: Kreative løsninger er ikke alltid realistiske
+
+P: krim
+F: Det er lærerikt på mange plan. For det første lærer man innholdet i andre fag, og det har gitt meg en mye bedre forståelse av hvorfor kriminalitet oppstår og hvorfor det er så vanskelig å forebygge. For det andre lærer man hvordan andre fagfolk tenker, hva de legger vekt på og hva de tar for gitt. Det er nyttig fordi jeg sannsynligvis skal jobbe i et felt der man hele tiden må samarbeide med politi, barnevern, kriminalomsorg, helse og skole. For det tredje lærer man mye om seg selv. Jeg har oppdaget at jeg har vært ganske skråsikker på enkelte ting fordi jeg bare har lest én type litteratur, og det har vært sunt å bli utfordret. Til slutt vil jeg nevne at tverrfaglige seminarer har vært de mest engasjerende i studiet. Diskusjonene blir bedre når folk har ulike utgangspunkt, og man husker bedre det man har diskutert enn det man bare har lest. Jeg skulle ønske det var mer av det, og at det kom tidligere i studiet, slik at man fikk bygget videre på det.
+U: Det er krevende å holde oversikt over alt, og det er lett å føle seg dum når man ikke forstår det de andre snakker om. Det tar tid å venne seg til.
+
+P: krim
+F: Man blir bevisst på egne fordommer, både mot grupper i samfunnet og mot andre fag.
+U: Det er ubehagelig å bli konfrontert med egne fordommer, og noen trekker seg unna.
+
+P: krim
+F: At man forstår konteksten bedre
+U: Uklare roller i gruppa
+
+P: utv
+F: Utviklingsspørsmål handler om økonomi, helse, miljø, politikk og kultur på en gang. Det er umulig å forstå uten å jobbe tverrfaglig.
+U: Det er krevende å holde oversikt, og man kan fort ende opp med å si litt om alt og ikke noe om noe.
+
+P: utv
+F: Global forståelse
+  
+  Man lærer å se lokale problemer i en global sammenheng og omvendt
+U: Lite dybde i hvert enkelt fag. Man får en introduksjon til mye, men sjelden nok til å bruke det selvstendig etterpå.
+
+P: utv
+F: Får se hvordan ulike fag forstår "utvikling", det er overraskende forskjellig
+U: Vi brukte en hel uke på å bli enige om hva vi mente med bærekraft
+
+P: utv
+F: Det har lært meg at tekniske løsninger ikke fungerer hvis man ikke forstår de sosiale forholdene.
+U: Ingeniørstudentene vi samarbeidet med syntes vi var veldig opptatt av problemer og lite av løsninger.
+
+P: utv
+F: bredere perspektiv på verdens utfordringer
+U: Kan bli abstrakt, særlig når vi snakker om utvikling i store termer uten å knytte det til konkrete steder eller mennesker. Da mister jeg interessen litt.
+
+P: utv
+F: Jeg synes det gir mening fordi de store spørsmålene, som fattigdom og klima, ikke lar seg løse av ett fag. Det tverrfaglige gjør at vi kan se hvordan økonomiske beslutninger påvirker miljøet, som igjen påvirker helse og levekår. Uten den koblingen blir løsningene ofte kortsiktige.
+U: Det er lett at noen perspektiver blir oversett, særlig perspektivene til de som faktisk lever med problemene. Tverrfaglighet mellom akademiske fag er ikke det samme som å lytte til lokalbefolkningen.
+
+P: utv
+F: Mer relevante løsninger
+U: Tidkrevende prosesser
+
+P: utv
+F: At man lærer å se ting i sammenheng
+U: At man kan miste fokus på det man egentlig skulle svare på. I prosjektet vårt endte vi opp med å skrive om tre ulike ting fordi alle ville ha med sitt.
+
+P: utv
+F: Diversitet i tanker
+U: kommunikasjonsutfordringer, både faglig og rent praktisk. vi hadde ikke en felles plattform å dele ting på og alt ble spredd på mail, chat og ulike dokumenter
+
+P: utv
+F: Man blir bedre rustet til å jobbe i internasjonale organisasjoner der man samarbeider med folk fra alle mulige fagbakgrunner.
+U: Det kan bli vanskelig å finne jobb fordi arbeidsgivere vil ha spesialister.
+
+P: utv
+F: Det er spennende å lære om ting man ikke visste noe om
+U: Pensum blir veldig stort og sprikende, og det er vanskelig å vite hva man skal prioritere før eksamen. Mye av det leser man bare halvveis.
+
+P: utv
+F: Ser problemer i et større perspektiv
+U: Overveldende
+
+P: utv
+F: Får bedre forståelse av hvordan globale og lokale prosesser henger sammen
+U: Vanskelig å bruke det konkret. Jeg forstår sammenhengene bedre nå, men vet ikke helt hva jeg skal gjøre med den forståelsen i en jobb.
+
+P: utv
+F: Det har gitt meg et mer kritisk blikk på bistand og utviklingsprosjekter, fordi jeg ser hvor ofte de mislykkes når bare ett fag har styrt dem.
+U: Det kan bli mye kritikk og lite konstruktivt
+
+P: utv
+F: kombinere kunnskap
+U: forvirring
+
+P: utv
+F: Man får både teori og praksis, og ser hvordan økonomi og antropologi kan brukes sammen.
+U: Metodene er veldig ulike, og det er vanskelig å kombinere tall og fortellinger på en god måte.
+
+P: utv
+F: Det gir rom for nyskaping
+U: Det krever mye koordinering mellom folk som har ulike timeplaner, ulike frister i andre emner og ulike forventninger til hvor mye tid prosjektet skal ta.
+
+P: utv
+F: Jeg har fått et nettverk av folk fra mange land og fag. Det er kanskje det viktigste jeg tar med meg.
+U: Språkbarrierer i tillegg til faglige barrierer. Halve gruppa hadde ikke norsk som morsmål, og vi måtte skrive på engelsk, noe som gjorde det enda vanskeligere å være presise om begreper.
+
+P: utv
+F: Holistic understanding of development issues
+U: It can be too broad. You learn a little about many things but you are not sure what your own field is at the end.
+
+P: utv
+F: At man ser at verden er kompleks og at enkle løsninger sjelden fungerer
+U: Kan bli handlingslammet
+
+P: utv
+F: Får lært av hverandres styrker
+U: 1. ujevn deltakelse
+  2. vanskelig å finne tidspunkt å møtes
+  3. uklare forventninger fra emneansvarlig
+
+P: utv
+F: Bedre forberedt til arbeidslivet
+U: Mangler spesialisering
+
+P: utv
+F: Utviklingsstudier er tverrfaglig i seg selv, så det er vanskelig å se for seg faget uten. Fordelen er at vi får verktøy fra mange fag og kan velge det som passer best til problemstillingen.
+U: Ulempen er at man noen ganger føler at man ikke har et eget fag, men låner fra alle andre.
+
+P: utv
+F: Mer helhet
+U: Mindre konkret.
+  Vanskeligere å vite hva man skal svare på eksamen.
+
+P: utv
+F: Lærer seg å samarbeide med folk med annen bakgrunn
+U: Forskjellige forventninger til arbeidsmengde. Noen så på prosjektet som det viktigste emnet i semesteret, andre som noe de bare skulle bestå.
+
+P: utv
+F: nye vinkler på kjente problemer
+U: vanskelig å bli enige om problemstilling. alle hadde sin egen favoritt og det tok tre møter før vi kom fram til noe alle kunne leve med
+
+P: utv
+F: Bidrar til at man tenker mer på bærekraft i alle ledd.
+U: Bærekraft blir et moteord som alle bruker forskjellig.
+
+P: utv
+F: Får et mer kritisk syn på egen rolle som forsker og student
+U: Kan være vanskelig å takle den usikkerheten
+
+P: mko
+F: Når man jobber med kommunikasjon må man forstå både teknologien, språket og menneskene som skal ta imot budskapet. Tverrfaglighet gjør at man ser hele kjeden og ikke bare sin egen bit. Jeg har særlig hatt nytte av å samarbeide med folk fra informatikk, fordi de forstår plattformene vi publiserer på mye bedre enn oss.
+U: Informatikkstudentene snakket ofte om algoritmer som om de var nøytrale, mens vi var opptatt av makt og representasjon. Det ble mange lange diskusjoner som ikke alltid ledet til noe, og vi hadde dårlig tid til å levere.
+
+P: mko
+F: Kreativitet
+  Innovasjon
+  Nye nettverk
+U: Kaos
+
+P: mko
+F: Jeg får brukt både den estetiske og den analytiske siden av meg selv
+U: Vanskelig å bedømme hvilken side som skal styre
+
+P: mko
+F: Bedre forståelse av publikum
+U: Ulike faglige ståsteder gjør at man av og til snakker forbi hverandre i lang tid før noen oppdager det.
+
+P: mko
+F: Gir en bredere forståelse av medier og kultur
+U: Kan bli for teoretisk, og det er ikke alltid lett å se hvordan teoriene fra de ulike fagene skal brukes når vi faktisk skal lage noe.
+
+P: mko
+F: Det er inspirerende å se hvordan folk fra designfag jobber, de er mye mer praktiske og prøver ting ut fortere
+U: Vi og designerne hadde ulik oppfatning av hvor mye man skal planlegge før man begynner
+
+P: mko
+F: kulturforståelse
+U: tidsbruk
+
+P: mko
+F: Man får en rikere analyse når man kombinerer tekst, bilde og kontekst.
+U: Analysen kan bli for lang og uten fokus.
+  Vi hadde med alt alle ville ha med, og sensor kommenterte at oppgaven manglet en tydelig problemstilling.
+
+P: mko
+F: Bedre formidling
+U: Ingen
+
+P: mko
+F: At man ser kultur i sammenheng med økonomi og politikk, ikke som noe som står for seg selv
+U: Kulturfagene blir ofte sett på som mindre viktige i samarbeidet
+
+P: mko
+F: Nye ideer og metoder
+U: Mye å lære på kort tid
+
+P: mko
+F: Jeg tror det gjør meg mer attraktiv på arbeidsmarkedet, fordi kommunikasjonsjobber krever at man forstår mange felt.
+U: Samtidig er det vanskelig å forklare i et jobbintervju hva utdanningen min faktisk er.
+
+P: mko
+F: Lærer å se ting fra mottakerens side
+U: Mye prøving og feiling
+
+P: mko
+F: tverrfaglighet gir mer kreative og bedre prosjekter
+U: krever mer tid og planlegging enn vanlige oppgaver. Og hvis planen ikke holder, er det mange som blir påvirket
+
+P: mko
+F: Man lærer seg å forstå at det finnes flere riktige svar
+U: Det kan være frustrerende når man vil ha ett svar
+
+P: mko
+F: Får jobbet med virkelige caser fra arbeidslivet
+U: Casene er ofte for store til å løses ordentlig
+
+P: mko
+F: Et mer kritisk blikk på medier og hvordan de påvirker oss
+U: Kan bli litt negativt og kritisk hele tiden
+
+P: mko
+F: Innsikt i hvordan andre fagfolk jobber
+U: Krevende å samkjøre
+
+P: mko
+F: Bredere kunnskap, flere verktøy og bedre samarbeidsevner. Jeg har lært mye om meg selv gjennom å jobbe med folk som er veldig forskjellige fra meg
+U: At det til tider er vanskelig å få til en god gruppedynamikk når folk kommer fra fag med helt ulike arbeidsmåter
+
+P: mko
+F: Bedre prosjekter
+U: Mer konflikt, i hvert fall i vår gruppe. Vi var fem personer fra fire forskjellige program, og det ble tydelig ganske tidlig at vi hadde helt ulike ideer om hva et godt prosjekt var. De fra designfag ville lage noe visuelt og prøve seg fram, de fra medievitenskap ville analysere først og lage etterpå, og jeg selv ble stående litt i midten. Det endte med at vi delte oss i to, og produktet ble to halvdeler som ikke helt passet sammen. Jeg lærte mye av det, men jeg tror ikke det var meningen at det man skulle lære var hvordan man håndterer en gruppe som ikke fungerer. Emneansvarlig var lite tilgjengelig og sa bare at vi måtte finne ut av det selv. Hvis tverrfaglig arbeid skal fungere, tror jeg det trengs mye mer støtte i starten, for eksempel hjelp til å lage en felles plan og avklare roller. Ellers blir det fort de mest høylytte som bestemmer, og de andre melder seg ut.
+
+P: mko
+F: Det er morsomt å se hvordan et kulturelt fenomen ser ut fra et økonomisk perspektiv, og omvendt.
+U: Noen ganger føles det som vi snakker helt forskjellige språk. Et eksempel: i et prosjekt om kulturturisme brukte økonomene ordet "verdi" om penger, mens vi mente noe helt annet. Det tok et helt møte å oppdage det, og etterpå måtte vi skrive om store deler av teksten. Det var lærerikt, men jeg tror vi kunne unngått det hvis vi hadde startet med å snakke om begrepene våre.
+
+P: mko
+F: Gir dybde og bredde på en gang, hvis det gjøres riktig
+U: Hvis det gjøres feil, får man verken dybde eller bredde
+
+P: fil
+F: Filosofi kan bidra med begrepsavklaring i tverrfaglige prosjekter, og det er givende å se at det faktisk er nyttig for andre.
+U: Andre fag kan oppleve at vi stiller spørsmål ved alt og ikke kommer videre.
+
+P: fil
+F: Man får prøvd ut teoriene sine på konkrete problemer
+U: Teoriene passer ikke alltid til de konkrete problemene, og det kan føles som at man presser filosofien inn der den ikke hører hjemme.
+
+P: fil
+F: Det gir et mer konkret grunnlag for etiske diskusjoner. Det er lett å diskutere etikk i det abstrakte, men når man jobber med folk fra medisin eller teknologi blir dilemmaene virkelige.
+U: Det kan oppleves som at filosofien bare kommer inn som en "etikk-sjekk" på slutten, i stedet for å være med fra starten.
+
+P: fil
+F: Bedre argumentasjon.
+  Man må begrunne alt mye grundigere når de andre ikke deler ens forutsetninger.
+U: Lange diskusjoner
+
+P: fil
+F: Man ser at mange av de store spørsmålene i andre fag egentlig er filosofiske spørsmål i forkledning
+U: Det er ikke alle som setter pris på å få høre det
+
+P: fil
+F: lærer om empiri
+U: mindre teori
+
+P: fil
+F: Samarbeid med statsvitere har gjort at jeg forstår politisk teori på en ny måte. De er mer opptatt av hvordan institusjoner faktisk fungerer, mens vi er mer opptatt av hvordan de burde fungere. Begge deler er viktig.
+U: Det var vanskelig å finne en felles måte å skrive på. De ville ha empiri og kilder, vi ville ha argumenter.
+
+P: fil
+F: Klarere tenkning
+U: Mindre presisjon i begrepsbruken
+
+P: fil
+F: Får brukt filosofien på noe som betyr noe for folk
+U: Vet ikke helt
+
+P: fil
+F: Jeg tror tverrfaglighet er bra fordi den tvinger oss til å forklare oss bedre. Filosofer har en tendens til å skrive for hverandre.
+U: Samtidig kan det føre til at man forenkler for mye.
+
+P: fil
+F: Det gir nye spørsmål
+U: Få svar
+
+P: fil
+F: At man ser hvordan kunnskap er bygd opp på ulike måter i ulike fag, det er epistemologi i praksis
+U: Ulike kunnskapssyn kan krasje
+
+P: fil
+F: Nyttig for forståelse av samfunnet
+U: Mindre tid til klassisk filosofi. Jeg begynte på faget for å lese Platon og Kant, ikke for å skrive notater om etikk i bedrifter. Det er sikkert nyttig, men det er ikke det jeg trodde jeg skulle gjøre.
+
+P: fil
+F: Inspirasjon fra andre fag til egne problemstillinger.
+U: Kan bli spredt. Man hopper fra tema til tema og det er vanskelig å se hvordan alt henger sammen før helt på slutten av semesteret.
+
+P: fil
+F: Man blir mer ydmyk når man oppdager hvor mye andre fag vet som man selv ikke har tenkt på.
+U: Og man blir mindre ydmyk når man oppdager hvor lite de har tenkt over sine egne premisser
+
+P: fil
+F: Bredere forståelse
+U: Overfladisk kunnskap
+
+P: fil
+F: Filosofi og samfunnsøkonomi sammen har gitt meg en mye bedre forståelse av rettferdighet. Økonomene har modeller, vi har prinsipper, og når de møtes blir det interessant.
+U: Modellene og prinsippene peker ikke alltid i samme retning, og det er ikke lett å vite hva man skal gjøre da.
+
+P: fil
+F: kritisk refleksjon
+U: kan bli ufokusert
+
+P: fil
+F: Å kunne snakke med folk fra andre fag og forstå hva de holder på med
+U: Det tar tid å komme dit.
+  Og det er ikke alle som gidder.
+
+P: fil
+F: At man får se at filosofi er relevant
+U: At det kan bli overfladisk filosofi. Når man skal forklare et argument på fem minutter til folk som ikke har lest noe, blir det fort en karikatur av det det egentlig handler om.
+
+P: fil
+F: Bidrar til at man ikke tar egne premisser for gitt
+U: Kan bli uendelig diskusjon. Filosofer er vant til å diskutere uten mål, mens de andre i gruppa ville ha et svar til fredag.
+
+P: mus
+F: Museumsarbeid krever kunnskap om historie, formidling, konservering og digitale verktøy. Uten tverrfaglighet ville vi ikke klart å lage en eneste utstilling.
+U: Det er ofte uenighet om hva som er viktigst, gjenstanden eller fortellingen rundt den.
+
+P: mus
+F: Nye måter å formidle på
+U: Kostnader og tid. Prosjekter med mange fag blir dyrere og tar lengre tid, og det er ikke alltid resultatet blir så mye bedre at det er verdt det.
+
+P: mus
+F: Man lærer seg å se en gjenstand både som et historisk dokument, et estetisk objekt og et stykke materiale som skal tas vare på
+U: De ulike blikkene kan stå i konflikt når man skal bestemme hvordan noe skal stilles ut
+
+P: mus
+F: samarbeid med andre fagfolk
+U: ulike prioriteringer
+
+P: mus
+F: Gir et rikere og mer levende bilde av fortiden.
+U: Kan bli for mye informasjon for publikum. Når historikere, kunstfaglige og naturvitere alle skal ha med sitt, blir utstillingstekstene lange og tunge, og de besøkende leser dem ikke.
+
+P: mus
+F: Jeg har lært mye av å jobbe med folk fra informatikk om hvordan man kan bruke digitale verktøy i formidling. Vi lagde en app til en utstilling, og det hadde aldri gått uten dem. Samtidig tror jeg de lærte noe av oss om hvor viktig det er med kildekritikk og kontekst.
+U: Det var vanskelig å få dem til å forstå hvorfor vi brukte så lang tid på tekstene. For dem var det viktigste at appen fungerte, for oss at innholdet var riktig. Vi kom fram til et kompromiss, men det kostet.
+
+P: mus
+F: Bredde i kompetanse
+U: Mangler spesialister. I en gruppe der alle kan litt om alt, er det ingen som kan svare skikkelig når det kommer et vanskelig spørsmål.
+
+P: mus
+F: At vi kan nå flere typer publikum
+U: Prosjektene blir store og uoversiktlige
+
+P: mus
+F: Det gir meg et nytt syn på mitt eget fagområde
+U: Litt usikker på hva jeg skal svare her
+
+P: mus
+F: Man ser hvordan kulturarv henger sammen med samfunnsutvikling, identitet og politikk.
+U: Kulturarv blir noen ganger brukt politisk, og tverrfaglige prosjekter kan bli dratt inn i det.
+
+P: mus
+F: Lærerikt og gøy!
+  Man får se hvordan et museum faktisk fungerer bak kulissene.
+U: Krevende
+
+P: mus
+F: Får jobbet med konkrete prosjekter med ekte publikum
+U: Det er stressende når det er ekte publikum
+
+P: mus
+F: Det er viktig å forstå både de materielle og de immaterielle sidene ved kulturarv, og det krever flere fag
+U: Det er få steder i studiet der vi faktisk får jobbe sammen med andre fag
+
+P: mus
+F: kreativitet og nytenkning
+U: uklare roller
+
+P: mus
+F: Utstillinger blir bedre når mange fag er med
+U: Det tar lengre tid å lage dem
+
+P: mus
+F: At jeg forstår hva de andre i et museum faktisk gjør, og hvorfor de gjør det
+U: At man av og til tråkker hverandre på tærne
+
+P: mus
+F: Mer helhetlig forståelse av kulturarv
+U: Vanskelig å vite hva man skal prioritere
+
+P: mus
+F: Det skjerper evnen til å formidle, fordi man må gjøre seg forstått for folk som ikke har samme bakgrunn.
+U: Det kan bli en vanntynn versjon av faget.
+
+P: mus
+F: Nyttig
+U: Vet ikke
+
+P: mus
+F: Får innsikt i flere fagområder
+U: Lite fordypning
+
+P: bio
+F: Som biologistudent er det nyttig å forstå hvordan forskningen vår brukes i politikk og forvaltning. Ellers blir den bare liggende.
+U: Samfunnsfagene kan virke vage, og det er uklart for meg hva de egentlig mener når de ikke har tall.
+
+P: bio
+F: Ser anvendelser av faget
+U: Tar tid fra labarbeid og andre emner som allerede er tunge. Jeg skulle ønske det tverrfaglige var bygget inn i de vanlige emnene i stedet for å komme i tillegg.
+
+P: bio
+F: Det er fint å se at statistikk kan brukes i så mange forskjellige sammenhenger, også i fag jeg ikke hadde tenkt på
+U: Folk fra andre fag bruker ofte statistikk feil og det kan være frustrerende å rette på det uten å virke arrogant
+
+P: bio
+F: Bedre forståelse for samfunnet rundt forskningen
+U: Mindre tid til det faglige
+
+P: bio
+F: Biologiske problemer som tap av naturmangfold handler jo om hvordan mennesker bruker naturen, så uten samfunnsfag blir løsningene halve. Jeg lærte mye av et prosjekt der vi jobbet med folk fra økonomi om hvordan man kan sette verdi på økosystemtjenester, selv om jeg fortsatt er litt skeptisk til akkurat det.
+U: Det var vanskelig å bli enige om hvordan man kan måle noe som ikke har en pris. Økonomene ville ha tall på alt, vi var mer forsiktige. Diskusjonen var god, men vi rakk ikke å bli ferdige og oppgaven ble ganske overfladisk.
+
+P: bio
+F: Får se det store bildet
+U: Detaljer forsvinner
+
+P: bio
+F: nye problemstillinger
+U: krevende å forstå de andre, særlig når de bruker begreper fra samfunnsfag som virker veldig vage for meg. jeg er vant til at ting er definert presist
+
+P: bio
+F: Mer kreative løsninger på tekniske problemer
+U: Ikke alle forslag fra andre fag er gjennomførbare
+
+P: bio
+F: Man blir minnet på at matematikk ikke er hele verden, selv om det føles sånn noen ganger
+U: Det er vanskelig å forklare matematikk til folk som ikke har bakgrunn i det
+
+P: bio
+F: Bedre kommunikasjonsevner
+U: Det tar tid bort fra faget
+
+P: bio
+F: Jeg synes det er viktig å se hvilke etiske konsekvenser forskningen vår kan ha. Det tenker vi for lite på i realfag.
+U: Etikkdiskusjoner kan bli veldig lange og abstrakte
+
+P: bio
+F: Nyttig for å forstå anvendelse av modeller
+U: Modellene blir misforstått
+
+P: bio
+F: Bredere forståelse
+U: - mindre dybde
+  - mer stress mot slutten
+  - noen gjør mer enn andre
+
+P: bio
+F: Får forklart det jeg kan til andre og blir bedre til å formidle
+U: Vanskelig å bli tatt seriøst når man er realfagsstudent i en samfunnsfaglig gruppe. Når jeg sa noe om usikkerhet i dataene, ble det oppfattet som at jeg var negativ, ikke at jeg prøvde å hjelpe.
+
+P: inf
+F: Det er viktig for digitalisering at man forstår brukerne, ikke bare teknologien. Det har jeg lært mye om gjennom å jobbe med folk fra helse.
+U: Helse og IT har ganske ulike krav til hvordan ting skal dokumenteres. Helsefolkene ville ha alt skriftlig og godkjent, vi ville teste raskt og endre underveis. Det ble mange diskusjoner om dette.
+
+P: inf
+F: Helhetlig løsning
+U: Treg prosess
+
+P: inf
+F: man ser hvordan teknologi påvirker folk i hverdagen
+U: kan bli for mye prat om følelser og for lite om hvordan ting faktisk fungerer
+
+P: inf
+F: Informatikk blir mer meningsfullt når man jobber med reelle problemer fra andre fagfelt. Vi lagde et system for en helsetjeneste, og det var mye mer motiverende enn vanlige øvingsoppgaver.
+U: Kravene endret seg hele tiden, fordi helsefolkene ikke visste hva som var teknisk mulig. Det tok tid før vi forsto hverandre.
+
+P: inf
+F: Får se andre sider ved programmering
+U: Mindre tid til å kode, og det er tross alt det jeg skal jobbe med. Møtene tok mer tid enn selve utviklingen.
+
+P: inf
+F: Bedre systemer for brukerne
+U: Lang utviklingstid
+
+P: inf
+F: Brukermedvirkning og forståelse for hvordan teknologien faktisk blir brukt
+U: Ulike krav fra ulike fagfelt
+
+P: inf
+F: Det gjør meg bedre til å stille de riktige spørsmålene før jeg begynner å programmere
+U: Noen ganger vil jeg bare programmere
+
+P: inf
+F: Lærer å se teknologi i en sosial sammenheng
+U: Sosiale perspektiver kan være vanskelig å omsette i krav
+
+P: inf
+F: Synes det er spennende
+U: Vet ikke
+
+P: inf
+F: Får forstått hvorfor ting blir designet som de blir
+U: Lite tid er det største problemet. Tverrfaglige prosjekter krever at man først bruker tid på å forstå hverandre, så på å bli enige om hva man skal gjøre, og først deretter på selve arbeidet. I et vanlig emne går nesten all tiden til det siste. Når fristen er den samme, blir resultatet ofte mindre gjennomarbeidet enn det kunne vært. Jeg tror også at mange studenter, meg selv inkludert, undervurderer hvor mye tid den første fasen tar, og så blir det stress mot slutten. Det hadde hjulpet om emnene var lengre, eller om det var satt av tid i timeplanen til å jobbe sammen. Nå blir det ofte kvelder og helger, og da er det de som har jobb eller barn ved siden av studiene som faller fra.
+
+P: inf
+F: Innsikt i helsefaglige problemstillinger som jeg ikke kjente fra før
+U: Helsefagene bruker mange forkortelser og begreper som er vanskelige å henge med på
+
+P: inf
+F: Det gir en mer praktisk forståelse av data. Data kommer fra et sted og handler om mennesker, det glemmer man lett.
+U: Personvern gjør tverrfaglige prosjekter med helsedata veldig tungvinte. Vi brukte en stor del av semesteret på å vente på godkjenninger, og da vi endelig fikk tilgang hadde vi nesten ikke tid igjen til analysen.
+
+P: geo
+F: Geografi er tverrfaglig av natur, vi har både naturgeografi og samfunnsgeografi. Det gjør at man ser landskap og samfunn i sammenheng.
+U: Naturgeografene og samfunnsgeografene snakker ikke alltid så godt sammen, selv om vi er i samme fag.
+
+P: geo
+F: Kart og data kan brukes i mange fag
+U: Data blir brukt uten kontekst. Andre fag tar gjerne kartene og tallene våre uten å forstå hvordan de er laget eller hva de ikke viser.
+
+P: geo
+F: Forståelse for sammenhengen mellom natur og samfunn
+U: Krevende å kombinere metodene, siden naturgeografi og samfunnsgeografi samler inn data på helt forskjellige måter og stiller ulike krav til hva som er gyldig kunnskap.
+
+P: geo
+F: Man lærer om både klima, by og bygd
+U: Veldig bredt
+
+P: geo
+F: Nye perspektiver på steder man trodde man kjente
+U: Ingen spesielle ulemper
+
+P: lek
+F: Som lektorstudent i realfag er det nyttig å se hvordan fagene henger sammen, fordi elevene spør om det hele tiden: "hva skal vi med dette?"
+U: Det er lite tid i skolen til tverrfaglige prosjekter, så det vi lærer får vi kanskje ikke brukt.
+
+P: lek
+F: Eksempler fra virkeligheten
+U: Mindre tid til fag
+
+P: lek
+F: Gjør undervisningen mer relevant for elevene
+U: - krever mye planlegging
+  - vanskelig å få tid i en full timeplan
+  - ikke alle kollegaer er med på det
+
+P: lek
+F: Fysikk og kjemi blir mer forståelig når man ser dem sammen med biologi
+U: Det blir vanskeligere å holde oversikt over pensum
+
+P: lek
+F: tverrfaglige temaer i læreplanen gir mening
+U: vanskelig å vurdere elever i tverrfaglige oppgaver
+
+P: øko
+F: Økonomer trenger å forstå samfunn og politikk for å gi gode råd.
+U: Andre fag kan ha lite forståelse for økonomiske avveininger. Det er lett å si at noe er viktig, men vanskeligere å si hva man skal ta pengene fra. Det ble ofte vi økonomer som måtte være de kjedelige i gruppa.
+
+P: øko
+F: Modeller blir bedre når de bygger på kunnskap fra andre fag
+U: Det blir vanskeligere å beregne noe når man skal ta hensyn til faktorer som ikke lar seg tallfeste, og da kan resultatet bli mindre presist enn det ser ut som.
+
+P: øko
+F: Lærer hvordan atferd påvirker økonomien
+U: Kan bli mindre presist
+
+P: øko
+F: bredere analyse
+U: tidkrevende
+
+P: ret
+F: Jussen trenger innspill fra samfunnsfagene for å forstå hvordan lovene virker i praksis.
+U: Det juridiske språket gjør det vanskelig for andre å bidra. Jusstudentene snakket om ting som var helt selvsagt for dem, mens vi andre satt og googlet begreper under møtene.
+
+P: ret
+F: Får se rettsreglene i en sammenheng
+U: Kan bli for lite juridisk metode, og jusstudenter kan oppleve at det de har lært ikke blir tatt på alvor av de andre i gruppa.
+
+P: ret
+F: Nyttig å forstå hvordan andre yrker tenker
+U: Ulik forståelse av hva som er relevant
+
+P: ant
+F: Når man studerer kultur og samfunn i andre land, trenger man historie, språk, økonomi og politikk på samme tid. Jeg har merket at jeg forstår mye mer når jeg leser en avisartikkel fra regionen nå enn før, fordi jeg kan sette den inn i flere sammenhenger.
+U: Det er vanskelig å føle seg trygg på at man har forstått noe riktig når man bare har en introduksjon til hvert fag.
+
+P: ant
+F: Får utfordret egne kategorier
+U: Litt slitsomt i lengden å alltid være den som må forklare hvor faget mitt kommer fra og hvorfor det er relevant.
+
+P: ant
+F: Lærer metoder fra andre fag som jeg kan bruke i min egen forskning
+U: Det tar tid å lære nye metoder ordentlig
+
+P: ped
+F: Tverrfaglighet gjør at man ser mennesket i en større sammenheng. Det er viktig i pedagogikk, der vi lett kan bli for opptatt av læringsutbytte og glemme livet rundt
+U: Det kan bli vanskelig å vite hva som er pedagogikkens eget bidrag når psykologer, sosiologer og filosofer allerede har sagt det meste. Noen ganger føles det som om faget vårt bare låner fra andre.
+
+P: ped
+F: bedre samarbeid med foreldre og andre fagfolk
+U: mange møter
+
+P: ped
+F: Det gjør meg tryggere i møte med andre fagfolk
+U: - kan gjøre meg usikker på egen faglighet
+  - møtene tar mye tid
+  - vanskelig å samarbeide med foreldre som har sterke meninger
+
+P: tvp
+F: Det er en fordel at man får en bredere forståelse.
+U: Det er en fordel at man får en bredere forståelse.
+
+P: tvp
+F: lære nye ting
+U: lære nye ting
+
+P: tvp
+F: Jeg opplever at tverrfaglig arbeid gjør meg flinkere til å se hva som faktisk er kjernen i et problem. Når man må forklare det for noen som ikke har samme bakgrunn, blir det tydelig hva som er viktig og hva som bare er fagsjargong.
+U: Det er lett å bli sittende fast i diskusjoner om begreper. Vi brukte nesten to uker på å bli enige om hva "risiko" betydde i prosjektet vårt, fordi økonomene, psykologene og vi fra miljøfag mente helt forskjellige ting med det.
+
+P: tvp
+F: - man får øve på å samarbeide med folk som tenker annerledes
+  - man oppdager at eget fag har styrker man tok for gitt
+  - det blir lettere å se hvordan forskning kan brukes utenfor universitetet
+U: - det tar lang tid å komme i gang
+  - noen fag blir tatt mer på alvor enn andre
+  - vurderingen er ofte ikke tilpasset at vi har jobbet tverrfaglig, så det føles litt tilfeldig hvem som får god karakter
+
+P: tvp
+F: Det beste med tverrfaglighet for meg er at det har gjort studiene mindre ensomme. Man jobber mot noe felles, og hver person har en grunn til å være der. Det er en helt annen følelse enn å sitte alene med pensum.
+U: Det krever at alle bidrar, og hvis én person ikke gjør sin del er det vanskelig for de andre å ta over, siden ingen andre har den kompetansen.
+
+P: tvp
+F: At man lærer å tenke i systemer. Ting påvirker hverandre på måter man ikke ser hvis man bare har én faglig linse, for eksempel at et vedtak om transport får følger for helse, økonomi og natur på samme tid.
+U: Systemtenkning kan bli så stort at det blir umulig å avgrense, og da ender man opp med en oppgave som prøver å si noe om alt.
+
+P: tvp
+F: Jeg tror tverrfaglighet gjør oss bedre rustet til å møte problemer som ikke finnes ennå. Fagene vi har i dag ble laget for problemer fra før, og nye problemer passer sjelden inn i de gamle boksene. Når vi øver på å jobbe på tvers nå, blir vi kanskje bedre til å finne løsninger senere også. I tillegg merker jeg at jeg har blitt mer nysgjerrig generelt, også på ting som ikke har noe med studiet å gjøre.
+U: Jeg er litt bekymret for at vi blir for brede. Når jeg sammenligner meg med venner som tar mer tradisjonelle studier, føler jeg ofte at de kan mye mer om sitt felt enn jeg kan om noe. Det er ikke sikkert det er et problem på sikt, men det gir en usikkerhet nå.
+
+P: tvp
+F: Mer realistiske problemstillinger, fordi virkeligheten ikke er delt inn i fag slik universitetet er.
+U: Universitetet er ikke organisert for det. Emner, timeplaner og eksamener er laget for enkeltfag, så tverrfaglige ting blir ofte tungvint i praksis.
+
+P: tvp
+F: Det gir rom for kreativitet. I en gruppe der alle har samme bakgrunn kommer man ofte fram til de samme ideene, men når folk har ulik bakgrunn blir det flere overraskelser underveis. Mange av de beste ideene vi hadde kom fra spørsmål som virket dumme i starten.
+U: Det kan være vanskelig å vurdere hvilke ideer som er gode når man ikke har kompetanse på alle feltene. Da blir det fort den som snakker høyest som får gjennomslag.
+
+P: tvp
+F: Får koblet teori fra ett fag med data fra et annet, det har gitt meg mye mer forståelse enn å lese hver for seg
+U: krever mye av hver enkelt, og det er ikke alltid tydelig hva som er ens eget ansvar
+
+P: tvp
+F: Man blir flinkere til å se at det finnes flere måter å vite noe på. Noen fag stoler på eksperimenter, andre på tolkning eller argumentasjon, og alle har noe for seg.
+U: Det kan også gjøre en usikker. Hvis alle måter å vite på er gyldige, hvordan skal man da avgjøre hva som er riktig når de er uenige?
+
+P: tvp
+F: Jeg har fått bedre forståelse for hvorfor politiske beslutninger ofte blir som de blir. Når man ser et problem fra økonomi, juss og etikk samtidig, skjønner man at det sjelden finnes en løsning som er best på alle måter.
+U: Det har gjort meg litt mer kynisk, ærlig talt
+
+P: tvp
+F: Tverrfaglighet gjør at man kan angripe store spørsmål på en mer fullstendig måte. Et eksempel fra et emne jeg tok var spørsmålet om kunstig intelligens i helsevesenet. Der trengte vi informatikk for å forstå teknologien, medisin for å forstå hvordan den brukes, juss for personvern og filosofi for de etiske spørsmålene om ansvar. Uten alle fire hadde svaret blitt veldig snevert, og jeg tror vi hadde gått glipp av de viktigste problemene. Det var nok det emnet der jeg lærte mest.
+U: Samtidig var det det mest krevende emnet jeg har tatt. Vi hadde fire ulike forelesere som aldri var i samme rom, og det var opp til oss studentene å koble sammen det de sa. Noen ganger motsa de hverandre uten å kommentere det. Det er en ulempe ved tverrfaglighet som jeg tror handler mer om organisering enn om ideen i seg selv.
+
+P: tvp
+F: Lærer å kommunisere tydeligere, og å lytte mer enn jeg snakker
+U: Vanskelig når noen i gruppa ikke lytter tilbake
+
+P: tvp
+F: At man blir eksponert for ulike tankesett og arbeidsmetoder, som gjør at man kan velge den tilnærmingen som passer best til oppgaven i stedet for å bruke den samme hver gang
+U: Det tar tid å lære seg nye arbeidsmetoder godt nok til å bruke dem, og i mellomtiden kan resultatet bli dårligere enn om man bare holdt seg til det man kan
+
+P: tvp
+F: tverrfaglighet gjør at man ser problemer i sammenheng og ikke bare stykkevis og delt. det tror jeg er viktig for samfunnet
+U: det kan bli mye snakk og lite konkret, og vanskelig å bli enige om en retning
+
+P: tvp
+F: Jeg tenker at det viktigste er at man lærer seg å være uenig på en konstruktiv måte. Når man kommer fra ulike fag er man ofte uenig om ting som virker åpenbare, og man må lære å diskutere uten at det blir personlig.
+U: Det blir av og til personlig likevel, særlig når folk føler at faget deres blir kritisert.
+
+P: tvp
+F: Flere perspektiver på samme problem, og at man kan dekke hverandres svakheter. Ingen kan alt, men sammen kan man ganske mye.
+U: Gruppearbeid generelt har sine utfordringer, og de blir større når folk har ulik bakgrunn og ulike forventninger.
+
+P: tvp
+F: The main advantage for me is learning how other fields approach problems. I came from a natural science background and had never really thought about how social scientists build arguments.
+U: Sometimes it felt like we were speaking different languages, and a lot of time went into clarifying basic concepts before we could start working.
+
+P: tvp
+F: Jeg synes det er en stor fordel at man får prøvd seg på fag man ellers ikke ville valgt. Jeg hadde aldri tatt et filosofiemne på egenhånd, men nå ser jeg hvor nyttig det er for å tenke klarere om mitt eget fag.
+U: Ulempen er at noen av emnene føles som obligatoriske innslag uten sammenheng med resten av studiet.
+
+P: tvp
+F: Får bedre forståelse av hvordan kunnskap blir til
+U: Kan bli veldig abstrakt og langt fra det praktiske
+  
+  Spesielt når vi snakker om kunnskapssyn og vitenskapsteori, som jeg ikke helt ser nytten av ennå
+
+P: tvp
+F: Det gir en følelse av at det man lærer faktisk betyr noe. Når man jobber med et problem fra flere sider ser man hvorfor hver bit av kunnskapen er nødvendig.
+U: Det er krevende å holde motivasjonen oppe når prosjektet går tregt fordi alle må bli enige.
+
+P: ant
+F: Feltarbeid blir rikere når man har med seg noen som kan noe om økonomi eller helse. De ser ting jeg overser, og jeg ser ting de overser. Etterpå har vi et mer fullstendig bilde av hva som foregår.
+U: Det er ikke alle fag som er vant til å jobbe så åpent som vi gjør i felt, og det kan gi ubehagelige situasjoner når noen vil ha en fast plan for alt.
+
+P: ant
+F: At man lærer å se eget fag utenfra. Jeg har skjønt mye mer om hva antropologi er gjennom å forklare det til andre enn gjennom å lese om det.
+U: Det kan være slitsomt å hele tiden måtte rettferdiggjøre at kvalitativ forskning er forskning.
+
+P: ant
+F: Tverrfaglig arbeid gir mulighet til å kombinere nærhet og avstand. Vi i antropologi er gode på nærhet, på å forstå hvordan ting oppleves for folk. Andre fag er bedre på avstand, på å se mønstre og tall. Sammen kan man få både det store bildet og detaljene, og det tror jeg er nødvendig for å forstå samfunnet i dag. Jeg har fått mye mer respekt for statistikk etter å ha jobbet med folk som kan det.
+U: Ulempen er at det er lett at tallene får siste ord. I et prosjekt jeg var med på ble våre intervjuer brukt som "illustrasjoner" av funnene fra spørreundersøkelsen, i stedet for å være funn i seg selv.
+
+P: ant
+F: man lærer å stille spørsmål ved det som virker selvsagt, både i eget fag og andres
+U: det kan bli vanskelig å komme fram til noe konkret når alle stiller spørsmål ved alt
+
+P: ant
+F: Det er spennende å se hvordan ulike fag forstår begreper som "kultur" og "identitet". Det har gjort meg mer presis i hvordan jeg bruker dem selv.
+U: Når andre bruker begrepene løst, kan det skape misforståelser som er vanskelige å rydde opp i.
+
+P: ant
+F: Jeg har lært at det er mye å hente fra å jobbe med folk fra naturvitenskap, særlig når det gjelder miljøspørsmål. De har kunnskap om prosesser jeg ikke forstår, og jeg kan bidra med hvordan folk lever med og tolker de prosessene.
+U: Tidsperspektivene er forskjellige. Naturviterne vil gjerne ha resultater raskt, mens feltarbeid tar tid.
+
+P: ant
+F: Bredere forståelse av samfunnsproblemer, og at man blir mindre naiv i forhold til hvor enkelt det er å løse dem
+U: Mer arbeid enn vanlige emner, og ikke alltid like mye uttelling for det
+
+P: ant
+F: Det gjør at man kan jobbe med problemer på flere nivåer samtidig, fra det personlige til det globale.
+U: Nivåene kan være vanskelige å koble sammen i en tekst.
+
+P: ant
+F: Jeg synes tverrfaglighet er nyttig fordi verden er rotete og fagene er ryddige. Man trenger flere ryddige fag for å forstå en rotete verden.
+U: Hvert fag har sin egen måte å rydde på, og de passer ikke alltid sammen.
+
+P: ant
+F: - nye metoder
+  - nye spørsmål
+  - nye venner
+U: - lite tid
+  - ulik skrivestil
+
+P: ant
+F: Det har gjort meg mer bevisst på hvilke etiske utfordringer som finnes når man forsker på mennesker. Andre fag har andre regler, og det har vært lærerikt å sammenligne.
+U: Etiske regler fra ulike fag kan være vanskelige å forene i ett prosjekt. Psykologene hadde andre regler for samtykke enn oss, og det tok tid å bli enige om hvilke som skulle gjelde.
+
+P: ant
+F: Man lærer å formidle til folk som ikke deler ens faglige utgangspunkt. Det er en ferdighet som er nyttig i nesten alle jobber.
+U: Det er ikke alltid man får tid til å lære det ordentlig, og da blir det mest frustrasjon.
+
+P: ant
+F: Mer mangfold i perspektiver og metoder gir en mer robust forståelse av det man studerer, fordi svakhetene i én metode kan dekkes av styrkene i en annen. Jeg ser det som en slags triangulering, bare på tvers av fag i stedet for innenfor ett fag.
+U: Triangulering forutsetter at man faktisk klarer å sammenligne resultatene, og det er vanskelig når fagene måler helt forskjellige ting.
+
+P: ant
+F: Lærer å jobbe i team
+U: Teamarbeid kan være utfordrende når folk har forskjellige mål med studiet
+
+P: ped
+F: Pedagogikk handler om mennesker i alle aldre og situasjoner, så det er naturlig å trekke inn psykologi, sosiologi og filosofi. Tverrfaglighet gjør at vi forstår læring som noe mer enn det som skjer i klasserommet.
+U: Det er mye å holde styr på, og noen ganger blir det uklart hva som er pedagogikkens eget bidrag til samtalen.
+
+P: ped
+F: Jeg har merket at jeg tenker mer helhetlig om elever etter at vi hadde et emne sammen med sosionomstudenter. De ser familien og hjemmet på en annen måte enn vi gjør, og det har gjort meg mer oppmerksom på hva som skjer utenfor skolen.
+U: Det var vanskelig å bli enige om hvem som har ansvar for hva i en sak som berører både skole og barnevern.
+
+P: ped
+F: Det gir flere verktøy i verktøykassen når man skal hjelpe noen å lære
+U: Kan være vanskelig å velge hvilket verktøy man skal bruke
+
+P: ped
+F: Fordelen er at man får et mer nyansert bilde av utdanning. Jeg har lært mye om hvordan økonomi og politikk påvirker hva som skjer i skolen, noe jeg ikke tenkte så mye på før. Det har gjort meg mer kritisk til enkle løsninger som blir lansert i media, for eksempel at alt kan løses med flere lærere eller mer teknologi. Det er sjelden så enkelt.
+U: Ulempen er kanskje at man kan bli litt handlingslammet. Når man ser hvor mange faktorer som spiller inn, blir det vanskelig å avgjøre hvor man skal begynne for å gjøre en forskjell. Jeg tror også det er en risiko for at vi blir så teoretiske at vi mister kontakten med praksis.
+
+P: ped
+F: Lærer hvordan andre yrkesgrupper jobber med barn og unge, og hvordan man kan samarbeide bedre rundt dem
+U: Kan bli mange instanser og lite helhet for barnet likevel. Tverrfaglighet er bra i teorien, men i praksis kan det bety at ingen tar ansvaret og at familien må fortelle historien sin ti ganger.
+
+P: ped
+F: Jeg synes tverrfaglighet gjør undervisningen mer spennende, både for oss som studenter og for elevene vi skal undervise senere. Det er lettere å engasjere seg når man ser hvordan ting henger sammen.
+U: Det krever mye planlegging, og det er ikke alltid man har tid til det i en travel skolehverdag.
+
+P: ped
+F: 1) man ser eleven i en større sammenheng
+  2) man får bedre samarbeid med andre fagfolk
+  3) man blir mer bevisst på egne verdier
+U: 1) tidkrevende
+  2) kan gi uklare roller
+  3) ikke alltid støtte fra ledelsen
+
+P: ped
+F: At man får innsikt i forskning fra andre fagfelt som kan si noe om læring, for eksempel fra psykologi og nevrovitenskap
+U: Noe av den forskningen blir brukt feil i skolen, og man trenger kunnskap for å skille god forskning fra myter
+
+P: ped
+F: Det er lettere å se hvorfor ting er som de er når man har flere fag å forklare med. Jeg tenker særlig på hvorfor noen elever faller ut av skolen, det handler om så mye mer enn motivasjon.
+U: Kan bli vanskelig å vite hva skolen faktisk kan gjøre noe med, og hva som ligger utenfor.
+
+P: ped
+F: Bedre forståelse for at læring skjer i sosiale sammenhenger, og at det ikke bare er hodet til den enkelte som teller
+U: Teoriene blir mange, og det kan være ikke lett å skjønne hvilken som passer i hvilken situasjon
+
+P: ped
+F: Samarbeid med lærerstudenter fra andre fag har gitt meg mange ideer til hvordan jeg kan gjøre undervisning mer praktisk og variert.
+U: Vi hadde forskjellige syn på hva som er god undervisning, og noen var lite åpne for andre måter å gjøre det på.
+
+P: ped
+F: Lærer å tenke på læring som noe som skjer hele livet, ikke bare på skolen
+U: Kan bli veldig vidt
+
+P: ped
+F: Jeg tror tverrfaglighet er viktig fordi utfordringene i skolen er sammensatte. Psykisk helse, utenforskap, digitalisering og ulikhet er ikke noe pedagogikk kan løse alene.
+U: Når mange fag skal ha en mening om skolen, blir det lett mange meninger og lite handling.
+
+P: krim
+F: Det har gitt meg en bedre forståelse av hvordan straff faktisk virker, fordi vi har lest både juridisk teori, psykologisk forskning og sosiologiske studier om fengsel. Hver for seg gir de et ufullstendig bilde, men sammen blir det mye tydeligere hvorfor noen ting fungerer og andre ikke.
+U: Det er ikke alltid enighet om hva som er målet med straff, og da blir det vanskelig å si om noe "fungerer". Det er mer et politisk spørsmål enn et faglig.
+
+P: krim
+F: Jeg synes det er nyttig å lære om hvordan politi, barnevern og helsevesen jobber, siden mange av dem vi studerer møter alle disse instansene. Det gjør at man forstår systemet bedre og kanskje kan bidra til bedre samarbeid senere.
+U: Det er ofte vanskelig å få innsyn i hvordan instansene faktisk jobber, så det blir mest teori.
+
+P: krim
+F: At man kan se på kriminalitet både som et individuelt valg, et sosialt fenomen og et juridisk begrep. De tre perspektivene gir veldig forskjellige svar på hva man bør gjøre.
+U: Når svarene er så forskjellige, er det vanskelig å vite hvilket perspektiv man skal legge mest vekt på.
+
+P: krim
+F: mer helhetlig syn på årsaker til kriminalitet, ikke bare enkle forklaringer
+U: det blir mye å sette seg inn i på kort tid og man føler ofte at man bare skraper i overflaten
+
+P: krim
+F: Det gjør at vi kan bidra med noe i den offentlige debatten, som ofte er veldig forenklet. Når man har sett et problem fra flere sider er det lettere å forklare hvorfor enkle løsninger som strengere straffer ikke alltid virker.
+U: Folk vil ofte ikke høre at ting er komplisert. Når vi presenterte prosjektet for en kommune, ville de bare ha et tiltak de kunne sette i gang, ikke en lang liste med forbehold fra fem fag.
+
+P: krim
+F: Jeg har lært mye av å samarbeide med jusstudenter. De er veldig presise og strukturerte, noe jeg har tatt med meg i mine egne oppgaver.
+U: Samtidig kan de være litt lukket for kritikk av rettssystemet, og det skapte noen spenninger.
+
+P: krim
+F: Lærer statistikk og metode fra andre fag, som gjør at jeg kan lese forskning mer kritisk
+U: Metodekursene er krevende og passer ikke alltid til det vi skal bruke dem til
+
+P: krim
+F: Tverrfaglighet er nødvendig for å forstå hvordan kontroll og makt fungerer i samfunnet. Både juss, sosiologi, psykologi og historie har viktige bidrag, og uten dem blir analysen mangelfull. Jeg har også lært mye om hvordan teknologi brukes i overvåkning, noe som krever kunnskap om informatikk som jeg ikke hadde før. Det har vært en øyeåpner.
+U: Det er krevende å holde seg oppdatert på så mange felt samtidig, og jeg føler noen ganger at jeg vet litt om mye men ikke nok om noe. Særlig teknologidelen går så fort at det er vanskelig å henge med.
+
+P: krim
+F: Man lærer å se saken fra både offer og gjerningsperson sin side
+U: Kan være følelsesmessig krevende
+
+P: krim
+F: Det gir meg flere måter å tenke på når jeg skal skrive oppgaver
+U: Det er uklart hvilke teorier sensor forventer når oppgaven er tverrfaglig. Er det en kriminolog eller en jurist som skal rette? Det gjør det vanskelig å skrive.
+
+P: krim
+F: Bedre forståelse av samspillet mellom lovverk og samfunn, og hvordan de påvirker hverandre over tid.
+U: Lovverket endrer seg sakte, og det kan være frustrerende når forskningen peker i en annen retning.
+
+P: utv
+F: Jeg har lært at man må forstå både økonomien, politikken og kulturen i et land for å si noe fornuftig om utvikling der. Mange prosjekter har feilet fordi de bare har sett på én av delene. Gjennom studiet har jeg fått verktøy fra flere fag som gjør at jeg kan stille bedre spørsmål, selv om jeg ikke alltid har svarene.
+U: Det er vanskelig å bli virkelig god i noe når man skal dekke så mye. Jeg føler meg ofte som en generalist i et felt fullt av spesialister.
+
+P: utv
+F: Man ser hvordan klimaendringer, fattigdom og konflikt henger sammen, og at det ikke holder å jobbe med én av dem om gangen
+U: Det blir et så stort tema at det er vanskelig å se hva man selv kan bidra med
+
+P: utv
+F: Det beste er å møte folk som har jobbet i felt i andre land, og høre hvordan teori og praksis møtes. Det har gitt meg et mer realistisk syn på hva utviklingsarbeid faktisk innebærer.
+U: Det realistiske synet kan være ganske nedslående.
+
+P: utv
+F: Utvikling er et tverrfaglig felt, så det gir mening å lære det på den måten. Man får både et økonomisk, et politisk og et sosialt blikk.
+U: Kan bli mye teori og lite metode. Vi lærer om mange perspektiver, men vet ikke alltid hvordan vi skal undersøke noe selv når vi skal skrive bacheloroppgaven.
+
+P: utv
+F: Får brukt kunnskap fra flere fag til å forstå konkrete case, som vannforvaltning eller matsikkerhet.
+U: Casene er ofte så komplekse at man bare får sett på en liten del av dem.
+
+P: utv
+F: Fordelen er at vi lærer å tenke kritisk om hvem som definerer problemene og løsningene. Det er ofte forskere og organisasjoner fra nord, og tverrfagligheten har gjort meg mer oppmerksom på det.
+U: Kritikken kan bli så sterk at man mister troen på at noe kan gjøres.
+
+P: utv
+F: tverrfaglig samarbeid gir bedre og mer bærekraftige løsninger fordi man tar hensyn til flere sider
+U: tar lengre tid og krever mer ressurser, og det er ikke alltid organisasjonene har råd til det. da blir det tverrfaglige ofte det første som kuttes
+
+P: utv
+F: Det har gjort meg mer ydmyk i møte med kompleksiteten i verden. Jeg trodde jeg skjønte hvorfor land er fattige da jeg begynte, nå skjønner jeg at det er mye mer komplisert enn det.
+U: Ydmykheten kan gjøre det vanskelig å ta standpunkt når man må.
+
+P: mko
+F: Kommunikasjon er et fag som låner fra lingvistikk, psykologi, sosiologi og design. Å jobbe tverrfaglig gjør at jeg forstår hvor de ulike teoriene kommer fra og hvordan de kan brukes sammen. Det gjør meg tryggere når jeg skal planlegge en kampanje eller analysere et medieinnhold.
+U: Det kan være vanskelig å få oversikt, og teoriene fra ulike fag sier av og til motsatte ting om hvordan folk tar imot budskap.
+
+P: mko
+F: At man kombinerer kreativitet med analyse, og at man ser kultur fra både et produksjons- og et publikumsperspektiv
+U: Kreative og analytiske folk jobber i ulikt tempo, og det skaper friksjon
+
+P: mko
+F: Lærer meg å forstå kulturelle forskjeller i kommunikasjon, noe som er viktig når man jobber internasjonalt.
+U: Det er lett å generalisere om kulturer når man bare har litt kunnskap.
+
+P: mko
+F: Jeg synes tverrfaglige prosjekter er de mest givende i studiet. Man får laget noe ekte, og man lærer av folk som har helt andre styrker enn en selv.
+U: De er også de mest slitsomme, fordi alt må forhandles.
+
+P: mko
+F: Får se hvordan medier, teknologi og samfunn påvirker hverandre, noe som er helt sentralt for å forstå den tiden vi lever i
+U: Teknologien endrer seg så raskt at pensum blir utdatert før vi er ferdige med emnet. Det gjør det vanskelig for de teoretiske fagene å henge med.
+
+P: mko
+F: Bredere forståelse av hva kultur er, og hvordan den formes av økonomi og politikk
+U: Kulturfaget kan bli redusert til et verktøy for andre formål
+
+P: mko
+F: Man blir flinkere til å tilpasse budskapet til ulike mottakere når man har jobbet med folk fra mange fag
+U: Det kan bli så tilpasset at budskapet blir utydelig
+
+P: fil
+F: Filosofi blir mer levende når man bruker den på problemer andre fag jobber med. Jeg har særlig hatt glede av å jobbe med etikk sammen med medisinstudenter, der spørsmålene om liv og død er veldig konkrete. Det har gjort at jeg forstår teoriene bedre, og jeg tror de har fått noe ut av å tenke mer systematisk om dilemmaene de møter.
+U: Det er ikke alltid tid til den grundige tenkningen filosofien krever når man jobber med folk som må ta beslutninger raskt. Da blir filosofien lett redusert til noen sjekklister.
+
+P: fil
+F: Man ser at filosofiske spørsmål dukker opp overalt, også i fag som virker veldig praktiske
+U: Det er ikke alle som vil innse det
+
+P: fil
+F: Det gir meg mulighet til å teste argumentene mine mot empiri, noe filosofer ikke alltid gjør
+U: Empirien kan være rotete og passe dårlig med tydelige argumenter
+
+P: fil
+F: Lærer å skrive for et bredere publikum, ikke bare for andre filosofer
+U: Kan føre til at man mister noe av presisjonen
+
+P: fil
+F: Tverrfaglig arbeid viser at begrepsanalyse faktisk er nyttig. Mange uenigheter mellom fag handler om at man bruker samme ord om forskjellige ting, og der kan filosofi hjelpe.
+U: Det kan oppfattes som pirk av de andre i gruppa.
+
+P: fil
+F: Jeg har fått større respekt for naturvitenskap gjennom å samarbeide med fysikkstudenter om vitenskapsfilosofi. De vet mye om hvordan forskning faktisk foregår, som filosofer ofte bare har teorier om.
+U: Fysikerne var noen ganger utålmodige med spørsmål som de syntes var unødvendige.
+
+P: fil
+F: nye perspektiver på gamle spørsmål
+U: lite tid til fordypning
+
+P: mus
+F: Det gjør at jeg forstår hvordan et museum fungerer som helhet, og ikke bare den delen jeg selv skal jobbe med. Konservatorer, formidlere, kuratorer og teknikere må alle samarbeide for at en utstilling skal bli god, og jeg har lært mye av å se hvordan de tenker.
+U: Ulike yrkesgrupper i museet har ulike prioriteringer, og det kan være vanskelig å finne en balanse mellom å ta vare på gjenstandene og å vise dem fram.
+
+P: mus
+F: Får lært om både historie, kunst, naturvitenskap og formidling, alt på en gang. Det gjør studiet variert og spennende.
+U: Det kan bli litt for variert, og det er vanskelig å vite hva man egentlig spesialiserer seg i.
+
+P: mus
+F: Digital formidling blir mye bedre når man har med seg noen som kan teknologi
+U: Teknologien blir fort viktigere enn innholdet. Vi brukte mer tid på å få skjermene til å virke enn på å skrive gode tekster til utstillingen.
+
+P: mus
+F: Bedre forståelse for publikum gjennom samarbeid med folk fra pedagogikk og psykologi. Det har endret hvordan jeg tenker om utstillingstekster.
+U: Det kan føles som at man forenkler for mye for å nå et bredt publikum.
+
+P: mus
+F: Lærer å se kulturarv fra flere perspektiver, også perspektivene til de som ikke ble representert i de gamle samlingene.
+U: Det kan skape ubehagelige diskusjoner om hvem som eier historien. Vi hadde en gjenstand fra en samisk samling, og det var helt ulike meninger i gruppa om hvordan den skulle vises, eller om den skulle vises i det hele tatt. Diskusjonen var viktig, men vi var ikke forberedt på den.
+
+P: mus
+F: man får jobbet praktisk med ting
+U: praktisk arbeid tar mye tid fra teorien
+
+P: bio
+F: Det er viktig å forstå hvordan biologisk kunnskap blir brukt i forvaltning, og det lærer man best ved å jobbe med folk fra samfunnsfag og juss. Jeg har særlig lært mye om hvordan politiske avveininger påvirker hvilke arter som blir beskyttet. Det har gjort meg mer bevisst på at forskningen min ikke bare handler om naturen, men også om mennesker.
+U: Det kan være frustrerende når politiske hensyn går foran det faglige. Jeg forstår at det er sånn det fungerer, men det er vanskelig å akseptere når man vet hva konsekvensene blir for naturen.
+
+P: bio
+F: Lærer meg å forklare biologiske prosesser til folk uten naturvitenskapelig bakgrunn. Det er nyttig hvis jeg skal jobbe i forvaltning.
+U: Forenklingene kan gi feil inntrykk av hvor sikker kunnskapen er. Når jeg forklarer en modell for folk fra samfunnsfag, høres det fort ut som en fasit, selv om det er store feilmarginer.
+
+P: bio
+F: Statistikk og biologi sammen gir en mye bedre forståelse av data enn hver for seg
+U: Det er krevende å lære statistikken godt nok
+
+P: bio
+F: Får se at matematikken jeg lærer faktisk kan brukes på virkelige problemer, f.eks i epidemiologi eller klimamodeller.
+U: Anvendelsene blir ofte forenklet så mye at matematikken forsvinner.
+
+P: bio
+F: Jeg synes det er bra å bli utfordret på hvorfor forskningen vår er viktig. Vi tar ofte for gitt at grunnforskning er verdifull, men det er ikke alle som ser det.
+U: Det kan føles som om man må rettferdiggjøre faget sitt hele tiden.
+
+P: inf
+F: Det er nyttig å samarbeide med folk fra samfunnsfag når man utvikler systemer, fordi de er flinke til å tenke på hvem som blir utelatt. Vi som programmerer tenker ofte på den typiske brukeren og glemmer alle de andre.
+U: Det kan ta lang tid å få på plass kravene når mange skal ha en mening om dem.
+
+P: inf
+F: Lærer å se teknologien fra brukerens side, ikke bare fra utviklerens
+U: Brukerne vet ikke alltid hva de vil ha
+
+P: inf
+F: Jeg har jobbet med helsestudenter i et prosjekt om digitale verktøy for eldre. Det var veldig lærerikt å se hvor forskjellige behovene var fra det vi hadde tenkt oss på forhånd. Vi måtte lage om nesten hele løsningen etter første møte med brukerne, og det hadde vi ikke skjønt uten dem.
+U: Vi brukte mye tid på å lage løsninger som viste seg å ikke passe, og fristen var den samme. Det ble stressende mot slutten.
+
+P: inf
+F: Bedre forståelse av etikk og personvern, som er viktig i alt vi lager
+U: Etikk og personvern blir ofte behandlet som et hinder i stedet for som en del av designet. Det er nok en ulempe ved hvordan vi i informatikk er vant til å tenke, men den blir tydelig i møte med andre fag.
+
+P: geo
+F: Samarbeid med planleggere og arkitekter har lært meg mye om hvordan byer faktisk blir bygd, og hvor mange hensyn som må tas. Det har gjort meg mer interessert i den samfunnsgeografiske delen av faget.
+U: Planprosesser er trege og fulle av kompromisser, og det er vanskelig å se hvor geografien kommer inn.
+
+P: lek
+F: Som framtidig lærer i naturfag og matematikk ser jeg at elevene lærer mer når fagene henger sammen. Jeg har prøvd det i praksis, og elevene var mer engasjerte når vi jobbet med et prosjekt om energi som brukte både fysikk, matte og samfunnsfag.
+U: Det tok mye tid å planlegge, og ikke alle lærerne på skolen var like interessert i å bidra.
+
+P: øko
+F: Får sett hvordan økonomiske modeller kan brukes på andre områder, som helse og miljø, og at de av og til trenger å justeres når de møter virkeligheten
+U: Andre fag kan være skeptiske til økonomiske modeller, noen ganger med god grunn
+
