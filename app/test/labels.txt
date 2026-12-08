@@ -1385,3 +1385,6 @@ Summary of this question	field: Fereday and Muir-Cochrane 2006, stage 3, summari
 Save summary	software: Save (design round 57)
 Borderline B	field: Marton 1986, borderline excerpts kept aside to sharpen a category (design round 57)
 B borderline,	field: key for Borderline, Marton 1986 (design round 57)
+Topics	field: clustering and topic models (Grimmer, Roberts and Stewart 2022); cluster share by group, method variants item 4
+Topic	field: clustering and topic models (Grimmer, Roberts and Stewart 2022); cluster share by group, method variants item 4
+Cluster	field: clustering and topic models (Grimmer, Roberts and Stewart 2022); cluster share by group, method variants item 4
