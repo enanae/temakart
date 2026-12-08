@@ -82,7 +82,7 @@ export { renderMemosStep, renderMemosPage } from './memosStep.js';
 // answers are found, from a workspace that can draw it (design round 29).
 // memoTarget(about): how the screen names and opens an answer a memo is about.
 // outputs(box, draw): draws the Draft and exports sheet (design round 35).
-export function wireProjectBar(container, { project, method, explain = null, memoTarget = null, onChange = () => {}, openMemos = () => {}, outputs = null }) {
+export function wireProjectBar(container, { project, method, explain = null, memoTarget = null, onChange = () => {}, openMemos = () => {}, outputs = null, steps = () => [] }) {
   const find = (selector) => $(selector, container) ?? $(selector);
   const methodBox = $('#projectMethod', container);
   const historyBox = $('#projectHistory', container);
@@ -107,7 +107,7 @@ export function wireProjectBar(container, { project, method, explain = null, mem
   const showMemos = () => {
     memosBox.innerHTML = `${CLOSE}<h2 tabindex="-1">Memos</h2><div class="sheetMemos"></div>`;
     const body = $('.sheetMemos', memosBox);
-    renderMemosStep(body, { project, memoTarget, onChange: () => { onChange(); showMemos(); } });
+    renderMemosStep(body, { project, memoTarget, onChange: () => { onChange(); showMemos(); }, steps: steps() });
   };
 
   const showOutputs = () => {

@@ -60,7 +60,7 @@ const RENAMED_STEPS = Object.freeze({ 'Theoretical saturation': 'Theoretical sam
 const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -68,6 +68,9 @@ export class Project {
     this.visitedSteps = new Set(visitedSteps.map(renamedStep)); // names of the steps opened (design round 29)
     this.workedSteps = new Set(workedSteps.map(renamedStep)); // names of the steps where work was saved (design round 33: marks show work, not visits)
     this.workStep = Number.isInteger(workStep) ? workStep : null; // the step of the last real work: where Continue goes (design round 29, part 4)
+    // Design round 41 (round 14): the step a memo on the project said to start
+    // at next time. Continue follows it until the next real work.
+    this.plan = plan?.label ? { label: plan.label, at: plan.at ?? null } : null;
     this.rounds = rounds; // epic H12: [{ n, at, note, saved }] for each round finished
     this.deid = Deidentification.fromJSON(deid); // epic B: decisions on words that may identify a student
     this.wordForms = { ...wordForms }; // epic C1: { word: [forms the person added] }
@@ -137,6 +140,7 @@ export class Project {
     this.step = null; // the new route starts at its first step
     this.visitedSteps = new Set();
     this.workStep = null;
+    this.plan = null; // a plan names a step of the old route
     if (otherLoop) { this.rounds = []; this.loopEnded = null; } // another method's loop starts at round 1
     this.history.add(`${first ? 'Chose' : 'Changed'} the method: ${label}`, { ...METHOD, flag: resets.length ? `Back to this method’s defaults: ${resets.join('; ')}. The codes stay.` : '' });
     if (this.help === null) this.history.add(`Chose when the computer helps: ${HELP_NAMES[help]}`, METHOD);
@@ -727,10 +731,23 @@ export class Project {
   }
 
   // label: what the memo is about, in words. also: more things it is about.
-  writeMemo(about, text, label, also = []) {
+  // next: for a memo on the whole project, the label of the step to start
+  // at next time (design round 41), or null.
+  writeMemo(about, text, label, also = [], { next = null } = {}) {
     const memo = this.memos.add(about, text, Date.now(), also);
-    this.history.add(about.kind === 'project' ? 'Wrote a memo on the project' : `Wrote a memo on ${label}`);
+    const plan = about.kind === 'project' && next ? next : null;
+    if (plan) this.plan = { label: plan, at: memo.at, fresh: true };
+    this.history.add(about.kind === 'project' ? `Wrote a memo on the project${plan ? `; planned next: ${plan}` : ''}` : `Wrote a memo on ${label}`);
     return memo;
+  }
+
+  // Real work was done (the workspace's changed()). The save of the memo
+  // that made the plan does not count; any later work ends the plan, so
+  // Continue goes back to where the work is.
+  noteWork() {
+    if (!this.plan) return;
+    if (this.plan.fresh) delete this.plan.fresh;
+    else this.plan = null;
   }
 
   // Gives an answer a code and remembers when, and whether it was applied
@@ -902,6 +919,7 @@ export class Project {
       visitedSteps: [...this.visitedSteps],
       workedSteps: [...this.workedSteps],
       workStep: this.workStep,
+      plan: this.plan ? { label: this.plan.label, at: this.plan.at } : null,
       rounds: this.rounds,
       loopEnded: this.loopEnded,
       deid: this.deid,

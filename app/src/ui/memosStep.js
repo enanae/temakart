@@ -30,17 +30,20 @@ function nameOf(project, { kind, ref }) {
 
 // target(about) -> { label, open? }: how the screen names an answer and
 // opens it. Falls back to plain names.
-export function renderMemosStep(body, { project, memoTarget = null, onChange }) {
+// steps: the route's numbered steps ({ label, number }), for "Next time,
+// start at" on a memo about the whole project (design round 41).
+export function renderMemosStep(body, { project, memoTarget = null, onChange, steps = [] }) {
   const label = (about) => (memoTarget && ['answer', 'interview'].includes(about.kind) ? memoTarget(about).label : nameOf(project, about));
   const state = stateOf(project);
-  body.innerHTML = `<div class="memoStep">${writeHtml(project, state, label)}${listHtml(project, label, memoTarget)}</div>`;
-  wire(body, { project, state, label, memoTarget, onChange });
+  const numbered = steps.filter((s) => s.number);
+  body.innerHTML = `<div class="memoStep">${writeHtml(project, state, label, numbered)}${listHtml(project, label, memoTarget)}</div>`;
+  wire(body, { project, state, label, memoTarget, onChange, steps: numbered });
 }
 
 // The Memos page (design round 13, 4A): the Memos step's screen, with a
 // heading of its own and a way back when the method has no Memos step.
 export function renderMemosPage(body, ws, ownPage) {
-  renderMemosStep(body, { project: ws.project, memoTarget: ws.memoTarget ? (about) => ws.memoTarget(about) : null, onChange: () => ws.changed() });
+  renderMemosStep(body, { project: ws.project, memoTarget: ws.memoTarget ? (about) => ws.memoTarget(about) : null, onChange: () => ws.changed(), steps: ws.routeNav?.steps ?? [] });
   if (!ownPage) return;
   const step = ws.routeNav.steps[ws.routeNav.current]; // the step the person came from
   const head = document.createElement('div');
@@ -52,7 +55,7 @@ export function renderMemosPage(body, ws, ownPage) {
   $('#memosBack', body)?.addEventListener('click', () => ws.routeNav.open(ws.routeNav.current, ws));
 }
 
-function writeHtml(project, state, label) {
+function writeHtml(project, state, label, steps = []) {
   const codes = project.codes.names().filter((c) => !state.picked.some((p) => p.kind === 'code' && sameName(p.ref, c)));
   const categories = project.categories.categories.filter((c) => !state.picked.some((p) => p.kind === 'category' && p.ref === c.id));
   const picked = state.picked.length
@@ -68,6 +71,8 @@ function writeHtml(project, state, label) {
     <form id="memoForm" class="memoFormStep">
       <label class="srOnly" for="memoText">Memo</label>
       <textarea class="field" id="memoText" data-focus="memoText" rows="4" placeholder="${two ? 'How do they relate? Where do they differ?' : 'What are you thinking? The memo is kept with today’s date.'}">${esc(state.draft)}</textarea>
+      ${!state.picked.length && steps.length ? `<label class="memoNext"><span class="small">Next time, start at</span>
+        <select class="field" id="memoNext" data-focus="memoNext"><option value="">Where I stopped</option>${steps.map((st) => `<option value="${esc(st.label)}"${state.next === st.label ? ' selected' : ''}>Step ${st.number}, ${esc(st.label)}</option>`).join('')}</select></label>` : ''}
       <p class="formError" id="memoError" role="alert"></p>
       <div class="nav"><button class="btn make" type="submit" data-focus="memoSave">Save memo</button></div>
     </form></section>`;
@@ -107,13 +112,15 @@ function memoItem(project, memo, under, label, memoTarget) {
     ${others.length ? `<p class="small">Also about ${others.map((s) => esc(label(s))).join(' and ')}</p>` : ''}${go}</li>`;
 }
 
-function wire(body, { project, state, label, memoTarget, onChange }) {
+function wire(body, { project, state, label, memoTarget, onChange, steps = [] }) {
   const redraw = (focusKey) => {
-    renderMemosStep(body, { project, memoTarget, onChange });
+    renderMemosStep(body, { project, memoTarget, onChange, steps });
     if (focusKey) $(`[data-focus="${CSS.escape(focusKey)}"]`, body)?.focus();
   };
   const text = $('#memoText', body);
   text.oninput = () => { state.draft = text.value; $('#memoError', body).textContent = ''; };
+  const next = $('#memoNext', body);
+  if (next) next.onchange = () => { state.next = next.value; };
   const pick = (subject) => {
     if (!state.picked.some((p) => sameSubject(p, subject))) state.picked.push(subject);
   };
@@ -140,13 +147,15 @@ function wire(body, { project, state, label, memoTarget, onChange }) {
     event.preventDefault();
     const [first = { kind: 'project', ref: null }, ...also] = state.picked;
     const words = state.picked.length ? state.picked.map(label).join(' and ') : 'the project';
-    try { project.writeMemo(first, text.value, words, also); } catch (error) {
+    const plan = state.picked.length ? null : (next?.value || null);
+    try { project.writeMemo(first, text.value, words, also, { next: plan }); } catch (error) {
       $('#memoError', body).textContent = error.message;
       text.focus();
       return;
     }
     state.picked = [];
     state.draft = '';
+    state.next = '';
     onChange();
     $('#announce')?.replaceChildren(document.createTextNode('Memo saved.'));
   };

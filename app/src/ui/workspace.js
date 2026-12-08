@@ -108,7 +108,7 @@ export class Workspace {
     showMemoCount(this.container, this.project);
     watchWidth(() => markRail(this.container, this));
     $('#newFile').onclick = this.onNewFile;
-    this.projectBar = wireProjectBar(this.container, { project: this.project, method: this.method, onChange: () => this.changed(), openMemos: () => this.method.memos?.(), outputs: (box, draw) => renderOutputs(box, this, draw) });
+    this.projectBar = wireProjectBar(this.container, { steps: () => this.routeNav?.steps ?? [], project: this.project, method: this.method, onChange: () => this.changed(), openMemos: () => this.method.memos?.(), outputs: (box, draw) => renderOutputs(box, this, draw) });
     wireSelectionBar(this);
     this.render();
   }
@@ -176,6 +176,7 @@ export class Workspace {
     this.project.workStep = this.routeNav?.current ?? this.project.step; // where Continue goes back to (design round 29)
     const label = this.routeNav?.steps[this.project.workStep]?.label;
     if (label) this.project.workedSteps.add(label); // design round 33: the step's mark shows work, not a visit
+    this.project.noteWork(); // design round 41: work after a plan ends it
     this.save();
     this.render();
   }
