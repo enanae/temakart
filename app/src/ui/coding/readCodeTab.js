@@ -9,6 +9,7 @@ import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
 import { codingWords, methodById, HELPS, groupWords } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
+import { WIDE } from '../frameRail.js';
 import { WAITS } from '../computerWait.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
@@ -223,7 +224,9 @@ function questionScope(ws) {
   // Design round 42: while there is a first sample, "all answers" is its
   // answers, and the remaining answers are one choice away.
   const all = first ? `the first sample · ${plural(first.students.length, 'student')}` : 'all answers';
-  const remaining = first ? option('remaining', 'the remaining answers', false) : '';
+  // Design round 49: on a laptop the move sits at the foot of the bracket
+  // in the list of steps, one door; the phone has no list, so it stays here.
+  const remaining = first && !matchMedia(WIDE).matches ? option('remaining', 'the remaining answers', false) : '';
   // Design round 43: the reliability sample, with how far it is coded.
   const checkOption = check ? option(`p:${RELIABILITY}`, `the reliability sample · ${check.done} of ${check.size} read`, pattern === RELIABILITY) : '';
   return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${questionOptions}${patternOptions}${sampleOption}</select></label>`;

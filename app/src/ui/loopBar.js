@@ -67,7 +67,7 @@ function definedHtml(project, loop, answerIds, starting) {
         <input class="field" id="roundNote" data-focus="roundNote" value="${esc(starting.draft)}" autocomplete="off">
         <button class="btn small make" id="roundYes" data-focus="roundYes">Start round ${next}</button>
         <button class="btn small back" id="roundNo" data-focus="roundNo">Cancel</button></div>`
-    : `<div class="nav"><button class="btn small make" id="startRound" data-focus="startRound">Start round ${next}</button>
+    : `<div class="nav"><button class="btn small make" id="startRound" data-focus="startRound"${project.activeSample ? ' data-sample-open' : ''}>Start round ${next}</button>
         ${loop.ended ? '' : `<button class="btn small" id="endLoop" data-focus="endLoop">${esc(loop.end)}</button>`}</div>`;
   return `<section class="loop" aria-label="Loop">
     <button class="btn small show loopClose" id="loopClose" data-focus="loopClose" aria-expanded="true">Hide round details</button>

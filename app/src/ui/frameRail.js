@@ -47,36 +47,75 @@ export function markRail(container, ws) {
     measure.hidden = !text;
   }
   markNext(container, ws);
-  markSample(container, ws);
+  markBracket(container, ws);
   placeProjectButtons(container);
 }
 
-// Design round 42: while there is a first sample, the list says so under
-// the method, and ends with the move to the remaining answers.
-function markSample(container, ws) {
+// Design round 49 (8 Dec 2026, round 15 cause 1): whatever the method
+// repeats is drawn in the list of steps as one bracket, a labelled group.
+// A defined loop is bracketed over its steps and named "Round N"; while the
+// first sample is open the label names it in students. A method that has a
+// first sample but no defined loop (Elo and Kyngäs, Graneheim and Lundman:
+// free loops) gets the bracket over the sample's steps up to the codebook.
+// The bracket's foot holds the one move on to the remaining answers, unless
+// the method has its own step for it (grounded theory: Focused coding).
+const SAMPLE_TOOLS = ['familiarisation', 'readCode', 'codeCards', 'preliminaryCoding'];
+
+export function bracketOf(steps, sample) {
+  let from = steps.findIndex((step) => step.inLoop);
+  let to = steps.findLastIndex((step) => step.inLoop);
+  if (from < 0 && sample) {
+    from = steps.findIndex((step) => SAMPLE_TOOLS.includes(step.tool));
+    to = from;
+    while (from >= 0 && to + 1 < steps.length && SAMPLE_TOOLS.includes(steps[to + 1].tool)) to += 1;
+  }
+  if (from < 0) return null;
+  const foot = Boolean(sample) && !steps.some((step) => step.tool === 'focusedCoding');
+  return { from, to, loop: Boolean(steps[from].inLoop), foot };
+}
+
+export function bracketLabel(bracket, project) {
+  const sample = project.activeSample;
+  const students = sample ? `${sample.students.length} of ${sample.of} students` : '';
+  if (!bracket.loop) return `First sample · ${students}`;
+  const after = !sample && project.firstSample?.done && project.round === 2 ? ' · the remaining answers' : '';
+  return `Round ${project.round}${sample ? ` · first sample, ${students}` : after}`;
+}
+
+function markBracket(container, ws) {
+  for (const old of $$('.bracketLabel, .bracketFoot', container)) old.remove();
+  for (const li of $$('#routeList li.inBracket', container)) li.classList.remove('inBracket', 'bracketLast');
+  for (const button of $$('.routeStep[aria-describedby="bracketLabel"]', container)) button.removeAttribute('aria-describedby');
+  if (!matchMedia(WIDE).matches) return;
   const sample = ws.project.activeSample;
-  const head = $('.railMethod', container);
-  let line = $('.railSample', container);
-  if (head && !line) { line = document.createElement('span'); line.className = 'small railSample'; head.append(line); }
-  if (line) {
-    line.textContent = sample ? `First sample: ${sample.students.length} of ${sample.of} students` : '';
-    line.hidden = !sample;
+  const bracket = bracketOf(ws.routeNav.steps, sample);
+  if (!bracket) return;
+  const rows = $$('.routeStep', container)
+    .filter((button) => Number(button.dataset.step) >= bracket.from && Number(button.dataset.step) <= bracket.to)
+    .map((button) => button.parentElement);
+  if (!rows.length) return;
+  // The screen reader user's condition in the walk: each step in the
+  // bracket is described by the bracket's label, so the group is heard.
+  for (const li of rows) {
+    li.classList.add('inBracket');
+    $('.routeStep', li).setAttribute('aria-describedby', 'bracketLabel');
   }
-  const list = $('#routeList ol', container);
-  let row = $('#remainingRow', container);
-  if (list && !row && ws.codeRemaining) {
-    row = document.createElement('p');
-    row.id = 'remainingRow';
-    row.className = 'remainingRow';
-    row.innerHTML = '<button class="btn small" id="codeRemaining" data-focus="codeRemaining">Code the remaining answers</button>';
-    list.after(row);
-    $('#codeRemaining', row).onclick = () => ws.codeRemaining();
-  }
-  if (row) {
-    row.hidden = !sample;
-    const left = sample ? ws.answers.length - ws.sampleAnswers().length : 0;
-    $('#codeRemaining', row).title = sample ? `${left.toLocaleString('en-GB')} answers from the other ${sample.of - sample.students.length} students` : '';
-  }
+  const label = document.createElement('li');
+  label.className = 'bracketLabel inBracket';
+  label.id = 'bracketLabel';
+  label.textContent = bracketLabel(bracket, ws.project);
+  rows[0].before(label);
+  if (!(bracket.foot && sample && ws.codeRemaining)) { rows.at(-1).classList.add('bracketLast'); return; }
+  const left = ws.answers.length - ws.sampleAnswers().length;
+  const foot = document.createElement('li');
+  foot.className = 'bracketFoot inBracket bracketLast';
+  foot.setAttribute('data-arrow-item', '');
+  foot.innerHTML = `<button class="btn small" id="codeRemaining" data-focus="codeRemaining" title="${left.toLocaleString('en-GB')} answers from the other ${sample.of - sample.students.length} students">Code the remaining answers</button>`;
+  rows.at(-1).after(foot);
+  $('#codeRemaining', foot).onclick = () => {
+    if (bracket.loop) ws.project.startRound('First sample');
+    ws.codeRemaining();
+  };
 }
 
 // Design round 33: Next is the filled (main) button only once this step's

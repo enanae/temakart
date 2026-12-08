@@ -19,7 +19,7 @@ export function stepStatus(ws, step) {
   if (step.tool === 'deidentify') return ws.wordsLeft ? `${plural(ws.wordsLeft, 'word')} to check` : 'all words checked';
   const inSample = sampleOf(ws);
   if (step.tool === 'familiarisation') {
-    if (inSample) return `${num(inSample.filter((a) => ws.project.readAnswers.has(a.id)).length)} of ${num(inSample.length)} answers read`;
+    if (inSample) return `${num(inSample.filter((a) => ws.project.readAnswers.has(a.id)).length)} of ${num(inSample.length)} answers read in the first sample`;
     return `${num(ws.project.readAnswers.size)} of ${num(total)} answers read`;
   }
   if (step.tool === 'readCode' && ws.project.codingPattern !== null) {
@@ -37,7 +37,7 @@ export function stepStatus(ws, step) {
     // gives the number of codes here.
     const codes = ws.keepsCodebook() ? 0 : codebookCounts(ws.project).codes;
     const done = inSample ? inSample.filter((a) => ws.project.codes.codesOf(a.id).length).length : coded;
-    return `${num(done)} of ${num(inSample ? inSample.length : total)} answers coded${codes ? `, ${plural(codes, 'code')}` : ''}`;
+    return `${num(done)} of ${num(inSample ? inSample.length : total)} answers coded${inSample ? ' in the first sample' : ''}${codes ? `, ${plural(codes, 'code')}` : ''}`;
   }
   if (step.tool === 'codeCards') {
     const c = codebookCounts(ws.project);

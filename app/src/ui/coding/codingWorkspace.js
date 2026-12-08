@@ -415,6 +415,7 @@ export class CodingWorkspace {
   codeRemaining() {
     this.project.codeRemainingAnswers();
     this.save();
+    this.focusNext('codeField'); // round 15 per-action check: the move ends in the code field, not on a button that is gone
     this.openStepWithTab('code');
     const i = this.nextInMixedOrder();
     if (i !== null) this.go(i);

@@ -1744,14 +1744,21 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
 .deidGroupHead:has([data-group-replace]:is(:hover,:focus-visible)) .deidAsPreview{visibility:visible}
 .work.atHome .projectButtons #routeToggle{display:none} /* design round 42: in the list on a laptop; the overview needs no way to itself */
 
-/* Design round 42: the first sample under the method, and the move on to the remaining answers */
-.railSample:not([hidden]){display:block;margin-top:2px}
-.remainingRow{display:none}
+/* Design round 49: what the method repeats is one bracket in the list of steps,
+   with its label at the top and the move on to the remaining answers at its foot.
+   The bracket replaces the loop marks after step names, and the loop box's own
+   Start round while the first sample is open. */
+.bracketLabel,.bracketFoot{display:none}
 @media (min-width:1024px){
-  .work:not(.atHome) .remainingRow:not([hidden]){display:block;margin:0}
-  .work:not(.atHome) .remainingRow .btn{width:100%;justify-content:flex-start;border-color:transparent;background:none;font-weight:600;padding-left:44px;color:var(--soft)}
-  .work:not(.atHome) .remainingRow .btn:hover{background:var(--panel);border-color:var(--line);color:var(--ink)}
-  .work:not(.atHome) .remainingRow .btn::before{display:none}
+  .work:not(.atHome) .route .loopMark{display:none}
+  .work:not(.atHome) .route li.inBracket{margin-left:6px;padding-left:6px;border-left:2px solid var(--dblue)}
+  .work:not(.atHome) .route li.bracketLabel{display:block;margin-top:4px;padding-block:1px;font-size:var(--t-foot);font-weight:700;color:var(--dblue);line-height:1.3}
+  .work:not(.atHome) .route li.bracketLast{margin-bottom:4px}
+  .work:not(.atHome) .route li.bracketFoot{display:grid}
+  .work:not(.atHome) .route .bracketFoot .btn{width:100%;justify-content:flex-start;white-space:normal;text-align:left;padding-inline:8px}
+  /* Round 15 cause 5 (polish): the footer's text starts beside the list of steps, not under it. */
+  body:has(.work:not(.atHome) > .route) .foot{padding-left:calc(max((100% - var(--pageW,1180px)) / 2, 0px) + max(4vw,16px) + 240px)}
+  #startRound[data-sample-open]{display:none}
 }
 .relatePairs .row{display:flex;flex-wrap:wrap;gap:6px}
 .dimensions{margin-top:20px;display:grid;gap:8px}.dimTable td{min-width:10em;vertical-align:top}.dimTable textarea{width:100%;min-height:3.2em}.dimTable th .btn{margin-top:4px}.dimAdd .field{max-width:320px}
