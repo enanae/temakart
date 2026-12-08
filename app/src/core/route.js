@@ -306,7 +306,9 @@ const VARIANT_PURPOSES = {
   'dca/mayringDeductive|Trial coding and revision': 'Code part of the answers with the coding agenda, then revise its definitions, anchor examples and coding rules where they did not decide (Mayring 2014).',
   'dca/mayringDeductive|Categories': 'Optional: group the categories of the coding agenda under main categories.',
   'quant/emergent|Preliminary coding': 'Code the first sample openly, in your own words, until new codes stop coming. These codes become your codebook in the next step (Neuendorf 2017, emergent coding).',
-  'quant/emergent|Codebook with definitions': 'Turn your codes into a codebook: merge and rename them, write a definition for each, and group values under variables. Then the codebook is fixed (Neuendorf 2017).',
+  // Expert review Q11: the unit of analysis is fixed in advance (Neuendorf 2017, ch. 4).
+  'quant/emergent|Codebook with definitions': 'Turn your codes into a codebook: merge and rename them, write a definition for each, and group values under variables. Then the codebook is fixed. The unit of analysis is one answer: each answer gets one value of each variable (Neuendorf 2017).',
+  'quant/krippendorff|Codebook with definitions': 'Write the codebook from theory: variables with values that exclude each other, each with a definition. The unit of analysis is one answer: each answer gets one value of each variable (Neuendorf 2017).',
   'quant/emergent|Code all answers': 'Code all answers with the codebook as it stood when the coders agreed; a changed codebook needs a new agreement test (Krippendorff 2019).',
   'quant/krippendorff|Code all answers': 'Code all answers with the codebook as it stood when the coders agreed; a changed codebook needs a new agreement test (Krippendorff 2019).',
   'fw/gale|Interpreting': 'Read across the matrix: compare students and groups, map connections, and write your interpretation (Gale et al. 2013).',

@@ -15,7 +15,7 @@ import { writingHtml, writingSideHtml, wireWriting, writesHere, condensing, cond
 import { matrixHtml, wordsHtml } from './reportMain.js';
 import { extrasHtml } from './reportProducts.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
-import { methodDraft, coreqCovered, draftText } from '../core/methodDraft.js';
+import { methodDraft, checklistOf, draftText } from '../core/methodDraft.js';
 import { stepProgress, isStarted, isView } from './stepProgress.js';
 import { toolOn, routeOf } from '../core/route.js';
 import { BUILD_ID } from './version.js';
@@ -172,12 +172,12 @@ function stepsNotStarted(ws) {
 function draftHtml(ws) {
   const sentences = methodDraft(ws.project, draftFacts(ws));
   const edited = ws.project.report.draft;
-  const covered = coreqCovered(sentences);
+  const list = checklistOf(ws.project, sentences);
   return `<h3 id="draftTitle">Methods section draft</h3>
     <p class="small" id="draftHelp">Written from your audit trail; your edits are kept.</p>
     <label class="srOnly" for="draftText">Methods section draft</label>
     <textarea id="draftText" class="field draftText" data-focus="draftText" aria-describedby="draftHelp">${esc(edited ?? draftText(sentences))}</textarea>
-    <p data-help="Methods section draft">Covers these COREQ items (Tong and colleagues 2007): ${covered.map((c) => `${c.n} ${esc(c.name.toLowerCase())}`).join('; ')}.</p>
+    <p data-help="Methods section draft">Covers ${esc(list.name)}: ${list.covered.map((c) => `${c.n} ${esc(c.name.toLowerCase())}`).join('; ') || 'none yet'}.${list.missing.length ? ` Not yet: ${list.missing.map((c) => `${c.n} ${esc(c.name.toLowerCase())}`).join('; ')}.` : ''}</p>
     <div class="nav"><button class="btn small${draftFacts(ws).notDone.length ? '' : ' go'}" id="draftCopy" data-focus="draftCopy">Copy the draft</button>
     ${edited === null ? '' : '<button class="btn small" id="draftAgain" data-focus="draftAgain">Write it again from the audit trail</button>'}</div>`;
 }

@@ -1344,3 +1344,10 @@ Also put the code “…” in “…”	plain: audit trail for a code put in a 
 A code can sit in more than one …	plain: Braun and Clarke 2006; King 2012: a code in several themes (design round 57)
 Up to 5 levels of …	plain: King and Brooks 2017, template analysis with as many levels as needed (design round 57)
 One value per answer (scaling)	field: Mayring 2014, scaling structuring: values of a dimension, one per coding unit (design round 57, expert review D8)
+Its relation to the full sample	field: Lombard, Snyder-Duch and Bracken 2002, reporting elements for intercoder reliability (expert review Q9)
+Amount coded by each coder	field: Lombard, Snyder-Duch and Bracken 2002, reporting elements for intercoder reliability (expert review Q9)
+Index chosen, and why	field: Lombard, Snyder-Duch and Bracken 2002, reporting elements for intercoder reliability (expert review Q9)
+Reliability for each variable	field: Lombard, Snyder-Duch and Bracken 2002, reporting elements for intercoder reliability (expert review Q9)
+Training of the coders	field: Lombard, Snyder-Duch and Bracken 2002, reporting elements for intercoder reliability (expert review Q9)
+Where the coding instrument can be found	field: Lombard, Snyder-Duch and Bracken 2002, reporting elements for intercoder reliability (expert review Q9)
+(… ordinal, the rest nominal)	field: levels of measurement, Stevens 1946; Neuendorf 2017
