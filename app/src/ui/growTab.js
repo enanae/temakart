@@ -7,6 +7,7 @@ import { $, $$, esc } from './dom.js';
 import { peopleCount } from '../core/themes.js';
 import { metaLine } from './readTab.js';
 import { themeStyle } from './themeLook.js';
+import { hlName } from './highlight.js';
 import { plural } from './plural.js';
 import { shownHtml } from './shownText.js';
 
@@ -47,7 +48,7 @@ function rejectedList(ws, theme) {
   const open = ws.settings.showRejected;
   const label = open ? 'Hide the answers you said no to' : `Show the ${plural(rejected.length, 'answer')} you said no to`;
   return `<div class="rejected">
-    <button class="btn small show" id="rejectedToggle" data-focus="rejectedToggle" aria-expanded="${open}">${label}</button>
+    <button class="btn small show showHide" id="rejectedToggle" data-focus="rejectedToggle" aria-expanded="${open}">${label}</button>
     ${open ? `<div class="list">${rejected.map(([id, i], k) => decisionRow(ws, i, '', `<button class="btn small decide" data-sayyes="${esc(id)}" data-k="${k}" data-focus="sayyes-${k}">Change to yes</button>`)).join('')}</div>` : ''}
   </div>`;
 }
@@ -91,7 +92,7 @@ function themeHeading(ws, theme) {
     </form>`;
   }
   return `<div class="themeHead">
-      <h2><span class="swatch" style="${themeStyle(theme)}"></span>${esc(theme.name)}</h2>
+      <h2>${hlName(theme)}</h2>
       <div class="nav">
         <button class="btn small" id="rename" data-focus="rename">Rename</button>
         <button class="btn small away" id="delete" data-focus="delete">Delete</button>

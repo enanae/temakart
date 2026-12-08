@@ -110,19 +110,83 @@ export function nominalKappa(pairs) {
   return { kappa: expected === 1 ? null : (observed - expected) / (1 - expected), observed };
 }
 
+// Design round 51: Krippendorff's alpha with the ordinal metric, for a
+// variable whose values are in order (Krippendorff 2019, ch. 12): a
+// disagreement weighs more the more values lie between the two given,
+// δ²(c, k) = (n_c + … + n_k − (n_c + n_k) / 2)², with n_g how often value
+// g was paired. units: as krippendorffAlpha; order: the values, lowest
+// first. Returns { alpha, units, values } as krippendorffAlpha does.
+export function krippendorffAlphaOrdinal(units, order) {
+  const at = new Map(order.map((v, k) => [String(v), k]));
+  const size = order.length;
+  const o = Array.from({ length: size }, () => new Array(size).fill(0));
+  let paired = 0;
+  for (const unit of units) {
+    const given = unit.filter((v) => v !== null && v !== undefined && at.has(String(v))).map((v) => at.get(String(v)));
+    const m = given.length;
+    if (m < 2) continue;
+    paired++;
+    for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) if (i !== j) o[given[i]][given[j]] += 1 / (m - 1);
+  }
+  const nc = o.map((row) => row.reduce((a, b) => a + b, 0));
+  const n = nc.reduce((a, b) => a + b, 0);
+  if (n < 2) return { alpha: null, units: paired, values: n };
+  const delta = (c, k) => {
+    const [lo, hi] = c < k ? [c, k] : [k, c];
+    let sum = 0;
+    for (let g = lo; g <= hi; g++) sum += nc[g];
+    return (sum - (nc[lo] + nc[hi]) / 2) ** 2;
+  };
+  let observed = 0; let expected = 0;
+  for (let c = 0; c < size; c++) {
+    for (let k = 0; k < size; k++) {
+      if (c === k) continue;
+      const d = delta(c, k);
+      observed += o[c][k] * d;
+      expected += nc[c] * nc[k] * d;
+    }
+  }
+  if (expected === 0) return { alpha: null, units: paired, values: n };
+  return { alpha: 1 - ((n - 1) * observed) / expected, units: paired, values: n };
+}
+
+// Design round 51: Cohen's weighted kappa with quadratic weights, for two
+// coders and one variable in order (Cohen 1968; Fleiss and Cohen 1973).
+// pairs: [[a, b]] of places in the order (0 lowest); size: the number of
+// values. Returns { kappa, observed } (observed: share of exact matches).
+export function weightedKappa(pairs, size) {
+  const n = pairs.length;
+  if (!n || size < 2) return { kappa: null, observed: n ? pairs.filter(([a, b]) => a === b).length / n : null };
+  const w = (i, j) => ((i - j) ** 2) / ((size - 1) ** 2);
+  const rowShare = new Array(size).fill(0); const colShare = new Array(size).fill(0);
+  let observedW = 0;
+  for (const [a, b] of pairs) { rowShare[a] += 1 / n; colShare[b] += 1 / n; observedW += w(a, b) / n; }
+  let expectedW = 0;
+  for (let i = 0; i < size; i++) for (let j = 0; j < size; j++) expectedW += w(i, j) * rowShare[i] * colShare[j];
+  return { kappa: expectedW === 0 ? null : 1 - observedW / expectedW, observed: pairs.filter(([a, b]) => a === b).length / n };
+}
+
 // Agreement per variable (quantitative content analysis, design round 48):
 // on each answer both coded, the value each coder gave the variable, or
 // none. Alpha is nominal across the values, with "no value" as missing
 // (Krippendorff 2019, ch. 12); agreement and kappa count the answers where
-// both gave a value. variables: [{ name, values: [code] }].
-// Returns [{ name, answers, agreement, kappa, alpha }].
+// both gave a value. Design round 51: a variable in order (ordinal: true,
+// values lowest first) gets the ordinal alpha and quadratic-weighted
+// kappa. variables: [{ name, values: [code], ordinal }].
+// Returns [{ name, answers, agreement, kappa, alpha, ordinal }].
 export function variableAgreement(mine, theirs, variables, within = null) {
   const answers = Object.keys(mine).filter((id) => id in theirs && (!within || within.has(id)));
   const valueIn = (coding, id, values) => values.find((v) => has(coding, id, v)) ?? null;
-  return variables.map(({ name, values }) => {
-    const units = answers.map((id) => [valueIn(mine, id, values), valueIn(theirs, id, values)]);
-    const both = units.filter(([a, b]) => a !== null && b !== null).map(([a, b]) => [a.toLocaleLowerCase(), b.toLocaleLowerCase()]);
+  const low = (v) => (v === null ? null : v.toLocaleLowerCase());
+  return variables.map(({ name, values, ordinal = false }) => {
+    const units = answers.map((id) => [low(valueIn(mine, id, values)), low(valueIn(theirs, id, values))]);
+    const both = units.filter(([a, b]) => a !== null && b !== null);
+    if (ordinal) {
+      const order = values.map((v) => v.toLocaleLowerCase());
+      const k = weightedKappa(both.map(([a, b]) => [order.indexOf(a), order.indexOf(b)]), order.length);
+      return { name, answers: both.length, agreement: k.observed, kappa: k.kappa, alpha: krippendorffAlphaOrdinal(units, order).alpha, ordinal: true };
+    }
     const k = nominalKappa(both);
-    return { name, answers: both.length, agreement: k.observed, kappa: k.kappa, alpha: krippendorffAlpha(units.map((u) => u.map((v) => (v === null ? null : v.toLocaleLowerCase())))).alpha };
+    return { name, answers: both.length, agreement: k.observed, kappa: k.kappa, alpha: krippendorffAlpha(units).alpha, ordinal: false };
   });
 }

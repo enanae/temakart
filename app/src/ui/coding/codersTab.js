@@ -97,11 +97,11 @@ function segmentTable(ws) {
 function variableTable(ws) {
   const rows = variableAgreementOf(ws.project);
   if (!rows.length) return '';
-  const body = rows.map((v) => `<tr><th scope="row">${esc(v.name)}</th><td>${v.answers}</td><td>${percent(v.agreement)}</td><td>${fixed(v.kappa)}</td><td>${alphaText(v.alpha)}</td></tr>`).join('');
+  const body = rows.map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal: weighted kappa, ordinal alpha)</span>' : ''}</th><td>${v.answers}</td><td>${percent(v.agreement)}</td><td>${fixed(v.kappa)}</td><td>${alphaText(v.alpha)}</td></tr>`).join('');
   return `<h3 class="unitHead" id="variableTitle">By variable</h3><div class="satTable alphaTable"><table aria-labelledby="variableTitle">
     <thead><tr><th scope="col">Variable</th><th scope="col">Both coded it</th><th scope="col">Same value</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th></tr></thead>
     <tbody>${body}</tbody></table>
-    <p data-help="By variable">Each variable has one value per answer. Same value and kappa count the answers where both codings have a value of the variable; alpha is nominal across the values, with no value counted as missing (Krippendorff 2019).</p></div>`;
+    <p data-help="By variable">Each variable has one value per answer. Same value and kappa count the answers where both codings have a value of the variable; alpha is nominal across the values, with no value counted as missing (Krippendorff 2019). For a variable whose values are in order (ordinal), a near miss counts as less wrong than a far one: kappa is weighted with quadratic weights (Cohen 1968) and alpha uses the ordinal metric (Krippendorff 2019, ch. 12).</p></div>`;
 }
 
 // Design round 50 (round 15: kappa not found): the scores are always

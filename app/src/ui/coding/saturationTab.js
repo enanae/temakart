@@ -154,9 +154,8 @@ function judgeCells(ws, row, answers) {
 // brings out new properties).
 function rowHtml(ws, row, answers, on, judging, properties) {
   const last = Math.max(row.lastNew?.place ?? 0, row.lastCard?.place ?? 0, row.lastProperty?.place ?? 0);
-  const swatch = '';
   const depth = row.id ? ws.project.categories.depthOf(ws.project.categories.byId(row.id)) : 0;
-  return `<tr><th scope="row"><button class="satRow" data-row="${esc(rowKey(row))}" data-focus="row-${esc(rowKey(row))}" aria-expanded="${on}" aria-controls="satChanges">${swatch}${'– '.repeat(depth)}${row.colour ? hlName(row) : esc(row.name)}</button></th>
+  return `<tr><th scope="row"><button class="satRow" data-row="${esc(rowKey(row))}" data-focus="row-${esc(rowKey(row))}" aria-expanded="${on}" aria-controls="satChanges">${'– '.repeat(depth)}${row.colour ? hlName(row) : esc(row.name)}</button></th>
     <td>${row.codes}</td><td>${place(row.lastNew, answers)}</td>${properties ? `<td>${row.id && !row.properties ? 'none yet' : place(row.lastProperty, answers)}</td>` : ''}<td>${place(row.lastCard, answers)}</td><td>${row.changes.length ? answers - last : '–'}</td>${judging ? judgeCells(ws, row, answers) : ''}</tr>`;
 }
 
@@ -363,7 +362,7 @@ export function renderSaturationTab(body, ws) {
   const width = Math.max(MIN_W, Math.min(MAX_W, (body.clientWidth || MAX_W) - 34));
   body.innerHTML = `<div class="box satStep">${gt ? rowsSection(ws, curve.answers) : ''}${head}
     <div class="nav"><span class="small">Answers per bar</span>${sizeSwitch(step)}
-      <button class="btn small show" id="satTableToggle" data-focus="satTableToggle" aria-expanded="${shown}" aria-controls="satTable">${shown ? 'Hide the table' : 'Show as a table'}</button></div>
+      <button class="btn small show showHide" id="satTableToggle" data-focus="satTableToggle" aria-expanded="${shown}" aria-controls="satTable">${shown ? 'Hide the table' : 'Show as a table'}</button></div>
     <div>${chart(curve, width, chosen)}${table(curve, shown)}</div>
     ${partialNote(curve)}
     <p data-help="Saturation curve (new codes)">${orderLine(project, curve)}</p>

@@ -307,7 +307,7 @@ export function renderReadTab(body, ws) {
       ${codesLine(ws, unit)}
       ${surpriseHtml(ws.project, unit.answerId)}
       <div class="answerTools">
-        <button class="btn small show" id="interviewToggle" data-focus="interview" aria-expanded="false">Show all of this student’s answers</button>
+        <button class="btn small show showHide" id="interviewToggle" data-focus="interview" aria-expanded="false">Show all of this student’s answers</button>
         <button class="btn small go toSimilar" id="toSimilar">${compared ? `Answers coded “${esc(compared)}”` : comparedCategory ? `Answers in “${esc(comparedCategory.name)}”` : ready ? plural(similarCount, 'similar answer') : 'Similar answers'} <span aria-hidden="true">↓</span></button>
       </div>
       <div class="interview" id="interview" hidden></div>

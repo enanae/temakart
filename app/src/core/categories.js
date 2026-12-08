@@ -16,6 +16,23 @@ export const MAX_LEVELS = 3;
 
 import { sameName } from './names.js';
 const pairKey = (a, b) => [a, b].sort().join('|');
+const key = (code) => code.trim().toLocaleLowerCase();
+// Writes down the numbers a category had by place (design round 51).
+function numbered(category) {
+  if (category.numbers) return;
+  category.numbers = Object.fromEntries(category.codes.map((c, k) => [key(c), k + 1]));
+  category.nextValue = category.codes.length + 1;
+}
+
+// The code's number in its category (a variable's value number, design
+// round 51): 1 for the first value; null when the code is not in it.
+export function valueNumberOf(category, code) {
+  if (category.numbers) return category.numbers[key(code)] ?? null;
+  const at = category.codes.findIndex((k) => sameName(k, code));
+  return at < 0 ? null : at + 1;
+}
+
+export const isOrdinal = (category) => category?.measurement === 'ordinal';
 
 export class CategoryBook {
   // categories: [{ id, name, colour, codes: [name], difference, parent,
@@ -33,10 +50,19 @@ export class CategoryBook {
   // seen as), structural the structural aspect (what is discerned and in
   // focus), added what a level takes in that the levels below do not, and
   // sameLevel puts a category beside the one below it, not above.
+  // numbers, nextValue, measurement (design round 51): in quantitative
+  //   content analysis a category is a variable and its codes its values.
+  //   numbers: { code in lower case: value number }; a value keeps its
+  //   number, and a number is never used again (nextValue), so a data file
+  //   exported earlier keeps its meaning (as SPSS value labels, Neuendorf
+  //   2017, ch. 5). The codes stay in number order. A category without
+  //   numbers numbers its codes by place, as before round 51; the first
+  //   change writes those numbers down. measurement: 'ordinal' when the
+  //   values are in order (Stevens 1946), else absent (nominal).
   // dimensions (design round 45): Åkerlind's dimensions of variation, rows
   // across the outcome space: [{ id, name, cells: { categoryId: text } }].
   constructor({ categories = [], pairs = {}, next = 1, order = [], dimensions = [] } = {}) {
-    this.categories = categories.map((c) => ({ ...c, codes: [...c.codes], parent: c.parent ?? null, ...(c.properties ? { properties: c.properties.map((p) => ({ ...p })) } : {}) }));
+    this.categories = categories.map((c) => ({ ...c, codes: [...c.codes], parent: c.parent ?? null, ...(c.properties ? { properties: c.properties.map((p) => ({ ...p })) } : {}), ...(c.numbers ? { numbers: { ...c.numbers } } : {}) }));
     this.pairs = { ...pairs };
     this.next = next;
     this.order = [...order];
@@ -184,7 +210,7 @@ export class CategoryBook {
     const codesIn = (node) => [stored(node.name), ...node.children.flatMap(codesIn)].filter((c) => c !== null);
     const put = (code, category) => {
       if (this.categoryOf(code)) return;
-      category.codes.push(code);
+      this.putIn(category, code);
       report.placed++;
     };
     const place = (node, parent) => {
@@ -249,7 +275,7 @@ export class CategoryBook {
     // Codes moved elsewhere since the removal go back to this category.
     for (const code of category.codes) {
       const other = this.categoryOf(code);
-      if (other) other.codes = other.codes.filter((k) => !sameName(k, code));
+      if (other) this.takeOut(other, code);
     }
     this.categories.splice(Math.min(index, this.categories.length), 0, category);
     for (const id of children) { const child = this.byId(id); if (child) child.parent = category.id; }
@@ -260,14 +286,19 @@ export class CategoryBook {
   // toId: a category id, or null to make the code loose again.
   move(code, toId) {
     const from = this.categoryOf(code);
-    if (from) from.codes = from.codes.filter((k) => !sameName(k, code));
-    if (toId) this.byId(toId).codes.push(code);
+    if (from) this.takeOut(from, code);
+    if (toId) this.putIn(this.byId(toId), code);
   }
 
-  // A renamed code stays where it was.
+  // A renamed code stays where it was, with its number.
   renameCode(code, name) {
     const category = this.categoryOf(code);
-    if (category) category.codes = category.codes.map((k) => (sameName(k, code) ? name : k));
+    if (!category) return;
+    numbered(category);
+    const number = category.numbers[key(code)];
+    delete category.numbers[key(code)];
+    category.numbers[key(name)] = number;
+    category.codes = category.codes.map((k) => (sameName(k, code) ? name : k));
   }
 
   // A merged code leaves its category. The code it joins keeps its own
@@ -275,7 +306,43 @@ export class CategoryBook {
   mergeCode(from, into) {
     const place = this.categoryOf(from);
     this.move(from, null);
-    if (place && !this.categoryOf(into)) place.codes.push(into);
+    if (place && !this.categoryOf(into)) this.putIn(place, into);
+  }
+
+  // ---- values of a variable (design round 51) ----
+  putIn(category, code) {
+    numbered(category);
+    category.codes.push(code);
+    category.numbers[key(code)] = category.nextValue++;
+  }
+
+  takeOut(category, code) {
+    numbered(category);
+    category.codes = category.codes.filter((k) => !sameName(k, code));
+    delete category.numbers[key(code)];
+  }
+
+  numberOf(category, code) { return valueNumberOf(category, code); }
+
+  isOrdinal(category) { return isOrdinal(category); }
+
+  setOrdinal(category, ordinal) {
+    if (ordinal) category.measurement = 'ordinal'; else delete category.measurement;
+  }
+
+  // step: -1 one place lower, +1 one place higher. The two values swap
+  // places and numbers, so the numbers follow the order. Returns the value
+  // it swapped with, or null when it is already at that end.
+  moveValue(category, code, step) {
+    const at = category.codes.findIndex((k) => sameName(k, code));
+    const to = at + step;
+    if (at < 0 || to < 0 || to >= category.codes.length) return null;
+    numbered(category);
+    const other = category.codes[to];
+    [category.codes[at], category.codes[to]] = [other, category.codes[at]];
+    const n = category.numbers;
+    [n[key(code)], n[key(other)]] = [n[key(other)], n[key(code)]];
+    return other;
   }
 
   setDifference(category, text) { category.difference = text; }

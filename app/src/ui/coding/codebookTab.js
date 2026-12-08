@@ -4,7 +4,7 @@
 // definition, example and coding rule, and is where a code is renamed,
 // merged or split. Each change goes to the audit trail.
 import { hlName } from '../highlight.js';
-import { usesVariables, variableOf, valueNumber, answersWithTwoValues } from '../../core/variables.js';
+import { usesVariables, variableOf, valueNumber, answersWithTwoValues, isOrdinal } from '../../core/variables.js';
 import { $, $$, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { METHODS } from '../../core/methods.js';
@@ -125,10 +125,12 @@ function variableRows(ws, counts, shown, row) {
   const variables = book.ordered().filter((v) => v.codes.length);
   if (!variables.length) return counts.map(row).join('');
   const byName = new Map(counts.map((c) => [c.code.toLocaleLowerCase(), c]));
-  const fold = (title, list, open) => `<details class="bookGroup"${open ? ' open' : ''}><summary><b>${esc(title)}</b> <span class="small">${plural(list.length, 'value')}</span></summary>${list.join('')}</details>`;
+  const fold = (title, list, open, count, how = '') => `<details class="bookGroup"${open ? ' open' : ''}><summary><b>${esc(title)}</b> <span class="small">${plural(count, 'value')}${how ? `, ${how}` : ''}</span></summary>${list.join('')}</details>`;
   const html = variables.map((v) => {
-    const list = v.codes.map((code, k) => (byName.has(code.toLocaleLowerCase()) ? row(byName.get(code.toLocaleLowerCase())).replace('<b>', `<b><span class="valueNo">${k + 1}</span> `) : '')).filter(Boolean);
-    return fold(v.name, list, true);
+    const list = v.codes.map((code) => (byName.has(code.toLocaleLowerCase()) ? row(byName.get(code.toLocaleLowerCase())).replace('<b>', `<b><span class="valueNo">${valueNumber(v, code)}</span> `) : '')).filter(Boolean);
+    // Design round 51: an ordinal variable reads lowest to highest.
+    if (isOrdinal(v) && list.length > 1) return fold(v.name, ['<span class="small valueEnd">lowest</span>', ...list, '<span class="small valueEnd">highest</span>'], true, list.length, 'in order');
+    return fold(v.name, list, true, list.length);
   });
   const loose = counts.filter((c) => !variableOf(ws.project, c.code));
   return html.join('') + (loose.length ? `<details class="bookGroup" open><summary><b>Yes-or-no codes</b> <span class="small">${plural(loose.length, 'code')}</span></summary>${loose.map(row).join('')}</details>` : '');
@@ -168,7 +170,7 @@ function suggestedLine(ws, code) {
   if (!from) return '';
   const open = ws.bookPanel === 'suggested';
   return `<div class="changeLine"><p class="small" tabindex="-1" data-focus="suggestedLine">${plural(all.length, 'answer')}: ${all.length - from} coded by you, ${from} applied from suggestions</p>
-    <div class="nav"><button class="btn small show${open ? ' on' : ''}" data-panel="suggested" data-focus="panel-suggested" aria-expanded="${open}">Show the ${from}</button><button class="btn small away" id="removeSuggested" data-focus="removeSuggested">Remove the ${from}</button></div></div>
+    <div class="nav"><button class="btn small show showHide${open ? ' on' : ''}" data-panel="suggested" data-focus="panel-suggested" aria-expanded="${open}">Show the ${from}</button><button class="btn small away" id="removeSuggested" data-focus="removeSuggested">Remove the ${from}</button></div></div>
     ${open ? answerList(ws, code, 'suggested') : ''}`;
 }
 
@@ -182,7 +184,7 @@ function changeLine(ws, code) {
   const status = before ? `${plural(before, 'answer')} coded before that` : 'every answer was coded or rechecked after that';
   const recheckOpen = ws.bookPanel === 'recheck';
   const buttons = [
-    before ? `<button class="btn small show${recheckOpen ? ' on' : ''}" data-panel="recheck" data-focus="panel-recheck" aria-expanded="${recheckOpen}">Recheck ${plural(before, 'answer')}</button>` : '',
+    before ? `<button class="btn small show showHide${recheckOpen ? ' on' : ''}" data-panel="recheck" data-focus="panel-recheck" aria-expanded="${recheckOpen}">Recheck ${plural(before, 'answer')}</button>` : '',
     earlier ? panelButton(ws, 'versions', code) : '',
   ].join('');
   return `<div class="changeLine"><p class="small" tabindex="-1" data-focus="recheckDone">Definition or rule last changed ${esc(when(change))} · ${status}</p>${buttons ? `<div class="nav">${buttons}</div>` : ''}</div>`;
@@ -249,7 +251,7 @@ function panelButton(ws, panel, code) {
   // Look and feel review (6 Dec): the eye means show or hide. Merge and
   // Split open a small form whose own button does the change, so they are
   // plain buttons; the change inside keeps its colour.
-  const style = panel === 'example' && !hasExample ? 'make' : ['merge', 'split'].includes(panel) ? 'plain' : 'show';
+  const style = panel === 'example' && !hasExample ? 'make' : ['merge', 'split'].includes(panel) ? 'plain' : 'show showHide';
   return `<button class="btn small ${style}${open ? ' on' : ''}" data-panel="${panel}" data-focus="panel-${panel}" aria-expanded="${open}">${esc(label)}</button>`;
 }
 
@@ -262,8 +264,34 @@ function variableLine(ws, code) {
     <label for="variableField"><span>Variable</span></label>
     <div class="nav"><input class="field" id="variableField" data-focus="variableField" value="${esc(variable?.name ?? '')}" placeholder="Empty: a yes-or-no code" autocomplete="off" aria-describedby="variableNote">
     <button class="btn small make" type="submit" data-focus="variableField">Set</button></div>
-    <p class="small" id="variableNote">${variable ? `Value ${valueNumber(variable, code)} of ${plural(variable.codes.length, 'value')}; an answer has one.` : 'Present or absent on each answer. Name a variable to make it one of its values.'}${both ? ` <span class="few">${plural(both, 'answer')} coded before ${both === 1 ? 'has' : 'have'} two values of it: code ${both === 1 ? 'it' : 'them'} again.</span>` : ''} ${plural(students(ws, code), 'student')}.</p>
-  </form>`;
+    <p class="small" id="variableNote">${variable ? `Value ${valueNumber(variable, code)}${isOrdinal(variable) ? `, ${placeWord(variable, code)}` : ''}; an answer has one value of it.` : 'Present or absent on each answer. Name a variable to make it one of its values.'}${both ? ` <span class="few">${plural(both, 'answer')} coded before ${both === 1 ? 'has' : 'have'} two values of it: code ${both === 1 ? 'it' : 'them'} again.</span>` : ''} ${plural(students(ws, code), 'student')}.</p>
+  </form>${variable ? levelLine(variable, code) : ''}`;
+}
+
+// Design round 51: the level of measurement belongs to the variable
+// (Stevens 1946; Neuendorf 2017, ch. 5). It is set beside the value's own
+// variable field, and the list of values on the left redraws in order at
+// once. In order, the value can move up or down; the two values swap
+// numbers.
+function placeWord(variable, code) {
+  const at = variable.codes.findIndex((c) => c.toLocaleLowerCase() === code.toLocaleLowerCase());
+  if (at === 0) return 'the lowest';
+  if (at === variable.codes.length - 1) return 'the highest';
+  return `place ${at + 1} of ${variable.codes.length}, lowest first`;
+}
+
+function levelLine(variable, code) {
+  const ordinal = isOrdinal(variable);
+  const at = variable.codes.findIndex((c) => c.toLocaleLowerCase() === code.toLocaleLowerCase());
+  const level = (on, value, label) => `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" data-level="${value}" data-focus="level-${value}">${label}</button>`;
+  const move = ordinal && variable.codes.length > 1 ? `<div class="nav valueMove">
+      <button type="button" class="btn small" data-move-value="-1" data-focus="moveValue-up" ${at === 0 ? 'disabled' : ''} aria-label="Move “${esc(code)}” up (lower)">Move up</button>
+      <button type="button" class="btn small" data-move-value="1" data-focus="moveValue-down" ${at === variable.codes.length - 1 ? 'disabled' : ''} aria-label="Move “${esc(code)}” down (higher)">Move down</button></div>` : '';
+  return `<div class="cardField levelField"><span id="levelTitle">Level of measurement of “${esc(variable.name)}”</span>
+    <div class="seg" role="group" data-arrows aria-labelledby="levelTitle">${level(!ordinal, 'nominal', 'Values in no order (nominal)')}${level(ordinal, 'ordinal', 'Values in order (ordinal)')}</div>
+    ${move}
+    <p class="small">Numbers stay with their values, so files you exported keep their meaning.${ordinal ? ' Moving a value swaps its number with its neighbour’s.' : ''}</p>
+    <p data-help="Level of measurement">Nominal: the values are kinds, with no order. Ordinal: the values are ranked, lowest first (Stevens 1946). An ordinal variable gets a rank test across groups (Mann-Whitney U or Kruskal-Wallis), weighted kappa and Krippendorff’s alpha with the ordinal metric, and is marked ordinal in the SPSS file. Set it before coding, as part of the codebook (Neuendorf 2017).</p></div>`;
 }
 
 function categoryLine(ws, code) {
@@ -393,6 +421,8 @@ function wire(body, ws, code) {
     event.preventDefault();
     ws.setVariable(code, $('#variableField', body).value);
   });
+  for (const button of $$('[data-level]', body)) button.onclick = () => ws.setLevel(code, button.dataset.level === 'ordinal', button.dataset.focus);
+  for (const button of $$('[data-move-value]', body)) button.onclick = () => ws.moveValue(code, Number(button.dataset.moveValue), button.dataset.focus);
   const name = $('#cardCodeField', body);
   name.onchange = () => {
     const error = ws.renameCodeTo(code, name.value);

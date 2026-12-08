@@ -84,6 +84,9 @@ const PROFILES = {
   // Nelson (2020): the computer finds patterns first, the researcher
   // refines them by reading, then checks them across the whole data.
   gtComputational: { on: ['patterns', 'readCode', 'similar', 'memos', 'negativeCases', 'compare', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: {} },
+  // Design round 52: Tjora (2021) names no saturation curve or theoretical
+  // coding; concepts are written on the code groups.
+  gtTjora: { on: ['readCode', 'similar', 'memos', 'categories', 'defineCategories', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: {} },
   gt: { on: ['preconceptions', 'readCode', 'similar', 'memos', 'categories', 'relate', 'newCodesCurve', 'report', 'auditTrail', 'wholeMap', 'concordance'], off: { growTheme: WHY.growGT } },
   phen: { on: ['preconceptions', 'readCode', 'categories', 'outcomeSpace', 'negativeCases', 'compare', 'groupsHidden', 'report', 'auditTrail', 'concordance'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen, patterns: WHY.patternsPhen } },
   dca: { on: ['readCode', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance', 'keywords', 'wordCounts'], off: {} },
@@ -157,6 +160,13 @@ export const METHODS = Object.freeze([
         // cases (answers a code may have missed or may not fit); it opened
         // the codebook, which is now one press away in the Method panel.
         steps: [['Pattern detection', 'patterns'], ['Pattern refinement', 'readCode'], ['Pattern confirmation', 'negativeCases'], ['Compare groups', 'compare'], ['Report', 'report']] },
+      // Design round 52 (8 Dec 2026): Tjora presents stepwise-deductive
+      // induction as a simpler alternative to grounded theory. Upward is
+      // inductive (close codes, code groups, concepts); each stage is tested
+      // back against the one below, which the kind's loop shows (option A).
+      // Its groups are code groups, its own word (called).
+      { id: 'tjora', name: 'Stepwise-deductive induction (Tjora)', does: 'Codes close to the words used, then code groups, then concepts, each tested against the step below', cite: 'Tjora 2021', profile: 'gtTjora', called: 'code groups', note: 'Empirical close coding, code grouping and concept development, each stage tested back against the one below (Tjora 2021).',
+        steps: [['Empirical close coding', 'readCode'], ['Code grouping', 'categories'], ['Concept development', 'defineCategories'], ['Report', 'report']] },
     ],
   },
   {
@@ -306,6 +316,7 @@ const LOOPS = {
   'gt/constructivist': defined(0, 2, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Charmaz (2014)', SATURATION),
   'gt/straussian': defined(0, 4, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Strauss and Corbin (1990)', SATURATION),
   'gt/classic': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Glaser and Strauss (1967)', SATURATION),
+  'gt/tjora': defined(0, 2, 'Test each stage against the one below: codes against the answers, code groups against the codes, concepts against the code groups.', 'Every code is in a code group and each group has a concept', EVIDENCE.CHANGES, 'Tjora (2021)'),
   'phen/marton': defined(2, 3, 'Draft the categories and test them against the answers until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Marton (1986)'),
   // Åkerlind works on the categories and the structure between them (the
   // outcome space) together, so the outcome space is inside the loop, as it
@@ -348,7 +359,7 @@ export function presetFor(methodId, kindId = null) {
     return [id, { state: profile.on.includes(id) ? TOOL_STATE.ON : TOOL_STATE.AWAY }];
   }));
   const loop = LOOPS[`${method.id}/${kind.id}`] ?? NO_LOOP;
-  return { method: method.id, kind: kind.id, help: kind.help ?? method.help, unit: method.unit, called: method.called, steps: kind.steps, stepsBefore11: kind.stepsBefore11 ?? kind.steps, tools, loop };
+  return { method: method.id, kind: kind.id, help: kind.help ?? method.help, unit: method.unit, called: kind.called ?? method.called, steps: kind.steps, stepsBefore11: kind.stepsBefore11 ?? kind.steps, tools, loop };
 }
 
 // The way of working the app has today for a method's help. Word tools are
@@ -406,6 +417,7 @@ const LEVELS = {
   themes: { 2: ['theme', 'subtheme'], 3: ['overarching theme', 'theme', 'subtheme'] },
   'qca/eloKyngas': { 2: ['main category', 'subcategory'], 3: ['main category', 'generic category', 'subcategory'] },
   'qca/graneheim': { 2: ['category', 'subcategory'], 3: ['theme', 'category', 'subcategory'] },
+  'code groups': { 2: ['code group', 'subgroup'], 3: ['main group', 'code group', 'subgroup'] },
 };
 
 // The level name of a category at `depth` (0 at the top) in a tree of
@@ -413,11 +425,11 @@ const LEVELS = {
 // category or theme.
 export function levelName(method, height, depth) {
   if (height < 2) return null;
-  const words = LEVELS[`${method?.id}/${method?.kind}`] ?? LEVELS[method?.called === 'themes' ? 'themes' : 'categories'];
+  const words = LEVELS[`${method?.id}/${method?.kind}`] ?? LEVELS[method?.called] ?? LEVELS[method?.called === 'themes' ? 'themes' : 'categories'];
   return words[height]?.[depth] ?? null;
 }
 
-const SINGULAR = { themes: 'theme', categories: 'category', 'categories of description': 'category of description' };
+const SINGULAR = { themes: 'theme', categories: 'category', 'categories of description': 'category of description', 'code groups': 'code group' };
 export function groupWords(method) {
   // Design round 48: in quantitative content analysis a category is a variable.
   if (method?.id === 'quant') return { many: 'variables', one: 'variable', Many: 'Variables', One: 'Variable' };
@@ -444,6 +456,6 @@ export function inMethodWords(text, method) {
 // what makes a category different. Returns null where a method has no
 // properties.
 export function propertiesLabel(method) {
-  if (method?.id !== 'gt' || method.kind === 'computational') return null;
+  if (method?.id !== 'gt' || method.kind === 'computational' || method.kind === 'tjora') return null;
   return method.kind === 'straussian' ? 'Properties and dimensions' : 'Properties';
 }

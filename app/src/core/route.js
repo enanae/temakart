@@ -96,7 +96,7 @@ export const homeOf = (tool) => HOMES[tool] ?? null;
 // A step added from another method says the first method's word for a
 // group of codes: "Defining and naming themes" in a categories project
 // reads "Defining and naming categories".
-const ONE = { themes: 'theme', categories: 'category', 'categories of description': 'category of description', codes: 'code' };
+const ONE = { themes: 'theme', categories: 'category', 'categories of description': 'category of description', 'code groups': 'code group', codes: 'code' };
 function inOwnWords(label, from, to) {
   if (!from || !to || from === to) return label;
   const swap = (text, a, b) => text.replace(new RegExp(`\\b${a}\\b`, 'gi'), (m) => (m[0] === m[0].toUpperCase() ? b[0].toUpperCase() + b.slice(1) : b));
@@ -291,6 +291,10 @@ const VARIANT_PURPOSES = {
   'dca/mayringDeductive|Categories': 'Optional: group the categories of the coding agenda under main categories.',
   'quant/krippendorff|Code all answers': 'Code all answers with the codebook as it stood when the coders agreed; a changed codebook needs a new agreement test (Krippendorff 2019).',
   'fw/gale|Interpreting': 'Read across the matrix: compare students and groups, map connections, and write your interpretation (Gale et al. 2013).',
+  // Design round 52: Tjora (2021), stepwise-deductive induction.
+  'gt/tjora|Empirical close coding': 'Code close to the words in the answers, often in the students’ own words (in vivo codes), not in the words of your questions or theory (Tjora 2021).',
+  'gt/tjora|Code grouping': 'Put codes that belong together in a code group and name it. Go on until every code is in a group (Tjora 2021).',
+  'gt/tjora|Concept development': 'Name a concept for each code group: say what the group is about, and check that the concept fits the codes in it (Tjora 2021).',
   'gt/straussian|Selective coding': 'Choose the core category, tick the categories and codes that relate to it, and code the remaining answers for those (Strauss and Corbin 1990).',
   'abd/timmermans|Read and code': 'Read whole answers and code them, or parts of them, in your own words, noting where the theories you bring do not explain them (Timmermans and Tavory 2012).',
 };

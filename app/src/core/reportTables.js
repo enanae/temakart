@@ -111,13 +111,18 @@ export function codebookSheets(project, { answersById, shownAnswer }) {
     const card = project.codeCards.of(code);
     const example = card.example && answersById.get(card.example);
     const category = project.categories.categoryOf(code);
-    return [category ? own(category.name, 'category name') : '', own(code, 'code name'), ...(quant ? [category ? category.codes.findIndex((c) => sameName(c, code)) + 1 : ''] : []), own(card.definition, 'code definition'),
+    // Design round 51: the value's own number, and the variable's level of
+    // measurement (Neuendorf 2017, ch. 5).
+    const level = category ? (project.categories.isOrdinal(category) ? 'Ordinal' : 'Nominal') : 'Present or absent';
+    return [category ? own(category.name, 'category name') : '', own(code, 'code name'), ...(quant ? [category ? project.categories.numberOf(category, code) : '', level] : []), own(card.definition, 'code definition'),
       own(card.rule, 'coding rule'), example ? add(shownAnswer(example), 'example answer') : '', card.example ?? ''];
   };
-  const ordered = [...project.categories.ordered().flatMap((c) => codes.filter((code) => project.categories.categoryOf(code) === c)),
+  // In quantitative content analysis a variable's values are in number order.
+  const inCategory = (c) => (quant ? c.codes.map((v) => codes.find((code) => sameName(code, v))).filter(Boolean) : codes.filter((code) => project.categories.categoryOf(code) === c));
+  const ordered = [...project.categories.ordered().flatMap(inCategory),
     ...codes.filter((code) => !project.categories.categoryOf(code))];
-  const sheets = [{ name: 'Codebook', rows: [['Category', 'Code', ...(quant ? ['Value number'] : []), 'Definition', 'Coding rule', 'Example answer', 'Example answer id'], ...ordered.map(rowOf)] }];
-  if (quant) sheets.push({ name: 'About', rows: [['About', ''], ['Unit of analysis', 'One answer: one student’s answer to one question, as a row of the data file. Each answer is coded on every variable.'], ['Variables', 'An answer has one value of each variable, numbered as in the Value number column. A code in no variable is present (1) or absent (0).']] });
+  const sheets = [{ name: 'Codebook', rows: [['Category', 'Code', ...(quant ? ['Value number', 'Level of measurement'] : []), 'Definition', 'Coding rule', 'Example answer', 'Example answer id'], ...ordered.map(rowOf)] }];
+  if (quant) sheets.push({ name: 'About', rows: [['About', ''], ['Unit of analysis', 'One answer: one student’s answer to one question, as a row of the data file. Each answer is coded on every variable.'], ['Variables', 'An answer has one value of each variable, numbered as in the Value number column. A value keeps its number when other values are taken out, so numbers can have gaps. A code in no variable is present (1) or absent (0).'], ['Level of measurement', 'Nominal: the values have no order. Ordinal: the values are in order, lowest number lowest (Stevens 1946).']] });
   const book = project.categories;
   // Design round 44: grounded theory categories have a definition and
   // properties with their ranges.
@@ -201,7 +206,7 @@ export function answerTable(project, { answers, numbers, groupNames, shownAnswer
   });
   for (const c of measured) { own(c.label); for (const [, label] of c.values) own(label); }
   const syntax = spssSyntax(measured, (t) => project.deid.shown(t, null));
-  return { csv: csvOf([head, ...rows]), texts, syntax, measured: measured.length };
+  return { csv: csvOf([head, ...rows]), texts, syntax, measured: measured.length, ordinal: measured.filter((c) => c.ordinal).map((c) => ({ column: c.column, numbers: c.values.map(([n]) => n) })) };
 }
 
 // Design round 6: one row per coded segment (a code on part of an
@@ -223,7 +228,7 @@ export function segmentTable(project, { answers, numbers, shownPart }) {
   return { csv: csvOf([head, ...rows]), texts, rows: rows.length };
 }
 
-export function settingsText({ draft, modelId, version, groupNames, vectors, measured = 0, at = Date.now() }) {
+export function settingsText({ draft, modelId, version, groupNames, vectors, measured = 0, ordinal = [], at = Date.now() }) {
   return [
     'Settings for the answers file from temakart',
     `Made: ${isoDay(at)}, temakart version ${version}`,
@@ -233,6 +238,8 @@ export function settingsText({ draft, modelId, version, groupNames, vectors, mea
     'quotes: how many quotes were chosen from the answer; answer_shown: the answer with placeholders for words that could identify a student.',
     'codes: every code of the answer, on the whole answer or on part of it. Codes on parts (coded segments) are also in the coded-segments file, one row per code and part, with start and end as character places in the answer.',
     ...(measured ? ['v_ columns: one per variable, its value number (empty: no value); c_ columns: one per code in no variable, 1 present, 0 absent. The labels are in the .sps file beside it, for SPSS; R reads the CSV as it is (read.csv). One answer is one unit of analysis.'] : []),
+    // Design round 51: ordinal columns, and how R reads them in order.
+    ...(ordinal.length ? [`Ordinal v_ columns (values in order, lowest number lowest): ${ordinal.map((c) => c.column).join(', ')}. The .sps file marks them ORDINAL. In R: ${ordinal.map((c) => `d$${c.column} <- factor(d$${c.column}, levels = c(${c.numbers.join(', ')}), ordered = TRUE)`).join('; ')}`] : []),
     vectors ? `v1 to vN: the embedding of each answer from ${modelId}, the mean of its paragraphs, scaled to length 1.` : 'No embeddings are included.',
     '',
     'Method choices, as drafted in the Report step:',

@@ -635,13 +635,14 @@ export class CodingWorkspace {
 
   // ---- coded segments (design round 6): part of the current answer ----
   // place: { answerId, from, to } in the answer's text (selectionBar.js).
-  codePart(place, name) {
+  // inVivo: the name is the participant's own words (Code in vivo).
+  codePart(place, name, { inVivo = false } = {}) {
     const isNew = !this.project.findCode(name);
     const answer = this.answers[this.indexById.get(place.answerId)];
     const { from, to } = snapToWords(answer.text, place.from, place.to);
     const { code } = this.project.codeSegment(place.answerId, from, to, name);
     if (code === null) return { code: name.trim(), added: false };
-    if (isNew) this.project.history.add(`Made the code “${code}”`);
+    if (isNew) this.project.history.add(inVivo ? `Made the in vivo code “${code}”, from the words of answer ${place.answerId}` : `Made the code “${code}”`);
     if (isNew) this.codeIntoPattern(code);
     this.focusNext('quote');
     this.changed();
@@ -1316,11 +1317,38 @@ export class CodingWorkspace {
       if (found === was && found) return;
       const variable = found ?? book.create(typed);
       book.move(code, variable.id);
-      this.project.history.add(`${found ? '' : `Made the variable “${variable.name}”; `}“${code}” is value ${variable.codes.length} of “${variable.name}”`);
+      this.project.history.add(`${found ? '' : `Made the variable “${variable.name}”; `}“${code}” is value ${book.numberOf(variable, code)} of “${variable.name}”`);
     }
     this.focusNext('variableField');
     this.changed();
     this.say(typed ? `“${code}” is a value of “${typed}”.` : `“${code}” is a yes-or-no code.`);
+  }
+
+  // Design round 51: whether the variable's values are in order.
+  setLevel(code, ordinal, focus) {
+    const book = this.project.categories;
+    const variable = book.categoryOf(code);
+    if (!variable || book.isOrdinal(variable) === ordinal) return;
+    book.setOrdinal(variable, ordinal);
+    this.project.history.add(`Set the level of measurement of the variable “${variable.name}” to ${ordinal ? 'ordinal (values in order)' : 'nominal (values in no order)'}`);
+    this.focusNext(focus);
+    this.changed();
+    this.say(`“${variable.name}”: values ${ordinal ? 'in order, lowest first' : 'in no order'}.`);
+  }
+
+  // step: -1 up (lower), +1 down (higher). The two values swap numbers.
+  moveValue(code, step, focus) {
+    const book = this.project.categories;
+    const variable = book.categoryOf(code);
+    if (!variable) return;
+    const other = book.moveValue(variable, code, step);
+    if (!other) return;
+    this.project.history.add(`Moved “${code}” ${step < 0 ? 'below' : 'above'} “${other}” in the variable “${variable.name}”; “${code}” is now value ${book.numberOf(variable, code)} and “${other}” value ${book.numberOf(variable, other)}`);
+    // At an end the pressed button is disabled: focus goes to the other one.
+    const end = variable.codes[step < 0 ? 0 : variable.codes.length - 1];
+    this.focusNext(end.toLocaleLowerCase() === code.toLocaleLowerCase() ? (step < 0 ? 'moveValue-down' : 'moveValue-up') : focus);
+    this.changed();
+    this.say(`“${code}” is now value ${book.numberOf(variable, code)} of “${variable.name}”.`);
   }
 
   moveCode(code, toId) {

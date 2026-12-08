@@ -134,6 +134,12 @@ function aspectsHtml(ws, category, otherPlaceholder) {
       <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What this ${groupWords(ws.project.method).one} is, in your words">${esc(category.difference)}</textarea></label>
     ${propertiesHtml(ws, category)}`;
   }
+  // Design round 52: Tjora's concept test asks what a code group is about;
+  // the answer is the group's concept (Tjora 2021). Same field.
+  if (ws.project.method?.id === 'gt' && ws.project.method.kind === 'tjora') {
+    return `<label class="diff"><b>Concept</b>
+      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What is this code group about?">${esc(category.difference)}</textarea></label>`;
+  }
   if (!isPhen(ws)) {
     return `<label class="diff"><b>What makes it different</b>
       <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="3" placeholder="${esc(otherPlaceholder)}">${esc(category.difference)}</textarea></label>`;

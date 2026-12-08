@@ -33,7 +33,7 @@ import { medianInterviewWords } from '../../core/overview.js';
 import { UNNAMED, patternsOfRun } from '../../core/patterns.js';
 import { SAMPLE } from '../../core/theoreticalSampling.js';
 import { RELIABILITY, sampleProgress } from '../../core/coders.js';
-import { usesVariables, variableOf, valueNumber } from '../../core/variables.js';
+import { usesVariables, variableOf, valueNumber, isOrdinal } from '../../core/variables.js';
 
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
@@ -139,7 +139,10 @@ function valueRows(ws) {
       const on = whole.includes(code.toLocaleLowerCase());
       return `<button role="radio" class="${on ? 'on' : ''}" aria-checked="${on}" data-value="${esc(code)}" data-focus="value-${esc(v.id)}-${valueNumber(v, code)}"><span class="valueNo" aria-hidden="true">${valueNumber(v, code)}</span> ${esc(code)}</button>`;
     }).join('');
-    return `<div class="valueRow"><span class="valueName" id="var-${esc(v.id)}">${esc(v.name)}</span><div class="seg" role="radiogroup" data-arrows data-variable="${esc(v.id)}" aria-labelledby="var-${esc(v.id)}">${values}</div></div>`;
+    // Design round 51: an ordinal variable reads lowest to highest.
+    // The mark flows after the last value, also when the values wrap.
+    const higher = isOrdinal(v) ? '<span class="small valueEnd" aria-hidden="true">→ higher</span>' : '';
+    return `<div class="valueRow"><span class="valueName" id="var-${esc(v.id)}">${esc(v.name)}${isOrdinal(v) ? '<span class="srOnly"> (in order, lowest first)</span>' : ''}</span><div class="seg" role="radiogroup" data-arrows data-variable="${esc(v.id)}" aria-labelledby="var-${esc(v.id)}">${values}${higher}</div></div>`;
   }).join('');
   return `<div class="valueRows" role="group" aria-label="Variables">${rows}</div>`;
 }
@@ -365,7 +368,7 @@ function hasSentences(text) {
 // computer is until they are ready.
 function similarBox(ws, inPanel = false) {
   if (!ws.similarVisible) {
-    return `<div class="sealed"><button class="btn small show" id="openHere" data-focus="openHere">Show similar answers</button>
+    return `<div class="sealed"><button class="btn small show showHide" id="openHere" data-focus="openHere">Show similar answers</button>
       <p data-help="Similar answers">${hiddenWhy(ws)} Showing them is always allowed and is written in the audit trail. “Show similar answers” shows them for this answer; “Show from now on”, beside them, keeps them shown.</p></div>`;
   }
   if (!ws.hasMeaning) return readyLineHtml(ws, '', { waiting: true });
@@ -379,8 +382,8 @@ function similarBox(ws, inPanel = false) {
       <span class="t clip">${nearHtml(ws, ws.answer(j), here)}</span><small><span class="nearNo" aria-hidden="true">${k + 1}</span>${why.open ? similarity.toFixed(2) : closenessLabel(similarity)} · ${esc(ws.studentName(j))}${why.open ? ` · ${sharedLine(ws, j)}` : ''}</small></button>${applyHtml(ws, apply, j, k)}</div>`).join('');
   const blind = ws.project.help !== HELP.WHILE;
   const seal = !blind ? '' : ws.project.similarOpen
-    ? '<button class="btn small show" id="sealAgain" data-focus="sealAgain">Hide again</button>'
-    : '<button class="btn small show" id="openForGood" data-focus="openForGood">Show from now on</button>';
+    ? '<button class="btn small show showHide" id="sealAgain" data-focus="sealAgain">Hide again</button>'
+    : '<button class="btn small show showHide" id="openForGood" data-focus="openForGood">Show from now on</button>';
   const whyButton = `<button class="btn small show${why.open ? ' on' : ''}" id="whyThese" data-focus="whyThese" aria-pressed="${why.open}">Why these?</button>`;
   // Design round 51: the one place where the computer's similar answers meet
   // the person's coding, so its "Can mislead" line is said here.

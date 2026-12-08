@@ -147,9 +147,9 @@ const EXPORTS = [
     about: 'For your own tools: each answer with its codes, categories and the answer as shown, with placeholders. A settings file is saved beside it.',
     make(ws, context) {
       const vectors = ws.reportVectors && context.vectors ? context.vectors() : null;
-      const { csv, texts, syntax, measured } = answerTable(ws.project, { ...context, vectors });
+      const { csv, texts, syntax, measured, ordinal } = answerTable(ws.project, { ...context, vectors });
       const draft = ws.project.report.draft ?? draftText(methodDraft(ws.project, context.draftFacts));
-      const settings = settingsText({ draft: ws.project.deid.shown(draft, null), modelId: context.draftFacts.modelId, version: context.draftFacts.version, groupNames: context.groupNames, vectors: Boolean(vectors), measured });
+      const settings = settingsText({ draft: ws.project.deid.shown(draft, null), modelId: context.draftFacts.modelId, version: context.draftFacts.version, groupNames: context.groupNames, vectors: Boolean(vectors), measured, ordinal });
       texts.push({ text: ws.project.deid.shown(draft, null), where: 'methods section draft' });
       const files = [{ name: datedName('answers').replace(/\.xlsx$/, '.csv'), bytes: encode(csv), type: 'text/csv;charset=utf-8' },
         { name: textName('answers-settings'), bytes: encode(settings), type: TEXT_TYPE }];

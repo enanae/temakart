@@ -217,7 +217,9 @@ export function scoresLine(project) {
   if (!a || !a.answers) return '';
   const n = (x) => (x === null ? 'cannot be computed' : x.toFixed(2));
   const kind = project.coders.partner?.self ? 'Intracoder agreement' : 'Intercoder agreement';
-  const byVariable = variableAgreementOf(project).map((v) => `; ${v.name}: Cohen’s kappa ${n(v.kappa)}, Krippendorff’s alpha ${n(v.alpha)}`).join('');
+  const byVariable = variableAgreementOf(project).map((v) => (v.ordinal
+    ? `; ${v.name} (ordinal): weighted kappa (quadratic) ${n(v.kappa)}, Krippendorff’s alpha (ordinal) ${n(v.alpha)}`
+    : `; ${v.name}: Cohen’s kappa ${n(v.kappa)}, Krippendorff’s alpha ${n(v.alpha)}`)).join('');
   return `${kind} on ${a.answers} ${a.answers === 1 ? 'answer' : 'answers'}, all codes: ${a.agreement === null ? '' : `${Math.round(a.agreement * 100)} % agreement, `}Cohen’s kappa ${n(a.kappa)} (pooled), Krippendorff’s alpha ${n(a.overall)}${byVariable}`;
 }
 
@@ -327,7 +329,7 @@ export function agreementOf(project) {
 export function variableAgreementOf(project) {
   const partner = project.coders.partner;
   if (!partner || !usesVariables(project.method)) return [];
-  const variables = project.categories.ordered().filter((c) => c.codes.length).map((c) => ({ name: c.name, values: c.codes }));
+  const variables = project.categories.ordered().filter((c) => c.codes.length).map((c) => ({ name: c.name, values: c.codes, ordinal: project.categories.isOrdinal(c) }));
   return variableAgreement(partner.mine, partner.coding, variables, sampleSet(project));
 }
 

@@ -25,7 +25,7 @@ const count = (n, one, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n ==
 // The tools of steps where answers are read and coded (design round 51).
 const READ = ['readCode', 'preliminaryCoding', 'similar', 'noCodeFits', 'codeUses'];
 const GROUPING = ['categories', 'defineCategories', 'reviewThemes', 'outcomeSpace'];
-const ONE = { themes: 'theme', categories: 'category', 'categories of description': 'category of description', codes: 'code' };
+const ONE = { themes: 'theme', categories: 'category', 'categories of description': 'category of description', 'code groups': 'code group', codes: 'code' };
 
 // facts: what the screen knows beyond the project: { answers, students,
 // modelId (null when the computer did not read), groupNames, toolOn(id),
@@ -36,6 +36,7 @@ const DRAFT_KIND = {
   constructivist: 'Charmaz’s constructivist variant',
   straussian: 'the Straussian variant (Strauss and Corbin)',
   classic: 'Glaser’s classic variant',
+  tjora: 'in the form of Tjora’s stepwise-deductive induction',
   reflexive: 'Braun and Clarke’s reflexive variant',
   codebook: 'the codebook variant (template analysis)',
   reliability: 'the coding reliability variant',

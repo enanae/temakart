@@ -1194,6 +1194,18 @@ No words in common	plain: opposite of Shared
 Pattern “…”	field: Nelson 2020 pattern, as in Pattern confirmation (guidelines round 8 Dec, step list things)
 Patterns and codes to check	plain: same as the Pattern or code to check picker (guidelines round 8 Dec, step list things)
 Show fewer	plain: opposite of Show all (guidelines round 8 Dec, step list things)
+Ordinal	field: Stevens 1946, levels of measurement; Neuendorf 2017 (design round 51)
+Nominal	field: Stevens 1946, levels of measurement; Neuendorf 2017 (design round 51)
+Present or absent	field: Neuendorf 2017, presence/absence coding (design round 51)
+Level of measurement	field: Stevens 1946; Neuendorf 2017, ch. 5 (design round 51)
+VARIABLE LEVEL	software: SPSS syntax command (design round 51)
+Move “…” up (lower)	software: Move up (common list control); plain: lower in the order (design round 51)
+Move “…” down (higher)	software: Move down (common list control); plain: higher in the order (design round 51)
+Values in no order (nominal)	field: nominal level (Stevens 1946), plain words first per terminology rule 3 (design round 51)
+Values in order (ordinal)	field: ordinal level (Stevens 1946), plain words first per terminology rule 3 (design round 51)
+Mann-Whitney U test	field: Mann and Whitney 1947; Siegel and Castellan 1988 (design round 51)
+Kruskal-Wallis test	field: Kruskal and Wallis 1952; Siegel and Castellan 1988 (design round 51)
+Median	field: descriptive statistics for ordinal data (Siegel and Castellan 1988) (design round 51)
 How these …s were made	plain: the run sentence, stability bars and earlier runs under the clusters (guidelines round 8 Dec, round 15 cause 3)
 Clusters	field: Nelson 2020 clusters (guidelines round 8 Dec, step list things)
 Can mislead: …	plain: design round 29 (computer help guidance, 7 Dec), same words as the Method panel's Can mislead list; design round 51 puts the line beside the computer's output
@@ -1201,3 +1213,12 @@ Computer help here	plain: design round 51 (Help panels by job); 'computer help' 
 In your methods section draft	guide
 This step in …	plain: design round 51; followed by the method's own name
 Words to check	plain: the De-identify step's own words since design round 23 ("15 words to check")
+Stepwise-deductive induction (Tjora)	field: Tjora 2021, Qualitative Research as Stepwise-Deductive Induction (design round 52)
+Tjora 2021	field: citation
+Tjora (2021)	field: citation
+Empirical close coding	field: Tjora 2021 (empirinær koding, step 1 of SDI)
+Code grouping	field: Tjora 2021 (kodegruppering, step 2 of SDI)
+Concept development	field: Tjora 2021 (begrepsutvikling, step 3 of SDI)
+Concept …	field: Tjora 2021 (begrepsutvikling: one concept per code group)
+What is this code group about?	field: Tjora 2021 (concept test: what is this about?)
+Code in vivo	software: NVivo "Code In Vivo", ATLAS.ti "Code in Vivo"; field: in vivo codes, Strauss 1987, Charmaz 2014, Saldaña 2021
