@@ -52,7 +52,7 @@ import { renderWordsTab } from './wordsTab.js';
 import { renderHomeTab } from './homeTab.js';
 import { renderMatrixTab } from './matrixTab.js';
 import { renderCodersTab } from './codersTab.js';
-import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, switchAlpha, setOverlap, setSample, recodeSample, undoRecode, compareWithFirstCoding, defaultSampleSize, sampleProgress } from '../../core/coders.js';
+import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, setOverlap, setSample, recodeSample, undoRecode, compareWithFirstCoding, defaultSampleSize, sampleProgress } from '../../core/coders.js';
 import { closeButNotCoded, codedButUnlike, closestOtherCode, pickAnswers, groupSameText } from '../../core/challenge.js';
 import { SharedWords } from '../../core/sharedWords.js';
 import { aboutOf, wireMemoBlocks } from '../memoBlock.js';
@@ -940,7 +940,7 @@ export class CodingWorkspace {
       this.coderNew = false;
       this.codersReport = null;
       this.say(`Imported ${fileName}: ${plural(both, 'answer')} coded by both, ${differ} coded differently.`);
-      this.focusNext(differ ? 'settleMine' : 'partnerFile');
+      this.focusNext(differ ? 'settleMine' : 'scores');
     } else this.focusNext('codersClose');
     this.changed();
   }
@@ -1050,13 +1050,7 @@ export class CodingWorkspace {
     this.coderNew = false;
     this.codersReport = null;
     this.say(`Compared: ${plural(both, 'answer')} coded both times, ${differ} coded differently.`);
-    this.focusNext(differ ? 'settleMine' : 'alphaSwitch');
-    this.changed();
-  }
-
-  toggleAlpha() {
-    switchAlpha(this.project, !this.project.coders.alphaOn);
-    this.focusNext('alphaSwitch');
+    this.focusNext(differ ? 'settleMine' : 'scores');
     this.changed();
   }
 

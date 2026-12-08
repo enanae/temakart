@@ -104,12 +104,26 @@ function variableTable(ws) {
     <p data-help="By variable">Each variable has one value per answer. Same value and kappa count the answers where both codings have a value of the variable; alpha is nominal across the values, with no value counted as missing (Krippendorff 2019).</p></div>`;
 }
 
+// Design round 50 (round 15: kappa not found): the scores are always
+// shown on this step, with no switch, and their table is drawn before the
+// partner's file is in, so the person sees where they will land. The step
+// is only in routes whose sources report these scores.
+const SCORES_HELP = `<span data-help="Agreement scores">Measured on the two codings as they were before you settled anything. Agreement is the share of answer and code pairs where both codings say the same. Cohen’s kappa (Cohen 1960) and Krippendorff’s alpha both take out the agreement chance alone would produce: 1 is full agreement, 0 is chance. Krippendorff suggests alpha of at least 0.800, or 0.667 for tentative conclusions; for kappa many cite Landis and Koch’s bands (0.61 to 0.80 substantial), which they called arbitrary. All codes: kappa is pooled over the codes (De Vries and colleagues 2008).</span>`;
+
+const SCORE_HEADS = '<th scope="col">Agreement</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th>';
+
+// Before the import: the codebook's codes as rows, every score a dash.
+function scoresToCome(ws) {
+  const dash = '<td><span aria-hidden="true">–</span><span class="srOnly">not yet</span></td>';
+  const row = (name, foot = false) => `<tr><th scope="row">${foot ? '<b>All codes</b>' : esc(name)}</th>${dash.repeat(3)}</tr>`;
+  const codes = ws.project.codes.names();
+  return `<h3 class="unitHead" id="answerTitle">Agreement scores</h3>${SCORES_HELP}<div class="satTable alphaTable"><table aria-labelledby="answerTitle">
+    <thead><tr><th scope="col">Code</th>${SCORE_HEADS}</tr></thead>
+    <tbody>${codes.map((c) => row(c)).join('')}</tbody><tfoot>${row('', true)}</tfoot></table></div>`;
+}
+
 function alphaBlock(ws) {
-  const on = ws.project.coders.alphaOn;
-  const head = `<div class="alphaSwitch"><button class="toolSwitch" role="switch" aria-checked="${on}" id="alphaSwitch" data-focus="alphaSwitch" aria-describedby="alphaNote">
-      <span class="track" aria-hidden="true"><span class="knob"></span></span><b>Agreement scores</b></button>
-    <span class="small" id="alphaNote">Agreement, Cohen’s kappa and Krippendorff’s alpha.</span><span data-help="Agreement scores">Measured on the two codings as they were before you settled anything. Agreement is the share of answer and code pairs where both codings say the same. Cohen’s kappa (Cohen 1960) and Krippendorff’s alpha both take out the agreement chance alone would produce: 1 is full agreement, 0 is chance. Krippendorff suggests alpha of at least 0.800, or 0.667 for tentative conclusions; for kappa many cite Landis and Koch’s bands (0.61 to 0.80 substantial), which they called arbitrary. All codes: kappa is pooled over the codes (De Vries and colleagues 2008). Reflexive approaches do not use these scores.</span></div>`;
-  if (!on) return head;
+  const head = `<h3 class="unitHead" tabindex="-1" data-focus="scores">Agreement scores</h3>${SCORES_HELP}`;
   const a = agreementOf(ws.project);
   const rows = a.codes.map((c) => `<tr><th scope="row">${esc(c.code)}</th><td>${c.both}</td><td>${c.onlyMine}</td><td>${c.onlyTheirs}</td><td>${percent(c.agreement)}</td><td>${fixed(c.kappa)}</td><td>${alphaText(c.alpha)}</td></tr>`).join('');
   const sampled = ws.project.coders.sample ? ' in the reliability sample' : '';
@@ -200,6 +214,7 @@ function comparePart(ws) {
       <p class="small">Do this when you have both finished.</p>
       <p data-help="Compare your coding">Import your partner’s coding file when you have both finished. Until then their codes stay out of this browser, so your judgements stay independent.</p>
       ${ws.project.coders.recode ? '' : `<div class="nav">${bringIn('Import my partner’s coding file')}</div>`}
+      ${ws.project.coders.recode ? '' : scoresToCome(ws)}
       ${recodeLine(ws)}</li>`;
   }
   const rows = ws.shownDisagreements();
@@ -258,7 +273,6 @@ function wireCompare(body, ws) {
     const [file] = partnerFile.files;
     if (file) ws.bringInPartnerFile(file.name, await file.arrayBuffer());
   };
-  $('#alphaSwitch', body)?.addEventListener('click', () => ws.toggleAlpha());
   const rule = $('#overlapRule', body);
   if (rule) rule.onchange = () => ws.setOverlapShown(Number(rule.value));
   if (!$('.coderWalk', body)) { document.onkeydown = null; return; }

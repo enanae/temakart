@@ -151,17 +151,24 @@ function categoryCard(ws, category) {
   const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length);
   const level = levelOf(ws, category);
   const children = book.childrenOf(category);
+  // Design round 50 (round 15: properties not found behind Details): where
+  // the method gives categories properties (grounded theory), the
+  // definition and properties sit open on the category, in the step where
+  // categories are made. The fold keeps memos, Group under and Remove.
+  const open = Boolean(propertiesLabel(ws.project.method));
+  const aspects = aspectsHtml(ws, category, `What sets these answers apart from the other ${g.many}?`);
   const most = Math.max(1, ...book.ordered().map((c) => ws.categoryStudents(c).size));
   return `<div class="cat${category.parent ? ' sub' : ''}" style="${hlStyle(category.colour)}" data-drop="${category.id}" role="group" aria-label="${esc(level ? `${level}: ${category.name}` : category.name)}">
     ${level ? `<span class="small levelName">${esc(level.charAt(0).toUpperCase() + level.slice(1))}</span>` : ''}
     <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off"></div>
     <div class="codes" data-arrows role="group" aria-label="${esc(`Codes in ${category.name}`)}">${codes.map((code) => codeItem(ws, code)).join('') || '<span class="small">Drag codes here, or press codes and use “Move to”.</span>'}</div>
     ${moveLine(ws, category.id)}
-    ${category.difference && !ws.catOpen?.has(category.id) ? `<p class="small catDifference">${esc(category.difference)}</p>` : ''}
+    ${open ? `<div class="catAspects">${aspects}</div>` : ''}
+    ${category.difference && !open && !ws.catOpen?.has(category.id) ? `<p class="small catDifference">${esc(category.difference)}</p>` : ''}
     <details class="catMore" data-cat-more="${category.id}"${ws.catOpen?.has(category.id) || ws.memoWriting?.key?.endsWith(`|${category.id}`) ? ' open' : ''}>
       <summary class="small"><span class="catSize">${rulerHtml(students, most)}<span>${plural(students, 'student')}${children.length ? ', counting the ones under it' : ''}</span></span> <span class="catMoreLabel">Details</span></summary>
       ${groupUnderHtml(ws, category)}
-      ${aspectsHtml(ws, category, `What sets these answers apart from the other ${g.many}?`)}
+      ${open ? '' : aspects}
       ${memoBlockHtml({ kind: 'category', ref: category.id }, ws.memosAbout({ kind: 'category', ref: category.id }), ws.memoWriting)}
       <div class="catFoot"><button class="btn small away" data-remove-cat="${category.id}" data-focus="removecat-${category.id}">Remove ${g.one}</button></div>
     </details>

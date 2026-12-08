@@ -505,6 +505,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .cat .diff textarea:focus-visible,.defineRow .diff textarea:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 /* Design round 44: a grounded theory category's properties, each with its
    range (dimension), in a grid under the definition. */
+.catAspects{display:grid;gap:8px;margin-top:6px}
 .cat .props{display:grid;gap:4px;font-size:var(--t-sub);color:var(--soft)}
 .cat .props>b{color:var(--ink);font-weight:600;font-size:var(--t-foot)}
 .reportProps{margin:2px 0 8px;padding-left:20px}.reportProps li{margin:0}
@@ -512,6 +513,12 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .propRow .field{width:100%;min-height:36px;padding:4px 8px;color:var(--ink)}
 .propHead{font-size:var(--t-foot)}
 .propNew .field{grid-column:1/2}
+/* Design round 50: open on a category card, which is narrow: the name on
+   its own line, the range and Remove under it. */
+.cat .propRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+.cat .propRow>[data-prop-field="name"],.cat .propNew .field{grid-column:1/-1}
+.cat .propRow+.propRow:not(.propNew){border-top:1px solid var(--line);padding-top:6px}
+.cat .propHead{display:none}
 .catFoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .code[draggable]{cursor:grab;white-space:nowrap}
 .code.chosen{background:color-mix(in srgb,var(--green) 55%,var(--paper));color:var(--ink)}

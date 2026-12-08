@@ -37,11 +37,10 @@ function curveLine(project) {
   return `New codes in the last ${plural(answers, 'answer', 'answers')} coded: ${codes}. The whole curve is in the Saturation step.`;
 }
 
-// Epic F4: alpha on the two independent codings, only when switched on.
+// Epic F4: alpha on the two independent codings (always shown since design round 50).
 function agreementLine(project) {
   const agreement = agreementOf(project);
   if (!agreement) return 'Agreement shows here once your partner’s coding file is in, on the two-coder step.';
-  if (!project.coders.alphaOn) return 'Your partner’s coding is in. Switch on Krippendorff’s alpha on the two-coder step to see agreement here.';
   const alpha = agreement.overall === null ? 'cannot be computed yet' : agreement.overall.toFixed(3);
   return `Krippendorff’s alpha, all codes: ${alpha}, from ${plural(agreement.answers, 'answer', 'answers')} coded by both.`;
 }

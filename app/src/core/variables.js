@@ -147,6 +147,30 @@ export function crossTab(project, measure, { answers, groups, isRead, question =
   return { rows, totals, test, once };
 }
 
+// Design round 50: which codes occur together, as a cross-tabulation of
+// one measure against another (code co-occurrence; Neuendorf 2017, ch. 8).
+// The cells count answers read that have both values, since codes meet in
+// an answer. Rows and columns as in crossTab: one per value, or "With it"
+// and "Without it" for a yes-or-no code. The test runs only when each
+// student has one answer in scope (one question chosen), so the answers
+// are independent. Returns { rows, columns: [label], totals: [n per
+// column], test, once, n }.
+export function crossMeasures(project, rowMeasure, colMeasure, { answers, isRead, question = null }) {
+  const inScope = answers.filter((a) => (question === null || a.question === question) && isRead(a.id));
+  const perStudent = new Map();
+  for (const a of inScope) perStudent.set(a.personId, (perStudent.get(a.personId) ?? 0) + 1);
+  const once = [...perStudent.values()].every((n) => n === 1);
+  const has = (a, code) => project.codes.codesOf(a.id).some((c) => sameName(c, code));
+  const sides = (m) => (m.yesNo
+    ? [{ label: 'With it', number: 1, test: (a) => has(a, m.values[0]) }, { label: 'Without it', number: 0, test: (a) => !has(a, m.values[0]) }]
+    : m.values.map((value, k) => ({ label: value, number: k + 1, test: (a) => has(a, value) })));
+  const columns = sides(colMeasure);
+  const rows = sides(rowMeasure).map((r) => ({ label: r.label, number: r.number, counts: columns.map((c) => inScope.filter((a) => r.test(a) && c.test(a)).length) }));
+  const totals = columns.map((c) => inScope.filter((a) => c.test(a) && (rowMeasure.yesNo || rowMeasure.values.some((v) => has(a, v)))).length);
+  const test = once ? chiSquare(rows.map((r) => r.counts)) : null;
+  return { rows, columns: columns.map((c) => c.label), totals, test, once, n: inScope.length };
+}
+
 // ---- the answers file for SPSS and R (design round 48) ----
 // A column name SPSS and R both accept: letters, digits and _, starting
 // with a letter, at most 64 characters; æ ø å become ae o a.
