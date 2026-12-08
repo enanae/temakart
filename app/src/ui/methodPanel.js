@@ -6,7 +6,8 @@
 // that reason. Taking a tool out never deletes what was made with it.
 import { modelPartHtml, wireModelPart } from './computerTools/modelPart.js';
 import { $, esc } from './dom.js';
-import { METHODS } from '../core/methods.js';
+import { METHODS, groupWords } from '../core/methods.js';
+import { rulesFor, JUDGES } from '../core/kindRules.js';
 import { sampleSourceOf } from '../core/firstSample.js';
 import { toolSwitches, routeOf, toolOn, corpusToolOn } from '../core/route.js';
 import { stopFrom } from '../core/computerHelp.js';
@@ -66,6 +67,7 @@ export function methodPanelHtml(project, adding, explain = '') {
       <button class="btn small make" id="addSteps" data-focus="addSteps" aria-expanded="${adding}">Add steps from another method</button></div>
     ${adding ? addHtml() : ''}
     ${firstSampleHtml(project)}
+    ${rulesHtml(project)}
     ${routeLineHtml(line)}
     ${trayHtml(line.tray)}
     ${computerBlock(project, explain)}
@@ -84,6 +86,23 @@ function firstSampleHtml(project) {
     ${source ? `<p class="small">${esc(source.charAt(0).toUpperCase() + source.slice(1))}.</p>` : ''}`;
 }
 
+// Design round 57: what this kind judges, and the two rules an experienced
+// researcher may change (each change in the audit trail and methods draft).
+const JUDGED = {
+  [JUDGES.PART]: 'parts of answers, or whole answers',
+  [JUDGES.ANSWER]: 'whole answers',
+  [JUDGES.STUDENT]: 'each student’s answers read together',
+  [JUDGES.USE]: 'each use of a search term',
+};
+
+function rulesHtml(project) {
+  const rules = rulesFor(project);
+  const g = groupWords(project.method);
+  return `<div class="methodRules"><p class="small">You judge ${JUDGED[rules.judges]}.</p>
+    <label class="toggle"><input type="checkbox" id="ruleParents" data-focus="ruleParents"${rules.parents === 'many' ? ' checked' : ''}> A code can sit in more than one ${esc(g.one)}</label>
+    <label class="toggle"><input type="checkbox" id="ruleLevels" data-focus="ruleLevels"${rules.levels > 3 ? ' checked' : ''}> Up to 5 levels of ${esc(g.many)}</label></div>`;
+}
+
 // actions: { choose(), switchTool(id, on), addSteps(methodId, kindId),
 // }.
 // Both changes draw the workspace again, with this panel open.
@@ -92,6 +111,10 @@ export function wireMethodPanel(box, actions, { toggleAdding, wireExplain = () =
   $('#changeMethod', box).onclick = actions.choose;
   const sample = $('#firstSample', box);
   if (sample) sample.onchange = () => actions.firstSample?.(sample.checked);
+  const parents = $('#ruleParents', box);
+  if (parents) parents.onchange = () => actions.setRule?.('parents', parents.checked ? 'many' : 'one', 'ruleParents');
+  const levels = $('#ruleLevels', box);
+  if (levels) levels.onchange = () => actions.setRule?.('levels', levels.checked ? 5 : 3, 'ruleLevels');
   const add = $('#addSteps', box);
   if (add) add.onclick = toggleAdding;
   const yes = $('#addStepsYes', box);

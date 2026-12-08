@@ -4,7 +4,7 @@
 // (Tong, Sainsbury and Craig 2007, the consolidated criteria for reporting
 // qualitative research). It holds counts and settings, never interview
 // text, code names or memos.
-import { methodById, kindOf, GROUPS, approachOf } from './methods.js';
+import { methodById, kindOf, GROUPS, approachOf, groupWords } from './methods.js';
 import { HELP } from './project.js';
 import { corpusLine } from './corpusTools.js';
 import { WAYS } from './readingWays.js';
@@ -83,6 +83,13 @@ export function methodDraft(project, facts) {
   } else if (method) {
     say('The steps of the analysis were chosen one by one rather than taken from one published method.', [10]);
   }
+  // Design round 57 (D): rules of the method the researcher changed, stated
+  // as done, so a reader sees where the analysis departs from the kind.
+  const changed = project.ruleChanges ?? {};
+  const g = groupWords(project.method);
+  if (changed.parents === 'many') say(`A code could sit in more than one ${g.one}.`, [], ['categories']);
+  if (changed.parents === 'one') say(`Each code sat in one ${g.one} only.`, [], ['categories']);
+  if (changed.levels > 3) say(`The ${g.many} could have up to ${changed.levels} levels.`, [], ['categories']);
   if (project.theories?.size) {
     const names = project.theories.theories.map((t) => t.name);
     const surprising = project.theories.surprisingAnswers;

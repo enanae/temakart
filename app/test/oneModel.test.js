@@ -16,7 +16,7 @@ test('every kind of every method has a rule set, and no rule set is left over', 
   for (const r of Object.values(KIND_RULES)) {
     assert.ok(Object.values(JUDGES).includes(r.judges));
     assert.ok(['one', 'many'].includes(r.parents));
-    assert.ok(r.levels >= 1 && r.levels <= 3);
+    assert.ok(r.levels >= 1 && r.levels <= 5);
   }
 });
 
@@ -97,4 +97,28 @@ test('where the kind allows it, a code sits in several categories and moves out 
   assert.deepEqual(book.categoriesOf('arguing across fields').map((c) => c.name), ['Learning to argue']);
   book.move('arguing across fields', a.id);
   assert.deepEqual(book.categoriesOf('arguing across fields').map((c) => c.name), ['Working together']);
+});
+
+test('an experienced researcher changes two rules; each change is in the audit trail and the draft', async () => {
+  const { methodDraft } = await import('../src/core/methodDraft.js');
+  const project = new Project({ method: { id: 'qca', kind: 'eloKyngas', called: 'categories' } });
+  assert.equal(project.categories.maxLevels(), 3);
+  assert.equal(project.setRule('parents', 'many'), true);
+  assert.equal(project.setRule('parents', 'many'), false);
+  assert.equal(project.setRule('levels', 5), true);
+  assert.equal(project.categories.maxLevels(), 5);
+  const a = project.categories.create('A');
+  const b = project.categories.create('B', a.id);
+  const c = project.categories.create('C', b.id);
+  assert.ok(project.categories.create('D', c.id));
+  const again = new Project(JSON.parse(JSON.stringify(project.toJSON())));
+  assert.deepEqual(again.ruleChanges, { parents: 'many', levels: 5 });
+  assert.equal(again.categories.maxLevels(), 5);
+  assert.ok(project.history.entries.some((e) => /a code can sit in more than one category/.test(e.text)));
+  const text = methodDraft(project, { answers: 1, students: 1, groupNames: [], toolOn: () => false }).map((s) => s.text).join(' ');
+  assert.match(text, /A code could sit in more than one category\./);
+  assert.match(text, /up to 5 levels/);
+  project.setRule('parents', 'one');
+  assert.deepEqual(project.ruleChanges, { levels: 5 });
+  assert.equal(new Project({ method: { id: 'ta', kind: 'codebook' } }).categories.maxLevels(), 5);
 });

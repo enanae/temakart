@@ -3,10 +3,9 @@
 // on each code. Each category says what makes it different. A second view,
 // the map (themeMap.js), draws the categories over their answers; press
 // two to write what separates them.
-import { rulesOf } from '../../core/kindRules.js';
+import { rulesFor } from '../../core/kindRules.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
-import { MAX_LEVELS } from '../../core/categories.js';
 import { groupWords, levelName, propertiesLabel } from '../../core/methods.js';
 import { toolOn } from '../../core/route.js';
 import { memoBlockHtml } from '../memoBlock.js';
@@ -44,7 +43,7 @@ function moveLine(ws, here) {
 // place (Braun and Clarke 2006; King 2012; Charmaz 2014), a code in a
 // category can also go in another.
 function alsoInLine(ws, code, holders) {
-  if (rulesOf(ws.project.method).parents !== 'many') return '';
+  if (rulesFor(ws.project).parents !== 'many') return '';
   const book = ws.project.categories;
   const options = book.ordered().filter((c) => !holders.includes(c))
     .map((c) => `<option value="${c.id}">${indent(book, c)}${esc(c.name)}</option>`);
@@ -94,7 +93,7 @@ function looseBox(ws) {
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([code]) => code);
   const book = ws.project.categories;
-  const under = book.ordered().filter((c) => book.depthOf(c) + 1 < MAX_LEVELS);
+  const under = book.ordered().filter((c) => book.depthOf(c) + 1 < book.maxLevels());
   // The new-category field sits above the codes, so it stays in view however
   // many codes there are (Ane, 2026-12-04).
   const g = groupWords(ws.project.method);
