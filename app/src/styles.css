@@ -2158,3 +2158,7 @@ th small.readOf .ruler{width:100%;max-width:90px}
 /* Saturation: the why or sampling form opens under its own row. */
 .satFormRow td{background:var(--paper);padding:8px 12px 14px}
 .satFormRow textarea{width:100%;max-width:560px}
+
+/* Round 16 re-walk: machine-assisted coding as a view of the step, full width. */
+.machinePane{max-width:960px}
+#viewSlot .seg+.seg{margin-left:8px}

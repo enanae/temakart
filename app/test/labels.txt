@@ -1477,3 +1477,5 @@ The theme “…” runs through “…”	field: audit trail, Graneheim and Lun
 The theme “…” no longer runs through “…”	field: audit trail, Graneheim and Lundman 2004
 Removed the theme “…”	plain: audit trail
 Themes and categories with quotes	field: Graneheim and Lundman 2004 (themes lead, then categories), round 16 check walk
+Manual coding	field: manual coding, as against machine-assisted coding (Nelson and colleagues 2021), round 16 re-walk
+Code the answers by	plain: group name of the Manual / Machine-assisted coding switch (round 16 re-walk)
