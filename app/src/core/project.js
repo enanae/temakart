@@ -29,6 +29,7 @@ import { CoderWork, keepSampleAside } from './coders.js';
 import { QuoteBook } from './quotes.js';
 import { FrameworkMatrix } from './frameworkMatrix.js';
 import { wordKey } from './studiedWords.js';
+import { termLabel, termCheckOf } from './termCheck.js';
 import { FindingBook } from './findings.js';
 
 const DEID = Object.freeze({ about: 'deidentify' });
@@ -68,7 +69,7 @@ const RENAMED_STEPS = Object.freeze({ 'Theoretical saturation': 'Theoretical sam
 const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {}, ruleChanges = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -95,6 +96,8 @@ export class Project {
     this.coders = CoderWork.fromJSON(coders); // epic F: two coders
     this.quotes = QuoteBook.fromJSON(quotes); // epic D1: quotes chosen for the report
     this.studiedWords = [...studiedWords]; // epic D0: words studied in summative content analysis
+    this.termNames = { ...termNames }; // design round 61: { word: the search term's own name }
+    this.termChecks = { ...termChecks }; // design round 61: { word: { sample: [{ id, hit }], words, bar, drawnAt } }
     // epic D4: the method choices draft as the person edited it, or null;
     // B3: { group key: 'leave' | 'keep' } for groups of fewer than five students
     this.report = { draft: report.draft ?? null, smallGroups: { ...report.smallGroups } };
@@ -588,6 +591,23 @@ export class Project {
     return true;
   }
 
+  // Design round 57 (expert review, Fereday and Muir-Cochrane 2006, stage
+  // 3): a summary of every answer to one question, in the person's words.
+  // A judgement on the question as unit; an empty text clears it.
+  questionSummary(question) {
+    return this.judgements.find({ question }, `question:${question}`, ROLES.SUMMARY)?.value ?? '';
+  }
+
+  setQuestionSummary(question, text, name) {
+    const clean = String(text ?? '').trim();
+    if (clean === this.questionSummary(question)) return false;
+    const label = `question:${question}`;
+    const had = this.judgements.remove({ question }, label, ROLES.SUMMARY);
+    if (clean) this.judgements.add({ unit: { question }, label, role: ROLES.SUMMARY, value: clean });
+    this.history.add(clean ? `${had ? 'Changed' : 'Wrote'} the summary of “${name}”` : `Cleared the summary of “${name}”`, METHOD);
+    return true;
+  }
+
   // Design round 57: where the kind judges whole students, a student's
   // account sits in one category (null takes it out). label: the student's
   // name, for the audit trail.
@@ -631,6 +651,23 @@ export class Project {
   // The answers judged to fit this theme or category, in the order judged.
   fitsOf(categoryId) {
     return this.judgements.answersWith(categoryId, ROLES.FITS);
+  }
+
+  // Design round 57 (phenomenography, Marton 1986): an answer that sits on
+  // the border of a category is kept aside as borderline; such answers
+  // sharpen the category's description. Where the kind's rules allow it.
+  reviewBorderline(category, answerId, label) {
+    if (!this.judgements.add({ unit: { answer: answerId }, label: category.id, role: ROLES.BORDERLINE })) return;
+    this.history.add(`Reviewing: the answer from ${label} is borderline for “${category.name}”`, METHOD);
+  }
+
+  borderlineOf(categoryId) {
+    return this.judgements.answersWith(categoryId, ROLES.BORDERLINE);
+  }
+
+  // The answers decided in reviewing: fits or borderline.
+  checkedIn(categoryId) {
+    return new Set([...this.fitsOf(categoryId), ...this.borderlineOf(categoryId)]);
   }
 
   reviewTakeOff(category, answerId, code, label) {
@@ -848,6 +885,61 @@ export class Project {
     this.studiedWords = this.studiedWords.filter((w) => w !== key);
     this.history.add(`Stopped studying ${wordInTrail(key, named)} in the report`, CORPUS);
     return true;
+  }
+
+  // Design round 61: a search term's own name ("Cooperation" for
+  // samarbeid, team, sammen). An empty name gives the word back.
+  termName(word) { const key = wordKey(word); return this.termNames[key] || key; }
+
+  nameTerm(word, name, { named = true } = {}) {
+    const key = wordKey(word);
+    const clean = name.trim();
+    if ((this.termNames[key] ?? '') === clean || (!this.termNames[key] && clean === key)) return false;
+    const next = { ...this.termNames };
+    if (clean && clean !== key) next[key] = clean; else delete next[key];
+    this.termNames = next;
+    this.history.add(named ? `Named the search term “${key}” “${clean || key}”` : 'Named a search term', CORPUS);
+    return true;
+  }
+
+  // Design round 61: a blind, mixed sample for checking a search term.
+  // sample: [{ id, hit }]; words: the term's words when it was drawn.
+  // A new sample clears the marks of the old one.
+  startTermCheck(word, sample, words, { named = true } = {}) {
+    const key = wordKey(word);
+    const label = termLabel(key);
+    for (const j of [...this.judgements.where({ label })]) this.judgements.remove(j.unit, label, j.role);
+    this.termChecks = { ...this.termChecks, [key]: { sample: sample.map(({ id, hit }) => ({ id: String(id), hit: Boolean(hit) })), words: [...words], bar: null, drawnAt: Date.now() } };
+    const half = sample.filter((x) => x.hit).length;
+    this.history.add(`Drew a blind sample to check the search term ${named ? `“${this.termName(key)}”` : ''}: ${half} answers with a hit and ${sample.length - half} without`.replace('term :', 'term:'), CORPUS);
+  }
+
+  // The bar, set before the first answer: how many of the hits must be
+  // about the term. Returns false once an answer is marked.
+  setTermBar(word, bar) {
+    const key = wordKey(word);
+    const check = this.termChecks[key];
+    if (!check || this.judgements.where({ label: termLabel(key) }).length) return false;
+    const hits = check.sample.filter((x) => x.hit).length;
+    const n = Math.round(Number(bar));
+    if (!Number.isInteger(n) || n < 1 || n > hits) throw new Error(`Type a number from 1 to ${hits}.`);
+    if (check.bar === n) return false;
+    this.termChecks = { ...this.termChecks, [key]: { ...check, bar: n, barAt: Date.now() } };
+    this.history.add(`Search term check: set before the first answer that it holds if at least ${n} of ${hits} hits are about the term`, CORPUS);
+    return true;
+  }
+
+  // fits: true, false, or null to take the mark back.
+  markTermAnswer(word, answerId, fits) {
+    const key = wordKey(word);
+    const label = termLabel(key);
+    const unit = { answer: answerId };
+    this.judgements.remove(unit, label, ROLES.FITS);
+    this.judgements.remove(unit, label, ROLES.DOES_NOT_FIT);
+    if (fits === true) this.judgements.add({ unit, label, role: ROLES.FITS });
+    if (fits === false) this.judgements.add({ unit, label, role: ROLES.DOES_NOT_FIT });
+    const check = termCheckOf(this, key);
+    if (check?.done && fits !== null) this.history.add(`Checked the search term “${this.termName(key)}” on a blind sample: ${check.hits.fits} of ${check.hits.of} hits and ${check.others.fits} of ${check.others.of} answers without a hit were about it`, CORPUS);
   }
 
   removeQuote(id, who) {
@@ -1218,6 +1310,8 @@ export class Project {
       coders: this.coders,
       quotes: this.quotes.toJSON(),
       studiedWords: this.studiedWords,
+      termNames: this.termNames,
+      termChecks: this.termChecks,
       report: this.report,
       expectation: this.expectation,
       theories: this.theories.toJSON(),

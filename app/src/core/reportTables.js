@@ -248,6 +248,10 @@ export function judgementTable(project, { answers, numbers, shownPart }) {
     const category = book.byId(j.label);
     const label = category ? own(category.name) : own(j.label);
     const where = category ? pathOf(category) : placedIn(j.label);
+    if (j.unit.question != null) {
+      rows.push(['', j.unit.question, '', 'every answer to the question', '', '', '', '', '', '', j.role ?? '', j.value != null ? own(String(j.value)) : '', j.by ?? '']);
+      continue;
+    }
     if (j.unit.student != null) {
       rows.push([personNumber.get(String(j.unit.student)) ?? '', '', '', 'whole student', '', '', '', '', label, where, j.role ?? '', j.value != null ? own(String(j.value)) : '', j.by ?? '']);
       continue;

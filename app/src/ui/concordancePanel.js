@@ -15,6 +15,7 @@ import { mayIdentify } from './shownText.js';
 import { keywordInContext, sortLines, splitUses, writtenOnly, ORDERS } from '../core/concordance.js';
 import { mainOf, MAIN } from '../core/report.js';
 import { quoteOfLine, wordKey } from '../core/studiedWords.js';
+import { termHtml, checkHtml, addableHtml, wireTerm } from './termPanel.js';
 import { plural } from './plural.js';
 import { collocations, MIN_PAIR, SPAN } from '../core/collocations.js';
 import { stopWordsOf } from '../core/wordCounts.js';
@@ -27,7 +28,7 @@ let current = null; // { ws, root, pinned, st, returnTo }: the concordance on sc
 const paneStates = new Map(); // pane key -> its state, kept across renders
 let pane = null; // { ws, host, key }: the pane mounted in the page, if any
 
-const freshState = (word = '', quoting = true, coding = false) => ({ word: word.trim(), order: ORDERS.FILE, shown: SHOWN, kept: new Set(), only: false, quoting, coding, picked: new Set() });
+const freshState = (word = '', quoting = true, coding = false) => ({ word: word.trim(), order: ORDERS.FILE, shown: SHOWN, kept: new Set(), only: false, quoting, coding, picked: new Set(), checking: false });
 
 // The paragraphs as they show in the project, placeholders and all.
 function shownTexts(ws) {
@@ -39,12 +40,16 @@ function shownTexts(ws) {
 // are chosen for the report and lines become quotes (19-user walk,
 // 5 December 2026). Other methods quote by selecting words in an answer.
 const forReport = (ws) => mainOf(ws.project) === MAIN.WORDS;
+const STAR = /[*]+\s*$/u; // design round 61: samarbeid* counts as samarbeid, which already counts its longer words
 const lineKey = (l) => `${l.id}:${l.at}`;
 
-function studyHtml(ws, word) {
+const isTerm = (ws, word) => Boolean(word) && forReport(ws) && ws.project.studiedWords.includes(wordKey(word));
+
+// Design round 61: a search term shows its name and words above its lines.
+function studyHtml(ws, word, found, texts) {
   if (!word || !forReport(ws)) return '';
-  return ws.project.studiedWords.includes(wordKey(word))
-    ? `<p class="small kwicStudy"><b>A search term in the report.</b> <button class="btn small back" id="kwicUnstudy" data-focus="kwicUnstudy">Remove from search terms</button></p>`
+  return isTerm(ws, word)
+    ? termHtml(ws, word, found, texts)
     : `<p class="kwicStudy"><button class="btn small make" id="kwicStudy" data-focus="kwicStudy">Add to search terms</button></p>`;
 }
 
@@ -110,7 +115,10 @@ function resultsHtml(ws, st, found) {
     const codes = codesOfLine(ws, l);
     return `<td class="kwicCodes">${codes.map((c) => `<span class="codeChip">${esc(c)}</span>`).join(' ')}</td>`;
   };
-  const rows = lines.map((l) => `<tr tabindex="0" data-id="${esc(l.id)}" data-line-key="${esc(lineKey(l))}" data-focus="kwic-${esc(l.id)}-${l.at}">${pickCell(l)}<td class="before">${esc(l.before)}</td><td class="word">${esc(l.match)}</td><td class="after">${esc(l.after)}</td>${quoteCell(l)}${codeCell(l)}</tr>`).join('');
+  // Design round 61: on a search term's lines, a word around a use can be
+  // pressed to add it to the term.
+  const ctx = isTerm(ws, st.word) && !coding ? addableHtml : esc;
+  const rows = lines.map((l) => `<tr tabindex="0" data-id="${esc(l.id)}" data-line-key="${esc(lineKey(l))}" data-focus="kwic-${esc(l.id)}-${l.at}">${pickCell(l)}<td class="before">${ctx(l.before)}</td><td class="word">${esc(l.match)}</td><td class="after">${ctx(l.after)}</td>${quoteCell(l)}${codeCell(l)}</tr>`).join('');
   const left = shownFound.uses - lines.length;
   const more = left > 0 ? `<button class="btn small show" id="kwicMore" data-focus="kwicMore">Show ${Math.min(SHOWN, left)} more of ${left}</button>` : '';
   return `${countHtml(st, splitUses(found, st.word, ws.project.formsOf(st.word)))}${coding ? codingFormHtml(ws, st) : ''}
@@ -120,7 +128,15 @@ function resultsHtml(ws, st, found) {
     <p class="small">Sorted ${st.order === ORDERS.FILE ? 'in file order' : `by the ${st.order === ORDERS.BEFORE ? 'word just before' : 'word just after'}`}. ${st.order === ORDERS.FILE ? '' : '<button class="btn small back" id="kwicFileOrder" data-focus="kwicFileOrder">Back to file order</button>'}</p>`;
 }
 
-function formsHtml(forms) {
+function formsHtml(forms, term = false) {
+  if (term) {
+    return `<form class="kwicForms" id="kwicFormForm">
+      <label class="small" for="kwicForm">Add a word that counts for this search term</label>
+      <input class="field" id="kwicForm" data-focus="kwicForm" autocomplete="off">
+      <button class="btn small make" data-focus="kwicFormYes">Add word</button>
+      <span class="small" role="alert" id="kwicFormError"></span>
+    </form>`;
+  }
   const list = forms.map((f) => `<li>${esc(f)} <button class="btn small back" data-remove-form="${esc(f)}" data-focus="form-${esc(f)}" aria-label="Take ${esc(f)} out of the search">Take out</button></li>`).join('');
   return `<form class="kwicForms" id="kwicFormForm">
       <label class="small" for="kwicForm">Add a form of your own, such as nynorsk “tverrfagleg”</label>
@@ -155,7 +171,9 @@ function html(ws, st, pinned, found) {
   const top = `<div class="kwicTop"><h2 id="kwicTitle">${title}</h2>${pinned ? '' : '<button class="btn small back" id="kwicClose" data-focus="kwicClose">Close <kbd>Esc</kbd></button>'}</div>`;
   if (!word) return `${top}${search}<p class="small">Type a word to see every use of it.</p>`;
   if (st.coding) return `${top}${resultsHtml(ws, st, found)}${CODING_KEYS}`;
-  return `${top}${studyHtml(ws, word)}${search}${resultsHtml(ws, st, found)}${collocatesHtml(ws, word, current.texts)}${formsHtml(forms)}${NOTE}${KEYS}`;
+  if (st.checking && isTerm(ws, word)) return `${top}${checkHtml(ws, word, current.texts)}`;
+  const term = isTerm(ws, word);
+  return `${top}${studyHtml(ws, word, found, current.texts)}${search}${resultsHtml(ws, st, found)}${collocatesHtml(ws, word, current.texts)}${formsHtml(forms, term)}${NOTE}${KEYS}`;
 }
 
 // Design round 15: the word's collocates beside its concordance, where
@@ -231,16 +249,16 @@ function wire() {
   });
   $('#kwicFormForm', root)?.addEventListener('submit', (event) => {
     event.preventDefault();
-    try { ws.project.addWordForm(st.word, $('#kwicForm', root).value, { named: !mayIdentify(ws, st.word) && !mayIdentify(ws, $('#kwicForm', root).value) }); } catch (error) {
+    try { ws.project.addWordForm(st.word, $('#kwicForm', root).value.replace(STAR, ''), { named: !mayIdentify(ws, st.word) && !mayIdentify(ws, $('#kwicForm', root).value) }); } catch (error) {
       $('#kwicFormError', root).textContent = error.message;
       $('#kwicForm', root).focus();
       return;
     }
     ws.save?.();
-    draw('kwicForm');
+    if (isTerm(ws, st.word)) studied('kwicForm'); else draw('kwicForm');
   });
   for (const button of $$('[data-remove-form]', root)) {
-    button.onclick = () => { ws.project.removeWordForm(st.word, button.dataset.removeForm, { named: !mayIdentify(ws, st.word) && !mayIdentify(ws, button.dataset.removeForm) }); ws.save?.(); draw('kwicForm'); };
+    button.onclick = () => { ws.project.removeWordForm(st.word, button.dataset.removeForm, { named: !mayIdentify(ws, st.word) && !mayIdentify(ws, button.dataset.removeForm) }); ws.save?.(); if (isTerm(ws, st.word)) studied('kwicForm'); else draw('kwicForm'); };
   }
   for (const button of $$('[data-order]', root)) button.onclick = () => { st.order = button.dataset.order; draw(button.dataset.focus); };
   $('#kwicFileOrder', root)?.addEventListener('click', () => { st.order = ORDERS.FILE; draw('kwic-sort-after'); });
@@ -259,6 +277,7 @@ function wire() {
     ws.project.unstudyWord(st.word, named());
     studied('kwicStudy');
   });
+  if (isTerm(ws, st.word)) wireTerm(root, ws, st, { found: current.found, texts: current.texts, named: !mayIdentify(ws, st.word), redraw: (focus) => draw(focus), whole: (focus) => studied(focus) });
   for (const button of $$('[data-line]', root)) button.onclick = () => keepLine(button.dataset.line);
   for (const box of $$('[data-pick]', root)) box.onchange = () => pick(box.dataset.pick, box.checked);
   $('#useCodeForm', root)?.addEventListener('submit', (event) => { event.preventDefault(); codeUses(); });

@@ -87,7 +87,7 @@ export function renderFamiliariseTab(body, ws) {
 // answers. On a narrow screen the memo is one "Write a memo" button above
 // them, as in the coding steps, and its box opens when pressed (or when a
 // draft is waiting); on a wide screen it stays open beside the answers.
-function memoSectionHtml(ws, title, help, more, draft, list) {
+function memoSectionHtml(ws, title, help, more, draft, list, save = 'Save memo') {
   const open = Boolean(ws.famMemoOpen || draft);
   return `<section class="box famMemo${open ? ' open' : ''}" aria-labelledby="famMemoTitle">
         <div class="famMemoHead"><button class="btn small make" id="famMemoOpen" data-focus="famMemoOpen" aria-expanded="${open}" aria-controls="famMemoForm">Write a memo</button></div>
@@ -98,7 +98,7 @@ function memoSectionHtml(ws, title, help, more, draft, list) {
           <label class="srOnly" for="interviewMemo">${title}</label>
           <textarea class="field" id="interviewMemo" data-focus="interviewMemo" rows="5" aria-describedby="famMemoHelp">${esc(draft)}</textarea>
           <p class="formError" id="famMemoError" role="alert"></p>
-          <div class="nav"><button class="btn make" type="submit" data-focus="famMemoSave">Save memo</button></div>
+          <div class="nav"><button class="btn make" type="submit" data-focus="famMemoSave">${save}</button></div>
         </form>
         ${list}
       </section>`;
@@ -200,7 +200,10 @@ function renderByQuestion(body, ws) {
   const list = once(ordered);
   const item = (a) => `<li><span class="small">${a.same.length > 1 ? `${plural(a.same.length, 'student')}` : esc(ws.personName(a.personId))}</span><p class="quote">${markedHtml(ws, a)}</p></li>`;
   const name = questionName(ws, question) || `Question ${at + 1}`;
-  const draft = ws.questionDraft?.question === question ? ws.questionDraft.text : '';
+  // Design round 57: Fereday and Muir-Cochrane (2006) summarise each
+  // question; the summary is kept on the question and opens filled in.
+  const summarises = summarisesQuestions(ws.project.method);
+  const draft = ws.questionDraft?.question === question ? ws.questionDraft.text : summarises ? ws.project.questionSummary(question) : '';
   const opt = (value, label, disabled = false) => `<option value="${value}"${order === value ? ' selected' : ''}${disabled ? ' disabled' : ''}>${label}</option>`;
   body.innerHTML = `<div class="famStep">
     <div class="famBar">
@@ -220,7 +223,9 @@ function renderByQuestion(body, ws) {
         <h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(name)}</h3>
         ${waiting ? waitingHtml(ws) : groupsHtml(ws, question, order, clusters ? clusterGroups(ws, answers.get(question), clusters, once) : runGroups(list), item)}
       </article>
-      ${memoSectionHtml(ws, 'First ideas about this question', 'A memo on the project, without codes.', 'It starts with the question’s name. Note the range you see: what most say, what few say, what surprises you.', draft, '')}
+      ${summarises
+        ? memoSectionHtml(ws, 'Summary of this question', 'In your words, without codes.', 'Summarise what the students say to this question: the main points and the range (Fereday and Muir-Cochrane 2006, stage 3). It is kept with the question and goes in the analysis table.', draft, '', 'Save summary')
+        : memoSectionHtml(ws, 'First ideas about this question', 'A memo on the project, without codes.', 'It starts with the question’s name. Note the range you see: what most say, what few say, what surprises you.', draft, '')}
     </div>
   </div>`;
   const move = (to) => {
@@ -241,6 +246,14 @@ function renderByQuestion(body, ws) {
   text.onkeydown = (event) => { if (event.key === 'Escape') { event.preventDefault(); $('#famWho', body).focus(); } };
   $('#famMemoForm', body).onsubmit = (event) => {
     event.preventDefault();
+    if (summarises) {
+      ws.project.setQuestionSummary(question, text.value, name);
+      ws.questionDraft = null;
+      ws.focusNext('interviewMemo');
+      ws.changed();
+      ws.say('Summary saved.');
+      return;
+    }
     if (!text.value.trim()) { $('#famMemoError', body).textContent = 'Write the memo first.'; text.focus(); return; }
     ws.project.writeMemo({ kind: 'project' }, `${name}: ${text.value.trim()}`, 'the project');
     ws.questionDraft = null;
@@ -350,6 +363,10 @@ function wireGroups(body, ws, question, order) {
     else ws.say('All answers to this question read.');
   };
 }
+
+// Design round 57: kinds that summarise each question (Fereday and
+// Muir-Cochrane 2006, stage 3, per focus-group question).
+const summarisesQuestions = (method) => method?.id === 'hyb';
 
 // Method review H9: Fereday and Muir-Cochrane (2006) summarise each
 // participant's data; elsewhere this memo holds first ideas.

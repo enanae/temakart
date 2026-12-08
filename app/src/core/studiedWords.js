@@ -9,6 +9,7 @@ import { keywordInContext, patternFor } from './concordance.js';
 import { groupStudents } from './groups.js';
 import { quoteText, piecesOfAnswer, piecesText, originalPlace, trimmedRange, wordsIn } from './quotes.js';
 import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
+import { termCheckOf } from './termCheck.js';
 
 export const wordKey = (word) => word.trim().toLocaleLowerCase('nb');
 
@@ -36,7 +37,8 @@ export function studiedWordTables(project, texts, { answers, answersById, groupN
       students: g.students.filter((id) => usesBy.has(id)).length,
       uses: g.students.reduce((sum, id) => sum + (usesBy.get(id) ?? 0), 0),
     }));
-    return { word, forms, uses: found.uses, students: found.students, groups: byGroup, meanings: meaningsOf(project, answersById, answerIds), lines: linesOf(project, answersById, word, forms) };
+    const check = termCheckOf(project, word);
+    return { word, name: project.termName?.(word) ?? word, check: check?.done ? check : null, forms, uses: found.uses, students: found.students, groups: byGroup, meanings: meaningsOf(project, answersById, answerIds), lines: linesOf(project, answersById, word, forms) };
   });
 }
 
@@ -105,10 +107,11 @@ export function studiedWordsWorkbook(project, tables, { numbers, answersById, gr
   const texts = [];
   const add = (text, where) => { texts.push({ text, where }); return text; };
   const groupHeads = tables[0]?.groups.map((g) => [`${g.label}: uses`, `${g.label}: students (of ${g.of})`]).flat() ?? [];
-  const counts = [['Word', 'Forms counted', 'Frequency', 'Students', ...groupHeads, 'Codes applied to answers that use it (students)'],
-    ...tables.map((t) => [add(t.word, 'studied word'), [t.word, ...t.forms].join(', '), t.uses, t.students,
+  const counts = [['Word', 'Search term name', 'Forms counted', 'Frequency', 'Students', ...groupHeads, 'Codes applied to answers that use it (students)', 'Blind check: hits that fit', 'Blind check: answers without a hit that fit'],
+    ...tables.map((t) => [add(t.word, 'studied word'), add(t.name ?? t.word, 'search term name'), [t.word, ...t.forms].join(', '), t.uses, t.students,
       ...t.groups.flatMap((g) => [g.uses, g.students]),
-      t.meanings.map((m) => `${add(project.deid.shown(m.code, null), 'code name')} (${m.students})`).join('; ')])];
+      t.meanings.map((m) => `${add(project.deid.shown(m.code, null), 'code name')} (${m.students})`).join('; '),
+      t.check ? `${t.check.hits.fits} of ${t.check.hits.of}` : '', t.check ? `${t.check.others.fits} of ${t.check.others.of}` : ''])];
   const lines = [['Word', 'Concordance line', 'Student', 'Id in the file', ...groupNames, 'Why this concordance line'],
     ...tables.flatMap((t) => t.lines.map((q) => {
       const answer = answersById.get(q.answerId);

@@ -37,7 +37,7 @@ export const KIND_RULES = Object.freeze({
   'dca/mayringDeductive': rule({ levels: 2, exclusive: true, ordered: true }),
   'quant/krippendorff': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true }),
   'quant/emergent': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true }),
-  'sum/hsiehShannon': rule({ judges: JUDGES.USE, levels: 2, roles: ['left out'] }),
+  'sum/hsiehShannon': rule({ judges: JUDGES.USE, levels: 2, roles: ['left out', 'fits', 'does not fit'] }),
   'hyb/fereday': rule({ levels: 3, roles: ['fits'] }),
   'fw/gale': rule({}),
   'abd/timmermans': rule({ parents: 'many', roles: ['surprises', 'supports', 'contradicts'] }),

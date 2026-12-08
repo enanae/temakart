@@ -9,6 +9,8 @@
 // column's number (Shneiderman: direct manipulation). This retired the
 // "Theme" dropdown, Next theme and the Move dropdown on every answer.
 // Level 2: the answers you read that are in no theme.
+import { rulesFor } from '../../core/kindRules.js';
+import { ROLES } from '../../core/judgements.js';
 import { hlName, hlStyle } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { $, $$, esc } from '../dom.js';
@@ -46,7 +48,7 @@ export function reviewThings(ws) {
   if (placesAccounts(project.method)) return accountThings(ws);
   return project.categories.top.map((category) => {
     const total = answersOf(ws, category).length;
-    const checked = Math.min(total, project.fitsOf(category.id).length);
+    const checked = Math.min(total, project.checkedIn(category.id).size);
     const whole = wholeReading(project.method);
     return { id: category.id, category, checked, total, left: total - checked, nameHtml: hlName(category), count: whole ? `${total}` : `${checked} of ${total}`, share: whole ? null : [checked, total], colour: category.colour, current: false };
   }).sort((a, b) => (a.left === 0) - (b.left === 0) || a.checked / (a.total || 1) - b.checked / (b.total || 1));
@@ -71,7 +73,7 @@ export function renderReviewTab(body, ws) {
   body.innerHTML = `<div class="focusedStep reviewStep">
     <h2 class="toolHead">Reviewing ${g.many}</h2>
     <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against everything you read. Keep an answer with Fits, take a code off with ×, or move the answer to another ${g.one} by dragging it to that column.</p>
-    <p class="keyLine small">Keys on an answer: F fits, 1 to ${Math.min(9, themes.length)} moves it to that column.</p>
+    <p class="keyLine small">Keys on an answer: F fits, ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that column.</p>
     <div class="reviewBoard" role="list" style="--cols:${themes.length}">${themes.map((theme, n) => columnHtml(ws, theme, n, g)).join('')}</div>
     <section class="box reviewMemo" aria-labelledby="reviewMemoTitle">
       <h3 id="reviewMemoTitle" class="srOnly">Memo on ${esc(memoTheme.name)}</h3>
@@ -85,15 +87,16 @@ export function renderReviewTab(body, ws) {
 function columnHtml(ws, theme, n, g) {
   const { project } = ws;
   const answers = answersOf(ws, theme);
-  const fits = new Set(project.fitsOf(theme.id));
-  const open = answers.filter((a) => !fits.has(a.id));
+  const checked = project.checkedIn(theme.id);
+  const open = answers.filter((a) => !checked.has(a.id));
+  const borderline = project.borderlineOf(theme.id).length;
   const shown = ws.reviewShown[theme.id] ?? SHOWN;
   const moving = ws.reviewMoving?.to === theme.id ? ws.reviewMoving : null;
   const students = ws.categoryStudents(theme).size;
   return `<section class="reviewCol" role="listitem" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-labelledby="col-${theme.id}"${ws.reviewTheme === theme.id ? ' data-memo' : ''}>
     <header class="reviewColHead">
       <h3 id="col-${theme.id}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${hlName(theme)}</h3>
-      <p class="small">${wholeReading(project.method) ? '' : `<span>${answers.length - open.length} of ${plural(answers.length, 'answer')} checked</span>${rulerHtml(answers.length - open.length, answers.length || 1, theme.colour)}<span class="srOnly">, </span>`}<span>${plural(students, 'student')}</span></p>
+      <p class="small">${wholeReading(project.method) ? '' : `<span>${answers.length - open.length} of ${plural(answers.length, 'answer')} checked</span>${rulerHtml(answers.length - open.length, answers.length || 1, theme.colour)}<span class="srOnly">, </span>`}<span>${plural(students, 'student')}</span>${borderline ? `<span class="srOnly">, </span><span>${borderline} borderline</span>` : ''}</p>
       <button class="btn small reviewMemoBtn" data-memo-theme="${theme.id}" data-focus="memoFor-${theme.id}" aria-pressed="${ws.reviewTheme === theme.id}">Memo</button>
       ${moving ? movingHtml(ws, theme, moving) : ''}
     </header>
@@ -112,13 +115,16 @@ function movingHtml(ws, theme, moving) {
     <button class="btn small" data-move-cancel data-focus="moveCancel">Cancel</button></div>`;
 }
 
+// Design round 57: Marton (1986) keeps borderline answers aside.
+const allowsBorderline = (ws) => rulesFor(ws.project).roles.includes(ROLES.BORDERLINE);
+
 function cardHtml(ws, theme, { id, codes }, k) {
   const i = ws.indexById.get(id);
   const tags = codes.map((code) => `<span class="code">${esc(code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}<button class="tagX" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${theme.id}-${k}" aria-label="${esc(`Take “${code}” off this answer`)}">×</button></span>`).join('');
   return `<li class="reviewCard" tabindex="0" draggable="true" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
     <p class="small">${esc(ws.studentName(i))}</p>
     <p class="quote">${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(theme))}</p>
-    <div class="reviewCardFoot"><span class="reviewTags">${tags}</span><button class="btn small" data-fits="${esc(id)}" data-focus="fits-${theme.id}-${k}">Fits<kbd>F</kbd></button></div></li>`;
+    <div class="reviewCardFoot"><span class="reviewTags">${tags}</span><span class="reviewActs"><button class="btn small" data-fits="${esc(id)}" data-focus="fits-${theme.id}-${k}">Fits<kbd>F</kbd></button>${allowsBorderline(ws) ? `<button class="btn small" data-borderline="${esc(id)}" data-focus="border-${theme.id}-${k}">Borderline<kbd>B</kbd></button>` : ''}</span></div></li>`;
 }
 
 function levelTwoHtml(ws, g) {
@@ -176,6 +182,11 @@ function wire(body, ws, themes) {
     done(card.dataset.focus, 'Kept: it fits.');
   };
   for (const button of $$('[data-fits]', body)) button.onclick = () => fits(button.closest('.reviewCard'));
+  const borderline = (card) => {
+    project.reviewBorderline(themeOf(card), card.dataset.answer, label(card.dataset.answer));
+    done(card.dataset.focus, 'Kept aside as borderline.');
+  };
+  for (const button of $$('[data-borderline]', body)) button.onclick = () => borderline(button.closest('.reviewCard'));
   for (const button of $$('[data-takeoff]', body)) button.onclick = () => {
     const card = button.closest('.reviewCard');
     project.reviewTakeOff(themeOf(card), button.dataset.takeoff, button.dataset.code, label(button.dataset.takeoff));
@@ -204,6 +215,7 @@ function wire(body, ws, themes) {
     card.onkeydown = (event) => {
       if (event.target !== card || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === 'f' || event.key === 'F') { event.preventDefault(); fits(card); return; }
+      if ((event.key === 'b' || event.key === 'B') && allowsBorderline(ws)) { event.preventDefault(); borderline(card); return; }
       const n = Number(event.key);
       if (n >= 1 && n <= Math.min(9, themes.length)) { event.preventDefault(); ws.focusNext(card.dataset.focus); moveTo(ws, themeOf(card), card.dataset.answer, themes[n - 1]); }
     };
