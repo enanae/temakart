@@ -33,10 +33,14 @@ export class RelationBook {
   // Glaser's selective coding (design round 5, A2): `related` are the codes
   // the person ticked as relating to the core category; `notRelevant` the
   // answers marked as not about the core.
-  constructor({ relations = [], core = null, memoOrder = [], next = 1, related = [], notRelevant = [] } = {}) {
+  // memoPiles: { memoId: categoryId or '' }, expert review GT16: memos
+  // sorted into piles under the categories (Glaser 1978: sorting memos by
+  // category, on paper or a table), the outline read pile by pile.
+  constructor({ relations = [], core = null, memoOrder = [], memoPiles = {}, next = 1, related = [], notRelevant = [] } = {}) {
     this.relations = relations.map((r) => ({ ...r, from: { ...r.from }, to: { ...r.to } }));
     this.core = core ? { ...core } : null;
     this.memoOrder = [...memoOrder];
+    this.memoPiles = Object.fromEntries(Object.entries(memoPiles ?? {}).filter(([, v]) => typeof v === 'string'));
     this.next = next;
     this.related = [...related];
     this.notRelevant = new Set(notRelevant);
@@ -103,16 +107,45 @@ export class RelationBook {
     return [...sorted, ...memos.filter((m) => !this.memoOrder.includes(m.id))];
   }
 
-  // Moves a memo one place up (-1) or down (+1) in the sorted order.
-  moveMemo(memos, id, by) {
+  // The pile a memo is in: the one it was put in, else the first category
+  // it is about, else '' (no pile yet). categories: the CategoryBook.
+  pileOf(memo, categories) {
+    const put = this.memoPiles[memo.id];
+    if (put !== undefined) return put && categories.byId(put) ? put : '';
+    const about = [memo.about, ...(memo.also ?? [])].filter(Boolean).find((s) => s.kind === 'category' && categories.byId(s.ref));
+    return about ? about.ref : '';
+  }
+
+  // Returns whether the memo moved.
+  putInPile(memo, categoryId, categories) {
+    if (this.pileOf(memo, categories) === categoryId) return false;
+    this.memoPiles[memo.id] = categoryId;
+    return true;
+  }
+
+  // The outline: [{ categoryId, memos }], one pile per category in the
+  // categories' order, then the memos in no pile; memos in sorted order.
+  piles(memos, categories) {
+    const sorted = this.sortedMemos(memos);
+    const ids = [...categories.categories.map((c) => c.id), ''];
+    return ids.map((categoryId) => ({ categoryId, memos: sorted.filter((m) => this.pileOf(m, categories) === categoryId) }));
+  }
+
+  // Moves a memo one place up (-1) or down (+1) in the sorted order; with
+  // categories, past the next memo in its own pile.
+  moveMemo(memos, id, by, categories = null) {
     const order = this.sortedMemos(memos).map((m) => m.id);
     const at = order.indexOf(id);
-    const to = at + by;
-    if (at < 0 || to < 0 || to >= order.length) return false;
+    if (at < 0) return false;
+    const byId = new Map(memos.map((m) => [m.id, m]));
+    const pile = categories ? this.pileOf(byId.get(id), categories) : null;
+    let to = at + by;
+    while (categories && to >= 0 && to < order.length && this.pileOf(byId.get(order[to]), categories) !== pile) to += by;
+    if (to < 0 || to >= order.length) return false;
     [order[at], order[to]] = [order[to], order[at]];
     this.memoOrder = order;
     return true;
   }
 
-  toJSON() { return { relations: this.relations, core: this.core, memoOrder: this.memoOrder, next: this.next, related: this.related, notRelevant: [...this.notRelevant] }; }
+  toJSON() { return { relations: this.relations, core: this.core, memoOrder: this.memoOrder, memoPiles: this.memoPiles, next: this.next, related: this.related, notRelevant: [...this.notRelevant] }; }
 }

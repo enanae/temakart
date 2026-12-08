@@ -25,13 +25,18 @@
 //             Tavory 2012); the framework method charts with the case's
 //             attributes in view (Gale and colleagues 2013). Elsewhere the
 //             groups stay hidden until Compare groups (blind coding).
+//   allFrom   the step where the first sample ends and the rest of the
+//             answers begin, or null: framework indexing applies the
+//             working framework to all the data (Gale and colleagues
+//             2013), so opening Indexing codes the remaining answers and
+//             there is no separate "Code the remaining answers"
 //   newCodes  true when a code made after answers were read reopens
 //             those answers (kinds that code against a codebook: the
 //             new code was not there when they were read)
 
 export const JUDGES = Object.freeze({ PART: 'part', ANSWER: 'answer', STUDENT: 'student', USE: 'use' });
 
-const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false, recodeTrial: false, groupsIn: Object.freeze([]) });
+const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false, recodeTrial: false, groupsIn: Object.freeze([]), allFrom: null });
 
 const rule = (r) => Object.freeze({ ...DEFAULT, ...r, roles: Object.freeze([...(r.roles ?? [])]), groupsIn: Object.freeze([...(r.groupsIn ?? [])]) });
 
@@ -56,7 +61,7 @@ export const KIND_RULES = Object.freeze({
   'quant/emergent': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true, newCodes: true, recodeTrial: true }),
   'sum/hsiehShannon': rule({ judges: JUDGES.USE, levels: 2, roles: ['left out', 'fits', 'does not fit'] }),
   'hyb/fereday': rule({ levels: 3, roles: ['fits'], newCodes: true }),
-  'fw/gale': rule({ newCodes: true, groupsIn: ['matrix'] }),
+  'fw/gale': rule({ newCodes: true, groupsIn: ['matrix'], allFrom: 'Indexing' }),
   'abd/timmermans': rule({ groupsIn: ['code', 'matrix'], parents: 'many', roles: ['surprises', 'supports', 'contradicts'] }),
 });
 

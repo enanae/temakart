@@ -477,6 +477,13 @@ export class Project {
     return on;
   }
 
+  // Expert review A7: why a surprising answer does not fit the theory.
+  setSurpriseWhy(answerId, theoryId, text, label) {
+    if (!this.theories.setWhy(answerId, theoryId, text)) return;
+    const { name } = this.theories.byId(theoryId);
+    this.history.add(`Wrote why an answer from ${label} does not fit ${name}`, METHOD);
+  }
+
   // Focused coding (Charmaz): choose the most significant or frequent
   // initial codes as focused codes, group others under them, then code the
   // answers that have none. Initial codes stay on the answers.
@@ -576,9 +583,18 @@ export class Project {
 
   // Theoretical sorting: by -1 moves a memo up, +1 down.
   moveMemoInSort(id, by) {
-    if (!this.relations.moveMemo(this.memos.memos, id, by)) return false;
-    const place = this.relations.sortedMemos(this.memos.memos).findIndex((m) => m.id === id) + 1;
-    this.history.add(`Theoretical sorting: moved a memo to place ${place}`, METHOD);
+    if (!this.relations.moveMemo(this.memos.memos, id, by, this.categories)) return false;
+    this.history.add(`Theoretical sorting: moved a memo ${by < 0 ? 'up' : 'down'} in its pile`, METHOD);
+    return true;
+  }
+
+  // Expert review GT16: a memo put in the pile under a category, or in no
+  // pile with ''.
+  putMemoInPile(id, categoryId) {
+    const memo = this.memos.memos.find((m) => m.id === id);
+    if (!memo || !this.relations.putInPile(memo, categoryId, this.categories)) return false;
+    const name = this.categories.byId(categoryId)?.name;
+    this.history.add(name ? `Theoretical sorting: put a memo under “${name}”` : 'Theoretical sorting: took a memo out of its pile', METHOD);
     return true;
   }
 

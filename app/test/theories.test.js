@@ -76,3 +76,16 @@ test('the abductive report lists surprises per theory, and the draft names the t
   assert.match(text, /theories I brought .*Communities of practice\. I marked 1 answer as surprising/);
   assert.doesNotMatch(text, /starting point for new theorising/, "the draft never claims theorising it cannot see");
 });
+
+// Expert review A7: a surprise mark keeps a line on why the answer does
+// not fit the theory; unmarking or removing the theory takes it away.
+test('a surprise keeps why it does not fit, and loses it when unmarked', () => {
+  const book = new TheoryBook();
+  const t = book.add('Rational choice');
+  book.toggleSurprise('a1', t.id);
+  assert.equal(book.setWhy('a1', t.id, ' studies for joy, not pay '), true);
+  assert.equal(book.whyOf('a1', t.id), 'studies for joy, not pay');
+  assert.equal(TheoryBook.fromJSON(JSON.parse(JSON.stringify(book))).whyOf('a1', t.id), 'studies for joy, not pay');
+  book.toggleSurprise('a1', t.id);
+  assert.equal(book.whyOf('a1', t.id), '');
+});

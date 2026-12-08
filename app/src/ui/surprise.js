@@ -10,7 +10,10 @@ export function surpriseHtml(project, answerId) {
     const on = book.isSurprising(answerId, theory.id);
     return `<button class="btn small${on ? ' decide' : ''}" data-surprise="${theory.id}" data-focus="surprise-${theory.id}" aria-pressed="${on}">${esc(theory.name)}</button>`;
   }).join('');
-  return `<div class="surprise" role="group" aria-labelledby="surpriseLabel"><span class="small" id="surpriseLabel"><b>Surprising for:</b></span>${buttons}</div>`;
+  // Expert review A7: each mark takes a line on why the answer does not fit.
+  const whys = book.surprisedBy(answerId).map((theory) => `<label class="whyNote surpriseWhy"><span class="small">Why it does not fit “${esc(theory.name)}” (optional)</span>
+      <input class="field" data-surprise-why="${theory.id}" data-focus="surpriseWhy-${theory.id}" value="${esc(book.whyOf(answerId, theory.id))}" autocomplete="off"></label>`).join('');
+  return `<div class="surprise" role="group" aria-labelledby="surpriseLabel"><span class="small" id="surpriseLabel"><b>Surprising for:</b></span>${buttons}</div>${whys}`;
 }
 
 // current(): { answerId, label } of the answer on screen; label names its
@@ -21,8 +24,13 @@ export function wireSurprise(body, ws, current) {
     const id = button.dataset.surprise;
     const on = ws.project.toggleSurprise(answerId, id, label);
     const { name } = ws.project.theories.byId(id);
-    ws.focusNext(`surprise-${id}`);
+    ws.focusNext(on ? `surpriseWhy-${id}` : `surprise-${id}`);
     ws.changed();
     ws.say(on ? `Marked surprising for ${name}.` : `No longer marked surprising for ${name}.`);
+  };
+  for (const field of $$('[data-surprise-why]', body)) field.onchange = () => {
+    const { answerId, label } = current();
+    ws.project.setSurpriseWhy(answerId, field.dataset.surpriseWhy, field.value, label);
+    ws.save?.();
   };
 }
