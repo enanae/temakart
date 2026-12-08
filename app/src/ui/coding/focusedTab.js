@@ -137,13 +137,18 @@ function wire(body, ws) {
   if (!card) return;
   const id = card.dataset.answer;
   const label = ws.studentName(ws.indexById.get(id));
+  // Design round 49: in grounded theory, focused coding of the rest is the
+  // move on from the first sample (Charmaz 2014), so it ends the sample.
+  const leaveSample = () => { if (project.activeSample) project.codeRemainingAnswers(); };
   const apply = (code) => {
+    leaveSample();
     project.codeAnswer(id, code);
     ws.focusNext('recodeQuote');
     ws.changed();
     ws.say(`Applied the focused code “${code}” to the answer from ${label}.`);
   };
   const none = () => {
+    leaveSample();
     project.noFocusedCodeFits(id, label);
     ws.focusNext('recodeQuote');
     ws.changed();

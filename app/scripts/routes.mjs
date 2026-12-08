@@ -179,6 +179,20 @@ async function checkLayout(page, run, screen) {
   for (const part of cutOff) run.problems.push(`“${screen}”: ${part}`);
 }
 
+// Round 15 (per-action check): a code just added shows beside the field,
+// even on a long answer: the answer's codes are in the window with the field.
+async function checkCodesBesideField(page, run, screen) {
+  const codes = await page.evaluate(() => {
+    const box = document.querySelector('#answerCodes');
+    if (!box || !box.children.length || !box.getClientRects().length) return null;
+    const r = box.getBoundingClientRect();
+    return { below: Math.round(r.bottom - innerHeight), above: Math.round(-r.top) };
+  });
+  if (codes === null) return;
+  if (codes.below > 0 || codes.above > 0) run.problems.push(`“${screen}”: the answer's codes are out of the window (${codes.below > 0 ? `${codes.below} px below` : `${codes.above} px above`}) after a code was added`);
+  else run.seen.add('the answer\'s codes in view after a code is added');
+}
+
 // The first coding step on a small laptop window (1280 × 650): the code
 // field is in the first view and the bench fits, then back to the size
 // the route runs at.
@@ -243,6 +257,7 @@ async function codeSome(page, device, run, waitForMeaning) {
     await page.keyboard.press(device.short ? 'Shift+Enter' : 'Enter');
     await sleep(400);
   }
+  if (!device.short) await checkCodesBesideField(page, run, await page.locator('#stepName').first().innerText().catch(() => 'coding'));
   // 8 Dec (Ane): after a click on Next answer, typing goes into the code field.
   const next = page.locator('#nextInOrder').filter({ visible: true });
   if (!device.short && await next.count()) {

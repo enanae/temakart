@@ -11,6 +11,7 @@ import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
 import { codingWords, methodById, HELPS, groupWords } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
+import { WIDE } from '../frameRail.js';
 import { WAITS } from '../computerWait.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
@@ -226,7 +227,9 @@ function questionScope(ws) {
   // Design round 42: while there is a first sample, "all answers" is its
   // answers, and the remaining answers are one choice away.
   const all = first ? `the first sample · ${plural(first.students.length, 'student')}` : 'all answers';
-  const remaining = first ? option('remaining', 'the remaining answers', false) : '';
+  // Design round 49: on a laptop the move sits at the foot of the bracket
+  // in the list of steps, one door; the phone has no list, so it stays here.
+  const remaining = first && !matchMedia(WIDE).matches ? option('remaining', 'the remaining answers', false) : '';
   // Design round 43: the reliability sample, with how far it is coded.
   const checkOption = check ? option(`p:${RELIABILITY}`, `the reliability sample · ${check.done} of ${check.size} read`, pattern === RELIABILITY) : '';
   return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${questionOptions}${patternOptions}${sampleOption}</select></label>`;
@@ -425,6 +428,8 @@ export function renderReadCodeTab(body, ws) {
   const sentences = hasSentences(answer.text);
   const inList = listMode(ws);
   // First-session study: no "Codes for this answer" block before the first code; the field says what to do.
+  // Round 15 (per-action check): the answer's codes and the field form one dock that stays in view at the
+  // bottom of a long answer, so a code just added shows beside the field it was typed in.
   const coded = ws.project.codes.wholeCodesOf(answer.id).filter((code) => !variableOf(ws.project, code)).length + ws.project.codes.segmentsOf(answer.id).length > 0;
   // On a narrow screen the similar answers follow the row being coded;
   // beside the list they stay in view as it scrolls.
@@ -435,6 +440,7 @@ export function renderReadCodeTab(body, ws) {
       ${prompt && !inList ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
       <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer))}</p>
       ${valueRows(ws)}
+      <div class="codeDock">
       <div${coded ? '' : ' hidden'}>
         <div class="small label" id="codesLabel">Codes for this answer</div>
         <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
@@ -445,6 +451,7 @@ export function renderReadCodeTab(body, ws) {
         <button class="btn make" type="submit" data-focus="codeField">Add code</button>
         <p class="formError" id="codeError" role="alert"></p>
       </form>
+      </div>
       <p class="small keyLine" id="codeKeys">${keyText}</p>
       ${sentences ? '<p class="small" id="partKeys">Click a sentence or select words to code part of it.<span class="keyLine"> Keys: ↓ ↑, Shift+↓, C.</span></p><p data-help="Coding part of an answer">To code part of the answer, click a sentence or select words. With the answer in focus: ↓ ↑ choose a sentence, Shift+↓ takes the next one too, C codes it.</p>' : ''}
       ${answerMemos(ws)}
