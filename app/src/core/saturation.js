@@ -128,3 +128,21 @@ export function categoryRows(project) {
   if (loose.length) rows.push(row(null, 'Not in a category', null, loose));
   return { answers: firstTimes.length, rows };
 }
+
+// Design round 44 follow-up (true status, round 12 cause 1): "Mark
+// saturated" is offered only when the evidence could support it: at least
+// STEADY answers coded since the category last changed (a new code, a
+// codebook change or, in grounded theory, a new property), and, where
+// categories have properties, at least one (Charmaz 2014: saturated when
+// new data no longer brings out new properties). A row with no timed
+// change cannot be measured, so the person judges it as before.
+// Returns null when it can be judged, else { why: 'changing', since } or
+// { why: 'noProperty' }.
+export const STEADY = DEFAULT_STEP;
+export function notReadyToJudge(row, answers, { needsProperty = false } = {}) {
+  if (needsProperty && !row.properties) return { why: 'noProperty' };
+  if (!row.changes.length) return null;
+  const last = Math.max(row.lastNew?.place ?? 0, row.lastCard?.place ?? 0, row.lastProperty?.place ?? 0);
+  const since = answers - last;
+  return since < STEADY ? { why: 'changing', since } : null;
+}

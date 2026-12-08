@@ -729,6 +729,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 /* Design round 44: the per-category table has a column more in grounded
    theory; it takes the room beside it rather than wrapping every heading. */
 .satStep:has(.satRows){max-width:1120px}
+.satNotYet{display:block;margin-top:4px}
 .satChart{display:block;max-width:100%;height:auto}
 .satHit{fill:transparent}.satStepHit{cursor:pointer;outline:none}.satStepHit:hover .satHit{fill:var(--panel)}.satStepHit.on .satHit{fill:color-mix(in srgb,var(--lblue) 30%,white)}.satStepHit:focus-visible .satHit{stroke:var(--ink);stroke-width:2}
 .satBar{fill:var(--dblue)}.satBar.partial{fill:color-mix(in srgb,var(--dblue) 40%,white)}
