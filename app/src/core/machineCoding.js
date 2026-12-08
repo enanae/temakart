@@ -106,18 +106,26 @@ export function outOfFold(X, y, classes, folds = FOLDS, options = {}) {
 // threshold, { t, alpha, n, groups: [{ group, n, alpha }], coded } (coded:
 // answers left the computer would code) and best is the lowest threshold
 // where alpha and every judged group reach GOOD, or null.
+// Round 16 (deferred item): the check is judged per group and per
+// question, since a variable can be coded well on one question and badly
+// on another, and one pooled alpha would hide it. A labelled row names its
+// strata: strata: ['Group 2', 'Q1'], or the older group: 'Group 2'. Every
+// stratum is one more row of dots, and the best setting must reach GOOD in
+// each that can be judged.
+export const strataOf = (r) => (r.strata ?? [r.group]).filter((g) => g !== null && g !== undefined);
+
 export function machineCheck({ labelled, left, classes, codable, options = {} }) {
   const X = labelled.map((r) => r.x);
   const y = labelled.map((r) => r.label);
   const held = outOfFold(X, y, classes.length, FOLDS, options).map((p) => (p ? bestOf(p) : null));
   const model = trainSoftmax(X, y, classes.length, options);
   const ahead = left.map((x) => bestOf(probabilities(model, x)));
-  const groups = [...new Set(labelled.map((r) => r.group).filter((g) => g !== null && g !== undefined))];
+  const groups = [...new Set(labelled.flatMap(strataOf))];
   const curve = THRESHOLDS.map((t) => {
     const sure = labelled.map((r, i) => ({ r, h: held[i] })).filter(({ h }) => h && h.sure >= t && codable[h.at]);
     const pairs = (list) => list.map(({ r, h }) => [classes[r.label], classes[h.at]]);
     const byGroup = groups.map((group) => {
-      const list = sure.filter(({ r }) => r.group === group);
+      const list = sure.filter(({ r }) => strataOf(r).includes(group));
       return { group, n: list.length, alpha: list.length >= MIN_GROUP ? krippendorffAlpha(pairs(list)).alpha : null };
     });
     return { t, alpha: sure.length >= MIN_GROUP ? krippendorffAlpha(pairs(sure)).alpha : null, n: sure.length, groups: byGroup, coded: ahead.filter((a) => a.sure >= t && codable[a.at]).length };
@@ -207,12 +215,15 @@ export function spotCheck({ computer, person, values, ordinal = false, groupOf =
     if (ids.length < MIN_GROUP) return { n: ids.length, alpha: null };
     return { n: ids.length, alpha: variableAgreement(mine, person, variable, within)[0].alpha };
   };
+  // groupOf may name one group or a list of strata (group, question).
   const byGroup = new Map();
   for (const id of Object.keys(mine)) {
-    const g = groupOf(id);
-    if (g === null || g === undefined) continue;
-    if (!byGroup.has(g)) byGroup.set(g, new Set());
-    byGroup.get(g).add(id);
+    const named = groupOf(id);
+    for (const g of (Array.isArray(named) ? named : [named])) {
+      if (g === null || g === undefined) continue;
+      if (!byGroup.has(g)) byGroup.set(g, new Set());
+      byGroup.get(g).add(id);
+    }
   }
   const all = alphaIn(null);
   return { ...all, groups: [...byGroup.entries()].map(([group, ids]) => ({ group, ...alphaIn(ids) })) };

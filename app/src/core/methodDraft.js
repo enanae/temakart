@@ -11,7 +11,7 @@ import { HELP } from './project.js';
 import { corpusLine } from './corpusTools.js';
 import { WAYS } from './readingWays.js';
 import { scoresLine, barFirst, suggestedAfterTest, lookedAt, teamWork } from './coders.js';
-import { agreementRule, AGREEMENT, rulesOf } from './kindRules.js';
+import { agreementRule, AGREEMENT, rulesOf, rulesFor } from './kindRules.js';
 import { valueVariables, isOrdinal } from './variables.js';
 import { placedRight, checkFit } from './patterns.js';
 import { hypothesisText } from './hypotheses.js';
@@ -113,11 +113,12 @@ export function methodDraft(project, facts) {
   }
   // Design round 57 (D): rules of the method the researcher changed, stated
   // as done, so a reader sees where the analysis departs from the kind.
-  const changed = project.ruleChanges ?? {};
+  const changed = { ...(project.ruleChanges ?? {}) };
+  if (rulesFor(project).parents !== changed.parents) delete changed.parents;
   const g = groupWords(project.method);
   if (changed.parents === 'many') say(`A code could sit in more than one ${g.one}.`, [], ['categories']);
   if (changed.parents === 'one') say(`Each code sat in one ${g.one} only.`, [], ['categories']);
-  if (changed.levels > 3) say(`The ${g.many} could have up to ${changed.levels} levels.`, [], ['categories']);
+  if (rulesFor(project).levels === changed.levels) say(`The ${g.many} could have up to ${changed.levels} levels.`, [], ['categories']);
   if (project.theories?.size) {
     const names = project.theories.theories.map((t) => t.name);
     const surprising = project.theories.surprisingAnswers;
@@ -253,6 +254,13 @@ export function methodDraft(project, facts) {
   if (team.settled && !partner?.self) {
     const parts = [team.mine && `${team.mine} kept as I had coded`, team.theirs && `${team.theirs} changed to the other coder’s codes`, team.fresh && `${team.fresh} coded with a new code`, team.stands && `in ${team.stands} the disagreement stands`].filter(Boolean);
     say(`Of the ${count(team.settled, 'difference')} we discussed, ${parts.join(', ')}; each decision and its reason is in the audit trail.`, [24], ['intercoder']);
+  }
+  // Round 16, side by side: differences in how the codes were grouped.
+  const grouping = team.grouping;
+  if (grouping.settled && !partner?.self) {
+    const words = groupWords(project.method);
+    const parts = [grouping.kept && `${grouping.kept} kept as I had grouped them`, grouping.changed && `${grouping.changed} changed after discussion`, grouping.stands && `in ${grouping.stands} the disagreement stands`].filter(Boolean);
+    say(`We laid our ${words.many} side by side, without an agreement score. Of the ${count(grouping.settled, 'difference')} in how we grouped the codes that we discussed, ${parts.join(', ')}; each decision and its reason is in the audit trail.`, [24], ['intercoder']);
   }
   // Expert review Q14, P7: discussion with a supervisor or co-author, kept
   // as memos, counted (agreement by discussion, not by a coefficient).
@@ -393,10 +401,10 @@ export function computerHelpLines(project, facts, tagged = false) {
     const n = (x) => (x === null || x === undefined ? 'could not be computed' : x.toFixed(2));
     // Part 7: the blind spot check of the run's own output, or that it was not finished.
     const spotOf = (r) => (!r.spot ? '' : r.spot.done
-      ? `; in a blind spot check of ${count(r.spot.n, 'answer')} it coded, drawn at random and coded by me without seeing its codes, alpha was ${n(r.spot.alpha)}${r.spot.groups.length ? ` (by group: ${r.spot.groups.map((g) => `${g.group} ${g.alpha === null ? 'too few to judge' : n(g.alpha)}`).join(', ')})` : ''}`
+      ? `; in a blind spot check of ${count(r.spot.n, 'answer')} it coded, drawn at random and coded by me without seeing its codes, alpha was ${n(r.spot.alpha)}${r.spot.groups.length ? ` (by group and question: ${r.spot.groups.map((g) => `${g.group} ${g.alpha === null ? 'too few to judge' : n(g.alpha)}`).join(', ')})` : ''}`
       : `; a blind spot check of ${count(r.spot.ids.length, 'answer')} it coded was not finished`);
-    const each = machine.map((r) => `for “${r.variable}”, the computer coded ${count(r.share?.coded ?? Object.keys(r.codes).length, 'answer')} of the ${(r.share?.left ?? 0).toLocaleString('en-GB')} left, where it was at least ${Math.round(r.threshold * 100)} % sure; its agreement with my coding on answers it had not learned from was alpha ${n(r.alpha)} (by group: ${r.groups.map((g) => `${g.group} ${g.alpha === null ? 'too few to judge' : n(g.alpha)}`).join(', ')})${spotOf(r)}`).join('; ');
-    line(`After the codebook was fixed and tested for agreement, I used machine-assisted coding (Nelson and colleagues 2021): a multinomial logistic regression on the answers’ embeddings learned from the answers I had coded, and was checked like a second coder with 5-fold cross-validation, per group (TeBlunthuis, Hase and Chan 2024). It coded only where it was sure, only values with at least 20 coded examples, and the rest I coded myself (Schonlau and Couper 2016): ${each}. The model was not kept or shared.`);
+    const each = machine.map((r) => `for “${r.variable}”, the computer coded ${count(r.share?.coded ?? Object.keys(r.codes).length, 'answer')} of the ${(r.share?.left ?? 0).toLocaleString('en-GB')} left, where it was at least ${Math.round(r.threshold * 100)} % sure; its agreement with my coding on answers it had not learned from was alpha ${n(r.alpha)} (by group and question: ${r.groups.map((g) => `${g.group} ${g.alpha === null ? 'too few to judge' : n(g.alpha)}`).join(', ')})${spotOf(r)}`).join('; ');
+    line(`After the codebook was fixed and tested for agreement, I used machine-assisted coding (Nelson and colleagues 2021): a multinomial logistic regression on the answers’ embeddings learned from the answers I had coded, and was checked like a second coder with 5-fold cross-validation, per group and per question (TeBlunthuis, Hase and Chan 2024). It coded only where it was sure, only values with at least 20 coded examples, and the rest I coded myself (Schonlau and Couper 2016): ${each}. The model was not kept or shared.`);
   }
   if (facts.modelId && (fromSimilar || accepted || runs.length || project.help === HELP.WHILE)) {
     about = [...READ, 'growTheme', 'negativeCases', 'outliers'];

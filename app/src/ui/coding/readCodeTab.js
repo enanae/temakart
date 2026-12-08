@@ -339,7 +339,12 @@ function undefinedLine(ws, codes) {
 // Design round 55: machine-assisted coding is a third view on the step
 // that codes all answers, once the tool is on (quantitative content
 // analysis only).
-const machineOn = (ws) => usesVariables(ws.project.method) && toolOn(ws.project, 'machineCoding') && ws.routeNav?.step?.tool === 'readCode';
+// Design round 62 (round 16 cause 5): in quantitative content analysis the
+// view is always beside the answers in "Code all answers", where it saves
+// work; while the tool is off it shows what it needs and one button to turn
+// it on (a setting lives where its effect shows, design round 23).
+const machineOn = (ws) => usesVariables(ws.project.method) && ws.routeNav?.step?.tool === 'readCode'
+  && (toolOn(ws.project, 'machineCoding') || ws.routeNav.step.label === 'Code all answers');
 
 function sideView(ws) {
   const fallback = ws.project.help === HELP.WHILE ? 'similar' : 'codes';
