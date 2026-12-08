@@ -1971,3 +1971,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .studentsKey .count{color:var(--soft)}
 .hdInOut{width:auto;max-width:100%}
 .helpDrawing .hdCat{opacity:.75}.helpDrawing .hdCat1{fill:var(--hl1)}.helpDrawing .hdCat2{fill:var(--hl2)}.helpDrawing .hdCat3{fill:var(--hl3)}.helpDrawing .hdCat4{fill:var(--hl4)}.helpDrawing .hdCat5{fill:var(--hl5)}.helpDrawing .hdCat6{fill:var(--hl6)}
+/* Design round 55: one switch for student counts, where the counts would be */
+.productHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
+.countsSwitch{margin-left:auto}
+.cmpTop .countsSwitch{margin-left:12px}

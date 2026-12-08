@@ -16,11 +16,11 @@ export const PRODUCTS = Object.freeze({
   hyb: 'Themes with quotes',
   taReflexive: 'Themes with quotes, beside the memos by date',
   taReliability: 'Themes with counts, agreement and quotes',
-  gt: 'Categories with quotes, and the memos by date',
+  gt: 'Theory: the core category, how the categories relate, and the memos by date',
   phen: 'Outcome space: categories of description, what separates them, and quotes',
   dca: 'Codes with quotes, and the answers no code fits',
   quant: 'Counts per group, agreement between coders, and quotes',
-  abd: 'Categories with quotes, and the surprises for each theory you bring',
+  abd: 'Surprises for each theory you bring, and the categories with quotes',
   fw: 'Framework matrix with summaries, and quotes',
   sum: 'Word counts and concordance lines',
 });
@@ -56,6 +56,13 @@ export function profileOf(project) {
 }
 
 export const extrasOf = (project) => EXTRAS[profileOf(project)] ?? [];
+
+// Design round 55: the parts that lead the report, before the categories
+// with quotes: the method's own result (Strauss and Corbin 1990, Charmaz
+// 2014: a theory around a core category; Timmermans and Tavory 2012: a
+// theorisation of surprising findings).
+const LEADS = { gt: ['relations'], abd: ['surprises'] };
+export const leadOf = (project) => LEADS[profileOf(project)] ?? [];
 export const mainOf = (project) => MAINS[profileOf(project)] ?? MAIN.GROUPS;
 
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);

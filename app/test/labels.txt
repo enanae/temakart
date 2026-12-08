@@ -106,7 +106,6 @@ Categories by group	baseline 2026-12-06
 Categories of description	baseline 2026-12-06
 Categories that describe what is said	baseline 2026-12-06
 Categories with quotes	baseline 2026-12-06
-Categories with quotes, and the memos by date	baseline 2026-12-06
 Category	baseline 2026-12-06
 Category definition and level of abstraction	baseline 2026-12-06
 Category or code	baseline 2026-12-06
@@ -1277,6 +1276,13 @@ Before coding all answers, I wrote	field: hypotheses stated before coding, Neuen
 After coding all answers had begun, I wrote	field: hypotheses stated before coding, Neuendorf 2017 (methods draft)
 I wrote	plain: methods draft sentence opening (hypotheses, some written after coding began)
 Numbers count students, not answers.	plain: same sentence as before design round 51, now the aria-label of the person-mark key
+A to Z	plain: list order (design round 55; frequency must not choose focused codes, method review GT15)
+Student counts	plain: switch for student counts on the board and report (design round 55)
+… with quotes	plain: report part heading, the kind's word for its groups with quotes (design round 55)
 Least typical	plain: what the computer measures (least like the rest of the code by embeddings); coordinator 8 Dec, not "negative cases", which the researcher judges
 Fits the code	plain: the decision that the least typical answer still fits its code (design round 51 follow-up)
 Negative case	field: negative case analysis, Lincoln and Guba 1985; the researcher judges the answer contradicts the code
+Storyline	field: storyline, Strauss and Corbin 1990 (design round 55)
+Surprises for “…”	field: surprising findings, Timmermans and Tavory 2012 (design round 55)
+Interpretation	field: mapping and interpretation, Gale et al. 2013 (design round 55)
+What “…” means	plain: summative content analysis, interpreting the uses of a search term, Hsieh and Shannon 2005 (design round 55)

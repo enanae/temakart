@@ -8,9 +8,10 @@ import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { piecesHtml } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
-import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, MAIN } from '../core/report.js';
+import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
+import { countsSwitchHtml, wireCountsSwitch } from './countsSwitch.js';
 import { levelName, propertiesLabel, groupWords } from '../core/methods.js';
-import { writingHtml, writingSideHtml, wireWriting, writesHere, condensing, condenseHtml } from './reportWriting.js';
+import { writingHtml, writingSideHtml, wireWriting, writesHere, condensing, condenseHtml, findingHolders } from './reportWriting.js';
 import { matrixHtml, wordsHtml } from './reportMain.js';
 import { extrasHtml } from './reportProducts.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
@@ -54,19 +55,39 @@ const quotesHtml = (ws, quotes, where) => (quotes.length
 
 // Design round 14: the report shows the group table of Compare groups
 // wherever the route has that step, so results are counted one way.
+// Design round 55: where the kind does not count, the group table waits
+// behind the counts switch (Compare groups and the exports still count).
 function extrasFor(project) {
-  const extras = extrasOf(project);
+  const extras = extrasOf(project).filter((part) => part !== 'counts' || project.countsShown());
   const compares = project.method && routeOf(project).some((s) => s.tool === 'compare');
-  return compares && !extras.includes('counts') ? ['counts', ...extras] : extras;
+  return compares && project.countsShown() && !extras.includes('counts') ? ['counts', ...extras] : extras;
 }
 
+// Design round 55 (method review, cause 3): the report opens on the
+// kind's own result. Grounded theory leads with the core category and how
+// the categories relate; abductive analysis with the surprises for each
+// theory brought. The categories with quotes follow.
 function productHtml(ws, context) {
-  const extras = extrasHtml(ws, extrasFor(ws.project), context);
+  const parts = extrasFor(ws.project);
+  const lead = parts.filter((part) => leadOf(ws.project).includes(part));
+  const extras = extrasHtml(ws, parts.filter((part) => !lead.includes(part)), context);
+  const first = extrasHtml(ws, lead, context);
   const main = mainOf(ws.project);
-  if (main === MAIN.WORDS) return `${wordsHtml(ws, context, (quotes, where) => quotesHtml(ws, quotes, where))}${extras}`;
+  const written = findingsHtml(ws);
+  if (main === MAIN.WORDS) return `${written}${wordsHtml(ws, context, (quotes, where) => quotesHtml(ws, quotes, where))}${extras}`;
   const groups = groupsHtml(ws);
-  return main === MAIN.MATRIX ? `${matrixHtml(ws, context)}<h4 class="reportPart">Themes with quotes</h4>${groups}${extras}` : `${groups}${extras}`;
+  if (main === MAIN.MATRIX) return `${matrixHtml(ws, context)}${written}<h4 class="reportPart">Themes with quotes</h4>${groups}${extras}`;
+  return lead.length || written ? `${written}${first}<h4 class="reportPart">${esc(capitalised(ws.project.method?.called ?? 'categories'))} with quotes</h4>${groups}${extras}` : `${groups}${extras}`;
 }
+// Design round 55, part 2: the kind's own result, written with the same
+// tool as each category's analysis (storyline, each theory's surprises,
+// the matrix's interpretation, each search term's meaning).
+function findingsHtml(ws) {
+  return findingHolders(ws).map(({ subject, holder }, i) => `<section class="reportCat finding${ws.reportFocus === holder.id ? ' writing' : ''}" aria-labelledby="finding-${i}" data-writing="${esc(holder.id)}">
+    <h4 id="finding-${i}">${esc(holder.name)}</h4>
+    ${writingHtml(ws, holder, [], (q, where, placedIn) => quoteHtml(ws, q, where, placedIn), subject.prompt)}</section>`).join('');
+}
+const capitalised = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 // Design round 44: a grounded theory category shows its definition and
 // its properties with their ranges; other methods what sets it apart.
@@ -92,7 +113,7 @@ function groupsHtml(ws) {
   const levelOf = (category) => levelName(project.method, book.heightOf(book.topOf(category)), book.depthOf(category));
   const blocks = groups.map(({ category, codes, quotes, number, depth }) => `<section class="reportCat${depth ? ' reportSub' : ''}${writes && ws.reportFocus === category.id ? ' writing' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}" data-writing="${category.id}">
     <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}">${hlName(category, `${levels ? `${number} ` : ''}${esc(category.name)}`)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
-    <p class="small">${plural(studentsIn(project, category, personOf), 'student')}${codes.length ? ` · codes: ${codes.map(esc).join(', ')}` : ' · no codes yet'}</p>
+    <p class="small">${[project.countsShown() ? plural(studentsIn(project, category, personOf), 'student') : '', codes.length ? `codes: ${codes.map(esc).join(', ')}` : 'no codes yet'].filter(Boolean).join(' · ')}</p>
     ${categoryText(project, category)}
     ${writes ? writingHtml(ws, category, quotes, (q, where, placedIn) => quoteHtml(ws, q, where, placedIn)) : `${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}`}</section>`).join('');
   const rest = loose.length ? `<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
@@ -171,10 +192,10 @@ export function renderReportStep(body, ws) {
       <section class="reportProduct condense" aria-label="${esc(label)}">${condenseHtml(ws)}</section>
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>`
     : writesHere(ws) ? `<div class="report2">
-      <section class="reportProduct" aria-labelledby="productTitle"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${productHtml(ws, context)}</section>
+      <section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>
       <p data-help="Analysis">Under each of your ${esc(ws.project.method?.called ?? 'themes')}, write what it shows, with its quotes inside the text (Braun and Clarke 2006: extracts embedded in an analytic narrative). The panel beside shows the one you are writing: Use as quote puts a coded answer where your cursor was; Use in the text copies a memo in as a paragraph you can edit, and the memo stays as written. Quotes stay linked to their answers, so placeholders from De-identify show in them. Findings as text, under Draft and exports, saves it all for Word.</p>`
-    : `<section class="reportProduct" aria-labelledby="productTitle"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${productHtml(ws, context)}</section>`}
+    : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>`}
     ${condensing(ws) ? '' : '<div class="nav"><button class="btn show" id="reportOutputs" data-focus="reportOutputs">Draft and exports</button></div>'}</div>`;
   wireReport(body, ws);
   if (writesHere(ws)) wireWriting(body, ws, answersOf(ws), (answerId) => openQuoted(ws, { answerId, from: 0 }));
@@ -221,6 +242,7 @@ export function renderOutputs(box, ws, draw) {
 
 function wireReport(body, ws) {
   const { project } = ws;
+  wireCountsSwitch(body, ws);
   wireReadyLine(body, ws);
   const who = (quote) => ws.quoteWho?.(quote.answerId) ?? `answer ${quote.answerId}`;
   for (const button of $$('[data-out]', body)) {

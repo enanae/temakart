@@ -5,7 +5,7 @@
 import { quotesByCategory } from './report.js';
 import { piecesOfAnswer, quotePieces, piecesText } from './quotes.js';
 import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
-import { analysisOf, analysisTexts } from './analysis.js';
+import { analysisOf, analysisTexts, hasAnalysis } from './analysis.js';
 
 // context: { answersById, numbers (personId -> blind number), groupNames,
 // leaveOut: Set of group keys left out }. Returns one row per quote under
@@ -107,10 +107,15 @@ export function findingsText(project, rows, { title, groupNames }) {
       const row = list.find((r) => r.quoteId === block.quote);
       if (row) { placed.add(row.quoteId); lines.push(...quoteLine(row), ''); }
     }
-    const rest = list.filter((r) => !placed.has(r.quoteId));
+    const rest = project.findings?.byId(category?.id) ? [] : list.filter((r) => !placed.has(r.quoteId));
     if (placed.size && rest.length) lines.push('Quotes not in the text yet:', '');
     for (const row of rest) lines.push(...quoteLine(row), '');
   };
+  // Design round 55: the kind's own result first (storyline, surprises,
+  // interpretation, meanings), where something is written.
+  for (const holder of project.findings?.all ?? []) {
+    if (hasAnalysis(holder)) section(own(holder.name), '', [], holder, rows);
+  }
   for (const { category, codes } of quotesByCategory(project).groups) {
     section(own(category.name), own(category.difference), codes.map(own), category, rows.filter((r) => r.categoryId === category.id));
   }
@@ -128,6 +133,9 @@ export function findingsFileTexts(project, rows) {
   for (const category of project.categories.categories) {
     for (const text of analysisTexts(category)) texts.push({ text: own(text), where: 'analysis of a category' });
     if (category.condensate?.trim()) texts.push({ text: own(category.condensate), where: 'condensate of a category' });
+  }
+  for (const holder of project.findings?.all ?? []) {
+    for (const text of analysisTexts(holder)) texts.push({ text: own(text), where: `text: ${holder.name}` });
   }
   return texts;
 }
