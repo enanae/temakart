@@ -6,7 +6,7 @@
 // whatever the answer's length; on a phone they sit in a bar at the bottom.
 import { misleadLine } from '../../core/computerHelp.js';
 import { readyLineHtml } from './readyLine.js';
-import { codeTint } from '../highlight.js';
+import { codeTint, codeTintWords } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
@@ -123,7 +123,7 @@ const chip = (ws, code) => {
   const tint = codeTint(ws.project.categories, code);
   const open = ws.peekCode === code;
   const suggested = ws.project.suggested.unseen(ws.answer(ws.current).id, code);
-  return `<button class="code${open ? ' chosen' : ''}${suggested ? ' fromSuggestion' : ''}"${tint} data-peek="${esc(code)}" data-focus="chip-${esc(code)}" aria-expanded="${open}" aria-controls="peekCard">${esc(code)}${suggested ? '<span class="srOnly">, applied from a suggestion</span>' : ''}</button>`;
+  return `<button class="code${open ? ' chosen' : ''}${suggested ? ' fromSuggestion' : ''}"${tint} data-peek="${esc(code)}" data-focus="chip-${esc(code)}" aria-expanded="${open}" aria-controls="peekCard">${esc(code)}${codeTintWords(ws.project.categories, code)}${suggested ? '<span class="srOnly">, applied from a suggestion</span>' : ''}</button>`;
 };
 
 // Design round 7, option C (round 6, T1 and T12): codes on the whole
@@ -371,7 +371,9 @@ function varietyBar(ws) {
   const likeSeen = ws.variety.likeSeen();
   const words = varietyWords(likeSeen, ws.project.readAnswers.size);
   // The bar shows how much of the range is covered, never a score.
-  return `<div class="variety"><span class="small"><b>Coverage of the variation</b> · ${esc(words)}</span>
+  // Second look (9 Dec, cause F; walk: keep the bar, drop the sentence):
+  // the bar says it; the words stay for a screen reader.
+  return `<div class="variety"><span class="small"><b>Coverage of the variation</b><span class="srOnly">: ${esc(words)}</span></span>
     <div class="bar" aria-hidden="true"><i style="width:${Math.round(likeSeen * 100)}%"></i></div>
     <p class="small">“Most different” (D) reads by maximum variation: you see the full range early.</p></div>`;
 }
