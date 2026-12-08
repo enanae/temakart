@@ -22,13 +22,21 @@
 //                              to walk; default all, plus own tools)
 //   MEANING=first|all|none    (wait for similar answers: in the first route
 //                              of each size, in every route, or never)
-//   SHOTS=folder              (a screenshot of every screen it counts)
+//   SHOTS=folder              (a screenshot of every screen it counts; the
+//                              clock is fixed, so the first sample and every
+//                              date are the same in every run, and the parts
+//                              that change on their own, such as the
+//                              computer's meter, are listed beside each
+//                              picture, so the screenshot library at
+//                              /mnt/project-files/user-tests/screens/ can
+//                              tell a changed screen from a moving meter)
 //   LIMITS=warn|fail          (screens over their limits: warn, the default,
 //                              or fail the check)
 //   WORD_BUDGET=75            (words in sentences on a step's first screen)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import { serveDist } from './lib/serveDist.mjs';
 import { countScreen, overLimits, LIMITS as SCREEN_LIMITS, MOST_PRESSES_TO_FIRST_CODE } from './lib/screenLoad.mjs';
 import { FAMILIES, OWN, methodById } from '../src/core/methods.js';
@@ -480,6 +488,8 @@ async function reloadAndContinue(page, run) {
 async function runOne(browser, size, variant, waitForMeaning, origin) {
   const device = DEVICES[size];
   const context = await browser.newContext(device.context);
+  // The screenshot library compares pictures between runs: one fixed day.
+  if (SHOTS) await context.clock.setFixedTime(new Date('2026-12-01T10:00:00'));
   const page = await context.newPage();
   const run = { size, label: variant.label, steps: [], problems: [], seen: new Set(), screens: [], coded: false, pressesToFirstCode: 0 };
   page.on('pageerror', (e) => run.problems.push(`page error: ${e.message}`));
@@ -488,7 +498,23 @@ async function runOne(browser, size, variant, waitForMeaning, origin) {
   if (folder) fs.mkdirSync(folder, { recursive: true });
   let shots = 0;
   run.shot = async (name) => {
-    if (folder) await page.screenshot({ path: path.join(folder, `${String(++shots).padStart(2, '0')}-${name.replace(/\W+/g, '-')}.png`) });
+    if (!folder) return;
+    const file = path.join(folder, `${String(++shots).padStart(2, '0')}-${name.replace(/\W+/g, '-')}`);
+    await page.screenshot({ path: `${file}.png` });
+    // Parts that move on their own while the computer works: left out when
+    // the library compares this picture with the last one.
+    const moving = await page.evaluate(() => {
+      const parts = [...document.querySelectorAll('.computerMeter, [role=progressbar], progress')];
+      // A line that says how far the computer has come ("Waits for the
+      // similar answers: 51%, ready in under a minute").
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (/\d+ ?%/.test(n.textContent) && n.parentElement) parts.push(n.parentElement);
+      }
+      return parts.map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height)
+      .map((r) => [Math.floor(r.left), Math.floor(r.top), Math.ceil(r.right), Math.ceil(r.bottom)]);
+    });
+    fs.writeFileSync(`${file}.json`, JSON.stringify({ moving }));
   };
   try {
     await page.goto(origin);
@@ -588,4 +614,5 @@ function reportLoad(runs) {
   return count;
 }
 
-await main();
+// Run as a script; other scripts (the stillness sweep) import variants().
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();
