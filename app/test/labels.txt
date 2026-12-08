@@ -1244,3 +1244,7 @@ Write hypotheses instead	plain: undoing "Describe only"
 Describe only	field: descriptive analysis (Riffe et al. 2019)
 Not in your hypotheses	plain: a table no hypothesis names (design round 53)
 Test anyway (exploratory)	field: exploratory test (Tukey 1977)
+Before reading, I named	plain: methods section draft sentence (method review 8 Dec, abductive A8)
+While reading, I named	plain: methods section draft sentence (method review 8 Dec, abductive A8)
+The codebook was first tried out on	field: trial coding, Mayring 2014; Fereday and Muir-Cochrane 2006 (methods draft)
+The codes were first developed on	plain: methods section draft sentence (design round 42)
