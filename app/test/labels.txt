@@ -1418,3 +1418,5 @@ An account is the answers to	field: Åkerlind 2005, a student’s account as the
 Only the … of the sample	field: reliability sample (Neuendorf 2017; O’Connor and Joffe 2020), design round 60 F8
 4 Disagreement stands	field: recorded disagreement after discussion (Braun and Clarke 2021; Sandberg 1997), design round 60
 Add … codes on the … only they coded	software: merge projects (NVivo, MAXQDA); team codebook work (MacQueen and colleagues 1998), design round 60
+Test the codes with a second coder	field: Fereday and Muir-Cochrane 2006, stage 2 testing the reliability of codes (design round 60, H2)
+Code with the codebook	field: Fereday and Muir-Cochrane 2006, stage 4 applying the template of codes (design round 60, H2)

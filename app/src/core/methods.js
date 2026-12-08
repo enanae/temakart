@@ -117,7 +117,7 @@ const PROFILES = {
   dca: { on: ['readCode', 'codeCards', 'noCodeFits', 'negativeCases', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance', 'keywords', 'wordCounts'], off: {} },
   quant: { on: ['readCode', 'codeCards', 'concordance', 'keywords', 'wordCounts', 'compare', 'intercoder', 'hypotheses', 'report', 'auditTrail'], off: {} },
   sum: { on: ['concordance', 'codeUses', 'keywords', 'wordCounts', 'compare', 'report', 'auditTrail'], off: {} },
-  hyb: { on: ['preconceptions', 'readCode', 'codeCards', 'noCodeFits', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
+  hyb: { on: ['preconceptions', 'readCode', 'codeCards', 'intercoder', 'noCodeFits', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   fw: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'frameworkMatrix', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   own: { on: TOOLS.filter((t) => t.built && !t.methodOnly).map((t) => t.id), off: {} }, // a method-only phase (condensation) needs its method's route
   abd: { on: ['preconceptions', 'readCode', 'memos', 'categories', 'relate', 'negativeCases', 'outliers', 'compare', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growAbd } },
@@ -267,7 +267,10 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'themes', profile: 'hyb',
     kinds: [
       { id: 'fereday', name: 'Fereday and Muir-Cochrane', cite: 'Fereday and Muir-Cochrane 2006', note: 'A template of codes from theory, combined with data-driven codes (Fereday and Muir-Cochrane 2006).',
-        steps: [['Codebook from theory', 'codeCards'], ['Summarising the data', 'familiarisation'], ['Test the codebook, then code', 'readCode'], ['Connect codes and identify themes', 'categories'], ['Check against the data', 'reviewThemes'], ['Report', 'report']],
+        // Design round 60 (expert review H2): stage 2, testing the codes, is
+        // a second coder on a few answers (Fereday and Muir-Cochrane 2006).
+        steps: [['Codebook from theory', 'codeCards'], ['Test the codes with a second coder', 'intercoder'], ['Summarising the data', 'familiarisation'], ['Code with the codebook', 'readCode'], ['Connect codes and identify themes', 'categories'], ['Check against the data', 'reviewThemes'], ['Report', 'report']],
+        stepsBefore16: [['Codebook from theory', 'codeCards'], ['Summarising the data', 'familiarisation'], ['Test the codebook, then code', 'readCode'], ['Connect codes and identify themes', 'categories'], ['Check against the data', 'reviewThemes'], ['Report', 'report']],
         stepsBefore14: [['Codebook from theory', 'codeCards'], ['Summarising the data', 'familiarisation'], ['Test the codebook, then code', 'readCode'], ['Connect codes', 'relate'], ['Themes', 'categories'], ['Check against the data', 'negativeCases'], ['Report', 'report']] },
     ],
   },

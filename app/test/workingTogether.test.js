@@ -61,3 +61,18 @@ test('while there is a reliability sample the coding file can hold the sample on
   assert.deepEqual([...ids(null)].sort(), ['a1', 'a2']);
   assert.deepEqual([...ids(new Set(['a1']))], ['a1']);
 });
+
+test('H2: Fereday’s stage 2 is a step of its own, a second coder testing the codes; old projects keep their place', async () => {
+  const { routeOf } = await import('../src/core/route.js');
+  const { moveSavedStep } = await import('../src/core/stepMigration.js');
+  const project = new Project();
+  project.chooseMethod({ id: 'hyb', kind: 'fereday', called: 'themes', help: 'while', label: 'x' });
+  const route = routeOf(project);
+  const at = route.findIndex((s) => s.tool === 'intercoder');
+  assert.equal(route[at].label, 'Test the codes with a second coder');
+  assert.equal(route[at - 1].tool, 'codeCards');
+  const coding = route.findIndex((s) => s.tool === 'readCode');
+  project.step = coding - 1; // where the coding step was before version 17
+  moveSavedStep(project, Date.now(), 16);
+  assert.equal(route[project.step].tool, 'readCode');
+});

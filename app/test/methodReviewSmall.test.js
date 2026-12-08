@@ -35,7 +35,7 @@ const project = (id, kind, called = 'themes') => {
 const tools = (p) => routeOf(p).map((s) => s.tool);
 
 test('routes version 16: new defaults from the method review', () => {
-  assert.equal(ROUTES_VERSION, 16);
+  assert.ok(ROUTES_VERSION >= 16);
   for (const kind of ['eloKyngas', 'graneheim']) assert.ok(!tools(project('qca', kind, 'categories')).includes('codeCards'), `Q5 ${kind}`);
   assert.ok(toolOn(project('qca', 'mayringInductive', 'categories'), 'intercoder'), 'Q11');
   assert.ok(tools(project('hyb', 'fereday')).includes('noCodeFits'), 'H6');
