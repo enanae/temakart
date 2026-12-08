@@ -469,7 +469,7 @@ export class CodingWorkspace {
     try {
       const { category, made } = categoryForPattern(this.project, pattern);
       this.project.categories.move(code, category.id);
-      this.say(made ? `Category “${category.name}” made with the code “${code}”.` : `“${code}” is in the category “${category.name}”.`);
+      this.say(made ? `${groupWords(this.project.method).One} “${category.name}” made with the code “${code}”.` : `“${code}” is in the ${groupWords(this.project.method).one} “${category.name}”.`);
     } catch (error) {
       this.say(`“${code}” is in no category: ${error.message}`);
     }
@@ -1104,7 +1104,7 @@ export class CodingWorkspace {
     if (kind === 'category') {
       const category = this.project.categories.byId(ref);
       if (!category) return { label: 'a removed category' };
-      return { label: `the category “${category.name}”`, open: () => this.showTab('categories', `memo-category|${ref}`) };
+      return { label: `the ${groupWords(this.project.method).one} “${category.name}”`, open: () => this.showTab('categories', `memo-category|${ref}`) };
     }
     if (kind === 'answer') {
       const i = this.indexById.get(ref);
@@ -1169,7 +1169,7 @@ export class CodingWorkspace {
     this.picked = [];
     const parent = this.project.categories.parentOf(category);
     const what = codes.length ? ` with the ${codes.length === 1 ? 'code' : 'codes'} ${codes.map((c) => `“${c}”`).join(', ')}` : '';
-    this.project.history.add(`Made the category “${category.name}”${parent ? ` under “${parent.name}”` : ''}${what}`);
+    this.project.history.add(`Made the ${groupWords(this.project.method).one} “${category.name}”${parent ? ` under “${parent.name}”` : ''}${what}`);
     this.focusNext('categoryField');
     this.changed();
     this.say(`${groupWords(this.project.method).One} “${category.name}” made${codes.length ? ` with ${codes.length === 1 ? 'one code' : `${codes.length} codes`}` : ''}.`);
@@ -1205,7 +1205,7 @@ export class CodingWorkspace {
       return;
     }
     const parent = book.parentOf(category);
-    this.project.history.add(parent ? `Grouped the category “${category.name}” under “${parent.name}”` : `Moved the category “${category.name}” to the top level`);
+    this.project.history.add(parent ? `Grouped the ${groupWords(this.project.method).one} “${category.name}” under “${parent.name}”` : `Moved the ${groupWords(this.project.method).one} “${category.name}” to the top level`);
     this.focusNext(`parent-${category.id}`);
     this.changed();
     this.say(parent ? `“${category.name}” is now under “${parent.name}”.` : `“${category.name}” is now at the top level.`);
@@ -1220,7 +1220,7 @@ export class CodingWorkspace {
       this.say(error.message);
       return;
     }
-    if (old !== category.name) this.project.history.add(`Renamed the category “${old}” to “${category.name}”`);
+    if (old !== category.name) this.project.history.add(`Renamed the ${groupWords(this.project.method).one} “${old}” to “${category.name}”`);
     this.changed();
   }
 
@@ -1390,7 +1390,7 @@ export class CodingWorkspace {
     this.project.relations.dropCategory(category.id);
     const lost = relations ? `, and its ${relations === 1 ? 'relation was' : `${relations} relations were`} removed` : '';
     const up = removed.children.length ? `; the ${removed.children.length === 1 ? 'category' : `${removed.children.length} categories`} under it moved up a level` : '';
-    this.project.history.add(`Removed the category “${category.name}”; its codes are uncategorised again${up}${lost}`);
+    this.project.history.add(`Removed the ${groupWords(this.project.method).one} “${category.name}”; its codes are in no ${groupWords(this.project.method).one} again${up}${lost}`);
     this.focusNext('categoryField');
     this.changed();
     this.say(`${groupWords(this.project.method).One} “${category.name}” removed. Its codes are in no ${groupWords(this.project.method).one} again.`);

@@ -66,7 +66,9 @@ const ABOUT_SHEET = 'About this file';
 const BOOK_SHEET = 'Codebook';
 const MEMO_SHEET = 'Memos on codes';
 // The keys of the About sheet the app reads back.
-const KEY = Object.freeze({ format: 'Format', fingerprint: 'Interview file fingerprint', method: 'Method id', called: 'Groups of codes are called', sample: 'Reliability sample' });
+// Design round 47: files saved before it name this key the old way.
+const OLD_CALLED = 'Groups of codes are called';
+const KEY = Object.freeze({ format: 'Format', fingerprint: 'Interview file fingerprint', method: 'Method id', called: 'Categories are called', sample: 'Reliability sample' });
 
 const QUOTE_WORDS = 5; // a run of this many words from an answer counts as a quote
 const wordsOf = (text) => String(text).toLocaleLowerCase('nb').match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -172,5 +174,5 @@ export function aboutOf(sheets) {
   const pairs = aboutPairs(sheets);
   if (pairs?.get(KEY.format) !== FORMAT) return null;
   const sample = Number.parseInt(String(pairs.get(KEY.sample) ?? ''), 10);
-  return { fingerprint: pairs.get(KEY.fingerprint) ?? '', method: pairs.get(KEY.method) ?? '', called: pairs.get(KEY.called) ?? '', sampleSize: Number.isInteger(sample) && sample > 0 ? sample : null };
+  return { fingerprint: pairs.get(KEY.fingerprint) ?? '', method: pairs.get(KEY.method) ?? '', called: pairs.get(KEY.called) ?? pairs.get(OLD_CALLED) ?? '', sampleSize: Number.isInteger(sample) && sample > 0 ? sample : null };
 }

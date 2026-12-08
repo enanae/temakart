@@ -19,6 +19,7 @@ import { shownUnits } from './reportMain.js';
 import { mapOn } from '../map/readingMap.js';
 import { mapLayoutFor, mapPicture } from '../map/mapExport.js';
 import { projectQdpx, codebookQdc } from '../core/refiQda.js';
+import { inMethodWords } from '../core/methods.js';
 
 const TEXT_TYPE = 'text/plain;charset=utf-8';
 const textName = (stem) => datedName(stem).replace(/\.xlsx$/, '.txt');
@@ -64,7 +65,7 @@ const EXPORTS = [
     id: 'quotesText',
     label: 'Quotes as text',
     short: 'Each category with its quotes. Opens in Word.',
-    about: 'Each category or theme with its quotes, student and group. Opens in Word.',
+    about: 'Each category with its quotes, student and group. Opens in Word.',
     make(ws, context) {
       const rows = quoteRows(ws.project, context);
       const text = quotesText(rows, { title: productName(ws.project), groupNames: context.groupNames });
@@ -211,7 +212,8 @@ export function exportsHtml(ws, context) {
     const buttons = formats.map(buttonHtml).join('');
     const checked = formats.find((f) => f.id === open);
     // Design round 23: one short line here; what the file holds is under Help.
-    return `<li class="exportItem"><div><b>${esc(entry.label)}</b><p class="small">${esc(entry.short ?? entry.about)}</p>${entry.short ? `<p data-help="Exports"><b>${esc(entry.label)}:</b> ${esc(entry.about)}</p>` : ''}</div>
+    const own = (text) => esc(inMethodWords(text, ws.project.method)); // design round 47
+    return `<li class="exportItem"><div><b>${own(entry.label)}</b><p class="small">${own(entry.short ?? entry.about)}</p>${entry.short ? `<p data-help="Exports"><b>${own(entry.label)}:</b> ${own(entry.about)}</p>` : ''}</div>
     ${formats.length > 1 ? `<div class="nav">${buttons}</div>` : buttons}
     ${entry.id === 'map' ? mapChoiceHtml(ws, context) : ''}
     ${entry.id === 'answers' && context.vectors ? vectorsHtml(ws, ws.corpus.vectors[0]?.length ?? 0) : ''}

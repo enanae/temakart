@@ -7,6 +7,7 @@
 import { cssVar } from '../ui/dom.js';
 import { placeDots, drawDots } from './mapCanvas.js';
 import { answerMapRequest } from './wholeMap.js';
+import { groupWords } from '../core/methods.js';
 
 
 const SIZE = 1400;
@@ -55,7 +56,7 @@ const captionOf = ({ modelId, kept }) => `Each dot is one answer, placed by the 
 
 // The whole map, coloured by the first category of each answer's codes.
 // legend: [{ name, colour }] with the names as shown (placeholders in).
-function drawWhole(g, { positions, categoryOf, legend }) {
+function drawWhole(g, { positions, categoryOf, legend, none }) {
   const dots = placeDots(positions, SIZE, SIZE, PAD);
   const fills = legend.map((l) => cssVar(l.colour));
   drawDots(g, dots, (i) => (categoryOf[i] === null ? { kind: 'read' } : { kind: 'marked', fill: fills[categoryOf[i]] }), { radius: 3.4 });
@@ -70,7 +71,7 @@ function drawWhole(g, { positions, categoryOf, legend }) {
   });
   g.fillStyle = cssVar('--ink');
   g.beginPath(); g.arc(PAD + 10, y - 8, 4, 0, Math.PI * 2); g.fill();
-  writeLines(g, ['In no category (an answer in more than one shows its first)'], PAD + 30, y);
+  writeLines(g, [`In no ${none} (an answer in more than one shows its first)`], PAD + 30, y);
   return y + LINE;
 }
 
@@ -101,6 +102,6 @@ export function mapPicture(ws, context, layout) {
     const first = project.codes.codesOf(a.id).map((code) => project.categories.categoryOf(code)).find(Boolean);
     return first ? categories.indexOf(first) : null;
   });
-  draw(SIZE + LINE * (legend.length + 6), () => drawWhole(g, { positions: layout.positions, categoryOf, legend }));
+  draw(SIZE + LINE * (legend.length + 6), () => drawWhole(g, { positions: layout.positions, categoryOf, legend, none: groupWords(project.method).one }));
   return { bytes: pngBytes(canvas), texts };
 }
