@@ -66,7 +66,7 @@ const ABOUT_SHEET = 'About this file';
 const BOOK_SHEET = 'Codebook';
 const MEMO_SHEET = 'Memos on codes';
 // The keys of the About sheet the app reads back.
-const KEY = Object.freeze({ format: 'Format', fingerprint: 'Interview file fingerprint', method: 'Method id', called: 'Groups of codes are called' });
+const KEY = Object.freeze({ format: 'Format', fingerprint: 'Interview file fingerprint', method: 'Method id', called: 'Groups of codes are called', sample: 'Reliability sample' });
 
 const QUOTE_WORDS = 5; // a run of this many words from an answer counts as a quote
 const wordsOf = (text) => String(text).toLocaleLowerCase('nb').match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -132,6 +132,7 @@ export function codebookFileSheets(project, { fingerprint, answers, withQuoting 
     ['Method', methodLabel(project.method)],
     [KEY.method, project.method ? `${project.method.id}/${project.method.kind}` : ''],
     [KEY.called, project.method?.called ?? ''],
+    [KEY.sample, project.coders?.sample ? `${project.coders.sample.ids.length} answers` : ''],
     ['Made', isoDay(at)],
     [KEY.format, FORMAT],
   ];
@@ -170,5 +171,6 @@ export { ABOUT_SHEET, KEY as ABOUT_KEYS, methodLabel, isoDay };
 export function aboutOf(sheets) {
   const pairs = aboutPairs(sheets);
   if (pairs?.get(KEY.format) !== FORMAT) return null;
-  return { fingerprint: pairs.get(KEY.fingerprint) ?? '', method: pairs.get(KEY.method) ?? '', called: pairs.get(KEY.called) ?? '' };
+  const sample = Number.parseInt(String(pairs.get(KEY.sample) ?? ''), 10);
+  return { fingerprint: pairs.get(KEY.fingerprint) ?? '', method: pairs.get(KEY.method) ?? '', called: pairs.get(KEY.called) ?? '', sampleSize: Number.isInteger(sample) && sample > 0 ? sample : null };
 }

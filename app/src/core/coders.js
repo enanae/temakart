@@ -6,6 +6,7 @@
 // holds because neither file ever held the other's codes.
 import { sameName } from './names.js';
 import { compareFingerprints } from './fingerprint.js';
+import { mixedOrder } from './answers.js';
 import { codeAgreement, codesOfBoth } from './agreement.js';
 import { DEFAULT_OVERLAP, hasParts, partsDiffer, segmentAgreement, segmentsIn } from './segmentAgreement.js';
 import { codebookSheet, readCodebook, aboutPairs, ABOUT_SHEET, ABOUT_KEYS, methodLabel, isoDay } from './codebookFile.js';
@@ -21,8 +22,15 @@ const HEAD = Object.freeze({ id: 'Answer id', fingerprint: 'Answer fingerprint',
 // What this project keeps about the two coders: the name or initials this
 // coder puts in the coding file, and (from F3) the partner's coding.
 export class CoderWork {
-  constructor({ me = '', partner = null, decisions = {}, alphaOn = false, overlap = DEFAULT_OVERLAP } = {}) {
+  constructor({ me = '', partner = null, decisions = {}, alphaOn = false, overlap = DEFAULT_OVERLAP, sample = null, recode = null } = {}) {
     this.me = me;
+    // Design round 43: the reliability sample, { size, ids } or null: the
+    // first `size` answers of the coding step's fixed random order.
+    this.sample = sample && Array.isArray(sample.ids) ? { size: sample.ids.length, ids: sample.ids.filter((x) => typeof x === 'string') } : null;
+    // Design round 43: recoding the sample yourself (intracoder agreement,
+    // Mayring 2014): { at, answers: { answerId: { whole, parts } } }, the
+    // first coding of the sample, kept while the sample is coded again.
+    this.recode = recode && recode.answers ? recode : null;
     // { name, fileName, at, fingerprint, model, coding, cards, mine } or
     // null; since design round 7 also parts and mineParts, each coder's
     // codes with where they sit ({ answerId: { whole, parts } }).
@@ -34,7 +42,7 @@ export class CoderWork {
 
   static fromJSON(json) { return new CoderWork(json ?? {}); }
 
-  toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn, overlap: this.overlap }; }
+  toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn, overlap: this.overlap, sample: this.sample, recode: this.recode }; }
 }
 
 // The answers this coder looked at: read in the coding step, or coded.
@@ -86,6 +94,7 @@ export function codingFileSheets(project, { fingerprints, coder = '', at = Date.
     ['About the fingerprints', 'A fingerprint is a short code made from an answer’s id and text, so the app can check that both coders coded the same answers. The text cannot be read back from it. Someone who guessed a very short answer word for word could check the guess against it.'],
     [KEY.coder, coder.trim()],
     [KEY.answers, String(ids.length)],
+    [ABOUT_KEYS.sample, sampleLine(project)],
     [KEY.model, modelLine(project)],
     [ABOUT_KEYS.fingerprint, fingerprints.file],
     ['Method', methodLabel(project.method)],
@@ -182,16 +191,32 @@ const without = (list, others) => list.filter((x) => !others.some((y) => sameNam
 // Brings in the partner's coding file. Keeps a copy of this coder's coding
 // as it stands, so agreement is always measured on the two independent
 // codings, whatever is settled later. Returns { both, differ }.
-export function bringInPartner(project, file, fileName, at = Date.now(), lengthOf = null) {
+export function bringInPartner(project, file, fileName, at = Date.now(), lengthOf = null, { self = false } = {}) {
   const mine = codingOf(project);
   const cards = Object.fromEntries((file.book?.rows ?? []).map(({ name, definition, rule }) => [name, { definition, rule }]));
-  project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, model: file.model ?? '', coding: file.coding, cards, mine, parts: filePartsOf(file), mineParts: partsOf(project) };
+  project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, model: file.model ?? '', coding: file.coding, cards, mine, parts: filePartsOf(file), mineParts: partsOf(project), ...(self ? { self: true } : {}) };
   project.coders.decisions = {};
-  const both = Object.keys(mine).filter((id) => id in file.coding).length;
+  const within = sampleSet(project);
+  const both = Object.keys(mine).filter((id) => id in file.coding && (!within || within.has(id))).length;
   const differ = disagreements(project, null, lengthOf).length;
   const who = file.coder ? `the partner’s (${file.coder})` : 'the partner’s';
-  project.history.add(`Imported ${who} coding file “${fileName}”: ${both} ${both === 1 ? 'answer' : 'answers'} coded by both, ${differ} coded differently`);
+  const where = within ? ` of the ${within.size} in the reliability sample` : '';
+  project.history.add(self
+    ? `Compared my second coding of the sample with my first: ${both} ${both === 1 ? 'answer' : 'answers'}${where} coded both times, ${differ} coded differently`
+    : `Imported ${who} coding file “${fileName}”: ${both} ${both === 1 ? 'answer' : 'answers'}${where} coded by both, ${differ} coded differently`);
+  const scores = scoresLine(project);
+  if (scores) project.history.add(scores);
   return { both, differ };
+}
+
+// The agreement scores in words, for the audit trail and the methods
+// section draft, or '' when there is nothing to score (design round 43).
+export function scoresLine(project) {
+  const a = agreementOf(project);
+  if (!a || !a.answers) return '';
+  const n = (x) => (x === null ? 'cannot be computed' : x.toFixed(2));
+  const kind = project.coders.partner?.self ? 'Intracoder agreement' : 'Intercoder agreement';
+  return `${kind} on ${a.answers} ${a.answers === 1 ? 'answer' : 'answers'}, all codes: ${a.agreement === null ? '' : `${Math.round(a.agreement * 100)} % agreement, `}Cohen’s kappa ${n(a.kappa)} (pooled), Krippendorff’s alpha ${n(a.overall)}`;
 }
 
 // Whether both codings were kept with where each code sits (partner files
@@ -206,7 +231,8 @@ export const hasPartsKept = (partner) => Boolean(partner?.parts && partner?.mine
 export function disagreements(project, order = null, lengthOf = null) {
   const partner = project.coders.partner;
   if (!partner) return [];
-  const ids = Object.keys(partner.mine).filter((id) => id in partner.coding);
+  const within = sampleSet(project);
+  const ids = Object.keys(partner.mine).filter((id) => id in partner.coding && (!within || within.has(id)));
   const sorted = order ? ids.sort((a, b) => (order.get(a) ?? Infinity) - (order.get(b) ?? Infinity)) : ids;
   const kept = hasPartsKept(partner) && lengthOf;
   const overlap = project.coders.overlap;
@@ -231,6 +257,7 @@ export function partsOfAnswer(project, id, length) {
 
 export const CHOICES = Object.freeze({ MINE: 'mine', THEIRS: 'theirs', NEW: 'new' });
 const CHOICE_WORDS = { mine: 'kept my codes', theirs: 'took the partner’s codes', new: 'applied a new code' };
+const SELF_WORDS = { mine: 'kept my second coding', theirs: 'went back to my first coding', new: 'applied a new code' };
 
 const listed = (codes) => (codes.length ? codes.map((c) => `“${c}”`).join(', ') : 'no code');
 
@@ -263,8 +290,10 @@ export function settle(project, row, { choice, code = '', reason = '', who }) {
   const partnerName = partner.name || 'the partner';
   const mine = [...row.shared, ...row.onlyMine];
   const theirs = [...row.shared, ...row.onlyTheirs];
-  const what = choice === CHOICES.NEW ? `${CHOICE_WORDS.new} “${target.at(-1)}”` : CHOICE_WORDS[choice];
-  project.history.add(`Compare coders, ${who}: ${what}. I had ${listed(mine)}, ${partnerName} had ${listed(theirs)}`, { note: reason.trim() });
+  const words = partner.self ? SELF_WORDS : CHOICE_WORDS;
+  const what = choice === CHOICES.NEW ? `${words.new} “${target.at(-1)}”` : words[choice];
+  const head = partner.self ? `Intracoder check, ${who}: ${what}. The second time I had ${listed(mine)}, the first time ${listed(theirs)}` : `Compare coders, ${who}: ${what}. I had ${listed(mine)}, ${partnerName} had ${listed(theirs)}`;
+  project.history.add(head, { note: reason.trim() });
 }
 
 // Makes the answer's coding exactly `placed` ({ whole, parts }): codes on
@@ -288,7 +317,7 @@ export function agreementOf(project) {
   const partner = project.coders.partner;
   if (!partner) return null;
   const { mine, coding } = partner;
-  return codeAgreement(mine, coding, codesOfBoth(mine, coding));
+  return codeAgreement(mine, coding, codesOfBoth(mine, coding), sampleSet(project));
 }
 
 // Design round 7: agreement on coded segments, or null when nobody coded a
@@ -311,5 +340,124 @@ export function setOverlap(project, overlap) {
 // F4: Krippendorff's alpha is off by default and shown only when switched on.
 export function switchAlpha(project, on) {
   project.coders.alphaOn = on;
-  project.history.add(`Switched ${on ? 'on' : 'off'} Krippendorff’s alpha for the two coders`);
+  project.history.add(`Switched ${on ? 'on' : 'off'} the agreement scores for the two codings`);
+}
+
+// ---- Design round 43: the reliability sample ----
+
+// The coding step's Read choice for the sample (project.codingPattern).
+export const RELIABILITY = 'reliability';
+// Reliability is checked on a random sample (Neuendorf 2017; O'Connor and
+// Joffe 2020 suggest 10 to 25 %). The coding step already serves answers
+// in a fixed random order made from each answer's id (mixedOrder), the
+// same on every computer with the same file. The sample is the first
+// `size` answers of that order, so two coders get the same sample without
+// agreeing on a list, and nothing new needs explaining.
+
+// At least 10 % and at least 50 answers (Neuendorf 2017), never more than
+// there are.
+export const defaultSampleSize = (total) => Math.min(total, Math.max(50, Math.ceil(total / 10)));
+
+// The ids of the first `size` answers in the fixed random order.
+export function reliabilitySample(answerIds, size) {
+  return mixedOrder(answerIds).slice(0, Math.max(0, size)).map((i) => answerIds[i]);
+}
+
+// The sample's ids as a Set, or null when no sample is set.
+export const sampleSet = (project) => (project.coders.sample ? new Set(project.coders.sample.ids) : null);
+
+// Sets the sample to the first `size` answers. answerIds: every answer in
+// the file. Returns the sample.
+export function setSample(project, answerIds, size) {
+  const n = Math.round(Number(size));
+  if (!Number.isFinite(n) || n < 1) throw new Error('Type how many answers the sample should have.');
+  const capped = Math.min(n, answerIds.length);
+  project.coders.sample = { size: capped, ids: reliabilitySample(answerIds, capped) };
+  const share = Math.round((100 * capped) / answerIds.length);
+  project.history.add(`Reliability sample: the first ${capped} of ${answerIds.length} answers (${share} %) in the coding step’s random order`);
+  return project.coders.sample;
+}
+
+// How far the sample is coded: { done, size }. An answer counts once it is
+// read or coded.
+export function sampleProgress(project) {
+  const sample = project.coders.sample;
+  if (!sample) return null;
+  const done = sample.ids.filter((id) => project.readAnswers.has(id) || project.codes.codesOf(id).length).length;
+  return { done, size: sample.ids.length };
+}
+
+// Recode the sample yourself (intracoder agreement, Mayring 2014): keeps
+// the first coding of the sample, then takes the codes off those answers
+// and marks them unread, so they are coded again without seeing the first
+// codes. The first coding comes back with Put my first coding back, or
+// answer by answer when the two are compared.
+export function recodeSample(project, at = Date.now()) {
+  const sample = project.coders.sample;
+  if (!sample) throw new Error('Set the sample first.');
+  const answers = {};
+  for (const id of sample.ids) {
+    const whole = [...project.codes.wholeCodesOf(id)];
+    const parts = project.codes.segmentsOf(id).flatMap((seg) => seg.codes.map((code) => ({ from: seg.from, to: seg.to, code, condensed: seg.condensed ?? '' })));
+    answers[id] = { whole, parts, read: project.readAnswers.has(id) };
+    clearAnswer(project, id);
+  }
+  project.coders.recode = { at, answers };
+  project.coders.partner = null;
+  project.coders.decisions = {};
+  project.history.add(`Recode the sample yourself: kept the first coding of the ${sample.ids.length} sample answers and took their codes off, to code them again (intracoder agreement)`);
+}
+
+function clearAnswer(project, id) {
+  for (const seg of [...project.codes.segmentsOf(id)]) for (const code of [...seg.codes]) project.uncodeSegment(seg.id, code);
+  for (const code of [...project.codes.wholeCodesOf(id)]) project.uncodeWhole(id, code);
+  project.readAnswers.delete(id);
+}
+
+function putBack(project, id, kept) {
+  for (const code of kept.whole) project.codeAnswer(id, code);
+  for (const p of kept.parts) {
+    const { segment } = project.codeSegment(id, p.from, p.to, p.code);
+    if (segment && p.condensed && !segment.condensed) project.condenseSegment(segment.id, p.condensed);
+  }
+  if (kept.read) project.readAnswers.add(id);
+}
+
+// Puts the first coding back and ends the recoding: codes given since on
+// the sample answers are taken off.
+export function undoRecode(project) {
+  const recode = project.coders.recode;
+  if (!recode) return;
+  for (const [id, kept] of Object.entries(recode.answers)) { clearAnswer(project, id); putBack(project, id, kept); }
+  project.coders.recode = null;
+  project.history.add('Put my first coding of the sample back; the recoding was dropped');
+}
+
+// Compares the second coding of the sample with the first, as with a
+// partner's file: the first coding is "theirs", now is "mine". Returns
+// { both, differ }.
+export function compareWithFirstCoding(project, lengthOf = null, at = Date.now()) {
+  const recode = project.coders.recode;
+  if (!recode) throw new Error('Recode the sample first.');
+  const coding = {};
+  const whole = {};
+  const segments = {};
+  for (const [id, kept] of Object.entries(recode.answers)) {
+    if (!project.readAnswers.has(id) && !project.codes.codesOf(id).length) continue;
+    coding[id] = [];
+    for (const code of [...kept.whole, ...kept.parts.map((p) => p.code)]) if (!coding[id].some((c) => sameName(c, code))) coding[id].push(code);
+    whole[id] = [...kept.whole];
+    segments[id] = kept.parts.map(({ from, to, code }) => ({ from, to, code }));
+  }
+  const day = new Date(recode.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+  project.coders.recode = null;
+  const result = bringInPartner(project, { coder: `Your first coding (${day})`, model: '', fingerprint: '', coding, whole, segments, book: null }, '', at, lengthOf, { self: true });
+  return result;
+}
+
+// The sample in words for a file, or '' with none: its size and its answer
+// ids, so a supervisor can check it (design round 43 walk: Hilde).
+export function sampleLine(project) {
+  const sample = project.coders.sample;
+  return sample ? `${sample.ids.length} answers, the first in temakart’s fixed random order: ${sample.ids.join(', ')}` : '';
 }
