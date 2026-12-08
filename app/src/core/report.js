@@ -140,6 +140,7 @@ export function numberTree(book) {
 // How many students have at least one code of the category, or of a
 // category under it.
 export function studentsIn(project, category, personOf) {
+  if (project.countsByPlacement?.()) return project.placedIn(category).size;
   const people = new Set();
   const all = project.categories.allCodes(category);
   for (const [answerId, codes] of project.codes.byAnswer) {

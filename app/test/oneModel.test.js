@@ -47,3 +47,34 @@ test('a project saved before the one model keeps its reviewing marks as judgemen
   assert.deepEqual(new Project(saved).fitsOf('t1'), ['a1', 'a2']);
   assert.equal(new Project(saved).judgements.size, 3);
 });
+
+test('framework cells are judgements on the whole student, and old saved cells move in', () => {
+  const project = new Project({ matrix: { cells: { s1: { 'shared language': 'agree on terms' } } } });
+  assert.equal(project.matrix.summary('s1', 'Shared language'), 'agree on terms');
+  const cell = project.judgements.where({ role: 'summary' })[0];
+  assert.deepEqual(cell.unit, { student: 's1' });
+  const saved = JSON.parse(JSON.stringify(project.toJSON()));
+  assert.equal(saved.matrix, undefined);
+  assert.equal(new Project(saved).matrix.summary('s1', 'shared language'), 'agree on terms');
+});
+
+test('a kind that judges whole students places each account once, counted by placement', async () => {
+  const { placesAccounts } = await import('../src/core/accounts.js');
+  assert.equal(placesAccounts({ id: 'phen', kind: 'akerlind' }), true);
+  assert.equal(placesAccounts({ id: 'phen', kind: 'marton' }), false);
+  const project = new Project({ method: { id: 'phen', kind: 'akerlind' } });
+  const one = project.categories.create('Level one');
+  const two = project.categories.create('Level two');
+  assert.equal(project.countsByPlacement(), false);
+  project.placeAccount('s1', one, 'Student 1');
+  project.placeAccount('s1', two, 'Student 1');
+  project.placeAccount('s2', two, 'Student 2');
+  assert.equal(project.placementOf('s1'), two.id);
+  assert.deepEqual([...project.placedIn(two)], ['s1', 's2']);
+  assert.equal(project.placedIn(one).size, 0);
+  assert.equal(project.countsByPlacement(), true);
+  const again = new Project(JSON.parse(JSON.stringify(project.toJSON())));
+  assert.equal(again.placementOf('s2'), two.id);
+  project.placeAccount('s2', null, 'Student 2');
+  assert.equal(project.placementOf('s2'), null);
+});

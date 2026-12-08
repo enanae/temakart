@@ -295,7 +295,7 @@ const VARIANT_PURPOSES = {
   'phen/marton|Categories of description': 'Sort answers that show the same way of seeing into a category of description, and name each one (Marton 1981).',
   'phen/akerlind|Draft categories': 'Sort answers that show the same way of seeing into a draft category of description, and name each one (Åkerlind 2005).',
   'phen/marton|Test categories against the answers': 'Go back to the answers: does each one sit in the category you put it in, and does each category show a way of seeing that differs from the others? Move answers and revise the categories until they are stable (Marton 1986).',
-  'phen/akerlind|Test categories against the answers': 'Go back to the answers with your draft categories: move answers that sit in the wrong category, and revise the categories where answers do not fit any (Åkerlind 2005).',
+  'phen/akerlind|Test categories against the answers': 'Read each student’s answers together and place the account in your draft categories, at the most inclusive level it reaches. Revise the categories where accounts fit none (Åkerlind 2005).',
   'dca/hsiehShannon|Group codes into categories': 'Put new codes under the categories from theory, or make new categories for what the theory does not cover (Hsieh and Shannon 2005).',
   'dca/mayringDeductive|Trial coding and revision': 'Code part of the answers with the coding agenda, then revise its definitions, anchor examples and coding rules where they did not decide (Mayring 2014).',
   'dca/mayringDeductive|Categories': 'Optional: group the categories of the coding agenda under main categories.',

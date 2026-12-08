@@ -1240,6 +1240,8 @@ export class CodingWorkspace {
 
   // ---- categories ----
   categoryStudents(category) {
+    // Design round 57: where the kind judges whole students, by where accounts are placed.
+    if (this.project.countsByPlacement()) return this.project.placedIn(category);
     return this.project.categories.students(category, (code) => this.project.codes.answersWith(code), (id) => this.studentOf(id));
   }
 

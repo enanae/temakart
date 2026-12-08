@@ -2002,3 +2002,5 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .machineDots .hdTentative{fill:var(--yellow);opacity:.55}.machineDots .hdReliable{fill:var(--green);opacity:.45}
 .machineRuns{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .machineRuns li{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+.accountCard .accountAnswer{margin:4px 0}.accountQ{color:var(--soft)}.accountHint .hl{padding:0 4px;border-radius:3px;background:color-mix(in srgb,var(--hl) 40%,var(--paper))}
