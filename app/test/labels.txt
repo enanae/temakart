@@ -1222,3 +1222,7 @@ Concept development	field: Tjora 2021 (begrepsutvikling, step 3 of SDI)
 Concept …	field: Tjora 2021 (begrepsutvikling: one concept per code group)
 What is this code group about?	field: Tjora 2021 (concept test: what is this about?)
 Code in vivo	software: NVivo "Code In Vivo", ATLAS.ti "Code in Vivo"; field: in vivo codes, Strauss 1987, Charmaz 2014, Saldaña 2021
+Before reading, I named	plain: methods section draft sentence (method review 8 Dec, abductive A8)
+While reading, I named	plain: methods section draft sentence (method review 8 Dec, abductive A8)
+The codebook was first tried out on	field: trial coding, Mayring 2014; Fereday and Muir-Cochrane 2006 (methods draft)
+The codes were first developed on	plain: methods section draft sentence (design round 42)
