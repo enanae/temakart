@@ -10,7 +10,8 @@
 // least as sure as the chosen threshold, and only with a value it had
 // enough examples of; everything else stays with the person. The model is
 // kept in memory only, never saved or exported. Pure functions, no text.
-import { krippendorffAlpha } from './agreement.js';
+import { krippendorffAlpha, variableAgreement } from './agreement.js';
+import { defaultSampleSize, reliabilitySample } from './coders.js';
 
 export const MIN_EXAMPLES = 20; // answers coded with a value before the computer may use it
 export const MIN_GROUP = 10; // held-out answers in a group before its alpha is judged
@@ -175,4 +176,44 @@ export function conditionsOf({ tested, changed, counts }) {
   const fixed = changed === 0;
   const agreed = tested !== null && tested !== undefined && tested >= GOOD;
   return { ok: fixed && agreed && values.some((v) => v.enough), fixed, agreed, tested: tested ?? null, values };
+}
+
+// ---- the spot check (design round 55, part 7) ----
+// The check above uses answers the person coded before the run. The spot
+// check looks at the run's own output: a random sample of the answers the
+// computer would code is held back, the person codes them without seeing
+// the computer's codes (blind, so nothing anchors them), and alpha between
+// the two is computed like intercoder reliability (Grimmer and Stewart
+// 2013; Song and colleagues 2020).
+
+// The reliability sample's rule (at least 50 or a tenth), but never more
+// than half of what the computer coded, so a run still saves work.
+export const spotSize = (coded) => Math.min(Math.ceil(coded / 2), defaultSampleSize(coded));
+
+// The ids held back from a run: the first ones in the fixed random order.
+export const spotSample = (ids) => reliabilitySample(ids, spotSize(ids.length));
+
+// Alpha between the computer and the person on the sample, overall and per
+// group. computer: { id: value }; person: { id: [codes] } for the sample
+// answers the person looked at (an answer without a value of the variable
+// counts as "no value"); groupOf: id -> group name or null.
+// Returns { n, alpha, groups: [{ group, n, alpha }] }; alpha is null where
+// fewer than MIN_GROUP answers.
+export function spotCheck({ computer, person, values, ordinal = false, groupOf = () => null }) {
+  const mine = Object.fromEntries(Object.entries(computer).filter(([id]) => id in person).map(([id, v]) => [id, [v]]));
+  const variable = [{ name: 'spot', values, ordinal }];
+  const alphaIn = (within) => {
+    const ids = Object.keys(mine).filter((id) => !within || within.has(id));
+    if (ids.length < MIN_GROUP) return { n: ids.length, alpha: null };
+    return { n: ids.length, alpha: variableAgreement(mine, person, variable, within)[0].alpha };
+  };
+  const byGroup = new Map();
+  for (const id of Object.keys(mine)) {
+    const g = groupOf(id);
+    if (g === null || g === undefined) continue;
+    if (!byGroup.has(g)) byGroup.set(g, new Set());
+    byGroup.get(g).add(id);
+  }
+  const all = alphaIn(null);
+  return { ...all, groups: [...byGroup.entries()].map(([group, ids]) => ({ group, ...alphaIn(ids) })) };
 }

@@ -1,7 +1,7 @@
 // Design round 55: machine-assisted coding in quantitative content analysis.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { trainSoftmax, probabilities, bestOf, machineCheck, pointAt, weakGroups, codingPace, duration, conditionsOf, MIN_EXAMPLES, GOOD } from '../src/core/machineCoding.js';
+import { trainSoftmax, probabilities, bestOf, machineCheck, pointAt, weakGroups, codingPace, duration, conditionsOf, spotSize, spotSample, spotCheck, MIN_EXAMPLES, GOOD } from '../src/core/machineCoding.js';
 import { Project } from '../src/core/project.js';
 import { presetFor } from '../src/core/methods.js';
 import { computerHelpLines } from '../src/core/methodDraft.js';
@@ -95,4 +95,56 @@ test('a run goes on dashed, is in the audit trail and the methods draft, and und
   assert.equal(project.machineCoded().size, 0);
   const back = Project.fromJSON(JSON.parse(JSON.stringify(project.toJSON())));
   assert.equal(back.machine.runs.length, 1);
+});
+
+// Part 7: the spot check of a run's own output.
+test('spot check size: at least 50 or a tenth, never more than half of what it coded', () => {
+  assert.equal(spotSize(640), 64);
+  assert.equal(spotSize(300), 50);
+  assert.equal(spotSize(60), 30);
+  assert.equal(spotSize(0), 0);
+  const ids = Array.from({ length: 200 }, (_, i) => `a${i}`);
+  assert.equal(spotSample(ids).length, 50);
+  assert.deepEqual(spotSample(ids), spotSample(ids)); // the fixed random order
+});
+
+test('spot check alpha: the computer against the person, no value counted, per group', () => {
+  const computer = {}; const person = {}; const group = {};
+  for (let i = 0; i < 30; i++) {
+    const id = `a${i}`;
+    computer[id] = i % 2 ? 'Positive' : 'Negative';
+    group[id] = i < 20 ? 'Humaniora' : 'Medisin';
+    person[id] = [computer[id]];
+  }
+  const all = spotCheck({ computer, person, values: ['Positive', 'Negative'], groupOf: (id) => group[id] });
+  assert.equal(all.n, 30);
+  assert.equal(all.alpha, 1);
+  assert.deepEqual(all.groups.map((g) => [g.group, g.n, g.alpha]), [['Humaniora', 20, 1], ['Medisin', 10, 1]]);
+  // The person left four answers without a value: they count as disagreement.
+  for (const id of ['a0', 'a1', 'a2', 'a3']) person[id] = [];
+  assert.ok(spotCheck({ computer, person, values: ['Positive', 'Negative'] }).alpha < 1);
+  // Only answers the person looked at count; under 10 cannot be judged.
+  const few = spotCheck({ computer, person: { a5: ['Positive'] }, values: ['Positive', 'Negative'] });
+  assert.deepEqual([few.n, few.alpha], [1, null]);
+});
+
+test('a run holds back its spot check sample blind, records the result, and says so in the methods draft', () => {
+  const project = new Project({ method: { id: 'quant', kind: 'krippendorff', called: 'codes' } });
+  const run = project.applyMachineRun({ variable: 'Tone', threshold: 0.9, codes: { a1: 'Positive', a2: 'Negative', a3: 'Positive' }, alpha: 0.86, groups: [], left: 10, spot: ['a3'] });
+  assert.equal(project.codes.hasCode('a3', 'Positive'), false, 'held back: no computer code to anchor on');
+  assert.deepEqual([...project.machineCoded()].sort(), ['a1', 'a2']);
+  assert.equal(run.share.coded, 2);
+  assert.equal(project.openSpotCheck(), run);
+  assert.match(project.history.entries.at(-1).text, /Held back 1 answer it coded, at random, for a blind spot check$/);
+  assert.match(computerHelpLines(project, {}).join(' '), /a blind spot check of 1 answer it coded was not finished/);
+  project.finishSpotCheck(run.id, { n: 12, alpha: 0.91, groups: [{ group: 'Humaniora', n: 12, alpha: 0.9 }] });
+  assert.equal(project.openSpotCheck(), null);
+  assert.match(project.history.entries.at(-1).text, /^Spot check of machine-assisted coding of “Tone”: coded 12 of its answers, drawn at random, without seeing the computer’s codes; Krippendorff’s alpha between you and the computer 0\.91; by group: Humaniora 0\.90$/);
+  assert.match(computerHelpLines(project, {}).join(' '), /in a blind spot check of 12 answers it coded, drawn at random and coded by me without seeing its codes, alpha was 0\.91 \(by group: Humaniora 0\.90\)/);
+  // Undo takes off only the computer's codes, never the person's own on the sample.
+  project.codeAnswer('a3', 'Positive');
+  assert.equal(project.undoMachineRun(run.id), 2);
+  assert.equal(project.codes.hasCode('a3', 'Positive'), true);
+  const back = Project.fromJSON(JSON.parse(JSON.stringify(project.toJSON())));
+  assert.equal(back.machine.runs[0].spot.alpha, 0.91);
 });

@@ -34,6 +34,9 @@ import { LoopBar } from '../loopBar.js';
 import { WAYS } from '../../core/readingWays.js';
 import { SAMPLE, sampleIds, sampleWhere } from '../../core/theoreticalSampling.js';
 import { RELIABILITY } from '../../core/coders.js';
+import { groupStudents } from '../../core/groups.js';
+import { isOrdinal } from '../../core/categories.js';
+import { spotCheck } from '../../core/machineCoding.js';
 import { UNNAMED, patternById, patternsOfRun, scopeAnswerIds } from '../../core/patterns.js';
 import { renderSaturationTab } from './saturationTab.js';
 import { placeProjectBox, showMemoCount, projectButtonsHtml, projectPanelsHtml, renderMemosPage, wireProjectBar } from '../projectBar.js';
@@ -388,6 +391,7 @@ export class CodingWorkspace {
     this.part = null;
     if (this.memoWriting?.key.startsWith('answer|')) this.memoWriting = null;
     this.markRead(i);
+    this.finishSpotCheck();
     this.tab = 'code';
     this.changed();
     this.announce();
@@ -521,6 +525,13 @@ export class CodingWorkspace {
     const n = this.order.length;
     const start = from === null ? -1 : this.placeInOrder.get(from);
     const at = (k) => this.order[(start + k + n) % n];
+    // Design round 55, part 7: the answers held back for a spot check come
+    // first, in their random order.
+    const spot = this.project.openSpotCheck();
+    if (spot) {
+      const next = spot.spot.ids.map((id) => this.indexById.get(id)).find((i) => i !== undefined && i !== from && this.inScope(i) && !this.project.readAnswers.has(this.answers[i].id));
+      if (next !== undefined) return next;
+    }
     // Design round 55: answers the computer coded are skipped like read ones.
     const machine = this.project.machineCoded();
     for (let k = 1; k <= n; k++) {
@@ -1211,9 +1222,33 @@ export class CodingWorkspace {
   // codebook alone: no similar answers beside them, whatever the setting,
   // so both coders work under the same conditions.
   get sampleBlind() {
+    if (this.current === null) return false;
+    const id = this.answers[this.current]?.id;
+    // Part 7: answers held back for a spot check are coded blind too.
+    if (this.project.openSpotCheck()?.spot.ids.includes(id)) return true;
     const { sample, partner } = this.project.coders;
-    if (!sample || partner || this.current === null) return false;
-    return sample.ids.includes(this.answers[this.current]?.id);
+    if (!sample || partner) return false;
+    return sample.ids.includes(id);
+  }
+
+  // Design round 55, part 7: once every answer held back for the spot check
+  // has been read and the person has moved on from the last, its alpha is
+  // recorded (group names in the audit trail, Group 1 … on screen).
+  finishSpotCheck() {
+    const run = this.project.openSpotCheck();
+    if (!run) return;
+    const ids = run.spot.ids.filter((id) => this.indexById.has(id));
+    if (ids.includes(this.answers[this.current]?.id) || ids.some((id) => !this.project.readAnswers.has(id))) return;
+    const variable = this.project.categories.ordered().find((c) => c.name === run.variable);
+    if (!variable) return;
+    const groupOf = new Map();
+    for (const g of groupStudents(this.students(), this.compareBy ?? [])) for (const p of g.students) groupOf.set(p, g.label);
+    const personOf = new Map(this.answers.map((a) => [a.id, a.personId]));
+    const person = Object.fromEntries(ids.map((id) => [id, [...this.project.codes.codesOf(id)]]));
+    const computer = Object.fromEntries(ids.map((id) => [id, run.codes[id]]));
+    const result = spotCheck({ computer, person, values: variable.codes, ordinal: isOrdinal(variable), groupOf: (id) => groupOf.get(personOf.get(id)) ?? null });
+    this.project.finishSpotCheck(run.id, result);
+    this.say?.(`Spot check of “${run.variable}” finished: alpha ${result.alpha === null ? 'cannot be judged' : result.alpha.toFixed(2)} between you and the computer.`);
   }
 
   openSimilarHere() {
