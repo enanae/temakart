@@ -1477,3 +1477,8 @@ The theme “…” runs through “…”	field: audit trail, Graneheim and Lun
 The theme “…” no longer runs through “…”	field: audit trail, Graneheim and Lundman 2004
 Removed the theme “…”	plain: audit trail
 Themes and categories with quotes	field: Graneheim and Lundman 2004 (themes lead, then categories), round 16 check walk
+Since the search term “…” changed	plain: story B1, as “Since “…” changed” (design round 58); search term = field: Hsieh and Shannon 2005, summative content analysis
+Since a search term changed	plain: story B1, the same item when the trail may not name the term
+Since … was rewritten	plain: story B1, as design round 58; a category of description rewritten (Åkerlind 2005, iterative rewriting of descriptions)
+Since “…” was recoded	plain: story B1, as design round 58; recoding = field term (Gale and colleagues 2013, indexing and charting)
+Summary stands	plain: story B1, as “Codes stand” (design round 58); summary = field: framework matrix cell summary (Gale and colleagues 2013)

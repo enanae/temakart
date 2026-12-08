@@ -16,6 +16,8 @@ import { markedHtml } from './parts.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { groupWords } from '../../core/methods.js';
 import { fromCodes } from '../../core/accounts.js';
+import { placedBeforeRewrite, stalePlacements } from '../../core/lookAgain.js';
+import { rulesFor } from '../../core/kindRules.js';
 import { memoBlockHtml } from '../memoBlock.js';
 
 const SHOWN = 4;
@@ -49,11 +51,18 @@ function columnsOf(ws) {
   return ws.project.categories.outcomeOrder();
 }
 
-// The step list's things: how many accounts are placed, then each category.
+// Story B1: a thing per rewritten category, for its accounts placed against
+// the old description; its id is AGAIN and the category's id.
+export const AGAIN = 'again:';
+
+// The step list's things: accounts to look at again, how many accounts are
+// placed, then each category.
 export function accountThings(ws) {
   const accounts = accountsOf(ws);
   const placed = accounts.filter((a) => placedIn(ws, a.personId)).length;
-  return [{ id: OUT, nameHtml: 'Not placed yet', count: `${accounts.length - placed} of ${accounts.length}`, share: [accounts.length - placed, accounts.length], colour: null, left: accounts.length - placed, current: false },
+  const required = rulesFor(ws.project).goingBack === 'required';
+  const again = stalePlacements(ws.project).map(({ category, students }) => ({ id: `${AGAIN}${category.id}`, nameHtml: `Since ${hlName(category)} was rewritten`, count: required ? `${students.length} to look at` : '', share: null, colour: null, left: students.length, current: false }));
+  return [...again, { id: OUT, nameHtml: 'Not placed yet', count: `${accounts.length - placed} of ${accounts.length}`, share: [accounts.length - placed, accounts.length], colour: null, left: accounts.length - placed, current: false },
     ...columnsOf(ws).map((c) => {
       const n = accounts.filter((a) => placedIn(ws, a.personId) === c).length;
       return { id: c.id, nameHtml: hlName(c), count: plural(n, 'student'), share: [n, accounts.length], colour: c.colour, left: 0, current: false };
@@ -130,6 +139,9 @@ function columnHtml(ws, category, list, total, n, level = null) {
 
 function cardHtml(ws, col, { personId, indexes }, k) {
   const name = ws.personName(personId);
+  const category = ws.project.categories.byId(col);
+  const again = category && placedBeforeRewrite(ws.project, category).includes(personId)
+    ? `<p class="small accountAgain">Placed before the description was rewritten. <button class="btn small decide" data-keep-account data-focus="keep-${col}-${k}">Still fits</button></p>` : '';
   const codes = fromCodes(ws.project, indexes.map((i) => ws.answers[i].id));
   const answers = indexes.map((i) => {
     const a = ws.answers[i];
@@ -137,9 +149,9 @@ function cardHtml(ws, col, { personId, indexes }, k) {
     return `<p class="quote accountAnswer">${q ? `<span class="small accountQ">${esc(q)}</span> ` : ''}${markedHtml(ws, a)}</p>`;
   }).join('');
   const hint = codes && col !== codes.id ? `<p class="small accountHint">Your codes point to <span class="hl" style="${hlStyle(codes.colour)}">${esc(codes.name)}</span></p>` : '';
-  return `<li class="reviewCard accountCard" tabindex="0" draggable="true" data-person="${esc(personId)}" data-from="${col}" data-focus="acct-${col}-${k}" aria-label="${esc(`Account of ${name}`)}">
+  return `<li class="reviewCard accountCard" tabindex="0" draggable="true" data-person="${esc(personId)}" data-from="${col}" data-focus="acct-${col}-${k}"${again ? ' data-again' : ''} aria-label="${esc(`Account of ${name}${again ? ', placed before the description was rewritten' : ''}`)}">
     <p class="small"><b>${esc(name)}</b> · ${plural(indexes.length, 'answer')}</p>
-    ${answers}${hint}
+    ${again}${answers}${hint}
     <div class="reviewCardFoot"><button class="btn small" data-open-answer="${indexes[0]}" data-focus="openAcct-${col}-${k}">Open the answer</button></div></li>`;
 }
 
@@ -177,6 +189,10 @@ function wire(body, ws, columns) {
     $('.reviewMemo', body)?.scrollIntoView({ block: 'nearest' });
   };
   for (const button of $$('[data-open-answer]', body)) button.onclick = () => ws.go(Number(button.dataset.openAnswer));
+  for (const button of $$('[data-keep-account]', body)) button.onclick = () => {
+    const card = button.closest('.accountCard');
+    place(card, book.byId(card.dataset.from));
+  };
   for (const card of $$('.accountCard', body)) {
     card.onkeydown = (event) => {
       if (event.target !== card || event.metaKey || event.ctrlKey || event.altKey) return;
