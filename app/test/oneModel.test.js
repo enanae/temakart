@@ -150,3 +150,24 @@ test('Mayring deductive: a category marked as a scale takes one value per answer
   quant.categories.move('yes', v.id);
   assert.equal(variableOf(quant, 'yes'), v);
 });
+
+test('the analysis table holds every kind of judgement in one row each', async () => {
+  const { judgementTable } = await import('../src/core/reportTables.js');
+  const project = new Project({ method: { id: 'ta', kind: 'reflexive' } });
+  const a = project.categories.create('Working together');
+  const b = project.categories.create('Learning to argue');
+  project.categories.move('argue', a.id);
+  project.categories.alsoIn('argue', b.id);
+  project.codeAnswer('A1', 'argue');
+  project.reviewFits(a, 'A1', 'Student 1');
+  project.matrix.set('P1', 'argue', 'argues across fields');
+  project.judgements.add({ unit: { student: 'P1' }, label: b.id, role: 'primary' });
+  const answers = [{ id: 'A1', personId: 'P1', question: 'Q2', text: 'Vi lærte å argumentere.' }];
+  const { csv, rows } = judgementTable(project, { answers, numbers: new Map([['P1', '001']]), shownPart: () => '' });
+  assert.equal(rows, 4);
+  const lines = csv.trim().split('\r\n').slice(1);
+  assert.equal(lines[0], '001,Q2,A1,whole answer,,,,,argue,Working together | Learning to argue,,,');
+  assert.ok(lines.some((l) => l.startsWith('001,Q2,A1,whole answer,,,,,Working together,Working together,fits,,you')));
+  assert.ok(lines.some((l) => l === '001,,,whole student,,,,,argue,Working together | Learning to argue,summary,argues across fields,you'));
+  assert.ok(lines.some((l) => l === '001,,,whole student,,,,,Learning to argue,Learning to argue,primary,,you'));
+});

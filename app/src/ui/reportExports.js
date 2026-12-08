@@ -9,7 +9,7 @@ import { writeSheets } from '../file/workbook.js';
 import { projectTexts, REASONS } from '../core/deidentify.js';
 import { wordsLeft, smallGroups } from '../core/exportCheck.js';
 import { quoteRows, quoteFileTexts, findingsText, findingsFileTexts, quotesSheet } from '../core/reportFiles.js';
-import { countSheets, codebookSheets, trailText, answerTable, segmentTable, settingsText } from '../core/reportTables.js';
+import { countSheets, codebookSheets, trailText, answerTable, judgementTable, settingsText } from '../core/reportTables.js';
 import { quoteText } from '../core/quotes.js';
 import { methodDraft, draftText } from '../core/methodDraft.js';
 import { productName, mainOf, MAIN } from '../core/report.js';
@@ -155,11 +155,13 @@ const EXPORTS = [
         { name: textName('answers-settings'), bytes: encode(settings), type: TEXT_TYPE }];
       // Design round 48: value labels for SPSS beside the file.
       if (syntax) files.push({ name: textName('answers-labels').replace(/\.[a-z]+$/, '.sps'), bytes: encode(syntax), type: 'text/plain;charset=utf-8' });
-      if (ws.project.codes.segments.length) {
-        const shownPart = (a, s) => quoteText(ws.project.deid, { ...s, personId: a.personId }, a.text);
-        const parts = segmentTable(ws.project, { ...context, shownPart });
-        texts.push(...parts.texts);
-        files.push({ name: datedName('coded-segments').replace(/\.xlsx$/, '.csv'), bytes: encode(parts.csv), type: 'text/csv;charset=utf-8' });
+      // Design round 57: the analysis table, one row per judgement (codes on
+      // answers and parts, reviewing marks, placements, framework cells).
+      const shownPart = (a, s) => quoteText(ws.project.deid, { ...s, personId: a.personId }, a.text);
+      const table = judgementTable(ws.project, { ...context, shownPart });
+      if (table.rows) {
+        texts.push(...table.texts);
+        files.push({ name: datedName('analysis-table').replace(/\.xlsx$/, '.csv'), bytes: encode(table.csv), type: 'text/csv;charset=utf-8' });
       }
       return {
         files,

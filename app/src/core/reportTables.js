@@ -41,7 +41,7 @@ const categoriesOf = (project, answerId) => {
   const book = project.categories;
   const found = new Set();
   for (const code of project.codes.codesOf(answerId)) {
-    for (let c = book.categoryOf(code); c; c = book.parentOf(c)) found.add(c);
+    for (const place of book.categoriesOf(code)) for (let c = place; c; c = book.parentOf(c)) found.add(c);
   }
   return book.ordered().filter((c) => found.has(c));
 };
@@ -212,21 +212,49 @@ export function answerTable(project, { answers, numbers, groupNames, shownAnswer
   return { csv: csvOf([head, ...rows]), texts, syntax, measured: measured.length, ordinal: measured.filter((c) => c.ordinal).map((c) => ({ column: c.column, numbers: c.values.map(([n]) => n) })) };
 }
 
-// Design round 6: one row per coded segment (a code on part of an
-// answer), beside the answers file. start and end are character places in
-// the answer's text as in the interview file; coded_words is the part as
-// shown, with placeholders. shownPart(answer, segment) gives those words.
-export function segmentTable(project, { answers, numbers, shownPart }) {
+// Design round 57 (one model): the analysis table, one row per judgement,
+// so the chain from data to result reads across one row (Graneheim and
+// Lundman 2004, table 1). It replaces the coded-segments file (design
+// round 6): parts of answers are rows here too. unit: part of an answer,
+// whole answer, or whole student. start, end and coded_words only for a
+// part; coded_words is the part as shown, with placeholders (shownPart).
+// placed_in: the label's place in the tree, top first, each place where a
+// code sits in more than one. role: fits, primary (a student's account
+// placed), summary (a framework cell); empty for a code. value: the
+// summary of a framework cell.
+export function judgementTable(project, { answers, numbers, shownPart }) {
   const { texts, add } = collector();
-  const own = (text) => add(project.deid.shown(text, null), 'code name or condensed meaning unit');
+  const own = (text) => add(project.deid.shown(text, null), 'code, category or summary');
+  const book = project.categories;
+  const pathOf = (category) => {
+    const names = [];
+    for (let c = category; c; c = book.parentOf(c)) names.unshift(own(c.name));
+    return names.join(' > ');
+  };
+  const placedIn = (code) => book.categoriesOf(code).map(pathOf).join(' | ');
   const byId = new Map(answers.map((a) => [a.id, a]));
-  const head = ['answer_id', 'student', 'code', 'start', 'end', 'coded_words', 'condensed_meaning_unit'];
+  const studentNumber = (personId) => numbers.get(personId) ?? numbers.get(String(personId)) ?? '';
+  const personNumber = new Map(answers.map((a) => [String(a.personId), numbers.get(a.personId)]));
+  const head = ['student', 'question', 'answer_id', 'unit', 'start', 'end', 'coded_words', 'condensed_meaning_unit', 'label', 'placed_in', 'role', 'value', 'by'];
   const rows = [];
-  for (const segment of project.codes.segmentsInOrder()) {
-    const answer = byId.get(segment.answerId);
-    if (!answer) continue;
-    const words = add(shownPart(answer, segment), 'coded segment');
-    for (const code of segment.codes) rows.push([segment.answerId, numbers.get(answer.personId), own(code), segment.from, segment.to, words, segment.condensed ? own(segment.condensed) : '']);
+  for (const a of answers) {
+    for (const code of project.codes.wholeCodesOf(a.id)) rows.push([studentNumber(a.personId), a.question ?? '', a.id, 'whole answer', '', '', '', '', own(code), placedIn(code), '', '', '']);
+    for (const segment of project.codes.segmentsOf(a.id)) {
+      const words = add(shownPart(a, segment), 'coded segment');
+      for (const code of segment.codes) rows.push([studentNumber(a.personId), a.question ?? '', a.id, 'part of an answer', segment.from, segment.to, words, segment.condensed ? own(segment.condensed) : '', own(code), placedIn(code), '', '', '']);
+    }
+  }
+  for (const j of project.judgements.list) {
+    const category = book.byId(j.label);
+    const label = category ? own(category.name) : own(j.label);
+    const where = category ? pathOf(category) : placedIn(j.label);
+    if (j.unit.student != null) {
+      rows.push([personNumber.get(String(j.unit.student)) ?? '', '', '', 'whole student', '', '', '', '', label, where, j.role ?? '', j.value != null ? own(String(j.value)) : '', j.by ?? '']);
+      continue;
+    }
+    const a = byId.get(j.unit.answer);
+    if (!a) continue;
+    rows.push([studentNumber(a.personId), a.question ?? '', a.id, 'whole answer', '', '', '', '', label, where, j.role ?? '', j.value != null ? own(String(j.value)) : '', j.by ?? '']);
   }
   return { csv: csvOf([head, ...rows]), texts, rows: rows.length };
 }
@@ -239,7 +267,7 @@ export function settingsText({ draft, modelId, version, groupNames, vectors, mea
     'Columns: answer_id and id_in_file are from the data file; student is the blind number used in the project;',
     `group_ columns: ${groupNames.length ? groupNames.join(', ') : 'none'}; codes and categories are separated by "; ";`,
     'quotes: how many quotes were chosen from the answer; answer_shown: the answer with placeholders for words that could identify a student.',
-    'codes: every code of the answer, on the whole answer or on part of it. Codes on parts (coded segments) are also in the coded-segments file, one row per code and part, with start and end as character places in the answer.',
+    'codes: every code of the answer, on the whole answer or on part of it. Every code is also in the analysis-table file, one row per judgement: a code on a whole answer or on part of one (with start and end as character places in the answer), a theme an answer fits, a student’s account placed in a category, a framework cell.',
     ...(measured ? ['v_ columns: one per variable, its value number (empty: no value); c_ columns: one per code in no variable, 1 present, 0 absent. The labels are in the .sps file beside it, for SPSS; R reads the CSV as it is (read.csv). One answer is one unit of analysis.'] : []),
     // Design round 51: ordinal columns, and how R reads them in order.
     ...(ordinal.length ? [`Ordinal v_ columns (values in order, lowest number lowest): ${ordinal.map((c) => c.column).join(', ')}. The .sps file marks them ORDINAL. In R: ${ordinal.map((c) => `d$${c.column} <- factor(d$${c.column}, levels = c(${c.numbers.join(', ')}), ordered = TRUE)`).join('; ')}`] : []),
