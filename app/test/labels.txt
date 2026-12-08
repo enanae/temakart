@@ -1245,3 +1245,4 @@ Total impression	field: Malterud 2012 (step 1: total impression, from chaos to t
 Meaning units and code groups	field: Malterud 2012 (step 2: identifying and sorting meaning units into code groups)
 Code groups and subgroups	field: Malterud 2012 (code groups divided into subgroups, step 3)
 Synthesising	field: Malterud 2012 (step 4: synthesising)
+Add a code, close to the student’s words	field: Tjora 2021 (empirical close codes)

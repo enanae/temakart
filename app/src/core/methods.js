@@ -178,7 +178,7 @@ export const METHODS = Object.freeze([
       // inductive (close codes, code groups, concepts); each stage is tested
       // back against the one below, which the kind's loop shows (option A).
       // Its groups are code groups, its own word (called).
-      { id: 'tjora', name: 'Stepwise-deductive induction (Tjora)', does: 'Codes close to the words used, then code groups, then concepts, each tested against the step below', cite: 'Tjora 2021', profile: 'gtTjora', called: 'code groups', note: 'Empirical close coding, code grouping and concept development, each stage tested back against the one below (Tjora 2021).',
+      { id: 'tjora', name: 'Stepwise-deductive induction (Tjora)', does: 'Codes close to the words used, then code groups, then concepts, each tested against the step below', cite: 'Tjora 2021', profile: 'gtTjora', called: 'code groups', codingWords: { hint: 'Code close to the student’s own words.', field: 'Add a code, close to the student’s words' }, note: 'Empirical close coding, code grouping and concept development, each stage tested back against the one below (Tjora 2021).',
         steps: [['Empirical close coding', 'readCode'], ['Code grouping', 'categories'], ['Concept development', 'defineCategories'], ['Report', 'report']] },
     ],
   },
@@ -416,9 +416,11 @@ const CODING_WORDS = Object.freeze({
   deductive: { hint: 'Code with your codebook. Add a new code only when nothing in it fits.', field: 'Code from your codebook, or a new one' },
   combined: { hint: 'Use the codes from theory, and add data-driven codes where the answers show something they miss.', field: 'Code from your codebook, or a new one' },
 });
+// Design round 52 (expert review, 8 Dec): a kind may speak for itself.
 export function codingWords(method) {
-  const group = METHODS.find(({ id }) => id === method?.id)?.group;
-  return CODING_WORDS[group] ?? CODING_WORDS.inductive;
+  const full = METHODS.find(({ id }) => id === method?.id);
+  const own = full?.kinds.find((k) => k.id === method?.kind)?.codingWords;
+  return own ?? CODING_WORDS[full?.group] ?? CODING_WORDS.inductive;
 }
 
 // Epic K3: the method's own word for a group of codes, for the screens
