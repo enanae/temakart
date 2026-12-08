@@ -167,7 +167,8 @@ export function methodDraft(project, facts) {
     const start = broughtIn ? `Coding started from a codebook imported from a file (${count(fromBook, 'code')})` : `${count(fromBook, 'code was', 'codes were')} written in the codebook before ${fromBook === 1 ? 'it was' : 'they were'} applied`;
     say(`${start}; ${fromData ? `${count(fromData, 'code was', 'codes were')} added from the data while coding` : 'no codes were added from the data'}. [Say where the codebook came from: theory, earlier studies or the research questions.]`, [26], ['codeCards', ...READ]);
   } else if (codes) say(`The codes were derived from the data while reading, not fixed in advance.`, [26], READ);
-  if (project.rounds.length) say(`The analysis went through ${count(project.rounds.length + 1, 'round')}; the codebook and ${called} were saved at the end of each (${project.rounds.map((r) => date(r.at)).join(', ')}).`, [25]);
+  if (project.rounds.length && project.rounds.every((r) => r.version)) say(`${count(project.rounds.length, 'version')} of the codes and ${called} ${project.rounds.length === 1 ? 'was' : 'were'} saved along the way (${project.rounds.map((r) => date(r.at)).join(', ')}), so the changes between them can be shown.`, [25]);
+  else if (project.rounds.length) say(`The analysis went through ${count(project.rounds.length + 1, 'round')}; the codebook and ${called} were saved at the end of each (${project.rounds.map((r) => date(r.at)).join(', ')}).`, [25]);
 
   if (project.help === HELP.WHILE && facts.modelId) say('The computer showed answers similar in meaning beside each answer while I read and coded.', [27], READ);
   else if (project.help === HELP.AFTER) say(`I coded on my own first; the computer showed similar answers only ${project.similarOpen ? 'after I had coded, when I chose to open them' : 'if I chose to open them, which I did not'}.`, [27], READ);

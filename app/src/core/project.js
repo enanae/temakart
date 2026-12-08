@@ -384,6 +384,14 @@ export class Project {
     keepSampleAside(this, n);
   }
 
+  // Design round 58: in a free loop, a version saved when the person wants
+  // one (reflexive TA's thematic maps), in the same store as rounds.
+  saveVersion(note = '') {
+    const n = this.round;
+    this.rounds = [...this.rounds, { n, at: Date.now(), note: note.trim(), saved: snapshotOf(this), version: true }];
+    this.history.add(`Saved version ${n} of the codes and categories`, { ...METHOD, note });
+  }
+
   // The person ends the loop; end is the method's own words for it.
   endLoop(end) {
     this.loopEnded = { at: Date.now(), round: this.round };

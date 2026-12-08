@@ -108,3 +108,19 @@ test('theoretical sampling is inside the round in grounded theory, and Nelson an
   assert.equal(presetFor('gt', 'computational').loop.type, 'defined');
   assert.equal(presetFor('sum', 'hsiehShannon').loop.type, 'free');
 });
+
+test('a free loop saves versions that keep descriptions and placements, and say what changed', async () => {
+  const { changesSince } = await import('../src/core/rounds.js');
+  const project = new Project({ method: REFLEXIVE });
+  project.codeAnswer('a1', 'Trust');
+  const theme = project.categories.create('Working together');
+  project.categories.move('Trust', theme.id);
+  project.saveVersion('candidate map');
+  assert.equal(project.rounds.length, 1);
+  assert.equal(project.rounds[0].version, true);
+  project.categories.setDifference(theme, 'Sharing the work');
+  const c = changesSince(project.rounds[0].saved, project);
+  assert.equal(c.descriptionsChanged, 1);
+  const again = new Project(JSON.parse(JSON.stringify(project.toJSON())));
+  assert.equal(again.rounds[0].note, 'candidate map');
+});

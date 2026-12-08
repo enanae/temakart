@@ -13,9 +13,9 @@ import { newInLast } from '../core/saturation.js';
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const listed = (steps) => (steps.length === 1 ? `Step ${steps[0]} repeats` : `Steps ${steps.slice(0, -1).join(', ')} and ${steps.at(-1)} repeat`);
 
-function changesLine(project) {
+function changesLine(project, word = 'round') {
   const last = project.rounds.at(-1);
-  if (!last) return 'What changed since the last round shows here from round 2 on.';
+  if (!last) return word === 'round' ? 'What changed since the last round shows here from round 2 on.' : '';
   const c = changesSince(last.saved, project);
   const parts = [
     c.categoriesAdded && `${plural(c.categoriesAdded, 'category', 'categories')} added`,
@@ -25,8 +25,11 @@ function changesLine(project) {
     c.codesRemoved && `${plural(c.codesRemoved, 'code', 'codes')} removed`,
     c.answersRecoded && `${plural(c.answersRecoded, 'answer', 'answers')} coded differently`,
     c.cardsChanged && `${plural(c.cardsChanged, 'codebook entry', 'codebook entries')} changed`,
+    c.descriptionsChanged && `${plural(c.descriptionsChanged, 'category description', 'category descriptions')} rewritten`,
+    c.orderChanged && 'the order of the categories changed',
+    c.placementsChanged && `${plural(c.placementsChanged, 'placement', 'placements')} changed`,
   ].filter(Boolean);
-  return parts.length ? `Since round ${last.n}: ${parts.join(', ')}.` : `Nothing has changed since round ${last.n}.`;
+  return parts.length ? `Since ${word} ${last.n}: ${parts.join(', ')}.` : `Nothing has changed since ${word} ${last.n}.`;
 }
 
 // The new codes in the last step of the curve, with the whole curve in
@@ -88,16 +91,26 @@ function compactHtml(project, loop) {
 
 // A free loop's note: in full the first time, then folded to ↻ with the
 // text on demand, since it says the same on every step.
-function freeHtml(loop, folded) {
+// Design round 58: a free loop saves versions too (reflexive TA's thematic
+// maps 1, 2 and 3; Elo and Kyngäs's tree), with no rounds or stopping rule.
+function freeHtml(project, loop, folded, saving) {
   const text = `In this method the steps are recursive: go back to any step whenever you need to. <span class="loopSource">${esc(loop.source)}</span>`;
-  if (!folded) return `<p class="small loopNote"><span aria-hidden="true">↻</span> ${text}</p>`;
-  return `<details class="small loopNote loopFolded"><summary><span aria-hidden="true">↻</span> Steps can be revisited</summary>${text}</details>`;
+  const saved = project.rounds.length ? `<p class="small evidence">${plural(project.rounds.length, 'version', 'versions')} saved. ${esc(changesLine(project, 'version'))}</p>` : '';
+  const save = saving
+    ? `<div class="loopStart"><label class="small" for="roundNote">A note on this version (optional)</label>
+        <input class="field" id="roundNote" data-focus="roundNote" value="${esc(saving.draft)}" autocomplete="off">
+        <button class="btn small make" id="roundYes" data-focus="roundYes">Save version ${project.round}</button>
+        <button class="btn small back" id="roundNo" data-focus="roundNo">Cancel</button></div>`
+    : `<div class="nav"><button class="btn small" id="startRound" data-focus="startRound">Save this version</button></div>`;
+  const body = `${text}${saved}${save}<p data-help="Versions">Saving a version keeps the codes, categories, their descriptions and placements as they stand now, so you can show how your analysis changed. It goes in the audit trail and the methods draft.</p>`;
+  if (!folded || saving) return `<div class="small loopNote"><span aria-hidden="true">↻</span> ${body}</div>`;
+  return `<details class="small loopNote loopFolded"><summary><span aria-hidden="true">↻</span> Steps can be revisited · ${project.rounds.length ? plural(project.rounds.length, 'version', 'versions') + ' saved' : 'save a version'}</summary>${body}</details>`;
 }
 
 export function loopHtml(project, answerIds, starting = null, compact = false, folded = false) {
   const loop = loopOf(project);
   if (loop.type === LOOP.DEFINED && compact && !starting) return compactHtml(project, loop);
-  if (loop.type === LOOP.FREE) return freeHtml(loop, folded);
+  if (loop.type === LOOP.FREE) return freeHtml(project, loop, folded, starting);
   if (loop.type === LOOP.DEFINED) return definedHtml(project, loop, answerIds, starting);
   return '';
 }
@@ -156,10 +169,11 @@ export class LoopBar {
     on('startRound', () => { this.starting = { draft: '' }; this.draw('roundNote'); });
     on('roundNo', () => { this.starting = null; this.draw('startRound'); });
     on('roundYes', () => {
-      project.startRound($('#roundNote', box).value);
+      const free = loop.type === LOOP.FREE;
+      if (free) project.saveVersion($('#roundNote', box).value); else project.startRound($('#roundNote', box).value);
       this.starting = null;
       this.ws.changed();
-      this.ws.say?.(`Round ${project.round} started. Round ${project.round - 1} is saved.`);
+      this.ws.say?.(free ? `Version ${project.round - 1} is saved.` : `Round ${project.round} started. Round ${project.round - 1} is saved.`);
       this.draw('startRound');
     });
     on('endLoop', () => {
