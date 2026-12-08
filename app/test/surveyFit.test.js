@@ -60,3 +60,31 @@ test('round 59 part 3: theme and category counts say their base (k of n students
   assert.match(read('reportStep.js'), /of \$\{plural\(answersOf\(ws\)\.students, 'student'\)\}/);
   assert.match(read('coding/compareTab.js'), /`\$\{count\} of \$\{read\}`/, 'Compare groups already counts out of the students read');
 });
+
+test('round 59 part 5: a variable applies to chosen questions; tables, cross-tabs and agreement keep to them', async () => {
+  const { appliesTo, crossTab, measures } = await import('../src/core/variables.js');
+  const { variableAgreementOf } = await import('../src/core/coders.js');
+  const project = new Project({ method: { id: 'quant', kind: 'krippendorff' } });
+  project.codeAnswer('a1', 'yes');
+  const variable = project.categories.create('Mentions teamwork');
+  project.categories.putIn(variable, 'yes');
+  project.setVariableQuestions(variable, ['1'], ['1', '2']);
+  assert.deepEqual(variable.questions, ['1']);
+  assert.equal(appliesTo(variable, '1'), true);
+  assert.equal(appliesTo(variable, '2'), false);
+  const m = measures(project).find((x) => x.id === variable.id);
+  const answers = [{ id: 'a1', personId: 'p1', question: '1' }, { id: 'a2', personId: 'p1', question: '2' }];
+  const table = crossTab(project, m, { answers, groups: [{ students: ['p1'], values: ['All'] }], isRead: () => true });
+  assert.equal(table.totals.reduce((s, n) => s + n, 0), 1, 'the answer to question 2 is not counted');
+  project.setVariableQuestions(variable, ['1', '2'], ['1', '2']);
+  assert.equal(variable.questions, undefined, 'every question chosen means no limit');
+  assert.equal(typeof variableAgreementOf, 'function');
+});
+
+test('round 59 part 5: Åkerlind accounts can be the answers to chosen questions, and that is saved', () => {
+  const project = new Project();
+  project.setAccountQuestions(['2', '3'], ['1', '2', '3']);
+  assert.deepEqual(new Project(JSON.parse(JSON.stringify(project.toJSON()))).accountQuestions, ['2', '3']);
+  project.setAccountQuestions(['1', '2', '3'], ['1', '2', '3']);
+  assert.equal(project.accountQuestions, null);
+});

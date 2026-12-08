@@ -73,7 +73,7 @@ const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
 const timeOf = (j) => (j.at ? Date.parse(j.at) || 0 : 0);
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -134,6 +134,12 @@ export class Project {
     this.categories = CategoryBook.fromJSON(categories);
     this.ruleChanges = changesOf(ruleChanges); // design round 57: the researcher's changes to the kind's rules
     this.changes = ChangeBook.fromJSON(changes); // design round 58: changes that reopen earlier work
+    // Design round 59: the question of an answer, set by the workspace that
+    // has the file (never saved; the file holds it).
+    this.questionOfAnswer = null;
+    // Design round 59 (Åkerlind 2005): the questions whose answers form one
+    // student's account, or null for every question.
+    this.accountQuestions = Array.isArray(accountQuestions) && accountQuestions.length ? accountQuestions.map(String) : null;
     this.categories.levelsOf = () => rulesFor(this).levels;
     this.codeCards = CodeCards.fromJSON(codeCards);
     this.codingTimes = CodingTimes.fromJSON(codingTimes);
@@ -703,6 +709,21 @@ export class Project {
   // Design round 58: the person left a category's description (or an
   // aspect of it). Rewriting a description that was already written
   // reopens the decisions made against it. Returns whether it reopened.
+  // Design round 59: the questions a variable applies to; all of them
+  // (or none chosen) means every question.
+  setVariableQuestions(variable, questions, all) {
+    const chosen = [...new Set(questions.map(String))].filter((q) => all.map(String).includes(q));
+    variable.questions = chosen.length && chosen.length < all.length ? chosen : undefined;
+    this.history.add(variable.questions ? `The variable “${variable.name}” applies to ${variable.questions.length} of ${all.length} questions` : `The variable “${variable.name}” applies to every question`);
+  }
+
+  // Design round 59: the questions that form one account (Åkerlind 2005).
+  setAccountQuestions(questions, all) {
+    const chosen = [...new Set(questions.map(String))].filter((q) => all.map(String).includes(q));
+    this.accountQuestions = chosen.length && chosen.length < all.length ? chosen : null;
+    this.history.add(this.accountQuestions ? `An account is a student’s answers to ${this.accountQuestions.length} of ${all.length} questions` : 'An account is a student’s answers to every question');
+  }
+
   noteDescription(category, field) {
     const text = (category[field] ?? '').trim();
     const before = (category.noted ?? {})[field] ?? '';
@@ -1407,6 +1428,7 @@ export class Project {
       findings: this.findings.toJSON(),
       ruleChanges: this.ruleChanges,
       changes: this.changes.toJSON(),
+      accountQuestions: this.accountQuestions,
       rounds: this.rounds,
       loopEnded: this.loopEnded,
       deid: this.deid,

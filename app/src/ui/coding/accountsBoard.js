@@ -26,14 +26,17 @@ const OUT = 'out';
 export function accountsOf(ws) {
   const { project } = ws;
   const people = new Map();
+  // Design round 59: an account holds the answers to the questions chosen for it.
+  const inAccount = (answer) => !project.accountQuestions || project.accountQuestions.includes(String(answer.question));
   for (const i of ws.order) {
     const answer = ws.answers[i];
+    if (!inAccount(answer)) continue;
     if (!project.readAnswers.has(answer.id) && !project.codes.codesOf(answer.id).length) continue;
     if (!people.has(answer.personId)) people.set(answer.personId, []);
   }
   for (let i = 0; i < ws.answers.length; i += 1) {
     const answer = ws.answers[i];
-    if (people.has(answer.personId)) people.get(answer.personId).push(i);
+    if (people.has(answer.personId) && inAccount(answer)) people.get(answer.personId).push(i);
   }
   return [...people].map(([personId, indexes]) => ({ personId: String(personId), indexes }));
 }
@@ -79,6 +82,7 @@ export function renderAccountsBoard(body, ws) {
     <h2 class="toolHead">Place each account</h2>
     <p class="small"><span>${placed} of ${plural(accounts.length, 'student')} placed</span>${rulerHtml(placed, accounts.length)}</p>
     <p data-help="">Åkerlind (2005): a category of description is a way of seeing, expressed by a whole account. Read each student’s answers together and place the account in the most inclusive ${g.one} it reaches. Your codes stay as working notes; the line on each card says where they point. Students are counted by where their accounts are placed.</p>
+    ${accountQuestionsHtml(ws)}
     <p class="keyLine small">Keys on an account: 1 to ${Math.min(9, columns.length)} places it in that column, 0 takes it out.</p>
     <div class="reviewBoard" role="list" style="--cols:${columns.length + 1}">
       ${columnHtml(ws, null, groups.get(OUT), accounts.length, null)}
@@ -90,6 +94,19 @@ export function renderAccountsBoard(body, ws) {
     </section>
   </div>`;
   wire(body, ws, columns);
+}
+
+// Design round 59 (Åkerlind 2005): which questions form one account, so
+// questions about another phenomenon stay out of it. Every question by default.
+function accountQuestionsHtml(ws) {
+  const questions = [...new Set(ws.answers.map((a) => a.question))].filter((q) => q !== undefined && q !== null && q !== '');
+  if (questions.length < 2) return '';
+  const chosen = ws.project.accountQuestions;
+  const button = (q) => {
+    const on = !chosen || chosen.includes(String(q));
+    return `<label class="toggle small" title="${esc(ws.corpus.questionName(q))}"><input type="checkbox" data-account-q="${esc(String(q))}" data-focus="accountQ-${esc(String(q))}"${on ? ' checked' : ''}> ${esc(ws.corpus.questionShort(q))}</label>`;
+  };
+  return `<fieldset class="accountQuestions small"><legend>An account is the answers to</legend><div class="tickRow">${questions.map(button).join('')}</div></fieldset>`;
 }
 
 function columnHtml(ws, category, list, total, n, level = null) {
@@ -125,6 +142,17 @@ function cardHtml(ws, col, { personId, indexes }, k) {
 }
 
 function wire(body, ws, columns) {
+  for (const button of body.querySelectorAll('[data-account-q]')) {
+    button.onchange = () => {
+      const all = [...new Set(ws.answers.map((a) => a.question))].filter((q) => q !== undefined && q !== null && q !== '').map(String);
+      const now = new Set(ws.project.accountQuestions ?? all);
+      if (button.checked) now.add(button.dataset.accountQ); else now.delete(button.dataset.accountQ);
+      if (!now.size) { button.checked = true; ws.say('An account holds the answers to one question at least.'); return; }
+      ws.project.setAccountQuestions([...now], all);
+      ws.focusNext(button.dataset.focus);
+      ws.changed();
+    };
+  }
   const { project } = ws;
   const book = project.categories;
   const place = (card, category) => {

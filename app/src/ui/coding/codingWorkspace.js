@@ -124,6 +124,7 @@ export class CodingWorkspace {
     this.loopBar = new LoopBar(this);
     this.answers = answersFromUnits(corpus.units);
     this.indexById = new Map(this.answers.map((a, i) => [a.id, i]));
+    this.project.questionOfAnswer = (id) => this.answers[this.indexById.get(id)]?.question;
     this.sampleDrawn = this.project.ensureFirstSample(this.answers.map((a) => a.personId)); // design round 42, saved on mount
     carryThemesIntoCodes(this.project, session.themes, (unitId) => corpus.unit(corpus.indexOf(unitId))?.answerId);
     this.numbers = blindNumbers(this.answers.map((a) => a.personId));
@@ -1313,6 +1314,19 @@ export class CodingWorkspace {
     const all = this.allQuestions ??= [...new Set(this.answers.map((a) => a.question))].filter((q) => q !== undefined && q !== null && q !== '');
     const used = questionsOf(this.project, category, (id) => this.answers[this.indexById.get(id)]?.question);
     return questionsLine(used, all, (q) => this.corpus.questionShort(q));
+  }
+
+  // Design round 59: a variable applies to the questions chosen for it.
+  setVariableQuestion(code, question, on, focus) {
+    const variable = this.project.categories.categoryOf(code);
+    if (!variable) return;
+    const all = [...new Set(this.answers.map((a) => a.question))].map(String);
+    const now = new Set(variable.questions?.length ? variable.questions.map(String) : all);
+    if (on) now.add(String(question)); else now.delete(String(question));
+    if (!now.size) { this.say('A variable applies to one question at least.'); this.render(); return; }
+    this.project.setVariableQuestions(variable, [...now], all);
+    this.focusNext(focus);
+    this.changed();
   }
 
   // Design round 59: every count says its base, "139 of 200 students".

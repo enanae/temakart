@@ -7,7 +7,7 @@
 // (APA 7 table form). Tables by group and the tests stay on the step that
 // counts by group (one way per job).
 import { esc } from './dom.js';
-import { measures, crossTab } from '../core/variables.js';
+import { measures, crossTab, appliesTo } from '../core/variables.js';
 import { questionsOf, questionOf, ALL } from './coding/variablesView.js';
 
 const percent = (n, total) => (total ? ((100 * n) / total).toFixed(1) : '');
@@ -34,6 +34,7 @@ export function frequencyTablesHtml(ws) {
     return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-question="${esc(String(q))}" data-focus="question-${esc(String(q))}">${esc(ws.corpus.questionName(q) || String(q))}</button>`;
   }).join('')}</div>` : '';
   const note = question === null && questions.length > 1 ? '<p class="small warn">Across all questions a student can count in more than one row: choose one question for the tables you report.</p>' : '';
-  const tables = list.map((m) => tableHtml(ws, m, crossTab(ws.project, m, { answers: ws.answers, groups: everyone, isRead, question }), question)).join('');
+  // Design round 59: a variable's table only for the questions it applies to.
+  const tables = list.filter((m) => question === null || appliesTo(m, question)).map((m) => tableHtml(ws, m, crossTab(ws.project, m, { answers: ws.answers, groups: everyone, isRead, question }), question)).join('');
   return `${ask}${note}<div class="freqTables">${tables}</div>`;
 }

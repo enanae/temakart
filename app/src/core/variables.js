@@ -44,6 +44,15 @@ export function valueVariables(project) {
 // the numbers can have gaps; the values are always in number order.
 export const valueNumber = (variable, code) => valueNumberOf(variable, code);
 
+// Design round 59: a variable applies to the questions chosen for it, or
+// to every question when none is chosen (an open-ended survey asks a
+// different thing in each box; Neuendorf 2017, the unit and its variables).
+export const questionsOfVariable = (variable) => (variable?.questions?.length ? variable.questions.map(String) : null);
+export function appliesTo(variable, question) {
+  const questions = questionsOfVariable(variable);
+  return !questions || questions.includes(String(question));
+}
+
 // The variable's value on the answer, or null when it has none.
 export function valueOn(project, answerId, variable) {
   const codes = project.codes.codesOf(answerId);
@@ -73,7 +82,7 @@ export function answersWithTwoValues(project, variable) {
 // Values are in number order, lowest first for an ordinal variable.
 export function measures(project) {
   const variables = project.categories.ordered().filter((c) => c.codes.length)
-    .map((c) => ({ id: c.id, name: c.name, values: [...c.codes], numbers: c.codes.map((v) => valueNumberOf(c, v)), ordinal: isOrdinal(c), yesNo: false }));
+    .map((c) => ({ id: c.id, name: c.name, values: [...c.codes], numbers: c.codes.map((v) => valueNumberOf(c, v)), ordinal: isOrdinal(c), yesNo: false, questions: questionsOfVariable(c) }));
   const loose = project.categories.loose(project.codeNames())
     .map((code) => ({ id: `code:${code}`, name: code, values: [code], numbers: [1], ordinal: false, yesNo: true }));
   return [...variables, ...loose];
@@ -237,7 +246,7 @@ export function medianPlaces(sample) {
 export function crossTab(project, measure, { answers, groups, isRead, question = null }) {
   const groupOf = new Map();
   groups.forEach((g, k) => { for (const id of g.students) groupOf.set(id, k); });
-  const inScope = answers.filter((a) => (question === null || a.question === question) && isRead(a.id) && groupOf.has(a.personId));
+  const inScope = answers.filter((a) => (question === null || a.question === question) && appliesTo(measure, a.question) && isRead(a.id) && groupOf.has(a.personId));
   const perStudent = new Map(); // personId -> answers in scope
   for (const a of inScope) perStudent.set(a.personId, [...(perStudent.get(a.personId) ?? []), a]);
   const once = [...perStudent.values()].every((list) => list.length === 1);
@@ -274,7 +283,7 @@ export function crossTab(project, measure, { answers, groups, isRead, question =
 // are independent. Returns { rows, columns: [label], totals: [n per
 // column], test, once, n }.
 export function crossMeasures(project, rowMeasure, colMeasure, { answers, isRead, question = null }) {
-  const inScope = answers.filter((a) => (question === null || a.question === question) && isRead(a.id));
+  const inScope = answers.filter((a) => (question === null || a.question === question) && appliesTo(rowMeasure, a.question) && appliesTo(colMeasure, a.question) && isRead(a.id));
   const perStudent = new Map();
   for (const a of inScope) perStudent.set(a.personId, (perStudent.get(a.personId) ?? 0) + 1);
   const once = [...perStudent.values()].every((n) => n === 1);

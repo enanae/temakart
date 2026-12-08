@@ -38,7 +38,7 @@ import { SAMPLE } from '../../core/theoreticalSampling.js';
 import { RELIABILITY, sampleProgress, bookChangesSinceTest } from '../../core/coders.js';
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
-import { usesVariables, variableOf, valueVariables, valueNumber, isOrdinal } from '../../core/variables.js';
+import { usesVariables, variableOf, valueVariables, valueNumber, isOrdinal, appliesTo } from '../../core/variables.js';
 
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
@@ -134,9 +134,10 @@ const chip = (ws, code) => {
 // row under the answer with its values as one radio group (Neuendorf's
 // coding form). Values on the answer show there, not as chips.
 function valueRows(ws) {
-  const variables = valueVariables(ws.project);
-  if (!variables.length) return '';
   const answer = ws.answer(ws.current);
+  // Design round 59: only the variables that apply to this answer's question.
+  const variables = valueVariables(ws.project).filter((v) => appliesTo(v, answer.question));
+  if (!variables.length) return '';
   const whole = ws.project.codes.wholeCodesOf(answer.id).map((c) => c.toLocaleLowerCase());
   const rows = variables.map((v) => {
     const values = v.codes.map((code) => {

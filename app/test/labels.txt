@@ -1412,3 +1412,6 @@ Codes stand	plain: design round 58, going back after a change (expert reports, d
 Since the rerun of “…”	plain: design round 58, Nelson 2020: detection and refinement repeat; answers that joined or left a named pattern are read again
 Move the codes you press to	plain: the same move line as when codes are pressed, shown greyed before any is pressed (layout stability, 8 Dec)
 Computer-assisted grounded theory (Carlsen and Ralund 2022)	field: Carlsen and Ralund 2022 (method name, not offered; method variants item 6)
+The variable “…” applies to every question	field: Neuendorf 2017, unit of analysis and its variables (design round 59, audit trail)
+Questions “…” applies to	field: Neuendorf 2017, a variable and the units it applies to (design round 59)
+An account is the answers to	field: Åkerlind 2005, a student’s account as the unit (design round 59)
