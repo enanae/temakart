@@ -7,6 +7,7 @@
 import { codebookCounts } from '../core/overview.js';
 import { shownGroups } from '../core/groupRuns.js';
 import { wordRows } from './shownText.js';
+import { hasAnalysis } from '../core/analysis.js';
 
 // { share } for a step that has a count (0 to 1), or { worked } for one
 // that has none; worked is true once work was saved on that step (or, for
@@ -84,8 +85,9 @@ function heldWork(project, tool) {
     case 'focusedCoding': return (project.focused?.chosen.length ?? 0) > 0;
     case 'relate':
     case 'selectiveCoding': return (project.relations?.relations.length ?? 0) > 0 || Boolean(project.relations?.core);
-    case 'report': return (project.quotes?.size ?? 0) > 0;
+    case 'report': return (project.quotes?.size ?? 0) > 0 || project.categories.categories.some(hasAnalysis);
     case 'memos': return project.memos.memos.length > 0;
+    case 'condensation': return project.categories.categories.some((c) => Boolean(c.condensate?.trim()));
     default: return false;
   }
 }

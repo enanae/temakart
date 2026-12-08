@@ -19,6 +19,9 @@ const HOMES = {
   // Whole interviews before coding, one memo each (round 1 design).
   familiarisation: { screen: SCREENS.CODING, tab: 'familiarise' },
   report: { page: 'report' }, // epic D0
+  // Design round 53: Malterud's condensation is written on the report page,
+  // which shows only the condensates on this step.
+  condensation: { page: 'report', view: 'condense' },
   // Its own page since round 5 (S3a): it opened the panel over the step before.
   memos: { page: 'memos' },
   readCode: { screen: SCREENS.CODING, tab: 'code' },

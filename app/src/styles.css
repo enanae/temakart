@@ -1903,3 +1903,20 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 @media (min-width:1024px){
   .work:not(.atHome) .railThing.main[aria-current="true"]{box-shadow:inset 4px 0 0 var(--lblue)}
 }
+
+/* Design round 53: the analysis of each theme, written in the report step,
+   with the evidence for the theme being written in a side panel. */
+.report2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(16em,1fr);gap:20px;align-items:start}
+.report2 .reportSide{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;align-content:start}
+.reportSide .sideHead h2{margin:0;font-size:var(--t-title3)}
+.reportSide .sideList{margin-top:4px}
+.analysis{display:grid;gap:10px}
+.analysisText{width:100%;font:inherit;font-size:var(--t-body);line-height:1.55;resize:vertical;min-height:3.2em}
+.placedQuote{margin:0 0 0 12px}
+.placedQuote blockquote{border-left-color:var(--hl,var(--yellow))}
+.placedQuote.flash blockquote{background:var(--panel);transition:background 1.4s}
+.notInText{display:grid;gap:6px;padding-top:6px}
+.doneMark{font-weight:600}
+.reportSide.inline{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+@media (max-width:900px){.report2{grid-template-columns:minmax(0,1fr)}.report2>.reportSide{display:none}}
+@media (prefers-reduced-motion:reduce){.placedQuote.flash blockquote{transition:none}}
