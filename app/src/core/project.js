@@ -650,6 +650,23 @@ export class Project {
     return this.judgements.answersWith(categoryId, ROLES.FITS);
   }
 
+  // Design round 57 (phenomenography, Marton 1986): an answer that sits on
+  // the border of a category is kept aside as borderline; such answers
+  // sharpen the category's description. Where the kind's rules allow it.
+  reviewBorderline(category, answerId, label) {
+    if (!this.judgements.add({ unit: { answer: answerId }, label: category.id, role: ROLES.BORDERLINE })) return;
+    this.history.add(`Reviewing: the answer from ${label} is borderline for “${category.name}”`, METHOD);
+  }
+
+  borderlineOf(categoryId) {
+    return this.judgements.answersWith(categoryId, ROLES.BORDERLINE);
+  }
+
+  // The answers decided in reviewing: fits or borderline.
+  checkedIn(categoryId) {
+    return new Set([...this.fitsOf(categoryId), ...this.borderlineOf(categoryId)]);
+  }
+
   reviewTakeOff(category, answerId, code, label) {
     this.uncodeAnswer(answerId, code);
     this.history.add(`Reviewing themes: took “${code}” off the answer from ${label}; it did not fit “${category.name}”`, METHOD);
