@@ -100,8 +100,12 @@ export function codebookSheets(project, { answersById, shownAnswer }) {
     ...codes.filter((code) => !project.categories.categoryOf(code))];
   const sheets = [{ name: 'Codebook', rows: [['Category', 'Code', 'Definition', 'Coding rule', 'Example answer', 'Example answer id'], ...ordered.map(rowOf)] }];
   const book = project.categories;
-  const categories = book.ordered().map((c) => [own(c.name, 'category name'), book.parentOf(c) ? own(book.parentOf(c).name, 'category name') : '', own(c.difference, 'what sets a category apart'), c.codes.length]);
-  if (categories.length) sheets.push({ name: 'Categories', rows: [['Category', 'Grouped under', 'What sets it apart', 'Codes'], ...categories] });
+  // Design round 44: grounded theory categories have a definition and
+  // properties with their ranges.
+  const withProperties = book.categories.some((c) => book.propertiesOf(c).length);
+  const categories = book.ordered().map((c) => [own(c.name, 'category name'), book.parentOf(c) ? own(book.parentOf(c).name, 'category name') : '', own(c.difference, 'what sets a category apart'),
+    ...(withProperties ? [own(book.propertiesLine(c), 'category properties')] : []), c.codes.length]);
+  if (categories.length) sheets.push({ name: 'Categories', rows: [['Category', 'Grouped under', withProperties ? 'Definition' : 'What sets it apart', ...(withProperties ? ['Properties and dimensions'] : []), 'Codes'], ...categories] });
   const versions = codes.flatMap((code) => project.codeCards.of(code).versions.map((v) => [own(code, 'code name'), isoDay(v.at), own(v.definition, 'code definition'), own(v.rule, 'coding rule')]));
   if (versions.length) sheets.push({ name: 'Codebook versions', rows: [['Code', 'Date', 'Definition', 'Coding rule'], ...versions] });
   return { sheets, texts };

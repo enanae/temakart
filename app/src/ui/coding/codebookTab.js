@@ -117,7 +117,7 @@ function groupedRows(ws, counts, shown, row) {
 }
 
 // code: mark the parts of the answer that have it (design round 6).
-function answerLine(ws, id, code = null) {
+export function answerLine(ws, id, code = null) {
   const i = ws.indexById.get(id);
   if (i === undefined) return null;
   const answer = ws.answer(i);

@@ -60,7 +60,7 @@ import { readCodebook, findExampleAnswer, codebookFileSheets, codeMemos } from '
 import { readQdc } from '../../core/refiQda.js';
 import { writeSheets } from '../../file/workbook.js';
 import { answerFingerprints } from '../../core/fingerprint.js';
-import { methodById, kindOf, groupWords } from '../../core/methods.js';
+import { methodById, kindOf, groupWords, propertiesLabel } from '../../core/methods.js';
 import { saveFile, datedName } from '../saveFile.js';
 import { fitBench, watchBench, keepInView, watchLists } from '../bench.js';
 import { deidSheet, readDeidSheet, applySharedDeid } from '../../core/sharedDeid.js';
@@ -1259,8 +1259,47 @@ export class CodingWorkspace {
 
   noteDifference(category) {
     const text = category.difference?.trim();
-    this.project.history.add(text ? `Wrote what makes “${category.name}” different: “${text}”` : `Cleared what makes “${category.name}” different`);
+    if (propertiesLabel(this.project.method)) this.project.history.add(text ? `Wrote the definition of “${category.name}”: “${text}”` : `Cleared the definition of “${category.name}”`);
+    else this.project.history.add(text ? `Wrote what makes “${category.name}” different: “${text}”` : `Cleared what makes “${category.name}” different`);
     this.save();
+  }
+
+  // ---- design round 44: a category's properties and dimensions ----
+  // A new property is work on the step; typing a range is kept as typed.
+  addProperty(category, name) {
+    const property = this.project.categories.addProperty(category, name, Date.now());
+    this.project.history.add(`Added the property “${property.name}” to “${category.name}”`);
+    this.catOpen ??= new Set();
+    this.catOpen.add(category.id);
+    this.focusNext(`prop-${property.id}-from`);
+    this.changed();
+    this.say(`Property “${property.name}” added. Write its range next.`);
+  }
+
+  writeProperty(category, property, field, text) {
+    this.project.categories.setProperty(category, property, field, text);
+    this.save();
+  }
+
+  // Throws with a message for the person when a name is emptied or taken.
+  noteProperty(category, property, field, text) {
+    const before = property.name;
+    this.project.categories.setProperty(category, property, field, text);
+    if (field === 'name') {
+      if (before !== property.name) this.project.history.add(`Renamed the property “${before}” of “${category.name}” to “${property.name}”`);
+    } else {
+      const { from, to } = property;
+      this.project.history.add(from.trim() || to.trim() ? `Wrote the range of “${property.name}” in “${category.name}”: from “${from.trim()}” to “${to.trim()}”` : `Cleared the range of “${property.name}” in “${category.name}”`);
+    }
+    this.save();
+  }
+
+  removeProperty(category, property) {
+    this.project.categories.removeProperty(category, property);
+    this.project.history.add(`Removed the property “${property.name}” from “${category.name}”`);
+    this.focusNext(`prop-new-${category.id}`);
+    this.changed();
+    this.say(`Property “${property.name}” removed.`);
   }
 
   // Saves without re-drawing the tab, so focus stays where Tab sent it;

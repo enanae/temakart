@@ -19,7 +19,12 @@ const pairKey = (a, b) => [a, b].sort().join('|');
 
 export class CategoryBook {
   // categories: [{ id, name, colour, codes: [name], difference, parent,
-  //   structural?, added?, sameLevel? }]
+  //   structural?, added?, sameLevel?, properties? }]
+  // properties (grounded theory, design round 44): [{ id, name, from, to,
+  //   at }], a category's characteristics, each with its dimension as a
+  //   range from one end to the other (Strauss and Corbin 1990; Corbin and
+  //   Strauss 2015; Charmaz 2014). at: when it was added, so the saturation
+  //   table can say when a category last gained a property.
   // parent: the id of the category it is grouped under, or null.
   // pairs: { "idA|idB": text }
   // order: top-level category ids, least to most inclusive (the
@@ -29,7 +34,7 @@ export class CategoryBook {
   // focus), added what a level takes in that the levels below do not, and
   // sameLevel puts a category beside the one below it, not above.
   constructor({ categories = [], pairs = {}, next = 1, order = [] } = {}) {
-    this.categories = categories.map((c) => ({ ...c, codes: [...c.codes], parent: c.parent ?? null }));
+    this.categories = categories.map((c) => ({ ...c, codes: [...c.codes], parent: c.parent ?? null, ...(c.properties ? { properties: c.properties.map((p) => ({ ...p })) } : {}) }));
     this.pairs = { ...pairs };
     this.next = next;
     this.order = [...order];
@@ -252,6 +257,43 @@ export class CategoryBook {
   }
 
   setDifference(category, text) { category.difference = text; }
+
+  // ---- properties and dimensions (design round 44) ----
+  propertiesOf(category) { return category.properties ?? []; }
+
+  // Throws with a message for the person when the name is empty or taken.
+  addProperty(category, name, at) {
+    const clean = name.trim();
+    if (!clean) throw new Error('Type a name for the property first.');
+    if (this.propertiesOf(category).some((p) => sameName(p.name, clean))) throw new Error(`“${category.name}” already has a property called “${clean}”.`);
+    category.properties ??= [];
+    const property = { id: `p${this.next++}`, name: clean, from: '', to: '', at };
+    category.properties.push(property);
+    return property;
+  }
+
+  // One line for exports: "pace: from sudden to gradual; who notices".
+  propertiesLine(category) {
+    const range = (p) => (p.from.trim() || p.to.trim() ? `: from ${p.from.trim() || '…'} to ${p.to.trim() || '…'}` : '');
+    return this.propertiesOf(category).map((p) => `${p.name}${range(p)}`).join('; ');
+  }
+
+  property(category, id) { return this.propertiesOf(category).find((p) => p.id === id) ?? null; }
+
+  // field: name, from or to. A name cannot be emptied or taken twice.
+  setProperty(category, property, field, text) {
+    if (!['name', 'from', 'to'].includes(field)) throw new Error(`No such field: ${field}`);
+    if (field === 'name') {
+      const clean = text.trim();
+      if (!clean) throw new Error('A property needs a name. Remove it instead.');
+      if (this.propertiesOf(category).some((p) => p !== property && sameName(p.name, clean))) throw new Error(`“${category.name}” already has a property called “${clean}”.`);
+    }
+    property[field] = text;
+  }
+
+  removeProperty(category, property) {
+    category.properties = this.propertiesOf(category).filter((p) => p !== property);
+  }
 
   pairText(a, b) { return this.pairs[pairKey(a.id, b.id)] ?? ''; }
 
