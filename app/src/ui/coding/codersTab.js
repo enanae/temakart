@@ -5,7 +5,7 @@
 import { $, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
-import { lookedAt, agreementOf, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept } from '../../core/coders.js';
+import { lookedAt, agreementOf, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
 import { OVERLAPS } from '../../core/segmentAgreement.js';
 import { markedHtml, twoCodingsHtml, placeWords } from './parts.js';
 
@@ -28,22 +28,45 @@ function sharePart(ws) {
     <div class="nav"><button class="btn small go" id="toBook" data-focus="toBook">Go to ${codebook(ws)}</button></div></li>`;
 }
 
+// Design round 43: the sample is the first answers of the coding step's
+// random order, so both coders code the same answers.
+const shareOf = (n, total) => { const p = (100 * n) / Math.max(1, total); return p < 1 ? 'under 1 %' : `${Math.round(p)} %`; };
+
+function samplePart(ws) {
+  const total = ws.answers.length;
+  const sample = ws.project.coders.sample;
+  const size = sample ? sample.ids.length : defaultSampleSize(total);
+  const progress = sampleProgress(ws.project);
+  const recoding = ws.project.coders.recode;
+  const done = progress && progress.done >= progress.size;
+  const count = progress ? `<span class="small" id="sampleCount">${progress.done} of ${progress.size} ${recoding ? 'read again' : 'read'}</span>` : '';
+  return `<div class="sampleLine">
+      <label class="small" for="sampleSize">Sample</label>
+      <input class="field sampleSize" type="number" min="1" max="${total}" id="sampleSize" data-focus="sampleSize" value="${size}">
+      <span class="small">answers of ${total} (${shareOf(size, total)}), in random order, the same for your partner</span></div>
+    <p data-help="Reliability sample">The coding step shows answers in a fixed random order, made from each answer’s id, so it is the same on every computer with the same data file. The sample is its first answers. Check reliability on at least 10 % of the answers (O’Connor and Joffe 2020 suggest 10 to 25 %) and at least 50 (Neuendorf 2017). The size goes with your codebook file, and the coding file lists the sample’s answer ids.</p>
+    <div class="nav"><button class="btn small ${done ? '' : 'go '}" id="codeSample" data-focus="codeSample">${recoding ? 'Code the sample again' : 'Code the sample'}</button>${count}</div>`;
+}
+
 function savePart(ws) {
   const seen = lookedAt(ws.project).filter((id) => ws.indexById.has(id)).length;
-  return `<li class="coderPart"><h3>Code alone, then save your coding file</h3>
-    <p class="small">It holds ids, fingerprints and your codes for ${plural(seen, 'answer')}, never interview text or memos.</p>
+  return `<li class="coderPart"><h3>Code the sample alone, then export your coding file</h3>
+    ${samplePart(ws)}
+    <p class="small">The coding file holds ids, fingerprints and your codes for ${plural(seen, 'answer')}, never interview text or memos.</p>
     <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have looked at, the answer id, a fingerprint of the answer and your codes. It never holds interview text or memos.</p>
     <label class="cardField"><span>Your name or initials, so the two files can be told apart</span>
       <input class="field" id="coderName" data-focus="coderName" value="${esc(ws.project.coders.me)}" autocomplete="off" maxlength="40"></label>
     <div class="nav"><button class="btn small make" id="saveCoding" data-focus="saveCoding"${seen ? '' : ' disabled'}>Export my coding file</button>
       <label class="btn small fileBtn">Import my own coding file
         <input type="file" id="ownCodingFile" data-focus="ownCodingFile" accept=".xlsx" class="srOnly"></label></div>
-    <p class="small">${seen ? '' : `Code a few answers in ${coding(ws)} first. `}</p><p data-help="Coding file">On a computer that does not keep your work, such as a shared lab PC, the coding file is the only thing you need to keep: bring it back here next time.</p></li>`;
+    <p data-help="Coding file">On a computer that does not keep your work, such as a shared lab PC, the coding file is the only thing you need to keep: bring it back here next time.</p></li>`;
 }
 
 const partnerName = (ws) => ws.project.coders.partner?.name || 'Your partner';
-const partnerLower = (ws) => ws.project.coders.partner?.name || 'your partner';
+const self = (ws) => Boolean(ws.project.coders.partner?.self);
+const partnerLower = (ws) => (self(ws) ? 'your first coding' : ws.project.coders.partner?.name || 'your partner');
 const theirName = (ws) => (ws.project.coders.partner?.name ? `${ws.project.coders.partner.name}’s` : 'Your partner’s');
+const fixed = (x) => (x === null ? '<span class="small">cannot be computed</span>' : x.toFixed(3));
 const alphaText = (alpha) => (alpha === null ? '<span class="small">cannot be computed</span>' : alpha.toFixed(3));
 const percent = (share) => (share === null ? '' : `${Math.round(share * 100)}%`);
 
@@ -67,21 +90,23 @@ function segmentTable(ws) {
     <p data-help="By coded segment">A code on a whole answer counts as a segment over the whole answer. Agreement: matched pairs out of all segments, a pair counted once. Alpha: Krippendorff’s alpha on the text (unitized alpha; ATLAS.ti calls it alpha binary), character by character, with text neither of you coded counted too; it needs no match rule.</p></div>`;
 }
 
-// F4: off by default; one line says what it measures.
+// F4, design round 43: off by default; one switch shows one table with the
+// share of agreement, Cohen's kappa and Krippendorff's alpha.
 function alphaBlock(ws) {
   const on = ws.project.coders.alphaOn;
   const head = `<div class="alphaSwitch"><button class="toolSwitch" role="switch" aria-checked="${on}" id="alphaSwitch" data-focus="alphaSwitch" aria-describedby="alphaNote">
-      <span class="track" aria-hidden="true"><span class="knob"></span></span><b>Krippendorff’s alpha</b></button>
-    <span class="small" id="alphaNote">1 is full agreement, 0 is chance. Krippendorff suggests at least 0.800 (0.667 for tentative conclusions).</span><span data-help="Krippendorff’s alpha">Agreement beyond chance, on the two codings as they were before you settled anything: 1 is full agreement, 0 is what chance alone would produce. Krippendorff suggests at least 0.800, or 0.667 for tentative conclusions. Reflexive approaches do not use it.</span></div>`;
+      <span class="track" aria-hidden="true"><span class="knob"></span></span><b>Agreement scores</b></button>
+    <span class="small" id="alphaNote">Agreement, Cohen’s kappa and Krippendorff’s alpha.</span><span data-help="Agreement scores">Measured on the two codings as they were before you settled anything. Agreement is the share of answer and code pairs where both codings say the same. Cohen’s kappa (Cohen 1960) and Krippendorff’s alpha both take out the agreement chance alone would produce: 1 is full agreement, 0 is chance. Krippendorff suggests alpha of at least 0.800, or 0.667 for tentative conclusions; for kappa many cite Landis and Koch’s bands (0.61 to 0.80 substantial), which they called arbitrary. All codes: kappa is pooled over the codes (De Vries and colleagues 2008). Reflexive approaches do not use these scores.</span></div>`;
   if (!on) return head;
   const a = agreementOf(ws.project);
-  const rows = a.codes.map((c) => `<tr><th scope="row">${esc(c.code)}</th><td>${c.both}</td><td>${c.onlyMine}</td><td>${c.onlyTheirs}</td><td>${alphaText(c.alpha)}</td></tr>`).join('');
+  const rows = a.codes.map((c) => `<tr><th scope="row">${esc(c.code)}</th><td>${c.both}</td><td>${c.onlyMine}</td><td>${c.onlyTheirs}</td><td>${percent(c.agreement)}</td><td>${fixed(c.kappa)}</td><td>${alphaText(c.alpha)}</td></tr>`).join('');
+  const sampled = ws.project.coders.sample ? ' in the reliability sample' : '';
   return `${head}<h3 class="unitHead" id="answerTitle">By whole answer</h3><div class="satTable alphaTable"><table aria-labelledby="answerTitle">
-    <thead><tr><th scope="col">Code</th><th scope="col">Both applied it</th><th scope="col">Only you</th><th scope="col">Only ${esc(partnerLower(ws))}</th><th scope="col">Alpha</th></tr></thead>
+    <thead><tr><th scope="col">Code</th><th scope="col">Both applied it</th><th scope="col">${self(ws) ? 'Only the second time' : 'Only you'}</th><th scope="col">Only ${esc(partnerLower(ws))}</th><th scope="col">Agreement</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th></tr></thead>
     <tbody>${rows}</tbody>
-    <tfoot><tr><th scope="row">All codes</th><td></td><td></td><td></td><td>${alphaText(a.overall)}</td></tr></tfoot></table>
-    <p class="small">From the ${plural(a.answers, 'answer')} you both coded.</p>
-    <p data-help="By answer">An answer has a code when the whole answer or any part of it has it. All codes counts every answer and code once. Alpha cannot be computed for a code neither of you used on these answers, or one you both applied to every answer.</p></div>
+    <tfoot><tr><th scope="row">All codes</th><td></td><td></td><td></td><td>${percent(a.agreement)}</td><td>${fixed(a.kappa)}</td><td>${alphaText(a.overall)}</td></tr></tfoot></table>
+    <p class="small">From the ${plural(a.answers, 'answer')}${sampled} ${self(ws) ? 'you coded both times' : 'you both coded'}.</p>
+    <p data-help="By answer">An answer has a code when the whole answer or any part of it has it. All codes counts every answer and code once. A score cannot be computed for a code neither coding used on these answers, or one both applied to every answer.</p></div>
     ${segmentTable(ws)}`;
 }
 
@@ -119,8 +144,8 @@ function walker(ws, rows) {
     <label class="cardField"><span>Why (optional, goes in the audit trail)</span>
       <input class="field" id="settleReason" data-focus="settleReason" value="${esc(ws.coderReason ?? '')}" autocomplete="off"></label>
     <div class="nav walkActs">
-      <button class="btn small decide" id="settleMine" data-focus="settleMine"><kbd>1</kbd> Keep mine</button>
-      <button class="btn small decide" id="settleTheirs" data-focus="settleTheirs"><kbd>2</kbd> Take theirs</button>
+      <button class="btn small decide" id="settleMine" data-focus="settleMine"><kbd>1</kbd> ${self(ws) ? 'Keep the second coding' : 'Keep mine'}</button>
+      <button class="btn small decide" id="settleTheirs" data-focus="settleTheirs"><kbd>2</kbd> ${self(ws) ? 'Take the first coding' : 'Take theirs'}</button>
       <button class="btn small show${ws.coderNew ? ' on' : ''}" id="settleNew" data-focus="settleNew" aria-expanded="${Boolean(ws.coderNew)}"><kbd>3</kbd> A new code</button>
       <span class="walkMove"><button class="btn small back" id="walkPrev" data-focus="walkPrev"${at === 0 ? ' disabled' : ''}>Previous <kbd>K</kbd></button>
       <button class="btn small go" id="walkNext" data-focus="walkNext"${at === rows.length - 1 ? ' disabled' : ''}>Next <kbd>J</kbd></button></span>
@@ -131,27 +156,44 @@ function walker(ws, rows) {
       <p class="t">${answer ? (places ? twoCodingsHtml(ws, answer, places) : markedHtml(ws, answer)) : 'This answer is not in the file you have open.'}</p></div>
     ${decided ? `<p class="walkNow"><b>Now in your project:</b> ${decided.codes.length ? decided.codes.map((c) => `<span class="codeChip both">${esc(c)}</span>`).join(' ') : 'no code'}</p>` : ''}
     <div class="walkCols">
-      <div><h4>You, as first coded</h4>${chips(ws, [...row.shared, ...row.onlyMine], row.shared, (c) => ws.project.codeCards.of(c), places ? whereIn(places.mine) : undefined)}</div>
-      <div><h4>${esc(partnerName(ws))}, as first coded</h4>${chips(ws, [...row.shared, ...row.onlyTheirs], row.shared, theirCard, places ? whereIn(places.theirs) : undefined)}</div>
+      <div><h4>${self(ws) ? 'Your second coding' : 'You, as first coded'}</h4>${chips(ws, [...row.shared, ...row.onlyMine], row.shared, (c) => ws.project.codeCards.of(c), places ? whereIn(places.mine) : undefined)}</div>
+      <div><h4>${self(ws) ? esc(partnerName(ws)) : `${esc(partnerName(ws))}, as first coded`}</h4>${chips(ws, [...row.shared, ...row.onlyTheirs], row.shared, theirCard, places ? whereIn(places.theirs) : undefined)}</div>
     </div>
     ${settled === rows.length ? `<p class="notice" role="status">${rows.length === 1 ? 'The answer you coded differently is' : `All ${plural(rows.length, 'answer')} you coded differently are`} settled, and each decision is in the audit trail. You can still change one here.</p>` : ''}
   </div>`;
+}
+
+// Design round 43: recode the sample yourself (intracoder agreement,
+// Mayring 2014). Offered once the sample is coded; while recoding, the
+// part says how far, and compares or puts the first coding back.
+function recodeLine(ws) {
+  const progress = sampleProgress(ws.project);
+  if (ws.project.coders.recode) {
+    return `<p>You are coding the sample again: ${progress.done} of ${progress.size} read. Your first coding is kept.</p>
+      <div class="nav"><button class="btn small go" id="compareFirst" data-focus="compareFirst"${progress.done ? '' : ' disabled'}>Compare with my first coding</button>
+      <button class="btn small" id="undoRecode" data-focus="undoRecode">Put my first coding back</button></div>`;
+  }
+  if (!progress || !progress.done) return '';
+  const replaces = ws.project.coders.partner ? ` It replaces the comparison shown here; its scores stay in the audit trail.` : '';
+  return `<div class="nav"><span class="small">Or, after a few days:</span> <button class="btn small" id="recodeSample" data-focus="recodeSample">Recode the sample yourself</button></div>
+    <p data-help="Recode the sample yourself">Intracoder agreement (Mayring 2014): code the sample again without seeing your first codes, then compare the two codings as you would with a partner. Your first coding is kept, and you can put it back.${replaces}</p>`;
 }
 
 function comparePart(ws) {
   const partner = ws.project.coders.partner;
   const bringIn = (label) => `<label class="btn small ${partner ? '' : 'make '}fileBtn">${label}
       <input type="file" id="partnerFile" data-focus="partnerFile" accept=".xlsx" class="srOnly"></label>`;
-  if (!partner) {
+  if (!partner || ws.project.coders.recode) {
     return `<li class="coderPart"><h3>Compare your coding</h3>
       <p class="small">Do this when you have both finished.</p>
       <p data-help="Compare your coding">Import your partner’s coding file when you have both finished. Until then their codes stay out of this browser, so your judgements stay independent.</p>
-      <div class="nav">${bringIn('Import my partner’s coding file')}</div></li>`;
+      ${ws.project.coders.recode ? '' : `<div class="nav">${bringIn('Import my partner’s coding file')}</div>`}
+      ${recodeLine(ws)}</li>`;
   }
   const rows = ws.shownDisagreements();
   const both = Object.keys(partner.mine).filter((id) => id in partner.coding).length;
   const onlyWhere = rows.filter((r) => !r.onlyMine.length && !r.onlyTheirs.length).length;
-  const summary = `${theirName(ws)} coding file “${esc(partner.fileName)}”: you both coded ${plural(both, 'answer')}, and ${rows.length ? `coded ${plural(rows.length, 'answer')} differently${onlyWhere ? ` (in ${onlyWhere} of them you applied the same codes to different words)` : ''}` : 'agree on every one'}.`;
+  const summary = self(ws) ? `${esc(partnerName(ws))} and your second coding: you coded ${plural(both, 'answer')} both times, and ${rows.length ? `coded ${plural(rows.length, 'answer')} differently` : 'agree on every one'}.` : `${theirName(ws)} coding file “${esc(partner.fileName)}”: you both coded ${plural(both, 'answer')}, and ${rows.length ? `coded ${plural(rows.length, 'answer')} differently${onlyWhere ? ` (in ${onlyWhere} of them you applied the same codes to different words)` : ''}` : 'agree on every one'}.`;
   const models = otherModel(ws.project);
   const modelNote = models ? `<p class="small">Your similar answers and computer suggestions came from another embedding model than your partner’s: yours ${esc(models.mine)}, theirs ${esc(models.theirs)}. The codes compare as usual; say so in your method section if either of you used the suggestions.</p>` : '';
   return `<li class="coderPart"><h3>Compare your coding</h3>
@@ -160,7 +202,8 @@ function comparePart(ws) {
     ${modelNote}
     ${alphaBlock(ws)}
     ${rows.length ? walker(ws, rows) : ''}
-    <div class="nav">${bringIn('Import a newer file from your partner')}</div></li>`;
+    <div class="nav">${bringIn(self(ws) ? 'Import my partner’s coding file' : 'Import a newer file from your partner')}</div>
+    ${recodeLine(ws)}</li>`;
 }
 
 export function renderCodersTab(body, ws) {
@@ -176,6 +219,16 @@ export function renderCodersTab(body, ws) {
   name.onchange = () => ws.setCoderName(name.value);
   name.onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); name.blur(); } };
   $('#saveCoding', body).onclick = () => { ws.setCoderName(name.value); ws.saveCodingFile(); };
+  const size = $('#sampleSize', body);
+  size.onchange = () => ws.setSampleSize(size.value);
+  size.onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); size.blur(); } };
+  $('#codeSample', body).onclick = () => {
+    if (!ws.project.coders.sample || Number(size.value) !== ws.project.coders.sample.ids.length) { if (ws.setSampleSize(size.value)) return; }
+    ws.codeTheSample();
+  };
+  $('#recodeSample', body)?.addEventListener('click', () => ws.recodeTheSample());
+  $('#compareFirst', body)?.addEventListener('click', () => ws.compareWithFirst());
+  $('#undoRecode', body)?.addEventListener('click', () => ws.putFirstCodingBack());
   const own = $('#ownCodingFile', body);
   own.onchange = async () => {
     const [file] = own.files;
@@ -189,7 +242,7 @@ const KEYS = { j: 'walkNext', k: 'walkPrev', 1: 'settleMine', 2: 'settleTheirs',
 
 function wireCompare(body, ws) {
   const partnerFile = $('#partnerFile', body);
-  partnerFile.onchange = async () => {
+  if (partnerFile) partnerFile.onchange = async () => {
     const [file] = partnerFile.files;
     if (file) ws.bringInPartnerFile(file.name, await file.arrayBuffer());
   };
