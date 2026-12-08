@@ -18,6 +18,7 @@ import { groupWords } from '../../core/methods.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { overlapHtml, relationsMapHtml, pickMapHtml } from './relateDrawings.js';
 import { strongestPairs } from '../../core/cooccurrence.js';
+import { EVIDENCE, evidenceOf, evidenceFor, relationLabel } from '../../core/evidence.js';
 
 const SHOWN = 3;
 
@@ -182,9 +183,10 @@ function compareHtml(ws, things) {
   const students = new Set(ids.map((id) => ws.studentOf(id))).size;
   const all = ws.relateShowAll.has(key);
   const shown = all ? ids : ids.slice(0, SHOWN);
+  const relation = relationOfPair(project, a, b);
   const items = shown.map((id) => {
     const i = ws.indexById.get(id);
-    return i === undefined ? '' : `<li><p class="small">${esc(ws.studentName(i))}</p><p class="quote relateQuote">${markedHtml(ws, ws.answers[i])}</p></li>`;
+    return i === undefined ? '' : `<li><p class="small">${esc(ws.studentName(i))}</p><p class="quote relateQuote">${markedHtml(ws, ws.answers[i])}</p>${relation ? evidenceButtonsHtml(project, relation, id) : ''}</li>`;
   }).join('');
   const column = `<div class="relateColumn"><h4>${title}</h4>
       <p class="small"><b>${plural(ids.length, 'answer')}</b> · ${plural(students, 'student')}</p>
@@ -194,6 +196,20 @@ function compareHtml(ws, things) {
   // below are the evidence for it.
   return `<div class="relateGrid"><div class="relateLeft">${head}${relateFormHtml(ws, a, b)}</div>
     <div class="relateRight"><p class="small">A is ${esc(nameOf(project, a))}. B is ${esc(nameOf(project, b))}.</p>${overlapHtml(counts, ws.relatePart, { a: colourOf(project, a), b: colourOf(project, b) })}${column}</div></div>`;
+}
+
+// Story B2: the relation already written between the two compared, if any.
+// The answers listed under the drawing are its evidence: each can be marked
+// as supporting it or contradicting it (a negative case for the relation).
+function relationOfPair(project, a, b) {
+  const same = (x, y) => valueOf(x) === valueOf(y);
+  return project.relations.relations.find((r) => (same(r.from, a) && same(r.to, b)) || (same(r.from, b) && same(r.to, a))) ?? null;
+}
+
+function evidenceButtonsHtml(project, relation, answerId) {
+  const role = evidenceOf(project, relationLabel(relation.id), answerId);
+  const button = (r, text) => `<button class="btn small${role === r ? ' decide' : ''}" data-evidence="${r}" data-answer="${esc(answerId)}" data-focus="evidence-${r}-${esc(answerId)}" aria-pressed="${role === r}">${text}</button>`;
+  return `<div class="row evidenceRow" role="group" aria-label="Evidence for the relation">${button(EVIDENCE.SUPPORTS, 'Supports')}${button(EVIDENCE.CONTRADICTS, 'Contradicts')}</div>`;
 }
 
 function relateFormHtml(ws, a, b) {
@@ -229,7 +245,12 @@ function relationsHtml(ws, gt) {
   const name = (thing) => esc(nameOf(project, thing));
   const label = (thing) => thingsOf(project).find((t) => valueOf(t) === valueOf(thing))?.label ?? nameOf(project, thing);
   const chip = (thing) => `<span class="relChip">${esc(label(thing))}</span>`;
-  const items = relations.relations.map((r, k) => `<li class="relationRow"><span><span class="srOnly">${name(r.from)} ${esc(r.words)} ${name(r.to)}</span><span aria-hidden="true">${chip(r.from)} → ${esc(r.words)} → ${chip(r.to)}</span></span>
+  // Story B2: how many answers support and contradict each relation.
+  const tally = (r) => {
+    const { supports, contradicts } = evidenceFor(project, relationLabel(r.id));
+    return supports.length || contradicts.length ? ` <span class="small evidenceTally">${supports.length} support · ${contradicts.length} contradict</span>` : '';
+  };
+  const items = relations.relations.map((r, k) => `<li class="relationRow"><span><span class="srOnly">${name(r.from)} ${esc(r.words)} ${name(r.to)}</span><span aria-hidden="true">${chip(r.from)} → ${esc(r.words)} → ${chip(r.to)}</span>${tally(r)}</span>
     <button class="btn small away" data-remove-relation="${esc(r.id)}" data-focus="removeRelation-${k}">Remove</button></li>`).join('');
   const core = gt ? coreHtml(ws) : '';
   const map = onDrawing(project) ? '' : relationsMapHtml(thingsOf(project).map((t) => ({ key: valueOf(t), label: t.label })),
@@ -369,6 +390,17 @@ function wire(body, ws) {
     ws.changed();
     ws.say(`Added: ${said}.`);
   });
+  for (const button of $$('[data-evidence]', body)) button.onclick = () => {
+    const relation = relationOfPair(project, ws.relatePick.a, ws.relatePick.b);
+    if (!relation) return;
+    const answerId = button.dataset.answer;
+    const role = button.getAttribute('aria-pressed') === 'true' ? null : button.dataset.evidence;
+    const student = ws.studentName(ws.indexById.get(answerId));
+    if (!project.judgeRelation(relation.id, answerId, role, student.toLowerCase(), name)) return;
+    ws.focusNext(button.dataset.focus);
+    ws.changed();
+    ws.say(role ? `The answer from ${student} ${role} the relation.` : `The answer from ${student} is no longer marked.`);
+  };
   for (const button of $$('[data-remove-relation]', body)) button.onclick = () => {
     project.removeRelation(button.dataset.removeRelation, name);
     ws.focusNext('relateA');

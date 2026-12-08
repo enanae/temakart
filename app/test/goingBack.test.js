@@ -268,3 +268,37 @@ test('summative: changing a search term lists the answers with coded uses; a per
   assert.deepEqual(project.openChanges(), []);
   assert.match(project.history.entries.at(-1).text, /^Checked the codes of student 2 after the search term “samarbeid” changed: they stand/);
 });
+
+// Story B2 (two-week plan): evidence for and against theories and relations.
+test('an answer fits a theory or surprises it, never both; the marks are judgements', async () => {
+  const { evidenceFor, theoryLabel, EVIDENCE } = await import('../src/core/evidence.js');
+  const project = new Project({ method: { id: 'abd', kind: 'timmermans' } });
+  const theory = project.addTheory('Human capital', 'Students want jobs');
+  assert.equal(project.toggleTheoryFits('a1', theory.id, 'student 1'), true);
+  assert.deepEqual(evidenceFor(project, theoryLabel(theory.id)), { supports: ['a1'], contradicts: [] });
+  project.toggleSurprise('a1', theory.id, 'student 1');
+  assert.deepEqual(evidenceFor(project, theoryLabel(theory.id)).supports, [], 'surprising takes Fits off');
+  project.toggleTheoryFits('a1', theory.id, 'student 1');
+  assert.equal(project.theories.isSurprising('a1', theory.id), false, 'Fits takes Surprising off');
+  assert.ok(project.judgements.find({ answer: 'a1' }, theoryLabel(theory.id), EVIDENCE.SUPPORTS));
+  project.removeTheory(theory.id);
+  assert.equal(project.judgements.where({ label: theoryLabel(theory.id) }).length, 0);
+});
+
+test('an answer supports or contradicts a relation; the trail names the claim; removing the relation removes them', async () => {
+  const { evidenceFor, relationLabel, EVIDENCE } = await import('../src/core/evidence.js');
+  const project = new Project({ method: { id: 'gt', kind: 'straussian' } });
+  const a = project.categories.create('Deadlines');
+  const b = project.categories.create('Dividing the work');
+  const name = (thing) => `“${project.categories.byId(thing.ref).name}”`;
+  const relation = project.addRelation({ kind: 'category', ref: a.id }, 'is a condition for', { kind: 'category', ref: b.id }, name, 'Deadlines push the split');
+  assert.equal(project.judgeRelation(relation.id, 'a1', EVIDENCE.SUPPORTS, 'student 1', name), true);
+  assert.equal(project.judgeRelation(relation.id, 'a2', EVIDENCE.CONTRADICTS, 'student 2', name), true);
+  assert.equal(project.judgeRelation(relation.id, 'a1', EVIDENCE.CONTRADICTS, 'student 1', name), true, 'a mark can change');
+  assert.deepEqual(evidenceFor(project, relationLabel(relation.id)), { supports: [], contradicts: ['a2', 'a1'] });
+  assert.match(project.history.entries.at(-1).text, /student 1 contradicts the relation: “Deadlines” is a condition for “Dividing the work”/);
+  const again = new Project(JSON.parse(JSON.stringify(project.toJSON())));
+  assert.equal(evidenceFor(again, relationLabel(relation.id)).contradicts.length, 2, 'kept when saved');
+  project.removeRelation(relation.id, name);
+  assert.equal(project.judgements.where({ label: relationLabel(relation.id) }).length, 0);
+});
