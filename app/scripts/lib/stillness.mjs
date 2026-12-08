@@ -77,7 +77,7 @@ export async function measureStill(page, target, { wait = 700, key = null } = {}
     await page.mouse.move(x, y);
     await page.waitForTimeout(250);
   }
-  const watch = () => (process.env.STILL_WATCH ? page.evaluate((sel) => [...document.querySelectorAll(sel)].slice(0, 6).map((e) => `${e.className}:${Math.round(e.getBoundingClientRect().top)}+${Math.round(e.getBoundingClientRect().height)} [${getComputedStyle(e).borderTopWidth} ${getComputedStyle(e).paddingTop} ${getComputedStyle(e).outlineStyle}]`).join(' '), process.env.STILL_WATCH) : null);
+  const watch = () => (process.env.STILL_WATCH ? page.evaluate(([sel, text]) => [...document.querySelectorAll(sel)].slice(0, 6).map((e) => `${e.className}:${Math.round(e.getBoundingClientRect().top)}+${Math.round(e.getBoundingClientRect().height)} [${getComputedStyle(e).borderTopWidth} ${getComputedStyle(e).paddingTop} ${getComputedStyle(e).outlineStyle}] ${text ? e.textContent.trim().slice(0, 80) : ''}`).join(' '), [process.env.STILL_WATCH, Boolean(process.env.STILL_TEXT)]) : null);
   const watched = await watch();
   if (process.env.STILL_CROP) await page.screenshot({ path: `${process.env.STILL_CROP}-before.png` });
   const before = await page.evaluate(snapshot, focusId);
