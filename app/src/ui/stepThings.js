@@ -45,12 +45,26 @@ const KINDS = {
   code: { label: 'To look at again', things: changeThings, pick: pickChange }, // design round 58
 };
 
+// Layout stability (8 Dec): the list keeps the order it had when the step
+// was opened, so a decision does not re-sort it under the person's eyes
+// (a theme just worked on would jump to the foot of the list). A thing
+// that is new on this visit goes at the end; the next visit sorts afresh.
+function keepOrder(ws, things) {
+  const visit = `${ws.tab}|${ws.routeNav?.current ?? ''}`;
+  if (ws.thingsOrder?.visit !== visit) ws.thingsOrder = { visit, ids: things.map((t) => t.id) };
+  const at = new Map(ws.thingsOrder.ids.map((id, k) => [id, k]));
+  for (const t of things) if (!at.has(t.id)) { at.set(t.id, at.size); ws.thingsOrder.ids.push(t.id); }
+  return [...things].sort((a, b) => at.get(a.id) - at.get(b.id));
+}
+
 export function stepThingsOf(ws) {
+  // Opening any other step ends the visit, so coming back sorts afresh.
+  if (ws.thingsOrder && ws.thingsOrder.visit !== `${ws.tab}|${ws.routeNav?.current ?? ''}`) ws.thingsOrder = null;
   const kind = KINDS[ws.tab];
   if (!kind || !ws.answers) return null;
   let things = [];
   try { things = kind.things(ws) ?? []; } catch { return null; }
-  return things.length ? { ...kind, things } : null;
+  return things.length ? { ...kind, things: keepOrder(ws, things) } : null;
 }
 
 export function railThingsHtml({ label, things }, all = false) {
