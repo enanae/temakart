@@ -911,17 +911,36 @@ export class Project {
   }
 
   // Design round 55: applies a machine-assisted coding run for one
-  // variable. codes: { answerId: value }. Each code goes on dashed (the
-  // computer's mark) and the run is written in the audit trail with its
-  // check. Returns the run.
-  applyMachineRun({ variable, threshold, codes, alpha, groups, left, weak = [] }, at = Date.now()) {
-    const run = { id: `m${this.machine.next++}`, at, variable, threshold, codes: { ...codes }, alpha, groups, share: { coded: Object.keys(codes).length, left }, undone: null };
-    for (const [id, value] of Object.entries(codes)) this.codeAnswer(id, value, at, { suggested: true });
+  // variable. codes: { answerId: value }, every code the computer would
+  // give. Each code goes on dashed (the computer's mark), except on the
+  // answers in spot (part 7): those are held back for the person to code
+  // blind, and the run keeps the computer's value to compare. The run is
+  // written in the audit trail with its check. Returns the run.
+  applyMachineRun({ variable, threshold, codes, alpha, groups, left, weak = [], spot = [] }, at = Date.now()) {
+    const held = new Set(spot.filter((id) => id in codes));
+    const run = { id: `m${this.machine.next++}`, at, variable, threshold, codes: { ...codes }, alpha, groups, share: { coded: Object.keys(codes).length - held.size, left }, undone: null, spot: held.size ? { ids: [...held], at, done: null, alpha: null, n: 0, groups: [] } : null };
+    for (const [id, value] of Object.entries(codes)) if (!held.has(id)) this.codeAnswer(id, value, at, { suggested: true });
     this.machine.runs.push(run);
     const n = (x) => (x === null || x === undefined ? 'cannot be computed' : x.toFixed(2));
     const perGroup = groups.map((g) => `${g.group} ${g.alpha === null ? `too few to judge (${g.n})` : n(g.alpha)}`).join(', ');
-    this.history.add(`Machine-assisted coding of “${variable}” (multinomial logistic regression on the embeddings): coded ${run.share.coded.toLocaleString('en-GB')} of ${left.toLocaleString('en-GB')} answers left, where at least ${Math.round(threshold * 100)} % sure; checked on held-out answers (5-fold cross-validation), Krippendorff’s alpha ${n(alpha)}; by group: ${perGroup}${weak.length ? `. Applied although alpha was under 0.800 in: ${weak.join(', ')}` : ''}`, METHOD);
+    this.history.add(`Machine-assisted coding of “${variable}” (multinomial logistic regression on the embeddings): coded ${run.share.coded.toLocaleString('en-GB')} of ${left.toLocaleString('en-GB')} answers left, where at least ${Math.round(threshold * 100)} % sure; checked on held-out answers (5-fold cross-validation), Krippendorff’s alpha ${n(alpha)}; by group: ${perGroup}${weak.length ? `. Applied although alpha was under 0.800 in: ${weak.join(', ')}` : ''}${held.size ? `. Held back ${held.size} answer${held.size === 1 ? "" : "s"} it coded, at random, for a blind spot check` : ''}`, METHOD);
     return run;
+  }
+
+  // Part 7: the run whose spot check is not finished, or null.
+  openSpotCheck() {
+    return this.machine.runs.find((r) => r.spot && !r.spot.done && !r.undone) ?? null;
+  }
+
+  // Part 7: records the spot check's result, { n, alpha, groups }, with
+  // group names, and writes it in the audit trail.
+  finishSpotCheck(runId, { n, alpha, groups }, at = Date.now()) {
+    const run = this.machine.runs.find((r) => r.id === runId);
+    if (!run?.spot || run.spot.done) return;
+    Object.assign(run.spot, { done: at, n, alpha, groups });
+    const v = (x) => (x === null ? `too few to judge` : x.toFixed(2));
+    const perGroup = groups.length ? `; by group: ${groups.map((g) => `${g.group} ${v(g.alpha)}${g.alpha === null ? ` (${g.n})` : ''}`).join(', ')}` : '';
+    this.history.add(`Spot check of machine-assisted coding of “${run.variable}”: coded ${n} of its answers, drawn at random, without seeing the computer’s codes; Krippendorff’s alpha between you and the computer ${v(alpha)}${perGroup}`, METHOD);
   }
 
   // Takes a run's codes off, where the answer still has the value the
@@ -931,18 +950,25 @@ export class Project {
     const run = this.machine.runs.find((r) => r.id === runId && !r.undone);
     if (!run) return 0;
     let off = 0;
-    for (const [id, value] of Object.entries(run.codes)) {
+    const held = new Set(run.spot?.ids ?? []);
+    const given = Object.entries(run.codes).filter(([id]) => !held.has(id));
+    for (const [id, value] of given) {
       if (this.codes.hasCode(id, value) && this.suggested.unseen(id, value)) { this.uncodeAnswer(id, value); off += 1; }
     }
     run.undone = at;
-    this.history.add(`Undid machine-assisted coding of “${run.variable}”: took ${off} computer codes off${off < Object.keys(run.codes).length ? `; ${Object.keys(run.codes).length - off} you had looked at stay` : ''}`, METHOD);
+    this.history.add(`Undid machine-assisted coding of “${run.variable}”: took ${off} computer codes off${off < given.length ? `; ${given.length - off} you had looked at stay` : ''}`, METHOD);
     return off;
   }
 
-  // The answers coded by a machine-assisted run that is not undone.
+  // The answers coded by a machine-assisted run that is not undone (not
+  // those held back for its spot check, which the person codes).
   machineCoded() {
     const ids = new Set();
-    for (const run of this.machine.runs) if (!run.undone) for (const id of Object.keys(run.codes)) ids.add(id);
+    for (const run of this.machine.runs) {
+      if (run.undone) continue;
+      const held = new Set(run.spot?.ids ?? []);
+      for (const id of Object.keys(run.codes)) if (!held.has(id)) ids.add(id);
+    }
     return ids;
   }
 

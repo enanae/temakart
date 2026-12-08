@@ -1321,3 +1321,4 @@ Smallest acceptable alpha	field: Krippendorff 2019, decide the smallest acceptab
 Set before the scores	field: pre-registration of the reliability level, Krippendorff 2019 (design round 56)
 Holds if at least	plain: the bar for Pattern confirmation's blind check, Nelson 2020 (design round 56)
 Set before the first answer	field: pre-registration, set before the check's result is seen (design round 56)
+(by group: …)	plain: alpha per group in the methods draft, TeBlunthuis, Hase and Chan 2024

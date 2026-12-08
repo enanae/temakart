@@ -13,8 +13,11 @@ import { lookedAt, bookChangesSinceTest, variableAgreementOf } from '../../core/
 import { NO_VALUE } from '../../core/agreement.js';
 import { groupStudents } from '../../core/groups.js';
 import { misleadLine } from '../../core/computerHelp.js';
-import { machineCheck, pointAt, weakGroups, unjudged, codingPace, duration, conditionsOf, GOOD, MIN_EXAMPLES, WORTH_MINUTES } from '../../core/machineCoding.js';
+import { machineCheck, pointAt, weakGroups, unjudged, codingPace, duration, conditionsOf, spotSample, GOOD, MIN_EXAMPLES, WORTH_MINUTES } from '../../core/machineCoding.js';
 import { readyLineHtml } from './readyLine.js';
+
+// Group k -> the group's name, in the order of Compare groups.
+const machineNames = (ws) => Object.fromEntries(groupStudents(ws.students(), ws.compareBy ?? []).map((g, k) => [`Group ${k + 1}`, g.label]));
 
 const variablesOf = (ws) => ws.project.categories.ordered().filter((c) => c.codes.length);
 
@@ -105,14 +108,14 @@ function dotsSvg(point) {
     const weak = g.alpha < GOOD;
     return `${label}<circle cx="${x(g.alpha).toFixed(1)}" cy="${y}" r="5" class="${weak ? 'msWeak' : 'msDot'}"/>${weak ? `<text x="${(x(g.alpha) + 8).toFixed(1)}" y="${y + 4}" class="msText weak">${g.alpha.toFixed(2)}</text>` : ''}`;
   }).join('');
-  return `<svg class="machineDots" viewBox="0 0 ${W} ${H + 14}" width="100%" role="img" aria-label="Krippendorff’s alpha between you and the computer per group">
+  return `<svg class="machineDots" viewBox="0 0 ${W} ${H + 24}" width="100%" role="img" aria-label="Krippendorff’s alpha between you and the computer per group">
     <rect x="${x(0.667)}" y="6" width="${x(0.8) - x(0.667)}" height="${H}" class="hdTentative"/><rect x="${x(0.8)}" y="6" width="${x(1) - x(0.8)}" height="${H}" class="hdReliable"/>
     ${dots}<text x="${x(0.667)}" y="${H + 18}" text-anchor="middle" class="msText">0.667</text><text x="${x(0.8)}" y="${H + 18}" text-anchor="middle" class="msText">0.8</text><text x="${x(1)}" y="${H + 18}" text-anchor="end" class="msText">1</text></svg>`;
 }
 
-function tableHtml(point) {
+function tableHtml(point, caption = 'Alpha between you and the computer on held-out answers') {
   const n = (a) => (a === null ? 'too few to judge' : a.toFixed(3));
-  return `<table class="srOnly"><caption>Alpha between you and the computer on held-out answers</caption><thead><tr><th scope="col">Group</th><th scope="col">Answers</th><th scope="col">Alpha</th></tr></thead>
+  return `<table class="srOnly"><caption>${caption}</caption><thead><tr><th scope="col">Group</th><th scope="col">Answers</th><th scope="col">Alpha</th></tr></thead>
     <tbody><tr><th scope="row">All</th><td>${point.n}</td><td>${n(point.alpha)}</td></tr>${point.groups.map((g) => `<tr><th scope="row">${esc(g.group)}</th><td>${g.n}</td><td>${n(g.alpha)}</td></tr>`).join('')}</tbody></table>`;
 }
 
@@ -137,11 +140,34 @@ function checkHtml(ws, variable, state) {
     ${apply}</div>`;
 }
 
+// Part 7: the spot check of a run, as a bar while open (rule 0), then its
+// alpha per group as dots on the same scale. Group names stay hidden while
+// coding, so groups show as Group 1, 2 … in the order of Compare groups.
+function spotHtml(ws, run) {
+  const { spot } = run;
+  if (!spot) return '';
+  if (!spot.done) {
+    const done = spot.ids.filter((id) => ws.project.readAnswers.has(id)).length;
+    const size = spot.ids.length;
+    const W = 440; const w = Math.round((W * done) / Math.max(1, size));
+    return `<div class="machineSpot"><p class="small"><b>Spot check</b> ${done} of ${size} coded</p><svg class="machineStrip" viewBox="0 0 ${W} 18" width="100%" aria-hidden="true">
+      <rect x="1" y="2" width="${W - 2}" height="14" rx="4" class="msTrack"/>${done ? `<rect x="1" y="2" width="${Math.max(0, w - 2)}" height="14" rx="4" class="msYou"/>` : ''}</svg>
+      <p class="small" data-help="Spot check">These answers come first in your answers left, without the computer’s codes, so you code them blind. When you have done the last one, alpha between you and the computer on them shows here (Grimmer and Stewart 2013; Song and colleagues 2020).</p></div>`;
+  }
+  const hidden = new Map(Object.entries(machineNames(ws)).map(([k, label]) => [label, k]));
+  const point = { alpha: spot.alpha, n: spot.n, groups: spot.groups.map((g) => ({ ...g, group: hidden.get(g.group) ?? g.group })).sort((a, b) => a.group.localeCompare(b.group, 'en', { numeric: true })) };
+  const weak = weakGroups(point);
+  const low = point.alpha !== null && point.alpha < GOOD;
+  return `<div class="machineSpot"><p class="small"><b>Spot check</b> of ${plural(spot.n, 'answer')} it coded, coded by you blind:</p>${dotsSvg(point)}${tableHtml(point, 'Alpha between you and the computer in the spot check')}
+    ${low || weak.length ? `<p class="small warn">${low ? `Alpha ${point.alpha.toFixed(2)} overall` : `Under ${GOOD.toFixed(1)} in ${weak.join(', ')}`}: consider undoing this run.</p>` : ''}</div>`;
+}
+
 function runsHtml(ws, variable) {
   const runs = ws.project.machine.runs.filter((r) => r.variable === variable.name && !r.undone);
   if (!runs.length) return '';
-  return `<ul class="machineRuns">${runs.map((r) => `<li><span class="small">${new Date(r.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}: the computer coded ${plural(Object.keys(r.codes).length, 'answer')}, at least ${Math.round(r.threshold * 100)} % sure. Dashed until you open them.</span>
-    <button class="btn small back" data-undo-run="${esc(r.id)}" data-focus="undo-${esc(r.id)}">Undo this run</button></li>`).join('')}</ul>`;
+  const poor = (r) => r.spot?.done && ((r.spot.alpha !== null && r.spot.alpha < GOOD) || r.spot.groups.some((g) => g.alpha !== null && g.alpha < GOOD));
+  return `<ul class="machineRuns">${runs.map((r) => `<li><span class="small">${new Date(r.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}: the computer coded ${plural(r.share?.coded ?? Object.keys(r.codes).length, 'answer')}, at least ${Math.round(r.threshold * 100)} % sure. Dashed until you open them.</span>
+    ${spotHtml(ws, r)}<button class="btn small ${poor(r) ? 'make' : 'back'}" data-undo-run="${esc(r.id)}" data-focus="undo-${esc(r.id)}">Undo this run</button></li>`).join('')}</ul>`;
 }
 
 export function machineViewHtml(ws) {
@@ -204,9 +230,10 @@ export function wireMachineView(body, ws) {
         if (a.sure >= t && k < inputs.leftIds.length && a.at < variable.codes.length && inputs.counts[a.at].n >= MIN_EXAMPLES) codes[inputs.leftIds[k]] = variable.codes[a.at];
       });
       const named = (g) => `${inputs.names[g] ?? g}`;
-      ws.project.applyMachineRun({ variable: variable.name, threshold: t, codes, alpha: point.alpha, groups: point.groups.map((g) => ({ ...g, group: named(g.group) })), left: inputs.left.length, weak: apply.dataset.anyway !== undefined ? [...(point.alpha === null || point.alpha < GOOD ? ['all answers'] : []), ...weakGroups(point).map(named)] : [] });
+      const spot = spotSample(Object.keys(codes));
+      ws.project.applyMachineRun({ spot, variable: variable.name, threshold: t, codes, alpha: point.alpha, groups: point.groups.map((g) => ({ ...g, group: named(g.group) })), left: inputs.left.length, weak: apply.dataset.anyway !== undefined ? [...(point.alpha === null || point.alpha < GOOD ? ['all answers'] : []), ...weakGroups(point).map(named)] : [] });
       ws.machineChecks = { ...ws.machineChecks, [variable.id]: null };
-      ws.say?.(`The computer coded ${plural(Object.keys(codes).length, 'answer')} for “${variable.name}”. They are dashed until you open them.`);
+      ws.say?.(`The computer coded ${plural(Object.keys(codes).length - spot.length, 'answer')} for “${variable.name}”. They are dashed until you open them. ${spot.length ? `${plural(spot.length, 'answer')} it coded are held back for your spot check and come first.` : ''}`);
       ws.focusNext('machineRun');
       ws.changed();
     };
