@@ -88,11 +88,13 @@ export function newInLast(project, n = DEFAULT_STEP) {
 // A2). Each change is placed on the curve's axis: the number of answers
 // first coded by then. Moves of codes between categories have no time; the
 // loop's "changes since the last round" counts those.
-// Returns { answers, rows: [{ id, name, colour, codes, changes, lastNew, lastCard }] }:
-// changes, oldest first: [{ kind: 'new' | 'card', code, answerId?, at, place }];
+// Returns { answers, rows: [{ id, name, colour, codes, properties, changes, lastNew, lastCard, lastProperty }] }:
+// changes, oldest first: [{ kind: 'new' | 'card' | 'property', code?, property?, answerId?, at, place }];
 // lastNew and lastCard: the last change of each kind, or null. A last row
 // with id null holds the codes in no category, when there are any.
-export const CHANGE = Object.freeze({ NEW: 'new', CARD: 'card' });
+// Design round 42: in grounded theory a category also changes when it
+// gains a property (kind 'property', with the property's name).
+export const CHANGE = Object.freeze({ NEW: 'new', CARD: 'card', PROPERTY: 'property' });
 
 export function categoryRows(project) {
   const { timed } = timedCodes(project);
@@ -112,14 +114,16 @@ export function categoryRows(project) {
     }
     return changes.sort((a, b) => a.at - b.at);
   };
-  const row = (id, name, colour, codes) => {
-    const changes = changesOf(codes);
+  const row = (id, name, colour, codes, properties = []) => {
+    const changes = [...changesOf(codes), ...properties.map((p) => ({ kind: CHANGE.PROPERTY, property: p.name, at: p.at, place: placeAt(p.at) }))].sort((a, b) => a.at - b.at);
     const last = (kind) => changes.filter((c) => c.kind === kind).at(-1) ?? null;
-    return { id, name, colour, codes: codes.length, changes, lastNew: last(CHANGE.NEW), lastCard: last(CHANGE.CARD) };
+    return { id, name, colour, codes: codes.length, properties: properties.length, changes, lastNew: last(CHANGE.NEW), lastCard: last(CHANGE.CARD), lastProperty: last(CHANGE.PROPERTY) };
   };
-  // A category with categories under it counts their codes too (round 5).
+  // A category with categories under it counts their codes too (round 5),
+  // and their properties.
   const book = project.categories;
-  const rows = book.ordered().map((c) => row(c.id, c.name, c.colour, book.allCodes(c)));
+  const propertiesOf = (c) => [c, ...book.descendantsOf(c)].flatMap((k) => book.propertiesOf(k)).filter((p) => Number.isFinite(p.at));
+  const rows = book.ordered().map((c) => row(c.id, c.name, c.colour, book.allCodes(c), propertiesOf(c)));
   const loose = project.categories.loose(project.codeNames());
   if (loose.length) rows.push(row(null, 'Not in a category', null, loose));
   return { answers: firstTimes.length, rows };

@@ -8,7 +8,7 @@ import { plural } from './plural.js';
 import { piecesHtml } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
 import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, MAIN } from '../core/report.js';
-import { levelName } from '../core/methods.js';
+import { levelName, propertiesLabel } from '../core/methods.js';
 import { matrixHtml, wordsHtml } from './reportMain.js';
 import { extrasHtml } from './reportProducts.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
@@ -66,6 +66,16 @@ function productHtml(ws, context) {
   return main === MAIN.MATRIX ? `${matrixHtml(ws, context)}<h4 class="reportPart">Themes with quotes</h4>${groups}${extras}` : `${groups}${extras}`;
 }
 
+// Design round 42: a grounded theory category shows its definition and
+// its properties with their ranges; other methods what sets it apart.
+function categoryText(project, category) {
+  if (!propertiesLabel(project.method)) return category.difference ? `<p class="small">What sets it apart: ${esc(category.difference)}</p>` : '';
+  const properties = project.categories.propertiesOf(category);
+  const range = (p) => (p.from.trim() || p.to.trim() ? `: from ${esc(p.from.trim() || '…')} to ${esc(p.to.trim() || '…')}` : '');
+  return `${category.difference?.trim() ? `<p class="small">Definition: ${esc(category.difference)}</p>` : ''}
+    ${properties.length ? `<p class="small">${propertiesLabel(project.method)}:</p><ul class="small reportProps">${properties.map((p) => `<li>${esc(p.name)}${range(p)}</li>`).join('')}</ul>` : ''}`;
+}
+
 function groupsHtml(ws) {
   const { project } = ws;
   const { groups, loose } = quotesByCategory(project);
@@ -80,7 +90,7 @@ function groupsHtml(ws) {
   const blocks = groups.map(({ category, codes, quotes, number, depth }) => `<section class="reportCat${depth ? ' reportSub' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}">
     <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}"><span class="swatch" style="background:var(${category.colour})" aria-hidden="true"></span>${levels ? `${number} ` : ''}${esc(category.name)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
     <p class="small">${plural(studentsIn(project, category, personOf), 'student')}${codes.length ? ` · codes: ${codes.map(esc).join(', ')}` : ' · no codes yet'}</p>
-    ${category.difference ? `<p class="small">What sets it apart: ${esc(category.difference)}</p>` : ''}
+    ${categoryText(project, category)}
     ${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}</section>`).join('');
   const rest = loose.length ? `<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
     <p class="small">Their answers have no code that is in one of your ${esc(called)}.</p>${quotesHtml(ws, loose, 'loose')}</section>` : '';

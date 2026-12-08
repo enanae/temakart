@@ -424,3 +424,14 @@ export function groupWords(method) {
   const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
   return { many, one, Many: cap(many), One: cap(one) };
 }
+
+// Design round 42: what a category holds. In grounded theory (not the
+// computational kind) a category has a definition and properties, each
+// with its dimension as a range (Strauss and Corbin 1990; Corbin and
+// Strauss 2015; Charmaz 2014, ch. 7; Glaser 1978). Other methods write
+// what makes a category different. Returns null where a method has no
+// properties.
+export function propertiesLabel(method) {
+  if (method?.id !== 'gt' || method.kind === 'computational') return null;
+  return method.kind === 'straussian' ? 'Properties and dimensions' : 'Properties';
+}

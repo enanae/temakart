@@ -9,7 +9,7 @@ import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { newCodesCurve, categoryRows, CHANGE, STEP_SIZES, DEFAULT_STEP } from '../../core/saturation.js';
 import { WAYS, WAY_NAMES } from '../../core/readingWays.js';
-import { groupWords } from '../../core/methods.js';
+import { groupWords, propertiesLabel } from '../../core/methods.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { SAMPLE_SIZE } from '../../core/theoreticalSampling.js';
 
@@ -110,6 +110,7 @@ const atAnswer = (change, answers) => (change ? `answer ${change.place} of ${ans
 const place = (change, answers) => (change ? `${change.place} of ${answers}` : '–');
 
 function changeItem(ws, change, answers) {
+  if (change.kind === CHANGE.PROPERTY) return `<li><b>At ${atAnswer(change, answers)}:</b> new property “${esc(change.property)}”.</li>`;
   if (change.kind === CHANGE.CARD) return `<li><b>At ${atAnswer(change, answers)}:</b> the codebook entry for “${esc(change.code)}” got a new definition or rule.</li>`;
   const i = ws.indexById.get(change.answerId);
   if (i === undefined) return `<li><b>At ${atAnswer(change, answers)}:</b> new code “${esc(change.code)}”, on an answer not in this file.</li>`;
@@ -139,12 +140,15 @@ function judgeCells(ws, row) {
   return `<td>${memoCell}</td><td>${judge}</td>`;
 }
 
-function rowHtml(ws, row, answers, on, judging) {
-  const last = Math.max(row.lastNew?.place ?? 0, row.lastCard?.place ?? 0);
+// Design round 42: where categories have properties, a column says when
+// each last gained one (Charmaz 2014: saturated when new data no longer
+// brings out new properties).
+function rowHtml(ws, row, answers, on, judging, properties) {
+  const last = Math.max(row.lastNew?.place ?? 0, row.lastCard?.place ?? 0, row.lastProperty?.place ?? 0);
   const swatch = row.colour ? `<span class="swatch" style="background:var(${row.colour})" aria-hidden="true"></span>` : '';
   const depth = row.id ? ws.project.categories.depthOf(ws.project.categories.byId(row.id)) : 0;
   return `<tr><th scope="row"><button class="satRow" data-row="${esc(rowKey(row))}" data-focus="row-${esc(rowKey(row))}" aria-expanded="${on}" aria-controls="satChanges">${swatch}${'– '.repeat(depth)}${esc(row.name)}</button></th>
-    <td>${row.codes}</td><td>${place(row.lastNew, answers)}</td><td>${place(row.lastCard, answers)}</td><td>${row.changes.length ? answers - last : '–'}</td>${judging ? judgeCells(ws, row) : ''}</tr>`;
+    <td>${row.codes}</td><td>${place(row.lastNew, answers)}</td>${properties ? `<td>${row.id && !row.properties ? 'none yet' : place(row.lastProperty, answers)}</td>` : ''}<td>${place(row.lastCard, answers)}</td><td>${row.changes.length ? answers - last : '–'}</td>${judging ? judgeCells(ws, row) : ''}</tr>`;
 }
 
 // The memo that says why, under the table.
@@ -216,6 +220,7 @@ const isGT = (ws) => ws.project.method?.id === 'gt';
 function rowsSection(ws, answers) {
   const { rows } = categoryRows(ws.project);
   const gt = isGT(ws);
+  const properties = Boolean(propertiesLabel(ws.project.method));
   const called = ws.project.method?.called ?? 'categories';
   const title = called.charAt(0).toUpperCase() + called.slice(1);
   // Design round 24: with no categories yet (only the row of codes not in
@@ -234,11 +239,11 @@ function rowsSection(ws, answers) {
       <p class="small">For theoretical saturation: whether your ${esc(called)} still gain codes or change meaning.</p>`;
   return `<section class="satRows" aria-labelledby="satRowsTitle">
     ${heading}
-    <p data-help="When each last changed">A row changes when one of its codes is used for the first time, or when a codebook entry gets a new definition or rule. Moving a code from one to another has no time kept, so it is not shown here. Press a name to see its changes.</p>
+    <p data-help="When each last changed">A row changes when one of its codes is used for the first time, ${properties ? 'when it gets a new property, ' : ''}or when a codebook entry gets a new definition or rule. Moving a code from one to another has no time kept, so it is not shown here. Press a name to see its changes.</p>
     <div class="satTable"><table>
       <caption class="srOnly">${esc(title)}, with the answer at which each last changed, counted in the order the answers were first coded</caption>
-      <tr><th scope="col">${esc(title)}</th><th scope="col">Codes</th><th scope="col">Last new code, at answer</th><th scope="col">Last codebook change, at answer</th><th scope="col">Answers coded since</th>${gt ? '<th scope="col">Memos</th><th scope="col">Your judgement</th>' : ''}</tr>
-      ${rows.map((row) => rowHtml(ws, row, answers, row === open, gt)).join('')}</table></div>
+      <tr><th scope="col">${esc(title)}</th><th scope="col">Codes</th><th scope="col">Last new code, at answer</th>${properties ? '<th scope="col">Last new property, at answer</th>' : ''}<th scope="col">Last codebook change, at answer</th><th scope="col">Answers coded since</th>${gt ? '<th scope="col">Memos</th><th scope="col">Your judgement</th>' : ''}</tr>
+      ${rows.map((row) => rowHtml(ws, row, answers, row === open, gt, properties)).join('')}</table></div>
     ${gt ? judgeForm(ws) + sampleForm(ws) : ''}
     ${changesList(ws, open, answers)}</section>`;
 }

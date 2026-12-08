@@ -6,7 +6,7 @@
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { MAX_LEVELS } from '../../core/categories.js';
-import { groupWords, levelName } from '../../core/methods.js';
+import { groupWords, levelName, propertiesLabel } from '../../core/methods.js';
 import { toolOn } from '../../core/route.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
@@ -104,7 +104,34 @@ function looseBox(ws) {
 // field as "What makes it different" in other methods.
 const isPhen = (ws) => ws.project.method?.id === 'phen';
 
+// Design round 42, option A: in grounded theory the same box is the
+// category's definition, and under it its properties, each with its
+// dimension as a range. A blank row at the end takes the next property.
+function propertiesHtml(ws, category) {
+  const label = propertiesLabel(ws.project.method);
+  const book = ws.project.categories;
+  const row = (p) => `<div class="propRow" role="group" aria-label="Property “${esc(p.name)}”">
+      <input class="field small" value="${esc(p.name)}" data-prop="${p.id}" data-prop-field="name" data-cat="${category.id}" data-focus="prop-${p.id}-name" aria-label="Property" autocomplete="off">
+      <input class="field small" value="${esc(p.from)}" data-prop="${p.id}" data-prop-field="from" data-cat="${category.id}" data-focus="prop-${p.id}-from" placeholder="from" aria-label="Range of “${esc(p.name)}” from" autocomplete="off">
+      <input class="field small" value="${esc(p.to)}" data-prop="${p.id}" data-prop-field="to" data-cat="${category.id}" data-focus="prop-${p.id}-to" placeholder="to" aria-label="Range of “${esc(p.name)}” to" autocomplete="off">
+      <button class="btn small away" data-prop-remove="${p.id}" data-cat="${category.id}" data-focus="prop-${p.id}-remove" aria-label="Remove the property “${esc(p.name)}”">Remove</button>
+    </div>`;
+  const properties = book.propertiesOf(category);
+  return `<div class="props" role="group" aria-labelledby="props-${category.id}"><b id="props-${category.id}">${label}</b>
+      <div class="propRow propHead small" aria-hidden="true"><span>Property</span><span>Range from</span><span>to</span><span></span></div>
+      ${properties.map(row).join('')}
+      <div class="propRow propNew"><input class="field small" data-prop-new="${category.id}" data-focus="prop-new-${category.id}" placeholder="New property" aria-label="New property of “${esc(category.name)}”" aria-describedby="propError-${category.id}" autocomplete="off"></div>
+      <p class="formError" id="propError-${category.id}" role="alert"></p>
+      <p data-help="${label}">A property is a characteristic of the ${groupWords(ws.project.method).one}; its dimension is how it varies, from one end of the range to the other (Strauss and Corbin 1990; Charmaz 2014). Each new property is dated, so the saturation step can show when a ${groupWords(ws.project.method).one} last gained one.</p>
+    </div>`;
+}
+
 function aspectsHtml(ws, category, otherPlaceholder) {
+  if (propertiesLabel(ws.project.method)) {
+    return `<label class="diff"><b>Definition</b>
+      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What this ${groupWords(ws.project.method).one} is, in your words">${esc(category.difference)}</textarea></label>
+    ${propertiesHtml(ws, category)}`;
+  }
   if (!isPhen(ws)) {
     return `<label class="diff"><b>What makes it different</b>
       <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="3" placeholder="${esc(otherPlaceholder)}">${esc(category.difference)}</textarea></label>`;
@@ -338,6 +365,7 @@ function wire(body, ws) {
     area.oninput = () => ws.writeAspect(category(), area.dataset.aspect, area.value);
     area.onchange = () => ws.noteAspect(category(), area.dataset.aspect);
   }
+  wireProperties(body, ws);
   for (const button of $$('[data-order]', body)) button.onclick = () => ws.moveInOutcomeSpace(book.byId(button.dataset.order), Number(button.dataset.step));
   for (const box of $$('[data-same]', body)) box.onchange = () => ws.setSameLevel(book.byId(box.dataset.same), box.checked);
   $('#newCategoryParent', body)?.addEventListener('change', (event) => { ws.newCategoryParent = event.target.value || null; });
@@ -371,6 +399,55 @@ function wire(body, ws) {
       event.preventDefault();
       const code = event.dataTransfer.getData('text/plain');
       if (code) ws.moveCode(code, zone.dataset.drop === 'loose' ? null : zone.dataset.drop);
+    };
+  }
+}
+
+// Design round 42: properties are kept as typed; the audit trail gets a
+// line when a box is left. Enter in a range box goes on to the next row.
+function wireProperties(body, ws) {
+  const book = ws.project.categories;
+  const errorFor = (input) => $(`#propError-${input.dataset.cat}`, body);
+  for (const input of $$('[data-prop]', body)) {
+    const category = () => book.byId(input.dataset.cat);
+    const property = () => book.property(category(), input.dataset.prop);
+    const field = input.dataset.propField;
+    input.oninput = () => {
+      if (field !== 'name') ws.writeProperty(category(), property(), field, input.value);
+    };
+    input.onchange = () => {
+      try {
+        ws.noteProperty(category(), property(), field, input.value);
+        errorFor(input).textContent = '';
+      } catch (error) {
+        errorFor(input).textContent = error.message;
+        input.value = property()[field];
+      }
+    };
+    input.onkeydown = (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      const row = input.closest('.propRow');
+      const next = field === 'to' ? row.nextElementSibling?.querySelector('input') : input.nextElementSibling;
+      next?.focus(); // leaving the box writes it, as on Tab
+    };
+  }
+  for (const input of $$('[data-prop-new]', body)) {
+    const add = () => {
+      if (!input.value.trim()) return;
+      try {
+        ws.addProperty(book.byId(input.dataset.propNew), input.value);
+      } catch (error) {
+        errorFor({ dataset: { cat: input.dataset.propNew } }).textContent = error.message;
+      }
+    };
+    input.onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); add(); } };
+    input.onchange = add;
+  }
+  for (const button of $$('[data-prop-remove]', body)) {
+    button.onclick = () => {
+      const category = book.byId(button.dataset.cat);
+      ws.removeProperty(category, book.property(category, button.dataset.propRemove));
     };
   }
 }

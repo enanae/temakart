@@ -1080,3 +1080,25 @@ Settings	software: settings (every tool); folded clustering settings before the 
 Next most different: …	field: Patton, maximum variation (kept on purpose); followed by the waiting line
 Next time, start at Where I stopped …	plain: design round 41, a memo on the project names where to start next time (the overview says where you stopped)
 Where I stopped	plain: design round 41, the default of "Next time, start at" (same words as the overview)
+Properties and dimensions	field: Strauss and Corbin 1990; Corbin and Strauss 2015 (properties and dimensions of a category; design round 42)
+Properties	field: Charmaz 2014 ch. 7; Glaser 1978 (properties of a category; design round 42)
+Properties: …	field: Strauss and Corbin 1990 (category properties, in the exported description)
+Property “…”	field: Strauss and Corbin 1990 (property of a category)
+Property	field: Strauss and Corbin 1990 (property of a category)
+Range of “…” from	field: Corbin and Strauss 2015 (dimensional range of a property)
+Range of “…” to	field: Corbin and Strauss 2015 (dimensional range of a property)
+Remove the property “…”	plain: Remove, as for codes and categories
+from	field: Corbin and Strauss 2015 (a dimension ranges from one end to the other)
+to	field: Corbin and Strauss 2015 (a dimension ranges from one end to the other)
+New property of “…”	plain: as "New category" (design round 42)
+New property	plain: as "New category" (design round 42)
+What this … is, in your words	field: Charmaz 2014 (define the category)
+Wrote the definition of “…”: “…”	field: Charmaz 2014 (define the category); audit trail line
+Cleared the definition of “…”	field: Charmaz 2014; audit trail line
+Added the property “…” to “…”	field: Strauss and Corbin 1990; audit trail line
+Renamed the property “…” of “…” to “…”	field: Strauss and Corbin 1990; audit trail line
+Cleared the range of “…” in “…”	field: Corbin and Strauss 2015 (dimensional range); audit trail line
+Removed the property “…” from “…”	field: Strauss and Corbin 1990; audit trail line
+Initial codes	field: Charmaz 2014 (initial coding)
+Memos on this code	plain: as "Memos on this answer"
+Last new property, at answer	field: Charmaz 2014 (saturated when new data no longer brings out new properties); same form as "Last new code, at answer"
