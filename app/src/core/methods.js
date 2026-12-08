@@ -448,6 +448,16 @@ export function startOf(method) {
 // came from (directed D2, hybrid H1, template F10).
 export const startsFromCodebook = (method) => startOf(method) !== 'inductive';
 
+// Design round 55 (method review, causes 3 and 9): kinds whose sources
+// warn against reading how many students have something as how much it
+// matters. Their interpretive screens and report show no student counts
+// until the person switches them on; Compare groups and every export
+// always count (Braun and Clarke 2021; Elo and Kyngäs 2008; Graneheim
+// and Lundman 2004; Charmaz 2014; Marton and Booth 1997; Gale et al.
+// 2013; Timmermans and Tavory 2012).
+const COUNTS_OFF = new Set(['ta/reflexive', 'ta/codebook', 'qca/eloKyngas', 'qca/graneheim', 'qca/malterud', 'gt/constructivist', 'gt/straussian', 'gt/classic', 'gt/tjora', 'phen/marton', 'phen/akerlind', 'fw/gale', 'hyb/fereday', 'abd/timmermans']);
+export const countsByDefault = (method) => !method || !COUNTS_OFF.has(`${method.id}/${method.kind}`);
+
 // Epic K3: the method's own word for a group of codes, for the screens
 // they share. Methods whose groups are codes (counting methods) group
 // codes into categories.

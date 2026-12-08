@@ -13,6 +13,7 @@ import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { themeMapHtml, wireThemeMap } from './themeMap.js';
 import { hlName, hlStyle } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
+import { countsSwitchHtml, wireCountsSwitch } from '../countsSwitch.js';
 
 function codeCount(ws, code) {
   return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
@@ -172,7 +173,7 @@ function categoryCard(ws, category) {
     ${open ? `<div class="catAspects">${aspects}</div>` : ''}
     ${category.difference && !open && !ws.catOpen?.has(category.id) ? `<p class="small catDifference">${esc(category.difference)}</p>` : ''}
     <details class="catMore" data-cat-more="${category.id}"${ws.catOpen?.has(category.id) || ws.memoWriting?.key?.endsWith(`|${category.id}`) ? ' open' : ''}>
-      <summary class="small"><span class="catSize">${rulerHtml(students, most)}<span>${plural(students, 'student')}${children.length ? ', counting the ones under it' : ''}</span></span> <span class="catMoreLabel">Details</span></summary>
+      <summary class="small">${ws.project.countsShown() ? `<span class="catSize">${rulerHtml(students, most)}<span>${plural(students, 'student')}${children.length ? ', counting the ones under it' : ''}</span></span> ` : ''}<span class="catMoreLabel">Details</span></summary>
       ${groupUnderHtml(ws, category)}
       ${open ? '' : aspects}
       ${memoBlockHtml({ kind: 'category', ref: category.id }, ws.memosAbout({ kind: 'category', ref: category.id }), ws.memoWriting)}
@@ -291,7 +292,8 @@ function toolTitle(ws, view) {
   if (view === 'define') return `<h2 class="toolHead">${g.Many}: names and definitions</h2>`;
   if (view === 'map' && isPhen(ws)) return '<h2 class="toolHead">Outcome space</h2>';
   if (view === 'map') return `<h2 class="toolHead">${g.Many} on a map</h2>`;
-  return `<h2 class="toolHead">Your codes and ${g.many}</h2><span class="small studentsKey" aria-label="Numbers count students, not answers."><span class="count students" aria-hidden="true">12</span> = 12 students</span>`;
+  const key = ws.project.countsShown() ? '<span class="small studentsKey" aria-label="Numbers count students, not answers."><span class="count students" aria-hidden="true">12</span> = 12 students</span>' : '';
+  return `<h2 class="toolHead">Your codes and ${g.many}</h2>${key}${countsSwitchHtml(ws)}`;
 }
 
 export function renderCategoriesTab(body, ws) {
@@ -310,6 +312,7 @@ export function renderCategoriesTab(body, ws) {
 
 function wire(body, ws) {
   for (const button of $$('[data-view]', body)) button.onclick = () => ws.showCategoryView(button.dataset.view);
+  wireCountsSwitch(body, ws);
   wireReadyLine(body, ws);
   const book = ws.project.categories;
 

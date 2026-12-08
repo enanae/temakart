@@ -8,7 +8,8 @@ import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { piecesHtml } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
-import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, MAIN } from '../core/report.js';
+import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
+import { countsSwitchHtml, wireCountsSwitch } from './countsSwitch.js';
 import { levelName, propertiesLabel } from '../core/methods.js';
 import { matrixHtml, wordsHtml } from './reportMain.js';
 import { extrasHtml } from './reportProducts.js';
@@ -53,19 +54,30 @@ const quotesHtml = (ws, quotes, where) => (quotes.length
 
 // Design round 14: the report shows the group table of Compare groups
 // wherever the route has that step, so results are counted one way.
+// Design round 55: where the kind does not count, the group table waits
+// behind the counts switch (Compare groups and the exports still count).
 function extrasFor(project) {
-  const extras = extrasOf(project);
+  const extras = extrasOf(project).filter((part) => part !== 'counts' || project.countsShown());
   const compares = project.method && routeOf(project).some((s) => s.tool === 'compare');
-  return compares && !extras.includes('counts') ? ['counts', ...extras] : extras;
+  return compares && project.countsShown() && !extras.includes('counts') ? ['counts', ...extras] : extras;
 }
 
+// Design round 55 (method review, cause 3): the report opens on the
+// kind's own result. Grounded theory leads with the core category and how
+// the categories relate; abductive analysis with the surprises for each
+// theory brought. The categories with quotes follow.
 function productHtml(ws, context) {
-  const extras = extrasHtml(ws, extrasFor(ws.project), context);
+  const parts = extrasFor(ws.project);
+  const lead = parts.filter((part) => leadOf(ws.project).includes(part));
+  const extras = extrasHtml(ws, parts.filter((part) => !lead.includes(part)), context);
+  const first = extrasHtml(ws, lead, context);
   const main = mainOf(ws.project);
   if (main === MAIN.WORDS) return `${wordsHtml(ws, context, (quotes, where) => quotesHtml(ws, quotes, where))}${extras}`;
   const groups = groupsHtml(ws);
-  return main === MAIN.MATRIX ? `${matrixHtml(ws, context)}<h4 class="reportPart">Themes with quotes</h4>${groups}${extras}` : `${groups}${extras}`;
+  if (main === MAIN.MATRIX) return `${matrixHtml(ws, context)}<h4 class="reportPart">Themes with quotes</h4>${groups}${extras}`;
+  return lead.length ? `${first}<h4 class="reportPart">${esc(capitalised(ws.project.method?.called ?? 'categories'))} with quotes</h4>${groups}${extras}` : `${groups}${extras}`;
 }
+const capitalised = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 // Design round 44: a grounded theory category shows its definition and
 // its properties with their ranges; other methods what sets it apart.
@@ -90,7 +102,7 @@ function groupsHtml(ws) {
   const levelOf = (category) => levelName(project.method, book.heightOf(book.topOf(category)), book.depthOf(category));
   const blocks = groups.map(({ category, codes, quotes, number, depth }) => `<section class="reportCat${depth ? ' reportSub' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}">
     <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}">${hlName(category, `${levels ? `${number} ` : ''}${esc(category.name)}`)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
-    <p class="small">${plural(studentsIn(project, category, personOf), 'student')}${codes.length ? ` · codes: ${codes.map(esc).join(', ')}` : ' · no codes yet'}</p>
+    <p class="small">${[project.countsShown() ? plural(studentsIn(project, category, personOf), 'student') : '', codes.length ? `codes: ${codes.map(esc).join(', ')}` : 'no codes yet'].filter(Boolean).join(' · ')}</p>
     ${categoryText(project, category)}
     ${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}</section>`).join('');
   const rest = loose.length ? `<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
@@ -164,7 +176,7 @@ export function renderReportStep(body, ws) {
   const context = contextOf(ws);
   body.innerHTML = `<div class="reportStep">
     <h2 class="toolHead">${esc(label)}</h2>
-    <section class="reportProduct" aria-labelledby="productTitle"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${productHtml(ws, context)}</section>
+    <section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>
     <div class="nav"><button class="btn show" id="reportOutputs" data-focus="reportOutputs">Draft and exports</button></div></div>`;
   wireReport(body, ws);
   $('#reportOutputs', body).onclick = () => ws.projectBar?.open('outputs');
@@ -197,6 +209,7 @@ export function renderOutputs(box, ws, draw) {
 
 function wireReport(body, ws) {
   const { project } = ws;
+  wireCountsSwitch(body, ws);
   wireReadyLine(body, ws);
   const who = (quote) => ws.quoteWho?.(quote.answerId) ?? `answer ${quote.answerId}`;
   for (const button of $$('[data-out]', body)) {

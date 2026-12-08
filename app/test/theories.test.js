@@ -69,7 +69,7 @@ test('preconceptions are bracketing only in phenomenography; abduction brings th
 test('the abductive report lists surprises per theory, and the draft names the theories', () => {
   const p = abductive();
   assert.deepEqual(extrasOf(p), ['surprises', 'memos']);
-  assert.match(productName(p), /surprises for each theory/);
+  assert.match(productName(p), /^Surprises for each theory/); // design round 55: the result leads
   const theory = p.addTheory('Communities of practice', 'a shared language');
   p.toggleSurprise('a1', theory.id, 'Student 1');
   const text = methodDraft(p, facts).map((s) => s.text).join(' ');
