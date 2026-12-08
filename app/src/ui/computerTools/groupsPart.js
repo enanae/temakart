@@ -227,8 +227,11 @@ export function groupsPartHtml(options) {
     ${nav}
     <div id="ctResult"></div>`;
   }
-  return `<details class="ctSettings"${open}><summary class="btn small show">Settings and rerun</summary>${kindsHtml}${sentence}${nav}</details>
-    <div id="ctResult"></div>`;
+  // Guidelines round and round 15 cause 3 (8 Dec): once there are
+  // clusters, reading and naming them comes first; how they were made, how
+  // stable they are and the settings to rerun follow under them.
+  return `<div id="ctResult"></div>
+    <details class="ctSettings"${open}><summary class="btn small show">Settings and rerun</summary>${kindsHtml}${sentence}${nav}</details>`;
 }
 
 export function wireGroupsPart(part, options) {
@@ -386,7 +389,8 @@ function showRun(part, options, visit, run) {
   // when this run is drawn, once; the saved project keeps the result.
   if (project.computerTools.patterns.some((p) => p.runAt !== run.at) && carryNames(project, run, what).carried.length) options.onChange();
   const elsewhere = project.computerTools.patterns.filter((p) => p.runAt !== run.at);
-  box.innerHTML = `${elsewhere.length ? `<p class="ctElsewhere small">Named in an earlier run, with no matching ${noun} in this one: ${elsewhere.map((p) => `<span class="ctPatternName">“${esc(p.name)}”</span> ${plural(p.answerIds.length, 'answer')}`).join(', ')}. They stay in Pattern refinement, under Read.</p>` : ''}<p class="ctStable">${plural(groups.length, noun)}${run.picked && run.sweep ? `, the most stable number from ${run.sweep[0].k} to ${run.sweep.at(-1).k}` : ''}${outside ? `, ${plural(outside, what.unit)} in no ${noun}` : ''}. ${esc(stableLine(run, noun, what.unit))}</p>
+  const made = `<p class="ctStable">${plural(groups.length, noun)}${run.picked && run.sweep ? `, the most stable number from ${run.sweep[0].k} to ${run.sweep.at(-1).k}` : ''}${outside ? `, ${plural(outside, what.unit)} in no ${noun}` : ''}. ${esc(stableLine(run, noun, what.unit))}</p>`;
+  box.innerHTML = `${elsewhere.length ? `<p class="ctElsewhere small">Named in an earlier run, with no matching ${noun} in this one: ${elsewhere.map((p) => `<span class="ctPatternName">“${esc(p.name)}”</span> ${plural(p.answerIds.length, 'answer')}`).join(', ')}. They stay in Pattern refinement, under Read.</p>` : ''}
     <div class="ctGroupsAndMap">
       <div>
         <p class="famProgress"><b>${esc(readLine(run))}</b> · ${read} of ${plural(total, what.unit)}</p>
@@ -395,8 +399,9 @@ function showRun(part, options, visit, run) {
       </div>
       ${run.kind === GROUP_KINDS.CLUSTER ? '<div class="ctMapBeside" id="ctMap" aria-hidden="true"></div>' : ''}
     </div>
+    <section class="ctHowMade" aria-label="How these ${noun}s were made">${made}
     ${visit.running ? '' : barsHtml(hasNumber(run.settings.method) ? run.sweep : null, run.settings.k, noun)}
-    ${earlierHtml(visit, run)}`;
+    ${earlierHtml(visit, run)}</section>`;
   for (const b of $$('[data-sweep-k]', box)) b.onclick = () => showNumber(options, visit, Number(b.dataset.sweepK));
   for (const b of $$('[data-ct-group]', box)) b.onclick = () => { visit.open = Number(b.dataset.ctGroup); visit.memo = null; visit.nameError = ''; options.redraw(`ctGroup${visit.open}`); };
   const nameForm = $('.ctName', box);
@@ -496,8 +501,48 @@ async function drawMap(box, options, run, groups, at, what) {
     if (!map.isConnected) return;
     // Design round 31: a run on one question names its items by their place in the whole list.
     const full = (i) => (what.fullIndex ? what.fullIndex[i] : i);
-    renderAreaMap(map, { layout: { positions }, groups: groups.map((g) => ({ indexes: g.indexes.map(full) })), unit: what.unit, name: NOUN[run.kind], picture: true, chosen: at });
+    const onPick = (n) => { const visit = visits.get(options.fileName); if (!visit) return; visit.open = n; visit.memo = null; visit.nameError = ''; options.redraw(`ctGroup${n}`); };
+    renderAreaMap(map, { layout: { positions }, groups: groups.map((g) => ({ indexes: g.indexes.map(full) })), unit: what.unit, name: NOUN[run.kind], picture: true, chosen: at, onPick });
   } catch {
     map.remove();
   }
+}
+
+// The guidelines round (8 Dec 2026, double diamond round 2 lock): on a
+// laptop the clusters are listed in the list of steps (ui/stepThings.js),
+// in their own numbers' order, so the list, the map's counts and the
+// headings agree. The lines in the step stay for narrow windows.
+export function clusterThings(ws) {
+  const visit = visits.get(ws.fileName);
+  const run = visit && shownRun(ws.project, visit);
+  if (!run || visit.running) return [];
+  const groups = shownGroups(run);
+  const done = new Set(run.read);
+  const at = visit.open ?? groups.findIndex((g) => !done.has(g.k));
+  const noun = NOUN[run.kind];
+  const unitNoun = run.unit === 'paragraph' ? 'paragraph' : 'answer';
+  const most = Math.max(1, ...groups.map((g) => g.indexes.length));
+  return groups.map((g, n) => {
+    const pattern = patternOf(ws.project.computerTools.patterns, run, g.k);
+    const read = done.has(g.k);
+    return {
+      id: String(n),
+      nameHtml: `${esc(noun.charAt(0).toUpperCase() + noun.slice(1))} ${n + 1}${pattern ? ` <span class="ctPatternName">“${esc(pattern.name)}”</span>` : ''}`,
+      count: `${plural(g.indexes.length, unitNoun)}${read ? ', read' : ''}`,
+      share: [g.indexes.length, most],
+      colour: null,
+      left: read ? 0 : 1,
+      current: n === at,
+    };
+  });
+}
+
+export function pickCluster(ws, id, container) {
+  const visit = visits.get(ws.fileName);
+  if (!visit) return;
+  visit.open = Number(id);
+  visit.memo = null;
+  visit.nameError = '';
+  ws.render();
+  container.querySelector(`#ctGroupHead${Number(id)}`)?.focus({ preventScroll: true });
 }

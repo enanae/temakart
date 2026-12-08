@@ -47,7 +47,7 @@ export function pickMainMove(root) {
 
 export function markMainMove(root) {
   const main = pickMainMove(root);
-  for (const el of root.querySelectorAll('.main')) if (el !== main && el.matches('.btn')) el.classList.remove('main');
+  for (const el of root.querySelectorAll('.main')) if (el !== main && el.matches('.btn, .railThing')) el.classList.remove('main');
   main?.classList.add('main');
 }
 

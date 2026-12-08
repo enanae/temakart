@@ -1856,8 +1856,8 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
   .work:not(.atHome) .route .railThings{display:grid;gap:2px;list-style:none;margin:2px 0 6px 30px;padding:0;max-height:calc(100vh - 360px);overflow-y:auto}
   .railThing{display:grid;gap:3px;width:100%;text-align:left;padding:5px 8px;border:1px solid transparent;border-radius:8px;background:none;font:600 var(--t-foot)/1.25 "Figtree",system-ui,sans-serif;color:var(--ink);cursor:pointer}
   .railThing:hover{background:var(--panel);border-color:var(--line)}
-  .railThing.btn{justify-content:stretch;min-height:0}
   .railThing .railThingCount{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;color:var(--soft);font-weight:400}
+  .work:not(.atHome) .railThing.main{background:var(--dblue);border-color:var(--dblue);color:#fff}
   .railThing.main .railThingCount{color:inherit}
 }
 .reviewBoard{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px;margin:8px 0 16px;align-items:start}
@@ -1882,10 +1882,6 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .tagX:hover{color:var(--ink)}
 .reviewDone{margin:0;color:var(--soft)}
 .reviewOutsideList{margin:0;padding-left:20px;display:grid;gap:12px}
-@media (min-width:1024px){
-  .work:not(.atHome) .railThing.btn{white-space:normal;justify-content:stretch;align-items:stretch;flex-direction:column;display:grid}
-  .work .route .railThing.btn::before{display:none}
-}
 @media (min-width:1024px){
   .work:not(.atHome) .railThing[aria-current="true"]:not(.main){background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
   .railThing .railThingCount.plain{grid-template-columns:1fr}
