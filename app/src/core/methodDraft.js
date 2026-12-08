@@ -268,6 +268,14 @@ export function computerHelpLines(project, facts, tagged = false) {
       line(`In Pattern confirmation I checked ${checked.length === 1 ? 'the name' : 'each name'} on a random sample of answers to the same question, half from the cluster and half from outside it, without seeing which was which until I had decided (Nelson 2020): ${checked.map(result).join('; ')}.`);
     }
   }
+  // Coordinator 8 Dec: the computer finds least typical answers; negative
+  // cases are the ones the researcher judged to contradict the code.
+  const leastRead = entries.filter((t) => /^(Least typical for|Negative case for) “/.test(t)).length;
+  if (leastRead) {
+    const negative = entries.filter((t) => /^Negative case for “/.test(t)).length;
+    about = ['negativeCases'];
+    line(`I read ${count(leastRead, 'coded answer')} that the computer placed least like the rest of their code, and judged ${negative ? count(negative, 'of them', 'of them') : 'none of them'} to contradict the code (negative case analysis; Lincoln and Guba 1985).`);
+  }
   if (facts.modelId && (fromSimilar || accepted || runs.length || project.help === HELP.WHILE)) {
     about = [...READ, 'growTheme', 'negativeCases', 'outliers'];
     line('The embedding model can miss irony, some negations and very short answers, and suggestions seen while coding can anchor the coder (Parasuraman and Manzey 2010).');
