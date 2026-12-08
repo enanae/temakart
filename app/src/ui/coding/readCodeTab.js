@@ -10,6 +10,9 @@ import { codeTint } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
+import { changeHtml, wireChange, CHANGE_SCOPE } from './changeBar.js';
+import { changeName } from '../../core/changes.js';
+import { buildsAcrossQuestions } from '../../core/surveyFit.js';
 import { codingWords, methodById, HELPS, groupWords, readsBeforeCoding, startsFromCodebook, codesWholeAnswers } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
 import { WIDE } from '../frameRail.js';
@@ -219,7 +222,8 @@ function questionScope(ws) {
   const sample = ws.project.codingSample;
   const first = ws.project.activeSample; // design round 42
   const check = sampleProgress(ws.project);
-  if (questions.length < 2 && !patterns.length && !sample && !check && !first) return '';
+  const changes = ws.project.openChanges(); // design round 58
+  if (questions.length < 2 && !patterns.length && !sample && !check && !first && !changes.length) return '';
   const chosen = ws.project.codingQuestion;
   const pattern = ws.project.codingPattern;
   const option = (value, label, selected) => `<option value="${esc(value)}"${selected ? ' selected' : ''}>${esc(label)}</option>`;
@@ -237,7 +241,18 @@ function questionScope(ws) {
   const remaining = first && !matchMedia(WIDE).matches ? option('remaining', 'the remaining answers', false) : '';
   // Design round 43: the reliability sample, with how far it is coded.
   const checkOption = check ? option(`p:${RELIABILITY}`, `the reliability sample · ${check.done} of ${check.size} read`, pattern === RELIABILITY) : '';
-  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${questionOptions}${patternOptions}${sampleOption}</select></label>`;
+  // Design round 58: the answers a change reopened, as in the list of steps.
+  const changeOptions = changes.length ? `<optgroup label="To look at again">${changes.map((c) => option(`p:${CHANGE_SCOPE}${c.id}`, `${changeName(c).replace(/^Since/, 'since')}${c.required ? ` · ${plural(c.ids.length, 'answer')}` : ''}`, pattern === `${CHANGE_SCOPE}${c.id}`)).join('')}</optgroup>` : '';
+  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${questionOptions}${patternOptions}${sampleOption}${changeOptions}</select></label>`;
+}
+
+// Design round 59: in kinds that build themes across the questions, one
+// line beside the Read list while it keeps to one question.
+function acrossLine(ws) {
+  const { project } = ws;
+  if (project.codingQuestion === null || project.codingPattern !== null || !buildsAcrossQuestions(project.method)) return '';
+  const n = new Set(ws.answers.map((a) => a.question)).size;
+  return `<p class="small acrossLine">Your ${esc(groupWords(project.method).many)} are built across all ${n} questions.</p>`;
 }
 
 // The student's answers, in file order, as indexes; one entry when the
@@ -477,7 +492,10 @@ export function renderReadCodeTab(body, ws) {
   const answer = ws.answer(ws.current);
   const prompt = promptName(ws, answer.question);
   const parts = !codesWholeAnswers(ws.project.method);
-  const sentences = parts && hasSentences(answer.text);
+  // Design round 59: on short survey answers the whole answer is the unit;
+  // sentences are not offered to click, but words can still be selected.
+  const choosing = parts && !ws.isSurveyFile();
+  const sentences = choosing && hasSentences(answer.text);
   const inList = listMode(ws);
   // First-session study: no "Codes for this answer" block before the first code; the field says what to do.
   // Stillness sweep (8 Dec): the field comes before the answer's codes, so a code just added shows
@@ -494,7 +512,7 @@ export function renderReadCodeTab(body, ws) {
   const here = `<div class="meta">${metaLine(ws)}</div>
       ${similarInRow ? pageTabs(ws) : ''}
       ${prompt && !inList ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
-      <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer, { sentences: parts }))}</p>
+      <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer, { sentences: choosing }))}</p>
       ${valueRows(ws)}
       <div class="codeDock">
       <form class="newTheme" id="newCode">
@@ -507,6 +525,7 @@ export function renderReadCodeTab(body, ws) {
         <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
       </div>
       ${surpriseHtml(ws.project, answer.id)}
+      ${changeHtml(ws, answer.id)}
       </div>
       <p class="small keyLine" id="codeKeys">${keyText}</p>
       ${sentences ? '<p class="small" id="partKeys">Click a sentence or select words to code part of it.<span class="keyLine"> Keys: ↓ ↑, Shift+↓, C.</span></p>' : ''}
@@ -537,7 +556,7 @@ export function renderReadCodeTab(body, ws) {
       ${work}
     </div>
     <div class="side pane" id="side">
-      ${scopeHtml ? `<div class="sideRead">${scopeHtml}</div>` : ''}
+      ${scopeHtml ? `<div class="sideRead">${scopeHtml}${acrossLine(ws)}</div>` : ''}
       ${changedBookLine(ws)}
       ${similarInRow ? `<h2>Your codes</h2>${yourCodes(ws)}` : sidePanel(ws)}
       ${varietyBar(ws)}
@@ -694,6 +713,11 @@ function wire(body, ws) {
     scope.onchange = () => {
       ws.focusNext('questionScope');
       if (scope.value === 'remaining') { ws.codeRemaining(); return; } // design round 42
+      if (scope.value.startsWith(`p:${CHANGE_SCOPE}`)) {
+        const change = ws.project.openChanges().find((c) => `p:${CHANGE_SCOPE}${c.id}` === scope.value);
+        if (change) ws.readChange(change);
+        return;
+      }
       if (scope.value.startsWith('p:')) {
         ws.readPattern(scope.value.slice(2), scope.value === `p:${RELIABILITY}` ? 'the reliability sample' : scope.value === `p:${SAMPLE}` ? `the theoretical sample ${scope.selectedOptions[0].textContent.split(' · ')[0]}` : scope.value === `p:${UNNAMED}` ? 'the unnamed clusters' : `the pattern ${scope.selectedOptions[0].textContent.split(' · ')[0]}`);
         return;
@@ -737,6 +761,7 @@ function wire(body, ws) {
   };
 
   wireSurprise(body, ws, () => ({ answerId: ws.answer(ws.current).id, label: ws.studentName(ws.current) }));
+  wireChange(body, ws);
   for (const chip of $$('[data-peek]', body)) chip.onclick = () => ws.peek(chip.dataset.peek);
   for (const b of $$('[data-value]', body)) b.onclick = () => ws.pressValue(b.dataset.value, b.dataset.focus);
   // A value's number on the keyboard, in its variable's row.

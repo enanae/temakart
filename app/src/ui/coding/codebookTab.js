@@ -3,6 +3,7 @@
 // which codes are defined; the card on the right holds the name,
 // definition, example and coding rule, and is where a code is renamed,
 // merged or split. Each change goes to the audit trail.
+import { CHANGE } from '../../core/changes.js';
 import { hlName } from '../highlight.js';
 import { usesVariables, variableOf, valueNumber, answersWithTwoValues, isOrdinal } from '../../core/variables.js';
 import { $, $$, esc } from '../dom.js';
@@ -197,26 +198,19 @@ function suggestedLine(ws, code) {
 }
 
 // A2: when the definition or rule last changed, and which answers were
-// coded before that, so they can be rechecked.
+// coded before that. Design round 58: those answers are read again in the
+// coding screen, as the item in the list of steps does (one home).
 function changeLine(ws, code) {
   const change = ws.project.codeCards.lastChange(code);
-  if (change === null) return '';
-  const before = ws.project.codedBeforeChange(code).length;
+  if (change === null || ws.project.codeCards.of(code).versions.length < 2) return ''; // the first definition is not a change
+  const open = ws.project.openChanges().find((c) => c.what === CHANGE.DEFINITION && c.label === code);
   const earlier = ws.project.codeCards.earlier(code).length;
-  const status = before ? `${plural(before, 'answer')} coded before that` : 'every answer was coded or rechecked after that';
-  const recheckOpen = ws.bookPanel === 'recheck';
+  const status = open ? `${plural(open.ids.length, 'answer')} coded before that` : 'every answer was coded or rechecked after that';
   const buttons = [
-    before ? `<button class="btn small show showHide${recheckOpen ? ' on' : ''}" data-panel="recheck" data-focus="panel-recheck" aria-expanded="${recheckOpen}">Recheck ${plural(before, 'answer')}</button>` : '',
+    open ? `<button class="btn small go" data-recheck data-focus="recheck">Look at ${plural(open.ids.length, 'answer')} again</button>` : '',
     earlier ? panelButton(ws, 'versions', code) : '',
   ].join('');
   return `<div class="changeLine"><p class="small" tabindex="-1" data-focus="recheckDone">Definition or rule last changed ${esc(when(change))} · ${status}</p>${buttons ? `<div class="nav">${buttons}</div>` : ''}</div>`;
-}
-
-function recheckList(ws, code) {
-  const lines = ws.project.codedBeforeChange(code).map((id) => answerLine(ws, id)).filter(Boolean);
-  return `<div class="bookForm"><p class="small">These answers got “${esc(code)}” before the definition or rule last changed. Does the code still fit?</p>
-    <div class="bookAnswers">${lines.map(({ i, html, who }, k) => `<div class="bookAnswer"><p><span class="t">${html}</span> <small>${esc(who)}</small></p>
-      <div class="nav"><button class="btn small decide" data-fits="${i}" data-focus="recheck-${k}">Still fits</button><button class="btn small go" data-go="${i}" data-focus="recheckGo-${k}">Open in ${coding(ws)}</button></div></div>`).join('')}</div></div>`;
 }
 
 function versionList(ws, code) {
@@ -257,7 +251,6 @@ function panelBody(ws, code) {
     case 'example': return answerList(ws, code, 'example');
     case 'merge': return mergePanel(ws, code);
     case 'split': return splitPanel(ws, code);
-    case 'recheck': return recheckList(ws, code);
     case 'versions': return versionList(ws, code);
     default: return '';
   }
@@ -344,7 +337,7 @@ function card(ws, code) {
       <input class="field" data-card="source" data-focus="card-source" value="${esc(source)}" placeholder="Where it comes from: a theory, an earlier study, the interview guide" autocomplete="off"></label>` : ''}
     ${changeLine(ws, code)}
     ${suggestedLine(ws, code)}
-    ${['recheck', 'versions'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
+    ${['versions'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
     <div class="cardActs nav">${['merge', 'split', 'answers'].map((p) => panelButton(ws, p, code)).join('')}<button class="btn small" id="bookClose" data-focus="bookClose">${PANELS.close}</button></div>
     ${['merge', 'split', 'answers'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
     ${categoryLine(ws, code)}
@@ -454,7 +447,7 @@ function wire(body, ws, code) {
   for (const row of $$('[data-book]', body)) row.onclick = () => ws.chooseBookCode(row.dataset.book);
   for (const button of $$('[data-panel]', body)) {
     const panel = button.dataset.panel;
-    const firstFocus = { answers: 'answers-0', example: 'example-0', merge: 'mergeInto', split: 'split-0', recheck: 'recheck-0', versions: 'panel-versions', suggested: 'suggested-0' }[panel];
+    const firstFocus = { answers: 'answers-0', example: 'example-0', merge: 'mergeInto', split: 'split-0', versions: 'panel-versions', suggested: 'suggested-0' }[panel];
     button.onclick = () => {
       ws.showBookPanel(panel, firstFocus);
     };
@@ -491,7 +484,11 @@ function wire(body, ws, code) {
 
   for (const button of $$('[data-example]', body)) button.onclick = () => ws.chooseExample(code, ws.answer(Number(button.dataset.example)).id);
   for (const button of $$('[data-go]', body)) button.onclick = () => ws.go(Number(button.dataset.go));
-  for (const button of $$('[data-fits]', body)) button.onclick = () => ws.stillFits(code, Number(button.dataset.fits));
+  const recheck = $('[data-recheck]', body);
+  if (recheck) recheck.onclick = () => {
+    const open = ws.project.openChanges().find((c) => c.what === CHANGE.DEFINITION && c.label === code);
+    if (open) ws.readChange(open);
+  };
 
   $('#mergeForm', body)?.addEventListener('submit', (event) => {
     event.preventDefault();

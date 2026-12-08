@@ -14,6 +14,7 @@
 // never a name) and its two most typical answers, so a question of 117
 // answers fits about two screens. It is the default order where the
 // method's computer help is "while reading".
+import { headOf } from '../../core/wordList.js';
 import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
@@ -56,16 +57,18 @@ export function renderFamiliariseTab(body, ws) {
   let at = list.findIndex((iv) => iv.personId === fam.current);
   if (at < 0) { at = 0; fam.open(list[0].personId); ws.save(); }
   const interview = list[at];
+  // Design round 59: survey answers are a student's answers, not an interview.
+  const who = ws.isSurveyFile() ? 'student' : 'interview';
   const memos = ws.project.memos.about('interview', interview.personId);
   const draft = ws.interviewDraft?.personId === interview.personId ? ws.interviewDraft.text : '';
   body.innerHTML = `<div class="famStep">
     <div class="famBar">
       <div class="nav moveBar">
         <button class="btn back" id="famBack" data-focus="famBack" aria-keyshortcuts="K"${at ? '' : ' disabled'}><span aria-hidden="true">←</span> Back ${key('K')}</button>
-        <button class="btn go" id="famNext" data-focus="famNext" aria-keyshortcuts="J"${at < list.length - 1 ? '' : ' disabled'}>Next interview ${key('J')}</button>
+        <button class="btn go" id="famNext" data-focus="famNext" aria-keyshortcuts="J"${at < list.length - 1 ? '' : ' disabled'}>Next ${who} ${key('J')}</button>
       </div>
       ${modeChoice(MODES.INTERVIEW)}
-      <p class="famCount" role="status"><b>Interview ${at + 1} of ${list.length}</b> · ${fam.read.size} read${fam.order === ORDERS.SPREAD ? ' · taking turns between groups; group names stay hidden' : ''}</p>
+      <p class="famCount" role="status"><b>${who === 'student' ? 'Student' : 'Interview'} ${at + 1} of ${list.length}</b> · ${fam.read.size} read${fam.order === ORDERS.SPREAD ? ' · taking turns between groups; group names stay hidden' : ''}</p>
       <label class="famOrder"><span class="small">Order</span>
         <select class="field small" id="famOrder" data-focus="famOrder">
           <option value="${ORDERS.FILE}"${fam.order !== ORDERS.SPREAD ? ' selected' : ''}>File order</option>
@@ -299,7 +302,7 @@ const handKey = (question, order) => `${order}\u0000${question}`;
 // Clusters as groups: [{ name, words, items, size }].
 function clusterGroups(ws, answers, clusters, once) {
   const texts = answers.map((a) => ({ text: ws.project.deid.shown(a.text, a.personId), personId: a.personId }));
-  const words = typicalWordsOf(texts, clusters, { stopWords: stopWordsOf(ws.project.stopWordChanges), top: TYPICAL_SHOWN });
+  const words = typicalWordsOf(texts, clusters, { stopWords: stopWordsOf(ws.project.stopWordChanges), top: TYPICAL_SHOWN, head: headOf(ws.project.wordForms) });
   return clusters.map((cluster, n) => ({
     name: `Cluster ${n + 1}`,
     words: (words[n] ?? []).map((w) => w.word ?? w),

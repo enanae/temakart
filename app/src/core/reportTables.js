@@ -135,6 +135,10 @@ export function codebookSheets(project, { answersById, shownAnswer }) {
   if (categories.length) sheets.push({ name: 'Categories', rows: [['Category', 'Grouped under', withProperties ? 'Definition' : 'What sets it apart', ...(withProperties ? ['Properties and dimensions'] : []), 'Codes'], ...categories] });
   const versions = codes.flatMap((code) => project.codeCards.of(code).versions.map((v) => [own(code, 'code name'), isoDay(v.at), own(v.definition, 'code definition'), own(v.rule, 'coding rule')]));
   if (versions.length) sheets.push({ name: 'Codebook versions', rows: [['Code', 'Date', 'Definition', 'Coding rule'], ...versions] });
+  // Design round 58: each saved round or version, category by category, so
+  // a thesis can show how the analysis changed (thematic map 1, 2, 3).
+  const saved = project.rounds.flatMap((r) => r.saved.categories.map((c) => [r.n, isoDay(r.at), own(r.note ?? '', 'round note'), own(c.name, 'category name'), own(c.difference ?? '', 'what sets a category apart'), c.codes.map((code) => own(code, 'code name')).join('; ')]));
+  if (saved.length) sheets.push({ name: 'Saved versions', rows: [['Version', 'Date', 'Note', 'Category', 'Description', 'Codes'], ...saved] });
   return { sheets: inOwnWords(sheets, project.method), texts };
 }
 

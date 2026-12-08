@@ -23,6 +23,7 @@ import { layOut, keptShare, trueNearest } from '../core/wholeLayout.js';
 import { classicalScaling, tsne } from '../core/otherLayouts.js';
 import { clusterWithCheck } from '../core/clustering.js';
 import { topicsWithCheck } from '../core/topicModels.js';
+import { headOf } from '../core/wordList.js';
 import { watchScope } from '../privacy/networkWatch.js';
 
 watchScope(self, (counts) => self.postMessage({ type: 'network', counts }));
@@ -34,15 +35,16 @@ const rowsOf = (dim, vectors) => {
 };
 const progress = (done, total) => self.postMessage({ type: 'progress', done, total });
 
-function computerTool({ task, dim, vectors, method, settings, texts, stopWords, kind, ks }) {
-  if (task === 'topics') return topicsWithCheck(texts, settings, new Set(stopWords));
+function computerTool({ task, dim, vectors, method, settings, texts, stopWords, wordForms, kind, ks }) {
+  const head = wordForms ? headOf(wordForms) : null;
+  if (task === 'topics') return topicsWithCheck(texts, settings, new Set(stopWords), head);
   if (task === 'sweep') {
     const rows = kind === 'topic' ? null : rowsOf(dim, vectors);
     const words = new Set(stopWords ?? []);
     return ks.map((k, n) => {
       let result;
       try {
-        result = kind === 'topic' ? topicsWithCheck(texts, { ...settings, k }, words) : clusterWithCheck(rows, { ...settings, k });
+        result = kind === 'topic' ? topicsWithCheck(texts, { ...settings, k }, words, head) : clusterWithCheck(rows, { ...settings, k });
       } catch (error) {
         result = { error: error?.message ?? String(error) };
       }

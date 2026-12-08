@@ -32,6 +32,7 @@ function pickDefine(ws, id, container) {
   field?.focus({ preventScroll: true });
 }
 import { writingThings, pickWritingThing } from './reportWriting.js';
+import { changeThings, pickChange } from './coding/changeBar.js';
 
 const SHOWN = 10; // design round 24: a look-up list shows its first ten
 
@@ -41,6 +42,7 @@ const KINDS = {
   patterns: { label: 'Clusters', things: clusterThings, pick: pickCluster },
   categories: { label: 'Names and definitions', things: defineThings, pick: pickDefine },
   report: { label: 'Analyses', things: writingThings, pick: pickWritingThing },
+  code: { label: 'To look at again', things: changeThings, pick: pickChange }, // design round 58
 };
 
 export function stepThingsOf(ws) {

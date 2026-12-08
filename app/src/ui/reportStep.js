@@ -2,6 +2,7 @@
 // the method ends in (for categories and themes: each one with the quotes
 // chosen for it, D1), with the method choices draft beside it (D4). It
 // shows on either screen.
+import { dataShape } from '../core/dataShape.js';
 import { hlName } from './highlight.js';
 import { readyLineHtml, wireReadyLine } from './coding/readyLine.js';
 import { $, $$, esc } from './dom.js';
@@ -29,7 +30,7 @@ export function answersOf(ws) {
   let kept = known.get(ws.corpus);
   if (!kept) {
     const answers = answersFromUnits(ws.corpus.units);
-    kept = { answers, byId: new Map(answers.map((a) => [a.id, a])), numbers: blindNumbers(answers.map((a) => a.personId)) };
+    kept = { answers, byId: new Map(answers.map((a) => [a.id, a])), numbers: blindNumbers(answers.map((a) => a.personId)), students: new Set(answers.map((a) => a.personId)).size };
     known.set(ws.corpus, kept);
   }
   return kept;
@@ -125,7 +126,7 @@ function groupsHtml(ws) {
   const levelOf = (category) => levelName(project.method, book.heightOf(book.topOf(category)), book.depthOf(category));
   const blocks = groups.map(({ category, codes, quotes, number, depth }) => `<section class="reportCat${depth ? ' reportSub' : ''}${writes && ws.reportFocus === category.id ? ' writing' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}" data-writing="${category.id}">
     <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}">${hlName(category, `${levels ? `${number} ` : ''}${esc(category.name)}`)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
-    <p class="small">${[project.countsShown() ? plural(studentsIn(project, category, personOf), 'student') : '', codes.length ? `codes: ${codes.map(esc).join(', ')}` : 'no codes yet'].filter(Boolean).join(' · ')}</p>
+    <p class="small">${[project.countsShown() ? `${studentsIn(project, category, personOf)} of ${plural(answersOf(ws).students, 'student')}` : '', codes.length ? `codes: ${codes.map(esc).join(', ')}` : 'no codes yet', ws.categoryQuestions?.(category) ?? ''].filter(Boolean).join(' · ')}</p>
     ${categoryText(project, category)}
     ${writes ? writingHtml(ws, category, quotes, (q, where, placedIn) => quoteHtml(ws, q, where, placedIn)) : `${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}`}</section>`).join('');
   const rest = loose.length ? `<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
@@ -163,6 +164,7 @@ export function draftFacts(ws, { light = false } = {}) {
   return {
     answers: answers.length,
     students: new Set(answers.map((a) => a.personId)).size,
+    shape: dataShape(answers), // design round 59: what the kind can claim on short survey answers
     modelId: ws.corpus.modelId ?? null,
     groupNames: groupNamesOf(ws),
     toolOn: (id) => (ws.project.method ? toolOn(ws.project, id) : false),

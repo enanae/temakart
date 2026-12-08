@@ -17,6 +17,7 @@ import { corpusToolOn, toolOn } from '../../core/route.js';
 import { groupWords } from '../../core/methods.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { variablesView, wireVariables, againstButton, againstOf } from './variablesView.js';
+import { clustersView, clustersViewLabel, keptRun } from './clustersView.js';
 import { usesVariables } from '../../core/variables.js';
 
 // Each corpus view shows while its tool is on (epic C5).
@@ -62,6 +63,7 @@ const rowWord = (ws) => (viewOf(ws) === 'codes' ? 'code' : 'category');
 // Design round 48: quantitative content analysis has one view, Variables
 // by group, in place of Categories by group and Codes by group.
 const viewOf = (ws) => {
+  if (ws.compareView === 'clusters' && keptRun(ws.project)) return 'clusters';
   if (usesVariables(ws.project.method)) return ['words', 'counts'].includes(ws.compareView) ? ws.compareView : 'variables';
   const noCategories = ws.project.method && !toolOn(ws.project, 'categories') && !ws.project.categories.categories.length;
   if (noCategories && (ws.compareView ?? 'categories') === 'categories') return 'codes';
@@ -141,6 +143,9 @@ function viewSwitch(ws) {
   const own = VIEWS.map(([id, label, tool]) => [id, id === 'categories' ? `${groupWords(ws.project.method).Many} by group` : label, tool])
     .filter(([id]) => id !== 'categories' || !ws.project.method || toolOn(ws.project, 'categories') || ws.project.categories.categories.length);
   const views = (usesVariables(ws.project.method) ? [['variables', 'Variables by group', null], ...VIEWS.slice(2)] : own).filter(([, , tool]) => !tool || corpusToolOn(ws.project, tool));
+  // Method variants, item 4: a kept clustering or topic run, counted by group.
+  const run = keptRun(ws.project);
+  if (run) views.push(['clusters', clustersViewLabel(run), null]);
   return `<div class="seg cmpView" role="group" data-arrows aria-label="Show">${views.map(([id, label]) => `<button class="${view === id ? 'on' : ''}" data-view="${id}" data-focus="view-${id}" aria-pressed="${view === id}">${label}</button>`).join('')}</div>`;
 }
 
@@ -170,6 +175,13 @@ export function renderCompareTab(body, ws) {
     body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws)}</div>${wordsView(ws, groups)}`;
     wireViews(body, ws);
     wireWords(body, ws);
+    for (const button of $$('[data-by]', body)) button.onclick = () => ws.compareOn(button.dataset.by.split('\n'), button.dataset.focus);
+    return;
+  }
+  if (viewOf(ws) === 'clusters') {
+    const groups = groupStudents(ws.students(), ws.compareBy);
+    body.innerHTML = `${intro}<div class="cmpTop">${viewSwitch(ws)}${switcher(ws)}</div>${clustersView(ws, groups)}`;
+    wireViews(body, ws);
     for (const button of $$('[data-by]', body)) button.onclick = () => ws.compareOn(button.dataset.by.split('\n'), button.dataset.focus);
     return;
   }
