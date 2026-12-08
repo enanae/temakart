@@ -46,7 +46,7 @@ test('read before you code: no Apply code on a similar answer where reading is t
 });
 
 test('routes version 15: a project saved before keeps the step it was on', () => {
-  assert.equal(ROUTES_VERSION, 15);
+  assert.ok(ROUTES_VERSION >= 15);
   // Version 14 Mayring deductive: deidentify codeCards readCode intercoder categories compare report
   for (const [step, tool] of [[2, 'readCode'], [3, 'intercoder'], [4, 'categories'], [6, 'report']]) {
     const p = project('dca', 'mayringDeductive', 'categories');
@@ -56,8 +56,8 @@ test('routes version 15: a project saved before keeps the step it was on', () =>
   }
   const now = project('dca', 'mayringDeductive', 'categories');
   now.step = 4;
-  moveSavedStep(now, Date.now(), 15);
-  assert.equal(now.step, 4, 'work saved with version 15 is not moved');
+  moveSavedStep(now, Date.now(), ROUTES_VERSION);
+  assert.equal(now.step, 4, 'work saved with today’s version is not moved');
 });
 
 test('bar first: the smallest acceptable alpha is logged with whether the scores had been seen, and drafted', () => {

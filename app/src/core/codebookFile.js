@@ -1,6 +1,6 @@
 // Reads a codebook table (epic A4): one row per code, with the columns
-// name, definition, example and coding rule, in English or Norwegian. Only
-// the name column is needed. Works on sheets from file/workbook.js.
+// name, definition, example, coding rule and category, in English or
+// Norwegian. Only the name column is needed. Works on sheets from file/workbook.js.
 // Epic F1 writes the same table to share with a second coder; there the
 // example is an answer id, never the answer's text.
 import { methodById, kindOf } from './methods.js';
@@ -11,6 +11,10 @@ const HEADERS = {
   example: /^(example|eksempel|example quote|sitat)$/i,
   rule: /^(rule|coding rule|kodingsregel|regel|avgrensning)$/i,
   exampleId: /^example answer id$/i,
+  source: /^(source|kilde)$/i,
+  // Method review (8 Dec, D9): a theory's main categories sit in this
+  // column, and the app's own codebook export writes it.
+  category: /^(category|main category|kategori|hovedkategori|theme|tema)$/i,
 };
 
 const clean = (value) => String(value ?? '').trim();
@@ -40,7 +44,9 @@ export function readCodebook(sheets) {
     seen.add(name.toLocaleLowerCase());
     const field = (key) => (columns[key] ? clean(row[columns[key]]) : '');
     const code = { name, definition: field('definition'), example: field('example'), rule: field('rule') };
+    if (columns.source && field('source')) code.source = field('source');
     if (columns.exampleId) code.exampleId = field('exampleId');
+    if (columns.category && field('category')) code.category = field('category');
     rows.push(code);
   }
   if (!rows.length) throw new Error('The codebook has a name column, but no codes in it.');
@@ -160,9 +166,9 @@ function deidLine(deid) {
 // The Codebook sheet: one row per code with its card. Examples are answer
 // ids, never text.
 export function codebookSheet(project) {
-  return { name: BOOK_SHEET, rows: [['Code', 'Definition', 'Coding rule', 'Example answer id'], ...project.codeNames().map((code) => {
+  return { name: BOOK_SHEET, rows: [['Code', 'Definition', 'Coding rule', 'Example answer id', 'Source'], ...project.codeNames().map((code) => {
     const card = project.codeCards.of(code);
-    return [code, card.definition ?? '', card.rule ?? '', card.example ?? ''];
+    return [code, card.definition ?? '', card.rule ?? '', card.example ?? '', card.source ?? ''];
   })] };
 }
 

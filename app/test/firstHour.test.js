@@ -51,7 +51,9 @@ test('a first sample is a random tenth of the students, at least five, the same 
 });
 
 test('only methods whose sources work on part of the material start with a first sample', () => {
-  assert.match(sampleSourceOf({ id: 'qca', kind: 'eloKyngas' }), /Schreier 2012/);
+  assert.match(sampleSourceOf({ id: 'qca', kind: 'mayringInductive' }), /Mayring 2014/);
+  assert.equal(sampleSourceOf({ id: 'qca', kind: 'eloKyngas' }), null, 'Elo and Kyngäs prescribe no trial coding (method review, second pass)');
+  assert.equal(sampleSourceOf({ id: 'qca', kind: 'graneheim' }), null);
   assert.match(sampleSourceOf({ id: 'fw', kind: 'gale' }), /Gale/);
   assert.equal(sampleSourceOf({ id: 'ta', kind: 'reflexive' }), null, 'Braun and Clarke: the whole data set');
   assert.equal(sampleSourceOf({ id: 'phen', kind: 'marton' }), null);
@@ -60,7 +62,7 @@ test('only methods whose sources work on part of the material start with a first
 
 test('the project draws its sample once, keeps it, and records it; projects with work keep the whole file', () => {
   const p = new Project();
-  p.chooseMethod({ id: 'qca', kind: 'eloKyngas', called: 'categories', help: 'while', label: 'QCA' });
+  p.chooseMethod({ id: 'qca', kind: 'mayringInductive', called: 'categories', help: 'while', label: 'QCA' });
   assert.equal(p.ensureFirstSample(students, 7), true);
   assert.equal(p.activeSample.students.length, 20);
   assert.match(p.history.entries.at(-1).text, /First sample: 20 of 200 students drawn at random \(seed 7\)/);
@@ -91,6 +93,8 @@ test('the methods draft says how the codes were first developed', () => {
   const p = new Project();
   p.chooseMethod({ id: 'qca', kind: 'eloKyngas', called: 'categories', help: 'while', label: 'QCA' });
   p.ensureFirstSample(students, 7);
+  assert.equal(p.firstSample, null, 'Elo and Kyngäs start on the whole file');
+  p.useFirstSample(true, students, 7);
   const text = methodDraft(p, { answers: 1195, students: 200, groupNames: [], toolOn: () => false }).map((s) => s.text ?? s).join(' ');
   assert.match(text, /random sample of 20 students of 200 \(random seed 7\), following a pilot phase on part of the material \(Schreier 2012\)/);
   assert.doesNotMatch(text, /Mayring/, "Elo and Kyngäs prescribe no trial coding of Mayring's kind (method review 8 Dec)");

@@ -70,7 +70,8 @@ test('a new method starts its route from the beginning', () => {
 
 test('tools the method has on, but in no step, get a step right after the first reading step', () => {
   const labels = (help) => routeOf(withMethod('qca', 'eloKyngas', help)).map((s) => s.label);
-  assert.deepEqual(labels('while').slice(2, 4), ['Open coding', 'Codebook']);
+  const hybrid = routeOf(withMethod('hyb', 'fereday')).map((s) => s.label);
+  assert.equal(hybrid[hybrid.indexOf('Test the codebook, then code') + 1], 'Answers no code fits');
   assert.ok(!labels('while').includes('Similar answers while reading'), 'similar answers are on the coding screen, not a step (shape check)');
   assert.ok(!routeOf(withMethod('ta', 'codebook', 'while')).some((s) => s.tool === 'similar'), 'theme suggestions work on codes, so no separate reading step (one model, 6 Dec)');
   assert.ok(!routeOf(withMethod('gt', 'constructivist', 'while')).some((s) => s.tool === 'similar'), 'constant comparison is part of the coding steps (design round 17)');
@@ -213,8 +214,8 @@ test('a corpus tool that is on never adds a step of its own (C5)', () => {
 // Design round 23: word frequencies and keywords come with Compare groups,
 // the concordance is always there, and none of them is a switch.
 test('word frequencies and keywords come with Compare groups; the concordance is always on; no corpus switches', () => {
-  const project = withMethod('phen', 'marton');
-  assert.equal(corpusToolOn(project, 'wordCounts'), true, 'phenomenography has Compare groups');
+  const project = withMethod('qca', 'eloKyngas');
+  assert.equal(corpusToolOn(project, 'wordCounts'), true, 'Elo and Kyngäs has Compare groups');
   assert.equal(corpusToolOn(project, 'keywords'), true);
   assert.equal(corpusToolOn(project, 'concordance'), true);
   const reflexive = withMethod('ta', 'reflexive');
@@ -261,7 +262,9 @@ test('no two steps of a method open the same screen, except a revision the metho
   // names were one phase, they are one step (design round 17).
   // Emergent coding (design round 53) codes the first sample openly, then
   // every answer with the codebook.
-  const revisions = ['fw/gale', 'ta/codebook', 'quant/emergent'];
+  // Coding reliability drafts codes on a subset, then codes the rest
+  // (routes version 16).
+  const revisions = ['fw/gale', 'ta/codebook', 'quant/emergent', 'ta/reliability'];
   for (const method of METHODS) {
     for (const kind of method.kinds) {
       const shared = routeOf(withMethod(method.id, kind.id)).filter((s) => s.sameAs).map((s) => s.label);

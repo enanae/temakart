@@ -38,15 +38,16 @@ const MAINS = { fw: MAIN.MATRIX, sum: MAIN.WORDS };
 // noCode: answers read that no code fits; surprises: the answers marked
 // surprising for each theory brought (abductive analysis); relations:
 // how categories or codes relate, and the core category (theoretical or
-// axial coding).
+// axial coding); unused: theory codes no answer has, a finding in itself
+// (Fereday and Muir-Cochrane 2006; Hsieh and Shannon 2005).
 export const EXTRAS = Object.freeze({
   taReflexive: ['memos'],
   taReliability: ['counts', 'agreement'],
   gt: ['relations', 'memos'],
   phen: ['separates'],
-  dca: ['noCode'],
+  dca: ['noCode', 'unused'],
   abd: ['surprises', 'memos'],
-  hyb: ['relations'],
+  hyb: ['relations', 'unused'],
   quant: ['counts', 'agreement'],
 });
 

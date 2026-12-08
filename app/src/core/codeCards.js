@@ -4,8 +4,10 @@
 // card never holds interview text.
 import { sameName } from './names.js';
 
-export const CARD_FIELDS = Object.freeze(['definition', 'example', 'rule']);
-export const CARD_FIELD_NAMES = Object.freeze({ definition: 'definition', example: 'example', rule: 'coding rule' });
+// source (method review, 8 Dec, D13): where a code set in advance comes
+// from (a theory, an earlier study, the interview guide).
+export const CARD_FIELDS = Object.freeze(['definition', 'example', 'rule', 'source']);
+export const CARD_FIELD_NAMES = Object.freeze({ definition: 'definition', example: 'example', rule: 'coding rule', source: 'source' });
 
 // versions: the definition and rule as they were each time the person
 // finished changing them, oldest first (epic A2, codebook versions).
@@ -13,7 +15,7 @@ export const CARD_FIELD_NAMES = Object.freeze({ definition: 'definition', exampl
 // before any answer has it (epic A4).
 // origin: where a code started when it came from a computer suggestion
 // (epic H8, "Make a code from this"), in words; empty otherwise.
-const emptyCard = () => ({ definition: '', example: null, rule: '', versions: [], fromCodebook: false, origin: '' });
+const emptyCard = () => ({ definition: '', example: null, rule: '', source: '', versions: [], fromCodebook: false, origin: '' });
 const VERSIONED = ['definition', 'rule'];
 
 export class CodeCards {
@@ -91,7 +93,7 @@ export class CodeCards {
 
   dropIfEmpty(code) {
     const card = this.of(code);
-    if (!card.definition && !card.example && !card.rule && !card.versions.length && !card.fromCodebook && !card.origin) this.remove(code);
+    if (!card.definition && !card.example && !card.rule && !card.source && !card.versions.length && !card.fromCodebook && !card.origin) this.remove(code);
   }
 
   // Codes listed by a codebook file, in its order.

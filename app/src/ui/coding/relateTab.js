@@ -43,12 +43,21 @@ export function answersOf(project, thing) {
   return new Set(codes.flatMap((code) => project.codes.answersWith(code)));
 }
 
+// Method review GT9: Straussian grounded theory calls this step axial
+// coding (Strauss and Corbin 1990); the others, theoretical coding.
+const codingName = (method) => (method?.id === 'gt' && method.kind === 'straussian' ? 'Axial coding' : 'Theoretical coding');
+
+// Method review GT11: Glaser's core category resolves the participants'
+// main concern, recurs often and relates to most others (Glaser 1978).
+export const mainConcern = (method) => (method?.id === 'gt' && method.kind === 'classic'
+  ? 'Which category explains how students resolve their main concern? Write why in a memo.' : '');
+
 export function renderRelateTab(body, ws) {
   const { project } = ws;
   const gt = hasCoreCategory(project.method);
   const things = thingsOf(project);
   body.innerHTML = `<div class="relateStep">
-    <h2 class="toolHead">${gt ? 'Theoretical coding' : 'Connect codes'}</h2>
+    <h2 class="toolHead">${gt ? codingName(project.method) : 'Connect codes'}</h2>
     ${gt ? readyHtml(ws) : ''}
     ${things.length < 2 ? '<p>You need at least two categories or codes to compare. Code some answers and group codes into categories first.</p>' : `
     <section class="box" aria-labelledby="compareTitle">${compareHtml(ws, things)}</section>
@@ -68,7 +77,7 @@ function readyHtml(ws) {
   if (have >= 2) return '';
   const codes = project.codes.names().length;
   const yours = have ? `You have one ${g.one}` : `You have no ${g.many} yet`;
-  return readyLineHtml(ws, `Theoretical coding relates ${g.many}. ${yours}${codes >= 2 ? '; until you have two, your codes can stand in' : ''}.`);
+  return readyLineHtml(ws, `${codingName(project.method)} relates ${g.many}. ${yours}${codes >= 2 ? '; until you have two, your codes can stand in' : ''}.`);
 }
 
 // Design round 24: the step opens on the work, with two categories (or
@@ -143,7 +152,7 @@ function drawingHtml(ws, a, b) {
   const together = pairsOf(ws, thingsOf(project), 'category').map((p) => ({ a: valueOf(p.a), b: valueOf(p.b), both: p.both }));
   const relations = project.relations.relations.map((r) => ({ from: valueOf(r.from), words: r.words, to: valueOf(r.to) }));
   const core = hasCoreCategory(project.method) ? valueOf(project.relations.core) || null : null;
-  return `<p class="small">Press two categories: the first is A. Grey lines: most answers in common.</p>
+  return `<p class="small">Press two categories: the first is A. Grey lines: mentioned in the same answer, not a relation.</p>
     ${pickMapHtml(nodes, together, relations, { a: valueOf(a), b: valueOf(b) }, core)}`;
 }
 
@@ -154,7 +163,7 @@ function compareHtml(ws, things) {
   const picks = onDrawing(project) ? drawingHtml(ws, a, b) : `<div class="relatePicks">${pickHtml('relateA', 'A', things, a)}
     <button class="btn small" id="relateSwap" data-focus="relateSwap"${a && b ? '' : ' disabled'}>Swap A and B</button>
     ${pickHtml('relateB', 'B', things, b)}</div>${pairsHtml(ws, things, a, b)}`;
-  const head = `<h3 id="compareTitle">1. Compare two categories or codes</h3>
+  const head = `<h3 id="compareTitle">1. Compare two ${groupWords(project.method).many} or codes</h3>
     <p data-help="">${onDrawing(project) ? 'Press two categories on the drawing' : 'Choose two codes or categories'}. You see the answers that have only A, only B, or both, and how many students said each.</p>${picks}`;
   if (!a || !b) return head;
   if (valueOf(a) === valueOf(b)) return `${head}<p class="small">Choose two different ones.</p>`;
@@ -193,18 +202,25 @@ function relateFormHtml(ws, a, b) {
   ws.relateDraft ??= { words: words[0], memo: '' };
   if (!words.includes(ws.relateDraft.words)) ws.relateDraft.words = words[0];
   const help = project.method?.id !== 'gt' ? ''
-    : project.method.kind === 'straussian' ? 'The words follow the paradigm model: conditions, actions and interactions, consequences.'
+    : project.method.kind === 'straussian' ? 'The words follow the paradigm model: conditions, actions and interactions, consequences (Corbin and Strauss 2015).'
       : project.method.kind === 'constructivist' ? 'Say how they relate in your own words, in the memo; Glaser’s six Cs (Glaser 1978) are there if one fits.'
-        : 'The words are the six Cs, Glaser’s best-known coding family. Use “relates to” when none fits.';
+        : 'The six Cs are one of Glaser’s many coding families (Glaser 1978). Use “relates to” when another fits, and name it in the memo.';
   return `<div class="relateForm">
     <h4>How do they relate?</h4>
     ${help ? `<p class="small">${help}</p>` : ''}
     <p class="relateSentence"><b>A</b> <select class="field small" id="relateWords" data-focus="relateWords" aria-label="How A relates to B">
       ${words.map((w) => `<option${w === ws.relateDraft.words ? ' selected' : ''}>${esc(w)}</option>`).join('')}</select> <b>B</b></p>
-    <label class="small" for="relateMemo">Memo on this relation (optional)</label>
+    <label class="small" for="relateMemo">${memoNeeded(project) ? 'Memo on this relation' : 'Memo on this relation (optional)'}</label>
     <textarea class="field" id="relateMemo" data-focus="relateMemo" rows="3" placeholder="Why do you think they relate this way? What in the answers shows it?">${esc(ws.relateDraft.memo)}</textarea>
-    <div class="nav"><button class="btn make" id="addRelation" data-focus="addRelation">Add relation</button></div>
+    <div class="nav"><button class="btn make" id="addRelation" data-focus="addRelation"${memoNeeded(project) && !ws.relateDraft.memo.trim() ? ' disabled' : ''}>Add relation</button></div>
   </div>`;
+}
+
+// Method review GT7: in grounded theory a relation is a claim, so it is
+// written with what in the answers shows it; codes in the same answer are
+// not yet a relation (Charmaz 2014; Corbin and Strauss 2015).
+function memoNeeded(project) {
+  return project.method?.id === 'gt';
 }
 
 function relationsHtml(ws, gt) {
@@ -231,7 +247,7 @@ function coreHtml(ws) {
     .map((t) => `<option value="${esc(valueOf(t))}"${valueOf(t) === valueOf(core) ? ' selected' : ''}>${esc(t.label)}</option>`).join('');
   const categories = options('category');
   return `<h4>Core category</h4>
-    <p class="small">The category the others relate to most, which the theory is built around.${categories ? '' : ' Until you have categories, a code can stand in.'}</p>
+    <p class="small">${mainConcern(project.method) || 'The category the others relate to most, which the theory is built around.'}${categories ? '' : ' Until you have categories, a code can stand in.'}</p>
     <label class="small"><span class="srOnly">Core category</span><select class="field" id="coreCategory" data-focus="coreCategory">
       <option value="">(none chosen yet)</option>
       ${categories ? `<optgroup label="Categories">${categories}</optgroup>` : ''}
@@ -318,7 +334,11 @@ function wire(body, ws) {
     ws.render();
   };
   $('#relateWords', body)?.addEventListener('change', (event) => { ws.relateDraft.words = event.target.value; });
-  $('#relateMemo', body)?.addEventListener('input', (event) => { ws.relateDraft.memo = event.target.value; });
+  $('#relateMemo', body)?.addEventListener('input', (event) => {
+    ws.relateDraft.memo = event.target.value;
+    const add = $('#addRelation', body);
+    if (add && memoNeeded(project)) add.disabled = !event.target.value.trim();
+  });
   $('#addRelation', body)?.addEventListener('click', () => {
     const { a, b } = ws.relatePick;
     try {

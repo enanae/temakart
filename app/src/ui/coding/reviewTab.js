@@ -36,13 +36,19 @@ export function answersOf(ws, category) {
 
 // Each theme with how far its review is, the one that needs you most first:
 // themes with answers left, the least checked share first; finished last.
+// Method review RTA-06: in reflexive thematic analysis a theme is reviewed
+// by reading its extracts as a whole (Braun and Clarke 2021), so no count
+// of answers checked is kept; Fits stays as a way to clear the column.
+const wholeReading = (method) => method?.id === 'ta' && method.kind === 'reflexive';
+
 export function reviewThings(ws) {
   const { project } = ws;
   if (placesAccounts(project.method)) return accountThings(ws);
   return project.categories.top.map((category) => {
     const total = answersOf(ws, category).length;
     const checked = Math.min(total, project.fitsOf(category.id).length);
-    return { id: category.id, category, checked, total, left: total - checked, nameHtml: hlName(category), count: `${checked} of ${total}`, share: [checked, total], colour: category.colour, current: false };
+    const whole = wholeReading(project.method);
+    return { id: category.id, category, checked, total, left: total - checked, nameHtml: hlName(category), count: whole ? `${total}` : `${checked} of ${total}`, share: whole ? null : [checked, total], colour: category.colour, current: false };
   }).sort((a, b) => (a.left === 0) - (b.left === 0) || a.checked / (a.total || 1) - b.checked / (b.total || 1));
 }
 
@@ -87,7 +93,7 @@ function columnHtml(ws, theme, n, g) {
   return `<section class="reviewCol" role="listitem" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-labelledby="col-${theme.id}"${ws.reviewTheme === theme.id ? ' data-memo' : ''}>
     <header class="reviewColHead">
       <h3 id="col-${theme.id}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${hlName(theme)}</h3>
-      <p class="small"><span>${answers.length - open.length} of ${plural(answers.length, 'answer')} checked</span>${rulerHtml(answers.length - open.length, answers.length || 1, theme.colour)}<span class="srOnly">, </span><span>${plural(students, 'student')}</span></p>
+      <p class="small">${wholeReading(project.method) ? '' : `<span>${answers.length - open.length} of ${plural(answers.length, 'answer')} checked</span>${rulerHtml(answers.length - open.length, answers.length || 1, theme.colour)}<span class="srOnly">, </span>`}<span>${plural(students, 'student')}</span></p>
       <button class="btn small reviewMemoBtn" data-memo-theme="${theme.id}" data-focus="memoFor-${theme.id}" aria-pressed="${ws.reviewTheme === theme.id}">Memo</button>
       ${moving ? movingHtml(ws, theme, moving) : ''}
     </header>

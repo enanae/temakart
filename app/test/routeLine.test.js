@@ -57,8 +57,8 @@ test('the method page line has nothing to press', () => {
 });
 
 test('switchable stops and chips are buttons that say what pressing does', () => {
-  const html = routeLineHtml(lineOf(withMethod('qca', 'eloKyngas', 'while')));
-  assert.match(html, /aria-label="Take Codebook out of your steps"/);
+  const html = routeLineHtml(lineOf(withMethod('qca', 'mayringInductive', 'while')));
+  assert.match(html, /aria-label="Take Intercoder reliability out of your steps"/);
   assert.match(html, /aria-label="Take Similar answers while reading out of your steps"/);
   assert.doesNotMatch(html, /Take De-identify out/, 'De-identify is always step 1');
   assert.match(trayHtml(lineOf(withMethod('qca', 'eloKyngas')).tray), /aria-label="Add Intercoder reliability to your steps"/);

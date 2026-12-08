@@ -88,7 +88,7 @@ function looseBox(ws) {
   const picked = ws.pickedCodes();
   return `<div class="loose pane" data-drop="loose">
     <h2>Codes in no ${g.one} yet</h2>
-    <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. The other ${plural(names.length - left.length, 'initial code')} are left out here; choose more focused codes in Focused coding.` : ''}${loose.length ? ` Press the codes that belong together, then name their ${g.one}.` : ''}</span>
+    <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. The other ${plural(names.length - left.length, 'initial code')} are left out here; choose more focused codes in Focused coding.` : ''}${loose.length ? (asksConcept(ws.project.method) ? ` Press the codes that share one idea, then name their ${g.one}. A shared topic is not enough.` : ` Press the codes that belong together, then name their ${g.one}.`) : ''}</span>
     <form class="newTheme" id="newCategory">
       <input class="field" id="categoryField" data-focus="categoryField" placeholder="New ${g.one}, in your own words" aria-label="New ${g.one}" aria-describedby="categoryError" autocomplete="off">
       ${under.length ? `<label class="small groupLabel"><span>Group under</span><select class="field small" id="newCategoryParent" data-focus="newCategoryParent">
@@ -129,6 +129,10 @@ function propertiesHtml(ws, category) {
     </div>`;
 }
 
+function asksConcept(method) {
+  return (method?.id === 'ta' && method.kind === 'reflexive') || method?.id === 'hyb';
+}
+
 function aspectsHtml(ws, category, otherPlaceholder) {
   if (propertiesLabel(ws.project.method)) {
     return `<label class="diff"><b>Definition</b>
@@ -140,6 +144,13 @@ function aspectsHtml(ws, category, otherPlaceholder) {
   if (ws.project.method?.id === 'gt' && ws.project.method.kind === 'tjora') {
     return `<label class="diff"><b>Concept</b>
       <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What is this code group about?">${esc(category.difference)}</textarea></label>`;
+  }
+  // Method review RTA-01, H8: in reflexive and hybrid thematic analysis a
+  // theme is a shared meaning, not a topic (Braun and Clarke 2019, 2021),
+  // so the field asks for its central organising concept.
+  if (asksConcept(ws.project.method)) {
+    return `<label class="diff"><b>Central organising concept</b>
+      <textarea data-diff="${category.id}" data-focus="diff-${category.id}" rows="2" placeholder="What is the one idea these codes share? A shared topic is not enough.">${esc(category.difference)}</textarea></label>`;
   }
   if (!isPhen(ws)) {
     return `<label class="diff"><b>What makes it different</b>
@@ -162,7 +173,7 @@ function categoryCard(ws, category) {
   // the method gives categories properties (grounded theory), the
   // definition and properties sit open on the category, in the step where
   // categories are made. The fold keeps memos, Group under and Remove.
-  const open = Boolean(propertiesLabel(ws.project.method));
+  const open = Boolean(propertiesLabel(ws.project.method)) || asksConcept(ws.project.method) || isPhen(ws);
   const aspects = aspectsHtml(ws, category, `What sets these answers apart from the other ${g.many}?`);
   const most = Math.max(1, ...book.ordered().map((c) => ws.categoryStudents(c).size));
   return `<div class="cat${category.parent ? ' sub' : ''}" style="${hlStyle(category.colour)}" data-drop="${category.id}" role="group" aria-label="${esc(level ? `${level}: ${category.name}` : category.name)}">
@@ -226,7 +237,9 @@ function define(ws) {
 }
 
 const VIEW_NAMES = { board: 'Grouping', map: 'Map', define: 'Names and definitions' };
-const viewName = (ws, v) => (v === 'map' && isPhen(ws) ? 'Outcome space' : VIEW_NAMES[v]);
+// Method review RTA-07: in reflexive thematic analysis the thematic map is
+// the Relate step (themes and how they relate); this one maps answers.
+const viewName = (ws, v) => (v === 'map' && isPhen(ws) ? 'Outcome space' : v === 'map' && asksConcept(ws.project.method) ? 'Answers map' : VIEW_NAMES[v]);
 
 // Phenomenography's outcome space (design round 11, option A): the
 // categories in order from the least to the most inclusive way of seeing,

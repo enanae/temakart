@@ -10,7 +10,7 @@ import { codeTint } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { HELP } from '../../core/project.js';
 import { surpriseHtml, wireSurprise } from '../surprise.js';
-import { codingWords, methodById, HELPS, groupWords, readsBeforeCoding } from '../../core/methods.js';
+import { codingWords, methodById, HELPS, groupWords, readsBeforeCoding, startsFromCodebook } from '../../core/methods.js';
 import { $, $$, esc } from '../dom.js';
 import { WIDE } from '../frameRail.js';
 import { WAITS } from '../computerWait.js';
@@ -36,6 +36,7 @@ import { RELIABILITY, sampleProgress, bookChangesSinceTest } from '../../core/co
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
 import { usesVariables, variableOf, valueNumber, isOrdinal } from '../../core/variables.js';
+import { toolOn } from '../../core/route.js';
 
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
@@ -303,7 +304,7 @@ function yourCodes(ws) {
   const head = `${plural(counts.length, 'code')}${book.categories.length ? ` in ${plural(book.categories.length, g.one, g.many)}` : ''} · students who have each`;
   return `<p class="small codesHead">${esc(head)}</p>${undefinedLine(ws, counts.map((c) => c.code))}
     <ul class="codeRows" data-arrows role="group" aria-label="Your codes">${[...groups.values(), loose].map(group).join('')}</ul>
-    <button class="btn small" id="toBook" data-focus="toBook">Open the codebook</button>`;
+    <button class="btn small" id="toBook" data-focus="toBook">${toolOn(ws.project, 'codeCards') ? 'Open the codebook' : 'Your codes and notes'}</button>`;
 }
 
 // Design round 56 (method review D11): in directed content analysis the
@@ -417,7 +418,7 @@ function similarBox(ws, inPanel = false) {
     ? `<div class="nearTop"><div class="sideHead inPanel">${note}<div class="nav">${whyButton}${seal}</div></div>`
     : `<div class="sideHead"><h2>Similar answers</h2>${whyButton}${seal}</div>
     <div class="nearTop">${note}`;
-  return `<div class="similarOpen">${top}<p data-help="Similar answers">Press a similar answer to open it${apply ? `, or apply code “${esc(apply)}” to it` : ''}. Closer to the middle of the picture is more similar. “Why these?” shows how close each one is and the words it shares.</p><div class="nearMap" id="nearMap"></div></div>
+  return `<div class="similarOpen">${top}<p data-help="Similar answers">Press a similar answer to open it${apply ? `, or apply code “${esc(apply)}” to it` : ''}. Closer to the middle of the picture is more similar. “Why these?” shows how close each one is and the words it shares.${startsFromCodebook(ws.project.method) ? ' Read them for answers that do not fit your codes too, not only for ones that confirm them (Hsieh and Shannon 2005).' : ''}</p><div class="nearMap" id="nearMap"></div></div>
     ${why.open ? whyHtml(ws, list) : ''}
     <div class="cards" data-arrows role="group" aria-label="Similar answers">${cards}</div></div>`;
 }

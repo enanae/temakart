@@ -2,7 +2,7 @@
 // between categories or codes, named in the method's own words, a core
 // category, and the order the researcher sorts her memos into
 // (theoretical sorting). Glaser (1978) gives coding families, of which the
-// six Cs are the best known; Strauss and Corbin (1990) the paradigm model;
+// six Cs are the best known; the three-part paradigm model is Corbin and Strauss (2015);
 // Charmaz (2014) uses Glaser's families as options, not rules.
 
 export const RELATION_WORDS = Object.freeze({

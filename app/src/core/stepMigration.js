@@ -47,6 +47,16 @@
 // - Routes version 15 (design round 56): template analysis and both
 //   directed kinds switch on Answers no code fits, and the directed kinds
 //   Least typical answers, so their routes gain those steps.
+// - Routes version 16 (method review, second pass): new defaults (no
+//   Codebook step in Elo and Kyngäs or Graneheim and Lundman; agreement in
+//   Mayring inductive; Relate in reflexive and template thematic analysis
+//   and abductive analysis; Answers no code fits in Fereday's hybrid;
+//   Compare groups one switch away in phenomenography), new steps (coding
+//   reliability drafts codes from the data first; abductive analysis groups
+//   and relates codes after the surprises), and Answers no code fits right
+//   after the coding (Mayring deductive). The routes before are worked out
+//   from a copy of the project with the old defaults and the kinds'
+//   stepsBefore16.
 import { routeOf } from './route.js';
 
 export const ROUND_5_ROUTES_LIVE = Date.UTC(2026, 11, 6, 0, 35, 41);
@@ -135,6 +145,20 @@ const ROUTES_BEFORE_VERSION_13 = { 'quant/krippendorff': without('hypotheses') }
 const NEW_IN_15 = { 'dca/hsiehShannon': ['negativeCases'], 'dca/mayringDeductive': ['noCodeFits', 'negativeCases'], 'ta/codebook': ['noCodeFits'] };
 // Version 14: a step that kept its place under another name.
 const SAME_STEP_14 = { 'phen/marton': { 'Negative cases': 'Test categories against the answers' } };
+// Before version 16: the defaults that changed, as switches.
+const OLD_DEFAULTS_16 = {
+  'qca/eloKyngas': { codeCards: true },
+  'qca/graneheim': { codeCards: true },
+  'qca/mayringInductive': { intercoder: false },
+  'ta/reflexive': { relate: false },
+  'ta/codebook': { relate: false },
+  'hyb/fereday': { noCodeFits: false },
+  'phen/marton': { compare: true },
+  'phen/akerlind': { compare: true },
+  'abd/timmermans': { relate: false },
+};
+// The project as the routes before version 16 saw it.
+const before16 = (project, key) => Object.assign(Object.create(project), { method: { ...project.method, tools: { ...OLD_DEFAULTS_16[key] } } });
 const ROUTES_BEFORE_VERSION_3 = { 'gt/straussian': withCodebook, 'gt/classic': withCodebook, 'gt/constructivist': categoriesFirst };
 
 // Whether the person changed the route: tools switched on or off, or
@@ -179,11 +203,19 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
-  // Version 15, the newest (design round 56): steps for tools switched on
+  // Version 16, the newest (method review): new defaults and steps. Every
+  // older route is worked out from the project as it was then.
+  const was = before16(project, key);
+  const route16 = routeOf(was, { before16: true }).map((step) => step.tool);
+  if (route16.join() !== later.join()) {
+    if (!(routesVersion >= 16)) worked.unshift(route16);
+    later = route16;
+  }
+  // Version 15 (design round 56): steps for tools switched on
   // by default (answers no code fits, least typical answers).
   const added15 = NEW_IN_15[key] ?? [];
   // Every older route is without them, so they are left out of each.
-  const toolsBefore15 = (options) => routeOf(project, options).map((step) => step.tool).filter((tool) => !added15.includes(tool));
+  const toolsBefore15 = (options) => routeOf(was, options).map((step) => step.tool).filter((tool) => !added15.includes(tool));
   const before15 = later.filter((tool) => !added15.includes(tool));
   if (before15.join() !== later.join()) {
     if (!(routesVersion >= 15)) worked.unshift(before15);
@@ -192,9 +224,9 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // Version 14 (design round 54). Some steps kept their name and place but
   // open another tool now, so a step is matched to today's by its name
   // first (bridge), and by its tool before that.
-  const steps14 = routeOf(project, { before14: true }).filter((step) => !added15.includes(step.tool));
+  const steps14 = routeOf(was, { before14: true }).filter((step) => !added15.includes(step.tool));
   const before14 = steps14.map((step) => step.tool);
-  const today = routeOf(project).filter((step) => !added15.includes(step.tool));
+  const today = routeOf(was, { before16: true }).filter((step) => !added15.includes(step.tool));
   const renamed = SAME_STEP_14[key] ?? {};
   const bridge = steps14.map(({ label, tool }) => today.find((step) => step.label === (renamed[label] ?? label))?.tool ?? tool);
   if (before14.join() !== later.join()) {

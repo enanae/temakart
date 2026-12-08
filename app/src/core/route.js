@@ -113,10 +113,11 @@ function inOwnWords(label, from, to) {
 
 // A step of the kind's own loop (epic H12) carries true as a third item.
 // before11: the kind's steps as they were before routes version 11.
-function joinedSteps(method, before11 = false, before14 = false) {
+// before16: the kind's steps before routes version 16 (method review).
+function joinedSteps(method, before11 = false, before14 = false, before16 = false) {
   const preset = presetFor(method.id, method.kind);
   const { loop } = preset;
-  const own = before11 ? preset.stepsBefore11 : before14 ? preset.stepsBefore14 : preset.steps;
+  const own = before11 ? preset.stepsBefore11 : before14 ? preset.stepsBefore14 : before16 ? preset.stepsBefore16 : preset.steps;
   const steps = own.map(([label, tool], i) => [label, tool, loop.type === LOOP.DEFINED && i >= loop.from && i <= loop.to]);
   const named = new Set(steps.map(([, tool]) => tool));
   const added = [];
@@ -172,12 +173,13 @@ const AT_THE_END = ['compare'];
 // for thematic analysis with Theme suggestions).
 
 
-function methodSteps(project, { withSimilarStep = false, compareEarly = false, before11 = false, before14 = false } = {}) {
-  const joined = joinedSteps(project.method, before11, before14);
+function methodSteps(project, { withSimilarStep = false, compareEarly = false, before11 = false, before14 = false, before16 = false } = {}) {
+  const joined = joinedSteps(project.method, before11, before14, before16);
+  const { labels } = presetFor(project.method.id, project.method.kind);
   const on = (tool) => tool === 'report' || toolOn(project, tool, joined);
   const named = new Set(joined.map(([, tool]) => tool));
   const ownStep = (id) => id !== 'similar' || withSimilarStep;
-  const extra = TOOLS.filter(({ id }) => !named.has(id) && homeOf(id)?.screen && !homeOf(id).within && ownStep(id) && on(id)).map(({ id, name }) => [name, id]);
+  const extra = TOOLS.filter(({ id }) => !named.has(id) && homeOf(id)?.screen && !homeOf(id).within && ownStep(id) && on(id)).map(({ id, name }) => [labels[id] ?? name, id]);
   const kept = joined.filter(([, tool]) => on(tool));
   const first = on(FIRST[1]) ? [FIRST] : [];
   const extras = extra.filter(([, id]) => id !== FIRST[1]);
@@ -191,7 +193,11 @@ function methodSteps(project, { withSimilarStep = false, compareEarly = false, b
   // Familiarisation switched on comes before the reading, as its name says.
   const atEnd = (id) => !compareEarly && AT_THE_END.includes(id);
   const before = extras.filter(([, id]) => BEFORE_READING.includes(id));
-  const after = extras.filter(([, id]) => !BEFORE_READING.includes(id) && !atEnd(id));
+  // Routes version 16 (directed D3): what fits no code is coded right
+  // after the coding, before the extra steps that test it.
+  const afterAll = extras.filter(([, id]) => !BEFORE_READING.includes(id) && !atEnd(id));
+  const firstPass = (old) => (old ? [] : afterAll.filter(([, id]) => FIRST_PASS.includes(id)));
+  const after = [...firstPass(before11 || before14 || before16), ...afterAll.filter((step) => !firstPass(before11 || before14 || before16).includes(step))];
   const end = extras.filter(([, id]) => atEnd(id));
   const start = reading >= 0 ? reading : at;
   const steps = [...first, ...kept.slice(0, start), ...before, ...kept.slice(start, at), ...after, ...kept.slice(at)];
@@ -258,7 +264,7 @@ export function preconceptionsHelp(methodId) {
 // Theoretical coding (Glaser, Charmaz), axial coding (Strauss and Corbin),
 // connecting codes (hybrid).
 const RELATE_PURPOSE = {
-  straussian: 'Relate subcategories to each category with the paradigm model (conditions, actions and interactions, consequences), and sort your memos.',
+  straussian: 'Relate subcategories to each category with the paradigm model (conditions, actions and interactions, consequences; Corbin and Strauss 2015), and sort your memos.',
   classic: 'Relate the categories to the core category with the coding families, such as the six Cs, and sort your memos.',
   constructivist: 'Compare two categories and say how they relate, in your own words or with theoretical codes if they fit, and sort your memos.',
   other: 'Compare two codes or themes and write how they relate.',
@@ -317,12 +323,15 @@ const VARIANT_PURPOSES = {
   'abd/timmermans|Read and code': 'Read whole answers and code them, or parts of them, in your own words, noting where the theories you bring do not explain them (Timmermans and Tavory 2012).',
   // Design round 54 (method review, 8 Dec 2026): each step says the job
   // its own kind gives it.
-  'fw/gale|Working analytical framework': 'Group the codes from the first students’ answers into categories; this is the framework you will index the rest with, and you may still change it (Gale et al. 2013).',
+  'fw/gale|Working analytical framework': 'Group the codes from the first students’ answers into categories; this is the framework you will index the rest with, and you may still change it. Add an “Other” code to each category, so answers that do not fit are not lost (Gale et al. 2013).',
   'ta/codebook|First template of codes': 'Group the codes from preliminary coding into a first template: themes, with codes under them (King 2012).',
   'hyb/fereday|Connect codes and identify themes': 'Put codes that belong together, from the codebook and from the answers, under a theme and name it (Fereday and Muir-Cochrane 2006).',
   'hyb/fereday|Check against the data': 'Go back to the answers, theme by theme: does each coded answer fit its theme? Move or remove the ones that do not (Fereday and Muir-Cochrane 2006).',
   'gt/computational|Pattern confirmation': 'Check each pattern on answers it was not found in: read a sample blind and decide whether the pattern holds (Nelson 2020).',
   'abd/timmermans|Outliers': 'Read the answers least like the others: which ones surprise you, in the light of the theories you bring (Timmermans and Tavory 2012)?',
+  // Method review A10: in abductive analysis negative cases test the new
+  // explanation, not a code (Timmermans and Tavory 2012).
+  'abd/timmermans|Negative cases': 'Look for answers that would contradict your new explanation (Timmermans and Tavory 2012).',
   'sum/hsiehShannon|Choose search terms': 'Choose the words or phrases to study, from your question, from the literature, or from the word frequencies (Hsieh and Shannon 2005).',
 };
 const variantPurpose = (method, label) => (method ? VARIANT_PURPOSES[`${method.id}/${method.kind}|${label}`] ?? null : null);
