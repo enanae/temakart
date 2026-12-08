@@ -187,7 +187,7 @@ export function wordsView(ws, groups) {
   const list = `${table}
     <label class="small keyMin">Leave out words used by fewer than <input class="field" type="number" min="1" max="50" id="keyMin" data-focus="keyMin" value="${min}"> students</label>`;
   return `<div class="keyWords">
-    <p data-help="Keywords (keyness)">Words much more common in this group than in the others. Each word in the group is compared with the same word in all the other groups. “Times more often” comes from the log ratio, the size of the difference. Log-likelihood (G²) says how unlikely the difference is by chance; a word is kept at 3.84 or more (p &lt; 0.05).</p>
+    <p data-help="Keywords (keyness)" data-computer="keywords">Words much more common in this group than in the others. Each word in the group is compared with the same word in all the other groups. “Times more often” comes from the log ratio, the size of the difference. Log-likelihood (G²) says how unlikely the difference is by chance; a word is kept at 3.84 or more (p &lt; 0.05).</p>
     ${rulesLine(ws)}
     ${picker}${small}
     ${corpusToolOn(ws.project, 'concordance') ? besidePane(list, paneKey, { wide: true }) : list}
@@ -275,14 +275,14 @@ export function countsView(ws, groups, paneKey = 'counts') {
     return `<div class="keyWords countWords">
       <p data-help="">How often each word is used, and by how many students, in all answers and in each group.</p>
       ${rulesLine(ws)}${total}${groupTable(ws, groups, shown)}${more}${oneStudent(ws, texts, out)}
-      <p data-help="What this shows and what it misses">Words counted as written: “samarbeid” and “samarbeidet” are two words, and a word means different things in different answers. Placeholders are not counted. It needs no embedding model.</p>
+      <p data-help="What this shows and what it misses" data-computer="wordCounts">Words counted as written: “samarbeid” and “samarbeidet” are two words, and a word means different things in different answers. Placeholders are not counted. It needs no embedding model.</p>
     </div>`;
   }
   const list = `${kwic ? findForm() : ''}${total}${rankedList(ws, words, shown, paneWord(paneKey))}${more}${oneStudent(ws, texts, out)}`;
   return `<div class="keyWords countWords">
     ${rulesLine(ws)}
     ${kwic ? besidePane(list, paneKey, { quoting: false }) : `<div class="wordList">${list}</div>`}
-    <p data-help="What this shows and what it misses">Words counted as written: “samarbeid” and “samarbeidet” are two words, and a word means different things in different answers. Placeholders are not counted. It needs no embedding model.</p>
+    <p data-help="What this shows and what it misses" data-computer="wordCounts">Words counted as written: “samarbeid” and “samarbeidet” are two words, and a word means different things in different answers. Placeholders are not counted. It needs no embedding model.</p>
   </div>`;
 }
 

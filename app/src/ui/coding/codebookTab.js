@@ -375,7 +375,7 @@ export function renderCodebookTab(body, ws) {
     return;
   }
   const head = ws.keepsCodebook()
-    ? `<div><h2 class="toolHead">Codebook</h2><span data-help="">What each code means: a definition, an example and a coding rule for borderline answers.</span></div><div class="nav">${BRING_IN}${shareButton(ws)}</div>`
+    ? `<div><h2 class="toolHead">Codebook</h2></div><div class="nav">${BRING_IN}${shareButton(ws)}</div>`
     : '<div><h2 class="toolHead">Your codes</h2><span data-help="">What each code means in your words, its answers and your memos about it.</span></div>';
   body.innerHTML = `${reportHtml(ws)}<div class="cmpTop">${head}</div>
     ${sharePanel(ws)}${defineHtml(ws)}

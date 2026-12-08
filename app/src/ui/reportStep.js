@@ -9,7 +9,7 @@ import { plural } from './plural.js';
 import { piecesHtml } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
 import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, MAIN } from '../core/report.js';
-import { levelName, propertiesLabel } from '../core/methods.js';
+import { levelName, propertiesLabel, groupWords } from '../core/methods.js';
 import { writingHtml, writingSideHtml, wireWriting, writesHere, condensing, condenseHtml } from './reportWriting.js';
 import { matrixHtml, wordsHtml } from './reportMain.js';
 import { extrasHtml } from './reportProducts.js';
@@ -123,7 +123,9 @@ function chooseQuotesHtml(ws, category) {
     <ul class="reportQuotes">${items}</ul>${more ? `<p class="small">${plural(more, 'more passage')} after these.</p>` : ''}`;
 }
 
-function draftFacts(ws) {
+// light: without the steps not started (design round 51: a step's Help asks
+// for its own sentences only).
+export function draftFacts(ws, { light = false } = {}) {
   const { answers } = answersOf(ws);
   return {
     answers: answers.length,
@@ -132,7 +134,7 @@ function draftFacts(ws) {
     groupNames: groupNamesOf(ws),
     toolOn: (id) => (ws.project.method ? toolOn(ws.project, id) : false),
     version: BUILD_ID,
-    notDone: stepsNotStarted(ws),
+    notDone: light ? [] : stepsNotStarted(ws),
   };
 }
 
@@ -164,7 +166,8 @@ export function renderReportStep(body, ws) {
   const context = contextOf(ws);
   body.innerHTML = `<div class="reportStep">
     <h2 class="toolHead">${esc(label)}</h2>
-    ${condensing(ws) && writesHere(ws) ? `<div class="report2">
+    ${condensing(ws) && !writesHere(ws) ? condenseEmptyHtml(ws)
+    : condensing(ws) ? `<div class="report2">
       <section class="reportProduct condense" aria-label="${esc(label)}">${condenseHtml(ws)}</section>
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>`
     : writesHere(ws) ? `<div class="report2">
@@ -172,10 +175,23 @@ export function renderReportStep(body, ws) {
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>
       <p data-help="Analysis">Under each of your ${esc(ws.project.method?.called ?? 'themes')}, write what it shows, with its quotes inside the text (Braun and Clarke 2006: extracts embedded in an analytic narrative). The panel beside shows the one you are writing: Use as quote puts a coded answer where your cursor was; Use in the text copies a memo in as a paragraph you can edit, and the memo stays as written. Quotes stay linked to their answers, so placeholders from De-identify show in them. Findings as text, under Draft and exports, saves it all for Word.</p>`
     : `<section class="reportProduct" aria-labelledby="productTitle"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${productHtml(ws, context)}</section>`}
-    <div class="nav"><button class="btn show" id="reportOutputs" data-focus="reportOutputs">Draft and exports</button></div></div>`;
+    ${condensing(ws) ? '' : '<div class="nav"><button class="btn show" id="reportOutputs" data-focus="reportOutputs">Draft and exports</button></div>'}</div>`;
   wireReport(body, ws);
   if (writesHere(ws)) wireWriting(body, ws, answersOf(ws), (answerId) => openQuoted(ws, { answerId, from: 0 }));
-  $('#reportOutputs', body).onclick = () => ws.projectBar?.open('outputs');
+  $('#reportOutputs', body)?.addEventListener('click', () => ws.projectBar?.open('outputs'));
+}
+
+// Malterud's condensation before any code group exists (rule 0, show, don't
+// tell): the shape of the step drawn empty, a condensate box beside an
+// empty column of meaning units, and the step that makes code groups.
+function condenseEmptyHtml(ws) {
+  const g = groupWords(ws.project.method);
+  const lines = (n) => Array.from({ length: n }, (_, k) => `<span class="ghostLine" style="width:${92 - (k % 3) * 14}%"></span>`).join('');
+  return `${readyLineHtml(ws, `No ${g.many} yet.`)}
+    <div class="report2 condenseEmpty" aria-hidden="true">
+      <div class="reportProduct"><span class="ghostName"></span><div class="ghostBox">${lines(3)}</div><span class="ghostName"></span><div class="ghostBox">${lines(2)}</div></div>
+      <div class="side reportSide"><span class="ghostName"></span>${Array.from({ length: 4 }, () => `<div class="ghostUnit">${lines(2)}</div>`).join('')}</div>
+    </div>`;
 }
 
 // Design round 35 (round 12, cause 4): the methods section draft and the

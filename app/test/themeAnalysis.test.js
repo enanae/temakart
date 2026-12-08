@@ -130,3 +130,9 @@ test('Malterud\'s condensation opens the report page on its own view, not as the
   assert.deepEqual(homeOf('condensation'), { page: 'report', view: 'condense' });
   assert.notDeepEqual(homeOf('condensation'), homeOf('report'));
 });
+
+test('the condensation step without code groups draws its empty shape and offers the grouping step; no Draft and exports there', () => {
+  const step = readFileSync(new URL('../src/ui/reportStep.js', import.meta.url), 'utf8');
+  assert.match(step, /condensing\(ws\) && !writesHere\(ws\) \? condenseEmptyHtml\(ws\)/);
+  assert.match(step, /condensing\(ws\) \? '' : '<div class="nav"><button class="btn show" id="reportOutputs"/);
+});

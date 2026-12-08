@@ -1920,3 +1920,16 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .reportSide.inline{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:10px}
 @media (max-width:900px){.report2{grid-template-columns:minmax(0,1fr)}.report2>.reportSide{display:none}}
 @media (prefers-reduced-motion:reduce){.placedQuote.flash blockquote{transition:none}}
+/* Design round 51: one "Can mislead" line where a computer suggestion meets
+   a decision; the same words open Help's "Computer help here". */
+.misleadLine{color:var(--soft);margin:4px 0 10px}
+.helpComputer{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.helpMislead{display:block;color:var(--soft)}
+.helpDraft{font-style:italic;margin:4px 0 8px}
+/* Design round 53: the condensation step drawn empty until code groups exist. */
+.condenseEmpty .reportProduct,.condenseEmpty .reportSide{display:grid;gap:10px;align-content:start}
+.condenseEmpty .ghostBox{border:1.5px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:8px;min-height:5em}
+.condenseEmpty .ghostUnit{border-left:3px solid var(--line);padding:4px 0 4px 10px;display:grid;gap:6px}
+.condenseEmpty .ghostLine{display:block;height:8px;border-radius:4px;background:var(--line)}
+.condenseEmpty .ghostName{display:block;width:9em;height:14px;border-radius:4px;background:var(--panel);border:1px solid var(--line)}
+@media (max-width:900px){.condenseEmpty>.reportSide{display:grid}}

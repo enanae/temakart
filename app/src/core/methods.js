@@ -59,7 +59,7 @@ export const TOOLS = Object.freeze([
   // methodOnly: it needs its method's words (writingWords), so "Your own
   // choice of tools" does not offer it (design round 52).
   { id: 'condensation', note: 'Write a condensate for each code group: its meaning units retold as one text, in the participants’ words (Malterud 2012).', name: 'Condensation', built: true, phase: true, methodOnly: true },
-  { id: 'report', note: 'Your codes and categories with counts and quotes. The methods section draft and the exports are under Draft and exports, from any step.', name: 'Report', built: true },
+  { id: 'report', note: 'Your codes and categories with counts and quotes.', name: 'Report', built: true },
   { id: 'auditTrail', name: 'Audit trail', built: true },
 ]);
 
