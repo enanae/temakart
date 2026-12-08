@@ -146,7 +146,7 @@ test('F2: on a wiped lab PC, bringing back my own coding file restores codes, re
   const file = readCodingFile(readSheets(writeSheets(codingFileSheets(sharedProject(), { fingerprints })).buffer));
   const fresh = new Project();
   const result = restoreOwnCoding(fresh, file, 'coding.xlsx', (row) => row.exampleId || null);
-  assert.deepEqual(result, { answers: 2, codes: 2 });
+  assert.deepEqual(result, { answers: 2, codes: 2, judged: 0 });
   assert.deepEqual(fresh.codes.codesOf('B14'), ['fagspråk']);
   assert.ok(fresh.readAnswers.has('B15'));
   assert.equal(fresh.codeCards.of('fagspråk').definition, 'Words from the subject');
