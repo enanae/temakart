@@ -221,7 +221,7 @@ test('first-session study: the coding list opens on the answer being coded, no r
   assert.doesNotMatch(src, /earlier answer/, 'no rows drawn above the open answer');
   assert.match(src, /<div class="sideRead">\$\{scopeHtml\}<\/div>/, 'Ane, 7 Dec: the Read list sits at the top of the side panel, not above the answer');
   assert.match(src, /<div class="readBar">\s*<div class="nav moveBar">/, 'only the moves sit over the answer');
-  assert.match(src, /<div\$\{coded \? '' : ' hidden'\}>/, 'no empty codes block before the first code');
+  assert.match(src, /<div class="codesSlot\$\{coded \? '' : ' empty'\}">/, 'no empty codes block before the first code');
 });
 
 test('first-session study, causes 2 and 3: the cell check is folded, setup text said once, the phone header is one row', () => {

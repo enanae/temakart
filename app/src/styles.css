@@ -89,10 +89,16 @@ kbd{font:600 var(--t-foot)/1 "Figtree",system-ui,sans-serif;border:1px solid var
 .btn.away::before{background:var(--red)}
 .btn.away.final::before{background:var(--ink)}
 .btn:is(.on,[aria-expanded="true"]):not(.main){background:color-mix(in srgb,var(--lblue) 45%,var(--paper));border-color:var(--ink);color:var(--ink)}
-.btn[aria-expanded="true"]::after{content:"▾";margin-left:6px;font-size:.8em}
+/* Layout stability (8 Dec): an open button points down at what it opened with a ▾ hung under its
+   lower edge (a popover's arrow, Apple HIG), outside the button's own width, so opening never
+   widens it and never shifts the buttons beside it. Empty alt text: the mark is not in its name. */
+.btn[aria-expanded="true"]{position:relative}
+.btn[aria-expanded="true"]::after{content:"▾" / "";position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:-3px;font-size:12px;line-height:1;color:var(--ink);pointer-events:none}
 .btn.small{min-height:36px;padding:0 12px;font-size:var(--t-sub)}
 .answer .btn.small{justify-self:start}
 .btn:disabled,.btn.main:disabled{background:var(--panel);border-color:var(--line);color:var(--pencil);cursor:default}
+/* A decision just made stays in its place, pressed, until Next answer (stillness, 8 Dec). */
+.yesNo .btn.decide.on:disabled{background:color-mix(in srgb,var(--c) 60%,var(--paper));border-color:var(--ink);color:var(--ink)}
 .btn:hover:not(:disabled){filter:brightness(.96)}
 .field{min-height:44px;padding:0 12px;font-size:var(--t-body);border:1px solid #c9cacc;border-radius:var(--r);background:var(--paper)}
 /* Look and feel on a laptop (review, 6 Dec). One focus ring for everything:
@@ -107,6 +113,7 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 @media (pointer:fine){
   .btn,.field,select,select.field,.routeStep{min-height:40px}
   .btn.small{min-height:36px}
+  .yesNo .field{min-height:36px} /* a note field in a row of small buttons keeps the row's height */
 }
 /* The header and footer line up with the page's own edges on a wide screen. */
 @media (min-width:601px){
@@ -345,6 +352,7 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 /* The answer's codes and the form for a new code stay in view at the bottom of the answer, together
    (round 15: on a long answer a code just added landed below the window, under the sticky field). */
 .codeDock{display:grid;gap:12px}
+.codesSlot{min-height:calc(var(--t-foot) * 1.5 + 34px)}.codesSlot.empty{visibility:hidden} /* kept, unseen, so the first code moves nothing, also in a dock held at the window's foot */
 .read2 .codeDock{position:sticky;bottom:0;z-index:5;background:var(--paper);padding:8px 6px;margin-inline:-6px;box-shadow:0 -6px 8px -6px rgba(0,0,0,.12)}
 .read2 .codeDock .answerCodes{max-height:30vh;overflow:auto}
 .selectionBar{scroll-margin:12px 0 132px;position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -498,7 +506,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .similarOpen{display:grid;gap:10px}
 
 /* codes to categories */
-.cmpTop{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:end;margin-bottom:16px}
+.cmpTop{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:start;margin-bottom:16px} /* the view switch stays put when the title beside it changes (stillness) */
 /* One segmented control for every "show one of these" (iPhone and laptop reviews, 6 Dec; HIG
    Segmented controls): a light grey track, the chosen option a white pill with an ink edge.
    32 px with a mouse, 44 on touch; arrow keys move inside (data-arrows). */
@@ -515,6 +523,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .loose.over,.cat.over{background:var(--panel)}
 /* room for the Move to line, so choosing a code does not move the codes under it */
 .loose .moveSlot{min-height:40px;display:flex;align-items:center}
+.loose .moveLine,.loose .movePair{flex-wrap:nowrap;min-width:0}.loose .moveWhat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.loose .moveTo{flex:0 0 auto;max-width:60%}
 .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px}
 .cat{border:1px solid var(--ink);border-radius:var(--r);padding:12px;display:grid;gap:8px;align-content:start}
 .cat .name,.defineRow .name{display:flex;gap:8px;align-items:center;font-weight:700}
@@ -544,7 +553,10 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .catFoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .code[draggable]{cursor:grab;white-space:nowrap}
 .code.chosen{background:color-mix(in srgb,var(--green) 55%,var(--paper));color:var(--ink)}
-.code[aria-pressed="true"]::before{content:"✓";font-weight:700}
+/* Layout stability (8 Dec): the tick sits on the chip's corner, so a
+   pressed chip keeps its width and the chips after it do not re-wrap. */
+.code[aria-pressed]{position:relative}
+.code[aria-pressed="true"]::before{content:"✓";position:absolute;top:-6px;left:-6px;width:16px;height:16px;border-radius:50%;background:var(--ink);color:var(--paper);font:700 11px/16px "Figtree",system-ui,sans-serif;text-align:center}
 .code.chosen .count{color:var(--ink)}
 .moveLine{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.movePair{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0}
 .code .count{color:var(--soft);font-variant-numeric:tabular-nums}
@@ -587,6 +599,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .challengeNote{margin:0 0 16px}
 .challengePick{max-width:420px;margin-bottom:20px}
 .whyNote{display:grid;gap:4px}
+.whyNote.inline{display:flex;align-items:center;gap:8px;flex:1 1 320px}.whyNote.inline .field{flex:1;min-width:0}
 /* Design round 30 part 2: the flagged answer beside the answer it is compared with. */
 .flagTabs{margin:0 0 12px}
 .flagTabs .count{margin-left:4px;font-weight:400}
@@ -1127,7 +1140,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .relationList,.sortList{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 .relationRow,.sortRow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
 .sortRow p{margin:0}
-.matrixTop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+.matrixTop{display:flex;flex-wrap:wrap;align-items:start;gap:8px 24px} /* Next code stays put when the strip beside it grows (stillness) */
 .matrixTop .matrixPick{flex:none;flex-wrap:nowrap;align-items:center}
 .matrixTop .matrixPick label{white-space:nowrap}
 @media (min-width:761px){.matrixTop .matrixPick>*{flex:none}.matrixTop .matrixPick .field{width:320px}}
@@ -1419,7 +1432,8 @@ html{-webkit-tap-highlight-color:transparent}
     background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 12px rgba(17,17,17,.06)}
   .moveWhat{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .moveTo{flex:0 1 auto;max-width:55%;min-height:44px}
-  .work:has(.moveLine) #tabBody{padding-bottom:64px}
+  .moveLine.off{display:none} /* the greyed line held for the laptop (stillness) is not a bar on a phone */
+  .work:has(.moveLine:not(.off)) #tabBody{padding-bottom:64px}
   /* The Project overview starts with its title: no empty row and line above it. */
   .work.atHome .workInfo{display:none}
   .work.atHome #tabBody{border-top:0;padding-top:0}
@@ -1556,7 +1570,7 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .homeRouteList .stopRing svg{width:28px;height:28px;overflow:visible}
 .homeRouteList > .stop::after{top:32px}
 @media (min-width:1024px){
-  .work:not(.atHome){display:grid;grid-template-columns:208px minmax(0,1fr);column-gap:32px;align-items:start;min-height:560px}
+  .work:not(.atHome){display:grid;grid-template-columns:208px minmax(0,1fr);column-gap:32px;align-items:start;align-content:start;min-height:560px} /* align-content: rows never stretch into the min-height, so a short step's parts do not shift when it grows (stillness) */
   .work:not(.atHome) > *{grid-column:2}
   .work:not(.atHome) > .route{display:block;grid-column:1;grid-row:1 / span 40;height:0;overflow:visible;position:sticky;top:12px;padding:0;align-self:start}
   .work:not(.atHome) .route .railMethod{display:grid;gap:2px;margin:4px 0 12px;font-size:var(--t-sub);line-height:1.3}
@@ -1878,6 +1892,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
   .railThing.main .railThingCount{color:inherit}
 }
 .reviewBoard{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px;margin:8px 0 16px;align-items:start}
+.reviewCard.kept .btn.on:disabled{background:color-mix(in srgb,var(--hl,var(--c)) 45%,var(--paper));border-color:var(--ink);color:var(--ink)}
 .reviewCol{display:grid;gap:8px;align-content:start;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--hl,var(--panel)) 14%,var(--paper))}
 .reviewCol.dropHere{outline:2px solid var(--ink);outline-offset:-2px}
 .reviewCol[data-memo] .reviewMemoBtn{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
