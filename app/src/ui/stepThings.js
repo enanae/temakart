@@ -11,12 +11,14 @@ import { $, esc } from './dom.js';
 import { rulerHtml } from './ruler.js';
 import { reviewThings, pickReviewThing } from './coding/reviewTab.js';
 import { flagThings, pickFlagThing } from './coding/flaggedTab.js';
+import { clusterThings, pickCluster } from './computerTools/groupsPart.js';
 
 const SHOWN = 10; // design round 24: a look-up list shows its first ten
 
 const KINDS = {
   review: { label: 'Themes', things: reviewThings, pick: pickReviewThing },
   challenge: { label: 'Patterns and codes to check', things: flagThings, pick: pickFlagThing },
+  patterns: { label: 'Clusters', things: clusterThings, pick: pickCluster },
 };
 
 export function stepThingsOf(ws) {
@@ -31,7 +33,7 @@ export function railThingsHtml({ label, things }, all = false) {
   const next = things.find((t) => t.left > 0);
   const shown = all ? things : things.slice(0, SHOWN);
   const more = things.length > SHOWN ? `<li><button class="btn small railThingsMore" data-things-all data-focus="thingsAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${things.length}`}</button></li>` : '';
-  return `<ol class="railThings" aria-label="${esc(label)}">${shown.map((t) => `<li><button class="railThing${t === next ? ' btn small go' : ''}" data-thing="${esc(t.id)}" data-focus="thing-${esc(t.id)}"${t === next ? ' data-next' : ''}${t.current ? ' aria-current="true"' : ''}>
+  return `<ol class="railThings" aria-label="${esc(label)}">${shown.map((t) => `<li><button class="railThing" data-thing="${esc(t.id)}" data-focus="thing-${esc(t.id)}"${t === next ? ' data-next' : ''}${t.current ? ' aria-current="true"' : ''}>
     <span class="railThingName">${t.nameHtml}</span>
     <span class="railThingCount${t.share ? '' : ' plain'}"><span>${esc(t.count)}</span>${t.share ? rulerHtml(t.share[0], t.share[1] || 1, t.colour) : ''}</span></button></li>`).join('')}${more}</ol>`;
 }

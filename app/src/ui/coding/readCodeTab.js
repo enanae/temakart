@@ -19,7 +19,7 @@ import { closenessLabel } from '../../core/closeness.js';
 import { varietyWords } from '../../core/variety.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
-import { whyState, whyCentre, whyHtml, sharedLine, wireWhy } from './whyThese.js';
+import { whyState, whyCentre, whyHtml, sharedLine, wireWhy, renderInPlace } from './whyThese.js';
 import { mapOn, wireViewSwitch, renderReadingMap } from '../../map/readingMap.js';
 import { answerSource } from '../../map/mapSources.js';
 import { closestSentence, sentenceRanges } from '../../core/closestSentence.js';
@@ -727,12 +727,12 @@ function wire(body, ws) {
   $('#openHere', body)?.addEventListener('click', () => ws.openSimilarHere());
   $('#openForGood', body)?.addEventListener('click', () => ws.openSimilarForGood());
   $('#sealAgain', body)?.addEventListener('click', () => ws.sealSimilar());
-  $('#whyThese', body)?.addEventListener('click', () => {
+  $('#whyThese', body)?.addEventListener('click', (event) => {
     const why = whyState(ws);
     why.open = !why.open;
     if (!why.open) Object.assign(why, { centre: null, out: new Set(), scores: null });
     ws.focusNext('whyThese');
-    ws.render();
+    renderInPlace(ws, event.currentTarget);
     ws.say(why.open ? 'Closeness and shared words shown.' : 'Closeness and shared words hidden.');
   });
   if (ws.hasMeaning && whyState(ws).open && $('#whyThese-panel', body)) wireWhy(body, ws, ws.similarTo(whyCentre(ws)));

@@ -1206,3 +1206,5 @@ Values in order (ordinal)	field: ordinal level (Stevens 1946), plain words first
 Mann-Whitney U test	field: Mann and Whitney 1947; Siegel and Castellan 1988 (design round 51)
 Kruskal-Wallis test	field: Kruskal and Wallis 1952; Siegel and Castellan 1988 (design round 51)
 Median	field: descriptive statistics for ordinal data (Siegel and Castellan 1988) (design round 51)
+How these …s were made	plain: the run sentence, stability bars and earlier runs under the clusters (guidelines round 8 Dec, round 15 cause 3)
+Clusters	field: Nelson 2020 clusters (guidelines round 8 Dec, step list things)
