@@ -60,14 +60,22 @@ test('the methods draft says how each checked name fared, inside and outside', a
 // and only Next answer moves on.
 test('a blind decision keeps the answer and opens the box beside it; Next answer moves on', async () => {
   const { readFileSync } = await import('node:fs');
-  const src = readFileSync(new URL('../src/ui/coding/flaggedTab.js', import.meta.url), 'utf8');
+  const { shownHtml, shownKey } = await import('../src/ui/coding/flagParts.js');
+  const read = (f) => readFileSync(new URL(`../src/ui/coding/${f}`, import.meta.url), 'utf8');
+  const src = read('flaggedTab.js') + read('patternCheckView.js');
   assert.doesNotMatch(src, /flagLast/);
   assert.match(src, /ws\.flagShown = \{ key: shownKey\(ws, open, code\), lead, html: `<div class="flagPair">\$\{answer\}\$\{box\}<\/div>`/);
   assert.match(src, /html: `<div class="flagPair">\$\{side\(/);
-  assert.match(src, /id="flagNext" data-focus="flagNext" aria-keyshortcuts="J">Next answer <kbd>J<\/kbd>/);
-  // Stillness sweep (8 Dec): the decision buttons stay where they were,
-  // the chosen one marked, so nothing moves under the pointer.
-  assert.match(src, /decisions, chosen/);
+  // Rendered: the decided answer stays, the decisions stay where they were
+  // (stillness sweep, 8 Dec), the chosen one pressed, and Next answer (J) moves on.
+  const ws = { tab: 'flagged' };
+  const key = shownKey(ws, 'negative', 'teamwork');
+  ws.flagShown = { key, html: '<div class="flagPair">answer + box</div>', decisions: [['Fits', 'keepCode', 'Y'], ['Skip', 'flagSkip', 'J']], chosen: 'keepCode' };
+  const html = shownHtml(ws, key);
+  assert.match(html, /answer \+ box/);
+  assert.match(html, /<button class="btn small decide on" disabled aria-pressed="true">Fits <kbd>Y<\/kbd><\/button>/);
+  assert.match(html, /id="flagNext" data-focus="flagNext" aria-keyshortcuts="J">Next answer <kbd>J<\/kbd>/);
+  assert.equal(shownHtml(ws, shownKey(ws, 'negative', 'other code')), null, 'shown only for its own list');
   for (const fn of ['patternHtml', 'suggestionHtml', 'negativeHtml']) {
     const body = src.slice(src.indexOf(`function ${fn}(`), src.indexOf(`function ${fn}(`) + 800);
     assert.match(body, /const shown = shownHtml\(ws, shownKey\(/, fn);
