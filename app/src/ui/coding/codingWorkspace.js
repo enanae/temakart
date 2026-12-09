@@ -14,7 +14,7 @@ import { renderHypothesesTab } from './hypothesesTab.js';
 import { otherValues, variableOf } from '../../core/variables.js';
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
 import { markRail, markRailThings, watchWidth } from '../frameRail.js';
-import { $ } from '../dom.js';
+import { $, esc } from '../dom.js';
 import { cueMotion, playCue } from '../motion.js';
 import { waitingWords } from '../computerWait.js';
 import { plural } from '../plural.js';
@@ -286,9 +286,29 @@ export class CodingWorkspace {
   // Opens the route's step for a tab, so the route row shows it; a tab
   // that is no step of the route opens on its own.
   openStepWithTab(tab) {
-    const at = this.routeNav.steps.findIndex((s) => s.home?.screen === SCREENS.CODING && s.home.tab === tab);
+    const at = this.stepIndexWithTab(tab);
     if (at >= 0) this.routeNav.open(at, this);
     else this.showTab(tab);
+  }
+
+  stepIndexWithTab(tab) {
+    return this.routeNav.steps.findIndex((s) => s.home?.screen === SCREENS.CODING && s.home.tab === tab);
+  }
+
+  // Lane A, A2 (9 Dec): a door that leaves the step says where it goes
+  // (Norman: knowledge in the world). The step that holds the tab, when it
+  // is not the step the person is on; else null (the tab opens in place).
+  stepAwayWithTab(tab) {
+    const at = this.stepIndexWithTab(tab);
+    const step = this.routeNav.steps[at];
+    return at >= 0 && step !== this.routeNav.step ? step.label : null;
+  }
+
+  // The words of "Find answers close to this code": the same everywhere,
+  // naming the step it opens when that step is another one.
+  closeSearchLabel() {
+    const away = this.stepAwayWithTab('challenge');
+    return away ? `Find answers close to this code in “${esc(away)}”` : 'Find answers close to this code';
   }
 
   focusNext(key) { this.focusRequest = key; }

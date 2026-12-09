@@ -72,7 +72,6 @@ const PANELS = {
   merge: 'Merge with another code',
   split: 'Split: move some answers',
   versions: 'Earlier versions',
-  close: 'Find answers close to this code',
 };
 
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -354,7 +353,7 @@ function card(ws, code) {
     ${changeLine(ws, code)}
     ${suggestedLine(ws, code)}
     ${['versions'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
-    <div class="cardActs nav">${['merge', 'split', 'answers'].map((p) => panelButton(ws, p, code)).join('')}<button class="btn small" id="bookClose" data-focus="bookClose">${PANELS.close}</button></div>
+    <div class="cardActs nav">${['merge', 'split', 'answers'].map((p) => panelButton(ws, p, code)).join('')}<button class="btn small" id="bookClose" data-focus="bookClose">${ws.closeSearchLabel()}</button></div>
     ${['merge', 'split', 'answers'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
     ${categoryLine(ws, code)}
     ${memoBlockHtml({ kind: 'code', ref: code }, ws.memosAbout({ kind: 'code', ref: code }), ws.memoWriting)}
