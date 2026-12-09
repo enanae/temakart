@@ -330,6 +330,8 @@ function wireReport(body, ws) {
       ws.changed();
     };
   }
+  const allCodes = $('#reportAllCodes', body);
+  if (allCodes) allCodes.onclick = () => { ws.reportAllCodes = !ws.reportAllCodes; ws.focusNext('reportAllCodes'); ws.render(); };
   for (const button of $$('[data-sheet]', body)) {
     button.onclick = () => { ws.reportSheet = Number(button.dataset.sheet); ws.focusNext(button.dataset.focus); ws.render(); };
   }

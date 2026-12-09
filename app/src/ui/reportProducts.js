@@ -7,6 +7,7 @@
 // (abductive analysis), how categories relate (theoretical coding). Text the person wrote shows with its
 // placeholders.
 import { esc } from './dom.js';
+import { topRows, topRowsButton } from './topRows.js';
 import { rulerHtml } from './ruler.js';
 import { plural } from './plural.js';
 import { groupStudents, smallGroupsWarning } from '../core/groups.js';
@@ -85,8 +86,15 @@ function countsHtml(ws, context) {
   const readIn = (g) => g.students.filter((id) => read.has(id)).length;
   const head = groups.map((g) => `<th scope="col">${esc(g.label)}<small>${g.students.length} students</small><small class="readOf">${readIn(g)} read${rulerHtml(readIn(g), g.students.length || 1)}</small></th>`).join('');
   const small = smallGroupsWarning(groups, read);
-  const rows = things.map((thing) => {
-    const has = withIt(thing);
+  // Round 19 walk: by code, the 10 codes the most read students have, then
+  // Show all (topRows.js); categories are few and keep their order.
+  const holders = new Map(things.map((thing) => [thing, withIt(thing)]));
+  const listed = byCode
+    ? topRows(things, (thing) => [...holders.get(thing)].filter((id) => read.has(id)).length, Boolean(ws.reportAllCodes))
+    : { rows: things, cut: false };
+  const more = listed.cut || (byCode && ws.reportAllCodes) ? topRowsButton('reportAllCodes', things.length, Boolean(ws.reportAllCodes)) : '';
+  const rows = listed.rows.map((thing) => {
+    const has = holders.get(thing);
     return `<tr><th scope="row">${esc(project.deid.shown(thing.name, null))}</th>${groups.map((g) => {
       const seen = g.students.filter((id) => read.has(id));
       const count = seen.filter((id) => has.has(id)).length;
@@ -98,7 +106,7 @@ function countsHtml(ws, context) {
   if (!rows) return ''; // design round 25: an empty table is left out
   return `<section class="reportCat" aria-labelledby="extraCounts"><h4 id="extraCounts">Students per group</h4>
     <div class="satTable groupTable" tabindex="0" role="region" aria-label="Students per group"><table><caption class="small">Students with the ${word}, out of the students read in each group</caption>
-    <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : g.One}</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>${stripKeyHtml()}${small ? `<p class="small">${small}</p>` : ''}</section>`;
+    <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : g.One}</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>${more}${stripKeyHtml()}${small ? `<p class="small">${small}</p>` : ''}</section>`;
 }
 
 // Design round 7: the same by coded segment, when either coder coded a part.
