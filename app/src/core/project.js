@@ -154,11 +154,15 @@ export class Project {
   // groups of codes are called. Also sets the help.
   // tools: switches set on the method screen ("I'll choose the tools
   // myself"); other methods start with none.
-  chooseMethod({ id, kind, called, help, label, tools = {} }, expectationText = '') {
-    const first = this.method === null;
+  // pending: 'kind' or 'approach' while that question waits until step 2
+  // (round 79); the route meanwhile is the method's first kind's.
+  chooseMethod({ id, kind, called, help, label, tools = {}, pending = null }, expectationText = '') {
+    const wasPending = Boolean(this.method?.pending);
+    const first = this.method === null || wasPending;
     const otherLoop = !first && (id !== this.method.id || kind !== this.method.kind);
     const resets = this.methodResets;
-    this.method = { id, kind, called, tools: { ...tools }, added: [] };
+    this.method = { id, kind, called, tools: { ...tools }, added: [], ...(pending ? { pending } : {}) };
+    if (wasPending) this.firstSample = undefined; // drawn for the way now chosen
     this.methodNoteSeen = true;
     this.step = null; // the new route starts at its first step
     this.visitedSteps = new Set();

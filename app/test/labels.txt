@@ -1676,3 +1676,6 @@ Shows it	plain: the answer shows the property (Charmaz 2014, incidents)
 Where this answer falls	plain: label of the choice of place along the range
 Answers with a code in “…”	plain: list label
 Groups to compare (attribute)	plain: the role named for its job, the groups Compare groups compares (round 18 walk: "Attribute" a hardest word for fresh-eyes readers); NVivo and ATLAS.ti call these attributes
+Choose where your codes come from…	plain: the method screen's own question "Where do your codes come from?"; round 79: the question can wait until step 2 (De-identify is the same in each)
+Choose how you get there…	plain: the method screen's own question "How do you get there?"; round 79: the question can wait until step 2 (De-identify is the same in each)
+Start with De-identify	plain: the route's own step 1 name; round 79 walk (3 of 3 readers)

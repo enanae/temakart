@@ -161,11 +161,14 @@ function ownToolsHtml(state) {
 }
 
 // The bar's line: the method and how many steps it gives.
-function summaryText(state) {
+function summaryText(state, canWait = false) {
   if (!state.method) return 'Choose a method first.';
-  // Round 78: a question still open is named, in its own words.
-  if (state.open?.has('approach')) return 'Choose where your codes come from.';
-  if (state.open?.has('kind')) return 'Choose how you get there.';
+  // Round 78: a question still open is named, in its own words. Round 79
+  // (walk 3 of 3, supervisor too): it can wait until step 2, because
+  // De-identify is the same in every way there.
+  const later = canWait ? ' before step 2. De-identify is the same in each.' : '.';
+  if (state.open?.has('approach')) return `Choose where your codes come from${later}`;
+  if (state.open?.has('kind')) return `Choose how you get there${later}`;
   // Design round A4 (Lane A, 9 Dec; walk: C 11 of 19): where the choice is
   // made, a mark says it is not final (Norman: knowledge in the world).
   // Round 78: nobody saw it down here, so it sits under the first question.
@@ -219,7 +222,7 @@ export function presetState(methodId, kindId) {
 // else nothing picked.
 function firstState(current) {
   if (!current) return { method: null };
-  const state = presetState(current.id, current.kind);
+  const state = { ...presetState(current.id, current.kind), open: new Set(current.pending ? [current.pending] : []) };
   const tools = current.id === OWN.id ? { ...state.tools, ...current.tools } : state.tools;
   // The method sets the word for groups of codes (design round 21); the
   // help is kept, as it may have been switched in the Method panel.
@@ -253,6 +256,8 @@ export function renderMethodScreen(container, options) {
   fileShape = shape;
   let state = firstState(current);
   const picked = state.method;
+  // Round 79: on the first visit an open question may wait until step 2.
+  const canWait = !current;
 
   container.innerHTML = `<section class="methodChoice">
     ${current ? '' : shapeHtml(shape, nameOf)}
@@ -267,7 +272,7 @@ export function renderMethodScreen(container, options) {
     <div class="nav startNav setupBar">
       <p class="barSummary" id="startHelp">${summaryText(state)}</p>
       ${onCancel ? `<button class="btn" id="cancel">${current ? 'Keep my method' : 'Not now'}</button>` : ''}
-      <button class="btn go" id="start" data-focus="start"${picked ? '' : ' disabled'}>${current ? 'Use this method' : 'Start reading'}</button>
+      <button class="btn go" id="start" data-focus="start"${picked && !state.open?.size ? '' : ' disabled'}>${current ? 'Use this method' : 'Start reading'}</button>
     </div>
     <p class="srOnly" id="methodSay" aria-live="polite"></p>
   </section>`;
@@ -315,7 +320,8 @@ export function renderMethodScreen(container, options) {
     detail.innerHTML = `${onPage ? pageHead() : ''}${detailHtml(state)}`;
     $('#mthBack', detail)?.addEventListener('click', leavePage);
     fillHelp($('#methodPageHelp', container), $('#methodPageHelpBtn', container), container);
-    $('#startHelp', container).innerHTML = summaryText(state);
+    $('#startHelp', container).innerHTML = summaryText(state, canWait);
+    setStart();
     if (focused) detail.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus();
     wireDetail();
   };
@@ -328,7 +334,6 @@ export function renderMethodScreen(container, options) {
       button.classList.toggle('on', on);
       button.setAttribute('aria-pressed', String(on));
     }
-    start.disabled = state.open.size > 0;
     const narrow = placeDetail(id);
     onPage = phone();
     container.querySelector('.methodChoice').classList.toggle('mthOnPage', onPage);
@@ -369,7 +374,6 @@ export function renderMethodScreen(container, options) {
     const kinds = $$('.kind[data-kind]', detail);
     const pickKind = (kindId) => {
       state = { ...presetState(state.method, kindId), open: new Set() };
-      start.disabled = false;
       showDetail();
       detail.querySelector(`[data-kind="${CSS.escape(kindId)}"]`)?.focus();
     };
@@ -380,7 +384,6 @@ export function renderMethodScreen(container, options) {
     const pickApproach = (k) => {
       const a = family.approaches[k];
       state = { ...presetState(a.method, a.kind ?? null), open: a.kind ? new Set() : kindQuestion(a.method) };
-      start.disabled = state.open.size > 0;
       showDetail();
       $$('[data-approach]', detail)[k]?.focus();
     };
@@ -402,10 +405,19 @@ export function renderMethodScreen(container, options) {
     wireRouteLine(detail, (id, on) => { state.tools = { ...state.tools, [id]: on }; showDetail(); });
   }
 
+  // Round 79: Start, or Start with De-identify while a question waits.
+  function setStart() {
+    const waiting = Boolean(state.open?.size);
+    start.disabled = !state.method || (waiting && !canWait);
+    start.lastChild.textContent = waiting && canWait ? 'Start with De-identify' : (current ? 'Use this method' : 'Start reading');
+  }
+
   start.onclick = () => {
     const { method, kind, called, help, tools } = state;
     keepNote();
-    onChoose({ id: method, kind, called, help, tools, label: chosenLabel(state) }, note);
+    const pending = state.open?.size ? [...state.open][0] : null;
+    const label = pending ? `${methodById(method).name} (${pending === 'kind' ? 'how you get there' : 'where the codes come from'}: before step 2)` : chosenLabel(state);
+    onChoose({ id: method, kind, called, help, tools, label, pending }, note);
   };
   if (onCancel) $('#cancel', container).onclick = onCancel;
   if (picked) placeDetail(picked);

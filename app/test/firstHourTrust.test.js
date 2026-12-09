@@ -27,8 +27,8 @@ test('a kind whose steps all appear in its siblings rings nothing', () => {
 test('nothing is picked inside a method until pressed, and Start waits for it', () => {
   const src = sourceOf('ui/methodScreen.js');
   assert.match(src, /open: questionsOf\(id, first\)/);
-  assert.match(src, /start\.disabled = state\.open\.size > 0/);
-  assert.match(src, /Choose how you get there\./);
+  assert.match(src, /start\.disabled = !state\.method \|\| \(waiting && !canWait\)/);
+  assert.match(src, /Choose how you get there\$\{later\}/);
   assert.match(src, /class="laterLine"/);
 });
 
@@ -37,4 +37,22 @@ test('the step head leaves out Next after the round, and Back to beside Again', 
   assert.match(src, /export function afterRound/);
   assert.match(src, /input === loopFirst\(/);
   assert.match(sourceOf('styles.css'), /#nextStep\[data-after-round\]\{display:none\}/);
+});
+
+test('round 79: the way can wait until step 2, and is asked on the way past De-identify', async () => {
+  const src = sourceOf('ui/methodScreen.js');
+  assert.match(src, /Start with De-identify/);
+  assert.match(src, /before step 2\. De-identify is the same in each\./);
+  const main = sourceOf('main.js');
+  assert.match(main, /project\.method\?\.pending && steps\[i\]\?\.number && steps\[i\]\.tool !== 'deidentify'/);
+  const { Project } = await import('../src/core/project.js');
+  const project = new Project();
+  project.chooseMethod({ id: 'qca', kind: 'eloKyngas', called: 'categories', help: 'after', label: 'Qualitative content analysis (how you get there: before step 2)', pending: 'kind' });
+  assert.equal(project.method.pending, 'kind');
+  project.chooseMethod({ id: 'qca', kind: 'mayringInductive', called: 'categories', help: 'after', label: 'Qualitative content analysis, Mayring 2014, inductive' });
+  assert.equal(project.method.pending, undefined);
+  assert.equal(project.method.kind, 'mayringInductive');
+  assert.match(project.history.entries.at(-1).text, /^Chose the method/);
+  const again = new Project(JSON.parse(JSON.stringify(project.toJSON())));
+  assert.equal(again.method.kind, 'mayringInductive');
 });
