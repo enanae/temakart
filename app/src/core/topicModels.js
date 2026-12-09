@@ -25,7 +25,7 @@ const MAIN_SHARE = 0.4;
 
 // texts: [string]. Returns { docs: [[word index]], vocabulary: [word] }.
 export function bagOfWords(texts, stopWords = new Set(), head = null) {
-  const tokenised = texts.map((t) => wordsOf(t, head).filter((w) => w.length > 1 && !stopWords.has(w)));
+  const tokenised = texts.map((t) => wordsOf(t, head, stopWords).filter((w) => w.length > 1 && !stopWords.has(w)));
   const docFreq = new Map();
   for (const words of tokenised) for (const w of new Set(words)) docFreq.set(w, (docFreq.get(w) ?? 0) + 1);
   const vocabulary = [...docFreq].filter(([, f]) => f >= MIN_DOCS && f <= MAX_SHARE * texts.length).map(([w]) => w).sort();

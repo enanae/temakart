@@ -5,25 +5,44 @@
 // counted, the codes applied to the answers that use it, and the lines the
 // person chose as quotes. It reads the text as shown, so a word hidden by
 // de-identification is never counted.
-import { keywordInContext, patternFor } from './concordance.js';
+import { keywordInContext } from './concordance.js';
 import { groupStudents } from './groups.js';
 import { quoteText, piecesOfAnswer, piecesText, originalPlace, trimmedRange, wordsIn } from './quotes.js';
 import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
-import { termCheckOf } from './termCheck.js';
+import { termCheckOf, joinedFormsOf } from './termCheck.js';
 
 export const wordKey = (word) => word.trim().toLocaleLowerCase('nb');
 
+const PER_WORDS = 1000;
+const share = (n, of) => (of ? Math.round((n / of) * 100) : 0);
+const rate = (uses, words) => (words ? Math.round((uses / words) * PER_WORDS * 10) / 10 : 0);
+
+// Expert review S10: words written per student, so a frequency can be read
+// per 1,000 words (interviews differ in length) beside students out of all.
+function wordsPerStudent(texts) {
+  const words = new Map();
+  for (const { text, personId } of texts) words.set(personId, (words.get(personId) ?? 0) + (text.match(/\p{L}[\p{L}\p{N}-]*/gu)?.length ?? 0));
+  return words;
+}
+
 // texts: the paragraphs as shown, [{ text, personId, id, answerId }].
-// context: { answers, answersById, groupNames }. Returns one entry per
-// studied word, in the order chosen: { word, forms, uses, students,
-// groups: [{ label, uses, students, of }], meanings: [{ code, students }],
-// lines: [quote] }.
-export function studiedWordTables(project, texts, { answers, answersById, groupNames }) {
+// context: { answers, answersById, groupNames, head, units }. units (the
+// paragraph units in file order) let the codes be read per use. Returns
+// one entry per studied word, in the order chosen: { word, forms (added by
+// the person), joined (forms the counting rule joined), uses, students,
+// of, share, per1000, groups: [{ label, uses, students, of, share,
+// per1000 }], meanings: [{ code, students }], uncoded (uses with no
+// code), lines: [quote] }.
+export function studiedWordTables(project, texts, { answers, answersById, groupNames, head = null, units = null }) {
   const people = [...new Map(answers.map((a) => [a.personId, a])).values()];
   const groups = groupNames.length ? groupStudents(people.map((a) => ({ id: a.personId, groups: a.background ?? {} })), groupNames) : [];
+  const wordsBy = wordsPerStudent(texts);
+  const wordsOf = (ids) => ids.reduce((sum, id) => sum + (wordsBy.get(id) ?? 0), 0);
+  const everyone = people.map((a) => a.personId);
   return project.studiedWords.map((word) => {
     const forms = project.formsOf(word);
-    const found = keywordInContext(texts, word, forms);
+    const found = keywordInContext(texts, word, forms, head);
+    const joined = [...joinedFormsOf([word, ...forms], found.lines, head).values()].flat();
     const usesBy = new Map(); // personId -> uses
     const answerIds = new Set();
     for (const line of found.lines) {
@@ -36,10 +55,36 @@ export function studiedWordTables(project, texts, { answers, answersById, groupN
       of: g.students.length,
       students: g.students.filter((id) => usesBy.has(id)).length,
       uses: g.students.reduce((sum, id) => sum + (usesBy.get(id) ?? 0), 0),
-    }));
+    })).map((g, k) => ({ ...g, share: share(g.students, g.of), per1000: rate(g.uses, wordsOf(groups[k].students)) }));
     const check = termCheckOf(project, word);
-    return { word, name: project.termName?.(word) ?? word, check: check?.done ? check : null, forms, uses: found.uses, students: found.students, groups: byGroup, meanings: meaningsOf(project, answersById, answerIds), lines: linesOf(project, answersById, word, forms) };
+    const perUse = units ? meaningsPerUse(project, units, texts, found.lines) : { meanings: meaningsOf(project, answersById, answerIds), uncoded: null };
+    return { word, name: project.termName?.(word) ?? word, check: check?.done ? check : null, forms, joined, uses: found.uses, students: found.students,
+      of: everyone.length, share: share(found.students, everyone.length), per1000: rate(found.uses, wordsOf(everyone)),
+      groups: byGroup, ...perUse, lines: linesOf(project, answersById, word, forms, head) };
   });
+}
+
+// Expert review S3: the codes on the sentence that holds each use (as Code
+// the uses codes it), and codes on the whole answer, not every code
+// anywhere in an answer that uses the word. Returns { meanings: [{ code,
+// students }], uncoded: uses with no code yet }.
+function meaningsPerUse(project, units, texts, lines) {
+  const students = new Map(); // code -> Set of personIds
+  let uncoded = 0;
+  for (const line of lines) {
+    const place = quoteOfLine(project.deid, units, texts[line.i].text, line.id, line.at, line.end);
+    const onSentence = project.codes.segmentsOf(place.answerId).filter((s) => s.from < place.to && s.to > place.from).flatMap((s) => s.codes);
+    const onWhole = project.codes.codesOf(place.answerId).filter((c) => project.codes.onWhole(place.answerId, c));
+    const codes = new Set([...onSentence, ...onWhole]);
+    if (!codes.size) uncoded += 1;
+    for (const code of codes) {
+      if (!students.has(code)) students.set(code, new Set());
+      students.get(code).add(place.personId);
+    }
+  }
+  const meanings = [...students].map(([code, set]) => ({ code, students: set.size }))
+    .sort((a, b) => b.students - a.students || a.code.localeCompare(b.code, 'nb'));
+  return { meanings, uncoded };
 }
 
 // The codes applied to the answers that use the word, with how many
@@ -58,13 +103,11 @@ function meaningsOf(project, answersById, answerIds) {
 }
 
 // The quotes that hold a use of the word: the lines chosen for it.
-function linesOf(project, answersById, word, forms) {
-  const pattern = patternFor(word, forms);
+function linesOf(project, answersById, word, forms, head) {
   return project.quotes.quotes.filter((quote) => {
     const answer = answersById.get(quote.answerId);
     if (!answer) return false;
-    pattern.lastIndex = 0;
-    return pattern.test(quoteText(project.deid, quote, answer.text));
+    return keywordInContext([{ text: quoteText(project.deid, quote, answer.text) }], word, forms, head).uses > 0;
   });
 }
 
@@ -106,11 +149,11 @@ export function quoteOfLine(deid, units, shown, unitId, at, end) {
 export function studiedWordsWorkbook(project, tables, { numbers, answersById, groupNames, leaveOut = new Set() }) {
   const texts = [];
   const add = (text, where) => { texts.push({ text, where }); return text; };
-  const groupHeads = tables[0]?.groups.map((g) => [`${g.label}: uses`, `${g.label}: students (of ${g.of})`]).flat() ?? [];
-  const counts = [['Word', 'Search term name', 'Forms counted', 'Frequency', 'Students', ...groupHeads, 'Codes applied to answers that use it (students)', 'Blind check: hits that fit', 'Blind check: answers without a hit that fit'],
-    ...tables.map((t) => [add(t.word, 'studied word'), add(t.name ?? t.word, 'search term name'), [t.word, ...t.forms].join(', '), t.uses, t.students,
-      ...t.groups.flatMap((g) => [g.uses, g.students]),
-      t.meanings.map((m) => `${add(project.deid.shown(m.code, null), 'code name')} (${m.students})`).join('; '),
+  const groupHeads = tables[0]?.groups.map((g) => [`${g.label}: uses`, `${g.label}: students (of ${g.of})`, `${g.label}: % of students`, `${g.label}: uses per 1,000 words`]).flat() ?? [];
+  const counts = [['Word', 'Search term name', 'Words and forms you added', 'Forms joined by the dictionary', 'Frequency', 'Students', '% of students', 'Uses per 1,000 words', ...groupHeads, 'Codes on the uses (students)', 'Uses not coded yet', 'Blind check: hits that fit', 'Blind check: answers without a hit that fit'],
+    ...tables.map((t) => [add(t.word, 'studied word'), add(t.name ?? t.word, 'search term name'), t.forms.map((f) => add(f, 'form added')).join(', '), (t.joined ?? []).map((f) => add(f.form, 'form joined')).join(', '), t.uses, t.students, t.share ?? '', t.per1000 ?? '',
+      ...t.groups.flatMap((g) => [g.uses, g.students, g.share ?? '', g.per1000 ?? '']),
+      t.meanings.map((m) => `${add(project.deid.shown(m.code, null), 'code name')} (${m.students})`).join('; '), t.uncoded ?? '',
       t.check ? `${t.check.hits.fits} of ${t.check.hits.of}` : '', t.check ? `${t.check.others.fits} of ${t.check.others.of}` : ''])];
   const lines = [['Word', 'Concordance line', 'Student', 'Id in the file', ...groupNames, 'Why this concordance line'],
     ...tables.flatMap((t) => t.lines.map((q) => {
@@ -120,8 +163,8 @@ export function studiedWordsWorkbook(project, tables, { numbers, answersById, gr
     }))];
   return { texts, sheets: [{ name: 'Word counts', rows: counts }, { name: 'Concordance lines', rows: lines }, { name: 'About', rows: [
     ['About', ''],
-    ['Word counts', 'Uses and students for each word studied, in all answers and in each group. A word counts at the start of a longer word, and so do the forms added in the concordance. Words hidden by de-identification are not counted.'],
-    ['Codes', 'The codes applied to the answers that use the word: what its uses were read to mean (latent content, Hsieh and Shannon 2005).'],
+    ['Word counts', 'Uses and students for each word studied, in all answers and in each group, by the counting rules: the word, its other forms when all forms of a word count together (lemmatisation), and the words and forms added in the concordance (a * matches any letters). Students are also shown as a share of the students in the group, and uses per 1,000 words the group wrote, since answers differ in length. Words hidden by de-identification are not counted.'],
+    ['Codes', 'The codes on the sentence that holds each use, and codes on the whole answer: what the uses were read to mean (latent content, Hsieh and Shannon 2005). Uses not coded yet are counted apart.'],
     ['Concordance lines', 'The quotes chosen that hold a use of the word.'],
   ] }] };
 }

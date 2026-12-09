@@ -20,9 +20,22 @@ const WORD = /\p{L}[\p{L}\p{N}-]*/gu;
 
 // The words of one text, in small letters, without placeholders. head
 // (wordList.js) counts a form under the head word the person chose.
-export function wordsOf(text, head = null) {
+// Design round 63: head(word, before) also gets the word before, which
+// settles a form with two readings (lemmas.js); stop words, when given,
+// leave before forms are joined, so "gikk" is not counted as "gå".
+export function wordsOf(text, head = null, stopWords = null) {
+  return wordPairsOf(text, head, stopWords).map((p) => p.head);
+}
+
+// The same words as { word (as written), head (counted under) }.
+export function wordPairsOf(text, head = null, stopWords = null) {
   const words = (text.replace(PLACEHOLDER, ' ').match(WORD) ?? []).map((w) => w.toLocaleLowerCase('nb'));
-  return head ? words.map(head) : words;
+  const pairs = [];
+  words.forEach((word, i) => {
+    if (stopWords?.has(word)) return;
+    pairs.push({ word, head: head ? head(word, words[i - 1]) : word });
+  });
+  return pairs;
 }
 
 function logLikelihood(a, b, c, d) {

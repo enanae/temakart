@@ -18,9 +18,11 @@ const summative = () => {
 };
 const sample = [{ id: 'a1', hit: true }, { id: 'a2', hit: true }, { id: 'b1', hit: false }, { id: 'b2', hit: false }];
 
-test('a use belongs to the longest word of the term it starts with', () => {
-  assert.equal(wordOfUse(['sam', 'samarbeid'], 'Samarbeidet'), 'samarbeid');
-  const { list, answers } = usesByWord(['samarbeid', 'team'], [{ match: 'samarbeid', id: 1 }, { match: 'teamet', id: 2 }, { match: 'team', id: 2 }], (l) => l.id);
+test('a use belongs to the word of the term it is, or is a form of (design round 63)', () => {
+  const head = (w) => ({ samarbeidet: 'samarbeid', teamet: 'team' }[w] ?? w);
+  assert.equal(wordOfUse(['sam', 'samarbeid'], 'Samarbeidet', head), 'samarbeid');
+  assert.equal(wordOfUse(['sam', 'samarbeid'], 'Samarbeidet'), 'sam', 'no prefix match: the term’s own word when nothing fits');
+  const { list, answers } = usesByWord(['samarbeid', 'team'], [{ match: 'samarbeid', id: 1 }, { match: 'teamet', id: 2 }, { match: 'team', id: 2 }], (l) => l.id, head);
   assert.deepEqual(list, [{ word: 'samarbeid', uses: 1 }, { word: 'team', uses: 2 }]);
   assert.equal(answers.get('team').size, 1);
 });

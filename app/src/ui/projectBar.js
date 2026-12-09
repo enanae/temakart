@@ -4,7 +4,7 @@
 import { $, esc } from './dom.js';
 import { methodPanelHtml, wireMethodPanel } from './methodPanel.js';
 import { renderMemosStep } from './memosStep.js';
-import { sheetOpened, sheetClosed, sheetsAtSide } from './sheets.js';
+import { sheetOpened, sheetClosed, sheetsAtSide, sheetBar } from './sheets.js';
 
 // Each panel starts with its own Close (look and feel review 2: on a
 // laptop the Method panel is a side sheet several screens long, and its
@@ -92,6 +92,7 @@ export function wireProjectBar(container, { project, method, explain = null, mem
 
   const showMethod = (focusKey = null) => {
     methodBox.innerHTML = CLOSE + methodPanelHtml(project, adding, explain?.html() ?? '');
+    sheetBar(methodBox);
     wireMethodPanel(methodBox, {
       choose: method.choose,
       modelChoice: method.modelChoice,
@@ -105,9 +106,10 @@ export function wireProjectBar(container, { project, method, explain = null, mem
     });
     if (focusKey) methodBox.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`)?.focus();
   };
-  const showHistory = () => { historyBox.innerHTML = CLOSE + historyHtml(project); };
+  const showHistory = () => { historyBox.innerHTML = CLOSE + historyHtml(project); sheetBar(historyBox); };
   const showMemos = () => {
     memosBox.innerHTML = `${CLOSE}<h2 tabindex="-1">Memos</h2><div class="sheetMemos"></div>`;
+    sheetBar(memosBox);
     const body = $('.sheetMemos', memosBox);
     renderMemosStep(body, { project, memoTarget, onChange: () => { onChange(); showMemos(); }, steps: steps() });
   };
@@ -115,7 +117,7 @@ export function wireProjectBar(container, { project, method, explain = null, mem
   const showOutputs = () => {
     outputsBox.innerHTML = `${CLOSE}<div class="sheetOutputs"></div>`;
     const body = $('.sheetOutputs', outputsBox);
-    const draw = () => outputs?.(body, draw);
+    const draw = () => { outputs?.(body, draw); sheetBar(outputsBox); };
     draw();
   };
 

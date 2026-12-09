@@ -8,7 +8,7 @@
 // and the concordance together. Where summative content analysis has two,
 // each does its own job: Word frequencies is for choosing the words to
 // study, Words in context for reading them and keeping quotes.
-import { headOf } from '../../core/wordList.js';
+import { wordHeadOf } from '../lexicon.js';
 import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { countsView, wireCounts, besidePane, wireWordList, rulesLine, wireRulesLine, findForm, wireFind, wordButton, shownTexts, leftOut } from './corpusViews.js';
@@ -16,7 +16,7 @@ import { paneWord } from '../concordancePanel.js';
 import { corpusToolOn } from '../../core/route.js';
 import { wordFrequencies } from '../../core/wordCounts.js';
 import { mainOf, MAIN } from '../../core/report.js';
-import { keywordInContext, splitUses } from '../../core/concordance.js';
+import { keywordInContext } from '../../core/concordance.js';
 
 const PICKS = 6; // design round 24: a few starting words; the find field and Word frequencies hold the rest
 const PANE = 'words';
@@ -30,12 +30,12 @@ function contextList(ws) {
   const studied = studying
     ? `<h3 id="studiedHead">Search terms</h3>${ws.project.studiedWords.length
       ? `<ul class="studiedWords" aria-labelledby="studiedHead">${ws.project.studiedWords.map((w) => {
-        const found = keywordInContext(texts, w, ws.project.formsOf(w));
+        const found = keywordInContext(texts, w, ws.project.formsOf(w), wordHeadOf(ws));
         return `<li>${wordButton(ws, w, esc(ws.project.termName(w)), chosen)}<span class="small">${found.uses} uses, ${found.students} students</span></li>`;
       }).join('')}</ul>`
       : '<p class="small">None yet. Choose “Add to search terms” beside a word’s lines, here or in Word frequencies.</p>'}`
     : '';
-  const { words } = wordFrequencies(shownTexts(ws), { stopWords: leftOut(ws), head: headOf(ws.project.wordForms) });
+  const { words } = wordFrequencies(shownTexts(ws), { stopWords: leftOut(ws), head: wordHeadOf(ws) });
   const picks = words.slice(0, PICKS).map((w) => wordButton(ws, w.word, `${esc(w.word)} <small>${w.uses}</small>`, chosen)).join('');
   return `${studied}${findForm()}<h3>Most used words</h3><div class="wordPicks">${picks}</div>`;
 }
@@ -54,11 +54,10 @@ function usesList(ws) {
   }
   const texts = ws.corpus.units.map((u) => ({ text: ws.project.deid.shown(u.text, u.personId, u.id), personId: u.personId, id: u.id }));
   const items = terms.map((w) => {
-    // Round 6 (T8): the same count as Word frequencies, the word as written;
-    // uses inside longer words are counted apart, as in the concordance.
-    const split = splitUses(keywordInContext(texts, w, ws.project.formsOf(w)), w, ws.project.formsOf(w));
-    const longer = split.longerUses ? `, ${split.longerUses} more in longer words` : '';
-    return `<li>${wordButton(ws, w, esc(ws.project.termName(w)), chosen)}<span class="small">${plural(split.written.uses, 'use')}${longer}</span></li>`;
+    // Round 6 (T8), round 63: the same count as Word frequencies and the
+    // report: the word and its other forms, by the counting rules.
+    const found = keywordInContext(texts, w, ws.project.formsOf(w), wordHeadOf(ws));
+    return `<li>${wordButton(ws, w, esc(ws.project.termName(w)), chosen)}<span class="small">${plural(found.uses, 'use')}</span></li>`;
   }).join('');
   return `<h3 id="usesHead">Search terms</h3><ul class="studiedWords" aria-labelledby="usesHead">${items}</ul>
     <p data-help="Code the uses">A use is coded as the sentence it stands in. Its codes count for the answer and the student, as any code does.</p>

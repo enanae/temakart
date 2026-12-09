@@ -184,7 +184,6 @@ Coded parts	baseline 2026-12-06
 Coded “…”	guide
 Coder	baseline 2026-12-06
 Codes	baseline 2026-12-06
-Codes applied to answers that use it (students)	software: ATLAS.ti "Apply codes"
 Codes by group	baseline 2026-12-06
 Codes for the core	baseline 2026-12-06
 Codes for this answer	baseline 2026-12-06
@@ -291,7 +290,6 @@ Ended the loop after round …: …	baseline 2026-12-06
 Enter	baseline 2026-12-06
 Escape	baseline 2026-12-06
 Every answer to one question	baseline 2026-12-06
-Exact word only	baseline 2026-12-06
 Example answer	baseline 2026-12-06
 Example answer id	baseline 2026-12-06
 Examples	baseline 2026-12-06
@@ -321,7 +319,6 @@ For a method not listed here	baseline 2026-12-06
 For borderline answers: when does it count, and when not?	baseline 2026-12-06
 For the report	baseline 2026-12-06
 Format	baseline 2026-12-06
-Forms counted	baseline 2026-12-06
 Forms in the search	baseline 2026-12-06
 Framework matrix	baseline 2026-12-06
 Framework matrix with summaries, and quotes	baseline 2026-12-06
@@ -391,7 +388,6 @@ In no category yet	baseline 2026-12-06
 In no theme yet	baseline 2026-12-06
 In no … yet	baseline 2026-12-06
 Include the embeddings	baseline 2026-12-06
-Include words that start with it	baseline 2026-12-06
 Indexing	baseline 2026-12-06
 Inductive category formation	baseline 2026-12-06
 Initial coding	baseline 2026-12-06
@@ -748,7 +744,6 @@ Tab	baseline 2026-12-06
 Take out	baseline 2026-12-06
 Take out of the report	baseline 2026-12-06
 Take … off this memo	baseline 2026-12-06
-Take … out of the search	baseline 2026-12-06
 Test categories against the answers	field: Åkerlind 2005 (testing categories against the data; design round 36)
 Text	baseline 2026-12-06
 Text in quotation marks	baseline 2026-12-06
@@ -1153,7 +1148,7 @@ Next answer J	plain: names the move, as "Next interview" on Familiarisation (des
 Removed “…”	guide
 Memo: does “…” hold together?	field: Braun and Clarke phase 4, does the theme hold together (guidelines round 8 Dec (review columns))
 Choose the code it moves to	plain: the codes of the column an answer was moved to (guidelines round 8 Dec (review columns))
-Take “…” off this answer	plain: same wording as Remove a code from an answer (guidelines round 8 Dec (review columns))
+Remove “…” from this answer	guide
 Answer from …	plain: the student who gave the answer (guidelines round 8 Dec (review columns))
 Fits F	plain: Reviewing themes keeps an answer that fits its theme, key F (guidelines round 8 Dec (review columns))
 Your categories. Press two to compare them: the first is A. Pressing A or B again swaps them.	plain: design round 50, direct manipulation; A and B as in the step
@@ -1214,8 +1209,8 @@ Findings as text	field: findings / results chapter (COREQ items 29-32, Tong and 
 Quotes not in the text yet:	plain: export heading for quotes chosen but not placed in the analysis (design round 53)
 Condensation	field: Malterud 2012, systematic text condensation, step 3
 Condensate	field: Malterud 2012 (condensate, "artificial quotation")
-Systematic text condensation (Malterud)	field: Malterud 2012, Systematic text condensation (design round 52)
-Malterud 2012	field: citation
+Systematic text condensation	field: Malterud 2012, Systematic text condensation (design round 52); round 16 cause F, one name for the method
+Systematic text condensation, Malterud 2012	field: Malterud 2012 (round 16 cause F: the choice names the method as the footer does)
 Analytic text	field: Malterud 2012 (step 4: an analytic text per code group)
 Total impression	field: Malterud 2012 (step 1: total impression, from chaos to themes)
 Meaning units and code groups	field: Malterud 2012 (step 2: identifying and sorting meaning units into code groups)
@@ -1347,7 +1342,6 @@ Blind check: hits that fit	field: Neuendorf 2017, dictionary validation by blind
 Blind check: answers without a hit that fit	field: Neuendorf 2017, dictionary validation, missed answers (design round 61)
 Add word	plain: add a word to a search term (design round 61)
 Add a word that counts for this search term	field: Hsieh and Shannon 2005, summative keywords; Neuendorf 2017 dictionary (design round 61)
-Take … out of this search term	plain: remove a word from a search term (design round 61)
 Words this search term counts	plain: the words a dictionary category counts (design round 61)
 Go on with the check	plain: carry on an unfinished blind check (design round 61)
 Check this term	plain: blind precision check of a search term (Neuendorf 2017), design round 61
@@ -1456,7 +1450,6 @@ Side by side	plain: second reader's reading beside one's own without a score, de
 Kept	field: outcome of discussing a difference, design round 60
 Changed after discussion	field: outcome of discussing a difference (Braun and Clarke 2021), design round 60
 Disagreement stands	field: recorded disagreement after discussion (Braun and Clarke 2021; Sandberg 1997), design round 60
-Record this difference	plain: group of outcome buttons, side by side (round 16)
 What you did	plain: group of outcome buttons, side by side (round 16)
 Your … beside …’s	plain: table name, side by side (round 16)
 No … of yours with these codes	plain: empty side, side by side (round 16)
@@ -1501,12 +1494,46 @@ Label	plain: story B3, column in the coding file (code, category, theory, relati
 Role	plain: story B3, column in the coding file (fits, primary, summary, supports …)
 When	plain: story B3, column in the coding file
 Pattern	field: Nelson 2020; column in the coding file
+Counting rules: count words as written	field: word form vs lemma counting (corpus linguistics; design round 63)
+Counting rules: counted a form on its own	field: word form vs lemma counting (design round 63)
+Counting rules: picked the reading of a form	field: lemmatisation, ambiguous forms (design round 63)
+Back to all forms	plain: design round 63, look at a table as written and back
+Look at them as written	plain: design round 63, look-only view of word counts as written
+Count on its own	plain: design round 63, separate a form from its lemma
+Count “…” on its own	plain: design round 63, separate a form from its lemma
+Count as “…”	plain: design round 63, pick the reading of a form with two readings
+Count it as the dictionary does	plain: design round 63, undo a separated form or picked reading
+Your changes to how forms are counted	plain: design round 63
+All forms of a word together: “gruppe”, “gruppa” and “gruppene” are one word (lemmatisation with …)	field: lemmatisation (corpus linguistics; Norsk ordbank, Språkbanken)
+Each word as written	field: word forms (corpus linguistics; design round 63)
+Count words	plain: design round 63, counting rules setting
+Show the other forms	plain: design round 63, concordance shows the other forms of a word
+Show as written only	plain: design round 63, concordance shows only the word as written
 All of one student’s answers at a time	plain: round 16 cause A, survey answers are a student’s answers, not an interview (design round 59)
 Read … Every answer to one question	baseline 2026-12-06
 Students per …, by group	plain: name of the scrollable clusters-by-group table for screen readers (WCAG 2.1.1)
+Yes-or-no codes	plain: codes present or absent, round 48 walk (design round 48); heading in the coding form
+Coding form	field: coding form (Neuendorf 2017; Riffe, Lacy, Watson and Fico 2019), design round 65
+Values on this answer	plain: screen-reader name of the row of variables under the answer, design round 65
 … , use as quote	plain: as Use as quote; the quote itself is the button (guidelines 9 Dec cause D, press the thing)
 … › , open the answer	plain: as Open the answer; the student line opens the answer (guidelines 9 Dec cause D)
 ‹ All variables	plain: back to the overview of every variable by group (guidelines 9 Dec cause E; Shneiderman overview first)
 All variables by group	field: variable (Neuendorf 2017); overview of every variable by group (guidelines 9 Dec cause E)
 … , open its table	plain: a variable tile opens its table (design round 9 Dec, Counts per code per group)
 Count all questions	plain: as the Question menu’s “All questions”; offered when groups are too small (Cochran 1954)
+Place …	plain: Åkerlind 2005, placing accounts in categories of description (round 16 cause C, place ticked accounts together)
+Place in … Not placed yet	plain: round 16 cause C, the column the ticked accounts go to
+Place the ticked accounts	plain: round 16 cause C
+Words and forms you added	plain: the person's own forms of a search term, beside the dictionary's (design round 63)
+Forms joined by the dictionary	field: lemmatisation; the forms the dictionary counted under the word (design round 63)
+Uses per 1,000 words	field: normalised frequency per 1,000 words (corpus linguistics; expert review S10)
+Per 1,000 words	field: normalised frequency per 1,000 words (corpus linguistics; expert review S10)
+Codes on the uses (students)	plain: the codes on the sentence that holds each use (expert review S3)
+Uses not coded yet	plain: uses whose sentence has no code (expert review S3)
+Remove “…” from the search	guide
+Forms it counts	plain: the forms a search term counts, each with where it came from (design round 63)
+First ideas about this student	plain: round 16 cause A, survey answers are a student’s answers, not an interview (design round 59)
+…, framework matrix	field: framework matrix, Gale and colleagues 2013; name of the scrollable report table for screen readers (WCAG 2.1.1)
+Frequency by group	plain: name of the scrollable report table for screen readers (WCAG 2.1.1); frequency = field (corpus linguistics)
+Dimensions of variation	field: Åkerlind 2005; name of the scrollable report table for screen readers (WCAG 2.1.1)
+What you did	plain: hidden column header of Side by side, same words as the group's label (plan C6)

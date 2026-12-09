@@ -14,7 +14,7 @@
 // never a name) and its two most typical answers, so a question of 117
 // answers fits about two screens. It is the default order where the
 // method's computer help is "while reading".
-import { headOf } from '../../core/wordList.js';
+import { wordHeadOf } from '../lexicon.js';
 import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
@@ -80,11 +80,11 @@ export function renderFamiliariseTab(body, ws) {
         </select></label>
     </div>
     <div class="famCols">
-      <article class="box famInterview" aria-labelledby="famWho">
+      <article class="box famInterview" aria-labelledby="famWho" tabindex="0">
         <h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(ws.personName(interview.personId))} · ${plural(interview.answers.length, 'answer')}</h3>
         ${interview.answers.map((answer) => `<section class="famAnswer">${questionName(ws, answer.question) ? `<h4>${esc(questionName(ws, answer.question))}</h4>` : ''}<p class="quote">${markedHtml(ws, answer)}</p></section>`).join('')}
       </article>
-      ${memoSectionHtml(ws, ...interviewMemoWords(ws.project.method), draft, memos.length ? `<ul class="memoList">${memos.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>` : '')}
+      ${memoSectionHtml(ws, ...interviewMemoWords(ws.project.method, ws.isSurveyFile()), draft, memos.length ? `<ul class="memoList">${memos.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>` : '')}
     </div>
   </div>`;
   wire(body, ws, list, at);
@@ -309,7 +309,7 @@ const handKey = (question, order) => `${order}\u0000${question}`;
 // Clusters as groups: [{ name, words, items, size }].
 function clusterGroups(ws, answers, clusters, once) {
   const texts = answers.map((a) => ({ text: ws.project.deid.shown(a.text, a.personId), personId: a.personId }));
-  const words = typicalWordsOf(texts, clusters, { stopWords: stopWordsOf(ws.project.stopWordChanges), top: TYPICAL_SHOWN, head: headOf(ws.project.wordForms) });
+  const words = typicalWordsOf(texts, clusters, { stopWords: stopWordsOf(ws.project.stopWordChanges), top: TYPICAL_SHOWN, head: wordHeadOf(ws) });
   return clusters.map((cluster, n) => ({
     name: `Cluster ${n + 1}`,
     words: (words[n] ?? []).map((w) => w.word ?? w),
@@ -393,8 +393,9 @@ const summarisesQuestions = (method) => method?.id === 'hyb';
 
 // Method review H9: Fereday and Muir-Cochrane (2006) summarise each
 // participant's data; elsewhere this memo holds first ideas.
-function interviewMemoWords(method) {
+// Round 16 cause A: on a survey file the memo is about a student, as the reader says.
+function interviewMemoWords(method, survey = false) {
   return method?.id === 'hyb'
     ? ['Summary of this student', 'A memo, without codes.', 'Summarise what this student says, in your words.']
-    : ['First ideas about this interview', 'A memo, without codes.', 'Note what strikes you; coding comes in a later step.'];
+    : [survey ? 'First ideas about this student' : 'First ideas about this interview', 'A memo, without codes.', 'Note what strikes you; coding comes in a later step.'];
 }

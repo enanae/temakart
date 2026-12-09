@@ -10,6 +10,9 @@
 :root{color-scheme:light;
 /* Type scale (iPhone review 1, agreed with the laptop review, 6 Dec): six sizes named after
    Apple's text styles. Laptop sizes here; the phone's below follow iOS and the person's text size. */
+/* Motion tokens (Lane D, design round 63, 9 Dec): every duration and easing comes from these.
+   Material 3 short/medium bands, Apple HIG "brief"; things arrive decelerating. See ui/motion.js. */
+--m-quick:120ms;--m-enter:200ms;--m-travel:300ms;--m-mark:1200ms;--ease-in:cubic-bezier(.2,0,0,1);
 --t-foot:13px;--t-sub:14px;--t-body:16px;--t-title3:18px;--t-title2:20px;--t-large:24px;--t-read:var(--t-title3);
 --paper:#ffffff;--panel:#fafafa;--line:#e6e6e6;--pencil:#8a8d93;--soft:#5c5f66;--ink:#111111;--alert:#c8372d;
 --yellow:#f9c943;--lblue:#6fc0cf;--red:#da4356;--redFill:#de5667;--green:#6fae58;--orange:#e88242;--dblue:#005f94;
@@ -170,13 +173,14 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .colFold .colRow{padding-left:16px}
 .colNone{padding:8px 0}
 .colName select.kindPick{min-height:30px;border-color:var(--line);font-size:var(--t-foot);padding:0 28px 0 8px;background-position:right 8px center;background-size:12px;justify-self:start;margin:2px 0;color:var(--soft)}
-.colMoved{animation:colMoved 1.6s ease-out}@keyframes colMoved{from{background:color-mix(in srgb,var(--yellow) 45%,white)}to{background:transparent}}
-@media (prefers-reduced-motion:reduce){.colMoved{animation:none;outline:2px solid var(--yellow)}}
 /* Plan C1 (9 Dec): one scroll area on the column check. The page scrolls the
    list; the student and the data's shape stay beside it (sticky), and the
    bar with Read the answers stays at the bottom. Before, a short laptop
    (1366 by 768) had three: the page, the list and the side. */
 .colSide{display:grid;gap:16px;position:sticky;top:12px}
+/* Plan C6: a control reached with Tab is never left under the sticky tray
+   heading or the bar at the bottom (WCAG 2.4.11). */
+html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .colStudent h2{font-size:var(--t-title3);margin:0 0 4px}
 .colAnswers{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
 .colAnswers li{display:grid;border-left:3px solid var(--ink);padding-left:10px}
@@ -296,7 +300,7 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .startNav{margin-top:20px;align-items:center}
 
 .bar{height:4px;background:var(--line);margin-bottom:14px}
-.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width var(--m-quick) var(--ease-in)}
 
 /* workspace */
 /* The route (the method's steps) has a line of its own and scrolls
@@ -319,8 +323,8 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .toolSwitches .where{margin:0}
 .toolSwitches{list-style:none;padding:0;margin:0 0 8px}
 .toolSwitch{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
-.toolSwitch .track{flex:none;width:40px;height:24px;border-radius:12px;background:var(--line);border:1px solid var(--pencil);position:relative;transition:background .15s}
-.toolSwitch .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--paper);border:1px solid var(--pencil);transition:left .15s}
+.toolSwitch .track{flex:none;width:40px;height:24px;border-radius:12px;background:var(--line);border:1px solid var(--pencil);position:relative;transition:background var(--m-quick) var(--ease-in)}
+.toolSwitch .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--paper);border:1px solid var(--pencil);transition:left var(--m-quick) var(--ease-in)}
 .toolSwitch[aria-checked="true"] .track{background:var(--dblue);border-color:var(--dblue)}
 .toolSwitch[aria-checked="true"] .knob{left:18px;border-color:var(--dblue)}
 .toolSwitch:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
@@ -515,7 +519,7 @@ p.nearNote{margin:0}
 .whyRuler{position:relative;height:96px;margin:0 14px}
 .whyAxis{position:absolute;left:0;right:0;top:56px;height:2px;background:var(--line)}
 .whyTick{position:absolute;top:72px;transform:translateX(-50%);font-size:var(--t-foot);color:var(--soft)}
-.whyDot{position:absolute;width:26px;height:26px;margin-left:-13px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);font:700 13px "Figtree",system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;transition:left .4s ease,top .4s ease}
+.whyDot{position:absolute;width:26px;height:26px;margin-left:-13px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);font:700 13px "Figtree",system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;transition:left var(--m-travel) var(--ease-in),top var(--m-travel) var(--ease-in)}
 .whyDot:hover{background:var(--panel)}
 @media (prefers-reduced-motion:reduce){.whyDot{transition:none}}
 .whyLeave{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -760,6 +764,9 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
   .toSimilar{display:inline-block}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* Lane D motion (design round 63, 9 Dec): with Reduce motion on, the mark on what the person just
+   moved or applied is an outline held until their next action (ui/motion.js), instead of a fade. */
+.motionHeld{box-shadow:0 0 0 3px var(--hl,var(--yellow))}
 
 /* code cards (epic A1): a small card under the code on the answer, lying
    over the page so nothing moves, and the full card in the Codebook tab */
@@ -903,7 +910,7 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 /* Epic D and B3: other exports, each checked before it is saved. */
 .reportExports h3{margin:0}.reportExports p{margin:0}
 .reportFold>summary{cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none;min-height:44px}.reportFold>summary::-webkit-details-marker{display:none}
-.reportFold>summary::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform .15s}
+.reportFold>summary::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform var(--m-quick) var(--ease-in)}
 .reportFold[open]>summary::before{transform:rotate(90deg)}
 .reportFold[open]>summary{margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){.reportFold>summary::before{transition:none}}
@@ -1294,7 +1301,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .howReads>summary{cursor:pointer;display:grid;gap:4px;list-style:none}
 .howReads>summary::-webkit-details-marker{display:none}
 .howReads>summary h3,.howReads>summary h4{display:flex;align-items:center;gap:8px;margin:0}
-.howReads>summary h4::before,.howReads>summary h3::before{content:"";width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);transition:transform .15s}
+.howReads>summary h4::before,.howReads>summary h3::before{content:"";width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);transition:transform var(--m-quick) var(--ease-in)}
 .howReads[open]>summary h4::before,.howReads[open]>summary h3::before{transform:rotate(45deg)}
 .howReads>summary:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
 .readSteps{display:grid;gap:18px;margin-top:6px}
@@ -1689,11 +1696,6 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .answer > .readBar{margin-bottom:0;padding-bottom:10px} /* a long pattern name must not push the moves onto a second line */
 .sideTabs{display:flex;flex-wrap:wrap;width:100%}
 .sideTabs button{flex:1 1 auto;min-height:36px;white-space:nowrap}
-/* Plan C1 (9 Dec): with four views (Machine-assisted coding in quantitative
-   content analysis) the row stays one row; the longest name breaks inside
-   its own segment instead of pushing a segment onto a second line. */
-.sideTabs:has(> :nth-child(4)){flex-wrap:nowrap}
-.sideTabs:has(> :nth-child(4)) button{white-space:normal;text-wrap:balance;line-height:1.2;padding-block:4px}
 .sideTabs .n,.codeRow .n,.mineGroup .n{font-variant-numeric:tabular-nums;color:var(--soft);font-weight:600}
 .sidePanel{display:grid;gap:12px;align-content:start}
 .sideHead.inPanel{justify-content:flex-end}
@@ -1979,7 +1981,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .analysisText{width:100%;font:inherit;font-size:var(--t-body);line-height:1.55;resize:vertical;min-height:3.2em}
 .placedQuote{margin:0 0 0 12px}
 .placedQuote blockquote{border-left-color:var(--hl,var(--yellow))}
-.placedQuote.flash blockquote{background:var(--panel);transition:background 1.4s}
+.placedQuote.flash blockquote{background:var(--panel);transition:background var(--m-mark) var(--ease-in)}
 .notInText{display:grid;gap:6px;padding-top:6px}
 .doneMark{font-weight:600}
 .reportSide.inline{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:10px}
@@ -2172,6 +2174,18 @@ th small.readOf .ruler{width:100%;max-width:90px}
 .evidenceRow{display:flex;flex-wrap:wrap;margin-top:6px;gap:6px}
 .evidenceTally{margin-left:8px;color:var(--soft)}
 .accountAgain,.chartAgain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0}
+/* Story B6 (word forms): forms joined under a word, shown under its row; each form is a small button that separates it; a form with two readings is an outlined chip (not dashed: the computer did not suggest anything); the counting rule in the rules sheet. */
+.rowForms{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:2px;color:var(--soft)}
+.formsOf{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.formApart{font:inherit;font-size:.85em;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
+.formApart:hover{border-color:var(--pencil)}
+.twoReadings{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:1px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+fieldset.countAs{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
+fieldset.countAs legend{font-weight:600;padding:0 4px}
+fieldset.countAs label{display:block;margin:4px 0}
+.termForms{border:0;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:2px 14px}
+.termForms legend{padding:0;margin-bottom:2px}
+.termForm{white-space:nowrap}
 /* R16-A (round 16 cause A, one count, one place): each listed thing under a
    step shows how far it is with the step's own ring, at the right, beside
    at most one number in the unit of the step's screen. */
@@ -2202,6 +2216,28 @@ button.code[data-tint]:not([aria-expanded="true"]):not(.chosen):hover{background
 /* Laptop review after round 16: a summary drawn as a button centres its label like every other button (a summary is a block, so the label sat at the top edge) */
 summary.btn{display:inline-flex;align-items:center;list-style:none;width:max-content;max-width:100%}
 summary.btn::-webkit-details-marker{display:none}
+/* R16-C (round 16 cause C, layouts sized for real data). A
+   table wider than its box keeps its row names in place while the groups
+   scroll, and shows a shadow at the edge where more columns are hidden
+   (scroll shadows: the cue works where scroll bars are hidden). */
+.crossTab th[scope="row"],.crossTab thead th:first-child{position:sticky;left:0;z-index:1;background:var(--paper)}
+.gridWrap:has(.crossTab){
+  background:
+    linear-gradient(to left,var(--paper) 30%,transparent) right center/40px 100% no-repeat local,
+    radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.16),transparent) right center/14px 100% no-repeat scroll;
+}
+/* R16-C: a step's name never breaks inside a word ("Condensatio n"): each
+   stop is at least as wide as its longest word, the line scrolls sideways
+   inside its box if a long route cannot fit. */
+@media (min-width:600px){
+  .routeLine.across{grid-auto-columns:minmax(min-content,1fr);overflow-x:auto}
+  .routeLine.across > .stop{overflow-wrap:normal;word-break:normal}
+}
+/* R16-C: a variable with many values wraps its values onto several lines;
+   its name sits level with the first line, not in the middle of the block,
+   where the code field under the answer covered it. */
+.valueRows{align-items:start}
+.valueRows .valueName{padding-top:7px}
 /* Guidelines 9 Dec (second look, causes D and G): in the Thematic map and
    theoretical coding, the relation's kind is chosen on a dashed line from A
    to B on the drawing; the parts of the step are separated by space and a
@@ -2234,3 +2270,54 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .thingH{font-size:var(--t-foot);font-weight:600;color:var(--dblue)}
 .fewNote{margin:6px 0 0}
 .varBack{margin-bottom:8px}
+/* R16-C: tick accounts and place them together, on a line that is always there. */
+.accountBatch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:4px 0 10px}
+.accountBatch label{display:inline-flex;align-items:center;gap:6px}
+.accountTick{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.accountTick input{margin:0}
+/* R16-C: the framework matrix with many codes keeps each row's student in
+   place while the codes scroll, with the same edge shadow as the group
+   tables. */
+.matrixTable tbody th,.matrixTable thead th:first-child{position:sticky;left:0;z-index:1;background:var(--paper);white-space:nowrap}
+.matrixTable{
+  background:
+    linear-gradient(to left,var(--paper) 30%,transparent) right center/40px 100% no-repeat local,
+    radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.16),transparent) right center/14px 100% no-repeat scroll;
+}
+/* R16-F (round 16 cause F, weight): Remove is a small button at the end of
+   the hypothesis's own line, never a bar wider than what it removes. */
+.hypothesis{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline}
+.hypothesis>.btn{margin-left:0;grid-column:3;grid-row:1;justify-self:end;width:auto}
+.hypothesis>.small{grid-column:2 / 3}
+/* Design round 65: the coding form beside the answer (quantitative content analysis). A value is a choice: a number disc that fills when chosen, unlike the codebook rows (which open an entry and end in ›). One value per line, never wrapped. */
+.codingForm{display:grid;gap:14px;align-content:start;overflow:auto;overscroll-behavior:contain;padding-right:4px}
+.formVar{display:grid;gap:2px}
+.formHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 2px;padding-left:8px;border-left:3px solid var(--c,var(--line));font-size:var(--t-sub);font-weight:600}
+.formChosen{color:var(--dblue);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.formChosen.none{color:var(--soft);font-weight:400}
+.formValues{display:grid;gap:2px}
+.formValue{all:unset;box-sizing:border-box;display:grid;grid-template-columns:24px minmax(0,1fr) minmax(48px,.6fr) 2.2em;align-items:center;gap:10px;width:100%;min-height:36px;padding:3px 8px;border-radius:var(--r);cursor:pointer;font-size:var(--t-body)}
+.formValue:hover{background:rgba(17,17,17,.05)}
+.formValue:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.formValue .valueNo{min-width:22px;height:22px;padding:0 4px;box-sizing:border-box;justify-self:start;margin:0;border-radius:11px;border:1px solid var(--pencil);display:grid;place-items:center;font-size:var(--t-foot);font-variant-numeric:tabular-nums}
+.formValue .n{text-align:right;color:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}
+.formValue.on{background:var(--panel);font-weight:600}
+.formValue.on .valueNo{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+@media (pointer:coarse){.formValue{min-height:44px}}
+.formSummary{display:flex;flex-wrap:wrap;gap:6px}
+.formJump{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border:1px solid var(--line);border-left:3px solid var(--c,var(--line));border-radius:var(--r);font-size:var(--t-sub);color:var(--soft);cursor:pointer}
+.formJump b{color:var(--soft);font-variant-numeric:tabular-nums}
+.formJump.set{color:var(--ink)}.formJump.set b{color:var(--ink)}
+.formJump:hover{background:rgba(17,17,17,.05)}
+.formJump:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* Design round 64: a side sheet's heading and its Close sit in one bar
+   (as in Gmail's, GitHub's and macOS side panels). On a laptop the bar stays
+   at the top while the sheet scrolls, on paper, with a hairline once rows
+   pass under it, so Close never sits on top of a row. */
+.sheetBar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.sheetBar > h2,.sheetBar > .titleRow{margin:0;flex:1 1 auto;min-width:0}
+.sheetBar .sheetClose{position:static;margin:0;flex:none}
+@media (min-width:861px){
+  .sheetBar{position:sticky;top:-16px;z-index:2;background:var(--paper);margin:-16px -20px 0;padding:16px 20px 8px}
+  .sheetBar.under{box-shadow:0 1px 0 var(--line)}
+}

@@ -131,19 +131,42 @@ function summative() {
   return p;
 }
 
+// Design round 63: the word rule joins forms (lemmas.js); here one form.
+const joinForms = (w) => (w === 'tverrfaglige' ? 'tverrfaglig' : w);
+
 test('a studied word: uses and students, per group, the codes of its answers', () => {
   const p = summative();
   assert.equal(p.studyWord(' Tverrfaglig '), true);
   assert.equal(p.studyWord('tverrfaglig'), false);
-  const [t] = studiedWordTables(p, shownUnits(p), context);
+  assert.equal(studiedWordTables(p, shownUnits(p), context)[0].uses, 1, 'as written: no longer word counts (round 63, S4)');
+  const [t] = studiedWordTables(p, shownUnits(p), { ...context, head: joinForms });
   assert.equal(t.word, 'tverrfaglig');
-  assert.equal(t.uses, 2); // "tverrfaglige" counts, as a longer word that starts with it
+  assert.equal(t.uses, 2); // "tverrfaglige" counts, as a form of the word
   assert.equal(t.students, 2);
-  assert.deepEqual(t.groups, [{ label: 'HF', of: 1, students: 1, uses: 1 }, { label: 'MN', of: 2, students: 1, uses: 1 }]);
+  // S10: students as a share of the group, and uses per 1,000 words the group wrote.
+  assert.deepEqual(t.groups, [{ label: 'HF', of: 1, students: 1, uses: 1, share: 100, per1000: 62.5 }, { label: 'MN', of: 2, students: 1, uses: 1, share: 50, per1000: 111.1 }]);
+  assert.equal(t.share, 67);
+  assert.deepEqual(t.joined, [{ form: 'tverrfaglige', uses: 1 }], 'the form the rule joined, apart from the forms you added');
   assert.deepEqual(t.meanings, [{ code: 'new to it', students: 1 }, { code: 'social gain', students: 1 }]);
   assert.deepEqual(t.lines, []);
   assert.equal(p.unstudyWord('tverrfaglig'), true);
   assert.deepEqual(p.studiedWords, []);
+});
+
+// Expert review S3: the codes on the sentence that holds a use, not every
+// code anywhere in an answer that uses the word.
+test('a studied word: the codes on its uses, and the uses not coded yet', () => {
+  const p = new Project();
+  p.chooseMethod({ id: 'sum', kind: 'hsiehShannon', called: 'codes', help: 'words', label: 'Summative content analysis' });
+  p.studyWord('tverrfaglig');
+  const text = rows[0].text;
+  const on = text.indexOf('Det tverrfaglige');
+  p.codeSegment('a1', on, on + 'Det tverrfaglige var nytt.'.length, 'new to it');
+  const off = text.indexOf('Kari');
+  p.codeSegment('a1', off, text.length, 'time');
+  const [t] = studiedWordTables(p, shownUnits(p), { ...context, head: joinForms, units });
+  assert.deepEqual(t.meanings, [{ code: 'new to it', students: 1 }], 'the code elsewhere in the answer is not a meaning of the word');
+  assert.equal(t.uncoded, 1, 'the use in a2 has no code yet');
 });
 
 test('a word that may identify a student is not named in the trail', () => {
@@ -157,12 +180,12 @@ test('a concordance line becomes the sentence around the use, as a quote', () =>
   const p = summative();
   p.studyWord('tverrfaglig');
   const texts = shownUnits(p);
-  const line = keywordInContext(texts, 'tverrfaglig').lines[0];
+  const line = keywordInContext(texts, 'tverrfaglig', [], joinForms).lines[0];
   const place = quoteOfLine(p.deid, units, texts[line.i].text, line.id, line.at, line.end);
   assert.equal(place.answerId, 'a1');
   assert.equal(quoteText(p.deid, place, answersById.get('a1').text), 'Det tverrfaglige var nytt.');
   p.chooseQuote(place, { who: 'student 1', words: place.words });
-  const [t] = studiedWordTables(p, texts, context);
+  const [t] = studiedWordTables(p, texts, { ...context, head: joinForms });
   assert.equal(t.lines.length, 1);
   const book = studiedWordsWorkbook(p, [t], context);
   assert.deepEqual(book.sheets[1].rows[1].slice(0, 2), ['tverrfaglig', 'Det tverrfaglige var nytt.']);

@@ -12,7 +12,9 @@ import { choicePickHtml, bindChoicePick } from '../choicePick.js';
 import { plural } from '../plural.js';
 import { SMALL_GROUP } from '../../core/groups.js';
 import { typicalWords, MIN_STUDENTS } from '../../core/keyness.js';
-import { headOf } from '../../core/wordList.js';
+import { wordHeadOf, lexiconState } from '../lexicon.js';
+import { COUNT_AS } from '../../core/wordList.js';
+import { JOIN, LEXICON_NAME } from '../../core/lemmas.js';
 import { openUses, mountPane, paneWord, paneShown } from '../concordancePanel.js';
 import { mayIdentify } from '../shownText.js';
 import { wordFrequencies, wordsOfStudent } from '../../core/wordCounts.js';
@@ -56,11 +58,70 @@ export function rulesLine(ws) {
   const parts = useStopWords
     ? [`stop words left out (${stopWordsFor(ws.project).size} words, list of ${STOP_WORDS_VERSION})`, leaveOutFillers ? 'spoken fillers left out' : 'spoken fillers counted', ...(changes ? [`${plural(changes, 'change')} of your own`] : [])]
     : ['every word counted, stop words too'];
-  return `<div class="rulesLine"><p class="small"><b>Counting rules:</b> ${parts.join(' · ')}. Longer words that start with a word are counted apart.</p>
-    <button class="btn small back" id="rulesOpen" data-focus="rulesOpen">Change counting rules</button></div>`;
+  const joined = ws.project.countWordsAs === COUNT_AS.LEMMAS;
+  const state = lexiconState(ws.project, ws.corpus);
+  const forms = !joined || ws.asWritten ? 'each word counted as written'
+    : state === 'ready' ? 'all forms of a word counted together' : state === 'failed' ? 'the dictionary did not load, so each word is counted as written' : 'joining the forms of each word…';
+  const look = joined && state === 'ready'
+    ? `<button class="btn small back" id="asWritten" data-focus="asWritten" aria-pressed="${Boolean(ws.asWritten)}">${ws.asWritten ? 'Back to all forms' : 'Look at them as written'}</button>` : '';
+  return `<div class="rulesLine"><p class="small"><b>Counting rules:</b> ${forms} · ${parts.join(' · ')}.</p>
+    ${look}<button class="btn small back" id="rulesOpen" data-focus="rulesOpen">Change counting rules</button></div>`;
+}
+
+// Design round 63: the forms a row counts, each one a button that counts it
+// on its own again; and a form with two readings, with a button per reading.
+export function formsHtml(ws, word, forms = []) {
+  const head = wordHeadOf(ws);
+  const others = forms.filter((f) => f.form !== word);
+  const parts = [];
+  if (others.length) {
+    const shown = forms.slice(0, 5).map((f) => (f.form === word
+      ? `<span>${esc(f.form)} ${f.uses}</span>`
+      : `<button class="formApart" data-apart="${esc(f.form)}" data-of="${esc(word)}" data-focus="apart-${esc(f.form)}" aria-label="Count “${esc(f.form)}” on its own" title="Count on its own">${esc(f.form)} ${f.uses}</button>`)).join(' ');
+    parts.push(`<span class="formsOf">${shown}${forms.length > 5 ? ' …' : ''}</span>`);
+  }
+  const why = head.why?.(word);
+  if (why?.why === JOIN.TWO_READINGS) {
+    const picks = why.readings.filter((r) => r !== word).map((r) => `<button class="btn small back" data-reading="${esc(r)}" data-form="${esc(word)}" data-focus="reading-${esc(word)}-${esc(r)}">Count as “${esc(r)}”</button>`).join(' ');
+    parts.push(`<span class="twoReadings">two readings: ${why.readings.map(esc).join(' or ')} · left as written ${picks}</span>`);
+  }
+  return parts.length ? `<div class="rowForms small">${parts.join(' ')}</div>` : '';
+}
+
+export function wireForms(body, ws) {
+  const named = (word) => ({ named: !mayIdentify(ws, word) });
+  for (const button of $$('[data-apart]', body)) {
+    button.onclick = () => {
+      ws.project.separateForm(button.dataset.apart, button.dataset.of, named(button.dataset.apart));
+      ws.say?.(`“${button.dataset.apart}” is counted on its own now. Counting rules lists it, to join it again.`);
+      ws.focusNext(`uses-${button.dataset.of}`);
+      ws.save();
+      ws.render();
+    };
+  }
+  for (const button of $$('[data-reading]', body)) {
+    button.onclick = () => {
+      ws.project.pickReading(button.dataset.form, button.dataset.reading, named(button.dataset.form));
+      ws.say?.(`“${button.dataset.form}” is counted as a form of “${button.dataset.reading}” now.`);
+      ws.focusNext(`uses-${button.dataset.reading}`);
+      ws.save();
+      ws.render();
+    };
+  }
 }
 
 let rulesDialog = null;
+
+// Design round 63: forms the person counts on their own, and readings they
+// chose, each with a way back to the dictionary's count.
+function joinsHtml(ws) {
+  const { separatedForms, pickedReadings } = ws.project;
+  const items = [
+    ...separatedForms.map((f) => `<li>“${esc(f)}” counted on its own <button class="btn small back" data-join-again="${esc(f)}" data-focus="join-${esc(f)}">Count it as the dictionary does</button></li>`),
+    ...Object.entries(pickedReadings).map(([f, l]) => `<li>${esc(f)} counted as “${esc(l)}” <button class="btn small back" data-join-again="${esc(f)}" data-focus="join-${esc(f)}">Count it as the dictionary does</button></li>`),
+  ];
+  return items.length ? `<ul class="kwicFormList" aria-label="Your changes to how forms are counted">${items.join('')}</ul>` : '';
+}
 
 function rulesHtml(ws) {
   const { useStopWords, leaveOutFillers } = ws.project.corpusTools;
@@ -71,6 +132,11 @@ function rulesHtml(ws) {
   ].join('');
   return `<h2 id="rulesTitle">Counting rules</h2>
     <p data-help="Counting rules">Word frequencies, the most used words, keywords and the counts per group all follow these rules. Changes go in the audit trail.</p>
+    <fieldset class="countAs"><legend>Count words</legend>
+      <label class="check"><input type="radio" name="countAs" value="${COUNT_AS.LEMMAS}" data-focus="countAs-lemmas" ${ws.project.countWordsAs === COUNT_AS.LEMMAS ? 'checked' : ''}> All forms of a word together: “gruppe”, “gruppa” and “gruppene” are one word (lemmatisation with ${LEXICON_NAME})</label>
+      <label class="check"><input type="radio" name="countAs" value="${COUNT_AS.FORMS}" data-focus="countAs-forms" ${ws.project.countWordsAs === COUNT_AS.FORMS ? 'checked' : ''}> Each word as written</label>
+    </fieldset>
+    ${joinsHtml(ws)}
     <label class="check"><input type="checkbox" id="useStop" data-focus="useStop" ${useStopWords ? 'checked' : ''}> Leave out stop words: common words such as “og”, “det” and “jeg” (list of ${STOP_WORDS_VERSION})</label>
     <label class="check"><input type="checkbox" id="useFillers" data-focus="useFillers" ${leaveOutFillers ? 'checked' : ''} ${useStopWords ? '' : 'disabled'}> Leave out spoken fillers too: ${SPOKEN_FILLERS.join(', ')}. Fillers and hedges can be data, so they are counted until you tick this.</label>
     <form class="kwicForms" id="stopForm">
@@ -81,7 +147,7 @@ function rulesHtml(ws) {
       <span class="small" role="alert" id="stopError"></span>
     </form>
     ${changes ? `<ul class="kwicFormList" aria-label="Your changes to the stop words">${changes}</ul>` : ''}
-    <p data-help="Counting rules">The concordance shows longer words that start with the word too, and says how many; the counts in the lists are of each word as written.</p>
+    <p data-help="Counting rules">The concordance, word frequencies, keywords, topic models and the report all count by these rules. A form with two readings (“bruker”: the verb or the noun) is counted under one only when the word before settles it, or when you choose. Longer words count only with a wildcard: “fag*”.</p>
     <div class="rulesFoot"><button class="btn" id="rulesDone" data-focus="rulesDone">Done <kbd>Esc</kbd></button></div>`;
 }
 
@@ -91,6 +157,8 @@ function drawRules(ws, focusKey = null) {
   const named = (word) => ({ named: !mayIdentify(ws, word) });
   $('#rulesDone', rulesDialog).onclick = () => rulesDialog.close();
   $('#useStop', rulesDialog).onchange = (event) => { ws.project.setUseStopWords(event.target.checked); redraw('useStop'); };
+  for (const radio of $$('[name="countAs"]', rulesDialog)) radio.onchange = () => { ws.project.setCountWordsAs(radio.value); ws.asWritten = false; redraw(`countAs-${radio.value}`); };
+  for (const button of $$('[data-join-again]', rulesDialog)) button.onclick = () => { ws.project.joinFormAgain(button.dataset.joinAgain, named(button.dataset.joinAgain)); redraw('countAs-lemmas'); };
   $('#useFillers', rulesDialog).onchange = (event) => { ws.project.setLeaveOutFillers(event.target.checked); redraw('useFillers'); };
   for (const button of $$('[data-leave-out]', rulesDialog)) button.onclick = () => { ws.project.leaveOutWord(button.dataset.leaveOut, named(button.dataset.leaveOut)); redraw('stopWord'); };
   for (const button of $$('[data-count-again]', rulesDialog)) button.onclick = () => { ws.project.countWordAgain(button.dataset.countAgain, SHIPPED, named(button.dataset.countAgain)); redraw('stopWord'); };
@@ -162,6 +230,9 @@ export function wireWordList(body, ws) {
 
 export function wireRulesLine(body, ws) {
   $('#rulesOpen', body)?.addEventListener('click', () => openRules(ws));
+  // A look at the tables as written: not saved, the setting stays.
+  $('#asWritten', body)?.addEventListener('click', () => { ws.asWritten = !ws.asWritten; ws.focusNext('asWritten'); ws.render(); });
+  wireForms(body, ws);
 }
 
 // ---- Epic C2: keywords (keyness), the words of one group against all the others.
@@ -173,13 +244,14 @@ export function wordsView(ws, groups) {
   const out = leftOut(ws);
   // Round 2: keywords follow the counting rules, so “i” and “en” are not
   // listed; the sums the test uses still count every word.
-  const words = typicalWords(shownTexts(ws), (id) => groupOf.get(id), target.key, { minStudents: min, head: headOf(ws.project.wordForms) }).words.filter((w) => !out.has(w.word));
+  const words = typicalWords(shownTexts(ws), (id) => groupOf.get(id), target.key, { minStudents: min, head: wordHeadOf(ws) }).words.filter((w) => !out.has(w.word));
   const paneKey = `keywords:${target.key}`;
   const chosen = paneWord(paneKey);
   const picker = choicePickHtml({ label: 'Group', attr: 'key-group', focusPrefix: 'kg', items: groups.map((g) => ({ value: g.key, text: g.label, on: g === target })) });
   const small = target.students.length < SMALL_GROUP
     ? `<p class="small few">${esc(target.label)} has ${plural(target.students.length, 'student')}, under ${SMALL_GROUP}, so its keywords say little on their own.</p>` : '';
-  const rows = words.slice(0, shownOf(ws, 'keywords')).map((w) => `<tr><th scope="row">${wordButton(ws, w.word, esc(w.word), chosen)}</th>
+  const formsOf = new Map(wordFrequencies(shownTexts(ws), { head: wordHeadOf(ws) }).words.map((w) => [w.word, w.forms]));
+  const rows = words.slice(0, shownOf(ws, 'keywords')).map((w) => `<tr><th scope="row">${wordButton(ws, w.word, esc(w.word), chosen)}${formsHtml(ws, w.word, formsOf.get(w.word))}</th>
       <td>${w.timesMore >= 100 ? 'over 100' : w.timesMore.toFixed(1)}</td><td>${w.logLikelihood.toFixed(1)}</td><td>${w.students}</td><td>${w.uses}</td></tr>`).join('');
   const table = words.length
     ? `<div class="gridWrap"><table class="keyTable"><caption>More common in ${esc(target.label)} than in the other groups, and not likely by chance${corpusToolOn(ws.project, 'concordance') ? '. Press a word for every use.' : ''}</caption>
@@ -193,7 +265,7 @@ export function wordsView(ws, groups) {
     ${rulesLine(ws)}
     ${picker}${small}
     ${corpusToolOn(ws.project, 'concordance') ? besidePane(list, paneKey, { wide: true }) : list}
-    <p data-help="What this shows and what it misses">Words, counted as written, that set a group apart. It misses ideas said in different words. A word can also look typical because of how a group writes, such as nynorsk or dialect spelling (“eg”, “ein”), or because one question was asked only in some groups. Placeholders are not counted. It needs no embedding model.</p>
+    <p data-help="What this shows and what it misses">Words, counted by the counting rules, that set a group apart. It misses ideas said in different words. A word can also look typical because of how a group writes, such as nynorsk or dialect spelling (“eg”, “ein”), or because one question was asked only in some groups. Placeholders are not counted. It needs no embedding model.</p>
   </div>`;
 }
 
@@ -221,7 +293,7 @@ const bar = (n, most) => `<span class="useBar" style="--w:${Math.max(2, Math.rou
 // The ranked list for the Words steps: one column, a bar for uses.
 function rankedList(ws, words, shown, chosen) {
   const most = words[0]?.uses ?? 1;
-  const rows = shown.map((w, i) => `<tr><td class="rank">${i + 1}</td><th scope="row">${wordButton(ws, w.word, esc(w.word), chosen)}</th><td>${w.uses}</td><td class="barCell">${bar(w.uses, most)}</td><td>${w.students}</td></tr>`).join('');
+  const rows = shown.map((w, i) => `<tr><td class="rank">${i + 1}</td><th scope="row">${wordButton(ws, w.word, esc(w.word), chosen)}${formsHtml(ws, w.word, w.forms)}</th><td>${w.uses}</td><td class="barCell">${bar(w.uses, most)}</td><td>${w.students}</td></tr>`).join('');
   return `<div class="gridWrap"><table class="keyTable countTable rankTable"><caption class="srOnly">Uses and students for each word, most used first</caption>
       <thead><tr><th scope="col"><span class="srOnly">Rank</span></th><th scope="col">Word</th><th scope="col">Frequency</th><th scope="col"><span class="srOnly">Frequency as a bar</span></th><th scope="col">Students</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`;
@@ -230,7 +302,7 @@ function rankedList(ws, words, shown, chosen) {
 // The wide table for Compare groups: uses and students in each group.
 function groupTable(ws, groups, shown) {
   const groupHeads = groups.map((g) => `<th scope="col">${esc(g.label)}<small>uses · students</small></th>`).join('');
-  const rows = shown.map((w) => `<tr><th scope="row">${wordButton(ws, w.word)}</th><td>${w.uses}</td><td>${w.students}</td>
+  const rows = shown.map((w) => `<tr><th scope="row">${wordButton(ws, w.word)}${formsHtml(ws, w.word, w.forms)}</th><td>${w.uses}</td><td>${w.students}</td>
       ${groups.map((g) => { const c = w.byGroup[g.key]; return `<td>${c ? `${c.uses} · ${c.students}` : '–'}</td>`; }).join('')}</tr>`).join('');
   return `<div class="gridWrap"><table class="keyTable countTable"><caption>Uses and students for each word, most used first${corpusToolOn(ws.project, 'concordance') ? '. Press a word for every use.' : ''}</caption>
       <thead><tr><th scope="col">Word</th><th scope="col">Frequency</th><th scope="col">Students</th>${groupHeads}</tr></thead>
@@ -239,7 +311,7 @@ function groupTable(ws, groups, shown) {
 
 function oneStudent(ws, texts, out) {
   const student = ws.countsStudent && ws.students().some((st) => st.id === ws.countsStudent) ? ws.countsStudent : '';
-  const words = student ? wordsOfStudent(texts, student, out).slice(0, 20) : [];
+  const words = student ? wordsOfStudent(texts, student, out, wordHeadOf(ws)).slice(0, 20) : [];
   return `<div class="oneStudent"><label class="small" for="countsStudent">One student’s words</label>
     <select class="field" id="countsStudent" data-focus="countsStudent"><option value="">Choose a student</option>${ws.students().map((st) => ({ id: st.id, name: ws.personName(st.id) })).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })).map((st) => `<option value="${esc(st.id)}" ${st.id === student ? 'selected' : ''}>${esc(st.name)}</option>`).join('')}</select>
     ${student ? `<p class="small">${words.map((w) => `${esc(w.word)} (${w.uses})`).join(', ') || 'No words left after the counting rules.'}</p>` : ''}</div>`;
@@ -268,7 +340,7 @@ export function countsView(ws, groups, paneKey = 'counts') {
   const groupOf = new Map(groups.flatMap((g) => g.students.map((id) => [id, g.key])));
   const texts = shownTexts(ws);
   const out = leftOut(ws);
-  const { words, counted } = wordFrequencies(texts, { stopWords: out, groupOf: (id) => groupOf.get(id) ?? null, head: headOf(ws.project.wordForms) });
+  const { words, counted } = wordFrequencies(texts, { stopWords: out, groupOf: (id) => groupOf.get(id) ?? null, head: wordHeadOf(ws) });
   const shown = words.slice(0, shownOf(ws, 'counts'));
   const kwic = corpusToolOn(ws.project, 'concordance');
   const more = moreHtml(ws, 'counts', words.length);
@@ -277,14 +349,14 @@ export function countsView(ws, groups, paneKey = 'counts') {
     return `<div class="keyWords countWords">
       <p data-help="">How often each word is used, and by how many students, in all answers and in each group.</p>
       ${rulesLine(ws)}${total}${groupTable(ws, groups, shown)}${more}${oneStudent(ws, texts, out)}
-      <p data-help="What this shows and what it misses" data-computer="wordCounts">Words counted as written: “samarbeid” and “samarbeidet” are two words, and a word means different things in different answers. Placeholders are not counted. It needs no embedding model.</p>
+      <p data-help="What this shows and what it misses" data-computer="wordCounts">Words counted by the counting rules: with all forms of a word together, “samarbeid” and “samarbeidet” are one word; a compound such as “gruppearbeid” stays a word of its own. A word means different things in different answers. Placeholders are not counted. It needs no embedding model.</p>
     </div>`;
   }
   const list = `${kwic ? findForm() : ''}${total}${rankedList(ws, words, shown, paneWord(paneKey))}${more}${oneStudent(ws, texts, out)}`;
   return `<div class="keyWords countWords">
     ${rulesLine(ws)}
     ${kwic ? besidePane(list, paneKey, { quoting: false }) : `<div class="wordList">${list}</div>`}
-    <p data-help="What this shows and what it misses" data-computer="wordCounts">Words counted as written: “samarbeid” and “samarbeidet” are two words, and a word means different things in different answers. Placeholders are not counted. It needs no embedding model.</p>
+    <p data-help="What this shows and what it misses" data-computer="wordCounts">Words counted by the counting rules: with all forms of a word together, “samarbeid” and “samarbeidet” are one word; a compound such as “gruppearbeid” stays a word of its own. A word means different things in different answers. Placeholders are not counted. It needs no embedding model.</p>
   </div>`;
 }
 

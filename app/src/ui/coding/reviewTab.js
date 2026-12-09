@@ -14,6 +14,7 @@ import { ROLES } from '../../core/judgements.js';
 import { hlName, hlStyle, codeTint, codeTintWords } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { $, $$, esc } from '../dom.js';
+import { cueMotion } from '../motion.js';
 import { plural } from '../plural.js';
 
 const num = (n) => n.toLocaleString('en-GB');
@@ -143,7 +144,7 @@ const allowsBorderline = (ws) => rulesFor(ws.project).roles.includes(ROLES.BORDE
 // stays with both buttons, the chosen one marked (stillness).
 function cardHtml(ws, theme, { id, codes }, k, kept) {
   const i = ws.indexById.get(id);
-  const tags = kept === 'out' ? `<span class="small">Not in this ${groupWords(ws.project.method).one} any more</span>` : codes.map((code) => `<span class="code"${codeTint(ws.project.categories, code)}>${esc(code)}${codeTintWords(ws.project.categories, code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}<button class="tagX" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${theme.id}-${k}" aria-label="${esc(`Take “${code}” off this answer`)}">×</button></span>`).join('');
+  const tags = kept === 'out' ? `<span class="small">Not in this ${groupWords(ws.project.method).one} any more</span>` : codes.map((code) => `<span class="code"${codeTint(ws.project.categories, code)}>${esc(code)}${codeTintWords(ws.project.categories, code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}<button class="tagX" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${theme.id}-${k}" aria-label="${esc(`Remove “${code}” from this answer`)}">×</button></span>`).join('');
   return `<li class="reviewCard${kept ? ' decided' : ''}" tabindex="0" draggable="${!kept}" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
     <p class="small">${esc(ws.studentName(i))}</p>
     <p class="quote">${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(theme))}</p>
@@ -189,6 +190,9 @@ function finishMove(ws, from, answerId, code) {
   let target = code;
   for (const c of own) target = project.reviewMove(from, answerId, c, code, label);
   ws.reviewMoving = null;
+  // Lane D: the answer travels from its old column to the new one.
+  const card = (theme) => `.reviewCard[data-answer="${CSS.escape(answerId)}"]${theme}`;
+  cueMotion(card(`:not([data-theme="${CSS.escape(from.id)}"])`), { from: document.querySelector(card(`[data-theme="${CSS.escape(from.id)}"]`)) });
   ws.changed();
   ws.say(`Moved the answer to “${target}”.`);
 }

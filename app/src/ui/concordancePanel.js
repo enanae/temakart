@@ -8,7 +8,8 @@
 // wide table of counts per group, phones and tablets held upright) it is a
 // panel over the right of the content, a bottom sheet on a phone, so the
 // answer being read does not move. Both say how many uses are the word as
-// written, the number in the word list, and how many are longer words.
+// written and how many are its other forms (design round 63), each form a
+// button that counts it on its own.
 import { $, $$, esc } from './dom.js';
 import { attachCodeSuggest } from './codeSuggest.js';
 import { mayIdentify } from './shownText.js';
@@ -19,6 +20,7 @@ import { termHtml, checkHtml, addableHtml, wireTerm, reopenCodedUses } from './t
 import { plural } from './plural.js';
 import { collocations, MIN_PAIR, SPAN } from '../core/collocations.js';
 import { stopWordsOf } from '../core/wordCounts.js';
+import { wordHeadOf } from './lexicon.js';
 
 const SHOWN = 50; // design round 24: lines to read through, 50 at a time
 const SORT_NAMES = { [ORDERS.BEFORE]: 'Words before', [ORDERS.AFTER]: 'Words after' };
@@ -40,7 +42,6 @@ function shownTexts(ws) {
 // are chosen for the report and lines become quotes (19-user walk,
 // 5 December 2026). Other methods quote by selecting words in an answer.
 const forReport = (ws) => mainOf(ws.project) === MAIN.WORDS;
-const STAR = /[*]+\s*$/u; // design round 61: samarbeid* counts as samarbeid, which already counts its longer words
 const lineKey = (l) => `${l.id}:${l.at}`;
 
 const isTerm = (ws, word) => Boolean(word) && forReport(ws) && ws.project.studiedWords.includes(wordKey(word));
@@ -58,16 +59,17 @@ function sortHeader(st, order) {
   return `<th scope="col" aria-sort="${on ? 'ascending' : 'none'}"><button class="sortBy" data-order="${order}" data-focus="kwic-sort-${order}">${SORT_NAMES[order]}${on ? ' ↑' : ''}</button></th>`;
 }
 
-// Round 2: the first number is the one in the word list.
-function countHtml(st, split) {
+// Round 2, round 63: the uses as written, and the other forms counted with
+// them; each form can be counted on its own again (counting rules).
+function countHtml(st, split, term = false) {
   const { word } = st;
   const written = `<b>${plural(split.written.uses, 'use')} of “${esc(word)}” as written in all answers, in ${plural(split.written.students, 'student')}.</b>`;
-  if (!split.longerUses) return `<p class="kwicCount" role="status">${written}</p>`;
-  const forms = split.longer.slice(0, 4).map((f) => `${esc(f.form)} ${f.uses}`).join(', ') + (split.longer.length > 4 ? ', …' : '');
+  if (!split.otherUses) return `<p class="kwicCount" role="status">${written}</p>`;
+  const forms = split.others.slice(0, 6).map((f) => `<button class="btn small back formApart" data-apart="${esc(f.form)}" data-focus="apart-${esc(f.form)}" aria-label="Count “${esc(f.form)}” on its own">${esc(f.form)} ${f.uses}</button>`).join(' ') + (split.others.length > 6 ? ' …' : '');
   const toggle = st.only
-    ? '<button class="btn small back" id="kwicOnly" data-focus="kwicOnly" aria-pressed="true">Include words that start with it</button>'
-    : '<button class="btn small back" id="kwicOnly" data-focus="kwicOnly" aria-pressed="false">Exact word only</button>';
-  return `<p class="kwicCount" role="status">${written} ${st.only ? 'Hidden' : 'Shown too'}: ${plural(split.longerUses, 'use')} in longer words (${forms}). ${toggle}</p>`;
+    ? '<button class="btn small back" id="kwicOnly" data-focus="kwicOnly" aria-pressed="true">Show the other forms</button>'
+    : '<button class="btn small back" id="kwicOnly" data-focus="kwicOnly" aria-pressed="false">Show as written only</button>';
+  return `<div class="kwicCount" role="status"><p>${written} ${st.only ? 'Hidden' : 'Shown too'}: ${plural(split.otherUses, 'use')} of other forms of the word. ${toggle}</p>${term ? '' : `<p class="small kwicForms">${forms} <span class="small">Press a form to count it on its own.</span></p>`}</div>`;
 }
 
 // Design round 6 (S1): in the Code the uses step of summative content
@@ -121,7 +123,7 @@ function resultsHtml(ws, st, found) {
   const rows = lines.map((l) => `<tr tabindex="0" data-id="${esc(l.id)}" data-line-key="${esc(lineKey(l))}" data-focus="kwic-${esc(l.id)}-${l.at}">${pickCell(l)}<td class="before">${ctx(l.before)}</td><td class="word">${esc(l.match)}</td><td class="after">${ctx(l.after)}</td>${quoteCell(l)}${codeCell(l)}</tr>`).join('');
   const left = shownFound.uses - lines.length;
   const more = left > 0 ? `<button class="btn small show" id="kwicMore" data-focus="kwicMore">Show ${Math.min(SHOWN, left)} more of ${left}</button>` : '';
-  return `${countHtml(st, splitUses(found, st.word, ws.project.formsOf(st.word)))}${coding ? codingFormHtml(ws, st) : ''}
+  return `${countHtml(st, splitUses(found, st.word, ws.project.formsOf(st.word)), isTerm(ws, st.word))}${coding ? codingFormHtml(ws, st) : ''}
     <table class="kwic"><caption class="srOnly">Concordance of ${esc(st.word)}: each use with the words before and after</caption>
       <thead><tr>${coding ? '<th scope="col"><span class="srOnly">Chosen</span></th>' : ''}${sortHeader(st, ORDERS.BEFORE)}<th scope="col">Word</th>${sortHeader(st, ORDERS.AFTER)}${quoting ? '<th scope="col"><span class="srOnly">For the report</span></th>' : ''}${coding ? '<th scope="col">Codes</th>' : ''}</tr></thead>
       <tbody>${rows}</tbody></table>${more}
@@ -138,7 +140,7 @@ function formsHtml(forms, term = false) {
       ${WILDCARD}
     </form>`;
   }
-  const list = forms.map((f) => `<li>${esc(f)} <button class="btn small back" data-remove-form="${esc(f)}" data-focus="form-${esc(f)}" aria-label="Take ${esc(f)} out of the search">Take out</button></li>`).join('');
+  const list = forms.map((f) => `<li>${esc(f)} <button class="btn small back" data-remove-form="${esc(f)}" data-focus="form-${esc(f)}" aria-label="Remove “${esc(f)}” from the search">Remove</button></li>`).join('');
   return `<form class="kwicForms" id="kwicFormForm">
       <label class="small" for="kwicForm">Add a form of your own, such as nynorsk “tverrfagleg”</label>
       <input class="field" id="kwicForm" data-focus="kwicForm" autocomplete="off">
@@ -148,7 +150,7 @@ function formsHtml(forms, term = false) {
     </form>${forms.length ? `<ul class="kwicFormList" aria-label="Forms in the search">${list}</ul>` : ''}`;
 }
 
-const NOTE = '<p data-help="What this shows and what it misses">Every use of the word as written, and of longer words that start with it, in every answer, with the words around it. It misses the same idea in other words. Compounds where the word is not at the start, such as “gruppearbeid”, are found by a form with a wildcard, “*arbeid”. Word frequencies, keywords and topic models count the forms under this word too. It needs no embedding model.</p>';
+const NOTE = '<p data-help="What this shows and what it misses">Every use of the word in every answer, with the words around it: the word as written, its other forms when the counting rules count all forms of a word together, and the forms you add. Longer words are found only with a wildcard: “fag*” finds “faglig”, “*arbeid” finds “gruppearbeid”. It misses the same idea in other words. Word frequencies, keywords, topic models and the report count the same uses. It needs no embedding model.</p>';
 // Design round 59: one word list with wildcards anywhere (wordList.js).
 const WILDCARD = '<p class="small wildcardLine">A * is a wildcard for any letters: “*arbeid” finds “gruppearbeid”, “samarbeid*” finds “samarbeidet”.</p>';
 const KEYS = '<p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the lines, <kbd>Enter</kbd> opens the full answer, <kbd>Esc</kbd> goes back.</p>';
@@ -211,7 +213,7 @@ function collocatesHtml(ws, word, texts) {
 function draw(focusKey = null) {
   const { ws, root, pinned, st } = current;
   const texts = shownTexts(ws);
-  const found = st.word ? keywordInContext(texts, st.word, ws.project.formsOf(st.word)) : null;
+  const found = st.word ? keywordInContext(texts, st.word, ws.project.formsOf(st.word), wordHeadOf(ws)) : null;
   current.found = found;
   current.texts = texts;
   root.innerHTML = html(ws, st, pinned, found);
@@ -253,7 +255,7 @@ function wire() {
   });
   $('#kwicFormForm', root)?.addEventListener('submit', (event) => {
     event.preventDefault();
-    try { ws.project.addWordForm(st.word, $('#kwicForm', root).value.replace(STAR, ''), { named: !mayIdentify(ws, st.word) && !mayIdentify(ws, $('#kwicForm', root).value) }); } catch (error) {
+    try { ws.project.addWordForm(st.word, $('#kwicForm', root).value, { named: !mayIdentify(ws, st.word) && !mayIdentify(ws, $('#kwicForm', root).value) }); } catch (error) {
       $('#kwicFormError', root).textContent = error.message;
       $('#kwicForm', root).focus();
       return;
@@ -268,6 +270,17 @@ function wire() {
   for (const button of $$('[data-order]', root)) button.onclick = () => { st.order = button.dataset.order; draw(button.dataset.focus); };
   $('#kwicFileOrder', root)?.addEventListener('click', () => { st.order = ORDERS.FILE; draw('kwic-sort-after'); });
   $('#kwicOnly', root)?.addEventListener('click', () => { st.only = !st.only; st.shown = SHOWN; draw('kwicOnly'); });
+  // Design round 63: a form counted on its own again, in every word tool.
+  for (const button of $$('[data-apart]', root)) {
+    button.onclick = () => {
+      const form = button.dataset.apart;
+      ws.project.separateForm(form, st.word, { named: !mayIdentify(ws, form) });
+      ws.say?.(`“${form}” is counted on its own now. Counting rules lists it, to join it again.`);
+      ws.save?.();
+      ws.render();
+      draw('kwicOnly');
+    };
+  }
   $('#kwicMore', root)?.addEventListener('click', () => { st.shown += SHOWN; draw('kwicMore'); });
   for (const row of $$('tbody tr', root)) row.ondblclick = () => ws.openParagraph(row.dataset.id);
   const named = () => ({ named: !mayIdentify(ws, st.word) });
@@ -426,7 +439,7 @@ function choosePaneWord(word, { intoLines }) {
   }
   const split = current.found?.uses ? splitUses(current.found, st.word, pane.ws.project.formsOf(st.word)) : null;
   pane.ws.say?.(split
-    ? `Concordance of “${st.word}”: ${plural(split.written.uses, 'use')} as written${split.longerUses ? `, ${split.longerUses} more in longer words` : ''}. Press Enter on the word to read the lines.`
+    ? `Concordance of “${st.word}”: ${plural(split.written.uses, 'use')} as written${split.otherUses ? `, ${split.otherUses} more of other forms` : ''}. Press Enter on the word to read the lines.`
     : `No uses of “${st.word}”.`);
   if (intoLines) (pane.host.querySelector('tbody tr') ?? $('#kwicTitle', pane.host))?.focus();
 }

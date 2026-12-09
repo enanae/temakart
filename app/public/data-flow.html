@@ -58,7 +58,7 @@
 
 <h2>What goes over the network</h2>
 <ul>
-  <li><b>Loading the app.</b> The browser fetches the app's own files: the page, its code, fonts and the embedding model (about 140 MB for the default model, once; it is then kept). From the website, these come from GitHub Pages, which, like any web host, sees your IP address and which of these files were fetched. In the offline copy they come from a folder on the same computer.</li>
+  <li><b>Loading the app.</b> The browser fetches the app's own files: the page, its code, fonts, the embedding model (about 140 MB for the default model, once; it is then kept) and the word-form dictionary used to count all forms of a word together (about 0.6 MB, fetched whole, so the website cannot tell which words your answers contain). From the website, these come from GitHub Pages, which, like any web host, sees your IP address and which of these files were fetched. In the offline copy they come from a folder on the same computer.</li>
   <li><b>Checking for a newer version.</b> On the website, every 30 minutes and when you come back to the tab, the page fetches a small file, version.json, from its own website. Nothing is sent with it. The offline copy does not do this.</li>
   <li><b>Nothing else.</b> No request carries any of your data. The page also tells the browser, in a Content Security Policy, to block any connection, image, form or frame to another website, so even a fault in the app could not send text elsewhere.</li>
 </ul>

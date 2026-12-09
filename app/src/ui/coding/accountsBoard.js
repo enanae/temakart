@@ -23,6 +23,7 @@ import { memoBlockHtml } from '../memoBlock.js';
 
 const SHOWN = 4;
 const OUT = 'out';
+const num = (n) => n.toLocaleString('en-GB');
 
 // The students with an answer read or coded, in reading order, each with
 // their answer ids in the file's order.
@@ -63,10 +64,13 @@ export function accountThings(ws) {
   const placed = accounts.filter((a) => placedIn(ws, a.personId)).length;
   const required = rulesFor(ws.project).goingBack === 'required';
   const again = stalePlacements(ws.project).map(({ category, students }) => ({ id: `${AGAIN}${category.id}`, nameHtml: `Since ${hlName(category)} was rewritten`, count: required ? `${students.length} to look at` : '', share: null, colour: null, left: students.length, current: false }));
-  return [...again, { id: OUT, nameHtml: 'Not placed yet', count: `${accounts.length - placed} of ${accounts.length}`, share: [accounts.length - placed, accounts.length], colour: null, left: accounts.length - placed, current: false },
+  // Round 16 cause A: the ring shows how far placing is (placed of all);
+  // a category's number is its size in students, the board's unit, and
+  // has no ring, since a category is never "done".
+  return [...again, { id: OUT, nameHtml: 'Not placed yet', count: num(accounts.length - placed), spoken: `students, ${placed} of ${accounts.length} placed`, share: [placed, accounts.length], colour: null, left: accounts.length - placed, current: false },
     ...columnsOf(ws).map((c) => {
       const n = accounts.filter((a) => placedIn(ws, a.personId) === c).length;
-      return { id: c.id, nameHtml: hlName(c), count: plural(n, 'student'), share: [n, accounts.length], colour: c.colour, left: 0, current: false };
+      return { id: c.id, nameHtml: hlName(c), count: num(n), spoken: 'students', share: null, colour: c.colour, left: 0, current: false };
     })];
 }
 
@@ -96,6 +100,7 @@ export function renderAccountsBoard(body, ws) {
     <p data-help="">Åkerlind (2005): a category of description is a way of seeing, expressed by a whole account. Read each student’s answers together and place the account in the most inclusive ${g.one} it reaches. Your codes stay as working notes; the line on each card says where they point. Students are counted by where their accounts are placed.</p>
     ${accountQuestionsHtml(ws)}
     <p class="keyLine small">Keys on an account: 1 to ${Math.min(9, columns.length)} places it in that column, 0 takes it out.</p>
+    ${batchHtml(ws, columns)}
     <div class="reviewBoard" role="list" style="--cols:${columns.length + 1}">
       ${columnHtml(ws, null, groups.get(OUT), accounts.length, null)}
       ${columns.map((c, n) => columnHtml(ws, c, groups.get(c.id), accounts.length, n, levelOf(c))).join('')}
@@ -138,6 +143,23 @@ function columnHtml(ws, category, list, total, n, level = null) {
   </section>`;
 }
 
+// Round 16 cause C (layouts sized for real data): placing 200 accounts one
+// at a time is heavy. The person ticks the accounts they have read that
+// share a way of seeing, then places them together. Each is still placed
+// on its own (placeAccount: one judgement and one audit trail line per
+// account), so the judgement stays the person's, account by account. The
+// line is always there, so ticking moves nothing on the screen.
+function batchHtml(ws, columns) {
+  const ticked = ws.accountsTicked ??= new Set();
+  const n = ticked.size;
+  const options = columns.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  return `<div class="accountBatch small" role="group" aria-label="Place the ticked accounts">
+    <span aria-live="polite">${n ? `${plural(n, 'account')} ticked.` : 'Tick accounts to place them together.'}</span>
+    <label>Place in <select class="field inline" id="batchTo" data-focus="batchTo">${options}<option value="${OUT}">Not placed yet</option></select></label>
+    <button class="btn small decide" id="batchPlace" data-focus="batchPlace"${n ? '' : ' disabled'}>Place ${n ? plural(n, 'account') : 'the ticked accounts'}</button>
+  </div>`;
+}
+
 function cardHtml(ws, col, { personId, indexes }, k) {
   const name = ws.personName(personId);
   const category = ws.project.categories.byId(col);
@@ -156,7 +178,7 @@ function cardHtml(ws, col, { personId, indexes }, k) {
   const side = theirs ? `<p class="small accountTheirs">${esc(partner.name || 'Second coder')} placed it in <span class="sbsCode${category && theirs.toLowerCase() === category.name.toLowerCase() ? '' : ' only'}">${esc(theirs)}</span></p>` : '';
   const hint = codes && col !== codes.id ? `<p class="small accountHint">Your codes point to <span class="hl" style="${hlStyle(codes.colour)}">${esc(codes.name)}</span></p>` : '';
   return `<li class="reviewCard accountCard" tabindex="0" draggable="true" data-person="${esc(personId)}" data-from="${col}" data-focus="acct-${col}-${k}"${again ? ' data-again' : ''} aria-label="${esc(`Account of ${name}${again ? ', placed before the description was rewritten' : ''}`)}">
-    <p class="small"><b>${esc(name)}</b> · ${plural(indexes.length, 'answer')}</p>
+    <p class="small accountTop"><label class="accountTick"><input type="checkbox" data-tick-account="${esc(personId)}" data-focus="tick-${esc(personId)}"${ws.accountsTicked?.has(personId) ? ' checked' : ''}> <b>${esc(name)}</b></label> · ${plural(indexes.length, 'answer')}</p>
     ${again}${side}${answers}${hint}
     <div class="reviewCardFoot"><button class="btn small" data-open-answer="${indexes[0]}" data-focus="openAcct-${col}-${k}">Open the answer</button></div></li>`;
 }
@@ -182,6 +204,22 @@ function wire(body, ws, columns) {
     ws.focusNext(card.dataset.focus);
     ws.changed();
     ws.say(category ? `Placed the account of ${name} in “${category.name}”.` : `Took the account of ${name} out.`);
+  };
+  for (const box of $$('[data-tick-account]', body)) box.onchange = () => {
+    if (box.checked) ws.accountsTicked.add(box.dataset.tickAccount); else ws.accountsTicked.delete(box.dataset.tickAccount);
+    ws.focusNext(box.dataset.focus);
+    ws.render();
+  };
+  const batch = $('#batchPlace', body);
+  if (batch) batch.onclick = () => {
+    const to = $('#batchTo', body).value;
+    const category = to === OUT ? null : book.byId(to);
+    let moved = 0;
+    for (const personId of ws.accountsTicked) if (project.placeAccount(personId, category, ws.personName(personId))) moved += 1;
+    ws.accountsTicked.clear();
+    ws.focusNext('batchPlace');
+    ws.changed();
+    ws.say(category ? `Placed ${plural(moved, 'account')} in “${category.name}”.` : `Took ${plural(moved, 'account')} out.`);
   };
   for (const button of $$('[data-more]', body)) button.onclick = () => {
     ws.accountsShown[button.dataset.more] = (ws.accountsShown[button.dataset.more] ?? SHOWN) + SHOWN;

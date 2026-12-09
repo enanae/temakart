@@ -356,7 +356,9 @@ function recordLine(ws, row) {
   const key = groupingKey(row);
   const record = ws.project.coders.groupings?.[key];
   const reason = ws.groupingReasons?.[key] ?? record?.reason ?? '';
-  return `<div class="sbsRecord" role="group" aria-label="Record this difference">
+  // Plan C6: a cell of the table's third column (its header is read, not
+  // shown), so every row holds only cells (axe aria-required-children).
+  return `<div class="sbsRecord" role="cell">
     <label class="small sbsWhy"><span>Why (optional, goes in the audit trail)</span><input class="field small" data-grouping-why="${esc(key)}" data-focus="why-${esc(key)}" value="${esc(reason)}" autocomplete="off"></label>
     <div class="seg" role="group" data-arrows aria-label="What you did">${Object.entries(RECORD_WORDS).map(([choice, label]) => `<button class="${record?.choice === choice ? 'on' : ''}" data-grouping="${esc(key)}" data-choice="${choice}" data-focus="grouping-${esc(key)}-${choice}" aria-pressed="${record?.choice === choice}">${label}</button>`).join('')}</div>
   </div>`;
@@ -371,11 +373,11 @@ function beside(ws) {
   const recorded = differ.filter((r) => ws.project.coders.groupings?.[groupingKey(r)]).length;
   return `<p class="small" role="status" id="sbsCount">${recorded} of ${plural(differ.length, 'difference')} recorded. From “${esc(partner.fileName)}”, with no agreement score.</p>
     <div class="sbs" role="table" aria-label="${esc(`Your ${g.many} beside ${who}’s`)}">
-      <div class="sbsRow sbsHead" role="row"><b role="columnheader">You</b><b role="columnheader">${esc(who)}</b></div>
+      <div class="sbsRow sbsHead" role="row"><b role="columnheader">You</b><b role="columnheader">${esc(who)}</b><span role="columnheader" class="srOnly">What you did</span></div>
       ${rows.map((row) => `<div class="sbsRow${row.same ? ' same' : ''}" role="row">
         ${sideCell(row.mine, row.shared, `No ${g.one} of yours with these codes`)}
         ${sideCell(row.theirs, row.shared, `No ${g.one} with these codes`)}
-        ${row.same ? '<p class="small sbsSame">Same codes</p>' : recordLine(ws, row)}
+        ${row.same ? '<p class="small sbsSame" role="cell">Same codes</p>' : recordLine(ws, row)}
       </div>`).join('')}
     </div>
     <p data-help="Side by side">Your ${g.many} on the left, read-only here; change them in Grouping. On the right, the ${g.many} in ${esc(who)}’s coding file, each beside the one of yours that shares most codes with it. A code with a dotted underline is in this ${g.one} on one side only. Talk each difference through and record what you did: kept as you had it, changed after discussion, or the disagreement stands. The methods section draft counts the records. There is no agreement score here: as in reflexive thematic analysis, themes are discussed rather than scored (Braun and Clarke 2021).</p>`;
