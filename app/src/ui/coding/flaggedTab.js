@@ -27,6 +27,7 @@ import { whyThisOneSvg } from './helpDrawings.js';
 import { fromSearch, sampleOf, seedFor, nearestCoded, wouldSuggest, agreement, SAMPLE_SIZE, PATTERN_HALF, patternSample, patternFit, patternFitReading } from '../../core/suggestionSources.js';
 import { heldOutPool, placedRight } from '../../core/patterns.js';
 import { wordTest } from '../../core/clusterWords.js';
+import { patternTestHtml, wirePatternTest } from './patternTestView.js';
 import { stopWordsOf } from '../../core/wordCounts.js';
 import { wordHeadOf } from '../lexicon.js';
 import { openUses } from '../concordancePanel.js';
@@ -259,6 +260,7 @@ function patternHtml(ws, pattern, sample) {
     const detection = ws.routeNav.steps.findIndex((st) => st.tool === 'patterns');
     return `<p tabindex="-1" data-focus="closeEnd"><b>${esc(patternResultLine(pattern, fit))}.</b></p>
       <p>${esc(patternFitReading(fit))}</p>
+      ${patternTestHtml(ws, pattern)}
       ${wordTestHtml(ws, pattern)}
       ${detection >= 0 ? `<div class="nav"><button class="btn small" id="toDetection" data-step="${detection}" data-focus="toDetection">Go to ${esc(ws.routeNav.nameOf(['patterns'], ''))}</button></div>` : ''}`;
   }
@@ -290,7 +292,7 @@ function wordTestHtml(ws, pattern) {
   if (!rows.length) return '';
   const share = ({ uses, of }) => `${uses} of ${of}`;
   const body = rows.map((r) => `<tr><th scope="row"><button class="btn small" data-uses="${esc(r.word)}" data-focus="uses-${esc(r.word)}">${esc(r.word)}</button></th><td>${share(r.inside)}</td><td>${share(r.outside)}</td></tr>`).join('');
-  return `<section class="wordTest" aria-labelledby="wordTestHead"><h3 class="small" id="wordTestHead">Second test: the pattern’s typical words on every answer</h3>
+  return `<section class="wordTest" aria-labelledby="wordTestHead"><h3 class="small" id="wordTestHead">The pattern’s typical words on every answer</h3>
     <table class="small"><thead><tr><th scope="col">Word</th><th scope="col">Answers in the pattern</th><th scope="col">Answers outside</th></tr></thead><tbody>${body}</tbody></table></section>`;
 }
 
@@ -656,6 +658,7 @@ function wire(body, ws, open, code, lists, pattern) {
     const button = $(`#${id}`, body);
     if (button) button.onclick = act;
   }
+  wirePatternTest(body, ws, pattern);
   const barField = $('#patternBar', body);
   if (barField && pattern) {
     const sample = patternItems(ws, pattern);
