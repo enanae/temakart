@@ -135,9 +135,36 @@ function markNext(container, ws) {
   // Design round 42: a full count makes the next step the main move.
   if (matchMedia(WIDE).matches && isFull(progress)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;
   noteFinished(container, ws, isFull(progress));
-  const input = matchMedia(WIDE).matches ? thinInput(ws) : -1;
+  markAfterRound(next, ws);
+  let input = matchMedia(WIDE).matches ? thinInput(ws) : -1;
+  // Round 78: "Back to X" beside "Again: X" was one move twice (and wrapped
+  // the step head onto a second row at the first code). Again goes there.
+  if (input >= 0 && input === loopFirst(ws.routeNav.steps, ws.routeNav.current)) input = -1;
   markInputBack(container, ws, input, isStarted(progress));
   markNextRuler(next, ws, step, input);
+}
+
+// Round 78 (first-hour re-measure, 9 Dec; fresh eyes 3 of 3): at the last
+// step of the first sample's bracket, "Next: Second coder" at 0 of 119 read
+// as a way past the sample and its revision. While the bracket's foot holds
+// the move on to the remaining answers, the step after the round is not
+// offered in the step head; the step list still opens every step.
+export function afterRound(ws) {
+  if (!matchMedia(WIDE).matches) return false;
+  const { steps, current } = ws.routeNav;
+  const sample = ws.project.activeSample;
+  const bracket = sample ? bracketOf(steps, sample) : null;
+  return Boolean(bracket?.foot && ws.codeRemaining && current === bracket.to);
+}
+// The loop's first step when this is the loop's last (routeBar's Again).
+function loopFirst(steps, current) {
+  if (!steps[current]?.inLoop || steps[current + 1]?.inLoop) return -1;
+  let first = current;
+  while (first > 0 && steps[first - 1].inLoop) first -= 1;
+  return first < current ? first : -1;
+}
+function markAfterRound(next, ws) {
+  if (afterRound(ws)) next.dataset.afterRound = ''; else delete next.dataset.afterRound;
 }
 
 // Design round "Moving on early" (9 Dec, round 18 fresh eyes: all three
