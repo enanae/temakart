@@ -403,9 +403,9 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .read2 .codeDock{position:sticky;bottom:0;z-index:5;background:var(--paper);padding:8px 6px;margin-inline:-6px;box-shadow:0 -6px 8px -6px rgba(0,0,0,.12)}
 .read2 .codeDock .answerCodes{max-height:30vh;overflow:auto}
 /* Design round A2: one answer reads in a part of one height that scrolls inside; the moves, field and codes under it never move between answers */
-@media (min-width:901px){.read2:not(.listMode) .answerRead{height:max(7em,calc(100vh - 460px));overflow:auto;margin-inline:-6px;padding-inline:6px}
+@media (min-width:901px){.read2:not(.listMode) .answerRead{height:max(7em,calc(100vh - 500px));overflow:auto;margin-inline:-6px;padding-inline:6px}
   .read2:not(.listMode) .codeDock.dockFoot{position:static;box-shadow:none;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
-  .read2:not(.listMode) .answerRead.withUnits{height:max(6em,calc(100vh - 640px))}
+  .read2:not(.listMode) .answerRead.withUnits{height:max(6em,calc(100vh - 680px))}
   .read2 .dockFoot .moveBar{justify-content:flex-end}}
 .selectionBar{scroll-margin:12px 0 132px;position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .deidText{-webkit-touch-callout:none}
@@ -950,7 +950,15 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
    bottom of the screen, within reach of a thumb. */
 .stepHead{order:0;flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;padding:0 0 8px}
 .stepTitle{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;min-width:0}
-.stepTitle .helpBtn{align-self:center}
+.stepTitle{flex:1 1 auto}
+/* Round 77: the line above the title; Back on the left, Step N of M and Help at a fixed place on the right; one height whether Back shows or not */
+.stepTop{flex:1 1 100%;display:flex;align-items:center;gap:4px 12px;min-height:40px;min-width:0}
+.stepTop .stepOf{margin-left:auto}
+.backLink{min-height:40px;padding:0 4px;margin-left:-4px;border:0;background:none;font:inherit;font-size:var(--t-sub);color:var(--dblue);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.backLink:hover{text-decoration-thickness:2px}
+@media (min-width:901px){#stepHead .btn.small{min-height:40px}}
+.route .routeStep.roundNext{outline:1px solid var(--ink);outline-offset:-1px}
+.route .bracketFoot .btn.roundLater{border-color:transparent;background:none}
 .stepName{margin:0;font-size:var(--t-large);line-height:1.2}
 .stepName:focus{outline:none}
 .stepOf{white-space:nowrap}
@@ -1267,7 +1275,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 /* Round 6 (T6): one filled main button per screen. Where the work has its
    own main move (Next answer in coding), Next step is drawn in outline. */
 #nextStep[data-not-ready],.btn.go.second{background:var(--paper);color:var(--ink);border-color:var(--ink)}
-#nextStep[data-not-ready]::before,.btn.go.second::before{display:none} /* design round 32: plain like Overview, so only Next answer reads as the move */
+#nextStep::before,.btn.go.second::before{display:none} /* design round 32: plain like Overview, so only Next answer reads as the move; round 77: the step move's arrow is after its words */
 /* Round 6 (T4): a heading takes focus so screen readers start there; it is
    not a control, so it draws no focus box. */
 :is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}
@@ -1454,9 +1462,12 @@ html{-webkit-tap-highlight-color:transparent}
   .work .route{display:none}
   .work{--routeH:56px}
   .stepOf{position:static;width:auto;height:auto;overflow:visible;clip:auto}
-  .stepTitle{flex:1 1 100%;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:0}
+  .stepTitle{flex:1 1 0;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:0}
   .stepOf{flex-basis:100%}
-  .stepTitle .helpBtn{margin-left:auto}
+  .stepTop{display:contents}
+  .stepTop .helpBtn{order:1;margin-left:auto}
+  .stepTop .stepOf{order:-1;margin-left:0}
+  #stepHead > .helpPanel,#stepHead > .stepSame{order:2}
   .stepName{font-size:var(--t-large);line-height:1.15}
   .stepMoves{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;background:var(--paper);border-top:1px solid var(--line);padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
   .stepMoves .projectBox{display:none}
@@ -1758,7 +1769,6 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .codeRow:hover::after{color:var(--ink)}
 .codeRow:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 @media (pointer:coarse){.codeRow{min-height:44px}}
-@media (min-width:1024px){.work:not(.atHome) .stepOf{display:none}} /* the side list of steps numbers the step */
 .sideHead.inPanel{flex-direction:column;align-items:flex-start;gap:8px}
 .read2.listMode .answer{border:0;padding:0} /* the open answer has its own frame; no card around the list */
 .sidePanel > .btn{justify-self:start}

@@ -41,7 +41,7 @@ fs.mkdirSync(OUT, { recursive: true });
 
 // Controls that leave the step, end the project, or open a file chooser:
 // their result is another place, judged by where focus lands, not here.
-const LEAVES = /^(Next:|Overview$|Method$|Memos|Audit trail$|Draft and exports$|Continue at|Open another file|Choose a file|Open a file|Import|Start round|Code the remaining answers)/;
+const LEAVES = /^(Next:|Next step:|Round \d+:|Overview$|Method$|Memos|Audit trail$|Draft and exports$|Continue at|Open another file|Choose a file|Open a file|Import|Start round|Code the remaining answers)/;
 const ENDS = /\b(Delete|Start over|Forget|Remove the file|Close the file|Export|Download|Save .*file|Print)\b/i;
 
 async function setUp(page, variant) {
