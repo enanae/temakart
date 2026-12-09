@@ -1534,3 +1534,20 @@ First ideas about this student	plain: round 16 cause A, survey answers are a stu
 Frequency by group	plain: name of the scrollable report table for screen readers (WCAG 2.1.1); frequency = field (corpus linguistics)
 Dimensions of variation	field: Åkerlind 2005; name of the scrollable report table for screen readers (WCAG 2.1.1)
 What you did	plain: hidden column header of Side by side, same words as the group's label (plan C6)
+Svar	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Spørsmålsnr	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+(answers in front first)	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Reading … of …	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Memory the browser reports	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Processor cores	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Threads the model may use	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Opening the made-up interviews…	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Paragraphs read	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Model started in	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Usual order: similar answers ready	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Answers in front first: their similar answers ready	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Answers in front first: all similar answers ready	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Same vectors and same similar answers both ways	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+NO: … vs …	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Bytes sent out during the measurement	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+The measurement stopped: …	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app

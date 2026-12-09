@@ -168,6 +168,8 @@ function buildStatic() {
   fs.writeFileSync(path.join(DIST, 'page.html'), page);
   const head = `<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n`;
   fs.writeFileSync(path.join(DIST, 'index.html'), head + page + (DEV ? LIVE_RELOAD : ''));
+  // Round 16 cause B4: a page that times similar answers on this computer.
+  fs.writeFileSync(path.join(DIST, 'measure.html'), head + fs.readFileSync(path.join(APP, 'public/measure.html'), 'utf8'));
 }
 
 const bundleOptions = {
@@ -175,6 +177,7 @@ const bundleOptions = {
     app: path.join(APP, 'src/main.js'),
     'model-worker': path.join(APP, 'src/embed/modelWorker.js'),
     'map-worker': path.join(APP, 'src/map/mapWorker.js'),
+    measure: path.join(APP, 'src/measure.js'),
     'app-styles': path.join(APP, 'src/styles.css'),
   },
   outdir: DIST,
@@ -227,15 +230,19 @@ function withHashedName(name) {
 // because app.js names them.
 function hashAssetNames() {
   const appJs = path.join(DIST, 'app.js');
+  const measureJs = path.join(DIST, 'measure.js'); // round 16 B4: loads the model worker too
   let code = fs.readFileSync(appJs, 'utf8');
+  let measure = fs.readFileSync(measureJs, 'utf8');
   for (const name of ['model-worker.js', 'map-worker.js']) {
     const worker = withHashedName(name);
     if (!code.includes(`"${name}"`)) throw new Error(`app.js no longer names "${name}"; update hashAssetNames`);
     code = code.replaceAll(`"${name}"`, `"${worker}"`);
+    measure = measure.replaceAll(`"${name}"`, `"${worker}"`);
   }
   fs.writeFileSync(appJs, code);
-  const renames = ['app.js', 'app.css'].map((name) => [name, withHashedName(name)]);
-  for (const page of ['index.html', 'page.html']) {
+  fs.writeFileSync(measureJs, measure);
+  const renames = ['app.js', 'app.css', 'measure.js'].map((name) => [name, withHashedName(name)]);
+  for (const page of ['index.html', 'page.html', 'measure.html']) {
     const file = path.join(DIST, page);
     let html = fs.readFileSync(file, 'utf8');
     for (const [from, to] of renames) html = html.replace(`"${from}"`, `"${to}"`);
