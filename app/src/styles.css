@@ -675,10 +675,10 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .cmp th small{display:block;color:var(--soft);font-weight:400;white-space:nowrap}
 .cmp td{padding:0;border-radius:8px;text-align:center;font-variant-numeric:tabular-nums;border:1px solid transparent}
 /* Round 15: a cell where nobody has the code is pale text with its open strip, no box of its own (a boxed zero read as an empty input). */
-.cmp td.z{color:var(--pencil)}
+.cmp td.z{color:var(--soft)} /* laptop review after round 16: zero counts are text, so 4.5:1 (WCAG 1.4.3); --pencil was 3.3:1 */
 .cmp td.sel{border:2px solid var(--ink)}
 .cellBtn{all:unset;box-sizing:border-box;display:block;white-space:nowrap;width:100%;min-height:40px;padding:8px;cursor:pointer;border-radius:8px;text-align:center}
-.cmp td.z .cellBtn{color:var(--pencil)}
+.cmp td.z .cellBtn{color:var(--soft)}
 .cmp td.unread{background:var(--panel)}
 .cmp td.unread .cellBtn{color:var(--soft);font-size:var(--t-foot)}
 .cellBtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -1964,7 +1964,6 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .reviewOutsideList{margin:0;padding-left:20px;display:grid;gap:12px}
 @media (min-width:1024px){
   .work:not(.atHome) .railThing[aria-current="true"]:not(.main){background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
-  .railThing .railThingCount.plain{grid-template-columns:1fr}
   .work:not(.atHome):has(.railThings) .challengePick{display:none}
 }
 @media (min-width:1024px){
@@ -2095,9 +2094,6 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .termAnswer{white-space:pre-wrap;max-height:40vh;overflow:auto}
 .reviewActs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 /* Defining and naming: a ring for not defined yet, a filled dot once defined. */
-.thingMark{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--pencil);margin-right:6px;vertical-align:1px}
-.thingMark.done{background:var(--green);border-color:var(--green)}
-.railThing.main .thingMark{border-color:#fff}
 @media (min-width:1024px){.work:not(.atHome):has(.railThings) #definedCount{display:none}}
 
 /* Design round 59: a row of ticks, one per question (a variable's questions; Åkerlind accounts). */
@@ -2177,6 +2173,54 @@ th small.readOf .ruler{width:100%;max-width:90px}
 .evidenceRow{display:flex;flex-wrap:wrap;margin-top:6px;gap:6px}
 .evidenceTally{margin-left:8px;color:var(--soft)}
 .accountAgain,.chartAgain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0}
+/* R16-A (round 16 cause A, one count, one place): each listed thing under a
+   step shows how far it is with the step's own ring, at the right, beside
+   at most one number in the unit of the step's screen. */
+.thingRing{display:inline-grid;width:16px;height:16px;flex:none;justify-self:end}
+.thingRing svg{width:16px;height:16px}
+.thingRing .ring .track{stroke-width:2.5}
+.railThing.main .thingRing .ring .track{stroke:color-mix(in srgb,#fff 60%,transparent)}
+.railThing.main .thingRing .ring .arc{stroke:#fff}
+@media (min-width:1024px){
+  .work:not(.atHome) .railThing{grid-template-columns:minmax(0,1fr) auto auto}
+  .work:not(.atHome) .railThing .railThingCount .thingRing{grid-column:3;grid-row:1}
+}
+/* Guidelines 9 Dec (second look, cause C): a code wears its theme's
+   highlighter wherever it is a tag or chip, not only under the answer; a
+   code in two themes is split in their two colours; grey = no theme yet. */
+.code[data-tint]:not([aria-expanded="true"]):not(.chosen){background:color-mix(in srgb,var(--hl) 40%,#fff);border-color:transparent}
+.code[data-tint="2"]:not([aria-expanded="true"]):not(.chosen){background:linear-gradient(90deg,color-mix(in srgb,var(--hl) 40%,#fff) 50%,color-mix(in srgb,var(--hl2) 40%,#fff) 50%)}
+button.code[data-tint]:not([aria-expanded="true"]):not(.chosen):hover{background:color-mix(in srgb,var(--hl) 58%,#fff)}
+/* Guidelines 9 Dec (second look, causes F and G): the open cluster's facts
+   as two rulers; the open cluster is marked by space and its place in the
+   step list and on the map, not by a black box. */
+.ctFacts{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:4px 18px;margin:2px 0 6px}
+.ctFact{display:grid;gap:3px}
+.computerTools .famGroups .famCluster{border:0;border-radius:0;padding:12px 0;border-block:1px solid var(--line)}
+/* Laptop look and feel review after round 16: a menu for a choice among many options that come from the data */
+.choicePick{display:inline-flex;align-items:center;gap:8px}
+.choicePick select{max-width:100%}
+/* Laptop review after round 16: a summary drawn as a button centres its label like every other button (a summary is a block, so the label sat at the top edge) */
+summary.btn{display:inline-flex;align-items:center;list-style:none;width:max-content;max-width:100%}
+summary.btn::-webkit-details-marker{display:none}
+/* Guidelines 9 Dec (second look, causes D and G): in the Thematic map and
+   theoretical coding, the relation's kind is chosen on a dashed line from A
+   to B on the drawing; the parts of the step are separated by space and a
+   rule, not drawn as boxes. */
+.pickMap{position:relative;width:100%;max-width:560px;margin-inline:auto}
+.relDraft{stroke-dasharray:6 5}
+.relDraftPick{position:absolute;transform:translate(-50%,-50%)}
+.relDraftPick select{background-color:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.relateStep .relatePart{padding:16px 0 20px;border-top:1px solid var(--line)}
+.relateStep .relatePart:first-of-type{border-top:0;padding-top:4px}
+/* Guidelines 9 Dec (second look, cause D): in Writing up a quote is pressed
+   to use it; once used it wears the theme's highlighter. */
+.quotePick{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:8px;padding:0;cursor:pointer}
+.quotePick:hover{background:color-mix(in srgb,var(--yellow) 22%,var(--paper));border-color:var(--line)}
+.quotePick blockquote{margin:0}
+blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(--paper));border-radius:6px}
+.quoteWho{display:inline-flex;gap:4px;align-items:center;margin:2px 0 6px;padding:2px 0;border:0;background:none;color:var(--soft);font:inherit;cursor:pointer}
+.quoteWho:hover{color:var(--ink);text-decoration:underline}
 /* Lane D motion (design round 63, 9 Dec): with Reduce motion on, the mark on what the person just
    moved or applied is an outline held until their next action (ui/motion.js), instead of a fade. */
 .motionHeld{box-shadow:0 0 0 3px var(--hl,var(--yellow))}

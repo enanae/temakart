@@ -128,6 +128,7 @@ export class CodingWorkspace {
     this.loopBar = new LoopBar(this);
     this.answers = answersFromUnits(corpus.units);
     this.indexById = new Map(this.answers.map((a, i) => [a.id, i]));
+    this.project.familiarisation.carryOver(this.answers); // round 16 cause A: one reading record
     this.project.questionOfAnswer = (id) => this.answers[this.indexById.get(id)]?.question;
     this.project.studentOfAnswer = (id) => { const a = this.answers[this.indexById.get(id)]; return a ? String(a.personId) : null; }; // story B1
     this.sampleDrawn = this.project.ensureFirstSample(this.answers.map((a) => a.personId)); // design round 42, saved on mount
@@ -256,7 +257,6 @@ export class CodingWorkspace {
     $('#viewSlot', this.container).classList.remove('withScope'); // and, on a phone, the choice of answers (design round 21)
     const body = $('#tabBody', this.container);
     $('.work', this.container).classList.toggle('atHome', this.tab === 'home');
-    markRail(this.container, this);
     // Design round 13 (4A): Memos is a page of its own, reached from the
     // Project menu on any step; it has its own heading unless the method
     // still lists it as a step.
@@ -269,6 +269,7 @@ export class CodingWorkspace {
     else if (this.tab === 'report') renderReportStep(body, this);
     else TABS.find(([id]) => id === this.tab)[2](body, this);
     tidyToolHeading(body, this.routeNav.step, this);
+    markRail(this.container, this); // after the step draws: what it records on arrival shows at once (round 16 cause A)
     markRailThings(this.container, this);
     this.loopBar.draw(); // on the overview, under the steps
     // Round 6 (T6): one filled main button. Where the step has its own main
@@ -1258,7 +1259,7 @@ export class CodingWorkspace {
       return { label: `${this.studentName(i).toLowerCase()}'s answer`, open: () => this.go(i) };
     }
     if (kind === 'interview') {
-      return { label: `${this.personName(ref).toLowerCase()}'s answers`, open: () => { this.project.familiarisation.open(ref); this.showTab('familiarise', 'interviewMemo'); } };
+      return { label: `${this.personName(ref).toLowerCase()}'s answers`, open: () => { this.project.familiarisation.open(ref, this.answers.filter((a) => a.personId === ref).map((a) => a.id)); this.showTab('familiarise', 'interviewMemo'); } };
     }
     return { label: 'the project' };
   }

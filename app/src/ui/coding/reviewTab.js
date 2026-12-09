@@ -11,11 +11,13 @@
 // Level 2: the answers you read that are in no theme.
 import { rulesFor } from '../../core/kindRules.js';
 import { ROLES } from '../../core/judgements.js';
-import { hlName, hlStyle } from '../highlight.js';
+import { hlName, hlStyle, codeTint, codeTintWords } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { $, $$, esc } from '../dom.js';
 import { cueMotion } from '../motion.js';
 import { plural } from '../plural.js';
+
+const num = (n) => n.toLocaleString('en-GB');
 import { markedHtml } from './parts.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { groupWords } from '../../core/methods.js';
@@ -51,7 +53,11 @@ export function reviewThings(ws) {
     const total = answersOf(ws, category).length;
     const checked = Math.min(total, project.checkedIn(category.id).size);
     const whole = wholeReading(project.method);
-    return { id: category.id, category, checked, total, left: total - checked, nameHtml: hlName(category), count: whole ? `${total}` : `${checked} of ${total}`, share: whole ? null : [checked, total], colour: category.colour, current: false };
+    // Round 16 cause A: the unit of the columns beside it (students when the
+    // kind reads whole students, else answers checked).
+    // The bare number keeps a theme's name on one line; the column says "of 200 students".
+    const count = whole ? num(ws.categoryStudents(category).size) : `${checked} of ${total}`;
+    return { id: category.id, category, checked, total, left: total - checked, nameHtml: hlName(category), count, spoken: whole ? 'students' : 'answers checked', share: whole ? null : [checked, total], colour: category.colour, current: false };
   }).sort((a, b) => (a.left === 0) - (b.left === 0) || a.checked / (a.total || 1) - b.checked / (b.total || 1));
 }
 
@@ -138,7 +144,7 @@ const allowsBorderline = (ws) => rulesFor(ws.project).roles.includes(ROLES.BORDE
 // stays with both buttons, the chosen one marked (stillness).
 function cardHtml(ws, theme, { id, codes }, k, kept) {
   const i = ws.indexById.get(id);
-  const tags = kept === 'out' ? `<span class="small">Not in this ${groupWords(ws.project.method).one} any more</span>` : codes.map((code) => `<span class="code">${esc(code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}<button class="tagX" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${theme.id}-${k}" aria-label="${esc(`Take “${code}” off this answer`)}">×</button></span>`).join('');
+  const tags = kept === 'out' ? `<span class="small">Not in this ${groupWords(ws.project.method).one} any more</span>` : codes.map((code) => `<span class="code"${codeTint(ws.project.categories, code)}>${esc(code)}${codeTintWords(ws.project.categories, code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}<button class="tagX" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${theme.id}-${k}" aria-label="${esc(`Take “${code}” off this answer`)}">×</button></span>`).join('');
   return `<li class="reviewCard${kept ? ' decided' : ''}" tabindex="0" draggable="${!kept}" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
     <p class="small">${esc(ws.studentName(i))}</p>
     <p class="quote">${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(theme))}</p>

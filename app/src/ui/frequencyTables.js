@@ -8,7 +8,7 @@
 // counts by group (one way per job).
 import { esc } from './dom.js';
 import { measures, crossTab, appliesTo } from '../core/variables.js';
-import { questionsOf, questionOf, ALL } from './coding/variablesView.js';
+import { questionsOf, questionOf, questionPickHtml } from './coding/variablesView.js';
 
 const percent = (n, total) => (total ? ((100 * n) / total).toFixed(1) : '');
 
@@ -29,10 +29,7 @@ export function frequencyTablesHtml(ws) {
   const question = questionOf(ws);
   const isRead = (id) => ws.project.readAnswers?.has(id) || ws.project.codes.codesOf(id).length > 0;
   const everyone = [{ students: [...new Set(ws.answers.map((a) => a.personId))], values: ['All'] }];
-  const ask = questions.length > 1 ? `<div class="seg" role="group" data-arrows aria-label="Question"><button class="${question === null ? 'on' : ''}" aria-pressed="${question === null}" data-question="${ALL}" data-focus="question-all">All questions</button>${questions.map((q) => {
-    const on = String(q) === String(question);
-    return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-question="${esc(String(q))}" data-focus="question-${esc(String(q))}">${esc(ws.corpus.questionName(q) || String(q))}</button>`;
-  }).join('')}</div>` : '';
+  const ask = questionPickHtml(ws, questions, question);
   const note = question === null && questions.length > 1 ? '<p class="small warn">Across all questions a student can count in more than one row: choose one question for the tables you report.</p>' : '';
   // Design round 59: a variable's table only for the questions it applies to.
   const tables = list.filter((m) => question === null || appliesTo(m, question)).map((m) => tableHtml(ws, m, crossTab(ws.project, m, { answers: ws.answers, groups: everyone, isRead, question }), question)).join('');

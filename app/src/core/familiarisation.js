@@ -29,8 +29,13 @@ export class Familiarisation {
   // questionsRead: questions opened in question mode. groupsRead: per
   // question and order, the groups (clusters, or runs of GROUP_SIZE
   // answers) the person has finished, kept for when they come back.
-  constructor({ read = [], current = null, order = null, mode = null, question = null, questionsRead = [], groupsRead = {} } = {}) {
+  // seen: [answerId] shown on this step, in either mode. Round 16 cause A
+  // (one count, one place): every count of this step comes from it, so
+  // the reader and the list of steps cannot disagree, and switching
+  // between reading by student and by question keeps what was read.
+  constructor({ read = [], current = null, order = null, mode = null, question = null, questionsRead = [], groupsRead = {}, seen = [] } = {}) {
     this.read = new Set(read);
+    this.seen = new Set(seen);
     this.current = current;
     this.order = order;
     this.mode = mode;
@@ -42,9 +47,21 @@ export class Familiarisation {
   // The groups finished in one question read in one order.
   groupsReadIn(question, order) { return this.groupsRead[groupKey(question, order)] ?? new Set(); }
 
-  finishGroup(question, order, n) {
+  finishGroup(question, order, n, answerIds = []) {
     const key = groupKey(question, order);
     (this.groupsRead[key] ??= new Set()).add(n);
+    this.markSeen(answerIds);
+  }
+
+  markSeen(answerIds) {
+    for (const id of answerIds) this.seen.add(id);
+  }
+
+  // Projects saved before cause A kept only the students opened: their
+  // answers count as shown. answers: every answer of the file.
+  carryOver(answers) {
+    if (!this.read.size) return;
+    for (const answer of answers) if (this.read.has(answer.personId)) this.seen.add(answer.id);
   }
 
   // The mode in use: the person's choice, else by question for short answers.
@@ -66,12 +83,27 @@ export class Familiarisation {
 
   static fromJSON(json) { return new Familiarisation(json ?? {}); }
 
-  open(personId) {
+  // answerIds: the student's answers, now shown whole.
+  open(personId, answerIds = []) {
     this.current = personId;
     this.read.add(personId);
+    this.markSeen(answerIds);
   }
 
-  toJSON() { return { read: [...this.read], current: this.current, order: this.order, mode: this.mode, question: this.question, questionsRead: [...this.questionsRead], groupsRead: Object.fromEntries(Object.entries(this.groupsRead).map(([k, v]) => [k, [...v]])) }; }
+  toJSON() { return { read: [...this.read], current: this.current, order: this.order, mode: this.mode, question: this.question, questionsRead: [...this.questionsRead], seen: [...this.seen], groupsRead: Object.fromEntries(Object.entries(this.groupsRead).map(([k, v]) => [k, [...v]])) }; }
+}
+
+// How far reading is, in the unit of the mode in use: whole students when
+// reading one student at a time, answers when reading by question. The
+// one count the reader, the list of steps and its ring all show.
+// answers: the answers in reach (the first sample while there is one).
+export function readingProgress(fam, answers, mode) {
+  if (mode === MODES.INTERVIEW) {
+    const whole = new Map();
+    for (const a of answers) whole.set(a.personId, (whole.get(a.personId) ?? true) && fam.seen.has(a.id));
+    return { done: [...whole.values()].filter(Boolean).length, of: whole.size, unit: 'student' };
+  }
+  return { done: answers.filter((a) => fam.seen.has(a.id)).length, of: answers.length, unit: 'answer' };
 }
 
 const groupKey = (question, order) => `${order}\u0000${question}`;

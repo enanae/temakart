@@ -608,7 +608,6 @@ Random seed	baseline 2026-12-06
 Rank	baseline 2026-12-06
 Read	baseline 2026-12-06
 Read (…)	baseline 2026-12-06
-Read One whole interview at a time Every answer to one question	baseline 2026-12-06
 Read and code	baseline 2026-12-06
 Read and code whole answers	baseline 2026-12-06
 Read as …, one per row	plain: the table reshaped to one answer per row (long format)
@@ -1502,3 +1501,8 @@ Label	plain: story B3, column in the coding file (code, category, theory, relati
 Role	plain: story B3, column in the coding file (fits, primary, summary, supports …)
 When	plain: story B3, column in the coding file
 Pattern	field: Nelson 2020; column in the coding file
+All of one student’s answers at a time	plain: round 16 cause A, survey answers are a student’s answers, not an interview (design round 59)
+Read … Every answer to one question	baseline 2026-12-06
+Students per …, by group	plain: name of the scrollable clusters-by-group table for screen readers (WCAG 2.1.1)
+… , use as quote	plain: as Use as quote; the quote itself is the button (guidelines 9 Dec cause D, press the thing)
+… › , open the answer	plain: as Open the answer; the student line opens the answer (guidelines 9 Dec cause D)
