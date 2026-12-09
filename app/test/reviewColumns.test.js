@@ -27,3 +27,12 @@ test('the themes that need you most come first, finished ones last', () => {
   };
   assert.deepEqual(reviewThings(ws).map((t) => [t.id, t.checked, t.total]), [['c', 0, 1], ['b', 1, 2], ['a', 2, 2]]);
 });
+
+// Round 19 (9 Dec): on a full project every column open was 350 words and
+// 24 presses in view. One theme is checked at a time (Braun and Clarke,
+// level 1); the others keep name and counts and stay places to move to.
+test('one theme in focus: only its column lists answers; the theme name opens it', () => {
+  assert.match(source, /data-open-col=/);
+  assert.match(source, /!inFocus \? ''/);
+  assert.doesNotMatch(source, /data-memo-theme/);
+});

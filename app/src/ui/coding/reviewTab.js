@@ -87,9 +87,9 @@ export function renderReviewTab(body, ws) {
   const left = board?.scrollLeft ?? 0;
   body.innerHTML = `<div class="focusedStep reviewStep">
     <h2 class="toolHead">Reviewing ${g.many}</h2>
-    <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against everything you read. Keep an answer with Fits, take a code off with ×, or move the answer to another ${g.one} by dragging it to that column.</p>
+    <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against everything you read. Press a ${g.one}’s name to check its answers; the others stay as columns you can move an answer to. Keep an answer with Fits, take a code off with ×, or move the answer to another ${g.one} by dragging it to that column.</p>
     <p class="keyLine small">Keys on an answer: F fits, ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that column.</p>
-    <div class="reviewBoard" role="list" style="--cols:${themes.length}">${themes.map((theme, n) => columnHtml(ws, theme, n, g)).join('')}</div>
+    <div class="reviewBoard oneOpen" role="list" style="--cols:${themes.length}">${themes.map((theme, n) => columnHtml(ws, theme, n, g)).join('')}</div>
     <section class="box reviewMemo" aria-labelledby="reviewMemoTitle">
       <h3 id="reviewMemoTitle" class="srOnly">Memo on ${esc(memoTheme.name)}</h3>
       ${memoBlockHtml({ kind: 'category', ref: memoTheme.id }, ws.memosAbout({ kind: 'category', ref: memoTheme.id }), ws.memoWriting, { heading: `Memo: does “${memoTheme.name}” hold together?` })}
@@ -116,14 +116,17 @@ function columnHtml(ws, theme, n, g) {
   const shown = (ws.reviewShown[theme.id] ?? SHOWN) + open.filter(kept).length;
   const moving = ws.reviewMoving?.to === theme.id ? ws.reviewMoving : null;
   const students = ws.categoryStudents(theme).size;
-  return `<section class="reviewCol" role="listitem" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-labelledby="col-${theme.id}"${ws.reviewTheme === theme.id ? ' data-memo' : ''}>
+  // Round 19 (Braun and Clarke, level 1): one theme is checked at a time.
+  // Its column is wide with its answers; the others show their name and
+  // counts and stay as places to move an answer to.
+  const inFocus = ws.reviewTheme === theme.id;
+  return `<section class="reviewCol${inFocus ? ' open' : ''}" role="listitem" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-labelledby="col-${theme.id}"${ws.reviewTheme === theme.id ? ' data-memo' : ''}>
     <header class="reviewColHead">
-      <h3 id="col-${theme.id}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${hlName(theme)}</h3>
+      <h3 id="col-${theme.id}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd><button class="btn small reviewColName" data-open-col="${theme.id}" data-focus="openCol-${theme.id}" aria-pressed="${inFocus}">${hlName(theme)}</button></h3>
       <p class="small">${wholeReading(project.method) ? '' : `<span>${answers.length - open.length} of ${plural(answers.length, 'answer')} checked</span>${rulerHtml(answers.length - open.length, answers.length || 1, theme.colour)}<span class="srOnly">, </span>`}<span>${ws.ofStudents(students)}</span>${ws.categoryQuestions(theme) ? `<span class="srOnly">, </span><span>${ws.categoryQuestions(theme)}</span>` : ''}${allowsBorderline(ws) ? `<span class="srOnly">, </span><span>${borderline} borderline</span>` : ''}${theme.rewrittenAt ? `<span class="srOnly">, </span><span>description rewritten ${new Date(theme.rewrittenAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>` : ''}</p>
-      <button class="btn small reviewMemoBtn" data-memo-theme="${theme.id}" data-focus="memoFor-${theme.id}" aria-pressed="${ws.reviewTheme === theme.id}">Memo</button>
       ${moving ? movingHtml(ws, theme, moving) : ''}
     </header>
-    ${open.length ? `<ol class="reviewList">${open.slice(0, shown).map((a, k) => cardHtml(ws, theme, a, k, ws.reviewKept.get(`${theme.id}|${a.id}`))).join('')}</ol>
+    ${!inFocus ? '' : open.length ? `<ol class="reviewList">${open.slice(0, shown).map((a, k) => cardHtml(ws, theme, a, k, ws.reviewKept.get(`${theme.id}|${a.id}`))).join('')}</ol>
       ${open.length > shown ? `<button class="btn small reviewMore" data-more="${theme.id}" data-focus="more-${theme.id}">Show ${Math.min(SHOWN, open.length - shown)} more of ${open.length}</button>` : ''}`
       : `<p class="small reviewDone">${answers.length ? `Every answer of this ${g.one} is checked.` : 'No answers yet.'}</p>`}
   </section>`;
@@ -240,11 +243,10 @@ function wire(body, ws, themes) {
     ws.focusNext(button.dataset.focus);
     ws.render();
   };
-  for (const button of $$('[data-memo-theme]', body)) button.onclick = () => {
-    ws.reviewTheme = button.dataset.memoTheme;
-    ws.focusNext(`memo-category|${ws.reviewTheme}`);
+  for (const button of $$('[data-open-col]', body)) button.onclick = () => {
+    ws.reviewTheme = button.dataset.openCol;
+    ws.focusNext(button.dataset.focus);
     ws.render();
-    $('.reviewMemo', body)?.scrollIntoView({ block: 'nearest' });
   };
   const moving = ws.reviewMoving;
   if (moving) {
@@ -280,6 +282,8 @@ function wire(body, ws, themes) {
 // view and puts focus on its first answer.
 export function pickReviewThing(ws, id, container) {
   const again = id.startsWith(AGAIN); // story B1: the first account to look at again
+  const themeId = again ? id.slice(AGAIN.length) : id;
+  if (ws.reviewTheme !== themeId && !placesAccounts(ws.project.method)) { ws.reviewTheme = themeId; ws.render(); }
   const col = container.querySelector(`.reviewCol[data-col="${CSS.escape(again ? id.slice(AGAIN.length) : id)}"]`);
   if (!col) return;
   col.scrollIntoView({ block: 'nearest', inline: 'nearest' });

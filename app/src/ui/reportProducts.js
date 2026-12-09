@@ -104,7 +104,21 @@ function countsHtml(ws, context) {
   const g = groupWords(project.method);
   const word = byCode ? 'code' : g.one;
   if (!rows) return ''; // design round 25: an empty table is left out
-  return `<section class="reportCat" aria-labelledby="extraCounts"><h4 id="extraCounts">Students per group</h4>
+  // Round 19 walk (real size, 18 programmes): the table opens on all
+  // students, one column; By group shows the groups, as Compare groups does.
+  const byGroup = Boolean(ws.reportByGroup);
+  const switchHtml = `<div class="seg" role="group" data-arrows aria-label="Count over"><button class="${byGroup ? '' : 'on'}" data-by-group="0" data-focus="byGroup-0" aria-pressed="${!byGroup}">All students</button><button class="${byGroup ? 'on' : ''}" data-by-group="1" data-focus="byGroup-1" aria-pressed="${byGroup}">By group</button></div>`;
+  if (!byGroup) {
+    const all = people.filter((a) => read.has(a.personId)).length;
+    const allRows = listed.rows.map((thing) => {
+      const count = [...holders.get(thing)].filter((id) => read.has(id)).length;
+      return `<tr><th scope="row">${esc(project.deid.shown(thing.name, null))}</th><td>${count} of ${all}${stripHtml({ count, read: all, size: people.length }, studentWidth(people.length), thing.colour)}</td></tr>`;
+    }).join('');
+    return `<section class="reportCat" aria-labelledby="extraCounts"><h4 id="extraCounts">Students with each ${word}</h4>${switchHtml}
+    <div class="satTable groupTable" tabindex="0" role="region" aria-label="Students with each ${word}"><table><caption class="small">Students with the ${word}, out of the ${all} students read</caption>
+    <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : g.One}</span></th><th scope="col">All students</th></tr></thead><tbody>${allRows}</tbody></table></div>${more}</section>`;
+  }
+  return `<section class="reportCat" aria-labelledby="extraCounts"><h4 id="extraCounts">Students per group</h4>${switchHtml}
     <div class="satTable groupTable" tabindex="0" role="region" aria-label="Students per group"><table><caption class="small">Students with the ${word}, out of the students read in each group</caption>
     <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : g.One}</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>${more}${stripKeyHtml()}${small ? `<p class="small">${small}</p>` : ''}</section>`;
 }
