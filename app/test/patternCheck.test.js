@@ -73,8 +73,8 @@ test('a blind decision keeps the answer and opens the box beside it; Next answer
   ws.flagShown = { key, html: '<div class="flagPair">answer + box</div>', decisions: [['Fits', 'keepCode', 'Y'], ['Skip', 'flagSkip', 'J']], chosen: 'keepCode' };
   const html = shownHtml(ws, key);
   assert.match(html, /answer \+ box/);
-  assert.match(html, /<button class="btn small decide on" disabled aria-pressed="true">Fits <kbd>Y<\/kbd><\/button>/);
-  assert.match(html, /id="flagNext" data-focus="flagNext" aria-keyshortcuts="J">Next answer <kbd>J<\/kbd>/);
+  assert.match(html, /<button class="btn small decide on" disabled aria-pressed="true">Fits <kbd class="keyHint" aria-hidden="true">Y<\/kbd><\/button>/);
+  assert.match(html, /id="flagNext" data-focus="flagNext" aria-keyshortcuts="J">Next answer <kbd class="keyHint" aria-hidden="true">J<\/kbd>/);
   assert.equal(shownHtml(ws, shownKey(ws, 'negative', 'other code')), null, 'shown only for its own list');
   for (const fn of ['patternHtml', 'suggestionHtml', 'negativeHtml']) {
     const body = src.slice(src.indexOf(`function ${fn}(`), src.indexOf(`function ${fn}(`) + 800);

@@ -402,9 +402,6 @@ function wire(body, ws, rows, texts) {
       if (project.deid.isChecked(rowKey)) return;
       if (key === 'n') markNot(rowKey);
       else replace(rowKey);
-    } else if (key === 'a') {
-      event.preventDefault();
-      $('#deidAdd', body).focus();
     }
   };
 }
