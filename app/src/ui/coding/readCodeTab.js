@@ -179,7 +179,7 @@ function peekCard(ws) {
     <div class="peekHead"><b>${esc(code)}</b><span class="small">${plural(studentsWith(ws, code), 'student')}</span></div>
     <p class="small">${definition ? esc(definition) : `No definition yet. Open ${ws.keepsCodebook() ? 'it in the codebook' : 'the code'} to write one.`}</p>
     ${segmentRows(ws, answer, code, !onWhole)}
-    <div class="nav">${onWhole ? '<button class="btn small away" id="peekRemove" data-focus="peekOpen">Remove from this answer</button>' : ''}<button class="btn small go" id="peekCardOpen"${onWhole ? '' : ' data-focus="peekOpen"'}>${ws.keepsCodebook() ? 'Open in codebook' : 'Open the code'}</button><button class="btn small show" id="peekClose">Find answers close to this code</button></div>
+    <div class="nav">${onWhole ? '<button class="btn small away" id="peekRemove" data-focus="peekOpen">Remove from this answer</button>' : ''}<button class="btn small go" id="peekCardOpen"${onWhole ? '' : ' data-focus="peekOpen"'}>${ws.keepsCodebook() ? 'Open in codebook' : 'Open the code'}</button><button class="btn small show" id="peekClose">${ws.closeSearchLabel()}</button></div>
   </div>`;
 }
 
