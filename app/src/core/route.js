@@ -298,7 +298,7 @@ const STEP_PURPOSES = {
 const VARIANT_PURPOSES = {
   'qca/eloKyngas|Grouping and abstraction': 'Put codes that share a meaning together in a subcategory, then group subcategories under generic and main categories with “Group under” (Elo and Kyngäs 2008).',
   'qca/mayringInductive|Inductive category formation': 'Read the answers; for each passage that fits your definition, make a new category or subsume it under one you have, at the level of abstraction you set (Mayring 2014).',
-  'qca/mayringInductive|Categories': 'Optional: if you have many categories, group them under main categories (Mayring 2014).',
+  'qca/mayringInductive|Main categories': 'Optional: if you have many categories, group them under main categories (Mayring 2014).',
   'hyb/fereday|Test the codebook, then code': 'Apply the codebook to a few answers first and change the codes that did not fit (Fereday and Muir-Cochrane 2006). Then code all answers with it, adding data-driven codes where it falls short.',
   // Design round 60 (H2): stage 2, testing the codes, with a second coder.
   'hyb/fereday|Test the codes with a second coder': 'A second coder applies the codebook to a few answers on their own; compare the two codings and change the codes that were applied differently (Fereday and Muir-Cochrane 2006, stage 2).',
@@ -312,7 +312,7 @@ const VARIANT_PURPOSES = {
   'phen/akerlind|Test categories against the answers': 'Read each student’s answers together and place the account in your draft categories, at the most inclusive level it reaches. Revise the categories where accounts fit none (Åkerlind 2005).',
   'dca/hsiehShannon|Group codes into categories': 'Put new codes under the categories from theory, or make new categories for what the theory does not cover (Hsieh and Shannon 2005).',
   'dca/mayringDeductive|Trial coding and revision': 'Code part of the answers with the coding agenda, then revise its definitions, anchor examples and coding rules where they did not decide (Mayring 2014).',
-  'dca/mayringDeductive|Categories': 'Optional: group the categories of the coding agenda under main categories.',
+  'dca/mayringDeductive|Main categories': 'Optional: group the categories of the coding agenda under main categories.',
   'quant/emergent|Preliminary coding': 'Code the first sample openly, in your own words, until new codes stop coming. These codes become your codebook in the next step (Neuendorf 2017, emergent coding).',
   // Expert review Q11: the unit of analysis is fixed in advance (Neuendorf 2017, ch. 4).
   'quant/emergent|Codebook with definitions': 'Turn your codes into a codebook: merge and rename them, write a definition for each, and group values under variables. Then the codebook is fixed. The unit of analysis is one answer: each answer gets one value of each variable (Neuendorf 2017).',
