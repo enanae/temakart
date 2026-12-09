@@ -1663,3 +1663,9 @@ One row per answer (.csv)	software: SPSS and R read one row per case from CSV
 Excel (.xlsx)	software: file format name with the extension
 NVivo, ATLAS.ti, MAXQDA (.qdc)	software: REFI-QDA codebook format, named by the programs that import it
 Format	software: the file format choice in save dialogs
+In between	field: Strauss and Corbin 1990, dimensional range (a point between the two ends)
+(… not yet on the range)	plain: answers that show the property, not yet placed on its range
+Place answers	field: Strauss and Corbin 1990, locating incidents along a dimension (plain verb)
+Shows it	plain: the answer shows the property (Charmaz 2014, incidents)
+Where this answer falls	plain: label of the choice of place along the range
+Answers with a code in “…”	plain: list label

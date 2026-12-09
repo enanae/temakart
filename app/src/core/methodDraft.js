@@ -19,6 +19,7 @@ import { hypothesisText } from './hypotheses.js';
 import { stalePlacements, recodedCells } from './lookAgain.js';
 import { unitCounts, residueOf, STRATEGY, REASONS } from './meaningUnits.js';
 import { chartedByQuestion } from './frameworkMatrix.js';
+import { placementCounts } from './propertyAnswers.js';
 
 export const COREQ = Object.freeze({
   1: 'Research team and reflexivity (domain 1, items 1 to 8)',
@@ -209,6 +210,9 @@ export function methodDraft(project, facts) {
   const categories = project.categories.categories.length;
   const withProperties = project.categories.categories.filter((c) => project.categories.propertiesOf(c).length).length;
   if (categories && withProperties) say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}; ${withProperties === categories ? 'each' : `${withProperties} of them`} got a definition and properties, each property with the range along which it varies (Strauss and Corbin 1990; Charmaz 2014).`, [25], GROUPING);
+  // Design round 77: the answers placed along the properties' ranges.
+  const placed = placementCounts(project.judgements, project.categories);
+  if (withProperties && placed.answers) say(`For ${count(placed.properties, 'property', 'properties')}, I located ${count(placed.answers, 'answer')} that show it along its range (dimensionalising; Strauss and Corbin 1990).`, [25], GROUPING);
   else if (categories) {
     // Method review (QCA): "each with a written description" only when each has one.
     const described = project.categories.categories.filter((c) => c.difference?.trim()).length;
