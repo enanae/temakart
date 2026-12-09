@@ -19,8 +19,15 @@ const RELEVANCE_ROLES = [UNIT_ROLES.RELEVANT, UNIT_ROLES.NOT_RELEVANT, UNIT_ROLE
 
 // Why a unit is not relevant (directed expert: a non-answer and an answer
 // about something else are reported apart; item nonresponse is counted).
-export const REASONS = Object.freeze({ NON_ANSWER: 'non-answer', OFF_TOPIC: 'not about the question' });
-export const REASON_NAMES = Object.freeze({ [REASONS.NON_ANSWER]: 'Non-answer', [REASONS.OFF_TOPIC]: 'Not about the question' });
+export const REASONS = Object.freeze({ NON_ANSWER: 'non-answer', OFF_TOPIC: 'not about the question', OUTSIDE: 'outside the selection criterion' });
+export const REASON_NAMES = Object.freeze({ [REASONS.NON_ANSWER]: 'Non-answer', [REASONS.OFF_TOPIC]: 'Not about the question', [REASONS.OUTSIDE]: 'Outside the selection criterion' });
+
+// The reasons offered for a kind. Walk round 17 (Mayring, fresh eyes): in
+// Mayring's inductive category formation the selection criterion decides
+// what is relevant, and text outside it is passed over (Mayring 2014), so
+// that is the reason offered there instead of "Not about the question".
+export const reasonsFor = (rules) => (rules?.relevance === 'selection criterion'
+  ? [REASONS.NON_ANSWER, REASONS.OUTSIDE] : [REASONS.NON_ANSWER, REASONS.OFF_TOPIC]);
 
 // Hsieh and Shannon's (2005) two strategies for directed content analysis.
 // They define the residue differently: after marking first, unmarked text is
@@ -161,7 +168,7 @@ export function residueOf({ answers, codes, judgements, judged, strategy = STRAT
 // hold a condensed meaning unit, how many are left empty, relevant units
 // not coded yet, and not relevant by reason.
 export function unitCounts({ answers, codes, judgements, judged }) {
-  const counts = { units: 0, condensed: 0, empty: 0, relevantUncoded: 0, notRelevant: { [REASONS.NON_ANSWER]: 0, [REASONS.OFF_TOPIC]: 0 }, restNotRelevant: 0 };
+  const counts = { units: 0, condensed: 0, empty: 0, relevantUncoded: 0, notRelevant: { [REASONS.NON_ANSWER]: 0, [REASONS.OFF_TOPIC]: 0, [REASONS.OUTSIDE]: 0 }, restNotRelevant: 0 };
   for (const answer of answers) {
     const whole = wholeUnit(answer.id);
     const mark = relevanceOf(judgements, whole);

@@ -1477,7 +1477,7 @@ Contradicts	field: contradicting evidence, negative case (Lincoln and Guba 1985;
 Evidence for the relation	plain: story B2, screen-reader name of the Supports / Contradicts group
 Fits	field: Timmermans and Tavory 2012, an observation that fits a theory brought
 Surprising	field: Timmermans and Tavory 2012, surprising observation (was “Surprising for:” on this row)
-Judgements and patterns	plain: story B3, a line in the coding file's About sheet; judgement = the one-model record (design round 57)
+Judgements, patterns and memos	plain: story B3, a line in the coding file's About sheet; judgement = the one-model record (design round 57)
 Judgements	plain: story B3, sheet name in the coding file
 Patterns	field: Nelson 2020, computational grounded theory (pattern detection); sheet name in the coding file
 Unit kind	plain: story B3, column in the coding file; unit = field: unit of analysis (Krippendorff 2019)
@@ -1626,5 +1626,15 @@ Theoretical saturation (grounded theory)	field: Glaser and Strauss 1967
 Hennink, Kaiser and Marconi 2017	plain: citation (Qualitative Health Research 27(4))
 Glaser and Strauss 1967	plain: citation (The Discovery of Grounded Theory)
 Ready	software: tab title prefix when the computer finished reading while the tab was in the background (as mail and chat apps put news in the tab title); design round 74
+Outside the selection criterion	field: Mayring 2014, selection criterion (text outside it is passed over)
+Against your selection criterion (“…”), this answer is:	field: Mayring 2014, selection criterion
 Code from your codebook	field: Neuendorf 2017, ch. 6 (the codebook is fixed before all answers are coded; round 17 walk)
 Two coders, a sample	plain: old name of the quantitative Intercoder reliability step, kept only so a project saved under it keeps its step marks
+Imported … by …	plain: history line, memos brought in from a partner's coding file
+Also about	plain: column in the coding file's Memos sheet
+Discussed	plain: column in the coding file's Memos sheet (memo discussed with a colleague)
+Coder 1	software: NVivo and MAXQDA name team members by user; the fallback user name in a REFI-QDA project when the coder gave no name or initials
+Coder 2	software: NVivo and MAXQDA name team members by user; the fallback user name for the partner in a REFI-QDA project when their coding file gave no name
+Answers coded	plain: column head in the machine-assisted coding conditions table (round 17 walk: the values were a run-on line)
+Coded by	plain: column head saying whether the computer or the person codes a value (Neuendorf 2017, machine coding only where the value has enough examples)
+At least … answers coded with a value	plain: the old condition line without its run-on list of values (round 17 walk)

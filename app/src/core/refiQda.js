@@ -99,9 +99,10 @@ function codeDescription(project, code, own, exampleName) {
 // The code tree: categories (not codable) holding their subcategories and
 // codes, then the codes in no category. Returns { xml, guidOf } where
 // guidOf(code name or category id) gives the element's guid.
-function codeTree(project, { own, guid, noteRefs = () => [], exampleName = () => '', withNotes }) {
+// extra: codes to add at the top level, such as the partner's own codes.
+function codeTree(project, { own, guid, noteRefs = () => [], exampleName = () => '', withNotes, extra = [] }) {
   const book = project.categories;
-  const codes = project.codeNames();
+  const codes = [...project.codeNames(), ...extra];
   const guids = new Map();
   const guidOf = (key) => { if (!guids.has(key)) guids.set(key, guid()); return guids.get(key); };
   const codeKey = (code) => `code:${code.toLocaleLowerCase()}`;
@@ -205,8 +206,9 @@ export function projectQde(project, context, { guid = newGuid, at = Date.now() }
   const noteRefs = (kind, ref) => (notesAbout.get(keyOf(kind, ref)) ?? []).map((target) => element('NoteRef', { targetGUID: target }));
 
   const exampleName = exampleNamer(answersById, numbers);
-  const tree = codeTree(project, { own, guid, noteRefs, exampleName, withNotes: true });
-  const codings = (codes) => codes.map((code) => element('Coding', { guid: guid(), creatingUser: userGuid }, [element('CodeRef', { targetGUID: tree.codeGuid(code) })]));
+  const partner = partnerOf(project, guid);
+  const tree = codeTree(project, { own, guid, noteRefs, exampleName, withNotes: true, extra: partner?.ownCodes ?? [] });
+  const codings = (codes, user = userGuid) => codes.map((code) => element('Coding', { guid: guid(), creatingUser: user }, [element('CodeRef', { targetGUID: tree.codeGuid(code) })]));
 
   // Variables: one per group column; numbers when every value is a whole number.
   const people = [...new Map(answers.map((a) => [a.personId, a])).keys()];
@@ -248,6 +250,7 @@ export function projectQde(project, context, { guid = newGuid, at = Date.now() }
         selections.push({ from: s, to: e, xml: (cs, ce) => element('PlainTextSelection', { guid: guid(), name: `${name}, coded segment`, startPosition: cs, endPosition: ce, creatingUser: userGuid },
           [textElement('Description', own(condensedOf(project.judgements, partUnit(segment)), 'condensed meaning unit')), ...codings(segment.codes)]) });
       }
+      if (partner) selections.push(...partnerSelections(partner, { answer, from, pieces, name, guid, codings }));
     }
     const fileGuid = guid();
     const text = lineFeedsOnly(doc.text);
@@ -262,12 +265,14 @@ export function projectQde(project, context, { guid = newGuid, at = Date.now() }
   }
 
   const days = answers.length ? `${people.length} students, ${answers.length} answers` : 'no answers';
-  const description = `Exported from temakart on ${isoDay(at)}${fileName ? ` from the file “${fileName}”` : ''}: ${days}. Each student is one document and one case. Names and details that could identify a student are shown as placeholders such as [person 1].`;
+  const users = [{ guid: userGuid, name: partner ? project.coders.me.trim() || 'Coder 1' : 'temakart' }, ...(partner ? [{ guid: partner.guid, name: partner.name }] : [])];
+  const coders = partner ? ` Coded by two coders, ${users[0].name} and ${users[1].name}, each alone: every coding names its coder as its creating user.` : '';
+  const description = `Exported from temakart on ${isoDay(at)}${fileName ? ` from the file “${fileName}”` : ''}: ${days}. Each student is one document and one case. Names and details that could identify a student are shown as placeholders such as [person 1].${coders}`;
   const qde = `${XML_HEAD}${element('Project', {
     xmlns: PROJECT_NS, name: fileName ? `${fileName.replace(/\.[^.]+$/, '')} (temakart)` : 'temakart project', origin,
     creatingUserGUID: userGuid, creationDateTime: isoTime(at), modifiedDateTime: isoTime(at),
   }, [
-    element('Users', {}, [element('User', { guid: userGuid, name: 'temakart' })]),
+    element('Users', {}, users.map((u) => element('User', { guid: u.guid, name: u.name }))),
     tree.xml.length ? element('CodeBook', {}, [element('Codes', {}, tree.xml)]) : '',
     variables.length ? element('Variables', {}, variables.map((v) => element('Variable', { guid: v.guid, name: v.name, typeOfVariable: v.integer ? 'Integer' : 'Text' }))) : '',
     cases.length ? element('Cases', {}, cases) : '',
@@ -278,6 +283,44 @@ export function projectQde(project, context, { guid = newGuid, at = Date.now() }
     element('NoteRef', { targetGUID: trailGuid }),
   ])}`;
   return { qde, sources, texts, students: people.length };
+}
+
+// Backlog 5.2: the partner's coding from Compare coders goes in the same
+// project as a second user, as NVivo, ATLAS.ti and MAXQDA keep each
+// coder's coding apart in a team project. Recoding yourself is not a
+// second coder, so it stays out. Returns null when there is no partner.
+function partnerOf(project, guid) {
+  const partner = project.coders.partner;
+  if (!partner || partner.self) return null;
+  const entryOf = (id) => partner.parts?.[id] ?? (partner.coding?.[id] ? { whole: partner.coding[id], parts: [] } : null);
+  const used = new Map();
+  for (const id of Object.keys(partner.coding ?? {})) {
+    const entry = entryOf(id);
+    for (const code of [...entry.whole, ...entry.parts.map((p) => p.code)]) if (!project.findCode(code)) used.set(code.toLocaleLowerCase(), code);
+  }
+  return { guid: guid(), name: (partner.name ?? '').trim() || 'Coder 2', entryOf, ownCodes: [...used.values()] };
+}
+
+// The partner's codes on one answer: one selection for the whole answer
+// and one per coded part, each coding made by the partner.
+function partnerSelections(partner, { answer, from, pieces, name, guid, codings }) {
+  const entry = partner.entryOf(answer.id);
+  if (!entry) return [];
+  const made = [];
+  const select = (s, e, label, codes) => made.push({ from: s, to: e, xml: (cs, ce) => element('PlainTextSelection', { guid: guid(), name: `${name}, ${label} (${partner.name})`, startPosition: cs, endPosition: ce, creatingUser: partner.guid }, codings(codes, partner.guid)) });
+  const length = piecesText(pieces).length;
+  if (entry.whole.length) select(from, from + length, answer.question || 'answer', entry.whole);
+  const byPlace = new Map();
+  for (const part of entry.parts) {
+    const key = `${part.from}:${part.to}`;
+    byPlace.set(key, { ...part, codes: [...(byPlace.get(key)?.codes ?? []), part.code] });
+  }
+  for (const part of byPlace.values()) {
+    const s = from + shownPlace(pieces, part.from);
+    const e = from + shownPlace(pieces, part.to, true);
+    if (e > s) select(s, e, 'coded segment', part.codes);
+  }
+  return made;
 }
 
 // The .qdpx file: project.qde and one text file per student in sources/.

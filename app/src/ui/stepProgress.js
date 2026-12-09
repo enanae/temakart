@@ -67,6 +67,28 @@ function shareOf(ws, step) {
   }
 }
 
+// Backlog 1.8 (design round "Done enough to move on", 9 Dec): the step's
+// own count in numbers, for the ruler beside Next, and where the method
+// puts "enough": { done, of, unit, end } or null for steps without one.
+// end names what a full ruler means, in the method's terms.
+export function stepCount(ws, step) {
+  const { project } = ws;
+  if (step.tool === 'familiarisation') {
+    const p = familiarisationProgress(ws);
+    return p.of ? { done: p.done, of: p.of, unit: p.unit, end: sampleOf(ws) ? 'sample read' : 'all read once' } : null;
+  }
+  if (step.tool !== 'readCode' && step.tool !== 'preliminaryCoding') return null;
+  if (project.codingPattern !== null) return null; // reading a pattern has no total (design round 31)
+  const inSample = sampleOf(ws);
+  const answers = inSample ?? ws.answers ?? [];
+  if (!answers.length) return null;
+  const done = answers.filter((a) => project.codes.codesOf(a.id).length).length;
+  // Mayring 2014: categories and criterion are revised after part of the
+  // material; here the first sample is that part (A5, decide-now).
+  const revise = inSample && project.method?.kind === 'mayringInductive';
+  return { done, of: answers.length, unit: 'answer', end: revise ? 'then revise' : inSample ? 'sample coded' : 'all coded' };
+}
+
 // The first sample's answers while there is one, else null.
 // Round 16 cause A (one count, one place): how far Familiarisation is,
 // from its own record, in the unit of the reading mode in use; the

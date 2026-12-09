@@ -10,6 +10,7 @@ import { methodDraft, draftAbout } from '../core/methodDraft.js';
 import { draftFacts } from './reportStep.js';
 import { inOutSvg } from './coding/helpDrawings.js';
 import { memoWhen } from './memoBlock.js';
+import { byLine } from '../core/memos.js';
 
 // A step not built yet keeps its place in the method's order, without a
 // number, and says so (round 4, R17). The button's name is its visible
@@ -133,7 +134,7 @@ export function wireRoute(container, onStep, onOverview) {
 // written from Memos at any step, dated like every memo.
 function journalHtml(project) {
   const entries = project.memos.journal;
-  const list = entries.length ? `<ul class="memoList">${entries.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>` : '';
+  const list = entries.length ? `<ul class="memoList">${entries.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}${esc(byLine(m))}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>` : '';
   return `<h3>Reflexive journal</h3>${list}<p class="small">${entries.length ? '' : 'No entries yet. '}Write an entry at any step: open Memos and tick “Reflexive journal entry”.</p>`;
 }
 
@@ -219,8 +220,9 @@ export class RouteNav {
   }
 
   // Called on each draw: the step follows the tab, then the row is marked.
-  follow(container, tab) {
-    if (tab !== 'later') this.current = stepForTab(this.steps, this.current, this.screen, tab);
+  // view: the view shown on that tab, where the tab has views.
+  follow(container, tab, view = null) {
+    if (tab !== 'later') this.current = stepForTab(this.steps, this.current, this.screen, tab, view);
     markStep(container, this.current);
     this.onStepChange(this.current);
     this.onPlace?.(tab, this.current);

@@ -11,7 +11,12 @@ import { Project } from '../../../core/project.js';
 const KEEP = 20;
 // Where the person is, not what they made: moving between answers and steps
 // is not a change to undo, and an undo leaves the person where they are.
-const PLACE = ['routes', 'step', 'visitedSteps', 'workedSteps', 'workStep', 'currentAnswer', 'readAnswers', 'readingWays', 'codingTimes'];
+// Found at real size on the survey twin (backlog 7.10): moving on also
+// marks the answer you leave as judged (round 64), and Familiarisation keeps
+// its place, order and what was read in one record; both are reading, not
+// work, so Next answer and Next question made Undo say "Undo: Answer from
+// student 310" and take the person back instead of undoing their work.
+const PLACE = ['routes', 'step', 'visitedSteps', 'workedSteps', 'workStep', 'currentAnswer', 'readAnswers', 'judgedAnswers', 'readingWays', 'codingTimes', 'familiarisation'];
 // The audit trail only grows: an undone change stays in it, with "Undid".
 const KEPT_AS_IS = [...PLACE, 'history'];
 

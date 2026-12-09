@@ -121,6 +121,15 @@ function metaLine(ws) {
   return `${esc(ws.studentName(ws.current))}${esc(hidden)}`;
 }
 
+// Backlog 1.10 (round 17 cause 3; design round "Done enough to move on",
+// F): Mayring codes each answer against the selection criterion, so in
+// his inductive kind the criterion stays in sight while coding, one line.
+function criterionLine(ws) {
+  if (ws.project.method?.kind !== 'mayringInductive') return '';
+  const text = ws.project.selection?.criterion?.trim();
+  return `<p class="small criterionLine"><b>Selection criterion:</b> ${text ? esc(text) : '<span class="soft">not written yet</span>'}</p>`;
+}
+
 function studentsWith(ws, code) {
   return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
 }
@@ -639,7 +648,7 @@ export function renderReadCodeTab(body, ws) {
   // beside the list they stay in view as it scrolls.
   const similarInRow = inList && window.matchMedia('(max-width:900px)').matches;
   const keyText = inList ? 'Enter adds · Shift+Enter, or ↓ in an empty field, opens the next answer' : 'Enter adds · Shift+Enter adds and opens the next answer · Esc leaves the field';
-  const here = `<div class="meta">${metaLine(ws)}</div>
+  const here = `<div class="meta">${metaLine(ws)}</div>${criterionLine(ws)}
       ${similarInRow ? pageTabs(ws) : ''}
       ${prompt && !inList ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
       <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer, { sentences: choosing }))}</p>

@@ -108,6 +108,7 @@ export function fitLists(container) {
     const long = list.scrollHeight > room + 8; // the content's height, bounded or not
     list.style.maxHeight = long ? `${room}px` : '';
     list.classList.toggle('boundList', long);
+    reachByKeys(list, long);
     if (!seen.has(list)) {
       seen.add(list);
       const key = keyOf(list);
@@ -117,6 +118,18 @@ export function fitLists(container) {
     markMore(list);
   }
 }
+// Laptop review 4 (9 Dec): a bounded list that holds nothing to Tab to
+// (answers to read, as in the Thematic map's "Both" column) could not be
+// scrolled with the keyboard (WCAG 2.1.1; axe scrollable-region-focusable).
+// Such a list becomes one Tab stop, so the arrow keys scroll it. Only the
+// tabindex set here is taken away again.
+const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]';
+function reachByKeys(list, long) {
+  const reach = long && !list.querySelector(FOCUSABLE);
+  if (reach && !list.hasAttribute('tabindex')) { list.tabIndex = 0; list.dataset.reach = ''; }
+  else if (!reach && 'reach' in list.dataset) { list.removeAttribute('tabindex'); delete list.dataset.reach; }
+}
+
 // Fits again after any redraw (a step drawing only its own part, too) and
 // when the window changes.
 let listWatch = null;

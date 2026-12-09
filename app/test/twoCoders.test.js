@@ -124,7 +124,8 @@ test('F2: the coding file holds answer ids, fingerprints and codes for answers l
   const sheets = codingFileSheets(project, { fingerprints, coder: 'KH' });
   const json = JSON.stringify(sheets);
   for (const { text } of all) assert.ok(!json.includes(text));
-  assert.ok(!json.includes('Close to identity'), 'no memos');
+  // Backlog 5.4: memos travel, in their own sheet only.
+  assert.ok(JSON.stringify(sheets.filter((s) => s.name !== 'Memos')).indexOf('Close to identity') < 0, 'memos only in the Memos sheet');
   assert.deepEqual(sheets[0].rows.slice(1).map(([id, , code]) => [id, code]), [['B16', ''], ['B14', 'fagspråk'], ['B15', 'tid']]);
   const file = readCodingFile(readSheets(writeSheets(sheets).buffer));
   assert.equal(file.coder, 'KH');
@@ -146,7 +147,7 @@ test('F2: on a wiped lab PC, bringing back my own coding file restores codes, re
   const file = readCodingFile(readSheets(writeSheets(codingFileSheets(sharedProject(), { fingerprints })).buffer));
   const fresh = new Project();
   const result = restoreOwnCoding(fresh, file, 'coding.xlsx', (row) => row.exampleId || null);
-  assert.deepEqual(result, { answers: 2, codes: 2, judged: 0 });
+  assert.deepEqual(result, { answers: 2, codes: 2, judged: 0, memos: 3, patterns: 0 });
   assert.deepEqual(fresh.codes.codesOf('B14'), ['fagspråk']);
   assert.ok(fresh.readAnswers.has('B15'));
   assert.equal(fresh.codeCards.of('fagspråk').definition, 'Words from the subject');

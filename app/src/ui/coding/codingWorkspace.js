@@ -224,7 +224,7 @@ export class CodingWorkspace {
   render() {
     const focusKey = this.takeFocusRequest() ?? document.activeElement?.closest?.('#tabBody [data-focus]')?.dataset.focus;
     refreshWordsToCheck(this);
-    this.routeNav.follow(this.container, this.tab);
+    this.routeNav.follow(this.container, this.tab, { categories: this.categoryView, words: this.wordsView, compare: this.compareView, matrix: this.matrixView }[this.tab] ?? null);
     const progress = $('#progress', this.container);
     progress.hidden = this.tab !== 'code'; // one count, on the coding step only
     progress.textContent = `${this.project.readAnswers.size.toLocaleString('en-GB')} of ${this.answers.length.toLocaleString('en-GB')} answers read`;

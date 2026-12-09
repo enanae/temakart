@@ -56,8 +56,7 @@ function reportHtml(ws) {
   // An example is kept only when its words appear in exactly one answer.
   if (r.examplesFound) parts.push(`${plural(r.examplesFound, 'example')} matched to an answer in this file.`);
   if (r.examplesMissing) parts.push(`${plural(r.examplesMissing, 'example')} did not match exactly one answer in this file, so ${r.examplesMissing === 1 ? 'it was' : 'they were'} left out; you can choose one in the codebook entry.`);
-  if (r.grouped) parts.push(`${plural(r.grouped, 'code')} grouped into ${plural(r.categories, groupWords(ws.project.method).one, groupWords(ws.project.method).many)} from its Category column.`);
-  if (r.groups) parts.push(`${plural(r.groups, 'group of codes', 'groups of codes')} in it ${r.groups === 1 ? 'was' : 'were'} not imported; group your codes into categories on their own step.`);
+  if (r.grouped) parts.push(`${plural(r.grouped, 'code')} grouped into ${plural(r.categories, groupWords(ws.project.method).one, groupWords(ws.project.method).many)} from ${r.groupedFrom}.`);
   if (r.kept.length) parts.push(`Your own text was kept for the ${r.kept.map(esc).join(', ')}.`);
   if (r.deid?.applied) parts.push(`${plural(r.deid.applied, 'de-identification decision')} came with it and now show in your answers.`);
   if (r.deid?.kept) parts.push(`You had already decided about ${plural(r.deid.kept, 'word')} it covers, so your own decisions were kept.`);

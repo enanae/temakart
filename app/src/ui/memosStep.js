@@ -6,7 +6,7 @@
 import { $, $$, esc } from './dom.js';
 import { memoWhen } from './memoBlock.js';
 import { titleWithHelpHtml, fillHelp } from './help.js';
-import { subjectsOf } from '../core/memos.js';
+import { subjectsOf, byLine } from '../core/memos.js';
 import { sameName } from '../core/names.js';
 
 // What is being written, kept while the step is drawn again: { picked:
@@ -109,7 +109,7 @@ function memoItem(project, memo, under, label, memoTarget) {
   const others = subjectsOf(memo).filter((s) => !(s.kind === under.kind && (['answer', 'interview'].includes(s.kind) || sameSubject(s, under))));
   const answer = subjectsOf(memo).find((s) => s.kind === 'answer' || s.kind === 'interview');
   const go = answer && memoTarget?.(answer).open ? `<button class="btn small" data-memo-go="${esc(memo.id)}">Go to ${esc(label(answer))}</button>` : '';
-  return `<li><span class="small">${esc(memoWhen(memo.at))}${memo.reflexive ? ' · reflexive journal' : ''}${['answer', 'interview'].includes(under.kind) ? ` · ${esc(label(subjectsOf(memo).find((s) => s.kind === under.kind)))}` : ''}</span><p>${esc(memo.text)}</p>
+  return `<li><span class="small">${esc(memoWhen(memo.at))}${esc(byLine(memo))}${memo.reflexive ? ' · reflexive journal' : ''}${['answer', 'interview'].includes(under.kind) ? ` · ${esc(label(subjectsOf(memo).find((s) => s.kind === under.kind)))}` : ''}</span><p>${esc(memo.text)}</p>
     ${others.length ? `<p class="small">Also about ${others.map((s) => esc(label(s))).join(' and ')}</p>` : ''}${go}</li>`;
 }
 

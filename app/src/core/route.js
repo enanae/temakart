@@ -426,8 +426,13 @@ export function startStep(steps, saved) {
 // After a tab change inside a screen (such as "Go to Read and code"): the
 // step that opens that tab, the current one if it does, or else the
 // current one is kept.
-export function stepForTab(steps, current, screen, tab) {
+// view: the view shown on that tab now. A view that is a step of its own
+// (phenomenography's Outcome space is the categories tab's map) moves the
+// step list to that step, so one screen has one name (backlog 7.9).
+export function stepForTab(steps, current, screen, tab, view = null) {
   const opens = (s) => s.home?.page === tab || (s.home?.screen === screen && s.home.tab === tab);
+  const ownView = view ? steps.findIndex((s) => opens(s) && s.home.view === view) : -1;
+  if (ownView >= 0 && steps[current]?.home?.view !== view) return ownView;
   if (steps[current] && opens(steps[current])) return current;
   const found = steps.findIndex(opens);
   return found < 0 ? current : found;

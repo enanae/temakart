@@ -9,12 +9,12 @@
 import { $, $$, esc } from '../dom.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { toolOn } from '../../core/route.js';
-import { UNIT_ROLES, REASONS, REASON_NAMES, meaningUnitsOf, condensedOf, relevanceOf, unitCounts, wholeUnit } from '../../core/meaningUnits.js';
+import { UNIT_ROLES, REASON_NAMES, reasonsFor, meaningUnitsOf, condensedOf, relevanceOf, unitCounts, wholeUnit } from '../../core/meaningUnits.js';
 import { partsOf, placeWords } from './parts.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 export const condenses = (ws) => rulesFor(ws.project).condense === 'on';
-export const marksNotRelevant = (ws) => Boolean(ws.project.method) && toolOn(ws.project, 'noCodeFits');
+export const marksNotRelevant = (ws) => Boolean(ws.project.method) && (toolOn(ws.project, 'noCodeFits') || rulesFor(ws.project).relevance === 'selection criterion');
 const fieldId = (unit) => `condensed-${unit.segment ?? 'whole'}`;
 
 // Walk change 2: one line under the field on the first answers (it
@@ -71,9 +71,11 @@ export function notRelevantHtml(ws) {
   }
   if (!ws.notRelevantOpen) return `<div class="nav notRelevantRow" id="notRelevantRow">${notRelevantButton(ws)}</div>`;
   const question = ws.corpus?.questionName?.(answer.question) || answer.question;
+  const criterion = rulesFor(ws.project).relevance === 'selection criterion' && ws.project.selection?.criterion;
+  const lead = criterion ? `Against your selection criterion (“${esc(criterion)}”), this answer is:` : question ? `To “${esc(String(question))}”, this answer is:` : 'This answer is:';
   return `<div class="nav notRelevantRow" id="notRelevantRow" role="group" aria-label="Why is this answer not relevant?">
-    <span class="small">${question ? `To “${esc(String(question))}”, this answer is:` : 'This answer is:'}</span>
-    ${Object.values(REASONS).map((reason, k) => `<button class="btn small decide" data-reason="${esc(reason)}" data-focus="reason-${k}">${esc(REASON_NAMES[reason])}</button>`).join('')}
+    <span class="small">${lead}</span>
+    ${reasonsFor(rulesFor(ws.project)).map((reason, k) => `<button class="btn small decide" data-reason="${esc(reason)}" data-focus="reason-${k}">${esc(REASON_NAMES[reason])}</button>`).join('')}
     <button class="btn small" id="notRelevantCancel" data-focus="notRelevant">Cancel</button></div>`;
 }
 

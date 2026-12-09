@@ -622,8 +622,8 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .tmLines line{stroke:var(--ink);stroke-width:2}
 .tmName rect{stroke:var(--paper);stroke-width:2}
 .tmName text{font:600 15px "Figtree",system-ui,sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none}
-.tmName.on rect{stroke:var(--ink);stroke-width:2.5}
-.tmName:focus{outline:none}.tmName:focus-visible rect{stroke:var(--dblue);stroke-width:3}
+.tmName.on rect{stroke:var(--ink);stroke-width:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,.22))} /* chosen = raised; the thick ink ring is focus only (backlog 7.2, laptop review 4) */
+.tmName:focus{outline:none}.tmName:focus-visible rect{stroke:var(--ink);stroke-width:3}
 .tmSide{display:grid;gap:8px;align-content:start}
 .tmWrittenHead{font-size:var(--t-sub);margin:10px 0 0}
 .tmWritten{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -1002,7 +1002,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .cellSquares{display:flex;flex-wrap:wrap;gap:4px}
 .cellSquare{width:18px;height:18px;padding:0;border:1px solid var(--pencil);border-radius:4px;background:var(--paper);cursor:pointer;position:relative}
 .cellSquare::after{content:"";position:absolute;inset:-13px}
-.cellSquare.done{background:var(--yellow);border-color:var(--ink)}
+.cellSquare.done{background:color-mix(in srgb,var(--yellow) 70%,white);border-color:var(--ink)}
 .cellSquare:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .chartRows{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .chartRow{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px;scroll-margin-top:150px}
@@ -1593,11 +1593,11 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .pickMap svg{width:100%;max-width:560px;height:auto}
 .pickNode{cursor:pointer}
 .pickNode rect{fill:var(--paper);stroke:var(--paper);stroke-width:2}
-.pickNode.on rect{stroke:var(--ink);stroke-width:2.5}
+.pickNode.on rect{stroke:var(--ink);stroke-width:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,.22))} /* chosen = raised, like a picked-up card; the thick ink ring is focus only (backlog 7.2, laptop review 4) */
 .pickNode.core rect{stroke:var(--ink);stroke-width:1;stroke-dasharray:none}
-.pickNode.core.on rect{stroke-width:3}
+.pickNode.core.on rect{stroke-width:1.5}
 .pickNode text{font:600 15px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink);pointer-events:none}
-.pickNode:focus{outline:none}.pickNode:focus-visible rect{stroke:var(--dblue);stroke-width:3}
+.pickNode:focus{outline:none}.pickNode:focus-visible rect{stroke:var(--ink);stroke-width:3}
 .togetherLine{stroke:#c8cacf;stroke-linecap:round}
 .relationsMap{margin:8px 0 12px}
 .relationsMap{display:grid;justify-items:center}
@@ -2012,10 +2012,10 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .helpDraft{font-style:italic;margin:4px 0 8px}
 /* Design round 53: the condensation step drawn empty until code groups exist. */
 .condenseEmpty .reportProduct,.condenseEmpty .reportSide{display:grid;gap:10px;align-content:start}
-.condenseEmpty .ghostBox{border:1.5px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:8px;min-height:5em}
-.condenseEmpty .ghostUnit{border-left:3px solid var(--line);padding:4px 0 4px 10px;display:grid;gap:6px}
-.condenseEmpty .ghostLine{display:block;height:8px;border-radius:4px;background:var(--line)}
-.condenseEmpty .ghostName{display:block;width:9em;height:14px;border-radius:4px;background:var(--panel);border:1px solid var(--line)}
+.condenseEmpty .ghostBox{border:1.5px solid var(--line);border-radius:8px;padding:8px 12px 12px;display:grid;gap:0;min-height:5em}
+.condenseEmpty .ghostUnit{border-left:3px solid var(--line);padding:0 0 4px 10px;display:grid;margin-bottom:6px}
+.condenseEmpty .ghostLine{display:block;height:1.5em;border-bottom:1px solid var(--line)}
+.condenseEmpty .ghostName{display:block;font-size:var(--t-sub);color:var(--pencil);font-style:italic;margin:6px 0 4px}
 @media (max-width:900px){.condenseEmpty>.reportSide{display:grid}}
 .reportCat label.condensate{display:grid;gap:6px;width:100%}
 
@@ -2069,6 +2069,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .machineView{display:grid;gap:10px}
 .machineView p{margin:0}
 .machineConditions{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:var(--t-foot)}
+.machineValues{border-collapse:collapse;font-size:var(--t-foot);margin:6px 0 0 22px}.machineValues th,.machineValues td{padding:2px 12px 2px 0;text-align:left;font-weight:400}.machineValues thead th{color:var(--soft);font-weight:600}.machineValues .num{text-align:right;font-variant-numeric:tabular-nums}.machineValues tr.few{color:var(--soft)}
 .machineConditions .tick{color:var(--green);font-weight:700}.machineConditions .cross{color:var(--alert);font-weight:700}
 .machineTime{display:grid;gap:4px}
 .timeRow{display:grid;grid-template-columns:9em 1fr auto;gap:8px;align-items:center}
@@ -2378,6 +2379,7 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .analysisTable td:first-child{position:absolute;left:0;top:8px}
 .analysisTable td[data-l]::before{content:attr(data-l) ": ";color:var(--soft);font-size:var(--t-foot)}
 .analysisTable td:empty{display:none}
+.analysisTable td.rowWho{text-align:left;font-weight:600} /* laptop review 4: the row starts with whose answer it is, at the left */
 .analysisTable tr.example td{background:var(--panel)}
 .analysisTable .wholeRow td{border-bottom-width:2px}
 .reportTable{margin:18px 0}
@@ -2396,3 +2398,18 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .helpDrawing.hdAlphaRows{margin-top:6px}
 .satKinds{list-style:none;margin:4px 0;padding:0;display:grid;gap:6px}
 .satKinds li{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center}
+/* Backlog 1.8 "Done enough to move on": the step's count on a ruler beside Next (laptop). */
+.nextRuler{display:inline-flex;align-items:center;gap:6px;color:var(--soft);white-space:nowrap}
+.nextRuler .nrBar{display:inline-block;width:96px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.nextRuler .nrBar > span{display:block;height:100%;background:var(--dblue)}
+.nextRuler .nrEnd{border-left:2px solid var(--ink);padding-left:4px;color:var(--ink)}
+.nextRuler.full .nrBar > span{background:var(--green)}
+/* The ruler hangs under the buttons, right-aligned, outside the row's flow, so the title row never drops or grows (stillness). */
+@media (min-width:1024px){
+  .stepMoves:has(.nextRuler){position:relative}
+  .stepMoves .nextRuler{position:absolute;right:0;top:calc(100% + 3px);line-height:16px}
+}
+.criterionLine{margin:2px 0 6px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.criterionLine b{color:var(--ink);font-weight:600}
+.pendingRows{display:grid;gap:10px;margin:12px 0}
+.pendingRows > span{display:block;height:44px;border-radius:var(--r);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
