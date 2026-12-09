@@ -26,6 +26,7 @@ import { showHowItReads } from './howItReads.js';
 import { medianInterviewWords } from '../../core/overview.js';
 import { groupSameText } from '../../core/challenge.js';
 import { readingProgress } from '../../core/familiarisation.js';
+import { byLine } from '../../core/memos.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 
@@ -84,7 +85,7 @@ export function renderFamiliariseTab(body, ws) {
         <h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(ws.personName(interview.personId))} · ${plural(interview.answers.length, 'answer')}</h3>
         ${interview.answers.map((answer) => `<section class="famAnswer">${questionName(ws, answer.question) ? `<h4>${esc(questionName(ws, answer.question))}</h4>` : ''}<p class="quote">${markedHtml(ws, answer)}</p></section>`).join('')}
       </article>
-      ${memoSectionHtml(ws, ...interviewMemoWords(ws.project.method, ws.isSurveyFile()), draft, memos.length ? `<ul class="memoList">${memos.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>` : '')}
+      ${memoSectionHtml(ws, ...interviewMemoWords(ws.project.method, ws.isSurveyFile()), draft, memos.length ? `<ul class="memoList">${memos.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}${esc(byLine(m))}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>` : '')}
     </div>
   </div>`;
   wire(body, ws, list, at);

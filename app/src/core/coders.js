@@ -13,7 +13,7 @@ import { usesVariables, appliesTo, questionsOfVariable } from './variables.js';
 import { DEFAULT_OVERLAP, hasParts, partsDiffer, segmentAgreement, segmentsIn } from './segmentAgreement.js';
 import { codebookSheet, searchTermsSheet, readCodebook, aboutPairs, ABOUT_SHEET, ABOUT_KEYS, methodLabel, isoDay } from './codebookFile.js';
 import { groupWords } from './methods.js';
-import { judgementsSheet, patternsSheet, surprisesSheet, readJudgements, readPatterns, readSurprises, restoreJudgements } from './teamFile.js';
+import { judgementsSheet, patternsSheet, surprisesSheet, memosSheet, readJudgements, readPatterns, readSurprises, readMemos, restoreJudgements, bringInMemos, restorePatterns } from './teamFile.js';
 
 export const CODING_FORMAT = 'temakart coding, version 1';
 const CODING_SHEET = 'Coding';
@@ -110,8 +110,8 @@ export function codingFileSheets(project, { fingerprints, coder = '', at = Date.
   const about = [
     ['What this is', 'One coder’s coding from temakart. The other coder brings it in on the two-coder step; you can also bring your own back in on a computer that does not keep your work.'],
     ['What it holds', `For ${ids.length} ${ids.length === 1 ? 'answer' : 'answers'} looked at: the answer id, a fingerprint of the answer and its codes (an empty code means the answer was read and not coded). A code on part of an answer has Start and End: where the part starts and ends in the answer, counted in characters. Also the codebook: ${codes} ${codes === 1 ? 'code' : 'codes'} with definitions, coding rules, the answer id of each example and the category each code is grouped into.`],
-    ['What it never holds', 'Answer text, memos, or the computer’s readings of the answers.'],
-    ['Judgements and patterns', 'Story B3: every judgement (an account placed, a summary charted, an answer that fits, supports or contradicts) with who made it, and named patterns with their answer ids. Your own words in it are de-identified.'],
+    ['What it never holds', 'Answer text, or the computer’s readings of the answers.'],
+    ['Judgements, patterns and memos', 'Every judgement (an account placed, a summary charted, an answer that fits, supports or contradicts) with who made it, named patterns with their answer ids, and your memos with their dates. Your own words in it are de-identified.'],
     ['About the fingerprints', 'A fingerprint is a short code made from an answer’s id and text, so the app can check that both coders coded the same answers. The text cannot be read back from it. Someone who guessed a very short answer word for word could check the guess against it.'],
     [KEY.coder, coder.trim()],
     [KEY.answers, String(ids.length)],
@@ -124,7 +124,8 @@ export function codingFileSheets(project, { fingerprints, coder = '', at = Date.
     [ABOUT_KEYS.format, CODING_FORMAT],
   ];
   const terms = searchTermsSheet(project);
-  const extra = [terms, judgementsSheet(project, coder.trim() || project.coders.me, shown), patternsSheet(project), surprisesSheet(project, shown)].filter(Boolean);
+  const me = coder.trim() || project.coders.me;
+  const extra = [terms, judgementsSheet(project, me, shown), patternsSheet(project), surprisesSheet(project, shown), memosSheet(project, me, shown)].filter(Boolean);
   return [{ name: CODING_SHEET, rows }, codebookSheet(project, { withCategories: true }), ...extra, { name: ABOUT_SHEET, rows: [['About', ''], ...about] }];
 }
 
@@ -174,7 +175,7 @@ export function readCodingFile(sheets) {
   let book = null;
   try { book = readCodebook(sheets.filter((s) => s.name !== CODING_SHEET)); } catch { book = null; }
   const coder = about.get(KEY.coder) ?? '';
-  return { coder, model: about.get(KEY.model) ?? '', fingerprint: about.get(ABOUT_KEYS.fingerprint) ?? '', method: about.get(ABOUT_KEYS.method) ?? '', fingerprints, coding, segments, whole, book, judgements: readJudgements(sheets, coder), patterns: readPatterns(sheets), surprises: readSurprises(sheets) };
+  return { coder, model: about.get(KEY.model) ?? '', fingerprint: about.get(ABOUT_KEYS.fingerprint) ?? '', method: about.get(ABOUT_KEYS.method) ?? '', fingerprints, coding, segments, whole, book, judgements: readJudgements(sheets, coder), patterns: readPatterns(sheets), surprises: readSurprises(sheets), memos: readMemos(sheets, coder) };
 }
 
 // Whether a coding file was made from this interview file. mine: from
@@ -205,8 +206,12 @@ export function restoreOwnCoding(project, file, fileName, exampleOf) {
   const answers = Object.keys(file.coding).length;
   // Story B3: placements, summaries and other judgements come back too.
   const judged = restoreJudgements(project, file.judgements ?? []);
-  project.history.add(`Imported my own coding file “${fileName}”: ${answers} ${answers === 1 ? 'answer' : 'answers'}, ${codes} ${codes === 1 ? 'code' : 'codes'} applied${judged ? `, ${judged} ${judged === 1 ? 'judgement' : 'judgements'} imported` : ''}`);
-  return { answers, codes, judged };
+  // Backlog 5.4 and 5.5: memos and named patterns come back too.
+  const memos = bringInMemos(project, file.memos ?? [], { mine: true });
+  const patterns = restorePatterns(project, file.patterns ?? []);
+  const also = [[judged, 'judgement'], [memos, 'memo'], [patterns, 'named pattern']].filter(([n]) => n).map(([n, one]) => `${n} ${n === 1 ? one : `${one}s`} imported`);
+  project.history.add(`Imported my own coding file “${fileName}”: ${answers} ${answers === 1 ? 'answer' : 'answers'}, ${codes} ${codes === 1 ? 'code' : 'codes'} applied${also.length ? `, ${also.join(', ')}` : ''}`);
+  return { answers, codes, judged, memos, patterns };
 }
 
 // ---- F3: compare coders ----
@@ -255,6 +260,10 @@ export function bringInPartner(project, file, fileName, at = Date.now(), lengthO
   project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, model: file.model ?? '', coding: file.coding, cards, groups: groupsOf(file.book), judgements: file.judgements ?? [], patterns: file.patterns ?? [], surprises: file.surprises ?? [], mine, parts: filePartsOf(file), mineParts: partsOf(project), ...(self ? { self: true } : {}) };
   project.coders.decisions = {};
   project.coders.groupings = {};
+  // Backlog 5.4: the partner's memos join yours, each with its author, so
+  // a difference can be talked through with their reasoning beside it.
+  const memos = self ? 0 : bringInMemos(project, file.memos ?? []);
+  if (memos) project.history.add(`Imported ${memos} ${memos === 1 ? 'memo' : 'memos'} by ${file.coder || 'the partner'}`);
   const within = sampleSet(project);
   const both = Object.keys(mine).filter((id) => id in file.coding && (!within || within.has(id))).length;
   const differ = disagreements(project, null, lengthOf).length;

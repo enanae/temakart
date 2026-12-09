@@ -13,6 +13,7 @@ import { leadOf } from '../src/core/report.js';
 import { TheoryBook, SURPRISE_SCOPE } from '../src/core/theories.js';
 import { surprisesSheet, readSurprises, partnerSurprises } from '../src/core/teamFile.js';
 import { loopStartOf } from '../src/ui/routeBar.js';
+import { readSheets, writeSheets } from '../src/file/workbook.js';
 
 const chosen = (id, kind) => {
   const p = new Project();
@@ -63,7 +64,8 @@ test('A12: the exchange file carries the surprises, and the partner’s show by 
   p.theories.setWhy('a1', t.id, 'No passage at all');
   const sheet = surprisesSheet(p);
   assert.deepEqual(sheet.rows[1], ['Status passage', 'a1', 'No passage at all']);
-  const read = readSurprises([sheet]);
+  // Through a real file, as the rows come back keyed by the header.
+  const read = readSurprises(readSheets(writeSheets([sheet]).buffer));
   assert.deepEqual(read, [{ theory: 'Status passage', answerId: 'a1', why: 'No passage at all' }]);
   assert.equal(partnerSurprises({ surprises: read }, 'a1').length, 1);
   assert.equal(surprisesSheet(chosen('abd', 'timmermans')), null, 'no sheet without surprises');
