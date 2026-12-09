@@ -2069,6 +2069,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .machineView{display:grid;gap:10px}
 .machineView p{margin:0}
 .machineConditions{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:var(--t-foot)}
+.machineValues{border-collapse:collapse;font-size:var(--t-foot);margin:6px 0 0 22px}.machineValues th,.machineValues td{padding:2px 12px 2px 0;text-align:left;font-weight:400}.machineValues thead th{color:var(--soft);font-weight:600}.machineValues .num{text-align:right;font-variant-numeric:tabular-nums}.machineValues tr.few{color:var(--soft)}
 .machineConditions .tick{color:var(--green);font-weight:700}.machineConditions .cross{color:var(--alert);font-weight:700}
 .machineTime{display:grid;gap:4px}
 .timeRow{display:grid;grid-template-columns:9em 1fr auto;gap:8px;align-items:center}

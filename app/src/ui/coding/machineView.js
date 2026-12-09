@@ -81,12 +81,16 @@ const mark = (ok) => (ok ? '<span class="tick" aria-hidden="true">✓</span>' : 
 
 function conditionsHtml(c) {
   const row = (ok, text) => `<li class="${ok ? 'met' : 'unmet'}">${mark(ok)} ${text}<span class="srOnly">${ok ? ' (met)' : ' (not met)'}</span></li>`;
-  const values = c.values.map((v) => `<span class="${v.enough ? '' : 'small'}">${esc(v.value)} ${v.n}${v.enough ? '' : ': stays with you'}</span>`).join(' · ');
+  // Round 17 walk: the values were one run-on line. Now a small table,
+  // one row per value, so the counts line up and who codes it reads down.
+  const values = `<table class="machineValues"><thead><tr><th scope="col">Value</th><th scope="col" class="num">Answers coded</th><th scope="col">Coded by</th></tr></thead>
+    <tbody>${c.values.map((v) => `<tr class="${v.enough ? '' : 'few'}"><th scope="row">${esc(v.value)}</th><td class="num">${v.n}</td><td>${v.enough ? 'the computer' : 'you'}</td></tr>`).join('')}</tbody></table>`;
   return `<ul class="machineConditions">
     ${row(c.fixed, 'Codebook unchanged since the agreement test')}
     ${row(c.agreed, `Alpha in the agreement test ${c.tested === null ? 'not measured yet' : c.tested.toFixed(3)}, at least ${GOOD.toFixed(3)}`)}
-    ${row(c.values.some((v) => v.enough), `At least ${MIN_EXAMPLES} answers coded with a value: ${values}`)}
-  </ul>`;
+    ${row(c.values.some((v) => v.enough), `At least ${MIN_EXAMPLES} answers coded with a value`)}
+  </ul>
+  ${values}`;
 }
 
 // Hours left by hand and with the computer, as two bars on one scale.
