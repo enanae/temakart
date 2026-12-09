@@ -47,6 +47,15 @@ test('a few far-out dots are pulled in to a band instead of squeezing the rest',
   assert.equal(fromMiddle.indexOf(Math.max(...fromMiddle)), 200, 'the far dot stays the furthest out');
 });
 
+test('islands that hold more than a tenth of the answers are pulled in too (backlog 7.4)', () => {
+  const random = seeded(3);
+  const cloud = Array.from({ length: 170 }, () => [random(), random()]);
+  const islands = Array.from({ length: 30 }, (_, i) => (i % 2 ? [6 + random() * 0.05, 0.5] : [-5, 0.5 + random() * 0.05]));
+  const fitted = fitSquare(pullInStragglers([...cloud, ...islands]));
+  const xs = [...fitted].filter((_, k) => k % 2 === 0).slice(0, 170);
+  assert.ok(Math.max(...xs) - Math.min(...xs) > 0.45, `the main cloud fills much of the map (${Math.max(...xs) - Math.min(...xs)})`);
+});
+
 test('very small files still get a map', () => {
   assert.equal(layOut([]).length, 0);
   assert.equal(layOut(madeUpVectors(3)).length, 6);
