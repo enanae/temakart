@@ -1506,3 +1506,6 @@ Read … Every answer to one question	baseline 2026-12-06
 Students per …, by group	plain: name of the scrollable clusters-by-group table for screen readers (WCAG 2.1.1)
 … , use as quote	plain: as Use as quote; the quote itself is the button (guidelines 9 Dec cause D, press the thing)
 … › , open the answer	plain: as Open the answer; the student line opens the answer (guidelines 9 Dec cause D)
+Place …	plain: Åkerlind 2005, placing accounts in categories of description (round 16 cause C, place ticked accounts together)
+Place in … Not placed yet	plain: round 16 cause C, the column the ticked accounts go to
+Place the ticked accounts	plain: round 16 cause C
