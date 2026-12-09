@@ -44,11 +44,15 @@ const meta = (corpus, numbers, item) => [`Student ${numbers.get(item.personId)}`
 
 // Design round 31: a run can keep to the answers to one question (null for
 // all). The items keep their order; fullIndex maps back to the whole list,
-// for the map of all answers.
-export function itemsOfQuestion(what, question) {
-  if (question === null || question === undefined) return { ...what, fullIndex: null };
+// for the map of all answers. left: answer ids the run left out as
+// non-answers (design round "Short answers and non-answers", 9 Dec); a
+// kept run passes its own, so its numbers keep pointing at the same items.
+export function itemsOfQuestion(what, question, left = []) {
+  const all = question === null || question === undefined;
+  const out = new Set(left);
+  if (all && !out.size) return { ...what, fullIndex: null };
   const fullIndex = [];
-  what.items.forEach((item, i) => { if (item.question === question) fullIndex.push(i); });
+  what.items.forEach((item, i) => { if ((all || item.question === question) && !out.has(item.answerId)) fullIndex.push(i); });
   return {
     ...what,
     items: fullIndex.map((i) => what.items[i]),

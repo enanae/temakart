@@ -28,6 +28,8 @@ import { MODELS, chosenModel } from '../../embed/modelChoice.js';
 import { modelPartHtml, wireModelPart } from './modelPart.js';
 import { memoBlockHtml, wireMemoBlocks, aboutOf } from '../memoBlock.js';
 import { itemsFor, itemsOfQuestion } from './items.js';
+import { nonAnswerIds, wholeUnit, UNIT_ROLES, REASONS } from '../../core/meaningUnits.js';
+import { sameText } from '../../core/challenge.js';
 import { carryPatterns, namePattern, patternOf } from '../../core/patterns.js';
 import { runJob } from './workerJob.js';
 
@@ -128,8 +130,25 @@ function modelNameOf(project) {
 
 const questionLabel = (corpus, q) => corpus.questionName(q) || `Question ${q}`;
 
-function answerHtml(what, i, note = '') {
-  return `<li><span class="small">${esc(what.meta(i))}${note}</span><span class="t">${esc(what.items[i].text)}</span></li>`;
+// Design round "Short answers and non-answers" (9 Dec): a cluster can be
+// made of answers that say nothing about the question ("Nei, det var vel
+// det"). Each answer read here can be set aside as a non-answer in place;
+// the next run leaves it out. One Tab stop per list (arrow keys inside).
+function answerHtml(ctx, i, note = '') {
+  const { what } = ctx;
+  const item = what.items[i];
+  const mark = ctx.nonAnswers.has(item.answerId)
+    ? '<span class="small ctNonAnswer">Non-answer</span>'
+    : `<button class="btn small ctNonAnswer" data-ct-non-answer="${esc(item.answerId)}" data-focus="ctNon-${esc(item.answerId)}" aria-label="Non-answer: ${esc(what.meta(i))}">Non-answer</button>`;
+  return `<li data-arrow-item><span class="small">${esc(what.meta(i))}${note}</span><span class="t">${esc(item.text)}</span>${mark}</li>`;
+}
+
+const answerList = (ctx, indexes, label, note = () => '') => `<ol class="famAnswers" data-arrows aria-label="${esc(label)}">${indexes.map((i) => answerHtml(ctx, i, note(i))).join('')}</ol>`;
+
+// Answers of the open cluster set aside since the run: a new run leaves them out.
+function sinceRunHtml(ctx, g) {
+  const n = g.indexes.filter((i) => ctx.nonAnswers.has(ctx.what.items[i].answerId)).length;
+  return n ? `<p class="small ctSinceRun">${plural(n, 'answer')} set aside as ${n === 1 ? 'a non-answer' : 'non-answers'} since this run. <button class="btn small go" data-ct-rerun data-focus="ctRerunLeft">Rerun without ${n === 1 ? 'it' : 'them'}</button></p>` : '';
 }
 
 // Second look (9 Dec, cause F): the open cluster's size and stability are
@@ -167,10 +186,10 @@ function groupHtml(ctx, g, n, open) {
   const moved = ordered.filter((i) => movedSet.has(i) && !typical.includes(i) && !random.includes(i)).reverse().slice(0, RANDOM);
   const movedNote = (i) => (movedSet.has(i) ? ' · moved on a rerun' : '');
   const list = all
-    ? `<div class="ctAnswers"><h5>All ${g.indexes.length}, most typical first</h5><ol class="famAnswers">${ordered.map((i) => answerHtml(what, i, movedNote(i))).join('')}</ol></div>`
-    : `<div class="ctAnswers"><h5>Most typical</h5><ol class="famAnswers">${typical.map((i) => answerHtml(what, i, movedNote(i))).join('')}</ol>
-       ${random.length ? `<h5>Random</h5><ol class="famAnswers">${random.map((i) => answerHtml(what, i, movedNote(i))).join('')}</ol>` : ''}
-       ${moved.length ? `<h5>Moved on a rerun (${movedSet.size})</h5><ol class="famAnswers">${moved.map((i) => answerHtml(what, i)).join('')}</ol>` : ''}</div>`;
+    ? `<div class="ctAnswers"><h5>All ${g.indexes.length}, most typical first</h5>${answerList(ctx, ordered, `All ${g.indexes.length}`, movedNote)}</div>`
+    : `<div class="ctAnswers"><h5>Most typical</h5>${answerList(ctx, typical, 'Most typical', movedNote)}
+       ${random.length ? `<h5>Random</h5>${answerList(ctx, random, 'Random', movedNote)}` : ''}
+       ${moved.length ? `<h5>Moved on a rerun (${movedSet.size})</h5>${answerList(ctx, moved, 'Moved on a rerun')}` : ''}</div>`;
   const others = ctx.groups.some((x, m) => m !== n && !done.has(x.k));
   // Design round 31: a memo on a pattern with a category is a memo on it.
   const memoAbout = pattern?.categoryId && project.categories.byId(pattern.categoryId) ? { kind: 'category', ref: pattern.categoryId } : { kind: 'project', ref: null };
@@ -186,6 +205,7 @@ function groupHtml(ctx, g, n, open) {
   return `<section class="famCluster ctGroup${g.stable ? '' : ' unstable'}" aria-labelledby="ctGroupHead${n}">
     <h4 id="ctGroupHead${n}" tabindex="-1" data-focus="ctGroup${n}"><b>${esc(name)}</b>${pattern ? ` <span class="ctPatternName">“${esc(pattern.name)}”</span>` : ''}</h4>
     ${factsHtml(ctx, g, unitNoun, stayed, stable)}
+    ${sinceRunHtml(ctx, g)}
     ${top.length ? `<p class="small">${run.kind === GROUP_KINDS.CLUSTER ? 'Typical words (class-based TF-IDF)' : 'Top words'}: ${top.map(esc).join(', ')}</p>` : ''}
     ${list}
     ${naming}
@@ -281,7 +301,12 @@ export function wireGroupsPart(part, options) {
 }
 
 // What a sweep's results can be reused for: the same settings but the number.
-const sweepKey = (project, visit, kind) => JSON.stringify([kind, visit.settings[kind].method, project.computerTools.seed, project.computerTools.unit, visit.question, project.computerTools.model?.id ?? null]);
+const sweepKey = (project, visit, kind) => JSON.stringify([kind, visit.settings[kind].method, project.computerTools.seed, project.computerTools.unit, visit.question, project.computerTools.model?.id ?? null, leftOut(project)]);
+
+// Design round "Short answers and non-answers" (9 Dec): the answers the
+// person set aside as non-answers; a new run leaves them out and keeps
+// the list, so its numbers keep pointing at the same answers.
+const leftOut = (project) => [...nonAnswerIds(project.judgements)].sort();
 
 // chosenK: a number pressed in the bars, kept as the person's choice.
 async function run(options, visit, chosenK = null) {
@@ -289,7 +314,8 @@ async function run(options, visit, chosenK = null) {
   const { kind } = visit;
   const { unit, seed } = project.computerTools;
   const question = visit.question;
-  const what = itemsOfQuestion(itemsFor(corpus, project, unit), question);
+  const left = leftOut(project);
+  const what = itemsOfQuestion(itemsFor(corpus, project, unit), question, left);
   if (chosenK !== null) { visit.settings[kind].k = chosenK; visit.touched[kind] = true; }
   const settings = { ...visit.settings[kind], seed };
   const noun = NOUN[kind];
@@ -306,7 +332,7 @@ async function run(options, visit, chosenK = null) {
       visit.running = `Running ${SHORT[settings.method]} on ${plural(what.items.length, what.unit)}, then again with the next seed to check it…`;
       redraw('ctRun');
       const result = await runJob({ task: 'cluster', settings, ...input }, { watch: options.watch }).promise;
-      keep(options, visit, { result, settings, what, sweep: null, picked: false });
+      keep(options, visit, { result, settings, what, sweep: null, picked: false, left });
     } else {
       // Design round 32: every number from 3 to 12 (and the one chosen),
       // each with its rerun check; the bars fill in as each finishes.
@@ -330,9 +356,9 @@ async function run(options, visit, chosenK = null) {
       const k = visit.touched[kind] && done.some((p) => p.k === settings.k) ? settings.k : best;
       const picked = !visit.touched[kind];
       visit.settings[kind].k = k;
-      visit.sweepResults = { key: sweepKey(project, visit, kind), byK: new Map(done.map((p) => [p.k, p.result])) };
+      visit.sweepResults = { key: sweepKey(project, visit, kind), byK: new Map(done.map((p) => [p.k, p.result])), left };
       noteSweep(project.history, sweepTrailLine(sweep, k, noun, picked));
-      keep(options, visit, { result: done.find((p) => p.k === k).result, settings: { ...settings, k }, what, sweep, picked });
+      keep(options, visit, { result: done.find((p) => p.k === k).result, settings: { ...settings, k }, what, sweep, picked, left });
     }
   } catch (error) {
     visit.error = `It stopped: ${error.message}`;
@@ -343,12 +369,12 @@ async function run(options, visit, chosenK = null) {
 }
 
 // Keeps a finished run as the one shown: audit trail, names carried, said aloud.
-function keep(options, visit, { result, settings, what, sweep, picked }) {
+function keep(options, visit, { result, settings, what, sweep, picked, left = [] }) {
   const { project, corpus, inUse, onChange } = options;
   const { kind } = visit;
   const question = visit.question;
   const model = kind === GROUP_KINDS.CLUSTER ? project.computerTools.model ?? { id: inUse, version: 'unknown' } : null;
-  const r = { ...result, settings, unit: what.unit, model, question, questionLabel: question === null ? null : questionLabel(corpus, question), sweep, picked };
+  const r = { ...result, settings, unit: what.unit, model, question, questionLabel: question === null ? null : questionLabel(corpus, question), sweep, picked, left };
   const outside = r.labels.filter((x) => x < 0).length;
   if (kind === GROUP_KINDS.CLUSTER) noteClusterRun(project.history, r, outside);
   else noteTopicRun(project.history, r, outside);
@@ -359,9 +385,28 @@ function keep(options, visit, { result, settings, what, sweep, picked }) {
   visit.open = null;
   visit.all.clear();
   const why = picked ? `, the most stable number from ${sweep[0].k} to ${sweep.at(-1).k}` : '';
-  options.say(`${plural(r.groups.length, NOUN[kind])}${why}. ${stableLine(r, NOUN[kind], what.unit)}${carried.length ? ` ${plural(carried.length, 'name')} carried to the new ${NOUN[kind]}s.` : ''}`);
+  const out = left.length ? ` ${plural(left.length, 'non-answer')} left out.` : '';
+  if (left.length) project.history.add(`${kind === GROUP_KINDS.TOPIC ? 'Topic model' : 'Clustering'}: left out ${plural(left.length, 'answer')} set aside as non-answers`);
+  options.say(`${plural(r.groups.length, NOUN[kind])}${why}. ${stableLine(r, NOUN[kind], what.unit)}${carried.length ? ` ${plural(carried.length, 'name')} carried to the new ${NOUN[kind]}s.` : ''}${out}`);
   onChange();
 }
+
+// Sets an answer aside as a non-answer, with every answer in the same
+// words, as Suggestions, Least typical and Outliers do.
+function setAsideInCluster(options, what, answerId, focus) {
+  const { project } = options;
+  const item = what.items.find((x) => x.answerId === answerId);
+  if (!item) return;
+  const words = sameText(item.text);
+  const ids = [...new Set(what.items.filter((x) => sameText(x.text) === words).map((x) => x.answerId))];
+  for (const id of ids) project.markUnit(wholeUnit(id), UNIT_ROLES.NOT_RELEVANT, REASONS.NON_ANSWER, 'an answer in Pattern detection');
+  options.onChange();
+  options.redraw(focus);
+  options.say(ids.length > 1 ? `Set aside as non-answers: ${ids.length} answers in the same words.` : 'Set aside as a non-answer.');
+}
+
+// The same run, under a name a kept run (often called run) cannot hide.
+const rerun = (options, visit) => run(options, visit);
 
 // A number pressed in the bars: shown at once when the comparison already
 // ran it with these settings, otherwise run.
@@ -373,8 +418,9 @@ function showNumber(options, visit, k) {
   if (!ready || !shown) { run(options, visit, k); return; }
   visit.settings[kind].k = k;
   visit.touched[kind] = true;
-  const what = itemsOfQuestion(itemsFor(corpus, project, project.computerTools.unit), visit.question);
-  keep(options, visit, { result: ready, settings: { ...visit.settings[kind], seed: project.computerTools.seed }, what, sweep: shown.sweep, picked: false });
+  const left = visit.sweepResults.left;
+  const what = itemsOfQuestion(itemsFor(corpus, project, project.computerTools.unit), visit.question, left);
+  keep(options, visit, { result: ready, settings: { ...visit.settings[kind], seed: project.computerTools.seed }, what, sweep: shown.sweep, picked: false, left });
   redraw(`ctBar${k}`);
 }
 
@@ -391,7 +437,7 @@ const mapsDrawn = new WeakMap();
 
 function showRun(part, options, visit, run) {
   const { project, corpus } = options;
-  const what = itemsOfQuestion(itemsFor(corpus, project, run.unit), run.question);
+  const what = itemsOfQuestion(itemsFor(corpus, project, run.unit), run.question, run.left);
   const groups = shownGroups(run);
   const noun = NOUN[run.kind];
   const words = run.kind === GROUP_KINDS.TOPIC
@@ -402,7 +448,7 @@ function showRun(part, options, visit, run) {
     })();
   const done = new Set(run.read);
   const at = visit.open ?? groups.findIndex((g) => !done.has(g.k));
-  const ctx = { run, what, words, visit, noun, done, groups, project, stayed: stayedOf(run) };
+  const ctx = { run, what, words, visit, noun, done, groups, project, stayed: stayedOf(run), nonAnswers: nonAnswerIds(project.judgements) };
   const outside = run.labels.filter((x) => x < 0).length;
   const total = groups.reduce((s, g) => s + g.indexes.length, 0);
   const read = groups.reduce((s, g) => s + (done.has(g.k) ? g.indexes.length : 0), 0);
@@ -425,6 +471,12 @@ function showRun(part, options, visit, run) {
     ${visit.running ? '' : barsHtml(hasNumber(run.settings.method) ? run.sweep : null, run.settings.k, noun)}
     ${earlierHtml(visit, run)}</section>`;
   for (const b of $$('[data-sweep-k]', box)) b.onclick = () => showNumber(options, visit, Number(b.dataset.sweepK));
+  for (const b of $$('[data-ct-non-answer]', box)) {
+    // Focus stays in the list: on the next answer's button, or the cluster's name.
+    const next = b.closest('li')?.nextElementSibling?.querySelector('[data-ct-non-answer]')?.dataset.focus ?? `ctGroup${visit.open}`;
+    b.onclick = () => setAsideInCluster(options, what, b.dataset.ctNonAnswer, next);
+  }
+  $('[data-ct-rerun]', box)?.addEventListener('click', () => rerun(options, visit));
   for (const b of $$('[data-ct-group]', box)) b.onclick = () => { visit.open = Number(b.dataset.ctGroup); visit.memo = null; visit.nameError = ''; options.redraw(`ctGroup${visit.open}`); };
   const nameForm = $('.ctName', box);
   if (nameForm) {
@@ -480,7 +532,7 @@ function showRun(part, options, visit, run) {
     b.onclick = () => {
       const r = visit.runs[Number(b.dataset.showRun)];
       project.computerTools.groups = { ...r, read: [...r.read] };
-      carryNames(project, project.computerTools.groups, itemsOfQuestion(itemsFor(options.corpus, project, r.unit), r.question));
+      carryNames(project, project.computerTools.groups, itemsOfQuestion(itemsFor(options.corpus, project, r.unit), r.question, r.left));
       visit.open = null;
       options.onChange();
       options.redraw('ctRun');

@@ -45,3 +45,18 @@ test('transcription marks are not counted as words', () => {
   assert.deepEqual(wordsOf('Nei, det var vel det. (ler) [uhørbart] (pause)'), ['nei', 'det', 'var', 'vel', 'det']);
   assert.deepEqual(wordsOf('Gruppa (ikke alle) jobbet'), ['gruppa', 'ikke', 'alle', 'jobbet']);
 });
+
+test('a cluster run leaves the non-answers out and keeps which, so its numbers stay true', async () => {
+  const { itemsOfQuestion } = await import('../src/ui/computerTools/items.js');
+  const { runToKeep } = await import('../src/core/groupRuns.js');
+  const what = { items: [{ answerId: 'a', question: '1' }, { answerId: 'b', question: '1' }, { answerId: 'c', question: '2' }], vectors: [[1], [2], [3]], meta: (i) => `m${i}` };
+  const kept = itemsOfQuestion(what, '1', ['b']);
+  assert.deepEqual(kept.items.map((x) => x.answerId), ['a']);
+  assert.deepEqual(kept.vectors, [[1]]);
+  assert.deepEqual(itemsOfQuestion(what, null, ['a']).fullIndex, [1, 2]);
+  assert.equal(itemsOfQuestion(what, null).fullIndex, null);
+  assert.deepEqual(runToKeep('cluster', { settings: {}, unit: 'answer', labels: [], check: {}, left: ['b'] }).left, ['b']);
+  const part = source('ui/computerTools/groupsPart.js');
+  assert.doesNotMatch(part, /itemsOfQuestion\(itemsFor\([^)]*\), r(un)?\.question\)/, 'a kept run is rebuilt with its own left list');
+  assert.match(part, /data-ct-non-answer/);
+});
