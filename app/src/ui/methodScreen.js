@@ -9,7 +9,10 @@
 import { $, $$, esc } from './dom.js';
 import { titleWithHelpHtml, fillHelp } from './help.js';
 import { shapeHtml } from './dataShapeView.js';
-import { isShortSurvey, surveyClaim } from '../core/surveyFit.js';
+import { isShortSurvey } from '../core/surveyFit.js';
+import { methodDraft } from '../core/methodDraft.js';
+import { productName } from '../core/report.js';
+import { Project } from '../core/project.js';
 import { theirData } from '../core/typicalData.js';
 import { plural } from './plural.js';
 import {
@@ -214,13 +217,36 @@ function leftOutHtml(preset) {
     ${off.map(([id, t]) => `<li><b>${esc(toolById(id).name)}.</b> ${esc(t.reason)}</li>`).join('')}</ul></div>`;
 }
 
-// Design round 59: the file's shape, so a kind can say what it can claim
-// on short answers to fixed questions, once, where the method is chosen.
+// Design round 59: the file's shape, which every kind's preview speaks of.
 let fileShape = null;
-function fitHtml(method, kind) {
-  const claim = isShortSurvey(fileShape) ? surveyClaim({ id: method.id, kind: kind.id }) : null;
-  return claim ? `<p class="small surveyFit"><b>On your file</b> (short answers to fixed questions): ${esc(claim)}.</p>` : '';
+
+// Design round A3 (part 2): what the picked procedure would make from this
+// file, before it is chosen: the product its authors name, and the opening
+// of the methods section the app would write, with this file's counts and
+// what the kind can claim on such data (design round 59). The sentences
+// about the method and the material only; what was done is written later
+// from the audit trail.
+export function previewOf(state, shape) {
+  if (!state.method || state.method === OWN.id || !shape) return null;
+  const project = new Project();
+  project.chooseMethod({ id: state.method, kind: state.kind, called: state.called, help: state.help, tools: state.tools ?? {}, label: '' });
+  const sentences = methodDraft(project, { answers: shape.answers, students: shape.students, shape, toolOn: () => false, notDone: [], groupNames: [] })
+    .filter(({ text, coreq }) => coreq.includes(10) || /^The material was [\d,]+ /.test(text))
+    .map(({ text }) => text);
+  return { product: productName(project), sentences };
 }
+
+// The product in one line; the methods section's opening one press away,
+// so the page stays within its words in view (route check, 260 on a laptop).
+let handInOpen = false;
+function previewHtml(state) {
+  const preview = previewOf(state, fileShape);
+  if (!preview) return '';
+  return `<details class="handIn"${handInOpen ? ' open' : ''}><summary>You would hand in: <b>${esc(preview.product)}</b></summary>
+    <p class="small">A methods section that begins:</p>
+    <blockquote class="draftPreview">${preview.sentences.map(esc).join(' ')}</blockquote></details>`;
+}
+const wireHandIn = (box) => { const d = $('details.handIn', box); if (d) d.ontoggle = () => { handInOpen = d.open; }; };
 
 // Design round A3: the person's file, said once, right above the
 // procedures, so each "Written for" line is read beside it. Counts only.
@@ -240,7 +266,7 @@ function detailHtml(state) {
   const choices = familyOf(method.id)?.approaches.length > 1 || method.kinds.length > 1;
   const file = method.id === OWN.id ? '' : yourFileLine(fileShape);
   return `${choices ? '' : `<p>${esc(method.about)}</p>`}${file ? `<p class="small yourFile">${esc(file)}</p>` : ''}
-    ${approachesHtml(state)}${kindsHtml(method, kind, state.open)}${state.open?.size ? '' : fitHtml(method, kind)}${ownToolsHtml(state)}${stepsHtml(state)}${leftOutHtml(preset)}`;
+    ${approachesHtml(state)}${kindsHtml(method, kind, state.open)}${ownToolsHtml(state)}${stepsHtml(state)}${leftOutHtml(preset)}`;
 }
 
 // Round 78: the questions a newly picked family leaves open.
@@ -312,7 +338,10 @@ export function renderMethodScreen(container, options) {
     ${titleWithHelpHtml(`<h1 tabindex="-1">${title}</h1>`, 'methodPageHelp')}
     ${asking ? '' : '<p class="lede">It sets your steps.</p>'}
     <div class="mthCols">
-      <nav class="mthList" id="methodList" aria-label="Methods">${listHtml(picked)}</nav>
+      <div class="mthLeft">
+        <nav class="mthList" id="methodList" aria-label="Methods">${listHtml(picked)}</nav>
+        <aside class="handInSide" id="handIn" aria-live="polite"></aside>
+      </div>
       <section class="mthDetail" id="methodDetail" aria-label="The method you picked"></section>
     </div>
     <div class="expect" id="expectBox"></div>
@@ -365,7 +394,14 @@ export function renderMethodScreen(container, options) {
   const showDetail = () => {
     const focused = document.activeElement?.closest?.('#methodDetail [data-focus]')?.dataset.focus;
     showExpect();
-    detail.innerHTML = `${onPage ? pageHead() : ''}${detailHtml(state)}`;
+    // Design round A3, part 2: what the picked procedure makes sits beside
+    // the procedures (left, under the methods), so arrow keys redraw it in
+    // view; on a phone page it follows the procedures.
+    const handIn = state.open?.size ? '' : previewHtml(state);
+    $('#handIn', container).innerHTML = onPage ? '' : handIn;
+    wireHandIn($('#handIn', container));
+    detail.innerHTML = `${onPage ? pageHead() : ''}${detailHtml(state)}${onPage ? handIn : ''}`;
+    if (onPage) wireHandIn(detail);
     $('#mthBack', detail)?.addEventListener('click', leavePage);
     fillHelp($('#methodPageHelp', container), $('#methodPageHelpBtn', container), container);
     $('#startHelp', container).innerHTML = summaryText(state, canWait);
@@ -403,7 +439,7 @@ export function renderMethodScreen(container, options) {
   const placeDetail = (id) => {
     const narrow = window.matchMedia('(max-width: 900px)').matches && !phone();
     if (narrow) list.querySelector(`[data-method="${CSS.escape(id)}"]`).after(detail);
-    else list.after(detail);
+    else $('.mthLeft', container).after(detail);
     return narrow;
   };
 

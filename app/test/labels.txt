@@ -1677,6 +1677,7 @@ Mayring 2014	field: source citation (author and year) for "Written for" on the m
 Malterud 2012	field: source citation (author and year) for "Written for" on the method page (design round A3)
 Neuendorf 2017	field: source citation (author and year) for "Written for" on the method page (design round A3)
 Krippendorff 2019	field: source citation (author and year) for "Written for" on the method page (design round A3)
+You would hand in: …	plain: the product a procedure would make from this file; the opening of its methods section one press away (design round A3, 9 Dec)
 New analysis with another method	plain: a separate analysis of the same file with another method (design round A6, 9 Dec; pluralistic qualitative research, Frost et al. 2010)
 ✓ De-identification, …	guide
 
