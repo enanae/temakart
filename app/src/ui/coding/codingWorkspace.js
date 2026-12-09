@@ -37,6 +37,7 @@ import { LoopBar } from '../loopBar.js';
 import { WAYS } from '../../core/readingWays.js';
 import { SAMPLE, sampleIds, sampleWhere, sampleWhich, TOWARD } from '../../core/theoreticalSampling.js';
 import { CHANGE_SCOPE, readingChange } from './changeBar.js';
+import { SURPRISE_SCOPE } from '../../core/theories.js';
 import { changeName } from '../../core/changes.js';
 import { RELIABILITY, addTheirs, sideBySide, groupingKey, recordGrouping } from '../../core/coders.js';
 import { groupStudents, groupsByStudent } from '../../core/groups.js';
@@ -461,6 +462,13 @@ export class CodingWorkspace {
       const known = change.ids.filter((id) => this.indexById.has(id));
       return { pattern: null, change, ids: known, set: new Set(known) };
     }
+    if (scope.startsWith?.(SURPRISE_SCOPE)) {
+      // Expert review A6: the answers marked surprising for one theory.
+      const theory = this.project.theories.byId(scope.slice(SURPRISE_SCOPE.length));
+      if (!theory) return null;
+      const known = this.project.theories.surprisesFor(theory.id).filter((id) => this.indexById.has(id));
+      return { pattern: null, surprise: theory, ids: known, set: new Set(known) };
+    }
     if (scope === RELIABILITY) {
       // Design round 43: the reliability sample, in the random order.
       const sample = this.project.coders.sample;
@@ -557,7 +565,7 @@ export class CodingWorkspace {
       const list = pattern.ids.map((id) => this.indexById.get(id));
       return list.find((i) => i !== from) ?? null;
     }
-    if (pattern?.pattern || pattern?.sample) {
+    if (pattern?.pattern || pattern?.sample || pattern?.surprise) {
       const list = pattern.ids.map((id) => this.indexById.get(id));
       const unread = list.find((i) => i !== from && !this.project.readAnswers.has(this.answers[i].id));
       if (unread !== undefined) return unread;

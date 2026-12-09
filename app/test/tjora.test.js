@@ -57,5 +57,6 @@ test('the methods draft names stepwise-deductive induction and its source', () =
 
 test('the coding step asks for codes close to the student’s words, not in your own', () => {
   assert.match(codingWords({ id: 'gt', kind: 'tjora' }).hint, /student’s own words/);
-  assert.match(codingWords({ id: 'gt', kind: 'constructivist' }).hint, /your own words/);
+  assert.match(codingWords({ id: 'gt', kind: 'classic' }).hint, /your own words/);
+  assert.match(codingWords({ id: 'gt', kind: 'constructivist' }).hint, /gerunds/, 'expert review GT14: Charmaz codes actions');
 });

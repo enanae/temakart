@@ -101,7 +101,13 @@ test('the matrix tables: an empty cell is not indexed, a coded cell without summ
   const texts = units.map((u) => ({ text: u.text, personId: u.personId }));
   p.deid.replace(findWords(texts).find((r) => r.key === 'kari'), projectTexts(p, units));
   const [sheet, loose] = matrixTables(p, context, (text) => p.deid.shown(text, null));
-  assert.deepEqual(sheet.rows.map((r) => r.personId), ['s1', 's2']);
+  // F8: every read student is a row; s3 has nothing on this theme, so an empty row.
+  assert.deepEqual(sheet.rows.map((r) => r.personId), ['s1', 's2', 's3']);
+  assert.deepEqual(sheet.rows[2].cells, [CELL.NOT_INDEXED, CELL.NOT_INDEXED]);
+  // F9: a cell names the quote chosen from the student's answers with the code.
+  p.chooseQuote({ answerId: 'a1', personId: 's1', from: 0, to: 19 }, { who: 'student 1', words: 4 });
+  const [withQuote] = matrixTables(p, context, (text) => p.deid.shown(text, null));
+  assert.match(withQuote.rows[0].cells[0], / · Quote: “Vi måtte bli enige”/);
   assert.deepEqual(sheet.rows[0].cells, ['[person 1] helped with terms', CELL.NOT_CHARTED]);
   assert.deepEqual(sheet.rows[1].cells, ['“Tverrfaglig arbeid ga meg nye venner.”', CELL.NOT_INDEXED], 'a short answer stands as its own summary');
   assert.deepEqual(sheet.rows[1].groups, ['MN']);

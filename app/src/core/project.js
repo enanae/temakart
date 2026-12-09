@@ -1262,11 +1262,11 @@ export class Project {
   // label: what the memo is about, in words. also: more things it is about.
   // next: for a memo on the whole project, the label of the step to start
   // at next time (design round 41), or null.
-  writeMemo(about, text, label, also = [], { next = null, discussed = false } = {}) {
-    const memo = this.memos.add(about, text, Date.now(), also, { discussed });
+  writeMemo(about, text, label, also = [], { next = null, discussed = false, reflexive = false } = {}) {
+    const memo = this.memos.add(about, text, Date.now(), also, { discussed, reflexive });
     const plan = about.kind === 'project' && next ? next : null;
     if (plan) this.plan = { label: plan, at: memo.at, fresh: true };
-    this.history.add(about.kind === 'project' ? `Wrote a memo on the project${plan ? `; planned next: ${plan}` : ''}` : `Wrote a memo on ${label}`);
+    this.history.add(reflexive ? 'Wrote in the reflexive journal' : about.kind === 'project' ? `Wrote a memo on the project${plan ? `; planned next: ${plan}` : ''}` : `Wrote a memo on ${label}`);
     return memo;
   }
 

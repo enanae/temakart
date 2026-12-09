@@ -73,6 +73,7 @@ function writeHtml(project, state, label, steps = []) {
       <textarea class="field" id="memoText" data-focus="memoText" rows="4" placeholder="${two ? 'How do they relate? Where do they differ?' : 'What are you thinking? The memo is kept with today’s date.'}">${esc(state.draft)}</textarea>
       ${!state.picked.length && steps.length ? `<label class="memoNext"><span class="small">Next time, start at</span>
         <select class="field" id="memoNext" data-focus="memoNext"><option value="">Where I stopped</option>${steps.map((st) => `<option value="${esc(st.label)}"${state.next === st.label ? ' selected' : ''}>Step ${st.number}, ${esc(st.label)}</option>`).join('')}</select></label>` : ''}
+      <label class="tickRow small"><input type="checkbox" id="memoReflexive" data-focus="memoReflexive"> Reflexive journal entry: about my own position and how it shapes the analysis</label>
       <p class="formError" id="memoError" role="alert"></p>
       <div class="nav"><button class="btn make" type="submit" data-focus="memoSave">Save memo</button></div>
     </form></section>`;
@@ -108,7 +109,7 @@ function memoItem(project, memo, under, label, memoTarget) {
   const others = subjectsOf(memo).filter((s) => !(s.kind === under.kind && (['answer', 'interview'].includes(s.kind) || sameSubject(s, under))));
   const answer = subjectsOf(memo).find((s) => s.kind === 'answer' || s.kind === 'interview');
   const go = answer && memoTarget?.(answer).open ? `<button class="btn small" data-memo-go="${esc(memo.id)}">Go to ${esc(label(answer))}</button>` : '';
-  return `<li><span class="small">${esc(memoWhen(memo.at))}${['answer', 'interview'].includes(under.kind) ? ` · ${esc(label(subjectsOf(memo).find((s) => s.kind === under.kind)))}` : ''}</span><p>${esc(memo.text)}</p>
+  return `<li><span class="small">${esc(memoWhen(memo.at))}${memo.reflexive ? ' · reflexive journal' : ''}${['answer', 'interview'].includes(under.kind) ? ` · ${esc(label(subjectsOf(memo).find((s) => s.kind === under.kind)))}` : ''}</span><p>${esc(memo.text)}</p>
     ${others.length ? `<p class="small">Also about ${others.map((s) => esc(label(s))).join(' and ')}</p>` : ''}${go}</li>`;
 }
 
@@ -148,7 +149,7 @@ function wire(body, { project, state, label, memoTarget, onChange, steps = [] })
     const [first = { kind: 'project', ref: null }, ...also] = state.picked;
     const words = state.picked.length ? state.picked.map(label).join(' and ') : 'the project';
     const plan = state.picked.length ? null : (next?.value || null);
-    try { project.writeMemo(first, text.value, words, also, { next: plan }); } catch (error) {
+    try { project.writeMemo(first, text.value, words, also, { next: plan, reflexive: Boolean($('#memoReflexive', body)?.checked) }); } catch (error) {
       $('#memoError', body).textContent = error.message;
       text.focus();
       return;

@@ -68,7 +68,10 @@ export const extrasOf = (project) => EXTRAS[profileOf(project)] ?? [];
 // 2014: a theory around a core category; Timmermans and Tavory 2012: a
 // theorisation of surprising findings).
 const LEADS = { gt: ['relations'], abd: ['surprises'], gtComputational: ['patterns'] };
-export const leadOf = (project) => LEADS[profileOf(project)] ?? [];
+// Expert review D14: Mayring's deductive route ends in Counts per category,
+// so its report leads with the counts.
+const KIND_LEADS = { mayringDeductive: ['counts'] };
+export const leadOf = (project) => KIND_LEADS[project.method?.kind] ?? LEADS[profileOf(project)] ?? [];
 export const mainOf = (project) => MAINS[profileOf(project)] ?? MAIN.GROUPS;
 
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);

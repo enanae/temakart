@@ -12,7 +12,7 @@ import { usesVariables, appliesTo, questionsOfVariable } from './variables.js';
 import { DEFAULT_OVERLAP, hasParts, partsDiffer, segmentAgreement, segmentsIn } from './segmentAgreement.js';
 import { codebookSheet, searchTermsSheet, readCodebook, aboutPairs, ABOUT_SHEET, ABOUT_KEYS, methodLabel, isoDay } from './codebookFile.js';
 import { groupWords } from './methods.js';
-import { judgementsSheet, patternsSheet, readJudgements, readPatterns, restoreJudgements } from './teamFile.js';
+import { judgementsSheet, patternsSheet, surprisesSheet, readJudgements, readPatterns, readSurprises, restoreJudgements } from './teamFile.js';
 
 export const CODING_FORMAT = 'temakart coding, version 1';
 const CODING_SHEET = 'Coding';
@@ -123,7 +123,7 @@ export function codingFileSheets(project, { fingerprints, coder = '', at = Date.
     [ABOUT_KEYS.format, CODING_FORMAT],
   ];
   const terms = searchTermsSheet(project);
-  const extra = [terms, judgementsSheet(project, coder.trim() || project.coders.me, shown), patternsSheet(project)].filter(Boolean);
+  const extra = [terms, judgementsSheet(project, coder.trim() || project.coders.me, shown), patternsSheet(project), surprisesSheet(project, shown)].filter(Boolean);
   return [{ name: CODING_SHEET, rows }, codebookSheet(project, { withCategories: true }), ...extra, { name: ABOUT_SHEET, rows: [['About', ''], ...about] }];
 }
 
@@ -173,7 +173,7 @@ export function readCodingFile(sheets) {
   let book = null;
   try { book = readCodebook(sheets.filter((s) => s.name !== CODING_SHEET)); } catch { book = null; }
   const coder = about.get(KEY.coder) ?? '';
-  return { coder, model: about.get(KEY.model) ?? '', fingerprint: about.get(ABOUT_KEYS.fingerprint) ?? '', method: about.get(ABOUT_KEYS.method) ?? '', fingerprints, coding, segments, whole, book, judgements: readJudgements(sheets, coder), patterns: readPatterns(sheets) };
+  return { coder, model: about.get(KEY.model) ?? '', fingerprint: about.get(ABOUT_KEYS.fingerprint) ?? '', method: about.get(ABOUT_KEYS.method) ?? '', fingerprints, coding, segments, whole, book, judgements: readJudgements(sheets, coder), patterns: readPatterns(sheets), surprises: readSurprises(sheets) };
 }
 
 // Whether a coding file was made from this interview file. mine: from
@@ -251,7 +251,7 @@ export function bringInPartner(project, file, fileName, at = Date.now(), lengthO
   const mine = codingOf(project);
   project.coders.tested = { at, book: bookOf(project) };
   const cards = Object.fromEntries((file.book?.rows ?? []).map(({ name, definition, rule }) => [name, { definition, rule }]));
-  project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, model: file.model ?? '', coding: file.coding, cards, groups: groupsOf(file.book), judgements: file.judgements ?? [], patterns: file.patterns ?? [], mine, parts: filePartsOf(file), mineParts: partsOf(project), ...(self ? { self: true } : {}) };
+  project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, model: file.model ?? '', coding: file.coding, cards, groups: groupsOf(file.book), judgements: file.judgements ?? [], patterns: file.patterns ?? [], surprises: file.surprises ?? [], mine, parts: filePartsOf(file), mineParts: partsOf(project), ...(self ? { self: true } : {}) };
   project.coders.decisions = {};
   project.coders.groupings = {};
   const within = sampleSet(project);

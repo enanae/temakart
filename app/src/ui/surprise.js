@@ -8,6 +8,7 @@
 // that do not fit are the surprises).
 import { $$, esc } from './dom.js';
 import { EVIDENCE, evidenceOf, theoryLabel } from '../core/evidence.js';
+import { partnerSurprises } from '../core/teamFile.js';
 
 export function surpriseHtml(project, answerId) {
   const book = project?.theories;
@@ -21,7 +22,10 @@ export function surpriseHtml(project, answerId) {
   // Expert review A7: each mark takes a line on why the answer does not fit.
   const whys = book.surprisedBy(answerId).map((theory) => `<label class="whyNote surpriseWhy"><span class="small">Why it does not fit “${esc(theory.name)}” (optional)</span>
       <input class="field" data-surprise-why="${theory.id}" data-focus="surpriseWhy-${theory.id}" value="${esc(book.whyOf(answerId, theory.id))}" autocomplete="off"></label>`).join('');
-  return `<div class="surprise" role="group" aria-labelledby="surpriseLabel"><span class="small" id="surpriseLabel"><b>Theories you bring:</b></span>${pairs}</div>${whys}`;
+  const partner = project.coders?.partner;
+  const theirs = partnerSurprises(partner, answerId).map((x) => `“${esc(x.theory)}”${x.why ? `: ${esc(x.why)}` : ''}`);
+  const second = theirs.length ? `<p class="small partnerSurprise">${esc(partner.name || 'The second reader')} found it surprising for ${theirs.join('; ')}.</p>` : '';
+  return `<div class="surprise" role="group" aria-labelledby="surpriseLabel"><span class="small" id="surpriseLabel"><b>Theories you bring:</b></span>${pairs}</div>${whys}${second}`;
 }
 
 // current(): { answerId, label } of the answer on screen; label names its
