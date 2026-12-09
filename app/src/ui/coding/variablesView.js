@@ -200,7 +200,7 @@ function overviewHtml(ws, groups, list) {
   const isRead = (id) => ws.project.readAnswers?.has(id) || ws.project.codes.codesOf(id).length > 0;
   const askQuestion = questionPickHtml(ws, questions, question);
   const tiles = list.map((m) => tileHtml(ws, m, groups, isRead, question)).join('');
-  return `<div class="cmpTop"><div><h2>All variables by group</h2><span class="small">One tile per variable: values down, ${plural(groups.length, 'group')} across, darker for a larger share of the group’s students. Press one for its table and test.</span></div></div>
+  return `<div class="cmpTop"><div><h2>All variables by group</h2><span class="small">Values down, ${plural(groups.length, 'group')} across; darker means a larger share. Press a variable for its table and test.</span></div></div>
     ${askQuestion ? `<div class="variablePick">${askQuestion}</div>` : ''}
     ${fewHtml(ws, groups, list, isRead, question, questions)}
     <ul class="varTiles" data-arrows aria-label="Variables">${tiles}</ul>
