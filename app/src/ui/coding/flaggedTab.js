@@ -442,7 +442,7 @@ export function renderFlaggedTab(body, ws) {
   const { shown, open } = tabsOf(ws);
   const help = `<span hidden data-computer="${shown.map((k) => TOOL_OF_KIND[k]).join(' ')}"></span>`;
   if (!ws.hasMeaning) {
-    body.innerHTML = `${help}${readyLineHtml(ws, 'The computer compares each answer with the answers closest to it.', { waiting: true })}`;
+    body.innerHTML = `${help}${readyLineHtml(ws, 'The computer compares each answer with the answers closest to it.', { waiting: true, rows: 6 })}`;
     return;
   }
   const codes = ws.project.codes.countsByStudent((id) => ws.studentOf(id));

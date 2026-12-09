@@ -31,9 +31,16 @@ function stepButton(target) {
 // options.waiting: the step waits for the similar answers; the line shows
 // how far the computer is, and has no button. text then says only what
 // the tool does, or is empty (design round 40: one waiting line).
+// Backlog 1.11 (round 17 cause 5; design round "Done enough to move on",
+// G): a step whose list waits for the similar answers shows pale rows the
+// shape of that list under the waiting line, so the page is not empty and
+// says what will come (skeleton; the same pale lines as the empty
+// concordance, A6).
+export const pendingRowsHtml = (n = 5) => `<div class="pendingRows" aria-hidden="true">${'<span></span>'.repeat(n)}</div>`;
+
 export function readyLineHtml(ws, text, options = {}) {
   if (options.waiting) {
-    return `<div class="readyLine">${text ? `<p>${esc(text)}</p>` : ''}${ws.meaningStatus.slot()}</div>`;
+    return `<div class="readyLine">${text ? `<p>${esc(text)}</p>` : ''}${ws.meaningStatus.slot()}</div>${options.rows ? pendingRowsHtml(options.rows) : ''}`;
   }
   const target = stepWith(ws, options.tab ?? 'categories');
   const own = options.button ?? '';

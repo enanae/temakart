@@ -43,7 +43,7 @@ const pickedOf = (methodId) => (methodId === OWN.id ? OWN.id : familyOf(methodId
 function listHtml(methodId) {
   const picked = pickedOf(methodId);
   return `<h2 class="mthAsk" id="endLabel">What do you want to end with?</h2>
-    <div class="mthGroup">${FAMILIES.map((f) => methodButton(f, picked)).join('')}</div><div class="mthOther">
+    <div class="mthGroup" data-arrows aria-labelledby="endLabel">${FAMILIES.map((f) => methodButton(f, picked)).join('')}</div><div class="mthOther">
       ${methodButton({ id: OWN.id, end: 'Something else: I’ll choose the tools myself', name: 'For a method not listed here' }, picked)}
     </div>`;
 }
