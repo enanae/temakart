@@ -10,7 +10,7 @@
 // 3. The relations so far; in grounded theory, the core category.
 // 4. In grounded theory, sort the memos (theoretical sorting).
 import { $, $$, esc } from '../dom.js';
-import { wireBoard } from '../board.js';
+import { wireBoard, travelFrom } from '../board.js';
 import { cueMotion } from '../motion.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
@@ -444,7 +444,7 @@ function wirePiles(body, ws) {
   const put = (id, categoryId, how = 'key') => {
     const card = $(`[data-memo-card="${CSS.escape(id)}"]`, body);
     if (!project.putMemoInPile(id, categoryId)) return;
-    cueMotion(`[data-pile-col="${CSS.escape(categoryId ?? '')}"] [data-memo-card="${CSS.escape(id)}"]`, { from: how === 'key' ? card : null });
+    cueMotion(`[data-pile-col="${CSS.escape(categoryId ?? '')}"] [data-memo-card="${CSS.escape(id)}"]`, { from: travelFrom(how, card) });
     ws.focusNext(`memo-${id}`);
     ws.changed();
     ws.say(categoryId ? `Memo put under “${project.categories.byId(categoryId).name}”.` : 'Memo removed from its pile.');

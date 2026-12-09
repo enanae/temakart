@@ -8,7 +8,7 @@
 // student sits in one category: the most inclusive level their account
 // reaches (Åkerlind 2005). The category the student's own
 // codes point to is shown on the card, never placed without a press.
-import { wireBoard } from '../board.js';
+import { wireBoard, travelFrom } from '../board.js';
 import { keyHandler } from '../keys.js';
 import { cueMotion } from '../motion.js';
 import { hlName, hlStyle } from '../highlight.js';
@@ -240,7 +240,7 @@ function wire(body, ws, columns) {
     const to = category ? category.id : OUT;
     if (!project.placeAccount(personId, category, name)) return;
     // Plan 2 B1: it lands in a tile; the tile's count is marked (Lane D).
-    if (to !== card.dataset.from) cueMotion(`.reviewTile[data-col="${CSS.escape(to)}"] p`, { from: how === 'key' ? card : null });
+    if (to !== card.dataset.from) cueMotion(`.reviewTile[data-col="${CSS.escape(to)}"] p`, { from: travelFrom(how, card) });
     ws.focusNext(card.dataset.focus);
     ws.changed();
     ws.say(category ? `Placed the account of ${name} in “${category.name}”.` : `Removed the account of ${name}.`);
