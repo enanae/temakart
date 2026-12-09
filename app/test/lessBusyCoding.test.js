@@ -5,8 +5,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { sourceOf } from './sourceText.js';
 
-const src = fs.readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
+const src = sourceOf('ui/coding/readCodeTab.js');
 const css = fs.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
 
 test('the same student\'s answers are page tabs, not full texts', () => {

@@ -99,7 +99,7 @@ test('the tab title names the overview, not the hidden step', async () => {
 });
 
 test('re-entry walk: long code lists are cut down and grouped, and Continue goes back to real work', () => {
-  const read = fs.readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
+  const read = sourceOf('ui/coding/readCodeTab.js');
   // Design round 32: every code is a row in the side panel's "Your codes" view, scrolling inside it.
   assert.match(read, /class="codeRows" data-arrows/);
   const book = fs.readFileSync(new URL('../src/ui/coding/codebookTab.js', import.meta.url), 'utf8');

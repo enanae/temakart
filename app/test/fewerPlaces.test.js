@@ -29,7 +29,7 @@ test('the overview lists the steps with how far each is, and holds the loop', ()
 });
 
 test('short answers are coded in the list of every answer to the question', () => {
-  const src = read('ui/coding/readCodeTab.js');
+  const src = sourceOf('ui/coding/readCodeTab.js');
   assert.match(src, /function listMode\(ws\)/);
   assert.match(src, /MODES\.QUESTION/);
   assert.match(src, /class="answerList"/);

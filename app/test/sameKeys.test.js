@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { sourceOf } from './sourceText.js';
 
 const MEANING = { j: 'next', k: 'back', d: 'mostDifferent', s: 'nextSimilar' };
 const SCREENS = {
@@ -13,7 +14,7 @@ const SCREENS = {
 };
 
 function keyTable(file) {
-  const source = fs.readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+  const source = sourceOf(file);
   const table = source.match(/const KEYS = \{([^}]*)\}/)[1];
   return Object.fromEntries([...table.matchAll(/(\w+): '(\w+)'/g)].map(([, key, action]) => [key, action]));
 }

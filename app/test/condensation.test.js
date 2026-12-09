@@ -10,6 +10,7 @@ import { condense, condensedOf, markRelevance, relevanceOf, residueOf, unitCount
 import { rulesOf, rulesFor, CHANGEABLE } from '../src/core/kindRules.js';
 import { levelsOf, examplesOf, shownLevels } from '../src/core/analysisTable.js';
 import { questionsOf, questionColumn, isQuestionColumn, columnName } from '../src/core/frameworkMatrix.js';
+import { sourceOf } from './sourceText.js';
 
 const answers = [
   { id: 'A1', text: 'Vet ikke' },
@@ -138,7 +139,7 @@ test('framework: the study\'s questions are columns before any code (F7)', () =>
 });
 
 test('the coding screen: condensed field before the code field, Not relevant beside the moves, M and N keys', () => {
-  const tab = readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
+  const tab = sourceOf('ui/coding/readCodeTab.js');
   assert.match(tab, /\$\{unitsHtml\(ws\)\}\s+<div class="codeDock">/);
   assert.match(tab, /<\/div>\s+\$\{notRelevantHtml\(ws\)\}/);
   assert.match(tab, /lower === 'm' && unitButtonOf/);
