@@ -37,9 +37,16 @@ function rankTestHtml(tab) {
     <p data-help="${name}">The values are in order (ordinal, set in the codebook), so the test compares the groups on ranks: Mann-Whitney U for two groups, Kruskal-Wallis H for more (Siegel and Castellan 1988). It uses the order, which a chi-square test ignores. Effect size: r for two groups, ε² for more, both from 0 (no difference) to 1 (Tomczak and Tomczak 2014). The median row is the middle value in each group; two values when it falls between them. Test the variables you planned to test; each extra test adds a chance of a false finding.</p>`;
 }
 
+// Backlog 6.6: two ordinal variables, tested on their order.
+function tauTestHtml(tab, unit) {
+  return `<p class="testLine"><b>Kendall’s tau-b</b> ${esc(testLine(tab.test))} · ${plural(tab.test.n, unit)}. Both variables in order: the test uses the order.</p>
+    <p data-help="Kendall’s tau-b">Both variables have values in order (ordinal, set in the codebook), so the test is Kendall’s tau-b, a rank correlation that allows ties: from −1 (high values of one go with low values of the other) through 0 (no relation) to 1 (high with high) (Kendall 1970; Agresti 2010). It uses the order, which a chi-square test ignores. Test the pairs you planned to test; each extra test adds a chance of a false finding.</p>`;
+}
+
 function testHtml(tab, unit = 'student') {
   if (!tab.once) return '<p class="small testLine">Choose one question for a test: across all questions a student can count in more than one row.</p>';
   if (tab.medians) return rankTestHtml(tab);
+  if (tab.test?.kind === 'tau') return tauTestHtml(tab, unit);
   if (!tab.test) return '<p class="small testLine">No test yet: it needs at least two values and two groups with students in them.</p>';
   const warn = tab.test.reliable ? `${tab.test.low ? `${plural(tab.test.low, 'cell')} of ${tab.test.cells} expected under 5.` : 'No cell expected under 5.'}`
     : `<span class="few">${tab.test.low} of ${tab.test.cells} cells expected under 5: too many for the test to be trusted. Merge values or groups, or report the counts only.</span>`;
@@ -208,7 +215,7 @@ function fewHtml(ws, groups, list, isRead, question, questions) {
   const few = totals.filter((n) => n < 5).length;
   if (few * 2 < groups.length) return '';
   const allQuestions = question !== null && questions.length > 1 ? ' <button class="btn small" data-all-questions data-focus="allQuestions">Count all questions</button>' : '';
-  return `<p class="small fewNote">${few} of ${plural(groups.length, 'group')} have fewer than 5 students read here: shares this small say little, and a test on them is not reliable. Choosing a grouping with fewer groups, above, makes them larger.${allQuestions}</p>`;
+  return `<p class="small fewNote">${few} of ${plural(groups.length, 'group')} have fewer than 5 students read here: too few for shares or a test to be trusted. A grouping with fewer groups, above, makes them larger.${allQuestions}</p>`;
 }
 
 function overviewHtml(ws, groups, list) {

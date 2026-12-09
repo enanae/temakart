@@ -1211,6 +1211,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .matrixTop .matrixPick label{white-space:nowrap}
 @media (min-width:761px){.matrixTop .matrixPick>*{flex:none}.matrixTop .matrixPick .field{width:320px}}
 .matrixTop .matrixStrip{flex:1 1 200px}
+.matrixTop .matrixStrip.many{flex-basis:100%}
 @media (max-width:760px){.matrixTop .matrixPick{flex:1 1 100%;flex-wrap:wrap}}
 /* Category levels (design round 5): categories under a category sit inside its card */
 .subCats{display:grid;gap:8px;border-left:4px solid var(--line);padding-left:10px;margin-top:4px}
@@ -1488,10 +1489,25 @@ html{-webkit-tap-highlight-color:transparent}
   .read2.listMode .answer{border:0;border-radius:0;padding:0}
   .read2.listMode .listHead{margin-top:0}
   .read2 .meta{font-size:var(--t-foot)} /* HIG Footnote, for the line about the answer */
-  .viewSlot.withScope{flex-wrap:nowrap;gap:8px}
+  .viewSlot.withScope{flex-wrap:nowrap;gap:8px;flex:1 1 0;min-width:0}
   .viewSlot.withScope .seg{flex:none;flex-wrap:nowrap}
   .viewSlot.withScope .questionScope{flex:1 1 auto;min-width:0;flex-wrap:nowrap;white-space:nowrap}
-  .viewSlot.withScope .questionScope select{flex:1 1 auto;min-width:0;width:100%}
+  /* Issue 263: WebKit sized the select by its longest option, so the row
+     grew past a phone; a zero basis lets it take only the room left. */
+  .viewSlot.withScope .questionScope{max-width:100%}
+  .viewSlot.withScope .questionScope select{flex:1 1 0;min-width:0;width:0;text-overflow:ellipsis}
+  /* If an engine still sizes the select past the room left, the label clips
+     it rather than widening the page; 3 px inside keeps the focus ring. */
+  .viewSlot.withScope .questionScope{overflow:hidden;padding:3px;margin:-3px}
+  /* Backlog 9.3 (nightly route check): quantitative coding's view switch
+     (Manual coding | Machine-assisted coding, PR 323) leaves no room for
+     "Read" beside it; the page grew to 441 px and pushed the bottom bar
+     below the screen. The choice of answers takes its own line there. */
+  .viewSlot.withScope:has([data-machineview]){flex-wrap:wrap}
+  .viewSlot.withScope:has([data-machineview]) .questionScope{flex:1 1 100%}
+  /* Same night: a frequency table's caption (variable, level, question) kept
+     on one line made the quantitative Report wider than a phone. */
+  .freqTables .freqTable caption{white-space:normal}
   .loose .moveSlot{min-height:0}
   .moveLine{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:7;
     flex-wrap:nowrap;gap:8px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));
@@ -2446,3 +2462,9 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .propAnswer .quote{margin:0;font-size:var(--t-sub);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .propPlaces{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;justify-self:stretch}
 .propPlaces button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Round 18 walk: on Interpreting the whole matrix scrolls inside its own
+   frame, like a spreadsheet, with the codes' row and the students' column
+   kept in view, so a full matrix no longer makes the step 12 windows long. */
+.matrixWhole .matrixTable{max-height:calc(100vh - 140px);overflow:auto;position:relative} /* holds the hidden "not indexed" labels inside the frame */
+.matrixWhole .matrixTable thead th{position:sticky;top:0;z-index:2;background:var(--paper)}
+.matrixWhole .matrixTable thead th:first-child{z-index:3}
