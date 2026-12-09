@@ -376,10 +376,20 @@ const codingWordsGroup = (ws) => startOf(ws.project.method);
 // starts from a written selection criterion and level of abstraction
 // (Mayring 2014), so the codebook of that kind opens on the two fields.
 const SELECTION_KINDS = new Set(['mayringInductive']);
+// Design round A4 (Lane A, 9 Dec): while the first sample is coded the two
+// fields are a first version, drawn dashed; once it is coded they ask to be
+// revised (Mayring 2014: after 10 to 50 % of the material), and say so when
+// they are. The mark sits above the fields, so nothing moves when it changes.
+const SELECTION_MARK = {
+  first: ['draftRule', 'First version · revise after the first sample'],
+  revise: ['reviseRule', 'Revise now: the first sample is coded'],
+  revised: ['revisedRule', 'Revised after the first sample'],
+};
 function selectionHtml(ws) {
   if (!SELECTION_KINDS.has(ws.project.method?.kind)) return '';
   const { criterion, abstraction } = ws.project.selection;
-  return `<div class="selectionRule">
+  const [look, mark] = SELECTION_MARK[ws.project.selectionState] ?? ['', ''];
+  return `<div class="selectionRule ${look}">${mark ? `<p class="ruleMark small">${mark}</p>` : ''}
     <label class="small" for="selCriterion">Selection criterion: what in the answers counts as material for a category</label>
     <textarea class="field" id="selCriterion" data-focus="selCriterion" data-selection="criterion" rows="2" placeholder="For example: every statement about what working across disciplines meant to the student">${esc(criterion)}</textarea>
     <label class="small" for="selAbstraction">Level of abstraction: how general a category should be</label>

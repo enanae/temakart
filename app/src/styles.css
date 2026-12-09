@@ -2307,3 +2307,9 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
   .sheetBar{position:sticky;top:-16px;z-index:2;background:var(--paper);margin:-16px -20px 0;padding:16px 20px 8px}
   .sheetBar.under{box-shadow:0 1px 0 var(--line)}
 }
+/* Lane A decide-now (design round A4, 9 Dec): a choice that can change later says so where it
+   is made (green mark); Mayring's criterion is marked a first version (no dashes: dashed means
+   a computer suggestion) while the first sample is coded, then asks to be revised (Mayring 2014). */
+.laterMark{display:inline-block;font-size:var(--t-foot);color:var(--ink);background:color-mix(in srgb,var(--green) 22%,#fff);border-radius:6px;padding:1px 8px;margin-left:6px;white-space:normal}
+.selectionRule .ruleMark{margin:0 0 2px;color:var(--soft)}
+.selectionRule.reviseRule .ruleMark{color:var(--ink);background:color-mix(in srgb,var(--yellow) 45%,#fff);border-radius:6px;padding:1px 8px;justify-self:start}
