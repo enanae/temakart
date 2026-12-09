@@ -18,5 +18,10 @@ test('on a phone, a frequency table caption wraps instead of widening the Report
 });
 
 test('on a phone, the answers select starts from zero width, so WebKit does not size it by its longest option', () => {
-  assert.match(phone, /\.viewSlot\.withScope \.questionScope select\{flex:1 1 0;min-width:0;width:0\}/);
+  assert.match(phone, /\.viewSlot\.withScope \.questionScope select\{flex:1 1 0;min-width:0;width:0;/);
+});
+
+test('on a phone, the coding row takes the whole line and the answers label clips, so no engine can widen the page', () => {
+  assert.match(phone, /\.viewSlot\.withScope\{[^}]*flex:1 1 0;min-width:0\}/);
+  assert.match(phone, /\.viewSlot\.withScope \.questionScope\{overflow:hidden;padding:3px;margin:-3px\}/);
 });

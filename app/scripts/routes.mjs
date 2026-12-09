@@ -212,7 +212,11 @@ async function stepState(page) {
       const edge = Math.min(innerWidth, screen.width) + 1;
       const out = [...document.querySelectorAll('#screen *')].filter((e) => !e.closest('.route') && e.scrollWidth > e.clientWidth + 1
         && getComputedStyle(e).overflowX === 'visible' && e.getBoundingClientRect().right <= edge && e.scrollWidth > edge - e.getBoundingClientRect().left).pop();
-      return out ? `${out.tagName.toLowerCase()}.${[...out.classList].join('.')}` : '';
+      if (!out) return '';
+      // Widths of what is inside, so a failure in an engine we cannot run
+      // here (WebKit on CI) says which part is too wide.
+      const parts = [...out.children].map((c) => `${c.tagName.toLowerCase()} ${Math.round(c.getBoundingClientRect().width)}`).join(', ');
+      return `${out.tagName.toLowerCase()}.${[...out.classList].join('.')} ${Math.round(out.getBoundingClientRect().width)} px wide, ${out.scrollWidth} px of content${parts ? `: ${parts}` : ''}`;
     })(),
   }));
 }
@@ -545,6 +549,7 @@ async function reloadAndContinue(page, run) {
   await stops.last().click();
   await sleep(800);
   const before = (await stepState(page)).name;
+  run.reloadedAt = Date.now();
   await page.reload();
   await page.waitForFunction((was) => document.querySelector('#stepName')?.textContent.trim() === was, before, { timeout: 20000 })
     .then(() => run.seen.add('reload keeps the step'), () => run.problems.push(`a reload on “${before}” did not open it again`));
@@ -563,11 +568,11 @@ async function reloadAndContinue(page, run) {
 // stick out, wrap, run past the window or break. Computational grounded
 // theory is left out: its steps need found clusters, not codes.
 const FILLED = process.env.FILLED === '1';
+const RELOAD_GRACE = 8000; // ms after a reload in which a cut-off load is not the app's fault
 async function walkFilled(page, run) {
-  run.reloading = true;
+  run.reloadedAt = Date.now(); // fillReturning reloads the page
   const filled = await fillReturning(page);
-  await sleep(500);
-  run.reloading = false;
+  run.reloadedAt = Date.now();
   if (!filled) { run.problems.push('filled: no answers to fill'); return; }
   run.seen.add('filled project opens');
   const labels = await page.$$eval('.routeStep', (bs) => bs.filter((b) => b.getClientRects().length && b.dataset.number).map((b) => b.dataset.label));
@@ -607,10 +612,12 @@ async function runOne(browser, size, variant, waitForMeaning, origin) {
   if (SHOTS) await context.clock.setFixedTime(new Date('2026-12-01T10:00:00'));
   const page = await context.newPage();
   const run = { size, label: variant.label, steps: [], problems: [], seen: new Set(), screens: [], coded: false, pressesToFirstCode: 0 };
-  page.on('pageerror', (e) => run.problems.push(`page error: ${e.message}`));
-  // WebKit reports a fetch cut off by a reload as "access control checks";
-  // the filled walk reloads while the model may still be loading.
-  page.on('console', (m) => { if (m.type() === 'error' && !(run.reloading && /access control checks/.test(m.text()))) run.problems.push(`console error: ${m.text()}`); });
+  // WebKit reports a load cut off by a reload ("access control checks",
+  // "Load failed"), sometimes seconds later, from a worker that was still
+  // fetching the model. Only right after this script's own reloads.
+  const cutOffByReload = (text) => Date.now() - (run.reloadedAt || 0) < RELOAD_GRACE && /access control checks|Load failed/.test(text);
+  page.on('pageerror', (e) => { if (!cutOffByReload(e.message)) run.problems.push(`page error: ${e.message}`); });
+  page.on('console', (m) => { if (m.type() === 'error' && !cutOffByReload(m.text())) run.problems.push(`console error: ${m.text()}`); });
   const folder = SHOTS && path.join(SHOTS, BROWSER, size, variant.label.replace(/\W+/g, '-'));
   if (folder) fs.mkdirSync(folder, { recursive: true });
   let shots = 0;
