@@ -64,8 +64,8 @@ export function keptRunOf(json) {
 
 // What is kept of a finished run: no texts, only numbers and settings.
 export function runToKeep(kind, run, at = Date.now()) {
-  const { settings, unit, model = null, labels, check, words = null, vocabulary = null, question = null, questionLabel = null, sweep = null, picked = false } = run;
-  return { kind, settings, unit, model, labels, check, words, vocabulary, read: [], at, question, questionLabel, sweep, picked };
+  const { settings, unit, model = null, labels, check, words = null, vocabulary = null, question = null, questionLabel = null, sweep = null, picked = false, left = [] } = run;
+  return { kind, settings, unit, model, labels, check, words, vocabulary, read: [], at, question, questionLabel, sweep, picked, left };
 }
 
 export const isStable = (run, k) => run.check.matches[k] >= MOSTLY_SAME;

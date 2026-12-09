@@ -25,7 +25,7 @@ export const clustersViewLabel = (run) => `${NOUN[run.kind] === 'topic' ? 'Topic
 // Rows: [{ name, named, stable, students: Set of personIds }], and the
 // students the run covered.
 export function clusterRows(ws, run) {
-  const what = itemsOfQuestion(itemsFor(ws.corpus, ws.project, run.unit), run.question);
+  const what = itemsOfQuestion(itemsFor(ws.corpus, ws.project, run.unit), run.question, run.left);
   const patterns = patternsOfRun(ws.project.computerTools.patterns ?? [], run);
   const noun = NOUN[run.kind];
   const covered = new Set(what.items.map((item) => item.personId));

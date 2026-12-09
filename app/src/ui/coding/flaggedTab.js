@@ -136,7 +136,7 @@ function suggestionsOf(ws, code, close) {
   if (!current) ws.findCloseToCode(code);
   const now = ws.closeSearch;
   if (now?.state !== 'ready') return { kind: 'search', items: [], state: now?.state ?? 'reading', error: now?.error, coded: coded.length };
-  return { kind: 'search', items: fromSearch(ws.vectors, now.hits, coded, decided), state: 'ready', coded: coded.length };
+  return { kind: 'search', items: fromSearch(ws.vectors, now.hits, coded, new Set([...decided, ...ws.nonAnswerIndexes()])), state: 'ready', coded: coded.length };
 }
 
 // Every list, for the counts on the tabs and the answer shown.
@@ -150,7 +150,8 @@ function listsOf(ws, code) {
     lists[FLAG_KINDS.NEGATIVE] = skippedLast(unlike, skippedSet(ws, FLAG_KINDS.NEGATIVE, code), (x) => x.index);
     Object.assign(lists, { codedCount, together, spread });
   }
-  const unread = outlierAnswers(ws).filter(({ i }) => !ws.isRead(i));
+  const set = ws.nonAnswerIndexes();
+  const unread = outlierAnswers(ws).filter(({ i }) => !ws.isRead(i) && !set.has(i));
   lists[FLAG_KINDS.OUTLIERS] = skippedLast(unread, skippedSet(ws, FLAG_KINDS.OUTLIERS, null), (x) => x.i);
   return lists;
 }
@@ -316,7 +317,7 @@ function patternHtml(ws, pattern, sample) {
       </div>
     </div>
     ${decisionsHtml(PATTERN_DECISIONS(pattern.name))}
-    ${left(open.length)}`;
+    ${left(open.length, ws)}`;
 }
 
 // Expert review F3: after the blind check, a second test by counting
@@ -402,10 +403,23 @@ function decisionsHtml(keys) {
 }
 
 const PATTERN_DECISIONS = (name) => [[`Fits “${name}”`, 'patternFits', 'Y'], ['Doesn’t fit', 'patternNot', 'N'], ['Skip', 'flagSkip', 'J']];
-const SUGGESTION_DECISIONS = [['Add the code', 'addCode', 'Y'], ['Not this', 'notThis', 'N'], ['Skip', 'flagSkip', 'J']];
-const NEGATIVE_DECISIONS = (code) => [['Fits the code', 'keepCode', 'Y'], ['Negative case', 'negativeCase', 'X'], [`Remove “${code}”`, 'removeCode', 'N'], ['Skip', 'flagSkip', 'J']];
+// Design round "Short answers and non-answers" (9 Dec): an answer that
+// says nothing about the question is set aside where the computer shows
+// it, with key 0 (survey codebooks number "no answer" 0 or 99).
+const NON_ANSWER = ['Non-answer', 'nonAnswer', '0'];
+const SUGGESTION_DECISIONS = [['Add the code', 'addCode', 'Y'], ['Not this', 'notThis', 'N'], NON_ANSWER, ['Skip', 'flagSkip', 'J']];
+const NEGATIVE_DECISIONS = (code) => [['Fits the code', 'keepCode', 'Y'], ['Negative case', 'negativeCase', 'X'], [`Remove “${code}”`, 'removeCode', 'N'], NON_ANSWER, ['Skip', 'flagSkip', 'J']];
+const OUTLIER_DECISIONS = (ws) => [[`Open in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}`, 'outlierOpen', 'Y'], ['Mark as read', 'outlierRead', 'N'], NON_ANSWER, ['Skip', 'flagSkip', 'J']];
 
-const left = (n) => (n > 1 ? `<p class="small">${plural(n - 1, 'more answer')} after this one.</p>` : '');
+// Below the decisions, so nothing above the answer moves: how many are
+// left, and how many non-answers every list now leaves out.
+function left(n, ws) {
+  const more = n > 1 ? `${plural(n - 1, 'more answer')} after this one` : '';
+  const set = ws.nonAnswerIndexes().size;
+  const out = set ? `${plural(set, 'non-answer')} left out` : '';
+  const line = [more, out].filter(Boolean).join(' · ');
+  return line ? `<p class="small">${line}.</p>` : '';
+}
 
 // What the list is, in one line above the answer.
 function sourceLine(ws, code, source) {
@@ -445,14 +459,14 @@ function suggestionHtml(ws, code, list, hidden, source) {
     </div>
     ${whyField()}
     ${decisionsHtml(SUGGESTION_DECISIONS)}
-    ${left(list.length)}`;
+    ${left(list.length, ws)}`;
 }
 
 function negativeHtml(ws, code, list, codedCount, hidden, spread) {
   const shown = shownHtml(ws, shownKey(ws, FLAG_KINDS.NEGATIVE, code));
   if (shown) return shown;
   if (codedCount < 3) return '<p class="small" tabindex="-1" data-focus="unlikeEnd">Needs at least three coded answers to compare.</p>';
-  if (!list.length) return `<p class="small" tabindex="-1" data-focus="unlikeEnd">No coded answer stands further from the rest than the others do.</p><p data-help="">That does not mean the answers are alike: in a mixed code, the answers can all be far apart. Very short answers are never flagged, since a few words carry little meaning.</p>`;
+  if (!list.length) return `<p class="small" tabindex="-1" data-focus="unlikeEnd">No coded answer stands further from the rest than the others do.</p><p data-help="">That does not mean the answers are alike: in a mixed code, the answers can all be far apart.</p>`;
   const [first] = list;
   const others = ws.indexesWith(code).filter((i) => i !== first.index);
   const [typical] = typicalOrder(others, { vectors: ws.vectors });
@@ -463,10 +477,12 @@ function negativeHtml(ws, code, list, codedCount, hidden, spread) {
     </div>
     ${whyField()}
     ${decisionsHtml(NEGATIVE_DECISIONS(code))}
-    ${left(list.length)}`;
+    ${left(list.length, ws)}`;
 }
 
 function outlierHtml(ws, list) {
+  const shown = shownHtml(ws, shownKey(ws, FLAG_KINDS.OUTLIERS, null));
+  if (shown) return shown;
   if (!list.length) return '<p class="small" tabindex="-1" data-focus="outliersEnd">Every outlier is read.</p>';
   const [{ i, best }] = list;
   const answer = ws.answers[i];
@@ -478,8 +494,8 @@ function outlierHtml(ws, list) {
       ${side('Outlier', ws, i, null, `${esc(ws.studentName(i))}${question}${surprise}`)}
       ${closest ? side('Closest other answer', ws, closest[0], null, `only ${closenessLabel(best).toLowerCase()} · ${esc(ws.studentName(closest[0]))}`) : ''}
     </div>
-    ${decisionsHtml([[`Open in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}`, 'outlierOpen', 'Y'], ['Mark as read', 'outlierRead', 'N'], ['Skip', 'flagSkip', 'J']])}
-    ${left(list.length)}`;
+    ${decisionsHtml(OUTLIER_DECISIONS(ws))}
+    ${left(list.length, ws)}`;
 }
 
 export function renderFlaggedTab(body, ws) {
@@ -540,6 +556,32 @@ function decideSuggestion(ws, code, belongs, why, item, lists) {
   }
 }
 
+// Non-answer pressed: the answer stays where it was, the box beside it
+// says what happened, and Next answer moves on (the same frame as every
+// other decision here). The top bar's Undo takes it back, like any change.
+function setAside(ws, open, listKey, first, lists, body) {
+  if (!first) return;
+  const index = first.index ?? first.i;
+  const same = ws.setNonAnswer(index);
+  const others = same.length - 1;
+  const what = others ? `This answer and ${plural(others, 'other')} in the same words are set aside as non-answers.` : 'This answer is set aside as a non-answer.';
+  const box = `<div class="flagSide revealedSide" role="status"><h3 class="small">${esc(what)}</h3><p>Every computer tool now leaves ${others ? 'them' : 'it'} out. In coding ${others ? 'they show' : 'it shows'} as usual, marked not relevant.</p></div>`;
+  const decisions = open === FLAG_KINDS.OUTLIERS ? OUTLIER_DECISIONS(ws) : open === FLAG_KINDS.NEGATIVE ? NEGATIVE_DECISIONS(listKey) : SUGGESTION_DECISIONS;
+  ws.flagShown = {
+    key: shownKey(ws, open, listKey),
+    lead: open === FLAG_KINDS.SUGGESTIONS ? sourceLine(ws, listKey, lists.source ?? {}) : $('.whyThisOne', body)?.outerHTML ?? '',
+    html: `<div class="flagPair">${side('Non-answer', ws, index, open === FLAG_KINDS.OUTLIERS ? null : listKey, esc(ws.studentName(index)))}${box}</div>`,
+    note: null,
+    after: left(lists[open].length, ws),
+    decisions,
+    chosen: 'nonAnswer',
+  };
+  ws.save();
+  ws.focusNext('flagNext');
+  ws.render();
+  ws.say(what);
+}
+
 function wire(body, ws, open, code, lists, pattern) {
   const tool = ws.routeNav.step?.tool;
   for (const button of $$('[data-flag-kind]', body)) {
@@ -594,7 +636,7 @@ function wire(body, ws, open, code, lists, pattern) {
     }
     const lead = open === FLAG_KINDS.SUGGESTIONS ? sourceLine(ws, code, lists.source ?? {}) : $('.whyThisOne', body)?.outerHTML ?? '';
     const decisions = open === FLAG_KINDS.SUGGESTIONS ? SUGGESTION_DECISIONS : NEGATIVE_DECISIONS(code);
-    ws.flagShown = { key: shownKey(ws, open, code), lead, html: `<div class="flagPair">${answer}${box}</div>`, note: null, whyAbove: true, after: left(lists[open].length), decisions, chosen };
+    ws.flagShown = { key: shownKey(ws, open, code), lead, html: `<div class="flagPair">${answer}${box}</div>`, note: null, whyAbove: true, after: left(lists[open].length, ws), decisions, chosen };
     ws.focusNext('flagNext');
     ws.render();
     ws.say(text);
@@ -630,7 +672,7 @@ function wire(body, ws, open, code, lists, pattern) {
       lead: patternLead(ws, pattern, sample, decidedBefore),
       html: `<div class="flagPair">${side('Answer', ws, first.index, null, esc(ws.studentName(first.index)))}${revealedSide(where, `${esc(said)} ${agree ? 'Your reading and the cluster agree.' : 'Your reading and the cluster differ.'}`)}</div>`,
       note: `Pattern confirmation, “${pattern.name}”: ${ws.studentName(first.index)} ${fits ? 'fits' : 'doesn’t fit'} (${where.toLowerCase()})`,
-      after: left(lists[FLAG_KINDS.SUGGESTIONS].length),
+      after: left(lists[FLAG_KINDS.SUGGESTIONS].length, ws),
       decisions: PATTERN_DECISIONS(pattern.name),
       chosen: fits ? 'patternFits' : 'patternNot',
     };
@@ -657,6 +699,7 @@ function wire(body, ws, open, code, lists, pattern) {
     },
     outlierOpen: () => { ws.go(first.i); ws.focusNext('quote'); ws.openStepWithTab('code'); },
     outlierRead: () => { ws.markRead(first.i); ws.save(); ws.focusNext('outlierRead'); ws.render(); ws.say('Marked as read.'); },
+    nonAnswer: () => setAside(ws, open, pattern ? PATTERN_PREFIX + pattern.id : open === FLAG_KINDS.OUTLIERS ? null : code, first, lists, body),
     flagSkip: skip,
   };
   for (const [id, act] of Object.entries(actions)) {
@@ -687,7 +730,7 @@ function wire(body, ws, open, code, lists, pattern) {
       if (event.key === 'Enter' && $('#flagNext', body)) { event.preventDefault(); $('#flagNext', body).click(); }
     };
   }
-  const keys = { y: ['addCode', 'keepCode', 'outlierOpen', 'patternFits'], n: ['notThis', 'removeCode', 'outlierRead', 'patternNot'], j: ['flagSkip', 'flagNext'], x: ['negativeCase'] };
+  const keys = { y: ['addCode', 'keepCode', 'outlierOpen', 'patternFits'], n: ['notThis', 'removeCode', 'outlierRead', 'patternNot'], j: ['flagSkip', 'flagNext'], x: ['negativeCase'], 0: ['nonAnswer'] };
   document.onkeydown = (event) => {
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     const ids = keys[event.key.toLowerCase()];

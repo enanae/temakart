@@ -50,14 +50,14 @@ test('local layout keeps the true distance from the middle', () => {
   assert.ok(layout[1].distance > layout[0].distance);
 });
 
-test('unusual answers are the loneliest, and short ones are left out', () => {
-  const units = [
-    { text: 'one two three four five six seven eight' },
-    { text: 'one two three four five six seven eight nine' },
-    { text: 'too short' },
-  ];
-  const neighbours = [[[1, 0.9]], [[0, 0.2]], [[0, 0.05]]];
-  assert.deepEqual(unusualUnits(units, neighbours).map((u) => u.i), [1]);
+// Design round "Short answers and non-answers" (9 Dec): a short answer is
+// as much an answer as a long one ("Uenighet"); only the person sets
+// non-answers aside, and that happens where the list is shown.
+test('unusual answers are the loneliest, short ones included', () => {
+  const units = Array.from({ length: 30 }, (_, k) => ({ text: `svar nummer ${k} om gruppearbeid`, personId: `p${k}` }));
+  units.push({ text: 'Uenighet', personId: 'short' });
+  const neighbours = units.map((_, k) => [[(k + 1) % units.length, k === 30 ? 0.05 : 0.9]]);
+  assert.equal(unusualUnits(units, neighbours)[0].i, 30);
 });
 
 test('closeness labels', () => {

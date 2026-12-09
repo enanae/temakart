@@ -53,6 +53,17 @@ export function condense(judgements, unit, text, at = new Date().toISOString()) 
   return true;
 }
 
+// Design round "Short answers and non-answers" (9 Dec, round 17 cause B):
+// the answers the person judged non-answers ("vet ikke", "Nei, det var vel
+// det"), as a set of answer ids. Only a person can tell a non-answer from a
+// short real answer ("Uenighet"), so this is the one record every computer
+// tool leaves out, and no length rule stands in for it.
+export function nonAnswerIds(judgements) {
+  return new Set(judgements.where({ label: UNIT_LABEL.RELEVANCE, role: UNIT_ROLES.NOT_RELEVANT })
+    .filter((j) => j.value === REASONS.NON_ANSWER && j.unit.segment == null && j.unit.answer != null)
+    .map((j) => j.unit.answer));
+}
+
 // The one relevance mark a unit holds: { role, value } or null.
 export function relevanceOf(judgements, unit) {
   for (const role of RELEVANCE_ROLES) {

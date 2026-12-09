@@ -17,6 +17,11 @@ const ZERO = 0.5; // stands in for a count of 0 in the log ratio
 
 const PLACEHOLDER = /\[[^\]\n]*\]/gu;
 const WORD = /\p{L}[\p{L}\p{N}-]*/gu;
+// Design round "Short answers and non-answers" (9 Dec): transcription
+// marks are the transcriber's words, not the student's. Square brackets
+// ("[uhørbart]") already go with the placeholders; one word in round
+// brackets ("(ler)", "(pause)") goes too. Neither is counted.
+const TRANSCRIPTION_MARK = /\(\p{L}+\)/gu;
 
 // The words of one text, in small letters, without placeholders. head
 // (wordList.js) counts a form under the head word the person chose.
@@ -29,7 +34,7 @@ export function wordsOf(text, head = null, stopWords = null) {
 
 // The same words as { word (as written), head (counted under) }.
 export function wordPairsOf(text, head = null, stopWords = null) {
-  const words = (text.replace(PLACEHOLDER, ' ').match(WORD) ?? []).map((w) => w.toLocaleLowerCase('nb'));
+  const words = (text.replace(PLACEHOLDER, ' ').replace(TRANSCRIPTION_MARK, ' ').match(WORD) ?? []).map((w) => w.toLocaleLowerCase('nb'));
   const pairs = [];
   words.forEach((word, i) => {
     if (stopWords?.has(word)) return;

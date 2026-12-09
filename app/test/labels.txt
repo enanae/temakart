@@ -1568,6 +1568,13 @@ Move … here : …	plain: “Move here” with the number of codes pressed (des
 Move here	plain: the theme card takes the pressed code (design round 9 Dec, act on the thing; replaces “Move the codes you press to”)
 Also here : …	plain: as “Also in” before; the code also goes in this theme (Braun and Clarke 2006; design round 9 Dec)
 Non-answer	field: Hsieh and Shannon 2005, text not relevant to the study; item nonresponse in survey research (design round 64)
+Non-answer: …	field: spoken name of the Non-answer button on one answer in a cluster (design round Short answers and non-answers, 9 Dec)
+Rerun without …	plain: Rerun as on the clustering settings, naming the answers set aside as non-answers (design round Short answers and non-answers)
+Most typical	field: most typical answers of a cluster, read first (Nelson 2020; design round 31)
+Random	field: a random sample of a cluster's answers (design round 31)
+Moved on a rerun	plain: answers that landed in another cluster on the stability rerun (design round 42)
+Clustering	field: established term for the method (terminology.md)
+All …	plain: spoken name of the list of all answers in an open cluster, as its heading All N
 Not about the question	plain: an answer judged off topic (design round 64, directed content analysis expert)
 Subcategory	field: Graneheim and Lundman 2004, analysis table column
 Not relevant…	field: Hsieh and Shannon 2005; Erlingsson and Brysiewicz 2017 (design round 64)
@@ -1642,3 +1649,6 @@ At least … answers coded with a value	plain: the old condition line without it
 Pattern checks	plain: coding file sheet, each pattern's blind sample with the coder's decisions (backlog 5.6)
 Fits the name	plain: as Pattern confirmation's Fits “…” (backlog 5.6)
 “Second coder” (add it in Method)	plain: the step's own name (tool intercoder), where to add it (backlog 5.6)
+Or one of the codes you use most:	plain: the nine most used codes as buttons (look-up lists show the top few, design round 24)
+The codes you use most	plain: label of that group of buttons
+Or a code you already have:	baseline 2026-12-06
