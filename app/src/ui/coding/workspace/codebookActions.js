@@ -12,6 +12,7 @@ import { methodById, kindOf } from '../../../core/methods.js';
 import { saveFile, datedName } from '../../saveFile.js';
 import { deidSheet, readDeidSheet, applySharedDeid } from '../../../core/sharedDeid.js';
 import { projectTexts } from '../../../core/deidentify.js';
+import { cueMotion } from '../../motion.js';
 
 const CLOSE_PAGE = 10; // answers close to a code shown at a time
 
@@ -235,12 +236,18 @@ export class WorkspaceCodebook {
     this.picked = this.picked.map((c) => (same(c) ? name : c));
   }
 
-  mergeCode(from, into) {
+  // inList: merged from Possible duplicates in Your codes (coding screen).
+  // Lane D (rounds 63 and 65): the kept code is marked where it is in the
+  // list, and the cursor stays in the list on it, not on Next answer.
+  mergeCode(from, into, { inList = false } = {}) {
     const result = this.project.mergeCodes(from, into);
     this.renameInView(from, result.into);
     this.bookCode = result.into;
     this.bookPanel = null;
-    this.focusNext(`book-${result.into}`);
+    if (inList) {
+      cueMotion(`.codeRows [data-code-row="${CSS.escape(result.into)}"]`);
+      this.focusNext(`codeRow-${result.into}`);
+    } else this.focusNext(`book-${result.into}`);
     this.changed();
     const lost = result.lost.length ? ` “${result.into}” kept its own ${result.lost.map((f) => (f === 'rule' ? 'coding rule' : f)).join(' and ')}.` : '';
     this.say(`Merged “${from}” into “${result.into}”.${lost}`);

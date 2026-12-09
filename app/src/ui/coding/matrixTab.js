@@ -165,9 +165,26 @@ function interpretationHtml(ws) {
     ${quotes ? `<p class="small">${plural(quotes, 'quote')} placed in it; they show in the report.</p>` : ''}</section>`;
 }
 
+// Lane D (round 73, stillness): the whole matrix scrolls inside its frame;
+// a redraw of the same sheet (similar answers arriving, Undo, a memo) keeps
+// the place it was scrolled to, both ways.
+let matrixPlace = { key: null, top: 0, left: 0 };
+function keepMatrixPlace(body, key) {
+  const old = $('.matrixWhole .matrixTable', body);
+  if (old && matrixPlace.key === key) matrixPlace = { key, top: old.scrollTop, left: old.scrollLeft };
+  return () => {
+    const table = $('.matrixWhole .matrixTable', body);
+    if (!table) return;
+    if (matrixPlace.key === key) { table.scrollTop = matrixPlace.top; table.scrollLeft = matrixPlace.left; } else matrixPlace = { key, top: 0, left: 0 };
+    table.addEventListener('scroll', () => { matrixPlace = { key, top: table.scrollTop, left: table.scrollLeft }; }, { passive: true });
+  };
+}
+
 function renderWhole(body, ws) {
   const { answers, numbers } = answersOf(ws);
+  const restore = keepMatrixPlace(body, `${location.hash}|${ws.routeNav?.step?.tool ?? ''}|${ws.reportSheet ?? 0}`);
   body.innerHTML = `<div class="matrixStep matrixWhole">${interpretationOf(ws) && ws.routeNav?.step?.tool === 'interpretMatrix' ? interpretationHtml(ws) : ''}${matrixHtml(ws, { answers, numbers, groupNames: groupNamesOf(ws) })}</div>`;
+  restore();
   const it = interpretationOf(ws);
   for (const area of $$('[data-interpret]', body)) {
     area.oninput = () => { setText(it.holder, Number(area.dataset.interpret), area.value); ws.save(); };
