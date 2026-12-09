@@ -54,7 +54,9 @@ jobs:
       - run: npm install --global playwright@1.63.0
       - run: playwright install --with-deps ${{ matrix.browser }}
       - name: Walk every route
-        run: NODE_PATH="$(npm root --global)" BROWSER=${{ matrix.browser }} SHOTS=route-shots node scripts/routes.mjs
+        # Backlog 2.5: laptop routes are walked a second time with a real-size
+        # made-up returning project (FILLED=1, scripts/lib/returning.mjs).
+        run: NODE_PATH="$(npm root --global)" BROWSER=${{ matrix.browser }} SHOTS=route-shots FILLED=1 node scripts/routes.mjs
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

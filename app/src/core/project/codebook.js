@@ -218,11 +218,19 @@ export class ProjectCodebook {
   // name for it. Returns how many words were added.
   bringInSearchTerms(terms, fileName) {
     let added = 0;
-    for (const { term, word } of terms) {
+    for (const { term, word } of terms.filter((t) => !t.formOf)) {
       const key = wordKey(word);
       if (!key || this.studiedWords.includes(key)) continue;
       this.studiedWords = [...this.studiedWords, key];
       if (term && term !== key) this.termNames = { ...this.termNames, [key]: term };
+      added += 1;
+    }
+    // Backlog 6.7: words added to a term, under the word they belong to.
+    for (const { word, formOf } of terms.filter((t) => t.formOf)) {
+      const key = wordKey(formOf);
+      const form = wordKey(word);
+      if (!key || !form || !this.studiedWords.includes(key) || form === key || this.formsOf(key).includes(form)) continue;
+      this.wordForms = { ...this.wordForms, [key]: [...this.formsOf(key), form] };
       added += 1;
     }
     if (added) this.history.add(`Imported ${added} ${added === 1 ? 'search term word' : 'search term words'} from “${fileName}”`, CORPUS);

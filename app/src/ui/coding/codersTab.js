@@ -68,6 +68,16 @@ function onlySampleBox(ws) {
   return `<label class="toggle small"><input type="checkbox" id="onlySample" data-focus="onlySample"${on ? ' checked' : ''}> Only the ${plural(sample.ids.length, 'answer')} of the sample</label>`;
 }
 
+// Round 18 walk: "fingerprints" was among the hardest words for new
+// readers, and "800 answers" beside a sample of 108 left them unsure what
+// is sent. Say what the file holds in the reader's own terms, and that a
+// sample, once started, narrows it.
+function fileHolds(seen, kept, sample) {
+  const what = `its id, your codes and a check that you and your partner have the same answer. Never the answer’s text or memos.`;
+  if (kept) return `The coding file holds, for each of the ${plural(seen, 'answer')} of the sample you have looked at, ${what}`;
+  return `The coding file holds, for each of the ${plural(seen, 'answer')} you have looked at, ${what}${sample ? '' : ' Once you start the sample, it holds only the sample’s answers.'}`;
+}
+
 function savePart(ws) {
   const sample = ws.project.coders.sample;
   const kept = sample && (ws.coderOnlySample ?? true) ? new Set(sample.ids) : null;
@@ -76,7 +86,7 @@ function savePart(ws) {
   const checks = (ws.project.computerTools?.patterns ?? []).some((p) => p.sample?.length);
   return `<li class="coderPart"><h3>Code the sample alone, then export your coding file</h3>
     ${samplePart(ws)}
-    <p class="small">The coding file holds ids, fingerprints and your codes for the ${plural(seen, 'answer')} you have looked at${kept ? ' in the sample' : ''}, never interview text or memos.</p>
+    <p class="small">${fileHolds(seen, kept, sample)}</p>
     ${onlySampleBox(ws)}
     <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have looked at, the answer id, a fingerprint of the answer and your codes. It never holds interview text or memos.</p>
     <label class="cardField"><span>Your name or initials, so the two files can be told apart</span>
@@ -152,7 +162,12 @@ function scoresToCome(ws) {
   const dash = '<td><span aria-hidden="true">–</span><span class="srOnly">not yet</span></td>';
   const row = (name, foot = false) => `<tr><th scope="row">${foot ? '<b>All codes</b>' : esc(name)}</th>${dash.repeat(3)}</tr>`;
   const codes = ws.project.codes.names();
-  return `<h3 class="unitHead" id="answerTitle">Agreement scores</h3>${SCORES_HELP}<div class="satTable alphaTable"><table aria-labelledby="answerTitle">
+  // Round 18 walk (fresh eyes, quantitative): no alpha and no target in
+  // sight before the partner's file comes. The empty scale shows where
+  // alpha will land and what counts (Krippendorff 2004); with a set bar,
+  // the bar's own scale already shows it.
+  const scale = hasBar(ws) && ws.project.coders.bar ? '' : alphaScaleSvg(null);
+  return `<h3 class="unitHead" id="answerTitle">Agreement scores</h3>${SCORES_HELP}${scale}<div class="satTable alphaTable"><table aria-labelledby="answerTitle">
     <thead><tr><th scope="col">Code</th>${SCORE_HEADS}</tr></thead>
     <tbody>${codes.map((c) => row(c)).join('')}</tbody>${usesVariables(ws.project.method) ? '' : `<tfoot>${row('', true)}</tfoot>`}</table></div>`;
 }

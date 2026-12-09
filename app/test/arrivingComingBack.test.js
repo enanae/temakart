@@ -77,7 +77,10 @@ test('a card opens the project first and names the step it was left on (N5)', ()
   const buttons = [...html.matchAll(/<button class="([^"]*)"[^>]*>([^<]*)</g)].map(([, c, text]) => [c, text]);
   assert.deepEqual(buttons[0], ['btn go', 'Open the project'], 'it opens the overview, which has Carry on (re-entry study)');
   assert.doesNotMatch(html, /codes, .* read/, 'the counts are on the overview, not twice');
-  assert.match(buttons[1][0], /away/);
+  // Design round "Coming back tidy": Remove is plain, at the far right; red only in the confirm.
+  assert.match(buttons[1][0], /plainRemove/);
+  assert.doesNotMatch(buttons[1][0], /away/);
+  assert.match(cardHtml(savedWork()[0], true), /class="btn away" data-remove/);
   removeSession(key);
 });
 
