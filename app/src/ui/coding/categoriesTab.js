@@ -23,31 +23,31 @@ function codeCount(ws, code) {
   return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
 }
 
-// One "Move to" line, under the codes of the box holding the chosen code,
-// as in the mockup. Choosing a code (click, or Enter on it) shows the line.
-function moveLine(ws, here) {
-  // Design round 28: loose codes are picked several at a time; a code in a
-  // category is chosen on its own, as before.
-  const picked = here ? [] : ws.pickedCodes();
-  const code = here ? ws.chosenCode : picked[0];
-  const book = ws.project.categories;
-  // Stillness (8 Dec): above the loose codes the line is always there, off
-  // until a code is pressed, so pressing a code does not push the codes
-  // down from under the pointer.
-  if (!code && !here) {
-    if (!book.ordered().length) return '';
-    return `<div class="small moveLine off"><span class="movePair"><span class="moveWhat">Move the codes you press to</span> <select class="moveTo" disabled aria-label="Move the codes you press to"><option>Choose…</option></select></span></div>`;
-  }
-  if (!code) return '';
-  const holders = book.categoriesOf(code);
-  if (here ? !holders.some((c) => c.id === here) : holders.length) return '';
-  const options = book.ordered()
-    .filter((c) => c.id !== here)
-    .map((c) => `<option value="${c.id}">${indent(book, c)}${esc(c.name)}</option>`);
-  if (here) options.unshift(`<option value="loose">Codes in no ${groupWords(ws.project.method).one} yet</option>`);
-  if (!options.length) return '';
-  const what = picked.length > 1 ? `these ${picked.length} codes` : `“${esc(code)}”`;
-  return `<div class="small moveLine"><span class="movePair"><label class="moveWhat" for="moveTo">Move ${what} to</label> <select class="moveTo" id="moveTo" data-focus="moveTo"><option value="">Choose…</option>${options.join('')}</select></span>${here ? alsoInLine(ws, code, holders) : ''}</div>`;
+// Design round 9 Dec ("act on the thing, not a form", 12 of 18): once codes
+// are pressed, each theme says "Move here" itself, instead of a menu that
+// names the themes beside it (direct manipulation with a path that needs no
+// dragging: Hutchins, Hollan and Norman 1985). A code in one theme pressed
+// on its own also gets "Also here" where the kind lets a code sit in more
+// than one place. "Move here" takes it out of every theme it was in.
+let firstMove = true; // the first button takes the focus "moveTo"
+function moving(ws) {
+  const picked = ws.pickedCodes();
+  if (picked.length) return { codes: picked, holders: [] };
+  if (!ws.chosenCode) return null;
+  return { codes: [ws.chosenCode], holders: ws.project.categories.categoriesOf(ws.chosenCode) };
+}
+
+function moveHereHtml(ws, targetId) {
+  const m = moving(ws);
+  if (!m) return '';
+  const loose = targetId === 'loose';
+  if (loose ? !m.holders.length : m.holders.some((c) => c.id === targetId)) return '';
+  const what = m.codes.length > 1 ? `${m.codes.length} codes` : `“${esc(m.codes[0])}”`;
+  const focus = () => { const f = firstMove ? 'moveTo' : `moveHere-${targetId}`; firstMove = false; return f; };
+  const move = `<button class="btn small moveHere" data-move-here="${targetId}" data-focus="${focus()}">Move ${m.codes.length > 1 ? m.codes.length : ''} here<span class="srOnly">: ${what}</span></button>`.replace('Move  here', 'Move here');
+  const also = !loose && m.holders.length && rulesFor(ws.project).parents === 'many'
+    ? ` <button class="btn small moveHere" data-also-here="${targetId}" data-focus="alsoHere-${targetId}">Also here<span class="srOnly">: ${what}</span></button>` : '';
+  return `<div class="moveHereLine">${move}${also}</div>`;
 }
 
 // Design round 57 (expert review D8): where the kind's rules let values
@@ -57,18 +57,6 @@ function moveLine(ws, here) {
 function scaleLine(ws, category) {
   if (!rulesFor(ws.project).exclusive || usesVariables(ws.project.method) || placesAccounts(ws.project.method)) return '';
   return `<label class="toggle small scaleLine"><input type="checkbox" data-exclusive="${category.id}" data-focus="exclusive-${category.id}"${category.exclusive ? ' checked' : ''}> One value per answer (scaling)</label>`;
-}
-
-// Design round 57: where the kind's rules let a code sit in more than one
-// place (Braun and Clarke 2006; King 2012; Charmaz 2014), a code in a
-// category can also go in another.
-function alsoInLine(ws, code, holders) {
-  if (rulesFor(ws.project).parents !== 'many') return '';
-  const book = ws.project.categories;
-  const options = book.ordered().filter((c) => !holders.includes(c))
-    .map((c) => `<option value="${c.id}">${indent(book, c)}${esc(c.name)}</option>`);
-  if (!options.length) return '';
-  return ` <span class="movePair"><label class="moveWhat" for="alsoIn">Also in</label> <select class="moveTo" id="alsoIn" data-focus="alsoIn"><option value="">Choose…</option>${options.join('')}</select></span>`;
 }
 
 // Options show their level by a dash per level, so the tree reads in a list.
@@ -128,7 +116,7 @@ function looseBox(ws) {
       <button class="btn small make" type="submit" data-focus="categoryField">New ${g.one}${picked.length ? ` with ${plural(picked.length, 'code')}` : ''}</button>
       <p class="formError" id="categoryError" role="alert"></p>
     </form>
-    <div class="moveSlot">${moveLine(ws, null)}</div>
+    <div class="moveSlot small">${picked.length ? `${plural(picked.length, 'code')} pressed: press Move here on a ${g.one}.` : moveHereHtml(ws, 'loose') || `Press codes, then Move here on a ${g.one}.`}</div>
     <div class="codes" data-arrows role="group" aria-label="Codes in no ${g.one} yet">${loose.map((code) => codeItem(ws, code)).join('') || (ws.project.codes.names().length ? `<span class="small">None. Every code is in a ${g.one}.</span>` : `<span class="small">No codes yet. Codes you apply while coding show up here.</span>`)}</div>
   </div>`;
 }
@@ -215,8 +203,8 @@ function categoryCard(ws, category) {
   return `<div class="cat${category.parent ? ' sub' : ''}" style="${hlStyle(category.colour)}" data-drop="${category.id}" role="group" aria-label="${esc(level ? `${level}: ${category.name}` : category.name)}">
     ${level ? `<span class="small levelName">${esc(level.charAt(0).toUpperCase() + level.slice(1))}</span>` : ''}
     <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off"></div>
-    <div class="codes" data-arrows role="group" aria-label="${esc(`Codes in ${category.name}`)}">${codes.map((code) => codeItem(ws, code)).join('') || '<span class="small">Drag codes here, or press codes and use “Move to”.</span>'}</div>
-    ${moveLine(ws, category.id)}
+    <div class="codes" data-arrows role="group" aria-label="${esc(`Codes in ${category.name}`)}">${codes.map((code) => codeItem(ws, code)).join('') || '<span class="small">Drag codes here, or press codes and then Move here.</span>'}</div>
+    ${moveHereHtml(ws, category.id)}
     ${scaleLine(ws, category)}
     ${open ? `<div class="catAspects">${aspects}</div>` : ''}
     ${category.difference && !open && (concept || !ws.catOpen?.has(category.id)) ? `<p class="small catDifference">${esc(category.difference)}</p>` : ''}
@@ -405,6 +393,7 @@ function toolTitle(ws, view) {
 }
 
 export function renderCategoriesTab(body, ws) {
+  firstMove = true;
   const views = viewsOf(ws);
   const view = views.includes(ws.categoryView) ? ws.categoryView : 'board';
   const show = { board, map, define, beside, themes: latentThemesHtml }[view];
@@ -487,16 +476,12 @@ function wire(body, ws) {
   });
   for (const chip of $$('[data-drag]', body)) chip.onclick = () => ws.chooseCode(chip.dataset.drag);
   for (const box of $$('[data-exclusive]', body)) box.onchange = () => ws.setExclusive(box.dataset.exclusive, box.checked);
-  const alsoIn = $('#alsoIn', body);
-  if (alsoIn) alsoIn.onchange = () => { if (alsoIn.value) ws.alsoIn(ws.chosenCode, alsoIn.value); };
-  const moveTo = $('#moveTo', body);
-  if (moveTo) {
-    moveTo.onchange = () => {
-      if (!moveTo.value) return;
-      const to = moveTo.value === 'loose' ? null : moveTo.value;
-      if (moveTo.closest('.loose')) ws.moveCodes(ws.pickedCodes(), to); else ws.moveCode(ws.chosenCode, to, moveTo.closest('[data-drop]')?.dataset.drop ?? null);
-    };
-  }
+  for (const button of $$('[data-move-here]', body)) button.onclick = () => {
+    const to = button.dataset.moveHere === 'loose' ? null : button.dataset.moveHere;
+    const picked = ws.pickedCodes();
+    if (picked.length) ws.moveCodes(picked, to); else if (ws.chosenCode) { const code = ws.chosenCode; ws.chosenCode = null; ws.moveCode(code, to); }
+  };
+  for (const button of $$('[data-also-here]', body)) button.onclick = () => { if (ws.chosenCode) ws.alsoIn(ws.chosenCode, button.dataset.alsoHere); };
   for (const input of $$('[data-rename]', body)) {
     input.onchange = () => ws.renameCategory(book.byId(input.dataset.rename), input.value, input);
   }

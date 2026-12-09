@@ -945,7 +945,6 @@ Next cluster	field: cluster (cluster analysis)
 Next answers	plain: the next run of answers
 Mark as read	software: email and feed readers
 ‹ Methods	software: iOS back button names the list it returns to
-Move … to	plain: the same Move to list, for one or several codes pressed together (design round 28)
 Moved the codes … to …	plain: audit trail line for Move to with several codes (design round 28)
 Choose quotes	plain: as Use as quote; opens the passages of a category to quote from, in the report (design round 28)
 Add … to your steps	plain: says what the press does (design round 27, route line tray)
@@ -1315,7 +1314,6 @@ How the … relate	baseline 2026-12-06
 Integrative themes and links	field: King 2012 (integrative themes)
 What is the one idea these codes share? A shared topic is not enough.	field: Braun and Clarke 2019, 2021 (a theme is a shared meaning, not a topic)
 Thematic map	field: Braun and Clarke 2006 (thematic map)
-Also in	plain: a code also put in a second theme or category, where the method allows it (Braun and Clarke 2006; King 2012), design round 57
 Also put the code “…” in “…”	plain: audit trail for a code put in a second category (design round 57)
 One value per answer (scaling)	field: Mayring 2014, scaling structuring: values of a dimension, one per coding unit (design round 57, expert review D8)
 Its relation to the full sample	field: Lombard, Snyder-Duch and Bracken 2002, reporting elements for intercoder reliability (expert review Q9)
@@ -1387,7 +1385,6 @@ Left the answers still to look at: …	plain: design round 58, going back after 
 Read again	plain: design round 58, going back after a change (expert reports, design-sketches/going-back)
 Codes stand	plain: design round 58, going back after a change (expert reports, design-sketches/going-back)
 Since the rerun of “…”	plain: design round 58, Nelson 2020: detection and refinement repeat; answers that joined or left a named pattern are read again
-Move the codes you press to	plain: the same move line as when codes are pressed, shown greyed before any is pressed (layout stability, 8 Dec)
 Computer-assisted grounded theory (Carlsen and Ralund 2022)	field: Carlsen and Ralund 2022 (method name, not offered; method variants item 6)
 The variable “…” applies to every question	field: Neuendorf 2017, unit of analysis and its variables (design round 59, audit trail)
 Questions “…” applies to	field: Neuendorf 2017, a variable and the units it applies to (design round 59)
@@ -1555,3 +1552,6 @@ Same vectors and same similar answers both ways	plain: round 16 cause B4, measur
 NO: … vs …	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
 Bytes sent out during the measurement	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
 The measurement stopped: …	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Move … here : …	plain: “Move here” with the number of codes pressed (design round 9 Dec, act on the thing; replaces “Move … to”)
+Move here	plain: the theme card takes the pressed code (design round 9 Dec, act on the thing; replaces “Move the codes you press to”)
+Also here : …	plain: as “Also in” before; the code also goes in this theme (Braun and Clarke 2006; design round 9 Dec)
