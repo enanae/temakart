@@ -46,7 +46,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { serveDist } from './lib/serveDist.mjs';
-import { countScreen, overLimits, LIMITS as SCREEN_LIMITS, MOST_PRESSES_TO_FIRST_CODE } from './lib/screenLoad.mjs';
+import { countScreen, overLimits, LIMITS as SCREEN_LIMITS, FRAME, MOST_PRESSES_TO_FIRST_CODE } from './lib/screenLoad.mjs';
 import { FAMILIES, OWN, methodById } from '../src/core/methods.js';
 import { layoutProblems } from './lib/benchCheck.mjs';
 import { measureStill, STILL_PX, MOVED_PX } from './lib/stillness.mjs';
@@ -139,7 +139,8 @@ async function axeScreen(page, run, screen) {
 }
 
 async function measure(page, run, screen) {
-  run.screens.push({ screen, counts: await page.evaluate(countScreen) });
+  const { frame, ...counts } = await page.evaluate(countScreen);
+  run.screens.push({ screen, counts }, { screen: FRAME, counts: frame });
   if (AXE) await axeScreen(page, run, screen);
   // design round 37: a full fill means "your next move", so at most one shows.
   await page.waitForTimeout(50); // ui/mainMove.js settles once per frame
@@ -496,6 +497,16 @@ async function overviewAndMemos(page, run) {
   await press(page, run, 'Method');
   await sleep(600);
   await measure(page, run, 'Method panel');
+  // Over-budget screens round (9 Dec): over the work, the Method sheet is
+  // modal: the work behind cannot be pressed, and the scrim closes it.
+  if (await page.locator('.sheetScrim:not([hidden])').count()) {
+    if (!(await page.evaluate(() => document.querySelector('#tabBody')?.inert))) run.problems.push('the work behind the Method sheet can still be pressed');
+    await page.mouse.click(40, 300);
+    await sleep(300);
+    if (await page.locator('#projectMethod:not([hidden])').count()) run.problems.push('a press on the scrim did not close the Method sheet');
+    else if (await page.evaluate(() => document.querySelector('#tabBody')?.inert)) run.problems.push('the work stayed out of reach after the Method sheet closed');
+    else run.seen.add('Method sheet modal over the work');
+  }
   await press(page, run, /^Memos( \d+)?$/);
   await sleep(600);
   // Design round 29, part 3: on a laptop Memos opens in the side sheet
@@ -669,7 +680,7 @@ function heaviest(runs) {
 // returns how many are over. On GitHub the list also goes to the summary.
 function reportLoad(runs) {
   const rows = heaviest(runs).sort((a, b) => a.size.localeCompare(b.size) || b.counts.wordsInView - a.counts.wordsInView);
-  const over = rows.map((row) => ({ ...row, over: overLimits(row.counts, row.size) }));
+  const over = rows.map((row) => ({ ...row, over: overLimits(row.counts, row.size, row.screen) }));
   const table = ['| Device | Screen | Words in view | Words | Screens tall | Press in view | Press | Closed folds | Filled | Over limits |', '|---|---|---|---|---|---|---|---|---|---|'];
   console.log(`\nWhat each screen asks of a person (heaviest over all routes; limits: ${JSON.stringify(SCREEN_LIMITS)})`);
   for (const row of over) {

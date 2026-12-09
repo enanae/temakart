@@ -1,6 +1,7 @@
 // The part of the working screen that belongs to the project, in
 // both screens: the Method panel, memos, and the project history as a
 // plain list. How the computer helps is changed on the method screen.
+import { holdBehind, releaseBehind } from './modalSheet.js';
 import { $, esc } from './dom.js';
 import { methodPanelHtml, wireMethodPanel } from './methodPanel.js';
 import { renderMemosStep } from './memosStep.js';
@@ -134,6 +135,7 @@ export function wireProjectBar(container, { project, method, explain = null, mem
     const name = openName();
     for (const { box, button } of Object.values(panels)) { box.hidden = true; button.setAttribute('aria-expanded', 'false'); }
     sheetClosed(close);
+    releaseBehind();
     if (focus && name) panels[name].button.focus();
     return name !== null;
   };
@@ -146,6 +148,7 @@ export function wireProjectBar(container, { project, method, explain = null, mem
     button.setAttribute('aria-expanded', 'true');
     sheetOpened(close, box);
     show();
+    if (name === 'method') holdBehind(box, () => close({ focus: true }));
   };
   panels.method.button.onclick = () => toggle('method');
   panels.history.button.onclick = () => toggle('history');
