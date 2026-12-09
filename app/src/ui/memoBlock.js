@@ -30,7 +30,7 @@ export function memoBlockHtml(about, memos, writing, { heading = 'Memos' } = {})
       <div class="nav"><button class="btn small make" type="submit" data-focus="memoSave">Save memo</button><button class="btn small" type="button" data-memo-cancel="${esc(key)}">Cancel</button></div>
     </form>` : '';
   return `<div class="memos">
-    <div class="memoHead"><b>${esc(heading)}</b><button class="btn small make" data-memo-open="${esc(key)}" data-focus="memo-${esc(key)}" aria-expanded="${open}">Write a memo</button></div>
+    <div class="memoHead"><b>${esc(heading)}</b><button class="btn small make" data-memo-open="${esc(key)}" data-focus="memo-${esc(key)}" aria-expanded="${open}" aria-keyshortcuts="W">Write a memo <kbd class="keyHint" aria-hidden="true">W</kbd></button></div>
     ${form}${memoList(memos)}
   </div>`;
 }

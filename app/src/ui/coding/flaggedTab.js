@@ -19,6 +19,7 @@ import { PATTERN_PREFIX, checkablePatterns, patternItems, setPatternBar, pattern
 export { FLAG_KINDS };
 import { hlName } from '../highlight.js';
 import { $, $$, esc } from '../dom.js';
+import { keyHandler } from '../keys.js';
 import { plural } from '../plural.js';
 import { closenessLabel } from '../../core/closeness.js';
 import { typicalOrder } from '../../core/groupRuns.js';
@@ -470,15 +471,22 @@ function wire(body, ws, open, code, lists, pattern) {
       if (event.key === 'Enter' && $('#flagNext', body)) { event.preventDefault(); $('#flagNext', body).click(); }
     };
   }
-  const keys = { y: ['addCode', 'keepCode', 'outlierOpen', 'patternFits'], n: ['notThis', 'removeCode', 'outlierRead', 'patternNot'], j: ['flagSkip', 'flagNext'], x: ['negativeCase'], 0: ['nonAnswer'] };
-  document.onkeydown = (event) => {
-    if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
-    const ids = keys[event.key.toLowerCase()];
-    const button = ids?.map((id) => $(`#${id}`, body)).find(Boolean);
-    if (!button) return;
-    event.preventDefault();
+  // Round 76: one meaning per key. Y and N decide and keep you in the
+  // list; Delete removes a code (Ctrl+Z undoes it); Enter opens.
+  const press = (...ids) => () => {
+    const button = ids.map((id) => $(`#${id}`, body)).find(Boolean);
+    if (!button) return false;
     button.click();
   };
+  document.onkeydown = keyHandler({
+    yes: press('addCode', 'keepCode', 'patternFits'),
+    no: press('notThis', 'outlierRead', 'patternNot'),
+    remove: press('removeCode'),
+    open: press('outlierOpen'),
+    next: press('flagSkip', 'flagNext'),
+    negativeCase: press('negativeCase'),
+    nonAnswer: press('nonAnswer'),
+  });
 }
 
 // The guidelines round (8 Dec): on a laptop the step's patterns and codes

@@ -1,0 +1,74 @@
+// D3, design round 76 (9 Dec 2026): keys you learn once. One table says
+// what each key means, and it means that on every screen (Raskin, The
+// Humane Interface: habituation needs monotony). Screens say which of
+// these meanings they offer; they never pick their own letter.
+//
+//   document.onkeydown = keyHandler({ yes: () => …, no: () => … })
+//   kbd('Y')  the key on its button, hidden from screen readers so the
+//             button's name stays the same (aria-keyshortcuts says it)
+//
+// Letters act only outside text fields. A key pressed with Ctrl, Cmd or
+// Alt is the browser's or the system's, except AltGr, which Norwegian and
+// other layouts need for symbols (Windows reports AltGr as Ctrl+Alt).
+
+export const MEANINGS = {
+  j: 'next', k: 'back', d: 'mostDifferent', s: 'nextSimilar',
+  y: 'yes', n: 'no', b: 'borderline',
+  x: 'negativeCase', 0: 'nonAnswer', r: 'replace',
+  m: 'meaningUnit', c: 'codeField', w: 'memo',
+  Delete: 'remove', Backspace: 'remove',
+  ' ': 'tick', Enter: 'open',
+};
+
+const FIELD = 'input, select, textarea, [contenteditable="true"]';
+// Enter and Space already press a focused control; the key's own meaning
+// is only for when focus rests on the work itself.
+const CONTROL = 'button, a[href], summary, [role="button"], [role="tab"], [role="option"], [role="checkbox"], [role="radio"], [role="menuitem"]';
+
+const inField = (target) => Boolean(target?.closest?.(FIELD));
+const onControl = (target) => Boolean(target?.closest?.(CONTROL));
+const altGraph = (event) => event.getModifierState?.('AltGraph') ?? false;
+
+export function pressedWithModifier(event) {
+  return (event.ctrlKey || event.metaKey || event.altKey) && !altGraph(event);
+}
+
+// The meaning of a key press, or null when the key is not the app's here.
+// Digits are the Nth choice in a row: { meaning: 'choice', n }.
+export function meaningOf(event) {
+  if (pressedWithModifier(event) || inField(event.target)) return null;
+  if (/^[1-9]$/.test(event.key)) return { meaning: 'choice', n: Number(event.key) };
+  const meaning = MEANINGS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+  if (!meaning) return null;
+  if ((meaning === 'open' || meaning === 'tick') && onControl(event.target)) return null;
+  return { meaning, n: 0 };
+}
+
+// actions: { meaning: (event, n) => … }. An action that returns false
+// leaves the key to the browser (nothing to do here after all).
+export function keyHandler(actions) {
+  return (event) => {
+    const found = meaningOf(event);
+    const act = found && actions[found.meaning];
+    if (!act) return;
+    if (act(event, found.n) === false) return;
+    event.preventDefault();
+  };
+}
+
+// Keys that work the same on every screen, so no screen wires them:
+// W writes a memo where a "Write a memo" button is in view.
+const MEMO = '[data-memo-open][aria-expanded="false"], #famMemoOpen[aria-expanded="false"]';
+const shown = (el) => el.getClientRects().length > 0;
+export function watchAppKeys(doc = document) {
+  doc.addEventListener('keydown', keyHandler({
+    memo: () => {
+      const button = [...doc.querySelectorAll(MEMO)].find(shown);
+      if (!button) return false;
+      button.click();
+    },
+  }));
+}
+
+const SHOWN = { Delete: '⌫', Backspace: '⌫', ' ': 'Space' };
+export const kbd = (key) => `<kbd class="keyHint" aria-hidden="true">${SHOWN[key] ?? key}</kbd>`;

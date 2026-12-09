@@ -452,7 +452,6 @@ Map of all answers (picture)	baseline 2026-12-06
 Map of all …. This is a picture: every … is also in the list. Arrow keys move between dots, Enter opens one in the list, Esc goes back to the list.	baseline 2026-12-06
 Map of all …s	baseline 2026-12-06
 Map with …, each shown by its count. The chosen one is drawn with a dashed outline. This is a picture: they are also listed beside it. Arrow keys move between them, Enter opens one.	baseline 2026-12-06
-Map …	baseline 2026-12-06
 Mark saturated	baseline 2026-12-06
 Marton (1986)	baseline 2026-12-06
 Matched	baseline 2026-12-06
@@ -1151,7 +1150,7 @@ Memo: does “…” hold together?	field: Braun and Clarke phase 4, does the th
 Choose the code it moves to	plain: the codes of the column an answer was moved to (guidelines round 8 Dec (review columns))
 Remove “…” from this answer	guide
 Answer from …	plain: the student who gave the answer (guidelines round 8 Dec (review columns))
-Fits F	plain: Reviewing themes keeps an answer that fits its theme, key F (guidelines round 8 Dec (review columns))
+Fits Y	plain: Reviewing themes keeps an answer that fits its theme, key F (guidelines round 8 Dec (review columns)) (round 76: Y fits on every screen)
 Your categories. Press two to compare them: the first is A. Pressing A or B again swaps them.	plain: design round 50, direct manipulation; A and B as in the step
 Press two categories on the drawing	plain: design round 50, press as everywhere in the app
 Choose two codes or categories	plain: the step's own words since design round 4
@@ -1686,3 +1685,6 @@ Count over	plain: screen reader name for the Counts per category switch (round 1
 Students with each …	field: Mayring 2014 summative step, frequency of each category across the sample (round 19, 2026-12-09)
 Back to step 1	plain: same form as "Back to step N" (design round Moving on early); fifth first-hour measure: the second visit before step 2 goes back to De-identify
 Go to step 2	plain: same form as "Go to step N" (baseline); fifth first-hour measure: the second visit asks only the open question
+Backspace	software: shown as ⌫ (ui/keys.js), the symbol macOS menus and Apple's keyboard shortcut lists use for the Delete key (Backspace on Windows), round 76 (D3); a symbol, so Remove stays the one word for the act
+Space	software: the space bar as named in Gmail, GitHub and macOS keyboard shortcut lists, round 76 (D3)
+Write a memo W	plain: "Write a memo" with its key W, the first letter of the button's own word (round 76)

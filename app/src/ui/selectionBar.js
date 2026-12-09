@@ -310,14 +310,6 @@ function selectWordAt(event) {
   selection.addRange(range);
 }
 
-function onKey(event) {
-  if (event.key.toLowerCase() !== 'u' || event.metaKey || event.ctrlKey || event.altKey) return;
-  if (event.target.closest('input, select, textarea, .kwicPanel')) return;
-  const answer = document.querySelector('.quote');
-  if (!workspace || !answer || !corpusToolOn(workspace.project, 'concordance')) return;
-  event.preventDefault();
-  openUses(workspace, '', answer);
-}
 
 function button(label, className, onClick) {
   const b = document.createElement('button');
@@ -395,5 +387,4 @@ export function wireSelectionBar(ws) {
   let timer = null;
   document.addEventListener('selectionchange', () => { clearTimeout(timer); timer = setTimeout(place, 120); });
   document.addEventListener('pointerup', selectWordAt);
-  document.addEventListener('keydown', onKey);
 }

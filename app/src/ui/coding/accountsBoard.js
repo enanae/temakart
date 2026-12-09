@@ -9,6 +9,7 @@
 // reaches (Åkerlind 2005). The category the student's own
 // codes point to is shown on the card, never placed without a press.
 import { wireBoard } from '../board.js';
+import { keyHandler } from '../keys.js';
 import { cueMotion } from '../motion.js';
 import { hlName, hlStyle } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
@@ -104,7 +105,7 @@ export function renderAccountsBoard(body, ws) {
     <h2 class="toolHead">Place each account</h2>
     <p class="small"><span>${placed} of ${plural(accounts.length, 'student')} placed</span>${rulerHtml(placed, accounts.length)}</p>
     <p data-help="">Åkerlind (2005): a category of description is a way of seeing, expressed by a whole account. Read each student’s answers together and place the account in the most inclusive ${g.one} it reaches. Your codes stay as working notes; the line on each card says where they point. Students are counted by where their accounts are placed.</p>
-    <p class="keyLine small">Keys on an account: 1 to ${Math.min(9, columns.length)} places it in that column, 0 takes it out.</p>
+    <p class="keyLine small">Keys on an account: 1 to ${Math.min(9, columns.length)} places it in that column, ⌫ moves it back to Not placed yet.</p>
     ${batchHtml(ws)}
     <div class="reviewBoard reviewTiles" role="list">
       ${tileHtml(ws, null, groups.get(OUT), accounts.length, null)}
@@ -246,12 +247,12 @@ function wire(body, ws, columns) {
     place(card, book.byId(card.dataset.from));
   };
   for (const card of $$('.accountCard', body)) {
-    card.onkeydown = (event) => {
-      if (event.target !== card || event.metaKey || event.ctrlKey || event.altKey) return;
-      const n = Number(event.key);
-      if (event.key === '0') { event.preventDefault(); place(card, null); return; }
-      if (n >= 1 && n <= Math.min(9, columns.length)) { event.preventDefault(); place(card, columns[n - 1]); }
-    };
+    // Round 76: ⌫ (Delete or Backspace) moves it back to Not placed yet, as that key removes everywhere.
+    const keys = keyHandler({
+      remove: () => place(card, null),
+      choice: (_, n) => (n <= Math.min(9, columns.length) ? place(card, columns[n - 1]) : false),
+    });
+    card.onkeydown = (event) => { if (event.target === card) keys(event); };
   }
   wireBoard(body, {
     cards: '.accountCard',
