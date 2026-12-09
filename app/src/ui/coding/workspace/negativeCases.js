@@ -1,7 +1,8 @@
 // Negative cases and outliers, and comparing groups of students.
 // Methods of CodingWorkspace (ui/coding/codingWorkspace.js), kept in their own
 // file to keep each file short; codingWorkspace.js mixes them into its prototype.
-import { closeButNotCoded, codedButUnlike, closenessWithin, closestOtherCode, pickAnswers, groupSameText } from '../../../core/challenge.js';
+import { closeButNotCoded, codedButUnlike, closenessWithin, closestOtherCode, pickAnswers, groupSameText, sameText } from '../../../core/challenge.js';
+import { nonAnswerIds, wholeUnit, UNIT_ROLES, REASONS } from '../../../core/meaningUnits.js';
 
 export class WorkspaceNegativeCases {
   // ---- challenge a code ----
@@ -9,10 +10,28 @@ export class WorkspaceNegativeCases {
     return this.project.codes.answersWith(code).map((id) => this.indexById.get(id)).filter((i) => i !== undefined);
   }
 
+  // ---- non-answers (design round "Short answers and non-answers", 9 Dec) ----
+  // Indexes of the answers the person set aside as non-answers.
+  nonAnswerIndexes() {
+    return new Set([...nonAnswerIds(this.project.judgements)].map((id) => this.indexById.get(id)).filter((i) => i !== undefined));
+  }
+
+  // Sets one answer aside as a non-answer, with every answer in exactly the
+  // same words ("vet ikke" from four students is one decision). Returns
+  // the indexes set aside.
+  setNonAnswer(index) {
+    const words = sameText(this.answers[index].text);
+    const same = this.answers.map((a, i) => (sameText(a.text) === words ? i : -1)).filter((i) => i >= 0);
+    for (const i of same) this.project.markUnit(wholeUnit(this.answers[i].id), UNIT_ROLES.NOT_RELEVANT, REASONS.NON_ANSWER, this.studentName(i).toLowerCase());
+    this.changedInPlace();
+    return same;
+  }
+
   challenge(code) {
     const decisions = this.project.challengeOf(code);
     const asIndexes = (ids) => ids.map((id) => this.indexById.get(id)).filter((i) => i !== undefined);
-    const coded = this.indexesWith(code);
+    const left = this.nonAnswerIndexes();
+    const coded = this.indexesWith(code).filter((i) => !left.has(i));
     // A student whose code came from a KODER column counts once, by the
     // answer that fits the code best, not by all of their answers.
     const hasCode = (id) => this.project.codes.codesOf(id).some((c) => c.toLocaleLowerCase() === code.toLocaleLowerCase());
@@ -21,10 +40,10 @@ export class WorkspaceNegativeCases {
     const groups = [...coded.filter((i) => !inGroup.has(i)).map((i) => [i]), ...together];
     const examples = pickAnswers(this.vectors, groups);
     const texts = this.answers.map((a) => a.text);
-    const skip = new Set([...asIndexes(decisions.notThis), ...coded]);
+    const skip = new Set([...asIndexes(decisions.notThis), ...coded, ...left]);
     return {
       close: groupSameText(closeButNotCoded(this.vectors, examples, skip), texts),
-      unlike: codedButUnlike(this.vectors, examples, texts, new Set(asIndexes(decisions.kept))),
+      unlike: codedButUnlike(this.vectors, examples, new Set(asIndexes(decisions.kept))),
       spread: closenessWithin(this.vectors, examples),
       codedCount: examples.length,
       together,

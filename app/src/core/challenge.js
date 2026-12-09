@@ -4,10 +4,6 @@
 // of the code). It never gives an agreement score: it points, she decides.
 import { dot } from './neighbours.js';
 import { SIMILAR } from './closeness.js';
-import { wordCount } from './units.js';
-import { saysEnough } from './wordCounts.js';
-
-const MIN_WORDS = 5; // shorter answers carry too little meaning to call "unlike"
 const MIN_CODED = 3; // "unlike the others" needs others to compare with
 const UNLIKE_MARGIN = 0.1; // this far below the code's typical closeness
 
@@ -32,13 +28,16 @@ export function closeButNotCoded(vectors, coded, skip = new Set()) {
 
 // Coded answers that sit far from the rest of the code: their mean
 // closeness to the other coded answers is well below the code's median.
-// Very short answers are never flagged. kept: indexes already kept.
+// kept: indexes already kept. Short answers are flagged like any other
+// (design round "Short answers and non-answers", 9 Dec: on a survey most
+// short answers are real ones, such as "Uenighet", and they are not
+// flagged more often than long ones). Non-answers are left out before.
 // Returns [{ index, closeness }] furthest first.
-export function codedButUnlike(vectors, coded, texts, kept = new Set()) {
+export function codedButUnlike(vectors, coded, kept = new Set()) {
   const spread = closenessWithin(vectors, coded);
   if (!spread) return [];
   return spread.all
-    .filter((c) => c.closeness < spread.cut && wordCount(texts[c.index]) >= MIN_WORDS && saysEnough(texts[c.index]) && !kept.has(c.index))
+    .filter((c) => c.closeness < spread.cut && !kept.has(c.index))
     .sort((a, b) => a.closeness - b.closeness);
 }
 
