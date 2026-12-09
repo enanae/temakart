@@ -58,16 +58,15 @@ export class WorkspaceNegativeCases {
   // belongs: "Apply the code" (true) or "Not this" (false), for the first
   // answer in "Close in meaning, but not coded".
   // shown: the answer on screen, when skipped ones moved it (design round 30).
-  // options.suggested: false where the person decided before seeing the
-  // computer's view (random sample); options.step names it in the audit trail.
-  decideClose(belongs, why, shown = null, { suggested = true, step = 'Negative cases' } = {}) {
+  decideClose(belongs, why, shown = null) {
+    const step = 'Negative cases';
     const code = this.challengeCode;
     const first = shown ?? this.challenge(code).close[0];
     // Answers with the same words are one decision (user test round 3).
     const answers = first.same.map((i) => this.answers[i]);
     const who = this.whoOf(first.same);
     for (const answer of answers) {
-      if (belongs) this.project.codeAnswer(answer.id, code, Date.now(), { suggested });
+      if (belongs) this.project.codeAnswer(answer.id, code, Date.now(), { suggested: true });
       else this.project.challengeOf(code).notThis.push(answer.id);
     }
     if (belongs) this.project.history.add(`${step}, “${code}”: applied the code to ${who}`, { note: why });

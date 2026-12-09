@@ -1290,6 +1290,14 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .pageHead p{margin:0}
 .homePage{display:grid;gap:16px}
 .homeTitle{margin:0;font-size:var(--t-large);line-height:1.25} /* the page heading here, since the step heading is hidden */
+/* Design round A6: what a separate analysis copied from the file's first one, as marks. */
+.carried{margin:.25rem 0 .75rem}.carried p{margin:0 0 .25rem}
+.carriedMarks{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline}
+.carried .mark{display:inline-block;width:1.1em;font-weight:700}.carried .mark.yes{color:var(--ink)}.carried .mark.no{color:var(--soft)}
+.carriedDeid summary{cursor:pointer}
+/* Design round A6: one card per file, a row per analysis, a new analysis at its foot. */
+.carryCard .analysis + .analysis{border-top:1px solid var(--line);margin-top:.75rem;padding-top:.75rem}
+.carryCard .addAnalysis{margin-top:.75rem}
 .homePage .lede{margin:0}
 .homeWhere{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .homeWhere p{margin:0}
@@ -2502,3 +2510,22 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 
 /* Lane C, round 19 walk: the alpha target beside how the coding files travel */
 .cmpTop>div:has(>.coderTop){flex:1}.coderTop{display:flex;flex-wrap:wrap;gap:0 40px;align-items:end}.coderTop .hdAlpha{width:380px}
+/* D3 part 2, round 76: "Find a step, code or action" (command palette). A modal dialog near the top, like the palettes in VS Code and GitHub; the page dims as behind the Method sheet. */
+.palette{padding:0;border:1px solid var(--line);border-radius:10px;width:min(560px,calc(100vw - 32px));margin:12vh auto auto;box-shadow:0 12px 40px rgba(20,30,40,.18);background:var(--paper)}
+.palette::backdrop{background:rgba(20,30,40,.32)}
+.paletteBody{padding:16px;display:grid;gap:8px}
+.palette h2{font-size:var(--t-title3);margin:0}
+#paletteList{max-height:50vh;overflow-y:auto;overscroll-behavior:contain}
+.paletteGroup{font-size:var(--t-foot);color:var(--soft);padding:8px 8px 2px}
+.paletteLine{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:40px;padding:0 8px;border-radius:8px;cursor:pointer}
+.paletteLine:hover{background:var(--hover)}
+.paletteLine[aria-selected="true"]{background:color-mix(in srgb,var(--dblue) 10%,var(--paper));box-shadow:inset 3px 0 0 var(--dblue)}
+.palette .paletteLine kbd.keyHint{display:inline-block} /* the palette is where keys are found: always shown */
+#paletteCount{margin:0;color:var(--soft)}
+/* Round 76: the lines of "Keys: ..." under the work are read in the palette (Keys on this screen) instead; they stay in the page for the fields they describe to screen readers. */
+main .keyLine,main p.keyHint{display:none!important}
+.paletteLine.note{cursor:default;color:var(--soft)}
+body.lettersOff :is(.btn kbd.keyHint,.keysOnly){display:none}
+.paletteOpen{margin-left:auto;margin-right:8px}
+body:not(.keysInUse) .paletteOpen{display:none}
+.palette .paletteLine kbd.keyHint{white-space:nowrap}

@@ -20,7 +20,7 @@ function labelsOf(ws, pattern) {
   const mine = pattern.answerIds.map((id) => ws.indexById.get(id)).filter((i) => i !== undefined);
   return patternLabels({
     answers: ws.answers,
-    codesOf: (id) => ws.project.codes.codesOf(id),
+    codesOf: (id) => ws.project.ownCodesOf(id),
     patternCodes: chosenCodes(ws, pattern),
     read: (i) => ws.isRead(i),
     checked: pattern.checked ?? {},
@@ -43,7 +43,9 @@ function resultHtml(result, name) {
 export function patternTestHtml(ws, pattern) {
   const labels = labelsOf(ws, pattern);
   const head = '<h3 class="small" id="patternTestHead">Second test: can the computer find the pattern from your coding?</h3>';
-  const used = codesInPattern(pattern.answerIds, (id) => ws.project.codes.codesOf(id));
+  // Codes imported from the data file were made before the pattern
+  // existed, so the test learns only from codes applied in the app.
+  const used = codesInPattern(pattern.answerIds, (id) => ws.project.ownCodesOf(id));
   if (!used.length) return `<section class="patternTest" aria-labelledby="patternTestHead">${head}<p class="small">Code the pattern’s answers in Pattern refinement; the test learns from your codes.</p></section>`;
   const chosen = new Set(chosenCodes(ws, pattern).map((c) => c.toLocaleLowerCase()));
   const chips = used.map(({ code, n }, k) => {

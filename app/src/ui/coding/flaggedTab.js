@@ -28,7 +28,7 @@ import { misleadLine } from '../../core/computerHelp.js';
 import { markedHtml } from './parts.js';
 import { searchedWith } from '../../core/closeToCode.js';
 import { whyThisOneSvg } from './helpDrawings.js';
-import { fromSearch, sampleOf, seedFor, nearestCoded, wouldSuggest, agreement, SAMPLE_SIZE, PATTERN_HALF, patternFit } from '../../core/suggestionSources.js';
+import { fromSearch, PATTERN_HALF, patternFit } from '../../core/suggestionSources.js';
 import { freezeSample } from '../../core/patterns.js';
 import { wirePatternTest } from './patternTestView.js';
 import { openUses } from '../concordancePanel.js';
@@ -73,6 +73,8 @@ function tabsOf(ws) {
   const fallback = ws.tab === 'outliers' ? FLAG_KINDS.OUTLIERS : sampleMode(ws) ? FLAG_KINDS.SUGGESTIONS : (KIND_OF_TOOL[tool] ?? FLAG_KINDS.NEGATIVE);
   const choice = ws.flagChoice?.tab === ws.tab && ws.flagChoice?.tool === tool ? ws.flagChoice.kind : null;
   const open = choice ?? fallback;
+  // 9 Dec: Pattern confirmation checks the patterns, in one list.
+  if (sampleMode(ws)) return { shown: [FLAG_KINDS.SUGGESTIONS], open: FLAG_KINDS.SUGGESTIONS };
   const on = (t) => toolOn(ws.project, t);
   const codesOn = on('growTheme') || on('negativeCases');
   const shown = [
@@ -98,23 +100,14 @@ const HIDDEN_SIDE = `<div class="flagSide hiddenSide">
     <p class="small">What the computer compared it with shows after you decide, so your own reading comes first.</p>
   </div>`;
 
-// Where the Suggestions come from (core/suggestionSources.js): a random
-// sample in Pattern confirmation; else a search from the code's definition
-// and its answers when it has a definition; else the answers close to a
-// coded answer. { kind, items, state, error }.
+// Where the Suggestions come from (core/suggestionSources.js): a search
+// from the code's definition and its answers when it has a definition;
+// else the answers close to a coded answer. { kind, items, state, error }.
+// (Pattern confirmation checks patterns only, so no code sample here.)
 function suggestionsOf(ws, code, close) {
   const coded = ws.indexesWith(code);
   const notThis = ws.project.challengeOf(code).notThis.map((id) => ws.indexById.get(id)).filter((i) => i !== undefined);
   const decided = new Set([...coded, ...notThis]);
-  if (sampleMode(ws)) {
-    ws.flagSamples ??= new Map();
-    if (!ws.flagSamples.has(code)) {
-      const uncoded = ws.answers.map((_, i) => i).filter((i) => !decided.has(i));
-      ws.flagSamples.set(code, sampleOf(uncoded, seedFor(ws.project.computerTools.seed, code)));
-    }
-    const items = ws.flagSamples.get(code).filter((i) => !decided.has(i)).map((i) => ({ index: i, same: [i], ...nearestCoded(ws.vectors, i, coded) }));
-    return { kind: 'sample', items };
-  }
   const definition = ws.project.codeCards.of(code).definition.trim();
   if (!definition) return { kind: 'close', items: close, coded: coded.length };
   const search = ws.closeSearch;
@@ -142,37 +135,30 @@ function listsOf(ws, code) {
   return lists;
 }
 
-const tabName = (ws, kind) => (kind === FLAG_KINDS.SUGGESTIONS && sampleMode(ws) ? 'Random sample' : TAB_NAMES[kind]);
+const tabName = (ws, kind) => (sampleMode(ws) ? 'Pattern confirmation' : TAB_NAMES[kind]);
 
 function tabsHtml(ws, shown, open, lists) {
   if (shown.length < 2) return '';
   return `<div class="seg flagTabs" role="group" data-arrows aria-label="What the computer flagged">${shown.map((kind) => `<button class="${kind === open ? 'on' : ''}" aria-pressed="${kind === open}" data-flag-kind="${kind}" data-focus="flag-${kind}">${tabName(ws, kind)} <span class="count">${lists[kind].length}</span></button>`).join('')}</div>`;
 }
 
-// Design round 42: in Pattern confirmation the named patterns come first,
-// so a pattern's name is checked as well as the codes.
+// Design round 42: Pattern confirmation checks the names of the patterns;
+// 9 Dec (imported codes round): patterns only, codes reach it through
+// their pattern's second test.
 function codePicker(ws, codes, code, patterns = [], pattern = null) {
   const value = pattern ? PATTERN_PREFIX + pattern.id : code;
   const options = [
     ...patterns.map((p) => [PATTERN_PREFIX + p.id, `Pattern “${p.name}” (${plural(p.answerIds.length, 'answer')})`]),
     ...codes.map((c) => [c.code, `${c.code} (${plural(c.students, 'student')})`]),
   ];
-  return `<label class="pick challengePick"><span><b>${patterns.length ? 'Pattern or code to check' : 'Code to check'}</b></span>
+  return `<label class="pick challengePick"><span><b>${patterns.length ? 'Pattern to check' : 'Code to check'}</b></span>
     <select class="field" id="challengeCode" data-focus="challengeCode">${options.map(([v, text]) => `<option value="${esc(v)}" ${v === value ? 'selected' : ''}>${esc(text)}</option>`).join('')}</select></label>`;
 }
 
 // What the list is, in one line above the answer.
 function sourceLine(ws, code, source) {
-  if (source.kind === 'sample') return `<p class="small">A random sample of ${SAMPLE_SIZE} answers without “${esc(code)}”. Decide for each; then you see whether the computer would have suggested it.</p>`;
   if (source.kind === 'search') return `<p class="small">Answers without “${esc(code)}”, most similar to ${searchedWith(true, source.coded)} first.</p>`;
   return '';
-}
-
-function sampleDone(ws, code) {
-  const log = ws.sampleLog?.get(code) ?? [];
-  if (!log.length) return `<p class="small" tabindex="-1" data-focus="closeEnd">Every answer in the sample has “${esc(code)}” already.</p>`;
-  const a = agreement(log);
-  return `<p tabindex="-1" data-focus="closeEnd"><b>Random sample done.</b> You applied “${esc(code)}” to ${a.added} of ${plural(a.decided, 'answer')}; the computer would have suggested ${a.suggested}. You agreed on ${a.agreed} of ${a.decided}.</p>`;
 }
 
 function suggestionHtml(ws, code, list, hidden, source) {
@@ -184,7 +170,6 @@ function suggestionHtml(ws, code, list, hidden, source) {
   const shown = shownHtml(ws, shownKey(ws, FLAG_KINDS.SUGGESTIONS, code));
   if (shown) return shown;
   if (!list.length) {
-    if (source.kind === 'sample') return sampleDone(ws, code);
     if (source.kind === 'close' && !source.coded) return `<p class="small" tabindex="-1" data-focus="closeEnd">Write a definition of “${esc(code)}” in the codebook, or code an answer with it, first. A code's name alone says too little.</p>`;
     return `<p class="small" tabindex="-1" data-focus="closeEnd">No answer without “${esc(code)}” is similar to the coded ones.</p>`;
   }
@@ -245,22 +230,18 @@ export function renderFlaggedTab(body, ws) {
     body.innerHTML = `${help}${readyLineHtml(ws, 'The computer compares each answer with the answers closest to it.', { waiting: true, rows: 6 })}`;
     return;
   }
+  if (sampleMode(ws)) {
+    renderPatternCheck(body, ws, help);
+    return;
+  }
   const codes = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
   if (ws.challengeCode && !codes.some((c) => c.code === ws.challengeCode)) ws.challengeCode = null;
   const code = ws.challengeCode ?? codes[0]?.code ?? null;
   ws.challengeCode = code;
-  const patterns = checkablePatterns(ws);
-  // A pattern is checked first when there is one, until a code is picked.
-  if (!ws.checkPicked || !patterns.some((p) => p.id === ws.checkPattern)) ws.checkPattern = ws.checkPicked && ws.checkPattern === null ? null : patterns[0]?.id ?? null;
-  const pattern = open === FLAG_KINDS.SUGGESTIONS ? patterns.find((p) => p.id === ws.checkPattern) ?? null : null;
   const lists = listsOf(ws, code);
-  const sample = pattern ? patternItems(ws, pattern) : null;
-  if (pattern) lists[FLAG_KINDS.SUGGESTIONS] = sample.filter((x) => !(ws.answers[x.index].id in (pattern.checked ?? {})));
   const tabs = tabsHtml(ws, shown, open, lists);
   let panel;
-  if (pattern) {
-    panel = codePicker(ws, codes, code, patterns, pattern) + patternHtml(ws, pattern, sample);
-  } else if (open === FLAG_KINDS.OUTLIERS) {
+  if (open === FLAG_KINDS.OUTLIERS) {
     panel = outlierHtml(ws, lists[FLAG_KINDS.OUTLIERS]);
   } else if (!code) {
     const step = ws.routeNav.nameOf(['readCode'], 'the coding step');
@@ -269,31 +250,36 @@ export function renderFlaggedTab(body, ws) {
     const whole = lists.together.length
       ? `<p data-help="">${plural(lists.together.length, 'student')} got this code from the file's codes column, which codes the whole student. For each, the computer uses the one answer closest to the code's other answers.</p>`
       : '';
-    panel = codePicker(ws, codes, code, open === FLAG_KINDS.SUGGESTIONS ? patterns : []) + whole + (open === FLAG_KINDS.SUGGESTIONS
+    panel = codePicker(ws, codes, code) + whole + (open === FLAG_KINDS.SUGGESTIONS
       ? suggestionHtml(ws, code, lists[FLAG_KINDS.SUGGESTIONS], hiddenFirst(ws), lists.source)
       : negativeHtml(ws, code, lists[FLAG_KINDS.NEGATIVE], lists.codedCount, hiddenFirst(ws), lists.spread));
   }
-  const misled = pattern ? '' : `<p class="small misleadLine">${esc(misleadLine(TOOL_OF_KIND[open]))}</p>`;
+  const misled = `<p class="small misleadLine">${esc(misleadLine(TOOL_OF_KIND[open]))}</p>`;
   body.innerHTML = `${help}${tabs}<div class="flagPanel" role="region" aria-label="${tabName(ws, open)}">${misled}${panel}</div>`;
-  wire(body, ws, open, code, lists, pattern);
+  wire(body, ws, open, code, lists, null);
 }
 
-// A decision on the Suggestions tab. In the random sample the person
-// decided before seeing the computer's view, so the code is theirs, and
-// the decision counts towards how often the two agreed.
-function decideSuggestion(ws, code, belongs, why, item, lists) {
-  const sample = lists.source?.kind === 'sample';
-  if (sample) {
-    ws.sampleLog ??= new Map();
-    if (!ws.sampleLog.has(code)) ws.sampleLog.set(code, []);
-    ws.sampleLog.get(code).push({ added: belongs, suggested: wouldSuggest(item) });
+// Pattern confirmation (Nelson 2020, step 3) checks the patterns named in
+// Pattern detection, and nothing else (9 Dec, Ane: codes imported from the
+// file were listed beside the patterns). Codes reach it through their
+// pattern: the second test learns from the codes that stand for it.
+function renderPatternCheck(body, ws, help) {
+  const patterns = checkablePatterns(ws);
+  if (!patterns.some((p) => p.id === ws.checkPattern)) ws.checkPattern = patterns[0]?.id ?? null;
+  const pattern = patterns.find((p) => p.id === ws.checkPattern) ?? null;
+  const open = FLAG_KINDS.SUGGESTIONS;
+  if (!pattern) {
+    const detection = ws.routeNav.steps.findIndex((st) => st.tool === 'patterns');
+    const name = ws.routeNav.nameOf(['patterns'], 'Pattern detection');
+    body.innerHTML = `${help}<div class="flagPanel empty" role="region" aria-label="${tabName(ws, open)}"><p>No named pattern yet. Name a cluster in ${esc(name)} to check it here.</p>${detection >= 0 ? `<button class="btn" id="toDetection" data-step="${detection}" data-focus="toDetection">Go to ${esc(name)}</button>` : ''}</div>`;
+    wire(body, ws, open, null, { [open]: [] }, null);
+    return;
   }
-  ws.decideClose(belongs, why, item, sample ? { suggested: false, step: 'Pattern confirmation, random sample' } : {});
-  if (sample && lists[FLAG_KINDS.SUGGESTIONS].length === 1) {
-    const a = agreement(ws.sampleLog.get(code));
-    ws.project.history.add(`Pattern confirmation, “${code}”: random sample of ${plural(a.decided, 'answer')} (seed ${ws.project.computerTools.seed}); applied the code to ${a.added}, the computer would have suggested ${a.suggested}, agreed on ${a.agreed}`);
-    ws.save();
-  }
+  const sample = patternItems(ws, pattern);
+  const lists = { [open]: sample.filter((x) => !(ws.answers[x.index].id in (pattern.checked ?? {}))) };
+  const panel = codePicker(ws, [], null, patterns, pattern) + patternHtml(ws, pattern, sample);
+  body.innerHTML = `${help}<div class="flagPanel" role="region" aria-label="${tabName(ws, open)}">${panel}</div>`;
+  wire(body, ws, open, null, lists, pattern);
 }
 
 // Non-answer pressed: the answer stays where it was, the box beside it
@@ -362,9 +348,8 @@ function wire(body, ws, open, code, lists, pattern) {
     let box;
     let text;
     if (open === FLAG_KINDS.SUGGESTIONS) {
-      const suggested = sampleMode(ws) ? wouldSuggest(first) : true;
       const how = first.nearest === null ? 'close to the definition' : `${closenessLabel(first.similarity).toLowerCase()} to the coded answer from ${ws.studentName(first.nearest).toLowerCase()}`;
-      text = sampleMode(ws) ? `The computer ${suggested ? 'would have suggested it' : 'would not have suggested it'}${first.nearest === null ? '' : `: ${how}`}.` : `The computer found it ${how}.`;
+      text = `The computer found it ${how}.`;
       answer = side(decision ? `Coded “${esc(code)}”` : 'Not coded', ws, first.index, code, sameNote(ws, first));
       box = first.nearest === null
         ? revealedSide(esc(text), '')
@@ -424,8 +409,8 @@ function wire(body, ws, open, code, lists, pattern) {
   const actions = {
     patternFits: () => decidePattern(true),
     patternNot: () => decidePattern(false),
-    addCode: () => { decideSuggestion(ws, code, true, why(), first, lists); reveal(true, 'addCode'); },
-    notThis: () => { decideSuggestion(ws, code, false, why(), first, lists); reveal(false, 'notThis'); },
+    addCode: () => { ws.decideClose(true, why(), first); reveal(true, 'addCode'); },
+    notThis: () => { ws.decideClose(false, why(), first); reveal(false, 'notThis'); },
     keepCode: () => { ws.decideUnlike(true, why(), first); reveal(true, 'keepCode'); },
     negativeCase: () => { ws.decideUnlike('negative', why(), first); reveal(true, 'negativeCase'); },
     removeCode: () => { ws.decideUnlike(false, why(), first); reveal(false, 'removeCode'); },
@@ -503,8 +488,9 @@ export function flagThings(ws) {
   const { open } = tabsOf(ws);
   if (open === FLAG_KINDS.OUTLIERS) return [];
   const book = ws.project.categories;
-  const codes = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
-  const patterns = open === FLAG_KINDS.SUGGESTIONS ? checkablePatterns(ws) : [];
+  const patterns = checkablePatterns(ws);
+  // 9 Dec: Pattern confirmation lists its patterns only.
+  const codes = sampleMode(ws) ? [] : ws.project.codes.countsByStudent((id) => ws.studentOf(id));
   const onPattern = patterns.some((p) => p.id === ws.checkPattern);
   const most = Math.max(1, ...codes.map((c) => c.students));
   const patternThings = patterns.map((p) => {
