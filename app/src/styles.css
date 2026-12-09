@@ -792,6 +792,10 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .bookRow.on{border-color:var(--ink);box-shadow:inset 6px 0 0 var(--green)}
 .bookRow:hover{border-color:var(--ink)}
 .bookRow:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* Backlog 1.6 (codebook steps, 9 Dec): every code row is the list's full
+   width with its count on its own line, so short names do not shrink a row
+   and long ones do not wrap it to another height. */
+.bookList .bookRow{width:100%;flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
 .codeCard{border:1px solid var(--ink);border-radius:var(--r);padding:16px;display:grid;gap:10px;align-content:start}
 .codeCard p{margin:0}
 .cardField{display:grid;gap:4px}

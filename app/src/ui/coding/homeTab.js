@@ -21,6 +21,9 @@ import { stepProgress, ringSvg, progressWords } from '../stepProgress.js';
 const MEMOS_SHOWN = 1;
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
 const num = (n) => n.toLocaleString('en-GB');
+// Backlog 7.7: a survey file is read as students; a file of interviews
+// (transcripts, or long answers) as interviews, as in Familiarisation.
+const personWord = (ws) => (ws.isSurveyFile() ? 'student' : 'interview');
 
 function questionLabels(ws, questions) {
   return questions.map((q, i) => ({ short: `Q${i + 1}`, name: ws.corpus.questionName(q) || String(q) }));
@@ -128,6 +131,8 @@ function gridHtml(ws) {
   const grid = dataGrid(ws.answers, (id) => ws.numbers.get(id), ws.project.readAnswers, coded, band);
   const labels = questionLabels(ws, grid.questions);
   const chosen = ws.project.codingQuestion;
+  const who = personWord(ws);
+  const Who = `${who.charAt(0).toUpperCase()}${who.slice(1)}s`;
   // Design round 27 (2B): one row per question. The grid of squares turned
   // on its side and joined the line about each question, which said the
   // same thing in another shape: the strip runs over the students in file
@@ -137,19 +142,19 @@ function gridHtml(ws) {
   const first = grid.rows[0]?.from;
   const last = grid.rows.at(-1)?.to;
   const questions = grid.totals.map((t, i) => {
-    const cells = grid.rows.map((row) => cellHtml(row.cells[i], `${labels[i].short}, students ${row.from}–${row.to}`)).join('');
+    const cells = grid.rows.map((row) => cellHtml(row.cells[i], `${labels[i].short}, ${who}s ${row.from}–${row.to}`)).join('');
     return `<li class="qRow">
       <p class="qHead"><b>${labels[i].short}</b> ${esc(labels[i].name)} <span class="small">· ${plural(t.answers, 'answer')}, median ${plural(t.medianWords, 'word')} · ${share(t.read, t.answers)}% read, ${share(t.coded, t.answers)}% coded</span></p>
-      <div class="qStrip" role="group" aria-label="${esc(`${labels[i].short} by students`)}">${cells}</div>
+      <div class="qStrip" role="group" aria-label="${esc(`${labels[i].short} by ${who}s`)}">${cells}</div>
       <button class="btn small${t.question === chosen ? ' on' : ''}" data-question="${i}" data-focus="question-${i}"${t.question === chosen ? ' aria-pressed="true"' : ''}>Code ${labels[i].short} only</button></li>`;
   }).join('');
   return `<section class="box homeData" aria-labelledby="homeDataTitle">
     <h3 id="homeDataTitle">Your data</h3>
-    <p class="small">Students ${esc(String(first ?? ''))} to ${esc(String(last ?? ''))}, left to right, up to ${band} a piece. <span class="key read"></span> read, <span class="key coded"></span> coded.</p>
-    <p data-help="Your data">Each row is one question; each piece of its strip is up to ${band} students’ answers. Choose a piece to open an answer there you haven’t read; the arrow keys move between pieces and questions.</p>
-    <ul class="homeQuestions" data-arrows data-columns="${grid.rows.length}" aria-label="Your data by question and students">${questions}</ul>
+    <p class="small">${Who} ${esc(String(first ?? ''))} to ${esc(String(last ?? ''))}, left to right, up to ${band} a piece. <span class="key read"></span> read, <span class="key coded"></span> coded.</p>
+    <p data-help="Your data">Each row is one question; each piece of its strip is up to ${band} ${who}s’ answers. Choose a piece to open an answer there you haven’t read; the arrow keys move between pieces and questions.</p>
+    <ul class="homeQuestions" data-arrows data-columns="${grid.rows.length}" aria-label="Your data by question and ${who}s">${questions}</ul>
     ${chosen === null ? '' : '<div class="nav"><button class="btn small" id="homeAllQuestions" data-focus="homeAllQuestions">Code all questions</button></div>'}
-    <div class="nav"><button class="btn small show" id="homeInterview" data-focus="homeInterview">${ws.project.familiarisation.modeFor(medianInterviewWords(ws.answers)) === MODES.QUESTION ? 'Read every answer to one question' : 'Read one whole interview'}</button></div>
+    <div class="nav"><button class="btn small show" id="homeInterview" data-focus="homeInterview">${ws.project.familiarisation.modeFor(medianInterviewWords(ws.answers)) === MODES.QUESTION ? 'Read every answer to one question' : ws.isSurveyFile() ? 'Read all of one student’s answers' : 'Read one whole interview'}</button></div>
   </section>`;
 }
 
@@ -158,7 +163,7 @@ export function renderHomeTab(body, ws) {
   const questions = new Set(ws.answers.map((a) => a.question)).size;
   body.innerHTML = `<div class="homePage">
     ${titleWithHelpHtml('<h1 class="homeTitle" id="homeTitle" tabindex="-1" data-focus="homeTitle">Project overview</h1>', 'homeHelp')}
-    <p class="lede">${esc(ws.fileName ?? '')}: ${plural(ws.answers.length, 'answer')} from ${plural(people, 'student')} to ${plural(questions, 'question')}. You have read ${num(ws.project.readAnswers.size)}.</p>
+    <p class="lede">${esc(ws.fileName ?? '')}: ${plural(ws.answers.length, 'answer')} from ${plural(people, personWord(ws))} to ${plural(questions, 'question')}. You have read ${num(ws.project.readAnswers.size)}.</p>
     ${lastTimeHtml(ws)}
     <div class="homeCols">
       <div class="homeCol">${stepsHtml(ws)}${memosHtml(ws)}</div>
