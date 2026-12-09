@@ -26,6 +26,15 @@ test('the map is on where the walk put it, one switch away elsewhere', () => {
   assert.equal(toolOn(withMethod('phen', 'marton'), 'wholeMap'), true);
   assert.equal(toolOn(withMethod('phen', 'akerlind'), 'wholeMap'), true);
   assert.ok(toolSwitches(withMethod('phen', 'marton')).some((s) => s.id === 'wholeMap'), 'phenomenography can switch it off');
-  const reflexive = withMethod('ta', 'reflexive');
-  assert.ok(toolSwitches(reflexive).some((s) => s.id === 'wholeMap' && s.reason === null), 'a switch, with no reason against it');
+});
+
+// Shape check 2 (9 Dec, backlog 11.1): every method that reads answers has
+// the map while reading, or says why not; it is always still a switch.
+test('the map is on while reading, or the method says why not', () => {
+  assert.equal(toolOn(withMethod('abd', 'timmermans'), 'wholeMap'), true);
+  for (const [id, kind] of [['ta', 'reflexive'], ['quant', 'krippendorff'], ['quant', 'emergent']]) {
+    const project = withMethod(id, kind);
+    assert.equal(toolOn(project, 'wholeMap'), false, id);
+    assert.ok(toolSwitches(project).some((s) => s.id === 'wholeMap' && s.reason), `${id}/${kind}: a switch, with its reason`);
+  }
 });

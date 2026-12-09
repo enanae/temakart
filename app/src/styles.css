@@ -2432,8 +2432,9 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .carryCard .nav:has(.plainRemove){display:flex;align-items:center}
 .carryCard .plainRemove{margin-left:auto;font-weight:500;color:var(--soft)}
 .codePairs{list-style:none;margin:0 0 10px;padding:0}
-.codePairs li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
-.codePairs .pairNames{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.codePairs li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
+.codePairs .pairInto{flex:none;color:var(--soft)}
+.codePairs .pairKeep{min-width:0;flex:0 1 auto;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .criterionLine{margin:2px 0 6px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .criterionLine b{color:var(--ink);font-weight:600}
 .pendingRows{display:grid;gap:10px;margin:12px 0}
