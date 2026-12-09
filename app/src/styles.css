@@ -1476,7 +1476,7 @@ html{-webkit-tap-highlight-color:transparent}
   .read2.listMode .answer{border:0;border-radius:0;padding:0}
   .read2.listMode .listHead{margin-top:0}
   .read2 .meta{font-size:var(--t-foot)} /* HIG Footnote, for the line about the answer */
-  .viewSlot.withScope{flex-wrap:nowrap;gap:8px}
+  .viewSlot.withScope{flex-wrap:nowrap;gap:8px;flex:1 1 0;min-width:0}
   .viewSlot.withScope .seg{flex:none;flex-wrap:nowrap}
   .viewSlot.withScope .questionScope{flex:1 1 auto;min-width:0;flex-wrap:nowrap;white-space:nowrap}
   /* Issue 263: WebKit sized the select by its longest option, so the row
