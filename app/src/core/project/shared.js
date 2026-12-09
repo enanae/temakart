@@ -32,7 +32,7 @@ export const ROUTES_VERSION = 17;
 // Step names kept in visitedSteps and workedSteps; a renamed step keeps
 // its mark (design round 39: the grounded theory saturation step also
 // holds theoretical sampling).
-export const RENAMED_STEPS = Object.freeze({ 'Theoretical saturation': 'Theoretical sampling and saturation', 'Outliers and surprises': 'Outliers', 'Connect codes': 'Connect codes and identify themes' });
+export const RENAMED_STEPS = Object.freeze({ 'Theoretical saturation': 'Theoretical sampling and saturation', 'Outliers and surprises': 'Outliers', 'Connect codes': 'Connect codes and identify themes', 'Two coders, a sample': 'Intercoder reliability' });
 export const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
 
 // When a judgement was made, in milliseconds (judgements keep an ISO time).
