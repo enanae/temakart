@@ -244,9 +244,16 @@ export function writingSideHtml(ws, known) {
       const answer = byId.get(p.answerId);
       const words = piecesText(quotePieces(piecesOfAnswer(deid, answer.id, answer.personId, answer.text), p)).trim().split(/\s+/);
       const cut = words.length > SHOWN_WORDS ? `${words.slice(0, SHOWN_WORDS).join(' ')} …` : words.join(' ');
-      return `<li class="reportQuote"><blockquote>“${esc(cut)}”</blockquote>
-        <div class="nav">${condensing(ws) ? '' : p.inText ? '<span class="small doneMark" role="status">In the text</span>' : `<button class="btn small make" data-use-quote="${esc(p.key)}" data-focus="use-${esc(p.key)}">Use as quote</button>`}
-        <button class="btn small go" data-open-answer="${esc(p.answerId)}">Open the answer</button></div></li>`;
+      // Second look (9 Dec, cause D): press the quote itself to use it; once
+      // in the text it wears the theme's highlighter. The student line under
+      // it opens the answer. (Two filled buttons on every quote before.)
+      const quote = `“${esc(cut)}”`;
+      const who = esc(ws.quoteWho?.(p.answerId) ?? 'the answer');
+      const body = condensing(ws) ? `<blockquote>${quote}</blockquote>`
+        : p.inText ? `<blockquote class="inText" style="${hlStyle(category.colour)}">${quote}<span class="small doneMark" role="status"> In the text</span></blockquote>`
+          : `<button class="quotePick" data-use-quote="${esc(p.key)}" data-focus="use-${esc(p.key)}" title="Use as quote"><blockquote>${quote}</blockquote><span class="srOnly">, use as quote</span></button>`;
+      return `<li class="reportQuote">${body}
+        <button class="quoteWho small" data-open-answer="${esc(p.answerId)}">${who} <span aria-hidden="true">›</span><span class="srOnly">, open the answer</span></button></li>`;
     }).join('')}</ul>${passages.length > SHOWN ? `<button class="btn small" data-side-all data-focus="sideAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${passages.length}`}</button>` : ''}`
       : `<p class="small">${emptyAnswers(ws, category)}</p>`;
   } else {
@@ -397,11 +404,11 @@ export function writingThings(ws) {
   if (!writesHere(ws)) return [];
   const findings = condensing(ws) ? [] : findingHolders(ws).map(({ holder }) => {
     const words = wordCount(holder);
-    return { id: holder.id, nameHtml: esc(holder.name), count: words ? plural(words, 'word') : 'Not started', share: null, colour: null, left: words ? 0 : 1, current: ws.reportFocus === holder.id };
+    return { id: holder.id, nameHtml: esc(holder.name), count: words ? plural(words, 'word') : '', spoken: words ? '' : 'not started', share: [words ? 1 : 0, 1], colour: null, left: words ? 0 : 1, current: ws.reportFocus === holder.id };
   });
   return [...findings, ...ws.project.categories.ordered().map((c) => {
     const words = condensing(ws) ? String(c.condensate ?? '').split(/\s+/).filter(Boolean).length : wordCount(c);
-    return { id: c.id, nameHtml: hlName(c), count: words ? plural(words, 'word') : 'Not started', share: null, colour: c.colour, left: words ? 0 : 1, current: ws.reportFocus === c.id };
+    return { id: c.id, nameHtml: hlName(c), count: words ? plural(words, 'word') : '', spoken: words ? '' : 'not started', share: [words ? 1 : 0, 1], colour: c.colour, left: words ? 0 : 1, current: ws.reportFocus === c.id };
   })];
 }
 

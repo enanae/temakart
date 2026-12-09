@@ -28,7 +28,7 @@ import { fromSearch, sampleOf, seedFor, nearestCoded, wouldSuggest, agreement, S
 import { heldOutPool, placedRight } from '../../core/patterns.js';
 import { wordTest } from '../../core/clusterWords.js';
 import { stopWordsOf } from '../../core/wordCounts.js';
-import { headOf } from '../../core/wordList.js';
+import { wordHeadOf } from '../lexicon.js';
 import { openUses } from '../concordancePanel.js';
 
 export const FLAG_KINDS = Object.freeze({ SUGGESTIONS: 'suggestions', NEGATIVE: 'negative', OUTLIERS: 'outliers' });
@@ -285,7 +285,7 @@ function wordTestHtml(ws, pattern) {
   const questions = new Set([...mine].map((i) => ws.answers[i].question));
   const all = ws.answers.map((_, i) => i).filter((i) => questions.has(ws.answers[i].question));
   const items = ws.answers.map((a) => ({ text: ws.project.deid.shown(a.text, a.personId), personId: a.personId }));
-  const rows = wordTest(items, all.filter((i) => mine.has(i)), all.filter((i) => !mine.has(i)), { stopWords: stopWordsOf(ws.project.stopWordChanges), head: headOf(ws.project.wordForms) });
+  const rows = wordTest(items, all.filter((i) => mine.has(i)), all.filter((i) => !mine.has(i)), { stopWords: stopWordsOf(ws.project.stopWordChanges), head: wordHeadOf(ws) });
   if (!rows.length) return '';
   const share = ({ uses, of }) => `${uses} of ${of}`;
   const body = rows.map((r) => `<tr><th scope="row"><button class="btn small" data-uses="${esc(r.word)}" data-focus="uses-${esc(r.word)}">${esc(r.word)}</button></th><td>${share(r.inside)}</td><td>${share(r.outside)}</td></tr>`).join('');
@@ -347,7 +347,7 @@ function sameNote(ws, item) {
 function side(heading, ws, index, code, note) {
   return `<div class="flagSide">
     <h3 class="small">${heading}</h3>
-    <p>${markedHtml(ws, ws.answer(index), code)}</p>
+    <p tabindex="-1" data-focus="flagAnswer">${markedHtml(ws, ws.answer(index), code)}</p>
     <small class="small">${note}</small>
   </div>`;
 }
@@ -673,5 +673,8 @@ export function pickFlagThing(ws, id, container) {
   if (id.startsWith(THING_PATTERN)) ws.checkPattern = id.slice(THING_PATTERN.length);
   else { ws.checkPattern = null; ws.challengeCode = id.slice(THING_CODE.length); }
   ws.render();
-  container.querySelector(`[data-thing="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  // Cause D (keys walk, 8 Dec): the press moves into the work, as on the
+  // other steps, so a screen reader hears the answer to decide on.
+  const work = container.querySelector('#tabBody [data-focus="flagAnswer"], #tabBody [data-focus="closeEnd"]');
+  (work ?? container.querySelector(`[data-thing="${CSS.escape(id)}"]`))?.focus({ preventScroll: !work });
 }

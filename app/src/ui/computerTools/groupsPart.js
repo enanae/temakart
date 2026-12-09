@@ -14,11 +14,13 @@
 import { $, $$, esc } from '../dom.js';
 import { WAITS } from '../computerWait.js';
 import { plural } from '../plural.js';
+import { rulerHtml } from '../ruler.js';
 import { renderAreaMap } from '../../map/areaMap.js';
 import { adjustedRand } from '../../core/clustering.js';
 import { typicalWordsOf } from '../../core/clusterWords.js';
 import { stopWordsOf } from '../../core/wordCounts.js';
-import { headOf } from '../../core/wordList.js';
+import { wordRule } from '../../core/wordList.js';
+import { lexiconFor, lexiconWhenReady } from '../lexicon.js';
 import { noteClusterRun, noteTopicRun, noteSweep, setSeed, setUnit, settingsOfRun, settingsOfTopicRun, COMPUTER_UNITS } from '../../core/computerTools.js';
 import { GROUP_KINDS, TYPICAL, RANDOM, SWEEP_KS, defaultSettings, runToKeep, shownGroups, typicalOrder, randomPick, stableLine, stayedOf, readLine, hasNumber, sweepRow, mostStable, sweepTrailLine } from '../../core/groupRuns.js';
 import { MODELS, chosenModel } from '../../embed/modelChoice.js';
@@ -129,6 +131,18 @@ function answerHtml(what, i, note = '') {
   return `<li><span class="small">${esc(what.meta(i))}${note}</span><span class="t">${esc(what.items[i].text)}</span></li>`;
 }
 
+// Second look (9 Dec, cause F): the open cluster's size and stability are
+// two rulers under its name, not four facts in its heading. Size is out of
+// all the answers in the run; stayed is out of the cluster's own answers.
+function factsHtml(ctx, g, unitNoun, stayed, stable) {
+  const all = ctx.groups.reduce((sum, x) => sum + x.indexes.length, 0) || g.indexes.length;
+  const size = `<span class="ctFact"><span>${plural(g.indexes.length, unitNoun)}</span>${rulerHtml(g.indexes.length, all)}</span>`;
+  const again = stayed
+    ? `<span class="ctFact"><span>${stayed.stayed} stayed on a rerun</span>${rulerHtml(stayed.stayed, stayed.total || 1, '--soft')}</span>`
+    : `<span class="ctFact"><span>${esc(stable)}</span></span>`;
+  return `<p class="ctFacts small">${size}${again}</p>`;
+}
+
 function groupHtml(ctx, g, n, open) {
   const { run, what, words, visit, noun, done, project } = ctx;
   const pattern = patternOf(project.computerTools.patterns, run, g.k);
@@ -169,7 +183,8 @@ function groupHtml(ctx, g, n, open) {
     </form>`;
   const memo = memoBlockHtml(memoAbout, memoAbout.kind === 'category' ? project.memos.about('category', memoAbout.ref) : [], visit.memo, { heading: `Memo on ${name.toLowerCase()}` });
   return `<section class="famCluster ctGroup${g.stable ? '' : ' unstable'}" aria-labelledby="ctGroupHead${n}">
-    <h4 id="ctGroupHead${n}" tabindex="-1" data-focus="ctGroup${n}">${head}</h4>
+    <h4 id="ctGroupHead${n}" tabindex="-1" data-focus="ctGroup${n}"><b>${esc(name)}</b>${pattern ? ` <span class="ctPatternName">“${esc(pattern.name)}”</span>` : ''}</h4>
+    ${factsHtml(ctx, g, unitNoun, stayed, stable)}
     ${top.length ? `<p class="small">${run.kind === GROUP_KINDS.CLUSTER ? 'Typical words (class-based TF-IDF)' : 'Top words'}: ${top.map(esc).join(', ')}</p>` : ''}
     ${list}
     ${naming}
@@ -279,7 +294,11 @@ async function run(options, visit, chosenK = null) {
   const noun = NOUN[kind];
   const texts = kind === GROUP_KINDS.TOPIC ? what.items.map((i) => i.text) : null;
   const stopWords = kind === GROUP_KINDS.TOPIC ? [...stopWordsOf(project.stopWordChanges)] : null;
-  const input = kind === GROUP_KINDS.CLUSTER ? { vectors: what.vectors } : { texts, stopWords, wordForms: project.wordForms };
+  // Design round 63: topic models count words by the same rule as every
+  // word tool; the worker gets the project's words from the dictionary.
+  const lexicon = kind === GROUP_KINDS.TOPIC ? await lexiconWhenReady(project, corpus) : null;
+  const words = { wordForms: project.wordForms, countWordsAs: project.countWordsAs, separatedForms: project.separatedForms, pickedReadings: project.pickedReadings };
+  const input = kind === GROUP_KINDS.CLUSTER ? { vectors: what.vectors } : { texts, stopWords, words, lexicon };
   visit.error = '';
   try {
     if (!hasNumber(settings.method)) {
@@ -377,7 +396,7 @@ function showRun(part, options, visit, run) {
   const words = run.kind === GROUP_KINDS.TOPIC
     ? run.words
     : (() => {
-      const raw = typicalWordsOf(what.items, groupsInOrder(run), { stopWords: stopWordsOf(project.stopWordChanges), head: headOf(project.wordForms) });
+      const raw = typicalWordsOf(what.items, groupsInOrder(run), { stopWords: stopWordsOf(project.stopWordChanges), head: wordRule(project, lexiconFor(project, options.corpus, () => options.redraw?.())) });
       return raw.map((list) => list.map((w) => w.word ?? w));
     })();
   const done = new Set(run.read);

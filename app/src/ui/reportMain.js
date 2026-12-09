@@ -3,6 +3,7 @@
 // (Gale and colleagues 2013); summative content analysis in word counts
 // and lines in context (Hsieh and Shannon 2005). Text the person wrote
 // shows with its placeholders.
+import { wordHeadOf } from './lexicon.js';
 import { esc } from './dom.js';
 import { plural } from './plural.js';
 import { matrixTables, CELL } from '../core/frameworkMatrix.js';
@@ -36,19 +37,22 @@ export function matrixHtml(ws, context) {
 
 // quotesHtml(quotes, where): the quotes, as the Report step shows them.
 export function wordsHtml(ws, context, quotesHtml) {
-  const tables = studiedWordTables(ws.project, shownUnits(ws), context);
+  const tables = studiedWordTables(ws.project, shownUnits(ws), { ...context, head: wordHeadOf(ws), units: ws.corpus.units });
   if (!tables.length) {
     return `<p>No search terms yet. Open a word’s concordance (from ${esc(ws.routeNav.nameOf(['wordCounts'], 'Word frequencies'))}, or by selecting a word in an answer) and press <b>Add to search terms</b>.</p>`;
   }
   return tables.map((t, i) => {
-    const groups = t.groups.length ? `<div class="satTable"><table><caption class="small">Frequency, and students out of the students in each group</caption>
-      <thead><tr><th scope="col">Group</th><th scope="col">Frequency</th><th scope="col">Students</th></tr></thead>
-      <tbody>${t.groups.map((g) => `<tr><th scope="row">${esc(g.label)}</th><td>${g.uses}</td><td>${g.students} of ${g.of}</td></tr>`).join('')}</tbody></table></div>` : '';
+    const groups = t.groups.length ? `<div class="satTable"><table><caption class="small">Frequency, students out of the students in each group, and uses per 1,000 words the group wrote</caption>
+      <thead><tr><th scope="col">Group</th><th scope="col">Frequency</th><th scope="col">Students</th><th scope="col">Per 1,000 words</th></tr></thead>
+      <tbody>${t.groups.map((g) => `<tr><th scope="row">${esc(g.label)}</th><td>${g.uses}</td><td>${g.students} of ${g.of} (${g.share}%)</td><td>${g.per1000}</td></tr>`).join('')}</tbody></table></div>` : '';
+    const uncoded = t.uncoded ? ` ${plural(t.uncoded, 'use')} not coded yet.` : '';
     const meanings = t.meanings.length
-      ? `<p class="small">Codes applied to the answers that use it: ${t.meanings.map((m) => `${esc(ws.project.deid.shown(m.code, null))} (${plural(m.students, 'student')})`).join(', ')}.</p>`
-      : `<p class="small">No answer that uses it has a code yet. The codes say what the uses mean.</p>`;
+      ? `<p class="small">Codes on its uses: ${t.meanings.map((m) => `${esc(ws.project.deid.shown(m.code, null))} (${plural(m.students, 'student')})`).join(', ')}.${uncoded}</p>`
+      : `<p class="small">No use of it has a code yet. The codes say what the uses mean.</p>`;
+    const joined = t.joined?.length ? `; joined by the dictionary: ${t.joined.map((f) => `“${esc(f.form)}”`).join(', ')}` : '';
+    const added = t.forms.length ? `; added by you: ${t.forms.map((f) => `“${esc(f)}”`).join(', ')}` : '';
     return `<section class="reportCat" aria-labelledby="word-${i}"><h4 id="word-${i}">${esc(t.name)}</h4>
-      <p><b>${plural(t.uses, 'use')}</b> by <b>${plural(t.students, 'student')}</b>. <span class="small">Forms counted: ${[t.word, ...t.forms].map((f) => `“${esc(f)}”`).join(', ')}, and longer words that start with them.</span></p>
+      <p><b>${plural(t.uses, 'use')}</b> by <b>${t.students} of ${plural(t.of, 'student')} (${t.share}%)</b>, ${t.per1000} per 1,000 words. <span class="small">Forms counted: “${esc(t.word)}”${joined}${added}.</span></p>
       ${t.check ? `<p class="small">${esc(termCheckSentence(t.name, t.check.words, t.check))}</p>` : ''}
       ${groups}${meanings}
       <h5>Concordance lines</h5>

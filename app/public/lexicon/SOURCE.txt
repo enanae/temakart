@@ -1,0 +1,12 @@
+nb-forms.txt.gz: word forms and their lemmas for Norwegian bokmål.
+
+Source: Norsk ordbank bokmål 2005, updated 2018-06-27. Språkbanken, the National
+Library of Norway (https://www.nb.no/sprakbanken/), licensed under Creative
+Commons Attribution 4.0 (CC-BY 4.0, https://creativecommons.org/licenses/by/4.0/).
+Taken from spaCy's spacy-lookups-data 1.0.5 (nb_lemma_exc), which packages it.
+
+Changes: only lower-case single words kept; forms grouped by lemma and written
+as suffixes; word classes added per lemma; a form that is itself a lemma listed
+under it; noun forms filed under a verb moved to the noun where the verb's stem
+is a noun (samarbeidet). Built by app/scripts/build-lexicon.py. Corrections the
+app applies on top are in app/src/core/lexiconFixes.js.

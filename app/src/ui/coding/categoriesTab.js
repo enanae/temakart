@@ -13,7 +13,7 @@ import { toolOn } from '../../core/route.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { themeMapHtml, wireThemeMap } from './themeMap.js';
-import { hlName, hlStyle } from '../highlight.js';
+import { hlName, hlStyle, codeTint } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { countsSwitchHtml, wireCountsSwitch } from '../countsSwitch.js';
 import { sideBySide, groupingKey, GROUPING } from '../../core/coders.js';
@@ -96,7 +96,7 @@ function groupUnderHtml(ws, category) {
 
 function codeItem(ws, code) {
   const chosen = ws.chosenCode === code || ws.pickedCodes().includes(code);
-  return `<button class="code${chosen ? ' chosen' : ''}" draggable="true" data-drag="${esc(code)}" data-focus="code-${esc(code)}" aria-pressed="${chosen}">${esc(code)} <span class="count students" aria-label="${plural(codeCount(ws, code), 'student')}">${codeCount(ws, code)}</span></button>`;
+  return `<button class="code${chosen ? ' chosen' : ''}"${codeTint(ws.project.categories, code)} draggable="true" data-drag="${esc(code)}" data-focus="code-${esc(code)}" aria-pressed="${chosen}">${esc(code)} <span class="count students" aria-label="${plural(codeCount(ws, code), 'student')}">${codeCount(ws, code)}</span></button>`;
 }
 
 function looseBox(ws) {
@@ -205,7 +205,11 @@ function categoryCard(ws, category) {
   // the method gives categories properties (grounded theory), the
   // definition and properties sit open on the category, in the step where
   // categories are made. The fold keeps memos, Group under and Remove.
-  const open = Boolean(propertiesLabel(ws.project.method)) || asksConcept(ws.project.method) || isPhen(ws);
+  // Second look (9 Dec, cause A: one field, two homes): a theme's central
+  // organising concept is written in Defining and naming; while grouping it
+  // shows as a line once written, so the card holds codes, not forms.
+  const concept = asksConcept(ws.project.method);
+  const open = Boolean(propertiesLabel(ws.project.method)) || isPhen(ws);
   const aspects = aspectsHtml(ws, category, `What sets these answers apart from the other ${g.many}?`);
   const most = Math.max(1, ...book.ordered().map((c) => ws.categoryStudents(c).size));
   return `<div class="cat${category.parent ? ' sub' : ''}" style="${hlStyle(category.colour)}" data-drop="${category.id}" role="group" aria-label="${esc(level ? `${level}: ${category.name}` : category.name)}">
@@ -215,11 +219,11 @@ function categoryCard(ws, category) {
     ${moveLine(ws, category.id)}
     ${scaleLine(ws, category)}
     ${open ? `<div class="catAspects">${aspects}</div>` : ''}
-    ${category.difference && !open && !ws.catOpen?.has(category.id) ? `<p class="small catDifference">${esc(category.difference)}</p>` : ''}
+    ${category.difference && !open && (concept || !ws.catOpen?.has(category.id)) ? `<p class="small catDifference">${esc(category.difference)}</p>` : ''}
     <details class="catMore" data-cat-more="${category.id}"${ws.catOpen?.has(category.id) || ws.memoWriting?.key?.endsWith(`|${category.id}`) ? ' open' : ''}>
       <summary class="small">${ws.project.countsShown() ? `<span class="catSize">${rulerHtml(students, most)}<span>${ws.ofStudents(students)}${children.length ? ', counting the ones under it' : ''}</span></span> ` : ''}<span class="catMoreLabel">Details</span></summary>
       ${groupUnderHtml(ws, category)}
-      ${open ? '' : aspects}
+      ${open || concept ? '' : aspects}
       ${memoBlockHtml({ kind: 'category', ref: category.id }, ws.memosAbout({ kind: 'category', ref: category.id }), ws.memoWriting)}
       <div class="catFoot"><button class="btn small away" data-remove-cat="${category.id}" data-focus="removecat-${category.id}">Remove ${g.one}</button></div>
     </details>
@@ -272,7 +276,9 @@ function define(ws) {
 const VIEW_NAMES = { board: 'Grouping', themes: 'Themes (latent)', map: 'Map', define: 'Names and definitions', beside: 'Side by side' };
 // Method review RTA-07: in reflexive thematic analysis the thematic map is
 // the Relate step (themes and how they relate); this one maps answers.
-const viewName = (ws, v) => (v === 'map' && isPhen(ws) ? 'Outcome space' : v === 'map' && asksConcept(ws.project.method) ? 'Answers map' : VIEW_NAMES[v]);
+// Second look (9 Dec, cause A): the map of answers has one name in every
+// method ("Map" alone was easy to mix up with thematic analysis's Thematic map).
+const viewName = (ws, v) => (v === 'map' && isPhen(ws) ? 'Outcome space' : v === 'map' ? 'Answers map' : VIEW_NAMES[v]);
 
 // Phenomenography's outcome space (design round 11, option A): the
 // categories in order from the least to the most inclusive way of seeing,

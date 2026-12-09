@@ -38,6 +38,9 @@ import { EVIDENCE, theoryLabel, relationLabel, evidenceOf, setEvidence, forgetEv
 const DEID = Object.freeze({ about: 'deidentify' });
 import { computerSettingsOf } from './computerTools.js';
 import { CORPUS, corpusSettingsOf, wordInTrail, toolNote, MAX_MIN_STUDENTS } from './corpusTools.js';
+import { COUNT_AS } from './wordList.js';
+import { LEXICON_NAME } from './lemmas.js';
+import { FIXES_VERSION } from './lexiconFixes.js';
 const QUOTE = 'quote';
 
 // Entries of the method record in the audit trail (epic H6).
@@ -75,7 +78,7 @@ const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
 const timeOf = (j) => (j.at ? Date.parse(j.at) || 0 : 0);
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -96,6 +99,11 @@ export class Project {
     this.rounds = rounds; // epic H12: [{ n, at, note, saved }] for each round finished
     this.deid = Deidentification.fromJSON(deid); // epic B: decisions on words that may identify a student
     this.wordForms = { ...wordForms }; // epic C1: { word: [forms the person added] }
+    // Design round 63: count all forms of a word together, or as written;
+    // forms the person separated again; readings they picked { form: lemma }.
+    this.countWordsAs = Object.values(COUNT_AS).includes(countWordsAs) ? countWordsAs : COUNT_AS.LEMMAS;
+    this.separatedForms = [...separatedForms];
+    this.pickedReadings = { ...pickedReadings };
     this.stopWordChanges = { added: [...(stopWordChanges.added ?? [])], removed: [...(stopWordChanges.removed ?? [])] }; // epic C3
     this.corpusTools = corpusSettingsOf(corpusTools); // epic C4: settings of the corpus tools, and which were used
     this.computerTools = computerSettingsOf(computerTools); // epic H7: unit, random seed, model read with
@@ -168,7 +176,9 @@ export class Project {
     this.readingWays = ReadingWays.fromJSON(readingWays); // epic E1: how each answer was first reached
   }
 
-  static fromJSON(json) { return new Project(json ?? {}); }
+  // A project saved before design round 63 counted words as written, and
+  // keeps doing so until the person changes the setting.
+  static fromJSON(json) { return new Project({ countWordsAs: COUNT_AS.FORMS, ...(json ?? {}) }); }
 
   get chosen() { return this.help !== null; }
 
@@ -276,6 +286,40 @@ export class Project {
   }
 
   formsOf(word) { return this.wordForms[word.trim().toLocaleLowerCase('nb')] ?? []; }
+
+  // Design round 63: how word tools count words (wordList.js COUNT_AS).
+  setCountWordsAs(value) {
+    if (!Object.values(COUNT_AS).includes(value) || value === this.countWordsAs) return;
+    this.countWordsAs = value;
+    this.history.add(value === COUNT_AS.LEMMAS
+      ? `Counting rules: count all forms of a word together (${LEXICON_NAME}, corrections of ${FIXES_VERSION})`
+      : 'Counting rules: count words as written', CORPUS);
+  }
+
+  // A form counted on its own again, or joined with its word again.
+  separateForm(form, lemma, { named = false } = {}) {
+    const f = form.trim().toLocaleLowerCase('nb');
+    if (!f || this.separatedForms.includes(f)) return;
+    this.separatedForms = [...this.separatedForms, f];
+    const { [f]: _, ...rest } = this.pickedReadings;
+    this.pickedReadings = rest;
+    this.history.add(named ? `Counting rules: counted “${f}” on its own, not as a form of “${lemma}”` : 'Counting rules: counted a form on its own', CORPUS);
+  }
+
+  joinFormAgain(form, { named = false } = {}) {
+    if (!this.separatedForms.includes(form) && !this.pickedReadings[form]) return;
+    this.separatedForms = this.separatedForms.filter((f) => f !== form);
+    const { [form]: _, ...rest } = this.pickedReadings;
+    this.pickedReadings = rest;
+    this.history.add(named ? `Counting rules: counted “${form}” as the dictionary does again` : 'Counting rules: counted a form as the dictionary does again', CORPUS);
+  }
+
+  // A form with two readings (bruker: bruke or bruker), counted under one.
+  pickReading(form, lemma, { named = false } = {}) {
+    this.pickedReadings = { ...this.pickedReadings, [form]: lemma };
+    this.separatedForms = this.separatedForms.filter((f) => f !== form);
+    this.history.add(named ? `Counting rules: counted “${form}” as a form of “${lemma}”` : 'Counting rules: picked the reading of a form', CORPUS);
+  }
 
   // Epic C3: the person's changes to the stop-word list. Leaving a word
   // out adds it; counting a shipped stop word after all takes it out.
@@ -1561,6 +1605,9 @@ export class Project {
       loopEnded: this.loopEnded,
       deid: this.deid,
       wordForms: this.wordForms,
+      countWordsAs: this.countWordsAs,
+      separatedForms: this.separatedForms,
+      pickedReadings: this.pickedReadings,
       stopWordChanges: this.stopWordChanges,
       corpusTools: this.corpusTools,
       computerTools: this.computerTools,

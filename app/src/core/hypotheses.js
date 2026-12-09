@@ -139,3 +139,12 @@ export function reliabilitySampleSize(N, { expected = 0.9, minimum = 0.85 } = {}
   const n = ((N - 1) * se * se + pq * N) / ((N - 1) * se * se + pq);
   return Math.min(N, Math.ceil(n));
 }
+
+// Round 16 cause A, problem 3: whether coding all answers has begun is read
+// from the codes themselves, not from a mark on a step: an answer outside
+// the first sample has a code (any answer, with no first sample).
+export function codingAllBegun(project, answers) {
+  const sample = project.firstSample;
+  const inSample = sample ? new Set(sample.students) : null;
+  return answers.some((a) => (!inSample || !inSample.has(a.personId)) && project.codes.codesOf(a.id).length > 0);
+}

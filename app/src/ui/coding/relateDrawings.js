@@ -95,7 +95,10 @@ export function relationsMapHtml(things, relations, core) {
 //
 // nodes: [{ key, label, colour }]; together: [{ a, b, both }] by key;
 // relations: [{ from, words, to }] by key; chosen: { a, b } keys.
-export function pickMapHtml(nodes, together, relations, chosen, core) {
+// draft: HTML placed on a dashed line from A to B while they have no
+// relation yet (second look, 9 Dec, cause D: the relation's kind is chosen
+// on the drawing, not in a form under it).
+export function pickMapHtml(nodes, together, relations, chosen, core, draft = '') {
   const BOX_W = 150;
   const BOX_H = 40;
   const ring = nodes.filter((n) => n.key !== core);
@@ -138,6 +141,16 @@ export function pickMapHtml(nodes, together, relations, chosen, core) {
       <rect x="${(mx - w / 2).toFixed(1)}" y="${(my - 10).toFixed(1)}" width="${w.toFixed(1)}" height="20" rx="5" class="relWordsBg"/>
       <text x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" class="relWords">${esc(words)}</text>`;
   }).join('');
+  const related = relations.some((r) => (r.from === chosen.a && r.to === chosen.b) || (r.from === chosen.b && r.to === chosen.a));
+  let draftLine = '';
+  let draftAt = '';
+  if (draft && chosen.a && chosen.b && chosen.a !== chosen.b && at.has(chosen.a) && at.has(chosen.b) && !related) {
+    const p = edge(at.get(chosen.a), at.get(chosen.b));
+    const q = edge(at.get(chosen.b), at.get(chosen.a));
+    draftLine = `<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}" class="relArrow relDraft" marker-end="url(#pickHead)"/>`;
+    const [mx, my] = [(p.x + q.x) / 2, (p.y + q.y) / 2];
+    draftAt = `<div class="relDraftPick" style="left:${(((mx - left) / W) * 100).toFixed(1)}%;top:${(((my - top) / H) * 100).toFixed(1)}%">${draft}</div>`;
+  }
   const boxes = nodes.map((n) => {
     const { x, y } = at.get(n.key);
     const role = n.key === chosen.a ? 'A' : n.key === chosen.b ? 'B' : '';
@@ -148,5 +161,5 @@ export function pickMapHtml(nodes, together, relations, chosen, core) {
   }).join('');
   return `<figure class="pickMap"><svg viewBox="${left.toFixed(1)} ${top.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}" role="group" aria-label="Your categories. Press two to compare them: the first is A. Pressing A or B again swaps them.">
     <defs><marker id="pickHead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="relHeadPath"/></marker></defs>
-    <g aria-hidden="true">${greys}${arrows}</g>${boxes}</svg></figure>`;
+    <g aria-hidden="true">${greys}${arrows}${draftLine}</g>${boxes}</svg>${draftAt}</figure>`;
 }

@@ -14,7 +14,7 @@
 // never a name) and its two most typical answers, so a question of 117
 // answers fits about two screens. It is the default order where the
 // method's computer help is "while reading".
-import { headOf } from '../../core/wordList.js';
+import { wordHeadOf } from '../lexicon.js';
 import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
@@ -25,8 +25,11 @@ import { stopWordsOf } from '../../core/wordCounts.js';
 import { showHowItReads } from './howItReads.js';
 import { medianInterviewWords } from '../../core/overview.js';
 import { groupSameText } from '../../core/challenge.js';
+import { readingProgress } from '../../core/familiarisation.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
+
+const idsOf = (interview) => interview.answers.map((a) => a.id);
 
 // Interviews worked out once per file and order.
 const known = new WeakMap();
@@ -43,9 +46,10 @@ function questionName(ws, question) {
   return name ? name.charAt(0).toLocaleUpperCase() + name.slice(1) : '';
 }
 
-const modeChoice = (mode) => `<label class="famOrder"><span class="small">Read</span>
+// Round 16 cause A, problem 4: survey answers are a student's answers, not an interview.
+const modeChoice = (ws, mode) => `<label class="famOrder"><span class="small">Read</span>
   <select class="field small" id="famMode" data-focus="famMode">
-    <option value="${MODES.INTERVIEW}"${mode === MODES.INTERVIEW ? ' selected' : ''}>One whole interview at a time</option>
+    <option value="${MODES.INTERVIEW}"${mode === MODES.INTERVIEW ? ' selected' : ''}>${ws.isSurveyFile() ? 'All of one student’s answers at a time' : 'One whole interview at a time'}</option>
     <option value="${MODES.QUESTION}"${mode === MODES.QUESTION ? ' selected' : ''}>Every answer to one question</option>
   </select></label>`;
 
@@ -55,7 +59,7 @@ export function renderFamiliariseTab(body, ws) {
   // Design round 42: while there is a first sample, only its students.
   const list = interviews(ws).filter((iv) => ws.inSample(iv.personId));
   let at = list.findIndex((iv) => iv.personId === fam.current);
-  if (at < 0) { at = 0; fam.open(list[0].personId); ws.save(); }
+  if (at < 0) { at = 0; fam.open(list[0].personId, idsOf(list[0])); ws.save(); }
   const interview = list[at];
   // Design round 59: survey answers are a student's answers, not an interview.
   const who = ws.isSurveyFile() ? 'student' : 'interview';
@@ -67,8 +71,8 @@ export function renderFamiliariseTab(body, ws) {
         <button class="btn back" id="famBack" data-focus="famBack" aria-keyshortcuts="K"${at ? '' : ' disabled'}><span aria-hidden="true">←</span> Back ${key('K')}</button>
         <button class="btn go" id="famNext" data-focus="famNext" aria-keyshortcuts="J"${at < list.length - 1 ? '' : ' disabled'}>Next ${who} ${key('J')}</button>
       </div>
-      ${modeChoice(MODES.INTERVIEW)}
-      <p class="famCount" role="status"><b>${who === 'student' ? 'Student' : 'Interview'} ${at + 1} of ${list.length}</b> · ${fam.read.size} read${fam.order === ORDERS.SPREAD ? ' · taking turns between groups; group names stay hidden' : ''}</p>
+      ${modeChoice(ws, MODES.INTERVIEW)}
+      <p class="famCount" role="status"><b>${who === 'student' ? 'Student' : 'Interview'} ${at + 1} of ${list.length}</b> · ${readingProgress(fam, ws.sampleAnswers(), MODES.INTERVIEW).done} read${fam.order === ORDERS.SPREAD ? ' · taking turns between groups; group names stay hidden' : ''}</p>
       <label class="famOrder"><span class="small">Order</span>
         <select class="field small" id="famOrder" data-focus="famOrder">
           <option value="${ORDERS.FILE}"${fam.order !== ORDERS.SPREAD ? ' selected' : ''}>File order</option>
@@ -132,7 +136,7 @@ function wire(body, ws, list, at) {
   const fam = ws.project.familiarisation;
   const move = (to) => {
     if (to < 0 || to >= list.length) return;
-    fam.open(list[to].personId);
+    fam.open(list[to].personId, idsOf(list[to]));
     ws.focusNext('famWho');
     ws.changed();
     ws.say(`${ws.personName(list[to].personId)}, interview ${to + 1} of ${list.length}.`);
@@ -211,6 +215,9 @@ function renderByQuestion(body, ws) {
   // The same short answer from many students ("None") shows once, with who wrote it.
   const once = (some) => groupSameText(some.map((a, index) => ({ ...a, index })), some.map((a) => a.text));
   const list = once(ordered);
+  const groups = waiting ? [] : clusters ? clusterGroups(ws, answers.get(question), clusters, once) : runGroups(list, ordered);
+  // A question short enough for one group is read whole when it opens.
+  if (groups.length === 1 && groups[0].ids.some((id) => !fam.seen.has(id))) { fam.markSeen(groups[0].ids); ws.save(); }
   const item = (a) => `<li><span class="small">${a.same.length > 1 ? `${plural(a.same.length, 'student')}` : esc(ws.personName(a.personId))}</span><p class="quote">${markedHtml(ws, a)}</p></li>`;
   const name = questionName(ws, question) || `Question ${at + 1}`;
   // Design round 57: Fereday and Muir-Cochrane (2006) summarise each
@@ -224,7 +231,7 @@ function renderByQuestion(body, ws) {
         <button class="btn back" id="famBack" data-focus="famBack" aria-keyshortcuts="K"${at ? '' : ' disabled'}><span aria-hidden="true">←</span> Back ${key('K')}</button>
         <button class="btn go" id="famNext" data-focus="famNext" aria-keyshortcuts="J"${at < questions.length - 1 ? '' : ' disabled'}>Next question ${key('J')}</button>
       </div>
-      ${modeChoice(MODES.QUESTION)}
+      ${modeChoice(ws, MODES.QUESTION)}
       <p class="famCount" role="status"><b>Question ${at + 1} of ${questions.length}</b> · ${plural(ordered.length, 'answer')}${list.length < ordered.length ? `, ${plural(ordered.length - list.length, 'repeat')} shown once` : ''}${order === ORDERS.SPREAD ? ' · taking turns between groups; group names hidden' : ''}</p>
       <label class="famOrder"><span class="small">Order</span>
         <select class="field small" id="famOrder" data-focus="famOrder">
@@ -234,7 +241,7 @@ function renderByQuestion(body, ws) {
     <div class="famCols">
       <article class="box famInterview" aria-labelledby="famWho">
         <h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(name)}</h3>
-        ${waiting ? waitingHtml(ws) : groupsHtml(ws, question, order, clusters ? clusterGroups(ws, answers.get(question), clusters, once) : runGroups(list), item)}
+        ${waiting ? waitingHtml(ws) : groupsHtml(ws, question, order, groups, item)}
       </article>
       ${summarises
         ? memoSectionHtml(ws, 'Summary of this question', 'In your words, without codes.', 'Summarise what the students say to this question: the main points and the range (Fereday and Muir-Cochrane 2006, stage 3). It is kept with the question and goes in the analysis table.', draft, '', 'Save summary')
@@ -252,7 +259,7 @@ function renderByQuestion(body, ws) {
   $('#famBack', body).onclick = () => move(at - 1);
   $('#famNext', body).onclick = () => move(at + 1);
   wireChoices(body, ws);
-  wireGroups(body, ws, question, order);
+  wireGroups(body, ws, question, order, groups);
   wireMemoOpen(body, ws);
   const text = $('#interviewMemo', body);
   text.oninput = () => { ws.questionDraft = { question, text: text.value }; $('#famMemoError', body).textContent = ''; };
@@ -302,23 +309,25 @@ const handKey = (question, order) => `${order}\u0000${question}`;
 // Clusters as groups: [{ name, words, items, size }].
 function clusterGroups(ws, answers, clusters, once) {
   const texts = answers.map((a) => ({ text: ws.project.deid.shown(a.text, a.personId), personId: a.personId }));
-  const words = typicalWordsOf(texts, clusters, { stopWords: stopWordsOf(ws.project.stopWordChanges), top: TYPICAL_SHOWN, head: headOf(ws.project.wordForms) });
+  const words = typicalWordsOf(texts, clusters, { stopWords: stopWordsOf(ws.project.stopWordChanges), top: TYPICAL_SHOWN, head: wordHeadOf(ws) });
   return clusters.map((cluster, n) => ({
     name: `Cluster ${n + 1}`,
     words: (words[n] ?? []).map((w) => w.word ?? w),
     items: once(cluster.indexes.map((i) => answers[i])),
     size: cluster.indexes.length,
+    ids: cluster.indexes.map((i) => answers[i].id),
   }));
 }
 
 // Runs of answers in the chosen order as groups. list: answers with the
-// same text already shown once.
-function runGroups(list) {
+// same text already shown once; ordered: the answers it was made from.
+function runGroups(list, ordered) {
   let first = 1;
   return runsOf(list.length).map((run) => {
     const items = run.indexes.map((i) => list[i]);
     const size = items.reduce((sum, a) => sum + a.same.length, 0);
-    const group = { name: `Answers ${first}–${first + size - 1}`, words: [], items, size };
+    const ids = items.flatMap((a) => a.same.map((i) => ordered[i].id));
+    const group = { name: `Answers ${first}–${first + size - 1}`, words: [], items, size, ids };
     first += size;
     return group;
   });
@@ -354,7 +363,7 @@ function groupsHtml(ws, question, order, groups, item) {
   return `${about}${progress}<div class="famGroups">${groups.map((g, n) => (n === at ? open(g, n) : line(g, n))).join('')}</div>`;
 }
 
-function wireGroups(body, ws, question, order) {
+function wireGroups(body, ws, question, order, groups) {
   $('#famHow', body)?.addEventListener('click', () => showHowItReads(ws));
   for (const button of body.querySelectorAll('[data-fam-group]')) {
     button.onclick = () => {
@@ -368,7 +377,8 @@ function wireGroups(body, ws, question, order) {
   if (!finish) return;
   finish.onclick = () => {
     const fam = ws.project.familiarisation;
-    fam.finishGroup(question, order, Number(finish.dataset.group));
+    const n = Number(finish.dataset.group);
+    fam.finishGroup(question, order, n, groups[n]?.ids ?? []);
     openedByHand(ws).delete(handKey(question, order));
     ws.changed();
     const heading = $('.famCluster h4', body);

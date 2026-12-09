@@ -61,9 +61,9 @@ export function renderRelateTab(body, ws) {
     <h2 class="toolHead">${gt ? codingName(project.method) : project.method?.id === 'ta' && project.method.kind === 'reflexive' ? 'Thematic map' : 'Connect codes'}</h2>
     ${gt ? readyHtml(ws) : ''}
     ${things.length < 2 ? '<p>You need at least two categories or codes to compare. Code some answers and group codes into categories first.</p>' : `
-    <section class="box" aria-labelledby="compareTitle">${compareHtml(ws, things)}</section>
-    <section class="box" aria-labelledby="relationsTitle">${relationsHtml(ws, gt)}</section>
-    ${gt ? `<section class="box" aria-labelledby="sortTitle">${sortHtml(ws)}</section>` : ''}`}
+    <section class="relatePart" aria-labelledby="compareTitle">${compareHtml(ws, things)}</section>
+    <section class="relatePart" aria-labelledby="relationsTitle">${relationsHtml(ws, gt)}</section>
+    ${gt ? `<section class="relatePart" aria-labelledby="sortTitle">${sortHtml(ws)}</section>` : ''}`}
   </div>`;
   wire(body, ws);
   wireReadyLine(body, ws);
@@ -154,7 +154,7 @@ function drawingHtml(ws, a, b) {
   const relations = project.relations.relations.map((r) => ({ from: valueOf(r.from), words: r.words, to: valueOf(r.to) }));
   const core = hasCoreCategory(project.method) ? valueOf(project.relations.core) || null : null;
   return `<p class="small">Press two categories: the first is A. Grey lines: mentioned in the same answer, not a relation.</p>
-    ${pickMapHtml(nodes, together, relations, { a: valueOf(a), b: valueOf(b) }, core)}`;
+    ${pickMapHtml(nodes, together, relations, { a: valueOf(a), b: valueOf(b) }, core, a && b && !relationOfPair(project, a, b) ? wordsPickHtml(ws) : '')}`;
 }
 
 function compareHtml(ws, things) {
@@ -195,7 +195,7 @@ function compareHtml(ws, things) {
   // How they relate comes first: it is what the step makes; the answers
   // below are the evidence for it.
   return `<div class="relateGrid"><div class="relateLeft">${head}${relateFormHtml(ws, a, b)}</div>
-    <div class="relateRight"><p class="small">A is ${esc(nameOf(project, a))}. B is ${esc(nameOf(project, b))}.</p>${overlapHtml(counts, ws.relatePart, { a: colourOf(project, a), b: colourOf(project, b) })}${column}</div></div>`;
+    <div class="relateRight">${onDrawing(project) ? '' : `<p class="small">A is ${esc(nameOf(project, a))}. B is ${esc(nameOf(project, b))}.</p>`}${overlapHtml(counts, ws.relatePart, { a: colourOf(project, a), b: colourOf(project, b) })}${column}</div></div>`;
 }
 
 // Story B2: the relation already written between the two compared, if any.
@@ -212,20 +212,28 @@ function evidenceButtonsHtml(project, relation, answerId) {
   return `<div class="row evidenceRow" role="group" aria-label="Evidence for the relation">${button(EVIDENCE.SUPPORTS, 'Supports')}${button(EVIDENCE.CONTRADICTS, 'Contradicts')}</div>`;
 }
 
-function relateFormHtml(ws, a, b) {
-  const { project } = ws;
-  const words = relationWords(project.method);
+// The relation's kind as a short list. On the drawing it sits on the dashed
+// line from A to B; with codes (no drawing) it sits in the sentence A … B.
+function wordsPickHtml(ws) {
+  const words = relationWords(ws.project.method);
   ws.relateDraft ??= { words: words[0], memo: '' };
   if (!words.includes(ws.relateDraft.words)) ws.relateDraft.words = words[0];
+  return `<select class="field small" id="relateWords" data-focus="relateWords" aria-label="How A relates to B">
+      ${words.map((w) => `<option${w === ws.relateDraft.words ? ' selected' : ''}>${esc(w)}</option>`).join('')}</select>`;
+}
+
+function relateFormHtml(ws, a, b) {
+  const { project } = ws;
+  const onLine = onDrawing(project) && !relationOfPair(project, a, b);
+  const pick = wordsPickHtml(ws);
   const help = project.method?.id !== 'gt' ? ''
     : project.method.kind === 'straussian' ? 'The words follow the paradigm model: conditions, actions and interactions, consequences (Corbin and Strauss 2015).'
       : project.method.kind === 'constructivist' ? 'Say how they relate in your own words, in the memo; Glaser’s six Cs (Glaser 1978) are there if one fits.'
         : 'The six Cs are one of Glaser’s many coding families (Glaser 1978). Use “relates to” when another fits, and name it in the memo.';
   return `<div class="relateForm">
-    <h4>How do they relate?</h4>
+    ${onLine ? '' : '<h4>How do they relate?</h4>'}
     ${help ? `<p class="small">${help}</p>` : ''}
-    <p class="relateSentence"><b>A</b> <select class="field small" id="relateWords" data-focus="relateWords" aria-label="How A relates to B">
-      ${words.map((w) => `<option${w === ws.relateDraft.words ? ' selected' : ''}>${esc(w)}</option>`).join('')}</select> <b>B</b></p>
+    ${onLine ? '' : `<p class="relateSentence"><b>A</b> ${pick} <b>B</b></p>`}
     <label class="small" for="relateMemo">${memoNeeded(project) ? 'Memo on this relation' : 'Memo on this relation (optional)'}</label>
     <textarea class="field" id="relateMemo" data-focus="relateMemo" rows="3" placeholder="Why do you think they relate this way? What in the answers shows it?">${esc(ws.relateDraft.memo)}</textarea>
     <div class="nav"><button class="btn make" id="addRelation" data-focus="addRelation"${memoNeeded(project) && !ws.relateDraft.memo.trim() ? ' disabled' : ''}>Add relation</button></div>
