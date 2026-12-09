@@ -35,3 +35,18 @@ test('the file is said once, with its own counts', () => {
   assert.equal(yourFileLine(shape), 'Your file: 1,195 answers from 200 students to 6 questions, median 25 words.');
   assert.equal(yourFileLine(null), '');
 });
+
+// Part 2: the picked procedure's product and the opening of its methods
+// section, from this file's counts, before it is chosen.
+test('the preview names the product and opens the methods section with the file’s counts', async () => {
+  const { previewOf, presetState } = await import('../src/ui/methodScreen.js');
+  const shape = { answers: 1195, students: 200, medianWords: 23, questions: [1, 2, 3, 4, 5, 6].map((question) => ({ question })) };
+  for (const key of KINDS_WITH_DATA) {
+    const preview = previewOf(presetState(...key.split('/')), shape);
+    assert.ok(preview.product, key);
+    assert.match(preview.sentences[0], /^The analysis follows /, key);
+    assert.ok(preview.sentences.some((s) => s.includes('1,195 free-text answers from 200 students')), key);
+    assert.ok(preview.sentences.every((s) => !s.startsWith('[') && !/audit trail|I coded/.test(s)), `${key}: only the method and the material`);
+  }
+  assert.equal(previewOf(presetState('qca', 'eloKyngas'), null), null, 'no file, no preview');
+});

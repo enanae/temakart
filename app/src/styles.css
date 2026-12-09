@@ -251,8 +251,8 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 
 /* which method are you using (epic H1) */
 .mthCols{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:28px;align-items:start;margin:8px 0 20px}
-.mthList{display:grid;gap:16px}
-.asking .mthCols{grid-template-columns:minmax(0,760px)}.asking .mthList,.asking #expectBox{display:none}
+.mthList{display:grid;gap:16px}.mthLeft{display:grid;gap:16px;align-content:start}.handInSide:empty{display:none}.handInSide{position:sticky;top:12px}
+.asking .mthCols{grid-template-columns:minmax(0,760px)}.asking .mthLeft,.asking #expectBox{display:none}
 .mthGroup{display:grid;gap:8px}
 .mthGroup h2{margin:0;font-size:var(--t-body)}
 .mthGroup h2 .small{font-weight:400}
@@ -272,6 +272,8 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .kind .small{grid-column:2}
 .kind .theirData{color:var(--soft)} /* design round A3: what the authors work from, under the source */
 .mthDetail .yourFile{margin:0 0 6px;color:var(--ink)} /* design round A3: the file, once, above the procedures */
+.handIn{margin:0}.handIn p{margin:4px 0} /* design round A3, part 2: what the picked procedure would make */
+.draftPreview{margin:6px 0 0;padding:4px 0 4px 12px;border-left:3px solid var(--dblue);font-size:var(--t-sub);color:var(--soft)}
 .kind.on{border:2px solid var(--ink);padding:7px 11px;background:color-mix(in srgb,var(--green) 22%,white)} /* chosen = green, as a chosen method (laptop review 2) */
 .kind.on::before{border-color:var(--ink);background:radial-gradient(var(--ink) 40%,transparent 46%)}
 .mthAsk{margin:0;font-size:var(--t-sub);font-weight:600;color:var(--soft)}
