@@ -11,12 +11,7 @@ test('an interview that scrolls in its box can be reached with Tab', () => {
   assert.match(read('ui/coding/familiariseTab.js'), /<article class="box famInterview" aria-labelledby="famWho" tabindex="0">/);
 });
 
-test('Side by side: every row of the table holds only cells, the record line too', () => {
-  const src = read('ui/coding/categoriesTab.js');
-  assert.match(src, /role="columnheader" class="srOnly">What you did</);
-  assert.match(src, /<div class="sbsRecord" role="cell">/);
-  assert.match(src, /sbsSame" role="cell"/);
-});
+// Side by side's table rows: test/categoryViews.test.js (rendered, plan 2 code health B).
 
 test('report tables that may scroll sideways are named regions with a Tab stop', () => {
   for (const file of ['ui/reportMain.js', 'ui/reportProducts.js']) {

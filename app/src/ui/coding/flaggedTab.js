@@ -14,6 +14,9 @@
 // decide; J skips, since J moves on in every step (round 4, R10) and S
 // already opens the next similar answer.
 import { readyLineHtml } from './readyLine.js';
+import { FLAG_KINDS, sampleMode, skippedSet, skippedLast, shownKey, shownHtml, revealedSide, whyField, shared, sameNote, side, decisionsHtml, PATTERN_DECISIONS, SUGGESTION_DECISIONS, NEGATIVE_DECISIONS, OUTLIER_DECISIONS, left } from './flagParts.js';
+import { PATTERN_PREFIX, checkablePatterns, patternItems, setPatternBar, patternDecided, patternResultLine, insideWords, patternLead, patternHtml } from './patternCheckView.js';
+export { FLAG_KINDS };
 import { hlName } from '../highlight.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
@@ -24,15 +27,10 @@ import { misleadLine } from '../../core/computerHelp.js';
 import { markedHtml } from './parts.js';
 import { searchedWith } from '../../core/closeToCode.js';
 import { whyThisOneSvg } from './helpDrawings.js';
-import { fromSearch, sampleOf, seedFor, nearestCoded, wouldSuggest, agreement, SAMPLE_SIZE, PATTERN_HALF, patternSample, patternFit, patternFitReading } from '../../core/suggestionSources.js';
-import { heldOutPool, placedRight, SAMPLE_HALVES, freezeSample, fitInterval, partnerNameCheck } from '../../core/patterns.js';
-import { wordTest } from '../../core/clusterWords.js';
-import { patternTestHtml, wirePatternTest } from './patternTestView.js';
-import { stopWordsOf } from '../../core/wordCounts.js';
-import { wordHeadOf } from '../lexicon.js';
+import { fromSearch, sampleOf, seedFor, nearestCoded, wouldSuggest, agreement, SAMPLE_SIZE, PATTERN_HALF, patternFit } from '../../core/suggestionSources.js';
+import { freezeSample } from '../../core/patterns.js';
+import { wirePatternTest } from './patternTestView.js';
 import { openUses } from '../concordancePanel.js';
-
-export const FLAG_KINDS = Object.freeze({ SUGGESTIONS: 'suggestions', NEGATIVE: 'negative', OUTLIERS: 'outliers' });
 
 const TAB_NAMES = {
   [FLAG_KINDS.SUGGESTIONS]: 'Suggestions',
@@ -92,26 +90,12 @@ function tabsOf(ws) {
 // Pattern confirmation, blind coding), the computer's reason stays hidden
 // until the person has decided (Buçinca et al. 2021).
 // Opened from "Find answers close to this code", the tab searches instead.
-const searchAsked = (ws) => ws.closeFor?.tab === ws.tab && ws.closeFor?.tool === ws.routeNav.step?.tool;
-const sampleMode = (ws) => ws.routeNav.step?.label === 'Pattern confirmation' && !searchAsked(ws);
 const hiddenFirst = (ws) => sampleMode(ws) || toolOn(ws.project, 'groupsHidden');
 
 const HIDDEN_SIDE = `<div class="flagSide hiddenSide">
     <h3 class="small">Suggestion hidden until you decide</h3>
     <p class="small">What the computer compared it with shows after you decide, so your own reading comes first.</p>
   </div>`;
-
-// Skipped answers go to the end of their list, for this visit only.
-function skippedSet(ws, kind, code) {
-  ws.flagSkipped ??= new Map();
-  const key = `${kind}\n${code ?? ''}`;
-  if (!ws.flagSkipped.has(key)) ws.flagSkipped.set(key, new Set());
-  return ws.flagSkipped.get(key);
-}
-
-function skippedLast(list, skipped, indexOf) {
-  return [...list.filter((x) => !skipped.has(indexOf(x))), ...list.filter((x) => skipped.has(indexOf(x)))];
-}
 
 // Where the Suggestions come from (core/suggestionSources.js): a random
 // sample in Pattern confirmation; else a search from the code's definition
@@ -174,253 +158,6 @@ function codePicker(ws, codes, code, patterns = [], pattern = null) {
   ];
   return `<label class="pick challengePick"><span><b>${patterns.length ? 'Pattern or code to check' : 'Code to check'}</b></span>
     <select class="field" id="challengeCode" data-focus="challengeCode">${options.map(([v, text]) => `<option value="${esc(v)}" ${v === value ? 'selected' : ''}>${esc(text)}</option>`).join('')}</select></label>`;
-}
-
-const PATTERN_PREFIX = '\u0000pattern:';
-
-// The patterns that can be checked: named, with answers in this file.
-function checkablePatterns(ws) {
-  if (!sampleMode(ws)) return [];
-  return (ws.project.computerTools?.patterns ?? []).filter((p) => p.answerIds.some((id) => ws.indexById.has(id)));
-}
-
-// The blind, mixed sample for a pattern, kept for the visit: half from the
-// pattern, half from the other answers to the same question.
-// Design round 56: the pattern's half comes from its answers not read in
-// Pattern refinement (heldOutPool); sample.heldOut says whether it could.
-function patternItems(ws, pattern) {
-  ws.patternSamples ??= new Map();
-  const half = pattern.half ?? PATTERN_HALF;
-  const key = `${pattern.id}\n${pattern.name}\n${half}\n${pattern.sample ? 'fixed' : ''}`;
-  // Backlog 5.6: a sample fixed at the first decision (or brought in from
-  // the coder who named the pattern) stays as it was.
-  if (!ws.patternSamples.has(key) && pattern.sample) {
-    const sample = pattern.sample.filter((x) => ws.indexById.has(x.id)).map((x) => ({ index: ws.indexById.get(x.id), inside: x.inside }));
-    sample.heldOut = pattern.from ? null : pattern.heldOut ?? null;
-    ws.patternSamples.set(key, sample);
-  }
-  if (!ws.patternSamples.has(key)) {
-    const all = pattern.answerIds.filter((id) => ws.indexById.has(id));
-    const { pool, heldOut } = heldOutPool(pattern, all, (id) => ws.project.readAnswers.has(id), half);
-    const inside = pool.map((id) => ws.indexById.get(id));
-    const mine = new Set(all.map((id) => ws.indexById.get(id)));
-    const questions = new Set(inside.map((i) => ws.answers[i].question));
-    const outside = ws.answers.map((_, i) => i).filter((i) => !mine.has(i) && questions.has(ws.answers[i].question));
-    const sample = patternSample(inside, outside, seedFor(ws.project.computerTools.seed, pattern.name), half);
-    sample.heldOut = heldOut;
-    ws.patternSamples.set(key, sample);
-  }
-  return ws.patternSamples.get(key);
-}
-
-// Design round 56: an optional bar for the blind check, set before the
-// first answer is decided: how many answers must be placed right (inside
-// said to fit, outside said not to).
-function patternBarHtml(ws, pattern, sample, decided) {
-  const bar = pattern.bar;
-  if (decided) return bar ? `<p class="small">Holds if at least ${bar.placed} of ${bar.of} are placed right (set before the first answer).</p>` : '';
-  const placed = bar?.placed ?? Math.ceil(sample.length * 0.7);
-  return `<div class="sampleLine barLine"><label class="small" for="patternBar">Holds if at least</label>
-      <input class="field sampleSize" type="number" min="1" max="${sample.length}" id="patternBar" data-focus="patternBar" value="${placed}">
-      <span class="small">of ${sample.length} are placed right${bar ? ', set. It goes in your methods draft.' : '.'}</span>
-      ${bar ? '' : '<button class="btn small" id="setPatternBar" data-focus="setPatternBar">Set before the first answer</button><span class="small">Optional.</span>'}</div>`;
-}
-
-function setPatternBar(ws, pattern, sample, value) {
-  const placed = Math.round(Number(value));
-  if (!Number.isInteger(placed) || placed < 1 || placed > sample.length) { ws.say(`Type a number from 1 to ${sample.length}.`); return; }
-  if (pattern.bar?.placed === placed) return;
-  pattern.bar = { placed, of: sample.length, at: Date.now() };
-  ws.project.history.add(`Pattern confirmation, “${pattern.name}”: set before the first answer that the name holds if at least ${placed} of ${sample.length} answers are placed right`);
-  ws.focusNext('patternBar');
-  ws.changed();
-}
-
-// What was decided in this pattern's sample: [{ inside, fits }].
-function patternDecided(ws, pattern, sample) {
-  const checked = pattern.checked ?? {};
-  return sample.filter((x) => ws.answers[x.index].id in checked).map((x) => ({ inside: x.inside, fits: checked[ws.answers[x.index].id] }));
-}
-
-function patternResultLine(pattern, fit) {
-  const bar = pattern.bar ? `; placed right ${placedRight(fit)} of ${fit.inside.of + fit.outside.of}, ${placedRight(fit) >= pattern.bar.placed ? 'at or above' : 'below'} the ${pattern.bar.placed} set before the first answer` : '';
-  return `Fits “${pattern.name}”: ${fit.inside.fits} of ${fit.inside.of} in the cluster, ${fit.outside.fits} of ${fit.outside.of} outside${bar}`;
-}
-
-// Where the pattern's half came from, in words.
-const insideWords = (sample) => (sample.heldOut === null ? 'the pattern, the same answers the coder who named it checked' : sample.heldOut ? 'answers of the pattern you did not read in refinement' : 'the pattern (too few answers you did not read were left, so some you read are in)');
-
-// What stands over the blind sample; the decided answer's frame repeats it
-// as it was when the decision was pressed, so nothing above it moves.
-function patternLead(ws, pattern, sample, decided) {
-  const inside = sample.filter((x) => x.inside).length;
-  const from = sample.heldOut ? `answers of the pattern “${esc(pattern.name)}” you did not read in refinement` : `the pattern “${esc(pattern.name)}” (too few answers you did not read were left, so some you read are in)`;
-  const lead = pattern.from
-    ? `The ${sample.length} answers ${esc(pattern.from)} checked for the pattern “${esc(pattern.name)}”, which ${esc(pattern.from)} named: ${inside} from the pattern, ${sample.length - inside} from outside it, mixed.`
-    : `${sample.length} answers to the same question: ${inside} from ${from}, ${sample.length - inside} from outside it, mixed.`;
-  return `<p class="small">${lead} Whether an answer is in the cluster shows after you decide.</p>
-    ${sizeHtml(pattern, Boolean(decided || pattern.sample))}
-    ${patternBarHtml(ws, pattern, sample, decided)}`;
-}
-
-// Backlog 5.6: how many answers from each side, chosen before the first
-// decision (more answers, a narrower margin on the result). Once the
-// first answer is decided it stays, fixed, so nothing below it moves.
-function sizeHtml(pattern, fixed) {
-  const half = pattern.sample ? pattern.sample.filter((x) => x.inside).length : pattern.half ?? PATTERN_HALF;
-  return `<div class="sampleLine"><span class="small" id="halfLabel">From each side</span>
-    <span class="seg" role="group" aria-labelledby="halfLabel" data-arrows>${SAMPLE_HALVES.map((n) => `<button class="${n === half ? 'on' : ''}" aria-pressed="${n === half}" data-half="${n}" data-focus="half-${n}"${fixed ? ' disabled' : ''}>${n}</button>`).join('')}</span></div>`;
-}
-
-// The result's margin (Wilson 1927).
-function marginLine(fit) {
-  const range = fitInterval(fit.inside.fits, fit.inside.of);
-  if (!range) return '';
-  const pct = (x) => `${Math.round(x * 100)} %`;
-  return `<p class="small">With ${fit.inside.of} answers from the cluster, the share of the cluster that fits the name could be from ${pct(range[0])} to ${pct(range[1])} (95 % interval).</p>`;
-}
-
-function partnerLine(ws, pattern) {
-  const both = partnerNameCheck(ws.project, pattern);
-  if (!both && !pattern.from) {
-    const step = ws.routeNav.steps.some((st) => st.tool === 'intercoder') ? ws.routeNav.nameOf(['intercoder'], '') : '“Second coder” (add it in Method)';
-    return `<p class="small">A second coder can check the same answers blind: export your coding file in ${esc(step)}; they bring it in on theirs.</p>`;
-  }
-  if (!both) return '';
-  both.who = both.who.charAt(0).toUpperCase() + both.who.slice(1);
-  if (!both.of) return `<p class="small">${esc(both.who)} has not decided any of these answers yet.</p>`;
-  return `<p>${esc(both.who)} checked the same answers blind: you agree on ${both.agreed} of ${both.of}${both.kappa === null ? '' : ` (Cohen’s kappa ${both.kappa.toFixed(2)})`}.</p>`;
-}
-
-function patternHtml(ws, pattern, sample) {
-  const skipped = skippedSet(ws, FLAG_KINDS.SUGGESTIONS, PATTERN_PREFIX + pattern.id);
-  const open = skippedLast(sample.filter((x) => !(ws.answers[x.index].id in (pattern.checked ?? {}))), skipped, (x) => x.index);
-  const shown = shownHtml(ws, shownKey(ws, FLAG_KINDS.SUGGESTIONS, PATTERN_PREFIX + pattern.id));
-  if (shown) return shown;
-  if (!open.length) {
-    const fit = patternFit(patternDecided(ws, pattern, sample));
-    const detection = ws.routeNav.steps.findIndex((st) => st.tool === 'patterns');
-    return `<p tabindex="-1" data-focus="closeEnd"><b>${esc(patternResultLine(pattern, fit))}.</b></p>
-      <p>${esc(patternFitReading(fit))}</p>
-      ${marginLine(fit)}
-      ${partnerLine(ws, pattern)}
-      ${patternTestHtml(ws, pattern)}
-      ${wordTestHtml(ws, pattern)}
-      ${detection >= 0 ? `<div class="nav"><button class="btn small" id="toDetection" data-step="${detection}" data-focus="toDetection">Go to ${esc(ws.routeNav.nameOf(['patterns'], ''))}</button></div>` : ''}`;
-  }
-  const [first] = open;
-  const decided = sample.length - open.length;
-  return `${patternLead(ws, pattern, sample, decided)}
-    <div class="flagPair">
-      ${side('Answer', ws, first.index, null, esc(ws.studentName(first.index)))}
-      <div class="flagSide hiddenSide">
-        <h3 class="small">In the cluster or not: shown after you decide</h3>
-        <p class="small">So your reading of the name comes first.</p>
-      </div>
-    </div>
-    ${decisionsHtml(PATTERN_DECISIONS(pattern.name))}
-    ${left(open.length, ws)}`;
-}
-
-// Expert review F3: after the blind check, a second test by counting
-// (Nelson 2020): the pattern's typical words on every answer to the same
-// questions, inside the pattern and outside it. Shown only once the check
-// is done, so the words do not steer the reading. A word opens its
-// concordance.
-function wordTestHtml(ws, pattern) {
-  const mine = new Set(pattern.answerIds.map((id) => ws.indexById.get(id)).filter((i) => i !== undefined));
-  const questions = new Set([...mine].map((i) => ws.answers[i].question));
-  const all = ws.answers.map((_, i) => i).filter((i) => questions.has(ws.answers[i].question));
-  const items = ws.answers.map((a) => ({ text: ws.project.deid.shown(a.text, a.personId), personId: a.personId }));
-  const rows = wordTest(items, all.filter((i) => mine.has(i)), all.filter((i) => !mine.has(i)), { stopWords: stopWordsOf(ws.project.stopWordChanges), head: wordHeadOf(ws) });
-  if (!rows.length) return '';
-  const share = ({ uses, of }) => `${uses} of ${of}`;
-  const body = rows.map((r) => `<tr><th scope="row"><button class="btn small" data-uses="${esc(r.word)}" data-focus="uses-${esc(r.word)}">${esc(r.word)}</button></th><td>${share(r.inside)}</td><td>${share(r.outside)}</td></tr>`).join('');
-  return `<section class="wordTest" aria-labelledby="wordTestHead"><h3 class="small" id="wordTestHead">The pattern’s typical words on every answer</h3>
-    <table class="small"><thead><tr><th scope="col">Word</th><th scope="col">Answers in the pattern</th><th scope="col">Answers outside</th></tr></thead><tbody>${body}</tbody></table></section>`;
-}
-
-// Ane, 8 Dec: where the reason is hidden until you decide, the answer you
-// just decided stays, and what was hidden opens in the dashed box beside
-// it, where it said it would show (design guidelines 2: show what just
-// happened where you are looking). You move on with Next answer (J), so
-// you can think about it first. ws.flagShown: { key, html, note }.
-function shownKey(ws, open, listKey) { return `${ws.tab}\n${open}\n${listKey ?? ''}`; }
-
-// Ane, 8 Dec (stillness sweep): after Fits / Doesn't fit the line above
-// the answer went away, the answer jumped up and the buttons moved. Now
-// the decided view keeps the same frame as the view before it: the same
-// line above (lead), the same answer box, the why field where it was, and
-// Next answer in the row the decision was pressed in, with the note field
-// beside it when one is asked for, and the same line below (after).
-function shownHtml(ws, key) {
-  const shown = ws.flagShown;
-  if (!shown || shown.key !== key) return null;
-  const next = `<button class="btn small go" id="flagNext" data-focus="flagNext" aria-keyshortcuts="J">Next answer <kbd>J</kbd></button>`;
-  const note = shown.note && !shown.whyAbove
-    ? `<label class="whyNote inline"><span class="small">Why (optional, kept in the audit trail)</span><input class="field" id="flagWhy" data-focus="flagWhy" autocomplete="off"></label>`
-    : '';
-  // The decision row stays: the pressed decision shows as pressed, the
-  // others are off until Next answer.
-  const decided = (shown.decisions ?? []).map(([label, id, key]) => `<button class="btn small ${id === 'flagSkip' ? '' : 'decide'}${id === shown.chosen ? ' on' : ''}" disabled aria-pressed="${id === shown.chosen}">${esc(label)} <kbd>${key}</kbd></button>`).join('');
-  return `${shown.lead ?? ''}${shown.html}
-    ${shown.whyAbove ? whyField() : ''}
-    <div class="yesNo">${decided}${next}${note}</div>
-    ${shown.after ?? ''}`;
-}
-
-// The box beside the answer, opened: heading and one line, solid edge.
-function revealedSide(heading, line) {
-  return `<div class="flagSide revealedSide" role="status"><h3 class="small">${heading}</h3>${line ? `<p>${line}</p>` : ''}</div>`;
-}
-
-function whyField(label = 'Why (optional, kept in the audit trail)') {
-  return `<label class="whyNote"><span class="small">${label}</span>
-    <input class="field" id="flagWhy" data-focus="flagWhy" autocomplete="off"></label>`;
-}
-
-function shared(ws, i, j) {
-  const words = ws.sharedWords.between(i, j);
-  return words.length ? ` · words in common: ${words.map((w) => `<span class="shared">${esc(w)}</span>`).join(', ')}` : '';
-}
-
-// "3 students wrote this" when answers with the same words are one decision.
-function sameNote(ws, item) {
-  if (item.same.length < 2) return esc(ws.studentName(item.index));
-  const students = new Set(item.same.map((i) => ws.answer(i).personId)).size;
-  return students > 1 ? `${students} students wrote this` : `${item.same.length} answers say this`;
-}
-
-function side(heading, ws, index, code, note) {
-  return `<div class="flagSide">
-    <h3 class="small">${heading}</h3>
-    <p tabindex="-1" data-focus="flagAnswer">${markedHtml(ws, ws.answer(index), code)}</p>
-    <small class="small">${note}</small>
-  </div>`;
-}
-
-// keys: [[label, id, key]], the two decisions and Skip.
-function decisionsHtml(keys) {
-  return `<div class="yesNo">${keys.map(([label, id, key]) => `<button class="btn small ${id === 'flagSkip' ? '' : id === 'flagNext' ? 'go' : 'decide'}" id="${id}" data-focus="${id}" aria-keyshortcuts="${key}">${esc(label)} <kbd>${key}</kbd></button>`).join('')}</div>`;
-}
-
-const PATTERN_DECISIONS = (name) => [[`Fits “${name}”`, 'patternFits', 'Y'], ['Doesn’t fit', 'patternNot', 'N'], ['Skip', 'flagSkip', 'J']];
-// Design round "Short answers and non-answers" (9 Dec): an answer that
-// says nothing about the question is set aside where the computer shows
-// it, with key 0 (survey codebooks number "no answer" 0 or 99).
-const NON_ANSWER = ['Non-answer', 'nonAnswer', '0'];
-const SUGGESTION_DECISIONS = [['Add the code', 'addCode', 'Y'], ['Not this', 'notThis', 'N'], NON_ANSWER, ['Skip', 'flagSkip', 'J']];
-const NEGATIVE_DECISIONS = (code) => [['Fits the code', 'keepCode', 'Y'], ['Negative case', 'negativeCase', 'X'], [`Remove “${code}”`, 'removeCode', 'N'], NON_ANSWER, ['Skip', 'flagSkip', 'J']];
-const OUTLIER_DECISIONS = (ws) => [[`Open in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}`, 'outlierOpen', 'Y'], ['Mark as read', 'outlierRead', 'N'], NON_ANSWER, ['Skip', 'flagSkip', 'J']];
-
-// Below the decisions, so nothing above the answer moves: how many are
-// left, and how many non-answers every list now leaves out.
-function left(n, ws) {
-  const more = n > 1 ? `${plural(n - 1, 'more answer')} after this one` : '';
-  const set = ws.nonAnswerIndexes().size;
-  const out = set ? `${plural(set, 'non-answer')} left out` : '';
-  const line = [more, out].filter(Boolean).join(' · ');
-  return line ? `<p class="small">${line}.</p>` : '';
 }
 
 // What the list is, in one line above the answer.

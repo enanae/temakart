@@ -44,8 +44,9 @@ test('Next step is drawn in outline where the ready line offers a step', () => {
   assert.match(src, /classList\.toggle\('second', Boolean\(\$\('#nextInOrder, \.readyLine\.withMove', body\)\)\)/);
 });
 
+// categoriesTab: rendered in test/categoryViews.test.js (plan 2 code health B).
 test('the steps that are not ready use the ready line', () => {
-  for (const file of ['relateTab.js', 'saturationTab.js', 'reviewTab.js', 'compareTab.js', 'categoriesTab.js', 'flaggedTab.js', 'readCodeTab.js']) {
+  for (const file of ['relateTab.js', 'saturationTab.js', 'reviewTab.js', 'compareTab.js', 'flaggedTab.js', 'readCodeTab.js']) {
     assert.match(fs.readFileSync(new URL(`../src/ui/coding/${file}`, import.meta.url), 'utf8'), /readyLineHtml\(ws,/, file);
   }
 });
