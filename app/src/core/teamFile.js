@@ -21,6 +21,8 @@ const PREFIXES = ['theory', 'relation', 'term', 'question'];
 
 // A judgement's label as { kind, name }, by name rather than by id.
 export function labelByName(project, label) {
+  // Condensed text and relevance marks (story B8) are labels of their own.
+  if (label.startsWith('unit:')) return { kind: 'unit', name: label };
   const category = project.categories.byId(label);
   if (category) return { kind: 'category', name: category.name };
   const [prefix, ...rest] = label.split(':');
@@ -43,6 +45,7 @@ export function labelFromName(project, { kind, name }) {
   if (kind === 'category') return project.categories.categories.find((c) => sameName(c.name, name))?.id ?? null;
   if (kind === 'theory') { const t = project.theories.theories.find((x) => sameName(x.name, name)); return t ? `theory:${t.id}` : null; }
   if (kind === 'term' || kind === 'question') return `${kind}:${name}`;
+  if (kind === 'unit' || (kind === 'other' && name.startsWith('unit:'))) return name;
   if (kind === 'code') return project.findCode(name);
   return null; // relations and others are read beside, not taken over
 }

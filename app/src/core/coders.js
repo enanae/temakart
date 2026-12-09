@@ -4,7 +4,7 @@
 // answer ids, a fingerprint of each answer, and codes, never text. In the
 // Compare coders step one of them brings in the other's file. Independence
 // holds because neither file ever held the other's codes.
-import { condensedOf, partUnit } from './meaningUnits.js';
+import { condensedOf, partUnit, relevanceOf, wholeUnit, UNIT_LABEL, UNIT_ROLES, REASON_NAMES } from './meaningUnits.js';
 import { sameName } from './names.js';
 import { compareFingerprints } from './fingerprint.js';
 import { mixedOrder } from './answers.js';
@@ -69,6 +69,21 @@ export function lookedAt(project) {
 
 // { answerId: [code, ...] } for every answer looked at; [] means read and
 // given no code, which counts as a judgement.
+// Backlog 3.2: whole answers marked not relevant, { answerId: reason }, in
+// this project (the answers looked at) or in a partner's judgements. A
+// relevance decision is a coding decision too: coders check that they
+// set aside the same material (unitizing; Krippendorff 2019).
+export function relevanceOfMine(project) {
+  return Object.fromEntries(lookedAt(project).map((id) => [id, relevanceOf(project.judgements, wholeUnit(id))])
+    .filter(([, mark]) => mark?.role === UNIT_ROLES.NOT_RELEVANT).map(([id, mark]) => [id, mark.value ?? '']));
+}
+export function relevanceOfFile(judgements = []) {
+  return Object.fromEntries(judgements.filter((j) => j.label?.name === UNIT_LABEL.RELEVANCE && j.role === UNIT_ROLES.NOT_RELEVANT && j.unit.answer != null && j.unit.segment == null)
+    .map((j) => [String(j.unit.answer), j.value ?? '']));
+}
+// "Not relevant: Non-answer", or '' for an answer kept as relevant.
+export const relevanceWords = (reason) => (reason === undefined || reason === null ? '' : `Not relevant${REASON_NAMES[reason] ? `: ${REASON_NAMES[reason]}` : ''}`);
+
 export function codingOf(project) {
   return Object.fromEntries(lookedAt(project).map((id) => [id, [...project.codes.codesOf(id)]]));
 }
@@ -257,7 +272,7 @@ export function bringInPartner(project, file, fileName, at = Date.now(), lengthO
   const mine = codingOf(project);
   project.coders.tested = { at, book: bookOf(project) };
   const cards = Object.fromEntries((file.book?.rows ?? []).map(({ name, definition, rule }) => [name, { definition, rule }]));
-  project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, model: file.model ?? '', coding: file.coding, cards, groups: groupsOf(file.book), judgements: file.judgements ?? [], patterns: file.patterns ?? [], surprises: file.surprises ?? [], mine, parts: filePartsOf(file), mineParts: partsOf(project), ...(self ? { self: true } : {}) };
+  project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, model: file.model ?? '', coding: file.coding, cards, groups: groupsOf(file.book), judgements: file.judgements ?? [], patterns: file.patterns ?? [], surprises: file.surprises ?? [], mine, mineRelevance: relevanceOfMine(project), parts: filePartsOf(file), mineParts: partsOf(project), ...(self ? { self: true } : {}) };
   project.coders.decisions = {};
   project.coders.groupings = {};
   // Backlog 5.4: the partner's memos join yours, each with its author, so
@@ -291,7 +306,29 @@ export const FEW_IN_SAMPLE = 5;
 // section draft, or '' when there is nothing to score (design round 43).
 // Design round 54 (Q6): with variables, the scores are by variable,
 // lowest alpha first and named, and no score over all codes.
+// Backlog 3.2: whether the coders set aside the same answers as not
+// relevant, over the answers both looked at (in the sample when there is
+// one): { both, onlyMine, onlyTheirs }, or null when neither set any aside.
+export function relevanceAgreement(project) {
+  const partner = project.coders.partner;
+  if (!partner) return null;
+  const within = sampleSet(project);
+  const ids = Object.keys(partner.mine).filter((id) => id in partner.coding && (!within || within.has(id)));
+  const mine = partner.mineRelevance ?? {};
+  const theirs = relevanceOfFile(partner.judgements);
+  const count = (test) => ids.filter(test).length;
+  const r = { both: count((id) => id in mine && id in theirs), onlyMine: count((id) => id in mine && !(id in theirs)), onlyTheirs: count((id) => !(id in mine) && id in theirs) };
+  return r.both + r.onlyMine + r.onlyTheirs ? r : null;
+}
+
 export function scoresLine(project) {
+  const r = relevanceAgreement(project);
+  const set = r ? `; answers set aside as not relevant: ${r.both} by both, ${r.onlyMine} by me only, ${r.onlyTheirs} by ${project.coders.partner?.self ? 'the first coding' : 'the partner'} only` : '';
+  const line = codeScoresLine(project);
+  return line ? `${line}${set}` : '';
+}
+
+function codeScoresLine(project) {
   const a = agreementOf(project);
   if (!a || !a.answers) return '';
   const n = (x) => (x === null ? 'cannot be computed' : x.toFixed(2));
@@ -324,15 +361,17 @@ export function disagreements(project, order = null, lengthOf = null) {
   const sorted = order ? ids.sort((a, b) => (order.get(a) ?? Infinity) - (order.get(b) ?? Infinity)) : ids;
   const kept = hasPartsKept(partner) && lengthOf;
   const overlap = project.coders.overlap;
+  const theirRelevance = relevanceOfFile(partner.judgements);
   return sorted
     .map((id) => {
       const mine = partner.mine[id];
       const theirs = partner.coding[id];
       const length = kept ? lengthOf(id) : 0;
       const parts = length > 0 ? partsDiffer(partner.mineParts, partner.parts, id, length, overlap) : [];
-      return { id, shared: mine.filter((c) => theirs.some((t) => sameName(c, t))), onlyMine: without(mine, theirs), onlyTheirs: without(theirs, mine), parts };
+      const relevance = { mine: partner.mineRelevance?.[id] ?? null, theirs: theirRelevance[id] ?? null };
+      return { id, shared: mine.filter((c) => theirs.some((t) => sameName(c, t))), onlyMine: without(mine, theirs), onlyTheirs: without(theirs, mine), parts, relevance, relevanceDiffers: relevance.mine !== relevance.theirs };
     })
-    .filter((row) => row.onlyMine.length || row.onlyTheirs.length || row.parts.length);
+    .filter((row) => row.onlyMine.length || row.onlyTheirs.length || row.parts.length || row.relevanceDiffers);
 }
 
 // Where each coder put their codes in one answer, for the walk: { mine,
@@ -355,6 +394,14 @@ const listed = (codes) => (codes.length ? codes.map((c) => `“${c}”`).join(',
 // partner's, or keep the codes both gave plus a new one. who: how the
 // audit trail names the answer. The entry names both codings, the
 // decision and the reason.
+// One coder's side of a row in the audit trail: the codes, and the
+// relevance mark when there is one.
+function side(row, who) {
+  const codes = listed([...row.shared, ...(who === 'mine' ? row.onlyMine : row.onlyTheirs)]);
+  const mark = relevanceWords(row.relevance?.[who]);
+  return mark ? `${codes} (${mark.toLowerCase()})` : codes;
+}
+
 export function settle(project, row, { choice, code = '', reason = '', who }) {
   const partner = project.coders.partner;
   let target;
@@ -369,7 +416,7 @@ export function settle(project, row, { choice, code = '', reason = '', who }) {
   if (choice === CHOICES.STANDS) {
     project.coders.decisions = { ...project.coders.decisions, [row.id]: { choice, codes: target, reason: reason.trim(), at: Date.now() } };
     const name = partner.name || 'the partner';
-    project.history.add(`Compare coders, ${who}: ${(partner.self ? SELF_WORDS : CHOICE_WORDS).stands}. I had ${listed([...row.shared, ...row.onlyMine])}, ${name} had ${listed([...row.shared, ...row.onlyTheirs])}`, { note: reason.trim() });
+    project.history.add(`Compare coders, ${who}: ${(partner.self ? SELF_WORDS : CHOICE_WORDS).stands}. I had ${side(row, 'mine')}, ${name} had ${side(row, 'theirs')}`, { note: reason.trim() });
     return;
   }
   const now = project.codes.codesOf(row.id);
@@ -384,13 +431,18 @@ export function settle(project, row, { choice, code = '', reason = '', who }) {
     for (const field of ['definition', 'rule']) if (card[field] && !project.codeCards.of(code)[field]) project.codeCards.set(code, field, card[field]);
     project.codeCards.commit(code);
   }
+  // Backlog 3.2: the side taken brings its relevance mark with it.
+  if (row.relevance && choice !== CHOICES.NEW) {
+    const reasonOf = choice === CHOICES.MINE ? row.relevance.mine : row.relevance.theirs;
+    project.markUnit(wholeUnit(row.id), reasonOf === null ? null : UNIT_ROLES.NOT_RELEVANT, reasonOf, who);
+  } else if (row.relevance?.mine !== null && row.relevance?.mine !== undefined) project.markUnit(wholeUnit(row.id), null, null, who);
   project.coders.decisions = { ...project.coders.decisions, [row.id]: { choice, codes: [...target], reason: reason.trim(), at: Date.now() } };
   const partnerName = partner.name || 'the partner';
-  const mine = [...row.shared, ...row.onlyMine];
-  const theirs = [...row.shared, ...row.onlyTheirs];
+  const mine = side(row, 'mine');
+  const theirs = side(row, 'theirs');
   const words = partner.self ? SELF_WORDS : CHOICE_WORDS;
   const what = choice === CHOICES.NEW ? `${words.new} “${target.at(-1)}”` : words[choice];
-  const head = partner.self ? `Intracoder check, ${who}: ${what}. The second time I had ${listed(mine)}, the first time ${listed(theirs)}` : `Compare coders, ${who}: ${what}. I had ${listed(mine)}, ${partnerName} had ${listed(theirs)}`;
+  const head = partner.self ? `Intracoder check, ${who}: ${what}. The second time I had ${mine}, the first time ${theirs}` : `Compare coders, ${who}: ${what}. I had ${mine}, ${partnerName} had ${theirs}`;
   project.history.add(head, { note: reason.trim() });
 }
 

@@ -1648,3 +1648,4 @@ At least … answers coded with a value	plain: the old condition line without it
 Or one of the codes you use most:	plain: the nine most used codes as buttons (look-up lists show the top few, design round 24)
 The codes you use most	plain: label of that group of buttons
 Or a code you already have:	baseline 2026-12-06
+No code	baseline 2026-12-06

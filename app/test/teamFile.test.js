@@ -114,3 +114,43 @@ test('named patterns from your own file come back, to be carried to the next run
   const { carried } = carryPatterns({ patterns: fresh.computerTools.patterns, history: fresh.history }, { at: 5 }, [{ k: 2, shownNumber: 3, answerIds: ['a1', 'a3', 'a2'] }]);
   assert.equal(carried[0].pattern.k, 2);
 });
+
+// Backlog 3.2.
+test('the agreement check compares relevance marks: set aside by one coder is a difference to settle', async () => {
+  const { disagreements, settle, relevanceAgreement, scoresLine, CHOICES } = await import('../src/core/coders.js');
+  const { wholeUnit, relevanceOf, UNIT_ROLES, REASONS } = await import('../src/core/meaningUnits.js');
+  const make = () => {
+    const p = new Project({ method: { id: 'qca', kind: 'graneheim' } });
+    p.codeAnswer('a1', 'Trust');
+    p.readAnswers.add('a2');
+    p.readAnswers.add('a3');
+    return p;
+  };
+  const theirs = make();
+  theirs.markUnit(wholeUnit('a2'), UNIT_ROLES.NOT_RELEVANT, REASONS.NON_ANSWER, 'student 2');
+  theirs.markUnit(wholeUnit('a3'), UNIT_ROLES.NOT_RELEVANT, REASONS.OFF_TOPIC, 'student 3');
+  const file = await roundTrip(theirs, 'Hilde');
+  const mine = make();
+  mine.markUnit(wholeUnit('a3'), UNIT_ROLES.NOT_RELEVANT, REASONS.OFF_TOPIC, 'student 3');
+  bringInPartner(mine, file, 'hilde.xlsx');
+  const rows = disagreements(mine);
+  assert.deepEqual(rows.map((r) => [r.id, r.relevance.mine, r.relevance.theirs]), [['a2', null, REASONS.NON_ANSWER]]);
+  assert.deepEqual(relevanceAgreement(mine), { both: 1, onlyMine: 0, onlyTheirs: 1 });
+  assert.match(scoresLine(mine), /set aside as not relevant: 1 by both, 0 by me only, 1 by the partner only/);
+  settle(mine, rows[0], { choice: CHOICES.THEIRS, who: 'student 2' });
+  assert.equal(relevanceOf(mine.judgements, wholeUnit('a2')).value, REASONS.NON_ANSWER);
+});
+
+test('restoring your own file brings condensed text and relevance marks back', async () => {
+  const { wholeUnit, relevanceOf, condensedOf, UNIT_ROLES, REASONS } = await import('../src/core/meaningUnits.js');
+  const p = new Project({ method: { id: 'qca', kind: 'graneheim' } });
+  p.codeAnswer('a1', 'Trust');
+  p.readAnswers.add('a2');
+  p.markUnit(wholeUnit('a2'), UNIT_ROLES.NOT_RELEVANT, REASONS.NON_ANSWER, 'student 2');
+  p.condenseUnit(wholeUnit('a1'), 'Trusts the group', 'student 1');
+  const file = await roundTrip(p, 'Me');
+  const fresh = new Project({ method: { id: 'qca', kind: 'graneheim' } });
+  restoreOwnCoding(fresh, file, 'mine.xlsx', () => null);
+  assert.equal(relevanceOf(fresh.judgements, wholeUnit('a2')).role, UNIT_ROLES.NOT_RELEVANT);
+  assert.equal(condensedOf(fresh.judgements, wholeUnit('a1')), 'Trusts the group');
+});
