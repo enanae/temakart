@@ -1181,6 +1181,8 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .famAnswers{margin:0;padding:0;list-style:none;display:grid;gap:0}
 .famAnswers li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .famAnswers .quote{margin:0;font-size:var(--t-body);line-height:1.5}
+/* Design round "Short answers and non-answers": the set-aside button sits under who wrote it. */
+.famAnswers .ctNonAnswer{grid-column:1;justify-self:start}
 @media (max-width:600px){.famAnswers li{grid-template-columns:1fr}}
 @media (max-width:900px){.famCols{grid-template-columns:1fr}.famOrder{margin-left:0}}
 /* Theoretical coding (design round 4): compare two, relate, sort memos */

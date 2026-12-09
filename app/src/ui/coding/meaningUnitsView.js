@@ -9,7 +9,7 @@
 import { $, $$, esc } from '../dom.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { toolOn } from '../../core/route.js';
-import { UNIT_ROLES, REASON_NAMES, reasonsFor, meaningUnitsOf, condensedOf, relevanceOf, unitCounts, wholeUnit } from '../../core/meaningUnits.js';
+import { UNIT_ROLES, REASONS, REASON_NAMES, reasonsFor, meaningUnitsOf, condensedOf, relevanceOf, unitCounts, wholeUnit } from '../../core/meaningUnits.js';
 import { partsOf, placeWords } from './parts.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
@@ -59,10 +59,13 @@ function notRelevantButton(ws) {
 }
 
 // Walk change 6: the reasons with the question beside them.
+// A non-answer set aside where a computer list showed it (design round
+// "Short answers and non-answers", 9 Dec) shows here in every method, so
+// it can be undone where the answer is read.
 export function notRelevantHtml(ws) {
-  if (!marksNotRelevant(ws)) return '';
   const answer = ws.answer(ws.current);
   const mark = relevanceOf(ws.project.judgements, wholeUnit(answer.id));
+  if (!marksNotRelevant(ws) && mark?.value !== REASONS.NON_ANSWER) return '';
   if (mark?.role === UNIT_ROLES.NOT_RELEVANT) {
     return `<p class="small notRelevantLine" id="notRelevantRow">Marked not relevant: ${esc(REASON_NAMES[mark.value] ?? mark.value)}. <button class="btn small" id="relevantAgain" data-focus="relevantAgain">Undo</button></p>`;
   }

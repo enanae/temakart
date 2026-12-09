@@ -144,17 +144,15 @@ test('challenge: close but not coded, and coded but unlike the others', async ()
   const { closeButNotCoded, codedButUnlike } = await import('../src/core/challenge.js');
   const at = (deg) => [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
   const vectors = [at(0), at(5), at(10), at(80), at(12), at(90)];
-  const long = 'et ganske langt svar med mange ord';
-  const texts = [long, long, long, long, long, 'kort'];
   // 0, 1, 2 and 3 have the code; 3 is far from the rest.
   const close = closeButNotCoded(vectors, [0, 1, 2, 3], new Set());
   assert.deepEqual(close.map((c) => c.index), [4, 5]);
   assert.equal(close[0].nearest, 2);
   assert.deepEqual(closeButNotCoded(vectors, [0, 1, 2, 3], new Set([4, 5])), []);
-  assert.deepEqual(codedButUnlike(vectors, [0, 1, 2, 3], texts).map((c) => c.index), [3]);
-  assert.deepEqual(codedButUnlike(vectors, [0, 1, 2, 3], texts, new Set([3])), []);
-  assert.deepEqual(codedButUnlike(vectors, [0, 1, 2, 5], texts), [], 'a very short answer is never called unlike');
-  assert.deepEqual(codedButUnlike(vectors, [0, 3], texts), [], 'too few to compare');
+  assert.deepEqual(codedButUnlike(vectors, [0, 1, 2, 3]).map((c) => c.index), [3]);
+  assert.deepEqual(codedButUnlike(vectors, [0, 1, 2, 3], new Set([3])), []);
+  assert.deepEqual(codedButUnlike(vectors, [0, 1, 2, 5]).map((c) => c.index), [5], 'a short answer far from the rest is flagged like any other');
+  assert.deepEqual(codedButUnlike(vectors, [0, 3]), [], 'too few to compare');
 });
 
 test('groups count students, out of those read in the group, and groups with few read are marked', async () => {

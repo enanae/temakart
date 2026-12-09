@@ -166,8 +166,9 @@ export class CodingWorkspace {
   similarTo(i) {
     if (!this.hasMeaning) return [];
     const own = this.answers[i].personId;
+    const set = this.nonAnswerIndexes(); // design round "Short answers and non-answers"
     return this.answers
-      .map((a, j) => [j, a.personId === own ? -Infinity : dot(this.vectors[i], this.vectors[j])])
+      .map((a, j) => [j, a.personId === own || set.has(j) ? -Infinity : dot(this.vectors[i], this.vectors[j])])
       .filter(([, s]) => s > -Infinity)
       .sort((a, b) => b[1] - a[1])
       .slice(0, SIMILAR_SHOWN);
