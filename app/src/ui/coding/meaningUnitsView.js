@@ -1,0 +1,125 @@
+// Design round 64 (story B8): meaning units on the coding screen. Where
+// the kind condenses (Graneheim and Lundman 2004), each meaning unit of
+// the answer has a condensed meaning unit field between the answer and the
+// code field, in the same place on every answer, so nothing moves. Empty
+// is allowed: "not all texts need to be condensed" (Lindgren, Lundman and
+// Graneheim 2020); Enter or Esc in an empty field goes on to the code
+// field. In kinds with a residue step, Not relevant (N) beside Next answer
+// marks the answer with a reason, the question in view, and moves on.
+import { $, $$, esc } from '../dom.js';
+import { rulesFor } from '../../core/kindRules.js';
+import { toolOn } from '../../core/route.js';
+import { UNIT_LABEL, UNIT_ROLES, REASONS, REASON_NAMES, meaningUnitsOf, condensedOf, relevanceOf, unitCounts, wholeUnit } from '../../core/meaningUnits.js';
+import { partsOf, placeWords } from './parts.js';
+
+const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
+export const condenses = (ws) => rulesFor(ws.project).condense === 'on';
+export const marksNotRelevant = (ws) => Boolean(ws.project.method) && toolOn(ws.project, 'noCodeFits');
+const fieldId = (unit) => `condensed-${unit.segment ?? 'whole'}`;
+
+// Walk change 2: one line under the field while the person has not
+// written a condensed meaning unit yet and is on their first answers.
+function hintHtml(ws) {
+  const written = ws.project.judgements.where({ label: UNIT_LABEL.CONDENSED }).length;
+  if (written || ws.project.codes.byAnswer.size >= 3) return '';
+  return '<p class="small condenseHint" id="condenseHint">The meaning unit in fewer words, close to the text. It may stay empty: not all texts need to be condensed. Enter or Esc goes on to the code.</p>';
+}
+
+// Walk change 5: progress on the step in counts.
+function countsHtml(ws) {
+  const answers = ws.answers.map((a) => ({ id: String(a.id), text: a.text }));
+  const c = unitCounts({ answers, codes: ws.project.codes, judgements: ws.project.judgements, judged: ws.project.judgedAnswers ?? ws.project.readAnswers });
+  if (!c.units) return '';
+  return `<p class="small unitCounts" id="unitCounts">${c.units} meaning unit${c.units === 1 ? '' : 's'} · ${c.condensed} condensed · ${c.empty} left as written${c.relevantUncoded ? ` · ${c.relevantUncoded} marked relevant, no code yet` : ''}</p>`;
+}
+
+// The answer's meaning units, each with its condensed meaning unit field.
+export function unitsHtml(ws) {
+  if (!condenses(ws)) return '';
+  const answer = ws.answer(ws.current);
+  const units = meaningUnitsOf({ id: String(answer.id), text: answer.text }, ws.project.codes, ws.project.judgements);
+  const parts = partsOf(answer, ws.project.codes.segmentsOf(answer.id));
+  const rows = units.map(({ unit }) => {
+    const segment = unit.segment != null ? ws.project.codes.segmentById(unit.segment) : null;
+    const n = segment ? parts.indexOf(segment) + 1 : 0;
+    const where = segment ? `<span class="partNo" aria-hidden="true">${n}</span><span class="small partWhere">${esc(placeWords(answer, [segment]))}</span>` : '<span class="small partWhere">Whole answer</span>';
+    const name = segment ? `part ${n}` : 'the whole answer';
+    return `<li class="unitRow">${where}
+      <label class="srOnly" for="${fieldId(unit)}">Condensed meaning unit for ${name}</label>
+      <input class="field condenseField" id="${fieldId(unit)}" data-unit-answer="${esc(unit.answer)}" data-unit-segment="${esc(unit.segment ?? '')}" data-focus="${fieldId(unit)}" value="${esc(condensedOf(ws.project.judgements, unit))}" autocomplete="off" placeholder="Condensed meaning unit" aria-describedby="condenseHint unitCounts"></li>`;
+  }).join('');
+  return `<div class="meaningUnits"><ol class="unitList" aria-label="Meaning units">${rows}</ol>${hintHtml(ws)}${countsHtml(ws)}</div>`;
+}
+
+// The first empty condensed field, where the cursor lands after Next.
+export const firstUnitField = (body) => $$('.condenseField', body).find((f) => !f.value) ?? null;
+
+export function notRelevantButton(ws) {
+  if (!marksNotRelevant(ws)) return '';
+  return `<button class="btn decide" id="notRelevant" data-focus="notRelevant" aria-keyshortcuts="N" aria-expanded="${Boolean(ws.notRelevantOpen)}" aria-controls="notRelevantRow">Not relevant ${key('N')}</button>`;
+}
+
+// Walk change 6: the reasons with the question beside them.
+export function notRelevantHtml(ws) {
+  if (!marksNotRelevant(ws)) return '';
+  const answer = ws.answer(ws.current);
+  const mark = relevanceOf(ws.project.judgements, wholeUnit(answer.id));
+  if (mark?.role === UNIT_ROLES.NOT_RELEVANT) {
+    return `<p class="small notRelevantLine" id="notRelevantRow">Marked not relevant: ${esc(REASON_NAMES[mark.value] ?? mark.value)}. <button class="btn small" id="relevantAgain" data-focus="relevantAgain">Undo</button></p>`;
+  }
+  if (!ws.notRelevantOpen) return '';
+  const question = ws.corpus?.questionName?.(answer.question) || answer.question;
+  return `<div class="nav notRelevantRow" id="notRelevantRow" role="group" aria-label="Why is this answer not relevant?">
+    <span class="small">${question ? `To “${esc(String(question))}”, this answer is:` : 'This answer is:'}</span>
+    ${Object.values(REASONS).map((reason, k) => `<button class="btn small decide" data-reason="${esc(reason)}" data-focus="reason-${k}">${esc(REASON_NAMES[reason])}</button>`).join('')}
+    <button class="btn small" id="notRelevantCancel" data-focus="notRelevant">Cancel</button></div>`;
+}
+
+export function openNotRelevant(ws) {
+  if (!marksNotRelevant(ws)) return false;
+  ws.notRelevantOpen = true;
+  ws.focusNext('reason-0');
+  ws.render();
+  return true;
+}
+
+// next(): moves on to the next answer after a mark.
+export function wireUnits(body, ws, next) {
+  const fields = $$('.condenseField', body);
+  const keep = (field) => {
+    const unit = { answer: field.dataset.unitAnswer, ...(field.dataset.unitSegment ? { segment: field.dataset.unitSegment } : {}) };
+    if (ws.project.condenseUnit(unit, field.value, ws.studentName(ws.current).toLowerCase())) ws.save();
+  };
+  fields.forEach((field, i) => {
+    field.onchange = () => keep(field);
+    field.onkeydown = (event) => {
+      if (event.key !== 'Enter' && event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === 'Enter') keep(field);
+      (fields[i + 1] ?? $('#codeField', body))?.focus();
+    };
+  });
+  $('#notRelevant', body)?.addEventListener('click', () => {
+    ws.notRelevantOpen = !ws.notRelevantOpen;
+    ws.focusNext(ws.notRelevantOpen ? 'reason-0' : 'notRelevant');
+    ws.render();
+  });
+  $('#notRelevantCancel', body)?.addEventListener('click', () => { ws.notRelevantOpen = false; ws.focusNext('notRelevant'); ws.render(); });
+  const answerId = String(ws.answer(ws.current).id);
+  const label = ws.studentName(ws.current);
+  for (const button of $$('[data-reason]', body)) {
+    button.onclick = () => {
+      ws.notRelevantOpen = false;
+      ws.project.markUnit(wholeUnit(answerId), UNIT_ROLES.NOT_RELEVANT, button.dataset.reason, label.toLowerCase());
+      ws.say(`Marked not relevant (${REASON_NAMES[button.dataset.reason].toLowerCase()}): the answer from ${label}. It is listed in the analysis table.`);
+      next();
+    };
+  }
+  $('#relevantAgain', body)?.addEventListener('click', () => {
+    ws.project.markUnit(wholeUnit(answerId), null, null, label.toLowerCase());
+    ws.focusNext('notRelevant');
+    ws.changed();
+  });
+}
+

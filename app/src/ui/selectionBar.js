@@ -13,6 +13,19 @@ import { inVivoName } from '../core/inVivo.js';
 import { openUses } from './concordancePanel.js';
 import { corpusToolOn } from '../core/route.js';
 import { originalPlace, piecesOfAnswer, placeOfUnit, quotePieces, piecesText, trimmedRange, wordsIn } from '../core/quotes.js';
+import { rulesFor } from '../core/kindRules.js';
+import { STRATEGY } from '../core/meaningUnits.js';
+
+// Design round 64: what M makes in this kind, always said on the button
+// (walk change 8): a meaning unit where meaning units are condensed, a
+// relevant stretch where the person marks relevant text first (Hsieh and
+// Shannon 2005); null where the kind has neither.
+export function unitButtonOf(project) {
+  const rules = rulesFor(project);
+  if (rules.strategy === STRATEGY.MARK_FIRST) return { name: 'Relevant', relevant: true };
+  if (rules.condense === 'on') return { name: 'Meaning unit', relevant: false };
+  return null;
+}
 
 const LONGEST = 80; // words to look up or hide
 let workspace = null;
@@ -110,6 +123,10 @@ function place() {
   bar.querySelector('#barCode').hidden = !selected.codable;
   bar.querySelector('#barInVivo').hidden = !selected.codable || !inVivoName(selected.words);
   bar.querySelector('#barSentence').hidden = !selected.codable || workspace.partTools.isWhole(selected.quote);
+  const unit = selected.codable ? unitButtonOf(workspace.project) : null;
+  const unitButton = bar.querySelector('#barUnit');
+  unitButton.hidden = !unit || workspace.partTools.isWhole(selected.quote);
+  if (unit) unitButton.firstChild.textContent = `${unit.name} `;
   bar.dataset.words = selected.words ?? '';
   bar.returnTo = selected.answer;
   moveTo(selected.rect, selected.box);
@@ -190,6 +207,29 @@ function showCoding() {
   markChosen(selected.range);
   bar.scrollIntoView({ block: 'nearest' }); // clear of a phone's move bar (scroll-margin)
   field.focus({ preventScroll: true });
+}
+
+// Design round 64: the selected words (or chosen sentences) become a
+// meaning unit of their own, or are marked relevant, with no code yet.
+// From the bar's button or the M key. Returns whether there was a selection.
+function makeUnit() {
+  const unit = unitButtonOf(workspace.project);
+  if (!unit || !selected?.codable) return false;
+  const { answerId, from, to } = selected.quote;
+  workspace.project.makeUnit(answerId, from, to, { relevant: unit.relevant });
+  markChosen(null);
+  bar.hidden = true;
+  document.getSelection()?.removeAllRanges();
+  workspace.part = null;
+  workspace.say(unit.relevant ? 'Marked relevant. Code it now, or later in Answers no code fits.' : 'A meaning unit of its own. Condense it and code it under the answer.');
+  workspace.changed();
+  return true;
+}
+
+export function openUnit() {
+  if (!bar || !workspace || !coding.hidden || !noting.hidden) return false;
+  selected = selection();
+  return makeUnit();
 }
 
 // Opens the code field for what is selected in the answer, from the C key.
@@ -318,7 +358,12 @@ export function wireSelectionBar(ws) {
   const sentence = button('Whole sentence', 'show', widenToSentences);
   sentence.id = 'barSentence';
   sentence.title = 'Choose the whole sentence these words are in';
-  words.append(code, inVivo, sentence, concordance, hide, quote);
+  const unitButton = button('Meaning unit ', 'make', makeUnit);
+  unitButton.id = 'barUnit';
+  unitButton.title = 'Make the selection a unit of its own, with no code yet (M)';
+  unitButton.insertAdjacentHTML('beforeend', '<kbd class="keyHint" aria-hidden="true">M</kbd>');
+  unitButton.setAttribute('aria-keyshortcuts', 'M');
+  words.append(unitButton, code, inVivo, sentence, concordance, hide, quote);
   noting = document.createElement('form');
   noting.className = 'quoteNote';
   noting.hidden = true;

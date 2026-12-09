@@ -16,13 +16,19 @@ const has = (codes, code) => codes.some((c) => sameName(c, code));
 
 export class CodeBook {
   // byAnswer: { answerId: [code, ...] }, the codes on whole answers.
-  // segments: { list: [{ id, answerId, from, to, codes, condensed }], next }.
+  // segments: { list: [{ id, answerId, from, to, codes, unit }], next }.
+  // unit: true for a meaning unit the person made (design round 64), which
+  // stays without a code.
   constructor(byAnswer = {}, segments = {}) {
     this.whole = new Map(Object.entries(byAnswer).map(([id, codes]) => [id, [...codes]]));
     this.segments = (segments.list ?? []).map((s) => ({ ...s, codes: [...s.codes] }));
     this.next = segments.next ?? this.segments.length + 1;
     this.union = null; // byAnswer, worked out again after each change
     this.partsByAnswer = null; // answerId -> segments in text order, likewise
+    // Design round 64: whether a segment with no code left stays. The
+    // project widens it to segments with a condensed meaning unit or a
+    // relevance mark (meaningUnits.keepsWithoutCode).
+    this.keepUncoded = (segment) => Boolean(segment.unit);
   }
 
   static fromJSON(json, segments) { return new CodeBook(json ?? {}, segments ?? {}); }
@@ -112,14 +118,42 @@ export class CodeBook {
     return { code, segment };
   }
 
-  // Takes a code off one segment; a segment with no codes left goes.
+  // Design round 64: a meaning unit made by hand (M), with no code yet; the
+  // same stretch twice is one unit. Returns the segment.
+  addUnit(answerId, from, to) {
+    if (!(to > from)) throw new Error('Choose the words of the meaning unit first.');
+    let segment = this.segments.find((s) => s.answerId === answerId && s.from === from && s.to === to);
+    if (!segment) {
+      segment = { id: `s${this.next++}`, answerId, from, to, codes: [] };
+      this.segments.push(segment);
+    }
+    segment.unit = true;
+    this.changed();
+    return segment;
+  }
+
+  // Takes a meaning unit away with its codes. Returns the segment or null.
+  removeSegment(segmentId) {
+    const segment = this.segmentById(segmentId);
+    if (!segment) return null;
+    this.segments = this.segments.filter((s) => s !== segment);
+    this.changed();
+    return segment;
+  }
+
+  // Takes a code off one segment; a segment with no codes left goes,
+  // unless it is a meaning unit kept without a code (keepUncoded).
   removeFromSegment(segmentId, code) {
     const segment = this.segmentById(segmentId);
     if (!segment) return null;
     segment.codes = segment.codes.filter((c) => !sameName(c, code));
-    if (!segment.codes.length) this.segments = this.segments.filter((s) => s !== segment);
+    this.dropUncoded();
     this.changed();
     return segment;
+  }
+
+  dropUncoded() {
+    this.segments = this.segments.filter((s) => s.codes.length || this.keepUncoded(s));
   }
 
   // Graneheim and Lundman: the meaning unit in fewer words, the
@@ -139,7 +173,7 @@ export class CodeBook {
     for (const segment of this.segments.filter((s) => s.answerId === answerId)) {
       segment.codes = segment.codes.filter((c) => !sameName(c, code));
     }
-    this.segments = this.segments.filter((s) => s.codes.length);
+    this.dropUncoded();
     this.changed();
   }
 

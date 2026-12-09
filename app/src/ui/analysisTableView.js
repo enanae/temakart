@@ -1,0 +1,98 @@
+// Design round 64 (Q7, walk change 4): the analysis table on screen, the
+// table students put in their thesis and supervisors read first (meaning
+// unit, condensed meaning unit, code, subcategory, category, theme). Read
+// only; the levels show once a code sits in one. Each row opens to its
+// whole answer with the meaning unit marked; the person ticks example rows
+// for the appendix, and they are copied with the total number of rows. The
+// file with every row (and every other judgement) is saved under Exports.
+// It sits in Draft and exports, beside the methods section draft, and the
+// Report step and the coding screen open it there.
+import { $, $$, esc } from './dom.js';
+import { plural } from './plural.js';
+import { analysisRows, shownLevels, examplesOf } from '../core/analysisTable.js';
+import { quoteText } from '../core/quotes.js';
+
+export const TABLE_PAGE = 50;
+const LEVEL_NAMES = { subcategory: 'Subcategory', category: 'Category', theme: 'Theme' };
+
+// The rows the screen shows: meaning units with their codes or marks.
+export function screenRows(ws, context) {
+  const { deid } = ws.project;
+  const part = (a, s) => quoteText(deid, { answerId: a.id, personId: a.personId, from: s.from, to: s.to }, a.text);
+  return analysisRows(ws.project, { answers: context.answers, numbers: context.numbers, own: (text) => deid.shown(text, null), part })
+    .filter((r) => r.kind !== 'judgement');
+}
+
+const examplesChosen = (ws) => ws.project.report.examples ?? [];
+
+function rowHtml(ws, row, levels, context) {
+  const chosen = examplesChosen(ws).includes(row.key);
+  const open = ws.tableOpen === row.key;
+  const code = row.label ? esc(row.label) : row.role ? `<span class="small">${esc(row.role === 'not relevant' ? `Not relevant${row.value ? `: ${row.value}` : ''}` : row.role === 'relevant' ? 'Relevant, no code yet' : row.role)}</span>` : '';
+  const condensed = row.condensed ? `${esc(row.condensed)}${row.sameAsText ? ' <span class="small">(same as the text)</span>' : ''}` : '';
+  const cells = [`Student ${esc(row.student)}`, esc(row.meaningUnit), condensed, code, ...levels.map((l) => esc(row[l]))];
+  return `<tr${chosen ? ' class="example"' : ''}>
+    <td><input type="checkbox" data-example="${esc(row.key)}" data-focus="example-${esc(row.key)}"${chosen ? ' checked' : ''} aria-label="Example row: ${esc(row.meaningUnit.slice(0, 40))}"></td>
+    ${cells.map((c) => `<td>${c}</td>`).join('')}
+    <td><button class="btn small show showHide" data-whole="${esc(row.key)}" data-focus="whole-${esc(row.key)}" aria-expanded="${open}">Whole answer</button></td></tr>
+    ${open ? `<tr class="wholeRow"><td></td><td colspan="${cells.length + 1}">${wholeHtml(ws, row, context)}</td></tr>` : ''}`;
+}
+
+// The whole answer with the meaning unit marked, placeholders in.
+function wholeHtml(ws, row, context) {
+  const a = context.answersById?.get(row.answerId) ?? context.answers.find((x) => String(x.id) === row.answerId);
+  if (!a) return '';
+  const piece = (from, to) => (to > from ? esc(quoteText(ws.project.deid, { answerId: a.id, personId: a.personId, from, to }, a.text)) : '');
+  if (row.from === '') return `<p class="quote"><mark class="coded on">${piece(0, a.text.length)}</mark></p>`;
+  return `<p class="quote">${piece(0, row.from)} <mark class="coded on">${piece(row.from, row.to)}</mark> ${piece(row.to, a.text.length)}</p>`;
+}
+
+export function analysisTableHtml(ws, context) {
+  const rows = screenRows(ws, context);
+  if (!rows.length) return '<h3 id="tableHead">Analysis table</h3><p class="small">No meaning units with a code or a condensed meaning unit yet.</p>';
+  const levels = shownLevels(rows);
+  const examples = examplesOf(rows, examplesChosen(ws));
+  const onlyExamples = ws.tableExamples && examples.rows.length;
+  const shown = onlyExamples ? examples.rows : rows.slice(0, ws.tableShown ?? TABLE_PAGE);
+  const more = onlyExamples ? 0 : rows.length - shown.length;
+  return `<h3 id="tableHead" tabindex="-1" data-focus="tableHead">Analysis table</h3>
+    <p class="small" role="status" id="tableCount">${plural(rows.length, 'row')}; ${examples.rows.length ? `${plural(examples.rows.length, 'example row')} chosen for the appendix` : 'tick rows to choose examples for the appendix'}.</p>
+    <div class="nav">${examples.rows.length ? `<button class="btn small show" id="tableExamples" data-focus="tableExamples" aria-pressed="${Boolean(onlyExamples)}">Only the example rows</button>
+      <button class="btn small" id="tableCopy" data-focus="tableCopy">Copy the example rows</button>` : ''}</div>
+    <div class="satTable analysisTable"><table>
+      <thead><tr><th><span class="sr">Example</span></th><th>Student</th><th>Meaning unit</th><th>Condensed meaning unit</th><th>Code</th>${levels.map((l) => `<th>${LEVEL_NAMES[l]}</th>`).join('')}<th><span class="sr">Whole answer</span></th></tr></thead>
+      <tbody>${shown.map((r) => rowHtml(ws, r, levels, context)).join('')}</tbody></table></div>
+    ${more ? `<button class="btn small show" id="tableMore" data-focus="tableMore">Show ${Math.min(TABLE_PAGE, more)} more of ${plural(more, 'row')}</button>` : ''}
+    <p class="small">The analysis-table file under Exports holds every row, and the other judgements too (themes an answer fits, framework cells).</p>`;
+}
+
+// Tab-separated, so it pastes into a Word or Excel table.
+export function examplesText(rows, examples, levels) {
+  const head = ['Student', 'Meaning unit', 'Condensed meaning unit', 'Code', ...levels.map((l) => LEVEL_NAMES[l])];
+  const line = (cells) => cells.map((c) => String(c ?? '').replace(/\s+/g, ' ')).join('\t');
+  return [line(head), ...examples.rows.map((r) => line([`Student ${r.student}`, r.meaningUnit, r.condensed, r.label, ...levels.map((l) => r[l])])), '', `${examples.rows.length} example rows of ${examples.of} in the analysis table.`].join('\n');
+}
+
+export function wireAnalysisTable(box, ws, context, after) {
+  const redraw = (focus) => { ws.focusNext(focus); after(focus); };
+  for (const tick of $$('[data-example]', box)) {
+    tick.onchange = () => {
+      const keys = new Set(examplesChosen(ws));
+      if (tick.checked) keys.add(tick.dataset.example); else keys.delete(tick.dataset.example);
+      ws.project.setExampleRows([...keys]);
+      ws.changed();
+      redraw(tick.dataset.focus);
+    };
+  }
+  for (const button of $$('[data-whole]', box)) {
+    button.onclick = () => { ws.tableOpen = ws.tableOpen === button.dataset.whole ? null : button.dataset.whole; redraw(button.dataset.focus); };
+  }
+  $('#tableMore', box)?.addEventListener('click', () => { ws.tableShown = (ws.tableShown ?? TABLE_PAGE) + TABLE_PAGE; redraw('tableMore'); });
+  $('#tableExamples', box)?.addEventListener('click', () => { ws.tableExamples = !ws.tableExamples; redraw('tableExamples'); });
+  $('#tableCopy', box)?.addEventListener('click', async () => {
+    const rows = screenRows(ws, context);
+    const text = examplesText(rows, examplesOf(rows, examplesChosen(ws)), shownLevels(rows));
+    try { await navigator.clipboard.writeText(text); ws.say('Copied the example rows, with the number of rows in the table. Paste them into a table in your text.'); }
+    catch { ws.say('The browser did not allow copying here.'); }
+  });
+}

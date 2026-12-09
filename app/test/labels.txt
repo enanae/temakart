@@ -168,7 +168,6 @@ Code the answers	baseline 2026-12-06
 Code the rest	baseline 2026-12-06
 Code the selection (C)	software: NVivo "Code Selection"
 Code the uses	baseline 2026-12-06
-Code to chart	baseline 2026-12-06
 Code to check	baseline 2026-12-06
 Code … only	baseline 2026-12-06
 Test the codebook, then code	plain: design round 36 (Fereday and Muir-Cochrane's stage 2, testing the codes, before applying them)
@@ -220,9 +219,7 @@ Concordance (keyword in context)	baseline 2026-12-06
 Concordance line	guide
 Concordance lines	baseline 2026-12-06
 Concordance…	baseline 2026-12-06
-Condense	baseline 2026-12-06
 Condensed meaning unit	baseline 2026-12-06
-Condensed meaning unit for part …	baseline 2026-12-06
 Connect codes	baseline 2026-12-06
 Constant comparison	baseline 2026-12-06
 Constructivist (Charmaz)	baseline 2026-12-06
@@ -279,7 +276,6 @@ Down	baseline 2026-12-06
 Draft categories	baseline 2026-12-06
 Earlier versions	baseline 2026-12-06
 Edit	baseline 2026-12-06
-Edit condensed meaning unit for part …	baseline 2026-12-06
 Elo and Kyngäs	baseline 2026-12-06
 Elo and Kyngäs 2008	field: citation
 Embedding model	baseline 2026-12-06
@@ -513,7 +509,6 @@ New …	baseline 2026-12-06
 New …, in your own words	baseline 2026-12-06
 Next J	baseline 2026-12-06
 Next answer …	plain: names the move, as "Next interview" on Familiarisation (design round 24)
-Next code	baseline 2026-12-06
 Next question …	baseline 2026-12-06
 Next similar …	baseline 2026-12-06
 Next unread …	baseline 2026-12-06
@@ -927,7 +922,6 @@ part …	baseline 2026-12-06
 … download…. …	baseline 2026-12-06
 … on a map	baseline 2026-12-06
 … read…	baseline 2026-12-06
-… read with no code	baseline 2026-12-06
 … students … read…	plain: same header as Compare groups, students in the group and how many read (round 14)
 … uses · students	baseline 2026-12-06
 … · … · closest other answer is only …	baseline 2026-12-06
@@ -1572,3 +1566,37 @@ The measurement stopped: …	plain: round 16 cause B4, measuring page (measure.h
 Move … here : …	plain: “Move here” with the number of codes pressed (design round 9 Dec, act on the thing; replaces “Move … to”)
 Move here	plain: the theme card takes the pressed code (design round 9 Dec, act on the thing; replaces “Move the codes you press to”)
 Also here : …	plain: as “Also in” before; the code also goes in this theme (Braun and Clarke 2006; design round 9 Dec)
+Non-answer	field: Hsieh and Shannon 2005, text not relevant to the study; item nonresponse in survey research (design round 64)
+Not about the question	plain: an answer judged off topic (design round 64, directed content analysis expert)
+Subcategory	field: Graneheim and Lundman 2004, analysis table column
+Not relevant…	field: Hsieh and Shannon 2005; Erlingsson and Brysiewicz 2017 (design round 64)
+Relevant, no code yet	field: Hsieh and Shannon 2005, first strategy, text highlighted as relevant before coding (design round 64)
+Example row: …	plain: a row chosen to show in the thesis appendix (design round 64, walk change 4)
+Analysis table	field: Graneheim and Lundman 2004, table 1; Erlingsson and Brysiewicz 2017
+Only the example rows	plain: shows the rows chosen as examples (design round 64)
+Copy the example rows	plain: copies the chosen rows for a table in the thesis (design round 64)
+Example	plain: column of ticks for example rows (design round 64)
+Meaning unit	field: Graneheim and Lundman 2004
+Questions	plain: the study's questions as columns of the framework matrix (design round 64, F7)
+Next column	plain: framework matrix column (Gale and colleagues 2013); replaces “Next code” (design round 64, F7)
+Column to chart	field: charting, Gale and colleagues 2013; a column is a code or a question (design round 64, F7)
+Condensed meaning units	field: Graneheim and Lundman 2004
+A field before each code	plain: the condensed meaning unit field sits before the code field (design round 64)
+Code the text as it is	plain: no condensed meaning unit field (design round 64)
+How you start (Hsieh and Shannon 2005)	field: Hsieh and Shannon 2005, two strategies for directed content analysis
+Mark relevant text first, then code	field: Hsieh and Shannon 2005, first strategy (highlight, then code)
+Code at once	field: Hsieh and Shannon 2005, second strategy (code immediately)
+How you start	field: Hsieh and Shannon 2005, two strategies for directed content analysis
+Condensed meaning unit for …	field: Graneheim and Lundman 2004
+Meaning units	field: Graneheim and Lundman 2004
+Not relevant …	field: Hsieh and Shannon 2005; Erlingsson and Brysiewicz 2017 (design round 64)
+To “…”, this answer is:	plain: the question beside the Not relevant reasons (design round 64, walk change 6)
+This answer is:	plain: the Not relevant reasons, when the answer has no question (design round 64)
+Why is this answer not relevant?	plain: group name of the Not relevant reasons (design round 64)
+… to look at	plain: the residue left in Answers no code fits (design round 64; Hsieh and Shannon 2005)
+Code it in the answer	plain: opens the answer to code a sentence of it (design round 64)
+The rest of this answer is not relevant	field: Hsieh and Shannon 2005, text not relevant to the study (design round 64, walk change 1)
+Not relevant	field: Hsieh and Shannon 2005; Erlingsson and Brysiewicz 2017 (design round 64)
+Leave for later …	plain: keeps the item in the residue, last (design round 64; replaces Skip)
+No code yet	plain: a meaning unit made by hand before its code (design round 64)
+Relevant	field: Hsieh and Shannon 2005, first strategy, text highlighted as relevant (design round 64)
