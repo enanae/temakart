@@ -146,3 +146,15 @@ test('the answers file and codebook carry the numbers, the level, and the R line
   assert.equal(head[at - 1], 'Value number');
   assert.deepEqual(sheet.rows.slice(1).map((r) => [r[1], r[at - 1], r[at]]), [['Not useful', 1, 'Ordinal'], ['Very useful', 3, 'Ordinal'], ['Somewhat useful', '', 'Present or absent']]);
 });
+
+// Backlog 6.6: two ordinal variables together are tested on their order.
+test('Kendall’s tau-b of a table matches the pairs counted one by one, and its sign follows the order', async () => {
+  const { kendallTauB } = await import('../src/core/variables.js');
+  const table = [[10, 5, 2], [4, 8, 6], [1, 3, 9]];
+  const result = kendallTauB(table);
+  assert.equal(result.kind, 'tau');
+  assert.ok(Math.abs(result.tau - 0.47906) < 1e-4);
+  assert.ok(result.p < 0.001 && result.z > 3.5 && result.z < 3.9);
+  assert.ok(kendallTauB(table.map((r) => [...r].reverse())).tau < 0);
+  assert.equal(kendallTauB([[3, 4, 5]]), null, 'one row: no test');
+});
