@@ -1633,3 +1633,5 @@ Two coders, a sample	plain: old name of the quantitative Intercoder reliability 
 Imported … by …	plain: history line, memos brought in from a partner's coding file
 Also about	plain: column in the coding file's Memos sheet
 Discussed	plain: column in the coding file's Memos sheet (memo discussed with a colleague)
+Coder 1	software: NVivo and MAXQDA name team members by user; the fallback user name in a REFI-QDA project when the coder gave no name or initials
+Coder 2	software: NVivo and MAXQDA name team members by user; the fallback user name for the partner in a REFI-QDA project when their coding file gave no name
