@@ -1120,7 +1120,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 @media (max-width:900px){.focusSplit{grid-template-columns:minmax(0,1fr)}}
 .focusView{position:sticky;top:8px;display:grid;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--paper)}
 .focusView h4{margin:0}
-.focusAnswers{display:grid;gap:8px;max-height:min(46vh,420px);overflow:auto;overscroll-behavior:contain}
+.focusAnswers{display:grid;gap:8px} /* height: fitLists (bench.js), round 73 */
 .focusAnswer{margin:0;padding-left:8px;border-left:3px solid var(--line)}
 .focusRow.shown{background:color-mix(in srgb,var(--lblue) 30%,var(--paper))}
 .focusRow .codeName{font:inherit;background:none;border:0;padding:4px 0;min-height:32px;cursor:pointer;color:var(--ink);text-align:left}
@@ -1711,7 +1711,7 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .sideHead.inPanel{justify-content:flex-end}
 .codesHead{margin:0}
 .undefinedCodes{display:flex;align-items:center;gap:8px;margin:2px 0 0}.undefinedCodes .ruler{flex:0 0 80px}
-.codeRows{list-style:none;margin:0;padding:0 4px 0 0;display:grid;gap:10px;max-height:max(240px,calc(100vh - 400px));overflow:auto;overscroll-behavior:contain}
+.codeRows{list-style:none;margin:0;padding:0 4px 0 0;display:grid;gap:10px} /* height: fitLists (bench.js), round 73 */
 .codeGroup ul{list-style:none;margin:4px 0 0;padding:0}
 .codeGroup .mineGroup{display:flex;justify-content:space-between;gap:8px}
 .codeRow{display:grid;grid-template-columns:minmax(0,1fr) auto 12px;align-items:center;gap:10px;width:100%;min-height:36px;padding:4px 8px 4px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:400 var(--t-body)/1.3 "Figtree",system-ui,sans-serif;text-align:left;cursor:pointer}
@@ -1805,7 +1805,9 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
    clipped the focus ring of the Read list at its edges; room for the ring. */
 @media (min-width:901px){.read2.listMode .side{padding:4px;margin:-4px}}
 /* Long lists end at the bottom of the window and scroll inside (ui/bench.js fitLists). */
-.boundList{overflow-y:auto;overscroll-behavior:auto;border-bottom:1px solid var(--line)}
+.boundList{overflow-y:auto;overscroll-behavior:auto;border-bottom:1px solid var(--line);scroll-padding-bottom:20px}
+/* Design round 73: a bounded list that has more below fades at its bottom edge (scrollbars are hidden on a Mac); the focused row stays above the fade. */
+.boundList.moreBelow::after{content:"";display:block;position:sticky;bottom:0;height:16px;margin-top:-16px;grid-column:1/-1;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--paper))}
 .boardWrap > .cats.boundList{position:static}
 /* Pattern detection: settings fold away once there are clusters (Ane, 7 Dec: main job first). */
 .ctSettings > summary{display:inline-flex;align-items:center;width:max-content;list-style:none;cursor:pointer}
@@ -1942,7 +1944,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
    Reviewing themes lays its themes out as columns (Tufte: small multiples). */
 .railThings{display:none}
 @media (min-width:1024px){
-  .work:not(.atHome) .route .railThings{display:grid;gap:2px;list-style:none;margin:2px 0 6px 30px;padding:0;overflow-y:auto;overscroll-behavior:contain} /* height: fitRailThings (stepThings.js) */
+  .work:not(.atHome) .route .railThings{display:grid;gap:2px;list-style:none;margin:2px 0 6px 30px;padding:0;overflow-y:auto} /* height: fitRailThings (stepThings.js); the wheel goes on to the page at its ends (round 73) */
   .railThing{display:grid;gap:3px;width:100%;text-align:left;padding:5px 8px;border:1px solid transparent;border-radius:8px;background:none;font:600 var(--t-foot)/1.25 "Figtree",system-ui,sans-serif;color:var(--ink);cursor:pointer}
   .railThing:hover{background:var(--hover);border-color:var(--line)}
   .railThing .railThingCount{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;color:var(--soft);font-weight:400}
@@ -2302,7 +2304,7 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .hypothesis>.btn{margin-left:0;grid-column:3;grid-row:1;justify-self:end;width:auto}
 .hypothesis>.small{grid-column:2 / 3}
 /* Design round 65: the coding form beside the answer (quantitative content analysis). A value is a choice: a number disc that fills when chosen, unlike the codebook rows (which open an entry and end in ›). One value per line, never wrapped. */
-.codingForm{display:grid;gap:14px;align-content:start;overflow:auto;overscroll-behavior:contain;padding-right:4px}
+.codingForm{display:grid;gap:14px;align-content:start;padding-right:4px}
 .formVar{display:grid;gap:2px}
 .formHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 2px;padding-left:8px;border-left:3px solid var(--c,var(--line));font-size:var(--t-sub);font-weight:600}
 .formChosen{color:var(--dblue);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
