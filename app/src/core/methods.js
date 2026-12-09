@@ -167,8 +167,8 @@ export const METHODS = Object.freeze([
       // condensed on the writing screen (Malterud 2012).
       { id: 'malterud', name: 'Systematic text condensation', does: 'Meaning units in code groups, a condensate per subgroup, then an analytic text per group', cite: 'Systematic text condensation, Malterud 2012', profile: 'qcaMalterud', called: 'code groups', condensate: 'Condensate', analysis: 'Analytic text', note: 'Total impression, meaning units sorted into code groups, condensation, and synthesising (Malterud 2012).',
         steps: [['Total impression', 'familiarisation'], ['Meaning units and code groups', 'readCode'], ['Code groups and subgroups', 'categories'], ['Condensation', 'condensation'], ['Synthesising', 'report']] },
-      { id: 'mayringInductive', profile: 'qcaMayring', name: 'Mayring, inductive', does: 'A written rule for each category, checked after part of the answers', cite: 'Mayring 2014, inductive', note: 'Inductive category formation with a written rule for what counts, revised after part of the material (Mayring 2014).',
-        steps: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Categories', 'categories'], ['Counts and quotes per category', 'report']],
+      { id: 'mayringInductive', profile: 'qcaMayring', name: 'Mayring, inductive', does: 'A written rule for each category, checked after part of the answers', cite: 'Mayring 2014, inductive', codingWords: { hint: 'When a passage fits your definition, name a category for it close to its words, or subsume it under a category you have (Mayring 2014).', field: 'Add a category, close to the text' }, note: 'Inductive category formation with a written rule for what counts, revised after part of the material (Mayring 2014).',
+        steps: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Main categories', 'categories'], ['Counts and quotes per category', 'report']],
         stepsBefore11: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Revise after 10 to 50 % of the answers', 'codeCards'], ['Categories', 'categories'], ['Counts and quotes per category', 'report']] },
     ],
   },
@@ -252,7 +252,7 @@ export const METHODS = Object.freeze([
       { id: 'hsiehShannon', name: 'Hsieh and Shannon', does: 'Codes from theory; a new code only for what fits none', cite: 'Hsieh and Shannon 2005', note: 'Codes come from theory; answers that fit no code are coded afterwards (Hsieh and Shannon 2005).',
         steps: [['Codebook from theory', 'codeCards'], ['Code the answers', 'readCode'], ['Answers no code fits', 'noCodeFits'], ['Compare groups', 'compare'], ['Report', 'report']] },
       { id: 'mayringDeductive', name: 'Mayring, deductive', does: 'Each code has a definition, an anchor example and a coding rule', cite: 'Mayring 2014, deductive', note: 'Each category has a definition, an anchor example and a coding rule (deductive category application, Mayring 2014).',
-        steps: [['Coding agenda: definition, anchor example, coding rule', 'codeCards'], ['Trial coding and revision', 'readCode'], ['Categories', 'categories'], ['Counts per category', 'report']] },
+        steps: [['Coding agenda: definition, anchor example, coding rule', 'codeCards'], ['Trial coding and revision', 'readCode'], ['Main categories', 'categories'], ['Counts per category', 'report']] },
     ],
   },
   {
@@ -301,7 +301,9 @@ export const METHODS = Object.freeze([
     about: 'You build a working framework (often from the questions of the study), index the answers with it, and chart a summary into a matrix of students by themes.',
     help: HELPS.WHILE, unit: UNITS.ANSWER, called: 'themes', profile: 'fw',
     kinds: [
-      { id: 'gale', name: 'Gale and colleagues', note: 'Seven stages, from transcription to interpretation (Gale and colleagues 2013).',
+      // Returning-user walk (9 Dec, cause 1): indexing applies the working
+      // analytical framework, not a codebook (Gale and colleagues 2013).
+      { id: 'gale', name: 'Gale and colleagues', codingWords: { hint: 'Code each answer with the codes of your working framework that fit it; add a code where the framework falls short (Gale and colleagues 2013).', field: 'Index with your framework, or add a code' }, note: 'Seven stages, from transcription to interpretation (Gale and colleagues 2013).',
         steps: [['Familiarisation', 'familiarisation'], ['Coding', 'preliminaryCoding'], ['Working analytical framework', 'categories'], ['Indexing', 'readCode'], ['Charting into the matrix', 'frameworkMatrix'], ['Interpreting', 'interpretMatrix'], ['Report', 'report']],
         stepsBefore14: [['Familiarisation', 'familiarisation'], ['Coding', 'preliminaryCoding'], ['Working analytical framework', 'codeCards'], ['Indexing', 'readCode'], ['Charting into the matrix', 'frameworkMatrix'], ['Interpreting', 'categories'], ['Report', 'report']] },
     ],

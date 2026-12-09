@@ -841,6 +841,9 @@ What makes it different …	baseline 2026-12-06
 What separates them (critical aspects)	baseline 2026-12-06
 What separates them?	baseline 2026-12-06
 What separates two …	plain: themes need clear distinctions between them (Braun and Clarke 2006, phase 4); “critical aspects” is phenomenography’s term (Åkerlind) and stays only in the Outcome space
+Main categories	field: Mayring 2014, step name in inductive category formation and deductive category application ("main categories"); returning-user walk 9 Dec, cause 1
+Add a category, close to the text	field: Mayring 2014 (categories formulated close to the text while working through it); returning-user walk 9 Dec, cause 1
+Index with your framework, or add a code	field: Gale and colleagues 2013 (indexing applies the working analytical framework); returning-user walk 9 Dec, cause 1
 What sets it apart	baseline 2026-12-06
 Answers of …	plain: screen reader name of the answers of the theme in focus, Reviewing themes (plan 2 B1, 2026-12-09)
 What this is	baseline 2026-12-06
