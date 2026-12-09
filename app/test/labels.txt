@@ -1010,9 +1010,7 @@ Answers to	plain: the question a run keeps to (survey and interview guides)
 Name it	plain: names the pattern (Nelson 2020)
 Name this pattern	field: Nelson 2020 (pattern detection: researcher names the patterns)
 Patterns from	field: Nelson 2020 (pattern detection)
-Random sample	field: confirmation on a random sample of the data (Nelson 2020)
 Definition of “…”	guide
-Pattern confirmation, random sample	field: pattern confirmation (Nelson 2020)
 Beside the answer	plain: screen-reader name for the two views beside the answer (design round 32)
 (the most stable)	plain: audit-trail words for the number the app showed first (design round 32)
 (chosen)	plain: audit-trail words for a number the person chose (design round 32)
@@ -1078,12 +1076,10 @@ Initial codes	field: Charmaz 2014 (initial coding)
 Memos on this code	plain: as "Memos on this answer"
 Last new property, at answer	field: Charmaz 2014 (saturated when new data no longer brings out new properties); same form as "Last new code, at answer"
 Pattern “…” (…)	field: Nelson 2020 (pattern); design round 42
-Pattern or code to check	field: Nelson 2020 (pattern confirmation); design round 42
 Fits “…”	plain: the person's judgement that an answer fits a name, as Reviewing themes' fits (design round 42)
 Doesn’t fit	plain: opposite of Fits (design round 42)
 In the cluster or not: shown after you decide	plain: blind check, as Suggestion hidden until you decide (design round 42)
 Pattern “…” (…)	field: Nelson 2020 (pattern); design round 43
-Pattern or code to check	field: Nelson 2020 (pattern confirmation); design round 43
 Fits “…”	plain: the person's judgement that an answer fits a name, as Reviewing themes' fits (design round 43)
 Doesn’t fit	plain: opposite of Fits (design round 43)
 In the cluster or not: shown after you decide	plain: blind check, as Suggestion hidden until you decide (design round 43)
@@ -1711,3 +1707,6 @@ Keys on this screen	plain: the palette's group of keys that have no button (J an
 Ctrl K	software: the chord as printed in Windows shortcut lists, on the top-bar Search (round 76)
 Meta+K	software: aria-keyshortcuts value for Cmd+K (WAI-ARIA 1.2), round 76
 Control+K	software: aria-keyshortcuts value for Ctrl+K (WAI-ARIA 1.2), round 76
+Pattern to check	field: Nelson 2020 (pattern confirmation checks the patterns); imported codes round 9 Dec
+The other codes	plain: methods section draft sentence, codes besides those imported from the data file (9 Dec)
+The codes	plain: methods section draft sentence on where the codes came from (method review D1)
