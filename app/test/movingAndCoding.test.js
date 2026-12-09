@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { sourceOf } from './sourceText.js';
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -19,12 +20,12 @@ test('Back is named after the student it returns to', () => {
 });
 
 test('after a code is applied the cursor stays in the code field', () => {
-  const source = read('../src/ui/coding/codingWorkspace.js');
+  const source = sourceOf('ui/coding/codingWorkspace.js');
   const addCode = source.slice(source.indexOf('  addCode(name'), source.indexOf('  applyCode('));
   assert.match(addCode, /this\.focusNext\('codeField'\)/);
   assert.doesNotMatch(addCode, /focusNext\('quote'\)/);
 });
 
 test('a new answer marks the student line where the eye starts', () => {
-  assert.match(read('../src/ui/coding/codingWorkspace.js'), /if \(fresh\) cueMotion\('#tabBody \.answer \.meta'\)/);
+  assert.match(sourceOf('ui/coding/codingWorkspace.js'), /if \(fresh\) cueMotion\('#tabBody \.answer \.meta'\)/);
 });

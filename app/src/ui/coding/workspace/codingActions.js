@@ -1,0 +1,166 @@
+// Coding the answer in view: add, apply and remove codes, code parts, peek at and open a code, suggestions.
+// Methods of CodingWorkspace (ui/coding/codingWorkspace.js), kept in their own
+// file to keep each file short; codingWorkspace.js mixes them into its prototype.
+import { otherValues, variableOf } from '../../../core/variables.js';
+import { cueMotion } from '../../motion.js';
+import { quoteText, wordsIn } from '../../../core/quotes.js';
+import { snapToWords } from '../parts.js';
+
+export class WorkspaceCoding {
+  // ---- codes ----
+  // draw: false when the next answer opens at once (Shift+Enter), so the
+  // screen is drawn once, not twice (performance on slow phones).
+  addCode(name, { draw = true } = {}) {
+    const isNew = !this.project.findCode(name);
+    const answerId = this.answers[this.current].id;
+    const replaced = otherValues(this.project, answerId, this.project.findCode(name) ?? name.trim());
+    const code = this.project.codeAnswer(answerId, name);
+    if (code === null) return { code: name.trim(), added: false };
+    if (isNew) this.project.history.add(`Made the code “${code}”`);
+    cueMotion(`#answerCodes [data-peek="${CSS.escape(code)}"]`);
+    // Design round 48: one value per variable, and the audit trail says which one went.
+    if (replaced.length) this.project.history.add(`Applied “${code}” in place of “${replaced.join('”, “')}” to ${this.studentName(this.current).toLowerCase()} (one value of “${variableOf(this.project, code).name}” per answer)`);
+    // Design round 65: the cursor stays in the code field for the next
+    // code. (Round 3 sent it to the answer so J, K and D worked at once;
+    // then a second code starting with one of them moved to another
+    // answer.) Esc leaves the field; Shift+Enter adds and moves on.
+    this.focusNext('codeField');
+    if (draw) this.changed();
+    else this.save();
+    return { code, added: true };
+  }
+
+  // Shape check (6 Dec 2026): applies the code to a similar answer (index j),
+  // from the similar answers beside the answer being read. The audit trail
+  // says so, and focus stays on the button.
+  applyCode(j, code, focus, foundAs = 'a similar answer') {
+    if (!code) return;
+    const added = this.project.codeAnswer(this.answers[j].id, code, Date.now(), { suggested: true });
+    if (added === null) return;
+    this.project.history.add(`Applied “${added}” to ${foundAs} (${this.studentName(j).toLowerCase()})`);
+    this.focusNext(focus);
+    this.changed();
+  }
+
+  // Design round 30: takes a code off every answer it was applied to from
+  // a suggestion, in one step that the audit trail records.
+  removeSuggested(code) {
+    const ids = this.project.suggested.answersFrom(code, this.project.codes.answersWith(code));
+    for (const id of ids) this.project.uncodeAnswer(id, code);
+    this.project.history.add(`Removed “${code}” from the ${ids.length === 1 ? 'answer' : `${ids.length} answers`} it was applied to from suggestions`);
+    this.bookPanel = null;
+    this.focusNext('panel-answers');
+    this.changed();
+    this.say(`Removed “${code}” from ${ids.length === 1 ? '1 answer' : `${ids.length} answers`}.`);
+  }
+
+  // Design round 48: a value pressed on the answer's row for its
+  // variable. Pressing the value it has takes it off.
+  pressValue(code, focus) {
+    const answerId = this.answers[this.current].id;
+    this.focusNext(focus);
+    if (this.project.codes.wholeCodesOf(answerId).some((c) => c.toLocaleLowerCase() === code.toLocaleLowerCase())) {
+      this.project.uncodeAnswer(answerId, code);
+      this.changed();
+      this.say(`Removed “${code}” from this answer.`);
+      return;
+    }
+    const replaced = otherValues(this.project, answerId, code);
+    this.addCode(code, { draw: false });
+    this.focusNext(focus);
+    this.changed();
+    this.say(replaced.length ? `“${code}” in place of “${replaced.join('”, “')}”.` : `Code “${code}” added.`);
+  }
+
+  removeCode(code) {
+    this.peekCode = null;
+    this.project.uncodeAnswer(this.answers[this.current].id, code);
+    const stillUsed = this.project.codes.names().some((n) => n.toLocaleLowerCase() === code.toLocaleLowerCase());
+    if (!stillUsed) this.project.history.add(`Removed the code “${code}”`);
+    this.focusNext('quote');
+    this.changed();
+    this.say(`Removed “${code}” from this answer.`);
+  }
+
+  // ---- coded segments (design round 6): part of the current answer ----
+  // place: { answerId, from, to } in the answer's text (selectionBar.js).
+  // inVivo: the name is the participant's own words (Code in vivo).
+  codePart(place, name, { inVivo = false } = {}) {
+    const isNew = !this.project.findCode(name);
+    const answer = this.answers[this.indexById.get(place.answerId)];
+    const { from, to } = snapToWords(answer.text, place.from, place.to);
+    const { code } = this.project.codeSegment(place.answerId, from, to, name);
+    if (code === null) return { code: name.trim(), added: false };
+    if (isNew) this.project.history.add(inVivo ? `Made the in vivo code “${code}”, from the words of answer ${place.answerId}` : `Made the code “${code}”`);
+    this.focusNext('quote');
+    this.changed();
+    return { code, added: true };
+  }
+
+  uncodePart(segmentId, code) {
+    this.project.uncodeSegment(segmentId, code);
+    if (!this.project.codes.find(code)) this.project.history.add(`Removed the code “${code}”`);
+    if (!this.project.codes.hasCode(this.answers[this.current].id, code)) this.peekCode = null;
+    this.focusNext(this.peekCode ? 'peekOpen' : 'quote');
+    this.changed();
+    this.say(`Removed “${code}” from these words.`);
+  }
+
+  // A coded segment kept as a quote for the report, as Use as quote does
+  // for selected words.
+  quotePart(segmentId) {
+    const segment = this.project.codes.segmentById(segmentId);
+    if (!segment) return;
+    const answer = this.answers[this.indexById.get(segment.answerId)];
+    const words = wordsIn(quoteText(this.project.deid, { ...segment, personId: answer.personId }, answer.text));
+    this.project.chooseQuote({ answerId: answer.id, personId: answer.personId, from: segment.from, to: segment.to }, { who: this.quoteWho(answer.id), words });
+    this.focusNext(`quote-${segmentId}`);
+    this.changed();
+    this.say(`Kept as a quote for the report (${this.project.quotes.size} so far).`);
+  }
+
+  // Returns whether the text changed (and the screen was drawn again).
+  condensePart(segmentId, text) {
+    if (!this.project.condenseSegment(segmentId, text)) return false;
+    this.changed();
+    return true;
+  }
+
+  // ---- code cards (epic A1): a small card at the code, the full card in
+  // the Codebook tab ----
+  // Pressing a code on the answer opens or closes its small card.
+  peek(code) {
+    this.peekCode = this.peekCode === code ? null : code;
+    this.focusNext(this.peekCode ? 'peekOpen' : `chip-${code}`);
+    this.render();
+  }
+
+  closePeek() {
+    const code = this.peekCode;
+    this.peekCode = null;
+    this.focusNext(`chip-${code}`);
+    this.render();
+  }
+
+  // panel: a panel of the entry to open with it.
+  openCard(code, panel = null) {
+    this.peekCode = null;
+    this.bookCode = this.project.findCode(code) ?? code;
+    this.bookPanel = panel;
+    this.showTab('codebook', 'cardCodeField');
+  }
+
+  // Design round 30: "Find answers close to this code" opens the Suggestions
+  // tab for that code, where the search from its definition runs (one door).
+  // In Pattern confirmation it shows the search, not the random sample.
+  openSuggestions(code) {
+    this.peekCode = null;
+    this.challengeCode = this.project.findCode(code) ?? code;
+    this.openStepWithTab('challenge');
+    const tool = this.routeNav.step?.tool;
+    this.flagChoice = { tab: this.tab, tool, kind: 'suggestions' };
+    this.closeFor = { tab: this.tab, tool };
+    this.focusNext('flag-suggestions');
+    this.render();
+  }
+}

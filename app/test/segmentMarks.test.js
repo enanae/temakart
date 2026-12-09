@@ -28,7 +28,7 @@ test('a similar answer keeps its underlined closest sentence beside the marks', 
 
 test('every answer list in the coding workspace uses the marked text', () => {
   const dir = new URL('../src/ui/coding/', import.meta.url);
-  for (const file of fs.readdirSync(dir)) {
+  for (const file of fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js'))) {
     const src = fs.readFileSync(new URL(file, dir), 'utf8');
     assert.doesNotMatch(src, /shownHtml\((ws\.)?project, (ws\.answers\[i\]|ws\.answer\(|answer\)|a\))/, `${file} shows an answer without its marks`);
   }
