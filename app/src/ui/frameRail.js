@@ -142,24 +142,22 @@ function markNext(container, ws) {
 
 // Design round "Moving on early" (9 Dec, round 18 fresh eyes: all three
 // readers moved on after 1 answer; the walk chose D, no gate). The step
-// this one is built on, when it is not at its end yet: looking back from
-// here over the steps not at their end, up to the last step that is, the
-// nearest one with a count (else the nearest). -1 when there is none.
-// Steps whose job is to look (views) are skipped.
+// this one is built on, when it is not at its end yet: the nearest earlier
+// step not at its end, looking back no further than the last step that is.
+// Steps whose job is to look (views) are skipped. -1 when there is none.
+// (It first preferred a step with a count; on Report that named coding
+// while the page itself pointed at Categories, its real input.)
 export function thinInput(ws) {
   const { steps, current } = ws.routeNav;
-  let nearest = -1;
   for (let i = current - 1; i >= 0; i -= 1) {
     const step = steps[i];
     if (!step?.home || !step.number || isView(step.tool) || step.tool === steps[current]?.tool) continue;
     let progress;
     try { progress = stepProgress(ws, step); } catch { return -1; }
-    const counted = progress.share !== undefined;
-    if (counted ? progress.share >= 1 : progress.worked) break;
-    if (counted) return i;
-    if (nearest < 0) nearest = i;
+    const done = progress.share !== undefined ? progress.share >= 1 : progress.worked;
+    return done ? -1 : i;
   }
-  return nearest;
+  return -1;
 }
 
 // "Back to Coding" beside Next: the main move on arrival, until work
@@ -167,10 +165,25 @@ export function thinInput(ws) {
 function markInputBack(container, ws, input, started) {
   const button = $('#inputBack', container);
   if (!button) return;
-  button.hidden = input < 0;
-  if (input < 0) { delete button.dataset.to; delete button.dataset.first; return; }
-  button.textContent = `Back to ${ws.routeNav.steps[input].label}`;
+  const { current, steps } = ws.routeNav;
+  // Decided on arrival: once work starts here it never appears mid-work,
+  // which moved the moves beside the answer (route check, 9 Dec: "Most
+  // different moved 44 px" when a new code made the codebook unfinished).
+  const shownHere = !button.hidden && button.dataset.at === String(current);
+  if (input < 0 || (started && !shownHere)) {
+    button.hidden = true;
+    for (const key of ['to', 'first', 'at']) delete button.dataset[key];
+    return;
+  }
+  const step = steps[input];
+  // The step's number, short, so the row of moves never wraps; its name
+  // is read out and shown on hover, and is in the step list beside it.
+  button.textContent = step.number ? `Back to step ${step.number}` : `Back to ${step.label}`;
+  button.setAttribute('aria-label', `Back to ${step.label}`);
+  button.title = step.label;
   button.dataset.to = String(input);
+  button.dataset.at = String(current);
+  button.hidden = false;
   if (started) delete button.dataset.first; else button.dataset.first = '';
 }
 
@@ -181,15 +194,11 @@ function markInputBack(container, ws, input, started) {
 function markNextRuler(next, ws, step, input = -1) {
   let ruler = next.parentElement.querySelector('.nextRuler');
   let count = null;
-  let name = '';
   try {
     count = matchMedia(WIDE).matches ? stepCount(ws, step) : null;
-    // A step with no count of its own, built on a thin one: that one's ruler,
-    // named ("Moving on early", D).
-    if (!count && input >= 0) {
-      count = stepCount(ws, ws.routeNav.steps[input]);
-      name = count ? `${ws.routeNav.steps[input].label} ` : '';
-    }
+    // A step with no count of its own, built on a thin one: that one's
+    // ruler ("Moving on early", D); "Back to step N" beside it names it.
+    if (!count && input >= 0) count = stepCount(ws, ws.routeNav.steps[input]);
   } catch { /* counts not ready yet */ }
   if (!count) { ruler?.remove(); return; }
   if (!ruler) {
@@ -198,7 +207,7 @@ function markNextRuler(next, ws, step, input = -1) {
     next.before(ruler);
   }
   const share = Math.min(1, count.done / count.of);
-  ruler.innerHTML = `<span class="nrCount">${esc(name)}${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}</span><span class="nrBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span></span><span class="nrEnd">${esc(count.end)}</span>`;
+  ruler.innerHTML = `<span class="nrCount">${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}</span><span class="nrBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span></span><span class="nrEnd">${esc(count.end)}</span>`;
   ruler.classList.toggle('full', share >= 1);
 }
 

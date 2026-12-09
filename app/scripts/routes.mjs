@@ -30,8 +30,10 @@
 //                              picture, so the screenshot library at
 //                              /mnt/project-files/user-tests/screens/ can
 //                              tell a changed screen from a moving meter)
-//   LIMITS=warn|fail          (screens over their limits: warn, the default,
-//                              or fail the check)
+//   LIMITS=warn|fail|fail:laptop  (screens over their limits: warn, the
+//                              default, or fail the check; fail:laptop fails
+//                              only for those sizes and warns for the rest,
+//                              as phone and iPad are parked since 7 Dec)
 //   ORIGIN=http://127.0.0.1:8765  (walk a site already served, such as the
 //                              offline copy's serve.py, instead of dist)
 //   OUTSIDE=block             (plan C3: every request to another computer
@@ -66,7 +68,12 @@ const SIZES = (process.env.SIZES || 'laptop,phone').split(',');
 const ONLY = process.env.ONLY?.split(',');
 const MEANING = process.env.MEANING || 'first';
 const SHOTS = process.env.SHOTS;
-const LIMITS_FAIL = process.env.LIMITS === 'fail';
+const LIMITS_FAIL = /^fail(:|$)/.test(process.env.LIMITS ?? '');
+const FAIL_SIZES = process.env.LIMITS?.startsWith('fail:') ? process.env.LIMITS.slice(5).split(',') : null; // null: every size
+// Real-size screens (FILLED=1, "Filled: …") are measured and warned about,
+// not failed: what puts them over is the data itself (answers, one row per
+// code), which the limits for the made-up project were not set for (backlog 7.8).
+const failsFor = (size, screen = '') => LIMITS_FAIL && (!FAIL_SIZES || FAIL_SIZES.includes(size)) && !screen.startsWith('Filled: ');
 const MEANING_WAIT_MS = 240000;
 const MAX_STEPS = 20;
 // Design round 23: a step's first screen holds what you act on; explanations
@@ -709,7 +716,7 @@ async function main() {
   console.log(`${outside.length} requests to other computers${BLOCK_OUTSIDE ? ' (blocked)' : ''}.`);
   for (const line of [...new Set(outside)].slice(0, 20)) console.log(`       ${line}`);
   const heavy = reportLoad(runs);
-  process.exitCode = failed || (BLOCK_OUTSIDE && outside.length) || (LIMITS_FAIL && heavy) ? 1 : 0;
+  process.exitCode = failed || (BLOCK_OUTSIDE && outside.length) || heavy ? 1 : 0;
 }
 
 // The heaviest count of each screen over all routes, per device.
@@ -750,11 +757,12 @@ function reportLoad(runs) {
     console.log(`::warning title=Long way to the first code (${BROWSER})::${longWays.map((r) => `${r.size} ${r.label}: ${r.pressesToFirstCode} presses`).join('; ')}`);
   }
   const count = over.filter((row) => row.over.length).length + longWays.length;
-  console.log(`${count} over their limits in ${BROWSER} (screens, and routes with a long way to the first code)${LIMITS_FAIL ? '' : '; a warning, LIMITS=fail makes it fail'}.`);
+  const failing = over.filter((row) => row.over.length && failsFor(row.size, row.screen)).length + longWays.filter((r) => failsFor(r.size)).length;
+  console.log(`${count} over their limits in ${BROWSER} (screens, and routes with a long way to the first code)${LIMITS_FAIL ? `; ${failing} fail the check (LIMITS=${process.env.LIMITS})` : '; a warning, LIMITS=fail makes it fail'}.`);
   if (process.env.GITHUB_STEP_SUMMARY) {
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Screens in ${BROWSER}: ${count} over their limits\n\n${table.join('\n')}\n\nPresses from the start screen to the first code (limit ${MOST_PRESSES_TO_FIRST_CODE}): ${presses.join(', ')}\n`);
   }
-  return count;
+  return failing;
 }
 
 // Run as a script; other scripts (the stillness sweep) import variants().

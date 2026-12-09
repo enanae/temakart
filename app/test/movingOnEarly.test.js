@@ -18,25 +18,25 @@ const ws = (steps, current, { coded = [], expectation = '' } = {}) => ({
   project: {
     method: { kind: 'reflexive' }, codingPattern: null, activeSample: null,
     expectation: { text: expectation }, theories: new Map(), workedSteps: new Set(),
-    codes: { codesOf: (id) => (coded.includes(id) ? ['x'] : []), byAnswer: new Map(coded.map((id) => [id, ['x']])) },
+    codes: { names: () => [], codesOf: (id) => (coded.includes(id) ? ['x'] : []), byAnswer: new Map(coded.map((id) => [id, ['x']])) },
     categories: { categories: [] }, memos: { memos: [] }, quotes: new Map(),
   },
 });
 
 const ta = [step('preconceptions', 'Your preconceptions'), step('readCode', 'Coding'), step('categories', 'Generating initial themes'), step('report', 'Writing up')];
 
-test('a step built on a thin one names it: the nearest step with a count', () => {
+test('a step built on a thin one names it: the nearest step before it', () => {
   assert.equal(thinInput(ws(ta, 2, { coded: ['a'] })), 1, 'themes after 1 of 4 coded: Coding');
 });
 
 test('nothing is named once the step before has reached its end', () => {
   assert.equal(thinInput(ws(ta, 2, { coded: ['a', 'b', 'c', 'd'] })), -1);
-  assert.equal(thinInput(ws(ta, 3, { coded: ['a', 'b', 'c', 'd'] })), -1, 'a gap further back is not raised again');
 });
 
-test('with no count in the gap, the nearest step with no work is named', () => {
+test('a step with no count is named when no work was done there', () => {
   assert.equal(thinInput(ws(ta, 1)), 0, 'coding before the preconceptions were written');
   assert.equal(thinInput(ws(ta, 1, { expectation: 'I expect…' })), -1);
+  assert.equal(thinInput(ws(ta, 3, { coded: ['a'] })), 2, 'Writing up names Generating initial themes, its own input, not Coding');
 });
 
 test('nothing is gated: Next stays pressable, the way back is a button beside it', () => {
