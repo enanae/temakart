@@ -105,6 +105,15 @@ function promptName(ws, question) {
   return name ? name.charAt(0).toLocaleUpperCase() + name.slice(1) : '';
 }
 
+// Design round 64: Back says which student it returns to (Norman's
+// knowledge in the world; WCAG 2.4.4), so no one has to remember it.
+function backButton(ws) {
+  const to = ws.trail.at(-1);
+  const name = to === undefined ? null : ws.studentName(to);
+  const label = name ? ` aria-label="Back to ${esc(name)}" title="Back to ${esc(name)} (K)"` : ''; // the name shows on wide screens; the title on hover elsewhere
+  return `<button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K"${label} ${name ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly"> ${name ? esc(name) : 'Back'}</span> ${key('K')}</button>`;
+}
+
 function metaLine(ws) {
   if (ws.groupsShownHere()) return esc(`${ws.studentName(ws.current)}${ws.groupsLine(ws.answer(ws.current))}`);
   const hidden = ws.hidden.length ? ` · ${ws.hidden.map((h) => h.toLocaleLowerCase()).join(' and ')} hidden while you code` : '';
@@ -649,7 +658,7 @@ export function renderReadCodeTab(body, ws) {
   const scopeHtml = questionScope(ws);
   const moves = `<div class="readBar">
       <div class="nav moveBar">
-        <button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K" ${ws.trail.length ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly"> Back</span> ${key('K')}</button>
+        ${backButton(ws)}
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${key('J')}</button>
         <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${mostDifferentState(ws)}>Most different ${key('D')}</button>
       </div>
@@ -942,6 +951,9 @@ function wire(body, ws) {
     const action = KEYS[event.key.toLowerCase()];
     if (!action) return;
     event.preventDefault();
+    // Design round 64: a held key moves one answer, not thirty a second,
+    // so only answers the person saw count as read.
+    if (event.repeat) return;
     const button = $(`#${action}`, body);
     if (!button.disabled) button.focus({ preventScroll: true });
     actions[action]();

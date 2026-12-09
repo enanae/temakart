@@ -165,6 +165,7 @@ function wire(body, ws, list, at) {
   document.onkeydown = (event) => {
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     const k = event.key.toLowerCase();
+    if ((k === 'j' || k === 'k') && event.repeat) { event.preventDefault(); return; } // design round 64: one per press
     if (k === 'j') { event.preventDefault(); move(at + 1); }
     else if (k === 'k') { event.preventDefault(); move(at - 1); }
   };
@@ -284,6 +285,7 @@ function renderByQuestion(body, ws) {
   document.onkeydown = (event) => {
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     const k = event.key.toLowerCase();
+    if ((k === 'j' || k === 'k') && event.repeat) { event.preventDefault(); return; } // design round 64: one per press
     if (k === 'j') { event.preventDefault(); move(at + 1); }
     else if (k === 'k') { event.preventDefault(); move(at - 1); }
   };

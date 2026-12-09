@@ -1529,3 +1529,5 @@ Forms it counts	plain: the forms a search term counts, each with where it came f
 Frequency by group	plain: name of the scrollable report table for screen readers (WCAG 2.1.1); frequency = field (corpus linguistics)
 Dimensions of variation	field: Åkerlind 2005; name of the scrollable report table for screen readers (WCAG 2.1.1)
 What you did	plain: hidden column header of Side by side, same words as the group's label (plan C6)
+Back	software: browsers and most apps; shown when there is no answer to go back to (design round 64)
+Back to … (K)	plain: the Back button names the student it returns to, with its key (design round 64)
