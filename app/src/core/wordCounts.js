@@ -17,6 +17,18 @@ export function stopWordsOf(changes = {}, { fillers = false } = {}) {
   return words;
 }
 
+// Round 16 cause B2: words that carry meaning in a text, leaving out stop
+// words and spoken fillers ("Hmm, nei, tror ikke det" has one). The
+// computer's lists of the least typical answers and outliers skip answers
+// with fewer than MEANING_FLOOR, which are far from the rest only because
+// they say almost nothing.
+export const MEANING_FLOOR = 3;
+const NOT_MEANING = stopWordsOf({}, { fillers: true });
+export function meaningWordCount(text) {
+  return wordsOf(text).filter((w) => !NOT_MEANING.has(w)).length;
+}
+export const saysEnough = (text) => meaningWordCount(text) >= MEANING_FLOOR;
+
 // texts: [{ text, personId }], as they show. groupOf(personId) gives the
 // group's key, or null to count without groups. Returns words, most used
 // first: [{ word, uses, students, forms: [{ form, uses }], byGroup: { key:

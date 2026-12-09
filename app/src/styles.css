@@ -2214,40 +2214,6 @@ button.code[data-tint]:not([aria-expanded="true"]):not(.chosen):hover{background
 /* Laptop review after round 16: a summary drawn as a button centres its label like every other button (a summary is a block, so the label sat at the top edge) */
 summary.btn{display:inline-flex;align-items:center;list-style:none;width:max-content;max-width:100%}
 summary.btn::-webkit-details-marker{display:none}
-<<<<<<< HEAD
-/* Design round 65: the coding form beside the answer (quantitative content analysis). A value is a choice: a number disc that fills when chosen, unlike the codebook rows (which open an entry and end in ›). One value per line, never wrapped. */
-.codingForm{display:grid;gap:14px;align-content:start;overflow:auto;overscroll-behavior:contain;padding-right:4px}
-.formVar{display:grid;gap:2px}
-.formHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 2px;padding-left:8px;border-left:3px solid var(--c,var(--line));font-size:var(--t-sub);font-weight:600}
-.formChosen{color:var(--dblue);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.formChosen.none{color:var(--soft);font-weight:400}
-.formValues{display:grid;gap:2px}
-.formValue{all:unset;box-sizing:border-box;display:grid;grid-template-columns:24px minmax(0,1fr) minmax(48px,.6fr) 2.2em;align-items:center;gap:10px;width:100%;min-height:36px;padding:3px 8px;border-radius:var(--r);cursor:pointer;font-size:var(--t-body)}
-.formValue:hover{background:rgba(17,17,17,.05)}
-.formValue:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.formValue .valueNo{min-width:22px;height:22px;padding:0 4px;box-sizing:border-box;justify-self:start;margin:0;border-radius:11px;border:1px solid var(--pencil);display:grid;place-items:center;font-size:var(--t-foot);font-variant-numeric:tabular-nums}
-.formValue .n{text-align:right;color:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}
-.formValue.on{background:var(--panel);font-weight:600}
-.formValue.on .valueNo{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-@media (pointer:coarse){.formValue{min-height:44px}}
-.formSummary{display:flex;flex-wrap:wrap;gap:6px}
-.formJump{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border:1px solid var(--line);border-left:3px solid var(--c,var(--line));border-radius:var(--r);font-size:var(--t-sub);color:var(--soft);cursor:pointer}
-.formJump b{color:var(--soft);font-variant-numeric:tabular-nums}
-.formJump.set{color:var(--ink)}.formJump.set b{color:var(--ink)}
-.formJump:hover{background:rgba(17,17,17,.05)}
-.formJump:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-/* Design round 64: a side sheet's heading and its Close sit in one bar
-   (as in Gmail's, GitHub's and macOS side panels). On a laptop the bar stays
-   at the top while the sheet scrolls, on paper, with a hairline once rows
-   pass under it, so Close never sits on top of a row. */
-.sheetBar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
-.sheetBar > h2,.sheetBar > .titleRow{margin:0;flex:1 1 auto;min-width:0}
-.sheetBar .sheetClose{position:static;margin:0;flex:none}
-@media (min-width:861px){
-  .sheetBar{position:sticky;top:-16px;z-index:2;background:var(--paper);margin:-16px -20px 0;padding:16px 20px 8px}
-  .sheetBar.under{box-shadow:0 1px 0 var(--line)}
-}
-=======
 /* R16-C (round 16 cause C, layouts sized for real data). A
    table wider than its box keeps its row names in place while the groups
    scroll, and shows a shadow at the edge where more columns are hidden
@@ -2288,4 +2254,40 @@ summary.btn::-webkit-details-marker{display:none}
 blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(--paper));border-radius:6px}
 .quoteWho{display:inline-flex;gap:4px;align-items:center;margin:2px 0 6px;padding:2px 0;border:0;background:none;color:var(--soft);font:inherit;cursor:pointer}
 .quoteWho:hover{color:var(--ink);text-decoration:underline}
->>>>>>> origin/main
+/* R16-F (round 16 cause F, weight): Remove is a small button at the end of
+   the hypothesis's own line, never a bar wider than what it removes. */
+.hypothesis{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline}
+.hypothesis>.btn{margin-left:0;grid-column:3;grid-row:1;justify-self:end;width:auto}
+.hypothesis>.small{grid-column:2 / 3}
+/* Design round 65: the coding form beside the answer (quantitative content analysis). A value is a choice: a number disc that fills when chosen, unlike the codebook rows (which open an entry and end in ›). One value per line, never wrapped. */
+.codingForm{display:grid;gap:14px;align-content:start;overflow:auto;overscroll-behavior:contain;padding-right:4px}
+.formVar{display:grid;gap:2px}
+.formHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 2px;padding-left:8px;border-left:3px solid var(--c,var(--line));font-size:var(--t-sub);font-weight:600}
+.formChosen{color:var(--dblue);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.formChosen.none{color:var(--soft);font-weight:400}
+.formValues{display:grid;gap:2px}
+.formValue{all:unset;box-sizing:border-box;display:grid;grid-template-columns:24px minmax(0,1fr) minmax(48px,.6fr) 2.2em;align-items:center;gap:10px;width:100%;min-height:36px;padding:3px 8px;border-radius:var(--r);cursor:pointer;font-size:var(--t-body)}
+.formValue:hover{background:rgba(17,17,17,.05)}
+.formValue:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.formValue .valueNo{min-width:22px;height:22px;padding:0 4px;box-sizing:border-box;justify-self:start;margin:0;border-radius:11px;border:1px solid var(--pencil);display:grid;place-items:center;font-size:var(--t-foot);font-variant-numeric:tabular-nums}
+.formValue .n{text-align:right;color:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}
+.formValue.on{background:var(--panel);font-weight:600}
+.formValue.on .valueNo{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+@media (pointer:coarse){.formValue{min-height:44px}}
+.formSummary{display:flex;flex-wrap:wrap;gap:6px}
+.formJump{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border:1px solid var(--line);border-left:3px solid var(--c,var(--line));border-radius:var(--r);font-size:var(--t-sub);color:var(--soft);cursor:pointer}
+.formJump b{color:var(--soft);font-variant-numeric:tabular-nums}
+.formJump.set{color:var(--ink)}.formJump.set b{color:var(--ink)}
+.formJump:hover{background:rgba(17,17,17,.05)}
+.formJump:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* Design round 64: a side sheet's heading and its Close sit in one bar
+   (as in Gmail's, GitHub's and macOS side panels). On a laptop the bar stays
+   at the top while the sheet scrolls, on paper, with a hairline once rows
+   pass under it, so Close never sits on top of a row. */
+.sheetBar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.sheetBar > h2,.sheetBar > .titleRow{margin:0;flex:1 1 auto;min-width:0}
+.sheetBar .sheetClose{position:static;margin:0;flex:none}
+@media (min-width:861px){
+  .sheetBar{position:sticky;top:-16px;z-index:2;background:var(--paper);margin:-16px -20px 0;padding:16px 20px 8px}
+  .sheetBar.under{box-shadow:0 1px 0 var(--line)}
+}
