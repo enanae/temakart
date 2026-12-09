@@ -233,13 +233,17 @@ export function renderReportStep(body, ws) {
 // Malterud's condensation before any code group exists (rule 0, show, don't
 // tell): the shape of the step drawn empty, a condensate box beside an
 // empty column of meaning units, and the step that makes code groups.
+// Walk round 17: grey bars read as loading (the skeleton-screen
+// convention), so the boxes are drawn as empty pages: ruled lines to write
+// on, each named in the field's word (dashes mean the computer suggests).
 function condenseEmptyHtml(ws) {
   const g = groupWords(ws.project.method);
-  const lines = (n) => Array.from({ length: n }, (_, k) => `<span class="ghostLine" style="width:${92 - (k % 3) * 14}%"></span>`).join('');
+  const lines = (n) => '<span class="ghostLine"></span>'.repeat(n);
+  const slot = (n) => `<span class="ghostName">${esc(g.One)}</span><div class="ghostBox"><span class="ghostName">Condensate</span>${lines(n)}</div>`;
   return `${readyLineHtml(ws, `No ${g.many} yet.`)}
     <div class="report2 condenseEmpty" aria-hidden="true">
-      <div class="reportProduct"><span class="ghostName"></span><div class="ghostBox">${lines(3)}</div><span class="ghostName"></span><div class="ghostBox">${lines(2)}</div></div>
-      <div class="side reportSide"><span class="ghostName"></span>${Array.from({ length: 4 }, () => `<div class="ghostUnit">${lines(2)}</div>`).join('')}</div>
+      <div class="reportProduct">${slot(3)}${slot(2)}</div>
+      <div class="side reportSide"><span class="ghostName">Meaning units</span>${Array.from({ length: 4 }, () => `<div class="ghostUnit">${lines(2)}</div>`).join('')}</div>
     </div>`;
 }
 

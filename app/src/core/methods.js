@@ -136,6 +136,12 @@ export const GROUPS = Object.freeze([
 ]);
 
 // steps: [label, tool id]. The label is the kind's own word for the step.
+// Round 17 walk (9 Dec 2026): in quantitative content analysis the codebook
+// is fixed before all answers are coded; a code added after the agreement
+// test is not covered by it (Neuendorf 2017, ch. 6). The field does not
+// offer a new code, and the hint says what one would cost.
+const FIXED_CODEBOOK = Object.freeze({ hint: 'Code with the codebook you tested. A new code changes the codebook, and the agreement test no longer covers it (Neuendorf 2017).', field: 'Code from your codebook' });
+
 export const METHODS = Object.freeze([
   {
     id: 'qca', group: 'inductive', name: 'Qualitative content analysis',
@@ -255,11 +261,11 @@ export const METHODS = Object.freeze([
       // (Neuendorf 2017, ch. 6: a priori and emergent coding). Both write
       // hypotheses, or choose to describe, before coding all answers
       // (Riffe, Lacy, Watson and Fico 2019, ch. 3).
-      { id: 'krippendorff', name: 'A priori coding', does: 'Codes come from theory or earlier studies; you define them before coding', cite: 'A priori coding, Krippendorff 2019; Neuendorf 2017', note: 'Codes are defined from theory before coding; reliability is reported as Krippendorff’s alpha (Krippendorff 2019; Neuendorf 2017).',
-        steps: [['Codebook with definitions', 'codeCards'], ['Two coders, a sample', 'intercoder'], ['Hypotheses', 'hypotheses'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']],
-        stepsBefore11: [['Codebook with definitions', 'codeCards'], ['Two coders, a sample', 'intercoder'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
-      { id: 'emergent', name: 'Emergent coding', does: 'Codes come from reading a sample of the answers; then the codebook is fixed', cite: 'Emergent coding, Neuendorf 2017; Züll 2016', note: 'The codebook is drafted on a sample of the answers, then fixed, tested by two coders and applied to all answers (Neuendorf 2017; Züll 2016).',
-        steps: [['Preliminary coding', 'preliminaryCoding'], ['Codebook with definitions', 'codeCards'], ['Two coders, a sample', 'intercoder'], ['Hypotheses', 'hypotheses'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
+      { id: 'krippendorff', name: 'A priori coding', does: 'Codes come from theory or earlier studies; you define them before coding', cite: 'A priori coding, Krippendorff 2019; Neuendorf 2017', codingWords: FIXED_CODEBOOK, note: 'Codes are defined from theory before coding; reliability is reported as Krippendorff’s alpha (Krippendorff 2019; Neuendorf 2017).',
+        steps: [['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Hypotheses', 'hypotheses'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']],
+        stepsBefore11: [['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
+      { id: 'emergent', name: 'Emergent coding', does: 'Codes come from reading a sample of the answers; then the codebook is fixed', cite: 'Emergent coding, Neuendorf 2017; Züll 2016', codingWords: FIXED_CODEBOOK, note: 'The codebook is drafted on a sample of the answers, then fixed, tested by two coders and applied to all answers (Neuendorf 2017; Züll 2016).',
+        steps: [['Preliminary coding', 'preliminaryCoding'], ['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Hypotheses', 'hypotheses'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
     ],
   },
   {

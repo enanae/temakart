@@ -86,7 +86,9 @@ export function routeLineHtml({ stops, before }, { label = 'Your steps', inner =
   return `${first}<ol class="routeLine" aria-label="${esc(label)}">${items}</ol>`;
 }
 
-const addHtml = ({ id, name }) => `<li><button class="lineChip add" data-line-tool="${id}" data-on="true" data-focus="switch-${id}" aria-label="${esc(`Add ${name} to your steps`)}"><span aria-hidden="true">+</span> ${esc(name)}</button></li>`;
+// Backlog 1.6 (method choice for own tools: 18 tools were 18 Tab stops):
+// the tools to add are one arrow-key group, as code lists are.
+const addHtml = ({ id, name }) => `<li data-arrow-item><button class="lineChip add" data-line-tool="${id}" data-on="true" data-focus="switch-${id}" aria-label="${esc(`Add ${name} to your steps`)}"><span aria-hidden="true">+</span> ${esc(name)}</button></li>`;
 
 export function trayHtml(tray, { title = 'Not in your steps' } = {}) {
   const open = tray.filter((t) => !t.reason);
@@ -94,7 +96,7 @@ export function trayHtml(tray, { title = 'Not in your steps' } = {}) {
   if (!tray.length) return '';
   const leftOut = out.length ? `<details class="leftOutTools"><summary>Left out by this method (${out.length})</summary>
     <ul class="leftOutList">${out.map((t) => `<li><p class="small">${esc(t.reason)}</p><ul class="lineChips">${addHtml(t)}</ul></li>`).join('')}</ul></details>` : '';
-  return `<div class="routeTray">${open.length ? `<h3 class="small">${esc(title)}</h3><ul class="lineChips">${open.map(addHtml).join('')}</ul>` : ''}${leftOut}</div>`;
+  return `<div class="routeTray">${open.length ? `<h3 class="small">${esc(title)}</h3><ul class="lineChips" data-arrows aria-label="${esc(title)}">${open.map(addHtml).join('')}</ul>` : ''}${leftOut}</div>`;
 }
 
 // onMove(id, on): the caller changes the project; the line is drawn again.

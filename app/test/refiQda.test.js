@@ -164,6 +164,68 @@ test('a .qdc from another program: nested codes, prefixes, entities and CDATA', 
   assert.equal(groups, 1);
 });
 
+// Backlog 5.2: both coders' coding in one project, one user per coder.
+test('the partner’s coding goes in the same .qdpx as a second user', () => {
+  const { p, context, guid } = setup();
+  p.coders.me = 'AE';
+  p.coders.partner = {
+    name: 'KB', coding: { a1: ['samarbeid'], a2: ['egen kode'] },
+    parts: { a1: { whole: ['samarbeid'], parts: [] }, a2: { whole: [], parts: [{ from: 0, to: 8, code: 'egen kode' }, { from: 0, to: 8, code: 'tidsbruk' }] } },
+  };
+  const { qde } = projectQde(p, context, { guid, at: Date.UTC(2026, 11, 9) });
+  const root = readXml(qde);
+  const users = all(root, 'User').map((u) => u.attributes);
+  assert.deepEqual(users.map((u) => u.name), ['AE', 'KB']);
+  const kb = users[1].guid;
+  const codeNameOf = new Map(all(root, 'Code').map((c) => [c.attributes.guid, c.attributes.name]));
+  const theirs = all(root, 'Coding').filter((c) => c.attributes.creatingUser === kb).map((c) => codeNameOf.get(c.children[0].attributes.targetGUID)).sort();
+  assert.deepEqual(theirs, ['egen kode', 'samarbeid', 'tidsbruk'], 'every partner code, with their own code added to the codebook');
+  const mine = all(root, 'Coding').filter((c) => c.attributes.creatingUser === users[0].guid).length;
+  assert.equal(mine, 4, 'my own codings are unchanged');
+  const segment = all(root, 'PlainTextSelection').find((s) => s.attributes.creatingUser === kb && s.attributes.name.includes('coded segment'));
+  assert.equal(segment.children.filter((c) => c.name === 'Coding').length, 2, 'two codes on the same part share one selection');
+  assert.match(all(root, 'Description').at(-1).text, /two coders, AE and KB/);
+});
+
+test('recoding yourself is not a second coder', () => {
+  const { p, context, guid } = setup();
+  p.coders.partner = { name: 'me', self: true, coding: { a1: ['nytte'] } };
+  const { qde } = projectQde(p, context, { guid });
+  assert.deepEqual(all(readXml(qde), 'User').map((u) => u.attributes.name), ['temakart']);
+});
+
+// Backlog 5.3: a .qdc codebook's parent codes become categories, with
+// their levels, as in the project it came from.
+test('a .qdc imported into a new project brings its categories and levels', () => {
+  const { p, context, guid } = setup();
+  const { xml } = codebookQdc(p, { answersById: new Map(answers.map((a) => [a.id, a])), numbers: context.numbers, origin: 'temakart test', guid });
+  const { rows, tree } = readQdc(xml);
+  const partner = new Project();
+  partner.chooseMethod({ id: 'qca', kind: 'eloKyngas', called: 'categories', help: 'while', label: 'Qualitative content analysis' });
+  const report = partner.bringInCodebook({ rows, tree, fileName: 'codebook.qdc' }, () => null);
+  assert.equal(report.categories, 2);
+  assert.equal(report.grouped, 2);
+  const top = partner.categories.categories.find((c) => c.name === 'Working together');
+  const sub = partner.categories.categories.find((c) => c.name === 'Costs');
+  assert.deepEqual(top.codes, ['samarbeid']);
+  assert.deepEqual(sub.codes, ['tidsbruk']);
+  assert.equal(sub.parent, top.id);
+  assert.equal(partner.categories.categoryOf('nytte'), null);
+  assert.match(partner.history.entries.at(-1).text, /grouped 2 codes into 2 categories from its parent codes/);
+  const again = partner.bringInCodebook({ rows, tree, fileName: 'codebook.qdc' }, () => null);
+  assert.equal(again.grouped, undefined, 'importing twice makes no second set of categories');
+  assert.equal(partner.categories.categories.length, 2);
+});
+
+test('a codable parent code from another program becomes a category holding itself and its children', () => {
+  const { rows, tree } = readQdc(`<CodeBook><Codes><Code name="Benefits" isCodable="true"><Code name="Skills" isCodable="true"/></Code><Code name="Alone" isCodable="true"/></Codes></CodeBook>`);
+  const p = new Project();
+  const report = p.bringInCodebook({ rows, tree, fileName: 'nvivo.qdc' }, () => null);
+  assert.equal(report.categories, 1);
+  assert.deepEqual([...p.categories.categories[0].codes].sort(), ['Benefits', 'Skills']);
+  assert.equal(p.categories.categoryOf('Alone'), null);
+});
+
 test('files that are not codebooks get a message that says so', () => {
   assert.throws(() => readQdc('<a><b></a>'), /could not be read as XML/);
   assert.throws(() => readQdc('<Other/>'), /not a REFI-QDA codebook/);

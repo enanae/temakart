@@ -97,7 +97,9 @@ const ringOf = (share) => `<span class="thingRing">${ringSvg({ share: share[1] ?
 // inside (arrowGroups.js); Show all stays a Tab stop of its own. The
 // step's next move is said, not only shown.
 export function railThingsHtml({ label, things }, all = false) {
-  const next = things.find((t) => t.left > 0);
+  // Backlog 7.3: the thing you are on is not your next move; the full fill
+  // goes to the first unfinished thing after it (button rule, round 37).
+  const next = things.find((t) => t.left > 0 && !t.current);
   const shown = all ? things : things.slice(0, SHOWN);
   const more = things.length > SHOWN ? `<li><button class="btn small railThingsMore" data-things-all data-focus="thingsAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${things.length}`}</button></li>` : '';
   const spoken = (t) => [t.spoken, t === next ? 'next' : ''].filter(Boolean).join(', ');

@@ -11,6 +11,16 @@ import { sameName } from '../names.js';
 import { wordKey } from '../studiedWords.js';
 import { termLabel, termCheckOf } from '../termCheck.js';
 import { CHANGE } from '../changes.js';
+
+// A codebook table's Category column as a code tree: one category per
+// name, holding the codes in its rows; null when the column is empty.
+function categoryColumnTree(rows) {
+  const byCategory = new Map();
+  for (const row of rows) if (row.category) byCategory.set(row.category, [...(byCategory.get(row.category) ?? []), row.name]);
+  if (!byCategory.size) return null;
+  const tree = [...byCategory].map(([name, codes]) => ({ name, children: codes.map((code) => ({ name: code, children: [] })) }));
+  return { tree, from: 'its Category column' };
+}
 import { CORPUS, wordInTrail } from '../corpusTools.js';
 import { DEID, QUOTE, METHOD, noteCodes } from './shared.js';
 
@@ -65,7 +75,7 @@ export class ProjectCodebook {
   // different definition, example or rule keeps its own, and the report
   // says so. exampleOf(row) -> an answer id or null; the row has a quote
   // (example) or, from a temakart codebook file, an answer id (exampleId).
-  bringInCodebook({ rows, sheetName, fileName }, exampleOf) {
+  bringInCodebook({ rows, sheetName, fileName, tree = null }, exampleOf) {
     const report = { codes: rows.length, added: 0, kept: [], examplesFound: 0, examplesMissing: 0 };
     for (const row of rows) {
       const code = this.findCode(row.name) ?? row.name;
@@ -85,17 +95,17 @@ export class ProjectCodebook {
     }
     // Method review (8 Dec, D9): a Category column groups the codes, as a
     // theory's main categories do; a code already in a category stays.
-    const byCategory = new Map();
-    for (const row of rows) if (row.category) byCategory.set(row.category, [...(byCategory.get(row.category) ?? []), row.name]);
-    if (byCategory.size) {
-      const tree = [...byCategory].map(([name, codes]) => ({ name, children: codes.map((code) => ({ name: code, children: [] })) }));
-      const grouped = this.categories.bringInTree(tree, (name) => (byCategory.has(name) ? null : this.findCode(name) ?? null));
-      report.categories = grouped.made;
-      report.grouped = grouped.placed;
+    // Backlog 5.3: a .qdc codebook brings its code tree instead, so its
+    // parent codes become categories (as from a REFI-QDA project).
+    const grouping = tree ? { tree, from: 'its parent codes' } : categoryColumnTree(rows);
+    if (grouping?.tree.length) {
+      const named = new Set(rows.map((row) => row.name.toLocaleLowerCase()));
+      const grouped = this.categories.bringInTree(grouping.tree, (name) => (named.has(name.toLocaleLowerCase()) ? this.findCode(name) ?? null : null));
+      if (grouped.made || grouped.placed) Object.assign(report, { categories: grouped.made, grouped: grouped.placed, groupedFrom: grouping.from });
     }
     const from = sheetName ? `“${fileName}” (sheet ${sheetName})` : `“${fileName}”`;
     const kept = report.kept.length ? `; kept your own ${report.kept.length === 1 ? report.kept[0] : `text in ${report.kept.length} places`}` : '';
-    const grouped = report.grouped ? `; grouped ${report.grouped} ${report.grouped === 1 ? 'code' : 'codes'} into ${report.categories} ${report.categories === 1 ? 'category' : 'categories'} from its Category column` : '';
+    const grouped = report.grouped ? `; grouped ${report.grouped} ${report.grouped === 1 ? 'code' : 'codes'} into ${report.categories} ${report.categories === 1 ? 'category' : 'categories'} from ${report.groupedFrom}` : '';
     this.history.add(`Imported a codebook with ${rows.length} ${rows.length === 1 ? 'code' : 'codes'} from ${from}${grouped}${kept}`);
     return report;
   }

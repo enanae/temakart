@@ -794,7 +794,7 @@ Trial coding and revision	baseline 2026-12-06
 Try it with 200 made-up student interviews	baseline 2026-12-06
 Try it with a made-up survey table	baseline 2026-12-06
 Two coders code a sample	baseline 2026-12-06
-Two coders, a sample	baseline 2026-12-06
+Intercoder reliability	field: Neuendorf 2017; Krippendorff 2019; Lombard, Snyder-Duch and Bracken 2002 (round 17 walk: quantitative step named by its measure)
 Two segments with the same code match when they share at least … of their text, counted from the outer edges of the two (MAXQDA’s rule; 90% is its default).	baseline 2026-12-06
 Typical words (class-based TF-IDF)	baseline 2026-12-06
 Undo	baseline 2026-12-06
@@ -1626,3 +1626,9 @@ Theoretical saturation (grounded theory)	field: Glaser and Strauss 1967
 Hennink, Kaiser and Marconi 2017	plain: citation (Qualitative Health Research 27(4))
 Glaser and Strauss 1967	plain: citation (The Discovery of Grounded Theory)
 Ready	software: tab title prefix when the computer finished reading while the tab was in the background (as mail and chat apps put news in the tab title); design round 74
+Outside the selection criterion	field: Mayring 2014, selection criterion (text outside it is passed over)
+Against your selection criterion (“…”), this answer is:	field: Mayring 2014, selection criterion
+Code from your codebook	field: Neuendorf 2017, ch. 6 (the codebook is fixed before all answers are coded; round 17 walk)
+Two coders, a sample	plain: old name of the quantitative Intercoder reliability step, kept only so a project saved under it keeps its step marks
+Coder 1	software: NVivo and MAXQDA name team members by user; the fallback user name in a REFI-QDA project when the coder gave no name or initials
+Coder 2	software: NVivo and MAXQDA name team members by user; the fallback user name for the partner in a REFI-QDA project when their coding file gave no name
