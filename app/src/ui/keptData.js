@@ -7,7 +7,8 @@
 // data is ever deleted; other apps on the same website are not touched.
 import { $, $$, esc, formatBytes } from './dom.js';
 import { plural } from './plural.js';
-import { sessionBytes, removeSession } from '../core/session.js';
+import { sessionBytes, removeSession, lastOfFile } from '../core/session.js';
+import { fileKeyOf } from '../core/analysisKey.js';
 import { keptFileSizes, forgetFile, forgetAllFiles } from '../core/keptFiles.js';
 import { rememberedByOwner, forgetOwnedBy, forgetAllParagraphs } from '../core/rememberedReadings.js';
 import { forgetResultsOwnedBy, forgetAllResults } from '../core/keptResults.js';
@@ -25,13 +26,17 @@ const WHAT = 'Your work is your codes, codebook entries, categories or themes, m
 const part = (kind, key, label, size, action = '') => `<li class="part" data-part="${kind}" data-key="${esc(key)}" ${size === null ? 'hidden' : ''}>
   <span>${label}</span> <span class="size">${size === null ? '' : formatBytes(size)}</span> ${action}</li>`;
 
-// The parts kept for one saved file; removing the whole project is on its
-// card at the top of the start page.
-function savedItem(s) {
+// The parts kept for one saved work; removing the whole project is on its
+// card at the top of the start page. The copy of the file belongs to the
+// file, so it is listed once, with the file's first analysis listed here
+// (design round A6).
+function savedItem(s, i, saved) {
+  const file = fileKeyOf(s.key);
+  const firstOfFile = saved.findIndex((o) => fileKeyOf(o.key) === file) === i;
   return `<li><b>${esc(s.fileName)}</b>
     <ul class="parts">
       ${part('work', s.key, 'Your work', sessionBytes(s.key))}
-      ${part('file', s.key, 'Copy of the file, with the answer text', null, `<button class="btn small away" data-delete-file="${esc(s.key)}">Delete copy</button>`)}
+      ${firstOfFile ? part('file', file, 'Copy of the file, with the answer text', null, `<button class="btn small away" data-delete-file="${esc(file)}">Delete copy</button>`) : ''}
       ${part('readings', s.key, 'Remembered similar answers and map', null, `<button class="btn small away" data-delete-readings="${esc(s.key)}">Delete</button>`)}
     </ul></li>`;
 }
@@ -76,7 +81,7 @@ export async function wireKept(container, saved, { again, models }) {
   let total = 0;
   for (const s of saved) {
     total += sessionBytes(s.key);
-    if (files.has(s.key)) show('file', s.key, files.get(s.key));
+    if (files.has(fileKeyOf(s.key))) show('file', fileKeyOf(s.key), files.get(fileKeyOf(s.key)));
     if (readings.has(s.key)) {
       const { count, bytes } = readings.get(s.key);
       show('readings', s.key, bytes);
@@ -111,14 +116,16 @@ async function keptEach(models) {
 }
 
 function wireButtons(container, saved, { again }) {
-  const nameOf = (key) => saved.find((s) => s.key === key)?.fileName ?? '';
+  const nameOf = (key) => saved.find((s) => fileKeyOf(s.key) === fileKeyOf(key))?.fileName ?? '';
   for (const b of $$('[data-ask]', container)) b.onclick = () => { again({ confirming: b.dataset.ask }); $('[data-focus="keep"]', container)?.focus(); };
   for (const b of $$('[data-keep]', container)) b.onclick = () => { again({}); container.querySelector(`[data-ask="${CSS.escape(b.dataset.keep)}"]`)?.focus(); };
   for (const b of $$('[data-remove]', container)) {
     b.onclick = async () => {
       const key = b.dataset.remove;
+      // The copy of the file goes only with the file's last analysis.
+      const last = lastOfFile(key);
       removeSession(key);
-      await Promise.all([forgetOwnedBy(key), forgetResultsOwnedBy(key), forgetFile(key)]);
+      await Promise.all([forgetOwnedBy(key), forgetResultsOwnedBy(key), last ? forgetFile(key) : null]);
       again({ removed: `the saved work for <b>${esc(nameOf(key))}</b>` });
     };
   }

@@ -75,7 +75,9 @@ function approachStops(a) {
 // screen had picked for the person (the first in the list) was taken as
 // "the right one", and Start reading took it unread. Inside a method nothing
 // is picked until the person presses it; each question still open says so.
-const LATER_MARK = '<p class="laterLine"><span class="laterMark">You can change it later in Method; your codes stay</span></p>';
+// Design round A6: Change method leaves the Method panel at the first code
+// (another method is then a separate analysis), so the mark says until when.
+const LATER_MARK = '<p class="laterLine"><span class="laterMark">You can change it later in Method, until your first code</span></p>';
 const firstQuestion = (state) => (familyOf(state.method)?.approaches.length > 1 ? 'approach' : 'kind');
 const markUnder = (state, question) => (firstQuestion(state) === question ? LATER_MARK : '');
 

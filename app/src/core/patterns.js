@@ -19,6 +19,14 @@ import { cohenKappa } from './agreement.js';
 // The reading scope for "the answers in no named pattern".
 export const UNNAMED = 'unnamed';
 
+// 9 Dec (Ane: imported codes mixed with the patterns): in Nelson's route
+// the patterns come from the computer and the person's reading of them, so
+// codes imported from the data file are earlier coding. They stay in the
+// project, but Pattern refinement does not count them as its work
+// (project.ownCodedCount) and the second test does not learn from them
+// (project.ownCodesOf).
+export const keepsImportedApart = (method) => method?.id === 'gt' && method?.kind === 'computational';
+
 const clean = (p) => p && typeof p.id === 'string' && typeof p.name === 'string' && p.name.trim()
   && Number.isInteger(p.k) && Array.isArray(p.answerIds);
 

@@ -4,16 +4,12 @@
 //   closest answers without the code, a ranking with no cut-off, so only
 //   the first SEARCH_SHOWN are offered.
 // - Without one, the answers close to a coded answer (challenge.js).
-// - In Nelson's Pattern confirmation, a random sample of the answers
-//   without the code (Nelson 2020: confirm on data the patterns were not
-//   found in). The computer's view is hidden until the person decides, and
-//   at the end the sample says how often the two agreed.
+// (Nelson's Pattern confirmation had a random sample per code; since
+// 9 Dec it checks the patterns only: see patternSample below.)
 import { dot } from './neighbours.js';
-import { SIMILAR } from './closeness.js';
 import { randomPick } from './groupRuns.js';
 
 export const SEARCH_SHOWN = 30;
-export const SAMPLE_SIZE = 20;
 
 // The coded answer closest to index: { nearest, similarity }, or nulls
 // when nothing is coded yet.
@@ -33,23 +29,6 @@ export function fromSearch(vectors, hits, coded, skip, shown = SEARCH_SHOWN) {
     .filter(({ index }) => !skip.has(index))
     .slice(0, shown)
     .map(({ index, closeness }) => ({ index, closeness, same: [index], ...nearestCoded(vectors, index, coded) }));
-}
-
-// A fixed random sample of the answers without the code, by the seed.
-export function sampleOf(uncoded, seed, size = SAMPLE_SIZE) {
-  return randomPick(uncoded, [], size, seed);
-}
-
-// Whether the computer would have suggested the answer: as close to a
-// coded answer as the Suggestions tab asks for.
-export const wouldSuggest = (item) => item.similarity !== null && item.similarity >= SIMILAR;
-
-// log: [{ added, suggested }], one per decision in the sample.
-export function agreement(log) {
-  const added = log.filter((d) => d.added).length;
-  const suggested = log.filter((d) => d.suggested).length;
-  const agreed = log.filter((d) => d.added === d.suggested).length;
-  return { decided: log.length, added, suggested, agreed };
 }
 
 // Design round 42 (round 14 cause 6): a pattern's name is checked on a

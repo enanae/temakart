@@ -20,6 +20,23 @@ export const MEANINGS = {
   ' ': 'tick', Enter: 'open',
 };
 
+// WCAG 2.1.4: single-letter keys can be turned off (in the palette), for
+// people whose speech input or tremor sets off letters by accident.
+const LETTERS = 'temakart-letter-keys';
+export function letterKeysOn(store = globalThis.localStorage) {
+  try { return store?.getItem(LETTERS) !== 'off'; } catch { return true; }
+}
+export function setLetterKeys(on, store = globalThis.localStorage) {
+  try { if (on) store?.removeItem(LETTERS); else store?.setItem(LETTERS, 'off'); } catch { /* private mode: no change kept */ }
+  markLetterKeys();
+}
+// Key letters on buttons are not shown for keys that are turned off.
+export function markLetterKeys(doc = globalThis.document) {
+  doc?.body?.classList.toggle('lettersOff', !letterKeysOn());
+}
+// Letters, digits and symbols; not Space, Enter, Delete or the arrows.
+const characterKey = (key) => key.length === 1 && key !== ' ';
+
 const FIELD = 'input, select, textarea, [contenteditable="true"]';
 // Enter and Space already press a focused control; the key's own meaning
 // is only for when focus rests on the work itself.
@@ -37,6 +54,7 @@ export function pressedWithModifier(event) {
 // Digits are the Nth choice in a row: { meaning: 'choice', n }.
 export function meaningOf(event) {
   if (pressedWithModifier(event) || inField(event.target)) return null;
+  if (characterKey(event.key) && !letterKeysOn()) return null;
   if (/^[1-9]$/.test(event.key)) return { meaning: 'choice', n: Number(event.key) };
   const meaning = MEANINGS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
   if (!meaning) return null;
@@ -60,7 +78,16 @@ export function keyHandler(actions) {
 // W writes a memo where a "Write a memo" button is in view.
 const MEMO = '[data-memo-open][aria-expanded="false"], #famMemoOpen[aria-expanded="false"]';
 const shown = (el) => el.getClientRects().length > 0;
+// With single-letter keys off, a letter, digit or symbol pressed outside a
+// text field reaches no screen's own key handler: one gate for all of them,
+// at the window, before any screen hears the key.
+export function stopsLetter(event) {
+  return characterKey(event.key) && !letterKeysOn() && !pressedWithModifier(event) && !inField(event.target);
+}
+
 export function watchAppKeys(doc = document) {
+  markLetterKeys(doc);
+  doc.defaultView?.addEventListener('keydown', (event) => { if (stopsLetter(event)) event.stopImmediatePropagation(); }, true);
   doc.addEventListener('keydown', keyHandler({
     memo: () => {
       const button = [...doc.querySelectorAll(MEMO)].find(shown);
