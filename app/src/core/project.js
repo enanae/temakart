@@ -37,7 +37,7 @@ import { ProjectCoding } from './project/coding.js';
 export { HELP, HELP_NAMES, ROUTES_VERSION } from './project/shared.js';
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, firstAnalysis = null } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -57,6 +57,9 @@ export class Project {
     this.selectionAt = Number.isFinite(selectionAt) ? selectionAt : null; // design round A4: when the criterion or level was last written
     this.plan = plan?.label ? { label: plan.label, at: plan.at ?? null } : null;
     this.rounds = rounds; // epic H12: [{ n, at, note, saved }] for each round finished
+    // Design round A6: set on a separate analysis of a file that already had
+    // one: { label: the first analysis's method, words: de-identified words copied }.
+    this.firstAnalysis = firstAnalysis;
     this.deid = Deidentification.fromJSON(deid); // epic B: decisions on words that may identify a student
     this.wordForms = { ...wordForms }; // epic C1: { word: [forms the person added] }
     // Design round 63: count all forms of a word together, or as written;
@@ -251,6 +254,7 @@ export class Project {
       rounds: this.rounds,
       loopEnded: this.loopEnded,
       deid: this.deid,
+      firstAnalysis: this.firstAnalysis,
       wordForms: this.wordForms,
       countWordsAs: this.countWordsAs,
       separatedForms: this.separatedForms,

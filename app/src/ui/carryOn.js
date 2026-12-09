@@ -8,6 +8,7 @@ import { $$, esc } from './dom.js';
 import { loadSession } from '../core/session.js';
 import { routeOf, startStep, builtCount } from '../core/route.js';
 import { methodLabel } from './methodScreen.js';
+import { fileKeyOf } from '../core/analysisKey.js';
 
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -45,21 +46,46 @@ function confirmHtml(s) {
 // a red Remove beside Open; walk chose Q): Remove stays on the card, so a
 // project can be deleted without opening it (red data rules), but plain and
 // at the far right; red only in the confirm, where it does what it says.
-export function cardHtml(s, confirming) {
+// main: this row holds the page's one filled button (the newest work).
+function analysisHtml(s, confirming, main) {
   const place = placeOf(s.key);
-  const where = [esc(place.method), esc(place.step)].filter(Boolean).join(' · ');
+  const where = [`<b>${esc(place.method)}</b>`, esc(place.step)].filter(Boolean).join(' · ');
   const actions = confirming ? confirmHtml(s) : `<div class="nav">
-      <button class="btn go" data-carry="${esc(s.key)}" data-number="${place.number ?? ''}">${OPEN_LABEL}</button>
+      <button class="btn${main ? ' go' : ''}" data-carry="${esc(s.key)}" data-number="${place.number ?? ''}">${OPEN_LABEL}</button>
       <button class="btn small plainRemove" data-ask="${esc(s.key)}">Remove from this browser</button></div>
     <div class="small noCopy" data-no-copy="${esc(s.key)}" hidden>${noCopyHtml(place.number)}</div>`;
-  return `<li class="carryCard${confirming ? ' confirm' : ''}">
-    <h2>${esc(s.fileName)}</h2>
+  return `<div class="analysis${confirming ? ' confirm' : ''}">
     <p>${where}</p>
     <p class="small">Last opened ${when(s.savedAt)}</p>
-    ${actions}</li>`;
+    ${actions}</div>`;
 }
 
-export const carryOnHtml = (saved, confirming) => `<ul class="carryOn" aria-label="Your projects">${saved.map((s) => cardHtml(s, s.key === confirming)).join('')}</ul>`;
+// Design round A6 (9 Dec; 13 of 19 chose A′): one card per file, with a
+// row per analysis of it, and a way to start another analysis with
+// another method at the card's foot, under the rows it adds to. Offered
+// once the file has an analysis with a method. analyses: the file's saved
+// work, newest first.
+function fileCardHtml(analyses, confirming, main) {
+  const [newest] = analyses;
+  const asking = analyses.some((s) => s.key === confirming);
+  const withMethod = analyses.find((s) => loadSession(s.key).project.method);
+  const add = withMethod && !asking
+    ? `<div class="nav addAnalysis"><button class="btn small make" data-new-analysis="${esc(withMethod.key)}">New analysis with another method</button></div>` : '';
+  return `<li class="carryCard${asking ? ' confirm' : ''}">
+    <h2>${esc(newest.fileName)}</h2>
+    ${analyses.map((s, i) => analysisHtml(s, s.key === confirming, main && i === 0)).join('')}
+    ${add}</li>`;
+}
+
+// One saved work's card, as it shows when its file has no other analysis.
+export const cardHtml = (s, confirming) => fileCardHtml([s], confirming ? s.key : null, true);
+
+// saved: newest first, so each file's card sits where its newest work is.
+export function carryOnHtml(saved, confirming) {
+  const files = new Map();
+  for (const s of saved) files.set(fileKeyOf(s.key), [...(files.get(fileKeyOf(s.key)) ?? []), s]);
+  return `<ul class="carryOn" aria-label="Your projects">${[...files.values()].map((analyses, i) => fileCardHtml(analyses, confirming, i === 0)).join('')}</ul>`;
+}
 
 // open(key): opens the project from a kept copy or the app's website;
 // resolves false when neither has the file. choose(key): asks for the file.
@@ -70,7 +96,15 @@ export const carryOnHtml = (saved, confirming) => `<ul class="carryOn" aria-labe
 // is no copy, the press asks for the file at once, with nothing awaited
 // first; if a press finds no copy after all, the card changes and the
 // next press asks.
-export function wireCarryOn(container, { open, choose, hasCopy }) {
+// newAnalysis(key, needsFile): starts another analysis of key's file;
+// needsFile: no copy is kept, so the file must be chosen straight away.
+export function wireCarryOn(container, { open, choose, hasCopy, newAnalysis }) {
+  for (const button of $$('[data-new-analysis]', container)) {
+    const { newAnalysis: key } = button.dataset;
+    let needsFile = false;
+    hasCopy(key).then((can) => { needsFile = !can; });
+    button.onclick = () => newAnalysis(key, needsFile);
+  }
   for (const button of $$('[data-carry]', container)) {
     const { carry: key } = button.dataset;
     let needsFile = false;

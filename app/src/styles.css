@@ -1288,6 +1288,14 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .pageHead p{margin:0}
 .homePage{display:grid;gap:16px}
 .homeTitle{margin:0;font-size:var(--t-large);line-height:1.25} /* the page heading here, since the step heading is hidden */
+/* Design round A6: what a separate analysis copied from the file's first one, as marks. */
+.carried{margin:.25rem 0 .75rem}.carried p{margin:0 0 .25rem}
+.carriedMarks{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline}
+.carried .mark{display:inline-block;width:1.1em;font-weight:700}.carried .mark.yes{color:var(--ink)}.carried .mark.no{color:var(--soft)}
+.carriedDeid summary{cursor:pointer}
+/* Design round A6: one card per file, a row per analysis, a new analysis at its foot. */
+.carryCard .analysis + .analysis{border-top:1px solid var(--line);margin-top:.75rem;padding-top:.75rem}
+.carryCard .addAnalysis{margin-top:.75rem}
 .homePage .lede{margin:0}
 .homeWhere{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .homeWhere p{margin:0}
