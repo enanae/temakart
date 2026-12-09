@@ -9,6 +9,7 @@ import { rulesFor } from '../../core/kindRules.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { groupWords, levelName, propertiesLabel } from '../../core/methods.js';
+import { rangeStripHtml, wirePropertyAnswers } from './propertyAnswers.js';
 import { toolOn } from '../../core/route.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
@@ -138,7 +139,7 @@ function propertiesHtml(ws, category) {
       <input class="field small" value="${esc(p.from)}" data-prop="${p.id}" data-prop-field="from" data-cat="${category.id}" data-focus="prop-${p.id}-from" placeholder="from" aria-label="Range of “${esc(p.name)}” from" autocomplete="off">
       <input class="field small" value="${esc(p.to)}" data-prop="${p.id}" data-prop-field="to" data-cat="${category.id}" data-focus="prop-${p.id}-to" placeholder="to" aria-label="Range of “${esc(p.name)}” to" autocomplete="off">
       <button class="btn small away" data-prop-remove="${p.id}" data-cat="${category.id}" data-focus="prop-${p.id}-remove" aria-label="Remove the property “${esc(p.name)}”">Remove</button>
-    </div>`;
+    </div>${rangeStripHtml(ws, category, p)}`;
   const properties = book.propertiesOf(category);
   return `<div class="props" role="group" aria-labelledby="props-${category.id}"><b id="props-${category.id}">${label}</b>
       <div class="propRow propHead small" aria-hidden="true"><span>Property</span><span>Range from</span><span>to</span><span></span></div>
@@ -563,6 +564,7 @@ function wire(body, ws) {
 // Design round 44: properties are kept as typed; the audit trail gets a
 // line when a box is left. Enter in a range box goes on to the next row.
 function wireProperties(body, ws) {
+  wirePropertyAnswers(body, ws);
   const book = ws.project.categories;
   const errorFor = (input) => $(`#propError-${input.dataset.cat}`, body);
   for (const input of $$('[data-prop]', body)) {
