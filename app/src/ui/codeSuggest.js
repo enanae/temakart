@@ -55,8 +55,7 @@ export function closeCodes(names, typed, shown = []) {
 // Design round "Coming back tidy" (9 Dec; first hour measured again: 3 of
 // 3 readers found no way to merge look-alike codes from coding). Pairs of
 // codes you already have that the same rule calls close (case, spaces and
-// hyphens ignored, or one or two typing slips, or one name narrowed by
-// added words), closest first, each code in
+// hyphens ignored, or one or two typing slips), closest first, each code in
 // one pair at most. The person merges; nothing is merged for them.
 export function lookAlikePairs(names) {
   const squeeze = (x) => plain(x).replace(/ /g, '');
@@ -66,8 +65,10 @@ export function lookAlikePairs(names) {
       const a = squeeze(names[i]);
       const b = squeeze(names[j]);
       if (a === b) { found.push([names[i], names[j], 0]); continue; }
-      // "teamwork" and "teamwork in seminars": the same code, narrowed.
-      if (narrowed(names[i], names[j])) { found.push([names[i], names[j], 3]); continue; }
+      // Not "teamwork" / "teamwork in seminars": a broader and a narrower
+      // code are often a deliberate distinction (walk 9 Dec, 11 of 18 for
+      // spelling and form only; GT, philosophy, variation and the sceptic
+      // rejected Merge there). Group under is the move for those.
       const shorter = Math.min(a.length, b.length);
       if (shorter < 5) continue; // "time" and "tine" are two words, not a slip
       const most = shorter >= 8 ? 2 : 1;
@@ -82,14 +83,6 @@ export function lookAlikePairs(names) {
     taken.add(a); taken.add(b);
     return true;
   }).map(([a, b]) => [a, b]);
-}
-
-// One name is the other with words added after it (whole words, at least
-// 5 letters in the shorter), as in "inner benefit" / "inner benefit in
-// seminars".
-function narrowed(x, y) {
-  const [a, b] = [plain(x), plain(y)].sort((p, q) => p.length - q.length);
-  return a.replace(/ /g, '').length >= 5 && b.startsWith(`${a} `);
 }
 
 // Turns off the browser's autofill on a text field. Browsers ignore
