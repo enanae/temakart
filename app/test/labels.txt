@@ -1630,3 +1630,5 @@ Outside the selection criterion	field: Mayring 2014, selection criterion (text o
 Against your selection criterion (“…”), this answer is:	field: Mayring 2014, selection criterion
 Code from your codebook	field: Neuendorf 2017, ch. 6 (the codebook is fixed before all answers are coded; round 17 walk)
 Two coders, a sample	plain: old name of the quantitative Intercoder reliability step, kept only so a project saved under it keeps its step marks
+Coder 1	software: NVivo and MAXQDA name team members by user; the fallback user name in a REFI-QDA project when the coder gave no name or initials
+Coder 2	software: NVivo and MAXQDA name team members by user; the fallback user name for the partner in a REFI-QDA project when their coding file gave no name
