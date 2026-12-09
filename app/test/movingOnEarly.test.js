@@ -39,6 +39,11 @@ test('a step with no count is named when no work was done there', () => {
   assert.equal(thinInput(ws(ta, 3, { coded: ['a'] })), 2, 'Writing up names Generating initial themes, its own input, not Coding');
 });
 
+test('De-identify is never named: a file with no names in it is done untouched', () => {
+  const mayring = [step('deidentify', 'De-identify'), step('criterion', 'Category definition and level of abstraction'), step('readCode', 'Coding')];
+  assert.equal(thinInput(ws(mayring, 1)), -1);
+});
+
 test('nothing is gated: Next stays pressable, the way back is a button beside it', () => {
   const src = sourceOf('ui/frameRail.js');
   const part = src.slice(src.indexOf('export function thinInput'), src.indexOf('function markNextRuler'));

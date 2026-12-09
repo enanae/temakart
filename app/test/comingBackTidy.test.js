@@ -17,6 +17,13 @@ test('one typing slip pairs; short or different codes do not', () => {
   assert.deepEqual(lookAlikePairs(['workload', 'teamwork']), []);
 });
 
+test('a code narrowed by added words pairs with the plain code', () => {
+  assert.deepEqual(lookAlikePairs(['teamwork', 'inner benefit', 'teamwork in seminars', 'inner benefit in seminars']),
+    [['teamwork', 'teamwork in seminars'], ['inner benefit', 'inner benefit in seminars']]);
+  assert.deepEqual(lookAlikePairs(['team', 'team spirit']), [], 'under 5 letters is too short to say');
+  assert.deepEqual(lookAlikePairs(['growth', 'own growth', 'teamworking']), [], 'whole words, added after');
+});
+
 test('each code is in one pair at most, the closest first', () => {
   const pairs = lookAlikePairs(['teamwork', 'team work', 'teamwrok']);
   assert.equal(pairs.length, 1);

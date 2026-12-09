@@ -179,6 +179,10 @@ export function thinInput(ws) {
   for (let i = current - 1; i >= 0; i -= 1) {
     const step = steps[i];
     if (!step?.home || !step.number || isView(step.tool) || step.tool === steps[current]?.tool) continue;
+    // De-identify has no end to reach: a file with no names in it is done
+    // untouched. As the main move it read as "you skipped something" to all
+    // three first-hour readers (9 Dec, third measure).
+    if (step.tool === 'deidentify') continue;
     let progress;
     try { progress = stepProgress(ws, step); } catch { return -1; }
     const done = progress.share !== undefined ? progress.share >= 1 : progress.worked;
