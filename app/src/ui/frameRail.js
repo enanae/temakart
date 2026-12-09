@@ -142,24 +142,22 @@ function markNext(container, ws) {
 
 // Design round "Moving on early" (9 Dec, round 18 fresh eyes: all three
 // readers moved on after 1 answer; the walk chose D, no gate). The step
-// this one is built on, when it is not at its end yet: looking back from
-// here over the steps not at their end, up to the last step that is, the
-// nearest one with a count (else the nearest). -1 when there is none.
-// Steps whose job is to look (views) are skipped.
+// this one is built on, when it is not at its end yet: the nearest earlier
+// step not at its end, looking back no further than the last step that is.
+// Steps whose job is to look (views) are skipped. -1 when there is none.
+// (It first preferred a step with a count; on Report that named coding
+// while the page itself pointed at Categories, its real input.)
 export function thinInput(ws) {
   const { steps, current } = ws.routeNav;
-  let nearest = -1;
   for (let i = current - 1; i >= 0; i -= 1) {
     const step = steps[i];
     if (!step?.home || !step.number || isView(step.tool) || step.tool === steps[current]?.tool) continue;
     let progress;
     try { progress = stepProgress(ws, step); } catch { return -1; }
-    const counted = progress.share !== undefined;
-    if (counted ? progress.share >= 1 : progress.worked) break;
-    if (counted) return i;
-    if (nearest < 0) nearest = i;
+    const done = progress.share !== undefined ? progress.share >= 1 : progress.worked;
+    return done ? -1 : i;
   }
-  return nearest;
+  return -1;
 }
 
 // "Back to Coding" beside Next: the main move on arrival, until work
