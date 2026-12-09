@@ -7,8 +7,12 @@
 //
 // A thing: { id, nameHtml, count (text), share: [value, max] or null,
 // colour, left (a number, or null when the step cannot say), current }.
+// Round 16 cause A (one count, one place): every listed thing that has an
+// end shows how far it is with the step's own ring, beside at most one
+// number in the unit its step's screen uses; nothing is said in words
+// ("Not started") that the ring already shows.
 import { $, esc } from './dom.js';
-import { rulerHtml } from './ruler.js';
+import { ringSvg } from './stepProgress.js';
 import { reviewThings, pickReviewThing } from './coding/reviewTab.js';
 import { flagThings, pickFlagThing } from './coding/flaggedTab.js';
 import { clusterThings, pickCluster } from './computerTools/groupsPart.js';
@@ -22,7 +26,7 @@ function defineThings(ws) {
   if (ws.categoryView !== 'define') return [];
   return ws.project.categories.ordered().map((c) => {
     const done = Boolean(c.difference?.trim());
-    return { id: c.id, nameHtml: `<span class="thingMark${done ? ' done' : ''}" aria-hidden="true"></span>${hlName(c)}`, count: '', spoken: done ? 'written' : 'not written yet', share: null, colour: c.colour, left: done ? 0 : 1, current: false };
+    return { id: c.id, nameHtml: hlName(c), count: '', spoken: done ? 'written' : 'not written yet', share: [done ? 1 : 0, 1], colour: c.colour, left: done ? 0 : 1, current: false };
   }).sort((a, b) => b.left - a.left);
 }
 
@@ -70,13 +74,18 @@ export function stepThingsOf(ws) {
   return things.length ? { ...kind, things: keepOrder(ws, things) } : null;
 }
 
+const ringOf = (share) => `<span class="thingRing">${ringSvg({ share: share[1] ? share[0] / share[1] : 0 }, '')}</span>`;
+
+// Cause D (keys walk, 8 Dec): the list is one Tab stop with the arrow keys
+// inside (arrowGroups.js); Show all stays a Tab stop of its own. The
+// step's next move is said, not only shown.
 export function railThingsHtml({ label, things }, all = false) {
   const next = things.find((t) => t.left > 0);
   const shown = all ? things : things.slice(0, SHOWN);
   const more = things.length > SHOWN ? `<li><button class="btn small railThingsMore" data-things-all data-focus="thingsAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${things.length}`}</button></li>` : '';
-  return `<ol class="railThings" aria-label="${esc(label)}">${shown.map((t) => `<li><button class="railThing" data-thing="${esc(t.id)}" data-focus="thing-${esc(t.id)}"${t === next ? ' data-next' : ''}${t.current ? ' aria-current="true"' : ''}>
-    <span class="railThingName">${t.nameHtml}</span>
-    ${t.count || t.share ? `<span class="railThingCount${t.share ? '' : ' plain'}"><span>${esc(t.count)}</span>${t.share ? rulerHtml(t.share[0], t.share[1] || 1, t.colour) : ''}</span>` : ''}${t.spoken ? `<span class="srOnly">, ${esc(t.spoken)}</span>` : ''}</button></li>`).join('')}${more}</ol>`;
+  const spoken = (t) => [t.spoken, t === next ? 'next' : ''].filter(Boolean).join(', ');
+  return `<ol class="railThings" data-arrows aria-label="${esc(label)}">${shown.map((t) => `<li data-arrow-item><button class="railThing" data-thing="${esc(t.id)}" data-focus="thing-${esc(t.id)}"${t === next ? ' data-next' : ''}${t.current ? ' aria-current="true"' : ''}>
+<span class="railThingName">${t.nameHtml}</span>${t.count || t.share ? `<span class="railThingCount"><span>${esc(t.count)}</span>${t.share ? ringOf(t.share) : ''}</span>` : ''}${spoken(t) ? `<span class="srOnly">, ${esc(spoken(t))}</span>` : ''}</button></li>`).join('')}${more}</ol>`;
 }
 
 // Draws the list under the current step's row, or takes it away.
@@ -158,11 +167,15 @@ function refreshInPlace(row, ws) {
     if (!t) continue;
     const count = button.querySelector('.railThingCount > span');
     if (count && count.textContent !== t.count) count.textContent = t.count;
-    button.querySelector('.thingMark')?.classList.toggle('done', t.left === 0);
-    const spoken = button.querySelector('.srOnly');
-    if (spoken && t.spoken) spoken.textContent = `, ${t.spoken}`;
+    const ring = button.querySelector('.thingRing');
+    if (ring && t.share) ring.outerHTML = ringOf(t.share);
   }
   // The move goes to the first one, in the list's order, with work left.
   const next = [...row.querySelectorAll('[data-thing]')].find((b) => byId.get(b.dataset.thing)?.left > 0);
-  for (const button of row.querySelectorAll('[data-thing]')) button.toggleAttribute('data-next', button === next);
+  for (const button of row.querySelectorAll('[data-thing]')) {
+    button.toggleAttribute('data-next', button === next);
+    const words = [byId.get(button.dataset.thing)?.spoken, button === next ? 'next' : ''].filter(Boolean).join(', ');
+    const spoken = button.querySelector('.srOnly');
+    if (spoken) spoken.textContent = words ? `, ${words}` : '';
+  }
 }

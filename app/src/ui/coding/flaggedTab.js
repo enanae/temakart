@@ -347,7 +347,7 @@ function sameNote(ws, item) {
 function side(heading, ws, index, code, note) {
   return `<div class="flagSide">
     <h3 class="small">${heading}</h3>
-    <p>${markedHtml(ws, ws.answer(index), code)}</p>
+    <p tabindex="-1" data-focus="flagAnswer">${markedHtml(ws, ws.answer(index), code)}</p>
     <small class="small">${note}</small>
   </div>`;
 }
@@ -673,5 +673,8 @@ export function pickFlagThing(ws, id, container) {
   if (id.startsWith(THING_PATTERN)) ws.checkPattern = id.slice(THING_PATTERN.length);
   else { ws.checkPattern = null; ws.challengeCode = id.slice(THING_CODE.length); }
   ws.render();
-  container.querySelector(`[data-thing="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  // Cause D (keys walk, 8 Dec): the press moves into the work, as on the
+  // other steps, so a screen reader hears the answer to decide on.
+  const work = container.querySelector('#tabBody [data-focus="flagAnswer"], #tabBody [data-focus="closeEnd"]');
+  (work ?? container.querySelector(`[data-thing="${CSS.escape(id)}"]`))?.focus({ preventScroll: !work });
 }
