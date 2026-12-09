@@ -11,6 +11,8 @@
 // different ran out of their buttons and the side tabs were cut. From
 // 1720 px the work keeps about what a 1366 px window gives it.
 
+import { enter } from './motion.js';
+
 export const SIDE = '(min-width: 861px)';
 export const BESIDE = '(min-width: 1720px)';
 
@@ -30,12 +32,17 @@ const tidy = () => { if (open?.sheet && !open.sheet.isConnected) forget(); };
 // close(): closes the sheet being opened, for when another one opens.
 // sheet: its element.
 export function sheetOpened(close, sheet = null) {
+  // Lane D (design round 63): a sheet the person opens enters from the
+  // edge it lives on; one drawn again with its screen, or open already,
+  // does not move.
+  const fresh = !globalThis.document?.body.classList.contains?.('sheetOpen') && (globalThis.navigator?.userActivation?.isActive ?? false);
   tidy();
   // The same sheet wired again (a screen drawn again) is not another sheet:
   // closing it would hide the sheet just opened (round 14).
   if (open && open.close !== close && !(sheet && open.sheet === sheet)) open.close();
   open = { close, sheet };
   globalThis.document?.body.classList.add('sheetOpen');
+  if (fresh && sheet && sheetsAtSide()) enter(sheet);
 }
 
 // sheet: its element. A screen that wires its sheet again passes a new
