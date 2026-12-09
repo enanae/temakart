@@ -52,6 +52,35 @@ export function closeCodes(names, typed, shown = []) {
     .map(([n]) => n);
 }
 
+// Design round "Coming back tidy" (9 Dec; first hour measured again: 3 of
+// 3 readers found no way to merge look-alike codes from coding). Pairs of
+// codes you already have that the same rule calls close (case, spaces and
+// hyphens ignored, or one or two typing slips), closest first, each code in
+// one pair at most. The person merges; nothing is merged for them.
+export function lookAlikePairs(names) {
+  const squeeze = (x) => plain(x).replace(/ /g, '');
+  const found = [];
+  for (let i = 0; i < names.length; i += 1) {
+    for (let j = i + 1; j < names.length; j += 1) {
+      const a = squeeze(names[i]);
+      const b = squeeze(names[j]);
+      if (a === b) { found.push([names[i], names[j], 0]); continue; }
+      const shorter = Math.min(a.length, b.length);
+      if (shorter < 5) continue; // "time" and "tine" are two words, not a slip
+      const most = shorter >= 8 ? 2 : 1;
+      if (Math.abs(a.length - b.length) > most) continue;
+      const d = slips(a, b);
+      if (d <= most) found.push([names[i], names[j], d]);
+    }
+  }
+  const taken = new Set();
+  return found.sort((x, y) => x[2] - y[2]).filter(([a, b]) => {
+    if (taken.has(a) || taken.has(b)) return false;
+    taken.add(a); taken.add(b);
+    return true;
+  }).map(([a, b]) => [a, b]);
+}
+
 // Turns off the browser's autofill on a text field. Browsers ignore
 // autocomplete="off" when a field looks like a name, so fields also avoid
 // the word "name" in their id and label.

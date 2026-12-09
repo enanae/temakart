@@ -17,7 +17,7 @@ import { codingWords, methodById, HELPS, groupWords, readsBeforeCoding, startsFr
 import { $, $$, esc } from '../dom.js';
 import { WIDE } from '../frameRail.js';
 import { WAITS } from '../computerWait.js';
-import { attachCodeSuggest } from '../codeSuggest.js';
+import { attachCodeSuggest, lookAlikePairs } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { closenessLabel } from '../../core/closeness.js';
 import { varietyWords } from '../../core/variety.js';
@@ -392,9 +392,24 @@ function yourCodes(ws) {
   const row = ({ code, students }) => `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName">${esc(code)}</span>${rulerHtml(students, most, book.categoryOf(code)?.colour)}<span class="n" aria-label="${plural(students, 'student')}">${students}</span></button></li>`;
   const group = ({ category, items }) => !items.length ? '' : !book.categories.length ? items.map(row).join('') : `<li class="codeGroup"><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? esc(category.name) : `In no ${g.one} yet`} <span class="n">${plural(items.length, 'code')}</span></span><ul>${items.map(row).join('')}</ul></li>`;
   const head = `${plural(counts.length, 'code')}${book.categories.length ? ` in ${plural(book.categories.length, g.one, g.many)}` : ''} · students who have each`;
-  return `<p class="small codesHead">${esc(head)}</p>${undefinedLine(ws, counts.map((c) => c.code))}
+  return `<p class="small codesHead">${esc(head)}</p>${undefinedLine(ws, counts.map((c) => c.code))}${pairsHtml(counts)}
     <ul class="codeRows" data-arrows aria-label="Your codes">${[...groups.values(), loose].map(group).join('')}</ul>
     <button class="btn small" id="toBook" data-focus="toBook">${toolOn(ws.project, 'codeCards') ? 'Open the codebook' : 'Your codes and notes'}</button>`;
+}
+
+// Design round "Coming back tidy" (9 Dec, walk chose A): look-alike codes
+// in pairs above the list, each with Merge, into the code more students
+// have (it keeps its definition; Undo in the top bar takes it back). Any two
+// codes can still be merged from a code's entry ("Merge with another code").
+function pairsHtml(counts) {
+  const students = new Map(counts.map((c) => [c.code, c.students]));
+  const pairs = lookAlikePairs(counts.map((c) => c.code));
+  if (!pairs.length) return '';
+  const item = ([a, b]) => {
+    const [into, from] = students.get(b) > students.get(a) ? [b, a] : [a, b];
+    return `<li><span class="pairNames">${esc(into)} <span aria-hidden="true">·</span><span class="srOnly">and</span> ${esc(from)}</span><button class="btn small" data-merge-from="${esc(from)}" data-merge-into="${esc(into)}" data-arrow-cell data-focus="merge-${esc(from)}" aria-label="Merge “${esc(from)}” into “${esc(into)}”">Merge</button></li>`;
+  };
+  return `<p class="small codesHead">Possible duplicates</p><ul class="codePairs" data-arrows aria-label="Possible duplicates">${pairs.map(item).join('')}</ul>`;
 }
 
 // Design round 56 (method review D11): in directed content analysis the
@@ -958,6 +973,7 @@ function wire(body, ws) {
   $('#toTest', body)?.addEventListener('click', () => ws.openStepWithTab('coders'));
   wireMachineView(body, ws);
   for (const b of $$('[data-code-row]', body)) b.onclick = () => ws.openCard(b.dataset.codeRow);
+  for (const b of $$('[data-merge-from]', body)) b.onclick = () => ws.mergeCode(b.dataset.mergeFrom, b.dataset.mergeInto);
   for (const b of $$('[data-side]', body)) {
     b.onclick = () => {
       if (sideView(ws) === b.dataset.side) return;
