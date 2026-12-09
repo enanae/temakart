@@ -119,8 +119,8 @@ export class WorkspaceCodebook {
   async bringInCodebook(fileName, buffer) {
     try {
       if (/\.qdc$/i.test(fileName)) {
-        const { rows, groups } = readQdc(new TextDecoder('utf-8').decode(buffer));
-        this.bookReport = { ...this.project.bringInCodebook({ rows, fileName }, () => null), fileName, groups };
+        const { rows, tree } = readQdc(new TextDecoder('utf-8').decode(buffer));
+        this.bookReport = { ...this.project.bringInCodebook({ rows, tree, fileName }, () => null), fileName };
         this.bookCode = null;
         this.focusNext('reportClose');
         this.changed();
