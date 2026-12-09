@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { lastSession, dataGrid, codebookCounts, wordCount, SESSION_GAP } from '../src/core/overview.js';
 import { Project } from '../src/core/project.js';
+import { sourceOf } from './sourceText.js';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -104,7 +105,7 @@ test('re-entry walk: long code lists are cut down and grouped, and Continue goes
   const book = fs.readFileSync(new URL('../src/ui/coding/codebookTab.js', import.meta.url), 'utf8');
   assert.match(book, /function groupedRows/);
   assert.match(book, /In no category yet/);
-  const ws = fs.readFileSync(new URL('../src/ui/coding/codingWorkspace.js', import.meta.url), 'utf8');
+  const ws = sourceOf('ui/coding/codingWorkspace.js');
   assert.match(ws, /changedInPlace\(\) \{\n {4}this\.workStep = this\.routeNav\.current;/);
   assert.match(ws, /changed\(\) \{\n {4}this\.changedInPlace\(\);/);
   const home = fs.readFileSync(new URL('../src/ui/coding/homeTab.js', import.meta.url), 'utf8');
