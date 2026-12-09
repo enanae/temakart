@@ -21,7 +21,7 @@ import { ALL as ALL_QUESTIONS } from './coding/variablesView.js';
 import { analysisTableHtml, wireAnalysisTable } from './analysisTableView.js';
 import { rulesFor, JUDGES } from '../core/kindRules.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
-import { methodDraft, checklistOf, draftText } from '../core/methodDraft.js';
+import { methodDraft, checklistOf, draftText, placesToWrite } from '../core/methodDraft.js';
 import { stepProgress, isStarted, isView } from './stepProgress.js';
 import { toolOn, routeOf } from '../core/route.js';
 import { BUILD_ID } from './version.js';
@@ -204,9 +204,18 @@ function draftHtml(ws) {
     <p class="small" id="draftHelp">Written from your audit trail; your edits are kept.</p>
     <label class="srOnly" for="draftText">Methods section draft</label>
     <textarea id="draftText" class="field draftText" data-focus="draftText" aria-describedby="draftHelp">${esc(edited ?? draftText(sentences))}</textarea>
+    ${placesHtml(edited ?? draftText(sentences))}
     <p data-help="Methods section draft">Covers ${esc(list.name)}: ${list.covered.map((c) => `${c.n} ${esc(c.name.toLowerCase())}`).join('; ') || 'none yet'}.${list.missing.length ? ` Not yet: ${list.missing.map((c) => `${c.n} ${esc(c.name.toLowerCase())}`).join('; ')}.` : ''}</p>
     <div class="nav"><button class="btn small${draftFacts(ws).notDone.length ? '' : ' go'}" id="draftCopy" data-focus="draftCopy">Copy the draft</button>
     ${edited === null ? '' : '<button class="btn small" id="draftAgain" data-focus="draftAgain">Write it again from the audit trail</button>'}</div>`;
+}
+
+// Backlog 6.9 (report checklist, merged into the draft): how many parts in
+// [brackets] are left for the person to write, and Find next selects the
+// next one in the draft, as a find bar would.
+function placesHtml(text) {
+  const n = placesToWrite(text).length;
+  return `<p class="sampleLine small" id="draftPlaces" role="status">${n ? `<span>${n} ${n === 1 ? 'part' : 'parts'} in [brackets] for you to write.</span> <button class="btn small" id="draftFind" data-focus="draftFind">Find next</button>` : '<span>No parts in [brackets] left to write.</span>'}</p>`;
 }
 
 export function renderReportStep(body, ws) {
@@ -341,9 +350,25 @@ function wireReport(body, ws) {
 function wireDraft(body, ws, after) {
   const { project } = ws;
   const draft = $('#draftText', body);
+  const wireFind = () => {
+    const find = $('#draftFind', body);
+    if (!find) return;
+    find.onclick = () => {
+      const places = placesToWrite(draft.value);
+      if (!places.length) return;
+      const next = places.find((p) => p.from >= draft.selectionEnd) ?? places[0];
+      draft.focus();
+      draft.setSelectionRange(next.from, next.to);
+    };
+  };
+  wireFind();
   draft.oninput = () => {
     project.report.draft = draft.value;
     ws.save();
+    // The count follows the writing; the line keeps its place.
+    const line = $('#draftPlaces', body);
+    const fresh = placesHtml(draft.value);
+    if (line && line.outerHTML !== fresh) { line.outerHTML = fresh; wireFind(); }
     if (!$('#draftAgain', body)) $('#draftCopy', body).after(againButton(ws, after));
   };
   $('#draftCopy', body).onclick = async () => {
