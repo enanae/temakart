@@ -34,7 +34,7 @@ test('cause 3: nothing appears above the control just pressed', () => {
   const code = read('ui/coding/readCodeTab.js');
   assert.ok(code.indexOf('id="newCode"') < code.indexOf('class="codesSlot'), 'the code field comes before the answer\'s codes');
   const cats = read('ui/coding/categoriesTab.js');
-  assert.match(cats, /Move the codes you press to/, 'the move line is there, greyed, before a code is pressed');
+  assert.match(cats, /Press codes, then Move here on a /, 'the move line is there before a code is pressed (design round 9 Dec: Move here on each theme)');
   assert.match(css, /\.cmpTop\{[^}]*align-items:start/, 'the view switch stays at the top when the title beside it changes');
 });
 

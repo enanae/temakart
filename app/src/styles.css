@@ -2330,3 +2330,8 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 /* Round 16 B4: the measuring page (measure.html). */
 .measurePage table{border-collapse:collapse;margin:8px 0}
 .measurePage th,.measurePage td{text-align:left;padding:3px 12px 3px 0;vertical-align:top}
+/* Guidelines 9 Dec (design round "act on the thing"): pressed codes are moved
+   by pressing Move here on a theme card; the loose box keeps one line, so
+   pressing a code moves nothing under the pointer. */
+.moveSlot{min-height:36px;display:flex;align-items:center}
+.moveHereLine{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
