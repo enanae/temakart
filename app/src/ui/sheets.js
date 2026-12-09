@@ -11,6 +11,8 @@
 // different ran out of their buttons and the side tabs were cut. From
 // 1720 px the work keeps about what a 1366 px window gives it.
 
+import { enter } from './motion.js';
+
 export const SIDE = '(min-width: 861px)';
 export const BESIDE = '(min-width: 1720px)';
 
@@ -30,12 +32,17 @@ const tidy = () => { if (open?.sheet && !open.sheet.isConnected) forget(); };
 // close(): closes the sheet being opened, for when another one opens.
 // sheet: its element.
 export function sheetOpened(close, sheet = null) {
+  // Lane D (design round 63): a sheet the person opens enters from the
+  // edge it lives on; one drawn again with its screen, or open already,
+  // does not move.
+  const fresh = !globalThis.document?.body.classList.contains?.('sheetOpen') && (globalThis.navigator?.userActivation?.isActive ?? false);
   tidy();
   // The same sheet wired again (a screen drawn again) is not another sheet:
   // closing it would hide the sheet just opened (round 14).
   if (open && open.close !== close && !(sheet && open.sheet === sheet)) open.close();
   open = { close, sheet };
   globalThis.document?.body.classList.add('sheetOpen');
+  if (fresh && sheet && sheetsAtSide()) enter(sheet);
 }
 
 // sheet: its element. A screen that wires its sheet again passes a new
@@ -44,4 +51,31 @@ export function sheetOpened(close, sheet = null) {
 export function sheetClosed(close, sheet = null) {
   tidy();
   if (open && (open.close === close || (sheet && open.sheet === sheet))) forget();
+}
+
+// Design round 64 (9 Dec, laptop review after round 16): Close stuck to the
+// top on its own and covered whatever scrolled under it (the Method sheet's
+// "Negative cases" chip). The sheet's title and Close now share one bar that
+// stays at the top with a white ground; content scrolls under it, and a
+// hairline shows only once something has (Material 3 side sheets; Apple
+// HIG sheets). box: the sheet. Its first heading (an h2, or a title row with
+// Help) and its Close move into the bar; drawn again, the bar takes the new
+// heading.
+export function sheetBar(box) {
+  const close = box.querySelector(':scope > .sheetClose, :scope > .sheetBar > .sheetClose');
+  if (!close) return;
+  const title = box.querySelector(':scope > .titleRow, :scope > h2, :scope > * > h2:first-child');
+  let bar = box.querySelector(':scope > .sheetBar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'sheetBar';
+    box.prepend(bar);
+    box.addEventListener('scroll', () => bar.classList.toggle('under', box.scrollTop > 0), { passive: true });
+  }
+  if (title && title.parentElement !== bar) {
+    for (const old of [...bar.children]) if (old !== close) old.remove();
+    bar.prepend(title);
+  }
+  bar.append(close);
+  bar.classList.toggle('under', box.scrollTop > 0);
 }

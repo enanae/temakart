@@ -39,7 +39,7 @@ import { TheoryBook, SURPRISE_SCOPE } from '../../core/theories.js';
 import { RELIABILITY, sampleProgress, bookChangesSinceTest } from '../../core/coders.js';
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
-import { usesVariables, variableOf, valueVariables, valueNumber, isOrdinal, appliesTo } from '../../core/variables.js';
+import { usesVariables, variableOf, valueVariables, valueNumber, isOrdinal, appliesTo, valueOn } from '../../core/variables.js';
 
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
@@ -136,6 +136,7 @@ const chip = (ws, code) => {
 // row under the answer with its values as one radio group (Neuendorf's
 // coding form). Values on the answer show there, not as chips.
 function valueRows(ws) {
+  if (formOn(ws) && wideBench()) return '';
   const answer = ws.answer(ws.current);
   // Design round 59: only the variables that apply to this answer's question.
   const variables = valueVariables(ws.project).filter((v) => appliesTo(v, answer.question));
@@ -152,6 +153,60 @@ function valueRows(ws) {
     return `<div class="valueRow"><span class="valueName" id="var-${esc(v.id)}">${esc(v.name)}${isOrdinal(v) ? '<span class="srOnly"> (in order, lowest first)</span>' : ''}</span><div class="seg" role="radiogroup" data-arrows data-variable="${esc(v.id)}" aria-labelledby="var-${esc(v.id)}">${values}${higher}</div></div>`;
   }).join('');
   return `<div class="valueRows" role="group" aria-label="${esc(groupWords(ws.project.method).Many)}">${rows}</div>`;
+}
+
+// Design round 65 (9 Dec, laptop review after round 16): in quantitative
+// content analysis the values under the answer made a block two windows
+// tall that slid behind the code field (0 of 8 variables in view), while
+// the side panel listed the same values a second time. The side panel's
+// first view in this step is now the coding form (Neuendorf 2017; Riffe et
+// al. 2019: the coding form beside the message): each variable a heading
+// with its chosen value, its values one per line with a number and the
+// students who have each. Pressing a value applies it; a number key applies
+// it and moves to the next variable. Yes-or-no codes follow, as before.
+const wideBench = () => !window.matchMedia('(max-width:900px)').matches;
+const formOn = (ws) => usesVariables(ws.project.method) && formVariables(ws).length > 0;
+function formVariables(ws) {
+  const answer = ws.answer(ws.current);
+  return valueVariables(ws.project).filter((v) => appliesTo(v, answer.question));
+}
+
+// Under the answer, one small button per variable with its value number (or
+// a dash): which variables this answer still lacks, without scrolling the
+// form (walk fix, from option C). Pressing one goes to it in the form.
+function formSummary(ws) {
+  if (!formOn(ws) || !wideBench()) return '';
+  const answer = ws.answer(ws.current);
+  const items = formVariables(ws).map((v) => {
+    const chosen = valueOn(ws.project, answer.id, v);
+    return `<button class="formJump${chosen ? ' set' : ''}" data-form-jump="${esc(v.id)}" style="--c:var(${esc(v.colour)})" aria-label="${esc(v.name)}: ${chosen ? esc(chosen) : 'no value'}">${esc(v.name)} <b>${chosen ? valueNumber(v, chosen) : '–'}</b></button>`;
+  }).join('');
+  return `<div class="formSummary" data-arrows role="group" aria-label="Values on this answer">${items}</div>`;
+}
+
+function codingForm(ws) {
+  const answer = ws.answer(ws.current);
+  const counts = new Map(ws.project.codes.countsByStudent((id) => ws.studentOf(id)).map((c) => [c.code.toLocaleLowerCase(), c.students]));
+  const variables = formVariables(ws);
+  const most = Math.max(1, ...counts.values());
+  const vars = variables.map((v) => {
+    const chosen = valueOn(ws.project, answer.id, v);
+    const values = v.codes.map((code) => {
+      const on = Boolean(chosen) && chosen.toLocaleLowerCase() === code.toLocaleLowerCase();
+      const n = counts.get(code.toLocaleLowerCase()) ?? 0;
+      return `<button role="radio" class="formValue${on ? ' on' : ''}" aria-checked="${on}" data-value="${esc(code)}" data-focus="value-${esc(v.id)}-${valueNumber(v, code)}"><span class="valueNo" aria-hidden="true">${valueNumber(v, code)}</span><span class="codeName">${esc(code)}</span>${rulerHtml(n, most, v.colour)}<span class="n" aria-label="${plural(n, 'student')}">${n}</span></button>`;
+    }).join('');
+    const now = chosen ? `<span class="formChosen">${valueNumber(v, chosen)} ${esc(chosen)}</span>` : '<span class="formChosen none">no value</span>';
+    const order = isOrdinal(v) ? '<span class="srOnly"> (in order, lowest first)</span>' : '';
+    return `<section class="formVar" style="--c:var(${esc(v.colour)})"><h3 class="formHead"><span id="var-${esc(v.id)}">${esc(v.name)}${order}</span>${now}</h3>
+      <div class="formValues" role="radiogroup" data-arrows data-variable="${esc(v.id)}" aria-labelledby="var-${esc(v.id)}">${values}</div></section>`;
+  }).join('');
+  const inForm = new Set(variables.flatMap((v) => v.codes.map((c) => c.toLocaleLowerCase())));
+  const loose = [...counts].filter(([code]) => !inForm.has(code) && !variableOf(ws.project, code));
+  const named = (lower) => ws.project.codeNames().find((c) => c.toLocaleLowerCase() === lower) ?? lower;
+  const yesNo = loose.length ? `<section class="formVar"><h3 class="formHead"><span>Yes-or-no codes</span></h3><ul class="codeRows" data-arrows aria-label="Yes-or-no codes">${loose.map(([lower, n]) => { const code = named(lower); return `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName">${esc(code)}</span>${rulerHtml(n, most)}<span class="n" aria-label="${plural(n, 'student')}">${n}</span></button></li>`; }).join('')}</ul></section>` : '';
+  return `<div class="codingForm" role="group" aria-label="Coding form"><p class="small codesHead"><span class="srOnly">${esc(ws.studentName(ws.current))}, ${esc(promptName(ws, answer.question) || 'this answer')}: </span>${plural(variables.length, 'variable')} · students who have each value</p>${vars}${yesNo}</div>
+    <button class="btn small" id="toBook" data-focus="toBook">Open the codebook</button>`;
 }
 
 function codeChips(ws) {
@@ -180,7 +235,7 @@ function peekCard(ws) {
     <div class="peekHead"><b>${esc(code)}</b><span class="small">${plural(studentsWith(ws, code), 'student')}</span></div>
     <p class="small">${definition ? esc(definition) : `No definition yet. Open ${ws.keepsCodebook() ? 'it in the codebook' : 'the code'} to write one.`}</p>
     ${segmentRows(ws, answer, code, !onWhole)}
-    <div class="nav">${onWhole ? '<button class="btn small away" id="peekRemove" data-focus="peekOpen">Remove from this answer</button>' : ''}<button class="btn small go" id="peekCardOpen"${onWhole ? '' : ' data-focus="peekOpen"'}>${ws.keepsCodebook() ? 'Open in codebook' : 'Open the code'}</button><button class="btn small show" id="peekClose">Find answers close to this code</button></div>
+    <div class="nav">${onWhole ? '<button class="btn small away" id="peekRemove" data-focus="peekOpen">Remove from this answer</button>' : ''}<button class="btn small go" id="peekCardOpen"${onWhole ? '' : ' data-focus="peekOpen"'}>${ws.keepsCodebook() ? 'Open in codebook' : 'Open the code'}</button><button class="btn small show" id="peekClose">${ws.closeSearchLabel()}</button></div>
   </div>`;
 }
 
@@ -350,7 +405,7 @@ const machineOn = (ws) => usesVariables(ws.project.method) && ws.routeNav?.step?
   && (toolOn(ws.project, 'machineCoding') || ws.routeNav.step.label === 'Code all answers');
 
 function sideView(ws) {
-  const fallback = ws.project.help === HELP.WHILE ? 'similar' : 'codes';
+  const fallback = formOn(ws) ? 'codes' : ws.project.help === HELP.WHILE ? 'similar' : 'codes';
   if (ws.sideView === 'student' && studentPages(ws).length < 2) return fallback;
   if (ws.sideView === 'machine') return fallback;
   return ws.sideView ?? fallback;
@@ -362,8 +417,10 @@ function sidePanel(ws) {
   const tab = (id, label) => `<button role="tab" id="side-${id}" class="${view === id ? 'on' : ''}" aria-selected="${view === id}" aria-controls="sidePanel" data-side="${id}" data-focus="side-${id}">${label}</button>`;
   const pages = studentPages(ws).length;
   const student = pages > 1 ? tab('student', `This student <span class="n">${pages}</span>`) : '';
-  const shown = view === 'machine' ? machineViewHtml(ws) : view === 'student' ? thisStudent(ws) : view === 'similar' ? similarBox(ws, true) : yourCodes(ws);
-  return `<div class="seg sideTabs" role="tablist" aria-label="Beside the answer" data-arrows>${tab('similar', 'Similar answers')}${tab('codes', `Your codes <span class="n">${codes}</span>`)}${student}</div>
+  const form = formOn(ws);
+  const shown = view === 'machine' ? machineViewHtml(ws) : view === 'student' ? thisStudent(ws) : view === 'similar' ? similarBox(ws, true) : form ? codingForm(ws) : yourCodes(ws);
+  const tabs = form ? `${tab('codes', 'Coding form')}${tab('similar', 'Similar answers')}` : `${tab('similar', 'Similar answers')}${tab('codes', `Your codes <span class="n">${codes}</span>`)}`;
+  return `<div class="seg sideTabs" role="tablist" aria-label="Beside the answer" data-arrows>${tabs}${student}</div>
     <div class="sidePanel" id="sidePanel" role="tabpanel" aria-labelledby="side-${view}">${shown}</div>`;
 }
 
@@ -579,13 +636,14 @@ export function renderReadCodeTab(body, ws) {
       ${prompt && !inList ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
       <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer, { sentences: choosing }))}</p>
       ${valueRows(ws)}
+      ${formSummary(ws)}
       <div class="codeDock">
       <form class="newTheme" id="newCode">
         <input class="field" id="codeField" data-focus="codeField" placeholder="${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off" enterkeyhint="done">
         <button class="btn make" type="submit" data-focus="codeField">Add code</button>
         <p class="formError" id="codeError" role="alert"></p>
       </form>
-      <div class="codesSlot${coded ? '' : ' empty'}">
+      <div class="codesSlot${coded ? '' : ' noCodes'}">
         <div class="small label" id="codesLabel">Codes for this answer</div>
         <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
       </div>
@@ -831,6 +889,12 @@ function wire(body, ws) {
   wireChange(body, ws);
   for (const chip of $$('[data-peek]', body)) chip.onclick = () => ws.peek(chip.dataset.peek);
   for (const b of $$('[data-value]', body)) b.onclick = () => ws.pressValue(b.dataset.value, b.dataset.focus);
+  for (const b of $$('[data-form-jump]', body)) b.onclick = () => {
+    const group = $(`.codingForm [data-variable="${CSS.escape(b.dataset.formJump)}"]`, body);
+    const target = group?.querySelector('[aria-checked="true"]') ?? group?.querySelector('[data-value]');
+    target?.closest('.formVar')?.scrollIntoView({ block: 'nearest' });
+    target?.focus({ preventScroll: true });
+  };
   // A value's number on the keyboard, in its variable's row.
   for (const group of $$('[data-variable]', body)) {
     group.addEventListener('keydown', (event) => {
@@ -839,7 +903,11 @@ function wire(body, ws) {
       if (!button) return;
       event.preventDefault();
       event.stopPropagation();
-      ws.pressValue(button.dataset.value, button.dataset.focus);
+      // Design round 65: in the coding form a number key moves on to the
+      // next variable, as a keyboard coder expects (walk: Tarjei, keyboard-first).
+      const next = group.closest('.codingForm') ? group.closest('.formVar')?.nextElementSibling?.querySelector('[data-variable] [data-value]') : null;
+      ws.pressValue(button.dataset.value, next?.dataset.focus ?? button.dataset.focus);
+      if (next) requestAnimationFrame(() => requestAnimationFrame(() => document.activeElement?.closest('.formVar')?.scrollIntoView({ block: 'nearest' })));
     });
   }
   $('#peekRemove', body)?.addEventListener('click', () => ws.removeCode(ws.peekCode));

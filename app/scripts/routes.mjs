@@ -37,6 +37,9 @@
 //   OUTSIDE=block             (plan C3: every request to another computer
 //                              fails, through a proxy that is not there, and
 //                              is listed; any such request fails the check)
+//   AXE=1                     (plan C6: run axe-core, WCAG 2.1 A and AA rules,
+//                              on every screen it counts; a violation fails
+//                              the route)
 //   WORD_BUDGET=75            (words in sentences on a step's first screen)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -122,8 +125,22 @@ async function press(page, run, name, role = 'button') {
 }
 
 // Counts what the screen asks of a person, as it opens (and takes its picture).
+const AXE = process.env.AXE === '1';
+const axeSource = AXE ? fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8') : '';
+
+// Plan C6: axe-core on the screen as it stands, WCAG 2.1 A and AA.
+async function axeScreen(page, run, screen) {
+  if (!(await page.evaluate(() => Boolean(window.axe)))) await page.addScriptTag({ content: axeSource });
+  const found = await page.evaluate(async () => {
+    const result = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+    return result.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) }));
+  });
+  for (const v of found) run.problems.push(`${screen}: axe ${v.id} (${v.impact}) at ${v.nodes.join(', ')}`);
+}
+
 async function measure(page, run, screen) {
   run.screens.push({ screen, counts: await page.evaluate(countScreen) });
+  if (AXE) await axeScreen(page, run, screen);
   // design round 37: a full fill means "your next move", so at most one shows.
   await page.waitForTimeout(50); // ui/mainMove.js settles once per frame
   const mains = await page.evaluate(() => [...document.querySelectorAll('.btn.main')].filter((el) => el.getClientRects().length).map((el) => el.textContent.trim()));

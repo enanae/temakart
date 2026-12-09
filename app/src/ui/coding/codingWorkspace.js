@@ -14,7 +14,8 @@ import { renderHypothesesTab } from './hypothesesTab.js';
 import { otherValues, variableOf } from '../../core/variables.js';
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
 import { markRail, markRailThings, watchWidth } from '../frameRail.js';
-import { $ } from '../dom.js';
+import { $, esc } from '../dom.js';
+import { cueMotion, playCue } from '../motion.js';
 import { waitingWords } from '../computerWait.js';
 import { plural } from '../plural.js';
 import { HELP } from '../../core/project.js';
@@ -280,14 +281,35 @@ export class CodingWorkspace {
     this.projectBar.refresh();
     fitBench(this.container, `${this.routeNav.current}|${this.tab}`); // design round 32: a workbench fits the window, its panes scroll
     if (focusKey) this.refocus(focusKey);
+    playCue(this.container); // Lane D: what the person just did is shown where it went
   }
 
   // Opens the route's step for a tab, so the route row shows it; a tab
   // that is no step of the route opens on its own.
   openStepWithTab(tab) {
-    const at = this.routeNav.steps.findIndex((s) => s.home?.screen === SCREENS.CODING && s.home.tab === tab);
+    const at = this.stepIndexWithTab(tab);
     if (at >= 0) this.routeNav.open(at, this);
     else this.showTab(tab);
+  }
+
+  stepIndexWithTab(tab) {
+    return this.routeNav.steps.findIndex((s) => s.home?.screen === SCREENS.CODING && s.home.tab === tab);
+  }
+
+  // Lane A, A2 (9 Dec): a door that leaves the step says where it goes
+  // (Norman: knowledge in the world). The step that holds the tab, when it
+  // is not the step the person is on; else null (the tab opens in place).
+  stepAwayWithTab(tab) {
+    const at = this.stepIndexWithTab(tab);
+    const step = this.routeNav.steps[at];
+    return at >= 0 && step !== this.routeNav.step ? step.label : null;
+  }
+
+  // The words of "Find answers close to this code": the same everywhere,
+  // naming the step it opens when that step is another one.
+  closeSearchLabel() {
+    const away = this.stepAwayWithTab('challenge');
+    return away ? `Find answers close to this code in “${esc(away)}”` : 'Find answers close to this code';
   }
 
   focusNext(key) { this.focusRequest = key; }
@@ -620,6 +642,7 @@ export class CodingWorkspace {
     const code = this.project.codeAnswer(answerId, name);
     if (code === null) return { code: name.trim(), added: false };
     if (isNew) this.project.history.add(`Made the code “${code}”`);
+    cueMotion(`#answerCodes [data-peek="${CSS.escape(code)}"]`);
     // Design round 48: one value per variable, and the audit trail says which one went.
     if (replaced.length) this.project.history.add(`Applied “${code}” in place of “${replaced.join('”, “')}” to ${this.studentName(this.current).toLowerCase()} (one value of “${variableOf(this.project, code).name}” per answer)`);
     // Focus leaves the field for the answer, so the move keys (J, K, D) work again
@@ -1397,6 +1420,7 @@ export class CodingWorkspace {
   createCategory(name, parentId = null) {
     const codes = this.pickedCodes();
     const category = this.project.categories.create(name, parentId);
+    this.cueCodes(codes);
     for (const code of codes) this.project.categories.move(code, category.id);
     this.picked = [];
     const parent = this.project.categories.parentOf(category);
@@ -1417,6 +1441,7 @@ export class CodingWorkspace {
 
   moveCodes(codes, toId) {
     if (codes.length === 1) { this.picked = []; this.moveCode(codes[0], toId); return; }
+    this.cueCodes(codes);
     for (const code of codes) this.project.categories.move(code, toId);
     const to = toId ? `“${this.project.categories.byId(toId).name}”` : 'loose codes';
     this.project.history.add(`Moved the codes ${codes.map((c) => `“${c}”`).join(', ')} to ${to}`);
@@ -1527,7 +1552,14 @@ export class CodingWorkspace {
   }
 
   // fromId: the category the code is moved out of, where it sits in several.
+  // Lane D: codes moved on the grouping board travel to where they land.
+  cueCodes(codes) {
+    const at = (code) => `[data-drag="${CSS.escape(code)}"]`;
+    cueMotion(codes.map(at), { from: codes.map((code) => this.container.querySelector(at(code))) });
+  }
+
   moveCode(code, toId, fromId = null) {
+    this.cueCodes([code]);
     this.project.categories.move(code, toId, fromId);
     const to = toId ? `“${this.project.categories.byId(toId).name}”` : 'loose codes';
     this.project.history.add(`Moved the code “${code}” to ${to}`);

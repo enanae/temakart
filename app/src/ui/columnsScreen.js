@@ -11,6 +11,7 @@
 // a switch for its use), and one student's answers side by side, so the
 // person sees what will be read. Rows move to the tray their switch names.
 import { $, $$, esc, formatNumber } from './dom.js';
+import { travel, whereIs } from './motion.js';
 import { guessSheet, guessColumns, backgroundColumns, toAnswers, textsOf, withoutConsent } from '../file/columns.js';
 import { readKinds, SPLIT } from '../file/columnKinds.js';
 import { sheetFromGrid, columnLetter } from '../file/grid.js';
@@ -145,11 +146,12 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     }
     const rejoined = kind === 'set' && k?.splitFrom;
     const shown = rejoined ? k.splitFrom : (kinds.some((v) => v.name === name) ? name : kinds.find((v) => v.splitFrom === name)?.name);
+    const from = whereIs($$('select[data-kind-of]', container).find((s) => s.dataset.kindOf === name)?.closest('.colRow'));
     $('#colList', container).innerHTML = listHtml();
     const pick = $$('select[data-kind-of]', container).find((s) => s.dataset.kindOf === shown);
     pick?.focus({ preventScroll: true });
     pick?.closest('.colRow')?.scrollIntoView({ block: 'nearest' });
-    pick?.closest('.colRow')?.classList.add('colMoved');
+    travel(pick?.closest('.colRow'), from);
     summary();
   }
 
@@ -225,6 +227,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
   function setRole(name, role) {
     if (SINGLE.includes(role)) for (const [other, r] of roles) if (r === role) roles.set(other, 'off');
     roles.set(name, role);
+    const from = whereIs($$('[data-focus]', container).find((b) => b.dataset.focus.startsWith(`${name}:`))?.closest('.colRow'));
     $('#colList', container).innerHTML = listHtml();
     // The row moved to the tray its switch names: focus goes with it, the
     // whole row shows below the tray's heading, marked for a moment, and a
@@ -233,7 +236,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     const row = pressed?.closest('.colRow');
     pressed?.focus({ preventScroll: true });
     row?.scrollIntoView({ block: 'nearest' });
-    row?.classList.add('colMoved');
+    travel(row, from); // Lane D: it travels from where it was to its tray, then is marked
     const tray = { ans: 'Answers to read', attr: 'Shown with each answer (attribute)', off: 'Not used' }[role] ?? 'Person, question and consent';
     $('#colMoved', container).textContent = `${clip(name, 60)} moved to ${tray}.`;
     summary();

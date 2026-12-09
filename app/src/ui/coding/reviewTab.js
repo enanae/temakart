@@ -14,6 +14,7 @@ import { ROLES } from '../../core/judgements.js';
 import { hlName, hlStyle, codeTint, codeTintWords } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { $, $$, esc } from '../dom.js';
+import { cueMotion } from '../motion.js';
 import { plural } from '../plural.js';
 
 const num = (n) => n.toLocaleString('en-GB');
@@ -189,6 +190,9 @@ function finishMove(ws, from, answerId, code) {
   let target = code;
   for (const c of own) target = project.reviewMove(from, answerId, c, code, label);
   ws.reviewMoving = null;
+  // Lane D: the answer travels from its old column to the new one.
+  const card = (theme) => `.reviewCard[data-answer="${CSS.escape(answerId)}"]${theme}`;
+  cueMotion(card(`:not([data-theme="${CSS.escape(from.id)}"])`), { from: document.querySelector(card(`[data-theme="${CSS.escape(from.id)}"]`)) });
   ws.changed();
   ws.say(`Moved the answer to “${target}”.`);
 }
