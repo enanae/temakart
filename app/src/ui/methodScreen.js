@@ -16,7 +16,7 @@ import {
   methodById, kindOf, presetFor, toolById, helpBuilt, TOOLS,
 } from '../core/methods.js';
 import { routeOf, builtCount, homeOf } from '../core/route.js';
-import { readOnlyLine, routeLineHtml, trayHtml, wireRouteLine } from './routeLine.js';
+import { readOnlyLine, routeLineHtml, trayHtml, wireRouteLine, nameHtml } from './routeLine.js';
 import { stopOfKind } from '../core/computerHelp.js';
 import { stopWordsHtml } from './computerHelpView.js';
 
@@ -58,27 +58,37 @@ function approachStops(a) {
   return ['first', 'while', 'after'].filter((id) => found.has(id));
 }
 
+// Round 78 (first-hour re-measure, 9 Dec; fresh eyes 3 of 3): a kind the
+// screen had picked for the person (the first in the list) was taken as
+// "the right one", and Start reading took it unread. Inside a method nothing
+// is picked until the person presses it; each question still open says so.
+const LATER_MARK = '<p class="laterLine"><span class="laterMark">You can change it later in Method; your codes stay</span></p>';
+const firstQuestion = (state) => (familyOf(state.method)?.approaches.length > 1 ? 'approach' : 'kind');
+const markUnder = (state, question) => (firstQuestion(state) === question ? LATER_MARK : '');
+
 function approachesHtml(state) {
   const family = familyOf(state.method);
   if (!family || family.approaches.length < 2) return '';
-  const here = approachOf(state.method, state.kind);
+  const here = state.open?.has('approach') ? null : approachOf(state.method, state.kind);
   // shownAs: words in place of the starting point (summative, method review S12).
   const term = (a) => a.shownAs || a.term || GROUPS.find((g) => g.id === methodById(a.method).group)?.term;
   const cite = (a) => (a.kind ? `, ${kindOf(methodById(a.method), a.kind).cite}` : '');
   const radios = family.approaches.map((a, k) => {
     const on = a === here;
-    return `<button class="kind${on ? ' on' : ''}" role="radio" data-approach="${k}" data-focus="approach-${k}" aria-checked="${on}" tabindex="${on ? 0 : -1}">${choiceHtml(a.from, `${a.name} (${term(a)}${cite(a)})`, approachStops(a))}</button>`;
+    return `<button class="kind${on ? ' on' : ''}" role="radio" data-approach="${k}" data-focus="approach-${k}" aria-checked="${on}" tabindex="${on || (!here && k === 0) ? 0 : -1}">${choiceHtml(a.from, `${a.name} (${term(a)}${cite(a)})`, approachStops(a))}</button>`;
   }).join('');
-  return `<div class="mthPart"><h3 id="approachLabel">Where do your codes come from?</h3>
+  return `<div class="mthPart"><h3 id="approachLabel">Where do your codes come from?</h3>${markUnder(state, 'approach')}
     <div class="kinds approaches" role="radiogroup" aria-labelledby="approachLabel">${radios}</div></div>`;
 }
 
-function kindsHtml(method, kind) {
+function kindsHtml(method, kind, open = new Set()) {
   if (approachOf(method.id, kind.id)?.kind) return ''; // the approach is the kind
+  if (open.has('approach')) return ''; // the kinds belong to the approach picked
   if (method.kinds.length === 1) return `${kind.note ? `<p class="small">${esc(kind.note)}</p>` : ''}${stopOfKind(method.id, kind.id) ? `<p>${stopWordsHtml([stopOfKind(method.id, kind.id)])}</p>` : ''}`;
-  const radios = method.kinds.map((k) => `<button class="kind${k.id === kind.id ? ' on' : ''}" role="radio" data-kind="${k.id}" data-focus="kind-${k.id}"
-      aria-checked="${k.id === kind.id}" tabindex="${k.id === kind.id ? 0 : -1}">${choiceHtml(k.does, k.cite, [stopOfKind(method.id, k.id)])}</button>`).join('');
-  return `<div class="mthPart"><h3 id="kindsLabel">How do you get there?</h3>
+  const chosen = open.has('kind') ? null : kind.id;
+  const radios = method.kinds.map((k, i) => `<button class="kind${k.id === chosen ? ' on' : ''}" role="radio" data-kind="${k.id}" data-focus="kind-${k.id}"
+      aria-checked="${k.id === chosen}" tabindex="${k.id === chosen || (!chosen && i === 0) ? 0 : -1}">${choiceHtml(k.does, k.cite, [stopOfKind(method.id, k.id)])}</button>`).join('');
+  return `<div class="mthPart"><h3 id="kindsLabel">How do you get there?</h3>${firstQuestion({ method: method.id }) === 'kind' ? LATER_MARK : ''}
     <div class="kinds" role="radiogroup" aria-labelledby="kindsLabel">${radios}</div></div>`;
 }
 
@@ -97,8 +107,30 @@ export const hasPreconceptionsStep = (state) => routeFor(state).some((s) => s.to
 // corpus tools under the step they work in, as in the Method panel.
 function stepsHtml(state) {
   if (state.method === OWN.id) return ownLineHtml(state);
+  if (state.open?.size) return '';
   const line = readOnlyLine(projectOf(state));
-  return `<div class="mthStepsLine"><h3 class="small">${plural(line.stops.length, 'step')}</h3>${routeLineHtml(line, { label: 'Steps of this method' }).replace('class="routeLine"', 'class="routeLine across"')}</div>`;
+  // Round 78: what this choice changes, shown on the line (show, don't
+  // tell): the steps no other kind of the same method has.
+  const own = ownSteps(state);
+  const kind = kindOf(methodById(state.method), state.kind);
+  const name = (stop, i) => (own.has(stop.tool) ? `<span class="ownStep">${nameHtml(stop, i)}</span>` : nameHtml(stop, i));
+  const key = own.size ? ` <span class="ownStep ownKey">only in ${esc(kind.cite)}</span>` : '';
+  return `<div class="mthStepsLine"><h3 class="small">${plural(line.stops.length, 'step')}${key}</h3>${routeLineHtml(line, { label: 'Steps of this method', name }).replace('class="routeLine"', 'class="routeLine across"')}</div>`;
+}
+
+// The steps (by tool) of the picked kind that no other kind of the same
+// method or family has; none when there is nothing to choose between.
+export function ownSteps(state) {
+  const family = familyOf(state.method);
+  const others = [];
+  for (const a of family?.approaches ?? [{ method: state.method }]) {
+    const m = methodById(a.method);
+    const kinds = a.kind ? [a.kind] : m.kinds.map((k) => k.id);
+    for (const k of kinds) if (!(a.method === state.method && k === state.kind)) others.push(routeFor(presetState(a.method, k)));
+  }
+  if (!others.length) return new Set();
+  const elsewhere = new Set(others.flat().filter((s) => s.number).map((s) => s.tool));
+  return new Set(routeFor(state).filter((s) => s.number && !elsewhere.has(s.tool)).map((s) => s.tool));
 }
 
 // "I'll choose the tools myself" (snag N7): the person ticks the tools
@@ -131,9 +163,13 @@ function ownToolsHtml(state) {
 // The bar's line: the method and how many steps it gives.
 function summaryText(state) {
   if (!state.method) return 'Choose a method first.';
+  // Round 78: a question still open is named, in its own words.
+  if (state.open?.has('approach')) return 'Choose where your codes come from.';
+  if (state.open?.has('kind')) return 'Choose how you get there.';
   // Design round A4 (Lane A, 9 Dec; walk: C 11 of 19): where the choice is
   // made, a mark says it is not final (Norman: knowledge in the world).
-  return `<b>${esc(methodLabel(state.method, state.kind))}</b> <span class="nowrap">· ${plural(builtCount(routeFor(state)), 'step')}</span> <span class="laterMark">You can change it later in Method; your codes stay</span>`;
+  // Round 78: nobody saw it down here, so it sits under the first question.
+  return `<b>${esc(methodLabel(state.method, state.kind))}</b> <span class="nowrap">· ${plural(builtCount(routeFor(state)), 'step')}</span>`;
 }
 
 function leftOutHtml(preset) {
@@ -161,7 +197,15 @@ function detailHtml(state) {
   // are for, so only a method with no choices keeps its one-line about.
   const choices = familyOf(method.id)?.approaches.length > 1 || method.kinds.length > 1;
   return `${choices ? '' : `<p>${esc(method.about)}</p>`}
-    ${approachesHtml(state)}${kindsHtml(method, kind)}${fitHtml(method, kind)}${ownToolsHtml(state)}${stepsHtml(state)}${leftOutHtml(preset)}`;
+    ${approachesHtml(state)}${kindsHtml(method, kind, state.open)}${state.open?.size ? '' : fitHtml(method, kind)}${ownToolsHtml(state)}${stepsHtml(state)}${leftOutHtml(preset)}`;
+}
+
+// Round 78: the questions a newly picked family leaves open.
+const kindQuestion = (methodId) => new Set(methodById(methodId).kinds.length > 1 ? ['kind'] : []);
+function questionsOf(familyId, first) {
+  const family = FAMILIES.find((f) => f.id === familyId);
+  if (family?.approaches.length > 1) return new Set(['approach']);
+  return first.kind ? new Set() : kindQuestion(first.method);
 }
 
 // The method's own settings, for a newly picked method or kind.
@@ -278,13 +322,13 @@ export function renderMethodScreen(container, options) {
 
   const pick = (id) => {
     const first = FAMILIES.find((f) => f.id === id)?.approaches[0] ?? { method: id };
-    state = presetState(first.method, first.kind ?? null);
+    state = { ...presetState(first.method, first.kind ?? null), open: questionsOf(id, first) };
     for (const button of $$('.mth', list)) {
       const on = button.dataset.method === id;
       button.classList.toggle('on', on);
       button.setAttribute('aria-pressed', String(on));
     }
-    start.disabled = false;
+    start.disabled = state.open.size > 0;
     const narrow = placeDetail(id);
     onPage = phone();
     container.querySelector('.methodChoice').classList.toggle('mthOnPage', onPage);
@@ -324,7 +368,8 @@ export function renderMethodScreen(container, options) {
   function wireDetail() {
     const kinds = $$('.kind[data-kind]', detail);
     const pickKind = (kindId) => {
-      state = presetState(state.method, kindId);
+      state = { ...presetState(state.method, kindId), open: new Set() };
+      start.disabled = false;
       showDetail();
       detail.querySelector(`[data-kind="${CSS.escape(kindId)}"]`)?.focus();
     };
@@ -334,7 +379,8 @@ export function renderMethodScreen(container, options) {
     const approaches = $$('[data-approach]', detail);
     const pickApproach = (k) => {
       const a = family.approaches[k];
-      state = presetState(a.method, a.kind ?? null);
+      state = { ...presetState(a.method, a.kind ?? null), open: a.kind ? new Set() : kindQuestion(a.method) };
+      start.disabled = state.open.size > 0;
       showDetail();
       $$('[data-approach]', detail)[k]?.focus();
     };
@@ -350,7 +396,7 @@ export function renderMethodScreen(container, options) {
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
       if (!step) return;
       event.preventDefault();
-      const at = kinds.findIndex((k) => k.dataset.kind === state.kind);
+      const at = state.open?.has('kind') ? -1 : kinds.findIndex((k) => k.dataset.kind === state.kind);
       pickKind(kinds[(at + step + kinds.length) % kinds.length].dataset.kind);
     });
     wireRouteLine(detail, (id, on) => { state.tools = { ...state.tools, [id]: on }; showDetail(); });

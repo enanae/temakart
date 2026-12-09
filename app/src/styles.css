@@ -2440,3 +2440,10 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .propAnswer .quote{margin:0;font-size:var(--t-sub);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .propPlaces{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;justify-self:stretch}
 .propPlaces button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Round 78 (first-hour trust): the reversibility mark under the first
+   question, and the steps only the picked kind has, ringed in orange. */
+.laterLine{margin:2px 0 8px}
+.laterLine .laterMark{margin-left:0}
+.ownStep{display:inline-block;outline:2px solid var(--orange);outline-offset:2px;border-radius:6px}
+.ownKey{font-weight:400;padding:0 6px;margin-left:8px}

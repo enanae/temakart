@@ -71,7 +71,7 @@ function chipHtml({ id, name, switchable }) {
   return `<li><button class="${cls} move" data-line-tool="${id}" data-on="false" data-focus="switch-${id}" aria-label="${esc(`Take ${name} out of your steps`)}">${esc(name)}<span class="x" aria-hidden="true">×</span></button></li>`;
 }
 
-function nameHtml(stop) {
+export function nameHtml(stop) {
   if (!stop.switchable) return `<span class="stopName">${esc(stop.name)}</span>`;
   return `<button class="stopName move${landed === stop.tool ? ' landed' : ''}" data-line-tool="${stop.tool}" data-on="false" data-focus="switch-${stop.tool}" aria-label="${esc(`Take ${stop.name} out of your steps`)}">${esc(stop.name)}<span class="x" aria-hidden="true">×</span></button>`;
 }
