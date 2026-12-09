@@ -39,7 +39,7 @@ test('model name, version, unit and seed go into the audit trail when they chang
   assert.equal(setSeed(project.computerTools, project.history, 'x'), false);
   assert.equal(setSeed(project.computerTools, project.history, 3), true);
   assert.deepEqual(trail(project), [
-    'Embedding model: paraphrase-multilingual-MiniLM-L12-v2 (version 66fc00f5f29a), read 1,200 paragraphs',
+    'Embedding model: paraphrase-multilingual-MiniLM-L12-v2 (version 66fc00f5f29a), embedded 1,200 paragraphs',
     'Embedding model changed from paraphrase-multilingual-MiniLM-L12-v2 (version 66fc00f5f29a) to nb-sbert-v2-base (version abc); found the similar answers for 1,200 paragraphs again',
     'Computational tools: unit of analysis set to paragraphs',
     'Computational tools: random seed set to 3 (was 42)',

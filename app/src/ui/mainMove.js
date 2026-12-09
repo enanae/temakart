@@ -2,7 +2,7 @@
 // move". Every other coloured button wears a wash of its colour (styles.css).
 // The screen's main job decides which move that is: MAIN_MOVES lists them in
 // order, and the first one that is shown and can be pressed gets class
-// "main". It follows the work: once a code is typed, Add code is the move;
+// "main". It follows the work: once a code is typed, Apply code is the move;
 // with the field empty, Next answer is.
 
 // A name, code or memo typed into a form's field: sending it is the move.
