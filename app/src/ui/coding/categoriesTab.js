@@ -7,6 +7,7 @@ import { usesVariables } from '../../core/variables.js';
 import { placesAccounts } from '../../core/accounts.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { $, $$, esc } from '../dom.js';
+import { catchGaps, holdersOf } from '../board.js';
 import { plural } from '../plural.js';
 import { groupWords, levelName, propertiesLabel } from '../../core/methods.js';
 import { rangeStripHtml, wirePropertyAnswers } from './propertyAnswers.js';
@@ -463,23 +464,31 @@ function wire(body, ws) {
   // Round 67: the place it would land is outlined like on every board, the
   // outline does not flicker over the codes inside, and a dropped code is
   // only marked where it lands (it does not fly back from where it was).
+  const aimAt = (zone) => {
+    if (zone.classList.contains('dropHere')) return;
+    for (const other of $$('.dropHere', body)) other.classList.remove('dropHere');
+    zone.classList.add('dropHere');
+  };
+  const dropCode = (zone, event) => {
+    zone.classList.remove('dropHere');
+    const code = event.dataTransfer.getData('text/plain');
+    if (code) ws.moveCode(code, zone.dataset.drop === 'loose' ? null : zone.dataset.drop, null, { travel: false });
+  };
   for (const zone of $$('[data-drop]', body)) {
     zone.ondragover = (event) => {
       event.preventDefault();
       event.stopPropagation();
-      if (zone.classList.contains('dropHere')) return;
-      for (const other of $$('.dropHere', body)) other.classList.remove('dropHere');
-      zone.classList.add('dropHere');
+      aimAt(zone);
     };
     zone.ondragleave = (event) => { if (!zone.contains(event.relatedTarget)) zone.classList.remove('dropHere'); };
     zone.ondrop = (event) => {
       event.preventDefault();
       event.stopPropagation();
-      zone.classList.remove('dropHere');
-      const code = event.dataTransfer.getData('text/plain');
-      if (code) ws.moveCode(code, zone.dataset.drop === 'loose' ? null : zone.dataset.drop, null, { travel: false });
+      dropCode(zone, event);
     };
   }
+  // Plan 2, D4: a code let go in the gap between two places lands in the nearer one.
+  catchGaps(holdersOf($$('[data-drop]', body)), { places: () => $$('[data-drop]', body), over: aimAt, drop: dropCode });
 }
 
 // Design round 44: properties are kept as typed; the audit trail gets a
