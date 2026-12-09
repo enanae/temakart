@@ -12,7 +12,7 @@ import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { groupStudents, countByGroup, SMALL_GROUP, smallGroupsWarning, overlapping } from '../../core/groups.js';
 import { markedHtml } from './parts.js';
-import { stripHtml, studentWidth, STRIP_KEY } from '../groupStrip.js';
+import { stripHtml, studentWidth, stripKeyHtml, UNREAD_CELL } from '../groupStrip.js';
 import { wordsView, wireWords, countsView, wireCounts } from './corpusViews.js';
 import { corpusToolOn, toolOn } from '../../core/route.js';
 import { groupWords } from '../../core/methods.js';
@@ -87,7 +87,7 @@ function grid(ws, groups, seen) {
     const cells = counts.map(({ group, count, read, size }) => {
       const chosen = chosenRow && ws.compareChoice.group === group.key;
       const kind = !read ? 'unread' : count ? '' : 'z';
-      const text = read ? `${count} of ${read}` : 'not read yet';
+      const text = read ? `${count} of ${read}` : UNREAD_CELL;
       return `<td class="${kind}${chosen ? ' sel' : ''}"><button class="cellBtn" data-arrow-cell data-cat="${category.id}" data-group="${esc(group.key)}" data-focus="cell-${category.id}-${esc(group.key)}" aria-pressed="${chosen}">${text}${stripHtml({ count, read, size }, unit, category.colour)}</button></td>`;
     }).join('');
     return `<tr class="${chosenRow ? 'chosenRow' : ''}"><th scope="row" class="rowName">
@@ -111,7 +111,7 @@ function sizesNote(ws, groups, seen) {
   if (reads.some((n) => n === 0)) parts.push('“Not read yet” means you have read nobody in that group.');
   parts.push(`Pale cells: nobody you have read in that group ${rowWord(ws) === 'code' ? 'has that code' : 'is in that category'}.`);
   // Design round 23: the key and any warning stay; the rest is under Help.
-  return `<p class="small stripKey">${STRIP_KEY}</p>${warn.length ? `<p class="small">${warn.join(' ')}</p>` : ''}<p data-help="Compare groups">${parts.join(' ')} A short strip is a small group.</p>`;
+  return `${stripKeyHtml()}${warn.length ? `<p class="small">${warn.join(' ')}</p>` : ''}<p data-help="Compare groups">${parts.join(' ')} A short strip is a small group.</p>`;
 }
 
 function answerLine(ws, i) {

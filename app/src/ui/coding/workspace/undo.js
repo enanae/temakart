@@ -1,0 +1,115 @@
+// Design round 69 (Lane D, mistakes and undo): one Undo for every change to
+// the project. Ctrl or Cmd+Z, outside a text field, takes back the last
+// change, again and again for this visit (the last 20); with Shift it does it
+// again. The top bar names what Undo brings back, in the change's own words.
+// The audit trail says it was undone. Deleting what is kept in this browser
+// stays final (it is not a project change and asks first).
+// Methods of CodingWorkspace (ui/coding/codingWorkspace.js), kept in their own
+// file to keep each file short; codingWorkspace.js mixes them into its prototype.
+import { Project } from '../../../core/project.js';
+
+const KEEP = 20;
+// Where the person is, not what they made: moving between answers and steps
+// is not a change to undo, and an undo leaves the person where they are.
+const PLACE = ['routes', 'step', 'visitedSteps', 'workedSteps', 'workStep', 'currentAnswer', 'readAnswers', 'readingWays', 'codingTimes'];
+// The audit trail only grows: an undone change stays in it, with "Undid".
+const KEPT_AS_IS = [...PLACE, 'history'];
+
+const content = (state) => {
+  const copy = { ...state };
+  for (const key of PLACE) delete copy[key];
+  return JSON.stringify(copy);
+};
+
+let current = null; // the workspace the keys act on
+function listen() {
+  if (listen.on || typeof document === 'undefined') return;
+  listen.on = true;
+  document.addEventListener('keydown', (event) => {
+    if (!current?.container?.isConnected || !(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'z') return;
+    const t = event.target;
+    if (t?.closest?.('input, textarea, select, [contenteditable="true"]')) return; // text fields keep their own undo
+    event.preventDefault();
+    if (event.shiftKey) current.redo(); else current.undo();
+  }, true);
+}
+
+export class WorkspaceUndo {
+  // From mount: the project as it is now is what the first Undo goes back to.
+  startUndo() {
+    this.undoStack = [];
+    this.redoStack = [];
+    this.lastState = JSON.stringify(this.project); // a string: later changes cannot reach into it
+    this.pendingPoint = null;
+    this.lastKept = new Map();
+    current = this;
+    listen();
+    this.drawUndo();
+  }
+
+  // From changedInPlace, before saving: the state before this change.
+  undoPoint() {
+    if (this.restoring || !this.undoStack) return;
+    this.pendingPoint = { state: this.lastState, label: '', kept: this.lastKept }; // Reviewing themes' decisions of this visit come back with it
+  }
+
+  // From save(): keeps a point only if the project's content changed.
+  noteSaved() {
+    if (!this.undoStack) return;
+    const now = JSON.stringify(this.project);
+    const point = this.pendingPoint;
+    this.pendingPoint = null;
+    if (point && content(JSON.parse(point.state)) !== content(JSON.parse(now))) {
+      this.undoStack.push(point);
+      if (this.undoStack.length > KEEP) this.undoStack.shift();
+      this.redoStack = [];
+      // The change's own words come right after (say), in the same press.
+      setTimeout(() => {
+        point.label = this.container.querySelector('#announce')?.textContent.trim().replace(/\.$/, '') || 'the last change';
+        this.drawUndo();
+      }, 0);
+    }
+    this.lastState = now;
+    this.lastKept = new Map(this.reviewKept ?? []);
+  }
+
+  undo() { this.step(this.undoStack, this.redoStack, 'Undid', 'Undone'); }
+
+  redo() { this.step(this.redoStack, this.undoStack, 'Redid', 'Done again'); }
+
+  step(from, to, record, said) {
+    const point = from?.pop();
+    if (!point) { this.say(record === 'Undid' ? 'Nothing to undo.' : 'Nothing to do again.'); return; }
+    to.push({ state: this.lastState, label: point.label, kept: new Map(this.reviewKept ?? []) });
+    const back = JSON.parse(point.state);
+    const here = JSON.parse(this.lastState);
+    for (const key of KEPT_AS_IS) back[key] = here[key]; // stay where you are; the audit trail keeps what happened
+    this.restoring = true;
+    Object.assign(this.project, Project.fromJSON(back));
+    this.project.history.add(`${record}: ${point.label}`);
+    this.reviewMoving = null;
+    if (this.reviewKept) this.reviewKept = new Map(point.kept);
+    this.peekCode = null;
+    if (this.variety) this.useMeaning();
+    this.save();
+    this.restoring = false;
+    this.render();
+    this.drawUndo();
+    this.say(`${said}: ${point.label}.`);
+  }
+
+  // The top bar's Undo names what it brings back, while there is one.
+  drawUndo() {
+    const bar = typeof document === 'undefined' ? null : document.getElementById('privacy');
+    if (!bar) return;
+    let button = bar.querySelector('#undoLast');
+    if (!button) {
+      bar.insertAdjacentHTML('afterbegin', '<button class="btn small back undoLast" id="undoLast" type="button" hidden aria-keyshortcuts="Control+Z Meta+Z" title="Undo (Ctrl+Z)"></button>');
+      button = bar.querySelector('#undoLast');
+      button.onclick = () => current?.undo();
+    }
+    const last = this.undoStack.at(-1);
+    button.hidden = !last;
+    button.textContent = last ? `Undo: ${last.label || 'the last change'}` : '';
+  }
+}

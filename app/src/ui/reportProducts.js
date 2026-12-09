@@ -10,7 +10,7 @@ import { esc } from './dom.js';
 import { rulerHtml } from './ruler.js';
 import { plural } from './plural.js';
 import { groupStudents, smallGroupsWarning } from '../core/groups.js';
-import { stripHtml, studentWidth, STRIP_KEY } from './groupStrip.js';
+import { stripHtml, studentWidth, stripKeyHtml, UNREAD_CELL } from './groupStrip.js';
 import { segmentAgreementOf, agreementOf, variableAgreementOf, lowestFirst } from '../core/coders.js';
 import { sameName } from '../core/names.js';
 import { subjectsOf } from '../core/memos.js';
@@ -90,7 +90,7 @@ function countsHtml(ws, context) {
     return `<tr><th scope="row">${esc(project.deid.shown(thing.name, null))}</th>${groups.map((g) => {
       const seen = g.students.filter((id) => read.has(id));
       const count = seen.filter((id) => has.has(id)).length;
-      return `<td>${seen.length ? `${count} of ${seen.length}` : 'not read yet'}${stripHtml({ count, read: seen.length, size: g.students.length }, unit, thing.colour)}</td>`;
+      return `<td>${seen.length ? `${count} of ${seen.length}` : UNREAD_CELL}${stripHtml({ count, read: seen.length, size: g.students.length }, unit, thing.colour)}</td>`;
     }).join('')}</tr>`;
   }).join('');
   const g = groupWords(project.method);
@@ -98,7 +98,7 @@ function countsHtml(ws, context) {
   if (!rows) return ''; // design round 25: an empty table is left out
   return `<section class="reportCat" aria-labelledby="extraCounts"><h4 id="extraCounts">Students per group</h4>
     <div class="satTable groupTable" tabindex="0" role="region" aria-label="Students per group"><table><caption class="small">Students with the ${word}, out of the students read in each group</caption>
-    <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : g.One}</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="small stripKey">${STRIP_KEY}</p>${small ? `<p class="small">${small}</p>` : ''}</section>`;
+    <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : g.One}</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>${stripKeyHtml()}${small ? `<p class="small">${small}</p>` : ''}</section>`;
 }
 
 // Design round 7: the same by coded segment, when either coder coded a part.

@@ -1573,3 +1573,11 @@ Move … here : …	plain: “Move here” with the number of codes pressed (des
 Move here	plain: the theme card takes the pressed code (design round 9 Dec, act on the thing; replaces “Move the codes you press to”)
 Also here : …	plain: as “Also in” before; the code also goes in this theme (Braun and Clarke 2006; design round 9 Dec)
 Read all of one student’s answers	plain: as Familiarisation’s “All of one student’s answers at a time” on a survey file (backlog 7.6)
+Undo: …	software: Apple HIG and Microsoft menus name what Undo takes back ("Undo Typing"); design round 69
+Undo (Ctrl+Z)	software: the platform undo key on Windows and Linux (Cmd+Z on a Mac); design round 69
+Undid	plain: audit trail line for an undone change (audit trail: Lincoln and Guba 1985); design round 69
+Redid	plain: audit trail line for a change done again after Undo; design round 69
+Undone	software: spoken after an undo (WCAG 4.1.3 status message); design round 69
+Done again	plain: spoken after a redo (Ctrl+Shift+Z); design round 69
+Choose a word	plain: concordance pane before a word is chosen, arrow points to the word list (Lane A, A6)
+Choose a search term	field: search term (summative content analysis, Hsieh and Shannon 2005); pane before a term is chosen (Lane A, A6)
