@@ -33,7 +33,8 @@ test('a project saved before round 5 opens on the step it was on', () => {
     ['gt', 'constructivist', 5, 'categories'],
     ['gt', 'classic', 7, 'newCodesCurve'],
     ['phen', 'marton', 5, 'outcomeSpace'],
-    ['phen', 'akerlind', 7, 'readCode'],
+    // Version 18: reading and coding left Åkerlind's route: the next step.
+    ['phen', 'akerlind', 7, 'reviewThemes'],
   ];
   for (const [id, kind, step, tool] of cases) {
     const project = projectWith(id, kind, step);
@@ -119,7 +120,8 @@ test('an Åkerlind project saved with routes version 1 opens on the step it was 
   // [saved step, tool that step opened in version 1]
   // Routes version 14: the Test step opens the Reviewing columns.
   // Routes version 16: Compare groups left the route, so its step opens the next.
-  const cases = [[2, 'familiarisation'], [3, 'categories'], [4, 'reviewThemes'], [5, 'outcomeSpace'], [6, 'report'], [7, 'readCode'], [8, 'report']];
+  // Routes version 18: Draft categories and coding left it: Categories of description.
+  const cases = [[2, 'familiarisation'], [3, 'reviewThemes'], [4, 'reviewThemes'], [5, 'outcomeSpace'], [6, 'report'], [7, 'reviewThemes'], [8, 'report']];
   for (const [step, tool] of cases) {
     const project = projectWith('phen', 'akerlind', step);
     moveSavedStep(project, AFTER, undefined);
@@ -148,10 +150,10 @@ test('saved work records the routes version, so it is moved only once', () => {
     delete json.routes; // as saved by routes version 1
     store.set('temakart:k', JSON.stringify({ themes: [], read: [], current: null, project: json, about: { fileName: 'f', savedAt: AFTER } }));
     const loaded = loadSession('k');
-    assert.equal(toolAt(loaded.project), 'categories');
+    assert.equal(toolAt(loaded.project), 'reviewThemes');
     saveSession('k', { ...loaded, about: { fileName: 'f', savedAt: AFTER } });
     assert.equal(JSON.parse(store.get('temakart:k')).project.routes, ROUTES_VERSION);
-    assert.equal(toolAt(loadSession('k').project), 'categories');
+    assert.equal(toolAt(loadSession('k').project), 'reviewThemes');
   } finally {
     delete globalThis.localStorage;
   }
