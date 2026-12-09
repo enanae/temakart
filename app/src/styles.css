@@ -2256,6 +2256,20 @@ summary.btn::-webkit-details-marker{display:none}
 blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(--paper));border-radius:6px}
 .quoteWho{display:inline-flex;gap:4px;align-items:center;margin:2px 0 6px;padding:2px 0;border:0;background:none;color:var(--soft);font:inherit;cursor:pointer}
 .quoteWho:hover{color:var(--ink);text-decoration:underline}
+/* R16-C: tick accounts and place them together, on a line that is always there. */
+.accountBatch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:4px 0 10px}
+.accountBatch label{display:inline-flex;align-items:center;gap:6px}
+.accountTick{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.accountTick input{margin:0}
+/* R16-C: the framework matrix with many codes keeps each row's student in
+   place while the codes scroll, with the same edge shadow as the group
+   tables. */
+.matrixTable tbody th,.matrixTable thead th:first-child{position:sticky;left:0;z-index:1;background:var(--paper);white-space:nowrap}
+.matrixTable{
+  background:
+    linear-gradient(to left,var(--paper) 30%,transparent) right center/40px 100% no-repeat local,
+    radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.16),transparent) right center/14px 100% no-repeat scroll;
+}
 /* R16-F (round 16 cause F, weight): Remove is a small button at the end of
    the hypothesis's own line, never a bar wider than what it removes. */
 .hypothesis{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline}
