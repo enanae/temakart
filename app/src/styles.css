@@ -1975,8 +1975,8 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
   .railThing{display:grid;gap:3px;width:100%;text-align:left;padding:5px 8px;border:1px solid transparent;border-radius:8px;background:none;font:600 var(--t-foot)/1.25 "Figtree",system-ui,sans-serif;color:var(--ink);cursor:pointer}
   .railThing:hover{background:var(--hover);border-color:var(--line)}
   .railThing .railThingCount{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;color:var(--soft);font-weight:400}
-  .work:not(.atHome) .railThing.main{background:var(--dblue);border-color:var(--dblue);color:#fff}
-  .railThing.main .railThingCount{color:inherit}
+  /* Round 18 walk: a dark fill in a list reads as a second selection beside the wash of the one shown. The next thing is outlined, like a button to press. */
+  .work:not(.atHome) .railThing.main{background:var(--paper);border:1.5px solid var(--dblue);color:var(--ink)}
 }
 .reviewBoard{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px;margin:8px 0 16px;align-items:start}
 .reviewCard.decided .btn.on:disabled{background:color-mix(in srgb,var(--hl,var(--c)) 45%,var(--paper));border-color:var(--ink);color:var(--ink)}
@@ -2005,11 +2005,8 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .reviewDone{margin:0;color:var(--soft)}
 .reviewOutsideList{margin:0;padding-left:20px;display:grid;gap:12px}
 @media (min-width:1024px){
-  .work:not(.atHome) .railThing[aria-current="true"]:not(.main){background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
+  .work:not(.atHome) .railThing[aria-current="true"]{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
   .work:not(.atHome):has(.railThings) .challengePick{display:none}
-}
-@media (min-width:1024px){
-  .work:not(.atHome) .railThing.main[aria-current="true"]{box-shadow:inset 4px 0 0 var(--lblue)}
 }
 
 /* Design round 53: the analysis of each theme, written in the report step,
@@ -2154,7 +2151,6 @@ th small.readOf .ruler{width:100%;max-width:90px}
   .work:not(.atHome) .railThing{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:6px;row-gap:2px;padding:4px 8px}
   .work:not(.atHome) .railThing .railThingCount{display:contents}
   .work:not(.atHome) .railThing .railThingCount > span{grid-column:2;grid-row:1;color:var(--soft);font-weight:400}
-  .work:not(.atHome) .railThing.main .railThingCount > span{color:inherit}
   .work:not(.atHome) .railThing .railThingCount .ruler{grid-column:1 / -1;grid-row:2}
   .work:not(.atHome) .route .projectButtons .btn,
   .work:not(.atHome) .route .bracketFoot .btn{min-height:30px}
@@ -2234,8 +2230,6 @@ fieldset.countAs label{display:block;margin:4px 0}
 .thingRing{display:inline-grid;width:16px;height:16px;flex:none;justify-self:end}
 .thingRing svg{width:16px;height:16px}
 .thingRing .ring .track{stroke-width:2.5}
-.railThing.main .thingRing .ring .track{stroke:color-mix(in srgb,#fff 60%,transparent)}
-.railThing.main .thingRing .ring .arc{stroke:#fff}
 @media (min-width:1024px){
   .work:not(.atHome) .railThing{grid-template-columns:minmax(0,1fr) auto auto}
   .work:not(.atHome) .railThing .railThingCount .thingRing{grid-column:3;grid-row:1}
@@ -2274,6 +2268,7 @@ summary.btn::-webkit-details-marker{display:none}
 @media (min-width:600px){
   .routeLine.across{grid-auto-columns:minmax(min-content,1fr);overflow-x:auto}
   .routeLine.across > .stop{overflow-wrap:normal;word-break:normal}
+  .routeLine.across .stopName{hyphens:manual;overflow-wrap:normal} /* round 18 walk: "De-iden-tify" broke mid-word */
 }
 /* R16-C: a variable with many values wraps its values onto several lines;
    its name sits level with the first line, not in the middle of the block,
