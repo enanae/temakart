@@ -246,10 +246,9 @@ export function renderReportStep(body, ws) {
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>
       <p data-help="Analysis">Under each of your ${esc(ws.project.method?.called ?? 'themes')}, write what it shows, with its quotes inside the text (Braun and Clarke 2006: extracts embedded in an analytic narrative). The panel beside shows the one you are writing: Use as quote puts a coded answer where your cursor was; Use in the text copies a memo in as a paragraph you can edit, and the memo stays as written. Quotes stay linked to their answers, so placeholders from De-identify show in them. Findings as text, under Draft and exports, saves it all for Word.</p>`
     : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${mainOf(ws.project) === MAIN.TABLES ? '' : countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>`}
-    ${condensing(ws) ? '' : `<div class="nav"><button class="btn show" id="reportOutputs" data-focus="reportOutputs">Draft and exports</button>${showsTable(ws) ? '<button class="btn show" id="reportTable" data-focus="reportTable">Analysis table</button>' : ''}</div>`}</div>`;
+    ${condensing(ws) ? '' : `${showsTable(ws) ? '<div class="nav"><button class="btn show" id="reportTable" data-focus="reportTable">Analysis table</button></div>' : ''}`}</div>`;
   wireReport(body, ws);
   if (writesHere(ws)) wireWriting(body, ws, answersOf(ws), (answerId) => openQuoted(ws, { answerId, from: 0 }));
-  $('#reportOutputs', body)?.addEventListener('click', () => ws.projectBar?.open('outputs'));
   $('#reportTable', body)?.addEventListener('click', () => openAnalysisTable(ws));
 }
 
