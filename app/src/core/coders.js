@@ -4,6 +4,7 @@
 // answer ids, a fingerprint of each answer, and codes, never text. In the
 // Compare coders step one of them brings in the other's file. Independence
 // holds because neither file ever held the other's codes.
+import { condensedOf, partUnit } from './meaningUnits.js';
 import { sameName } from './names.js';
 import { compareFingerprints } from './fingerprint.js';
 import { mixedOrder } from './answers.js';
@@ -550,7 +551,7 @@ export function recodeSample(project, at = Date.now()) {
   const answers = {};
   for (const id of sample.ids) {
     const whole = [...project.codes.wholeCodesOf(id)];
-    const parts = project.codes.segmentsOf(id).flatMap((seg) => seg.codes.map((code) => ({ from: seg.from, to: seg.to, code, condensed: seg.condensed ?? '' })));
+    const parts = project.codes.segmentsOf(id).flatMap((seg) => seg.codes.map((code) => ({ from: seg.from, to: seg.to, code, condensed: condensedOf(project.judgements, partUnit(seg)) })));
     answers[id] = { whole, parts, read: project.readAnswers.has(id) };
     clearAnswer(project, id);
   }
@@ -570,7 +571,7 @@ function putBack(project, id, kept) {
   for (const code of kept.whole) project.codeAnswer(id, code);
   for (const p of kept.parts) {
     const { segment } = project.codeSegment(id, p.from, p.to, p.code);
-    if (segment && p.condensed && !segment.condensed) project.condenseSegment(segment.id, p.condensed);
+    if (segment && p.condensed && !condensedOf(project.judgements, partUnit(segment))) project.condenseUnit(partUnit(segment), p.condensed);
   }
   if (kept.read) project.readAnswers.add(id);
 }

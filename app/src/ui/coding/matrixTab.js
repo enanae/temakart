@@ -12,7 +12,7 @@ import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
 import { matrixHtml } from '../reportMain.js';
 import { answersOf, groupNamesOf } from '../reportStep.js';
-import { matrixSheetsOf, studentsWithCode, chartedOf, isCharted, ownWordsOf } from '../../core/frameworkMatrix.js';
+import { matrixSheetsOf, studentsWithCode, chartedOf, isCharted, ownWordsOf, isQuestionColumn, columnName } from '../../core/frameworkMatrix.js';
 import { analysisOf, setText, placedQuotes } from '../../core/analysis.js';
 import { findingSubjects } from '../../core/findings.js';
 import { recodedCells } from '../../core/lookAgain.js';
@@ -60,19 +60,23 @@ function codeOf(ws, sheets) {
 function pickerHtml(ws, sheets, code) {
   const option = (c) => {
     const { charted, of } = chartedOf(ws.project, ws.answers, c);
-    return `<option value="${esc(c)}"${c === code ? ' selected' : ''}>${esc(c)} (${charted} of ${of} charted)</option>`;
+    return `<option value="${esc(c)}"${c === code ? ' selected' : ''}>${esc(columnName(c))} (${charted} of ${of} charted)</option>`;
   };
-  const groups = sheets.map((s) => `<optgroup label="${esc(s.theme ? s.theme.name : 'In no theme yet')}">${s.codes.map(option).join('')}</optgroup>`).join('');
+  // Design round 64 (F7): the questions come first, so charting can start
+  // by question before any code exists.
+  const groupName = (s) => (s.byQuestion ? 'Questions' : s.theme ? s.theme.name : 'In no theme yet');
+  const groups = sheets.map((s) => `<optgroup label="${esc(groupName(s))}">${s.codes.map(option).join('')}</optgroup>`).join('');
   const codes = sheets.flatMap((s) => s.codes);
   const at = codes.indexOf(code);
   return `<div class="matrixPick">
-    <label class="small" for="matrixCode">Code to chart</label>
+    <label class="small" for="matrixCode">Column to chart</label>
     <select class="field" id="matrixCode" data-focus="matrixCode">${groups}</select>
-    <button class="btn small" id="matrixNextCode" data-focus="matrixNextCode"${at < codes.length - 1 ? '' : ' disabled'}>Next code</button>
+    <button class="btn small" id="matrixNextCode" data-focus="matrixNextCode"${at < codes.length - 1 ? '' : ' disabled'}>Next column</button>
   </div>`;
 }
 
 function cardHtml(ws, code) {
+  if (isQuestionColumn(code)) return `<div class="matrixCard"><p><b>Question:</b> ${esc(columnName(code))}</p><p class="small">Chart each student’s answer to it; codes you add later become more columns.</p></div>`;
   const card = ws.project.codeCards.of(code);
   const own = (text) => esc(ws.project.deid.shown(text, null));
   const theme = ws.project.categories.categoryOf(code);
@@ -159,7 +163,7 @@ function renderWhole(body, ws) {
 }
 
 export function renderMatrixTab(body, ws) {
-  const sheets = matrixSheetsOf(ws.project);
+  const sheets = matrixSheetsOf(ws.project, ws.answers);
   if (!sheets.length) {
     body.innerHTML = emptyHtml(ws);
     $('#toIndexing', body)?.addEventListener('click', (event) => ws.routeNav.open(Number(event.currentTarget.dataset.step), ws));
@@ -190,7 +194,7 @@ function goTo(field) {
 function wire(body, ws, code) {
   $('#matrixCode', body).onchange = (event) => { ws.matrixCode = event.target.value; ws.focusNext('matrixCode'); ws.render(); };
   $('#matrixNextCode', body).onclick = () => {
-    const codes = matrixSheetsOf(ws.project).flatMap((s) => s.codes);
+    const codes = matrixSheetsOf(ws.project, ws.answers).flatMap((s) => s.codes);
     ws.matrixCode = codes[codes.indexOf(code) + 1] ?? code;
     ws.focusNext('matrixNextCode');
     ws.render();
@@ -226,7 +230,7 @@ function wire(body, ws, code) {
       keep(field);
       const next = fields[i + (event.shiftKey ? -1 : 1)];
       if (next) goTo(next);
-      else ws.say(event.shiftKey ? 'This is the first student with the code.' : 'That was the last student with this code. Choose the next code above.');
+      else ws.say(event.shiftKey ? 'This is the first student in this column.' : 'That was the last student in this column. Choose the next column above.');
     };
   });
   for (const button of $$('[data-stands]', body)) button.onclick = () => {

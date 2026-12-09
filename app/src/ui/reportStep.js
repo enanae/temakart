@@ -18,6 +18,8 @@ import { matrixHtml, wordsHtml } from './reportMain.js';
 import { extrasHtml } from './reportProducts.js';
 import { frequencyTablesHtml } from './frequencyTables.js';
 import { ALL as ALL_QUESTIONS } from './coding/variablesView.js';
+import { analysisTableHtml, wireAnalysisTable } from './analysisTableView.js';
+import { rulesFor, JUDGES } from '../core/kindRules.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
 import { methodDraft, checklistOf, draftText } from '../core/methodDraft.js';
 import { stepProgress, isStarted, isView } from './stepProgress.js';
@@ -172,6 +174,7 @@ export function draftFacts(ws, { light = false } = {}) {
   const { answers } = answersOf(ws);
   return {
     answers: answers.length,
+    texts: answers.map((a) => ({ id: String(a.id), text: a.text })), // design round 64: meaning units and the residue
     students: new Set(answers.map((a) => a.personId)).size,
     shape: dataShape(answers), // design round 59: what the kind can claim on short survey answers
     modelId: ws.corpus.modelId ?? null,
@@ -220,10 +223,11 @@ export function renderReportStep(body, ws) {
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>
       <p data-help="Analysis">Under each of your ${esc(ws.project.method?.called ?? 'themes')}, write what it shows, with its quotes inside the text (Braun and Clarke 2006: extracts embedded in an analytic narrative). The panel beside shows the one you are writing: Use as quote puts a coded answer where your cursor was; Use in the text copies a memo in as a paragraph you can edit, and the memo stays as written. Quotes stay linked to their answers, so placeholders from De-identify show in them. Findings as text, under Draft and exports, saves it all for Word.</p>`
     : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${mainOf(ws.project) === MAIN.TABLES ? '' : countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>`}
-    ${condensing(ws) ? '' : '<div class="nav"><button class="btn show" id="reportOutputs" data-focus="reportOutputs">Draft and exports</button></div>'}</div>`;
+    ${condensing(ws) ? '' : `<div class="nav"><button class="btn show" id="reportOutputs" data-focus="reportOutputs">Draft and exports</button>${showsTable(ws) ? '<button class="btn show" id="reportTable" data-focus="reportTable">Analysis table</button>' : ''}</div>`}</div>`;
   wireReport(body, ws);
   if (writesHere(ws)) wireWriting(body, ws, answersOf(ws), (answerId) => openQuoted(ws, { answerId, from: 0 }));
   $('#reportOutputs', body)?.addEventListener('click', () => ws.projectBar?.open('outputs'));
+  $('#reportTable', body)?.addEventListener('click', () => openAnalysisTable(ws));
 }
 
 // Malterud's condensation before any code group exists (rule 0, show, don't
@@ -254,13 +258,30 @@ function contextOf(ws) {
   };
 }
 
+// Design round 64 (Q7): the analysis table shows where the kind judges
+// parts of answers (meaning units), in every content analysis and the
+// other kinds that code text.
+export const showsTable = (ws) => Boolean(ws.project.method) && rulesFor(ws.project).judges === JUDGES.PART;
+
+// Opens Draft and exports at the analysis table.
+export function openAnalysisTable(ws) {
+  const head = document.getElementById('tableHead');
+  if (head) { head.focus(); return; } // the sheet is open already
+  ws.tableWanted = true;
+  ws.projectBar?.open('outputs');
+}
+
 export function renderOutputs(box, ws, draw) {
   const context = contextOf(ws);
   box.innerHTML = `<h2 tabindex="-1">Draft and exports</h2>
     <section class="reportDraft">${draftHtml(ws)}</section>
+    ${showsTable(ws) ? `<section class="reportTable" id="analysisTable" aria-labelledby="tableHead">${analysisTableHtml(ws, context)}</section>` : ''}
     <section class="reportExports">${exportsHtml(ws, context)}</section>`;
   const after = (focus) => { draw(); if (focus) box.querySelector(`[data-focus="${CSS.escape(focus)}"]`)?.focus(); };
   wireDraft(box, ws, after);
+  if (showsTable(ws)) wireAnalysisTable(box, ws, context, after);
+  // After the sheet puts focus on its heading: the table comes into view.
+  if (ws.tableWanted) { ws.tableWanted = false; setTimeout(() => $('#tableHead', box)?.focus(), 0); }
   wireExports(box, ws, context, after);
 }
 

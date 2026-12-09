@@ -164,12 +164,14 @@ test('the analysis table holds every kind of judgement in one row each', async (
   project.judgements.add({ unit: { student: 'P1' }, label: b.id, role: 'primary' });
   const answers = [{ id: 'A1', personId: 'P1', question: 'Q2', text: 'Vi lærte å argumentere.' }];
   const { csv, rows } = judgementTable(project, { answers, numbers: new Map([['P1', '001']]), shownPart: () => '' });
-  assert.equal(rows, 4);
+  // Design round 64: one row per code and place, the levels in columns.
+  assert.equal(rows, 5);
   const lines = csv.trim().split('\r\n').slice(1);
-  assert.equal(lines[0], '001,Q2,A1,whole answer,,,,,argue,Working together | Learning to argue,,,');
-  assert.ok(lines.some((l) => l.startsWith('001,Q2,A1,whole answer,,,,,Working together,Working together,fits,,you')));
-  assert.ok(lines.some((l) => l === '001,,,whole student,,,,,argue,Working together | Learning to argue,summary,argues across fields,you'));
-  assert.ok(lines.some((l) => l === '001,,,whole student,,,,,Learning to argue,Learning to argue,primary,,you'));
+  assert.equal(lines[0], '001,Q2,A1,whole answer,,,,,argue,,Working together,,,,');
+  assert.equal(lines[1], '001,Q2,A1,whole answer,,,,,argue,,Learning to argue,,,,');
+  assert.ok(lines.some((l) => l.startsWith('001,Q2,A1,whole answer,,,,,Working together,,Working together,,fits,,you')));
+  assert.ok(lines.some((l) => l === '001,,,whole student,,,,,argue,,Working together,,summary,argues across fields,you'));
+  assert.ok(lines.some((l) => l === '001,,,whole student,,,,,Learning to argue,,Learning to argue,,primary,,you'));
 });
 
 test('Fereday: a summary of every answer to one question is a judgement on the question', async () => {
@@ -183,7 +185,7 @@ test('Fereday: a summary of every answer to one question is a judgement on the q
   assert.equal(again.questionSummary('Q2'), 'Most name shared projects; few name grades.');
   assert.ok(project.history.entries.some((e) => e.text === 'Changed the summary of “Question 2”'));
   const { csv } = judgementTable(project, { answers: [], numbers: new Map(), shownPart: () => '' });
-  assert.match(csv, /\r\n,Q2,,every answer to the question,,,,,,,summary,"Most name shared projects; few name grades\.",you\r\n$/);
+  assert.match(csv, /\r\n,Q2,,every answer to the question,,,,,,,,,summary,"Most name shared projects; few name grades\.",you\r\n$/);
   project.setQuestionSummary('Q2', '', 'Question 2');
   assert.equal(project.judgements.size, 0);
 });
