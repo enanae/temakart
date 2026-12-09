@@ -178,6 +178,9 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
    bar with Read the answers stays at the bottom. Before, a short laptop
    (1366 by 768) had three: the page, the list and the side. */
 .colSide{display:grid;gap:16px;position:sticky;top:12px}
+/* Plan C6: a control reached with Tab is never left under the sticky tray
+   heading or the bar at the bottom (WCAG 2.4.11). */
+html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .colStudent h2{font-size:var(--t-title3);margin:0 0 4px}
 .colAnswers{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
 .colAnswers li{display:grid;border-left:3px solid var(--ink);padding-left:10px}
@@ -761,6 +764,9 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
   .toSimilar{display:inline-block}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* Lane D motion (design round 63, 9 Dec): with Reduce motion on, the mark on what the person just
+   moved or applied is an outline held until their next action (ui/motion.js), instead of a fade. */
+.motionHeld{box-shadow:0 0 0 3px var(--hl,var(--yellow))}
 
 /* code cards (epic A1): a small card under the code on the answer, lying
    over the page so nothing moves, and the full card in the Codebook tab */
@@ -1690,11 +1696,6 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .answer > .readBar{margin-bottom:0;padding-bottom:10px} /* a long pattern name must not push the moves onto a second line */
 .sideTabs{display:flex;flex-wrap:wrap;width:100%}
 .sideTabs button{flex:1 1 auto;min-height:36px;white-space:nowrap}
-/* Plan C1 (9 Dec): with four views (Machine-assisted coding in quantitative
-   content analysis) the row stays one row; the longest name breaks inside
-   its own segment instead of pushing a segment onto a second line. */
-.sideTabs:has(> :nth-child(4)){flex-wrap:nowrap}
-.sideTabs:has(> :nth-child(4)) button{white-space:normal;text-wrap:balance;line-height:1.2;padding-block:4px}
 .sideTabs .n,.codeRow .n,.mineGroup .n{font-variant-numeric:tabular-nums;color:var(--soft);font-weight:600}
 .sidePanel{display:grid;gap:12px;align-content:start}
 .sideHead.inPanel{justify-content:flex-end}
@@ -2173,6 +2174,18 @@ th small.readOf .ruler{width:100%;max-width:90px}
 .evidenceRow{display:flex;flex-wrap:wrap;margin-top:6px;gap:6px}
 .evidenceTally{margin-left:8px;color:var(--soft)}
 .accountAgain,.chartAgain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0}
+/* Story B6 (word forms): forms joined under a word, shown under its row; each form is a small button that separates it; a form with two readings is an outlined chip (not dashed: the computer did not suggest anything); the counting rule in the rules sheet. */
+.rowForms{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:2px;color:var(--soft)}
+.formsOf{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.formApart{font:inherit;font-size:.85em;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
+.formApart:hover{border-color:var(--pencil)}
+.twoReadings{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:1px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+fieldset.countAs{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
+fieldset.countAs legend{font-weight:600;padding:0 4px}
+fieldset.countAs label{display:block;margin:4px 0}
+.termForms{border:0;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:2px 14px}
+.termForms legend{padding:0;margin-bottom:2px}
+.termForm{white-space:nowrap}
 /* R16-A (round 16 cause A, one count, one place): each listed thing under a
    step shows how far it is with the step's own ring, at the right, beside
    at most one number in the unit of the step's screen. */
@@ -2203,6 +2216,28 @@ button.code[data-tint]:not([aria-expanded="true"]):not(.chosen):hover{background
 /* Laptop review after round 16: a summary drawn as a button centres its label like every other button (a summary is a block, so the label sat at the top edge) */
 summary.btn{display:inline-flex;align-items:center;list-style:none;width:max-content;max-width:100%}
 summary.btn::-webkit-details-marker{display:none}
+/* R16-C (round 16 cause C, layouts sized for real data). A
+   table wider than its box keeps its row names in place while the groups
+   scroll, and shows a shadow at the edge where more columns are hidden
+   (scroll shadows: the cue works where scroll bars are hidden). */
+.crossTab th[scope="row"],.crossTab thead th:first-child{position:sticky;left:0;z-index:1;background:var(--paper)}
+.gridWrap:has(.crossTab){
+  background:
+    linear-gradient(to left,var(--paper) 30%,transparent) right center/40px 100% no-repeat local,
+    radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.16),transparent) right center/14px 100% no-repeat scroll;
+}
+/* R16-C: a step's name never breaks inside a word ("Condensatio n"): each
+   stop is at least as wide as its longest word, the line scrolls sideways
+   inside its box if a long route cannot fit. */
+@media (min-width:600px){
+  .routeLine.across{grid-auto-columns:minmax(min-content,1fr);overflow-x:auto}
+  .routeLine.across > .stop{overflow-wrap:normal;word-break:normal}
+}
+/* R16-C: a variable with many values wraps its values onto several lines;
+   its name sits level with the first line, not in the middle of the block,
+   where the code field under the answer covered it. */
+.valueRows{align-items:start}
+.valueRows .valueName{padding-top:7px}
 /* Guidelines 9 Dec (second look, causes D and G): in the Thematic map and
    theoretical coding, the relation's kind is chosen on a dashed line from A
    to B on the drawing; the parts of the step are separated by space and a
@@ -2221,6 +2256,8 @@ summary.btn::-webkit-details-marker{display:none}
 blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(--paper));border-radius:6px}
 .quoteWho{display:inline-flex;gap:4px;align-items:center;margin:2px 0 6px;padding:2px 0;border:0;background:none;color:var(--soft);font:inherit;cursor:pointer}
 .quoteWho:hover{color:var(--ink);text-decoration:underline}
-/* Lane D motion (design round 63, 9 Dec): with Reduce motion on, the mark on what the person just
-   moved or applied is an outline held until their next action (ui/motion.js), instead of a fade. */
-.motionHeld{box-shadow:0 0 0 3px var(--hl,var(--yellow))}
+/* R16-F (round 16 cause F, weight): Remove is a small button at the end of
+   the hypothesis's own line, never a bar wider than what it removes. */
+.hypothesis{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline}
+.hypothesis>.btn{margin-left:0;grid-column:3;grid-row:1;justify-self:end;width:auto}
+.hypothesis>.small{grid-column:2 / 3}

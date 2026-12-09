@@ -5,6 +5,7 @@
 import { dot } from './neighbours.js';
 import { SIMILAR } from './closeness.js';
 import { wordCount } from './units.js';
+import { saysEnough } from './wordCounts.js';
 
 const MIN_WORDS = 5; // shorter answers carry too little meaning to call "unlike"
 const MIN_CODED = 3; // "unlike the others" needs others to compare with
@@ -37,7 +38,7 @@ export function codedButUnlike(vectors, coded, texts, kept = new Set()) {
   const spread = closenessWithin(vectors, coded);
   if (!spread) return [];
   return spread.all
-    .filter((c) => c.closeness < spread.cut && wordCount(texts[c.index]) >= MIN_WORDS && !kept.has(c.index))
+    .filter((c) => c.closeness < spread.cut && wordCount(texts[c.index]) >= MIN_WORDS && saysEnough(texts[c.index]) && !kept.has(c.index))
     .sort((a, b) => a.closeness - b.closeness);
 }
 
