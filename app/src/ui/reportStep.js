@@ -6,6 +6,7 @@ import { dataShape } from '../core/dataShape.js';
 import { hlName } from './highlight.js';
 import { readyLineHtml, wireReadyLine } from './coding/readyLine.js';
 import { $, $$, esc } from './dom.js';
+import { bindChoicePick } from './choicePick.js';
 import { plural } from './plural.js';
 import { piecesHtml } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
@@ -269,7 +270,7 @@ function wireReport(body, ws) {
   wireReadyLine(body, ws);
   // Expert review Q10: the question of the frequency tables, and whether
   // the quotes are open, kept while the step redraws.
-  for (const b of $$('.reportProduct [data-question]', body)) b.onclick = () => { ws.variableQuestion = b.dataset.question; ws.focusNext(b.dataset.focus); ws.render(); };
+  for (const product of $$('.reportProduct', body)) bindChoicePick(product, 'question', (value, focus) => { ws.variableQuestion = value; ws.focusNext(focus); ws.render(); });
   const optional = $('.quotesOptional', body);
   if (optional) optional.ontoggle = () => { ws.quotesOpen = optional.open; };
   const who = (quote) => ws.quoteWho?.(quote.answerId) ?? `answer ${quote.answerId}`;

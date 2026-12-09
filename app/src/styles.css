@@ -674,10 +674,10 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .cmp th small{display:block;color:var(--soft);font-weight:400;white-space:nowrap}
 .cmp td{padding:0;border-radius:8px;text-align:center;font-variant-numeric:tabular-nums;border:1px solid transparent}
 /* Round 15: a cell where nobody has the code is pale text with its open strip, no box of its own (a boxed zero read as an empty input). */
-.cmp td.z{color:var(--pencil)}
+.cmp td.z{color:var(--soft)} /* laptop review after round 16: zero counts are text, so 4.5:1 (WCAG 1.4.3); --pencil was 3.3:1 */
 .cmp td.sel{border:2px solid var(--ink)}
 .cellBtn{all:unset;box-sizing:border-box;display:block;white-space:nowrap;width:100%;min-height:40px;padding:8px;cursor:pointer;border-radius:8px;text-align:center}
-.cmp td.z .cellBtn{color:var(--pencil)}
+.cmp td.z .cellBtn{color:var(--soft)}
 .cmp td.unread{background:var(--panel)}
 .cmp td.unread .cellBtn{color:var(--soft);font-size:var(--t-foot)}
 .cellBtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -2184,3 +2184,21 @@ th small.readOf .ruler{width:100%;max-width:90px}
   .work:not(.atHome) .railThing{grid-template-columns:minmax(0,1fr) auto auto}
   .work:not(.atHome) .railThing .railThingCount .thingRing{grid-column:3;grid-row:1}
 }
+/* Guidelines 9 Dec (second look, cause C): a code wears its theme's
+   highlighter wherever it is a tag or chip, not only under the answer; a
+   code in two themes is split in their two colours; grey = no theme yet. */
+.code[data-tint]:not([aria-expanded="true"]):not(.chosen){background:color-mix(in srgb,var(--hl) 40%,#fff);border-color:transparent}
+.code[data-tint="2"]:not([aria-expanded="true"]):not(.chosen){background:linear-gradient(90deg,color-mix(in srgb,var(--hl) 40%,#fff) 50%,color-mix(in srgb,var(--hl2) 40%,#fff) 50%)}
+button.code[data-tint]:not([aria-expanded="true"]):not(.chosen):hover{background:color-mix(in srgb,var(--hl) 58%,#fff)}
+/* Guidelines 9 Dec (second look, causes F and G): the open cluster's facts
+   as two rulers; the open cluster is marked by space and its place in the
+   step list and on the map, not by a black box. */
+.ctFacts{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:4px 18px;margin:2px 0 6px}
+.ctFact{display:grid;gap:3px}
+.computerTools .famGroups .famCluster{border:0;border-radius:0;padding:12px 0;border-block:1px solid var(--line)}
+/* Laptop look and feel review after round 16: a menu for a choice among many options that come from the data */
+.choicePick{display:inline-flex;align-items:center;gap:8px}
+.choicePick select{max-width:100%}
+/* Laptop review after round 16: a summary drawn as a button centres its label like every other button (a summary is a block, so the label sat at the top edge) */
+summary.btn{display:inline-flex;align-items:center;list-style:none;width:max-content;max-width:100%}
+summary.btn::-webkit-details-marker{display:none}
