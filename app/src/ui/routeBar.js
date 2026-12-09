@@ -32,13 +32,17 @@ export function routeHtml(steps, current, head = '') {
 // the steps are listed, with how far each is, on the Project overview,
 // which the Overview button opens; on a phone the row of steps also stays
 // at the bottom of the screen.
+// Round 77 (Lane D with Lane A, 9 Dec; walk 11 of 18, both experts): back
+// and forward as platform wizards and GOV.UK place them. The line above the
+// title holds "← Back to step N: name" on the left, a plain link, and
+// "Step N of M" with Help at a fixed place on the right; the title's line
+// holds one forward move, the one the method expects next.
 function stepHeadHtml(steps, current) {
   return `<header class="stepHead" id="stepHead">
-      <div class="stepTitle"><span class="small stepOf" id="stepOf"></span><h1 class="stepName" id="stepName" tabindex="-1"></h1>${helpButtonHtml('stepHelp')}</div>
+      <div class="stepTop"><button class="backLink" id="inputBack" data-focus="inputBack" hidden></button><span class="small stepOf" id="stepOf"></span>${helpButtonHtml('stepHelp')}</div>
+      <div class="stepTitle"><h1 class="stepName" id="stepName" tabindex="-1"></h1></div>
       <div class="stepMoves">
         <button class="btn small back" id="routeToggle" data-focus="routeToggle">Overview</button>
-        <button class="btn small back" id="loopBack" data-focus="loopBack" hidden></button>
-        <button class="btn small go" id="inputBack" data-focus="inputBack" hidden></button>
         <button class="btn small go" id="nextStep" data-focus="nextStep"></button>
       </div>
       ${helpPanelHtml('stepHelp')}
@@ -46,29 +50,36 @@ function stepHeadHtml(steps, current) {
     </header>`;
 }
 
+// The forward move's words: the label, then an arrow a screen reader
+// does not read (round 77: forward arrows after the label).
+export function setForward(button, label, description = '') {
+  button.innerHTML = `${esc(label)}<span aria-hidden="true"> →</span>`;
+  button.dataset.label = label;
+  if (description) button.setAttribute('aria-description', description);
+  else button.removeAttribute('aria-description');
+}
+
 function fillStepHead(container, steps, current) {
   const step = steps[current];
   if (!step || !$('#stepHead', container)) return;
   $('#stepOf', container).textContent = step.number ? `Step ${step.number} of ${step.total}` : 'Not built yet';
   $('#stepName', container).textContent = step.label;
+  $('#stepHelpBtn', container)?.setAttribute('aria-label', `Help on ${step.label}`);
   const same = $('#stepSame', container);
   same.textContent = step.same ?? '';
   same.hidden = !step.same;
   const next = $('#nextStep', container);
   const at = nextBuilt(steps, current);
   next.hidden = at < 0;
-  if (at >= 0) next.textContent = `Next: ${steps[at].label}`;
-  const back = $('#loopBack', container);
-  const first = loopStartOf(steps, current);
-  if (back) {
-    back.hidden = first < 0;
-    if (first >= 0) { back.textContent = `Again: ${steps[first].label}`; back.dataset.to = String(first); }
-  }
+  delete next.dataset.to;
+  if (at >= 0) setForward(next, `Next step: ${steps[at].label}`);
 }
 
 // Design round 58 follow-up (expert review GT22): at the last step of a
 // loop, the loop's first step, so going round again is one press; -1
-// elsewhere.
+// elsewhere. Since round 77 that press is the loop's first row in the
+// step list, which is marked (ui/frameRail.js), not a second move beside
+// Next step.
 export function loopStartOf(steps, current) {
   if (!steps[current]?.inLoop || steps[current + 1]?.inLoop) return -1;
   let first = current;
@@ -122,13 +133,14 @@ export function wireRoute(container, onStep, onOverview) {
   const toggle = $('#routeToggle', container);
   if (!toggle) return;
   toggle.onclick = onOverview;
-  $('#nextStep', container).onclick = () => {
+  const next = $('#nextStep', container);
+  next.onclick = () => {
+    // A round that is due takes the slot (round 77): it names where it goes.
+    if (next.dataset.to) { go(Number(next.dataset.to)); return; }
     const current = Number($('.routeStep[aria-current]', container)?.dataset.step ?? -1);
     const at = nextBuilt(routeSteps(container), current);
     if (at >= 0) go(at);
   };
-  const back = $('#loopBack', container);
-  if (back) back.onclick = () => { if (back.dataset.to) go(Number(back.dataset.to)); };
   const input = $('#inputBack', container);
   if (input) input.onclick = () => { if (input.dataset.to) go(Number(input.dataset.to)); };
 }
