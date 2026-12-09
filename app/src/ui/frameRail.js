@@ -11,6 +11,7 @@ import { methodById, kindOf } from '../core/methods.js';
 import { stepStatus } from './stepStatus.js';
 import { stepProgress, ringSvg, progressWords, isFull, isView } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
+import { mark } from './motion.js';
 
 export const WIDE = '(min-width: 1024px)';
 
@@ -129,6 +130,27 @@ function markNext(container, ws) {
   if (ready) delete next.dataset.notReady; else next.dataset.notReady = '';
   // Design round 42: a full count makes the next step the main move.
   if (matchMedia(WIDE).matches && isFull(progress)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;
+  noteFinished(container, ws, isFull(progress));
+}
+
+// Design round 72 (Lane D, finishing something): the press that fills a
+// step's count is told so, once, where the eye is not: the step's ring and
+// Next get the round 63 mark (the fill had moved to Next silently), and the
+// press's own spoken line gains "That was the last of this step." Arriving on
+// a step that is already full says nothing: it was finished before.
+const finished = new WeakMap(); // container -> { step, full }
+function noteFinished(container, ws, full) {
+  const step = ws.routeNav.current;
+  const was = finished.get(container);
+  finished.set(container, { step, full });
+  if (!full || !was || was.step !== step || was.full) return;
+  setTimeout(() => {
+    mark($('.routeStep[aria-current] .railRing', container));
+    mark($('#nextStep', container));
+    const said = $('#announce', container);
+    const next = $('#nextStep', container)?.textContent ?? '';
+    if (said) said.textContent = `${said.textContent.trim()} That was the last of this step.${next ? ` ${next}.` : ''}`.trim();
+  }, 0);
 }
 
 // The coding screen knows its counts; the other screen has none to give.
