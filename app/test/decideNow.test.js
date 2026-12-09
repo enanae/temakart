@@ -49,3 +49,4 @@ test('the step list names the criterion as the thing to revise, and dashes stay 
   const css = fs.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
   assert.doesNotMatch(css, /draftRule[^{]*\{[^}]*dashed/);
 });
+

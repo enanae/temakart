@@ -302,7 +302,7 @@ function questionScope(ws) {
   const sampleOption = sample ? `<optgroup label="Theoretical sampling">${option(`p:${SAMPLE}`, `for “${sample.name}” · ${plural(sample.ids.length, 'answer')}`, pattern === SAMPLE)}</optgroup>` : '';
   // Design round 42: while there is a first sample, "all answers" is its
   // answers, and the remaining answers are one choice away.
-  const all = first ? `the first sample · ${plural(first.students.length, 'student')}` : 'all answers';
+  const all = first ? `the first sample · ${plural(first.students.length, 'student')}${ws.sampleAnswers ? `, ${plural(ws.sampleAnswers().length, 'answer')}` : ''}` : 'all answers';
   // Design round 49: on a laptop the move sits at the foot of the bracket
   // in the list of steps, one door; the phone has no list, so it stays here.
   const remaining = first && !matchMedia(WIDE).matches ? option('remaining', 'the remaining answers', false) : '';

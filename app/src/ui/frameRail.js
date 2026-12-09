@@ -9,7 +9,7 @@
 import { $, $$, esc } from './dom.js';
 import { methodById, kindOf } from '../core/methods.js';
 import { stepStatus } from './stepStatus.js';
-import { stepProgress, ringSvg, progressWords, isFull, isView } from './stepProgress.js';
+import { stepProgress, ringSvg, progressWords, isFull, isView, sampleOf } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 
@@ -72,9 +72,12 @@ import { bracketOf } from '../core/firstSample.js';
 
 export { bracketOf };
 
-export function bracketLabel(bracket, project) {
+// Lane A (A3 cause 4, 9 Dec): the sample is named in both units the steps
+// count in, students and answers, so "1 of 119 answers" under it agrees
+// with "20 of 200 students" above it. answers: the sample's answers, or null.
+export function bracketLabel(bracket, project, answers = null) {
   const sample = project.activeSample;
-  const students = sample ? `${sample.students.length} of ${sample.of} students` : '';
+  const students = sample ? `${sample.students.length} of ${sample.of} students${answers ? ` · ${answers} answers` : ''}` : '';
   if (!bracket.loop) return `First sample · ${students}`;
   const after = !sample && project.firstSample?.done && project.round === 2 ? ' · the remaining answers' : '';
   return `Round ${project.round}${sample ? ` · first sample, ${students}` : after}`;
@@ -101,7 +104,7 @@ function markBracket(container, ws) {
   const label = document.createElement('li');
   label.className = 'bracketLabel inBracket';
   label.id = 'bracketLabel';
-  label.textContent = bracketLabel(bracket, ws.project);
+  label.textContent = bracketLabel(bracket, ws.project, sampleOf(ws)?.length ?? null);
   rows[0].before(label);
   if (!(bracket.foot && sample && ws.codeRemaining)) { rows.at(-1).classList.add('bracketLast'); return; }
   const left = ws.answers.length - ws.sampleAnswers().length;
