@@ -29,7 +29,7 @@ function reportHtml(ws) {
 
 function sharePart(ws) {
   return `<li class="coderPart"><h3>Share the codebook</h3>
-    <p class="small">Export it on ${codebook(ws)}; your partner imports it there.</p>
+    <p class="small">Export it in that step; your partner imports it there.</p>
     <div class="nav"><button class="btn small go" id="toBook" data-focus="toBook">Go to ${codebook(ws)}</button></div></li>`;
 }
 
@@ -52,9 +52,9 @@ function samplePart(ws) {
   return `<div class="sampleLine">
       <label class="small" for="sampleSize">Sample</label>
       <input class="field sampleSize" type="number" min="1" max="${total}" id="sampleSize" data-focus="sampleSize" value="${size}">
-      <span class="small">answers of ${total}${skip.length ? ' outside the first sample' : ''}${earlier ? `${skip.length ? ' and' : ''} not in earlier rounds’ samples` : ''} (${shareOf(size, total)}), in random order, the same for your partner. Lacy and Riffe (1996): at least ${least}.</span></div>
+      <span class="small">answers of ${total}${skip.length ? ' outside the first sample' : ''}${earlier ? `${skip.length ? ' and' : ''} not in earlier rounds’ samples` : ''} (${shareOf(size, total)}), the same for your partner.</span></div>
     ${sampleStripSvg(size, total, least)}
-    <p data-help="Reliability sample">Answers come in a fixed random order made from each answer’s id, so your partner gets the same sample. Answers of the first sample are left out: agreement on them would look better than it is. The size travels with your codebook file. <span class="small">O’Connor and Joffe 2020 (10 to 25 %); Neuendorf 2017 (at least 50); Lacy and Riffe 1996 (95 % confidence of at least 85 % agreement, if 90 % in the sample).</span></p>
+    <p data-help="Reliability sample">Answers come in a fixed random order made from each answer’s id, so your partner gets the same sample. Answers of the first sample are left out: agreement on them would look better than it is. The size travels with your codebook file. The strip marks the least size for this file. <span class="small">O’Connor and Joffe 2020 (10 to 25 %); Neuendorf 2017 (at least 50); Lacy and Riffe 1996 (95 % confidence of at least 85 % agreement, if 90 % in the sample).</span></p>
     <div class="nav"><button class="btn small ${done ? '' : 'go '}" id="codeSample" data-focus="codeSample">${recoding ? 'Code the sample again' : 'Code the sample'}</button>${count}</div>`;
 }
 
@@ -72,10 +72,10 @@ function onlySampleBox(ws) {
 // readers, and "800 answers" beside a sample of 108 left them unsure what
 // is sent. Say what the file holds in the reader's own terms, and that a
 // sample, once started, narrows it.
-function fileHolds(seen, kept, sample) {
-  const what = `its id, your codes and a check that you and your partner have the same answer. Never the answer’s text or memos.`;
-  if (kept) return `The coding file holds, for each of the ${plural(seen, 'answer')} of the sample you have looked at, ${what}`;
-  return `The coding file holds, for each of the ${plural(seen, 'answer')} you have looked at, ${what}${sample ? '' : ' Once you start the sample, it holds only the sample’s answers.'}`;
+// Backlog 9.3 (route check word budget): one sentence; that a started
+// sample narrows the file is said under Help.
+function fileHolds(seen, kept) {
+  return `The coding file holds, for each of the ${plural(seen, 'answer')}${kept ? ' of the sample' : ''} you have looked at, its id, your codes and a check that you both have the same answer; never its text or memos.`;
 }
 
 function savePart(ws) {
@@ -86,9 +86,9 @@ function savePart(ws) {
   const checks = (ws.project.computerTools?.patterns ?? []).some((p) => p.sample?.length);
   return `<li class="coderPart"><h3>Code the sample alone, then export your coding file</h3>
     ${samplePart(ws)}
-    <p class="small">${fileHolds(seen, kept, sample)}</p>
+    <p class="small">${fileHolds(seen, kept)}</p>
     ${onlySampleBox(ws)}
-    <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have looked at, the answer id, a fingerprint of the answer and your codes. It never holds interview text or memos.</p>
+    <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have looked at, the answer id, your codes and a check that you both have the same answer. It never holds interview text or memos. Once you start the sample, it holds only the sample’s answers.</p>
     <label class="cardField"><span>Your name or initials, so the two files can be told apart</span>
       <input class="field" id="coderName" data-focus="coderName" value="${esc(ws.project.coders.me)}" autocomplete="off" maxlength="40"></label>
     <div class="nav"><button class="btn small make" id="saveCoding" data-focus="saveCoding"${seen || checks ? '' : ' disabled'}>Export my coding file</button>
