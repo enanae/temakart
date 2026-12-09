@@ -49,3 +49,8 @@ test('the step list names the criterion as the thing to revise, and dashes stay 
   const css = fs.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
   assert.doesNotMatch(css, /draftRule[^{]*\{[^}]*dashed/);
 });
+
+test('the Remember box says the work is saved either way (A3 cause 2, checked in session.js)', async () => {
+  const { rememberChoiceHtml } = await import('../src/ui/rememberChoice.js');
+  assert.match(rememberChoiceHtml(), /Ticked or not, your codes and memos are saved in this browser as you work/);
+});

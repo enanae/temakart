@@ -2393,3 +2393,4 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .helpDrawing.hdAlphaRows{margin-top:6px}
 .satKinds{list-style:none;margin:4px 0;padding:0;display:grid;gap:6px}
 .satKinds li{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center}
+.remember .laterMark{margin:4px 0 0}
