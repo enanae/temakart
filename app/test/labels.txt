@@ -1214,8 +1214,8 @@ Findings as text	field: findings / results chapter (COREQ items 29-32, Tong and 
 Quotes not in the text yet:	plain: export heading for quotes chosen but not placed in the analysis (design round 53)
 Condensation	field: Malterud 2012, systematic text condensation, step 3
 Condensate	field: Malterud 2012 (condensate, "artificial quotation")
-Systematic text condensation (Malterud)	field: Malterud 2012, Systematic text condensation (design round 52)
-Malterud 2012	field: citation
+Systematic text condensation	field: Malterud 2012, Systematic text condensation (design round 52); round 16 cause F, one name for the method
+Systematic text condensation, Malterud 2012	field: Malterud 2012 (round 16 cause F: the choice names the method as the footer does)
 Analytic text	field: Malterud 2012 (step 4: an analytic text per code group)
 Total impression	field: Malterud 2012 (step 1: total impression, from chaos to themes)
 Meaning units and code groups	field: Malterud 2012 (step 2: identifying and sorting meaning units into code groups)
