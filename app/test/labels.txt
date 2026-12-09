@@ -1705,3 +1705,4 @@ Removed the relevance mark (…)	guide
 Remove from the report	guide
 Remove … from your steps	guide
 Theoretical sorting: removed a memo from its pile	field: Glaser 1978 (theoretical sorting of memos)
+The answer	plain: screen reader name of the part where the answer is read and scrolls (design round A2, 9 Dec)
