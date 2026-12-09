@@ -22,6 +22,15 @@ const HELP = 'Summarise in your own words, keeping the student’s words where y
 
 const fieldKey = (personId) => `sum-${personId}`;
 
+// Guidelines thread, 9 Dec: a question column holds every student, so the
+// rows come ten at a time, as other long lists do (design round 24, "Show
+// N more of M"). Rows to look at again always show.
+const CHART_PAGE = 10;
+const shownOf = (ws, code) => (ws.chartShown?.code === code ? ws.chartShown.n : CHART_PAGE);
+function showUpTo(ws, code, n) {
+  ws.chartShown = { code, n: Math.ceil(n / CHART_PAGE) * CHART_PAGE };
+}
+
 // Story B1: the cells of a code charted before the student's answers were
 // recoded under it, as a set of student ids.
 const recodedOf = (ws, code) => new Set(recodedCells(ws.project).filter((c) => c.code === code).map((c) => c.personId));
@@ -99,7 +108,7 @@ function stripHtml(ws, code, students) {
   const { charted, of } = chartedOf(ws.project, ws.answers, code);
   // Round 5, S10: the count names the squares beside it, on one line.
   return `<div class="matrixStrip"><p class="small" id="matrixCount" role="status">${charted} of ${plural(of, 'student')} charted:</p>
-    <div class="cellSquares" role="group" aria-label="Students with this code, filled when charted. Arrow keys move, Enter goes to the student.">${squares}</div></div>`;
+    <div class="cellSquares" role="group" data-arrows aria-label="Students with this code, filled when charted. Arrow keys move, Enter goes to the student.">${squares}</div></div>`;
 }
 
 // A student's answer opens folded once one of their other cells is
@@ -174,14 +183,18 @@ export function renderMatrixTab(body, ws) {
   ws.matrixCode = code;
   const students = studentsWithCode(ws.project, ws.answers, code);
   const recoded = recodedOf(ws, code);
-  const rows = [...students, ...uncodedRows(ws, code, students)];
+  const all = [...students, ...uncodedRows(ws, code, students)];
+  const n = shownOf(ws, code);
+  const rows = all.filter((s, i) => i < n || recoded.has(String(s.personId)));
+  const more = all.length - rows.length;
   body.innerHTML = `<div class="matrixStep">
     <div class="matrixTop">${pickerHtml(ws, sheets, code)}${stripHtml(ws, code, students)}</div>
     ${cardHtml(ws, code)}
     <p class="small" id="chartHelp">${HELP} <span class="keysOnly"><kbd>Enter</kbd> keeps it and goes to the next student, <kbd>Shift+Enter</kbd> to the one before.</span></p>
     <ol class="chartRows">${rows.map((s) => rowHtml(ws, code, s, recoded)).join('')}</ol>
+    ${more > 0 ? `<button class="btn small show" id="chartMore" data-focus="chartMore">Show ${Math.min(CHART_PAGE, more)} more of ${plural(more, 'student')}</button>` : ''}
   </div>`;
-  wire(body, ws, code);
+  wire(body, ws, code, all);
 }
 
 // The row moves to just under the code card, so the student's name and
@@ -191,7 +204,21 @@ function goTo(field) {
   field.focus({ preventScroll: true });
 }
 
-function wire(body, ws, code) {
+// Shows the rows up to this student and puts the cursor in their field.
+function openRow(ws, code, all, personId) {
+  showUpTo(ws, code, all.findIndex((s) => String(s.personId) === String(personId)) + 1);
+  ws.focusNext(fieldKey(personId));
+  ws.render();
+}
+
+function wire(body, ws, code, all) {
+  $('#chartMore', body)?.addEventListener('click', () => {
+    const n = shownOf(ws, code);
+    showUpTo(ws, code, n + CHART_PAGE);
+    const next = all[n];
+    ws.focusNext(next ? fieldKey(next.personId) : 'chartMore');
+    ws.render();
+  });
   $('#matrixCode', body).onchange = (event) => { ws.matrixCode = event.target.value; ws.focusNext('matrixCode'); ws.render(); };
   $('#matrixNextCode', body).onclick = () => {
     const codes = matrixSheetsOf(ws.project, ws.answers).flatMap((s) => s.codes);
@@ -229,7 +256,9 @@ function wire(body, ws, code) {
       event.preventDefault();
       keep(field);
       const next = fields[i + (event.shiftKey ? -1 : 1)];
+      const after = !event.shiftKey && all[all.findIndex((s) => String(s.personId) === field.dataset.person) + 1];
       if (next) goTo(next);
+      else if (after) openRow(ws, code, all, after.personId);
       else ws.say(event.shiftKey ? 'This is the first student in this column.' : 'That was the last student in this column. Choose the next column above.');
     };
   });
@@ -241,18 +270,13 @@ function wire(body, ws, code) {
     ws.focusNext(fieldKey(person));
     ws.render();
   };
-  const squares = $$('[data-square]', body);
-  // The student's name and answer come into view under the code card.
-  squares.forEach((square, i) => {
-    square.onclick = () => goTo($(`#${CSS.escape(fieldKey(square.dataset.square))}`, body));
-    square.onkeydown = (event) => {
-      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-      if (!step) return;
-      event.preventDefault();
-      const to = squares[Math.max(0, Math.min(squares.length - 1, i + step))];
-      square.tabIndex = -1;
-      to.tabIndex = 0;
-      to.focus();
+  // The student's name and answer come into view under the code card; the
+  // arrow keys move along the squares (data-arrows).
+  for (const square of $$('[data-square]', body)) {
+    square.onclick = () => {
+      const field = $(`#${CSS.escape(fieldKey(square.dataset.square))}`, body);
+      if (field) goTo(field);
+      else openRow(ws, code, all, square.dataset.square);
     };
-  });
+  }
 }

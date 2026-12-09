@@ -37,5 +37,5 @@ test("one student's words", () => {
 test('the dialect pronoun "a" (she) is a stop word (list of 2026-12-06)', async () => {
   const { STOP_WORDS, STOP_WORDS_VERSION } = await import('../src/core/stopWords.js');
   assert.ok(STOP_WORDS.includes('a'));
-  assert.equal(STOP_WORDS_VERSION, '2026-12-06');
+  assert.equal(STOP_WORDS_VERSION, '2026-12-09');
 });

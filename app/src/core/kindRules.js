@@ -40,7 +40,7 @@
 
 export const JUDGES = Object.freeze({ PART: 'part', ANSWER: 'answer', STUDENT: 'student', USE: 'use' });
 
-const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false, recodeTrial: false, groupsIn: Object.freeze([]), condense: null, strategy: null });
+const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false, recodeTrial: false, groupsIn: Object.freeze([]), condense: null, strategy: null, relevance: null });
 
 const rule = (r) => Object.freeze({ ...DEFAULT, ...r, roles: Object.freeze([...(r.roles ?? [])]), groupsIn: Object.freeze([...(r.groupsIn ?? [])]) });
 
@@ -48,7 +48,7 @@ export const KIND_RULES = Object.freeze({
   'qca/eloKyngas': rule({ goingBack: 'offered', condense: 'off' }),
   'qca/graneheim': rule({ parents: 'many', goingBack: 'offered', condense: 'on' }), // a theme draws on categories in several branches
   'qca/malterud': rule({ levels: 2 }),
-  'qca/mayringInductive': rule({ levels: 2, recodeTrial: true, condense: 'off' }),
+  'qca/mayringInductive': rule({ levels: 2, recodeTrial: true, condense: 'off', relevance: 'selection criterion' }),
   'ta/reflexive': rule({ parents: 'many', roles: ['fits'], goingBack: 'offered' }),
   'ta/codebook': rule({ parents: 'many', levels: 5, newCodes: true }), // King and Brooks: as many levels as the data need
   'ta/reliability': rule({ levels: 2, newCodes: true }),

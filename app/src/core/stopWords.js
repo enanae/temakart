@@ -2,8 +2,10 @@
 // words), left out of word frequencies by default. Bokmål and nynorsk,
 // with some spoken and dialect forms from the transcripts (æ, itj, dæm, and
 // "a" for "she", added 2026-12-06). The person can add and take
-// out words; the list's version goes in the audit trail.
-export const STOP_WORDS_VERSION = '2026-12-06';
+// out words; the list's version goes in the audit trail. 2026-12-09 (walk
+// round 17): the degree adverbs ganske, veldig, helt and svært join litt
+// and mye, since "ganske" ranked fourth in a summative word list.
+export const STOP_WORDS_VERSION = '2026-12-09';
 
 export const STOP_WORDS = Object.freeze(`
 alle andre at av bare begge ble bli blir blitt både da dag de deg dei deim deira deires dem den denne der dere deres det dette di din disse dit ditt du dykk dykkar då
