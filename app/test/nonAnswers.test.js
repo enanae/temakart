@@ -4,6 +4,7 @@
 // computer tool; the person sets non-answers aside where a computer list
 // shows them, and every tool leaves exactly those out.
 import test from 'node:test';
+import { SUGGESTION_DECISIONS, NEGATIVE_DECISIONS, OUTLIER_DECISIONS } from '../src/ui/coding/flagParts.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JudgementBook } from '../src/core/judgements.js';
@@ -28,12 +29,11 @@ test('no computer list leaves answers out by their length', () => {
 });
 
 test('Suggestions, Least typical and Outliers each offer Non-answer, on key 0', () => {
-  const tab = source('ui/coding/flaggedTab.js');
-  assert.match(tab, /const NON_ANSWER = \['Non-answer', 'nonAnswer', '0'\]/);
-  for (const list of ['SUGGESTION_DECISIONS = \\[', 'NEGATIVE_DECISIONS = \\(code\\) => \\[', 'OUTLIER_DECISIONS = \\(ws\\) => \\[']) {
-    assert.match(tab, new RegExp(`${list}[^\\n]*NON_ANSWER`), list);
+  const nonAnswer = ['Non-answer', 'nonAnswer', '0'];
+  for (const [name, list] of [['Suggestions', SUGGESTION_DECISIONS], ['Least typical', NEGATIVE_DECISIONS('teamwork')], ['Outliers', OUTLIER_DECISIONS({ routeNav: { nameOf: () => 'Coding' } })]]) {
+    assert.ok(list.some((d) => d.join() === nonAnswer.join()), name);
   }
-  assert.match(tab, /0: \['nonAnswer'\]/);
+  assert.match(source('ui/coding/flaggedTab.js'), /0: \['nonAnswer'\]/);
 });
 
 test('similar answers and the lists leave set-aside answers out', () => {

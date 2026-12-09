@@ -99,7 +99,7 @@ test('the tab title names the overview, not the hidden step', async () => {
 });
 
 test('re-entry walk: long code lists are cut down and grouped, and Continue goes back to real work', () => {
-  const read = fs.readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
+  const read = sourceOf('ui/coding/readCodeTab.js');
   // Design round 32: every code is a row in the side panel's "Your codes" view, scrolling inside it.
   assert.match(read, /class="codeRows" data-arrows/);
   const book = fs.readFileSync(new URL('../src/ui/coding/codebookTab.js', import.meta.url), 'utf8');
@@ -140,7 +140,7 @@ test('Welcome back without a kept file: the press opens the file picker at once 
   const src = fs.readFileSync(new URL('../src/ui/carryOn.js', import.meta.url), 'utf8');
   assert.match(src, /if \(needsFile\) \{ choose\(key\); return; \}/, 'nothing awaited before the picker opens');
   assert.ok(!/await open\(key\)\)\) choose\(key\)/.test(src), 'never open the picker after an await');
-  assert.match(src, /Your work is kept here, but not the interview file itself/);
+  assert.match(src, /Your work is kept here, but not the data file itself/);
   assert.match(src, /If you choose a different file, it opens as a new project, and this work stays here/);
 });
 

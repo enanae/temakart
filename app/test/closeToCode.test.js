@@ -35,5 +35,5 @@ test('the codebook entry offers the search on the Suggestions tab (one door, des
   assert.match(book, /ws\.openSuggestions\(code\)/);
   const tab = fs.readFileSync(new URL('../src/ui/coding/flaggedTab.js', import.meta.url), 'utf8');
   assert.match(tab, /ws\.findCloseToCode\(code\)/, 'the Suggestions tab searches from the definition');
-  assert.match(ws, /Searched for answers close in meaning to the code/);
+  assert.match(ws, /Searched for answers close to the code/);
 });

@@ -43,7 +43,6 @@ Add form	baseline 2026-12-06
 Add relation	baseline 2026-12-06
 Add steps	baseline 2026-12-06
 Add steps from another method	baseline 2026-12-06
-Add the code	baseline 2026-12-06
 Add the steps of	baseline 2026-12-06
 Add to search terms	baseline 2026-12-06
 Add … theory	baseline 2026-12-06
@@ -80,7 +79,6 @@ Audit trail: …	baseline 2026-12-06
 Axial coding	baseline 2026-12-06
 BERTopic-style clustering (UMAP to 5 dimensions, then HDBSCAN)	baseline 2026-12-06
 Back to file order	baseline 2026-12-06
-Back to numbers	baseline 2026-12-06
 Back to …	baseline 2026-12-06
 Before the first guide question	baseline 2026-12-06
 Blind coding (groups hidden)	baseline 2026-12-06
@@ -90,7 +88,6 @@ Boyatzis (1998); Guest and colleagues (2012)	baseline 2026-12-06
 Boyatzis 1998	field: citation (coding reliability thematic analysis)
 Braun and Clarke 2006, 2021	field: citation
 Braun and Clarke’s reflexive variant	baseline 2026-12-06
-Brought a theory: …	baseline 2026-12-06
 By answer	baseline 2026-12-06
 By coded segment	baseline 2026-12-06
 By group	baseline 2026-12-06
@@ -253,7 +250,6 @@ De-identification: hid a detail selected while reading (…)	baseline 2026-12-06
 De-identification: imported … from “…”…	baseline 2026-12-06
 De-identification: replaced a word with placeholders (…; …)	baseline 2026-12-06
 De-identification: rewrote a placeholder label	baseline 2026-12-06
-De-identification: took back a “not identifying”	baseline 2026-12-06
 De-identification: went back to the numbered placeholder	baseline 2026-12-06
 De-identify	baseline 2026-12-06
 Decide one by one	baseline 2026-12-06
@@ -296,7 +292,6 @@ Export my coding file	baseline 2026-12-06
 Export the codebook	baseline 2026-12-06
 Faculty	baseline 2026-12-06
 Familiarisation	baseline 2026-12-06
-Familiarisation: read one whole interview at a time	baseline 2026-12-06
 Familiarisation: read …	baseline 2026-12-06
 Fereday and Muir-Cochrane	baseline 2026-12-06
 Fereday and Muir-Cochrane (2006)	baseline 2026-12-06
@@ -369,7 +364,6 @@ How do they relate?	baseline 2026-12-06
 How do you get there?	plain: question heading over a method’s kinds
 How is the map made?	baseline 2026-12-06
 How is this measured?	baseline 2026-12-06
-How the computer reads	baseline 2026-12-06
 Hsieh and Shannon	baseline 2026-12-06
 Hsieh and Shannon 2005	field: citation
 Hybrid inductive and deductive	baseline 2026-12-06
@@ -398,7 +392,6 @@ Integer	baseline 2026-12-06
 Second coder	field: second coder (Boyatzis 1998; MacQueen and colleagues 1998), design round 60
 Interpreting	baseline 2026-12-06
 Interview	baseline 2026-12-06
-Interview file fingerprint	baseline 2026-12-06
 Interview …	baseline 2026-12-06
 Interviewer characteristics (bias, assumptions)	baseline 2026-12-06
 Judged the category “…” saturated: “…”	baseline 2026-12-06
@@ -432,7 +425,6 @@ Let the theory emerge: selective, then theoretical coding	field: Glaser 1978 (em
 Light model	baseline 2026-12-06
 Initial codes, then focused codes, memos throughout	field: Charmaz 2014 (initial coding, focused coding, memo-writing; design round 36)
 List	baseline 2026-12-06
-Load another file	baseline 2026-12-06
 Local language models (chatbots)	baseline 2026-12-06
 Log-likelihood	baseline 2026-12-06
 Looks right	baseline 2026-12-06
@@ -446,7 +438,6 @@ Made-up survey table (test data)	baseline 2026-12-06
 Made: …, temakart version …	baseline 2026-12-06
 Make theme	baseline 2026-12-06
 Map	baseline 2026-12-06
-Answers map	plain: the map of answers, kept apart from the thematic map (Braun and Clarke 2006)
 Map of all answers	baseline 2026-12-06
 Map of all answers (picture)	baseline 2026-12-06
 Map of all …. This is a picture: every … is also in the list. Arrow keys move between dots, Enter opens one in the list, Esc goes back to the list.	baseline 2026-12-06
@@ -481,7 +472,6 @@ Merge …	baseline 2026-12-06
 Merged the code “…” into “…” (…)…	baseline 2026-12-06
 Merged “…” into “…”.…	baseline 2026-12-06
 Method	baseline 2026-12-06
-Method choices, as drafted in the Report step:	baseline 2026-12-06
 Method id	baseline 2026-12-06
 Methodological orientation and theory	baseline 2026-12-06
 Methods	baseline 2026-12-06
@@ -742,8 +732,6 @@ Switched on: show words to check while reading	baseline 2026-12-06
 Switched when the computer helps to: …	baseline 2026-12-06
 Switched …	baseline 2026-12-06
 Tab	baseline 2026-12-06
-Take out	baseline 2026-12-06
-Take out of the report	baseline 2026-12-06
 Take … off this memo	baseline 2026-12-06
 Test categories against the answers	field: Åkerlind 2005 (testing categories against the data; design round 36)
 Text	baseline 2026-12-06
@@ -841,7 +829,10 @@ What makes it different …	baseline 2026-12-06
 What separates them (critical aspects)	baseline 2026-12-06
 What separates them?	baseline 2026-12-06
 What separates two …	plain: themes need clear distinctions between them (Braun and Clarke 2006, phase 4); “critical aspects” is phenomenography’s term (Åkerlind) and stays only in the Outcome space
+Main categories	field: Mayring 2014, step name in inductive category formation and deductive category application ("main categories"); returning-user walk 9 Dec, cause 1
+Index with your framework, or add a code	field: Gale and colleagues 2013 (indexing applies the working analytical framework); returning-user walk 9 Dec, cause 1
 What sets it apart	baseline 2026-12-06
+Answers of …	plain: screen reader name of the answers of the theme in focus, Reviewing themes (plan 2 B1, 2026-12-09)
 What this is	baseline 2026-12-06
 What this level adds …	baseline 2026-12-06
 Where do your codes come from?	baseline 2026-12-06
@@ -953,7 +944,6 @@ Add … to your steps	plain: says what the press does (design round 27, route li
 Left out by this method (…)	plain: the Method panel's existing wording for a tool the method's authors leave out, with the reason
 Not in your steps	plain: the tray of tools the route does not use (design round 27)
 Steps of this method	plain: screen reader name for the method page's route line
-Take … out of your steps	plain: says what the press does (design round 27, route line)
 Computer first	field: Carlsen and Ralund 2022 (computer-led text analysis), plain words first
 While you read	field: Carlsen and Ralund 2022 (computer-assisted text analysis), plain words first
 After you code	plain: when similar answers show only after your own coding (profiles: "only after I have coded")
@@ -1099,7 +1089,6 @@ Take the first coding	plain: intracoder check, mirrors Take theirs
 Take theirs	plain: settling a disagreement (epic F)
 Your second coding	plain: intracoder check (Mayring 2014)
 Compare with my first coding	plain: intracoder check (Mayring 2014)
-Put my first coding back	plain: undo of the recoding
 Recode the sample yourself	field: Mayring 2014 (intracoder agreement)
 Pattern “…” (…)	field: Nelson 2020 (pattern); design round 42
 Pattern or code to check	field: Nelson 2020 (pattern confirmation); design round 42
@@ -1199,7 +1188,6 @@ Wrote the analysis of “…” (…)	field: Braun and Clarke 2006, analysis of 
 Cleared the analysis of “…”	plain: audit trail line, as "Cleared the definition" (design round 53)
 Wrote the condensate of “…” (…)	field: Malterud 2012, systematic text condensation (condensate)
 Cleared the condensate of “…”	plain: audit trail line (design round 53)
-Take out of the text	plain: as "Take out of the report"; the quote leaves the analysis and waits under it (design round 53)
 Coded answers and memos	field: coded segments (CAQDAS) and memos (Glaser 1978; Charmaz 2014); the side panel of the report step
 Place in the text	plain: puts a chosen quote into the analysis where you were writing (design round 53)
 Use in the text	plain: as "Use as quote"; copies a memo into the analysis (Charmaz 2014, memos become the draft)
@@ -1289,7 +1277,6 @@ Apply to …	plain: apply codes, as Apply code (terminology guide)
 Alpha … overall	field: Krippendorff's alpha
 Under … in …	plain: alpha under 0.800 in named groups
 Apply anyway	plain: as "Test anyway (exploratory)"
-How sure, at least: … % …	field: classification threshold on predicted probability (Schonlau and Couper 2016)
 Undo this run	plain: Undo per guide; run as for clustering runs
 Check again with your new codes	plain: re-run the check (design round 55)
 Check the computer	plain: validation of the classifier against the person's coding (Song and colleagues 2020)
@@ -1300,12 +1287,12 @@ Set before the scores	field: pre-registration of the reliability level, Krippend
 Holds if at least	plain: the bar for Pattern confirmation's blind check, Nelson 2020 (design round 56)
 Set before the first answer	field: pre-registration, set before the check's result is seen (design round 56)
 (level …)	field: level in the outcome space, Åkerlind 2005 (design round 57)
-Took the account of … out of “…”	plain: audit trail for taking a student's account out of a category (design round 57)
 Placed the account of … in “…”…	field: a whole account placed in a category of description, Åkerlind 2005 (design round 57)
 Not placed yet	plain: accounts read and not yet placed in a category (design round 57)
 Place each account	field: each participant's account placed in one category of description, Åkerlind 2005 (design round 57)
 Level … ·	field: level of the outcome space, Åkerlind 2005 (design round 57)
-0 Not placed yet	plain: key 0 and the column of accounts not placed (design round 57)
+Accounts in …	plain: screen reader name of the accounts of the tile in focus, Test categories (plan 2 B1, 2026-12-09)
+Accounts not placed yet	plain: screen reader name of the accounts not placed, Test categories (plan 2 B1, 2026-12-09)
 Account of …	field: a participant's whole account, Åkerlind 2005 (design round 57)
 Source	plain: where a code set in advance comes from (method review D13; Hsieh and Shannon 2005: codes from theory or prior research)
 Where it comes from: a theory, an earlier study, the interview guide	plain: placeholder for the Source field (method review D13)
@@ -1393,7 +1380,6 @@ Open question	field: survey research, open-ended question; NVivo survey import (
 Short text	plain: a free-text field of a few words ("other, please specify")
 One choice	plain: a single-choice survey question (nominal or ordinal variable)
 Tick boxes	software: SPSS multiple response set (several 0/1 columns read as one variable); plain words first
-Rating statement	field: Likert items (rating-scale statements); plain words first
 Number, in ranges	plain: a number such as age, grouped in four ranges (quartiles)
 Consent	field: data protection, informed consent (GDPR art. 6, 7)
 Same in every row	plain: a column with one value only
@@ -1521,12 +1507,9 @@ Values on this answer	plain: screen-reader name of the row of variables under th
 All variables by group	field: variable (Neuendorf 2017); overview of every variable by group (guidelines 9 Dec cause E)
 … , open its table	plain: a variable tile opens its table (design round 9 Dec, Counts per code per group)
 Count all questions	plain: as the Question menu’s “All questions”; offered when groups are too small (Cochran 1954)
-Place …	plain: Åkerlind 2005, placing accounts in categories of description (round 16 cause C, place ticked accounts together)
-Place in … Not placed yet	plain: round 16 cause C, the column the ticked accounts go to
-Place the ticked accounts	plain: round 16 cause C
+Place … here	plain: Åkerlind 2005, placing accounts in categories of description (round 16 cause C, place ticked accounts together)
 Words and forms you added	plain: the person's own forms of a search term, beside the dictionary's (design round 63)
 Forms joined by the dictionary	field: lemmatisation; the forms the dictionary counted under the word (design round 63)
-Uses per 1,000 words	field: normalised frequency per 1,000 words (corpus linguistics; expert review S10)
 Per 1,000 words	field: normalised frequency per 1,000 words (corpus linguistics; expert review S10)
 Codes on the uses (students)	plain: the codes on the sentence that holds each use (expert review S3)
 Uses not coded yet	plain: uses whose sentence has no code (expert review S3)
@@ -1562,7 +1545,6 @@ Memory the browser reports	plain: round 16 cause B4, measuring page (measure.htm
 Processor cores	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
 Threads the model may use	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
 Opening the made-up interviews…	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
-Paragraphs read	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
 Model started in	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
 Usual order: similar answers ready	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
 Answers in front first: their similar answers ready	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
@@ -1623,13 +1605,11 @@ Marked text as relevant, to code	field: Hsieh and Shannon 2005, first strategy; 
 Marked a meaning unit	field: Graneheim and Lundman 2004; audit trail line (design round 64)
 Marked not relevant: … (…)	field: Hsieh and Shannon 2005; audit trail line (design round 64)
 Marked text as relevant, to code (…)	field: Hsieh and Shannon 2005; audit trail line (design round 64)
-Took the relevance mark off (…)	plain: audit trail line, undo of a relevance mark (design round 64)
 Undo: …	software: Apple HIG and Microsoft menus name what Undo takes back ("Undo Typing"); design round 69
 Undo (Ctrl+Z)	software: the platform undo key on Windows and Linux (Cmd+Z on a Mac); design round 69
 Undid	plain: audit trail line for an undone change (audit trail: Lincoln and Guba 1985); design round 69
 Redid	plain: audit trail line for a change done again after Undo; design round 69
 Undone	software: spoken after an undo (WCAG 4.1.3 status message); design round 69
-Done again	plain: spoken after a redo (Ctrl+Shift+Z); design round 69
 Choose a word	plain: concordance pane before a word is chosen, arrow points to the word list (Lane A, A6)
 Choose a search term	field: search term (summative content analysis, Hsieh and Shannon 2005); pane before a term is chosen (Lane A, A6)
 Run	field: clustering run; Help picture of a run and its rerun (Lane A, A6)
@@ -1688,3 +1668,26 @@ Back to step 1	plain: same form as "Back to step N" (design round Moving on earl
 Go to step 2	plain: same form as "Go to step N" (baseline); fifth first-hour measure: the second visit asks only the open question
 New analysis with another method	plain: a separate analysis of the same file with another method (design round A6, 9 Dec; pluralistic qualitative research, Frost et al. 2010)
 ✓ De-identification, …	guide
+
+Rechecked “…” for …: not this code, removed	guide
+Rating scale (Likert item)	field: Likert item (Likert 1932); software: Nettskjema, Qualtrics rating scale
+Open another file	software: File > Open (every program)
+Removed the quote from … from the report	guide
+Restore my first coding	software: Restore (Word and Google Docs version history)
+Paragraphs embedded	field: embedding (Reimers and Gurevych 2019)
+Confidence, at least: … % …	field: classifier confidence threshold (Schonlau and Couper 2016); software: scikit-learn predict_proba
+Apply the code	guide
+Remove from the text	guide
+Added a theory I bring: …	field: Timmermans and Tavory 2012 (theories you bring)
+Back to the numbered placeholder	guide
+Redone	software: Redo (every editor)
+Familiarisation: read one student’s answers at a time	field: Braun and Clarke 2006 (familiarisation)
+De-identification: undid a “not identifying”	software: Undo (every editor)
+De-identification: undid a placeholder; the word shows again	software: Undo (every editor)
+Frequency per 1,000 words	field: normalised frequency per 1,000 words (McEnery and Hardie 2012; AntConc)
+Removed the account of … from “…”	guide
+Data file fingerprint	plain: the data file, one word for it everywhere (phrasing audit 2026-12-09)
+Removed the relevance mark (…)	guide
+Remove from the report	guide
+Remove … from your steps	guide
+Theoretical sorting: removed a memo from its pile	field: Glaser 1978 (theoretical sorting of memos)

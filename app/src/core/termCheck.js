@@ -133,6 +133,6 @@ export function termCheckOf(project, key) {
 // methods draft.
 export function termCheckSentence(name, words, check) {
   const { hits, others } = check;
-  const bar = check.bar ? ` The bar, set before the first answer, was ${check.bar} of ${hits.of} hits; the result is ${hits.fits >= check.bar ? 'at or above' : 'below'} it.` : '';
+  const bar = check.bar ? ` The threshold, set before the first answer, was ${check.bar} of ${hits.of} hits; the result is ${hits.fits >= check.bar ? 'at or above' : 'below'} it.` : '';
   return `The search term “${name}” (${words.join(', ')}) was checked on a blind random sample, read without the words marked: ${hits.fits} of ${hits.of} answers with a hit fit it, and so did ${others.fits} of ${others.of} answers without a hit.${bar}`;
 }

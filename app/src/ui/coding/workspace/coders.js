@@ -37,7 +37,7 @@ export class WorkspaceCoders {
       const check = sameInterviewFile(await this.fingerprints(), file);
       if (!check.same) {
         const differ = check.onlyTheirs + check.changed;
-        this.codersReport = { error: `“${fileName}” was made with a different data file, or another version of it: ${plural(differ, 'answer')} ${differ === 1 ? 'differs' : 'differ'}. Open the same interview file as the coder who made it, then try again.` };
+        this.codersReport = { error: `“${fileName}” was made with a different data file, or another version of it: ${plural(differ, 'answer')} ${differ === 1 ? 'differs' : 'differ'}. Open the same data file as the coder who made it, then try again.` };
         return null;
       }
       return file;

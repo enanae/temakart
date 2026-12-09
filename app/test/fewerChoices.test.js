@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { METHODS, FAMILIES, approachOf } from '../src/core/methods.js';
 import { presetState, hasPreconceptionsStep } from '../src/ui/methodScreen.js';
+import { sourceOf } from './sourceText.js';
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -87,7 +88,7 @@ test('De-identify groups words by the rule that found them, one decision per gro
 });
 
 test('the coding screen shows no explanation for tools not ready yet (cause K5)', () => {
-  const tab = read('../src/ui/coding/readCodeTab.js');
+  const tab = sourceOf('ui/coding/readCodeTab.js');
   // Design round 25 hid a move that can't work yet. Round 13 (7 Dec): users
   // could not find Most different while the similar answers were found, so
   // it shows greyed, with no box of text; it is hidden only if they fail.

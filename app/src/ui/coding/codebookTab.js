@@ -39,10 +39,10 @@ function sharePanel(ws) {
     <p class="small">Left out unless you tick it. The file says which you chose.</p>` : '';
   return `<div class="bookForm sharePanel" role="group" aria-labelledby="shareTitle">
     <h3 id="shareTitle">A codebook file for a second coder</h3>
-    <p>It holds your ${plural(codes, 'code')} with their definitions and coding rules, the answer id of each example, your de-identification decisions${memos ? `, your method settings and ${plural(memos, 'memo')} on codes` : ' and your method settings'}. Each de-identified word is named only by a fingerprint, so the words themselves stay out. It never holds interview text, which codes you applied to which answers, or the computer’s readings of the answers.</p>
+    <p>It holds your ${plural(codes, 'code')} with their definitions and coding rules, the answer id of each example, your de-identification decisions${memos ? `, your method settings and ${plural(memos, 'memo')} on codes` : ' and your method settings'}. Each de-identified word is named only by a fingerprint, so the words themselves stay out. It never holds answer text, which codes you applied to which answers, or the embeddings of the answers.</p>
     ${tick}
     ${ownDecided ? `<p class="small">${plural(ownDecided, 'word or phrase', 'words or phrases')} you typed in yourself on the De-identify step cannot go in without the words themselves. Tell your partner which, so they can add them.</p>` : ''}
-    <p data-help="Share with a second coder">Your partner opens the same interview file in their own browser and brings this file in on the Codebook step. A fingerprint of the interview file goes with it, so their app can check that you both have the same file.</p>
+    <p data-help="Share with a second coder">Your partner opens the same data file in their own browser and imports this file on the Codebook step. A fingerprint of the data file goes with it, so their app can check that you both have the same file.</p>
     <div class="nav"><button class="btn small make" id="shareSave" data-focus="shareSave">Export the codebook</button><button class="btn small" id="shareCancel" data-focus="shareCancel">Cancel</button></div>
   </div>`;
 }
@@ -67,7 +67,7 @@ export function bookReportHtml(ws) {
   if (r.kept.length) parts.push(`Your own text was kept for the ${r.kept.map(esc).join(', ')}.`);
   if (r.deid?.applied) parts.push(`${plural(r.deid.applied, 'de-identification decision')} came with it and now show in your answers.`);
   if (r.deid?.kept) parts.push(`You had already decided about ${plural(r.deid.kept, 'word')} it covers, so your own decisions were kept.`);
-  if (r.otherFile) parts.push('It was made with a different interview file, or another version of it. Check with your partner that you both have the same file before you code.');
+  if (r.otherFile) parts.push('It was made with a different data file, or another version of it. Check with your partner that you both have the same file before you code.');
   if (r.sample) parts.push(`Its reliability sample came with it: the first ${r.sample} answers in the coding order, the same answers your partner codes.`);
   if (r.otherMethod) parts.push(`It was made for ${esc(r.otherMethod)}; your project uses another method.`);
   return `<div class="notice" role="status"><span>${parts.join(' ')}</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
@@ -104,7 +104,7 @@ function codeList(ws, shown) {
   };
   const rows = usesVariables(ws.project.method) ? variableRows(ws, counts, shown, row) : origin && !ws.project.categories.top.length ? originRows(counts, row, fromBook) : groupedRows(ws, counts, shown, row);
   const undefinedCount = counts.filter(({ code }) => !isDefined(ws, code)).length;
-  const note = undefinedCount ? `${plural(undefinedCount, 'code')} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. ${ws.keepsCodebook() && !isTemplate(ws.project.method) ? 'Defining them helps before you hand the codebook to a second coder.' : 'A definition also helps find answers close to the code.'}` : 'Every code has a definition.';
+  const note = undefinedCount ? `${plural(undefinedCount, 'code')} still ${undefinedCount === 1 ? 'needs' : 'need'} a definition. ${ws.keepsCodebook() && !isTemplate(ws.project.method) ? 'Defining them helps before you send the codebook to a second coder.' : 'A definition also helps find answers close to the code.'}` : 'Every code has a definition.';
   return `<div class="bookList pane" data-arrows role="group" aria-labelledby="bookCount"><h2 id="bookCount">${plural(counts.length, 'code')}</h2><p class="small" id="bookNote">${note}</p>${rows}</div>`;
 }
 
@@ -436,7 +436,7 @@ export function renderCodebookTab(body, ws) {
     const how = fromTheory
       ? 'Write the codes from your theory or framework in the field above, one at a time, then write what each one means.'
       : `Codes you add in ${coding(ws)} show here, where you can write what each one means.`;
-    body.innerHTML = `${bookReportHtml(ws)}${selectionHtml(ws)}${defineHtml(ws)}<div class="empty"><h2 class="toolHead">Codebook</h2><p>No codes yet. ${how} If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can bring it in.</p>
+    body.innerHTML = `${bookReportHtml(ws)}${selectionHtml(ws)}${defineHtml(ws)}<div class="empty"><h2 class="toolHead">Codebook</h2><p>No codes yet. ${how} If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can import it.</p>
       <div class="nav">${fromTheory ? '' : `<button class="btn small go" id="toCode" data-focus="toCode">Go to ${coding(ws)}</button>`}${BRING_IN}</div></div>`;
     $('#toCode', body)?.addEventListener('click', () => ws.showTab('code', 'quote'));
     wireBringIn(body, ws);

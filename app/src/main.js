@@ -39,6 +39,7 @@ import { PlaceHistory } from './ui/placeHistory.js';
 import { railHeadHtml } from './ui/frameRail.js';
 import { startSubmitKey } from './ui/submitKey.js';
 import { watchKeys } from './ui/keysInUse.js';
+import { watchMotion } from './ui/motion.js';
 import { keepDraft } from './ui/keepDraft.js';
 
 const watch = new NetworkWatch();
@@ -527,5 +528,6 @@ startArrowGroups();
 startSubmitKey();
 mountVersion($('#version'));
 watchKeys(); // design round 42: key letters once the keyboard is in use
+watchMotion(); // round 63: the next press or key finishes motion and takes off a held mark
 watchMainMove(); // design round 37: one full fill per view, the next move
 showStart(places.left?.session);

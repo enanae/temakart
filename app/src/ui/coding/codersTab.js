@@ -92,13 +92,13 @@ function savePart(ws) {
     ${samplePart(ws)}
     <p class="small">${fileHolds(seen, kept)}</p>
     ${onlySampleBox(ws)}
-    <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have looked at, the answer id, your codes and a check that you both have the same answer. It never holds interview text or memos. Once you start the sample, it holds only the sample’s answers.</p>
+    <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have looked at, the answer id, your codes and a check that you both have the same answer. It never holds answer text or memos. Once you start the sample, it holds only the sample’s answers.</p>
     <label class="cardField"><span>Your name or initials, so the two files can be told apart</span>
       <input class="field" id="coderName" data-focus="coderName" value="${esc(ws.project.coders.me)}" autocomplete="off" maxlength="40"></label>
     <div class="nav"><button class="btn small make" id="saveCoding" data-focus="saveCoding"${seen || checks ? '' : ' disabled'}>Export my coding file</button>
       <label class="btn small fileBtn">Import my own coding file
         <input type="file" id="ownCodingFile" data-focus="ownCodingFile" accept=".xlsx" class="srOnly"></label></div>
-    <p data-help="Coding file">On a computer that does not keep your work, such as a shared lab PC, the coding file is the only thing you need to keep: bring it back here next time.</p></li>`;
+    <p data-help="Coding file">On a computer that does not keep your work, such as a shared lab PC, the coding file is the only thing you need to keep: import it here next time.</p></li>`;
 }
 
 const partnerName = (ws) => ws.project.coders.partner?.name || 'Your partner';
@@ -157,7 +157,7 @@ function variableTable(ws) {
 // shown on this step, with no switch, and their table is drawn before the
 // partner's file is in, so the person sees where they will land. The step
 // is only in routes whose sources report these scores.
-const SCORES_HELP = `<span data-help="Agreement scores">Measured on the two codings before you settled anything. Kappa and alpha take out the agreement expected by chance: 1 is full agreement, 0 is chance; the scale shows where each lands. <span class="small">Cohen 1960; Krippendorff 2004 (0.667 tentative, 0.800 reliable); Landis and Koch 1977 (bands they called arbitrary); kappa pooled over codes, De Vries and colleagues 2008.</span></span>`;
+const SCORES_HELP = `<span data-help="Agreement scores">Measured on the two codings before you settled anything. Kappa and alpha correct for the agreement expected by chance: 1 is full agreement, 0 is chance; the scale shows where each lands. <span class="small">Cohen 1960; Krippendorff 2004 (0.667 tentative, 0.800 reliable); Landis and Koch 1977 (bands they called arbitrary); kappa pooled over codes, De Vries and colleagues 2008.</span></span>`;
 
 const SCORE_HEADS = '<th scope="col">Agreement</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th>';
 
@@ -185,7 +185,7 @@ function barLine(ws) {
   return `<div class="sampleLine barLine">
       <label class="small" for="barAlpha">Smallest acceptable alpha</label>
       <input class="field sampleSize" type="number" min="0.5" max="1" step="0.01" id="barAlpha" data-focus="barAlpha" value="${(bar?.alpha ?? DEFAULT_BAR).toFixed(2)}">
-      ${bar ? `<span class="small">Set ${esc(when(bar.at))}, before the scores. It goes in your methods draft.</span>` : '<button class="btn small" id="setBar" data-focus="setBar">Set before the scores</button><span class="small">Optional. Krippendorff (2019): decide it before the test.</span>'}</div>
+      ${bar ? `<span class="small">Set ${esc(when(bar.at))}, before the scores. It goes in your methods section draft.</span>` : '<button class="btn small" id="setBar" data-focus="setBar">Set before the scores</button><span class="small">Optional. Krippendorff (2019): decide it before the test.</span>'}</div>
     ${bar ? alphaScaleSvg(null, bar.alpha) : ''}`;
 }
 
@@ -278,12 +278,12 @@ function recodeLine(ws) {
   if (ws.project.coders.recode) {
     return `<p>You are coding the sample again: ${progress.done} of ${progress.size} read. Your first coding is kept.</p>
       <div class="nav"><button class="btn small go" id="compareFirst" data-focus="compareFirst"${progress.done ? '' : ' disabled'}>Compare with my first coding</button>
-      <button class="btn small" id="undoRecode" data-focus="undoRecode">Put my first coding back</button></div>`;
+      <button class="btn small" id="undoRecode" data-focus="undoRecode">Restore my first coding</button></div>`;
   }
   if (!progress || !progress.done) return '';
   const replaces = ws.project.coders.partner ? ` It replaces the comparison shown here; its scores stay in the audit trail.` : '';
   return `<div class="nav"><span class="small">Or, after a few days:</span> <button class="btn small" id="recodeSample" data-focus="recodeSample">Recode the sample yourself</button></div>
-    <p data-help="Recode the sample yourself">Intracoder agreement (Mayring 2014): code the sample again without seeing your first codes, then compare the two codings as you would with a partner. Your first coding is kept, and you can put it back.${replaces}</p>`;
+    <p data-help="Recode the sample yourself">Intracoder agreement (Mayring 2014): code the sample again without seeing your first codes, then compare the two codings as you would with a partner. Your first coding is kept, and you can restore it.${replaces}</p>`;
 }
 
 // Design round 60: whether the two codings are scored is the kind's rule
@@ -307,7 +307,7 @@ function addLine(ws) {
   const ids = onlyTheirs(ws.project);
   if (!ids.length) return '';
   return `<div class="nav addTheirs"><button class="btn small make" id="addTheirs" data-focus="addTheirs">Add ${esc(theirName(ws).replace(/^Your partner’s$/, 'your partner’s'))} codes on the ${plural(ids.length, 'answer')} only they coded</button></div>
-    <p data-help="Add their codes">When the two of you split the answers, each codes a share and sends a coding file with “Only the sample” unticked. Adding puts their codes on the answers only they coded; answers you both coded stay as you settled them. The audit trail and the methods draft say whose codes were added.</p>`;
+    <p data-help="Add their codes">When the two of you split the answers, each codes a share and sends a coding file with “Only the sample” unticked. Adding puts their codes on the answers only they coded; answers you both coded stay as you settled them. The audit trail and the methods section draft say whose codes were added.</p>`;
 }
 
 function comparePart(ws) {

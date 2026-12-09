@@ -20,7 +20,7 @@ import { checkFit, placedRight } from '../core/patterns.js';
 import { evidenceFor, relationLabel, theoryLabel } from '../core/evidence.js';
 
 const day = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
-const NO_CODE_SHOWN = 10;
+const NO_CODE_SHOWN = 3; // plan 2 B1: as many as the quotes beside the writing (Lane C agreed)
 
 function separatesHtml(ws) {
   const { categories, deid } = ws.project;

@@ -76,8 +76,8 @@ function pickerHtml(ws, sheets, code) {
     const { charted, of } = chartedOf(ws.project, ws.answers, c);
     return `<option value="${esc(c)}"${c === code ? ' selected' : ''}>${esc(shownName(ws, c))} (${charted} of ${of} charted)</option>`;
   };
-  // Design round 64 (F7): the questions come first, so charting can start
-  // by question before any code exists.
+  // Design round 64 (F7): charting can start by question before any code
+  // exists; the questions come after the themes (returning-user walk).
   const groupName = (s) => (s.byQuestion ? 'Questions' : s.theme ? s.theme.name : 'In no theme yet');
   const groups = sheets.map((s) => `<optgroup label="${esc(groupName(s))}">${s.codes.map(option).join('')}</optgroup>`).join('');
   const codes = sheets.flatMap((s) => s.codes);

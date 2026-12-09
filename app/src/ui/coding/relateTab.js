@@ -447,7 +447,7 @@ function wirePiles(body, ws) {
     cueMotion(`[data-pile-col="${CSS.escape(categoryId ?? '')}"] [data-memo-card="${CSS.escape(id)}"]`, { from: how === 'key' ? card : null });
     ws.focusNext(`memo-${id}`);
     ws.changed();
-    ws.say(categoryId ? `Memo put under “${project.categories.byId(categoryId).name}”.` : 'Memo taken out of its pile.');
+    ws.say(categoryId ? `Memo put under “${project.categories.byId(categoryId).name}”.` : 'Memo removed from its pile.');
   };
   for (const card of $$('[data-memo-card]', body)) {
     card.onkeydown = (event) => {

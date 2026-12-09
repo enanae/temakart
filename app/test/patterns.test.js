@@ -100,6 +100,6 @@ test('a rerun carries each name to the new cluster that shares most of its answe
   assert.equal(patternOf(project.computerTools.patterns, rerun, 6), b);
   assert.deepEqual(a.answerIds, ['a1', 'a2', 'a3', 'a4'], 'a pattern keeps the answers it was named with');
   assert.equal(project.computerTools.patterns.length, 3, 'no name is lost');
-  assert.match(project.history.entries.at(-1).text, /^Carried the name “terms” to cluster 1 of the new run \(60 % of the answers shared\)/);
+  assert.match(project.history.entries.at(-1).text, /^Kept the name “terms” for cluster 1 of the new run \(60 % of the answers shared\)/);
   assert.deepEqual(carryPatterns(book, rerun, clusters).carried, [], 'carrying again changes nothing');
 });

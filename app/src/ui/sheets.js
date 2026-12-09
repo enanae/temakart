@@ -12,13 +12,15 @@
 // 1720 px the work keeps about what a 1366 px window gives it.
 
 import { enter } from './motion.js';
+import { matches } from './media.js';
 
 export const SIDE = '(min-width: 861px)';
 export const BESIDE = '(min-width: 1720px)';
 
-const matches = (query) => globalThis.matchMedia?.(query).matches ?? false;
 export const sheetsAtSide = () => matches(SIDE);
 export const sheetBeside = () => matches(BESIDE);
+// Between 861 and 1719 px a sheet lies over the work.
+export const sheetOverWork = () => sheetsAtSide() && !sheetBeside();
 
 let open = null; // { close, sheet }: the sheet open now and how to close it
 
@@ -26,6 +28,11 @@ const forget = () => {
   open = null;
   globalThis.document?.body.classList.remove('sheetOpen');
 };
+// The sheet open now, wired by this close() or this element: a screen
+// drawn again passes a new close() for the same sheet (round 14).
+const isOpen = (close, sheet) => Boolean(open && (open.close === close || (sheet && open.sheet === sheet)));
+// A sheet opened by a press or key now, not drawn again with its screen.
+const openedByPerson = () => !globalThis.document?.body.classList.contains?.('sheetOpen') && (globalThis.navigator?.userActivation?.isActive ?? false);
 // A screen drawn again takes its sheet with it.
 const tidy = () => { if (open?.sheet && !open.sheet.isConnected) forget(); };
 
@@ -35,11 +42,11 @@ export function sheetOpened(close, sheet = null) {
   // Lane D (design round 63): a sheet the person opens enters from the
   // edge it lives on; one drawn again with its screen, or open already,
   // does not move.
-  const fresh = !globalThis.document?.body.classList.contains?.('sheetOpen') && (globalThis.navigator?.userActivation?.isActive ?? false);
+  const fresh = openedByPerson();
   tidy();
   // The same sheet wired again (a screen drawn again) is not another sheet:
   // closing it would hide the sheet just opened (round 14).
-  if (open && open.close !== close && !(sheet && open.sheet === sheet)) open.close();
+  if (open && !isOpen(close, sheet)) open.close();
   open = { close, sheet };
   globalThis.document?.body.classList.add('sheetOpen');
   if (fresh && sheet && sheetsAtSide()) enter(sheet);
@@ -50,7 +57,7 @@ export function sheetOpened(close, sheet = null) {
 // closed but the page kept the room for it).
 export function sheetClosed(close, sheet = null) {
   tidy();
-  if (open && (open.close === close || (sheet && open.sheet === sheet))) forget();
+  if (isOpen(close, sheet)) forget();
 }
 
 // Design round 64 (9 Dec, laptop review after round 16): Close stuck to the

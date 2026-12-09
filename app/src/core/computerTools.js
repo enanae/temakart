@@ -53,7 +53,7 @@ export function modelTrailLine({ id, version }, previous, texts) {
   const what = `${id} (version ${version})`;
   const count = `${texts.toLocaleString('en-GB')} ${texts === 1 ? 'paragraph' : 'paragraphs'}`;
   return previous
-    ? `Embedding model changed from ${previous.id} (version ${previous.version}) to ${what}; read ${count} again`
+    ? `Embedding model changed from ${previous.id} (version ${previous.version}) to ${what}; found the similar answers for ${count} again`
     : `Embedding model: ${what}, read ${count}`;
 }
 
