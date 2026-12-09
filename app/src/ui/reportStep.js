@@ -21,12 +21,8 @@ import { ALL as ALL_QUESTIONS } from './coding/variablesView.js';
 import { analysisTableHtml, wireAnalysisTable } from './analysisTableView.js';
 import { rulesFor, JUDGES } from '../core/kindRules.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
-<<<<<<< HEAD
-import { methodDraft, checklistOf, draftText, placesToWrite } from '../core/methodDraft.js';
-=======
 import { placementsOf, endsOf } from '../core/propertyAnswers.js';
-import { methodDraft, checklistOf, draftText } from '../core/methodDraft.js';
->>>>>>> origin/main
+import { methodDraft, checklistOf, draftText, placesToWrite } from '../core/methodDraft.js';
 import { stepProgress, isStarted, isView } from './stepProgress.js';
 import { toolOn, routeOf } from '../core/route.js';
 import { BUILD_ID } from './version.js';
