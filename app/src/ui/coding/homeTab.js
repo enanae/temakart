@@ -179,8 +179,8 @@ export function firstAnalysisHtml(project) {
   const deid = words.length
     ? `<details class="carriedDeid"><summary><span class="mark yes" aria-hidden="true">✓</span> De-identification, ${plural(words.length, 'word')}</summary><p class="small">${words.map(esc).join(', ')}</p></details>`
     : '<span><span class="mark yes" aria-hidden="true">✓</span> De-identification</span>';
-  return `<div class="carried small"><p>Separate analysis of this file; the first is ${esc(first.label)}. Brought from it:</p>
-    <div class="carriedMarks">${deid}<span><span class="mark no" aria-hidden="true">–</span> Codes not brought</span><span><span class="mark no" aria-hidden="true">–</span> Memos not brought</span></div></div>`;
+  return `<div class="carried small"><p>Separate analysis of this file. Copied from the first analysis (${esc(first.label)}):</p>
+    <div class="carriedMarks">${deid}<span><span class="mark no" aria-hidden="true">–</span> Codes not copied</span><span><span class="mark no" aria-hidden="true">–</span> Memos not copied</span></div></div>`;
 }
 
 export function renderHomeTab(body, ws) {

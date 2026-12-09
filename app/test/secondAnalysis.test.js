@@ -92,7 +92,7 @@ test('the overview names the method, and a separate analysis shows what came alo
   const marks = firstAnalysisHtml(project);
   assert.match(marks, /De-identification, 1 word/);
   assert.match(marks, /Kari/);
-  assert.match(marks, /Codes not brought/);
-  assert.match(marks, /Memos not brought/);
+  assert.match(marks, /Codes not copied/);
+  assert.match(marks, /Memos not copied/);
   assert.equal(firstAnalysisHtml(new Project()), '');
 });
