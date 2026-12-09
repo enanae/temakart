@@ -38,7 +38,7 @@ async function setUp(page, variant) {
   const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   await pick(new RegExp(esc(variant.familyName)), 'button');
   if (variant.approachName) await pick(new RegExp(`${esc(variant.approachName)} \\(`), 'radio');
-  if (variant.kindName) await pick(new RegExp(`${esc(variant.kindName)}(\\s*Their data: [^]*?)?(\\s*Computer suggests [a-z, ]+)?$`), 'radio'); // design round A3: "Their data" under the source
+  if (variant.kindName) await pick(new RegExp(`${esc(variant.kindName)}(\\s*Written for: [^]*?)?(\\s*Computer suggests [a-z, ]+)?$`), 'radio'); // design round A3: "Written for" under the source
   await sleep(300);
   await page.getByRole('button', { name: /^(Use this method|Start reading)$/ }).click();
   await page.waitForSelector('#stepHead', { timeout: 30000 });

@@ -38,7 +38,7 @@ export const theirData = (methodId, kindId, shownName = '') => {
   const line = THEIR_DATA[`${methodId}/${kindId}`];
   if (!line) return '';
   const [material, source] = line;
-  return `Their data: ${material}${shownName.includes(source) ? '' : ` (${source})`}.`;
+  return `Written for: ${material}${shownName.includes(source) ? '' : ` (${source})`}.`;
 };
 
 export const KINDS_WITH_DATA = Object.keys(THEIR_DATA);

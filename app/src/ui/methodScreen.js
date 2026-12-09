@@ -36,7 +36,7 @@ const methodButton = ({ id, end, name }, picked) => `<button class="mth${picked 
     <b>${esc(end)}</b><span class="small">${esc(name)}</span></button>`;
 
 // A choice inside a method: what it is for, then its established name.
-// data: the "Their data" line of design round A3, under the source.
+// data: the "Written for" line of design round A3, under the source.
 const choiceHtml = (does, name, stops = [], data = '') => `<b>${esc(does)}</b><span class="small">${esc(name)}</span>${data ? `<span class="small theirData">${esc(data)}</span>` : ''}${stops.length ? stopWordsHtml(stops) : ''}`;
 
 // Design round A3: an approach that is one procedure carries its line; one
@@ -210,7 +210,7 @@ function fitHtml(method, kind) {
 }
 
 // Design round A3: the person's file, said once, right above the
-// procedures, so each "Their data" line is read beside it. Counts only.
+// procedures, so each "Written for" line is read beside it. Counts only.
 export function yourFileLine(shape) {
   if (!shape) return '';
   const who = isShortSurvey(shape) ? 'student' : 'interview';

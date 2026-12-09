@@ -1,6 +1,6 @@
 // Design round A3 (9 Dec 2026): the method page helps a student choose a
 // procedure without naming one. The file is said once ("Your file: …");
-// each procedure says what its authors work from ("Their data: …"), in
+// each procedure says what data its source was written for ("Written for: …"), in
 // one form, with a source, and no thresholds or judging words (seven
 // method experts: a threshold or a verdict turns a fact into advice).
 import test from 'node:test';
@@ -12,15 +12,15 @@ import { yourFileLine } from '../src/ui/methodScreen.js';
 const offered = FAMILIES.flatMap((f) => f.approaches.flatMap((a) => methodById(a.method).kinds
   .filter((k) => !a.kind || a.kind === k.id).map((k) => `${a.method}/${k.id}`)));
 
-test('every procedure on the method page has a Their data line, and no line is left over', () => {
+test('every procedure on the method page has a "Written for" line, and no line is left over', () => {
   assert.deepEqual([...new Set(offered)].sort(), [...KINDS_WITH_DATA].sort());
 });
 
-test('every line has one form: Their data, the material, the source with a year', () => {
+test('every line has one form: Written for, the material, the source with a year', () => {
   for (const key of KINDS_WITH_DATA) {
     const [method, kind] = key.split('/');
     const line = theirData(method, kind);
-    assert.match(line, /^Their data: [a-z“].+ \([^()]*\d{4}[^()]*\)\.$/, key);
+    assert.match(line, /^Written for: [a-z“].+ \([^()]*\d{4}[^()]*\)\.$/, key);
     assert.ok(line.split(' (')[0].split(/\s+/).length <= 18, `${key} is short`);
   }
 });

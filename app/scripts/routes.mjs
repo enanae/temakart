@@ -120,8 +120,8 @@ export function variants() {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // A kind's name ends with its source, then (round 13) when the computer suggests, in words.
-// Design round A3: a procedure card reads its source, then "Their data: …", then when the computer helps.
-const endsWith = (text) => new RegExp(`${escapeRe(text)}(\\s*Their data: [^]*?)?(\\s*Computer suggests [a-z, ]+)?$`);
+// Design round A3: a procedure card reads its source, then "Written for: …", then when the computer helps.
+const endsWith = (text) => new RegExp(`${escapeRe(text)}(\\s*Written for: [^]*?)?(\\s*Computer suggests [a-z, ]+)?$`);
 const contains = (text) => new RegExp(escapeRe(text));
 // A step's button reads "3 Codebook": its number, then its name.
 const stepButton = (label) => new RegExp(`^(\\d+ )?${escapeRe(label)}$`);
