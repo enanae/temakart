@@ -10,6 +10,7 @@
 // it uses as its example shows only once that section is opened.
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
+import { methodLabel } from '../methodScreen.js';
 import { titleWithHelpHtml, fillHelp } from '../help.js';
 import { memoBlockHtml, memoWhen } from '../memoBlock.js';
 import { lastSession, dataGrid, gridBand, medianInterviewWords } from '../../core/overview.js';
@@ -161,6 +162,27 @@ function gridHtml(ws) {
   </section>`;
 }
 
+// Returning-user walk (9 Dec, cause 3): the overview never named the
+// method, so a person back after weeks could not tell which analysis this
+// was. Design round A6: the heading is the method.
+export function overviewTitle(project) {
+  return project.method ? methodLabel(project.method.id, project.method.kind) : 'Project overview';
+}
+
+// Design round A6: on a separate analysis of a file, what came along from
+// the first analysis, as marks: the de-identification (the words, on
+// press), and no codes or memos (all seven method experts agreed).
+export function firstAnalysisHtml(project) {
+  const first = project.firstAnalysis;
+  if (!first) return '';
+  const words = Object.values(project.deid.replaced).map((r) => r.form);
+  const deid = words.length
+    ? `<details class="carriedDeid"><summary><span class="mark yes" aria-hidden="true">✓</span> De-identification, ${plural(words.length, 'word')}</summary><p class="small">${words.map(esc).join(', ')}</p></details>`
+    : '<span><span class="mark yes" aria-hidden="true">✓</span> De-identification</span>';
+  return `<div class="carried small"><p>Separate analysis of this file; the first is ${esc(first.label)}. Brought from it:</p>
+    <div class="carriedMarks">${deid}<span><span class="mark no" aria-hidden="true">–</span> Codes not brought</span><span><span class="mark no" aria-hidden="true">–</span> Memos not brought</span></div></div>`;
+}
+
 export function renderHomeTab(body, ws) {
   const people = new Set(ws.answers.map((a) => a.personId)).size;
   const questions = new Set(ws.answers.map((a) => a.question)).size;
@@ -169,8 +191,9 @@ export function renderHomeTab(body, ws) {
   // to trust. What was read and coded is shown once, together, per
   // question under Your data.
   body.innerHTML = `<div class="homePage">
-    ${titleWithHelpHtml('<h1 class="homeTitle" id="homeTitle" tabindex="-1" data-focus="homeTitle">Project overview</h1>', 'homeHelp')}
+    ${titleWithHelpHtml(`<h1 class="homeTitle" id="homeTitle" tabindex="-1" data-focus="homeTitle">${esc(overviewTitle(ws.project))}</h1>`, 'homeHelp')}
     <p class="lede">${esc(ws.fileName ?? '')}: ${plural(ws.answers.length, 'answer')} from ${plural(people, personWord(ws))} to ${plural(questions, 'question')}.</p>
+    ${firstAnalysisHtml(ws.project)}
     ${lastTimeHtml(ws)}
     <div class="homeCols">
       <div class="homeCol">${stepsHtml(ws)}${memosHtml(ws)}</div>

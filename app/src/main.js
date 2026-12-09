@@ -14,6 +14,7 @@ import { fanOut } from './core/fanOut.js';
 import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey, rememberSetup, setupFor } from './core/session.js';
 import { routeOf, startStep, toolSwitches, SCREENS } from './core/route.js';
 import { keepFile, keptFile, forgetFile } from './core/keptFiles.js';
+import { fileKeyOf } from './core/analysisKey.js';
 import { MapLayouts } from './map/layoutClient.js';
 import { startMaps } from './map/wholeMap.js';
 import { forgetResultsOwnedBy } from './core/keptResults.js';
@@ -108,7 +109,7 @@ async function resumeFile({ sheets, fileName, key, buffer, layouts, sessionKey }
   const file = { fileName, buffer, sessionKey };
   if (setup?.kind === 'columns') {
     let sheet = sheets.find((s) => s.name === setup.sheetName);
-    if (!sheet || columnsSessionKey(key, setup.mapping) !== sessionKey) return false;
+    if (!sheet || columnsSessionKey(key, setup.mapping) !== fileKeyOf(sessionKey)) return false;
     if (setup.headerRow !== sheet.headerRow) sheet = sheetFromGrid(sheet.name, sheet.grid, setup.headerRow);
     const { mapping } = setup;
     if (!textsOf(mapping).every((c) => sheet.columns.includes(c))) return false;
@@ -121,7 +122,7 @@ async function resumeFile({ sheets, fileName, key, buffer, layouts, sessionKey }
   }
   if (setup?.kind === 'table') {
     const layout = layouts.find((l) => l.sheetName === setup.sheetName);
-    if (!layout || tableSessionKey(key, layout.sheetName) !== sessionKey) return false;
+    if (!layout || tableSessionKey(key, layout.sheetName) !== fileKeyOf(sessionKey)) return false;
     const names = groupNames(setup.names);
     const answers = crossTabAnswers(layout, names);
     const remembering = await remembered(answers);

@@ -6,6 +6,7 @@
 import { ThemeBook } from './themes.js';
 import { moveSavedStep } from './stepMigration.js';
 import { Project } from './project.js';
+import { fileKeyOf, nextAnalysisKey } from './analysisKey.js';
 
 const PREFIX = 'temakart:';
 // How the file was read (sheet, column names, table names), so coming back
@@ -89,17 +90,18 @@ export function rememberSetup(key, setup) {
 
 export function setupFor(key) {
   try {
-    return JSON.parse(localStorage.getItem(SETUP_PREFIX + key));
+    return JSON.parse(localStorage.getItem(SETUP_PREFIX + fileKeyOf(key)));
   } catch {
     return null;
   }
 }
 
-// Removes one file's saved themes and progress from this browser.
+// Removes one analysis's saved themes and progress from this browser; how
+// the file was read goes with the file's last analysis.
 export function removeSession(key) {
   try {
     localStorage.removeItem(PREFIX + key);
-    localStorage.removeItem(SETUP_PREFIX + key);
+    if (lastOfFile(key)) localStorage.removeItem(SETUP_PREFIX + fileKeyOf(key));
     return true;
   } catch {
     return false;
@@ -114,4 +116,28 @@ export function sessionBytes(key) {
   } catch {
     return 0;
   }
+}
+
+// True when no other analysis of key's file is kept in this browser.
+export function lastOfFile(key) {
+  return !savedWork().some((s) => s.key !== key && fileKeyOf(s.key) === fileKeyOf(key));
+}
+
+// Design round A6: a separate analysis of the same file, to be done with
+// another method. It starts with the first analysis's de-identification
+// (about the data, so all seven method experts agreed it comes along) and
+// nothing else: no codes, memos or themes. Both audit trails record the
+// link. Returns the new analysis's key. firstLabel: the first analysis's
+// method, as the app names it.
+export function startAnalysis(fromKey, { fileName, firstLabel }) {
+  const key = nextAnalysisKey(fromKey, savedWork().map((s) => s.key));
+  const from = loadSession(fromKey);
+  const deid = from.project.deid.toJSON();
+  const project = new Project({ deid, firstAnalysis: { label: firstLabel, words: Object.keys(deid.replaced ?? {}).length } });
+  const now = Date.now();
+  project.history.add(`Started as a separate analysis of this file. The first analysis uses ${firstLabel}. Its de-identification was copied in; its codes and memos were not.`, { at: now });
+  from.project.history.add('A separate analysis of this file was started, with its own codes and memos.', { at: now });
+  saveSession(fromKey, { ...from, about: { fileName, savedAt: now - 1 } });
+  saveSession(key, { ...loadSession(key), project, about: { fileName, savedAt: now } });
+  return key;
 }

@@ -105,7 +105,9 @@ export function wireProjectBar(container, { project, method, explain = null, mem
       toggleAdding: () => { adding = !adding; showMethod(adding ? 'addMethod' : 'addSteps'); },
       wireExplain: (box) => explain?.wire(box),
     });
-    if (focusKey) methodBox.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`)?.focus();
+    // Change method leaves once coding starts (design round A6): then focus
+    // starts on the next button in the panel.
+    if (focusKey) (methodBox.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`) ?? methodBox.querySelector(`[data-focus="addSteps"]`))?.focus();
   };
   const showHistory = () => { historyBox.innerHTML = CLOSE + historyHtml(project); sheetBar(historyBox); };
   const showMemos = () => {

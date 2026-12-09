@@ -2,9 +2,10 @@
 import { isTranscript, transcriptsAsSheet } from '../file/transcriptFiles.js';
 import { $ } from './dom.js';
 import { titleWithHelpHtml, fillHelp } from './help.js';
-import { savedWork } from '../core/session.js';
+import { savedWork, startAnalysis } from '../core/session.js';
+import { fileKeyOf } from '../core/analysisKey.js';
 import { keptHtml, wireKept } from './keptData.js';
-import { carryOnHtml, wireCarryOn } from './carryOn.js';
+import { carryOnHtml, wireCarryOn, placeOf } from './carryOn.js';
 import { keptFile, keptFileSizes } from '../core/keptFiles.js';
 import { modelChoiceHtml, wireModelChoice } from './modelChoiceView.js';
 
@@ -111,10 +112,11 @@ export function renderStartScreen(container, { onFile, models, onChooseModel, re
   const tryTable = $('#tryTable', container);
   if (tryTable) tryTable.onclick = () => open(fetchTestFile(TABLE_FILE), TABLE_NAME);
 
-  const nameOf = (key) => saved.find((s) => s.key === key).fileName;
+  // Any analysis of a file has the file's name (design round A6).
+  const nameOf = (key) => saved.find((s) => fileKeyOf(s.key) === fileKeyOf(key)).fileName;
   const testUrl = (key) => ({ [TEST_NAME]: TEST_FILE, [TABLE_NAME]: TABLE_FILE })[nameOf(key)];
   const carry = {
-    hasCopy: async (key) => Boolean(testUrl(key)) || (await keptFileSizes()).has(key),
+    hasCopy: async (key) => Boolean(testUrl(key)) || (await keptFileSizes()).has(fileKeyOf(key)),
     open: async (key) => {
       const copy = await keptFile(key);
       if (copy) { await open(async () => copy.bytes, copy.fileName, key); return true; }
@@ -122,6 +124,13 @@ export function renderStartScreen(container, { onFile, models, onChooseModel, re
       return false;
     },
     choose: (key) => { pendingResume = key; $('#fileInput', container).click(); },
+    // Design round A6: a separate analysis of the file, opened on the
+    // method choice. Without a kept copy the file is asked for at once,
+    // straight from the press, as Safari needs.
+    newAnalysis: async (key, needsFile) => {
+      const next = startAnalysis(key, { fileName: nameOf(key), firstLabel: placeOf(key).method });
+      if (needsFile || !(await carry.open(next))) carry.choose(next);
+    },
   };
   wireCarryOn(container, carry);
   // A reload opens the project it left, when the file is kept here
