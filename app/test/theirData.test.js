@@ -1,0 +1,37 @@
+// Design round A3 (9 Dec 2026): the method page helps a student choose a
+// procedure without naming one. The file is said once ("Your file: …");
+// each procedure says what its authors work from ("Their data: …"), in
+// one form, with a source, and no thresholds or judging words (seven
+// method experts: a threshold or a verdict turns a fact into advice).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { FAMILIES, methodById } from '../src/core/methods.js';
+import { theirData, KINDS_WITH_DATA } from '../src/core/typicalData.js';
+import { yourFileLine } from '../src/ui/methodScreen.js';
+
+const offered = FAMILIES.flatMap((f) => f.approaches.flatMap((a) => methodById(a.method).kinds
+  .filter((k) => !a.kind || a.kind === k.id).map((k) => `${a.method}/${k.id}`)));
+
+test('every procedure on the method page has a Their data line, and no line is left over', () => {
+  assert.deepEqual([...new Set(offered)].sort(), [...KINDS_WITH_DATA].sort());
+});
+
+test('every line has one form: Their data, the material, the source with a year', () => {
+  for (const key of KINDS_WITH_DATA) {
+    const [method, kind] = key.split('/');
+    const line = theirData(method, kind);
+    assert.match(line, /^Their data: [a-z“].+ \([^()]*\d{4}[^()]*\)\.$/, key);
+    assert.ok(line.split(' (')[0].split(/\s+/).length <= 18, `${key} is short`);
+  }
+});
+
+test('no line judges the data or names a threshold', () => {
+  const judging = /\b(thin|rich|ideal|suitable|suited|unsuitable|short|long|better|best|should|must|at least|minimum|\d+ (words|answers|people))\b/i;
+  for (const key of KINDS_WITH_DATA) assert.doesNotMatch(theirData(...key.split('/')), judging, key);
+});
+
+test('the file is said once, with its own counts', () => {
+  const shape = { answers: 1195, students: 200, medianWords: 25, questions: [1, 2, 3, 4, 5, 6].map((question) => ({ question })) };
+  assert.equal(yourFileLine(shape), 'Your file: 1,195 answers from 200 students to 6 questions, median 25 words.');
+  assert.equal(yourFileLine(null), '');
+});

@@ -220,7 +220,9 @@ function read(file) {
   atTop();
   renderMethodScreen(screen, {
     // Design round 42: shown on the column check; only files that skipped it get it here.
-    shape: file.shapeShown ? null : dataShape(file.answers),
+    // Design round A3: the shape also says "Your file" beside the procedures.
+    shape: dataShape(file.answers),
+    shapeShown: Boolean(file.shapeShown),
     nameOf: (question) => file.questionTexts?.get?.(question) || `${file.questionPrefix ?? 'Question '}${question}`,
     onChoose: (method, preconceptions) => {
       session.project.chooseMethod(method, preconceptions);
