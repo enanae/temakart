@@ -622,8 +622,8 @@ ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none
 .tmLines line{stroke:var(--ink);stroke-width:2}
 .tmName rect{stroke:var(--paper);stroke-width:2}
 .tmName text{font:600 15px "Figtree",system-ui,sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none}
-.tmName.on rect{stroke:var(--ink);stroke-width:2.5}
-.tmName:focus{outline:none}.tmName:focus-visible rect{stroke:var(--dblue);stroke-width:3}
+.tmName.on rect{stroke:var(--ink);stroke-width:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,.22))} /* chosen = raised; the thick ink ring is focus only (backlog 7.2, laptop review 4) */
+.tmName:focus{outline:none}.tmName:focus-visible rect{stroke:var(--ink);stroke-width:3}
 .tmSide{display:grid;gap:8px;align-content:start}
 .tmWrittenHead{font-size:var(--t-sub);margin:10px 0 0}
 .tmWritten{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -1593,11 +1593,11 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .pickMap svg{width:100%;max-width:560px;height:auto}
 .pickNode{cursor:pointer}
 .pickNode rect{fill:var(--paper);stroke:var(--paper);stroke-width:2}
-.pickNode.on rect{stroke:var(--ink);stroke-width:2.5}
+.pickNode.on rect{stroke:var(--ink);stroke-width:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,.22))} /* chosen = raised, like a picked-up card; the thick ink ring is focus only (backlog 7.2, laptop review 4) */
 .pickNode.core rect{stroke:var(--ink);stroke-width:1;stroke-dasharray:none}
-.pickNode.core.on rect{stroke-width:3}
+.pickNode.core.on rect{stroke-width:1.5}
 .pickNode text{font:600 15px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink);pointer-events:none}
-.pickNode:focus{outline:none}.pickNode:focus-visible rect{stroke:var(--dblue);stroke-width:3}
+.pickNode:focus{outline:none}.pickNode:focus-visible rect{stroke:var(--ink);stroke-width:3}
 .togetherLine{stroke:#c8cacf;stroke-linecap:round}
 .relationsMap{margin:8px 0 12px}
 .relationsMap{display:grid;justify-items:center}
@@ -2378,6 +2378,7 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .analysisTable td:first-child{position:absolute;left:0;top:8px}
 .analysisTable td[data-l]::before{content:attr(data-l) ": ";color:var(--soft);font-size:var(--t-foot)}
 .analysisTable td:empty{display:none}
+.analysisTable td.rowWho{text-align:left;font-weight:600} /* laptop review 4: the row starts with whose answer it is, at the left */
 .analysisTable tr.example td{background:var(--panel)}
 .analysisTable .wholeRow td{border-bottom-width:2px}
 .reportTable{margin:18px 0}
