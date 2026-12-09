@@ -9,7 +9,7 @@
 import { $, $$, esc } from '../dom.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { toolOn } from '../../core/route.js';
-import { UNIT_ROLES, REASON_NAMES, reasonsFor, meaningUnitsOf, condensedOf, relevanceOf, unitCounts, wholeUnit } from '../../core/meaningUnits.js';
+import { UNIT_ROLES, REASONS, REASON_NAMES, reasonsFor, meaningUnitsOf, condensedOf, relevanceOf, unitCounts, wholeUnit } from '../../core/meaningUnits.js';
 import { partsOf, placeWords } from './parts.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
