@@ -255,7 +255,7 @@ export function wordsView(ws, groups) {
       <td>${w.timesMore >= 100 ? 'over 100' : w.timesMore.toFixed(1)}</td><td>${w.logLikelihood.toFixed(1)}</td><td>${w.students}</td><td>${w.uses}</td></tr>`).join('');
   const table = words.length
     ? `<div class="gridWrap"><table class="keyTable"><caption>More common in ${esc(target.label)} than in the other groups, and not likely by chance${corpusToolOn(ws.project, 'concordance') ? '. Press a word for every use.' : ''}</caption>
-        <thead><tr><th scope="col">Word</th><th scope="col">Times more often</th><th scope="col">Log-likelihood</th><th scope="col">Students here</th><th scope="col">Uses here</th></tr></thead>
+        <thead><tr><th scope="col">Word</th><th scope="col">Times more often</th><th scope="col">Log-likelihood</th><th scope="col">Students here</th><th scope="col">Frequency here</th></tr></thead>
         <tbody>${rows}</tbody></table></div>${moreHtml(ws, 'keywords', words.length)}`
     : `<p class="small" role="status">No word is used by at least ${plural(min, 'student')} in ${esc(target.label)} and clearly more often than in the other groups.</p>`;
   const list = `${table}
@@ -301,7 +301,7 @@ function rankedList(ws, words, shown, chosen) {
 
 // The wide table for Compare groups: uses and students in each group.
 function groupTable(ws, groups, shown) {
-  const groupHeads = groups.map((g) => `<th scope="col">${esc(g.label)}<small>uses · students</small></th>`).join('');
+  const groupHeads = groups.map((g) => `<th scope="col">${esc(g.label)}<small>frequency · students</small></th>`).join('');
   const rows = shown.map((w) => `<tr><th scope="row">${wordButton(ws, w.word)}${formsHtml(ws, w.word, w.forms)}</th><td>${w.uses}</td><td>${w.students}</td>
       ${groups.map((g) => { const c = w.byGroup[g.key]; return `<td>${c ? `${c.uses} · ${c.students}` : '–'}</td>`; }).join('')}</tr>`).join('');
   return `<div class="gridWrap"><table class="keyTable countTable"><caption>Uses and students for each word, most used first${corpusToolOn(ws.project, 'concordance') ? '. Press a word for every use.' : ''}</caption>

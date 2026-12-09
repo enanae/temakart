@@ -173,7 +173,7 @@ function groupHtml(group, texts, ws) {
     : '';
   return `<section class="deidGroup${left.length ? '' : ' done'}" aria-labelledby="groupTitle-${id}">
     <div class="deidGroupHead" tabindex="0" data-focus="group-${id}" data-group="${id}">
-      <h3 id="groupTitle-${id}">${esc(group.title)} <span class="small">· ${group.rows.length === 1 ? '1 word' : `${group.rows.length} words`}, ${useCount(group.rows)} uses</span></h3>
+      <h3 id="groupTitle-${id}">${esc(group.title)} <span class="small">· ${group.rows.length === 1 ? '1 word' : `${group.rows.length} words`}, found ${useCount(group.rows)} times</span></h3>
       <p class="small">${esc(reason)}</p>
       <p class="deidWords">${words}</p>
       <p class="small deidContext">${contextOf(example, texts, deid)}</p>

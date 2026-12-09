@@ -1,436 +1,432 @@
 # Every label a person sees in temakart, a tab, and where the word comes from.
 # Read the top of test/labels.test.js before adding a line. Sources: guide | field: … | software: … | plain: …
-# "baseline 2026-12-06": in the app before the gate; read in the 6 Dec terminology audits.
-(empty)	baseline 2026-12-06
+# Since 9 Dec 2026 every row names a real source; "baseline" is no longer accepted (phrasing audit).
+(empty)	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Your data by question and …s	plain: screen reader name for the overview's strips (design round 27); students on a survey file, interviews otherwise (backlog 7.7)
 Read all of one student’s answers	plain: as Familiarisation’s “All of one student’s answers at a time” on a survey file (backlog 7.6)
-(no label)	baseline 2026-12-06
-(no summary yet)	baseline 2026-12-06
-(none chosen yet)	baseline 2026-12-06
-(none)	baseline 2026-12-06
-(not grouped)	baseline 2026-12-06
-(top level)	baseline 2026-12-06
-1. Choose focused codes	baseline 2026-12-06
-1. Choose the core category	baseline 2026-12-06
-1. The answer you were on	baseline 2026-12-06
-2. Closeness	baseline 2026-12-06
-2. Code the remaining answers	baseline 2026-12-06
-2. Codes that relate to the core	baseline 2026-12-06
-2. Your relations	baseline 2026-12-06
-3 A new code	baseline 2026-12-06
-3. Answers similar answers never lead to	baseline 2026-12-06
-3. Code the remaining answers	baseline 2026-12-06
-3. Sort memos (theoretical sorting)	baseline 2026-12-06
-4. Where it goes wrong, measured	baseline 2026-12-06
+(no label)	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+(no summary yet)	field: Gale et al. 2013, matrix cell summary
+(none chosen yet)	plain: placeholder shown in a list when nothing is chosen
+(none)	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+(not grouped)	plain: placeholder shown in a list when nothing is chosen
+(top level)	plain: placeholder shown in a list when nothing is chosen
+1. Choose focused codes	guide
+1. Choose the core category	field: Glaser 1978, core category
+1. The answer you were on	plain: parts of the Help on how similar answers are found (design round 13)
+2. Code the remaining answers	guide
+2. Codes that relate to the core	field: Glaser 1978, selective coding around the core
+2. Your relations	software: NVivo relationships
+3 A new code	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+3. Answers similar answers never lead to	plain: parts of the Help on how similar answers are found (design round 13)
+3. Code the remaining answers	guide
+3. Sort memos (theoretical sorting)	field: Glaser 1978, theoretical sorting
+4. Where it goes wrong, measured	plain: parts of the Help on how similar answers are found (design round 13)
 A code set in advance	field: Hsieh and Shannon 2005, codes set before coding (method review D13)
-A codebook file for a second coder	baseline 2026-12-06
-A new code, or one you have	baseline 2026-12-06
-A note on round … (optional)	baseline 2026-12-06
-A spread across groups	baseline 2026-12-06
-A table of people by themes, with summaries	baseline 2026-12-06
-Abductive analysis	baseline 2026-12-06
-About	baseline 2026-12-06
-About the fingerprint	baseline 2026-12-06
-About the fingerprints	baseline 2026-12-06
-About this file	baseline 2026-12-06
-Add	baseline 2026-12-06
-Add a code or category Choose one …	baseline 2026-12-06
-Add a code, in your own words	baseline 2026-12-06
-Add a form of your own, such as nynorsk “tverrfagleg”	baseline 2026-12-06
-Add a word or phrase to check A	baseline 2026-12-06
-Add code	baseline 2026-12-06
-Add form	baseline 2026-12-06
-Add relation	baseline 2026-12-06
-Add steps	baseline 2026-12-06
-Add steps from another method	baseline 2026-12-06
-Add the steps of	baseline 2026-12-06
-Add to search terms	baseline 2026-12-06
-Add … theory	baseline 2026-12-06
-Added the steps of …	baseline 2026-12-06
-After I have coded	baseline 2026-12-06
-Agreement	baseline 2026-12-06
-Agreement between coders	baseline 2026-12-06
-All	baseline 2026-12-06
-All codes	baseline 2026-12-06
-All memos	baseline 2026-12-06
-All students (…, … read)	baseline 2026-12-06
-All … you coded differently are	baseline 2026-12-06
-Alpha	baseline 2026-12-06
-Also put in the … that … an answer	baseline 2026-12-06
-An explanation of a process	baseline 2026-12-06
-Anchor example:	baseline 2026-12-06
-Answer	baseline 2026-12-06
-Answer fingerprint	baseline 2026-12-06
-Answer id	baseline 2026-12-06
-Answers	baseline 2026-12-06
-Answers coded since	baseline 2026-12-06
-Answers coded “…”	baseline 2026-12-06
-Answers in the … “…”	baseline 2026-12-06
-Answers in “…”	baseline 2026-12-06
-Answers looked at	baseline 2026-12-06
-Answers no code fits	baseline 2026-12-06
-Answers per bar	baseline 2026-12-06
-Answers to this question	baseline 2026-12-06
-Answers … to …: …	baseline 2026-12-06
+A codebook file for a second coder	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
+A new code, or one you have	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+A note on round … (optional)	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
+A spread across groups	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+A table of people by themes, with summaries	field: Gale et al. 2013, the matrix in plain words
+Abductive analysis	field: Timmermans and Tavory 2012
+About	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+About the fingerprint	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+About the fingerprints	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+About this file	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Add	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Add a code or category Choose one …	field: memo linked to a code or category (Charmaz 2014); plain: choose
+Add a code, in your own words	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Add a form of your own, such as nynorsk “tverrfagleg”	guide (Code the uses: one use is one occurrence of a search term; Search terms)
+Add a word or phrase to check A	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Add code	software: New code / add a code to the codebook (NVivo, MAXQDA)
+Add form	guide (Code the uses: one use is one occurrence of a search term; Search terms)
+Add relation	software: NVivo relationships
+Add steps	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
+Add steps from another method	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
+Add the steps of	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
+Add to search terms	guide (search terms)
+Add … theory	field: Timmermans and Tavory 2012, theories you bring
+Added the steps of …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+After I have coded	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Agreement	field: intercoder agreement (Krippendorff 2019)
+Agreement between coders	field: intercoder agreement (Krippendorff 2019)
+All	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+All codes	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+All memos	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
+All students (…, … read)	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+All … you coded differently are	guide (Second coder; Send it to your partner, they import it)
+Alpha	field: Krippendorff 2019, alpha
+Also put in the … that … an answer	plain: counts and short list texts beside an item
+An explanation of a process	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Anchor example:	field: Mayring 2014, anchor example
+Answer	plain: the things in the data file (answer, student, question); interview only on transcript files
+Answer fingerprint	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Answer id	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Answers	plain: the things in the data file (answer, student, question); interview only on transcript files
+Answers coded since	field: Guest et al. 2020, run length since the last new code
+Answers coded “…”	plain: the things in the data file (answer, student, question); interview only on transcript files
+Answers in the … “…”	plain: the things in the data file (answer, student, question); interview only on transcript files
+Answers in “…”	plain: the things in the data file (answer, student, question); interview only on transcript files
+Answers looked at	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Answers no code fits	guide (kept list)
+Answers per bar	guide
+Answers to this question	plain: the things in the data file (answer, student, question); interview only on transcript files
+Answers … to …: …	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
 Applied “…” to … (…)	software: ATLAS.ti "Apply codes" (audit trail line)
 Apply code “…”	software: ATLAS.ti "Apply codes"; guide row "Applying a code"
-Audit trail	baseline 2026-12-06
-Audit trail: …	baseline 2026-12-06
-Axial coding	baseline 2026-12-06
-BERTopic-style clustering (UMAP to 5 dimensions, then HDBSCAN)	baseline 2026-12-06
-Back to file order	baseline 2026-12-06
-Back to …	baseline 2026-12-06
-Before the first guide question	baseline 2026-12-06
-Blind coding (groups hidden)	baseline 2026-12-06
-Both	baseline 2026-12-06
+Audit trail	guide (kept list; Lincoln and Guba 1985)
+Audit trail: …	guide (kept list; Lincoln and Guba 1985)
+Axial coding	field: Strauss and Corbin 1990
+BERTopic-style clustering (UMAP to 5 dimensions, then HDBSCAN)	field: Grootendorst 2022, BERTopic
+Back to file order	guide (Code the uses: one use is one occurrence of a search term; Search terms)
+Back to …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Before the first guide question	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Blind coding (groups hidden)	guide
+Both	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Both applied it	software: ATLAS.ti "Apply codes"
-Boyatzis (1998); Guest and colleagues (2012)	baseline 2026-12-06
+Boyatzis (1998); Guest and colleagues (2012)	field: citation
 Boyatzis 1998	field: citation (coding reliability thematic analysis)
 Braun and Clarke 2006, 2021	field: citation
-Braun and Clarke’s reflexive variant	baseline 2026-12-06
-By answer	baseline 2026-12-06
-By coded segment	baseline 2026-12-06
-By group	baseline 2026-12-06
-By student	baseline 2026-12-06
-By whole answer	baseline 2026-12-06
-Cancel	baseline 2026-12-06
-Case	baseline 2026-12-06
-Cases	baseline 2026-12-06
-Categories	baseline 2026-12-06
-Categories (manifest)	baseline 2026-12-06
-Categories (manifest) and themes (latent)	baseline 2026-12-06
-Categories by group	baseline 2026-12-06
-Categories of description	baseline 2026-12-06
-Categories that describe what is said	baseline 2026-12-06
-Categories with quotes	baseline 2026-12-06
-Category	baseline 2026-12-06
-Category definition and level of abstraction	baseline 2026-12-06
-Category or code	baseline 2026-12-06
-Category or theme	baseline 2026-12-06
-Cell …	baseline 2026-12-06
-Change counting rules	baseline 2026-12-06
-Change method	baseline 2026-12-06
-Change to yes	baseline 2026-12-06
-Change your own label	baseline 2026-12-06
-Changed	baseline 2026-12-06
-Changed a theory I bring: …	baseline 2026-12-06
-Changed my preconceptions	baseline 2026-12-06
-Changed the summary	baseline 2026-12-06
-Changed the … of “…”	baseline 2026-12-06
-Charmaz (2014)	baseline 2026-12-06
-Charmaz’s constructivist variant	baseline 2026-12-06
-Charted a summary	baseline 2026-12-06
-Charting into the matrix	baseline 2026-12-06
-Check against the data	baseline 2026-12-06
-Check before saving: …	baseline 2026-12-06
-Check how we read your table	baseline 2026-12-06
-Check the columns	baseline 2026-12-06
+Braun and Clarke’s reflexive variant	field: Braun and Clarke 2019, reflexive thematic analysis
+By answer	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+By coded segment	guide (coded segment, CAQDAS)
+By group	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+By student	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+By whole answer	plain: agreement counted per whole answer
+Cancel	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Case	software: REFI-QDA project exchange standard element names (NVivo, ATLAS.ti, MAXQDA, QualCoder)
+Cases	software: REFI-QDA project exchange standard element names (NVivo, ATLAS.ti, MAXQDA, QualCoder)
+Categories	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Categories (manifest)	field: Graneheim and Lundman 2004, manifest content as categories
+Categories (manifest) and themes (latent)	field: Graneheim and Lundman 2004
+Categories by group	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Categories of description	field: Marton 1986; Åkerlind 2005
+Categories that describe what is said	field: Marton 1986, categories of description in plain words
+Categories with quotes	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Category	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Category definition and level of abstraction	field: Mayring 2014, category definition and level of abstraction
+Category or code	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Category or theme	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Cell …	plain: the things in the data file (answer, student, question); interview only on transcript files
+Change counting rules	plain: opens the counting rules
+Change method	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Change to yes	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Change your own label	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Changed	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Changed a theory I bring: …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Changed my preconceptions	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Changed the summary	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Changed the … of “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Charmaz (2014)	field: citation
+Charmaz’s constructivist variant	field: Charmaz 2014, constructivist grounded theory
+Charted a summary	field: Gale et al. 2013, charting (audit trail line)
+Charting into the matrix	field: Gale et al. 2013, charting
+Check against the data	field: Mayring 2014 and Elo and Kyngäs 2008, checking categories against the material
+Check before saving: …	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Check how we read your table	plain: the table check, where the person confirms how the file is laid out (design round 25)
+Check the columns	plain: the table check, where the person confirms how the file is laid out (design round 25)
 Choose a file or drop it here Spreadsheet, Word or text transcripts, or .qdpx. Files are read on this computer and never uploaded.	plain: the same words, shortened (design round 23)
-Choose a method	baseline 2026-12-06
-Choose a student	baseline 2026-12-06
-Choose an example	baseline 2026-12-06
-Choose another example	baseline 2026-12-06
-Choose one	baseline 2026-12-06
-Choose the file to continue	baseline 2026-12-06
-Choose the whole sentence these words are in	baseline 2026-12-06
-Choose this use	baseline 2026-12-06
-Choose…	baseline 2026-12-06
-Chose	baseline 2026-12-06
-Chose when the computer helps: …	baseline 2026-12-06
-Chose “…” as a focused code	baseline 2026-12-06
-Chose … as the core category	baseline 2026-12-06
-Chosen	baseline 2026-12-06
-Classic (Glaser)	baseline 2026-12-06
+Choose a method	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Choose a student	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
+Choose an example	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
+Choose another example	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
+Choose one	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Choose the file to continue	plain: start screen and error messages, say what happened
+Choose the whole sentence these words are in	guide (coded segment; plain words for a selection)
+Choose this use	guide (Code the uses: one use is one occurrence of a search term; Search terms)
+Choose…	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Chose	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Chose when the computer helps: …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Chose “…” as a focused code	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Chose … as the core category	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Chosen	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Classic (Glaser)	field: Glaser 1978, classic grounded theory
 Classic, Glaser 1978	field: citation
-Cleared the summary	baseline 2026-12-06
-Cleared the … of “…”	baseline 2026-12-06
-Cleared what makes “…” different	baseline 2026-12-06
-Cleared what separates “…” and “…”	baseline 2026-12-06
-Cleared …	baseline 2026-12-06
-Close	baseline 2026-12-06
-Close Esc	baseline 2026-12-06
-Close the list	baseline 2026-12-06
-Closeness	baseline 2026-12-06
-Cluster …	baseline 2026-12-06
-Clustering method	baseline 2026-12-06
-Clusters and topic models	baseline 2026-12-06
-Code	baseline 2026-12-06
-Code all answers	baseline 2026-12-06
-Code all questions	baseline 2026-12-06
-Code for the whole answer	baseline 2026-12-06
-Code for the …	baseline 2026-12-06
-Code for these words	baseline 2026-12-06
-Code for these …	baseline 2026-12-06
-Code from your codebook, or a new one	baseline 2026-12-06
-Code interview and survey answers, with similar answers beside each one	baseline 2026-12-06
-Code the answers	baseline 2026-12-06
-Code the rest	baseline 2026-12-06
+Cleared the summary	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Cleared the … of “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Cleared what makes “…” different	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Cleared what separates “…” and “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Cleared …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Close	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Close Esc	software: standard control word (Apple HIG, Microsoft Windows app guidelines); the letter is its key
+Close the list	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Cluster …	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+Clustering method	field: clustering (Grimmer, Roberts and Stewart 2022)
+Clusters and topic models	field: Grimmer, Roberts and Stewart 2022
+Code	software: REFI-QDA project exchange standard element names (NVivo, ATLAS.ti, MAXQDA, QualCoder)
+Code all answers	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Code all questions	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Code for the whole answer	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Code for the …	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Code for these words	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Code for these …	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Code from your codebook, or a new one	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Code interview and survey answers, with similar answers beside each one	plain: start screen line, names the first-version goal (Ane, 3 Dec)
+Code the answers	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Code the rest	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Code the selection (C)	software: NVivo "Code Selection"
-Code the uses	baseline 2026-12-06
-Code to check	baseline 2026-12-06
-Code … only	baseline 2026-12-06
+Code the uses	guide
+Code to check	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Code … only	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Test the codebook, then code	plain: design round 36 (Fereday and Muir-Cochrane's stage 2, testing the codes, before applying them)
-Codebook	baseline 2026-12-06
-Codebook (template analysis)	baseline 2026-12-06
-Codebook (template)	baseline 2026-12-06
-Codebook entry for …	baseline 2026-12-06
-Codebook for NVivo, ATLAS.ti or MAXQDA	baseline 2026-12-06
-Codebook from theory	baseline 2026-12-06
-Codebook versions	baseline 2026-12-06
-Codebook with definitions	baseline 2026-12-06
-Coded parts	baseline 2026-12-06
+Codebook	guide (kept list)
+Codebook (template analysis)	field: King 2012, template analysis
+Codebook (template)	field: King 2012, template
+Codebook entry for …	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
+Codebook for NVivo, ATLAS.ti or MAXQDA	software: REFI-QDA codebook (.qdc)
+Codebook from theory	field: Fereday and Muir-Cochrane 2006, a priori codebook
+Codebook versions	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Codebook with definitions	field: Boyatzis 1998, codebook entries
+Coded parts	guide (coded segment)
 Coded “…”	guide
-Coder	baseline 2026-12-06
-Codes	baseline 2026-12-06
-Codes by group	baseline 2026-12-06
-Codes for the core	baseline 2026-12-06
-Codes for this answer	baseline 2026-12-06
-Codes in no theme yet	baseline 2026-12-06
-Codes in no … yet	baseline 2026-12-06
-Codes in …	baseline 2026-12-06
+Coder	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Codes	software: REFI-QDA project exchange standard element names (NVivo, ATLAS.ti, MAXQDA, QualCoder)
+Codes by group	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Codes for the core	field: Glaser 1978, selective coding
+Codes for this answer	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Codes in no theme yet	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Codes in no … yet	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Codes in …	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Codes were applied to whole answers	software: ATLAS.ti "Apply codes"
-Codes without a memo	baseline 2026-12-06
-Codes you already have	baseline 2026-12-06
-Codes you have	baseline 2026-12-06
+Codes without a memo	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Codes you already have	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Codes you have	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Codes, then categories, step by step more abstract	field: Elo and Kyngäs 2008 (open coding, creating categories, abstraction)
-Codes: …	baseline 2026-12-06
-Coding	baseline 2026-12-06
-Coding agenda: definition, anchor example, coding rule	baseline 2026-12-06
-Coding all questions again	baseline 2026-12-06
-Coding and categories	baseline 2026-12-06
-Coding and revising the template	baseline 2026-12-06
-Coding one question at a time: …	baseline 2026-12-06
-Coding reliability	baseline 2026-12-06
-Coding rule	baseline 2026-12-06
-Coding rule:	baseline 2026-12-06
+Codes: …	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Coding	software: REFI-QDA project exchange standard element names (NVivo, ATLAS.ti, MAXQDA, QualCoder)
+Coding agenda: definition, anchor example, coding rule	field: Mayring 2014, coding agenda
+Coding all questions again	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Coding and categories	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Coding and revising the template	field: King 2012, revising the template
+Coding one question at a time: …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Coding reliability	field: Boyatzis 1998; Braun and Clarke 2021, coding reliability approach
+Coding rule	field: Mayring 2014, coding rule
+Coding rule:	field: Mayring 2014, coding rule
 Coding rule (optional)	plain: template analysis keeps the rule optional (King 2012)
 Column name for …	plain: names a column of the reshaped table
-Column …	baseline 2026-12-06
-Compare by	baseline 2026-12-06
-Compare groups	baseline 2026-12-06
-Compare this answer with The most similar answers …	baseline 2026-12-06
-Compare your coding	baseline 2026-12-06
-Computational (Nelson)	baseline 2026-12-06
-Computational tools: unit of analysis set to …	baseline 2026-12-06
+Column …	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Compare by	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Compare groups	guide (kept list)
+Compare this answer with The most similar answers …	plain: the things in the data file (answer, student, question); interview only on transcript files
+Compare your coding	guide (Second coder; Send it to your partner, they import it)
+Computational (Nelson)	field: Nelson 2020, computational grounded theory
+Computational tools: unit of analysis set to …	guide (audit trail line)
 Computational, Nelson 2020	field: citation (computational grounded theory)
-Concordance	baseline 2026-12-06
-Concordance (keyword in context)	baseline 2026-12-06
+Concordance	guide
+Concordance (keyword in context)	guide
 Concordance line	guide
-Concordance lines	baseline 2026-12-06
-Concordance…	baseline 2026-12-06
-Condensed meaning unit	baseline 2026-12-06
-Connect codes	baseline 2026-12-06
-Constant comparison	baseline 2026-12-06
-Constructivist (Charmaz)	baseline 2026-12-06
+Concordance lines	guide
+Concordance…	guide
+Condensed meaning unit	guide (Graneheim and Lundman 2004)
+Connect codes	field: relating codes (Strauss and Corbin 1990); NVivo relationships
+Constant comparison	guide (kept list; Glaser and Strauss 1967)
+Constructivist (Charmaz)	field: Charmaz 2014, constructivist grounded theory
 Constructivist, Charmaz 2014	field: citation
 Continue at …	guide
-Conventional	baseline 2026-12-06
-Copy of the file, with the answer text	baseline 2026-12-06
-Copy the draft	baseline 2026-12-06
-Core category	baseline 2026-12-06
-Core category (none chosen yet) …	baseline 2026-12-06
-Corpus tools	baseline 2026-12-06
-Could not load … (…)	baseline 2026-12-06
-Could not open the file: …	baseline 2026-12-06
-Count it	baseline 2026-12-06
-Count it again	baseline 2026-12-06
-Count them	baseline 2026-12-06
-Counting rules	baseline 2026-12-06
-Counting…	baseline 2026-12-06
-Counts and quotes per category	baseline 2026-12-06
-Counts and tables	baseline 2026-12-06
-Counts per category	baseline 2026-12-06
-Counts per code per group	baseline 2026-12-06
-Counts per group, student and answer	baseline 2026-12-06
-Course codes	baseline 2026-12-06
-Data stored in this browser	baseline 2026-12-06
-Date	baseline 2026-12-06
-De-identification	baseline 2026-12-06
-De-identification: hid a detail selected while reading (…)	baseline 2026-12-06
-De-identification: imported … from “…”…	baseline 2026-12-06
-De-identification: replaced a word with placeholders (…; …)	baseline 2026-12-06
-De-identification: rewrote a placeholder label	baseline 2026-12-06
-De-identification: went back to the numbered placeholder	baseline 2026-12-06
-De-identify	baseline 2026-12-06
-Decide one by one	baseline 2026-12-06
-Decide use by use	baseline 2026-12-06
-Decision	baseline 2026-12-06
-Defining and naming	baseline 2026-12-06
-Defining and naming themes	baseline 2026-12-06
-Definition	baseline 2026-12-06
-Definition …	baseline 2026-12-06
-Delete	baseline 2026-12-06
-Delete copy	baseline 2026-12-06
-Delete everything	baseline 2026-12-06
-Delete everything temakart keeps	baseline 2026-12-06
-Derivation of themes	baseline 2026-12-06
-Description	baseline 2026-12-06
-Description of the coding tree	baseline 2026-12-06
-Details	baseline 2026-12-06
-Directed	baseline 2026-12-06
-Directed content analysis	baseline 2026-12-06
-Done Esc	baseline 2026-12-06
-Down	baseline 2026-12-06
-Draft categories	baseline 2026-12-06
-Earlier versions	baseline 2026-12-06
-Edit	baseline 2026-12-06
-Elo and Kyngäs	baseline 2026-12-06
+Conventional	field: Hsieh and Shannon 2005
+Copy of the file, with the answer text	plain: privacy and storage text, checked to be exactly true (design lessons: privacy text)
+Copy the draft	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Core category	field: Glaser 1978
+Core category (none chosen yet) …	field: Glaser 1978, core category
+Corpus tools	guide
+Could not load … (…)	plain: start screen and error messages, say what happened
+Could not open the file: …	plain: start screen and error messages, say what happened
+Count it	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
+Count it again	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
+Count them	plain: parts of the Help on how similar answers are found (design round 13)
+Counting rules	plain: the rules for what counts as a word (design round 2)
+Counting…	plain: parts of the Help on how similar answers are found (design round 13)
+Counts and quotes per category	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Counts and tables	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Counts per category	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Counts per code per group	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Counts per group, student and answer	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Course codes	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Data stored in this browser	guide
+Date	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+De-identification	field: de-identification (Datatilsynet; GDPR recital 26)
+De-identification: imported … from “…”…	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+De-identification: replaced a word with placeholders (…; …)	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+De-identification: rewrote a placeholder label	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+De-identification: went back to the numbered placeholder	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+De-identify	guide (kept list)
+Decide one by one	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Decide use by use	guide (Code the uses: one use is one occurrence of a search term; Search terms)
+Decision	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Defining and naming	field: Braun and Clarke 2021, phase 5 (short form)
+Defining and naming themes	field: Braun and Clarke 2021, phase 5
+Definition	guide (kept list)
+Definition …	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
+Delete	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Delete copy	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Delete everything	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Delete everything temakart keeps	plain: privacy and storage text, checked to be exactly true (design lessons: privacy text)
+Derivation of themes	field: COREQ item 25 (Tong, Sainsbury and Craig 2007)
+Description	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Description of the coding tree	field: COREQ item 24 (Tong, Sainsbury and Craig 2007)
+Details	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Directed	field: Hsieh and Shannon 2005
+Directed content analysis	field: Hsieh and Shannon 2005
+Done Esc	software: standard control word (Apple HIG, Microsoft Windows app guidelines); the letter is its key
+Down	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Draft categories	field: Elo and Kyngäs 2008; Mayring 2014, provisional categories
+Earlier versions	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
+Edit	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Elo and Kyngäs	field: citation (Elo and Kyngäs 2008)
 Elo and Kyngäs 2008	field: citation
-Embedding model	baseline 2026-12-06
-Embedding model: …, read …	baseline 2026-12-06
-Empty cell	baseline 2026-12-06
-End	baseline 2026-12-06
-Ended the loop after round …: …	baseline 2026-12-06
-Enter	baseline 2026-12-06
-Escape	baseline 2026-12-06
-Every answer to one question	baseline 2026-12-06
-Example answer	baseline 2026-12-06
-Example answer id	baseline 2026-12-06
-Examples	baseline 2026-12-06
-Expected … bytes, got …	baseline 2026-12-06
-Export my coding file	baseline 2026-12-06
-Export the codebook	baseline 2026-12-06
-Faculty	baseline 2026-12-06
-Familiarisation	baseline 2026-12-06
-Familiarisation: read …	baseline 2026-12-06
-Fereday and Muir-Cochrane	baseline 2026-12-06
-Fereday and Muir-Cochrane (2006)	baseline 2026-12-06
+Embedding model	guide
+Empty cell	field: Gale et al. 2013, empty matrix cell
+End	software: key name as printed on the keyboard
+Ended the loop after round …: …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Enter	software: key name as printed on the keyboard
+Escape	software: key name as printed on the keyboard
+Every answer to one question	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+Example answer	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Example answer id	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Examples	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Expected … bytes, got …	plain: start screen and error messages, say what happened
+Export my coding file	guide (Second coder; Send it to your partner, they import it)
+Export the codebook	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
+Faculty	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Familiarisation	guide (Braun and Clarke 2006)
+Familiarisation: read …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Fereday and Muir-Cochrane	field: citation (Fereday and Muir-Cochrane 2006)
+Fereday and Muir-Cochrane (2006)	field: citation
 Fereday and Muir-Cochrane 2006	field: citation
-File order	baseline 2026-12-06
-Files saved	baseline 2026-12-06
-Find a word, or the start of one	baseline 2026-12-06
-Find answers close to this code	baseline 2026-12-06
+File order	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+Files saved	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Find a word, or the start of one	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
+Find answers close to this code	plain: semantic search from a code (design round 14), finds similar answers
 Find answers close to this code in “…”	plain: names the step the search opens in (Norman, knowledge in the world); Lane A A2, 9 Dec
-First ideas about this interview	baseline 2026-12-06
-First ideas about this question	baseline 2026-12-06
+First ideas about this interview	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
+First ideas about this question	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
 Summary of this student	field: Fereday and Muir-Cochrane 2006 (summarising the data)
-First names	baseline 2026-12-06
-First template of codes	baseline 2026-12-06
-Focused code	baseline 2026-12-06
-Focused codes	baseline 2026-12-06
-Focused coding	baseline 2026-12-06
-For a method not listed here	baseline 2026-12-06
-For borderline answers: when does it count, and when not?	baseline 2026-12-06
-For the report	baseline 2026-12-06
-Format	baseline 2026-12-06
-Forms in the search	baseline 2026-12-06
-Framework matrix	baseline 2026-12-06
-Framework matrix with summaries, and quotes	baseline 2026-12-06
-Framework method	baseline 2026-12-06
-Frequency	baseline 2026-12-06
-Frequency as a bar	baseline 2026-12-06
+First names	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+First template of codes	field: King 2012, initial template
+Focused code	field: Charmaz 2014
+Focused codes	field: Charmaz 2014
+Focused coding	field: Charmaz 2014
+For a method not listed here	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+For borderline answers: when does it count, and when not?	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
+For the report	guide (Code the uses: one use is one occurrence of a search term; Search terms)
+Format	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Forms in the search	guide (Code the uses: one use is one occurrence of a search term; Search terms)
+Framework matrix	guide (kept list; Gale et al. 2013)
+Framework matrix with summaries, and quotes	field: Gale et al. 2013, charted matrix
+Framework method	field: Gale et al. 2013
+Frequency	guide
+Frequency as a bar	guide (Frequency)
 From a codebook you revise as you code	field: King 2012 (template analysis)
 From chosen words, counted first	field: Hsieh and Shannon 2005 (summative approach)
-From reading the answers	baseline 2026-12-06
+From reading the answers	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
 From theory, plus new codes from the answers	field: Fereday and Muir-Cochrane 2006 (hybrid inductive and deductive)
-Full model	baseline 2026-12-06
-GSDMM (Dirichlet multinomial mixture for short texts)	baseline 2026-12-06
-Gale and colleagues	baseline 2026-12-06
-Gale and colleagues (2013)	baseline 2026-12-06
-Generating initial themes	baseline 2026-12-06
-Glaser and Strauss (1967)	baseline 2026-12-06
-Glaser’s classic variant	baseline 2026-12-06
-Go through the skipped answers again	baseline 2026-12-06
-Go to step …	baseline 2026-12-06
-Go to …	baseline 2026-12-06
-Graneheim and Lundman	baseline 2026-12-06
+Full model	plain: the full embedding model, beside the light one (PR 58)
+GSDMM (Dirichlet multinomial mixture for short texts)	field: Yin and Wang 2014, GSDMM
+Gale and colleagues	field: citation (Gale et al. 2013)
+Gale and colleagues (2013)	field: citation
+Generating initial themes	field: Braun and Clarke 2021, phase 3
+Glaser and Strauss (1967)	field: citation
+Glaser’s classic variant	field: Glaser 1978, classic grounded theory
+Go through the skipped answers again	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Go to step …	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
+Go to …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Graneheim and Lundman	field: citation (Graneheim and Lundman 2004)
 Graneheim and Lundman 2004	field: citation
-Grounded theory	baseline 2026-12-06
-Group	baseline 2026-12-06
-Group codes into categories	baseline 2026-12-06
-Group under (not grouped) …	baseline 2026-12-06
-Group under (top level) …	baseline 2026-12-06
-Group “…” under	baseline 2026-12-06
+Grounded theory	field: Glaser and Strauss 1967
+Group	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Group codes into categories	guide (Elo and Kyngäs 2008)
+Group under (not grouped) …	guide
+Group under (top level) …	guide
+Group “…” under	guide
 Grouped the … “…” under “…”	plain: audit trail; the method’s word (category, theme), design round 47
-Grouped under	baseline 2026-12-06
+Grouped under	guide (Group under)
 Grouping	field: Elo and Kyngäs 2008 (open coding, grouping, categorisation, abstraction)
-Grouping and abstraction	baseline 2026-12-06
+Grouping and abstraction	field: Elo and Kyngäs 2008, grouping and abstraction
 Groups of codes are called	plain: old codebook file key, kept only to read codebook files saved before design round 47
 Categories are called	field: codebook file key; categories, themes or categories of description by method (design round 47)
 Help	software: NVivo, ATLAS.ti, MAXQDA (their Help menu); design round 23: one Help button per screen
-Hid similar answers again	baseline 2026-12-06
-Hidden	baseline 2026-12-06
-Hide again	baseline 2026-12-06
-Hide details	baseline 2026-12-06
-Hide how this is measured	baseline 2026-12-06
-Hide round details	baseline 2026-12-06
-Hide the answers you said no to	baseline 2026-12-06
-Hide the table	baseline 2026-12-06
-Hide them	baseline 2026-12-06
-Hide this student’s other answers	baseline 2026-12-06
-Home	baseline 2026-12-06
-How A relates to B	baseline 2026-12-06
-How do they relate?	baseline 2026-12-06
+Hid similar answers again	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Hidden	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Hide again	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Hide details	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Hide how this is measured	plain: privacy and storage text, checked to be exactly true (design lessons: privacy text)
+Hide round details	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
+Hide the answers you said no to	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
+Hide the table	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Hide them	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Hide this student’s other answers	plain: the things in the data file (answer, student, question); interview only on transcript files
+Home	software: key name as printed on the keyboard
+How A relates to B	software: NVivo relationship types
+How do they relate?	software: NVivo relationship types
 How do you get there?	plain: question heading over a method’s kinds
-How is the map made?	baseline 2026-12-06
-How is this measured?	baseline 2026-12-06
-Hsieh and Shannon	baseline 2026-12-06
+How is the map made?	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
+How is this measured?	plain: privacy and storage text, checked to be exactly true (design lessons: privacy text)
+Hsieh and Shannon	field: citation (Hsieh and Shannon 2005)
 Hsieh and Shannon 2005	field: citation
-Hybrid inductive and deductive	baseline 2026-12-06
-Id in the file	baseline 2026-12-06
-Id in the file: …	baseline 2026-12-06
-Import a codebook	baseline 2026-12-06
+Hybrid inductive and deductive	field: Fereday and Muir-Cochrane 2006, hybrid approach
+Id in the file	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Id in the file: …	software: REFI-QDA project exchange standard element names (NVivo, ATLAS.ti, MAXQDA, QualCoder); note text in the project file
+Import a codebook	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
 Import search terms	plain: as "Import a codebook"; backlog 6.7, a term list (dictionary file) from an earlier study
 Form of	plain: column head in the Search terms sheet, the word a search word belongs to (backlog 6.7)
 Could not read “…”: …	plain: error when a file cannot be read
-Import a newer file from your partner	baseline 2026-12-06
-Import my own coding file	baseline 2026-12-06
-Import my partner’s coding file	baseline 2026-12-06
-Import these codes	baseline 2026-12-06
-Imported a codebook with … from …	baseline 2026-12-06
-Imported … on … from the REFI-QDA project	baseline 2026-12-06
-In clusters of similar answers	baseline 2026-12-06
-In no category yet	baseline 2026-12-06
-In no theme yet	baseline 2026-12-06
-In no … yet	baseline 2026-12-06
-Include the embeddings	baseline 2026-12-06
-Indexing	baseline 2026-12-06
-Inductive category formation	baseline 2026-12-06
-Initial coding	baseline 2026-12-06
-Inside …	baseline 2026-12-06
-Integer	baseline 2026-12-06
+Import a newer file from your partner	guide (Second coder; Send it to your partner, they import it)
+Import my own coding file	guide (Second coder; Send it to your partner, they import it)
+Import my partner’s coding file	guide (Second coder; Send it to your partner, they import it)
+Import these codes	guide (Import)
+Imported a codebook with … from …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Imported … on … from the REFI-QDA project	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+In clusters of similar answers	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+In no category yet	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+In no theme yet	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+In no … yet	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Include the embeddings	guide (embeddings)
+Indexing	guide (kept list; Gale et al. 2013)
+Inductive category formation	field: Mayring 2014
+Initial coding	field: Charmaz 2014
+Inside …	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
+Integer	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Second coder	field: second coder (Boyatzis 1998; MacQueen and colleagues 1998), design round 60
-Interpreting	baseline 2026-12-06
-Interview	baseline 2026-12-06
-Interview …	baseline 2026-12-06
-Interviewer characteristics (bias, assumptions)	baseline 2026-12-06
-Judged the category “…” saturated: “…”	baseline 2026-12-06
-Keep here	baseline 2026-12-06
-Keep it	baseline 2026-12-06
-Keep my method	baseline 2026-12-06
-Kept as a quote	baseline 2026-12-06
-Kept as written	baseline 2026-12-06
-Keywords (keyness)	baseline 2026-12-06
-Kind	baseline 2026-12-06
-King (2012)	baseline 2026-12-06
+Interpreting	field: Gale et al. 2013, interpreting the data
+Interview	plain: the things in the data file (answer, student, question); interview only on transcript files
+Interview …	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Interviewer characteristics (bias, assumptions)	field: COREQ item 8 (Tong, Sainsbury and Craig 2007)
+Judged the category “…” saturated: “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Keep here	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Keep it	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Keep my method	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Kept as a quote	guide (Code the uses: one use is one occurrence of a search term; Search terms)
+Kept as written	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Keywords (keyness)	guide (kept list; AntConc)
+Kind	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+King (2012)	field: citation
 King 2012	field: citation (template analysis)
-Krippendorff (2019); Neuendorf (2017)	baseline 2026-12-06
-Krippendorff’s alpha	baseline 2026-12-06
-LDA (latent Dirichlet allocation)	baseline 2026-12-06
-Last codebook change, at answer	baseline 2026-12-06
-Last new code, at answer	baseline 2026-12-06
-Last session ….…	baseline 2026-12-06
-Laying out the map on this computer…	baseline 2026-12-06
-Laying out the map on this computer…%	baseline 2026-12-06
-Leave it out again	baseline 2026-12-06
-Leave out	baseline 2026-12-06
-Leave out another word, or count a stop word after all	baseline 2026-12-06
+Krippendorff (2019); Neuendorf (2017)	field: citation
+Krippendorff’s alpha	guide (kept list; Krippendorff 2019)
+LDA (latent Dirichlet allocation)	field: Blei, Ng and Jordan 2003
+Last codebook change, at answer	field: Guest et al. 2020, run of answers without codebook change
+Last new code, at answer	field: Guest et al. 2020, run of answers without new codes
+Last session ….…	plain: project overview and coming back (design round 3)
+Laying out the map on this computer…	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
+Laying out the map on this computer…%	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
+Leave it out again	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
+Leave out	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
+Leave out another word, or count a stop word after all	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
 Leave out as a stop word	field: stop word (corpus linguistics); backlog 2.2, leave a word out from its concordance
-Leave out spoken fillers too: …. Fillers and hedges can be data, so they are counted until you tick this.	baseline 2026-12-06
-Leave out stop words: common words such as “og”, “det” and “jeg” (list of …)	baseline 2026-12-06
-Leave out words used by fewer than students	baseline 2026-12-06
-Leave the group out	baseline 2026-12-06
-Leave them out	baseline 2026-12-06
+Leave out spoken fillers too: …. Fillers and hedges can be data, so they are counted until you tick this.	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
+Leave out stop words: common words such as “og”, “det” and “jeg” (list of …)	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
+Leave out words used by fewer than students	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
+Leave the group out	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Leave them out	plain: the table check, where the person confirms how the file is laid out (design round 25)
 Let the theory emerge: selective, then theoretical coding	field: Glaser 1978 (emergence, selective coding, theoretical coding)
-Light model	baseline 2026-12-06
+Light model	plain: the smaller embedding model (PR 58)
 Initial codes, then focused codes, memos throughout	field: Charmaz 2014 (initial coding, focused coding, memo-writing; design round 36)
-List	baseline 2026-12-06
-Local language models (chatbots)	baseline 2026-12-06
-Log-likelihood	baseline 2026-12-06
-Looks right	baseline 2026-12-06
-Loop	baseline 2026-12-06
-Loosely similar	baseline 2026-12-06
-Made	baseline 2026-12-06
+List	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Local language models (chatbots)	field: large language models run locally; chatbot is the everyday word
+Log-likelihood	guide (kept list; Rayson and Garside 2000)
+Looks right	plain: the table check, where the person confirms how the file is laid out (design round 25)
+Loop	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
+Loosely similar	guide (Similar answers; bands of cosine similarity)
+Made	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Made the … “…”…	plain: audit trail; the method’s word (category, theme), design round 47
 Made the code “…”	baseline 2026-12-06
 Made the code “…” in the codebook	baseline 2026-12-06
@@ -447,489 +443,509 @@ Mark saturated	baseline 2026-12-06
 Marton (1986)	baseline 2026-12-06
 Matched	baseline 2026-12-06
 Mayring (2014)	baseline 2026-12-06
+Made the code “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Made the code “…” in the codebook	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Made-up survey table (test data)	plain: the table check, where the person confirms how the file is laid out (design round 25)
+Made: …, temakart version …	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Make theme	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Map	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Map of all answers	guide
+Map of all answers (picture)	guide
+Map of all …. This is a picture: every … is also in the list. Arrow keys move between dots, Enter opens one in the list, Esc goes back to the list.	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
+Map of all …s	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
+Map with …, each shown by its count. The chosen one is drawn with a dashed outline. This is a picture: they are also listed beside it. Arrow keys move between them, Enter opens one.	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
+Mark saturated	field: Glaser and Strauss 1967, saturation judged by the analyst
+Marton (1986)	field: citation
+Matched	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Mayring (2014)	field: citation
 Mayring 2014, deductive	field: citation (Mayring 2014, deductive category application)
 Mayring 2014, inductive	field: citation (Mayring 2014, inductive category formation)
-Mayring, deductive	baseline 2026-12-06
-Mayring, inductive	baseline 2026-12-06
-Mayring’s deductive variant	baseline 2026-12-06
-Mayring’s inductive variant	baseline 2026-12-06
-Meaning units and coding	baseline 2026-12-06
-Memo	baseline 2026-12-06
+Mayring, deductive	field: Mayring 2014, deductive category application
+Mayring, inductive	field: Mayring 2014, inductive category formation
+Mayring’s deductive variant	field: Mayring 2014, deductive category application
+Mayring’s inductive variant	field: Mayring 2014, inductive category formation
+Meaning units and coding	field: Graneheim and Lundman 2004, meaning units
+Memo	guide (kept list)
 Memo on this relation	field: Charmaz 2014; Corbin and Strauss 2015 (a relation is written with its evidence)
-Memo on this relation (optional)	baseline 2026-12-06
-Memo … on … (…)	baseline 2026-12-06
-Memos	baseline 2026-12-06
-Memos by date	baseline 2026-12-06
-Memos in sorted order	baseline 2026-12-06
-Memos on codes	baseline 2026-12-06
-Memos on the project	baseline 2026-12-06
-Memos on this answer	baseline 2026-12-06
-Memos that quote an answer	baseline 2026-12-06
-Merge with another code	baseline 2026-12-06
-Merge “…” into	baseline 2026-12-06
-Merge …	baseline 2026-12-06
-Merged the code “…” into “…” (…)…	baseline 2026-12-06
-Merged “…” into “…”.…	baseline 2026-12-06
-Method	baseline 2026-12-06
-Method id	baseline 2026-12-06
-Methodological orientation and theory	baseline 2026-12-06
-Methods	baseline 2026-12-06
-Methods section draft	baseline 2026-12-06
-More like these	baseline 2026-12-06
-Most different …	baseline 2026-12-06
-Most similar answers	baseline 2026-12-06
-Most used words	baseline 2026-12-06
-Move 0 answers	baseline 2026-12-06
-Move down	baseline 2026-12-06
-Move to	baseline 2026-12-06
-Move up	baseline 2026-12-06
-Move “…” down	baseline 2026-12-06
-Move “…” up	baseline 2026-12-06
-Move …	baseline 2026-12-06
+Memo on this relation (optional)	field: memo writing (Charmaz 2014)
+Memo … on … (…)	software: REFI-QDA project exchange standard element names (NVivo, ATLAS.ti, MAXQDA, QualCoder); note text in the project file
+Memos	guide (kept list)
+Memos by date	guide
+Memos in sorted order	field: Glaser 1978, theoretical sorting
+Memos on codes	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Memos on the project	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
+Memos on this answer	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
+Memos that quote an answer	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Merge with another code	software: Merge codes (NVivo, ATLAS.ti, MAXQDA)
+Merge “…” into	software: Merge codes (NVivo, ATLAS.ti, MAXQDA)
+Merge …	software: Merge codes (NVivo, ATLAS.ti, MAXQDA)
+Merged the code “…” into “…” (…)…	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Merged “…” into “…”.…	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Method	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Method id	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Methodological orientation and theory	field: COREQ item 9 (Tong, Sainsbury and Craig 2007)
+Methods	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Methods section draft	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+More like these	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
+Most different …	plain: the things in the data file (answer, student, question); interview only on transcript files
+Most similar answers	guide (Similar answers)
+Most used words	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
+Move 0 answers	plain: counts and short list texts beside an item
+Move down	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Move to	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Move up	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Move “…” down	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Move “…” up	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Move …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Moved the … “…” to the top level	plain: audit trail; the method’s word, design round 47
-Moved the code “…” to …	baseline 2026-12-06
-Moved “…” … in the outcome space	baseline 2026-12-06
-NMF (non-negative matrix factorisation of TF-IDF)	baseline 2026-12-06
-Name	baseline 2026-12-06
-Names and definitions	baseline 2026-12-06
-Negative cases	baseline 2026-12-06
-New code	baseline 2026-12-06
-New code for the codebook	baseline 2026-12-06
-New codes	baseline 2026-12-06
-New codes per … answers coded. Arrow keys move between the bars; Enter lists the answers that brought new codes.	baseline 2026-12-06
-New memo	baseline 2026-12-06
-New theme	baseline 2026-12-06
-New theme, in your own words	baseline 2026-12-06
-New …	baseline 2026-12-06
-New …, in your own words	baseline 2026-12-06
-Next J	baseline 2026-12-06
+Moved the code “…” to …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Moved “…” … in the outcome space	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+NMF (non-negative matrix factorisation of TF-IDF)	field: Lee and Seung 1999, NMF
+Name	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Names and definitions	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Negative cases	guide (kept list)
+New code	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+New code for the codebook	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+New codes	field: Guest et al. 2006, new codes per run
+New codes per … answers coded. Arrow keys move between the bars; Enter lists the answers that brought new codes.	guide (saturation curve; screen reader text)
+New memo	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+New theme	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+New theme, in your own words	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+New …	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+New …, in your own words	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Next J	software: standard control word (Apple HIG, Microsoft Windows app guidelines); the letter is its key
 Next answer …	plain: names the move, as "Next interview" on Familiarisation (design round 24)
-Next question …	baseline 2026-12-06
-Next similar …	baseline 2026-12-06
-Next unread …	baseline 2026-12-06
-Next …	baseline 2026-12-06
-Next: …	baseline 2026-12-06
-No	baseline 2026-12-06
-No answer marked surprising yet	baseline 2026-12-06
-No codes yet	baseline 2026-12-06
-No core category chosen	baseline 2026-12-06
-No longer judges the category “…” saturated	baseline 2026-12-06
-No method chosen yet	baseline 2026-12-06
-No such field: …	baseline 2026-12-06
-No surprising answers yet	baseline 2026-12-06
-No themes yet	baseline 2026-12-06
-None chosen	baseline 2026-12-06
-None fits …	baseline 2026-12-06
-Norwegian model	baseline 2026-12-06
-Not about the core …	baseline 2026-12-06
-Not built yet	baseline 2026-12-06
-Not decided	baseline 2026-12-06
-Not identifying	baseline 2026-12-06
-Not identifying N	baseline 2026-12-06
-Not in a category	baseline 2026-12-06
-Not now	baseline 2026-12-06
-Not read yet	baseline 2026-12-06
-Not this	baseline 2026-12-06
-Not under any of the … yet	baseline 2026-12-06
-Not yet	baseline 2026-12-06
-Note	baseline 2026-12-06
-Note: …	baseline 2026-12-06
-Notes	baseline 2026-12-06
-Number of data coders	baseline 2026-12-06
-Number of topics	baseline 2026-12-06
+Next question …	plain: the things in the data file (answer, student, question); interview only on transcript files
+Next similar …	plain: the things in the data file (answer, student, question); interview only on transcript files
+Next unread …	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+Next …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Next: …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+No	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+No answer marked surprising yet	field: Timmermans and Tavory 2012, surprising findings
+No codes yet	plain: empty state of the code list
+No core category chosen	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+No longer judges the category “…” saturated	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+No method chosen yet	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+No such field: …	plain: start screen and error messages, say what happened
+No surprising answers yet	field: Timmermans and Tavory 2012, surprising findings
+No themes yet	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+None chosen	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+None fits …	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Norwegian model	plain: embedding model trained on Norwegian (NB-SBERT, H10)
+Not about the core …	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Not built yet	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
+Not decided	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Not identifying	guide (kept list)
+Not identifying N	guide (kept list; N is the key)
+Not in a category	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Not now	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Not read yet	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+Not this	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
+Not under any of the … yet	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Not yet	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Note	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Note: …	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Notes	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Number of data coders	field: COREQ item 23 (Tong, Sainsbury and Craig 2007)
+Number of topics	field: topic models, K (Blei, Ng and Jordan 2003)
 On the method page	plain: names the place, as the Project menu does
-One row per answer (CSV)	baseline 2026-12-06
-One student’s words	baseline 2026-12-06
-One whole interview at a time	baseline 2026-12-06
-Only A	baseline 2026-12-06
-Only B	baseline 2026-12-06
-Only answers to other questions	baseline 2026-12-06
-Only you	baseline 2026-12-06
-Only …	baseline 2026-12-06
+One row per answer (CSV)	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+One student’s words	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
+One whole interview at a time	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+Only A	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Only B	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Only answers to other questions	plain: the things in the data file (answer, student, question); interview only on transcript files
+Only you	guide (Second coder; Send it to your partner, they import it)
+Only …	guide (Second coder; Send it to your partner, they import it)
 Back to step …	plain: returns to the numbered step this one is built on (design round Moving on early)
 Open Grouping	field: Elo and Kyngäs 2008
-Open coding	baseline 2026-12-06
-Open in codebook	baseline 2026-12-06
-Open in the list	baseline 2026-12-06
-Open in …	baseline 2026-12-06
-Open the answer	baseline 2026-12-06
-Open the code	baseline 2026-12-06
-Open the codebook	baseline 2026-12-06
+Open coding	field: Glaser 1978; Strauss and Corbin 1990
+Open in codebook	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Open in the list	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Open in …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Open the answer	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Open the code	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Open the codebook	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Your codes and notes	plain: the codes and memos a reflexive analysis keeps (Braun and Clarke 2021: no fixed codebook)
-Open the project	baseline 2026-12-06
+Open the project	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Open …	plain: opens a route step by its name (design round 24)
-Order File order A spread across groups	baseline 2026-12-06
-Order …	baseline 2026-12-06
-Other capitalised words	baseline 2026-12-06
-Outcome space	baseline 2026-12-06
-Outcome space, most inclusive first	baseline 2026-12-06
-Outliers	baseline 2026-12-06
-Outliers and surprises	baseline 2026-12-06
-Outline	baseline 2026-12-06
-Overview	baseline 2026-12-06
-Paragraph	baseline 2026-12-06
-Pattern confirmation	baseline 2026-12-06
-Pattern detection	baseline 2026-12-06
-Pattern refinement	baseline 2026-12-06
-Person	baseline 2026-12-06
-Phenomenography	baseline 2026-12-06
-Places and institutions	baseline 2026-12-06
-Predicts: …	baseline 2026-12-06
-Preliminary coding	baseline 2026-12-06
-Previous K	baseline 2026-12-06
-Project	baseline 2026-12-06
-Project for NVivo, ATLAS.ti or MAXQDA (REFI-QDA)	baseline 2026-12-06
-Project overview	baseline 2026-12-06
-Qualitative content analysis	baseline 2026-12-06
-Quantitative content analysis	baseline 2026-12-06
-Question	baseline 2026-12-06
-Question number	baseline 2026-12-06
-Question …	baseline 2026-12-06
+Order File order A spread across groups	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+Order …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Other capitalised words	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Outcome space	field: Marton 1986; Åkerlind 2005
+Outcome space, most inclusive first	field: Åkerlind 2005, hierarchy of inclusiveness
+Outliers	guide (kept list)
+Outliers and surprises	guide (Outliers; Timmermans and Tavory 2012 surprises)
+Outline	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
+Overview	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Paragraph	field: unit of analysis (Krippendorff 2019)
+Pattern confirmation	field: Nelson 2020
+Pattern detection	field: Nelson 2020
+Pattern refinement	field: Nelson 2020
+Person	plain: the things in the data file (answer, student, question); interview only on transcript files
+Phenomenography	field: Marton 1986
+Places and institutions	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Predicts: …	field: Timmermans and Tavory 2012, what a theory predicts
+Preliminary coding	field: King 2012, preliminary coding
+Previous K	software: standard control word (Apple HIG, Microsoft Windows app guidelines); the letter is its key
+Project	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Project for NVivo, ATLAS.ti or MAXQDA (REFI-QDA)	software: REFI-QDA project (.qdpx)
+Project overview	plain: project overview and coming back (design round 3)
+Qualitative content analysis	field: Mayring 2014; Elo and Kyngäs 2008
+Quantitative content analysis	field: Krippendorff 2019; Neuendorf 2017
+Question	plain: the things in the data file (answer, student, question); interview only on transcript files
+Question number	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Question …	plain: the things in the data file (answer, student, question); interview only on transcript files
 Question: …	plain: the survey question an answer belongs to
-Quotations presented	baseline 2026-12-06
-Quote	baseline 2026-12-06
-Quotes	baseline 2026-12-06
-Quotes as a spreadsheet	baseline 2026-12-06
-Quotes for the report	baseline 2026-12-06
-Quotes not under any of your … yet	baseline 2026-12-06
-Random seed	baseline 2026-12-06
-Rank	baseline 2026-12-06
-Read	baseline 2026-12-06
-Read (…)	baseline 2026-12-06
-Read and code	baseline 2026-12-06
-Read and code whole answers	baseline 2026-12-06
+Quotations presented	field: COREQ item 29 (Tong, Sainsbury and Craig 2007)
+Quote	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Quotes	field: illustrative quotes (Braun and Clarke 2006)
+Quotes as a spreadsheet	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Quotes for the report	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Quotes not under any of your … yet	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Random seed	guide (kept list)
+Rank	software: AntConc word list column
+Read	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+Read (…)	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+Read and code	guide (kept list)
+Read and code whole answers	guide (Read and code)
 Read as …, one per row	plain: the table reshaped to one answer per row (long format)
-Read every answer to one question	baseline 2026-12-06
-Read one whole interview	baseline 2026-12-06
-Read the answers	baseline 2026-12-06
-Read these	baseline 2026-12-06
-Rechecked “…” for …: still fits	baseline 2026-12-06
-Referential aspect: what it is seen as …	baseline 2026-12-06
-Reflexive	baseline 2026-12-06
-Reflexive (Braun and Clarke)	baseline 2026-12-06
-Relate categories and codes	baseline 2026-12-06
-Related …	baseline 2026-12-06
-Reload to update	baseline 2026-12-06
-Remember this file on this computer …	baseline 2026-12-06
-Remembered similar answers and map	baseline 2026-12-06
-Remembered similar answers and map, …	baseline 2026-12-06
-Remove	baseline 2026-12-06
-Remove from search terms	baseline 2026-12-06
-Remove from these words	baseline 2026-12-06
-Remove from this answer	baseline 2026-12-06
-Remove from this browser	baseline 2026-12-06
-Remove the code … from this answer	baseline 2026-12-06
+Read every answer to one question	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+Read one whole interview	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+Read the answers	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+Read these	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
+Rechecked “…” for …: still fits	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Referential aspect: what it is seen as …	field: Marton and Booth 1997, referential aspect
+Reflexive	field: Braun and Clarke 2019, reflexive thematic analysis
+Reflexive (Braun and Clarke)	field: Braun and Clarke 2019, reflexive thematic analysis
+Relate categories and codes	field: Strauss and Corbin 1990, relating categories
+Related …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Reload to update	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Remember this file on this computer …	plain: privacy and storage text, checked to be exactly true (design lessons: privacy text)
+Remembered similar answers and map	plain: privacy and storage text, checked to be exactly true (design lessons: privacy text)
+Remembered similar answers and map, …	plain: privacy and storage text, checked to be exactly true (design lessons: privacy text)
+Remove	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Remove from search terms	guide (Remove; search terms)
+Remove from these words	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Remove from this answer	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Remove from this browser	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Remove the code … from this answer	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Remove “…”	software: Remove, as on every other code button here
-Remove …	baseline 2026-12-06
-Removed the code “…”	baseline 2026-12-06
-Removed the relation: …	baseline 2026-12-06
-Rename	baseline 2026-12-06
+Remove …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Removed the code “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Removed the relation: …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Rename	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Renamed the … “…” to “…”	plain: audit trail; the method’s word, design round 47
-Renamed the code “…” to “…”	baseline 2026-12-06
-Replace all R	baseline 2026-12-06
-Replace here	baseline 2026-12-06
-Replace with a placeholder	baseline 2026-12-06
-Replace … R	baseline 2026-12-06
-Replaced with …	baseline 2026-12-06
-Report	baseline 2026-12-06
-Report with quotes	baseline 2026-12-06
-Reviewing themes	baseline 2026-12-06
-Reviewing themes: the answer from … fits “…”	baseline 2026-12-06
-Reviewing …	baseline 2026-12-06
-Round details	baseline 2026-12-06
-Row …	baseline 2026-12-06
-Running again with another seed	baseline 2026-12-06
-Same level as the one below	baseline 2026-12-06
-Saturation	baseline 2026-12-06
-Saturation curve (new codes)	baseline 2026-12-06
-Save	baseline 2026-12-06
-Save (.qdpx)	baseline 2026-12-06
-Save memo	baseline 2026-12-06
-Save name	baseline 2026-12-06
-Save note	baseline 2026-12-06
-Save the file…	baseline 2026-12-06
-Saved … (…) to this computer	baseline 2026-12-06
-Search terms	baseline 2026-12-06
-See its answers	baseline 2026-12-06
-See its …	baseline 2026-12-06
-Selected words	baseline 2026-12-06
-Selective coding	baseline 2026-12-06
-Selective coding: “…” relates to the core category	baseline 2026-12-06
-Sentence	baseline 2026-12-06
-Sentence pair	baseline 2026-12-06
-Sentiment analysis	baseline 2026-12-06
-Settings for the answers file from temakart	baseline 2026-12-06
-Share the codebook	baseline 2026-12-06
-Sheet	baseline 2026-12-06
-Short answer: the student’s own words count as the summary. Write one to replace them.	baseline 2026-12-06
-Shortest first	baseline 2026-12-06
-Show	baseline 2026-12-06
-Show all of this student’s answers	baseline 2026-12-06
-Show all …	baseline 2026-12-06
-Show all … codes	baseline 2026-12-06
-Show as a map	baseline 2026-12-06
-Show as a table	baseline 2026-12-06
-Show every use	baseline 2026-12-06
+Renamed the code “…” to “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Replace all R	software: standard control word (Apple HIG, Microsoft Windows app guidelines); the letter is its key
+Replace here	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Replace with a placeholder	guide
+Replace … R	software: standard control word (Apple HIG, Microsoft Windows app guidelines); the letter is its key
+Replaced with …	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Report	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Report with quotes	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Reviewing themes	field: Braun and Clarke 2021, phase 4
+Reviewing themes: the answer from … fits “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Reviewing …	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
+Round details	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
+Row …	plain: the things in the data file (answer, student, question); interview only on transcript files
+Running again with another seed	field: random seed rerun (Grimmer, Roberts and Stewart 2022), audit trail line
+Same level as the one below	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Saturation	guide (kept list)
+Saturation curve (new codes)	guide (Guest et al. 2006, 2020)
+Save	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Save (.qdpx)	software: REFI-QDA project file extension
+Save memo	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Save name	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Save note	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Save the file…	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Saved … (…) to this computer	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Search terms	guide
+See its answers	plain: counts and short list texts beside an item
+See its …	plain: counts and short list texts beside an item
+Selected words	guide (coded segment; plain words for a selection)
+Selective coding	field: Glaser 1978; Strauss and Corbin 1990
+Selective coding: “…” relates to the core category	field: Glaser 1978 (audit trail line)
+Sentence	field: unit of analysis (Krippendorff 2019)
+Sentence pair	plain: parts of the Help on how similar answers are found (design round 13)
+Sentiment analysis	field: sentiment analysis (Liu 2012)
+Settings for the answers file from temakart	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Share the codebook	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
+Sheet	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Short answer: the student’s own words count as the summary. Write one to replace them.	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
+Shortest first	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+Show	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Show all of this student’s answers	plain: the things in the data file (answer, student, question); interview only on transcript files
+Show all …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Show all … codes	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Show as a map	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Show as a table	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Show every use	guide (Code the uses: one use is one occurrence of a search term; Search terms)
 Show similar answers	plain: design round 25, the one button while coding blind ("similar answers" as in the guide)
-Show from now on	baseline 2026-12-06
-Show the answers as	baseline 2026-12-06
-Show the first …	baseline 2026-12-06
-Show the whole answer	baseline 2026-12-06
-Show the words	baseline 2026-12-06
-Show the … you said no to	baseline 2026-12-06
-Show this run	baseline 2026-12-06
-Show uses	baseline 2026-12-06
-Show words to check while reading	baseline 2026-12-06
-Show … more	baseline 2026-12-06
-Show … more of …	baseline 2026-12-06
-Showed similar answers for …	baseline 2026-12-06
-Showed similar answers from now on	baseline 2026-12-06
-Shown too	baseline 2026-12-06
-Similar	baseline 2026-12-06
-Similar answers	baseline 2026-12-06
-Similar answers while reading	baseline 2026-12-06
-Skip …	baseline 2026-12-06
-Software	baseline 2026-12-06
+Show from now on	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Show the answers as	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
+Show the first …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Show the whole answer	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
+Show the words	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Show the … you said no to	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
+Show this run	plain: one run of the clustering
+Show uses	guide (Code the uses: one use is one occurrence of a search term; Search terms)
+Show words to check while reading	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Show … more	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Show … more of …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Showed similar answers for …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Showed similar answers from now on	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Shown too	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Similar	guide (Similar answers; bands of cosine similarity)
+Similar answers	guide (kept list)
+Similar answers while reading	guide (Similar answers)
+Skip …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Software	field: COREQ item 27 (Tong, Sainsbury and Craig 2007)
 Something else: I’ll choose the tools myself	plain: for a method not listed
-Source …	baseline 2026-12-06
-Sources	baseline 2026-12-06
-Split “…”: moved … to … “…”	baseline 2026-12-06
-Split: move some answers	baseline 2026-12-06
-Start	baseline 2026-12-06
-Start from a codebook, theory or words	baseline 2026-12-06
-Start from the answers	baseline 2026-12-06
-Start reading	baseline 2026-12-06
-Start round …	baseline 2026-12-06
-Start something new	baseline 2026-12-06
-Started before methods were added	baseline 2026-12-06
-Static embedding models (model2vec)	baseline 2026-12-06
-Step … of …	baseline 2026-12-06
-Step … repeats	baseline 2026-12-06
-Step …, …	baseline 2026-12-06
-Steps … and … repeat	baseline 2026-12-06
-Still fits	baseline 2026-12-06
-Stopped studying … in the report	baseline 2026-12-06
-Strauss and Corbin (1990)	baseline 2026-12-06
-Straussian	baseline 2026-12-06
+Source …	software: REFI-QDA project exchange standard element names (NVivo, ATLAS.ti, MAXQDA, QualCoder)
+Sources	software: REFI-QDA project exchange standard element names (NVivo, ATLAS.ti, MAXQDA, QualCoder)
+Split “…”: moved … to … “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Split: move some answers	field: splitting a code (Saldaña 2021, recoding)
+Start	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Start from a codebook, theory or words	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Start from the answers	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Start reading	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+Start round …	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
+Start something new	plain: start screen and error messages, say what happened
+Started before methods were added	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Static embedding models (model2vec)	field: model2vec static embeddings (Tulkens and van Dongen 2024)
+Step … of …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Step … repeats	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
+Step …, …	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
+Steps … and … repeat	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
+Still fits	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
+Strauss and Corbin (1990)	field: citation
+Straussian	field: Strauss and Corbin 1990, the Straussian variant of grounded theory
 Straussian, Strauss and Corbin 1990	field: citation
-Structural aspect: what is discerned and in focus …	baseline 2026-12-06
-Student	baseline 2026-12-06
-Student …	baseline 2026-12-06
-Students	baseline 2026-12-06
-Students (familiarisation)	baseline 2026-12-06
-Students here	baseline 2026-12-06
-Students per group	baseline 2026-12-06
-Students with this code, filled when charted. Arrow keys move, Enter goes to the student.	baseline 2026-12-06
-Summarising the data	baseline 2026-12-06
-Summary for …	baseline 2026-12-06
-Summative	baseline 2026-12-06
-Summative content analysis	baseline 2026-12-06
-Surprises for the theories you bring	baseline 2026-12-06
-Swap A and B	baseline 2026-12-06
-Switched off: show words to check while reading	baseline 2026-12-06
-Switched on: show words to check while reading	baseline 2026-12-06
-Switched when the computer helps to: …	baseline 2026-12-06
-Switched …	baseline 2026-12-06
-Tab	baseline 2026-12-06
-Take … off this memo	baseline 2026-12-06
+Structural aspect: what is discerned and in focus …	field: Marton and Booth 1997, structural aspect
+Student	plain: the things in the data file (answer, student, question); interview only on transcript files
+Student …	plain: the things in the data file (answer, student, question); interview only on transcript files
+Students	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
+Students (familiarisation)	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
+Students here	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
+Students per group	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Students with this code, filled when charted. Arrow keys move, Enter goes to the student.	field: Gale et al. 2013, charting (screen reader text)
+Summarising the data	field: Ritchie and Spencer 1994, summarising in the matrix
+Summary for …	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
+Summative	field: Hsieh and Shannon 2005
+Summative content analysis	field: Hsieh and Shannon 2005
+Surprises for the theories you bring	field: Timmermans and Tavory 2012, surprising findings
+Swap A and B	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Switched off: show words to check while reading	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Switched on: show words to check while reading	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Switched when the computer helps to: …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Switched …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Tab	software: key name as printed on the keyboard
 Test categories against the answers	field: Åkerlind 2005 (testing categories against the data; design round 36)
-Text	baseline 2026-12-06
-Text in quotation marks	baseline 2026-12-06
-The answer you coded differently is	baseline 2026-12-06
-The aspect discerned here that the levels below do not discern	baseline 2026-12-06
-The categories are revised	baseline 2026-12-06
-The categories are saturated	baseline 2026-12-06
-The categories are stable	baseline 2026-12-06
-The code manual works	baseline 2026-12-06
-The coders agree	baseline 2026-12-06
-The coding agenda is revised	baseline 2026-12-06
-The different ways people see something	baseline 2026-12-06
-The framework is stable	baseline 2026-12-06
-The method you picked	baseline 2026-12-06
-The method’s authors leave this out: …	baseline 2026-12-06
-The most similar answers	baseline 2026-12-06
-The new code	baseline 2026-12-06
+Text	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Text in quotation marks	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+The answer you coded differently is	guide (Second coder; Send it to your partner, they import it)
+The aspect discerned here that the levels below do not discern	field: Åkerlind 2005, critical aspects between levels
+The categories are revised	field: Mayring 2014 and Elo and Kyngäs 2008, checking categories against the material
+The categories are saturated	field: Glaser and Strauss 1967, theoretical saturation as stop rule
+The categories are stable	field: Mayring 2014 and Elo and Kyngäs 2008, checking categories against the material
+The code manual works	field: Neuendorf 2017, codebook and coding form tested
+The coders agree	field: Krippendorff 2019, reliability as stop rule
+The coding agenda is revised	field: Mayring 2014, revision of the coding agenda
+The different ways people see something	field: Marton 1986, phenomenography in plain words
+The framework is stable	field: Gale et al. 2013, framework applied without new codes
+The method you picked	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+The method’s authors leave this out: …	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+The most similar answers	guide (Similar answers)
+The new code	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 The next answer in a random order, the same on every visit	plain: what Next answer does
-The overall meaning: what the phenomenon is in these answers	baseline 2026-12-06
-The sheet “…”	baseline 2026-12-06
-The template fits the data	baseline 2026-12-06
-The … against everything you read	baseline 2026-12-06
-The … closest from other students	baseline 2026-12-06
-Thematic analysis	baseline 2026-12-06
-Theme	baseline 2026-12-06
-Theme suggestions	baseline 2026-12-06
-Themes	baseline 2026-12-06
-Themes (latent)	baseline 2026-12-06
-Themes and counts	baseline 2026-12-06
-Themes and report	baseline 2026-12-06
-Themes that tell a story about the data	baseline 2026-12-06
-Themes with counts, agreement and quotes	baseline 2026-12-06
-Themes with quotes	baseline 2026-12-06
-Themes with quotes, beside the memos by date	baseline 2026-12-06
-Theoretical coding	baseline 2026-12-06
-Theoretical saturation	baseline 2026-12-06
-Theoretical sorting: put a memo under “…”	baseline 2026-12-06
-Theories you bring	baseline 2026-12-06
+The overall meaning: what the phenomenon is in these answers	field: Marton and Booth 1997, referential aspect in plain words
+The sheet “…”	plain: the table check, where the person confirms how the file is laid out (design round 25)
+The template fits the data	field: King 2012, final template
+The … against everything you read	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
+The … closest from other students	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
+Thematic analysis	field: Braun and Clarke 2006
+Theme	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Theme suggestions	guide
+Themes	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Themes (latent)	field: Graneheim and Lundman 2004, latent content as themes
+Themes and counts	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Themes and report	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Themes that tell a story about the data	field: Braun and Clarke 2006, themes as a story about the data
+Themes with counts, agreement and quotes	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Themes with quotes	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Themes with quotes, beside the memos by date	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Theoretical coding	field: Glaser 1978
+Theoretical saturation	field: Glaser and Strauss 1967
+Theoretical sorting: put a memo under “…”	field: Glaser 1978, theoretical sorting (audit trail line)
+Theories you bring	guide (kept list; Timmermans and Tavory 2012)
 Theory codes not found in the data	field: Fereday and Muir-Cochrane 2006; Hsieh and Shannon 2005 (codes without supporting data)
-Theory (and author, if you like)	baseline 2026-12-06
-This answer in the middle, its similar answers around it, numbered as in the list. Nearer means more similar.	baseline 2026-12-06
-This is wrong	baseline 2026-12-06
-This sheet	baseline 2026-12-06
-This student's answers	baseline 2026-12-06
-Times more often	baseline 2026-12-06
-Timmermans and Tavory	baseline 2026-12-06
-Top words	baseline 2026-12-06
-Topic model	baseline 2026-12-06
-Trial coding and revision	baseline 2026-12-06
-Try it with 200 made-up student interviews	baseline 2026-12-06
-Try it with a made-up survey table	baseline 2026-12-06
-Two coders code a sample	baseline 2026-12-06
+Theory (and author, if you like)	field: Timmermans and Tavory 2012, theories you bring
+This answer in the middle, its similar answers around it, numbered as in the list. Nearer means more similar.	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
+This is wrong	plain: the table check, where the person confirms how the file is laid out (design round 25)
+This sheet	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+This student's answers	plain: the things in the data file (answer, student, question); interview only on transcript files
+Times more often	plain: the keyness ratio said as a comparison (Gabrielatos 2018 effect size)
+Timmermans and Tavory	field: Timmermans and Tavory 2012 (citation)
+Top words	field: topic models, top words per topic (Blei 2012)
+Topic model	guide (kept list)
+Trial coding and revision	field: Mayring 2014, trial run through the material
+Try it with 200 made-up student interviews	plain: start screen and error messages, say what happened
+Try it with a made-up survey table	plain: start screen and error messages, say what happened
+Two coders code a sample	field: O’Connor and Joffe 2020, double coding a subsample
 Intercoder reliability	field: Neuendorf 2017; Krippendorff 2019; Lombard, Snyder-Duch and Bracken 2002 (round 17 walk: quantitative step named by its measure)
-Two segments with the same code match when they share at least … of their text, counted from the outer edges of the two (MAXQDA’s rule; 90% is its default).	baseline 2026-12-06
-Typical words (class-based TF-IDF)	baseline 2026-12-06
-Undo	baseline 2026-12-06
-Undo all	baseline 2026-12-06
-Unit of analysis	baseline 2026-12-06
-Up	baseline 2026-12-06
-Use as quote	baseline 2026-12-06
-Use as the example	baseline 2026-12-06
-Use both	baseline 2026-12-06
-Use label	baseline 2026-12-06
-Use the light model	baseline 2026-12-06
-Use this code	baseline 2026-12-06
-Use this method	baseline 2026-12-06
-Use this model	baseline 2026-12-06
-User	baseline 2026-12-06
-Users	baseline 2026-12-06
-Uses	baseline 2026-12-06
-Uses here	baseline 2026-12-06
-Uses of this word	baseline 2026-12-06
-Uses of “…”	baseline 2026-12-06
-Using the similar answers remembered on this computer…	baseline 2026-12-06
-Value	baseline 2026-12-06
-Variable	baseline 2026-12-06
-Variables	baseline 2026-12-06
-Very large embedding models	baseline 2026-12-06
-Very similar	baseline 2026-12-06
-View	baseline 2026-12-06
-Welcome back	baseline 2026-12-06
-What are you thinking? The memo is kept with today's date.	baseline 2026-12-06
-What changed in “…”	baseline 2026-12-06
-What do you want to end with?	baseline 2026-12-06
-What does this code mean? When does an answer get it?	baseline 2026-12-06
-What it holds	baseline 2026-12-06
-What it never holds	baseline 2026-12-06
-What it predicts in this data	baseline 2026-12-06
-What it shows	baseline 2026-12-06
+Two segments with the same code match when they share at least … of their text, counted from the outer edges of the two (MAXQDA’s rule; 90% is its default).	software: MAXQDA intercoder agreement at segment level
+Typical words (class-based TF-IDF)	field: Grootendorst 2022, c-TF-IDF
+Undo	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Undo all	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Unit of analysis	guide (kept list)
+Up	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Use as quote	software: NVivo and ATLAS.ti quotations; field: illustrative quotes (Braun and Clarke 2006)
+Use as the example	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
+Use both	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Use label	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Use the light model	plain: chooses the light embedding model
+Use this code	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Use this method	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Use this model	plain: chooses this embedding model
+User	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Users	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Uses	guide (Code the uses: one use is one occurrence of a search term; Search terms)
+Uses of this word	guide (Code the uses: one use is one occurrence of a search term; Search terms)
+Uses of “…”	guide (Code the uses: one use is one occurrence of a search term; Search terms)
+Using the similar answers remembered on this computer…	plain: privacy and storage text, checked to be exactly true (design lessons: privacy text)
+Value	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Variable	field: Neuendorf 2017, variable in the codebook
+Variables	field: Neuendorf 2017, variables in the codebook
+Very large embedding models	field: embedding models (MTEB leaderboard sizes)
+Very similar	guide (Similar answers; bands of cosine similarity)
+View	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+Welcome back	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+What are you thinking? The memo is kept with today's date.	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
+What changed in “…”	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
+What do you want to end with?	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+What does this code mean? When does an answer get it?	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
+What it holds	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+What it never holds	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+What it predicts in this data	field: Timmermans and Tavory 2012, what a theory predicts
+What it shows	plain: parts of the Help on how similar answers are found (design round 13)
 Possible duplicates	software: Google Contacts, Outlook (possible duplicates to merge)
 More possible duplicates	software: Google Contacts, Outlook (possible duplicates to merge)
 Merge “…” into “…”	plain: screen reader name of the Merge button for a pair of possible duplicates (design round Coming back tidy)
-What makes it different …	baseline 2026-12-06
-What separates them (critical aspects)	baseline 2026-12-06
-What separates them?	baseline 2026-12-06
+What makes it different …	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+What separates them (critical aspects)	guide (Åkerlind 2005)
+What separates them?	guide (Åkerlind 2005, critical aspects)
 What separates two …	plain: themes need clear distinctions between them (Braun and Clarke 2006, phase 4); “critical aspects” is phenomenography’s term (Åkerlind) and stays only in the Outcome space
 Main categories	field: Mayring 2014, step name in inductive category formation and deductive category application ("main categories"); returning-user walk 9 Dec, cause 1
 Index with your framework, or add a code	field: Gale and colleagues 2013 (indexing applies the working analytical framework); returning-user walk 9 Dec, cause 1
-What sets it apart	baseline 2026-12-06
+What sets it apart	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Answers of …	plain: screen reader name of the answers of the theme in focus, Reviewing themes (plan 2 B1, 2026-12-09)
-What this is	baseline 2026-12-06
-What this level adds …	baseline 2026-12-06
-Where do your codes come from?	baseline 2026-12-06
-Where you stopped	baseline 2026-12-06
-Where your data goes	baseline 2026-12-06
-Which codes	baseline 2026-12-06
-Which method are you using?	baseline 2026-12-06
-Which parts or features are in focus, and which are left in the background	baseline 2026-12-06
-While I read	baseline 2026-12-06
-Whole answer	baseline 2026-12-06
-Whole sentence	baseline 2026-12-06
+What this is	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+What this level adds …	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Where do your codes come from?	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Where you stopped	plain: project overview and coming back (design round 3)
+Where your data goes	plain: privacy and storage text, checked to be exactly true (design lessons: privacy text)
+Which codes	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Which method are you using?	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Which parts or features are in focus, and which are left in the background	field: Marton and Booth 1997, structural aspect (focus and background)
+While I read	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Whole answer	field: unit of analysis (Krippendorff 2019)
+Whole sentence	guide (coded segment; plain words for a selection)
 Each student’s answers whole	field: Åkerlind 2005 (reading each transcript whole, worded for interviews and survey answers; design round 36)
-Why (optional, goes in the audit trail)	baseline 2026-12-06
-Why (optional, kept in the audit trail)	baseline 2026-12-06
-Why do you judge “…” saturated?	baseline 2026-12-06
-Why do you think they relate this way? What in the answers shows it?	baseline 2026-12-06
-Why these?	baseline 2026-12-06
+Why (optional, goes in the audit trail)	guide (kept list: Audit trail); field: memo on decisions (Charmaz 2014)
+Embedding model: …, embedded …	guide (embeds; audit trail line)
+Removed … from the search terms	guide (Remove; Search terms; audit trail line)
+Frequency here	guide (Frequency)
+… frequency · students	guide (Frequency)
+2. Similarity	field: cosine similarity (Manning, Raghavan and Schütze 2008); part of the Help on how similar answers are found
+Similarity	field: cosine similarity (Manning, Raghavan and Schütze 2008)
+Similarity to …, from … to 1	field: cosine similarity (Manning, Raghavan and Schütze 2008); screen reader name of the ruler
+Apply code	guide (Applying a code; ATLAS.ti Apply codes)
+… · …, found … times	guide (Frequency, not Uses; plain count of how often the word is found)
+Remove … from this memo	guide (Remove)
+Why (optional, kept in the audit trail)	guide (kept list: Audit trail); field: memo on decisions (Charmaz 2014)
+Why do you judge “…” saturated?	field: Glaser and Strauss 1967, saturation judged by the analyst
+Why do you think they relate this way? What in the answers shows it?	guide (kept list: Audit trail); field: memo on decisions (Charmaz 2014)
+Why these?	plain: opens why these answers count as similar (design round 13)
 Why this concordance line	guide
-Why this quote	baseline 2026-12-06
-Why this quote: …	baseline 2026-12-06
-Why this quote? (optional)	baseline 2026-12-06
-Why: …	baseline 2026-12-06
-Word	baseline 2026-12-06
-Word co-occurrence (log-Dice, words in the same text)	baseline 2026-12-06
-Word counts	baseline 2026-12-06
-Word counts and concordance lines	baseline 2026-12-06
-Word fingerprint	baseline 2026-12-06
-Word frequencies	baseline 2026-12-06
-Word frequencies: counted …, not a stop word	baseline 2026-12-06
-Word frequencies: spoken fillers counted again	baseline 2026-12-06
-Word frequencies: spoken fillers left out as well	baseline 2026-12-06
-Word frequencies: stop words counted	baseline 2026-12-06
-Word frequencies: stop words left out again	baseline 2026-12-06
-Words after	baseline 2026-12-06
-Words and phrases you added	baseline 2026-12-06
-Words before	baseline 2026-12-06
-Working analytical framework	baseline 2026-12-06
-Works	baseline 2026-12-06
-Write a memo	baseline 2026-12-06
-Write it again from the audit trail	baseline 2026-12-06
-Write your preconceptions (optional)	baseline 2026-12-06
-Writing up	baseline 2026-12-06
+Why this quote	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Why this quote: …	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Why this quote? (optional)	guide (kept list: Audit trail); field: memo on decisions (Charmaz 2014)
+Why: …	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Word	software: AntConc word list column
+Word co-occurrence (log-Dice, words in the same text)	guide (co-occurrences; log-Dice, Rychlý 2008)
+Word counts	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Word counts and concordance lines	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Word fingerprint	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Word frequencies	guide (kept list; AntConc)
+Word frequencies: counted …, not a stop word	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Word frequencies: spoken fillers counted again	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Word frequencies: spoken fillers left out as well	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Word frequencies: stop words counted	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Word frequencies: stop words left out again	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Words after	plain: right context of a concordance line
+Words and phrases you added	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Words before	plain: left context of a concordance line
+Working analytical framework	field: Gale et al. 2013, working analytical framework
+Works	plain: parts of the Help on how similar answers are found (design round 13)
+Write a memo	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
+Write it again from the audit trail	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
+Write your preconceptions (optional)	guide (kept list)
+Writing up	field: Braun and Clarke 2006, phase 6
 Wrote a memo on the project…	plain: audit trail line; design round 41 adds "; planned next: <step>"
-Wrote a memo on …	baseline 2026-12-06
-Wrote down my preconceptions	baseline 2026-12-06
-Wrote what makes “…” different: “…”	baseline 2026-12-06
-Wrote what separates “…” and “…”: “…”	baseline 2026-12-06
-Wrote why the quote from … was chosen	baseline 2026-12-06
-Wrote …: “…”	baseline 2026-12-06
-Year	baseline 2026-12-06
-Yes, it belongs	baseline 2026-12-06
+Wrote a memo on …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Wrote down my preconceptions	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Wrote what makes “…” different: “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Wrote what separates “…” and “…”: “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Wrote why the quote from … was chosen	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Wrote …: “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+Year	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+Yes, it belongs	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 You have no … yet	plain: what you have, in a ready line
 You have one …	plain: what you have, in a ready line
-You, as first coded	baseline 2026-12-06
-Your changes to the stop words	baseline 2026-12-06
-Your codes	baseline 2026-12-06
-Your codes and …	baseline 2026-12-06
-Your data	baseline 2026-12-06
-Your judgement	baseline 2026-12-06
-Your memos	baseline 2026-12-06
-Your name or initials, so the two files can be told apart	baseline 2026-12-06
-Your note from the method screen	baseline 2026-12-06
-Your own	baseline 2026-12-06
-Your own choice of tools	baseline 2026-12-06
-Your own label	baseline 2026-12-06
-Your own label, such as “a lecturer”	baseline 2026-12-06
-Your partner	baseline 2026-12-06
-Your partner’s	baseline 2026-12-06
-Your preconceptions	baseline 2026-12-06
-Your preconceptions (optional)	baseline 2026-12-06
-Your projects	baseline 2026-12-06
+You, as first coded	guide (Second coder; Send it to your partner, they import it)
+Your changes to the stop words	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
+Your codes	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Your codes and …	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
+Your data	plain: project overview and coming back (design round 3)
+Your judgement	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
+Your memos	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
+Your name or initials, so the two files can be told apart	guide (Second coder; Send it to your partner, they import it)
+Your note from the method screen	field: Timmermans and Tavory 2012, theories you bring
+Your own	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Your own choice of tools	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+Your own label	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Your own label, such as “a lecturer”	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
+Your partner	guide (Second coder; Send it to your partner, they import it)
+Your partner’s	guide (Second coder; Send it to your partner, they import it)
+Your preconceptions	guide (kept list)
+Your preconceptions (optional)	guide (kept list)
+Your projects	plain: start screen and error messages, say what happened
 Your sheet	plain: the person’s own spreadsheet
-Your steps	baseline 2026-12-06
-Your work	baseline 2026-12-06
-Your … by group	baseline 2026-12-06
-Zero-shot classification	baseline 2026-12-06
-part …	baseline 2026-12-06
-“Next most different” (maximum variation)	baseline 2026-12-06
-“Read and code”	baseline 2026-12-06
-“…” (sheet …)	baseline 2026-12-06
-“…” could not be read: …	baseline 2026-12-06
-“…” is no longer a focused code…	baseline 2026-12-06
-… (… of … charted)	baseline 2026-12-06
-… Choose…	baseline 2026-12-06
-… and …	baseline 2026-12-06
-… download…. …	baseline 2026-12-06
-… on a map	baseline 2026-12-06
-… read…	baseline 2026-12-06
+Your steps	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
+Your work	plain: privacy and storage text, checked to be exactly true (design lessons: privacy text)
+Your … by group	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+Zero-shot classification	field: zero-shot classification (Yin, Hay and Roth 2019)
+part …	guide (coded segment; plain words for a selection)
+“Next most different” (maximum variation)	guide (kept list; Patton 2015)
+“Read and code”	guide (Read and code)
+“…” (sheet …)	plain: counts and short list texts beside an item
+“…” could not be read: …	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
+“…” is no longer a focused code…	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
+… (… of … charted)	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
+… Choose…	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
+… and …	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+… download…. …	plain: start screen and error messages, say what happened
+… on a map	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+… read…	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
 … students … read…	plain: same header as Compare groups, students in the group and how many read (round 14)
-… uses · students	baseline 2026-12-06
-… · … · closest other answer is only …	baseline 2026-12-06
-… · …, … uses	baseline 2026-12-06
-…. Open an unread answer	baseline 2026-12-06
-…: names and definitions	baseline 2026-12-06
-…: when each last changed	baseline 2026-12-06
-← Another file	baseline 2026-12-06
-← Back to the table check	baseline 2026-12-06
-← Back …	baseline 2026-12-06
+… · … · closest other answer is only …	plain: counts and short list texts beside an item
+…. Open an unread answer	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
+…: names and definitions	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+…: when each last changed	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
+← Another file	plain: the table check, where the person confirms how the file is laid out (design round 25)
+← Back to the table check	plain: the table check, where the person confirms how the file is laid out (design round 25)
+← Back …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Answers …–…	plain: a run of answers by number
 Answers read	plain: progress bar name
 read	plain: tick on a finished group
@@ -1146,7 +1162,6 @@ Your … on a map. Press two to write what separates them.	field: Åkerlind 2005
 Written	plain: pairs already written, design round 50
 What separates “…” and “…”	field: Åkerlind 2005 (critical aspects; guide: What separates them)
 …: …, …. Centre on this answer	plain: design round 50, centre as in a map view (Victor 2011 explorable explanations)
-Closeness to …, from … to 1	field: cosine similarity (closeness), Help since design round 13
 Shared: …	plain: words two answers share (core/sharedWords.js, round 2)
 No words in common	plain: opposite of Shared
 Pattern “…”	field: Nelson 2020 pattern, as in Pattern confirmation (guidelines round 8 Dec, step list things)
@@ -1217,7 +1232,7 @@ Removed hypothesis H…: …	field: hypothesis numbering (Riffe et al. 2019)
 No longer describe only	plain: undoing "Describe only" (design round 53)
 Exploratory test (not planned): …	field: exploratory versus confirmatory analysis (Tukey 1977)
 Expected: … ·	plain: what the person expects, as written
-(code)	baseline 2026-12-06
+(code)	plain: placeholder shown in a list when nothing is chosen
 Describe only, no tests	field: descriptive analysis (Riffe et al. 2019; Neuendorf 2017)
 Add hypothesis	plain: Add per guide
 Variable or code	field: variable (Neuendorf 2017); code per guide
@@ -1295,8 +1310,8 @@ Accounts not placed yet	plain: screen reader name of the accounts not placed, Te
 Account of …	field: a participant's whole account, Åkerlind 2005 (design round 57)
 Source	plain: where a code set in advance comes from (method review D13; Hsieh and Shannon 2005: codes from theory or prior research)
 Where it comes from: a theory, an earlier study, the interview guide	plain: placeholder for the Source field (method review D13)
-1. Compare two … or codes	baseline 2026-12-06
-How the … relate	baseline 2026-12-06
+1. Compare two … or codes	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
+How the … relate	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 Integrative themes and links	field: King 2012 (integrative themes)
 What is the one idea these codes share? A shared topic is not enough.	field: Braun and Clarke 2019, 2021 (a theme is a shared meaning, not a topic)
 Thematic map	field: Braun and Clarke 2006 (thematic map)
@@ -1495,7 +1510,7 @@ Count words	plain: design round 63, counting rules setting
 Show the other forms	plain: design round 63, concordance shows the other forms of a word
 Show as written only	plain: design round 63, concordance shows only the word as written
 All of one student’s answers at a time	plain: round 16 cause A, survey answers are a student’s answers, not an interview (design round 59)
-Read … Every answer to one question	baseline 2026-12-06
+Read … Every answer to one question	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
 Students per …, by group	plain: name of the scrollable clusters-by-group table for screen readers (WCAG 2.1.1)
 Yes-or-no codes	plain: codes present or absent, round 48 walk (design round 48); heading in the coding form
 Coding form	field: coding form (Neuendorf 2017; Riffe, Lacy, Watson and Fico 2019), design round 65
@@ -1637,10 +1652,10 @@ Fits the name	plain: as Pattern confirmation's Fits “…” (backlog 5.6)
 “Second coder” (add it in Method)	plain: the step's own name (tool intercoder), where to add it (backlog 5.6)
 Or one of the codes you use most:	plain: the nine most used codes as buttons (look-up lists show the top few, design round 24)
 The codes you use most	plain: label of that group of buttons
-Or a code you already have:	baseline 2026-12-06
+Or a code you already have:	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Participant checking	field: COREQ item 28 (Tong and colleagues 2007); backlog 6.9
 Find next	software: the find bar in Word and browsers; selects the next part in [brackets] of the methods section draft (backlog 6.9)
-No code	baseline 2026-12-06
+No code	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Text for Word (.txt)	software: file format names with the extension, as Word and Excel name file types (Lane A route check 9 Dec: format chosen in the export check)
 Quotes for Excel (.xlsx)	software: file format name with the extension
 Counts for Excel (.xlsx)	software: file format name with the extension

@@ -22,7 +22,7 @@ import { appLabels, appText, bareLabel, labelsInPiece, stringPieces } from '../s
 
 const SRC = new URL('../src/', import.meta.url).pathname;
 const LIST = new URL('./labels.txt', import.meta.url).pathname;
-const SOURCE = /^(baseline 2026-12-06|guide|field: \S.*|software: \S.*|plain: \S.*)$/;
+const SOURCE = /^(guide(?: \(\S.*\))?|field: \S.*|software: \S.*|plain: \S.*)$/;
 
 const listed = () => {
   const rows = new Map();
@@ -70,6 +70,10 @@ const NEVER = [
   [/\bcarr(ies|ied) on\b/i, 'say "Continue" or "continues"'],
   [/\badded the code to\b|Code “…” added\.|\bAdded “…” to this answer\b|\bAdd the code\b/, 'say "Apply code", "Applied", "Coded “X”" (guide)'],
   [/\b(done|do) again\b/i, 'say "Redo" (software)'],
+  // Baseline sourcing, 9 Dec: the measure is cosine similarity, and a
+  // count of how often a word is found is its frequency.
+  [/\bcloseness\b/i, 'say "similarity" (cosine similarity)'],
+  [/\buses here\b|\b(stopped|started) studying\b/i, 'say "Frequency" / "search terms" (guide)'],
 ];
 // A piece of prose, not an id, class name, selector or internal status
 // such as 'gave up': it starts with a capital, or runs to three words.
@@ -106,6 +110,15 @@ test('no sentence in the app uses a word the terminology guide rules out', () =>
     for (const [word, instead] of NEVER) {
       const m = word.exec(text);
       if (m) hits.push(`${where}: “${m[0]}” in “${text.slice(Math.max(0, m.index - 40), m.index + 40)}”: ${instead}`);
+    }
+  }
+  // Screen reader names, tooltips and placeholders live in attributes,
+  // which the sentences above leave out (phrasing audit, 9 Dec: “Take …
+  // off this memo” hid in an aria-label).
+  for (const [label, files] of appLabels(SRC)) {
+    for (const [word, instead] of NEVER) {
+      const m = word.exec(label);
+      if (m) hits.push(`${[...files].join(', ')}: “${m[0]}” in the label “${label}”: ${instead}`);
     }
   }
   assert.deepEqual(hits, []);
