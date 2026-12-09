@@ -1503,3 +1503,6 @@ Role	plain: story B3, column in the coding file (fits, primary, summary, support
 When	plain: story B3, column in the coding file
 Pattern	field: Nelson 2020; column in the coding file
 Students per …, by group	plain: name of the scrollable clusters-by-group table for screen readers (WCAG 2.1.1)
+Yes-or-no codes	plain: codes present or absent, round 48 walk (design round 48); heading in the coding form
+Coding form	field: coding form (Neuendorf 2017; Riffe, Lacy, Watson and Fico 2019), design round 63
+Values on this answer	plain: screen-reader name of the row of variables under the answer, design round 63

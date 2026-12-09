@@ -45,3 +45,30 @@ export function sheetClosed(close, sheet = null) {
   tidy();
   if (open && (open.close === close || (sheet && open.sheet === sheet))) forget();
 }
+
+// Design round 64 (9 Dec, laptop review after round 16): Close stuck to the
+// top on its own and covered whatever scrolled under it (the Method sheet's
+// "Negative cases" chip). The sheet's title and Close now share one bar that
+// stays at the top with a white ground; content scrolls under it, and a
+// hairline shows only once something has (Material 3 side sheets; Apple
+// HIG sheets). box: the sheet. Its first heading (an h2, or a title row with
+// Help) and its Close move into the bar; drawn again, the bar takes the new
+// heading.
+export function sheetBar(box) {
+  const close = box.querySelector(':scope > .sheetClose, :scope > .sheetBar > .sheetClose');
+  if (!close) return;
+  const title = box.querySelector(':scope > .titleRow, :scope > h2, :scope > * > h2:first-child');
+  let bar = box.querySelector(':scope > .sheetBar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'sheetBar';
+    box.prepend(bar);
+    box.addEventListener('scroll', () => bar.classList.toggle('under', box.scrollTop > 0), { passive: true });
+  }
+  if (title && title.parentElement !== bar) {
+    for (const old of [...bar.children]) if (old !== close) old.remove();
+    bar.prepend(title);
+  }
+  bar.append(close);
+  bar.classList.toggle('under', box.scrollTop > 0);
+}
