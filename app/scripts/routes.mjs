@@ -564,7 +564,11 @@ async function reloadAndContinue(page, run) {
 // theory is left out: its steps need found clusters, not codes.
 const FILLED = process.env.FILLED === '1';
 async function walkFilled(page, run) {
-  if (!(await fillReturning(page))) { run.problems.push('filled: no answers to fill'); return; }
+  run.reloading = true;
+  const filled = await fillReturning(page);
+  await sleep(500);
+  run.reloading = false;
+  if (!filled) { run.problems.push('filled: no answers to fill'); return; }
   run.seen.add('filled project opens');
   const labels = await page.$$eval('.routeStep', (bs) => bs.filter((b) => b.getClientRects().length && b.dataset.number).map((b) => b.dataset.label));
   for (const label of labels) {
@@ -604,7 +608,9 @@ async function runOne(browser, size, variant, waitForMeaning, origin) {
   const page = await context.newPage();
   const run = { size, label: variant.label, steps: [], problems: [], seen: new Set(), screens: [], coded: false, pressesToFirstCode: 0 };
   page.on('pageerror', (e) => run.problems.push(`page error: ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') run.problems.push(`console error: ${m.text()}`); });
+  // WebKit reports a fetch cut off by a reload as "access control checks";
+  // the filled walk reloads while the model may still be loading.
+  page.on('console', (m) => { if (m.type() === 'error' && !(run.reloading && /access control checks/.test(m.text()))) run.problems.push(`console error: ${m.text()}`); });
   const folder = SHOTS && path.join(SHOTS, BROWSER, size, variant.label.replace(/\W+/g, '-'));
   if (folder) fs.mkdirSync(folder, { recursive: true });
   let shots = 0;

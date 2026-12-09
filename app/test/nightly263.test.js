@@ -16,3 +16,7 @@ test('on a phone, the choice of answers takes its own line beside the Manual cod
 test('on a phone, a frequency table caption wraps instead of widening the Report', () => {
   assert.match(phone, /\.freqTables \.freqTable caption\{white-space:normal\}/);
 });
+
+test('on a phone, the answers select starts from zero width, so WebKit does not size it by its longest option', () => {
+  assert.match(phone, /\.viewSlot\.withScope \.questionScope select\{flex:1 1 0;min-width:0;width:0\}/);
+});

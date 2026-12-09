@@ -1479,7 +1479,10 @@ html{-webkit-tap-highlight-color:transparent}
   .viewSlot.withScope{flex-wrap:nowrap;gap:8px}
   .viewSlot.withScope .seg{flex:none;flex-wrap:nowrap}
   .viewSlot.withScope .questionScope{flex:1 1 auto;min-width:0;flex-wrap:nowrap;white-space:nowrap}
-  .viewSlot.withScope .questionScope select{flex:1 1 auto;min-width:0;width:100%}
+  /* Issue 263: WebKit sized the select by its longest option, so the row
+     grew past a phone; a zero basis lets it take only the room left. */
+  .viewSlot.withScope .questionScope{max-width:100%}
+  .viewSlot.withScope .questionScope select{flex:1 1 0;min-width:0;width:0}
   /* Backlog 9.3 (nightly route check): quantitative coding's view switch
      (Manual coding | Machine-assisted coding, PR 323) leaves no room for
      "Read" beside it; the page grew to 441 px and pushed the bottom bar
