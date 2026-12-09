@@ -35,6 +35,20 @@ function pickDefine(ws, id, container) {
   field?.scrollIntoView({ block: 'nearest' });
   field?.focus({ preventScroll: true });
 }
+// Design round A4 (Lane A, 9 Dec): in Mayring's inductive kind, once the
+// first sample is coded, the step that holds the selection criterion lists
+// it as the one thing to revise, so the step list shows the method's own
+// revision point (Mayring 2014). Pressing it puts the cursor in the field.
+function selectionThings(ws) {
+  if (ws.project.selectionState !== 'revise') return [];
+  return [{ id: 'selection', nameHtml: 'Selection criterion and level of abstraction', count: '', spoken: 'to revise', share: [0, 1], colour: null, left: 1, current: false }];
+}
+
+function pickSelection(ws, id, container) {
+  const field = container.querySelector('#selCriterion');
+  field?.scrollIntoView({ block: 'nearest' });
+  field?.focus({ preventScroll: true });
+}
 import { writingThings, pickWritingThing } from './reportWriting.js';
 import { changeThings, pickChange } from './coding/changeBar.js';
 import { recodedThings, pickRecoded } from './coding/matrixTab.js';
@@ -51,6 +65,7 @@ const KINDS = {
   code: { label: 'To look at again', things: changeThings, pick: pickChange }, // design round 58
   words: { label: 'To look at again', things: changeThings, pick: pickChange }, // story B1: a search term changed
   matrix: { label: 'To look at again', things: recodedThings, pick: pickRecoded }, // story B1: cells charted before a recode
+  codebook: { label: 'To revise', things: selectionThings, pick: pickSelection }, // design round A4
   compare: { label: 'Variables', things: compareThings, pick: pickVariable }, // design round 9 Dec: Counts per code per group
 };
 

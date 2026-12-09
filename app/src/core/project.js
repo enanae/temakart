@@ -78,7 +78,7 @@ const renamedStep = (name) => RENAMED_STEPS[name] ?? name;
 const timeOf = (j) => (j.at ? Date.parse(j.at) || 0 : 0);
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {} } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -95,6 +95,7 @@ export class Project {
     this.showCounts = typeof showCounts === 'boolean' ? showCounts : null;
     this.findings = FindingBook.fromJSON(findings); // design round 55: the kind's own result, written
     this.selection = { criterion: selection?.criterion ?? '', abstraction: selection?.abstraction ?? '' };
+    this.selectionAt = Number.isFinite(selectionAt) ? selectionAt : null; // design round A4: when the criterion or level was last written
     this.plan = plan?.label ? { label: plan.label, at: plan.at ?? null } : null;
     this.rounds = rounds; // epic H12: [{ n, at, note, saved }] for each round finished
     this.deid = Deidentification.fromJSON(deid); // epic B: decisions on words that may identify a student
@@ -594,6 +595,7 @@ export class Project {
     if (!(field in this.selection) || value === this.selection[field]) return false;
     const had = Boolean(this.selection[field]);
     this.selection[field] = value;
+    this.selectionAt = Date.now();
     const what = field === 'criterion' ? 'the selection criterion' : 'the level of abstraction';
     this.history.add(value ? `${had ? 'Changed' : 'Wrote'} ${what}: ${value}` : `Removed ${what}`, METHOD);
     return true;
@@ -1207,13 +1209,25 @@ export class Project {
     return true;
   }
 
+  // Design round A4 (Lane A, 9 Dec; Mayring 2014): the selection criterion
+  // and level of abstraction are a first version while the first sample is
+  // coded, and are revised once it is ('revise'), as Mayring revises them
+  // after 10 to 50 % of the material. 'revised' once written after that;
+  // null where the kind has no criterion or there is no first sample.
+  get selectionState() {
+    if (this.method?.kind !== 'mayringInductive' || !this.firstSample) return null;
+    if (!this.firstSample.done) return 'first';
+    const after = this.firstSample.doneAt ?? 0;
+    return this.selectionAt && this.selectionAt > after ? 'revised' : 'revise';
+  }
+
   // The first sample while it is being worked on, or null.
   get activeSample() { return this.firstSample && !this.firstSample.done ? this.firstSample : null; }
 
   // Turns from the first sample to the remaining answers.
   codeRemainingAnswers() {
     if (!this.activeSample) return;
-    this.firstSample = { ...this.firstSample, done: true };
+    this.firstSample = { ...this.firstSample, done: true, doneAt: Date.now() };
     this.history.add(`Coding the remaining answers, after the first sample of ${this.firstSample.students.length} students`, METHOD);
     // Design round 58 (Mayring D7, emergent Q8): the first sample's answers
     // are coded again with the categories as they are now.
@@ -1596,6 +1610,7 @@ export class Project {
       workStep: this.workStep,
       plan: this.plan ? { label: this.plan.label, at: this.plan.at } : null,
       selection: this.selection,
+      selectionAt: this.selectionAt,
       showCounts: this.showCounts,
       findings: this.findings.toJSON(),
       ruleChanges: this.ruleChanges,
