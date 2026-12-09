@@ -2342,3 +2342,7 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
    pressing a code moves nothing under the pointer. */
 .moveSlot{min-height:36px;display:flex;align-items:center}
 .moveHereLine{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+/* Backlog 1.6 (codebook steps, 9 Dec): every code row is the list's full
+   width with its count on its own line, so short names do not shrink a row
+   and long ones do not wrap it to another height. */
+.bookList .bookRow{width:100%;flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
