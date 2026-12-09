@@ -15,6 +15,7 @@ import { $, $$, esc } from '../dom.js';
 import { WAITS } from '../computerWait.js';
 import { plural } from '../plural.js';
 import { rulerHtml } from '../ruler.js';
+import { clusterWaysSvg, rerunSvg } from '../coding/helpDrawings.js';
 import { renderAreaMap } from '../../map/areaMap.js';
 import { adjustedRand } from '../../core/clustering.js';
 import { typicalWordsOf } from '../../core/clusterWords.js';
@@ -47,10 +48,10 @@ const MAX_K = 30;
 const BEST = 'best';
 
 const HELP = {
-  cluster: 'Clustering puts answers with similar embeddings together. k-means splits everything into k clusters; every answer lands in one, also answers that fit none well, so it is the simplest to report. HDBSCAN, as in BERTopic, finds dense regions after UMAP, so it chooses the number itself and puts answers that fit no cluster well in no cluster: read those on purpose, they may be the rare views.',
-  topic: 'Topic models count words, so they need no embedding model and miss ideas said in other words. GSDMM is made for short texts: each answer gets one topic, and it finds the number itself, up to the number set (Yin and Wang 2014). LDA and NMF are built for longer texts that mix topics; on answers of a sentence or two their topics often follow one common word.',
-  number: 'A rerun is the same settings run again with the next random seed. An answer stayed when it landed in the same cluster again; Moved on a rerun lists the ones that did not. A cluster is stable on a rerun when it and its match share at least half their answers. The bars show that for every number of clusters from 3 to 12, so you can choose a number you can defend. The adjusted Rand index compares the whole run with its rerun: 1 means the same clusters again, 0 means no closer than chance (Hubert and Arabie 1985); it is in the audit trail and under Earlier runs. Stable means found again, not true: a stable cluster is still a pattern to read.',
-  read: 'Most typical answers are the closest to the middle of the cluster, or use most of the topic’s top words. The two random answers are picked with the seed, so you see more than the best examples. A cluster or topic that changed on a rerun with the next seed is shown last: read it with care, or try another number (k).',
+  cluster: 'Same answers, two ways: k-means puts every answer in one of k clusters, also answers that fit none well; HDBSCAN (as in BERTopic) finds the number itself and leaves loose answers out. Read those on purpose: they may be the rare views.',
+  topic: 'Topic models count words: no embedding model, and they miss ideas said in other words. GSDMM: one topic per answer, for short texts (Yin and Wang 2014). LDA and NMF: for longer texts that mix topics; on short answers their topics often follow one common word.',
+  number: 'A rerun is the same settings with the next random seed. A cluster is stable when it and its match share at least half their answers; Moved on a rerun lists the answers that changed. The adjusted Rand index compares the whole run with its rerun: 1 the same, 0 chance (Hubert and Arabie 1985); it is in the audit trail. Stable means found again, not true.',
+  read: 'Most typical: closest to the middle of the cluster, or most of the topic’s top words. Two random answers, picked with the seed, show more than the best examples. A cluster or topic that changed on a rerun comes last.',
   map: 'The map is a picture: distances on it are approximate (UMAP), and how big a clump looks says nothing about how many answers it holds.',
 };
 
@@ -224,11 +225,11 @@ export function groupsPartHtml(options) {
   // Ane, 7 Dec: the main job comes first. Once there are clusters, reading
   // and naming them is the work; the settings and the rerun fold away above.
   const kindsHtml = `<fieldset class="ctKinds"><legend>Patterns from</legend><div class="segmented">${kinds.map(([id, label]) => `<label><input type="radio" name="ctKind" value="${id}" data-focus="ctKind-${id}"${id === kind ? ' checked' : ''}> ${esc(label)}</label>`).join('')}</div></fieldset>
-    <p data-help="Clusters and topic models" data-computer="patterns">${esc(HELP.cluster)}</p>
+    <div data-help="Clusters and topic models" data-computer="patterns">${clusterWaysSvg()}<p>${esc(HELP.cluster)}</p></div>
     <p data-help="Clusters and topic models">${esc(HELP.topic)}</p>
     <p data-help="Clusters and topic models">${esc(HELP.read)}</p>
     <p data-help="Clusters and topic models">${esc(HELP.map)}</p>
-    <p data-help="Clusters and topic models">${esc(HELP.number)}</p>`;
+    <div data-help="Clusters and topic models">${rerunSvg()}<p>${esc(HELP.number)}</p></div>`;
   const sentence = `${sentenceHtml(project, visit, modelNameOf(project), Boolean(visit.modelOpen), options.corpus)}
     ${visit.modelOpen && kind === GROUP_KINDS.CLUSTER ? `<div id="ctModelBox">${modelPartHtml(options)}</div>` : ''}`;
   const nav = `<div class="nav"><button class="btn go" id="ctRun" data-focus="ctRun"${ready && !visit.running ? '' : ' disabled'}>${run ? 'Rerun' : `Find ${noun}s`}</button>${ready ? status : (options.waiting ?? `<span class="small">${WAITS}.</span>`)}</div>

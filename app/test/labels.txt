@@ -1618,3 +1618,10 @@ Undone	software: spoken after an undo (WCAG 4.1.3 status message); design round 
 Done again	plain: spoken after a redo (Ctrl+Shift+Z); design round 69
 Choose a word	plain: concordance pane before a word is chosen, arrow points to the word list (Lane A, A6)
 Choose a search term	field: search term (summative content analysis, Hsieh and Shannon 2005); pane before a term is chosen (Lane A, A6)
+Run	field: clustering run; Help picture of a run and its rerun (Lane A, A6)
+Rerun, next seed: 1 moved	field: rerun with the next random seed (stability, Hubert and Arabie 1985); Help picture (Lane A, A6)
+Code saturation	field: Hennink, Kaiser and Marconi 2017
+Meaning saturation	field: Hennink, Kaiser and Marconi 2017
+Theoretical saturation (grounded theory)	field: Glaser and Strauss 1967
+Hennink, Kaiser and Marconi 2017	plain: citation (Qualitative Health Research 27(4))
+Glaser and Strauss 1967	plain: citation (The Discovery of Grounded Theory)

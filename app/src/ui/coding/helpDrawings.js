@@ -76,6 +76,50 @@ export function alphaScaleSvg(value, bar = null, variable = null) {
   return svg(W, H, `Krippendorff’s alpha for ${variable ? `the lowest variable, ${variable},` : 'all codes'}${value === null || value === undefined ? '' : ` is ${value.toFixed(3)}`}. Krippendorff (2004): 0.667 or more for tentative conclusions, 0.800 or more for reliable ones.${bar ? ` Your smallest acceptable alpha: ${bar.toFixed(2)}.` : ''}`, body, 'hdAlpha');
 }
 
+// Lane A, A6 part 2 ("Help that shows", direction D, ecological interface
+// design): every code's alpha placed on the same 0 to 1 scale as the
+// overall one, Krippendorff's 0.667 and 0.800 drawn through all rows, so
+// "which codes to talk about" is seen, not read from a table.
+// rows: [{ name, alpha }] (alpha null when it cannot be computed).
+export function alphaRowsSvg(rows) {
+  const shown = rows.filter((r) => r.alpha !== null && r.alpha !== undefined && Number.isFinite(r.alpha));
+  if (shown.length < 2) return '';
+  const W = 520, L = 150, R = W - 10, ROW = 18, top = 6, H = top + shown.length * ROW + 18;
+  const x = (v) => L + Math.max(0, Math.min(1, v)) * (R - L);
+  const bottom = top + shown.length * ROW;
+  const bands = `<rect x="${x(0.667)}" y="${top}" width="${x(0.8) - x(0.667)}" height="${bottom - top}" class="hdTentative"/><rect x="${x(0.8)}" y="${top}" width="${x(1) - x(0.8)}" height="${bottom - top}" class="hdReliable"/>`;
+  const ticks = [0, 0.5, 0.667, 0.8, 1].map((v) => text(x(v), bottom + 14, String(v), v === 0 ? 'start' : v === 1 ? 'end' : 'middle')).join('');
+  const body = shown.map((r, i) => {
+    const y = top + ROW / 2 + i * ROW;
+    return `${text(L - 8, y + 4, short(r.name), 'end', 'hdText')}<path d="M${L} ${y}H${R}" class="hdAxis"/><circle cx="${x(r.alpha).toFixed(1)}" cy="${y}" r="5" class="hdMe"/>`;
+  }).join('');
+  const said = shown.map((r) => `${r.name} ${r.alpha.toFixed(3)}`).join('; ');
+  return svg(W, H, `Krippendorff’s alpha per code, on one scale: ${said}. Shaded from 0.667 (tentative) and 0.800 (reliable), Krippendorff 2004.`, bands + body + ticks, 'hdAlpha hdAlphaRows');
+}
+
+// Lane A, A6 part 2 (direction A, small multiples, Tufte): the same made-up
+// dots clustered two ways. k-means colours every dot; HDBSCAN leaves the
+// loose ones as open rings (no cluster). A fixed picture, not the data.
+const DOTS = [[22, 22, 0], [32, 28, 0], [25, 36, 0], [36, 18, 0], [98, 46, 1], [108, 54, 1], [94, 58, 1], [104, 40, 1], [66, 16, -1], [58, 62, -1], [130, 18, -1]];
+export function clusterWaysSvg() {
+  const panel = (dx, title, loose) => `<g transform="translate(${dx} 0)"><rect width="150" height="76" rx="6" class="hdBox"/>${DOTS.map(([cx, cy, c]) => {
+    const group = c >= 0 ? c : (cx < 80 ? 0 : 1); // k-means: nearest of the two
+    if (c < 0 && loose) return `<circle cx="${cx}" cy="${cy}" r="4" class="hdLoose"/>`;
+    return `<circle cx="${cx}" cy="${cy}" r="4" class="hdC${group}"/>`;
+  }).join('')}${text(0, 90, title[0], 'start', 'hdText')}${text(0, 104, title[1])}</g>`;
+  return svg(320, 110, 'The same answers clustered two ways. k-means: every answer is in a cluster, loose ones too. HDBSCAN: loose answers are in no cluster.', panel(0, ['k-means:', 'every answer in a cluster'], false) + panel(170, ['HDBSCAN:', 'loose answers in none'], true), 'hdWays');
+}
+
+// A run and its rerun with the next seed: a cluster is stable when it and
+// its match share at least half their answers; moved answers are ringed.
+export function rerunSvg() {
+  const run = (dx, title, moved) => `<g transform="translate(${dx} 0)"><rect width="150" height="70" rx="6" class="hdBox"/>${DOTS.slice(0, 8).map(([cx, cy, c], i) => {
+    const group = moved && i === 3 ? 1 : c;
+    return `<circle cx="${cx}" cy="${cy}" r="4" class="hdC${group}"/>${moved && i === 3 ? `<circle cx="${cx}" cy="${cy}" r="8" class="hdRing"/>` : ''}`;
+  }).join('')}${text(0, 86, title)}</g>`;
+  return svg(320, 92, 'A run and its rerun with the next random seed. One answer moved to the other cluster and is ringed; each cluster still shares at least half its answers with its match, so both are stable.', run(0, 'Run', false) + run(170, 'Rerun, next seed: 1 moved', true), 'hdWays');
+}
+
 // The step drawn as what goes in and what comes out, with this project's
 // own names and counts (design round 51: Help shows the step before it
 // says it). Only for steps whose in and out are things on the screen;

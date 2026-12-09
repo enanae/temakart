@@ -28,3 +28,22 @@ test('the empty concordance pane shows pale lines, not a sentence', () => {
   assert.match(src, /kwicGhostHtml\(st\.coding\)/);
   assert.match(src, /class="ghostLine" aria-hidden="true"/);
 });
+
+test('agreement per code is drawn on one scale with Krippendorff’s lines', async () => {
+  const { alphaRowsSvg } = await import('../src/ui/coding/helpDrawings.js');
+  const svg = alphaRowsSvg([{ name: 'time', alpha: 0.72 }, { name: 'own growth', alpha: 0.5 }, { name: 'none', alpha: null }]);
+  assert.equal((svg.match(/class="hdMe"/g) || []).length, 2);
+  assert.match(svg, /time 0\.720; own growth 0\.500/);
+  assert.equal(alphaRowsSvg([{ name: 'one', alpha: 0.9 }]), '', 'one code: the overall scale already shows it');
+  assert.match(sourceOf('ui/coding/codersTab.js'), /alphaRowsSvg\(a\.codes/);
+});
+
+test('the cluster Help shows the two ways and the rerun as pictures, with fewer words', async () => {
+  const { clusterWaysSvg, rerunSvg } = await import('../src/ui/coding/helpDrawings.js');
+  assert.match(clusterWaysSvg(), /class="hdLoose"/);
+  assert.match(rerunSvg(), /class="hdRing"/);
+  const src = sourceOf('ui/computerTools/groupsPart.js');
+  const help = src.slice(src.indexOf('const HELP = {'), src.indexOf('};', src.indexOf('const HELP = {')));
+  const words = help.split(/\s+/).length;
+  assert.ok(words <= 240, `cluster Help has ${words} words (was 357 before A6)`);
+});
