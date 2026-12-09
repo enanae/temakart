@@ -98,3 +98,17 @@ test('category rows place each new code and each card change on the curve axis',
   assert.deepEqual(row.changes.map((c) => c.kind), [CHANGE.NEW, CHANGE.CARD, CHANGE.NEW]);
   assert.deepEqual([loose.id, loose.codes], [null, 2]);
 });
+
+test('backlog 6.4: in grounded theory with focused codes, only focused codes count as not in a category', async () => {
+  const { categoryRows } = await import('../src/core/saturation.js');
+  const project = coded(10, (i) => [`c${i % 4}`]);
+  project.method = { id: 'gt', kind: 'constructivist', called: null, tools: {}, added: [] };
+  project.chooseFocusedCode('c0');
+  project.chooseFocusedCode('c1');
+  const cat = project.categories.create('Cooperation');
+  project.categories.move('c0', cat.id);
+  const loose = categoryRows(project).rows.find((r) => r.id === null);
+  assert.equal(loose.codes, 1, 'c1 is focused and not in a category; c2 and c3 are initial codes, hidden on the grouping screen too');
+  project.method = { id: 'ta', kind: 'reflexive', called: null, tools: {}, added: [] };
+  assert.equal(categoryRows(project).rows.find((r) => r.id === null).codes, 3, 'other methods count every code');
+});
