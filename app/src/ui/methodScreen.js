@@ -96,10 +96,21 @@ function approachesHtml(state) {
     <div class="kinds approaches" role="radiogroup" aria-labelledby="approachLabel">${radios}</div></div>`;
 }
 
+// A method with one procedure: its note, "Written for" line and computer
+// line, unless its approach row above already names it and shows them (A3:
+// each line once per procedure).
+function singleKindHtml(method, kind) {
+  const shownAbove = (familyOf(method.id)?.approaches.length ?? 0) > 1;
+  const data = shownAbove ? '' : theirData(method.id, kind.id);
+  const stop = shownAbove ? null : stopOfKind(method.id, kind.id);
+  const note = shownAbove ? '' : kind.note;
+  return `${note ? `<p class="small">${esc(note)}</p>` : ''}${data ? `<p class="small theirData">${esc(data)}</p>` : ''}${stop ? `<p>${stopWordsHtml([stop])}</p>` : ''}`;
+}
+
 function kindsHtml(method, kind, open = new Set()) {
   if (approachOf(method.id, kind.id)?.kind) return ''; // the approach is the kind
   if (open.has('approach')) return ''; // the kinds belong to the approach picked
-  if (method.kinds.length === 1) return `${kind.note ? `<p class="small">${esc(kind.note)}</p>` : ''}${theirData(method.id, kind.id) ? `<p class="small theirData">${esc(theirData(method.id, kind.id))}</p>` : ''}${stopOfKind(method.id, kind.id) ? `<p>${stopWordsHtml([stopOfKind(method.id, kind.id)])}</p>` : ''}`;
+  if (method.kinds.length === 1) return singleKindHtml(method, kind);
   const chosen = open.has('kind') ? null : kind.id;
   const radios = method.kinds.map((k, i) => `<button class="kind${k.id === chosen ? ' on' : ''}" role="radio" data-kind="${k.id}" data-focus="kind-${k.id}"
       aria-checked="${k.id === chosen}" tabindex="${k.id === chosen || (!chosen && i === 0) ? 0 : -1}">${choiceHtml(k.does, k.cite, [stopOfKind(method.id, k.id)], theirData(method.id, k.id, k.cite))}</button>`).join('');
