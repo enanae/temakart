@@ -54,6 +54,7 @@ export function markRail(container, ws) {
     measure.innerHTML = text.split(', ').map((part) => `<span>${esc(part)}</span>`).join('');
     measure.hidden = !text;
   }
+  markCountLine(container, ws);
   markNext(container, ws);
   markBracket(container, ws);
   placeProjectButtons(container);
@@ -174,6 +175,17 @@ function noteFinished(container, ws, full) {
     const next = $('#nextStep', container)?.textContent ?? '';
     if (said) said.textContent = `${said.textContent.trim()} That was the last of this step.${next ? ` ${next}.` : ''}`.trim();
   }, 0);
+}
+
+// Backlog 1.9 (round 17 walk cause 2): the count over the coding step's
+// answer said "2 of 1,195 answers read" while the step list said "1 of 200
+// students read" or "1 of 119 answers coded": the same work in three units.
+// It now says what the step list says, in the step's own unit; on a laptop,
+// where the step list and the ruler under Next show it, it is not shown.
+function markCountLine(container, ws) {
+  const line = $('#progress', container);
+  if (!line || line.hidden || !ws.answers) return;
+  line.textContent = measureOf(ws, ws.routeNav.steps[ws.routeNav.current]).split(', ')[0];
 }
 
 // The coding screen knows its counts; the other screen has none to give.

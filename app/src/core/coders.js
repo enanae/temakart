@@ -13,7 +13,7 @@ import { usesVariables, appliesTo, questionsOfVariable } from './variables.js';
 import { DEFAULT_OVERLAP, hasParts, partsDiffer, segmentAgreement, segmentsIn } from './segmentAgreement.js';
 import { codebookSheet, searchTermsSheet, readCodebook, aboutPairs, ABOUT_SHEET, ABOUT_KEYS, methodLabel, isoDay } from './codebookFile.js';
 import { groupWords } from './methods.js';
-import { judgementsSheet, patternsSheet, surprisesSheet, memosSheet, readJudgements, readPatterns, readSurprises, readMemos, restoreJudgements, bringInMemos, restorePatterns } from './teamFile.js';
+import { judgementsSheet, patternsSheet, patternChecksSheet, surprisesSheet, memosSheet, readJudgements, readPatterns, readPatternChecks, PATTERN_CHECKS_SHEET, readSurprises, readMemos, restoreJudgements, bringInMemos, restorePatterns, takePatternsToCheck } from './teamFile.js';
 
 export const CODING_FORMAT = 'temakart coding, version 1';
 const CODING_SHEET = 'Coding';
@@ -125,7 +125,7 @@ export function codingFileSheets(project, { fingerprints, coder = '', at = Date.
   ];
   const terms = searchTermsSheet(project);
   const me = coder.trim() || project.coders.me;
-  const extra = [terms, judgementsSheet(project, me, shown), patternsSheet(project), surprisesSheet(project, shown), memosSheet(project, me, shown)].filter(Boolean);
+  const extra = [terms, judgementsSheet(project, me, shown), patternsSheet(project), patternChecksSheet(project, me), surprisesSheet(project, shown), memosSheet(project, me, shown)].filter(Boolean);
   return [{ name: CODING_SHEET, rows }, codebookSheet(project, { withCategories: true }), ...extra, { name: ABOUT_SHEET, rows: [['About', ''], ...about] }];
 }
 
@@ -154,7 +154,9 @@ export function readCodingFile(sheets) {
   const about = aboutPairs(sheets);
   const format = about?.get(ABOUT_KEYS.format);
   if (format && format !== CODING_FORMAT && /codebook/.test(format)) throw new Error('This is a codebook file, not a coding file. Bring it in on the Codebook step.');
-  const sheet = sheets.find((s) => s.name === CODING_SHEET);
+  // Backlog 5.6: a second coder who only checked pattern names saves a
+  // file with no codes; an empty sheet does not survive the round trip.
+  const sheet = sheets.find((s) => s.name === CODING_SHEET) ?? (format === CODING_FORMAT && sheets.some((s) => s.name === PATTERN_CHECKS_SHEET) ? { rows: [] } : null);
   if (format !== CODING_FORMAT || !sheet) throw new Error('This is not a coding file from temakart. Ask your partner to save one on the two-coder step.');
   const fingerprints = {};
   const coding = {};
@@ -175,7 +177,7 @@ export function readCodingFile(sheets) {
   let book = null;
   try { book = readCodebook(sheets.filter((s) => s.name !== CODING_SHEET)); } catch { book = null; }
   const coder = about.get(KEY.coder) ?? '';
-  return { coder, model: about.get(KEY.model) ?? '', fingerprint: about.get(ABOUT_KEYS.fingerprint) ?? '', method: about.get(ABOUT_KEYS.method) ?? '', fingerprints, coding, segments, whole, book, judgements: readJudgements(sheets, coder), patterns: readPatterns(sheets), surprises: readSurprises(sheets), memos: readMemos(sheets, coder) };
+  return { coder, model: about.get(KEY.model) ?? '', fingerprint: about.get(ABOUT_KEYS.fingerprint) ?? '', method: about.get(ABOUT_KEYS.method) ?? '', fingerprints, coding, segments, whole, book, judgements: readJudgements(sheets, coder), patterns: readPatterns(sheets), patternChecks: readPatternChecks(sheets), surprises: readSurprises(sheets), memos: readMemos(sheets, coder) };
 }
 
 // Whether a coding file was made from this interview file. mine: from
@@ -257,13 +259,17 @@ export function bringInPartner(project, file, fileName, at = Date.now(), lengthO
   const mine = codingOf(project);
   project.coders.tested = { at, book: bookOf(project) };
   const cards = Object.fromEntries((file.book?.rows ?? []).map(({ name, definition, rule }) => [name, { definition, rule }]));
-  project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, model: file.model ?? '', coding: file.coding, cards, groups: groupsOf(file.book), judgements: file.judgements ?? [], patterns: file.patterns ?? [], surprises: file.surprises ?? [], mine, parts: filePartsOf(file), mineParts: partsOf(project), ...(self ? { self: true } : {}) };
+  project.coders.partner = { name: file.coder, fileName, at, fingerprint: file.fingerprint, model: file.model ?? '', coding: file.coding, cards, groups: groupsOf(file.book), judgements: file.judgements ?? [], patterns: file.patterns ?? [], patternChecks: file.patternChecks ?? [], surprises: file.surprises ?? [], mine, parts: filePartsOf(file), mineParts: partsOf(project), ...(self ? { self: true } : {}) };
   project.coders.decisions = {};
   project.coders.groupings = {};
   // Backlog 5.4: the partner's memos join yours, each with its author, so
   // a difference can be talked through with their reasoning beside it.
   const memos = self ? 0 : bringInMemos(project, file.memos ?? []);
   if (memos) project.history.add(`Imported ${memos} ${memos === 1 ? 'memo' : 'memos'} by ${file.coder || 'the partner'}`);
+  // Backlog 5.6: a second coder checks the first coder's pattern names on
+  // the same blind sample; the first coder sees both readings side by side.
+  const toCheck = self ? 0 : takePatternsToCheck(project, file.patternChecks ?? [], file.patterns ?? [], file.coder || 'the partner');
+  if (toCheck) project.history.add(`Took in ${toCheck} ${toCheck === 1 ? 'pattern' : 'patterns'} named by ${file.coder || 'the partner'} to check blind in Pattern confirmation, with the same sample`);
   const within = sampleSet(project);
   const both = Object.keys(mine).filter((id) => id in file.coding && (!within || within.has(id))).length;
   const differ = disagreements(project, null, lengthOf).length;
