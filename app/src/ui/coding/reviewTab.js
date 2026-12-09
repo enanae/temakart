@@ -16,6 +16,7 @@ import { rulerHtml } from '../ruler.js';
 import { $, $$, esc } from '../dom.js';
 import { cueMotion } from '../motion.js';
 import { wireBoard } from '../board.js';
+import { keyHandler } from '../keys.js';
 import { plural } from '../plural.js';
 
 const num = (n) => n.toLocaleString('en-GB');
@@ -86,7 +87,7 @@ export function renderReviewTab(body, ws) {
   body.innerHTML = `<div class="focusedStep reviewStep">
     <h2 class="toolHead">Reviewing ${g.many}</h2>
     <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against everything you read. Press a ${g.one} to check its answers; every ${g.one} stays in view above them, to move an answer to. Keep an answer with Fits, remove a code with ×, or move the answer to another ${g.one} by dragging it to that column.</p>
-    <p class="keyLine small">Keys on an answer: F fits, ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that column.</p>
+    <p class="keyLine small">Keys on an answer: Y fits, ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that column.</p>
     <div class="reviewBoard reviewTiles" role="list">${themes.map((theme, n) => tileHtml(ws, theme, n)).join('')}</div>
     ${panelHtml(ws, memoTheme, g)}
     <section class="box reviewMemo" aria-labelledby="reviewMemoTitle">
@@ -166,8 +167,8 @@ function cardHtml(ws, theme, { id, codes }, k, kept) {
     <p class="small">${esc(ws.studentName(i))}</p>
     <p class="quote">${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(theme))}</p>
     <div class="reviewCardFoot"><span class="reviewTags">${tags}</span><span class="reviewActs">${kept === 'out' ? '' : kept
-      ? `<button class="btn small${kept === 'fits' ? ' on' : ''}" disabled aria-pressed="${kept === 'fits'}" data-focus="fits-${theme.id}-${k}">Fits<kbd>F</kbd></button>${allowsBorderline(ws) ? `<button class="btn small${kept === 'borderline' ? ' on' : ''}" disabled aria-pressed="${kept === 'borderline'}" data-focus="border-${theme.id}-${k}">Borderline<kbd>B</kbd></button>` : ''}`
-      : `<button class="btn small" data-fits="${esc(id)}" data-focus="fits-${theme.id}-${k}">Fits<kbd>F</kbd></button>${allowsBorderline(ws) ? `<button class="btn small" data-borderline="${esc(id)}" data-focus="border-${theme.id}-${k}">Borderline<kbd>B</kbd></button>` : ''}`}</span></div></li>`;
+      ? `<button class="btn small${kept === 'fits' ? ' on' : ''}" disabled aria-pressed="${kept === 'fits'}" data-focus="fits-${theme.id}-${k}" aria-keyshortcuts="Y">Fits <kbd class="keyHint" aria-hidden="true">Y</kbd></button>${allowsBorderline(ws) ? `<button class="btn small${kept === 'borderline' ? ' on' : ''}" disabled aria-pressed="${kept === 'borderline'}" data-focus="border-${theme.id}-${k}" aria-keyshortcuts="B">Borderline <kbd class="keyHint" aria-hidden="true">B</kbd></button>` : ''}`
+      : `<button class="btn small" data-fits="${esc(id)}" data-focus="fits-${theme.id}-${k}" aria-keyshortcuts="Y">Fits <kbd class="keyHint" aria-hidden="true">Y</kbd></button>${allowsBorderline(ws) ? `<button class="btn small" data-borderline="${esc(id)}" data-focus="border-${theme.id}-${k}" aria-keyshortcuts="B">Borderline <kbd class="keyHint" aria-hidden="true">B</kbd></button>` : ''}`}</span></div></li>`;
 }
 
 function levelTwoHtml(ws, g) {
@@ -274,12 +275,19 @@ function wire(body, ws, themes) {
   }
   // Cards: keys and dragging.
   for (const card of $$('.reviewCard', body)) {
+    // Round 76: Y fits, as on every screen that asks whether something fits.
+    const keys = keyHandler({
+      yes: () => fits(card),
+      borderline: () => (allowsBorderline(ws) ? borderline(card) : false),
+      choice: (_, n) => {
+        if (n > Math.min(9, themes.length)) return false;
+        ws.focusNext(card.dataset.focus);
+        moveTo(ws, themeOf(card), card.dataset.answer, themes[n - 1]);
+      },
+    });
     card.onkeydown = (event) => {
-      if (event.target !== card || card.classList.contains('decided') || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.key === 'f' || event.key === 'F') { event.preventDefault(); fits(card); return; }
-      if ((event.key === 'b' || event.key === 'B') && allowsBorderline(ws)) { event.preventDefault(); borderline(card); return; }
-      const n = Number(event.key);
-      if (n >= 1 && n <= Math.min(9, themes.length)) { event.preventDefault(); ws.focusNext(card.dataset.focus); moveTo(ws, themeOf(card), card.dataset.answer, themes[n - 1]); }
+      if (event.target !== card || card.classList.contains('decided')) return;
+      keys(event);
     };
   }
   // Round 67: drag, press or Space to pick up; one board behaviour.

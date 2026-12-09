@@ -177,7 +177,7 @@ export class ProjectWords {
     const { [key]: _kept, ...rest } = this.deid.notIdentifying;
     this.deid.notIdentifying = rest;
     this.deid.replace(row, texts);
-    this.history.add(`De-identification: hid a detail selected while reading (${row.uses} ${row.uses === 1 ? 'use' : 'uses'})`,
+    this.history.add(`De-identification: replaced a word selected while reading with a placeholder (${row.uses} ${row.uses === 1 ? 'use' : 'uses'})`,
       { ...DEID, flag: 'The embeddings are not recomputed: similar answers are still found from the original words, on this computer.' });
     return row;
   }

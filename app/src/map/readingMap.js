@@ -29,7 +29,7 @@ function viewSwitchHtml(ws) {
   const on = (map) => (Boolean(ws.mapView) === map ? 'on' : '');
   return `<div class="seg" role="group" data-arrows aria-label="Show the answers as">
       <button class="${on(false)}" data-mapview="list" data-focus="view-list" aria-pressed="${!ws.mapView}">List</button>
-      <button class="${on(true)}" data-mapview="map" data-focus="view-map" aria-pressed="${Boolean(ws.mapView)}" aria-keyshortcuts="M">Map ${key('M')}</button>
+      <button class="${on(true)}" data-mapview="map" data-focus="view-map" aria-pressed="${Boolean(ws.mapView)}">Map</button>
     </div>`;
 }
 
@@ -52,11 +52,6 @@ export function wireViewSwitch(ws) {
   const before = document.onkeydown;
   document.onkeydown = (event) => {
     const typing = event.target.closest?.('input, select, textarea');
-    if (!typing && !event.metaKey && !event.ctrlKey && !event.altKey && event.key.toLowerCase() === 'm') {
-      event.preventDefault();
-      showMap(ws, !ws.mapView);
-      return;
-    }
     if (ws.mapView && !typing && event.key === 'Escape') {
       event.preventDefault();
       showMap(ws, false);

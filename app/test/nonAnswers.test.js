@@ -33,7 +33,7 @@ test('Suggestions, Least typical and Outliers each offer Non-answer, on key 0', 
   for (const [name, list] of [['Suggestions', SUGGESTION_DECISIONS], ['Least typical', NEGATIVE_DECISIONS('teamwork')], ['Outliers', OUTLIER_DECISIONS({ routeNav: { nameOf: () => 'Coding' } })]]) {
     assert.ok(list.some((d) => d.join() === nonAnswer.join()), name);
   }
-  assert.match(source('ui/coding/flaggedTab.js'), /0: \['nonAnswer'\]/);
+  assert.match(source('ui/coding/flaggedTab.js'), /nonAnswer: press\('nonAnswer'\)/); // key 0 means non-answer on every screen (ui/keys.js)
 });
 
 test('similar answers and the lists leave set-aside answers out', () => {
