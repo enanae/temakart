@@ -243,31 +243,56 @@ export function renderReadCodeTab(body, ws) {
   // beside the list they stay in view as it scrolls.
   const similarInRow = inList && window.matchMedia('(max-width:900px)').matches;
   const keyText = inList ? 'Enter adds · Shift+Enter, or ↓ in an empty field, opens the next answer' : 'Enter adds · Shift+Enter adds and opens the next answer · Esc leaves the field';
-  const here = `<div class="meta">${metaLine(ws)}</div>${criterionLine(ws)}
+  const moves = `<div class="readBar">
+      <div class="nav moveBar">
+        ${backButton(ws)}
+        <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${key('J')}</button>
+        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${mostDifferentState(ws)}>Most different ${key('D')}</button>
+      </div>
+    </div>`;
+  const reading = `<div class="meta">${metaLine(ws)}</div>${criterionLine(ws)}
       ${similarInRow ? pageTabs(ws) : ''}
       ${prompt && !inList ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
       <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer, { sentences: choosing }))}</p>
       ${valueRows(ws)}
-      ${formSummary(ws)}
-      ${unitsHtml(ws)}
-      <div class="codeDock">
-      <form class="newTheme" id="newCode">
+      ${formSummary(ws)}`;
+  const form = `<form class="newTheme" id="newCode">
         <input class="field" id="codeField" data-focus="codeField" placeholder="${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off" enterkeyhint="done">
         <button class="btn make" type="submit" data-focus="codeField">Apply code</button>
         <p class="formError" id="codeError" role="alert"></p>
-      </form>
-      <div class="codesSlot${coded ? '' : ' noCodes'}">
+      </form>`;
+  const codesSlot = `<div class="codesSlot${coded ? '' : ' noCodes'}">
         <div class="small label" id="codesLabel">Codes for this answer</div>
         <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
-      </div>
+      </div>`;
+  const keyLine = `<p class="small keyLine" id="codeKeys">${keyText}</p>
+      ${sentences ? '<p class="small" id="partKeys">Click a sentence or select words to code part of it.<span class="keyLine"> Keys: ↓ ↑, Shift+↓, C.</span></p>' : ''}`;
+  // Design round A2 (the coding loop by hand, 9 Dec): one answer open on
+  // its own reads in a part of one fixed height that scrolls inside, so
+  // what follows it never moves between answers: the condensed field where
+  // the method condenses, the field with Apply code, the moves, then the
+  // answer's codes. Apply code and Next answer are one short
+  // move apart, and the new answer appears just above the move that asked
+  // for it. Memos on the answer follow the work.
+  const units = unitsHtml(ws);
+  const here = inList
+    ? `${reading}
+      ${units}
+      <div class="codeDock">${form}${codesSlot}
       ${surpriseHtml(ws.project, answer.id)}
       ${changeHtml(ws, answer.id)}
       </div>
       ${notRelevantHtml(ws)}
-      <p class="small keyLine" id="codeKeys">${keyText}</p>
-      ${sentences ? '<p class="small" id="partKeys">Click a sentence or select words to code part of it.<span class="keyLine"> Keys: ↓ ↑, Shift+↓, C.</span></p>' : ''}
+      ${keyLine}
       ${answerMemos(ws)}
-      ${similarInRow ? similarBox(ws) : ''}`;
+      ${similarInRow ? similarBox(ws) : ''}`
+    : `<div class="answerRead${units ? ' withUnits' : ''}" tabindex="0" aria-label="The answer">${reading}</div>
+      <div class="codeDock dockFoot">${units}${form}${moves}${codesSlot}
+      ${notRelevantHtml(ws)}
+      ${surpriseHtml(ws.project, answer.id)}
+      ${changeHtml(ws, answer.id)}
+      ${keyLine}</div>
+      ${answerMemos(ws)}`;
   const rows = inList ? questionRows(ws) : [];
   const hereLi = `<li class="here" aria-current="true" data-li="${ws.current}">${here}</li>`;
   const work = inList
@@ -280,16 +305,9 @@ export function renderReadCodeTab(body, ws) {
   // phone the moves sit in the bottom bar and the Read list beside List
   // and Map, as before.
   const scopeHtml = questionScope(ws);
-  const moves = `<div class="readBar">
-      <div class="nav moveBar">
-        ${backButton(ws)}
-        <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${key('J')}</button>
-        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${mostDifferentState(ws)}>Most different ${key('D')}</button>
-      </div>
-    </div>`;
   const html = `<div class="read2 bench${inList ? ' listMode' : ''}">
     <div class="answer pane">
-      ${moves}
+      ${inList ? moves : ''}
       ${work}
     </div>
     <div class="side pane" id="side">

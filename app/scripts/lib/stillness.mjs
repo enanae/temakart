@@ -16,6 +16,21 @@ function snapshot(focusId) {
   const skip = 'header, footer, .topBar, #computerMeter, .computerMeter, [aria-hidden="true"], script, style, .srOnly';
   const blocks = [];
   const count = new Map();
+  // The box that scrolls around a text, by its place and size: text
+  // replaced inside a box that keeps its place and size pushes nothing
+  // outside it (design round A2: the answer reads in a box of one height).
+  const holders = new Map();
+  const holderOf = (el) => {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (!holders.has(p)) {
+        const o = getComputedStyle(p).overflowY;
+        const r = p.getBoundingClientRect();
+        holders.set(p, o === 'auto' || o === 'scroll' ? `${p.tagName}.${p.className}|${Math.round(r.top)}|${Math.round(r.height)}` : null);
+      }
+      if (holders.get(p)) return holders.get(p);
+    }
+    return null;
+  };
   for (const el of document.body.querySelectorAll('*')) {
     if (el.closest(skip)) continue;
     const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
@@ -25,7 +40,7 @@ function snapshot(focusId) {
     const base = `${el.tagName}|${own.slice(0, 100)}`;
     const n = count.get(base) ?? 0;
     count.set(base, n + 1);
-    blocks.push({ base, key: `${base}|${n}`, text: own.slice(0, 60), long: own.length, top: r.top, left: r.left, right: r.right, bottom: r.bottom, pressed: Boolean(el.closest('[data-still-pressed]')) });
+    blocks.push({ base, key: `${base}|${n}`, text: own.slice(0, 60), long: own.length, top: r.top, left: r.left, right: r.right, bottom: r.bottom, pressed: Boolean(el.closest('[data-still-pressed]')), holder: holderOf(el) });
   }
   // A text that shows more than once (Open the answer, Details) cannot be
   // told apart when one before it goes away: such blocks are not compared.
@@ -111,7 +126,9 @@ export async function measureStill(page, target, { wait = 700, key = null } = {}
   // not the computer's progress line.
   const top = y - box.height / 2;
   const inColumn = (b) => b.left < box.x + box.width && b.right > box.x;
-  const counts = (b, h) => b.unique && !b.pressed && b.bottom <= top && inColumn(b) && inView(b, h) && !PROGRESS.test(b.text);
+  const holdersBefore = new Set(before.blocks.map((b) => b.holder));
+  const heldStill = (b) => b.holder && holdersBefore.has(b.holder) && after.blocks.some((c) => c.holder === b.holder);
+  const counts = (b, h) => b.unique && !b.pressed && b.bottom <= top && inColumn(b) && inView(b, h) && !PROGRESS.test(b.text) && !heldStill(b);
   const gone = before.blocks.filter((b) => !now.has(b.key) && counts(b, before.height));
   const came = after.blocks.filter((b) => !was.has(b.key) && counts(b, after.height));
   const changed = [...gone, ...came];

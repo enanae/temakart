@@ -15,7 +15,7 @@ import { hlName, hlStyle, codeTint, codeTintWords } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { $, $$, esc } from '../dom.js';
 import { cueMotion } from '../motion.js';
-import { wireBoard } from '../board.js';
+import { wireBoard, travelFrom } from '../board.js';
 import { keyHandler } from '../keys.js';
 import { plural } from '../plural.js';
 
@@ -216,7 +216,7 @@ function finishMove(ws, from, answerId, code, how = 'key') {
   let to = project.categories.categoryOf(target);
   while (to?.parent) to = project.categories.byId(to.parent);
   to = to?.id;
-  if (to) cueMotion(`.reviewTile[data-col="${CSS.escape(to)}"] p`, { from: how === 'key' ? card : null });
+  if (to) cueMotion(`.reviewTile[data-col="${CSS.escape(to)}"] p`, { from: travelFrom(how, card) });
   ws.changed();
   ws.say(`Moved the answer to “${target}”.`);
 }

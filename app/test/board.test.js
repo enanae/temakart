@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { nearestPlace, catchGaps, holdersOf, travelFrom, GAP_REACH } from '../src/ui/board.js';
 
 const src = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
 const BOARDS = ['ui/coding/reviewTab.js', 'ui/coding/accountsBoard.js', 'ui/coding/relateTab.js'];
@@ -26,9 +27,10 @@ test('the board module picks up by press and Space, and puts down by press and E
 });
 
 test('a card dropped or pressed where it lands does not travel back', () => {
-  assert.match(src('ui/coding/reviewTab.js'), /from: how === 'key' \?/);
-  assert.match(src('ui/coding/accountsBoard.js'), /from: how === 'key' \?/);
-  assert.match(src('ui/coding/relateTab.js'), /from: how === 'key' \?/);
+  const card = {};
+  assert.equal(travelFrom('key', card), card);
+  assert.equal(travelFrom('hand', card), null);
+  for (const path of BOARDS) assert.match(src(path), /from: travelFrom\(how, card\)/, path);
   assert.match(src('ui/coding/categoriesTab.js'), /\{ travel: false \}/);
 });
 
@@ -37,4 +39,51 @@ test('one look for lifted and target, taking no room', () => {
   assert.doesNotMatch(css, /\.dragging\{opacity/);
   assert.doesNotMatch(css, /\.cat\.over|\.loose\.over/);
   for (const rule of ['.reviewCol.canTake{outline', '.reviewCol.dropHere,.loose.dropHere,.cat.dropHere{outline', '.reviewCard.lifted,.code.lifted{background']) assert.ok(css.includes(rule), rule);
+});
+
+// Plan 2, D4: two tiles 100 px wide with an 8 px gap between them, as on
+// the boards' tile grids.
+const tile = (left, top = 0, width = 100, height = 60) => ({ getBoundingClientRect: () => ({ left, top, right: left + width, bottom: top + height, width, height }) });
+
+test('a point in the gap between two places goes to the nearer one; far off goes nowhere', () => {
+  const a = tile(0);
+  const b = tile(108);
+  assert.equal(nearestPlace([a, b], 50, 30), a, 'on a place');
+  assert.equal(nearestPlace([a, b], 103, 30), a, 'in the gap, nearer the left');
+  assert.equal(nearestPlace([a, b], 106, 30), b, 'in the gap, nearer the right');
+  assert.equal(nearestPlace([a, b], 50, 60 + GAP_REACH - 1), a, 'just under a place');
+  assert.equal(nearestPlace([a, b], 50, 60 + GAP_REACH + 1), null, 'further than the reach');
+  assert.ok(GAP_REACH >= 12, 'the reach covers the widest gap between places (12 px between memo piles)');
+});
+
+test('drags over the gaps are caught by the box that holds the places, not over the places themselves', () => {
+  const a = tile(0);
+  const b = tile(108);
+  const handlers = {};
+  const holder = { addEventListener: (type, fn) => { handlers[type] = fn; } };
+  const seen = [];
+  catchGaps([holder], { places: () => [a, b], over: (p) => seen.push(['over', p]), drop: (p) => seen.push(['drop', p]) });
+  let prevented = 0;
+  const event = (x, onPlace = false) => ({ clientX: x, clientY: 30, target: onPlace ? a : holder, preventDefault: () => { prevented += 1; } });
+  handlers.dragover(event(103));
+  handlers.drop(event(107));
+  handlers.dragover(event(50, true)); // over a place: its own handler takes it
+  handlers.drop({ clientX: 104, clientY: 30, target: { form: true }, preventDefault: () => { prevented += 1; } }); // on a form beside the places: never sent anywhere
+  handlers.drop(event(400)); // far off: put back as before
+  assert.deepEqual(seen, [['over', a], ['drop', b]]);
+  assert.equal(prevented, 2);
+  assert.deepEqual(holdersOf([{ parentElement: holder }, { parentElement: holder }]), [holder]);
+});
+
+test('the codes board catches gaps too, and the memo piles wrap instead of running off the side', () => {
+  assert.match(src('ui/coding/categoriesTab.js'), /catchGaps\(/);
+  assert.ok(src('styles.css').includes('.reviewBoard.sortBoard{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))'));
+});
+
+test('while a card is held the tiles stay in sight, and only the holder\'s own empty area counts as a gap', () => {
+  const board = src('ui/board.js');
+  assert.match(board, /holder\.classList\.add\('holding'\)/);
+  assert.match(board, /holder\.classList\.remove\('holding'\)/);
+  assert.match(board, /holders\.includes\(event\.target\)/);
+  assert.ok(src('styles.css').includes('.reviewTiles.holding{position:sticky;top:0'));
 });

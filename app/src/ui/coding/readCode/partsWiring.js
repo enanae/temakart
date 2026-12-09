@@ -52,7 +52,7 @@ export function wireParts(body, ws) {
 }
 
 // Keys on the answer: ↓ ↑ choose the next or previous sentence, Shift
-// takes more, C opens the code field for what is chosen. Returns whether
+// takes more, C goes to the code field (for what is chosen, if anything). Returns whether
 // the key was used.
 export function partKey(event, body, ws) {
   if (!event.target.closest?.('.quote')) return false;
@@ -72,7 +72,9 @@ export function partKey(event, body, ws) {
   }
   if (key.toLowerCase() === 'c' && !event.shiftKey) {
     event.preventDefault();
-    if (!openCodeForm()) ws.say('Choose a sentence with ↓ or select words first.');
+    // Round 76: C means "to the code field" on every screen. With a part
+    // chosen, the field codes that part; with none, the whole answer.
+    if (!openCodeForm()) document.querySelector('#codeField')?.focus();
     return true;
   }
   if (key === 'Escape' && ws.part) {

@@ -404,6 +404,11 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .codesSlot{min-height:calc(var(--t-foot) * 1.5 + 34px)}.codesSlot.noCodes{visibility:hidden} /* kept, unseen, so the first code moves nothing, also in a dock held at the window's foot. Not ".empty": that is the empty-state box (border, 20px padding), which made the unseen slot 52 px taller than one row of codes (flaky route check, 9 Dec) */
 .read2 .codeDock{position:sticky;bottom:0;z-index:5;background:var(--paper);padding:8px 6px;margin-inline:-6px;box-shadow:0 -6px 8px -6px rgba(0,0,0,.12)}
 .read2 .codeDock .answerCodes{max-height:30vh;overflow:auto}
+/* Design round A2: one answer reads in a part of one height that scrolls inside; the moves, field and codes under it never move between answers */
+@media (min-width:901px){.read2:not(.listMode) .answerRead{height:max(7em,calc(100vh - 460px));overflow:auto;margin-inline:-6px;padding-inline:6px}
+  .read2:not(.listMode) .codeDock.dockFoot{position:static;box-shadow:none;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+  .read2:not(.listMode) .answerRead.withUnits{height:max(6em,calc(100vh - 640px))}
+  .read2 .dockFoot .moveBar{justify-content:flex-end}}
 .selectionBar{scroll-margin:12px 0 132px;position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .deidText{-webkit-touch-callout:none}
 /* Epic C2: keywords (keyness) for a group. */
@@ -1989,6 +1994,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
   .work:not(.atHome) .railThing.main{background:var(--paper);border:1.5px solid var(--dblue);color:var(--ink)}
 }
 .reviewBoard{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px;margin:8px 0 16px;align-items:start}
+.reviewBoard.sortBoard{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));overflow-x:visible} /* plan 2, D4: the piles wrap, so every pile is in reach of a drag (9 piles in one row put 6 off screen) */
 .reviewCard.decided .btn.on:disabled{background:color-mix(in srgb,var(--hl,var(--c)) 45%,var(--paper));border-color:var(--ink);color:var(--ink)}
 .reviewCol{display:grid;gap:8px;align-content:start;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--hl,var(--panel)) 14%,var(--paper))}
 /* Round 67: one board behaviour. Lifted: ink outline; columns that can take it: a faint ink edge (dashed means the computer); where it lands: full ink. Outlines take no room (stillness). */
@@ -2002,6 +2008,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 /* Plan 2 B1: every theme a tile in view above the work (Fitts: no destination off screen); the theme in focus shows its answers below */
 .reviewBoard.reviewTiles{display:grid;grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;overflow:visible;margin:8px 0 10px}
 .reviewTile{min-height:56px;padding:8px 10px;gap:2px}
+.reviewTiles.holding{position:sticky;top:0;z-index:3;background:var(--paper);padding-block:8px;margin-block:0 2px} /* plan 2, D4: while a card is held, the tiles stay at the top of the window, so every place is in reach of the drag (Reviewing themes scrolled to the answers had 5 of 8 off screen) */
 .reviewTile h3{margin:0}
 .reviewTile p{margin:0;display:flex;flex-wrap:wrap;gap:0 8px}
 .reviewTile .ruler{flex-basis:100%}
