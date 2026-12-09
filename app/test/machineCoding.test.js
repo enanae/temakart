@@ -85,7 +85,7 @@ test('a run goes on dashed, is in the audit trail and the methods draft, and und
   assert.equal(project.codes.hasCode('a1', 'Positive'), true);
   assert.equal(project.suggested.unseen('a1', 'Positive'), true);
   assert.deepEqual([...project.machineCoded()].sort(), ['a1', 'a2']);
-  assert.match(project.history.entries.at(-1).text, /^Machine-assisted coding of “Tone” .* coded 2 of 10 answers left, where at least 90 % sure; .* alpha 0\.86; by group and question: Humaniora 0\.84/);
+  assert.match(project.history.entries.at(-1).text, /^Machine-assisted coding of “Tone” .* coded 2 of 10 answers left, where its confidence was at least 90 %; .* alpha 0\.86; by group and question: Humaniora 0\.84/);
   assert.match(computerHelpLines(project, {}).join(' '), /machine-assisted coding .* for “Tone”, the computer coded 2 answers of the 10 left/);
   // The person opened a2 and kept it: that code stays.
   project.suggested.see('a2');

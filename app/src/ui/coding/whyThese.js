@@ -104,7 +104,7 @@ async function readWithout(ws, text, out) {
   const paragraphs = text.split('\n\n').map((p) => p.replace(gone, '').replace(/\s{2,}/g, ' ').trim()).filter(Boolean);
   if (!paragraphs.length) return null;
   const vectors = [];
-  for (const p of paragraphs) vectors.push(await ws.readOne(p, () => ws.say('Starting the embedding model to read the answer again.')));
+  for (const p of paragraphs) vectors.push(await ws.readOne(p, () => ws.say('Starting the embedding model to compare the answer again.')));
   const sum = new Float32Array(vectors[0].length);
   for (const v of vectors) v.forEach((x, d) => { sum[d] += x; });
   const length = Math.hypot(...sum) || 1;

@@ -32,7 +32,7 @@ const OPEN_LABEL = 'Open the project';
 // the work is kept, the interview file is not. Said plainly, with what
 // happens next and what a different file does.
 function noCopyHtml(number) {
-  return `<p><b>Your work is kept here, but not the interview file itself.</b> This browser keeps a copy of the file only when you tick “Remember this file on this computer”. A private window, or clearing the browser’s website data, also takes the copy away.</p>
+  return `<p><b>Your work is kept here, but not the data file itself.</b> This browser keeps a copy of the file only when you tick “Remember this file on this computer”. A private window, or clearing the browser’s website data, also deletes the copy.</p>
     <p>To continue, choose the same file from your computer. It is read on this computer and opens where you left it${number ? `, on step ${number}` : ''}, with your codes and memos. If you choose a different file, it opens as a new project, and this work stays here.</p>`;
 }
 

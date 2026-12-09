@@ -105,7 +105,7 @@ export function sampleProgress(project) {
 // Recode the sample yourself (intracoder agreement, Mayring 2014): keeps
 // the first coding of the sample, then takes the codes off those answers
 // and marks them unread, so they are coded again without seeing the first
-// codes. The first coding comes back with Put my first coding back, or
+// codes. The first coding comes back with Restore my first coding, or
 // answer by answer when the two are compared.
 export function recodeSample(project, at = Date.now()) {
   const sample = project.coders.sample;
@@ -120,7 +120,7 @@ export function recodeSample(project, at = Date.now()) {
   project.coders.recode = { at, answers };
   project.coders.partner = null;
   project.coders.decisions = {};
-  project.history.add(`Recode the sample yourself: kept the first coding of the ${sample.ids.length} sample answers and took their codes off, to code them again (intracoder agreement)`);
+  project.history.add(`Recode the sample yourself: kept the first coding of the ${sample.ids.length} sample answers and removed their codes, to code them again (intracoder agreement)`);
 }
 
 function clearAnswer(project, id) {
@@ -145,7 +145,7 @@ export function undoRecode(project) {
   if (!recode) return;
   for (const [id, kept] of Object.entries(recode.answers)) { clearAnswer(project, id); putBack(project, id, kept); }
   project.coders.recode = null;
-  project.history.add('Put my first coding of the sample back; the recoding was dropped');
+  project.history.add('Restored my first coding of the sample; the recoding was dropped');
 }
 
 // Compares the second coding of the sample with the first, as with a

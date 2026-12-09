@@ -111,7 +111,7 @@ function wireCodeForm(body, ws) {
     event.preventDefault();
     try {
       const code = ws.addCode(field.value);
-      $('#announce').textContent = `Code “${code}” added to this answer.`;
+      $('#announce').textContent = `Coded “${code}”.`;
     } catch (error) {
       $('#codeHereError', body).textContent = error.message;
       field.focus();
@@ -261,7 +261,7 @@ function wireCompare(body, ws) {
     const code = compareCode(ws);
     ws.addCode(code);
     ws.focusNext('compareWith');
-    ws.say(`Added “${code}” to this answer.`);
+    ws.say(`Coded “${code}”.`);
   });
   $('#moreCoded', body)?.addEventListener('click', () => {
     ws.codedShown = (ws.codedShown ?? CODED_SHOWN) + CODED_SHOWN;

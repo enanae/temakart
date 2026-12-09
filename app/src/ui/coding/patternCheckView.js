@@ -57,7 +57,7 @@ export function patternBarHtml(ws, pattern, sample, decided) {
   const placed = bar?.placed ?? Math.ceil(sample.length * 0.7);
   return `<div class="sampleLine barLine"><label class="small" for="patternBar">Holds if at least</label>
       <input class="field sampleSize" type="number" min="1" max="${sample.length}" id="patternBar" data-focus="patternBar" value="${placed}">
-      <span class="small">of ${sample.length} are placed right${bar ? ', set. It goes in your methods draft.' : '.'}</span>
+      <span class="small">of ${sample.length} are placed right${bar ? ', set. It goes in your methods section draft.' : '.'}</span>
       ${bar ? '' : '<button class="btn small" id="setPatternBar" data-focus="setPatternBar">Set before the first answer</button><span class="small">Optional.</span>'}</div>`;
 }
 
@@ -119,7 +119,7 @@ export function partnerLine(ws, pattern) {
   const both = partnerNameCheck(ws.project, pattern);
   if (!both && !pattern.from) {
     const step = ws.routeNav.steps.some((st) => st.tool === 'intercoder') ? ws.routeNav.nameOf(['intercoder'], '') : '“Second coder” (add it in Method)';
-    return `<p class="small">A second coder can check the same answers blind: export your coding file in ${esc(step)}; they bring it in on theirs.</p>`;
+    return `<p class="small">A second coder can check the same answers blind: export your coding file in ${esc(step)}; they import it on theirs.</p>`;
   }
   if (!both) return '';
   both.who = both.who.charAt(0).toUpperCase() + both.who.slice(1);

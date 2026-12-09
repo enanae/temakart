@@ -104,7 +104,7 @@ export function renderAccountsBoard(body, ws) {
     <h2 class="toolHead">Place each account</h2>
     <p class="small"><span>${placed} of ${plural(accounts.length, 'student')} placed</span>${rulerHtml(placed, accounts.length)}</p>
     <p data-help="">Åkerlind (2005): a category of description is a way of seeing, expressed by a whole account. Read each student’s answers together and place the account in the most inclusive ${g.one} it reaches. Your codes stay as working notes; the line on each card says where they point. Students are counted by where their accounts are placed.</p>
-    <p class="keyLine small">Keys on an account: 1 to ${Math.min(9, columns.length)} places it in that column, 0 takes it out.</p>
+    <p class="keyLine small">Keys on an account: 1 to ${Math.min(9, columns.length)} places it in that column, 0 removes it.</p>
     ${batchHtml(ws)}
     <div class="reviewBoard reviewTiles" role="list">
       ${tileHtml(ws, null, groups.get(OUT), accounts.length, null)}
@@ -213,7 +213,7 @@ function wire(body, ws, columns) {
     if (to !== card.dataset.from) cueMotion(`.reviewTile[data-col="${CSS.escape(to)}"] p`, { from: how === 'key' ? card : null });
     ws.focusNext(card.dataset.focus);
     ws.changed();
-    ws.say(category ? `Placed the account of ${name} in “${category.name}”.` : `Took the account of ${name} out.`);
+    ws.say(category ? `Placed the account of ${name} in “${category.name}”.` : `Removed the account of ${name}.`);
   };
   for (const box of $$('[data-tick-account]', body)) box.onchange = () => {
     if (box.checked) ws.accountsTicked.add(box.dataset.tickAccount); else ws.accountsTicked.delete(box.dataset.tickAccount);
@@ -228,7 +228,7 @@ function wire(body, ws, columns) {
     ws.accountsTicked.clear();
     ws.focusNext(`openCol-${to}`);
     ws.changed();
-    ws.say(category ? `Placed ${plural(moved, 'account')} in “${category.name}”.` : `Took ${plural(moved, 'account')} out.`);
+    ws.say(category ? `Placed ${plural(moved, 'account')} in “${category.name}”.` : `Removed ${plural(moved, 'account')}.`);
   };
   for (const button of $$('[data-more]', body)) button.onclick = () => {
     ws.accountsShown[button.dataset.more] = (ws.accountsShown[button.dataset.more] ?? SHOWN) + SHOWN;

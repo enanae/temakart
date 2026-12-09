@@ -36,8 +36,8 @@ function decisionRow(ws, i, note, action) {
 function memberList(ws, theme) {
   if (!theme.members.size) return `<p class="small">No answers yet. Code an answer with this theme in ${reading(ws)}, and answers like it will be suggested here.</p>`;
   return `<div class="list">${knownUnits(ws, theme.members).map(([id, i], k) => {
-    const from = theme.proposed.has(id) ? ' · proposed by the tool, confirmed by you' : '';
-    return decisionRow(ws, i, from, `<button class="btn small decide" data-takeout="${esc(id)}" data-k="${k}" data-focus="takeout-${k}">Take out</button>`);
+    const from = theme.proposed.has(id) ? ' · suggested by the computer, confirmed by you' : '';
+    return decisionRow(ws, i, from, `<button class="btn small decide" data-takeout="${esc(id)}" data-k="${k}" data-focus="takeout-${k}">Remove</button>`);
   }).join('')}</div>`;
 }
 

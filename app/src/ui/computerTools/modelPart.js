@@ -28,8 +28,8 @@ export function fitFor(model, memory = reportedMemory()) {
 // How many processor cores the model reads with on this computer.
 export function coresLine(threads = modelThreads()) {
   return threads > 1
-    ? `On this computer the model reads with ${threads} processor cores at once.`
-    : 'On this computer the model reads with one processor core.';
+    ? `On this computer the model uses ${threads} processor cores at once.`
+    : 'On this computer the model uses one processor core.';
 }
 
 // Design round 23: the option says the memory in a few words.
@@ -43,7 +43,7 @@ const bytesOf = (manifest) => [...Object.values(manifest.files), manifest.runtim
 function optionHtml({ model, manifest }, { chosen, inUse, kept }) {
   const fit = fitFor(model);
   const tags = [
-    model.id === inUse ? '<span class="ctTag">Reads this file now</span>' : '',
+    model.id === inUse ? '<span class="ctTag">In use for this file</span>' : '',
     kept ? '<span class="ctTag plain">Kept in this browser</span>' : '',
   ].join('');
   return `<label class="ctModel${fit.allowed ? '' : ' off'}">
@@ -61,14 +61,14 @@ function optionHtml({ model, manifest }, { chosen, inUse, kept }) {
 // While the list of models is still on its way, the part shows what it can.
 export function modelPartHtml({ project, inUse }) {
   const { model } = project.computerTools;
-  const read = model ? `This file was last read with <span class="mono">${esc(model.id)}</span>, version ${esc(model.version)}.` : 'The file has not been read by a model yet.';
+  const read = model ? `This file’s similar answers were last found with <span class="mono">${esc(model.id)}</span>, version ${esc(model.version)}.` : 'No similar answers have been found for this file yet.';
   return `<div class="ctModelInPlace">
     <p><b>Used for the whole project:</b> similar answers, suggestions, the map of all answers, clustering and topic models.</p>
     <p data-help="Embedding model">The embedding model turns each paragraph into a list of numbers (an embedding), so that paragraphs with similar meaning get similar numbers. Similar answers, the map of all answers and clustering all use it. Model, version, unit and seed are written in the audit trail when they change.</p>
     <p class="small">${read} ${esc(coresLine())}</p>
     <fieldset class="ctField ctModels" id="ctModels"><legend class="srOnly">Embedding model</legend><p class="small">Finding the models…</p></fieldset>
     <div class="nav"><button class="btn go" id="ctModelRun" data-focus="ctModelRun" disabled>Use this model</button>
-      <span class="small" id="ctModelHelp">${inUse ? '' : 'Wait until the file has been read.'}</span></div>
+      <span class="small" id="ctModelHelp">${inUse ? '' : 'Wait until the similar answers are ready.'}</span></div>
     ${notOfferedHtml()}
   </div>`;
 }
@@ -86,7 +86,7 @@ export async function wireModelPart(part, { models, inUse, onSwitchModel }) {
     run.disabled = !inUse || chosen === inUse;
     if (inUse && chosen !== inUse) {
       const { manifest } = list.find((e) => e.model.id === chosen);
-      help.textContent = `Reads every paragraph again. ${kept[list.findIndex((e) => e.model.id === chosen)] ? '' : `Downloads ${formatBytes(bytesOf(manifest))} first. `}Your codes, themes and memos stay.`;
+      help.textContent = `Finds the similar answers again for every paragraph. ${kept[list.findIndex((e) => e.model.id === chosen)] ? '' : `Downloads ${formatBytes(bytesOf(manifest))} first. `}Your codes, themes and memos stay.`;
     } else if (inUse) help.textContent = '';
   };
   for (const radio of $$('input[name="ctModel"]', box)) radio.onchange = () => { chosen = radio.value; update(); };

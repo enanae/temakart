@@ -148,5 +148,5 @@ test('Nelson F4: no category is made from a pattern; the bar and held-out flag a
   const back = Project.fromJSON(JSON.parse(JSON.stringify(p)));
   assert.deepEqual(back.computerTools.patterns[0].bar, { placed: 3, of: 4, at: 5 });
   assert.equal(back.computerTools.patterns[0].heldOut, true);
-  assert.match(draft(p), /“time” fit 2 of 2 answers in the cluster and 1 of 2 outside, 3 of 4 placed right against a bar of 3 set before the first answer, the cluster’s half drawn from answers not read in refinement/);
+  assert.match(draft(p), /“time” fit 2 of 2 answers in the cluster and 1 of 2 outside, 3 of 4 placed right against a threshold of 3 set before the first answer, the cluster’s half drawn from answers not read in refinement/);
 });

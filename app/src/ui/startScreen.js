@@ -37,7 +37,7 @@ export function renderStartScreen(container, { onFile, models, onChooseModel, re
   ].join('');
   const error = '<p class="small" id="startError" role="alert"></p>';
   // Design round 23: what the app does and which files it reads are under Help.
-  const lede = '<p data-help="">Load a spreadsheet with one answer per row, a survey table laid out for people to read, or interview transcripts. You code the answers with the method you choose, and can see the most similar answers from other people beside each one.</p>'
+  const lede = '<p data-help="">Open a spreadsheet with one answer per row, a survey table laid out for people to read, or interview transcripts. You code the answers with the method you choose, and can see the most similar answers from other people beside each one.</p>'
     + '<p data-help="Files">A spreadsheet (Excel, OpenDocument or CSV), or interview transcripts: several Word or text files at once, or a REFI-QDA project (.qdpx) from NVivo, ATLAS.ti or MAXQDA, with its codes. Add a spreadsheet of variables with one row per transcript, if you have one.</p>';
   const head = saved.length
     ? `${titleWithHelpHtml('<h1 tabindex="-1">Welcome back</h1>')}

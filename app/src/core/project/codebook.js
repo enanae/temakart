@@ -296,7 +296,7 @@ export class ProjectCodebook {
     const quote = this.quotes.remove(id);
     if (quote) {
       for (const holder of [...this.categories.categories, ...this.findings.all]) keepQuotes(holder, (q) => q !== id);
-      this.history.add(`Took the quote from ${who} out of the report`, { about: QUOTE });
+      this.history.add(`Removed the quote from ${who} from the report`, { about: QUOTE });
     }
     return quote;
   }
@@ -316,7 +316,7 @@ export class ProjectCodebook {
   }
 
   unplaceQuoteFrom(category, quoteId, who) {
-    if (unplaceQuote(category, quoteId)) this.history.add(`Took the quote from ${who} out of the analysis of “${category.name}”`, { about: QUOTE });
+    if (unplaceQuote(category, quoteId)) this.history.add(`Removed the quote from ${who} from the analysis of “${category.name}”`, { about: QUOTE });
   }
 
   // Round 16 walk, cause 4: Graneheim and Lundman's latent themes.

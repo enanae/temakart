@@ -280,11 +280,11 @@ export function methodDraft(project, facts) {
   if (project.rounds.length && project.rounds.every((r) => r.version)) say(`${count(project.rounds.length, 'version')} of the codes and ${called} ${project.rounds.length === 1 ? 'was' : 'were'} saved along the way (${project.rounds.map((r) => date(r.at)).join(', ')}), so the changes between them can be shown.`, [25]);
   else if (project.rounds.length) say(`The analysis went through ${count(project.rounds.length + 1, 'round')}; the codebook and ${called} were saved at the end of each (${project.rounds.map((r) => date(r.at)).join(', ')}).`, [25]);
 
-  if (project.help === HELP.WHILE && facts.modelId) say('The computer showed answers similar in meaning beside each answer while I read and coded.', [27], READ);
+  if (project.help === HELP.WHILE && facts.modelId) say('The computer showed similar answers, found with the embedding model, beside each answer while I read and coded.', [27], READ);
   else if (project.help === HELP.AFTER) say(`I coded on my own first; the computer showed similar answers only ${project.similarOpen ? 'after I had coded, when I chose to open them' : 'if I chose to open them, which I did not'}.`, [27], READ);
   if (facts.modelId) say(`Similarity was measured with the embedding model ${facts.modelId}, run inside the web browser; no answer text was sent to any other computer.`, [27], [...READ, 'growTheme', 'negativeCases', 'outliers', 'patterns']);
   if (corpusLine(project)) say(corpusLine(project), [27], ['wordCounts', 'concordance', 'keywords', 'compare', 'codeUses']);
-  if (facts.toolOn('wholeMap')) say('A whole-dataset map laid out with UMAP was available beside the list of answers.', [27], READ);
+  if (facts.toolOn('wholeMap')) say('A map of all answers, laid out with UMAP, was available beside the list of answers.', [27], READ);
   computerHelpLines(project, facts, true).forEach(({ text, steps }) => say(text, [27], steps));
 
   const partner = project.coders.partner;
@@ -454,7 +454,7 @@ export function computerHelpLines(project, facts, tagged = false) {
       const result = (p) => {
         const fit = checkFit(p);
         const part = (want) => { const h = want ? fit.inside : fit.outside; return `${h.fits} of ${h.of}`; };
-        const bar = p.bar ? `, ${placedRight(fit)} of ${fit.inside.of + fit.outside.of} placed right against a bar of ${p.bar.placed} set before the first answer` : '';
+        const bar = p.bar ? `, ${placedRight(fit)} of ${fit.inside.of + fit.outside.of} placed right against a threshold of ${p.bar.placed} set before the first answer` : '';
         const held = p.heldOut === true ? ', the cluster’s half drawn from answers not read in refinement' : p.heldOut === false ? ', the cluster’s half including answers read in refinement (too few unread were left)' : '';
         const second = partnerNameCheck(project, p);
         const coder = second?.of ? `; ${second.who} checked the same answers blind and we agreed on ${second.agreed} of ${second.of}${second.kappa === null ? '' : ` (Cohen’s kappa ${second.kappa.toFixed(2)})`}` : '';
@@ -483,8 +483,8 @@ export function computerHelpLines(project, facts, tagged = false) {
     const spotOf = (r) => (!r.spot ? '' : r.spot.done
       ? `; in a blind spot check of ${count(r.spot.n, 'answer')} it coded, drawn at random and coded by me without seeing its codes, alpha was ${n(r.spot.alpha)}${r.spot.groups.length ? ` (by group and question: ${r.spot.groups.map((g) => `${g.group} ${g.alpha === null ? 'too few to judge' : n(g.alpha)}`).join(', ')})` : ''}`
       : `; a blind spot check of ${count(r.spot.ids.length, 'answer')} it coded was not finished`);
-    const each = machine.map((r) => `for “${r.variable}”, the computer coded ${count(r.share?.coded ?? Object.keys(r.codes).length, 'answer')} of the ${(r.share?.left ?? 0).toLocaleString('en-GB')} left, where it was at least ${Math.round(r.threshold * 100)} % sure; its agreement with my coding on answers it had not learned from was alpha ${n(r.alpha)} (by group and question: ${r.groups.map((g) => `${g.group} ${g.alpha === null ? 'too few to judge' : n(g.alpha)}`).join(', ')})${spotOf(r)}`).join('; ');
-    line(`After the codebook was fixed and tested for agreement, I used machine-assisted coding (Nelson and colleagues 2021): a multinomial logistic regression on the answers’ embeddings learned from the answers I had coded, and was checked like a second coder with 5-fold cross-validation, per group and per question (TeBlunthuis, Hase and Chan 2024). It coded only where it was sure, only values with at least 20 coded examples, and the rest I coded myself (Schonlau and Couper 2016): ${each}. The model was not kept or shared.`);
+    const each = machine.map((r) => `for “${r.variable}”, the computer coded ${count(r.share?.coded ?? Object.keys(r.codes).length, 'answer')} of the ${(r.share?.left ?? 0).toLocaleString('en-GB')} left, where its confidence was at least ${Math.round(r.threshold * 100)} %; its agreement with my coding on answers it had not learned from was alpha ${n(r.alpha)} (by group and question: ${r.groups.map((g) => `${g.group} ${g.alpha === null ? 'too few to judge' : n(g.alpha)}`).join(', ')})${spotOf(r)}`).join('; ');
+    line(`After the codebook was fixed and tested for agreement, I used machine-assisted coding (Nelson and colleagues 2021): a multinomial logistic regression on the answers’ embeddings learned from the answers I had coded, and was checked like a second coder with 5-fold cross-validation, per group and per question (TeBlunthuis, Hase and Chan 2024). It coded only where its confidence was high enough, only values with at least 20 coded examples, and the rest I coded myself (Schonlau and Couper 2016): ${each}. The model was not kept or shared.`);
   }
   if (facts.modelId && (fromSimilar || accepted || runs.length || project.help === HELP.WHILE)) {
     about = [...READ, 'growTheme', 'negativeCases', 'outliers'];

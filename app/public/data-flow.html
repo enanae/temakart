@@ -30,12 +30,12 @@
 <h1>Where your data goes in temakart</h1>
 <p class="small">For students, supervisors and data protection officers. Written 6 December 2026 from measurements of the app. The last section says how to check it yourself.</p>
 
-<p class="lede">temakart runs in the web browser on your own computer. It reads your interview file there, keeps your work there, and sends nothing to anyone.</p>
+<p class="lede">temakart runs in the web browser on your own computer. It reads your data file there, keeps your work there, and sends none of your data to anyone.</p>
 
-<div class="computer" role="img" aria-label="Everything happens on your computer: the interview file on your disk is read by the browser, the work is kept in the browser's storage, and exports are saved back to your disk. Nothing goes to the internet.">
+<div class="computer" role="img" aria-label="Everything happens on your computer: the data file on your disk is read by the browser, the work is kept in the browser's storage, and exports are saved back to your disk. Nothing goes to the internet.">
   <p>Your computer (or your TSD or Educloud desktop)</p>
   <div class="flow">
-    <div class="box"><b>Interview file</b>on your disk; never changed</div>
+    <div class="box"><b>Data file</b>on your disk; never changed</div>
     <div class="arrow" aria-hidden="true">→</div>
     <div class="box"><b>temakart in the browser</b>reads the file in memory; the embedding model runs here too</div>
     <div class="arrow" aria-hidden="true">→</div>
@@ -43,13 +43,13 @@
   </div>
   <p class="small" style="font-weight:400;color:#1d1d1f">Exports, such as quotes, the codebook or a project for NVivo, are saved as files in your downloads on the same computer.</p>
 </div>
-<div class="out">Interview text, codes, memos and exports sent to the internet: none</div>
+<div class="out">Answer text, codes, memos and exports sent to the internet: none</div>
 
 <h2>What is kept, and where</h2>
 <table>
   <tr><th scope="col">What</th><th scope="col">Where</th><th scope="col">Holds personal data?</th></tr>
   <tr><td>Your work: codes, codebook entries, categories or themes, memos, which answers you have read, the audit trail, the words you replaced with placeholders</td><td>The browser's local storage on this computer</td><td>It can: memos, code names and replaced words may hold what students said or their names</td></tr>
-  <tr><td>A copy of the interview file (for transcripts: one table of the answers made from them, not the transcript files)</td><td>The browser's IndexedDB on this computer, only if you tick "Remember this file"</td><td>Yes</td></tr>
+  <tr><td>A copy of the data file (for transcripts: one table of the answers made from them, not the transcript files)</td><td>The browser's IndexedDB on this computer, only if you tick "Remember this file"</td><td>Yes</td></tr>
   <tr><td>Remembered similar answers and maps (embeddings, each paragraph's closest paragraphs, and map layouts)</td><td>IndexedDB on this computer, only for remembered files</td><td>Yes: text can partly be rebuilt from embeddings</td></tr>
   <tr><td>The embedding model</td><td>The browser's Cache Storage on this computer</td><td>No</td></tr>
   <tr><td>A service worker (isolation-sw.js, from temakart's own website). It keeps nothing: it only adds two security headers to the app's own files, which lets the embedding model use several processor cores</td><td>Registered in the browser for the temakart website</td><td>No</td></tr>
@@ -59,7 +59,7 @@
 <h2>What goes over the network</h2>
 <ul>
   <li><b>Loading the app.</b> The browser fetches the app's own files: the page, its code, fonts, the embedding model (about 140 MB for the default model, once; it is then kept) and the word-form dictionary used to count all forms of a word together (about 0.6 MB, fetched whole, so the website cannot tell which words your answers contain). From the website, these come from GitHub Pages, which, like any web host, sees your IP address and which of these files were fetched. In the offline copy they come from a folder on the same computer.</li>
-  <li><b>Checking for a newer version.</b> On the website, every 30 minutes and when you come back to the tab, the page fetches a small file, version.json, from its own website. Nothing is sent with it. The offline copy does not do this.</li>
+  <li><b>Checking for a newer version.</b> On the website, every 30 minutes and when you come back to the tab, the page fetches a small file, version.json, from its own website. None of your data is sent with it. The offline copy does not do this.</li>
   <li><b>Nothing else.</b> No request carries any of your data. The page also tells the browser, in a Content Security Policy, to block any connection, image, form or frame to another website, so even a fault in the app could not send text elsewhere.</li>
 </ul>
 

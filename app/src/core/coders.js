@@ -127,9 +127,9 @@ export function codingFileSheets(project, { fingerprints, coder = '', at = Date.
   }
   const codes = project.codeNames().length;
   const about = [
-    ['What this is', 'One coder’s coding from temakart. The other coder brings it in on the two-coder step; you can also bring your own back in on a computer that does not keep your work.'],
+    ['What this is', 'One coder’s coding from temakart. The other coder imports it on the Second coder step; you can also import your own again on a computer that does not keep your work.'],
     ['What it holds', `For ${ids.length} ${ids.length === 1 ? 'answer' : 'answers'} looked at: the answer id, a fingerprint of the answer and its codes (an empty code means the answer was read and not coded). A code on part of an answer has Start and End: where the part starts and ends in the answer, counted in characters. Also the codebook: ${codes} ${codes === 1 ? 'code' : 'codes'} with definitions, coding rules, the answer id of each example and the category each code is grouped into.`],
-    ['What it never holds', 'Answer text, or the computer’s readings of the answers.'],
+    ['What it never holds', 'Answer text, or the embeddings of the answers.'],
     ['Judgements, patterns and memos', 'Every judgement (an account placed, a summary charted, an answer that fits, supports or contradicts) with who made it, named patterns with their answer ids, and your memos with their dates. Your own words in it are de-identified.'],
     ['About the fingerprints', 'A fingerprint is a short code made from an answer’s id and text, so the app can check that both coders coded the same answers. The text cannot be read back from it. Someone who guessed a very short answer word for word could check the guess against it.'],
     [KEY.coder, coder.trim()],
@@ -172,11 +172,11 @@ export function otherModel(project) {
 export function readCodingFile(sheets) {
   const about = aboutPairs(sheets);
   const format = about?.get(ABOUT_KEYS.format);
-  if (format && format !== CODING_FORMAT && /codebook/.test(format)) throw new Error('This is a codebook file, not a coding file. Bring it in on the Codebook step.');
+  if (format && format !== CODING_FORMAT && /codebook/.test(format)) throw new Error('This is a codebook file, not a coding file. Import it on the Codebook step.');
   // Backlog 5.6: a second coder who only checked pattern names saves a
   // file with no codes; an empty sheet does not survive the round trip.
   const sheet = sheets.find((s) => s.name === CODING_SHEET) ?? (format === CODING_FORMAT && sheets.some((s) => s.name === PATTERN_CHECKS_SHEET) ? { rows: [] } : null);
-  if (format !== CODING_FORMAT || !sheet) throw new Error('This is not a coding file from temakart. Ask your partner to save one on the two-coder step.');
+  if (format !== CODING_FORMAT || !sheet) throw new Error('This is not a coding file from temakart. Ask your partner to export one on the Second coder step.');
   const fingerprints = {};
   const coding = {};
   const segments = {}; // { answerId: [{ from, to, code }] }
@@ -288,7 +288,7 @@ export function bringInPartner(project, file, fileName, at = Date.now(), lengthO
   // Backlog 5.6: a second coder checks the first coder's pattern names on
   // the same blind sample; the first coder sees both readings side by side.
   const toCheck = self ? 0 : takePatternsToCheck(project, file.patternChecks ?? [], file.patterns ?? [], file.coder || 'the partner');
-  if (toCheck) project.history.add(`Took in ${toCheck} ${toCheck === 1 ? 'pattern' : 'patterns'} named by ${file.coder || 'the partner'} to check blind in Pattern confirmation, with the same sample`);
+  if (toCheck) project.history.add(`Imported ${toCheck} ${toCheck === 1 ? 'pattern' : 'patterns'} named by ${file.coder || 'the partner'} to check blind in Pattern confirmation, with the same sample`);
   const within = sampleSet(project);
   const both = Object.keys(mine).filter((id) => id in file.coding && (!within || within.has(id))).length;
   const differ = disagreements(project, null, lengthOf).length;
