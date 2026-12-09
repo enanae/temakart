@@ -221,7 +221,7 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .xl caption{text-align:left}
 .xl td,.xl th{border:1px solid var(--line);padding:5px 6px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xl td{cursor:pointer}
-.xl td:hover{outline:2px solid var(--ink)}
+.xl td:hover{box-shadow:inset 0 0 0 99px var(--hover)} /* hover = wash; an ink ring is focus only (round 37, backlog 7.2) */
 .xl td:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .xl .rn{background:var(--panel);color:var(--soft);width:32px;text-align:right;font-weight:400}
 /* Design round 25: the table check shows the person's own cells, coloured by what each becomes */
@@ -238,7 +238,7 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .rowsTable th,.rowsTable td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
 .rowsTable .answerCell{min-width:16em}
 .rowsTable .nameField{min-width:7em;width:100%;padding:4px 6px;font-weight:600;min-height:36px}
-.xl .pt{outline:2px solid var(--ink);outline-offset:-2px;background:#fff}
+.xl .pt{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))} /* picked = selected wash, not the focus ring (backlog 7.2) */
 .probeOut{border-left:3px solid var(--ink);padding-left:12px}
 .probeOut{display:grid;gap:10px}
 .probeOut p{margin:0}
@@ -898,7 +898,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .deidUses{list-style:none;margin:0;padding:0;display:grid;gap:6px;flex:1 1 100%}
 .deidUse{border-left:3px solid var(--line);padding:4px 0 4px 10px;display:grid;gap:4px}
 .deidUse.done{border-left-color:var(--soft)}
-.deidUse [aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px}
+.deidUse [aria-pressed="true"]{background:color-mix(in srgb,var(--lblue) 45%,var(--paper));border-color:var(--ink);color:var(--ink)} /* chosen = selected wash (round 37); the ink ring is focus only (backlog 7.2) */
 /* Epic D1: why this quote, in the selection bar once a quote is kept. */
 .selectionWords{display:flex;gap:6px;flex-wrap:wrap}
 .quoteNote{display:grid;gap:6px;width:min(360px,80vw)}.quoteNote p{margin:0}
@@ -1957,8 +1957,8 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 /* Round 67: one board behaviour. Lifted: ink outline; columns that can take it: a faint ink edge (dashed means the computer); where it lands: full ink. Outlines take no room (stillness). */
 .railRing{border-radius:50%} /* round 72: the mark round the ring is round */
 .reviewCol.canTake{outline:2px solid color-mix(in srgb,var(--ink) 25%,transparent);outline-offset:-2px;cursor:pointer}
-.reviewCol.dropHere,.loose.dropHere,.cat.dropHere{outline:2px solid var(--ink);outline-offset:-2px}
-.reviewCard.lifted,.code.lifted{outline:2px solid var(--ink);outline-offset:2px}
+.reviewCol.dropHere,.loose.dropHere,.cat.dropHere{outline:2px solid color-mix(in srgb,var(--ink) 25%,transparent);outline-offset:-2px;background-color:color-mix(in srgb,var(--lblue) 25%,var(--paper))}
+.reviewCard.lifted,.code.lifted{background:color-mix(in srgb,var(--lblue) 45%,var(--paper));box-shadow:0 6px 16px rgba(0,0,0,.16)} /* picked up = selected wash, raised; the focus ring stays focus only (backlog 7.2) */
 .reviewCol[data-memo] .reviewMemoBtn{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
 .reviewColHead{display:grid;gap:4px}
 .reviewColHead h3{margin:0;font-size:var(--t-sub);display:flex;gap:6px;align-items:center}

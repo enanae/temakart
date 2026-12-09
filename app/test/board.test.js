@@ -36,5 +36,5 @@ test('one look for lifted and target, taking no room', () => {
   const css = src('styles.css');
   assert.doesNotMatch(css, /\.dragging\{opacity/);
   assert.doesNotMatch(css, /\.cat\.over|\.loose\.over/);
-  for (const rule of ['.reviewCol.canTake{outline', '.reviewCol.dropHere,.loose.dropHere,.cat.dropHere{outline', '.reviewCard.lifted,.code.lifted{outline']) assert.ok(css.includes(rule), rule);
+  for (const rule of ['.reviewCol.canTake{outline', '.reviewCol.dropHere,.loose.dropHere,.cat.dropHere{outline', '.reviewCard.lifted,.code.lifted{background']) assert.ok(css.includes(rule), rule);
 });
