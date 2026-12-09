@@ -59,10 +59,11 @@ test('old saves open unchanged, and segments survive a save', () => {
   assert.deepEqual(old.codes.codesOf('A1'), ['tid']);
   assert.equal(old.codes.segments.length, 0);
   old.codeSegment('A1', 3, 12, 'samarbeid', 1000);
-  old.condenseSegment(old.codes.segments[0].id, 'works with others');
+  old.condenseUnit({ answer: 'A1', segment: old.codes.segments[0].id }, 'works with others');
   const back = Project.fromJSON(JSON.parse(JSON.stringify(old)));
   assert.deepEqual(back.codes.toJSON(), { A1: ['tid'] });
-  assert.deepEqual(back.codes.segmentsOf('A1').map(({ from, to, codes, condensed }) => ({ from, to, codes, condensed })), [{ from: 3, to: 12, codes: ['samarbeid'], condensed: 'works with others' }]);
+  assert.deepEqual(back.codes.segmentsOf('A1').map(({ from, to, codes }) => ({ from, to, codes })), [{ from: 3, to: 12, codes: ['samarbeid'] }]);
+  assert.equal(back.judgements.find({ answer: 'A1', segment: back.codes.segments[0].id }, 'unit:condensed', 'condensed').value, 'works with others');
   assert.equal(back.codingTimes.at('A1', 'samarbeid'), 1000);
 });
 
@@ -111,11 +112,11 @@ test('the analysis table has one row per code and part, never more text than the
   const { judgementTable } = await import('../src/core/reportTables.js');
   const project = new Project();
   project.codeSegment('A1', 4, 9, 'tid');
-  project.condenseSegment(project.codes.segments[0].id, 'short of time');
+  project.condenseUnit({ answer: 'A1', segment: project.codes.segments[0].id }, 'short of time');
   const answers = [{ id: 'A1', personId: 'P1', question: 'Q1', text: 'Det tok tid, mye tid.' }];
   const { csv, rows } = judgementTable(project, { answers, numbers: new Map([['P1', '001']]), shownPart: (a, s) => a.text.slice(s.from, s.to) });
   assert.equal(rows, 1);
-  assert.match(csv, /^student,question,answer_id,unit,start,end,coded_words,condensed_meaning_unit,label,placed_in,role,value,by\r\n001,Q1,A1,part of an answer,4,9,tok t,short of time,tid,,,,\r\n$/);
+  assert.match(csv, /^student,question,answer_id,unit,start,end,meaning_unit,condensed_meaning_unit,label,subcategory,category,theme,role,value,by\r\n001,Q1,A1,part 1,4,9,tok t,short of time,tid,,,,,,\r\n$/);
 });
 
 test('summative content analysis codes the uses in their own step, at the place Read and code had', async () => {

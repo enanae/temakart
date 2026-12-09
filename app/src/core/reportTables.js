@@ -9,6 +9,7 @@ import { groupKeyOf } from './exportCheck.js';
 import { cooccurrenceRows } from './cooccurrence.js';
 import { inMethodWords, startsFromCodebook } from './methods.js';
 import { measureColumns, spssSyntax, usesVariables } from './variables.js';
+import { analysisRows, csvCells, HEAD } from './analysisTable.js';
 
 // Design round 47: sheet names and the app's own column heads say the
 // method's own word (theme, category of description). Names users typed,
@@ -219,52 +220,19 @@ export function answerTable(project, { answers, numbers, groupNames, shownAnswer
 // Design round 57 (one model): the analysis table, one row per judgement,
 // so the chain from data to result reads across one row (Graneheim and
 // Lundman 2004, table 1). It replaces the coded-segments file (design
-// round 6): parts of answers are rows here too. unit: part of an answer,
-// whole answer, or whole student. start, end and coded_words only for a
-// part; coded_words is the part as shown, with placeholders (shownPart).
-// placed_in: the label's place in the tree, top first, each place where a
-// code sits in more than one. role: fits, primary (a student's account
-// placed), summary (a framework cell); empty for a code. value: the
-// summary of a framework cell.
+// round 6): parts of answers are rows here too. Since design round 64 the
+// rows come from analysisTable.js, the same rows the screen shows: every
+// meaning unit (a whole answer or a part) with its words as shown
+// (shownPart, placeholders in), its condensed meaning unit, and one row per
+// code and place, with subcategory, category and theme in columns of their
+// own. role: relevant or not relevant (value: the reason) for a unit
+// judged without a code; fits, primary, summary for other judgements.
 export function judgementTable(project, { answers, numbers, shownPart }) {
   const { texts, add } = collector();
-  const own = (text) => add(project.deid.shown(text, null), 'code, category or summary');
-  const book = project.categories;
-  const pathOf = (category) => {
-    const names = [];
-    for (let c = category; c; c = book.parentOf(c)) names.unshift(own(c.name));
-    return names.join(' > ');
-  };
-  const placedIn = (code) => book.categoriesOf(code).map(pathOf).join(' | ');
-  const byId = new Map(answers.map((a) => [a.id, a]));
-  const studentNumber = (personId) => numbers.get(personId) ?? numbers.get(String(personId)) ?? '';
-  const personNumber = new Map(answers.map((a) => [String(a.personId), numbers.get(a.personId)]));
-  const head = ['student', 'question', 'answer_id', 'unit', 'start', 'end', 'coded_words', 'condensed_meaning_unit', 'label', 'placed_in', 'role', 'value', 'by'];
-  const rows = [];
-  for (const a of answers) {
-    for (const code of project.codes.wholeCodesOf(a.id)) rows.push([studentNumber(a.personId), a.question ?? '', a.id, 'whole answer', '', '', '', '', own(code), placedIn(code), '', '', '']);
-    for (const segment of project.codes.segmentsOf(a.id)) {
-      const words = add(shownPart(a, segment), 'coded segment');
-      for (const code of segment.codes) rows.push([studentNumber(a.personId), a.question ?? '', a.id, 'part of an answer', segment.from, segment.to, words, segment.condensed ? own(segment.condensed) : '', own(code), placedIn(code), '', '', '']);
-    }
-  }
-  for (const j of project.judgements.list) {
-    const category = book.byId(j.label);
-    const label = category ? own(category.name) : own(j.label);
-    const where = category ? pathOf(category) : placedIn(j.label);
-    if (j.unit.question != null) {
-      rows.push(['', j.unit.question, '', 'every answer to the question', '', '', '', '', '', '', j.role ?? '', j.value != null ? own(String(j.value)) : '', j.by ?? '']);
-      continue;
-    }
-    if (j.unit.student != null) {
-      rows.push([personNumber.get(String(j.unit.student)) ?? '', '', '', 'whole student', '', '', '', '', label, where, j.role ?? '', j.value != null ? own(String(j.value)) : '', j.by ?? '']);
-      continue;
-    }
-    const a = byId.get(j.unit.answer);
-    if (!a) continue;
-    rows.push([studentNumber(a.personId), a.question ?? '', a.id, 'whole answer', '', '', '', '', label, where, j.role ?? '', j.value != null ? own(String(j.value)) : '', j.by ?? '']);
-  }
-  return { csv: csvOf([head, ...rows]), texts, rows: rows.length };
+  const own = (text, where) => add(project.deid.shown(text, null), where);
+  const part = (a, s) => shownPart(a, s);
+  const rows = analysisRows(project, { answers, numbers, own: (text, where) => (where === 'meaning unit' ? add(text, 'coded segment') : own(text, where)), part });
+  return { csv: csvOf([HEAD, ...rows.map(csvCells)]), texts, rows: rows.length };
 }
 
 export function settingsText({ draft, modelId, version, groupNames, vectors, measured = 0, ordinal = [], at = Date.now() }) {

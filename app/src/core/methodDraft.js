@@ -17,6 +17,8 @@ import { valueVariables, isOrdinal } from './variables.js';
 import { placedRight, checkFit } from './patterns.js';
 import { hypothesisText } from './hypotheses.js';
 import { stalePlacements, recodedCells } from './lookAgain.js';
+import { unitCounts, residueOf, STRATEGY, REASONS } from './meaningUnits.js';
+import { chartedByQuestion } from './frameworkMatrix.js';
 
 export const COREQ = Object.freeze({
   9: 'Interviewer characteristics (bias, assumptions)',
@@ -82,6 +84,36 @@ const TERM_OF = { gt: 'inductive and abductive' };
 // Kinds whose first sample tries out a codebook that already exists,
 // rather than developing the codes on it.
 const TRIES_CODEBOOK = new Set(['dca', 'hyb']);
+
+// Design round 64: what the record of meaning units shows. Condensing
+// (Graneheim and Lundman 2004; "not all texts need to be condensed",
+// Lindgren, Lundman and Graneheim 2020), Hsieh and Shannon's (2005)
+// strategy, units judged not relevant by reason, and framework charting by
+// question (rapid qualitative analysis, Hamilton 2013). Only what was done.
+function unitLines(project, facts, say) {
+  const rules = rulesFor(project);
+  const own = rulesOf(project.method);
+  if (rules.strategy === STRATEGY.MARK_FIRST) say('I followed Hsieh and Shannon’s (2005) first strategy: I first marked all text that on first reading related to the theory, then coded the marked text with the codebook; marked text that no code fitted got a new code, and text I did not mark was not analysed further.', [], ['readCode', 'noCodeFits']);
+  else if (rules.strategy === STRATEGY.AT_ONCE) say('I followed Hsieh and Shannon’s (2005) second strategy: I coded at once with the codebook, and text that could not be coded was set apart and analysed afterwards.', [], ['readCode', 'noCodeFits']);
+  if (!facts.texts || !project.judgements) return;
+  const counts = unitCounts({ answers: facts.texts, codes: project.codes, judgements: project.judgements, judged: project.readAnswers ?? new Set() });
+  if (rules.condense === 'on' && counts.units) {
+    say(`I divided the answers into meaning units, a whole short answer or part of a longer one, and condensed ${count(counts.condensed, 'meaning unit')} of ${counts.units.toLocaleString('en-GB')} into a condensed meaning unit before coding (Graneheim and Lundman 2004)${counts.empty ? `; the other ${counts.empty.toLocaleString('en-GB')} were already as short as a condensed meaning unit and were coded as written, since not all texts need to be condensed (Lindgren, Lundman and Graneheim 2020)` : ''}.`, [], ['readCode']);
+  } else if (own.condense === 'on' && rules.condense === 'off') {
+    say('I coded the meaning units as written, without condensing them first.', [], ['readCode']);
+  }
+  const nonAnswers = counts.notRelevant[REASONS.NON_ANSWER] ?? 0;
+  const offTopic = counts.notRelevant[REASONS.OFF_TOPIC] ?? 0;
+  if (nonAnswers || offTopic) {
+    const parts = [nonAnswers ? `${count(nonAnswers, 'answer or meaning unit was judged a non-answer', 'answers or meaning units were judged non-answers')} (such as “I don’t know”)` : '', offTopic ? `${count(offTopic, nonAnswers ? 'was' : 'answer or meaning unit was', nonAnswers ? 'were' : 'answers or meaning units were')} judged not about the question` : ''].filter(Boolean);
+    say(`${parts.join(', and ')}; they were left out of the analysis and are listed in the analysis table.`, [], ['readCode', 'noCodeFits']);
+  }
+  if (counts.restNotRelevant) say(`In ${count(counts.restNotRelevant, 'answer')} with a code, I judged the rest of the answer not relevant to the study.`, [], ['noCodeFits']);
+  if (project.matrix && chartedByQuestion(project)) {
+    const coded = project.codes.byAnswer.size;
+    say(`I charted a summary of each student’s answer to each question into the framework matrix${coded ? '' : ' without line-by-line coding'}, with the questions as the framework (rapid qualitative analysis; Hamilton 2013; Gale and colleagues 2019).`, [], ['frameworkMatrix']);
+  }
+}
 
 export function methodDraft(project, facts) {
   const out = [];
@@ -289,12 +321,17 @@ export function methodDraft(project, facts) {
   const discussed = (project.memos?.memos ?? []).filter((m) => m.discussed).length;
   if (discussed) say(`${count(discussed, 'memo records', 'memos record')} a discussion of the analysis with a colleague, such as a supervisor or co-author; the memos say what was discussed and what changed.`, [24], ['memos']);
   if (team.added) say(`We split the answers: ${count(team.added, 'answer was', 'answers were')} coded by ${team.by.join(' and ')} alone and added to this project with their codes.`, [24], ['intercoder']);
-  // Answers read and left without a code (Hsieh and Shannon 2005).
+  unitLines(project, facts, say);
+  // Answers read and left without a code (Hsieh and Shannon 2005). Design
+  // round 64: what is left is the residue as the strategy defines it, and
+  // units judged not relevant are counted apart (unitLines).
   if (facts.toolOn('noCodeFits') && project.readAnswers?.size) {
     const all = project.history.entries.map((e) => e.text);
     const later = all.filter((t) => /^Applied “.+” to an answer no code fit/.test(t)).length;
-    const left = [...project.readAnswers].filter((id) => !project.codes.codesOf(id).length).length;
-    if (later || left) say(`The answers I read and left without a code were listed apart (Answers no code fits; Hsieh and Shannon 2005)${later ? `: I coded ${count(later, 'of them', 'of them')} afterwards` : ''}${left ? `${later ? ', and' : ':'} ${count(left, 'answer is', 'answers are')} still without a code` : ''}.`, [25], ['noCodeFits']);
+    const left = facts.texts && project.judgements
+      ? residueOf({ answers: facts.texts, codes: project.codes, judgements: project.judgements, judged: project.readAnswers, strategy: rulesFor(project).strategy ?? STRATEGY.AT_ONCE }).length
+      : [...project.readAnswers].filter((id) => !project.codes.codesOf(id).length).length;
+    if (later || left) say(`The answers and meaning units I read and could not code were listed apart (Answers no code fits; Hsieh and Shannon 2005)${later ? `: I coded ${count(later, 'of them', 'of them')} afterwards` : ''}${left ? `${later ? ', and' : ':'} ${count(left, 'is', 'are')} still without a code` : ''}.`, [25], ['noCodeFits']);
   }
   // Method review (quant Q3, Q4): what was planned before the main coding,
   // and what was not, from the hypotheses kept with the project (design

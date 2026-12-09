@@ -1,6 +1,7 @@
 // Codes as a codebook: definitions, code cards, quotes, search terms, condensates and the first sample.
 // Methods of Project (core/project.js), kept in their own file to keep each
 // file short; core/project.js mixes them into Project.prototype.
+import { isQuestionColumn, columnName } from '../frameworkMatrix.js';
 import { ROLES } from '../judgements.js';
 import { rulesFor } from '../kindRules.js';
 import { keepQuotes, wordCount, placeQuote, unplaceQuote } from '../analysis.js';
@@ -171,8 +172,9 @@ export class ProjectCodebook {
     const had = this.matrix.summary(personId, code);
     if (!this.matrix.set(personId, code, text)) return false;
     const what = !text.trim() ? 'Cleared the summary' : had ? 'Changed the summary' : 'Charted a summary';
-    if (again) this.history.add(`Looked again at the summary for ${who} under the code “${code}” after recoding: ${what.toLowerCase()}`, { about: 'matrix' });
-    else this.history.add(`Framework matrix: ${what.toLowerCase()} for ${who} under the code “${code}”`, { about: 'matrix' });
+    const under = isQuestionColumn(code) ? `the question “${columnName(code)}”` : `the code “${code}”`;
+    if (again) this.history.add(`Looked again at the summary for ${who} under ${under} after recoding: ${what.toLowerCase()}`, { about: 'matrix' });
+    else this.history.add(`Framework matrix: ${what.toLowerCase()} for ${who} under ${under}`, { about: 'matrix' });
     return true;
   }
 

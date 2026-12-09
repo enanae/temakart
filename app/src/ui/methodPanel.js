@@ -100,6 +100,17 @@ function sampleSvg(first) {
   return `<svg class="rulePic" viewBox="0 0 64 24" width="64" height="24" aria-hidden="true">${first ? '<rect x="0.5" y="6" width="17" height="12" rx="4" class="rpBox"/>' : ''}${dots}</svg>`;
 }
 
+// Design round 64: a line of text, then a shorter line under it (the
+// condensed meaning unit), or the text alone.
+function condenseSvg(on) {
+  return `<svg class="rulePic" viewBox="0 0 40 24" width="40" height="24" aria-hidden="true"><rect x="1" y="4" width="38" height="4" rx="2" class="rpDot"/>${on ? '<rect x="1" y="14" width="20" height="4" rx="2" class="rpChip"/>' : ''}</svg>`;
+}
+// Hsieh and Shannon's strategies: text marked first (a highlighted stretch,
+// then a code under it), or a code straight on the text.
+function strategySvg(markFirst) {
+  return `<svg class="rulePic" viewBox="0 0 44 24" width="44" height="24" aria-hidden="true"><rect x="1" y="3" width="42" height="4" rx="2" class="rpDot"/>${markFirst ? '<rect x="8" y="1.5" width="20" height="7" rx="2" class="rpBox"/>' : ''}<rect x="8" y="15" width="16" height="6" rx="3" class="rpChip"/></svg>`;
+}
+
 const choice = (rule, value, on, pic, label, own) => `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-rule="${rule}" data-value="${value}" data-focus="rule-${rule}-${value}">${pic}<span>${label}</span>${own ? OWN_TAG : ''}</button>`;
 const ruleRow = (title, body, note = '') => `<div class="ruleRow"><p class="small"><b>${title}</b></p>${body}${note}</div>`;
 
@@ -139,7 +150,13 @@ function rulesHtml(project) {
   const levels = levelsFixed(own) ? ''
     : ruleRow(`How deep the ${esc(g.many)} go`, `<div class="seg ruleSeg" role="group" aria-label="How deep the ${esc(g.many)} go" data-arrows>
       ${depths.map((n) => choice('levels', n, rules.levels === n, levelsSvg(n), `${n} level${n === 1 ? '' : 's'}`, own.levels === n)).join('')}</div>`, changed('levels'));
-  return `<div class="methodRules"><p class="small">You judge ${JUDGED[rules.judges]}.</p>${places}${levels}</div>`;
+  const condense = own.condense == null ? ''
+    : ruleRow('Condensed meaning units', `<div class="seg ruleSeg" role="group" aria-label="Condensed meaning units" data-arrows>
+      ${choice('condense', 'on', rules.condense === 'on', condenseSvg(true), 'A field before each code', own.condense === 'on')}${choice('condense', 'off', rules.condense === 'off', condenseSvg(false), 'Code the text as it is', own.condense === 'off')}</div>`, changed('condense'));
+  const strategy = own.strategy == null ? ''
+    : ruleRow('How you start (Hsieh and Shannon 2005)', `<div class="seg ruleSeg" role="group" aria-label="How you start" data-arrows>
+      ${choice('strategy', 'mark first', rules.strategy === 'mark first', strategySvg(true), 'Mark relevant text first, then code', own.strategy === 'mark first')}${choice('strategy', 'code at once', rules.strategy === 'code at once', strategySvg(false), 'Code at once', own.strategy === 'code at once')}</div>`, changed('strategy'));
+  return `<div class="methodRules"><p class="small">You judge ${JUDGED[rules.judges]}.</p>${places}${levels}${condense}${strategy}</div>`;
 }
 
 // actions: { choose(), switchTool(id, on), addSteps(methodId, kindId),
