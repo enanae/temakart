@@ -128,7 +128,7 @@ function cellHtml(cell, label) {
 function gridHtml(ws) {
   const coded = new Set(ws.project.codes.byAnswer.keys());
   const band = gridBand(new Set(ws.answers.map((x) => x.personId)).size);
-  const grid = dataGrid(ws.answers, (id) => ws.numbers.get(id), ws.project.readAnswers, coded, band);
+  const grid = dataGrid(ws.answers, (id) => ws.numbers.get(id), ws.project.readIds(), coded, band);
   const labels = questionLabels(ws, grid.questions);
   const chosen = ws.project.codingQuestion;
   const who = personWord(ws);
@@ -161,9 +161,10 @@ function gridHtml(ws) {
 export function renderHomeTab(body, ws) {
   const people = new Set(ws.answers.map((a) => a.personId)).size;
   const questions = new Set(ws.answers.map((a) => a.question)).size;
+  const read = ws.project.readIds();
   body.innerHTML = `<div class="homePage">
     ${titleWithHelpHtml('<h1 class="homeTitle" id="homeTitle" tabindex="-1" data-focus="homeTitle">Project overview</h1>', 'homeHelp')}
-    <p class="lede">${esc(ws.fileName ?? '')}: ${plural(ws.answers.length, 'answer')} from ${plural(people, personWord(ws))} to ${plural(questions, 'question')}. You have read ${num(ws.project.readAnswers.size)}.</p>
+    <p class="lede">${esc(ws.fileName ?? '')}: ${plural(ws.answers.length, 'answer')} from ${plural(people, personWord(ws))} to ${plural(questions, 'question')}. You have read ${plural(ws.answers.filter((a) => read.has(a.id)).length, 'answer')}.</p>
     ${lastTimeHtml(ws)}
     <div class="homeCols">
       <div class="homeCol">${stepsHtml(ws)}${memosHtml(ws)}</div>

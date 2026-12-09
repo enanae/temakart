@@ -73,7 +73,7 @@ export function renderFamiliariseTab(body, ws) {
         <button class="btn go" id="famNext" data-focus="famNext" aria-keyshortcuts="J"${at < list.length - 1 ? '' : ' disabled'}>Next ${who} ${key('J')}</button>
       </div>
       ${modeChoice(ws, MODES.INTERVIEW)}
-      <p class="famCount" role="status"><b>${who === 'student' ? 'Student' : 'Interview'} ${at + 1} of ${list.length}</b> · ${readingProgress(fam, ws.sampleAnswers(), MODES.INTERVIEW).done} read${fam.order === ORDERS.SPREAD ? ' · taking turns between groups; group names stay hidden' : ''}</p>
+      <p class="famCount" role="status"><b>${who === 'student' ? 'Student' : 'Interview'} ${at + 1} of ${list.length}</b> · ${readingProgress(fam, ws.sampleAnswers(), MODES.INTERVIEW, ws.project.readIds()).done} read${fam.order === ORDERS.SPREAD ? ' · taking turns between groups; group names stay hidden' : ''}</p>
       <label class="famOrder"><span class="small">Order</span>
         <select class="field small" id="famOrder" data-focus="famOrder">
           <option value="${ORDERS.FILE}"${fam.order !== ORDERS.SPREAD ? ' selected' : ''}>File order</option>

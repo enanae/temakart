@@ -97,7 +97,7 @@ export function stepCount(ws, step) {
 export function familiarisationProgress(ws) {
   const fam = ws.project.familiarisation;
   const answers = sampleOf(ws) ?? ws.answers ?? [];
-  return readingProgress(fam, answers, fam.modeFor(medianInterviewWords(ws.answers ?? [])));
+  return readingProgress(fam, answers, fam.modeFor(medianInterviewWords(ws.answers ?? [])), ws.project.readIds?.() ?? fam.seen);
 }
 
 export function sampleOf(ws) {
