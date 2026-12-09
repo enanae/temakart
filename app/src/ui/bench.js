@@ -101,36 +101,64 @@ export function keepInView(element, block = 'center') {
 // inside. The page still scrolls as one, and a list hands the wheel back to
 // the page at its ends, so no part of the screen is dead to the wheel (the
 // trap of PR 219).
-export const LONG_LISTS = '.codingForm, .codeRows:not(.codingForm .codeRows), .focusAnswers, .deidGroups, .ctAnswers, .famCluster:not(.ctGroup) .famAnswers, .famInterview, .loose .codes, .boardWrap > .cats, .bookList, .book .codeCard, .focusList, .recodeButtons, .relateList, .chartRows, .reviewCol .reviewList';
-const LAPTOP = '(min-width: 1024px) and (min-height: 560px)';
+const LONG_LIST_SELECTORS = ['.codingForm', '.codeRows:not(.codingForm .codeRows)', '.focusAnswers', '.deidGroups', '.ctAnswers', '.famCluster:not(.ctGroup) .famAnswers', '.famInterview', '.loose .codes', '.boardWrap > .cats', '.bookList', '.book .codeCard', '.focusList', '.recodeButtons', '.relateList', '.chartRows', '.reviewCol .reviewList'];
+export const LONG_LISTS = LONG_LIST_SELECTORS.join(', ');
+const MIN_ROOM = 160; // px: a bounded list never shrinks below about four rows
+const MOST_ROOM_BELOW = 200; // px: what follows a list in its column ("Next cluster") gets at most this
+const WINDOW_MARGIN = 24; // px: between the list's end and the window's bottom
+const SLACK = 8; // px: content this little taller than the room is not worth a scrollbar
 const kept = new Map(); // where each list was scrolled to, so a redraw keeps the place
 const seen = new WeakSet();
 // The same list drawn again (same step, same first row) keeps its place; another group of answers starts at its top.
-const keyOf = (list) => `${location.hash}|${LONG_LISTS.split(', ').find((s) => list.matches(s))}|${(list.firstElementChild?.textContent ?? '').slice(0, 60)}`;
+const keyOf = (list) => `${location.hash}|${LONG_LIST_SELECTORS.find((s) => list.matches(s))}|${(list.firstElementChild?.textContent ?? '').slice(0, 60)}`;
+
+// Only what sits under the list in its column needs room; a sibling
+// beside it (the codebook's entry next to its list) does not (round 13).
+function heightBelow(list) {
+  const bottom = list.getBoundingClientRect().bottom;
+  let below = 0;
+  for (let next = list.nextElementSibling; next; next = next.nextElementSibling) {
+    const box = next.getBoundingClientRect();
+    if (box.top >= bottom - 1) below += box.height;
+  }
+  return below;
+}
+
+// The height from the list's top to the window's bottom, less what follows it.
+function roomFor(list) {
+  const top = list.getBoundingClientRect().top + window.scrollY;
+  return Math.max(MIN_ROOM, Math.floor(window.innerHeight - top - Math.min(heightBelow(list), MOST_ROOM_BELOW) - WINDOW_MARGIN));
+}
+
+// Bounds a list taller than its room; returns whether it is bounded.
+function bound(list, room) {
+  const long = list.scrollHeight > room + SLACK; // the content's height, bounded or not
+  list.style.maxHeight = long ? `${room}px` : '';
+  list.classList.toggle('boundList', long);
+  return long;
+}
+
+function unbound(list) {
+  list.style.maxHeight = '';
+  list.classList.remove('boundList');
+}
+
+// The first time a list is seen: back to its kept place, and remember the place as it scrolls.
+function rememberPlace(list, long) {
+  if (seen.has(list)) return;
+  seen.add(list);
+  const key = keyOf(list);
+  if (long && kept.has(key)) list.scrollTop = kept.get(key);
+  list.addEventListener('scroll', () => { kept.set(key, list.scrollTop); markMore(list); }, { passive: true });
+}
+
 export function fitLists(container) {
-  const on = matchMedia(LAPTOP).matches;
+  const on = matchMedia(BENCH).matches;
   for (const list of container.querySelectorAll(LONG_LISTS)) {
-    if (!on || !list.getClientRects().length) { list.style.maxHeight = ''; list.classList.remove('boundList'); continue; }
-    // Only what sits under the list in its column needs room; a sibling
-    // beside it (the codebook's entry next to its list) does not (round 13).
-    const bottom = list.getBoundingClientRect().bottom;
-    let below = 0;
-    for (let next = list.nextElementSibling; next; next = next.nextElementSibling) {
-      const box = next.getBoundingClientRect();
-      if (box.top >= bottom - 1) below += box.height;
-    }
-    const top = list.getBoundingClientRect().top + window.scrollY;
-    const room = Math.max(160, Math.floor(window.innerHeight - top - Math.min(below, 200) - 24));
-    const long = list.scrollHeight > room + 8; // the content's height, bounded or not
-    list.style.maxHeight = long ? `${room}px` : '';
-    list.classList.toggle('boundList', long);
+    if (!on || !list.getClientRects().length) { unbound(list); continue; }
+    const long = bound(list, roomFor(list));
     reachByKeys(list, long);
-    if (!seen.has(list)) {
-      seen.add(list);
-      const key = keyOf(list);
-      if (long && kept.has(key)) list.scrollTop = kept.get(key);
-      list.addEventListener('scroll', () => { kept.set(key, list.scrollTop); markMore(list); }, { passive: true });
-    }
+    rememberPlace(list, long);
     keepFocusInView(list, long); // after the kept place is put back
     markMore(list);
   }
@@ -152,16 +180,18 @@ function reachByKeys(list, long) {
 // scrolled for an unbounded list and, once bounded, the focused row sat
 // below the list's edge (Focused coding: a code 234 px under the window).
 // Once the list has its height, its own scroll brings the focused row in.
+const lastFocus = new WeakMap(); // list -> the focus it was last fitted with
+const FADE_ROOM = 20; // px: the lists' scroll-padding-bottom in styles.css, above the fade
 function keepFocusInView(list, long) {
   const focused = document.activeElement;
   // Only for a focus that is new since the last fit: a row the person has
   // since scrolled away from with the wheel stays where they put it.
-  if (list.lastFocus === focused) return;
-  list.lastFocus = focused;
+  if (lastFocus.get(list) === focused) return;
+  lastFocus.set(list, focused);
   if (!long || !focused || focused === list || !list.contains(focused)) return;
   const row = focused.getBoundingClientRect();
   const box = list.getBoundingClientRect();
-  if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom + 20; // 20: the list's scroll-padding-bottom, above the fade
+  if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom + FADE_ROOM;
   else if (row.top < box.top) list.scrollTop -= box.top - row.top;
 }
 
