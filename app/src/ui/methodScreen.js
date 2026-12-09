@@ -166,7 +166,9 @@ function summaryText(state, canWait = false) {
   // Round 78: a question still open is named, in its own words. Round 79
   // (walk 3 of 3, supervisor too): it can wait until step 2, because
   // De-identify is the same in every way there.
-  const later = canWait ? ' before step 2. De-identify is the same in each.' : '.';
+  // Fifth measure: "choose" next to an enabled Start read as a contradiction
+  // (2 of 3), so the bar says both moments are fine.
+  const later = canWait ? ' now, or before step 2. De-identify is the same in each.' : '.';
   if (state.open?.has('approach')) return `Choose where your codes come from${later}`;
   if (state.open?.has('kind')) return `Choose how you get there${later}`;
   // Design round A4 (Lane A, 9 Dec; walk: C 11 of 19): where the choice is
@@ -258,11 +260,18 @@ export function renderMethodScreen(container, options) {
   const picked = state.method;
   // Round 79: on the first visit an open question may wait until step 2.
   const canWait = !current;
+  // Fifth measure (3 of 3 readers lost here): the second visit, before
+  // step 2, is not the method screen again. It asks only the open
+  // question, as a step of its own (no method list, no "Keep my method").
+  const asking = Boolean(current?.pending);
+  const title = asking ? `${esc(methodById(current.id)?.name ?? '')}: before step 2` : 'Which method are you using?';
+  const cancelLabel = asking ? 'Back to step 1' : (current ? 'Keep my method' : 'Not now');
+  const startLabel = asking ? 'Go to step 2' : (current ? 'Use this method' : 'Start reading');
 
-  container.innerHTML = `<section class="methodChoice">
+  container.innerHTML = `<section class="methodChoice${asking ? ' asking' : ''}">
     ${current ? '' : shapeHtml(shape, nameOf)}
-    ${titleWithHelpHtml('<h1 tabindex="-1">Which method are you using?</h1>', 'methodPageHelp')}
-    <p class="lede">It sets your steps.</p>
+    ${titleWithHelpHtml(`<h1 tabindex="-1">${title}</h1>`, 'methodPageHelp')}
+    ${asking ? '' : '<p class="lede">It sets your steps.</p>'}
     <div class="mthCols">
       <nav class="mthList" id="methodList" aria-label="Methods">${listHtml(picked)}</nav>
       <section class="mthDetail" id="methodDetail" aria-label="The method you picked"></section>
@@ -271,8 +280,8 @@ export function renderMethodScreen(container, options) {
     ${resets.length ? `<p class="small resetNote" role="note">Steps you added and tools you switched go back to this method’s defaults: ${esc(resets.join('; '))}. Your codes stay.</p>` : ''}
     <div class="nav startNav setupBar">
       <p class="barSummary" id="startHelp">${summaryText(state)}</p>
-      ${onCancel ? `<button class="btn" id="cancel">${current ? 'Keep my method' : 'Not now'}</button>` : ''}
-      <button class="btn go" id="start" data-focus="start"${picked && !state.open?.size ? '' : ' disabled'}>${current ? 'Use this method' : 'Start reading'}</button>
+      ${onCancel ? `<button class="btn" id="cancel">${cancelLabel}</button>` : ''}
+      <button class="btn go" id="start" data-focus="start"${picked && !state.open?.size ? '' : ' disabled'}>${startLabel}</button>
     </div>
     <p class="srOnly" id="methodSay" aria-live="polite"></p>
   </section>`;
@@ -409,7 +418,7 @@ export function renderMethodScreen(container, options) {
   function setStart() {
     const waiting = Boolean(state.open?.size);
     start.disabled = !state.method || (waiting && !canWait);
-    start.lastChild.textContent = waiting && canWait ? 'Start with De-identify' : (current ? 'Use this method' : 'Start reading');
+    start.lastChild.textContent = waiting && canWait ? 'Start with De-identify' : startLabel;
   }
 
   start.onclick = () => {

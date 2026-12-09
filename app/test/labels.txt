@@ -1681,3 +1681,5 @@ Choose how you get there…	plain: the method screen's own question "How do you 
 Start with De-identify	plain: the route's own step 1 name; round 79 walk (3 of 3 readers)
 Next: Choose how you get there	plain: Next + the method screen's own question; round 79 (the way waits until step 2)
 Next: Choose where your codes come from	plain: Next + the method screen's own question; round 79 (the way waits until step 2)
+Back to step 1	plain: same form as "Back to step N" (design round Moving on early); fifth first-hour measure: the second visit before step 2 goes back to De-identify
+Go to step 2	plain: same form as "Go to step N" (baseline); fifth first-hour measure: the second visit asks only the open question
