@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { readyLineHtml } from '../src/ui/coding/readyLine.js';
 import { startingPair } from '../src/ui/coding/relateTab.js';
+import { sourceOf } from './sourceText.js';
 
 const route = (steps, current = 0) => ({ routeNav: { steps, current } });
 
@@ -39,7 +40,7 @@ test('the ready line\'s step button is the filled one, and on the step it opens 
 });
 
 test('Next step is drawn in outline where the ready line offers a step', () => {
-  const src = fs.readFileSync(new URL('../src/ui/coding/codingWorkspace.js', import.meta.url), 'utf8');
+  const src = sourceOf('ui/coding/codingWorkspace.js');
   assert.match(src, /classList\.toggle\('second', Boolean\(\$\('#nextInOrder, \.readyLine\.withMove', body\)\)\)/);
 });
 

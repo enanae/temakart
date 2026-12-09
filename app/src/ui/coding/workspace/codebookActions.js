@@ -1,0 +1,244 @@
+// The codebook: choose a code, find answers close to it, cards, bringing in and sharing a codebook, and renaming, merging and splitting codes.
+// Methods of CodingWorkspace (ui/coding/codingWorkspace.js), kept in their own
+// file to keep each file short; codingWorkspace.js mixes them into its prototype.
+import { searchVector, closestAnswers, searchedWith } from '../../../core/closeToCode.js';
+import { setSample } from '../../../core/coders.js';
+import { readSheets } from '../../../file/workbook.js';
+import { readCodebook, readSearchTerms, findExampleAnswer, codebookFileSheets, codeMemos } from '../../../core/codebookFile.js';
+import { readQdc } from '../../../core/refiQda.js';
+import { writeSheets } from '../../../file/workbook.js';
+import { answerFingerprints } from '../../../core/fingerprint.js';
+import { methodById, kindOf } from '../../../core/methods.js';
+import { saveFile, datedName } from '../../saveFile.js';
+import { deidSheet, readDeidSheet, applySharedDeid } from '../../../core/sharedDeid.js';
+import { projectTexts } from '../../../core/deidentify.js';
+
+const CLOSE_PAGE = 10; // answers close to a code shown at a time
+
+export class WorkspaceCodebook {
+  // A method with a Codebook step keeps a codebook; grounded theory,
+  // reflexive thematic analysis and others keep codes with what they mean,
+  // without coding rules or a codebook file (semantic search in every
+  // method, 6 Dec 2026).
+  keepsCodebook() {
+    return !this.project.method || this.routeNav.steps.some((s) => s.tool === 'codeCards');
+  }
+
+  // The code shown in the Codebook tab: the one chosen, else the first.
+  shownCode() {
+    const names = this.project.codeNames();
+    const chosen = this.bookCode && this.project.findCode(this.bookCode);
+    return chosen ?? names[0] ?? null;
+  }
+
+  chooseBookCode(code) {
+    this.bookCode = code;
+    this.bookPanel = null;
+    this.focusNext(`book-${code}`);
+    this.render();
+  }
+
+  // Design round 14: the answers closest in meaning to a code, from its
+  // definition and the answers that have it. The definition is read by the
+  // embedding model in this browser. A search runs when the person asks
+  // for it; answers given the code from the list leave the list, and the
+  // search itself stays until it is asked for again.
+  async findCloseToCode(code) {
+    const definition = this.project.codeCards.of(code).definition.trim();
+    const coded = this.project.codes.answersWith(code).map((id) => this.indexById.get(id)).filter((i) => i !== undefined);
+    const key = JSON.stringify([code, definition, coded]);
+    if (this.closeSearch?.key === key && this.closeSearch.state === 'ready') return;
+    const search = { key, code, definition, state: 'reading', shown: CLOSE_PAGE, coded: coded.length };
+    this.closeSearch = search;
+    if (!this.hasMeaning) { search.state = 'waiting'; return; }
+    if (!definition && !coded.length) { search.state = 'empty'; return; }
+    try {
+      // A definition is read once; adding answers to the code searches again without reading it again.
+      this.definitionVectors ??= new Map();
+      if (definition && !this.definitionVectors.has(definition)) this.definitionVectors.set(definition, await this.readOne(definition, () => this.say('Starting the embedding model to read the definition.')));
+      const said = definition ? this.definitionVectors.get(definition) : null;
+      search.hits = closestAnswers(this.vectors, searchVector(said, coded.map((i) => this.vectors[i])), new Set(coded));
+      search.state = 'ready';
+      if (this.closeSearch !== search) return;
+      // One audit-trail line per code and definition, not one per decision.
+      this.searchesNoted ??= new Set();
+      if (!this.searchesNoted.has(`${code}\n${definition}`)) {
+        this.searchesNoted.add(`${code}\n${definition}`);
+        this.project.history.add(`Searched for answers close in meaning to the code “${code}”, from ${searchedWith(Boolean(definition), coded.length)}`);
+        this.save();
+      }
+    } catch (error) {
+      search.state = 'failed';
+      search.error = error?.message ?? String(error);
+    }
+    // Later, not inside the render that asked for the search.
+    if (this.closeSearch === search && ['challenge', 'outliers'].includes(this.tab)) queueMicrotask(() => this.render());
+  }
+
+  showBookPanel(panel, focusKey) {
+    this.bookPanel = this.bookPanel === panel ? null : panel;
+    this.focusNext(this.bookPanel ? focusKey : `panel-${panel}`);
+    this.render();
+  }
+
+  // Typed text is kept at once; the audit trail gets one entry when the
+  // person leaves the field.
+  draftCard(code, field, value) {
+    this.project.draftCard(code, field, value);
+    this.save();
+  }
+
+  noteCard(code, field) {
+    this.project.noteCard(code, field);
+    this.save();
+  }
+
+  chooseExample(code, answerId) {
+    this.project.writeCard(code, 'example', answerId);
+    this.bookPanel = null;
+    this.focusNext('panel-example');
+    this.changed();
+    this.say(`The example for “${code}” is now ${this.studentName(this.indexById.get(answerId)).toLowerCase()}'s answer.`);
+  }
+
+  // Epic F: the fingerprint of the interview file, made once.
+  fingerprints() {
+    this.fingerprintsMade ??= answerFingerprints(this.answers);
+    return this.fingerprintsMade;
+  }
+
+  // An example named by answer id counts only when this file has it.
+  exampleOf(row) {
+    if (row.exampleId) return this.indexById.has(row.exampleId) ? row.exampleId : null;
+    return findExampleAnswer(row.example, this.answers);
+  }
+
+  // A4: a codebook file fills the code cards. F1: a temakart codebook
+  // file also says whether it was made with this interview file and for
+  // which method.
+  async bringInCodebook(fileName, buffer) {
+    try {
+      if (/\.qdc$/i.test(fileName)) {
+        const { rows, groups } = readQdc(new TextDecoder('utf-8').decode(buffer));
+        this.bookReport = { ...this.project.bringInCodebook({ rows, fileName }, () => null), fileName, groups };
+        this.bookCode = null;
+        this.focusNext('reportClose');
+        this.changed();
+        return;
+      }
+      const sheets = readSheets(buffer);
+      // Round 16: search terms come with the codebook (summative content
+      // analysis), also in a file that holds no codes yet.
+      const terms = readSearchTerms(sheets);
+      let book;
+      try { book = readCodebook(sheets); } catch (error) { if (!terms.length) throw error; book = null; }
+      const report = book ? this.project.bringInCodebook({ ...book, fileName }, (row) => this.exampleOf(row)) : { codes: 0, added: 0, kept: [] };
+      this.bookReport = { ...report, fileName, terms: this.project.bringInSearchTerms(terms, fileName) };
+      const shared = readDeidSheet(sheets);
+      if (shared) this.bookReport.deid = await this.bringInDeid(shared, fileName);
+      if (book?.about) {
+        const { file } = await this.fingerprints();
+        this.bookReport.otherFile = Boolean(book.about.fingerprint) && book.about.fingerprint !== file;
+        const [id, kind] = book.about.method.split('/');
+        const method = methodById(id);
+        const mine = this.project.method;
+        if (method && (!mine || mine.id !== id || mine.kind !== kind)) this.bookReport.otherMethod = method.kinds.length > 1 ? `${method.name}, ${kindOf(method, kind).name}` : method.name;
+        // Design round 43: the partner's reliability sample comes with the
+        // codebook, so both code the same answers.
+        // Design round 56: answers of earlier rounds' samples are left out
+        // of the next, on both computers.
+        if (book.about.sampleEarlier?.length && !this.bookReport.otherFile) this.leaveOutEarlier(book.about.sampleEarlier);
+        if (book.about.sampleSize && !this.project.coders.sample && !this.bookReport.otherFile) this.bookReport.sample = setSample(this.project, this.reliabilityPool(book.about.sampleSkip), book.about.sampleSize, { skip: this.reliabilitySkip(book.about.sampleSkip) }).ids.length;
+      }
+      this.bookCode = null;
+    } catch (error) {
+      this.bookReport = { error: error.message };
+    }
+    this.focusNext('reportClose');
+    this.changed();
+  }
+
+  // B2 decisions from a codebook file, matched by fingerprint.
+  async bringInDeid(shared, fileName) {
+    const { secret } = await this.fingerprints();
+    const result = await applySharedDeid(this.project.deid, shared, projectTexts(this.project, this.corpus.units), secret);
+    if (result.applied || result.kept) this.project.history.add(`De-identification: imported ${result.applied} ${result.applied === 1 ? 'decision' : 'decisions'} from “${fileName}”${result.kept ? `; kept your own for ${result.kept}` : ''}`, { about: 'deidentify' });
+    return result;
+  }
+
+  // F1: what the codebook file would hold, for the Share panel.
+  shareSummary() {
+    const { plain, quoting } = codeMemos(this.project, this.answers);
+    const { deid } = this.project;
+    const own = new Set(deid.own.map((w) => w.trim().toLocaleLowerCase('nb')));
+    const ownDecided = [...Object.keys(deid.replaced), ...Object.keys(deid.notIdentifying)].filter((key) => own.has(key)).length;
+    return { codes: this.project.codeNames().length, memos: plain.length + (this.shareQuoting ? quoting.length : 0), quoting: quoting.length, ownDecided };
+  }
+
+  async shareCodebook() {
+    const { file, secret } = await this.fingerprints();
+    const withQuoting = Boolean(this.shareQuoting);
+    const deid = await deidSheet(this.project.deid, secret);
+    const sheets = codebookFileSheets(this.project, { fingerprint: file, answers: this.answers, withQuoting, deid });
+    const name = datedName('codebook');
+    saveFile(name, writeSheets(sheets));
+    const { codes, memos } = this.shareSummary();
+    this.project.history.add(`Exported a codebook file for a second coder: ${codes} ${codes === 1 ? 'code' : 'codes'}, ${memos} ${memos === 1 ? 'memo' : 'memos'} on codes${withQuoting ? ', including memos that quote an answer' : ''}`);
+    this.bookPanel = null;
+    this.bookReport = { saved: name };
+    this.focusNext('reportClose');
+    this.changed();
+    this.say(`Saved ${name} to your downloads.`);
+  }
+
+  // ---- epic F: two coders ----
+
+
+
+  // Returns an error message for the person, or null when renamed.
+  renameCodeTo(code, name) {
+    try {
+      const renamed = this.project.renameCode(code, name);
+      this.renameInView(code, renamed);
+      this.focusNext('cardCodeField');
+      this.changed();
+      this.say(`Renamed to “${renamed}”.`);
+      return null;
+    } catch (error) {
+      return error.message;
+    }
+  }
+
+  renameInView(code, name) {
+    const same = (a) => a && a.toLocaleLowerCase() === code.toLocaleLowerCase();
+    if (same(this.bookCode)) this.bookCode = name;
+    if (same(this.challengeCode)) this.challengeCode = name;
+    if (same(this.chosenCode)) this.chosenCode = name;
+    this.picked = this.picked.map((c) => (same(c) ? name : c));
+  }
+
+  mergeCode(from, into) {
+    const result = this.project.mergeCodes(from, into);
+    this.renameInView(from, result.into);
+    this.bookCode = result.into;
+    this.bookPanel = null;
+    this.focusNext(`book-${result.into}`);
+    this.changed();
+    const lost = result.lost.length ? ` “${result.into}” kept its own ${result.lost.map((f) => (f === 'rule' ? 'coding rule' : f)).join(' and ')}.` : '';
+    this.say(`Merged “${from}” into “${result.into}”.${lost}`);
+  }
+
+  // Returns an error message for the person, or null when moved.
+  splitCode(code, answerIds, name) {
+    try {
+      const to = this.project.splitCode(code, answerIds, name);
+      this.bookPanel = null;
+      this.focusNext('panel-split');
+      this.changed();
+      this.say(`Moved ${answerIds.length === 1 ? '1 answer' : `${answerIds.length} answers`} to “${to}”.`);
+      return null;
+    } catch (error) {
+      return error.message;
+    }
+  }
+}

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { ownWordsOf, OWN_WORDS_BELOW } from '../src/core/frameworkMatrix.js';
+import { sourceOf } from './sourceText.js';
 
 const SRC = new URL('../src/', import.meta.url).pathname;
 const read = (rel) => readFileSync(join(SRC, rel), 'utf8');
@@ -99,7 +100,7 @@ test('shape check: similar answers carry a small map and an Apply code button fo
   assert.match(src, /<div class="nearMap" id="nearMap"><\/div>/);
   assert.match(src, /data-apply="\$\{j\}"/);
   assert.match(src, /<div class="cards" data-arrows role="group"/);
-  assert.match(read('ui/coding/codingWorkspace.js'), /applyCode\(j, code, focus\b/);
+  assert.match(sourceOf('ui/coding/codingWorkspace.js'), /applyCode\(j, code, focus\b/);
   assert.match(read('ui/methodScreen.js'), /\$\{current \? '' : shapeHtml\(shape, nameOf\)\}/);
 });
 
@@ -199,7 +200,7 @@ test('the coding list draws only the answers near the open one, the rest one pre
 test('semantic search in every method: the code chip opens answers close to the code, one search', () => {
   const read = (f) => readFileSync(new URL(`../src/ui/coding/${f}`, import.meta.url), 'utf8');
   assert.match(read('readCodeTab.js'), /openSuggestions\(ws\.peekCode\)/);
-  assert.match(read('codingWorkspace.js'), /openSuggestions\(code\) \{/);
+  assert.match(sourceOf('ui/coding/codingWorkspace.js'), /openSuggestions\(code\) \{/);
   assert.match(read('codebookTab.js'), /ws\.keepsCodebook\(\) \|\| rule/, 'no coding rule field where the method keeps no codebook');
 });
 
@@ -261,6 +262,6 @@ test('design round 35: the Report opens on the results; the draft and the export
   const bar = readFileSync(new URL('../src/ui/projectBar.js', import.meta.url), 'utf8');
   assert.match(bar, /id="outputsToggle"[^>]*>Draft and exports</, 'beside Method, Memos and Audit trail');
   for (const ws of ['../src/ui/workspace.js', '../src/ui/coding/codingWorkspace.js']) {
-    assert.match(readFileSync(new URL(ws, import.meta.url), 'utf8'), /outputs: \(box, draw\) => renderOutputs\(box, this, draw\)/, ws);
+    assert.match(ws.endsWith('codingWorkspace.js') ? sourceOf('ui/coding/codingWorkspace.js') : readFileSync(new URL(ws, import.meta.url), 'utf8'), /outputs: \(box, draw\) => renderOutputs\(box, this, draw\)/, ws);
   }
 });

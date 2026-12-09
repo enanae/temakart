@@ -1,0 +1,201 @@
+// The kind's rules, question summaries, accounts, reviewing themes and saturation.
+// Methods of Project (core/project.js), kept in their own file to keep each
+// file short; core/project.js mixes them into Project.prototype.
+import { ROLES } from '../judgements.js';
+import { placesAccounts, PRIMARY } from '../accounts.js';
+import { rulesOf, rulesFor, changesOf, parentsFixed, levelsFixed } from '../kindRules.js';
+import { SAMPLE, sampleWhere, sampleWhich, TOWARD } from '../theoreticalSampling.js';
+import { groupWords } from '../methods.js';
+import { placedBeforeRewrite } from '../lookAgain.js';
+import { METHOD, timeOf } from './shared.js';
+
+export class ProjectReview {
+  // Reviewing themes, level 1: does this answer fit the theme? label: the
+  // student, for the audit trail.
+  // Design round 57 (D): an experienced researcher changes one of the two
+  // rules the Method panel offers; back to the kind's own value removes the
+  // change. Written in the audit trail.
+  setRule(name, value) {
+    const own = rulesOf(this.method)[name];
+    if ((name === 'parents' && parentsFixed(rulesOf(this.method))) || (name === 'levels' && levelsFixed(rulesOf(this.method)))) return false;
+    const before = rulesFor(this)[name];
+    if (before === value) return false;
+    if (value === own) delete this.ruleChanges[name]; else this.ruleChanges = changesOf({ ...this.ruleChanges, [name]: value });
+    if (rulesFor(this)[name] === before) return false;
+    const g = groupWords(this.method);
+    const text = name === 'parents'
+      ? (value === 'many' ? `Changed the method’s rule: a code can sit in more than one ${g.one}` : `Changed the method’s rule: a code sits in one ${g.one} only`)
+      : `Changed the method’s rule: ${g.many} can have up to ${value} levels`;
+    this.history.add(text, METHOD);
+    return true;
+  }
+
+  // Design round 57 (expert review, Fereday and Muir-Cochrane 2006, stage
+  // 3): a summary of every answer to one question, in the person's words.
+  // A judgement on the question as unit; an empty text clears it.
+  questionSummary(question) {
+    return this.judgements.find({ question }, `question:${question}`, ROLES.SUMMARY)?.value ?? '';
+  }
+
+  setQuestionSummary(question, text, name) {
+    const clean = String(text ?? '').trim();
+    if (clean === this.questionSummary(question)) return false;
+    const label = `question:${question}`;
+    const had = this.judgements.remove({ question }, label, ROLES.SUMMARY);
+    if (clean) this.judgements.add({ unit: { question }, label, role: ROLES.SUMMARY, value: clean });
+    this.history.add(clean ? `${had ? 'Changed' : 'Wrote'} the summary of “${name}”` : `Cleared the summary of “${name}”`, METHOD);
+    return true;
+  }
+
+  // Design round 57: where the kind judges whole students, a student's
+  // account sits in one category (null takes it out). label: the student's
+  // name, for the audit trail.
+  placementOf(personId) {
+    return this.judgements.where({ role: PRIMARY }).find((j) => j.unit.student === String(personId))?.label ?? null;
+  }
+
+  // Story B1: placing an account again where it is, after the category's
+  // description was rewritten, keeps it there against the new description.
+  placeAccount(personId, category, label) {
+    const wasId = this.placementOf(personId);
+    const was = wasId ? this.categories.byId(wasId) : null;
+    const again = Boolean(was && placedBeforeRewrite(this, was).includes(String(personId)));
+    if (wasId === (category?.id ?? null)) {
+      if (!again) return false;
+      this.judgements.remove({ student: personId }, wasId, PRIMARY);
+      this.judgements.add({ unit: { student: personId }, label: wasId, role: PRIMARY });
+      this.history.add(`Looked again at the account of ${label.toLowerCase()} after the description of “${was.name}” was rewritten: it stays there`, METHOD);
+      return true;
+    }
+    if (wasId) this.judgements.remove({ student: personId }, wasId, PRIMARY);
+    if (category) this.judgements.add({ unit: { student: personId }, label: category.id, role: PRIMARY });
+    const level = category ? this.categories.levels().find((l) => l.categories.includes(category))?.level : null;
+    const who = label.toLowerCase();
+    const at = level ? ` (level ${level})` : '';
+    let text = `Took the account of ${who} out of “${was?.name ?? 'its category'}”`;
+    if (category && was) text = `Moved the account of ${who} from “${was.name}” to “${category.name}”${at}`;
+    else if (category) text = `Placed the account of ${who} in “${category.name}”${at}`;
+    if (again) text = `Looked again at the account of ${who} after the description of “${was.name}” was rewritten: ${text.charAt(0).toLowerCase()}${text.slice(1)}`;
+    this.history.add(text, METHOD);
+    return true;
+  }
+
+  // Whether students are counted by where their accounts are placed: once
+  // any account is placed, in a kind that judges whole students.
+  countsByPlacement() {
+    return placesAccounts(this.method) && this.judgements.where({ role: PRIMARY }).length > 0;
+  }
+
+  // The students placed in a category or one under it.
+  placedIn(category) {
+    const ids = new Set([category.id, ...this.categories.descendantsOf(category).map((c) => c.id)]);
+    return new Set(this.judgements.where({ role: PRIMARY }).filter((j) => ids.has(j.label)).map((j) => j.unit.student));
+  }
+
+  reviewFits(category, answerId, label) {
+    this.judgeAgain(category, answerId, ROLES.FITS);
+    if (!this.judgements.add({ unit: { answer: answerId }, label: category.id, role: ROLES.FITS })) return;
+    this.history.add(`Reviewing themes: the answer from ${label} fits “${category.name}”`, METHOD);
+  }
+
+  // The answers judged to fit this theme or category, in the order judged.
+  fitsOf(categoryId) {
+    return this.judgements.answersWith(categoryId, ROLES.FITS);
+  }
+
+  // Design round 57 (phenomenography, Marton 1986): an answer that sits on
+  // the border of a category is kept aside as borderline; such answers
+  // sharpen the category's description. Where the kind's rules allow it.
+  reviewBorderline(category, answerId, label) {
+    this.judgeAgain(category, answerId, ROLES.BORDERLINE);
+    if (!this.judgements.add({ unit: { answer: answerId }, label: category.id, role: ROLES.BORDERLINE })) return;
+    this.history.add(`Reviewing: the answer from ${label} is borderline for “${category.name}”`, METHOD);
+  }
+
+  borderlineOf(categoryId) {
+    return this.judgements.answersWith(categoryId, ROLES.BORDERLINE);
+  }
+
+  // The answers decided in reviewing: fits or borderline. Design round 58:
+  // a decision made before the category's description was rewritten is
+  // open again, since it was made against the old description (Marton
+  // 1986; Braun and Clarke 2006, phase 4).
+  checkedIn(categoryId) {
+    const since = this.categories.byId(categoryId)?.rewrittenAt ?? 0;
+    const after = (role) => this.judgements.where({ label: categoryId, role }).filter((j) => timeOf(j) >= since).map((j) => j.unit.answer);
+    return new Set([...after(ROLES.FITS), ...after(ROLES.BORDERLINE)]);
+  }
+
+  // A decision taken again replaces one made before a rewrite.
+  judgeAgain(category, answerId, role) {
+    const old = this.judgements.find({ answer: answerId }, category.id, role);
+    if (old && timeOf(old) < (category.rewrittenAt ?? 0)) this.judgements.remove({ answer: answerId }, category.id, role);
+  }
+
+  // Design round 58: the person left a category's description (or an
+  // aspect of it). Rewriting a description that was already written
+  // reopens the decisions made against it. Returns whether it reopened.
+  // Design round 59: the questions a variable applies to; all of them
+  // (or none chosen) means every question.
+  setVariableQuestions(variable, questions, all) {
+    const chosen = [...new Set(questions.map(String))].filter((q) => all.map(String).includes(q));
+    variable.questions = chosen.length && chosen.length < all.length ? chosen : undefined;
+    this.history.add(variable.questions ? `The variable “${variable.name}” applies to ${variable.questions.length} of ${all.length} questions` : `The variable “${variable.name}” applies to every question`);
+  }
+
+  // Design round 59: the questions that form one account (Åkerlind 2005).
+  setAccountQuestions(questions, all) {
+    const chosen = [...new Set(questions.map(String))].filter((q) => all.map(String).includes(q));
+    this.accountQuestions = chosen.length && chosen.length < all.length ? chosen : null;
+    this.history.add(this.accountQuestions ? `An account is a student’s answers to ${this.accountQuestions.length} of ${all.length} questions` : 'An account is a student’s answers to every question');
+  }
+
+  noteDescription(category, field) {
+    const text = (category[field] ?? '').trim();
+    const before = (category.noted ?? {})[field] ?? '';
+    category.noted = { ...category.noted, [field]: text };
+    if (!before || before === text) return false;
+    category.rewrittenAt = Date.now();
+    const reopened = this.judgements.where({ label: category.id }).filter((j) => j.role === ROLES.FITS || j.role === ROLES.BORDERLINE).length;
+    const placed = this.judgements.where({ label: category.id, role: PRIMARY }).length; // story B1
+    if (reopened) this.history.add(`Rewrote the description of “${category.name}”: ${reopened} ${reopened === 1 ? 'answer judged' : 'answers judged'} against the old one ${reopened === 1 ? 'is' : 'are'} to look at again`, METHOD);
+    if (placed) this.history.add(`Rewrote the description of “${category.name}”: ${placed} ${placed === 1 ? 'account placed' : 'accounts placed'} against the old one ${placed === 1 ? 'is' : 'are'} to look at again`, METHOD);
+    return reopened + placed > 0;
+  }
+
+  reviewTakeOff(category, answerId, code, label) {
+    this.uncodeAnswer(answerId, code);
+    this.history.add(`Reviewing themes: took “${code}” off the answer from ${label}; it did not fit “${category.name}”`, METHOD);
+  }
+
+  reviewMove(category, answerId, code, to, label) {
+    const target = this.splitCode(code, [answerId], to);
+    this.history.add(`Reviewing themes: the answer from ${label} did not fit “${category.name}”; moved its code “${code}” to “${target}”`, METHOD);
+    return target;
+  }
+
+  // Theoretical saturation is the researcher's judgement about a category
+  // (Glaser and Strauss 1967; Charmaz 2014), so marking one asks why.
+  markSaturated(category, why) {
+    const memo = this.writeMemo({ kind: 'category', ref: category.id }, why, `the category “${category.name}”`);
+    this.saturated[category.id] = { at: memo.at, memo: memo.id };
+    this.history.add(`Judged the category “${category.name}” saturated: “${memo.text}”`, METHOD);
+  }
+
+  // Theoretical sampling (design round 39): the next answers to read for a
+  // category, with a memo on what it still lacks when the person wrote one.
+  sampleFor(category, { group = null, ids, memo = '', toward = TOWARD.CLOSE }) {
+    if (memo.trim()) this.writeMemo({ kind: 'category', ref: category.id }, memo, `the category “${category.name}”`);
+    this.codingSample = { categoryId: category.id, name: category.name, group, toward, ids: [...ids], at: Date.now() };
+    this.codingPattern = SAMPLE;
+    this.codingQuestion = null;
+    const where = sampleWhere(group);
+    this.history.add(`Theoretical sampling for the category “${category.name}”: ${ids.length} ${sampleWhich(toward)} not yet read, from ${where}`, METHOD);
+  }
+
+  unmarkSaturated(category) {
+    if (!this.saturated[category.id]) return;
+    delete this.saturated[category.id];
+    this.history.add(`No longer judges the category “${category.name}” saturated`, METHOD);
+  }
+}

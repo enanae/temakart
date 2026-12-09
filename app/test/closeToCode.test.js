@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { searchVector, closestAnswers, searchedWith } from '../src/core/closeToCode.js';
+import { sourceOf } from './sourceText.js';
 
 const unit = (...v) => { const l = Math.hypot(...v); return Float32Array.from(v.map((x) => x / l)); };
 
@@ -29,7 +30,7 @@ test('the search is described in words', () => {
 test('the codebook entry offers the search on the Suggestions tab (one door, design round 30), and it is written to the audit trail', async () => {
   const fs = await import('node:fs');
   const book = fs.readFileSync(new URL('../src/ui/coding/codebookTab.js', import.meta.url), 'utf8');
-  const ws = fs.readFileSync(new URL('../src/ui/coding/codingWorkspace.js', import.meta.url), 'utf8');
+  const ws = sourceOf('ui/coding/codingWorkspace.js');
   assert.match(book, /ws\.closeSearchLabel\(\)/);
   assert.match(book, /ws\.openSuggestions\(code\)/);
   const tab = fs.readFileSync(new URL('../src/ui/coding/flaggedTab.js', import.meta.url), 'utf8');

@@ -1,0 +1,122 @@
+// Memos on what is in view; when similar answers show, sealed or open; the spot check.
+// Methods of CodingWorkspace (ui/coding/codingWorkspace.js), kept in their own
+// file to keep each file short; codingWorkspace.js mixes them into its prototype.
+import { HELP } from '../../../core/project.js';
+import { groupStudents, groupsByStudent } from '../../../core/groups.js';
+import { isOrdinal } from '../../../core/categories.js';
+import { spotCheck } from '../../../core/machineCoding.js';
+import { machineQuestions } from '../machineView.js';
+import { aboutOf, wireMemoBlocks } from '../../memoBlock.js';
+import { groupWords } from '../../../core/methods.js';
+
+export class WorkspaceMemosSimilar {
+  // ---- memos (epic A3) ----
+  memosAbout(about) { return this.project.memos.about(about.kind, about.ref); }
+
+  wireMemos(root) {
+    wireMemoBlocks(root, {
+      open: (key) => {
+        this.memoWriting = this.memoWriting?.key === key ? null : { key, draft: '' };
+        this.focusNext(this.memoWriting ? 'memoText' : `memo-${key}`);
+        this.render();
+      },
+      cancel: (key) => { this.memoWriting = null; this.focusNext(`memo-${key}`); this.render(); },
+      draft: (key, text, discussed = this.memoWriting?.discussed ?? false) => { this.memoWriting = { key, draft: text, discussed }; },
+      save: (key, text, { discussed = false } = {}) => {
+        const about = aboutOf(key);
+        try {
+          this.project.writeMemo(about, text, this.memoTarget(about).label, [], { discussed });
+        } catch (error) {
+          return error.message;
+        }
+        this.memoWriting = null;
+        this.focusNext(`memo-${key}`);
+        this.changed();
+        this.say('Memo saved.');
+        return null;
+      },
+    });
+  }
+
+  // What a memo is about: a label for the audit trail and the Memos panel,
+  // and how to go there.
+  memoTarget({ kind, ref }) {
+    if (kind === 'code') return { label: `the code “${ref}”`, open: () => this.openCard(ref) };
+    if (kind === 'category') {
+      const category = this.project.categories.byId(ref);
+      if (!category) return { label: 'a removed category' };
+      return { label: `the ${groupWords(this.project.method).one} “${category.name}”`, open: () => this.showTab('categories', `memo-category|${ref}`) };
+    }
+    if (kind === 'answer') {
+      const i = this.indexById.get(ref);
+      if (i === undefined) return { label: 'an answer' };
+      return { label: `${this.studentName(i).toLowerCase()}'s answer`, open: () => this.go(i) };
+    }
+    if (kind === 'interview') {
+      return { label: `${this.personName(ref).toLowerCase()}'s answers`, open: () => { this.project.familiarisation.open(ref, this.answers.filter((a) => a.personId === ref).map((a) => a.id)); this.showTab('familiarise', 'interviewMemo'); } };
+    }
+    return { label: 'the project' };
+  }
+
+  // ---- similar answers, sealed until opened ----
+  get similarVisible() { return !this.sampleBlind && (this.project.help === HELP.WHILE || this.project.similarOpen || this.openedHere === this.current); }
+
+  // Design round 54 (expert review Q5): while the reliability sample is
+  // coded (before the codings are compared), its answers are coded from the
+  // codebook alone: no similar answers beside them, whatever the setting,
+  // so both coders work under the same conditions.
+  get sampleBlind() {
+    if (this.current === null) return false;
+    const id = this.answers[this.current]?.id;
+    // Part 7: answers held back for a spot check are coded blind too.
+    if (this.project.openSpotCheck()?.spot.ids.includes(id)) return true;
+    const { sample, partner } = this.project.coders;
+    if (!sample || partner) return false;
+    return sample.ids.includes(id);
+  }
+
+  // Design round 55, part 7: once every answer held back for the spot check
+  // has been read and the person has moved on from the last, its alpha is
+  // recorded (group names in the audit trail, Group 1 … on screen).
+  finishSpotCheck() {
+    const run = this.project.openSpotCheck();
+    if (!run) return;
+    const ids = run.spot.ids.filter((id) => this.indexById.has(id));
+    if (ids.includes(this.answers[this.current]?.id) || ids.some((id) => !this.project.readAnswers.has(id))) return;
+    const variable = this.project.categories.ordered().find((c) => c.name === run.variable);
+    if (!variable) return;
+    const groupsOf = groupsByStudent(groupStudents(this.students(), this.compareBy ?? []));
+    const personOf = new Map(this.answers.map((a) => [a.id, a.personId]));
+    const person = Object.fromEntries(ids.map((id) => [id, [...this.project.codes.codesOf(id)]]));
+    const computer = Object.fromEntries(ids.map((id) => [id, run.codes[id]]));
+    // Round 16: per question too, named like the groups (by the question's name).
+    const { labelOf, names } = machineQuestions(this, variable);
+    const questionOf = new Map(this.answers.map((a) => [a.id, a.question]));
+    const strata = (id) => [...(groupsOf.get(personOf.get(id)) ?? []), names[labelOf(questionOf.get(id))] ?? null];
+    const result = spotCheck({ computer, person, values: variable.codes, ordinal: isOrdinal(variable), groupOf: strata });
+    this.project.finishSpotCheck(run.id, result);
+    this.say?.(`Spot check of “${run.variable}” finished: alpha ${result.alpha === null ? 'cannot be judged' : result.alpha.toFixed(2)} between you and the computer.`);
+  }
+
+  openSimilarHere() {
+    this.openedHere = this.current;
+    this.project.history.add(`Showed similar answers for ${this.studentName(this.current).toLowerCase()}`);
+    this.focusNext('similar-0');
+    this.changed();
+  }
+
+  openSimilarForGood() {
+    this.project.similarOpen = true;
+    this.project.history.add('Showed similar answers from now on');
+    this.focusNext('similar-0');
+    this.changed();
+  }
+
+  sealSimilar() {
+    this.project.similarOpen = false;
+    this.openedHere = null;
+    this.project.history.add('Hid similar answers again');
+    this.focusNext('openHere');
+    this.changed();
+  }
+}

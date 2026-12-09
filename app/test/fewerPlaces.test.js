@@ -5,12 +5,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { sourceOf } from './sourceText.js';
 
 const read = (path) => fs.readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
 
 test('step pages carry no words-to-check line and no loop row', () => {
   for (const file of ['ui/coding/codingWorkspace.js', 'ui/workspace.js']) {
-    const src = read(file);
+    const src = file === 'ui/coding/codingWorkspace.js' ? sourceOf(file) : read(file);
     assert.ok(!src.includes('id="deidReminder"'), `${file}: no words-to-check line`);
     assert.ok(!src.includes('this.loopBar.html()'), `${file}: no loop row above the work`);
   }
