@@ -34,12 +34,19 @@ test('switching to reading by question keeps what was read, counted in answers',
   assert.equal(readingProgress(fam, answers, MODES.INTERVIEW).done, 1, 'p2 is not read whole yet');
 });
 
-test('the list of steps shows the reader’s count, not the coding step’s', () => {
-  const project = new Project({ readAnswers: ['a1', 'a2', 'b1', 'b2'] }); // all opened while coding
+// Round 18 walk cause 3 (Lane B): the overview said "You have read 800" and
+// the step list "0 of 200 students read". Every count of what was read now
+// uses one set (Project.readIds): answers read in Familiarisation and
+// answers opened while coding, so the reader, the step list and the overview agree.
+test('the list of steps counts what was read anywhere, in the reader\'s unit', () => {
+  const project = new Project({ readAnswers: ['b1', 'b2'] }); // p2 opened while coding
   project.familiarisation.open('p1', ['a1', 'a2']);
   const ws = workspace(project);
-  assert.equal(stepStatus(ws, STEP), '1 of 2 students read');
-  assert.equal(stepProgress(ws, STEP).share, 0.5);
+  assert.equal(stepStatus(ws, STEP), '2 of 2 students read');
+  assert.equal(stepProgress(ws, STEP).share, 1);
+  assert.deepEqual([...project.readIds()].sort(), ['a1', 'a2', 'b1', 'b2']);
+  const half = new Project({ readAnswers: ['b1'] });
+  assert.equal(stepStatus(workspace(half), STEP), '0 of 2 students read', 'a student counts once all their answers are read');
 });
 
 test('projects saved before keep the students they opened', () => {
