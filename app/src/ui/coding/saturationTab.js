@@ -8,7 +8,7 @@
 import { hlName } from '../highlight.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
-import { newCodesCurve, categoryRows, CHANGE, STEP_SIZES, DEFAULT_STEP, STEADY, notReadyToJudge } from '../../core/saturation.js';
+import { newCodesCurve, categoryRows, CHANGE, STEP_SIZES, DEFAULT_STEP, STEADY, EARLY, notReadyToJudge } from '../../core/saturation.js';
 import { WAYS, WAY_NAMES } from '../../core/readingWays.js';
 import { groupWords, propertiesLabel } from '../../core/methods.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
@@ -134,6 +134,7 @@ const day = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', m
 function notYetLine(ws, row, answers) {
   const not = notReadyToJudge(row, answers, { needsProperty: Boolean(propertiesLabel(ws.project.method)) });
   if (!not) return '';
+  if (not.why === 'early') return `<span class="small satNotYet">${plural(not.answers, 'answer')} coded so far</span>`;
   if (not.why === 'noProperty') return '<span class="small satNotYet">No properties yet</span>';
   return `<span class="small satNotYet">${not.since ? `Changed ${plural(not.since, 'answer')} ago` : 'Changed at the last answer'}</span>`;
 }
@@ -256,7 +257,7 @@ function rowsSection(ws, answers) {
   const judged = rows.filter((r) => r.id && ws.project.saturated[r.id]).length;
   const heading = gt
     ? `<h2 id="satRowsTitle">Theoretical sampling and saturation: your ${esc(called)}</h2>
-      <p data-help="Theoretical saturation">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows when each last changed and how many memos you wrote on it, and marking one saturated asks you to write why. Beside Mark saturated, the table says when a category changed less than ${STEADY} answers ago${properties ? ' or has no property yet' : ''}, as evidence against judging it saturated now. For a category not yet saturated, Theoretical sampling chooses which answers to read next for it.</p>
+      <p data-help="Theoretical saturation">A category is saturated when new data no longer adds properties to it or new insights about it (Glaser and Strauss 1967; Charmaz 2014). That is your judgement: the table shows when each last changed and how many memos you wrote on it, and marking one saturated asks you to write why. Beside Mark saturated, the table says when fewer than ${EARLY} answers are coded in all, when a category changed less than ${STEADY} answers ago${properties ? ' or has no property yet' : ''}, as evidence against judging it saturated now. For a category not yet saturated, Theoretical sampling chooses which answers to read next for it.</p>
       <p class="small">${judged} of ${plural(rows.filter((r) => r.id).length, groupWords(ws.project.method).one, groupWords(ws.project.method).many)} judged saturated.</p>`
     : `<h3 id="satRowsTitle">${esc(title)}: when each last changed</h3>
       <p class="small">For theoretical saturation: whether your ${esc(called)} still gain codes or change meaning.</p>`;
