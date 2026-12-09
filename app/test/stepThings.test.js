@@ -18,6 +18,8 @@ test('the first thing with work left is the move; none when nothing says how far
   const thing = (id, left) => ({ id, nameHtml: id, count: '', share: null, colour: null, left, current: false });
   assert.match(railThingsHtml({ label: 'x', things: [thing('a', 0), thing('b', 2)] }), /data-thing="b" data-focus="thing-b" data-next/);
   assert.doesNotMatch(railThingsHtml({ label: 'x', things: [thing('a', null), thing('b', null)] }), /data-next/);
+  const on = { ...thing('b', 2), current: true };
+  assert.match(railThingsHtml({ label: 'x', things: [thing('a', 0), on, thing('c', 1)] }), /data-thing="c" data-focus="thing-c" data-next/, 'the thing you are on is not the next move (backlog 7.3)');
 });
 
 test('a long list shows ten and Show all', () => {
