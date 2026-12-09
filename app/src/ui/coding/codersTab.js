@@ -12,10 +12,10 @@ import { usesVariables } from '../../core/variables.js';
 import { agreementRule, AGREEMENT } from '../../core/kindRules.js';
 import { onlyTheirs, relevanceWords } from '../../core/coders.js';
 import { markedHtml, twoCodingsHtml, placeWords } from './parts.js';
+import { shareHtml, wireShare, wireBringIn, bookReportHtml } from './codebookTab.js';
 import { sampleStripSvg, dataFlowSvg, alphaScaleSvg, alphaRowsSvg } from './helpDrawings.js';
 
 const coding = (ws) => ws.routeNav.nameOf(['readCode'], 'the coding step');
-const codebook = (ws) => ws.routeNav.nameOf(['codeCards'], 'the Codebook step');
 
 function reportHtml(ws) {
   const r = ws.codersReport;
@@ -27,10 +27,12 @@ function reportHtml(ws) {
   return `<div class="notice" role="status"><span>Imported “${esc(fileName)}”: ${plural(answers, 'answer')} and ${plural(codes, 'code')} applied. You can go on coding where you left off.</span>${close}</div>`;
 }
 
+// Removal and merge audit (9 Dec, 19-user walk): the codebook is shared
+// here, where the step asks for it; it sent the person to the Codebook
+// step and back. Your partner imports it here too.
 function sharePart(ws) {
   return `<li class="coderPart"><h3>Share the codebook</h3>
-    <p class="small">Export it in that step; your partner imports it there.</p>
-    <div class="nav"><button class="btn small go" id="toBook" data-focus="toBook">Go to ${codebook(ws)}</button></div></li>`;
+    ${shareHtml(ws)}</li>`;
 }
 
 // Design round 43: the sample is the first answers of the coding step's
@@ -342,12 +344,13 @@ function comparePart(ws) {
 
 export function renderCodersTab(body, ws) {
   const step = ws.routeNav.step?.tool === 'intercoder' ? ws.routeNav.step.label : 'Second coder';
-  body.innerHTML = `${reportHtml(ws)}<div class="cmpTop"><div><h2 class="toolHead">${esc(step)}</h2>
+  body.innerHTML = `${bookReportHtml(ws)}${reportHtml(ws)}<div class="cmpTop"><div><h2 class="toolHead">${esc(step)}</h2>
     ${dataFlowSvg()}</div></div>
     <ol class="coderParts">${sharePart(ws)}${savePart(ws)}${comparePart(ws)}</ol>`;
   wireCompare(body, ws);
   $('#codersClose', body)?.addEventListener('click', () => ws.closeCodersReport());
-  $('#toBook', body).onclick = () => ws.showTab('codebook', 'panel-share');
+  wireShare(body, ws);
+  wireBringIn(body, ws);
   const name = $('#coderName', body);
   name.onchange = () => ws.setCoderName(name.value);
   name.onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); name.blur(); } };
