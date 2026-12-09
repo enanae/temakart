@@ -11,7 +11,7 @@ import { partsOf, placeWords } from '../parts.js';
 import { usesVariables, variableOf, valueVariables, valueNumber, isOrdinal, appliesTo, valueOn } from '../../../core/variables.js';
 import { key } from './partsWiring.js';
 import { promptName } from './scope.js';
-import { studentsWith } from './yourCodes.js';
+import { studentsWith, bookButtonHtml } from './yourCodes.js';
 
 // Pressing a code opens its small card under the codes, over the page, so
 // nothing moves (epic A1, option C). Taking a code off takes two presses.
@@ -103,7 +103,7 @@ export function codingForm(ws) {
   const named = (lower) => ws.project.codeNames().find((c) => c.toLocaleLowerCase() === lower) ?? lower;
   const yesNo = loose.length ? `<section class="formVar"><h3 class="formHead"><span>Yes-or-no codes</span></h3><ul class="codeRows" data-arrows aria-label="Yes-or-no codes">${loose.map(([lower, n]) => { const code = named(lower); return `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName">${esc(code)}</span>${rulerHtml(n, most)}<span class="n" aria-label="${plural(n, 'student')}">${n}</span></button></li>`; }).join('')}</ul></section>` : '';
   return `<div class="codingForm" role="group" aria-label="Coding form"><p class="small codesHead"><span class="srOnly">${esc(ws.studentName(ws.current))}, ${esc(promptName(ws, answer.question) || 'this answer')}: </span>${plural(variables.length, 'variable')} · students who have each value</p>${vars}${yesNo}</div>
-    <button class="btn small" id="toBook" data-focus="toBook">Open the codebook</button>`;
+    ${bookButtonHtml(ws)}`;
 }
 
 export function codeChips(ws) {

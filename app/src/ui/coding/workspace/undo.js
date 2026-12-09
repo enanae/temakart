@@ -55,7 +55,7 @@ export class WorkspaceUndo {
   // From changedInPlace, before saving: the state before this change.
   undoPoint() {
     if (this.restoring || !this.undoStack) return;
-    this.pendingPoint = { state: this.lastState, label: '', kept: this.lastKept }; // Reviewing themes' decisions of this visit come back with it
+    this.pendingPoint = { state: this.lastState, label: '', kept: this.lastKept, at: this.undoPlace() }; // Reviewing themes' decisions of this visit come back with it
   }
 
   // From save(): keeps a point only if the project's content changed.
@@ -78,14 +78,20 @@ export class WorkspaceUndo {
     this.lastKept = new Map(this.reviewKept ?? []);
   }
 
+  // Round 77 (with Lane A): Undo belongs to the step it was made on. It
+  // shows, and Ctrl/Cmd+Z acts, only while the last change was made on the
+  // step in view; back on that step, it is there again. A change on another
+  // step is never taken back out of sight.
+  undoPlace() { return this.routeNav?.step?.label ?? this.tab ?? ''; }
+
   undo() { this.step(this.undoStack, this.redoStack, 'Undid', 'Undone'); }
 
   redo() { this.step(this.redoStack, this.undoStack, 'Redid', 'Redone'); }
 
   step(from, to, record, said) {
-    const point = from?.pop();
-    if (!point) { this.say(record === 'Undid' ? 'Nothing to undo.' : 'Nothing to redo.'); return; }
-    to.push({ state: this.lastState, label: point.label, kept: new Map(this.reviewKept ?? []) });
+    const point = from?.at(-1)?.at === this.undoPlace() ? from.pop() : null;
+    if (!point) { this.say(record === 'Undid' ? 'Nothing to undo on this step.' : 'Nothing to redo on this step.'); return; }
+    to.push({ state: this.lastState, label: point.label, kept: new Map(this.reviewKept ?? []), at: point.at });
     const back = JSON.parse(point.state);
     const here = JSON.parse(this.lastState);
     for (const key of KEPT_AS_IS) back[key] = here[key]; // stay where you are; the audit trail keeps what happened
@@ -114,7 +120,9 @@ export class WorkspaceUndo {
       button.onclick = () => current?.undo();
     }
     const last = this.undoStack.at(-1);
-    button.hidden = !last;
-    button.textContent = last ? `Undo: ${last.label || 'the last change'}` : '';
+    const here = Boolean(last) && last.at === this.undoPlace();
+    if (!here && button === document.activeElement) document.getElementById('stepName')?.focus({ preventScroll: true }); // focus is never left on a hidden button
+    button.hidden = !here;
+    button.textContent = here ? `Undo: ${last.label || 'the last change'}` : '';
   }
 }
