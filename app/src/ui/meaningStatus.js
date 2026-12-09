@@ -51,7 +51,7 @@ export class MeaningStatus {
 
   failed(error) {
     this.error = error;
-    this.show(`Similar answers could not be found: ${error.message}. Nothing was sent anywhere. Your themes are saved; try reloading the page.`);
+    this.show(`Similar answers could not be found: ${error.message}. Nothing was sent anywhere. Your work is saved; try reloading the page.`);
     this.onFailed?.();
   }
 }

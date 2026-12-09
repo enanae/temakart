@@ -25,7 +25,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 fs.mkdirSync(OUT, { recursive: true });
 
 // Presses that end or replace the project, or leave the app.
-const ENDS = /\b(Delete|Start over|Forget|Remove the file|Close the file|Export|Download|Save .*file|Print|Load another file|Choose a file|Open a file|Import)\b/i;
+const ENDS = /\b(Delete|Start over|Forget|Remove the file|Close the file|Export|Download|Save .*file|Print|Open another file|Choose a file|Open a file|Import)\b/i;
 
 async function setUp(page, variant) {
   await page.getByRole('button', { name: 'Try it with 200 made-up student interviews' }).click();

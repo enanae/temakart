@@ -107,8 +107,11 @@ export class FrameworkMatrix {
 
 // The working framework as the matrix shows it: each theme with its codes,
 // then the codes in no theme yet. [{ theme: category | null, codes }].
-// With answers, the questions come first as one sheet ({ byQuestion: true,
+// With answers, the questions are one more sheet ({ byQuestion: true,
 // codes: question columns }); charting can start there, before any code.
+// Returning-user walk (9 Dec, cause 1): it comes last, so the framework's
+// own themes lead once they exist (Gale and colleagues 2013: one chart per
+// theme, students by codes).
 export function matrixSheetsOf(project, answers = null) {
   const codes = project.codeNames();
   const themes = project.categories.categories
@@ -117,9 +120,9 @@ export function matrixSheetsOf(project, answers = null) {
   const loose = project.categories.loose(codes);
   const questions = answers ? questionsOf(answers).map(questionColumn) : [];
   return [
-    ...(questions.length ? [{ theme: null, byQuestion: true, codes: questions }] : []),
     ...themes,
     ...(loose.length ? [{ theme: null, codes: loose }] : []),
+    ...(questions.length ? [{ theme: null, byQuestion: true, codes: questions }] : []),
   ];
 }
 

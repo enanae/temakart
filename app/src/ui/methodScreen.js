@@ -173,7 +173,7 @@ function ownToolsHtml(state) {
   // Design round 26: what each tool does is reference text, behind the
   // page's Help button.
   const notes = OWN_STEP_TOOLS.map(({ name, note }) => `<li><b>${esc(name)}.</b> ${esc(note)}</li>`).join('');
-  return `<div data-help="The tools"><p>De-identify is always first and the report last. Word frequencies and the concordance stay inside Compare groups and the bar over a selected word. You can add or take out tools later in the Method panel.</p><ul>${notes}</ul></div>`;
+  return `<div data-help="The tools"><p>De-identify is always first and the report last. Word frequencies and the concordance stay inside Compare groups and the bar over a selected word. You can add or remove tools later in the Method panel.</p><ul>${notes}</ul></div>`;
 }
 
 // The bar's line: the method and how many steps it gives.

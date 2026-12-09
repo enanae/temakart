@@ -55,7 +55,7 @@ export class WorkspaceNegativeCases {
     return closestOtherCode(this.vectors, index, byCode, code);
   }
 
-  // belongs: "Add the code" (true) or "Not this" (false), for the first
+  // belongs: "Apply the code" (true) or "Not this" (false), for the first
   // answer in "Close in meaning, but not coded".
   // shown: the answer on screen, when skipped ones moved it (design round 30).
   // options.suggested: false where the person decided before seeing the
@@ -70,12 +70,12 @@ export class WorkspaceNegativeCases {
       if (belongs) this.project.codeAnswer(answer.id, code, Date.now(), { suggested });
       else this.project.challengeOf(code).notThis.push(answer.id);
     }
-    if (belongs) this.project.history.add(`${step}, “${code}”: added the code to ${who}`, { note: why });
+    if (belongs) this.project.history.add(`${step}, “${code}”: applied the code to ${who}`, { note: why });
     else this.project.history.add(`${step}, “${code}”: not this, ${who}`, { note: why });
     this.focusNext(belongs ? 'addCode' : 'notThis');
     this.changed();
     const count = answers.length > 1 ? ` to ${answers.length} answers` : '';
-    this.say(belongs ? `Code “${code}” added${count}.` : `Left without the code${answers.length > 1 ? `: ${answers.length} answers` : ''}.`);
+    this.say(belongs ? `Applied “${code}”${count}.` : `Left without the code${answers.length > 1 ? `: ${answers.length} answers` : ''}.`);
   }
 
   // "student 12", or "students 12, 40 and 98" for answers with the same words.

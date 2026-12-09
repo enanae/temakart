@@ -41,7 +41,7 @@ function aboutHtml(switches) {
   const line = ({ name, note, reason }) => `<li><b>${esc(name)}</b>: ${esc(note ?? '')}${reason ? ` <span class="small">Left out by this method: ${esc(reason)}</span>` : ''}</li>`;
   const out = switches.filter((t) => !t.on);
   return `<div data-help="Tools not in your steps">${out.length ? `<ul>${out.map(line).join('')}</ul>` : ''}
-    <p>Press a tool to move it into or out of your steps. Taking one out never deletes what you made with it. Every change is in the audit trail.</p></div>`;
+    <p>Press a tool to move it into or out of your steps. Removing one never deletes what you made with it. Every change is in the audit trail.</p></div>`;
 }
 
 // Design round 29: what the computer does in this project's method, and

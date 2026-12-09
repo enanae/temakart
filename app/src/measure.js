@@ -109,7 +109,7 @@ async function measure() {
   const same = usual.hash.vectors === first.hash.vectors && usual.hash.neighbours === first.hash.neighbours;
   const rows = [
     ...facts(),
-    ['Paragraphs read', `${texts.length} (of 200 made-up interviews); ${front.size} in front (first sample, question 1)`],
+    ['Paragraphs embedded', `${texts.length} (of 200 made-up interviews); ${front.size} in front (first sample, question 1)`],
     ['Model started in', seconds(loadTime)],
     ['Usual order: similar answers ready', seconds(usual.allReady)],
     ['Answers in front first: their similar answers ready', seconds(first.frontReady)],

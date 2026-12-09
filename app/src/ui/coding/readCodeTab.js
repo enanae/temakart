@@ -377,7 +377,7 @@ function wire(body, ws) {
   const add = (draw = true) => {
     try {
       const { code, added } = ws.addCode(field.value, { draw });
-      ws.say(added ? `Code “${code}” added.` : `This answer already has “${code}”.`);
+      ws.say(added ? `Coded “${code}”.` : `This answer already has “${code}”.`);
       if (!added) { $('#codeError', body).textContent = `This answer already has “${code}”.`; field.focus(); }
       return added;
     } catch (error) {

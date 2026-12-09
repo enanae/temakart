@@ -54,7 +54,7 @@ const EXPORTS = [
     id: 'words',
     label: 'Word counts and concordance lines',
     short: 'Spreadsheet of your search terms and chosen lines.',
-    about: 'A spreadsheet of the words you studied: uses and students in all answers and in each group, the codes applied to the answers that use them, and the lines you chose.',
+    about: 'A spreadsheet of your search terms: uses and students in all answers and in each group, the codes applied to the answers that use them, and the lines you chose.',
     shown: (ws) => mainOf(ws.project) === MAIN.WORDS,
     make(ws, context) {
       const tables = studiedWordTables(ws.project, shownUnits(ws), { ...context, head: wordHeadOf(ws), units: ws.corpus.units });
@@ -251,7 +251,7 @@ const vectorsHtml = (ws, dims) => `<div class="vectorChoice"><label class="toggl
   <p class="small" id="vectorsHelp">Text can partly be rebuilt from embeddings: keep this file as safe as the answers.</p>
   <p data-help="Exports">The embedding of each answer is ${dims} numbers per answer, made from its words. Studies show text can partly be rebuilt from such numbers, so keep this file as safe as the answers themselves.</p></div>`;
 
-const WHERE = { answer: 'in an answer', 'example answer': 'in an example answer', memo: 'in a memo', 'audit trail': 'in the audit trail', 'note in the audit trail': 'in a note in the audit trail', 'code definition': 'in a code definition', 'coding rule': 'in a coding rule', 'method choices draft': 'in the method choices draft', 'code or category name': 'in a code or category name', quote: 'in a quote', 'note on a quote': 'in your note on a quote', 'category name': 'in a category name', 'what sets a category apart': 'in what sets a category apart', 'code name': 'in a code name', 'summary in the framework matrix': 'in a summary in the framework matrix', 'studied word': 'in a word you study', 'condensed meaning unit': 'in a condensed meaning unit' };
+const WHERE = { answer: 'in an answer', 'example answer': 'in an example answer', memo: 'in a memo', 'audit trail': 'in the audit trail', 'note in the audit trail': 'in a note in the audit trail', 'code definition': 'in a code definition', 'coding rule': 'in a coding rule', 'methods section draft': 'in the methods section draft', 'code or category name': 'in a code or category name', quote: 'in a quote', 'note on a quote': 'in your note on a quote', 'category name': 'in a category name', 'what sets a category apart': 'in what sets a category apart', 'code name': 'in a code name', 'summary in the framework matrix': 'in a summary in the framework matrix', 'studied word': 'in a search term', 'condensed meaning unit': 'in a condensed meaning unit' };
 
 // formats: the item's files that can be made now, the first the item.
 // With several, the format is chosen first and the check reads that file

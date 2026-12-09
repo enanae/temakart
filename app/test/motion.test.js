@@ -20,13 +20,6 @@ test('every duration and easing in the CSS comes from the motion tokens', () => 
   assert.match(sheets, /--m-quick:120ms;--m-enter:200ms;--m-travel:300ms;--m-mark:1200ms;--ease-in:cubic-bezier\(\.2,0,0,1\)/);
 });
 
-test('motion moves things with transform and marks them with box-shadow, never layout', () => {
-  const source = read('../src/ui/motion.js');
-  const keys = [...source.matchAll(/\{\s*(\w+):/g)].map((m) => m[1]);
-  const animated = new Set(keys.filter((k) => !['duration', 'easing', 'from', 'offset'].includes(k)));
-  for (const key of animated) assert.ok(['transform', 'boxShadow', 'selector', 'froms'].includes(key), `animates ${key}`);
-});
-
 // A small stand-in for the browser, enough for motion.js.
 function browser({ reduce = false } = {}) {
   const animations = [];
@@ -36,7 +29,7 @@ function browser({ reduce = false } = {}) {
       box,
       classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c) },
       getBoundingClientRect: () => box,
-      animate(frames, options) { const a = { frames, options, finish() {} }; animations.push(a); return a; },
+      animate(frames, options) { const a = { frames, options, id: '', finished: false, finish() { this.finished = true; } }; animations.push(a); return a; },
       parentElement: null,
     };
   };
@@ -44,8 +37,13 @@ function browser({ reduce = false } = {}) {
   globalThis.innerHeight = 768;
   globalThis.matchMedia = (q) => ({ matches: reduce && q.includes('reduce') });
   globalThis.getComputedStyle = () => ({ getPropertyValue: (n) => ({ '--m-mark': '1200ms', '--m-travel': '300ms', '--ease-in': 'cubic-bezier(.2,0,0,1)', '--yellow': '#f9c943' })[n] ?? '' });
-  globalThis.document = { documentElement: {}, querySelectorAll: () => [], getAnimations: () => [] };
-  return { animations, element };
+  const listeners = {};
+  globalThis.document = {
+    documentElement: {}, querySelectorAll: () => [...held], getAnimations: () => animations,
+    addEventListener: (type, fn) => { listeners[type] = fn; },
+  };
+  const held = { [Symbol.iterator]: function* () { for (const a of animations) if (a.el?.classList.contains('motionHeld')) yield a.el; } };
+  return { animations, element, listeners };
 }
 const box = (left, top) => ({ left, top, width: 100, height: 30, right: left + 100, bottom: top + 30 });
 
@@ -85,4 +83,33 @@ test('a cue plays once, after the redraw, and many things at once get one mark',
   assert.equal(animations.length, 1, 'one mark for 20 things');
   playCue(root);
   assert.equal(animations.length, 1, 'the cue is used up');
+});
+
+test('motion moves things with transform and marks them with box-shadow, never layout', async () => {
+  const { animations, element } = browser();
+  const { travel, mark, enter } = await import(`../src/ui/motion.js?props=${Date.now()}`);
+  mark(element(box(100, 100)));
+  travel(element(box(900, 100)), box(100, 500));
+  enter(element(box(1000, 0)));
+  assert.equal(animations.length, 3);
+  for (const { frames } of animations) {
+    for (const frame of frames) for (const prop of Object.keys(frame)) assert.ok(['transform', 'boxShadow', 'offset'].includes(prop), `animates ${prop}`);
+  }
+});
+
+test('the next press or key finishes motion; a modifier key alone does not', async () => {
+  const { animations, element, listeners } = browser();
+  const { mark, watchMotion } = await import(`../src/ui/motion.js?watch=${Date.now()}`);
+  watchMotion(globalThis.document);
+  mark(element(box(100, 100)));
+  listeners.keydown({ key: 'Shift' });
+  assert.equal(animations[0].finished, false);
+  listeners.keydown({ key: 'j' });
+  assert.equal(animations[0].finished, true);
+});
+
+test('importing motion adds no listeners: main.js asks once', async () => {
+  const { listeners } = browser();
+  await import(`../src/ui/motion.js?quiet=${Date.now()}`);
+  assert.deepEqual(Object.keys(listeners), []);
 });

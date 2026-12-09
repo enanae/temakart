@@ -29,7 +29,7 @@ export const wordInTrail = (word, named) => (named ? `“${word}”` : 'a word')
 function stopWordLine(project) {
   const { added, removed } = project.stopWordChanges;
   const size = stopWordsFor(project).size;
-  const changes = added.length || removed.length ? `, with ${added.length} added and ${removed.length} taken out by you` : '';
+  const changes = added.length || removed.length ? `, with ${added.length} added and ${removed.length} removed by you` : '';
   return `stop words left out (list of ${STOP_WORDS_VERSION}${fillersPart(project)}, ${size} words${changes})`;
 }
 
@@ -42,7 +42,7 @@ export function formsRule(project) {
 }
 
 const NOTES = {
-  concordance: (project) => `Used the concordance (keyword in context): every use of a word with the words around it, found as a whole word, ${joined(project) ? 'with its other forms, ' : ''}and any forms you add (a * matches any letters). It reads the answers as shown, with placeholders.`,
+  concordance: (project) => `Used the concordance (keyword in context): every use of a word with the words around it, found as a whole word, ${joined(project) ? 'with its other forms, ' : ''}and any forms you add (a * matches any letters). It searches the answers as shown, with placeholders.`,
   keyness: (project) => `Used keywords (keyness): each word in a group against the same word in all other groups. Log-likelihood (G², Dunning 1993) with a cut-off of ${CHANCE} (p < 0.05); “times more often” from the log ratio (Hardie 2014); words used by fewer than ${project.corpusTools.keyMinStudents} students left out. Placeholders are not counted.`,
   counts: (project) => `Used word frequencies: ${formsRule(project)}, with uses and students for each group; ${project.corpusTools.useStopWords ? stopWordLine(project) : 'stop words counted'}. Placeholders are not counted.`,
 };

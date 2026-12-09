@@ -80,11 +80,11 @@ export class WorkspaceUndo {
 
   undo() { this.step(this.undoStack, this.redoStack, 'Undid', 'Undone'); }
 
-  redo() { this.step(this.redoStack, this.undoStack, 'Redid', 'Done again'); }
+  redo() { this.step(this.redoStack, this.undoStack, 'Redid', 'Redone'); }
 
   step(from, to, record, said) {
     const point = from?.pop();
-    if (!point) { this.say(record === 'Undid' ? 'Nothing to undo.' : 'Nothing to do again.'); return; }
+    if (!point) { this.say(record === 'Undid' ? 'Nothing to undo.' : 'Nothing to redo.'); return; }
     to.push({ state: this.lastState, label: point.label, kept: new Map(this.reviewKept ?? []) });
     const back = JSON.parse(point.state);
     const here = JSON.parse(this.lastState);

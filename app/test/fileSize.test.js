@@ -19,11 +19,8 @@ const files = ['core/project.js', 'ui/coding/codingWorkspace.js',
 // a file on it may grow by at most GROWTH lines, so work before day 5 is
 // not blocked, but nothing drifts far.
 const OVER_TODAY = {
-  'ui/coding/flaggedTab.js': 788,
-  'core/coders.js': 784,
   'ui/computerTools/groupsPart.js': 625,
   'core/methods.js': 616,
-  'ui/coding/categoriesTab.js': 613,
 };
 
 const GROWTH = 50;
