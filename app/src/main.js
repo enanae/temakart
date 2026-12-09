@@ -30,7 +30,7 @@ import { renderMethodScreen, methodLabel } from './ui/methodScreen.js';
 import { dataShape } from './core/dataShape.js';
 import { noteModel } from './core/computerTools.js';
 import { mountVersion } from './ui/version.js';
-import { followScreen } from './ui/tabTitle.js';
+import { followScreen, readyWhileAway } from './ui/tabTitle.js';
 import { startArrowGroups } from './ui/arrowGroups.js';
 import { watchMainMove } from './ui/mainMove.js';
 import { startIsolation } from './isolation.js';
@@ -484,6 +484,7 @@ async function startReading(file, session) {
     startMaps(maps, corpus);
     openWorkspace();
     if (!choosingMethod) keepDraft(() => workspace.meaningReady()); // design round 68: the arrival takes nothing from the person
+    readyWhileAway(); // design round 74: no sound; the tab title says Ready if the person is elsewhere
   } catch (error) {
     if (error instanceof ReadStopped || mine !== opened) return; // the person moved on to another file
     console.error(error);
