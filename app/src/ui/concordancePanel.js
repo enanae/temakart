@@ -156,14 +156,24 @@ const WILDCARD = '<p class="small wildcardLine">A * is a wildcard for any letter
 const KEYS = '<p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the lines, <kbd>Enter</kbd> opens the full answer, <kbd>Esc</kbd> goes back.</p>';
 const CODING_KEYS = '<p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the lines, <kbd>X</kbd> ticks a line, <kbd>C</kbd> types the code, <kbd>Enter</kbd> codes, <kbd>Esc</kbd> goes back.</p>';
 
+// Lane A, A6 (show, don't tell; guideline 0): before a word is chosen the
+// pane shows what will come, three pale concordance lines with the word in
+// the middle column, in place of a sentence that described them.
+function kwicGhostHtml(coding) {
+  const line = (a, b) => `<span class="ghostLine" aria-hidden="true"><span class="gBefore">${a}</span><span class="gWord"></span><span class="gAfter">${b}</span></span>`;
+  const said = coding ? 'The uses of the search term you choose on the left show here, each with the words around it, ready to code.' : 'Choose a word on the left to read every use of it here, with the words around it (keyword in context).';
+  return `<div class="kwicEmpty kwicGhost"><span class="srOnly">${said}</span>
+    <p class="small" aria-hidden="true">← ${coding ? 'Choose a search term' : 'Choose a word'}</p>
+    ${line('', '')}${line('', '')}${line('', '')}
+    <p class="small" aria-hidden="true"><kbd>J</kbd> <kbd>K</kbd></p></div>`;
+}
+
 function html(ws, st, pinned, found) {
   const { word } = st;
   const forms = word ? ws.project.formsOf(word) : [];
   if (pinned && !word) {
     return `<h2 id="kwicTitle">${st.coding ? 'Uses' : 'Concordance'}</h2>
-      <p class="kwicEmpty">${st.coding
-        ? 'The uses of the search term you choose on the left show here, each with the words around it, ready to code.'
-        : 'Choose a word on the left to read every use of it here, with the words around it (keyword in context).'} <kbd>J</kbd> and <kbd>K</kbd> go down and up the list.</p>`;
+      ${kwicGhostHtml(st.coding)}`;
   }
   const search = pinned ? '' : `<p data-help="Concordance">Every use of a word in the answers, with the words just before and after it (keyword in context).</p>
     <form class="kwicSearch" id="kwicSearchForm">

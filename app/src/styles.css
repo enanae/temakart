@@ -2366,3 +2366,11 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .reportTable{margin:18px 0}
 .analysisTable .wholeRow td{position:static}
 .analysisTable .quote{white-space:normal;overflow-wrap:anywhere}
+/* Lane A, A6 (show, don't tell): the strip's key drawn with its own marks. */
+.stripKey{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.stripKey .keyMark{margin:0;height:10px}
+.stripKey .keyMark > span{width:14px}
+.stripKey .keyMark + span{margin-right:8px}
+.kwicGhost .ghostLine{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:8px 0}
+.kwicGhost .gBefore,.kwicGhost .gAfter{height:8px;border-radius:4px;background:var(--line)}
+.kwicGhost .gWord{width:56px;height:12px;border-radius:4px;background:color-mix(in srgb,var(--yellow) 55%,#fff)}
