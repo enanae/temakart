@@ -42,6 +42,10 @@ test('moving to another answer is not a change to undo', () => {
   const ws = workspace();
   ws.change((p) => { p.currentAnswer = 'a7'; p.readAnswers.add('a7'); }, 'Answer from student 7.');
   assert.equal(ws.undoStack.length, 0);
+  // Backlog 7.10: leaving an answer marks it judged; moving on in Familiarisation.
+  ws.change((p) => { p.judgedAnswers.add('a7'); }, 'Answer from student 8.');
+  ws.change((p) => { p.familiarisation.question = 'q2'; p.familiarisation.questionsRead?.push?.('q2'); }, 'Question q2, 2 of 2.');
+  assert.equal(ws.undoStack.length, 0);
 });
 
 test('an undo keeps text typed after the change it goes back before', () => {
