@@ -25,7 +25,9 @@ export class ProjectReview {
     const g = groupWords(this.method);
     const text = name === 'parents'
       ? (value === 'many' ? `Changed the method’s rule: a code can sit in more than one ${g.one}` : `Changed the method’s rule: a code sits in one ${g.one} only`)
-      : `Changed the method’s rule: ${g.many} can have up to ${value} levels`;
+      : name === 'condense' ? (value === 'on' ? 'Changed the method’s rule: each meaning unit gets a condensed meaning unit before its code' : 'Changed the method’s rule: meaning units are coded as written, not condensed')
+        : name === 'strategy' ? (value === 'mark first' ? 'Changed the method’s rule: mark relevant text first, then code (Hsieh and Shannon’s first strategy)' : 'Changed the method’s rule: code at once (Hsieh and Shannon’s second strategy)')
+          : `Changed the method’s rule: ${g.many} can have up to ${value} levels`;
     this.history.add(text, METHOD);
     return true;
   }

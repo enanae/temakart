@@ -322,12 +322,15 @@ async function codeSome(page, device, run, waitForMeaning) {
     await sleep(400);
   }
   if (!device.short) await checkCodesBesideField(page, run, await page.locator('#stepName').first().innerText().catch(() => 'coding'));
-  // 8 Dec (Ane): after a click on Next answer, typing goes into the code field.
+  // 8 Dec (Ane): after a click on Next answer, typing goes into the code field;
+  // design round 64: where the kind condenses, into the condensed meaning
+  // unit field first, the step before the code in the method's order.
   const next = page.locator('#nextInOrder').filter({ visible: true });
   if (!device.short && await next.count()) {
     await checkStill(page, run, screen, next, 'Next answer');
     const focused = await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
-    if (focused !== 'codeField') run.problems.push(`after a click on Next answer the cursor is on ${focused}, not in the code field`);
+    const condensing = await page.locator('#condensed-whole').count();
+    if (focused !== 'codeField' && !(condensing && focused === 'condensed-whole')) run.problems.push(`after a click on Next answer the cursor is on ${focused}, not in the code field`);
     else seen.add('Next answer puts the cursor in the code field');
   }
   if (await page.locator('.answerList').count()) {

@@ -16,6 +16,7 @@
 // - memos as notes, linked to what they are about; the audit trail as one
 //   note on the project.
 // Every text goes out as it shows in the project, with placeholders.
+import { condensedOf, partUnit } from './meaningUnits.js';
 import { element, textElement, readXml } from '../file/xml.js';
 import { zipStored } from '../file/zip.js';
 import { piecesOfAnswer, piecesText } from './quotes.js';
@@ -245,7 +246,7 @@ export function projectQde(project, context, { guid = newGuid, at = Date.now() }
         const e = from + shownPlace(pieces, segment.to, true);
         if (e <= s) continue;
         selections.push({ from: s, to: e, xml: (cs, ce) => element('PlainTextSelection', { guid: guid(), name: `${name}, coded segment`, startPosition: cs, endPosition: ce, creatingUser: userGuid },
-          [textElement('Description', own(segment.condensed, 'condensed meaning unit')), ...codings(segment.codes)]) });
+          [textElement('Description', own(condensedOf(project.judgements, partUnit(segment)), 'condensed meaning unit')), ...codings(segment.codes)]) });
       }
     }
     const fileGuid = guid();

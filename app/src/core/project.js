@@ -27,6 +27,7 @@ import { ChangeBook } from './changes.js';
 import { computerSettingsOf } from './computerTools.js';
 import { corpusSettingsOf } from './corpusTools.js';
 import { COUNT_AS } from './wordList.js';
+import { keepsWithoutCode, moveCondensedIn } from './meaningUnits.js';
 import { METHOD, leftOut, HELP, HELP_NAMES, ROUTES_VERSION, renamedStep } from './project/shared.js';
 import { ProjectWords } from './project/words.js';
 import { ProjectTheory } from './project/theory.js';
@@ -36,7 +37,7 @@ import { ProjectCoding } from './project/coding.js';
 export { HELP, HELP_NAMES, ROUTES_VERSION } from './project/shared.js';
 
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {} } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null } = {}) {
     this.help = help; // null until chosen
     this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
@@ -73,7 +74,7 @@ export class Project {
     this.termChecks = { ...termChecks }; // design round 61: { word: { sample: [{ id, hit }], words, bar, drawnAt } }
     // epic D4: the method choices draft as the person edited it, or null;
     // B3: { group key: 'leave' | 'keep' } for groups of fewer than five students
-    this.report = { draft: report.draft ?? null, smallGroups: { ...report.smallGroups } };
+    this.report = { draft: report.draft ?? null, smallGroups: { ...report.smallGroups }, examples: [...(report.examples ?? [])] }; // design round 64: example rows of the analysis table
     this.loopEnded = loopEnded; // { at, round } once the person ended the loop
     this.expectation = expectation; // { text, at } or null
     this.familiarisation = Familiarisation.fromJSON(familiarisation); // whole interviews read before coding
@@ -100,6 +101,11 @@ export class Project {
     this.theories = TheoryBook.fromJSON(theories); // abductive analysis: theories you bring, and the answers that surprise them
     this.history = ProjectHistory.fromJSON(history);
     this.codes = CodeBook.fromJSON(codes, segments); // whole answers, and coded segments (design round 6)
+    // Design round 64: a meaning unit stays without a code when it was made
+    // by hand, or holds a condensed meaning unit or a relevance mark; saved
+    // condensed text moves from the segment into the judgement store.
+    this.codes.keepUncoded = (segment) => keepsWithoutCode(segment, this.judgements);
+    moveCondensedIn(this.codes, this.judgements);
     this.categories = CategoryBook.fromJSON(categories);
     this.ruleChanges = changesOf(ruleChanges); // design round 57: the researcher's changes to the kind's rules
     this.changes = ChangeBook.fromJSON(changes); // design round 58: changes that reopen earlier work
@@ -131,6 +137,9 @@ export class Project {
     this.similarOpen = similarOpen; // similar answers opened for good
     // Reading in the code-first way goes by whole answers, not paragraphs.
     this.readAnswers = new Set(readAnswers);
+    // Design round 64: answers the person moved on from, the residue's
+    // "judged" (opened is not judged). Saves from before count every read answer.
+    this.judgedAnswers = new Set(judgedAnswers ?? readAnswers);
     this.currentAnswer = currentAnswer;
     this.readingWays = ReadingWays.fromJSON(readingWays); // epic E1: how each answer was first reached
   }
@@ -268,6 +277,7 @@ export class Project {
       memos: this.memos.toJSON(),
       similarOpen: this.similarOpen,
       readAnswers: [...this.readAnswers],
+      judgedAnswers: [...this.judgedAnswers],
       currentAnswer: this.currentAnswer,
       readingWays: this.readingWays.toJSON(),
       codingQuestion: this.codingQuestion,

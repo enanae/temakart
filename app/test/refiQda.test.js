@@ -24,7 +24,7 @@ function setup() {
   p.codeAnswer('a3', 'nytte');
   p.codeSegment('a2', 0, 8, 'tidsbruk'); // "Mye tid "
   p.codeSegment('a2', 14, 19, 'møter'); // "møter", after the emoji
-  p.codes.condense(p.codes.segments[0].id, 'tar tid');
+  p.condenseUnit({ answer: 'a2', segment: p.codes.segments[0].id }, 'tar tid');
   const top = p.categories.create('Working together');
   top.codes.push('samarbeid');
   const sub = p.categories.create('Costs', top.id);
