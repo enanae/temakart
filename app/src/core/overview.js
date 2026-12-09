@@ -34,15 +34,19 @@ function codesStillMade(inSession) {
 // or null for a project with no entries yet.
 // codingTimes: { answerId: { code: milliseconds } }.
 export function lastSession(entries, codingTimes = {}, gap = SESSION_GAP) {
-  const sorted = [...entries].sort((a, b) => a.at - b.at);
-  if (!sorted.length) return null;
-  let first = sorted.length - 1;
-  while (first > 0 && sorted[first].at - sorted[first - 1].at < gap) first -= 1;
-  const inSession = sorted.slice(first);
-  const start = inSession[0].at;
-  const end = inSession.at(-1).at;
-  const codedAt = Object.values(codingTimes).map((byCode) => Math.max(...Object.values(byCode)));
-  const answersCoded = codedAt.filter((at) => at >= start - gap && at <= end + gap).length;
+  if (!entries.length) return null;
+  // Round 78 re-measure (9 Dec): the audit trail names only new codes, so a
+  // two-hour session spent coding with codes already made read as "about 7
+  // minutes" beside "coded 206 answers". The session's span is taken from
+  // the audit trail and the coding times together.
+  const codedAt = Object.values(codingTimes).map((byCode) => Math.max(...Object.values(byCode))).filter(Number.isFinite);
+  const times = [...entries.map((e) => e.at), ...Object.values(codingTimes).flatMap((byCode) => Object.values(byCode))].filter(Number.isFinite).sort((a, b) => a - b);
+  let first = times.length - 1;
+  while (first > 0 && times[first] - times[first - 1] < gap) first -= 1;
+  const start = times[first];
+  const end = times.at(-1);
+  const inSession = [...entries].filter((e) => e.at >= start).sort((a, b) => a.at - b.at);
+  const answersCoded = codedAt.filter((at) => at >= start && at <= end).length;
   const codesMade = codesStillMade(inSession);
   const lastSteps = inSession.slice(-3).reverse().map((e) => e.text);
   return { start, end, minutes: Math.round((end - start) / 60000), answersCoded, codesMade, lastSteps };
