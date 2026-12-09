@@ -7,6 +7,7 @@ import { isShortSurvey, surveyClaim, buildsAcrossQuestions, questionsOf, questio
 import { readFileSync } from 'node:fs';
 import { methodDraft } from '../src/core/methodDraft.js';
 import { Project } from '../src/core/project.js';
+import { sourceOf } from './sourceText.js';
 
 const SURVEY = { medianWords: 25, questions: [{}, {}, {}, {}, {}, {}] };
 const INTERVIEWS = { medianWords: 900, questions: [{}] };
@@ -48,7 +49,7 @@ test('round 59 part 2: kinds that build across questions say so beside reading o
   assert.equal(buildsAcrossQuestions({ id: 'ta', kind: 'reflexive' }), true);
   assert.equal(buildsAcrossQuestions({ id: 'fw', kind: 'gale' }), true);
   assert.equal(buildsAcrossQuestions({ id: 'phen', kind: 'marton' }), false, 'an outcome space is per phenomenon');
-  const src = readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
+  const src = sourceOf('ui/coding/readCodeTab.js');
   assert.match(src, /const choosing = parts && !ws\.isSurveyFile\(\)/, 'no sentence choosing on short survey answers');
   assert.match(src, /are built across all \$\{n\} questions/);
   for (const f of ['reviewTab.js', 'categoriesTab.js']) assert.match(readFileSync(new URL(`../src/ui/coding/${f}`, import.meta.url), 'utf8'), /categoryQuestions/, f);

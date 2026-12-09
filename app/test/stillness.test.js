@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { sourceOf } from './sourceText.js';
 
 const read = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
 const css = read('styles.css');
@@ -31,7 +32,7 @@ test('cause 2: the page does not scroll by itself', () => {
 });
 
 test('cause 3: nothing appears above the control just pressed', () => {
-  const code = read('ui/coding/readCodeTab.js');
+  const code = sourceOf('ui/coding/readCodeTab.js');
   assert.ok(code.indexOf('id="newCode"') < code.indexOf('class="codesSlot'), 'the code field comes before the answer\'s codes');
   const cats = read('ui/coding/categoriesTab.js');
   assert.match(cats, /Press codes, then Move here on a /, 'the move line is there before a code is pressed (design round 9 Dec: Move here on each theme)');
@@ -47,7 +48,7 @@ test('the unseen codes slot before the first code has the height of one row of c
   // The slot was marked "empty", which is also the empty-state box
   // (border, 20px padding): unseen, it was 52 px taller than one row, so
   // in the dock held at the window's foot the first code dropped the field.
-  const tab = read('ui/coding/readCodeTab.js');
+  const tab = sourceOf('ui/coding/readCodeTab.js');
   const hidden = tab.match(/class="codesSlot\$\{coded \? '' : ' (\w+)'\}"/)?.[1];
   assert.ok(hidden, 'the codes slot marks itself before the first code');
   const rules = (css.match(new RegExp(`[^{}/]*\\.${hidden}\\b[^{}]*\\{`, 'g')) ?? []).map((r) => r.trim());

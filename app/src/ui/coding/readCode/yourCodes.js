@@ -1,0 +1,73 @@
+// Part of the coding screen (ui/coding/readCodeTab.js), split out by
+// responsibility in plan 2's code-health day (Lane A, 9 Dec).
+import { rulerHtml } from '../../ruler.js';
+import { codingWords, groupWords } from '../../../core/methods.js';
+import { $, esc } from '../../dom.js';
+import { lookAlikePairs } from '../../codeSuggest.js';
+import { plural } from '../../plural.js';
+import { toolOn } from '../../../core/route.js';
+
+export function studentsWith(ws, code) {
+  return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
+}
+
+// Design round 32 (7 Dec, Ane: overwhelmed on arrival). The 12 most used
+// codes were a wall of outlined chips that looked like buttons but did
+// nothing, above the similar answers. Now every code is a row in one list,
+// grouped under its category (with the category's colour), the count of
+// students right-aligned, scrolling inside the panel. A row opens the
+// code card, as a code under the answer does. The code field still
+// suggests every code as you type.
+export function yourCodes(ws) {
+  const counts = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
+  const book = ws.project.categories;
+  const g = groupWords(ws.project.method);
+  if (!counts.length) return `<p class="small">${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).hint)} Codes you add show here, with how many students have each.</p>`;
+  const groups = new Map(book.categories.map((c) => [c.id, { category: c, items: [] }]));
+  const loose = { category: null, items: [] };
+  for (const item of counts) (groups.get(book.categoryOf(item.code)?.id) ?? loose).items.push(item);
+  const most = Math.max(1, ...counts.map((c) => c.students));
+  const row = ({ code, students }) => `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName">${esc(code)}</span>${rulerHtml(students, most, book.categoryOf(code)?.colour)}<span class="n" aria-label="${plural(students, 'student')}">${students}</span></button></li>`;
+  const group = ({ category, items }) => !items.length ? '' : !book.categories.length ? items.map(row).join('') : `<li class="codeGroup"><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? esc(category.name) : `In no ${g.one} yet`} <span class="n">${plural(items.length, 'code')}</span></span><ul>${items.map(row).join('')}</ul></li>`;
+  const head = `${plural(counts.length, 'code')}${book.categories.length ? ` in ${plural(book.categories.length, g.one, g.many)}` : ''} · students who have each`;
+  return `<p class="small codesHead">${esc(head)}</p>${undefinedLine(ws, counts.map((c) => c.code))}${pairsHtml(ws, counts)}
+    <ul class="codeRows" data-arrows aria-label="Your codes">${[...groups.values(), loose].map(group).join('')}</ul>
+    <button class="btn small" id="toBook" data-focus="toBook">${toolOn(ws.project, 'codeCards') ? 'Open the codebook' : 'Your codes and notes'}</button>`;
+}
+
+// Design round "Coming back tidy" (9 Dec, walk chose A): look-alike codes
+// in pairs above the list, each with Merge, into the code more students
+// have (it keeps its definition; Undo in the top bar takes it back). Any two
+// codes can still be merged from a code's entry ("Merge with another code").
+// First hour measured a fourth time (9 Dec): about 30 pairs made a long
+// column of Merge buttons that all three readers said pulled them away
+// from coding. The closest few show; the rest behind "Show N more".
+const PAIRS_SHOWN = 3;
+
+function pairsHtml(ws, counts) {
+  const students = new Map(counts.map((c) => [c.code, c.students]));
+  const pairs = lookAlikePairs(counts.map((c) => c.code));
+  if (!pairs.length) return '';
+  // The person picks the name that stays: with even counts the first one
+  // could be the misspelled one (Lane D, 9 Dec). The one more students
+  // have comes first.
+  const keep = (into, from) => `<button class="btn small pairKeep" data-merge-from="${esc(from)}" data-merge-into="${esc(into)}" data-arrow-cell data-focus="merge-${esc(from)}" aria-label="Merge “${esc(from)}” into “${esc(into)}”" title="${esc(into)}">${esc(into)}</button>`;
+  const item = ([a, b]) => {
+    const [first, second] = students.get(b) > students.get(a) ? [b, a] : [a, b];
+    return `<li><span class="small pairInto">Merge into</span>${keep(first, second)}${keep(second, first)}</li>`;
+  };
+  const shown = pairs.slice(0, PAIRS_SHOWN);
+  const rest = pairs.slice(PAIRS_SHOWN);
+  const more = rest.length ? `<details class="morePairs"${ws.pairsOpen ? ' open' : ''}><summary class="btn small show">Show ${rest.length} more</summary><ul class="codePairs" data-arrows aria-label="More possible duplicates">${rest.map(item).join('')}</ul></details>` : '';
+  return `<p class="small codesHead">Possible duplicates</p><ul class="codePairs" data-arrows aria-label="Possible duplicates">${shown.map(item).join('')}</ul>${more}`;
+}
+
+// Design round 56 (method review D11): in directed content analysis the
+// codebook's definitions are what the coding is held to, so the codes
+// coded without one are counted on the ruler, where coding happens.
+function undefinedLine(ws, codes) {
+  if (ws.project.method?.id !== 'dca') return '';
+  const without = codes.filter((code) => !ws.project.codeCards.of(code)?.definition?.trim()).length;
+  if (!without) return '';
+  return `<p class="small undefinedCodes"><span>${without} of ${plural(codes.length, 'code')} without a definition</span>${rulerHtml(without, codes.length, '--red')}</p>`;
+}
