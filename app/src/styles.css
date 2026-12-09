@@ -1489,10 +1489,25 @@ html{-webkit-tap-highlight-color:transparent}
   .read2.listMode .answer{border:0;border-radius:0;padding:0}
   .read2.listMode .listHead{margin-top:0}
   .read2 .meta{font-size:var(--t-foot)} /* HIG Footnote, for the line about the answer */
-  .viewSlot.withScope{flex-wrap:nowrap;gap:8px}
+  .viewSlot.withScope{flex-wrap:nowrap;gap:8px;flex:1 1 0;min-width:0}
   .viewSlot.withScope .seg{flex:none;flex-wrap:nowrap}
   .viewSlot.withScope .questionScope{flex:1 1 auto;min-width:0;flex-wrap:nowrap;white-space:nowrap}
-  .viewSlot.withScope .questionScope select{flex:1 1 auto;min-width:0;width:100%}
+  /* Issue 263: WebKit sized the select by its longest option, so the row
+     grew past a phone; a zero basis lets it take only the room left. */
+  .viewSlot.withScope .questionScope{max-width:100%}
+  .viewSlot.withScope .questionScope select{flex:1 1 0;min-width:0;width:0;text-overflow:ellipsis}
+  /* If an engine still sizes the select past the room left, the label clips
+     it rather than widening the page; 3 px inside keeps the focus ring. */
+  .viewSlot.withScope .questionScope{overflow:hidden;padding:3px;margin:-3px}
+  /* Backlog 9.3 (nightly route check): quantitative coding's view switch
+     (Manual coding | Machine-assisted coding, PR 323) leaves no room for
+     "Read" beside it; the page grew to 441 px and pushed the bottom bar
+     below the screen. The choice of answers takes its own line there. */
+  .viewSlot.withScope:has([data-machineview]){flex-wrap:wrap}
+  .viewSlot.withScope:has([data-machineview]) .questionScope{flex:1 1 100%}
+  /* Same night: a frequency table's caption (variable, level, question) kept
+     on one line made the quantitative Report wider than a phone. */
+  .freqTables .freqTable caption{white-space:normal}
   .loose .moveSlot{min-height:0}
   .moveLine{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:7;
     flex-wrap:nowrap;gap:8px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));
