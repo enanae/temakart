@@ -14,6 +14,7 @@ export const MODELS = Object.freeze([
   {
     id: 'full',
     manifest: 'model/manifest.json',
+    maxPieces: 128, // tokenizer_config.json model_max_length: longer texts are cut
     name: 'Full model',
     technical: 'paraphrase-multilingual-MiniLM-L12-v2 (sentence-transformers), 8-bit',
     speed: 'Reads fastest.',
@@ -23,6 +24,7 @@ export const MODELS = Object.freeze([
   {
     id: 'latin',
     manifest: 'model/manifest-latin.json',
+    maxPieces: 128,
     name: 'Light model',
     technical: 'paraphrase-multilingual-MiniLM-L12-v2, with only the word pieces in Latin letters, 8-bit',
     speed: 'Reads as fast as the full model.',
@@ -32,6 +34,7 @@ export const MODELS = Object.freeze([
   {
     id: 'nb',
     manifest: 'model/manifest-nb.json',
+    maxPieces: 512,
     name: 'Norwegian model',
     technical: 'nb-sbert-v2-base (National Library of Norway, NbAiLab), 8-bit, Apache-2.0',
     reads: 'Made for Norwegian, bokmål and nynorsk. In our tests on made-up Norwegian interviews it found similar paragraphs more often than the full model (model bench, 4 Dec 2026).',

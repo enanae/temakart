@@ -25,7 +25,7 @@ import { markedHtml } from './parts.js';
 import { searchedWith } from '../../core/closeToCode.js';
 import { whyThisOneSvg } from './helpDrawings.js';
 import { fromSearch, sampleOf, seedFor, nearestCoded, wouldSuggest, agreement, SAMPLE_SIZE, PATTERN_HALF, patternSample, patternFit, patternFitReading } from '../../core/suggestionSources.js';
-import { heldOutPool, placedRight } from '../../core/patterns.js';
+import { heldOutPool, placedRight, SAMPLE_HALVES, freezeSample, fitInterval, partnerNameCheck } from '../../core/patterns.js';
 import { wordTest } from '../../core/clusterWords.js';
 import { stopWordsOf } from '../../core/wordCounts.js';
 import { wordHeadOf } from '../lexicon.js';
@@ -189,15 +189,23 @@ function checkablePatterns(ws) {
 // Pattern refinement (heldOutPool); sample.heldOut says whether it could.
 function patternItems(ws, pattern) {
   ws.patternSamples ??= new Map();
-  const key = `${pattern.id}\n${pattern.name}`;
+  const half = pattern.half ?? PATTERN_HALF;
+  const key = `${pattern.id}\n${pattern.name}\n${half}\n${pattern.sample ? 'fixed' : ''}`;
+  // Backlog 5.6: a sample fixed at the first decision (or brought in from
+  // the coder who named the pattern) stays as it was.
+  if (!ws.patternSamples.has(key) && pattern.sample) {
+    const sample = pattern.sample.filter((x) => ws.indexById.has(x.id)).map((x) => ({ index: ws.indexById.get(x.id), inside: x.inside }));
+    sample.heldOut = pattern.from ? null : pattern.heldOut ?? null;
+    ws.patternSamples.set(key, sample);
+  }
   if (!ws.patternSamples.has(key)) {
     const all = pattern.answerIds.filter((id) => ws.indexById.has(id));
-    const { pool, heldOut } = heldOutPool(pattern, all, (id) => ws.project.readAnswers.has(id), PATTERN_HALF);
+    const { pool, heldOut } = heldOutPool(pattern, all, (id) => ws.project.readAnswers.has(id), half);
     const inside = pool.map((id) => ws.indexById.get(id));
     const mine = new Set(all.map((id) => ws.indexById.get(id)));
     const questions = new Set(inside.map((i) => ws.answers[i].question));
     const outside = ws.answers.map((_, i) => i).filter((i) => !mine.has(i) && questions.has(ws.answers[i].question));
-    const sample = patternSample(inside, outside, seedFor(ws.project.computerTools.seed, pattern.name));
+    const sample = patternSample(inside, outside, seedFor(ws.project.computerTools.seed, pattern.name), half);
     sample.heldOut = heldOut;
     ws.patternSamples.set(key, sample);
   }
@@ -239,14 +247,48 @@ function patternResultLine(pattern, fit) {
 }
 
 // Where the pattern's half came from, in words.
-const insideWords = (sample) => (sample.heldOut ? 'answers of the pattern you did not read in refinement' : 'the pattern (too few answers you did not read were left, so some you read are in)');
+const insideWords = (sample) => (sample.heldOut === null ? 'the pattern, the same answers the coder who named it checked' : sample.heldOut ? 'answers of the pattern you did not read in refinement' : 'the pattern (too few answers you did not read were left, so some you read are in)');
 
 // What stands over the blind sample; the decided answer's frame repeats it
 // as it was when the decision was pressed, so nothing above it moves.
 function patternLead(ws, pattern, sample, decided) {
-  const half = sample.length / 2;
-  return `<p class="small">${sample.length} answers to the same question: ${half} from ${sample.heldOut ? `answers of the pattern “${esc(pattern.name)}” you did not read in refinement` : `the pattern “${esc(pattern.name)}” (too few answers you did not read were left, so some you read are in)`}, ${half} from outside it, mixed. Whether an answer is in the cluster shows after you decide.</p>
+  const inside = sample.filter((x) => x.inside).length;
+  const from = sample.heldOut ? `answers of the pattern “${esc(pattern.name)}” you did not read in refinement` : `the pattern “${esc(pattern.name)}” (too few answers you did not read were left, so some you read are in)`;
+  const lead = pattern.from
+    ? `The ${sample.length} answers ${esc(pattern.from)} checked for the pattern “${esc(pattern.name)}”, which ${esc(pattern.from)} named: ${inside} from the pattern, ${sample.length - inside} from outside it, mixed.`
+    : `${sample.length} answers to the same question: ${inside} from ${from}, ${sample.length - inside} from outside it, mixed.`;
+  return `<p class="small">${lead} Whether an answer is in the cluster shows after you decide.</p>
+    ${sizeHtml(pattern, Boolean(decided || pattern.sample))}
     ${patternBarHtml(ws, pattern, sample, decided)}`;
+}
+
+// Backlog 5.6: how many answers from each side, chosen before the first
+// decision (more answers, a narrower margin on the result). Once the
+// first answer is decided it stays, fixed, so nothing below it moves.
+function sizeHtml(pattern, fixed) {
+  const half = pattern.sample ? pattern.sample.filter((x) => x.inside).length : pattern.half ?? PATTERN_HALF;
+  return `<div class="sampleLine"><span class="small" id="halfLabel">From each side</span>
+    <span class="seg" role="group" aria-labelledby="halfLabel" data-arrows>${SAMPLE_HALVES.map((n) => `<button class="${n === half ? 'on' : ''}" aria-pressed="${n === half}" data-half="${n}" data-focus="half-${n}"${fixed ? ' disabled' : ''}>${n}</button>`).join('')}</span></div>`;
+}
+
+// The result's margin (Wilson 1927).
+function marginLine(fit) {
+  const range = fitInterval(fit.inside.fits, fit.inside.of);
+  if (!range) return '';
+  const pct = (x) => `${Math.round(x * 100)} %`;
+  return `<p class="small">With ${fit.inside.of} answers from the cluster, the share of the cluster that fits the name could be from ${pct(range[0])} to ${pct(range[1])} (95 % interval).</p>`;
+}
+
+function partnerLine(ws, pattern) {
+  const both = partnerNameCheck(ws.project, pattern);
+  if (!both && !pattern.from) {
+    const step = ws.routeNav.steps.some((st) => st.tool === 'intercoder') ? ws.routeNav.nameOf(['intercoder'], '') : '“Second coder” (add it in Method)';
+    return `<p class="small">A second coder can check the same answers blind: export your coding file in ${esc(step)}; they bring it in on theirs.</p>`;
+  }
+  if (!both) return '';
+  both.who = both.who.charAt(0).toUpperCase() + both.who.slice(1);
+  if (!both.of) return `<p class="small">${esc(both.who)} has not decided any of these answers yet.</p>`;
+  return `<p>${esc(both.who)} checked the same answers blind: you agree on ${both.agreed} of ${both.of}${both.kappa === null ? '' : ` (Cohen’s kappa ${both.kappa.toFixed(2)})`}.</p>`;
 }
 
 function patternHtml(ws, pattern, sample) {
@@ -259,6 +301,8 @@ function patternHtml(ws, pattern, sample) {
     const detection = ws.routeNav.steps.findIndex((st) => st.tool === 'patterns');
     return `<p tabindex="-1" data-focus="closeEnd"><b>${esc(patternResultLine(pattern, fit))}.</b></p>
       <p>${esc(patternFitReading(fit))}</p>
+      ${marginLine(fit)}
+      ${partnerLine(ws, pattern)}
       ${wordTestHtml(ws, pattern)}
       ${detection >= 0 ? `<div class="nav"><button class="btn small" id="toDetection" data-step="${detection}" data-focus="toDetection">Go to ${esc(ws.routeNav.nameOf(['patterns'], ''))}</button></div>` : ''}`;
   }
@@ -603,6 +647,12 @@ function wire(body, ws, open, code, lists, pattern) {
     const id = ws.answers[first.index].id;
     pattern.checked ??= {};
     const decidedBefore = patternItems(ws, pattern).filter((x) => ws.answers[x.index].id in pattern.checked).length;
+    // Backlog 5.6: the sample is fixed at the first decision.
+    if (!pattern.sample) {
+      const drawn = patternItems(ws, pattern);
+      freezeSample(pattern, drawn, (i) => ws.answers[i].id);
+      if (typeof drawn.heldOut === 'boolean') pattern.heldOut = drawn.heldOut;
+    }
     pattern.checked[id] = fits;
     const where = first.inside ? 'In the cluster' : 'Not in the cluster';
     const agree = fits === first.inside;
@@ -655,6 +705,17 @@ function wire(body, ws, open, code, lists, pattern) {
   for (const [id, act] of Object.entries(actions)) {
     const button = $(`#${id}`, body);
     if (button) button.onclick = act;
+  }
+  for (const b of body.querySelectorAll('[data-half]')) {
+    b.onclick = () => {
+      const half = Number(b.dataset.half);
+      if (!pattern || pattern.sample || (pattern.half ?? PATTERN_HALF) === half) return;
+      pattern.half = half;
+      delete pattern.bar; // the bar was set for the other size
+      ws.project.history.add(`Pattern confirmation, “${pattern.name}”: ${half} answers from the cluster and ${half} from outside it, chosen before the first answer`);
+      ws.focusNext(`half-${half}`);
+      ws.changed();
+    };
   }
   const barField = $('#patternBar', body);
   if (barField && pattern) {

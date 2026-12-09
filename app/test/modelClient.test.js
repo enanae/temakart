@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { groupCopies, ModelClient } from '../src/embed/modelClient.js';
 import { modelThreads } from '../src/embed/threads.js';
-import { batchesOf, BATCH_SIZE } from '../src/embed/batches.js';
+import { batchesOf, batchWork, BATCH_SIZE } from '../src/embed/batches.js';
 
 test('repeated texts are grouped, so each is read once', () => {
   const { unique, copiesOf } = groupCopies(['a', 'b', 'a', 'c', 'b']);
@@ -112,3 +112,19 @@ test('progress calls reach every listener that has the method, including late on
   assert.deepEqual(seen, ['a1', 'a2', 'b2', 'b failed']);
 });
 
+
+// Backlog 1.9: how far the reading has got is measured in the model's work,
+// so the time left does not jump when the long texts come last.
+test('the share read grows by the model\'s work per batch, not by characters', async () => {
+  const client = new ModelClient({ addReport() {} });
+  await client.load();
+  const texts = ['a', 'b', 'c', 'd', 'x'.repeat(3000)];
+  const shares = [];
+  await client.read(texts, (done, total, batch, share) => shares.push(share));
+  const first = batchWork(['a', 'b', 'c', 'd']);
+  const last = batchWork(['x'.repeat(3000)]);
+  assert.equal(shares.length, 2);
+  assert.ok(Math.abs(shares[0] - first / (first + last)) < 1e-9);
+  assert.equal(shares[1], 1);
+  assert.ok(shares[0] > 4 / 3004 * 10, 'four short texts are far more than their share of characters');
+});

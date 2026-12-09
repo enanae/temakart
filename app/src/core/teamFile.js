@@ -13,6 +13,8 @@ export const JUDGEMENTS_SHEET = 'Judgements';
 export const PATTERNS_SHEET = 'Patterns';
 const J = Object.freeze({ unitKind: 'Unit kind', unit: 'Unit', labelKind: 'Label kind', label: 'Label', role: 'Role', value: 'Value', by: 'By', at: 'When' });
 const P = Object.freeze({ pattern: 'Pattern', answer: 'Answer id' });
+export const PATTERN_CHECKS_SHEET = 'Pattern checks';
+const C = Object.freeze({ pattern: 'Pattern', answer: 'Answer id', inside: 'In the cluster', fits: 'Fits the name', by: 'By' });
 export const SURPRISES_SHEET = 'Surprises';
 export const MEMOS_SHEET = 'Memos';
 const M = Object.freeze({ about: 'About', on: 'On', also: 'Also about', text: 'Memo', by: 'By', at: 'When', discussed: 'Discussed', reflexive: 'Reflexive journal' });
@@ -71,6 +73,54 @@ export function patternsSheet(project) {
   const named = (project.computerTools?.patterns ?? []).filter((p) => p.name);
   if (!named.length) return null;
   return { name: PATTERNS_SHEET, rows: [[P.pattern, P.answer], ...named.flatMap((p) => p.answerIds.map((id) => [p.name, id]))] };
+}
+
+// Backlog 5.6: each pattern's blind sample, as fixed at its first decision,
+// with this coder's decisions ("yes", "no", or empty while not decided),
+// so a second coder can check the same answers blind and the two readings
+// can be compared.
+export function patternChecksSheet(project, me = '') {
+  const sampled = (project.computerTools?.patterns ?? []).filter((p) => p.name && p.sample?.length);
+  if (!sampled.length) return null;
+  const said = (v) => (v === true ? 'yes' : v === false ? 'no' : '');
+  const rows = sampled.flatMap((p) => p.sample.map((x) => [p.name, x.id, x.inside ? 'yes' : 'no', said(p.checked?.[x.id]), me]));
+  return { name: PATTERN_CHECKS_SHEET, rows: [[C.pattern, C.answer, C.inside, C.fits, C.by], ...rows] };
+}
+
+// [{ name, sample: [{ id, inside }], checked: { id: fits }, by }] per pattern.
+export function readPatternChecks(sheets) {
+  const sheet = sheets.find((s) => s.name === PATTERN_CHECKS_SHEET);
+  if (!sheet) return [];
+  const byName = new Map();
+  for (const r of sheet.rows) {
+    const name = text(r[C.pattern]);
+    const id = text(r[C.answer]);
+    if (!name || !id) continue;
+    const one = byName.get(name) ?? { name, sample: [], checked: {}, by: text(r[C.by]) };
+    one.sample.push({ id, inside: text(r[C.inside]).toLowerCase() === 'yes' });
+    const fits = text(r[C.fits]).toLowerCase();
+    if (fits === 'yes' || fits === 'no') one.checked[id] = fits === 'yes';
+    byName.set(name, one);
+  }
+  return [...byName.values()];
+}
+
+// A second coder takes in the first coder's patterns to check blind: each
+// pattern with a fixed sample that this project has no pattern of the
+// same name for comes in with that sample, none of the other coder's
+// decisions, and their name as `from`. Returns how many came in.
+export function takePatternsToCheck(project, checks, patterns, from) {
+  const list = project.computerTools?.patterns;
+  if (!list) return 0;
+  let n = 0;
+  for (const check of checks) {
+    if (list.some((p) => sameName(p.name, check.name))) continue;
+    const members = patterns.find((p) => sameName(p.name, check.name))?.answerIds ?? check.sample.filter((x) => x.inside).map((x) => x.id);
+    const id = `p${list.reduce((most, p) => Math.max(most, Number(p.id.slice(1)) || 0), 0) + 1}`;
+    list.push({ id, name: check.name, k: -1, runAt: null, answerIds: [...members], categoryId: null, checked: {}, sample: check.sample.map((x) => ({ ...x })), half: check.sample.length / 2, from });
+    n += 1;
+  }
+  return n;
 }
 
 // Expert review A12: the answers marked surprising for each theory, with
