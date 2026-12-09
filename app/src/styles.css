@@ -2475,3 +2475,6 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .matrixWhole .matrixTable thead th:first-child{z-index:3}
 /* Round 79: while the way waits, only De-identify is listed */
 .wayPending #routeList li:has(.routeStep:not([data-step="0"])),.wayPending #routeList .bracketLabel,.wayPending #routeList .bracketFoot{display:none}
+
+/* Lane C, round 19 walk: the alpha target beside how the coding files travel */
+.cmpTop>div:has(>.coderTop){flex:1}.coderTop{display:flex;flex-wrap:wrap;gap:0 40px;align-items:end}.coderTop .hdAlpha{width:380px}

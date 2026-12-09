@@ -64,13 +64,15 @@ export function dataFlowSvg() {
 // tentative conclusions, 0.800 for reliable ones (Krippendorff 2004).
 // value: the overall alpha, or null. Design round 54 (review Q6): with
 // variables, the lowest variable's alpha and its name.
-export function alphaScaleSvg(value, bar = null, variable = null) {
-  const W = 520, H = 54, L = 10, R = W - 10;
+// named: its name written over the left end, for the scale shown alone at
+// the top of the step (round 19 walk); W: its width.
+export function alphaScaleSvg(value, bar = null, variable = null, { named = false, W = 520 } = {}) {
+  const H = 54, L = 10, R = W - 10;
   const x = (v) => L + Math.max(0, Math.min(1, v)) * (R - L);
   const mark = (v) => `<path d="M${x(v).toFixed(1)} 22V32" class="hdTick"/>${text(x(v), 46, String(v), 'middle')}`;
   const body = `<rect x="${x(0.667)}" y="22" width="${x(0.8) - x(0.667)}" height="10" class="hdTentative"/><rect x="${x(0.8)}" y="22" width="${x(1) - x(0.8)}" height="10" class="hdReliable"/>
     <path d="M${L} 32H${R}" class="hdAxis"/>${[0, 0.5, 0.667, 0.8, 1].map(mark).join('')}
-    ${text((x(0.667) + x(0.8)) / 2, 16, 'tentative', 'middle')}${text((x(0.8) + x(1)) / 2, 16, 'reliable', 'middle')}
+    ${named ? text(L, 16, 'Krippendorff’s alpha', 'start', 'hdText') : ''}${text((x(0.667) + x(0.8)) / 2, 16, 'tentative', 'middle')}${text((x(0.8) + x(1)) / 2, 16, 'reliable', 'middle')}
     ${bar ? `<path d="M${x(bar).toFixed(1)} 18V36" class="hdBar"/>` : ''}
     ${value === null || value === undefined ? '' : `<circle cx="${x(value).toFixed(1)}" cy="27" r="6" class="hdMe"/>${text(x(value), 12, `${variable ? `lowest, ${short(variable)}: ` : ''}α ${value.toFixed(3)}`, x(value) > R - (variable ? 120 : 40) ? 'end' : variable && x(value) < L + 120 ? 'start' : 'middle', 'hdText')}`}`;
   return svg(W, H, `Krippendorff’s alpha for ${variable ? `the lowest variable, ${variable},` : 'all codes'}${value === null || value === undefined ? '' : ` is ${value.toFixed(3)}`}. Krippendorff (2004): 0.667 or more for tentative conclusions, 0.800 or more for reliable ones.${bar ? ` Your smallest acceptable alpha: ${bar.toFixed(2)}.` : ''}`, body, 'hdAlpha');

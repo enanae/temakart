@@ -166,12 +166,7 @@ function scoresToCome(ws) {
   const dash = '<td><span aria-hidden="true">–</span><span class="srOnly">not yet</span></td>';
   const row = (name, foot = false) => `<tr><th scope="row">${foot ? '<b>All codes</b>' : esc(name)}</th>${dash.repeat(3)}</tr>`;
   const codes = ws.project.codes.names();
-  // Round 18 walk (fresh eyes, quantitative): no alpha and no target in
-  // sight before the partner's file comes. The empty scale shows where
-  // alpha will land and what counts (Krippendorff 2004); with a set bar,
-  // the bar's own scale already shows it.
-  const scale = hasBar(ws) && ws.project.coders.bar ? '' : alphaScaleSvg(null);
-  return `<h3 class="unitHead" id="answerTitle">Agreement scores</h3>${SCORES_HELP}${scale}<div class="satTable alphaTable"><table aria-labelledby="answerTitle">
+  return `<h3 class="unitHead" id="answerTitle">Agreement scores</h3>${SCORES_HELP}<div class="satTable alphaTable"><table aria-labelledby="answerTitle">
     <thead><tr><th scope="col">Code</th>${SCORE_HEADS}</tr></thead>
     <tbody>${codes.map((c) => row(c)).join('')}</tbody>${usesVariables(ws.project.method) ? '' : `<tfoot>${row('', true)}</tfoot>`}</table></div>`;
 }
@@ -344,10 +339,23 @@ function comparePart(ws) {
     ${recodeLine(ws)}</li>`;
 }
 
+// Round 18 and 19 walks (fresh eyes, quantitative): no alpha and no target
+// in sight while choosing the sample; the reader looked for "good enough"
+// there. Until the partner's file comes, the empty scale sits at the top,
+// beside how the files travel: where alpha will land and what counts
+// (Krippendorff 2004). With a set bar, the bar's own scale shows it; after
+// the import, the scores' scale does.
+function targetScale(ws) {
+  const { partner, recode, bar } = ws.project.coders;
+  if ((partner && !recode) || agreementRule(ws.project.method).use === AGREEMENT.OFF) return '';
+  if (hasBar(ws) && bar) return '';
+  return alphaScaleSvg(null, null, null, { named: true, W: 380 });
+}
+
 export function renderCodersTab(body, ws) {
   const step = ws.routeNav.step?.tool === 'intercoder' ? ws.routeNav.step.label : 'Second coder';
   body.innerHTML = `${bookReportHtml(ws)}${reportHtml(ws)}<div class="cmpTop"><div><h2 class="toolHead">${esc(step)}</h2>
-    ${dataFlowSvg()}</div></div>
+    <div class="coderTop">${dataFlowSvg()}${targetScale(ws)}</div></div></div>
     <ol class="coderParts">${sharePart(ws)}${savePart(ws)}${comparePart(ws)}</ol>`;
   wireCompare(body, ws);
   $('#codersClose', body)?.addEventListener('click', () => ws.closeCodersReport());
