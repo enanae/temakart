@@ -2000,7 +2000,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .catTile{min-height:56px;display:grid;gap:2px;align-content:start;padding:6px 10px;font-size:var(--t-foot);border-radius:12px;background:color-mix(in srgb,var(--hl,var(--panel)) 30%,var(--paper))}
 .catTile .catTileName{justify-self:start;font-weight:600;text-align:left}
 .catTile .catTileName[aria-pressed="true"],.reviewColName[aria-pressed="true"]{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
-.catTile.newTile{grid-column:1 / -1;min-height:0;background:none;border:1px solid var(--line)}
+.catTile.newTile,.reviewTile.newTile{grid-column:1 / -1;min-height:0;background:none;border:1px solid var(--line)}
 .newTile .newTheme{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;margin:0}
 .newTile .newTheme > .field{flex:1 1 auto}
 .newTile .groupLabel{display:flex;gap:6px;align-items:center;white-space:nowrap}

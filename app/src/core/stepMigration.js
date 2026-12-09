@@ -57,6 +57,10 @@
 //   after the coding (Mayring deductive). The routes before are worked out
 //   from a copy of the project with the old defaults and the kinds'
 //   stepsBefore16.
+// - Routes version 18 (returning-user walk, 9 Dec, option A): Åkerlind's
+//   whole accounts are sorted into categories of description on the
+//   accounts board; Read and code whole answers and Draft categories left
+//   the kind. A project on one moves on to Categories of description.
 import { routeOf } from './route.js';
 
 export const ROUND_5_ROUTES_LIVE = Date.UTC(2026, 11, 6, 0, 35, 41);
@@ -145,6 +149,15 @@ const ROUTES_BEFORE_VERSION_13 = { 'quant/krippendorff': without('hypotheses') }
 const NEW_IN_15 = { 'dca/hsiehShannon': ['negativeCases'], 'dca/mayringDeductive': ['noCodeFits', 'negativeCases'], 'ta/codebook': ['noCodeFits'] };
 // Version 17 (design round 60, H2): Fereday's test with a second coder.
 const NEW_IN_17 = { 'hyb/fereday': ['intercoder'] };
+// Version 18 (returning-user walk, option A): Åkerlind's accounts are
+// sorted on the accounts board; reading and coding answers, and grouping
+// codes, came before it until then.
+const ROUTES_BEFORE_VERSION_18 = {
+  'phen/akerlind': (now) => {
+    const at = now.indexOf('reviewThemes');
+    return at < 0 || now.includes('readCode') ? null : [...now.slice(0, at), 'readCode', 'categories', ...now.slice(at)];
+  },
+};
 // Version 14: a step that kept its place under another name.
 const SAME_STEP_14 = { 'phen/marton': { 'Negative cases': 'Test categories against the answers' } };
 // Before version 16: the defaults that changed, as switches.
@@ -205,7 +218,13 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
-  // Version 17, the newest (design round 60): the second coder's step.
+  // Version 18, the newest: Åkerlind without the coding steps.
+  const before18 = ROUTES_BEFORE_VERSION_18[key]?.(later);
+  if (before18) {
+    if (!(routesVersion >= 18)) worked.unshift(before18);
+    later = before18;
+  }
+  // Version 17 (design round 60): the second coder's step.
   const added17 = NEW_IN_17[key] ?? [];
   const before17 = later.filter((tool) => !added17.includes(tool));
   if (before17.join() !== later.join()) {
