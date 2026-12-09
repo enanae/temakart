@@ -89,8 +89,8 @@ export function countScreen() {
   const controls = [...document.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="radio"], [role="tab"], [role="checkbox"], [role="switch"]')]
     .filter((el) => shown(el) && !el.disabled && within(el));
   const controlsInView = controls.filter((el) => inView(el.getBoundingClientRect()));
-  const closedFolds = [...document.querySelectorAll('details:not([open]) > summary')].filter((el) => shown(el) && within(el)).length;
-  const closedMenus = controls.filter((el) => el.getAttribute('aria-expanded') === 'false').length;
+  const summaries = [...document.querySelectorAll('details:not([open]) > summary')].filter((el) => shown(el) && within(el));
+  const menus = controls.filter((el) => el.getAttribute('aria-expanded') === 'false');
   // A filled button: a full INTED colour behind it (a wash, white or grey is not).
   const FULL = ['rgb(0, 95, 148)', 'rgb(249, 201, 67)', 'rgb(111, 192, 207)', 'rgb(232, 130, 66)', 'rgb(222, 86, 103)'];
   const filledInView = controlsInView.filter((el) => el.matches('button, .btn') && FULL.includes(getComputedStyle(el).backgroundColor)).length;
@@ -99,6 +99,12 @@ export function countScreen() {
   // table of cells to press (the overview's data grid): each counts once.
   const GROUP = '[data-arrows],[role="radiogroup"],[role="tablist"],[role="grid"],table';
   const stops = (list) => new Set(list.map((el) => el.closest(GROUP) ?? el)).size;
+  // The same holds for doors (round 19, Lane A): the codebook's list of
+  // codes folds by the person's own categories, one arrow-key list, so its
+  // folds are one door learnt once, not one per category (8 on a real-size
+  // project). Folds and menus outside such a list each still count.
+  const closedFolds = stops(summaries);
+  const closedMenus = stops(menus);
 
   return {
     wordsInView,
