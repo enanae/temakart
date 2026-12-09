@@ -2194,3 +2194,21 @@ button.code[data-tint]:not([aria-expanded="true"]):not(.chosen):hover{background
 /* Laptop review after round 16: a summary drawn as a button centres its label like every other button (a summary is a block, so the label sat at the top edge) */
 summary.btn{display:inline-flex;align-items:center;list-style:none;width:max-content;max-width:100%}
 summary.btn::-webkit-details-marker{display:none}
+/* Guidelines 9 Dec (second look, causes D and G): in the Thematic map and
+   theoretical coding, the relation's kind is chosen on a dashed line from A
+   to B on the drawing; the parts of the step are separated by space and a
+   rule, not drawn as boxes. */
+.pickMap{position:relative;width:100%;max-width:560px;margin-inline:auto}
+.relDraft{stroke-dasharray:6 5}
+.relDraftPick{position:absolute;transform:translate(-50%,-50%)}
+.relDraftPick select{background-color:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.relateStep .relatePart{padding:16px 0 20px;border-top:1px solid var(--line)}
+.relateStep .relatePart:first-of-type{border-top:0;padding-top:4px}
+/* Guidelines 9 Dec (second look, cause D): in Writing up a quote is pressed
+   to use it; once used it wears the theme's highlighter. */
+.quotePick{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:8px;padding:0;cursor:pointer}
+.quotePick:hover{background:color-mix(in srgb,var(--yellow) 22%,var(--paper));border-color:var(--line)}
+.quotePick blockquote{margin:0}
+blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(--paper));border-radius:6px}
+.quoteWho{display:inline-flex;gap:4px;align-items:center;margin:2px 0 6px;padding:2px 0;border:0;background:none;color:var(--soft);font:inherit;cursor:pointer}
+.quoteWho:hover{color:var(--ink);text-decoration:underline}
