@@ -65,6 +65,10 @@ export function countScreen() {
   const inView = (r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < height && r.right > 0 && r.left < width;
   // Chromium gives the content of a closed fold a box, though it is not on screen.
   const unseen = (el) => el.closest('script,style,.srOnly,[aria-hidden="true"],[hidden],details:not([open]) > :not(summary)');
+  // The person's own text (the methods draft they edit, their data in the
+  // analysis table: data-own) is what they are making, not words the app
+  // asks them to read (Lane A and C, 9 Dec).
+  const own = (el) => el.closest('textarea,[data-own]');
   const wordCount = (text) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
   let words = 0;
@@ -72,7 +76,7 @@ export function countScreen() {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const count = wordCount(node.textContent);
-    if (!count || !node.parentElement || unseen(node.parentElement) || !within(node.parentElement)) continue;
+    if (!count || !node.parentElement || unseen(node.parentElement) || own(node.parentElement) || !within(node.parentElement)) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
     const lines = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
