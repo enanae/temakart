@@ -32,6 +32,17 @@ test('each code is in one pair at most, the closest first', () => {
 
 test('Merge sits in Your codes and merges only when pressed', () => {
   const src = sourceOf('ui/coding/readCodeTab.js');
-  assert.match(src, /pairsHtml\(counts\)/);
+  assert.match(src, /pairsHtml\(ws, counts\)/);
   assert.match(src, /\[data-merge-from\]', body\)\) b\.onclick = \(\) => ws\.mergeCode/);
+});
+
+test('only the closest few pairs show; the rest wait behind Show N more', () => {
+  const src = sourceOf('ui/coding/readCodeTab.js');
+  assert.match(src, /const PAIRS_SHOWN = 3;/);
+  assert.match(src, /<details class="morePairs"[^`]*Show \$\{rest\.length\} more/);
+});
+
+test('the person picks which name stays: one button per name, each merging the other into it', () => {
+  const src = sourceOf('ui/coding/readCodeTab.js');
+  assert.match(src, /Merge into<\/span>\$\{keep\(first, second\)\}\$\{keep\(second, first\)\}/);
 });
