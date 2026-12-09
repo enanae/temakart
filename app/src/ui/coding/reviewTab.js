@@ -269,7 +269,6 @@ function wire(body, ws, themes) {
     cols: '.reviewCol[data-col]',
     colId: (col) => col.dataset.col,
     fromId: (card) => card?.dataset.theme,
-    nameOf: (col) => col.querySelector('h3')?.textContent.trim() ?? '',
     put: (card, to, how) => { ws.focusNext(card.dataset.focus); moveTo(ws, themeOf(card), card.dataset.answer, book.byId(to), how); },
     say: (text) => ws.say(text),
   });

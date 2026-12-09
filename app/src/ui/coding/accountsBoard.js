@@ -257,7 +257,6 @@ function wire(body, ws, columns) {
     cols: '.reviewCol[data-col]',
     colId: (col) => col.dataset.col,
     fromId: (card) => card?.dataset.from,
-    nameOf: (col) => col.querySelector('h3')?.textContent.trim() ?? '',
     put: (card, to, how) => place(card, to === OUT ? null : book.byId(to), how),
     say: (text) => ws.say(text),
   });

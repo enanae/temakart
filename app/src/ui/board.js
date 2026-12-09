@@ -10,6 +10,9 @@ import { $$ } from './dom.js';
 const CONTROLS = 'button, a, input, select, textarea, summary, label';
 let current = null; // the board that has a card picked up
 
+// A column's name as read out: its heading without the key hint in it.
+export const headName = (col) => [...(col.querySelector('h3')?.childNodes ?? [])].filter((n) => n.nodeName !== 'KBD').map((n) => n.textContent).join('').trim();
+
 // One listener for the page: a press outside the lifted card and its
 // columns puts the card back.
 let listening = false;
@@ -27,7 +30,7 @@ function listen() {
 // (the eye did not follow: it travels), say(text).
 export function wireBoard(body, options) {
   listen();
-  const { cards, cols, colId, fromId, nameOf, put, say } = options;
+  const { cards, cols, colId, fromId, nameOf = headName, put, say } = options;
   let lifted = null;
   let aim = -1;
   const targets = () => $$(cols, body).filter((col) => colId(col) !== fromId(lifted));
