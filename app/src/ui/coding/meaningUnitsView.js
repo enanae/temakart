@@ -9,7 +9,7 @@
 import { $, $$, esc } from '../dom.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { toolOn } from '../../core/route.js';
-import { UNIT_LABEL, UNIT_ROLES, REASONS, REASON_NAMES, meaningUnitsOf, condensedOf, relevanceOf, unitCounts, wholeUnit } from '../../core/meaningUnits.js';
+import { UNIT_ROLES, REASONS, REASON_NAMES, meaningUnitsOf, condensedOf, relevanceOf, unitCounts, wholeUnit } from '../../core/meaningUnits.js';
 import { partsOf, placeWords } from './parts.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
@@ -17,11 +17,10 @@ export const condenses = (ws) => rulesFor(ws.project).condense === 'on';
 export const marksNotRelevant = (ws) => Boolean(ws.project.method) && toolOn(ws.project, 'noCodeFits');
 const fieldId = (unit) => `condensed-${unit.segment ?? 'whole'}`;
 
-// Walk change 2: one line under the field while the person has not
-// written a condensed meaning unit yet and is on their first answers.
+// Walk change 2: one line under the field on the first answers (it
+// changes only on moving to another answer, so nothing moves while coding).
 function hintHtml(ws) {
-  const written = ws.project.judgements.where({ label: UNIT_LABEL.CONDENSED }).length;
-  if (written || ws.project.codes.byAnswer.size >= 3) return '';
+  if ((ws.project.judgedAnswers?.size ?? 0) >= 3) return '';
   return '<p class="small condenseHint" id="condenseHint">The meaning unit in fewer words, close to the text. It may stay empty: not all texts need to be condensed. Enter or Esc goes on to the code.</p>';
 }
 
@@ -29,7 +28,8 @@ function hintHtml(ws) {
 function countsHtml(ws) {
   const answers = ws.answers.map((a) => ({ id: String(a.id), text: a.text }));
   const c = unitCounts({ answers, codes: ws.project.codes, judgements: ws.project.judgements, judged: ws.project.judgedAnswers ?? ws.project.readAnswers });
-  if (!c.units) return '';
+  // The line is always there, so the first code does not push the field down.
+  if (!c.units) return '<p class="small unitCounts" id="unitCounts">No meaning units coded or condensed yet</p>';
   return `<p class="small unitCounts" id="unitCounts">${c.units} meaning unit${c.units === 1 ? '' : 's'} · ${c.condensed} condensed · ${c.empty} left as written${c.relevantUncoded ? ` · ${c.relevantUncoded} marked relevant, no code yet` : ''}</p>`;
 }
 
@@ -54,9 +54,8 @@ export function unitsHtml(ws) {
 // The first empty condensed field, where the cursor lands after Next.
 export const firstUnitField = (body) => $$('.condenseField', body).find((f) => !f.value) ?? null;
 
-export function notRelevantButton(ws) {
-  if (!marksNotRelevant(ws)) return '';
-  return `<button class="btn decide" id="notRelevant" data-focus="notRelevant" aria-keyshortcuts="N" aria-expanded="${Boolean(ws.notRelevantOpen)}" aria-controls="notRelevantRow">Not relevant ${key('N')}</button>`;
+function notRelevantButton(ws) {
+  return `<button class="btn small decide" id="notRelevant" data-focus="notRelevant" aria-keyshortcuts="N" aria-expanded="${Boolean(ws.notRelevantOpen)}" aria-controls="notRelevantRow">Not relevant ${key('N')}</button>`;
 }
 
 // Walk change 6: the reasons with the question beside them.
@@ -67,7 +66,7 @@ export function notRelevantHtml(ws) {
   if (mark?.role === UNIT_ROLES.NOT_RELEVANT) {
     return `<p class="small notRelevantLine" id="notRelevantRow">Marked not relevant: ${esc(REASON_NAMES[mark.value] ?? mark.value)}. <button class="btn small" id="relevantAgain" data-focus="relevantAgain">Undo</button></p>`;
   }
-  if (!ws.notRelevantOpen) return '';
+  if (!ws.notRelevantOpen) return `<div class="nav notRelevantRow" id="notRelevantRow">${notRelevantButton(ws)}</div>`;
   const question = ws.corpus?.questionName?.(answer.question) || answer.question;
   return `<div class="nav notRelevantRow" id="notRelevantRow" role="group" aria-label="Why is this answer not relevant?">
     <span class="small">${question ? `To “${esc(String(question))}”, this answer is:` : 'This answer is:'}</span>

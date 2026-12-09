@@ -83,7 +83,7 @@ function queueHtml(ws) {
       </div>` : ''}`
       : `<div class="nav"><button class="btn small go" id="noCodeOpen" data-focus="noCodeOpen">Code it in the answer</button>
         <button class="btn small decide" id="noCodeRest" data-focus="noCodeRest">The rest of this answer is not relevant</button></div>`}
-      ${codable ? `<div class="nav notRelevant" role="group" aria-label="Not relevant" aria-keyshortcuts="N"><span class="small">Not relevant ${key('N')}:</span>
+      ${codable ? `<div class="nav notRelevant" role="group" aria-label="Not relevant" aria-keyshortcuts="N"><span class="small">Not relevant:</span>
         ${Object.values(REASONS).map((reason, k) => `<button class="btn small decide" data-reason="${esc(reason)}" data-focus="reason-${k}">${esc(REASON_NAMES[reason])}</button>`).join('')}</div>` : ''}
       <div class="nav"><button class="btn small" id="noCodeLater" data-focus="noCodeLater" aria-keyshortcuts="J">Leave for later ${key('J')}</button></div>
     </div>`;

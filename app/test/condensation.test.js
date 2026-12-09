@@ -139,11 +139,49 @@ test('framework: the study\'s questions are columns before any code (F7)', () =>
 
 test('the coding screen: condensed field before the code field, Not relevant beside the moves, M and N keys', () => {
   const tab = readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
-  assert.match(tab, /\$\{unitsHtml\(ws\)\}\s+\$\{notRelevantHtml\(ws\)\}\s+<div class="codeDock">/);
+  assert.match(tab, /\$\{unitsHtml\(ws\)\}\s+<div class="codeDock">/);
+  assert.match(tab, /<\/div>\s+\$\{notRelevantHtml\(ws\)\}/);
   assert.match(tab, /lower === 'm' && unitButtonOf/);
   assert.match(tab, /lower === 'n' && openNotRelevant/);
   assert.doesNotMatch(tab, /data-condense-open/, 'one home for condensing');
   const bar = readFileSync(new URL('../src/ui/selectionBar.js', import.meta.url), 'utf8');
   assert.match(bar, /'Relevant', relevant: true/);
   assert.match(bar, /'Meaning unit', relevant: false/);
+});
+
+test('the project keeps meaning units, condensed text, marks, judged answers and example rows across a save', async () => {
+  const { Project } = await import('../src/core/project.js');
+  const p = new Project({ method: { id: 'qca', kind: 'graneheim' } });
+  p.condenseUnit({ answer: 'A3' }, 'Collaboration is good', 'student 3');
+  const unit = p.makeUnit('A2', 15, 31);
+  p.markUnit({ answer: 'A1' }, 'not relevant', 'non-answer', 'student 1');
+  p.judgedAnswers.add('A1');
+  p.setExampleRows(['A3||unit||']);
+  const back = new Project(JSON.parse(JSON.stringify(p.toJSON())));
+  assert.equal(condensedOf(back.judgements, { answer: 'A3' }), 'Collaboration is good');
+  assert.deepEqual(back.codes.segmentsOf('A2').map((s) => s.id), [unit.id]);
+  assert.equal(back.unitMark({ answer: 'A1' }).value, 'non-answer');
+  assert.deepEqual([...back.judgedAnswers], ['A1']);
+  assert.deepEqual(back.report.examples, ['A3||unit||']);
+  assert.ok(back.history.entries.some((e) => e.text === 'Condensed a meaning unit (student 3)'));
+  assert.ok(back.history.entries.some((e) => e.text === 'Marked not relevant: non-answer (student 1)'));
+});
+
+test('the methods draft says how many meaning units were condensed, which strategy, and the not relevant by reason', async () => {
+  const { Project } = await import('../src/core/project.js');
+  const { methodDraft } = await import('../src/core/methodDraft.js');
+  const texts = answers.map((a) => ({ ...a }));
+  const facts = { answers: 3, texts, students: 3, groupNames: [], toolOn: (id) => id === 'noCodeFits', version: 'test', notDone: [], shape: null };
+  const g = new Project({ method: { id: 'qca', kind: 'graneheim' } });
+  g.codeAnswer('A3', 'collaboration');
+  g.condenseUnit({ answer: 'A3' }, 'Collaboration is good');
+  g.codeAnswer('A2', 'learning');
+  g.markUnit({ answer: 'A1' }, 'not relevant', 'non-answer');
+  const text = methodDraft(g, facts).map((l) => l.text).join(' ');
+  assert.match(text, /condensed 1 meaning unit of 2 into a condensed meaning unit/);
+  assert.match(text, /1 answer or meaning unit was judged a non-answer/);
+  const d = new Project({ method: { id: 'dca', kind: 'hsiehShannon' } });
+  d.setRule('strategy', 'mark first');
+  assert.match(methodDraft(d, facts).map((l) => l.text).join(' '), /first strategy: I first marked all text/);
+  assert.ok(d.history.entries.some((e) => /mark relevant text first/.test(e.text)));
 });

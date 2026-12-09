@@ -156,16 +156,6 @@ export class CodeBook {
     this.segments = this.segments.filter((s) => s.codes.length || this.keepUncoded(s));
   }
 
-  // Graneheim and Lundman: the meaning unit in fewer words, the
-  // researcher's own text. Empty clears it.
-  condense(segmentId, text) {
-    const segment = this.segmentById(segmentId);
-    if (!segment) return null;
-    const condensed = text.trim();
-    if (condensed) segment.condensed = condensed; else delete segment.condensed;
-    return segment;
-  }
-
   // Takes the code off the answer: off the whole answer and every part.
   remove(answerId, code) {
     const left = this.wholeCodesOf(answerId).filter((c) => !sameName(c, code));

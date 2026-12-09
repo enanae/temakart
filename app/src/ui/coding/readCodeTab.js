@@ -38,7 +38,7 @@ import { TheoryBook, SURPRISE_SCOPE } from '../../core/theories.js';
 import { RELIABILITY, sampleProgress, bookChangesSinceTest } from '../../core/coders.js';
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
-import { unitsHtml, notRelevantHtml, notRelevantButton, openNotRelevant, wireUnits, firstUnitField, condenses } from './meaningUnitsView.js';
+import { unitsHtml, notRelevantHtml, openNotRelevant, wireUnits, firstUnitField, condenses } from './meaningUnitsView.js';
 import { openCodeForm, openUnit, unitButtonOf } from '../selectionBar.js';
 import { usesVariables, variableOf, valueVariables, valueNumber, isOrdinal, appliesTo, valueOn } from '../../core/variables.js';
 
@@ -646,7 +646,6 @@ export function renderReadCodeTab(body, ws) {
       ${valueRows(ws)}
       ${formSummary(ws)}
       ${unitsHtml(ws)}
-      ${notRelevantHtml(ws)}
       <div class="codeDock">
       <form class="newTheme" id="newCode">
         <input class="field" id="codeField" data-focus="codeField" placeholder="${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off" enterkeyhint="done">
@@ -660,6 +659,7 @@ export function renderReadCodeTab(body, ws) {
       ${surpriseHtml(ws.project, answer.id)}
       ${changeHtml(ws, answer.id)}
       </div>
+      ${notRelevantHtml(ws)}
       <p class="small keyLine" id="codeKeys">${keyText}</p>
       ${sentences ? '<p class="small" id="partKeys">Click a sentence or select words to code part of it.<span class="keyLine"> Keys: ↓ ↑, Shift+↓, C.</span></p>' : ''}
       ${answerMemos(ws)}
@@ -681,7 +681,6 @@ export function renderReadCodeTab(body, ws) {
         ${backButton(ws)}
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${key('J')}</button>
         <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${mostDifferentState(ws)}>Most different ${key('D')}</button>
-        ${notRelevantButton(ws)}
       </div>
     </div>`;
   const html = `<div class="read2 bench${inList ? ' listMode' : ''}">
@@ -803,6 +802,8 @@ function partKey(event, body, ws) {
     const from = ws.part ? ws.part.end : (step > 0 ? -1 : count);
     const s = Math.max(0, Math.min(count - 1, from + step));
     choose(body, ws, s, event.shiftKey);
+    // Short survey answers offer no sentences to choose (design round 59).
+    if (!ws.part) { ws.say('Select words in the answer to choose part of it.'); return true; }
     const n = ws.part.anchor === ws.part.end ? `Sentence ${s + 1} of ${count} chosen.` : `Sentences ${Math.min(ws.part.anchor, s) + 1} to ${Math.max(ws.part.anchor, s) + 1} of ${count} chosen.`;
     ws.say(`${n} Press C to code.`);
     return true;

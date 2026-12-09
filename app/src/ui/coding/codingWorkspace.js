@@ -392,7 +392,10 @@ export class CodingWorkspace {
     // Design round 30: leaving an answer keeps the codes applied to it from
     // suggestions; their chips are drawn as the person's own from now on.
     if (i !== this.current && this.answers[this.current]) this.project.suggested.see(this.answers[this.current].id);
+    // Design round 64: moving on from an answer is judging it (the residue).
+    if (i !== this.current && this.answers[this.current]) this.project.judgedAnswers.add(this.answers[this.current].id);
     this.current = i;
+    this.notRelevantOpen = false;
     this.openedHere = null; // similar answers seal again for the next answer
     this.peekCode = null;
     this.part = null;

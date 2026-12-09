@@ -120,12 +120,6 @@ export class WorkspaceCoding {
   }
 
   // Returns whether the text changed (and the screen was drawn again).
-  condensePart(segmentId, text) {
-    if (!this.project.condenseSegment(segmentId, text)) return false;
-    this.changed();
-    return true;
-  }
-
   // ---- code cards (epic A1): a small card at the code, the full card in
   // the Codebook tab ----
   // Pressing a code on the answer opens or closes its small card.

@@ -30,10 +30,11 @@ function rowHtml(ws, row, levels, context) {
   const open = ws.tableOpen === row.key;
   const code = row.label ? esc(row.label) : row.role ? `<span class="small">${esc(row.role === 'not relevant' ? `Not relevant${row.value ? `: ${row.value}` : ''}` : row.role === 'relevant' ? 'Relevant, no code yet' : row.role)}</span>` : '';
   const condensed = row.condensed ? `${esc(row.condensed)}${row.sameAsText ? ' <span class="small">(same as the text)</span>' : ''}` : '';
+  const heads = ['Student', 'Meaning unit', 'Condensed meaning unit', 'Code', ...levels.map((l) => LEVEL_NAMES[l])];
   const cells = [`Student ${esc(row.student)}`, esc(row.meaningUnit), condensed, code, ...levels.map((l) => esc(row[l]))];
   return `<tr${chosen ? ' class="example"' : ''}>
     <td><input type="checkbox" data-example="${esc(row.key)}" data-focus="example-${esc(row.key)}"${chosen ? ' checked' : ''} aria-label="Example row: ${esc(row.meaningUnit.slice(0, 40))}"></td>
-    ${cells.map((c) => `<td>${c}</td>`).join('')}
+    ${cells.map((c, i) => `<td data-l="${esc(heads[i])}">${c}</td>`).join('')}
     <td><button class="btn small show showHide" data-whole="${esc(row.key)}" data-focus="whole-${esc(row.key)}" aria-expanded="${open}">Whole answer</button></td></tr>
     ${open ? `<tr class="wholeRow"><td></td><td colspan="${cells.length + 1}">${wholeHtml(ws, row, context)}</td></tr>` : ''}`;
 }
