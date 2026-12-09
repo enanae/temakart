@@ -59,7 +59,7 @@ function writeHtml(project, state, label, steps = []) {
   const codes = project.codes.names().filter((c) => !state.picked.some((p) => p.kind === 'code' && sameName(p.ref, c)));
   const categories = project.categories.categories.filter((c) => !state.picked.some((p) => p.kind === 'category' && p.ref === c.id));
   const picked = state.picked.length
-    ? state.picked.map((p, k) => `<button class="btn small chip on" data-unpick="${k}" data-focus="unpick-${k}" aria-label="Take ${esc(label(p))} off this memo">${esc(label(p))} <span aria-hidden="true">×</span></button>`).join('')
+    ? state.picked.map((p, k) => `<button class="btn small chip on" data-unpick="${k}" data-focus="unpick-${k}" aria-label="Remove ${esc(label(p))} from this memo">${esc(label(p))} <span aria-hidden="true">×</span></button>`).join('')
     : '<span class="small">the whole project</span>';
   const options = (codes.length ? `<optgroup label="Codes">${codes.map((c) => `<option value="code|${esc(c)}">${esc(c)}</option>`).join('')}</optgroup>` : '')
     + (categories.length ? `<optgroup label="Categories">${categories.map((c) => `<option value="category|${esc(c.id)}">${esc(c.name)}</option>`).join('')}</optgroup>` : '');

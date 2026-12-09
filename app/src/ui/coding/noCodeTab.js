@@ -89,7 +89,7 @@ function queueHtml(ws) {
       ${codable ? `<form class="noCodeNew" id="noCodeForm">
         <label class="small" for="noCodeField">Code</label>
         <div class="nav"><input class="field" id="noCodeField" data-focus="noCodeField" autocomplete="off">
-        <button class="btn small make" type="submit" data-focus="noCodeAdd">Add code</button></div>
+        <button class="btn small make" type="submit" data-focus="noCodeAdd">Apply code</button></div>
       </form>
       ${codes.length ? `<p class="small">${more ? 'Or one of the codes you use most:' : 'Or a code you already have:'}</p>
       <div class="nav recodeButtons" role="group" data-arrows aria-label="${more ? 'The codes you use most' : 'Codes you already have'}">

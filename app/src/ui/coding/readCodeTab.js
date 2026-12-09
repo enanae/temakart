@@ -253,7 +253,7 @@ export function renderReadCodeTab(body, ws) {
       <div class="codeDock">
       <form class="newTheme" id="newCode">
         <input class="field" id="codeField" data-focus="codeField" placeholder="${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off" enterkeyhint="done">
-        <button class="btn make" type="submit" data-focus="codeField">Add code</button>
+        <button class="btn make" type="submit" data-focus="codeField">Apply code</button>
         <p class="formError" id="codeError" role="alert"></p>
       </form>
       <div class="codesSlot${coded ? '' : ' noCodes'}">
@@ -471,7 +471,7 @@ function wire(body, ws) {
     if (!why.open) Object.assign(why, { centre: null, out: new Set(), scores: null });
     ws.focusNext('whyThese');
     renderInPlace(ws, event.currentTarget);
-    ws.say(why.open ? 'Closeness and shared words shown.' : 'Closeness and shared words hidden.');
+    ws.say(why.open ? 'Similarity and shared words shown.' : 'Similarity and shared words hidden.');
   });
   if (ws.hasMeaning && whyState(ws).open && $('#whyThese-panel', body)) wireWhy(body, ws, ws.similarTo(whyCentre(ws)));
 
