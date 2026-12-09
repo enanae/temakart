@@ -26,7 +26,7 @@ const PRESS = 'press';
 const step = (what, find, { act = PRESS, keyed = null } = {}) => ({ what, find, act, keyed });
 
 const CODE_FIELD = { selector: '#codeField' };
-const ADD_CODE = { selector: 'button.make', text: '^Add code' };
+const ADD_CODE = { selector: 'button.make', text: '^(Add|Apply) code' };
 const NEXT_ANSWER = { selector: '#nextInOrder' };
 
 // The coding screen's frequent jobs (plan 2, A2 measures the same five).

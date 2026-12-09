@@ -402,6 +402,11 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .codesSlot{min-height:calc(var(--t-foot) * 1.5 + 34px)}.codesSlot.noCodes{visibility:hidden} /* kept, unseen, so the first code moves nothing, also in a dock held at the window's foot. Not ".empty": that is the empty-state box (border, 20px padding), which made the unseen slot 52 px taller than one row of codes (flaky route check, 9 Dec) */
 .read2 .codeDock{position:sticky;bottom:0;z-index:5;background:var(--paper);padding:8px 6px;margin-inline:-6px;box-shadow:0 -6px 8px -6px rgba(0,0,0,.12)}
 .read2 .codeDock .answerCodes{max-height:30vh;overflow:auto}
+/* Design round A2: one answer reads in a part of one height that scrolls inside; the moves, field and codes under it never move between answers */
+@media (min-width:901px){.read2:not(.listMode) .answerRead{height:max(7em,calc(100vh - 460px));overflow:auto;margin-inline:-6px;padding-inline:6px}
+  .read2:not(.listMode) .codeDock.dockFoot{position:static;box-shadow:none;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+  .read2:not(.listMode) .answerRead.withUnits{height:max(6em,calc(100vh - 640px))}
+  .read2 .dockFoot .moveBar{justify-content:flex-end}}
 .selectionBar{scroll-margin:12px 0 132px;position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .deidText{-webkit-touch-callout:none}
 /* Epic C2: keywords (keyness) for a group. */
