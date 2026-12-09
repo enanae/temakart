@@ -49,6 +49,10 @@
 //                              91 codes, 8 categories, memos; lib/returning.mjs),
 //                              and open every step again with the same checks,
 //                              so layouts are tested at the size real work has)
+//   HANDS=folder              (plan 2, C1: the mouse and keys measures of
+//                              the coding screen, lib/ergonomics.mjs, are
+//                              always printed as warnings; with HANDS they
+//                              are also saved as hands-<browser>.json there)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -58,6 +62,7 @@ import { countScreen, overLimits, LIMITS as SCREEN_LIMITS, FRAME, MOST_PRESSES_T
 import { FAMILIES, OWN, methodById } from '../src/core/methods.js';
 import { layoutProblems } from './lib/benchCheck.mjs';
 import { measureStill, STILL_PX, MOVED_PX } from './lib/stillness.mjs';
+import { measureCodingScreen, jobLine, SMALLEST, FREQUENT_SMALLEST } from './lib/ergonomics.mjs';
 import { fillReturning } from './lib/returning.mjs';
 
 // Playwright is installed globally on the test machine, not as a dependency.
@@ -333,15 +338,16 @@ async function codeSome(page, device, run, waitForMeaning) {
       // design round 37: with a code typed, adding it is the next move.
       // The mark follows on the next frame; headless WebKit can take longer
       // than 50 ms to draw one, so wait up to a second for it.
-      await page.waitForFunction(() => /^Add code/.test(document.querySelector('.btn.main')?.textContent.trim() ?? ''), null, { timeout: 1000 }).catch(() => {});
+      await page.waitForFunction(() => /^Apply code/.test(document.querySelector('.btn.main')?.textContent.trim() ?? ''), null, { timeout: 1000 }).catch(() => {});
       const main = await page.evaluate(() => document.querySelector('.btn.main')?.textContent.trim() ?? '');
-      if (!/^Add code/.test(main)) run.problems.push(`with a code typed, the filled button is "${main}", not Add code`);
-      else seen.add('typing a code fills Add code');
+      if (!/^Apply code/.test(main)) run.problems.push(`with a code typed, the filled button is "${main}", not Apply code`);
+      else seen.add('typing a code fills Apply code');
     }
     await page.keyboard.press(device.short ? 'Shift+Enter' : 'Enter');
     await sleep(400);
   }
   if (!device.short) await checkCodesBesideField(page, run, await page.locator('#stepName').first().innerText().catch(() => 'coding'));
+  if (!device.short) run.hands = { screen, ...await measureCodingScreen(page) };
   // 8 Dec (Ane): after a click on Next answer, typing goes into the code field;
   // design round 64: where the kind condenses, into the condensed meaning
   // unit field first, the step before the code in the method's order.
@@ -717,6 +723,7 @@ async function main() {
   console.log(`${outside.length} requests to other computers${BLOCK_OUTSIDE ? ' (blocked)' : ''}.`);
   for (const line of [...new Set(outside)].slice(0, 20)) console.log(`       ${line}`);
   const heavy = reportLoad(runs);
+  reportHands(runs);
   process.exitCode = failed || (BLOCK_OUTSIDE && outside.length) || heavy ? 1 : 0;
 }
 
@@ -764,6 +771,29 @@ function reportLoad(runs) {
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Screens in ${BROWSER}: ${count} over their limits\n\n${table.join('\n')}\n\nPresses from the start screen to the first code (limit ${MOST_PRESSES_TO_FIRST_CODE}): ${presses.join(', ')}\n`);
   }
   return failing;
+}
+
+// Plan 2, C1: the coding screen's frequent jobs on every route, measured
+// by lib/ergonomics.mjs. Warnings only, for now.
+function reportHands(runs) {
+  const measured = runs.filter((r) => r.hands);
+  if (!measured.length) return;
+  console.log(`\nMouse and keys on the coding screen (targets under ${SMALLEST} px; a job's own targets under ${FREQUENT_SMALLEST} px)`);
+  for (const run of measured) {
+    console.log(`${run.size} ${run.label} (${run.hands.screen})`);
+    for (const job of run.hands.jobs) console.log(`       ${jobLine(job)}`);
+    if (run.hands.small.length) {
+      const list = run.hands.small.map((t) => `“${t.text}” ${t.w}×${t.h}`).join(', ');
+      console.log(`       under ${SMALLEST} px: ${list}`);
+      if (process.env.GITHUB_ACTIONS) console.log(`::warning title=Targets under ${SMALLEST} px (${BROWSER})::${run.size} ${run.label}: ${list}`);
+    }
+  }
+  if (process.env.HANDS) {
+    fs.mkdirSync(process.env.HANDS, { recursive: true });
+    const file = path.join(process.env.HANDS, `hands-${BROWSER}.json`);
+    fs.writeFileSync(file, JSON.stringify(measured.map((r) => ({ size: r.size, route: r.label, ...r.hands })), null, 1));
+    console.log(`Saved ${file}`);
+  }
 }
 
 // Run as a script; other scripts (the stillness sweep) import variants().

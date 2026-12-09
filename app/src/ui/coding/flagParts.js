@@ -2,6 +2,7 @@
 // 30): the decisions and their keys, the box beside the answer, what is
 // shown once decided, and the skipped list. Split from flaggedTab.js on
 // code-health day (plan 2, Lane B); patternCheckView.js uses it too.
+import { kbd } from '../keys.js';
 import { esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
@@ -40,13 +41,13 @@ export function shownKey(ws, open, listKey) { return `${ws.tab}\n${open}\n${list
 export function shownHtml(ws, key) {
   const shown = ws.flagShown;
   if (!shown || shown.key !== key) return null;
-  const next = `<button class="btn small go" id="flagNext" data-focus="flagNext" aria-keyshortcuts="J">Next answer <kbd>J</kbd></button>`;
+  const next = `<button class="btn small go" id="flagNext" data-focus="flagNext" aria-keyshortcuts="J">Next answer <kbd class="keyHint" aria-hidden="true">J</kbd></button>`;
   const note = shown.note && !shown.whyAbove
     ? `<label class="whyNote inline"><span class="small">Why (optional, kept in the audit trail)</span><input class="field" id="flagWhy" data-focus="flagWhy" autocomplete="off"></label>`
     : '';
   // The decision row stays: the pressed decision shows as pressed, the
   // others are off until Next answer.
-  const decided = (shown.decisions ?? []).map(([label, id, key]) => `<button class="btn small ${id === 'flagSkip' ? '' : 'decide'}${id === shown.chosen ? ' on' : ''}" disabled aria-pressed="${id === shown.chosen}">${esc(label)} <kbd>${key}</kbd></button>`).join('');
+  const decided = (shown.decisions ?? []).map(([label, id, key]) => `<button class="btn small ${id === 'flagSkip' ? '' : 'decide'}${id === shown.chosen ? ' on' : ''}" disabled aria-pressed="${id === shown.chosen}">${esc(label)} ${kbd(key)}</button>`).join('');
   return `${shown.lead ?? ''}${shown.html}
     ${shown.whyAbove ? whyField() : ''}
     <div class="yesNo">${decided}${next}${note}</div>
@@ -85,7 +86,7 @@ export function side(heading, ws, index, code, note) {
 
 // keys: [[label, id, key]], the two decisions and Skip.
 export function decisionsHtml(keys) {
-  return `<div class="yesNo">${keys.map(([label, id, key]) => `<button class="btn small ${id === 'flagSkip' ? '' : id === 'flagNext' ? 'go' : 'decide'}" id="${id}" data-focus="${id}" aria-keyshortcuts="${key}">${esc(label)} <kbd>${key}</kbd></button>`).join('')}</div>`;
+  return `<div class="yesNo">${keys.map(([label, id, key]) => `<button class="btn small ${id === 'flagSkip' ? '' : id === 'flagNext' ? 'go' : 'decide'}" id="${id}" data-focus="${id}" aria-keyshortcuts="${key}">${esc(label)} ${kbd(key)}</button>`).join('')}</div>`;
 }
 
 export const PATTERN_DECISIONS = (name) => [[`Fits “${name}”`, 'patternFits', 'Y'], ['Doesn’t fit', 'patternNot', 'N'], ['Skip', 'flagSkip', 'J']];
@@ -94,8 +95,8 @@ export const PATTERN_DECISIONS = (name) => [[`Fits “${name}”`, 'patternFits'
 // it, with key 0 (survey codebooks number "no answer" 0 or 99).
 export const NON_ANSWER = ['Non-answer', 'nonAnswer', '0'];
 export const SUGGESTION_DECISIONS = [['Apply the code', 'addCode', 'Y'], ['Not this', 'notThis', 'N'], NON_ANSWER, ['Skip', 'flagSkip', 'J']];
-export const NEGATIVE_DECISIONS = (code) => [['Fits the code', 'keepCode', 'Y'], ['Negative case', 'negativeCase', 'X'], [`Remove “${code}”`, 'removeCode', 'N'], NON_ANSWER, ['Skip', 'flagSkip', 'J']];
-export const OUTLIER_DECISIONS = (ws) => [[`Open in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}`, 'outlierOpen', 'Y'], ['Mark as read', 'outlierRead', 'N'], NON_ANSWER, ['Skip', 'flagSkip', 'J']];
+export const NEGATIVE_DECISIONS = (code) => [['Fits the code', 'keepCode', 'Y'], ['Negative case', 'negativeCase', 'X'], [`Remove “${code}”`, 'removeCode', 'Backspace'], NON_ANSWER, ['Skip', 'flagSkip', 'J']];
+export const OUTLIER_DECISIONS = (ws) => [[`Open in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}`, 'outlierOpen', 'Enter'], ['Mark as read', 'outlierRead', 'N'], NON_ANSWER, ['Skip', 'flagSkip', 'J']];
 
 // Below the decisions, so nothing above the answer moves: how many are
 // left, and how many non-answers every list now leaves out.
