@@ -3,6 +3,7 @@
 // An answer that repeats a whole sentence someone else said is not
 // unusual, even when the rest of it pulls its meaning elsewhere.
 import { wordCount } from './units.js';
+import { saysEnough } from './wordCounts.js';
 
 const SHARE = 0.05;
 const MIN_WORDS = 8; // very short answers are lonely only because they say little
@@ -33,7 +34,7 @@ export function unusualUnits(units, neighbours) {
   const repeating = repeatingUnits(units);
   const candidates = units
     .map((unit, i) => ({ i, best: neighbours[i][0]?.[1] ?? 0 }))
-    .filter(({ i }) => wordCount(units[i].text) >= MIN_WORDS && !repeating.has(i))
+    .filter(({ i }) => wordCount(units[i].text) >= MIN_WORDS && saysEnough(units[i].text) && !repeating.has(i))
     .sort((a, b) => a.best - b.best);
   return candidates.slice(0, Math.ceil(units.length * SHARE));
 }

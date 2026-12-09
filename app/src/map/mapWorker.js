@@ -23,7 +23,7 @@ import { layOut, keptShare, trueNearest } from '../core/wholeLayout.js';
 import { classicalScaling, tsne } from '../core/otherLayouts.js';
 import { clusterWithCheck } from '../core/clustering.js';
 import { topicsWithCheck } from '../core/topicModels.js';
-import { headOf } from '../core/wordList.js';
+import { wordRule } from '../core/wordList.js';
 import { watchScope } from '../privacy/networkWatch.js';
 
 watchScope(self, (counts) => self.postMessage({ type: 'network', counts }));
@@ -35,8 +35,8 @@ const rowsOf = (dim, vectors) => {
 };
 const progress = (done, total) => self.postMessage({ type: 'progress', done, total });
 
-function computerTool({ task, dim, vectors, method, settings, texts, stopWords, wordForms, kind, ks }) {
-  const head = wordForms ? headOf(wordForms) : null;
+function computerTool({ task, dim, vectors, method, settings, texts, stopWords, words, lexicon, kind, ks }) {
+  const head = words ? wordRule(words, lexicon ?? null) : null; // design round 63: the project's word rule
   if (task === 'topics') return topicsWithCheck(texts, settings, new Set(stopWords), head);
   if (task === 'sweep') {
     const rows = kind === 'topic' ? null : rowsOf(dim, vectors);

@@ -59,7 +59,13 @@ test('grounded theory on a fixed file says what theoretical sampling could be', 
 test('summative analysis names its search terms in the draft, with a place to justify them', () => {
   const p = project('sum', 'hsiehShannon', 'codes');
   p.studiedWords = ['samarbeid', 'fag'];
-  assert.match(draft(p), /I followed 2 search terms; .*\[List the search terms, where each came from/);
+  assert.match(draft(p), /I followed 2 search terms; they each counted every form of its word, as Norsk ordbank lists them \(lemmatisation\)\. .*\[Say where each search term came from\.\]/);
+  // Design round 63: the forms added and the forms kept apart, as done.
+  p.addWordForm('samarbeid', 'samarbeide');
+  p.separateForm('fagene', 'fag');
+  assert.match(draft(p), /\(lemmatisation\); I added 1 word or form of my own, and counted 1 form on its own that the dictionary joins\./);
+  p.setCountWordsAs('forms');
+  assert.match(draft(p), /they each counted its word as written; I added/);
 });
 
 test('quantitative content analysis: the draft says what was planned and what was not (quant Q3, Q4)', () => {
