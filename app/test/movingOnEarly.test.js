@@ -46,3 +46,12 @@ test('nothing is gated: Next stays pressable, the way back is a button beside it
   assert.match(sourceOf('ui/routeBar.js'), /id="inputBack"/);
   assert.match(sourceOf('ui/mainMove.js'), /'#inputBack\[data-first\]'/);
 });
+
+// Laptop review 5 (9 Dec): at the end of a loop "Again: X" and "Back to X"
+// went to the same step, and the second button wrapped the row after the
+// first code (Mayring's Trial coding: the code field dropped 44 px).
+test('one way back: at a loop end Again is the way back, Back to is not shown as well', () => {
+  const source = sourceOf('../src/ui/frameRail.js');
+  assert.match(source, /loopStartOf\(ws\.routeNav\.steps, ws\.routeNav\.current\) >= 0/);
+  assert.match(source, /button\.hidden = input < 0 \|\| same/);
+});

@@ -11,6 +11,7 @@ import { methodById, kindOf } from '../core/methods.js';
 import { stepStatus } from './stepStatus.js';
 import { stepProgress, ringSvg, progressWords, isFull, isView, isStarted, sampleOf, stepCount } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
+import { loopStartOf } from './routeBar.js';
 import { mark } from './motion.js';
 
 export const WIDE = '(min-width: 1024px)';
@@ -167,8 +168,21 @@ export function thinInput(ws) {
 function markInputBack(container, ws, input, started) {
   const button = $('#inputBack', container);
   if (!button) return;
-  button.hidden = input < 0;
-  if (input < 0) { delete button.dataset.to; delete button.dataset.first; return; }
+  // Laptop review 5 (9 Dec): at the end of a loop, "Again: Coding agenda"
+  // already goes to the step "Back to" would name (Mayring's revision
+  // point). One way per job (HiLight): the Again button is that way, so the
+  // row does not grow a second button for the same move and wrap after the
+  // first code (the code field dropped 44 px). Again keeps its look: a
+  // change of look on the first code moved the row again (inductive, 40 px).
+  // At a loop's end the Again button is always the way back: the step named
+  // by "Back to" changes with the work here (De-identify before the first
+  // code, the loop's first step after it), so showing it only when it
+  // differs from Again would make the row change on the first code.
+  // Read from the steps, not from the Again button, which may not be marked
+  // yet on arrival.
+  const same = input >= 0 && $('#loopBack', container) && loopStartOf(ws.routeNav.steps, ws.routeNav.current) >= 0;
+  button.hidden = input < 0 || same;
+  if (input < 0 || same) { delete button.dataset.to; delete button.dataset.first; return; }
   button.textContent = `Back to ${ws.routeNav.steps[input].label}`;
   button.dataset.to = String(input);
   if (started) delete button.dataset.first; else button.dataset.first = '';
