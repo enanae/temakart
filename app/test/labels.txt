@@ -970,7 +970,7 @@ Jowsey and colleagues 2025	field: citation (open letter on generative AI in refl
 One clustering or topic model run	guide
 How similar answers are found	plain: guide term Finding similar answers (embedding step)
 How similar answers are found Each answer becomes a list of numbers; answers whose numbers point the same way count as similar. What that catches and what it misses, measured.	plain: guide term Finding similar answers (embedding step)
-Your data by question and students	plain: screen reader name for the overview's strips (design round 27)
+Your data by question and …s	plain: screen reader name for the overview's strips (design round 27); students on a survey file, interviews otherwise (backlog 7.7)
 Shown with each answer (attribute)	software: NVivo and ATLAS.ti call background variables attributes; plain words first (guide rule 3)
 Not used	plain: a column the app does not read
 Answers to show	plain: screen reader name for the Only A / Both / Only B choice (design round 27)
@@ -1572,3 +1572,4 @@ The measurement stopped: …	plain: round 16 cause B4, measuring page (measure.h
 Move … here : …	plain: “Move here” with the number of codes pressed (design round 9 Dec, act on the thing; replaces “Move … to”)
 Move here	plain: the theme card takes the pressed code (design round 9 Dec, act on the thing; replaces “Move the codes you press to”)
 Also here : …	plain: as “Also in” before; the code also goes in this theme (Braun and Clarke 2006; design round 9 Dec)
+Read all of one student’s answers	plain: as Familiarisation’s “All of one student’s answers at a time” on a survey file (backlog 7.6)
