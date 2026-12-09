@@ -1668,6 +1668,15 @@ Count over	plain: screen reader name for the Counts per category switch (round 1
 Students with each …	field: Mayring 2014 summative step, frequency of each category across the sample (round 19, 2026-12-09)
 Back to step 1	plain: same form as "Back to step N" (design round Moving on early); fifth first-hour measure: the second visit before step 2 goes back to De-identify
 Go to step 2	plain: same form as "Go to step N" (baseline); fifth first-hour measure: the second visit asks only the open question
+Timmermans and Tavory 2012	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Glaser 1978	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Nelson 2020	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Charmaz 2014	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Strauss and Corbin 1990	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Mayring 2014	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Malterud 2012	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Neuendorf 2017	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Krippendorff 2019	field: source citation (author and year) for "Written for" on the method page (design round A3)
 New analysis with another method	plain: a separate analysis of the same file with another method (design round A6, 9 Dec; pluralistic qualitative research, Frost et al. 2010)
 ✓ De-identification, …	guide
 

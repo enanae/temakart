@@ -101,7 +101,7 @@ test('shape check: similar answers carry a small map and an Apply code button fo
   assert.match(src, /data-apply="\$\{j\}"/);
   assert.match(src, /<div class="cards" data-arrows role="group"/);
   assert.match(sourceOf('ui/coding/codingWorkspace.js'), /applyCode\(j, code, focus\b/);
-  assert.match(read('ui/methodScreen.js'), /\$\{current \? '' : shapeHtml\(shape, nameOf\)\}/);
+  assert.match(read('ui/methodScreen.js'), /\$\{current \|\| shapeShown \? '' : shapeHtml\(shape, nameOf\)\}/);
 });
 
 test('one model: Theme suggestions work on codes, so method routes never open the reading screen', async () => {
@@ -210,9 +210,9 @@ test('design round 17: the overview opens on where you stopped and your last ses
   assert.doesNotMatch(home, /homeCodebook|homeSession/, 'no codebook box, no separate last-session box');
   assert.match(home, /const MEMOS_SHOWN = 1;/);
   const method = readFileSync(new URL('../src/ui/methodScreen.js', import.meta.url), 'utf8');
-  assert.match(method, /\$\{current \? '' : shapeHtml\(shape, nameOf\)\}/, 'the shape sits above the method list only when given');
+  assert.match(method, /\$\{current \|\| shapeShown \? '' : shapeHtml\(shape, nameOf\)\}/, 'the shape sits above the method list only when given');
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /shape: file\.shapeShown \? null : dataShape/, 'design round 42: files checked on the column check, where the shape is open, do not show it again above the methods');
+  assert.match(main, /shapeShown: Boolean\(file\.shapeShown\)/, 'design round 42: files checked on the column check, where the shape is open, do not show it again above the methods (design round A3: the shape still says Your file)');
   assert.doesNotMatch(readFileSync(new URL('../src/ui/dataShapeView.js', import.meta.url), 'utf8'), /<details/, 'design round 42: the shape is open, not folded');
 });
 

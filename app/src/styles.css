@@ -270,6 +270,8 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .kind::before{content:"";grid-row:span 2;width:14px;height:14px;margin-top:2px;border:2px solid var(--soft);border-radius:50%;box-sizing:border-box}
 .kind b{font-weight:600}
 .kind .small{grid-column:2}
+.kind .theirData{color:var(--soft)} /* design round A3: what the authors work from, under the source */
+.mthDetail .yourFile{margin:0 0 6px;color:var(--ink)} /* design round A3: the file, once, above the procedures */
 .kind.on{border:2px solid var(--ink);padding:7px 11px;background:color-mix(in srgb,var(--green) 22%,white)} /* chosen = green, as a chosen method (laptop review 2) */
 .kind.on::before{border-color:var(--ink);background:radial-gradient(var(--ink) 40%,transparent 46%)}
 .mthAsk{margin:0;font-size:var(--t-sub);font-weight:600;color:var(--soft)}

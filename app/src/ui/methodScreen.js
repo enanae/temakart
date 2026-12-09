@@ -7,10 +7,11 @@
 // button; the method sets when the computer helps and what groups of codes
 // are called, so neither is asked.
 import { $, $$, esc } from './dom.js';
-import { plural } from './plural.js';
 import { titleWithHelpHtml, fillHelp } from './help.js';
 import { shapeHtml } from './dataShapeView.js';
 import { isShortSurvey, surveyClaim } from '../core/surveyFit.js';
+import { theirData } from '../core/typicalData.js';
+import { plural } from './plural.js';
 import {
   GROUPS, FAMILIES, familyOf, approachOf, OWN, TOOL_STATE,
   methodById, kindOf, presetFor, toolById, helpBuilt, TOOLS,
@@ -35,7 +36,16 @@ const methodButton = ({ id, end, name }, picked) => `<button class="mth${picked 
     <b>${esc(end)}</b><span class="small">${esc(name)}</span></button>`;
 
 // A choice inside a method: what it is for, then its established name.
-const choiceHtml = (does, name, stops = []) => `<b>${esc(does)}</b><span class="small">${esc(name)}</span>${stops.length ? stopWordsHtml(stops) : ''}`;
+// data: the "Written for" line of design round A3, under the source.
+const choiceHtml = (does, name, stops = [], data = '') => `<b>${esc(does)}</b><span class="small">${esc(name)}</span>${data ? `<span class="small theirData">${esc(data)}</span>` : ''}${stops.length ? stopWordsHtml(stops) : ''}`;
+
+// Design round A3: an approach that is one procedure carries its line; one
+// with several procedures leaves it to them.
+const approachData = (a, name) => {
+  const method = methodById(a.method);
+  const kind = a.kind ?? (method.kinds.length === 1 ? method.kinds[0].id : null);
+  return kind ? theirData(a.method, kind, name) : '';
+};
 
 // The family a method belongs to, as the list names it.
 const pickedOf = (methodId) => (methodId === OWN.id ? OWN.id : familyOf(methodId)?.id ?? null);
@@ -77,19 +87,30 @@ function approachesHtml(state) {
   const cite = (a) => (a.kind ? `, ${kindOf(methodById(a.method), a.kind).cite}` : '');
   const radios = family.approaches.map((a, k) => {
     const on = a === here;
-    return `<button class="kind${on ? ' on' : ''}" role="radio" data-approach="${k}" data-focus="approach-${k}" aria-checked="${on}" tabindex="${on || (!here && k === 0) ? 0 : -1}">${choiceHtml(a.from, `${a.name} (${term(a)}${cite(a)})`, approachStops(a))}</button>`;
+    return `<button class="kind${on ? ' on' : ''}" role="radio" data-approach="${k}" data-focus="approach-${k}" aria-checked="${on}" tabindex="${on || (!here && k === 0) ? 0 : -1}">${choiceHtml(a.from, `${a.name} (${term(a)}${cite(a)})`, approachStops(a), approachData(a, `${a.name} (${term(a)}${cite(a)})`))}</button>`;
   }).join('');
   return `<div class="mthPart"><h3 id="approachLabel">Where do your codes come from?</h3>${markUnder(state, 'approach')}
     <div class="kinds approaches" role="radiogroup" aria-labelledby="approachLabel">${radios}</div></div>`;
 }
 
+// A method with one procedure: its note, "Written for" line and computer
+// line, unless its approach row above already names it and shows them (A3:
+// each line once per procedure).
+function singleKindHtml(method, kind) {
+  const shownAbove = (familyOf(method.id)?.approaches.length ?? 0) > 1;
+  const data = shownAbove ? '' : theirData(method.id, kind.id);
+  const stop = shownAbove ? null : stopOfKind(method.id, kind.id);
+  const note = shownAbove ? '' : kind.note;
+  return `${note ? `<p class="small">${esc(note)}</p>` : ''}${data ? `<p class="small theirData">${esc(data)}</p>` : ''}${stop ? `<p>${stopWordsHtml([stop])}</p>` : ''}`;
+}
+
 function kindsHtml(method, kind, open = new Set()) {
   if (approachOf(method.id, kind.id)?.kind) return ''; // the approach is the kind
   if (open.has('approach')) return ''; // the kinds belong to the approach picked
-  if (method.kinds.length === 1) return `${kind.note ? `<p class="small">${esc(kind.note)}</p>` : ''}${stopOfKind(method.id, kind.id) ? `<p>${stopWordsHtml([stopOfKind(method.id, kind.id)])}</p>` : ''}`;
+  if (method.kinds.length === 1) return singleKindHtml(method, kind);
   const chosen = open.has('kind') ? null : kind.id;
   const radios = method.kinds.map((k, i) => `<button class="kind${k.id === chosen ? ' on' : ''}" role="radio" data-kind="${k.id}" data-focus="kind-${k.id}"
-      aria-checked="${k.id === chosen}" tabindex="${k.id === chosen || (!chosen && i === 0) ? 0 : -1}">${choiceHtml(k.does, k.cite, [stopOfKind(method.id, k.id)])}</button>`).join('');
+      aria-checked="${k.id === chosen}" tabindex="${k.id === chosen || (!chosen && i === 0) ? 0 : -1}">${choiceHtml(k.does, k.cite, [stopOfKind(method.id, k.id)], theirData(method.id, k.id, k.cite))}</button>`).join('');
   return `<div class="mthPart"><h3 id="kindsLabel">How do you get there?</h3>${firstQuestion({ method: method.id }) === 'kind' ? LATER_MARK : ''}
     <div class="kinds" role="radiogroup" aria-labelledby="kindsLabel">${radios}</div></div>`;
 }
@@ -201,6 +222,14 @@ function fitHtml(method, kind) {
   return claim ? `<p class="small surveyFit"><b>On your file</b> (short answers to fixed questions): ${esc(claim)}.</p>` : '';
 }
 
+// Design round A3: the person's file, said once, right above the
+// procedures, so each "Written for" line is read beside it. Counts only.
+export function yourFileLine(shape) {
+  if (!shape) return '';
+  const who = isShortSurvey(shape) ? 'student' : 'interview';
+  return `Your file: ${plural(shape.answers, 'answer')} from ${plural(shape.students, who)} to ${plural(shape.questions.length, 'question')}, median ${plural(shape.medianWords, 'word')}.`;
+}
+
 function detailHtml(state) {
   if (!state.method) return '<p class="small">Choose a method to see its steps.</p>';
   const method = methodById(state.method);
@@ -209,7 +238,8 @@ function detailHtml(state) {
   // The picked button names the method; its choices below say what they
   // are for, so only a method with no choices keeps its one-line about.
   const choices = familyOf(method.id)?.approaches.length > 1 || method.kinds.length > 1;
-  return `${choices ? '' : `<p>${esc(method.about)}</p>`}
+  const file = method.id === OWN.id ? '' : yourFileLine(fileShape);
+  return `${choices ? '' : `<p>${esc(method.about)}</p>`}${file ? `<p class="small yourFile">${esc(file)}</p>` : ''}
     ${approachesHtml(state)}${kindsHtml(method, kind, state.open)}${state.open?.size ? '' : fitHtml(method, kind)}${ownToolsHtml(state)}${stepsHtml(state)}${leftOutHtml(preset)}`;
 }
 
@@ -262,7 +292,8 @@ function chosenLabel({ method, kind, tools }) {
 // overview of the answers, counts only, on top of the first choice.
 // shape: dataShape(answers); nameOf(question): the question as shown.
 export function renderMethodScreen(container, options) {
-  const { current = null, preconceptions = '', onChoose, onCancel = null, resets = [], shape = null, nameOf = (q) => q } = options;
+  // shapeShown: the column check showed the shape, so it is not drawn again.
+  const { current = null, preconceptions = '', onChoose, onCancel = null, resets = [], shape = null, shapeShown = false, nameOf = (q) => q } = options;
   fileShape = shape;
   let state = firstState(current);
   const picked = state.method;
@@ -277,7 +308,7 @@ export function renderMethodScreen(container, options) {
   const startLabel = asking ? 'Go to step 2' : (current ? 'Use this method' : 'Start reading');
 
   container.innerHTML = `<section class="methodChoice${asking ? ' asking' : ''}">
-    ${current ? '' : shapeHtml(shape, nameOf)}
+    ${current || shapeShown ? '' : shapeHtml(shape, nameOf)}
     ${titleWithHelpHtml(`<h1 tabindex="-1">${title}</h1>`, 'methodPageHelp')}
     ${asking ? '' : '<p class="lede">It sets your steps.</p>'}
     <div class="mthCols">
