@@ -16,3 +16,15 @@ export function stripHtml({ count, read, size }, unit, colour) {
 }
 
 export const STRIP_KEY = 'Each mark is a student: filled has it, open is read without it, hatched is not read yet.';
+
+// Lane A, A6 (show, don't tell; guideline 0 and Bertin's legend): the key is
+// drawn with the strip's own three marks, each with its short name, in place
+// of a sentence. STRIP_KEY stays the words a screen reader hears.
+export function stripKeyHtml(colour = '--hl1') {
+  const mark = (kind) => `<span class="strip keyMark" aria-hidden="true" style="--has:var(${colour})"><span class="${kind}"></span></span>`;
+  return `<p class="small stripKey"><span class="srOnly">${STRIP_KEY}</span><span aria-hidden="true">One mark per student:</span>${mark('has')}<span aria-hidden="true">has it</span>${mark('no')}<span aria-hidden="true">read, without it</span>${mark('unread')}<span aria-hidden="true">not read yet</span></p>`;
+}
+
+// A cell with no student read yet shows only its hatched strip; the words
+// are for screen readers (the key says what hatched means).
+export const UNREAD_CELL = '<span class="srOnly">not read yet</span>';

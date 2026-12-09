@@ -30,7 +30,6 @@ import { closestSentence, sentenceRanges } from '../../core/closestSentence.js';
 import { drawNearMap } from '../localMap.js';
 import { quoteText } from '../../core/quotes.js';
 import { isWholeSentences, partsDecorator, partsOf, placeWords, selectSentences, sentencesCovering, sentencesOf } from './parts.js';
-import { openCodeForm } from '../selectionBar.js';
 import { MODES } from '../../core/familiarisation.js';
 import { medianInterviewWords } from '../../core/overview.js';
 import { UNNAMED, patternsOfRun } from '../../core/patterns.js';
@@ -39,6 +38,8 @@ import { TheoryBook, SURPRISE_SCOPE } from '../../core/theories.js';
 import { RELIABILITY, sampleProgress, bookChangesSinceTest } from '../../core/coders.js';
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
+import { unitsHtml, notRelevantHtml, openNotRelevant, wireUnits, firstUnitField, condenses } from './meaningUnitsView.js';
+import { openCodeForm, openUnit, unitButtonOf } from '../selectionBar.js';
 import { usesVariables, variableOf, valueVariables, valueNumber, isOrdinal, appliesTo, valueOn } from '../../core/variables.js';
 
 // Design round 13 (3A): when the answers are short (the rule
@@ -97,7 +98,6 @@ function listItems(ws, rows, hereLi) {
 // The same keys in every step: J moves on, K goes back, D opens the most
 // different answer and S the next similar one (round 4, snag R10).
 const KEYS = { j: 'nextInOrder', k: 'back', d: 'mostDifferent' };
-const GRANEHEIM = 'graneheim';
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 
 // "advantages" -> "Advantages"; ordinary files say "Question 3".
@@ -223,13 +223,12 @@ function codeChips(ws) {
   const whole = ws.project.codes.wholeCodesOf(answer.id).filter((code) => !variableOf(ws.project, code));
   const parts = partsOf(answer, ws.project.codes.segmentsOf(answer.id));
   if (!whole.length && !parts.length) return '<span class="small">No codes yet.</span>';
-  const condense = ws.project.method?.kind === GRANEHEIM;
+  // Design round 64: the condensed meaning units sit above the code field
+  // (meaningUnitsView.js); a meaning unit with no code yet shows here too.
   const rows = parts.map((part, k) => {
     const n = k + 1;
-    const unit = !condense ? '' : ws.condensing === part.id
-      ? `<label class="srOnly" for="condense-${esc(part.id)}">Condensed meaning unit for part ${n}</label><input class="field condenseField" id="condense-${esc(part.id)}" data-condense="${esc(part.id)}" data-focus="condense-${esc(part.id)}" value="${esc(part.condensed ?? '')}" autocomplete="off" placeholder="Condensed meaning unit">`
-      : `${part.condensed ? `<span class="condensed">${esc(part.condensed)}</span>` : ''}<button class="btn small make" data-condense-open="${esc(part.id)}" data-focus="condense-${esc(part.id)}"${part.condensed ? ` aria-label="Edit condensed meaning unit for part ${n}"` : ''}>${part.condensed ? 'Edit' : 'Condense'}</button>`;
-    return `<li class="partRow" data-part="${n}"><span class="partNo" aria-hidden="true">${n}</span><span class="srOnly">Part ${n}, </span><span class="small partWhere">${esc(placeWords(answer, [part]))}</span><span class="codes" data-arrows>${part.codes.map((code) => chip(ws, code)).join('')}</span>${unit}</li>`;
+    const codes = part.codes.length ? part.codes.map((code) => chip(ws, code)).join('') : `<span class="small">${part.unit ? 'No code yet' : ''}</span>`;
+    return `<li class="partRow" data-part="${n}"><span class="partNo" aria-hidden="true">${n}</span><span class="srOnly">Part ${n}, </span><span class="small partWhere">${esc(placeWords(answer, [part]))}</span><span class="codes" data-arrows>${codes}</span></li>`;
   }).join('');
   return `${whole.length ? `<span class="codes" data-arrows>${whole.map((code) => chip(ws, code)).join('')}</span>` : ''}${parts.length ? `<ol class="partList" aria-label="Coded parts">${rows}</ol>` : ''}`;
 }
@@ -646,6 +645,7 @@ export function renderReadCodeTab(body, ws) {
       <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer, { sentences: choosing }))}</p>
       ${valueRows(ws)}
       ${formSummary(ws)}
+      ${unitsHtml(ws)}
       <div class="codeDock">
       <form class="newTheme" id="newCode">
         <input class="field" id="codeField" data-focus="codeField" placeholder="${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off" enterkeyhint="done">
@@ -659,6 +659,7 @@ export function renderReadCodeTab(body, ws) {
       ${surpriseHtml(ws.project, answer.id)}
       ${changeHtml(ws, answer.id)}
       </div>
+      ${notRelevantHtml(ws)}
       <p class="small keyLine" id="codeKeys">${keyText}</p>
       ${sentences ? '<p class="small" id="partKeys">Click a sentence or select words to code part of it.<span class="keyLine"> Keys: ↓ ↑, Shift+↓, C.</span></p>' : ''}
       ${answerMemos(ws)}
@@ -801,6 +802,8 @@ function partKey(event, body, ws) {
     const from = ws.part ? ws.part.end : (step > 0 ? -1 : count);
     const s = Math.max(0, Math.min(count - 1, from + step));
     choose(body, ws, s, event.shiftKey);
+    // Short survey answers offer no sentences to choose (design round 59).
+    if (!ws.part) { ws.say('Select words in the answer to choose part of it.'); return true; }
     const n = ws.part.anchor === ws.part.end ? `Sentence ${s + 1} of ${count} chosen.` : `Sentences ${Math.min(ws.part.anchor, s) + 1} to ${Math.max(ws.part.anchor, s) + 1} of ${count} chosen.`;
     ws.say(`${n} Press C to code.`);
     return true;
@@ -837,8 +840,11 @@ function wire(body, ws) {
   // so the code field takes the cursor, not the button again. The J, K and
   // D keys call the actions directly and keep their own focus, so a
   // keyboard user can press them again; a touch screen keeps its keyboard down.
+  // Design round 64: where the kind condenses, the cursor lands in the
+  // condensed meaning unit field first, in the method's order.
   const toCodeField = () => {
-    if ($('#codeField', body) && matchMedia('(pointer: fine)').matches) ws.focusNext('codeField');
+    if (!$('#codeField', body) || !matchMedia('(pointer: fine)').matches) return;
+    ws.focusNext(condenses(ws) ? 'condensed-whole' : 'codeField');
   };
   for (const [id, act] of Object.entries(actions)) $(`#${id}`, body).onclick = () => { toCodeField(); act(); };
   $('#toDetection', body)?.addEventListener('click', (event) => ws.routeNav.open(Number(event.currentTarget.dataset.readyStep), ws)); // F11
@@ -924,7 +930,7 @@ function wire(body, ws) {
   $('#peekClose', body)?.addEventListener('click', () => ws.openSuggestions(ws.peekCode));
   for (const b of $$('[data-uncode]', body)) b.onclick = () => ws.uncodePart(b.dataset.uncode, ws.peekCode);
   for (const b of $$('[data-quote-seg]', body)) b.onclick = () => ws.quotePart(b.dataset.quoteSeg);
-  wireCondense(body, ws);
+  wireUnits(body, ws, () => { toCodeField(); actions.nextInOrder(); });
   wirePartLinks(body);
   wireParts(body, ws);
   for (const card of $$('[data-go]', body)) card.onclick = () => ws.go(Number(card.dataset.go));
@@ -968,6 +974,11 @@ function wire(body, ws) {
     if (event.key === 'Escape' && ws.peekCode) { event.preventDefault(); ws.closePeek(); return; }
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     if (partKey(event, body, ws)) return;
+    // Design round 64: M makes the selection a meaning unit (or marks it
+    // relevant); N opens the Not relevant reasons.
+    const lower = event.key.toLowerCase();
+    if (lower === 'm' && unitButtonOf(ws.project)) { event.preventDefault(); if (!openUnit()) ws.say('Choose a sentence with ↓ or select words first.'); return; }
+    if (lower === 'n' && openNotRelevant(ws)) { event.preventDefault(); return; }
     const action = KEYS[event.key.toLowerCase()];
     if (!action) return;
     event.preventDefault();
@@ -977,28 +988,6 @@ function wire(body, ws) {
     const button = $(`#${action}`, body);
     if (!button.disabled) button.focus({ preventScroll: true });
     actions[action]();
-  };
-}
-
-// Graneheim and Lundman: Condense on a part's row opens its field in the
-// row; Enter or leaving the field keeps the text, Esc keeps the old one.
-function wireCondense(body, ws) {
-  for (const b of $$('[data-condense-open]', body)) {
-    b.onclick = () => { ws.condensing = b.dataset.condenseOpen; ws.focusNext(`condense-${ws.condensing}`); ws.render(); };
-  }
-  const field = $('[data-condense]', body);
-  if (!field) return;
-  const close = (keep) => {
-    const id = field.dataset.condense;
-    ws.condensing = null;
-    field.onblur = null;
-    ws.focusNext(`condense-${id}`);
-    if (!(keep && ws.condensePart(id, field.value))) ws.render();
-  };
-  field.onblur = () => close(true);
-  field.onkeydown = (event) => {
-    if (event.key === 'Enter') { event.preventDefault(); close(true); }
-    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(false); }
   };
 }
 

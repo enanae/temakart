@@ -123,7 +123,7 @@ test('answers no code fits: the draft says how many were coded afterwards and ho
   p.codeAnswer('a2', 'New idea');
   p.history.add('Applied “New idea” to an answer no code fit (student 2)');
   const text = draft(p, ['noCodeFits']);
-  assert.match(text, /listed apart \(Answers no code fits; Hsieh and Shannon 2005\): I coded 1 of them afterwards, and 2 answers are still without a code\./);
+  assert.match(text, /listed apart \(Answers no code fits; Hsieh and Shannon 2005\): I coded 1 of them afterwards, and 2 are still without a code\./);
   assert.doesNotMatch(draft(p, []), /Answers no code fits/);
 });
 

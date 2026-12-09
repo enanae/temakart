@@ -11,6 +11,27 @@ import { quoteText } from './quotes.js';
 
 export const SUMMARY = 'summary';
 
+// Design round 64 (F7): the study's questions are the first columns of the
+// framework, above the codes. Rapid qualitative analysis (Hamilton 2013;
+// Gale and colleagues 2019) charts a summary per case and question or
+// domain without line-by-line coding; with a few fixed questions, they are
+// the natural framework. A question column is a label 'question:<text>'.
+export const QUESTION_COLUMN = 'question:';
+export const questionColumn = (question) => `${QUESTION_COLUMN}${question}`;
+export const isQuestionColumn = (label) => String(label).startsWith(QUESTION_COLUMN);
+export const columnName = (label) => (isQuestionColumn(label) ? String(label).slice(QUESTION_COLUMN.length) : label);
+
+// The questions of the file, in file order (answers with a question).
+export function questionsOf(answers = []) {
+  return [...new Set(answers.map((a) => a.question).filter((q) => q != null && String(q).trim()))].map(String);
+}
+
+// Whether the answer belongs in the column: its question for a question
+// column, else it has the code.
+const inColumn = (project, answer, label) => (isQuestionColumn(label)
+  ? String(answer.question ?? '') === columnName(label) && Boolean(answer.text?.trim())
+  : project.codes.codesOf(answer.id).some((c) => sameName(c, label)));
+
 // Since design round 57 a cell is a judgement in the one store: the whole
 // student (unit) under a code (label), with the summary as its value.
 // Saved projects from before kept { cells: { personId: { code: summary } } }.
@@ -86,21 +107,32 @@ export class FrameworkMatrix {
 
 // The working framework as the matrix shows it: each theme with its codes,
 // then the codes in no theme yet. [{ theme: category | null, codes }].
-export function matrixSheetsOf(project) {
+// With answers, the questions come first as one sheet ({ byQuestion: true,
+// codes: question columns }); charting can start there, before any code.
+export function matrixSheetsOf(project, answers = null) {
   const codes = project.codeNames();
   const themes = project.categories.categories
     .map((theme) => ({ theme, codes: codes.filter((code) => theme.codes.some((c) => sameName(c, code))) }))
     .filter((sheet) => sheet.codes.length);
   const loose = project.categories.loose(codes);
-  return loose.length ? [...themes, { theme: null, codes: loose }] : themes;
+  const questions = answers ? questionsOf(answers).map(questionColumn) : [];
+  return [
+    ...(questions.length ? [{ theme: null, byQuestion: true, codes: questions }] : []),
+    ...themes,
+    ...(loose.length ? [{ theme: null, codes: loose }] : []),
+  ];
 }
 
-// The students whose answers have the code, in file order, each with
-// those answers: [{ personId, answers }]. answers: in file order.
+// True when a cell under a question column holds a summary.
+export const chartedByQuestion = (project) => project.matrix.all().some((cell) => isQuestionColumn(cell.code));
+
+// The students whose answers have the code (or answer the question of a
+// question column), in file order, each with those answers:
+// [{ personId, answers }]. answers: in file order.
 export function studentsWithCode(project, answers, code) {
   const byStudent = new Map();
   for (const answer of answers) {
-    if (!project.codes.codesOf(answer.id).some((c) => sameName(c, code))) continue;
+    if (!inColumn(project, answer, code)) continue;
     if (!byStudent.has(answer.personId)) byStudent.set(answer.personId, []);
     byStudent.get(answer.personId).push(answer);
   }
@@ -148,10 +180,12 @@ export function matrixTables(project, { answers, numbers, groupNames, leaveOut =
   // shown(text, where): where says what the text is, for the check.
   const people = new Map();
   for (const answer of answers) if (!people.has(answer.personId)) people.set(answer.personId, answer);
-  const theirs = (personId, code) => answers.filter((a) => a.personId === personId && project.codes.codesOf(a.id).some((c) => sameName(c, code)));
+  const theirs = (personId, code) => answers.filter((a) => a.personId === personId && inColumn(project, a, code));
   const has = (personId, code) => theirs(personId, code).length > 0;
-  // A read student: one of their answers is read or has a code.
-  const read = new Set(answers.filter((a) => project.readAnswers?.has(a.id) || project.codes.codesOf(a.id).length).map((a) => a.personId));
+  // A read student: one of their answers is read or has a code, or a cell
+  // of theirs is charted (charting by question reads without coding).
+  const charted = new Set(project.matrix.all().map((cell) => String(cell.personId)));
+  const read = new Set(answers.filter((a) => project.readAnswers?.has(a.id) || project.codes.codesOf(a.id).length || charted.has(String(a.personId))).map((a) => a.personId));
   // F9: the quotes chosen from a student's answers with the code.
   const quoteOf = (personId, code) => {
     const ids = new Set(theirs(personId, code).map((a) => a.id));
@@ -160,7 +194,9 @@ export function matrixTables(project, { answers, numbers, groupNames, leaveOut =
     const answer = answers.find((a) => a.id === quote.answerId);
     return ` · Quote: ${quoted(shown(quoteText(project.deid, quote, answer.text), 'quote'))}`;
   };
-  return matrixSheetsOf(project).map(({ theme, codes }) => {
+  // F7: the question sheet shows once a question cell is charted.
+  const sheets = matrixSheetsOf(project, chartedByQuestion(project) ? answers : null);
+  return sheets.map(({ theme, codes, byQuestion = false }) => {
     const rows = [...people.values()].filter((p) => read.has(p.personId)).map((p) => ({
       personId: p.personId,
       student: `Student ${numbers.get(p.personId)}`,
@@ -173,7 +209,8 @@ export function matrixTables(project, { answers, numbers, groupNames, leaveOut =
         return own ? quoted(shown(own, 'answer in the framework matrix')) : `${CELL.NOT_CHARTED}${quoteOf(p.personId, code)}`;
       }),
     }));
-    return { name: theme ? shown(theme.name, 'category name') : 'Codes in no theme yet', theme, codes: codes.map((code) => shown(code, 'code name')), rows };
+    const name = byQuestion ? 'By question' : theme ? shown(theme.name, 'category name') : 'Codes in no theme yet';
+    return { name, theme, byQuestion, codes: codes.map((code) => (byQuestion ? columnName(code) : shown(code, 'code name'))), rows };
   });
 }
 
@@ -209,6 +246,7 @@ export function matrixWorkbook(project, context) {
   sheets.push({ name: 'About', rows: [
     ['About', ''],
     ['Framework matrix', 'One sheet per theme, one row per student with at least one code of the theme, one column per code. Each cell is the researcher’s summary of what the student said about the code (charting, Gale and colleagues 2013).'],
+    ...(tables.some((t) => t.byQuestion) ? [['By question', 'One column per question of the study. Each cell is the researcher’s summary of the student’s answer to the question, charted without line-by-line coding (rapid qualitative analysis, Hamilton 2013).']] : []),
     ['Empty cell', 'The student’s answers have no such code (not indexed).'],
     ['Text in quotation marks', `The student’s own words: their answers with the code have fewer than ${OWN_WORDS_BELOW} words, so they stand as the summary.`],
     [CELL.NOT_CHARTED, 'The student’s answers have the code, but no summary was written yet.'],

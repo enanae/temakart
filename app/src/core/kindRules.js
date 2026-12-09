@@ -28,18 +28,27 @@
 //   newCodes  true when a code made after answers were read reopens
 //             those answers (kinds that code against a codebook: the
 //             new code was not there when they were read)
+//   condense  design round 64: 'on' when each meaning unit gets a condensed
+//             meaning unit field before its code (Graneheim and Lundman
+//             2004), 'off' when the field is offered as a change in the
+//             Method panel (Elo and Kyngäs 2008 and Mayring abstract
+//             without it; Assarroudi and colleagues 2018 condense in
+//             directed analysis), null when the kind has no such field
+//   strategy  design round 64: Hsieh and Shannon's (2005) two strategies
+//             for directed analysis, 'code at once' or 'mark first'
+//             (mark relevant text, then code); null when not offered
 
 export const JUDGES = Object.freeze({ PART: 'part', ANSWER: 'answer', STUDENT: 'student', USE: 'use' });
 
-const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false, recodeTrial: false, groupsIn: Object.freeze([]) });
+const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false, recodeTrial: false, groupsIn: Object.freeze([]), condense: null, strategy: null });
 
 const rule = (r) => Object.freeze({ ...DEFAULT, ...r, roles: Object.freeze([...(r.roles ?? [])]), groupsIn: Object.freeze([...(r.groupsIn ?? [])]) });
 
 export const KIND_RULES = Object.freeze({
-  'qca/eloKyngas': rule({ goingBack: 'offered' }),
-  'qca/graneheim': rule({ parents: 'many', goingBack: 'offered' }), // a theme draws on categories in several branches
+  'qca/eloKyngas': rule({ goingBack: 'offered', condense: 'off' }),
+  'qca/graneheim': rule({ parents: 'many', goingBack: 'offered', condense: 'on' }), // a theme draws on categories in several branches
   'qca/malterud': rule({ levels: 2 }),
-  'qca/mayringInductive': rule({ levels: 2, recodeTrial: true }),
+  'qca/mayringInductive': rule({ levels: 2, recodeTrial: true, condense: 'off' }),
   'ta/reflexive': rule({ parents: 'many', roles: ['fits'], goingBack: 'offered' }),
   'ta/codebook': rule({ parents: 'many', levels: 5, newCodes: true }), // King and Brooks: as many levels as the data need
   'ta/reliability': rule({ levels: 2, newCodes: true }),
@@ -50,7 +59,7 @@ export const KIND_RULES = Object.freeze({
   'gt/tjora': rule({ levels: 2 }),
   'phen/marton': rule({ judges: JUDGES.PART, levels: 1, ordered: true, roles: ['fits', 'borderline'] }),
   'phen/akerlind': rule({ judges: JUDGES.STUDENT, levels: 1, exclusive: true, ordered: true, roles: ['fits', 'primary', 'secondary', 'borderline'] }),
-  'dca/hsiehShannon': rule({ levels: 2, roles: ['supports', 'contradicts'], goingBack: 'offered', newCodes: true }),
+  'dca/hsiehShannon': rule({ levels: 2, roles: ['supports', 'contradicts'], goingBack: 'offered', newCodes: true, condense: 'off', strategy: 'code at once' }),
   'dca/mayringDeductive': rule({ levels: 2, exclusive: true, ordered: true, newCodes: true, recodeTrial: true }),
   'quant/krippendorff': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true, newCodes: true }),
   'quant/emergent': rule({ judges: JUDGES.ANSWER, levels: 2, exclusive: true, newCodes: true, recodeTrial: true }),
@@ -92,7 +101,10 @@ export function rulesOf(method) {
 // Two rules an experienced researcher may change in the Method panel
 // (design round 57, D): whether a code may sit in more than one place, and
 // a deeper tree. Each change is in the audit trail and the methods draft.
-export const CHANGEABLE = Object.freeze({ parents: ['one', 'many'], levels: [2, 3, 5] });
+// Design round 64 adds two more where the kind has them: whether meaning
+// units are condensed, and which of Hsieh and Shannon's strategies is
+// followed.
+export const CHANGEABLE = Object.freeze({ parents: ['one', 'many'], levels: [2, 3, 5], condense: ['on', 'off'], strategy: ['code at once', 'mark first'] });
 
 // Design round 62: a kind whose codes are values of mutually exclusive
 // variables or categories (one value per answer) never lets a code sit in
@@ -114,5 +126,7 @@ export function rulesFor(project) {
   const changes = changesOf(project?.ruleChanges);
   if (parentsFixed(own)) delete changes.parents;
   if (levelsFixed(own)) delete changes.levels;
+  if (own.condense == null) delete changes.condense;
+  if (own.strategy == null) delete changes.strategy;
   return { ...own, ...changes };
 }

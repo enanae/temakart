@@ -9,6 +9,9 @@ import { wordKey } from '../studiedWords.js';
 import { CHANGE, DECISION, openChanges, changeName } from '../changes.js';
 import { CORPUS } from '../corpusTools.js';
 import { METHOD } from './shared.js';
+import { condense, relevanceOf, markRelevance, UNIT_ROLES, REASON_NAMES, partUnit } from '../meaningUnits.js';
+
+const condensedText = (project, unit) => project.judgements.find(unit, 'unit:condensed', 'condensed')?.value ?? '';
 
 export class ProjectCoding {
   // label: what the memo is about, in words. also: more things it is about.
@@ -148,10 +151,52 @@ export class ProjectCoding {
     return segment;
   }
 
-  // Graneheim and Lundman's condensed meaning unit, in the researcher's
-  // own words.
-  condenseSegment(segmentId, text) {
-    return this.codes.condense(segmentId, text);
+  // Design round 64: Graneheim and Lundman's condensed meaning unit, in the
+  // researcher's own words, a judgement on the unit (a whole answer, or a
+  // part). who: "student 4", for the audit trail. Returns whether it changed.
+  condenseUnit(unit, text, who = 'an answer') {
+    const had = condensedText(this, unit);
+    if (!condense(this.judgements, unit, text)) return false;
+    const what = !String(text).trim() ? 'Cleared the condensed meaning unit' : had ? 'Changed the condensed meaning unit' : 'Condensed a meaning unit';
+    this.history.add(`${what} (${who}${unit.segment ? ', part of the answer' : ''})`);
+    return true;
+  }
+
+  // Design round 64: selected words become a meaning unit of their own, or
+  // are marked relevant (Hsieh and Shannon's first strategy), with no code
+  // yet. Returns the segment.
+  makeUnit(answerId, from, to, { relevant = false } = {}) {
+    const segment = this.codes.addUnit(answerId, from, to);
+    if (relevant) markRelevance(this.judgements, partUnit(segment), UNIT_ROLES.RELEVANT);
+    this.history.add(relevant ? 'Marked text as relevant, to code' : 'Marked a meaning unit');
+    return segment;
+  }
+
+  unitMark(unit) {
+    return relevanceOf(this.judgements, unit);
+  }
+
+  // Design round 64: relevant, not relevant (value: the reason), the rest
+  // of the answer not relevant, or left for later; role null takes the mark
+  // off. A meaning unit made by hand goes with its mark when it is
+  // taken off and nothing else holds it.
+  markUnit(unit, role, value = null, who = 'an answer') {
+    if (!markRelevance(this.judgements, unit, role, value)) return false;
+    const where = `${who}${unit.segment ? ', part of the answer' : ''}`;
+    const text = role === UNIT_ROLES.NOT_RELEVANT ? `Marked not relevant: ${REASON_NAMES[value]?.toLowerCase() ?? value} (${where})`
+      : role === UNIT_ROLES.REST ? `Marked the rest of the answer not relevant (${where})`
+        : role === UNIT_ROLES.LATER ? `Left for later in Answers no code fits (${where})`
+          : role === UNIT_ROLES.RELEVANT ? `Marked text as relevant, to code (${where})`
+            : `Took the relevance mark off (${where})`;
+    this.history.add(text);
+    this.codes.dropUncoded();
+    this.codes.changed();
+    return true;
+  }
+
+  // Design round 64: the analysis table's rows chosen for the appendix.
+  setExampleRows(keys) {
+    this.report.examples = [...new Set(keys)];
   }
 
   // Answers with the code that were coded, or last rechecked, before its
