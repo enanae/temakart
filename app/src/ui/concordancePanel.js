@@ -10,6 +10,7 @@
 // answer being read does not move. Both say how many uses are the word as
 // written and how many are its other forms (design round 63), each form a
 // button that counts it on its own.
+import { pressedWithModifier } from './keys.js';
 import { $, $$, esc } from './dom.js';
 import { attachCodeSuggest } from './codeSuggest.js';
 import { mayIdentify } from './shownText.js';
@@ -154,7 +155,7 @@ const NOTE = '<p data-help="What this shows and what it misses">Every use of the
 // Design round 59: one word list with wildcards anywhere (wordList.js).
 const WILDCARD = '<p class="small wildcardLine">A * is a wildcard for any letters: “*arbeid” finds “gruppearbeid”, “samarbeid*” finds “samarbeidet”.</p>';
 const KEYS = '<p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the lines, <kbd>Enter</kbd> opens the full answer, <kbd>Esc</kbd> goes back.</p>';
-const CODING_KEYS = '<p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the lines, <kbd>X</kbd> ticks a line, <kbd>C</kbd> types the code, <kbd>Enter</kbd> codes, <kbd>Esc</kbd> goes back.</p>';
+const CODING_KEYS = '<p class="small keyLine">Keys: <kbd>J</kbd> and <kbd>K</kbd> move through the lines, <kbd>Space</kbd> ticks a line, <kbd>C</kbd> types the code, <kbd>Enter</kbd> codes, <kbd>Esc</kbd> goes back.</p>';
 
 // Lane A, A6 (show, don't tell; guideline 0): before a word is chosen the
 // pane shows what will come, three pale concordance lines with the word in
@@ -399,13 +400,13 @@ function keepLine(key) {
 function onKey(event) {
   if (!current || event.currentTarget !== current.root) return;
   if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); back(); return; }
-  if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.target.closest('input, select, textarea') || pressedWithModifier(event)) return;
   const rows = $$('tbody tr', current.root);
   const at = rows.indexOf(event.target.closest('tr'));
   const key = event.key.toLowerCase();
   if (key === 'j' || key === 'k') {
     rows[at < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, at + (key === 'j' ? 1 : -1)))]?.focus();
-  } else if (key === 'x' && at >= 0 && current.st.coding) {
+  } else if (key === ' ' && at >= 0 && current.st.coding && !event.target.closest('button, input')) { // round 76: Space ticks, as in any list
     const box = rows[at].querySelector('[data-pick]');
     box.checked = !box.checked;
     pick(box.dataset.pick, box.checked);

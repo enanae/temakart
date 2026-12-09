@@ -209,7 +209,7 @@ export class ProjectCodebook {
     const key = wordKey(word);
     if (!this.studiedWords.includes(key)) return false;
     this.studiedWords = this.studiedWords.filter((w) => w !== key);
-    this.history.add(`Stopped studying ${wordInTrail(key, named)} in the report`, CORPUS);
+    this.history.add(`Removed ${wordInTrail(key, named)} from the search terms`, CORPUS);
     return true;
   }
 

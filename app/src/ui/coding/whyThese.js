@@ -49,7 +49,7 @@ function rulerHtml(ws, list) {
   const ticks = [];
   for (let t = Math.ceil(low * 10) / 10; t <= 1.0001; t += 0.1) ticks.push(`<span class="whyTick" style="left:${x(t)}">${t.toFixed(1)}</span>`);
   const dots = list.map(([j], k) => `<button class="whyDot" style="left:${x(scores[k])};top:${ROW_TOP - rows[k] * ROW_STEP}px" data-centre="${j}" data-focus="whyDot-${k}" aria-label="${k + 1}: ${scores[k].toFixed(2)}, ${esc(ws.studentName(j))}. Centre on this answer">${k + 1}</button>`).join('');
-  return `<div class="whyRuler" role="group" aria-label="Closeness to ${esc(ws.studentName(whyCentre(ws)))}, from ${low.toFixed(1)} to 1">${ticks.join('')}<i class="whyAxis"></i>${dots}</div>`;
+  return `<div class="whyRuler" role="group" aria-label="Similarity to ${esc(ws.studentName(whyCentre(ws)))}, from ${low.toFixed(1)} to 1">${ticks.join('')}<i class="whyAxis"></i>${dots}</div>`;
 }
 
 // The words this answer shares with its similar answers, rarest first.
@@ -63,8 +63,8 @@ export function whyHtml(ws, list) {
   const why = whyState(ws);
   const centre = whyCentre(ws);
   const head = why.centre === null
-    ? `<p class="small whyLine">Closeness to this answer. Press a number to centre on that answer.</p>`
-    : `<p class="small whyLine">Closeness to ${esc(ws.studentName(centre))}, and its own similar answers. <button class="btn small" id="whyBack" data-focus="whyBack">Back to ${esc(ws.studentName(ws.current))}</button></p>`;
+    ? `<p class="small whyLine">Similarity to this answer. Press a number to centre on that answer.</p>`
+    : `<p class="small whyLine">Similarity to ${esc(ws.studentName(centre))}, and its own similar answers. <button class="btn small" id="whyBack" data-focus="whyBack">Back to ${esc(ws.studentName(ws.current))}</button></p>`;
   const words = why.centre === null ? sharedWithAll(ws, list) : [];
   const leave = words.length ? `<div class="whyLeave" role="group" aria-labelledby="whyLeaveHead"><span class="small" id="whyLeaveHead">Leave a word out of this answer:</span>
     ${words.map((w) => `<button class="btn small${why.out.has(w) ? ' on' : ''}" data-leave="${esc(w)}" data-focus="leave-${esc(w)}" aria-pressed="${why.out.has(w)}">${esc(w)}</button>`).join('')}</div>` : '';

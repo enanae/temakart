@@ -98,7 +98,7 @@ export function renderFamiliariseTab(body, ws) {
 function memoSectionHtml(ws, title, help, more, draft, list, save = 'Save memo') {
   const open = Boolean(ws.famMemoOpen || draft);
   return `<section class="box famMemo${open ? ' open' : ''}" aria-labelledby="famMemoTitle">
-        <div class="famMemoHead"><button class="btn small make" id="famMemoOpen" data-focus="famMemoOpen" aria-expanded="${open}" aria-controls="famMemoForm">Write a memo</button></div>
+        <div class="famMemoHead"><button class="btn small make" id="famMemoOpen" data-focus="famMemoOpen" aria-expanded="${open}" aria-controls="famMemoForm" aria-keyshortcuts="W">Write a memo <kbd class="keyHint" aria-hidden="true">W</kbd></button></div>
         <h3 id="famMemoTitle">${title}</h3>
         <p class="small" id="famMemoHelp">${help}</p>
         <p data-help="Memo">${more}</p>

@@ -1,6 +1,6 @@
 // Round 5, S1: on a phone the move bar (Back, Mixed order, Most different)
 // lies over the page at the bottom. Nothing in the page may be drawn on top
-// of it, or a tap on "Mixed order" lands on "Add code".
+// of it, or a tap on "Mixed order" lands on "Apply code".
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

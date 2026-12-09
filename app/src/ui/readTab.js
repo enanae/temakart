@@ -97,7 +97,7 @@ function codeForm(ws, unit) {
       </div>
       <form class="newTheme" id="newCodeHere">
         <input class="field" id="codeHere" data-focus="codeHere" placeholder="${esc(codingWords(ws.project.method).field)}" aria-label="New code" aria-describedby="codeHereError" autocomplete="off">
-        <button class="btn make" type="submit" data-focus="codeHere">Add code</button>
+        <button class="btn make" type="submit" data-focus="codeHere">Apply code</button>
         <p class="formError" id="codeHereError" role="alert"></p>
       </form>`;
 }

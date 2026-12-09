@@ -39,8 +39,8 @@ function exampleHtml(ws, modelName) {
 }
 
 function closenessHtml() {
-  const how = `Closeness is the cosine similarity: how much two answers’ numbers point the same way, from 0 (nothing in common) to 1 (the same). ${VERY_SIMILAR.toFixed(2)} and above is “Very similar”, ${SIMILAR.toFixed(2)} to ${VERY_SIMILAR.toFixed(2)} “Similar”, below that “Loosely similar”. An answer’s similar answers are the five closest answers from other students. “Why these?” beside them shows each one’s closeness and the words it shares.`;
-  return `<div class="readStep"><h4>2. Closeness</h4><p class="small">${how}</p></div>`;
+  const how = `Similarity is measured as cosine similarity: how much two answers’ numbers point the same way, from 0 (nothing in common) to 1 (the same). ${VERY_SIMILAR.toFixed(2)} and above is “Very similar”, ${SIMILAR.toFixed(2)} to ${VERY_SIMILAR.toFixed(2)} “Similar”, below that “Loosely similar”. An answer’s similar answers are the five closest answers from other students. “Why these?” beside them shows each one’s similarity and the words it shares.`;
+  return `<div class="readStep"><h4>2. Similarity</h4><p class="small">${how}</p></div>`;
 }
 
 function neverHtml(ws) {
@@ -55,7 +55,7 @@ function missesHtml(modelName) {
   const other = modelName === MEASURED_WITH ? '' : ` Your project uses ${esc(modelName)}, which scores them differently.`;
   return `<div class="readStep readWide"><h4>4. Where it goes wrong, measured</h4>
     <p class="small">Sentence pairs run through ${esc(MEASURED_WITH)}.${other}</p>
-    <div class="gridScroll"><table class="readMisses"><thead><tr><th scope="col">Sentence pair</th><th scope="col" class="num">Closeness</th><th scope="col">What it shows</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    <div class="gridScroll"><table class="readMisses"><thead><tr><th scope="col">Sentence pair</th><th scope="col" class="num">Similarity</th><th scope="col">What it shows</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
 export function howItReadsHtml(ws) {
