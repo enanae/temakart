@@ -7,6 +7,7 @@
 import { sameName } from './names.js';
 import { JudgementBook } from './judgements.js';
 import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
+import { quoteText } from './quotes.js';
 
 export const SUMMARY = 'summary';
 
@@ -138,7 +139,8 @@ export const CELL = Object.freeze({ NOT_INDEXED: '', NOT_CHARTED: '(no summary y
 const quoted = (text) => `“${text}”`;
 
 // The matrix as sheets, for the Report step and the spreadsheet: one per
-// theme, students with at least one of its codes as rows. context:
+// theme, every read student as a row (expert review F8: a student with
+// nothing on a theme keeps an empty row, which the method reads). context:
 // { answers, numbers, groupNames }. shown(text): the person's text with
 // its placeholders. Returns [{ name, theme, codes, rows: [{ personId,
 // student, groups, cells: [text] }] }].
@@ -148,17 +150,27 @@ export function matrixTables(project, { answers, numbers, groupNames, leaveOut =
   for (const answer of answers) if (!people.has(answer.personId)) people.set(answer.personId, answer);
   const theirs = (personId, code) => answers.filter((a) => a.personId === personId && project.codes.codesOf(a.id).some((c) => sameName(c, code)));
   const has = (personId, code) => theirs(personId, code).length > 0;
+  // A read student: one of their answers is read or has a code.
+  const read = new Set(answers.filter((a) => project.readAnswers?.has(a.id) || project.codes.codesOf(a.id).length).map((a) => a.personId));
+  // F9: the quotes chosen from a student's answers with the code.
+  const quoteOf = (personId, code) => {
+    const ids = new Set(theirs(personId, code).map((a) => a.id));
+    const quote = project.quotes?.quotes.find((q) => ids.has(q.answerId));
+    if (!quote) return '';
+    const answer = answers.find((a) => a.id === quote.answerId);
+    return ` · Quote: ${quoted(shown(quoteText(project.deid, quote, answer.text), 'quote'))}`;
+  };
   return matrixSheetsOf(project).map(({ theme, codes }) => {
-    const rows = [...people.values()].filter((p) => codes.some((code) => has(p.personId, code))).map((p) => ({
+    const rows = [...people.values()].filter((p) => read.has(p.personId)).map((p) => ({
       personId: p.personId,
       student: `Student ${numbers.get(p.personId)}`,
       groups: groupNames.map((name) => (leaveOut.has(groupKeyOf(p.background, groupNames)) ? LEFT_OUT : String(p.background?.[name] || '(none)'))),
       cells: codes.map((code) => {
         if (!has(p.personId, code)) return CELL.NOT_INDEXED;
         const text = project.matrix.summary(p.personId, code);
-        if (text) return shown(text, 'summary in the framework matrix');
+        if (text) return `${shown(text, 'summary in the framework matrix')}${quoteOf(p.personId, code)}`;
         const own = ownWordsOf(theirs(p.personId, code));
-        return own ? quoted(shown(own, 'answer in the framework matrix')) : CELL.NOT_CHARTED;
+        return own ? quoted(shown(own, 'answer in the framework matrix')) : `${CELL.NOT_CHARTED}${quoteOf(p.personId, code)}`;
       }),
     }));
     return { name: theme ? shown(theme.name, 'category name') : 'Codes in no theme yet', theme, codes: codes.map((code) => shown(code, 'code name')), rows };

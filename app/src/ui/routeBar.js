@@ -9,6 +9,7 @@ import { helpButtonHtml, helpPanelHtml, fillHelp } from './help.js';
 import { methodDraft, draftAbout } from '../core/methodDraft.js';
 import { draftFacts } from './reportStep.js';
 import { inOutSvg } from './coding/helpDrawings.js';
+import { memoWhen } from './memoBlock.js';
 
 // A step not built yet keeps its place in the method's order, without a
 // number, and says so (round 4, R17). The button's name is its visible
@@ -35,6 +36,7 @@ function stepHeadHtml(steps, current) {
       <div class="stepTitle"><span class="small stepOf" id="stepOf"></span><h1 class="stepName" id="stepName" tabindex="-1"></h1>${helpButtonHtml('stepHelp')}</div>
       <div class="stepMoves">
         <button class="btn small back" id="routeToggle" data-focus="routeToggle">Overview</button>
+        <button class="btn small back" id="loopBack" data-focus="loopBack" hidden></button>
         <button class="btn small go" id="nextStep" data-focus="nextStep"></button>
       </div>
       ${helpPanelHtml('stepHelp')}
@@ -54,6 +56,22 @@ function fillStepHead(container, steps, current) {
   const at = nextBuilt(steps, current);
   next.hidden = at < 0;
   if (at >= 0) next.textContent = `Next: ${steps[at].label}`;
+  const back = $('#loopBack', container);
+  const first = loopStartOf(steps, current);
+  if (back) {
+    back.hidden = first < 0;
+    if (first >= 0) { back.textContent = `Again: ${steps[first].label}`; back.dataset.to = String(first); }
+  }
+}
+
+// Design round 58 follow-up (expert review GT22): at the last step of a
+// loop, the loop's first step, so going round again is one press; -1
+// elsewhere.
+export function loopStartOf(steps, current) {
+  if (!steps[current]?.inLoop || steps[current + 1]?.inLoop) return -1;
+  let first = current;
+  while (first > 0 && steps[first - 1].inLoop) first -= 1;
+  return first < current ? first : -1;
 }
 
 // Marks the current step without drawing the row again, so nothing moves.
@@ -73,6 +91,7 @@ function routeSteps(container) {
   return $$('.routeStep', container).map((b) => ({
     label: b.dataset.label, purpose: b.dataset.purpose, same: b.dataset.same,
     number: Number(b.dataset.number) || null, total: Number(b.dataset.total), home: !b.classList.contains('later'),
+    inLoop: b.classList.contains('inLoop'),
   }));
 }
 
@@ -86,6 +105,16 @@ export function wireRoute(container, onStep, onOverview) {
     const at = nextBuilt(routeSteps(container), current);
     if (at >= 0) onStep(at);
   };
+  const back = $('#loopBack', container);
+  if (back) back.onclick = () => { if (back.dataset.to) onStep(Number(back.dataset.to)); };
+}
+
+// Expert review RTA-05: the reflexive journal goes on after the first note,
+// written from Memos at any step, dated like every memo.
+function journalHtml(project) {
+  const entries = project.memos.journal;
+  const list = entries.length ? `<ul class="memoList">${entries.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>` : '';
+  return `<h3>Reflexive journal</h3>${list}<p class="small">${entries.length ? '' : 'No entries yet. '}Write an entry at any step: open Memos and tick “Reflexive journal entry”.</p>`;
 }
 
 // Your preconceptions as a step of its own (bracketing, for example): what
@@ -99,7 +128,8 @@ export function renderPreconceptionsStep(body, ws) {
     <p data-help="">Only you see this. It is kept with the project and shown next to your results when you compare groups. A change is written in the audit trail.</p>
     <label class="srOnly" for="preText">Your preconceptions</label>
     <textarea id="preText" class="field" data-focus="preText" aria-describedby="preHelp">${esc(written)}</textarea>
-    <div class="nav"><button class="btn" id="preSave" data-focus="preSave">Save</button></div></div>`;
+    <div class="nav"><button class="btn" id="preSave" data-focus="preSave">Save</button></div>
+    ${journalHtml(ws.project)}</div>`;
   $('#preSave', body).onclick = () => {
     const text = $('#preText', body).value;
     if (!ws.project.notePreconceptions(text)) { ws.say('Nothing changed.'); return; }

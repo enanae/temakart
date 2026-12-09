@@ -140,7 +140,10 @@ export const METHODS = Object.freeze([
   {
     id: 'qca', group: 'inductive', name: 'Qualitative content analysis',
     about: 'You code the answers openly, then group codes into subcategories and categories, step by step more abstract.',
-    help: HELPS.WHILE, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'qca',
+    // Expert review Q13: open coding is the researcher's own first reading,
+    // so the similar answers wait until after coding (as in reflexive TA);
+    // the switch stays in the Method panel.
+    help: HELPS.AFTER, unit: UNITS.PARAGRAPH, called: 'categories', profile: 'qca',
     kinds: [
       { id: 'eloKyngas', profile: 'qcaInterpretive', name: 'Elo and Kyngäs', does: 'Codes, then categories, step by step more abstract', cite: 'Elo and Kyngäs 2008', note: 'Open coding, creating categories, abstraction (Elo and Kyngäs 2008).',
         steps: [['Familiarisation', 'familiarisation'], ['Open coding', 'readCode'], ['Grouping and abstraction', 'categories'], ['Compare groups', 'compare'], ['Report with quotes', 'report']] },
@@ -183,7 +186,7 @@ export const METHODS = Object.freeze([
     about: 'You compare each new answer with earlier ones and write memos, until your categories explain a process.',
     help: HELPS.WHILE, unit: UNITS.SENTENCE, called: 'categories', profile: 'gt',
     kinds: [
-      { id: 'constructivist', name: 'Constructivist (Charmaz)', does: 'Initial codes, then focused codes, memos throughout', cite: 'Constructivist, Charmaz 2014', note: 'Initial coding (often line by line), then focused coding, then theoretical coding, with memos throughout (Charmaz 2014).',
+      { id: 'constructivist', name: 'Constructivist (Charmaz)', does: 'Initial codes, then focused codes, memos throughout', cite: 'Constructivist, Charmaz 2014', codingWords: { hint: 'Code for actions, with gerunds: what is happening here (“waiting for the others”)? Select the student’s words to code in vivo (Charmaz 2014).', field: 'Add a code: what is happening?' }, note: 'Initial coding (often line by line), then focused coding, then theoretical coding, with memos throughout (Charmaz 2014).',
         steps: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Theoretical coding', 'relate'], ['Theoretical sampling and saturation', 'newCodesCurve'], ['Report', 'report']],
         stepsBefore11: [['Initial coding', 'readCode'], ['Focused coding', 'focusedCoding'], ['Constant comparison', 'similar'], ['Theoretical coding', 'relate'], ['Theoretical saturation', 'newCodesCurve'], ['Report', 'report']] },
       { id: 'straussian', name: 'Straussian', does: 'Relate categories to each other, then around a core category', cite: 'Straussian, Strauss and Corbin 1990', note: 'Open coding, axial coding (relating categories), then selective coding around a core category (Strauss and Corbin 1990).',

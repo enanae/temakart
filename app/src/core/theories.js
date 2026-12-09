@@ -3,6 +3,9 @@
 // An answer can be marked surprising for one or more of them; the surprise
 // is where new theory starts, so the report lists surprises per theory.
 
+// The Read list's prefix for a theory's surprising answers (expert review A6).
+export const SURPRISE_SCOPE = 'surprise:';
+
 export class TheoryBook {
   // theories: [{ id, name, predicts, at }], in the order they were added.
   // surprises: { answerId: [theoryId] }. whys: { answerId: { theoryId:
@@ -30,6 +33,9 @@ export class TheoryBook {
   }
 
   static fromJSON(json) { return new TheoryBook(json ?? {}); }
+
+  // Expert review A6: the Read list's choice for one theory's surprises.
+  static scopeOf(theoryId) { return `${SURPRISE_SCOPE}${theoryId}`; }
 
   get size() { return this.theories.length; }
 

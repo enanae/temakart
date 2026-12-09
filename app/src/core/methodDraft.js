@@ -284,6 +284,8 @@ export function methodDraft(project, facts) {
   }
   // Expert review Q14, P7: discussion with a supervisor or co-author, kept
   // as memos, counted (agreement by discussion, not by a coefficient).
+  const journal = project.memos?.journal ?? [];
+  if (journal.length) say(`I kept a reflexive journal alongside the analysis: ${count(journal.length, 'dated entry', 'dated entries')}${project.expectation?.text ? ', after a first note on what I expected before reading' : ''} (Braun and Clarke 2021).`, [9], ['memos']);
   const discussed = (project.memos?.memos ?? []).filter((m) => m.discussed).length;
   if (discussed) say(`${count(discussed, 'memo records', 'memos record')} a discussion of the analysis with a colleague, such as a supervisor or co-author; the memos say what was discussed and what changed.`, [24], ['memos']);
   if (team.added) say(`We split the answers: ${count(team.added, 'answer was', 'answers were')} coded by ${team.by.join(' and ')} alone and added to this project with their codes.`, [24], ['intercoder']);

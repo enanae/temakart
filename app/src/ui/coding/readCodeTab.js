@@ -35,6 +35,7 @@ import { MODES } from '../../core/familiarisation.js';
 import { medianInterviewWords } from '../../core/overview.js';
 import { UNNAMED, patternsOfRun } from '../../core/patterns.js';
 import { SAMPLE } from '../../core/theoreticalSampling.js';
+import { TheoryBook, SURPRISE_SCOPE } from '../../core/theories.js';
 import { RELIABILITY, sampleProgress, bookChangesSinceTest } from '../../core/coders.js';
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
@@ -280,7 +281,8 @@ function questionScope(ws) {
   const first = ws.project.activeSample; // design round 42
   const check = sampleProgress(ws.project);
   const changes = ws.project.openChanges(); // design round 58
-  if (questions.length < 2 && !patterns.length && !sample && !check && !first && !changes.length) return '';
+  const surprising = ws.project.theories.theories.filter((t) => ws.project.theories.surprisesFor(t.id).length); // expert review A6
+  if (questions.length < 2 && !patterns.length && !sample && !check && !first && !changes.length && !surprising.length) return '';
   const chosen = ws.project.codingQuestion;
   const pattern = ws.project.codingPattern;
   const option = (value, label, selected) => `<option value="${esc(value)}"${selected ? ' selected' : ''}>${esc(label)}</option>`;
@@ -300,7 +302,8 @@ function questionScope(ws) {
   const checkOption = check ? option(`p:${RELIABILITY}`, `the reliability sample · ${check.done} of ${check.size} read`, pattern === RELIABILITY) : '';
   // Design round 58: the answers a change reopened, as in the list of steps.
   const changeOptions = changes.length ? `<optgroup label="To look at again">${changes.map((c) => option(`p:${CHANGE_SCOPE}${c.id}`, `${changeName(c).replace(/^Since/, 'since')}${c.required ? ` · ${plural(c.ids.length, 'answer')}` : ''}`, pattern === `${CHANGE_SCOPE}${c.id}`)).join('')}</optgroup>` : '';
-  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${questionOptions}${patternOptions}${sampleOption}${changeOptions}</select></label>`;
+  const surpriseOptions = surprising.length ? `<optgroup label="Surprising for">${surprising.map((t) => option(`p:${TheoryBook.scopeOf(t.id)}`, `“${t.name}” · ${plural(ws.project.theories.surprisesFor(t.id).length, 'answer')}`, pattern === TheoryBook.scopeOf(t.id))).join('')}</optgroup>` : '';
+  return `<label class="questionScope small">Read <select class="field small" id="questionScope" data-focus="questionScope">${option('', all, chosen === null && pattern === null)}${remaining}${checkOption}${questionOptions}${patternOptions}${sampleOption}${changeOptions}${surpriseOptions}</select></label>`;
 }
 
 // Design round 59: in kinds that build themes across the questions, one
@@ -579,7 +582,23 @@ function wireMachineSwitch(ws) {
   }
 }
 
+// Expert review F11 (Nelson): Pattern refinement reads a named pattern.
+// The first time it opens on all answers, it reads the first named pattern;
+// with none named, one line says where patterns are named.
+const refining = (ws) => ws.project.method?.kind === 'computational' && ws.routeNav?.steps?.[ws.routeNav.current]?.label === 'Pattern refinement';
+
+function refineLine(ws) {
+  if (!refining(ws) || ws.project.computerTools.patterns.length) return '';
+  const at = ws.routeNav.steps.findIndex((s) => s.label === 'Pattern detection');
+  return `<p class="small refineLine">No pattern is named yet, so this reads all answers. ${at >= 0 ? `<button class="btn small back" data-ready-step="${at}" id="toDetection" data-focus="toDetection">Name a pattern in Pattern detection</button>` : ''}</p>`;
+}
+
 export function renderReadCodeTab(body, ws) {
+  if (refining(ws) && ws.project.codingPattern === null && !ws.refineOpened) {
+    ws.refineOpened = true;
+    const first = ws.project.computerTools.patterns[0];
+    if (first) { ws.readPattern(first.id, `the pattern “${first.name}”`); return; }
+  }
   const withMap = mapOn(ws);
   const machine = machineOn(ws);
   if (!machine) ws.machineView = false;
@@ -660,7 +679,7 @@ export function renderReadCodeTab(body, ws) {
       ${work}
     </div>
     <div class="side pane" id="side">
-      ${scopeHtml ? `<div class="sideRead">${scopeHtml}${acrossLine(ws)}</div>` : ''}
+      ${scopeHtml || refineLine(ws) ? `<div class="sideRead">${scopeHtml}${acrossLine(ws)}${refineLine(ws)}</div>` : ''}
       ${changedBookLine(ws)}
       ${similarInRow ? `<h2>Your codes</h2>${yourCodes(ws)}` : sidePanel(ws)}
       ${varietyBar(ws)}
@@ -813,6 +832,7 @@ function wire(body, ws) {
     if ($('#codeField', body) && matchMedia('(pointer: fine)').matches) ws.focusNext('codeField');
   };
   for (const [id, act] of Object.entries(actions)) $(`#${id}`, body).onclick = () => { toCodeField(); act(); };
+  $('#toDetection', body)?.addEventListener('click', (event) => ws.routeNav.open(Number(event.currentTarget.dataset.readyStep), ws)); // F11
   const scope = $('#questionScope', body);
   if (scope) {
     scope.onchange = () => {
@@ -824,7 +844,7 @@ function wire(body, ws) {
         return;
       }
       if (scope.value.startsWith('p:')) {
-        ws.readPattern(scope.value.slice(2), scope.value === `p:${RELIABILITY}` ? 'the reliability sample' : scope.value === `p:${SAMPLE}` ? `the theoretical sample ${scope.selectedOptions[0].textContent.split(' · ')[0]}` : scope.value === `p:${UNNAMED}` ? 'the unnamed clusters' : `the pattern ${scope.selectedOptions[0].textContent.split(' · ')[0]}`);
+        ws.readPattern(scope.value.slice(2), scope.value === `p:${RELIABILITY}` ? 'the reliability sample' : scope.value === `p:${SAMPLE}` ? `the theoretical sample ${scope.selectedOptions[0].textContent.split(' · ')[0]}` : scope.value === `p:${UNNAMED}` ? 'the unnamed clusters' : scope.value.startsWith(`p:${SURPRISE_SCOPE}`) ? `the answers surprising for ${scope.selectedOptions[0].textContent.split(' · ')[0]}` : `the pattern ${scope.selectedOptions[0].textContent.split(' · ')[0]}`);
         return;
       }
       const value = scope.value.slice(2);

@@ -13,6 +13,8 @@ export const JUDGEMENTS_SHEET = 'Judgements';
 export const PATTERNS_SHEET = 'Patterns';
 const J = Object.freeze({ unitKind: 'Unit kind', unit: 'Unit', labelKind: 'Label kind', label: 'Label', role: 'Role', value: 'Value', by: 'By', at: 'When' });
 const P = Object.freeze({ pattern: 'Pattern', answer: 'Answer id' });
+export const SURPRISES_SHEET = 'Surprises';
+const S = Object.freeze({ theory: 0, answer: 1, why: 2 });
 const PREFIXES = ['theory', 'relation', 'term', 'question'];
 
 // A judgement's label as { kind, name }, by name rather than by id.
@@ -66,7 +68,25 @@ export function patternsSheet(project) {
   return { name: PATTERNS_SHEET, rows: [[P.pattern, P.answer], ...named.flatMap((p) => p.answerIds.map((id) => [p.name, id]))] };
 }
 
+// Expert review A12: the answers marked surprising for each theory, with
+// the line on why. shown(text, where): the person's text with placeholders.
+export function surprisesSheet(project, shown = (t) => t) {
+  const book = project.theories;
+  const rows = (book?.theories ?? []).flatMap((theory) => book.surprisesFor(theory.id).map((answer) => [shown(theory.name, 'theory name'), answer, shown(book.whyOf(answer, theory.id), 'why it does not fit')]));
+  return rows.length ? { name: SURPRISES_SHEET, rows: [['Theory', 'Answer id', 'Why it does not fit'], ...rows] } : null;
+}
+
 const text = (v) => (v === undefined || v === null ? '' : String(v).trim());
+
+// [{ theory, answerId, why }] from a file, or [].
+export function readSurprises(sheets) {
+  const sheet = sheets.find((s) => s.name === SURPRISES_SHEET);
+  if (!sheet) return [];
+  return sheet.rows.slice(1).map((r) => ({ theory: text(r[S.theory]), answerId: text(r[S.answer]), why: text(r[S.why]) })).filter((x) => x.theory && x.answerId);
+}
+
+// The theories a partner found an answer surprising for, by name.
+export const partnerSurprises = (partner, answerId) => (partner?.surprises ?? []).filter((x) => x.answerId === String(answerId));
 
 // [{ unit, label: { kind, name }, role, value, by, at }] from a file, or [].
 export function readJudgements(sheets, coder = '') {

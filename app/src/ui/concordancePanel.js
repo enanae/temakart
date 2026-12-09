@@ -119,7 +119,7 @@ function resultsHtml(ws, st, found) {
   };
   // Design round 61: on a search term's lines, a word around a use can be
   // pressed to add it to the term.
-  const ctx = isTerm(ws, st.word) && !coding ? addableHtml : esc;
+  const ctx = isTerm(ws, st.word) ? addableHtml : esc;
   const rows = lines.map((l) => `<tr tabindex="0" data-id="${esc(l.id)}" data-line-key="${esc(lineKey(l))}" data-focus="kwic-${esc(l.id)}-${l.at}">${pickCell(l)}<td class="before">${ctx(l.before)}</td><td class="word">${esc(l.match)}</td><td class="after">${ctx(l.after)}</td>${quoteCell(l)}${codeCell(l)}</tr>`).join('');
   const left = shownFound.uses - lines.length;
   const more = left > 0 ? `<button class="btn small show" id="kwicMore" data-focus="kwicMore">Show ${Math.min(SHOWN, left)} more of ${left}</button>` : '';
@@ -176,7 +176,7 @@ function html(ws, st, pinned, found) {
   const title = st.coding && word ? `Uses of “${esc(word)}”` : `Concordance${word ? `: “${esc(word)}”` : ''}`;
   const top = `<div class="kwicTop"><h2 id="kwicTitle">${title}</h2>${pinned ? '' : '<button class="btn small back" id="kwicClose" data-focus="kwicClose">Close <kbd>Esc</kbd></button>'}</div>`;
   if (!word) return `${top}${search}<p class="small">Type a word to see every use of it.</p>`;
-  if (st.coding) return `${top}${resultsHtml(ws, st, found)}${CODING_KEYS}`;
+  if (st.coding) return `${top}${resultsHtml(ws, st, found)}${isTerm(ws, word) ? formsHtml(forms, true) : ''}${CODING_KEYS}`;
   if (st.checking && isTerm(ws, word)) return `${top}${checkHtml(ws, word, current.texts)}`;
   const term = isTerm(ws, word);
   return `${top}${studyHtml(ws, word, found, current.texts)}${search}${resultsHtml(ws, st, found)}${collocatesHtml(ws, word, current.texts)}${formsHtml(forms, term)}${NOTE}${KEYS}`;
