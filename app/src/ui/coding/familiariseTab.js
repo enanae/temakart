@@ -14,7 +14,7 @@
 // never a name) and its two most typical answers, so a question of 117
 // answers fits about two screens. It is the default order where the
 // method's computer help is "while reading".
-import { headOf } from '../../core/wordList.js';
+import { wordHeadOf } from '../lexicon.js';
 import { $, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
@@ -302,7 +302,7 @@ const handKey = (question, order) => `${order}\u0000${question}`;
 // Clusters as groups: [{ name, words, items, size }].
 function clusterGroups(ws, answers, clusters, once) {
   const texts = answers.map((a) => ({ text: ws.project.deid.shown(a.text, a.personId), personId: a.personId }));
-  const words = typicalWordsOf(texts, clusters, { stopWords: stopWordsOf(ws.project.stopWordChanges), top: TYPICAL_SHOWN, head: headOf(ws.project.wordForms) });
+  const words = typicalWordsOf(texts, clusters, { stopWords: stopWordsOf(ws.project.stopWordChanges), top: TYPICAL_SHOWN, head: wordHeadOf(ws) });
   return clusters.map((cluster, n) => ({
     name: `Cluster ${n + 1}`,
     words: (words[n] ?? []).map((w) => w.word ?? w),

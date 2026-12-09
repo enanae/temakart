@@ -15,9 +15,9 @@ const texts = [
 
 test('a wildcard anywhere finds compounds the word is not at the start of', () => {
   const found = keywordInContext(texts, 'samarbeid', ['*arbeid']);
-  assert.deepEqual(found.lines.map((l) => l.match.toLowerCase()), ['gruppearbeid', 'samarbeid', 'samarbeidet']);
+  assert.deepEqual(found.lines.map((l) => l.match.toLowerCase()), ['gruppearbeid', 'samarbeid']);
   const split = splitUses(found, 'samarbeid', ['*arbeid']);
-  assert.equal(split.written.uses, 2, 'gruppearbeid matches the whole form *arbeid; samarbeidet is a longer word');
+  assert.equal(split.written.uses, 2, 'gruppearbeid matches the whole form *arbeid; samarbeidet is not found without a wildcard or the word rule');
   assert.equal(isForm('*arbeid', 'Gruppearbeid'), true);
   assert.equal(isForm('*arbeid', 'arbeidet'), false);
 });

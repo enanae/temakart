@@ -20,7 +20,7 @@ export function typicalWordsOf(items, groups, { stopWords = new Set(), top = TYP
     const people = new Map();
     let total = 0;
     for (const i of indexes) {
-      for (const word of wordsOf(items[i].text, head)) {
+      for (const word of wordsOf(items[i].text, head, stopWords)) {
         if (stopWords.has(word) || word.length < 2) continue;
         counts.set(word, (counts.get(word) ?? 0) + 1);
         if (!people.has(word)) people.set(word, new Set());

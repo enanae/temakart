@@ -5,6 +5,9 @@
 import { CHANCE, MIN_STUDENTS } from './keyness.js';
 import { STOP_WORDS_VERSION, FILLERS_VERSION } from './stopWords.js';
 import { stopWordsOf } from './wordCounts.js';
+import { COUNT_AS } from './wordList.js';
+import { LEXICON_NAME } from './lemmas.js';
+import { FIXES_VERSION } from './lexiconFixes.js';
 
 export const CORPUS = Object.freeze({ about: 'corpus' });
 export const MAX_MIN_STUDENTS = 50;
@@ -30,10 +33,18 @@ function stopWordLine(project) {
   return `stop words left out (list of ${STOP_WORDS_VERSION}${fillersPart(project)}, ${size} words${changes})`;
 }
 
+// Design round 63: how words are counted, in the trail and the draft.
+const joined = (project) => project.countWordsAs === COUNT_AS.LEMMAS;
+export function formsRule(project) {
+  if (!joined(project)) return 'each word counted as written';
+  const own = project.separatedForms.length + Object.keys(project.pickedReadings).length;
+  return `all forms of a word counted together (lemmatisation with ${LEXICON_NAME}, with corrections of ${FIXES_VERSION}; a form with two readings left as written unless the word before settles it${own ? `; ${own} ${own === 1 ? 'form' : 'forms'} counted as I chose` : ''}; compounds counted as words of their own)`;
+}
+
 const NOTES = {
-  concordance: () => 'Used the concordance (keyword in context): every use of a word with the words around it, found by the start of the word and any forms you add. It reads the answers as shown, with placeholders.',
+  concordance: (project) => `Used the concordance (keyword in context): every use of a word with the words around it, found as a whole word, ${joined(project) ? 'with its other forms, ' : ''}and any forms you add (a * matches any letters). It reads the answers as shown, with placeholders.`,
   keyness: (project) => `Used keywords (keyness): each word in a group against the same word in all other groups. Log-likelihood (G², Dunning 1993) with a cut-off of ${CHANCE} (p < 0.05); “times more often” from the log ratio (Hardie 2014); words used by fewer than ${project.corpusTools.keyMinStudents} students left out. Placeholders are not counted.`,
-  counts: (project) => `Used word frequencies: words counted as written, with uses and students for each group; ${project.corpusTools.useStopWords ? stopWordLine(project) : 'stop words counted'}. Placeholders are not counted.`,
+  counts: (project) => `Used word frequencies: ${formsRule(project)}, with uses and students for each group; ${project.corpusTools.useStopWords ? stopWordLine(project) : 'stop words counted'}. Placeholders are not counted.`,
 };
 
 export const TOOLS = Object.freeze(Object.keys(NOTES));
@@ -51,5 +62,5 @@ export function corpusLine(project) {
   if (used.includes('keyness')) parts.push(`keywords by keyness (log-likelihood with a cut-off of ${CHANCE}, and log ratio; words used by fewer than ${keyMinStudents} students left out)`);
   if (!parts.length) return '';
   const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
-  return `The corpus tools used were ${list}. Placeholders from de-identification were not counted.`;
+  return `The corpus tools used were ${list}, with ${formsRule(project)}. Placeholders from de-identification were not counted.`;
 }

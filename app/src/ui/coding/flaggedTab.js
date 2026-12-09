@@ -28,7 +28,7 @@ import { fromSearch, sampleOf, seedFor, nearestCoded, wouldSuggest, agreement, S
 import { heldOutPool, placedRight } from '../../core/patterns.js';
 import { wordTest } from '../../core/clusterWords.js';
 import { stopWordsOf } from '../../core/wordCounts.js';
-import { headOf } from '../../core/wordList.js';
+import { wordHeadOf } from '../lexicon.js';
 import { openUses } from '../concordancePanel.js';
 
 export const FLAG_KINDS = Object.freeze({ SUGGESTIONS: 'suggestions', NEGATIVE: 'negative', OUTLIERS: 'outliers' });
@@ -285,7 +285,7 @@ function wordTestHtml(ws, pattern) {
   const questions = new Set([...mine].map((i) => ws.answers[i].question));
   const all = ws.answers.map((_, i) => i).filter((i) => questions.has(ws.answers[i].question));
   const items = ws.answers.map((a) => ({ text: ws.project.deid.shown(a.text, a.personId), personId: a.personId }));
-  const rows = wordTest(items, all.filter((i) => mine.has(i)), all.filter((i) => !mine.has(i)), { stopWords: stopWordsOf(ws.project.stopWordChanges), head: headOf(ws.project.wordForms) });
+  const rows = wordTest(items, all.filter((i) => mine.has(i)), all.filter((i) => !mine.has(i)), { stopWords: stopWordsOf(ws.project.stopWordChanges), head: wordHeadOf(ws) });
   if (!rows.length) return '';
   const share = ({ uses, of }) => `${uses} of ${of}`;
   const body = rows.map((r) => `<tr><th scope="row"><button class="btn small" data-uses="${esc(r.word)}" data-focus="uses-${esc(r.word)}">${esc(r.word)}</button></th><td>${share(r.inside)}</td><td>${share(r.outside)}</td></tr>`).join('');

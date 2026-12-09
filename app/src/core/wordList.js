@@ -8,6 +8,8 @@
 // typical words of clusters and topic models all count a form under its
 // head word.
 
+import { lemmaRule } from './lemmas.js';
+
 const LETTERS = '[\\p{L}\\p{N}-]*';
 const escapeRegExp = (text) => text.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
 
@@ -49,4 +51,26 @@ export function headOf(wordForms = {}) {
     if (!known.has(word)) known.set(word, globs.find((g) => g.pattern.test(word))?.head ?? word);
     return known.get(word);
   };
+}
+
+// Design round 63 (9 Dec 2026, decided A2): one setting, "Count words as",
+// that every word tool, topic models and the report read. All forms of a
+// word count together (lemmatisation, lemmas.js), unless the person counts
+// words as written. The person's own forms come first; a form they
+// separated stays as written; a reading they picked wins.
+export const COUNT_AS = Object.freeze({ FORMS: 'forms', LEMMAS: 'lemmas' });
+
+// The rule for a project: head(word, before). lexicon: lemmas.js's
+// parseLexicon result, or null while it loads (words count as written
+// until then). asWritten: a look at one table as written, not saved.
+export function wordRule(project, lexicon, { asWritten = false } = {}) {
+  const own = headOf(project.wordForms);
+  if (asWritten || project.countWordsAs !== COUNT_AS.LEMMAS || !lexicon) return own;
+  const rule = lemmaRule(lexicon, { separated: new Set(project.separatedForms), picked: project.pickedReadings });
+  const head = (word, before) => {
+    const mine = own(word);
+    return mine !== word ? mine : rule.head(word, before);
+  };
+  head.why = rule.why;
+  return head;
 }

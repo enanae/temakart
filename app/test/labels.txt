@@ -291,7 +291,6 @@ Ended the loop after round …: …	baseline 2026-12-06
 Enter	baseline 2026-12-06
 Escape	baseline 2026-12-06
 Every answer to one question	baseline 2026-12-06
-Exact word only	baseline 2026-12-06
 Example answer	baseline 2026-12-06
 Example answer id	baseline 2026-12-06
 Examples	baseline 2026-12-06
@@ -391,7 +390,6 @@ In no category yet	baseline 2026-12-06
 In no theme yet	baseline 2026-12-06
 In no … yet	baseline 2026-12-06
 Include the embeddings	baseline 2026-12-06
-Include words that start with it	baseline 2026-12-06
 Indexing	baseline 2026-12-06
 Inductive category formation	baseline 2026-12-06
 Initial coding	baseline 2026-12-06
@@ -1502,3 +1500,18 @@ Label	plain: story B3, column in the coding file (code, category, theory, relati
 Role	plain: story B3, column in the coding file (fits, primary, summary, supports …)
 When	plain: story B3, column in the coding file
 Pattern	field: Nelson 2020; column in the coding file
+Counting rules: count words as written	field: word form vs lemma counting (corpus linguistics; design round 63)
+Counting rules: counted a form on its own	field: word form vs lemma counting (design round 63)
+Counting rules: picked the reading of a form	field: lemmatisation, ambiguous forms (design round 63)
+Back to all forms	plain: design round 63, look at a table as written and back
+Look at them as written	plain: design round 63, look-only view of word counts as written
+Count on its own	plain: design round 63, separate a form from its lemma
+Count “…” on its own	plain: design round 63, separate a form from its lemma
+Count as “…”	plain: design round 63, pick the reading of a form with two readings
+Count it as the dictionary does	plain: design round 63, undo a separated form or picked reading
+Your changes to how forms are counted	plain: design round 63
+All forms of a word together: “gruppe”, “gruppa” and “gruppene” are one word (lemmatisation with …)	field: lemmatisation (corpus linguistics; Norsk ordbank, Språkbanken)
+Each word as written	field: word forms (corpus linguistics; design round 63)
+Count words	plain: design round 63, counting rules setting
+Show the other forms	plain: design round 63, concordance shows the other forms of a word
+Show as written only	plain: design round 63, concordance shows only the word as written
