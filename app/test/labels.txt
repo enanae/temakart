@@ -1105,11 +1105,6 @@ Take theirs	plain: settling a disagreement (epic F)
 Your second coding	plain: intracoder check (Mayring 2014)
 Compare with my first coding	plain: intracoder check (Mayring 2014)
 Recode the sample yourself	field: Mayring 2014 (intracoder agreement)
-Pattern “…” (…)	field: Nelson 2020 (pattern); design round 42
-Pattern or code to check	field: Nelson 2020 (pattern confirmation); design round 42
-Fits “…”	plain: the person's judgement that an answer fits a name, as Reviewing themes' fits (design round 42)
-Doesn’t fit	plain: opposite of Fits (design round 42)
-In the cluster or not: shown after you decide	plain: blind check, as Suggestion hidden until you decide (design round 42)
 Codes together	software: ATLAS.ti Code Co-occurrence Table; MAXQDA Code Relations Browser
 More pairs	plain: shows the rest of the list
 Changed … ago	plain: when the category last changed, in answers coded (saturation table, design round 44)
@@ -1705,3 +1700,14 @@ Removed the relevance mark (…)	guide
 Remove from the report	guide
 Remove … from your steps	guide
 Theoretical sorting: removed a memo from its pile	field: Glaser 1978 (theoretical sorting of memos)
+Search for a step, code or action	software: the Ctrl/Cmd+K box is "Search" in Teams, Slack, Notion and GitHub; title of the command palette in plain words, since 13 of 19 users would not guess "command palette" (round 76 phrasing read, rule 2); same word as its top-bar button (rule 5)
+On this screen	plain: the palette's group of buttons on the screen in view (round 76)
+Steps	plain: the palette's group of the method's steps, as the list of steps calls them (design round 29)
+One-key shortcuts (character key shortcuts)	software: Gmail's "Keyboard shortcuts on/off" setting, narrowed to the one-key ones (Ctrl/Cmd+K stays); field: WCAG 2.2 2.1.4 "character key shortcuts" in brackets (rule 3); fresh-eyes reader expected "one-key shortcuts" (round 76)
+Search …	software: top-bar entry (Search ⌘K on a Mac, Search Ctrl K elsewhere) to the Ctrl/Cmd+K search box (Teams, Slack, Notion, GitHub), shown once the keyboard is in use (round 76)
+Nothing found	plain: an empty search, as in the app's other search fields (round 76)
+Keys on this screen	plain: the palette's group of keys that have no button (J and K through a list, digits on a card), read from the screen's key lines (round 76)
+
+Ctrl K	software: the chord as printed in Windows shortcut lists, on the top-bar Search (round 76)
+Meta+K	software: aria-keyshortcuts value for Cmd+K (WAI-ARIA 1.2), round 76
+Control+K	software: aria-keyshortcuts value for Ctrl+K (WAI-ARIA 1.2), round 76
