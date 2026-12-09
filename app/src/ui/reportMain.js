@@ -31,7 +31,7 @@ export function matrixHtml(ws, context) {
     <p data-help="Framework matrix">One sheet per theme, one row per student with a code of the theme, one column per code. An empty cell: the student’s answers have no such code. “No summary yet”: they have it, but it is not charted.</p>
     <p class="small">${charted} of ${plural(cells, 'coded cell')} on this sheet have a summary.</p>
     ${sheets}
-    <div class="satTable matrixTable"><table><caption class="small">${esc(table.name)}: ${plural(table.rows.length, 'student')}</caption>
+    <div class="satTable matrixTable" tabindex="0" role="region" aria-label="${esc(table.name)}, framework matrix"><table><caption class="small">${esc(table.name)}: ${plural(table.rows.length, 'student')}</caption>
     <thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
@@ -42,7 +42,7 @@ export function wordsHtml(ws, context, quotesHtml) {
     return `<p>No search terms yet. Open a word’s concordance (from ${esc(ws.routeNav.nameOf(['wordCounts'], 'Word frequencies'))}, or by selecting a word in an answer) and press <b>Add to search terms</b>.</p>`;
   }
   return tables.map((t, i) => {
-    const groups = t.groups.length ? `<div class="satTable"><table><caption class="small">Frequency, students out of the students in each group, and uses per 1,000 words the group wrote</caption>
+    const groups = t.groups.length ? `<div class="satTable" tabindex="0" role="region" aria-label="Frequency by group"><table><caption class="small">Frequency, students out of the students in each group, and uses per 1,000 words the group wrote</caption>
       <thead><tr><th scope="col">Group</th><th scope="col">Frequency</th><th scope="col">Students</th><th scope="col">Per 1,000 words</th></tr></thead>
       <tbody>${t.groups.map((g) => `<tr><th scope="row">${esc(g.label)}</th><td>${g.uses}</td><td>${g.students} of ${g.of} (${g.share}%)</td><td>${g.per1000}</td></tr>`).join('')}</tbody></table></div>` : '';
     const uncoded = t.uncoded ? ` ${plural(t.uncoded, 'use')} not coded yet.` : '';

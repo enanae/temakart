@@ -32,7 +32,7 @@ function separatesHtml(ws) {
   }).join('');
   // Design round 45: the dimensions of variation, as in the step.
   const order = categories.outcomeOrder();
-  const dims = categories.dimensions.length && order.length ? `<p class="small">Dimensions of variation (Åkerlind 2005):</p><div class="satTable"><table><thead><tr><th scope="col">Dimension</th>${order.map((c, k) => `<th scope="col">${k + 1} ${own(c.name)}</th>`).join('')}</tr></thead><tbody>${categories.dimensions.map((d) => `<tr><th scope="row">${own(d.name)}</th>${order.map((c) => `<td>${own(d.cells[c.id] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  const dims = categories.dimensions.length && order.length ? `<p class="small">Dimensions of variation (Åkerlind 2005):</p><div class="satTable" tabindex="0" role="region" aria-label="Dimensions of variation"><table><thead><tr><th scope="col">Dimension</th>${order.map((c, k) => `<th scope="col">${k + 1} ${own(c.name)}</th>`).join('')}</tr></thead><tbody>${categories.dimensions.map((d) => `<tr><th scope="row">${own(d.name)}</th>${order.map((c) => `<td>${own(d.cells[c.id] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
   return `<section class="reportCat" aria-labelledby="extraSeparates"><h4 id="extraSeparates">Outcome space, most inclusive first</h4>
     ${space}${dims}${pairs ? `<p class="small">What separates two categories, written earlier:</p><ul class="reportList">${pairs}</ul>` : ''}${space || pairs ? '' : '<p class="small">Nothing written yet. Order the categories of description in the outcome space.</p>'}</section>`;
 }
@@ -97,7 +97,7 @@ function countsHtml(ws, context) {
   const word = byCode ? 'code' : g.one;
   if (!rows) return ''; // design round 25: an empty table is left out
   return `<section class="reportCat" aria-labelledby="extraCounts"><h4 id="extraCounts">Students per group</h4>
-    <div class="satTable groupTable"><table><caption class="small">Students with the ${word}, out of the students read in each group</caption>
+    <div class="satTable groupTable" tabindex="0" role="region" aria-label="Students per group"><table><caption class="small">Students with the ${word}, out of the students read in each group</caption>
     <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : g.One}</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="small stripKey">${STRIP_KEY}</p>${small ? `<p class="small">${small}</p>` : ''}</section>`;
 }
 
