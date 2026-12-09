@@ -10,6 +10,10 @@ const READY_MS = 4000;
 const KEPT = 'This file’s embeddings are kept in this browser as they are found, so after a reload the computer goes on from where it stopped.';
 const NOT_KEPT = 'This file’s embeddings are not kept: after a reload they are found again. Tick “Remember this file on this computer” when you open it to keep them.'; // "Similar answers ready" shows this long, then the meter leaves
 
+// A screen waits when it holds a waiting line or a tool greyed until the similar answers come.
+export const WAITING_HERE = '[data-meaning-status], button[title^="Waits for the similar answers"]:disabled';
+export const waitsHere = (doc = document) => Boolean(doc.querySelector(WAITING_HERE));
+
 export function computerMeter(privacy) {
   privacy.insertAdjacentHTML('afterbegin', `<button class="computerMeter" id="computerMeter" type="button" hidden aria-describedby="howText">
     <span class="meterBar" aria-hidden="true"><i></i></span><span class="meterWords"></span></button>`);
@@ -18,9 +22,16 @@ export function computerMeter(privacy) {
   const bar = $('.meterBar i', button);
   let leaving = null;
   button.onclick = () => $('#howMeasured', privacy)?.click();
+  // Design round 75 (backlog 1.4): the meter shows only on a screen where
+  // something waits for the similar answers (a waiting line, a greyed tool).
+  // Elsewhere nothing waits, so nothing on screen should say "wait".
+  let active = false;
+  const place = () => { button.hidden = !active || !waitsHere(); };
+  new MutationObserver(() => { if (active) place(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
   const show = (text, share) => {
     clearTimeout(leaving);
-    button.hidden = false;
+    active = true;
+    place();
     words.textContent = text;
     bar.style.width = `${Math.round(Math.min(1, share) * 100)}%`;
   };
@@ -28,8 +39,15 @@ export function computerMeter(privacy) {
   // code. A verb says it is the computer's work; "ready in" (design round
   // 40) says what the time is for. A reload goes on from the share kept.
   const working = () => show(`Finding similar answers: ${howFar()}`, clock.share());
+  // "Similar answers ready" stays a moment where the meter was in sight,
+  // though the waiting line it sat beside is gone by then.
   const leave = (text) => {
-    show(text, 1);
+    const seen = !button.hidden;
+    clearTimeout(leaving);
+    active = false;
+    words.textContent = text;
+    bar.style.width = '100%';
+    button.hidden = !seen;
     leaving = setTimeout(() => { button.hidden = true; }, READY_MS);
   };
   // Design round 40: the details the meter opens say whether this file's
@@ -48,8 +66,8 @@ export function computerMeter(privacy) {
     modelReady() {},
     embedded(done, total, batch, share) { clock.note(shareOfEmbedding(share)); working(); },
     // Remembered on this computer: nothing to wait for.
-    recalled() { clearTimeout(leaving); button.hidden = true; },
-    neighbours(done, total) { if (!button.hidden && done >= total) leave('Similar answers ready'); },
-    failed() { clearTimeout(leaving); button.hidden = true; }, // the places that wait say why
+    recalled() { clearTimeout(leaving); active = false; button.hidden = true; },
+    neighbours(done, total) { if (active && done >= total) leave('Similar answers ready'); },
+    failed() { clearTimeout(leaving); active = false; button.hidden = true; }, // the places that wait say why
   };
 }
