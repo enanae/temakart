@@ -10,13 +10,13 @@ import { sourceOf } from './sourceText.js';
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 
 test('a held move key moves one answer: key repeat is ignored', () => {
-  assert.match(read('../src/ui/coding/readCodeTab.js'), /const action = KEYS\[event\.key\.toLowerCase\(\)\];\s*if \(!action\) return;\s*event\.preventDefault\(\);[^]*?if \(event\.repeat\) return;/);
+  assert.match(sourceOf('ui/coding/readCodeTab.js'), /const action = KEYS\[event\.key\.toLowerCase\(\)\];\s*if \(!action\) return;\s*event\.preventDefault\(\);[^]*?if \(event\.repeat\) return;/);
   const familiarise = read('../src/ui/coding/familiariseTab.js');
   assert.equal(familiarise.match(/\(k === 'j' \|\| k === 'k'\) && event\.repeat/g)?.length, 2, 'both Familiarisation views');
 });
 
 test('Back is named after the student it returns to', () => {
-  assert.match(read('../src/ui/coding/readCodeTab.js'), /aria-label="Back to \$\{esc\(name\)\}"/);
+  assert.match(sourceOf('ui/coding/readCodeTab.js'), /aria-label="Back to \$\{esc\(name\)\}"/);
 });
 
 test('after a code is applied the cursor stays in the code field', () => {

@@ -19,7 +19,7 @@ test('a framework cell counts a short answer as the student’s own words', () =
 });
 
 test('one-sentence answers get no underline and no sentence-keys line', () => {
-  const src = read('ui/coding/readCodeTab.js');
+  const src = sourceOf('ui/coding/readCodeTab.js');
   assert.match(src, /const near = hasSentences\(item\.text\) \? closestSentence/);
   assert.match(src, /\$\{sentences \? '<p class="small" id="partKeys">/);
 });
@@ -37,7 +37,7 @@ test('screens say “answers”, not “interview”, about one student’s text
 });
 
 test('round 12: similar answers come right after a short cloud of codes, coverage after them', () => {
-  const src = read('ui/coding/readCodeTab.js');
+  const src = sourceOf('ui/coding/readCodeTab.js');
   // Design round 13: in the short-answer list on a narrow screen the similar answers follow the row instead.
   // Design round 19: on a phone or iPad the similar answers come before the list of your codes.
   // Design round 32: one panel beside the answer, Similar answers or Your codes; coverage after it.
@@ -96,7 +96,7 @@ test('shape check: the data overview counts lengths, short answers and lists, ne
 });
 
 test('shape check: similar answers carry a small map and an Apply code button for the last code', () => {
-  const src = read('ui/coding/readCodeTab.js');
+  const src = sourceOf('ui/coding/readCodeTab.js');
   assert.match(src, /<div class="nearMap" id="nearMap"><\/div>/);
   assert.match(src, /data-apply="\$\{j\}"/);
   assert.match(src, /<div class="cards" data-arrows role="group"/);
@@ -191,7 +191,7 @@ test('design round 14: one mark per student, the same width across a table, so s
 });
 
 test('the coding list draws only the answers near the open one, the rest one press away (speed on weak phones)', () => {
-  const src = read('ui/coding/readCodeTab.js');
+  const src = sourceOf('ui/coding/readCodeTab.js');
   assert.match(src, /const NEAR = \d+;/);
   assert.match(src, /listItems\(ws, rows, hereLi\)/);
   assert.match(src, /data-whole-list/);
@@ -199,7 +199,7 @@ test('the coding list draws only the answers near the open one, the rest one pre
 
 test('semantic search in every method: the code chip opens answers close to the code, one search', () => {
   const read = (f) => readFileSync(new URL(`../src/ui/coding/${f}`, import.meta.url), 'utf8');
-  assert.match(read('readCodeTab.js'), /openSuggestions\(ws\.peekCode\)/);
+  assert.match(sourceOf('ui/coding/readCodeTab.js'), /openSuggestions\(ws\.peekCode\)/);
   assert.match(sourceOf('ui/coding/codingWorkspace.js'), /openSuggestions\(code\) \{/);
   assert.match(read('codebookTab.js'), /ws\.keepsCodebook\(\) \|\| rule/, 'no coding rule field where the method keeps no codebook');
 });
@@ -217,7 +217,7 @@ test('design round 17: the overview opens on where you stopped and your last ses
 });
 
 test('first-session study: the coding list opens on the answer being coded, no rows before it, one Show all button', () => {
-  const src = readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
+  const src = sourceOf('ui/coding/readCodeTab.js');
   assert.match(src, /return \{ shown: rows\.slice\(at, to\), hidden: rows\.length - \(to - at\) \};/);
   assert.doesNotMatch(src, /earlier answer/, 'no rows drawn above the open answer');
   assert.match(src, /<div class="sideRead">\$\{scopeHtml\}(\$\{acrossLine\(ws\)\})?(\$\{refineLine\(ws\)\})?<\/div>/, 'Ane, 7 Dec: the Read list sits at the top of the side panel, not above the answer');
@@ -235,7 +235,7 @@ test('first-session study, causes 2 and 3: the cell check is folded, setup text 
 });
 
 test('design round 21 and 32: with categories, the codes are grouped under their categories beside the answer (no second list)', () => {
-  const src = readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
+  const src = sourceOf('ui/coding/readCodeTab.js');
   assert.match(src, /<li class="codeGroup"><span class="mineGroup small"/);
   assert.match(src, /In no \$\{g\.one\} yet/);
 });

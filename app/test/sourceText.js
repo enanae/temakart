@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const SRC = new URL('../src/', import.meta.url);
-const PARTS = { 'core/project.js': 'core/project/', 'ui/coding/codingWorkspace.js': 'ui/coding/workspace/' };
+const PARTS = { 'core/project.js': 'core/project/', 'ui/coding/codingWorkspace.js': 'ui/coding/workspace/', 'ui/coding/readCodeTab.js': 'ui/coding/readCode/' };
 
 export function sourceOf(path) {
   const own = readFileSync(new URL(path, SRC), 'utf8');

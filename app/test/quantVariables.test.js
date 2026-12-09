@@ -9,6 +9,7 @@ import { chiSquare, chiSquareP, testLine, crossTab, measures, otherValues, colum
 import { variableAgreement, nominalKappa } from '../src/core/agreement.js';
 import { answerTable, codebookSheets } from '../src/core/reportTables.js';
 import { groupWords } from '../src/core/methods.js';
+import { sourceOf } from './sourceText.js';
 
 const QUANT = { id: 'quant', kind: 'krippendorff', called: 'codes' };
 
@@ -139,7 +140,7 @@ test('the codebook appendix has value numbers and the unit of analysis', () => {
 });
 
 test('the coding step shows each variable as a radio group with its values', () => {
-  const source = fs.readFileSync(new URL('../src/ui/coding/readCodeTab.js', import.meta.url), 'utf8');
+  const source = sourceOf('ui/coding/readCodeTab.js');
   assert.match(source, /role="radiogroup"/);
   assert.match(source, /role="radio"/);
 });

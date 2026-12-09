@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { sourceOf } from './sourceText.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -9,7 +10,7 @@ test('Merge from Possible duplicates marks the kept code in the list and keeps t
   const actions = read('../src/ui/coding/workspace/codebookActions.js');
   assert.match(actions, /cueMotion\(`\.codeRows \[data-code-row="\$\{CSS\.escape\(result\.into\)\}"\]`\)/);
   assert.match(actions, /this\.focusNext\(`codeRow-\$\{result\.into\}`\)/);
-  assert.match(read('../src/ui/coding/readCodeTab.js'), /ws\.mergeCode\(b\.dataset\.mergeFrom, b\.dataset\.mergeInto, \{ inList: true \}\)/);
+  assert.match(sourceOf('ui/coding/readCodeTab.js'), /ws\.mergeCode\(b\.dataset\.mergeFrom, b\.dataset\.mergeInto, \{ inList: true \}\)/);
 });
 
 test('an answer placed on a property range is marked where it landed', () => {
