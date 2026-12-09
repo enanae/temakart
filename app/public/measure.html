@@ -1,0 +1,17 @@
+<title>temakart: how fast are similar answers on this computer?</title>
+<link rel="stylesheet" href="app.css">
+<main class="page measurePage">
+  <h1>How fast are similar answers on this computer?</h1>
+  <p class="lede">This page reads the 200 made-up student interviews that come with the app, twice, with the embedding model: once in the usual order, and once with the answers you would meet first read first. It shows how long each takes, and checks that both ways give exactly the same similar answers. It uses no file of yours, and nothing leaves this browser. It takes a few minutes; keep this tab in front while it runs.</p>
+  <div id="facts"></div>
+  <p><label>Embedding model <select class="field inline" id="model"></select></label></p>
+  <p><button class="btn go" id="go">Start the measurement</button></p>
+  <p class="small" id="status" role="status"></p>
+  <div id="result"></div>
+  <div id="copyBox" hidden>
+    <p>Copy the result and paste it into the chat:</p>
+    <textarea class="field" id="copyText" rows="11" readonly style="width:100%;max-width:640px"></textarea>
+    <p><button class="btn" id="copy">Copy the result</button></p>
+  </div>
+</main>
+<script type="module" src="measure.js"></script>

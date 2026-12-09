@@ -2307,3 +2307,6 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
   .sheetBar{position:sticky;top:-16px;z-index:2;background:var(--paper);margin:-16px -20px 0;padding:16px 20px 8px}
   .sheetBar.under{box-shadow:0 1px 0 var(--line)}
 }
+/* Round 16 B4: the measuring page (measure.html). */
+.measurePage table{border-collapse:collapse;margin:8px 0}
+.measurePage th,.measurePage td{text-align:left;padding:3px 12px 3px 0;vertical-align:top}
