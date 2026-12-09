@@ -10,7 +10,7 @@ import { DEFAULT_BAR, lookedAt, agreementOf, variableAgreementOf, lowestFirst, F
 import { OVERLAPS } from '../../core/segmentAgreement.js';
 import { usesVariables } from '../../core/variables.js';
 import { agreementRule, AGREEMENT } from '../../core/kindRules.js';
-import { onlyTheirs } from '../../core/coders.js';
+import { onlyTheirs, relevanceWords } from '../../core/coders.js';
 import { markedHtml, twoCodingsHtml, placeWords } from './parts.js';
 import { sampleStripSvg, dataFlowSvg, alphaScaleSvg, alphaRowsSvg } from './helpDrawings.js';
 
@@ -202,8 +202,10 @@ function alphaBlock(ws) {
 
 // where(code): where this coder put the code ("sentence 2", "whole
 // answer"), or '' when not known (design round 7).
-function chips(ws, codes, shared, cardOf, where = () => '') {
-  if (!codes.length) return '<p class="small">No code</p>';
+function chips(ws, codes, shared, cardOf, where = () => '', mark = null) {
+  // Backlog 3.2: an answer set aside as not relevant says so, with the reason.
+  const relevance = relevanceWords(mark);
+  if (!codes.length) return `<p class="small">${relevance ? esc(relevance) : 'No code'}</p>`;
   return `<ul class="walkCodes">${codes.map((code) => {
     const both = shared.some((c) => c === code);
     const definition = cardOf(code)?.definition;
@@ -247,8 +249,8 @@ function walker(ws, rows) {
       <p class="t">${answer ? (places ? twoCodingsHtml(ws, answer, places) : markedHtml(ws, answer)) : 'This answer is not in the file you have open.'}</p></div>
     ${decided ? `<p class="walkNow"><b>Now in your project:</b> ${decided.codes.length ? decided.codes.map((c) => `<span class="codeChip both">${esc(c)}</span>`).join(' ') : 'no code'}</p>` : ''}
     <div class="walkCols">
-      <div><h4>${self(ws) ? 'Your second coding' : 'You, as first coded'}</h4>${chips(ws, [...row.shared, ...row.onlyMine], row.shared, (c) => ws.project.codeCards.of(c), places ? whereIn(places.mine) : undefined)}</div>
-      <div><h4>${self(ws) ? esc(partnerName(ws)) : `${esc(partnerName(ws))}, as first coded`}</h4>${chips(ws, [...row.shared, ...row.onlyTheirs], row.shared, theirCard, places ? whereIn(places.theirs) : undefined)}</div>
+      <div><h4>${self(ws) ? 'Your second coding' : 'You, as first coded'}</h4>${chips(ws, [...row.shared, ...row.onlyMine], row.shared, (c) => ws.project.codeCards.of(c), places ? whereIn(places.mine) : undefined, row.relevance?.mine)}</div>
+      <div><h4>${self(ws) ? esc(partnerName(ws)) : `${esc(partnerName(ws))}, as first coded`}</h4>${chips(ws, [...row.shared, ...row.onlyTheirs], row.shared, theirCard, places ? whereIn(places.theirs) : undefined, row.relevance?.theirs)}</div>
     </div>
     ${settled === rows.length ? `<p class="notice" role="status">${rows.length === 1 ? 'The answer you coded differently is' : `All ${plural(rows.length, 'answer')} you coded differently are`} settled, and each decision is in the audit trail. You can still change one here.</p>` : ''}
   </div>`;

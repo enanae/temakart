@@ -186,7 +186,7 @@ test('F3: disagreements are listed, settled one by one, each an audit trail entr
   assert.deepEqual(bringInPartner(project, file, 'coding-KH.xlsx'), { both: 4, differ: 3 });
   const rows = disagreements(project, new Map([['d', 0], ['c', 1], ['b', 2]]));
   assert.deepEqual(rows.map((r) => r.id), ['d', 'c', 'b']);
-  assert.deepEqual(rows[2], { id: 'b', shared: ['Money'], onlyMine: ['Time'], onlyTheirs: [], parts: [] });
+  assert.deepEqual(rows[2], { id: 'b', shared: ['Money'], onlyMine: ['Time'], onlyTheirs: [], parts: [], relevance: { mine: null, theirs: null }, relevanceDiffers: false });
   const before = agreementOf(project);
   settle(project, rows[1], { choice: 'theirs', reason: 'Place fits better', who: 'student 3’s answer' });
   assert.deepEqual(project.codes.codesOf('c'), ['Place']);

@@ -21,3 +21,9 @@ test('the mark follows the scroll and goes at the last column', () => {
   const fit = bench.slice(bench.indexOf('export function fitBench'));
   assert.ok(fit.indexOf('markWideTables(') < fit.indexOf('const on ='));
 });
+
+// Backlog 7.1 (real size): in the coding form a long variable name wraps
+// beside its chosen value; "no value" keeps its whole width.
+test('the chosen value beside a long variable name is never squeezed', () => {
+  assert.match(css, /\.formChosen\{flex:none;max-width:45%/);
+});
