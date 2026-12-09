@@ -8,6 +8,8 @@
 // student sits in one category: the most inclusive level their account
 // reaches (Åkerlind 2005). The category the student's own
 // codes point to is shown on the card, never placed without a press.
+import { wireBoard } from '../board.js';
+import { cueMotion } from '../motion.js';
 import { hlName, hlStyle } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { $, $$, esc } from '../dom.js';
@@ -175,10 +177,15 @@ function wire(body, ws, columns) {
   }
   const { project } = ws;
   const book = project.categories;
-  const place = (card, category) => {
+  // how: 'key' travels from the old column (round 63), 'hand' is only marked
+  // where it lands (round 67).
+  const place = (card, category, how = 'key') => {
     const personId = card.dataset.person;
     const name = ws.personName(personId);
+    const at = `.accountCard[data-person="${CSS.escape(personId)}"]`;
+    const to = category ? category.id : OUT;
     if (!project.placeAccount(personId, category, name)) return;
+    if (to !== card.dataset.from) cueMotion(`.reviewCol[data-col="${CSS.escape(to)}"] ${at}`, { from: how === 'key' ? card : null });
     ws.focusNext(card.dataset.focus);
     ws.changed();
     ws.say(category ? `Placed the account of ${name} in “${category.name}”.` : `Took the account of ${name} out.`);
@@ -206,29 +213,14 @@ function wire(body, ws, columns) {
       if (event.key === '0') { event.preventDefault(); place(card, null); return; }
       if (n >= 1 && n <= Math.min(9, columns.length)) { event.preventDefault(); place(card, columns[n - 1]); }
     };
-    card.ondragstart = (event) => {
-      event.dataTransfer.setData('text/plain', card.dataset.person);
-      event.dataTransfer.effectAllowed = 'move';
-      body.dataset.dragFrom = card.dataset.from;
-      body.dataset.dragPerson = card.dataset.person;
-      card.classList.add('dragging');
-    };
-    card.ondragend = () => { card.classList.remove('dragging'); for (const col of $$('.reviewCol.dropHere', body)) col.classList.remove('dropHere'); };
   }
-  for (const col of $$('.reviewCol', body)) {
-    col.ondragover = (event) => {
-      if (!body.dataset.dragPerson || body.dataset.dragFrom === col.dataset.col) return;
-      event.preventDefault();
-      col.classList.add('dropHere');
-    };
-    col.ondragleave = (event) => { if (!col.contains(event.relatedTarget)) col.classList.remove('dropHere'); };
-    col.ondrop = (event) => {
-      event.preventDefault();
-      col.classList.remove('dropHere');
-      const card = body.querySelector(`.accountCard[data-person="${CSS.escape(body.dataset.dragPerson ?? '')}"]`);
-      delete body.dataset.dragFrom;
-      delete body.dataset.dragPerson;
-      if (card) place(card, col.dataset.col === OUT ? null : book.byId(col.dataset.col));
-    };
-  }
+  wireBoard(body, {
+    cards: '.accountCard',
+    cols: '.reviewCol[data-col]',
+    colId: (col) => col.dataset.col,
+    fromId: (card) => card?.dataset.from,
+    nameOf: (col) => col.querySelector('h3')?.textContent.trim() ?? '',
+    put: (card, to, how) => place(card, to === OUT ? null : book.byId(to), how),
+    say: (text) => ws.say(text),
+  });
 }

@@ -10,6 +10,8 @@
 // 3. The relations so far; in grounded theory, the core category.
 // 4. In grounded theory, sort the memos (theoretical sorting).
 import { $, $$, esc } from '../dom.js';
+import { wireBoard } from '../board.js';
+import { cueMotion } from '../motion.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
 import { relationWords, hasCoreCategory } from '../../core/relations.js';
@@ -439,8 +441,10 @@ function wire(body, ws) {
 function wirePiles(body, ws) {
   const { project } = ws;
   const piles = $$('[data-pile-col]', body).map((col) => col.dataset.pileCol).filter(Boolean);
-  const put = (id, categoryId) => {
+  const put = (id, categoryId, how = 'key') => {
+    const card = $(`[data-memo-card="${CSS.escape(id)}"]`, body);
     if (!project.putMemoInPile(id, categoryId)) return;
+    cueMotion(`[data-pile-col="${CSS.escape(categoryId ?? '')}"] [data-memo-card="${CSS.escape(id)}"]`, { from: how === 'key' ? card : null });
     ws.focusNext(`memo-${id}`);
     ws.changed();
     ws.say(categoryId ? `Memo put under “${project.categories.byId(categoryId).name}”.` : 'Memo taken out of its pile.');
@@ -451,29 +455,14 @@ function wirePiles(body, ws) {
       const n = Number(event.key);
       if (n >= 1 && n <= Math.min(9, piles.length)) { event.preventDefault(); put(card.dataset.memoCard, piles[n - 1]); }
     };
-    card.ondragstart = (event) => {
-      event.dataTransfer.setData('text/plain', card.dataset.memoCard);
-      event.dataTransfer.effectAllowed = 'move';
-      body.dataset.dragMemo = card.dataset.memoCard;
-      body.dataset.dragPile = card.dataset.pile;
-      card.classList.add('dragging');
-    };
-    card.ondragend = () => { card.classList.remove('dragging'); for (const col of $$('.sortPile.dropHere', body)) col.classList.remove('dropHere'); };
   }
-  for (const col of $$('[data-pile-col]', body)) {
-    col.ondragover = (event) => {
-      if (!body.dataset.dragMemo || body.dataset.dragPile === col.dataset.pileCol) return;
-      event.preventDefault();
-      col.classList.add('dropHere');
-    };
-    col.ondragleave = (event) => { if (!col.contains(event.relatedTarget)) col.classList.remove('dropHere'); };
-    col.ondrop = (event) => {
-      event.preventDefault();
-      col.classList.remove('dropHere');
-      const id = body.dataset.dragMemo;
-      delete body.dataset.dragMemo;
-      delete body.dataset.dragPile;
-      if (id) put(id, col.dataset.pileCol);
-    };
-  }
+  wireBoard(body, {
+    cards: '[data-memo-card]',
+    cols: '[data-pile-col]',
+    colId: (col) => col.dataset.pileCol,
+    fromId: (card) => card?.dataset.pile,
+    nameOf: (col) => col.getAttribute('aria-label') ?? '',
+    put: (card, to, how) => put(card.dataset.memoCard, to, how),
+    say: (text) => ws.say(text),
+  });
 }

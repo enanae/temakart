@@ -1529,13 +1529,14 @@ export class CodingWorkspace {
 
   // fromId: the category the code is moved out of, where it sits in several.
   // Lane D: codes moved on the grouping board travel to where they land.
-  cueCodes(codes) {
+  // travel false: dropped where it lands (round 67), so only marked there.
+  cueCodes(codes, { travel = true } = {}) {
     const at = (code) => `[data-drag="${CSS.escape(code)}"]`;
-    cueMotion(codes.map(at), { from: codes.map((code) => this.container.querySelector(at(code))) });
+    cueMotion(codes.map(at), { from: travel ? codes.map((code) => this.container.querySelector(at(code))) : null });
   }
 
-  moveCode(code, toId, fromId = null) {
-    this.cueCodes([code]);
+  moveCode(code, toId, fromId = null, { travel = true } = {}) {
+    this.cueCodes([code], { travel });
     this.project.categories.move(code, toId, fromId);
     const to = toId ? `“${this.project.categories.byId(toId).name}”` : 'loose codes';
     this.project.history.add(`Moved the code “${code}” to ${to}`);
