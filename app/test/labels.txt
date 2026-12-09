@@ -1506,3 +1506,7 @@ Read … Every answer to one question	baseline 2026-12-06
 Students per …, by group	plain: name of the scrollable clusters-by-group table for screen readers (WCAG 2.1.1)
 … , use as quote	plain: as Use as quote; the quote itself is the button (guidelines 9 Dec cause D, press the thing)
 … › , open the answer	plain: as Open the answer; the student line opens the answer (guidelines 9 Dec cause D)
+‹ All variables	plain: back to the overview of every variable by group (guidelines 9 Dec cause E; Shneiderman overview first)
+… of … (… %)	plain: count out of the group and its share, as in the cross-tabulation cells
+Variable…	field: variable, as in a codebook (Neuendorf 2017); head of the overview column, question after it
+All variables by group	field: variable (Neuendorf 2017); overview of every variable by group (guidelines 9 Dec cause E)

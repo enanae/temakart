@@ -10,8 +10,11 @@ import { plural } from '../plural.js';
 import { measures, crossTab, crossMeasures, testLine } from '../../core/variables.js';
 import { holm, wilson } from '../../core/hypotheses.js';
 import { groupStudents } from '../../core/groups.js';
+import { rulerHtml } from '../ruler.js';
 
 export const ALL = 'all';
+// Guidelines 9 Dec, cause E: the step opens on every variable at once.
+export const OVERVIEW = 'overview';
 
 export function questionsOf(ws) {
   return [...new Set(ws.answers.map((a) => a.question).filter((q) => q !== undefined && q !== null && q !== ''))];
@@ -139,7 +142,7 @@ function togetherView(ws, measure, against, { pick, askQuestion, question, isRea
   const head = `<tr><th scope="col">${esc(measure.name)}${inQuestion}</th>${tab.columns.map((c) => `<th scope="col">${against.yesNo ? `${esc(c)}: ${esc(against.name)}` : esc(c)}</th>`).join('')}</tr>`;
   const rows = tab.rows.map((r) => `<tr><th scope="row">${measure.yesNo ? '' : `<span class="valueNo">${r.number}</span> `}${esc(r.label)}</th>${r.counts.map((n, k) => `<td>${n}${percentOf(n, tab.totals[k])}</td>`).join('')}</tr>`).join('');
   const foot = `<tr><th scope="row">Answers in the column</th>${tab.totals.map((n) => `<td>${n}</td>`).join('')}</tr>`;
-  return `<div class="cmpTop"><div><h2>${esc(measure.name)} with ${esc(against.name)}</h2><span class="small">Answers read that have both, out of the answers in each column; % of the column</span></div></div>
+  return `${backHtml()}<div class="cmpTop"><div><h2>${esc(measure.name)} with ${esc(against.name)}</h2><span class="small">Answers read that have both, out of the answers in each column; % of the column</span></div></div>
     <div class="variablePick">${pick}${askQuestion}</div>
     <div class="variablePick"><span class="small">Columns</span>${againstPick(ws, measure, against)}</div>
     <div class="gridWrap" tabindex="0" role="region" aria-label="${esc(measure.name)} with ${esc(against.name)}"><table class="cmp crossTab"><caption class="srOnly">${esc(measure.name)} with ${esc(against.name)}: answers with both</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>
@@ -147,9 +150,44 @@ function togetherView(ws, measure, against, { pick, askQuestion, question, isRea
     <p data-help="Another code (co-occurrence)">Code co-occurrence: how often two codes or variables are on the same answer, on the whole answer or any part of it. It shows where codes meet, not why. Every pair is in the sheet “Codes together” of the counts spreadsheet.</p>`;
 }
 
+// Guidelines 9 Dec, cause E (design round E1, 12 of 19): overview first,
+// details on demand (Shneiderman 1996). Every variable's values by group in
+// one table, one bar per cell on the same 0 to 100 % scale (Cleveland and
+// McGill 1984), no tests: describing every variable by group is the first
+// table of a content analysis (Neuendorf 2017, ch. 8); a test belongs to the
+// table a hypothesis planned, opened from here.
+const backHtml = () => '<button class="btn small varBack" data-variable-overview data-focus="overview">‹ All variables</button>';
+
+function shareCell(n, total) {
+  if (!total) return '<td class="none"><span class="srOnly">no students</span></td>';
+  const percent = Math.round((n / total) * 100);
+  return `<td title="${n} of ${total} (${percent} %)">${rulerHtml(n, total)}<span class="srOnly">${n} of ${total}, ${percent} %</span></td>`;
+}
+
+function overviewHtml(ws, groups, list) {
+  const questions = questionsOf(ws);
+  const question = questionOf(ws);
+  const isRead = (id) => ws.project.readAnswers?.has(id) || ws.project.codes.codesOf(id).length > 0;
+  const open = (m) => `<button class="varOpen" data-open-measure="${esc(m.id)}" data-focus="measure-${esc(m.id)}">${esc(m.name)} ›</button>`;
+  const body = list.map((m) => {
+    const tab = crossTab(ws.project, m, { answers: ws.answers, groups, isRead, question });
+    if (m.yesNo) return `<tbody><tr class="varRow"><th scope="row">${open(m)}</th>${tab.rows[0].counts.map((n, k) => shareCell(n, tab.totals[k])).join('')}</tr></tbody>`;
+    const rows = tab.rows.map((r) => `<tr><th scope="row" class="varValue">${esc(r.label)}</th>${r.counts.map((n, k) => shareCell(n, tab.totals[k])).join('')}</tr>`).join('');
+    return `<tbody><tr class="varRow"><th scope="rowgroup" colspan="${groups.length + 1}">${open(m)}</th></tr>${rows}</tbody>`;
+  }).join('');
+  const inQuestion = question !== null ? ` · ${esc(ws.corpus.questionName(question) || String(question))}` : '';
+  const head = `<tr><th scope="col">Variable${inQuestion}</th>${groups.map((g) => `<th scope="col">${g.values.map(esc).join('<br>')}</th>`).join('')}</tr>`;
+  const askQuestion = questionPickHtml(ws, questions, question);
+  return `<div class="cmpTop"><div><h2>All variables by group</h2><span class="small">Students with each value, out of those read in each group, on one scale from 0 to 100 %. Press a variable for its table and test.</span></div></div>
+    ${askQuestion ? `<div class="variablePick">${askQuestion}</div>` : ''}
+    <div class="gridWrap varOverviewWrap" tabindex="0" role="region" aria-label="All variables by group"><table class="cmp crossTab varOverview"><caption class="srOnly">All variables by group: share of students with each value</caption><thead>${head}</thead>${body}</table></div>
+    <p data-help="All variables by group">Every variable and code by group in one table: the first look at the data in a content analysis (Neuendorf 2017). Each bar is the share of the group’s students read who have that value; the count is in the bar’s tooltip. There are no tests here. Open a variable to see its counts, 95 % intervals and the test your hypotheses planned.</p>`;
+}
+
 export function variablesView(ws, groups) {
   const list = measures(ws.project);
   if (!list.length) return '<p class="small">Codes and variables are counted by group here. You have none yet.</p>';
+  if ((!ws.variableShown || ws.variableShown === OVERVIEW) && !ws.compareAgainst) return overviewHtml(ws, groups, list);
   const measure = list.find((m) => m.id === ws.variableShown) ?? list[0];
   const questions = questionsOf(ws);
   const question = questionOf(ws);
@@ -171,13 +209,15 @@ export function variablesView(ws, groups) {
   const empty = tab.noValue?.some((n) => n > 0)
     ? `<tr class="noValueRow"><th scope="row">No value <span class="small">(not in the % or the test)</span></th>${tab.noValue.map((n) => `<td>${n}</td>`).join('')}</tr>` : '';
   const foot = `${median}<tr><th scope="row">${measure.yesNo ? 'Students read' : 'Students with a value'}</th>${tab.totals.map((n) => `<td>${n}</td>`).join('')}</tr>${empty}`;
-  return `<div class="cmpTop"><div><h2>${esc(measure.name)} by group</h2><span class="small">${measure.ordinal ? 'Values in order, lowest first. ' : ''}Students${question === null && questions.length > 1 ? ' with each value in any answer' : ''}, out of those ${measure.yesNo ? 'read' : 'with a value'} in each group; % of the column</span></div></div>
+  return `${backHtml()}<div class="cmpTop"><div><h2>${esc(measure.name)} by group</h2><span class="small">${measure.ordinal ? 'Values in order, lowest first. ' : ''}Students${question === null && questions.length > 1 ? ' with each value in any answer' : ''}, out of those ${measure.yesNo ? 'read' : 'with a value'} in each group; % of the column</span></div></div>
     <div class="variablePick">${pick}${askQuestion}</div>
     <div class="gridWrap" tabindex="0" role="region" aria-label="${esc(measure.name)} by group"><table class="cmp crossTab"><caption class="srOnly">${esc(measure.name)} by group: students per value</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>
     ${verdictHtml(ws, tab, comparisonOf(ws, measure, null, question), 'student', `${measure.name} by ${ws.compareBy.join(' and ')}${question !== null ? ` in ${ws.corpus.questionName(question) || String(question)}` : ''}`, isRead)}`;
 }
 
 export function wireVariables(body, ws) {
+  for (const b of $$('[data-open-measure]', body)) b.onclick = () => { ws.variableShown = b.dataset.openMeasure; ws.focusNext('overview'); ws.render(); };
+  for (const b of $$('[data-variable-overview]', body)) b.onclick = () => { const from = ws.variableShown; ws.variableShown = OVERVIEW; ws.compareAgainst = null; ws.focusNext(`measure-${from}`); ws.render(); };
   bindChoicePick(body, 'measure', (value, focus) => { ws.variableShown = value; ws.focusNext(focus); ws.render(); });
   for (const b of $$('[data-against]', body)) b.onclick = () => { ws.compareAgainst = againstOf(ws) ? null : firstOther(ws); ws.focusNext(b.dataset.focus); ws.render(); };
   bindChoicePick(body, 'against-measure', (value, focus) => { ws.compareAgainst = value; ws.focusNext(focus); ws.render(); });
