@@ -95,18 +95,38 @@ function routeSteps(container) {
   }));
 }
 
+// Design round 70 (Lane D, arriving on a step): the step opens at once
+// (round 63), the page starts at its top, focus stays on what was pressed
+// (the step in the list, or Next, so Enter walks on), and the arrival is
+// said: "Step 4 of 8, Generating initial themes." Where what was pressed
+// is gone (Next at the last step), focus goes to the step's title.
+export function arriveAt(container, open, at) {
+  const announce = $('#announce', container) ?? document.getElementById('announce');
+  const before = announce?.textContent ?? '';
+  open(at);
+  if (globalThis.scrollY > 0) globalThis.scrollTo(0, 0);
+  const pressed = document.activeElement;
+  if (!pressed || pressed === document.body || pressed.hidden || !container.contains(pressed)) $('#stepName', container)?.focus({ preventScroll: true });
+  if (!announce) return;
+  const of = $('#stepOf', container)?.textContent ?? '';
+  const name = $('#stepName', container)?.textContent ?? '';
+  const said = announce.textContent !== before ? ` ${announce.textContent}` : '';
+  announce.textContent = `${of ? `${of}, ` : ''}${name}.${said}`;
+}
+
 export function wireRoute(container, onStep, onOverview) {
-  for (const button of $$('.routeStep', container)) button.onclick = () => onStep(Number(button.dataset.step));
+  const go = (at) => arriveAt(container, onStep, at);
+  for (const button of $$('.routeStep', container)) button.onclick = () => go(Number(button.dataset.step));
   const toggle = $('#routeToggle', container);
   if (!toggle) return;
   toggle.onclick = onOverview;
   $('#nextStep', container).onclick = () => {
     const current = Number($('.routeStep[aria-current]', container)?.dataset.step ?? -1);
     const at = nextBuilt(routeSteps(container), current);
-    if (at >= 0) onStep(at);
+    if (at >= 0) go(at);
   };
   const back = $('#loopBack', container);
-  if (back) back.onclick = () => { if (back.dataset.to) onStep(Number(back.dataset.to)); };
+  if (back) back.onclick = () => { if (back.dataset.to) go(Number(back.dataset.to)); };
 }
 
 // Expert review RTA-05: the reflexive journal goes on after the first note,
