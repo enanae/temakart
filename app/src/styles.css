@@ -2342,6 +2342,13 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
    pressing a code moves nothing under the pointer. */
 .moveSlot{min-height:36px;display:flex;align-items:center}
 .moveHereLine{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+/* R16-F, over-budget screens (9 Dec): the Method sheet is a modal side sheet
+   while it lies over the work (ui/modalSheet.js): a scrim under it dims the
+   work behind (Material 3, modal side sheet). */
+.sheetScrim{display:none}
+@media (min-width:861px) and (max-width:1719px){
+  .sheetScrim:not([hidden]){display:block;position:fixed;inset:0;z-index:39;background:rgba(20,30,40,.32)}
+}
 
 /* Story B8 (design round 64): meaning units between the answer and the code
    field, each with its condensed meaning unit; the Not relevant reasons with
