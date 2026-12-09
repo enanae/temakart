@@ -41,3 +41,8 @@ test('only the closest few pairs show; the rest wait behind Show N more', () => 
   assert.match(src, /const PAIRS_SHOWN = 3;/);
   assert.match(src, /<details class="morePairs"[^`]*Show \$\{rest\.length\} more/);
 });
+
+test('the person picks which name stays: one button per name, each merging the other into it', () => {
+  const src = sourceOf('ui/coding/readCodeTab.js');
+  assert.match(src, /Merge into<\/span>\$\{keep\(first, second\)\}\$\{keep\(second, first\)\}/);
+});

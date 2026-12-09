@@ -410,9 +410,13 @@ function pairsHtml(ws, counts) {
   const students = new Map(counts.map((c) => [c.code, c.students]));
   const pairs = lookAlikePairs(counts.map((c) => c.code));
   if (!pairs.length) return '';
+  // The person picks the name that stays: with even counts the first one
+  // could be the misspelled one (Lane D, 9 Dec). The one more students
+  // have comes first.
+  const keep = (into, from) => `<button class="btn small pairKeep" data-merge-from="${esc(from)}" data-merge-into="${esc(into)}" data-arrow-cell data-focus="merge-${esc(from)}" aria-label="Merge “${esc(from)}” into “${esc(into)}”" title="${esc(into)}">${esc(into)}</button>`;
   const item = ([a, b]) => {
-    const [into, from] = students.get(b) > students.get(a) ? [b, a] : [a, b];
-    return `<li><span class="pairNames">${esc(into)} <span aria-hidden="true">·</span><span class="srOnly">and</span> ${esc(from)}</span><button class="btn small" data-merge-from="${esc(from)}" data-merge-into="${esc(into)}" data-arrow-cell data-focus="merge-${esc(from)}" aria-label="Merge “${esc(from)}” into “${esc(into)}”">Merge</button></li>`;
+    const [first, second] = students.get(b) > students.get(a) ? [b, a] : [a, b];
+    return `<li><span class="small pairInto">Merge into</span>${keep(first, second)}${keep(second, first)}</li>`;
   };
   const shown = pairs.slice(0, PAIRS_SHOWN);
   const rest = pairs.slice(PAIRS_SHOWN);

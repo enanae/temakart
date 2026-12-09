@@ -836,7 +836,6 @@ What it predicts in this data	baseline 2026-12-06
 What it shows	baseline 2026-12-06
 Possible duplicates	software: Google Contacts, Outlook (possible duplicates to merge)
 More possible duplicates	software: Google Contacts, Outlook (possible duplicates to merge)
-Merge	software: NVivo, ATLAS.ti, MAXQDA (merge codes)
 Merge “…” into “…”	plain: screen reader name of the Merge button for a pair of possible duplicates (design round Coming back tidy)
 What makes it different …	baseline 2026-12-06
 What separates them (critical aspects)	baseline 2026-12-06
