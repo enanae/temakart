@@ -376,6 +376,9 @@ Hybrid inductive and deductive	baseline 2026-12-06
 Id in the file	baseline 2026-12-06
 Id in the file: …	baseline 2026-12-06
 Import a codebook	baseline 2026-12-06
+Import search terms	plain: as "Import a codebook"; backlog 6.7, a term list (dictionary file) from an earlier study
+Form of	plain: column head in the Search terms sheet, the word a search word belongs to (backlog 6.7)
+Could not read “…”: …	plain: error when a file cannot be read
 Import a newer file from your partner	baseline 2026-12-06
 Import my own coding file	baseline 2026-12-06
 Import my partner’s coding file	baseline 2026-12-06

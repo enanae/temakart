@@ -171,21 +171,30 @@ function deidLine(deid) {
 // travel in the codebook and coding files, so a second coder codes the uses
 // of the same terms (Hsieh and Shannon 2005). One row per word, under the
 // search term's name (design round 61: one term, several words).
+// Backlog 6.7 (9 Dec 2026): the words added to a term in its concordance
+// travel too, each on its own row with the word it is a form of, so the
+// file is the term list to reuse with the next cohort (a dictionary file,
+// as in WordStat and LIWC) and a partner gets the same words.
 export const TERMS_SHEET = 'Search terms';
 export function searchTermsSheet(project) {
   const words = project.studiedWords ?? [];
   if (!words.length) return null;
-  return { name: TERMS_SHEET, rows: [['Search term', 'Word'], ...words.map((w) => [project.termName(w), w])] };
+  const rows = words.flatMap((w) => [[project.termName(w), w, ''], ...project.formsOf(w).map((f) => [project.termName(w), f, w])]);
+  return { name: TERMS_SHEET, rows: [['Search term', 'Word', 'Form of'], ...rows] };
 }
-// [{ term, word }] from a file's Search terms sheet, or [].
+// [{ term, word, formOf }] from a file's Search terms sheet, or []. A file
+// without the Form of column (made before 6.7, or by hand) has every word
+// as its own search word.
 export function readSearchTerms(sheets) {
-  const sheet = sheets.find((s) => s.name === TERMS_SHEET);
+  // A file of one sheet (such as a .csv made by hand) is read when it has a
+  // Word column.
+  const sheet = sheets.find((s) => s.name === TERMS_SHEET) ?? (sheets.length === 1 ? sheets[0] : null);
   if (!sheet) return [];
   // Rows as read from a file are keyed by the column names.
   const col = (name) => (sheet.columns ?? []).find((c) => clean(c).toLowerCase() === name) ?? null;
-  const term = col('search term'); const word = col('word');
+  const term = col('search term'); const word = col('word'); const of = col('form of');
   if (!word) return [];
-  return sheet.rows.map((r) => ({ term: clean(r[term ?? word]), word: clean(r[word]) })).filter((r) => r.word);
+  return sheet.rows.map((r) => ({ term: clean(r[term ?? word]), word: clean(r[word]), formOf: of ? clean(r[of]) : '' })).filter((r) => r.word);
 }
 
 // withCategories (round 16, side by side): the coding file also says

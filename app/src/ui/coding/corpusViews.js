@@ -335,6 +335,27 @@ export function wireFind(body, ws) {
   };
 }
 
+// Backlog 6.7: in summative content analysis, search terms from an earlier
+// study come in where terms are chosen; the file is the codebook file
+// Draft and exports saves, or any sheet called Search terms with the
+// columns Search term and Word.
+function termsImportHtml(ws) {
+  if (ws.project.method?.id !== 'sum') return '';
+  const names = [...new Set((ws.project.studiedWords ?? []).map((w) => ws.project.termName(w)))];
+  const chosen = names.length ? `<span class="small">Your search terms: ${names.map(esc).join(' · ')}</span>` : '';
+  return `<p class="termsImport"><label class="btn small make fileBtn">Import search terms
+    <input type="file" id="termsFile" data-focus="termsFile" accept=".xlsx,.xls,.ods,.csv" class="srOnly"></label>${chosen}</p>`;
+}
+
+export function wireTermsImport(body, ws) {
+  const input = $('#termsFile', body);
+  if (!input) return;
+  input.onchange = async () => {
+    const [file] = input.files;
+    if (file) ws.importSearchTerms(file.name, await file.arrayBuffer(), 'termsFile');
+  };
+}
+
 // groups: [] on the Words steps, where groups stay hidden.
 export function countsView(ws, groups, paneKey = 'counts') {
   const groupOf = new Map(groups.flatMap((g) => g.students.map((id) => [id, g.key])));
@@ -352,7 +373,7 @@ export function countsView(ws, groups, paneKey = 'counts') {
       <p data-help="What this shows and what it misses" data-computer="wordCounts">Words counted by the counting rules: with all forms of a word together, “samarbeid” and “samarbeidet” are one word; a compound such as “gruppearbeid” stays a word of its own. A word means different things in different answers. Placeholders are not counted. It needs no embedding model.</p>
     </div>`;
   }
-  const list = `${kwic ? findForm() : ''}${total}${rankedList(ws, words, shown, paneWord(paneKey))}${more}${oneStudent(ws, texts, out)}`;
+  const list = `${kwic ? findForm() : ''}${termsImportHtml(ws)}${total}${rankedList(ws, words, shown, paneWord(paneKey))}${more}${oneStudent(ws, texts, out)}`;
   return `<div class="keyWords countWords">
     ${rulesLine(ws)}
     ${kwic ? besidePane(list, paneKey, { quoting: false }) : `<div class="wordList">${list}</div>`}
@@ -362,6 +383,7 @@ export function countsView(ws, groups, paneKey = 'counts') {
 
 export function wireCounts(body, ws) {
   wireRulesLine(body, ws);
+  wireTermsImport(body, ws);
   wireFind(body, ws);
   wireWordList(body, ws);
   wireMore(body, ws);
