@@ -272,7 +272,7 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .kind .small{grid-column:2}
 .kind .theirData{color:var(--soft)} /* design round A3: what the authors work from, under the source */
 .mthDetail .yourFile{margin:0 0 6px;color:var(--ink)} /* design round A3: the file, once, above the procedures */
-.handIn{margin:0}.handIn p{margin:4px 0} /* design round A3, part 2: what the picked procedure would make */
+.handIn{margin:0}.handIn p{margin:6px 0 0}.handIn summary{cursor:pointer} /* design round A3, part 2: what the picked procedure would make */
 .draftPreview{margin:6px 0 0;padding:4px 0 4px 12px;border-left:3px solid var(--dblue);font-size:var(--t-sub);color:var(--soft)}
 .kind.on{border:2px solid var(--ink);padding:7px 11px;background:color-mix(in srgb,var(--green) 22%,white)} /* chosen = green, as a chosen method (laptop review 2) */
 .kind.on::before{border-color:var(--ink);background:radial-gradient(var(--ink) 40%,transparent 46%)}

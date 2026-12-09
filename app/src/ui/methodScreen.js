@@ -225,13 +225,17 @@ export function previewOf(state, shape) {
   return { product: productName(project), sentences };
 }
 
+// The product in one line; the methods section's opening one press away,
+// so the page stays within its words in view (route check, 260 on a laptop).
+let handInOpen = false;
 function previewHtml(state) {
   const preview = previewOf(state, fileShape);
   if (!preview) return '';
-  return `<div class="handIn"><h3 class="small">What you would hand in</h3>
-    <p><b>${esc(preview.product)}</b>, and a methods section that begins:</p>
-    <blockquote class="draftPreview">${preview.sentences.map(esc).join(' ')}</blockquote></div>`;
+  return `<details class="handIn"${handInOpen ? ' open' : ''}><summary>You would hand in: <b>${esc(preview.product)}</b></summary>
+    <p class="small">A methods section that begins:</p>
+    <blockquote class="draftPreview">${preview.sentences.map(esc).join(' ')}</blockquote></details>`;
 }
+const wireHandIn = (box) => { const d = $('details.handIn', box); if (d) d.ontoggle = () => { handInOpen = d.open; }; };
 
 // Design round A3: the person's file, said once, right above the
 // procedures, so each "Written for" line is read beside it. Counts only.
@@ -384,7 +388,9 @@ export function renderMethodScreen(container, options) {
     // view; on a phone page it follows the procedures.
     const handIn = state.open?.size ? '' : previewHtml(state);
     $('#handIn', container).innerHTML = onPage ? '' : handIn;
+    wireHandIn($('#handIn', container));
     detail.innerHTML = `${onPage ? pageHead() : ''}${detailHtml(state)}${onPage ? handIn : ''}`;
+    if (onPage) wireHandIn(detail);
     $('#mthBack', detail)?.addEventListener('click', leavePage);
     fillHelp($('#methodPageHelp', container), $('#methodPageHelpBtn', container), container);
     $('#startHelp', container).innerHTML = summaryText(state, canWait);
