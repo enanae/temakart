@@ -64,3 +64,19 @@ test('the workspace saves an undo point on every change, and keys skip text fiel
   assert.match(src, /this\.noteSaved\(\);/);
   assert.match(sourceOf('ui/coding/workspace/undo.js'), /closest\?\.\('input, textarea, select, \[contenteditable="true"\]'\)/);
 });
+
+test('round 77: Undo belongs to the step it was made on', async () => {
+  const ws = workspace();
+  ws.routeNav = { step: { label: 'Coding' } };
+  ws.change((p) => p.codeAnswer('a1', 'time'), 'Coded “time”.');
+  await tick();
+  ws.routeNav = { step: { label: 'Generating initial themes' } };
+  ws.undo();
+  assert.deepEqual(ws.project.codes.names(), ['time'], 'a change on another step is not taken back out of sight');
+  assert.equal(ws.said.textContent, 'Nothing to undo on this step.');
+  ws.routeNav = { step: { label: 'Coding' } };
+  ws.undo();
+  assert.deepEqual(ws.project.codes.names(), []);
+  ws.redo();
+  assert.deepEqual(ws.project.codes.names(), ['time']);
+});

@@ -4,7 +4,7 @@
 // question; the steps only the picked kind has are ringed. 2: at the last
 // step of the first sample's bracket, Next to the step after the round is
 // not offered (the bracket's foot holds the move on). 3: "Back to X" is not
-// shown beside "Again: X".
+// shown beside the move to the same step (since round 77, "Round 2: X").
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sourceOf } from './sourceText.js';
@@ -32,10 +32,10 @@ test('nothing is picked inside a method until pressed, and Start waits for it', 
   assert.match(src, /class="laterLine"/);
 });
 
-test('the step head leaves out Next after the round, and Back to beside Again', () => {
+test('the step head leaves out Next after the round, and offers no second door to the round\'s step', () => {
   const src = sourceOf('ui/frameRail.js');
   assert.match(src, /export function afterRound/);
-  assert.match(src, /input === loopFirst\(/);
+  assert.match(src, /input === round\) input = -1/);
   assert.match(sourceOf('styles.css'), /#nextStep\[data-after-round\]\{display:none\}/);
 });
 

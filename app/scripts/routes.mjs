@@ -440,7 +440,7 @@ async function chooseMethod(page, variant, run) {
 // Opens a step: with Next on a laptop, the row of steps at the bottom of a
 // phone, or else from the Project overview.
 async function openStep(page, run, label, useNext) {
-  if (useNext && await onScreen(page, `Next: ${label}`).count()) { await press(page, run, `Next: ${label}`); return; }
+  if (useNext && await onScreen(page, `Next step: ${label}`).count()) { await press(page, run, `Next step: ${label}`); return; }
   if (!(await onScreen(page, stepButton(label)).count())) await press(page, run, 'Overview');
   await press(page, run, stepButton(label));
 }

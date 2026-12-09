@@ -228,6 +228,7 @@ export class CodingWorkspace {
     const focusKey = this.takeFocusRequest() ?? document.activeElement?.closest?.('#tabBody [data-focus]')?.dataset.focus;
     refreshWordsToCheck(this);
     this.routeNav.follow(this.container, this.tab, { categories: this.categoryView, words: this.wordsView, compare: this.compareView, matrix: this.matrixView }[this.tab] ?? null);
+    if (this.undoStack) this.drawUndo(); // round 77: Undo shows on the step it was made on
     const progress = $('#progress', this.container);
     progress.hidden = this.tab !== 'code'; // one count, on the coding step only
     progress.textContent = ''; // the step's own count, in its unit (frameRail markCountLine)

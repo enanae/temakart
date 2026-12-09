@@ -12,6 +12,7 @@ import { stepStatus } from './stepStatus.js';
 import { stepProgress, ringSvg, progressWords, isFull, isView, isStarted, sampleOf, stepCount } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
+import { setForward, loopStartOf } from './routeBar.js';
 
 export const WIDE = '(min-width: 1024px)';
 
@@ -57,8 +58,8 @@ export function markRail(container, ws) {
   }
   markCountLine(container, ws);
   markWayPending(container, ws);
+  markBracket(container, ws); // before Next: the round's marks reach the bracket's foot
   markNext(container, ws);
-  markBracket(container, ws);
   placeProjectButtons(container);
   fitRailThings(container);
 }
@@ -70,7 +71,7 @@ function markWayPending(container, ws) {
   const pending = Boolean(ws.project.method?.pending);
   container.classList.toggle('wayPending', pending);
   const next = $('#nextStep', container);
-  if (pending && next) next.textContent = ws.project.method.pending === 'kind' ? 'Next: Choose how you get there' : 'Next: Choose where your codes come from';
+  if (pending && next) setForward(next, ws.project.method.pending === 'kind' ? 'Next: Choose how you get there' : 'Next: Choose where your codes come from');
 }
 
 // Design round 49 (8 Dec 2026, round 15 cause 1): whatever the method
@@ -147,12 +148,14 @@ function markNext(container, ws) {
   // Design round 42: a full count makes the next step the main move.
   if (matchMedia(WIDE).matches && isFull(progress)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;
   noteFinished(container, ws, isFull(progress));
-  markAfterRound(next, ws);
   let input = matchMedia(WIDE).matches ? thinInput(ws) : -1;
-  // Round 78: "Back to X" beside "Again: X" was one move twice (and wrapped
-  // the step head onto a second row at the first code). Again goes there.
-  if (input >= 0 && input === loopFirst(ws.routeNav.steps, ws.routeNav.current)) input = -1;
+  const round = roundDoor(ws);
+  markAfterRound(next, ws, round);
+  // Round 78, round 77: one door to a step. A round that goes back to the
+  // step this one is built on takes the slot; no second "Back" to it.
+  if (input >= 0 && input === round) input = -1;
   markInputBack(container, ws, input, isStarted(progress));
+  markRoundRow(container, ws, round);
   markNextRuler(next, ws, step, input);
 }
 
@@ -168,15 +171,46 @@ export function afterRound(ws) {
   const bracket = sample ? bracketOf(steps, sample) : null;
   return Boolean(bracket?.foot && ws.codeRemaining && current === bracket.to);
 }
-// The loop's first step when this is the loop's last (routeBar's Again).
-function loopFirst(steps, current) {
-  if (!steps[current]?.inLoop || steps[current + 1]?.inLoop) return -1;
-  let first = current;
-  while (first > 0 && steps[first - 1].inLoop) first -= 1;
-  return first < current ? first : -1;
+
+// Round 77 (Lane D with Lane A, 9 Dec; walk 11 of 18, both experts): where
+// the method revises what the first sample was coded with, that round is
+// the move it expects next, so it takes the forward slot: Mayring's
+// defined loop goes back to its first step (Mayring 2014: revise the
+// categories after part of the material); Hsieh and Shannon's directed
+// analysis goes back to the codebook the sample was coded with (2005:
+// revise the coding scheme). The step index, or -1. Elsewhere (Elo and
+// Kyngäs: familiarisation, then open coding) the bracket's foot holds the
+// move on at the round's end, as in round 78.
+export function roundDoor(ws) {
+  if (!afterRound(ws)) return -1;
+  const { steps } = ws.routeNav;
+  const bracket = bracketOf(steps, ws.project.activeSample);
+  return bracket.loop || steps[bracket.from].tool === 'codeCards' ? bracket.from : -1;
 }
-function markAfterRound(next, ws) {
+
+function markAfterRound(next, ws, round) {
+  delete next.dataset.to;
+  if (round >= 0) {
+    // "Round", the step list's own word for the bracket ("Round 1 · first
+    // sample"); the step keeps the method's name. Codes stay as they are.
+    setForward(next, `Round ${ws.project.round + 1}: ${ws.routeNav.steps[round].label}`, 'Your codes are kept');
+    next.dataset.to = String(round);
+    next.hidden = false;
+    delete next.dataset.afterRound;
+    return;
+  }
   if (afterRound(ws)) next.dataset.afterRound = ''; else delete next.dataset.afterRound;
+}
+
+// Round 77: the step list agrees with the slot. The row the round goes
+// back to is marked, and the bracket's foot is drawn as a plain row while
+// the slot holds the round; at a loop's last step with no round due, the
+// loop's first row is marked, so another round is one press (GT22).
+function markRoundRow(container, ws, round) {
+  const { steps, current } = ws.routeNav;
+  const row = round >= 0 ? round : loopStartOf(steps, current);
+  for (const button of $$('.routeStep', container)) button.classList.toggle('roundNext', Number(button.dataset.step) === row);
+  $('#codeRemaining', container)?.classList.toggle('roundLater', round >= 0);
 }
 
 // Design round "Moving on early" (9 Dec, round 18 fresh eyes: all three
@@ -203,8 +237,8 @@ export function thinInput(ws) {
   return -1;
 }
 
-// "Back to step N" beside Next, washed like any other move (round 19: a
-// filled Back read as "go backwards"; Next keeps the fill).
+// "Back to step N", never filled (round 19: a filled Back read as "go
+// backwards"); since round 77 a plain link above the title.
 function markInputBack(container, ws, input, started) {
   const button = $('#inputBack', container);
   if (!button) return;
@@ -219,11 +253,10 @@ function markInputBack(container, ws, input, started) {
     return;
   }
   const step = steps[input];
-  // The step's number, short, so the row of moves never wraps; its name
-  // is read out and shown on hover, and is in the step list beside it.
-  button.textContent = step.number ? `Back to step ${step.number}` : `Back to ${step.label}`;
-  button.setAttribute('aria-label', `Back to ${step.label}`);
-  button.title = step.label;
+  // Round 77: a plain link on the line above the title, the arrow before
+  // the words and not read out; the line has room for the step's name.
+  const words = step.number ? `Back to step ${step.number}: ${step.label}` : `Back to ${step.label}`;
+  button.innerHTML = `<span aria-hidden="true">← </span>${esc(words)}`;
   button.dataset.to = String(input);
   button.dataset.at = String(current);
   button.hidden = false;
@@ -268,7 +301,7 @@ function noteFinished(container, ws, full) {
     mark($('.routeStep[aria-current] .railRing', container));
     mark($('#nextStep', container));
     const said = $('#announce', container);
-    const next = $('#nextStep', container)?.textContent ?? '';
+    const next = $('#nextStep', container)?.dataset.label ?? '';
     if (said) said.textContent = `${said.textContent.trim()} That was the last of this step.${next ? ` ${next}.` : ''}`.trim();
   }, 0);
 }
