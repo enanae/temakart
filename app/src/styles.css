@@ -252,6 +252,7 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 /* which method are you using (epic H1) */
 .mthCols{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:28px;align-items:start;margin:8px 0 20px}
 .mthList{display:grid;gap:16px}
+.asking .mthCols{grid-template-columns:minmax(0,760px)}.asking .mthList,.asking #expectBox{display:none}
 .mthGroup{display:grid;gap:8px}
 .mthGroup h2{margin:0;font-size:var(--t-body)}
 .mthGroup h2 .small{font-weight:400}
@@ -2480,3 +2481,6 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .matrixWhole .matrixTable thead th:first-child{z-index:3}
 /* Round 79: while the way waits, only De-identify is listed */
 .wayPending #routeList li:has(.routeStep:not([data-step="0"])),.wayPending #routeList .bracketLabel,.wayPending #routeList .bracketFoot{display:none}
+
+/* Lane C, round 19 walk: the alpha target beside how the coding files travel */
+.cmpTop>div:has(>.coderTop){flex:1}.coderTop{display:flex;flex-wrap:wrap;gap:0 40px;align-items:end}.coderTop .hdAlpha{width:380px}

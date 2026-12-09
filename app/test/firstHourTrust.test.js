@@ -56,3 +56,12 @@ test('round 79: the way can wait until step 2, and is asked on the way past De-i
   const again = new Project(JSON.parse(JSON.stringify(project.toJSON())));
   assert.equal(again.method.kind, 'mayringInductive');
 });
+
+test('fifth measure: the second visit before step 2 asks only the open question', () => {
+  const src = sourceOf('ui/methodScreen.js');
+  assert.match(src, /const asking = Boolean\(current\?\.pending\)/);
+  assert.match(src, /before step 2` : 'Which method are you using\?'/);
+  assert.match(src, /'Back to step 1'/);
+  assert.match(src, /'Go to step 2'/);
+  assert.match(sourceOf('styles.css'), /\.asking \.mthList,\.asking #expectBox\{display:none\}/);
+});

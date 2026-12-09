@@ -74,6 +74,9 @@ export function continueTarget(ws) {
   return planned >= 0 ? { at: planned, planned: true } : { at: ws.workStep ?? ws.routeNav.current, planned: false };
 }
 
+// The button names the step, not only its number (sixth measure, 3 of 3:
+// a memo saying "group the codes into categories" beside "Continue at
+// step 3" read as two places, while step 3 is Inductive category formation).
 function lastTimeHtml(ws) {
   const { steps } = ws.routeNav;
   const step = steps[ws.workStep ?? ws.routeNav.current];
@@ -93,7 +96,7 @@ function lastTimeHtml(ws) {
   const plannedLine = go.planned ? ` · planned next: step ${goStep.number}, ${esc(goStep.label)}` : '';
   const memoLine = newest ? `<p class="homeLastMemo"><span class="small">Your last memo, ${esc(memoWhen(at))}${plannedLine}</span><br>${esc(shown)}</p>` : '';
   return `<section class="homeWhere" aria-label="Where you stopped"><p>You were at <b>${esc(where)}</b>.${last}</p>${memoLine}
-    <div class="nav"><button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Continue at ${esc(goStep.number ? `step ${goStep.number}` : goStep.label)}${go.planned ? ', as planned' : ''}</button></div></section>`;
+    <div class="nav"><button class="btn go" id="homeCarryOn" data-focus="homeCarryOn">Continue at ${esc(goStep.number ? `step ${goStep.number}: ${goStep.label}` : goStep.label)}${go.planned ? ', as planned' : ''}</button></div></section>`;
 }
 
 // What the session did, in one sentence, or nothing when it coded nothing.
@@ -161,10 +164,13 @@ function gridHtml(ws) {
 export function renderHomeTab(body, ws) {
   const people = new Set(ws.answers.map((a) => a.personId)).size;
   const questions = new Set(ws.answers.map((a) => a.question)).size;
-  const read = ws.project.readIds();
+  // First hour measured a sixth time (9 Dec, 3 of 3): "read 800" in this
+  // line beside "620 of 1,195 answers coded" in the step list asked which
+  // to trust. What was read and coded is shown once, together, per
+  // question under Your data.
   body.innerHTML = `<div class="homePage">
     ${titleWithHelpHtml('<h1 class="homeTitle" id="homeTitle" tabindex="-1" data-focus="homeTitle">Project overview</h1>', 'homeHelp')}
-    <p class="lede">${esc(ws.fileName ?? '')}: ${plural(ws.answers.length, 'answer')} from ${plural(people, personWord(ws))} to ${plural(questions, 'question')}. You have read ${plural(ws.answers.filter((a) => read.has(a.id)).length, 'answer')}.</p>
+    <p class="lede">${esc(ws.fileName ?? '')}: ${plural(ws.answers.length, 'answer')} from ${plural(people, personWord(ws))} to ${plural(questions, 'question')}.</p>
     ${lastTimeHtml(ws)}
     <div class="homeCols">
       <div class="homeCol">${stepsHtml(ws)}${memosHtml(ws)}</div>

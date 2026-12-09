@@ -1684,3 +1684,5 @@ Next: Choose where your codes come from	plain: Next + the method screen's own qu
 All students	plain: Counts per category switch, count over the whole sample (round 19 over-limit fix, 2026-12-09)
 Count over	plain: screen reader name for the Counts per category switch (round 19, 2026-12-09)
 Students with each …	field: Mayring 2014 summative step, frequency of each category across the sample (round 19, 2026-12-09)
+Back to step 1	plain: same form as "Back to step N" (design round Moving on early); fifth first-hour measure: the second visit before step 2 goes back to De-identify
+Go to step 2	plain: same form as "Go to step N" (baseline); fifth first-hour measure: the second visit asks only the open question
