@@ -1609,3 +1609,9 @@ Marked a meaning unit	field: Graneheim and Lundman 2004; audit trail line (desig
 Marked not relevant: … (…)	field: Hsieh and Shannon 2005; audit trail line (design round 64)
 Marked text as relevant, to code (…)	field: Hsieh and Shannon 2005; audit trail line (design round 64)
 Took the relevance mark off (…)	plain: audit trail line, undo of a relevance mark (design round 64)
+Undo: …	software: Apple HIG and Microsoft menus name what Undo takes back ("Undo Typing"); design round 69
+Undo (Ctrl+Z)	software: the platform undo key on Windows and Linux (Cmd+Z on a Mac); design round 69
+Undid	plain: audit trail line for an undone change (audit trail: Lincoln and Guba 1985); design round 69
+Redid	plain: audit trail line for a change done again after Undo; design round 69
+Undone	software: spoken after an undo (WCAG 4.1.3 status message); design round 69
+Done again	plain: spoken after a redo (Ctrl+Shift+Z); design round 69

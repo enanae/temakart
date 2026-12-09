@@ -53,6 +53,7 @@ import { WorkspaceCoders } from './workspace/coders.js';
 import { WorkspaceMemosSimilar } from './workspace/memosSimilar.js';
 import { WorkspaceCategories } from './workspace/categories.js';
 import { WorkspaceNegativeCases } from './workspace/negativeCases.js';
+import { WorkspaceUndo } from './workspace/undo.js';
 
 const TABS = [
   ['home', 'Project overview', renderHomeTab],
@@ -140,6 +141,7 @@ export class CodingWorkspace {
     if (!opening) this.markRead(this.current);
     this.workStep = this.project.workStep ?? this.routeNav.current; // the step of the last real work, kept with the project (re-entry walk; design round 29)
     this.mount();
+    this.startUndo(); // design round 69
     this.announce();
   }
 
@@ -322,6 +324,7 @@ export class CodingWorkspace {
     const label = this.routeNav.steps[this.workStep]?.label;
     if (label) this.project.workedSteps.add(label); // design round 33: the step's mark shows work, not a visit
     this.project.noteWork(); // design round 41: work after a plan ends it
+    this.undoPoint(); // design round 69: the state before this change can come back
     this.save();
     markRail(this.container, this);
   }
@@ -337,6 +340,7 @@ export class CodingWorkspace {
       project: this.project,
       about: { fileName: this.fileName, savedAt: Date.now() },
     });
+    this.noteSaved();
   }
 
   // ---- answers and students ----
@@ -416,7 +420,7 @@ export class CodingWorkspace {
 }
 
 // The methods kept in ui/coding/workspace/, one file per area of work.
-for (const part of [WorkspaceReading, WorkspaceCoding, WorkspaceCodebook, WorkspaceCoders, WorkspaceMemosSimilar, WorkspaceCategories, WorkspaceNegativeCases]) {
+for (const part of [WorkspaceReading, WorkspaceCoding, WorkspaceCodebook, WorkspaceCoders, WorkspaceMemosSimilar, WorkspaceCategories, WorkspaceNegativeCases, WorkspaceUndo]) {
   const { constructor, ...methods } = Object.getOwnPropertyDescriptors(part.prototype);
   Object.defineProperties(CodingWorkspace.prototype, methods);
 }
