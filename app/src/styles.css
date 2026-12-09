@@ -2256,6 +2256,20 @@ summary.btn::-webkit-details-marker{display:none}
 blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(--paper));border-radius:6px}
 .quoteWho{display:inline-flex;gap:4px;align-items:center;margin:2px 0 6px;padding:2px 0;border:0;background:none;color:var(--soft);font:inherit;cursor:pointer}
 .quoteWho:hover{color:var(--ink);text-decoration:underline}
+/* Guidelines 9 Dec (design round, Counts per code per group): one tile per
+   variable, small multiples; darker = larger share; hatched = no student read.
+   Press a tile for its table and test. */
+.varTiles{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 12px}
+.varTile{display:grid;gap:5px;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:1px solid transparent;border-radius:8px;padding:8px;cursor:pointer}
+.varTile:hover{border-color:var(--line);background:var(--paper)}
+.varTileName{font-weight:700}
+.varTileGrid{display:grid;gap:1px;grid-auto-rows:7px}
+.varTileGrid i{display:block;background:#f1f1f2;border-radius:1px}
+.varTileGrid i[style]{background:color-mix(in srgb,var(--dblue) var(--s),#f1f1f2)}
+.varTileGrid i.none{background:repeating-linear-gradient(135deg,transparent 0 2px,var(--line) 2px 3px)}
+.thingH{font-size:var(--t-foot);font-weight:600;color:var(--dblue)}
+.fewNote{margin:6px 0 0}
+.varBack{margin-bottom:8px}
 /* R16-C: tick accounts and place them together, on a line that is always there. */
 .accountBatch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:4px 0 10px}
 .accountBatch label{display:inline-flex;align-items:center;gap:6px}
@@ -2313,3 +2327,6 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .laterMark{display:inline-block;font-size:var(--t-foot);color:var(--ink);background:color-mix(in srgb,var(--green) 22%,#fff);border-radius:6px;padding:1px 8px;margin-left:6px;white-space:normal}
 .selectionRule .ruleMark{margin:0 0 2px;color:var(--soft)}
 .selectionRule.reviseRule .ruleMark{color:var(--ink);background:color-mix(in srgb,var(--yellow) 45%,#fff);border-radius:6px;padding:1px 8px;justify-self:start}
+/* Round 16 B4: the measuring page (measure.html). */
+.measurePage table{border-collapse:collapse;margin:8px 0}
+.measurePage th,.measurePage td{text-align:left;padding:3px 12px 3px 0;vertical-align:top}
