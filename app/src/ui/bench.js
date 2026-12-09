@@ -46,7 +46,8 @@ export function fitBench(container, key = '') {
 // button reads as "scroll for more", not as missing.
 const scrollParts = (body) => [body, ...body.querySelectorAll('.pane')];
 function markMore(part) {
-  part.classList.toggle('moreBelow', part.scrollHeight - part.scrollTop - part.clientHeight > 4);
+  const bounded = part.classList.contains('boundList') || part.matches('#tabBody, .pane');
+  part.classList.toggle('moreBelow', bounded && part.scrollHeight - part.scrollTop - part.clientHeight > 4);
 }
 let scrollWatch = null;
 function watchScroll(container) {
@@ -84,7 +85,7 @@ export function keepInView(element, block = 'center') {
 // inside. The page still scrolls as one, and a list hands the wheel back to
 // the page at its ends, so no part of the screen is dead to the wheel (the
 // trap of PR 219).
-export const LONG_LISTS = '.codingForm, .deidGroups, .ctAnswers, .famCluster:not(.ctGroup) .famAnswers, .famInterview, .loose .codes, .boardWrap > .cats, .bookList, .book .codeCard, .focusList, .recodeButtons, .relateList, .chartRows';
+export const LONG_LISTS = '.codingForm, .codeRows:not(.codingForm .codeRows), .focusAnswers, .deidGroups, .ctAnswers, .famCluster:not(.ctGroup) .famAnswers, .famInterview, .loose .codes, .boardWrap > .cats, .bookList, .book .codeCard, .focusList, .recodeButtons, .relateList, .chartRows';
 const LAPTOP = '(min-width: 1024px) and (min-height: 560px)';
 const kept = new Map(); // where each list was scrolled to, so a redraw keeps the place
 const seen = new WeakSet();
@@ -111,8 +112,9 @@ export function fitLists(container) {
       seen.add(list);
       const key = keyOf(list);
       if (long && kept.has(key)) list.scrollTop = kept.get(key);
-      list.addEventListener('scroll', () => kept.set(key, list.scrollTop), { passive: true });
+      list.addEventListener('scroll', () => { kept.set(key, list.scrollTop); markMore(list); }, { passive: true });
     }
+    markMore(list);
   }
 }
 // Fits again after any redraw (a step drawing only its own part, too) and
