@@ -307,6 +307,12 @@ async function startReading(file, session) {
   // read) is kept with the step.
   const keepStep = (i) => {
     if (steps[i]?.home) project.visitedSteps.add(steps[i].label);
+    // Round 79: a method whose way was left for later asks for it on the
+    // way past De-identify, before that step's work starts.
+    if (project.method?.pending && steps[i]?.number && steps[i].tool !== 'deidentify') {
+      queueMicrotask(() => chooseMethod({ waiting: true }));
+      return;
+    }
     if (project.step === i) return;
     project.step = i;
     if (workspace) workspace.save();
@@ -399,7 +405,7 @@ async function startReading(file, session) {
 
   // The Method button, and the one-time note on a project from before
   // methods: the method screen covers the workspace until a choice.
-  function chooseMethod() {
+  function chooseMethod({ waiting = false } = {}) {
     choosingMethod = true;
     places.record('method', chooseMethod);
     atTop();
@@ -412,8 +418,21 @@ async function startReading(file, session) {
       current: project.method && { ...project.method, help: project.help },
       resets: project.methodResets,
       preconceptions: project.expectation?.text ?? '',
-      onCancel: back,
+      onCancel: () => {
+        // Round 79: back to De-identify, where the route waits for the choice.
+        if (waiting) project.step = Math.max(0, steps.findIndex((s) => s.tool === 'deidentify'));
+        back();
+      },
       onChoose: (method, preconceptions) => {
+        if (project.method?.pending) {
+          project.chooseMethod(method, preconceptions);
+          steps = routeOf(project);
+          const deid = steps.findIndex((s) => s.tool === 'deidentify');
+          project.step = steps.findIndex((s, k) => k > deid && s.number);
+          workspace.save();
+          back();
+          return;
+        }
         // Round 6, T7: a new method keeps the person on the same tool when
         // its route has that tool too; otherwise it starts at step 1.
         const was = steps[project.step]?.tool;

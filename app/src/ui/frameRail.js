@@ -19,7 +19,8 @@ export const WIDE = '(min-width: 1024px)';
 export function railHeadHtml(project) {
   const method = project.method && methodById(project.method.id);
   if (!method) return '';
-  const kind = kindOf(method, project.method.kind);
+  // Round 79: while the way waits until step 2, no kind is named.
+  const kind = project.method.pending ? null : kindOf(method, project.method.kind);
   return `<p class="railMethod"><b>${esc(method.name)}</b>${kind?.cite ? `<span class="small">${esc(kind.cite)}</span>` : ''}</p>`;
 }
 
@@ -55,10 +56,21 @@ export function markRail(container, ws) {
     measure.hidden = !text;
   }
   markCountLine(container, ws);
+  markWayPending(container, ws);
   markNext(container, ws);
   markBracket(container, ws);
   placeProjectButtons(container);
   fitRailThings(container);
+}
+
+// Round 79: while the way (kind) waits until step 2, the list shows only
+// De-identify (the steps after it depend on the way), and Next says what
+// comes next: the choice.
+function markWayPending(container, ws) {
+  const pending = Boolean(ws.project.method?.pending);
+  container.classList.toggle('wayPending', pending);
+  const next = $('#nextStep', container);
+  if (pending && next) next.textContent = ws.project.method.pending === 'kind' ? 'Next: Choose how you get there' : 'Next: Choose where your codes come from';
 }
 
 // Design round 49 (8 Dec 2026, round 15 cause 1): whatever the method

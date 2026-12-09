@@ -2472,3 +2472,5 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .matrixWhole .matrixTable{max-height:calc(100vh - 140px);overflow:auto;position:relative} /* holds the hidden "not indexed" labels inside the frame */
 .matrixWhole .matrixTable thead th{position:sticky;top:0;z-index:2;background:var(--paper)}
 .matrixWhole .matrixTable thead th:first-child{z-index:3}
+/* Round 79: while the way waits, only De-identify is listed */
+.wayPending #routeList li:has(.routeStep:not([data-step="0"])),.wayPending #routeList .bracketLabel,.wayPending #routeList .bracketFoot{display:none}
