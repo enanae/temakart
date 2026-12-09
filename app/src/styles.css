@@ -2172,6 +2172,15 @@ th small.readOf .ruler{width:100%;max-width:90px}
 .evidenceRow{display:flex;flex-wrap:wrap;margin-top:6px;gap:6px}
 .evidenceTally{margin-left:8px;color:var(--soft)}
 .accountAgain,.chartAgain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0}
+/* Story B6 (word forms): forms joined under a word, shown under its row; each form is a small button that separates it; a form with two readings is an outlined chip (not dashed: the computer did not suggest anything); the counting rule in the rules sheet. */
+.rowForms{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:2px;color:var(--soft)}
+.formsOf{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.formApart{font:inherit;font-size:.85em;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
+.formApart:hover{border-color:var(--pencil)}
+.twoReadings{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:1px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+fieldset.countAs{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
+fieldset.countAs legend{font-weight:600;padding:0 4px}
+fieldset.countAs label{display:block;margin:4px 0}
 /* R16-A (round 16 cause A, one count, one place): each listed thing under a
    step shows how far it is with the step's own ring, at the right, beside
    at most one number in the unit of the step's screen. */

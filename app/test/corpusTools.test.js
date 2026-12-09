@@ -58,7 +58,10 @@ test('the report names the corpus tools that were used, with their settings (C5)
   assert.equal(corpusLine(project), '');
   project.useCorpusTool('keyness');
   project.useCorpusTool('concordance');
-  assert.equal(corpusLine(project), 'The corpus tools used were the concordance (keyword in context) and keywords by keyness (log-likelihood with a cut-off of 3.84, and log ratio; words used by fewer than 3 students left out). Placeholders from de-identification were not counted.');
+  project.setCountWordsAs('forms');
+  assert.equal(corpusLine(project), 'The corpus tools used were the concordance (keyword in context) and keywords by keyness (log-likelihood with a cut-off of 3.84, and log ratio; words used by fewer than 3 students left out), with each word counted as written. Placeholders from de-identification were not counted.');
+  project.setCountWordsAs('lemmas');
+  assert.match(corpusLine(project), /with all forms of a word counted together \(lemmatisation with Norsk ordbank bokmål/, 'design round 63: the dictionary is named');
 });
 
 // Round 4, R18: spoken fillers are a second stop list, off by default,

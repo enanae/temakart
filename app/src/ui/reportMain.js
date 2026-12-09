@@ -3,6 +3,7 @@
 // (Gale and colleagues 2013); summative content analysis in word counts
 // and lines in context (Hsieh and Shannon 2005). Text the person wrote
 // shows with its placeholders.
+import { wordHeadOf } from './lexicon.js';
 import { esc } from './dom.js';
 import { plural } from './plural.js';
 import { matrixTables, CELL } from '../core/frameworkMatrix.js';
@@ -36,7 +37,7 @@ export function matrixHtml(ws, context) {
 
 // quotesHtml(quotes, where): the quotes, as the Report step shows them.
 export function wordsHtml(ws, context, quotesHtml) {
-  const tables = studiedWordTables(ws.project, shownUnits(ws), context);
+  const tables = studiedWordTables(ws.project, shownUnits(ws), { ...context, head: wordHeadOf(ws) });
   if (!tables.length) {
     return `<p>No search terms yet. Open a word’s concordance (from ${esc(ws.routeNav.nameOf(['wordCounts'], 'Word frequencies'))}, or by selecting a word in an answer) and press <b>Add to search terms</b>.</p>`;
   }

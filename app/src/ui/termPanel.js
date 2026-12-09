@@ -10,7 +10,8 @@ import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { wordKey, quoteOfLine } from '../core/studiedWords.js';
 import { toolOn } from '../core/route.js';
-import { termWords, usesByWord, drawTermSample, termCheckOf, termCheckSentence, wordOfUse } from '../core/termCheck.js';
+import { termWords, usesByWord, drawTermSample, termCheckOf, termCheckSentence, wordOfUse, firstUse } from '../core/termCheck.js';
+import { wordHeadOf } from './lexicon.js';
 
 // Story B1: the words of a term changed. Where the method codes the uses
 // (summative content analysis), the answers whose uses were coded under the
@@ -45,7 +46,7 @@ export function answersOfTexts(ws, texts) {
 function wordsHtml(ws, key, found, texts) {
   const words = termWords(ws.project, key);
   const { answerOf } = answersOfTexts(ws, texts);
-  const { list } = usesByWord(words, found?.lines ?? [], answerOf);
+  const { list } = usesByWord(words, found?.lines ?? [], answerOf, wordHeadOf(ws));
   const total = Math.max(1, list.reduce((n, w) => n + w.uses, 0));
   const bar = list.map((w, i) => (w.uses ? `<span style="width:${(w.uses / total) * 100}%;background:${colourOf(i)}"></span>` : '')).join('');
   const tags = list.map((w, i) => `<li class="termWord" style="--c:${colourOf(i)}"><b>${esc(w.word)}</b> <span class="small">${w.uses}</span>${i ? `<button class="tagX" data-remove-form="${esc(w.word)}" data-focus="form-${esc(w.word)}" aria-label="Take ${esc(w.word)} out of this search term">×</button>` : ''}</li>`).join('');
@@ -89,8 +90,8 @@ function dotsHtml(check, words, answersById) {
   const misfitWords = new Map();
   for (const x of check.sample.filter((s) => s.hit && s.fits === false)) {
     const text = answersById.get(x.id)?.parts.join(' ') ?? '';
-    const match = text.match(new RegExp(`(?<![\\p{L}\\p{N}])(?:${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})[\\p{L}\\p{N}-]*`, 'iu'));
-    const word = match ? wordOfUse(words, match[0]) : words[0];
+    const use = firstUse(words, text, wordHeadOf(ws));
+    const word = use ? wordOfUse(words, use, wordHeadOf(ws)) : words[0];
     misfitWords.set(word, (misfitWords.get(word) ?? 0) + 1);
   }
   const brought = [...misfitWords].map(([w, n]) => `${esc(w)} ${n}`).join(', ');

@@ -5,7 +5,7 @@
 // counted, the codes applied to the answers that use it, and the lines the
 // person chose as quotes. It reads the text as shown, so a word hidden by
 // de-identification is never counted.
-import { keywordInContext, patternFor } from './concordance.js';
+import { keywordInContext } from './concordance.js';
 import { groupStudents } from './groups.js';
 import { quoteText, piecesOfAnswer, piecesText, originalPlace, trimmedRange, wordsIn } from './quotes.js';
 import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
@@ -18,12 +18,12 @@ export const wordKey = (word) => word.trim().toLocaleLowerCase('nb');
 // studied word, in the order chosen: { word, forms, uses, students,
 // groups: [{ label, uses, students, of }], meanings: [{ code, students }],
 // lines: [quote] }.
-export function studiedWordTables(project, texts, { answers, answersById, groupNames }) {
+export function studiedWordTables(project, texts, { answers, answersById, groupNames, head = null }) {
   const people = [...new Map(answers.map((a) => [a.personId, a])).values()];
   const groups = groupNames.length ? groupStudents(people.map((a) => ({ id: a.personId, groups: a.background ?? {} })), groupNames) : [];
   return project.studiedWords.map((word) => {
     const forms = project.formsOf(word);
-    const found = keywordInContext(texts, word, forms);
+    const found = keywordInContext(texts, word, forms, head);
     const usesBy = new Map(); // personId -> uses
     const answerIds = new Set();
     for (const line of found.lines) {
@@ -38,7 +38,7 @@ export function studiedWordTables(project, texts, { answers, answersById, groupN
       uses: g.students.reduce((sum, id) => sum + (usesBy.get(id) ?? 0), 0),
     }));
     const check = termCheckOf(project, word);
-    return { word, name: project.termName?.(word) ?? word, check: check?.done ? check : null, forms, uses: found.uses, students: found.students, groups: byGroup, meanings: meaningsOf(project, answersById, answerIds), lines: linesOf(project, answersById, word, forms) };
+    return { word, name: project.termName?.(word) ?? word, check: check?.done ? check : null, forms, uses: found.uses, students: found.students, groups: byGroup, meanings: meaningsOf(project, answersById, answerIds), lines: linesOf(project, answersById, word, forms, head) };
   });
 }
 
@@ -58,13 +58,11 @@ function meaningsOf(project, answersById, answerIds) {
 }
 
 // The quotes that hold a use of the word: the lines chosen for it.
-function linesOf(project, answersById, word, forms) {
-  const pattern = patternFor(word, forms);
+function linesOf(project, answersById, word, forms, head) {
   return project.quotes.quotes.filter((quote) => {
     const answer = answersById.get(quote.answerId);
     if (!answer) return false;
-    pattern.lastIndex = 0;
-    return pattern.test(quoteText(project.deid, quote, answer.text));
+    return keywordInContext([{ text: quoteText(project.deid, quote, answer.text) }], word, forms, head).uses > 0;
   });
 }
 
@@ -120,7 +118,7 @@ export function studiedWordsWorkbook(project, tables, { numbers, answersById, gr
     }))];
   return { texts, sheets: [{ name: 'Word counts', rows: counts }, { name: 'Concordance lines', rows: lines }, { name: 'About', rows: [
     ['About', ''],
-    ['Word counts', 'Uses and students for each word studied, in all answers and in each group. A word counts at the start of a longer word, and so do the forms added in the concordance. Words hidden by de-identification are not counted.'],
+    ['Word counts', 'Uses and students for each word studied, in all answers and in each group, by the counting rules: the word, its other forms when all forms of a word count together, and the forms added in the concordance (a * matches any letters). Words hidden by de-identification are not counted.'],
     ['Codes', 'The codes applied to the answers that use the word: what its uses were read to mean (latent content, Hsieh and Shannon 2005).'],
     ['Concordance lines', 'The quotes chosen that hold a use of the word.'],
   ] }] };

@@ -161,6 +161,8 @@ function buildStatic() {
   copy(path.join(APP, 'public/isolation-sw.js'), path.join(DIST, 'isolation-sw.js')); // at the top, so it covers the whole app
   // Where the data goes, for students, supervisors and data protection officers.
   copy(path.join(APP, 'public/data-flow.html'), path.join(DIST, 'data-flow.html'));
+  // Design round 63: the word-form dictionary (Norsk ordbank, CC-BY 4.0).
+  fs.cpSync(path.join(APP, 'public/lexicon'), path.join(DIST, 'lexicon'), { recursive: true });
   const page = fs.readFileSync(path.join(APP, 'public/index.html'), 'utf8');
   // page.html is the bare page for hosts that add their own document frame.
   fs.writeFileSync(path.join(DIST, 'page.html'), page);

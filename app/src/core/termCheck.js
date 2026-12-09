@@ -18,21 +18,31 @@ export const termLabel = (key) => `term:${key}`;
 // The words a term counts, the term's own word first.
 export const termWords = (project, key) => [key, ...project.formsOf(key)];
 
-// The word of the term that a use starts with; the longest wins, so
-// "samarbeidet" belongs to "samarbeid" rather than "sam".
-export function wordOfUse(words, match) {
+// The word of the term that a use belongs to: the word itself, a form
+// with a wildcard that matches it, or (design round 63) the word the
+// project's rule counts it under, so "samarbeidet" belongs to "samarbeid".
+export function wordOfUse(words, match, head = null) {
   const use = match.toLocaleLowerCase('nb');
-  const fits = (w) => (hasWildcard(w) ? isForm(w, use) : use.startsWith(w.toLocaleLowerCase('nb')));
-  return [...words].sort((a, b) => b.length - a.length).find(fits) ?? words[0];
+  const fits = (w) => isForm(w, use) || (head && !hasWildcard(w) && head(use) === head(w.toLocaleLowerCase('nb')));
+  return words.find((w) => isForm(w, use)) ?? words.find(fits) ?? words[0];
+}
+
+// The first use of the term in a text, or null.
+export function firstUse(words, text, head = null) {
+  for (const match of text.matchAll(/\p{L}[\p{L}\p{N}-]*/gu)) {
+    const use = match[0].toLocaleLowerCase('nb');
+    if (words.some((w) => isForm(w, use) || (head && !hasWildcard(w) && head(use) === head(w.toLocaleLowerCase('nb'))))) return match[0];
+  }
+  return null;
 }
 
 // lines: a concordance's lines. Returns [{ word, uses }] in the term's
 // order, and the answers each word was found in.
-export function usesByWord(words, lines, answerOf) {
+export function usesByWord(words, lines, answerOf, head = null) {
   const uses = new Map(words.map((w) => [w, 0]));
   const answers = new Map(words.map((w) => [w, new Set()]));
   for (const line of lines) {
-    const word = wordOfUse(words, line.match);
+    const word = wordOfUse(words, line.match, head);
     uses.set(word, uses.get(word) + 1);
     answers.get(word).add(answerOf(line));
   }
