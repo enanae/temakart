@@ -74,8 +74,10 @@ function onlySampleBox(ws) {
 // sample, once started, narrows it.
 // Backlog 9.3 (route check word budget): one sentence; that a started
 // sample narrows the file is said under Help.
+// Round 19 walk: "each of the 1 answer" read as a slip; one answer is named alone.
 function fileHolds(seen, kept) {
-  return `The coding file holds, for each of the ${plural(seen, 'answer')}${kept ? ' of the sample' : ''} you have looked at, its id, your codes and a check that you both have the same answer; never its text or memos.`;
+  const which = seen === 1 ? 'the one answer' : `each of the ${plural(seen, 'answer')}`;
+  return `The coding file holds, for ${which}${kept ? ' of the sample' : ''} you have looked at, its id, your codes and a check that you both have the same answer; never its text or memos.`;
 }
 
 function savePart(ws) {
