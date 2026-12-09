@@ -100,7 +100,20 @@ export function trayHtml(tray, { title = 'Not in your steps' } = {}) {
 }
 
 // onMove(id, on): the caller changes the project; the line is drawn again.
+// Laptop review 5 (9 Dec): a method with many steps (codebook TA, 10) makes
+// the step line on the method page scroll sideways, with nothing in it to
+// Tab to, so keys could not reach the last steps (axe
+// scrollable-region-focusable, WCAG 2.1.1). A line that scrolls is one Tab
+// stop; the arrow keys scroll it. One that fits is not.
+export function reachLineByKeys(box) {
+  for (const line of box.querySelectorAll('.routeLine.across')) {
+    const scrolls = line.scrollWidth > line.clientWidth + 1 && !line.querySelector('button, a[href], input, select, textarea');
+    if (scrolls) line.tabIndex = 0; else line.removeAttribute('tabindex');
+  }
+}
+
 export function wireRouteLine(box, onMove) {
+  reachLineByKeys(box);
   for (const button of box.querySelectorAll('[data-line-tool]')) {
     button.onclick = () => {
       const on = button.dataset.on === 'true';

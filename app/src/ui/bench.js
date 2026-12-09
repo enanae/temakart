@@ -131,6 +131,7 @@ export function fitLists(container) {
       if (long && kept.has(key)) list.scrollTop = kept.get(key);
       list.addEventListener('scroll', () => { kept.set(key, list.scrollTop); markMore(list); }, { passive: true });
     }
+    keepFocusInView(list, long); // after the kept place is put back
     markMore(list);
   }
 }
@@ -144,6 +145,24 @@ function reachByKeys(list, long) {
   const reach = long && !list.querySelector(FOCUSABLE);
   if (reach && !list.hasAttribute('tabindex')) { list.tabIndex = 0; list.dataset.reach = ''; }
   else if (!reach && 'reach' in list.dataset) { list.removeAttribute('tabindex'); delete list.dataset.reach; }
+}
+
+// Laptop review 5 (9 Dec): a part drawn again puts focus back on its row
+// before the list is bounded (layout stability cause 8), so the browser
+// scrolled for an unbounded list and, once bounded, the focused row sat
+// below the list's edge (Focused coding: a code 234 px under the window).
+// Once the list has its height, its own scroll brings the focused row in.
+function keepFocusInView(list, long) {
+  const focused = document.activeElement;
+  // Only for a focus that is new since the last fit: a row the person has
+  // since scrolled away from with the wheel stays where they put it.
+  if (list.lastFocus === focused) return;
+  list.lastFocus = focused;
+  if (!long || !focused || focused === list || !list.contains(focused)) return;
+  const row = focused.getBoundingClientRect();
+  const box = list.getBoundingClientRect();
+  if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom + 20; // 20: the list's scroll-padding-bottom, above the fade
+  else if (row.top < box.top) list.scrollTop -= box.top - row.top;
 }
 
 // Fits again after any redraw (a step drawing only its own part, too) and
