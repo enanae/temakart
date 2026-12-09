@@ -158,6 +158,24 @@ export class WorkspaceCodebook {
     this.changed();
   }
 
+  // Backlog 6.7: a term list from an earlier study or cohort, read from
+  // the Search terms sheet of a codebook file (the file Draft and exports
+  // saves), in Choose search terms.
+  importSearchTerms(fileName, buffer, focus) {
+    let added = 0;
+    let terms = [];
+    try {
+      terms = readSearchTerms(readSheets(buffer));
+      added = this.project.bringInSearchTerms(terms, fileName);
+    } catch (error) {
+      this.say(`Could not read “${fileName}”: ${error.message}`);
+      return;
+    }
+    this.focusNext(focus);
+    this.changed();
+    this.say(!terms.length ? `“${fileName}” has no Search terms sheet.` : added ? `Imported ${added} ${added === 1 ? 'word' : 'words'} of search terms from “${fileName}”.` : `Every search term in “${fileName}” is here already.`);
+  }
+
   // B2 decisions from a codebook file, matched by fingerprint.
   async bringInDeid(shared, fileName) {
     const { secret } = await this.fingerprints();

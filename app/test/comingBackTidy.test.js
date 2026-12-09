@@ -1,0 +1,30 @@
+// Design round "Coming back tidy" (Lane A, 9 Dec 2026; first hour measured
+// again, cause 4): look-alike codes paired with Merge where you code, and
+// a plain Remove at the far right of the project card.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { lookAlikePairs } from '../src/ui/codeSuggest.js';
+import { sourceOf } from './sourceText.js';
+
+test('codes that differ only in case, spaces or hyphens are paired', () => {
+  assert.deepEqual(lookAlikePairs(['teamwork', 'own growth', 'Team work']), [['teamwork', 'Team work']]);
+  assert.deepEqual(lookAlikePairs(['co-operation', 'cooperation']), [['co-operation', 'cooperation']]);
+});
+
+test('one typing slip pairs; short or different codes do not', () => {
+  assert.deepEqual(lookAlikePairs(['samarbeid', 'samarbied']), [['samarbeid', 'samarbied']]);
+  assert.deepEqual(lookAlikePairs(['time', 'tine', 'own growth', 'growth']), [], 'under 5 letters, one slip is another word');
+  assert.deepEqual(lookAlikePairs(['workload', 'teamwork']), []);
+});
+
+test('each code is in one pair at most, the closest first', () => {
+  const pairs = lookAlikePairs(['teamwork', 'team work', 'teamwrok']);
+  assert.equal(pairs.length, 1);
+  assert.deepEqual(pairs[0], ['teamwork', 'team work']);
+});
+
+test('Merge sits in Your codes and merges only when pressed', () => {
+  const src = sourceOf('ui/coding/readCodeTab.js');
+  assert.match(src, /pairsHtml\(counts\)/);
+  assert.match(src, /\[data-merge-from\]', body\)\) b\.onclick = \(\) => ws\.mergeCode/);
+});

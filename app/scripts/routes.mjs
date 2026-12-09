@@ -41,6 +41,12 @@
 //                              on every screen it counts; a violation fails
 //                              the route)
 //   WORD_BUDGET=75            (words in sentences on a step's first screen)
+//   FILLED=1                  (backlog 2.5: on a laptop, after each route,
+//                              fill the project with a returning project at
+//                              real size, made up (about 600 answers coded,
+//                              91 codes, 8 categories, memos; lib/returning.mjs),
+//                              and open every step again with the same checks,
+//                              so layouts are tested at the size real work has)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -50,6 +56,7 @@ import { countScreen, overLimits, LIMITS as SCREEN_LIMITS, FRAME, MOST_PRESSES_T
 import { FAMILIES, OWN, methodById } from '../src/core/methods.js';
 import { layoutProblems } from './lib/benchCheck.mjs';
 import { measureStill, STILL_PX, MOVED_PX } from './lib/stillness.mjs';
+import { fillReturning } from './lib/returning.mjs';
 
 // Playwright is installed globally on the test machine, not as a dependency.
 const playwright = createRequire(import.meta.url)('playwright');
@@ -206,7 +213,11 @@ async function stepState(page) {
       const edge = Math.min(innerWidth, screen.width) + 1;
       const out = [...document.querySelectorAll('#screen *')].filter((e) => !e.closest('.route') && e.scrollWidth > e.clientWidth + 1
         && getComputedStyle(e).overflowX === 'visible' && e.getBoundingClientRect().right <= edge && e.scrollWidth > edge - e.getBoundingClientRect().left).pop();
-      return out ? `${out.tagName.toLowerCase()}.${[...out.classList].join('.')}` : '';
+      if (!out) return '';
+      // Widths of what is inside, so a failure in an engine we cannot run
+      // here (WebKit on CI) says which part is too wide.
+      const parts = [...out.children].map((c) => `${c.tagName.toLowerCase()} ${Math.round(c.getBoundingClientRect().width)}`).join(', ');
+      return `${out.tagName.toLowerCase()}.${[...out.classList].join('.')} ${Math.round(out.getBoundingClientRect().width)} px wide, ${out.scrollWidth} px of content${parts ? `: ${parts}` : ''}`;
     })(),
   }));
 }
@@ -552,6 +563,7 @@ async function reloadAndContinue(page, run) {
   await stops.last().click();
   await sleep(800);
   const before = (await stepState(page)).name;
+  run.reloadedAt = Date.now();
   await page.reload();
   await page.waitForFunction((was) => document.querySelector('#stepName')?.textContent.trim() === was, before, { timeout: 20000 })
     .then(() => run.seen.add('reload keeps the step'), () => run.problems.push(`a reload on “${before}” did not open it again`));
@@ -563,6 +575,38 @@ async function reloadAndContinue(page, run) {
   const at = (await stepState(page)).name;
   if (at === run.codedAt) run.seen.add('Continue goes to the step with the last work');
   else run.problems.push(`Continue opened “${at}”, not “${run.codedAt}” where the work was`);
+}
+
+// Backlog 2.5 (9 Dec): the same project after real work. Every step in the
+// step list opens with about 600 answers coded and 91 codes; nothing may
+// stick out, wrap, run past the window or break. Computational grounded
+// theory is left out: its steps need found clusters, not codes.
+const FILLED = process.env.FILLED === '1';
+const RELOAD_GRACE = 8000; // ms after a reload in which a cut-off load is not the app's fault
+async function walkFilled(page, run) {
+  run.reloadedAt = Date.now(); // fillReturning reloads the page
+  const filled = await fillReturning(page);
+  run.reloadedAt = Date.now();
+  if (!filled) { run.problems.push('filled: no answers to fill'); return; }
+  run.seen.add('filled project opens');
+  const labels = await page.$$eval('.routeStep', (bs) => bs.filter((b) => b.getClientRects().length && b.dataset.number).map((b) => b.dataset.label));
+  for (const label of labels) {
+    // From the step list itself: a step can show a view under the next
+    // step's name (phenomenography: Categories of description has an
+    // "Outcome space" view).
+    await page.locator(`.route .routeStep[data-label="${label}"]`).filter({ visible: true }).first().click();
+    await page.waitForFunction((want) => document.querySelector('#stepName')?.textContent.trim() === want, label, { timeout: 15000 })
+      .catch(async () => run.problems.push(`filled: “${label}” did not open (the screen shows “${(await stepState(page)).name}”)`));
+    await sleep(800);
+    const state = await stepState(page);
+    if (state.tooWide) run.problems.push(`filled: “${state.name}” is wider than the screen (${state.widest || 'unknown element'})`);
+    await measure(page, run, `Filled: ${state.name}`);
+    await checkLayout(page, run, `filled: ${state.name}`);
+  }
+  await press(page, run, 'Method');
+  await sleep(600);
+  await measure(page, run, 'Filled: Method panel');
+  await page.keyboard.press('Escape');
 }
 
 const ORIGIN = process.env.ORIGIN?.replace(/\/$/, '');
@@ -582,8 +626,12 @@ async function runOne(browser, size, variant, waitForMeaning, origin) {
   if (SHOTS) await context.clock.setFixedTime(new Date('2026-12-01T10:00:00'));
   const page = await context.newPage();
   const run = { size, label: variant.label, steps: [], problems: [], seen: new Set(), screens: [], coded: false, pressesToFirstCode: 0 };
-  page.on('pageerror', (e) => run.problems.push(`page error: ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') run.problems.push(`console error: ${m.text()}`); });
+  // WebKit reports a load cut off by a reload ("access control checks",
+  // "Load failed"), sometimes seconds later, from a worker that was still
+  // fetching the model. Only right after this script's own reloads.
+  const cutOffByReload = (text) => Date.now() - (run.reloadedAt || 0) < RELOAD_GRACE && /access control checks|Load failed/.test(text);
+  page.on('pageerror', (e) => { if (!cutOffByReload(e.message)) run.problems.push(`page error: ${e.message}`); });
+  page.on('console', (m) => { if (m.type() === 'error' && !cutOffByReload(m.text())) run.problems.push(`console error: ${m.text()}`); });
   const folder = SHOTS && path.join(SHOTS, BROWSER, size, variant.label.replace(/\W+/g, '-'));
   if (folder) fs.mkdirSync(folder, { recursive: true });
   let shots = 0;
@@ -622,6 +670,7 @@ async function runOne(browser, size, variant, waitForMeaning, origin) {
     await walkRoute(page, device, run, waitForMeaning);
     await overviewAndMemos(page, run);
     await reloadAndContinue(page, run);
+    if (FILLED && !device.short && variant.label !== 'gt/computational') await walkFilled(page, run);
   } catch (error) {
     // The first line says what failed; the call log names what it waited for.
     const waited = error.message.split('\n').find((line) => line.includes('waiting for'))?.trim();

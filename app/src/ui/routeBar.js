@@ -38,6 +38,7 @@ function stepHeadHtml(steps, current) {
       <div class="stepMoves">
         <button class="btn small back" id="routeToggle" data-focus="routeToggle">Overview</button>
         <button class="btn small back" id="loopBack" data-focus="loopBack" hidden></button>
+        <button class="btn small go" id="inputBack" data-focus="inputBack" hidden></button>
         <button class="btn small go" id="nextStep" data-focus="nextStep"></button>
       </div>
       ${helpPanelHtml('stepHelp')}
@@ -128,6 +129,8 @@ export function wireRoute(container, onStep, onOverview) {
   };
   const back = $('#loopBack', container);
   if (back) back.onclick = () => { if (back.dataset.to) go(Number(back.dataset.to)); };
+  const input = $('#inputBack', container);
+  if (input) input.onclick = () => { if (input.dataset.to) go(Number(input.dataset.to)); };
 }
 
 // Expert review RTA-05: the reflexive journal goes on after the first note,

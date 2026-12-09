@@ -7,6 +7,7 @@ import { dataShape } from '../../../core/dataShape.js';
 import { cueMotion } from '../../motion.js';
 import { sideBySide, groupingKey, recordGrouping } from '../../../core/coders.js';
 import { groupWords, propertiesLabel } from '../../../core/methods.js';
+import { dropPlacements } from '../../../core/propertyAnswers.js';
 
 export class WorkspaceCategories {
   // ---- categories ----
@@ -301,6 +302,7 @@ export class WorkspaceCategories {
 
   removeProperty(category, property) {
     this.project.categories.removeProperty(category, property);
+    dropPlacements(this.project.judgements, category, property); // design round 77
     this.project.history.add(`Removed the property “${property.name}” from “${category.name}”`);
     this.focusNext(`prop-new-${category.id}`);
     this.changed();

@@ -20,12 +20,17 @@ import { rulesFor } from '../../core/kindRules.js';
 
 const HELP = 'Summarise in your own words, keeping the student’s words where you can (Gale et al. 2013).';
 
+// Round 18 walk: a question column is named as the rest of the app names
+// the question ("Question 1"), not by its bare value in the file.
+const shownName = (ws, column) => (isQuestionColumn(column) ? ws.corpus?.questionName?.(columnName(column)) || columnName(column) : column);
+
 const fieldKey = (personId) => `sum-${personId}`;
 
 // Guidelines thread, 9 Dec: a question column holds every student, so the
 // rows come ten at a time, as other long lists do (design round 24, "Show
 // N more of M"). Rows to look at again always show.
 const CHART_PAGE = 10;
+const MANY_SQUARES = 40;
 const shownOf = (ws, code) => (ws.chartShown?.code === code ? ws.chartShown.n : CHART_PAGE);
 function showUpTo(ws, code, n) {
   ws.chartShown = { code, n: Math.ceil(n / CHART_PAGE) * CHART_PAGE };
@@ -69,7 +74,7 @@ function codeOf(ws, sheets) {
 function pickerHtml(ws, sheets, code) {
   const option = (c) => {
     const { charted, of } = chartedOf(ws.project, ws.answers, c);
-    return `<option value="${esc(c)}"${c === code ? ' selected' : ''}>${esc(columnName(c))} (${charted} of ${of} charted)</option>`;
+    return `<option value="${esc(c)}"${c === code ? ' selected' : ''}>${esc(shownName(ws, c))} (${charted} of ${of} charted)</option>`;
   };
   // Design round 64 (F7): the questions come first, so charting can start
   // by question before any code exists.
@@ -85,7 +90,7 @@ function pickerHtml(ws, sheets, code) {
 }
 
 function cardHtml(ws, code) {
-  if (isQuestionColumn(code)) return `<div class="matrixCard"><p><b>Question:</b> ${esc(columnName(code))}</p><p class="small">Chart each student’s answer to it; codes you add later become more columns.</p></div>`;
+  if (isQuestionColumn(code)) return `<div class="matrixCard"><p><b>${esc(shownName(ws, code))}</b></p><p class="small">Chart each student’s answer to it; codes you add later become more columns.</p></div>`;
   const card = ws.project.codeCards.of(code);
   const own = (text) => esc(ws.project.deid.shown(text, null));
   const theme = ws.project.categories.categoryOf(code);
@@ -107,7 +112,9 @@ function stripHtml(ws, code, students) {
   }).join('');
   const { charted, of } = chartedOf(ws.project, ws.answers, code);
   // Round 5, S10: the count names the squares beside it, on one line.
-  return `<div class="matrixStrip"><p class="small" id="matrixCount" role="status">${charted} of ${plural(of, 'student')} charted:</p>
+  // Round 18 walk: with many students the squares take the whole width
+  // under the picker, so the student being charted stays in the window.
+  return `<div class="matrixStrip${students.length > MANY_SQUARES ? ' many' : ''}"><p class="small" id="matrixCount" role="status">${charted} of ${plural(of, 'student')} charted:</p>
     <div class="cellSquares" role="group" data-arrows aria-label="Students with this code, filled when charted. Arrow keys move, Enter goes to the student.">${squares}</div></div>`;
 }
 

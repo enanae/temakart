@@ -376,6 +376,9 @@ Hybrid inductive and deductive	baseline 2026-12-06
 Id in the file	baseline 2026-12-06
 Id in the file: …	baseline 2026-12-06
 Import a codebook	baseline 2026-12-06
+Import search terms	plain: as "Import a codebook"; backlog 6.7, a term list (dictionary file) from an earlier study
+Form of	plain: column head in the Search terms sheet, the word a search word belongs to (backlog 6.7)
+Could not read “…”: …	plain: error when a file cannot be read
 Import a newer file from your partner	baseline 2026-12-06
 Import my own coding file	baseline 2026-12-06
 Import my partner’s coding file	baseline 2026-12-06
@@ -419,6 +422,7 @@ Laying out the map on this computer…%	baseline 2026-12-06
 Leave it out again	baseline 2026-12-06
 Leave out	baseline 2026-12-06
 Leave out another word, or count a stop word after all	baseline 2026-12-06
+Leave out as a stop word	field: stop word (corpus linguistics); backlog 2.2, leave a word out from its concordance
 Leave out spoken fillers too: …. Fillers and hedges can be data, so they are counted until you tick this.	baseline 2026-12-06
 Leave out stop words: common words such as “og”, “det” and “jeg” (list of …)	baseline 2026-12-06
 Leave out words used by fewer than students	baseline 2026-12-06
@@ -829,6 +833,9 @@ What it holds	baseline 2026-12-06
 What it never holds	baseline 2026-12-06
 What it predicts in this data	baseline 2026-12-06
 What it shows	baseline 2026-12-06
+Possible duplicates	software: Google Contacts, Outlook (possible duplicates to merge)
+Merge	software: NVivo, ATLAS.ti, MAXQDA (merge codes)
+Merge “…” into “…”	plain: screen reader name of the Merge button for a pair of possible duplicates (design round Coming back tidy)
 What makes it different …	baseline 2026-12-06
 What separates them (critical aspects)	baseline 2026-12-06
 What separates them?	baseline 2026-12-06
@@ -1653,6 +1660,8 @@ Fits the name	plain: as Pattern confirmation's Fits “…” (backlog 5.6)
 Or one of the codes you use most:	plain: the nine most used codes as buttons (look-up lists show the top few, design round 24)
 The codes you use most	plain: label of that group of buttons
 Or a code you already have:	baseline 2026-12-06
+Participant checking	field: COREQ item 28 (Tong and colleagues 2007); backlog 6.9
+Find next	software: the find bar in Word and browsers; selects the next part in [brackets] of the methods section draft (backlog 6.9)
 No code	baseline 2026-12-06
 Text for Word (.txt)	software: file format names with the extension, as Word and Excel name file types (Lane A route check 9 Dec: format chosen in the export check)
 Quotes for Excel (.xlsx)	software: file format name with the extension
@@ -1661,3 +1670,9 @@ One row per answer (.csv)	software: SPSS and R read one row per case from CSV
 Excel (.xlsx)	software: file format name with the extension
 NVivo, ATLAS.ti, MAXQDA (.qdc)	software: REFI-QDA codebook format, named by the programs that import it
 Format	software: the file format choice in save dialogs
+In between	field: Strauss and Corbin 1990, dimensional range (a point between the two ends)
+(… not yet on the range)	plain: answers that show the property, not yet placed on its range
+Place answers	field: Strauss and Corbin 1990, locating incidents along a dimension (plain verb)
+Shows it	plain: the answer shows the property (Charmaz 2014, incidents)
+Where this answer falls	plain: label of the choice of place along the range
+Answers with a code in “…”	plain: list label

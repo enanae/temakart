@@ -19,16 +19,22 @@ import { hypothesisText } from './hypotheses.js';
 import { stalePlacements, recodedCells } from './lookAgain.js';
 import { unitCounts, residueOf, STRATEGY, REASONS } from './meaningUnits.js';
 import { chartedByQuestion } from './frameworkMatrix.js';
+import { placementCounts } from './propertyAnswers.js';
 
 export const COREQ = Object.freeze({
+  1: 'Research team and reflexivity (domain 1, items 1 to 8)',
   9: 'Interviewer characteristics (bias, assumptions)',
   10: 'Methodological orientation and theory',
   24: 'Number of data coders',
   25: 'Description of the coding tree',
   26: 'Derivation of themes',
   27: 'Software',
+  28: 'Participant checking',
   29: 'Quotations presented',
 });
+// Backlog 6.9 (9 Dec): the COREQ items a qualitative draft is expected to
+// cover. Items only the researcher knows are asked for in [brackets].
+const COREQ_EXPECTED = [1, 9, 10, 24, 25, 26, 27, 28, 29];
 
 // Expert review Q9: quantitative content analysis reports intercoder
 // reliability with Lombard, Snyder-Duch and Bracken's (2002) elements, not
@@ -204,6 +210,9 @@ export function methodDraft(project, facts) {
   const categories = project.categories.categories.length;
   const withProperties = project.categories.categories.filter((c) => project.categories.propertiesOf(c).length).length;
   if (categories && withProperties) say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}; ${withProperties === categories ? 'each' : `${withProperties} of them`} got a definition and properties, each property with the range along which it varies (Strauss and Corbin 1990; Charmaz 2014).`, [25], GROUPING);
+  // Design round 77: the answers placed along the properties' ranges.
+  const placed = placementCounts(project.judgements, project.categories);
+  if (withProperties && placed.answers) say(`For ${count(placed.properties, 'property', 'properties')}, I located ${count(placed.answers, 'answer')} that show it along its range (dimensionalising; Strauss and Corbin 1990).`, [25], GROUPING);
   else if (categories) {
     // Method review (QCA): "each with a written description" only when each has one.
     const described = project.categories.categories.filter((c) => c.difference?.trim()).length;
@@ -367,6 +376,13 @@ export function methodDraft(project, facts) {
   // Design round 33: the method's steps with no work in the audit trail,
   // named once in brackets, so the draft never reads as finished before
   // the work is (fresh-eyes check: a supervisor writes this in the margin).
+  // Backlog 6.9: what only the researcher can say, in brackets to write over
+  // (COREQ, Tong and colleagues 2007; quantitative content analysis asks
+  // for its own elements in quantReliability).
+  if (!quant) {
+    say('[Say who analysed the answers, their training and experience, and their relationship to the participants (COREQ domain 1, research team and reflexivity).]');
+    say('[Say whether participants were asked to comment on the transcripts or the findings, and why or why not (COREQ items 23 and 28).]');
+  }
   if (facts.notDone?.length) say(`[Not in the audit trail yet: ${facts.notDone.map((l) => l.toLowerCase()).join(', ')}. Describe each here once it is done, or say why it was left out.]`);
   return out;
 }
@@ -521,7 +537,15 @@ export function checklistOf(project, sentences) {
     const all = Object.keys(LOMBARD).map(Number);
     return { name: 'the reporting elements for intercoder reliability (Lombard, Snyder-Duch and Bracken 2002)', covered: all.filter((n) => had.has(n)).map((n) => ({ n, name: LOMBARD[n] })), missing: all.filter((n) => !had.has(n)).map((n) => ({ n, name: LOMBARD[n] })) };
   }
-  return { name: 'these COREQ items (Tong and colleagues 2007)', covered: coreqCovered(sentences), missing: [] };
+  const covered = coreqCovered(sentences);
+  const had = new Set(covered.map((c) => c.n));
+  return { name: 'these COREQ items (Tong and colleagues 2007)', covered, missing: COREQ_EXPECTED.filter((n) => !had.has(n)).map((n) => ({ n, name: COREQ[n] })) };
+}
+
+// Backlog 6.9: the parts of a draft in [brackets], left for the person to
+// write. text: the draft as it stands. Returns [{ from, to }].
+export function placesToWrite(text) {
+  return [...String(text ?? '').matchAll(/\[[^\]\n]+\]/g)].map((m) => ({ from: m.index, to: m.index + m[0].length }));
 }
 
 export function coreqCovered(sentences) {

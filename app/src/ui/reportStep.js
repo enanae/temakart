@@ -21,7 +21,8 @@ import { ALL as ALL_QUESTIONS } from './coding/variablesView.js';
 import { analysisTableHtml, wireAnalysisTable } from './analysisTableView.js';
 import { rulesFor, JUDGES } from '../core/kindRules.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
-import { methodDraft, checklistOf, draftText } from '../core/methodDraft.js';
+import { placementsOf, endsOf } from '../core/propertyAnswers.js';
+import { methodDraft, checklistOf, draftText, placesToWrite } from '../core/methodDraft.js';
 import { stepProgress, isStarted, isView } from './stepProgress.js';
 import { toolOn, routeOf } from '../core/route.js';
 import { BUILD_ID } from './version.js';
@@ -110,12 +111,25 @@ const capitalised = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 // Design round 44: a grounded theory category shows its definition and
 // its properties with their ranges; other methods what sets it apart.
-function categoryText(project, category) {
+// Design round 77: each property says how many answers show it, and
+// quotes the first answer placed at each end of its range, so the reader
+// sees where in the data the dimension comes from.
+function categoryText(ws, category) {
+  const { project } = ws;
   if (!propertiesLabel(project.method)) return category.difference ? `<p class="small">What sets it apart: ${esc(category.difference)}</p>` : '';
   const properties = project.categories.propertiesOf(category);
   const range = (p) => (p.from.trim() || p.to.trim() ? `: from ${esc(p.from.trim() || '…')} to ${esc(p.to.trim() || '…')}` : '');
+  const { byId } = answersOf(ws);
+  const quote = (id) => { const a = byId.get(id); return a ? `“${esc(piecesText(piecesOfAnswer(project.deid, a.id, a.personId, a.text)).trim())}”` : ''; };
+  const evidence = (p) => {
+    const placed = placementsOf(project.judgements, category, p).length;
+    if (!placed) return '';
+    const ends = endsOf(project.judgements, category, p);
+    const at = [ends.from && `${esc(p.from.trim())}: ${quote(ends.from)}`, ends.to && `${esc(p.to.trim())}: ${quote(ends.to)}`].filter(Boolean);
+    return ` (${plural(placed, 'answer')})${at.length ? `<br>${at.join('<br>')}` : ''}`;
+  };
   return `${category.difference?.trim() ? `<p class="small">Definition: ${esc(category.difference)}</p>` : ''}
-    ${properties.length ? `<p class="small">${propertiesLabel(project.method)}:</p><ul class="small reportProps">${properties.map((p) => `<li>${esc(p.name)}${range(p)}</li>`).join('')}</ul>` : ''}`;
+    ${properties.length ? `<p class="small">${propertiesLabel(project.method)}:</p><ul class="small reportProps">${properties.map((p) => `<li>${esc(p.name)}${range(p)}${evidence(p)}</li>`).join('')}</ul>` : ''}`;
 }
 
 function groupsHtml(ws) {
@@ -138,7 +152,7 @@ function groupsHtml(ws) {
   function sectionOf({ category, codes, quotes, number, depth }) { return `<section class="reportCat${depth ? ' reportSub' : ''}${writes && ws.reportFocus === category.id ? ' writing' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}" data-writing="${category.id}">
     <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}">${hlName(category, `${levels ? `${number} ` : ''}${esc(category.name)}`)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
     <p class="small">${[project.countsShown() ? `${studentsIn(project, category, personOf)} of ${plural(answersOf(ws).students, 'student')}` : '', codes.length ? `codes: ${codes.map(esc).join(', ')}` : 'no codes yet', ws.categoryQuestions?.(category) ?? ''].filter(Boolean).join(' · ')}</p>
-    ${categoryText(project, category)}
+    ${categoryText(ws, category)}
     ${writes ? writingHtml(ws, category, quotes, (q, where, placedIn) => quoteHtml(ws, q, where, placedIn)) : `${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}`}</section>`; }
   const rest = loose.length ? `<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
     <p class="small">Their answers have no code that is in one of your ${esc(called)}.</p>${quotesHtml(ws, loose, 'loose')}</section>` : '';
@@ -204,9 +218,18 @@ function draftHtml(ws) {
     <p class="small" id="draftHelp">Written from your audit trail; your edits are kept.</p>
     <label class="srOnly" for="draftText">Methods section draft</label>
     <textarea id="draftText" class="field draftText" data-focus="draftText" aria-describedby="draftHelp">${esc(edited ?? draftText(sentences))}</textarea>
+    ${placesHtml(edited ?? draftText(sentences))}
     <p data-help="Methods section draft">Covers ${esc(list.name)}: ${list.covered.map((c) => `${c.n} ${esc(c.name.toLowerCase())}`).join('; ') || 'none yet'}.${list.missing.length ? ` Not yet: ${list.missing.map((c) => `${c.n} ${esc(c.name.toLowerCase())}`).join('; ')}.` : ''}</p>
     <div class="nav"><button class="btn small${draftFacts(ws).notDone.length ? '' : ' go'}" id="draftCopy" data-focus="draftCopy">Copy the draft</button>
     ${edited === null ? '' : '<button class="btn small" id="draftAgain" data-focus="draftAgain">Write it again from the audit trail</button>'}</div>`;
+}
+
+// Backlog 6.9 (report checklist, merged into the draft): how many parts in
+// [brackets] are left for the person to write, and Find next selects the
+// next one in the draft, as a find bar would.
+function placesHtml(text) {
+  const n = placesToWrite(text).length;
+  return `<p class="sampleLine small" id="draftPlaces" role="status">${n ? `<span>${n} ${n === 1 ? 'part' : 'parts'} in [brackets] for you to write.</span> <button class="btn small" id="draftFind" data-focus="draftFind">Find next</button>` : '<span>No parts in [brackets] left to write.</span>'}</p>`;
 }
 
 export function renderReportStep(body, ws) {
@@ -341,9 +364,25 @@ function wireReport(body, ws) {
 function wireDraft(body, ws, after) {
   const { project } = ws;
   const draft = $('#draftText', body);
+  const wireFind = () => {
+    const find = $('#draftFind', body);
+    if (!find) return;
+    find.onclick = () => {
+      const places = placesToWrite(draft.value);
+      if (!places.length) return;
+      const next = places.find((p) => p.from >= draft.selectionEnd) ?? places[0];
+      draft.focus();
+      draft.setSelectionRange(next.from, next.to);
+    };
+  };
+  wireFind();
   draft.oninput = () => {
     project.report.draft = draft.value;
     ws.save();
+    // The count follows the writing; the line keeps its place.
+    const line = $('#draftPlaces', body);
+    const fresh = placesHtml(draft.value);
+    if (line && line.outerHTML !== fresh) { line.outerHTML = fresh; wireFind(); }
     if (!$('#draftAgain', body)) $('#draftCopy', body).after(againButton(ws, after));
   };
   $('#draftCopy', body).onclick = async () => {
