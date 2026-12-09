@@ -97,7 +97,7 @@ export class WorkspaceCategories {
 
   moveCodes(codes, toId) {
     if (codes.length === 1) { this.picked = []; this.moveCode(codes[0], toId); return; }
-    this.cueCodes(codes);
+    this.cueCodes(codes, { toId });
     for (const code of codes) this.project.categories.move(code, toId);
     const to = toId ? `“${this.project.categories.byId(toId).name}”` : 'loose codes';
     this.project.history.add(`Moved the codes ${codes.map((c) => `“${c}”`).join(', ')} to ${to}`);
@@ -210,17 +210,30 @@ export class WorkspaceCategories {
   // fromId: the category the code is moved out of, where it sits in several.
   // Lane D: codes moved on the grouping board travel to where they land.
   // travel false: dropped where it lands (round 67), so only marked there.
-  cueCodes(codes, { travel = true } = {}) {
-    const at = (code) => `[data-drag="${CSS.escape(code)}"]`;
-    cueMotion(codes.map(at), { from: travel ? codes.map((code) => this.container.querySelector(at(code))) : null });
+  // Plan 2 B1: a code moved to a category that is only a tile marks the tile.
+  cueCodes(codes, { travel = true, toId = null } = {}) {
+    const at = (code) => (this.isTileOnly(toId) ? `.catTile[data-drop="${CSS.escape(toId)}"] .small` : `[data-drag="${CSS.escape(code)}"]`);
+    cueMotion(codes.map(at), { from: travel ? codes.map((code) => this.container.querySelector(`[data-drag="${CSS.escape(code)}"]`)) : null });
+  }
+
+  isTileOnly(toId) {
+    const { top } = this.project.categories;
+    return Boolean(toId) && top.some((c) => c.id === toId) && toId !== (top.find((c) => c.id === this.catFocus) ?? top[0])?.id;
+  }
+
+  // Where focus goes once a code leaves the list it was in: the next code.
+  focusAfterLeaving(code, toId, otherwise) {
+    const chip = this.container.querySelector(`[data-drag="${CSS.escape(code)}"]`);
+    const next = chip?.nextElementSibling?.dataset.focus ?? chip?.previousElementSibling?.dataset.focus;
+    this.focusNext(this.isTileOnly(toId) && next ? next : otherwise);
   }
 
   moveCode(code, toId, fromId = null, { travel = true } = {}) {
-    this.cueCodes([code], { travel });
+    this.cueCodes([code], { travel, toId });
+    this.focusAfterLeaving(code, toId, `code-${code}`);
     this.project.categories.move(code, toId, fromId);
     const to = toId ? `“${this.project.categories.byId(toId).name}”` : 'loose codes';
     this.project.history.add(`Moved the code “${code}” to ${to}`);
-    this.focusNext(`code-${code}`);
     this.changed();
     this.say(`Moved “${code}” to ${to}.`);
   }

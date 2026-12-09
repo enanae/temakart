@@ -37,7 +37,7 @@ function rowHtml(ws, row, levels, context) {
   const heads = ['Student', 'Meaning unit', 'Condensed meaning unit', 'Code', ...levels.map((l) => LEVEL_NAMES[l])];
   const cells = [`Student ${esc(row.student)}`, esc(row.meaningUnit), condensed, code, ...levels.map((l) => esc(row[l]))];
   return `<tr${chosen ? ' class="example"' : ''}>
-    <td><input type="checkbox" data-example="${esc(row.key)}" data-focus="example-${esc(row.key)}"${chosen ? ' checked' : ''} aria-label="Example row: ${esc(row.meaningUnit.slice(0, 40))}"></td>
+    <td><label class="exampleTick"><input type="checkbox" data-example="${esc(row.key)}" data-focus="example-${esc(row.key)}"${chosen ? ' checked' : ''} aria-label="Example row: ${esc(row.meaningUnit.slice(0, 40))}"></label></td>
     ${cells.map((c, i) => (i ? `<td data-l="${esc(heads[i])}" data-own>${c}</td>` : `<td class="rowWho">${c}</td>`)).join('')}
     <td><button class="btn small show showHide" data-whole="${esc(row.key)}" data-focus="whole-${esc(row.key)}" aria-expanded="${open}">Whole answer</button></td></tr>
     ${open ? `<tr class="wholeRow"><td></td><td colspan="${cells.length + 1}" data-own>${wholeHtml(ws, row, context)}</td></tr>` : ''}`;

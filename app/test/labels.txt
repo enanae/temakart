@@ -842,6 +842,7 @@ What separates them (critical aspects)	baseline 2026-12-06
 What separates them?	baseline 2026-12-06
 What separates two …	plain: themes need clear distinctions between them (Braun and Clarke 2006, phase 4); “critical aspects” is phenomenography’s term (Åkerlind) and stays only in the Outcome space
 What sets it apart	baseline 2026-12-06
+Answers of …	plain: screen reader name of the answers of the theme in focus, Reviewing themes (plan 2 B1, 2026-12-09)
 What this is	baseline 2026-12-06
 What this level adds …	baseline 2026-12-06
 Where do your codes come from?	baseline 2026-12-06
@@ -1305,7 +1306,8 @@ Placed the account of … in “…”…	field: a whole account placed in a cat
 Not placed yet	plain: accounts read and not yet placed in a category (design round 57)
 Place each account	field: each participant's account placed in one category of description, Åkerlind 2005 (design round 57)
 Level … ·	field: level of the outcome space, Åkerlind 2005 (design round 57)
-0 Not placed yet	plain: key 0 and the column of accounts not placed (design round 57)
+Accounts in …	plain: screen reader name of the accounts of the tile in focus, Test categories (plan 2 B1, 2026-12-09)
+Accounts not placed yet	plain: screen reader name of the accounts not placed, Test categories (plan 2 B1, 2026-12-09)
 Account of …	field: a participant's whole account, Åkerlind 2005 (design round 57)
 Source	plain: where a code set in advance comes from (method review D13; Hsieh and Shannon 2005: codes from theory or prior research)
 Where it comes from: a theory, an earlier study, the interview guide	plain: placeholder for the Source field (method review D13)
@@ -1521,9 +1523,7 @@ Values on this answer	plain: screen-reader name of the row of variables under th
 All variables by group	field: variable (Neuendorf 2017); overview of every variable by group (guidelines 9 Dec cause E)
 … , open its table	plain: a variable tile opens its table (design round 9 Dec, Counts per code per group)
 Count all questions	plain: as the Question menu’s “All questions”; offered when groups are too small (Cochran 1954)
-Place …	plain: Åkerlind 2005, placing accounts in categories of description (round 16 cause C, place ticked accounts together)
-Place in … Not placed yet	plain: round 16 cause C, the column the ticked accounts go to
-Place the ticked accounts	plain: round 16 cause C
+Place … here	plain: Åkerlind 2005, placing accounts in categories of description (round 16 cause C, place ticked accounts together)
 Words and forms you added	plain: the person's own forms of a search term, beside the dictionary's (design round 63)
 Forms joined by the dictionary	field: lemmatisation; the forms the dictionary counted under the word (design round 63)
 Uses per 1,000 words	field: normalised frequency per 1,000 words (corpus linguistics; expert review S10)
