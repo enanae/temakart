@@ -1632,3 +1632,6 @@ Code from your codebook	field: Neuendorf 2017, ch. 6 (the codebook is fixed befo
 Two coders, a sample	plain: old name of the quantitative Intercoder reliability step, kept only so a project saved under it keeps its step marks
 Coder 1	software: NVivo and MAXQDA name team members by user; the fallback user name in a REFI-QDA project when the coder gave no name or initials
 Coder 2	software: NVivo and MAXQDA name team members by user; the fallback user name for the partner in a REFI-QDA project when their coding file gave no name
+Answers coded	plain: column head in the machine-assisted coding conditions table (round 17 walk: the values were a run-on line)
+Coded by	plain: column head saying whether the computer or the person codes a value (Neuendorf 2017, machine coding only where the value has enough examples)
+At least … answers coded with a value	plain: the old condition line without its run-on list of values (round 17 walk)

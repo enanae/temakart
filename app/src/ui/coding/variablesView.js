@@ -174,11 +174,28 @@ function tileHtml(ws, m, groups, isRead, question) {
   const rows = m.yesNo ? tab.rows.slice(0, 1) : tab.rows;
   const cells = rows.map((r) => r.counts.map((n, k) => tileCell(n, tab.totals[k])).join('')).join('');
   const planned = hypothesesOn(ws, m).map((h) => `H${h.number}`).join(' ');
-  const values = m.yesNo ? 'code' : plural(rows.length, 'value');
+  const widest = widestGap(rows, tab.totals);
+  const values = `${m.yesNo ? 'code' : plural(rows.length, 'value')}${widest && !m.yesNo ? `; groups differ most on ${esc(widest)}` : ''}`;
   return `<li><button class="varTile" data-open-measure="${esc(m.id)}" data-focus="measure-${esc(m.id)}">
     <span class="varTileName">${esc(m.name)}${planned ? ` <span class="thingH">${planned}</span>` : ''}</span>
     <span class="varTileGrid" style="grid-template-columns:repeat(${groups.length},1fr)" aria-hidden="true">${cells}</span>
     <span class="small">${values}</span><span class="srOnly">, open its table</span></button></li>`;
+}
+
+// Round 17 walk (quantitative): "10 values" under every tile gave nothing
+// to read. The value whose share differs most between groups says where
+// to look first, still without numbers; groups under 5 students read are
+// left out, as their shares say little (Cochran 1954).
+const FEW = 5;
+export function widestGap(rows, totals) {
+  let best = null;
+  for (const row of rows) {
+    const shares = row.counts.map((n, k) => (totals[k] >= FEW ? n / totals[k] : null)).filter((x) => x !== null);
+    if (shares.length < 2) continue;
+    const gap = Math.max(...shares) - Math.min(...shares);
+    if (gap > 0 && (!best || gap > best.gap)) best = { gap, label: row.label };
+  }
+  return best?.label ?? null;
 }
 
 const hypothesesOn = (ws, m) => (ws.project.hypotheses?.hypotheses ?? []).filter((h) => h.measure === m.id);
