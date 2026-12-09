@@ -53,6 +53,10 @@
 //                              the coding screen, lib/ergonomics.mjs, are
 //                              always printed as warnings; with HANDS they
 //                              are also saved as hands-<browser>.json there)
+//   KEYS=1                    (plan 2, C7: on a laptop, every frequent job
+//                              on the coding screen done with keys alone,
+//                              lib/keysOnly.mjs; a job that fails is a
+//                              problem; with HANDS, saved as keys-*.json)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -63,6 +67,7 @@ import { FAMILIES, OWN, methodById } from '../src/core/methods.js';
 import { layoutProblems } from './lib/benchCheck.mjs';
 import { measureStill, STILL_PX, MOVED_PX } from './lib/stillness.mjs';
 import { measureCodingScreen, jobLine, SMALLEST, FREQUENT_SMALLEST } from './lib/ergonomics.mjs';
+import { keysOnlyPass, keysLine } from './lib/keysOnly.mjs';
 import { fillReturning } from './lib/returning.mjs';
 
 // Playwright is installed globally on the test machine, not as a dependency.
@@ -357,6 +362,12 @@ async function codeSome(page, device, run, waitForMeaning) {
     const condensing = await page.locator('#condensed-whole').count();
     if (focused !== 'codeField' && !(condensing && focused === 'condensed-whole')) run.problems.push(`after a click on Next answer the cursor is on ${focused}, not in the code field`);
     else seen.add('Next answer puts the cursor in the code field');
+  }
+  // After the Next answer check, so its stillness is measured untouched.
+  if (!device.short && process.env.KEYS === '1') {
+    run.keys = { screen, ...await keysOnlyPass(page) };
+    for (const job of run.keys.jobs.filter((j) => !j.ok)) run.problems.push(`“${screen}”, keys only: ${keysLine(job)}`);
+    await page.locator('#codeField').focus();
   }
   if (await page.locator('.answerList').count()) {
     seen.add('short-answer list');
@@ -786,6 +797,18 @@ function reportHands(runs) {
       console.log(`       under ${SMALLEST} px: ${list}`);
       if (process.env.GITHUB_ACTIONS) console.log(`::warning title=Targets under ${SMALLEST} px (${BROWSER})::${run.size} ${run.label}: ${list}`);
     }
+  }
+  const keyed = runs.filter((r) => r.keys);
+  if (keyed.length) {
+    console.log('\nKeys only on the coding screen (lib/keysOnly.mjs)');
+    for (const run of keyed) {
+      console.log(`${run.size} ${run.label} (${run.keys.screen}); keys shown: ${run.keys.shown.join(' ') || 'none'}`);
+      for (const job of run.keys.jobs) console.log(`       ${keysLine(job)}`);
+    }
+  }
+  if (process.env.HANDS && keyed.length) {
+    fs.mkdirSync(process.env.HANDS, { recursive: true });
+    fs.writeFileSync(path.join(process.env.HANDS, `keys-${BROWSER}.json`), JSON.stringify(keyed.map((r) => ({ route: r.label, ...r.keys })), null, 1));
   }
   if (process.env.HANDS) {
     fs.mkdirSync(process.env.HANDS, { recursive: true });
