@@ -15,6 +15,7 @@ import { otherValues, variableOf } from '../../core/variables.js';
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
 import { markRail, markRailThings, watchWidth } from '../frameRail.js';
 import { $ } from '../dom.js';
+import { cueMotion, playCue } from '../motion.js';
 import { waitingWords } from '../computerWait.js';
 import { plural } from '../plural.js';
 import { HELP } from '../../core/project.js';
@@ -279,6 +280,7 @@ export class CodingWorkspace {
     this.projectBar.refresh();
     fitBench(this.container, `${this.routeNav.current}|${this.tab}`); // design round 32: a workbench fits the window, its panes scroll
     if (focusKey) this.refocus(focusKey);
+    playCue(this.container); // Lane D: what the person just did is shown where it went
   }
 
   // Opens the route's step for a tab, so the route row shows it; a tab
@@ -612,6 +614,7 @@ export class CodingWorkspace {
     const code = this.project.codeAnswer(answerId, name);
     if (code === null) return { code: name.trim(), added: false };
     if (isNew) this.project.history.add(`Made the code “${code}”`);
+    cueMotion(`#answerCodes [data-peek="${CSS.escape(code)}"]`);
     // Design round 48: one value per variable, and the audit trail says which one went.
     if (replaced.length) this.project.history.add(`Applied “${code}” in place of “${replaced.join('”, “')}” to ${this.studentName(this.current).toLowerCase()} (one value of “${variableOf(this.project, code).name}” per answer)`);
     // Focus leaves the field for the answer, so the move keys (J, K, D) work again
@@ -1389,6 +1392,7 @@ export class CodingWorkspace {
   createCategory(name, parentId = null) {
     const codes = this.pickedCodes();
     const category = this.project.categories.create(name, parentId);
+    this.cueCodes(codes);
     for (const code of codes) this.project.categories.move(code, category.id);
     this.picked = [];
     const parent = this.project.categories.parentOf(category);
@@ -1409,6 +1413,7 @@ export class CodingWorkspace {
 
   moveCodes(codes, toId) {
     if (codes.length === 1) { this.picked = []; this.moveCode(codes[0], toId); return; }
+    this.cueCodes(codes);
     for (const code of codes) this.project.categories.move(code, toId);
     const to = toId ? `“${this.project.categories.byId(toId).name}”` : 'loose codes';
     this.project.history.add(`Moved the codes ${codes.map((c) => `“${c}”`).join(', ')} to ${to}`);
@@ -1519,7 +1524,14 @@ export class CodingWorkspace {
   }
 
   // fromId: the category the code is moved out of, where it sits in several.
+  // Lane D: codes moved on the grouping board travel to where they land.
+  cueCodes(codes) {
+    const at = (code) => `[data-drag="${CSS.escape(code)}"]`;
+    cueMotion(codes.map(at), { from: codes.map((code) => this.container.querySelector(at(code))) });
+  }
+
   moveCode(code, toId, fromId = null) {
+    this.cueCodes([code]);
     this.project.categories.move(code, toId, fromId);
     const to = toId ? `“${this.project.categories.byId(toId).name}”` : 'loose codes';
     this.project.history.add(`Moved the code “${code}” to ${to}`);
