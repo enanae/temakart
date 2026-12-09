@@ -130,7 +130,8 @@ export function variants() {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // A kind's name ends with its source, then (round 13) when the computer suggests, in words.
-const endsWith = (text) => new RegExp(`${escapeRe(text)}(\\s*Computer suggests [a-z, ]+)?$`);
+// Design round A3: a procedure card reads its source, then "Written for: …", then when the computer helps.
+const endsWith = (text) => new RegExp(`${escapeRe(text)}(\\s*Written for: [^]*?)?(\\s*Computer suggests [a-z, ]+)?$`);
 const contains = (text) => new RegExp(escapeRe(text));
 // A step's button reads "3 Codebook": its number, then its name.
 const stepButton = (label) => new RegExp(`^(\\d+ )?${escapeRe(label)}$`);
@@ -439,7 +440,7 @@ async function chooseMethod(page, variant, run) {
 // Opens a step: with Next on a laptop, the row of steps at the bottom of a
 // phone, or else from the Project overview.
 async function openStep(page, run, label, useNext) {
-  if (useNext && await onScreen(page, `Next: ${label}`).count()) { await press(page, run, `Next: ${label}`); return; }
+  if (useNext && await onScreen(page, `Next step: ${label}`).count()) { await press(page, run, `Next step: ${label}`); return; }
   if (!(await onScreen(page, stepButton(label)).count())) await press(page, run, 'Overview');
   await press(page, run, stepButton(label));
 }

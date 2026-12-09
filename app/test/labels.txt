@@ -519,7 +519,6 @@ Next question …	plain: the things in the data file (answer, student, question)
 Next similar …	plain: the things in the data file (answer, student, question); interview only on transcript files
 Next unread …	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
 Next …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
-Next: …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 No	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 No answer marked surprising yet	field: Timmermans and Tavory 2012, surprising findings
 No codes yet	plain: empty state of the code list
@@ -557,7 +556,6 @@ Only B	software: standard control word (Apple HIG, Microsoft Windows app guideli
 Only answers to other questions	plain: the things in the data file (answer, student, question); interview only on transcript files
 Only you	guide (Second coder; Send it to your partner, they import it)
 Only …	guide (Second coder; Send it to your partner, they import it)
-Back to step …	plain: returns to the numbered step this one is built on (design round Moving on early)
 Open Grouping	field: Elo and Kyngäs 2008
 Open coding	field: Glaser 1978; Strauss and Corbin 1990
 Open in codebook	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
@@ -1527,7 +1525,6 @@ Theory	field: abductive analysis, the theories brought (Timmermans and Tavory 20
 Why it does not fit	plain: as on the answer row since expert review A7
 Name a pattern in Pattern detection	field: Nelson 2020, pattern detection names patterns (expert review F11)
 Reflexive journal entry: about my own position and how it shapes the analysis	field: reflexive journal, Braun and Clarke 2021 (expert review RTA-05)
-Again: …	plain: goes round the loop again, to its first step (expert review GT22)
 Reflexive journal	field: Braun and Clarke 2021 (expert review RTA-05)
 The second reader	plain: as in Second coder (design round 60)
 First ideas about this student	plain: round 16 cause A, survey answers are a student’s answers, not an interview (design round 59)
@@ -1671,6 +1668,15 @@ Count over	plain: screen reader name for the Counts per category switch (round 1
 Students with each …	field: Mayring 2014 summative step, frequency of each category across the sample (round 19, 2026-12-09)
 Back to step 1	plain: same form as "Back to step N" (design round Moving on early); fifth first-hour measure: the second visit before step 2 goes back to De-identify
 Go to step 2	plain: same form as "Go to step N" (baseline); fifth first-hour measure: the second visit asks only the open question
+Timmermans and Tavory 2012	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Glaser 1978	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Nelson 2020	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Charmaz 2014	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Strauss and Corbin 1990	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Mayring 2014	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Malterud 2012	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Neuendorf 2017	field: source citation (author and year) for "Written for" on the method page (design round A3)
+Krippendorff 2019	field: source citation (author and year) for "Written for" on the method page (design round A3)
 New analysis with another method	plain: a separate analysis of the same file with another method (design round A6, 9 Dec; pluralistic qualitative research, Frost et al. 2010)
 ✓ De-identification, …	guide
 
@@ -1713,3 +1719,8 @@ Control+K	software: aria-keyshortcuts value for Ctrl+K (WAI-ARIA 1.2), round 76
 Pattern to check	field: Nelson 2020 (pattern confirmation checks the patterns); imported codes round 9 Dec
 The other codes	plain: methods section draft sentence, codes besides those imported from the data file (9 Dec)
 The codes	plain: methods section draft sentence on where the codes came from (method review D1)
+Next step: …	software: wizard and stepper “Next step” (GOV.UK, Material stepper); round 77, Lane D phrasing table
+Round …: …	field: Mayring 2014 revision of the categories after part of the material; the step list’s own word for the bracket (“Round 1 · first sample”), WCAG 3.2.4; round 77
+Your codes are kept	plain: spoken description of the round move, round 77 phrasing table (fresh eyes re-read after build)
+Back to step …: …	software: GOV.UK back link “Back”; round 77, Back as a plain link with the step named
+Help on …	plain: spoken name of the step’s Help, says whose Help (WCAG 2.4.6), round 77

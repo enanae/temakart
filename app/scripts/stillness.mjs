@@ -41,7 +41,7 @@ fs.mkdirSync(OUT, { recursive: true });
 
 // Controls that leave the step, end the project, or open a file chooser:
 // their result is another place, judged by where focus lands, not here.
-const LEAVES = /^(Next:|Overview$|Method$|Memos|Audit trail$|Draft and exports$|Continue at|Open another file|temakart$|Choose a file|Open a file|Import|Start round|Code the remaining answers)/;
+const LEAVES = /^(Next:|Next step:|Round \d+:|Overview$|Method$|Memos|Audit trail$|Draft and exports$|Continue at|Open another file|temakart$|Choose a file|Open a file|Import|Start round|Code the remaining answers)/;
 const ENDS = /\b(Delete|Start over|Forget|Remove the file|Close the file|Export|Download|Save .*file|Print)\b/i;
 
 async function setUp(page, variant) {
@@ -56,7 +56,7 @@ async function setUp(page, variant) {
   const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   await pick(new RegExp(esc(variant.familyName)), 'button');
   if (variant.approachName) await pick(new RegExp(`${esc(variant.approachName)} \\(`), 'radio');
-  if (variant.kindName) await pick(new RegExp(`${esc(variant.kindName)}(\\s*Computer suggests [a-z, ]+)?$`), 'radio');
+  if (variant.kindName) await pick(new RegExp(`${esc(variant.kindName)}(\\s*Written for: [^]*?)?(\\s*Computer suggests [a-z, ]+)?$`), 'radio'); // design round A3: "Written for" under the source
   await sleep(300);
   await page.getByRole('button', { name: /^(Use this method|Start reading)$/ }).click();
   await page.waitForSelector('#stepHead', { timeout: 30000 });
