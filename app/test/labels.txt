@@ -650,8 +650,6 @@ Saturation	baseline 2026-12-06
 Saturation curve (new codes)	baseline 2026-12-06
 Save	baseline 2026-12-06
 Save (.qdpx)	baseline 2026-12-06
-Save for Excel (.xlsx)	baseline 2026-12-06
-Save for NVivo, ATLAS.ti, MAXQDA (.qdc)	baseline 2026-12-06
 Save memo	baseline 2026-12-06
 Save name	baseline 2026-12-06
 Save note	baseline 2026-12-06
@@ -1408,7 +1406,10 @@ Add … codes on the … only they coded	software: merge projects (NVivo, MAXQDA
 Test the codes with a second coder	field: Fereday and Muir-Cochrane 2006, stage 2 testing the reliability of codes (design round 60, H2)
 Code with the codebook	field: Fereday and Muir-Cochrane 2006, stage 4 applying the template of codes (design round 60, H2)
 Patterns and how they held	field: Nelson 2020 patterns with the data they were found in and the confirmation test (expert review F10)
-Second test: the pattern’s typical words on every answer	field: Nelson 2020 computational confirmation by word counts (expert review F3)
+The pattern’s typical words on every answer	field: word test after the blind check (Nelson 2020), no longer the only second test (backlog 2.4)
+Second test: can the computer find the pattern from your coding?	field: Nelson (2020) pattern confirmation by a supervised classifier on hand-coded answers; Carlsen and Ralund (2022) computer-assisted (backlog 2.4)
+Run the test	plain: runs the second test
+Testing on the answers you coded…	plain: busy line while the classifier is checked, as in machine-assisted coding
 Answers in the pattern	plain: column head, F3 second test
 Answers outside	plain: column head, F3 second test
 Read answers	plain: theoretical sampling choice, closest or at the edge (expert review GT4)
@@ -1653,3 +1654,10 @@ Or one of the codes you use most:	plain: the nine most used codes as buttons (lo
 The codes you use most	plain: label of that group of buttons
 Or a code you already have:	baseline 2026-12-06
 No code	baseline 2026-12-06
+Text for Word (.txt)	software: file format names with the extension, as Word and Excel name file types (Lane A route check 9 Dec: format chosen in the export check)
+Quotes for Excel (.xlsx)	software: file format name with the extension
+Counts for Excel (.xlsx)	software: file format name with the extension
+One row per answer (.csv)	software: SPSS and R read one row per case from CSV
+Excel (.xlsx)	software: file format name with the extension
+NVivo, ATLAS.ti, MAXQDA (.qdc)	software: REFI-QDA codebook format, named by the programs that import it
+Format	software: the file format choice in save dialogs
