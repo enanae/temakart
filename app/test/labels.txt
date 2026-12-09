@@ -1513,8 +1513,14 @@ Show as written only	plain: design round 63, concordance shows only the word as 
 All of one student’s answers at a time	plain: round 16 cause A, survey answers are a student’s answers, not an interview (design round 59)
 Read … Every answer to one question	baseline 2026-12-06
 Students per …, by group	plain: name of the scrollable clusters-by-group table for screen readers (WCAG 2.1.1)
+Yes-or-no codes	plain: codes present or absent, round 48 walk (design round 48); heading in the coding form
+Coding form	field: coding form (Neuendorf 2017; Riffe, Lacy, Watson and Fico 2019), design round 65
+Values on this answer	plain: screen-reader name of the row of variables under the answer, design round 65
 … , use as quote	plain: as Use as quote; the quote itself is the button (guidelines 9 Dec cause D, press the thing)
 … › , open the answer	plain: as Open the answer; the student line opens the answer (guidelines 9 Dec cause D)
+Place …	plain: Åkerlind 2005, placing accounts in categories of description (round 16 cause C, place ticked accounts together)
+Place in … Not placed yet	plain: round 16 cause C, the column the ticked accounts go to
+Place the ticked accounts	plain: round 16 cause C
 Words and forms you added	plain: the person's own forms of a search term, beside the dictionary's (design round 63)
 Forms joined by the dictionary	field: lemmatisation; the forms the dictionary counted under the word (design round 63)
 Uses per 1,000 words	field: normalised frequency per 1,000 words (corpus linguistics; expert review S10)
@@ -1523,6 +1529,7 @@ Codes on the uses (students)	plain: the codes on the sentence that holds each us
 Uses not coded yet	plain: uses whose sentence has no code (expert review S3)
 Remove “…” from the search	guide
 Forms it counts	plain: the forms a search term counts, each with where it came from (design round 63)
+First ideas about this student	plain: round 16 cause A, survey answers are a student’s answers, not an interview (design round 59)
 …, framework matrix	field: framework matrix, Gale and colleagues 2013; name of the scrollable report table for screen readers (WCAG 2.1.1)
 Frequency by group	plain: name of the scrollable report table for screen readers (WCAG 2.1.1); frequency = field (corpus linguistics)
 Dimensions of variation	field: Åkerlind 2005; name of the scrollable report table for screen readers (WCAG 2.1.1)

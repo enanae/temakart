@@ -15,7 +15,7 @@
 // work (1720 px and wider, ui/sheets.js); under that it would cover each
 // new screen.
 import { esc } from './dom.js';
-import { sheetOpened, sheetClosed, sheetsAtSide, sheetBeside } from './sheets.js';
+import { sheetOpened, sheetClosed, sheetsAtSide, sheetBeside, sheetBar } from './sheets.js';
 import { COMPUTER_DID, MISLEADS, misleadLine } from '../core/computerHelp.js';
 
 const KEY = 'temakart.helpOpen';
@@ -89,6 +89,7 @@ export function fillHelp(panel, button, scope, lead = '', step = null) {
   for (const control of panel.querySelectorAll('button, input, select, textarea')) control.remove();
   for (const el of panel.querySelectorAll('[id]')) el.removeAttribute('id');
   panel.insertAdjacentHTML('afterbegin', `${CLOSE}<h2 class="sheetTitle">Help</h2>`);
+  sheetBar(panel);
   const has = parts.length > 0;
   button.hidden = !has;
   const show = (open, { focus = false } = {}) => {
