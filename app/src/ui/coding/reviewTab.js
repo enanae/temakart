@@ -85,7 +85,7 @@ export function renderReviewTab(body, ws) {
   if (!body.querySelector('.reviewBoard')) ws.reviewKept = new Map();
   body.innerHTML = `<div class="focusedStep reviewStep">
     <h2 class="toolHead">Reviewing ${g.many}</h2>
-    <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against everything you read. Press a ${g.one} to check its answers; every ${g.one} stays in view above them, to move an answer to. Keep an answer with Fits, take a code off with ×, or move the answer to another ${g.one} by dragging it to that column.</p>
+    <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against everything you read. Press a ${g.one} to check its answers; every ${g.one} stays in view above them, to move an answer to. Keep an answer with Fits, remove a code with ×, or move the answer to another ${g.one} by dragging it to that column.</p>
     <p class="keyLine small">Keys on an answer: F fits, ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that column.</p>
     <div class="reviewBoard reviewTiles" role="list">${themes.map((theme, n) => tileHtml(ws, theme, n)).join('')}</div>
     ${panelHtml(ws, memoTheme, g)}
@@ -250,7 +250,7 @@ function wire(body, ws, themes) {
     const card = button.closest('.reviewCard');
     const theme = themeOf(card);
     project.reviewTakeOff(theme, button.dataset.takeoff, button.dataset.code, label(button.dataset.takeoff));
-    const said = `Took “${button.dataset.code}” off the answer.`;
+    const said = `Removed “${button.dataset.code}” from the answer.`;
     // Its last code of the theme gone: the answer stays where it was, marked.
     if (!answersOf(ws, theme).some((a) => a.id === card.dataset.answer)) keep(card, 'out', said);
     else done(card.dataset.focus, said);

@@ -33,7 +33,7 @@ test('one switch shows the counts again, is kept with the project and written in
   assert.ok(p.setShowCounts(true));
   assert.ok(!p.setShowCounts(true), 'no change, no entry');
   assert.equal(Project.fromJSON(JSON.parse(JSON.stringify(p))).countsShown(), true);
-  assert.ok(p.history.entries.some((e) => e.text === 'Showed student counts on the board and in the report'));
+  assert.ok(p.history.entries.some((e) => e.text === 'Showed student counts in Grouping and in the report'));
   assert.equal(Project.fromJSON({}).showCounts, null, 'old projects keep the kind’s default');
 });
 

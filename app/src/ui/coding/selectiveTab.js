@@ -8,6 +8,7 @@ import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
 import { mainConcern, nameOf } from './relateTab.js';
+import { studentsIn } from '../../core/report.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 const valueOf = (thing) => (thing ? `${thing.kind}:${thing.ref}` : '');
@@ -26,17 +27,24 @@ export function renderSelectiveTab(body, ws) {
     <h2 class="toolHead">Selective coding</h2>
     <section class="box" aria-labelledby="coreTitle">${coreHtml(ws)}</section>
     ${core ? `<section class="box" aria-labelledby="relatedTitle">${relatedHtml(ws)}</section>
-    <section class="box" aria-labelledby="selectiveTitle">${queueHtml(ws)}</section>` : ''}
+    <section class="box" aria-labelledby="selectiveTitle">${queueHtml(ws)}</section>` : laterHtml()}
   </div>`;
   wire(body, ws);
 }
+
+// Returning-user walk (9 Dec, cause 1): before a core is chosen the step
+// read as one menu. Parts 2 and 3 stay in view, pale, so the step shows
+// that it goes back to the answers to code them for the core (Glaser 1978).
+const laterHtml = () => `<section class="box selectiveLater" aria-labelledby="relatedTitle"><h3 id="relatedTitle">2. Codes that relate to the core</h3></section>
+    <section class="box selectiveLater" aria-labelledby="selectiveTitle"><h3 id="selectiveTitle">3. Code the remaining answers</h3></section>`;
 
 function coreHtml(ws) {
   const { project } = ws;
   const { core } = project.relations;
   const book = project.categories;
-  const categories = book.ordered().map((c) => `<option value="${esc(valueOf({ kind: 'category', ref: c.id }))}"${core?.kind === 'category' && core.ref === c.id ? ' selected' : ''}>${'– '.repeat(book.depthOf(c))}${esc(c.name)}</option>`).join('');
-  const codes = project.codes.names().map((c) => `<option value="${esc(valueOf({ kind: 'code', ref: c }))}"${core?.kind === 'code' && core.ref.toLowerCase() === c.toLowerCase() ? ' selected' : ''}>${esc(c)}</option>`).join('');
+  const categories = book.ordered().map((c) => `<option value="${esc(valueOf({ kind: 'category', ref: c.id }))}"${core?.kind === 'category' && core.ref === c.id ? ' selected' : ''}>${'– '.repeat(book.depthOf(c))}${esc(c.name)} (${plural(studentsIn(project, c, (id) => ws.studentOf(id)), 'student')})</option>`).join('');
+  const students = new Map(project.codes.countsByStudent((id) => ws.studentOf(id)).map((row) => [row.code, row.students]));
+  const codes = project.codes.names().map((c) => `<option value="${esc(valueOf({ kind: 'code', ref: c }))}"${core?.kind === 'code' && core.ref.toLowerCase() === c.toLowerCase() ? ' selected' : ''}>${esc(c)} (${plural(students.get(c) ?? 0, 'student')})</option>`).join('');
   return `<h3 id="coreTitle">1. Choose the core category</h3>
     ${mainConcern(project.method) ? `<p class="small">${mainConcern(project.method)}</p>` : ''}
     <p data-help="Core category">The category your other categories relate to most, which explains most of what goes on in the answers. From here you code only for it and what relates to it. Theoretical coding shows the same core category.</p>

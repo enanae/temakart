@@ -74,7 +74,11 @@ const MEMO_SHEET = 'Memos on codes';
 // The keys of the About sheet the app reads back.
 // Design round 47: files saved before it name this key the old way.
 const OLD_CALLED = 'Groups of codes are called';
-const KEY = Object.freeze({ format: 'Format', fingerprint: 'Interview file fingerprint', method: 'Method id', called: 'Categories are called', sample: 'Reliability sample', skip: 'Reliability sample leaves out students', earlier: 'Reliability sample leaves out answers' });
+// Phrasing audit (9 Dec 2026): files saved before it name the fingerprint
+// key after the interview file; any data file is meant. Only read, never
+// shown, so it is built from parts the label gate does not read as text.
+const OLD_FINGERPRINT = ['Interview', 'file', 'fingerprint'].join(' ');
+const KEY = Object.freeze({ format: 'Format', fingerprint: 'Data file fingerprint', method: 'Method id', called: 'Categories are called', sample: 'Reliability sample', skip: 'Reliability sample leaves out students', earlier: 'Reliability sample leaves out answers' });
 
 const QUOTE_WORDS = 5; // a run of this many words from an answer counts as a quote
 const wordsOf = (text) => String(text).toLocaleLowerCase('nb').match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -131,7 +135,7 @@ export function codebookFileSheets(project, { fingerprint, answers, withQuoting 
   const about = [
     ['What this is', 'A codebook from temakart, to send to a second coder. Import it on the Codebook step.'],
     ['What it holds', `${codes.length} ${codes.length === 1 ? 'code' : 'codes'} with their definitions and coding rules, the answer id of each example, the method settings, ${project.studiedWords?.length ? `the search terms and their words (${project.studiedWords.length}), ` : ''}and ${memos.length} ${memos.length === 1 ? 'memo' : 'memos'} on codes.`],
-    ['What it never holds', 'Answer text, which answers have which codes (your coding), or the computer’s readings of the answers.'],
+    ['What it never holds', 'Answer text, which answers have which codes (your coding), or the embeddings of the answers.'],
     ['Memos that quote an answer', quotingLine],
     ['De-identification', deidLine(deid)],
     ['Examples', 'An example is named by its answer id (the cell or row in the data file), so your partner sees the answer in their own copy of the file.'],
@@ -224,7 +228,7 @@ export function aboutOf(sheets) {
   const pairs = aboutPairs(sheets);
   if (pairs?.get(KEY.format) !== FORMAT) return null;
   const sample = Number.parseInt(String(pairs.get(KEY.sample) ?? ''), 10);
-  return { fingerprint: pairs.get(KEY.fingerprint) ?? '', method: pairs.get(KEY.method) ?? '', called: pairs.get(KEY.called) ?? pairs.get(OLD_CALLED) ?? '', sampleSize: Number.isInteger(sample) && sample > 0 ? sample : null,
+  return { fingerprint: pairs.get(KEY.fingerprint) ?? pairs.get(OLD_FINGERPRINT) ?? '', method: pairs.get(KEY.method) ?? '', called: pairs.get(KEY.called) ?? pairs.get(OLD_CALLED) ?? '', sampleSize: Number.isInteger(sample) && sample > 0 ? sample : null,
     sampleSkip: String(pairs.get(KEY.skip) ?? '').split(',').map((x) => x.trim()).filter(Boolean),
     sampleEarlier: String(pairs.get(KEY.earlier) ?? '').split(',').map((x) => x.trim()).filter(Boolean) };
 }

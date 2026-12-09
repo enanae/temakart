@@ -342,7 +342,7 @@ export class Workspace {
     theme.remove(unitId);
     this.focusNext(`takeout-${k}`);
     this.changed();
-    this.say(`Taken out of “${theme.name}”.`);
+    this.say(`Removed from “${theme.name}”.`);
   }
 
   // A "no" changed to a "yes".

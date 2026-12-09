@@ -19,7 +19,7 @@ test('word frequencies name the stop-word list and its version', () => {
   const project = new Project();
   project.leaveOutWord('fag', { named: true });
   project.useCorpusTool('counts');
-  assert.match(corpusEntries(project).at(-1), /list of \d{4}-\d{2}-\d{2}, \d+ words, with 1 added and 0 taken out by you/);
+  assert.match(corpusEntries(project).at(-1), /list of \d{4}-\d{2}-\d{2}, \d+ words, with 1 added and 0 removed by you/);
 });
 
 test('settings changes go to the audit trail, and survive saving', () => {

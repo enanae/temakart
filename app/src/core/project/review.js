@@ -74,7 +74,7 @@ export class ProjectReview {
     const level = category ? this.categories.levels().find((l) => l.categories.includes(category))?.level : null;
     const who = label.toLowerCase();
     const at = level ? ` (level ${level})` : '';
-    let text = `Took the account of ${who} out of “${was?.name ?? 'its category'}”`;
+    let text = `Removed the account of ${who} from “${was?.name ?? 'its category'}”`;
     if (category && was) text = `Moved the account of ${who} from “${was.name}” to “${category.name}”${at}`;
     else if (category) text = `Placed the account of ${who} in “${category.name}”${at}`;
     if (again) text = `Looked again at the account of ${who} after the description of “${was.name}” was rewritten: ${text.charAt(0).toLowerCase()}${text.slice(1)}`;
@@ -167,7 +167,7 @@ export class ProjectReview {
 
   reviewTakeOff(category, answerId, code, label) {
     this.uncodeAnswer(answerId, code);
-    this.history.add(`Reviewing themes: took “${code}” off the answer from ${label}; it did not fit “${category.name}”`, METHOD);
+    this.history.add(`Reviewing themes: removed “${code}” from the answer from ${label}; it did not fit “${category.name}”`, METHOD);
   }
 
   reviewMove(category, answerId, code, to, label) {

@@ -50,7 +50,7 @@ export class ProjectTheory {
   // the audit trail, so the reader can see what was brought before reading.
   addTheory(name, predicts) {
     const theory = this.theories.add(name, predicts);
-    this.history.add(`Brought a theory: ${theory.name}${theory.predicts ? `, which predicts: ${theory.predicts}` : ''}`, METHOD);
+    this.history.add(`Added a theory I bring: ${theory.name}${theory.predicts ? `, which predicts: ${theory.predicts}` : ''}`, METHOD);
     // Design round 58 (abductive A6, A9): the answers that surprised the
     // theories brought before are read again through the new one.
     const earlier = Object.keys(this.theories.surprises ?? {}).filter((id) => (this.theories.surprises[id] ?? []).length);
@@ -67,7 +67,7 @@ export class ProjectTheory {
   removeTheory(id) {
     const theory = this.theories.remove(id);
     if (theory) forgetEvidence(this, theoryLabel(id)); // story B2
-    if (theory) this.history.add(`Took away the theory ${theory.name}, and the surprises marked for it`, METHOD);
+    if (theory) this.history.add(`Removed the theory ${theory.name}, and the surprises marked for it`, METHOD);
     return theory;
   }
 
@@ -147,7 +147,7 @@ export class ProjectTheory {
   groupUnderFocusedCode(code, focused) {
     if (!focused) {
       const was = this.focused.ungroup(code);
-      if (was) this.history.add(`Took the initial code “${code}” out from under the focused code “${was}”`, METHOD);
+      if (was) this.history.add(`Removed the initial code “${code}” from under the focused code “${was}”`, METHOD);
       return;
     }
     this.focused.groupUnder(code, focused);
@@ -161,7 +161,7 @@ export class ProjectTheory {
   setShowCounts(on) {
     if (on === this.countsShown()) return false;
     this.showCounts = on;
-    this.history.add(on ? 'Showed student counts on the board and in the report' : 'Hid student counts on the board and in the report', METHOD);
+    this.history.add(on ? 'Showed student counts in Grouping and in the report' : 'Hid student counts in Grouping and in the report', METHOD);
     return true;
   }
 
@@ -192,7 +192,7 @@ export class ProjectTheory {
   setFamiliarisationMode(mode) {
     if (mode === this.familiarisation.mode) return;
     this.familiarisation.mode = mode;
-    this.history.add(mode === 'question' ? 'Familiarisation: read every answer to one question at a time' : 'Familiarisation: read one whole interview at a time', METHOD);
+    this.history.add(mode === 'question' ? 'Familiarisation: read every answer to one question at a time' : 'Familiarisation: read one student’s answers at a time', METHOD);
   }
 
   // label: the student, for the audit trail.
@@ -250,7 +250,7 @@ export class ProjectTheory {
     const memo = this.memos.memos.find((m) => m.id === id);
     if (!memo || !this.relations.putInPile(memo, categoryId, this.categories)) return false;
     const name = this.categories.byId(categoryId)?.name;
-    this.history.add(name ? `Theoretical sorting: put a memo under “${name}”` : 'Theoretical sorting: took a memo out of its pile', METHOD);
+    this.history.add(name ? `Theoretical sorting: put a memo under “${name}”` : 'Theoretical sorting: removed a memo from its pile', METHOD);
     return true;
   }
 

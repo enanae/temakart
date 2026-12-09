@@ -28,7 +28,9 @@
 const FAR = 250; // px: about one glance from where the person looked
 const MOST = 12; // more things than this at once: marks only, no travel
 
-const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+import { matches } from './media.js';
+
+const reduced = () => matches('(prefers-reduced-motion: reduce)');
 const token = (name, fallback) => {
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   return value.endsWith('ms') ? parseFloat(value) : fallback;
@@ -44,11 +46,14 @@ function release() {
 function finishAll() {
   for (const animation of document.getAnimations?.() ?? []) if (animation.id === 'motion') animation.finish();
 }
-if (globalThis.document) {
-  // Capture: the next press or key finishes any motion and takes off a
-  // held mark before the action it starts runs.
-  document.addEventListener?.('pointerdown', () => { finishAll(); release(); }, true);
-  document.addEventListener?.('keydown', (event) => { if (!/^(Shift|Control|Alt|Meta)$/.test(event.key)) { finishAll(); release(); } }, true);
+const settle = () => { finishAll(); release(); };
+const MODIFIER = /^(Shift|Control|Alt|AltGraph|Meta)$/;
+
+// Called once by main.js. Capture: the next press or key finishes any
+// motion and takes off a held mark before the action it starts runs.
+export function watchMotion(doc = document) {
+  doc.addEventListener('pointerdown', settle, true);
+  doc.addEventListener('keydown', (event) => { if (!MODIFIER.test(event.key)) settle(); }, true);
 }
 
 export const whereIs = (el) => el?.getBoundingClientRect?.() ?? null;

@@ -31,7 +31,7 @@ const SAMPLE_CHARS = 90;
 const clip = (text, n) => (text.length > n ? `${text.slice(0, n)}…` : text);
 
 const KIND_WORDS = {
-  open: 'Open question', short: 'Short text', category: 'One choice', set: 'Tick boxes', scale: 'Rating statement',
+  open: 'Open question', short: 'Short text', category: 'One choice', set: 'Tick boxes', scale: 'Rating scale (Likert item)',
   number: 'Number, in ranges', id: 'Id', date: 'Date', consent: 'Consent', same: 'Same in every row', empty: 'Empty',
   [SPLIT]: 'Separate columns',
 };

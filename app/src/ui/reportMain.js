@@ -42,7 +42,7 @@ export function wordsHtml(ws, context, quotesHtml) {
     return `<p>No search terms yet. Open a word’s concordance (from ${esc(ws.routeNav.nameOf(['wordCounts'], 'Word frequencies'))}, or by selecting a word in an answer) and press <b>Add to search terms</b>.</p>`;
   }
   return tables.map((t, i) => {
-    const groups = t.groups.length ? `<div class="satTable" tabindex="0" role="region" aria-label="Frequency by group"><table><caption class="small">Frequency, students out of the students in each group, and uses per 1,000 words the group wrote</caption>
+    const groups = t.groups.length ? `<div class="satTable" tabindex="0" role="region" aria-label="Frequency by group"><table><caption class="small">Frequency, students out of the students in each group, and frequency per 1,000 words the group wrote</caption>
       <thead><tr><th scope="col">Group</th><th scope="col">Frequency</th><th scope="col">Students</th><th scope="col">Per 1,000 words</th></tr></thead>
       <tbody>${t.groups.map((g) => `<tr><th scope="row">${esc(g.label)}</th><td>${g.uses}</td><td>${g.students} of ${g.of} (${g.share}%)</td><td>${g.per1000}</td></tr>`).join('')}</tbody></table></div>` : '';
     const uncoded = t.uncoded ? ` ${plural(t.uncoded, 'use')} not coded yet.` : '';

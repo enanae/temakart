@@ -73,7 +73,7 @@ export function quotesText(rows, { title, groupNames }) {
     if (row.why) lines.push(`Why this quote: ${row.why}`);
     lines.push('');
   }
-  lines.push('', `Each quote names the student's blind number in this project and the id in the file${groupNames.length ? `, with ${groupNames.join(' and ')}` : ''}. Names and details that could identify a student are shown as placeholders such as [person 1].`);
+  lines.push('', `Each quote names the student's number in this project and the id in the file${groupNames.length ? `, with ${groupNames.join(' and ')}` : ''}. Names and details that could identify a student are shown as placeholders such as [person 1].`);
   return `${lines.join('\r\n').replace(/(\r\n){3,}/g, '\r\n\r\n')}\r\n`;
 }
 
@@ -121,7 +121,7 @@ export function findingsText(project, rows, { title, groupNames }) {
   }
   const loose = rows.filter((r) => !r.categoryId);
   if (loose.length) section(`Not under any of the ${called} yet`, '', [], null, loose);
-  lines.push('', `Each quote names the student's blind number in this project and the id in the file${groupNames.length ? `, with ${groupNames.join(' and ')}` : ''}. Names and details that could identify a student are shown as placeholders such as [person 1].`);
+  lines.push('', `Each quote names the student's number in this project and the id in the file${groupNames.length ? `, with ${groupNames.join(' and ')}` : ''}. Names and details that could identify a student are shown as placeholders such as [person 1].`);
   return `${lines.join('\r\n').replace(/(\r\n){3,}/g, '\r\n\r\n')}\r\n`;
 }
 

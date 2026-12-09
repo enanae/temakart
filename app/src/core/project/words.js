@@ -19,7 +19,7 @@ export class ProjectWords {
   unmarkNotIdentifying(key) {
     const { [key]: _gone, ...rest } = this.deid.notIdentifying;
     this.deid.notIdentifying = rest;
-    this.history.add('De-identification: took back a “not identifying”', DEID);
+    this.history.add('De-identification: undid a “not identifying”', DEID);
   }
 
   // Epic B2: every use of a word shows as a numbered placeholder from now
@@ -47,7 +47,7 @@ export class ProjectWords {
   removeWordForm(word, form, { named = false } = {}) {
     const key = word.trim().toLocaleLowerCase('nb');
     this.wordForms = { ...this.wordForms, [key]: (this.wordForms[key] ?? []).filter((f) => f !== form) };
-    this.history.add(named ? `Concordance: took the form “${form}” out of the search for “${key}”` : 'Concordance: took a form of your own out of a search', CORPUS);
+    this.history.add(named ? `Concordance: removed the form “${form}” from the search for “${key}”` : 'Concordance: removed a form of your own from a search', CORPUS);
   }
 
   formsOf(word) { return this.wordForms[word.trim().toLocaleLowerCase('nb')] ?? []; }
@@ -150,7 +150,7 @@ export class ProjectWords {
 
   unreplaceWord(key) {
     this.deid.unreplace(key);
-    this.history.add('De-identification: took back a placeholder; the word shows again', DEID);
+    this.history.add('De-identification: undid a placeholder; the word shows again', DEID);
   }
 
   // Throws when the label is empty or holds the word it hides.

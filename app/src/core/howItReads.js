@@ -8,11 +8,11 @@ import { dot } from './neighbours.js';
 // differently, so the overview names the model they belong to.
 export const MEASURED_WITH = 'paraphrase-multilingual-MiniLM-L12-v2';
 export const MISSES = [
-  { a: 'Samarbeidet i gruppa fungerte veldig godt.', b: 'Samarbeidet i gruppa fungerte ikke i det hele tatt.', score: 0.25, works: true, what: 'Notices “not”: opposite opinions on the same topic land far apart.' },
+  { a: 'Samarbeidet i gruppa fungerte veldig godt.', b: 'Samarbeidet i gruppa fungerte ikke i det hele tatt.', score: 0.25, works: true, what: 'Tells “not” apart: opposite opinions on the same topic land far apart.' },
   { a: 'Jeg likte å jobbe tverrfaglig.', b: 'Jeg hatet å jobbe tverrfaglig.', score: 0.41, works: true, what: 'Keeps liked and hated apart, less clearly.' },
   { a: 'Jeg likte å jobbe tverrfaglig.', b: 'Det var gøy å samarbeide med folk fra andre fag.', score: 0.69, works: true, what: 'Finds the same opinion in other words, though only as “Loosely similar”.' },
   { a: 'Vi lærte mye av hverandre.', b: 'Jeg fikk et nytt blikk på mitt eget fag.', score: 0.28, works: false, what: 'Misses two ways of saying what was learned that you might code together.' },
-  { a: 'Det var kjempebra, NOT.', b: 'Det var kjempebra.', score: 0.68, works: false, what: 'Misses irony: reads both as praise.' },
+  { a: 'Det var kjempebra, NOT.', b: 'Det var kjempebra.', score: 0.68, works: false, what: 'Misses irony: scores both as praise.' },
   { a: 'Ja.', b: 'Nei.', score: 0.46, works: false, what: 'One-word answers: “yes” and “no” score as alike as “yes” and a real sentence.' },
   { a: 'Tid.', b: 'Det tok altfor mye tid å koordinere gruppa.', score: 0.25, works: false, what: 'Short answers rarely turn up among a long answer’s similar answers.' },
   { a: 'Veilederen var flink.', b: 'Kokken var flink.', score: 0.47, works: false, what: 'A shared sentence frame makes a supervisor and a cook half alike.' },

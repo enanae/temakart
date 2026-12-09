@@ -7,7 +7,7 @@ import { OFFLINE } from './version.js';
 // What the page itself asks for after loading, exactly as it does.
 const VERSION_CHECK = OFFLINE
   ? 'This offline copy never checks for a newer version; it only fetches its own files, from this computer.'
-  : 'Every half hour, and when you come back to the tab, the page asks its own website whether a newer version is live; nothing is sent with that question.';
+  : 'Every half hour, and when you come back to the tab, the page asks its own website whether a newer version is live; none of your data is sent with that question.';
 
 const LABELS = {
   wide: ['How is this measured?', 'Hide how this is measured'],

@@ -39,7 +39,8 @@ const listed = () => {
 const NEVER = [
   [/\b(give|gives|gave|given|giving)\b/i, 'say "apply code" / "code" (guide: Applying a code)'],
   [/\bcarry(ing)? on\b/i, 'say "Continue"'],
-  [/\b(bring|brings|brought|bringing) (in|back)\b/i, 'say "Import" or "Export"'],
+  // Split verbs too: "bring it in", "brings this file in" (phrasing audit, 9 Dec).
+  [/\b(bring|brings|brought|bringing)\b(?:\s+[\w’']+){0,3}?\s+(in|back)\b/i, 'say "Import" or "Export"'],
   [/\b(raise|raises|raised|raising)\b/i, 'say "Choose focused codes"'],
   [/\b(fold|folds|folded|unfold|unfolded) (into|in|away)\b/i, 'say "Group under" or "collapse"'],
   [/\bsift\b/i, 'say "Code the remaining answers"'],
@@ -51,6 +52,24 @@ const NEVER = [
   [/\bcode cards?\b|\bon the card\b/i, 'say "codebook entry"'],
   [/\bmeaning model\b/i, 'say "embedding model"'],
   [/\bby meaning\b/i, 'say "similar answers" or "clustering"'],
+  // Added by the full phrasing audit of 9 Dec 2026 (thread "Check all app
+  // phrasing against Ane's rules"): words the guide already ruled out that
+  // the list above let through, and words the audit found.
+  [/\b(take|takes|took|taken|taking)\b(?:\s+[\w’'“”…]+){0,4}?\s+(off|out|away)\b/i, 'say "Remove" (guide: Taking a code off an answer)'],
+  [/\bpropos(e|es|ed|ing)\b/i, 'say "suggest" (guide: Theme suggestions)'],
+  [/\bboards?\b/i, 'say "Grouping" (guide: Categories board)'],
+  [/\b(close|closer|closest|similar)\s+in meaning\b/i, 'say "similar" (guide: by meaning)'],
+  [/\b(computer|model)(’s)?\s+(reads|read|readings|understands)\b|\bread by (a|the) model\b/i, 'never "the computer reads": say what it does (embeds, finds similar answers)'],
+  [/\b(is|was|are) sure\b|%\s*sure\b|\bsurest\b|\bsurer\b|\bhow sure\b/i, 'say "confidence" (a classifier is not sure)'],
+  [/\binterview (file|text)\b/i, 'say "data file" or "answer text" (one word for the file, survey or interview)'],
+  [/\bmethods draft\b|\bmethod choices draft\b/i, 'say "methods section draft" (guide)'],
+  [/\bwords? (you )?stud(y|ied)\b|\bwords? studied\b|\bstudied words?\b/i, 'say "search terms" (guide)'],
+  [/\btwo-coder step\b/i, 'the step is called "Second coder"'],
+  [/\bwhole(-dataset)? map\b/i, 'say "map of all answers" (guide)'],
+  [/\buses per\b/i, 'say "frequency per" (guide: Frequency, not Uses)'],
+  [/\bcarr(ies|ied) on\b/i, 'say "Continue" or "continues"'],
+  [/\badded the code to\b|Code “…” added\.|\bAdded “…” to this answer\b|\bAdd the code\b/, 'say "Apply code", "Applied", "Coded “X”" (guide)'],
+  [/\b(done|do) again\b/i, 'say "Redo" (software)'],
 ];
 // A piece of prose, not an id, class name, selector or internal status
 // such as 'gave up': it starts with a capital, or runs to three words.

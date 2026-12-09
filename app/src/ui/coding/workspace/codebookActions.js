@@ -56,7 +56,7 @@ export class WorkspaceCodebook {
     try {
       // A definition is read once; adding answers to the code searches again without reading it again.
       this.definitionVectors ??= new Map();
-      if (definition && !this.definitionVectors.has(definition)) this.definitionVectors.set(definition, await this.readOne(definition, () => this.say('Starting the embedding model to read the definition.')));
+      if (definition && !this.definitionVectors.has(definition)) this.definitionVectors.set(definition, await this.readOne(definition, () => this.say('Starting the embedding model for the definition.')));
       const said = definition ? this.definitionVectors.get(definition) : null;
       search.hits = closestAnswers(this.vectors, searchVector(said, coded.map((i) => this.vectors[i])), new Set(coded));
       search.state = 'ready';
@@ -65,7 +65,7 @@ export class WorkspaceCodebook {
       this.searchesNoted ??= new Set();
       if (!this.searchesNoted.has(`${code}\n${definition}`)) {
         this.searchesNoted.add(`${code}\n${definition}`);
-        this.project.history.add(`Searched for answers close in meaning to the code “${code}”, from ${searchedWith(Boolean(definition), coded.length)}`);
+        this.project.history.add(`Searched for answers close to the code “${code}”, from ${searchedWith(Boolean(definition), coded.length)}`);
         this.save();
       }
     } catch (error) {

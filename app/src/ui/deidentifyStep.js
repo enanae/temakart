@@ -116,7 +116,7 @@ function labelFormHtml(key, own) {
       <label class="small" for="label-${key}">Your own label, such as “a lecturer”</label>
       <input class="field" id="label-${key}" data-focus="label-${key}" value="${esc(own ?? '')}" autocomplete="off">
       <button class="btn small make" data-focus="labelYes-${key}">Use label</button>
-      ${own ? `<button type="button" class="btn small back" data-unlabel="${key}" data-focus="unlabel-${key}">Back to numbers</button>` : ''}
+      ${own ? `<button type="button" class="btn small back" data-unlabel="${key}" data-focus="unlabel-${key}">Back to the numbered placeholder</button>` : ''}
       <span class="small" role="alert" id="labelError-${key}"></span>
     </form>`;
 }

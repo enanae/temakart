@@ -6,11 +6,9 @@
 // dialog pattern). From 1720 px it sits beside the work and stays a
 // standard side sheet. Help, Memos, the audit trail and the draft stay
 // standard sheets: they are used while working (the 19-user walk).
-import { BESIDE, SIDE } from './sheets.js';
+import { BESIDE, sheetOverWork } from './sheets.js';
 
 let held = null; // { sheet, scrim, marked, watch, media }
-
-const overWork = () => (globalThis.matchMedia?.(SIDE).matches ?? false) && !(globalThis.matchMedia?.(BESIDE).matches ?? false);
 
 // Everything beside the path from the sheet up to the page body, except
 // live regions (what the app says aloud while you change the method).
@@ -24,9 +22,10 @@ function behind(sheet) {
   return out;
 }
 
-function mark() {
+// The sheet as a dialog; while it lies over the work, the work behind is inert.
+function applyHold() {
   const { sheet, scrim } = held;
-  const modal = overWork();
+  const modal = sheetOverWork();
   scrim.hidden = !modal;
   sheet.setAttribute('role', 'dialog');
   sheet.setAttribute('aria-label', sheet.querySelector('h2')?.textContent.trim() || 'Method');
@@ -48,9 +47,9 @@ export function holdBehind(sheet, close) {
   const watch = new MutationObserver(() => { if (!sheet.isConnected || sheet.hidden) releaseBehind(); });
   watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
   const media = globalThis.matchMedia?.(BESIDE);
-  held = { sheet, scrim, marked: [], watch, media, onMedia: () => held && mark() };
+  held = { sheet, scrim, marked: [], watch, media, onMedia: () => held && applyHold() };
   media?.addEventListener?.('change', held.onMedia);
-  mark();
+  applyHold();
 }
 
 export function releaseBehind() {
