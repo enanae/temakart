@@ -1010,9 +1010,7 @@ Answers to	plain: the question a run keeps to (survey and interview guides)
 Name it	plain: names the pattern (Nelson 2020)
 Name this pattern	field: Nelson 2020 (pattern detection: researcher names the patterns)
 Patterns from	field: Nelson 2020 (pattern detection)
-Random sample	field: confirmation on a random sample of the data (Nelson 2020)
 Definition of “…”	guide
-Pattern confirmation, random sample	field: pattern confirmation (Nelson 2020)
 Beside the answer	plain: screen-reader name for the two views beside the answer (design round 32)
 (the most stable)	plain: audit-trail words for the number the app showed first (design round 32)
 (chosen)	plain: audit-trail words for a number the person chose (design round 32)
@@ -1078,12 +1076,10 @@ Initial codes	field: Charmaz 2014 (initial coding)
 Memos on this code	plain: as "Memos on this answer"
 Last new property, at answer	field: Charmaz 2014 (saturated when new data no longer brings out new properties); same form as "Last new code, at answer"
 Pattern “…” (…)	field: Nelson 2020 (pattern); design round 42
-Pattern or code to check	field: Nelson 2020 (pattern confirmation); design round 42
 Fits “…”	plain: the person's judgement that an answer fits a name, as Reviewing themes' fits (design round 42)
 Doesn’t fit	plain: opposite of Fits (design round 42)
 In the cluster or not: shown after you decide	plain: blind check, as Suggestion hidden until you decide (design round 42)
 Pattern “…” (…)	field: Nelson 2020 (pattern); design round 43
-Pattern or code to check	field: Nelson 2020 (pattern confirmation); design round 43
 Fits “…”	plain: the person's judgement that an answer fits a name, as Reviewing themes' fits (design round 43)
 Doesn’t fit	plain: opposite of Fits (design round 43)
 In the cluster or not: shown after you decide	plain: blind check, as Suggestion hidden until you decide (design round 43)
@@ -1105,11 +1101,6 @@ Take theirs	plain: settling a disagreement (epic F)
 Your second coding	plain: intracoder check (Mayring 2014)
 Compare with my first coding	plain: intracoder check (Mayring 2014)
 Recode the sample yourself	field: Mayring 2014 (intracoder agreement)
-Pattern “…” (…)	field: Nelson 2020 (pattern); design round 42
-Pattern or code to check	field: Nelson 2020 (pattern confirmation); design round 42
-Fits “…”	plain: the person's judgement that an answer fits a name, as Reviewing themes' fits (design round 42)
-Doesn’t fit	plain: opposite of Fits (design round 42)
-In the cluster or not: shown after you decide	plain: blind check, as Suggestion hidden until you decide (design round 42)
 Codes together	software: ATLAS.ti Code Co-occurrence Table; MAXQDA Code Relations Browser
 More pairs	plain: shows the rest of the list
 Changed … ago	plain: when the category last changed, in answers coded (saturation table, design round 44)
@@ -1680,6 +1671,9 @@ Count over	plain: screen reader name for the Counts per category switch (round 1
 Students with each …	field: Mayring 2014 summative step, frequency of each category across the sample (round 19, 2026-12-09)
 Back to step 1	plain: same form as "Back to step N" (design round Moving on early); fifth first-hour measure: the second visit before step 2 goes back to De-identify
 Go to step 2	plain: same form as "Go to step N" (baseline); fifth first-hour measure: the second visit asks only the open question
+New analysis with another method	plain: a separate analysis of the same file with another method (design round A6, 9 Dec; pluralistic qualitative research, Frost et al. 2010)
+✓ De-identification, …	guide
+
 Backspace	software: shown as ⌫ (ui/keys.js), the symbol macOS menus and Apple's keyboard shortcut lists use for the Delete key (Backspace on Windows), round 76 (D3); a symbol, so Remove stays the one word for the act
 Space	software: the space bar as named in Gmail, GitHub and macOS keyboard shortcut lists, round 76 (D3)
 Write a memo W	plain: "Write a memo" with its key W, the first letter of the button's own word (round 76)
@@ -1706,3 +1700,17 @@ Remove from the report	guide
 Remove … from your steps	guide
 Theoretical sorting: removed a memo from its pile	field: Glaser 1978 (theoretical sorting of memos)
 The answer	plain: screen reader name of the part where the answer is read and scrolls (design round A2, 9 Dec)
+Search for a step, code or action	software: the Ctrl/Cmd+K box is "Search" in Teams, Slack, Notion and GitHub; title of the command palette in plain words, since 13 of 19 users would not guess "command palette" (round 76 phrasing read, rule 2); same word as its top-bar button (rule 5)
+On this screen	plain: the palette's group of buttons on the screen in view (round 76)
+Steps	plain: the palette's group of the method's steps, as the list of steps calls them (design round 29)
+One-key shortcuts (character key shortcuts)	software: Gmail's "Keyboard shortcuts on/off" setting, narrowed to the one-key ones (Ctrl/Cmd+K stays); field: WCAG 2.2 2.1.4 "character key shortcuts" in brackets (rule 3); fresh-eyes reader expected "one-key shortcuts" (round 76)
+Search …	software: top-bar entry (Search ⌘K on a Mac, Search Ctrl K elsewhere) to the Ctrl/Cmd+K search box (Teams, Slack, Notion, GitHub), shown once the keyboard is in use (round 76)
+Nothing found	plain: an empty search, as in the app's other search fields (round 76)
+Keys on this screen	plain: the palette's group of keys that have no button (J and K through a list, digits on a card), read from the screen's key lines (round 76)
+
+Ctrl K	software: the chord as printed in Windows shortcut lists, on the top-bar Search (round 76)
+Meta+K	software: aria-keyshortcuts value for Cmd+K (WAI-ARIA 1.2), round 76
+Control+K	software: aria-keyshortcuts value for Ctrl+K (WAI-ARIA 1.2), round 76
+Pattern to check	field: Nelson 2020 (pattern confirmation checks the patterns); imported codes round 9 Dec
+The other codes	plain: methods section draft sentence, codes besides those imported from the data file (9 Dec)
+The codes	plain: methods section draft sentence on where the codes came from (method review D1)

@@ -14,7 +14,8 @@ import { WAYS } from './readingWays.js';
 import { scoresLine, barFirst, suggestedAfterTest, lookedAt, teamWork } from './coders.js';
 import { agreementRule, AGREEMENT, rulesOf, rulesFor } from './kindRules.js';
 import { valueVariables, isOrdinal } from './variables.js';
-import { placedRight, checkFit, partnerNameCheck } from './patterns.js';
+import { placedRight, checkFit, partnerNameCheck, keepsImportedApart } from './patterns.js';
+import { sameName } from './names.js';
 import { hypothesisText } from './hypotheses.js';
 import { stalePlacements, recodedCells } from './lookAgain.js';
 import { unitCounts, residueOf, STRATEGY, REASONS } from './meaningUnits.js';
@@ -249,11 +250,15 @@ export function methodDraft(project, facts) {
   const broughtIn = project.history.entries.some((e) => /^(Imported|Brought in) a codebook/.test(e.text));
   const allCodes = project.codeNames();
   const fromBook = allCodes.filter((c) => project.codeCards.of(c).fromCodebook).length;
-  const fromData = allCodes.length - fromBook;
+  // 9 Dec: codes that came in with the data file (a codes column or a
+  // REFI-QDA project) are earlier coding, and the draft says so.
+  const fileCodes = allCodes.filter((c) => (project.broughtIn ?? []).some((b) => b.codes.some((x) => sameName(x, c))));
+  const fromData = allCodes.length - fromBook - fileCodes.filter((c) => !project.codeCards.of(c).fromCodebook).length;
+  if (fileCodes.length) say(`${count(fileCodes.length, 'code was', 'codes were')} imported from the data file, from earlier coding${keepsImportedApart(project.method) ? '. They were not used to refine or confirm the patterns' : ''}.`, [26], READ);
   if (fromBook) {
     const start = broughtIn ? `Coding started from a codebook imported from a file (${count(fromBook, 'code')})` : `${count(fromBook, 'code was', 'codes were')} written in the codebook before ${fromBook === 1 ? 'it was' : 'they were'} applied`;
     say(`${start}; ${fromData ? `${count(fromData, 'code was', 'codes were')} added from the data while coding` : 'no codes were added from the data'}. [Say where the codebook came from: theory, earlier studies or the research questions.]`, [26], ['codeCards', ...READ]);
-  } else if (codes) say(`The codes were derived from the data while reading, not fixed in advance.`, [26], READ);
+  } else if (codes > fileCodes.length) say(`${fileCodes.length ? 'The other codes' : 'The codes'} were derived from the data while reading, not fixed in advance.`, [26], READ);
   // Design round 58: what was looked at again after changes, from the audit
   // trail and the change lists, so the draft says what was done, not what
   // the method assumes (method review cause 7).

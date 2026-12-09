@@ -3,8 +3,10 @@
 // with one click after an update or on a new visit, in every browser).
 // The copy holds the answer text, so it is kept only on request, and is
 // deleted when the box is unticked or the saved work is removed.
-// Each copy belongs to one saved work (a session key).
+// Each copy belongs to one file: every analysis of the file shares it
+// (design round A6), so an analysis's key is read as its file's key.
 import { openDb, inTransaction, requestValue, quietly } from './idb.js';
+import { fileKeyOf } from './analysisKey.js';
 
 const DB_NAME = 'temakart-files';
 const STORE = 'files';
@@ -14,16 +16,16 @@ const inStore = (mode, work) => inTransaction(open, STORE, mode, work);
 
 // bytes: an ArrayBuffer with the file as it was opened.
 export function keepFile(owner, fileName, bytes) {
-  return quietly(() => inStore('readwrite', (store) => { store.put({ fileName, bytes, savedAt: Date.now() }, owner); }), undefined);
+  return quietly(() => inStore('readwrite', (store) => { store.put({ fileName, bytes, savedAt: Date.now() }, fileKeyOf(owner)); }), undefined);
 }
 
 // Returns { fileName, bytes }, or null when no copy is kept.
 export function keptFile(owner) {
-  return quietly(() => inStore('readonly', (store) => requestValue(store.get(owner))), null).then((r) => r ?? null);
+  return quietly(() => inStore('readonly', (store) => requestValue(store.get(fileKeyOf(owner)))), null).then((r) => r ?? null);
 }
 
 export function forgetFile(owner) {
-  return quietly(() => inStore('readwrite', (store) => { store.delete(owner); }), undefined);
+  return quietly(() => inStore('readwrite', (store) => { store.delete(fileKeyOf(owner)); }), undefined);
 }
 
 

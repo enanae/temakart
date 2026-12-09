@@ -97,3 +97,49 @@ test('W opens the memo of the screen, whatever the screen', async () => {
   handler(none);
   assert.ok(!none.prevented, 'no memo here: the key is left alone');
 });
+
+test('single-letter keys can be turned off (WCAG 2.1.4); Space, Enter and Delete still work', async () => {
+  const store = new Map();
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
+  const { setLetterKeys, letterKeysOn } = await import('../src/ui/keys.js');
+  setLetterKeys(false);
+  assert.equal(letterKeysOn(), false);
+  assert.equal(meaningOf(press('y')), null);
+  assert.equal(meaningOf(press('3')), null);
+  assert.equal(meaningOf(press('Delete')).meaning, 'remove');
+  assert.equal(meaningOf(press(' ')).meaning, 'tick');
+  setLetterKeys(true);
+  assert.equal(meaningOf(press('y')).meaning, 'yes');
+  delete globalThis.localStorage;
+});
+
+test('the palette finds lines by every word typed, in any order and case', async () => {
+  const { matching, TITLE } = await import('../src/ui/palette.js');
+  const lines = { actions: [{ name: 'Write a memo' }, { name: 'Next answer' }], steps: [{ name: '3. Focused coding' }], codes: [{ name: 'working together' }], settings: [] };
+  assert.deepEqual(matching(lines, 'memo').actions.map((l) => l.name), ['Write a memo']);
+  assert.deepEqual(matching(lines, 'TOGETHER work').codes.map((l) => l.name), ['working together']);
+  assert.equal(matching(lines, '').steps.length, 1, 'nothing typed: everything');
+  assert.equal(matching({ ...lines, keys: [{ name: 'J and K move through the lines' }] }, 'keys').keys.length, 1, 'a group by its name');
+  assert.equal(TITLE, 'Search for a step, code or action');
+});
+
+test('with single-letter keys off, no screen hears a letter outside a text field', async () => {
+  const store = new Map([['temakart-letter-keys', 'off']]);
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
+  const { stopsLetter } = await import('../src/ui/keys.js');
+  assert.equal(stopsLetter(press('j')), true);
+  assert.equal(stopsLetter(press('j', { target: on('input') })), false, 'typing still types');
+  assert.equal(stopsLetter(press('k', { ctrlKey: true })), false, 'Ctrl+K still opens the palette');
+  assert.equal(stopsLetter(press('Enter')), false);
+  store.clear();
+  assert.equal(stopsLetter(press('j')), false);
+  delete globalThis.localStorage;
+});
+
+test('Cmd+K opens the search on a Mac, Ctrl+K elsewhere; Ctrl+K in a Mac text field keeps its own meaning', async () => {
+  const { paletteChord } = await import('../src/ui/palette.js');
+  assert.equal(paletteChord({ key: 'k', metaKey: true }, true), true);
+  assert.equal(paletteChord({ key: 'k', ctrlKey: true }, true), false, 'Mac: Ctrl+K deletes to the end of the line');
+  assert.equal(paletteChord({ key: 'K', ctrlKey: true }, false), true);
+  assert.equal(paletteChord({ key: 'k', ctrlKey: true, altKey: true }, false), false, 'AltGr+K is a character');
+});

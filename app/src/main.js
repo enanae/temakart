@@ -14,6 +14,7 @@ import { fanOut } from './core/fanOut.js';
 import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey, rememberSetup, setupFor } from './core/session.js';
 import { routeOf, startStep, toolSwitches, SCREENS } from './core/route.js';
 import { keepFile, keptFile, forgetFile } from './core/keptFiles.js';
+import { fileKeyOf } from './core/analysisKey.js';
 import { MapLayouts } from './map/layoutClient.js';
 import { startMaps } from './map/wholeMap.js';
 import { forgetResultsOwnedBy } from './core/keptResults.js';
@@ -40,6 +41,7 @@ import { startSubmitKey } from './ui/submitKey.js';
 import { watchKeys } from './ui/keysInUse.js';
 import { watchMotion } from './ui/motion.js';
 import { watchAppKeys } from './ui/keys.js';
+import { watchPalette } from './ui/palette.js';
 import { keepDraft } from './ui/keepDraft.js';
 
 const watch = new NetworkWatch();
@@ -110,7 +112,7 @@ async function resumeFile({ sheets, fileName, key, buffer, layouts, sessionKey }
   const file = { fileName, buffer, sessionKey };
   if (setup?.kind === 'columns') {
     let sheet = sheets.find((s) => s.name === setup.sheetName);
-    if (!sheet || columnsSessionKey(key, setup.mapping) !== sessionKey) return false;
+    if (!sheet || columnsSessionKey(key, setup.mapping) !== fileKeyOf(sessionKey)) return false;
     if (setup.headerRow !== sheet.headerRow) sheet = sheetFromGrid(sheet.name, sheet.grid, setup.headerRow);
     const { mapping } = setup;
     if (!textsOf(mapping).every((c) => sheet.columns.includes(c))) return false;
@@ -123,7 +125,7 @@ async function resumeFile({ sheets, fileName, key, buffer, layouts, sessionKey }
   }
   if (setup?.kind === 'table') {
     const layout = layouts.find((l) => l.sheetName === setup.sheetName);
-    if (!layout || tableSessionKey(key, layout.sheetName) !== sessionKey) return false;
+    if (!layout || tableSessionKey(key, layout.sheetName) !== fileKeyOf(sessionKey)) return false;
     const names = groupNames(setup.names);
     const answers = crossTabAnswers(layout, names);
     const remembering = await remembered(answers);
@@ -528,6 +530,7 @@ startArrowGroups();
 startSubmitKey();
 mountVersion($('#version'));
 watchKeys(); // design round 42: key letters once the keyboard is in use
+watchPalette(); // round 76: Ctrl/Cmd+K or ? finds a step, code or action
 watchAppKeys(); // round 76: W writes a memo on any screen with one
 watchMotion(); // round 63: the next press or key finishes motion and takes off a held mark
 watchMainMove(); // design round 37: one full fill per view, the next move
