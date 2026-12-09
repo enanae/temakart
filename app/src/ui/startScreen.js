@@ -21,7 +21,7 @@ let pendingResume = null;
 // kept. onChooseModel(id): the person picked another embedding model.
 // onFile(bytes, name, resume): resume is the key of the saved work to carry
 // on with, when the file was opened from its card.
-export function renderStartScreen(container, { onFile, models, onChooseModel, reopen = null }, { confirming = null, confirmingAll = false, removed = '' } = {}) {
+export function renderStartScreen(container, { onFile, models, onChooseModel, reopen = null, newOf = null }, { confirming = null, confirmingAll = false, removed = '' } = {}) {
   const saved = savedWork();
   const testSaved = saved.some((s) => s.fileName === TEST_NAME);
   const tableSaved = saved.some((s) => s.fileName === TABLE_NAME);
@@ -138,5 +138,7 @@ export function renderStartScreen(container, { onFile, models, onChooseModel, re
   if (reopen && saved.some((s) => s.key === reopen)) carry.hasCopy(reopen).then((can) => can && carry.open(reopen));
   // Focus starts on what a person came back to do (snag P2), or on the
   // page's heading, never on the page itself.
+  const ready = newOf && [...container.querySelectorAll('.carryCard')].find((card) => card.querySelector(`[data-carry="${CSS.escape(newOf)}"]`))?.querySelector('[data-new-analysis]');
+  if (ready) { ready.scrollIntoView({ block: 'center' }); ready.focus({ preventScroll: true }); return; }
   if (!confirming && !confirmingAll) ($('[data-carry]', container) ?? $('h1', container)).focus({ preventScroll: true });
 }

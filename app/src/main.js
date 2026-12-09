@@ -52,6 +52,9 @@ followScreen(screen);
 // Back and Forward in the browser move between the places opened here.
 const places = new PlaceHistory();
 places.startPage(() => showStart());
+// The name at the top left opens the start page, as in most web apps
+// (Ane, 9 Dec: the way back was hidden behind Overview).
+document.getElementById('brandHome').onclick = (event) => { event.preventDefault(); showStart(); };
 
 // Each new screen starts at its top, wherever the last one was scrolled to.
 const atTop = () => window.scrollTo(0, 0);
@@ -72,13 +75,15 @@ function focusStep(screen) {
 
 // reopen: the saved project a reload left, opened again if this browser
 // keeps its file (design round 29, part 4).
-function showStart(reopen = null) {
+// newOf: a saved analysis whose file's "New analysis with another method"
+// gets the focus (from the Method panel, design round A6).
+function showStart(reopen = null, newOf = null) {
   opened++;
   places.newFile(opened);
   places.record('start', () => showStart());
   model.stop(); // no need to keep the processor busy for a file left behind
   atTop();
-  renderStartScreen(screen, { onFile: showFile, models: model.allModelFiles(), onChooseModel: (id) => model.switchTo(id), reopen });
+  renderStartScreen(screen, { onFile: showFile, models: model.allModelFiles(), onChooseModel: (id) => model.switchTo(id), reopen, newOf });
 }
 
 // A table made for people (a cross-tab) is unfolded on its own screen; any
@@ -386,6 +391,7 @@ async function startReading(file, session) {
   };
   const methodActions = {
     choose: () => chooseMethod(),
+    newAnalysis: () => showStart(null, sessionKey), // design round A6: the file's card, its New analysis ready
     switchTool: (id, on, focusKey) => changeRoute(() => {
       const { name, reason } = toolSwitches(project).find((s) => s.id === id);
       project.switchTool(id, on, { name, reason });

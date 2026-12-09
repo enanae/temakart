@@ -57,8 +57,12 @@ function computerBlock(project, explain) {
 // Design round A6 (9 Dec): Change method only until the first code. After
 // it, another method is a separate analysis of the file, started from the
 // file's card on the start page, so one method's codes never carry its
-// moves into another (returning-user walk, cause 1).
-const changeHtml = (project) => (project.codes.names().length ? ''
+// moves into another (returning-user walk, cause 1). Then its place holds
+// the way to that separate analysis (Ane, 9 Dec: "why can I no longer
+// change my method?"): the start page opens on this file's card, with
+// its "New analysis with another method" ready.
+const changeHtml = (project) => (project.codes.names().length
+  ? '<button class="btn small make" id="newAnalysis" data-focus="newAnalysis">New analysis with another method</button>'
   : '<button class="btn small go" id="changeMethod" data-focus="changeMethod">Change method</button>');
 
 export function methodPanelHtml(project, adding, explain = '') {
@@ -173,6 +177,8 @@ export function wireMethodPanel(box, actions, { toggleAdding, wireExplain = () =
   fillHelp($('#methodHelp', box), $('#methodHelpBtn', box), box);
   const change = $('#changeMethod', box);
   if (change) change.onclick = actions.choose;
+  const again = $('#newAnalysis', box);
+  if (again) again.onclick = actions.newAnalysis;
   for (const b of box.querySelectorAll('[data-rule]')) {
     b.onclick = () => {
       if (b.getAttribute('aria-pressed') === 'true') return;

@@ -14,7 +14,7 @@ const CLOSE = '<button class="btn small sheetClose" type="button" data-close-pan
 
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-// The four project buttons (Method, Memos, Audit trail, Open another file)
+// The project buttons (Method, Memos, Audit trail, Draft and exports)
 // are a group on the Project overview, at every size. Design round 24: a
 // Project button beside Overview read as the same thing to readers new to
 // the app, so there is one name in one place, Overview (the phone got
@@ -25,8 +25,7 @@ export function projectButtonsHtml() {
     <button class="btn small show" id="methodButton" data-focus="methodButton" aria-expanded="false" aria-controls="projectMethod">Method</button>
     <button class="btn small show" id="memosToggle" data-focus="memosToggle" aria-expanded="false" aria-controls="projectMemos">Memos <span class="n" data-memo-count></span></button>
     <button class="btn small show" id="historyToggle" data-focus="historyToggle" aria-expanded="false" aria-controls="projectHistory">Audit trail</button>
-    <button class="btn small show" id="outputsToggle" data-focus="outputsToggle" aria-expanded="false" aria-controls="projectOutputs">Draft and exports</button>
-    <button class="btn small back" id="newFile" data-focus="newFile">Open another file</button></span></span>`;
+    <button class="btn small show" id="outputsToggle" data-focus="outputsToggle" aria-expanded="false" aria-controls="projectOutputs">Draft and exports</button></span></span>`;
 }
 
 // Round 13 (7 Dec): the expert reader found that nothing showed whether
@@ -96,6 +95,7 @@ export function wireProjectBar(container, { project, method, explain = null, mem
     sheetBar(methodBox);
     wireMethodPanel(methodBox, {
       choose: method.choose,
+      newAnalysis: method.newAnalysis,
       modelChoice: method.modelChoice,
       switchTool: (id, on) => method.switchTool(id, on, `switch-${id}`),
       firstSample: (on) => method.firstSample?.(on),

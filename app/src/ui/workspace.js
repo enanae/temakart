@@ -108,7 +108,6 @@ export class Workspace {
     placeProjectBox($('.work', this.container));
     showMemoCount(this.container, this.project);
     watchWidth(() => markRail(this.container, this));
-    $('#newFile').onclick = this.onNewFile;
     this.projectBar = wireProjectBar(this.container, { steps: () => this.routeNav?.steps ?? [], project: this.project, method: this.method, onChange: () => this.changed(), openMemos: () => this.method.memos?.(), outputs: (box, draw) => renderOutputs(box, this, draw) });
     wireSelectionBar(this);
     this.render();
