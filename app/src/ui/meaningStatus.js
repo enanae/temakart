@@ -3,7 +3,7 @@
 // the same progress calls as the reading screen and keeps that line up to
 // date in place, without re-drawing the tab (so focus and scrolling stay).
 import { $$, esc } from './dom.js';
-import { clock, waitingWords, shareOfModel, shareOfEmbedding, MODEL_SHARE } from './computerWait.js';
+import { clock, WAITS, shareOfModel, shareOfEmbedding, MODEL_SHARE } from './computerWait.js';
 
 // Design round 25: one number for the whole wait, loading the model and
 // finding the similar answers together, with no megabytes or seconds
@@ -11,7 +11,10 @@ import { clock, waitingWords, shareOfModel, shareOfEmbedding, MODEL_SHARE } from
 // Design round 34: the time left joins it once the speed is known, in
 // the same words as the meter in the top bar.
 // Design round 40: the same line in every place that waits.
-const working = () => waitingWords();
+// Round 18 walk: the line repeated the top meter's "58%, ready in under a
+// minute" (round 75 put the meter wherever something waits), so it now says
+// only what waits; the meter says how far. Spoken lines keep the numbers.
+const working = () => WAITS;
 
 export class MeaningStatus {
   constructor(container) {
