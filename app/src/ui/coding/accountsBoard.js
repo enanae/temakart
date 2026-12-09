@@ -23,7 +23,7 @@ import { rulesFor } from '../../core/kindRules.js';
 import { partnerPlacement } from '../../core/teamFile.js';
 import { memoBlockHtml } from '../memoBlock.js';
 
-const SHOWN = 4;
+const SHOWN = 1; // plan 2 B1 (Åkerlind 2005): one whole account at a time
 const OUT = 'out';
 const num = (n) => n.toLocaleString('en-GB');
 
@@ -87,7 +87,11 @@ export function renderAccountsBoard(body, ws) {
     return;
   }
   ws.accountsShown ??= {};
-  const memoOn = project.categories.byId(ws.reviewTheme) ?? columns[0];
+  // Plan 2 B1: every column is a tile in view; the one in focus shows its
+  // accounts below, whole. The memo follows a category in focus.
+  const openId = ws.accountsOpen === OUT || columns.some((c) => c.id === ws.accountsOpen) ? ws.accountsOpen : OUT;
+  ws.accountsOpen = openId;
+  const memoOn = project.categories.byId(openId) ?? project.categories.byId(ws.reviewTheme) ?? columns[0];
   ws.reviewTheme = memoOn.id;
   const levels = project.categories.levels();
   // Round 16 walk, cause 4: a level only once the person has ordered the
@@ -100,13 +104,14 @@ export function renderAccountsBoard(body, ws) {
     <h2 class="toolHead">Place each account</h2>
     <p class="small"><span>${placed} of ${plural(accounts.length, 'student')} placed</span>${rulerHtml(placed, accounts.length)}</p>
     <p data-help="">Åkerlind (2005): a category of description is a way of seeing, expressed by a whole account. Read each student’s answers together and place the account in the most inclusive ${g.one} it reaches. Your codes stay as working notes; the line on each card says where they point. Students are counted by where their accounts are placed.</p>
-    ${accountQuestionsHtml(ws)}
     <p class="keyLine small">Keys on an account: 1 to ${Math.min(9, columns.length)} places it in that column, 0 takes it out.</p>
-    ${batchHtml(ws, columns)}
-    <div class="reviewBoard" role="list" style="--cols:${columns.length + 1}">
-      ${columnHtml(ws, null, groups.get(OUT), accounts.length, null)}
-      ${columns.map((c, n) => columnHtml(ws, c, groups.get(c.id), accounts.length, n, levelOf(c))).join('')}
+    ${batchHtml(ws)}
+    <div class="reviewBoard reviewTiles" role="list">
+      ${tileHtml(ws, null, groups.get(OUT), accounts.length, null)}
+      ${columns.map((c, n) => tileHtml(ws, c, groups.get(c.id), accounts.length, n, levelOf(c))).join('')}
     </div>
+    ${panelHtml(ws, project.categories.byId(openId), groups.get(openId))}
+    ${accountQuestionsHtml(ws)}
     <section class="box reviewMemo" aria-labelledby="reviewMemoTitle">
       <h3 id="reviewMemoTitle" class="srOnly">Memo on ${esc(memoOn.name)}</h3>
       ${memoBlockHtml({ kind: 'category', ref: memoOn.id }, ws.memosAbout({ kind: 'category', ref: memoOn.id }), ws.memoWriting, { heading: `Memo: do the accounts in “${memoOn.name}” share one way of seeing?` })}
@@ -128,17 +133,21 @@ function accountQuestionsHtml(ws) {
   return `<fieldset class="accountQuestions small"><legend>An account is the answers to</legend><div class="tickRow">${questions.map(button).join('')}</div></fieldset>`;
 }
 
-function columnHtml(ws, category, list, total, n, level = null) {
+function tileHtml(ws, category, list, total, n, level = null) {
+  const id = category?.id ?? OUT;
+  const ticked = ws.accountsTicked?.size ?? 0;
+  const name = category ? hlName(category) : 'Not placed yet';
+  return `<section class="reviewCol reviewTile${category ? '' : ' outCol'}" role="listitem" data-col="${id}"${category ? ` style="${hlStyle(category.colour)}"` : ''} aria-labelledby="col-${id}">
+    <h3 id="col-${id}"><button class="btn small reviewColName" data-open-col="${id}" data-focus="openCol-${id}" aria-pressed="${ws.accountsOpen === id}"><kbd class="keysOnly" aria-hidden="true">${category ? (n < 9 ? n + 1 : '') : 0}</kbd>${name}</button></h3>
+    <p class="small"><span>${level ? `Level ${level} · ` : ''}${plural(list.length, 'student')}</span>${rulerHtml(list.length, total || 1, category?.colour)}</p>
+    ${ticked ? `<button class="btn small moveHere" data-place-ticked="${id}" data-focus="placeTicked-${id}">Place ${plural(ticked, 'account')} here</button>` : ''}
+  </section>`;
+}
+
+function panelHtml(ws, category, list) {
   const id = category?.id ?? OUT;
   const shown = ws.accountsShown[id] ?? SHOWN;
-  const head = category
-    ? `<h3 id="col-${id}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${hlName(category)}</h3>
-      <p class="small"><span>${level ? `Level ${level} · ` : ''}${plural(list.length, 'student')}</span>${rulerHtml(list.length, total || 1, category.colour)}</p>
-      <button class="btn small reviewMemoBtn" data-memo-theme="${id}" data-focus="memoFor-${id}" aria-pressed="${ws.reviewTheme === id}">Memo</button>`
-    : `<h3 id="col-${id}"><kbd class="keysOnly" aria-hidden="true">0</kbd>Not placed yet</h3>
-      <p class="small"><span>${plural(list.length, 'student')}</span>${rulerHtml(list.length, total || 1)}</p>`;
-  return `<section class="reviewCol${category ? '' : ' outCol'}" role="listitem" data-col="${id}"${category ? ` style="${hlStyle(category.colour)}"` : ''} aria-labelledby="col-${id}"${ws.reviewTheme === id ? ' data-memo' : ''}>
-    <header class="reviewColHead">${head}</header>
+  return `<section class="reviewPanel" data-col="${id}"${category ? ` style="${hlStyle(category.colour)}"` : ''} aria-label="${esc(category ? `Accounts in ${category.name}` : 'Accounts not placed yet')}">
     ${list.length ? `<ol class="reviewList">${list.slice(0, shown).map((a, k) => cardHtml(ws, id, a, k)).join('')}</ol>
       ${list.length > shown ? `<button class="btn small reviewMore" data-more="${id}" data-focus="more-${id}">Show ${Math.min(SHOWN, list.length - shown)} more of ${list.length}</button>` : ''}`
       : `<p class="small reviewDone">${category ? 'No account placed here yet.' : 'Every account you read is placed.'}</p>`}
@@ -151,15 +160,9 @@ function columnHtml(ws, category, list, total, n, level = null) {
 // on its own (placeAccount: one judgement and one audit trail line per
 // account), so the judgement stays the person's, account by account. The
 // line is always there, so ticking moves nothing on the screen.
-function batchHtml(ws, columns) {
-  const ticked = ws.accountsTicked ??= new Set();
-  const n = ticked.size;
-  const options = columns.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
-  return `<div class="accountBatch small" role="group" aria-label="Place the ticked accounts">
-    <span aria-live="polite">${n ? `${plural(n, 'account')} ticked.` : 'Tick accounts to place them together.'}</span>
-    <label>Place in <select class="field inline" id="batchTo" data-focus="batchTo">${options}<option value="${OUT}">Not placed yet</option></select></label>
-    <button class="btn small decide" id="batchPlace" data-focus="batchPlace"${n ? '' : ' disabled'}>Place ${n ? plural(n, 'account') : 'the ticked accounts'}</button>
-  </div>`;
+function batchHtml(ws) {
+  const n = (ws.accountsTicked ??= new Set()).size;
+  return `<p class="accountBatch small" aria-live="polite">${n ? `${plural(n, 'account')} ticked: press Place here on a tile.` : 'Tick accounts to place them together.'}</p>`;
 }
 
 function cardHtml(ws, col, { personId, indexes }, k) {
@@ -204,10 +207,10 @@ function wire(body, ws, columns) {
   const place = (card, category, how = 'key') => {
     const personId = card.dataset.person;
     const name = ws.personName(personId);
-    const at = `.accountCard[data-person="${CSS.escape(personId)}"]`;
     const to = category ? category.id : OUT;
     if (!project.placeAccount(personId, category, name)) return;
-    if (to !== card.dataset.from) cueMotion(`.reviewCol[data-col="${CSS.escape(to)}"] ${at}`, { from: how === 'key' ? card : null });
+    // Plan 2 B1: it lands in a tile; the tile's count is marked (Lane D).
+    if (to !== card.dataset.from) cueMotion(`.reviewTile[data-col="${CSS.escape(to)}"] p`, { from: how === 'key' ? card : null });
     ws.focusNext(card.dataset.focus);
     ws.changed();
     ws.say(category ? `Placed the account of ${name} in “${category.name}”.` : `Took the account of ${name} out.`);
@@ -217,14 +220,13 @@ function wire(body, ws, columns) {
     ws.focusNext(box.dataset.focus);
     ws.render();
   };
-  const batch = $('#batchPlace', body);
-  if (batch) batch.onclick = () => {
-    const to = $('#batchTo', body).value;
+  for (const button of $$('[data-place-ticked]', body)) button.onclick = () => {
+    const to = button.dataset.placeTicked;
     const category = to === OUT ? null : book.byId(to);
     let moved = 0;
     for (const personId of ws.accountsTicked) if (project.placeAccount(personId, category, ws.personName(personId))) moved += 1;
     ws.accountsTicked.clear();
-    ws.focusNext('batchPlace');
+    ws.focusNext(`openCol-${to}`);
     ws.changed();
     ws.say(category ? `Placed ${plural(moved, 'account')} in “${category.name}”.` : `Took ${plural(moved, 'account')} out.`);
   };
@@ -233,11 +235,10 @@ function wire(body, ws, columns) {
     ws.focusNext(button.dataset.focus);
     ws.render();
   };
-  for (const button of $$('[data-memo-theme]', body)) button.onclick = () => {
-    ws.reviewTheme = button.dataset.memoTheme;
-    ws.focusNext(`memo-category|${ws.reviewTheme}`);
+  for (const button of $$('[data-open-col]', body)) button.onclick = () => {
+    ws.accountsOpen = button.dataset.openCol;
+    ws.focusNext(button.dataset.focus);
     ws.render();
-    $('.reviewMemo', body)?.scrollIntoView({ block: 'nearest' });
   };
   for (const button of $$('[data-open-answer]', body)) button.onclick = () => ws.go(Number(button.dataset.openAnswer));
   for (const button of $$('[data-keep-account]', body)) button.onclick = () => {

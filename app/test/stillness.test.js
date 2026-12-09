@@ -18,7 +18,7 @@ test('cause 1: a decision keeps its own frame (pattern check, de-identify, revie
   assert.match(deid, /: wordList\(group\.rows\);/, 'a settled group lists the same words, so its line keeps its height');
   const review = read('ui/coding/reviewTab.js');
   assert.match(review, /ws\.reviewKept\.set\(/, 'an answer checked with Fits or Borderline stays in its column on this visit');
-  assert.match(review, /\.scrollLeft = left;/, 'the board keeps its sideways scroll across redraws');
+  assert.match(review, /reviewTiles/, 'every theme is a tile in view: no sideways scroll to keep (plan 2, B1)');
   assert.match(review, /keep\(card, 'out', said\)/, 'an answer whose last code of the theme is taken off stays in place on this visit');
   const things = read('ui/stepThings.js');
   assert.match(things, /things: keepOrder\(ws, things\)/, 'the step list keeps its order while the step is open');
