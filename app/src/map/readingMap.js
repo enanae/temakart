@@ -11,7 +11,7 @@ import { closenessLabel } from '../core/closeness.js';
 import { farOnMap, settingsLine } from '../core/wholeLayout.js';
 import { recordMap } from './wholeMap.js';
 import { toolOn } from '../core/route.js';
-import { placeDots, dotAt, dotTowards, prepare, drawDots, drawPicked } from './mapCanvas.js';
+import { placeDots, dotAt, dotTowards, prepare, drawDots, drawPicked, drawHover } from './mapCanvas.js';
 
 const PAD = 18;
 const ARROWS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
@@ -172,6 +172,12 @@ class ReadingMap {
     this.side();
     this.canvas.onclick = (event) => this.pickAt(event);
     this.canvas.onkeydown = (event) => this.onKey(event);
+    // Round 71: the pointer shows which dot a press picks (ring, hand cursor);
+    // over empty map the cursor stays an arrow, since a press there does nothing.
+    this.hover = -1;
+    this.canvas.style.cursor = 'default';
+    this.canvas.onpointermove = (event) => this.hoverAt(event);
+    this.canvas.onpointerleave = () => this.hoverAt(null);
     this.ws.mapResize?.disconnect();
     this.ws.mapResize = new ResizeObserver(() => this.draw());
     this.ws.mapResize.observe(this.canvas);
@@ -183,9 +189,22 @@ class ReadingMap {
     this.dots = placeDots(this.positions, width, height, PAD);
     drawDots(g, this.dots, (i) => this.source.look(i));
     const picked = this.ws.mapPicked;
-    if (picked === null) return;
+    if (picked === null) { drawHover(g, this.dots[this.hover]); return; }
     const closest = this.source.closest(picked) ?? [];
     drawPicked(g, this.dots, picked, closest.map(([j]) => j));
+    if (this.hover !== picked) drawHover(g, this.dots[this.hover]);
+  }
+
+  hoverAt(event) {
+    let i = -1;
+    if (event) {
+      const box = this.canvas.getBoundingClientRect();
+      i = dotAt(this.dots, event.clientX - box.left, event.clientY - box.top);
+    }
+    if (i === this.hover) return;
+    this.hover = i;
+    this.canvas.style.cursor = i >= 0 ? 'pointer' : 'default';
+    this.draw();
   }
 
   side() {
