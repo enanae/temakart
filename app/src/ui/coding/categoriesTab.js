@@ -374,7 +374,7 @@ function beside(ws) {
 function map(ws) {
   if (isPhen(ws)) return outcomeSpace(ws);
   const g = groupWords(ws.project.method);
-  return `<h2 class="pairsHead">What separates two ${g.many} (critical aspects)</h2>
+  return `<h2 class="pairsHead">What separates two ${g.many}</h2>
     ${themeMapHtml(ws)}
     <p data-help="Map" data-computer="wholeMap">Every dot is an answer, placed by the embedding model so that similar answers lie near each other; each ${g.one} is drawn round the inner part of its answers. Press two to write what separates them; a line joins two once you have. Placement can mislead: two ${g.many} far apart may still need telling apart.</p>`;
 }
