@@ -121,13 +121,13 @@ function stepsHtml(state) {
 // The steps (by tool) of the picked kind that no other kind of the same
 // method or family has; none when there is nothing to choose between.
 export function ownSteps(state) {
-  const family = familyOf(state.method);
-  const others = [];
-  for (const a of family?.approaches ?? [{ method: state.method }]) {
-    const m = methodById(a.method);
-    const kinds = a.kind ? [a.kind] : m.kinds.map((k) => k.id);
-    for (const k of kinds) if (!(a.method === state.method && k === state.kind)) others.push(routeFor(presetState(a.method, k)));
-  }
+  // The choices beside it: the other kinds of the same method, or, where
+  // each approach is a kind (thematic analysis), the other approaches.
+  const method = methodById(state.method);
+  const siblings = method.kinds.length > 1
+    ? method.kinds.map((k) => ({ method: method.id, kind: k.id }))
+    : (familyOf(state.method)?.approaches ?? []).map((a) => ({ method: a.method, kind: a.kind ?? methodById(a.method).kinds[0].id }));
+  const others = siblings.filter((o) => !(o.method === state.method && o.kind === state.kind)).map((o) => routeFor(presetState(o.method, o.kind)));
   if (!others.length) return new Set();
   const elsewhere = new Set(others.flat().filter((s) => s.number).map((s) => s.tool));
   return new Set(routeFor(state).filter((s) => s.number && !elsewhere.has(s.tool)).map((s) => s.tool));
