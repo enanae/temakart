@@ -56,7 +56,7 @@ const EXPORTS = [
     about: 'A spreadsheet of the words you studied: uses and students in all answers and in each group, the codes applied to the answers that use them, and the lines you chose.',
     shown: (ws) => mainOf(ws.project) === MAIN.WORDS,
     make(ws, context) {
-      const tables = studiedWordTables(ws.project, shownUnits(ws), { ...context, head: wordHeadOf(ws) });
+      const tables = studiedWordTables(ws.project, shownUnits(ws), { ...context, head: wordHeadOf(ws), units: ws.corpus.units });
       const { sheets, texts } = studiedWordsWorkbook(ws.project, tables, context);
       const quoted = tables.flatMap((t) => t.lines.map((q) => context.answersById.get(q.answerId)));
       return { files: [{ name: datedName('word-counts'), bytes: writeSheets(sheets) }], texts, quoted, held: plural(tables.length, 'word') };

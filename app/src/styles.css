@@ -2181,6 +2181,9 @@ th small.readOf .ruler{width:100%;max-width:90px}
 fieldset.countAs{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
 fieldset.countAs legend{font-weight:600;padding:0 4px}
 fieldset.countAs label{display:block;margin:4px 0}
+.termForms{border:0;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:2px 14px}
+.termForms legend{padding:0;margin-bottom:2px}
+.termForm{white-space:nowrap}
 /* R16-A (round 16 cause A, one count, one place): each listed thing under a
    step shows how far it is with the step's own ring, at the right, beside
    at most one number in the unit of the step's screen. */

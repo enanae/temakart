@@ -72,5 +72,9 @@ export function wordRule(project, lexicon, { asWritten = false } = {}) {
     return mine !== word ? mine : rule.head(word, before);
   };
   head.why = rule.why;
+  // The dictionary's word for a form the person counts on its own, so a
+  // search term can offer it back.
+  let plain = null;
+  head.dictionary = (word) => (plain ??= lemmaRule(lexicon, { picked: project.pickedReadings })).head(word);
   return head;
 }

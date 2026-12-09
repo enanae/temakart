@@ -10,7 +10,7 @@ import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { wordKey, quoteOfLine } from '../core/studiedWords.js';
 import { toolOn } from '../core/route.js';
-import { termWords, usesByWord, drawTermSample, termCheckOf, termCheckSentence, wordOfUse, firstUse } from '../core/termCheck.js';
+import { termWords, usesByWord, drawTermSample, termCheckOf, termCheckSentence, wordOfUse, firstUse, joinedFormsOf, compoundsEndingIn } from '../core/termCheck.js';
 import { wordHeadOf } from './lexicon.js';
 
 // Story B1: the words of a term changed. Where the method codes the uses
@@ -43,15 +43,58 @@ export function answersOfTexts(ws, texts) {
   return { answerOf: (line) => units[line.i].answerId, answers };
 }
 
+// Design round 63: every form the term counts, ticked, with where it came
+// from (the dictionary joined it, or you added it); compounds that end in
+// the term's word, unticked, for the person to add.
+const SOURCE = Object.freeze({ DICTIONARY: 'from the dictionary', YOURS: 'added by you', COMPOUND: 'ends in the word', APART: 'counted on its own' });
+
+function formTick(form, uses, source, on, data) {
+  return `<label class="check termForm"><input type="checkbox" ${on ? 'checked' : ''} ${data} data-focus="tick-${esc(form)}"> ${esc(form)} <span class="small">${uses} · ${source}</span></label>`;
+}
+
+// Forms of the term's words that the person counts on its own: offered
+// back, unticked. Returns [{ form, uses }].
+function apartFormsOf(ws, words, texts, head) {
+  if (!head.dictionary) return [];
+  const ends = new Set(words.map((w) => head(w)));
+  const forms = ws.project.separatedForms.filter((f) => ends.has(head.dictionary(f)));
+  if (!forms.length) return [];
+  const uses = new Map(forms.map((f) => [f, 0]));
+  for (const { text } of texts) {
+    for (const m of text.matchAll(/\p{L}[\p{L}\p{N}-]*/gu)) {
+      const t = m[0].toLocaleLowerCase('nb');
+      if (uses.has(t)) uses.set(t, uses.get(t) + 1);
+    }
+  }
+  return forms.map((form) => ({ form, uses: uses.get(form) }));
+}
+
+function formsHtml(ws, key, words, lines) {
+  const head = wordHeadOf(ws);
+  const joined = joinedFormsOf(words, lines, head);
+  const ticks = words.flatMap((w, i) => [
+    ...(i ? [formTick(w, lines.filter((l) => wordOfUse(words, l.match, head) === w).length, SOURCE.YOURS, true, `data-term-remove="${esc(w)}"`)] : []),
+    ...joined.get(w).map((f) => formTick(f.form, f.uses, SOURCE.DICTIONARY, true, `data-term-apart="${esc(f.form)}" data-of="${esc(w)}"`)),
+  ]);
+  const shown = ws.corpus.units.map((u) => ({ text: ws.project.deid.shown(u.text, u.personId, u.id) }));
+  const compounds = compoundsEndingIn(words, shown, head)
+    .map((c) => formTick(c.word, c.uses, SOURCE.COMPOUND, false, `data-term-compound="${esc(c.word)}"`));
+  const apart = apartFormsOf(ws, words, shown, head)
+    .map((f) => formTick(f.form, f.uses, SOURCE.APART, false, `data-term-join="${esc(f.form)}"`));
+  if (!ticks.length && !compounds.length && !apart.length) return '';
+  return `<fieldset class="termForms"><legend class="small">Forms it counts</legend>${ticks.join('')}${apart.join('')}${compounds.join('')}</fieldset>`;
+}
+
 function wordsHtml(ws, key, found, texts) {
   const words = termWords(ws.project, key);
   const { answerOf } = answersOfTexts(ws, texts);
   const { list } = usesByWord(words, found?.lines ?? [], answerOf, wordHeadOf(ws));
   const total = Math.max(1, list.reduce((n, w) => n + w.uses, 0));
   const bar = list.map((w, i) => (w.uses ? `<span style="width:${(w.uses / total) * 100}%;background:${colourOf(i)}"></span>` : '')).join('');
-  const tags = list.map((w, i) => `<li class="termWord" style="--c:${colourOf(i)}"><b>${esc(w.word)}</b> <span class="small">${w.uses}</span>${i ? `<button class="tagX" data-remove-form="${esc(w.word)}" data-focus="form-${esc(w.word)}" aria-label="Take ${esc(w.word)} out of this search term">×</button>` : ''}</li>`).join('');
+  const tags = list.map((w, i) => `<li class="termWord" style="--c:${colourOf(i)}"><b>${esc(w.word)}</b> <span class="small">${w.uses}</span></li>`).join('');
   return `<div class="termShare" role="img" aria-label="${esc(list.map((w) => `${w.word} ${plural(w.uses, 'use')}`).join(', '))}">${bar}</div>
-    <ul class="termWords" aria-label="Words this search term counts">${tags}</ul>`;
+    <ul class="termWords" aria-label="Words this search term counts">${tags}</ul>
+    ${formsHtml(ws, key, words, found?.lines ?? [])}`;
 }
 
 // The term's block above its lines: name, words, and the check's state.
@@ -194,6 +237,38 @@ export function wireTerm(root, ws, st, { found, texts, redraw, whole = redraw, n
     if (k === 'y' && $('#termFits', root)) { event.preventDefault(); mark(true); }
     if (k === 'n' && $('#termNot', root)) { event.preventDefault(); mark(false); }
   });
+  // Design round 63: untick a dictionary form to count it on its own (in
+  // every word tool: one rule); untick your own word to take it out; tick
+  // a compound to add it.
+  const changed = (focus, said) => { reopenCodedUses(ws, key, found, texts, named); ws.save?.(); ws.say?.(said); whole(focus); };
+  for (const box of $$('[data-term-apart]', root)) {
+    box.onchange = () => {
+      const form = box.dataset.termApart;
+      project.separateForm(form, box.dataset.of, { named });
+      changed(`tick-${form}`, `“${form}” is counted on its own now, in every word tool. Counting rules lists it, to join it again.`);
+    };
+  }
+  for (const box of $$('[data-term-join]', root)) {
+    box.onchange = () => {
+      const form = box.dataset.termJoin;
+      project.joinFormAgain(form, { named });
+      changed(`tick-${form}`, `“${form}” is counted as the dictionary does again.`);
+    };
+  }
+  for (const box of $$('[data-term-remove]', root)) {
+    box.onchange = () => {
+      const form = box.dataset.termRemove;
+      project.removeWordForm(key, form, { named });
+      changed('termCalled', `“${form}” no longer counts for “${project.termName(key)}”.`);
+    };
+  }
+  for (const box of $$('[data-term-compound]', root)) {
+    box.onchange = () => {
+      const form = box.dataset.termCompound;
+      try { project.addWordForm(key, form, { named }); } catch (error) { ws.say?.(error.message); return; }
+      changed(`tick-${form}`, `“${form}” now counts for “${project.termName(key)}”.`);
+    };
+  }
   for (const span of $$('[data-add-word]', root)) {
     span.onclick = (event) => {
       event.stopPropagation();

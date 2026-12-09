@@ -49,6 +49,43 @@ export function usesByWord(words, lines, answerOf, head = null) {
   return { list: words.map((word) => ({ word, uses: uses.get(word) })), answers };
 }
 
+// Design round 63: the written forms behind each word of a term that the
+// counting rule joined to it (the dictionary's work, not the person's).
+// Returns Map word -> [{ form, uses }], most uses first.
+export function joinedFormsOf(words, lines, head = null) {
+  const out = new Map(words.map((w) => [w, new Map()]));
+  for (const line of lines) {
+    const form = line.match.toLocaleLowerCase('nb');
+    if (words.some((w) => isForm(w, form))) continue;
+    const forms = out.get(wordOfUse(words, form, head));
+    forms.set(form, (forms.get(form) ?? 0) + 1);
+  }
+  return new Map([...out].map(([w, forms]) => [w, [...forms].map(([form, uses]) => ({ form, uses })).sort((a, b) => b.uses - a.uses || a.form.localeCompare(b.form, 'nb'))]));
+}
+
+// Design round 63: compounds that end in a term's word (prosjektgruppa for
+// gruppe), offered to the person and never counted until they add one.
+// texts: [{ text }]. Returns [{ word, uses }] by the compound's own lemma.
+export const MOST_COMPOUNDS = 8;
+const MIN_FIRST_PART = 3;
+export function compoundsEndingIn(words, texts, head) {
+  if (!head) return [];
+  const ends = words.filter((w) => !hasWildcard(w)).map((w) => head(w.toLocaleLowerCase('nb')));
+  const counted = new Set(ends);
+  const found = new Map();
+  for (const { text } of texts) {
+    for (const match of text.matchAll(/\p{L}[\p{L}\p{N}-]*/gu)) {
+      const token = match[0].toLocaleLowerCase('nb');
+      if (words.some((w) => isForm(w, token))) continue;
+      const lemma = head(token);
+      if (counted.has(lemma) || !ends.some((end) => lemma.length >= end.length + MIN_FIRST_PART && lemma.endsWith(end))) continue;
+      found.set(lemma, (found.get(lemma) ?? 0) + 1);
+    }
+  }
+  return [...found].map(([word, uses]) => ({ word, uses }))
+    .sort((a, b) => b.uses - a.uses || a.word.localeCompare(b.word, 'nb')).slice(0, MOST_COMPOUNDS);
+}
+
 function shuffled(list, random) {
   const out = [...list];
   for (let i = out.length - 1; i > 0; i -= 1) {
