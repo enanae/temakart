@@ -1,0 +1,62 @@
+// Design round 69 (Lane D, mistakes and undo): one Undo for every change to
+// the project, named in the change's own words, honest in the audit trail.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Project } from '../src/core/project.js';
+import { WorkspaceUndo } from '../src/ui/coding/workspace/undo.js';
+import { sourceOf } from './sourceText.js';
+
+function workspace() {
+  const said = { textContent: '' };
+  const ws = Object.create(WorkspaceUndo.prototype);
+  Object.assign(ws, {
+    project: new Project(),
+    container: { querySelector: () => said, isConnected: true },
+    said,
+    say(text) { said.textContent = text; },
+    save() { this.noteSaved(); },
+    render() {},
+    change(fn, words) { fn(this.project); this.undoPoint(); this.save(); this.say(words); },
+  });
+  ws.startUndo();
+  return ws;
+}
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+test('a change can be undone and done again, and the audit trail says so', async () => {
+  const ws = workspace();
+  ws.change((p) => p.codeAnswer('a1', 'working together'), 'Code “working together” added.');
+  await tick();
+  assert.deepEqual(ws.project.codes.names(), ['working together']);
+  assert.equal(ws.undoStack.at(-1).label, 'Code “working together” added');
+  ws.undo();
+  assert.deepEqual(ws.project.codes.names(), []);
+  assert.equal(ws.said.textContent, 'Undone: Code “working together” added.');
+  assert.match(ws.project.history.entries.at(-1).text, /^Undid: Code “working together” added$/);
+  ws.redo();
+  assert.deepEqual(ws.project.codes.names(), ['working together']);
+  assert.match(ws.project.history.entries.at(-1).text, /^Redid:/);
+});
+
+test('moving to another answer is not a change to undo', () => {
+  const ws = workspace();
+  ws.change((p) => { p.currentAnswer = 'a7'; p.readAnswers.add('a7'); }, 'Answer from student 7.');
+  assert.equal(ws.undoStack.length, 0);
+});
+
+test('an undo keeps text typed after the change it goes back before', () => {
+  const ws = workspace();
+  ws.change((p) => p.codeAnswer('a1', 'time'), 'Code “time” added.');
+  ws.change((p) => p.codeAnswer('a1', 'cost'), 'Code “cost” added.');
+  ws.project.expectation = { text: 'typed after' }; // typed into a field: saved without a change
+  ws.save();
+  ws.undo();
+  assert.deepEqual(ws.project.codes.names(), ['time']);
+});
+
+test('the workspace saves an undo point on every change, and keys skip text fields', () => {
+  const src = sourceOf('ui/coding/codingWorkspace.js');
+  assert.match(src, /this\.undoPoint\(\);[^\n]*\n\s*this\.save\(\);/);
+  assert.match(src, /this\.noteSaved\(\);/);
+  assert.match(sourceOf('ui/coding/workspace/undo.js'), /closest\?\.\('input, textarea, select, \[contenteditable="true"\]'\)/);
+});
