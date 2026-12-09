@@ -109,6 +109,12 @@ export function drawPicked(g, dots, picked, closest) {
   ringAt(g, from, 9, 2);
 }
 
+// Design round 71 (Lane D, the map): the dot a press would pick, under
+// the pointer, gets a thin ring, so a 5 px dot is a target you can see.
+export function drawHover(g, dot) {
+  if (dot) ringAt(g, dot, 6, 1);
+}
+
 function ringAt(g, dot, radius, width) {
   g.beginPath();
   g.arc(dot.x, dot.y, radius, 0, Math.PI * 2);

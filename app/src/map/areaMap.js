@@ -96,6 +96,13 @@ class AreaMap {
       if (k >= 0) this.choose(k);
     };
     this.canvas.onkeydown = (event) => this.onKey(event);
+    // Round 71: the hand cursor only where a press chooses an outline.
+    this.canvas.style.cursor = 'default';
+    this.canvas.onpointermove = (event) => {
+      const at = this.canvas.getBoundingClientRect();
+      const k = pickArea(this.shapes, this.dots, (i) => this.groupOf.get(i) ?? -1, event.clientX - at.left, event.clientY - at.top);
+      this.canvas.style.cursor = k >= 0 ? 'pointer' : 'default';
+    };
     this.resize = new ResizeObserver(() => (this.canvas.isConnected ? this.draw() : this.resize.disconnect()));
     this.resize.observe(this.canvas);
   }
