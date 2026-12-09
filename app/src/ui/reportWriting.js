@@ -31,7 +31,10 @@ const holderOf = (ws, id) => ws.project.categories.byId(id) ?? findingHolders(ws
 const subjectOf = (ws, id) => findingHolders(ws).find((f) => f.subject.id === id)?.subject ?? null;
 const WRITE_WORDS = { analysis: 'Analysis', condensate: null };
 
-const SHOWN = 10; // design round 24: a look-up list shows its first ten
+// Plan 2 B1 (9 Dec, walk + Mayring expert): three quotes in view are enough
+// to choose from while writing; Show all opens the rest in place (design
+// round 24). Ten quotes of 60 words made the page 806 words on a full project.
+const SHOWN = 3;
 const SHOWN_WORDS = 60;
 const NARROW = '(max-width: 900px)';
 

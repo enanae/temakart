@@ -82,25 +82,27 @@ export function renderReviewTab(body, ws) {
   // nothing moves under the pointer and the decision can be looked at
   // again (layout stability, 8 Dec). It leaves on the next visit. The
   // board keeps its sideways scroll across redraws.
-  const board = body.querySelector('.reviewBoard');
-  if (!board) ws.reviewKept = new Map();
-  const left = board?.scrollLeft ?? 0;
+  if (!body.querySelector('.reviewBoard')) ws.reviewKept = new Map();
   body.innerHTML = `<div class="focusedStep reviewStep">
     <h2 class="toolHead">Reviewing ${g.many}</h2>
-    <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against everything you read. Press a ${g.one}’s name to check its answers; the others stay as columns you can move an answer to. Keep an answer with Fits, take a code off with ×, or move the answer to another ${g.one} by dragging it to that column.</p>
+    <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against everything you read. Press a ${g.one} to check its answers; every ${g.one} stays in view above them, to move an answer to. Keep an answer with Fits, take a code off with ×, or move the answer to another ${g.one} by dragging it to that column.</p>
     <p class="keyLine small">Keys on an answer: F fits, ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that column.</p>
-    <div class="reviewBoard oneOpen" role="list" style="--cols:${themes.length}">${themes.map((theme, n) => columnHtml(ws, theme, n, g)).join('')}</div>
+    <div class="reviewBoard reviewTiles" role="list">${themes.map((theme, n) => tileHtml(ws, theme, n)).join('')}</div>
+    ${panelHtml(ws, memoTheme, g)}
     <section class="box reviewMemo" aria-labelledby="reviewMemoTitle">
       <h3 id="reviewMemoTitle" class="srOnly">Memo on ${esc(memoTheme.name)}</h3>
       ${memoBlockHtml({ kind: 'category', ref: memoTheme.id }, ws.memosAbout({ kind: 'category', ref: memoTheme.id }), ws.memoWriting, { heading: `Memo: does “${memoTheme.name}” hold together?` })}
     </section>
     <section class="box" aria-labelledby="levelTwoTitle">${levelTwoHtml(ws, g)}</section>
   </div>`;
-  $('.reviewBoard', body).scrollLeft = left;
   wire(body, ws, themes);
 }
 
-function columnHtml(ws, theme, n, g) {
+// Plan 2, story B1 (9 Dec): every theme is a tile in view above the work
+// (name, counts, key), so the farthest move to a theme stays on screen
+// (Fitts 1954); the theme in focus shows its answers below (overview first,
+// details on demand, Shneiderman 1996; Braun and Clarke level 1).
+function openAnswersOf(ws, theme) {
   const { project } = ws;
   const answers = answersOf(ws, theme);
   const checked = project.checkedIn(theme.id);
@@ -111,22 +113,33 @@ function columnHtml(ws, theme, n, g) {
   const inColumn = ws.order.map((i) => ws.answers[i].id)
     .filter((id) => had.has(id) || ws.reviewKept.get(`${theme.id}|${id}`) === 'out')
     .map((id) => had.get(id) ?? { id, codes: [] });
-  const open = inColumn.filter((a) => !checked.has(a.id) || kept(a));
-  const borderline = project.borderlineOf(theme.id).length;
-  const shown = (ws.reviewShown[theme.id] ?? SHOWN) + open.filter(kept).length;
-  const moving = ws.reviewMoving?.to === theme.id ? ws.reviewMoving : null;
-  const students = ws.categoryStudents(theme).size;
-  // Round 19 (Braun and Clarke, level 1): one theme is checked at a time.
-  // Its column is wide with its answers; the others show their name and
-  // counts and stay as places to move an answer to.
+  return { answers, open: inColumn.filter((a) => !checked.has(a.id) || kept(a)), kept };
+}
+
+function tileHtml(ws, theme, n) {
+  const { project } = ws;
+  const { answers, open } = openAnswersOf(ws, theme);
   const inFocus = ws.reviewTheme === theme.id;
-  return `<section class="reviewCol${inFocus ? ' open' : ''}" role="listitem" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-labelledby="col-${theme.id}"${ws.reviewTheme === theme.id ? ' data-memo' : ''}>
-    <header class="reviewColHead">
-      <h3 id="col-${theme.id}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd><button class="btn small reviewColName" data-open-col="${theme.id}" data-focus="openCol-${theme.id}" aria-pressed="${inFocus}">${hlName(theme)}</button></h3>
-      <p class="small">${wholeReading(project.method) ? '' : `<span>${answers.length - open.length} of ${plural(answers.length, 'answer')} checked</span>${rulerHtml(answers.length - open.length, answers.length || 1, theme.colour)}<span class="srOnly">, </span>`}<span>${ws.ofStudents(students)}</span>${ws.categoryQuestions(theme) ? `<span class="srOnly">, </span><span>${ws.categoryQuestions(theme)}</span>` : ''}${allowsBorderline(ws) ? `<span class="srOnly">, </span><span>${borderline} borderline</span>` : ''}${theme.rewrittenAt ? `<span class="srOnly">, </span><span>description rewritten ${new Date(theme.rewrittenAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>` : ''}</p>
-      ${moving ? movingHtml(ws, theme, moving) : ''}
-    </header>
-    ${!inFocus ? '' : open.length ? `<ol class="reviewList">${open.slice(0, shown).map((a, k) => cardHtml(ws, theme, a, k, ws.reviewKept.get(`${theme.id}|${a.id}`))).join('')}</ol>
+  const students = ws.categoryStudents(theme).size;
+  const parts = [
+    wholeReading(project.method) ? '' : `<span>${answers.length - open.length} of ${plural(answers.length, 'answer')} checked</span>${rulerHtml(answers.length - open.length, answers.length || 1, theme.colour)}`,
+    `<span>${ws.ofStudents(students)}</span>`,
+    allowsBorderline(ws) ? `<span>${project.borderlineOf(theme.id).length} borderline</span>` : '',
+  ].filter(Boolean).join('<span class="srOnly">, </span>');
+  return `<section class="reviewCol reviewTile${inFocus ? ' open' : ''}" role="listitem" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-labelledby="col-${theme.id}">
+    <h3 id="col-${theme.id}"><button class="btn small reviewColName" data-open-col="${theme.id}" data-focus="openCol-${theme.id}" aria-pressed="${inFocus}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${hlName(theme)}</button></h3>
+    <p class="small">${parts}</p>
+  </section>`;
+}
+
+function panelHtml(ws, theme, g) {
+  const { open, answers, kept } = openAnswersOf(ws, theme);
+  const shown = (ws.reviewShown[theme.id] ?? SHOWN) + open.filter(kept).length;
+  const moving = ws.reviewMoving ? movingHtml(ws, ws.project.categories.byId(ws.reviewMoving.to), ws.reviewMoving) : '';
+  return `<section class="reviewPanel" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-label="${esc(`Answers of ${theme.name}`)}">
+    ${ws.categoryQuestions(theme) ? `<p class="small">${ws.categoryQuestions(theme)}</p>` : ''}
+    ${moving}
+    ${open.length ? `<ol class="reviewList">${open.slice(0, shown).map((a, k) => cardHtml(ws, theme, a, k, ws.reviewKept.get(`${theme.id}|${a.id}`))).join('')}</ol>
       ${open.length > shown ? `<button class="btn small reviewMore" data-more="${theme.id}" data-focus="more-${theme.id}">Show ${Math.min(SHOWN, open.length - shown)} more of ${open.length}</button>` : ''}`
       : `<p class="small reviewDone">${answers.length ? `Every answer of this ${g.one} is checked.` : 'No answers yet.'}</p>`}
   </section>`;
@@ -197,8 +210,12 @@ function finishMove(ws, from, answerId, code, how = 'key') {
   ws.reviewMoving = null;
   // Lane D: moved with a key, the answer travels from its old column to the
   // new one; dropped or pressed there (round 67), it is only marked there.
-  const card = (theme) => `.reviewCard[data-answer="${CSS.escape(answerId)}"]${theme}`;
-  cueMotion(card(`:not([data-theme="${CSS.escape(from.id)}"])`), { from: how === 'key' ? document.querySelector(card(`[data-theme="${CSS.escape(from.id)}"]`)) : null });
+  // Plan 2 B1: the theme it went to is a tile; its count is marked there.
+  const card = document.querySelector(`.reviewCard[data-answer="${CSS.escape(answerId)}"][data-theme="${CSS.escape(from.id)}"]`);
+  let to = project.categories.categoryOf(target);
+  while (to?.parent) to = project.categories.byId(to.parent);
+  to = to?.id;
+  if (to) cueMotion(`.reviewTile[data-col="${CSS.escape(to)}"] p`, { from: how === 'key' ? card : null });
   ws.changed();
   ws.say(`Moved the answer to “${target}”.`);
 }
@@ -284,8 +301,9 @@ export function pickReviewThing(ws, id, container) {
   const again = id.startsWith(AGAIN); // story B1: the first account to look at again
   const themeId = again ? id.slice(AGAIN.length) : id;
   if (ws.reviewTheme !== themeId && !placesAccounts(ws.project.method)) { ws.reviewTheme = themeId; ws.render(); }
-  const col = container.querySelector(`.reviewCol[data-col="${CSS.escape(again ? id.slice(AGAIN.length) : id)}"]`);
+  const col = container.querySelector(`[data-col="${CSS.escape(themeId)}"]`);
   if (!col) return;
   col.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  ((again && col.querySelector('.reviewCard[data-again]')) || col.querySelector('.reviewCard') || col.querySelector('button'))?.focus({ preventScroll: true });
+  const panel = placesAccounts(ws.project.method) ? col : container.querySelector('.reviewPanel') ?? col;
+  ((again && panel.querySelector('.reviewCard[data-again]')) || panel.querySelector('.reviewCard') || col.querySelector('button'))?.focus({ preventScroll: true });
 }

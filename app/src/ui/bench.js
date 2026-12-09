@@ -101,7 +101,7 @@ export function keepInView(element, block = 'center') {
 // inside. The page still scrolls as one, and a list hands the wheel back to
 // the page at its ends, so no part of the screen is dead to the wheel (the
 // trap of PR 219).
-const LONG_LIST_SELECTORS = ['.codingForm', '.codeRows:not(.codingForm .codeRows)', '.focusAnswers', '.deidGroups', '.ctAnswers', '.famCluster:not(.ctGroup) .famAnswers', '.famInterview', '.loose .codes', '.boardWrap > .cats', '.bookList', '.book .codeCard', '.focusList', '.recodeButtons', '.relateList', '.chartRows', '.reviewCol .reviewList'];
+const LONG_LIST_SELECTORS = ['.codingForm', '.codeRows:not(.codingForm .codeRows)', '.focusAnswers', '.deidGroups', '.ctAnswers', '.famCluster:not(.ctGroup) .famAnswers', '.famInterview', '.loose .codes', '.boardWrap > .cats', '.bookList', '.book .codeCard', '.focusList', '.recodeButtons', '.relateList', '.chartRows', '.reviewCol .reviewList', '.reviewPanel .reviewList'];
 export const LONG_LISTS = LONG_LIST_SELECTORS.join(', ');
 const MIN_ROOM = 160; // px: a bounded list never shrinks below about four rows
 const MOST_ROOM_BELOW = 200; // px: what follows a list in its column ("Next cluster") gets at most this

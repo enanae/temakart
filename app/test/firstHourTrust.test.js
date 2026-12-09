@@ -8,7 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sourceOf } from './sourceText.js';
-import { ownSteps, presetState, routeFor } from '../src/ui/methodScreen.js';
+import { ownSteps, presetState, ringKey, routeFor } from '../src/ui/methodScreen.js';
 
 const tools = (state) => routeFor(state).filter((s) => s.number);
 
@@ -64,4 +64,18 @@ test('fifth measure: the second visit before step 2 asks only the open question'
   assert.match(src, /'Back to step 1'/);
   assert.match(src, /'Go to step 2'/);
   assert.match(sourceOf('styles.css'), /\.asking \.mthList,\.asking #expectBox\{display:none\}/);
+});
+
+// Returning-user walk (Lane C, 9 Dec): summative's ring key read
+// "only in undefined", because its one kind has a name but no cite.
+test('the ring key names the kind on every method with steps of its own', async () => {
+  const { METHODS } = await import('../src/core/methods.js');
+  for (const method of METHODS) {
+    for (const kind of method.kinds) {
+      const state = presetState(method.id, kind.id);
+      if (!ownSteps(state).size) continue;
+      assert.doesNotMatch(ringKey(state), /undefined/, `${method.id}/${kind.id}`);
+    }
+  }
+  assert.equal(ringKey(presetState('sum', 'hsiehShannon')), 'only in Hsieh and Shannon');
 });
