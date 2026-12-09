@@ -31,6 +31,8 @@ export function patternsOf(json) {
     // Design round 56: whether the check's inside half was held out (drawn
     // from answers not read in refinement), and the optional bar set
     // before the first answer was decided ({ placed, of, at }).
+    // Backlog 2.4: the codes that stand for the pattern in its second test.
+    ...(Array.isArray(p.codes) ? { codes: p.codes.filter((x) => typeof x === 'string') } : {}),
     ...(typeof p.heldOut === 'boolean' ? { heldOut: p.heldOut } : {}),
     ...(p.bar && Number.isInteger(p.bar.placed) && Number.isInteger(p.bar.of) && Number.isFinite(p.bar.at) ? { bar: { placed: p.bar.placed, of: p.bar.of, at: p.bar.at } } : {}),
     // Backlog 5.6: answers from each side, chosen before the first

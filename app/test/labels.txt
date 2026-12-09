@@ -1406,7 +1406,10 @@ Add … codes on the … only they coded	software: merge projects (NVivo, MAXQDA
 Test the codes with a second coder	field: Fereday and Muir-Cochrane 2006, stage 2 testing the reliability of codes (design round 60, H2)
 Code with the codebook	field: Fereday and Muir-Cochrane 2006, stage 4 applying the template of codes (design round 60, H2)
 Patterns and how they held	field: Nelson 2020 patterns with the data they were found in and the confirmation test (expert review F10)
-Second test: the pattern’s typical words on every answer	field: Nelson 2020 computational confirmation by word counts (expert review F3)
+The pattern’s typical words on every answer	field: word test after the blind check (Nelson 2020), no longer the only second test (backlog 2.4)
+Second test: can the computer find the pattern from your coding?	field: Nelson (2020) pattern confirmation by a supervised classifier on hand-coded answers; Carlsen and Ralund (2022) computer-assisted (backlog 2.4)
+Run the test	plain: runs the second test
+Testing on the answers you coded…	plain: busy line while the classifier is checked, as in machine-assisted coding
 Answers in the pattern	plain: column head, F3 second test
 Answers outside	plain: column head, F3 second test
 Read answers	plain: theoretical sampling choice, closest or at the edge (expert review GT4)
