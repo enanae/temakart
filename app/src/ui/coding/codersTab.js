@@ -152,7 +152,12 @@ function scoresToCome(ws) {
   const dash = '<td><span aria-hidden="true">–</span><span class="srOnly">not yet</span></td>';
   const row = (name, foot = false) => `<tr><th scope="row">${foot ? '<b>All codes</b>' : esc(name)}</th>${dash.repeat(3)}</tr>`;
   const codes = ws.project.codes.names();
-  return `<h3 class="unitHead" id="answerTitle">Agreement scores</h3>${SCORES_HELP}<div class="satTable alphaTable"><table aria-labelledby="answerTitle">
+  // Round 18 walk (fresh eyes, quantitative): no alpha and no target in
+  // sight before the partner's file comes. The empty scale shows where
+  // alpha will land and what counts (Krippendorff 2004); with a set bar,
+  // the bar's own scale already shows it.
+  const scale = hasBar(ws) && ws.project.coders.bar ? '' : alphaScaleSvg(null);
+  return `<h3 class="unitHead" id="answerTitle">Agreement scores</h3>${SCORES_HELP}${scale}<div class="satTable alphaTable"><table aria-labelledby="answerTitle">
     <thead><tr><th scope="col">Code</th>${SCORE_HEADS}</tr></thead>
     <tbody>${codes.map((c) => row(c)).join('')}</tbody>${usesVariables(ws.project.method) ? '' : `<tfoot>${row('', true)}</tfoot>`}</table></div>`;
 }
