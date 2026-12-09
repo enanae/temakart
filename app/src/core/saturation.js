@@ -124,7 +124,13 @@ export function categoryRows(project) {
   const book = project.categories;
   const propertiesOf = (c) => [c, ...book.descendantsOf(c)].flatMap((k) => book.propertiesOf(k)).filter((p) => Number.isFinite(p.at));
   const rows = book.ordered().map((c) => row(c.id, c.name, c.colour, book.allCodes(c), propertiesOf(c)));
-  const loose = project.categories.loose(project.codeNames());
+  // Backlog 6.4: in grounded theory, once focused codes are chosen, the
+  // grouping screen lists only those (Charmaz 2014); the initial codes are
+  // not waiting for a category, so they are not counted as left out here.
+  const { focused } = project;
+  const byFocus = project.method?.id === 'gt' && focused?.chosen.length;
+  const names = project.codeNames().filter((code) => !byFocus || focused.isFocused(code));
+  const loose = project.categories.loose(names);
   if (loose.length) rows.push(row(null, 'Not in a category', null, loose));
   return { answers: firstTimes.length, rows };
 }
