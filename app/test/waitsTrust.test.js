@@ -76,8 +76,9 @@ test('the meter and every waiting place say "ready in", not "left"', () => {
   let t = 0;
   const c = waitClock(() => t);
   c.note(MODEL_SHARE);
-  t = 1000; c.note(0.3);
-  t = 11000; c.note(0.38);
+  t = 1000; c.note(0.25);
+  t = 2000; c.note(0.3);
+  t = 12000; c.note(0.38);
   assert.equal(waitingWords(c), 'Waits for the similar answers: 38%, ready in about 2 min');
 });
 

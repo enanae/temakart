@@ -9,7 +9,7 @@
 // uses several processor cores where the page allows it (threads.js).
 import { MODELS, chosenModel, chooseModel } from './modelChoice.js';
 import { modelVersion } from '../core/computerTools.js';
-import { batchesOf } from './batches.js';
+import { batchesOf, batchWork } from './batches.js';
 
 const WORKER_URL = 'model-worker.js';
 
@@ -170,8 +170,8 @@ export class ModelClient {
   }
 
   // Reads texts; onProgress(done, total, indexes, share, vectors) after each batch,
-  // where share is the part of all characters read so far (short texts go
-  // first, so share is a fairer measure of the time left than done/total)
+  // where share is the part of the model's work done so far (batchWork:
+  // short texts go first, so done/total would run slow, then fast)
   // and vectors are the batch's own, in the order of indexes.
   // Resolves with one vector per text, in the texts' order. A text that
   // appears more than once is read once and shares its vector.
@@ -187,18 +187,20 @@ export class ModelClient {
     const { unique, copiesOf } = groupCopies(texts);
     const queue = first?.size ? firstBatches(batchesOf(unique), copiesOf, first) : batchesOf(unique);
     const vectors = new Array(texts.length);
-    const allCharacters = unique.reduce((sum, t) => sum + t.length, 0) || 1;
+    const maxPieces = this.choice().maxPieces;
+    const work = (batch) => batchWork(batch.map((u) => unique[u]), maxPieces);
+    const allWork = queue.reduce((sum, batch) => sum + work(batch), 0) || 1;
     let left = queue.length;
     let done = 0;
-    let characters = 0;
+    let worked = 0;
     return new Promise((resolve, reject) => {
       if (!left) { resolve(vectors); return; }
       this.stopRead = () => reject(new ReadStopped());
       const keep = (batch, read) => {
         const originals = batch.flatMap((u, k) => copiesOf[u].map((i) => { vectors[i] = read[k]; return i; }));
         done += originals.length;
-        characters += batch.reduce((sum, u) => sum + unique[u].length, 0);
-        onProgress(done, texts.length, originals, characters / allCharacters, originals.map((i) => vectors[i]));
+        worked += work(batch);
+        onProgress(done, texts.length, originals, worked / allWork, originals.map((i) => vectors[i]));
       };
       const next = () => {
         const batch = queue.shift();

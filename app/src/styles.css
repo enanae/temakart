@@ -2408,6 +2408,7 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 @media (min-width:1024px){
   .stepMoves:has(.nextRuler){position:relative}
   .stepMoves .nextRuler{position:absolute;right:0;top:calc(100% + 3px);line-height:16px}
+  .work:has(.nextRuler) #progress{display:none} /* backlog 1.9: one count per step; the ruler carries it */
 }
 .criterionLine{margin:2px 0 6px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .criterionLine b{color:var(--ink);font-weight:600}
