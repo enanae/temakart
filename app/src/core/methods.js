@@ -86,6 +86,10 @@ const WHY = {
   similarPhen: 'Phenomenography reads each answer on its own first; suggestions while reading would steer what you see.',
   growAbd: 'Abductive analysis looks for what surprises a theory; clusters the computer makes pull towards the typical.',
   patternsReflexive: 'Braun and Clarke (2021) see themes as built by the researcher, not found by an algorithm such as a topic model.',
+  // Shape check 2 (9 Dec): every method either has the map of all answers
+  // while reading, or says why not.
+  mapReflexive: 'Braun and Clarke (2021) ask you to build themes from your own reading; a map of the answers placed by the embedding model can steer which ones you see as belonging together.',
+  mapQuant: 'In quantitative content analysis the codebook decides which answers get a code (Krippendorff 2019; Neuendorf 2017); where an answer lies on a map does not.',
   patternsPhen: 'Categories of description come from reading the variation across whole answers (Marton and Booth 1997; Åkerlind 2005), not from clusters the computer makes.',
 };
 
@@ -103,7 +107,7 @@ const PROFILES = {
   // Design round 52: Malterud (2012) asks for preconceptions to be written
   // down; she names no codebook, group comparison or agreement score.
   qcaMalterud: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'memos', 'categories', 'condensation', 'report', 'auditTrail', 'concordance', 'wholeMap'], off: {} },
-  taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'relate', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growReflexive, patterns: WHY.patternsReflexive, codeCards: WHY.codebookReflexive, newCodesCurve: WHY.curveReflexive } },
+  taReflexive: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'relate', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growReflexive, patterns: WHY.patternsReflexive, codeCards: WHY.codebookReflexive, newCodesCurve: WHY.curveReflexive, wholeMap: WHY.mapReflexive } },
   taCodebook: { on: ['preconceptions', 'familiarisation', 'readCode', 'similar', 'growTheme', 'noCodeFits', 'memos', 'categories', 'relate', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   taReliability: { on: ['readCode', 'similar', 'growTheme', 'codeCards', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance'], off: {} },
   // Nelson (2020): the computer finds patterns first, the researcher
@@ -117,12 +121,14 @@ const PROFILES = {
   // where the method looks for variation; similar answers stay off.
   phen: { on: ['preconceptions', 'readCode', 'categories', 'outcomeSpace', 'groupsHidden', 'report', 'auditTrail', 'concordance', 'wholeMap'], off: { similar: WHY.similarPhen, growTheme: WHY.growPhen, patterns: WHY.patternsPhen } },
   dca: { on: ['readCode', 'codeCards', 'noCodeFits', 'negativeCases', 'memos', 'categories', 'compare', 'intercoder', 'report', 'auditTrail', 'concordance', 'keywords', 'wordCounts'], off: {} },
-  quant: { on: ['readCode', 'codeCards', 'concordance', 'keywords', 'wordCounts', 'compare', 'intercoder', 'hypotheses', 'report', 'auditTrail'], off: {} },
+  quant: { on: ['readCode', 'codeCards', 'concordance', 'keywords', 'wordCounts', 'compare', 'intercoder', 'hypotheses', 'report', 'auditTrail'], off: { wholeMap: WHY.mapQuant } },
   sum: { on: ['concordance', 'codeUses', 'keywords', 'wordCounts', 'compare', 'report', 'auditTrail'], off: {} },
   hyb: { on: ['preconceptions', 'readCode', 'codeCards', 'intercoder', 'noCodeFits', 'memos', 'categories', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   fw: { on: ['preconceptions', 'familiarisation', 'readCode', 'memos', 'categories', 'frameworkMatrix', 'compare', 'report', 'auditTrail', 'concordance'], off: {} },
   own: { on: TOOLS.filter((t) => t.built && !t.methodOnly).map((t) => t.id), off: {} }, // a method-only phase (condensation) needs its method's route
-  abd: { on: ['preconceptions', 'readCode', 'memos', 'categories', 'relate', 'negativeCases', 'outliers', 'compare', 'report', 'auditTrail', 'concordance'], off: { growTheme: WHY.growAbd } },
+  // Shape check 2 (9 Dec): the map shows answers far from the rest, where a
+  // surprise may sit (Timmermans and Tavory 2012: defamiliarisation).
+  abd: { on: ['preconceptions', 'readCode', 'memos', 'categories', 'relate', 'negativeCases', 'outliers', 'compare', 'report', 'auditTrail', 'concordance', 'wholeMap'], off: { growTheme: WHY.growAbd } },
 };
 
 export const HELPS = Object.freeze({ WHILE: 'while', AFTER: 'after', WORDS: 'words' });
