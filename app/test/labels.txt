@@ -307,6 +307,7 @@ File order	baseline 2026-12-06
 Files saved	baseline 2026-12-06
 Find a word, or the start of one	baseline 2026-12-06
 Find answers close to this code	baseline 2026-12-06
+Find answers close to this code in “…”	plain: names the step the search opens in (Norman, knowledge in the world); Lane A A2, 9 Dec
 First ideas about this interview	baseline 2026-12-06
 First ideas about this question	baseline 2026-12-06
 Summary of this student	field: Fereday and Muir-Cochrane 2006 (summarising the data)
@@ -1517,6 +1518,13 @@ Coding form	field: coding form (Neuendorf 2017; Riffe, Lacy, Watson and Fico 201
 Values on this answer	plain: screen-reader name of the row of variables under the answer, design round 65
 … , use as quote	plain: as Use as quote; the quote itself is the button (guidelines 9 Dec cause D, press the thing)
 … › , open the answer	plain: as Open the answer; the student line opens the answer (guidelines 9 Dec cause D)
+‹ All variables	plain: back to the overview of every variable by group (guidelines 9 Dec cause E; Shneiderman overview first)
+All variables by group	field: variable (Neuendorf 2017); overview of every variable by group (guidelines 9 Dec cause E)
+… , open its table	plain: a variable tile opens its table (design round 9 Dec, Counts per code per group)
+Count all questions	plain: as the Question menu’s “All questions”; offered when groups are too small (Cochran 1954)
+Place …	plain: Åkerlind 2005, placing accounts in categories of description (round 16 cause C, place ticked accounts together)
+Place in … Not placed yet	plain: round 16 cause C, the column the ticked accounts go to
+Place the ticked accounts	plain: round 16 cause C
 Words and forms you added	plain: the person's own forms of a search term, beside the dictionary's (design round 63)
 Forms joined by the dictionary	field: lemmatisation; the forms the dictionary counted under the word (design round 63)
 Uses per 1,000 words	field: normalised frequency per 1,000 words (corpus linguistics; expert review S10)
@@ -1525,9 +1533,32 @@ Codes on the uses (students)	plain: the codes on the sentence that holds each us
 Uses not coded yet	plain: uses whose sentence has no code (expert review S3)
 Remove “…” from the search	guide
 Forms it counts	plain: the forms a search term counts, each with where it came from (design round 63)
+First ideas about this student	plain: round 16 cause A, survey answers are a student’s answers, not an interview (design round 59)
 …, framework matrix	field: framework matrix, Gale and colleagues 2013; name of the scrollable report table for screen readers (WCAG 2.1.1)
 Frequency by group	plain: name of the scrollable report table for screen readers (WCAG 2.1.1); frequency = field (corpus linguistics)
 Dimensions of variation	field: Åkerlind 2005; name of the scrollable report table for screen readers (WCAG 2.1.1)
 What you did	plain: hidden column header of Side by side, same words as the group's label (plan C6)
 Back	software: browsers and most apps; shown when there is no answer to go back to (design round 64)
 Back to … (K)	plain: the Back button names the student it returns to, with its key (design round 64)
+First version · revise after the first sample	field: Mayring 2014 (inductive category formation: criterion revised after 10-50 % of the material); design round A4
+Revise now: the first sample is coded	field: Mayring 2014 (revision after part of the material); design round A4
+Revised after the first sample	field: Mayring 2014; design round A4
+To revise	field: Mayring 2014 (revision of categories and criterion); design round A4
+Selection criterion and level of abstraction	field: Mayring 2014 (the two terms the step already uses); design round A4
+Svar	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Spørsmålsnr	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+(answers in front first)	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Reading … of …	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Memory the browser reports	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Processor cores	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Threads the model may use	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Opening the made-up interviews…	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Paragraphs read	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Model started in	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Usual order: similar answers ready	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Answers in front first: their similar answers ready	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Answers in front first: all similar answers ready	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Same vectors and same similar answers both ways	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+NO: … vs …	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+Bytes sent out during the measurement	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app
+The measurement stopped: …	plain: round 16 cause B4, measuring page (measure.html), not part of the coding app

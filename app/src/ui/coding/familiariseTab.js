@@ -84,7 +84,7 @@ export function renderFamiliariseTab(body, ws) {
         <h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(ws.personName(interview.personId))} · ${plural(interview.answers.length, 'answer')}</h3>
         ${interview.answers.map((answer) => `<section class="famAnswer">${questionName(ws, answer.question) ? `<h4>${esc(questionName(ws, answer.question))}</h4>` : ''}<p class="quote">${markedHtml(ws, answer)}</p></section>`).join('')}
       </article>
-      ${memoSectionHtml(ws, ...interviewMemoWords(ws.project.method), draft, memos.length ? `<ul class="memoList">${memos.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>` : '')}
+      ${memoSectionHtml(ws, ...interviewMemoWords(ws.project.method, ws.isSurveyFile()), draft, memos.length ? `<ul class="memoList">${memos.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>` : '')}
     </div>
   </div>`;
   wire(body, ws, list, at);
@@ -395,8 +395,9 @@ const summarisesQuestions = (method) => method?.id === 'hyb';
 
 // Method review H9: Fereday and Muir-Cochrane (2006) summarise each
 // participant's data; elsewhere this memo holds first ideas.
-function interviewMemoWords(method) {
+// Round 16 cause A: on a survey file the memo is about a student, as the reader says.
+function interviewMemoWords(method, survey = false) {
   return method?.id === 'hyb'
     ? ['Summary of this student', 'A memo, without codes.', 'Summarise what this student says, in your words.']
-    : ['First ideas about this interview', 'A memo, without codes.', 'Note what strikes you; coding comes in a later step.'];
+    : [survey ? 'First ideas about this student' : 'First ideas about this interview', 'A memo, without codes.', 'Note what strikes you; coding comes in a later step.'];
 }

@@ -397,7 +397,7 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 /* The answer's codes and the form for a new code stay in view at the bottom of the answer, together
    (round 15: on a long answer a code just added landed below the window, under the sticky field). */
 .codeDock{display:grid;gap:12px}
-.codesSlot{min-height:calc(var(--t-foot) * 1.5 + 34px)}.codesSlot.empty{visibility:hidden} /* kept, unseen, so the first code moves nothing, also in a dock held at the window's foot */
+.codesSlot{min-height:calc(var(--t-foot) * 1.5 + 34px)}.codesSlot.noCodes{visibility:hidden} /* kept, unseen, so the first code moves nothing, also in a dock held at the window's foot. Not ".empty": that is the empty-state box (border, 20px padding), which made the unseen slot 52 px taller than one row of codes (flaky route check, 9 Dec) */
 .read2 .codeDock{position:sticky;bottom:0;z-index:5;background:var(--paper);padding:8px 6px;margin-inline:-6px;box-shadow:0 -6px 8px -6px rgba(0,0,0,.12)}
 .read2 .codeDock .answerCodes{max-height:30vh;overflow:auto}
 .selectionBar{scroll-margin:12px 0 132px;position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -2263,6 +2263,34 @@ summary.btn::-webkit-details-marker{display:none}
 blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(--paper));border-radius:6px}
 .quoteWho{display:inline-flex;gap:4px;align-items:center;margin:2px 0 6px;padding:2px 0;border:0;background:none;color:var(--soft);font:inherit;cursor:pointer}
 .quoteWho:hover{color:var(--ink);text-decoration:underline}
+/* Guidelines 9 Dec (design round, Counts per code per group): one tile per
+   variable, small multiples; darker = larger share; hatched = no student read.
+   Press a tile for its table and test. */
+.varTiles{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 12px}
+.varTile{display:grid;gap:5px;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:1px solid transparent;border-radius:8px;padding:8px;cursor:pointer}
+.varTile:hover{border-color:var(--line);background:var(--paper)}
+.varTileName{font-weight:700}
+.varTileGrid{display:grid;gap:1px;grid-auto-rows:7px}
+.varTileGrid i{display:block;background:#f1f1f2;border-radius:1px}
+.varTileGrid i[style]{background:color-mix(in srgb,var(--dblue) var(--s),#f1f1f2)}
+.varTileGrid i.none{background:repeating-linear-gradient(135deg,transparent 0 2px,var(--line) 2px 3px)}
+.thingH{font-size:var(--t-foot);font-weight:600;color:var(--dblue)}
+.fewNote{margin:6px 0 0}
+.varBack{margin-bottom:8px}
+/* R16-C: tick accounts and place them together, on a line that is always there. */
+.accountBatch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:4px 0 10px}
+.accountBatch label{display:inline-flex;align-items:center;gap:6px}
+.accountTick{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.accountTick input{margin:0}
+/* R16-C: the framework matrix with many codes keeps each row's student in
+   place while the codes scroll, with the same edge shadow as the group
+   tables. */
+.matrixTable tbody th,.matrixTable thead th:first-child{position:sticky;left:0;z-index:1;background:var(--paper);white-space:nowrap}
+.matrixTable{
+  background:
+    linear-gradient(to left,var(--paper) 30%,transparent) right center/40px 100% no-repeat local,
+    radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.16),transparent) right center/14px 100% no-repeat scroll;
+}
 /* R16-F (round 16 cause F, weight): Remove is a small button at the end of
    the hypothesis's own line, never a bar wider than what it removes. */
 .hypothesis{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline}
@@ -2300,3 +2328,12 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
   .sheetBar{position:sticky;top:-16px;z-index:2;background:var(--paper);margin:-16px -20px 0;padding:16px 20px 8px}
   .sheetBar.under{box-shadow:0 1px 0 var(--line)}
 }
+/* Lane A decide-now (design round A4, 9 Dec): a choice that can change later says so where it
+   is made (green mark); Mayring's criterion is marked a first version (no dashes: dashed means
+   a computer suggestion) while the first sample is coded, then asks to be revised (Mayring 2014). */
+.laterMark{display:inline-block;font-size:var(--t-foot);color:var(--ink);background:color-mix(in srgb,var(--green) 22%,#fff);border-radius:6px;padding:1px 8px;margin-left:6px;white-space:normal}
+.selectionRule .ruleMark{margin:0 0 2px;color:var(--soft)}
+.selectionRule.reviseRule .ruleMark{color:var(--ink);background:color-mix(in srgb,var(--yellow) 45%,#fff);border-radius:6px;padding:1px 8px;justify-self:start}
+/* Round 16 B4: the measuring page (measure.html). */
+.measurePage table{border-collapse:collapse;margin:8px 0}
+.measurePage th,.measurePage td{text-align:left;padding:3px 12px 3px 0;vertical-align:top}

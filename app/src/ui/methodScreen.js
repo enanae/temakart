@@ -131,7 +131,9 @@ function ownToolsHtml(state) {
 // The bar's line: the method and how many steps it gives.
 function summaryText(state) {
   if (!state.method) return 'Choose a method first.';
-  return `<b>${esc(methodLabel(state.method, state.kind))}</b> <span class="nowrap">· ${plural(builtCount(routeFor(state)), 'step')}</span>`;
+  // Design round A4 (Lane A, 9 Dec; walk: C 11 of 19): where the choice is
+  // made, a mark says it is not final (Norman: knowledge in the world).
+  return `<b>${esc(methodLabel(state.method, state.kind))}</b> <span class="nowrap">· ${plural(builtCount(routeFor(state)), 'step')}</span> <span class="laterMark">You can change it later in Method; your codes stay</span>`;
 }
 
 function leftOutHtml(preset) {
@@ -211,7 +213,7 @@ export function renderMethodScreen(container, options) {
   container.innerHTML = `<section class="methodChoice">
     ${current ? '' : shapeHtml(shape, nameOf)}
     ${titleWithHelpHtml('<h1 tabindex="-1">Which method are you using?</h1>', 'methodPageHelp')}
-    <p class="lede">It sets your steps. You can change it later; nothing you code is lost.</p>
+    <p class="lede">It sets your steps.</p>
     <div class="mthCols">
       <nav class="mthList" id="methodList" aria-label="Methods">${listHtml(picked)}</nav>
       <section class="mthDetail" id="methodDetail" aria-label="The method you picked"></section>

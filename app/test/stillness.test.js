@@ -42,3 +42,14 @@ test('cause 4: a control keeps its size when its state changes', () => {
   assert.match(css, /\.btn\[aria-expanded="true"\]::after\{content:"▾" \/ "";position:absolute/, 'an open button is as wide as a closed one');
   assert.match(css, /\.code\[aria-pressed="true"\]::before\{content:"✓";position:absolute/, 'the tick on a pressed chip does not widen it');
 });
+
+test('the unseen codes slot before the first code has the height of one row of codes (flaky route check, 9 Dec)', () => {
+  // The slot was marked "empty", which is also the empty-state box
+  // (border, 20px padding): unseen, it was 52 px taller than one row, so
+  // in the dock held at the window's foot the first code dropped the field.
+  const tab = read('ui/coding/readCodeTab.js');
+  const hidden = tab.match(/class="codesSlot\$\{coded \? '' : ' (\w+)'\}"/)?.[1];
+  assert.ok(hidden, 'the codes slot marks itself before the first code');
+  const rules = (css.match(new RegExp(`[^{}/]*\\.${hidden}\\b[^{}]*\\{`, 'g')) ?? []).map((r) => r.trim());
+  assert.deepEqual(rules, [`.codesSlot.${hidden}{`], `only the codes slot's own rule may style .${hidden}`);
+});

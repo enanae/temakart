@@ -85,6 +85,13 @@ class ModelWorker {
   terminate() { this.worker.terminate(); }
 }
 
+// The batches holding any text in first go before the others; each group
+// keeps its own order.
+export function firstBatches(batches, copiesOf, first) {
+  const wanted = (batch) => batch.some((u) => copiesOf[u].some((i) => first.has(i)));
+  return [...batches.filter(wanted), ...batches.filter((b) => !wanted(b))];
+}
+
 export class ModelClient {
   // watch: the page's NetworkWatch; the worker reports its own traffic to it.
   constructor(watch) {
@@ -170,11 +177,15 @@ export class ModelClient {
   // appears more than once is read once and shares its vector.
   // Only the newest read runs: starting one stops the one before, whose
   // promise then rejects with ReadStopped.
-  read(texts, onProgress = () => {}) {
+  // first: indexes of texts to read before the rest (B4, the answers in
+  // front of the person). Only the order of the batches changes, never
+  // which texts share a batch, so every vector is the same as without it
+  // (PR 176: different batches pad differently and moved the neighbours).
+  read(texts, onProgress = () => {}, { first = null } = {}) {
     this.stop();
     const id = this.readId;
     const { unique, copiesOf } = groupCopies(texts);
-    const queue = batchesOf(unique);
+    const queue = first?.size ? firstBatches(batchesOf(unique), copiesOf, first) : batchesOf(unique);
     const vectors = new Array(texts.length);
     const allCharacters = unique.reduce((sum, t) => sum + t.length, 0) || 1;
     let left = queue.length;
