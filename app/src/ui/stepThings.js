@@ -38,6 +38,7 @@ function pickDefine(ws, id, container) {
 import { writingThings, pickWritingThing } from './reportWriting.js';
 import { changeThings, pickChange } from './coding/changeBar.js';
 import { recodedThings, pickRecoded } from './coding/matrixTab.js';
+import { compareThings, pickVariable } from './coding/compareTab.js';
 
 const SHOWN = 10; // design round 24: a look-up list shows its first ten
 
@@ -50,6 +51,7 @@ const KINDS = {
   code: { label: 'To look at again', things: changeThings, pick: pickChange }, // design round 58
   words: { label: 'To look at again', things: changeThings, pick: pickChange }, // story B1: a search term changed
   matrix: { label: 'To look at again', things: recodedThings, pick: pickRecoded }, // story B1: cells charted before a recode
+  compare: { label: 'Variables', things: compareThings, pick: pickVariable }, // design round 9 Dec: Counts per code per group
 };
 
 // Layout stability (8 Dec): the list keeps the order it had when the step

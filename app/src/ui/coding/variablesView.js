@@ -10,7 +10,6 @@ import { plural } from '../plural.js';
 import { measures, crossTab, crossMeasures, testLine } from '../../core/variables.js';
 import { holm, wilson } from '../../core/hypotheses.js';
 import { groupStudents } from '../../core/groups.js';
-import { rulerHtml } from '../ruler.js';
 
 export const ALL = 'all';
 // Guidelines 9 Dec, cause E: the step opens on every variable at once.
@@ -158,30 +157,69 @@ function togetherView(ws, measure, against, { pick, askQuestion, question, isRea
 // table a hypothesis planned, opened from here.
 const backHtml = () => '<button class="btn small varBack" data-variable-overview data-focus="overview">‹ All variables</button>';
 
-function shareCell(n, total) {
-  if (!total) return '<td class="none"><span class="srOnly">no students</span></td>';
-  const percent = Math.round((n / total) * 100);
-  return `<td title="${n} of ${total} (${percent} %)">${rulerHtml(n, total)}<span class="srOnly">${n} of ${total}, ${percent} %</span></td>`;
+// Design round, 9 Dec (double diamond, C + D + F, 15 of 19): one tile per
+// variable, small multiples (Tufte 1983). Rows are the variable's values,
+// columns the groups, darker for a larger share of the group's students read
+// (Bertin 1967: value for quantity); hatched where a group has no student
+// read. No numbers and no tests on the tiles: they show where to look, and
+// the table they open has the counts, intervals and the planned test.
+function tileCell(n, total) {
+  if (!total) return '<i class="none"></i>';
+  const share = n / total;
+  return share ? `<i style="--s:${Math.round(18 + 82 * share)}%"></i>` : '<i></i>';
+}
+
+function tileHtml(ws, m, groups, isRead, question) {
+  const tab = crossTab(ws.project, m, { answers: ws.answers, groups, isRead, question });
+  const rows = m.yesNo ? tab.rows.slice(0, 1) : tab.rows;
+  const cells = rows.map((r) => r.counts.map((n, k) => tileCell(n, tab.totals[k])).join('')).join('');
+  const planned = hypothesesOn(ws, m).map((h) => `H${h.number}`).join(' ');
+  const values = m.yesNo ? 'code' : plural(rows.length, 'value');
+  return `<li><button class="varTile" data-open-measure="${esc(m.id)}" data-focus="measure-${esc(m.id)}">
+    <span class="varTileName">${esc(m.name)}${planned ? ` <span class="thingH">${planned}</span>` : ''}</span>
+    <span class="varTileGrid" style="grid-template-columns:repeat(${groups.length},1fr)" aria-hidden="true">${cells}</span>
+    <span class="small">${values}</span><span class="srOnly">, open its table</span></button></li>`;
+}
+
+const hypothesesOn = (ws, m) => (ws.project.hypotheses?.hypotheses ?? []).filter((h) => h.measure === m.id);
+
+// Cochran (1954), Neuendorf (2017): counts this small say little. Said once,
+// with the ways to larger groups; the step never merges groups on its own.
+function fewHtml(ws, groups, list, isRead, question, questions) {
+  if (!list.length) return '';
+  const totals = crossTab(ws.project, list[0], { answers: ws.answers, groups, isRead, question }).totals;
+  const few = totals.filter((n) => n < 5).length;
+  if (few * 2 < groups.length) return '';
+  const allQuestions = question !== null && questions.length > 1 ? ' <button class="btn small" data-all-questions data-focus="allQuestions">Count all questions</button>' : '';
+  return `<p class="small fewNote">${few} of ${plural(groups.length, 'group')} have fewer than 5 students read here: shares this small say little, and a test on them is not reliable. Choosing a grouping with fewer groups, above, makes them larger.${allQuestions}</p>`;
 }
 
 function overviewHtml(ws, groups, list) {
   const questions = questionsOf(ws);
   const question = questionOf(ws);
   const isRead = (id) => ws.project.readAnswers?.has(id) || ws.project.codes.codesOf(id).length > 0;
-  const open = (m) => `<button class="varOpen" data-open-measure="${esc(m.id)}" data-focus="measure-${esc(m.id)}">${esc(m.name)} ›</button>`;
-  const body = list.map((m) => {
-    const tab = crossTab(ws.project, m, { answers: ws.answers, groups, isRead, question });
-    if (m.yesNo) return `<tbody><tr class="varRow"><th scope="row">${open(m)}</th>${tab.rows[0].counts.map((n, k) => shareCell(n, tab.totals[k])).join('')}</tr></tbody>`;
-    const rows = tab.rows.map((r) => `<tr><th scope="row" class="varValue">${esc(r.label)}</th>${r.counts.map((n, k) => shareCell(n, tab.totals[k])).join('')}</tr>`).join('');
-    return `<tbody><tr class="varRow"><th scope="rowgroup" colspan="${groups.length + 1}">${open(m)}</th></tr>${rows}</tbody>`;
-  }).join('');
-  const inQuestion = question !== null ? ` · ${esc(ws.corpus.questionName(question) || String(question))}` : '';
-  const head = `<tr><th scope="col">Variable${inQuestion}</th>${groups.map((g) => `<th scope="col">${g.values.map(esc).join('<br>')}</th>`).join('')}</tr>`;
   const askQuestion = questionPickHtml(ws, questions, question);
-  return `<div class="cmpTop"><div><h2>All variables by group</h2><span class="small">Students with each value, out of those read in each group, on one scale from 0 to 100 %. Press a variable for its table and test.</span></div></div>
+  const tiles = list.map((m) => tileHtml(ws, m, groups, isRead, question)).join('');
+  return `<div class="cmpTop"><div><h2>All variables by group</h2><span class="small">One tile per variable: values down, ${plural(groups.length, 'group')} across, darker for a larger share of the group’s students. Press one for its table and test.</span></div></div>
     ${askQuestion ? `<div class="variablePick">${askQuestion}</div>` : ''}
-    <div class="gridWrap varOverviewWrap" tabindex="0" role="region" aria-label="All variables by group"><table class="cmp crossTab varOverview"><caption class="srOnly">All variables by group: share of students with each value</caption><thead>${head}</thead>${body}</table></div>
-    <p data-help="All variables by group">Every variable and code by group in one table: the first look at the data in a content analysis (Neuendorf 2017). Each bar is the share of the group’s students read who have that value; the count is in the bar’s tooltip. There are no tests here. Open a variable to see its counts, 95 % intervals and the test your hypotheses planned.</p>`;
+    ${fewHtml(ws, groups, list, isRead, question, questions)}
+    <ul class="varTiles" data-arrows aria-label="Variables">${tiles}</ul>
+    <p data-help="All variables by group">Every variable and code by group, as small pictures of the same kind, so you see where groups differ before you open one (Tufte 1983). The shades are only a guide to where to look; the counts, 95 % intervals and the test your hypotheses planned are in the table a tile opens. A hatched cell is a group with no students read.</p>`;
+}
+
+// The variables are the step's things in the step list (8 Dec: the step
+// list lists the step's things), a planned hypothesis marked.
+export function variableThings(ws) {
+  return measures(ws.project).map((m) => {
+    const planned = hypothesesOn(ws, m).map((h) => `H${h.number}`).join(' ');
+    return { id: m.id, nameHtml: `${esc(m.name)}${planned ? ` <span class="thingH">${planned}</span>` : ''}`, count: '', spoken: planned ? `planned in ${planned}` : '', left: 0, current: ws.variableShown === m.id };
+  });
+}
+
+export function pickVariable(ws, id) {
+  ws.variableShown = id;
+  ws.focusNext(`thing-${id}`);
+  ws.render();
 }
 
 export function variablesView(ws, groups) {
@@ -228,5 +266,6 @@ export function wireVariables(body, ws) {
     ws.focusNext('explore');
     ws.changed();
   };
+  for (const b of $$('[data-all-questions]', body)) b.onclick = () => { ws.variableQuestion = ALL; ws.focusNext('question'); ws.render(); };
   bindChoicePick(body, 'question', (value, focus) => { ws.variableQuestion = value; ws.focusNext(focus); ws.render(); });
 }

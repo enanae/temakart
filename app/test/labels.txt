@@ -1507,6 +1507,6 @@ Students per …, by group	plain: name of the scrollable clusters-by-group table
 … , use as quote	plain: as Use as quote; the quote itself is the button (guidelines 9 Dec cause D, press the thing)
 … › , open the answer	plain: as Open the answer; the student line opens the answer (guidelines 9 Dec cause D)
 ‹ All variables	plain: back to the overview of every variable by group (guidelines 9 Dec cause E; Shneiderman overview first)
-… of … (… %)	plain: count out of the group and its share, as in the cross-tabulation cells
-Variable…	field: variable, as in a codebook (Neuendorf 2017); head of the overview column, question after it
 All variables by group	field: variable (Neuendorf 2017); overview of every variable by group (guidelines 9 Dec cause E)
+… , open its table	plain: a variable tile opens its table (design round 9 Dec, Counts per code per group)
+Count all questions	plain: as the Question menu’s “All questions”; offered when groups are too small (Cochran 1954)
