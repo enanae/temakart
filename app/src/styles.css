@@ -1487,9 +1487,11 @@ html{-webkit-tap-highlight-color:transparent}
   .read2.listMode .answer{border:0;border-radius:0;padding:0}
   .read2.listMode .listHead{margin-top:0}
   .read2 .meta{font-size:var(--t-foot)} /* HIG Footnote, for the line about the answer */
-  .viewSlot.withScope{flex-wrap:nowrap;gap:8px}
+  /* backlog 9.3 (phone route check): a long switch (Manual coding |
+     Machine-assisted coding) puts Read on the next line, never off screen */
+  .viewSlot.withScope{flex-wrap:wrap;gap:8px}
   .viewSlot.withScope .seg{flex:none;flex-wrap:nowrap}
-  .viewSlot.withScope .questionScope{flex:1 1 auto;min-width:0;flex-wrap:nowrap;white-space:nowrap}
+  .viewSlot.withScope .questionScope{flex:1 1 140px;min-width:0;flex-wrap:nowrap;white-space:nowrap}
   .viewSlot.withScope .questionScope select{flex:1 1 auto;min-width:0;width:100%}
   .loose .moveSlot{min-height:0}
   .moveLine{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:7;
@@ -2097,6 +2099,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .freqTables{display:flex;flex-wrap:wrap;gap:18px 32px;margin:10px 0 16px}
 .freqTable{border-collapse:collapse;font-variant-numeric:tabular-nums;width:auto}.freqTable tbody th{font-weight:400}.reportProduct .freqTable{width:auto}
 .freqTable caption{text-align:left;font-weight:600;padding-bottom:4px;white-space:nowrap}
+@media (max-width:600px){.freqTable caption{white-space:normal}} /* backlog 9.3: a long variable name wraps on a phone, never wider than the screen */
 .freqTable th,.freqTable td{padding:3px 14px 3px 0;text-align:left}
 .freqTable td{text-align:right}
 .freqTable thead th{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
