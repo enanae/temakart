@@ -76,10 +76,12 @@ function onlySampleBox(ws) {
 // sample, once started, narrows it.
 // Backlog 9.3 (route check word budget): one sentence; that a started
 // sample narrows the file is said under Help.
-// Round 19 walk: "each of the 1 answer" read as a slip; one answer is named alone.
-function fileHolds(seen, kept) {
-  const which = seen === 1 ? 'the one answer' : `each of the ${plural(seen, 'answer')}`;
-  return `The coding file holds, for ${which}${kept ? ' of the sample' : ''} you have looked at, its id, your codes and a check that you both have the same answer; never its text or memos.`;
+// Round 19 walk, detail 5 (plan 2, C2): a count here ("2 answers you have
+// looked at") sat beside the step list's "1 of 119" coded and the sample's
+// "N of 108 read": three numbers in two units. The sentence names no
+// number; the sample's count beside Code the sample is the one, in "read".
+function fileHolds(kept) {
+  return `The coding file holds, for each ${kept ? 'sample answer' : 'answer'} you have read, its id, your codes and a check that you both have the same answer; never its text or memos.`;
 }
 
 function savePart(ws) {
@@ -90,9 +92,9 @@ function savePart(ws) {
   const checks = (ws.project.computerTools?.patterns ?? []).some((p) => p.sample?.length);
   return `<li class="coderPart"><h3>Code the sample alone, then export your coding file</h3>
     ${samplePart(ws)}
-    <p class="small">${fileHolds(seen, kept)}</p>
+    <p class="small">${fileHolds(kept)}</p>
     ${onlySampleBox(ws)}
-    <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have looked at, the answer id, your codes and a check that you both have the same answer. It never holds answer text or memos. Once you start the sample, it holds only the sample’s answers.</p>
+    <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have read, the answer id, your codes and a check that you both have the same answer. It never holds answer text or memos. Once you start the sample, it holds only the sample’s answers.</p>
     <label class="cardField"><span>Your name or initials, so the two files can be told apart</span>
       <input class="field" id="coderName" data-focus="coderName" value="${esc(ws.project.coders.me)}" autocomplete="off" maxlength="40"></label>
     <div class="nav"><button class="btn small make" id="saveCoding" data-focus="saveCoding"${seen || checks ? '' : ' disabled'}>Export my coding file</button>
