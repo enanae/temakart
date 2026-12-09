@@ -40,6 +40,7 @@ import { startSubmitKey } from './ui/submitKey.js';
 import { watchKeys } from './ui/keysInUse.js';
 import { watchMotion } from './ui/motion.js';
 import { watchAppKeys } from './ui/keys.js';
+import { watchPalette } from './ui/palette.js';
 import { keepDraft } from './ui/keepDraft.js';
 
 const watch = new NetworkWatch();
@@ -528,6 +529,7 @@ startArrowGroups();
 startSubmitKey();
 mountVersion($('#version'));
 watchKeys(); // design round 42: key letters once the keyboard is in use
+watchPalette(); // round 76: Ctrl/Cmd+K or ? finds a step, code or action
 watchAppKeys(); // round 76: W writes a memo on any screen with one
 watchMotion(); // round 63: the next press or key finishes motion and takes off a held mark
 watchMainMove(); // design round 37: one full fill per view, the next move

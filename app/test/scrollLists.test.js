@@ -17,7 +17,7 @@ test('Your codes, the coding form and focused answers are bounded like every oth
 test('no list inside the page holds the wheel at its ends', () => {
   for (const rule of css.match(/[^{}]+\{[^}]*overscroll-behavior:contain[^}]*\}/g) ?? []) {
     const selector = rule.slice(0, rule.lastIndexOf('{')).split('{').pop().trim(); // inside an @media too
-    assert.match(selector, /projectHistory|helpPanel|kwicPanel|tabBody|\.pane|sheet|Sheet/i, `only sheets over the page may keep the wheel: ${selector}`);
+    assert.match(selector, /projectHistory|helpPanel|kwicPanel|tabBody|\.pane|sheet|Sheet|palette/i, `only sheets over the page may keep the wheel: ${selector}`);
   }
 });
 

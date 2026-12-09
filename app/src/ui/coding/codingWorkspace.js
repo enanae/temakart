@@ -7,6 +7,7 @@
 //
 // Every change re-draws the tab, so the workspace puts focus back on the
 // control that had it and tells screen readers what happened.
+import { registerSource } from '../palette.js';
 import { renderHypothesesTab } from './hypothesesTab.js';
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
 import { markRail, markRailThings, watchWidth } from '../frameRail.js';
@@ -142,6 +143,8 @@ export class CodingWorkspace {
     this.workStep = this.project.workStep ?? this.routeNav.current; // the step of the last real work, kept with the project (re-entry walk; design round 29)
     this.mount();
     this.startUndo(); // design round 69
+    // Round 76: the palette finds a code by name and opens its entry, as a press on its row in Your codes does.
+    registerSource('codes', () => this.project.codeNames().map((name) => ({ name, key: '', run: () => this.openCard(name) })));
     this.announce();
   }
 
