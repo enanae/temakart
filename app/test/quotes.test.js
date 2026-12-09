@@ -61,7 +61,7 @@ test('the same stretch is kept once; notes and removal go in the audit trail wit
   assert.deepEqual(trail.map((e) => e.text), [
     "Chose a quote for the report from student 2's answer (1 word)",
     "Wrote why the quote from student 2's answer was chosen",
-    "Took the quote from student 2's answer out of the report",
+    "Removed the quote from student 2's answer from the report",
   ]);
   assert.ok(!trail.some((e) => e.text.includes('Kort')));
   const again = new Project(JSON.parse(JSON.stringify(project.toJSON())));

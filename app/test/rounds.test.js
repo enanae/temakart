@@ -20,9 +20,9 @@ test('every kind has a loop; the table has no problems', () => {
 test('a defined loop marks its steps in the route and names them', () => {
   const project = withMethod('phen', 'akerlind');
   const steps = routeOf(project);
-  assert.deepEqual(steps.filter((s) => s.inLoop).map((s) => s.label), ['Draft categories', 'Test categories against the answers', 'Outcome space']);
+  assert.deepEqual(steps.filter((s) => s.inLoop).map((s) => s.label), ['Categories of description', 'Outcome space']);
   const loop = loopOf(project);
-  assert.deepEqual(loop.steps, [5, 6, 7]); // after De-identify, Your preconceptions, Each student’s answers whole and Read and code
+  assert.deepEqual(loop.steps, [4, 5]); // after De-identify, Your preconceptions and Each student’s answers whole
   assert.equal(loop.round, 1);
   assert.equal(loop.end, 'The categories are stable');
 });

@@ -164,7 +164,7 @@ function codePicker(ws, codes, code, patterns = [], pattern = null) {
 // What the list is, in one line above the answer.
 function sourceLine(ws, code, source) {
   if (source.kind === 'sample') return `<p class="small">A random sample of ${SAMPLE_SIZE} answers without “${esc(code)}”. Decide for each; then you see whether the computer would have suggested it.</p>`;
-  if (source.kind === 'search') return `<p class="small">Answers without “${esc(code)}”, closest in meaning to ${searchedWith(true, source.coded)} first.</p>`;
+  if (source.kind === 'search') return `<p class="small">Answers without “${esc(code)}”, most similar to ${searchedWith(true, source.coded)} first.</p>`;
   return '';
 }
 
@@ -172,21 +172,21 @@ function sampleDone(ws, code) {
   const log = ws.sampleLog?.get(code) ?? [];
   if (!log.length) return `<p class="small" tabindex="-1" data-focus="closeEnd">Every answer in the sample has “${esc(code)}” already.</p>`;
   const a = agreement(log);
-  return `<p tabindex="-1" data-focus="closeEnd"><b>Random sample done.</b> You added “${esc(code)}” to ${a.added} of ${plural(a.decided, 'answer')}; the computer would have suggested ${a.suggested}. You agreed on ${a.agreed} of ${a.decided}.</p>`;
+  return `<p tabindex="-1" data-focus="closeEnd"><b>Random sample done.</b> You applied “${esc(code)}” to ${a.added} of ${plural(a.decided, 'answer')}; the computer would have suggested ${a.suggested}. You agreed on ${a.agreed} of ${a.decided}.</p>`;
 }
 
 function suggestionHtml(ws, code, list, hidden, source) {
   if (source.kind === 'search' && source.state !== 'ready') {
     return source.state === 'failed'
       ? `<p class="formError" role="alert" tabindex="-1" data-focus="closeEnd">The search did not work: ${esc(source.error)}</p>`
-      : '<p class="small" role="status" tabindex="-1" data-focus="closeEnd">Reading the definition with the embedding model, in this browser.</p>';
+      : '<p class="small" role="status" tabindex="-1" data-focus="closeEnd">Finding answers close to the definition, in this browser.</p>';
   }
   const shown = shownHtml(ws, shownKey(ws, FLAG_KINDS.SUGGESTIONS, code));
   if (shown) return shown;
   if (!list.length) {
     if (source.kind === 'sample') return sampleDone(ws, code);
     if (source.kind === 'close' && !source.coded) return `<p class="small" tabindex="-1" data-focus="closeEnd">Write a definition of “${esc(code)}” in the codebook, or code an answer with it, first. A code's name alone says too little.</p>`;
-    return `<p class="small" tabindex="-1" data-focus="closeEnd">No answer without “${esc(code)}” is close in meaning to the coded ones.</p>`;
+    return `<p class="small" tabindex="-1" data-focus="closeEnd">No answer without “${esc(code)}” is similar to the coded ones.</p>`;
   }
   const [first] = list;
   const how = first.nearest === null ? 'close to the definition' : `${closenessLabel(first.similarity)}${shared(ws, first.index, first.nearest)}`;
@@ -291,7 +291,7 @@ function decideSuggestion(ws, code, belongs, why, item, lists) {
   ws.decideClose(belongs, why, item, sample ? { suggested: false, step: 'Pattern confirmation, random sample' } : {});
   if (sample && lists[FLAG_KINDS.SUGGESTIONS].length === 1) {
     const a = agreement(ws.sampleLog.get(code));
-    ws.project.history.add(`Pattern confirmation, “${code}”: random sample of ${plural(a.decided, 'answer')} (seed ${ws.project.computerTools.seed}); added the code to ${a.added}, the computer would have suggested ${a.suggested}, agreed on ${a.agreed}`);
+    ws.project.history.add(`Pattern confirmation, “${code}”: random sample of ${plural(a.decided, 'answer')} (seed ${ws.project.computerTools.seed}); applied the code to ${a.added}, the computer would have suggested ${a.suggested}, agreed on ${a.agreed}`);
     ws.save();
   }
 }

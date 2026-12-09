@@ -87,14 +87,14 @@ export function wirePropertyAnswers(body, ws) {
       const taking = button.getAttribute('aria-pressed') === 'true';
       placeAnswer(ws.project.judgements, category, property, id, taking ? undefined : place);
       const where = place ? ` at “${endName(property, place)}”` : '';
-      ws.project.history.add(taking ? `Took the answer from ${who.toLowerCase()} off the property “${property.name}” of “${category.name}”`
+      ws.project.history.add(taking ? `Removed the answer from ${who.toLowerCase()} from the property “${property.name}” of “${category.name}”`
         : `Placed the answer from ${who.toLowerCase()}${where} on the property “${property.name}” of “${category.name}”`);
       // Lane D (round 63): the answer lands on the range line above the
       // list; its zone is marked there (a held outline with Reduce motion).
       if (!taking && place) cueMotion(`[data-prop-strip="${CSS.escape(`${catId}:${propId}`)}"] .rangeZone[data-zone="${CSS.escape(place)}"]`);
       ws.focusNext(button.dataset.focus);
       ws.changed();
-      ws.say(taking ? `Taken off “${property.name}”.` : `Placed${where} on “${property.name}”.`);
+      ws.say(taking ? `Removed from “${property.name}”.` : `Placed${where} on “${property.name}”.`);
     };
   }
 }

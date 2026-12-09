@@ -70,7 +70,7 @@ export const MISLEADS = Object.freeze({
 // mislead, for those outputs only, instead of a general text about all of
 // them. Name and one line of what it did, in plain words.
 export const COMPUTER_DID = Object.freeze({
-  similar: ['Similar answers', 'Found on this computer by the embedding model: the answers closest in meaning to this one. The underline marks the words they share with it.'],
+  similar: ['Similar answers', 'Found on this computer by the embedding model: the answers most similar to this one. The underline marks the words they share with it.'],
   wholeMap: ['Map of all answers', 'Every answer placed by the embedding model, so that similar answers lie near each other.'],
   growTheme: ['Suggestions', 'Answers close to the ones with a code, but without it yet.'],
   negativeCases: ['Least typical', 'Coded answers least like the rest of their code, by their embeddings. Only you can judge whether one contradicts the code, which makes it a negative case.'],
@@ -98,7 +98,7 @@ export const MISLEAD_SOURCES = Object.freeze([
   ['Reading order', 'What you read first shapes your first codes. Next most different reads by maximum variation, Next answer in a random order; the method section draft says which you used.', 'Patton 2015'],
   ['Clustering and topic models', 'Clusters and topics change with their number (k), the random seed, the unit and the word list, so the app runs each again with another seed. A cluster is a pattern to read, not a finding. Topic models fit short answers poorly; GSDMM is made for short texts.', 'Denny and Spirling 2018; Grimmer and Stewart 2013; Chang and colleagues 2009; Yin and Wang 2014'],
   ['Computer first (computer-led)', 'If you only name the computer’s clusters, the categories are the algorithm’s. Nelson’s computational grounded theory detects patterns, refines them by close reading, then confirms them across all the answers.', 'Nelson 2020; Carlsen and Ralund 2022; Baumer and colleagues 2017'],
-  ['Machine-assisted coding', 'A classifier learns your coding, mistakes included, and is checked against you on answers it did not learn from. Errors that differ by group bias a comparison between groups, so it is checked per group; it codes only where it is sure and only values with enough examples.', 'Schonlau and Couper 2016; Song and colleagues 2020; TeBlunthuis, Hase and Chan 2024'],
+  ['Machine-assisted coding', 'A classifier learns your coding, mistakes included, and is checked against you on answers it did not learn from. Errors that differ by group bias a comparison between groups, so it is checked per group; it codes only where its confidence is high enough and only values with enough examples.', 'Schonlau and Couper 2016; Song and colleagues 2020; TeBlunthuis, Hase and Chan 2024'],
   ['Word frequencies and keywords', 'Counts depend on spelling: dialect forms count as different words, and the stop-word list decides what disappears. Search the variants and name the list.', 'Baker 2006; Denny and Spirling 2018'],
-  ['Chatbots (generative AI)', 'Not in temakart. Sending interview text to an outside service is usually not allowed for yellow or red data, and for reflexive work Braun, Clarke and co-signers reject it.', 'Jowsey and colleagues 2025'],
+  ['Chatbots (generative AI)', 'Not in temakart. Sending answer text to an outside service is usually not allowed for yellow or red data, and for reflexive work Braun, Clarke and co-signers reject it.', 'Jowsey and colleagues 2025'],
 ]);

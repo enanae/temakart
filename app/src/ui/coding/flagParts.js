@@ -94,7 +94,7 @@ export const PATTERN_DECISIONS = (name) => [[`Fits “${name}”`, 'patternFits'
 // says nothing about the question is set aside where the computer shows
 // it, with key 0 (survey codebooks number "no answer" 0 or 99).
 export const NON_ANSWER = ['Non-answer', 'nonAnswer', '0'];
-export const SUGGESTION_DECISIONS = [['Add the code', 'addCode', 'Y'], ['Not this', 'notThis', 'N'], NON_ANSWER, ['Skip', 'flagSkip', 'J']];
+export const SUGGESTION_DECISIONS = [['Apply the code', 'addCode', 'Y'], ['Not this', 'notThis', 'N'], NON_ANSWER, ['Skip', 'flagSkip', 'J']];
 export const NEGATIVE_DECISIONS = (code) => [['Fits the code', 'keepCode', 'Y'], ['Negative case', 'negativeCase', 'X'], [`Remove “${code}”`, 'removeCode', 'Backspace'], NON_ANSWER, ['Skip', 'flagSkip', 'J']];
 export const OUTLIER_DECISIONS = (ws) => [[`Open in ${ws.routeNav.nameOf(['readCode'], 'the coding step')}`, 'outlierOpen', 'Enter'], ['Mark as read', 'outlierRead', 'N'], NON_ANSWER, ['Skip', 'flagSkip', 'J']];
 

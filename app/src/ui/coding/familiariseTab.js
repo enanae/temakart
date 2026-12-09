@@ -140,7 +140,7 @@ function wire(body, ws, list, at) {
     fam.open(list[to].personId, idsOf(list[to]));
     ws.focusNext('famWho');
     ws.changed();
-    ws.say(`${ws.personName(list[to].personId)}, interview ${to + 1} of ${list.length}.`);
+    ws.say(`${ws.personName(list[to].personId)}, ${ws.isSurveyFile() ? 'student' : 'interview'} ${to + 1} of ${list.length}.`);
     toTop();
   };
   $('#famBack', body).onclick = () => move(at - 1);
@@ -346,7 +346,7 @@ function openGroup(ws, question, order, groups, done) {
 function groupsHtml(ws, question, order, groups, item) {
   const clustered = order === ORDERS.SIMILAR;
   const about = clustered ? `<p data-help="Clusters">Clusters are made by the computer from the embedding model, for an overview before coding; they are not codes or themes. Most typical answers come first in each.</p>
-    <div class="nav"><button class="btn small show" id="famHow" data-focus="famHow">How the computer reads</button></div>` : '';
+    <div class="nav"><button class="btn small show" id="famHow" data-focus="famHow">How similar answers are found</button></div>` : '';
   if (groups.length < 2) return `${about}<ol class="famAnswers">${groups.flatMap((g) => g.items).map(item).join('')}</ol>`;
   const done = ws.project.familiarisation.groupsReadIn(question, order);
   const at = openGroup(ws, question, order, groups, done);

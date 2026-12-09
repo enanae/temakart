@@ -278,7 +278,7 @@ const VIEW_NAMES = { board: 'Grouping', themes: 'Themes (latent)', map: 'Map', d
 // the Relate step (themes and how they relate); this one maps answers.
 // Second look (9 Dec, cause A): the map of answers has one name in every
 // method ("Map" alone was easy to mix up with thematic analysis's Thematic map).
-const viewName = (ws, v) => (v === 'map' && isPhen(ws) ? 'Outcome space' : v === 'map' ? 'Answers map' : VIEW_NAMES[v]);
+const viewName = (ws, v) => (v === 'map' && isPhen(ws) ? 'Outcome space' : v === 'map' ? 'Map of all answers' : VIEW_NAMES[v]);
 
 // Phenomenography's outcome space (design round 11, option A): the
 // categories in order from the least to the most inclusive way of seeing,

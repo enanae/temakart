@@ -35,7 +35,7 @@ function exampleHtml(ws, modelName) {
   return `<div class="readStep"><h4>1. The answer you were on</h4>
       <p class="small">${esc(ws.studentName(i))}</p>
       <p class="quote readQuote">${shownHtml(ws.project, answer, partsDecorator(ws, answer, { sentences: false }))}</p>
-      <p class="small">Read as ${plural(paragraphs, 'paragraph')}. ${esc(modelName)}, on this computer, turns each paragraph into a list of numbers (an embedding). The answer’s numbers are the average of its paragraphs’. No single number means anything on its own; together they act like a direction, pointing towards what the answer is about.</p></div>`;
+      <p class="small">Split into ${plural(paragraphs, 'paragraph')}. ${esc(modelName)}, on this computer, turns each paragraph into a list of numbers (an embedding). The answer’s numbers are the average of its paragraphs’. No single number means anything on its own; together they act like a direction, pointing towards what the answer is about.</p></div>`;
 }
 
 function closenessHtml() {

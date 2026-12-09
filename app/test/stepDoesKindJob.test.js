@@ -38,9 +38,8 @@ test('each step opens its own kind’s tool', () => {
   assert.equal(stepOf(fw, 'Working analytical framework').tool, 'categories');
   assert.deepEqual(stepOf(fw, 'Interpreting').home, { screen: 'coding', tab: 'matrix', view: 'whole' });
   assert.equal(stepOf(fw, 'Charting into the matrix').home.view, 'chart');
-  for (const kind of ['marton', 'akerlind']) {
-    assert.equal(stepOf(projectWith('phen', kind), 'Test categories against the answers').tool, 'reviewThemes', kind);
-  }
+  assert.equal(stepOf(projectWith('phen', 'marton'), 'Test categories against the answers').tool, 'reviewThemes');
+  assert.equal(stepOf(projectWith('phen', 'akerlind'), 'Categories of description').tool, 'reviewThemes', 'Åkerlind sorts whole accounts (routes version 18)');
   const hyb = projectWith('hyb', 'fereday');
   assert.equal(stepOf(hyb, 'Connect codes and identify themes').tool, 'categories');
   assert.equal(stepOf(hyb, 'Check against the data').tool, 'reviewThemes');
@@ -69,7 +68,7 @@ test('a project saved on the old route keeps its step (routes version 14)', () =
     ['fw', 'gale', 'Interpreting', 'Interpreting'],
     ['fw', 'gale', 'Working analytical framework', 'Working analytical framework'],
     ['phen', 'marton', 'Negative cases', 'Test categories against the answers'],
-    ['phen', 'akerlind', 'Test categories against the answers', 'Test categories against the answers'],
+    ['phen', 'akerlind', 'Test categories against the answers', 'Categories of description'],
     ['ta', 'codebook', 'Themes', 'First template of codes'],
     ['ta', 'codebook', 'Coding and revising the template', 'Coding and revising the template'],
     ['hyb', 'fereday', 'Connect codes', 'Connect codes and identify themes'],

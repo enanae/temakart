@@ -67,7 +67,7 @@ export class ProjectCoding {
     this.machine.runs.push(run);
     const n = (x) => (x === null || x === undefined ? 'cannot be computed' : x.toFixed(2));
     const perGroup = groups.map((g) => `${g.group} ${g.alpha === null ? `too few to judge (${g.n})` : n(g.alpha)}`).join(', ');
-    this.history.add(`Machine-assisted coding of “${variable}” (multinomial logistic regression on the embeddings): coded ${run.share.coded.toLocaleString('en-GB')} of ${left.toLocaleString('en-GB')} answers left, where at least ${Math.round(threshold * 100)} % sure; checked on held-out answers (5-fold cross-validation), Krippendorff’s alpha ${n(alpha)}; by group and question: ${perGroup}${weak.length ? `. Applied although alpha was under 0.800 in: ${weak.join(', ')}` : ''}${held.size ? `. Held back ${held.size} answer${held.size === 1 ? "" : "s"} it coded, at random, for a blind spot check` : ''}`, METHOD);
+    this.history.add(`Machine-assisted coding of “${variable}” (multinomial logistic regression on the embeddings): coded ${run.share.coded.toLocaleString('en-GB')} of ${left.toLocaleString('en-GB')} answers left, where its confidence was at least ${Math.round(threshold * 100)} %; checked on held-out answers (5-fold cross-validation), Krippendorff’s alpha ${n(alpha)}; by group and question: ${perGroup}${weak.length ? `. Applied although alpha was under 0.800 in: ${weak.join(', ')}` : ''}${held.size ? `. Held back ${held.size} answer${held.size === 1 ? "" : "s"} it coded, at random, for a blind spot check` : ''}`, METHOD);
     return run;
   }
 
@@ -100,7 +100,7 @@ export class ProjectCoding {
       if (this.codes.hasCode(id, value) && this.suggested.unseen(id, value)) { this.uncodeAnswer(id, value); off += 1; }
     }
     run.undone = at;
-    this.history.add(`Undid machine-assisted coding of “${run.variable}”: took ${off} computer codes off${off < given.length ? `; ${given.length - off} you had looked at stay` : ''}`, METHOD);
+    this.history.add(`Undid machine-assisted coding of “${run.variable}”: removed ${off} computer codes${off < given.length ? `; ${given.length - off} you had looked at stay` : ''}`, METHOD);
     return off;
   }
 
@@ -187,7 +187,7 @@ export class ProjectCoding {
       : role === UNIT_ROLES.REST ? `Marked the rest of the answer not relevant (${where})`
         : role === UNIT_ROLES.LATER ? `Left for later in Answers no code fits (${where})`
           : role === UNIT_ROLES.RELEVANT ? `Marked text as relevant, to code (${where})`
-            : `Took the relevance mark off (${where})`;
+            : `Removed the relevance mark (${where})`;
     this.history.add(text);
     this.codes.dropUncoded();
     this.codes.changed();
@@ -262,7 +262,7 @@ export class ProjectCoding {
     if (change.what === 'definition') {
       if (decision === DECISION.FITS) { this.stillFits(change.label, answerId, who); return; }
       this.uncodeAnswer(answerId, change.label);
-      this.history.add(`Rechecked “${change.label}” for ${who}: not this code, taken off`);
+      this.history.add(`Rechecked “${change.label}” for ${who}: not this code, removed`);
       return;
     }
     this.changes.decide(change.id, answerId, decision);
