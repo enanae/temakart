@@ -6,13 +6,20 @@
 # Runs:
 #   - every night on main (a failure opens or updates the issue
 #     "Nightly route check failed"; the next green night closes it),
+#     started by the clock or, when GitHub drops the clock's run (it did on
+#     9 Dec; scheduled runs are delayed or dropped under load), by the first
+#     deploy of main after 20 hours without a nightly run,
 #   - by hand from the Actions tab (any branch),
 #   - on a pull request labelled "full route check" (big shape changes).
 name: Full route check
 
 on:
   schedule:
-    - cron: '30 1 * * *'   # 02:30 Oslo in winter
+    - cron: '17 1 * * *'   # 02:17 Oslo in winter; off the half hour, when GitHub's load peaks
+  workflow_run:
+    workflows: ['Deploy app to GitHub Pages']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
   pull_request:
     types: [labeled, synchronize, reopened]
@@ -20,16 +27,44 @@ on:
 permissions:
   contents: read
 
+# A pull request's newer push cancels its older run; a nightly run is never
+# cancelled by a deploy that comes in while it walks (that one waits, then
+# finds the night done and stops).
 concurrency:
-  group: routes-full-${{ github.ref }}
-  cancel-in-progress: true
+  group: routes-full-${{ github.event_name == 'pull_request' && github.ref || 'nightly' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   ONNXRUNTIME_NODE_INSTALL: skip
 
 jobs:
+  # A deploy starts the nightly walk only when none ran in the last 20 hours
+  # (a run that walked takes over 5 minutes; one that stopped here, seconds).
+  due:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      walk: ${{ steps.due.outputs.walk }}
+    steps:
+      - id: due
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          LABELLED: ${{ contains(github.event.pull_request.labels.*.name, 'full route check') }}
+        run: |
+          if [[ "$EVENT" == "pull_request" ]]; then echo "walk=$LABELLED" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [[ "$EVENT" != "workflow_run" ]]; then echo "walk=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          SINCE="$(date -u -d '20 hours ago' +%FT%TZ)"
+          WALKED="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/routes-full.yml/runs?branch=main&created=>=$SINCE&per_page=100" --jq "
+            [.workflow_runs[] | select(.id != $GITHUB_RUN_ID) | select(.event == \"schedule\" or .event == \"workflow_run\" or .event == \"workflow_dispatch\")
+             | select(.status != \"completed\" or ((.updated_at | fromdate) - (.run_started_at | fromdate)) > 300)] | length")"
+          echo "Nightly runs in the last 20 hours: $WALKED"
+          if [[ "$WALKED" == "0" ]]; then echo "walk=true" >> "$GITHUB_OUTPUT"; else echo "walk=false" >> "$GITHUB_OUTPUT"; fi
+
   routes:
-    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full route check')
+    needs: due
+    if: needs.due.outputs.walk == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -66,8 +101,8 @@ jobs:
 
   # Nightly only: tell the threads. One open issue at a time.
   report:
-    needs: routes
-    if: always() && github.event_name == 'schedule'
+    needs: [due, routes]
+    if: always() && github.event_name != 'pull_request' && needs.due.outputs.walk == 'true'
     runs-on: ubuntu-latest
     permissions:
       issues: write
