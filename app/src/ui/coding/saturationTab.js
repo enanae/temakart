@@ -146,7 +146,7 @@ function judgeCells(ws, row, answers) {
   const judged = ws.project.saturated[row.id];
   const judge = judged
     ? `<b>Saturated</b> <span class="small">(${day(judged.at)})</span> <button class="btn small" data-unjudge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Not yet</button>`
-    : `<button class="btn small" data-sample="${esc(row.id)}" data-focus="sample-${esc(row.id)}" aria-expanded="${ws.samplingCategory === row.id}" aria-controls="sampleForm">Theoretical sampling</button> <button class="btn small decide" data-judge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Mark saturated</button> ${notYetLine(ws, row, answers)}`;
+    : `<button class="btn small" data-sample="${esc(row.id)}" data-focus="sample-${esc(row.id)}">Theoretical sampling</button> <button class="btn small decide" data-judge="${esc(row.id)}" data-focus="judge-${esc(row.id)}">Mark saturated</button> ${notYetLine(ws, row, answers)}`;
   return `<td>${memoCell}</td><td>${judge}</td>`;
 }
 
@@ -156,19 +156,22 @@ function judgeCells(ws, row, answers) {
 function rowHtml(ws, row, answers, on, judging, properties) {
   const last = Math.max(row.lastNew?.place ?? 0, row.lastCard?.place ?? 0, row.lastProperty?.place ?? 0);
   const depth = row.id ? ws.project.categories.depthOf(ws.project.categories.byId(row.id)) : 0;
-  return `<tr><th scope="row"><button class="satRow" data-row="${esc(rowKey(row))}" data-focus="row-${esc(rowKey(row))}" aria-expanded="${on}" aria-controls="satChanges">${'– '.repeat(depth)}${row.colour ? hlName(row) : esc(row.name)}</button></th>
+  return `<tr><th scope="row"><button class="satRow" data-row="${esc(rowKey(row))}" data-focus="row-${esc(rowKey(row))}" aria-pressed="${on}">${'– '.repeat(depth)}${row.colour ? hlName(row) : esc(row.name)}</button></th>
     <td>${row.codes}</td><td>${place(row.lastNew, answers)}</td>${properties ? `<td>${row.id && !row.properties ? 'none yet' : place(row.lastProperty, answers)}</td>` : ''}<td>${place(row.lastCard, answers)}</td><td>${row.changes.length ? answers - last : '–'}</td>${judging ? judgeCells(ws, row, answers) : ''}</tr>`;
 }
 
 // Click-through of round 16 fixes (8 Dec): the form a row's button opens
 // sits in a row straight under it, so it appears where the person pressed
 // (it opened under the whole table, out of view, from the first rows).
-function formRow(ws, row, properties) {
-  if (!row.id) return '';
-  const form = row.id === ws.saturationJudge ? judgeForm(ws) : row.id === ws.samplingCategory ? sampleForm(ws) : '';
-  if (!form) return '';
-  const columns = 7 + (properties ? 1 : 0);
-  return `<tr class="satFormRow"><td colspan="${columns}">${form}</td></tr>`;
+// Round 19 walk (real size): a category's changes open under its own row
+// too, with the form, not under the whole table (they were 9 rows away);
+// the row and Theoretical sampling were two disclosures for one category.
+function formRow(ws, row, properties, open, answers, gt) {
+  const form = !row.id ? '' : row.id === ws.saturationJudge ? judgeForm(ws) : row.id === ws.samplingCategory ? sampleForm(ws) : '';
+  const changes = row === open ? changesList(ws, row, answers) : '';
+  if (!form && !changes) return '';
+  const columns = 5 + (properties ? 1 : 0) + (gt ? 2 : 0);
+  return `<tr class="satFormRow"><td colspan="${columns}">${changes}${form}</td></tr>`;
 }
 
 // The memo that says why, under the row being judged.
@@ -263,12 +266,11 @@ function rowsSection(ws, answers) {
       <p class="small">For theoretical saturation: whether your ${esc(called)} still gain codes or change meaning.</p>`;
   return `<section class="satRows" aria-labelledby="satRowsTitle">
     ${heading}
-    <p data-help="When each last changed">A row changes when one of its codes is used for the first time, ${properties ? 'when it gets a new property, ' : ''}or when a codebook entry gets a new definition or rule. Moving a code from one to another has no time kept, so it is not shown here. Press a name to see its changes.</p>
+    <p data-help="When each last changed">A row changes when one of its codes is used for the first time, ${properties ? 'when it gets a new property, ' : ''}or when a codebook entry gets a new definition or rule. Moving a code from one to another has no time kept, so it is not shown here. Press a name to see its changes under it.</p>
     <div class="satTable"><table>
       <caption class="srOnly">${esc(title)}, with the answer at which each last changed, counted in the order the answers were first coded</caption>
       <tr><th scope="col">${esc(title)}</th><th scope="col">Codes</th><th scope="col">Last new code, at answer</th>${properties ? '<th scope="col">Last new property, at answer</th>' : ''}<th scope="col">Last codebook change, at answer</th><th scope="col">Answers coded since</th>${gt ? '<th scope="col">Memos</th><th scope="col">Your judgement</th>' : ''}</tr>
-      ${rows.map((row) => rowHtml(ws, row, answers, row === open, gt, properties) + (gt ? formRow(ws, row, properties) : '')).join('')}</table></div>
-    ${changesList(ws, open, answers)}</section>`;
+      ${rows.map((row) => rowHtml(ws, row, answers, row === open, gt, properties) + formRow(ws, row, properties, open, answers, gt)).join('')}</table></div></section>`;
 }
 
 // Lane A, A6 part 2 (direction A, small multiples): the three kinds of
@@ -328,6 +330,7 @@ function wireJudging(body, ws) {
   for (const button of $$('[data-sample]', body)) button.onclick = () => {
     const id = button.dataset.sample;
     ws.samplingCategory = ws.samplingCategory === id ? null : id;
+    if (ws.samplingCategory) ws.saturationRow = button.closest('tr')?.querySelector('[data-row]')?.dataset.row ?? ws.saturationRow;
     ws.sampleDraft = null;
     ws.saturationJudge = null;
     ws.focusNext(ws.samplingCategory ? 'sampleMemo' : `sample-${id}`);

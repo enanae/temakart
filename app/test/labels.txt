@@ -1681,3 +1681,6 @@ Choose how you get there…	plain: the method screen's own question "How do you 
 Start with De-identify	plain: the route's own step 1 name; round 79 walk (3 of 3 readers)
 Next: Choose how you get there	plain: Next + the method screen's own question; round 79 (the way waits until step 2)
 Next: Choose where your codes come from	plain: Next + the method screen's own question; round 79 (the way waits until step 2)
+All students	plain: Counts per category switch, count over the whole sample (round 19 over-limit fix, 2026-12-09)
+Count over	plain: screen reader name for the Counts per category switch (round 19, 2026-12-09)
+Students with each …	field: Mayring 2014 summative step, frequency of each category across the sample (round 19, 2026-12-09)

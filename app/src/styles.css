@@ -1989,6 +1989,12 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .reviewCol[data-memo] .reviewMemoBtn{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
 .reviewColHead{display:grid;gap:4px}
 .reviewColHead h3{margin:0;font-size:var(--t-sub);display:flex;gap:6px;align-items:center}
+/* Round 19: one theme in focus (Braun and Clarke level 1); the others are name + counts, still drop targets */
+.reviewBoard.oneOpen{display:flex;align-items:stretch}
+.reviewBoard.oneOpen .reviewCol{flex:0 0 180px;align-content:start}
+.reviewBoard.oneOpen .reviewCol.open{flex:1 0 440px}
+.reviewColName{font-size:inherit;font-weight:600;text-align:left}
+.reviewColName[aria-pressed="true"]{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
 .reviewColHead p{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center}
 .reviewColHead p > span:last-child{grid-column:1 / -1}
 .reviewColHead .reviewMemoBtn{justify-self:start}

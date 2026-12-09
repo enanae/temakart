@@ -330,6 +330,7 @@ function wireReport(body, ws) {
       ws.changed();
     };
   }
+  for (const b of body.querySelectorAll('[data-by-group]')) b.onclick = () => { ws.reportByGroup = b.dataset.byGroup === '1'; ws.focusNext(`byGroup-${b.dataset.byGroup}`); ws.render(); };
   const allCodes = $('#reportAllCodes', body);
   if (allCodes) allCodes.onclick = () => { ws.reportAllCodes = !ws.reportAllCodes; ws.focusNext('reportAllCodes'); ws.render(); };
   for (const button of $$('[data-sheet]', body)) {
