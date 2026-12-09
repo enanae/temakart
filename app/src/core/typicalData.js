@@ -25,10 +25,10 @@ const THEIR_DATA = Object.freeze({
   'sum/hsiehShannon': ['articles, web pages and other texts', 'Hsieh and Shannon 2005'],
   'quant/emergent': ['media content, transcripts and open-ended survey responses', 'Neuendorf 2017'],
   'quant/krippendorff': ['texts, images and media messages, from archives to large corpora', 'Krippendorff 2019'],
-  'hyb/fereday': ['interview and focus group transcripts, and organisational documents', 'Fereday and Muir-Cochrane 2006'],
-  'ta/codebook': ['mostly interview transcripts, also focus groups and diaries', 'King 2012'],
-  'ta/reflexive': ['interviews, focus groups and qualitative surveys with written answers', 'Braun and Clarke 2021; Braun et al. 2021'],
-  'ta/reliability': ['interview transcripts, observations, documents and other recorded material', 'Boyatzis 1998'],
+  'hyb/fereday': ['interviews, focus groups and organisational documents', 'Fereday and Muir-Cochrane 2006'],
+  'ta/codebook': ['mostly interviews, also focus groups and diaries', 'King 2012'],
+  'ta/reflexive': ['interviews, focus groups and qualitative surveys with written answers', 'Braun et al. 2021'],
+  'ta/reliability': ['interviews, observations, documents and other recorded material', 'Boyatzis 1998'],
 });
 
 // The line for one procedure, or '' when it has none (own tools).

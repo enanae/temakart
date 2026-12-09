@@ -31,7 +31,7 @@ const CLAIMS = {
   'quant/krippendorff': 'each answer is coded on the variables that apply to its question, and counts are reported as n and per cent for each question',
   'quant/emergent': 'the codebook is drafted question by question, and counts are reported as n and per cent for each question',
   'sum/hsiehShannon': 'a count is of the students who use a term, and not using a word does not show that a student lacks the idea',
-  'hyb/fereday': 'summaries are written for each question and themes across them; the fixed questions framed the codes from theory',
+  'hyb/fereday': 'summaries per question and themes across them; the questions framed the codes from theory',
   'fw/gale': 'the analysis is descriptive and comparative: each student is a row, and interpretation reads across a student’s answers',
   'abd/timmermans': 'the result is a candidate explanation checked on this material, not a new theory',
 };
