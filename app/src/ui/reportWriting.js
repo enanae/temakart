@@ -404,11 +404,11 @@ export function writingThings(ws) {
   if (!writesHere(ws)) return [];
   const findings = condensing(ws) ? [] : findingHolders(ws).map(({ holder }) => {
     const words = wordCount(holder);
-    return { id: holder.id, nameHtml: esc(holder.name), count: words ? plural(words, 'word') : 'Not started', share: null, colour: null, left: words ? 0 : 1, current: ws.reportFocus === holder.id };
+    return { id: holder.id, nameHtml: esc(holder.name), count: words ? plural(words, 'word') : '', spoken: words ? '' : 'not started', share: [words ? 1 : 0, 1], colour: null, left: words ? 0 : 1, current: ws.reportFocus === holder.id };
   });
   return [...findings, ...ws.project.categories.ordered().map((c) => {
     const words = condensing(ws) ? String(c.condensate ?? '').split(/\s+/).filter(Boolean).length : wordCount(c);
-    return { id: c.id, nameHtml: hlName(c), count: words ? plural(words, 'word') : 'Not started', share: null, colour: c.colour, left: words ? 0 : 1, current: ws.reportFocus === c.id };
+    return { id: c.id, nameHtml: hlName(c), count: words ? plural(words, 'word') : '', spoken: words ? '' : 'not started', share: [words ? 1 : 0, 1], colour: c.colour, left: words ? 0 : 1, current: ws.reportFocus === c.id };
   })];
 }
 

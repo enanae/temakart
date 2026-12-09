@@ -1963,7 +1963,6 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .reviewOutsideList{margin:0;padding-left:20px;display:grid;gap:12px}
 @media (min-width:1024px){
   .work:not(.atHome) .railThing[aria-current="true"]:not(.main){background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
-  .railThing .railThingCount.plain{grid-template-columns:1fr}
   .work:not(.atHome):has(.railThings) .challengePick{display:none}
 }
 @media (min-width:1024px){
@@ -2094,9 +2093,6 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .termAnswer{white-space:pre-wrap;max-height:40vh;overflow:auto}
 .reviewActs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 /* Defining and naming: a ring for not defined yet, a filled dot once defined. */
-.thingMark{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--pencil);margin-right:6px;vertical-align:1px}
-.thingMark.done{background:var(--green);border-color:var(--green)}
-.railThing.main .thingMark{border-color:#fff}
 @media (min-width:1024px){.work:not(.atHome):has(.railThings) #definedCount{display:none}}
 
 /* Design round 59: a row of ticks, one per question (a variable's questions; Åkerlind accounts). */
@@ -2176,6 +2172,18 @@ th small.readOf .ruler{width:100%;max-width:90px}
 .evidenceRow{display:flex;flex-wrap:wrap;margin-top:6px;gap:6px}
 .evidenceTally{margin-left:8px;color:var(--soft)}
 .accountAgain,.chartAgain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0}
+/* R16-A (round 16 cause A, one count, one place): each listed thing under a
+   step shows how far it is with the step's own ring, at the right, beside
+   at most one number in the unit of the step's screen. */
+.thingRing{display:inline-grid;width:16px;height:16px;flex:none;justify-self:end}
+.thingRing svg{width:16px;height:16px}
+.thingRing .ring .track{stroke-width:2.5}
+.railThing.main .thingRing .ring .track{stroke:color-mix(in srgb,#fff 60%,transparent)}
+.railThing.main .thingRing .ring .arc{stroke:#fff}
+@media (min-width:1024px){
+  .work:not(.atHome) .railThing{grid-template-columns:minmax(0,1fr) auto auto}
+  .work:not(.atHome) .railThing .railThingCount .thingRing{grid-column:3;grid-row:1}
+}
 /* Guidelines 9 Dec (second look, cause C): a code wears its theme's
    highlighter wherever it is a tag or chip, not only under the answer; a
    code in two themes is split in their two colours; grey = no theme yet. */
