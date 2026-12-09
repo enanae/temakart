@@ -112,10 +112,16 @@ function stepsHtml(state) {
   // Round 78: what this choice changes, shown on the line (show, don't
   // tell): the steps no other kind of the same method has.
   const own = ownSteps(state);
-  const kind = kindOf(methodById(state.method), state.kind);
   const name = (stop, i) => (own.has(stop.tool) ? `<span class="ownStep">${nameHtml(stop, i)}</span>` : nameHtml(stop, i));
-  const key = own.size ? ` <span class="ownStep ownKey">only in ${esc(kind.cite)}</span>` : '';
+  const key = own.size ? ` <span class="ownStep ownKey">${esc(ringKey(state))}</span>` : '';
   return `<div class="mthStepsLine"><h3 class="small">${plural(line.stops.length, 'step')}${key}</h3>${routeLineHtml(line, { label: 'Steps of this method', name }).replace('class="routeLine"', 'class="routeLine across"')}</div>`;
+}
+
+// The words beside the ringed steps: the kind's source, or its name
+// when it has no source of its own (summative has one kind, no cite).
+export function ringKey(state) {
+  const kind = kindOf(methodById(state.method), state.kind);
+  return `only in ${kind.cite ?? kind.name}`;
 }
 
 // The steps (by tool) of the picked kind that no other kind of the same
