@@ -985,7 +985,7 @@ function wire(body, ws) {
   $('#toTest', body)?.addEventListener('click', () => ws.openStepWithTab('coders'));
   wireMachineView(body, ws);
   for (const b of $$('[data-code-row]', body)) b.onclick = () => ws.openCard(b.dataset.codeRow);
-  for (const b of $$('[data-merge-from]', body)) b.onclick = () => ws.mergeCode(b.dataset.mergeFrom, b.dataset.mergeInto);
+  for (const b of $$('[data-merge-from]', body)) b.onclick = () => ws.mergeCode(b.dataset.mergeFrom, b.dataset.mergeInto, { inList: true });
   $('.morePairs', body)?.addEventListener('toggle', (event) => { ws.pairsOpen = event.currentTarget.open; });
   for (const b of $$('[data-side]', body)) {
     b.onclick = () => {

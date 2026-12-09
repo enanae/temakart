@@ -8,6 +8,7 @@
 // dimension is known (Strauss and Corbin 1990; Charmaz 2014, ch. 7).
 import { $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
+import { cueMotion } from '../motion.js';
 import { markedHtml } from './parts.js';
 import { PLACES, hasRange, placementsOf, placeOf, placeAnswer, categoryAnswers } from '../../core/propertyAnswers.js';
 
@@ -30,7 +31,7 @@ export function rangeStripHtml(ws, category, property) {
     ? `<div class="rangeLine" aria-hidden="true"><span class="small rangeEnd">${esc(endName(property, PLACES.FROM))}</span><span class="rangeTrack">${[PLACES.FROM, PLACES.BETWEEN, PLACES.TO].map((p) => dotsHtml(placed, p)).join('')}</span><span class="small rangeEnd">${esc(endName(property, PLACES.TO))}</span></div>`
     : '';
   const unplacedAlong = ranged ? placed.filter((p) => !p.place).length : 0;
-  return `<div class="rangeStrip">${line}
+  return `<div class="rangeStrip" data-prop-strip="${esc(keyOf(category, property))}">${line}
     <p class="small rangeCount">${plural(placed.length, 'answer')} ${ranged ? 'placed' : 'show it'}${unplacedAlong ? ` (${unplacedAlong} not yet on the range)` : ''}
       <button class="btn small show${open ? ' on' : ''}" data-prop-place="${property.id}" data-cat="${category.id}" data-focus="prop-${property.id}-place" aria-expanded="${open}">Place answers</button></p>
     ${open ? listHtml(ws, category, property) : ''}</div>`;
@@ -88,6 +89,9 @@ export function wirePropertyAnswers(body, ws) {
       const where = place ? ` at “${endName(property, place)}”` : '';
       ws.project.history.add(taking ? `Took the answer from ${who.toLowerCase()} off the property “${property.name}” of “${category.name}”`
         : `Placed the answer from ${who.toLowerCase()}${where} on the property “${property.name}” of “${category.name}”`);
+      // Lane D (round 63): the answer lands on the range line above the
+      // list; its zone is marked there (a held outline with Reduce motion).
+      if (!taking && place) cueMotion(`[data-prop-strip="${CSS.escape(`${catId}:${propId}`)}"] .rangeZone[data-zone="${CSS.escape(place)}"]`);
       ws.focusNext(button.dataset.focus);
       ws.changed();
       ws.say(taking ? `Taken off “${property.name}”.` : `Placed${where} on “${property.name}”.`);
