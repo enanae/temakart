@@ -147,7 +147,7 @@ function gridHtml(ws) {
     <h3 id="homeDataTitle">Your data</h3>
     <p class="small">Students ${esc(String(first ?? ''))} to ${esc(String(last ?? ''))}, left to right, up to ${band} a piece. <span class="key read"></span> read, <span class="key coded"></span> coded.</p>
     <p data-help="Your data">Each row is one question; each piece of its strip is up to ${band} students’ answers. Choose a piece to open an answer there you haven’t read; the arrow keys move between pieces and questions.</p>
-    <ul class="homeQuestions" data-arrows data-columns="${grid.rows.length}" role="group" aria-label="Your data by question and students">${questions}</ul>
+    <ul class="homeQuestions" data-arrows data-columns="${grid.rows.length}" aria-label="Your data by question and students">${questions}</ul>
     ${chosen === null ? '' : '<div class="nav"><button class="btn small" id="homeAllQuestions" data-focus="homeAllQuestions">Code all questions</button></div>'}
     <div class="nav"><button class="btn small show" id="homeInterview" data-focus="homeInterview">${ws.project.familiarisation.modeFor(medianInterviewWords(ws.answers)) === MODES.QUESTION ? 'Read every answer to one question' : 'Read one whole interview'}</button></div>
   </section>`;

@@ -14,6 +14,7 @@
 import { $, $$, esc } from '../dom.js';
 import { WAITS } from '../computerWait.js';
 import { plural } from '../plural.js';
+import { rulerHtml } from '../ruler.js';
 import { renderAreaMap } from '../../map/areaMap.js';
 import { adjustedRand } from '../../core/clustering.js';
 import { typicalWordsOf } from '../../core/clusterWords.js';
@@ -130,6 +131,18 @@ function answerHtml(what, i, note = '') {
   return `<li><span class="small">${esc(what.meta(i))}${note}</span><span class="t">${esc(what.items[i].text)}</span></li>`;
 }
 
+// Second look (9 Dec, cause F): the open cluster's size and stability are
+// two rulers under its name, not four facts in its heading. Size is out of
+// all the answers in the run; stayed is out of the cluster's own answers.
+function factsHtml(ctx, g, unitNoun, stayed, stable) {
+  const all = ctx.groups.reduce((sum, x) => sum + x.indexes.length, 0) || g.indexes.length;
+  const size = `<span class="ctFact"><span>${plural(g.indexes.length, unitNoun)}</span>${rulerHtml(g.indexes.length, all)}</span>`;
+  const again = stayed
+    ? `<span class="ctFact"><span>${stayed.stayed} stayed on a rerun</span>${rulerHtml(stayed.stayed, stayed.total || 1, '--soft')}</span>`
+    : `<span class="ctFact"><span>${esc(stable)}</span></span>`;
+  return `<p class="ctFacts small">${size}${again}</p>`;
+}
+
 function groupHtml(ctx, g, n, open) {
   const { run, what, words, visit, noun, done, project } = ctx;
   const pattern = patternOf(project.computerTools.patterns, run, g.k);
@@ -170,7 +183,8 @@ function groupHtml(ctx, g, n, open) {
     </form>`;
   const memo = memoBlockHtml(memoAbout, memoAbout.kind === 'category' ? project.memos.about('category', memoAbout.ref) : [], visit.memo, { heading: `Memo on ${name.toLowerCase()}` });
   return `<section class="famCluster ctGroup${g.stable ? '' : ' unstable'}" aria-labelledby="ctGroupHead${n}">
-    <h4 id="ctGroupHead${n}" tabindex="-1" data-focus="ctGroup${n}">${head}</h4>
+    <h4 id="ctGroupHead${n}" tabindex="-1" data-focus="ctGroup${n}"><b>${esc(name)}</b>${pattern ? ` <span class="ctPatternName">“${esc(pattern.name)}”</span>` : ''}</h4>
+    ${factsHtml(ctx, g, unitNoun, stayed, stable)}
     ${top.length ? `<p class="small">${run.kind === GROUP_KINDS.CLUSTER ? 'Typical words (class-based TF-IDF)' : 'Top words'}: ${top.map(esc).join(', ')}</p>` : ''}
     ${list}
     ${naming}

@@ -1515,3 +1515,4 @@ Each word as written	field: word forms (corpus linguistics; design round 63)
 Count words	plain: design round 63, counting rules setting
 Show the other forms	plain: design round 63, concordance shows the other forms of a word
 Show as written only	plain: design round 63, concordance shows only the word as written
+Students per …, by group	plain: name of the scrollable clusters-by-group table for screen readers (WCAG 2.1.1)

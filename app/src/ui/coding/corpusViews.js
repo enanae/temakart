@@ -8,6 +8,7 @@
 // concordance where there is room (concordancePanel.js); the word itself
 // opens its concordance, everywhere.
 import { $, $$, esc } from '../dom.js';
+import { choicePickHtml, bindChoicePick } from '../choicePick.js';
 import { plural } from '../plural.js';
 import { SMALL_GROUP } from '../../core/groups.js';
 import { typicalWords, MIN_STUDENTS } from '../../core/keyness.js';
@@ -246,7 +247,7 @@ export function wordsView(ws, groups) {
   const words = typicalWords(shownTexts(ws), (id) => groupOf.get(id), target.key, { minStudents: min, head: wordHeadOf(ws) }).words.filter((w) => !out.has(w.word));
   const paneKey = `keywords:${target.key}`;
   const chosen = paneWord(paneKey);
-  const picker = `<div class="seg keyGroups" role="group" data-arrows aria-label="Group">${groups.map((g) => `<button class="${g === target ? 'on' : ''}" data-key-group="${esc(g.key)}" data-focus="kg-${esc(g.key)}" aria-pressed="${g === target}">${esc(g.label)}</button>`).join('')}</div>`;
+  const picker = choicePickHtml({ label: 'Group', attr: 'key-group', focusPrefix: 'kg', items: groups.map((g) => ({ value: g.key, text: g.label, on: g === target })) });
   const small = target.students.length < SMALL_GROUP
     ? `<p class="small few">${esc(target.label)} has ${plural(target.students.length, 'student')}, under ${SMALL_GROUP}, so its keywords say little on their own.</p>` : '';
   const formsOf = new Map(wordFrequencies(shownTexts(ws), { head: wordHeadOf(ws) }).words.map((w) => [w.word, w.forms]));
@@ -269,7 +270,7 @@ export function wordsView(ws, groups) {
 }
 
 export function wireWords(body, ws) {
-  for (const button of $$('[data-key-group]', body)) button.onclick = () => { ws.keyGroup = button.dataset.keyGroup; ws.focusNext(button.dataset.focus); ws.render(); };
+  bindChoicePick(body, 'key-group', (value, focus) => { ws.keyGroup = value; ws.focusNext(focus); ws.render(); });
   wireRulesLine(body, ws);
   wireWordList(body, ws);
   wireMore(body, ws);

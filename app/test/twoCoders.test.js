@@ -154,6 +154,19 @@ test('F2: on a wiped lab PC, bringing back my own coding file restores codes, re
   assert.equal(saved.coders.me, '');
 });
 
+test('F2: bringing back my own coding file puts the codes back in their categories', async () => {
+  const { codingFileSheets, readCodingFile, restoreOwnCoding } = await import('../src/core/coders.js');
+  const fingerprints = await answerFingerprints(answers);
+  const project = sharedProject();
+  const language = project.categories.create('Language');
+  project.categories.putIn(language, 'fagspråk');
+  project.categories.putIn(project.categories.create('Time'), 'tid');
+  const file = readCodingFile(readSheets(writeSheets(codingFileSheets(project, { fingerprints })).buffer));
+  const fresh = new Project();
+  restoreOwnCoding(fresh, file, 'coding.xlsx', (row) => row.exampleId || null);
+  assert.deepEqual(fresh.categories.categories.map((c) => [c.name, c.codes]), [['Language', ['fagspråk']], ['Time', ['tid']]]);
+});
+
 test('F: Intercoder reliability is a route step in coding reliability TA, quantitative and directed content analysis, one switch away elsewhere', async () => {
   const { routeOf } = await import('../src/core/route.js');
   const route = (id, kind) => { const p = new Project(); p.chooseMethod({ id, kind, called: 'codes', help: 'after', label: id }); return routeOf(p); };

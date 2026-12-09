@@ -32,6 +32,11 @@
 //                              tell a changed screen from a moving meter)
 //   LIMITS=warn|fail          (screens over their limits: warn, the default,
 //                              or fail the check)
+//   ORIGIN=http://127.0.0.1:8765  (walk a site already served, such as the
+//                              offline copy's serve.py, instead of dist)
+//   OUTSIDE=block             (plan C3: every request to another computer
+//                              fails, through a proxy that is not there, and
+//                              is listed; any such request fails the check)
 //   WORD_BUDGET=75            (words in sentences on a step's first screen)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -529,9 +534,19 @@ async function reloadAndContinue(page, run) {
   else run.problems.push(`Continue opened “${at}”, not “${run.codedAt}” where the work was`);
 }
 
+const ORIGIN = process.env.ORIGIN?.replace(/\/$/, '');
+const BLOCK_OUTSIDE = process.env.OUTSIDE === 'block';
+const outside = [];
+
 async function runOne(browser, size, variant, waitForMeaning, origin) {
   const device = DEVICES[size];
   const context = await browser.newContext(device.context);
+  // Every request, the service worker's too, that goes anywhere but the
+  // app's own server.
+  context.on('request', (request) => {
+    const url = request.url();
+    if (!url.startsWith(`${origin}/`) && !/^(data|blob|about|chrome-extension):/.test(url)) outside.push(`${size} ${variant.label}: ${url}`);
+  });
   // The screenshot library compares pictures between runs: one fixed day.
   if (SHOTS) await context.clock.setFixedTime(new Date('2026-12-01T10:00:00'));
   const page = await context.newPage();
@@ -587,9 +602,11 @@ async function runOne(browser, size, variant, waitForMeaning, origin) {
 }
 
 async function main() {
-  const server = await serveDist();
-  const origin = `http://127.0.0.1:${server.address().port}`;
-  const browser = await playwright[BROWSER].launch();
+  const server = ORIGIN ? null : await serveDist();
+  const origin = ORIGIN ?? `http://127.0.0.1:${server.address().port}`;
+  // A proxy nobody listens on: requests to other computers fail, while the
+  // browser still reaches 127.0.0.1 directly (loopback is never proxied).
+  const browser = await playwright[BROWSER].launch(BLOCK_OUTSIDE ? { proxy: { server: 'http://127.0.0.1:9', bypass: '127.0.0.1,localhost' } } : {});
   const runs = [];
   const seen = new Set();
   for (const size of SIZES) {
@@ -606,11 +623,13 @@ async function main() {
   }
   console.log(`\nSeen: ${[...seen].sort().join('; ')}`);
   await browser.close();
-  server.close();
+  server?.close();
   const failed = runs.filter((r) => r.problems.length).length;
   console.log(`${runs.length - failed} of ${runs.length} routes passed in ${BROWSER}.`);
+  console.log(`${outside.length} requests to other computers${BLOCK_OUTSIDE ? ' (blocked)' : ''}.`);
+  for (const line of [...new Set(outside)].slice(0, 20)) console.log(`       ${line}`);
   const heavy = reportLoad(runs);
-  process.exitCode = failed || (LIMITS_FAIL && heavy) ? 1 : 0;
+  process.exitCode = failed || (BLOCK_OUTSIDE && outside.length) || (LIMITS_FAIL && heavy) ? 1 : 0;
 }
 
 // The heaviest count of each screen over all routes, per device.
