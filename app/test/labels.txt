@@ -972,7 +972,6 @@ Jowsey and colleagues 2025	field: citation (open letter on generative AI in refl
 One clustering or topic model run	guide
 How similar answers are found	plain: guide term Finding similar answers (embedding step)
 How similar answers are found Each answer becomes a list of numbers; answers whose numbers point the same way count as similar. What that catches and what it misses, measured.	plain: guide term Finding similar answers (embedding step)
-Shown with each answer (attribute)	software: NVivo and ATLAS.ti call background variables attributes; plain words first (guide rule 3)
 Not used	plain: a column the app does not read
 Answers to show	plain: screen reader name for the Only A / Both / Only B choice (design round 27)
 Number of clusters	field: k in k-means clustering (MacQueen 1967)
@@ -1399,7 +1398,6 @@ Number, in ranges	plain: a number such as age, grouped in four ranges (quartiles
 Consent	field: data protection, informed consent (GDPR art. 6, 7)
 Same in every row	plain: a column with one value only
 Empty	plain: a column with no values
-Attribute	software: NVivo and ATLAS.ti attributes; the switch on this screen's attribute rows
 Use … as	plain: screen reader name of a column's switch
 Answers to read	plain: the open questions the app reads (design round, 8 Dec)
 Person, question and consent	plain: names the three one-column roles
@@ -1677,3 +1675,4 @@ Place answers	field: Strauss and Corbin 1990, locating incidents along a dimensi
 Shows it	plain: the answer shows the property (Charmaz 2014, incidents)
 Where this answer falls	plain: label of the choice of place along the range
 Answers with a code in “…”	plain: list label
+Groups to compare (attribute)	plain: the role named for its job, the groups Compare groups compares (round 18 walk: "Attribute" a hardest word for fresh-eyes readers); NVivo and ATLAS.ti call these attributes
