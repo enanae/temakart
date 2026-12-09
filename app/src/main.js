@@ -38,6 +38,7 @@ import { PlaceHistory } from './ui/placeHistory.js';
 import { railHeadHtml } from './ui/frameRail.js';
 import { startSubmitKey } from './ui/submitKey.js';
 import { watchKeys } from './ui/keysInUse.js';
+import { keepDraft } from './ui/keepDraft.js';
 
 const watch = new NetworkWatch();
 const model = new ModelClient(watch);
@@ -482,7 +483,7 @@ async function startReading(file, session) {
     }
     startMaps(maps, corpus);
     openWorkspace();
-    if (!choosingMethod) workspace.meaningReady();
+    if (!choosingMethod) keepDraft(() => workspace.meaningReady()); // design round 68: the arrival takes nothing from the person
   } catch (error) {
     if (error instanceof ReadStopped || mine !== opened) return; // the person moved on to another file
     console.error(error);
