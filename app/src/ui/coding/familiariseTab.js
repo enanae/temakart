@@ -80,7 +80,7 @@ export function renderFamiliariseTab(body, ws) {
         </select></label>
     </div>
     <div class="famCols">
-      <article class="box famInterview" aria-labelledby="famWho">
+      <article class="box famInterview" aria-labelledby="famWho" tabindex="0">
         <h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(ws.personName(interview.personId))} · ${plural(interview.answers.length, 'answer')}</h3>
         ${interview.answers.map((answer) => `<section class="famAnswer">${questionName(ws, answer.question) ? `<h4>${esc(questionName(ws, answer.question))}</h4>` : ''}<p class="quote">${markedHtml(ws, answer)}</p></section>`).join('')}
       </article>
