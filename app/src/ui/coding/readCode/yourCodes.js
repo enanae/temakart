@@ -32,8 +32,12 @@ export function yourCodes(ws) {
   const head = `${plural(counts.length, 'code')}${book.categories.length ? ` in ${plural(book.categories.length, g.one, g.many)}` : ''} · students who have each`;
   return `<p class="small codesHead">${esc(head)}</p>${undefinedLine(ws, counts.map((c) => c.code))}${pairsHtml(ws, counts)}
     <ul class="codeRows" data-arrows aria-label="Your codes">${[...groups.values(), loose].map(group).join('')}</ul>
-    <button class="btn small" id="toBook" data-focus="toBook">${toolOn(ws.project, 'codeCards') ? 'Open the codebook' : 'Your codes and notes'}</button>`;
+    ${bookButtonHtml(ws)}`;
 }
+
+// One name per place (round 77, terminology.md): "codebook" only where the
+// method keeps one (Braun and Clarke: reflexive thematic analysis has none).
+export const bookButtonHtml = (ws) => `<button class="btn small" id="toBook" data-focus="toBook">${toolOn(ws.project, 'codeCards') ? 'Open the codebook' : 'Your codes and notes'}</button>`;
 
 // Design round "Coming back tidy" (9 Dec, walk chose A): look-alike codes
 // in pairs above the list, each with Merge, into the code more students
