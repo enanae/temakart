@@ -288,3 +288,18 @@ test('constant comparison is said in the coding steps, and memos open a page of 
   assert.match(gt.find((s) => s.label === 'Focused coding').purpose, /constant comparison/);
   assert.ok(!gt.some((s) => s.tool === 'memos'), 'memos are a page in the Project menu, not a step (round 13)');
 });
+
+// Backlog 7.9: phenomenography's Categories of description had a view named
+// Outcome space, the next step's own screen, while the step list stayed on
+// Categories. A view that is a step of its own moves the step list there.
+test('a view that is its own step moves the step list to that step', () => {
+  const steps = routeOf(withMethod('phen', 'marton'));
+  const categories = steps.findIndex((s) => s.tool === 'categories');
+  const space = steps.findIndex((s) => s.tool === 'outcomeSpace');
+  assert.ok(categories >= 0 && space > categories);
+  assert.equal(stepForTab(steps, categories, SCREENS.CODING, 'categories', 'map'), space);
+  assert.equal(stepForTab(steps, space, SCREENS.CODING, 'categories', 'board'), categories);
+  assert.equal(stepForTab(steps, space, SCREENS.CODING, 'categories', 'map'), space);
+  // a view no step has of its own keeps the step
+  assert.equal(stepForTab(steps, categories, SCREENS.CODING, 'categories', 'define'), categories);
+});
