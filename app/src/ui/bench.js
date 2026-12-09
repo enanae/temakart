@@ -18,6 +18,7 @@ export function fitBench(container, key = '') {
   const work = $('.work', container);
   const body = $('#tabBody', container);
   if (!work || !body) return;
+  markWideTables(container, body);
   // Off for now (Ane, 7 Dec 15:52 UTC: "i am trying to scroll but hardly
   // any of it works"): panes that scroll on their own left most of the
   // screen dead to the wheel. The page scrolls again until the redo.
@@ -48,6 +49,21 @@ const scrollParts = (body) => [body, ...body.querySelectorAll('.pane')];
 function markMore(part) {
   const bounded = part.classList.contains('boundList') || part.matches('#tabBody, .pane');
   part.classList.toggle('moreBelow', bounded && part.scrollHeight - part.scrollTop - part.clientHeight > 4);
+}
+// Backlog 7.10 (real size): a table with more columns than its box (14
+// programmes as groups) fades at its right edge, as a bounded list fades
+// at its bottom, until its last column is in view.
+function markMoreRight(wrap) {
+  wrap.classList.toggle('moreRight', wrap.scrollWidth - wrap.scrollLeft - wrap.clientWidth > 4);
+}
+const sidewaysWatched = new WeakSet();
+function markWideTables(container, body) {
+  requestAnimationFrame(() => body.querySelectorAll('.gridWrap').forEach(markMoreRight));
+  if (sidewaysWatched.has(container)) return;
+  sidewaysWatched.add(container);
+  container.addEventListener('scroll', (event) => {
+    if (event.target.matches?.('.gridWrap')) markMoreRight(event.target);
+  }, { capture: true, passive: true });
 }
 let scrollWatch = null;
 function watchScroll(container) {
