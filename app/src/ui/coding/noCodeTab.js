@@ -14,11 +14,24 @@
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { partsDecorator } from './parts.js';
+import { attachCodeSuggest } from '../codeSuggest.js';
 import { shownHtml } from '../shownText.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { residueOf, STRATEGY, REASON_NAMES, UNIT_ROLES, reasonsFor } from '../../core/meaningUnits.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
+// Backlog 7.8 (real size, 91 codes): one button per code made a wall of
+// 46 and more to press. The nine codes used most get buttons and keys 1 to
+// 9 (look-up lists show the top few, design round 24); every other code is
+// offered as you type in the code field, as on the coding screen.
+const SHORTCUTS = 9;
+export function shortcutCodes(codes) {
+  const names = codes.names();
+  if (names.length <= SHORTCUTS) return names;
+  const uses = new Map(names.map((n) => [n, codes.answersWith(n).length]));
+  return [...names].sort((a, b) => uses.get(b) - uses.get(a)).slice(0, SHORTCUTS);
+}
+
 const strategyOf = (project) => rulesFor(project).strategy ?? STRATEGY.AT_ONCE;
 
 // The residue, in reading order.
@@ -64,7 +77,8 @@ function queueHtml(ws) {
   const item = items[0];
   const i = ws.indexById.get(item.unit.answer);
   const answer = ws.answers[i];
-  const codes = project.codes.names();
+  const codes = shortcutCodes(project.codes);
+  const more = project.codes.names().length > codes.length;
   const codable = item.why !== 'rest';
   const question = answer.question ? `<p class="small noCodeQuestion"><b>Question:</b> ${esc(project.deid.shown(String(answer.question), null))}</p>` : '';
   return `${head}${undoHtml(ws)}
@@ -73,12 +87,12 @@ function queueHtml(ws) {
       ${question}
       <p class="quote recodeQuote" tabindex="-1" data-focus="noCodeQuote">${textHtml(ws, item, answer)}</p>
       ${codable ? `<form class="noCodeNew" id="noCodeForm">
-        <label class="small" for="noCodeField">New code</label>
+        <label class="small" for="noCodeField">Code</label>
         <div class="nav"><input class="field" id="noCodeField" data-focus="noCodeField" autocomplete="off">
         <button class="btn small make" type="submit" data-focus="noCodeAdd">Add code</button></div>
       </form>
-      ${codes.length ? `<p class="small">Or a code you already have:</p>
-      <div class="nav recodeButtons" role="group" aria-label="Codes you already have">
+      ${codes.length ? `<p class="small">${more ? 'Or one of the codes you use most:' : 'Or a code you already have:'}</p>
+      <div class="nav recodeButtons" role="group" data-arrows aria-label="${more ? 'The codes you use most' : 'Codes you already have'}">
         ${codes.map((code, k) => `<button class="btn small make" data-apply="${esc(code)}" data-focus="apply-${k}"${k < 9 ? ` aria-keyshortcuts="${k + 1}"` : ''}>${esc(code)}${k < 9 ? ` ${key(k + 1)}` : ''}</button>`).join('')}
       </div>` : ''}`
       : `<div class="nav"><button class="btn small go" id="noCodeOpen" data-focus="noCodeOpen">Code it in the answer</button>
@@ -116,6 +130,7 @@ function wire(body, ws) {
     project.markUnit(unit, role, value, label.toLowerCase());
     done(focus, said, { unit, before, said });
   };
+  attachCodeSuggest($('#noCodeField', body), () => project.codeNames());
   $('#noCodeForm', body)?.addEventListener('submit', (event) => { event.preventDefault(); apply($('#noCodeField', body).value, 'noCodeField'); });
   for (const button of $$('[data-apply]', body)) button.onclick = () => apply(button.dataset.apply, 'noCodeQuote');
   for (const button of $$('[data-reason]', body)) {
@@ -125,7 +140,7 @@ function wire(body, ws) {
   const later = () => mark(UNIT_ROLES.LATER, null, `Left for later: the ${unit.segment ? 'meaning unit' : 'answer'} from ${label}. It comes back at the end.`, 'noCodeQuote');
   $('#noCodeLater', body).onclick = later;
   $('#noCodeOpen', body)?.addEventListener('click', () => ws.go(ws.indexById.get(unit.answer))); // go() opens the coding view
-  const codes = project.codes.names();
+  const codes = shortcutCodes(project.codes);
   document.onkeydown = (event) => {
     if (event.target.closest('input, select, textarea') || event.metaKey || event.ctrlKey || event.altKey) return;
     const k = event.key.toLowerCase();

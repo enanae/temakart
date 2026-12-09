@@ -202,3 +202,16 @@ test('charting: a question column shows its students ten at a time, with Show mo
   assert.match(source, /id="chartMore"/);
   assert.match(source, /class="cellSquares" role="group" data-arrows/);
 });
+
+test('Answers no code fits: buttons for the nine codes used most, the rest as you type', async () => {
+  const { shortcutCodes } = await import('../src/ui/coding/noCodeTab.js');
+  const codes = new CodeBook();
+  for (let k = 0; k < 12; k++) for (let n = 0; n <= k; n++) codes.add(`a${n}`, `code ${k}`);
+  const shown = shortcutCodes(codes);
+  assert.equal(shown.length, 9);
+  assert.equal(shown[0], 'code 11');
+  assert.ok(!shown.includes('code 0'));
+  const few = new CodeBook();
+  few.add('a1', 'Trust');
+  assert.deepEqual(shortcutCodes(few), ['Trust']);
+});
