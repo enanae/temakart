@@ -2254,3 +2254,8 @@ summary.btn::-webkit-details-marker{display:none}
 blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(--paper));border-radius:6px}
 .quoteWho{display:inline-flex;gap:4px;align-items:center;margin:2px 0 6px;padding:2px 0;border:0;background:none;color:var(--soft);font:inherit;cursor:pointer}
 .quoteWho:hover{color:var(--ink);text-decoration:underline}
+/* R16-F (round 16 cause F, weight): Remove is a small button at the end of
+   the hypothesis's own line, never a bar wider than what it removes. */
+.hypothesis{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline}
+.hypothesis>.btn{margin-left:0;grid-column:3;grid-row:1;justify-self:end;width:auto}
+.hypothesis>.small{grid-column:2 / 3}
