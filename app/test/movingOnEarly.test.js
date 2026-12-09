@@ -49,5 +49,5 @@ test('nothing is gated: Next stays pressable, the way back is a button beside it
   const part = src.slice(src.indexOf('export function thinInput'), src.indexOf('function markNextRuler'));
   assert.doesNotMatch(part, /disabled|nextStep/);
   assert.match(sourceOf('ui/routeBar.js'), /id="inputBack"/);
-  assert.match(sourceOf('ui/mainMove.js'), /'#inputBack\[data-first\]'/);
+  assert.doesNotMatch(sourceOf('ui/mainMove.js'), /'#inputBack/, 'Back is never the main move (round 19)');
 });

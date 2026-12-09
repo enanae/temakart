@@ -191,8 +191,8 @@ export function thinInput(ws) {
   return -1;
 }
 
-// "Back to Coding" beside Next: the main move on arrival, until work
-// starts on this step (then it keeps its place, washed like any other).
+// "Back to step N" beside Next, washed like any other move (round 19: a
+// filled Back read as "go backwards"; Next keeps the fill).
 function markInputBack(container, ws, input, started) {
   const button = $('#inputBack', container);
   if (!button) return;
@@ -203,7 +203,7 @@ function markInputBack(container, ws, input, started) {
   const shownHere = !button.hidden && button.dataset.at === String(current);
   if (input < 0 || (started && !shownHere)) {
     button.hidden = true;
-    for (const key of ['to', 'first', 'at']) delete button.dataset[key];
+    for (const key of ['to', 'at']) delete button.dataset[key];
     return;
   }
   const step = steps[input];
@@ -215,7 +215,6 @@ function markInputBack(container, ws, input, started) {
   button.dataset.to = String(input);
   button.dataset.at = String(current);
   button.hidden = false;
-  if (started) delete button.dataset.first; else button.dataset.first = '';
 }
 
 // Backlog 1.8, design round "Done enough to move on" (9 Dec; walk chose B):
