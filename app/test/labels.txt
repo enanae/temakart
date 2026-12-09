@@ -1638,3 +1638,7 @@ Coder 2	software: NVivo and MAXQDA name team members by user; the fallback user 
 Answers coded	plain: column head in the machine-assisted coding conditions table (round 17 walk: the values were a run-on line)
 Coded by	plain: column head saying whether the computer or the person codes a value (Neuendorf 2017, machine coding only where the value has enough examples)
 At least … answers coded with a value	plain: the old condition line without its run-on list of values (round 17 walk)
+(Cohen’s kappa …)	field: Cohen 1960, agreement of two coders on yes-or-no decisions (backlog 5.6, second coder on a pattern name)
+Pattern checks	plain: coding file sheet, each pattern's blind sample with the coder's decisions (backlog 5.6)
+Fits the name	plain: as Pattern confirmation's Fits “…” (backlog 5.6)
+“Second coder” (add it in Method)	plain: the step's own name (tool intercoder), where to add it (backlog 5.6)
