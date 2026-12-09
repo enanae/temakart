@@ -9,6 +9,7 @@ import { termCheckOf, termCheckSentence } from './termCheck.js';
 import { methodById, kindOf, GROUPS, approachOf, groupWords } from './methods.js';
 import { HELP } from './project.js';
 import { corpusLine } from './corpusTools.js';
+import { COUNT_AS } from './wordList.js';
 import { WAYS } from './readingWays.js';
 import { scoresLine, barFirst, suggestedAfterTest, lookedAt, teamWork } from './coders.js';
 import { agreementRule, AGREEMENT, rulesOf, rulesFor } from './kindRules.js';
@@ -184,7 +185,15 @@ export function methodDraft(project, facts) {
   }
   // Method review (summative, S2): the search terms behind the counts.
   const terms = project.studiedWords?.length ?? 0;
-  if (terms) say(`I followed ${count(terms, 'search term')}; each use was read in its concordance (keyword in context) and coded as the sentence it stands in (Hsieh and Shannon 2005). [List the search terms, where each came from, and which word forms were counted.]`, [26], ['wordCounts', 'concordance', 'codeUses']);
+  if (terms) {
+    const added = (project.studiedWords ?? []).reduce((n, w) => n + project.formsOf(w).length, 0);
+    const joinedBy = project.countWordsAs === COUNT_AS.LEMMAS
+      ? 'each counted every form of its word, as Norsk ordbank lists them (lemmatisation)'
+      : 'each counted its word as written';
+    const own = added ? `; I added ${count(added, 'word or form', 'words or forms')} of my own` : '';
+    const apart = project.separatedForms?.length ? `, and counted ${count(project.separatedForms.length, 'form')} on ${project.separatedForms.length === 1 ? 'its' : 'their'} own that the dictionary joins` : '';
+    say(`I followed ${count(terms, 'search term')}; they ${joinedBy}${own}${apart}. Each use was read in its concordance (keyword in context) and coded as the sentence it stands in (Hsieh and Shannon 2005). [Say where each search term came from.]`, [26], ['wordCounts', 'concordance', 'codeUses']);
+  }
   // Design round 61: each search term checked on a blind sample, as checked.
   for (const key of project.studiedWords ?? []) {
     const check = termCheckOf(project, key);

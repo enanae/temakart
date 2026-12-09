@@ -61,7 +61,7 @@ function sortHeader(st, order) {
 
 // Round 2, round 63: the uses as written, and the other forms counted with
 // them; each form can be counted on its own again (counting rules).
-function countHtml(st, split) {
+function countHtml(st, split, term = false) {
   const { word } = st;
   const written = `<b>${plural(split.written.uses, 'use')} of “${esc(word)}” as written in all answers, in ${plural(split.written.students, 'student')}.</b>`;
   if (!split.otherUses) return `<p class="kwicCount" role="status">${written}</p>`;
@@ -69,7 +69,7 @@ function countHtml(st, split) {
   const toggle = st.only
     ? '<button class="btn small back" id="kwicOnly" data-focus="kwicOnly" aria-pressed="true">Show the other forms</button>'
     : '<button class="btn small back" id="kwicOnly" data-focus="kwicOnly" aria-pressed="false">Show as written only</button>';
-  return `<div class="kwicCount" role="status"><p>${written} ${st.only ? 'Hidden' : 'Shown too'}: ${plural(split.otherUses, 'use')} of other forms of the word. ${toggle}</p><p class="small kwicForms">${forms} <span class="small">Press a form to count it on its own.</span></p></div>`;
+  return `<div class="kwicCount" role="status"><p>${written} ${st.only ? 'Hidden' : 'Shown too'}: ${plural(split.otherUses, 'use')} of other forms of the word. ${toggle}</p>${term ? '' : `<p class="small kwicForms">${forms} <span class="small">Press a form to count it on its own.</span></p>`}</div>`;
 }
 
 // Design round 6 (S1): in the Code the uses step of summative content
@@ -123,7 +123,7 @@ function resultsHtml(ws, st, found) {
   const rows = lines.map((l) => `<tr tabindex="0" data-id="${esc(l.id)}" data-line-key="${esc(lineKey(l))}" data-focus="kwic-${esc(l.id)}-${l.at}">${pickCell(l)}<td class="before">${ctx(l.before)}</td><td class="word">${esc(l.match)}</td><td class="after">${ctx(l.after)}</td>${quoteCell(l)}${codeCell(l)}</tr>`).join('');
   const left = shownFound.uses - lines.length;
   const more = left > 0 ? `<button class="btn small show" id="kwicMore" data-focus="kwicMore">Show ${Math.min(SHOWN, left)} more of ${left}</button>` : '';
-  return `${countHtml(st, splitUses(found, st.word, ws.project.formsOf(st.word)))}${coding ? codingFormHtml(ws, st) : ''}
+  return `${countHtml(st, splitUses(found, st.word, ws.project.formsOf(st.word)), isTerm(ws, st.word))}${coding ? codingFormHtml(ws, st) : ''}
     <table class="kwic"><caption class="srOnly">Concordance of ${esc(st.word)}: each use with the words before and after</caption>
       <thead><tr>${coding ? '<th scope="col"><span class="srOnly">Chosen</span></th>' : ''}${sortHeader(st, ORDERS.BEFORE)}<th scope="col">Word</th>${sortHeader(st, ORDERS.AFTER)}${quoting ? '<th scope="col"><span class="srOnly">For the report</span></th>' : ''}${coding ? '<th scope="col">Codes</th>' : ''}</tr></thead>
       <tbody>${rows}</tbody></table>${more}
@@ -140,7 +140,7 @@ function formsHtml(forms, term = false) {
       ${WILDCARD}
     </form>`;
   }
-  const list = forms.map((f) => `<li>${esc(f)} <button class="btn small back" data-remove-form="${esc(f)}" data-focus="form-${esc(f)}" aria-label="Take ${esc(f)} out of the search">Take out</button></li>`).join('');
+  const list = forms.map((f) => `<li>${esc(f)} <button class="btn small back" data-remove-form="${esc(f)}" data-focus="form-${esc(f)}" aria-label="Remove “${esc(f)}” from the search">Remove</button></li>`).join('');
   return `<form class="kwicForms" id="kwicFormForm">
       <label class="small" for="kwicForm">Add a form of your own, such as nynorsk “tverrfagleg”</label>
       <input class="field" id="kwicForm" data-focus="kwicForm" autocomplete="off">

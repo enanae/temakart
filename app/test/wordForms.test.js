@@ -10,6 +10,7 @@ import { wordRule, COUNT_AS } from '../src/core/wordList.js';
 import { wordFrequencies } from '../src/core/wordCounts.js';
 import { wordsOf } from '../src/core/keyness.js';
 import { Project } from '../src/core/project.js';
+import { joinedFormsOf, compoundsEndingIn } from '../src/core/termCheck.js';
 
 const FILE = new URL('../public/lexicon/nb-forms.txt.gz', import.meta.url);
 const text = zlib.gunzipSync(fs.readFileSync(FILE)).toString('utf8');
@@ -93,4 +94,17 @@ test('a project saved before the round keeps counting as written; the choices ar
   back.joinFormAgain('gruppa', { named: true });
   assert.deepEqual(back.separatedForms, []);
   assert.match(back.history.entries.at(-1).text, /as the dictionary does/);
+});
+
+// Design round 63: a search term's forms, by where they came from, and
+// compounds that end in its word offered (not counted).
+test('a search term: forms the dictionary joined, apart from yours; compounds offered', () => {
+  const head = (w) => ({ gruppa: 'gruppe', gruppene: 'gruppe', prosjektgruppa: 'prosjektgruppe' }[w] ?? w);
+  const lines = ['gruppa', 'gruppa', 'gruppene', 'gruppe', 'team'].map((match) => ({ match }));
+  const joined = joinedFormsOf(['gruppe', 'team'], lines, head);
+  assert.deepEqual(joined.get('gruppe'), [{ form: 'gruppa', uses: 2 }, { form: 'gruppene', uses: 1 }]);
+  assert.deepEqual(joined.get('team'), [], 'a word you added is yours, not the dictionary\'s');
+  const texts = [{ text: 'Prosjektgruppa møttes. Gruppa også.' }, { text: 'prosjektgruppa igjen, og en grupperom' }];
+  assert.deepEqual(compoundsEndingIn(['gruppe'], texts, head), [{ word: 'prosjektgruppe', uses: 2 }]);
+  assert.deepEqual(compoundsEndingIn(['gruppe', 'prosjektgruppe'], texts, head), [], 'a compound already added is not offered again');
 });
