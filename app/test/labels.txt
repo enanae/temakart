@@ -650,8 +650,6 @@ Saturation	baseline 2026-12-06
 Saturation curve (new codes)	baseline 2026-12-06
 Save	baseline 2026-12-06
 Save (.qdpx)	baseline 2026-12-06
-Save for Excel (.xlsx)	baseline 2026-12-06
-Save for NVivo, ATLAS.ti, MAXQDA (.qdc)	baseline 2026-12-06
 Save memo	baseline 2026-12-06
 Save name	baseline 2026-12-06
 Save note	baseline 2026-12-06
@@ -1652,3 +1650,10 @@ Fits the name	plain: as Pattern confirmation's Fits “…” (backlog 5.6)
 Or one of the codes you use most:	plain: the nine most used codes as buttons (look-up lists show the top few, design round 24)
 The codes you use most	plain: label of that group of buttons
 Or a code you already have:	baseline 2026-12-06
+Text for Word (.txt)	software: file format names with the extension, as Word and Excel name file types (Lane A route check 9 Dec: format chosen in the export check)
+Quotes for Excel (.xlsx)	software: file format name with the extension
+Counts for Excel (.xlsx)	software: file format name with the extension
+One row per answer (.csv)	software: SPSS and R read one row per case from CSV
+Excel (.xlsx)	software: file format name with the extension
+NVivo, ATLAS.ti, MAXQDA (.qdc)	software: REFI-QDA codebook format, named by the programs that import it
+Format	software: the file format choice in save dialogs

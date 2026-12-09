@@ -21,6 +21,7 @@ import { mapOn } from '../map/readingMap.js';
 import { mapLayoutFor, mapPicture } from '../map/mapExport.js';
 import { projectQdpx, codebookQdc } from '../core/refiQda.js';
 import { inMethodWords } from '../core/methods.js';
+import { choicePickHtml, bindChoicePick } from './choicePick.js';
 
 const TEXT_TYPE = 'text/plain;charset=utf-8';
 const textName = (stem) => datedName(stem).replace(/\.xlsx$/, '.txt');
@@ -65,7 +66,8 @@ const EXPORTS = [
   {
     id: 'quotesText',
     label: 'Findings as text',
-    short: 'Each category or theme with its analysis and quotes in place. Opens in Word.',
+    format: 'Text for Word (.txt)',
+    short: 'Each category or theme with its analysis and quotes in place, for Word; or the quotes alone, for Excel.',
     about: 'Each category or theme with what sets it apart, its analysis with the quotes in place, and the quotes not placed yet, each with student and group. Opens in Word.',
     make(ws, context) {
       const rows = quoteRows(ws.project, context);
@@ -75,7 +77,9 @@ const EXPORTS = [
   },
   {
     id: 'quotesSheet',
+    inside: 'quotesText',
     label: 'Quotes as a spreadsheet',
+    format: 'Quotes for Excel (.xlsx)',
     short: 'For sorting and filtering in Excel.',
     about: 'One row per quote, for sorting and filtering in Excel.',
     make(ws, context) {
@@ -86,7 +90,8 @@ const EXPORTS = [
   {
     id: 'counts',
     label: 'Counts per group, student and answer',
-    short: 'Spreadsheet, one sheet per table.',
+    format: 'Counts for Excel (.xlsx)',
+    short: 'Counts for Excel, one sheet per table; or one row per answer, for SPSS or R.',
     about: 'A spreadsheet with one sheet per table: students per group for each category and code, codes per student, codes per answer.',
     make(ws, context) {
       const { sheets, texts } = countSheets(ws.project, context);
@@ -98,7 +103,7 @@ const EXPORTS = [
     label: 'Codebook',
     short: 'Definitions, rules and examples, for an appendix.',
     about: 'Codes with their category, definition, coding rule and example answer, the categories with what sets them apart, and earlier versions. For an appendix, or to import into NVivo, ATLAS.ti or MAXQDA (REFI-QDA codebook).',
-    button: 'Save for Excel (.xlsx)',
+    format: 'Excel (.xlsx)',
     make(ws, context) {
       const { sheets, texts } = codebookSheets(ws.project, context);
       return { files: [{ name: datedName('codebook-appendix'), bytes: writeSheets(sheets) }], texts, quoted: [], held: plural(ws.project.codeNames().length, 'code') };
@@ -110,7 +115,7 @@ const EXPORTS = [
     id: 'codebookQdc',
     inside: 'codebook',
     label: 'Codebook for NVivo, ATLAS.ti or MAXQDA',
-    button: 'Save for NVivo, ATLAS.ti, MAXQDA (.qdc)',
+    format: 'NVivo, ATLAS.ti, MAXQDA (.qdc)',
     disabled: (ws) => !ws.project.codeNames().length,
     make(ws, context) {
       const { xml, texts } = codebookQdc(ws.project, { answersById: context.answersById, numbers: context.numbers, origin: origin(context) });
@@ -143,7 +148,9 @@ const EXPORTS = [
   },
   {
     id: 'answers',
+    inside: 'counts',
     label: 'One row per answer (CSV)',
+    format: 'One row per answer (.csv)',
     short: 'Codes and categories per answer, for your own tools such as SPSS or R.',
     about: 'For your own tools: each answer with its codes, categories and the answer as shown, with placeholders. A settings file is saved beside it.',
     make(ws, context) {
@@ -191,6 +198,9 @@ function mapChoiceHtml(ws, context) {
 }
 
 const exportById = (id) => EXPORTS.find((e) => e.id === id);
+// An item's formats that can be made now: the item first, then the same
+// thing in other formats.
+const formatsFor = (ws, context, id) => EXPORTS.filter((e) => (e.id === id || e.inside === id) && (!e.shown || e.shown(ws, context)) && !e.disabled?.(ws));
 
 // What the check finds in one export, as it stands now.
 function checkOf(ws, entry, context) {
@@ -202,27 +212,32 @@ function checkOf(ws, entry, context) {
   return { made, words, groups };
 }
 
+// The format chosen in an open check: the one pressed, else the first.
+const chosenOf = (ws, formats) => formats.find((f) => f.id === ws.reportFormat) ?? formats[0];
+
 export function exportsHtml(ws, context) {
   const open = ws.reportCheck;
   const shown = EXPORTS.filter((entry) => !entry.shown || entry.shown(ws, context));
   // An entry inside another is the same thing in another format: its
   // button sits beside the first one, in the same item.
   const formatsOf = (entry) => [entry, ...shown.filter((e) => e.inside === entry.id)];
-  const buttonHtml = (entry) => {
-    const disabled = (entry.id === 'map' && !ws.reportLayout) || entry.disabled?.(ws);
-    return `<button class="btn small" data-export="${entry.id}" data-focus="export-${entry.id}" aria-expanded="${open === entry.id}"${disabled ? ' disabled' : ''}>${esc(entry.button ?? 'Save')}</button>`;
+  // Lane A, 9 Dec (route check, 12 closed menus on quant): one Save per
+  // item opens the check; an item with several formats offers them as the
+  // check's save buttons (select, then act), not as one door each.
+  const buttonHtml = (entry, formats) => {
+    const disabled = (entry.id === 'map' && !ws.reportLayout) || formats.every((f) => f.disabled?.(ws));
+    const label = formats.length > 1 ? 'Save' : entry.button ?? 'Save';
+    return `<button class="btn small" data-export="${entry.id}" data-focus="export-${entry.id}" aria-expanded="${open === entry.id}"${disabled ? ' disabled' : ''}>${esc(label)}</button>`;
   };
   const items = shown.filter((entry) => !entry.inside).map((entry) => {
     const formats = formatsOf(entry);
-    const buttons = formats.map(buttonHtml).join('');
-    const checked = formats.find((f) => f.id === open);
+    const buttons = buttonHtml(entry, formats);
     // Design round 23: one short line here; what the file holds is under Help.
     const own = (text) => esc(inMethodWords(text, ws.project.method)); // design round 47
     return `<li class="exportItem"><div><b>${own(entry.label)}</b><p class="small">${own(entry.short ?? entry.about)}</p>${entry.short ? `<p data-help="Exports"><b>${own(entry.label)}:</b> ${own(entry.about)}</p>` : ''}</div>
-    ${formats.length > 1 ? `<div class="nav">${buttons}</div>` : buttons}
+    ${buttons}
     ${entry.id === 'map' ? mapChoiceHtml(ws, context) : ''}
-    ${entry.id === 'answers' && context.vectors ? vectorsHtml(ws, ws.corpus.vectors[0]?.length ?? 0) : ''}
-    ${checked ? checkHtml(ws, checked, context) : ''}</li>`;
+    ${open === entry.id ? checkHtml(ws, formats.filter((f) => !f.disabled?.(ws)), context) : ''}</li>`;
   }).join('');
   const saved = ws.reportSaved ? `<p class="small" role="status">Saved to this computer only: ${esc(ws.reportSaved)}.</p>` : '';
   return `<h3 id="exportsTitle">Exports</h3>
@@ -238,7 +253,11 @@ const vectorsHtml = (ws, dims) => `<div class="vectorChoice"><label class="toggl
 
 const WHERE = { answer: 'in an answer', 'example answer': 'in an example answer', memo: 'in a memo', 'audit trail': 'in the audit trail', 'note in the audit trail': 'in a note in the audit trail', 'code definition': 'in a code definition', 'coding rule': 'in a coding rule', 'method choices draft': 'in the method choices draft', 'code or category name': 'in a code or category name', quote: 'in a quote', 'note on a quote': 'in your note on a quote', 'category name': 'in a category name', 'what sets a category apart': 'in what sets a category apart', 'code name': 'in a code name', 'summary in the framework matrix': 'in a summary in the framework matrix', 'studied word': 'in a word you study', 'condensed meaning unit': 'in a condensed meaning unit' };
 
-function checkHtml(ws, entry, context) {
+// formats: the item's files that can be made now, the first the item.
+// With several, the format is chosen first and the check reads that file
+// (select, then act).
+function checkHtml(ws, formats, context) {
+  const entry = chosenOf(ws, formats);
   const { words, groups } = checkOf(ws, entry, context);
   const wordItems = words.map(({ row, where, context: c, uses }) => {
     const key = esc(row.key);
@@ -253,7 +272,9 @@ function checkHtml(ws, entry, context) {
       <button class="btn small decide" data-group-keep="${esc(g.key)}" data-students="${g.students}" data-focus="groupKeep-${esc(g.key)}">Keep it</button></div></li>`).join('');
   const left = words.length + groups.length;
   return `<div class="exportCheck" role="region" aria-labelledby="checkTitle">
-    <h4 id="checkTitle" tabindex="-1" data-focus="checkTitle">Check before saving: ${esc(entry.label.toLowerCase())}</h4>
+    <h4 id="checkTitle" tabindex="-1" data-focus="checkTitle">Check before saving: ${esc(formats[0].label.toLowerCase())}</h4>
+    ${formats.length > 1 ? choicePickHtml({ label: 'Format', attr: 'export-format', items: formats.map((f) => ({ value: f.id, text: f.format, on: f === entry })) }) : ''}
+    ${entry.id === 'answers' && context.vectors ? vectorsHtml(ws, ws.corpus.vectors[0]?.length ?? 0) : ''}
     ${left ? `<p class="small">${left} ${left === 1 ? 'thing' : 'things'} to look at. This check warns; it never stops you saving.</p>
       <ul class="checkList">${wordItems}${groupItems}</ul>` : '<p class="small">Nothing left to check in this file.</p>'}
     <p class="small">The file is saved only to this computer.</p>
@@ -270,10 +291,11 @@ function save(ws, entry, context, after = () => {}) {
     { about: 'export', flag: left ? `Saved with ${left} ${left === 1 ? 'thing' : 'things'} from the export check not looked at` : '' });
   ws.reportCheck = null;
   ws.reportSaved = name;
-  ws.focusNext(`export-${entry.id}`);
+  const item = `export-${entry.inside ?? entry.id}`;
+  ws.focusNext(item);
   ws.say(`Saved to this computer only: ${name}.`);
   ws.changed();
-  after(`export-${entry.id}`);
+  after(item);
 }
 
 // after(focusKey): the sheet that holds the exports draws itself again
@@ -284,11 +306,16 @@ export function wireExports(body, ws, context, after = () => {}) {
   for (const button of $$('[data-export]', body)) {
     button.onclick = () => {
       const entry = exportById(button.dataset.export);
-      const { words, groups } = checkOf(ws, entry, context);
+      const formats = formatsFor(ws, context, entry.id);
+      ws.reportFormat = null;
+      const { words, groups } = checkOf(ws, formats[0], context);
       ws.reportSaved = null;
-      if (!words.length && !groups.length) { save(ws, entry, context, after); return; }
+      // With one format and nothing to check, Save saves; with several,
+      // the check opens to offer them.
+      if (!words.length && !groups.length && formats.length === 1) { save(ws, entry, context, after); return; }
       ws.reportCheck = entry.id;
-      redraw('checkTitle', `${words.length + groups.length} things to look at before saving.`);
+      const left = words.length + groups.length;
+      redraw('checkTitle', left ? `${left} things to look at before saving.` : 'Choose the format to save.');
     };
   }
   const rowOf = (key) => wordRows(ws).find((r) => r.key === key);
@@ -305,6 +332,7 @@ export function wireExports(body, ws, context, after = () => {}) {
       redraw('checkTitle', leave ? 'The group is left out of this file.' : 'The group stays in the file.');
     };
   }
+  bindChoicePick(body, 'export-format', (id, focus) => { ws.reportFormat = id; redraw(focus); });
   for (const button of $$('[data-save]', body)) button.onclick = () => save(ws, exportById(button.dataset.save), context, after);
   const vectors = $('#withVectors', body);
   if (vectors) vectors.onchange = () => { ws.reportVectors = vectors.checked; };
