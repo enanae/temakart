@@ -419,6 +419,7 @@ Laying out the map on this computer…%	baseline 2026-12-06
 Leave it out again	baseline 2026-12-06
 Leave out	baseline 2026-12-06
 Leave out another word, or count a stop word after all	baseline 2026-12-06
+Leave out as a stop word	field: stop word (corpus linguistics); backlog 2.2, leave a word out from its concordance
 Leave out spoken fillers too: …. Fillers and hedges can be data, so they are counted until you tick this.	baseline 2026-12-06
 Leave out stop words: common words such as “og”, “det” and “jeg” (list of …)	baseline 2026-12-06
 Leave out words used by fewer than students	baseline 2026-12-06

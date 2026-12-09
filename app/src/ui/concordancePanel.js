@@ -168,6 +168,16 @@ function kwicGhostHtml(coding) {
     <p class="small" aria-hidden="true"><kbd>J</kbd> <kbd>K</kbd></p></div>`;
 }
 
+// Backlog 2.2 (9 Dec 2026): a word read in its concordance beside a word
+// list, which says little in these answers, is left out with one press on
+// it, instead of typing it into the counting rules (press in place). The
+// word list is the proposal: most used first. Only for a word opened from
+// a word list, where stop words are in use, and not for a search term.
+function leaveOutHtml(ws, st, pinned) {
+  if (st.coding || !st.word || isTerm(ws, st.word) || !ws.project.corpusTools.useStopWords || !nextListWord(st.word, true)) return '';
+  return '<button class="btn small away" id="kwicLeaveOut" data-focus="kwicLeaveOut">Leave out as a stop word</button>';
+}
+
 function html(ws, st, pinned, found) {
   const { word } = st;
   const forms = word ? ws.project.formsOf(word) : [];
@@ -184,7 +194,7 @@ function html(ws, st, pinned, found) {
   // Round 6, T14: in Code the uses the step is already named, so the pane
   // names what it lists (the uses of one word), not a second tool name.
   const title = st.coding && word ? `Uses of “${esc(word)}”` : `Concordance${word ? `: “${esc(word)}”` : ''}`;
-  const top = `<div class="kwicTop"><h2 id="kwicTitle">${title}</h2>${pinned ? '' : '<button class="btn small back" id="kwicClose" data-focus="kwicClose">Close <kbd>Esc</kbd></button>'}</div>`;
+  const top = `<div class="kwicTop"><h2 id="kwicTitle">${title}</h2>${leaveOutHtml(ws, st, pinned)}${pinned ? '' : '<button class="btn small back" id="kwicClose" data-focus="kwicClose">Close <kbd>Esc</kbd></button>'}</div>`;
   if (!word) return `${top}${search}<p class="small">Type a word to see every use of it.</p>`;
   if (st.coding) return `${top}${resultsHtml(ws, st, found)}${isTerm(ws, word) ? formsHtml(forms, true) : ''}${CODING_KEYS}`;
   if (st.checking && isTerm(ws, word)) return `${top}${checkHtml(ws, word, current.texts)}`;
@@ -243,6 +253,15 @@ function closeOverlay() {
 // The word in the list that opened the pane, to come back to on Esc.
 const wordButton = (word) => document.querySelector(`.wordList [data-uses="${CSS.escape(word)}"]`);
 
+// The word after this one in a word list, to go on with once it is left
+// out. listed: only whether the word is in a word list at all.
+function nextListWord(word, listed = false) {
+  const words = [...document.querySelectorAll('.countWords [data-uses]')].map((b) => b.dataset.uses);
+  const at = words.indexOf(word);
+  if (listed) return at >= 0;
+  return at >= 0 ? words[at + 1] ?? null : null;
+}
+
 function back() {
   if (!current.pinned) { closeOverlay(); return; }
   wordButton(current.st.word)?.focus();
@@ -292,6 +311,17 @@ function wire() {
     };
   }
   $('#kwicMore', root)?.addEventListener('click', () => { st.shown += SHOWN; draw('kwicMore'); });
+  $('#kwicLeaveOut', root)?.addEventListener('click', () => {
+    const word = st.word;
+    const next = nextListWord(word);
+    ws.project.leaveOutWord(word, { named: !mayIdentify(ws, word) });
+    Object.assign(st, freshState('', st.quoting, st.coding), { kept: st.kept });
+    ws.save?.();
+    ws.say?.(`“${word}” is left out as a stop word. Counting rules lists it, to count it again.`);
+    if (!pinned) { overlay.hidden = true; current = null; }
+    ws.focusNext(next ? `uses-${next}` : 'kwicTitle');
+    ws.render();
+  });
   for (const row of $$('tbody tr', root)) row.ondblclick = () => ws.openParagraph(row.dataset.id);
   const named = () => ({ named: !mayIdentify(ws, st.word) });
   // In a pane the step shows the studied words too, so the step redraws.
