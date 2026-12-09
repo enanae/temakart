@@ -1618,3 +1618,4 @@ Undone	software: spoken after an undo (WCAG 4.1.3 status message); design round 
 Done again	plain: spoken after a redo (Ctrl+Shift+Z); design round 69
 Choose a word	plain: concordance pane before a word is chosen, arrow points to the word list (Lane A, A6)
 Choose a search term	field: search term (summative content analysis, Hsieh and Shannon 2005); pane before a term is chosen (Lane A, A6)
+Ready	software: tab title prefix when the computer finished reading while the tab was in the background (as mail and chat apps put news in the tab title); design round 74
