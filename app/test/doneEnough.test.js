@@ -27,7 +27,7 @@ test('coding counts answers coded and names the method’s end', () => {
 
 test('the ruler hangs under Next and gates nothing', () => {
   const src = sourceOf('ui/frameRail.js');
-  assert.match(src, /markNextRuler\(next, ws, step\)/);
+  assert.match(src, /markNextRuler\(next, ws, step[,)]/);
   assert.doesNotMatch(src.slice(src.indexOf('function markNextRuler')), /disabled/);
 });
 
