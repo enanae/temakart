@@ -1949,6 +1949,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .reviewCard.decided .btn.on:disabled{background:color-mix(in srgb,var(--hl,var(--c)) 45%,var(--paper));border-color:var(--ink);color:var(--ink)}
 .reviewCol{display:grid;gap:8px;align-content:start;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--hl,var(--panel)) 14%,var(--paper))}
 /* Round 67: one board behaviour. Lifted: ink outline; columns that can take it: a faint ink edge (dashed means the computer); where it lands: full ink. Outlines take no room (stillness). */
+.railRing{border-radius:50%} /* round 72: the mark round the ring is round */
 .reviewCol.canTake{outline:2px solid color-mix(in srgb,var(--ink) 25%,transparent);outline-offset:-2px;cursor:pointer}
 .reviewCol.dropHere,.loose.dropHere,.cat.dropHere{outline:2px solid var(--ink);outline-offset:-2px}
 .reviewCard.lifted,.code.lifted{outline:2px solid var(--ink);outline-offset:2px}
