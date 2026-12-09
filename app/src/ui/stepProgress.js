@@ -9,6 +9,7 @@ import { readingProgress } from '../core/familiarisation.js';
 import { shownGroups } from '../core/groupRuns.js';
 import { wordRows } from './shownText.js';
 import { hasAnalysis } from '../core/analysis.js';
+import { keepsImportedApart } from '../core/patterns.js';
 
 // { share } for a step that has a count (0 to 1), or { worked } for one
 // that has none; worked is true once work was saved on that step (or, for
@@ -48,7 +49,7 @@ function shareOf(ws, step) {
       if (scope) return of(scope.ids.filter((id) => project.readAnswers.has(id)).length, scope.ids.length);
       const inSample = sampleOf(ws);
       if (inSample) return of(inSample.filter((a) => project.codes.codesOf(a.id).length).length, inSample.length);
-      return of(project.codes.byAnswer.size, total);
+      return of(keepsImportedApart(project.method) ? project.ownCodedCount() : project.codes.byAnswer.size, total);
     }
     case 'codeCards': {
       const c = codebookCounts(project);

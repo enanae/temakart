@@ -40,6 +40,29 @@ export class ProjectCodebook {
     noteCodes(this.codesLeftOut, answerIds, codes);
   }
 
+  // 9 Dec (Nelson route with imported codes): the codes on an answer that
+  // were applied in the app, leaving out those that came in from the data
+  // file (a codes column or a REFI-QDA project) and were not applied again.
+  ownCodesOf(answerId) {
+    const imported = this.broughtIn.filter((b) => b.answerIds.includes(answerId)).flatMap((b) => b.codes);
+    return this.codes.codesOf(answerId).filter((c) => !imported.some((x) => sameName(x, c)));
+  }
+
+  // How many answers have a code applied in the app, and how many codes
+  // were applied there (see ownCodesOf).
+  ownCodedCount() {
+    if (!this.broughtIn.length) return this.codes.byAnswer.size;
+    let n = 0;
+    for (const id of this.codes.byAnswer.keys()) if (this.ownCodesOf(id).length) n++;
+    return n;
+  }
+
+  ownCodeCount() {
+    const names = new Set();
+    for (const id of this.codes.byAnswer.keys()) for (const c of this.ownCodesOf(id)) names.add(c.trim().toLocaleLowerCase());
+    return names.size;
+  }
+
   // For one code: the groups of answer ids that came in together for one
   // student and still all have the code.
   broughtInGroups(code, hasCode) {

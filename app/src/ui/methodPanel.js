@@ -54,6 +54,13 @@ function computerBlock(project, explain) {
 
 // explain: the folded explanation of how similar answers are found, when
 // the workspace can draw it (it needs the answers and their embeddings).
+// Design round A6 (9 Dec): Change method only until the first code. After
+// it, another method is a separate analysis of the file, started from the
+// file's card on the start page, so one method's codes never carry its
+// moves into another (returning-user walk, cause 1).
+const changeHtml = (project) => (project.codes.names().length ? ''
+  : '<button class="btn small go" id="changeMethod" data-focus="changeMethod">Change method</button>');
+
 export function methodPanelHtml(project, adding, explain = '') {
   if (!project.method) {
     return `<h2>Method</h2><p class="small">No method chosen yet. Your work keeps the tools it had.</p>
@@ -65,7 +72,7 @@ export function methodPanelHtml(project, adding, explain = '') {
   const line = lineOf(project);
   return `${titleWithHelpHtml('<h2>Method</h2>', 'methodHelp')}
     <p><b>${esc(methodLabel(id, kind))}</b> · ${steps} steps</p>
-    <div class="nav"><button class="btn small go" id="changeMethod" data-focus="changeMethod">Change method</button>
+    <div class="nav">${changeHtml(project)}
       <button class="btn small make" id="addSteps" data-focus="addSteps" aria-expanded="${adding}">Add steps from another method</button></div>
     ${adding ? addHtml() : ''}
     ${firstSampleHtml(project)}
@@ -164,7 +171,8 @@ function rulesHtml(project) {
 // Both changes draw the workspace again, with this panel open.
 export function wireMethodPanel(box, actions, { toggleAdding, wireExplain = () => {} }) {
   fillHelp($('#methodHelp', box), $('#methodHelpBtn', box), box);
-  $('#changeMethod', box).onclick = actions.choose;
+  const change = $('#changeMethod', box);
+  if (change) change.onclick = actions.choose;
   for (const b of box.querySelectorAll('[data-rule]')) {
     b.onclick = () => {
       if (b.getAttribute('aria-pressed') === 'true') return;

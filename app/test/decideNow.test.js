@@ -40,7 +40,7 @@ test('no mark where the kind has no criterion or there is no first sample', () =
 test('the method page says the choice can change later, once, where it is made', () => {
   const src = fs.readFileSync(new URL('../src/ui/methodScreen.js', import.meta.url), 'utf8');
   assert.equal((src.match(/change it later/g) ?? []).length, 1);
-  assert.match(src, /laterMark">You can change it later in Method; your codes stay/);
+  assert.match(src, /laterMark">You can change it later in Method, until your first code/);
 });
 
 test('the step list names the criterion as the thing to revise, and dashes stay for the computer', () => {
