@@ -1,0 +1,18 @@
+// Issue 263 (nightly route check, 9 Dec 2026): two phone screens of
+// quantitative content analysis were wider than the phone, which pushed the
+// bottom bar (Overview, Next) below the screen. Guards the two fixes.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+const phone = css.slice(css.indexOf('.viewSlot.withScope{flex-wrap:nowrap'));
+
+test('on a phone, the choice of answers takes its own line beside the Manual coding | Machine-assisted coding switch', () => {
+  assert.match(phone, /\.viewSlot\.withScope:has\(\[data-machineview\]\)\{flex-wrap:wrap\}/);
+  assert.match(phone, /\.viewSlot\.withScope:has\(\[data-machineview\]\) \.questionScope\{flex:1 1 100%\}/);
+});
+
+test('on a phone, a frequency table caption wraps instead of widening the Report', () => {
+  assert.match(phone, /\.freqTables \.freqTable caption\{white-space:normal\}/);
+});

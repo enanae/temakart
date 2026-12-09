@@ -568,9 +568,12 @@ async function walkFilled(page, run) {
   run.seen.add('filled project opens');
   const labels = await page.$$eval('.routeStep', (bs) => bs.filter((b) => b.getClientRects().length && b.dataset.number).map((b) => b.dataset.label));
   for (const label of labels) {
-    await openStep(page, run, label, false);
+    // From the step list itself: a step can show a view under the next
+    // step's name (phenomenography: Categories of description has an
+    // "Outcome space" view).
+    await page.locator(`.route .routeStep[data-label="${label}"]`).filter({ visible: true }).first().click();
     await page.waitForFunction((want) => document.querySelector('#stepName')?.textContent.trim() === want, label, { timeout: 15000 })
-      .catch(() => run.problems.push(`filled: “${label}” did not open`));
+      .catch(async () => run.problems.push(`filled: “${label}” did not open (the screen shows “${(await stepState(page)).name}”)`));
     await sleep(800);
     const state = await stepState(page);
     if (state.tooWide) run.problems.push(`filled: “${state.name}” is wider than the screen (${state.widest || 'unknown element'})`);
