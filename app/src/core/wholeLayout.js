@@ -55,10 +55,15 @@ function cosineDistance(a, b) {
 // UMAP can leave small, separate groups (near-identical answers, such as
 // "I don't know") far from the rest; scaled as they are, everything else
 // would be squeezed into a corner. So dots further from the middle than
-// 90% of all dots are pulled in along their own direction into a thin
-// outer band, keeping their order. points: [[x, y]]; returns new points.
-const MOST = 0.9;
-const BAND = 0.15; // the outer band, as a share of the radius that holds most dots
+// three quarters of all dots are pulled in along their own direction into
+// an outer band, keeping their order. Backlog 7.4 (9 Dec): on the made-up
+// interviews more than a tenth of the answers sit in such islands (near-
+// identical short answers stack up), so a 90% radius took the islands in
+// and the main cloud used a third of the map's width. UMAP's distances
+// between far groups carry little meaning (McInnes and colleagues 2018),
+// so pulling them in loses nothing true. points: [[x, y]]; returns new points.
+const MOST = 0.75;
+const BAND = 0.35; // the outer band, as a share of the radius that holds most dots
 
 function quantile(sorted, q) {
   return sorted[Math.round(q * (sorted.length - 1))];
