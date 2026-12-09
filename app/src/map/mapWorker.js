@@ -12,6 +12,7 @@
 //               { task: 'layout', method: 'classical' | 'tsne', dim, vectors }
 //               { task: 'cluster', settings: { method, k, seed }, dim, vectors }
 //               { task: 'topics', settings: { method, k, seed }, texts, stopWords }
+//               { task: 'machineCheck', labelled, left, classes, codable } (backlog 2.6)
 //               { task: 'sweep', kind: 'cluster' | 'topic', ks, settings, dim, vectors | texts, stopWords }
 //                 (design round 32: one run per number, each posted as it finishes)
 // Messages out: { type: 'progress', done, total }
@@ -25,6 +26,7 @@ import { clusterWithCheck } from '../core/clustering.js';
 import { topicsWithCheck } from '../core/topicModels.js';
 import { wordRule } from '../core/wordList.js';
 import { watchScope } from '../privacy/networkWatch.js';
+import { machineCheck } from '../core/machineCoding.js';
 
 watchScope(self, (counts) => self.postMessage({ type: 'network', counts }));
 
@@ -35,7 +37,8 @@ const rowsOf = (dim, vectors) => {
 };
 const progress = (done, total) => self.postMessage({ type: 'progress', done, total });
 
-function computerTool({ task, dim, vectors, method, settings, texts, stopWords, words, lexicon, kind, ks }) {
+function computerTool({ task, dim, vectors, method, settings, texts, stopWords, words, lexicon, kind, ks, labelled, left, classes, codable }) {
+  if (task === 'machineCheck') return machineCheck({ labelled, left, classes, codable });
   const head = words ? wordRule(words, lexicon ?? null) : null; // design round 63: the project's word rule
   if (task === 'topics') return topicsWithCheck(texts, settings, new Set(stopWords), head);
   if (task === 'sweep') {

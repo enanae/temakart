@@ -14,10 +14,13 @@ import { lookedAt, bookChangesSinceTest, variableAgreementOf } from '../../core/
 import { NO_VALUE } from '../../core/agreement.js';
 import { groupStudents, groupsByStudent } from '../../core/groups.js';
 import { misleadLine } from '../../core/computerHelp.js';
-import { machineCheck, pointAt, weakGroups, unjudged, codingPace, duration, conditionsOf, spotSample, GOOD, MIN_EXAMPLES, WORTH_MINUTES } from '../../core/machineCoding.js';
+import { pointAt, weakGroups, unjudged, codingPace, duration, conditionsOf, spotSample, GOOD, MIN_EXAMPLES, WORTH_MINUTES } from '../../core/machineCoding.js';
 import { readyLineHtml } from './readyLine.js';
 import { toolOn } from '../../core/route.js';
 import { appliesTo } from '../../core/variables.js';
+import { runJob } from '../computerTools/workerJob.js';
+
+const BUSY = 'Checking on the answers you coded…';
 
 // Round 16 (deferred item): a variable is checked on the questions it
 // applies to (design round 59, part 5), and per question when it applies to
@@ -211,7 +214,7 @@ export function machineViewHtml(ws) {
   const coded = fresh ? pointAt(state.check, ws.machineT?.[variable.id] ?? state.check.best ?? 0.9).coded : null;
   const body = !c.ok ? '<p class="small">The computer is offered once every condition is met.</p>'
     : fresh ? checkHtml(ws, variable, { ...state, inputs })
-      : `<div class="nav"><button class="btn go" id="machineRun" data-focus="machineRun">${state ? 'Check again with your new codes' : 'Check the computer'}</button><span class="small" id="machineBusy" role="status"></span></div>`;
+      : `<div class="nav"><button class="btn go" id="machineRun" data-focus="machineRun"${ws.machineRunning === variable.id ? ' disabled' : ''}>${state ? 'Check again with your new codes' : 'Check the computer'}</button><span class="small" id="machineBusy" role="status">${ws.machineRunning === variable.id ? BUSY : ''}</span></div>`;
   return `<div class="machineView" data-computer="machineCoding">
     ${pick}${conditionsHtml(c)}${timeHtml(ws, inputs, coded)}${body}${runsHtml(ws, variable)}
     <p class="small misleadLine">${esc(misleadLine('machineCoding'))}</p></div>`;
@@ -232,17 +235,20 @@ export function wireMachineView(body, ws) {
   if (run) {
     run.onclick = () => {
       run.disabled = true;
-      $('#machineBusy', body).textContent = 'Checking on the answers you coded…';
-      // Let the line show before the work holds the page for a moment.
-      setTimeout(() => {
-        const variable = chosenVariable(ws);
-        const inputs = machineInputs(ws, variable);
-        const codable = inputs.classes.map((_, k) => k < inputs.counts.length && inputs.counts[k].n >= MIN_EXAMPLES);
-        const check = machineCheck({ labelled: inputs.labelled, left: inputs.left, classes: inputs.classes, codable });
-        ws.machineChecks = { ...ws.machineChecks, [variable.id]: { check, labelled: inputs.labelled.length, left: inputs.left.length } };
-        ws.focusNext('machineSure');
-        ws.render();
-      }, 30);
+      $('#machineBusy', body).textContent = BUSY;
+      // Backlog 2.6: the check (six trainings) runs in the background
+      // worker the whole map uses, so the page scrolls and answers keys
+      // while it works: 1 to 8 s on a weak laptop at real size.
+      const variable = chosenVariable(ws);
+      const inputs = machineInputs(ws, variable);
+      const codable = inputs.classes.map((_, k) => k < inputs.counts.length && inputs.counts[k].n >= MIN_EXAMPLES);
+      ws.machineRunning = variable.id;
+      runJob({ task: 'machineCheck', labelled: inputs.labelled.map(({ x, label, strata }) => ({ x, label, strata })), left: inputs.left, classes: inputs.classes, codable }, { watch: ws.watch }).promise
+        .then((check) => {
+          ws.machineChecks = { ...ws.machineChecks, [variable.id]: { check, labelled: inputs.labelled.length, left: inputs.left.length } };
+          if (chosenVariable(ws)?.id === variable.id) ws.focusNext('machineSure');
+        }, (error) => ws.say?.(`The check stopped: ${error.message}. Press Check the computer to try again.`))
+        .finally(() => { ws.machineRunning = null; ws.render(); });
     };
   }
   const sure = $('#machineSure', body);
