@@ -76,7 +76,7 @@ export function buildReturning({ ids, method, now }) {
   const memos = { memos: [
     { id: 'm1', at: sessions[0] + 90 * MIN, about: { kind: 'project', ref: null }, text: 'First pass: many codes about working together. Watch that I do not read everything as teamwork.' },
     { id: 'm2', at: sessions[1] + 80 * MIN, about: { kind: 'code', ref: 'conflict' }, text: 'Conflict is mostly about methods, not people.' },
-    { id: 'm3', at: sessions[2] + 119 * MIN, about: { kind: 'project', ref: null }, text: 'Stopped halfway through the disadvantages. Next: merge the small codes into categories and define the big ones.' },
+    { id: 'm3', at: sessions[2] + 119 * MIN, about: { kind: 'project', ref: null }, text: 'Stopped halfway through the disadvantages. Next: look again at the small codes and define the big ones.' },
   ], next: 4 };
   const readAnswers = ids.slice(0, Math.min(800, ids.length));
   return { codes, codingTimes: times, history, categories, codeCards, memos, readAnswers, currentAnswer: ids[coded.length - 1] };
