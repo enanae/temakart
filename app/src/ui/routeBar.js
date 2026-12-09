@@ -219,8 +219,9 @@ export class RouteNav {
   }
 
   // Called on each draw: the step follows the tab, then the row is marked.
-  follow(container, tab) {
-    if (tab !== 'later') this.current = stepForTab(this.steps, this.current, this.screen, tab);
+  // view: the view shown on that tab, where the tab has views.
+  follow(container, tab, view = null) {
+    if (tab !== 'later') this.current = stepForTab(this.steps, this.current, this.screen, tab, view);
     markStep(container, this.current);
     this.onStepChange(this.current);
     this.onPlace?.(tab, this.current);
