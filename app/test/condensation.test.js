@@ -140,8 +140,11 @@ test('framework: the study\'s questions are columns before any code (F7)', () =>
 
 test('the coding screen: condensed field before the code field, Not relevant beside the moves, M and N keys', () => {
   const tab = sourceOf('ui/coding/readCodeTab.js');
-  assert.match(tab, /\$\{unitsHtml\(ws\)\}\s+<div class="codeDock">/);
-  assert.match(tab, /<\/div>\s+\$\{notRelevantHtml\(ws\)\}/);
+  // Design round A2: on one answer the condensed field leads the work under
+  // the answer, before the code field and the moves; Not relevant follows
+  // the answer's codes.
+  assert.match(tab, /<div class="codeDock dockFoot">\$\{units\}\$\{form\}\$\{moves\}/);
+  assert.match(tab, /\$\{codesSlot\}\s+\$\{notRelevantHtml\(ws\)\}/);
   assert.match(tab, /lower === 'm' && unitButtonOf/);
   assert.match(tab, /lower === 'n' && openNotRelevant/);
   assert.doesNotMatch(tab, /data-condense-open/, 'one home for condensing');

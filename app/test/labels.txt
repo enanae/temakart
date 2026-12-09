@@ -1699,6 +1699,7 @@ Removed the relevance mark (…)	guide
 Remove from the report	guide
 Remove … from your steps	guide
 Theoretical sorting: removed a memo from its pile	field: Glaser 1978 (theoretical sorting of memos)
+The answer	plain: screen reader name of the part where the answer is read and scrolls (design round A2, 9 Dec)
 Search for a step, code or action	software: the Ctrl/Cmd+K box is "Search" in Teams, Slack, Notion and GitHub; title of the command palette in plain words, since 13 of 19 users would not guess "command palette" (round 76 phrasing read, rule 2); same word as its top-bar button (rule 5)
 On this screen	plain: the palette's group of buttons on the screen in view (round 76)
 Steps	plain: the palette's group of the method's steps, as the list of steps calls them (design round 29)
