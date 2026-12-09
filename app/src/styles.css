@@ -2396,3 +2396,18 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .helpDrawing.hdAlphaRows{margin-top:6px}
 .satKinds{list-style:none;margin:4px 0;padding:0;display:grid;gap:6px}
 .satKinds li{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center}
+/* Backlog 1.8 "Done enough to move on": the step's count on a ruler beside Next (laptop). */
+.nextRuler{display:inline-flex;align-items:center;gap:6px;color:var(--soft);white-space:nowrap}
+.nextRuler .nrBar{display:inline-block;width:96px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.nextRuler .nrBar > span{display:block;height:100%;background:var(--dblue)}
+.nextRuler .nrEnd{border-left:2px solid var(--ink);padding-left:4px;color:var(--ink)}
+.nextRuler.full .nrBar > span{background:var(--green)}
+/* The ruler hangs under the buttons, right-aligned, outside the row's flow, so the title row never drops or grows (stillness). */
+@media (min-width:1024px){
+  .stepMoves:has(.nextRuler){position:relative}
+  .stepMoves .nextRuler{position:absolute;right:0;top:calc(100% + 3px);line-height:16px}
+}
+.criterionLine{margin:2px 0 6px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.criterionLine b{color:var(--ink);font-weight:600}
+.pendingRows{display:grid;gap:10px;margin:12px 0}
+.pendingRows > span{display:block;height:44px;border-radius:var(--r);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}

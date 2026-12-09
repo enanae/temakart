@@ -1,5 +1,6 @@
 // Outliers (internally "unusual"): paragraphs with no close neighbour from anyone else.
 // They are easy to miss when you follow similar answers.
+import { pendingRowsHtml } from './coding/readyLine.js';
 import { $, $$, esc } from './dom.js';
 import { closenessLabel } from '../core/closeness.js';
 import { metaLine } from './readTab.js';
@@ -8,7 +9,7 @@ import { shownHtml } from './shownText.js';
 export function renderUnusualTab(body, ws) {
   const { corpus } = ws;
   if (!corpus.hasMeaning) {
-    body.innerHTML = `<div class="unusual"><p class="lede">Outliers are answers with no close neighbour in anyone else's answers.</p>${ws.meaningStatus.slot()}</div>`;
+    body.innerHTML = `<div class="unusual"><p class="lede">Outliers are answers with no close neighbour in anyone else's answers.</p>${ws.meaningStatus.slot()}${pendingRowsHtml(6)}</div>`;
     return;
   }
   // Round 4, R19 and round 5, S8: outliers are read on purpose, one by one.

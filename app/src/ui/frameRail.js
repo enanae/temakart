@@ -9,7 +9,7 @@
 import { $, $$, esc } from './dom.js';
 import { methodById, kindOf } from '../core/methods.js';
 import { stepStatus } from './stepStatus.js';
-import { stepProgress, ringSvg, progressWords, isFull, isView, sampleOf } from './stepProgress.js';
+import { stepProgress, ringSvg, progressWords, isFull, isView, sampleOf, stepCount } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 
@@ -134,6 +134,26 @@ function markNext(container, ws) {
   // Design round 42: a full count makes the next step the main move.
   if (matchMedia(WIDE).matches && isFull(progress)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;
   noteFinished(container, ws, isFull(progress));
+  markNextRuler(next, ws, step);
+}
+
+// Backlog 1.8, design round "Done enough to move on" (9 Dec; walk chose B):
+// beside Next, the step's own count on a ruler, ending where the method
+// says enough is (Braun and Clarke: the whole dataset read once; the first
+// sample; Mayring: revise after it). Laptop only; nothing is gated.
+function markNextRuler(next, ws, step) {
+  let ruler = next.parentElement.querySelector('.nextRuler');
+  let count = null;
+  try { count = matchMedia(WIDE).matches ? stepCount(ws, step) : null; } catch { /* counts not ready yet */ }
+  if (!count) { ruler?.remove(); return; }
+  if (!ruler) {
+    ruler = document.createElement('span');
+    ruler.className = 'nextRuler small';
+    next.before(ruler);
+  }
+  const share = Math.min(1, count.done / count.of);
+  ruler.innerHTML = `<span class="nrCount">${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}</span><span class="nrBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span></span><span class="nrEnd">${esc(count.end)}</span>`;
+  ruler.classList.toggle('full', share >= 1);
 }
 
 // Design round 72 (Lane D, finishing something): the press that fills a
