@@ -22,6 +22,7 @@ import { clustersView, clustersViewLabel, keptRun } from './clustersView.js';
 import { usesVariables } from '../../core/variables.js';
 
 // Each corpus view shows while its tool is on (epic C5).
+import { topRows, topRowsButton } from '../topRows.js';
 const VIEWS = [['categories', 'Categories by group', null], ['codes', 'Codes by group', null], ['words', 'Keywords (keyness)', 'keywords'], ['counts', 'Word frequencies', 'wordCounts']];
 
 // With more groups than this, the table takes the full width and the
@@ -81,7 +82,8 @@ function grid(ws, groups, seen) {
     return `<th scope="col">${g.values.map(esc).join('<br>')}<small>${plural(g.students.length, 'student')}</small><small class="readOf${few ? ' fewRead' : ''}">${read} read${rulerHtml(read, g.students.length || 1)}</small></th>`;
   }).join('')}</tr>`;
   const unit = studentWidth(Math.max(...groups.map((g) => g.students.length)));
-  const rows = rowsOf(ws).map((category) => {
+  const listed = shownRows(ws, seen);
+  const rows = listed.rows.map((category) => {
     const counts = countByGroup(groups, ws.categoryStudents(category), seen);
     const chosenRow = ws.compareChoice?.category === category.id;
     const cells = counts.map(({ group, count, read, size }) => {
@@ -93,7 +95,19 @@ function grid(ws, groups, seen) {
     return `<tr class="${chosenRow ? 'chosenRow' : ''}"><th scope="row" class="rowName">
       ${rowIndent(ws, category)}${viewOf(ws) === 'codes' ? esc(category.name) : hlName(category)}</th>${cells}</tr>`;
   }).join('');
-  return `<div class="gridWrap"><table class="cmp" data-arrows data-columns="${groups.length}"><caption class="srOnly">Students with each ${rowWord(ws)}, out of the students read in each group</caption>${head}${rows}</table></div>`;
+  const more = listed.cut || ws.compareAllCodes ? topRowsButton('cmpAllCodes', listed.total, Boolean(ws.compareAllCodes)) : '';
+  return `<div class="gridWrap"><table class="cmp" data-arrows data-columns="${groups.length}"><caption class="srOnly">Students with each ${rowWord(ws)}, out of the students read in each group</caption>${head}${rows}</table></div>${more}`;
+}
+
+// Codes by group: the 10 codes the most read students have, then Show all
+// (topRows.js). Categories keep their tree, which is short.
+function shownRows(ws, seen) {
+  const rows = rowsOf(ws);
+  if (viewOf(ws) !== 'codes') return { rows, cut: false, total: rows.length };
+  const size = (row) => [...ws.categoryStudents(row)].filter((id) => seen.has(id)).length;
+  const kept = (row) => ws.compareChoice?.category === row.id;
+  const top = topRows(rows, size, Boolean(ws.compareAllCodes), kept);
+  return { rows: top.rows, cut: top.cut, total: rows.length };
 }
 
 // Only says what the table actually shows.
@@ -229,6 +243,8 @@ export function renderCompareTab(body, ws) {
 function wire(body, ws) {
   wireViews(body, ws);
   for (const button of $$('[data-by]', body)) button.onclick = () => ws.compareOn(button.dataset.by.split('\n'), button.dataset.focus);
+  const allCodes = $('#cmpAllCodes', body);
+  if (allCodes) allCodes.onclick = () => { ws.compareAllCodes = !ws.compareAllCodes; ws.focusNext('cmpAllCodes'); ws.render(); };
   for (const button of $$('[data-cat]', body)) button.onclick = () => ws.chooseCompare({ category: button.dataset.cat, group: button.dataset.group }, button.dataset.focus);
 }
 
