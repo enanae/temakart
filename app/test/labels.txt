@@ -1679,3 +1679,5 @@ Groups to compare (attribute)	plain: the role named for its job, the groups Comp
 Choose where your codes come from…	plain: the method screen's own question "Where do your codes come from?"; round 79: the question can wait until step 2 (De-identify is the same in each)
 Choose how you get there…	plain: the method screen's own question "How do you get there?"; round 79: the question can wait until step 2 (De-identify is the same in each)
 Start with De-identify	plain: the route's own step 1 name; round 79 walk (3 of 3 readers)
+Next: Choose how you get there	plain: Next + the method screen's own question; round 79 (the way waits until step 2)
+Next: Choose where your codes come from	plain: Next + the method screen's own question; round 79 (the way waits until step 2)
