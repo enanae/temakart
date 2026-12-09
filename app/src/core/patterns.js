@@ -11,8 +11,10 @@
 // Kept with the project's computational tool settings, with answer ids
 // only (no answer text):
 //   { id, name, k, runAt, answerIds: [most typical first], categoryId,
-//     checked: { answerId: fits } (design round 42) }
+//     checked: { answerId: fits } (design round 42), half, sample,
+//     from (backlog 5.6) }
 import { sameName } from './names.js';
+import { cohenKappa } from './agreement.js';
 
 // The reading scope for "the answers in no named pattern".
 export const UNNAMED = 'unnamed';
@@ -31,7 +33,59 @@ export function patternsOf(json) {
     // before the first answer was decided ({ placed, of, at }).
     ...(typeof p.heldOut === 'boolean' ? { heldOut: p.heldOut } : {}),
     ...(p.bar && Number.isInteger(p.bar.placed) && Number.isInteger(p.bar.of) && Number.isFinite(p.bar.at) ? { bar: { placed: p.bar.placed, of: p.bar.of, at: p.bar.at } } : {}),
+    // Backlog 5.6: answers from each side, chosen before the first
+    // decision; the blind sample, fixed at the first decision so a second
+    // coder can check the same answers; who named a pattern that came in
+    // from another coder's file to check.
+    ...(SAMPLE_HALVES.includes(p.half) ? { half: p.half } : {}),
+    ...(Array.isArray(p.sample) ? { sample: p.sample.filter((x) => typeof x?.id === 'string' && typeof x.inside === 'boolean').map((x) => ({ id: x.id, inside: x.inside })) } : {}),
+    ...(typeof p.from === 'string' && p.from ? { from: p.from } : {}),
   }));
+}
+
+// Backlog 5.6 (9 Dec): the blind check's size. Ten answers from each side
+// leave a wide margin (7 of 10 fitting could mean 40 to 89 % of the
+// cluster), so the person may take more before the first decision.
+export const SAMPLE_HALVES = [10, 15, 20];
+
+// The sample as it was at the first decision, kept with the pattern so it
+// does not change as more answers are read, and so it can travel.
+// sample: [{ index, inside }]; idOf(index): the answer id.
+export function freezeSample(pattern, sample, idOf) {
+  if (pattern.sample) return;
+  pattern.sample = sample.map((x) => ({ id: idOf(x.index), inside: x.inside }));
+}
+
+// The 95 % Wilson score interval for a share: fits of `of` (Wilson 1927;
+// Newcombe 1998 for small samples). Returns [low, high] in 0 to 1.
+export function fitInterval(fits, of) {
+  if (!of) return null;
+  const z = 1.959964;
+  const p = fits / of;
+  const centre = (p + (z * z) / (2 * of)) / (1 + (z * z) / of);
+  const margin = (z / (1 + (z * z) / of)) * Math.sqrt((p * (1 - p)) / of + (z * z) / (4 * of * of));
+  return [Math.max(0, centre - margin), Math.min(1, centre + margin)];
+}
+
+// Two coders' blind decisions on the same answers: mine, theirs as
+// { answerId: fits }. Returns { agreed, of, pairs } over the answers both
+// decided; pairs go to Cohen's kappa (core/agreement.js).
+export function nameAgreement(mine, theirs) {
+  const shared = Object.keys(mine ?? {}).filter((id) => typeof theirs?.[id] === 'boolean');
+  const pairs = shared.map((id) => [mine[id], theirs[id]]);
+  return { agreed: pairs.filter(([a, b]) => a === b).length, of: pairs.length, pairs };
+}
+
+// A second coder's blind decisions on a pattern's sample, from their coding
+// file (project.coders.partner.patternChecks). Returns { who, agreed, of,
+// kappa } or null when they checked no pattern of that name.
+export function partnerNameCheck(project, pattern) {
+  const partner = project.coders?.partner;
+  if (!partner || partner.self || pattern.from) return null;
+  const theirs = (partner.patternChecks ?? []).find((c) => sameName(c.name, pattern.name));
+  if (!theirs) return null;
+  const both = nameAgreement(pattern.checked, theirs.checked);
+  return { who: partner.name || 'your partner', agreed: both.agreed, of: both.of, kappa: cohenKappa(both.pairs).kappa };
 }
 
 // Design round 42: Pattern confirmation's blind check of the name, kept per
@@ -108,6 +162,7 @@ export function namePattern({ patterns, categories, history }, { run, k, name, a
   was.name = typed;
   was.checked = {}; // design round 42: a check was of the old name
   delete was.bar;
+  delete was.sample;
   delete was.heldOut;
   return was;
 }

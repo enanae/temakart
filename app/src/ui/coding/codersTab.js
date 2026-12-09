@@ -72,6 +72,8 @@ function savePart(ws) {
   const sample = ws.project.coders.sample;
   const kept = sample && (ws.coderOnlySample ?? true) ? new Set(sample.ids) : null;
   const seen = lookedAt(ws.project).filter((id) => ws.indexById.has(id) && (!kept || kept.has(id))).length;
+  // Backlog 5.6: a coder who only checked pattern names blind can send that.
+  const checks = (ws.project.computerTools?.patterns ?? []).some((p) => p.sample?.length);
   return `<li class="coderPart"><h3>Code the sample alone, then export your coding file</h3>
     ${samplePart(ws)}
     <p class="small">The coding file holds ids, fingerprints and your codes for the ${plural(seen, 'answer')} you have looked at${kept ? ' in the sample' : ''}, never interview text or memos.</p>
@@ -79,7 +81,7 @@ function savePart(ws) {
     <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have looked at, the answer id, a fingerprint of the answer and your codes. It never holds interview text or memos.</p>
     <label class="cardField"><span>Your name or initials, so the two files can be told apart</span>
       <input class="field" id="coderName" data-focus="coderName" value="${esc(ws.project.coders.me)}" autocomplete="off" maxlength="40"></label>
-    <div class="nav"><button class="btn small make" id="saveCoding" data-focus="saveCoding"${seen ? '' : ' disabled'}>Export my coding file</button>
+    <div class="nav"><button class="btn small make" id="saveCoding" data-focus="saveCoding"${seen || checks ? '' : ' disabled'}>Export my coding file</button>
       <label class="btn small fileBtn">Import my own coding file
         <input type="file" id="ownCodingFile" data-focus="ownCodingFile" accept=".xlsx" class="srOnly"></label></div>
     <p data-help="Coding file">On a computer that does not keep your work, such as a shared lab PC, the coding file is the only thing you need to keep: bring it back here next time.</p></li>`;
