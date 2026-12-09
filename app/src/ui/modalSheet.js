@@ -6,7 +6,7 @@
 // dialog pattern). From 1720 px it sits beside the work and stays a
 // standard side sheet. Help, Memos, the audit trail and the draft stay
 // standard sheets: they are used while working (the 19-user walk).
-import { sheetOverWork } from './sheets.js';
+import { BESIDE, sheetOverWork } from './sheets.js';
 
 let held = null; // { sheet, scrim, marked, watch, media }
 
