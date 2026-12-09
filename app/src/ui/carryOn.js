@@ -41,12 +41,16 @@ function confirmHtml(s) {
     <div class="nav"><button class="btn away" data-remove="${esc(s.key)}" data-focus="remove">Remove</button><button class="btn" data-keep="${esc(s.key)}" data-focus="keep">Keep it</button></div>`;
 }
 
+// Design round "Coming back tidy" (9 Dec; 3 of 3 readers were frightened by
+// a red Remove beside Open; walk chose Q): Remove stays on the card, so a
+// project can be deleted without opening it (red data rules), but plain and
+// at the far right; red only in the confirm, where it does what it says.
 export function cardHtml(s, confirming) {
   const place = placeOf(s.key);
   const where = [esc(place.method), esc(place.step)].filter(Boolean).join(' · ');
   const actions = confirming ? confirmHtml(s) : `<div class="nav">
       <button class="btn go" data-carry="${esc(s.key)}" data-number="${place.number ?? ''}">${OPEN_LABEL}</button>
-      <button class="btn small away" data-ask="${esc(s.key)}">Remove from this browser</button></div>
+      <button class="btn small plainRemove" data-ask="${esc(s.key)}">Remove from this browser</button></div>
     <div class="small noCopy" data-no-copy="${esc(s.key)}" hidden>${noCopyHtml(place.number)}</div>`;
   return `<li class="carryCard${confirming ? ' confirm' : ''}">
     <h2>${esc(s.fileName)}</h2>
