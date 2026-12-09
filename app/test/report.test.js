@@ -83,3 +83,21 @@ test('quotes to choose from in the report: coded answers and segments of the cat
   p.chooseQuote({ answerId: 'a3', personId: 's1', from: 0, to: 23 }, { who: 'x', words: 4 });
   assert.deepEqual(quoteCandidates(p, category, (id) => texts[id], 1), { passages: [{ answerId: 'a1', from: 0, to: 11 }], more: 1 });
 });
+
+// Backlog 6.9: the reporting checklist sits in the draft itself: what only
+// the researcher can say is asked for in [brackets], the missing COREQ
+// items are named, and the brackets can be found one by one.
+test('the draft asks in brackets for what only the researcher knows, and names the COREQ items still missing', async () => {
+  const { checklistOf, placesToWrite } = await import('../src/core/methodDraft.js');
+  const p = project();
+  const sentences = methodDraft(p, facts());
+  const text = draftText(sentences);
+  assert.match(text, /\[Say who analysed the answers, their training and experience, and their relationship to the participants \(COREQ domain 1, research team and reflexivity\)\.\]/);
+  assert.match(text, /\[Say whether participants were asked to comment on the transcripts or the findings, and why or why not \(COREQ items 23 and 28\)\.\]/);
+  const list = checklistOf(p, sentences);
+  assert.deepEqual(list.missing.map((c) => c.n).filter((n) => [1, 28].includes(n)), [1, 28]);
+  const places = placesToWrite(text);
+  assert.ok(places.length >= 2);
+  assert.ok(places.every(({ from, to }) => text[from] === '[' && text[to - 1] === ']'));
+  assert.deepEqual(placesToWrite('No brackets left.'), []);
+});

@@ -1653,6 +1653,8 @@ Fits the name	plain: as Pattern confirmation's Fits “…” (backlog 5.6)
 Or one of the codes you use most:	plain: the nine most used codes as buttons (look-up lists show the top few, design round 24)
 The codes you use most	plain: label of that group of buttons
 Or a code you already have:	baseline 2026-12-06
+Participant checking	field: COREQ item 28 (Tong and colleagues 2007); backlog 6.9
+Find next	software: the find bar in Word and browsers; selects the next part in [brackets] of the methods section draft (backlog 6.9)
 No code	baseline 2026-12-06
 Text for Word (.txt)	software: file format names with the extension, as Word and Excel name file types (Lane A route check 9 Dec: format chosen in the export check)
 Quotes for Excel (.xlsx)	software: file format name with the extension
