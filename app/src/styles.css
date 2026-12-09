@@ -526,6 +526,7 @@ p.nearNote{margin:0}
 .whyDot:hover{background:var(--hover)}
 @media (prefers-reduced-motion:reduce){.whyDot{transition:none}}
 .whyLeave{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.termsImport{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:8px 0}
 .whyLeave .btn.on{text-decoration:line-through;color:var(--soft)}
 .patternCodes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
 .patternAlpha{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.patternAlpha .ruler{flex:0 0 120px}

@@ -66,14 +66,45 @@ test('search terms go out in the codebook and coding files, and come back in', (
   project.nameTerm('samarbeid', 'Cooperation');
   const book = codebookFileSheets(project, { fingerprint: 'f', answers: [] });
   const sheet = book.find((s) => s.name === 'Search terms');
-  assert.deepEqual(sheet.rows, [['Search term', 'Word'], ['Cooperation', 'samarbeid'], ['Cooperation', 'team']]);
+  assert.deepEqual(sheet.rows, [['Search term', 'Word', 'Form of'], ['Cooperation', 'samarbeid', ''], ['Cooperation', 'team', '']]);
   const coding = codingFileSheets(project, { fingerprints: { byAnswer: {}, file: 'f' } });
   assert.ok(coding.some((s) => s.name === 'Search terms'));
   // As read back from a file: rows keyed by column names.
-  const read = readSearchTerms([{ name: 'Search terms', columns: ['Search term', 'Word'], rows: sheet.rows.slice(1).map(([t, w]) => ({ 'Search term': t, Word: w })) }]);
+  const read = readSearchTerms([{ name: 'Search terms', columns: ['Search term', 'Word', 'Form of'], rows: sheet.rows.slice(1).map(([t, w, f]) => ({ 'Search term': t, Word: w, 'Form of': f })) }]);
   const partner = make('sum', 'hsiehShannon');
   assert.equal(partner.bringInSearchTerms(read, 'book.xlsx'), 2);
   assert.deepEqual(partner.studiedWords, ['samarbeid', 'team']);
   assert.equal(partner.termName('team'), 'Cooperation');
   assert.equal(partner.bringInSearchTerms(read, 'book.xlsx'), 0);
+});
+
+// Backlog 6.7: the words added to a term travel with it, so the file is a
+// term list (dictionary file) to reuse with the next cohort.
+test('a search term’s added words go out on rows of their own and come back as its words', () => {
+  const project = make('sum', 'hsiehShannon');
+  project.studyWord('samarbeid');
+  project.addWordForm('samarbeid', 'samarbeidet');
+  project.addWordForm('samarbeid', 'team');
+  project.nameTerm('samarbeid', 'Cooperation');
+  const sheet = codebookFileSheets(project, { fingerprint: 'f', answers: [] }).find((s) => s.name === 'Search terms');
+  assert.deepEqual(sheet.rows.slice(1), [['Cooperation', 'samarbeid', ''], ['Cooperation', 'samarbeidet', 'samarbeid'], ['Cooperation', 'team', 'samarbeid']]);
+  const cols = sheet.rows[0];
+  const read = readSearchTerms([{ name: 'Search terms', columns: cols, rows: sheet.rows.slice(1).map((r) => Object.fromEntries(cols.map((c, i) => [c, r[i]]))) }]);
+  const next = make('sum', 'hsiehShannon');
+  assert.equal(next.bringInSearchTerms(read, 'terms.xlsx'), 3);
+  assert.deepEqual(next.studiedWords, ['samarbeid']);
+  assert.deepEqual(next.formsOf('samarbeid'), ['samarbeidet', 'team']);
+  assert.equal(next.termName('samarbeid'), 'Cooperation');
+  assert.equal(next.bringInSearchTerms(read, 'terms.xlsx'), 0);
+  // A sheet made by hand, without Form of: each word is a search word.
+  const byHand = readSearchTerms([{ name: 'Search terms', columns: ['Search term', 'Word'], rows: [{ 'Search term': 'Jargon', Word: 'fagspråk' }, { 'Search term': 'Jargon', Word: 'sjargong' }] }]);
+  const other = make('sum', 'hsiehShannon');
+  assert.equal(other.bringInSearchTerms(byHand, 'mine.xlsx'), 2);
+  assert.deepEqual(other.studiedWords, ['fagspråk', 'sjargong']);
+});
+
+test('a term list of one sheet with a Word column, such as a .csv made by hand, is read', () => {
+  const read = readSearchTerms([{ name: 'Sheet1', columns: ['Search term', 'Word'], rows: [{ 'Search term': 'Jargon', Word: 'fagspråk' }] }]);
+  assert.deepEqual(read, [{ term: 'Jargon', word: 'fagspråk', formOf: '' }]);
+  assert.deepEqual(readSearchTerms([{ name: 'Codebook', columns: ['Code', 'Definition'], rows: [{ Code: 'x', Definition: 'y' }] }]), []);
 });
