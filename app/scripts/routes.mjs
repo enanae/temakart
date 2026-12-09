@@ -41,6 +41,12 @@
 //                              on every screen it counts; a violation fails
 //                              the route)
 //   WORD_BUDGET=75            (words in sentences on a step's first screen)
+//   FILLED=1                  (backlog 2.5: on a laptop, after each route,
+//                              fill the project with a returning project at
+//                              real size, made up (about 600 answers coded,
+//                              91 codes, 8 categories, memos; lib/returning.mjs),
+//                              and open every step again with the same checks,
+//                              so layouts are tested at the size real work has)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -50,6 +56,7 @@ import { countScreen, overLimits, LIMITS as SCREEN_LIMITS, MOST_PRESSES_TO_FIRST
 import { FAMILIES, OWN, methodById } from '../src/core/methods.js';
 import { layoutProblems } from './lib/benchCheck.mjs';
 import { measureStill, STILL_PX, MOVED_PX } from './lib/stillness.mjs';
+import { fillReturning } from './lib/returning.mjs';
 
 // Playwright is installed globally on the test machine, not as a dependency.
 const playwright = createRequire(import.meta.url)('playwright');
@@ -551,6 +558,31 @@ async function reloadAndContinue(page, run) {
   else run.problems.push(`Continue opened “${at}”, not “${run.codedAt}” where the work was`);
 }
 
+// Backlog 2.5 (9 Dec): the same project after real work. Every step in the
+// step list opens with about 600 answers coded and 91 codes; nothing may
+// stick out, wrap, run past the window or break. Computational grounded
+// theory is left out: its steps need found clusters, not codes.
+const FILLED = process.env.FILLED === '1';
+async function walkFilled(page, run) {
+  if (!(await fillReturning(page))) { run.problems.push('filled: no answers to fill'); return; }
+  run.seen.add('filled project opens');
+  const labels = await page.$$eval('.routeStep', (bs) => bs.filter((b) => b.getClientRects().length && b.dataset.number).map((b) => b.dataset.label));
+  for (const label of labels) {
+    await openStep(page, run, label, false);
+    await page.waitForFunction((want) => document.querySelector('#stepName')?.textContent.trim() === want, label, { timeout: 15000 })
+      .catch(() => run.problems.push(`filled: “${label}” did not open`));
+    await sleep(800);
+    const state = await stepState(page);
+    if (state.tooWide) run.problems.push(`filled: “${state.name}” is wider than the screen (${state.widest || 'unknown element'})`);
+    await measure(page, run, `Filled: ${state.name}`);
+    await checkLayout(page, run, `filled: ${state.name}`);
+  }
+  await press(page, run, 'Method');
+  await sleep(600);
+  await measure(page, run, 'Filled: Method panel');
+  await page.keyboard.press('Escape');
+}
+
 const ORIGIN = process.env.ORIGIN?.replace(/\/$/, '');
 const BLOCK_OUTSIDE = process.env.OUTSIDE === 'block';
 const outside = [];
@@ -608,6 +640,7 @@ async function runOne(browser, size, variant, waitForMeaning, origin) {
     await walkRoute(page, device, run, waitForMeaning);
     await overviewAndMemos(page, run);
     await reloadAndContinue(page, run);
+    if (FILLED && !device.short && variant.label !== 'gt/computational') await walkFilled(page, run);
   } catch (error) {
     // The first line says what failed; the call log names what it waited for.
     const waited = error.message.split('\n').find((line) => line.includes('waiting for'))?.trim();

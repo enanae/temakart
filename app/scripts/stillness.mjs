@@ -31,6 +31,7 @@ import { createRequire } from 'node:module';
 import { serveDist } from './lib/serveDist.mjs';
 import { variants } from './routes.mjs';
 import { STILL_PX, MOVED_PX, measureStill } from './lib/stillness.mjs';
+import { fillReturning } from './lib/returning.mjs';
 
 const playwright = createRequire(import.meta.url)('playwright');
 const OUT = process.env.OUT || '/tmp/stillness';
@@ -59,33 +60,6 @@ async function setUp(page, variant) {
   await sleep(300);
   await page.getByRole('button', { name: /^(Use this method|Start reading)$/ }).click();
   await page.waitForSelector('#stepHead', { timeout: 30000 });
-}
-
-// A returning project, made up (codes, categories, memos), as round 15's
-// walk used: screens show what they show after real work, not empty.
-async function fillProject(page) {
-  const { buildReturning2 } = await import(process.env.STATE || '/mnt/project-files/user-tests/round-15/reentry_state2.mjs').catch(() => ({}));
-  if (!buildReturning2) return false;
-  await page.getByRole('button', { name: 'Overview' }).filter({ visible: true }).first().click();
-  await sleep(800);
-  const ids = await page.$$eval('.gridOpen', (bs) => bs.flatMap((b) => b.dataset.ids.split(' ')));
-  if (!ids.length) return false;
-  const key = await page.evaluate(() => Object.keys(localStorage).find((k) => /^temakart:/.test(k)));
-  const method = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).project.history.find((e) => e.about === 'method')?.text ?? '', key);
-  const state = buildReturning2({ ids, method: method.replace(/^Chose the method: /, ''), now: Date.now() });
-  await page.evaluate(({ k, state }) => {
-    const v = JSON.parse(localStorage.getItem(k));
-    const keep = v.project.history.filter((e) => e.about === 'method');
-    Object.assign(v.project, state, { history: [...keep, ...state.history], firstSample: null });
-    v.read = state.readAnswers; v.current = state.currentAnswer;
-    localStorage.setItem(k, JSON.stringify(v));
-  }, { k: key, state });
-  await page.reload();
-  await page.waitForSelector('#stepHead, .atHome', { timeout: 30000 });
-  const go = page.getByRole('button', { name: /^Continue at / }).filter({ visible: true }).first();
-  if (await go.count()) await go.click();
-  await page.waitForSelector('#stepHead', { timeout: 30000 });
-  return true;
 }
 
 // Computational grounded theory: wait for the similar answers, find the
@@ -174,7 +148,7 @@ async function main() {
       await setUp(page, variant);
       // Nelson's route needs found and named clusters; others a filled project.
       if (variant.label === 'gt/computational') await findClusters(page);
-      else await fillProject(page);
+      else await fillReturning(page);
       // STEP=regex and CONTROL=regex narrow a sweep to what is being fixed.
       const labels = (await steps(page)).filter((l) => !process.env.STEP || new RegExp(process.env.STEP).test(l));
       if (!labels.length) await page.screenshot({ path: path.join(OUT, `nosteps-${variant.label.replace(/\W+/g, "-")}.png`) });
