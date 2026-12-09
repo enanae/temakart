@@ -68,12 +68,16 @@ test('exports and the de-identification check read the properties', () => {
 });
 
 test('Mark saturated waits until the evidence could support it', async () => {
-  const { notReadyToJudge, STEADY } = await import('../src/core/saturation.js');
+  const { notReadyToJudge, STEADY, EARLY } = await import('../src/core/saturation.js');
   const row = (place, properties = 1) => ({ properties, changes: [{ place }], lastNew: { place }, lastCard: null, lastProperty: null });
-  assert.deepEqual(notReadyToJudge(row(24), 24), { why: 'changing', since: 0 });
-  assert.deepEqual(notReadyToJudge(row(10), 10 + STEADY - 1), { why: 'changing', since: STEADY - 1 });
-  assert.equal(notReadyToJudge(row(10), 10 + STEADY), null);
+  assert.deepEqual(notReadyToJudge(row(124), 124), { why: 'changing', since: 0 });
+  assert.deepEqual(notReadyToJudge(row(100), 100 + STEADY - 1), { why: 'changing', since: STEADY - 1 });
+  assert.equal(notReadyToJudge(row(100), 100 + STEADY), null);
   assert.deepEqual(notReadyToJudge(row(10, 0), 200, { needsProperty: true }), { why: 'noProperty' });
   assert.equal(notReadyToJudge(row(10, 0), 200), null, 'no property needed outside grounded theory');
-  assert.equal(notReadyToJudge({ properties: 1, changes: [] }, 5), null, 'no timed change: the person judges');
+  assert.equal(notReadyToJudge({ properties: 1, changes: [] }, 200), null, 'no timed change: the person judges');
+  // Backlog 6.3: 20 steady answers after only 24 coded is not enough read
+  assert.deepEqual(notReadyToJudge(row(4), 24), { why: 'early', answers: 24 });
+  assert.deepEqual(notReadyToJudge({ properties: 1, changes: [] }, EARLY - 1), { why: 'early', answers: EARLY - 1 });
+  assert.equal(notReadyToJudge(row(EARLY - STEADY), EARLY), null);
 });
