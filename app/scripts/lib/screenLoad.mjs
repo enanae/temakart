@@ -12,6 +12,13 @@ export const LIMITS = {
   laptop: { wordsInView: 260, words: 500, controlsInView: 20, doors: 9, filledInView: 1 },
   phone: { wordsInView: 160, words: 600, controlsInView: 14, doors: 9, filledInView: 1 },
 };
+// The frame, counted once (see countScreen). Set over its heaviest count
+// on 9 Dec (main 666a2a5), so that it cannot grow unseen.
+export const FRAME = 'Frame: top bar and side list of steps';
+export const FRAME_LIMITS = {
+  laptop: { wordsInView: 120, words: 160, controlsInView: 16, doors: 7, filledInView: 1 },
+  phone: { wordsInView: 110, words: 150, controlsInView: 16, doors: 7, filledInView: 1 },
+};
 // Presses from the start screen to the first code, in any route.
 export const MOST_PRESSES_TO_FIRST_CODE = 10;
 
@@ -24,15 +31,35 @@ const WHAT = {
 };
 
 // The parts of a screen over its limits, in words.
-export function overLimits(counts, size) {
-  return Object.entries(LIMITS[size])
+export function overLimits(counts, size, screen = '') {
+  return Object.entries((screen === FRAME ? FRAME_LIMITS : LIMITS)[size])
     .filter(([key, most]) => counts[key] > most)
     .map(([key, most]) => `${counts[key]} ${WHAT[key]} (limit ${most})`);
 }
 
 // Runs in the page. Text a person cannot see (closed folds, display:none,
 // text only for screen readers) is not counted.
+//
+// Over-budget screens round (9 Dec): the frame (top bar, the side list of
+// steps with the project's buttons, the version line) is on every screen
+// and learnt once, so it is counted once, as its own row with its own
+// limits (FRAME_LIMITS), not again on each screen: it took 6 of the 9
+// closed menus a screen may have before the step began. An open side
+// sheet (design round 29) is the screen the person asked for, and is
+// counted on its own; the step behind it is measured as its own screen.
+// Returns the screen's counts, with the frame's under `frame`.
 export function countScreen() {
+  const frame = [...document.querySelectorAll('.top, .foot, #stepHead, #routeList')];
+  const inFrame = (el) => frame.some((f) => f.contains(el));
+  const sheetBox = document.querySelector('.panelStack > .projectHistory:not([hidden]), .helpPanel:not([hidden])');
+  const sheetShown = sheetBox && sheetBox.getBoundingClientRect().width > 0 && getComputedStyle(sheetBox).position === 'fixed';
+  // One filled button per view (design round 37) holds for the whole page:
+  // the step list's Next step can be the main move.
+  const screen = sheetShown ? countIn((el) => sheetBox.contains(el))
+    : { ...countIn((el) => !inFrame(el)), filledInView: countIn(() => true).filledInView };
+  return { ...screen, frame: countIn((el) => inFrame(el) && !(sheetShown && sheetBox.contains(el))) };
+
+  function countIn(within) {
   const height = innerHeight;
   const width = innerWidth;
   const inView = (r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < height && r.right > 0 && r.left < width;
@@ -45,7 +72,7 @@ export function countScreen() {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const count = wordCount(node.textContent);
-    if (!count || !node.parentElement || unseen(node.parentElement)) continue;
+    if (!count || !node.parentElement || unseen(node.parentElement) || !within(node.parentElement)) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
     const lines = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
@@ -56,9 +83,9 @@ export function countScreen() {
 
   const shown = (el) => !unseen(el) && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
   const controls = [...document.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="radio"], [role="tab"], [role="checkbox"], [role="switch"]')]
-    .filter((el) => shown(el) && !el.disabled);
+    .filter((el) => shown(el) && !el.disabled && within(el));
   const controlsInView = controls.filter((el) => inView(el.getBoundingClientRect()));
-  const closedFolds = [...document.querySelectorAll('details:not([open]) > summary')].filter(shown).length;
+  const closedFolds = [...document.querySelectorAll('details:not([open]) > summary')].filter((el) => shown(el) && within(el)).length;
   const closedMenus = controls.filter((el) => el.getAttribute('aria-expanded') === 'false').length;
   // A filled button: a full INTED colour behind it (a wash, white or grey is not).
   const FULL = ['rgb(0, 95, 148)', 'rgb(249, 201, 67)', 'rgb(111, 192, 207)', 'rgb(232, 130, 66)', 'rgb(222, 86, 103)'];
@@ -78,4 +105,5 @@ export function countScreen() {
     doors: closedFolds + closedMenus,
     filledInView,
   };
+  }
 }
