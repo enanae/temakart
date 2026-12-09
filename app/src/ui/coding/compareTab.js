@@ -17,7 +17,7 @@ import { wordsView, wireWords, countsView, wireCounts } from './corpusViews.js';
 import { corpusToolOn, toolOn } from '../../core/route.js';
 import { groupWords } from '../../core/methods.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
-import { variablesView, wireVariables, againstButton, againstOf } from './variablesView.js';
+import { variablesView, wireVariables, againstButton, againstOf, variableThings, pickVariable } from './variablesView.js';
 import { clustersView, clustersViewLabel, keptRun } from './clustersView.js';
 import { usesVariables } from '../../core/variables.js';
 
@@ -231,3 +231,8 @@ function wire(body, ws) {
   for (const button of $$('[data-by]', body)) button.onclick = () => ws.compareOn(button.dataset.by.split('\n'), button.dataset.focus);
   for (const button of $$('[data-cat]', body)) button.onclick = () => ws.chooseCompare({ category: button.dataset.cat, group: button.dataset.group }, button.dataset.focus);
 }
+
+// Design round 9 Dec (Counts per code per group): the variables are the
+// step's things in the step list, only where the step counts variables.
+export const compareThings = (ws) => (viewOf(ws) === 'variables' && ws.hidden?.length ? variableThings(ws) : []);
+export { pickVariable };

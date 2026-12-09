@@ -1518,6 +1518,10 @@ Coding form	field: coding form (Neuendorf 2017; Riffe, Lacy, Watson and Fico 201
 Values on this answer	plain: screen-reader name of the row of variables under the answer, design round 65
 … , use as quote	plain: as Use as quote; the quote itself is the button (guidelines 9 Dec cause D, press the thing)
 … › , open the answer	plain: as Open the answer; the student line opens the answer (guidelines 9 Dec cause D)
+‹ All variables	plain: back to the overview of every variable by group (guidelines 9 Dec cause E; Shneiderman overview first)
+All variables by group	field: variable (Neuendorf 2017); overview of every variable by group (guidelines 9 Dec cause E)
+… , open its table	plain: a variable tile opens its table (design round 9 Dec, Counts per code per group)
+Count all questions	plain: as the Question menu’s “All questions”; offered when groups are too small (Cochran 1954)
 Place …	plain: Åkerlind 2005, placing accounts in categories of description (round 16 cause C, place ticked accounts together)
 Place in … Not placed yet	plain: round 16 cause C, the column the ticked accounts go to
 Place the ticked accounts	plain: round 16 cause C
