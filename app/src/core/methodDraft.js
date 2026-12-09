@@ -104,8 +104,10 @@ function unitLines(project, facts, say) {
   }
   const nonAnswers = counts.notRelevant[REASONS.NON_ANSWER] ?? 0;
   const offTopic = counts.notRelevant[REASONS.OFF_TOPIC] ?? 0;
-  if (nonAnswers || offTopic) {
-    const parts = [nonAnswers ? `${count(nonAnswers, 'answer or meaning unit was judged a non-answer', 'answers or meaning units were judged non-answers')} (such as “I don’t know”)` : '', offTopic ? `${count(offTopic, nonAnswers ? 'was' : 'answer or meaning unit was', nonAnswers ? 'were' : 'answers or meaning units were')} judged not about the question` : ''].filter(Boolean);
+  const outside = counts.notRelevant[REASONS.OUTSIDE] ?? 0;
+  if (nonAnswers || offTopic || outside) {
+    const judged = (n, how) => `${count(n, nonAnswers ? 'was' : 'answer or meaning unit was', nonAnswers ? 'were' : 'answers or meaning units were')} judged ${how}`;
+    const parts = [nonAnswers ? `${count(nonAnswers, 'answer or meaning unit was judged a non-answer', 'answers or meaning units were judged non-answers')} (such as “I don’t know”)` : '', offTopic ? judged(offTopic, 'not about the question') : '', outside ? `${judged(outside, 'outside the selection criterion')} and passed over (Mayring 2014)` : ''].filter(Boolean);
     say(`${parts.join(', and ')}; they were left out of the analysis and are listed in the analysis table.`, [], ['readCode', 'noCodeFits']);
   }
   if (counts.restNotRelevant) say(`In ${count(counts.restNotRelevant, 'answer')} with a code, I judged the rest of the answer not relevant to the study.`, [], ['noCodeFits']);

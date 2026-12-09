@@ -16,7 +16,7 @@ import { plural } from '../plural.js';
 import { partsDecorator } from './parts.js';
 import { shownHtml } from '../shownText.js';
 import { rulesFor } from '../../core/kindRules.js';
-import { residueOf, STRATEGY, REASONS, REASON_NAMES, UNIT_ROLES } from '../../core/meaningUnits.js';
+import { residueOf, STRATEGY, REASON_NAMES, UNIT_ROLES, reasonsFor } from '../../core/meaningUnits.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 const strategyOf = (project) => rulesFor(project).strategy ?? STRATEGY.AT_ONCE;
@@ -84,7 +84,7 @@ function queueHtml(ws) {
       : `<div class="nav"><button class="btn small go" id="noCodeOpen" data-focus="noCodeOpen">Code it in the answer</button>
         <button class="btn small decide" id="noCodeRest" data-focus="noCodeRest">The rest of this answer is not relevant</button></div>`}
       ${codable ? `<div class="nav notRelevant" role="group" aria-label="Not relevant" aria-keyshortcuts="N"><span class="small">Not relevant:</span>
-        ${Object.values(REASONS).map((reason, k) => `<button class="btn small decide" data-reason="${esc(reason)}" data-focus="reason-${k}">${esc(REASON_NAMES[reason])}</button>`).join('')}</div>` : ''}
+        ${reasonsFor(rulesFor(ws.project)).map((reason, k) => `<button class="btn small decide" data-reason="${esc(reason)}" data-focus="reason-${k}">${esc(REASON_NAMES[reason])}</button>`).join('')}</div>` : ''}
       <div class="nav"><button class="btn small" id="noCodeLater" data-focus="noCodeLater" aria-keyshortcuts="J">Leave for later ${key('J')}</button></div>
     </div>`;
 }

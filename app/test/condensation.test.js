@@ -185,3 +185,20 @@ test('the methods draft says how many meaning units were condensed, which strate
   assert.match(methodDraft(d, facts).map((l) => l.text).join(' '), /first strategy: I first marked all text/);
   assert.ok(d.history.entries.some((e) => /mark relevant text first/.test(e.text)));
 });
+
+test('Mayring inductive: an answer outside the selection criterion is passed over, and counted', async () => {
+  const { reasonsFor, REASON_NAMES } = await import('../src/core/meaningUnits.js');
+  assert.deepEqual(reasonsFor(rulesOf({ id: 'qca', kind: 'mayringInductive' })), [REASONS.NON_ANSWER, REASONS.OUTSIDE]);
+  assert.deepEqual(reasonsFor(rulesOf({ id: 'dca', kind: 'hsiehShannon' })), [REASONS.NON_ANSWER, REASONS.OFF_TOPIC]);
+  assert.equal(REASON_NAMES[REASONS.OUTSIDE], 'Outside the selection criterion');
+  const { codes, judgements } = books();
+  markRelevance(judgements, wholeUnit('A3'), UNIT_ROLES.NOT_RELEVANT, REASONS.OUTSIDE);
+  assert.equal(unitCounts({ answers, codes, judgements, judged: new Set(['A3']) }).notRelevant[REASONS.OUTSIDE], 1);
+});
+
+test('charting: a question column shows its students ten at a time, with Show more', () => {
+  const source = readFileSync(new URL('../src/ui/coding/matrixTab.js', import.meta.url), 'utf8');
+  assert.match(source, /const CHART_PAGE = 10;/);
+  assert.match(source, /id="chartMore"/);
+  assert.match(source, /class="cellSquares" role="group" data-arrows/);
+});

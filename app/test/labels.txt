@@ -1626,3 +1626,5 @@ Theoretical saturation (grounded theory)	field: Glaser and Strauss 1967
 Hennink, Kaiser and Marconi 2017	plain: citation (Qualitative Health Research 27(4))
 Glaser and Strauss 1967	plain: citation (The Discovery of Grounded Theory)
 Ready	software: tab title prefix when the computer finished reading while the tab was in the background (as mail and chat apps put news in the tab title); design round 74
+Outside the selection criterion	field: Mayring 2014, selection criterion (text outside it is passed over)
+Against your selection criterion (“…”), this answer is:	field: Mayring 2014, selection criterion
