@@ -164,6 +164,36 @@ test('a .qdc from another program: nested codes, prefixes, entities and CDATA', 
   assert.equal(groups, 1);
 });
 
+// Backlog 5.2: both coders' coding in one project, one user per coder.
+test('the partner’s coding goes in the same .qdpx as a second user', () => {
+  const { p, context, guid } = setup();
+  p.coders.me = 'AE';
+  p.coders.partner = {
+    name: 'KB', coding: { a1: ['samarbeid'], a2: ['egen kode'] },
+    parts: { a1: { whole: ['samarbeid'], parts: [] }, a2: { whole: [], parts: [{ from: 0, to: 8, code: 'egen kode' }, { from: 0, to: 8, code: 'tidsbruk' }] } },
+  };
+  const { qde } = projectQde(p, context, { guid, at: Date.UTC(2026, 11, 9) });
+  const root = readXml(qde);
+  const users = all(root, 'User').map((u) => u.attributes);
+  assert.deepEqual(users.map((u) => u.name), ['AE', 'KB']);
+  const kb = users[1].guid;
+  const codeNameOf = new Map(all(root, 'Code').map((c) => [c.attributes.guid, c.attributes.name]));
+  const theirs = all(root, 'Coding').filter((c) => c.attributes.creatingUser === kb).map((c) => codeNameOf.get(c.children[0].attributes.targetGUID)).sort();
+  assert.deepEqual(theirs, ['egen kode', 'samarbeid', 'tidsbruk'], 'every partner code, with their own code added to the codebook');
+  const mine = all(root, 'Coding').filter((c) => c.attributes.creatingUser === users[0].guid).length;
+  assert.equal(mine, 4, 'my own codings are unchanged');
+  const segment = all(root, 'PlainTextSelection').find((s) => s.attributes.creatingUser === kb && s.attributes.name.includes('coded segment'));
+  assert.equal(segment.children.filter((c) => c.name === 'Coding').length, 2, 'two codes on the same part share one selection');
+  assert.match(all(root, 'Description').at(-1).text, /two coders, AE and KB/);
+});
+
+test('recoding yourself is not a second coder', () => {
+  const { p, context, guid } = setup();
+  p.coders.partner = { name: 'me', self: true, coding: { a1: ['nytte'] } };
+  const { qde } = projectQde(p, context, { guid });
+  assert.deepEqual(all(readXml(qde), 'User').map((u) => u.attributes.name), ['temakart']);
+});
+
 // Backlog 5.3: a .qdc codebook's parent codes become categories, with
 // their levels, as in the project it came from.
 test('a .qdc imported into a new project brings its categories and levels', () => {
