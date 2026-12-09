@@ -257,7 +257,9 @@ test('round 9, problem 1: clusters wait in place while the computer reads; the l
 test('design round 35: the Report opens on the results; the draft and the exports are one project sheet, reachable from every step', () => {
   const src = readFileSync(new URL('../src/ui/reportStep.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /data-fold="draft"|data-fold="exports"/, 'no longer folded inside the last step');
-  assert.match(src, /id="reportOutputs"[^>]*>Draft and exports</, 'one button from the Report step');
+  // Removal and merge audit (9 Dec): the Report step no longer has its own
+  // copy of the door; the one beside Method, Memos and Audit trail serves.
+  assert.doesNotMatch(src, /id="reportOutputs"/, 'one door to the sheet, not two on the Report step');
   assert.match(src, /export function renderOutputs\(box, ws, draw\)/);
   const bar = readFileSync(new URL('../src/ui/projectBar.js', import.meta.url), 'utf8');
   assert.match(bar, /id="outputsToggle"[^>]*>Draft and exports</, 'beside Method, Memos and Audit trail');

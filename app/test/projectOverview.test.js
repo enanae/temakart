@@ -175,3 +175,14 @@ test('the data table has at most 8 rows: a square holds more students when there
   assert.equal(gridBand(200), 25);
   for (const n of [1, 80, 81, 136, 200, 999]) assert.ok(Math.ceil(n / gridBand(n)) <= 8, String(n));
 });
+
+test('a session spent coding with codes already made reports its real length (round 78 re-measure)', () => {
+  const day = 10 * 24 * HOUR;
+  const entries = [{ at: 0, text: 'Chose the method: thematic analysis' }, { at: day, text: 'Made the code “teamwork”' }];
+  const times = {};
+  for (let k = 0; k < 100; k++) times[`a${k}`] = { teamwork: day + k * 72000 }; // 100 answers in about two hours
+  const session = lastSession(entries, times);
+  assert.equal(session.start, day);
+  assert.equal(session.minutes, 119);
+  assert.equal(session.answersCoded, 100);
+});

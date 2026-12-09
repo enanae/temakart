@@ -11,7 +11,6 @@ import { methodById, kindOf } from '../core/methods.js';
 import { stepStatus } from './stepStatus.js';
 import { stepProgress, ringSvg, progressWords, isFull, isView, isStarted, sampleOf, stepCount } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
-import { loopStartOf } from './routeBar.js';
 import { mark } from './motion.js';
 
 export const WIDE = '(min-width: 1024px)';
@@ -136,31 +135,60 @@ function markNext(container, ws) {
   // Design round 42: a full count makes the next step the main move.
   if (matchMedia(WIDE).matches && isFull(progress)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;
   noteFinished(container, ws, isFull(progress));
-  const input = matchMedia(WIDE).matches ? thinInput(ws) : -1;
+  markAfterRound(next, ws);
+  let input = matchMedia(WIDE).matches ? thinInput(ws) : -1;
+  // Round 78: "Back to X" beside "Again: X" was one move twice (and wrapped
+  // the step head onto a second row at the first code). Again goes there.
+  if (input >= 0 && input === loopFirst(ws.routeNav.steps, ws.routeNav.current)) input = -1;
   markInputBack(container, ws, input, isStarted(progress));
   markNextRuler(next, ws, step, input);
 }
 
+// Round 78 (first-hour re-measure, 9 Dec; fresh eyes 3 of 3): at the last
+// step of the first sample's bracket, "Next: Second coder" at 0 of 119 read
+// as a way past the sample and its revision. While the bracket's foot holds
+// the move on to the remaining answers, the step after the round is not
+// offered in the step head; the step list still opens every step.
+export function afterRound(ws) {
+  if (!matchMedia(WIDE).matches) return false;
+  const { steps, current } = ws.routeNav;
+  const sample = ws.project.activeSample;
+  const bracket = sample ? bracketOf(steps, sample) : null;
+  return Boolean(bracket?.foot && ws.codeRemaining && current === bracket.to);
+}
+// The loop's first step when this is the loop's last (routeBar's Again).
+function loopFirst(steps, current) {
+  if (!steps[current]?.inLoop || steps[current + 1]?.inLoop) return -1;
+  let first = current;
+  while (first > 0 && steps[first - 1].inLoop) first -= 1;
+  return first < current ? first : -1;
+}
+function markAfterRound(next, ws) {
+  if (afterRound(ws)) next.dataset.afterRound = ''; else delete next.dataset.afterRound;
+}
+
 // Design round "Moving on early" (9 Dec, round 18 fresh eyes: all three
 // readers moved on after 1 answer; the walk chose D, no gate). The step
-// this one is built on, when it is not at its end yet: looking back from
-// here over the steps not at their end, up to the last step that is, the
-// nearest one with a count (else the nearest). -1 when there is none.
-// Steps whose job is to look (views) are skipped.
+// this one is built on, when it is not at its end yet: the nearest earlier
+// step not at its end, looking back no further than the last step that is.
+// Steps whose job is to look (views) are skipped. -1 when there is none.
+// (It first preferred a step with a count; on Report that named coding
+// while the page itself pointed at Categories, its real input.)
 export function thinInput(ws) {
   const { steps, current } = ws.routeNav;
-  let nearest = -1;
   for (let i = current - 1; i >= 0; i -= 1) {
     const step = steps[i];
     if (!step?.home || !step.number || isView(step.tool) || step.tool === steps[current]?.tool) continue;
+    // De-identify has no end to reach: a file with no names in it is done
+    // untouched. As the main move it read as "you skipped something" to all
+    // three first-hour readers (9 Dec, third measure).
+    if (step.tool === 'deidentify') continue;
     let progress;
     try { progress = stepProgress(ws, step); } catch { return -1; }
-    const counted = progress.share !== undefined;
-    if (counted ? progress.share >= 1 : progress.worked) break;
-    if (counted) return i;
-    if (nearest < 0) nearest = i;
+    const done = progress.share !== undefined ? progress.share >= 1 : progress.worked;
+    return done ? -1 : i;
   }
-  return nearest;
+  return -1;
 }
 
 // "Back to Coding" beside Next: the main move on arrival, until work
@@ -168,23 +196,25 @@ export function thinInput(ws) {
 function markInputBack(container, ws, input, started) {
   const button = $('#inputBack', container);
   if (!button) return;
-  // Laptop review 5 (9 Dec): at the end of a loop, "Again: Coding agenda"
-  // already goes to the step "Back to" would name (Mayring's revision
-  // point). One way per job (HiLight): the Again button is that way, so the
-  // row does not grow a second button for the same move and wrap after the
-  // first code (the code field dropped 44 px). Again keeps its look: a
-  // change of look on the first code moved the row again (inductive, 40 px).
-  // At a loop's end the Again button is always the way back: the step named
-  // by "Back to" changes with the work here (De-identify before the first
-  // code, the loop's first step after it), so showing it only when it
-  // differs from Again would make the row change on the first code.
-  // Read from the steps, not from the Again button, which may not be marked
-  // yet on arrival.
-  const same = input >= 0 && $('#loopBack', container) && loopStartOf(ws.routeNav.steps, ws.routeNav.current) >= 0;
-  button.hidden = input < 0 || same;
-  if (input < 0 || same) { delete button.dataset.to; delete button.dataset.first; return; }
-  button.textContent = `Back to ${ws.routeNav.steps[input].label}`;
+  const { current, steps } = ws.routeNav;
+  // Decided on arrival: once work starts here it never appears mid-work,
+  // which moved the moves beside the answer (route check, 9 Dec: "Most
+  // different moved 44 px" when a new code made the codebook unfinished).
+  const shownHere = !button.hidden && button.dataset.at === String(current);
+  if (input < 0 || (started && !shownHere)) {
+    button.hidden = true;
+    for (const key of ['to', 'first', 'at']) delete button.dataset[key];
+    return;
+  }
+  const step = steps[input];
+  // The step's number, short, so the row of moves never wraps; its name
+  // is read out and shown on hover, and is in the step list beside it.
+  button.textContent = step.number ? `Back to step ${step.number}` : `Back to ${step.label}`;
+  button.setAttribute('aria-label', `Back to ${step.label}`);
+  button.title = step.label;
   button.dataset.to = String(input);
+  button.dataset.at = String(current);
+  button.hidden = false;
   if (started) delete button.dataset.first; else button.dataset.first = '';
 }
 
@@ -195,15 +225,11 @@ function markInputBack(container, ws, input, started) {
 function markNextRuler(next, ws, step, input = -1) {
   let ruler = next.parentElement.querySelector('.nextRuler');
   let count = null;
-  let name = '';
   try {
     count = matchMedia(WIDE).matches ? stepCount(ws, step) : null;
-    // A step with no count of its own, built on a thin one: that one's ruler,
-    // named ("Moving on early", D).
-    if (!count && input >= 0) {
-      count = stepCount(ws, ws.routeNav.steps[input]);
-      name = count ? `${ws.routeNav.steps[input].label} ` : '';
-    }
+    // A step with no count of its own, built on a thin one: that one's
+    // ruler ("Moving on early", D); "Back to step N" beside it names it.
+    if (!count && input >= 0) count = stepCount(ws, ws.routeNav.steps[input]);
   } catch { /* counts not ready yet */ }
   if (!count) { ruler?.remove(); return; }
   if (!ruler) {
@@ -212,7 +238,7 @@ function markNextRuler(next, ws, step, input = -1) {
     next.before(ruler);
   }
   const share = Math.min(1, count.done / count.of);
-  ruler.innerHTML = `<span class="nrCount">${esc(name)}${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}</span><span class="nrBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span></span><span class="nrEnd">${esc(count.end)}</span>`;
+  ruler.innerHTML = `<span class="nrCount">${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}</span><span class="nrBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span></span><span class="nrEnd">${esc(count.end)}</span>`;
   ruler.classList.toggle('full', share >= 1);
 }
 

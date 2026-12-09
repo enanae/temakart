@@ -101,7 +101,7 @@ export function keepInView(element, block = 'center') {
 // inside. The page still scrolls as one, and a list hands the wheel back to
 // the page at its ends, so no part of the screen is dead to the wheel (the
 // trap of PR 219).
-export const LONG_LISTS = '.codingForm, .codeRows:not(.codingForm .codeRows), .focusAnswers, .deidGroups, .ctAnswers, .famCluster:not(.ctGroup) .famAnswers, .famInterview, .loose .codes, .boardWrap > .cats, .bookList, .book .codeCard, .focusList, .recodeButtons, .relateList, .chartRows';
+export const LONG_LISTS = '.codingForm, .codeRows:not(.codingForm .codeRows), .focusAnswers, .deidGroups, .ctAnswers, .famCluster:not(.ctGroup) .famAnswers, .famInterview, .loose .codes, .boardWrap > .cats, .bookList, .book .codeCard, .focusList, .recodeButtons, .relateList, .chartRows, .reviewCol .reviewList';
 const LAPTOP = '(min-width: 1024px) and (min-height: 560px)';
 const kept = new Map(); // where each list was scrolled to, so a redraw keeps the place
 const seen = new WeakSet();

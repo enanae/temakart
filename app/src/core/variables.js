@@ -151,9 +151,46 @@ export function chiSquare(table) {
 const noZero = (x, places) => x.toFixed(places).replace(/^0\./, '.').replace(/^-0\./, '-.');
 export function testLine(test) {
   const p = test.p < 0.001 ? 'p < .001' : `p = ${noZero(test.p, 3)}`;
+  if (test.kind === 'tau') return `τb = ${test.tau < 0 ? '−' : ''}${noZero(Math.abs(test.tau), 2)}, z = ${test.z.toFixed(2)}, ${p}`;
   if (test.kind === 'kruskal') return `H(${test.df}) = ${test.H.toFixed(1)}, ${p}, ε² = ${noZero(test.epsilon2, 2)}`;
   if (test.kind === 'mann') return `U = ${Number.isInteger(test.U) ? test.U : test.U.toFixed(1)}, z = ${test.z.toFixed(2)}, ${p}, r = ${noZero(test.r, 2)}`;
   return `χ²(${test.df}) = ${test.chi2.toFixed(1)}, ${p}, Cramér’s V = ${noZero(test.v, 2)}`;
+}
+
+// Kendall's tau-b for a table of two ordered variables (rows and columns
+// lowest first), with ties; z from the variance of S with ties (Kendall
+// 1970; Agresti 2010, ch. 7), two-sided p. Returns { kind: 'tau', tau, z,
+// p, n } or null when either variable has one value only.
+export function kendallTauB(table) {
+  const R = table.length;
+  const C = table[0]?.length ?? 0;
+  const n = table.flat().reduce((a, b) => a + b, 0);
+  let S = 0;
+  for (let i = 0; i < R; i += 1) for (let j = 0; j < C; j += 1) {
+    const here = table[i][j];
+    if (!here) continue;
+    for (let k = i + 1; k < R; k += 1) for (let l = 0; l < C; l += 1) {
+      if (l > j) S += here * table[k][l];
+      else if (l < j) S -= here * table[k][l];
+    }
+  }
+  const rowsN = table.map((r) => r.reduce((a, b) => a + b, 0));
+  const colsN = Array.from({ length: C }, (_, j) => table.reduce((a, r) => a + r[j], 0));
+  const pairs = (t) => (t * (t - 1)) / 2;
+  const n0 = pairs(n);
+  const n1 = rowsN.reduce((a, t) => a + pairs(t), 0);
+  const n2 = colsN.reduce((a, u) => a + pairs(u), 0);
+  if (n0 === n1 || n0 === n2) return null;
+  const tau = S / Math.sqrt((n0 - n1) * (n0 - n2));
+  const sum = (list, f) => list.reduce((a, t) => a + f(t), 0);
+  const v0 = n * (n - 1) * (2 * n + 5);
+  const vt = sum(rowsN, (t) => t * (t - 1) * (2 * t + 5));
+  const vu = sum(colsN, (u) => u * (u - 1) * (2 * u + 5));
+  const v1 = sum(rowsN, (t) => t * (t - 1)) * sum(colsN, (u) => u * (u - 1));
+  const v2 = sum(rowsN, (t) => t * (t - 1) * (t - 2)) * sum(colsN, (u) => u * (u - 1) * (u - 2));
+  const variance = (v0 - vt - vu) / 18 + v1 / (2 * n * (n - 1)) + (n > 2 ? v2 / (9 * n * (n - 1) * (n - 2)) : 0);
+  const z = variance > 0 ? S / Math.sqrt(variance) : 0;
+  return { kind: 'tau', tau, z, p: chiSquareP(z * z, 1), n };
 }
 
 // ---- rank tests for ordinal variables (design round 51) ----
@@ -294,7 +331,12 @@ export function crossMeasures(project, rowMeasure, colMeasure, { answers, isRead
   const columns = sides(colMeasure);
   const rows = sides(rowMeasure).map((r) => ({ label: r.label, number: r.number, counts: columns.map((c) => inScope.filter((a) => r.test(a) && c.test(a)).length) }));
   const totals = columns.map((c) => inScope.filter((a) => c.test(a) && (rowMeasure.yesNo || rowMeasure.values.some((v) => has(a, v)))).length);
-  const test = once ? chiSquare(rows.map((r) => r.counts)) : null;
+  // Backlog 6.6: two ordinal variables are tested on their order with
+  // Kendall's tau-b, which a chi-square test ignores (as design round 51
+  // did for an ordinal variable by group). Rows and columns are in value
+  // order, lowest first.
+  const ordered = rowMeasure.ordinal && colMeasure.ordinal && !rowMeasure.yesNo && !colMeasure.yesNo;
+  const test = once ? (ordered ? kendallTauB(rows.map((r) => r.counts)) : chiSquare(rows.map((r) => r.counts))) : null;
   return { rows, columns: columns.map((c) => c.label), totals, test, once, n: inScope.length };
 }
 

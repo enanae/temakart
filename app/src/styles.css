@@ -1211,6 +1211,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .matrixTop .matrixPick label{white-space:nowrap}
 @media (min-width:761px){.matrixTop .matrixPick>*{flex:none}.matrixTop .matrixPick .field{width:320px}}
 .matrixTop .matrixStrip{flex:1 1 200px}
+.matrixTop .matrixStrip.many{flex-basis:100%}
 @media (max-width:760px){.matrixTop .matrixPick{flex:1 1 100%;flex-wrap:wrap}}
 /* Category levels (design round 5): categories under a category sit inside its card */
 .subCats{display:grid;gap:8px;border-left:4px solid var(--line);padding-left:10px;margin-top:4px}
@@ -1488,10 +1489,25 @@ html{-webkit-tap-highlight-color:transparent}
   .read2.listMode .answer{border:0;border-radius:0;padding:0}
   .read2.listMode .listHead{margin-top:0}
   .read2 .meta{font-size:var(--t-foot)} /* HIG Footnote, for the line about the answer */
-  .viewSlot.withScope{flex-wrap:nowrap;gap:8px}
+  .viewSlot.withScope{flex-wrap:nowrap;gap:8px;flex:1 1 0;min-width:0}
   .viewSlot.withScope .seg{flex:none;flex-wrap:nowrap}
   .viewSlot.withScope .questionScope{flex:1 1 auto;min-width:0;flex-wrap:nowrap;white-space:nowrap}
-  .viewSlot.withScope .questionScope select{flex:1 1 auto;min-width:0;width:100%}
+  /* Issue 263: WebKit sized the select by its longest option, so the row
+     grew past a phone; a zero basis lets it take only the room left. */
+  .viewSlot.withScope .questionScope{max-width:100%}
+  .viewSlot.withScope .questionScope select{flex:1 1 0;min-width:0;width:0;text-overflow:ellipsis}
+  /* If an engine still sizes the select past the room left, the label clips
+     it rather than widening the page; 3 px inside keeps the focus ring. */
+  .viewSlot.withScope .questionScope{overflow:hidden;padding:3px;margin:-3px}
+  /* Backlog 9.3 (nightly route check): quantitative coding's view switch
+     (Manual coding | Machine-assisted coding, PR 323) leaves no room for
+     "Read" beside it; the page grew to 441 px and pushed the bottom bar
+     below the screen. The choice of answers takes its own line there. */
+  .viewSlot.withScope:has([data-machineview]){flex-wrap:wrap}
+  .viewSlot.withScope:has([data-machineview]) .questionScope{flex:1 1 100%}
+  /* Same night: a frequency table's caption (variable, level, question) kept
+     on one line made the quantitative Report wider than a phone. */
+  .freqTables .freqTable caption{white-space:normal}
   .loose .moveSlot{min-height:0}
   .moveLine{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:7;
     flex-wrap:nowrap;gap:8px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));
@@ -1959,8 +1975,8 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
   .railThing{display:grid;gap:3px;width:100%;text-align:left;padding:5px 8px;border:1px solid transparent;border-radius:8px;background:none;font:600 var(--t-foot)/1.25 "Figtree",system-ui,sans-serif;color:var(--ink);cursor:pointer}
   .railThing:hover{background:var(--hover);border-color:var(--line)}
   .railThing .railThingCount{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;color:var(--soft);font-weight:400}
-  .work:not(.atHome) .railThing.main{background:var(--dblue);border-color:var(--dblue);color:#fff}
-  .railThing.main .railThingCount{color:inherit}
+  /* Round 18 walk: a dark fill in a list reads as a second selection beside the wash of the one shown. The next thing is outlined, like a button to press. */
+  .work:not(.atHome) .railThing.main{background:var(--paper);border:1.5px solid var(--dblue);color:var(--ink)}
 }
 .reviewBoard{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px;margin:8px 0 16px;align-items:start}
 .reviewCard.decided .btn.on:disabled{background:color-mix(in srgb,var(--hl,var(--c)) 45%,var(--paper));border-color:var(--ink);color:var(--ink)}
@@ -1989,11 +2005,8 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .reviewDone{margin:0;color:var(--soft)}
 .reviewOutsideList{margin:0;padding-left:20px;display:grid;gap:12px}
 @media (min-width:1024px){
-  .work:not(.atHome) .railThing[aria-current="true"]:not(.main){background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
+  .work:not(.atHome) .railThing[aria-current="true"]{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
   .work:not(.atHome):has(.railThings) .challengePick{display:none}
-}
-@media (min-width:1024px){
-  .work:not(.atHome) .railThing.main[aria-current="true"]{box-shadow:inset 4px 0 0 var(--lblue)}
 }
 
 /* Design round 53: the analysis of each theme, written in the report step,
@@ -2138,7 +2151,6 @@ th small.readOf .ruler{width:100%;max-width:90px}
   .work:not(.atHome) .railThing{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:6px;row-gap:2px;padding:4px 8px}
   .work:not(.atHome) .railThing .railThingCount{display:contents}
   .work:not(.atHome) .railThing .railThingCount > span{grid-column:2;grid-row:1;color:var(--soft);font-weight:400}
-  .work:not(.atHome) .railThing.main .railThingCount > span{color:inherit}
   .work:not(.atHome) .railThing .railThingCount .ruler{grid-column:1 / -1;grid-row:2}
   .work:not(.atHome) .route .projectButtons .btn,
   .work:not(.atHome) .route .bracketFoot .btn{min-height:30px}
@@ -2218,8 +2230,6 @@ fieldset.countAs label{display:block;margin:4px 0}
 .thingRing{display:inline-grid;width:16px;height:16px;flex:none;justify-self:end}
 .thingRing svg{width:16px;height:16px}
 .thingRing .ring .track{stroke-width:2.5}
-.railThing.main .thingRing .ring .track{stroke:color-mix(in srgb,#fff 60%,transparent)}
-.railThing.main .thingRing .ring .arc{stroke:#fff}
 @media (min-width:1024px){
   .work:not(.atHome) .railThing{grid-template-columns:minmax(0,1fr) auto auto}
   .work:not(.atHome) .railThing .railThingCount .thingRing{grid-column:3;grid-row:1}
@@ -2258,6 +2268,7 @@ summary.btn::-webkit-details-marker{display:none}
 @media (min-width:600px){
   .routeLine.across{grid-auto-columns:minmax(min-content,1fr);overflow-x:auto}
   .routeLine.across > .stop{overflow-wrap:normal;word-break:normal}
+  .routeLine.across .stopName{hyphens:manual;overflow-wrap:normal} /* round 18 walk: "De-iden-tify" broke mid-word */
 }
 /* R16-C: a variable with many values wraps its values onto several lines;
    its name sits level with the first line, not in the middle of the block,
@@ -2446,3 +2457,17 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .propAnswer .quote{margin:0;font-size:var(--t-sub);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .propPlaces{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;justify-self:stretch}
 .propPlaces button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Round 78 (first-hour trust): the reversibility mark under the first
+   question, and the steps only the picked kind has, ringed in orange. */
+.laterLine{margin:2px 0 8px}
+.laterLine .laterMark{margin-left:0}
+.ownStep{display:inline-block;outline:2px solid var(--orange);outline-offset:2px;border-radius:6px}
+.ownKey{font-weight:400;padding:0 6px;margin-left:8px}
+#nextStep[data-after-round]{display:none} /* round 78: the round's foot holds the move on */
+/* Round 18 walk: on Interpreting the whole matrix scrolls inside its own
+   frame, like a spreadsheet, with the codes' row and the students' column
+   kept in view, so a full matrix no longer makes the step 12 windows long. */
+.matrixWhole .matrixTable{max-height:calc(100vh - 140px);overflow:auto;position:relative} /* holds the hidden "not indexed" labels inside the frame */
+.matrixWhole .matrixTable thead th{position:sticky;top:0;z-index:2;background:var(--paper)}
+.matrixWhole .matrixTable thead th:first-child{z-index:3}

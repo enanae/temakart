@@ -16,6 +16,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { serveDist } from './lib/serveDist.mjs';
 import { variants } from './routes.mjs';
+import { fillReturning } from './lib/returning.mjs';
 
 const playwright = createRequire(import.meta.url)('playwright');
 const OUT = process.env.OUT || '/tmp/doors';
@@ -41,31 +42,6 @@ async function setUp(page, variant) {
   await sleep(300);
   await page.getByRole('button', { name: /^(Use this method|Start reading)$/ }).click();
   await page.waitForSelector('#stepHead', { timeout: 30000 });
-}
-
-async function fillProject(page) {
-  const { buildReturning2 } = await import(process.env.STATE || '/mnt/project-files/user-tests/round-15/reentry_state2.mjs').catch(() => ({}));
-  if (!buildReturning2) return false;
-  await page.getByRole('button', { name: 'Overview' }).filter({ visible: true }).first().click();
-  await sleep(800);
-  const ids = await page.$$eval('.gridOpen', (bs) => bs.flatMap((b) => b.dataset.ids.split(' ')));
-  if (!ids.length) return false;
-  const key = await page.evaluate(() => Object.keys(localStorage).find((k) => /^temakart:/.test(k)));
-  const method = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).project.history.find((e) => e.about === 'method')?.text ?? '', key);
-  const state = buildReturning2({ ids, method: method.replace(/^Chose the method: /, ''), now: Date.now() });
-  await page.evaluate(({ k, state }) => {
-    const v = JSON.parse(localStorage.getItem(k));
-    const keep = v.project.history.filter((e) => e.about === 'method');
-    Object.assign(v.project, state, { history: [...keep, ...state.history], firstSample: null });
-    v.read = state.readAnswers; v.current = state.currentAnswer;
-    localStorage.setItem(k, JSON.stringify(v));
-  }, { k: key, state });
-  await page.reload();
-  await page.waitForSelector('#stepHead, .atHome', { timeout: 30000 });
-  const go = page.getByRole('button', { name: /^Continue at / }).filter({ visible: true }).first();
-  if (await go.count()) await go.click();
-  await page.waitForSelector('#stepHead', { timeout: 30000 });
-  return true;
 }
 
 const steps = (page) => page.$$eval('.routeStep', (bs) => bs.filter((b) => b.getClientRects().length && b.dataset.label).map((b) => b.dataset.label));
@@ -154,7 +130,7 @@ async function main() {
       await page.goto(origin);
       await page.waitForFunction(() => crossOriginIsolated, null, { timeout: 10000 }).catch(() => {});
       await setUp(page, variant);
-      if (variant.label !== 'gt/computational') await fillProject(page);
+      if (variant.label !== 'gt/computational') await fillReturning(page);
       const labels = await steps(page);
       for (const label of labels) {
         await openStep(page, label);

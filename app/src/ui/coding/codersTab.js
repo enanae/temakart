@@ -12,10 +12,10 @@ import { usesVariables } from '../../core/variables.js';
 import { agreementRule, AGREEMENT } from '../../core/kindRules.js';
 import { onlyTheirs, relevanceWords } from '../../core/coders.js';
 import { markedHtml, twoCodingsHtml, placeWords } from './parts.js';
+import { shareHtml, wireShare, wireBringIn, bookReportHtml } from './codebookTab.js';
 import { sampleStripSvg, dataFlowSvg, alphaScaleSvg, alphaRowsSvg } from './helpDrawings.js';
 
 const coding = (ws) => ws.routeNav.nameOf(['readCode'], 'the coding step');
-const codebook = (ws) => ws.routeNav.nameOf(['codeCards'], 'the Codebook step');
 
 function reportHtml(ws) {
   const r = ws.codersReport;
@@ -27,10 +27,12 @@ function reportHtml(ws) {
   return `<div class="notice" role="status"><span>Imported “${esc(fileName)}”: ${plural(answers, 'answer')} and ${plural(codes, 'code')} applied. You can go on coding where you left off.</span>${close}</div>`;
 }
 
+// Removal and merge audit (9 Dec, 19-user walk): the codebook is shared
+// here, where the step asks for it; it sent the person to the Codebook
+// step and back. Your partner imports it here too.
 function sharePart(ws) {
   return `<li class="coderPart"><h3>Share the codebook</h3>
-    <p class="small">Export it on ${codebook(ws)}; your partner imports it there.</p>
-    <div class="nav"><button class="btn small go" id="toBook" data-focus="toBook">Go to ${codebook(ws)}</button></div></li>`;
+    ${shareHtml(ws)}</li>`;
 }
 
 // Design round 43: the sample is the first answers of the coding step's
@@ -52,9 +54,9 @@ function samplePart(ws) {
   return `<div class="sampleLine">
       <label class="small" for="sampleSize">Sample</label>
       <input class="field sampleSize" type="number" min="1" max="${total}" id="sampleSize" data-focus="sampleSize" value="${size}">
-      <span class="small">answers of ${total}${skip.length ? ' outside the first sample' : ''}${earlier ? `${skip.length ? ' and' : ''} not in earlier rounds’ samples` : ''} (${shareOf(size, total)}), in random order, the same for your partner. Lacy and Riffe (1996): at least ${least}.</span></div>
+      <span class="small">answers of ${total}${skip.length ? ' outside the first sample' : ''}${earlier ? `${skip.length ? ' and' : ''} not in earlier rounds’ samples` : ''} (${shareOf(size, total)}), the same for your partner.</span></div>
     ${sampleStripSvg(size, total, least)}
-    <p data-help="Reliability sample">Answers come in a fixed random order made from each answer’s id, so your partner gets the same sample. Answers of the first sample are left out: agreement on them would look better than it is. The size travels with your codebook file. <span class="small">O’Connor and Joffe 2020 (10 to 25 %); Neuendorf 2017 (at least 50); Lacy and Riffe 1996 (95 % confidence of at least 85 % agreement, if 90 % in the sample).</span></p>
+    <p data-help="Reliability sample">Answers come in a fixed random order made from each answer’s id, so your partner gets the same sample. Answers of the first sample are left out: agreement on them would look better than it is. The size travels with your codebook file. The strip marks the least size for this file. <span class="small">O’Connor and Joffe 2020 (10 to 25 %); Neuendorf 2017 (at least 50); Lacy and Riffe 1996 (95 % confidence of at least 85 % agreement, if 90 % in the sample).</span></p>
     <div class="nav"><button class="btn small ${done ? '' : 'go '}" id="codeSample" data-focus="codeSample">${recoding ? 'Code the sample again' : 'Code the sample'}</button>${count}</div>`;
 }
 
@@ -68,6 +70,16 @@ function onlySampleBox(ws) {
   return `<label class="toggle small"><input type="checkbox" id="onlySample" data-focus="onlySample"${on ? ' checked' : ''}> Only the ${plural(sample.ids.length, 'answer')} of the sample</label>`;
 }
 
+// Round 18 walk: "fingerprints" was among the hardest words for new
+// readers, and "800 answers" beside a sample of 108 left them unsure what
+// is sent. Say what the file holds in the reader's own terms, and that a
+// sample, once started, narrows it.
+// Backlog 9.3 (route check word budget): one sentence; that a started
+// sample narrows the file is said under Help.
+function fileHolds(seen, kept) {
+  return `The coding file holds, for each of the ${plural(seen, 'answer')}${kept ? ' of the sample' : ''} you have looked at, its id, your codes and a check that you both have the same answer; never its text or memos.`;
+}
+
 function savePart(ws) {
   const sample = ws.project.coders.sample;
   const kept = sample && (ws.coderOnlySample ?? true) ? new Set(sample.ids) : null;
@@ -76,9 +88,9 @@ function savePart(ws) {
   const checks = (ws.project.computerTools?.patterns ?? []).some((p) => p.sample?.length);
   return `<li class="coderPart"><h3>Code the sample alone, then export your coding file</h3>
     ${samplePart(ws)}
-    <p class="small">The coding file holds ids, fingerprints and your codes for the ${plural(seen, 'answer')} you have looked at${kept ? ' in the sample' : ''}, never interview text or memos.</p>
+    <p class="small">${fileHolds(seen, kept)}</p>
     ${onlySampleBox(ws)}
-    <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have looked at, the answer id, a fingerprint of the answer and your codes. It never holds interview text or memos.</p>
+    <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have looked at, the answer id, your codes and a check that you both have the same answer. It never holds interview text or memos. Once you start the sample, it holds only the sample’s answers.</p>
     <label class="cardField"><span>Your name or initials, so the two files can be told apart</span>
       <input class="field" id="coderName" data-focus="coderName" value="${esc(ws.project.coders.me)}" autocomplete="off" maxlength="40"></label>
     <div class="nav"><button class="btn small make" id="saveCoding" data-focus="saveCoding"${seen || checks ? '' : ' disabled'}>Export my coding file</button>
@@ -152,7 +164,12 @@ function scoresToCome(ws) {
   const dash = '<td><span aria-hidden="true">–</span><span class="srOnly">not yet</span></td>';
   const row = (name, foot = false) => `<tr><th scope="row">${foot ? '<b>All codes</b>' : esc(name)}</th>${dash.repeat(3)}</tr>`;
   const codes = ws.project.codes.names();
-  return `<h3 class="unitHead" id="answerTitle">Agreement scores</h3>${SCORES_HELP}<div class="satTable alphaTable"><table aria-labelledby="answerTitle">
+  // Round 18 walk (fresh eyes, quantitative): no alpha and no target in
+  // sight before the partner's file comes. The empty scale shows where
+  // alpha will land and what counts (Krippendorff 2004); with a set bar,
+  // the bar's own scale already shows it.
+  const scale = hasBar(ws) && ws.project.coders.bar ? '' : alphaScaleSvg(null);
+  return `<h3 class="unitHead" id="answerTitle">Agreement scores</h3>${SCORES_HELP}${scale}<div class="satTable alphaTable"><table aria-labelledby="answerTitle">
     <thead><tr><th scope="col">Code</th>${SCORE_HEADS}</tr></thead>
     <tbody>${codes.map((c) => row(c)).join('')}</tbody>${usesVariables(ws.project.method) ? '' : `<tfoot>${row('', true)}</tfoot>`}</table></div>`;
 }
@@ -327,12 +344,13 @@ function comparePart(ws) {
 
 export function renderCodersTab(body, ws) {
   const step = ws.routeNav.step?.tool === 'intercoder' ? ws.routeNav.step.label : 'Second coder';
-  body.innerHTML = `${reportHtml(ws)}<div class="cmpTop"><div><h2 class="toolHead">${esc(step)}</h2>
+  body.innerHTML = `${bookReportHtml(ws)}${reportHtml(ws)}<div class="cmpTop"><div><h2 class="toolHead">${esc(step)}</h2>
     ${dataFlowSvg()}</div></div>
     <ol class="coderParts">${sharePart(ws)}${savePart(ws)}${comparePart(ws)}</ol>`;
   wireCompare(body, ws);
   $('#codersClose', body)?.addEventListener('click', () => ws.closeCodersReport());
-  $('#toBook', body).onclick = () => ws.showTab('codebook', 'panel-share');
+  wireShare(body, ws);
+  wireBringIn(body, ws);
   const name = $('#coderName', body);
   name.onchange = () => ws.setCoderName(name.value);
   name.onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); name.blur(); } };

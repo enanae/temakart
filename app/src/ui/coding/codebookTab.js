@@ -18,11 +18,15 @@ import { partsDecorator } from './parts.js';
 // this browser like the interview file, and only the codes, definitions,
 // rules and matched example answers are kept. A REFI-QDA codebook (.qdc)
 // from NVivo, ATLAS.ti, MAXQDA or QualCoder is read the same way.
-const BRING_IN = `<label class="btn small make fileBtn">Import a codebook
+export const BRING_IN = `<label class="btn small make fileBtn">Import a codebook
     <input type="file" id="codebookFile" data-focus="bringInBook" accept=".xlsx,.xls,.ods,.csv,.qdc" class="srOnly"></label>`;
 
 // Epic F1: "Share the codebook" opens a panel that says what the file
 // holds and saves it to the person's downloads.
+// Removal and merge audit (9 Dec): where the route has a Second coder
+// step, sharing the codebook happens there, in place, not one step away.
+const coderStep = (ws) => ws.routeNav?.steps?.find((s) => s.tool === 'intercoder') ?? null;
+
 function shareButton(ws) {
   const open = ws.bookPanel === 'share';
   return `<button class="btn small${open ? ' on' : ''}" id="shareBook" data-focus="panel-share" aria-expanded="${open}">Share the codebook</button>`;
@@ -43,13 +47,16 @@ function sharePanel(ws) {
   </div>`;
 }
 
+// The share button and its panel, for the Second coder step.
+export const shareHtml = (ws) => `<div class="nav">${shareButton(ws)}${BRING_IN}</div>${sharePanel(ws)}`;
+
 // The route's name for the coding step.
 const coding = (ws) => ws.routeNav.nameOf(['readCode'], 'the coding step');
 
-function reportHtml(ws) {
+export function bookReportHtml(ws) {
   const r = ws.bookReport;
   if (!r) return '';
-  if (r.saved) return `<div class="notice" role="status"><span>Saved “${esc(r.saved)}” to your downloads. Send it to your partner, who imports it on the Codebook step.</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
+  if (r.saved) return `<div class="notice" role="status"><span>Saved “${esc(r.saved)}” to your downloads. Send it to your partner, who imports it on the ${esc(coderStep(ws)?.label ?? 'Codebook')} step.</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
   if (r.error) return `<div class="notice" role="alert"><span>The codebook could not be read: ${esc(r.error)}</span><button class="btn small" id="reportClose" data-focus="reportClose">Close</button></div>`;
   const parts = [r.codes || !r.terms ? `Imported ${plural(r.codes, 'code')} from “${esc(r.fileName)}”${r.added ? `, ${r.added} of them new` : ''}.` : `From “${esc(r.fileName)}”:`];
   if (r.terms) parts.push(`${plural(r.terms, 'search term word')} added to your search terms.`);
@@ -429,7 +436,7 @@ export function renderCodebookTab(body, ws) {
     const how = fromTheory
       ? 'Write the codes from your theory or framework in the field above, one at a time, then write what each one means.'
       : `Codes you add in ${coding(ws)} show here, where you can write what each one means.`;
-    body.innerHTML = `${reportHtml(ws)}${selectionHtml(ws)}${defineHtml(ws)}<div class="empty"><h2 class="toolHead">Codebook</h2><p>No codes yet. ${how} If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can bring it in.</p>
+    body.innerHTML = `${bookReportHtml(ws)}${selectionHtml(ws)}${defineHtml(ws)}<div class="empty"><h2 class="toolHead">Codebook</h2><p>No codes yet. ${how} If you have a codebook as a spreadsheet, with the columns Code, Definition, Example and Coding rule, you can bring it in.</p>
       <div class="nav">${fromTheory ? '' : `<button class="btn small go" id="toCode" data-focus="toCode">Go to ${coding(ws)}</button>`}${BRING_IN}</div></div>`;
     $('#toCode', body)?.addEventListener('click', () => ws.showTab('code', 'quote'));
     wireBringIn(body, ws);
@@ -438,9 +445,9 @@ export function renderCodebookTab(body, ws) {
     return;
   }
   const head = ws.keepsCodebook()
-    ? `<div><h2 class="toolHead">Codebook</h2></div><div class="nav">${BRING_IN}${shareButton(ws)}</div>`
+    ? `<div><h2 class="toolHead">Codebook</h2></div><div class="nav">${BRING_IN}${coderStep(ws) ? '' : shareButton(ws)}</div>`
     : '<div><h2 class="toolHead">Your codes</h2><span data-help="">What each code means in your words, its answers and your memos about it.</span></div>';
-  body.innerHTML = `${reportHtml(ws)}<div class="cmpTop">${head}</div>
+  body.innerHTML = `${bookReportHtml(ws)}<div class="cmpTop">${head}</div>
     ${sharePanel(ws)}${selectionHtml(ws)}${defineHtml(ws)}
     <div class="book bench">${codeList(ws, code)}${card(ws, code)}</div>`;
   wire(body, ws, code);
@@ -448,7 +455,7 @@ export function renderCodebookTab(body, ws) {
   wireSelection(body, ws);
 }
 
-function wireBringIn(body, ws) {
+export function wireBringIn(body, ws) {
   const input = $('#codebookFile', body);
   if (!input) return; // no codebook file where the method keeps no codebook
   input.onchange = async () => {
@@ -458,7 +465,7 @@ function wireBringIn(body, ws) {
   $('#reportClose', body)?.addEventListener('click', () => ws.closeBookReport());
 }
 
-function wireShare(body, ws) {
+export function wireShare(body, ws) {
   $('#shareBook', body)?.addEventListener('click', () => ws.showBookPanel('share', 'shareSave'));
   $('#shareCancel', body)?.addEventListener('click', () => ws.showBookPanel('share', 'panel-share'));
   $('#shareQuoting', body)?.addEventListener('change', (event) => { ws.shareQuoting = event.target.checked; });

@@ -97,13 +97,15 @@ export class Familiarisation {
 // reading one student at a time, answers when reading by question. The
 // one count the reader, the list of steps and its ring all show.
 // answers: the answers in reach (the first sample while there is one).
-export function readingProgress(fam, answers, mode) {
+// read: the set of answers read anywhere (Project.readIds); fam.seen alone
+// when not given.
+export function readingProgress(fam, answers, mode, read = fam.seen) {
   if (mode === MODES.INTERVIEW) {
     const whole = new Map();
-    for (const a of answers) whole.set(a.personId, (whole.get(a.personId) ?? true) && fam.seen.has(a.id));
+    for (const a of answers) whole.set(a.personId, (whole.get(a.personId) ?? true) && read.has(a.id));
     return { done: [...whole.values()].filter(Boolean).length, of: whole.size, unit: 'student' };
   }
-  return { done: answers.filter((a) => fam.seen.has(a.id)).length, of: answers.length, unit: 'answer' };
+  return { done: answers.filter((a) => read.has(a.id)).length, of: answers.length, unit: 'answer' };
 }
 
 const groupKey = (question, order) => `${order}\u0000${question}`;

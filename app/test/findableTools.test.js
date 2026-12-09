@@ -48,3 +48,25 @@ test('quantitative content analysis: another code can be the columns in the coun
   assert.match(read('ui/coding/compareTab.js'), /switcher\(ws, againstButton\(ws\)/);
   assert.match(read('ui/coding/variablesView.js'), /Another code \(co-occurrence\)/);
 });
+
+// Backlog 6.6: two ordinal variables together get Kendall's tau-b.
+test('codes together: two ordinal variables are tested with Kendall’s tau-b, not chi-square', () => {
+  const codes = {};
+  const levels = ['Low', 'Mid', 'High'];
+  const pairs = [[0, 0], [0, 0], [0, 1], [1, 1], [1, 1], [1, 2], [2, 2], [2, 2], [2, 1], [0, 0], [1, 1], [2, 2]];
+  pairs.forEach(([x, y], k) => { codes[`a${k}`] = [`Effort ${levels[x]}`, `Grade ${levels[y]}`]; });
+  const project = new Project({ method: QUANT, codes });
+  for (const name of ['Effort', 'Grade']) {
+    const v = project.categories.create(name);
+    for (const level of levels) project.categories.move(`${name} ${level}`, v.id);
+    v.measurement = 'ordinal';
+  }
+  const list = measures(project);
+  const [effort, grade] = ['Effort', 'Grade'].map((n) => list.find((m) => m.name === n));
+  const answers = pairs.map((_, k) => ({ id: `a${k}`, personId: `p${k}`, question: 1 }));
+  const tab = crossMeasures(project, effort, grade, { answers, isRead: () => true });
+  assert.equal(tab.test.kind, 'tau');
+  assert.ok(tab.test.tau > 0.6);
+  const nominal = crossMeasures(project, { ...effort, ordinal: false }, grade, { answers, isRead: () => true });
+  assert.ok('chi2' in nominal.test);
+});

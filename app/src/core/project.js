@@ -219,6 +219,13 @@ export class Project {
   notNowMethod() { this.methodNoteSeen = true; }
 
 
+  // Round 18 walk cause 3 (Lane B): the overview said "You have read 800",
+  // the step list "0 of 200 students read", the data panel "68% read". Every
+  // count of what was read uses this one set: answers opened while coding and
+  // answers read in Familiarisation. (Group tables still count students read
+  // while coding: reading without coding says nothing about a code's absence.)
+  readIds() { return new Set([...this.readAnswers, ...this.familiarisation.seen]); }
+
   toJSON() {
     return {
       routes: ROUTES_VERSION,
