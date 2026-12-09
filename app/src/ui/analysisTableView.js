@@ -6,7 +6,9 @@
 // for the appendix, and they are copied with the total number of rows. The
 // file with every row (and every other judgement) is saved under Exports.
 // It sits in Draft and exports, beside the methods section draft, and the
-// Report step and the coding screen open it there.
+// Report step and the coding screen open it there. Cells holding the
+// person's data (their answers, condensations, codes) carry data-own, so
+// the route check's word budget leaves them out, as it does answer text.
 import { $, $$, esc } from './dom.js';
 import { plural } from './plural.js';
 import { analysisRows, shownLevels, examplesOf } from '../core/analysisTable.js';
@@ -36,9 +38,9 @@ function rowHtml(ws, row, levels, context) {
   const cells = [`Student ${esc(row.student)}`, esc(row.meaningUnit), condensed, code, ...levels.map((l) => esc(row[l]))];
   return `<tr${chosen ? ' class="example"' : ''}>
     <td><input type="checkbox" data-example="${esc(row.key)}" data-focus="example-${esc(row.key)}"${chosen ? ' checked' : ''} aria-label="Example row: ${esc(row.meaningUnit.slice(0, 40))}"></td>
-    ${cells.map((c, i) => (i ? `<td data-l="${esc(heads[i])}">${c}</td>` : `<td class="rowWho">${c}</td>`)).join('')}
+    ${cells.map((c, i) => (i ? `<td data-l="${esc(heads[i])}" data-own>${c}</td>` : `<td class="rowWho">${c}</td>`)).join('')}
     <td><button class="btn small show showHide" data-whole="${esc(row.key)}" data-focus="whole-${esc(row.key)}" aria-expanded="${open}">Whole answer</button></td></tr>
-    ${open ? `<tr class="wholeRow"><td></td><td colspan="${cells.length + 1}">${wholeHtml(ws, row, context)}</td></tr>` : ''}`;
+    ${open ? `<tr class="wholeRow"><td></td><td colspan="${cells.length + 1}" data-own>${wholeHtml(ws, row, context)}</td></tr>` : ''}`;
 }
 
 // The whole answer with the meaning unit marked, placeholders in.
