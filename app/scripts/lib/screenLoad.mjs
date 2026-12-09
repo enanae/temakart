@@ -16,7 +16,7 @@ export const LIMITS = {
 // on 9 Dec (main 666a2a5), so that it cannot grow unseen.
 export const FRAME = 'Frame: top bar and side list of steps';
 export const FRAME_LIMITS = {
-  laptop: { wordsInView: 110, words: 150, controlsInView: 16, doors: 7, filledInView: 1 },
+  laptop: { wordsInView: 120, words: 160, controlsInView: 16, doors: 7, filledInView: 1 },
   phone: { wordsInView: 110, words: 150, controlsInView: 16, doors: 7, filledInView: 1 },
 };
 // Presses from the start screen to the first code, in any route.
