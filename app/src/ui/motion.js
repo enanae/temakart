@@ -78,8 +78,9 @@ const far = (from, to) => !inView(from) || !inView(to)
 // Travels from where it was if that is far, then marks; near, only marks.
 export function travel(el, from) {
   if (!el) return;
+  if (!from || reduced()) { mark(el); return; } // no layout read: nothing travels
   const to = el.getBoundingClientRect();
-  if (!from || reduced() || !far(from, to)) { mark(el); return; }
+  if (!far(from, to)) { mark(el); return; }
   const animation = el.animate(
     [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, { transform: 'none' }],
     { duration: token('--m-travel', 300), easing: ease() },
