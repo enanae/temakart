@@ -150,17 +150,17 @@ function checkHtml(ws, variable, state) {
   const weak = weakGroups(point);
   const few = unjudged(point);
   const good = point.alpha !== null && point.alpha >= GOOD && !weak.length;
-  const apply = !point.coded ? '<p class="small">At this setting the computer is sure of no answer left.</p>'
+  const apply = !point.coded ? '<p class="small">At this confidence no answer left is coded by the computer.</p>'
     : good ? `<button class="btn make" id="machineApply" data-focus="machineApply">Apply to ${plural(point.coded, 'answer')}</button>`
       : `<p class="small warn">${point.alpha === null || point.alpha < GOOD ? `Alpha ${point.alpha === null ? 'cannot be judged' : point.alpha.toFixed(2)} overall` : `Under ${GOOD.toFixed(1)} in ${weak.join(', ')}`}.</p>
         <div class="nav"><button class="btn small" id="machineApply" data-focus="machineApply" data-anyway>Apply anyway</button><span class="small">or keep coding “${esc(variable.name)}” yourself</span></div>`;
   return `<div class="machineCheck">
-    <label class="small" for="machineSure">How sure, at least: <b id="machineSureOut">${Math.round(t * 100)} %</b>${check.best === null ? '' : t === check.best ? ' <span class="small">(the surest setting needed for 0.800 in every group and question)</span>' : ''}</label>
+    <label class="small" for="machineSure">Confidence, at least: <b id="machineSureOut">${Math.round(t * 100)} %</b>${check.best === null ? '' : t === check.best ? ' <span class="small">(the confidence needed for 0.800 in every group and question)</span>' : ''}</label>
     <input type="range" id="machineSure" data-focus="machineSure" min="0.5" max="0.99" step="0.01" value="${t}" aria-valuetext="${Math.round(t * 100)} %: the computer codes ${point.coded}, alpha ${point.alpha === null ? 'cannot be judged' : point.alpha.toFixed(2)}">
     ${stripSvg(point.coded, state.inputs.left.length)}
     ${dotsSvg(point)}${tableHtml(point)}
     ${few.length ? `<p class="small">Too few held-out answers to judge ${few.join(', ')}.</p>` : ''}
-    <p data-help="Machine-assisted coding">For each answer you coded, a model that did not learn from it says which value it would apply and how sure it is (5-fold cross-validation, multinomial logistic regression on the embeddings). The dots are Krippendorff’s alpha between you and the computer on the answers it is sure of, per group and, where the variable applies to more than one question, per question (Q1, Q2 …), on the same scale as your agreement test. A group or question under 0.800 would bias a comparison between them (TeBlunthuis, Hase and Chan 2024). The computer codes a variable only on the questions it applies to. Surer means fewer answers coded by the computer and better agreement (Schonlau and Couper 2016). The computer never codes “no value”, and never a value with fewer than ${MIN_EXAMPLES} examples: those answers stay with you.</p>
+    <p data-help="Machine-assisted coding">For each answer you coded, a model that did not learn from it says which value it would apply and with what confidence (5-fold cross-validation, multinomial logistic regression on the embeddings). The dots are Krippendorff’s alpha between you and the computer on the answers it codes at that confidence, per group and, where the variable applies to more than one question, per question (Q1, Q2 …), on the same scale as your agreement test. A group or question under 0.800 would bias a comparison between them (TeBlunthuis, Hase and Chan 2024). The computer codes a variable only on the questions it applies to. Higher confidence means fewer answers coded by the computer and better agreement (Schonlau and Couper 2016). The computer never codes “no value”, and never a value with fewer than ${MIN_EXAMPLES} examples: those answers stay with you.</p>
     ${apply}</div>`;
 }
 
@@ -191,7 +191,7 @@ function runsHtml(ws, variable) {
   const runs = ws.project.machine.runs.filter((r) => r.variable === variable.name && !r.undone);
   if (!runs.length) return '';
   const poor = (r) => r.spot?.done && ((r.spot.alpha !== null && r.spot.alpha < GOOD) || r.spot.groups.some((g) => g.alpha !== null && g.alpha < GOOD));
-  return `<ul class="machineRuns">${runs.map((r) => `<li><span class="small">${new Date(r.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}: the computer coded ${plural(r.share?.coded ?? Object.keys(r.codes).length, 'answer')}, at least ${Math.round(r.threshold * 100)} % sure. Dashed until you open them.</span>
+  return `<ul class="machineRuns">${runs.map((r) => `<li><span class="small">${new Date(r.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}: the computer coded ${plural(r.share?.coded ?? Object.keys(r.codes).length, 'answer')}, at a confidence of at least ${Math.round(r.threshold * 100)} %. Dashed until you open them.</span>
     ${spotHtml(ws, r)}<button class="btn small ${poor(r) ? 'make' : 'back'}" data-undo-run="${esc(r.id)}" data-focus="undo-${esc(r.id)}">Undo this run</button></li>`).join('')}</ul>`;
 }
 
@@ -212,7 +212,7 @@ export function machineViewHtml(ws) {
   const state = ws.machineChecks?.[variable.id];
   const fresh = state && state.labelled === inputs.labelled.length && state.left === inputs.left.length;
   const coded = fresh ? pointAt(state.check, ws.machineT?.[variable.id] ?? state.check.best ?? 0.9).coded : null;
-  const body = !c.ok ? '<p class="small">The computer is offered once every condition is met.</p>'
+  const body = !c.ok ? '<p class="small">Machine-assisted coding can be switched on once every condition is met.</p>'
     : fresh ? checkHtml(ws, variable, { ...state, inputs })
       : `<div class="nav"><button class="btn go" id="machineRun" data-focus="machineRun"${ws.machineRunning === variable.id ? ' disabled' : ''}>${state ? 'Check again with your new codes' : 'Check the computer'}</button><span class="small" id="machineBusy" role="status">${ws.machineRunning === variable.id ? BUSY : ''}</span></div>`;
   return `<div class="machineView" data-computer="machineCoding">
@@ -284,7 +284,7 @@ export function wireMachineView(body, ws) {
   for (const b of $$('[data-undo-run]', body)) {
     b.onclick = () => {
       const off = ws.project.undoMachineRun(b.dataset.undoRun);
-      ws.say?.(`Took ${plural(off, 'computer code')} off.`);
+      ws.say?.(`Removed ${plural(off, 'computer code')}.`);
       ws.focusNext('machineRun');
       ws.changed();
     };

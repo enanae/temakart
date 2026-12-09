@@ -149,8 +149,8 @@ export function quoteOfLine(deid, units, shown, unitId, at, end) {
 export function studiedWordsWorkbook(project, tables, { numbers, answersById, groupNames, leaveOut = new Set() }) {
   const texts = [];
   const add = (text, where) => { texts.push({ text, where }); return text; };
-  const groupHeads = tables[0]?.groups.map((g) => [`${g.label}: uses`, `${g.label}: students (of ${g.of})`, `${g.label}: % of students`, `${g.label}: uses per 1,000 words`]).flat() ?? [];
-  const counts = [['Word', 'Search term name', 'Words and forms you added', 'Forms joined by the dictionary', 'Frequency', 'Students', '% of students', 'Uses per 1,000 words', ...groupHeads, 'Codes on the uses (students)', 'Uses not coded yet', 'Blind check: hits that fit', 'Blind check: answers without a hit that fit'],
+  const groupHeads = tables[0]?.groups.map((g) => [`${g.label}: uses`, `${g.label}: students (of ${g.of})`, `${g.label}: % of students`, `${g.label}: frequency per 1,000 words`]).flat() ?? [];
+  const counts = [['Word', 'Search term name', 'Words and forms you added', 'Forms joined by the dictionary', 'Frequency', 'Students', '% of students', 'Frequency per 1,000 words', ...groupHeads, 'Codes on the uses (students)', 'Uses not coded yet', 'Blind check: hits that fit', 'Blind check: answers without a hit that fit'],
     ...tables.map((t) => [add(t.word, 'studied word'), add(t.name ?? t.word, 'search term name'), t.forms.map((f) => add(f, 'form added')).join(', '), (t.joined ?? []).map((f) => add(f.form, 'form joined')).join(', '), t.uses, t.students, t.share ?? '', t.per1000 ?? '',
       ...t.groups.flatMap((g) => [g.uses, g.students, g.share ?? '', g.per1000 ?? '']),
       t.meanings.map((m) => `${add(project.deid.shown(m.code, null), 'code name')} (${m.students})`).join('; '), t.uncoded ?? '',
@@ -163,7 +163,7 @@ export function studiedWordsWorkbook(project, tables, { numbers, answersById, gr
     }))];
   return { texts, sheets: [{ name: 'Word counts', rows: counts }, { name: 'Concordance lines', rows: lines }, { name: 'About', rows: [
     ['About', ''],
-    ['Word counts', 'Uses and students for each word studied, in all answers and in each group, by the counting rules: the word, its other forms when all forms of a word count together (lemmatisation), and the words and forms added in the concordance (a * matches any letters). Students are also shown as a share of the students in the group, and uses per 1,000 words the group wrote, since answers differ in length. Words hidden by de-identification are not counted.'],
+    ['Word counts', 'Uses and students for each search term, in all answers and in each group, by the counting rules: the word, its other forms when all forms of a word count together (lemmatisation), and the words and forms added in the concordance (a * matches any letters). Students are also shown as a share of the students in the group, and frequency per 1,000 words the group wrote, since answers differ in length. Words hidden by de-identification are not counted.'],
     ['Codes', 'The codes on the sentence that holds each use, and codes on the whole answer: what the uses were read to mean (latent content, Hsieh and Shannon 2005). Uses not coded yet are counted apart.'],
     ['Concordance lines', 'The quotes chosen that hold a use of the word.'],
   ] }] };

@@ -47,7 +47,7 @@ test('theories and surprises are kept with the project and written in the audit 
   assert.equal(again.theories.byId(theory.id).name, 'Boundary objects (Star)');
   assert.ok(again.theories.isSurprising('a1', theory.id));
   const trail = again.history.entries.map((e) => e.text).join('\n');
-  assert.match(trail, /Brought a theory: Boundary objects, which predicts/);
+  assert.match(trail, /Added a theory I bring: Boundary objects, which predicts/);
   assert.match(trail, /Marked an answer from Student 4 as surprising for Boundary objects/);
   assert.match(trail, /renamed “Boundary objects” to “Boundary objects \(Star\)”/);
 });

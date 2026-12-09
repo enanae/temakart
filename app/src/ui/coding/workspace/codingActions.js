@@ -69,7 +69,7 @@ export class WorkspaceCoding {
     this.addCode(code, { draw: false });
     this.focusNext(focus);
     this.changed();
-    this.say(replaced.length ? `“${code}” in place of “${replaced.join('”, “')}”.` : `Code “${code}” added.`);
+    this.say(replaced.length ? `“${code}” in place of “${replaced.join('”, “')}”.` : `Coded “${code}”.`);
   }
 
   removeCode(code) {

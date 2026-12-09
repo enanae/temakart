@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { Project } from '../src/core/project.js';
 import { krippendorffAlpha, codeAgreement, codesOfBoth } from '../src/core/agreement.js';
 import { answerFingerprints, compareFingerprints } from '../src/core/fingerprint.js';
-import { codebookFileSheets, readCodebook, quoteFinder, FORMAT } from '../src/core/codebookFile.js';
+import { codebookFileSheets, readCodebook, quoteFinder, aboutOf, FORMAT } from '../src/core/codebookFile.js';
 import { readSheets, writeSheets } from '../src/file/workbook.js';
 
 const round = (x) => Math.round(x * 1000) / 1000;
@@ -95,7 +95,7 @@ test('F1: the codebook file holds codes, cards, settings and plain memos on code
   const about = Object.fromEntries(sheets[1].rows);
   assert.match(about['Memos that quote an answer'], /^1 memo quotes an answer, so it was left out\.$/);
   assert.equal(about['Method'], 'Thematic analysis, Coding reliability');
-  assert.equal(about['Interview file fingerprint'], 'abc123');
+  assert.equal(about['Data file fingerprint'], 'abc123');
   const ticked = JSON.stringify(codebookFileSheets(project, { fingerprint: 'abc123', answers, withQuoting: true }));
   assert.ok(ticked.includes('She wrote') && ticked.includes('are included') === false && ticked.includes('is included'));
 });
@@ -215,7 +215,7 @@ test('F4, design round 50: the loop line shows alpha as soon as the partner file
   const { bringInPartner } = await import('../src/core/coders.js');
   const project = new Project({ codes: { a: ['Time'], b: ['Money'] } });
   const loop = { evidence: 'agreement' };
-  assert.match(evidenceLines(project, loop, [])[0], /once your partner’s coding file is in/);
+  assert.match(evidenceLines(project, loop, [])[0], /once your partner’s coding file is imported/);
   bringInPartner(project, { coder: '', coding: { a: ['Time'], b: ['Time'] }, book: null }, 'x.xlsx');
   assert.match(evidenceLines(project, loop, [])[0], /^Krippendorff’s alpha, all codes: -?\d\.\d{3}, from 2 answers coded by both\.$/);
 });
@@ -265,4 +265,11 @@ test('Walk of 5 Dec, T6: the coding file names the embedding model, and a differ
   const older = new Project({ codes: { a: ['Time'] }, computerTools: { model: { id: 'x', version: '1' } } });
   bringInPartner(older, { ...file, model: '' }, 'old.xlsx');
   assert.equal(otherModel(older), null, 'a file from before says nothing, so nothing is claimed');
+});
+
+test('a codebook file saved before the phrasing audit (fingerprint key named after the interview file) still reads', () => {
+  const sheets = codebookFileSheets(sharedProject(), { fingerprint: 'abc123', answers, at: Date.UTC(2026, 11, 4) });
+  const about = sheets[1].rows.map(([key, value]) => [key === 'Data file fingerprint' ? ['Interview', 'file', 'fingerprint'].join(' ') : key, value]);
+  const old = [sheets[0], { name: sheets[1].name, grid: about }, sheets[2]];
+  assert.equal(aboutOf(old)?.fingerprint, 'abc123');
 });

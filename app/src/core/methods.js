@@ -19,7 +19,7 @@ export const TOOLS = Object.freeze([
   { id: 'familiarisation', note: 'Read the data before coding, one student or one question at a time, and note first ideas, without codes.', name: 'Familiarisation', built: true },
   { id: 'readCode', note: 'Read whole answers and code them, or parts of them, in your own words.', name: 'Read and code', built: true },
   { id: 'similar', note: 'Similar answers shown beside the answer you read.', name: 'Similar answers while reading', built: true },
-  { id: 'growTheme', note: 'Answers close in meaning to the ones you coded, but without the code yet; you say yes or no.', name: 'Code suggestions', built: true }, // design round 36: it suggests answers for codes, and comes before themes exist
+  { id: 'growTheme', note: 'Answers similar to the ones you coded, but without the code yet; you say yes or no.', name: 'Code suggestions', built: true }, // design round 36: it suggests answers for codes, and comes before themes exist
   { id: 'focusedCoding', note: 'Choose the most significant or frequent initial codes as focused codes, group others under them, then code the remaining answers with only those.', name: 'Focused coding', built: true, phase: true },
   { id: 'codeCards', note: 'A definition, an example and a coding rule for each code.', name: 'Codebook', built: true },
   { id: 'memos', note: 'Dated notes on codes, categories, answers and the project, and on how they relate.', name: 'Memos', built: true },
@@ -36,7 +36,7 @@ export const TOOLS = Object.freeze([
   { id: 'separates', note: 'Write how each category differs from the others.', name: 'What separates them (critical aspects)', built: true, unused: true },
   { id: 'defineCategories', note: 'Name each category and write what it is about and where it ends.', name: 'Defining and naming', built: true, phase: true },
   { id: 'preliminaryCoding', note: 'Code the first few students’ answers openly, in your own words, before you write the framework or template.', name: 'Preliminary coding', built: true, phase: true },
-  { id: 'reviewThemes', note: 'Every theme side by side: keep each answer that fits, take a code off, or move the answer to another theme; then see the answers you read that are in no theme.', name: 'Reviewing themes', built: true, phase: true },
+  { id: 'reviewThemes', note: 'Every theme side by side: keep each answer that fits, remove a code, or move the answer to another theme; then see the answers you read that are in no theme.', name: 'Reviewing themes', built: true, phase: true },
   { id: 'selectiveCoding', note: 'Choose the core category, tick the codes that relate to it, then code the remaining answers only for those (Glaser 1978).', name: 'Selective coding', built: true, phase: true },
   { id: 'relate', note: 'Compare two categories or codes side by side and write how they relate (theoretical or axial coding).', name: 'Relate categories and codes', built: true },
   { id: 'outcomeSpace', note: 'The categories in order, from the least to the most inclusive way of seeing, with what each level adds.', name: 'Outcome space', built: true, phase: true },
@@ -60,7 +60,7 @@ export const TOOLS = Object.freeze([
   // codes the rest where it is sure, after a check like a second coder's.
   // Quantitative content analysis only (onlyFor): it needs variables and a
   // codebook tested for agreement (expert panel, 8 Dec 2026).
-  { id: 'machineCoding', note: 'The computer learns from the answers you coded and codes the rest only where it is sure, after it is checked like a second coder, per variable and per group.', name: 'Machine-assisted coding', built: true, methodOnly: true, onlyFor: ['quant'] },
+  { id: 'machineCoding', note: 'The computer learns from the answers you coded and codes the rest only where its confidence is high enough, after it is checked like a second coder, per variable and per group.', name: 'Machine-assisted coding', built: true, methodOnly: true, onlyFor: ['quant'] },
   { id: 'intercoder', note: 'A second coder codes the same answers, or a share of them, alone; then you lay the two codings side by side, settle each difference, and, where your method uses it, compute agreement.', name: 'Second coder', built: true },
   { id: 'newCodesCurve', note: 'New codes per 20 answers coded: evidence for a saturation argument, never a verdict.', name: 'Saturation curve (new codes)', built: true },
   { id: 'groupsHidden', name: 'Blind coding (groups hidden)', built: true },
@@ -403,7 +403,7 @@ const free = (source) => ({ type: LOOP.FREE, source });
 const defined = (from, to, rule, end, evidence, source, note = '') => ({ type: LOOP.DEFINED, from, to, rule, end, evidence, source, note });
 const SATURATION = 'Theoretical sampling here means choosing which answers to read next, since the file is fixed.';
 const LOOPS = {
-  'qca/eloKyngas': free('Elo and Kyngäs (2008): abstraction is carried on as far as is reasonable; any step can be reopened.'),
+  'qca/eloKyngas': free('Elo and Kyngäs (2008): abstraction continues as far as is reasonable and possible; any step can be reopened.'),
   'qca/graneheim': free('Graneheim and Lundman (2004): move back and forth between the whole and its parts.'),
   'qca/malterud': free('Malterud (2012): in synthesising, go back to the whole data to check that the descriptions still hold (recontextualisation).'),
   'qca/mayringInductive': defined(0, 1, 'Revise the category definition after 10 to 50 percent of the answers, then work through all of them again.', 'The categories are revised', EVIDENCE.CHANGES, 'Mayring (2014)'),

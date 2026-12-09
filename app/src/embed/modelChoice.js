@@ -17,8 +17,8 @@ export const MODELS = Object.freeze([
     maxPieces: 128, // tokenizer_config.json model_max_length: longer texts are cut
     name: 'Full model',
     technical: 'paraphrase-multilingual-MiniLM-L12-v2 (sentence-transformers), 8-bit',
-    speed: 'Reads fastest.',
-    reads: 'Reads about 100 languages, in any alphabet.',
+    speed: 'Fastest.',
+    reads: 'Works with about 100 languages, in any alphabet.',
     memory: 'While it starts, this tab uses about 1 GB of memory (measured in Chrome).',
   },
   {
@@ -27,8 +27,8 @@ export const MODELS = Object.freeze([
     maxPieces: 128,
     name: 'Light model',
     technical: 'paraphrase-multilingual-MiniLM-L12-v2, with only the word pieces in Latin letters, 8-bit',
-    speed: 'Reads as fast as the full model.',
-    reads: 'Reads languages written in Latin letters (Norwegian, Sámi, English and other European languages) exactly as the full model does. Text in other alphabets, such as Cyrillic, Greek or Chinese, is read badly.',
+    speed: 'As fast as the full model.',
+    reads: 'Works with languages written in Latin letters (Norwegian, Sámi, English and other European languages) exactly as the full model does. Text in other alphabets, such as Cyrillic, Greek or Chinese, gets poor embeddings.',
     memory: 'While it starts, this tab uses about 0.7 GB of memory (measured in Chrome).',
   },
   {
@@ -39,7 +39,7 @@ export const MODELS = Object.freeze([
     technical: 'nb-sbert-v2-base (National Library of Norway, NbAiLab), 8-bit, Apache-2.0',
     reads: 'Made for Norwegian, bokmål and nynorsk. In our tests on made-up Norwegian interviews it found similar paragraphs more often than the full model (model bench, 4 Dec 2026).',
     memory: 'While it starts, this tab uses about 1 GB of memory (measured in Chrome).',
-    speed: 'Reads 3 to 4 times slower than the full model: the 200 made-up interviews took about 4 minutes instead of 1 on a computer with 2 cores.',
+    speed: '3 to 4 times slower than the full model: the 200 made-up interviews took about 4 minutes instead of 1 on a computer with 2 cores.',
     needsGb: 8,
   },
 ]);

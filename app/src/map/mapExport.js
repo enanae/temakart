@@ -52,7 +52,7 @@ function writeLines(g, lines, x, y, font = FONT) {
   return y + lines.length * LINE;
 }
 
-const captionOf = ({ modelId, kept }) => `Each dot is one answer, placed by the embedding model ${modelId} with UMAP (15 neighbours, minimum distance 0.1, seed 42). Dots close together were read as similar in meaning.${kept === null ? '' : ` The map keeps ${Math.round(kept * 100)}% of each answer's 5 closest answers from other students among its 5 closest dots.`} Gaps, and how big a clump looks, mean little.`;
+const captionOf = ({ modelId, kept }) => `Each dot is one answer, placed by the embedding model ${modelId} with UMAP (15 neighbours, minimum distance 0.1, seed 42). Dots close together have similar embeddings.${kept === null ? '' : ` The map keeps ${Math.round(kept * 100)}% of each answer's 5 closest answers from other students among its 5 closest dots.`} Gaps, and how big a clump looks, mean little.`;
 
 // The whole map, coloured by the first category of each answer's codes.
 // legend: [{ name, colour }] with the names as shown (placeholders in).

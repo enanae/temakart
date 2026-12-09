@@ -219,7 +219,7 @@ function pairsOf(ws, texts) {
 function collocatesHtml(ws, word, texts) {
   const w = word.toLocaleLowerCase();
   const found = pairsOf(ws, texts).filter((p) => p.a === w || p.b === w).slice(0, COLLOCATES);
-  const about = `within ${SPAN} words, seen ${MIN_PAIR} times or more by 2 students or more, strongest first (logDice)`;
+  const about = `within ${SPAN} words, seen ${MIN_PAIR} times or more by 2 students or more, strongest first (log-Dice)`;
   if (!found.length) return `<p class="small kwicCollocates"><b>Collocates:</b> none ${about}.</p>`;
   const buttons = found.map((p) => {
     const other = p.a === w ? p.b : p.a;

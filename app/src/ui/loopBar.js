@@ -43,7 +43,7 @@ function curveLine(project) {
 // Epic F4: alpha on the two independent codings (always shown since design round 50).
 function agreementLine(project) {
   const agreement = agreementOf(project);
-  if (!agreement) return 'Agreement shows here once your partner’s coding file is in, on the two-coder step.';
+  if (!agreement) return 'Agreement shows here once your partner’s coding file is imported, on the Second coder step.';
   const alpha = agreement.overall === null ? 'cannot be computed yet' : agreement.overall.toFixed(3);
   return `Krippendorff’s alpha, all codes: ${alpha}, from ${plural(agreement.answers, 'answer', 'answers')} coded by both.`;
 }
@@ -102,7 +102,7 @@ function freeHtml(project, loop, folded, saving) {
         <button class="btn small make" id="roundYes" data-focus="roundYes">Save version ${project.round}</button>
         <button class="btn small back" id="roundNo" data-focus="roundNo">Cancel</button></div>`
     : `<div class="nav"><button class="btn small" id="startRound" data-focus="startRound">Save this version</button></div>`;
-  const body = `${text}${saved}${save}<p data-help="Versions">Saving a version keeps the codes, categories, their descriptions and placements as they stand now, so you can show how your analysis changed. It goes in the audit trail and the methods draft.</p>`;
+  const body = `${text}${saved}${save}<p data-help="Versions">Saving a version keeps the codes, categories, their descriptions and placements as they stand now, so you can show how your analysis changed. It goes in the audit trail and the methods section draft.</p>`;
   if (!folded || saving) return `<div class="small loopNote"><span aria-hidden="true">↻</span> ${body}</div>`;
   return `<details class="small loopNote loopFolded"><summary><span aria-hidden="true">↻</span> Steps can be revisited · ${project.rounds.length ? plural(project.rounds.length, 'version', 'versions') + ' saved' : 'save a version'}</summary>${body}</details>`;
 }

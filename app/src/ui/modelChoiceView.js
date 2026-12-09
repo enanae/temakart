@@ -20,7 +20,7 @@ export function wireModelChoice(container, { onChoose }) {
   const line = $('#lowMemory', container);
   if (!lowMemory() || chosenModel().id !== 'full') return;
   line.hidden = false;
-  line.innerHTML = `This computer has ${LOW_MEMORY_GB} GB of memory or less. The light embedding model reads text in Latin letters, such as Norwegian, exactly as the full model does, with less memory.
+  line.innerHTML = `This computer has ${LOW_MEMORY_GB} GB of memory or less. For text in Latin letters, such as Norwegian, the light embedding model makes exactly the same embeddings as the full model, with less memory.
     <button class="btn small make" id="useLight">Use the light model</button>`;
   $('#useLight', line).onclick = () => {
     onChoose('latin');

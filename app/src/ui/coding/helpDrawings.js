@@ -32,7 +32,7 @@ export function whyThisOneSvg(spread, current, code) {
   const body = `<rect x="${cut.toFixed(1)}" y="2" width="${(R - cut + 6).toFixed(1)}" height="34" class="hdZone"/>
     <path d="M${L} 34H${R}" class="hdAxis"/>${dots}
     ${text(L, 52, `like the rest of “${code}”`)}${text(R, 52, 'least like them', 'end')}`;
-  return svg(W, H, `Answers coded “${code}”, placed by how close in meaning each is to the rest of the code. The shaded end is where the computer flags answers. This answer is ringed.`, body, 'hdWhy');
+  return svg(W, H, `Answers coded “${code}”, placed by how similar each is to the rest of the code. The shaded end is where the computer flags answers. This answer is ringed.`, body, 'hdWhy');
 }
 
 // The reliability sample on a strip of all the answers, with the usual

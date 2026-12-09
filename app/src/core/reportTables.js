@@ -126,7 +126,7 @@ export function codebookSheets(project, { answersById, shownAnswer }) {
   const ordered = [...project.categories.ordered().flatMap(inCategory),
     ...codes.filter((code) => !project.categories.categoryOf(code))];
   const sheets = [{ name: 'Codebook', rows: [['Category', 'Code', ...(quant ? ['Value number', 'Level of measurement'] : []), 'Definition', 'Coding rule', 'Example answer', 'Example answer id', ...(origin ? ['Came from'] : [])], ...ordered.map(rowOf)] }];
-  if (quant) sheets.push({ name: 'About', rows: [['About', ''], ['Unit of analysis', 'One answer: one student’s answer to one question, as a row of the data file. Each answer is coded on every variable.'], ['Variables', 'An answer has one value of each variable, numbered as in the Value number column. A value keeps its number when other values are taken out, so numbers can have gaps. A code in no variable is present (1) or absent (0).'], ['Level of measurement', 'Nominal: the values have no order. Ordinal: the values are in order, lowest number lowest (Stevens 1946).']] });
+  if (quant) sheets.push({ name: 'About', rows: [['About', ''], ['Unit of analysis', 'One answer: one student’s answer to one question, as a row of the data file. Each answer is coded on every variable.'], ['Variables', 'An answer has one value of each variable, numbered as in the Value number column. A value keeps its number when other values are removed, so numbers can have gaps. A code in no variable is present (1) or absent (0).'], ['Level of measurement', 'Nominal: the values have no order. Ordinal: the values are in order, lowest number lowest (Stevens 1946).']] });
   const book = project.categories;
   // Design round 44: grounded theory categories have a definition and
   // properties with their ranges.
@@ -240,7 +240,7 @@ export function settingsText({ draft, modelId, version, groupNames, vectors, mea
     'Settings for the answers file from temakart',
     `Made: ${isoDay(at)}, temakart version ${version}`,
     '',
-    'Columns: answer_id and id_in_file are from the data file; student is the blind number used in the project;',
+    'Columns: answer_id and id_in_file are from the data file; student is the student’s number in this project;',
     `group_ columns: ${groupNames.length ? groupNames.join(', ') : 'none'}; codes and categories are separated by "; ";`,
     'quotes: how many quotes were chosen from the answer; answer_shown: the answer with placeholders for words that could identify a student.',
     'codes: every code of the answer, on the whole answer or on part of it. Every code is also in the analysis-table file, one row per judgement: a code on a whole answer or on part of one (with start and end as character places in the answer), a theme an answer fits, a student’s account placed in a category, a framework cell.',
@@ -249,7 +249,7 @@ export function settingsText({ draft, modelId, version, groupNames, vectors, mea
     ...(ordinal.length ? [`Ordinal v_ columns (values in order, lowest number lowest): ${ordinal.map((c) => c.column).join(', ')}. The .sps file marks them ORDINAL. In R: ${ordinal.map((c) => `d$${c.column} <- factor(d$${c.column}, levels = c(${c.numbers.join(', ')}), ordered = TRUE)`).join('; ')}`] : []),
     vectors ? `v1 to vN: the embedding of each answer from ${modelId}, the mean of its paragraphs, scaled to length 1.` : 'No embeddings are included.',
     '',
-    'Method choices, as drafted in the Report step:',
+    'Methods section draft, as written in the Report step:',
     '',
     draft,
     '',
