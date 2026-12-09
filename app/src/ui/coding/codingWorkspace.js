@@ -196,7 +196,6 @@ export class CodingWorkspace {
     watchWidth(() => markRail(this.container, this));
     watchBench(this.container);
     watchLists(this.container);
-    $('#newFile').onclick = this.onNewFile;
     wireSelectionBar(this);
     this.projectBar = wireProjectBar(this.container, {
       steps: () => this.routeNav?.steps ?? [],

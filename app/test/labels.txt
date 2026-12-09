@@ -1686,7 +1686,6 @@ Space	software: the space bar as named in Gmail, GitHub and macOS keyboard short
 Write a memo W	plain: "Write a memo" with its key W, the first letter of the button's own word (round 76)
 Rechecked “…” for …: not this code, removed	guide
 Rating scale (Likert item)	field: Likert item (Likert 1932); software: Nettskjema, Qualtrics rating scale
-Open another file	software: File > Open (every program)
 Removed the quote from … from the report	guide
 Restore my first coding	software: Restore (Word and Google Docs version history)
 Paragraphs embedded	field: embedding (Reimers and Gurevych 2019)

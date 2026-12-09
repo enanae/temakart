@@ -14,7 +14,7 @@ test('the project buttons have no filled main button', () => {
 test('the project buttons are one group, with no Project button (design round 24)', () => {
   const html = projectButtonsHtml();
   assert.doesNotMatch(html, /id="projectMenu"/);
-  for (const id of ['methodButton', 'memosToggle', 'historyToggle', 'newFile']) assert.match(html, new RegExp(`id="projectButtons"[^>]*>[\\s\\S]*id="${id}"`));
+  for (const id of ['methodButton', 'memosToggle', 'historyToggle', 'outputsToggle']) assert.match(html, new RegExp(`id="projectButtons"[^>]*>[\\s\\S]*id="${id}"`));
 });
 
 test('the de-identify reminder is not drawn as a main button', () => {

@@ -49,6 +49,9 @@ kbd{font:600 var(--t-foot)/1 "Figtree",system-ui,sans-serif;border:1px solid var
 /* frame */
 .top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:calc(12px + env(safe-area-inset-top,0px)) 12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:var(--t-title2);letter-spacing:-.01em}
+a.brand{color:inherit;text-decoration:none;border-radius:var(--r)} /* no taller than the name, so the top bar keeps its height */
+a.brand:hover{text-decoration:underline;text-underline-offset:4px}
+a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .brand .mark{width:24px;height:24px;display:block}
 .privacy{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:var(--t-sub);color:var(--soft)}
 .privacy b{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -1705,7 +1708,6 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
   .work:not(.atHome) .route .projectButtons .btn{justify-content:flex-start;border-color:transparent;background:none;font-weight:600;width:100%}
   .work:not(.atHome) .route .projectButtons .btn::before{display:none}
   .work:not(.atHome) .route .projectButtons .btn:hover{background:var(--hover);border-color:var(--line)}
-  .work:not(.atHome) .route .projectButtons #newFile{display:none} /* on the overview, with the file */
 }
 
 @media (min-width:1024px){
