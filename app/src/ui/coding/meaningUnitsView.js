@@ -48,8 +48,12 @@ export function unitsHtml(ws) {
       <label class="srOnly" for="${fieldId(unit)}">Condensed meaning unit for ${name}</label>
       <input class="field condenseField" id="${fieldId(unit)}" data-unit-answer="${esc(unit.answer)}" data-unit-segment="${esc(unit.segment ?? '')}" data-focus="${fieldId(unit)}" value="${esc(condensedOf(ws.project.judgements, unit))}" autocomplete="off" placeholder="Condensed meaning unit" aria-describedby="condenseHint unitCounts"></li>`;
   }).join('');
-  return `<div class="meaningUnits"><ol class="unitList" aria-label="Meaning units">${rows}</ol>${hintHtml(ws)}${countsHtml(ws)}</div>`;
+  return `<div class="meaningUnits"><ol class="unitList" aria-label="Meaning units">${rows}</ol>${hintHtml(ws)}${countsHtml(ws)}${LANGUAGE_HELP}</div>`;
 }
+
+// Backlog 3.3: condensing answers written in another language than the
+// report. Behind Help, as every explanation is (design round 23).
+const LANGUAGE_HELP = '<p data-help="Condensing in another language">Answers in Norwegian and a report in English: condense in the language of the answers as long as you can, so meaning is not lost in translation, and translate at the category or theme (van Nes and colleagues 2010). If you condense in English, the condensed meaning unit is also your translation: say so in the methods section.</p>';
 
 // The first empty condensed field, where the cursor lands after Next.
 export const firstUnitField = (body) => $$('.condenseField', body).find((f) => !f.value) ?? null;
