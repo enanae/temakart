@@ -12,7 +12,7 @@ import { usesVariables } from '../../core/variables.js';
 import { agreementRule, AGREEMENT } from '../../core/kindRules.js';
 import { onlyTheirs } from '../../core/coders.js';
 import { markedHtml, twoCodingsHtml, placeWords } from './parts.js';
-import { sampleStripSvg, dataFlowSvg, alphaScaleSvg } from './helpDrawings.js';
+import { sampleStripSvg, dataFlowSvg, alphaScaleSvg, alphaRowsSvg } from './helpDrawings.js';
 
 const coding = (ws) => ws.routeNav.nameOf(['readCode'], 'the coding step');
 const codebook = (ws) => ws.routeNav.nameOf(['codeCards'], 'the Codebook step');
@@ -54,7 +54,7 @@ function samplePart(ws) {
       <input class="field sampleSize" type="number" min="1" max="${total}" id="sampleSize" data-focus="sampleSize" value="${size}">
       <span class="small">answers of ${total}${skip.length ? ' outside the first sample' : ''}${earlier ? `${skip.length ? ' and' : ''} not in earlier rounds’ samples` : ''} (${shareOf(size, total)}), in random order, the same for your partner. Lacy and Riffe (1996): at least ${least}.</span></div>
     ${sampleStripSvg(size, total, least)}
-    <p data-help="Reliability sample">The coding step shows answers in a fixed random order, made from each answer’s id, so it is the same on every computer with the same data file. The sample is its first answers. Check reliability on at least 10 % of the answers (O’Connor and Joffe 2020 suggest 10 to 25 %) and at least 50 (Neuendorf 2017). Lacy and Riffe’s number is the smallest sample with 95 % confidence that the coders agree on at least 85 % of all the answers, if they agree on 90 % of the sample. Answers of the students you drafted the codes on (the first sample) are left out, since agreement on them would look better than it is. The size goes with your codebook file, and the coding file lists the sample’s answer ids.</p>
+    <p data-help="Reliability sample">Answers come in a fixed random order made from each answer’s id, so your partner gets the same sample. Answers of the first sample are left out: agreement on them would look better than it is. The size travels with your codebook file. <span class="small">O’Connor and Joffe 2020 (10 to 25 %); Neuendorf 2017 (at least 50); Lacy and Riffe 1996 (95 % confidence of at least 85 % agreement, if 90 % in the sample).</span></p>
     <div class="nav"><button class="btn small ${done ? '' : 'go '}" id="codeSample" data-focus="codeSample">${recoding ? 'Code the sample again' : 'Code the sample'}</button>${count}</div>`;
 }
 
@@ -141,7 +141,7 @@ function variableTable(ws) {
 // shown on this step, with no switch, and their table is drawn before the
 // partner's file is in, so the person sees where they will land. The step
 // is only in routes whose sources report these scores.
-const SCORES_HELP = `<span data-help="Agreement scores">Measured on the two codings as they were before you settled anything. Agreement is the share of answer and code pairs where both codings say the same. Cohen’s kappa (Cohen 1960) and Krippendorff’s alpha both take out the agreement chance alone would produce: 1 is full agreement, 0 is chance. Krippendorff suggests alpha of at least 0.800, or 0.667 for tentative conclusions; for kappa many cite Landis and Koch’s bands (0.61 to 0.80 substantial), which they called arbitrary. All codes: kappa is pooled over the codes (De Vries and colleagues 2008).</span>`;
+const SCORES_HELP = `<span data-help="Agreement scores">Measured on the two codings before you settled anything. Kappa and alpha take out the agreement expected by chance: 1 is full agreement, 0 is chance; the scale shows where each lands. <span class="small">Cohen 1960; Krippendorff 2004 (0.667 tentative, 0.800 reliable); Landis and Koch 1977 (bands they called arbitrary); kappa pooled over codes, De Vries and colleagues 2008.</span></span>`;
 
 const SCORE_HEADS = '<th scope="col">Agreement</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th>';
 
@@ -190,7 +190,7 @@ function alphaBlock(ws) {
   // lowest variable's alpha, not one over all codes.
   const judged = lowest ? lowest.alpha : a.overall;
   const foot = lowest ? '' : `<tfoot><tr><th scope="row">All codes</th><td></td><td></td><td></td><td>${percent(a.agreement)}</td><td>${fixed(a.kappa)}</td><td>${alphaText(a.overall)}</td></tr></tfoot>`;
-  return `${head}${alphaScaleSvg(judged, ws.project.coders.bar?.alpha, lowest?.name)}${barResult(ws, judged, lowest?.name)}${variableTable(ws)}<h3 class="unitHead" id="answerTitle">By whole answer</h3><div class="satTable alphaTable"><table aria-labelledby="answerTitle">
+  return `${head}${alphaScaleSvg(judged, ws.project.coders.bar?.alpha, lowest?.name)}${lowest ? '' : alphaRowsSvg(a.codes.map((c) => ({ name: c.code, alpha: c.alpha })))}${barResult(ws, judged, lowest?.name)}${variableTable(ws)}<h3 class="unitHead" id="answerTitle">By whole answer</h3><div class="satTable alphaTable"><table aria-labelledby="answerTitle">
     <thead><tr><th scope="col">Code</th><th scope="col">Both applied it</th><th scope="col">${self(ws) ? 'Only the second time' : 'Only you'}</th><th scope="col">Only ${esc(partnerLower(ws))}</th><th scope="col">Agreement</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th></tr></thead>
     <tbody>${rows}</tbody>${foot}</table>
     <p class="small">From the ${plural(a.answers, 'answer')}${sampled} ${self(ws) ? 'you coded both times' : 'you both coded'}.</p>

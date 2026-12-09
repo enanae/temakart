@@ -270,7 +270,17 @@ function rowsSection(ws, answers) {
     ${changesList(ws, open, answers)}</section>`;
 }
 
-const CAPTION = 'The chart is evidence for an argument, not a verdict. It shows code saturation: whether new codes still turn up (Hennink, Kaiser and Marconi 2017). Meaning saturation (whether your understanding of the codes still grows) and theoretical saturation in grounded theory (whether categories still gain new properties) need more than a count: your memos and how the categories change. Reflexive thematic analysis argues from information power instead of saturation (Malterud and others 2016; Braun and Clarke 2021).';
+// Lane A, A6 part 2 (direction A, small multiples): the three kinds of
+// saturation side by side, each with a small picture of what shows it and
+// its source, in place of a paragraph. The chart above is only the first.
+const glyph = (body) => `<svg class="helpDrawing satGlyph" viewBox="0 0 44 28" width="44" height="28" aria-hidden="true">${body}</svg>`;
+const SAT_KINDS = [
+  [glyph('<rect x="2" y="4" width="8" height="22" class="hdBox"/><rect x="13" y="12" width="8" height="14" class="hdBox"/><rect x="24" y="20" width="8" height="6" class="hdBox"/><rect x="35" y="24" width="8" height="2" class="hdBox"/>'), 'Code saturation', 'new codes stop turning up: this chart', 'Hennink, Kaiser and Marconi 2017'],
+  [glyph('<rect x="4" y="3" width="36" height="22" rx="3" class="hdBox"/><path d="M10 11h24M10 18h14" class="hdAxis"/><path d="M27 15l7 7" class="hdTick"/>'), 'Meaning saturation', 'your understanding of the codes stops growing: memos, definitions', 'Hennink, Kaiser and Marconi 2017'],
+  [glyph('<circle cx="22" cy="14" r="9" class="hdBox"/><path d="M22 5V1M31 14h4M22 23v4M13 14H9" class="hdTick"/>'), 'Theoretical saturation (grounded theory)', 'categories stop gaining properties: Last new property', 'Glaser and Strauss 1967'],
+];
+const CAPTION = `<span class="srOnly">The chart is evidence for an argument, not a verdict.</span><ul class="satKinds">${SAT_KINDS.map(([pic, name, what, source]) => `<li>${pic}<span><b>${name}</b>: ${what}. <span class="small">${source}</span></span></li>`).join('')}</ul>
+  <span class="small">Reflexive thematic analysis argues from information power instead (Malterud and others 2016; Braun and Clarke 2021).</span>`;
 
 // Press or Enter chooses a bar (again closes it); arrow keys, Home and End
 // move between bars.
@@ -367,7 +377,7 @@ export function renderSaturationTab(body, ws) {
   // few per cent of the answers does not read as saturation reached.
   const total = ws.answers?.length ?? 0;
   const cover = curve.answers && total ? `After ${curve.answers.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} answers (${Math.max(1, Math.round((100 * curve.answers) / total))}%). ` : '';
-  const head = `<h${gt ? 3 : 2}>Code saturation: new codes per ${step} answers coded</h${gt ? 3 : 2}><p class="small" id="satCaption">${cover}Evidence for an argument, not a verdict. Press a bar to see the answers that brought its new codes.</p><p data-help="Saturation curve (new codes)">${CAPTION}</p>`;
+  const head = `<h${gt ? 3 : 2}>Code saturation: new codes per ${step} answers coded</h${gt ? 3 : 2}><p class="small" id="satCaption">${cover}Evidence for an argument, not a verdict. Press a bar to see the answers that brought its new codes.</p><div data-help="Saturation curve (new codes)">${CAPTION}</div>`;
   if (!curve.answers) {
     body.innerHTML = `<div class="box satStep">${head}<div class="empty"><p>The chart appears once you have coded answers in ${esc(ws.routeNav.nameOf(['readCode'], '“Read and code”'))}.</p></div></div>`;
     return;
