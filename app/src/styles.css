@@ -2194,3 +2194,25 @@ button.code[data-tint]:not([aria-expanded="true"]):not(.chosen):hover{background
 /* Laptop review after round 16: a summary drawn as a button centres its label like every other button (a summary is a block, so the label sat at the top edge) */
 summary.btn{display:inline-flex;align-items:center;list-style:none;width:max-content;max-width:100%}
 summary.btn::-webkit-details-marker{display:none}
+/* R16-C (round 16 cause C, layouts sized for real data). A
+   table wider than its box keeps its row names in place while the groups
+   scroll, and shows a shadow at the edge where more columns are hidden
+   (scroll shadows: the cue works where scroll bars are hidden). */
+.crossTab th[scope="row"],.crossTab thead th:first-child{position:sticky;left:0;z-index:1;background:var(--paper)}
+.gridWrap:has(.crossTab){
+  background:
+    linear-gradient(to left,var(--paper) 30%,transparent) right center/40px 100% no-repeat local,
+    radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.16),transparent) right center/14px 100% no-repeat scroll;
+}
+/* R16-C: a step's name never breaks inside a word ("Condensatio n"): each
+   stop is at least as wide as its longest word, the line scrolls sideways
+   inside its box if a long route cannot fit. */
+@media (min-width:600px){
+  .routeLine.across{grid-auto-columns:minmax(min-content,1fr);overflow-x:auto}
+  .routeLine.across > .stop{overflow-wrap:normal;word-break:normal}
+}
+/* R16-C: a variable with many values wraps its values onto several lines;
+   its name sits level with the first line, not in the middle of the block,
+   where the code field under the answer covered it. */
+.valueRows{align-items:start}
+.valueRows .valueName{padding-top:7px}
