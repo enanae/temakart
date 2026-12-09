@@ -14,7 +14,9 @@ export const PATTERNS_SHEET = 'Patterns';
 const J = Object.freeze({ unitKind: 'Unit kind', unit: 'Unit', labelKind: 'Label kind', label: 'Label', role: 'Role', value: 'Value', by: 'By', at: 'When' });
 const P = Object.freeze({ pattern: 'Pattern', answer: 'Answer id' });
 export const SURPRISES_SHEET = 'Surprises';
-const S = Object.freeze({ theory: 0, answer: 1, why: 2 });
+export const MEMOS_SHEET = 'Memos';
+const M = Object.freeze({ about: 'About', on: 'On', also: 'Also about', text: 'Memo', by: 'By', at: 'When', discussed: 'Discussed', reflexive: 'Reflexive journal' });
+const S = Object.freeze({ theory: 'Theory', answer: 'Answer id', why: 'Why it does not fit' });
 const PREFIXES = ['theory', 'relation', 'term', 'question'];
 
 // A judgement's label as { kind, name }, by name rather than by id.
@@ -73,7 +75,7 @@ export function patternsSheet(project) {
 export function surprisesSheet(project, shown = (t) => t) {
   const book = project.theories;
   const rows = (book?.theories ?? []).flatMap((theory) => book.surprisesFor(theory.id).map((answer) => [shown(theory.name, 'theory name'), answer, shown(book.whyOf(answer, theory.id), 'why it does not fit')]));
-  return rows.length ? { name: SURPRISES_SHEET, rows: [['Theory', 'Answer id', 'Why it does not fit'], ...rows] } : null;
+  return rows.length ? { name: SURPRISES_SHEET, rows: [[S.theory, S.answer, S.why], ...rows] } : null;
 }
 
 const text = (v) => (v === undefined || v === null ? '' : String(v).trim());
@@ -82,7 +84,8 @@ const text = (v) => (v === undefined || v === null ? '' : String(v).trim());
 export function readSurprises(sheets) {
   const sheet = sheets.find((s) => s.name === SURPRISES_SHEET);
   if (!sheet) return [];
-  return sheet.rows.slice(1).map((r) => ({ theory: text(r[S.theory]), answerId: text(r[S.answer]), why: text(r[S.why]) })).filter((x) => x.theory && x.answerId);
+  // Rows come back keyed by the header (file/workbook.js readSheets).
+  return sheet.rows.map((r) => ({ theory: text(r[S.theory]), answerId: text(r[S.answer]), why: text(r[S.why]) })).filter((x) => x.theory && x.answerId);
 }
 
 // The theories a partner found an answer surprising for, by name.
@@ -114,6 +117,74 @@ export function readPatterns(sheets) {
     if (name && answer) byName.set(name, [...(byName.get(name) ?? []), answer]);
   }
   return [...byName].map(([name, answerIds]) => ({ name, answerIds }));
+}
+
+// Backlog 5.4: memos travel in the coding file with their author. A memo's
+// subjects go by name (a category's name, not its id), as labels do; the
+// text is de-identified by shown(). Columns: About (kind), On (name or id),
+// Also (more subjects, "kind: name" separated by " | "), Memo, By, When
+// (ISO time), Discussed, Reflexive journal.
+const subjectName = (project, { kind, ref }) => (kind === 'category' ? project.categories.byId(ref)?.name ?? '' : ref ?? '');
+
+export function memosSheet(project, me = '', shown = (t) => t) {
+  const memos = project.memos?.memos ?? [];
+  if (!memos.length) return null;
+  const rows = memos.map((m) => [m.about.kind, subjectName(project, m.about), (m.also ?? []).map((a) => `${a.kind}: ${subjectName(project, a)}`).join(' | '), shown(m.text, 'memo'), m.by || me, new Date(m.at).toISOString(), m.discussed ? 'yes' : '', m.reflexive ? 'yes' : '']);
+  return { name: MEMOS_SHEET, rows: [[M.about, M.on, M.also, M.text, M.by, M.at, M.discussed, M.reflexive], ...rows] };
+}
+
+// [{ about: { kind, name }, also: [{ kind, name }], text, by, at, discussed, reflexive }] from a file, or [].
+export function readMemos(sheets, coder = '') {
+  const sheet = sheets.find((s) => s.name === MEMOS_SHEET);
+  if (!sheet) return [];
+  const also = (cell) => text(cell).split(' | ').filter(Boolean).map((one) => { const [kind, ...rest] = one.split(': '); return { kind: kind.trim(), name: rest.join(': ').trim() }; });
+  return sheet.rows.map((r) => ({
+    about: { kind: text(r[M.about]), name: text(r[M.on]) }, also: also(r[M.also]), text: text(r[M.text]), by: text(r[M.by]) || coder,
+    at: Date.parse(text(r[M.at])), discussed: text(r[M.discussed]) === 'yes', reflexive: text(r[M.reflexive]) === 'yes',
+  })).filter((m) => m.text && m.about.kind && Number.isFinite(m.at));
+}
+
+// A subject by name back to this project's { kind, ref }: a category this
+// project lacks leaves the memo on the project, so it is not lost.
+function subjectFromName(project, { kind, name }) {
+  if (kind === 'category') {
+    const category = project.categories.categories.find((c) => sameName(c.name, name));
+    return category ? { kind, ref: category.id } : null;
+  }
+  if (kind === 'project') return { kind, ref: null };
+  return name ? { kind, ref: name } : null;
+}
+
+// Brings the memos of a coding file in. mine: true when the file is this
+// coder's own (restored on another computer), so the memos are theirs;
+// otherwise each keeps its author. Returns how many came in.
+export function bringInMemos(project, memos, { mine = false } = {}) {
+  let n = 0;
+  for (const m of memos) {
+    const subjects = [m.about, ...m.also].map((s) => subjectFromName(project, s)).filter(Boolean);
+    const [about = { kind: 'project', ref: null }, ...rest] = subjects;
+    try {
+      if (project.memos.bringIn({ about, also: rest, text: m.text, at: m.at, by: mine ? '' : m.by, discussed: m.discussed, reflexive: m.reflexive })) n += 1;
+    } catch { /* a subject kind this app does not know: left out */ }
+  }
+  return n;
+}
+
+// Backlog 5.5: named patterns from your own file come back into Pattern
+// detection. They hold their answers but no run (the clusters are made on
+// this computer), so the next run carries each name to the cluster that
+// shares most of its answers, as a rerun does. Returns how many.
+export function restorePatterns(project, patterns) {
+  const list = project.computerTools?.patterns;
+  if (!list) return 0;
+  let n = 0;
+  for (const { name, answerIds } of patterns) {
+    if (list.some((p) => sameName(p.name, name))) continue;
+    const id = `p${list.reduce((most, p) => Math.max(most, Number(p.id.slice(1)) || 0), 0) + 1}`;
+    list.push({ id, name, k: -1, runAt: null, answerIds: [...answerIds], categoryId: project.categories.categories.find((c) => sameName(c.name, name))?.id ?? null, checked: {} });
+    n += 1;
+  }
+  return n;
 }
 
 // Restoring your own coding: the judgements whose labels this project has

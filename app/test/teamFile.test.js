@@ -72,3 +72,45 @@ test('a second coder’s placements show beside yours, by name, with no score', 
   assert.equal(partnerPlacement(mine.coders.partner, 's3'), null);
   assert.equal(mine.coders.partner.patterns.length, 0);
 });
+
+// Backlog 5.4 and 5.5.
+test('memos travel in the coding file with their author and come back with their dates', async () => {
+  const { project, level } = akerlind();
+  project.writeMemo({ kind: 'category', ref: level.id }, 'Winning is about status', 'the category');
+  project.writeMemo({ kind: 'code', ref: 'Winning' }, 'Close to arguing', 'the code');
+  const file = await roundTrip(project, 'Hilde');
+  assert.deepEqual(file.memos.map((m) => [m.about.kind, m.about.name, m.by]), [['category', 'Arguing as winning', 'Hilde'], ['code', 'Winning', 'Hilde']]);
+  const fresh = new Project({ method: { id: 'phen', kind: 'akerlind' } });
+  const result = restoreOwnCoding(fresh, file, 'mine.xlsx', () => null);
+  assert.equal(result.memos, 2);
+  const back = fresh.categories.categories.find((c) => c.name === 'Arguing as winning');
+  assert.equal(fresh.memos.about('category', back.id)[0].text, 'Winning is about status');
+  assert.equal(fresh.memos.memos[0].by, undefined, 'your own memos come back as yours');
+  assert.equal(fresh.memos.memos[0].at, project.memos.memos[0].at);
+  assert.equal(restoreOwnCoding(fresh, file, 'mine.xlsx', () => null).memos, 0, 'not twice');
+});
+
+test('a partner’s memos join yours with their name', async () => {
+  const { project: theirs } = akerlind();
+  theirs.writeMemo({ kind: 'code', ref: 'Winning' }, 'I read winning as status', 'the code');
+  const file = await roundTrip(theirs, 'Hilde');
+  const { project: mine } = akerlind();
+  bringInPartner(mine, file, 'hilde.xlsx');
+  const memo = mine.memos.about('code', 'Winning')[0];
+  assert.equal(memo.by, 'Hilde');
+  const { byLine } = await import('../src/core/memos.js');
+  assert.equal(byLine(memo), ' · by Hilde');
+});
+
+test('named patterns from your own file come back, to be carried to the next run', async () => {
+  const { project } = akerlind();
+  project.computerTools.patterns = [{ id: 'p1', name: 'Working across fields', k: 0, runAt: 1, answerIds: ['a1', 'a3'], checked: {} }];
+  const file = await roundTrip(project, 'Me');
+  const fresh = new Project({ method: { id: 'gt', kind: 'computational' } });
+  assert.equal(restoreOwnCoding(fresh, file, 'mine.xlsx', () => null).patterns, 1);
+  const [p] = fresh.computerTools.patterns;
+  assert.deepEqual([p.name, p.answerIds, p.runAt], ['Working across fields', ['a1', 'a3'], null]);
+  const { carryPatterns } = await import('../src/core/patterns.js');
+  const { carried } = carryPatterns({ patterns: fresh.computerTools.patterns, history: fresh.history }, { at: 5 }, [{ k: 2, shownNumber: 3, answerIds: ['a1', 'a3', 'a2'] }]);
+  assert.equal(carried[0].pattern.k, 2);
+});

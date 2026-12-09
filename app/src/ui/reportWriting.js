@@ -16,7 +16,7 @@ import { mainOf, MAIN } from '../core/report.js';
 import { analysisOf, setText, addParagraph, placedQuotes, wordCount } from '../core/analysis.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
 import { sameName } from '../core/names.js';
-import { subjectsOf } from '../core/memos.js';
+import { subjectsOf, byLine } from '../core/memos.js';
 import { markRailThings, WIDE } from './frameRail.js';
 import { findingSubjects } from '../core/findings.js';
 
@@ -259,7 +259,7 @@ export function writingSideHtml(ws, known) {
   } else {
     list = memos.length ? `<ul class="memoList sideList">${memos.map((m) => {
       const inText = text.includes(m.text.trim());
-      return `<li><span class="small">${esc(memoWhen(m.at))} · on ${aboutLine(ws, m)}</span><p>${esc(deid.shown(m.text, null))}</p>
+      return `<li><span class="small">${esc(memoWhen(m.at))}${esc(byLine(m))} · on ${aboutLine(ws, m)}</span><p>${esc(deid.shown(m.text, null))}</p>
         <div class="nav">${condensing(ws) ? '' : inText ? '<span class="small doneMark" role="status">In the text</span>' : `<button class="btn small make" data-use-memo="${esc(m.id)}" data-focus="usememo-${esc(m.id)}">Use in the text</button>`}</div></li>`;
     }).join('')}</ul>` : '<p class="small">No memos on it or its codes yet.</p>';
   }
