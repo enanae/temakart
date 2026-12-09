@@ -50,7 +50,7 @@ jobs:
       - run: npm install --global playwright@1.63.0
       - run: playwright install --with-deps chromium
       - name: Walk one route (Thematic analysis, laptop and phone)
-        run: NODE_PATH="$(npm root --global)" BROWSER=chromium ONLY=ta/reflexive SHOTS=route-shots node scripts/routes.mjs
+        run: NODE_PATH="$(npm root --global)" LIMITS=fail:laptop BROWSER=chromium ONLY=ta/reflexive SHOTS=route-shots node scripts/routes.mjs
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

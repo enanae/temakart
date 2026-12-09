@@ -167,10 +167,25 @@ export function thinInput(ws) {
 function markInputBack(container, ws, input, started) {
   const button = $('#inputBack', container);
   if (!button) return;
-  button.hidden = input < 0;
-  if (input < 0) { delete button.dataset.to; delete button.dataset.first; return; }
-  button.textContent = `Back to ${ws.routeNav.steps[input].label}`;
+  const { current, steps } = ws.routeNav;
+  // Decided on arrival: once work starts here it never appears mid-work,
+  // which moved the moves beside the answer (route check, 9 Dec: "Most
+  // different moved 44 px" when a new code made the codebook unfinished).
+  const shownHere = !button.hidden && button.dataset.at === String(current);
+  if (input < 0 || (started && !shownHere)) {
+    button.hidden = true;
+    for (const key of ['to', 'first', 'at']) delete button.dataset[key];
+    return;
+  }
+  const step = steps[input];
+  // The step's number, short, so the row of moves never wraps; its name
+  // is read out and shown on hover, and is in the step list beside it.
+  button.textContent = step.number ? `Back to step ${step.number}` : `Back to ${step.label}`;
+  button.setAttribute('aria-label', `Back to ${step.label}`);
+  button.title = step.label;
   button.dataset.to = String(input);
+  button.dataset.at = String(current);
+  button.hidden = false;
   if (started) delete button.dataset.first; else button.dataset.first = '';
 }
 
@@ -181,15 +196,11 @@ function markInputBack(container, ws, input, started) {
 function markNextRuler(next, ws, step, input = -1) {
   let ruler = next.parentElement.querySelector('.nextRuler');
   let count = null;
-  let name = '';
   try {
     count = matchMedia(WIDE).matches ? stepCount(ws, step) : null;
-    // A step with no count of its own, built on a thin one: that one's ruler,
-    // named ("Moving on early", D).
-    if (!count && input >= 0) {
-      count = stepCount(ws, ws.routeNav.steps[input]);
-      name = count ? `${ws.routeNav.steps[input].label} ` : '';
-    }
+    // A step with no count of its own, built on a thin one: that one's
+    // ruler ("Moving on early", D); "Back to step N" beside it names it.
+    if (!count && input >= 0) count = stepCount(ws, ws.routeNav.steps[input]);
   } catch { /* counts not ready yet */ }
   if (!count) { ruler?.remove(); return; }
   if (!ruler) {
@@ -198,7 +209,7 @@ function markNextRuler(next, ws, step, input = -1) {
     next.before(ruler);
   }
   const share = Math.min(1, count.done / count.of);
-  ruler.innerHTML = `<span class="nrCount">${esc(name)}${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}</span><span class="nrBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span></span><span class="nrEnd">${esc(count.end)}</span>`;
+  ruler.innerHTML = `<span class="nrCount">${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}</span><span class="nrBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span></span><span class="nrEnd">${esc(count.end)}</span>`;
   ruler.classList.toggle('full', share >= 1);
 }
 
