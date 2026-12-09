@@ -2423,3 +2423,20 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .pendingRows > span{display:block;height:44px;border-radius:var(--r);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
 /* Backlog 5.6: the blind check's size, fixed once the first answer is decided. */
 .sampleLine .seg button:disabled:not(.on){opacity:.45;cursor:default}
+
+/* Design round 77: a property's answers along its range */
+.rangeStrip{margin:2px 0 10px;display:grid;gap:4px}
+.rangeLine{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:'track track' 'from to';align-items:center;gap:2px 8px}
+.rangeLine .rangeTrack{grid-area:track}
+.rangeLine .rangeEnd:first-child{grid-area:from}
+.rangeLine .rangeEnd:last-child{grid-area:to;justify-self:end}
+.rangeTrack{display:flex;justify-content:space-between;align-items:center;min-height:14px;background:linear-gradient(var(--pencil),var(--pencil)) center/100% 1.5px no-repeat}
+.rangeLine .rangeZone{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-width:8px;padding:0 3px}
+.rangeLine .rangeDot{display:block;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.rangeLine .rangeEnd{color:var(--pencil);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rangeCount{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0}
+.propAnswers{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.propAnswer{display:grid;gap:4px;border-left:2px solid var(--line);padding-left:10px}
+.propAnswer .quote{margin:0;font-size:var(--t-sub);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.propPlaces{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;justify-self:stretch}
+.propPlaces button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
