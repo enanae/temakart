@@ -7,7 +7,7 @@
 // in the audit trail (Riffe, Lacy, Watson and Fico 2019, ch. 3).
 import { $, $$, esc } from '../dom.js';
 import { measures } from '../../core/variables.js';
-import { hypothesisText } from '../../core/hypotheses.js';
+import { hypothesisText, codingAllBegun } from '../../core/hypotheses.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 
 const day = (time) => new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -17,11 +17,7 @@ export function questionsOf(ws) {
 }
 const questionName = (ws, q) => ws.corpus.questionName?.(q) || String(q);
 
-// Whether coding all answers has begun: work saved on the coding step.
-function codingBegun(ws) {
-  const step = ws.routeNav.steps.find((s) => s.tool === 'readCode');
-  return Boolean(step && ws.project.workedSteps.has(step.label));
-}
+const codingBegun = (ws) => codingAllBegun(ws.project, ws.answers);
 
 function itemHtml(h) {
   const late = h.afterCoding ? ' <span class="tag lateTag">written after coding all answers began</span>' : '';

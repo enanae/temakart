@@ -4,7 +4,8 @@
 // nothing. All three fresh-eyes reviewers read the old "been here" tick as
 // "done", which made a methods draft and a list of ticks claim work no one
 // had done.
-import { codebookCounts } from '../core/overview.js';
+import { codebookCounts, medianInterviewWords } from '../core/overview.js';
+import { readingProgress } from '../core/familiarisation.js';
 import { shownGroups } from '../core/groupRuns.js';
 import { wordRows } from './shownText.js';
 import { hasAnalysis } from '../core/analysis.js';
@@ -38,10 +39,8 @@ function shareOf(ws, step) {
       return rows ? of(rows.filter((r) => project.deid.isChecked(r.key)).length, rows.length) ?? 1 : null;
     }
     case 'familiarisation': {
-      // Design round 42: while there is a first sample, its answers.
-      const inSample = sampleOf(ws);
-      if (inSample) return of(inSample.filter((a) => project.readAnswers.has(a.id)).length, inSample.length);
-      return of(project.readAnswers.size, total);
+      const p = familiarisationProgress(ws);
+      return of(p.done, p.of);
     }
     case 'readCode':
     case 'preliminaryCoding': {
@@ -69,6 +68,16 @@ function shareOf(ws, step) {
 }
 
 // The first sample's answers while there is one, else null.
+// Round 16 cause A (one count, one place): how far Familiarisation is,
+// from its own record, in the unit of the reading mode in use; the
+// reader shows the same number. Design round 42: while there is a first
+// sample, its answers.
+export function familiarisationProgress(ws) {
+  const fam = ws.project.familiarisation;
+  const answers = sampleOf(ws) ?? ws.answers ?? [];
+  return readingProgress(fam, answers, fam.modeFor(medianInterviewWords(ws.answers ?? [])));
+}
+
 export function sampleOf(ws) {
   return ws.project.activeSample && ws.sampleAnswers ? ws.sampleAnswers() : null;
 }
