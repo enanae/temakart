@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { matchingCodes } from '../src/ui/codeSuggest.js';
+import { matchingCodes, closeCodes } from '../src/ui/codeSuggest.js';
 
 const names = ['teamwork', 'language of other fields', 'mixed-discipline group', 'Team roles'];
 
@@ -47,4 +47,21 @@ test('text fields avoid "name" in their id and label, so browsers do not offer a
       assert.match(input, /autocomplete="off"/, `${file}: ${input}`);
     }
   }
+});
+
+// Design round 65: the code you already have is offered before a second
+// spelling of it is made; it only shows, Enter still makes what was typed.
+test('codes a typing slip or two away are offered, case, spaces and hyphens ignored', () => {
+  const codes = ['samarbeid', 'co-operation', 'kunnskap', 'own growth', 'time'];
+  assert.deepEqual(closeCodes(codes, 'samarbied'), ['samarbeid']);
+  assert.deepEqual(closeCodes(codes, 'cooperation'), ['co-operation']);
+  assert.deepEqual(closeCodes(codes, 'kunskap'), ['kunnskap']);
+  assert.deepEqual(closeCodes(codes, 'owngrowth'), ['own growth']);
+});
+
+test('short words, exact names and names already listed are not offered as close', () => {
+  const codes = ['samarbeid', 'time', 'tide'];
+  assert.deepEqual(closeCodes(codes, 'tim'), [], 'under four letters: too many false friends');
+  assert.deepEqual(closeCodes(codes, 'Samarbeid'), [], 'the same code in other case');
+  assert.deepEqual(closeCodes(codes, 'samarbeit', ['samarbeid']), [], 'already in the list');
 });

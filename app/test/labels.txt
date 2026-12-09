@@ -1545,6 +1545,8 @@ First ideas about this student	plain: round 16 cause A, survey answers are a stu
 Frequency by group	plain: name of the scrollable report table for screen readers (WCAG 2.1.1); frequency = field (corpus linguistics)
 Dimensions of variation	field: Åkerlind 2005; name of the scrollable report table for screen readers (WCAG 2.1.1)
 What you did	plain: hidden column header of Side by side, same words as the group's label (plan C6)
+Back	software: browsers and most apps; shown when there is no answer to go back to (design round 64)
+Back to … (K)	plain: the Back button names the student it returns to, with its key (design round 64)
 First version · revise after the first sample	field: Mayring 2014 (inductive category formation: criterion revised after 10-50 % of the material); design round A4
 Revise now: the first sample is coded	field: Mayring 2014 (revision after part of the material); design round A4
 Revised after the first sample	field: Mayring 2014; design round A4

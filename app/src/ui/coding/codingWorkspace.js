@@ -413,6 +413,7 @@ export class CodingWorkspace {
   openParagraph(id) { this.go(this.indexById.get(this.corpus.unit(this.corpus.indexOf(id)).answerId)); }
 
   go(i, { remember = true, way = WAYS.OTHER } = {}) {
+    const fresh = i !== this.current;
     this.project.readingWays.note(this.answers[i].id, way);
     if (remember && i !== this.current) this.trail.push(this.current);
     // Design round 30: leaving an answer keeps the codes applied to it from
@@ -426,6 +427,7 @@ export class CodingWorkspace {
     this.markRead(i);
     this.finishSpotCheck();
     this.tab = 'code';
+    if (fresh) cueMotion('#tabBody .answer .meta'); // design round 64: a new student, marked where the eye starts
     this.changed();
     this.announce();
     // In the short-answer list the row being coded is kept in view (design round 13).
@@ -645,9 +647,11 @@ export class CodingWorkspace {
     cueMotion(`#answerCodes [data-peek="${CSS.escape(code)}"]`);
     // Design round 48: one value per variable, and the audit trail says which one went.
     if (replaced.length) this.project.history.add(`Applied “${code}” in place of “${replaced.join('”, “')}” to ${this.studentName(this.current).toLowerCase()} (one value of “${variableOf(this.project, code).name}” per answer)`);
-    // Focus leaves the field for the answer, so the move keys (J, K, D) work again
-    // instead of typing into the field (user test round 3).
-    this.focusNext('quote');
+    // Design round 65: the cursor stays in the code field for the next
+    // code. (Round 3 sent it to the answer so J, K and D worked at once;
+    // then a second code starting with one of them moved to another
+    // answer.) Esc leaves the field; Shift+Enter adds and moves on.
+    this.focusNext('codeField');
     if (draw) this.changed();
     else this.save();
     return { code, added: true };
@@ -1553,13 +1557,14 @@ export class CodingWorkspace {
 
   // fromId: the category the code is moved out of, where it sits in several.
   // Lane D: codes moved on the grouping board travel to where they land.
-  cueCodes(codes) {
+  // travel false: dropped where it lands (round 67), so only marked there.
+  cueCodes(codes, { travel = true } = {}) {
     const at = (code) => `[data-drag="${CSS.escape(code)}"]`;
-    cueMotion(codes.map(at), { from: codes.map((code) => this.container.querySelector(at(code))) });
+    cueMotion(codes.map(at), { from: travel ? codes.map((code) => this.container.querySelector(at(code))) : null });
   }
 
-  moveCode(code, toId, fromId = null) {
-    this.cueCodes([code]);
+  moveCode(code, toId, fromId = null, { travel = true } = {}) {
+    this.cueCodes([code], { travel });
     this.project.categories.move(code, toId, fromId);
     const to = toId ? `“${this.project.categories.byId(toId).name}”` : 'loose codes';
     this.project.history.add(`Moved the code “${code}” to ${to}`);

@@ -535,15 +535,27 @@ function wire(body, ws) {
 
   // Dragging a code onto the loose box or a category moves it there.
   for (const chip of $$('[data-drag]', body)) {
-    chip.ondragstart = (event) => event.dataTransfer.setData('text/plain', chip.dataset.drag);
+    chip.ondragstart = (event) => { event.dataTransfer.setData('text/plain', chip.dataset.drag); chip.classList.add('lifted'); };
+    chip.ondragend = () => { chip.classList.remove('lifted'); for (const zone of $$('.dropHere', body)) zone.classList.remove('dropHere'); };
   }
+  // Round 67: the place it would land is outlined like on every board, the
+  // outline does not flicker over the codes inside, and a dropped code is
+  // only marked where it lands (it does not fly back from where it was).
   for (const zone of $$('[data-drop]', body)) {
-    zone.ondragover = (event) => { event.preventDefault(); zone.classList.add('over'); };
-    zone.ondragleave = () => zone.classList.remove('over');
+    zone.ondragover = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (zone.classList.contains('dropHere')) return;
+      for (const other of $$('.dropHere', body)) other.classList.remove('dropHere');
+      zone.classList.add('dropHere');
+    };
+    zone.ondragleave = (event) => { if (!zone.contains(event.relatedTarget)) zone.classList.remove('dropHere'); };
     zone.ondrop = (event) => {
       event.preventDefault();
+      event.stopPropagation();
+      zone.classList.remove('dropHere');
       const code = event.dataTransfer.getData('text/plain');
-      if (code) ws.moveCode(code, zone.dataset.drop === 'loose' ? null : zone.dataset.drop);
+      if (code) ws.moveCode(code, zone.dataset.drop === 'loose' ? null : zone.dataset.drop, null, { travel: false });
     };
   }
 }

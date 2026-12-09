@@ -15,6 +15,7 @@ import { hlName, hlStyle, codeTint, codeTintWords } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
 import { $, $$, esc } from '../dom.js';
 import { cueMotion } from '../motion.js';
+import { wireBoard } from '../board.js';
 import { plural } from '../plural.js';
 
 const num = (n) => n.toLocaleString('en-GB');
@@ -144,7 +145,7 @@ const allowsBorderline = (ws) => rulesFor(ws.project).roles.includes(ROLES.BORDE
 // stays with both buttons, the chosen one marked (stillness).
 function cardHtml(ws, theme, { id, codes }, k, kept) {
   const i = ws.indexById.get(id);
-  const tags = kept === 'out' ? `<span class="small">Not in this ${groupWords(ws.project.method).one} any more</span>` : codes.map((code) => `<span class="code"${codeTint(ws.project.categories, code)}>${esc(code)}${codeTintWords(ws.project.categories, code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}<button class="tagX" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${theme.id}-${k}" aria-label="${esc(`Remove “${code}” from this answer`)}">×</button></span>`).join('');
+  const tags = kept === 'out' ? `<span class="small">Not in this ${groupWords(ws.project.method).one} any more</span>` : codes.map((code) => `<span class="code"${codeTint(ws.project.categories, code)}>${esc(code)}${codeTintWords(ws.project.categories, code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}<button class="tagX" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${theme.id}-${k}" aria-label="${esc(`Remove “${code}” from this answer`)}" title="${esc(`Remove “${code}” from this answer`)}">×</button></span>`).join('');
   return `<li class="reviewCard${kept ? ' decided' : ''}" tabindex="0" draggable="${!kept}" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
     <p class="small">${esc(ws.studentName(i))}</p>
     <p class="quote">${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(theme))}</p>
@@ -171,28 +172,30 @@ function levelTwoHtml(ws, g) {
 
 // Moves an answer's codes of one theme to another theme: at once when that
 // theme has one code, else its column asks which code.
-function moveTo(ws, from, answerId, to) {
+// how: 'hand' (dropped or pressed where it lands) or 'key' (digit keys).
+function moveTo(ws, from, answerId, to, how = 'key') {
   const { project } = ws;
   const book = project.categories;
   if (from.id === to.id) return;
   const codes = book.allCodes(to);
   if (!codes.length) { ws.say(`“${to.name}” has no code to move to.`); return; }
-  if (codes.length === 1) { finishMove(ws, from, answerId, codes[0]); return; }
-  ws.reviewMoving = { from: from.id, answerId, to: to.id };
+  if (codes.length === 1) { finishMove(ws, from, answerId, codes[0], how); return; }
+  ws.reviewMoving = { from: from.id, answerId, to: to.id, how };
   ws.focusNext('moveTo-0');
   ws.render();
 }
 
-function finishMove(ws, from, answerId, code) {
+function finishMove(ws, from, answerId, code, how = 'key') {
   const { project } = ws;
   const label = ws.studentName(ws.indexById.get(answerId));
   const own = answersOf(ws, from).find((a) => a.id === answerId)?.codes ?? [];
   let target = code;
   for (const c of own) target = project.reviewMove(from, answerId, c, code, label);
   ws.reviewMoving = null;
-  // Lane D: the answer travels from its old column to the new one.
+  // Lane D: moved with a key, the answer travels from its old column to the
+  // new one; dropped or pressed there (round 67), it is only marked there.
   const card = (theme) => `.reviewCard[data-answer="${CSS.escape(answerId)}"]${theme}`;
-  cueMotion(card(`:not([data-theme="${CSS.escape(from.id)}"])`), { from: document.querySelector(card(`[data-theme="${CSS.escape(from.id)}"]`)) });
+  cueMotion(card(`:not([data-theme="${CSS.escape(from.id)}"])`), { from: how === 'key' ? document.querySelector(card(`[data-theme="${CSS.escape(from.id)}"]`)) : null });
   ws.changed();
   ws.say(`Moved the answer to “${target}”.`);
 }
@@ -245,7 +248,7 @@ function wire(body, ws, themes) {
   };
   const moving = ws.reviewMoving;
   if (moving) {
-    for (const button of $$('[data-move-to]', body)) button.onclick = () => finishMove(ws, book.byId(moving.from), moving.answerId, button.dataset.moveTo);
+    for (const button of $$('[data-move-to]', body)) button.onclick = () => finishMove(ws, book.byId(moving.from), moving.answerId, button.dataset.moveTo, moving.how);
     const cancel = () => { ws.reviewMoving = null; ws.render(); };
     $('[data-move-cancel]', body)?.addEventListener('click', cancel);
     $('.reviewChoose', body)?.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); cancel(); } });
@@ -259,32 +262,16 @@ function wire(body, ws, themes) {
       const n = Number(event.key);
       if (n >= 1 && n <= Math.min(9, themes.length)) { event.preventDefault(); ws.focusNext(card.dataset.focus); moveTo(ws, themeOf(card), card.dataset.answer, themes[n - 1]); }
     };
-    card.ondragstart = (event) => {
-      event.dataTransfer.setData('text/plain', card.dataset.answer);
-      event.dataTransfer.effectAllowed = 'move';
-      body.dataset.dragFrom = card.dataset.theme;
-      body.dataset.dragAnswer = card.dataset.answer;
-      card.classList.add('dragging');
-    };
-    card.ondragend = () => { card.classList.remove('dragging'); for (const col of $$('.reviewCol.dropHere', body)) col.classList.remove('dropHere'); };
   }
-  for (const col of $$('.reviewCol', body)) {
-    col.ondragover = (event) => {
-      if (!body.dataset.dragFrom || body.dataset.dragFrom === col.dataset.col) return;
-      event.preventDefault();
-      col.classList.add('dropHere');
-    };
-    col.ondragleave = (event) => { if (!col.contains(event.relatedTarget)) col.classList.remove('dropHere'); };
-    col.ondrop = (event) => {
-      event.preventDefault();
-      col.classList.remove('dropHere');
-      const from = book.byId(body.dataset.dragFrom);
-      const answerId = body.dataset.dragAnswer;
-      delete body.dataset.dragFrom;
-      delete body.dataset.dragAnswer;
-      if (from && answerId) moveTo(ws, from, answerId, book.byId(col.dataset.col));
-    };
-  }
+  // Round 67: drag, press or Space to pick up; one board behaviour.
+  wireBoard(body, {
+    cards: '.reviewCard[draggable="true"]',
+    cols: '.reviewCol[data-col]',
+    colId: (col) => col.dataset.col,
+    fromId: (card) => card?.dataset.theme,
+    put: (card, to, how) => { ws.focusNext(card.dataset.focus); moveTo(ws, themeOf(card), card.dataset.answer, book.byId(to), how); },
+    say: (text) => ws.say(text),
+  });
   $('#reviewOutside', body)?.addEventListener('click', () => { ws.reviewOutsideOpen = !ws.reviewOutsideOpen; ws.focusNext('reviewOutside'); ws.render(); });
   for (const button of $$('[data-open-answer]', body)) button.onclick = () => ws.go(Number(button.dataset.openAnswer));
 }

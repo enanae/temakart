@@ -22,6 +22,36 @@ export function matchingCodes(names, typed, { all = false } = {}) {
   return found.length === 1 && found[0].toLowerCase() === t ? [] : found;
 }
 
+// Design round 65: codes within a typing slip or two of what is typed,
+// so the code you already have is offered before a second spelling is
+// made ("samarbied" -> "samarbeid", "cooperation" -> "co-operation"). Case, spaces and hyphens
+// are ignored. They only show: Enter still makes exactly what was typed
+// (Norman's constraints against slips; Levenshtein distance).
+const plain = (s) => s.toLowerCase().replace(/[\s\-_]+/g, ' ').trim();
+
+function slips(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length];
+}
+
+export function closeCodes(names, typed, shown = []) {
+  const t = plain(typed);
+  if (t.length < 4) return [];
+  const most = t.length >= 8 ? 2 : 1;
+  const taken = new Set(shown.map(plain));
+  return names
+    .filter((n) => !taken.has(plain(n)) && Math.abs(plain(n).length - t.length) <= most)
+    .map((n) => [n, slips(plain(n), t)])
+    .filter(([n, d]) => d > 0 && d <= most && plain(n) !== t)
+    .sort((x, y) => x[1] - y[1])
+    .map(([n]) => n);
+}
+
 // Turns off the browser's autofill on a text field. Browsers ignore
 // autocomplete="off" when a field looks like a name, so fields also avoid
 // the word "name" in their id and label.
@@ -65,7 +95,7 @@ export function attachCodeSuggest(field, names) {
   let active = -1;
   const getNames = () => (typeof names === 'function' ? names() : names);
 
-  const close = () => {
+  const closeList = () => {
     list.hidden = true;
     shown = [];
     active = -1;
@@ -88,14 +118,21 @@ export function attachCodeSuggest(field, names) {
     list.style.bottom = up ? `${holder.clientHeight - field.offsetTop + 4}px` : '';
   };
   const open = (all = false) => {
-    shown = matchingCodes(getNames(), field.value, { all });
-    if (!shown.length) { close(); return; }
+    const matching = matchingCodes(getNames(), field.value, { all });
+    const exact = getNames().some((n) => plain(n) === plain(field.value));
+    const close = all || exact ? [] : closeCodes(getNames(), field.value, matching);
+    shown = [...matching, ...close];
+    if (!shown.length) { closeList(); return; }
     list.innerHTML = '';
     shown.forEach((code, i) => {
       const li = document.createElement('li');
       li.id = `${listId}-${i}`;
       li.setAttribute('role', 'option');
       li.textContent = code;
+      if (i >= matching.length) {
+        li.classList.add('closeName');
+        li.insertAdjacentHTML('beforeend', '<span class="srOnly">, close to what you typed</span>');
+      }
       li.addEventListener('mousedown', (event) => event.preventDefault()); // keeps focus in the field
       li.addEventListener('click', () => take(code));
       list.append(li);
@@ -109,13 +146,13 @@ export function attachCodeSuggest(field, names) {
   };
   const take = (code) => {
     field.value = code;
-    close();
+    closeList();
     field.dispatchEvent(new Event('input', { bubbles: true }));
     field.focus();
   };
 
   field.addEventListener('input', () => { if (document.activeElement === field && !list.contains(document.activeElement)) open(); });
-  field.addEventListener('blur', close);
+  field.addEventListener('blur', closeList);
   // Capture, so these keys reach the list before the field's own keys.
   field.addEventListener('keydown', (event) => {
     const isOpen = !list.hidden;
@@ -131,10 +168,10 @@ export function attachCodeSuggest(field, names) {
     } else if (event.key === 'Escape' && isOpen) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      close();
+      closeList();
     } else if (event.key === 'Enter' && isOpen) {
       if (active >= 0) field.value = shown[active];
-      close(); // Enter then adds, as it does without the list
-    } else if (event.key === 'Tab') close();
+      closeList(); // Enter then adds, as it does without the list
+    } else if (event.key === 'Tab') closeList();
   }, true);
 }
