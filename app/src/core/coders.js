@@ -30,7 +30,7 @@ const HEAD = Object.freeze({ id: 'Answer id', fingerprint: 'Answer fingerprint',
 // What this project keeps about the two coders: the name or initials this
 // coder puts in the coding file, and (from F3) the partner's coding.
 export class CoderWork {
-  constructor({ me = '', partner = null, decisions = {}, alphaOn = false, overlap = DEFAULT_OVERLAP, sample = null, recode = null, bar = null, earlier = [], tested = null, added = [], groupings = {} } = {}) {
+  constructor({ me = '', partner = null, decisions = {}, alphaOn = false, overlap = DEFAULT_OVERLAP, sample = null, recode = null, bar = null, earlier = [], tested = null, added = [], groupings = {}, alone = false } = {}) {
     // Round 16, side by side: { partnerCategoryName: { choice, reason, at } },
     // one record per difference in how the codes were grouped.
     this.groupings = { ...groupings };
@@ -59,11 +59,14 @@ export class CoderWork {
     this.overlap = overlap; // design round 7: the share two segments must share to match
     this.decisions = { ...decisions }; // F3: { answerId: { choice, codes, reason, at } }
     this.alphaOn = alphaOn; // F4: off by default
+    // Plan 2 B3: a student with no second coder recodes the sample
+    // themselves (intracoder agreement, Mayring 2014; Schreier 2012).
+    this.alone = alone === true;
   }
 
   static fromJSON(json) { return new CoderWork(json ?? {}); }
 
-  toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn, overlap: this.overlap, sample: this.sample, recode: this.recode, bar: this.bar, earlier: this.earlier, tested: this.tested, added: this.added, groupings: this.groupings }; }
+  toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn, overlap: this.overlap, sample: this.sample, recode: this.recode, bar: this.bar, earlier: this.earlier, tested: this.tested, added: this.added, groupings: this.groupings, alone: this.alone }; }
 }
 
 // The answers this coder looked at: read in the coding step, or coded.

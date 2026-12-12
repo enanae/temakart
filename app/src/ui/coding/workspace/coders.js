@@ -10,6 +10,16 @@ import { writeSheets } from '../../../file/workbook.js';
 import { saveFile, datedName } from '../../saveFile.js';
 
 export class WorkspaceCoders {
+  // Plan 2 B3: with a second coder, or on my own (recode the sample).
+  setCodingAlone(on) {
+    this.project.coders.alone = on;
+    this.focusNext(on ? 'codingAlone' : 'codingPartner');
+    // A choice of how to check, not work on the step: Continue still goes
+    // to where the last work was.
+    this.save();
+    this.render();
+  }
+
   setCoderName(name) {
     this.project.coders.me = name.trim();
     this.save();
