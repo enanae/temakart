@@ -242,7 +242,7 @@ export function renderReadCodeTab(body, ws) {
   // On a narrow screen the similar answers follow the row being coded;
   // beside the list they stay in view as it scrolls.
   const similarInRow = inList && window.matchMedia('(max-width:900px)').matches;
-  const keyText = inList ? 'Enter adds · Shift+Enter, or ↓ in an empty field, opens the next answer' : 'Enter adds · Shift+Enter adds and opens the next answer · Esc leaves the field';
+  const keyText = inList ? 'Enter applies the code · Shift+Enter, or ↓ in an empty field, opens the next answer' : 'Enter applies the code · Shift+Enter applies it and opens the next answer · Esc leaves the field';
   const moves = `<div class="readBar">
       <div class="nav moveBar">
         ${backButton(ws)}

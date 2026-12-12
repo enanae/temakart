@@ -69,6 +69,8 @@ const NEVER = [
   [/\buses per\b/i, 'say "frequency per" (guide: Frequency, not Uses)'],
   [/\bcarr(ies|ied) on\b/i, 'say "Continue" or "continues"'],
   [/\badded the code to\b|Code “…” added\.|\bAdded “…” to this answer\b|\bAdd the code\b/, 'say "Apply code", "Applied", "Coded “X”" (guide)'],
+  // Daily phrasing check, 12 Dec: the key hint said "Enter adds" for Apply code.
+  [/\b(Enter|Shift\+Enter)\s+adds\b/, 'say "Enter applies the code" (guide: Applying a code)'],
   [/\b(done|do) again\b/i, 'say "Redo" (software)'],
   // Baseline sourcing, 9 Dec: the measure is cosine similarity, and a
   // count of how often a word is found is its frequency.
