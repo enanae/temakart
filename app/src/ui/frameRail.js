@@ -191,9 +191,11 @@ export function roundDoor(ws) {
 function markAfterRound(next, ws, round) {
   delete next.dataset.to;
   if (round >= 0) {
-    // "Round", the step list's own word for the bracket ("Round 1 · first
-    // sample"); the step keeps the method's name. Codes stay as they are.
-    setForward(next, `Round ${ws.project.round + 1}: ${ws.routeNav.steps[round].label}`, 'Your codes are kept');
+    // "Revise" first (Mayring 2014: revision of the categories; Hsieh and
+    // Shannon 2005: revise the coding scheme), so the move does not read as
+    // going back (fresh eyes, 12 Dec: "Round 2: <step 2>" read as back);
+    // "round", the step list's own word for the bracket. Codes stay as they are.
+    setForward(next, `Revise in round ${ws.project.round + 1}: ${ws.routeNav.steps[round].label}`, 'Your codes are kept');
     next.dataset.to = String(round);
     next.hidden = false;
     delete next.dataset.afterRound;
