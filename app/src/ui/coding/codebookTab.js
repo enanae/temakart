@@ -378,6 +378,9 @@ function defineHtml(ws) {
 
 const codingWordsGroup = (ws) => startOf(ws.project.method);
 
+// Plan 2 B5 (method experts, 12 Dec): the criterion is written before
+// reading because it comes from the research question (Mayring 2014); the
+// label says so, so a student does not look for it in answers not yet read.
 // Design round 54 (method review, Mayring Q1): inductive category formation
 // starts from a written selection criterion and level of abstraction
 // (Mayring 2014), so the codebook of that kind opens on the two fields.
@@ -396,10 +399,11 @@ function selectionHtml(ws) {
   const { criterion, abstraction } = ws.project.selection;
   const [look, mark] = SELECTION_MARK[ws.project.selectionState] ?? ['', ''];
   return `<div class="selectionRule ${look}">${mark ? `<p class="ruleMark small">${mark}</p>` : ''}
-    <label class="small" for="selCriterion">Selection criterion: what in the answers counts as material for a category</label>
+    <label class="small" for="selCriterion">Selection criterion: what in the answers is relevant to your research question</label>
     <textarea class="field" id="selCriterion" data-focus="selCriterion" data-selection="criterion" rows="2" placeholder="For example: every statement about what working across disciplines meant to the student">${esc(criterion)}</textarea>
     <label class="small" for="selAbstraction">Level of abstraction: how general a category should be</label>
     <input class="field" id="selAbstraction" data-focus="selAbstraction" data-selection="abstraction" placeholder="For example: concrete benefits, not general attitudes" value="${esc(abstraction)}" autocomplete="off">
+    <p data-help="Selection criterion">Mayring (2014) writes the selection criterion from the research question before reading, so categories are formed only from the material relevant to it. It is a first version: revise it after the first sample.</p>
   </div>`;
 }
 
