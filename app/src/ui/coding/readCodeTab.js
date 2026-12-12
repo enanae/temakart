@@ -265,7 +265,7 @@ export function renderReadCodeTab(body, ws) {
         <div class="small label" id="codesLabel">Codes for this answer</div>
         <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
       </div>`;
-  const keyLine = `<p class="small keyLine" id="codeKeys">${keyText}</p>
+  const keyLine = `<p class="small keyLine" id="codeKeys">${keyText}${inList ? '' : '<span data-page-keys hidden> · Page Down scrolls the answer</span>'}</p>
       ${sentences ? '<p class="small" id="partKeys">Click a sentence or select words to code part of it.<span class="keyLine"> Keys: ↓ ↑, Shift+↓, C.</span></p>' : ''}`;
   // Design round A2 (the coding loop by hand, 9 Dec): one answer open on
   // its own reads in a part of one fixed height that scrolls inside, so
@@ -410,7 +410,19 @@ function wire(body, ws) {
   };
   field.oninput = () => { $('#codeError', body).textContent = ''; };
   // Esc leaves the field for the answer, so the move keys work again.
+  // Lane A, A2 follow-up (12 Dec): a long answer scrolls in its box; Page
+  // Down and Page Up read on from the code field, so the hands stay on the
+  // keys and the field keeps the focus (a single-line field has no use for
+  // them).
+  const box = $('.answerRead', body);
+  const pages = $('[data-page-keys]', body);
+  if (box && pages) pages.hidden = box.scrollHeight <= box.clientHeight + 1;
   field.onkeydown = (event) => {
+    if (box && (event.key === 'PageDown' || event.key === 'PageUp')) {
+      event.preventDefault();
+      box.scrollBy({ top: (event.key === 'PageDown' ? 0.8 : -0.8) * box.clientHeight });
+      return;
+    }
     if (event.key === 'Escape') $('.quote', body).focus({ preventScroll: true });
     if (event.key === 'Enter' && event.shiftKey) {
       event.preventDefault();

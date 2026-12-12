@@ -364,6 +364,19 @@ async function codeSome(page, device, run, waitForMeaning) {
     if (focused !== 'codeField' && !(condensing && focused === 'condensed-whole')) run.problems.push(`after a click on Next answer the cursor is on ${focused}, not in the code field`);
     else seen.add('Next answer puts the cursor in the code field');
   }
+  // Lane A (12 Dec): Page Down from the code field reads on in a long
+  // answer, and the cursor stays in the field. The test answers are short,
+  // so the box is made low enough to scroll for this check.
+  if (!device.short && await page.locator('.answerRead').count()) {
+    await page.locator('.answerRead').evaluate((box) => { box.style.height = '2.5em'; });
+    await page.locator('#codeField').focus();
+    await page.keyboard.press('PageDown');
+    await sleep(300);
+    const after = await page.evaluate(() => ({ top: document.querySelector('.answerRead').scrollTop, on: document.activeElement?.id }));
+    if (!(after.top > 0) || after.on !== 'codeField') run.problems.push(`Page Down in the code field: answer scrolled ${after.top} px, cursor on ${after.on}`);
+    else seen.add('Page Down in the code field reads on in the answer');
+    await page.locator('.answerRead').evaluate((box) => { box.style.height = ''; box.scrollTop = 0; });
+  }
   // After the Next answer check, so its stillness is measured untouched.
   if (!device.short && process.env.KEYS === '1') {
     run.keys = { screen, ...await keysOnlyPass(page) };
