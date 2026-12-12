@@ -23,7 +23,7 @@ export class WorkspaceCoding {
     // Design round 65: the cursor stays in the code field for the next
     // code. (Round 3 sent it to the answer so J, K and D worked at once;
     // then a second code starting with one of them moved to another
-    // answer.) Esc leaves the field; Shift+Enter adds and moves on.
+    // answer.) Esc leaves the field; Shift+Enter applies the code and moves on.
     this.focusNext('codeField');
     if (draw) this.changed();
     else this.save();

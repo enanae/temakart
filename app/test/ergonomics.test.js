@@ -25,7 +25,7 @@ test('a job adds up its moves, presses and hand switches', () => {
   const r = measureJob(code, [field, box(420, 0, 100, 40), box(600, 400, 120, 32, 'Control+ArrowDown'), field]);
   assert.equal(r.presses, 2); // Add code, Next answer; typing is not a press
   assert.equal(r.handSwitches, 2); // keys -> mouse at Add code, mouse -> keys back in the field
-  assert.equal(r.keyboardPath, true); // Enter adds, Next answer has a key
+  assert.equal(r.keyboardPath, true); // Enter applies the code, Next answer has a key
   assert.equal(r.smallFrequent, 1); // Next answer is 32 px tall
   assert.ok(r.travel > 0 && r.fitts > 0);
   assert.match(jobLine(r), /^Code an answer and go on: 2 presses, \d+ px, [\d.]+ bits, 2 hand switches, shortcut: yes, 1 target under 40 px$/);
