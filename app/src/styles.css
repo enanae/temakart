@@ -964,7 +964,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .backLink{min-height:40px;padding:0 4px;margin-left:-4px;border:0;background:none;font:inherit;font-size:var(--t-sub);color:var(--dblue);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .backLink:hover{text-decoration-thickness:2px}
 @media (min-width:901px){#stepHead .btn.small{min-height:40px}}
-.route .routeStep.roundNext{outline:1px solid var(--ink);outline-offset:-1px}
+.route .routeStep.roundNext .n{border:2px solid var(--ink);font-weight:600} /* the row the next round goes to: its number is marked, not the row (an ink ring is focus only, backlog 7.2; fresh eyes 12 Dec read the outline as focus) */
 .route .bracketFoot .btn.roundLater{border-color:transparent;background:none}
 .stepName{margin:0;font-size:var(--t-large);line-height:1.2}
 .stepName:focus{outline:none}

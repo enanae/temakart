@@ -15,11 +15,16 @@ import { $$ } from './dom.js';
 
 const CONTROLS = 'button, a, input, select, textarea, summary, label';
 export const GAP_REACH = 16; // px around a place that still counts as the place: more than the widest gap (12 px), less than a tile's padding
-const PICKED_UP = 'Picked up. Press where it should go, or its number, or ← and → then Enter. Esc puts it back.';
+const PICKED_UP = 'Picked up. Press where it should go, or its number, or the arrow keys then Enter. Esc puts it back.';
 let current = null; // the board that has a card picked up
 
 // A column's name as read out: its heading without the key hint in it.
-export const headName = (col) => [...(col.querySelector('h3')?.childNodes ?? [])].filter((n) => n.nodeName !== 'KBD').map((n) => n.textContent).join('').trim();
+export function headName(col) {
+  const head = col.querySelector('h3')?.cloneNode(true);
+  if (!head) return '';
+  for (const key of head.querySelectorAll('kbd')) key.remove(); // also a key hint inside the heading's button ("1Working together" before)
+  return head.textContent.trim();
+}
 
 // Moved with a key, the eye did not follow: the card travels from where it
 // was (ui/motion.js). Dropped or pressed where it lands, it is only marked.
@@ -114,13 +119,37 @@ export function wireBoard(body, options) {
     board.putBack();
     put(card, colId(col), how);
   };
+  const showAim = (all) => {
+    clearAim();
+    all[aim].classList.add('dropHere');
+    say(`${nameOf(all[aim])}: Enter puts it here.`);
+  };
   const aimAt = (step) => {
     const all = targets();
     if (!all.length) return;
     aim = aim < 0 ? (step > 0 ? 0 : all.length - 1) : (aim + step + all.length) % all.length;
-    clearAim();
-    all[aim].classList.add('dropHere');
-    say(`${nameOf(all[aim])}: Enter puts it here.`);
+    showAim(all);
+  };
+  // Plan 2, D4 leftover (fresh eyes): ↓ and ↑ go to the row below or above
+  // in a grid of tiles, to the place nearest straight down or up.
+  const aimRow = (down) => {
+    const all = targets();
+    if (!all.length) return;
+    if (aim < 0) { aim = down ? 0 : all.length - 1; showAim(all); return; }
+    const from = all[aim].getBoundingClientRect();
+    const centre = from.left + from.width / 2;
+    let best = -1;
+    let bestScore = Infinity;
+    all.forEach((col, k) => {
+      const r = col.getBoundingClientRect();
+      const rowStep = down ? r.top - from.bottom : from.top - r.bottom;
+      if (rowStep < -1) return; // not below (or above)
+      const score = rowStep * 1000 + Math.abs(r.left + r.width / 2 - centre);
+      if (score < bestScore) { best = k; bestScore = score; }
+    });
+    if (best < 0) return; // already on the last (or first) row
+    aim = best;
+    showAim(all);
   };
 
   for (const card of $$(cards, body)) {
@@ -143,6 +172,7 @@ export function wireBoard(body, options) {
       }
       if (lifted !== card) return;
       if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); aimAt(event.key === 'ArrowRight' ? 1 : -1); return; }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); event.stopPropagation(); aimRow(event.key === 'ArrowDown'); return; }
       if (event.key === 'Enter' && aim >= 0) { event.preventDefault(); place(targets()[aim], 'key'); return; }
       if (event.key === 'Escape') { event.preventDefault(); board.putBack(); say('Put back.'); }
     });

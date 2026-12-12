@@ -87,3 +87,10 @@ test('while a card is held the tiles stay in sight, and only the holder\'s own e
   assert.match(board, /holders\.includes\(event\.target\)/);
   assert.ok(src('styles.css').includes('.reviewTiles.holding{position:sticky;top:0'));
 });
+
+test('with a card held, ↓ and ↑ go to the row below or above in a grid of tiles', () => {
+  const board = src('ui/board.js');
+  assert.match(board, /event\.key === 'ArrowDown' \|\| event\.key === 'ArrowUp'/);
+  assert.match(board, /aimRow\(event\.key === 'ArrowDown'\)/);
+  assert.match(board, /or the arrow keys then Enter/);
+});
