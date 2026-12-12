@@ -54,7 +54,7 @@ function samplePart(ws) {
   return `<div class="sampleLine">
       <label class="small" for="sampleSize">Sample</label>
       <input class="field sampleSize" type="number" min="1" max="${total}" id="sampleSize" data-focus="sampleSize" value="${size}">
-      <span class="small">answers of ${total}${skip.length ? ' outside the first sample' : ''}${earlier ? `${skip.length ? ' and' : ''} not in earlier rounds’ samples` : ''} (${shareOf(size, total)}), the same for your partner.</span></div>
+      <span class="small">answers of ${total}${skip.length ? ' outside the first sample' : ''}${earlier ? `${skip.length ? ' and' : ''} not in earlier rounds’ samples` : ''} (${shareOf(size, total)})${alone(ws) ? '' : ', the same for your partner'}.</span></div>
     ${sampleStripSvg(size, total, least)}
     <p data-help="Reliability sample">Answers come in a fixed random order made from each answer’s id, so your partner gets the same sample. Answers of the first sample are left out: agreement on them would look better than it is. The size travels with your codebook file. The strip marks the least size for this file. <span class="small">O’Connor and Joffe 2020 (10 to 25 %); Neuendorf 2017 (at least 50); Lacy and Riffe 1996 (95 % confidence of at least 85 % agreement, if 90 % in the sample).</span></p>
     <div class="nav"><button class="btn small ${done ? '' : 'go '}" id="codeSample" data-focus="codeSample">${recoding ? 'Code the sample again' : 'Code the sample'}</button>${count}</div>`;
@@ -104,6 +104,8 @@ function savePart(ws) {
 }
 
 const partnerName = (ws) => ws.project.coders.partner?.name || 'Your partner';
+// Plan 2 B3: on my own once chosen, or while a recode is under way or compared.
+const alone = (ws) => Boolean(ws.project.coders.alone || ws.project.coders.recode || ws.project.coders.partner?.self);
 const self = (ws) => Boolean(ws.project.coders.partner?.self);
 const partnerLower = (ws) => (self(ws) ? 'your first coding' : ws.project.coders.partner?.name || 'your partner');
 const theirName = (ws) => (ws.project.coders.partner?.name ? `${ws.project.coders.partner.name}’s` : 'Your partner’s');
@@ -282,10 +284,40 @@ function recodeLine(ws) {
       <div class="nav"><button class="btn small go" id="compareFirst" data-focus="compareFirst"${progress.done ? '' : ' disabled'}>Compare with my first coding</button>
       <button class="btn small" id="undoRecode" data-focus="undoRecode">Restore my first coding</button></div>`;
   }
-  if (!progress || !progress.done) return '';
+  if (!progress || !progress.done || alone(ws)) return '';
   const replaces = ws.project.coders.partner ? ` It replaces the comparison shown here; its scores stay in the audit trail.` : '';
   return `<div class="nav"><span class="small">Or, after a few days:</span> <button class="btn small" id="recodeSample" data-focus="recodeSample">Recode the sample yourself</button></div>
     <p data-help="Recode the sample yourself">Intracoder agreement (Mayring 2014): code the sample again without seeing your first codes, then compare the two codings as you would with a partner. Your first coding is kept, and you can restore it.${replaces}</p>`;
+}
+
+// Plan 2 B3 (method experts, 12 Dec): a student who codes alone checks
+// their own coding: code the sample, code it again after some days without
+// seeing the first codes, and compare (intracoder agreement, Mayring 2014;
+// Schreier 2012). Where agreement between coders is what the method reports,
+// recoding shows stability only (Krippendorff 2019).
+const STABILITY_ONLY = new Set(['ta/reliability', 'quant/krippendorff', 'quant/emergent']);
+
+function aloneSamplePart(ws) {
+  return `<li class="coderPart"><h3>Code the sample</h3>${samplePart(ws)}</li>`;
+}
+
+function againPart(ws) {
+  const progress = sampleProgress(ws.project);
+  const first = ws.project.coders.recode?.at;
+  const kind = `${ws.project.method?.id}/${ws.project.method?.kind}`;
+  const stability = STABILITY_ONLY.has(kind) ? '<p class="small">Recoding yourself shows stability, not agreement between coders (Krippendorff 2019).</p>' : '';
+  if (ws.project.coders.recode) return `<li class="coderPart"><h3>Recode the sample yourself, after a few days</h3>
+    <p class="small">First coded ${esc(when(first))}.</p>${stability}${recodeLine(ws)}</li>`;
+  const ready = progress && progress.done >= progress.size;
+  return `<li class="coderPart"><h3>Recode the sample yourself, after a few days</h3>${stability}
+    <div class="nav"><button class="btn small" id="recodeSample" data-focus="recodeSample"${ready ? '' : ' disabled'}>Recode the sample yourself</button></div>
+    <p data-help="Recode the sample yourself">Intracoder agreement (Mayring 2014): code the sample again without seeing your first codes, then compare the two codings. Leave some days between the two (Schreier 2012), so you code from the codebook, not from memory. Your first coding is kept, and you can restore it.</p></li>`;
+}
+
+function whoHtml(ws) {
+  const on = alone(ws);
+  const locked = Boolean(ws.project.coders.recode || ws.project.coders.partner);
+  return `<div class="seg coderWho" role="group" data-arrows aria-label="Who codes the sample"><button class="${on ? '' : 'on'}" id="codingPartner" data-focus="codingPartner" aria-pressed="${!on}"${locked && on ? ' disabled' : ''}>With a second coder</button><button class="${on ? 'on' : ''}" id="codingAlone" data-focus="codingAlone" aria-pressed="${on}"${locked && !on ? ' disabled' : ''}>On my own</button></div>`;
 }
 
 // Design round 60: whether the two codings are scored is the kind's rule
@@ -356,17 +388,23 @@ function targetScale(ws) {
 
 export function renderCodersTab(body, ws) {
   const step = ws.routeNav.step?.tool === 'intercoder' ? ws.routeNav.step.label : 'Second coder';
+  const parts = alone(ws) ? `${aloneSamplePart(ws)}${againPart(ws)}${ws.project.coders.partner?.self ? comparePart(ws) : ws.project.coders.recode ? '' : '<li class="coderPart coderLater"><h3>Compare your coding</h3></li>'}` : `${sharePart(ws)}${savePart(ws)}${comparePart(ws)}`;
   body.innerHTML = `${bookReportHtml(ws)}${reportHtml(ws)}<div class="cmpTop"><div><h2 class="toolHead">${esc(step)}</h2>
-    <div class="coderTop">${dataFlowSvg()}${targetScale(ws)}</div></div></div>
-    <ol class="coderParts">${sharePart(ws)}${savePart(ws)}${comparePart(ws)}</ol>`;
+    ${whoHtml(ws)}
+    <div class="coderTop">${alone(ws) ? '' : dataFlowSvg()}${targetScale(ws)}</div></div></div>
+    <ol class="coderParts">${parts}</ol>`;
+  $('#codingPartner', body)?.addEventListener('click', () => ws.setCodingAlone(false));
+  $('#codingAlone', body)?.addEventListener('click', () => ws.setCodingAlone(true));
   wireCompare(body, ws);
   $('#codersClose', body)?.addEventListener('click', () => ws.closeCodersReport());
   wireShare(body, ws);
   wireBringIn(body, ws);
   const name = $('#coderName', body);
-  name.onchange = () => ws.setCoderName(name.value);
-  name.onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); name.blur(); } };
-  $('#saveCoding', body).onclick = () => { ws.setCoderName(name.value); ws.saveCodingFile(); };
+  if (name) {
+    name.onchange = () => ws.setCoderName(name.value);
+    name.onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); name.blur(); } };
+    $('#saveCoding', body).onclick = () => { ws.setCoderName(name.value); ws.saveCodingFile(); };
+  }
   const size = $('#sampleSize', body);
   size.onchange = () => ws.setSampleSize(size.value);
   size.onkeydown = (event) => { if (event.key === 'Enter') { event.preventDefault(); size.blur(); } };
@@ -381,7 +419,7 @@ export function renderCodersTab(body, ws) {
   $('#compareFirst', body)?.addEventListener('click', () => ws.compareWithFirst());
   $('#undoRecode', body)?.addEventListener('click', () => ws.putFirstCodingBack());
   const own = $('#ownCodingFile', body);
-  own.onchange = async () => {
+  if (own) own.onchange = async () => {
     const [file] = own.files;
     if (file) ws.bringBackOwnCoding(file.name, await file.arrayBuffer());
   };
