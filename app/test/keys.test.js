@@ -1,7 +1,6 @@
 // D3, design round 76: one table of key meanings, the same on every screen.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { MEANINGS, meaningOf, keyHandler, kbd } from '../src/ui/keys.js';
 
 const on = (tag) => ({ closest: (selector) => (selector.split(',').some((s) => s.trim().startsWith(tag)) ? {} : null) });
@@ -145,7 +144,10 @@ test('Cmd+K opens the search on a Mac, Ctrl+K elsewhere; Ctrl+K in a Mac text fi
   assert.equal(paletteChord({ key: 'k', ctrlKey: true, altKey: true }, false), false, 'AltGr+K is a character');
 });
 
-test('C goes to the code field on the coding screen too, with or without a part chosen (Lane C, C7)', () => {
-  const s = readFileSync(new URL('../src/ui/coding/readCode/partsWiring.js', import.meta.url), 'utf8');
-  assert.match(s, /if \(!openCodeForm\(\)\) document\.querySelector\('#codeField'\)\?\.focus\(\);/);
+test('C goes to the code field on the coding screen too, with or without a part chosen (Lane C, C7)', async () => {
+  const { codingScreen, madeUp, key } = await import('./lib/screen.js');
+  const { $ } = await codingScreen({ method: { id: 'ta', kind: 'reflexive' }, answers: madeUp(), step: 'Coding' });
+  $('.quote').focus();
+  key('c', $('.quote'));
+  assert.equal(document.activeElement.id, 'codeField');
 });

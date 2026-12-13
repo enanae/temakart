@@ -4,8 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { allCss } from './lib/css.js';
 
-const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = allCss().replace(/\/\*[\s\S]*?\*\//g, '');
 
 // Splits a selector list at its own commas, not those inside :is() or :not().
 function topLevel(selector) {

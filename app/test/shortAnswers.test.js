@@ -6,6 +6,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { ownWordsOf, OWN_WORDS_BELOW } from '../src/core/frameworkMatrix.js';
 import { sourceOf } from './sourceText.js';
+import { allCss } from './lib/css.js';
 
 const SRC = new URL('../src/', import.meta.url).pathname;
 const read = (rel) => readFileSync(join(SRC, rel), 'utf8');
@@ -43,7 +44,7 @@ test('round 12: similar answers come right after a short cloud of codes, coverag
   // Design round 32: one panel beside the answer, Similar answers or Your codes; coverage after it.
   assert.match(src, /\$\{similarInRow \? `<h2>Your codes<\/h2>\$\{yourCodes\(ws\)\}` : sidePanel\(ws\)\}\s*\$\{varietyBar\(ws\)\}/);
   assert.doesNotMatch(src, /mineRow/);
-  assert.doesNotMatch(read('styles.css'), /\.mineRow/);
+  assert.doesNotMatch(allCss(), /\.mineRow/);
 });
 
 test('shape check: a project left on the old similar step reopens on the reading step before it', async () => {
@@ -231,7 +232,7 @@ test('first-session study, causes 2 and 3: the cell check is folded, setup text 
   assert.match(table, /setupBar">[\s\S]*id="wrong"/, 'This is wrong sits in the setup bar');
   const deid = readFileSync(new URL('../src/ui/deidentifyStep.js', import.meta.url), 'utf8');
   assert.match(deid, /similar answers are found from the original words/, 'the privacy facts stay exactly true');
-  assert.match(readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8'), /\.stepOf\{position:absolute;width:1px/);
+  assert.match(allCss(), /\.stepOf\{position:absolute;width:1px/);
 });
 
 test('design round 21 and 32: with categories, the codes are grouped under their categories beside the answer (no second list)', () => {

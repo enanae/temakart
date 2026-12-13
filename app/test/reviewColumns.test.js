@@ -4,13 +4,16 @@
 // dropdown, Next theme and the Move dropdown on every answer are gone.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { reviewThings } from '../src/ui/coding/reviewTab.js';
+import { codingScreen, madeUp, twoCategories } from './lib/screen.js';
 
-const source = fs.readFileSync(new URL('../src/ui/coding/reviewTab.js', import.meta.url), 'utf8');
+const reviewing = () => codingScreen({ method: { id: 'ta', kind: 'reflexive' }, answers: madeUp(), step: 'Reviewing themes', setUp: twoCategories });
 
-test('no theme dropdown, Next theme or Move dropdown in Reviewing themes', () => {
-  assert.doesNotMatch(source, /id="reviewTheme"|id="reviewNext"|<select/);
+test('no theme dropdown, Next theme or Move dropdown in Reviewing themes', async () => {
+  const { $ } = await reviewing();
+  assert.equal($('#tabBody select'), null);
+  assert.equal($('#reviewTheme'), null);
+  assert.equal($('#reviewNext'), null);
 });
 
 test('the themes that need you most come first, finished ones last', () => {
@@ -31,8 +34,10 @@ test('the themes that need you most come first, finished ones last', () => {
 // Round 19 (9 Dec): on a full project every column open was 350 words and
 // 24 presses in view. One theme is checked at a time (Braun and Clarke,
 // level 1); the others keep name and counts and stay places to move to.
-test('every theme is a tile in view; only the theme in focus lists its answers', () => {
-  assert.match(source, /data-open-col=/);
-  assert.match(source, /panelHtml\(ws, memoTheme, g\)/);
-  assert.doesNotMatch(source, /data-memo-theme/);
+test('every theme is a tile in view; only the theme in focus lists its answers', async () => {
+  const { $$ } = await reviewing();
+  const tiles = $$('#tabBody [data-open-col]');
+  assert.deepEqual(tiles.map((b) => b.textContent.replace(/\d/g, '').trim()), ['Arbeid', 'Lag']);
+  assert.deepEqual(tiles.map((b) => b.getAttribute('aria-pressed')), ['true', 'false'], 'one theme in focus');
+  assert.equal($$('#tabBody [data-memo-theme]').length, 0, 'no memo button per theme');
 });

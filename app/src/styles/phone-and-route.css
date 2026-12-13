@@ -1,0 +1,293 @@
+/* Phone and iPad, the route line, computer help, relating categories, step rings, the privacy meter, side panels.
+   Part of styles.css, in its original order (code health C, 13 Dec): the parts are
+   bundled in the order styles.css imports them, so the cascade is unchanged. */
+/* iPhone review 1 (6 Dec), PR 1: platform basics.
+   The top bar stays clear of the clock when the app is opened from the Home Screen
+   (see .top). Every control answers a press: a slightly darker fill while the finger
+   is down, in place of Safari's grey flash (HIG Buttons). Touch targets left under
+   44 points reach 44 (HIG Accessibility). On/off settings use Safari's own switch. */
+html{-webkit-tap-highlight-color:transparent}
+:is(.btn,.seg button,.routeStep,.pageTab,.code,.chip,.kind,.wordPick,.gridOpen):active:not(:disabled){filter:brightness(.92)}
+
+@media (pointer:coarse){
+  details>summary{min-height:44px;box-sizing:border-box;padding-block:10px}
+  .loopFolded summary{min-height:44px;min-width:44px;display:flex;align-items:center}
+  .kind,button.code{min-height:44px}
+  .toggle{min-height:44px}
+  #back{min-width:44px}
+}
+.toggle input[switch]{width:auto;height:auto;flex:none}
+@media (max-width:600px){h1{font-size:var(--t-large)}} /* the start page's heading too: Title 1 on a phone */
+
+/* iPhone review 1, PR 4 (6 Dec): everything you press to move around sits in one bar at the
+   bottom, in thumb reach (HIG Tab bars: no overflowing row; Toolbars). The row of step names
+   goes (the Overview lists every step); Overview sits at the bar's leading end and "Next" at its
+   trailing end. On reading steps Overview joins their own bar as one 44-point button. The
+   Project menu's buttons are a list on the Overview page, so the top holds only the step's
+   title: "Step 3 of 7" over the name as a large title (HIG Toolbars, iOS large title). */
+@media (max-width:600px){
+  .work .route{display:none}
+  .work{--routeH:56px}
+  .stepOf{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  .stepTitle{flex:1 1 0;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:0}
+  .stepOf{flex-basis:100%}
+  .stepTop{display:contents}
+  .stepTop .helpBtn{order:1;margin-left:auto}
+  .stepTop .stepOf{order:-1;margin-left:0}
+  #stepHead > .helpPanel,#stepHead > .stepSame{order:2}
+  .stepName{font-size:var(--t-large);line-height:1.15}
+  .stepMoves{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;background:var(--paper);border-top:1px solid var(--line);padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .stepMoves .projectBox{display:none}
+  #nextStep{display:block;flex:0 1 auto;max-width:68%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .foot{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  /* reading steps: Overview as the first button of their own bar */
+  .work:has(.moveBar) .stepMoves{left:max(16px,env(safe-area-inset-left,0px));right:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:0;border:0;background:none;z-index:8}
+  .work:has(.moveBar) #nextStep{display:none}
+  .work:has(.moveBar) .moveBar{padding-left:calc(max(16px,env(safe-area-inset-left,0px)) + 52px)}
+  .work:has(.moveBar) .moveBar .btn{white-space:nowrap;padding-inline:10px}
+  .work:has(.moveBar) .moveBar .btn::before{display:none} /* room for the words; the fill still says what kind of move it is */
+  .work:has(.moveBar) #routeToggle{width:44px;min-width:44px;padding:0;font-size:0;background:var(--paper) center/22px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11' fill='none' stroke='%23111' stroke-width='1.75' stroke-linecap='round'/%3E%3Ccircle cx='4.5' cy='6' r='1.4' fill='%23111'/%3E%3Ccircle cx='4.5' cy='12' r='1.4' fill='%23111'/%3E%3Ccircle cx='4.5' cy='18' r='1.4' fill='%23111'/%3E%3C/svg%3E")}
+  .work:has(.moveBar) #routeToggle::before{display:none}
+  /* the Memos page: Overview in the bar, to go back */
+  .work.offRoute .stepMoves > #routeToggle{display:inline-flex;align-items:center}
+  .work.offRoute .stepMoves .projectBox{display:none}
+  /* the Overview page: no bar; the project's buttons and the steps as grouped lists of rows (HIG Lists and tables) */
+  .work.atHome #stepHead{display:block;padding:16px 0 0;order:9;flex-basis:100%} /* after the overview, nearer the thumb */
+  .work.atHome #nextStep{display:none}
+  .work.atHome .stepMoves{position:static;display:block;padding:0;border:0;background:none}
+  .work.atHome .stepMoves .projectBox{display:block}
+  .work.atHome .projectButtons{display:grid;gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--paper)}
+  .work.atHome .projectButtons{margin:0 0 16px}
+  .work.atHome .projectButtons .btn{width:100%;max-width:none;min-height:44px;justify-content:flex-start;text-align:left;border:0;border-radius:0;background:var(--paper);color:var(--ink);padding:0 16px}
+  .work.atHome .projectButtons .btn + .btn{border-top:1px solid var(--line)}
+}
+/* Design round 25, phone: each reshaped row is its student, groups and question on one line, the answer under it */
+@media (max-width:600px){
+  .rowsTable{min-width:0}
+  .rowsTable thead tr{display:flex;gap:8px}
+  .rowsTable thead th:not(:has(.nameField)){display:none}
+  .rowsTable thead th{flex:1 1 0;border:0;padding:0 0 6px}
+  .rowsTable tbody tr{display:flex;flex-wrap:wrap;column-gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+  .rowsTable tbody td{border:0;padding:0;color:var(--soft)}
+  .rowsTable tbody td.answerCell{flex-basis:100%;min-width:0;color:var(--ink);font-size:var(--t-sub)}
+}
+
+/* iPhone review 2 (after round 10). Coming back to the list of short answers: no box around the
+   list, as the open answer has its own frame, so it starts higher. Grouping: choosing a code puts
+   "Move to" in a bar at the bottom, above Overview and Next, in thumb reach and in view however far
+   down the code is (HIG Toolbars: actions for the current selection). */
+@media (max-width:600px){
+  .read2.listMode .answer{border:0;border-radius:0;padding:0}
+  .read2 .meta{font-size:var(--t-foot)} /* HIG Footnote, for the line about the answer */
+  .viewSlot.withScope{flex-wrap:nowrap;gap:8px;flex:1 1 0;min-width:0}
+  .viewSlot.withScope .seg{flex:none;flex-wrap:nowrap}
+  .viewSlot.withScope .questionScope{flex:1 1 auto;min-width:0;flex-wrap:nowrap;white-space:nowrap}
+  /* Issue 263: WebKit sized the select by its longest option, so the row
+     grew past a phone; a zero basis lets it take only the room left. */
+  .viewSlot.withScope .questionScope{max-width:100%}
+  .viewSlot.withScope .questionScope select{flex:1 1 0;min-width:0;width:0;text-overflow:ellipsis}
+  /* If an engine still sizes the select past the room left, the label clips
+     it rather than widening the page; 3 px inside keeps the focus ring. */
+  .viewSlot.withScope .questionScope{overflow:hidden;padding:3px;margin:-3px}
+  /* Backlog 9.3 (nightly route check): quantitative coding's view switch
+     (Manual coding | Machine-assisted coding, PR 323) leaves no room for
+     "Read" beside it; the page grew to 441 px and pushed the bottom bar
+     below the screen. The choice of answers takes its own line there. */
+  .viewSlot.withScope:has([data-machineview]){flex-wrap:wrap}
+  .viewSlot.withScope:has([data-machineview]) .questionScope{flex:1 1 100%}
+  /* Same night: a frequency table's caption (variable, level, question) kept
+     on one line made the quantitative Report wider than a phone. */
+  .freqTables .freqTable caption{white-space:normal}
+  .loose .moveSlot{min-height:0}
+  .moveTo{flex:0 1 auto;max-width:55%;min-height:44px} /* the greyed line held for the laptop (stillness) is not a bar on a phone */
+  /* The Project overview starts with its title: no empty row and line above it. */
+  .work.atHome .workInfo{display:none}
+  .work.atHome #tabBody{border-top:0;padding-top:0}
+}
+
+/* Design round 27: your steps as one line (ui/routeLine.js), in the Method
+   panel, on the method page, for "I'll choose the tools myself" and on the
+   overview. A stop is a numbered circle on a dark blue line; a tool inside
+   a step hangs under it as a light blue chip; tools not in your steps wait
+   in a grey tray below (dashed lines stay for computer suggestions). */
+.routeLine{list-style:none;margin:8px 0;padding:0}
+.routeLine > .stop{position:relative;padding:0 0 10px 38px}
+.routeLine > .stop::before{content:attr(data-n);position:absolute;left:0;top:5px;width:28px;height:28px;border-radius:50%;border:2px solid var(--dblue);background:var(--paper);color:var(--ink);font:700 13px/24px "Figtree",system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums;z-index:1}
+.routeLine > .stop::after{content:"";position:absolute;left:13px;top:30px;bottom:-6px;width:3px;border-radius:2px;background:var(--dblue)}
+.routeLine > .stop:last-child::after{display:none}
+.routeLine > .stop.here::before{background:var(--dblue);color:var(--paper)}
+.stopHead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:38px}
+.stopName{font-weight:600}
+.stopHead .small{color:var(--soft)}
+.lineChips{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.lineChip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--lblue);background:#e7f4f7;color:var(--ink);font:600 var(--t-sub)/1.2 "Figtree",system-ui,sans-serif}
+button.lineChip,button.stopName{cursor:pointer}
+button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border:1px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);font:600 var(--t-body)/1.2 "Figtree",system-ui,sans-serif;text-align:left}
+.move .x{font-weight:400;color:var(--soft);font-size:1.15em;line-height:1}
+.lineChip.add{border:1px solid var(--pencil);background:var(--paper);font-weight:400}
+span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool that is not pressable is a tag */
+.lineChip.add span{font-weight:700}
+:is(button.lineChip,button.stopName):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.landed{outline:3px solid var(--yellow);outline-offset:2px}
+.routeTray{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:10px 12px;margin:4px 0 12px}
+.routeTray h3{margin:0 0 6px;font-size:var(--t-sub);font-weight:600;color:var(--soft)}
+.leftOutTools{margin-top:8px}
+.leftOutTools summary{cursor:pointer;font-size:var(--t-sub);color:var(--soft);min-height:32px}
+.leftOutList{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
+.leftOutList p{margin:0 0 2px}
+.lineBefore{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 0 38px}
+.lineBefore .lineChips{margin:0}
+/* On the method page the line runs across on one line (guidelines assessment, 8 Dec: the
+   wrapped line broke the path and the bottom bar cut it). Each step is a numbered circle on the
+   line with its name under it, wrapping inside its own column (a stepper). Narrow windows keep
+   the line going down. */
+@media (min-width:600px){
+  .routeLine.across{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .routeLine.across > .stop{padding:32px 4px 0;text-align:center}
+  .routeLine.across > .stop::before{left:50%;transform:translateX(-50%);top:0;width:26px;height:26px;font-size:12px;line-height:22px}
+  .routeLine.across > .stop::after{left:calc(50% + 15px);right:calc(15px - 50%);top:12px;bottom:auto;width:auto;height:3px}
+  .routeLine.across .stopHead{justify-content:center;min-height:0}
+  .routeLine.across .stopName{font-size:var(--t-sub);line-height:1.25;hyphens:auto;overflow-wrap:break-word}
+  .routeLine.across .lineChips{justify-content:center;margin:4px 0}
+  .routeLine.across .lineChip{min-height:26px;font-size:var(--t-foot)}
+}
+.mthStepsLine h3{margin:0}
+@media (pointer:coarse){button.lineChip,button.stopName{min-height:44px}}
+.projectHistory .lineChips{display:flex;max-height:none;overflow:visible}
+
+/* Design round 29: computer help in one home (ui/computerHelpView.js). The
+   three stops in time order, the method's own stop filled; on the method
+   page the same stops as three small dots on each choice. */
+.compHelp{display:grid;gap:8px;margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.compHelp>h3,.compHelp>p{margin:0}
+.stopLine{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 0;padding:0;position:relative;font-size:var(--t-sub)}
+.stopLine::before{content:"";position:absolute;left:8px;right:8px;top:8px;height:3px;border-radius:2px;background:var(--dblue)}
+.stopLine li{position:relative;padding-top:24px;text-align:center}
+.stopLine li:first-child{text-align:left}.stopLine li:last-child{text-align:right}
+.stopLine li::before{content:"";position:absolute;top:0;left:calc(50% - 9px);width:18px;height:18px;border-radius:50%;border:2px solid var(--dblue);background:var(--paper);box-sizing:border-box}
+.stopLine li:first-child::before{left:0}.stopLine li:last-child::before{left:auto;right:0}
+.stopLine li.on::before{background:var(--dblue);outline:3px solid var(--yellow)}
+.misleads{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.misleads li{display:grid;gap:0}
+.misleads .small{color:var(--soft)}
+.compHelp ul{max-height:none;overflow:visible}
+.compHelp #howReads{scroll-margin-top:64px}
+/* Design round 27 (3A): Check the columns shows the sheet coloured by role,
+   in the table check's colours: question yellow, attribute light blue. */
+
+/* Design round 27: relating categories. The overlap of A and B as two
+   circles (A light blue, B yellow), and the relations as a diagram. */
+.overlapBox{display:grid;justify-items:center;gap:6px;margin:12px 0 8px}
+.overlap{width:100%;max-width:320px;height:auto}
+.overlap .circA{fill:color-mix(in srgb,var(--lblue) 40%,white);stroke:var(--ink);fill-opacity:.8}
+.overlap .circB{fill:color-mix(in srgb,var(--yellow) 45%,white);stroke:var(--ink);fill-opacity:.7}
+.overlap text{font:700 18px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink);cursor:pointer}
+.overlap text.on{text-decoration:underline;text-decoration-thickness:2px}
+.overlap text.lab{font-size:13px;cursor:default;fill:var(--soft)}
+.relateStep .relateColumn{max-width:760px;width:100%;margin:0 auto}
+.pickMap{margin:6px 0 10px;display:grid;justify-items:center}
+.pickMap svg{width:100%;max-width:560px;height:auto}
+.pickNode{cursor:pointer}
+.pickNode rect{fill:var(--paper);stroke:var(--paper);stroke-width:2}
+.pickNode.on rect{stroke:var(--ink);stroke-width:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,.22))} /* chosen = raised, like a picked-up card; the thick ink ring is focus only (backlog 7.2, laptop review 4) */
+.pickNode.core rect{stroke:var(--ink);stroke-width:1;stroke-dasharray:none}
+.pickNode.core.on rect{stroke-width:1.5}
+.pickNode text{font:600 15px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink);pointer-events:none}
+.pickNode:focus{outline:none}.pickNode:focus-visible rect{stroke:var(--ink);stroke-width:3}
+.togetherLine{stroke:#c8cacf;stroke-linecap:round}
+.relationsMap{margin:8px 0 12px}
+.relationsMap{display:grid;justify-items:center}
+.relationsMap svg{max-width:100%;height:auto}
+@media (max-width:600px){.relationsMap{overflow-x:auto;justify-items:start}.relationsMap svg{max-width:none}} /* at its own size on a phone, so the words stay readable; it scrolls sideways */
+.relNode rect{fill:var(--paper);stroke:var(--ink);stroke-width:1}
+.relNode.core rect{stroke-width:3}
+.relNode text{font:600 13px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
+.relArrow{stroke:var(--dblue);stroke-width:2}
+.relHeadPath{fill:var(--dblue)}
+.relWordsBg{fill:#e7f4f7}
+.relWords{font:400 11px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
+.relChip{display:inline-block;border:1px solid var(--ink);border-radius:8px;padding:1px 8px;font-weight:600}
+/* Design round 29 (round 11, problems 1 and 6; Ane's brief on trust): on a
+   laptop the steps are a lasting list at the left of every step, with the
+   method and its source on top, a tick on steps you have been to, the
+   current step's measure, and Memos, Method, Audit trail at its foot.
+   The list takes no height of its own in the grid (so short steps keep
+   their rows) and stays in view while the step scrolls. */
+.railMethod,.railTick,.railRing,.stepMeasure{display:none}
+/* The step ring (design round 33), in the list of steps and on the project overview. */
+.ring .track{fill:none;stroke:#c9cdd2;stroke-width:1.5}
+.ring.part .track{stroke:#e1e4e8;stroke-width:3}
+.ring .arc{fill:none;stroke:var(--dblue);stroke-width:3;stroke-linecap:round}
+.ring.worked .track{stroke:var(--dblue);stroke-width:1.5}
+.ring text{font:600 10.5px Figtree,system-ui,sans-serif;fill:var(--ink)}
+.ring.full circle{fill:var(--green)}
+.ring.full path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.homeRouteList > .stop::before{content:none}
+.homeRouteList .stopRing{position:absolute;left:0;top:3px;width:28px;height:28px;background:var(--paper)}
+.homeRouteList .stopRing svg{width:28px;height:28px;overflow:visible}
+.homeRouteList > .stop::after{top:32px}
+@media (min-width:1024px){
+  .work:not(.atHome){display:grid;grid-template-columns:208px minmax(0,1fr);column-gap:32px;align-items:start;align-content:start;min-height:560px} /* align-content: rows never stretch into the min-height, so a short step's parts do not shift when it grows (stillness) */
+  .work:not(.atHome) > *{grid-column:2}
+  .work:not(.atHome) > .route{display:block;grid-column:1;grid-row:1 / span 40;height:0;overflow:visible;position:sticky;top:12px;padding:0;align-self:start}
+  .work:not(.atHome) .route .railMethod{display:grid;gap:2px;margin:4px 0 12px;font-size:var(--t-sub);line-height:1.3}
+  .work:not(.atHome) .route .railMethod .small{color:var(--soft)}
+  .work:not(.atHome) .route ol{display:grid;gap:2px;flex-wrap:nowrap}
+  .work:not(.atHome) .route li{display:grid}
+  .work:not(.atHome) .routeStep{width:100%;justify-content:flex-start;white-space:normal;text-align:left;line-height:1.25;min-height:36px;padding:6px 8px;border-color:transparent;background:none;font-weight:600;font-size:var(--t-sub)}
+  .work:not(.atHome) .routeStep:hover{background:var(--hover);border-color:var(--line)}
+  .work:not(.atHome) .routeStep[aria-current="step"]{background:#e7f1fb;border-color:#e7f1fb;color:var(--ink)}
+  .work:not(.atHome) .routeStep[aria-current="step"] .n{background:var(--dblue);border-color:var(--dblue);color:#fff}
+  .work:not(.atHome) .routeStep[aria-current="step"] .loopMark{color:var(--dblue)}
+  .work:not(.atHome) .routeStep .n{flex:none;width:22px;height:22px}
+  /* design round 33: a ring that fills with the step's work replaces the number's circle */
+  .work:not(.atHome) .routeStep:has(.railRing) > .n{display:none}
+  .work:not(.atHome) .railRing{display:inline-grid;flex:none;width:24px;height:24px}
+  .work:not(.atHome) .railRing svg{width:24px;height:24px;overflow:visible}
+  .work:not(.atHome) .routeStep[aria-current="step"] .ring:not(.full) .track{fill:#fff}
+  .work:not(.atHome) .stepMeasure:not([hidden]){display:block;margin:-2px 0 4px 38px;color:var(--soft);font-size:var(--t-foot)}
+  .work:not(.atHome) .stepMeasure > span{display:block}
+  .work:not(.atHome) .route .projectBox{display:block;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+  .work:not(.atHome) .route .projectButtons{display:grid;gap:2px}
+  .work:not(.atHome) .route .projectButtons .btn{justify-content:flex-start;border-color:transparent;background:none;font-weight:600;width:100%}
+  .work:not(.atHome) .route .projectButtons .btn::before{display:none}
+  .work:not(.atHome) .route .projectButtons .btn:hover{background:var(--hover);border-color:var(--line)}
+}
+
+@media (min-width:1024px){
+  :root{--pageW:1320px} /* room for the list of steps beside the work */
+  .work:not(.atHome) #progress{display:none} /* the list gives the step's count */
+  .work:not(.atHome) .route .projectButtons .btn{display:flex;text-align:left}
+}
+/* Design round 29: the privacy meter is one line at every size, "0 bytes
+   sent out", with Details as a small sheet over the page instead of text
+   that pushes the page down (laptop and iPhone reviews, round 11). */
+.privacy{position:relative}
+.privacy .wideOnly{display:none}
+.privacy .narrowOnly{display:inline}
+.privacy .how .narrowOnly{display:block}
+.privacy #howMeasured{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.privacy #howMeasured::before{display:none}
+.privacy .how:not([hidden]){position:absolute;right:0;top:calc(100% + 8px);z-index:45;width:min(440px,calc(100vw - 32px));box-sizing:border-box;margin:0;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 8px 24px rgba(0,0,0,.14);color:var(--ink);text-align:left}
+
+/* Design round 29, part 3 (round 11, problem 6): Help, Memos, Method and
+   Audit trail open in one side sheet at the right edge, one at a time
+   (ui/sheets.js). Under 1720 px it lies over the work; from 1720 px the
+   page moves left so the sheet sits beside the work and can stay open
+   (round 14: 1440 px left the coding screen too little room). */
+:root{--sheetW:440px}
+.helpPanel .sheetTitle{display:none}
+.sheetMemos{margin-top:12px}
+@media (min-width:861px){
+  .panelStack > .projectHistory:not([hidden]),
+  .helpPanel:not([hidden]){position:fixed;top:0;right:0;bottom:0;z-index:40;width:min(var(--sheetW),100vw);max-width:none;box-sizing:border-box;margin:0;border-width:0 0 0 1px;border-radius:0;overflow:auto;overscroll-behavior:contain;align-content:start;padding:16px 20px 32px;box-shadow:-8px 0 24px rgba(0,0,0,.08)}
+  .helpPanel:not([hidden]){display:grid;gap:8px;background:var(--paper);border-color:var(--line);font-size:var(--t-body)}
+  .helpPanel .sheetTitle{display:block;margin:0;font-size:var(--t-title2)}
+  .sheetMemos .memoStep{max-width:none}
+}
+@media (max-width:860px){.helpPanel .sheetClose{display:none}} /* in the page, Help closes from its own button */
+@media (min-width:1720px){
+  body.sheetOpen .page{margin-right:var(--sheetW)}
+  body.sheetOpen .top,body.sheetOpen .foot{padding-right:calc(var(--sheetW) + max(4vw,16px))}
+  .panelStack > .projectHistory:not([hidden]),.helpPanel:not([hidden]){box-shadow:none}
+}

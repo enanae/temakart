@@ -4,9 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { allCss } from './lib/css.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const css = read('../src/styles.css');
+const css = allCss();
 const bench = read('../src/ui/bench.js');
 
 test('a wide table fades at the right edge', () => {

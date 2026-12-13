@@ -7,8 +7,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { allCss } from './lib/css.js';
 
-const css = fs.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
+const css = allCss()
   .replace(/\/\*[\s\S]*?\*\//g, '');
 const LAYOUT = /(^|;)\s*(display|position|width|height|min-width|min-height|max-width|max-height|margin[a-z-]*|padding[a-z-]*|border(-[a-z]+)?-width|border|font-size|font-weight|letter-spacing|line-height|content|white-space)\s*:/;
 

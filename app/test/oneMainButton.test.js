@@ -4,6 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { projectButtonsHtml } from '../src/ui/projectBar.js';
+import { allCss } from './lib/css.js';
+import { parseHTML } from 'linkedom';
 
 const goButtons = (html) => [...html.matchAll(/<button class="([^"]*)"/g)].filter(([, c]) => /\bgo\b/.test(c));
 
@@ -12,19 +14,18 @@ test('the project buttons have no filled main button', () => {
 });
 
 test('the project buttons are one group, with no Project button (design round 24)', () => {
-  const html = projectButtonsHtml();
-  assert.doesNotMatch(html, /id="projectMenu"/);
-  for (const id of ['methodButton', 'memosToggle', 'historyToggle', 'outputsToggle']) assert.match(html, new RegExp(`id="projectButtons"[^>]*>[\\s\\S]*id="${id}"`));
+  const { document } = parseHTML(`<div id="host">${projectButtonsHtml()}</div>`);
+  assert.equal(document.getElementById('projectMenu'), null);
+  const group = document.getElementById('projectButtons');
+  assert.deepEqual(['methodButton', 'memosToggle', 'historyToggle', 'outputsToggle'].filter((id) => !group.querySelector(`#${id}`)), []);
 });
 
-test('the de-identify reminder is not drawn as a main button', () => {
-  const src = fs.readFileSync(new URL('../src/ui/shownText.js', import.meta.url), 'utf8');
-  assert.equal(goButtons(src.slice(src.indexOf('id="deidGo"') - 60, src.indexOf('id="deidGo"') + 10)).length, 0);
-});
+// The de-identify reminder button (deidGo) is gone since De-identify became
+// step 1 of every route, so its test went with it (13 Dec, plan 2 C6).
 
 test('the top bar holds no Project button; the overview does (design round 24)', () => {
-  const page = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-  assert.doesNotMatch(page, /id="topProject"/);
-  const css = fs.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const { document } = parseHTML(fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'));
+  assert.equal(document.getElementById('topProject'), null);
+  const css = allCss();
   assert.match(css, /\.work\.atHome \.stepMoves \.projectBox\{display:block\}/);
 });

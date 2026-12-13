@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Project } from '../src/core/project.js';
+import { allCss } from './lib/css.js';
 
 const mayring = () => {
   const project = new Project();
@@ -46,7 +47,7 @@ test('the method page says the choice can change later, once, where it is made',
 test('the step list names the criterion as the thing to revise, and dashes stay for the computer', () => {
   const things = fs.readFileSync(new URL('../src/ui/stepThings.js', import.meta.url), 'utf8');
   assert.match(things, /codebook: \{ label: 'To revise', things: selectionThings/);
-  const css = fs.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const css = allCss();
   assert.doesNotMatch(css, /draftRule[^{]*\{[^}]*dashed/);
 });
 

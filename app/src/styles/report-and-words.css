@@ -1,0 +1,408 @@
+/* The framework matrix, the corpus tools, coming back, theoretical coding, coded segments, the project overview, clusters while reading.
+   Part of styles.css, in its original order (code health C, 13 Dec): the parts are
+   bundled in the order styles.css imports them, so the cascade is unchanged. */
+/* Epic D0: charting into the framework matrix, one code at a time */
+.matrixStep{display:grid;gap:14px;max-width:880px}
+.matrixPick{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}
+.matrixPick .field{min-width:min(100%,320px)}
+.matrixCard{border:1px solid var(--line);border-left:4px solid var(--dblue);border-radius:var(--r);padding:8px 12px;background:var(--panel);display:grid;gap:4px;position:sticky;top:12px;z-index:2;box-shadow:0 -12px 0 var(--paper)}
+.matrixCard h3{margin:0;font-size:var(--t-title3)}.matrixCard p{margin:0}
+.matrixStrip{display:grid;gap:6px}
+.cellSquares{display:flex;flex-wrap:wrap;gap:4px}
+.cellSquare{width:18px;height:18px;padding:0;border:1px solid var(--pencil);border-radius:4px;background:var(--paper);cursor:pointer;position:relative}
+.cellSquare::after{content:"";position:absolute;inset:-13px}
+.cellSquare.done{background:color-mix(in srgb,var(--yellow) 70%,white);border-color:var(--ink)}
+.cellSquare:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.chartRows{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.chartRow{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px;scroll-margin-top:150px}
+.chartRow h4{margin:0;font-size:var(--t-body)}
+.chartAnswer .quote{margin:0 0 6px;white-space:pre-wrap}
+.chartAnswer.folded{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.chartField{width:100%;min-height:64px;font:inherit;resize:vertical}
+/* Epic D0: the matrix and the studied words in the Report step */
+.reportPart{margin:16px 0 0;font-size:var(--t-body)}
+.matrixReport .sheetSwitch{flex-wrap:wrap}
+.matrixTable td{min-width:140px;text-align:left;white-space:normal}
+.matrixTable td.notCharted{font-style:italic}
+.reportCat h5{margin:6px 0 0;font-size:var(--t-body)}
+.kwicStudy{margin:0}
+.kwic td.kwicAct{white-space:nowrap;text-align:right}
+@media (pointer:coarse){.cellSquare{width:24px;height:24px}}
+
+/* Round 5, S5: Method, Memos, Audit trail and Load another file fold behind
+   one Project button. Wide screens: in the top bar, its box lies over the
+   page. Phones: in the step header, the row opens under it (Q20, Q21). */
+/* Design round 24: the project's buttons are a group on the Project
+   overview only, at every size; Overview is the one way there. */
+.projectBox{display:none}
+.work.atHome .stepMoves .projectBox{display:block}
+.work.atHome .projectButtons{display:flex;flex-wrap:wrap;gap:8px}
+/* Round 5, S2: names and definitions, one category under the other */
+.defineList{display:grid;gap:12px;max-width:760px}
+.defineRow{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px}
+.defineRow .small{margin:0}
+.memoStep{display:grid;gap:12px;max-width:760px}
+/* Round 5, S7: a tool's name under the step's heading, not a second heading */
+.toolName{margin:0;font-weight:600;font-size:var(--t-body);color:var(--soft)}
+/* Round 5, S13: what this browser keeps, folded under one line */
+.dropBtn{display:inline-flex;align-items:center;pointer-events:none}
+/* Round 5, S8: outliers ten at a time, each card four lines; the card opens the whole answer */
+.unusual .card .t{display:-webkit-box;-webkit-line-clamp:4;line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.unusual #moreOutliers,.readOutliers{margin-top:12px}
+.readOutliers summary{display:inline-flex;align-items:center;list-style:none}.readOutliers summary::-webkit-details-marker{display:none}
+/* Round 5, S10: the charted count and its squares on one line; key hints only where there are keys */
+.matrixStrip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.matrixStrip p{margin:0}
+@media (hover:none) and (pointer:coarse){.keysOnly{display:none}}
+@media (max-width:600px){.matrixPick label{flex:1 1 100%}.matrixPick .field{min-width:0;flex:1 1 0}}
+
+/* Design round 2 (6 Dec 2026): the word list beside its concordance, one line of counting rules */
+.keyWords{max-width:none}.keyWords>p.small{max-width:80ch}
+.rulesLine{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.rulesLine p{margin:0;flex:1 1 360px}
+.wordsTwo{display:grid;grid-template-columns:minmax(280px,400px) minmax(0,1fr);gap:28px;align-items:start}
+.wordList{display:grid;gap:10px;align-content:start}
+.kwicPane{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border-left:1px solid var(--line);padding:0 4px 12px 24px;display:grid;gap:10px;align-content:start}
+.kwicPane h2{font-size:var(--t-title2);margin:0}
+.kwicEmpty{margin:0;padding:24px;background:var(--panel);border-radius:var(--r);color:var(--soft)}
+.rankTable{width:100%}.rankTable .rank{color:var(--soft);font-size:var(--t-foot)}
+.rankTable .barCell{width:34%;text-align:left}
+.useBar{display:block;height:8px;width:var(--w);background:var(--lblue);border-radius:4px}
+.keyTable .wordPick{min-height:32px;font-size:var(--t-sub)}
+.wordPick.chosen{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--panel)}
+.studiedWords{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.studiedWords li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.wordList h3{margin:6px 0 0;font-size:var(--t-body)}
+.findWord .field{max-width:260px}
+.oneStudent{display:grid;gap:4px;max-width:360px}
+.rulesDialog{border:1px solid var(--ink);border-radius:var(--r);padding:20px;max-width:640px;width:calc(100% - 32px)}
+.rulesDialog[open]{display:grid;gap:12px}
+.rulesDialog h2{margin:0}.rulesDialog .check{font-size:var(--t-body)}
+.rulesDialog::backdrop{background:rgba(17,17,17,.25)}
+.rulesFoot{display:flex;justify-content:flex-end}
+@media (max-width:899px){.wordsTwo{grid-template-columns:minmax(0,1fr)}.kwicHost{display:none}}
+@media (pointer:coarse){.keyTable .wordPick{min-height:44px}}
+.wordsTwo.wide{grid-template-columns:minmax(0,540px) minmax(0,1fr)}
+/* Code the uses: the left holds only the search terms, so the concordance with its Codes column gets the room */
+.wordsTwo.narrow{grid-template-columns:minmax(180px,260px) minmax(0,1fr)}
+@media (max-width:899px){.wordsTwo.wide,.wordsTwo.narrow{grid-template-columns:minmax(0,1fr)}}
+.rankTable th,.rankTable td{padding-block:2px}
+/* Design round 3 (6 Dec): coming back starts from a card per project;
+   setup pages keep their main button in a bar at the bottom of the window */
+.carryOn{list-style:none;margin:8px 0 28px;padding:0;display:grid;gap:12px}
+.carryCard{border:1px solid var(--ink);border-radius:var(--r);padding:16px 18px;display:grid;gap:4px}
+.carryCard h2{font-size:var(--t-title2)}
+.carryCard p{margin:0}
+.carryCard .nav{margin-top:10px;align-items:center}
+.carryCard .nav .away{margin-left:auto}
+.carryCard.confirm p{margin:6px 0 0}
+.startNew{margin:8px 0 6px}
+.setupBar{position:sticky;bottom:0;z-index:4;align-items:center;justify-content:flex-end;background:var(--paper);border-top:1px solid var(--line);margin-top:20px;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.setupBar .barSummary{margin:0 auto 0 0;font-size:var(--t-body)}
+.methodChoice:has(textarea:focus) .setupBar{position:static}
+/* Design round 26: steps in one line; on a phone the picked method is a page of its own. */
+.mthStepsLine{margin:0}
+.mthPageHead{display:grid;gap:4px;justify-items:start}
+.mthPageHead h2{margin:4px 0 0;font-size:var(--t-large)}
+.mthPageHead .small{margin:0}
+@media (max-width:600px){
+  .methodChoice:not(.mthOnPage) #methodDetail{display:none}
+  .methodChoice.mthOnPage :is(.dataShape,.lede,#methodList,.titleRow h1){display:none}
+  .methodChoice.mthOnPage .titleRow{justify-content:flex-end}
+  .methodChoice.mthOnPage #methodDetail{border:0;background:none;padding:0}
+}
+.ownTools{border:0;padding:0;margin:0}
+.ownTools legend{padding:0}
+.ownTools .checks{display:grid;gap:8px}
+.ownTools .toggle{align-items:flex-start}
+.ownTools .toggle input{margin-top:3px;flex:none}
+.nowrap{white-space:nowrap}
+.theoryList{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.theory{border:1px solid var(--line);border-radius:var(--r);padding:12px;display:grid;gap:6px}
+.theory .nav,.theoryAdd .nav{display:flex;flex-wrap:wrap;gap:8px}
+.theoryAdd{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.surprise{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.changeBar{border-left:4px solid var(--lblue);padding:6px 10px;margin:8px 0;background:var(--panel);border-radius:6px}.changeBar p{margin:0 0 4px}.changeActs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.changeLeave{display:grid;gap:6px;margin-top:8px}
+.focusedStep{display:grid;gap:16px;max-width:1200px}
+/* Design round 44, F1: the code pressed in the list shows beside it. */
+.focusSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+@media (max-width:900px){.focusSplit{grid-template-columns:minmax(0,1fr)}}
+.focusView{position:sticky;top:8px;display:grid;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--paper)}
+.focusView h4{margin:0}
+.focusAnswers{display:grid;gap:8px} /* height: fitLists (bench.js), round 73 */
+.focusAnswer{margin:0;padding-left:8px;border-left:3px solid var(--line)}
+.focusRow.shown{background:color-mix(in srgb,var(--lblue) 30%,var(--paper))}
+.focusRow .codeName{font:inherit;background:none;border:0;padding:4px 0;min-height:32px;cursor:pointer;color:var(--ink);text-align:left}
+.focusRow .codeName:hover b{text-decoration:underline}
+.focusedStep h3{margin:0}
+.focusList{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.focusRow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
+.focusRow.chosen{border-color:var(--ink)}
+.focusRow .focusName{flex:1 1 220px}
+.focusRow .toggle{flex:none}
+.groupLabel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.groupLabel select{max-width:100%}
+.recodeCard{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.recodeCard p{margin:0}
+.recodeButtons{display:flex;flex-wrap:wrap;gap:8px}
+.compareWith{display:grid;gap:4px;margin-bottom:12px}
+.compareWith select{max-width:100%}
+.memoStep{display:grid;gap:16px;max-width:900px}
+.memoStep h3,.memoStep h4{margin:0}
+.memoAbout{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.memoAdd{display:grid;gap:4px;max-width:420px}
+.memoFormStep{display:grid;gap:8px}
+.memoFormStep textarea{min-height:110px;padding:10px 12px;font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
+.memoGroup{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.memoMissing{border-top:1px solid var(--line);padding-top:10px}
+.memoMissing .nav{display:flex;flex-wrap:wrap;gap:6px}
+.famStep{display:grid;gap:12px}
+.famBar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.famCount{margin:0}
+.famOrder{display:flex;gap:6px;align-items:center;margin-left:auto}
+.famCols{display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,2fr);gap:16px;align-items:start}
+.famInterview h3,.famMemo h3{margin:0}
+.famAnswer h4{margin:8px 0 2px;font-size:var(--t-sub);color:var(--soft)}
+.famAnswer .quote{margin:0}
+.famStep .famMemo{position:sticky;top:12px}
+@media (max-width:900px){.famStep .famMemo{position:static}.famCols .famMemo{order:-1}} /* the memo before a long list (design round 13) */
+/* Design round 28: on a narrow screen the answers come first; the memo is one "Write a memo" button above them until pressed */
+.famMemoHead{display:none}
+@media (max-width:900px){.famMemoHead{display:flex}.famMemo:not(.open)>:not(.famMemoHead):not(.memoList){display:none}.famCols .famMemo:not(.open){border:0;padding:0;background:none;box-shadow:none}.famMemo.open .famMemoHead{display:none}}
+/* Design round 13 (3A): short answers are coded in the list of every
+   answer to the question; the row being coded opens in place. */
+.answerList{margin:0;padding:0;list-style:none;display:grid;gap:0}
+.answerList > li{border-bottom:1px solid var(--line)}
+.answerList > li.listMore{padding:8px 4px;border-bottom:0}
+.answerList > li.here{padding:12px;margin:4px 0;border:2px solid var(--dblue);border-radius:var(--r);display:grid;gap:8px}
+.listRow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 12px;width:100%;padding:8px 4px;cursor:pointer;min-height:44px}
+.listRow:hover{background:var(--hover)}
+.listRow:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.listRow .rowText{line-height:1.45}
+.listRow .rowCodes{grid-column:2;color:var(--soft)}
+@media (min-width:901px){.read2.listMode .side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}}
+@media (max-width:600px){.listRow{grid-template-columns:1fr}.listRow .rowCodes{grid-column:1}}
+.famAnswers{margin:0;padding:0;list-style:none;display:grid;gap:0}
+.famAnswers li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.famAnswers .quote{margin:0;font-size:var(--t-body);line-height:1.5}
+/* Design round "Short answers and non-answers": the set-aside button sits under who wrote it. */
+.famAnswers .ctNonAnswer{grid-column:1;justify-self:start}
+@media (max-width:600px){.famAnswers li{grid-template-columns:1fr}}
+@media (max-width:900px){.famCols{grid-template-columns:1fr}.famOrder{margin-left:0}}
+/* Theoretical coding (design round 4): compare two, relate, sort memos */
+.relateStep{display:grid;gap:16px;max-width:1100px}
+.relateStep h3{margin:0}
+.relatePicks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}
+.relatePick{display:grid;gap:4px;min-width:min(260px,100%)}
+.relateColumn{border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;min-width:0}
+.relateColumn h4{margin:0}
+.relateStep h4{margin:12px 0 4px}
+.relateStep p.small{margin:4px 0}
+.relateList{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
+.relateQuote{font-size:var(--t-body);line-height:1.45;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.relateForm{margin-top:16px;display:grid;gap:6px}
+.relateForm h4{margin:0}
+.relateSentence{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}
+.relateSentence select,.relatePick select,#coreCategory{max-width:100%}
+.relationList{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.relationRow,.sortRow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
+.sortRow p{margin:0}
+.matrixTop{display:flex;flex-wrap:wrap;align-items:start;gap:8px 24px} /* Next code stays put when the strip beside it grows (stillness) */
+.matrixTop .matrixPick{flex:none;flex-wrap:nowrap;align-items:center}
+.matrixTop .matrixPick label{white-space:nowrap}
+@media (min-width:761px){.matrixTop .matrixPick>*{flex:none}.matrixTop .matrixPick .field{width:320px}}
+.matrixTop .matrixStrip{flex:1 1 200px}
+.matrixTop .matrixStrip.many{flex-basis:100%}
+@media (max-width:760px){.matrixTop .matrixPick{flex:1 1 100%;flex-wrap:wrap}}
+/* Category levels (design round 5): categories under a category sit inside its card */
+.subCats{display:grid;gap:8px;border-left:4px solid var(--line);padding-left:10px;margin-top:4px}
+.cat.sub{border-color:var(--line);background:#fff}
+.cat .levelName{font-weight:600;text-transform:none;margin-bottom:-4px}
+.cat .groupLabel select{max-width:100%}
+.reportSub{margin-left:calc(var(--depth) * 20px);border-left:3px solid var(--line);padding-left:12px}
+.groupLabel>span{white-space:nowrap;flex:none}
+.cat .groupLabel{flex-wrap:wrap}
+/* Reviewing themes (design round 5) */
+.reviewList{margin:0;padding-left:20px;display:grid;gap:12px}
+.reviewItem p{margin:0 0 4px}
+
+/* Design round 6: coded segments. The highlighter marks coded words; two
+   overlapping segments are marked stronger; the open code's words get an
+   edge. Sentences can be chosen with a click. */
+.quote .sent{cursor:text} /* text people select: the text cursor, as in any editor */
+mark.coded{background:color-mix(in srgb,var(--yellow) 45%,white);color:inherit;border-radius:3px;padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+mark.coded2{background:color-mix(in srgb,var(--yellow) 80%,white)}
+mark.coded.on{background:var(--yellow);text-decoration:underline 2px var(--ink);text-underline-offset:3px}
+/* Design round 7, C: coded parts are numbered after their words and listed
+   under the answer, one row per part (number, place, codes, condensed unit) */
+sup.partNo{font:700 var(--t-foot)/1 "Figtree",system-ui,sans-serif;vertical-align:super;margin:0 2px 0 1px;padding:1px 4px;border-radius:6px;background:var(--ink);color:#fff}
+.partList{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.partRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:3px 6px;border-radius:8px;border-bottom:2px solid transparent}
+.partRow > .partNo{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:6px;background:var(--ink);color:#fff;font:700 var(--t-foot)/1 "Figtree",system-ui,sans-serif}
+.partRow .codes{gap:6px}
+.partRow.hot{border-bottom-color:var(--ink);background:var(--panel)}
+sup.partNo.hot{outline:2px solid var(--yellow)}
+mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3px}
+.condensed{font-weight:400;font-style:italic}
+.condenseField{min-width:16em;flex:1}
+@media (pointer:coarse){.partRow{min-height:44px}}
+/* the chosen words stay marked while the code is typed (round 6, T1) */
+::highlight(chosen){background-color:#c3e5eb;text-decoration:underline 2px var(--ink)}
+.segList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.segList li{display:grid;gap:4px;justify-items:start;border-left:3px solid var(--yellow);padding-left:10px}
+.segList q{font-size:var(--t-sub)}
+.kwicPick{width:2em;vertical-align:top}
+.kwicCodes{min-width:10em;vertical-align:top}
+.kwicCodes .codeChip{display:inline-block;line-height:1.3;margin:0 4px 4px 0;border-radius:10px}
+@media (pointer:coarse){.kwicPick input{width:26px;height:26px}}
+.useCoding{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.useCoding label{flex-basis:100%}
+.useCoding .field{flex:1 1 14em}
+
+/* Round 6 (T6): one filled main button per screen. Where the work has its
+   own main move (Next answer in coding), Next step is drawn in outline. */
+#nextStep[data-not-ready],.btn.go.second{background:var(--paper);color:var(--ink);border-color:var(--ink)}
+#nextStep::before,.btn.go.second::before{display:none} /* design round 32: plain like Overview, so only Next answer reads as the move; round 77: the step move's arrow is after its words */
+/* Round 6 (T4): a heading takes focus so screen readers start there; it is
+   not a control, so it draws no focus box. */
+:is(h1,h2,h3)[tabindex="-1"]:focus{outline:none}
+.matrixPick .field{flex:1 1 320px;max-width:100%}
+/* Round 6 (T8): the tick boxes in Code the uses are big enough to hit. */
+.kwicPick input{width:20px;height:20px;margin:0;cursor:pointer}
+@media (pointer:coarse){.kwicPick input{width:28px;height:28px}}
+
+/* Project overview (design round 9, direction B): the page a kept project
+   opens on. The step's own header and the loop give way to the page's
+   heading; Continue goes back to the step, and the route with it. */
+.work.offRoute #stepHead{display:none}
+/* The overview keeps the step header with only the project's buttons. */
+.work.atHome #stepHead > :not(.stepMoves),.work.atHome .stepMoves > :not(.projectBox){display:none}
+@media (max-width:600px){
+  /* On a phone the Memos page keeps the header for Overview, in the bar. */
+  .work.offRoute #stepHead{display:flex;justify-content:flex-end}
+  .work.offRoute #stepHead > :not(.stepMoves),.work.offRoute .stepMoves > :not(.projectBox){display:none}
+}
+/* Design round 13 (5A): the steps, with how far each is, head the overview. */
+.homeRouteList .small{color:var(--soft)}
+.pageHead{display:grid;gap:8px;justify-items:start;margin-bottom:16px}
+.pageHead p{margin:0}
+.homePage{display:grid;gap:16px}
+.homeTitle{margin:0;font-size:var(--t-large);line-height:1.25} /* the page heading here, since the step heading is hidden */
+/* Design round A6: what a separate analysis copied from the file's first one, as marks. */
+.carried{margin:.25rem 0 .75rem}.carried p{margin:0 0 .25rem}
+.carriedMarks{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline}
+.carried .mark{display:inline-block;width:1.1em;font-weight:700}.carried .mark.yes{color:var(--ink)}.carried .mark.no{color:var(--soft)}
+.carriedDeid summary{cursor:pointer}
+/* Design round A6: one card per file, a row per analysis, a new analysis at its foot. */
+.carryCard .analysis + .analysis{border-top:1px solid var(--line);margin-top:.75rem;padding-top:.75rem}
+.carryCard .addAnalysis{margin-top:.75rem}
+.homePage .lede{margin:0}
+.homeWhere{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.homeWhere p{margin:0}
+.homeCols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;align-items:start}
+.homeCol{display:grid;gap:16px}
+.homePage h3{margin:0;font-size:var(--t-body)}
+.gridCell.none{display:block}
+.gridOpen{display:block;width:48px;height:44px;padding:0;border:1px solid var(--line);border-radius:6px;cursor:pointer;
+  background:linear-gradient(90deg,var(--lblue) var(--readW),var(--line) var(--readW)) 6px 10px/calc(100% - 12px) 8px no-repeat,
+    linear-gradient(90deg,var(--yellow) var(--codedW),var(--line) var(--codedW)) 6px 24px/calc(100% - 12px) 8px no-repeat,var(--panel)}
+.gridOpen:hover{border-color:var(--ink)}
+.gridOpen:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (pointer:fine){.gridOpen{height:24px;background-position:6px 4px,6px 13px,0 0;background-size:calc(100% - 12px) 7px,calc(100% - 12px) 7px,auto}} /* design round 17: a shorter overview with a mouse; 44 px stays for touch */
+.key.read{--c:var(--lblue)}
+.key.coded{--c:var(--yellow)}
+.key{display:inline-block;width:14px;height:8px;border-radius:3px;background:var(--c);vertical-align:1px}
+.homeQuestions{margin:0;padding-left:0;list-style:none;font-size:var(--t-sub);display:grid;gap:12px}
+/* Design round 27: a question per row, its strip of students, its button. */
+.qRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.qHead{grid-column:1 / -1;margin:0}
+.qHead .small{color:var(--soft)}
+.qStrip{display:flex;gap:3px;min-width:0}
+.qStrip .gridOpen,.qStrip .gridCell{flex:1 1 0;width:auto;min-width:0}
+.questionScope{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+@media (max-width:900px){.homeCols{grid-template-columns:1fr}}
+.noCopy p{margin:6px 0 0;max-width:70ch}
+
+/* how the computer reads the answers (design round 13): one folded section
+   of the project overview, the only place this is explained */
+.howReads>summary{cursor:pointer;display:grid;gap:4px;list-style:none}
+.howReads>summary::-webkit-details-marker{display:none}
+.howReads>summary h3,.howReads>summary h4{display:flex;align-items:center;gap:8px;margin:0}
+.howReads>summary h4::before,.howReads>summary h3::before{content:"";width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);transition:transform var(--m-quick) var(--ease-in)}
+.howReads[open]>summary h4::before,.howReads[open]>summary h3::before{transform:rotate(45deg)}
+.howReads>summary:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
+.readSteps{display:grid;gap:18px;margin-top:6px}
+.readStep{display:grid;gap:6px}
+.readStep h4{margin:0;font-size:var(--t-body)}
+.readStep p{margin:0}
+.readQuote{font-size:var(--t-body);max-height:9.5em;overflow:auto}
+.readMisses{border-collapse:collapse;width:100%;font-size:var(--t-sub)}
+.readMisses th,.readMisses td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.readMisses th{color:var(--soft);font-weight:600}
+.readMisses .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* design round 14: one mark per student in each group cell */
+.strip{display:flex;height:10px;margin:4px auto 0;width:max-content;border-radius:2px;overflow:hidden}
+.strip > span{display:block;height:100%;box-sizing:border-box}
+.strip .has{background:var(--has,var(--hl1))}
+.strip .no{background:var(--paper);box-shadow:inset 0 0 0 1px var(--pencil)}
+.strip .unread{background:repeating-linear-gradient(135deg,var(--line) 0 2px,var(--paper) 2px 4px)}
+.strip.marks > span{-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(var(--u) - 1px),transparent calc(var(--u) - 1px) var(--u));mask:repeating-linear-gradient(90deg,#000 0 calc(var(--u) - 1px),transparent calc(var(--u) - 1px) var(--u))}
+.stripKey{margin:4px 0 0}
+.cmp th[scope=row]{vertical-align:middle;white-space:nowrap}
+.groupTable td{text-align:center;font-variant-numeric:tabular-nums}
+.groupTable th small{display:block;color:var(--soft);font-weight:400}
+/* Design round 18: a question's answers in clusters while reading */
+.famWaiting{padding:12px 0;min-height:40vh}
+.famWaiting .meaningStatus{font-size:var(--t-body);margin:0 0 6px}
+/* Design round 24: groups you finish, one open, the rest one line each. */
+.famProgress{margin:4px 0 0}
+.famDone{width:100%;height:6px;appearance:none;border:0;border-radius:3px;background:var(--line);overflow:hidden}
+.famDone::-webkit-progress-bar{background:var(--line);border-radius:3px}
+.famDone::-webkit-progress-value{background:var(--dblue);border-radius:3px}
+.famDone::-moz-progress-bar{background:var(--dblue);border-radius:3px}
+.famGroups{display:grid;gap:6px}
+.famGroupLine{display:block;width:100%;text-align:left;font:inherit;font-size:var(--t-body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-height:44px;cursor:pointer}
+.famGroupLine b{font-weight:600}
+.famTick{font-weight:700}
+.famGroups .famCluster{border:2px solid var(--ink);border-radius:var(--r);padding:10px 12px}
+.famCluster{border-top:2px solid var(--line);padding:10px 0 12px}
+.famCluster h4{margin:0 0 2px}
+.famCluster > .small{margin:0 0 4px}
+.famCluster > .nav{margin-top:10px}
+/* First-session study: the cell check is folded; the drawing and the preview say the same. */
+@media (max-width:600px){
+  .stepOf{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* the row of steps at the bottom numbers the step */
+  .stepTitle{flex:1 1 0}
+  .stepMoves{flex-wrap:nowrap}
+}
+/* Design round 21: the most used codes under the category each is in. */
+.mineGroup{padding-left:8px;border-left:4px solid var(--c,var(--line));font-weight:600;color:var(--ink)}
+
+/* Design round 19: on a phone or iPad, Apply code sits on the similar answer's own last line, not on a row of its own */
+@media (max-width:860px){
+  .nearCard{position:relative;gap:0}
+  .nearCard .card small{display:flex;align-items:center;min-height:44px;padding-right:calc(100% - 170px)}
+  .nearCard .apply{position:absolute;right:10px;bottom:6px;max-width:calc(100% - 190px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+/* Design round 20: on a phone, a reading step has one bar at the bottom, the move buttons.
+   The row of steps folds away there (the Overview lists every step, as on a laptop),
+   and the header says which step this is. */
+@media (max-width:600px){
+  .work:has(.moveBar){--routeH:0px}
+  .work:has(.moveBar) .route{display:none}
+  .work:has(.moveBar) .stepOf{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  .work:has(.moveBar) .stepTitle{flex-wrap:wrap;row-gap:0}
+}
+
+/* Design round 21: on a phone, less around the answer. The choice of which answers come next
+   sits in the row with List and Map, in place of the count (the Overview has it); the code
+   field and Add code share one row. */
+@media (max-width:600px){
+  .viewSlot.withScope{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+  .work:has(.viewSlot.withScope) #progress{display:none}
+  .read2 #newCode .field{flex:1 1 0;min-width:0}
+  .read2 #newCode .formError{display:none}
+  .read2 #newCode .formError:not(:empty){display:block;flex-basis:100%}
+  .read2 #newCode:has(.formError:not(:empty)){flex-wrap:wrap}
+}

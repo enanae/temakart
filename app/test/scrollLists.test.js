@@ -6,8 +6,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LONG_LISTS, fitLists } from '../src/ui/bench.js';
+import { allCss } from './lib/css.js';
 
-const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+const css = allCss();
 
 
 test('Your codes, the coding form and focused answers are bounded like every other long list', () => {

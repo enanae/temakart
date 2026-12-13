@@ -9,6 +9,7 @@ import { METHODS, OWN } from '../src/core/methods.js';
 import { routeOf, builtCount } from '../src/core/route.js';
 import { Project } from '../src/core/project.js';
 import { routeFor, presetState, ownTools } from '../src/ui/methodScreen.js';
+import { allCss } from './lib/css.js';
 
 // Like the browser's storage: stored keys are the object's own keys.
 globalThis.localStorage = Object.create({
@@ -85,7 +86,7 @@ test('a card opens the project first and names the step it was left on (N5)', ()
 });
 
 test('setup pages keep their main button in a bar at the bottom of the window (Q8, Q14)', () => {
-  const css = fs.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const css = allCss();
   assert.match(css, /\.setupBar\{position:sticky;bottom:0/);
   for (const file of ['columnsScreen', 'tableScreen', 'methodScreen']) {
     const src = fs.readFileSync(new URL(`../src/ui/${file}.js`, import.meta.url), 'utf8');

@@ -22,7 +22,7 @@ test('key letters wait for the keyboard', () => {
   assert.equal(keyboardInUse({ key: 'ArrowDown', target: page }), true);
   assert.equal(keyboardInUse({ key: 'j', target: page }), true);
   assert.equal(keyboardInUse({ key: 'c', ctrlKey: true, target: page }), false, 'copy is not a key move');
-  assert.match(read('styles.css'), /body:not\(\.keysInUse\) :is\(\.keyHint,\.keyLine,\.btn kbd,\.keysOnly\)\{display:none\}/);
+  assert.match(allCss(), /body:not\(\.keysInUse\) :is\(\.keyHint,\.keyLine,\.btn kbd,\.keysOnly\)\{display:none\}/);
 });
 
 test('Replace previews the placeholder without replacing', () => {
@@ -38,6 +38,7 @@ test('Overview is the first project button in the list on a laptop', () => {
 
 import { drawSample, sampleSize, sampleSourceOf } from '../src/core/firstSample.js';
 import { Project } from '../src/core/project.js';
+import { allCss } from './lib/css.js';
 
 const students = Array.from({ length: 200 }, (_, i) => `S${String(i + 1).padStart(3, '0')}`);
 

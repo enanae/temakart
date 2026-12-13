@@ -15,13 +15,11 @@ const files = ['core/project.js', 'ui/coding/codingWorkspace.js',
 // Plan 2 (9 Dec): the same limit for every script in app/src, so a file
 // is split by responsibility before it grows past what a reader holds.
 // The files below are over it today; each lane splits its own on its
-// code-health day (plan 2, day 5) and takes it off this list. Until then
+// code-health day (plan 2, day 5) and takes it off this list. Empty since
+// code health C (13 Dec). Until then
 // a file on it may grow by at most GROWTH lines, so work before day 5 is
 // not blocked, but nothing drifts far.
-const OVER_TODAY = {
-  'ui/computerTools/groupsPart.js': 625,
-  'core/methods.js': 616,
-};
+const OVER_TODAY = {};
 
 const GROWTH = 50;
 
@@ -62,5 +60,22 @@ test('every method file is mixed into its class', async () => {
         assert.ok(Object.getOwnPropertyDescriptor(cls.prototype, name), `${cls.name}.${name} from ${folder}${file}`);
       }
     }
+  }
+});
+
+// Code health C (13 Dec): the style sheet was one file of 2,550 lines. It is
+// now styles.css importing one file per area (src/styles/), in the order the
+// rules always had, and every style file stays under the same limit.
+function sheetsIn(folder) {
+  return readdirSync(new URL(folder, SRC), { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isDirectory()) return sheetsIn(`${folder}${entry.name}/`);
+    return entry.name.endsWith('.css') ? [`${folder}${entry.name}`] : [];
+  });
+}
+
+test('every style sheet in app/src stays under 600 lines', () => {
+  for (const file of sheetsIn('')) {
+    const lines = readFileSync(new URL(file, SRC), 'utf8').split('\n').length;
+    assert.ok(lines < MAX_LINES, `${file} has ${lines} lines; split it by area`);
   }
 });

@@ -1,0 +1,260 @@
+/* The workspace, the route, reading and coding an answer, similar answers.
+   Part of styles.css, in its original order (code health C, 13 Dec): the parts are
+   bundled in the order styles.css imports them, so the cascade is unchanged. */
+/* workspace */
+/* The route (the method's steps) has a line of its own and scrolls
+   sideways when it is long. The buttons of the project sit under it on the
+   right. Memos and the audit trail lie over the content, so nothing below
+   them moves. */
+.work{display:flex;flex-wrap:wrap;align-items:center;column-gap:24px}
+.projectPanels{flex:1 1 100%;order:3;position:relative;z-index:6}
+.panelStack{position:absolute;right:0;top:8px;width:min(520px,100%);display:grid;gap:8px}
+.panelStack > *{margin:0;box-sizing:border-box;background:var(--paper);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.projectHistory{border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:20px;display:grid;gap:8px}
+.projectHistory p{margin:0}
+.projectHistory ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;max-height:320px;overflow:auto}
+.projectHistory h3{margin:8px 0 0;font-size:var(--t-body)}
+.projectHistory .nav{display:flex;flex-wrap:wrap;gap:8px}
+.addSteps{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.addSteps .field{min-height:44px;max-width:100%}
+.projectHistory .toolSwitches{max-height:none;gap:10px}
+.toolSwitches li{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px}
+.toolSwitches .where{margin:0}
+.toolSwitches{list-style:none;padding:0;margin:0 0 8px}
+.toolSwitch{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.toolSwitch .track{flex:none;width:40px;height:24px;border-radius:12px;background:var(--line);border:1px solid var(--pencil);position:relative;transition:background var(--m-quick) var(--ease-in)}
+.toolSwitch .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--paper);border:1px solid var(--pencil);transition:transform var(--m-quick) var(--ease-in)}
+.toolSwitch[aria-checked="true"] .track{background:var(--dblue);border-color:var(--dblue)}
+.toolSwitch[aria-checked="true"] .knob{transform:translateX(16px);border-color:var(--dblue)}
+.toolSwitch:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+.toolSwitches .why{display:block}
+.projectHistory .why{display:block}
+/* Look and feel review 2: on a laptop the Method panel and the Audit trail
+   are a side sheet at the right edge, full height, scrolling on their own,
+   with Close at the top (as in Gmail's or GitHub's side panels). Under
+   861 px they stay in the page, above the work. */
+.sheetClose{justify-self:end;margin-bottom:-44px}
+@media (min-width:861px){
+  .sheetClose{position:sticky;top:0;z-index:1}
+  .panelStack > .projectHistory:not([hidden]){position:fixed;top:0;right:0;bottom:0;z-index:40;width:min(520px,100vw);margin:0;border-width:0 0 0 1px;border-radius:0;overflow:auto;overscroll-behavior:contain;align-content:start;padding:16px 20px 32px}
+}
+.route{order:1;flex:1 1 100%;min-width:0;overflow-x:auto;padding:2px 2px 12px}
+.route ol{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+#loopBox:empty{display:none}
+.loop{border:1px solid var(--orange);border-radius:var(--r);padding:12px 16px;margin:0 0 12px;display:grid;gap:6px}
+.loop p{margin:0}
+.loop .nav,.loopStart{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.loopStart .field{flex:1 1 220px}
+.loopNote{margin:0 0 12px}
+.loopMark{color:var(--dblue);font-weight:700}
+@media (max-width:600px){.loopSource{display:none}.loop{padding:10px 12px}}
+.routeStep[aria-current="step"] .loopMark{color:#fff}
+.route li{flex:none}
+.routeStep{flex:none;display:inline-flex;gap:8px;align-items:center;white-space:nowrap;min-height:40px;padding:0 14px 0 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--ink);cursor:pointer;font:600 var(--t-body)/1 "Figtree",system-ui,sans-serif}
+.routeStep .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--pencil);font-size:var(--t-foot);font-variant-numeric:tabular-nums}
+.selectiveLater h3,.coderLater h3{color:var(--soft);margin:0}
+.routeStep.later{color:var(--soft)}
+.routeStep[aria-current="step"]{border-color:var(--dblue);background:var(--dblue);color:#fff}
+.routeStep[aria-current="step"] .n{border-color:#fff}
+.preStep{max-width:760px}
+/* Guidelines assessment (8 Dec, data-ink; space before boxes): the step itself has no frame;
+   each list of words to check is the one box. */
+.deidStep{max-width:900px;display:grid;gap:12px;align-content:start}
+.deidProgress{margin:0}
+.deidAdd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.deidAdd label{flex:1 1 100%}
+.deidAdd .field{flex:1 1 260px}
+.deidList{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.deidRow{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:grid;gap:6px;background:var(--paper)}
+.deidRow:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.deidRow.done{background:var(--panel)}
+.deidGroup{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);display:grid;gap:8px;padding:12px 14px}
+.deidGroup + .deidGroup{margin-top:10px}
+.deidGroup.done{background:var(--panel)}
+.deidGroupHead{display:grid;gap:4px}
+.deidGroupHead:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:4px}
+.deidGroupHead h3{margin:0;font-size:var(--t-body)}
+.deidGroupHead p{margin:0}
+.deidWords{font-weight:600}
+.deidGroup .deidHead span.small:first-of-type{display:none}
+.deidGroup.done .deidWords{font-weight:400;color:var(--soft)}
+.deidRow.done .deidHead b{color:var(--soft)}
+/* Round 5, S9: a settled word is one line (word, decision, Undo); the
+   sentence and the reason come back with Undo. Its label still says all. */
+.deidRow.done:not(:has(.deidUse)){display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding-block:6px}
+.deidRow.done .nav{align-items:center}
+.deidRow.done:not(:has(.deidUse)) > .deidContext,.deidRow.done:not(:has(.deidUse)) .deidHead .small{display:none}
+.deidHead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.deidContext{margin:0}
+/* Epic B2: words still to check while reading, and Hide this detail. */
+.toCheck{text-decoration:underline dotted var(--soft);text-decoration-thickness:2px;text-underline-offset:3px}
+@media (pointer:coarse){.deidRow .btn,.deidAdd .btn,.deidStep .btn,.selectionBar .btn{min-height:44px}}
+.loopFolded summary{cursor:pointer;width:max-content;min-width:24px;min-height:24px;padding:2px 4px;list-style:none}
+.loopFolded summary::-webkit-details-marker{display:none}
+.loopFolded[open] summary{margin-bottom:4px}
+/* Round 4 pilot: every small button and route step is 44 px on touch. */
+@media (pointer:coarse){.btn.small{min-height:44px}.routeStep{min-height:44px}}
+/* The answer's codes and the form for a new code stay in view at the bottom of the answer, together
+   (round 15: on a long answer a code just added landed below the window, under the sticky field). */
+.codeDock{display:grid;gap:12px}
+.codesSlot{min-height:calc(var(--t-foot) * 1.5 + 34px)}.codesSlot.noCodes{visibility:hidden} /* kept, unseen, so the first code moves nothing, also in a dock held at the window's foot. Not ".empty": that is the empty-state box (border, 20px padding), which made the unseen slot 52 px taller than one row of codes (flaky route check, 9 Dec) */
+.read2 .codeDock{position:sticky;bottom:0;z-index:5;background:var(--paper);padding:8px 6px;margin-inline:-6px;box-shadow:0 -6px 8px -6px rgba(0,0,0,.12)}
+.read2 .codeDock .answerCodes{max-height:30vh;overflow:auto}
+/* Design round A2: one answer reads in a part of one height that scrolls inside; the moves, field and codes under it never move between answers */
+@media (min-width:901px){.read2:not(.listMode) .answerRead{height:max(7em,calc(100vh - 500px));overflow:auto;margin-inline:-6px;padding-inline:6px}
+  .read2:not(.listMode) .codeDock.dockFoot{position:static;box-shadow:none;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+  .read2:not(.listMode) .answerRead.withUnits{height:max(6em,calc(100vh - 680px))}
+  .read2 .dockFoot .moveBar{justify-content:flex-end}}
+.selectionBar{scroll-margin:12px 0 132px;position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.deidText{-webkit-touch-callout:none}
+/* Epic C2: keywords (keyness) for a group. */
+.keyWords{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-width:900px}.keyWords h2{margin:0}
+.keyMin .field{width:5em;display:inline-block;margin:0 4px}
+.keyTable{border-collapse:collapse;font-size:var(--t-sub)}
+.keyTable caption{text-align:left;font-size:var(--t-sub);padding-bottom:6px}
+.keyTable th,.keyTable td{padding:4px 10px;border-bottom:1px solid var(--line);text-align:right}
+.keyTable th[scope=row],.keyTable thead th:first-child{text-align:left}
+.countTable th small{display:block;font-weight:400;color:var(--soft)}
+.countWords h3{margin:8px 0 0}
+.keyWords.countWords{max-width:none}
+.wordPicks{display:flex;flex-wrap:wrap;gap:8px}
+.wordPicks small{font-weight:400;margin-left:4px}
+.wordSearch #lookWord{max-width:320px}
+.countWords #stopWord{max-width:320px}
+.countTable th small{white-space:nowrap}
+/* Epic C1: the concordance, over the right of the content. */
+.kwicPanel{position:fixed;top:0;right:0;bottom:0;width:min(620px,48vw);z-index:40;overflow:auto;background:var(--paper);border-left:1px solid var(--line);box-shadow:-4px 0 16px rgba(0,0,0,.12);padding:16px;display:grid;gap:10px;align-content:start}
+.kwicTop{display:flex;justify-content:space-between;align-items:center;gap:8px}.kwicTop h2{margin:0}
+.kwicSearch,.kwicForms{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.kwicSearch label,.kwicForms label{flex:1 1 100%}.kwicSearch .field,.kwicForms .field{flex:1 1 200px}
+.kwicFormList{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.kwicCount{margin:0}
+.kwic{width:100%;border-collapse:collapse;font-size:var(--t-sub)}
+.kwic th{text-align:left;font-weight:600;border-bottom:1px solid var(--line);padding:4px}
+.kwic td{padding:4px;border-bottom:1px solid var(--line);vertical-align:top}
+.kwic td.before{text-align:right;width:45%}.kwic td.word{font-weight:700;white-space:nowrap}.kwic td.after{width:45%}
+.kwic tr:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.kwic .sortBy{background:none;border:0;font:inherit;font-weight:600;padding:0;cursor:pointer;text-decoration:underline}
+@media (max-width:600px){.kwicPanel{top:auto;left:0;width:auto;height:72vh;border-left:0;border-top:1px solid var(--line);border-radius:var(--r) var(--r) 0 0}}
+.deidWord{background:none;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;color:var(--ink)}
+.preStep h2,.preStep p{margin:0}
+.preStep textarea{min-height:120px;padding:10px 12px;font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
+.workInfo{order:2;flex:1 0 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;align-items:center;padding-bottom:12px}
+#tabBody{order:4;flex:1 1 100%;min-width:0;border-top:1px solid var(--line);padding-top:20px}
+.progress{font:600 var(--t-sub)/1 "Figtree",system-ui,sans-serif;color:var(--soft);font-variant-numeric:tabular-nums}
+
+/* read */
+.read{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.answer{border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px;position:sticky;top:12px}
+.meta{font:600 var(--t-sub)/1.4 "Figtree",system-ui,sans-serif;color:var(--soft)}
+.question{margin:0;font-size:var(--t-sub);color:var(--soft);font-style:italic}
+.quote{font-size:var(--t-read);line-height:1.6;margin:0}
+.quote:focus{outline:none}
+.quote:focus-visible{outline:2px solid var(--ink);outline-offset:6px;border-radius:4px}
+.interview{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px;max-height:360px;overflow:auto}
+.interview p{margin:0;font-size:var(--t-body);color:var(--soft)}
+.interview p.here{color:var(--ink);font-weight:600}
+.interview b{display:block;font-size:var(--t-foot);color:var(--soft)}
+.themes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font:600 var(--t-sub)/1 "Figtree",system-ui,sans-serif;cursor:pointer}
+.chip.on{border-color:var(--ink)}
+.chip .count{font-variant-numeric:tabular-nums;color:var(--soft)}
+.chip.on .count{color:inherit;opacity:.85}
+.newTheme{display:flex;gap:8px;flex-wrap:wrap}
+.newTheme .field{flex:1 1 200px}
+.formError{flex-basis:100%;margin:0;font-size:var(--t-sub);font-weight:600;color:var(--alert)}
+.formError:empty{display:none}
+.keyLine{flex-basis:100%;margin:0}
+.answerTools{display:flex;gap:8px;flex-wrap:wrap}
+.toSimilar{display:none}
+.btn kbd{margin-left:6px;background:transparent;color:inherit;border-color:currentColor;opacity:.7}
+@media (hover:none),(pointer:coarse),(max-width:600px){.keyHint,.keyLine,.btn kbd,#partKeys{display:none}}
+body:not(.keysInUse) :is(.keyHint,.keyLine,.btn kbd,.keysOnly){display:none} /* design round 42: shown once the keyboard is in use */
+.notice{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;margin-bottom:16px;border:1px solid var(--ink);border-radius:var(--r)}
+.themeHead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.pickerRow{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:start;justify-content:space-between;margin-bottom:16px}
+.pickerRow .picker{margin:0;flex:1 1 320px}
+.pickerRow .newTheme{flex:0 1 420px}
+.empty .newTheme{width:100%}
+.side{display:grid;gap:12px}
+.sideHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.localMap{border:1px solid var(--line);border-radius:var(--r);height:240px}
+.localMap svg{width:100%;height:100%;display:block}
+.localMap .dotLink{cursor:pointer}
+.dotNum{font:600 var(--t-foot) "Figtree",system-ui,sans-serif;fill:var(--ink);pointer-events:none}
+.dotLabel{font:600 var(--t-foot) "Figtree",system-ui,sans-serif;fill:var(--soft)}
+.cards{display:grid;gap:8px}
+.nearTop{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px;align-items:center}
+.nearMap{width:128px;height:112px}
+.nearMap svg{display:block;width:100%;height:100%}
+.nearMap .dotLink{cursor:pointer}
+.nearCard{display:grid;gap:4px}
+.nearCard .apply{justify-self:start}
+.nearNo{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;border:1px solid var(--pencil);font-size:var(--t-foot);font-weight:600;margin-right:6px;vertical-align:1px}
+.card{display:grid;grid-template-columns:28px 1fr;gap:10px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);cursor:pointer;font-size:var(--t-body);line-height:1.45}
+.card.plain{grid-template-columns:1fr;gap:0}
+.card:hover,.card.hot{border-color:var(--ink)}
+.card .num{width:24px;height:24px;border-radius:50%;border:1px solid var(--pencil);display:grid;place-items:center;font:600 var(--t-foot)/1 "Figtree",system-ui,sans-serif;color:var(--soft)}
+.card.isRead .t{color:var(--soft)}
+.shared{font-weight:700;text-decoration:underline dotted var(--pencil);text-underline-offset:3px}
+.why{font-size:var(--t-sub);color:var(--soft);margin:0}
+.meaningWait{min-height:280px;border:1.5px dashed var(--line);border-radius:12px;padding:16px}
+.meaningWait .meaningStatus{margin:0}
+.remember{margin:20px 0 16px;align-items:flex-start;max-width:720px}
+.remember input{margin-top:2px;flex:none}
+.remember .small{display:block;margin-top:4px}
+/* Backlog 1.3: the work is always kept, said with a mark above the file box. */
+.keptAlways{margin:20px 0 -8px;display:flex;gap:8px;align-items:center}
+.keptMark{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--green);color:#fff;font-size:12px;font-weight:700}
+.howClose{display:grid;gap:6px;justify-items:start}
+.howClose p{margin:0;max-width:66ch}
+.member{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.rejected{display:grid;gap:8px;justify-items:start;margin-top:12px}
+.rejected .list{justify-self:stretch}
+
+/* read and code (after I have coded) */
+.read2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.prompt{display:inline-block;font:600 var(--t-foot)/1.4 "Figtree",system-ui,sans-serif;color:var(--soft)}
+/* The same student's answers as page tabs on the answer (coding screen walk, 2026-12-06). */
+/* A similar answer is cut to three lines around the sentence it shares most words with. */
+.card .clip{display:block;max-height:calc(1.45em * 3);overflow:hidden;position:relative}
+p.nearNote{margin:0}
+/* Design round 50: "Why these?" in place. */
+.whyThese{display:grid;gap:6px;margin:4px 0 8px}
+.whyLine{margin:0}
+.whyRuler{position:relative;height:96px;margin:0 14px}
+.whyAxis{position:absolute;left:0;right:0;top:56px;height:2px;background:var(--line)}
+.whyTick{position:absolute;top:72px;transform:translateX(-50%);font-size:var(--t-foot);color:var(--soft)}
+.whyDot{position:absolute;width:26px;height:26px;margin-left:-13px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);font:700 13px "Figtree",system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;transition:left var(--m-travel) var(--ease-in),top var(--m-travel) var(--ease-in)}
+.whyDot:hover{background:var(--hover)}
+.whyLeave{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.termsImport{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:8px 0}
+.whyLeave .btn.on{text-decoration:line-through;color:var(--soft)}
+.patternCodes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.patternAlpha{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.patternAlpha .ruler{flex:0 0 120px}
+mark.sharedWord{background:color-mix(in srgb,var(--lblue) 35%,white);border-radius:3px;padding:0 1px;color:inherit}
+.whyShared{color:var(--soft)}
+
+u.near{text-decoration:underline 3px var(--lblue);text-underline-offset:3px;text-decoration-skip-ink:none}
+button.code{cursor:pointer;color:var(--ink)}
+button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.code .x{color:var(--soft);font-weight:400}
+/* design round 37: codes on an answer are tags, not buttons: grey, flat, 28 px */
+#answerCodes .code,span.code{min-height:28px;padding:0 9px;background:#eeeef0}
+#answerCodes .code:not(.fromSuggestion),span.code{border:0} /* a code applied from a suggestion keeps its dashed edge */
+#answerCodes .code:hover{background:#e2e2e6}
+#answerCodes .code[aria-expanded="true"]{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
+/* Codes you have, under a code field (codeSuggest.js): opens once you type, or with the down arrow */
+ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none;overflow-y:auto;background:var(--paper);border:1px solid var(--ink);border-radius:var(--r);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.codeSuggest li{min-height:36px;padding:6px 10px;border-radius:6px;cursor:pointer;display:flex;align-items:center}
+/* Design round 65: codes close to what was typed sit under the matches, apart by a rule (Gestalt: common region) */
+.codeSuggest li.closeName{color:var(--soft)}
+.codeSuggest li:not(.closeName)+li.closeName{margin-top:5px;box-shadow:0 -3px 0 -2px var(--line)}
+.codeSuggest li:hover,.codeSuggest li[aria-selected="true"]{background:var(--panel);outline:2px solid var(--lblue);outline-offset:-2px}
+@media (pointer:coarse){.codeSuggest li{min-height:44px}}
+.mine{display:flex;flex-wrap:wrap;gap:6px 10px;list-style:none;margin:0;padding:0}
+.variety{display:grid;gap:4px}
+.variety b{color:var(--ink)}
+.variety .bar{height:8px;border-radius:4px;margin:0}
+.variety .bar i{border-radius:4px}
+.similarOpen{display:grid;gap:10px}

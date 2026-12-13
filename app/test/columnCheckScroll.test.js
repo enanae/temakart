@@ -5,8 +5,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { allCss } from './lib/css.js';
 
-const css = fs.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+const css = allCss();
 const rule = (selector) => [...css.matchAll(new RegExp(`(?:^|[}/\\n])\\s*${selector.replace('.', '\\.')}\\{([^}]*)\\}`, 'g'))].map((m) => m[1]).join(';');
 
 test('the column list and its side do not scroll on their own', () => {

@@ -1,33 +1,28 @@
 // Round 4, snag R10: a key means the same thing in every step. J moves on,
-// K goes back, D opens the most different answer and S the next similar
-// one. Each screen keeps its own key table, so this test reads them all.
+// K goes back, D opens the most different answer. Checked by pressing the
+// keys on the coding screen, and by the keys each move button names.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import { sourceOf } from './sourceText.js';
+import { codingScreen, madeUp, key } from './lib/screen.js';
 
-const MEANING = { j: 'next', k: 'back', d: 'mostDifferent', s: 'nextSimilar' };
-const SCREENS = {
-  'ui/readTab.js': { nextUnread: 'next', back: 'back', nextSimilar: 'nextSimilar' },
-  'ui/coding/readCodeTab.js': { nextInOrder: 'next', back: 'back', mostDifferent: 'mostDifferent' },
-  'ui/coding/codersTab.js': { walkNext: 'next', walkPrev: 'back' },
-};
+const screen = () => codingScreen({ method: { id: 'ta', kind: 'reflexive' }, answers: madeUp(), step: 'Coding' });
 
-function keyTable(file) {
-  const source = sourceOf(file);
-  const table = source.match(/const KEYS = \{([^}]*)\}/)[1];
-  return Object.fromEntries([...table.matchAll(/(\w+): '(\w+)'/g)].map(([, key, action]) => [key, action]));
-}
+test('J moves on to the next answer and K goes back', async () => {
+  const { ws } = await screen();
+  const first = ws.current;
+  key('j', document.body);
+  assert.notEqual(ws.current, first, 'J moved on');
+  key('k', document.body);
+  assert.equal(ws.current, first, 'K came back');
+});
 
-for (const [file, meanings] of Object.entries(SCREENS)) {
-  test(`${file}: every move key means what it means elsewhere`, () => {
-    for (const [key, action] of Object.entries(keyTable(file))) {
-      if (!(action in meanings)) continue; // a key for this screen alone, such as 1, 2, 3
-      assert.equal(meanings[action], MEANING[key], `${key} opens ${action}`);
-    }
-  });
-}
-
-test('no screen keeps B for Back', () => {
-  for (const file of Object.keys(SCREENS)) assert.equal(keyTable(file).b, undefined, file);
+test('each move button names its key, and no screen keeps B for Back', async () => {
+  const { $ } = await screen();
+  assert.equal($('#nextInOrder').getAttribute('aria-keyshortcuts'), 'J');
+  assert.equal($('#back').getAttribute('aria-keyshortcuts'), 'K');
+  assert.equal($('#mostDifferent').getAttribute('aria-keyshortcuts'), 'D');
+  const { ws } = await screen();
+  const at = ws.current;
+  key('b', document.body);
+  assert.equal(ws.current, at, 'B does nothing');
 });

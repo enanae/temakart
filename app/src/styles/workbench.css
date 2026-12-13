@@ -1,0 +1,265 @@
+/* The coding screen on arrival, what stays in sight, long lists, waits, De-identify, category cards, quantitative variables, board looks.
+   Part of styles.css, in its original order (code health C, 13 Dec): the parts are
+   bundled in the order styles.css imports them, so the cascade is unchanged. */
+/* Design round 32 (7 Dec): the coding screen on arrival. One toolbar over the work, as wide as
+   the page (which answers on the left, the moves on the right), so it never wraps; one panel beside
+   the answer with two views (Similar answers, Your codes); your codes as rows, not a wall of chips. */
+.readBar{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.readBar .moveBar{flex-wrap:nowrap;margin-left:auto}
+.sideRead .questionScope{display:flex;align-items:center;gap:8px}
+.sideRead select{flex:1 1 auto;min-width:0;max-width:100%}
+.sideRead{margin-bottom:12px}
+.answer > .readBar{margin-bottom:0;padding-bottom:10px} /* a long pattern name must not push the moves onto a second line */
+.sideTabs{display:flex;flex-wrap:wrap;width:100%}
+.sideTabs button{flex:1 1 auto;min-height:36px;white-space:nowrap}
+.sideTabs .n,.codeRow .n,.mineGroup .n{font-variant-numeric:tabular-nums;color:var(--soft);font-weight:600}
+.sidePanel{display:grid;gap:12px;align-content:start}
+.sideHead.inPanel{justify-content:flex-end}
+.codesHead{margin:0}
+.undefinedCodes{display:flex;align-items:center;gap:8px;margin:2px 0 0}.undefinedCodes .ruler{flex:0 0 80px}
+.codeRows{list-style:none;margin:0;padding:0 4px 0 0;display:grid;gap:10px} /* height: fitLists (bench.js), round 73 */
+.codeGroup ul{list-style:none;margin:4px 0 0;padding:0}
+.codeGroup .mineGroup{display:flex;justify-content:space-between;gap:8px}
+.codeRow{display:grid;grid-template-columns:minmax(0,1fr) auto 12px;align-items:center;gap:10px;width:100%;min-height:36px;padding:4px 8px 4px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:400 var(--t-body)/1.3 "Figtree",system-ui,sans-serif;text-align:left;cursor:pointer}
+.codeRow::after{content:"›";color:var(--pencil);font-size:18px;line-height:1}
+.codeRow .codeName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.codeRow:hover{background:var(--hover)}
+.codeRow:hover::after{color:var(--ink)}
+.codeRow:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+@media (pointer:coarse){.codeRow{min-height:44px}}
+.sideHead.inPanel{flex-direction:column;align-items:flex-start;gap:8px}
+.read2.listMode .answer{border:0;padding:0} /* the open answer has its own frame; no card around the list */
+.sidePanel > .btn{justify-self:start}
+/* Design round 39: the theoretical sampling form, one field under the other */
+.sampleForm{display:grid;gap:8px;justify-items:start;margin-top:12px}
+.sampleForm h3{margin:0}
+.sampleForm textarea,.sampleForm select{width:100%;max-width:560px}
+.sampleForm p{margin:0}
+/* Design round 39: the student's whole account in the side panel, one answer per row, the one being coded marked */
+.studentAnswers{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.studentAnswer{display:grid;gap:4px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.45 "Figtree",system-ui,sans-serif;cursor:pointer}
+button.studentAnswer:hover{border-color:var(--ink)}
+button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.studentAnswer.here{border-left:3px solid var(--ink);background:var(--panel);cursor:default}
+/* Design round 32 (Ane: keep the workbench in sight, scroll inside it): on a laptop a screen marked
+   .bench fits the window; toolbars stay, each .pane scrolls inside itself (ui/bench.js sets the height). */
+@media (min-width:1024px) and (min-height:560px){
+  body.benchFit .page{padding-bottom:0}
+  body.benchFit .foot{display:none}
+  body.benchFit .foot:has(.update:not([hidden])){display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--paper);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))} /* an update notice still shows, over the bench */
+  .work.fit #tabBody{position:relative;height:var(--benchH);overflow:auto;overscroll-behavior:contain;padding-bottom:0;scrollbar-gutter:stable}
+  .work.fit.split #tabBody{display:flex;flex-direction:column;overflow:hidden}
+  .work.fit.split #tabBody > *{flex:none}
+  .work.fit.split #tabBody > .bench{flex:1 1 0;min-height:0;align-items:stretch}
+  .work.fit .bench > .pane{min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;position:static;scrollbar-gutter:stable}
+  .work.fit .read2 > .answer.pane{padding-right:8px}
+  .work.fit .read2 .codeDock{position:static;box-shadow:none}
+  .work.fit .read2:not(.listMode) > .answer.pane{border:1px solid var(--line);padding:20px}
+  .work.fit .sidePanel .codeRows{max-height:none;overflow:visible}
+}
+@media (min-width:1024px) and (min-height:560px){.work.fit .bench > .pane{border-bottom:1px solid var(--line)}}
+/* Design round 32: a long code name wraps inside its own chip instead of running into the next panel. */
+.code[draggable]{white-space:normal;max-width:100%;line-height:1.25;padding-block:6px;text-align:left;overflow-wrap:anywhere}
+.code[draggable] .count{white-space:nowrap}
+
+/* Design round 32: what stays in sight on each step (laptop). */
+@media (min-width:1024px) and (min-height:560px){
+  .work.fit .book.bench,.work.fit .boardWrap.bench{align-items:stretch}
+  .work.fit .codeCard.pane{align-self:start;max-height:100%}
+  .work.fit section[aria-labelledby="coreTitle"]{position:sticky;top:0;z-index:3;background:var(--paper)} /* the core stays in sight while you tick */
+  .work.fit .cmpTop{flex:none}
+}
+/* Fresh-eyes fixes (design round 32): rows that wrap keep their height; parts start at the top; a fade
+   marks a part with more below; the one-scroll body's scrollbar sits outside the header's right edge. */
+@media (min-width:1024px) and (min-height:560px){
+  .work.fit.split #tabBody{scrollbar-gutter:auto}
+  .work.fit:not(.split) #tabBody{border-top:0;padding-top:21px;background:linear-gradient(var(--line),var(--line)) 0 0/calc(100% - var(--sbw,0px)) 1px no-repeat}
+  .work.fit .bench > .pane{align-content:start}
+  .work.fit .bookList.pane{display:flex;flex-direction:column;gap:6px}
+  .work.fit .bookList.pane > *{flex:none}
+  .work.fit .boardWrap.bench{grid-template-columns:minmax(20em,1fr) minmax(0,2.2fr)}
+  .work.fit .moreBelow::after{content:"";display:block;position:sticky;bottom:0;height:32px;margin-top:-32px;flex:none;grid-column:1/-1;pointer-events:none;
+    background:linear-gradient(to bottom,transparent,var(--paper) 90%);box-shadow:0 1px 0 var(--line)}
+}
+.loose .formError:empty,.loose .moveSlot:empty{display:none}
+.relateLeft .relatePicks{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.relateLeft .relatePick{min-width:0}
+.relatedPick{display:flex;align-items:center;gap:10px;flex:1 1 auto;cursor:pointer}
+.relatedPick input{flex:none;width:20px;height:20px;margin:0}
+.relateGrid{display:grid;gap:20px}
+@media (min-width:1100px){
+  .relateGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .relateRight{position:sticky;top:0}
+}
+/* Ane, 7 Dec 15:55 UTC: the main job never scrolls away. The page is the one
+   scroll (the wheel works anywhere); the part you work in stays in sight. */
+@media (min-width:1024px){
+  .loose .newTheme{position:sticky;top:0;z-index:4;background:var(--paper);padding:8px 0} /* name a category while you pick codes further down */
+  section[aria-labelledby="coreTitle"]{position:sticky;top:0;z-index:3;background:var(--paper)} /* the core stays in sight while you tick */
+  .boardWrap{grid-template-columns:minmax(20em,1fr) minmax(0,2.2fr)}
+  .boardWrap > .cats{position:sticky;top:0;max-height:100vh;overflow:auto} /* the categories stay in sight while you pick codes */
+}
+/* Ane, 7 Dec 16:17 UTC: answers waiting below the open answer pull the eye
+   down and away from coding it. On a laptop the work column holds only the
+   answer being coded; Next answer and the Read list in the side panel say
+   what comes next. (On a phone the list stays: one column, read in order.) */
+@media (min-width:1024px){
+  .read2.listMode .answerList > li:not(.here){display:none}
+}
+/* Ane, 7 Dec 16:18 UTC: the sticky side panel scrolls inside itself, which
+   clipped the focus ring of the Read list at its edges; room for the ring. */
+@media (min-width:901px){.read2.listMode .side{padding:4px;margin:-4px}}
+/* Long lists end at the bottom of the window and scroll inside (ui/bench.js fitLists). */
+.boundList{overflow-y:auto;overscroll-behavior:auto;border-bottom:1px solid var(--line);scroll-padding-bottom:20px}
+/* Design round 73: a bounded list that has more below fades at its bottom edge (scrollbars are hidden on a Mac); the focused row stays above the fade. */
+.boundList.moreBelow::after{content:"";display:block;position:sticky;bottom:0;height:16px;margin-top:-16px;grid-column:1/-1;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--paper))}
+/* Backlog 7.10 (real size): a table wider than its box fades at the right
+   edge while columns are hidden there (the cue of .moreBelow, sideways). */
+.gridWrap.moreRight{-webkit-mask-image:linear-gradient(to left,rgba(0,0,0,.2),#000 32px);mask-image:linear-gradient(to left,rgba(0,0,0,.2),#000 32px)}
+.boardWrap > .cats.boundList{position:static}
+/* Pattern detection: settings fold away once there are clusters (Ane, 7 Dec: main job first). */
+.ctSettings > summary{display:inline-flex;align-items:center;width:max-content;list-style:none;cursor:pointer}
+.ctSettings > summary::-webkit-details-marker{display:none}
+.ctSettings[open] > summary{margin-bottom:12px}
+.ctSettings{margin-bottom:8px}
+
+/* Design round 34: the computer's work, one still meter beside the
+   privacy line while the similar answers are found; it leaves when done. */
+.computerMeter{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--soft);font:inherit;font-size:var(--t-sub);padding:2px 10px;cursor:pointer;white-space:nowrap}
+.computerMeter[hidden]{display:none}
+.computerMeter .meterBar{position:relative;width:48px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.computerMeter .meterBar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--soft)}
+.computerMeter .meterWords{font-variant-numeric:tabular-nums}
+
+/* Design round 35: the Draft and exports sheet. */
+.sheetOutputs h2{margin:0 0 8px}
+.sheetOutputs section + section{margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
+.sheetOutputs h3{margin:12px 0 4px}
+.sheetOutputs .draftText{min-height:16em}
+/* Round 35 route check: on a phone the header has room for the bar only;
+   its words stay in the button name for screen readers. */
+@media (max-width:600px){.computerMeter .meterWords{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+/* Round 15 (flaky phone route check): even the bar alone did not fit in the
+   one-line phone header, so it wrapped to a second line and the whole page
+   jumped up 27 px when the meter left, under the person's finger. On a phone
+   the bar is a thin line along the foot of the privacy line instead, taking no
+   room; Details beside it opens the same explanation. */
+@media (max-width:600px){
+  .computerMeter{position:absolute;left:0;right:0;bottom:-6px;height:4px;min-height:0;padding:0;border:0;border-radius:2px;background:none;pointer-events:none}
+  .computerMeter .meterBar{width:100%;height:4px}
+}
+/* De-identify (Ane, 7 Dec: main job first): the groups of words to decide on
+   the left, scrolling inside; progress, the switch and Add a word beside them. */
+@media (min-width:1024px){
+  .deidCols{display:grid;grid-template-columns:minmax(0,2fr) minmax(16em,1fr);gap:24px;align-items:start}
+  .deidCols > .deidSide{grid-column:2;grid-row:1;display:grid;gap:12px;align-content:start}
+  .deidCols > .deidGroups{grid-column:1;grid-row:1}
+  .deidSide .deidAdd{flex-wrap:wrap}
+}
+/* Category cards (Ane, 7 Dec: many categories readable at once): name and
+   codes show; Group under, what makes it different, memos and Remove open
+   under Details. */
+.catMore > summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px;cursor:pointer;list-style:none}
+.catMore > summary::-webkit-details-marker{display:none}
+.catMore .catMoreLabel{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.catMore[open] > summary{margin-bottom:8px}
+.cat:has(.catMore[open]) .catDifference{display:none}
+.catDifference{margin:0}
+
+/* Round 13: when the computer suggests, in words on each method choice. */
+.stopWords{display:block;margin-top:2px;color:var(--soft)}
+/* Round 13: Most different now shows (greyed) while the similar answers are
+   found, so three moves share the work column from the start. Below 1366 px
+   Back keeps only its arrow and key, as on a phone; its word stays its name. */
+@media (min-width:1024px) and (max-width:1365px){
+  .readBar .btn.back .wideOnly{display:inline;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+/* Round 14: the room the three moves have is the answer column's, not the
+   window's (a sheet beside the work makes it narrower at any width). */
+.readBar{container:readbar/inline-size}
+@container readbar (max-width:460px){
+  .moveBar .btn.back .wideOnly{display:inline;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+/* Round 13: the memo count on the Memos button, as on Your codes. */
+[data-memo-count]{margin-left:6px;color:var(--soft);font-weight:400}
+
+/* Design round 42: Replace shows its placeholder in the example, in place */
+.deidSwap{display:grid}
+.deidSwap > *{grid-area:1/1}
+.deidAsPreview,.deidGroupHead:has([data-group-replace]:is(:hover,:focus-visible)) .deidAsIs{visibility:hidden}
+.deidGroupHead:has([data-group-replace]:is(:hover,:focus-visible)) .deidAsPreview{visibility:visible}
+.work.atHome .projectButtons #routeToggle{display:none} /* design round 42: in the list on a laptop; the overview needs no way to itself */
+
+/* Design round 49: what the method repeats is one bracket in the list of steps,
+   with its label at the top and the move on to the remaining answers at its foot.
+   The bracket replaces the loop marks after step names, and the loop box's own
+   Start round while the first sample is open. */
+.bracketLabel,.bracketFoot{display:none}
+@media (min-width:1024px){
+  .work:not(.atHome) .route .loopMark{display:none}
+  .work:not(.atHome) .route li.inBracket{margin-left:6px;padding-left:6px;border-left:2px solid var(--dblue)}
+  .work:not(.atHome) .route li.bracketLabel{display:block;margin-top:4px;padding-block:1px;font-size:var(--t-foot);font-weight:700;color:var(--dblue);line-height:1.3}
+  .work:not(.atHome) .route li.bracketLast{margin-bottom:4px}
+  .work:not(.atHome) .route li.bracketFoot{display:grid}
+  .work:not(.atHome) .route .bracketFoot .btn{width:100%;justify-content:flex-start;white-space:normal;text-align:left;padding-inline:8px}
+  /* Round 15 cause 5 (polish): the footer's text starts beside the list of steps, not under it. */
+  body:has(.work:not(.atHome) > .route) .foot{padding-left:calc(max((100% - var(--pageW,1180px)) / 2, 0px) + max(4vw,16px) + 240px)}
+  #startRound[data-sample-open]{display:none}
+}
+.relatePairs .row{display:flex;flex-wrap:wrap;gap:6px}
+.dimensions{margin-top:20px;display:grid;gap:8px}.dimTable td{min-width:10em;vertical-align:top}.dimTable textarea{width:100%;min-height:3.2em}.dimTable th .btn{margin-top:4px}.dimAdd .field{max-width:320px}
+/* Design round 48: variables under the answer, one radio group each (quantitative content analysis) */
+.valueRows{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;align-items:center;margin:8px 0 10px}
+.valueRow{display:contents}
+.valueName{font-weight:600;font-size:var(--t-sub)}
+.valueRows .seg button.on{cursor:pointer}
+.valueNo{color:var(--soft);font-weight:600;margin-right:2px}
+.valueEnd{color:var(--soft)}
+.seg>.valueEnd{align-self:center;padding:0 10px} /* design round 51: an ordinal row ends with "-> higher" */
+.bookGroup>.valueEnd{padding-left:12px}
+.levelField .seg{margin:4px 0}
+.valueMove{gap:8px;margin:4px 0}
+.variablePick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.crossTab td{padding:6px 10px;border-bottom:1px solid var(--line);border-radius:0;text-align:right}
+.crossTab td small{display:block;color:var(--soft);font-size:var(--t-foot)}
+.crossTab tfoot th,.crossTab tfoot td{border-top:1.5px solid var(--ink);font-weight:600}
+.testLine{margin:10px 0 4px;font-variant-numeric:tabular-nums}
+
+/* Design guidelines directions II and III (8 Dec). II: a theme or category
+   is the user's own highlighter, drawn on its name and on its codes, not a
+   square beside it (brand mark rule). III: counts people compare are bars
+   on one scale per list (Cleveland and McGill), the number beside. */
+mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border-radius:4px;padding:0 .25em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.cat{border:0;background:color-mix(in srgb,var(--hl,var(--line)) 26%,#fff)}
+.cat.sub{border:0;background:color-mix(in srgb,var(--hl,var(--line)) 14%,#fff)}
+.cat .code{background:#fff}
+.cat .catName:hover{border-color:color-mix(in srgb,var(--hl) 70%,var(--ink))}
+.defineRow{border-left:6px solid color-mix(in srgb,var(--hl,var(--line)) 70%,#fff)}
+#answerCodes .code[data-tint]:not([aria-expanded="true"]){background:color-mix(in srgb,var(--hl) 40%,#fff)}
+#answerCodes .code[data-tint]:not([aria-expanded="true"]):hover{background:color-mix(in srgb,var(--hl) 55%,#fff)}
+.ruler{display:block;height:6px;border-radius:3px;background:#efeff1;position:relative;overflow:hidden;min-width:32px}
+.ruler>span{position:absolute;left:0;top:0;bottom:0;background:var(--soft);border-radius:3px}
+.codeRow{grid-template-columns:minmax(0,1fr) minmax(48px,.6fr) 2.2em 12px}
+.codeRow .n{text-align:right}
+.catMore > summary .catSize{display:flex;align-items:center;gap:8px;flex:1;max-width:16em}
+.catMore > summary .catSize .ruler{flex:1}
+.catMore > summary .catSize .ruler>span{background:var(--hl,var(--ink))}
+/* "Details" is a button, not underlined text (buttons look like buttons) */
+.catMore .catMoreLabel{text-decoration:none;border:1px solid var(--ink);border-radius:8px;padding:2px 10px;font-weight:600;font-size:var(--t-foot);background:#fff}
+
+/* Guidelines round, 8 Dec (double diamond round 2 lock, direction 1):
+   the current step lists its own things in the list of steps, and
+   Reviewing themes lays its themes out as columns (Tufte: small multiples). */
+.railThings{display:none}
+@media (min-width:1024px){
+  .work:not(.atHome) .route .railThings{display:grid;gap:2px;list-style:none;margin:2px 0 6px 30px;padding:0;overflow-y:auto} /* height: fitRailThings (stepThings.js); the wheel goes on to the page at its ends (round 73) */
+  .railThing{display:grid;gap:3px;width:100%;text-align:left;padding:5px 8px;border:1px solid transparent;border-radius:8px;background:none;font:600 var(--t-foot)/1.25 "Figtree",system-ui,sans-serif;color:var(--ink);cursor:pointer}
+  .railThing:hover{background:var(--hover);border-color:var(--line)}
+  .railThing .railThingCount{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;color:var(--soft);font-weight:400}
+  /* Round 18 walk: a dark fill in a list reads as a second selection beside the wash of the one shown. The next thing is outlined, like a button to press. */
+  .work:not(.atHome) .railThing.main{background:var(--paper);border:1.5px solid var(--dblue);color:var(--ink)}
+}
+.reviewBoard{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px;margin:8px 0 16px;align-items:start}
+.reviewBoard.sortBoard{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));overflow-x:visible} /* plan 2, D4: the piles wrap, so every pile is in reach of a drag (9 piles in one row put 6 off screen) */
+.reviewCard.decided .btn.on:disabled{background:color-mix(in srgb,var(--hl,var(--c)) 45%,var(--paper));border-color:var(--ink);color:var(--ink)}
+.reviewCol{display:grid;gap:8px;align-content:start;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--hl,var(--panel)) 14%,var(--paper))}

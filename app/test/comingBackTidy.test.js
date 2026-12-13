@@ -4,7 +4,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lookAlikePairs } from '../src/ui/codeSuggest.js';
-import { sourceOf } from './sourceText.js';
+import { codingScreen, madeUp, press, settle } from './lib/screen.js';
+
+// Four pairs of codes one typing slip apart, on eight answers.
+const SLIPS = [['samarbeid', 'samarbeide'], ['tverrfaglig', 'tverfaglig'], ['motivasjon', 'motivasjonn'], ['læringsutbytte', 'læringsutbyte']];
+async function yourCodes() {
+  const screen = await codingScreen({ method: { id: 'ta', kind: 'reflexive' }, answers: madeUp(), step: 'Coding',
+    setUp: (p) => SLIPS.flat().forEach((code, i) => p.codes.add(`a${i}`, code)) });
+  press(screen.$('#side-codes'));
+  await settle();
+  return screen;
+}
 
 test('codes that differ only in case, spaces or hyphens are paired', () => {
   assert.deepEqual(lookAlikePairs(['teamwork', 'own growth', 'Team work']), [['teamwork', 'Team work']]);
@@ -28,19 +38,24 @@ test('each code is in one pair at most, the closest first', () => {
   assert.deepEqual(pairs[0], ['teamwork', 'team work']);
 });
 
-test('Merge sits in Your codes and merges only when pressed', () => {
-  const src = sourceOf('ui/coding/readCodeTab.js');
-  assert.match(src, /pairsHtml\(ws, counts\)/);
-  assert.match(src, /\[data-merge-from\]', body\)\) b\.onclick = \(\) => ws\.mergeCode/);
+test('Merge sits in Your codes and merges only when pressed', async () => {
+  const { $, project } = await yourCodes();
+  assert.equal(project.codes.names().length, 8, 'nothing merged before a press');
+  press($('[data-merge-from="samarbeide"]'));
+  await settle();
+  assert.ok(!project.codes.names().includes('samarbeide'));
+  assert.equal(project.codes.answersWith('samarbeid').length, 2, 'both answers keep the code');
 });
 
-test('only the closest few pairs show; the rest wait behind Show N more', () => {
-  const src = sourceOf('ui/coding/readCodeTab.js');
-  assert.match(src, /const PAIRS_SHOWN = 3;/);
-  assert.match(src, /<details class="morePairs"[^`]*Show \$\{rest\.length\} more/);
+test('only the closest few pairs show; the rest wait behind Show N more', async () => {
+  const { $, $$ } = await yourCodes();
+  const shown = $$('[data-merge-from]').filter((b) => !b.closest('details'));
+  assert.equal(shown.length, 6, 'three pairs, two buttons each');
+  assert.match($('details.morePairs > summary').textContent, /^Show 1 more$/);
 });
 
-test('the person picks which name stays: one button per name, each merging the other into it', () => {
-  const src = sourceOf('ui/coding/readCodeTab.js');
-  assert.match(src, /Merge into<\/span>\$\{keep\(first, second\)\}\$\{keep\(second, first\)\}/);
+test('the person picks which name stays: one button per name, each merging the other into it', async () => {
+  const { $$ } = await yourCodes();
+  const pair = $$('[data-merge-from]').filter((b) => ['samarbeid', 'samarbeide'].includes(b.dataset.mergeFrom));
+  assert.deepEqual(pair.map((b) => [b.dataset.mergeFrom, b.dataset.mergeInto]).sort(), [['samarbeid', 'samarbeide'], ['samarbeide', 'samarbeid']]);
 });
