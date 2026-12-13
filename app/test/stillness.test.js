@@ -7,9 +7,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sourceOf } from './sourceText.js';
+import { allCss } from './lib/css.js';
 
 const read = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
-const css = read('styles.css');
+const css = allCss();
 
 test('cause 1: a decision keeps its own frame (pattern check, de-identify, reviewing themes)', () => {
   const flagged = read('ui/coding/flaggedTab.js');

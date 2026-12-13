@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bracketOf, bracketLabel } from '../src/ui/frameRail.js';
 import { sourceOf } from './sourceText.js';
+import { allCss } from './lib/css.js';
 
 const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 const step = (tool, inLoop = false) => ({ tool, inLoop });
@@ -42,7 +43,7 @@ test('one door to the remaining answers on a laptop: no head line, no row after 
   const rail = read('ui/frameRail.js');
   assert.doesNotMatch(rail, /railSample|remainingRow/);
   assert.match(read('ui/loopBar.js'), /data-sample-open/);
-  assert.match(read('styles.css'), /#startRound\[data-sample-open\]\{display:none\}/);
+  assert.match(allCss(), /#startRound\[data-sample-open\]\{display:none\}/);
   assert.match(sourceOf('ui/coding/readCodeTab.js'), /first && !matchMedia\(WIDE\)\.matches/);
 });
 

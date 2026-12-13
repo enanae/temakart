@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import { startIsolation } from '../src/isolation.js';
 
 function browser({ isolated = false, secure = true, controller = null, mark = null, workers = true } = {}) {
@@ -47,11 +48,29 @@ test('no reload when isolated, controlled, insecure, without service workers, or
   assert.equal(startIsolation({ win: browser({ mark: '1' }).win, reload: never }), 'gave up');
 });
 
-test('the service worker only adds the two headers, and the offline copy sends them too', () => {
-  const worker = readFileSync(new URL('../public/isolation-sw.js', import.meta.url), 'utf8');
-  assert.match(worker, /Cross-Origin-Embedder-Policy', 'require-corp'/);
-  assert.match(worker, /Cross-Origin-Opener-Policy', 'same-origin'/);
-  assert.doesNotMatch(worker, /caches\.|indexedDB|postMessage/, 'it keeps nothing and talks to no one');
+// The worker runs in a stand-in for the browser's service worker scope:
+// it may use only what is given here (no caches, storage or messages).
+async function workerAnswer(destination, upstream = new Response('page', { status: 200, headers: { 'Content-Type': 'text/html' } })) {
+  const listeners = {};
+  const scope = { addEventListener: (type, fn) => { listeners[type] = fn; }, skipWaiting() {}, clients: { claim() {} } };
+  const sandbox = { self: scope, fetch: async () => upstream, Headers, Response, Set, JSON };
+  vm.createContext(sandbox);
+  vm.runInContext(readFileSync(new URL('../public/isolation-sw.js', import.meta.url), 'utf8'), sandbox);
+  let answer = null;
+  listeners.fetch({ request: { destination, cache: 'default', mode: 'navigate' }, respondWith: (p) => { answer = p; } });
+  return answer && await answer;
+}
+
+test('the service worker only adds the two headers to pages and workers, and keeps nothing', async () => {
+  const page = await workerAnswer('document');
+  assert.equal(page.headers.get('Cross-Origin-Embedder-Policy'), 'require-corp');
+  assert.equal(page.headers.get('Cross-Origin-Opener-Policy'), 'same-origin');
+  assert.equal(page.headers.get('Content-Type'), 'text/html', 'the rest of the answer is untouched');
+  assert.equal(await page.text(), 'page');
+  assert.equal(await workerAnswer('image'), null, 'images and data go past it');
+});
+
+test('the offline copy sends the same two headers', () => {
   const serve = readFileSync(new URL('../offline/serve.py', import.meta.url), 'utf8');
   assert.match(serve, /Cross-Origin-Embedder-Policy", "require-corp"/);
 });

@@ -5,9 +5,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { allCss } from './lib/css.js';
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
-const sheets = ['../src/styles.css', '../src/map/map.css', '../src/ui/computerTools/computerTools.css'].map(read).join('\n');
+const sheets = allCss() + '\n' + ['../src/map/map.css', '../src/ui/computerTools/computerTools.css'].map(read).join('\n');
 
 test('every duration and easing in the CSS comes from the motion tokens', () => {
   const uses = [...sheets.matchAll(/(?:transition|animation)(?:-duration)?:([^;}]+)/g)].map((m) => m[1].trim());
@@ -69,7 +70,7 @@ test('with Reduce motion nothing moves: the mark is an outline held until the ne
   assert.equal(animations.length, 0);
   assert.ok(moved.classList.contains('motionHeld'));
   assert.ok(coded.classList.contains('motionHeld'));
-  assert.match(read('../src/styles.css'), /\.motionHeld\{box-shadow:0 0 0 3px var\(--hl,var\(--yellow\)\)\}/);
+  assert.match(allCss(), /\.motionHeld\{box-shadow:0 0 0 3px var\(--hl,var\(--yellow\)\)\}/);
 });
 
 test('a cue plays once, after the redraw, and many things at once get one mark', async () => {

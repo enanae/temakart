@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { batchWork } from '../src/embed/batches.js';
 import { MODELS } from '../src/embed/modelChoice.js';
-import { sourceOf } from './sourceText.js';
+import { codingScreen, madeUp } from './lib/screen.js';
+import { allCss } from './lib/css.js';
 
 test('a text longer than the model reads costs no more than the part it reads', () => {
   assert.equal(batchWork(['x'.repeat(2000)]), batchWork(['x'.repeat(9000)]));
@@ -22,8 +23,8 @@ test('each model\'s longest input is the one its tokenizer cuts at', () => {
   }
 });
 
-test('the coding step counts in the step list\'s unit, not in answers read', () => {
-  assert.doesNotMatch(sourceOf('ui/coding/codingWorkspace.js'), /answers read`/);
-  assert.match(sourceOf('ui/frameRail.js'), /function markCountLine/);
-  assert.match(readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8'), /\.work:has\(\.nextRuler\) #progress\{display:none\}/);
+test('the coding step counts in the step list\'s unit, not in answers read', async () => {
+  const { $ } = await codingScreen({ method: { id: 'ta', kind: 'reflexive' }, answers: madeUp(), step: 'Coding' });
+  assert.equal($('#progress').textContent, '0 of 8 answers coded');
+  assert.match(allCss(), /\.work:has\(\.nextRuler\) #progress\{display:none\}/);
 });

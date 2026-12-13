@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { allCss } from './lib/css.js';
 
 const read = (file) => fs.readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
 
@@ -20,5 +21,5 @@ test('report tables that may scroll sideways are named regions with a Tab stop',
 });
 
 test('the column check leaves room above and below a focused control for the sticky heading and bar', () => {
-  assert.match(read('styles.css'), /html:has\(\.columns \.colsLayout\)\{scroll-padding:56px 0 88px\}/);
+  assert.match(allCss(), /html:has\(\.columns \.colsLayout\)\{scroll-padding:56px 0 88px\}/);
 });

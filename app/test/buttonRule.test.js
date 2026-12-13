@@ -6,8 +6,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { MAIN_MOVES, TYPED, pickMainMove } from '../src/ui/mainMove.js';
+import { allCss } from './lib/css.js';
 
-const css = fs.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+const css = allCss();
 const rule = (selector) => css.split('\n').find((line) => line.startsWith(selector)) ?? '';
 
 test('coloured buttons wear a wash of their colour unless they are the main move', () => {

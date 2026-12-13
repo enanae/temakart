@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { sourceOf } from './sourceText.js';
+import { allCss } from './lib/css.js';
 
 const read = (path) => fs.readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
 
@@ -34,7 +35,7 @@ test('short answers are coded in the list of every answer to the question', () =
   assert.match(src, /MODES\.QUESTION/);
   assert.match(src, /class="answerList"/);
   assert.match(src, /if \(listMode\(ws\)\) ws\.nextInList/);
-  assert.match(read('styles.css'), /\.famCols \.famMemo\{order:-1\}/);
+  assert.match(allCss(), /\.famCols \.famMemo\{order:-1\}/);
 });
 
 // Design round 29, part 3: on a laptop Memos opens in the one side sheet

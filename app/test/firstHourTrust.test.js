@@ -9,6 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sourceOf } from './sourceText.js';
 import { ownSteps, presetState, ringKey, routeFor } from '../src/ui/methodScreen.js';
+import { allCss } from './lib/css.js';
 
 const tools = (state) => routeFor(state).filter((s) => s.number);
 
@@ -36,7 +37,7 @@ test('the step head leaves out Next after the round, and offers no second door t
   const src = sourceOf('ui/frameRail.js');
   assert.match(src, /export function afterRound/);
   assert.match(src, /input === round\) input = -1/);
-  assert.match(sourceOf('styles.css'), /#nextStep\[data-after-round\]\{display:none\}/);
+  assert.match(allCss(), /#nextStep\[data-after-round\]\{display:none\}/);
 });
 
 test('round 79: the way can wait until step 2, and is asked on the way past De-identify', async () => {
@@ -63,7 +64,7 @@ test('fifth measure: the second visit before step 2 asks only the open question'
   assert.match(src, /before step 2` : 'Which method are you using\?'/);
   assert.match(src, /'Back to step 1'/);
   assert.match(src, /'Go to step 2'/);
-  assert.match(sourceOf('styles.css'), /\.asking \.mthLeft,\.asking #expectBox\{display:none\}/);
+  assert.match(allCss(), /\.asking \.mthLeft,\.asking #expectBox\{display:none\}/);
 });
 
 // Returning-user walk (Lane C, 9 Dec): summative's ring key read

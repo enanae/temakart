@@ -5,12 +5,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { allCss } from './lib/css.js';
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 const views = read('../src/ui/coding/corpusViews.js');
 const words = read('../src/ui/coding/wordsTab.js');
 const panel = read('../src/ui/concordancePanel.js');
-const css = read('../src/styles.css');
+const css = allCss();
 
 test('the step header is the only heading: no second tool heading or repeated description', () => {
   for (const src of [views, words]) {

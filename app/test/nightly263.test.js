@@ -4,8 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { allCss } from './lib/css.js';
 
-const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+const css = allCss();
 const phone = css.slice(css.indexOf('.viewSlot.withScope{flex-wrap:nowrap'));
 
 test('on a phone, the choice of answers takes its own line beside the Manual coding | Machine-assisted coding switch', () => {

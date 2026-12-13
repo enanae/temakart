@@ -4,7 +4,7 @@
 // the move on arrival.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sourceOf } from './sourceText.js';
+import { codingScreen, madeUp } from './lib/screen.js';
 
 globalThis.matchMedia ??= () => ({ matches: true, addEventListener() {} });
 const { thinInput } = await import('../src/ui/frameRail.js');
@@ -44,10 +44,14 @@ test('De-identify is never named: a file with no names in it is done untouched',
   assert.equal(thinInput(ws(mayring, 1)), -1);
 });
 
-test('nothing is gated: Next stays pressable, the way back is a button beside it', () => {
-  const src = sourceOf('ui/frameRail.js');
-  const part = src.slice(src.indexOf('export function thinInput'), src.indexOf('function markNextRuler'));
-  assert.doesNotMatch(part, /disabled|nextStep/);
-  assert.match(sourceOf('ui/routeBar.js'), /id="inputBack"/);
-  assert.doesNotMatch(sourceOf('ui/mainMove.js'), /'#inputBack/, 'Back is never the main move (round 19)');
+test('nothing is gated: Next stays pressable, the way back is a button beside it', async () => {
+  // Generating initial themes with nothing coded yet: the input is thin.
+  const { $ } = await codingScreen({ method: { id: 'ta', kind: 'reflexive' }, answers: madeUp(), step: 'Generating initial themes' });
+  const next = $('#nextStep');
+  assert.equal(next.disabled, false, 'Next stays pressable');
+  assert.ok(next.classList.contains('go'), 'Next keeps the fill: Back is never the main move (round 19)');
+  const back = $('#inputBack');
+  assert.equal(back.hidden, false);
+  assert.match(back.textContent, /Back to step 3: Coding/);
+  assert.ok(!back.classList.contains('go'));
 });

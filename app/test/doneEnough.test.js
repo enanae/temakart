@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stepCount } from '../src/ui/stepProgress.js';
 import { pendingRowsHtml } from '../src/ui/coding/readyLine.js';
-import { sourceOf } from './sourceText.js';
+import { codingScreen, madeUp } from './lib/screen.js';
 
 const answers = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
 const ws = (kind, sample = null, coded = ['a']) => ({
@@ -25,18 +25,23 @@ test('coding counts answers coded and names the method’s end', () => {
   assert.equal(stepCount(ws('reflexive'), { tool: 'categories' }), null, 'no ruler where the method gives no count to finish');
 });
 
-test('the ruler hangs under Next and gates nothing', () => {
-  const src = sourceOf('ui/frameRail.js');
-  assert.match(src, /markNextRuler\(next, ws, step[,)]/);
-  assert.doesNotMatch(src.slice(src.indexOf('function markNextRuler')), /disabled/);
+test('the ruler hangs under Next and gates nothing', async () => {
+  const { $ } = await codingScreen({ method: { id: 'ta', kind: 'reflexive' }, answers: madeUp(), step: 'Coding' });
+  const ruler = $('.nextRuler');
+  assert.ok(ruler, 'a ruler on the coding step');
+  assert.match(ruler.textContent, /0 of 8.*all coded/s);
+  assert.equal($('#nextStep').disabled, false, 'Next is pressable with nothing coded');
 });
 
-test('Mayring’s criterion is in sight while coding', () => {
-  assert.match(sourceOf('ui/coding/readCodeTab.js'), /criterionLine\(ws\)/);
+test('Mayring’s criterion is in sight while coding', async () => {
+  const { $ } = await codingScreen({ method: { id: 'qca', kind: 'mayringInductive' }, answers: madeUp(), step: 'Inductive category formation' });
+  assert.match($('.criterionLine').textContent, /^Selection criterion:/);
 });
 
-test('computer help that waits shows pale rows of the list to come', () => {
+test('computer help that waits shows pale rows of the list to come', async () => {
   assert.equal((pendingRowsHtml(3).match(/<span><\/span>/g) || []).length, 3);
-  assert.match(sourceOf('ui/coding/flaggedTab.js'), /waiting: true, rows: 6/);
-  assert.match(sourceOf('ui/unusualTab.js'), /pendingRowsHtml\(6\)/);
+  for (const [id, kind, step] of [['dca', 'mayringDeductive', 'Negative cases'], ['abd', 'timmermans', 'Outliers']]) {
+    const { $ } = await codingScreen({ method: { id, kind }, answers: madeUp(), step });
+    assert.equal($('.pendingRows')?.children.length, 6, step);
+  }
 });

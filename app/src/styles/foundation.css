@@ -1,0 +1,297 @@
+/* Tokens, the frame, controls, buttons, the start page, the column check and the method choice.
+   Part of styles.css, in its original order (code health C, 13 Dec): the parts are
+   bundled in the order styles.css imports them, so the cascade is unchanged. */
+:root{color-scheme:light;
+/* Type scale (iPhone review 1, agreed with the laptop review, 6 Dec): six sizes named after
+   Apple's text styles. Laptop sizes here; the phone's below follow iOS and the person's text size. */
+/* Motion tokens (Lane D, design round 63, 9 Dec): every duration and easing comes from these.
+   Material 3 short/medium bands, Apple HIG "brief"; things arrive decelerating. See ui/motion.js. */
+--hover:rgba(17,17,17,.06);--m-quick:120ms;--m-enter:200ms;--m-travel:300ms;--m-mark:1200ms;--ease-in:cubic-bezier(.2,0,0,1);
+--t-foot:13px;--t-sub:14px;--t-body:16px;--t-title3:18px;--t-title2:20px;--t-large:24px;--t-read:var(--t-title3);
+--paper:#ffffff;--panel:#fafafa;--line:#e6e6e6;--pencil:#8a8d93;--soft:#5c5f66;--ink:#111111;--alert:#c8372d;
+--yellow:#f9c943;--lblue:#6fc0cf;--red:#da4356;--redFill:#de5667;--green:#6fae58;--orange:#e88242;--dblue:#005f94;
+--hl1:#a7a9f3;--hl2:#f6959b;--hl3:#c2b868;--hl4:#45e2c2;--hl5:#bfd853;--hl6:#fdbdf5;
+--hl1-ink:var(--ink);--hl2-ink:var(--ink);--hl3-ink:var(--ink);--hl4-ink:var(--ink);--hl5-ink:var(--ink);--hl6-ink:var(--ink);--r:10px;--routeH:58px;
+--i-go:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+--i-make:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5v14M5 12h14' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+--i-show:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='none' stroke='%23000' stroke-width='1.9'/%3E%3C/svg%3E");
+--i-decide:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v16M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0z' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+--i-away:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--paper)}
+body{margin:0;color:var(--ink);font:var(--t-body)/1.55 "Figtree",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h3{font-size:var(--t-title3)}
+/* On a phone the sizes are iOS's Footnote 13, Subheadline 15, Body 17, Title 3 20, Title 2 22 and
+   Title 1 28, in Figtree, and answers are read at Body size (HIG Typography). In Safari on iOS the
+   root follows the system text size (Dynamic Type), so the whole scale grows with it; elsewhere the
+   root is 17 px. */
+@media (max-width:600px){
+  html{font-size:17px;font:-apple-system-body;font-family:"Figtree",system-ui,sans-serif} /* 17 px where the system size is unknown */
+  :root{--t-foot:.765rem;--t-sub:.882rem;--t-body:1rem;--t-title3:1.176rem;--t-title2:1.294rem;--t-large:1.647rem;--t-read:var(--t-body)}
+}
+[hidden]{display:none!important}
+h1{font:700 clamp(30px,4vw,40px)/1.05 "Figtree",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+small{font-size:var(--t-foot)}
+h2{font:700 var(--t-title2)/1.25 "Figtree",system-ui,sans-serif;margin:0}
+.lede{font-size:var(--t-body);color:var(--soft);max-width:66ch;margin:0 0 20px}
+.lede b{color:var(--ink);font-weight:600}
+.small{font-size:var(--t-sub);color:var(--soft)}
+.label{margin-bottom:6px}
+kbd{font:600 var(--t-foot)/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);border-radius:5px;padding:2px 5px;background:var(--panel);color:var(--soft)}
+
+/* frame */
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:calc(12px + env(safe-area-inset-top,0px)) 12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:var(--t-title2);letter-spacing:-.01em}
+a.brand{color:inherit;text-decoration:none;border-radius:var(--r)} /* no taller than the name, so the top bar keeps its height */
+a.brand:hover{text-decoration:underline;text-underline-offset:4px}
+a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.brand .mark{width:24px;height:24px;display:block}
+.privacy{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:var(--t-sub);color:var(--soft)}
+.privacy b{color:var(--ink);font-variant-numeric:tabular-nums}
+.privacy .lock{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:600}
+.privacy svg{width:18px;height:18px}
+.privacy .how{flex-basis:100%;margin:4px 0 0;max-width:70ch}
+.privacy .how p{margin:0 0 4px}
+.narrowOnly{display:none}
+.srOnly{position:absolute;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* left:0: text for screen readers inside a scrolled table must not widen the page */
+.privacy.alert b{color:var(--alert)}
+.page{max-width:var(--pageW,1180px);margin:0 auto;padding-block:28px 48px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+
+/* version line at the foot of every screen; the update notice joins it when a newer version is live */
+.foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:var(--t-foot);color:var(--soft);border-top:1px solid var(--line);padding-block:12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.foot .update{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;color:var(--ink);font-size:var(--t-sub)}
+
+/* controls */
+.btn{min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-weight:600;cursor:pointer;white-space:nowrap}
+/* One INTED colour per kind of effect, each with its own icon so colour is never the only sign.
+   A plain white button backs out safely (Cancel, Keep it, Undo, Close). */
+/* Design round 37 (7 Dec): one rule for how buttons look.
+   1 Colour says what a button does (go, make, show, decide, away; 12-04 mapping).
+   2 A full fill means "your next move": one per view, set by ui/mainMove.js
+     from the screen's main job (class main). Every other coloured button
+     wears a pale wash of its colour with an ink edge and ink words.
+   3 Open and selected are a light-blue wash (open things add ▾); the ink
+     ring is keyboard focus only.
+   4 Codes on an answer are tags: grey and flat (pressing one opens its entry).
+   Disabled stays grey with a grey edge, so a wash never reads as disabled. */
+.btn.go{--c:var(--dblue);--wash:22%}.btn.make{--c:var(--yellow);--wash:30%}.btn.show{--c:var(--lblue);--wash:22%}.btn.decide{--c:var(--orange);--wash:22%}
+.btn:is(.go,.make,.show,.decide){background:color-mix(in srgb,var(--c) var(--wash),var(--paper));border-color:var(--ink);color:var(--ink)}
+.btn.main.go{background:var(--dblue);border-color:var(--dblue);color:#fff}
+.btn.main:is(.make,.decide){background:var(--c)}
+.btn.away{border:1.5px solid var(--red)}
+.btn.away.final{background:var(--redFill);border:1px solid var(--ink)}
+/* Guidelines assessment (8 Dec, Norman signifiers): the eye means "show or hide this here", so
+   only a show button that shows or hides something in place wears it (class showHide). Buttons
+   that open Help, a sheet, a list or a tool keep the light-blue wash without the eye. */
+.btn:is(.go:not(.back),.make,.show.showHide,.decide,.away)::before{content:"";display:inline-block;vertical-align:-3px;margin-right:6px;width:16px;height:16px;background:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+.btn.go{--icon:var(--i-go)}.btn.make{--icon:var(--i-make)}.btn.show{--icon:var(--i-show)}.btn.decide{--icon:var(--i-decide)}.btn.away{--icon:var(--i-away)}
+.btn.away::before{background:var(--red)}
+.btn.away.final::before{background:var(--ink)}
+.btn:is(.on,[aria-expanded="true"]):not(.main){background:color-mix(in srgb,var(--lblue) 45%,var(--paper));border-color:var(--ink);color:var(--ink)}
+/* Layout stability (8 Dec): an open button points down at what it opened with a ▾ hung under its
+   lower edge (a popover's arrow, Apple HIG), outside the button's own width, so opening never
+   widens it and never shifts the buttons beside it. Empty alt text: the mark is not in its name. */
+.btn[aria-expanded="true"]{position:relative}
+.btn[aria-expanded="true"]::after{content:"▾" / "";position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:-3px;font-size:12px;line-height:1;color:var(--ink);pointer-events:none}
+.btn.small{min-height:36px;padding:0 12px;font-size:var(--t-sub)}
+.answer .btn.small{justify-self:start}
+.btn:disabled,.btn.main:disabled{background:var(--panel);border-color:var(--line);color:var(--pencil);cursor:default}
+/* A decision just made stays in its place, pressed, until Next answer (stillness, 8 Dec). */
+.yesNo .btn.decide.on:disabled{background:color-mix(in srgb,var(--c) 60%,var(--paper));border-color:var(--ink);color:var(--ink)}
+.btn:hover:not(:disabled){filter:brightness(.96)}
+.field{min-height:44px;padding:0 12px;font-size:var(--t-body);border:1px solid #c9cacc;border-radius:var(--r);background:var(--paper)}
+/* Look and feel on a laptop (review, 6 Dec). One focus ring for everything:
+   2 px ink, 2 px away (WCAG 2.4.7). A select looks like the fields and
+   buttons beside it (same height, corner and edge) and keeps the
+   browser's own list when opened. With a mouse or trackpad, controls are
+   40 px (small 36); with touch they stay 44. */
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+html{scrollbar-gutter:stable} /* no sideways jump between short and long pages */
+select,select.field{-webkit-appearance:none;appearance:none;min-height:44px;padding:0 36px 0 12px;border:1px solid #c9cacc;border-radius:var(--r);background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/16px;color:var(--ink);cursor:pointer}
+select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default}
+@media (pointer:fine){
+  .btn,.field,select,select.field,.routeStep{min-height:40px}
+  .btn.small{min-height:36px}
+  .yesNo .field{min-height:36px} /* a note field in a row of small buttons keeps the row's height */
+}
+/* The header and footer line up with the page's own edges on a wide screen. */
+@media (min-width:601px){
+  .top,.foot{padding-left:calc(max((100% - var(--pageW,1180px)) / 2, 0px) + max(4vw,16px,env(safe-area-inset-left,0px)));padding-right:calc(max((100% - var(--pageW,1180px)) / 2, 0px) + max(4vw,16px,env(safe-area-inset-right,0px)))}
+}
+:is(.btn,.routeStep,.field,.card,.chip,.drop):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.toggle{display:flex;gap:6px;align-items:center;font-size:var(--t-sub);cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--ink)}
+.box{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px;align-content:start}
+.list{display:grid;gap:8px;max-height:480px;overflow:auto}
+.list p{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);font-size:var(--t-body);line-height:1.45}
+.list small,.card small{display:block;color:var(--soft);font-weight:600;font-size:var(--t-foot);margin-top:4px}
+
+/* start */
+.start{max-width:720px}
+.drop{display:grid;gap:6px;justify-items:center;text-align:center;padding:40px 20px;border:1.5px solid var(--pencil);border-radius:14px;cursor:pointer;font-size:var(--t-body)}
+.drop.over,.drop:hover{border-color:var(--ink);background:var(--panel)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.or{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:var(--t-sub);margin:18px 0}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+
+/* columns */
+.pick{display:grid;gap:6px}
+.pick > span{display:grid}
+/* Epic "Read a survey export as it is" (8 Dec): trays of variable rows (variable view) beside one student */
+.lede.colFrom{max-width:none}.colFrom label{white-space:nowrap}.colFrom select{margin-left:4px;max-width:100%}.colFrom label{max-width:100%}
+.field.inline,select.field.inline{min-height:36px;font-size:var(--t-sub)}
+.colNote{background:var(--panel);border-radius:var(--r);padding:8px 12px;margin:0 0 12px;max-width:80ch}
+.colsLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:20px;align-items:start}
+.colList{border:1px solid var(--line);border-radius:var(--r);padding:0 12px 8px}
+.colTray h2{position:sticky;top:0;z-index:1;background:var(--paper);font-size:var(--t-title3);padding:10px 0 6px;margin:0;border-bottom:1px solid var(--line)}
+.colTray h2 .small{color:var(--soft);font-weight:600;margin-left:4px}
+.colTray + .colTray{margin-top:8px}
+.colRows{list-style:none;margin:0;padding:0}
+.colRow{scroll-margin-top:52px;display:grid;grid-template-columns:56px minmax(0,1.1fr) minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+.colAt{color:var(--soft);font-size:var(--t-foot);padding-top:2px;overflow-wrap:anywhere}
+.colName{display:grid}.colName b{font-weight:600;overflow-wrap:anywhere}.colName .small{color:var(--soft)}
+.r-off .colName b{font-weight:400;color:var(--soft)}
+.t-ans .colRow{box-shadow:inset 3px 0 0 var(--ink);padding-left:8px}
+.t-attr .colName b{background:color-mix(in srgb,var(--lblue) 35%,white);border-radius:4px;padding:0 4px;justify-self:start}
+.r-person .colName b{background:color-mix(in srgb,var(--green) 25%,white);border-radius:4px;padding:0 4px;justify-self:start}
+.colBars{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.colBars li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:6px;align-items:center;font-size:var(--t-foot)}
+.colBarName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.colBar{height:8px;border-radius:4px;background:var(--lblue);min-width:2px}
+.colBarN{color:var(--soft);font-variant-numeric:tabular-nums}
+.colSample{font-size:var(--t-sub);color:var(--soft)}
+.colRow .seg,.colOnly{justify-self:end}.colOnly{padding:4px 12px;color:var(--soft)}
+.colFold summary{cursor:pointer;padding:8px 0;font-weight:600;border-bottom:1px solid var(--line)}
+.colFold .colRow{padding-left:16px}
+.colNone{padding:8px 0}
+.colName select.kindPick{min-height:30px;border-color:var(--line);font-size:var(--t-foot);padding:0 28px 0 8px;background-position:right 8px center;background-size:12px;justify-self:start;margin:2px 0;color:var(--soft)}
+/* Plan C1 (9 Dec): one scroll area on the column check. The page scrolls the
+   list; the student and the data's shape stay beside it (sticky), and the
+   bar with Read the answers stays at the bottom. Before, a short laptop
+   (1366 by 768) had three: the page, the list and the side. */
+.colSide{display:grid;gap:16px;position:sticky;top:12px}
+/* Plan C6: a control reached with Tab is never left under the sticky tray
+   heading or the bar at the bottom (WCAG 2.4.11). */
+html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
+.colStudent h2{font-size:var(--t-title3);margin:0 0 4px}
+.colAnswers{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.colAnswers li{display:grid;border-left:3px solid var(--ink);padding-left:10px}
+.colAnswers .small{color:var(--soft)}
+.columns .colSide .dataShape{margin:0}.columns .colSide .shapeCols{grid-template-columns:minmax(0,1fr)}
+@media (max-width:860px){.colsLayout{grid-template-columns:minmax(0,1fr)}.colRow{grid-template-columns:minmax(0,1fr) auto}.colAt,.colVals{display:none}}
+.checks{display:flex;flex-wrap:wrap;gap:6px 16px}
+.kept{border:1px solid var(--ink);border-radius:var(--r);padding:14px 16px;margin:4px 0 20px;display:grid;gap:8px}
+.kept h2{margin:0;font-size:var(--t-title3)}
+.kept.empty{border:0;padding:0}
+.kept.empty h2,.kept.empty .keptTotal{display:none}
+.kept p{margin:0}
+.kept .size{color:var(--soft);font-size:var(--t-sub);white-space:nowrap}
+.kept .confirm p{margin:6px 0}
+.saved{margin:0;padding-left:20px}
+.saved .nav{margin-top:6px}
+.parts{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:var(--t-sub)}
+.parts .part{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.saved p{margin:0}
+.saved li{margin-bottom:6px}
+.saved li.confirm p{margin:6px 0}
+.where{margin:0 0 20px}
+#removed:empty,#leftOut:empty{display:none}
+#removed{margin:0 0 12px;color:var(--ink)}
+
+/* check a table made for people (cross-tab) */
+.counts{border-collapse:collapse;font-size:var(--t-sub);font-variant-numeric:tabular-nums}
+.counts caption{text-align:left;margin-bottom:4px}
+.counts th,.counts td{padding:4px 12px 4px 0;text-align:right;border-bottom:1px solid var(--line)}
+.counts th:first-child{text-align:left}
+.counts th{font-weight:600}
+.counts .total th,.counts .total td{border-bottom:0;font-weight:600}
+.tableCheck > h2{margin-bottom:4px}
+.gridWrap{overflow-x:auto;position:relative} /* hidden labels inside stay inside the scroll */
+.xl{border-collapse:collapse;font-size:var(--t-foot);min-width:600px}
+.xl caption{text-align:left}
+.xl td,.xl th{border:1px solid var(--line);padding:5px 6px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xl td{cursor:pointer}
+.xl td:hover{box-shadow:inset 0 0 0 99px var(--hover)} /* hover = wash; an ink ring is focus only (round 37, backlog 7.2) */
+.xl td:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.xl .rn{background:var(--panel);color:var(--soft);width:32px;text-align:right;font-weight:400}
+/* Design round 25: the table check shows the person's own cells, coloured by what each becomes */
+.xl .cQuestion,.sheetKey .cQuestion{background:#fff6d9;font-weight:600}
+.xl .cGroup,.sheetKey .cGroup{background:color-mix(in srgb,var(--lblue) 35%,white);font-weight:600}
+.xl .cSection,.sheetKey .cSection{background:color-mix(in srgb,var(--green) 25%,white);font-weight:600}
+.xl .cCodes{color:var(--soft)}
+.sheetKey{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px}
+.sheetKey i{display:inline-block;width:12px;height:12px;border:1px solid var(--line);border-radius:3px;margin-right:5px;vertical-align:-1px;background:#fff}
+.tableCheck .box{display:grid;gap:10px;margin-bottom:20px}
+.tableCheck .box h2{margin:0}
+.rowsTable{border-collapse:collapse;font-size:var(--t-foot);width:100%;min-width:560px}
+.rowsTable caption{text-align:left;margin-bottom:4px}
+.rowsTable th,.rowsTable td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.rowsTable .answerCell{min-width:16em}
+.rowsTable .nameField{min-width:7em;width:100%;padding:4px 6px;font-weight:600;min-height:36px}
+.xl .pt{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))} /* picked = selected wash, not the focus ring (backlog 7.2) */
+.probeOut{border-left:3px solid var(--ink);padding-left:12px}
+.probeOut{display:grid;gap:10px}
+.probeOut p{margin:0}
+.probeOut .quote{font-size:var(--t-body)}
+.probeOut .btn{justify-self:start}
+.codes{display:flex;flex-wrap:wrap;gap:6px}
+/* room for one row of codes, so "Add code" stays put when the first appears */
+#answerCodes{min-height:34px;display:grid;gap:6px;align-content:center}
+.code{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--ink);background:#fff;font:600 var(--t-sub)/1 "Figtree",system-ui,sans-serif}
+
+/* which method are you using (epic H1) */
+.mthCols{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:28px;align-items:start;margin:8px 0 20px}
+.mthList{display:grid;gap:16px}.mthLeft{display:grid;gap:16px;align-content:start}.handInSide:empty{display:none}.handInSide{position:sticky;top:12px}
+.asking .mthCols{grid-template-columns:minmax(0,760px)}.asking .mthLeft,.asking #expectBox{display:none}
+.mthGroup{display:grid;gap:8px}
+.mthGroup h2{margin:0;font-size:var(--t-body)}
+.mthGroup h2 .small{font-weight:400}
+.mthOther{display:flex;flex-wrap:wrap;gap:10px}
+.mth{display:grid;gap:2px;text-align:left;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}
+.mth.on{border-color:var(--ink);box-shadow:inset 6px 0 0 var(--green);background:color-mix(in srgb,var(--green) 12%,white)}
+.mth:hover{border-color:var(--ink)}
+.mthDetail{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:24px;display:grid;gap:16px;position:sticky;top:12px}
+.mthDetail p{margin:0}
+.mthPart{display:grid;gap:8px}
+.mthPart h3{margin:0;font-size:var(--t-sub);font-weight:600;color:var(--soft)}
+.kinds{display:grid;gap:6px}
+/* Design round 25: each choice says what it is for, its name under it, with a radio dot */
+.kind{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;min-height:40px;padding:8px 12px;border:1px solid var(--pencil);border-radius:8px;background:var(--paper);color:var(--ink);font:400 var(--t-sub)/1.3 "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
+.kind::before{content:"";grid-row:span 2;width:14px;height:14px;margin-top:2px;border:2px solid var(--soft);border-radius:50%;box-sizing:border-box}
+.kind b{font-weight:600}
+.kind .small{grid-column:2}
+.kind .theirData{color:var(--soft)} /* design round A3: what the authors work from, under the source */
+.mthDetail .yourFile{margin:0 0 6px;color:var(--ink)} /* design round A3: the file, once, above the procedures */
+.handIn{margin:0}.handIn p{margin:6px 0 0}.handIn summary{cursor:pointer} /* design round A3, part 2: what the picked procedure would make */
+.draftPreview{margin:6px 0 0;padding:4px 0 4px 12px;border-left:3px solid var(--dblue);font-size:var(--t-sub);color:var(--soft)}
+.kind.on{border:2px solid var(--ink);padding:7px 11px;background:color-mix(in srgb,var(--green) 22%,white)} /* chosen = green, as a chosen method (laptop review 2) */
+.kind.on::before{border-color:var(--ink);background:radial-gradient(var(--ink) 40%,transparent 46%)}
+.mthAsk{margin:0;font-size:var(--t-sub);font-weight:600;color:var(--soft)}
+.computerHelp p{margin:0}
+.leftOut{margin:0;padding-left:20px;font-size:var(--t-body)}
+.leftOut li{margin-bottom:4px}
+:is(.mth,.kind):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:900px){.mthCols{grid-template-columns:minmax(0,1fr)}.mthDetail{position:static}}
+.expect:empty{display:none}
+.expect:has(> #addExpectation:only-child){border:0;padding:0}
+.expect > #addExpectation{justify-self:start}
+.dataShape{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 20px;display:grid;gap:6px}
+.dataShape h2{margin:0;font-size:var(--t-title3)}
+.dataShape p{margin:0}
+.shapeBands{list-style:none;margin:0;padding:0;display:grid;gap:3px;max-width:440px}
+.shapeBands li{display:grid;grid-template-columns:96px minmax(0,1fr) 3.5em;gap:8px;align-items:center}
+.shapeN{text-align:right;font-variant-numeric:tabular-nums}
+.shapeCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 32px}
+.shapeCols h3{margin:0 0 4px;font-weight:600;color:var(--soft)}
+.columns .dataShape{border:0;padding:0;margin:16px 0 0}
+.columns .shapeBands{gap:1px}
+.shapeBar{display:block;height:10px;border-radius:5px;background:var(--lblue);min-width:2px}
+.expect{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px;max-width:760px}
+.expect textarea{min-height:84px;padding:10px 12px;border:1px solid #c9cacc;border-radius:var(--r);font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
+.expect textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.startNav{margin-top:20px;align-items:center}
+
+.bar{height:4px;background:var(--line);margin-bottom:14px}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width var(--m-quick) var(--ease-in)}

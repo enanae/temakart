@@ -3,8 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { allCss } from './lib/css.js';
 
-const css = fs.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+const css = allCss();
 
 test('every focus ring is the same 2 px ink line', () => {
   const rings = [...css.matchAll(/:focus-visible[^{]*\{[^}]*outline:([^;}]+)/g)].map((m) => m[1].trim());

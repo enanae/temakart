@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { nearestPlace, catchGaps, holdersOf, travelFrom, GAP_REACH } from '../src/ui/board.js';
+import { allCss } from './lib/css.js';
 
 const src = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
 const BOARDS = ['ui/coding/reviewTab.js', 'ui/coding/accountsBoard.js', 'ui/coding/relateTab.js'];
@@ -35,7 +36,7 @@ test('a card dropped or pressed where it lands does not travel back', () => {
 });
 
 test('one look for lifted and target, taking no room', () => {
-  const css = src('styles.css');
+  const css = allCss();
   assert.doesNotMatch(css, /\.dragging\{opacity/);
   assert.doesNotMatch(css, /\.cat\.over|\.loose\.over/);
   for (const rule of ['.reviewCol.canTake{outline', '.reviewCol.dropHere,.loose.dropHere,.cat.dropHere{outline', '.reviewCard.lifted,.code.lifted{background']) assert.ok(css.includes(rule), rule);
@@ -77,7 +78,7 @@ test('drags over the gaps are caught by the box that holds the places, not over 
 
 test('the codes board catches gaps too, and the memo piles wrap instead of running off the side', () => {
   assert.match(src('ui/coding/categoriesTab.js'), /catchGaps\(/);
-  assert.ok(src('styles.css').includes('.reviewBoard.sortBoard{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))'));
+  assert.ok(allCss().includes('.reviewBoard.sortBoard{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))'));
 });
 
 test('while a card is held the tiles stay in sight, and only the holder\'s own empty area counts as a gap', () => {
@@ -85,7 +86,7 @@ test('while a card is held the tiles stay in sight, and only the holder\'s own e
   assert.match(board, /holder\.classList\.add\('holding'\)/);
   assert.match(board, /holder\.classList\.remove\('holding'\)/);
   assert.match(board, /holders\.includes\(event\.target\)/);
-  assert.ok(src('styles.css').includes('.reviewTiles.holding{position:sticky;top:0'));
+  assert.ok(allCss().includes('.reviewTiles.holding{position:sticky;top:0'));
 });
 
 test('with a card held, ↓ and ↑ go to the row below or above in a grid of tiles', () => {
