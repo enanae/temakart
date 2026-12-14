@@ -16,7 +16,7 @@ function workspaceOn(methodId, kind) {
   project.help = 'after';
   const steps = routeOf(project);
   const ws = Object.create(CodingWorkspace.prototype);
-  const coding = steps.find((s) => s.tool === 'readCode');
+  const coding = steps.find((s) => s.home?.tab === 'code');
   Object.assign(ws, { project, tab: 'code', current: 0, routeNav: { steps, step: coding }, calls: [] });
   ws.answers = [{ id: 'a1', personId: 'p1' }];
   ws.studentName = () => 'Student 1';
@@ -27,7 +27,7 @@ function workspaceOn(methodId, kind) {
 }
 
 test('on a coding step the search stays beside the answer, with short words', () => {
-  for (const [method, kind] of [['dca', 'hsiehShannon'], ['gt', 'constructivist'], ['qca', 'graneheim']]) {
+  for (const [method, kind] of [['dca', 'hsiehShannon'], ['gt', 'constructivist'], ['qca', 'graneheim'], ['fw', 'gale'], ['ta', 'codebook']]) {
     const ws = workspaceOn(method, kind);
     assert.equal(ws.closeSearchInPlace(), true, `${method}/${kind}`);
     assert.equal(ws.closeSearchLabel(), 'Find answers close to this code');

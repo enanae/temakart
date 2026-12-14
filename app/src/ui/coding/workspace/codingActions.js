@@ -167,8 +167,9 @@ export class WorkspaceCoding {
   }
 
   // True where "Find answers close to this code" centres the similar
-  // answers: on a coding step (not the reliability sample, coded blind).
+  // answers: wherever the coding screen is open (Coding, Indexing,
+  // Preliminary coding ...), but not on the reliability sample, coded blind.
   closeSearchInPlace() {
-    return this.tab === 'code' && this.routeNav.step?.tool === 'readCode' && !this.sampleBlind;
+    return this.tab === 'code' && !this.sampleBlind;
   }
 }
