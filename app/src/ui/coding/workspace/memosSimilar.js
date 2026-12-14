@@ -133,6 +133,7 @@ export class WorkspaceMemosSimilar {
     this.project.history.add(code ? `Showed answers close to “${this.similarCode}”` : `Showed answers similar to ${this.studentName(this.current).toLowerCase()}`);
     this.focusNext(code ? 'centre-1' : 'centre-0');
     this.changed();
+    globalThis.scrollTo?.(0, 0); // the answer being read stays first in view (main job first, 7 Dec)
   }
 
   // A decision on one answer of that list: Apply code, or Not this, which

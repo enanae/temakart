@@ -7,6 +7,7 @@
 //
 // Every change re-draws the tab, so the workspace puts focus back on the
 // control that had it and tells screen readers what happened.
+import { SIMILAR_SHOWN } from './codeSuggestions.js';
 import { registerSource } from '../palette.js';
 import { renderHypothesesTab } from './hypothesesTab.js';
 import { howItReadsHtml, wireHowItReads } from './howItReads.js';
@@ -77,7 +78,6 @@ const TABS = [
   ['outliers', 'Outliers', renderFlaggedTab],
   ['patterns', 'Clusters and topic models', renderPatternsTab],
 ];
-const SIMILAR_SHOWN = 5;
 
 export class CodingWorkspace {
   // session: from loadSession; its project holds codes and history.
