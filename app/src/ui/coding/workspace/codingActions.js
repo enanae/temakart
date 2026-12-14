@@ -150,7 +150,11 @@ export class WorkspaceCoding {
   openSuggestions(code) {
     this.peekCode = null;
     this.challengeCode = this.project.findCode(code) ?? code;
+    const from = { tab: this.tab, step: this.routeNav.current };
     this.openStepWithTab('challenge');
+    // Round 21: where the list opened on the same step, its way back goes
+    // where the press was made.
+    this.closeFrom = from.step === this.routeNav.current ? from.tab : null;
     const tool = this.routeNav.step?.tool;
     this.flagChoice = { tab: this.tab, tool, kind: 'suggestions' };
     this.closeFor = { tab: this.tab, tool };

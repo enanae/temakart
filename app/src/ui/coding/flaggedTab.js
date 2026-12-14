@@ -14,7 +14,7 @@
 // decide; J skips, since J moves on in every step (round 4, R10) and S
 // already opens the next similar answer.
 import { readyLineHtml } from './readyLine.js';
-import { FLAG_KINDS, sampleMode, skippedSet, skippedLast, shownKey, shownHtml, revealedSide, whyField, shared, sameNote, side, decisionsHtml, PATTERN_DECISIONS, SUGGESTION_DECISIONS, NEGATIVE_DECISIONS, OUTLIER_DECISIONS, left } from './flagParts.js';
+import { FLAG_KINDS, searchAsked, sampleMode, skippedSet, skippedLast, shownKey, shownHtml, revealedSide, whyField, shared, sameNote, side, decisionsHtml, PATTERN_DECISIONS, SUGGESTION_DECISIONS, NEGATIVE_DECISIONS, OUTLIER_DECISIONS, left } from './flagParts.js';
 import { PATTERN_PREFIX, checkablePatterns, patternItems, setPatternBar, patternDecided, patternResultLine, insideWords, patternLead, patternHtml } from './patternCheckView.js';
 export { FLAG_KINDS };
 import { hlName } from '../highlight.js';
@@ -255,8 +255,19 @@ export function renderFlaggedTab(body, ws) {
       : negativeHtml(ws, code, lists[FLAG_KINDS.NEGATIVE], lists.codedCount, hiddenFirst(ws), lists.spread));
   }
   const misled = `<p class="small misleadLine">${esc(misleadLine(TOOL_OF_KIND[open]))}</p>`;
-  body.innerHTML = `${help}${tabs}<div class="flagPanel" role="region" aria-label="${tabName(ws, open)}">${misled}${panel}</div>`;
+  body.innerHTML = `${help}${askedLine(ws, code)}${tabs}<div class="flagPanel" role="region" aria-label="${tabName(ws, open)}">${misled}${panel}</div>`;
   wire(body, ws, open, code, lists, null);
+}
+
+// Round 21 (14 Dec; fresh eyes 3 of 3 read the list as the app coding for
+// them): opened from "Find answers close to this code" on a step whose own
+// work is something else, the list says who asked for it and that the
+// person decides, with the one way back to the step's own work.
+const BACK_TO = { code: 'Back to coding', codebook: 'Back to the codebook' };
+function askedLine(ws, code) {
+  const from = ws.closeFrom;
+  if (!code || !searchAsked(ws) || !BACK_TO[from]) return '';
+  return `<div class="askedLine"><p class="small">Answers close to “${esc(code)}”, as you asked. You decide each one.</p><button class="btn small back" id="flagBack" data-focus="flagBack">${BACK_TO[from]}</button></div>`;
 }
 
 // Pattern confirmation (Nelson 2020, step 3) checks the patterns named in
@@ -320,6 +331,11 @@ function wire(body, ws, open, code, lists, pattern) {
     };
   }
   $('#toRead', body)?.addEventListener('click', () => ws.showTab('code'));
+  $('#flagBack', body)?.addEventListener('click', () => {
+    ws.closeFor = null;
+    ws.flagShown = null;
+    ws.showTab(ws.closeFrom);
+  });
   const picker = $('#challengeCode', body);
   if (picker) {
     picker.onchange = () => {
