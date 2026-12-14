@@ -276,8 +276,14 @@ export const METHODS = Object.freeze([
       // (Neuendorf 2017, ch. 6: a priori and emergent coding). Both write
       // hypotheses, or choose to describe, before coding all answers
       // (Riffe, Lacy, Watson and Fico 2019, ch. 3).
+      // Round 20 (cause 3, 14 Dec): a priori coding starts from theory, so
+      // its hypotheses come first and name the variables the codebook then
+      // defines (Neuendorf 2017, flowchart steps 1 to 4; Riffe and
+      // colleagues 2019, ch. 3). Emergent coding finds its variables in the
+      // sample first, so its hypotheses still follow the codebook.
       { id: 'krippendorff', name: 'A priori coding', does: 'Codes come from theory or earlier studies; you define them before coding', cite: 'A priori coding, Krippendorff 2019; Neuendorf 2017', codingWords: FIXED_CODEBOOK, note: 'Codes are defined from theory before coding; reliability is reported as Krippendorff’s alpha (Krippendorff 2019; Neuendorf 2017).',
-        steps: [['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Hypotheses', 'hypotheses'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']],
+        steps: [['Hypotheses', 'hypotheses'], ['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']],
+        stepsBefore19: [['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Hypotheses', 'hypotheses'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']],
         stepsBefore11: [['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
       { id: 'emergent', name: 'Emergent coding', does: 'Codes come from reading a sample of the answers; then the codebook is fixed', cite: 'Emergent coding, Neuendorf 2017; Züll 2016', codingWords: FIXED_CODEBOOK, note: 'The codebook is drafted on a sample of the answers, then fixed, tested by two coders and applied to all answers (Neuendorf 2017; Züll 2016).',
         steps: [['Preliminary coding', 'preliminaryCoding'], ['Codebook with definitions', 'codeCards'], ['Intercoder reliability', 'intercoder'], ['Hypotheses', 'hypotheses'], ['Code all answers', 'readCode'], ['Counts per code per group', 'compare'], ['Report', 'report']] },
@@ -421,7 +427,7 @@ const LOOPS = {
   'phen/akerlind': defined(2, 3, 'Sort the accounts into categories of description, draft the outcome space, and revise both against the accounts until they are stable.', 'The categories are stable', EVIDENCE.CHANGES, 'Åkerlind (2005)'),
   'dca/mayringDeductive': defined(0, 1, 'Trial-code, then revise the coding agenda before the main run.', 'The coding agenda is revised', EVIDENCE.CHANGES, 'Mayring (2014)'),
   'quant/emergent': defined(0, 2, 'Draft the codebook on the first sample, test reliability, and revise it until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
-  'quant/krippendorff': defined(0, 1, 'Pilot-code and test reliability, revising the codebook, until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
+  'quant/krippendorff': defined(1, 2, 'Pilot-code and test reliability, revising the codebook, until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
   'hyb/fereday': defined(0, 2, 'Test the code manual on a sample before applying it to all answers.', 'The code manual works', EVIDENCE.COVERAGE, 'Fereday and Muir-Cochrane (2006)'),
   'fw/gale': defined(1, 2, 'Refine the working framework over rounds of coding before applying it to all answers.', 'The framework is stable', EVIDENCE.CHANGES, 'Gale and colleagues (2013)'),
   // Design round 58: Nelson (2020) repeats detection and refinement, with
@@ -465,7 +471,7 @@ export function presetFor(methodId, kindId = null) {
     return [id, { state: profile.on.includes(id) ? TOOL_STATE.ON : TOOL_STATE.AWAY }];
   }));
   const loop = LOOPS[`${method.id}/${kind.id}`] ?? NO_LOOP;
-  return { method: method.id, kind: kind.id, help: kind.help ?? method.help, unit: method.unit, called: kind.called ?? method.called, labels: kind.labels ?? {}, steps: kind.steps, stepsBefore16: kind.stepsBefore16 ?? kind.steps, stepsBefore14: kind.stepsBefore14 ?? kind.stepsBefore16 ?? kind.steps, stepsBefore11: kind.stepsBefore11 ?? kind.stepsBefore14 ?? kind.stepsBefore16 ?? kind.steps, tools, loop };
+  return { method: method.id, kind: kind.id, help: kind.help ?? method.help, unit: method.unit, called: kind.called ?? method.called, labels: kind.labels ?? {}, steps: kind.steps, stepsBefore16: kind.stepsBefore16 ?? kind.stepsBefore19 ?? kind.steps, stepsBefore14: kind.stepsBefore14 ?? kind.stepsBefore16 ?? kind.stepsBefore19 ?? kind.steps, stepsBefore11: kind.stepsBefore11 ?? kind.stepsBefore14 ?? kind.stepsBefore16 ?? kind.stepsBefore19 ?? kind.steps, tools, loop };
 }
 
 // The way of working the app has today for a method's help. Word tools are

@@ -92,9 +92,9 @@ export { bracketOf };
 export function bracketLabel(bracket, project, answers = null) {
   const sample = project.activeSample;
   const students = sample ? `${sample.students.length} of ${sample.of} students${answers ? ` · ${answers} answers` : ''}` : '';
-  if (!bracket.loop) return `First sample · ${students}`;
+  if (!bracket.loop) return `Random first sample · ${students}`;
   const after = !sample && project.firstSample?.done && project.round === 2 ? ' · the remaining answers' : '';
-  return `Round ${project.round}${sample ? ` · first sample, ${students}` : after}`;
+  return `Round ${project.round}${sample ? ` · random first sample, ${students}` : after}`;
 }
 
 function markBracket(container, ws) {
@@ -316,9 +316,14 @@ function markCountLine(container, ws) {
 }
 
 // The coding screen knows its counts; the other screen has none to give.
+// Under a bracket that names the first sample, a step's count does not
+// name it again (round 20: words in view).
 function measureOf(ws, step) {
   if (!ws.answers) return '';
-  try { return stepStatus(ws, step); } catch { return ''; }
+  const bracket = matchMedia(WIDE).matches && bracketOf(ws.routeNav.steps, ws.project.activeSample);
+  const at = ws.routeNav.steps.indexOf(step);
+  const under = Boolean(bracket) && at >= bracket.from && at <= bracket.to;
+  try { return stepStatus(ws, step, { underBracket: under }); } catch { return ''; }
 }
 
 // Memos, Method and Audit trail: at the foot of the list on a laptop,

@@ -79,3 +79,14 @@ export const shareOfEmbedding = (share) => MODEL_SHARE + (1 - MODEL_SHARE) * sha
 // answers shows (there were eight sentences in nine places).
 export const WAITS = 'Waits for the similar answers';
 export const waitingWords = (c = clock) => `${WAITS}: ${howFar(c)}`;
+
+// Round 13: a tool that waits for the similar answers shows, greyed, while
+// they are found, instead of being missing (two users could not find it).
+// It leaves only if they cannot be found. Round 20 (cause 2): every tool
+// that needs them waits this way, so none opens an empty list in place of
+// the answer. The greyed button carries the meter's bar (workbench.css).
+export function waitingAttrs(ws) {
+  if (ws.hasMeaning) return '';
+  if (ws.meaningStatus?.error) return 'disabled hidden';
+  return `disabled title="${WAITS}"`;
+}

@@ -11,7 +11,7 @@ import { FAMILIES, HELPS, TOOL_STATE, methodById, presetFor, helpBuilt } from '.
 export const STOPS = Object.freeze([
   { id: 'first', name: 'Computer first', term: 'computer-led' },
   { id: 'while', name: 'While you read', term: 'computer-assisted' },
-  { id: 'after', name: 'After you code', term: '' },
+  { id: 'after', name: 'When you ask', term: '' }, // round 20 cause 3: was "After you code"
 ]);
 
 // When the computer first suggests, from which tools are on and when

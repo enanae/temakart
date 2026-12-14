@@ -5,7 +5,6 @@ import { readyLineHtml } from '../readyLine.js';
 import { HELP } from '../../../core/project.js';
 import { methodById, HELPS, readsBeforeCoding, startsFromCodebook } from '../../../core/methods.js';
 import { $, $$, esc } from '../../dom.js';
-import { WAITS } from '../../computerWait.js';
 import { closenessLabel } from '../../../core/closeness.js';
 import { varietyWords } from '../../../core/variety.js';
 import { shownHtml } from '../../shownText.js';
@@ -133,11 +132,3 @@ export function showNearSentences(body) {
   }
 }
 
-// Round 13: a tool that waits for the similar answers shows, greyed, while
-// they are found, instead of being missing (two users could not find it).
-// It leaves only if they cannot be found.
-export function mostDifferentState(ws) {
-  if (ws.hasMeaning) return '';
-  if (ws.meaningStatus?.error) return 'disabled hidden';
-  return `disabled title="${WAITS}"`;
-}

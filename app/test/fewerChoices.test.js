@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import { METHODS, FAMILIES, approachOf } from '../src/core/methods.js';
 import { presetState, hasPreconceptionsStep } from '../src/ui/methodScreen.js';
 import { sourceOf } from './sourceText.js';
+import { waitingAttrs, WAITS } from '../src/ui/computerWait.js';
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -67,7 +68,7 @@ test('the loop note is left out on De-identify and the report', () => {
 test('the columns screen shows every guess as a switch, no Change columns toggle', () => {
   const screen = read('../src/ui/columnsScreen.js');
   assert.doesNotMatch(screen, /id="changeColumns"/);
-  assert.match(screen, /trayHtml\('ans', 'Answers to read'/);
+  assert.match(screen, /trayHtml\('ans', 'Answers to read and code'/);
 });
 
 test('De-identify groups words by the rule that found them, one decision per group (cause K3)', async () => {
@@ -92,7 +93,10 @@ test('the coding screen shows no explanation for tools not ready yet (cause K5)'
   // Design round 25 hid a move that can't work yet. Round 13 (7 Dec): users
   // could not find Most different while the similar answers were found, so
   // it shows greyed, with no box of text; it is hidden only if they fail.
-  assert.match(tab, /if \(ws\.meaningStatus\?\.error\) return 'disabled hidden';/, 'Most different is hidden only when the similar answers cannot be found');
+  // Round 20 (cause 2): the same for every tool that needs them.
+  assert.equal(waitingAttrs({ hasMeaning: true }), '');
+  assert.equal(waitingAttrs({ hasMeaning: false, meaningStatus: {} }), `disabled title="${WAITS}"`);
+  assert.equal(waitingAttrs({ hasMeaning: false, meaningStatus: { error: 'no model' } }), 'disabled hidden', 'hidden only when the similar answers cannot be found');
   assert.doesNotMatch(tab, /The computer is waiting/, 'no box about computer help that is off');
   assert.doesNotMatch(tab, /shown once the similar answers are ready/);
 });

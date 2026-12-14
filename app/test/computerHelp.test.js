@@ -9,8 +9,8 @@ import { presetFor, TOOLS } from '../src/core/methods.js';
 import { computerHelpLines } from '../src/core/methodDraft.js';
 import { WAYS } from '../src/core/readingWays.js';
 
-test('the three stops run in time order: computer first, while you read, after you code', () => {
-  assert.deepEqual(STOPS.map((s) => s.name), ['Computer first', 'While you read', 'After you code']);
+test('the three stops run in time order: computer first, while you read, when you ask', () => {
+  assert.deepEqual(STOPS.map((s) => s.name), ['Computer first', 'While you read', 'When you ask']);
 });
 
 test('each method says when the computer first suggests', () => {

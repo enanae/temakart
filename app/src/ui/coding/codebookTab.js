@@ -10,6 +10,7 @@ import { $, $$, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { startOf, startsFromCodebook, groupWords } from '../../core/methods.js';
 import { plural } from '../plural.js';
+import { waitingAttrs } from '../computerWait.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
 import { partsDecorator } from './parts.js';
@@ -359,7 +360,7 @@ function card(ws, code) {
     ${changeLine(ws, code)}
     ${suggestedLine(ws, code)}
     ${['versions'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
-    <div class="cardActs nav">${['merge', 'split', 'answers'].map((p) => panelButton(ws, p, code)).join('')}<button class="btn small" id="bookClose" data-focus="bookClose">${ws.closeSearchLabel()}</button></div>
+    <div class="cardActs nav">${['merge', 'split', 'answers'].map((p) => panelButton(ws, p, code)).join('')}<button class="btn small" id="bookClose" data-focus="bookClose" ${waitingAttrs(ws)}>${ws.closeSearchLabel()}</button></div>
     ${['merge', 'split', 'answers'].includes(ws.bookPanel) ? panelBody(ws, code) : ''}
     ${categoryLine(ws, code)}
     ${memoBlockHtml({ kind: 'code', ref: code }, ws.memosAbout({ kind: 'code', ref: code }), ws.memoWriting)}

@@ -635,10 +635,10 @@ Removed the relation: …	field: audit trail line (Lincoln and Guba 1985; Graneh
 Rename	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Renamed the … “…” to “…”	plain: audit trail; the method’s word, design round 47
 Renamed the code “…” to “…”	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
-Replace all R	software: standard control word (Apple HIG, Microsoft Windows app guidelines); the letter is its key
+Replace with a placeholder R	guide (Hiding a name from a selection); the letter is its key (round 20 cause 4: Replace all, with what?)
 Replace here	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
 Replace with a placeholder	guide
-Replace … R	software: standard control word (Apple HIG, Microsoft Windows app guidelines); the letter is its key
+Replace … with placeholders R	guide (Hiding a name from a selection: Replace with a placeholder); the letter is its key (round 20 cause 4: Replace all 5, with what?)
 Replaced with …	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
 Report	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
 Report with quotes	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
@@ -963,7 +963,7 @@ Not in your steps	plain: the tray of tools the route does not use (design round 
 Steps of this method	plain: screen reader name for the method page's route line
 Computer first	field: Carlsen and Ralund 2022 (computer-led text analysis), plain words first
 While you read	field: Carlsen and Ralund 2022 (computer-assisted text analysis), plain words first
-After you code	plain: when similar answers show only after your own coding (profiles: "only after I have coded")
+When you ask	plain: similar answers show only when you open them (round 20 cause 3; was After you code)
 Computer first (computer-led)	field: Carlsen and Ralund 2022
 When the computer suggests	plain: suggests (guide: Suggestions)
 Computational tools	guide
@@ -1051,7 +1051,7 @@ By question	plain: heading of the bars (design round 42)
 By length in words	plain: heading of the bars (design round 42)
 Key: …	software: tooltip naming a keyboard shortcut, as in macOS and Windows (design round 42)
 Code the remaining answers	guide
-First sample · …	field: random sample; Schreier 2012 trial coding, Mayring 2014 (design round 49, bracket label)
+Random first sample · …	field: random sample; Schreier 2012 trial coding, Mayring 2014 (design round 49, bracket label)
 Round …	field: rounds of the loop, epic H12; Mayring 2014, King 2012, Gale and colleagues 2013 (design round 49, bracket label)
 … answers from the other … students	plain: count of the answers left after the first sample (design round 42, moved to the bracket in round 49)
 First sample	field: random sample; Schreier 2012 (design round 49: the round note when the sample ends a loop round)
@@ -1392,7 +1392,7 @@ Consent	field: data protection, informed consent (GDPR art. 6, 7)
 Same in every row	plain: a column with one value only
 Empty	plain: a column with no values
 Use … as	plain: screen reader name of a column's switch
-Answers to read	plain: the open questions the app reads (design round, 8 Dec)
+Answers to read and code	plain: the open questions the app reads and you code (design round 8 Dec; round 20 cause 4: Read alone did not say it)
 Person, question and consent	plain: names the three one-column roles
 One student, as it will be read	plain: one row of the file as answers, a preview
 sheet …	plain: the file's sheet
