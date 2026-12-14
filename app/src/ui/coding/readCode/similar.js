@@ -23,10 +23,13 @@ export function varietyBar(ws) {
   const words = varietyWords(likeSeen, ws.project.readAnswers.size);
   // The bar shows how much of the range is covered, never a score.
   // Second look (9 Dec, cause F; walk: keep the bar, drop the sentence):
-  // the bar says it; the words stay for a screen reader.
+  // the bar says it; the words stay for a screen reader. Week 3: the line on
+  // reading by maximum variation is an explanation, so it is read under
+  // Help (design round 23); on the survey coding step it took the first
+  // screen past its 75 words once the similar answers came.
   return `<div class="variety"><span class="small"><b>Coverage of the variation</b><span class="srOnly">: ${esc(words)}</span></span>
     <div class="bar" aria-hidden="true"><i style="width:${Math.round(likeSeen * 100)}%"></i></div>
-    <p class="small">“Most different” (D) reads by maximum variation: you see the full range early.</p></div>`;
+    <p class="small" data-help="Coverage of the variation">“Most different” (D) reads by maximum variation: you see the full range early.</p></div>`;
 }
 
 
