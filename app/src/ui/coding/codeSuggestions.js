@@ -23,10 +23,11 @@ export function suggestionsOf(ws, code, close) {
 }
 
 
-// How many answers the similar answers show when centred on a code: as
-// many as beside an answer would be too few to work through a theme, and
-// a long list reads as a queue to clear (fresh-eyes panel, 14 Dec).
-export const NEAR_CODE_SHOWN = 20;
+// How many similar answers show, beside an answer or centred on a code:
+// one list, one length. Decided answers leave the list and the next closest come in, so
+// it never reads as a queue to clear (fresh-eyes panel, 14 Dec), and the
+// page does not grow past the answer being read.
+export const SIMILAR_SHOWN = 5;
 
 // The similar answers centred on the code ws.similarCode, or null when
 // they centre on the answer being read. { code, source, items }.
@@ -34,5 +35,5 @@ export function codeNeighbours(ws) {
   const code = ws.similarCode;
   if (!code || !ws.hasMeaning || !ws.indexesWith(code).length) return null;
   const source = suggestionsOf(ws, code, ws.challenge(code).close);
-  return { code, source, items: source.items.slice(0, NEAR_CODE_SHOWN) };
+  return { code, source, items: source.items.slice(0, SIMILAR_SHOWN) };
 }
