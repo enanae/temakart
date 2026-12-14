@@ -17,7 +17,8 @@
 //
 // Options (environment):
 //   BROWSER=chromium|webkit   (default chromium; CI runs both)
-//   SIZES=laptop,phone        (default both)
+//   SIZES=laptop,laptopShort,phone  (default all three; laptopShort is
+//                              the survey table on a laptop)
 //   ONLY=qca,ta/reflexive     (families, or single methods as method/kind,
 //                              to walk; default all, plus own tools)
 //   MEANING=first|all|none    (wait for similar answers: in the first route
@@ -69,12 +70,13 @@ import { measureStill, STILL_PX, MOVED_PX } from './lib/stillness.mjs';
 import { measureCodingScreen, jobLine, SMALLEST, FREQUENT_SMALLEST } from './lib/ergonomics.mjs';
 import { keysOnlyPass, keysLine } from './lib/keysOnly.mjs';
 import { fillReturning } from './lib/returning.mjs';
+import { COMPUTER_DID } from '../src/core/computerHelp.js';
 
 // Playwright is installed globally on the test machine, not as a dependency.
 const playwright = createRequire(import.meta.url)('playwright');
 
 const BROWSER = process.env.BROWSER || 'chromium';
-const SIZES = (process.env.SIZES || 'laptop,phone').split(',');
+const SIZES = (process.env.SIZES || 'laptop,laptopShort,phone').split(',');
 const ONLY = process.env.ONLY?.split(',');
 const MEANING = process.env.MEANING || 'first';
 const SHOTS = process.env.SHOTS;
@@ -98,6 +100,12 @@ const DEVICES = {
   laptop: {
     context: { viewport: { width: 1366, height: 768 } },
     data: 'Try it with 200 made-up student interviews', check: 'Columns check', looksRight: 'Read the answers', short: false,
+  },
+  // 14 Dec: short survey answers on a laptop, where Familiarisation reads
+  // in clusters, and Help is checked as on the laptop.
+  laptopShort: {
+    context: { viewport: { width: 1366, height: 768 } },
+    data: 'Try it with a made-up survey table', check: 'Table check', looksRight: 'Looks right', short: true, helpToo: true,
   },
   phone: {
     context: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
@@ -181,6 +189,35 @@ async function measure(page, run, screen) {
   });
   if (railOver > 0) run.problems.push(`${screen}: the side list of steps runs ${railOver} px past the bottom of the window`);
   await run.shot(screen);
+}
+
+// Help says what this screen shows (14 Dec, Ane: Help said "None on this
+// step" under Computer help and then explained clusters). Under "Computer
+// help here", Help names exactly the computer tools the screen marks
+// (data-computer); this checks the other way round, from what a person
+// sees: a control named after a computer tool, or Help's own words about
+// one, while Help says the step has none. The methods section draft is
+// left out: it tells the whole project's story.
+async function checkHelpMatches(page, run, screen) {
+  const names = Object.values(COMPUTER_DID).map(([name]) => name);
+  const found = await page.evaluate((names) => {
+    const panel = [...document.querySelectorAll('.helpPanel')].find((p) => !p.hidden);
+    if (!panel) return null;
+    const own = panel.innerText.split('In your methods section draft')[0];
+    if (!/Computer help here\s*None on this step/.test(own)) return [];
+    const after = own.split('None on this step.')[1] ?? '';
+    const said = [...new Set((after.match(/\b(clusters?|embedding model|topic models?|similar answers|keyness|word frequencies|outliers|the map)\b/gi) ?? []).map((w) => w.toLowerCase()))]
+      .map((w) => `Help speaks of “${w}”`);
+    const screenEl = document.querySelector('#screen') ?? document.body;
+    const controls = [...screenEl.querySelectorAll('button, [role=tab], option, summary')]
+      .filter((el) => !el.closest('.helpPanel, .route, .projectButtons') && (el.tagName === 'OPTION' ? !el.disabled : el.getClientRects().length > 0))
+      .map((el) => el.innerText?.trim() || el.textContent.trim())
+      .filter((text) => names.some((n) => text === n || text.startsWith(`${n} `) || text.startsWith(`${n}\n`)) || /^In clusters\b/.test(text));
+    return [...said, ...[...new Set(controls)].map((c) => `the screen offers “${c.split('\n')[0]}”`)];
+  }, names);
+  if (found === null) return;
+  for (const what of found) run.problems.push(`“${screen}”: Help says no computer help here, but ${what}`);
+  if (found.length === 0) run.seen.add('Help names the computer tools the screen offers');
 }
 
 async function stepState(page) {
@@ -549,15 +586,20 @@ async function walkRoute(page, device, run, waitForMeaning) {
     await checkLayout(page, run, state.name);
     await checkHoverStill(page, run, state.name);
     // Help opens beside the work, and moves nothing (design round 51).
-    const help = onScreen(page, 'Help');
-    if (!device.short && !process.env.NOHELP && await help.count()) {
+    const help = onScreen(page, /^Help( on |$)/);
+    if ((!device.short || device.helpToo) && !process.env.NOHELP && await help.count()) {
       await checkStill(page, run, state.name, help, 'Help');
+      await checkHelpMatches(page, run, state.name);
       // Close it with its own Close button, so later steps open without it.
       const closeHelp = page.locator('[data-close-help]').filter({ visible: true }).first();
       const closed = await closeHelp.count() && await closeHelp.click({ timeout: 3000 }).then(() => true, () => false);
       if (!closed && await help.getAttribute('aria-expanded').catch(() => null) === 'true') await help.click({ timeout: 3000 }).catch(() => page.keyboard.press('Escape'));
       await sleep(300);
       if (await page.locator('[data-close-help]').filter({ visible: true }).count()) run.problems.push(`“${state.name}”: Help did not close`);
+    } else if ((!device.short || device.helpToo) && !process.env.NOHELP) {
+      // A step without a Help button to press: the checks above did not run
+      // (from 9 Dec its name became "Help on <step>" and they stopped, unseen).
+      run.problems.push(`“${state.name}”: no Help button found`);
     }
     if (!coded && await page.locator('#codeField').count()) {
       coded = true;

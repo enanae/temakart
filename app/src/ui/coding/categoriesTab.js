@@ -339,7 +339,7 @@ function map(ws) {
   const g = groupWords(ws.project.method);
   return `<h2 class="pairsHead">What separates two ${g.many}</h2>
     ${themeMapHtml(ws)}
-    <p data-help="Map" data-computer="wholeMap">Every dot is an answer, placed by the embedding model so that similar answers lie near each other; each ${g.one} is drawn round the inner part of its answers. Press two to write what separates them; a line joins two once you have. Placement can mislead: two ${g.many} far apart may still need telling apart.</p>`;
+    <p data-help="Map" data-computer="wholeMap">Each ${g.one} is drawn round the inner part of its answers. Press two to write what separates them; a line joins two once you have. Two ${g.many} far apart may still need telling apart.</p>`;
 }
 
 // Each view says what it is for; the board groups, the names view defines
@@ -363,7 +363,7 @@ export function renderCategoriesTab(body, ws) {
   body.innerHTML = `<div class="cmpTop">
       <div>${toolTitle(ws, view)}</div>
       <div class="seg" role="group" data-arrows aria-label="View">
-        ${views.map((v) => `<button class="${view === v ? 'on' : ''}" data-view="${v}" data-focus="view-${v}" aria-pressed="${view === v}">${viewName(ws, v)}</button>`).join('')}
+        ${views.map((v) => `<button class="${view === v ? 'on' : ''}" data-view="${v}" data-focus="view-${v}" aria-pressed="${view === v}"${v === 'map' ? ' data-computer="wholeMap"' : ''}>${viewName(ws, v)}</button>`).join('')}
       </div>
     </div>
     ${show(ws)}`;

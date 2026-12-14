@@ -226,7 +226,8 @@ function renderByQuestion(body, ws) {
   // question; the summary is kept on the question and opens filled in.
   const summarises = summarisesQuestions(ws.project.method);
   const draft = ws.questionDraft?.question === question ? ws.questionDraft.text : summarises ? ws.project.questionSummary(question) : '';
-  const opt = (value, label, disabled = false) => `<option value="${value}"${order === value ? ' selected' : ''}${disabled ? ' disabled' : ''}>${label}</option>`;
+  // computer: the tool an order comes from, named in Help while it can be chosen.
+  const opt = (value, label, disabled = false, computer = null) => `<option value="${value}"${order === value ? ' selected' : ''}${disabled ? ' disabled' : ''}${computer && !disabled ? ` data-computer="${computer}"` : ''}>${label}</option>`;
   body.innerHTML = `<div class="famStep">
     <div class="famBar">
       <div class="nav moveBar">
@@ -237,7 +238,7 @@ function renderByQuestion(body, ws) {
       <p class="famCount" role="status"><b>Question ${at + 1} of ${questions.length}</b> · ${plural(ordered.length, 'answer')}${list.length < ordered.length ? `, ${plural(ordered.length - list.length, 'repeat')} shown once` : ''}${order === ORDERS.SPREAD ? ' · taking turns between groups; group names hidden' : ''}</p>
       <label class="famOrder"><span class="small">Order</span>
         <select class="field small" id="famOrder" data-focus="famOrder">
-          ${opt(ORDERS.FILE, 'File order')}${opt(ORDERS.SPREAD, 'A spread across groups')}${opt(ORDERS.LENGTH, 'Shortest first')}${opt(ORDERS.SIMILAR, 'In clusters of similar answers', Boolean(ws.meaningStatus.error))}
+          ${opt(ORDERS.FILE, 'File order')}${opt(ORDERS.SPREAD, 'A spread across groups')}${opt(ORDERS.LENGTH, 'Shortest first')}${opt(ORDERS.SIMILAR, 'In clusters of similar answers', Boolean(ws.meaningStatus.error), 'clusters')}
         </select></label>
     </div>
     <div class="famCols">
@@ -345,8 +346,7 @@ function openGroup(ws, question, order, groups, done) {
 
 function groupsHtml(ws, question, order, groups, item) {
   const clustered = order === ORDERS.SIMILAR;
-  const about = clustered ? `<p data-help="Clusters">Clusters are made by the computer from the embedding model, for an overview before coding; they are not codes or themes. Most typical answers come first in each.</p>
-    <div class="nav"><button class="btn small show" id="famHow" data-focus="famHow">How similar answers are found</button></div>` : '';
+  const about = clustered ? `<div class="nav"><button class="btn small show" id="famHow" data-focus="famHow">How similar answers are found</button></div>` : '';
   if (groups.length < 2) return `${about}<ol class="famAnswers">${groups.flatMap((g) => g.items).map(item).join('')}</ol>`;
   const done = ws.project.familiarisation.groupsReadIn(question, order);
   const at = openGroup(ws, question, order, groups, done);

@@ -29,7 +29,7 @@ function viewSwitchHtml(ws) {
   const on = (map) => (Boolean(ws.mapView) === map ? 'on' : '');
   return `<div class="seg" role="group" data-arrows aria-label="Show the answers as">
       <button class="${on(false)}" data-mapview="list" data-focus="view-list" aria-pressed="${!ws.mapView}">List</button>
-      <button class="${on(true)}" data-mapview="map" data-focus="view-map" aria-pressed="${Boolean(ws.mapView)}">Map</button>
+      <button class="${on(true)}" data-mapview="map" data-computer="wholeMap" data-focus="view-map" aria-pressed="${Boolean(ws.mapView)}">Map</button>
     </div>`;
 }
 
