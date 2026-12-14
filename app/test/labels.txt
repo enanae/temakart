@@ -1732,7 +1732,9 @@ Braun and Clarke 2021	field: Braun and Clarke 2021 (Thematic analysis: a practic
 Gale and colleagues 2013	field: Gale, Heath, Cameron, Rashid and Redwood 2013, familiarisation before the working analytical framework; source named in the step's rule line
 Back to coding	software: standard control word "Back" (Apple HIG); field: coding (Saldaña 2021). Round 21: a list asked for from the coding answer goes back there
 Back to the codebook	software: standard control word "Back" (Apple HIG); field: codebook (MacQueen et al. 1998)
-Go on anyway	software: confirmation that names the action (Apple HIG alerts, GOV.UK warning text); Ane 14 Dec: warn once, never block
+Go on, come back later	software: confirmation that names the action (Apple HIG alerts, GOV.UK warning text); field: phases are recursive (Braun and Clarke 2021); week 4 test 14 Dec: warn once, never block
+Go on without it	software: confirmation that names the action and its cost (Apple HIG alerts); field: the selection criterion comes first (Mayring 2014)
+Go on without them	software: confirmation that names the action and its cost (Apple HIG alerts); field: hypotheses before the codebook (Neuendorf 2017)
 Stay on this step	software: the cancel choice named by what it does (Apple HIG alerts, Microsoft Windows dialogs)
 Similar to	plain: names what the list is compared with; "More like this" / "Similar" in search software (Google Scholar "Related articles", Zotero related); six-week plan week 2 walk asked for the centre to be named
 The search stopped: …	plain: error state of the code search, says what stopped (Apple HIG error messages)

@@ -120,7 +120,7 @@ async function toFirstCoding(page, journey) {
     const next = page.locator('#nextStep').filter({ visible: true });
     if (!(await next.count())) return false;
     await journey.click(next);
-    const goOn = visible(page, 'Go on anyway');
+    const goOn = page.locator('#nextWarnGo').filter({ visible: true });
     if (await goOn.waitFor({ timeout: 600 }).then(() => true, () => false)) await journey.click(goOn);
   }
   return false;

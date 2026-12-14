@@ -37,8 +37,8 @@ function shareOf(ws, step) {
   const of = (part, whole) => (whole ? Math.min(1, part / whole) : null);
   switch (step.tool) {
     case 'deidentify': {
-      const rows = safeRows(ws);
-      return rows ? of(rows.filter((r) => project.deid.isChecked(r.key)).length, rows.length) ?? 1 : null;
+      const count = deidCount(ws);
+      return count ? of(count.done, count.of) ?? 1 : null;
     }
     case 'familiarisation': {
       const p = familiarisationProgress(ws);
@@ -124,6 +124,12 @@ export function familiarisationProgress(ws) {
 
 export function sampleOf(ws) {
   return ws.project.activeSample && ws.sampleAnswers ? ws.sampleAnswers() : null;
+}
+
+// De-identify's found words: how many are checked, of how many.
+export function deidCount(ws) {
+  const rows = safeRows(ws);
+  return rows ? { done: rows.filter((r) => ws.project.deid.isChecked(r.key)).length, of: rows.length } : null;
 }
 
 function safeRows(ws) {
