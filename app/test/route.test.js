@@ -303,3 +303,17 @@ test('a view that is its own step moves the step list to that step', () => {
   // a view no step has of its own keeps the step
   assert.equal(stepForTab(steps, categories, SCREENS.CODING, 'categories', 'define'), categories);
 });
+
+// Week 3: Second coder opened from the Project overview kept the window
+// scrolled down by the long short-answer list before it.
+test('a step opened from anywhere starts at the top of the window', async () => {
+  const { RouteNav } = await import('../src/ui/routeBar.js');
+  const nav = new RouteNav({ steps: routeOf(withMethod('qca', 'eloKyngas')), step: 0 });
+  nav.show = () => {};
+  const saved = { scrollY: globalThis.scrollY, scrollTo: globalThis.scrollTo };
+  const moves = [];
+  globalThis.scrollY = 180;
+  globalThis.scrollTo = (x, y) => moves.push([x, y]);
+  try { nav.open(1, {}); } finally { Object.assign(globalThis, saved); }
+  assert.deepEqual(moves, [[0, 0]]);
+});

@@ -227,6 +227,15 @@ export class RouteNav {
   wire(container, ws) { wireRoute(container, (i) => this.open(i, ws), () => (ws.showOverview ? ws.showOverview() : ws.method?.overview?.())); }
 
   open(i, ws) {
+    this.show(i, ws);
+    // Design round 70: a step starts at its top, from wherever it is opened
+    // (the step list, the Project overview, a step's own button). Week 3:
+    // opened from the overview after a long short-answer list had scrolled
+    // the window, Second coder opened 140 to 200 px down on a slow computer.
+    if (globalThis.scrollY > 0) globalThis.scrollTo(0, 0);
+  }
+
+  show(i, ws) {
     const home = this.steps[i].home;
     this.current = i;
     // Expert review F15, journey walk cause 1: the method's own step for
