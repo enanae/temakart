@@ -147,7 +147,11 @@ export class WorkspaceCoding {
   // Design round 30: "Find answers close to this code" opens the Suggestions
   // tab for that code, where the search from its definition runs (one door).
   // In Pattern confirmation it shows the search, not the random sample.
+  // Six-week plan, week 2: on the coding screen it centres the similar
+  // answers on the code instead, beside the answer being read, so the
+  // person's own answer stays in view (19-user walk, option A).
   openSuggestions(code) {
+    if (this.closeSearchInPlace()) { this.centreSimilarOn(code); return; }
     this.peekCode = null;
     this.challengeCode = this.project.findCode(code) ?? code;
     const from = { tab: this.tab, step: this.routeNav.current };
@@ -160,5 +164,11 @@ export class WorkspaceCoding {
     this.closeFor = { tab: this.tab, tool };
     this.focusNext('flag-suggestions');
     this.render();
+  }
+
+  // True where "Find answers close to this code" centres the similar
+  // answers: on a coding step (not the reliability sample, coded blind).
+  closeSearchInPlace() {
+    return this.tab === 'code' && this.routeNav.step?.tool === 'readCode' && !this.sampleBlind;
   }
 }

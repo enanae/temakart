@@ -28,7 +28,8 @@ import { misleadLine } from '../../core/computerHelp.js';
 import { markedHtml } from './parts.js';
 import { searchedWith } from '../../core/closeToCode.js';
 import { whyThisOneSvg } from './helpDrawings.js';
-import { fromSearch, PATTERN_HALF, patternFit } from '../../core/suggestionSources.js';
+import { PATTERN_HALF, patternFit } from '../../core/suggestionSources.js';
+import { suggestionsOf } from './codeSuggestions.js';
 import { freezeSample } from '../../core/patterns.js';
 import { wirePatternTest } from './patternTestView.js';
 import { openUses } from '../concordancePanel.js';
@@ -99,24 +100,6 @@ const HIDDEN_SIDE = `<div class="flagSide hiddenSide">
     <h3 class="small">Suggestion hidden until you decide</h3>
     <p class="small">What the computer compared it with shows after you decide, so your own reading comes first.</p>
   </div>`;
-
-// Where the Suggestions come from (core/suggestionSources.js): a search
-// from the code's definition and its answers when it has a definition;
-// else the answers close to a coded answer. { kind, items, state, error }.
-// (Pattern confirmation checks patterns only, so no code sample here.)
-function suggestionsOf(ws, code, close) {
-  const coded = ws.indexesWith(code);
-  const notThis = ws.project.challengeOf(code).notThis.map((id) => ws.indexById.get(id)).filter((i) => i !== undefined);
-  const decided = new Set([...coded, ...notThis]);
-  const definition = ws.project.codeCards.of(code).definition.trim();
-  if (!definition) return { kind: 'close', items: close, coded: coded.length };
-  const search = ws.closeSearch;
-  const current = search && search.code === code && search.definition === definition && search.coded === coded.length;
-  if (!current) ws.findCloseToCode(code);
-  const now = ws.closeSearch;
-  if (now?.state !== 'ready') return { kind: 'search', items: [], state: now?.state ?? 'reading', error: now?.error, coded: coded.length };
-  return { kind: 'search', items: fromSearch(ws.vectors, now.hits, coded, new Set([...decided, ...ws.nonAnswerIndexes()])), state: 'ready', coded: coded.length };
-}
 
 // Every list, for the counts on the tabs and the answer shown.
 function listsOf(ws, code) {

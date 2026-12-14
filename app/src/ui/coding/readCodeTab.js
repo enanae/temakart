@@ -467,7 +467,13 @@ function wire(body, ws) {
   wireUnits(body, ws, () => { toCodeField(); actions.nextInOrder(); });
   wirePartLinks(body);
   wireParts(body, ws);
-  for (const card of $$('[data-go]', body)) card.onclick = () => ws.go(Number(card.dataset.go));
+  for (const card of $$('[data-go]', body)) {
+    const fromSimilar = card.hasAttribute('data-from-similar');
+    card.onclick = () => { if (fromSimilar) ws.focusNext('codeField'); ws.go(Number(card.dataset.go), { fromSimilar }); };
+  }
+  for (const b of $$('[data-centre]', body)) b.onclick = () => { if (b.getAttribute('aria-pressed') !== 'true') ws.centreSimilarOn(b.dataset.centre || null); };
+  for (const b of $$('[data-near-apply]', body)) b.onclick = () => ws.decideNear(Number(b.dataset.nearApply), true);
+  for (const b of $$('[data-near-not]', body)) b.onclick = () => ws.decideNear(Number(b.dataset.nearNot), false);
   for (const b of $$('[data-apply]', body)) b.onclick = () => ws.applyCode(Number(b.dataset.apply), codeToApply(ws), b.dataset.focus.replace('apply-', 'similar-'));
   drawNear(body, ws);
   for (const tab of $$('[data-page]', body)) tab.onclick = () => ws.go(Number(tab.dataset.page));

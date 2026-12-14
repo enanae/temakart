@@ -287,7 +287,7 @@ export class CodingWorkspace {
   // The words of "Find answers close to this code": the same everywhere,
   // naming the step it opens when that step is another one.
   closeSearchLabel() {
-    const away = this.stepAwayWithTab('challenge');
+    const away = this.closeSearchInPlace() ? null : this.stepAwayWithTab('challenge');
     return away ? `Find answers close to this code in “${esc(away)}”` : 'Find answers close to this code';
   }
 
@@ -393,8 +393,11 @@ export class CodingWorkspace {
   // word).
   openParagraph(id) { this.go(this.indexById.get(this.corpus.unit(this.corpus.indexOf(id)).answerId)); }
 
-  go(i, { remember = true, way = WAYS.OTHER } = {}) {
+  // fromSimilar: opened from the similar answers, which stay shown for it
+  // (you asked for them already; six-week plan, week 2).
+  go(i, { remember = true, way = WAYS.OTHER, fromSimilar = false } = {}) {
     const fresh = i !== this.current;
+    const keepSimilar = fromSimilar && this.similarVisible;
     this.project.readingWays.note(this.answers[i].id, way);
     if (remember && i !== this.current) this.trail.push(this.current);
     // Design round 30: leaving an answer keeps the codes applied to it from
@@ -404,7 +407,7 @@ export class CodingWorkspace {
     if (i !== this.current && this.answers[this.current]) this.project.judgedAnswers.add(this.answers[this.current].id);
     this.current = i;
     this.notRelevantOpen = false;
-    this.openedHere = null; // similar answers seal again for the next answer
+    this.openedHere = keepSimilar ? i : null; // else similar answers seal again for the next answer
     this.peekCode = null;
     this.part = null;
     if (this.memoWriting?.key.startsWith('answer|')) this.memoWriting = null;

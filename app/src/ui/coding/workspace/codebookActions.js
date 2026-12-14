@@ -73,7 +73,7 @@ export class WorkspaceCodebook {
       search.error = error?.message ?? String(error);
     }
     // Later, not inside the render that asked for the search.
-    if (this.closeSearch === search && ['challenge', 'outliers'].includes(this.tab)) queueMicrotask(() => this.render());
+    if (this.closeSearch === search && (['challenge', 'outliers'].includes(this.tab) || this.similarCode)) queueMicrotask(() => this.render());
   }
 
   showBookPanel(panel, focusKey) {
