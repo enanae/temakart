@@ -73,3 +73,10 @@ test('leaving an empty codebook says so', async () => {
   await settle();
   assert.match($('#nextWarn')?.textContent ?? '', /^No codes in the codebook yet\./);
 });
+
+test('Mayring’s first step asks for the selection criterion, not codes', async () => {
+  const { $ } = await codingScreen({ method: { id: 'qca', kind: 'mayringInductive' }, answers: madeUp(), step: 'Category definition and level of abstraction' });
+  press($('#nextStep'));
+  await settle();
+  assert.match($('#nextWarn')?.textContent ?? '', /^No selection criterion written yet\./);
+});

@@ -178,8 +178,20 @@ function markWarn(next, ws, step) {
 // see thinInput) are never asked about.
 function untouched(ws, step) {
   if (isView(step.tool) || step.tool === 'deidentify' || !step.number) return '';
+  // Mayring 2014: before inductive category formation the step's work is
+  // the selection criterion, not codes (re-read, 14 Dec: "No codes in the
+  // codebook yet" named the next step's work).
+  if (step.tool === 'codeCards' && ws.project.method?.kind === 'mayringInductive' && beforeCoding(ws, step)) {
+    return ws.project.selection?.criterion?.trim() ? '' : 'No selection criterion written yet.';
+  }
   const progress = stepProgress(ws, step);
   return progress.share === undefined && !progress.worked ? emptyWords(step.tool) : '';
+}
+
+function beforeCoding(ws, step) {
+  const { steps } = ws.routeNav;
+  const coding = steps.findIndex((s) => s.tool === 'readCode');
+  return coding >= 0 && steps.indexOf(step) < coding;
 }
 
 // Round 78 (first-hour re-measure, 9 Dec; fresh eyes 3 of 3): at the last
