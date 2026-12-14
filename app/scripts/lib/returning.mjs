@@ -41,7 +41,8 @@ export function buildReturning({ ids, method, now }) {
     'learning from others', 'disciplinary identity', 'methods clash', 'curiosity', 'workload', 'grading worry', 'practical use', 'inner benefit', 'career value',
     'translation work', 'trust', 'meeting logistics', 'online tools', 'free riding', 'leadership', 'humility', 'confidence', 'frustration', 'new perspective',
     'complexity', 'real-world problem', 'societal impact', 'ethics', 'creativity', 'jargon', 'respect', 'power', 'gender', 'friendship', 'motivation', 'boredom'];
-  const MODS = ['', ' (early)', ' in writing', ' across faculties'];
+  // Week 5: no " (early)" suffix; evaluators read it as copies the app made.
+  const MODS = ['', ' in practice', ' in writing', ' across faculties'];
   const names = [];
   for (const m of MODS) for (const s of STEMS) if (names.length < 91) names.push(`${s}${m}`);
   // Zipf-like use: a few codes on many answers, a long tail on one or two.

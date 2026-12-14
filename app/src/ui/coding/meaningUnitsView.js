@@ -30,7 +30,7 @@ const fieldId = (unit) => `condensed-${unit.segment ?? 'whole'}`;
 function hintHtml(ws) {
   if ((ws.project.judgedAnswers?.size ?? 0) >= 3) return '';
   const split = choosesSentences(ws) && hasSentences(ws.answer(ws.current).text) ? 'Click a sentence to make it a meaning unit of its own. ' : '';
-  return `<p class="small condenseHint" id="condenseHint">${split}Condense: the meaning unit in fewer words, close to the text; it may stay empty. Enter or Esc goes on to the code.</p>`;
+  return `<p class="small condenseHint" id="condenseHint">${split}Condense it in fewer words, close to the text, or leave it empty.</p>`;
 }
 
 // Walk change 5: progress on the step in counts.

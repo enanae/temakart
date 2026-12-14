@@ -287,7 +287,7 @@ export function renderReadCodeTab(body, ws) {
       ${keyLine}
       ${answerMemos(ws)}
       ${similarInRow ? similarBox(ws) : ''}`
-    : `<div class="answerRead${units ? ' withUnits' : ''}" tabindex="0" aria-label="The answer">${reading}</div>
+    : `<div class="answerRead${units ? ` withUnits${units.includes('id="condenseHint"') ? ' withHint' : ''}` : ''}" tabindex="0" aria-label="The answer">${reading}</div>
       <div class="codeDock dockFoot">${units}${form}${moves}${codesSlot}
       ${notRelevantHtml(ws)}
       ${surpriseHtml(ws.project, answer.id)}
