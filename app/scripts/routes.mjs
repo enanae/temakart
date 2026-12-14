@@ -383,6 +383,17 @@ async function checkStill(page, run, screen, target, what, { key = null } = {}) 
 // Codes a few answers on the first coding step, and tries what PRs 148-158
 // put there: Apply code on a similar answer, Why these?, a code's close answers,
 // and the short-answer list.
+// Week 5: a priori quantitative coding says once that a typed name is not
+// in the codebook; Apply code again adds it, as a person who means it would.
+async function applyAgainIfAsked(page, device, seen) {
+  const said = await page.locator('#codeError').filter({ visible: true }).first().innerText().catch(() => '');
+  if (!/^Not in the codebook/.test(said)) return;
+  seen.add('a name not in a fixed codebook is said once');
+  await page.locator('#codeField').focus();
+  await page.keyboard.press(device.short ? 'Shift+Enter' : 'Enter');
+  await sleep(400);
+}
+
 async function codeSome(page, device, run, waitForMeaning, shoot = async () => {}) {
   const seen = run.seen;
   const field = onScreen(page, /^Code for /, 'combobox');
@@ -394,6 +405,7 @@ async function codeSome(page, device, run, waitForMeaning, shoot = async () => {
     // The first code on an answer: the field stays under the cursor.
     if (code === 'working together' && !device.short) {
       await checkStill(page, run, screen, field, 'Enter in the code field', { key: 'Enter' });
+      await applyAgainIfAsked(page, device, seen);
       continue;
     }
     if (code === 'working together') {
@@ -407,6 +419,7 @@ async function codeSome(page, device, run, waitForMeaning, shoot = async () => {
     }
     await page.keyboard.press(device.short ? 'Shift+Enter' : 'Enter');
     await sleep(400);
+    await applyAgainIfAsked(page, device, seen);
   }
   await shoot();
   if (!device.short) await checkCodesBesideField(page, run, await page.locator('#stepName').first().innerText().catch(() => 'coding'));

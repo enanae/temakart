@@ -394,6 +394,7 @@ function wire(body, ws) {
   attachCodeSuggest(field, () => ws.project.codeNames());
   // Returns whether the code was added.
   const add = (draw = true) => {
+    if (outsideFixedCodebook(ws, field.value)) return false;
     try {
       const { code, added } = ws.addCode(field.value, { draw });
       ws.say(added ? `Coded “${code}”.` : `This answer already has “${code}”.`);
@@ -405,6 +406,25 @@ function wire(body, ws) {
       return false;
     }
   };
+  // Week 5 (3 of 3 evaluators, quant teacher; Neuendorf 2017): in a priori
+  // quantitative content analysis the codebook is fixed before the
+  // reliability test, so a name not in it is said once; Apply code again
+  // adds it to the codebook, and the audit trail says it came after the test.
+  function outsideFixedCodebook(workspace, typed) {
+    const name = typed.trim();
+    const method = workspace.project.method;
+    if (!name || method?.id !== 'quant' || method.kind !== 'krippendorff' || workspace.routeNav?.step?.tool !== 'readCode' || workspace.project.findCode(name)) return false;
+    if (workspace.confirmedNewCode === name.toLocaleLowerCase()) {
+      workspace.confirmedNewCode = null;
+      workspace.project.history.add(`Added “${name}” to the codebook while coding all answers, after the reliability test`);
+      return false;
+    }
+    workspace.confirmedNewCode = name.toLocaleLowerCase();
+    $('#codeError', body).textContent = `Not in the codebook. Apply code again to add “${name}”.`;
+    workspace.say(`“${name}” is not in the codebook, so the reliability test did not cover it. Apply code again to add it to the codebook.`);
+    field.focus();
+    return true;
+  }
   $('#newCode', body).onsubmit = (event) => {
     event.preventDefault();
     add();

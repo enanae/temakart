@@ -305,6 +305,9 @@ export function methodDraft(project, facts) {
   else if (partner && !scored) say(`A second reader${partner.name ? ` (${partner.name})` : ''} coded ${sampleWords} on their own; we laid the two codings side by side and discussed each difference. No agreement score was computed: ${agreementRule(project.method).why}`, [24], ['intercoder']);
   else if (partner) say(`Two coders coded ${sampleWords} independently; each disagreement was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
   else if (codes) say(`One coder did all the coding.${quant ? ' [No intercoder reliability test was run, so the codebook’s agreement is untested (Krippendorff 2019): run the test, or say here why not.]' : ''}`, [24], ['intercoder'], quant ? [3, 4] : []);
+  // Week 5 (quant teacher): codes added to a fixed codebook after the test.
+  const lateCodes = quant ? project.history.entries.filter((e) => /^Added “.*” to the codebook while coding all answers/.test(e.text)).length : 0;
+  if (lateCodes) say(`${count(lateCodes, 'code was', 'codes were')} added to the codebook while coding all answers, after the reliability test, so the test did not cover ${lateCodes === 1 ? 'it' : 'them'}.`, [24], ['intercoder']);
   // Design round 56: the draft says the procedure that was tested, from
   // what was kept: the bar and when it was set, whether the sample held
   // answers already used, and the codings the test did not include.
