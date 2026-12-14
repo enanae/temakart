@@ -31,7 +31,8 @@ import { key, partKey, wirePartLinks, wireParts } from './readCode/partsWiring.j
 import { acrossLine, pageTabs, placeScopeOnPhone, promptName, questionScope, studentPages, thisStudent } from './readCode/scope.js';
 import { answerMemos, chip, codeChips, codingForm, formOn, formSummary, peekCard, valueRows } from './readCode/form.js';
 import { yourCodes } from './readCode/yourCodes.js';
-import { codeToApply, drawNear, hasSentences, mostDifferentState, showNearSentences, similarBox, varietyBar } from './readCode/similar.js';
+import { waitingAttrs } from '../computerWait.js';
+import { codeToApply, drawNear, hasSentences, showNearSentences, similarBox, varietyBar } from './readCode/similar.js';
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
 // coded sits in the list of every answer to its question, so reading
@@ -247,7 +248,7 @@ export function renderReadCodeTab(body, ws) {
       <div class="nav moveBar">
         ${backButton(ws)}
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${key('J')}</button>
-        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${mostDifferentState(ws)}>Most different ${key('D')}</button>
+        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${waitingAttrs(ws)}>Most different ${key('D')}</button>
       </div>
     </div>`;
   const reading = `<div class="meta">${metaLine(ws)}</div>${criterionLine(ws)}

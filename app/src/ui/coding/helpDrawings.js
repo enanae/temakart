@@ -44,9 +44,9 @@ export function sampleStripSvg(size, total, least) {
   const x = (n) => L + Math.min(1, n / total) * (R - L);
   const tick = (n, label, y = 12) => `<path d="M${x(n).toFixed(1)} 15V35" class="hdTick"/>${text(x(n) + 3, y, label)}`;
   const body = `<rect x="${L}" y="20" width="${R - L}" height="10" rx="5" class="hdTrack"/><rect x="${L}" y="20" width="${(x(size) - L).toFixed(1)}" height="10" rx="5" class="hdFill"/>
-    ${tick(total * 0.1, '10 %')}${tick(total * 0.25, '25 %')}${least ? `<path d="M${x(least).toFixed(1)} 15V35" class="hdTick"/>${text(x(least), 47, `at least ${least}`, x(least) < 60 ? 'start' : 'middle')}` : ''}
+    ${tick(total * 0.1, '10 %')}${tick(total * 0.25, '25 %')}${least ? `<path d="M${x(least).toFixed(1)} 15V35" class="hdTick"/>${text(x(least), 47, `at least ${least} (Lacy and Riffe 1996)`, x(least) < 60 ? 'start' : 'middle')}` : ''}
     ${text(R, 47, `${total} answers`, 'end')}`;
-  return svg(W, H, `Sample of ${size} of ${total} answers. Ticks: 10 %, 25 %${least ? ` and at least ${least}` : ''}.`, body, 'hdSample');
+  return svg(W, H, `Sample of ${size} of ${total} answers. Ticks: 10 %, 25 %${least ? ` and at least ${least}, after Lacy and Riffe 1996` : ''}.`, body, 'hdSample');
 }
 
 // Where the coding file goes: from this computer to your partner, by you,

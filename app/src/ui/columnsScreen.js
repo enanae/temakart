@@ -37,7 +37,9 @@ const KIND_WORDS = {
 };
 // Round 18 walk: "Attribute" was a hardest word for fresh-eyes readers;
 // the role is named for its job, the groups Compare groups compares.
-const ROLE_WORDS = { ans: 'Read', attr: 'Group', person: 'Person', question: 'Question', consent: 'Consent', off: 'Not used' };
+// Round 20 (cause 4): "Read" did not say the column holds the answers you
+// code; the role names what is in it.
+const ROLE_WORDS = { ans: 'Answers', attr: 'Group', person: 'Person', question: 'Question', consent: 'Consent', off: 'Not used' };
 // Only one column can be the person, the question or the consent.
 const SINGLE = ['person', 'question', 'consent'];
 
@@ -184,7 +186,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
   function listHtml() {
     const rowsRole = kinds.some((k) => SINGLE.includes(roles.get(k.name)));
     return [
-      trayHtml('ans', 'Answers to read', 'None yet: choose Read on an open question below.'),
+      trayHtml('ans', 'Answers to read and code', 'None yet: choose Answers on an open question below.'),
       rowsRole ? `<section class="colTray t-rows" aria-labelledby="tray-rows"><h2 id="tray-rows">Person, question and consent</h2><ul class="colRows">${kinds.filter((k) => SINGLE.includes(roles.get(k.name))).map(rowHtml).join('')}</ul></section>` : '',
       trayHtml('attr', 'Groups to compare (attribute)', 'None: choose Group on a column whose groups you want to compare.'),
       trayHtml('off', 'Not used', ''),
@@ -239,7 +241,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     pressed?.focus({ preventScroll: true });
     row?.scrollIntoView({ block: 'nearest' });
     travel(row, from); // Lane D: it travels from where it was to its tray, then is marked
-    const tray = { ans: 'Answers to read', attr: 'Groups to compare (attribute)', off: 'Not used' }[role] ?? 'Person, question and consent';
+    const tray = { ans: 'Answers to read and code', attr: 'Groups to compare (attribute)', off: 'Not used' }[role] ?? 'Person, question and consent';
     $('#colMoved', container).textContent = `${clip(name, 60)} moved to ${tray}.`;
     summary();
   }

@@ -197,6 +197,12 @@ async function stepState(page) {
       return steps.slice(at + 1).find((b) => b.dataset.number)?.dataset.label ?? null;
     })(),
     name: document.querySelector('#stepName')?.textContent.trim() ?? '',
+    // Plan 2 A4: where the step's forward move is, so it can be one place.
+    nextBox: (() => {
+      const el = document.querySelector('#nextStep');
+      const r = el?.getClientRects().length ? el.getBoundingClientRect() : null;
+      return r ? { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } : null;
+    })(),
     of: document.querySelector('#stepOf')?.textContent.trim() ?? '',
     textLength: (document.querySelector('#screen')?.innerText ?? '').length,
     // Design round 23: words in sentences on the first screen, outside
@@ -493,12 +499,30 @@ async function checkHoverStill(page, run, name) {
   await page.mouse.move(0, 0);
 }
 
+// Plan 2, A4: "Next step" at one place on every step of a route. Its words
+// name the step it opens, so its width follows the name; its right end
+// (the arrow) and its top are the place the hand learns.
+const NEXT_PLACE_PX = 8;
+function checkNextPlace(run) {
+  const boxes = (run.nextBoxes ?? []).filter((b) => b.box);
+  if (boxes.length < 2) return;
+  for (const [what, at] of [['right end', (b) => b.x + b.w], ['top', (b) => b.y]]) {
+    const values = boxes.map((b) => at(b.box));
+    const spread = Math.max(...values) - Math.min(...values);
+    if (spread > NEXT_PLACE_PX) {
+      const list = boxes.map((b) => `${b.step} ${at(b.box)}`).join(', ');
+      run.problems.push(`“Next step” moves: its ${what} is ${spread} px apart over the steps (at most ${NEXT_PLACE_PX}): ${list}`);
+    }
+  }
+}
+
 async function walkRoute(page, device, run, waitForMeaning) {
   let coded = false;
   for (let i = 0; i < MAX_STEPS; i++) {
     await sleep(600);
     const state = await stepState(page);
     run.steps.push(state.name);
+    (run.nextBoxes ??= []).push({ step: state.name, box: state.nextBox });
     if (!state.name) run.problems.push(`step ${i + 1} has no name`);
     if (state.textLength < 40) run.problems.push(`“${state.name}” looks empty`);
     if (state.sentenceWords > WORD_BUDGET) run.problems.push(`“${state.name}” has ${state.sentenceWords} words in sentences on its first screen (at most ${WORD_BUDGET}; design round 23: explanations go under Help)`);
@@ -530,7 +554,7 @@ async function walkRoute(page, device, run, waitForMeaning) {
         await sleep(600);
       }
     }
-    if (state.next === null) return;
+    if (state.next === null) { checkNextPlace(run); return; }
     await openStep(page, run, state.nextLabel, true);
     await page.waitForFunction((was) => document.querySelector('#stepName')?.textContent.trim() !== was, state.name, { timeout: 15000 })
       .catch(() => run.problems.push(`Next on “${state.name}” did not open the next step`));
@@ -715,7 +739,8 @@ async function runOne(browser, size, variant, waitForMeaning, origin) {
     run.problems.push(`stopped: ${error.message.split('\n')[0]}${waited ? ` (${waited})` : ''}`);
     await run.shot('stopped').catch(() => {});
   }
-  await context.close();
+  // A context already gone (a crashed page) must not end the whole check.
+  await context.close().catch((e) => run.problems.push(`closing the browser context: ${e.message.split('\n')[0]}`));
   return run;
 }
 
@@ -737,6 +762,7 @@ async function main() {
       const verdict = run.problems.length ? 'FAIL' : 'ok  ';
       console.log(`${verdict} ${BROWSER} ${size} ${run.label}: ${run.steps.length} steps in ${((Date.now() - started) / 1000).toFixed(0)} s (${run.steps.join(' → ')})`);
       for (const problem of [...new Set(run.problems)]) console.log(`       ${problem}`);
+      if (process.env.HANDS) saveNextPlaces(runs);
     }
   }
   console.log(`\nSeen: ${[...seen].sort().join('; ')}`);
@@ -795,6 +821,14 @@ function reportLoad(runs) {
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Screens in ${BROWSER}: ${count} over their limits\n\n${table.join('\n')}\n\nPresses from the start screen to the first code (limit ${MOST_PRESSES_TO_FIRST_CODE}): ${presses.join(', ')}\n`);
   }
   return failing;
+}
+
+// Plan 2, A4: where "Next step" sits on every step of every route, saved
+// after each route, so the place can be compared across all of them.
+function saveNextPlaces(runs) {
+  fs.mkdirSync(process.env.HANDS, { recursive: true });
+  const file = path.join(process.env.HANDS, `next-step-${BROWSER}.json`);
+  fs.writeFileSync(file, JSON.stringify(runs.map((r) => ({ size: r.size, route: r.label, next: r.nextBoxes ?? [] })), null, 1));
 }
 
 // Plan 2, C1: the coding screen's frequent jobs on every route, measured

@@ -92,9 +92,9 @@ export { bracketOf };
 export function bracketLabel(bracket, project, answers = null) {
   const sample = project.activeSample;
   const students = sample ? `${sample.students.length} of ${sample.of} students${answers ? ` · ${answers} answers` : ''}` : '';
-  if (!bracket.loop) return `First sample · ${students}`;
+  if (!bracket.loop) return `Random first sample · ${students}`;
   const after = !sample && project.firstSample?.done && project.round === 2 ? ' · the remaining answers' : '';
-  return `Round ${project.round}${sample ? ` · first sample, ${students}` : after}`;
+  return `Round ${project.round}${sample ? ` · random first sample, ${students}` : after}`;
 }
 
 function markBracket(container, ws) {

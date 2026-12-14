@@ -34,6 +34,8 @@ export function computerMeter(privacy) {
     place();
     words.textContent = text;
     bar.style.width = `${Math.round(Math.min(1, share) * 100)}%`;
+    // The same share on every greyed tool that waits (workbench.css).
+    document.documentElement.style.setProperty('--found', Math.min(1, share).toFixed(3));
   };
   // Round 13: "Similar answers: 44%, about 3 min left" read as time left to
   // code. A verb says it is the computer's work; "ready in" (design round

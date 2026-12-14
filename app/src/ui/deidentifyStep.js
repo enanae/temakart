@@ -136,7 +136,7 @@ function rowHtml(row, texts, deid, labelOpen) {
     <p class="small deidContext" id="ctx-${key}" aria-hidden="true">${contextOf(row, texts, deid)}</p>
     <div class="nav">${checked || deid.isByUse(row.key)
       ? decidedHtml(row, texts, deid, labelOpen)
-      : `<button class="btn small decide" data-replace="${key}" data-focus="replace-${key}">Replace all <kbd>R</kbd></button>
+      : `<button class="btn small decide" data-replace="${key}" data-focus="replace-${key}">Replace with a placeholder <kbd>R</kbd></button>
          <button class="btn small" data-not="${key}" data-focus="not-${key}">Not identifying <kbd>N</kbd></button>
          ${row.uses > 1 ? `<button class="btn small show" data-by-use="${key}" data-focus="byUse-${key}">Decide use by use</button>` : ''}`}</div>
   </li>`;
@@ -161,7 +161,7 @@ function groupHtml(group, texts, ws) {
   // buttons, so the next group does not slide up under the pointer; Undo
   // stands where the decision was pressed.
   const buttons = left.length
-    ? `<button class="btn small decide" data-group-replace="${id}" data-focus="groupReplace-${id}">Replace ${left.length === 1 ? 'it' : `all ${left.length}`} <kbd>R</kbd></button>
+    ? `<button class="btn small decide" data-group-replace="${id}" data-focus="groupReplace-${id}">Replace ${left.length === 1 ? 'it' : `all ${left.length}`} with placeholders <kbd>R</kbd></button>
        <button class="btn small" data-group-not="${id}" data-focus="groupNot-${id}">Not identifying <kbd>N</kbd></button>`
     : `<button class="btn small back" data-group-undo="${id}" data-focus="groupUndo-${id}">Undo</button><span class="small doneMark">${settled}</span>`;
   const toggle = `<button class="btn small show showHide" data-group-open="${id}" data-focus="groupOpen-${id}" aria-expanded="${open}" aria-controls="deidWords-${id}">${open ? 'Close the list' : left.length ? 'Decide one by one' : 'Show the words'}</button>`;
