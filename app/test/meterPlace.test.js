@@ -8,11 +8,13 @@ import { WAITS } from '../src/ui/computerWait.js';
 
 const docWith = (found) => ({ querySelector: (s) => (s === WAITING_HERE && found ? {} : null) });
 
-test('a screen waits when it holds a waiting line or a greyed waiting tool', () => {
+test('a screen waits when it holds a waiting line, not only a greyed tool', () => {
   assert.equal(waitsHere(docWith(true)), true);
   assert.equal(waitsHere(docWith(false)), false);
-  assert.match(WAITING_HERE, /\[data-meaning-status\]/);
-  assert.ok(WAITING_HERE.includes(`title^="${WAITS}"`), 'greyed tools carry the waiting words as their title');
+  assert.equal(WAITING_HERE, '[data-meaning-status]');
+  // Week 3: a greyed "Most different" carries its own bar; the top meter stays away.
+  const { document } = parseHTML(`<body><button disabled title="${WAITS}">Most different</button></body>`);
+  assert.equal(waitsHere(document), false);
 });
 
 test('the meter is placed on every show, and "ready" only where it was in sight', () => {

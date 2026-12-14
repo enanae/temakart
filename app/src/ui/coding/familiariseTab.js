@@ -360,10 +360,14 @@ function groupsHtml(ws, question, order, groups, item) {
   const open = (g, n) => `<section class="famCluster" aria-labelledby="famCl${n}">
       <h4 id="famCl${n}" tabindex="-1" data-focus="famGroup${n}">${esc(g.name)}${clustered ? ` · ${plural(g.size, 'answer')}` : ''}</h4>
       ${g.words.length ? `<p class="small">Typical words: ${g.words.map(esc).join(', ')}</p>` : ''}
-      <ol class="famAnswers">${g.items.map(item).join('')}</ol>
+      <ol class="famAnswers" data-own>${g.items.map(item).join('')}</ol>
       <div class="nav"><button class="btn go" id="famGroupDone" data-group="${n}" data-focus="famGroupDone">${nextUnread ? (clustered ? 'Next cluster' : 'Next answers') : 'Mark as read'}</button></div>
     </section>`;
-  return `${about}${progress}<div class="famGroups">${groups.map((g, n) => (n === at ? open(g, n) : line(g, n))).join('')}</div>`;
+  // Week 3 (survey export at real size, 16 groups): the closed groups are
+  // one list moved through with the arrow keys, one Tab stop and one door
+  // (arrowGroups.js, screenLoad), as the codebook's folds by category; the
+  // answers read are the person's data file, as in the analysis table.
+  return `${about}${progress}<div class="famGroups" data-arrows role="group" aria-label="${clustered ? 'Clusters' : 'Groups of answers'}">${groups.map((g, n) => (n === at ? open(g, n) : line(g, n))).join('')}</div>`;
 }
 
 function wireGroups(body, ws, question, order, groups) {

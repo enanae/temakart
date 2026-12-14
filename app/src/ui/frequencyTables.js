@@ -17,9 +17,11 @@ function tableHtml(ws, measure, tab, question) {
   const rows = tab.rows.map((r) => `<tr><th scope="row">${measure.yesNo ? '' : `<span class="valueNo">${r.number}</span> `}${esc(r.label)}</th><td>${r.counts[0]}</td><td>${percent(r.counts[0], total)}</td></tr>`).join('');
   const empty = tab.noValue?.[0] ? `<tr class="noValueRow"><th scope="row">No value <span class="small">(not in the %)</span></th><td>${tab.noValue[0]}</td><td></td></tr>` : '';
   const caption = `${esc(measure.name)}${measure.yesNo ? ' (code, present or absent)' : measure.ordinal ? ' (ordinal, lowest first)' : ' (nominal)'}${question !== null ? ` · ${esc(ws.corpus.questionName(question) || String(question))}` : ''}`;
+  // The rows are the person's values and their counts, read by position
+  // (data-own, screenLoad; week 3: the Report's tables at real size).
   return `<table class="freqTable"><caption>${caption}</caption>
     <thead><tr><th scope="col">${measure.yesNo ? 'Code' : 'Value'}</th><th scope="col">n</th><th scope="col">%</th></tr></thead>
-    <tbody>${rows}</tbody><tfoot><tr><th scope="row">${measure.yesNo ? 'Answers read' : 'Total'}</th><td>${total}</td><td>${total ? '100.0' : ''}</td></tr>${empty}</tfoot></table>`;
+    <tbody data-own>${rows}</tbody><tfoot><tr><th scope="row">${measure.yesNo ? 'Answers read' : 'Total'}</th><td>${total}</td><td>${total ? '100.0' : ''}</td></tr>${empty}</tfoot></table>`;
 }
 
 export function frequencyTablesHtml(ws) {

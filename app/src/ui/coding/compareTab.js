@@ -79,7 +79,10 @@ function grid(ws, groups, seen) {
     // Guidelines round (8 Dec, rule 0 and Cleveland and McGill): how much
     // of the group is read is a position on a ruler, not a red number.
     const few = markEach && read < SMALL_GROUP;
-    return `<th scope="col">${g.values.map(esc).join('<br>')}<small>${plural(g.students.length, 'student')}</small><small class="readOf${few ? ' fewRead' : ''}">${read} read${rulerHtml(read, g.students.length || 1)}</small></th>`;
+    // Week 3: when every student in the group is read, the full ruler says
+    // so; “14 students, 14 read” in every column said it twice.
+    const readWords = read === g.students.length ? `<span class="srOnly">${read} read</span>` : `${read} read`;
+    return `<th scope="col"><span data-own>${g.values.map(esc).join('<br>')}</span><small>${plural(g.students.length, 'student')}</small><small class="readOf${few ? ' fewRead' : ''}">${readWords}${rulerHtml(read, g.students.length || 1)}</small></th>`;
   }).join('')}</tr>`;
   const unit = studentWidth(Math.max(...groups.map((g) => g.students.length)));
   const listed = shownRows(ws, seen);
@@ -90,9 +93,11 @@ function grid(ws, groups, seen) {
       const chosen = chosenRow && ws.compareChoice.group === group.key;
       const kind = !read ? 'unread' : count ? '' : 'z';
       const text = read ? `${count} of ${read}` : UNREAD_CELL;
-      return `<td class="${kind}${chosen ? ' sel' : ''}"><button class="cellBtn" data-arrow-cell data-cat="${category.id}" data-group="${esc(group.key)}" data-focus="cell-${category.id}-${esc(group.key)}" aria-pressed="${chosen}">${text}${stripHtml({ count, read, size }, unit, category.colour)}</button></td>`;
+      return `<td class="${kind}${chosen ? ' sel' : ''}" data-own><button class="cellBtn" data-arrow-cell data-cat="${category.id}" data-group="${esc(group.key)}" data-focus="cell-${category.id}-${esc(group.key)}" aria-pressed="${chosen}">${text}${stripHtml({ count, read, size }, unit, category.colour)}</button></td>`;
     }).join('');
-    return `<tr class="${chosenRow ? 'chosenRow' : ''}"><th scope="row" class="rowName">
+    // The cells count the person's own coding, read by position like the
+    // strips; the names are theirs and their file's (data-own, screenLoad).
+    return `<tr class="${chosenRow ? 'chosenRow' : ''}"><th scope="row" class="rowName" data-own>
       ${rowIndent(ws, category)}${viewOf(ws) === 'codes' ? esc(category.name) : hlName(category)}</th>${cells}</tr>`;
   }).join('');
   const more = listed.cut || ws.compareAllCodes ? topRowsButton('cmpAllCodes', listed.total, Boolean(ws.compareAllCodes)) : '';

@@ -71,6 +71,9 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
+        # Week 3: one job per group of sizes, so the real-size laptop walks
+        # (three files) fit the time limit side by side.
+        sizes: [laptop, 'laptopShort,laptopSurvey', phone]
     defaults:
       run:
         working-directory: app
@@ -91,11 +94,13 @@ jobs:
       - name: Walk every route
         # Backlog 2.5: laptop routes are walked a second time with a real-size
         # made-up returning project (FILLED=1, scripts/lib/returning.mjs).
-        run: NODE_PATH="$(npm root --global)" LIMITS=fail:laptop BROWSER=${{ matrix.browser }} SHOTS=route-shots FILLED=1 node scripts/routes.mjs
+        # Six-week plan week 3: the survey export twin is walked on a laptop
+        # too (laptopSurvey), and real-size laptop screens over a limit fail.
+        run: NODE_PATH="$(npm root --global)" LIMITS=fail:laptop SIZES=${{ matrix.sizes }} BROWSER=${{ matrix.browser }} SHOTS=route-shots FILLED=1 node scripts/routes.mjs
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: route-shots-${{ matrix.browser }}
+          name: route-shots-${{ matrix.browser }}-${{ strategy.job-index }}
           path: app/route-shots
           retention-days: 7
 

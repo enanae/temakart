@@ -98,10 +98,14 @@ function codeList(ws, shown) {
   const counts = ws.project.codeNames()
     .map((code) => ({ code, students: students(ws, code) }))
     .sort((a, b) => b.students - a.students || a.code.localeCompare(b.code));
+  // Six-week plan week 3: the origin is said only where the list mixes
+  // both kinds; at real size, 91 rows of “added from the answers” told
+  // nothing apart. Code names are the person's own (data-own, screenLoad).
+  const mixed = origin && counts.some(({ code }) => fromBook(code));
   const row = ({ code, students: n }) => {
     const on = code === shown;
     return `<button class="bookRow${on ? ' on' : ''}" data-book="${esc(code)}" data-focus="book-${esc(code)}" aria-pressed="${on}">
-      <b>${esc(code)}</b><span class="small">${plural(n, 'student')}${origin && !fromBook(code) && ws.project.categories.top.length ? ' · added from the answers' : ''}</span></button>`;
+      <b data-own>${esc(code)}</b><span class="small">${plural(n, 'student')}${mixed && !fromBook(code) && ws.project.categories.top.length ? ' · added from the answers' : ''}</span></button>`;
   };
   const rows = usesVariables(ws.project.method) ? variableRows(ws, counts, shown, row) : origin && !ws.project.categories.top.length ? originRows(counts, row, fromBook) : groupedRows(ws, counts, shown, row);
   const undefinedCount = counts.filter(({ code }) => !isDefined(ws, code)).length;
