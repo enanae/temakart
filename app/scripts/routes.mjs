@@ -675,6 +675,7 @@ async function walkFilled(page, run) {
     // step's name (phenomenography: Categories of description has an
     // "Outcome space" view).
     await page.locator(`.route .routeStep[data-label="${label}"]`).filter({ visible: true }).first().click();
+    await goOnIfAsked(page, run, label);
     await page.waitForFunction((want) => document.querySelector('#stepName')?.textContent.trim() === want, label, { timeout: 15000 })
       .catch(async () => run.problems.push(`filled: “${label}” did not open (the screen shows “${(await stepState(page)).name}”)`));
     await sleep(800);
