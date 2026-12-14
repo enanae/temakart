@@ -50,7 +50,9 @@ test('round 59 part 2: kinds that build across questions say so beside reading o
   assert.equal(buildsAcrossQuestions({ id: 'fw', kind: 'gale' }), true);
   assert.equal(buildsAcrossQuestions({ id: 'phen', kind: 'marton' }), false, 'an outcome space is per phenomenon');
   const src = sourceOf('ui/coding/readCodeTab.js');
-  assert.match(src, /const choosing = parts && !ws\.isSurveyFile\(\)/, 'no sentence choosing on short survey answers');
+  assert.match(src, /const choosing = parts && choosesSentences\(ws\)/, 'sentence choosing goes by choosesSentences');
+  const units = sourceOf('ui/coding/meaningUnitsView.js');
+  assert.match(units, /choosesSentences = \(ws\) => condenses\(ws\) \|\| !ws\.isSurveyFile\(\)/, 'no sentence choosing on short survey answers, except where meaning units are condensed (week 5)');
   assert.match(src, /are built across all \$\{n\} questions/);
   for (const f of ['reviewTab.js', 'categoriesTab.js']) assert.match(readFileSync(new URL(`../src/ui/coding/${f}`, import.meta.url), 'utf8'), /categoryQuestions/, f);
 });

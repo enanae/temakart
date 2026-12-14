@@ -540,3 +540,6 @@ body:not(.keysInUse) .paletteOpen{display:none}
 .nextWarn p{margin:0 0 10px;white-space:normal}
 .nextWarn .nav{display:flex;gap:8px;flex-wrap:wrap}
 .stepMoves:has(.nextWarn){position:relative}
+/* Six-week plan, week 5: where meaning units are made, a sentence fills on hover, so it reads as a piece that can be chosen */
+.answerRead.withUnits .quote .sent{text-decoration:underline dotted var(--pencil);text-underline-offset:4px;text-decoration-skip-ink:none}
+.answerRead.withUnits .quote .sent:hover{background:var(--hover);border-radius:4px}

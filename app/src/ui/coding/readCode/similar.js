@@ -29,7 +29,7 @@ export function varietyBar(ws) {
   // screen past its 75 words once the similar answers came.
   return `<div class="variety"><span class="small"><b>Coverage of the variation</b><span class="srOnly">: ${esc(words)}</span></span>
     <div class="bar" aria-hidden="true"><i style="width:${Math.round(likeSeen * 100)}%"></i></div>
-    <p class="small" data-help="Coverage of the variation">“Most different” (D) reads by maximum variation: you see the full range early.</p></div>`;
+    <p class="small" data-help="Coverage of the variation">“Next most different” (D) reads by maximum variation: you see the full range early.</p></div>`;
 }
 
 
