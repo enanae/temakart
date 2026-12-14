@@ -130,7 +130,17 @@ export function arriveAt(container, open, at) {
 
 export function wireRoute(container, onStep, onOverview) {
   const go = (at) => arriveAt(container, onStep, at);
-  for (const button of $$('.routeStep', container)) button.onclick = () => go(Number(button.dataset.step));
+  // Re-read of round 21: a jump forward in the step list asks as Next does
+  // (once per step, never blocks); going back never asks.
+  for (const button of $$('.routeStep', container)) {
+    button.onclick = () => {
+      const at = Number(button.dataset.step);
+      const current = Number($('.routeStep[aria-current]', container)?.dataset.step ?? -1);
+      const next = $('#nextStep', container);
+      if (next && at > current && warnBeforeNext(container, next, current, () => go(at))) return;
+      go(at);
+    };
+  }
   const toggle = $('#routeToggle', container);
   if (!toggle) return;
   toggle.onclick = onOverview;

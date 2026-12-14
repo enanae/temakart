@@ -13,7 +13,7 @@ import { stepProgress, ringSvg, progressWords, isFull, isView, sampleOf, stepCou
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
-import { warnWords } from './nextWarn.js';
+import { warnWords, emptyWords } from './nextWarn.js';
 
 export const WIDE = '(min-width: 1024px)';
 
@@ -165,10 +165,21 @@ function markNext(container, ws) {
 function markWarn(next, ws, step) {
   let words = '';
   try {
-    const count = matchMedia(WIDE).matches ? stepCount(ws, step) : null;
-    words = warnWords(count, stepRule(ws.project.method, count));
+    if (matchMedia(WIDE).matches) {
+      const count = stepCount(ws, step);
+      words = count ? warnWords(count, stepRule(ws.project.method, count)) : untouched(ws, step);
+    }
   } catch { /* counts not ready yet */ }
   if (words) next.dataset.warn = words; else delete next.dataset.warn;
+}
+
+// A step with no count of its own, left with nothing done. Views (reading
+// is their work) and De-identify (a file with no names is done untouched,
+// see thinInput) are never asked about.
+function untouched(ws, step) {
+  if (isView(step.tool) || step.tool === 'deidentify' || !step.number) return '';
+  const progress = stepProgress(ws, step);
+  return progress.share === undefined && !progress.worked ? emptyWords(step.tool) : '';
 }
 
 // Round 78 (first-hour re-measure, 9 Dec; fresh eyes 3 of 3): at the last

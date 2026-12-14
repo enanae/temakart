@@ -461,18 +461,25 @@ async function chooseMethod(page, variant, run) {
 async function openStep(page, run, label, useNext) {
   if (useNext && await onScreen(page, `Next step: ${label}`).count()) {
     await press(page, run, `Next step: ${label}`);
-    // Round 21 (Ane, 14 Dec: warn once, never block): far from the step's
-    // rule, the first press asks; the walk goes on, as a person may.
-    const warned = onScreen(page, 'Go on anyway');
-    if (await warned.waitFor({ timeout: 500 }).then(() => true, () => false)) {
-      if (!run.warnedAt) await run.shot('Next step asks'); // once per route, for the library
-      run.warnedAt = [...(run.warnedAt ?? []), label];
-      await press(page, run, 'Go on anyway');
-    }
+    await goOnIfAsked(page, run, label);
     return;
   }
   if (!(await onScreen(page, stepButton(label)).count())) await press(page, run, 'Overview');
   await press(page, run, stepButton(label));
+  await goOnIfAsked(page, run, label);
+}
+
+// Round 21 (Ane, 14 Dec: warn once, never block): leaving a step far from
+// its rule, or with nothing done, asks first; the walk goes on, as a person may.
+async function goOnIfAsked(page, run, label) {
+  const warned = onScreen(page, 'Go on anyway');
+  if (!(await warned.waitFor({ timeout: 500 }).then(() => true, () => false))) return;
+  if (!run.warnedAt) await run.shot('Next step asks'); // once per route, for the library
+  run.warnedAt = [...(run.warnedAt ?? []), label];
+  await press(page, run, 'Go on anyway');
+  // Not part of the way to the first code: a person who does the skipped
+  // step's work is never asked (the walk skips it to reach every screen).
+  if (!run.coded) run.pressesToFirstCode -= 1;
 }
 
 // 8 Dec (Ane): pointing at a button must not move it. On De-identify,

@@ -22,7 +22,7 @@ test('Next far from the rule asks once, and never blocks', async () => {
   await settle();
   assert.equal(ws.routeNav.current, at, 'the first press stays');
   assert.match($('#nextWarn').textContent, /0 of 8 answers coded so far\. Braun and Clarke 2021: code across the whole dataset\./);
-  assert.equal(globalThis.document.activeElement?.id, 'nextWarnGo', 'Enter goes on');
+  assert.equal(globalThis.document.activeElement?.id, 'nextWarnStay', 'staying is the default');
   press($('#nextWarnStay'));
   assert.equal($('#nextWarn'), null);
   press($('#nextStep'));
@@ -49,4 +49,27 @@ test('a step whose count is past half goes on at the first press', async () => {
   await settle();
   assert.equal($('#nextWarn'), null);
   assert.equal(ws.routeNav.current, at + 1);
+});
+
+test('a jump forward in the step list asks as Next does; going back never asks', async () => {
+  const { $, $$, ws } = await codingScreen({ method: { id: 'ta', kind: 'reflexive' }, answers: madeUp(), step: 'Coding' });
+  const at = ws.routeNav.current;
+  const row = (i) => $$('.routeStep').find((b) => Number(b.dataset.step) === i);
+  press(row(at + 2));
+  await settle();
+  assert.equal(ws.routeNav.current, at, 'the first jump stays');
+  assert.ok($('#nextWarn'));
+  press($('#nextWarnGo'));
+  await settle();
+  assert.equal(ws.routeNav.current, at + 2, 'Go on anyway goes to the pressed step');
+  press(row(at - 1));
+  await settle();
+  assert.equal(ws.routeNav.current, at - 1, 'back is never asked');
+});
+
+test('leaving an empty codebook says so', async () => {
+  const { $ } = await codingScreen({ method: { id: 'quant', kind: 'krippendorff' }, answers: madeUp(), step: 'Codebook with definitions' });
+  press($('#nextStep'));
+  await settle();
+  assert.match($('#nextWarn')?.textContent ?? '', /^No codes in the codebook yet\./);
 });
