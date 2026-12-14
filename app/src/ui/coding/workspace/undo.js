@@ -26,6 +26,15 @@ const content = (state) => {
   return JSON.stringify(copy);
 };
 
+// Six-week plan week 3: Undo named whatever the screen said last, so a
+// change that says nothing borrowed an older message that was not the
+// person's work ("Undo: Next most different is ready", "Undo: Similarity and
+// shared words hidden"). Only words said since the change name it.
+export function changeWords(lastSaid, saidBefore) {
+  const fresh = lastSaid && lastSaid.at > saidBefore ? lastSaid.text.trim().replace(/\.$/, '') : '';
+  return fresh || 'the last change';
+}
+
 let current = null; // the workspace the keys act on
 function listen() {
   if (listen.on || typeof document === 'undefined') return;
@@ -55,7 +64,7 @@ export class WorkspaceUndo {
   // From changedInPlace, before saving: the state before this change.
   undoPoint() {
     if (this.restoring || !this.undoStack) return;
-    this.pendingPoint = { state: this.lastState, label: '', kept: this.lastKept, at: this.undoPlace() }; // Reviewing themes' decisions of this visit come back with it
+    this.pendingPoint = { state: this.lastState, label: '', kept: this.lastKept, at: this.undoPlace(), saidBefore: this.lastSaid?.at ?? 0 }; // Reviewing themes' decisions of this visit come back with it
   }
 
   // From save(): keeps a point only if the project's content changed.
@@ -70,7 +79,7 @@ export class WorkspaceUndo {
       this.redoStack = [];
       // The change's own words come right after (say), in the same press.
       setTimeout(() => {
-        point.label = this.container.querySelector('#announce')?.textContent.trim().replace(/\.$/, '') || 'the last change';
+        point.label = changeWords(this.lastSaid, point.saidBefore);
         this.drawUndo();
       }, 0);
     }

@@ -23,7 +23,7 @@
 .reportPart{margin:16px 0 0;font-size:var(--t-body)}
 .matrixReport .sheetSwitch{flex-wrap:wrap}
 .matrixTable td{min-width:140px;text-align:left;white-space:normal}
-.matrixTable td.notCharted{font-style:italic}
+.matrixTable td.notCharted{color:var(--soft)}
 .reportCat h5{margin:6px 0 0;font-size:var(--t-body)}
 .kwicStudy{margin:0}
 .kwic td.kwicAct{white-space:nowrap;text-align:right}

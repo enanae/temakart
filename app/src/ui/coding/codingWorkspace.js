@@ -311,7 +311,10 @@ export class CodingWorkspace {
     if (target?.matches('textarea, input[type=text], input:not([type])')) target.setSelectionRange(target.value.length, target.value.length);
   }
 
-  say(text) { $('#announce', this.container).textContent = text; }
+  say(text) {
+    $('#announce', this.container).textContent = text;
+    this.lastSaid = { text, at: (this.lastSaid?.at ?? 0) + 1 }; // Undo names a change by what was said after it (undo.js)
+  }
 
   changed() {
     this.changedInPlace();

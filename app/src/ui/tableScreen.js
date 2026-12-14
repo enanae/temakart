@@ -42,6 +42,9 @@ function rowsTable(layout, names) {
 }
 
 // ---- the sheet preview: point at a cell to see what it becomes ----
+// The sheet, the answer a cell becomes and the rows read are the person's
+// own file, not words the app asks them to read (data-own, screenLoad;
+// week 3: the survey table's check was over its limit on its cells).
 function previewColumns(layout) {
   const blockColumns = layout.blocks.flatMap((b) => [...b.prompts.map((p) => p.column), b.codesColumn]).filter((c) => c !== null);
   return [layout.labelColumn, ...blockColumns.sort((a, b) => a - b)];
@@ -62,7 +65,7 @@ function sheetPreview(layout) {
     const kind = text ? CELL_CLASS[describeCell(layout, r, c).kind] ?? '' : '';
     return `<td class="${kind}" data-r="${r}" data-c="${c}" tabindex="-1" aria-label="Cell ${cellName(layout, r, c)}">${esc(clip(text, CELL_CHARS))}</td>`;
   }).join('')}</tr>`).join('');
-  return `<div class="gridWrap"><table class="xl" id="sheet"><caption class="srOnly">Top of your sheet. Use the arrow keys to move between cells; what a cell becomes is said below the sheet.</caption>${rows}</table></div>`;
+  return `<div class="gridWrap"><table class="xl" id="sheet" data-own><caption class="srOnly">Top of your sheet. Use the arrow keys to move between cells; what a cell becomes is said below the sheet.</caption>${rows}</table></div>`;
 }
 
 function sheetKey(names) {
@@ -77,7 +80,7 @@ function cellMeaning(info, names) {
   switch (info.kind) {
     case 'answer': {
       const others = info.others.map((o) => `Same student, cell ${esc(o.name)}: their ${esc(o.prompt)}.`).join(' ');
-      return `${head('becomes')}<p class="quote">${esc(info.text)}</p>
+      return `${head('becomes')}<p class="quote" data-own>${esc(info.text)}</p>
         <div class="codes">${chip(`Student ${info.student.id}`)}${chip(`${names.group}: ${info.student.group}`)}${chip(`${names.section}: ${info.student.section.label}`)}${chip(`Question: ${info.prompt}`)}</div>
         ${others ? `<span class="small">${others}</span>` : ''}`;
     }
@@ -152,7 +155,7 @@ export function renderTableScreen(container, { fileName, layout, sheetCount, cod
       <div class="gridWrap"><table class="rowsTable">
         <caption class="small">The first ${PREVIEW_ANSWERS}. Change a column name if it is wrong.</caption>
         <thead><tr><th scope="col">Student</th>${nameHeader('group', names.group, `${layout.groups.join(', ')}, from the row above the text`)}${nameHeader('section', names.section, `${layout.sections.map((s) => s.label).filter(Boolean).join(', ')}, from the labels in column ${labelLetter}`)}<th scope="col">Question</th><th scope="col">Answer</th></tr></thead>
-        <tbody id="rows"></tbody></table></div>
+        <tbody id="rows" data-own></tbody></table></div>
       <div id="counts"></div>
       ${layout.emptyCells ? `<p class="small">${plural(layout.emptyCells, 'empty cell')} left out.</p>` : ''}
       <p class="small" id="codesLine" aria-live="polite">${codesLine(codeImport, bringing)}</p>

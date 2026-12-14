@@ -13,7 +13,7 @@ function workspace() {
     project: new Project(),
     container: { querySelector: () => said, isConnected: true },
     said,
-    say(text) { said.textContent = text; },
+    say(text) { said.textContent = text; this.lastSaid = { text, at: (this.lastSaid?.at ?? 0) + 1 }; },
     save() { this.noteSaved(); },
     render() {},
     change(fn, words) { fn(this.project); this.undoPoint(); this.save(); this.say(words); },
@@ -79,4 +79,16 @@ test('round 77: Undo belongs to the step it was made on', async () => {
   assert.deepEqual(ws.project.codes.names(), []);
   ws.redo();
   assert.deepEqual(ws.project.codes.names(), ['time']);
+});
+
+test('week 3: Undo never borrows an older message that was not the change', async () => {
+  const ws = workspace();
+  ws.say('Next most different is ready.'); // the computer, not the person
+  ws.change((p) => p.codeAnswer('a1', 'time'), '');
+  await tick();
+  assert.equal(ws.undoStack.at(-1).label, 'the last change');
+  ws.say('Similarity and shared words hidden.'); // a view, not work
+  ws.change((p) => p.codeAnswer('a1', 'cost'), 'Code “cost” added.');
+  await tick();
+  assert.equal(ws.undoStack.at(-1).label, 'Code “cost” added');
 });

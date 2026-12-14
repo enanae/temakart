@@ -17,8 +17,10 @@
 //
 // Options (environment):
 //   BROWSER=chromium|webkit   (default chromium; CI runs both)
-//   SIZES=laptop,laptopShort,phone  (default all three; laptopShort is
-//                              the survey table on a laptop)
+//   SIZES=laptop,laptopShort,laptopSurvey,phone  (default laptop,
+//                              laptopShort and phone; laptopShort is the
+//                              survey table on a laptop, laptopSurvey the
+//                              survey export twin, opened from the file picker)
 //   ONLY=qca,ta/reflexive     (families, or single methods as method/kind,
 //                              to walk; default all, plus own tools)
 //   MEANING=first|all|none    (wait for similar answers: in the first route
@@ -82,10 +84,13 @@ const MEANING = process.env.MEANING || 'first';
 const SHOTS = process.env.SHOTS;
 const LIMITS_FAIL = /^fail(:|$)/.test(process.env.LIMITS ?? '');
 const FAIL_SIZES = process.env.LIMITS?.startsWith('fail:') ? process.env.LIMITS.slice(5).split(',') : null; // null: every size
-// Real-size screens (FILLED=1, "Filled: …") are measured and warned about,
-// not failed: what puts them over is the data itself (answers, one row per
-// code), which the limits for the made-up project were not set for (backlog 7.8).
-const failsFor = (size, screen = '') => LIMITS_FAIL && (!FAIL_SIZES || FAIL_SIZES.includes(size)) && !screen.startsWith('Filled: ');
+// Six-week plan week 3: real-size screens (FILLED=1, "Filled: …") fail
+// like the rest. What put them over was the app's own words repeated per
+// row ("(no summary yet)", "added from the answers") and the person's data
+// counted as words to read; their data now carries data-own (screenLoad).
+// "laptop" in LIMITS=fail:laptop covers every laptop size (the survey
+// table and the survey export are read on a laptop too).
+const failsFor = (size) => LIMITS_FAIL && (!FAIL_SIZES || FAIL_SIZES.some((s) => size === s || (s === 'laptop' && size.startsWith('laptop'))));
 const MEANING_WAIT_MS = 240000;
 const MAX_STEPS = 20;
 // Design round 23: a step's first screen holds what you act on; explanations
@@ -106,6 +111,15 @@ const DEVICES = {
   laptopShort: {
     context: { viewport: { width: 1366, height: 768 } },
     data: 'Try it with a made-up survey table', check: 'Table check', looksRight: 'Looks right', short: true, helpToo: true,
+  },
+  // Week 3 of the six-week plan: the made-up twin of a real survey export
+  // (test-data/survey-autumn: one row per respondent, two open questions, 36
+  // rating scales), opened through the file picker as a person would, so
+  // that this layout is walked and filled at its real size too.
+  laptopSurvey: {
+    context: { viewport: { width: 1366, height: 768 } },
+    file: new URL('../../test-data/survey-autumn/survey-autumn-test.xlsx', import.meta.url).pathname,
+    check: 'Columns check', looksRight: 'Read the answers', short: true, helpToo: true,
   },
   phone: {
     context: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
@@ -782,9 +796,14 @@ async function runOne(browser, size, variant, waitForMeaning, origin) {
     // A first visit reloads once to use several cores (isolation.js).
     await page.waitForFunction(() => crossOriginIsolated, null, { timeout: 10000 }).catch(() => {});
     await measure(page, run, 'Start');
-    await press(page, run, device.data);
+    if (device.file) {
+      run.pressesToFirstCode += 1; // choosing the file in the picker
+      await page.setInputFiles('#fileInput', device.file);
+    } else await press(page, run, device.data);
     await page.waitForSelector('#go');
     await sleep(300);
+    // A file from the picker is kept for a reload only when asked.
+    if (device.file) await page.getByLabel('Remember this file on this computer').check();
     await measure(page, run, device.check);
     // Design round 42: the data's shape is open on the column check.
     if (await page.locator('.columns .dataShape').count()) run.seen.add('Your data before the method');
@@ -793,7 +812,7 @@ async function runOne(browser, size, variant, waitForMeaning, origin) {
     await walkRoute(page, device, run, waitForMeaning);
     await overviewAndMemos(page, run);
     await reloadAndContinue(page, run);
-    if (FILLED && !device.short && variant.label !== 'gt/computational') await walkFilled(page, run);
+    if (FILLED && size !== 'phone' && variant.label !== 'gt/computational') await walkFilled(page, run);
   } catch (error) {
     // The first line says what failed; the call log names what it waited for.
     const waited = error.message.split('\n').find((line) => line.includes('waiting for'))?.trim();
@@ -844,8 +863,9 @@ function heaviest(runs) {
   for (const run of runs) {
     for (const { screen, counts } of run.screens) {
       const key = `${run.size}\t${screen}`;
-      const was = screens.get(key) ?? { size: run.size, screen, counts: {}, routes: 0, worst: run.label };
+      const was = screens.get(key) ?? { size: run.size, screen, counts: {}, routes: 0, worst: run.label, wordiest: run.label };
       if ((counts.wordsInView ?? 0) > (was.counts.wordsInView ?? -1)) was.worst = run.label;
+      if ((counts.words ?? 0) > (was.counts.words ?? -1)) was.wordiest = run.label; // week 3: which route to open to see it
       for (const [k, v] of Object.entries(counts)) was.counts[k] = Math.max(was.counts[k] ?? 0, v);
       was.routes += 1;
       screens.set(key, was);
@@ -863,7 +883,7 @@ function reportLoad(runs) {
   console.log(`\nWhat each screen asks of a person (heaviest over all routes; limits: ${JSON.stringify(SCREEN_LIMITS)})`);
   for (const row of over) {
     const c = row.counts;
-    console.log(`${row.over.length ? 'OVER' : 'ok  '} ${row.size} ${row.screen}: ${c.wordsInView} words in view, ${c.words} in all (${c.screens} screens), ${c.controlsInView} to press in view (${c.controls} in all), ${c.doors} closed, ${c.filledInView} filled${row.over.length ? ` (${row.over.join('; ')})` : ''}`);
+    console.log(`${row.over.length ? 'OVER' : 'ok  '} ${row.size} ${row.screen}: ${c.wordsInView} words in view, ${c.words} in all (${c.screens} screens), ${c.controlsInView} to press in view (${c.controls} in all), ${c.doors} closed, ${c.filledInView} filled${row.over.length ? ` (${row.over.join('; ')}; most words in ${row.wordiest}, most in view in ${row.worst})` : ''}`);
     table.push(`| ${row.size} | ${row.screen} | ${c.wordsInView} | ${c.words} | ${c.screens} | ${c.controlsInView} | ${c.controls} | ${c.doors} | ${c.filledInView} | ${row.over.join('; ')} |`);
     if (row.over.length && process.env.GITHUB_ACTIONS) {
       console.log(`::warning title=Screen over its limits (${BROWSER})::${row.size} ${row.screen}: ${row.over.join('; ')}`);
@@ -876,7 +896,7 @@ function reportLoad(runs) {
     console.log(`::warning title=Long way to the first code (${BROWSER})::${longWays.map((r) => `${r.size} ${r.label}: ${r.pressesToFirstCode} presses`).join('; ')}`);
   }
   const count = over.filter((row) => row.over.length).length + longWays.length;
-  const failing = over.filter((row) => row.over.length && failsFor(row.size, row.screen)).length + longWays.filter((r) => failsFor(r.size)).length;
+  const failing = over.filter((row) => row.over.length && failsFor(row.size)).length + longWays.filter((r) => failsFor(r.size)).length;
   console.log(`${count} over their limits in ${BROWSER} (screens, and routes with a long way to the first code)${LIMITS_FAIL ? `; ${failing} fail the check (LIMITS=${process.env.LIMITS})` : '; a warning, LIMITS=fail makes it fail'}.`);
   if (process.env.GITHUB_STEP_SUMMARY) {
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Screens in ${BROWSER}: ${count} over their limits\n\n${table.join('\n')}\n\nPresses from the start screen to the first code (limit ${MOST_PRESSES_TO_FIRST_CODE}): ${presses.join(', ')}\n`);

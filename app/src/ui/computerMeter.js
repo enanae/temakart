@@ -10,8 +10,13 @@ const READY_MS = 4000;
 const KEPT = 'This file’s embeddings are kept in this browser as they are found, so after a reload the computer goes on from where it stopped.';
 const NOT_KEPT = 'This file’s embeddings are not kept: after a reload they are found again. Tick “Remember this file on this computer” when you open it to keep them.'; // "Similar answers ready" shows this long, then the meter leaves
 
-// A screen waits when it holds a waiting line or a tool greyed until the similar answers come.
-export const WAITING_HERE = '[data-meaning-status], button[title^="Waits for the similar answers"]:disabled';
+// A screen waits when it holds a waiting line, where similar answers will
+// appear. Six-week plan week 3: a tool greyed until they come (Most
+// different, Close the search) no longer counts. It carries the same bar
+// itself (workbench.css), and on coding screens where similar answers wait
+// to be asked for, the top-bar meter read as the computer starting work
+// nobody asked for (5 of 6 week 2 readers: "did I ask for similar answers?").
+export const WAITING_HERE = '[data-meaning-status]';
 export const waitsHere = (doc = document) => Boolean(doc.querySelector(WAITING_HERE));
 
 export function computerMeter(privacy) {
@@ -23,11 +28,11 @@ export function computerMeter(privacy) {
   let leaving = null;
   button.onclick = () => $('#howMeasured', privacy)?.click();
   // Design round 75 (backlog 1.4): the meter shows only on a screen where
-  // something waits for the similar answers (a waiting line, a greyed tool).
+  // something waits for the similar answers (a waiting line).
   // Elsewhere nothing waits, so nothing on screen should say "wait".
   let active = false;
   const place = () => { button.hidden = !active || !waitsHere(); };
-  new MutationObserver(() => { if (active) place(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+  new MutationObserver(() => { if (active) place(); }).observe(document.body, { childList: true, subtree: true });
   const show = (text, share) => {
     clearTimeout(leaving);
     active = true;

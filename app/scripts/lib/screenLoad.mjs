@@ -19,6 +19,17 @@ export const FRAME_LIMITS = {
   laptop: { wordsInView: 120, words: 160, controlsInView: 16, doors: 7, filledInView: 1 },
   phone: { wordsInView: 110, words: 150, controlsInView: 16, doors: 7, filledInView: 1 },
 };
+// A screen whose job needs more than the usual limit has its own, with
+// the reason, so that it still cannot grow unseen (six-week plan, week 3).
+export const OWN_LIMITS = {
+  // Design round A3 (Ane, 9 Dec: "Help them choose (no advice)"): the
+  // procedures of a family are compared side by side, each with what it
+  // does, its source, the material it was written for and when the computer
+  // helps; those lines are what is compared. Heaviest on 14 Dec: 292 words
+  // in view (grounded theory, five procedures, on the survey table).
+  'Method choice, method picked': { wordsInView: 300 },
+};
+
 // Presses from the start screen to the first code, in any route.
 export const MOST_PRESSES_TO_FIRST_CODE = 10;
 
@@ -31,9 +42,10 @@ const WHAT = {
 };
 
 // The parts of a screen over its limits, in words.
-// The survey table on a laptop (routes.mjs, laptopShort) has the laptop's limits.
+// The survey table and the survey export on a laptop (routes.mjs, laptopShort, laptopSurvey) have the laptop's limits.
 export function overLimits(counts, size, screen = '') {
-  return Object.entries((screen === FRAME ? FRAME_LIMITS : LIMITS)[size === 'laptopShort' ? 'laptop' : size])
+  const usual = (screen === FRAME ? FRAME_LIMITS : LIMITS)[size.startsWith('laptop') ? 'laptop' : size];
+  return Object.entries({ ...usual, ...(size === 'phone' ? {} : OWN_LIMITS[screen]) })
     .filter(([key, most]) => counts[key] > most)
     .map(([key, most]) => `${counts[key]} ${WHAT[key]} (limit ${most})`);
 }

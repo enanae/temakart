@@ -119,7 +119,10 @@ function stripHtml(ws, code, students) {
 }
 
 // A student's answer opens folded once one of their other cells is
-// charted: they have been read before.
+// charted: they have been read before. The answers are the data being
+// charted, as in the analysis table (data-own, screenLoad); the field's
+// label says "Summary" under the student's name, which it no longer repeats
+// (week 3: ten rows said "Summary for Student 046" under "Student 046").
 function rowHtml(ws, code, { personId, answers }, recoded = new Set()) {
   const readBefore = answers.length && ws.project.codeNames().some((c) => c !== code && ws.project.matrix.summary(personId, c));
   const open = !readBefore || ws.matrixOpen?.has(personId);
@@ -129,9 +132,9 @@ function rowHtml(ws, code, { personId, answers }, recoded = new Set()) {
   const texts = answers.map((a) => `<p class="quote">${markedHtml(ws, a, code)}</p>`).join('');
   return `<li class="chartRow" id="row-${esc(personId)}">
     <h4>${esc(name)}${answers.length && ws.groupsLine(answers[0]) ? `<span class="small">${esc(ws.groupsLine(answers[0]))}</span>` : ''}</h4>
-    <div class="chartAnswer${open ? '' : ' folded'}">${texts}</div>
+    <div class="chartAnswer${open ? '' : ' folded'}" data-own>${texts}</div>
     ${open ? '' : `<button class="btn small show showHide" data-unfold="${esc(personId)}" data-focus="unfold-${esc(personId)}">Show the whole answer</button>`}
-    ${again}<label class="small" for="${fieldKey(personId)}">Summary for ${esc(name)}</label>
+    ${again}<label class="small" for="${fieldKey(personId)}">Summary<span class="srOnly"> for ${esc(name)}</span></label>
     <textarea class="field chartField" id="${fieldKey(personId)}" data-person="${esc(personId)}" data-focus="${fieldKey(personId)}" rows="2" aria-describedby="chartHelp"${ownWordsOf(answers) ? ' placeholder="Short answer: the student’s own words count as the summary. Write one to replace them."' : ''}>${esc(ws.project.matrix.summary(personId, code))}</textarea>
   </li>`;
 }

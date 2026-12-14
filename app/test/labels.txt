@@ -940,7 +940,6 @@ part …	guide (coded segment; plain words for a selection)
 … and …	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 … download…. …	plain: start screen and error messages, say what happened
 … on a map	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
-… read…	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
 … students … read…	plain: same header as Compare groups, students in the group and how many read (round 14)
 … · … · closest other answer is only …	plain: counts and short list texts beside an item
 …. Open an unread answer	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
@@ -1742,3 +1741,4 @@ Answers close to “…”	plain: "Find answers close to this code" (design roun
 Showed answers close to “…”	field: audit trail line (Lincoln and Guba 1985), past tense of "Find answers close to this code"
 Showed answers similar to …	field: audit trail line (Lincoln and Guba 1985), past tense of showing similar answers
 Not this for “…”: …	field: audit trail line (Lincoln and Guba 1985) for the "Not this" decision (Braun and Clarke 2021, reviewing themes)
+Groups of answers	plain: screen-reader name of the list of groups in Familiarisation; the screen says "groups" (long lists, design round 24)

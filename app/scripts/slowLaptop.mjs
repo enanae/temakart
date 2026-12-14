@@ -1,0 +1,159 @@
+// How long a student on a slow laptop waits for similar answers (six-week
+// plan, week 3). From the press that opens the made-up interviews to:
+//   - the first similar answers beside the answer being coded,
+//   - every answer's similar answers ready (the meter's "Similar answers
+//     ready", or the step's own waiting line gone),
+// with the longest time the page could not answer a click while it waited,
+// and the browser's peak memory.
+//
+// A slow laptop is made in two ways at once, as perf.mjs explains that
+// Chrome's own CPU slow-down reaches the page but not its workers:
+//   - the page's CPU is slowed RATE times (Chrome DevTools throttling),
+//   - the whole run, browser included, is on CORES processor cores
+//     (taskset), so the embedding model's worker is slowed too.
+//
+//   npm run build && node scripts/slowLaptop.mjs
+//
+// Options (environment):
+//   RATE=4         page CPU slow-down (1 = none)
+//   CORES=2        cores the browser may use (taskset; empty = all)
+//   ONLY=ta/codebook  method kinds to walk (as in routes.mjs); the default
+//                  shows similar answers while reading, so nothing waits
+//                  on a press
+//   OUT=file.json  the rows, for a before-and-after comparison
+import fs from 'node:fs';
+import { execSync, spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { serveDist } from './lib/serveDist.mjs';
+import { variants } from './routes.mjs';
+
+const playwright = createRequire(import.meta.url)('playwright');
+
+const RATE = Number(process.env.RATE ?? 4);
+const CORES = process.env.CORES ?? '2';
+const ONLY = (process.env.ONLY ?? 'ta/codebook').split(',');
+const WAIT_MS = 30 * 60 * 1000;
+const PROBE_EVERY_MS = 50;
+const VIEWPORT = { width: 1366, height: 768 };
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const seconds = (ms) => (ms == null ? 'never' : `${(ms / 1000).toFixed(1)} s`);
+
+// Runs inside the page: a timer that should fire every `every` ms; when the
+// page is busy it fires late, and the delay is how long a click would wait.
+function installFreezeProbe(every) {
+  window.__freezes = [];
+  let last = performance.now();
+  setInterval(() => {
+    const now = performance.now();
+    if (now - last > every + 100) window.__freezes.push({ at: now, ms: now - last - every });
+    last = now;
+  }, every);
+}
+
+// Every process under pid (the browser's renderers sit under its zygote).
+function descendants(pid) {
+  const out = [pid];
+  for (let i = 0; i < out.length; i++) {
+    try { out.push(...execSync(`pgrep -P ${out[i]}`).toString().split('\n').filter(Boolean).map(Number)); } catch { /* no children */ }
+  }
+  return out;
+}
+
+// Resident memory of this run's browser (every process under this one), in MB.
+function browserMemoryMb(pid) {
+  try {
+    const out = execSync(`ps -o rss= -p ${descendants(pid).join(',')}`).toString();
+    return out.split('\n').filter(Boolean).reduce((sum, kb) => sum + Number(kb) / 1024, 0);
+  } catch { return 0; }
+}
+
+// The whole run, browser and all, on CORES cores: started again under
+// taskset, so every process the browser starts inherits the limit.
+if (CORES && !process.env.PINNED) {
+  const { status } = spawnSync('taskset', ['-c', `0-${Number(CORES) - 1}`, process.execPath, ...process.argv.slice(1)], { stdio: 'inherit', env: { ...process.env, PINNED: '1' } });
+  process.exit(status ?? 1);
+}
+
+const ownMb = () => process.memoryUsage().rss / 1024 / 1024;
+
+const visible = (page, name, role = 'button') => page.getByRole(role, { name, exact: typeof name === 'string' }).filter({ visible: true }).first();
+const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+async function chooseMethod(page, variant) {
+  await page.waitForSelector('.methodChoice');
+  await visible(page, new RegExp(escapeRe(variant.familyName))).click();
+  if (variant.approachName) await visible(page, new RegExp(escapeRe(`${variant.approachName} (`)), 'radio').click();
+  if (variant.kindName) await visible(page, new RegExp(`${escapeRe(variant.kindName)}(\\s*Written for: [^]*?)?(\\s*Computer suggests [a-z, ]+)?$`), 'radio').click();
+  await visible(page, /^(Use this method|Start reading)$/).click();
+  await page.waitForSelector('#stepHead', { timeout: 120000 });
+}
+
+// Next step until a step has a code field, then the similar answers shown.
+async function toCoding(page) {
+  for (let i = 0; i < 12; i++) {
+    await sleep(500);
+    if (await page.locator('#codeField').filter({ visible: true }).count()) break;
+    const next = page.locator('#nextStep').filter({ visible: true });
+    if (!(await next.count())) return false;
+    await next.click();
+    const goOn = visible(page, 'Go on anyway');
+    if (await goOn.waitFor({ timeout: 600 }).then(() => true, () => false)) await goOn.click();
+  }
+  const tab = page.getByRole('tab', { name: 'Similar answers' }).filter({ visible: true }).first();
+  if (await tab.count() && await tab.getAttribute('aria-selected') !== 'true') await tab.click();
+  const show = visible(page, 'Show similar answers');
+  if (await show.count()) await show.click();
+  return true;
+}
+
+async function walk(variant, origin) {
+  const browser = await playwright.chromium.launch();
+  const context = await browser.newContext({ viewport: VIEWPORT });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  if (RATE > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: RATE });
+  await page.addInitScript(installFreezeProbe, PROBE_EVERY_MS);
+  let peak = 0;
+  const memory = setInterval(() => { peak = Math.max(peak, browserMemoryMb(process.pid) - ownMb()); }, 500);
+  const row = { kind: variant.label, rate: RATE, cores: CORES || 'all' };
+  try {
+    await page.goto(origin);
+    await page.waitForFunction(() => crossOriginIsolated, null, { timeout: 20000 }).catch(() => {});
+    await visible(page, 'Try it with 200 made-up student interviews').click();
+    const t0 = Date.now();
+    await page.waitForSelector('#go', { timeout: 120000 });
+    await visible(page, 'Read the answers').click();
+    await chooseMethod(page, variant);
+    row.codingScreen = Date.now() - t0;
+    if (!(await toCoding(page))) throw new Error('no coding step reached');
+    row.firstSimilar = await page.waitForSelector('.nearCard', { timeout: WAIT_MS }).then(() => Date.now() - t0, () => null);
+    row.allReady = await page.waitForFunction(() => /Similar answers ready/.test(document.querySelector('#computerMeter')?.textContent ?? '')
+      || !document.querySelector('#computerMeter') || document.querySelector('#computerMeter').hidden, null, { timeout: WAIT_MS, polling: 250 })
+      .then(() => Date.now() - t0, () => null);
+    const freezes = await page.evaluate(() => window.__freezes);
+    row.longestFreeze = Math.max(0, ...freezes.map((f) => f.ms));
+    row.frozenInAll = freezes.reduce((sum, f) => sum + f.ms, 0);
+  } catch (error) {
+    row.stopped = error.message.split('\n')[0];
+  }
+  clearInterval(memory);
+  row.peakMb = Math.round(peak);
+  await browser.close();
+  return row;
+}
+
+async function main() {
+  const server = await serveDist();
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const rows = [];
+  for (const variant of variants().filter((v) => ONLY.includes(v.label) || ONLY.includes(v.family))) {
+    const row = await walk(variant, origin);
+    rows.push(row);
+    console.log(`${row.kind} (page CPU ÷${row.rate}, ${row.cores} cores): coding screen ${seconds(row.codingScreen)}, first similar answers ${seconds(row.firstSimilar)}, all ready ${seconds(row.allReady)}, longest freeze ${seconds(row.longestFreeze)}, frozen in all ${seconds(row.frozenInAll)}, peak memory ${row.peakMb} MB${row.stopped ? ` [stopped: ${row.stopped}]` : ''}`);
+  }
+  server.close();
+  if (process.env.OUT) fs.writeFileSync(process.env.OUT, JSON.stringify(rows, null, 1));
+}
+
+await main();

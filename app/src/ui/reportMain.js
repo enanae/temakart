@@ -24,15 +24,25 @@ export function matrixHtml(ws, context) {
   const table = tables[at];
   const sheets = tables.length > 1 ? `<div class="seg sheetSwitch" role="group" data-arrows aria-label="Sheet">${tables.map((t, i) => `<button class="${i === at ? 'on' : ''}" data-sheet="${i}" data-focus="sheet-${i}" aria-pressed="${i === at}">${esc(t.name)}</button>`).join('')}</div>` : '';
   const head = ['<span class="srOnly">Student</span>', ...context.groupNames.map(esc), ...table.codes.map(esc)].map((h) => `<th scope="col">${h}</th>`).join('');
-  const rows = table.rows.map((r) => `<tr><th scope="row">${esc(r.student)}</th>${r.groups.map((g) => `<td>${esc(g)}</td>`).join('')}${r.cells.map((c) => (c === CELL.NOT_CHARTED ? `<td class="small notCharted">${esc(c)}</td>` : `<td>${esc(c) || '<span class="srOnly">not indexed</span>'}</td>`)).join('')}</tr>`).join('');
+  // Six-week plan week 3: at real size, “(no summary yet)” filled hundreds
+  // of cells with the same words; a pale dash marks the cell (data-ink), and
+  // the words stay for screen readers and in the spreadsheet.
+  const cell = (c) => {
+    if (c === CELL.NOT_CHARTED) return '<td class="notCharted"><span aria-hidden="true">–</span><span class="srOnly">no summary yet</span></td>';
+    if (c.startsWith(CELL.NOT_CHARTED)) return `<td class="notCharted"><span aria-hidden="true">– </span><span class="srOnly">no summary yet</span>${esc(c.slice(CELL.NOT_CHARTED.length).replace(/^ · /, ''))}</td>`;
+    return `<td>${esc(c) || '<span class="srOnly">not indexed</span>'}</td>`;
+  };
+  // The rows are the person's data (students, their groups, their
+  // summaries), not words the app asks them to read (data-own, screenLoad).
+  const rows = table.rows.map((r) => `<tr><th scope="row">${esc(r.student)}</th>${r.groups.map((g) => `<td>${esc(g)}</td>`).join('')}${r.cells.map(cell).join('')}</tr>`).join('');
   const charted = table.rows.reduce((n, r) => n + r.cells.filter((c) => c && c !== CELL.NOT_CHARTED).length, 0);
   const cells = table.rows.reduce((n, r) => n + r.cells.filter(Boolean).length, 0);
   return `<section class="reportCat matrixReport" aria-labelledby="matrixTitle"><h4 id="matrixTitle">Framework matrix</h4>
-    <p data-help="Framework matrix">One sheet per theme, one row per student with a code of the theme, one column per code. An empty cell: the student’s answers have no such code. “No summary yet”: they have it, but it is not charted.</p>
+    <p data-help="Framework matrix">One sheet per theme, one row per student with a code of the theme, one column per code. An empty cell: the student’s answers have no such code. A dash: they have it, but no summary is written yet.</p>
     <p class="small">${charted} of ${plural(cells, 'coded cell')} on this sheet have a summary.</p>
     ${sheets}
     <div class="satTable matrixTable" tabindex="0" role="region" aria-label="${esc(table.name)}, framework matrix"><table><caption class="small">${esc(table.name)}: ${plural(table.rows.length, 'student')}</caption>
-    <thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
+    <thead><tr>${head}</tr></thead><tbody data-own>${rows}</tbody></table></div></section>`;
 }
 
 // quotesHtml(quotes, where): the quotes, as the Report step shows them.
