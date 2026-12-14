@@ -268,3 +268,6 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 .reviewBoard.sortBoard{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));overflow-x:visible} /* plan 2, D4: the piles wrap, so every pile is in reach of a drag (9 piles in one row put 6 off screen) */
 .reviewCard.decided .btn.on:disabled{background:color-mix(in srgb,var(--hl,var(--c)) 45%,var(--paper));border-color:var(--ink);color:var(--ink)}
 .reviewCol{display:grid;gap:8px;align-content:start;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--hl,var(--panel)) 14%,var(--paper))}
+/* Round 21: a list the person asked for says so, with the way back. */
+.askedLine{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+.askedLine p{margin:0}

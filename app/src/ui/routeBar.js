@@ -11,6 +11,7 @@ import { draftFacts } from './reportStep.js';
 import { inOutSvg } from './coding/helpDrawings.js';
 import { memoWhen } from './memoBlock.js';
 import { byLine } from '../core/memos.js';
+import { warnBeforeNext } from './nextWarn.js';
 
 // A step not built yet keeps its place in the method's order, without a
 // number, and says so (round 4, R17). The button's name is its visible
@@ -135,11 +136,12 @@ export function wireRoute(container, onStep, onOverview) {
   toggle.onclick = onOverview;
   const next = $('#nextStep', container);
   next.onclick = () => {
-    // A round that is due takes the slot (round 77): it names where it goes.
-    if (next.dataset.to) { go(Number(next.dataset.to)); return; }
     const current = Number($('.routeStep[aria-current]', container)?.dataset.step ?? -1);
-    const at = nextBuilt(routeSteps(container), current);
-    if (at >= 0) go(at);
+    // A round that is due takes the slot (round 77): it names where it goes.
+    const at = next.dataset.to ? Number(next.dataset.to) : nextBuilt(routeSteps(container), current);
+    if (at < 0) return;
+    if (warnBeforeNext(container, next, current, () => go(at))) return;
+    go(at);
   };
 }
 

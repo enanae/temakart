@@ -1730,3 +1730,7 @@ Your codes are kept	plain: spoken description of the round move, round 77 phrasi
 Help on …	plain: spoken name of the step’s Help, says whose Help (WCAG 2.4.6), round 77
 Braun and Clarke 2021	field: Braun and Clarke 2021 (Thematic analysis: a practical guide), familiarisation with the whole dataset; source named in the step's rule line (design round 14 Dec)
 Gale and colleagues 2013	field: Gale, Heath, Cameron, Rashid and Redwood 2013, familiarisation before the working analytical framework; source named in the step's rule line
+Back to coding	software: standard control word "Back" (Apple HIG); field: coding (Saldaña 2021). Round 21: a list asked for from the coding answer goes back there
+Back to the codebook	software: standard control word "Back" (Apple HIG); field: codebook (MacQueen et al. 1998)
+Go on anyway	software: confirmation that names the action (Apple HIG alerts, GOV.UK warning text); Ane 14 Dec: warn once, never block
+Stay on this step	software: the cancel choice named by what it does (Apple HIG alerts, Microsoft Windows dialogs)

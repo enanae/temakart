@@ -13,6 +13,7 @@ import { stepProgress, ringSvg, progressWords, isFull, isView, sampleOf, stepCou
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
+import { warnWords } from './nextWarn.js';
 
 export const WIDE = '(min-width: 1024px)';
 
@@ -156,6 +157,18 @@ function markNext(container, ws) {
   if (input >= 0 && input === round) input = -1;
   markRoundRow(container, ws, round);
   markStepRule(container, ws, step, input);
+  markWarn(next, ws, step);
+}
+
+// Round 21, Ane's "Warn once, never block" (ui/nextWarn.js): what the first
+// press of Next says, from the step's own count only. Laptop first.
+function markWarn(next, ws, step) {
+  let words = '';
+  try {
+    const count = matchMedia(WIDE).matches ? stepCount(ws, step) : null;
+    words = warnWords(count, stepRule(ws.project.method, count));
+  } catch { /* counts not ready yet */ }
+  if (words) next.dataset.warn = words; else delete next.dataset.warn;
 }
 
 // Round 78 (first-hour re-measure, 9 Dec; fresh eyes 3 of 3): at the last
