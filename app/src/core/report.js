@@ -25,6 +25,12 @@ export const PRODUCTS = Object.freeze({
   sum: 'Word counts and concordance lines',
 });
 
+const WITHOUT_AGREEMENT = Object.freeze({
+  taReliability: 'Themes with counts and quotes; no agreement between coders yet',
+  quant: 'Frequency tables; no agreement between coders yet',
+});
+const hasSecondCoder = (project) => Boolean(project.coders?.partner && !project.coders.partner.self);
+
 // What the product is built from first. groups (the default): each
 // category or theme with its quotes. matrix: the framework matrix, one
 // sheet per theme, then the themes with their quotes. words: the words
@@ -80,6 +86,9 @@ const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 // group of codes, such as "themes".
 export function productName(project) {
   const profile = profileOf(project);
+  // Week 5 (3 of 3 evaluators, quant teacher): the heading names agreement
+  // only once a second coder's coding is in; until then it says so.
+  if (WITHOUT_AGREEMENT[profile] && !hasSecondCoder(project)) return WITHOUT_AGREEMENT[profile];
   if (PRODUCTS[profile]) return PRODUCTS[profile];
   // Check walk of round 16 cause 4: Graneheim and Lundman's report is led
   // by the themes (latent content), then the categories.

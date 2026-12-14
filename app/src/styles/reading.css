@@ -103,7 +103,8 @@
 /* Design round A2: one answer reads in a part of one height that scrolls inside; the moves, field and codes under it never move between answers */
 @media (min-width:901px){.read2:not(.listMode) .answerRead{height:max(7em,calc(100vh - 500px));overflow:auto;margin-inline:-6px;padding-inline:6px}
   .read2:not(.listMode) .codeDock.dockFoot{position:static;box-shadow:none;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
-  .read2:not(.listMode) .answerRead.withUnits{height:max(6em,calc(100vh - 680px))}
+  .read2:not(.listMode) .answerRead.withUnits{height:max(6em,calc(100vh - 615px))} /* week 5: the answer in view where its meaning units are made (was max(6em, 100vh - 680px): two lines at 768 px) */
+  .read2:not(.listMode) .answerRead.withUnits.withHint{height:max(6em,calc(100vh - 655px))} /* the first answers' hint takes two lines */
   .read2 .dockFoot .moveBar{justify-content:flex-end}}
 .selectionBar{scroll-margin:12px 0 132px;position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .deidText{-webkit-touch-callout:none}

@@ -81,3 +81,16 @@ test('quantitative content analysis: the draft says what was planned and what wa
   assert.match(draft(only), /I chose to describe the counts only \(.+\), with no hypotheses and no planned tests\./);
   assert.doesNotMatch(draft(project('quant', 'krippendorff')), /hypothes|describe the counts only/);
 });
+
+test('week 5: the draft says what was not done, in brackets, instead of implying it', () => {
+  const q = project('quant', 'krippendorff', 'codes');
+  q.codes.add('a1', 'Teamwork');
+  assert.match(draft(q), /One coder did all the coding\. \[No intercoder reliability test was run/);
+  q.history.add('Added “Workload” to the codebook while coding all answers, after the reliability test');
+  assert.match(draft(q), /1 code was added to the codebook while coding all answers, after the reliability test/);
+  const m = project('qca', 'mayringInductive');
+  m.codes.add('a1', 'Teamwork');
+  assert.match(draft(m), /\[No selection criterion was written before forming categories/);
+  m.selection = { criterion: 'experiences of working across fields', abstraction: '' };
+  assert.doesNotMatch(draft(m), /No selection criterion was written/);
+});
