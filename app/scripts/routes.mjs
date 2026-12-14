@@ -465,6 +465,7 @@ async function openStep(page, run, label, useNext) {
     // rule, the first press asks; the walk goes on, as a person may.
     const warned = onScreen(page, 'Go on anyway');
     if (await warned.waitFor({ timeout: 500 }).then(() => true, () => false)) {
+      if (!run.warnedAt) await run.shot('Next step asks'); // once per route, for the library
       run.warnedAt = [...(run.warnedAt ?? []), label];
       await press(page, run, 'Go on anyway');
     }

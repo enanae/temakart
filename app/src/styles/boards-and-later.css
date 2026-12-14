@@ -536,7 +536,7 @@ body:not(.keysInUse) .paletteOpen{display:none}
 .palette .paletteLine kbd.keyHint{white-space:nowrap}
 /* Round 21 (14 Dec, Ane: warn once, never block): the first press of Next
    far from the step's rule asks once, under Next, above the page. */
-.nextWarn{position:absolute;right:0;top:calc(100% + 26px);z-index:30;max-width:420px;padding:12px 14px;background:var(--paper,#fff);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);text-align:start}
+.nextWarn{position:absolute;right:0;top:calc(100% + 26px);z-index:30;width:min(380px,90vw);box-sizing:border-box;padding:12px 14px;background:var(--paper,#fff);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);text-align:start}
 .nextWarn p{margin:0 0 10px;white-space:normal}
 .nextWarn .nav{display:flex;gap:8px;flex-wrap:wrap}
 .stepMoves:has(.nextWarn){position:relative}
