@@ -76,7 +76,7 @@ export const COMPUTER_DID = Object.freeze({
   negativeCases: ['Least typical', 'Coded answers least like the rest of their code, by their embeddings. Only you can judge whether one contradicts the code, which makes it a negative case.'],
   outliers: ['Outliers', 'Answers with no close neighbour among other students’ answers, by their embeddings.'],
   clusters: ['Clusters', 'Made by the computer from the embedding model, for an overview before coding; they are not codes or themes. Most typical answers come first in each.'],
-  mostDifferent: ['Most different', 'Opens the unread answer least like every answer you have read, as the embedding model sees them (maximum variation).'],
+  mostDifferent: ['Most different', 'Opens the unread answer least like every answer you have read, by their embeddings (maximum variation).'],
   patterns: ['Clusters and topic models', 'Clusters of answers from their embeddings, or topics from the words they share.'],
   wordCounts: ['Word frequencies', 'Words counted on this computer, by the counting rules.'],
   keywords: ['Keywords (keyness)', 'Words much more common in one group than in the others (log-likelihood).'],

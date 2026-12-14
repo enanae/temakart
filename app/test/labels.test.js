@@ -59,7 +59,8 @@ const NEVER = [
   [/\bpropos(e|es|ed|ing)\b/i, 'say "suggest" (guide: Theme suggestions)'],
   [/\bboards?\b/i, 'say "Grouping" (guide: Categories board)'],
   [/\b(close|closer|closest|similar)\s+in meaning\b/i, 'say "similar" (guide: by meaning)'],
-  [/\b(computer|model)(’s)?\s+(reads|read|readings|understands)\b|\bread by (a|the) model\b/i, 'never "the computer reads": say what it does (embeds, finds similar answers)'],
+  // Daily phrasing check, 14 Dec: "as the embedding model sees them" (sees joins reads).
+  [/\b(computer|model)(’s)?\s+(reads|read|readings|understands|sees|see)\b|\bread by (a|the) model\b/i, 'never "the computer reads": say what it does (embeds, finds similar answers)'],
   [/\b(is|was|are) sure\b|%\s*sure\b|\bsurest\b|\bsurer\b|\bhow sure\b/i, 'say "confidence" (a classifier is not sure)'],
   [/\binterview (file|text)\b/i, 'say "data file" or "answer text" (one word for the file, survey or interview)'],
   [/\bmethods draft\b|\bmethod choices draft\b/i, 'say "methods section draft" (guide)'],
