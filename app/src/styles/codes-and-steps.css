@@ -382,7 +382,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .backLink:hover{text-decoration-thickness:2px}
 @media (min-width:901px){#stepHead .btn.small{min-height:40px}}
 .route .routeStep.roundNext .n{border:2px solid var(--ink);font-weight:600} /* the row the next round goes to: its number is marked, not the row (an ink ring is focus only, backlog 7.2; fresh eyes 12 Dec read the outline as focus) */
-.route .bracketFoot .btn.roundLater{border-color:transparent;background:none}
+.route .bracketFoot .btn{border-color:transparent;background:none} /* 14 Dec: a row of the list like the steps, not a framed button (round 20) */
 .stepName{margin:0;font-size:var(--t-large);line-height:1.2}
 .stepName:focus{outline:none}
 .stepOf{white-space:nowrap}

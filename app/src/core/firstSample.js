@@ -34,6 +34,25 @@ const SOURCES = {
   'gt/constructivist': 'initial coding of early data, then focused coding of the rest (Charmaz 2014)',
 };
 
+// Design round "Show when a step is done enough" (14 Dec 2026): what the
+// method expects of its first sample, in its source's words, for the one
+// line under the step's title. Same keys as SOURCES.
+const SAMPLE_RULES = {
+  'qca/mayringInductive': 'Mayring 2014: code the first sample, then revise the categories',
+  dca: 'Hsieh and Shannon 2005: code the first sample, then revise the codebook',
+  hyb: 'Fereday and Muir-Cochrane 2006: test the codebook on the first sample',
+  fw: 'Gale and colleagues 2013: code the first sample, then write the framework',
+  'quant/emergent': 'Neuendorf 2017: draft the codebook on the first sample',
+  'ta/codebook': 'King 2012: code the first sample, then revise the template',
+  'gt/constructivist': 'Charmaz 2014: initial coding on the first sample, then focused coding',
+};
+
+// The rule for a method ({ id, kind }) with a first sample, or null.
+export function sampleRuleOf(method) {
+  if (!method) return null;
+  return SAMPLE_RULES[`${method.id}/${method.kind}`] ?? SAMPLE_RULES[method.id] ?? null;
+}
+
 // The source sentence for a method ({ id, kind }), or null for the whole file.
 export function sampleSourceOf(method) {
   if (!method) return null;

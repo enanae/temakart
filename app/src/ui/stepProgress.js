@@ -10,6 +10,7 @@ import { shownGroups } from '../core/groupRuns.js';
 import { wordRows } from './shownText.js';
 import { hasAnalysis } from '../core/analysis.js';
 import { keepsImportedApart } from '../core/patterns.js';
+import { sampleRuleOf } from '../core/firstSample.js';
 
 // { share } for a step that has a count (0 to 1), or { worked } for one
 // that has none; worked is true once work was saved on that step (or, for
@@ -88,6 +89,26 @@ export function stepCount(ws, step) {
   // material; here the first sample is that part (A5, decide-now).
   const revise = inSample && project.method?.kind === 'mayringInductive';
   return { done, of: answers.length, unit: 'answer', end: revise ? 'then revise' : inSample ? 'sample coded' : 'all coded' };
+}
+
+// Design round "Show when a step is done enough" (14 Dec 2026; round 20
+// fresh eyes, trust 3, 2, 3: "is moving on now allowed, or a mistake?").
+// What the method expects before the next step, said once, in its source's
+// words where the source says it, else in plain words with no name put to
+// them. method: { id, kind }; count: stepCount's answer.
+const READ_ALL = {
+  'ta/reflexive': 'Braun and Clarke 2021', 'qca/eloKyngas': 'Elo and Kyngäs 2008', 'qca/graneheim': 'Graneheim and Lundman 2004',
+  'qca/malterud': 'Malterud 2012', fw: 'Gale and colleagues 2013',
+};
+export function stepRule(method, count) {
+  if (!count) return '';
+  if (count.end === 'sample read') return 'read the first sample once before you code it';
+  if (count.end === 'all read once') {
+    const who = method && (READ_ALL[`${method.id}/${method.kind}`] ?? READ_ALL[method.id]);
+    return `${who ? `${who}: r` : 'r'}ead every answer once before you code`;
+  }
+  if (count.end === 'then revise' || count.end === 'sample coded') return sampleRuleOf(method) ?? 'code the first sample, then the remaining answers';
+  return method?.id === 'ta' && method.kind === 'reflexive' ? 'Braun and Clarke 2021: code across the whole dataset' : 'code every answer';
 }
 
 // The first sample's answers while there is one, else null.

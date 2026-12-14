@@ -26,5 +26,5 @@ test('each model\'s longest input is the one its tokenizer cuts at', () => {
 test('the coding step counts in the step list\'s unit, not in answers read', async () => {
   const { $ } = await codingScreen({ method: { id: 'ta', kind: 'reflexive' }, answers: madeUp(), step: 'Coding' });
   assert.equal($('#progress').textContent, '0 of 8 answers coded');
-  assert.match(allCss(), /\.work:has\(\.nextRuler\) #progress\{display:none\}/);
+  assert.match(allCss(), /\.work:has\(\.stepRule\) #progress\{display:none\}/);
 });
