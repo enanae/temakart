@@ -71,9 +71,10 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
-        # Week 3: one job per group of sizes, so the real-size laptop walks
-        # (three files) fit the time limit side by side.
-        sizes: [laptop, 'laptopShort,laptopSurvey', phone]
+        # Week 3: one job per size, so the real-size laptop walks
+        # (three files) fit the time limit side by side; the two survey sizes
+        # together ran past 40 minutes.
+        sizes: [laptop, laptopShort, laptopSurvey, phone]
     defaults:
       run:
         working-directory: app
