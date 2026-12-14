@@ -137,7 +137,7 @@ function sideView(ws) {
 function sidePanel(ws) {
   const view = sideView(ws);
   const codes = ws.project.codes.countsByStudent((id) => ws.studentOf(id)).length;
-  const tab = (id, label) => `<button role="tab" id="side-${id}" class="${view === id ? 'on' : ''}" aria-selected="${view === id}" aria-controls="sidePanel" data-side="${id}" data-focus="side-${id}">${label}</button>`;
+  const tab = (id, label) => `<button role="tab" id="side-${id}"${id === 'similar' ? ' data-computer="similar"' : ''} class="${view === id ? 'on' : ''}" aria-selected="${view === id}" aria-controls="sidePanel" data-side="${id}" data-focus="side-${id}">${label}</button>`;
   const pages = studentPages(ws).length;
   const student = pages > 1 ? tab('student', `This student <span class="n">${pages}</span>`) : '';
   const form = formOn(ws);
@@ -248,7 +248,7 @@ export function renderReadCodeTab(body, ws) {
       <div class="nav moveBar">
         ${backButton(ws)}
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${key('J')}</button>
-        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${waitingAttrs(ws)}>Most different ${key('D')}</button>
+        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-computer="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${waitingAttrs(ws)}>Most different ${key('D')}</button>
       </div>
     </div>`;
   const reading = `<div class="meta">${metaLine(ws)}</div>${criterionLine(ws)}

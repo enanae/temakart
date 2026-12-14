@@ -164,8 +164,9 @@ function viewSwitch(ws) {
   const views = (usesVariables(ws.project.method) ? [['variables', 'Variables by group', null], ...VIEWS.slice(2)] : own).filter(([, , tool]) => !tool || corpusToolOn(ws.project, tool));
   // Method variants, item 4: a kept clustering or topic run, counted by group.
   const run = keptRun(ws.project);
-  if (run) views.push(['clusters', clustersViewLabel(run), null]);
-  return `<div class="seg cmpView" role="group" data-arrows aria-label="Show">${views.map(([id, label]) => `<button class="${view === id ? 'on' : ''}" data-view="${id}" data-focus="view-${id}" aria-pressed="${view === id}">${label}</button>`).join('')}</div>`;
+  if (run) views.push(['clusters', clustersViewLabel(run), 'patterns']);
+  // A view the computer makes is named in Help (data-computer).
+  return `<div class="seg cmpView" role="group" data-arrows aria-label="Show">${views.map(([id, label, tool]) => `<button class="${view === id ? 'on' : ''}" data-view="${id}" data-focus="view-${id}" aria-pressed="${view === id}"${tool ? ` data-computer="${tool}"` : ''}>${label}</button>`).join('')}</div>`;
 }
 
 function wireViews(body, ws) {

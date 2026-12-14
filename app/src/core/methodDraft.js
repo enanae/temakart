@@ -365,8 +365,10 @@ export function methodDraft(project, facts) {
   // Expert review A13, F4: where the kind reads with the groups in view.
   const groupsIn = rulesOf(project.method).groupsIn;
   if (facts.groupNames.length && groupsIn.length) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} in view while ${groupsIn.includes('code') ? 'coding and charting' : 'charting'}, as ${groupsIn.includes('code') ? 'abductive analysis reads variation across cases (Timmermans and Tavory 2012)' : 'the framework method charts with each case’s attributes (Gale and colleagues 2013)'}.`, [], [...READ, 'frameworkMatrix']);
-  if (facts.groupNames.length && facts.toolOn('groupsHidden')) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} hidden while coding (blind coding) and shown only when comparing groups.`, [], [...READ, 'compare']);
-  else if (facts.groupNames.length) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} shown while coding (blind coding was off).`, [], [...READ, 'compare']);
+  // The coding screen hides the groups unless the kind reads with them in
+  // view (rulesOf groupsIn, as CodingWorkspace.groupsShownHere), so the
+  // draft says what the screen did.
+  if (facts.groupNames.length && !groupsIn.includes('code')) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} hidden while coding (blind coding) and shown only when comparing groups.`, [], [...READ, 'compare']);
 
   const replaced = Object.keys(project.deid.replaced).length;
   if (replaced) say(`Before reporting, ${count(replaced, 'word or phrase', 'words or phrases')} that could identify a student ${replaced === 1 ? 'was' : 'were'} replaced with placeholders such as [person 1]. The data are pseudonymised, not anonymised: the original file still exists.`, [], ['deidentify']);

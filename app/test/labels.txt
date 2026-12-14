@@ -487,6 +487,7 @@ Methodological orientation and theory	field: COREQ item 9 (Tong, Sainsbury and C
 Methods	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
 Methods section draft	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
 More like these	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
+Most different	field: Patton 2015, maximum variation sampling; guide (Next most different)
 Most different …	plain: the things in the data file (answer, student, question); interview only on transcript files
 Most similar answers	guide (Similar answers)
 Most used words	guide (kept list: Stop words, Word frequencies; AntConc word list settings)

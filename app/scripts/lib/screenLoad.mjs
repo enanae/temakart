@@ -31,8 +31,9 @@ const WHAT = {
 };
 
 // The parts of a screen over its limits, in words.
+// The survey table on a laptop (routes.mjs, laptopShort) has the laptop's limits.
 export function overLimits(counts, size, screen = '') {
-  return Object.entries((screen === FRAME ? FRAME_LIMITS : LIMITS)[size])
+  return Object.entries((screen === FRAME ? FRAME_LIMITS : LIMITS)[size === 'laptopShort' ? 'laptop' : size])
     .filter(([key, most]) => counts[key] > most)
     .map(([key, most]) => `${counts[key]} ${WHAT[key]} (limit ${most})`);
 }

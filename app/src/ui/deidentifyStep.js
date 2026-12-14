@@ -193,7 +193,7 @@ export function renderDeidentifyStep(body, ws) {
   const groups = groupRows(rows);
   body.innerHTML = `<div class="deidStep">
     <h2 class="toolHead">De-identify</h2>
-    <p data-help="">Words that may identify a student, found on this computer by simple rules. The original file always keeps the real words, so the result is pseudonymised, not anonymised.</p>
+    <p data-help="">The original file always keeps the real words, so the result is pseudonymised, not anonymised.</p>
     <p data-help="How the words are found" data-computer="deidentify">The rules look at the answers and at your own text: memos, code names, definitions and what separates your categories. The rules can miss things, such as “the only Sámi student in my class”, so add those yourself, here or by selecting the words in any answer while you read and choosing Replace with a placeholder.</p>
     <p data-help="Placeholders">Replace shows a placeholder such as [person 1], numbered within each student’s answers, here and in every export. The original file keeps the word, and similar answers are found from the original words.</p>
     <div class="deidCols"><div class="deidSide">
