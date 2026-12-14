@@ -175,6 +175,8 @@ export function methodDraft(project, facts) {
   // Design round 54 (Mayring, inductive): the criterion and level set
   // before categories were formed, in the person's words.
   const { criterion, abstraction } = project.selection ?? {};
+  // Week 5 (method teacher): the draft never implies a criterion that was not written.
+  if (!criterion && project.method?.kind === 'mayringInductive') say('[No selection criterion was written before forming categories (Mayring 2014): write it on the first step, or say here why not.]', [], ['codeCards']);
   if (criterion || abstraction) say(`Before forming categories, I wrote ${[criterion && `the selection criterion (${criterion})`, abstraction && `the level of abstraction (${abstraction})`].filter(Boolean).join(' and ')} (Mayring 2014).`, [], ['codeCards']);
   if (project.expectation?.text) say(`Before reading the answers, I wrote down my preconceptions about what I expected to find (${date(project.expectation.at)}), to make my own assumptions visible.`, [9], ['preconceptions']);
 
@@ -302,7 +304,7 @@ export function methodDraft(project, facts) {
   else if (partner?.self) say(`To check intracoder agreement (Mayring 2014), I coded ${sampleWords} again some time later without seeing my first codes, and compared the two codings; each difference was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
   else if (partner && !scored) say(`A second reader${partner.name ? ` (${partner.name})` : ''} coded ${sampleWords} on their own; we laid the two codings side by side and discussed each difference. No agreement score was computed: ${agreementRule(project.method).why}`, [24], ['intercoder']);
   else if (partner) say(`Two coders coded ${sampleWords} independently; each disagreement was settled one at a time and written in the audit trail.${scores ? ` ${scores}.` : ''}`, [24], ['intercoder']);
-  else if (codes) say('One coder did all the coding.', [24], ['intercoder'], quant ? [3, 4] : []);
+  else if (codes) say(`One coder did all the coding.${quant ? ' [No intercoder reliability test was run, so the codebook’s agreement is untested (Krippendorff 2019): run the test, or say here why not.]' : ''}`, [24], ['intercoder'], quant ? [3, 4] : []);
   // Design round 56: the draft says the procedure that was tested, from
   // what was kept: the bar and when it was set, whether the sample held
   // answers already used, and the codings the test did not include.

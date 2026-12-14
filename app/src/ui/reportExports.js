@@ -2,6 +2,7 @@
 // export (B3). The check opens in place under the button that was
 // pressed; it warns and never blocks. A file is made in this browser and
 // saved to this computer only.
+import { deidCount } from './stepProgress.js';
 import { wordHeadOf } from './lexicon.js';
 import { $, $$, esc } from './dom.js';
 import { saveFile, datedName } from './saveFile.js';
@@ -241,8 +242,16 @@ export function exportsHtml(ws, context) {
   }).join('');
   const saved = ws.reportSaved ? `<p class="small" role="status">Saved to this computer only: ${esc(ws.reportSaved)}.</p>` : '';
   return `<h3 id="exportsTitle">Exports</h3>
-    <p class="small">Each file is checked for words that may identify a student, made in this browser and saved to this computer only; nothing is sent.</p>
+    <p class="small">${deidLeftHtml(ws)}Each file is checked for words that may identify a student, made in this browser and saved to this computer only; nothing is sent.</p>
     ${saved}<ul class="exportList">${items}</ul>`;
+}
+
+// Week 5 (3 of 3 evaluators): De-identify's unchecked words are said where
+// the data leaves the tool, not only on step 1. A warning; nothing waits on it.
+function deidLeftHtml(ws) {
+  const count = deidCount(ws);
+  const left = count ? count.of - count.done : 0;
+  return left ? `De-identify has ${left.toLocaleString('en-GB')} found word${left === 1 ? '' : 's'} not checked yet. ` : '';
 }
 
 // Embeddings go in only when asked for, with what they are and why to

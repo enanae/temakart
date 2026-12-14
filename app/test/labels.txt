@@ -1744,3 +1744,5 @@ Showed answers close to “…”	field: audit trail line (Lincoln and Guba 1985
 Showed answers similar to …	field: audit trail line (Lincoln and Guba 1985), past tense of showing similar answers
 Not this for “…”: …	field: audit trail line (Lincoln and Guba 1985) for the "Not this" decision (Braun and Clarke 2021, reviewing themes)
 Groups of answers	plain: screen-reader name of the list of groups in Familiarisation; the screen says "groups" (long lists, design round 24)
+One coder did all the coding.…	plain: methods section draft sentence from what was done (round 33); bracket for the writer when no reliability test was run (Krippendorff 2019, week 5)
+Frequency tables; no agreement between coders yet	field: frequency table per variable, Neuendorf 2017; says no intercoder agreement exists yet (week 5)
