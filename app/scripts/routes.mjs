@@ -386,7 +386,8 @@ async function checkStill(page, run, screen, target, what, { key = null } = {}) 
 // Week 5: a priori quantitative coding says once that a typed name is not
 // in the codebook; Apply code again adds it, as a person who means it would.
 async function applyAgainIfAsked(page, device, seen) {
-  const said = await page.locator('#codeError').filter({ visible: true }).first().innerText().catch(() => '');
+  // Read at once: an empty error line is not visible, and waiting for it would hold the check.
+  const said = await page.evaluate(() => document.querySelector('#codeError')?.textContent ?? '');
   if (!/^Not in the codebook/.test(said)) return;
   seen.add('a name not in a fixed codebook is said once');
   await page.locator('#codeField').focus();
