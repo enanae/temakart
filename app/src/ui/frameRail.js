@@ -9,11 +9,11 @@
 import { $, $$, esc } from './dom.js';
 import { methodById, kindOf } from '../core/methods.js';
 import { stepStatus } from './stepStatus.js';
-import { stepProgress, ringSvg, progressWords, isFull, isView, sampleOf, stepCount, stepRule } from './stepProgress.js';
+import { deidCount, stepProgress, ringSvg, progressWords, isFull, isView, sampleOf, stepCount, stepRule } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
-import { warnWords, emptyWords } from './nextWarn.js';
+import { warnWords, emptyWords, methodSays, FAR } from './nextWarn.js';
 
 export const WIDE = '(min-width: 1024px)';
 
@@ -171,21 +171,47 @@ function markWarn(next, ws, step) {
     }
   } catch { /* counts not ready yet */ }
   if (words) next.dataset.warn = words; else delete next.dataset.warn;
+  const { says, go } = words ? methodSays(ws.project.method, situationOf(step, words)) : {};
+  if (says) { next.dataset.says = says; next.dataset.goOn = go; } else { delete next.dataset.says; delete next.dataset.goOn; }
+}
+
+// Which of the method's answers fits the step being left (week 4).
+function situationOf(step, words) {
+  if (step.tool === 'familiarisation') return 'read';
+  if (step.tool === 'deidentify') return 'deidentify';
+  if (step.tool === 'hypotheses') return 'hypotheses';
+  if (step.tool === 'readCode' || step.tool === 'preliminaryCoding') return 'code';
+  if (words === NO_CRITERION) return 'criterion';
+  return 'other';
 }
 
 // A step with no count of its own, left with nothing done. Views (reading
 // is their work) and De-identify (a file with no names is done untouched,
 // see thinInput) are never asked about.
+const NO_CRITERION = 'No selection criterion written yet.';
+
 function untouched(ws, step) {
-  if (isView(step.tool) || step.tool === 'deidentify' || !step.number) return '';
+  if (step.tool === 'deidentify') return uncheckedWords(ws);
+  if (isView(step.tool) || !step.number) return '';
   // Mayring 2014: before inductive category formation the step's work is
   // the selection criterion, not codes (re-read, 14 Dec: "No codes in the
   // codebook yet" named the next step's work).
   if (step.tool === 'codeCards' && ws.project.method?.kind === 'mayringInductive' && beforeCoding(ws, step)) {
-    return ws.project.selection?.criterion?.trim() ? '' : 'No selection criterion written yet.';
+    return ws.project.selection?.criterion?.trim() ? '' : NO_CRITERION;
   }
   const progress = stepProgress(ws, step);
   return progress.share === undefined && !progress.worked ? emptyWords(step.tool) : '';
+}
+
+// Week 4 (fresh eyes, about 11 of 18 reads): De-identify was left at 0 of
+// 15 found words with nothing said, and a name showed up two steps later.
+// It asks like any step far from done; a file with no names found is done
+// untouched and never asks.
+function uncheckedWords(ws) {
+  const count = deidCount(ws);
+  if (!count?.of || count.done / count.of >= FAR) return '';
+  const left = count.of - count.done;
+  return `${left.toLocaleString('en-GB')} found word${left === 1 ? '' : 's'} not checked yet.`;
 }
 
 function beforeCoding(ws, step) {

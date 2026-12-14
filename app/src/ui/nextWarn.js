@@ -2,7 +2,8 @@
 // decoration, nothing reacts when I skip"). Ane chose "Warn once, never
 // block" (card, 14 Dec): the first press of Next on a step whose own count
 // is under half way says how far it is and what the method expects, with
-// "Stay on this step" as the default; one more press goes on. Nothing is gated
+// "Stay on this step" as the default; one more press goes on. Week 4: it
+// also says what the method's source says about going on (methodSays). Nothing is gated
 // (Ane, 7 Dec). Once per step for the visit: a second press is not asked.
 import { $, esc } from './dom.js';
 
@@ -26,6 +27,46 @@ export function warnWords(count, rule) {
   return rule ? `${said} ${rule[0].toUpperCase()}${rule.slice(1)}.` : said;
 }
 
+// Six-week plan, week 4 (14 Dec 2026): a hold, the method's own answer and
+// a reason for the audit trail were met by six fresh readers, 19 users and
+// two method teachers. The hold lifted no one's sense of whether moving on
+// is all right (2.5 against 2.8 today) and annoyed 9 of 18 users; the
+// method's answer was picked by 11 of 18. So the warning says what the
+// method's source says about going on now, and what going on costs where
+// the source names a cost. Sources checked by the teachers; a method with
+// none says only what the app does: steps can be revisited.
+const REVISIT = 'Steps can be revisited: you can come back to this step.';
+const LATER = 'Go on, come back later';
+const SAYS = {
+  read: {
+    ta: 'Braun and Clarke 2021: the phases are recursive, so you can come back to reading.',
+    'qca/graneheim': 'Graneheim, Lindgren and Lundman 2017: the analysis moves back and forth between the whole and its parts.',
+    fw: 'Gale and colleagues 2013: with much data, familiarisation can be on a selection of it.',
+  },
+  criterion: {
+    'qca/mayringInductive': ['Mayring 2014: categories are formed by applying the criterion, so it comes first. A first version is enough; you revise it after the first sample.', 'Go on without it'],
+  },
+  hypotheses: {
+    quant: ['Neuendorf 2017: hypotheses or research questions come before the codebook. Written after coding, they can only be explored, not tested.', 'Go on without them'],
+  },
+  code: {
+    gt: 'Charmaz 2014: you can move back and forth between initial and focused coding.',
+  },
+  deidentify: {
+    any: 'Words left unchecked stay as written in your quotes and exports.',
+  },
+};
+
+// What the method says about going on now, and the words of the button
+// that goes on. method: { id, kind }; situation: read, criterion,
+// hypotheses, code, deidentify or other.
+export function methodSays(method, situation) {
+  const table = SAYS[situation] ?? {};
+  const found = (method && (table[`${method.id}/${method.kind}`] ?? table[method.id])) ?? table.any;
+  if (!found) return { says: REVISIT, go: LATER };
+  return Array.isArray(found) ? { says: found[0], go: found[1] } : { says: found, go: LATER };
+}
+
 const warned = new WeakMap(); // Next button (one per screen drawn) -> step indexes asked about
 
 // true when the press was taken by the warning (it is shown now);
@@ -43,8 +84,9 @@ export function warnBeforeNext(container, next, current, go) {
   // Re-read (14 Dec): a coloured, focused "Go on anyway" read as the app
   // pushing on. Neither choice is coloured; staying is the focused default
   // (Apple HIG alerts: the safe choice is the default); going on is one
-  // press on Go on anyway or on Next again.
-  box.innerHTML = `<p>${esc(words)}</p><div class="nav"><button class="btn small" id="nextWarnStay" data-focus="nextWarnStay">Stay on this step</button><button class="btn small" id="nextWarnGo" data-focus="nextWarnGo">Go on anyway</button></div>`;
+  // press on the go-on button or on Next again.
+  const says = next.dataset.says ? `<p>${esc(next.dataset.says)}</p>` : '';
+  box.innerHTML = `<p>${esc(words)}</p>${says}<div class="nav"><button class="btn small" id="nextWarnStay" data-focus="nextWarnStay">Stay on this step</button><button class="btn small" id="nextWarnGo" data-focus="nextWarnGo">${esc(next.dataset.goOn || LATER)}</button></div>`;
   closeWarn(container);
   next.closest('.stepMoves')?.append(box);
   $('#nextWarnGo', box).onclick = () => { closeWarn(container); go(); };
