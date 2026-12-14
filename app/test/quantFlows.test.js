@@ -8,11 +8,11 @@ import { HypothesisBook, holm, wilson, reliabilitySampleSize, hypothesisText, co
 import { Project } from '../src/core/project.js';
 import { setSample } from '../src/core/coders.js';
 
-test('quantitative content analysis has an a priori and an emergent kind, both with Hypotheses before Code all answers', () => {
+test('quantitative content analysis has an a priori kind with Hypotheses first and an emergent kind with them before Code all answers', () => {
   const quant = methodById('quant');
   assert.deepEqual(quant.kinds.map((k) => k.name), ['A priori coding', 'Emergent coding']);
   const apriori = presetFor('quant', 'krippendorff').steps.map(([, tool]) => tool);
-  assert.deepEqual(apriori, ['codeCards', 'intercoder', 'hypotheses', 'readCode', 'compare', 'report']);
+  assert.deepEqual(apriori, ['hypotheses', 'codeCards', 'intercoder', 'readCode', 'compare', 'report']); // round 20 cause 3: Neuendorf 2017
   const emergent = presetFor('quant', 'emergent');
   assert.deepEqual(emergent.steps.map(([, tool]) => tool), ['preliminaryCoding', 'codeCards', 'intercoder', 'hypotheses', 'readCode', 'compare', 'report']);
   // The loop drafts on the sample, then revises with the coders.
@@ -103,4 +103,27 @@ test('the reliability sample leaves out the first sample’s students and keeps 
   assert.match(project.history.entries.at(-1).text, /outside the first sample of 2 students/);
   const saved = Project.fromJSON(JSON.parse(JSON.stringify(project.toJSON())));
   assert.deepEqual(saved.coders.sample.skip, ['s1', 's2']);
+});
+
+test('a project saved on a priori coding before routes version 19 reopens on the same step', async () => {
+  const { moveSavedStep } = await import('../src/core/stepMigration.js');
+  const { routeOf } = await import('../src/core/route.js');
+  const project = new Project();
+  project.method = { id: 'quant', kind: 'krippendorff', called: 'codes', tools: {}, added: [] };
+  project.help = 'after';
+  const now = routeOf(project).map((s) => s.tool);
+  assert.deepEqual(now.slice(0, 4), ['deidentify', 'hypotheses', 'codeCards', 'intercoder']);
+  // Saved on Code all answers: step 4 of the old route (de-identify,
+  // codebook, intercoder, hypotheses, code all answers).
+  project.step = 4;
+  moveSavedStep(project, Date.now(), 18);
+  assert.equal(now[project.step], 'readCode');
+  // Saved on the Hypotheses step (old step 3).
+  project.step = 3;
+  moveSavedStep(project, Date.now(), 18);
+  assert.equal(now[project.step], 'hypotheses');
+  // Saved with version 19: left alone.
+  project.step = 3;
+  moveSavedStep(project, Date.now(), 19);
+  assert.equal(project.step, 3);
 });

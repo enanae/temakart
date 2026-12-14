@@ -2,9 +2,10 @@
 // quantitative content analysis. Riffe, Lacy, Watson and Fico (2019, ch. 3)
 // and Neuendorf (2017, ch. 4) write the hypotheses before the main coding,
 // and test those; a test chosen after looking at the tables is exploratory
-// (Tukey 1977). The Hypotheses step comes just before "Code all answers",
-// so that in emergent coding the variables already exist when it is
-// written. Each hypothesis names one comparison the tables can show: a
+// (Tukey 1977). In emergent coding the Hypotheses step comes just before
+// "Code all answers", once the variables exist; in a priori coding it comes
+// first, and a hypothesis can name a variable the codebook will define
+// (Neuendorf 2017, flowchart steps 1 to 4; round 20 cause 3). Each hypothesis names one comparison the tables can show: a
 // variable or yes-or-no code, by a group column or by another code, in one
 // question or all. With no hypotheses the study describes: shares with
 // 95 % intervals, and a test only when asked for, labelled exploratory.

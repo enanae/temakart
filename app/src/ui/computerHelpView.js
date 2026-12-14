@@ -13,7 +13,10 @@ import { toolById } from '../core/methods.js';
 // in words. The three dots and their key above the list read as a slider
 // and as page dots to every fresh reader, on the screen with the most at
 // stake; words need no key.
-const STOP_WORDS = { first: 'first', while: 'while you read', after: 'after you code' };
+// Round 20 (cause 3): "after you code" made a reflexive reader ask whether
+// the computer steps in; at this stop it shows things only when you open
+// them (core/computerHelp.js stopFrom), so the words say that.
+const STOP_WORDS = { first: 'first', while: 'while you read', after: 'when you ask' };
 export function stopWordsHtml(ids) {
   const words = STOPS.filter((s) => ids.includes(s.id)).map((s) => STOP_WORDS[s.id]);
   if (!words.length) return '';

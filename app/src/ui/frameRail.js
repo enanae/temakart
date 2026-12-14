@@ -316,9 +316,14 @@ function markCountLine(container, ws) {
 }
 
 // The coding screen knows its counts; the other screen has none to give.
+// Under a bracket that names the first sample, a step's count does not
+// name it again (round 20: words in view).
 function measureOf(ws, step) {
   if (!ws.answers) return '';
-  try { return stepStatus(ws, step); } catch { return ''; }
+  const bracket = matchMedia(WIDE).matches && bracketOf(ws.routeNav.steps, ws.project.activeSample);
+  const at = ws.routeNav.steps.indexOf(step);
+  const under = Boolean(bracket) && at >= bracket.from && at <= bracket.to;
+  try { return stepStatus(ws, step, { underBracket: under }); } catch { return ''; }
 }
 
 // Memos, Method and Audit trail: at the foot of the list on a laptop,

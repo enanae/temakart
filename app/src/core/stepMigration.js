@@ -57,6 +57,9 @@
 //   after the coding (Mayring deductive). The routes before are worked out
 //   from a copy of the project with the old defaults and the kinds'
 //   stepsBefore16.
+// - Routes version 19 (round 20 cause 3, 14 Dec): a priori quantitative
+//   content analysis writes its hypotheses first, before the codebook
+//   (Neuendorf 2017); they came just before Code all answers until then.
 // - Routes version 18 (returning-user walk, 9 Dec, option A): Åkerlind's
 //   whole accounts are sorted into categories of description on the
 //   accounts board; Read and code whole answers and Draft categories left
@@ -147,6 +150,15 @@ const ROUTES_BEFORE_VERSION_13 = { 'quant/krippendorff': without('hypotheses') }
 // Before version 15 (design round 56): the tools switched on then, which
 // every older route was without.
 const NEW_IN_15 = { 'dca/hsiehShannon': ['negativeCases'], 'dca/mayringDeductive': ['noCodeFits', 'negativeCases'], 'ta/codebook': ['noCodeFits'] };
+// Version 19 (round 20 cause 3): a priori coding had Hypotheses just
+// before Code all answers.
+const ROUTES_BEFORE_VERSION_19 = {
+  'quant/krippendorff': (now) => {
+    const rest = now.filter((tool) => tool !== 'hypotheses');
+    const at = rest.indexOf('readCode');
+    return now.includes('hypotheses') && at >= 0 ? [...rest.slice(0, at), 'hypotheses', ...rest.slice(at)] : null;
+  },
+};
 // Version 17 (design round 60, H2): Fereday's test with a second coder.
 const NEW_IN_17 = { 'hyb/fereday': ['intercoder'] };
 // Version 18 (returning-user walk, option A): Åkerlind's accounts are
@@ -218,7 +230,13 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
-  // Version 18, the newest: Åkerlind without the coding steps.
+  // Version 19, the newest: a priori coding's hypotheses first.
+  const before19 = ROUTES_BEFORE_VERSION_19[key]?.(later);
+  if (before19) {
+    if (!(routesVersion >= 19)) worked.unshift(before19);
+    later = before19;
+  }
+  // Version 18: Åkerlind without the coding steps.
   const before18 = ROUTES_BEFORE_VERSION_18[key]?.(later);
   if (before18) {
     if (!(routesVersion >= 18)) worked.unshift(before18);

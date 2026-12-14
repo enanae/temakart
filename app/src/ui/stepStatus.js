@@ -13,15 +13,16 @@ const num = (n) => n.toLocaleString('en-GB');
 
 // How far a step is, from counts the project already keeps; nothing for
 // a step whose progress has no count.
-export function stepStatus(ws, step) {
+export function stepStatus(ws, step, { underBracket = false } = {}) {
   const coded = keepsImportedApart(ws.project.method) ? ws.project.ownCodedCount() : ws.project.codes.byAnswer.size;
   const total = ws.answers.length;
   if (step.tool === 'deidentify') return ws.wordsLeft ? `${plural(ws.wordsLeft, 'word')} to check` : 'all words checked';
   const inSample = sampleOf(ws);
+  const sampleWords = inSample && !underBracket ? ' in the first sample' : '';
   if (step.tool === 'familiarisation') {
     // Round 16 cause A: the reader's own count, in the unit it reads in.
     const p = familiarisationProgress(ws);
-    return `${num(p.done)} of ${plural(p.of, p.unit)} read${inSample ? ' in the first sample' : ''}`;
+    return `${num(p.done)} of ${plural(p.of, p.unit)} read${sampleWords}`;
   }
   if (step.tool === 'readCode' && ws.project.codingPattern !== null) {
     // Design round 31: reading a pattern has no total to finish; guided
@@ -40,7 +41,7 @@ export function stepStatus(ws, step) {
     // does not wrap and push the steps under it at the first code (stillness).
     const codes = ws.keepsCodebook() ? 0 : keepsImportedApart(ws.project.method) ? ws.project.ownCodeCount() : codebookCounts(ws.project).codes;
     const done = inSample ? inSample.filter((a) => ws.project.codes.codesOf(a.id).length).length : coded;
-    return `${num(done)} of ${num(inSample ? inSample.length : total)} answers coded${inSample ? ' in the first sample' : ''}${ws.keepsCodebook() ? '' : `, ${plural(codes, 'code')}`}`;
+    return `${num(done)} of ${num(inSample ? inSample.length : total)} answers coded${sampleWords}${ws.keepsCodebook() ? '' : `, ${plural(codes, 'code')}`}`;
   }
   if (step.tool === 'hypotheses') {
     // Design round 53.
