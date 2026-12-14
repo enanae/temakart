@@ -383,7 +383,7 @@ async function checkStill(page, run, screen, target, what, { key = null } = {}) 
 // Codes a few answers on the first coding step, and tries what PRs 148-158
 // put there: Apply code on a similar answer, Why these?, a code's close answers,
 // and the short-answer list.
-async function codeSome(page, device, run, waitForMeaning) {
+async function codeSome(page, device, run, waitForMeaning, shoot = async () => {}) {
   const seen = run.seen;
   const field = onScreen(page, /^Code for /, 'combobox');
   run.coded = true;
@@ -408,6 +408,7 @@ async function codeSome(page, device, run, waitForMeaning) {
     await page.keyboard.press(device.short ? 'Shift+Enter' : 'Enter');
     await sleep(400);
   }
+  await shoot();
   if (!device.short) await checkCodesBesideField(page, run, await page.locator('#stepName').first().innerText().catch(() => 'coding'));
   if (!device.short) run.hands = { screen, ...await measureCodingScreen(page) };
   // 8 Dec (Ane): after a click on Next answer, typing goes into the code field;
@@ -619,8 +620,10 @@ async function walkRoute(page, device, run, waitForMeaning) {
       coded = true;
       run.codedAt = state.name;
       if (!device.short) await checkSmallLaptop(page, run, state.name);
-      await codeSome(page, device, run, waitForMeaning);
-      await run.shot(`${state.name}, coded`);
+      // Six-week plan, week 5: the picture shows the reader's own codes,
+      // taken before the check's extra presses (the keys-only code, a code's
+      // close answers), which readers took for work they had not done.
+      await codeSome(page, device, run, waitForMeaning, () => run.shot(`${state.name}, coded`));
       // The code's close answers and Why these? open other places; come back.
       const now = await stepState(page);
       if (now.at !== state.at || await page.locator('.atHome, .offRoute').count()) {

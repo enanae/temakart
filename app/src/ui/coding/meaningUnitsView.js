@@ -11,17 +11,26 @@ import { rulesFor } from '../../core/kindRules.js';
 import { toolOn } from '../../core/route.js';
 import { UNIT_ROLES, REASONS, REASON_NAMES, reasonsFor, meaningUnitsOf, condensedOf, relevanceOf, unitCounts, wholeUnit } from '../../core/meaningUnits.js';
 import { partsOf, placeWords } from './parts.js';
+import { hasSentences } from './readCode/similar.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 export const condenses = (ws) => rulesFor(ws.project).condense === 'on';
+// Design round 59 turned sentence choosing off on short survey files; where
+// the kind condenses meaning units, choosing a sentence is its core move, so
+// it stays on (week 5: Graneheim readers could not see how to split an
+// answer). One-sentence answers offer no sentences either way.
+export const choosesSentences = (ws) => condenses(ws) || !ws.isSurveyFile();
 export const marksNotRelevant = (ws) => Boolean(ws.project.method) && (toolOn(ws.project, 'noCodeFits') || rulesFor(ws.project).relevance === 'selection criterion');
 const fieldId = (unit) => `condensed-${unit.segment ?? 'whole'}`;
 
 // Walk change 2: one line under the field on the first answers (it
 // changes only on moving to another answer, so nothing moves while coding).
+// Six-week plan, week 5: Graneheim readers could not see how to split an
+// answer, so the hint starts with it where the answer has sentences to choose.
 function hintHtml(ws) {
   if ((ws.project.judgedAnswers?.size ?? 0) >= 3) return '';
-  return '<p class="small condenseHint" id="condenseHint">The meaning unit in fewer words, close to the text. It may stay empty: not all texts need to be condensed. Enter or Esc goes on to the code.</p>';
+  const split = choosesSentences(ws) && hasSentences(ws.answer(ws.current).text) ? 'Click a sentence to make it a meaning unit of its own. ' : '';
+  return `<p class="small condenseHint" id="condenseHint">${split}Condense: the meaning unit in fewer words, close to the text; it may stay empty. Enter or Esc goes on to the code.</p>`;
 }
 
 // Walk change 5: progress on the step in counts.
@@ -30,7 +39,10 @@ function countsHtml(ws) {
   const c = unitCounts({ answers, codes: ws.project.codes, judgements: ws.project.judgements, judged: ws.project.judgedAnswers ?? ws.project.readAnswers });
   // The line is always there, so the first code does not push the field down.
   if (!c.units) return '<p class="small unitCounts" id="unitCounts">No meaning units coded or condensed yet</p>';
-  return `<p class="small unitCounts" id="unitCounts">${c.units} meaning unit${c.units === 1 ? '' : 's'} · ${c.condensed} condensed · ${c.empty} left as written${c.relevantUncoded ? ` · ${c.relevantUncoded} marked relevant, no code yet` : ''}</p>`;
+  // Six-week plan, week 5: "4 meaning units" read as this answer's; the
+  // line says it counts the whole step, and "left as written" (units less
+  // condensed) is not repeated.
+  return `<p class="small unitCounts" id="unitCounts">In all answers so far: ${c.units} meaning unit${c.units === 1 ? '' : 's'}, ${c.condensed} condensed${c.relevantUncoded ? ` · ${c.relevantUncoded} marked relevant, no code yet` : ''}</p>`;
 }
 
 // The answer's meaning units, each with its condensed meaning unit field.

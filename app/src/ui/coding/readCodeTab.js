@@ -24,7 +24,7 @@ import { SURPRISE_SCOPE } from '../../core/theories.js';
 import { RELIABILITY, bookChangesSinceTest } from '../../core/coders.js';
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
-import { unitsHtml, notRelevantHtml, openNotRelevant, wireUnits, condenses } from './meaningUnitsView.js';
+import { unitsHtml, notRelevantHtml, openNotRelevant, wireUnits, condenses, choosesSentences } from './meaningUnitsView.js';
 import { openUnit, unitButtonOf } from '../selectionBar.js';
 import { usesVariables, variableOf } from '../../core/variables.js';
 import { key, partKey, wirePartLinks, wireParts } from './readCode/partsWiring.js';
@@ -229,7 +229,7 @@ export function renderReadCodeTab(body, ws) {
   const parts = !codesWholeAnswers(ws.project.method);
   // Design round 59: on short survey answers the whole answer is the unit;
   // sentences are not offered to click, but words can still be selected.
-  const choosing = parts && !ws.isSurveyFile();
+  const choosing = parts && choosesSentences(ws);
   const sentences = choosing && hasSentences(answer.text);
   const inList = listMode(ws);
   // First-session study: no "Codes for this answer" block before the first code; the field says what to do.
@@ -248,7 +248,7 @@ export function renderReadCodeTab(body, ws) {
       <div class="nav moveBar">
         ${backButton(ws)}
         <button class="btn${ws.lastMove === 'different' ? '' : ' go'}" id="nextInOrder" data-focus="nextInOrder" aria-keyshortcuts="J" title="The next answer in a random order, the same on every visit">Next answer ${key('J')}</button>
-        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-computer="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${waitingAttrs(ws)}>Most different ${key('D')}</button>
+        <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-computer="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${waitingAttrs(ws)}>Next most different ${key('D')}</button>
       </div>
     </div>`;
   const reading = `<div class="meta">${metaLine(ws)}</div>${criterionLine(ws)}
@@ -267,7 +267,7 @@ export function renderReadCodeTab(body, ws) {
         <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
       </div>`;
   const keyLine = `<p class="small keyLine" id="codeKeys">${keyText}${inList ? '' : '<span data-page-keys hidden> · Page Down scrolls the answer</span>'}</p>
-      ${sentences ? '<p class="small" id="partKeys">Click a sentence or select words to code part of it.<span class="keyLine"> Keys: ↓ ↑, Shift+↓, C.</span></p>' : ''}`;
+      ${sentences ? `<p class="small" id="partKeys">${condenses(ws) ? '' : 'Click a sentence or select words to code part of it.'}<span class="keyLine"> Keys: ↓ ↑, Shift+↓, C.</span></p>` : ''}`;
   // Design round A2 (the coding loop by hand, 9 Dec): one answer open on
   // its own reads in a part of one fixed height that scrolls inside, so
   // what follows it never moves between answers: the condensed field where
