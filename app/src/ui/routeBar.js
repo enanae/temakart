@@ -39,7 +39,7 @@ export function routeHtml(steps, current, head = '') {
 // holds one forward move, the one the method expects next.
 function stepHeadHtml(steps, current) {
   return `<header class="stepHead" id="stepHead">
-      <div class="stepTop"><button class="backLink" id="inputBack" data-focus="inputBack" hidden></button><span class="small stepOf" id="stepOf"></span>${helpButtonHtml('stepHelp')}</div>
+      <div class="stepTop"><span class="small stepOf" id="stepOf"></span>${helpButtonHtml('stepHelp')}</div>
       <div class="stepTitle"><h1 class="stepName" id="stepName" tabindex="-1"></h1></div>
       <div class="stepMoves">
         <button class="btn small back" id="routeToggle" data-focus="routeToggle">Overview</button>
@@ -141,8 +141,6 @@ export function wireRoute(container, onStep, onOverview) {
     const at = nextBuilt(routeSteps(container), current);
     if (at >= 0) go(at);
   };
-  const input = $('#inputBack', container);
-  if (input) input.onclick = () => { if (input.dataset.to) go(Number(input.dataset.to)); };
 }
 
 // Expert review RTA-05: the reflexive journal goes on after the first note,

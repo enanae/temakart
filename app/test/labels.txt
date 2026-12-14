@@ -1727,5 +1727,6 @@ The codes	plain: methods section draft sentence on where the codes came from (me
 Next step: …	software: wizard and stepper “Next step” (GOV.UK, Material stepper); round 77, Lane D phrasing table
 Revise in round …: …	field: Mayring 2014 revision of the categories after part of the material; the step list’s own word for the bracket (“Round 1 · first sample”), WCAG 3.2.4; round 77
 Your codes are kept	plain: spoken description of the round move, round 77 phrasing table (fresh eyes re-read after build)
-Back to step …: …	software: GOV.UK back link “Back”; round 77, Back as a plain link with the step named
 Help on …	plain: spoken name of the step’s Help, says whose Help (WCAG 2.4.6), round 77
+Braun and Clarke 2021	field: Braun and Clarke 2021 (Thematic analysis: a practical guide), familiarisation with the whole dataset; source named in the step's rule line (design round 14 Dec)
+Gale and colleagues 2013	field: Gale, Heath, Cameron, Rashid and Redwood 2013, familiarisation before the working analytical framework; source named in the step's rule line

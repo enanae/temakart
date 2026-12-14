@@ -454,17 +454,18 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .helpDrawing.hdAlphaRows{margin-top:6px}
 .satKinds{list-style:none;margin:4px 0;padding:0;display:grid;gap:6px}
 .satKinds li{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center}
-/* Backlog 1.8 "Done enough to move on": the step's count on a ruler beside Next (laptop). */
-.nextRuler{display:inline-flex;align-items:center;gap:6px;color:var(--soft);white-space:nowrap}
-.nextRuler .nrBar{display:inline-block;width:96px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
-.nextRuler .nrBar > span{display:block;height:100%;background:var(--dblue)}
-.nextRuler .nrEnd{border-left:2px solid var(--ink);padding-left:4px;color:var(--ink)}
-.nextRuler.full .nrBar > span{background:var(--green)}
-/* The ruler hangs under the buttons, right-aligned, outside the row's flow, so the title row never drops or grows (stillness). */
+/* Design round "Show when a step is done enough" (14 Dec): one line under the step's title, how far the step is and the method's rule (laptop). */
+.stepRule{display:none}
 @media (min-width:1024px){
-  .stepMoves:has(.nextRuler){position:relative}
-  .stepMoves .nextRuler{position:absolute;right:0;top:calc(100% + 3px);line-height:16px}
-  .work:has(.nextRuler) #progress{display:none} /* backlog 1.9: one count per step; the ruler carries it */
+  .stepRule{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--ink);white-space:nowrap;line-height:16px}
+  .stepRule .srBar{display:inline-block;width:96px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+  .stepRule .srBar > span{display:block;height:100%;background:var(--dblue)}
+  .stepRule.full .srBar > span{background:var(--green)}
+  .stepRule .srTick{color:var(--green);font-weight:700}
+  /* It hangs under the buttons, right-aligned, outside the row's flow, so the title row never drops or grows (stillness). */
+  .stepMoves:has(.stepRule){position:relative}
+  .stepMoves .stepRule{position:absolute;right:0;top:calc(100% + 3px)}
+  .work:has(.stepRule) #progress{display:none} /* backlog 1.9: one count per step; the line carries it */
 }
 .carryCard .nav:has(.plainRemove){display:flex;align-items:center}
 .carryCard .plainRemove{margin-left:auto;font-weight:500;color:var(--soft)}

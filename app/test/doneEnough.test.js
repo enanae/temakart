@@ -25,11 +25,12 @@ test('coding counts answers coded and names the method’s end', () => {
   assert.equal(stepCount(ws('reflexive'), { tool: 'categories' }), null, 'no ruler where the method gives no count to finish');
 });
 
-test('the ruler hangs under Next and gates nothing', async () => {
+test('the step’s line under its title says how far and the method’s rule, and gates nothing (14 Dec)', async () => {
   const { $ } = await codingScreen({ method: { id: 'ta', kind: 'reflexive' }, answers: madeUp(), step: 'Coding' });
-  const ruler = $('.nextRuler');
-  assert.ok(ruler, 'a ruler on the coding step');
-  assert.match(ruler.textContent, /0 of 8.*all coded/s);
+  const line = $('#stepRule');
+  assert.ok(line, 'a line on the coding step');
+  assert.match(line.textContent, /^0 of 8 answers · Braun and Clarke 2021: code across the whole dataset$/);
+  assert.equal($('.nextRuler'), null, 'the ruler beside Next is gone: one line carries the count');
   assert.equal($('#nextStep').disabled, false, 'Next is pressable with nothing coded');
 });
 

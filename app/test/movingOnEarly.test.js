@@ -44,14 +44,12 @@ test('De-identify is never named: a file with no names in it is done untouched',
   assert.equal(thinInput(ws(mayring, 1)), -1);
 });
 
-test('nothing is gated: Next stays pressable, the way back is a button beside it', async () => {
+test('nothing is gated: Next stays pressable, and no Back link competes with it (14 Dec)', async () => {
   // Generating initial themes with nothing coded yet: the input is thin.
   const { $ } = await codingScreen({ method: { id: 'ta', kind: 'reflexive' }, answers: madeUp(), step: 'Generating initial themes' });
   const next = $('#nextStep');
   assert.equal(next.disabled, false, 'Next stays pressable');
-  assert.ok(next.classList.contains('go'), 'Next keeps the fill: Back is never the main move (round 19)');
-  const back = $('#inputBack');
-  assert.equal(back.hidden, false);
-  assert.match(back.textContent, /Back to step 3: Coding/);
-  assert.ok(!back.classList.contains('go'));
+  assert.ok(next.classList.contains('go'));
+  assert.equal($('#inputBack'), null, 'the step list is the one way back (design round "Show when a step is done enough")');
+  assert.match($('#stepRule').textContent, /0 of 8 answers coded in step 3 · Braun and Clarke 2021: code across the whole dataset/);
 });

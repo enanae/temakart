@@ -9,7 +9,7 @@
 import { $, $$, esc } from './dom.js';
 import { methodById, kindOf } from '../core/methods.js';
 import { stepStatus } from './stepStatus.js';
-import { stepProgress, ringSvg, progressWords, isFull, isView, isStarted, sampleOf, stepCount } from './stepProgress.js';
+import { stepProgress, ringSvg, progressWords, isFull, isView, sampleOf, stepCount, stepRule } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
@@ -154,9 +154,8 @@ function markNext(container, ws) {
   // Round 78, round 77: one door to a step. A round that goes back to the
   // step this one is built on takes the slot; no second "Back" to it.
   if (input >= 0 && input === round) input = -1;
-  markInputBack(container, ws, input, isStarted(progress));
   markRoundRow(container, ws, round);
-  markNextRuler(next, ws, step, input);
+  markStepRule(container, ws, step, input);
 }
 
 // Round 78 (first-hour re-measure, 9 Dec; fresh eyes 3 of 3): at the last
@@ -212,7 +211,6 @@ function markRoundRow(container, ws, round) {
   const { steps, current } = ws.routeNav;
   const row = round >= 0 ? round : loopStartOf(steps, current);
   for (const button of $$('.routeStep', container)) button.classList.toggle('roundNext', Number(button.dataset.step) === row);
-  $('#codeRemaining', container)?.classList.toggle('roundLater', round >= 0);
 }
 
 // Design round "Moving on early" (9 Dec, round 18 fresh eyes: all three
@@ -239,53 +237,51 @@ export function thinInput(ws) {
   return -1;
 }
 
-// "Back to step N", never filled (round 19: a filled Back read as "go
-// backwards"); since round 77 a plain link above the title.
-function markInputBack(container, ws, input, started) {
-  const button = $('#inputBack', container);
-  if (!button) return;
-  const { current, steps } = ws.routeNav;
-  // Decided on arrival: once work starts here it never appears mid-work,
-  // which moved the moves beside the answer (route check, 9 Dec: "Most
-  // different moved 44 px" when a new code made the codebook unfinished).
-  const shownHere = !button.hidden && button.dataset.at === String(current);
-  if (input < 0 || (started && !shownHere)) {
-    button.hidden = true;
-    for (const key of ['to', 'at']) delete button.dataset[key];
-    return;
-  }
-  const step = steps[input];
-  // Round 77: a plain link on the line above the title, the arrow before
-  // the words and not read out; the line has room for the step's name.
-  const words = step.number ? `Back to step ${step.number}: ${step.label}` : `Back to ${step.label}`;
-  button.innerHTML = `<span aria-hidden="true">← </span>${esc(words)}`;
-  button.dataset.to = String(input);
-  button.dataset.at = String(current);
-  button.hidden = false;
-}
 
-// Backlog 1.8, design round "Done enough to move on" (9 Dec; walk chose B):
-// beside Next, the step's own count on a ruler, ending where the method
-// says enough is (Braun and Clarke: the whole dataset read once; the first
-// sample; Mayring: revise after it). Laptop only; nothing is gated.
-function markNextRuler(next, ws, step, input = -1) {
-  let ruler = next.parentElement.querySelector('.nextRuler');
+// Design round "Show when a step is done enough" (14 Dec 2026; round 20
+// fresh eyes, trust 3, 2, 3; walk of five prototypes: all three readers
+// chose this one, trust 4, 4, 5). One line under the step's title says how
+// far the step is and what the method expects before the next one, in the
+// source's words: "3 of 119 · Mayring 2014: code the first sample, then
+// revise the categories". It replaced the ruler beside Next (backlog 1.8),
+// whose end words ("then revise") readers could not place, and the "Back
+// to step N" link (moving on early), which could name a step that was not
+// this one's input. On a step built on a thin one with a count, the line
+// gives that step's count and rule ("3 of 119 coded in step 3"). Nothing
+// is gated (Ane, 7 Dec). Laptop only.
+function markStepRule(container, ws, step, input = -1) {
+  const head = $('#stepHead', container);
+  let line = $('#stepRule', container);
   let count = null;
+  let from = null;
   try {
-    count = matchMedia(WIDE).matches ? stepCount(ws, step) : null;
-    // A step with no count of its own, built on a thin one: that one's
-    // ruler ("Moving on early", D); "Back to step N" beside it names it.
-    if (!count && input >= 0) count = stepCount(ws, ws.routeNav.steps[input]);
+    if (matchMedia(WIDE).matches) {
+      count = stepCount(ws, step);
+      if (!count && input >= 0) {
+        from = ws.routeNav.steps[input];
+        count = stepCount(ws, from);
+      }
+    }
   } catch { /* counts not ready yet */ }
-  if (!count) { ruler?.remove(); return; }
-  if (!ruler) {
-    ruler = document.createElement('span');
-    ruler.className = 'nextRuler small';
-    next.before(ruler);
+  let rule = stepRule(ws.project.method, count);
+  if (!count || !rule || !head) { line?.remove(); return; }
+  // On a later step, a rule with no source adds nothing to the count
+  // (quantitative "Counts per code per group" went over its word budget).
+  if (from && !rule.includes(':')) rule = '';
+  if (!line) {
+    line = document.createElement('p');
+    line.id = 'stepRule';
+    line.className = 'stepRule small';
+    $('.stepMoves', head).append(line);
   }
   const share = Math.min(1, count.done / count.of);
-  ruler.innerHTML = `<span class="nrCount">${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}</span><span class="nrBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span></span><span class="nrEnd">${esc(count.end)}</span>`;
-  ruler.classList.toggle('full', share >= 1);
+  const full = share >= 1;
+  const unit = ` ${count.unit}${count.of === 1 ? '' : 's'}`;
+  const where = from ? ` ${count.end.includes('read') ? 'read' : 'coded'} in step ${from.number}` : '';
+  line.innerHTML = `<span class="srBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span></span>`
+    + `<b>${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}${esc(unit + where)}</b>`
+    + `${full ? '<span class="srTick" aria-hidden="true">✓</span>' : ''}${rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
+  line.classList.toggle('full', full);
 }
 
 // Design round 72 (Lane D, finishing something): the press that fills a
