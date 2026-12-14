@@ -8,6 +8,7 @@ import { spotCheck } from '../../../core/machineCoding.js';
 import { machineQuestions } from '../machineView.js';
 import { aboutOf, wireMemoBlocks } from '../../memoBlock.js';
 import { groupWords } from '../../../core/methods.js';
+import { codeNeighbours } from '../codeSuggestions.js';
 
 export class WorkspaceMemosSimilar {
   // ---- memos (epic A3) ----
@@ -119,4 +120,37 @@ export class WorkspaceMemosSimilar {
     this.focusNext('openHere');
     this.changed();
   }
+
+  // ---- similar answers centred on a code (six-week plan, week 2) ----
+  // "Find answers close to this code" on the coding screen: the similar
+  // answers beside the answer centre on the code, and the answer being read
+  // stays where it is. code: a code's name, or null for this answer.
+  centreSimilarOn(code) {
+    this.similarCode = code ? this.project.findCode(code) ?? code : null;
+    this.peekCode = null;
+    this.sideView = 'similar';
+    if (code && !this.similarVisible) this.openedHere = this.current;
+    this.project.history.add(code ? `Showed answers close to “${this.similarCode}”` : `Showed answers similar to ${this.studentName(this.current).toLowerCase()}`);
+    this.focusNext(code ? 'centre-1' : 'centre-0');
+    this.changed();
+  }
+
+  // A decision on one answer of that list: Apply code, or Not this, which
+  // the list remembers and the audit trail records (19-user walk, 14 Dec).
+  decideNear(k, belongs) {
+    const near = codeNeighbours(this);
+    const item = near?.items[k];
+    if (!item) return;
+    const same = item.same ?? [item.index];
+    const focus = `near-${Math.min(k, near.items.length - 2)}`;
+    if (belongs) {
+      for (const j of same) this.applyCode(j, near.code, focus, `an answer close to “${near.code}”`);
+      return;
+    }
+    for (const j of same) this.project.challengeOf(near.code).notThis.push(this.answers[j].id);
+    this.project.history.add(`Not this for “${near.code}”: ${this.whoOf(same)}`);
+    this.focusNext(focus);
+    this.changed();
+  }
 }
+
