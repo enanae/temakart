@@ -1145,7 +1145,6 @@ Next answer J	plain: names the move, as "Next interview" on Familiarisation (des
 Removed “…”	guide
 Memo: does “…” hold together?	field: Braun and Clarke phase 4, does the theme hold together (guidelines round 8 Dec (review columns))
 Choose the code it moves to	plain: the codes of the column an answer was moved to (guidelines round 8 Dec (review columns))
-Remove “…” from this answer	guide
 Answer from …	plain: the student who gave the answer (guidelines round 8 Dec (review columns))
 Fits Y	plain: Reviewing themes keeps an answer that fits its theme, key F (guidelines round 8 Dec (review columns)) (round 76: Y fits on every screen)
 Your categories. Press two to compare them: the first is A. Pressing A or B again swaps them.	plain: design round 50, direct manipulation; A and B as in the step
@@ -1746,3 +1745,4 @@ Not this for “…”: …	field: audit trail line (Lincoln and Guba 1985) for 
 Groups of answers	plain: screen-reader name of the list of groups in Familiarisation; the screen says "groups" (long lists, design round 24)
 One coder did all the coding.…	plain: methods section draft sentence from what was done (round 33); bracket for the writer when no reliability test was run (Krippendorff 2019, week 5)
 Frequency tables; no agreement between coders yet	field: frequency table per variable, Neuendorf 2017; says no intercoder agreement exists yet (week 5)
+Recommended by …	software: "Recommended" marks the default choice in settings (Microsoft Windows app guidelines); the source is the method kind's citation (week 6, inspection cause 7)

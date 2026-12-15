@@ -92,7 +92,14 @@ export function methodPanelHtml(project, adding, explain = '') {
 // method's own choice tagged "your method" with its source. A choice the
 // method rules out is not offered, with the reason. Design round 42's first
 // sample is the same kind of choice: all answers, or a first sample first.
-const OWN_TAG = '<span class="ownTag">your method</span>';
+// Week 6 (inspection cause 7): the tag said "your method", which readers
+// took for their own choice; it now says "recommended" (its source in the
+// title, and under the method's name), and the chosen row carries a tick
+// (.ruleSeg .on), so the two differ.
+const ownTag = (project) => {
+  const cite = kindCite(project.method);
+  return `<span class="ownTag"${cite ? ` title="${esc(`Recommended by ${cite}`)}"` : ''}>recommended</span>`;
+};
 
 // A code chip in one container, or in two (the second dashed).
 function placesSvg(many) {
@@ -122,7 +129,7 @@ function strategySvg(markFirst) {
   return `<svg class="rulePic" viewBox="0 0 44 24" width="44" height="24" aria-hidden="true"><rect x="1" y="3" width="42" height="4" rx="2" class="rpDot"/>${markFirst ? '<rect x="8" y="1.5" width="20" height="7" rx="2" class="rpBox"/>' : ''}<rect x="8" y="15" width="16" height="6" rx="3" class="rpChip"/></svg>`;
 }
 
-const choice = (rule, value, on, pic, label, own) => `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-rule="${rule}" data-value="${value}" data-focus="rule-${rule}-${value}">${pic}<span>${label}</span>${own ? OWN_TAG : ''}</button>`;
+const choice = (rule, value, on, pic, label, tag) => `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-rule="${rule}" data-value="${value}" data-focus="rule-${rule}-${value}">${pic}<span>${label}</span>${tag || ''}</button>`;
 const ruleRow = (title, body, note = '') => `<div class="ruleRow"><p class="small"><b>${title}</b></p>${body}${note}</div>`;
 
 function firstSampleHtml(project) {
@@ -131,7 +138,7 @@ function firstSampleHtml(project) {
   const on = Boolean(sample);
   const source = sample?.source ?? sampleSourceOf(project.method);
   const body = `<div class="seg ruleSeg" role="group" aria-label="Where coding starts" data-arrows>
-    ${choice('sample', 'all', !on, sampleSvg(false), 'All answers', !source)}${choice('sample', 'first', on, sampleSvg(true), 'First sample, then the rest', Boolean(source))}</div>`;
+    ${choice('sample', 'all', !on, sampleSvg(false), 'All answers', !source && ownTag(project))}${choice('sample', 'first', on, sampleSvg(true), 'First sample, then the rest', Boolean(source) && ownTag(project))}</div>`;
   const note = on ? `<p class="small">${sample.students.length} of ${sample.of} students, drawn at random.${source ? ` ${esc(source.charAt(0).toUpperCase() + source.slice(1))}.` : ''}</p>`
     : source ? `<p class="small">${esc(source.charAt(0).toUpperCase() + source.slice(1))}.</p>` : '';
   return ruleRow('Where coding starts', body, note);
@@ -152,21 +159,22 @@ function rulesHtml(project) {
   const g = groupWords(project.method);
   const cite = kindCite(project.method);
   const source = cite ? ` (${esc(cite)})` : '';
+  const tag = ownTag(project);
   const changed = (name) => (rules[name] !== own[name] ? '<p class="small ruleChanged">You changed this from your method’s choice; it is in the audit trail and the methods section draft.</p>' : '');
   const places = parentsFixed(own)
     ? ruleRow(`Where a code can sit`, `<p class="ruleFixed">${placesSvg(false)}<span>In one ${esc(g.one)}: one value per answer${source}.</span></p>`)
     : ruleRow('Where a code can sit', `<div class="seg ruleSeg" role="group" aria-label="Where a code can sit" data-arrows>
-      ${choice('parents', 'one', rules.parents === 'one', placesSvg(false), `In one ${esc(g.one)}`, own.parents === 'one')}${choice('parents', 'many', rules.parents === 'many', placesSvg(true), `In several ${esc(g.many)}`, own.parents === 'many')}</div>`, changed('parents'));
+      ${choice('parents', 'one', rules.parents === 'one', placesSvg(false), `In one ${esc(g.one)}`, own.parents === 'one' && tag)}${choice('parents', 'many', rules.parents === 'many', placesSvg(true), `In several ${esc(g.many)}`, own.parents === 'many' && tag)}</div>`, changed('parents'));
   const depths = [...new Set([own.levels, ...CHANGEABLE.levels])].sort((a, b) => a - b);
   const levels = levelsFixed(own) ? ''
     : ruleRow(`How deep the ${esc(g.many)} go`, `<div class="seg ruleSeg" role="group" aria-label="How deep the ${esc(g.many)} go" data-arrows>
-      ${depths.map((n) => choice('levels', n, rules.levels === n, levelsSvg(n), `${n} level${n === 1 ? '' : 's'}`, own.levels === n)).join('')}</div>`, changed('levels'));
+      ${depths.map((n) => choice('levels', n, rules.levels === n, levelsSvg(n), `${n} level${n === 1 ? '' : 's'}`, own.levels === n && tag)).join('')}</div>`, changed('levels'));
   const condense = own.condense == null ? ''
     : ruleRow('Condensed meaning units', `<div class="seg ruleSeg" role="group" aria-label="Condensed meaning units" data-arrows>
-      ${choice('condense', 'on', rules.condense === 'on', condenseSvg(true), 'A field before each code', own.condense === 'on')}${choice('condense', 'off', rules.condense === 'off', condenseSvg(false), 'Code the text as it is', own.condense === 'off')}</div>`, changed('condense'));
+      ${choice('condense', 'on', rules.condense === 'on', condenseSvg(true), 'A field before each code', own.condense === 'on' && tag)}${choice('condense', 'off', rules.condense === 'off', condenseSvg(false), 'Code the text as it is', own.condense === 'off' && tag)}</div>`, changed('condense'));
   const strategy = own.strategy == null ? ''
     : ruleRow('How you start (Hsieh and Shannon 2005)', `<div class="seg ruleSeg" role="group" aria-label="How you start" data-arrows>
-      ${choice('strategy', 'mark first', rules.strategy === 'mark first', strategySvg(true), 'Mark relevant text first, then code', own.strategy === 'mark first')}${choice('strategy', 'code at once', rules.strategy === 'code at once', strategySvg(false), 'Code at once', own.strategy === 'code at once')}</div>`, changed('strategy'));
+      ${choice('strategy', 'mark first', rules.strategy === 'mark first', strategySvg(true), 'Mark relevant text first, then code', own.strategy === 'mark first' && tag)}${choice('strategy', 'code at once', rules.strategy === 'code at once', strategySvg(false), 'Code at once', own.strategy === 'code at once' && tag)}</div>`, changed('strategy'));
   return `<div class="methodRules"><p class="small">You judge ${JUDGED[rules.judges]}.</p>${places}${levels}${condense}${strategy}</div>`;
 }
 
