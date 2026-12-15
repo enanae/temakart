@@ -259,6 +259,7 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 @media (min-width:1024px){
   .work:not(.atHome) .route .railThings{display:grid;gap:2px;list-style:none;margin:2px 0 6px 30px;padding:0;overflow-y:auto} /* height: fitRailThings (stepThings.js); the wheel goes on to the page at its ends (round 73) */
   .railThing{display:grid;gap:3px;width:100%;text-align:left;padding:5px 8px;border:1px solid transparent;border-radius:8px;background:none;font:600 var(--t-foot)/1.25 "Figtree",system-ui,sans-serif;color:var(--ink);cursor:pointer}
+  .railThing .railThingName{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden} /* plan 4, week 1: a long code name ran to three lines and pushed the list of steps past a short laptop window; the screen itself shows the whole name */
   .railThing:hover{background:var(--hover);border-color:var(--line)}
   .railThing .railThingCount{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;color:var(--soft);font-weight:400}
   /* Round 18 walk: a dark fill in a list reads as a second selection beside the wash of the one shown. The next thing is outlined, like a button to press. */

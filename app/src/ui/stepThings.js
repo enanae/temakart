@@ -5,6 +5,8 @@
 // first. The first one with work left is the step's main move; pressing any
 // one takes you to it. A step with no things of its own shows none.
 //
+// A thing's name is the person's own (codes, categories, themes, students),
+// so the word count leaves it out (data-own), unless own is false.
 // A thing: { id, nameHtml, count (text), share: [value, max] or null,
 // colour, left (a number, or null when the step cannot say), current }.
 // Round 16 cause A (one count, one place): every listed thing that has an
@@ -41,7 +43,7 @@ function pickDefine(ws, id, container) {
 // revision point (Mayring 2014). Pressing it puts the cursor in the field.
 function selectionThings(ws) {
   if (ws.project.selectionState !== 'revise') return [];
-  return [{ id: 'selection', nameHtml: 'Selection criterion and level of abstraction', count: '', spoken: 'to revise', share: [0, 1], colour: null, left: 1, current: false }];
+  return [{ id: 'selection', nameHtml: 'Selection criterion and level of abstraction', own: false, count: '', spoken: 'to revise', share: [0, 1], colour: null, left: 1, current: false }];
 }
 
 function pickSelection(ws, id, container) {
@@ -104,7 +106,7 @@ export function railThingsHtml({ label, things }, all = false) {
   const more = things.length > SHOWN ? `<li><button class="btn small railThingsMore" data-things-all data-focus="thingsAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${things.length}`}</button></li>` : '';
   const spoken = (t) => [t.spoken, t === next ? 'next' : ''].filter(Boolean).join(', ');
   return `<ol class="railThings" data-arrows aria-label="${esc(label)}">${shown.map((t) => `<li data-arrow-item><button class="railThing" data-thing="${esc(t.id)}" data-focus="thing-${esc(t.id)}"${t === next ? ' data-next' : ''}${t.current ? ' aria-current="true"' : ''}>
-<span class="railThingName">${t.nameHtml}</span>${t.count || t.share ? `<span class="railThingCount"><span>${esc(t.count)}</span>${t.share ? ringOf(t.share) : ''}</span>` : ''}${spoken(t) ? `<span class="srOnly">, ${esc(spoken(t))}</span>` : ''}</button></li>`).join('')}${more}</ol>`;
+<span class="railThingName"${t.own === false ? '' : ' data-own'}>${t.nameHtml}</span>${t.count || t.share ? `<span class="railThingCount"><span>${esc(t.count)}</span>${t.share ? ringOf(t.share) : ''}</span>` : ''}${spoken(t) ? `<span class="srOnly">, ${esc(spoken(t))}</span>` : ''}</button></li>`).join('')}${more}</ol>`;
 }
 
 // Draws the list under the current step's row, or takes it away.
