@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'self'; object-src 'none'">
+<title>temakart 1.0: what this version does</title>
+<link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
+<style>
+  @font-face { font-family: Figtree; src: url(fonts/figtree-400.woff2) format('woff2'); font-weight: 400; }
+  @font-face { font-family: Figtree; src: url(fonts/figtree-700.woff2) format('woff2'); font-weight: 700; }
+  body { font-family: Figtree, system-ui, sans-serif; color: #1d1d1f; background: #fff; max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; line-height: 1.55; font-size: 16px; }
+  h1 { font-size: 24px; margin: 0 0 .25rem; }
+  h2 { font-size: 18px; margin: 2rem 0 .5rem; }
+  p, li { margin: .4rem 0; }
+  .lede { font-size: 18px; }
+  .small { font-size: 14px; color: #4a4a4f; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: .5rem 0; }
+  th, td { text-align: left; vertical-align: top; border-bottom: 1px solid #d9d9de; padding: .45rem .5rem .45rem 0; }
+  th { font-weight: 700; }
+  .cite { border: 2px solid #1d1d1f; border-radius: 12px; padding: .6rem .8rem; margin: .75rem 0; }
+  .mislead { color: #8a1020; }
+</style>
+
+<h1>temakart 1.0: what this version does</h1>
+<p class="small">Version 1.0, December 2026. The exact build (a seven-letter code) is at the bottom of every temakart page and in the methods section draft.</p>
+
+<p class="lede">temakart helps you analyse open answers or interview transcripts with an established qualitative or quantitative method. It shows each answer beside the answers most similar to it, keeps your codes, memos and audit trail, and runs entirely in your browser.</p>
+
+<h2>To name it in your methods chapter</h2>
+<div class="cite">
+  <p>The analysis was done in temakart, version 1.0 (build as shown in the app), a browser tool that keeps all data on the researcher's computer. Similar answers were found with the embedding model named in the methods section draft; every coding decision was made by the researcher and is kept in the audit trail.</p>
+</div>
+<p class="small">The methods section draft in the Report step writes this sentence for you, with the build, the model, your method's source and what you actually did. Change it to fit your text. Name the method's own source, not temakart, as the method you followed.</p>
+
+<h2>The methods it follows</h2>
+<p>You choose a method, and its steps become the steps on the left of the screen, in the method's own words. You can go back to any step. When you go on with a step unfinished, the app says once what the method's source says about that, and never stops you.</p>
+<table>
+  <tr><th>Method</th><th>Kinds (source)</th></tr>
+  <tr><td>Thematic analysis</td><td>Reflexive (Braun and Clarke 2006, 2021); codebook or template analysis (King 2012); coding reliability (Boyatzis 1998)</td></tr>
+  <tr><td>Qualitative content analysis</td><td>Elo and Kyngäs 2008; Graneheim and Lundman 2004; systematic text condensation (Malterud 2012); Mayring 2014, inductive</td></tr>
+  <tr><td>Directed content analysis</td><td>Hsieh and Shannon 2005; Mayring 2014, deductive</td></tr>
+  <tr><td>Summative content analysis</td><td>Hsieh and Shannon 2005</td></tr>
+  <tr><td>Quantitative content analysis</td><td>A priori coding and emergent coding (Krippendorff; Neuendorf 2017; Züll 2016), with Krippendorff's alpha for two coders</td></tr>
+  <tr><td>Grounded theory</td><td>Constructivist (Charmaz 2014); Straussian (Strauss and Corbin 1990); classic (Glaser 1978); computational (Nelson 2020); stepwise-deductive induction (Tjora 2021)</td></tr>
+  <tr><td>Phenomenography</td><td>Pool of meanings (Marton 1986; Marton and Booth 1997); whole accounts (Åkerlind 2005, 2012)</td></tr>
+  <tr><td>Framework method</td><td>Gale and colleagues 2013</td></tr>
+  <tr><td>Hybrid inductive and deductive</td><td>Fereday and Muir-Cochrane 2006</td></tr>
+  <tr><td>Abductive analysis</td><td>Timmermans and Tavory 2012</td></tr>
+</table>
+<p>Throughout: coding whole answers or parts of them, codebook entries (definition, anchor example, coding rule), categories or themes in levels, memos, de-identification with placeholders, comparing groups (for example faculties), a second coder, a report with quotes, and exports (Excel and CSV tables, and REFI-QDA projects and codebooks for NVivo, ATLAS.ti and MAXQDA).</p>
+
+<h2>What the computer does, and where it can mislead</h2>
+<p>temakart has no chatbot and no generative AI. The computer helps in three ways, all on your own computer: an <b>embedding model</b> (a small language model that turns each answer into numbers, so that similar answers get similar numbers), <b>clustering and topic models</b> built from those numbers or from shared words, and <b>word counts</b> (corpus tools). Each tool says where it can mislead, on the screen where it is used:</p>
+<table>
+  <tr><th>Tool</th><th>What it does</th><th>Can mislead</th></tr>
+  <tr><td>Similar answers</td><td>Shows the answers most similar to the one you read</td><td class="mislead">You may code to match them (anchoring)</td></tr>
+  <tr><td>Next most different</td><td>Opens the unread answer least like those you have read (maximum variation)</td><td class="mislead">Finds only what the embedding model can see</td></tr>
+  <tr><td>Map of all answers</td><td>Places similar answers near each other</td><td class="mislead">Near on the map is not always similar</td></tr>
+  <tr><td>Suggestions</td><td>Answers close to those with a code, but without it yet</td><td class="mislead">Favours typical answers; rare ones get less attention</td></tr>
+  <tr><td>Least typical, Outliers</td><td>Coded answers least like the rest of their code; answers with no close neighbour</td><td class="mislead">Finds only what the embedding model can see</td></tr>
+  <tr><td>Clusters and topic models</td><td>Groups of answers for an overview, before you code</td><td class="mislead">Change with the number of clusters, the random seed and the word list</td></tr>
+  <tr><td>Word frequencies, keywords (keyness), concordance</td><td>Counts words, compares groups (log-likelihood), shows each word in context</td><td class="mislead">Dialect spellings count as different words; results depend on the stop-word list</td></tr>
+  <tr><td>De-identify</td><td>Finds names and other words to check</td><td class="mislead">Misses details that identify without a name</td></tr>
+  <tr><td>Machine-assisted coding (quantitative only, opt in)</td><td>A classifier suggests codes from your own coding, with its confidence</td><td class="mislead">Copies your mistakes; may code some groups worse</td></tr>
+</table>
+<p>Your method decides when the computer helps: first, while you read, or only after you have coded. Methods that ask you to read blind keep the computer's suggestions hidden until you ask.</p>
+
+<h2>What stays in the browser</h2>
+<p>Your data file, your work and the embedding model stay on your computer. Nothing you write or read is sent anywhere; the line at the top of every page counts what is sent out, live. Your work is saved in this browser automatically; the data file is kept only if you tick "Remember this file on this computer". The full account, with what is kept where, how to delete it and where red data may be analysed, is on <a href="data-flow.html">Where your data goes</a>. For computers with no internet (TSD, Educloud) there is an offline copy on the <a href="https://github.com/enanae/temakart/releases">releases page</a>.</p>
+
+<h2>What it does not do yet</h2>
+<ul>
+  <li>It has been tested with simulated users, simulated method teachers and simulated usability experts, not yet with real students.</li>
+  <li>The REFI-QDA export is checked against the standard and opens in QualCoder; it has not yet been opened in NVivo, ATLAS.ti or MAXQDA.</li>
+  <li>The offline copy has not yet been tried inside TSD or Educloud.</li>
+  <li>In the framework method, charting goes one code at a time within each theme's sheet, not one category at a time.</li>
+  <li>On a slow laptop the first similar answers take one to two minutes for 200 interviews; you can read and code while you wait.</li>
+  <li>Laptops come first. Phones and tablets work, but they have not been designed further since 7 December.</li>
+</ul>
+</html>

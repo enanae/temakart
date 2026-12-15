@@ -289,9 +289,28 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .columns .shapeBands{gap:1px}
 .shapeBar{display:block;height:10px;border-radius:5px;background:var(--lblue);min-width:2px}
 .expect{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px;max-width:760px}
-.expect textarea{min-height:84px;padding:10px 12px;border:1px solid #c9cacc;border-radius:var(--r);font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
+.expect textarea{min-height:84px;padding:10px 12px;border:1px solid #c9cacc;border-radius:var(--r);font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif}
 .expect textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .startNav{margin-top:20px;align-items:center}
 
 .bar{height:4px;background:var(--line);margin-bottom:14px}
 .bar i{display:block;height:100%;width:0;background:var(--ink);transition:width var(--m-quick) var(--ease-in)}
+/* Week 6 polish (backlog 7.5, laptop review in user-tests/round-22-walk/look-and-feel.md):
+   1. A wash button keeps an edge, so it still looks like a button (design round 37),
+      but the edge is a deep tone of its own colour, not ink: ink on a wash read as a 2010 form. */
+.btn:is(.go,.make,.show,.decide):not(.main){border-color:color-mix(in srgb,var(--c) 45%,var(--ink))}
+/* 2. The footer sits at the bottom of the window on short pages (the start page left
+      160 px of white under it), and follows the content on long ones. */
+body{display:flex;flex-direction:column;min-height:100dvh}
+#screen{flex:1 0 auto;width:100%}
+/* 3. A text box grows with what is written, where the browser can, so it needs no
+      resize grip; it stops growing at 40% of the window and scrolls inside. */
+textarea{resize:vertical}
+@supports (field-sizing:content){
+  textarea{field-sizing:content;min-height:4.5em;max-height:40vh}
+  textarea:not(.draftText){resize:none}
+}
+/* 4. The line under the step header sits at one height on the last step too:
+      the title row keeps the height of the Next step button when there is none. */
+@media (min-width:901px){#stepHead .stepTitle{min-height:40px;align-content:center}}
+.foot a{display:inline-block;min-height:24px;line-height:24px;color:var(--dblue)} /* week 6: the version page link, a 24 px target (WCAG 2.5.8) */

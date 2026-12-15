@@ -25,7 +25,7 @@ import { placementsOf, endsOf } from '../core/propertyAnswers.js';
 import { methodDraft, checklistOf, draftText, placesToWrite } from '../core/methodDraft.js';
 import { stepProgress, isStarted, isView } from './stepProgress.js';
 import { toolOn, routeOf } from '../core/route.js';
-import { BUILD_ID } from './version.js';
+import { VERSION_NAME } from './version.js';
 import { exportsHtml, wireExports } from './reportExports.js';
 
 // The answers and blind student numbers, worked out once per file.
@@ -195,7 +195,7 @@ export function draftFacts(ws, { light = false } = {}) {
     groupNames: groupNamesOf(ws),
     consent: ws.consent ?? null,
     toolOn: (id) => (ws.project.method ? toolOn(ws.project, id) : false),
-    version: BUILD_ID,
+    version: VERSION_NAME,
     notDone: light ? [] : stepsNotStarted(ws),
   };
 }

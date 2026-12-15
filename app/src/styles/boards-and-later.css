@@ -51,7 +51,7 @@
 .reportSide .sideHead h2{margin:0;font-size:var(--t-title3)}
 .reportSide .sideList{margin-top:4px}
 .analysis{display:grid;gap:10px}
-.analysisText{width:100%;font:inherit;font-size:var(--t-body);line-height:1.55;resize:vertical;min-height:3.2em}
+.analysisText{width:100%;font:inherit;font-size:var(--t-body);line-height:1.55;min-height:3.2em}
 .placedQuote{margin:0 0 0 12px}
 .placedQuote blockquote{border-left-color:var(--hl,var(--yellow))}
 .placedQuote.flash blockquote{background:var(--panel);transition:background var(--m-mark) var(--ease-in)}
@@ -202,7 +202,7 @@ th small.readOf .ruler{width:100%;max-width:90px}
 .ruleRow{margin:10px 0 4px}.ruleRow>p{margin:0 0 4px}
 .ruleSeg{display:flex;flex-direction:column;align-items:stretch}.ruleSeg button{display:flex;align-items:center;gap:8px;min-height:40px;text-align:left}
 .rulePic{flex:none;color:var(--ink)}.rpBox{fill:none;stroke:currentColor;stroke-width:1.2}.rpChip{fill:var(--hl1)}.rpChip.dashed{stroke:currentColor;stroke-dasharray:2 2}.rpDot{fill:currentColor;opacity:.35}
-.ownTag{font-size:12px;font-weight:400;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.ownTag{font-size:12px;font-weight:400;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:0 5px}
 .ruleFixed{display:flex;gap:8px;align-items:center;margin:0;font-size:var(--t-sub)}
 .ruleChanged{margin:4px 0 0}
 
