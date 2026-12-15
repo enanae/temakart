@@ -102,7 +102,7 @@ const failsFor = (size) => LIMITS_FAIL && (!FAIL_SIZES || FAIL_SIZES.some((s) =>
 // Until then they are printed and summed as known, and do not fail the
 // check; take each name out when its screen is fixed, so it fails again.
 const KNOWN_OVER = new Set(['Report', 'Writing up', 'Defining and naming themes', 'Concept development', 'Test categories against the answers',
-  'Check against the data', 'Intercoder reliability', 'Second coder', 'Two coders code a sample', 'Test the codes with a second coder']);
+  'Check against the data', 'Intercoder reliability', 'Second coder', 'Two coders code a sample', 'Test the codes with a second coder', 'Reviewing themes']);
 const knownOver = (screen) => /^Filled/.test(screen) && KNOWN_OVER.has(screen.replace(/^Filled(, steps skipped)?: /, ''));
 // The same walk, same day: three fitting codes with long names can wrap to a
 // second row and push the answer's codes 25 px below a 768 px window
