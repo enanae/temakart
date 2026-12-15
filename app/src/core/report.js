@@ -94,7 +94,7 @@ export function productName(project) {
   if (PRODUCTS[profile]) return PRODUCTS[profile];
   // Check walk of round 16 cause 4: Graneheim and Lundman's report is led
   // by the themes (latent content), then the categories.
-  if (project.method?.id === 'qca' && project.method.kind === 'graneheim') return 'Themes and categories with quotes';
+  if (project.method?.id === 'qca' && project.method.kind === 'graneheim') return project.findings?.themes?.length ? 'Themes and categories with quotes' : 'Categories with quotes';
   return `${capital(project.method?.called ?? 'themes')} with quotes`;
 }
 

@@ -44,7 +44,7 @@ function countsHtml(ws) {
   // Six-week plan, week 5: "4 meaning units" read as this answer's; the
   // line says it counts the whole step, and "left as written" (units less
   // condensed) is not repeated.
-  return `<p class="small unitCounts" id="unitCounts">All answers: ${c.units} meaning unit${c.units === 1 ? '' : 's'}, ${c.condensed} condensed${c.relevantUncoded ? ` · ${c.relevantUncoded} marked relevant, no code yet` : ''}</p>`;
+  return `<p class="small unitCounts" id="unitCounts">All answers: ${c.units} meaning unit${c.units === 1 ? '' : 's'}, ${c.condensed} condensed (Graneheim and Lundman 2004)${c.relevantUncoded ? ` · ${c.relevantUncoded} marked relevant, no code yet` : ''}</p>`;
 }
 
 // The answer's meaning units, each with its condensed meaning unit field.

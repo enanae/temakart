@@ -388,7 +388,7 @@ export function renderSaturationTab(body, ws) {
   // few per cent of the answers does not read as saturation reached.
   const total = ws.answers?.length ?? 0;
   const cover = curve.answers && total ? `After ${curve.answers.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} answers (${Math.max(1, Math.round((100 * curve.answers) / total))}%). ` : '';
-  const head = `<h${gt ? 3 : 2}>Code saturation: new codes per ${step} answers coded</h${gt ? 3 : 2}><p class="small" id="satCaption">${cover}Evidence for an argument, not a verdict. Press a bar to see the answers that brought its new codes.</p><div data-help="Saturation curve (new codes)">${CAPTION}</div>`;
+  const head = `<h${gt ? 3 : 2}>${gt ? 'New codes' : 'Code saturation: new codes'} per ${step} answers coded</h${gt ? 3 : 2}>${gt ? '<p class="small">Code counts, not theoretical saturation: Charmaz (2014) judges saturation by the properties of categories, above.</p>' : ''}<p class="small" id="satCaption">${cover}Evidence for an argument, not a verdict. Press a bar to see the answers that brought its new codes.</p><div data-help="Saturation curve (new codes)">${CAPTION}</div>`;
   if (!curve.answers) {
     body.innerHTML = `<div class="box satStep">${head}<div class="empty"><p>The chart appears once you have coded answers in ${esc(ws.routeNav.nameOf(['readCode'], '“Read and code”'))}.</p></div></div>`;
     return;

@@ -124,7 +124,10 @@ function tileHtml(ws, theme, n) {
   const students = ws.categoryStudents(theme).size;
   const parts = [
     wholeReading(project.method) ? '' : `<span>${answers.length - open.length} of ${plural(answers.length, 'answer')} checked</span>${rulerHtml(answers.length - open.length, answers.length || 1, theme.colour)}`,
-    `<span>${ws.ofStudents(students)}</span>`,
+    // Plan 4, week 3 (teachers, round 22 #7; Braun and Clarke 2021: the
+    // biggest theme is not the most important): student counts follow the
+    // project's Student counts setting, as on other screens.
+    project.countsShown() ? `<span>${ws.ofStudents(students)}</span>` : '',
     allowsBorderline(ws) ? `<span>${project.borderlineOf(theme.id).length} borderline</span>` : '',
   ].filter(Boolean).join('<span class="srOnly">, </span>');
   return `<section class="reviewCol reviewTile${inFocus ? ' open' : ''}" role="listitem" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-labelledby="col-${theme.id}">

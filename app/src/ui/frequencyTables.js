@@ -15,13 +15,34 @@ const percent = (n, total) => (total ? ((100 * n) / total).toFixed(1) : '');
 function tableHtml(ws, measure, tab, question) {
   const total = tab.totals[0];
   const rows = tab.rows.map((r) => `<tr><th scope="row">${measure.yesNo ? '' : `<span class="valueNo">${r.number}</span> `}${esc(r.label)}</th><td>${r.counts[0]}</td><td>${percent(r.counts[0], total)}</td></tr>`).join('');
+  // Plan 4, week 3 (quant teacher, two rounds): where an answer has more
+  // than one value of a variable, the shares add to more than 100 %; said
+  // under the table (Neuendorf 2017: multiple-response variables).
+  const sum = tab.rows.reduce((n, r) => n + r.counts[0], 0);
+  const over = !measure.yesNo && total && sum > total ? `<tr class="noValueRow"><th scope="row" colspan="3"><span class="small">An answer can have more than one value, so the % add to more than 100.</span></th></tr>` : '';
   const empty = tab.noValue?.[0] ? `<tr class="noValueRow"><th scope="row">No value <span class="small">(not in the %)</span></th><td>${tab.noValue[0]}</td><td></td></tr>` : '';
   const caption = `${esc(measure.name)}${measure.yesNo ? ' (code, present or absent)' : measure.ordinal ? ' (ordinal, lowest first)' : ' (nominal)'}${question !== null ? ` · ${esc(ws.corpus.questionName(question) || String(question))}` : ''}`;
   // The rows are the person's values and their counts, read by position
   // (data-own, screenLoad; week 3: the Report's tables at real size).
   return `<table class="freqTable"><caption>${caption}</caption>
     <thead><tr><th scope="col">${measure.yesNo ? 'Code' : 'Value'}</th><th scope="col">n</th><th scope="col">%</th></tr></thead>
-    <tbody data-own>${rows}</tbody><tfoot><tr><th scope="row">${measure.yesNo ? 'Answers read' : 'Total'}</th><td>${total}</td><td>${total ? '100.0' : ''}</td></tr>${empty}</tfoot></table>`;
+    <tbody data-own>${rows}</tbody><tfoot><tr><th scope="row">${measure.yesNo ? 'Answers read' : 'Total'}</th><td>${total}</td><td>${over ? '' : total ? '100.0' : ''}</td></tr>${empty}${over}</tfoot></table>`;
+}
+
+// Plan 4, week 3 (real size: 60 one-code tables, 11 screens): codes that
+// are present or absent go in one table, a row per code with the answers
+// that have it, as a thesis prints binary codes (Neuendorf 2017, ch. 8).
+// The total is the answers read, the same for every row.
+function codesTableHtml(ws, list, tabs, question) {
+  const total = tabs[0]?.totals[0] ?? 0;
+  const rows = list.map((m, k) => {
+    const n = tabs[k].rows[0].counts[0];
+    return `<tr><th scope="row">${esc(m.name)}</th><td>${n}</td><td>${percent(n, total)}</td></tr>`;
+  }).join('');
+  const caption = `Codes, present or absent${question !== null ? ` · ${esc(ws.corpus.questionName(question) || String(question))}` : ''}`;
+  return `<table class="freqTable"><caption>${caption}</caption>
+    <thead><tr><th scope="col">Code</th><th scope="col">n</th><th scope="col">%</th></tr></thead>
+    <tbody data-own>${rows}</tbody><tfoot><tr><th scope="row">Answers read</th><td>${total}</td><td></td></tr></tfoot></table>`;
 }
 
 export function frequencyTablesHtml(ws) {
@@ -34,6 +55,10 @@ export function frequencyTablesHtml(ws) {
   const ask = questionPickHtml(ws, questions, question);
   const note = question === null && questions.length > 1 ? '<p class="small warn">Across all questions a student can count in more than one row: choose one question for the tables you report.</p>' : '';
   // Design round 59: a variable's table only for the questions it applies to.
-  const tables = list.filter((m) => question === null || appliesTo(m, question)).map((m) => tableHtml(ws, m, crossTab(ws.project, m, { answers: ws.answers, groups: everyone, isRead, question }), question)).join('');
-  return `${ask}${note}<div class="freqTables">${tables}</div>`;
+  const shown = list.filter((m) => question === null || appliesTo(m, question));
+  const tabOf = (m) => crossTab(ws.project, m, { answers: ws.answers, groups: everyone, isRead, question });
+  const variables = shown.filter((m) => !m.yesNo).map((m) => tableHtml(ws, m, tabOf(m), question)).join('');
+  const codes = shown.filter((m) => m.yesNo);
+  const codesTable = codes.length ? codesTableHtml(ws, codes, codes.map(tabOf), question) : '';
+  return `${ask}${note}<div class="freqTables">${variables}${codesTable}</div>`;
 }

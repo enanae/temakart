@@ -95,20 +95,16 @@ const FAIL_SIZES = process.env.LIMITS?.startsWith('fail:') ? process.env.LIMITS.
 // "laptop" in LIMITS=fail:laptop covers every laptop size (the survey
 // table and the survey export are read on a laptop too).
 const failsFor = (size) => LIMITS_FAIL && (!FAIL_SIZES || FAIL_SIZES.some((s) => size === s || (s === 'laptop' && size.startsWith('laptop'))));
-// Plan 4, week 1 (15 Dec): with returning projects a person could have
-// (longer, fitting code names; the reliability and later steps filled), the
-// first full walk put these real-size laptop screens over their limits.
-// Week 3 of plan 4 owns them ("0 laptop screens over limits at real size").
-// Until then they are printed and summed as known, and do not fail the
-// check; take each name out when its screen is fixed, so it fails again.
-const KNOWN_OVER = new Set(['Report', 'Writing up', 'Defining and naming themes', 'Concept development', 'Test categories against the answers',
-  'Check against the data', 'Intercoder reliability', 'Second coder', 'Two coders code a sample', 'Test the codes with a second coder', 'Reviewing themes', 'Theoretical coding']);
+// Plan 4, week 1 (15 Dec): with returning projects a person could have,
+// the first full walk put 14 real-size laptop screens over their limits and
+// pushed the answer's codes up to 41 px below a 768 px window. Week 3 of
+// plan 4 owned them and emptied both lists: the person's own answers and
+// code names count as their data (data-own), present-or-absent codes share
+// one frequency table, and the codes' slot holds two rows. Put a name back
+// only with a reason and an owner.
+const KNOWN_OVER = new Set();
 const knownOver = (screen) => /^Filled/.test(screen) && KNOWN_OVER.has(screen.replace(/^Filled(, steps skipped)?: /, ''));
-// The same walk, same day: three fitting codes with long names can wrap to a
-// second row and push the answer's codes 25 px below a 768 px window
-// (seen once on "Code with the codebook"). Week 3 owns the coding screen at
-// 1366 x 768 (main job first, never moves); a warning until then.
-const KNOWN_PROBLEMS = [/the answer's codes are out of the window \(\d+ px below\) after a code was added/];
+const KNOWN_PROBLEMS = [];
 const knownProblem = (text) => KNOWN_PROBLEMS.some((re) => re.test(text));
 const MEANING_WAIT_MS = 240000;
 const MAX_STEPS = 20;
@@ -933,7 +929,7 @@ async function main() {
       const verdict = run.problems.length ? 'FAIL' : 'ok  ';
       console.log(`${verdict} ${BROWSER} ${size} ${run.label}: ${run.steps.length} steps in ${((Date.now() - started) / 1000).toFixed(0)} s (${run.steps.join(' → ')})`);
       for (const problem of [...new Set(run.problems)]) console.log(`       ${problem}`);
-      for (const problem of [...new Set(run.known)]) console.log(`       known, plan 4 week 3: ${problem}`);
+      for (const problem of [...new Set(run.known)]) console.log(`       known: ${problem}`);
       if (process.env.HANDS) saveNextPlaces(runs);
     }
   }
@@ -990,7 +986,7 @@ function reportLoad(runs) {
   const count = over.filter((row) => row.over.length).length + longWays.length;
   const known = over.filter((row) => row.over.length && knownOver(row.screen)).length;
   const failing = over.filter((row) => row.over.length && failsFor(row.size) && !knownOver(row.screen)).length + longWays.filter((r) => failsFor(r.size)).length;
-  console.log(`${count} over their limits in ${BROWSER} (screens, and routes with a long way to the first code)${known ? `, ${known} of them known and owned by plan 4 week 3` : ''}${LIMITS_FAIL ? `; ${failing} fail the check (LIMITS=${process.env.LIMITS})` : '; a warning, LIMITS=fail makes it fail'}.`);
+  console.log(`${count} over their limits in ${BROWSER} (screens, and routes with a long way to the first code)${known ? `, ${known} of them known` : ''}${LIMITS_FAIL ? `; ${failing} fail the check (LIMITS=${process.env.LIMITS})` : '; a warning, LIMITS=fail makes it fail'}.`);
   if (process.env.GITHUB_STEP_SUMMARY) {
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Screens in ${BROWSER}: ${count} over their limits\n\n${table.join('\n')}\n\nPresses from the start screen to the first code (limit ${MOST_PRESSES_TO_FIRST_CODE}): ${presses.join(', ')}\n`);
   }
