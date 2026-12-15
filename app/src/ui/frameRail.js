@@ -493,7 +493,7 @@ function markLeft(container, ws) {
     // "Skipped" sits on the step's own row, after its name, so the list
     // grows no taller (a 10-step route ran past a laptop window).
     if (skipped) button.insertAdjacentHTML('beforeend', '<span class="leftWords skippedWord"><span class="srOnly">, </span>Skipped</span>');
-    else if (left.has(i)) button.insertAdjacentHTML('beforeend', '<span class="srOnly leftWords">, not at its end</span>');
+    else if (left.has(i)) button.insertAdjacentHTML('beforeend', '<span class="srOnly leftWords">, partly done</span>');
     const measure = button.parentElement.querySelector('.stepMeasure');
     if (!measure || i === current) continue;
     if (!left.has(i)) continue;

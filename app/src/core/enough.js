@@ -49,7 +49,7 @@ const RULES = {
   // themes, a "miscellaneous" theme allowed).
   categories: {
     'qca/eloKyngas': 'Elo and Kyngäs 2008: group every code under a category',
-    'ta/reflexive': 'Braun and Clarke 2006: sort every code into a theme, or a theme of its own',
+    'ta/reflexive': 'Braun and Clarke 2006: sort every code into a theme, or into a miscellaneous theme',
   },
   // A codebook entry for every code: Mayring 2014 (coding agenda),
   // Hsieh and Shannon 2005 (operational definitions), Neuendorf 2017.
@@ -58,7 +58,7 @@ const RULES = {
     'dca/mayringDeductive': 'Mayring 2014: a definition, an anchor example and a coding rule for each code',
     dca: 'Hsieh and Shannon 2005: an operational definition for each code',
     quant: 'Neuendorf 2017: a definition for each code before anyone codes',
-    'ta/reliability': 'Boyatzis 1998: a definition for each code before the second coder',
+    'ta/reliability': 'Boyatzis 1998: a definition for each code before the second coder starts',
     hyb: 'Fereday and Muir-Cochrane 2006: a definition for each code before you test it',
   },
 };
