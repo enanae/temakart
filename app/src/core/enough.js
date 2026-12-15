@@ -25,18 +25,9 @@ const RULES = {
     'gt/straussian': 'Strauss and Corbin 1998: go on until no new properties emerge for each category',
     'gt/classic': 'Glaser and Strauss 1967: go on until no additional data add to a category’s properties',
   },
-  // Relating the groups: Braun and Clarke 2006, phase 3 (a thematic map);
-  // Charmaz 2014, ch. 7 (theoretical codes specify relations between
-  // categories); Strauss and Corbin 1998, ch. 9 (axial coding relates
-  // categories to their subcategories); Glaser 1978 (theoretical codes
-  // relate substantive codes).
-  relate: {
-    'ta/reflexive': 'Braun and Clarke 2006: map how your themes relate to each other',
-    'gt/constructivist': 'Charmaz 2014: relate your categories to each other',
-    'gt/straussian': 'Strauss and Corbin 1998: relate each category to the others',
-    'gt/classic': 'Glaser 1978: relate your categories to each other',
-    abd: 'Timmermans and Tavory 2012: relate your categories to the theories you bring',
-  },
+  // Relating categories (thematic map, theoretical and axial coding) has
+  // no countable end in its sources: no rule here (teachers' re-read,
+  // 15 Dec: "every category related" is a target the methods do not set).
   // Every group in the analysis named and written about: Braun and Clarke
   // 2006, phase 5 (define each theme in a couple of sentences); Tjora 2021
   // (each code group developed into a concept).

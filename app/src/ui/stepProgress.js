@@ -92,12 +92,6 @@ const SOURCE_COUNTS = {
     if (!groups.length) return null;
     return { done: groups.filter((c) => ws.project.saturated[c.id]).length, of: groups.length, ...groupUnits(ws.project.method), verb: 'saturated' };
   },
-  relate: (ws) => {
-    const groups = groupsOf(ws.project);
-    if (groups.length < 2) return null;
-    const related = groups.filter((c) => ws.project.relations.involving({ kind: 'category', ref: c.id }).length).length;
-    return { done: related, of: groups.length, ...groupUnits(ws.project.method), verb: 'related' };
-  },
   defineCategories: (ws) => {
     const groups = groupsOf(ws.project);
     return groups.length ? { done: groups.filter(hasAnalysis).length, of: groups.length, ...groupUnits(ws.project.method), verb: 'written about' } : null;
@@ -107,14 +101,15 @@ const SOURCE_COUNTS = {
     return groups.length ? { done: groups.filter((c) => Boolean(c.condensate?.trim())).length, of: groups.length, ...groupUnits(ws.project.method), verb: 'condensed' } : null;
   },
   frameworkMatrix: (ws) => {
+    // The cells the matrix itself shows: a student with an answer coded
+    // with the code (re-read 15 Dec: a count by another key said 0 of
+    // 1,101 beside 4 charted cells).
     const { project } = ws;
-    const studentOf = project.studentOfAnswer;
-    if (!studentOf) return null;
     const cells = new Set();
-    for (const a of ws.answers ?? []) for (const code of project.codes.codesOf(a.id)) cells.add(`${studentOf(a.id)}\u0000${code.toLowerCase()}`);
+    for (const a of ws.answers ?? []) for (const code of project.codes.codesOf(a.id)) cells.add(`${a.personId}\u0000${code.toLowerCase()}`);
     if (!cells.size) return null;
-    const charted = project.matrix.all().filter((c) => cells.has(`${c.personId}\u0000${String(c.code).toLowerCase()}`) && c.text?.trim()).length;
-    return { done: Math.min(charted, cells.size), of: cells.size, unit: 'coded cell', units: 'coded cells', verb: 'charted' };
+    const charted = project.matrix.all().filter((c) => c.text?.trim() && cells.has(`${c.personId}\u0000${String(c.code).toLowerCase()}`)).length;
+    return { done: charted, of: cells.size, unit: 'coded cell', units: 'coded cells', verb: 'charted' };
   },
 };
 
