@@ -74,6 +74,11 @@ const JOBS = [
     await page.keyboard.type('keys only');
     await page.keyboard.press('Shift+Enter');
     await sleep(500);
+    // Week 5: a fixed codebook (a priori quant) says a new name once; Shift+Enter again adds it.
+    if (/^Not in the codebook/.test(await page.evaluate(() => document.querySelector('#codeError')?.textContent ?? ''))) {
+      await page.keyboard.press('Shift+Enter');
+      await sleep(500);
+    }
     const after = await answerText(page);
     const focus = await focusId(page);
     const ok = after !== before && (focus === 'codeField' || focus === 'condensed-whole');
