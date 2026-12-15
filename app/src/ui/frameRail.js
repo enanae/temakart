@@ -80,6 +80,13 @@ function fitLeftLines(container) {
     if (!overflows()) return;
     line.hidden = true;
   }
+  // Then the word "Skipped" where it pushes a long step name onto a second
+  // line (ta/codebook at 1280 x 650); the red ring stays, and a screen
+  // reader still hears the word.
+  for (const word of $$('.skippedWord', container)) {
+    if (!overflows()) break;
+    word.classList.add('srOnly');
+  }
   fitRailThings(container);
 }
 
@@ -495,6 +502,8 @@ function markLeft(container, ws) {
 // What a row left partly done says: its own count, where it has one.
 function leftLine(ws, step) {
   const count = stepCount(ws, step);
-  if (count) return `${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')} ${unitOf(count)} ${count.verb ?? (count.end.includes('read') ? 'read' : 'coded')}`;
+  // Numbers and unit only: the step's name says what was done (frame word
+  // limit, laptopSurvey ta/codebook: 130 words in the first view).
+  if (count) return `${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')} ${unitOf(count)}`;
   return stepStatus(ws, step).split(', ')[0];
 }
