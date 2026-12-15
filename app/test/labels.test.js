@@ -88,6 +88,9 @@ const NEVER = [
   [/\bunsure\b/i, 'a number is not unsure: say "not reliable" (guide: confidence, not sure)'],
   [/\b(words?|phrases?)\s+to study\b|\bchose to study\b/i, 'say "search terms" (guide)'],
   [/\bcarried to\b/i, 'say "kept for" (no carry metaphor)'],
+  // Daily phrasing check, 15 Dec: Braun and Clarke's word for codes that
+  // fit no theme is a miscellaneous theme (2006, phase 3).
+  [/\btheme of its own\b/i, 'say "a miscellaneous theme" (Braun and Clarke 2006)'],
 ];
 // A piece of prose, not an id, class name, selector or internal status
 // such as 'gave up': it starts with a capital, or runs to three words.
