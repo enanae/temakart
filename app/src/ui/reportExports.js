@@ -55,7 +55,7 @@ const EXPORTS = [
     id: 'words',
     label: 'Word counts and concordance lines',
     short: 'Spreadsheet of your search terms and chosen lines.',
-    about: 'A spreadsheet of your search terms: uses and students in all answers and in each group, the codes applied to the answers that use them, and the lines you chose.',
+    about: 'A spreadsheet of your search terms: frequency and students in all answers and in each group, the codes applied to the answers that use them, and the lines you chose.',
     shown: (ws) => mainOf(ws.project) === MAIN.WORDS,
     make(ws, context) {
       const tables = studiedWordTables(ws.project, shownUnits(ws), { ...context, head: wordHeadOf(ws), units: ws.corpus.units });
@@ -242,7 +242,7 @@ export function exportsHtml(ws, context) {
   }).join('');
   const saved = ws.reportSaved ? `<p class="small" role="status">Saved to this computer only: ${esc(ws.reportSaved)}.</p>` : '';
   return `<h3 id="exportsTitle">Exports</h3>
-    <p class="small">${deidLeftHtml(ws)}Each file is checked for words that may identify a student, made in this browser and saved to this computer only; nothing is sent.</p>
+    <p class="small">${deidLeftHtml(ws)}Each file is checked for words that may identify a student, made in this browser and saved to this computer only; none of it is sent anywhere.</p>
     ${saved}<ul class="exportList">${items}</ul>`;
 }
 
@@ -270,7 +270,7 @@ function checkHtml(ws, formats, context) {
   const { words, groups } = checkOf(ws, entry, context);
   const wordItems = words.map(({ row, where, context: c, uses }) => {
     const key = esc(row.key);
-    return `<li class="checkItem"><p><b>${esc(row.word)}</b> <span class="small">${esc(row.reasons.map((r) => REASONS[r]).join('; '))} · ${uses} ${uses === 1 ? 'use' : 'uses'} in this file</span></p>
+    return `<li class="checkItem"><p><b>${esc(row.word)}</b> <span class="small">${esc(row.reasons.map((r) => REASONS[r]).join('; '))} · found ${uses} ${uses === 1 ? 'time' : 'times'} in this file</span></p>
       <p class="small">${esc(WHERE[where] ?? where)}: ${esc(c.before)}<mark class="deidWord">${esc(c.word)}</mark>${esc(c.after)}</p>
       <div class="nav"><button class="btn small decide" data-check-replace="${key}" data-focus="checkReplace-${key}">Replace with a placeholder</button>
       <button class="btn small decide" data-check-not="${key}" data-focus="checkNot-${key}">Not identifying</button></div></li>`;

@@ -144,7 +144,7 @@ function segmentTable(ws) {
 function rarestCell(v) {
   if (!v.rarest) return '<td></td>';
   const few = v.rarest.n < FEW_IN_SAMPLE;
-  return `<td${few ? ' class="few"' : ''}>“${esc(v.rarest.value)}” ${v.rarest.n}${few ? ' <span class="small warn">too few: alpha unsure</span>' : ''}</td>`;
+  return `<td${few ? ' class="few"' : ''}>“${esc(v.rarest.value)}” ${v.rarest.n}${few ? ' <span class="small warn">too few: alpha not reliable</span>' : ''}</td>`;
 }
 
 function variableTable(ws) {
@@ -154,7 +154,7 @@ function variableTable(ws) {
   return `<h3 class="unitHead" id="variableTitle">By variable, lowest alpha first</h3><div class="satTable alphaTable"><table aria-labelledby="variableTitle">
     <thead><tr><th scope="col">Variable</th><th scope="col">One coding has no value</th><th scope="col">Same value</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th><th scope="col">Rarest value in the sample</th></tr></thead>
     <tbody>${body}</tbody></table>
-    <p data-help="By variable">Each answer has one value of each variable, or no value. No value counts as a value of its own, so an answer where one coding has a value and the other none is a disagreement: does the variable apply at all? Report the lowest alpha, not a mean over the variables (Krippendorff 2019). A value few answers in the sample have leaves alpha unsure: add answers to the sample, or merge the value with another. For a variable whose values are in order (ordinal), a near miss counts as less wrong than a far one: kappa is weighted with quadratic weights (Cohen 1968) and alpha uses the ordinal metric (Krippendorff 2019, ch. 12) on the answers where both codings have a value.</p></div>`;
+    <p data-help="By variable">Each answer has one value of each variable, or no value. No value counts as a value of its own, so an answer where one coding has a value and the other none is a disagreement: does the variable apply at all? Report the lowest alpha, not a mean over the variables (Krippendorff 2019). A value few answers in the sample have leaves alpha unreliable: add answers to the sample, or merge the value with another. For a variable whose values are in order (ordinal), a near miss counts as less wrong than a far one: kappa is weighted with quadratic weights (Cohen 1968) and alpha uses the ordinal metric (Krippendorff 2019, ch. 12) on the answers where both codings have a value.</p></div>`;
 }
 
 // Design round 50 (round 15: kappa not found): the scores are always
@@ -361,7 +361,7 @@ function comparePart(ws) {
   const onlyWhere = rows.filter((r) => !r.onlyMine.length && !r.onlyTheirs.length).length;
   const summary = self(ws) ? `${esc(partnerName(ws))} and your second coding: you coded ${plural(both, 'answer')} both times, and ${rows.length ? `coded ${plural(rows.length, 'answer')} differently` : 'agree on every one'}.` : `${theirName(ws)} coding file “${esc(partner.fileName)}”: you both coded ${plural(both, 'answer')}, and ${rows.length ? `coded ${plural(rows.length, 'answer')} differently${onlyWhere ? ` (in ${onlyWhere} of them you applied the same codes to different words)` : ''}` : 'agree on every one'}.`;
   const models = otherModel(ws.project);
-  const modelNote = models ? `<p class="small">Your similar answers and computer suggestions came from another embedding model than your partner’s: yours ${esc(models.mine)}, theirs ${esc(models.theirs)}. The codes compare as usual; say so in your method section if either of you used the suggestions.</p>` : '';
+  const modelNote = models ? `<p class="small">Your similar answers and computer suggestions came from another embedding model than your partner’s: yours ${esc(models.mine)}, theirs ${esc(models.theirs)}. The codes compare as usual; say so in your methods section if either of you used the suggestions.</p>` : '';
   return `<li class="coderPart"><h3>Compare your coding</h3>
     <p>${summary}</p>
     ${hasPartsKept(partner) ? '' : '<p class="notice">This file was imported before the app kept where each code sits, so codes on different words of the same answer are not compared. Import your partner’s coding file again to compare coded segments.</p>'}

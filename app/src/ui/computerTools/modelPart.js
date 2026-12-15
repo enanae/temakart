@@ -64,7 +64,7 @@ export function modelPartHtml({ project, inUse }) {
   const read = model ? `This file’s similar answers were last found with <span class="mono">${esc(model.id)}</span>, version ${esc(model.version)}.` : 'No similar answers have been found for this file yet.';
   return `<div class="ctModelInPlace">
     <p><b>Used for the whole project:</b> similar answers, suggestions, the map of all answers, clustering and topic models.</p>
-    <p data-help="Embedding model">The embedding model turns each paragraph into a list of numbers (an embedding), so that paragraphs with similar meaning get similar numbers. Similar answers, the map of all answers and clustering all use it. Model, version, unit and seed are written in the audit trail when they change.</p>
+    <p data-help="Embedding model">The embedding model turns each paragraph into a list of numbers (an embedding), so that paragraphs about similar things get similar numbers. Similar answers, the map of all answers and clustering all use it. Model, version, unit and seed are written in the audit trail when they change.</p>
     <p class="small">${read} ${esc(coresLine())}</p>
     <fieldset class="ctField ctModels" id="ctModels"><legend class="srOnly">Embedding model</legend><p class="small">Finding the models…</p></fieldset>
     <div class="nav"><button class="btn go" id="ctModelRun" data-focus="ctModelRun" disabled>Use this model</button>

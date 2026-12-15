@@ -178,7 +178,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
     const list = kinds.filter((k) => roles.get(k.name) === role);
     const statements = role === 'off' ? list.filter((k) => k.kind === 'scale') : [];
     const rest = list.filter((k) => !statements.includes(k));
-    const folded = statements.length ? `<li class="colFold"><details${statementsOpen ? ' open' : ''}><summary>${plural(statements.length, 'rating statement')} (${esc(statements[0].range)})</summary><ul class="colRows">${statements.map(rowHtml).join('')}</ul></details></li>` : '';
+    const folded = statements.length ? `<li class="colFold"><details${statementsOpen ? ' open' : ''}><summary>${plural(statements.length, 'rating scale')} (Likert items) (${esc(statements[0].range)})</summary><ul class="colRows">${statements.map(rowHtml).join('')}</ul></details></li>` : '';
     const empty = !list.length ? `<li class="small colNone">${note}</li>` : '';
     return `<section class="colTray t-${role}" aria-labelledby="tray-${role}"><h2 id="tray-${role}">${title} <span class="small">${list.length}</span></h2><ul class="colRows">${rest.map(rowHtml).join('')}${folded}${empty}</ul></section>`;
   }
@@ -267,7 +267,7 @@ export function renderColumnsScreen(container, { fileName, sheets, onConfirm, on
         <div class="colSide"><div id="student"></div><div id="count"></div></div>
       </div>
       ${rememberChoiceHtml()}
-      <p data-help="What each column is">The kind of each column is read from its values: an open question has long, mostly different answers; one choice repeats a few values; tick boxes are 0 and 1 columns that share a name (retning.hum, retning.real), read as one attribute; rating statements are three or more columns of small whole numbers; a number such as age is put in four ranges of about equal size.</p>
+      <p data-help="What each column is">The kind of each column is read from its values: an open question has long, mostly different answers; one choice repeats a few values; tick boxes are 0 and 1 columns that share a name (retning.hum, retning.real), read as one attribute; rating scales (Likert items) are three or more columns of small whole numbers; a number such as age is put in four ranges of about equal size.</p>
       <p data-help="Change what a column is">If a column was read as the wrong kind, choose another in the menu under its name. Tick boxes can be read as separate columns, and joined again from any of them. In Compare groups a set of tick boxes is counted box by box: a student who ticked two boxes counts in both groups.</p>
       <p data-help="Consent">A column named consent or samtykke with yes and no leaves out the rows that say no. Choose Not used on it to read every row.</p>
       <div class="nav setupBar">

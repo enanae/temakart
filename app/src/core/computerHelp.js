@@ -54,8 +54,8 @@ export const MISLEADS = Object.freeze({
   similar: 'You may code to match them (anchoring).',
   wholeMap: 'Near on the map is not always similar.',
   growTheme: 'Favours typical answers; rare ones get less attention.',
-  negativeCases: 'Finds only what the embedding model can see.',
-  outliers: 'Finds only what the embedding model can see.',
+  negativeCases: 'Finds only what the embeddings capture.',
+  outliers: 'Finds only what the embeddings capture.',
   wordCounts: 'Dialect spellings count as different words.',
   keywords: 'Depends on spelling and the stop-word list.',
   // Design round 51 (Help panels): the rules that find words to check.
@@ -95,9 +95,9 @@ export function misleadsOf(isOn) {
 
 // The longer story, with its sources, for the Method panel's Help.
 export const MISLEAD_SOURCES = Object.freeze([
-  ['The embedding model', 'Trained on other people’s text, mostly standard written language. It carries that text’s associations and misses irony, some negations and very short answers. Name the model and its version in your method section.', 'Reimers and Gurevych 2020; Caliskan, Bryson and Narayanan 2017'],
+  ['The embedding model', 'Trained on other people’s text, mostly standard written language. It carries that text’s associations and misses irony, some negations and very short answers. Name the model and its version in your methods section.', 'Reimers and Gurevych 2020; Caliskan, Bryson and Narayanan 2017'],
   ['Similar answers, Apply code and theme suggestions', 'People tend to accept what a system suggests and look less for what it misses (automation bias), and the first thing seen anchors what follows. Apply code codes a similar answer without opening it. Code an answer yourself first, then look; the audit trail keeps what you applied and what you turned down.', 'Tversky and Kahneman 1974; Parasuraman and Manzey 2010; Chen and colleagues 2018'],
-  ['Reading order', 'What you read first shapes your first codes. Next most different reads by maximum variation, Next answer in a random order; the method section draft says which you used.', 'Patton 2015'],
+  ['Reading order', 'What you read first shapes your first codes. Next most different reads by maximum variation, Next answer in a random order; the methods section draft says which you used.', 'Patton 2015'],
   ['Clustering and topic models', 'Clusters and topics change with their number (k), the random seed, the unit and the word list, so the app runs each again with another seed. A cluster is a pattern to read, not a finding. Topic models fit short answers poorly; GSDMM is made for short texts.', 'Denny and Spirling 2018; Grimmer and Stewart 2013; Chang and colleagues 2009; Yin and Wang 2014'],
   ['Computer first (computer-led)', 'If you only name the computer’s clusters, the categories are the algorithm’s. Nelson’s computational grounded theory detects patterns, refines them by close reading, then confirms them across all the answers.', 'Nelson 2020; Carlsen and Ralund 2022; Baumer and colleagues 2017'],
   ['Machine-assisted coding', 'A classifier learns your coding, mistakes included, and is checked against you on answers it did not learn from. Errors that differ by group bias a comparison between groups, so it is checked per group; it codes only where its confidence is high enough and only values with enough examples.', 'Schonlau and Couper 2016; Song and colleagues 2020; TeBlunthuis, Hase and Chan 2024'],

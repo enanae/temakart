@@ -62,7 +62,7 @@ export function wordsHtml(ws, context, quotesHtml) {
     const joined = t.joined?.length ? `; joined by the dictionary: ${t.joined.map((f) => `“${esc(f.form)}”`).join(', ')}` : '';
     const added = t.forms.length ? `; added by you: ${t.forms.map((f) => `“${esc(f)}”`).join(', ')}` : '';
     return `<section class="reportCat" aria-labelledby="word-${i}"><h4 id="word-${i}">${esc(t.name)}</h4>
-      <p><b>${plural(t.uses, 'use')}</b> by <b>${t.students} of ${plural(t.of, 'student')} (${t.share}%)</b>, ${t.per1000} per 1,000 words. <span class="small">Forms counted: “${esc(t.word)}”${joined}${added}.</span></p>
+      <p>Found <b>${plural(t.uses, 'time')}</b>, by <b>${t.students} of ${plural(t.of, 'student')} (${t.share}%)</b>, ${t.per1000} per 1,000 words. <span class="small">Forms counted: “${esc(t.word)}”${joined}${added}.</span></p>
       ${t.check ? `<p class="small">${esc(termCheckSentence(t.name, t.check.words, t.check))}</p>` : ''}
       ${groups}${meanings}
       <h5>Concordance lines</h5>

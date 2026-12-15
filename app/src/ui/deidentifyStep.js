@@ -31,7 +31,7 @@ export function groupRows(rows) {
 const wordList = (rows) => rows.map((r) => esc(r.word)).join(', ');
 const useCount = (rows) => rows.reduce((n, r) => n + r.uses, 0);
 const KIND_NAMES = { [KINDS.PERSON]: 'a name', [KINDS.PLACE]: 'a place or institution', [KINDS.COURSE]: 'a course code', [KINDS.DETAIL]: 'a detail' };
-const uses = (row) => `${row.uses} ${row.uses === 1 ? 'use' : 'uses'}${row.students ? ` in ${row.students} ${row.students === 1 ? 'student' : 'students'}` : ', in your own text'}`;
+const uses = (row) => `found ${row.uses} ${row.uses === 1 ? 'time' : 'times'}${row.students ? ` in ${row.students} ${row.students === 1 ? 'student' : 'students'}` : ', in your own text'}`;
 const why = (row) => row.reasons.map((r) => REASONS[r]).join('; ');
 
 // The words around one use, with the word itself marked, or shown as its

@@ -304,7 +304,7 @@ const VARIANT_PURPOSES = {
   'hyb/fereday|Test the codes with a second coder': 'A second coder applies the codebook to a few answers on their own; compare the two codings and change the codes that were applied differently (Fereday and Muir-Cochrane 2006, stage 2).',
   'hyb/fereday|Code with the codebook': 'Code all answers with the tested codebook, adding data-driven codes where it falls short (Fereday and Muir-Cochrane 2006).',
   'ta/codebook|Coding and revising the template': 'Read whole answers and code them, or parts of them, with your template, revising it where it falls short (King 2012).',
-  'ta/reliability|Code the rest': 'Code the remaining answers with the codebook the two coders agreed on.',
+  'ta/reliability|Code all answers': 'Code the remaining answers with the codebook the two coders agreed on.',
   'gt/computational|Pattern refinement': 'Read the answers of each pattern closely, most typical first, and code them in your own words (Nelson 2020).',
   'phen/marton|Categories of description': 'Sort answers that show the same way of seeing into a category of description, and name each one (Marton and Booth 1997).',
   'phen/akerlind|Draft categories': 'Sort answers that show the same way of seeing into a draft category of description, and name each one (Åkerlind 2005).',
@@ -343,7 +343,7 @@ const VARIANT_PURPOSES = {
   // Method review A10: in abductive analysis negative cases test the new
   // explanation, not a code (Timmermans and Tavory 2012).
   'abd/timmermans|Negative cases': 'Look for answers that would contradict your new explanation (Timmermans and Tavory 2012).',
-  'sum/hsiehShannon|Choose search terms': 'Choose the words or phrases to study, from your question, from the literature, or from the word frequencies (Hsieh and Shannon 2005).',
+  'sum/hsiehShannon|Choose search terms': 'Choose the search terms: words or phrases from your question, from the literature, or from the word frequencies (Hsieh and Shannon 2005).',
 };
 const variantPurpose = (method, label) => (method ? VARIANT_PURPOSES[`${method.id}/${method.kind}|${label}`] ?? null : null);
 

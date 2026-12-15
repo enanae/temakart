@@ -300,7 +300,7 @@ function keep(options, visit, { result, settings, what, sweep, picked, left = []
   const why = picked ? `, the most stable number from ${sweep[0].k} to ${sweep.at(-1).k}` : '';
   const out = left.length ? ` ${plural(left.length, 'non-answer')} left out.` : '';
   if (left.length) project.history.add(`${kind === GROUP_KINDS.TOPIC ? 'Topic model' : 'Clustering'}: left out ${plural(left.length, 'answer')} set aside as non-answers`);
-  options.say(`${plural(r.groups.length, NOUN[kind])}${why}. ${stableLine(r, NOUN[kind], what.unit)}${carried.length ? ` ${plural(carried.length, 'name')} carried to the new ${NOUN[kind]}s.` : ''}${out}`);
+  options.say(`${plural(r.groups.length, NOUN[kind])}${why}. ${stableLine(r, NOUN[kind], what.unit)}${carried.length ? ` ${plural(carried.length, 'name')} kept for the new ${NOUN[kind]}s.` : ''}${out}`);
   onChange();
 }
 

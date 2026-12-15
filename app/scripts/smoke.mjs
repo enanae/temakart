@@ -287,7 +287,7 @@ try {
   check(await page.evaluate(() => document.activeElement?.id) === 'kwicWord', 'U opens the concordance and asks for a word');
   await page.keyboard.type('tverrfag');
   await page.keyboard.press('Enter');
-  check(/\d+ uses in \d+ students/.test(await page.textContent('.kwicCount')), 'the concordance gives uses and students');
+  check(/found \d+ times? as written in all answers, in \d+ students?/.test(await page.textContent('.kwicCount')), 'the concordance gives frequency and students');
   check(await page.locator('.kwic thead th').count() === 3, 'the concordance is a table with words before, the word and words after');
   await page.keyboard.press('Escape');
   check(await page.isHidden('.kwicPanel') && await page.evaluate(() => document.activeElement?.classList.contains('quote')), 'Esc closes the concordance and focus goes back to the answer');
