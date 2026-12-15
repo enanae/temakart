@@ -15,6 +15,12 @@ export const CARD_FIELD_NAMES = Object.freeze({ definition: 'definition', exampl
 // before any answer has it (epic A4).
 // origin: where a code started when it came from a computer suggestion
 // (epic H8, "Make a code from this"), in words; empty otherwise.
+// Plan 4, week 3 (Krippendorff 2019; Neuendorf 2017: the codebook is fixed
+// before the reliability test): a code added to the codebook while coding
+// all answers, after the test, keeps this origin, so the test step can say
+// which codes it does not cover.
+export const AFTER_TEST = 'added while coding all answers, after the reliability test';
+export const codesAfterTest = (project) => project.codeNames().filter((code) => project.codeCards.of(code).origin === AFTER_TEST);
 const emptyCard = () => ({ definition: '', example: null, rule: '', source: '', versions: [], fromCodebook: false, origin: '' });
 const VERSIONED = ['definition', 'rule'];
 

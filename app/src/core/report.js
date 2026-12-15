@@ -89,6 +89,8 @@ export function productName(project) {
   // Week 5 (3 of 3 evaluators, quant teacher): the heading names agreement
   // only once a second coder's coding is in; until then it says so.
   if (WITHOUT_AGREEMENT[profile] && !hasSecondCoder(project)) return WITHOUT_AGREEMENT[profile];
+  // Plan 4, week 3 (teachers): the constructivist kind in Charmaz's words.
+  if (project.method?.id === 'gt' && project.method.kind === 'constructivist') return 'Theoretical categories, how they relate, and the memos by date';
   if (PRODUCTS[profile]) return PRODUCTS[profile];
   // Check walk of round 16 cause 4: Graneheim and Lundman's report is led
   // by the themes (latent content), then the categories.

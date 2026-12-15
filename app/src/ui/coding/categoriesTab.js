@@ -260,7 +260,7 @@ function defineRow(ws, category) {
   const students = ws.categoryStudents(category).size;
   return `<div class="defineRow" style="${hlStyle(category.colour)}">
     <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One}" autocomplete="off"></div>
-    <p class="small">${codes.length ? `Codes: ${codes.map(esc).join(', ')}` : 'No codes yet'} · ${ws.ofStudents(students)}${ws.categoryQuestions?.(category) ? ` · ${ws.categoryQuestions(category)}` : ''}</p>
+    <p class="small">${codes.length ? `Codes: <span data-own>${codes.map(esc).join(', ')}</span>` : 'No codes yet'} · ${ws.ofStudents(students)}${ws.categoryQuestions?.(category) ? ` · ${ws.categoryQuestions(category)}` : ''}</p>
     ${aspectsHtml(ws, category, `What this ${g.one} is about, and where it ends`)}
   </div>`;
 }

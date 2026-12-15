@@ -29,8 +29,10 @@ const fieldId = (unit) => `condensed-${unit.segment ?? 'whole'}`;
 // answer, so the hint starts with it where the answer has sentences to choose.
 function hintHtml(ws) {
   if ((ws.project.judgedAnswers?.size ?? 0) >= 3) return '';
-  const split = choosesSentences(ws) && hasSentences(ws.answer(ws.current).text) ? 'Click a sentence to make it a meaning unit of its own. ' : '';
-  return `<p class="small condenseHint" id="condenseHint">${split}Condense it in fewer words, close to the text, or leave it empty.</p>`;
+  // Plan 4, week 3 (Graneheim at 1366 x 768): one line; how to condense is
+  // the field's placeholder, so the answer keeps more than two lines.
+  if (!(choosesSentences(ws) && hasSentences(ws.answer(ws.current).text))) return '';
+  return '<p class="small condenseHint" id="condenseHint">Click a sentence to make it a meaning unit of its own.</p>';
 }
 
 // Walk change 5: progress on the step in counts.
@@ -42,7 +44,7 @@ function countsHtml(ws) {
   // Six-week plan, week 5: "4 meaning units" read as this answer's; the
   // line says it counts the whole step, and "left as written" (units less
   // condensed) is not repeated.
-  return `<p class="small unitCounts" id="unitCounts">In all answers so far: ${c.units} meaning unit${c.units === 1 ? '' : 's'}, ${c.condensed} condensed${c.relevantUncoded ? ` · ${c.relevantUncoded} marked relevant, no code yet` : ''}</p>`;
+  return `<p class="small unitCounts" id="unitCounts">All answers: ${c.units} meaning unit${c.units === 1 ? '' : 's'}, ${c.condensed} condensed${c.relevantUncoded ? ` · ${c.relevantUncoded} marked relevant, no code yet` : ''}</p>`;
 }
 
 // The answer's meaning units, each with its condensed meaning unit field.
@@ -58,7 +60,7 @@ export function unitsHtml(ws) {
     const name = segment ? `part ${n}` : 'the whole answer';
     return `<li class="unitRow">${where}
       <label class="srOnly" for="${fieldId(unit)}">Condensed meaning unit for ${name}</label>
-      <input class="field condenseField" id="${fieldId(unit)}" data-unit-answer="${esc(unit.answer)}" data-unit-segment="${esc(unit.segment ?? '')}" data-focus="${fieldId(unit)}" value="${esc(condensedOf(ws.project.judgements, unit))}" autocomplete="off" placeholder="Condensed meaning unit" aria-describedby="condenseHint unitCounts"></li>`;
+      <input class="field condenseField" id="${fieldId(unit)}" data-unit-answer="${esc(unit.answer)}" data-unit-segment="${esc(unit.segment ?? '')}" data-focus="${fieldId(unit)}" value="${esc(condensedOf(ws.project.judgements, unit))}" autocomplete="off" placeholder="Condensed meaning unit: fewer words, close to the text, or empty" aria-describedby="condenseHint unitCounts"></li>`;
   }).join('');
   return `<div class="meaningUnits"><ol class="unitList" aria-label="Meaning units">${rows}</ol>${hintHtml(ws)}${countsHtml(ws)}${LANGUAGE_HELP}</div>`;
 }

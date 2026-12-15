@@ -274,7 +274,7 @@ export function bookChangesSinceTest(project) {
   const kept = names(now).filter((c) => c in then);
   const moved = kept.filter((c) => now[c].category !== then[c].category).length;
   const defined = kept.filter((c) => now[c].definition !== then[c].definition || now[c].rule !== then[c].rule).length;
-  return { added, removed, moved, defined, total: added + removed + moved + defined };
+  return { added, removed, moved, defined, total: added + removed + moved + defined, addedNames: names(now).filter((c) => !(c in then)) };
 }
 
 export function bringInPartner(project, file, fileName, at = Date.now(), lengthOf = null, { self = false } = {}) {

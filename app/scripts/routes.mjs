@@ -208,6 +208,24 @@ async function axeScreen(page, run, screen) {
 async function measure(page, run, screen) {
   const { frame, ...counts } = await page.evaluate(countScreen);
   run.screens.push({ screen, counts }, { screen: FRAME, counts: frame });
+  // WORDS_WHERE=1 (plan 4 week 3): on a screen over 500 words on the page,
+  // print where the words are (the parts with the most), to find the cause.
+  if (process.env.WORDS_WHERE && counts.words > 500) {
+    const parts = await page.evaluate(() => {
+      const by = new Map();
+      const walker = document.createTreeWalker(document.querySelector('main') ?? document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const el = n.parentElement;
+        if (!el || !el.getClientRects().length || el.closest('script,style,.srOnly,[aria-hidden="true"],[hidden],details:not([open]) > :not(summary),textarea,[data-own],#routeList,.top')) continue;
+        const w = n.textContent.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
+        const box = el.closest('li, section, details, table, [id]');
+        const key = box ? `${box.tagName.toLowerCase()}${box.id ? `#${box.id}` : ''}.${[...box.classList].join('.')} “${(box.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40)}”` : 'body';
+        by.set(key, (by.get(key) ?? 0) + w);
+      }
+      return [...by].sort((a, b) => b[1] - a[1]).slice(0, 6);
+    });
+    console.log(`       words on “${screen}”: ${parts.map(([k, w]) => `${w} in ${k}`).join(' | ')}`);
+  }
   if (AXE) await axeScreen(page, run, screen);
   // design round 37: a full fill means "your next move", so at most one shows.
   await page.waitForTimeout(50); // ui/mainMove.js settles once per frame
@@ -404,14 +422,14 @@ async function checkStill(page, run, screen, target, what, { key = null } = {}) 
 // put there: Apply code on a similar answer, Why these?, a code's close answers,
 // and the short-answer list.
 // Week 5: a priori quantitative coding says once that a typed name is not
-// in the codebook; Apply code again adds it, as a person who means it would.
+// in the codebook. Plan 4 week 3: "Add to the codebook" adds it, as a
+// person who means it would.
 async function applyAgainIfAsked(page, device, seen) {
   // Read at once: an empty error line is not visible, and waiting for it would hold the check.
   const said = await page.evaluate(() => document.querySelector('#codeError')?.textContent ?? '');
   if (!/^Not in the codebook/.test(said)) return;
-  seen.add('a name not in a fixed codebook is said once');
-  await page.locator('#codeField').focus();
-  await page.keyboard.press(device.short ? 'Shift+Enter' : 'Enter');
+  seen.add('a name not in a fixed codebook is said once, with Add to the codebook');
+  await page.locator('#addToCodebook').click();
   await sleep(400);
 }
 
@@ -586,7 +604,10 @@ async function openStep(page, run, label, useNext) {
 async function goOnIfAsked(page, run, label) {
   const warned = page.locator('#nextWarnGo').filter({ visible: true });
   if (!(await warned.waitFor({ timeout: 500 }).then(() => true, () => false))) return;
-  if (!run.warnedAt) await run.shot('Next step asks'); // once per route, for the library
+  // Plan 4, week 3 (handoff 1): every step's warning is pictured, not only
+  // the first of the route, so readers see what a student leaving early
+  // on that step is told.
+  await run.shot(`Next step asks, before ${label}`);
   run.warnedAt = [...(run.warnedAt ?? []), label];
   await press(page, run, (await warned.textContent()).trim());
   // Not part of the way to the first code: a person who does the skipped

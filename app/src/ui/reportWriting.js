@@ -76,7 +76,7 @@ function condenseOne(ws, category, label, g) {
   const book = ws.project.categories;
   return `<section class="reportCat${book.depthOf(category) ? ' reportSub' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${book.depthOf(category)}" data-writing="${category.id}">
       <h4 id="cat-${category.id}">${hlName(category)}</h4>
-      <p class="small">${category.codes.length ? `Codes: ${category.codes.map(esc).join(', ')}` : 'No codes yet'}</p>
+      <p class="small">${category.codes.length ? `Codes: <span data-own>${category.codes.map(esc).join(', ')}</span>` : 'No codes yet'}</p>
       ${condensateHtml(ws, category, `${label} of this ${g.one}`)}
       ${matchMedia(NARROW).matches && ws.reportFocus === category.id ? `<div class="reportSide inline">${writingSideHtml(ws, null)}</div>` : ''}
     </section>`;
@@ -187,6 +187,9 @@ function findingCodes(ws, holder) {
     return category ? ws.project.categories.allCodes(category) : [];
   }
   if (subject.id === 'storyline' && core?.kind === 'code') return [core.ref];
+  // Plan 4, week 3 (teachers): with no core category, Charmaz integrates
+  // every category, so the answers of all of them are the evidence.
+  if (subject.id === 'storyline' && !core && ws.project.method?.kind === 'constructivist') return ws.project.categories.categories.flatMap((c) => ws.project.categories.allCodes(c));
   // Check walk: a latent theme's evidence is the answers of the categories
   // it runs through (Graneheim and Lundman 2004), not none.
   if (subject.id.startsWith('theme:')) {
@@ -221,7 +224,7 @@ function aboutLine(ws, memo) {
 function emptyAnswers(ws, holder) {
   const subject = subjectOf(ws, holder.id);
   if (subject?.id.startsWith('theme:') && !findingCodes(ws, holder).length) return 'Tick the categories this theme runs through in “Categories (manifest) and themes (latent)”, view Themes (latent); their coded answers then show here.';
-  if (subject?.id === 'storyline' && !ws.project.relations.core) return 'No core category chosen yet, so no coded answers show here; the memos do.';
+  if (subject?.id === 'storyline' && !ws.project.relations.core && ws.project.method?.kind !== 'constructivist') return 'No core category chosen yet, so no coded answers show here; the memos do.';
   if (subject && !subject.id.startsWith('theme:') && subject.id !== 'storyline') return 'This part is written from the memos; it has no coded answers of its own.';
   return 'No coded answers left to quote: each is a quote already, or none has its codes yet.';
 }

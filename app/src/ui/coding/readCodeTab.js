@@ -22,6 +22,7 @@ import { UNNAMED } from '../../core/patterns.js';
 import { SAMPLE } from '../../core/theoreticalSampling.js';
 import { SURPRISE_SCOPE } from '../../core/theories.js';
 import { RELIABILITY, bookChangesSinceTest } from '../../core/coders.js';
+import { AFTER_TEST } from '../../core/codeCards.js';
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
 import { unitsHtml, notRelevantHtml, openNotRelevant, wireUnits, condenses, choosesSentences } from './meaningUnitsView.js';
@@ -408,21 +409,24 @@ function wire(body, ws) {
   };
   // Week 5 (3 of 3 evaluators, quant teacher; Neuendorf 2017): in a priori
   // quantitative content analysis the codebook is fixed before the
-  // reliability test, so a name not in it is said once; Apply code again
-  // adds it to the codebook, and the audit trail says it came after the test.
+  // reliability test. Plan 4 week 3 (design walk, option A, 10 of 19 and
+  // the quant teacher): a name not in it is not added by pressing again;
+  // "Add to the codebook" codes the answer, keeps the code's origin, and
+  // the codebook and reliability steps show that it came after the test.
   function outsideFixedCodebook(workspace, typed) {
     const name = typed.trim();
     const method = workspace.project.method;
-    if (!name || method?.id !== 'quant' || method.kind !== 'krippendorff' || workspace.routeNav?.step?.tool !== 'readCode' || workspace.project.findCode(name)) return false;
-    if (workspace.confirmedNewCode === name.toLocaleLowerCase()) {
-      workspace.confirmedNewCode = null;
+    if (!name || method?.id !== 'quant' || workspace.routeNav?.step?.tool !== 'readCode' || workspace.project.findCode(name)) return false;
+    const error = $('#codeError', body);
+    error.innerHTML = `Not in the codebook. <button type="button" class="btn small make" id="addToCodebook" data-focus="addToCodebook">Add “${esc(name)}” to the codebook</button>`;
+    $('#addToCodebook', body).onclick = () => {
+      workspace.project.codeCards.set(name, 'origin', AFTER_TEST);
       workspace.project.history.add(`Added “${name}” to the codebook while coding all answers, after the reliability test`);
-      return false;
-    }
-    workspace.confirmedNewCode = name.toLocaleLowerCase();
-    $('#codeError', body).textContent = `Not in the codebook. Apply code again to add “${name}”.`;
-    workspace.say(`“${name}” is not in the codebook, so the reliability test did not cover it. Apply code again to add it to the codebook.`);
-    field.focus();
+      error.textContent = '';
+      const { code } = workspace.addCode(name);
+      workspace.say(`Added “${code}” to the codebook and coded this answer with it.`);
+    };
+    workspace.say(`“${name}” is not in the codebook, so the reliability test did not cover it. Add it to the codebook to code with it.`);
     return true;
   }
   $('#newCode', body).onsubmit = (event) => {

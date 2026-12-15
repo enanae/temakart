@@ -60,7 +60,7 @@ function codeView(ws, code, counts) {
   const students = counts.find((c) => c.code === code)?.students ?? 0;
   return `<section class="focusView" aria-labelledby="focusViewTitle">
     <h4 id="focusViewTitle">${esc(code)}${ws.project.countsShown() ? ` <span class="small">· ${plural(answers.length, 'answer')}, ${plural(students, 'student')}</span>` : ''}</h4>
-    <div class="focusAnswers">${answers.map(({ html, who }) => `<p class="focusAnswer"><span class="t">${html}</span> <small>${esc(who)}</small></p>`).join('')}</div>
+    <div class="focusAnswers" data-own>${answers.map(({ html, who }) => `<p class="focusAnswer"><span class="t">${html}</span> <small>${esc(who)}</small></p>`).join('')}</div>
     ${memoBlockHtml({ kind: 'code', ref: code }, ws.memosAbout({ kind: 'code', ref: code }), ws.memoWriting, { heading: 'Memos on this code' })}
   </section>`;
 }

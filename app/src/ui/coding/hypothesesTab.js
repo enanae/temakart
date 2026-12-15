@@ -34,11 +34,15 @@ function formHtml(ws, list) {
   const groups = ws.hidden.map((name) => option(`by:${name}`, name));
   if (ws.hidden.length > 1) groups.push(option(`by:${ws.hidden.join('\n')}`, ws.hidden.join(' and ')));
   const codes = list.map((m) => option(`m:${m.id}`, `${m.name}${m.yesNo ? ' (code)' : ''}`));
-  const by = `${groups.length ? `<optgroup label="Group columns">${groups.join('')}</optgroup>` : ''}<optgroup label="Another code or variable">${codes.join('')}</optgroup>`;
+  const by = `${groups.length ? `<optgroup label="Group columns">${groups.join('')}</optgroup>` : ''}<optgroup label="${list.length ? 'Another code or variable' : 'Another variable'}">${codes.join('')}</optgroup>`;
   const questions = questionsOf(ws);
   const inQuestion = questions.length > 1 ? `<span>in</span><label class="srOnly" for="hQuestion">Question</label><select id="hQuestion" class="field" data-focus="hQuestion">${questions.map((q) => option(`q:${q}`, questionName(ws, q))).join('')}</select>` : '';
+  // Plan 4, week 3 (teachers, two rounds): before the codebook exists a
+  // hypothesis names a variable from theory, not a code (Riffe and
+  // colleagues 2019, ch. 3); codes are asked for once there are some.
+  const what = list.length ? 'Variable or code' : 'Variable';
   return `<form class="hypothesisAdd" id="hypothesisAdd">
-      <div class="sentence"><label class="srOnly" for="hMeasure">Variable or code</label><input id="hMeasure" class="field" data-focus="hMeasure" placeholder="Variable or code" autocomplete="off">
+      <div class="sentence"><label class="srOnly" for="hMeasure">${what}</label><input id="hMeasure" class="field" data-focus="hMeasure" placeholder="${what}" autocomplete="off">
       <span>differs by</span><label class="srOnly" for="hBy">Group column or another code</label><select id="hBy" class="field" data-focus="hBy">${by}</select>${inQuestion}</div>
       <label for="hExpect" class="small">What you expect <span class="small">(optional)</span></label>
       <input id="hExpect" class="field" data-focus="hExpect" autocomplete="off">

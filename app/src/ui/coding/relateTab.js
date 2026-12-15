@@ -188,7 +188,7 @@ function compareHtml(ws, things) {
   const relation = relationOfPair(project, a, b);
   const items = shown.map((id) => {
     const i = ws.indexById.get(id);
-    return i === undefined ? '' : `<li><p class="small">${esc(ws.studentName(i))}</p><p class="quote relateQuote">${markedHtml(ws, ws.answers[i])}</p>${relation ? evidenceButtonsHtml(project, relation, id) : ''}</li>`;
+    return i === undefined ? '' : `<li><p class="small">${esc(ws.studentName(i))}</p><p class="quote relateQuote" data-own>${markedHtml(ws, ws.answers[i])}</p>${relation ? evidenceButtonsHtml(project, relation, id) : ''}</li>`;
   }).join('');
   const column = `<div class="relateColumn"><h4>${title}</h4>
       <p class="small"><b>${plural(ids.length, 'answer')}</b> · ${plural(students, 'student')}</p>

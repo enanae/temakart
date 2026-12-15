@@ -8,7 +8,8 @@ import { readyLineHtml, wireReadyLine } from './coding/readyLine.js';
 import { $, $$, esc } from './dom.js';
 import { bindChoicePick } from './choicePick.js';
 import { plural } from './plural.js';
-import { piecesHtml } from './shownText.js';
+import { piecesHtml, wordRows } from './shownText.js';
+import { wordsToCheckIn } from '../core/deidentify.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
 import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
 import { countsSwitchHtml, wireCountsSwitch } from './countsSwitch.js';
@@ -42,22 +43,46 @@ export function answersOf(ws) {
 
 export const groupNamesOf = (ws) => ws.hidden ?? ws.shown ?? [];
 
-function quoteHtml(ws, quote, where, placedIn = null) {
+// Plan 4, week 3 (design walk Q3, option B; 7 of 19): a word in a quote
+// that De-identify found and nobody has checked is marked where it is,
+// with the way to De-identify after the quote (ecological interface
+// design: the state on the thing itself). Words not found are not marked.
+function uncheckedKeys(ws) {
+  try { return new Set(wordRows(ws).filter((r) => !ws.project.deid.isChecked(r.key)).map((r) => r.key)); } catch { return new Set(); }
+}
+function markedPiecesHtml(pieces, keys) {
+  let marked = 0;
+  const html = pieces.map((piece) => {
+    if (piece.label !== undefined) return piecesHtml([piece]);
+    if (!keys.size) return esc(piece.text);
+    return wordsToCheckIn(piece.text, keys).map((part) => {
+      if (!part.check) return esc(part.text);
+      marked += 1;
+      return `<u class="notChecked">${esc(part.text)}</u>`;
+    }).join('');
+  }).join('');
+  return { html, marked };
+}
+
+function quoteHtml(ws, quote, where, placedIn = null, keys = uncheckedKeys(ws)) {
   const { byId, numbers } = answersOf(ws);
   const answer = byId.get(quote.answerId);
   if (!answer) return `<li class="reportQuote"><p class="small">This quote is from an answer that is not in the file you have open.</p></li>`;
   const pieces = quotePieces(piecesOfAnswer(ws.project.deid, answer.id, answer.personId, answer.text), quote);
   const groups = groupNamesOf(ws).map((name) => `${esc(name)}: ${esc(answer.background?.[name] || '(none)')}`);
   const key = `${where}-${quote.id}`;
-  return `<li class="reportQuote"><blockquote>“${piecesHtml(pieces).trim()}”</blockquote>
+  const { html, marked } = markedPiecesHtml(pieces, keys);
+  const deid = ws.routeNav?.steps?.findIndex((st) => st.tool === 'deidentify') ?? -1;
+  const notChecked = marked ? ` <button class="tag notCheckedTag" data-step="${deid}" data-focus="notChecked-${key}"${deid < 0 ? ' disabled' : ''}>${marked === 1 ? 'Name not checked' : `${marked} names not checked`}</button>` : '';
+  return `<li class="reportQuote"><blockquote>“${html.trim()}”</blockquote>${notChecked}
     <p class="small cite">Student ${numbers.get(answer.personId)} · ${esc(answer.personId)} in the file${groups.length ? ` · ${groups.join(' · ')}` : ''}</p>
     ${quote.note ? `<p class="small why">Why this quote: ${esc(ws.project.deid.shown(quote.note, null))}</p>` : ''}
     <div class="nav"><button class="btn small go" data-open="${quote.id}" data-focus="open-${key}">Open the answer</button>
     ${placedIn ? `<button class="btn small" data-unplace="${quote.id}" data-cat="${placedIn}" data-focus="unplace-${key}">Remove from the text</button>` : `<button class="btn small away" data-out="${quote.id}" data-focus="out-${key}">Remove from the report</button>`}</div></li>`;
 }
 
-const quotesHtml = (ws, quotes, where) => (quotes.length
-  ? `<ul class="reportQuotes">${quotes.map((q) => quoteHtml(ws, q, where)).join('')}</ul>`
+const quotesHtml = (ws, quotes, where, keys = uncheckedKeys(ws)) => (quotes.length
+  ? `<ul class="reportQuotes">${quotes.map((q) => quoteHtml(ws, q, where, null, keys)).join('')}</ul>`
   : '<p class="small">No quotes chosen yet.</p>');
 
 // Design round 14: the report shows the group table of Compare groups
@@ -70,6 +95,15 @@ function extrasFor(project) {
   // Expert review Q10: the frequency tables replace students per group.
   if (mainOf(project) === MAIN.TABLES) return extras;
   return compares && project.countsShown() && !extras.includes('counts') ? ['counts', ...extras] : extras;
+}
+
+// Plan 4, week 3 (design walk Q3, B): how much of the data the results
+// come from, beside their heading, while not every answer is coded.
+function codedFromHtml(ws) {
+  const total = ws.answers?.length ?? 0;
+  const coded = ws.project.codes.byAnswer.size;
+  if (!total || coded >= total) return '';
+  return ` <span class="small">· from ${coded.toLocaleString('en-GB')} of ${plural(total, 'answer')} coded</span>`;
 }
 
 // Design round 55 (method review, cause 3): the report opens on the
@@ -93,8 +127,9 @@ function productHtml(ws, context) {
   }
   if (main === MAIN.WORDS) return `${written}${wordsHtml(ws, context, (quotes, where) => quotesHtml(ws, quotes, where))}${extras}`;
   const groups = groupsHtml(ws);
-  if (main === MAIN.MATRIX) return `${matrixHtml(ws, context)}${written}<h4 class="reportPart">Themes with quotes</h4>${groups}${extras}`;
-  return lead.length || written ? `${written}${first}<h4 class="reportPart">${esc(capitalised(ws.project.method?.called ?? 'categories'))} with quotes</h4>${groups}${extras}` : `${groups}${extras}`;
+  const from = codedFromHtml(ws);
+  if (main === MAIN.MATRIX) return `${matrixHtml(ws, context)}${written}<h4 class="reportPart">Themes with quotes${from}</h4>${groups}${extras}`;
+  return lead.length || written ? `${written}${first}<h4 class="reportPart">${esc(capitalised(ws.project.method?.called ?? 'categories'))} with quotes${from}</h4>${groups}${extras}` : `${from ? `<p>${from}</p>` : ''}${groups}${extras}`;
 }
 // Design round 55, part 2: the kind's own result, written with the same
 // tool as each category's analysis (storyline, each theory's surprises,
@@ -360,6 +395,9 @@ function wireReport(body, ws) {
   }
   for (const button of $$('[data-open]', body)) {
     button.onclick = () => openQuoted(ws, project.quotes.byId(button.dataset.open));
+  }
+  for (const button of $$('.notCheckedTag', body)) {
+    button.onclick = () => ws.routeNav.open(Number(button.dataset.step), ws);
   }
 }
 
