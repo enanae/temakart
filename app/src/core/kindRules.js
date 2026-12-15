@@ -46,7 +46,10 @@ const rule = (r) => Object.freeze({ ...DEFAULT, ...r, roles: Object.freeze([...(
 
 export const KIND_RULES = Object.freeze({
   'qca/eloKyngas': rule({ goingBack: 'offered', condense: 'off' }),
-  'qca/graneheim': rule({ parents: 'many', goingBack: 'offered', condense: 'on' }), // a theme draws on categories in several branches
+  // Week 6 (method teachers): "no data should fall between two categories
+  // or fit into more than one category" (Graneheim and Lundman 2004,
+  // p. 107); a theme still threads through categories as the level above.
+  'qca/graneheim': rule({ goingBack: 'offered', condense: 'on' }),
   'qca/malterud': rule({ levels: 2 }),
   'qca/mayringInductive': rule({ levels: 2, recodeTrial: true, condense: 'off', relevance: 'selection criterion' }),
   'ta/reflexive': rule({ parents: 'many', roles: ['fits'], goingBack: 'offered' }),

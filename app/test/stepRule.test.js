@@ -12,8 +12,8 @@ import { allCss } from './lib/css.js';
 const count = (end) => ({ done: 1, of: 4, unit: 'answer', end });
 
 test('each kind of end has its rule, named after its source only where the source says it', () => {
-  assert.equal(stepRule({ id: 'ta', kind: 'reflexive' }, count('all read once')), 'Braun and Clarke 2021: read every answer once before you code');
-  assert.equal(stepRule({ id: 'gt', kind: 'classic' }, count('all read once')), 'read every answer once before you code', 'no name where none is sourced');
+  assert.equal(stepRule({ id: 'ta', kind: 'reflexive' }, count('all read once')), 'Braun and Clarke 2021: read all the answers, more than once if you can, before you code');
+  assert.equal(stepRule({ id: 'gt', kind: 'classic' }, count('all read once')), 'read every answer before you code', 'no name where none is sourced');
   assert.equal(stepRule({ id: 'qca', kind: 'mayringInductive' }, count('then revise')), 'Mayring 2014: code the first sample, then revise the categories');
   assert.equal(stepRule({ id: 'qca', kind: 'eloKyngas' }, count('sample coded')), 'code the first sample, then the remaining answers', 'a sample switched on by hand: no source claimed');
   assert.equal(stepRule({ id: 'ta', kind: 'reflexive' }, count('all coded')), 'Braun and Clarke 2021: code across the whole dataset');

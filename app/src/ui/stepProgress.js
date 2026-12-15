@@ -105,7 +105,9 @@ export function stepRule(method, count) {
   if (count.end === 'sample read') return 'read the first sample once before you code it';
   if (count.end === 'all read once') {
     const who = method && (READ_ALL[`${method.id}/${method.kind}`] ?? READ_ALL[method.id]);
-    return `${who ? `${who}: r` : 'r'}ead every answer once before you code`;
+    // Week 6 (method teachers): the sources ask for repeated reading
+    // (immersion), so "once" misstated them.
+    return who ? `${who}: read all the answers, more than once if you can, before you code` : 'read every answer before you code';
   }
   if (count.end === 'then revise' || count.end === 'sample coded') return sampleRuleOf(method) ?? 'code the first sample, then the remaining answers';
   return method?.id === 'ta' && method.kind === 'reflexive' ? 'Braun and Clarke 2021: code across the whole dataset' : 'code every answer';

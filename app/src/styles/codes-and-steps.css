@@ -26,7 +26,7 @@
 .catName:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .cat .diff,.defineRow .diff{display:grid;gap:4px;font-size:var(--t-sub);color:var(--soft);border-top:1px solid var(--line);padding-top:8px}
 .cat .diff b,.defineRow .diff b{color:var(--ink);font-weight:600;font-size:var(--t-foot)}
-.cat .diff textarea,.defineRow .diff textarea{font:var(--t-sub)/1.45 "Figtree",system-ui,sans-serif;border:1px solid var(--line);border-radius:8px;padding:6px 8px;resize:vertical;color:var(--ink)}
+.cat .diff textarea,.defineRow .diff textarea{font:var(--t-sub)/1.45 "Figtree",system-ui,sans-serif;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--ink)}
 .cat .diff textarea:focus-visible,.defineRow .diff textarea:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 /* Design round 44: a grounded theory category's properties, each with its
    range (dimension), in a grid under the definition. */
@@ -243,7 +243,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .codeCard p{margin:0}
 .cardField{display:grid;gap:4px}
 .cardField > span{font:600 var(--t-sub)/1.3 "Figtree",system-ui,sans-serif}
-.codeCard textarea.field{min-height:72px;padding:10px 12px;font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
+.codeCard textarea.field{min-height:72px;padding:10px 12px;font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif}
 .example{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel);font-size:var(--t-body);line-height:1.45;max-height:calc(5 * 1.45em + 20px);overflow-y:auto}
 .example small,.bookAnswer small,.pickAnswer small{color:var(--soft);font-weight:600;font-size:var(--t-foot)}
 .cardActs{border-top:1px solid var(--line);padding-top:10px}
@@ -268,7 +268,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .memoHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .memoHead b{font-size:var(--t-sub)}
 .memoForm{display:grid;gap:8px}
-.memoForm textarea.field{min-height:72px;padding:10px 12px;font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
+.memoForm textarea.field{min-height:72px;padding:10px 12px;font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif}
 .memoList{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .memoList li{display:grid;gap:2px;justify-items:start;border-left:2px solid var(--yellow);padding-left:10px}
 .memoList p{margin:0;font-size:var(--t-body);line-height:1.45}
@@ -356,7 +356,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .reportQuote{display:grid;gap:4px}
 .reportQuote blockquote{margin:0;padding-left:12px;border-left:3px solid var(--line);font-size:var(--t-body);line-height:1.5;white-space:pre-line}
 .reportQuote p{margin:0}.reportQuote .why{font-style:italic}
-.draftText{min-height:320px;padding:10px 12px;line-height:1.5;resize:vertical;width:100%;box-sizing:border-box;font-family:inherit}
+.draftText{min-height:320px;padding:10px 12px;line-height:1.5;width:100%;box-sizing:border-box;font-family:inherit}
 /* Epic D and B3: other exports, each checked before it is saved. */
 .reportExports h3{margin:0}.reportExports p{margin:0}
 .exportList{list-style:none;margin:0;padding:0;display:grid;gap:10px}

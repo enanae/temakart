@@ -7,7 +7,11 @@ import { $ } from './dom.js';
 
 /* global __BUILD__ */
 const BUILD = typeof __BUILD__ === 'undefined' ? { id: 'dev', date: '' } : __BUILD__;
-export const BUILD_ID = BUILD.id;
+// "1.0" from "1.0.0": a patch number shows only when it is not 0.
+const shortNumber = (number) => (number ?? '').replace(/\.0$/, '');
+// How the methods section draft and the exports name the version, e.g.
+// "1.0 (build 2323bc8)"; the build alone before numbered versions.
+export const VERSION_NAME = BUILD.number ? `${shortNumber(BUILD.number)} (build ${BUILD.id})` : BUILD.id;
 // The offline copy (scripts/offline-bundle.sh) never asks for a newer version.
 export const OFFLINE = Boolean(BUILD.offline);
 const CHECK_EVERY = 30 * 60 * 1000;
@@ -23,7 +27,7 @@ async function liveVersion() {
 
 export function mountVersion(container) {
   const date = BUILD.date ? new Date(BUILD.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-  container.innerHTML = `<span>Version ${BUILD.id}${date ? `, ${date}` : ''}</span>
+  container.innerHTML = `<span>Version ${VERSION_NAME}${date ? `, ${date}` : ''}</span> <a href="version.html" target="_blank" rel="noopener">What this version does</a>
     <span class="update" id="update" hidden>
       <span>A newer version is live. Your work is saved; after reloading, open your file again.</span>
       <button class="btn small go" id="reload">Reload to update</button>

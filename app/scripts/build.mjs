@@ -52,12 +52,15 @@ const PORT = 8000;
 // Which build this is: the commit and the day it was built. The app shows it
 // and compares it with version.json to tell people when a newer one is live.
 function buildVersion() {
-  if (DEV) return { id: 'dev', date: '' };
+  if (DEV) return { number: PACKAGE.version, id: 'dev', date: '' };
   let commit = process.env.GITHUB_SHA ?? '';
   try { commit ||= execSync('git rev-parse HEAD', { cwd: APP }).toString().trim(); } catch { /* not a git checkout */ }
-  const version = { id: commit.slice(0, 7) || 'local', date: new Date().toISOString().slice(0, 10) };
+  // Week 6 of the six-week plan: a numbered version (package.json) beside
+  // the build, so a thesis can name the version it used.
+  const version = { number: PACKAGE.version, id: commit.slice(0, 7) || 'local', date: new Date().toISOString().slice(0, 10) };
   return OFFLINE ? { ...version, offline: true } : version;
 }
+const PACKAGE = JSON.parse(fs.readFileSync(path.join(APP, 'package.json'), 'utf8'));
 const VERSION = buildVersion();
 
 // The browser blocks every connection, image, form and frame to another
@@ -161,6 +164,7 @@ function buildStatic() {
   copy(path.join(APP, 'public/isolation-sw.js'), path.join(DIST, 'isolation-sw.js')); // at the top, so it covers the whole app
   // Where the data goes, for students, supervisors and data protection officers.
   copy(path.join(APP, 'public/data-flow.html'), path.join(DIST, 'data-flow.html'));
+  copy(path.join(APP, 'public/version.html'), path.join(DIST, 'version.html')); // week 6: what version 1.0 does
   // Design round 63: the word-form dictionary (Norsk ordbank, CC-BY 4.0).
   fs.cpSync(path.join(APP, 'public/lexicon'), path.join(DIST, 'lexicon'), { recursive: true });
   const page = fs.readFileSync(path.join(APP, 'public/index.html'), 'utf8');

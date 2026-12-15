@@ -18,7 +18,7 @@
 .chartRow h4{margin:0;font-size:var(--t-body)}
 .chartAnswer .quote{margin:0 0 6px;white-space:pre-wrap}
 .chartAnswer.folded{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.chartField{width:100%;min-height:64px;font:inherit;resize:vertical}
+.chartField{width:100%;min-height:64px;font:inherit}
 /* Epic D0: the matrix and the studied words in the Report step */
 .reportPart{margin:16px 0 0;font-size:var(--t-body)}
 .matrixReport .sheetSwitch{flex-wrap:wrap}
@@ -152,7 +152,7 @@
 .memoAbout{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .memoAdd{display:grid;gap:4px;max-width:420px}
 .memoFormStep{display:grid;gap:8px}
-.memoFormStep textarea{min-height:110px;padding:10px 12px;font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
+.memoFormStep textarea{min-height:110px;padding:10px 12px;font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif}
 .memoGroup{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
 .memoMissing{border-top:1px solid var(--line);padding-top:10px}
 .memoMissing .nav{display:flex;flex-wrap:wrap;gap:6px}

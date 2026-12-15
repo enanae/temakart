@@ -139,7 +139,7 @@
 @media (max-width:600px){.kwicPanel{top:auto;left:0;width:auto;height:72vh;border-left:0;border-top:1px solid var(--line);border-radius:var(--r) var(--r) 0 0}}
 .deidWord{background:none;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;color:var(--ink)}
 .preStep h2,.preStep p{margin:0}
-.preStep textarea{min-height:120px;padding:10px 12px;font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif;resize:vertical}
+.preStep textarea{min-height:120px;padding:10px 12px;font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif}
 .workInfo{order:2;flex:1 0 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;align-items:center;padding-bottom:12px}
 #tabBody{order:4;flex:1 1 100%;min-width:0;border-top:1px solid var(--line);padding-top:20px}
 .progress{font:600 var(--t-sub)/1 "Figtree",system-ui,sans-serif;color:var(--soft);font-variant-numeric:tabular-nums}
