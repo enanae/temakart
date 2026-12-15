@@ -37,8 +37,6 @@
 .reviewCard:focus-visible .quote{display:block}
 .reviewCardFoot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;min-height:36px} /* an answer taken out of the theme keeps the row's height (stillness) */
 .reviewTags{display:flex;flex-wrap:wrap;gap:4px}
-.tagX{border:0;background:none;padding:0 0 0 4px;font:inherit;font-weight:400;color:var(--soft);cursor:pointer;min-width:20px;min-height:24px}
-.tagX:hover{color:var(--ink)}
 .reviewDone{margin:0;color:var(--soft)}
 .reviewOutsideList{margin:0;padding-left:20px;display:grid;gap:12px}
 @media (min-width:1024px){
@@ -543,3 +541,7 @@ body:not(.keysInUse) .paletteOpen{display:none}
 /* Six-week plan, week 5: where meaning units are made, a sentence fills on hover, so it reads as a piece that can be chosen */
 .answerRead.withUnits .quote .sent{text-decoration:underline dotted var(--pencil);text-underline-offset:4px;text-decoration-skip-ink:none}
 .answerRead.withUnits .quote .sent:hover{background:var(--hover);border-radius:4px}
+/* Week 6 (inspection cause 7): the chosen rule carries a tick at its right end, as an iOS inset list marks its choice; the source tag sits before it */
+.ruleSeg button .ownTag{margin-left:auto}
+.ruleSeg button.on::after{content:"✓";font-weight:700;color:var(--ink);margin-left:8px}
+.ruleSeg button.on:not(:has(.ownTag))::after{margin-left:auto}

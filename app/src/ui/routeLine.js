@@ -65,15 +65,19 @@ export function readOnlyLine(project) {
 let landed = null;
 export function markLanded(id) { landed = id; }
 
+// Week 6 (inspection cause 7): the × reads as deleting the work; it only
+// takes the step off the route, and the tray brings it back.
+const KEPT = 'Remove from your steps; what you made with it is kept';
+
 function chipHtml({ id, name, switchable }) {
   const cls = `lineChip${landed === id ? ' landed' : ''}`;
   if (!switchable) return `<li><span class="${cls}">${esc(name)}</span></li>`;
-  return `<li><button class="${cls} move" data-line-tool="${id}" data-on="false" data-focus="switch-${id}" aria-label="${esc(`Remove ${name} from your steps`)}">${esc(name)}<span class="x" aria-hidden="true">×</span></button></li>`;
+  return `<li><button class="${cls} move" data-line-tool="${id}" data-on="false" data-focus="switch-${id}" aria-label="${esc(`Remove ${name} from your steps`)}" title="${KEPT}">${esc(name)}<span class="x" aria-hidden="true">×</span></button></li>`;
 }
 
 export function nameHtml(stop) {
   if (!stop.switchable) return `<span class="stopName">${esc(stop.name)}</span>`;
-  return `<button class="stopName move${landed === stop.tool ? ' landed' : ''}" data-line-tool="${stop.tool}" data-on="false" data-focus="switch-${stop.tool}" aria-label="${esc(`Remove ${stop.name} from your steps`)}">${esc(stop.name)}<span class="x" aria-hidden="true">×</span></button>`;
+  return `<button class="stopName move${landed === stop.tool ? ' landed' : ''}" data-line-tool="${stop.tool}" data-on="false" data-focus="switch-${stop.tool}" aria-label="${esc(`Remove ${stop.name} from your steps`)}" title="${KEPT}">${esc(stop.name)}<span class="x" aria-hidden="true">×</span></button>`;
 }
 
 // inner(stop, i): extra content after the name of each stop (the

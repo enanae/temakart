@@ -4,7 +4,7 @@
 // as columns, one per theme, because the job of this step is to compare
 // themes with each other (Tufte: small multiples; Gestalt: common region).
 // Each column holds the theme's answers that are not checked yet. An answer
-// is kept with Fits, its code comes off with × on the code's tag, and it
+// is kept with Fits, taken out with Doesn't fit (week 6), and it
 // moves to another theme by dragging it to that column or pressing the
 // column's number (Shneiderman: direct manipulation). This retired the
 // "Theme" dropdown, Next theme and the Move dropdown on every answer.
@@ -86,8 +86,8 @@ export function renderReviewTab(body, ws) {
   if (!body.querySelector('.reviewBoard')) ws.reviewKept = new Map();
   body.innerHTML = `<div class="focusedStep reviewStep">
     <h2 class="toolHead">Reviewing ${g.many}</h2>
-    <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against everything you read. Press a ${g.one} to check its answers; every ${g.one} stays in view above them, to move an answer to. Keep an answer with Fits, remove a code with ×, or move the answer to another ${g.one} by dragging it to that column.</p>
-    <p class="keyLine small">Keys on an answer: Y fits, ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that column.</p>
+    <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against everything you read. Press a ${g.one} to check its answers; every ${g.one} stays in view above them, to move an answer to. Keep an answer with Fits, remove it from the ${g.one} with Doesn’t fit (its codes stay in the codebook), or move the answer to another ${g.one} by dragging it to that column.</p>
+    <p class="keyLine small">Keys on an answer: Y fits, N doesn’t fit, ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that column.</p>
     <div class="reviewBoard reviewTiles" role="list">${themes.map((theme, n) => tileHtml(ws, theme, n)).join('')}</div>
     ${panelHtml(ws, memoTheme, g)}
     <section class="box reviewMemo" aria-labelledby="reviewMemoTitle">
@@ -162,13 +162,13 @@ const allowsBorderline = (ws) => rulesFor(ws.project).roles.includes(ROLES.BORDE
 // stays with both buttons, the chosen one marked (stillness).
 function cardHtml(ws, theme, { id, codes }, k, kept) {
   const i = ws.indexById.get(id);
-  const tags = kept === 'out' ? `<span class="small">Not in this ${groupWords(ws.project.method).one} any more</span>` : codes.map((code) => `<span class="code"${codeTint(ws.project.categories, code)}>${esc(code)}${codeTintWords(ws.project.categories, code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}<button class="tagX" data-takeoff="${esc(id)}" data-code="${esc(code)}" data-focus="takeoff-${theme.id}-${k}" aria-label="${esc(`Remove “${code}” from this answer`)}" title="${esc(`Remove “${code}” from this answer`)}">×</button></span>`).join('');
+  const tags = kept === 'out' ? `<span class="small">Not in this ${groupWords(ws.project.method).one} any more</span>` : codes.map((code) => `<span class="code"${codeTint(ws.project.categories, code)}>${esc(code)}${codeTintWords(ws.project.categories, code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}</span>`).join('');
   return `<li class="reviewCard${kept ? ' decided' : ''}" tabindex="0" draggable="${!kept}" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
     <p class="small">${esc(ws.studentName(i))}</p>
     <p class="quote">${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(theme))}</p>
     <div class="reviewCardFoot"><span class="reviewTags">${tags}</span><span class="reviewActs">${kept === 'out' ? '' : kept
       ? `<button class="btn small${kept === 'fits' ? ' on' : ''}" disabled aria-pressed="${kept === 'fits'}" data-focus="fits-${theme.id}-${k}" aria-keyshortcuts="Y">Fits <kbd class="keyHint" aria-hidden="true">Y</kbd></button>${allowsBorderline(ws) ? `<button class="btn small${kept === 'borderline' ? ' on' : ''}" disabled aria-pressed="${kept === 'borderline'}" data-focus="border-${theme.id}-${k}" aria-keyshortcuts="B">Borderline <kbd class="keyHint" aria-hidden="true">B</kbd></button>` : ''}`
-      : `<button class="btn small" data-fits="${esc(id)}" data-focus="fits-${theme.id}-${k}" aria-keyshortcuts="Y">Fits <kbd class="keyHint" aria-hidden="true">Y</kbd></button>${allowsBorderline(ws) ? `<button class="btn small" data-borderline="${esc(id)}" data-focus="border-${theme.id}-${k}" aria-keyshortcuts="B">Borderline <kbd class="keyHint" aria-hidden="true">B</kbd></button>` : ''}`}</span></div></li>`;
+      : `<button class="btn small" data-fits="${esc(id)}" data-focus="fits-${theme.id}-${k}" aria-keyshortcuts="Y">Fits <kbd class="keyHint" aria-hidden="true">Y</kbd></button><button class="btn small" data-not-fit="${esc(id)}" data-focus="notfit-${theme.id}-${k}" aria-keyshortcuts="N">Doesn’t fit <kbd class="keyHint" aria-hidden="true">N</kbd></button>${allowsBorderline(ws) ? `<button class="btn small" data-borderline="${esc(id)}" data-focus="border-${theme.id}-${k}" aria-keyshortcuts="B">Borderline <kbd class="keyHint" aria-hidden="true">B</kbd></button>` : ''}`}</span></div></li>`;
 }
 
 function levelTwoHtml(ws, g) {
@@ -247,15 +247,17 @@ function wire(body, ws, themes) {
     keep(card, 'borderline', 'Kept aside as borderline.');
   };
   for (const button of $$('[data-borderline]', body)) button.onclick = () => borderline(button.closest('.reviewCard'));
-  for (const button of $$('[data-takeoff]', body)) button.onclick = () => {
-    const card = button.closest('.reviewCard');
+  // Week 6 (inspection cause 5): the answer does not fit the theme, so the
+  // theme's codes come off it; the codes stay in the codebook. One button
+  // beside Fits replaced an × on each code tag, which read as deleting the
+  // code (cognitive walkthrough B-F9).
+  const notFit = (card) => {
     const theme = themeOf(card);
-    project.reviewTakeOff(theme, button.dataset.takeoff, button.dataset.code, label(button.dataset.takeoff));
-    const said = `Removed “${button.dataset.code}” from the answer.`;
-    // Its last code of the theme gone: the answer stays where it was, marked.
-    if (!answersOf(ws, theme).some((a) => a.id === card.dataset.answer)) keep(card, 'out', said);
-    else done(card.dataset.focus, said);
+    const own = answersOf(ws, theme).find((a) => a.id === card.dataset.answer)?.codes ?? [];
+    project.reviewNotFit(theme, card.dataset.answer, own, label(card.dataset.answer));
+    keep(card, 'out', `Not in “${theme.name}” any more. Its codes stay in the codebook.`);
   };
+  for (const button of $$('[data-not-fit]', body)) button.onclick = () => notFit(button.closest('.reviewCard'));
   for (const button of $$('[data-more]', body)) button.onclick = () => {
     ws.reviewShown[button.dataset.more] = (ws.reviewShown[button.dataset.more] ?? SHOWN) + SHOWN;
     ws.focusNext(button.dataset.focus);
@@ -278,6 +280,7 @@ function wire(body, ws, themes) {
     // Round 76: Y fits, as on every screen that asks whether something fits.
     const keys = keyHandler({
       yes: () => fits(card),
+      no: () => notFit(card),
       borderline: () => (allowsBorderline(ws) ? borderline(card) : false),
       choice: (_, n) => {
         if (n > Math.min(9, themes.length)) return false;

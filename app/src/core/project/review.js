@@ -165,9 +165,11 @@ export class ProjectReview {
     return reopened + placed > 0;
   }
 
-  reviewTakeOff(category, answerId, code, label) {
-    this.uncodeAnswer(answerId, code);
-    this.history.add(`Reviewing themes: removed “${code}” from the answer from ${label}; it did not fit “${category.name}”`, METHOD);
+  // Week 6: the answer does not fit the theme; its codes of the theme come
+  // off it, and stay in the codebook.
+  reviewNotFit(category, answerId, codes, label) {
+    for (const code of codes) this.uncodeAnswer(answerId, code);
+    this.history.add(`Reviewing themes: the answer from ${label} does not fit “${category.name}”; removed ${codes.map((c) => `“${c}”`).join(', ')} from it`, METHOD);
   }
 
   reviewMove(category, answerId, code, to, label) {
