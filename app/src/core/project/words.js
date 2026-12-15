@@ -13,7 +13,7 @@ export class ProjectWords {
   // gives the reason it was found, never the word itself.
   markNotIdentifying(row) {
     this.deid.notIdentifying = { ...this.deid.notIdentifying, [row.key]: true };
-    this.history.add(`De-identification: marked a word as not identifying (${row.reasons.map((r) => REASONS[r]).join('; ')}; ${row.uses} ${row.uses === 1 ? 'use' : 'uses'})`, DEID);
+    this.history.add(`De-identification: marked a word as not identifying (${row.reasons.map((r) => REASONS[r]).join('; ')}; found ${row.uses} ${row.uses === 1 ? 'time' : 'times'})`, DEID);
   }
 
   unmarkNotIdentifying(key) {
@@ -26,7 +26,7 @@ export class ProjectWords {
   // on. The original file keeps the word, and so do the embeddings.
   replaceWord(row, texts) {
     this.deid.replace(row, texts);
-    this.history.add(`De-identification: replaced a word with placeholders (${row.reasons.map((r) => REASONS[r]).join('; ')}; ${row.uses} ${row.uses === 1 ? 'use' : 'uses'})`,
+    this.history.add(`De-identification: replaced a word with placeholders (${row.reasons.map((r) => REASONS[r]).join('; ')}; found ${row.uses} ${row.uses === 1 ? 'time' : 'times'})`,
       { ...DEID, flag: 'The embeddings are not recomputed: similar answers are still found from the original words, on this computer.' });
   }
 
@@ -140,7 +140,7 @@ export class ProjectWords {
   // Epic B2: the person decides each use of a word on its own.
   replaceWordByUse(row, texts) {
     this.deid.replaceByUse(row, texts);
-    this.history.add(`De-identification: chose to decide a word use by use (${row.reasons.map((r) => REASONS[r]).join('; ')}; ${row.uses} ${row.uses === 1 ? 'use' : 'uses'})`, DEID);
+    this.history.add(`De-identification: chose to decide a word use by use (${row.reasons.map((r) => REASONS[r]).join('; ')}; found ${row.uses} ${row.uses === 1 ? 'time' : 'times'})`, DEID);
   }
 
   decideUse(key, useId, choice, texts) {
@@ -170,14 +170,14 @@ export class ProjectWords {
   // for an empty selection.
   hideDetail(text, texts) {
     const clean = text.trim().replace(/\s+/gu, ' ');
-    if (!clean) throw new Error('Select the words to hide first.');
+    if (!clean) throw new Error('Select the words to replace first.');
     const key = keyOf(clean);
     if (!this.deid.own.some((w) => keyOf(w) === key)) this.deid.own = [...this.deid.own, clean];
     const row = findWords(texts, this.deid.own).find((r) => r.key === key);
     const { [key]: _kept, ...rest } = this.deid.notIdentifying;
     this.deid.notIdentifying = rest;
     this.deid.replace(row, texts);
-    this.history.add(`De-identification: replaced a word selected while reading with a placeholder (${row.uses} ${row.uses === 1 ? 'use' : 'uses'})`,
+    this.history.add(`De-identification: replaced a word selected while reading with a placeholder (found ${row.uses} ${row.uses === 1 ? 'time' : 'times'})`,
       { ...DEID, flag: 'The embeddings are not recomputed: similar answers are still found from the original words, on this computer.' });
     return row;
   }

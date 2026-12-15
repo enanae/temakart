@@ -193,8 +193,8 @@ export const METHODS = Object.freeze([
       { id: 'reliability', name: 'Coding reliability', cite: 'Boyatzis 1998', profile: 'taReliability', help: HELPS.WHILE, note: 'Codes are defined in advance and two coders check agreement (Boyatzis 1998; Guest and colleagues 2012).',
         // Routes version 16 (method review F3): codebooks are also drafted
         // from the data (Boyatzis 1998; Guest and colleagues 2012).
-        steps: [['Familiarisation', 'familiarisation'], ['Preliminary coding', 'preliminaryCoding'], ['Codebook with definitions', 'codeCards'], ['Two coders code a sample', 'intercoder'], ['Code the rest', 'readCode'], ['Themes and counts', 'categories'], ['Report', 'report']],
-        stepsBefore16: [['Codebook with definitions', 'codeCards'], ['Two coders code a sample', 'intercoder'], ['Code the rest', 'readCode'], ['Themes and counts', 'categories'], ['Report', 'report']] },
+        steps: [['Familiarisation', 'familiarisation'], ['Preliminary coding', 'preliminaryCoding'], ['Codebook with definitions', 'codeCards'], ['Two coders code a sample', 'intercoder'], ['Code all answers', 'readCode'], ['Themes and counts', 'categories'], ['Report', 'report']],
+        stepsBefore16: [['Codebook with definitions', 'codeCards'], ['Two coders code a sample', 'intercoder'], ['Code all answers', 'readCode'], ['Themes and counts', 'categories'], ['Report', 'report']] },
     ],
   },
   {

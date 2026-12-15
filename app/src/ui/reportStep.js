@@ -390,7 +390,7 @@ function wireDraft(body, ws, after) {
   $('#draftCopy', body).onclick = async () => {
     try {
       await navigator.clipboard.writeText(draft.value);
-      ws.say('The draft is copied. Paste it into your method section.');
+      ws.say('The draft is copied. Paste it into your methods section.');
     } catch {
       draft.select();
       ws.say('Copying was blocked by the browser. The draft is selected: press Ctrl+C or Command+C.');

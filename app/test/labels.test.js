@@ -77,6 +77,17 @@ const NEVER = [
   // count of how often a word is found is its frequency.
   [/\bcloseness\b/i, 'say "similarity" (cosine similarity)'],
   [/\buses here\b|\b(stopped|started) studying\b/i, 'say "Frequency" / "search terms" (guide)'],
+  // Full phrasing read, 15 Dec (after version 1.0): the same causes in new
+  // shapes. A count of a word is its frequency; the model does not see;
+  // one name for the methods section; privacy text says what is not sent.
+  [/\buses and students\b|\bmost used first\b|…\s+uses(,|\s+in\b)/i, 'a count of a word is its frequency: say "frequency" or "found N times" (guide)'],
+  [/\b(model|embeddings?)\s+(can|could|does|did|would|will)\s+(see|read|understand)\b|\bwith similar meanings?\b/i, 'never "the model sees": say what it does (embeds, finds similar answers)'],
+  [/\bmethod section\b|\bmethods chapter\b/i, 'say "methods section" (guide: Methods section draft)'],
+  [/\b(nothing|none) (is|was) sent\b(?! with)|\bnothing goes to\b/i, 'say exactly what is not sent: "none of your data" (privacy text must be exactly true)'],
+  [/\brating statements?\b/i, 'say "rating scale (Likert item)" (guide)'],
+  [/\bunsure\b/i, 'a number is not unsure: say "not reliable" (guide: confidence, not sure)'],
+  [/\b(words?|phrases?)\s+to study\b|\bchose to study\b/i, 'say "search terms" (guide)'],
+  [/\bcarried to\b/i, 'say "kept for" (no carry metaphor)'],
 ];
 // A piece of prose, not an id, class name, selector or internal status
 // such as 'gave up': it starts with a capital, or runs to three words.

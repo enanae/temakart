@@ -64,13 +64,13 @@ function sortHeader(st, order) {
 // them; each form can be counted on its own again (counting rules).
 function countHtml(st, split, term = false) {
   const { word } = st;
-  const written = `<b>${plural(split.written.uses, 'use')} of “${esc(word)}” as written in all answers, in ${plural(split.written.students, 'student')}.</b>`;
+  const written = `<b>“${esc(word)}” found ${plural(split.written.uses, 'time')} as written in all answers, in ${plural(split.written.students, 'student')}.</b>`;
   if (!split.otherUses) return `<p class="kwicCount" role="status">${written}</p>`;
   const forms = split.others.slice(0, 6).map((f) => `<button class="btn small back formApart" data-apart="${esc(f.form)}" data-focus="apart-${esc(f.form)}" aria-label="Count “${esc(f.form)}” on its own">${esc(f.form)} ${f.uses}</button>`).join(' ') + (split.others.length > 6 ? ' …' : '');
   const toggle = st.only
     ? '<button class="btn small back" id="kwicOnly" data-focus="kwicOnly" aria-pressed="true">Show the other forms</button>'
     : '<button class="btn small back" id="kwicOnly" data-focus="kwicOnly" aria-pressed="false">Show as written only</button>';
-  return `<div class="kwicCount" role="status"><p>${written} ${st.only ? 'Hidden' : 'Shown too'}: ${plural(split.otherUses, 'use')} of other forms of the word. ${toggle}</p>${term ? '' : `<p class="small kwicForms">${forms} <span class="small">Press a form to count it on its own.</span></p>`}</div>`;
+  return `<div class="kwicCount" role="status"><p>${written} ${st.only ? 'Hidden' : 'Shown too'}: other forms of the word found ${plural(split.otherUses, 'time')}. ${toggle}</p>${term ? '' : `<p class="small kwicForms">${forms} <span class="small">Press a form to count it on its own.</span></p>`}</div>`;
 }
 
 // Design round 6 (S1): in the Code the uses step of summative content
@@ -480,7 +480,7 @@ function choosePaneWord(word, { intoLines }) {
   }
   const split = current.found?.uses ? splitUses(current.found, st.word, pane.ws.project.formsOf(st.word)) : null;
   pane.ws.say?.(split
-    ? `Concordance of “${st.word}”: ${plural(split.written.uses, 'use')} as written${split.otherUses ? `, ${split.otherUses} more of other forms` : ''}. Press Enter on the word to read the lines.`
+    ? `Concordance of “${st.word}”: found ${plural(split.written.uses, 'time')} as written${split.otherUses ? `, ${split.otherUses} more as other forms` : ''}. Press Enter on the word to read the lines.`
     : `No uses of “${st.word}”.`);
   if (intoLines) (pane.host.querySelector('tbody tr') ?? $('#kwicTitle', pane.host))?.focus();
 }

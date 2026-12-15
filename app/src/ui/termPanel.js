@@ -92,7 +92,7 @@ function wordsHtml(ws, key, found, texts) {
   const total = Math.max(1, list.reduce((n, w) => n + w.uses, 0));
   const bar = list.map((w, i) => (w.uses ? `<span style="width:${(w.uses / total) * 100}%;background:${colourOf(i)}"></span>` : '')).join('');
   const tags = list.map((w, i) => `<li class="termWord" style="--c:${colourOf(i)}"><b>${esc(w.word)}</b> <span class="small">${w.uses}</span></li>`).join('');
-  return `<div class="termShare" role="img" aria-label="${esc(list.map((w) => `${w.word} ${plural(w.uses, 'use')}`).join(', '))}">${bar}</div>
+  return `<div class="termShare" role="img" aria-label="${esc(list.map((w) => `${w.word} found ${plural(w.uses, 'time')}`).join(', '))}">${bar}</div>
     <ul class="termWords" aria-label="Words this search term counts">${tags}</ul>
     ${formsHtml(ws, key, words, found?.lines ?? [])}`;
 }

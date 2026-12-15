@@ -31,7 +31,7 @@ function contextList(ws) {
     ? `<h3 id="studiedHead">Search terms</h3>${ws.project.studiedWords.length
       ? `<ul class="studiedWords" aria-labelledby="studiedHead">${ws.project.studiedWords.map((w) => {
         const found = keywordInContext(texts, w, ws.project.formsOf(w), wordHeadOf(ws));
-        return `<li>${wordButton(ws, w, esc(ws.project.termName(w)), chosen)}<span class="small">${found.uses} uses, ${found.students} students</span></li>`;
+        return `<li>${wordButton(ws, w, esc(ws.project.termName(w)), chosen)}<span class="small">found ${plural(found.uses, 'time')}, ${plural(found.students, 'student')}</span></li>`;
       }).join('')}</ul>`
       : '<p class="small">None yet. Choose “Add to search terms” beside a word’s lines, here or in Word frequencies.</p>'}`
     : '';
@@ -57,7 +57,7 @@ function usesList(ws) {
     // Round 6 (T8), round 63: the same count as Word frequencies and the
     // report: the word and its other forms, by the counting rules.
     const found = keywordInContext(texts, w, ws.project.formsOf(w), wordHeadOf(ws));
-    return `<li>${wordButton(ws, w, esc(ws.project.termName(w)), chosen)}<span class="small">${plural(found.uses, 'use')}</span></li>`;
+    return `<li>${wordButton(ws, w, esc(ws.project.termName(w)), chosen)}<span class="small">found ${plural(found.uses, 'time')}</span></li>`;
   }).join('');
   return `<h3 id="usesHead">Search terms</h3><ul class="studiedWords" aria-labelledby="usesHead">${items}</ul>
     <p data-help="Code the uses">A use is coded as the sentence it stands in. Its codes count for the answer and the student, as any code does.</p>

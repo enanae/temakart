@@ -28,7 +28,7 @@ test('saturation steps say the curve shows code saturation only', () => {
 
 test('a fixed codebook stays fixed in coding reliability and quantitative content analysis', () => {
   assert.doesNotMatch(purposeOf('quant', 'krippendorff', 'Code all answers'), /adding codes/);
-  assert.match(purposeOf('ta', 'reliability', 'Code the rest'), /codebook the two coders agreed on/);
+  assert.match(purposeOf('ta', 'reliability', 'Code all answers'), /codebook the two coders agreed on/);
   assert.doesNotMatch(purposeOf('ta', 'codebook', 'Coding and revising the template'), /own words/);
 });
 

@@ -224,7 +224,7 @@ export class ProjectCodebook {
     const key = wordKey(word);
     if (!key || this.studiedWords.includes(key)) return false;
     this.studiedWords = [...this.studiedWords, key];
-    this.history.add(`Chose to study ${wordInTrail(key, named)} in the report (summative content analysis)`, CORPUS);
+    this.history.add(`Added ${wordInTrail(key, named)} to the search terms (summative content analysis)`, CORPUS);
     return true;
   }
 

@@ -44,7 +44,7 @@ export function formsRule(project) {
 const NOTES = {
   concordance: (project) => `Used the concordance (keyword in context): every use of a word with the words around it, found as a whole word, ${joined(project) ? 'with its other forms, ' : ''}and any forms you add (a * matches any letters). It searches the answers as shown, with placeholders.`,
   keyness: (project) => `Used keywords (keyness): each word in a group against the same word in all other groups. Log-likelihood (G², Dunning 1993) with a cut-off of ${CHANCE} (p < 0.05); “times more often” from the log ratio (Hardie 2014); words used by fewer than ${project.corpusTools.keyMinStudents} students left out. Placeholders are not counted.`,
-  counts: (project) => `Used word frequencies: ${formsRule(project)}, with uses and students for each group; ${project.corpusTools.useStopWords ? stopWordLine(project) : 'stop words counted'}. Placeholders are not counted.`,
+  counts: (project) => `Used word frequencies: ${formsRule(project)}, with frequency and students for each group; ${project.corpusTools.useStopWords ? stopWordLine(project) : 'stop words counted'}. Placeholders are not counted.`,
 };
 
 export const TOOLS = Object.freeze(Object.keys(NOTES));

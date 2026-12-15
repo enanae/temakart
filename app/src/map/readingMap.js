@@ -76,7 +76,7 @@ export function captionHtml(unit, count, kept) {
   const share = kept === null ? '' : ` Here, ${Math.round(kept * 100)}% of each ${unit}’s 5 closest ${unit}s from other students are also among its 5 closest dots.`;
   return `<p class="caption mapCaption"><b>What the map can show.</b> ${esc(`${unit[0].toUpperCase()}${unit.slice(1)}s`)} the embedding model finds similar sit close together. A flat map keeps close neighbours roughly, not distances.${share}
     Gaps between parts of the map, and how big a clump looks, mean little. Lines from a picked dot go to the 5 ${unit}s the model finds closest: a long line means the map has put close ${unit}s apart.</p>
-    <details class="howMap"><summary>How is the map made?</summary><p class="small">${esc(`The ${plural(count, unit)} are laid out with UMAP (uniform manifold approximation and projection; McInnes, Healy and Melville 2018) from the embedding model’s numbers: ${settingsLine(count)}. The fixed seed produces the same picture each time for the same file and model. The few dots that UMAP places far outside the rest are pulled in to an outer band, so the rest has room. It is made on this computer; nothing is sent anywhere. The settings are written in the audit trail.`)}</p></details>`;
+    <details class="howMap"><summary>How is the map made?</summary><p class="small">${esc(`The ${plural(count, unit)} are laid out with UMAP (uniform manifold approximation and projection; McInnes, Healy and Melville 2018) from the embedding model’s numbers: ${settingsLine(count)}. The fixed seed produces the same picture each time for the same file and model. The few dots that UMAP places far outside the rest are pulled in to an outer band, so the rest has room. It is made on this computer; none of your data is sent anywhere. The settings are written in the audit trail.`)}</p></details>`;
 }
 
 function closestList(ws, source, picked, positions) {
@@ -139,7 +139,7 @@ export function renderReadingMap(body, ws, source) {
     ws.corpus.maps.layoutFor(request, (done, total) => {
       if (state.isConnected) state.innerHTML = waitingHtml(`Laying out the map on this computer… ${Math.round((done / total) * 100)}%`);
     }).then((made) => drawWhenMounted(body, ws, source, request, made), (error) => {
-      if (state.isConnected) state.innerHTML = waitingHtml(`The map could not be made: ${esc(error.message)}. Nothing was sent anywhere. Switch to List and back to try again.`);
+      if (state.isConnected) state.innerHTML = waitingHtml(`The map could not be made: ${esc(error.message)}. None of your data was sent anywhere. Switch to List and back to try again.`);
     });
   });
 }
