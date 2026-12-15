@@ -51,5 +51,6 @@ test('nothing is gated: Next stays pressable, and no Back link competes with it 
   assert.equal(next.disabled, false, 'Next stays pressable');
   assert.ok(next.classList.contains('go'));
   assert.equal($('#inputBack'), null, 'the step list is the one way back (design round "Show when a step is done enough")');
-  assert.match($('#stepRule').textContent, /0 of 8 answers coded in step 3 · Braun and Clarke 2021: code across the whole dataset/);
+  // Plan 4 week 2: the earlier step's count only; its rule is on that step.
+  assert.equal($('#stepRule').textContent, '0 of 8 answers coded in step 3');
 });

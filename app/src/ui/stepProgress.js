@@ -11,6 +11,8 @@ import { wordRows } from './shownText.js';
 import { hasAnalysis } from '../core/analysis.js';
 import { keepsImportedApart } from '../core/patterns.js';
 import { sampleRuleOf } from '../core/firstSample.js';
+import { enoughRule } from '../core/enough.js';
+import { groupWords } from '../core/methodWords.js';
 
 // { share } for a step that has a count (0 to 1), or { worked } for one
 // that has none; worked is true once work was saved on that step (or, for
@@ -65,9 +67,51 @@ function shareOf(ws, step) {
       const run = project.computerTools.groups;
       return run ? of(run.read.length, shownGroups(run).length) : null;
     }
-    default: return null;
+    default: {
+      const count = SOURCE_COUNTS[step.tool]?.(ws);
+      return count ? of(count.done, count.of) : null;
+    }
   }
 }
+
+// Plan 4, week 2: steps whose source names a point of "enough" but that
+// had no count (core/enough.js). Each gives { done, of, unit, verb } in
+// the unit the source counts in, or null while there is nothing to count.
+const groupsOf = (project) => project.categories.categories;
+const groupUnits = (method) => { const g = groupWords(method); return { unit: g.one, units: g.many }; };
+const SOURCE_COUNTS = {
+  focusedCoding: (ws) => {
+    const { project } = ws;
+    const coded = (ws.answers ?? []).filter((a) => project.codes.codesOf(a.id).length).map((a) => a.id);
+    if (!coded.length) return null;
+    const left = project.focused.chosen.length ? project.focused.remaining(coded, (id) => project.codes.codesOf(id)).length : coded.length;
+    return { done: coded.length - left, of: coded.length, unit: 'coded answer', units: 'coded answers', verb: 'with a focused code' };
+  },
+  newCodesCurve: (ws) => {
+    const groups = groupsOf(ws.project);
+    if (!groups.length) return null;
+    return { done: groups.filter((c) => ws.project.saturated[c.id]).length, of: groups.length, ...groupUnits(ws.project.method), verb: 'saturated' };
+  },
+  defineCategories: (ws) => {
+    const groups = groupsOf(ws.project);
+    return groups.length ? { done: groups.filter(hasAnalysis).length, of: groups.length, ...groupUnits(ws.project.method), verb: 'written about' } : null;
+  },
+  condensation: (ws) => {
+    const groups = groupsOf(ws.project);
+    return groups.length ? { done: groups.filter((c) => Boolean(c.condensate?.trim())).length, of: groups.length, ...groupUnits(ws.project.method), verb: 'condensed' } : null;
+  },
+  frameworkMatrix: (ws) => {
+    // The cells the matrix itself shows: a student with an answer coded
+    // with the code (re-read 15 Dec: a count by another key said 0 of
+    // 1,101 beside 4 charted cells).
+    const { project } = ws;
+    const cells = new Set();
+    for (const a of ws.answers ?? []) for (const code of project.codes.codesOf(a.id)) cells.add(`${a.personId}\u0000${code.toLowerCase()}`);
+    if (!cells.size) return null;
+    const charted = project.matrix.all().filter((c) => c.text?.trim() && cells.has(`${c.personId}\u0000${String(c.code).toLowerCase()}`)).length;
+    return { done: charted, of: cells.size, unit: 'coded cell', units: 'coded cells', verb: 'charted' };
+  },
+};
 
 // Backlog 1.8 (design round "Done enough to move on", 9 Dec): the step's
 // own count in numbers, for the ruler beside Next, and where the method
@@ -78,6 +122,11 @@ export function stepCount(ws, step) {
   if (step.tool === 'familiarisation') {
     const p = familiarisationProgress(ws);
     return p.of ? { done: p.done, of: p.of, unit: p.unit, end: sampleOf(ws) ? 'sample read' : 'all read once' } : null;
+  }
+  if (SOURCE_COUNTS[step.tool]) {
+    const rule = enoughRule(step.tool, project.method);
+    const count = rule ? SOURCE_COUNTS[step.tool](ws) : null;
+    return count ? { ...count, end: 'source', rule } : null;
   }
   if (step.tool !== 'readCode' && step.tool !== 'preliminaryCoding') return null;
   if (project.codingPattern !== null) return null; // reading a pattern has no total (design round 31)
@@ -100,8 +149,12 @@ const READ_ALL = {
   'ta/reflexive': 'Braun and Clarke 2021', 'qca/eloKyngas': 'Elo and Kyngäs 2008', 'qca/graneheim': 'Graneheim and Lundman 2004',
   'qca/malterud': 'Malterud 2012', fw: 'Gale and colleagues 2013',
 };
+// "3 of 8 categories": the count's unit, in the plural where it needs one.
+export const unitOf = (count) => (count.of === 1 ? count.unit : count.units ?? `${count.unit}s`);
+
 export function stepRule(method, count) {
   if (!count) return '';
+  if (count.rule) return count.rule;
   if (count.end === 'sample read') return 'read the first sample once before you code it';
   if (count.end === 'all read once') {
     const who = method && (READ_ALL[`${method.id}/${method.kind}`] ?? READ_ALL[method.id]);
