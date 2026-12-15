@@ -140,7 +140,10 @@ export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSI
 
   // Read and coded in file order, as a person goes; stopped three quarters
   // of the way through (the skipping project at the same place).
-  const order = [...ids];
+  // The ids come grouped as the Overview's grid draws them; a person reads
+  // in file order (row by row), which is student by student here.
+  const cell = (id) => { const m = /^([A-Z]*)(\d+)$/.exec(id) ?? []; return [Number(m[2] ?? 0), m[1] ?? '']; };
+  const order = [...ids].sort((a, b) => { const [ra, ca] = cell(a); const [rb, cb] = cell(b); return ra - rb || ca.length - cb.length || ca.localeCompare(cb); });
   const stop = Math.floor(order.length * 0.75);
   const read = order.slice(0, stop);
   const codes = {}; const times = {};
@@ -163,6 +166,8 @@ export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSI
     project.familiarisation.seen = new Set(order);
     if (has('familiarisation')) note(sessions[0] + 60 * MIN, 'Read every answer in Familiarisation');
   } else {
+    // A tenth of the students read (Familiarisation counts students):
+    // their answers are the first in the file.
     project.familiarisation.seen = new Set(order.slice(0, Math.ceil(order.length / 10)));
   }
   if (plausible && rulesOf(method).condense === 'on') {
@@ -176,7 +181,9 @@ export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSI
     note(sessions[2] + 32 * MIN, `Renamed “assessment” to “${used.find((c) => made.get(c).theme === 'T3') ?? used[1]}”`);
   }
   const byUse = used.map((c) => [c, Object.values(codes).filter((l) => l.includes(c)).length]).sort((a, b) => b[1] - a[1]).map(([c]) => c);
-  const defined = byUse.slice(0, plausible ? 30 : 6);
+  // Where the codebook is a step before coding, every code is defined
+  // when done in order; elsewhere the bigger codes are.
+  const defined = byUse.slice(0, plausible ? (has('codeCards') ? byUse.length : 30) : 6);
   project.codeCards = project.codeCards.constructor.fromJSON(Object.fromEntries(defined.map((c) => [c, { definition: `The student says: ${made.get(c).condensed.toLowerCase()}.`, example: null, rule: '', versions: [], fromCodebook: false, origin: '' }])));
 
   // Categories, one per theme the codes came from.
@@ -208,7 +215,7 @@ export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSI
       ? 'Read everything twice before coding. First impression: language between fields comes up far more than I expected.'
       : `Went straight to coding to get started. Not done yet: ${skipped.join(', ')}. Must do De-identify before anything leaves my computer.`),
     memo('m2', sessions[2] + 40 * MIN, { kind: 'code', ref: byUse[0] }, `“${byUse[0]}” is the biggest code so far. Check that I am not reading every complaint about meetings into it.`),
-    memo('m3', sessions[3] + 110 * MIN, { kind: 'project', ref: null }, `Stopped about three quarters through the answers. Next: the last ${order.length - stop} answers, then look again at the small codes.`),
+    memo('m3', sessions[3] + 110 * MIN, { kind: 'project', ref: null }, `Read ${stop} of ${order.length} answers so far and coded ${Object.keys(codes).length}; the rest said nothing I code. Next: the last ${order.length - stop} answers, then look again at the small codes.`),
   ], next: 4 });
 
   // What a person who goes in order writes before coding, where the method
@@ -216,6 +223,12 @@ export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSI
   // described without tests (Neuendorf 2017 allows a descriptive study).
   if (plausible && has('preconceptions')) project.expectation = { text: 'I expect students to praise interdisciplinarity in general and complain about group work in practice.', at: sessions[0] + 5 * MIN };
   if (plausible && has('hypotheses')) project.hypotheses.describeOnly = sessions[0] + 10 * MIN;
+  // Mayring 2014: the selection criterion and level of abstraction are
+  // written before categories are formed.
+  if (plausible && rulesOf(method).relevance === 'selection criterion') {
+    project.selection = { criterion: 'What students say about working with students from other fields', abstraction: 'Concrete experiences in plain words, not general opinions' };
+    project.selectionAt = sessions[0] + 15 * MIN;
+  }
 
   // Which steps hold work: the steps up to coding whose work this project
   // holds, when done in order; only coding when the others were skipped.
