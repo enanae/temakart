@@ -767,7 +767,6 @@ Themes and report	plain: report and export parts, named by what they hold (Epic 
 Themes that tell a story about the data	field: Braun and Clarke 2006, themes as a story about the data
 Themes with counts, agreement and quotes	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Themes with quotes	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
-Themes with quotes…	plain: report and export parts, named by what they hold (Epic D); Methods section draft is guide
 Themes with quotes, beside the memos by date	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Theoretical coding	field: Glaser 1978
 Theoretical saturation	field: Glaser and Strauss 1967
@@ -1250,7 +1249,7 @@ I wrote	plain: methods draft sentence opening (hypotheses, some written after co
 Numbers count students, not answers.	plain: same sentence as before design round 51, now the aria-label of the person-mark key
 A to Z	plain: list order (design round 55; frequency must not choose focused codes, method review GT15)
 Student counts	plain: switch for student counts on the board and report (design round 55)
-… with quotes…	plain: report part heading, the kind's word for its groups with quotes (design round 55)
+… with quotes	plain: report part heading, the kind's word for its groups with quotes (design round 55)
 Least typical	plain: what the computer measures (least like the rest of the code by embeddings); coordinator 8 Dec, not "negative cases", which the researcher judges
 Fits the code	plain: the decision that the least typical answer still fits its code (design round 51 follow-up)
 Negative case	field: negative case analysis, Lincoln and Guba 1985; the researcher judges the answer contradicts the code
@@ -1751,4 +1750,3 @@ Integrating the categories	field: Charmaz 2014, theoretical integration from sor
 Condensed meaning unit: fewer words, close to the text, or empty	field: Graneheim and Lundman 2004, condensation shortens while keeping the core (plan 4 week 3: the hint moved into the field)
 Codes, present or absent…	field: frequency table of binary codes, Neuendorf 2017 ch. 8; APA 7 table form (plan 4 week 3)
 Code saturation: new codes	field: Hennink, Kaiser and Marconi 2017, code saturation (new codes per run)
-An answer can have more than one value, so the % add to more than 100.	plain: multiple-response variable, Neuendorf 2017 (plan 4 week 3, quant teacher)

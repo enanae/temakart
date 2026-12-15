@@ -8,8 +8,7 @@ import { readyLineHtml, wireReadyLine } from './coding/readyLine.js';
 import { $, $$, esc } from './dom.js';
 import { bindChoicePick } from './choicePick.js';
 import { plural } from './plural.js';
-import { piecesHtml, wordRows } from './shownText.js';
-import { wordsToCheckIn } from '../core/deidentify.js';
+import { uncheckedKeys, markedPiecesHtml, notCheckedTagHtml } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
 import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
 import { countsSwitchHtml, wireCountsSwitch } from './countsSwitch.js';
@@ -43,27 +42,6 @@ export function answersOf(ws) {
 
 export const groupNamesOf = (ws) => ws.hidden ?? ws.shown ?? [];
 
-// Plan 4, week 3 (design walk Q3, option B; 7 of 19): a word in a quote
-// that De-identify found and nobody has checked is marked where it is,
-// with the way to De-identify after the quote (ecological interface
-// design: the state on the thing itself). Words not found are not marked.
-function uncheckedKeys(ws) {
-  try { return new Set(wordRows(ws).filter((r) => !ws.project.deid.isChecked(r.key)).map((r) => r.key)); } catch { return new Set(); }
-}
-function markedPiecesHtml(pieces, keys) {
-  let marked = 0;
-  const html = pieces.map((piece) => {
-    if (piece.label !== undefined) return piecesHtml([piece]);
-    if (!keys.size) return esc(piece.text);
-    return wordsToCheckIn(piece.text, keys).map((part) => {
-      if (!part.check) return esc(part.text);
-      marked += 1;
-      return `<u class="notChecked">${esc(part.text)}</u>`;
-    }).join('');
-  }).join('');
-  return { html, marked };
-}
-
 function quoteHtml(ws, quote, where, placedIn = null, keys = uncheckedKeys(ws)) {
   const { byId, numbers } = answersOf(ws);
   const answer = byId.get(quote.answerId);
@@ -72,8 +50,7 @@ function quoteHtml(ws, quote, where, placedIn = null, keys = uncheckedKeys(ws)) 
   const groups = groupNamesOf(ws).map((name) => `${esc(name)}: ${esc(answer.background?.[name] || '(none)')}`);
   const key = `${where}-${quote.id}`;
   const { html, marked } = markedPiecesHtml(pieces, keys);
-  const deid = ws.routeNav?.steps?.findIndex((st) => st.tool === 'deidentify') ?? -1;
-  const notChecked = marked ? ` <button class="tag notCheckedTag" data-step="${deid}" data-focus="notChecked-${key}"${deid < 0 ? ' disabled' : ''}>${marked === 1 ? 'Name not checked' : `${marked} names not checked`}</button>` : '';
+  const notChecked = notCheckedTagHtml(ws, marked, key);
   return `<li class="reportQuote"><blockquote>“${html.trim()}”</blockquote>${notChecked}
     <p class="small cite">Student ${numbers.get(answer.personId)} · ${esc(answer.personId)} in the file${groups.length ? ` · ${groups.join(' · ')}` : ''}</p>
     ${quote.note ? `<p class="small why">Why this quote: ${esc(ws.project.deid.shown(quote.note, null))}</p>` : ''}
@@ -103,7 +80,7 @@ function codedFromHtml(ws) {
   const total = ws.answers?.length ?? 0;
   const coded = ws.project.codes.byAnswer.size;
   if (!total || coded >= total) return '';
-  return ` <span class="small">· from ${coded.toLocaleString('en-GB')} of ${plural(total, 'answer')} coded</span>`;
+  return ` <span class="small codedFrom">· from ${coded.toLocaleString('en-GB')} of ${plural(total, 'answer')} coded</span>`;
 }
 
 // Design round 55 (method review, cause 3): the report opens on the
@@ -127,9 +104,8 @@ function productHtml(ws, context) {
   }
   if (main === MAIN.WORDS) return `${written}${wordsHtml(ws, context, (quotes, where) => quotesHtml(ws, quotes, where))}${extras}`;
   const groups = groupsHtml(ws);
-  const from = codedFromHtml(ws);
-  if (main === MAIN.MATRIX) return `${matrixHtml(ws, context)}${written}<h4 class="reportPart">Themes with quotes${from}</h4>${groups}${extras}`;
-  return lead.length || written ? `${written}${first}<h4 class="reportPart">${esc(capitalised(ws.project.method?.called ?? 'categories'))} with quotes${from}</h4>${groups}${extras}` : `${from ? `<p>${from}</p>` : ''}${groups}${extras}`;
+  if (main === MAIN.MATRIX) return `${matrixHtml(ws, context)}${written}<h4 class="reportPart">Themes with quotes</h4>${groups}${extras}`;
+  return lead.length || written ? `${written}${first}<h4 class="reportPart">${esc(capitalised(ws.project.method?.called ?? 'categories'))} with quotes</h4>${groups}${extras}` : `${groups}${extras}`;
 }
 // Design round 55, part 2: the kind's own result, written with the same
 // tool as each category's analysis (storyline, each theory's surprises,
@@ -277,10 +253,10 @@ export function renderReportStep(body, ws) {
       <section class="reportProduct condense" aria-label="${esc(label)}">${condenseHtml(ws)}</section>
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>`
     : writesHere(ws) ? `<div class="report2">
-      <section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>
+      <section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>
       <p data-help="Analysis">Under each of your ${esc(ws.project.method?.called ?? 'themes')}, write what it shows, with its quotes inside the text (Braun and Clarke 2006: extracts embedded in an analytic narrative). The panel beside shows the one you are writing: Use as quote puts a coded answer where your cursor was; Use in the text copies a memo in as a paragraph you can edit, and the memo stays as written. Quotes stay linked to their answers, so placeholders from De-identify show in them. Findings as text, under Draft and exports, saves it all for Word.</p>`
-    : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${mainOf(ws.project) === MAIN.TABLES ? '' : countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>`}
+    : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${mainOf(ws.project) === MAIN.TABLES ? '' : countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>`}
     ${condensing(ws) ? '' : `${showsTable(ws) ? '<div class="nav"><button class="btn show" id="reportTable" data-focus="reportTable">Analysis table</button></div>' : ''}`}</div>`;
   wireReport(body, ws);
   if (writesHere(ws)) wireWriting(body, ws, answersOf(ws), (answerId) => openQuoted(ws, { answerId, from: 0 }));

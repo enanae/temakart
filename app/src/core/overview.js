@@ -113,12 +113,15 @@ export function defines(code, definition) {
   return Boolean(words) && words !== plainWords(code);
 }
 
+// Week 3 re-measure: the codes counted as the Codebook step counts them,
+// those only in the codebook included, so its screen and the step list agree.
 export function codebookCounts(project) {
   const names = project.codes.names();
+  const every = project.codeNames?.() ?? names;
   return {
-    codes: names.length,
+    codes: every.length,
     categories: project.categories.categories.length,
     loose: project.categories.loose(names).length,
-    undefinedCodes: names.filter((code) => !defines(code, project.codeCards.of(code).definition)).length,
+    undefinedCodes: every.filter((code) => !defines(code, project.codeCards.of(code).definition)).length,
   };
 }

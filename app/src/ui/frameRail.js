@@ -9,7 +9,7 @@
 import { $, $$, esc } from './dom.js';
 import { methodById, kindOf } from '../core/methods.js';
 import { stepStatus } from './stepStatus.js';
-import { deidCount, stepProgress, ringSvg, progressWords, isFull, isView, sampleOf, stepCount, stepRule, unitOf } from './stepProgress.js';
+import { deidCount, stepProgress, ringSvg, progressWords, isFull, isStarted, isView, sampleOf, stepCount, stepRule, unitOf } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
@@ -78,7 +78,15 @@ function fitLeftLines(container) {
   // Too tall for the window, or more words than the frame may hold (the
   // route check's frame limit, 120 words in the first view with the top
   // bar; laptopSurvey ta/codebook reached 130 with the counts).
-  const words = (el) => (el?.innerText ?? '').split(/\s+/).filter(Boolean).length;
+  // The person's own names (the things under the current step, data-own)
+  // are left out, as the route check leaves them out (week 3: a Report
+  // listing its themes hid "Skipped" though the list fitted).
+  const words = (el) => {
+    if (!el) return 0;
+    const copy = el.cloneNode(true);
+    for (const gone of copy.querySelectorAll('[data-own], [hidden], .srOnly')) gone.remove();
+    return copy.textContent.split(/\s+/).filter(Boolean).length;
+  };
   const overflows = () => Math.max(...[...route.children].filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect().bottom)) > window.innerHeight
     || words(document.querySelector('header.top')) + words(route) > FRAME_WORDS;
   const lines = $$('.routeStep.left', container).map((b) => b.parentElement.querySelector('.stepMeasure')).filter((m) => m && !m.hidden);
@@ -165,6 +173,19 @@ function markBracket(container, ws) {
   };
 }
 
+// Plan 4 week 3 re-measure (teachers: a filled Next at 0 of 1,101 cells
+// charted, and at 0 of 10 categories saturated): a step that only shows
+// earlier work is ready when its own count, if it has one, is full, else
+// once the step it is built on has any work.
+function viewReady(ws, step) {
+  try {
+    const own = stepCount(ws, step);
+    if (own) return own.done >= own.of;
+    const input = thinInput(ws);
+    return input < 0 || isStarted(stepProgress(ws, ws.routeNav.steps[input]));
+  } catch { return true; }
+}
+
 // Design round 33: Next is the filled (main) button only once this step's
 // work is done: its ring is full, or a step with no count holds work. Until
 // then it is plain like Overview, and still pressable, so the method's
@@ -175,7 +196,7 @@ function markNext(container, ws) {
   if (!next || !step) return;
   let progress = { worked: false };
   try { progress = stepProgress(ws, step); } catch { /* counts not ready yet */ }
-  const ready = !matchMedia(WIDE).matches || isView(step.tool) || (progress.share !== undefined ? isFull(progress) : progress.worked); // laptop first (Ane, 7 Dec): phones keep their look
+  const ready = !matchMedia(WIDE).matches || (isView(step.tool) ? viewReady(ws, step) : progress.share !== undefined ? isFull(progress) : progress.worked); // laptop first (Ane, 7 Dec): phones keep their look
   if (ready) delete next.dataset.notReady; else next.dataset.notReady = '';
   // Design round 42: a full count makes the next step the main move.
   if (matchMedia(WIDE).matches && isFull(progress)) next.dataset.stepDone = ''; else delete next.dataset.stepDone;

@@ -11,6 +11,7 @@ import { measures, crossTab, appliesTo } from '../core/variables.js';
 import { questionsOf, questionOf, questionPickHtml } from './coding/variablesView.js';
 
 const percent = (n, total) => (total ? ((100 * n) / total).toFixed(1) : '');
+const overNote = (what) => `<span class="small overNote">An answer can have more than one ${what}, so the % add to more than 100.</span>`;
 
 function tableHtml(ws, measure, tab, question) {
   const total = tab.totals[0];
@@ -19,14 +20,15 @@ function tableHtml(ws, measure, tab, question) {
   // than one value of a variable, the shares add to more than 100 %; said
   // under the table (Neuendorf 2017: multiple-response variables).
   const sum = tab.rows.reduce((n, r) => n + r.counts[0], 0);
-  const over = !measure.yesNo && total && sum > total ? `<tr class="noValueRow"><th scope="row" colspan="3"><span class="small">An answer can have more than one value, so the % add to more than 100.</span></th></tr>` : '';
+  // Re-measure: said in the caption, where it is seen before the shares.
+  const over = !measure.yesNo && total && sum > total ? overNote('value') : '';
   const empty = tab.noValue?.[0] ? `<tr class="noValueRow"><th scope="row">No value <span class="small">(not in the %)</span></th><td>${tab.noValue[0]}</td><td></td></tr>` : '';
   const caption = `${esc(measure.name)}${measure.yesNo ? ' (code, present or absent)' : measure.ordinal ? ' (ordinal, lowest first)' : ' (nominal)'}${question !== null ? ` · ${esc(ws.corpus.questionName(question) || String(question))}` : ''}`;
   // The rows are the person's values and their counts, read by position
   // (data-own, screenLoad; week 3: the Report's tables at real size).
-  return `<table class="freqTable"><caption>${caption}</caption>
+  return `<table class="freqTable"><caption>${caption}${over}</caption>
     <thead><tr><th scope="col">${measure.yesNo ? 'Code' : 'Value'}</th><th scope="col">n</th><th scope="col">%</th></tr></thead>
-    <tbody data-own>${rows}</tbody><tfoot><tr><th scope="row">${measure.yesNo ? 'Answers read' : 'Total'}</th><td>${total}</td><td>${over ? '' : total ? '100.0' : ''}</td></tr>${empty}${over}</tfoot></table>`;
+    <tbody data-own>${rows}</tbody><tfoot><tr><th scope="row">${measure.yesNo ? 'Answers read' : 'Total'}</th><td>${total}</td><td>${over ? '' : total ? '100.0' : ''}</td></tr>${empty}</tfoot></table>`;
 }
 
 // Plan 4, week 3 (real size: 60 one-code tables, 11 screens): codes that
@@ -39,7 +41,8 @@ function codesTableHtml(ws, list, tabs, question) {
     const n = tabs[k].rows[0].counts[0];
     return `<tr><th scope="row">${esc(m.name)}</th><td>${n}</td><td>${percent(n, total)}</td></tr>`;
   }).join('');
-  const caption = `Codes, present or absent${question !== null ? ` · ${esc(ws.corpus.questionName(question) || String(question))}` : ''}`;
+  const sum = list.reduce((n, m, k) => n + tabs[k].rows[0].counts[0], 0);
+  const caption = `Codes, present or absent${question !== null ? ` · ${esc(ws.corpus.questionName(question) || String(question))}` : ''}${sum > total ? overNote('code') : ''}`;
   return `<table class="freqTable"><caption>${caption}</caption>
     <thead><tr><th scope="col">Code</th><th scope="col">n</th><th scope="col">%</th></tr></thead>
     <tbody data-own>${rows}</tbody><tfoot><tr><th scope="row">Answers read</th><td>${total}</td><td></td></tr></tfoot></table>`;

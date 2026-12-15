@@ -56,7 +56,7 @@ export function renderHypothesesTab(body, ws) {
   const head = '<h2 class="toolHead">Hypotheses</h2>';
   const help = `<p data-help="">Riffe and colleagues (2019) and Neuendorf (2017) write the hypotheses before the main coding, and test those. In Counts per code per group, the table a hypothesis names shows its test; with more than one, the p-values are adjusted for the number of planned tests (Holm 1979). Every other table shows shares with 95 % intervals, and a test only if you ask for it, labelled exploratory, as it was not planned. A hypothesis written after coding all answers began is kept and marked so in the report.</p>`;
   const describe = book.describeOnly
-    ? `<div class="describeState"><p><b>Describe only.</b> <span class="small">Chosen ${day(book.describeOnly)}. The tables by group show shares with 95 % intervals and no tests.</span></p>
+    ? `<div class="describeState"><p><b>Describe only.</b> <span class="small">Chosen ${day(book.describeOnly)}. The tables in Counts per code per group show shares with 95 % intervals, and no tests.</span></p>
         <div class="nav"><button class="btn" id="undoDescribe" data-focus="undoDescribe">Write hypotheses instead</button></div></div>`
     : '';
   body.innerHTML = `<div class="box preStep hypothesisStep">${head}
