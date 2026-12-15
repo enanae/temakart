@@ -9,11 +9,12 @@
 import { $, $$, esc } from './dom.js';
 import { methodById, kindOf } from '../core/methods.js';
 import { stepStatus } from './stepStatus.js';
-import { deidCount, stepProgress, ringSvg, progressWords, isFull, isView, sampleOf, stepCount, stepRule } from './stepProgress.js';
+import { deidCount, stepProgress, ringSvg, progressWords, isFull, isView, sampleOf, stepCount, stepRule, unitOf } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
 import { warnWords, emptyWords, methodSays, FAR } from './nextWarn.js';
+import { leftBehind } from '../core/enough.js';
 
 export const WIDE = '(min-width: 1024px)';
 
@@ -57,11 +58,28 @@ export function markRail(container, ws) {
     measure.innerHTML = text.split(', ').map((part) => `<span>${esc(part)}</span>`).join('');
     measure.hidden = !text;
   }
+  markLeft(container, ws);
   markCountLine(container, ws);
   markWayPending(container, ws);
   markBracket(container, ws); // before Next: the round's marks reach the bracket's foot
   markNext(container, ws);
   placeProjectButtons(container);
+  fitRailThings(container);
+  fitLeftLines(container);
+}
+
+// On a long route the counts under rows left partly done could push the
+// list past the window (ta/reliability, 10 steps, at 1366 x 768). Then
+// they give way, first one first; the ring's arc still shows how far.
+function fitLeftLines(container) {
+  const route = $('.route', container);
+  if (!route?.offsetParent) return;
+  const overflows = () => Math.max(...[...route.children].filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect().bottom)) > window.innerHeight;
+  const lines = $$('.routeStep.left', container).map((b) => b.parentElement.querySelector('.stepMeasure')).filter((m) => m && !m.hidden);
+  for (const line of lines) {
+    if (!overflows()) return;
+    line.hidden = true;
+  }
   fitRailThings(container);
 }
 
@@ -327,9 +345,10 @@ function markStepRule(container, ws, step, input = -1) {
   } catch { /* counts not ready yet */ }
   let rule = stepRule(ws.project.method, count);
   if (!count || !rule || !head) { line?.remove(); return; }
-  // On a later step, a rule with no source adds nothing to the count
-  // (quantitative "Counts per code per group" went over its word budget).
-  if (from && !rule.includes(':')) rule = '';
+  // On a later step the line gives the earlier step's count only: its rule
+  // is on that step, and the step list shows it left behind (plan 4 week 2
+  // walk: a rule about step 6 on the Report read as the Report's own).
+  if (from) rule = '';
   if (!line) {
     line = document.createElement('p');
     line.id = 'stepRule';
@@ -338,8 +357,8 @@ function markStepRule(container, ws, step, input = -1) {
   }
   const share = Math.min(1, count.done / count.of);
   const full = share >= 1;
-  const unit = ` ${count.unit}${count.of === 1 ? '' : 's'}`;
-  const where = from ? ` ${count.end.includes('read') ? 'read' : 'coded'} in step ${from.number}` : '';
+  const unit = ` ${unitOf(count)}${count.verb && !from ? ` ${count.verb}` : ''}`;
+  const where = from ? ` ${count.verb ?? (count.end.includes('read') ? 'read' : 'coded')} in step ${from.number}` : '';
   line.innerHTML = `<span class="srBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span></span>`
     + `<b>${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}${esc(unit + where)}</b>`
     + `${full ? '<span class="srTick" aria-hidden="true">✓</span>' : ''}${rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
@@ -420,4 +439,62 @@ export function watchWidth(redraw) {
 export function markRailThings(container, ws) {
   const row = $(`.routeStep[data-step="${ws.routeNav.current}"]`, container)?.parentElement;
   if (row?.querySelector('.railThings')) markThings(container, ws, row);
+}
+
+// Plan 4, week 2 (19 users, week 1: a skipped step showed only as a missing
+// tick, 11 of 19; teachers asked for skipped steps flagged). A step before
+// the last step that holds work, whose own measure is not at its end, is
+// "left behind": its ring is drawn in the warning colour and its count
+// stays under it on every step, so coming back shows what was left
+// without a word of warning (ecological interface design, Vicente and
+// Rasmussen 1992: show the state against the method's own end). Nothing
+// is gated. Laptop only (the list is laptop only).
+export function stepState(ws, step) {
+  if (!step?.home || !step.number || isView(step.tool)) return null;
+  let progress;
+  try { progress = stepProgress(ws, step); } catch { return null; }
+  const met = progress.share !== undefined ? isFull(progress) : progress.worked;
+  return { met, started: progress.share !== undefined ? progress.share > 0 : progress.worked, counted: progress.share !== undefined };
+}
+
+// Two states, so recursive methods are not told off for going back and
+// forth (Braun and Clarke 2021; Charmaz 2014): a step with nothing done is
+// "skipped" and drawn in the alert colour; a step with some work keeps its
+// count in view, in the list's own grey.
+const leftOn = new WeakMap(); // container -> { current, steps, left }
+function markLeft(container, ws) {
+  const { steps, current } = ws.routeNav;
+  const wide = matchMedia(WIDE).matches;
+  // Worked out on arrival at a step, not on every press, so a row's line
+  // never appears under the pointer while coding (stillness, round 72).
+  const was = leftOn.get(container);
+  const left = was && was.current === current && was.steps === steps ? was.left
+    : new Set(wide ? leftBehind(steps, (i) => stepState(ws, steps[i])) : []);
+  leftOn.set(container, { current, steps, left });
+  for (const button of $$('.routeStep', container)) {
+    const i = Number(button.dataset.step);
+    const skipped = left.has(i) && !stepState(ws, steps[i])?.started; // design walk: from option B, said in words
+    button.classList.toggle('left', left.has(i));
+    button.classList.toggle('skipped', skipped);
+    $('.leftWords', button)?.remove();
+    // "Skipped" sits on the step's own row, after its name, so the list
+    // grows no taller (a 10-step route ran past a laptop window).
+    if (skipped) button.insertAdjacentHTML('beforeend', '<span class="leftWords skippedWord"><span class="srOnly">, </span>Skipped</span>');
+    else if (left.has(i)) button.insertAdjacentHTML('beforeend', '<span class="srOnly leftWords">, not at its end</span>');
+    const measure = button.parentElement.querySelector('.stepMeasure');
+    if (!measure || i === current) continue;
+    if (!left.has(i)) continue;
+    if (skipped) continue; // its count is on the step itself
+    let text = '';
+    try { text = leftLine(ws, steps[i]); } catch { /* counts not ready yet */ }
+    measure.innerHTML = `<span>${esc(text)}</span>`;
+    measure.hidden = !text;
+  }
+}
+
+// What a row left partly done says: its own count, where it has one.
+function leftLine(ws, step) {
+  const count = stepCount(ws, step);
+  if (count) return `${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')} ${unitOf(count)} ${count.verb ?? (count.end.includes('read') ? 'read' : 'coded')}`;
+  return stepStatus(ws, step).split(', ')[0];
 }

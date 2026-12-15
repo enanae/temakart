@@ -1746,3 +1746,6 @@ Frequency tables; no agreement between coders yet	field: frequency table per var
 Recommended by …	software: "Recommended" marks the default choice in settings (Microsoft Windows app guidelines); the source is the method kind's citation (week 6, inspection cause 7)
 What this version does	plain: link to the page on what version 1.0 does and does not do (six-week plan week 6), as "What's new" pages in software
 … (Likert items) (…)	guide (Rating scale (Likert item); full phrasing read 15 Dec)
+Charmaz 2014: relate your categories to each other	field: Charmaz 2014, ch. 7 (theoretical codes specify relations between categories)
+Glaser 1978: relate your categories to each other	field: Glaser 1978, Theoretical Sensitivity (theoretical codes relate substantive codes)
+Malterud 2012: write a condensate for each subgroup	field: Malterud 2012, step 3 (condensation: a condensate for each code subgroup)
