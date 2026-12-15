@@ -71,14 +71,14 @@ export function markRail(container, ws) {
 // On a long route the counts under rows left partly done could push the
 // list past the window (ta/reliability, 10 steps, at 1366 x 768). Then
 // they give way, first one first; the ring's arc still shows how far.
-const FRAME_WORDS = 112; // a margin under the route check's 120
+const FRAME_WORDS = 106; // a margin under the route check's 120, which counts a little more (the frame around the list)
 function fitLeftLines(container) {
   const route = $('.route', container);
   if (!route?.offsetParent) return;
   // Too tall for the window, or more words than the frame may hold (the
   // route check's frame limit, 120 words in the first view with the top
   // bar; laptopSurvey ta/codebook reached 130 with the counts).
-  const words = (el) => (el?.innerText ?? '').split(/\s+/).filter((w) => /\p{L}/u.test(w)).length;
+  const words = (el) => (el?.innerText ?? '').split(/\s+/).filter(Boolean).length;
   const overflows = () => Math.max(...[...route.children].filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect().bottom)) > window.innerHeight
     || words(document.querySelector('header.top')) + words(route) > FRAME_WORDS;
   const lines = $$('.routeStep.left', container).map((b) => b.parentElement.querySelector('.stepMeasure')).filter((m) => m && !m.hidden);
