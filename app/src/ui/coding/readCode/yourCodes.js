@@ -27,8 +27,10 @@ export function yourCodes(ws) {
   const loose = { category: null, items: [] };
   for (const item of counts) (groups.get(book.categoryOf(item.code)?.id) ?? loose).items.push(item);
   const most = Math.max(1, ...counts.map((c) => c.students));
-  const row = ({ code, students }) => `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName">${esc(code)}</span>${rulerHtml(students, most, book.categoryOf(code)?.colour)}<span class="n" aria-label="${plural(students, 'student')}">${students}</span></button></li>`;
-  const group = ({ category, items }) => !items.length ? '' : !book.categories.length ? items.map(row).join('') : `<li class="codeGroup"><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? esc(category.name) : `In no ${g.one} yet`} <span class="n">${plural(items.length, 'code')}</span></span><ul>${items.map(row).join('')}</ul></li>`;
+  // Code and category names are the person's own words (data-own, as in
+  // the codebook): the screen's word limits count the app's words.
+  const row = ({ code, students }) => `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName" data-own>${esc(code)}</span>${rulerHtml(students, most, book.categoryOf(code)?.colour)}<span class="n" aria-label="${plural(students, 'student')}">${students}</span></button></li>`;
+  const group = ({ category, items }) => !items.length ? '' : !book.categories.length ? items.map(row).join('') : `<li class="codeGroup"><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? `<span data-own>${esc(category.name)}</span>` : `In no ${g.one} yet`} <span class="n">${plural(items.length, 'code')}</span></span><ul>${items.map(row).join('')}</ul></li>`;
   const head = `${plural(counts.length, 'code')}${book.categories.length ? ` in ${plural(book.categories.length, g.one, g.many)}` : ''} · students who have each`;
   return `<p class="small codesHead">${esc(head)}</p>${undefinedLine(ws, counts.map((c) => c.code))}${pairsHtml(ws, counts)}
     <ul class="codeRows" data-arrows aria-label="Your codes">${[...groups.values(), loose].map(group).join('')}</ul>

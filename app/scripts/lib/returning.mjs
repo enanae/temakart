@@ -1,31 +1,110 @@
-// A returning project at real size, made up: about 600 of the answers coded
-// with 91 codes (a few codes on many answers, a long tail on one or two),
-// 8 categories, 22 definitions, memos, an audit trail and coding times,
-// the last session two weeks ago. Only made-up code names and counts, no
-// answer text. Used by the route check (FILLED=1), the stillness sweep and
-// the door inventory (backlog 2.5, 9 Dec), so screens are checked as they
-// look after real work, not only empty. First written for the round 15
-// and 16 walks.
+// Two returning projects at real size, made up, for the route check
+// (FILLED=1), the stillness sweep and the door inventory, so screens are
+// checked as they look after real work, not only empty (backlog 2.5).
+//
+// Plan 4, week 1: until 15 Dec there was one returning project, and it was
+// not one a person could have: 91 invented code names were put on random
+// answers ("conflict in writing" on an answer about rooms), and steps were
+// skipped on purpose with nothing in the project saying so. Readers then
+// judged a project nobody would have. Now there are two:
+//
+//   PLAUSIBLE  steps done in the method's order: the names in the answers
+//              replaced, every answer read in Familiarisation, codes that
+//              fit each answer (lib/madeUpCodes.mjs), condensed meaning
+//              units where the method condenses, the coding sample coded a
+//              second time where the method tests reliability, a round of
+//              revision (a merge, a rename, definitions), categories, dated
+//              memos, then a stop partway through coding.
+//   SKIPS      the same coding, but done as a hurried student might: straight
+//              to coding, De-identify left, a tenth of Familiarisation, no
+//              condensing, no reliability test, few definitions. Its own
+//              memo says what was left, as a student's note would.
+//
+// Only made-up answers are read (test-data/), and only made-up codes are
+// written.
+import XLSX from 'xlsx';
+import { Project } from '../../src/core/project.js';
+import { routeOf } from '../../src/core/route.js';
+import { rulesOf } from '../../src/core/kindRules.js';
+import { condense, wholeUnit } from '../../src/core/meaningUnits.js';
+import { setSample, recodeSample } from '../../src/core/codingSample.js';
+import { codesFor } from './madeUpCodes.mjs';
+
+export const RETURNING = Object.freeze({ PLAUSIBLE: 'plausible', SKIPS: 'skips' });
+// The 200 made-up interviews ("Try it with 200 made-up student interviews").
+export const INTERVIEWS = new URL('../../../test-data/studentintervjuer_tverrfaglighet.xlsx', import.meta.url).pathname;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const DAY = 864e5;
+const MIN = 6e4;
+
+// The answers' text by id, read from the made-up file the page opened.
+// Ids are spreadsheet cells (src/file/columns.js, crossTab.js): R12 is row
+// 12 of a one-answer-column file, C5 a cell.
+export function textsOf(file, ids) {
+  const book = XLSX.readFile(file);
+  const sheets = book.SheetNames.map((name) => book.Sheets[name]);
+  const answerColumn = (sheet) => {
+    const header = XLSX.utils.sheet_to_json(sheet, { header: 1 })[0] ?? [];
+    const at = header.findIndex((h) => /^(svar|answer)$/i.test(String(h ?? '').trim()));
+    return at < 0 ? null : XLSX.utils.encode_col(at);
+  };
+  const cellOf = (id) => (/^R\d+$/.test(id) ? null : id);
+  const texts = {};
+  for (const id of ids) {
+    for (const sheet of sheets) {
+      const column = cellOf(id) ? null : answerColumn(sheet);
+      const cell = sheet[cellOf(id) ?? `${column}${id.slice(1)}`];
+      if (cell && typeof cell.v === 'string') { texts[id] = cell.v; break; }
+    }
+  }
+  return texts;
+}
+
+// Opens the step with this label from the list of steps.
+async function openStep(page, label) {
+  const step = page.locator(`.route .routeStep[data-label="${label}"]`).filter({ visible: true }).first();
+  if (!(await step.count())) return false;
+  await step.click();
+  const go = page.locator('#nextWarnGo').filter({ visible: true });
+  if (await go.waitFor({ timeout: 500 }).then(() => true, () => false)) await go.click();
+  await page.waitForFunction((want) => document.querySelector('#stepName')?.textContent.trim() === want, label, { timeout: 15000 }).catch(() => {});
+  await sleep(500);
+  return true;
+}
+
+// De-identify done as a person would: every group of found words replaced
+// with numbered placeholders, by its own button.
+async function deidentifyAll(page) {
+  if (!(await openStep(page, 'De-identify'))) return 0;
+  let pressed = 0;
+  for (; pressed < 40; pressed++) {
+    const replace = page.locator('[data-group-replace]').filter({ visible: true }).first();
+    if (!(await replace.count())) break;
+    await replace.click();
+    await sleep(250);
+  }
+  return pressed;
+}
 
 // Fills the project open in the page with a returning project, reloads,
-// and opens it again where the work was. False when no answers are open.
-export async function fillReturning(page) {
+// and opens it again where the work was. file: the made-up file the page
+// opened. False when no answers are open.
+export async function fillReturning(page, { kind = RETURNING.PLAUSIBLE, file = INTERVIEWS } = {}) {
+  if (kind === RETURNING.PLAUSIBLE) await deidentifyAll(page);
   await page.getByRole('button', { name: 'Overview' }).filter({ visible: true }).first().click();
   await sleep(800);
   const ids = await page.$$eval('.gridOpen', (bs) => bs.flatMap((b) => b.dataset.ids.split(' ')));
   if (!ids.length) return false;
   const key = await page.evaluate(() => Object.keys(localStorage).find((k) => /^temakart:/.test(k)));
-  const method = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).project.history.find((e) => e.about === 'method')?.text ?? '', key);
-  const state = buildReturning({ ids, method: method.replace(/^Chose the method: /, ''), now: Date.now() });
-  await page.evaluate(({ k, state }) => {
+  const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
+  const project = buildReturning({ ids, texts: textsOf(file, ids), saved: saved.project, kind, now: Date.now() });
+  await page.evaluate(({ k, project }) => {
     const v = JSON.parse(localStorage.getItem(k));
-    const keep = v.project.history.filter((e) => e.about === 'method');
-    Object.assign(v.project, state, { history: [...keep, ...state.history], firstSample: null });
-    v.read = state.readAnswers; v.current = state.currentAnswer;
+    v.project = project;
+    v.read = project.readAnswers; v.current = project.currentAnswer;
     localStorage.setItem(k, JSON.stringify(v));
-  }, { k: key, state });
+  }, { k: key, project });
   await page.reload();
   await page.waitForSelector('#stepHead, .atHome', { timeout: 30000 });
   const go = page.getByRole('button', { name: /^Continue at / }).filter({ visible: true }).first();
@@ -34,51 +113,136 @@ export async function fillReturning(page) {
   return true;
 }
 
-export function buildReturning({ ids, method, now }) {
-  const DAY = 864e5;
-  const MIN = 6e4;
-  const STEMS = ['teamwork', 'time pressure', 'own growth', 'language barrier', 'shared goal', 'feedback', 'supervisor support', 'conflict', 'role confusion',
-    'learning from others', 'disciplinary identity', 'methods clash', 'curiosity', 'workload', 'grading worry', 'practical use', 'inner benefit', 'career value',
-    'translation work', 'trust', 'meeting logistics', 'online tools', 'free riding', 'leadership', 'humility', 'confidence', 'frustration', 'new perspective',
-    'complexity', 'real-world problem', 'societal impact', 'ethics', 'creativity', 'jargon', 'respect', 'power', 'gender', 'friendship', 'motivation', 'boredom'];
-  // Week 5: no " (early)" suffix; evaluators read it as copies the app made.
-  const MODS = ['', ' in practice', ' in writing', ' across faculties'];
-  const names = [];
-  for (const m of MODS) for (const s of STEMS) if (names.length < 91) names.push(`${s}${m}`);
-  // Zipf-like use: a few codes on many answers, a long tail on one or two.
-  let seed = 7;
-  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  ids = [...ids];
-  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
-  const pick = () => names[Math.min(names.length - 1, Math.floor(names.length * rnd() ** 2.2))];
-  const coded = ids.slice(0, Math.min(620, ids.length - 100));
-  const sessions = [now - 35 * DAY, now - 28 * DAY, now - 14 * DAY];
-  const codes = {}; const times = {}; const history = [];
-  history.push({ at: sessions[0] - 2 * MIN, text: `Chose the method: ${method}`, about: 'method' });
-  const made = new Set();
-  coded.forEach((id, k) => {
-    const s = Math.min(2, Math.floor((k / coded.length) * 3));
-    const at = sessions[s] + (k % 210) * 0.6 * MIN;
-    const list = [...new Set([pick(), ...(rnd() < 0.5 ? [pick()] : []), ...(rnd() < 0.2 ? [pick()] : [])])];
-    codes[id] = list;
-    times[id] = Object.fromEntries(list.map((c) => [c.toLowerCase(), at]));
-    for (const c of list) if (!made.has(c)) { made.add(c); history.push({ at, text: `Made the code “${c}”` }); }
+// The categories a person could make of these codes: one per planted theme
+// (test-data/README.md), in plain words. Codes with no theme stay loose.
+const CATEGORIES = [
+  ['T1', 'Language between fields'], ['T2', 'Sharing the work'], ['T3', 'Unclear assessment'], ['T4.1', 'Growing as a person'],
+  ['T4.2', 'Learning to cooperate'], ['T4.3', 'Real problems'], ['T5', 'Interdisciplinarity on paper'], ['T6', 'Who I am in my field'],
+  ['T7', 'Practical obstacles'], ['T8', 'Status between fields'],
+];
+const COLOURS = ['--hl1', '--hl2', '--hl3', '--hl4', '--hl5'];
+
+// The project, as the app saves it (Project.toJSON). saved: the project the
+// page holds (its method and setup are kept). Pure and the same on every
+// run for the same arguments, so pictures can be compared.
+export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSIBLE, now }) {
+  const plausible = kind === RETURNING.PLAUSIBLE;
+  const project = Project.fromJSON({ ...saved, firstSample: null });
+  const method = project.method ?? { id: 'ta', kind: 'reflexive' };
+  const steps = routeOf(project);
+  // Where the person stopped: the main coding step (after preliminary
+  // coding and a reliability test, where the method has them first).
+  const codingAt = Math.max(steps.findIndex((s) => s.tool === 'readCode'), steps.findIndex((s) => s.tool === 'preliminaryCoding'));
+  const has = (tool) => steps.slice(0, codingAt).some((s) => s.tool === tool);
+  const sessions = [now - 35 * DAY, now - 28 * DAY, now - 21 * DAY, now - 14 * DAY];
+  const log = [];
+  const note = (at, text) => log.push({ at, text });
+
+  // Read and coded in file order, as a person goes; stopped three quarters
+  // of the way through (the skipping project at the same place).
+  // The ids come grouped as the Overview's grid draws them; a person reads
+  // in file order (row by row), which is student by student here.
+  const cell = (id) => { const m = /^([A-Z]*)(\d+)$/.exec(id) ?? []; return [Number(m[2] ?? 0), m[1] ?? '']; };
+  const order = [...ids].sort((a, b) => { const [ra, ca] = cell(a); const [rb, cb] = cell(b); return ra - rb || ca.length - cb.length || ca.localeCompare(cb); });
+  const stop = Math.floor(order.length * 0.75);
+  const read = order.slice(0, stop);
+  const codes = {}; const times = {};
+  const made = new Map();
+  read.forEach((id, k) => {
+    const found = codesFor(texts[id] ?? '');
+    if (!found.length) return;
+    const at = sessions[1 + Math.min(2, Math.floor((k / stop) * 3))] + (k % 200) * 0.7 * MIN;
+    codes[id] = found.map((c) => c.code);
+    times[id] = Object.fromEntries(found.map((c) => [c.code.toLowerCase(), at]));
+    for (const c of found) if (!made.has(c.code)) { made.set(c.code, c); note(at, `Made the code “${c.code}”`); }
   });
-  // Make sure every name is used at least once.
-  names.forEach((c, k) => { if (!made.has(c)) { const id = ids[coded.length + k] ?? ids[k]; codes[id] = [...(codes[id] ?? []), c]; times[id] = { ...(times[id] ?? {}), [c.toLowerCase()]: sessions[2] + 100 * MIN }; history.push({ at: sessions[2] + 100 * MIN, text: `Made the code “${c}”` }); made.add(c); } });
-  history.push({ at: sessions[1] + 50 * MIN, text: 'Merged “team work” into “teamwork”' });
-  history.push({ at: sessions[2] + 118 * MIN, text: 'Renamed “stress” to “time pressure”' });
-  history.sort((a, b) => a.at - b.at);
-  // About 90 codes in 8 categories; 11 left loose.
-  const catNames = ['Working together', 'Learning', 'What it is good for', 'Practicalities', 'Tensions', 'Identity', 'Feelings', 'Wider world'];
-  const inCats = names.slice(0, 80);
-  const categories = { categories: catNames.map((name, i) => ({ id: `c${i + 1}`, name, colour: ['--hl1', '--hl2', '--hl3', '--hl4', '--hl5', '--hl1', '--hl2', '--hl3'][i], codes: inCats.filter((_, k) => k % 8 === i), difference: '', parent: null })), pairs: {}, next: 9 };
-  const codeCards = Object.fromEntries(names.slice(0, 22).map((c) => [c, { definition: `Talks about ${c}.`, example: null, rule: '', versions: [], fromCodebook: false, origin: '' }]));
-  const memos = { memos: [
-    { id: 'm1', at: sessions[0] + 90 * MIN, about: { kind: 'project', ref: null }, text: 'First pass: many codes about working together. Watch that I do not read everything as teamwork.' },
-    { id: 'm2', at: sessions[1] + 80 * MIN, about: { kind: 'code', ref: 'conflict' }, text: 'Conflict is mostly about methods, not people.' },
-    { id: 'm3', at: sessions[2] + 119 * MIN, about: { kind: 'project', ref: null }, text: 'Stopped halfway through the disadvantages. Next: look again at the small codes and define the big ones.' },
-  ], next: 4 };
-  const readAnswers = ids.slice(0, Math.min(800, ids.length));
-  return { codes, codingTimes: times, history, categories, codeCards, memos, readAnswers, currentAnswer: ids[coded.length - 1] };
+  project.codes = project.codes.constructor.fromJSON(codes);
+  project.codingTimes = project.codingTimes.constructor.fromJSON(times);
+  project.readAnswers = new Set(read);
+  project.currentAnswer = read[read.length - 1] ?? null;
+
+  // The steps before coding, in order, or skipped.
+  if (plausible) {
+    project.familiarisation.seen = new Set(order);
+    if (has('familiarisation')) note(sessions[0] + 60 * MIN, 'Read every answer in Familiarisation');
+  } else {
+    // A tenth of the students read (Familiarisation counts students):
+    // their answers are the first in the file.
+    project.familiarisation.seen = new Set(order.slice(0, Math.ceil(order.length / 10)));
+  }
+  if (plausible && rulesOf(method).condense === 'on') {
+    for (const [id, list] of Object.entries(codes)) condense(project.judgements, wholeUnit(id), made.get(list[0]).condensed, new Date(times[id][list[0].toLowerCase()]).toISOString());
+  }
+
+  // A round of revision, said in the audit trail as it happened.
+  const used = [...made.keys()];
+  if (plausible) {
+    note(sessions[2] + 30 * MIN, `Merged “language trouble” into “${used.find((c) => made.get(c).theme === 'T1') ?? used[0]}”`);
+    note(sessions[2] + 32 * MIN, `Renamed “assessment” to “${used.find((c) => made.get(c).theme === 'T3') ?? used[1]}”`);
+  }
+  const byUse = used.map((c) => [c, Object.values(codes).filter((l) => l.includes(c)).length]).sort((a, b) => b[1] - a[1]).map(([c]) => c);
+  // Where the codebook is a step before coding, every code is defined
+  // when done in order; elsewhere the bigger codes are.
+  const defined = byUse.slice(0, plausible ? (has('codeCards') ? byUse.length : 30) : 6);
+  project.codeCards = project.codeCards.constructor.fromJSON(Object.fromEntries(defined.map((c) => [c, { definition: `The student says: ${made.get(c).condensed.toLowerCase()}.`, example: null, rule: '', versions: [], fromCodebook: false, origin: '' }])));
+
+  // Categories, one per theme the codes came from.
+  const groups = CATEGORIES.map(([theme, name], i) => ({ id: `c${i + 1}`, name, colour: COLOURS[i % COLOURS.length], codes: used.filter((c) => made.get(c).theme === theme), difference: '', parent: null })).filter((g) => g.codes.length);
+  project.categories = project.categories.constructor.fromJSON({ categories: plausible ? groups : groups.slice(0, 4), pairs: {}, next: groups.length + 1 });
+
+  // Reliability where the method tests it before the main coding: the
+  // sample coded a second time on one's own (intracoder agreement, Mayring
+  // 2014), the second coding a little different from the first, as it is.
+  // Where the method tests it after coding, the test is still to come.
+  const testsAgreement = has('intercoder');
+  if (plausible && testsAgreement) {
+    const codedIds = order.filter((id) => codes[id]);
+    setSample(project, codedIds, Math.min(50, codedIds.length));
+    project.coders.alone = true;
+    recodeSample(project, sessions[2] + 90 * MIN);
+    project.coders.sample.ids.forEach((id, k) => {
+      const again = k % 9 === 4 ? codes[id].slice(0, 1) : codes[id];
+      for (const code of again) project.codes.add(id, code);
+      project.readAnswers.add(id);
+    });
+  }
+
+  // Memos, dated, about the work as it was done.
+  const memo = (id, at, about, text) => ({ id, at, about, text });
+  const skipped = plausible ? [] : steps.slice(0, Math.max(0, codingAt)).map((s) => s.label);
+  project.memos = project.memos.constructor.fromJSON({ memos: [
+    memo('m1', sessions[1] + 20 * MIN, { kind: 'project', ref: null }, plausible
+      ? 'Read everything twice before coding. First impression: language between fields comes up far more than I expected.'
+      : `Went straight to coding to get started. Not done yet: ${skipped.join(', ')}. Must do De-identify before anything leaves my computer.`),
+    memo('m2', sessions[2] + 40 * MIN, { kind: 'code', ref: byUse[0] }, `“${byUse[0]}” is the biggest code so far. Check that I am not reading every complaint about meetings into it.`),
+    memo('m3', sessions[3] + 110 * MIN, { kind: 'project', ref: null }, `Read ${stop} of ${order.length} answers so far and coded ${Object.keys(codes).length}; the rest said nothing I code. Next: the last ${order.length - stop} answers, then look again at the small codes.`),
+  ], next: 4 });
+
+  // What a person who goes in order writes before coding, where the method
+  // has the step: what they expect to find, and that the counts will be
+  // described without tests (Neuendorf 2017 allows a descriptive study).
+  if (plausible && has('preconceptions')) project.expectation = { text: 'I expect students to praise interdisciplinarity in general and complain about group work in practice.', at: sessions[0] + 5 * MIN };
+  if (plausible && has('hypotheses')) project.hypotheses.describeOnly = sessions[0] + 10 * MIN;
+  // Mayring 2014: the selection criterion and level of abstraction are
+  // written before categories are formed.
+  if (plausible && rulesOf(method).relevance === 'selection criterion') {
+    project.selection = { criterion: 'What students say about working with students from other fields', abstraction: 'Concrete experiences in plain words, not general opinions' };
+    project.selectionAt = sessions[0] + 15 * MIN;
+  }
+
+  // Which steps hold work: the steps up to coding whose work this project
+  // holds, when done in order; only coding when the others were skipped.
+  const HELD = new Set(['deidentify', 'familiarisation', 'preconceptions', 'hypotheses', 'codeCards', 'intercoder', 'preliminaryCoding', 'readCode']);
+  const worked = plausible ? steps.slice(0, codingAt + 1).filter((s) => HELD.has(s.tool)) : steps.slice(codingAt, codingAt + 1);
+  project.workedSteps = new Set(worked.map((s) => s.label));
+  project.visitedSteps = new Set(steps.slice(0, codingAt + 1).map((s) => s.label));
+  project.step = steps[codingAt]?.label ?? project.step;
+
+  // The audit trail: the method chosen, then the work, in time order.
+  const json = project.toJSON();
+  const kept = (saved.history ?? []).filter((e) => e.about === 'method').map((e) => ({ ...e, at: sessions[0] - 2 * MIN }));
+  const deid = plausible ? (saved.history ?? []).filter((e) => /placeholder|De-identif|Replaced/i.test(e.text)).map((e) => ({ ...e, at: sessions[0] + 20 * MIN })) : [];
+  const reliability = plausible && testsAgreement ? [{ at: sessions[2] + 90 * MIN, text: `Reliability sample: the first ${json.coders.sample.ids.length} coded answers, coded again on my own` }] : [];
+  json.history = [...kept, ...deid, ...log, ...reliability].sort((a, b) => a.at - b.at);
+  return json;
 }
