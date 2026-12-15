@@ -92,7 +92,7 @@ export function codingForm(ws) {
     const values = v.codes.map((code) => {
       const on = Boolean(chosen) && chosen.toLocaleLowerCase() === code.toLocaleLowerCase();
       const n = counts.get(code.toLocaleLowerCase()) ?? 0;
-      return `<button role="radio" class="formValue${on ? ' on' : ''}" aria-checked="${on}" data-value="${esc(code)}" data-focus="value-${esc(v.id)}-${valueNumber(v, code)}"><span class="valueNo" aria-hidden="true">${valueNumber(v, code)}</span><span class="codeName">${esc(code)}</span>${rulerHtml(n, most, v.colour)}<span class="n" aria-label="${plural(n, 'student')}">${n}</span></button>`;
+      return `<button role="radio" class="formValue${on ? ' on' : ''}" aria-checked="${on}" data-value="${esc(code)}" data-focus="value-${esc(v.id)}-${valueNumber(v, code)}"><span class="valueNo" aria-hidden="true">${valueNumber(v, code)}</span><span class="codeName" data-own>${esc(code)}</span>${rulerHtml(n, most, v.colour)}<span class="n" aria-label="${plural(n, 'student')}">${n}</span></button>`;
     }).join('');
     const now = chosen ? `<span class="formChosen">${valueNumber(v, chosen)} ${esc(chosen)}</span>` : '<span class="formChosen none">no value</span>';
     const order = isOrdinal(v) ? '<span class="srOnly"> (in order, lowest first)</span>' : '';
@@ -102,7 +102,7 @@ export function codingForm(ws) {
   const inForm = new Set(variables.flatMap((v) => v.codes.map((c) => c.toLocaleLowerCase())));
   const loose = [...counts].filter(([code]) => !inForm.has(code) && !variableOf(ws.project, code));
   const named = (lower) => ws.project.codeNames().find((c) => c.toLocaleLowerCase() === lower) ?? lower;
-  const yesNo = loose.length ? `<section class="formVar"><h3 class="formHead"><span>Yes-or-no codes</span></h3><ul class="codeRows" data-arrows aria-label="Yes-or-no codes">${loose.map(([lower, n]) => { const code = named(lower); return `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName">${esc(code)}</span>${rulerHtml(n, most)}<span class="n" aria-label="${plural(n, 'student')}">${n}</span></button></li>`; }).join('')}</ul></section>` : '';
+  const yesNo = loose.length ? `<section class="formVar"><h3 class="formHead"><span>Yes-or-no codes</span></h3><ul class="codeRows" data-arrows aria-label="Yes-or-no codes">${loose.map(([lower, n]) => { const code = named(lower); return `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName" data-own>${esc(code)}</span>${rulerHtml(n, most)}<span class="n" aria-label="${plural(n, 'student')}">${n}</span></button></li>`; }).join('')}</ul></section>` : '';
   return `<div class="codingForm" role="group" aria-label="Coding form"><p class="small codesHead"><span class="srOnly">${esc(ws.studentName(ws.current))}, ${esc(promptName(ws, answer.question) || 'this answer')}: </span>${plural(variables.length, 'variable')} · students who have each value</p>${vars}${yesNo}</div>
     ${bookButtonHtml(ws)}`;
 }
