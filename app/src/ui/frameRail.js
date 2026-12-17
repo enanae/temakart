@@ -71,7 +71,7 @@ export function markRail(container, ws) {
 // On a long route the counts under rows left partly done could push the
 // list past the window (ta/reliability, 10 steps, at 1366 x 768). Then
 // they give way, first one first; the ring's arc still shows how far.
-const FRAME_WORDS = 106; // a margin under the route check's 120, which counts a little more (the frame around the list)
+const FRAME_WORDS = 116; // a margin under the route check's 120
 function fitLeftLines(container) {
   const route = $('.route', container);
   if (!route?.offsetParent) return;
@@ -88,7 +88,12 @@ function fitLeftLines(container) {
     return copy.textContent.split(/\s+/).filter(Boolean).length;
   };
   const overflows = () => Math.max(...[...route.children].filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect().bottom)) > window.innerHeight
-    || words(document.querySelector('header.top')) + words(route) > FRAME_WORDS;
+    || frameWords() > FRAME_WORDS;
+  // The frame as the route check counts it (scripts/lib/screenLoad.mjs):
+  // top bar, foot, step head and the list of steps.
+  const frameWords = () => [...document.querySelectorAll('.top, .foot, #stepHead, #routeList')]
+    .filter((el, i, all) => !all.some((other) => other !== el && other.contains(el)))
+    .reduce((n, el) => n + words(el), 0);
   const lines = $$('.routeStep.left', container).map((b) => b.parentElement.querySelector('.stepMeasure')).filter((m) => m && !m.hidden);
   for (const line of lines) {
     if (!overflows()) return;
