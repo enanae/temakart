@@ -71,7 +71,7 @@ export function markRail(container, ws) {
 // On a long route the counts under rows left partly done could push the
 // list past the window (ta/reliability, 10 steps, at 1366 x 768). Then
 // they give way, first one first; the ring's arc still shows how far.
-const FRAME_WORDS = 116; // a margin under the route check's 120
+const FRAME_WORDS = 106; // a margin under the route check's 120, which counts a little more (the frame around the list)
 function fitLeftLines(container) {
   const route = $('.route', container);
   if (!route?.offsetParent) return;
@@ -81,19 +81,10 @@ function fitLeftLines(container) {
   // The person's own names (the things under the current step, data-own)
   // are left out, as the route check leaves them out (week 3: a Report
   // listing its themes hid "Skipped" though the list fitted).
-  const words = (el) => {
-    if (!el) return 0;
-    const copy = el.cloneNode(true);
-    for (const gone of copy.querySelectorAll('[data-own], [hidden], .srOnly')) gone.remove();
-    return copy.textContent.split(/\s+/).filter(Boolean).length;
-  };
+  const count = (text) => text.split(/\s+/).filter(Boolean).length;
+  const words = (el) => (el ? count(el.innerText ?? '') - $$('[data-own]', el).reduce((n, own) => n + count(own.innerText ?? ''), 0) : 0);
   const overflows = () => Math.max(...[...route.children].filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect().bottom)) > window.innerHeight
-    || frameWords() > FRAME_WORDS;
-  // The frame as the route check counts it (scripts/lib/screenLoad.mjs):
-  // top bar, foot, step head and the list of steps.
-  const frameWords = () => [...document.querySelectorAll('.top, .foot, #stepHead, #routeList')]
-    .filter((el, i, all) => !all.some((other) => other !== el && other.contains(el)))
-    .reduce((n, el) => n + words(el), 0);
+    || words(document.querySelector('header.top')) + words(route) > FRAME_WORDS;
   const lines = $$('.routeStep.left', container).map((b) => b.parentElement.querySelector('.stepMeasure')).filter((m) => m && !m.hidden);
   for (const line of lines) {
     if (!overflows()) return;
