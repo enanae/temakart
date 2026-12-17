@@ -517,7 +517,7 @@ function markLeft(container, ws) {
     // Week 3 (handoff 2): what counts as skipped is work, not visits; the
     // pointer shows it on the word (knowledge in the world, not in Help).
     if (skipped) button.insertAdjacentHTML('beforeend', `<span class="leftWords skippedWord" title="${SKIPPED_MEANS}"><span class="srOnly">, </span>Skipped</span>`);
-    else if (left.has(i)) button.insertAdjacentHTML('beforeend', '<span class="srOnly leftWords">, not at its end</span>');
+    else if (left.has(i)) button.insertAdjacentHTML('beforeend', '<span class="srOnly leftWords">, partly done</span>');
     const measure = button.parentElement.querySelector('.stepMeasure');
     if (!measure || i === current) continue;
     if (!left.has(i)) continue;
