@@ -124,7 +124,10 @@ function tileHtml(ws, theme, n) {
   const students = ws.categoryStudents(theme).size;
   const parts = [
     wholeReading(project.method) ? '' : `<span>${answers.length - open.length} of ${plural(answers.length, 'answer')} checked</span>${rulerHtml(answers.length - open.length, answers.length || 1, theme.colour)}`,
-    `<span>${ws.ofStudents(students)}</span>`,
+    // Plan 4, week 3 (teachers, round 22 #7; Braun and Clarke 2021: the
+    // biggest theme is not the most important): student counts follow the
+    // project's Student counts setting, as on other screens.
+    project.countsShown() ? `<span>${ws.ofStudents(students)}</span>` : '',
     allowsBorderline(ws) ? `<span>${project.borderlineOf(theme.id).length} borderline</span>` : '',
   ].filter(Boolean).join('<span class="srOnly">, </span>');
   return `<section class="reviewCol reviewTile${inFocus ? ' open' : ''}" role="listitem" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-labelledby="col-${theme.id}">
@@ -165,7 +168,7 @@ function cardHtml(ws, theme, { id, codes }, k, kept) {
   const tags = kept === 'out' ? `<span class="small">Not in this ${groupWords(ws.project.method).one} any more</span>` : codes.map((code) => `<span class="code"${codeTint(ws.project.categories, code)}>${esc(code)}${codeTintWords(ws.project.categories, code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}</span>`).join('');
   return `<li class="reviewCard${kept ? ' decided' : ''}" tabindex="0" draggable="${!kept}" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
     <p class="small">${esc(ws.studentName(i))}</p>
-    <p class="quote">${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(theme))}</p>
+    <p class="quote" data-own>${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(theme))}</p>
     <div class="reviewCardFoot"><span class="reviewTags">${tags}</span><span class="reviewActs">${kept === 'out' ? '' : kept
       ? `<button class="btn small${kept === 'fits' ? ' on' : ''}" disabled aria-pressed="${kept === 'fits'}" data-focus="fits-${theme.id}-${k}" aria-keyshortcuts="Y">Fits <kbd class="keyHint" aria-hidden="true">Y</kbd></button>${allowsBorderline(ws) ? `<button class="btn small${kept === 'borderline' ? ' on' : ''}" disabled aria-pressed="${kept === 'borderline'}" data-focus="border-${theme.id}-${k}" aria-keyshortcuts="B">Borderline <kbd class="keyHint" aria-hidden="true">B</kbd></button>` : ''}`
       : `<button class="btn small" data-fits="${esc(id)}" data-focus="fits-${theme.id}-${k}" aria-keyshortcuts="Y">Fits <kbd class="keyHint" aria-hidden="true">Y</kbd></button><button class="btn small" data-not-fit="${esc(id)}" data-focus="notfit-${theme.id}-${k}" aria-keyshortcuts="N">Doesn’t fit <kbd class="keyHint" aria-hidden="true">N</kbd></button>${allowsBorderline(ws) ? `<button class="btn small" data-borderline="${esc(id)}" data-focus="border-${theme.id}-${k}" aria-keyshortcuts="B">Borderline <kbd class="keyHint" aria-hidden="true">B</kbd></button>` : ''}`}</span></div></li>`;

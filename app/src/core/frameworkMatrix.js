@@ -155,10 +155,31 @@ export function ownWordsOf(answers) {
   return words > 0 && words < OWN_WORDS_BELOW ? text : null;
 }
 
-// True when a student's cell for the code is charted: a summary, or
-// answers short enough to stand as their own summary.
-export function isCharted(project, { personId, answers }, code) {
-  return Boolean(project.matrix.summary(personId, code) || ownWordsOf(answers));
+// Plan 4, week 3 (teachers, two rounds; Gale and colleagues 2013: charting
+// summarises): a cell is charted only when it holds a summary in the
+// researcher's words. The student's own words of a short answer still
+// show in the cell, but do not count; nor does a summary copied word for
+// word from the answer (the "pasting instead of charting" mistake). A
+// short summary that keeps the student's words is charting, as Gale asks.
+export const COPIED_WORDS = 8;
+const plain = (text) => String(text ?? '').toLocaleLowerCase('nb').replace(/[“”"«»'’‘]/g, '').replace(/\s+/g, ' ').trim();
+export function copiedFrom(summary, answers = []) {
+  const s = plain(summary);
+  if ((s.match(/[\p{L}\p{N}]+/gu)?.length ?? 0) < COPIED_WORDS) return false;
+  return answers.some((a) => plain(a.text).includes(s));
+}
+
+// What a student's cell for the code holds: 'charted', 'copied' (a
+// summary copied from the answer), 'own' (no summary; the short answer's
+// own words stand in) or 'none' (no summary).
+export function cellState(project, { personId, answers }, code) {
+  const text = project.matrix.summary(personId, code);
+  if (text) return copiedFrom(text, answers) ? 'copied' : 'charted';
+  return ownWordsOf(answers) ? 'own' : 'none';
+}
+
+export function isCharted(project, student, code) {
+  return cellState(project, student, code) === 'charted';
 }
 
 // How far charting has come for a code: charted cells, out of the
@@ -166,6 +187,12 @@ export function isCharted(project, { personId, answers }, code) {
 export function chartedOf(project, answers, code) {
   const students = studentsWithCode(project, answers, code);
   return { charted: students.filter((s) => isCharted(project, s, code)).length, of: students.length };
+}
+
+// The same for a sheet (a theme's codes), or every sheet: the one count of
+// "charted" that the charting step, its step mark and the Report all use.
+export function chartedIn(project, answers, codes) {
+  return codes.map((code) => chartedOf(project, answers, code)).reduce((sum, c) => ({ charted: sum.charted + c.charted, of: sum.of + c.of }), { charted: 0, of: 0 });
 }
 
 // What a cell holds in the report and the spreadsheet. A student without
@@ -204,6 +231,7 @@ export function matrixTables(project, { answers, numbers, groupNames, leaveOut =
       personId: p.personId,
       student: `Student ${numbers.get(p.personId)}`,
       groups: groupNames.map((name) => (leaveOut.has(groupKeyOf(p.background, groupNames)) ? LEFT_OUT : String(p.background?.[name] || '(none)'))),
+      states: codes.map((code) => (has(p.personId, code) ? cellState(project, { personId: p.personId, answers: theirs(p.personId, code) }, code) : '')),
       cells: codes.map((code) => {
         if (!has(p.personId, code)) return CELL.NOT_INDEXED;
         const text = project.matrix.summary(p.personId, code);
@@ -251,7 +279,7 @@ export function matrixWorkbook(project, context) {
     ['Framework matrix', 'One sheet per theme, one row per student with at least one code of the theme, one column per code. Each cell is the researcher’s summary of what the student said about the code (charting, Gale and colleagues 2013).'],
     ...(tables.some((t) => t.byQuestion) ? [['By question', 'One column per question of the study. Each cell is the researcher’s summary of the student’s answer to the question, charted without line-by-line coding (rapid qualitative analysis, Hamilton 2013).']] : []),
     ['Empty cell', 'The student’s answers have no such code (not indexed).'],
-    ['Text in quotation marks', `The student’s own words: their answers with the code have fewer than ${OWN_WORDS_BELOW} words, so they stand as the summary.`],
+    ['Text in quotation marks', `The student’s own words: their answers with the code have fewer than ${OWN_WORDS_BELOW} words, so they stand in the cell until a summary is written. They do not count as charted.`],
     [CELL.NOT_CHARTED, 'The student’s answers have the code, but no summary was written yet.'],
     ['De-identification', 'Names and details that could identify a student are shown as placeholders such as [person 1].'],
   ] });

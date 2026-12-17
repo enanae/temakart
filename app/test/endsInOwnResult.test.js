@@ -40,7 +40,10 @@ test('one switch shows the counts again, is kept with the project and written in
 test('the report opens on the kind’s own result', () => {
   const gt = projectWith('gt', 'constructivist');
   assert.deepEqual(leadOf(gt), ['relations']);
-  assert.match(productName(gt), /^Theory: the core category/);
+  // Plan 4, week 3 (teachers): Charmaz's words for the constructivist kind;
+  // Strauss and Corbin's kind keeps the core category.
+  assert.match(productName(gt), /^Theoretical categories, how they relate/);
+  assert.match(productName(projectWith('gt', 'straussian')), /^Theory: the core category/);
   const abd = projectWith('abd', 'timmermans');
   assert.deepEqual(leadOf(abd), ['surprises']);
   assert.match(productName(abd), /^Surprises for each theory/);

@@ -14,6 +14,7 @@ import { waitingAttrs } from '../computerWait.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
 import { partsDecorator } from './parts.js';
+import { defines } from '../../core/overview.js';
 
 // Epic A4: "Bring in a codebook" opens a file picker; the file is read in
 // this browser like the interview file, and only the codes, definitions,
@@ -87,7 +88,8 @@ function students(ws, code) {
   return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
 }
 
-function isDefined(ws, code) { return Boolean(ws.project.codeCards.of(code).definition); }
+// A definition that only repeats the name does not count (core/overview.js).
+function isDefined(ws, code) { return defines(code, ws.project.codeCards.of(code).definition); }
 
 function codeList(ws, shown) {
   // Design round 54: where each code came from, by position, in kinds

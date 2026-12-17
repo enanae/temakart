@@ -292,9 +292,11 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
   .panelStack > .projectHistory:not([hidden]),.helpPanel:not([hidden]){box-shadow:none}
 }
 /* Plan 4, week 2: a step left before its end, once later steps hold work.
-   Its ring's track turns the alert colour and its count stays in view. */
+   Its ring's track turns the alert colour and its count stays. Week 3: red
+   words read as a telling-off to 4 of 19, so the word is in ink; orange is
+   kept for computer suggestions (visualLanguage test). */
 @media (min-width:1024px){
   .work:not(.atHome) .routeStep.skipped .ring:not(.full) .track{stroke:var(--alert);stroke-width:2}
-  .work:not(.atHome) .routeStep .skippedWord{margin-left:auto;padding-left:8px;color:var(--alert);font-size:var(--t-foot);font-weight:600;white-space:nowrap}
+  .work:not(.atHome) .routeStep .skippedWord{margin-left:auto;padding-left:8px;color:var(--ink);font-size:var(--t-foot);font-weight:600;white-space:nowrap}
 }
 @media (min-width:1024px){ .stepMoves .stepRule{display:block;white-space:normal;width:max-content;max-width:min(860px,calc(100vw - 440px));text-align:right} .stepMoves .stepRule > *{vertical-align:middle} .stepMoves .stepRule .srBar{margin-right:6px} }

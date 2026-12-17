@@ -68,7 +68,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { serveDist } from './lib/serveDist.mjs';
-import { countScreen, overLimits, LIMITS as SCREEN_LIMITS, FRAME, MOST_PRESSES_TO_FIRST_CODE } from './lib/screenLoad.mjs';
+import { countScreen, overLimits, LIMITS as SCREEN_LIMITS, FRAME, FRAME_LIMITS, MOST_PRESSES_TO_FIRST_CODE } from './lib/screenLoad.mjs';
 import { FAMILIES, OWN, methodById } from '../src/core/methods.js';
 import { layoutProblems } from './lib/benchCheck.mjs';
 import { codesFor } from './lib/madeUpCodes.mjs';
@@ -95,20 +95,16 @@ const FAIL_SIZES = process.env.LIMITS?.startsWith('fail:') ? process.env.LIMITS.
 // "laptop" in LIMITS=fail:laptop covers every laptop size (the survey
 // table and the survey export are read on a laptop too).
 const failsFor = (size) => LIMITS_FAIL && (!FAIL_SIZES || FAIL_SIZES.some((s) => size === s || (s === 'laptop' && size.startsWith('laptop'))));
-// Plan 4, week 1 (15 Dec): with returning projects a person could have
-// (longer, fitting code names; the reliability and later steps filled), the
-// first full walk put these real-size laptop screens over their limits.
-// Week 3 of plan 4 owns them ("0 laptop screens over limits at real size").
-// Until then they are printed and summed as known, and do not fail the
-// check; take each name out when its screen is fixed, so it fails again.
-const KNOWN_OVER = new Set(['Report', 'Writing up', 'Defining and naming themes', 'Concept development', 'Test categories against the answers',
-  'Check against the data', 'Intercoder reliability', 'Second coder', 'Two coders code a sample', 'Test the codes with a second coder', 'Reviewing themes', 'Theoretical coding']);
+// Plan 4, week 1 (15 Dec): with returning projects a person could have,
+// the first full walk put 14 real-size laptop screens over their limits and
+// pushed the answer's codes up to 41 px below a 768 px window. Week 3 of
+// plan 4 owned them and emptied both lists: the person's own answers and
+// code names count as their data (data-own), present-or-absent codes share
+// one frequency table, and the codes' slot holds two rows. Put a name back
+// only with a reason and an owner.
+const KNOWN_OVER = new Set();
 const knownOver = (screen) => /^Filled/.test(screen) && KNOWN_OVER.has(screen.replace(/^Filled(, steps skipped)?: /, ''));
-// The same walk, same day: three fitting codes with long names can wrap to a
-// second row and push the answer's codes 25 px below a 768 px window
-// (seen once on "Code with the codebook"). Week 3 owns the coding screen at
-// 1366 x 768 (main job first, never moves); a warning until then.
-const KNOWN_PROBLEMS = [/the answer's codes are out of the window \(\d+ px below\) after a code was added/];
+const KNOWN_PROBLEMS = [];
 const knownProblem = (text) => KNOWN_PROBLEMS.some((re) => re.test(text));
 const MEANING_WAIT_MS = 240000;
 const MAX_STEPS = 20;
@@ -208,6 +204,31 @@ async function axeScreen(page, run, screen) {
 async function measure(page, run, screen) {
   const { frame, ...counts } = await page.evaluate(countScreen);
   run.screens.push({ screen, counts }, { screen: FRAME, counts: frame });
+  // Plan 4 week 3: the frame is counted on every screen but reported as
+  // one row; when it is over, say on which screen and what it held.
+  const frameLimit = FRAME_LIMITS[run.size.startsWith('laptop') ? 'laptop' : 'phone']?.wordsInView ?? Infinity;
+  if (frame.wordsInView > frameLimit) {
+    const text = await page.evaluate(() => [...document.querySelectorAll('.top, .foot, #stepHead, #routeList')].map((e) => e.innerText.replace(/\s+/g, ' ').trim()).join(' | '));
+    console.log(`frame over on ${run.size} ${run.label}, “${screen}”: ${frame.wordsInView} words in view: ${text}`);
+  }
+  // WORDS_WHERE=1 (plan 4 week 3): on a screen over 500 words on the page,
+  // print where the words are (the parts with the most), to find the cause.
+  if (process.env.WORDS_WHERE && counts.words > 500) {
+    const parts = await page.evaluate(() => {
+      const by = new Map();
+      const walker = document.createTreeWalker(document.querySelector('main') ?? document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const el = n.parentElement;
+        if (!el || !el.getClientRects().length || el.closest('script,style,.srOnly,[aria-hidden="true"],[hidden],details:not([open]) > :not(summary),textarea,[data-own],#routeList,.top')) continue;
+        const w = n.textContent.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length;
+        const box = el.closest('li, section, details, table, [id]');
+        const key = box ? `${box.tagName.toLowerCase()}${box.id ? `#${box.id}` : ''}.${[...box.classList].join('.')} “${(box.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40)}”` : 'body';
+        by.set(key, (by.get(key) ?? 0) + w);
+      }
+      return [...by].sort((a, b) => b[1] - a[1]).slice(0, 6);
+    });
+    console.log(`       words on “${screen}”: ${parts.map(([k, w]) => `${w} in ${k}`).join(' | ')}`);
+  }
   if (AXE) await axeScreen(page, run, screen);
   // design round 37: a full fill means "your next move", so at most one shows.
   await page.waitForTimeout(50); // ui/mainMove.js settles once per frame
@@ -404,14 +425,14 @@ async function checkStill(page, run, screen, target, what, { key = null } = {}) 
 // put there: Apply code on a similar answer, Why these?, a code's close answers,
 // and the short-answer list.
 // Week 5: a priori quantitative coding says once that a typed name is not
-// in the codebook; Apply code again adds it, as a person who means it would.
+// in the codebook. Plan 4 week 3: "Add to the codebook" adds it, as a
+// person who means it would.
 async function applyAgainIfAsked(page, device, seen) {
   // Read at once: an empty error line is not visible, and waiting for it would hold the check.
   const said = await page.evaluate(() => document.querySelector('#codeError')?.textContent ?? '');
   if (!/^Not in the codebook/.test(said)) return;
-  seen.add('a name not in a fixed codebook is said once');
-  await page.locator('#codeField').focus();
-  await page.keyboard.press(device.short ? 'Shift+Enter' : 'Enter');
+  seen.add('a name not in a fixed codebook is said once, with Add to the codebook');
+  await page.locator('#addToCodebook').click();
   await sleep(400);
 }
 
@@ -586,7 +607,10 @@ async function openStep(page, run, label, useNext) {
 async function goOnIfAsked(page, run, label) {
   const warned = page.locator('#nextWarnGo').filter({ visible: true });
   if (!(await warned.waitFor({ timeout: 500 }).then(() => true, () => false))) return;
-  if (!run.warnedAt) await run.shot('Next step asks'); // once per route, for the library
+  // Plan 4, week 3 (handoff 1): every step's warning is pictured, not only
+  // the first of the route, so readers see what a student leaving early
+  // on that step is told.
+  await run.shot(`Next step asks, before ${label}`);
   run.warnedAt = [...(run.warnedAt ?? []), label];
   await press(page, run, (await warned.textContent()).trim());
   // Not part of the way to the first code: a person who does the skipped
@@ -912,7 +936,7 @@ async function main() {
       const verdict = run.problems.length ? 'FAIL' : 'ok  ';
       console.log(`${verdict} ${BROWSER} ${size} ${run.label}: ${run.steps.length} steps in ${((Date.now() - started) / 1000).toFixed(0)} s (${run.steps.join(' → ')})`);
       for (const problem of [...new Set(run.problems)]) console.log(`       ${problem}`);
-      for (const problem of [...new Set(run.known)]) console.log(`       known, plan 4 week 3: ${problem}`);
+      for (const problem of [...new Set(run.known)]) console.log(`       known: ${problem}`);
       if (process.env.HANDS) saveNextPlaces(runs);
     }
   }
@@ -969,7 +993,7 @@ function reportLoad(runs) {
   const count = over.filter((row) => row.over.length).length + longWays.length;
   const known = over.filter((row) => row.over.length && knownOver(row.screen)).length;
   const failing = over.filter((row) => row.over.length && failsFor(row.size) && !knownOver(row.screen)).length + longWays.filter((r) => failsFor(r.size)).length;
-  console.log(`${count} over their limits in ${BROWSER} (screens, and routes with a long way to the first code)${known ? `, ${known} of them known and owned by plan 4 week 3` : ''}${LIMITS_FAIL ? `; ${failing} fail the check (LIMITS=${process.env.LIMITS})` : '; a warning, LIMITS=fail makes it fail'}.`);
+  console.log(`${count} over their limits in ${BROWSER} (screens, and routes with a long way to the first code)${known ? `, ${known} of them known` : ''}${LIMITS_FAIL ? `; ${failing} fail the check (LIMITS=${process.env.LIMITS})` : '; a warning, LIMITS=fail makes it fail'}.`);
   if (process.env.GITHUB_STEP_SUMMARY) {
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Screens in ${BROWSER}: ${count} over their limits\n\n${table.join('\n')}\n\nPresses from the start screen to the first code (limit ${MOST_PRESSES_TO_FIRST_CODE}): ${presses.join(', ')}\n`);
   }

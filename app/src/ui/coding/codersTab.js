@@ -6,7 +6,7 @@ import { $, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { reliabilitySampleSize } from '../../core/hypotheses.js';
-import { DEFAULT_BAR, lookedAt, agreementOf, variableAgreementOf, lowestFirst, FEW_IN_SAMPLE, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
+import { bookChangesSinceTest, DEFAULT_BAR, lookedAt, agreementOf, variableAgreementOf, lowestFirst, FEW_IN_SAMPLE, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
 import { OVERLAPS } from '../../core/segmentAgreement.js';
 import { usesVariables } from '../../core/variables.js';
 import { agreementRule, AGREEMENT } from '../../core/kindRules.js';
@@ -127,7 +127,7 @@ function segmentTable(ws) {
   return `<h3 class="unitHead" id="segmentTitle">By coded segment</h3>${rule}
     <div class="satTable alphaTable"><table aria-labelledby="segmentTitle">
     <thead><tr><th scope="col">Code</th><th scope="col">Matched</th><th scope="col">Only you</th><th scope="col">Only ${esc(partnerLower(ws))}</th><th scope="col">Agreement</th><th scope="col">Alpha</th></tr></thead>
-    <tbody>${rows}</tbody>
+    <tbody data-own>${rows}</tbody>
     <tfoot><tr><th scope="row">All codes</th><td>${o.matched}</td><td>${o.onlyMine}</td><td>${o.onlyTheirs}</td><td>${percent(o.agreement)}</td><td>${alphaText(o.alpha)}</td></tr></tfoot></table>
     <p class="small">From the ${plural(r.answers, 'answer')} you both coded.</p>
     <p data-help="By coded segment">A code on a whole answer counts as a segment over the whole answer. Agreement: matched pairs out of all segments, a pair counted once. Alpha: Krippendorff’s alpha on the text (unitized alpha; ATLAS.ti calls it alpha binary), character by character, with text neither of you coded counted too; it needs no match rule.</p></div>`;
@@ -153,7 +153,7 @@ function variableTable(ws) {
   const body = rows.map((v) => `<tr><th scope="row">${esc(v.name)}${v.ordinal ? ' <span class="small">(ordinal: weighted kappa, ordinal alpha)</span>' : ''}</th><td>${v.oneEmpty}</td><td>${percent(v.agreement)}</td><td>${fixed(v.kappa)}</td><td>${alphaText(v.alpha)}</td>${rarestCell(v)}</tr>`).join('');
   return `<h3 class="unitHead" id="variableTitle">By variable, lowest alpha first</h3><div class="satTable alphaTable"><table aria-labelledby="variableTitle">
     <thead><tr><th scope="col">Variable</th><th scope="col">One coding has no value</th><th scope="col">Same value</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th><th scope="col">Rarest value in the sample</th></tr></thead>
-    <tbody>${body}</tbody></table>
+    <tbody data-own>${body}</tbody></table>
     <p data-help="By variable">Each answer has one value of each variable, or no value. No value counts as a value of its own, so an answer where one coding has a value and the other none is a disagreement: does the variable apply at all? Report the lowest alpha, not a mean over the variables (Krippendorff 2019). A value few answers in the sample have leaves alpha unreliable: add answers to the sample, or merge the value with another. For a variable whose values are in order (ordinal), a near miss counts as less wrong than a far one: kappa is weighted with quadratic weights (Cohen 1968) and alpha uses the ordinal metric (Krippendorff 2019, ch. 12) on the answers where both codings have a value.</p></div>`;
 }
 
@@ -172,7 +172,7 @@ function scoresToCome(ws) {
   const codes = ws.project.codes.names();
   return `<h3 class="unitHead" id="answerTitle">Agreement scores</h3>${SCORES_HELP}<div class="satTable alphaTable"><table aria-labelledby="answerTitle">
     <thead><tr><th scope="col">Code</th>${SCORE_HEADS}</tr></thead>
-    <tbody>${codes.map((c) => row(c)).join('')}</tbody>${usesVariables(ws.project.method) ? '' : `<tfoot>${row('', true)}</tfoot>`}</table></div>`;
+    <tbody data-own>${codes.map((c) => row(c)).join('')}</tbody>${usesVariables(ws.project.method) ? '' : `<tfoot>${row('', true)}</tfoot>`}</table></div>`;
 }
 
 // Design round 56 (method review F5): in coding reliability thematic
@@ -212,7 +212,7 @@ function alphaBlock(ws) {
   const foot = lowest ? '' : `<tfoot><tr><th scope="row">All codes</th><td></td><td></td><td></td><td>${percent(a.agreement)}</td><td>${fixed(a.kappa)}</td><td>${alphaText(a.overall)}</td></tr></tfoot>`;
   return `${head}${alphaScaleSvg(judged, ws.project.coders.bar?.alpha, lowest?.name)}${lowest ? '' : alphaRowsSvg(a.codes.map((c) => ({ name: c.code, alpha: c.alpha })))}${barResult(ws, judged, lowest?.name)}${variableTable(ws)}<h3 class="unitHead" id="answerTitle">By whole answer</h3><div class="satTable alphaTable"><table aria-labelledby="answerTitle">
     <thead><tr><th scope="col">Code</th><th scope="col">Both applied it</th><th scope="col">${self(ws) ? 'Only the second time' : 'Only you'}</th><th scope="col">Only ${esc(partnerLower(ws))}</th><th scope="col">Agreement</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th></tr></thead>
-    <tbody>${rows}</tbody>${foot}</table>
+    <tbody data-own>${rows}</tbody>${foot}</table>
     <p class="small">From the ${plural(a.answers, 'answer')}${sampled} ${self(ws) ? 'you coded both times' : 'you both coded'}.</p>
     <p data-help="By answer">An answer has a code when the whole answer or any part of it has it. All codes counts every answer and code once. A score cannot be computed for a code neither coding used on these answers, or one both applied to every answer.</p></div>
     ${segmentTable(ws)}`;
@@ -386,11 +386,22 @@ function targetScale(ws) {
   return alphaScaleSvg(null, null, null, { named: true, W: 380 });
 }
 
+// Plan 4, week 3 (design walk Q2, quant teacher): codes added to the
+// codebook after the test are named on the test's own step, so the step
+// says what its scores no longer cover (Krippendorff 2019).
+function notCoveredHtml(ws) {
+  const c = bookChangesSinceTest(ws.project);
+  if (!c?.added) return '';
+  const all = ws.project.codeNames().length;
+  const named = c.addedNames.slice(0, 3).map((n) => `“${esc(n)}”`).join(', ');
+  return `<p class="small changedBook" role="status">The test covers ${all - c.added} of ${plural(all, 'code')}: ${named}${c.added > 3 ? ' and more' : ''} came after it.</p>`;
+}
+
 export function renderCodersTab(body, ws) {
   const step = ws.routeNav.step?.tool === 'intercoder' ? ws.routeNav.step.label : 'Second coder';
   const parts = alone(ws) ? `${aloneSamplePart(ws)}${againPart(ws)}${ws.project.coders.partner?.self ? comparePart(ws) : ws.project.coders.recode ? '' : '<li class="coderPart coderLater"><h3>Compare your coding</h3></li>'}` : `${sharePart(ws)}${savePart(ws)}${comparePart(ws)}`;
   body.innerHTML = `${bookReportHtml(ws)}${reportHtml(ws)}<div class="cmpTop"><div><h2 class="toolHead">${esc(step)}</h2>
-    ${whoHtml(ws)}
+    ${notCoveredHtml(ws)}${whoHtml(ws)}
     <div class="coderTop">${alone(ws) ? '' : dataFlowSvg()}${targetScale(ws)}</div></div></div>
     <ol class="coderParts">${parts}</ol>`;
   $('#codingPartner', body)?.addEventListener('click', () => ws.setCodingAlone(false));

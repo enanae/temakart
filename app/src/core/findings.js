@@ -67,7 +67,9 @@ export class FindingBook {
 // Strauss and Corbin). The id stays 'storyline', so written text is kept.
 const STORYLINES = {
   straussian: { name: 'Storyline', prompt: 'The story of the core category: how the other categories relate to it, in your words (Strauss and Corbin 1990).' },
-  constructivist: { name: 'Storyline', prompt: 'The story your categories tell, built from your sorted memos: how they relate and what process they show (Charmaz 2014).' },
+  // Plan 4, week 3 (teachers, two rounds): "storyline" is Strauss and
+  // Corbin's word, and Charmaz treats a single core category as optional.
+  constructivist: { name: 'Integrating the categories', prompt: 'How your theoretical categories fit together and what process they show, from your sorted memos and diagrams; a core category is optional (Charmaz 2014).' },
   classic: { name: 'Theory around the core variable', prompt: 'How the core variable explains what the students are mainly concerned with, and how the other categories relate to it, written from your sorted memos (Glaser 1978).' },
   tjora: { name: 'Concepts', prompt: 'Each concept and what it says in answer to your research question, tested against the code groups below it (Tjora 2021).' },
 };

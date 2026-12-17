@@ -75,3 +75,32 @@ export function refreshWordsToCheck(ws) {
   ws.wordsLeft = left.length;
 }
 
+// Plan 4, week 3 (design walk Q3, option B; 7 of 19): a word in a quote
+// that De-identify found and nobody has checked is marked where it is,
+// with the way to De-identify after the quote (ecological interface
+// design: the state on the thing itself). Words not found are not marked.
+export function uncheckedKeys(ws) {
+  try { return new Set(wordRows(ws).filter((r) => !ws.project.deid.isChecked(r.key)).map((r) => r.key)); } catch { return new Set(); }
+}
+export function markedPiecesHtml(pieces, keys) {
+  let marked = 0;
+  const html = pieces.map((piece) => {
+    if (piece.label !== undefined) return piecesHtml([piece]);
+    if (!keys.size) return esc(piece.text);
+    return wordsToCheckIn(piece.text, keys).map((part) => {
+      if (!part.check) return esc(part.text);
+      marked += 1;
+      return `<u class="notChecked">${esc(part.text)}</u>`;
+    }).join('');
+  }).join('');
+  return { html, marked };
+}
+
+// The tag after a marked quote, a way to De-identify (empty when nothing
+// is marked).
+export function notCheckedTagHtml(ws, marked, key) {
+  if (!marked) return '';
+  const deid = ws.routeNav?.steps?.findIndex((st) => st.tool === 'deidentify') ?? -1;
+  return ` <button class="tag notCheckedTag" data-step="${deid}" data-focus="notChecked-${key}"${deid < 0 ? ' disabled' : ''}>${marked === 1 ? 'Name not checked' : `${marked} names not checked`}</button>`;
+}
+

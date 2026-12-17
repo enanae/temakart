@@ -28,7 +28,7 @@ test('Q4: changes to the codebook after the agreement test are counted', () => {
   project.categories.move('Mixed', tone.id);
   project.codeCards.set('Positive', 'definition', 'Says something good');
   project.codeCards.commit('Positive');
-  assert.deepEqual(bookChangesSinceTest(project), { added: 1, removed: 0, moved: 0, defined: 1, total: 2 });
+  assert.deepEqual(bookChangesSinceTest(project), { added: 1, removed: 0, moved: 0, defined: 1, total: 2, addedNames: ['mixed'] });
 });
 
 test('Q5: quantitative content analysis keeps similar answers until after coding', () => {

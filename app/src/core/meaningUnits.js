@@ -179,7 +179,11 @@ export function unitCounts({ answers, codes, judgements, judged }) {
       const unitMark = relevanceOf(judgements, unit);
       if (unit.segment && unitMark?.role === UNIT_ROLES.NOT_RELEVANT) { counts.notRelevant[unitMark.value] = (counts.notRelevant[unitMark.value] ?? 0) + 1; continue; }
       counts.units += 1;
-      if (condensedOf(judgements, unit)) counts.condensed += 1; else counts.empty += 1;
+      // Plan 4, week 3 (teachers): a condensation that only repeats the
+      // unit's code is not condensing (Graneheim and Lundman 2004).
+      const text = condensedOf(judgements, unit);
+      const repeatsCode = text && own.some((c) => c.trim().toLowerCase() === text.trim().toLowerCase());
+      if (text && !repeatsCode) counts.condensed += 1; else counts.empty += 1;
       if (unitMark?.role === UNIT_ROLES.RELEVANT && !own.length) counts.relevantUncoded += 1;
     }
   }

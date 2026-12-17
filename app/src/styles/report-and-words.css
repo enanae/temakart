@@ -406,3 +406,15 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
   .read2 #newCode .formError:not(:empty){display:block;flex-basis:100%}
   .read2 #newCode:has(.formError:not(:empty)){flex-wrap:wrap}
 }
+/* Plan 4, week 3 (design walk Q3, B): a found word nobody checked, in a
+   quote, marked where it is; the tag after the quote goes to De-identify. */
+.reportQuote u.notChecked{text-decoration:underline 2px var(--alert);text-underline-offset:3px}
+.reportQuote .notCheckedTag{display:inline-block;margin:2px 0 4px;border:1px solid var(--alert);border-radius:999px;background:var(--paper);padding:0 8px;font:inherit;font-size:var(--t-foot);color:var(--ink);cursor:pointer}
+/* Plan 4, week 3 (design walk Q2, A): a name not in a fixed codebook gets
+   its "Add to the codebook" under the field as a list does (the sketch's
+   form), over the work, so nothing below the field moves (stillness). */
+#newCode{position:relative}
+#newCode .formError:has(#addToCodebook){position:absolute;top:100%;left:0;z-index:6;margin-top:4px;padding:8px 10px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 4px 14px rgb(0 0 0 / .12);color:var(--ink);font-weight:400;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:min(560px,90vw)}
+.productHead .codedFrom{font-weight:400;color:var(--ink-soft, inherit)}
+.freqTable caption .overNote{display:block;font-weight:400}
+.reportQuote .notCheckedTag{align-self:flex-start;width:auto}

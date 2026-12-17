@@ -18,6 +18,7 @@ import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes
 import { sameName } from '../core/names.js';
 import { subjectsOf, byLine } from '../core/memos.js';
 import { markRailThings, WIDE } from './frameRail.js';
+import { uncheckedKeys, markedPiecesHtml, notCheckedTagHtml } from './shownText.js';
 import { findingSubjects } from '../core/findings.js';
 
 // Design round 55, part 2: besides its categories, a kind writes about its
@@ -76,7 +77,7 @@ function condenseOne(ws, category, label, g) {
   const book = ws.project.categories;
   return `<section class="reportCat${book.depthOf(category) ? ' reportSub' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${book.depthOf(category)}" data-writing="${category.id}">
       <h4 id="cat-${category.id}">${hlName(category)}</h4>
-      <p class="small">${category.codes.length ? `Codes: ${category.codes.map(esc).join(', ')}` : 'No codes yet'}</p>
+      <p class="small">${category.codes.length ? `Codes: <span data-own>${category.codes.map(esc).join(', ')}</span>` : 'No codes yet'}</p>
       ${condensateHtml(ws, category, `${label} of this ${g.one}`)}
       ${matchMedia(NARROW).matches && ws.reportFocus === category.id ? `<div class="reportSide inline">${writingSideHtml(ws, null)}</div>` : ''}
     </section>`;
@@ -187,6 +188,9 @@ function findingCodes(ws, holder) {
     return category ? ws.project.categories.allCodes(category) : [];
   }
   if (subject.id === 'storyline' && core?.kind === 'code') return [core.ref];
+  // Plan 4, week 3 (teachers): with no core category, Charmaz integrates
+  // every category, so the answers of all of them are the evidence.
+  if (subject.id === 'storyline' && !core && ws.project.method?.kind === 'constructivist') return ws.project.categories.categories.flatMap((c) => ws.project.categories.allCodes(c));
   // Check walk: a latent theme's evidence is the answers of the categories
   // it runs through (Graneheim and Lundman 2004), not none.
   if (subject.id.startsWith('theme:')) {
@@ -221,7 +225,7 @@ function aboutLine(ws, memo) {
 function emptyAnswers(ws, holder) {
   const subject = subjectOf(ws, holder.id);
   if (subject?.id.startsWith('theme:') && !findingCodes(ws, holder).length) return 'Tick the categories this theme runs through in “Categories (manifest) and themes (latent)”, view Themes (latent); their coded answers then show here.';
-  if (subject?.id === 'storyline' && !ws.project.relations.core) return 'No core category chosen yet, so no coded answers show here; the memos do.';
+  if (subject?.id === 'storyline' && !ws.project.relations.core && ws.project.method?.kind !== 'constructivist') return 'No core category chosen yet, so no coded answers show here; the memos do.';
   if (subject && !subject.id.startsWith('theme:') && subject.id !== 'storyline') return 'This part is written from the memos; it has no coded answers of its own.';
   return 'No coded answers left to quote: each is a quote already, or none has its codes yet.';
 }
@@ -243,6 +247,7 @@ export function writingSideHtml(ws, known) {
   let list;
   if (view === 'answers') {
     const shown = all ? passages : passages.slice(0, SHOWN);
+    const keys = uncheckedKeys(ws);
     list = shown.length ? `<ul class="reportQuotes sideList">${shown.map((p) => {
       const answer = byId.get(p.answerId);
       const words = piecesText(quotePieces(piecesOfAnswer(deid, answer.id, answer.personId, answer.text), p)).trim().split(/\s+/);
@@ -250,12 +255,15 @@ export function writingSideHtml(ws, known) {
       // Second look (9 Dec, cause D): press the quote itself to use it; once
       // in the text it wears the theme's highlighter. The student line under
       // it opens the answer. (Two filled buttons on every quote before.)
-      const quote = `“${esc(cut)}”`;
+      // Week 3 re-measure: a name De-identify found and nobody checked is
+      // marked here too, where the quotes come from (design walk Q3, B).
+      const { html, marked } = markedPiecesHtml([{ text: cut }], keys);
+      const quote = `“${html}”`;
       const who = esc(ws.quoteWho?.(p.answerId) ?? 'the answer');
       const body = condensing(ws) ? `<blockquote>${quote}</blockquote>`
         : p.inText ? `<blockquote class="inText" style="${hlStyle(category.colour)}">${quote}<span class="small doneMark" role="status"> In the text</span></blockquote>`
           : `<button class="quotePick" data-use-quote="${esc(p.key)}" data-focus="use-${esc(p.key)}" title="Use as quote"><blockquote>${quote}</blockquote><span class="srOnly">, use as quote</span></button>`;
-      return `<li class="reportQuote">${body}
+      return `<li class="reportQuote">${body}${notCheckedTagHtml(ws, marked, `side-${esc(p.key)}`)}
         <button class="quoteWho small" data-open-answer="${esc(p.answerId)}">${who} <span aria-hidden="true">›</span><span class="srOnly">, open the answer</span></button></li>`;
     }).join('')}</ul>${passages.length > SHOWN ? `<button class="btn small" data-side-all data-focus="sideAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${passages.length}`}</button>` : ''}`
       : `<p class="small">${emptyAnswers(ws, category)}</p>`;
@@ -370,6 +378,7 @@ function wireSide(side, ws, known, openAnswer) {
   for (const button of $$('[data-side-view]', side)) {
     button.onclick = () => { ws.reportSideView = button.dataset.sideView; ws.focusNext(button.dataset.focus); ws.render(); };
   }
+  for (const button of $$('.notCheckedTag', side)) button.onclick = () => ws.routeNav.open(Number(button.dataset.step), ws);
   $('[data-side-all]', side)?.addEventListener('click', () => { ws.reportSideAll = ws.reportSideAll === category.id ? null : category.id; ws.focusNext('sideAll'); ws.render(); });
   for (const button of $$('[data-use-quote]', side)) {
     button.onclick = () => {
