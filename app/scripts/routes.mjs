@@ -68,7 +68,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { serveDist } from './lib/serveDist.mjs';
-import { countScreen, overLimits, LIMITS as SCREEN_LIMITS, FRAME, MOST_PRESSES_TO_FIRST_CODE } from './lib/screenLoad.mjs';
+import { countScreen, overLimits, LIMITS as SCREEN_LIMITS, FRAME, FRAME_LIMITS, MOST_PRESSES_TO_FIRST_CODE } from './lib/screenLoad.mjs';
 import { FAMILIES, OWN, methodById } from '../src/core/methods.js';
 import { layoutProblems } from './lib/benchCheck.mjs';
 import { codesFor } from './lib/madeUpCodes.mjs';
@@ -204,6 +204,13 @@ async function axeScreen(page, run, screen) {
 async function measure(page, run, screen) {
   const { frame, ...counts } = await page.evaluate(countScreen);
   run.screens.push({ screen, counts }, { screen: FRAME, counts: frame });
+  // Plan 4 week 3: the frame is counted on every screen but reported as
+  // one row; when it is over, say on which screen and what it held.
+  const frameLimit = FRAME_LIMITS[run.size.startsWith('laptop') ? 'laptop' : 'phone']?.wordsInView ?? Infinity;
+  if (frame.wordsInView > frameLimit) {
+    const text = await page.evaluate(() => [...document.querySelectorAll('.top, .foot, #stepHead, #routeList')].map((e) => e.innerText.replace(/\s+/g, ' ').trim()).join(' | '));
+    console.log(`frame over on ${run.size} ${run.label}, “${screen}”: ${frame.wordsInView} words in view: ${text}`);
+  }
   // WORDS_WHERE=1 (plan 4 week 3): on a screen over 500 words on the page,
   // print where the words are (the parts with the most), to find the cause.
   if (process.env.WORDS_WHERE && counts.words > 500) {
