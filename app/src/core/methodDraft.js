@@ -4,6 +4,7 @@
 // (Tong, Sainsbury and Craig 2007, the consolidated criteria for reporting
 // qualitative research). It holds counts and settings, never interview
 // text, code names or memos.
+import { shareWords } from './share.js';
 import { isShortSurvey, surveyClaim } from './surveyFit.js';
 import { termCheckOf, termCheckSentence } from './termCheck.js';
 import { methodById, kindOf, GROUPS, approachOf, groupWords } from './methods.js';
@@ -120,7 +121,7 @@ function unitLines(project, facts, say) {
   if (counts.restNotRelevant) say(`In ${count(counts.restNotRelevant, 'answer')} with a code, I judged the rest of the answer not relevant to the study.`, [], ['noCodeFits']);
   if (project.matrix && chartedByQuestion(project)) {
     const coded = project.codes.byAnswer.size;
-    say(`I charted a summary of each student’s answer to each question into the framework matrix${coded ? '' : ' without line-by-line coding'}, with the questions as the framework (rapid qualitative analysis; Hamilton 2013; Gale and colleagues 2019).`, [], ['frameworkMatrix']);
+    say(`I charted a summary of each student’s answer to each question into the framework matrix${coded ? '' : ' without line-by-line coding'}, with the questions as the framework (rapid qualitative analysis; Hamilton 2013; Gale et al. 2019).`, [], ['frameworkMatrix']);
   }
 }
 
@@ -195,14 +196,14 @@ export function methodDraft(project, facts) {
     const sizes = variables.map((v) => v.codes.length);
     const ordinal = variables.filter((v) => isOrdinal(v)).length;
     const coded = lookedAt(project).length;
-    const of = facts.answers && coded < facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} (${Math.max(1, Math.round((100 * coded) / facts.answers))}%)` : '';
+    const of = facts.answers && coded < facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} (${shareWords(coded, facts.answers)})` : '';
     const range = sizes.length ? ` with ${Math.min(...sizes) === Math.max(...sizes) ? sizes[0] : `${Math.min(...sizes)} to ${Math.max(...sizes)}`} values each${ordinal ? ` (${ordinal === variables.length ? 'all' : ordinal} ordinal, the rest nominal)` : ', all nominal'}` : '';
     say(`The unit of analysis was one answer: one student’s answer to one question. The codebook had ${count(variables.length, 'variable')}${range}${loose ? `, and ${count(loose, 'code')} coded as present or absent` : ''}; each answer got at most one value of each variable, and an answer with none counted as “no value” (Neuendorf 2017). I coded ${count(coded, 'answer')}${of}. [Say where the variables came from: theory, earlier studies or the research questions.]`, [], ['codeCards', ...READ], [8]);
   } else if (codes) {
     const coded = project.codes.byAnswer.size;
     const parts = project.codes.segments.length;
     const where = parts ? `Codes were applied to whole answers and to parts of answers (${count(parts, 'coded segment')}, each a stretch of words chosen by me)` : 'Codes were applied to whole answers';
-    const of = facts.answers && coded < facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} (${Math.max(1, Math.round((100 * coded) / facts.answers))}%)` : '';
+    const of = facts.answers && coded < facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} (${shareWords(coded, facts.answers)})` : '';
     say(`${where}: ${count(coded, 'answer')}${of} got at least one of ${count(codes, 'code')}, and an answer could have more than one.`, [25], READ);
   }
   const { focused } = project;
@@ -369,7 +370,7 @@ export function methodDraft(project, facts) {
   if (hyp?.exploratory.length) say(`${count(hyp.exploratory.length, 'further test was', 'further tests were')} exploratory: chosen after seeing the tables, not planned, and reported as exploratory.`, [], ['compare']);
   // Expert review A13, F4: where the kind reads with the groups in view.
   const groupsIn = rulesOf(project.method).groupsIn;
-  if (facts.groupNames.length && groupsIn.length) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} in view while ${groupsIn.includes('code') ? 'coding and charting' : 'charting'}, as ${groupsIn.includes('code') ? 'abductive analysis reads variation across cases (Timmermans and Tavory 2012)' : 'the framework method charts with each case’s attributes (Gale and colleagues 2013)'}.`, [], [...READ, 'frameworkMatrix']);
+  if (facts.groupNames.length && groupsIn.length) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} in view while ${groupsIn.includes('code') ? 'coding and charting' : 'charting'}, as ${groupsIn.includes('code') ? 'abductive analysis reads variation across cases (Timmermans and Tavory 2012)' : 'the framework method charts with each case’s attributes (Gale et al. 2013)'}.`, [], [...READ, 'frameworkMatrix']);
   // The coding screen hides the groups unless the kind reads with them in
   // view (rulesOf groupsIn, as CodingWorkspace.groupsShownHere), so the
   // draft says what the screen did.
@@ -522,7 +523,7 @@ function quantReliability(project, facts, say) {
   const steps = ['intercoder'];
   const self = Boolean(partner?.self);
   if (sample) {
-    const share = facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} answers (${Math.max(1, Math.round((100 * sample.ids.length) / facts.answers))}%)` : '';
+    const share = facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} answers (${shareWords(sample.ids.length, facts.answers)})` : '';
     say(`The reliability sample was ${count(sample.ids.length, 'answer')}${share}, drawn at random from the whole file: the first answers in the app’s fixed random order, made from each answer’s id, so the same for every coder (at least 50 answers or a tenth; Neuendorf 2017)${earlier.length ? `. It held none of the answers in ${earlier.length === 1 ? 'the earlier round’s sample' : `the ${earlier.length} earlier rounds’ samples`}` : ''}.`, [], steps, [1, 2]);
   }
   const coded = lookedAt(project).length;

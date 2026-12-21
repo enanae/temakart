@@ -3,7 +3,7 @@
 // - Åkerlind (2005): a category of description rewritten after accounts
 //   were placed in it. Each placement made against the old description is
 //   to look at again: keep it where it is, or move it.
-// - Framework (Gale and colleagues 2013): a cell charted, then the
+// - Framework (Gale et al. 2013): a cell charted, then the
 //   student's answers recoded under that code. The summary may no longer
 //   hold: it still stands, or it is rewritten.
 // - Summative (Hsieh and Shannon 2005): a search term's words changed after

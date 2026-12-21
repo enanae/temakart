@@ -1,7 +1,7 @@
 // Epic D0, framework method: charting into the framework matrix. Until plan
 // 4 week 3 it went one code at a time (19-user walk, 5 Dec: the whole grid
 // failed for 3 of 19); since then one theme at a time, student by student
-// (Gale and colleagues 2013, stage 6), see below. Enter keeps a summary and
+// (Gale et al. 2013, stage 6), see below. Enter keeps a summary and
 // goes to the next cell, Shift+Enter to the one before. A strip of squares
 // shows which students are charted. Each student's groups show beside their
 // name (expert review F4), as Gale charts with the case's attributes in view.
@@ -22,7 +22,7 @@ const HELP = 'Summarise in your own words, keeping the student’s words where y
 // the question ("Question 1"), not by its bare value in the file.
 const shownName = (ws, column) => (isQuestionColumn(column) ? ws.corpus?.questionName?.(columnName(column)) || columnName(column) : column);
 
-// Plan 4, week 3 (teachers, two rounds; Gale and colleagues 2013, stage 6:
+// Plan 4, week 3 (teachers, two rounds; Gale et al. 2013, stage 6:
 // chart each case's data for a theme): charting goes one theme (sheet) at
 // a time, student by student. Each student's answers for the theme show
 // once, with a summary field for each code of the theme they have. The
@@ -190,7 +190,7 @@ function emptyHtml(ws) {
 // code), with the students' groups beside them. Charting is done by then,
 // so the groups show here, as in the report.
 // Round 16 walk, cause 4: Interpreting is where the interpretation is
-// written (Gale and colleagues 2013, stage 7), under the matrix it reads.
+// written (Gale et al. 2013, stage 7), under the matrix it reads.
 // It is the same text the report leads with; quotes are placed in it there.
 function interpretationOf(ws) {
   const subject = findingSubjects(ws.project).find((s) => s.id === 'interpretation');

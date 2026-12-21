@@ -1,6 +1,6 @@
 // Epic D0: the products that are not groups of codes with quotes. The
 // framework method ends in its framework matrix, one sheet per theme
-// (Gale and colleagues 2013); summative content analysis in word counts
+// (Gale et al. 2013); summative content analysis in word counts
 // and lines in context (Hsieh and Shannon 2005). Text the person wrote
 // shows with its placeholders.
 import { wordHeadOf } from './lexicon.js';

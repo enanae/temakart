@@ -60,7 +60,7 @@ export function unitsHtml(ws) {
     const name = segment ? `part ${n}` : 'the whole answer';
     return `<li class="unitRow">${where}
       <label class="srOnly" for="${fieldId(unit)}">Condensed meaning unit for ${name}</label>
-      <input class="field condenseField" id="${fieldId(unit)}" data-unit-answer="${esc(unit.answer)}" data-unit-segment="${esc(unit.segment ?? '')}" data-focus="${fieldId(unit)}" value="${esc(condensedOf(ws.project.judgements, unit))}" autocomplete="off" placeholder="Condensed meaning unit: fewer words, close to the text, or empty" aria-describedby="condenseHint unitCounts"></li>`;
+      <input class="field condenseField" id="${fieldId(unit)}" data-unit-answer="${esc(unit.answer)}" data-unit-segment="${esc(unit.segment ?? '')}" data-focus="${fieldId(unit)}" value="${esc(condensedOf(ws.project.judgements, unit))}" autocomplete="off" placeholder="Condensed meaning unit, fewer words" aria-describedby="condenseHint unitCounts"></li>`;
   }).join('');
   return `<div class="meaningUnits"><ol class="unitList" aria-label="Meaning units">${rows}</ol>${hintHtml(ws)}${countsHtml(ws)}${LANGUAGE_HELP}</div>`;
 }

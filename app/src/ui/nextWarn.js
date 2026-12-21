@@ -41,7 +41,7 @@ const SAYS = {
   read: {
     ta: 'Braun and Clarke 2021: the phases are recursive, so you can come back to reading.',
     'qca/graneheim': 'Graneheim, Lindgren and Lundman 2017: the analysis moves back and forth between the whole and its parts.',
-    fw: 'Gale and colleagues 2013: with much data, familiarisation can be on a selection of it.',
+    fw: 'Gale et al. 2013: with much data, familiarisation can be on a selection of it.',
   },
   criterion: {
     'qca/mayringInductive': ['Mayring 2014: categories are formed by applying the criterion, so it comes first. A first version is enough; you revise it after the first sample.', 'Go on without it'],
@@ -89,7 +89,7 @@ export function warnBeforeNext(container, next, current, go) {
   box.innerHTML = `<p>${esc(words)}</p>${says}<div class="nav"><button class="btn small" id="nextWarnStay" data-focus="nextWarnStay">Stay on this step</button><button class="btn small" id="nextWarnGo" data-focus="nextWarnGo">${esc(next.dataset.goOn || LATER)}</button></div>`;
   closeWarn(container);
   next.closest('.stepMoves')?.append(box);
-  $('#nextWarnGo', box).onclick = () => { closeWarn(container); go(); };
+  $('#nextWarnGo', box).onclick = (event) => { closeWarn(container); go(event); };
   $('#nextWarnStay', box).onclick = () => { closeWarn(container); next.focus(); };
   box.onkeydown = (event) => { if (event.key === 'Escape') { event.stopPropagation(); closeWarn(container); next.focus(); } };
   $('#nextWarnStay', box).focus();

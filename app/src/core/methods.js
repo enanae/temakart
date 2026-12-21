@@ -55,7 +55,7 @@ export const TOOLS = Object.freeze([
   { id: 'hypotheses', note: 'Write what you will test before coding all answers, or choose to describe only. Tests you did not plan are labelled exploratory.', name: 'Hypotheses', built: true, phase: true },
   // Design round 54 (framework F1, F3): Gale's Interpreting reads across the
   // whole matrix; a view of the matrix step, not a tool of its own.
-  { id: 'interpretMatrix', note: 'The whole framework matrix, students by themes, with their groups: read across rows and down columns, and write memos (Gale and colleagues 2013).', name: 'Interpreting the matrix', built: true, phase: true },
+  { id: 'interpretMatrix', note: 'The whole framework matrix, students by themes, with their groups: read across rows and down columns, and write memos (Gale et al. 2013).', name: 'Interpreting the matrix', built: true, phase: true },
   // Design round 55: the computer learns from the answers you coded and
   // codes the rest where it is sure, after a check like a second coder's.
   // Quantitative content analysis only (onlyFor): it needs variables and a
@@ -317,8 +317,8 @@ export const METHODS = Object.freeze([
     help: HELPS.WHILE, unit: UNITS.ANSWER, called: 'themes', profile: 'fw',
     kinds: [
       // Returning-user walk (9 Dec, cause 1): indexing applies the working
-      // analytical framework, not a codebook (Gale and colleagues 2013).
-      { id: 'gale', name: 'Gale and colleagues', codingWords: { hint: 'Code each answer with the codes of your working framework that fit it; add a code where the framework falls short (Gale and colleagues 2013).', field: 'Index with your framework, or add a code' }, note: 'Familiarisation, coding, a working analytical framework, indexing, charting and interpreting; transcription is done before the data file (Gale and colleagues 2013).',
+      // analytical framework, not a codebook (Gale et al. 2013).
+      { id: 'gale', name: 'Gale et al.', codingWords: { hint: 'Code each answer with the codes of your working framework that fit it; add a code where the framework falls short (Gale et al. 2013).', field: 'Index with your framework, or add a code' }, note: 'Familiarisation, coding, a working analytical framework, indexing, charting and interpreting; transcription is done before the data file (Gale et al. 2013).',
         steps: [['Familiarisation', 'familiarisation'], ['Coding', 'preliminaryCoding'], ['Working analytical framework', 'categories'], ['Indexing', 'readCode'], ['Charting into the matrix', 'frameworkMatrix'], ['Interpreting', 'interpretMatrix'], ['Report', 'report']],
         stepsBefore14: [['Familiarisation', 'familiarisation'], ['Coding', 'preliminaryCoding'], ['Working analytical framework', 'codeCards'], ['Indexing', 'readCode'], ['Charting into the matrix', 'frameworkMatrix'], ['Interpreting', 'categories'], ['Report', 'report']] },
     ],
@@ -429,7 +429,7 @@ const LOOPS = {
   'quant/emergent': defined(0, 2, 'Draft the codebook on the first sample, test reliability, and revise it until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
   'quant/krippendorff': defined(1, 2, 'Pilot-code and test reliability, revising the codebook, until alpha reaches the chosen level (0.800, or 0.667 for tentative conclusions).', 'The coders agree', EVIDENCE.AGREEMENT, 'Krippendorff (2019); Neuendorf (2017)'),
   'hyb/fereday': defined(0, 2, 'Test the code manual on a sample before applying it to all answers.', 'The code manual works', EVIDENCE.COVERAGE, 'Fereday and Muir-Cochrane (2006)'),
-  'fw/gale': defined(1, 2, 'Refine the working framework over rounds of coding before applying it to all answers.', 'The framework is stable', EVIDENCE.CHANGES, 'Gale and colleagues (2013)'),
+  'fw/gale': defined(1, 2, 'Refine the working framework over rounds of coding before applying it to all answers.', 'The framework is stable', EVIDENCE.CHANGES, 'Gale et al. (2013)'),
   // Design round 58: Nelson (2020) repeats detection and refinement, with
   // changed settings or more answers, until the patterns are useful (F6).
   'gt/computational': defined(0, 1, 'Detect patterns, read them closely, and run detection again with changed settings until the patterns are useful.', 'The patterns are useful', EVIDENCE.CHANGES, 'Nelson (2020)'),
@@ -515,7 +515,7 @@ const CODING_WORDS = Object.freeze({
   combined: { hint: 'Use the codes from theory, and add data-driven codes where the answers show something they miss.', field: 'Code from your codebook, or a new one' },
 });
 // Preliminary coding is open coding in every method that has it, "in your
-// own words" (King 2012; Gale and colleagues 2013; Neuendorf 2017,
+// own words" (King 2012; Gale et al. 2013; Neuendorf 2017,
 // emergent coding), so it speaks as inductive coding does (design round 53).
 // Otherwise the kind's own words where it has them (design round 52: Tjora),
 // else the kind's own start (design round 54), never its family's.

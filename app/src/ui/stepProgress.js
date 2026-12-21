@@ -144,7 +144,7 @@ export function stepCount(ws, step) {
 // them. method: { id, kind }; count: stepCount's answer.
 const READ_ALL = {
   'ta/reflexive': 'Braun and Clarke 2021', 'qca/eloKyngas': 'Elo and Kyngäs 2008', 'qca/graneheim': 'Graneheim and Lundman 2004',
-  'qca/malterud': 'Malterud 2012', fw: 'Gale and colleagues 2013',
+  'qca/malterud': 'Malterud 2012', fw: 'Gale et al. 2013',
 };
 // "3 of 8 categories": the count's unit, in the plural where it needs one.
 export const unitOf = (count) => (count.of === 1 ? count.unit : count.units ?? `${count.unit}s`);
@@ -160,6 +160,7 @@ export function stepRule(method, count) {
     return who ? `${who}: read all the answers, more than once if you can, before you code` : 'read every answer before you code';
   }
   if (count.end === 'then revise' || count.end === 'sample coded') return sampleRuleOf(method) ?? 'code the first sample, then the remaining answers';
+  if (method?.kind === 'mayringInductive') return 'Mayring 2014: code each passage that meets your selection criterion';
   return method?.id === 'ta' && method.kind === 'reflexive' ? 'Braun and Clarke 2021: code across the whole dataset' : 'code every answer';
 }
 

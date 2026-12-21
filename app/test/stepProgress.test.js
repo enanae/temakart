@@ -43,5 +43,5 @@ test('the draft names the method without its textbook steps, gives coverage, and
   assert.match(text, /The analysis follows grounded theory, Charmaz’s constructivist variant \(Charmaz 2014\)/);
   assert.ok(!/then focused coding, then theoretical coding, with memos throughout/.test(text));
   assert.match(text, /\[Not in the audit trail yet: focused coding, theoretical coding\./);
-  assert.match(text, /1 answer of the 1,195 \(1%\)/);
+  assert.match(text, /1 answer of the 1,195 \(under 1%\)/);
 });

@@ -37,7 +37,7 @@ test('Suggestions, Least typical and Outliers each offer Non-answer, on key 0', 
 });
 
 test('similar answers and the lists leave set-aside answers out', () => {
-  assert.match(source('ui/coding/codingWorkspace.js'), /set\.has\(j\) \? -Infinity/);
+  assert.match(source('ui/coding/codingWorkspace.js'), /set\.has\(j\) \|\| [^?]* \? -Infinity/);
   assert.match(source('ui/coding/workspace/negativeCases.js'), /\.\.\.left\]/);
 });
 

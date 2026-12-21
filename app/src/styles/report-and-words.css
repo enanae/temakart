@@ -383,7 +383,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 @media (max-width:860px){
   .nearCard{position:relative;gap:0}
   .nearCard .card small{display:flex;align-items:center;min-height:44px;padding-right:calc(100% - 170px)}
-  .nearCard .apply{position:absolute;right:10px;bottom:6px;max-width:calc(100% - 190px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nearCard > .apply{position:absolute;right:10px;bottom:6px;max-width:calc(100% - 190px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 /* Design round 20: on a phone, a reading step has one bar at the bottom, the move buttons.
    The row of steps folds away there (the Overview lists every step, as on a laptop),

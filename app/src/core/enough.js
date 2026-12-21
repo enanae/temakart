@@ -39,7 +39,7 @@ const RULES = {
   condensation: {
     'qca/malterud': 'Malterud 2012: write a condensate for each subgroup',
   },
-  // Gale and colleagues 2013, stage 6: data are summarised for every
+  // Gale et al. 2013, stage 6: data are summarised for every
   // participant in each category of the framework.
   frameworkMatrix: {
     fw: 'Gale et al. 2013: chart a summary for each student in each code',

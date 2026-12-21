@@ -319,8 +319,6 @@ From reading the answers	plain: method choice (design round 25: what you end wit
 From theory, plus new codes from the answers	field: Fereday and Muir-Cochrane 2006 (hybrid inductive and deductive)
 Full model	plain: the full embedding model, beside the light one (PR 58)
 GSDMM (Dirichlet multinomial mixture for short texts)	field: Yin and Wang 2014, GSDMM
-Gale and colleagues	field: citation (Gale et al. 2013)
-Gale and colleagues (2013)	field: citation
 Generating initial themes	field: Braun and Clarke 2021, phase 3
 Glaser and Strauss (1967)	field: citation
 Glaser’s classic variant	field: Glaser 1978, classic grounded theory
@@ -1141,8 +1139,7 @@ Choose the code it moves to	plain: the codes of the column an answer was moved t
 Answer from …	plain: the student who gave the answer (guidelines round 8 Dec (review columns))
 Fits Y	plain: Reviewing themes keeps an answer that fits its theme, key F (guidelines round 8 Dec (review columns)) (round 76: Y fits on every screen)
 Your categories. Press two to compare them: the first is A. Pressing A or B again swaps them.	plain: design round 50, direct manipulation; A and B as in the step
-Press two categories on the drawing	plain: design round 50, press as everywhere in the app
-Choose two codes or categories	plain: the step's own words since design round 4
+Press two … on the drawing	plain: design round 50, press as everywhere in the app
 Your … on a map. Press two to write what separates them.	field: Åkerlind 2005 (critical aspects; guide: What separates them)
 Written	plain: pairs already written, design round 50
 What separates “…” and “…”	field: Åkerlind 2005 (critical aspects; guide: What separates them)
@@ -1717,7 +1714,6 @@ Revise in round …: …	field: Mayring 2014 revision of the categories after pa
 Your codes are kept	plain: spoken description of the round move, round 77 phrasing table (fresh eyes re-read after build)
 Help on …	plain: spoken name of the step’s Help, says whose Help (WCAG 2.4.6), round 77
 Braun and Clarke 2021	field: Braun and Clarke 2021 (Thematic analysis: a practical guide), familiarisation with the whole dataset; source named in the step's rule line (design round 14 Dec)
-Gale and colleagues 2013	field: Gale, Heath, Cameron, Rashid and Redwood 2013, familiarisation before the working analytical framework; source named in the step's rule line
 Back to coding	software: standard control word "Back" (Apple HIG); field: coding (Saldaña 2021). Round 21: a list asked for from the coding answer goes back there
 Back to the codebook	software: standard control word "Back" (Apple HIG); field: codebook (MacQueen et al. 1998)
 Go on, come back later	software: confirmation that names the action (Apple HIG alerts, GOV.UK warning text); field: phases are recursive (Braun and Clarke 2021); week 4 test 14 Dec: warn once, never block
@@ -1747,6 +1743,7 @@ Another variable	field: Neuendorf 2017, variable in the codebook; Riffe and coll
 Another code or variable	field: Neuendorf 2017, variable in the codebook; code per guide
 Name not checked	plain: de-identification (Saunders, Kitzinger and Kitzinger 2015); a found word not checked in De-identify (plan 4 week 3)
 Integrating the categories	field: Charmaz 2014, theoretical integration from sorted memos and diagrams; replaces Storyline for the constructivist kind (plan 4 week 3, teachers)
-Condensed meaning unit: fewer words, close to the text, or empty	field: Graneheim and Lundman 2004, condensation shortens while keeping the core (plan 4 week 3: the hint moved into the field)
 Codes, present or absent…	field: frequency table of binary codes, Neuendorf 2017 ch. 8; APA 7 table form (plan 4 week 3)
 Code saturation: new codes	field: Hennink, Kaiser and Marconi 2017, code saturation (new codes per run)
+Condensed meaning unit, fewer words	field: Graneheim and Lundman 2004, condensation shortens while keeping the core (plan 4 week 4: fits the field)
+Choose two codes or …	plain: the step's own words; the method's own word for the group, themes or categories (plan 4 week 4)
