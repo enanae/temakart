@@ -5,7 +5,7 @@ import { enoughRule, leftBehind } from '../src/core/enough.js';
 
 test('a rule comes from the kind, then the method, else none', () => {
   assert.match(enoughRule('focusedCoding', { id: 'gt', kind: 'constructivist' }), /^Charmaz 2014: /);
-  assert.match(enoughRule('frameworkMatrix', { id: 'fw', kind: 'gale' }), /^Gale and colleagues 2013: /);
+  assert.match(enoughRule('frameworkMatrix', { id: 'fw', kind: 'gale' }), /^Gale et al. 2013: /);
   assert.equal(enoughRule('focusedCoding', { id: 'ta', kind: 'reflexive' }), '');
   assert.equal(enoughRule('report', { id: 'gt', kind: 'constructivist' }), '');
   assert.equal(enoughRule('relate', null), '');

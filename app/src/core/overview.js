@@ -103,12 +103,25 @@ export function dataGrid(answers, numberOf, read, coded, band = 10) {
 }
 
 // The counts a codebook review starts from.
+// Plan 4, week 3 (teachers: Mayring 2014, Neuendorf 2017): a definition
+// that only repeats the code's name ("Teamwork." for "teamwork", or "Talks
+// about teamwork.") does not define it, so the codebook step's ring does
+// not fill for it.
+const plainWords = (text) => String(text ?? '').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\b(talks?|says?|about|the|student|students|mentions?)\b/g, ' ').replace(/\s+/g, ' ').trim();
+export function defines(code, definition) {
+  const words = plainWords(definition);
+  return Boolean(words) && words !== plainWords(code);
+}
+
+// Week 3 re-measure: the codes counted as the Codebook step counts them,
+// those only in the codebook included, so its screen and the step list agree.
 export function codebookCounts(project) {
   const names = project.codes.names();
+  const every = project.codeNames?.() ?? names;
   return {
-    codes: names.length,
+    codes: every.length,
     categories: project.categories.categories.length,
     loose: project.categories.loose(names).length,
-    undefinedCodes: names.filter((code) => !project.codeCards.of(code).definition).length,
+    undefinedCodes: every.filter((code) => !defines(code, project.codeCards.of(code).definition)).length,
   };
 }

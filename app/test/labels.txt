@@ -375,7 +375,6 @@ Imported a codebook with … from …	field: audit trail line (Lincoln and Guba 
 Imported … on … from the REFI-QDA project	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
 In clusters of similar answers	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
 In no category yet	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
-In no theme yet	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 In no … yet	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 Include the embeddings	guide (embeddings)
 Indexing	guide (kept list; Gale et al. 2013)
@@ -669,7 +668,6 @@ Sentiment analysis	field: sentiment analysis (Liu 2012)
 Settings for the answers file from temakart	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Share the codebook	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
 Sheet	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
-Short answer: the student’s own words count as the summary. Write one to replace them.	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
 Shortest first	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
 Show	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Show all of this student’s answers	plain: the things in the data file (answer, student, question); interview only on transcript files
@@ -726,9 +724,7 @@ Students	guide (kept list: Stop words, Word frequencies; AntConc word list setti
 Students (familiarisation)	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
 Students here	guide (kept list: Stop words, Word frequencies; AntConc word list settings)
 Students per group	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
-Students with this code, filled when charted. Arrow keys move, Enter goes to the student.	field: Gale et al. 2013, charting (screen reader text)
 Summarising the data	field: Ritchie and Spencer 1994, summarising in the matrix
-Summary for …	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
 Summative	field: Hsieh and Shannon 2005
 Summative content analysis	field: Hsieh and Shannon 2005
 Surprises for the theories you bring	field: Timmermans and Tavory 2012, surprising findings
@@ -933,7 +929,6 @@ part …	guide (coded segment; plain words for a selection)
 “…” (sheet …)	plain: counts and short list texts beside an item
 “…” could not be read: …	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 “…” is no longer a focused code…	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
-… (… of … charted)	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
 … Choose…	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 … and …	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 … download…. …	plain: start screen and error messages, say what happened
@@ -1578,8 +1573,6 @@ Copy the example rows	plain: copies the chosen rows for a table in the thesis (d
 Example	plain: column of ticks for example rows (design round 64)
 Meaning unit	field: Graneheim and Lundman 2004
 Questions	plain: the study's questions as columns of the framework matrix (design round 64, F7)
-Next column	plain: framework matrix column (Gale and colleagues 2013); replaces “Next code” (design round 64, F7)
-Column to chart	field: charting, Gale and colleagues 2013; a column is a code or a question (design round 64, F7)
 Condensed meaning units	field: Graneheim and Lundman 2004
 A field before each code	plain: the condensed meaning unit field sits before the code field (design round 64)
 Code the text as it is	plain: no condensed meaning unit field (design round 64)
@@ -1681,7 +1674,6 @@ Krippendorff 2019	field: source citation (author and year) for "Written for" on 
 You would hand in: …	plain: the product a procedure would make from this file; the opening of its methods section one press away (design round A3, 9 Dec)
 New analysis with another method	plain: a separate analysis of the same file with another method (design round A6, 9 Dec; pluralistic qualitative research, Frost et al. 2010)
 ✓ De-identification, …	guide
-
 Backspace	software: shown as ⌫ (ui/keys.js), the symbol macOS menus and Apple's keyboard shortcut lists use for the Delete key (Backspace on Windows), round 76 (D3); a symbol, so Remove stays the one word for the act
 Space	software: the space bar as named in Gmail, GitHub and macOS keyboard shortcut lists, round 76 (D3)
 Write a memo W	plain: "Write a memo" with its key W, the first letter of the button's own word (round 76)
@@ -1714,7 +1706,6 @@ One-key shortcuts (character key shortcuts)	software: Gmail's "Keyboard shortcut
 Search …	software: top-bar entry (Search ⌘K on a Mac, Search Ctrl K elsewhere) to the Ctrl/Cmd+K search box (Teams, Slack, Notion, GitHub), shown once the keyboard is in use (round 76)
 Nothing found	plain: an empty search, as in the app's other search fields (round 76)
 Keys on this screen	plain: the palette's group of keys that have no button (J and K through a list, digits on a card), read from the screen's key lines (round 76)
-
 Ctrl K	software: the chord as printed in Windows shortcut lists, on the top-bar Search (round 76)
 Meta+K	software: aria-keyshortcuts value for Cmd+K (WAI-ARIA 1.2), round 76
 Control+K	software: aria-keyshortcuts value for Ctrl+K (WAI-ARIA 1.2), round 76
@@ -1747,3 +1738,15 @@ Recommended by …	software: "Recommended" marks the default choice in settings 
 What this version does	plain: link to the page on what version 1.0 does and does not do (six-week plan week 6), as "What's new" pages in software
 … (Likert items) (…)	guide (Rating scale (Likert item); full phrasing read 15 Dec)
 Malterud 2012: write a condensate for each subgroup	field: Malterud 2012, step 3 (condensation: a condensate for each code subgroup)
+… (… of … cells charted)	field: Gale et al. 2013 charting; a cell is a student and a code (plan 4 week 3)
+Next theme	plain: Gale and colleagues 2013, one sheet per theme; charting goes theme by theme (plan 4 week 3)
+Theme to chart	field: Gale and colleagues 2013, stage 6, charting by theme (plan 4 week 3)
+Students with a code of this theme, filled when all their cells are charted. Arrow keys move, Enter goes to the student.	field: Gale et al. 2013, charting (screen reader text)
+Add “…” to the codebook	plain: Krippendorff 2019; Neuendorf 2017, the codebook is fixed before the reliability test; a new code goes into it (plan 4 week 3)
+Another variable	field: Neuendorf 2017, variable in the codebook; Riffe and colleagues 2019 (plan 4 week 3)
+Another code or variable	field: Neuendorf 2017, variable in the codebook; code per guide
+Name not checked	plain: de-identification (Saunders, Kitzinger and Kitzinger 2015); a found word not checked in De-identify (plan 4 week 3)
+Integrating the categories	field: Charmaz 2014, theoretical integration from sorted memos and diagrams; replaces Storyline for the constructivist kind (plan 4 week 3, teachers)
+Condensed meaning unit: fewer words, close to the text, or empty	field: Graneheim and Lundman 2004, condensation shortens while keeping the core (plan 4 week 3: the hint moved into the field)
+Codes, present or absent…	field: frequency table of binary codes, Neuendorf 2017 ch. 8; APA 7 table form (plan 4 week 3)
+Code saturation: new codes	field: Hennink, Kaiser and Marconi 2017, code saturation (new codes per run)

@@ -8,7 +8,7 @@ import { readyLineHtml, wireReadyLine } from './coding/readyLine.js';
 import { $, $$, esc } from './dom.js';
 import { bindChoicePick } from './choicePick.js';
 import { plural } from './plural.js';
-import { piecesHtml } from './shownText.js';
+import { uncheckedKeys, markedPiecesHtml, notCheckedTagHtml } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
 import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
 import { countsSwitchHtml, wireCountsSwitch } from './countsSwitch.js';
@@ -42,22 +42,24 @@ export function answersOf(ws) {
 
 export const groupNamesOf = (ws) => ws.hidden ?? ws.shown ?? [];
 
-function quoteHtml(ws, quote, where, placedIn = null) {
+function quoteHtml(ws, quote, where, placedIn = null, keys = uncheckedKeys(ws)) {
   const { byId, numbers } = answersOf(ws);
   const answer = byId.get(quote.answerId);
   if (!answer) return `<li class="reportQuote"><p class="small">This quote is from an answer that is not in the file you have open.</p></li>`;
   const pieces = quotePieces(piecesOfAnswer(ws.project.deid, answer.id, answer.personId, answer.text), quote);
   const groups = groupNamesOf(ws).map((name) => `${esc(name)}: ${esc(answer.background?.[name] || '(none)')}`);
   const key = `${where}-${quote.id}`;
-  return `<li class="reportQuote"><blockquote>“${piecesHtml(pieces).trim()}”</blockquote>
+  const { html, marked } = markedPiecesHtml(pieces, keys);
+  const notChecked = notCheckedTagHtml(ws, marked, key);
+  return `<li class="reportQuote"><blockquote>“${html.trim()}”</blockquote>${notChecked}
     <p class="small cite">Student ${numbers.get(answer.personId)} · ${esc(answer.personId)} in the file${groups.length ? ` · ${groups.join(' · ')}` : ''}</p>
     ${quote.note ? `<p class="small why">Why this quote: ${esc(ws.project.deid.shown(quote.note, null))}</p>` : ''}
     <div class="nav"><button class="btn small go" data-open="${quote.id}" data-focus="open-${key}">Open the answer</button>
     ${placedIn ? `<button class="btn small" data-unplace="${quote.id}" data-cat="${placedIn}" data-focus="unplace-${key}">Remove from the text</button>` : `<button class="btn small away" data-out="${quote.id}" data-focus="out-${key}">Remove from the report</button>`}</div></li>`;
 }
 
-const quotesHtml = (ws, quotes, where) => (quotes.length
-  ? `<ul class="reportQuotes">${quotes.map((q) => quoteHtml(ws, q, where)).join('')}</ul>`
+const quotesHtml = (ws, quotes, where, keys = uncheckedKeys(ws)) => (quotes.length
+  ? `<ul class="reportQuotes">${quotes.map((q) => quoteHtml(ws, q, where, null, keys)).join('')}</ul>`
   : '<p class="small">No quotes chosen yet.</p>');
 
 // Design round 14: the report shows the group table of Compare groups
@@ -70,6 +72,15 @@ function extrasFor(project) {
   // Expert review Q10: the frequency tables replace students per group.
   if (mainOf(project) === MAIN.TABLES) return extras;
   return compares && project.countsShown() && !extras.includes('counts') ? ['counts', ...extras] : extras;
+}
+
+// Plan 4, week 3 (design walk Q3, B): how much of the data the results
+// come from, beside their heading, while not every answer is coded.
+function codedFromHtml(ws) {
+  const total = ws.answers?.length ?? 0;
+  const coded = ws.project.codes.byAnswer.size;
+  if (!total || coded >= total) return '';
+  return ` <span class="small codedFrom">· from ${coded.toLocaleString('en-GB')} of ${plural(total, 'answer')} coded</span>`;
 }
 
 // Design round 55 (method review, cause 3): the report opens on the
@@ -242,10 +253,10 @@ export function renderReportStep(body, ws) {
       <section class="reportProduct condense" aria-label="${esc(label)}">${condenseHtml(ws)}</section>
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>`
     : writesHere(ws) ? `<div class="report2">
-      <section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>
+      <section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>
       <p data-help="Analysis">Under each of your ${esc(ws.project.method?.called ?? 'themes')}, write what it shows, with its quotes inside the text (Braun and Clarke 2006: extracts embedded in an analytic narrative). The panel beside shows the one you are writing: Use as quote puts a coded answer where your cursor was; Use in the text copies a memo in as a paragraph you can edit, and the memo stays as written. Quotes stay linked to their answers, so placeholders from De-identify show in them. Findings as text, under Draft and exports, saves it all for Word.</p>`
-    : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}</h3>${mainOf(ws.project) === MAIN.TABLES ? '' : countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>`}
+    : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${mainOf(ws.project) === MAIN.TABLES ? '' : countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>`}
     ${condensing(ws) ? '' : `${showsTable(ws) ? '<div class="nav"><button class="btn show" id="reportTable" data-focus="reportTable">Analysis table</button></div>' : ''}`}</div>`;
   wireReport(body, ws);
   if (writesHere(ws)) wireWriting(body, ws, answersOf(ws), (answerId) => openQuoted(ws, { answerId, from: 0 }));
@@ -360,6 +371,9 @@ function wireReport(body, ws) {
   }
   for (const button of $$('[data-open]', body)) {
     button.onclick = () => openQuoted(ws, project.quotes.byId(button.dataset.open));
+  }
+  for (const button of $$('.notCheckedTag', body)) {
+    button.onclick = () => ws.routeNav.open(Number(button.dataset.step), ws);
   }
 }
 

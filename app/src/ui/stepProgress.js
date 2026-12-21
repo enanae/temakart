@@ -13,6 +13,7 @@ import { keepsImportedApart } from '../core/patterns.js';
 import { sampleRuleOf } from '../core/firstSample.js';
 import { enoughRule } from '../core/enough.js';
 import { groupWords } from '../core/methodWords.js';
+import { matrixSheetsOf, chartedIn } from '../core/frameworkMatrix.js';
 
 // { share } for a step that has a count (0 to 1), or { worked } for one
 // that has none; worked is true once work was saved on that step (or, for
@@ -101,15 +102,11 @@ const SOURCE_COUNTS = {
     return groups.length ? { done: groups.filter((c) => Boolean(c.condensate?.trim())).length, of: groups.length, ...groupUnits(ws.project.method), verb: 'condensed' } : null;
   },
   frameworkMatrix: (ws) => {
-    // The cells the matrix itself shows: a student with an answer coded
-    // with the code (re-read 15 Dec: a count by another key said 0 of
-    // 1,101 beside 4 charted cells).
-    const { project } = ws;
-    const cells = new Set();
-    for (const a of ws.answers ?? []) for (const code of project.codes.codesOf(a.id)) cells.add(`${a.personId}\u0000${code.toLowerCase()}`);
-    if (!cells.size) return null;
-    const charted = project.matrix.all().filter((c) => c.text?.trim() && cells.has(`${c.personId}\u0000${String(c.code).toLowerCase()}`)).length;
-    return { done: charted, of: cells.size, unit: 'coded cell', units: 'coded cells', verb: 'charted' };
+    // Week 3: the one count the charting step and the Report use (a cell
+    // is charted with a summary in the researcher's own words).
+    const sheets = matrixSheetsOf(ws.project);
+    const { charted, of } = chartedIn(ws.project, ws.answers ?? [], sheets.flatMap((s) => s.codes));
+    return of ? { done: charted, of, unit: 'coded cell', units: 'coded cells', verb: 'charted' } : null;
   },
 };
 

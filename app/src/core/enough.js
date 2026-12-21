@@ -42,7 +42,7 @@ const RULES = {
   // Gale and colleagues 2013, stage 6: data are summarised for every
   // participant in each category of the framework.
   frameworkMatrix: {
-    fw: 'Gale and colleagues 2013: chart a summary for each student in each code',
+    fw: 'Gale et al. 2013: chart a summary for each student in each code',
   },
   // Grouping codes into categories: every code is placed (Elo and Kyngäs
   // 2008, grouping; Braun and Clarke 2006, phase 3: all codes sorted into

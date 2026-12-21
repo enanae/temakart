@@ -34,11 +34,15 @@ function formHtml(ws, list) {
   const groups = ws.hidden.map((name) => option(`by:${name}`, name));
   if (ws.hidden.length > 1) groups.push(option(`by:${ws.hidden.join('\n')}`, ws.hidden.join(' and ')));
   const codes = list.map((m) => option(`m:${m.id}`, `${m.name}${m.yesNo ? ' (code)' : ''}`));
-  const by = `${groups.length ? `<optgroup label="Group columns">${groups.join('')}</optgroup>` : ''}<optgroup label="Another code or variable">${codes.join('')}</optgroup>`;
+  const by = `${groups.length ? `<optgroup label="Group columns">${groups.join('')}</optgroup>` : ''}<optgroup label="${list.length ? 'Another code or variable' : 'Another variable'}">${codes.join('')}</optgroup>`;
   const questions = questionsOf(ws);
   const inQuestion = questions.length > 1 ? `<span>in</span><label class="srOnly" for="hQuestion">Question</label><select id="hQuestion" class="field" data-focus="hQuestion">${questions.map((q) => option(`q:${q}`, questionName(ws, q))).join('')}</select>` : '';
+  // Plan 4, week 3 (teachers, two rounds): before the codebook exists a
+  // hypothesis names a variable from theory, not a code (Riffe and
+  // colleagues 2019, ch. 3); codes are asked for once there are some.
+  const what = list.length ? 'Variable or code' : 'Variable';
   return `<form class="hypothesisAdd" id="hypothesisAdd">
-      <div class="sentence"><label class="srOnly" for="hMeasure">Variable or code</label><input id="hMeasure" class="field" data-focus="hMeasure" placeholder="Variable or code" autocomplete="off">
+      <div class="sentence"><label class="srOnly" for="hMeasure">${what}</label><input id="hMeasure" class="field" data-focus="hMeasure" placeholder="${what}" autocomplete="off">
       <span>differs by</span><label class="srOnly" for="hBy">Group column or another code</label><select id="hBy" class="field" data-focus="hBy">${by}</select>${inQuestion}</div>
       <label for="hExpect" class="small">What you expect <span class="small">(optional)</span></label>
       <input id="hExpect" class="field" data-focus="hExpect" autocomplete="off">
@@ -52,7 +56,7 @@ export function renderHypothesesTab(body, ws) {
   const head = '<h2 class="toolHead">Hypotheses</h2>';
   const help = `<p data-help="">Riffe and colleagues (2019) and Neuendorf (2017) write the hypotheses before the main coding, and test those. In Counts per code per group, the table a hypothesis names shows its test; with more than one, the p-values are adjusted for the number of planned tests (Holm 1979). Every other table shows shares with 95 % intervals, and a test only if you ask for it, labelled exploratory, as it was not planned. A hypothesis written after coding all answers began is kept and marked so in the report.</p>`;
   const describe = book.describeOnly
-    ? `<div class="describeState"><p><b>Describe only.</b> <span class="small">Chosen ${day(book.describeOnly)}. The tables show shares with 95 % intervals and no tests.</span></p>
+    ? `<div class="describeState"><p><b>Describe only.</b> <span class="small">Chosen ${day(book.describeOnly)}. The tables in Counts per code per group show shares with 95 % intervals, and no tests.</span></p>
         <div class="nav"><button class="btn" id="undoDescribe" data-focus="undoDescribe">Write hypotheses instead</button></div></div>`
     : '';
   body.innerHTML = `<div class="box preStep hypothesisStep">${head}

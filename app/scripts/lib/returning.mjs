@@ -134,6 +134,12 @@ export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSI
   // coding and a reliability test, where the method has them first).
   const codingAt = Math.max(steps.findIndex((s) => s.tool === 'readCode'), steps.findIndex((s) => s.tool === 'preliminaryCoding'));
   const has = (tool) => steps.slice(0, codingAt).some((s) => s.tool === tool);
+  // Plan 4, week 3 (handoff 2): the categories are filled, so a person who
+  // goes in order has also done the steps between coding and categories:
+  // focused codes (Charmaz 2014) and the second coding of a sample
+  // (Mayring 2014). Without them the in-order project marked them skipped.
+  const categoriesAt = steps.findIndex((s) => s.tool === 'categories');
+  const between = (tool) => steps.slice(codingAt + 1, categoriesAt).some((s) => s.tool === tool);
   const sessions = [now - 35 * DAY, now - 28 * DAY, now - 21 * DAY, now - 14 * DAY];
   const log = [];
   const note = (at, text) => log.push({ at, text });
@@ -194,7 +200,7 @@ export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSI
   // sample coded a second time on one's own (intracoder agreement, Mayring
   // 2014), the second coding a little different from the first, as it is.
   // Where the method tests it after coding, the test is still to come.
-  const testsAgreement = has('intercoder');
+  const testsAgreement = has('intercoder') || between('intercoder');
   if (plausible && testsAgreement) {
     const codedIds = order.filter((id) => codes[id]);
     setSample(project, codedIds, Math.min(50, codedIds.length));
@@ -205,6 +211,18 @@ export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSI
       for (const code of again) project.codes.add(id, code);
       project.readAnswers.add(id);
     });
+  }
+
+  // Focused coding where the method has it before categories: the biggest
+  // codes chosen as focused codes, and the next ones grouped under them.
+  if (plausible && between('focusedCoding')) {
+    const focused = byUse.slice(0, 8);
+    for (const code of focused) project.focused.choose(code);
+    byUse.slice(8, 24).forEach((code, k) => {
+      const under = focused.find((f) => made.get(f).theme === made.get(code).theme) ?? focused[k % focused.length];
+      project.focused.groupUnder(code, under);
+    });
+    note(sessions[3] + 20 * MIN, `Chose ${focused.length} focused codes`);
   }
 
   // Memos, dated, about the work as it was done.
@@ -233,9 +251,11 @@ export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSI
   // Which steps hold work: the steps up to coding whose work this project
   // holds, when done in order; only coding when the others were skipped.
   const HELD = new Set(['deidentify', 'familiarisation', 'preconceptions', 'hypotheses', 'codeCards', 'intercoder', 'preliminaryCoding', 'readCode']);
-  const worked = plausible ? steps.slice(0, codingAt + 1).filter((s) => HELD.has(s.tool)) : steps.slice(codingAt, codingAt + 1);
+  if (plausible) { if (between('focusedCoding')) HELD.add('focusedCoding'); if (between('intercoder')) HELD.add('intercoder'); }
+  const reached = plausible ? Math.max(codingAt, categoriesAt - 1) : codingAt;
+  const worked = plausible ? steps.slice(0, reached + 1).filter((s) => HELD.has(s.tool)) : steps.slice(codingAt, codingAt + 1);
   project.workedSteps = new Set(worked.map((s) => s.label));
-  project.visitedSteps = new Set(steps.slice(0, codingAt + 1).map((s) => s.label));
+  project.visitedSteps = new Set(steps.slice(0, reached + 1).map((s) => s.label));
   project.step = steps[codingAt]?.label ?? project.step;
 
   // The audit trail: the method chosen, then the work, in time order.
