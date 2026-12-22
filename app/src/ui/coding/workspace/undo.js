@@ -124,7 +124,7 @@ export class WorkspaceUndo {
     if (!bar) return;
     let button = bar.querySelector('#undoLast');
     if (!button) {
-      bar.insertAdjacentHTML('afterbegin', '<button class="btn small back undoLast" id="undoLast" type="button" hidden aria-keyshortcuts="Control+Z Meta+Z" title="Undo (Ctrl+Z)"></button>');
+      bar.insertAdjacentHTML('afterbegin', '<button class="btn small back undoLast" id="undoLast" type="button" hidden aria-keyshortcuts="Control+Z Meta+Z"></button>');
       button = bar.querySelector('#undoLast');
       button.onclick = () => current?.undo();
     }
@@ -133,5 +133,6 @@ export class WorkspaceUndo {
     if (!here && button === document.activeElement) document.getElementById('stepName')?.focus({ preventScroll: true }); // focus is never left on a hidden button
     button.hidden = !here;
     button.textContent = here ? `Undo: ${last.label || 'the last change'}` : '';
+    button.title = `${button.textContent || 'Undo'} (Ctrl+Z)`; // whole, where the bar cuts it
   }
 }

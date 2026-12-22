@@ -47,6 +47,18 @@ function questionName(ws, question) {
   return name ? name.charAt(0).toLocaleUpperCase() + name.slice(1) : '';
 }
 
+// The question over an answer: its name, and what was asked in the file's
+// own words when the file has them (plan 5, week 3).
+function questionHead(ws, question) {
+  const name = questionName(ws, question);
+  return `${name ? `<h4>${esc(name)}</h4>` : ''}${askedHtml(ws, question)}`;
+}
+
+function askedHtml(ws, question) {
+  const wording = ws.corpus.questionWording(question);
+  return wording ? `<p class="asked">${esc(wording)}</p>` : '';
+}
+
 // Round 16 cause A, problem 4: survey answers are a student's answers, not an interview.
 const modeChoice = (ws, mode) => `<label class="famOrder"><span class="small">Read</span>
   <select class="field small" id="famMode" data-focus="famMode">
@@ -83,7 +95,7 @@ export function renderFamiliariseTab(body, ws) {
     <div class="famCols">
       <article class="box famInterview" aria-labelledby="famWho" tabindex="0">
         <h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(ws.personName(interview.personId))} · ${plural(interview.answers.length, 'answer')}</h3>
-        ${interview.answers.map((answer) => `<section class="famAnswer">${questionName(ws, answer.question) ? `<h4>${esc(questionName(ws, answer.question))}</h4>` : ''}<p class="quote">${markedHtml(ws, answer)}</p></section>`).join('')}
+        ${interview.answers.map((answer) => `<section class="famAnswer">${questionHead(ws, answer.question)}<p class="quote">${markedHtml(ws, answer)}</p></section>`).join('')}
       </article>
       ${memoSectionHtml(ws, ...interviewMemoWords(ws.project.method, ws.isSurveyFile()), draft, memos.length ? `<ul class="memoList">${memos.map((m) => `<li><span class="small">${esc(memoWhen(m.at))}${esc(byLine(m))}</span><p>${esc(m.text)}</p></li>`).join('')}</ul>` : '')}
     </div>
@@ -244,6 +256,7 @@ function renderByQuestion(body, ws) {
     <div class="famCols">
       <article class="box famInterview" aria-labelledby="famWho">
         <h3 id="famWho" tabindex="-1" data-focus="famWho">${esc(name)}</h3>
+        ${askedHtml(ws, question)}
         ${waiting ? waitingHtml(ws) : groupsHtml(ws, question, order, groups, item)}
       </article>
       ${summarises

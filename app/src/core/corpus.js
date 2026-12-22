@@ -42,6 +42,13 @@ export class Corpus {
   // How a question is named on an answer's line: "Question 3", or "advantages".
   questionName(question) { return question ? `${this.questionPrefix}${question}` : ''; }
 
+  // What was asked, when the file holds the wording and it says more than
+  // the question's name.
+  questionWording(question) {
+    const text = String(this.questionText(question)).trim();
+    return text && text !== this.questionName(question) ? text : '';
+  }
+
   // The short name: "Q3" for numbered questions, else the value itself.
   questionShort(question) { return this.questionPrefix && /^\d+$/.test(String(question)) ? `Q${question}` : String(question ?? ''); }
 

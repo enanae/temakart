@@ -34,7 +34,7 @@
 .reviewCol .reviewList{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .reviewCard{background:var(--paper);border-radius:var(--r);padding:8px 10px;display:grid;gap:6px;cursor:grab}
 .reviewCard p{margin:0}
-.reviewCard .quote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+.reviewCard .quote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:12;overflow:hidden}
 .reviewCard:focus-visible .quote{display:block}
 .reviewCardFoot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;min-height:36px} /* an answer taken out of the theme keeps the row's height (stillness) */
 .reviewTags{display:flex;flex-wrap:wrap;gap:4px}
@@ -421,7 +421,7 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .unitRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:3px 6px}
 .unitRow > .partNo{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:var(--r-s);background:var(--ink);color:#fff;font:700 var(--t-foot)/1 "Figtree",system-ui,sans-serif}
 .unitRow .partWhere{min-width:7em}
-.condenseHint,.unitCounts{margin:4px 6px 0}
+.unitCounts{margin:4px 6px 0}
 .notRelevantRow,.notRelevantLine{margin:6px 0;align-items:center}
 .noCodeQuestion{margin:4px 0}
 .analysisTable table,.analysisTable tbody,.analysisTable tr,.analysisTable td{display:block}
@@ -464,6 +464,8 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
   .stepRule .srTick{color:var(--green);font-weight:700}
   /* It hangs under the buttons, right-aligned, outside the row's flow, so the title row never drops or grows (stillness). */
   #stepHead{padding-bottom:14px} /* room for that line above the rule under the header, on every step (round 23) */
+  /* List and Map stand on that line's row, at its left (plan 5, week 3). */
+  .work:has([data-mapview]) .workInfo{margin-top:-12px}
   .stepMoves:has(.stepRule){position:relative}
   .stepMoves .stepRule{position:absolute;right:0;top:calc(100% + 3px)}
   .work:has(.stepRule) #progress{display:none} /* backlog 1.9: one count per step; the line carries it */
@@ -543,7 +545,7 @@ body:not(.keysInUse) .paletteOpen{display:none}
 .stepMoves:has(.nextWarn){position:relative}
 /* Six-week plan, week 5: where meaning units are made, a sentence fills on hover, so it reads as a piece that can be chosen */
 .answerRead.withUnits .quote .sent{text-decoration:underline dotted var(--pencil);text-underline-offset:4px;text-decoration-skip-ink:none}
-.answerRead.withUnits .quote .sent:hover{background:var(--hover);border-radius:var(--r-s)}
+.answerRead .quote .sent:hover{background:var(--hover);border-radius:var(--r-s)}
 /* Week 6 (inspection cause 7): the chosen rule carries a tick at its right end, as an iOS inset list marks its choice; the source tag sits before it */
 .ruleSeg button .tag{flex:none;margin-left:auto}.ruleSeg button:not(.on) .tag{--chip:var(--paper)}
 .ruleSeg button.on::after{content:"✓";font-weight:700;color:var(--ink);margin-left:8px;flex:none}

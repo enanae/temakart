@@ -25,11 +25,14 @@ import { RELIABILITY, bookChangesSinceTest } from '../../core/coders.js';
 import { AFTER_TEST } from '../../core/codeCards.js';
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
-import { unitsHtml, notRelevantHtml, openNotRelevant, wireUnits, condenses, choosesSentences } from './meaningUnitsView.js';
+import { chosenUnitHtml, partUnitsHtml, unitCountsHtml, notRelevantHtml, openNotRelevant, wireUnits, condenses } from './meaningUnitsView.js';
 import { openUnit, unitButtonOf } from '../selectionBar.js';
 import { usesVariables, variableOf } from '../../core/variables.js';
 import { key, partKey, wirePartLinks, wireParts } from './readCode/partsWiring.js';
-import { acrossLine, pageTabs, placeScopeOnPhone, promptName, questionScope, studentPages, thisStudent } from './readCode/scope.js';
+import { acrossLine, pageTabs, placeScopeOnPhone, questionScope, studentPages, thisStudent } from './readCode/scope.js';
+import { moreLinesHtml, scrollAnswerBox, wireAnswerBox } from './readCode/answerBox.js';
+import { answerHead } from './readCode/answerHead.js';
+import { codeWhatHtml, sentenceAfter, wireCodeWhat } from './readCode/chosenPart.js';
 import { answerMemos, chip, codeChips, codingForm, formOn, formSummary, peekCard, valueRows } from './readCode/form.js';
 import { yourCodes } from './readCode/yourCodes.js';
 import { waitingAttrs } from '../computerWait.js';
@@ -97,21 +100,6 @@ function backButton(ws) {
   const name = to === undefined ? null : ws.studentName(to);
   const label = name ? ` aria-label="Back to ${esc(name)}" title="Back to ${esc(name)} (K)"` : ''; // the name shows on wide screens; the title on hover elsewhere
   return `<button class="btn back" id="back" data-focus="back" aria-keyshortcuts="K"${label} ${name ? '' : 'disabled'}><span aria-hidden="true">←</span><span class="wideOnly"> ${name ? esc(name) : 'Back'}</span> ${key('K')}</button>`;
-}
-
-function metaLine(ws) {
-  if (ws.groupsShownHere()) return esc(`${ws.studentName(ws.current)}${ws.groupsLine(ws.answer(ws.current))}`);
-  const hidden = ws.hidden.length ? ` · ${ws.hidden.map((h) => h.toLocaleLowerCase()).join(' and ')} hidden while you code` : '';
-  return `${esc(ws.studentName(ws.current))}${esc(hidden)}`;
-}
-
-// Backlog 1.10 (round 17 cause 3; design round "Done enough to move on",
-// F): Mayring codes each answer against the selection criterion, so in
-// his inductive kind the criterion stays in sight while coding, one line.
-function criterionLine(ws) {
-  if (ws.project.method?.kind !== 'mayringInductive') return '';
-  const text = ws.project.selection?.criterion?.trim();
-  return `<p class="small criterionLine"><b>Selection criterion:</b> ${text ? esc(text) : '<span class="soft">not written yet</span>'}</p>`;
 }
 
 // Design round 32: one panel beside the answer, with two views a press
@@ -233,13 +221,14 @@ export function renderReadCodeTab(body, ws) {
   }
   if (withMap && ws.mapView) { renderReadingMap(body, ws, answerSource(ws)); if (machine) wireMachineSwitch(ws); return; }
   const answer = ws.answer(ws.current);
-  const prompt = promptName(ws, answer.question);
   const parts = !codesWholeAnswers(ws.project.method);
-  // Design round 59: on short survey answers the whole answer is the unit;
-  // sentences are not offered to click, but words can still be selected.
-  const choosing = parts && choosesSentences(ws);
-  const sentences = choosing && hasSentences(answer.text);
+  // One answer open on its own offers its sentences, under "Part of the
+  // answer" (plan 5, week 3). In the list of short answers the whole answer
+  // is the unit (design round 59), except where meaning units are condensed;
+  // words can be selected everywhere.
   const inList = listMode(ws);
+  const choosing = parts && (!inList || condenses(ws));
+  const sentences = choosing && hasSentences(answer.text);
   // First-session study: no "Codes for this answer" block before the first code; the field says what to do.
   // Stillness sweep (8 Dec): the field comes before the answer's codes, so a code just added shows
   // under the field it was typed in and does not push the field from under the caret; the codes'
@@ -259,13 +248,12 @@ export function renderReadCodeTab(body, ws) {
         <button class="btn${ws.lastMove === 'different' ? ' go' : ''}" id="mostDifferent" data-computer="mostDifferent" data-focus="mostDifferent" aria-keyshortcuts="D" ${waitingAttrs(ws)}>Next most different ${key('D')}</button>
       </div>
     </div>`;
-  const reading = `<div class="meta">${metaLine(ws)}</div>${criterionLine(ws)}
+  const reading = `${answerHead(ws, { inList })}
       ${similarInRow ? pageTabs(ws) : ''}
-      ${prompt && !inList ? `<div><span class="prompt">${esc(prompt)}</span></div>` : ''}
       <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer, { sentences: choosing }))}</p>
       ${valueRows(ws)}
       ${formSummary(ws)}`;
-  const form = `<form class="newTheme" id="newCode">
+  const form = `${parts && (!inList || sentences) ? codeWhatHtml(ws) : ''}${chosenUnitHtml(ws)}<form class="newTheme" id="newCode">
         <input class="field" id="codeField" data-focus="codeField" placeholder="${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off" enterkeyhint="done">
         <button class="btn make" type="submit" data-focus="codeField">Apply code</button>
         <p class="formError" id="codeError" role="alert"></p>
@@ -275,7 +263,7 @@ export function renderReadCodeTab(body, ws) {
         <div class="peekWrap"><div class="answerCodes" id="answerCodes" role="group" aria-labelledby="codesLabel">${codeChips(ws)}</div>${peekCard(ws)}</div>
       </div>`;
   const keyLine = `<p class="small keyLine" id="codeKeys">${keyText}${inList ? '' : '<span data-page-keys hidden> · Page Down scrolls the answer</span>'}</p>
-      ${sentences ? `<p class="small" id="partKeys">${condenses(ws) ? '' : 'Click a sentence or select words to code part of it.'}<span class="keyLine"> Keys: ↓ ↑, Shift+↓, C.</span></p>` : ''}`;
+      ${sentences ? `<p class="small" id="partKeys"><span class="keyLine">Keys in the answer: ↓ and ↑ choose a sentence, Shift+↓ takes more, C goes to the code field.</span></p>` : ''}`;
   // Design round A2 (the coding loop by hand, 9 Dec): one answer open on
   // its own reads in a part of one fixed height that scrolls inside, so
   // what follows it never moves between answers: the condensed field where
@@ -283,23 +271,23 @@ export function renderReadCodeTab(body, ws) {
   // answer's codes. Apply code and Next answer are one short
   // move apart, and the new answer appears just above the move that asked
   // for it. Memos on the answer follow the work.
-  const units = unitsHtml(ws);
   const here = inList
     ? `${reading}
-      ${units}
-      <div class="codeDock">${form}${codesSlot}
+      <div class="codeDock">${form}${codesSlot}${partUnitsHtml(ws)}
       ${surpriseHtml(ws.project, answer.id)}
       ${changeHtml(ws, answer.id)}
       </div>
       ${notRelevantHtml(ws)}
+      ${unitCountsHtml(ws)}
       ${keyLine}
       ${answerMemos(ws)}
       ${similarInRow ? similarBox(ws) : ''}`
-    : `<div class="answerRead${units ? ` withUnits${units.includes('id="condenseHint"') ? ' withHint' : ''}` : ''}" tabindex="0" aria-label="The answer">${reading}</div>
-      <div class="codeDock dockFoot">${units}${form}${moves}${codesSlot}
+    : `<div class="answerRead${condenses(ws) ? ' withUnits' : ''}" tabindex="0" aria-label="The answer">${reading}</div>
+      <div class="codeDock dockFoot">${moreLinesHtml}${form}${moves}${codesSlot}${partUnitsHtml(ws)}
       ${notRelevantHtml(ws)}
       ${surpriseHtml(ws.project, answer.id)}
       ${changeHtml(ws, answer.id)}
+      ${unitCountsHtml(ws)}
       ${keyLine}</div>
       ${answerMemos(ws)}`;
   const rows = inList ? questionRows(ws) : [];
@@ -403,10 +391,12 @@ function wire(body, ws) {
   // Returns whether the code was added.
   const add = (draw = true) => {
     if (outsideFixedCodebook(ws, field.value)) return false;
+    const part = ws.chosen;
     try {
-      const { code, added } = ws.addCode(field.value, { draw });
-      ws.say(added ? `Coded “${code}”.` : `This answer already has “${code}”.`);
-      if (!added) { $('#codeError', body).textContent = `This answer already has “${code}”.`; field.focus(); }
+      const { code, added } = part ? ws.codePart(part, field.value, { draw, focus: 'codeField' }) : ws.addCode(field.value, { draw });
+      const already = part ? `These words already have “${code}”.` : `This answer already has “${code}”.`;
+      ws.say(added ? `Coded “${code}”${part ? ' in the part you chose' : ''}.` : already);
+      if (!added) { $('#codeError', body).textContent = already; field.focus(); }
       return added;
     } catch (error) {
       $('#codeError', body).textContent = error.message;
@@ -442,24 +432,16 @@ function wire(body, ws) {
   };
   field.oninput = () => { $('#codeError', body).textContent = ''; };
   // Esc leaves the field for the answer, so the move keys work again.
-  // Lane A, A2 follow-up (12 Dec): a long answer scrolls in its box; Page
-  // Down and Page Up read on from the code field, so the hands stay on the
-  // keys and the field keeps the focus (a single-line field has no use for
-  // them).
-  const box = $('.answerRead', body);
-  const pages = $('[data-page-keys]', body);
-  if (box && pages) pages.hidden = box.scrollHeight <= box.clientHeight + 1;
+  wireAnswerBox(body);
   field.onkeydown = (event) => {
-    if (box && (event.key === 'PageDown' || event.key === 'PageUp')) {
-      event.preventDefault();
-      box.scrollBy({ top: (event.key === 'PageDown' ? 0.8 : -0.8) * box.clientHeight });
-      return;
-    }
+    if (scrollAnswerBox(event, body)) return;
     if (event.key === 'Escape') $('.quote', body).focus({ preventScroll: true });
     if (event.key === 'Enter' && event.shiftKey) {
       event.preventDefault();
+      const part = ws.chosen;
       if (!add(false)) return;
       ws.focusNext('codeField'); // the next answer opens with the field ready
+      if (part) { ws.chosen = sentenceAfter(ws, part); ws.changed(); return; }
       if (listMode(ws)) ws.nextInList?.();
       else ws.goNextInMixedOrder();
     }

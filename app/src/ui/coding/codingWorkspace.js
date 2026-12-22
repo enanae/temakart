@@ -137,6 +137,7 @@ export class CodingWorkspace {
     this.picked = []; // loose codes pressed together (design round 28)
     this.peekCode = null; // the code whose small card is open on the answer
     this.part = null; // { anchor, end }: the sentences chosen in the answer (design round 6)
+    this.chosen = null; // the part the code field codes; null: the whole answer (readCode/chosenPart.js)
     this.bookCode = null; // the code shown in the Codebook tab
     this.bookPanel = null; // null, 'answers', 'example', 'merge' or 'split'
     this.memoWriting = null; // { key, draft }: the memo being written
@@ -455,6 +456,7 @@ export class CodingWorkspace {
     this.nearInFull.clear();
     this.peekCode = null;
     this.part = null;
+    this.chosen = null;
     if (this.memoWriting?.key.startsWith('answer|')) this.memoWriting = null;
     this.markRead(i);
     this.finishSpotCheck();

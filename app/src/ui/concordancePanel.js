@@ -12,6 +12,7 @@
 // button that counts it on its own.
 import { pressedWithModifier } from './keys.js';
 import { $, $$, esc } from './dom.js';
+import { markedTextHtml } from './shownText.js';
 import { attachCodeSuggest } from './codeSuggest.js';
 import { mayIdentify } from './shownText.js';
 import { keywordInContext, sortLines, splitUses, writtenOnly, ORDERS } from '../core/concordance.js';
@@ -120,8 +121,8 @@ function resultsHtml(ws, st, found) {
   };
   // Design round 61: on a search term's lines, a word around a use can be
   // pressed to add it to the term.
-  const ctx = isTerm(ws, st.word) ? addableHtml : esc;
-  const rows = lines.map((l) => `<tr tabindex="0" data-id="${esc(l.id)}" data-line-key="${esc(lineKey(l))}" data-focus="kwic-${esc(l.id)}-${l.at}">${pickCell(l)}<td class="before">${ctx(l.before)}</td><td class="word">${esc(l.match)}</td><td class="after">${ctx(l.after)}</td>${quoteCell(l)}${codeCell(l)}</tr>`).join('');
+  const ctx = isTerm(ws, st.word) ? addableHtml : (text) => markedTextHtml(ws.project, text);
+  const rows = lines.map((l) => `<tr tabindex="0" data-id="${esc(l.id)}" data-line-key="${esc(lineKey(l))}" data-focus="kwic-${esc(l.id)}-${l.at}">${pickCell(l)}<td class="before">${ctx(l.before)}</td><td class="word">${markedTextHtml(ws.project, l.match)}</td><td class="after">${ctx(l.after)}</td>${quoteCell(l)}${codeCell(l)}</tr>`).join('');
   const left = shownFound.uses - lines.length;
   const more = left > 0 ? `<button class="btn small show" id="kwicMore" data-focus="kwicMore">Show ${Math.min(SHOWN, left)} more of ${left}</button>` : '';
   return `${countHtml(st, splitUses(found, st.word, ws.project.formsOf(st.word)), isTerm(ws, st.word))}${coding ? codingFormHtml(ws, st) : ''}

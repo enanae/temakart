@@ -182,7 +182,7 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
 /* Round 14: the room the three moves have is the answer column's, not the
    window's (a sheet beside the work makes it narrower at any width). */
 .readBar{container:readbar/inline-size}
-@container readbar (max-width:460px){
+@container readbar (max-width:500px){
   .moveBar .btn.back .wideOnly{display:inline;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 /* Round 13: the memo count on the Memos button, as on Your codes. */
@@ -269,3 +269,12 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
 /* Round 21: a list the person asked for says so, with the way back. */
 .askedLine{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
 .askedLine p{margin:0}
+/* Plan 5, week 3 (route check): a long code name in Undo beside the meter took
+   the top bar to two rows, and the answer jumped 40 px when a code was added.
+   The bar keeps one row; Undo is cut, with its whole text in its title. */
+@media (min-width:1101px){
+  .top{flex-wrap:nowrap}
+  .brand,.privacy > :not(.undoLast,.how){flex:none}
+  .privacy{min-width:0;flex-wrap:nowrap}
+  .undoLast:not([hidden]){display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}

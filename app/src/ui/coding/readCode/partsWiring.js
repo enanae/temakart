@@ -2,18 +2,19 @@
 // responsibility in plan 2's code-health day (Lane A, 9 Dec).
 import { codesWholeAnswers } from '../../../core/methods.js';
 import { $, $$ } from '../../dom.js';
-import { isWholeSentences, selectSentences, sentencesCovering, sentencesOf } from '../parts.js';
-import { openCodeForm } from '../../selectionBar.js';
+import { isWholeSentences, sentencesCovering, sentencesOf } from '../parts.js';
+import { takeSelection } from '../../selectionBar.js';
+import { chooseCodePart, chooseSentences, wireCodeWhat } from './chosenPart.js';
 
 export const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 
 // Choosing sentences (design round 6, A2). A click on a sentence chooses
 // it, Shift+click chooses up to it; a drag still selects any words. On a
 // touch screen a tap selects one word, as before (selectionBar.js), and the
-// bar offers Whole sentence.
+// bar offers Whole sentence. A click beside the text goes back to the whole
+// answer.
 function choose(body, ws, s, extend, from = null) {
-  const anchor = from ?? (extend && ws.part ? ws.part.anchor : s);
-  if (selectSentences(body, anchor, s)) ws.part = { anchor, end: s };
+  return chooseSentences(body, ws, from ?? (extend && ws.part ? ws.part.anchor : s), s);
 }
 
 export function wireParts(body, ws) {
@@ -21,39 +22,34 @@ export function wireParts(body, ws) {
   if (codesWholeAnswers(ws.project.method)) { ws.partTools = null; return; }
   const quote = $('.quote', body);
   const answer = ws.answer(ws.current);
-  const count = sentencesOf(answer).length;
+  wireCodeWhat(body, ws);
   // What the selection bar asks of this screen.
   ws.partTools = {
     answerId: answer.id,
     isWhole: (place) => isWholeSentences(answer, place.from, place.to),
+    choose: (place, range) => chooseCodePart(body, ws, place, range),
+    toField: () => $('#codeField', body)?.focus(),
     widen: (place) => {
       const range = sentencesCovering(answer, place.from, place.to);
       if (range) choose(body, ws, range[1], false, range[0]);
-    },
-    // After Shift+Enter: the sentence after the one just coded.
-    next: () => {
-      const end = ws.part?.end ?? -1;
-      if (end + 1 >= count) { ws.say('That was the last sentence of this answer.'); return; }
-      choose(body, ws, end + 1, false);
-      ws.say(`Sentence ${end + 2} of ${count} chosen. Press C to code.`);
     },
   };
   let pointer = 'mouse';
   quote.addEventListener('pointerdown', (event) => { pointer = event.pointerType; });
   quote.addEventListener('click', (event) => {
-    if (pointer === 'touch') return;
+    if (pointer === 'touch' || event.target.closest('.notChecked')) return;
     const sentence = event.target.closest('[data-s]');
-    if (!sentence) return;
     const selection = document.getSelection();
     // A drag over words is the person's own selection: leave it.
     if (!event.shiftKey && selection && !selection.isCollapsed) return;
-    choose(body, ws, Number(sentence.dataset.s), event.shiftKey);
+    if (sentence) choose(body, ws, Number(sentence.dataset.s), event.shiftKey);
+    else if (ws.chosen) chooseCodePart(body, ws, null);
   });
 }
 
 // Keys on the answer: ↓ ↑ choose the next or previous sentence, Shift
-// takes more, C goes to the code field (for what is chosen, if anything). Returns whether
-// the key was used.
+// takes more, C goes to the code field, which codes what is chosen, or the
+// whole answer. Returns whether the key was used.
 export function partKey(event, body, ws) {
   if (!event.target.closest?.('.quote')) return false;
   const count = sentencesOf(ws.answer(ws.current)).length;
@@ -63,23 +59,22 @@ export function partKey(event, body, ws) {
     const step = key === 'ArrowDown' ? 1 : -1;
     const from = ws.part ? ws.part.end : (step > 0 ? -1 : count);
     const s = Math.max(0, Math.min(count - 1, from + step));
-    choose(body, ws, s, event.shiftKey);
     // Short survey answers offer no sentences to choose (design round 59).
-    if (!ws.part) { ws.say('Select words in the answer to choose part of it.'); return true; }
+    if (!choose(body, ws, s, event.shiftKey)) { ws.say('Select words in the answer to choose part of it.'); return true; }
     const n = ws.part.anchor === ws.part.end ? `Sentence ${s + 1} of ${count} chosen.` : `Sentences ${Math.min(ws.part.anchor, s) + 1} to ${Math.max(ws.part.anchor, s) + 1} of ${count} chosen.`;
     ws.say(`${n} Press C to code.`);
     return true;
   }
   if (key.toLowerCase() === 'c' && !event.shiftKey) {
     event.preventDefault();
-    // Round 76: C means "to the code field" on every screen. With a part
-    // chosen, the field codes that part; with none, the whole answer.
-    if (!openCodeForm()) document.querySelector('#codeField')?.focus();
+    takeSelection(); // words just selected, before the bar has opened
+    $('#codeField', body)?.focus();
     return true;
   }
-  if (key === 'Escape' && ws.part) {
-    ws.part = null;
+  if (key === 'Escape' && ws.chosen) {
     document.getSelection()?.removeAllRanges();
+    chooseCodePart(body, ws, null);
+    ws.say('The whole answer.');
     return true;
   }
   return false;

@@ -18,7 +18,7 @@ import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes
 import { sameName } from '../core/names.js';
 import { subjectsOf, byLine } from '../core/memos.js';
 import { markRailThings, WIDE } from './frameRail.js';
-import { uncheckedKeys, markedPiecesHtml, notCheckedTagHtml } from './shownText.js';
+import { checkWordsHtml, coveredIn, withUncheckedCovered } from './shownText.js';
 import { findingSubjects } from '../core/findings.js';
 
 // Design round 55, part 2: besides its categories, a kind writes about its
@@ -247,23 +247,21 @@ export function writingSideHtml(ws, known) {
   let list;
   if (view === 'answers') {
     const shown = all ? passages : passages.slice(0, SHOWN);
-    const keys = uncheckedKeys(ws);
-    list = shown.length ? `<ul class="reportQuotes sideList">${shown.map((p) => {
+    // The answers are the person's data (data-own, screenLoad), as in Reviewing themes and Charting.
+    list = shown.length ? `<ul class="reportQuotes sideList" data-own>${shown.map((p) => {
       const answer = byId.get(p.answerId);
-      const words = piecesText(quotePieces(piecesOfAnswer(deid, answer.id, answer.personId, answer.text), p)).trim().split(/\s+/);
+      const pieces = quotePieces(piecesOfAnswer(deid, answer.id, answer.personId, answer.text), p);
+      const words = piecesText(pieces).trim().split(/\s+/);
       const cut = words.length > SHOWN_WORDS ? `${words.slice(0, SHOWN_WORDS).join(' ')} …` : words.join(' ');
       // Second look (9 Dec, cause D): press the quote itself to use it; once
       // in the text it wears the theme's highlighter. The student line under
       // it opens the answer. (Two filled buttons on every quote before.)
-      // Week 3 re-measure: a name De-identify found and nobody checked is
-      // marked here too, where the quotes come from (design walk Q3, B).
-      const { html, marked } = markedPiecesHtml([{ text: cut }], keys);
-      const quote = `“${html}”`;
+      const quote = `“${esc(cut)}”`;
       const who = esc(ws.quoteWho?.(p.answerId) ?? 'the answer');
       const body = condensing(ws) ? `<blockquote>${quote}</blockquote>`
         : p.inText ? `<blockquote class="inText" style="${hlStyle(category.colour)}">${quote}<span class="small doneMark" role="status"> In the text</span></blockquote>`
           : `<button class="quotePick" data-use-quote="${esc(p.key)}" data-focus="use-${esc(p.key)}" title="Use as quote"><blockquote>${quote}</blockquote><span class="srOnly">, use as quote</span></button>`;
-      return `<li class="reportQuote">${body}${notCheckedTagHtml(ws, marked, `side-${esc(p.key)}`)}
+      return `<li class="reportQuote">${body}${checkWordsHtml(ws, coveredIn(pieces), `side-${esc(p.key)}`)}
         <button class="quoteWho small" data-open-answer="${esc(p.answerId)}">${who} <span aria-hidden="true">›</span><span class="srOnly">, open the answer</span></button></li>`;
     }).join('')}</ul>${passages.length > SHOWN ? `<button class="btn small show" data-side-all data-focus="sideAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${passages.length}`}</button>` : ''}`
       : `<p class="small">${emptyAnswers(ws, category)}</p>`;
@@ -307,7 +305,7 @@ export function wireWriting(body, ws, known, openAnswer) {
   ws.reportKnown = known;
   const redrawSide = () => {
     const side = $('#reportSide', body);
-    if (side && !matchMedia(NARROW).matches) { side.innerHTML = writingSideHtml(ws, known); wireSide(side, ws, known, openAnswer); }
+    if (side && !matchMedia(NARROW).matches) { side.innerHTML = withUncheckedCovered(ws, () => writingSideHtml(ws, known)); wireSide(side, ws, known, openAnswer); }
   };
   const focusTheme = (id) => {
     if (!id || ws.reportFocus === id) return;

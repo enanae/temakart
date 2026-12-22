@@ -405,7 +405,6 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 }
 /* Plan 4, week 3 (design walk Q3, B): a found word nobody checked, in a
    quote, marked where it is; the tag after the quote goes to De-identify. */
-.reportQuote u.notChecked{text-decoration:underline 2px var(--alert);text-underline-offset:3px}
 .notCheckedTag{--chip:var(--paper);--chipEdge:var(--alert);margin:2px 0 4px}
 /* Plan 4, week 3 (design walk Q2, A): a name not in a fixed codebook gets
    its "Add to the codebook" under the field as a list does (the sketch's

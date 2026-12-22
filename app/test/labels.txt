@@ -157,8 +157,6 @@ Code all answers	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); fiel
 Code all questions	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Code for the whole answer	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Code for the …	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
-Code for these words	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
-Code for these …	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Code from your codebook, or a new one	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Code interview and survey answers, with similar answers beside each one	plain: start screen line, names the first-version goal (Ane, 3 Dec)
 Code the answers	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
@@ -684,7 +682,6 @@ Show the words	guide (De-identify, Placeholder, Not identifying); plain words fo
 Show the … you said no to	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
 Show this run	plain: one run of the clustering
 Show uses	guide (Code the uses: one use is one occurrence of a search term; Search terms)
-Show words to check while reading	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
 Show … more	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Show … more of …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Showed similar answers for …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
@@ -728,8 +725,6 @@ Summative	field: Hsieh and Shannon 2005
 Summative content analysis	field: Hsieh and Shannon 2005
 Surprises for the theories you bring	field: Timmermans and Tavory 2012, surprising findings
 Swap A and B	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
-Switched off: show words to check while reading	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
-Switched on: show words to check while reading	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
 Switched when the computer helps to: …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
 Switched …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004), past tense of the action
 Tab	software: key name as printed on the keyboard
@@ -1578,7 +1573,7 @@ How you start (Hsieh and Shannon 2005)	field: Hsieh and Shannon 2005, two strate
 Mark relevant text first, then code	field: Hsieh and Shannon 2005, first strategy (highlight, then code)
 Code at once	field: Hsieh and Shannon 2005, second strategy (code immediately)
 How you start	field: Hsieh and Shannon 2005, two strategies for directed content analysis
-Condensed meaning unit for …	field: Graneheim and Lundman 2004
+Condensed meaning unit for part …	field: Graneheim and Lundman 2004
 Meaning units	field: Graneheim and Lundman 2004
 Not relevant …	field: Hsieh and Shannon 2005; Erlingsson and Brysiewicz 2017 (design round 64)
 To “…”, this answer is:	plain: the question beside the Not relevant reasons (design round 64, walk change 6)
@@ -1600,7 +1595,6 @@ Marked a meaning unit	field: Graneheim and Lundman 2004; audit trail line (desig
 Marked not relevant: … (…)	field: Hsieh and Shannon 2005; audit trail line (design round 64)
 Marked text as relevant, to code (…)	field: Hsieh and Shannon 2005; audit trail line (design round 64)
 Undo: …	software: Apple HIG and Microsoft menus name what Undo takes back ("Undo Typing"); design round 69
-Undo (Ctrl+Z)	software: the platform undo key on Windows and Linux (Cmd+Z on a Mac); design round 69
 Undid	plain: audit trail line for an undone change (audit trail: Lincoln and Guba 1985); design round 69
 Redid	plain: audit trail line for a change done again after Undo; design round 69
 Undone	software: spoken after an undo (WCAG 4.1.3 status message); design round 69
@@ -1741,7 +1735,6 @@ Theme to chart	field: Gale and colleagues 2013, stage 6, charting by theme (plan
 Add “…” to the codebook	plain: Krippendorff 2019; Neuendorf 2017, the codebook is fixed before the reliability test; a new code goes into it (plan 4 week 3)
 Another variable	field: Neuendorf 2017, variable in the codebook; Riffe and colleagues 2019 (plan 4 week 3)
 Another code or variable	field: Neuendorf 2017, variable in the codebook; code per guide
-Name not checked	plain: de-identification (Saunders, Kitzinger and Kitzinger 2015); a found word not checked in De-identify (plan 4 week 3)
 Integrating the categories	field: Charmaz 2014, theoretical integration from sorted memos and diagrams; replaces Storyline for the constructivist kind (plan 4 week 3, teachers)
 Codes, present or absent…	field: frequency table of binary codes, Neuendorf 2017 ch. 8; APA 7 table form (plan 4 week 3)
 Code saturation: new codes	field: Hennink, Kaiser and Marconi 2017, code saturation (new codes per run)
@@ -1752,3 +1745,13 @@ All …, ten in each box	plain: screen reader name for the boxes above a long li
 No answers coded yet.…	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021); … is the method’s rule (plan 5 week 2)
 A to Z ·	plain: how the list of initial codes is ordered while student counts are off (Charmaz 2014: frequency does not choose the focused codes)
 Does the answer fit?	plain: screen reader name for the choices on one answer in Reviewing themes, as the blind check's question (line “Does this answer fit “…”?”)
+Code for the chosen part of the answer	guide (Code, Part of an answer); screen reader name of the code field while a part is chosen (plan 5 week 3)
+Part of the answer	guide (Part of an answer): the code field's second choice (plan 5 week 3, option A of the design walk)
+What to code	plain: screen reader name of the two choices at the code field (plan 5 week 3)
+Click a sentence to choose it	plain: how a part of an answer is chosen, shown until a part is coded (plan 5 week 3)
+Add a code for these words	guide (Code)
+Select the words in the answer	plain: what to do where the answer has one sentence (plan 5 week 3)
+From the export check: …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004)
+Check … in De-identify	guide (De-identify): the way from a quote with words nobody has checked (plan 5 week 3)
+Coded segment	guide (Coded segment)
+In fewer words	field: Graneheim and Lundman 2004 (condensation: shortening while preserving the core)

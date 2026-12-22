@@ -1,10 +1,10 @@
 // Epic B2: answer text as it shows in the project, with each replaced word
 // as a placeholder tag. The tag has a grey edge, never highlighter fill,
-// and a screen reader hears "placeholder, person 1, hides a name". When
-// the person switches on "Show words to check while reading", words not
-// yet decided get a dotted line.
+// and a screen reader hears "placeholder, person 1, hides a name". A word
+// nobody has decided on is underlined wherever the answers are read, and
+// shows as a placeholder in the report and in saved files (plan 5, week 3).
 import { esc } from './dom.js';
-import { HIDES, findWords, keyOf, projectTexts, wordsToCheckIn } from '../core/deidentify.js';
+import { HIDES, capitalOnly, findWords, keyOf, projectTexts, wordsToCheckIn } from '../core/deidentify.js';
 import { paragraphId } from '../core/units.js';
 
 const tagHtml = (piece) => `<span class="placeholder"><span class="srOnly">placeholder, </span>${esc(piece.label)}<span class="srOnly">, hides ${esc(HIDES[piece.kind])}</span></span>`;
@@ -13,9 +13,9 @@ const tagHtml = (piece) => `<span class="placeholder"><span class="srOnly">place
 export const piecesHtml = (pieces) => pieces.map((piece) => (piece.label === undefined ? esc(piece.text) : tagHtml(piece))).join('');
 
 function plainHtml(deid, text, decorate) {
-  if (!deid.showToCheck || !deid.toCheck?.size) return decorate(text);
+  if (!deid.toCheck?.size) return decorate(text);
   return wordsToCheckIn(text, deid.toCheck).map((piece) => (piece.check
-    ? `<span class="toCheck">${decorate(piece.text)}<span class="srOnly"> (a word to check in De-identify)</span></span>`
+    ? `<u class="notChecked">${decorate(piece.text)}<span class="srOnly"> (not checked in De-identify)</span></u>`
     : decorate(piece.text))).join('');
 }
 
@@ -43,6 +43,17 @@ export function shownHtml(project, item, decorate = esc) {
 // while words are left. The rules run over every answer, so their result
 // is kept until the person's own words change.
 const found = new WeakMap();
+// The names of the method's own steps ("De-identify", "Familiarisation") are
+// no names of people, also when a memo writes them with a capital letter
+// (plan 5, week 3: they were covered in the report's memos).
+const stepWords = (ws) => new Set((ws.routeNav?.steps ?? []).flatMap((step) => step.label.split(/[^\p{L}\p{N}-]+/u)).map(keyOf));
+
+// The words the rules find now, for De-identify's own list.
+export function foundWords(ws) {
+  const ofSteps = stepWords(ws);
+  return findWords(projectTexts(ws.project, ws.corpus.units), ws.project.deid.own).filter((row) => !ofSteps.has(row.key));
+}
+
 // The words that may identify a student, from the rules over every text
 // of the project (epic B3 checks an export against them).
 export function wordRows(ws) {
@@ -51,7 +62,7 @@ export function wordRows(ws) {
   const own = [...deid.own, ...quotes.quotes.map((q) => q.note), report.draft ?? ''].join('\n');
   let kept = found.get(ws);
   if (!kept || kept.own !== own) {
-    kept = { own, rows: findWords(projectTexts(ws.project, ws.corpus.units), deid.own) };
+    kept = { own, rows: foundWords(ws) };
     found.set(ws, kept);
   }
   return kept.rows;
@@ -69,39 +80,37 @@ export function mayIdentify(ws, word) {
 
 export function refreshWordsToCheck(ws) {
   const { deid } = ws.project;
-  const kept = { rows: wordRows(ws) };
-  const left = kept.rows.filter((r) => !deid.isChecked(r.key)).map((r) => r.key);
-  deid.toCheck = deid.showToCheck ? new Set(left) : null;
+  const left = wordRows(ws).filter((r) => !deid.isChecked(r.key));
+  deid.toCheck = new Map(left.map((r) => [r.key, capitalOnly(r)]));
   ws.wordsLeft = left.length;
 }
 
-// Plan 4, week 3 (design walk Q3, option B; 7 of 19): a word in a quote
-// that De-identify found and nobody has checked is marked where it is,
-// with the way to De-identify after the quote (ecological interface
-// design: the state on the thing itself). Words not found are not marked.
-export function uncheckedKeys(ws) {
-  try { return new Set(wordRows(ws).filter((r) => !ws.project.deid.isChecked(r.key)).map((r) => r.key)); } catch { return new Set(); }
-}
-export function markedPiecesHtml(pieces, keys) {
-  let marked = 0;
-  const html = pieces.map((piece) => {
-    if (piece.label !== undefined) return piecesHtml([piece]);
-    if (!keys.size) return esc(piece.text);
-    return wordsToCheckIn(piece.text, keys).map((part) => {
-      if (!part.check) return esc(part.text);
-      marked += 1;
-      return `<u class="notChecked">${esc(part.text)}</u>`;
-    }).join('');
-  }).join('');
-  return { html, marked };
+// Text that is not one answer on its own (a line of a list, a passage), as
+// HTML with the words nobody has checked underlined.
+export const markedTextHtml = (project, text) => plainHtml(project.deid, text, esc);
+
+// Plan 5, week 3 (design walk with 18 simulated users and five experts):
+// on your own computer you read what was said; what goes into a text or a
+// file holds a placeholder until the word is checked. Draws or makes one of
+// those with every unchecked word covered, then puts the project's own
+// decisions back. make must finish at once: nothing waits inside it.
+export function withUncheckedCovered(ws, make) {
+  const { project } = ws;
+  const own = project.deid;
+  if (!wordRows(ws).some((r) => !own.isChecked(r.key))) return make();
+  project.deid = own.withUncheckedCovered(wordRows(ws), projectTexts(project, ws.corpus.units));
+  try { return make(); } finally { project.deid = own; }
 }
 
-// The tag after a marked quote, a way to De-identify (empty when nothing
-// is marked).
-export function notCheckedTagHtml(ws, marked, key) {
-  if (!marked) return '';
+// The words in a quote that are covered because nobody has checked them.
+export const coveredIn = (pieces) => new Set(pieces.filter((p) => p.unchecked).map((p) => p.key)).size;
+
+// The way from a quote with covered words to De-identify (empty when every
+// word is checked).
+export function checkWordsHtml(ws, covered, key) {
+  if (!covered) return '';
   const deid = ws.routeNav?.steps?.findIndex((st) => st.tool === 'deidentify') ?? -1;
-  return ` <button class="tag notCheckedTag" data-step="${deid}" data-focus="notChecked-${key}"${deid < 0 ? ' disabled' : ''}>${marked === 1 ? 'Name not checked' : `${marked} names not checked`}</button>`;
+  return ` <button class="tag notCheckedTag" data-step="${deid}" data-focus="notChecked-${key}"${deid < 0 ? ' disabled' : ''}>Check ${covered === 1 ? 'this word' : `${covered} words`} in De-identify</button>`;
 }
 
 // How many of the words found now are replaced: the count De-identify's list

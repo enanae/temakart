@@ -27,7 +27,8 @@ export function partsDecorator(ws, answer, { open = ws.peekCode, sentences: choo
   // after its words, the same number as its row under the answer.
   const numbered = choosing ? partsOf(answer, segments) : [];
   const numberOf = (s) => numbered.indexOf(s) + 1;
-  const cuts = new Set([...sentences.flatMap((s) => [s.start, s.end]), ...segments.flatMap((s) => [s.from, s.to]), ...(near ? [near.start, near.end] : [])]);
+  const chosen = choosing && ws.chosen?.answerId === answer.id ? ws.chosen : null; // plan 5, week 3: the part the code field codes
+  const cuts = new Set([...(chosen ? [chosen.from, chosen.to] : []), ...sentences.flatMap((s) => [s.start, s.end]), ...segments.flatMap((s) => [s.from, s.to]), ...(near ? [near.start, near.end] : [])]);
   let cursor = 0;
   const sentenceAt = (i) => sentences.findIndex((s) => s.start <= i && i < s.end);
   const stretch = (from, to) => {
@@ -40,7 +41,9 @@ export function partsDecorator(ws, answer, { open = ws.peekCode, sentences: choo
     const marked = near && near.start <= from && to <= near.end ? `<u class="near">${coded}</u>` : coded;
     const ending = numbered.filter((seg) => seg.to === to).map((seg) => partNumber(numberOf(seg))).join('');
     const s = sentenceAt(from);
-    return (s < 0 ? marked : `<span class="sent" data-s="${s}">${marked}</span>`) + ending;
+    const isChosen = chosen && chosen.from <= from && to <= chosen.to;
+    const shown = isChosen ? `<span class="chosenPart">${marked}</span>` : marked;
+    return (s < 0 ? shown : `<span class="sent" data-s="${s}">${shown}</span>`) + ending;
   };
   return (piece) => {
     const at = text.indexOf(piece, cursor);

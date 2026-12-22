@@ -85,15 +85,18 @@ export class WorkspaceCoding {
   // ---- coded segments (design round 6): part of the current answer ----
   // place: { answerId, from, to } in the answer's text (selectionBar.js).
   // inVivo: the name is the participant's own words (Code in vivo).
-  codePart(place, name, { inVivo = false } = {}) {
+  // draw: false when the caller draws the screen itself after it.
+  codePart(place, name, { inVivo = false, draw = true, focus = 'quote' } = {}) {
     const isNew = !this.project.findCode(name);
     const answer = this.answers[this.indexById.get(place.answerId)];
     const { from, to } = snapToWords(answer.text, place.from, place.to);
     const { code } = this.project.codeSegment(place.answerId, from, to, name);
     if (code === null) return { code: name.trim(), added: false };
     if (isNew) this.project.history.add(inVivo ? `Made the in vivo code “${code}”, from the words of answer ${place.answerId}` : `Made the code “${code}”`);
-    this.focusNext('quote');
-    this.changed();
+    this.chosen = null;
+    this.part = null;
+    this.focusNext(focus);
+    if (draw) this.changed();
     return { code, added: true };
   }
 

@@ -391,6 +391,15 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 /* Where the list of steps stands beside the work, it says which step this is and how many there are. */
 @media (min-width:1024px){.work:not(.atHome):has(> #routeList) .stepOf{display:none} .stepTop .helpBtn{margin-left:auto}}
 .stepMoves{display:flex;gap:8px;flex-wrap:wrap}
+/* Plan 5, week 3: Help stands on the title's row, at the far right, so the work starts 40 px higher. */
+@media (min-width:1024px){
+  .stepTop{display:contents}
+  .stepHead .stepOf{order:-1}
+  .stepTitle{flex:1 1 0}
+  .stepMoves{flex-wrap:nowrap}
+  .stepTop .helpBtn{order:1;margin-left:0}
+  #stepHead > .helpPanel,#stepHead > .stepSame,#stepHead > .nextWarn{order:2}
+}
 .stepSame{flex:1 1 100%;margin:0}
 /* Design round 23: one Help per screen. Explanations marked data-help are
    read in the panel under the title, never in place. */

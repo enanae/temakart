@@ -1,10 +1,10 @@
-// Epic B3: the check before every export. It looks at what the file will
-// hold, as it will hold it (placeholders already in), and lists two things:
-// words that may identify a student and that the person has not decided
-// on yet, and quotes from a group of fewer than five students when the
+// Epic B3: the check before every export. It looks at what the file would
+// hold with only the decided placeholders in, and lists two things: words
+// that may identify a student and that the person has not decided on yet
+// (the saved file shows them as placeholders, plan 5 week 3), and quotes from a group of fewer than five students when the
 // file names the group. It warns and never blocks; every choice goes in
 // the audit trail.
-import { wordsToCheckIn } from './deidentify.js';
+import { capitalOnly, wordsToCheckIn } from './deidentify.js';
 
 export const FEW_STUDENTS = 5;
 const AROUND = 40;
@@ -35,11 +35,10 @@ export function wordsLeft(rows, deid, outgoing) {
 // De-identify, so "Per" never flags "per"; words the person added count
 // in any case.
 function usesIn(text, row) {
-  const byCapital = /^\p{Lu}/u.test(row.word) && !row.reasons.includes('own');
   const uses = [];
   let at = 0;
-  for (const piece of wordsToCheckIn(text, new Set([row.key]))) {
-    if (piece.check && (!byCapital || /^\p{Lu}/u.test(piece.text))) uses.push({ start: at, word: piece.text });
+  for (const piece of wordsToCheckIn(text, new Map([[row.key, capitalOnly(row)]]))) {
+    if (piece.check) uses.push({ start: at, word: piece.text });
     at += piece.text.length;
   }
   return uses;

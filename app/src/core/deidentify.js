@@ -152,11 +152,18 @@ export function findWords(texts, own = []) {
     .sort((a, b) => b.uses - a.uses || a.key.localeCompare(b.key, 'nb'));
 }
 
+// Whether only the uses of a found word with a capital letter are that
+// word: so unless the person added it.
+export const capitalOnly = (row) => /^\p{Lu}/u.test(row.word) && !row.reasons.includes('own');
+
 // The words still to check in one text, for the marks while reading:
-// pieces { text, check }. keys: the keys not yet decided.
+// pieces { text, check }. keys: the keys not yet decided, a Set, or a Map
+// whose value says that only uses with a capital letter count ("Per" is a
+// name, "per" is not).
 export function wordsToCheckIn(text, keys) {
-  const found = everyWordIn(text).filter(({ word }) => keys.has(keyOf(word))).map(({ word, start }) => ({ start, end: start + word.length }));
-  for (const key of keys) if (/\s/u.test(key)) for (const { word, start } of phraseIn(text, key)) found.push({ start, end: start + word.length });
+  const counts = (word) => keys.has(keyOf(word)) && !(keys instanceof Map && keys.get(keyOf(word)) && !/^\p{Lu}/u.test(word));
+  const found = everyWordIn(text).filter(({ word }) => counts(word)).map(({ word, start }) => ({ start, end: start + word.length }));
+  for (const key of keys.keys()) if (/\s/u.test(key)) for (const { word, start } of phraseIn(text, key)) found.push({ start, end: start + word.length });
   found.sort((a, b) => a.start - b.start || b.end - a.end);
   const pieces = [];
   let at = 0;
@@ -218,12 +225,11 @@ const scopeOf = (personId) => personId ?? OWN_TEXT;
 // "[person 1]" in two students may hide two different people. label, when
 // the person has rewritten it, is used for every student instead.
 export class Deidentification {
-  // notIdentifying: { key: true }; own: [word or phrase].
-  // showToCheck: mark words not yet decided while reading (off by
-  // default). toCheck is worked out by the workspace and never saved.
-  constructor({ notIdentifying = {}, own = [], replaced = {}, showToCheck = false } = {}) {
+  // notIdentifying: { key: true }; own: [word or phrase]. toCheck, the
+  // words marked while reading (key: whether only its uses with a capital
+  // letter count), is worked out by the workspace and never saved.
+  constructor({ notIdentifying = {}, own = [], replaced = {} } = {}) {
     this.notIdentifying = { ...notIdentifying };
-    this.showToCheck = showToCheck;
     this.toCheck = null;
     this.own = [...own];
     this.replaced = structuredClone(replaced);
@@ -254,6 +260,26 @@ export class Deidentification {
     const entry = this.replace(row, texts);
     entry.byUse = {};
     return entry;
+  }
+
+  // Plan 5, week 3: a copy in which every word nobody has decided on shows
+  // as a placeholder too, for text that leaves the analysis (the report and
+  // saved files). rows: from findWords; texts: as given to findWords. The
+  // project's own decisions are not touched.
+  withUncheckedCovered(rows, texts) {
+    const copy = new Deidentification(this.toJSON());
+    for (const row of rows.filter((r) => !this.isChecked(r.key))) {
+      if (!copy.isReplaced(row.key)) copy.replace(row, texts);
+      copy.replaced[row.key].unchecked = true;
+    }
+    return copy;
+  }
+
+  // Whether one use of a replaced word shows as its placeholder. Decided
+  // use by use, an undecided use is covered only in the copy above.
+  #hides(entry, useId) {
+    if (!entry.byUse || useId === null) return true;
+    return entry.byUse[useId] === 'replace' || Boolean(entry.unchecked && !entry.byUse[useId]);
   }
 
   isByUse(key) { return Boolean(this.replaced[key]?.byUse); }
@@ -328,8 +354,7 @@ export class Deidentification {
     const found = [];
     for (const [key, entry] of Object.entries(this.replaced)) {
       for (const match of this.#matches(text, key)) {
-        if (entry.byUse && textId !== null && entry.byUse[`${textId}#${match.n}`] !== 'replace') continue;
-        found.push(match);
+        if (this.#hides(entry, textId === null ? null : `${textId}#${match.n}`)) found.push(match);
       }
     }
     found.sort((a, b) => a.start - b.start || b.end - a.end);
@@ -338,7 +363,7 @@ export class Deidentification {
     for (const { key, start, end } of found) {
       if (start < at) continue; // inside a longer phrase already replaced
       if (start > at) pieces.push({ text: text.slice(at, start) });
-      pieces.push({ label: this.labelFor(key, personId), kind: this.replaced[key].kind, key, start, end });
+      pieces.push({ label: this.labelFor(key, personId), kind: this.replaced[key].kind, key, start, end, ...(this.replaced[key].unchecked ? { unchecked: true } : {}) });
       at = end;
     }
     if (at < text.length) pieces.push({ text: text.slice(at) });
@@ -361,7 +386,7 @@ export class Deidentification {
     return entry.numbers[scope];
   }
 
-  toJSON() { return { notIdentifying: this.notIdentifying, own: this.own, replaced: this.replaced, showToCheck: this.showToCheck }; }
+  toJSON() { return { notIdentifying: this.notIdentifying, own: this.own, replaced: this.replaced }; }
 }
 
 // Whether a use has the capital letter the word was found by.

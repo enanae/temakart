@@ -6,7 +6,7 @@ import { deidCount } from './stepProgress.js';
 import { wordHeadOf } from './lexicon.js';
 import { $, $$, esc } from './dom.js';
 import { saveFile, datedName } from './saveFile.js';
-import { wordRows } from './shownText.js';
+import { withUncheckedCovered, wordRows } from './shownText.js';
 import { writeSheets } from '../file/workbook.js';
 import { projectTexts, REASONS } from '../core/deidentify.js';
 import { wordsLeft, smallGroups } from '../core/exportCheck.js';
@@ -203,14 +203,19 @@ const exportById = (id) => EXPORTS.find((e) => e.id === id);
 // thing in other formats.
 const formatsFor = (ws, context, id) => EXPORTS.filter((e) => (e.id === id || e.inside === id) && (!e.shown || e.shown(ws, context)) && !e.disabled?.(ws));
 
-// What the check finds in one export, as it stands now.
+const groupsLeftOut = (ws) => new Set(Object.entries(ws.project.report.smallGroups).filter(([, c]) => c === 'leave').map(([k]) => k));
+
+// The file to save: a word nobody has checked shows as a placeholder.
+const fileOf = (ws, entry, context) => withUncheckedCovered(ws, () => entry.make(ws, { ...context, leaveOut: groupsLeftOut(ws) }));
+
+// What the check finds in one export, as it stands now: the words are
+// looked for in the text as it is before unchecked words are covered.
 function checkOf(ws, entry, context) {
-  const leaveOut = new Set(Object.entries(ws.project.report.smallGroups).filter(([, c]) => c === 'leave').map(([k]) => k));
-  const made = entry.make(ws, { ...context, leaveOut });
+  const made = entry.make(ws, { ...context, leaveOut: groupsLeftOut(ws) });
   const words = wordsLeft(wordRows(ws), ws.project.deid, made.texts);
   const decided = ws.project.report.smallGroups;
   const groups = smallGroups(context.answers, made.quoted, context.groupNames).filter((g) => !decided[g.key]);
-  return { made, words, groups };
+  return { words, groups };
 }
 
 // The format chosen in an open check: the one pressed, else the first.
@@ -284,20 +289,27 @@ function checkHtml(ws, formats, context) {
     <h4 id="checkTitle" tabindex="-1" data-focus="checkTitle">Check before saving: ${esc(formats[0].label.toLowerCase())}</h4>
     ${formats.length > 1 ? choicePickHtml({ label: 'Format', attr: 'export-format', items: formats.map((f) => ({ value: f.id, text: f.format, on: f === entry })) }) : ''}
     ${entry.id === 'answers' && context.vectors ? vectorsHtml(ws, ws.corpus.vectors[0]?.length ?? 0) : ''}
-    ${left ? `<p class="small">${left} ${left === 1 ? 'thing' : 'things'} to look at. This check warns; it never stops you saving.</p>
+    ${left ? `<p class="small">${left} ${left === 1 ? 'thing' : 'things'} to look at. ${words.length ? 'A word not checked is saved as a placeholder.' : 'You can save the file as it is.'}</p>
       <ul class="checkList">${wordItems}${groupItems}</ul>` : '<p class="small">Nothing left to check in this file.</p>'}
     <p class="small">The file is saved only to this computer.</p>
-    <div class="nav"><button class="btn small go" data-save="${entry.id}" data-focus="save-${entry.id}">Save the file${left ? ' as it is' : ''}</button>
+    <div class="nav"><button class="btn small go" data-save="${entry.id}" data-focus="save-${entry.id}">Save the file${words.length ? ' with placeholders' : ''}</button>
     <button class="btn small" data-check-close data-focus="checkClose">Cancel</button></div></div>`;
 }
 
+// What the audit trail says about a file saved before everything in its
+// check was decided.
+function savedUnchecked(words, groups) {
+  const parts = [words && `${plural(words, 'word')} not checked, saved as ${words === 1 ? 'a placeholder' : 'placeholders'}`, groups && `${plural(groups, 'small group')} not decided on`].filter(Boolean);
+  return parts.length ? `From the export check: ${parts.join('; ')}` : '';
+}
+
 function save(ws, entry, context, after = () => {}) {
-  const { made, words, groups } = checkOf(ws, entry, context);
+  const { words, groups } = checkOf(ws, entry, context);
+  const made = fileOf(ws, entry, context);
   made.files.forEach(({ name, bytes, type }, i) => setTimeout(() => saveFile(name, bytes, type), i * 400));
   const name = made.files.map((f) => f.name).join(' and ');
-  const left = words.length + groups.length;
   ws.project.history.add(`Saved ${entry.label.toLowerCase()} (${made.held}) to this computer`,
-    { about: 'export', flag: left ? `Saved with ${left} ${left === 1 ? 'thing' : 'things'} from the export check not looked at` : '' });
+    { about: 'export', flag: savedUnchecked(words.length, groups.length) });
   ws.reportCheck = null;
   ws.reportSaved = name;
   const item = `export-${entry.inside ?? entry.id}`;
