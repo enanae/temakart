@@ -29,3 +29,13 @@ test('Mayring’s inductive kind says when no selection criterion is written', (
   ws.project.selection = { criterion: 'Statements about working across subjects', level: '' };
   assert.ok(!reportFacts(ws).includes('no selection criterion written'));
 });
+
+test('answers not read and codes with no definition are counted', () => {
+  const ws = reporting('qca', 'mayringInductive');
+  ws.project.codes.add('a1', 'working together');
+  assert.ok(reportFacts(ws).includes('1 of 1 code without a definition'));
+  const reading = reporting('ta', 'reflexive');
+  reading.answers.push({ id: 'a2', personId: 'p2', text: 'I read alone.' });
+  reading.project.familiarisation.seen.add('a1');
+  assert.ok(reportFacts(reading).some((fact) => /^1 of 2 (answer|student)s read$/.test(fact)), reportFacts(reading).join(' | '));
+});

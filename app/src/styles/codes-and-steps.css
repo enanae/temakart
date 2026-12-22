@@ -349,6 +349,7 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .reportStep{display:grid;gap:12px}.reportStep h2{margin:0}
 .reportProduct{display:grid;gap:12px;align-content:start;padding-top:4px}
 .reportProduct h3,.reportDraft h3{margin:0}
+.reportState{margin:0}
 .reportCat{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
 .reportCat h4{margin:0;display:flex;gap:8px;align-items:center;font-size:var(--t-body)}
 .reportCat p{margin:0}

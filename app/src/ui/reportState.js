@@ -4,7 +4,9 @@
 // results rest on, in each step's own count (stepProgress.js), and which
 // steps hold no work yet. Nothing is judged and nothing blocks.
 import { esc } from './dom.js';
-import { stepCount, stepProgress, isStarted, isView, unitOf } from './stepProgress.js';
+import { plural } from './plural.js';
+import { codebookCounts } from '../core/overview.js';
+import { familiarisationProgress, stepCount, stepProgress, isStarted, isView, unitOf } from './stepProgress.js';
 import { condenses } from './coding/meaningUnitsView.js';
 import { unitCounts } from '../core/meaningUnits.js';
 
@@ -33,6 +35,19 @@ function openCounts(ws) {
   }).filter(Boolean);
 }
 
+function readCount(ws) {
+  if (!stepsBefore(ws).some((step) => step.tool === 'familiarisation')) return '';
+  const { done, of, unit } = familiarisationProgress(ws);
+  return done && done < of ? `${number(done)} of ${number(of)} ${unit}s read` : '';
+}
+
+// Where the method keeps a codebook, a code is applied by its definition.
+function undefinedCount(ws) {
+  if (!stepsBefore(ws).some((step) => step.tool === 'codeCards')) return '';
+  const { codes, undefinedCodes } = codebookCounts(ws.project);
+  return undefinedCodes ? `${number(undefinedCodes)} of ${plural(codes, 'code')} without a definition` : '';
+}
+
 function condensedCount(ws) {
   if (!condenses(ws)) return '';
   const { units, condensed } = unitCounts({
@@ -49,14 +64,14 @@ function missingCriterion({ method, selection }) {
 }
 
 function uncomparedCoding({ coders }) {
-  return coders.recode && !coders.partner ? 'second coding not compared yet' : '';
+  return coders.recode && !coders.partner ? 'second coding not compared with the first yet' : '';
 }
 
 // The facts, in the order of the route; empty when every step is finished.
 export function reportFacts(ws) {
   const idle = stepsNotStarted(ws);
   const named = idle.length > MOST_NAMED ? `not started: ${idle.length} of ${stepsBefore(ws).length} steps` : `not started: ${idle.join(', ')}`;
-  return [missingCriterion(ws.project), condensedCount(ws), ...openCounts(ws), uncomparedCoding(ws.project), idle.length ? named : ''].filter(Boolean);
+  return [missingCriterion(ws.project), readCount(ws), undefinedCount(ws), condensedCount(ws), ...openCounts(ws), uncomparedCoding(ws.project), idle.length ? named : ''].filter(Boolean);
 }
 
 export function reportStateHtml(ws) {
