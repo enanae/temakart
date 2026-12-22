@@ -12,6 +12,11 @@ test('a thing is found in each of the app’s own wordings', () => {
   assert.deepEqual(values('Students with the theme, out of the 150 students read for coding'), { 'students read for coding': '150' });
 });
 
+test('a limit is not a count of the project', () => {
+  assert.deepEqual(values('2 of 5 groups have under 5 coded answers: too few to trust'), {});
+  assert.deepEqual(values('105 coded answers'), { 'answers coded': '105' });
+});
+
 test('students of a theme are read from cards, headings and one-column tables, not from groups', () => {
   const names = ['Sharing the work', 'Real problems'];
   assert.deepEqual(values('Sharing the work\n3 codes · 47 of 150 students', names), { 'students with “Sharing the work”': '47 of 150' });
