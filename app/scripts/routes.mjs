@@ -739,6 +739,9 @@ async function overviewAndMemos(page, run) {
   await press(page, run, 'Method');
   await sleep(600);
   await measure(page, run, 'Method panel');
+  // A row wider than a phone's screen zooms the whole page out (22 Dec).
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - screen.width);
+  if (wide > 1) run.problems.push(`the Method panel is ${wide} px wider than the screen`);
   // Over-budget screens round (9 Dec): over the work, the Method sheet is
   // modal: the work behind cannot be pressed, and the scrim closes it.
   if (await page.locator('.sheetScrim:not([hidden])').count()) {
