@@ -9,7 +9,7 @@
 import { $, $$, esc } from './dom.js';
 import { methodById, kindOf } from '../core/methods.js';
 import { stepStatus } from './stepStatus.js';
-import { passedSteps, stepState, NOT_STARTED } from './passedSteps.js';
+import { passedSteps, passedWithNothingDone, NOT_STARTED } from './passedSteps.js';
 import { deidCount, stepProgress, ringSvg, progressWords, isFull, isStarted, isView, sampleOf, stepCount, stepRule, unitOf } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
@@ -84,12 +84,15 @@ function fitLeftLines(container) {
   const count = (text) => text.split(/\s+/).filter(Boolean).length;
   const words = (el) => (el ? count(el.innerText ?? '') - $$('[data-own]', el).reduce((n, own) => n + count(own.innerText ?? ''), 0) : 0);
   const tooTall = () => Math.max(...[...route.children].filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect().bottom)) > window.innerHeight;
-  const overflows = () => tooTall() || words(document.querySelector('header.top')) + words(route) > FRAME_WORDS;
+  // The words are counted on arrival at a step only: a code more on the open
+  // step must not take a line away above it (stillness).
+  const arrival = leftOn.get(container);
+  const gaveWay = arrival.gaveWay;
+  const overflows = () => tooTall() || (!gaveWay && words(document.querySelector('header.top')) + words(route) > FRAME_WORDS);
   const lines = $$('.routeStep.left', container).map((b) => b.parentElement.querySelector('.stepMeasure')).filter((m) => m && !m.hidden);
-  for (const line of lines) {
-    if (!overflows()) return;
-    line.hidden = true;
-  }
+  const stepOf = (line) => line.parentElement.querySelector('.routeStep').dataset.step;
+  for (const line of lines) line.hidden = Boolean(gaveWay?.has(stepOf(line))) || overflows();
+  arrival.gaveWay = new Set(lines.filter((line) => line.hidden).map(stepOf));
   // Then the words "Not started", only where it pushes a long step name onto a
   // second line past a short window (ta/codebook at 1280 x 650); the heavier
   // ring stays, and a screen reader still hears the word. Round 23: in a
@@ -504,20 +507,22 @@ export function markRailThings(container, ws) {
 // the Overview's words, so both places say the same. Plan 5, week 1: the
 // others say "Not started", as the Overview and the report do.
 const notStartedWords = (ws, step) => (step.tool === 'deidentify' && ws.wordsLeft ? `${ws.wordsLeft} to check` : NOT_STARTED);
-const leftOn = new WeakMap(); // container -> { current, steps, left }
+const leftOn = new WeakMap(); // container -> { current, steps, left, untouched }
 const NOT_STARTED_MEANS = 'No work here yet, and you have gone on to a later step';
 function markLeft(container, ws) {
   const { steps, current } = ws.routeNav;
   const wide = matchMedia(WIDE).matches;
   // Worked out on arrival at a step, not on every press, so a row's line
-  // never appears under the pointer while coding (stillness, round 72).
+  // never appears under the pointer while coding (stillness, round 72). The
+  // first answer opened while coding counts as read in Familiarisation too.
   const was = leftOn.get(container);
-  const left = was && was.current === current && was.steps === steps ? was.left
-    : new Set(wide ? passedSteps(ws) : []);
-  leftOn.set(container, { current, steps, left });
+  const now = was && was.current === current && was.steps === steps ? was
+    : { current, steps, left: new Set(wide ? passedSteps(ws) : []), untouched: new Set(wide ? passedWithNothingDone(ws) : []) };
+  const { left, untouched } = now;
+  leftOn.set(container, now);
   for (const button of $$('.routeStep', container)) {
     const i = Number(button.dataset.step);
-    const untouchedHere = left.has(i) && !stepState(ws, steps[i])?.started; // design walk: from option B, said in words
+    const untouchedHere = untouched.has(i); // design walk: from option B, said in words
     button.classList.toggle('left', left.has(i));
     button.classList.toggle('notStarted', untouchedHere);
     $('.leftWords', button)?.remove();

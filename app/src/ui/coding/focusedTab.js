@@ -87,7 +87,7 @@ function recodeHtml(ws) {
   const { project } = ws;
   const { focused } = project;
   const title = '<h3 id="recodeTitle">2. Code the remaining answers</h3>';
-  if (!focused.chosen.length) return `${title}<p class="small">Choose at least one focused code first. Then you go through the answers that have no focused code, starting from the focused codes; new initial codes are still allowed (Charmaz 2014).</p>`;
+  if (!focused.chosen.length) return `${title}<p class="small">Choose at least one focused code first. Then you go through the answers without one, starting from the focused codes; new initial codes are still allowed (Charmaz 2014).</p>`;
   const left = remaining(ws);
   ws.focusedSkipped ??= new Set();
   const next = left.find((id) => !ws.focusedSkipped.has(id));
@@ -97,7 +97,7 @@ function recodeHtml(ws) {
   const uncoded = left.filter((id) => !project.codes.codesOf(id).length).length;
   const split = uncoded && uncoded < left.length ? `: ${number(left.length - uncoded)} coded, ${number(uncoded)} not coded` : '';
   const head = `${title}
-    <p class="small" role="status"><b>${plural(left.length, 'answer')} with no focused code yet</b>${split}${none ? ` · ${plural(none, 'answer')} where none fits` : ''}. Code them starting from the focused codes; a new initial code is still allowed.</p>`;
+    <p class="small" role="status"><b>${plural(left.length, 'answer')} with no focused code yet</b>${split}${none ? ` · ${plural(none, 'answer')} where none fits` : ''}. Start from the focused codes; new initial codes are still allowed.</p>`;
   if (!left.length) return `${head}<p>Every answer has a focused code or is marked “None fits”.</p>`;
   if (next === undefined) return `${head}<p>You skipped the ${plural(left.length, 'answer')} left.</p><button class="btn small" id="skippedAgain" data-focus="skippedAgain">Go through the skipped answers again</button>`;
   const i = ws.indexById.get(next);
