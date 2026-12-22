@@ -18,7 +18,7 @@ import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes
 import { sameName } from '../core/names.js';
 import { subjectsOf, byLine } from '../core/memos.js';
 import { markRailThings, WIDE } from './frameRail.js';
-import { checkWordsHtml, coveredIn, withUncheckedCovered } from './shownText.js';
+import { checkWordsHtml, coveredIn, mayIdentify, withUncheckedCovered } from './shownText.js';
 import { findingSubjects } from '../core/findings.js';
 
 // Design round 55, part 2: besides its categories, a kind writes about its
@@ -26,8 +26,11 @@ import { findingSubjects } from '../core/findings.js';
 // matrix's interpretation, each search term's meaning. These holders are
 // written with the same tool and lead the report.
 export function findingHolders(ws) {
-  return findingSubjects(ws.project).map((s) => ({ subject: s, holder: ws.project.findings.holder(s.id, s.name) }));
+  return findingSubjects(ws.project).map((s) => ({ subject: s, holder: ws.project.findings.holder(s.id, headingOf(ws, s)) }));
 }
+// A search term that may identify a student stands in its heading as a name
+// is written, so the heading gets the same placeholder as the text under it.
+const headingOf = (ws, { name, word }) => (word && mayIdentify(ws, word) ? name.replace(`“${word}”`, `“${word[0].toUpperCase()}${word.slice(1)}”`) : name);
 const holderOf = (ws, id) => ws.project.categories.byId(id) ?? findingHolders(ws).find((f) => f.subject.id === id)?.holder ?? null;
 const subjectOf = (ws, id) => findingHolders(ws).find((f) => f.subject.id === id)?.subject ?? null;
 const WRITE_WORDS = { analysis: 'Analysis', condensate: null };

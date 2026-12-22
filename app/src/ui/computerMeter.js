@@ -8,7 +8,7 @@ import { clock, firstClock, howFar, shareOfModel, shareOfEmbedding, MODEL_SHARE 
 
 const READY_MS = 4000;
 const KEPT = 'This file’s embeddings are kept in this browser as they are found, so after a reload the computer goes on from where it stopped.';
-const NOT_KEPT = 'This file’s embeddings are not kept: after a reload they are found again. Tick “Remember this file on this computer” when you open it to keep them.'; // "Similar answers ready" shows this long, then the meter leaves
+const NOT_KEPT = 'This file’s embeddings are not kept: after a reload they are found again. To keep them, tick “Remember this file on this computer” when you first open the file, or under Similar answers while they are being found.'; // "Similar answers ready" shows this long, then the meter leaves
 
 // A screen waits when it holds a waiting line, where similar answers will
 // appear. Six-week plan week 3: a tool greyed until they come (Most

@@ -64,7 +64,7 @@ test('fifth measure: the second visit before step 2 asks only the open question'
   assert.match(src, /before step 2` : 'Which method are you using\?'/);
   assert.match(src, /'Back to step 1'/);
   assert.match(src, /'Go to step 2'/);
-  assert.match(allCss(), /\.asking \.mthLeft,\.asking #expectBox\{display:none\}/);
+  assert.match(allCss(), /\.asking \.mthList,\.asking #expectBox\{display:none\}/);
 });
 
 // Returning-user walk (Lane C, 9 Dec): summative's ring key read

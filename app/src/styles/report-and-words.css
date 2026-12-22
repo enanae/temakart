@@ -101,8 +101,8 @@
 .mthPageHead h2{margin:4px 0 0;font-size:var(--t-large)}
 .mthPageHead .small{margin:0}
 @media (max-width:600px){
-  .methodChoice:not(.mthOnPage) #methodDetail{display:none}
-  .methodChoice.mthOnPage :is(.dataShape,.lede,#methodList,.titleRow h1){display:none}
+  .methodChoice:not(.mthOnPage) #methodDetail:not(:has(.dataShape)){display:none}
+  .methodChoice.mthOnPage :is(#methodList,.titleRow h1){display:none}
   .methodChoice.mthOnPage .titleRow{justify-content:flex-end}
   .methodChoice.mthOnPage #methodDetail{border:0;background:none;padding:0}
 }
@@ -434,3 +434,18 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .partPace{flex:1 1 0;min-width:220px}
 .partFoot > .show ~ .partPace{order:3;flex-basis:100%}
 @media (pointer:coarse){.partBox{min-height:44px;min-width:52px}}
+
+/* Plan 5, week 5: the report is the one step longer than the window, and its
+   way on (Draft and exports) scrolled away with the header. The header stays
+   at the top, on a white ground, with the panel beside the text under it. */
+@media (min-width:1024px){
+  .work:has(.reportStep) #stepHead{position:sticky;top:0;z-index:3;margin-top:-12px;padding-top:12px;background:var(--paper)}
+  .work:has(.reportStep) .report2 .reportSide{top:84px;max-height:calc(100vh - 96px)}
+}
+.outputTabs{margin:0 0 8px}
+.sheetOutputs .exportList{max-height:none}
+/* The tab above already names the part; the heading stays for a screen reader. */
+.sheetOutputs :is(#exportsTitle,#draftTitle){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.sheetOutputs .reportExports > p{margin-bottom:12px}
+.rememberOffer{margin-top:16px}
+.relateStep [data-pair-a]{white-space:normal;text-align:left;height:auto;max-width:100%}

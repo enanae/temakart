@@ -134,7 +134,7 @@ button.studentAnswer:focus-visible{outline:2px solid var(--ink);outline-offset:2
    similar answers are found carries the meter's bar along its foot, filled
    as far as the meter, so the reason is seen where the button is
    (Norman: knowledge in the world). Its title names it on hover. */
-.btn[title^="Waits for the similar answers"]:disabled{background-image:linear-gradient(var(--soft),var(--soft)),linear-gradient(var(--line),var(--line));background-size:calc((100% - 16px) * var(--found,0)) 3px,calc(100% - 16px) 3px;background-position:8px calc(100% - 5px),8px calc(100% - 5px);background-repeat:no-repeat}
+:is(.btn:disabled,.sideTabs button)[title^="Waits for the similar answers"]{background-image:linear-gradient(var(--soft),var(--soft)),linear-gradient(var(--line),var(--line));background-size:calc((100% - 16px) * var(--found,0)) 3px,calc(100% - 16px) 3px;background-position:8px calc(100% - 5px),8px calc(100% - 5px);background-repeat:no-repeat}
 
 /* Design round 35: the Draft and exports sheet. */
 .sheetOutputs h2{margin:0 0 8px}

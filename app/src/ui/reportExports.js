@@ -68,8 +68,8 @@ const EXPORTS = [
     id: 'quotesText',
     label: 'Findings as text',
     format: 'Text for Word (.txt)',
-    short: 'Each category or theme with its analysis and quotes in place, for Word; or the quotes alone, for Excel.',
-    about: 'Each category or theme with what sets it apart, its analysis with the quotes in place, and the quotes not placed yet, each with student and group. Opens in Word.',
+    short: 'Each category with its analysis and quotes in place, for Word; or the quotes alone, for Excel.',
+    about: 'Each category with what sets it apart, its analysis with the quotes in place, and the quotes not placed yet, each with student and group. Opens in Word.',
     make(ws, context) {
       const rows = quoteRows(ws.project, context);
       const text = findingsText(ws.project, rows, { title: productName(ws.project), groupNames: context.groupNames });

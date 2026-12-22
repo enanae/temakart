@@ -71,7 +71,7 @@ export function sheetClosed(close, sheet = null) {
 export function sheetBar(box) {
   const close = box.querySelector(':scope > .sheetClose, :scope > .sheetBar > .sheetClose');
   if (!close) return;
-  const title = box.querySelector(':scope > .titleRow, :scope > h2, :scope > * > h2:first-child');
+  const title = box.querySelector(':scope > .titleRow, :scope > h2, :scope > :not(.sheetBar) > h2:first-child');
   let bar = box.querySelector(':scope > .sheetBar');
   if (!bar) {
     bar = document.createElement('div');

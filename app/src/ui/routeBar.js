@@ -55,8 +55,10 @@ function stepHeadHtml(steps, current) {
 
 // The forward move's words: the label, then an arrow a screen reader
 // does not read (round 77: forward arrows after the label).
-export function setForward(button, label, description = '') {
-  button.innerHTML = `${esc(label)}<span aria-hidden="true"> →</span>`;
+const OUTPUTS = 'Draft and exports';
+
+export function setForward(button, label, { description = '', arrow = true } = {}) {
+  button.innerHTML = `${esc(label)}${arrow ? '<span aria-hidden="true"> →</span>' : ''}`;
   button.dataset.label = label;
   if (description) button.setAttribute('aria-description', description);
   else button.removeAttribute('aria-description');
@@ -73,9 +75,12 @@ function fillStepHead(container, steps, current) {
   same.hidden = !same.textContent;
   const next = $('#nextStep', container);
   const at = nextBuilt(steps, current);
-  next.hidden = at < 0;
   delete next.dataset.to;
-  if (at >= 0) setForward(next, `Next step: ${steps[at].label}`);
+  // Plan 5, week 5 (12 of 18 did not find the exports at the last step): the
+  // place that has held the way on at every step holds it here too, and
+  // opens the same sheet as the list of steps does.
+  // No arrow: it opens beside the report, not a next step.
+  setForward(next, at >= 0 ? `Next step: ${steps[at].label}` : OUTPUTS, { arrow: at >= 0 });
 }
 
 // Design round 58 follow-up (expert review GT22): at the last step of a
@@ -136,7 +141,7 @@ export function arriveAt(container, open, at, { byMouse = false } = {}) {
   announce.textContent = `${of ? `${of}, ` : ''}${name}.${said}`;
 }
 
-export function wireRoute(container, onStep, onOverview) {
+export function wireRoute(container, onStep, onOverview, onOutputs = () => {}) {
   const goBy = (event) => (at) => arriveAt(container, onStep, at, { byMouse: isMousePress(event) });
   // Re-read of round 21: a jump forward in the step list asks as Next does
   // (once per step, never blocks); going back never asks.
@@ -159,7 +164,7 @@ export function wireRoute(container, onStep, onOverview) {
     const current = Number($('.routeStep[aria-current]', container)?.dataset.step ?? -1);
     // A round that is due takes the slot (round 77): it names where it goes.
     const at = next.dataset.to ? Number(next.dataset.to) : nextBuilt(routeSteps(container), current);
-    if (at < 0) return;
+    if (at < 0) { onOutputs(); return; }
     if (warnBeforeNext(container, next, current, (pressed) => goBy(pressed)(at))) return;
     go(at);
   };
@@ -234,7 +239,7 @@ export class RouteNav {
     return home.screen === this.screen ? { tab: home.tab, view: home.view } : null;
   }
 
-  wire(container, ws) { wireRoute(container, (i) => this.open(i, ws), () => (ws.showOverview ? ws.showOverview() : ws.method?.overview?.())); }
+  wire(container, ws) { wireRoute(container, (i) => this.open(i, ws), () => (ws.showOverview ? ws.showOverview() : ws.method?.overview?.()), () => ws.projectBar?.open('outputs')); }
 
   open(i, ws) {
     this.show(i, ws);

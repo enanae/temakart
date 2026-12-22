@@ -42,7 +42,7 @@ test('no round once the first sample is done', () => {
 test('the forward move reads its label; the arrow after it is not read out', () => {
   const attrs = {};
   const button = { dataset: {}, setAttribute: (k, v) => { attrs[k] = v; }, removeAttribute: (k) => { delete attrs[k]; } };
-  setForward(button, 'Round 2: Codebook from theory', 'Your codes are kept');
+  setForward(button, 'Round 2: Codebook from theory', { description: 'Your codes are kept' });
   assert.equal(button.innerHTML, 'Round 2: Codebook from theory<span aria-hidden="true"> →</span>');
   assert.equal(attrs['aria-description'], 'Your codes are kept');
   setForward(button, 'Next step: Report');

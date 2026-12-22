@@ -35,7 +35,8 @@ import { answerHead } from './readCode/answerHead.js';
 import { codeWhatHtml, sentenceAfter, wireCodeWhat } from './readCode/chosenPart.js';
 import { answerMemos, chip, codeChips, codingForm, formOn, formSummary, peekCard, valueRows } from './readCode/form.js';
 import { yourCodes } from './readCode/yourCodes.js';
-import { waitingAttrs } from '../computerWait.js';
+import { WAITS, waitingAttrs } from '../computerWait.js';
+import { wireRememberOffer } from '../rememberChoice.js';
 import { bringDecisionsIntoView, codeToApply, drawNear, hasSentences, hiddenHelpHtml, showNearSentences, similarBox, varietyBar } from './readCode/similar.js';
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
@@ -122,8 +123,13 @@ const machineOn = (ws) => usesVariables(ws.project.method) && ws.routeNav?.step?
 // its tab, which says why they are hidden.
 const waitsToBeAsked = (ws) => !ws.similarVisible && !ws.sampleBlind;
 
+// Plan 5, week 5 (coming back): while the similar answers are still being
+// found, a project that has codes opens on them, not on an empty panel. It
+// is settled once per visit, so the panel never changes view by itself.
+const opensOnSimilar = (ws) => ws.project.help === HELP.WHILE && (ws.similarReady() || !ws.project.codes.names().length);
+
 function sideView(ws) {
-  const fallback = formOn(ws) ? 'codes' : ws.project.help === HELP.WHILE ? 'similar' : 'codes';
+  const fallback = formOn(ws) ? 'codes' : (ws.sideOpening ??= opensOnSimilar(ws) ? 'similar' : 'codes');
   if (ws.sideView === 'student' && studentPages(ws).length < 2) return fallback;
   if (ws.sideView === 'machine') return fallback;
   const view = ws.sideView ?? fallback;
@@ -133,7 +139,11 @@ function sideView(ws) {
 function sidePanel(ws) {
   const view = sideView(ws);
   const codes = ws.project.codes.countsByStudent((id) => ws.studentOf(id)).length;
-  const tab = (id, label) => `<button role="tab" id="side-${id}"${id === 'similar' ? ' data-computer="similar"' : ''} class="${view === id ? 'on' : ''}" aria-selected="${view === id}" aria-controls="sidePanel" data-side="${id}" data-focus="side-${id}">${label}</button>`;
+  // While the panel shows your codes, the other tab carries the same thin bar
+  // as the greyed tools until its answers are found, so you can see when.
+  const finding = view !== 'similar' && !waitsToBeAsked(ws) && !ws.similarReady() && !ws.meaningStatus?.error;
+  const similarAttrs = ` data-computer="similar"${finding ? ` title="${WAITS}"` : ''}`;
+  const tab = (id, label) => `<button role="tab" id="side-${id}"${id === 'similar' ? similarAttrs : ''} class="${view === id ? 'on' : ''}" aria-selected="${view === id}" aria-controls="sidePanel" data-side="${id}" data-focus="side-${id}">${label}</button>`;
   const pages = studentPages(ws).length;
   const student = pages > 1 ? tab('student', `This student <span class="n">${pages}</span>`) : '';
   const form = formOn(ws);
@@ -525,6 +535,7 @@ function wire(body, ws) {
       ws.render();
     };
   }
+  wireRememberOffer(body, ws.corpus.keepChoice);
   $('#openHere', body)?.addEventListener('click', () => ws.openSimilarHere());
   $('#openForGood', body)?.addEventListener('click', () => ws.openSimilarForGood());
   $('#sealAgain', body)?.addEventListener('click', () => ws.sealSimilar());

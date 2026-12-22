@@ -6,6 +6,7 @@
 import { buildParagraphUnits } from './units.js';
 import { findAllNeighbours } from './neighbours.js';
 import { Corpus } from './corpus.js';
+import { KeepChoice } from './keepChoice.js';
 import { paragraphKeys, recallParagraphs, rememberParagraphs, forgetParagraphs } from './rememberedReadings.js';
 import { recallNeighbours, rememberNeighbours } from './keptResults.js';
 import { FirstUnits } from './firstUnits.js';
@@ -69,31 +70,47 @@ const lengthOf = (texts, indexes) => [...indexes].reduce((sum, i) => sum + texts
 // mayKeep: a promise; nothing is written to this browser before it resolves
 // (the reading starts while the method is chosen, before there is saved work
 // to own what is kept).
+// onForget(): called when the person takes back a choice made while waiting.
+// choice: the choice to remember, made after the file was opened (KeepChoice).
 // Returns true when the corpus has its meaning, false when it was left.
 // readings: where readings are kept (this browser's store); tests pass their own.
 const BROWSER_READINGS = { recall: recallParagraphs, remember: rememberParagraphs, forget: forgetParagraphs };
 
-export async function findMeaning(corpus, { model, remembering, owner, stillWanted = () => true, onKeep = () => {}, readings = BROWSER_READINGS, first = new FirstUnits(), mayKeep = Promise.resolve() }, progress) {
+export async function findMeaning(corpus, { model, remembering, owner, stillWanted = () => true, onKeep = () => {}, readings = BROWSER_READINGS, first = new FirstUnits(), mayKeep = Promise.resolve(), onForget = () => {}, choice = new KeepChoice() }, progress) {
   const texts = corpus.units.map((u) => u.text);
   const keys = await paragraphKeys(await model.modelId(), texts);
   if (remembering === false) await readings.forget(keys, owner);
   const vectors = remembering === false ? texts.map(() => null) : await readings.recall(keys);
   const missing = texts.map((_, i) => i).filter((i) => !vectors[i]);
-  const keep = remembering === true || (remembering === null && missing.length < texts.length);
+  let keep = remembering === true || (remembering === null && missing.length < texts.length);
   if (keep) mayKeep.then(onKeep);
   progress.keeping(keep);
 
   vectors.forEach((vector, i) => { corpus.found[i] = vector; });
+
+  // What is written to this browser, one after the other, so that a choice
+  // taken back is never overtaken by a batch still being written.
+  let keeping = mayKeep;
+  const rememberUnits = (units) => {
+    const read = units.map((i) => corpus.found[i]);
+    keeping = keeping.then(() => readings.remember(units.map((i) => keys[i]), read, owner));
+  };
+  choice.follow((on) => {
+    keep = on;
+    progress.keeping(on);
+    corpus.keptBy = on ? owner : null;
+    if (on) { keeping = keeping.then(onKeep); rememberUnits(texts.map((_, i) => i).filter((i) => corpus.found[i])); }
+    else keeping = keeping.then(() => Promise.all([readings.forget(keys, owner), onForget()]));
+  });
 
   if (!missing.length) progress.recalled();
   else {
     // Design round 40: when the file is remembered, each batch is kept as
     // soon as it is read, so a reload goes on from where it stopped
     // (round 13: 44% fell to 20% after a reload, "did I lose something?").
-    let keeping = mayKeep;
     const onBatch = (units, read) => {
       units.forEach((i, k) => { corpus.found[i] = read[k]; });
-      if (keep) keeping = keeping.then(() => readings.remember(units.map((i) => keys[i]), read, owner));
+      if (keep) rememberUnits(units);
     };
     const kept = 1 - lengthOf(texts, missing) / (lengthOf(texts, texts.keys()) || 1);
     const read = await readWithModel(model, texts, missing, progress, stillWanted, { kept, onBatch, first, firstShare: () => first.share(texts, (i) => Boolean(corpus.found[i])) });
@@ -101,7 +118,8 @@ export async function findMeaning(corpus, { model, remembering, owner, stillWant
     if (!read) return false;
     missing.forEach((i, k) => { vectors[i] = read[k]; });
   }
-  if (keep) await mayKeep.then(() => readings.remember(keys, vectors, owner));
+  if (keep) rememberUnits(texts.map((_, i) => i));
+  await keeping;
 
   const owners = corpus.units.map((u) => u.personId);
   const key = keep ? await neighboursKey(keys, owners) : null;

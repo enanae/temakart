@@ -162,7 +162,7 @@ function togetherView(ws, measure, against, { pick, askQuestion, question, isRea
   const head = `<tr><th scope="col">${esc(measure.name)}${inQuestion}</th>${tab.columns.map((c) => `<th scope="col">${against.yesNo ? `${esc(c)}: ${esc(against.name)}` : esc(c)}</th>`).join('')}</tr>`;
   const rows = tab.rows.map((r) => `<tr><th scope="row">${measure.yesNo ? '' : `<span class="valueNo">${r.number}</span> `}${esc(r.label)}</th>${r.counts.map((n, k) => `<td>${n}${percentOf(n, tab.totals[k])}</td>`).join('')}</tr>`).join('');
   const foot = `<tr><th scope="row">Answers in the column</th>${tab.totals.map((n) => `<td>${n}</td>`).join('')}</tr>`;
-  return `${backHtml()}<div class="cmpTop"><div><h2>${esc(measure.name)} with ${esc(against.name)}</h2><span class="small">Answers read for coding that have both, out of the answers in each column; % of the column</span></div></div>
+  return `${backHtml()}<div class="cmpTop"><div><h2>${esc(measure.name)} with ${esc(against.name)}</h2><span class="small">Coded answers that have both, out of the answers in each column; % of the column</span></div></div>
     <div class="variablePick">${pick}${askQuestion}</div>
     <div class="variablePick"><span class="small">Columns</span>${againstPick(ws, measure, against)}</div>
     <div class="gridWrap" tabindex="0" role="region" aria-label="${esc(measure.name)} with ${esc(against.name)}"><table class="cmp crossTab"><caption class="srOnly">${esc(measure.name)} with ${esc(against.name)}: answers with both</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>
@@ -229,7 +229,7 @@ function fewHtml(ws, groups, list, isRead, question, questions) {
   const few = totals.filter((n) => n < 5).length;
   if (few * 2 < groups.length) return '';
   const allQuestions = question !== null && questions.length > 1 ? ' <button class="btn small" data-all-questions data-focus="allQuestions">Count all questions</button>' : '';
-  return `<p class="small fewNote">${few} of ${plural(groups.length, 'group')} have under 5 answers read for coding: too few to trust. Choose a grouping with fewer groups.${allQuestions}</p>`;
+  return `<p class="small fewNote">${few} of ${plural(groups.length, 'group')} have under 5 coded answers: too few to trust. Choose a grouping with fewer groups.${allQuestions}</p>`;
 }
 
 // With no hypothesis written first, every test here is exploratory (Tukey
@@ -246,7 +246,7 @@ function overviewHtml(ws, groups, list) {
     ${askQuestion ? `<div class="variablePick">${askQuestion}</div>` : ''}
     ${fewHtml(ws, groups, list, isRead, question, questions)}
     <ul class="varTiles" data-arrows aria-label="Variables">${tiles}</ul>
-    <p data-help="All variables by group">Every variable and code by group, as small pictures of the same kind, so you see where groups differ before you open one (Tufte 1983). The shades are only a guide to where to look; the counts, 95 % intervals and the test your hypotheses planned are in the table a tile opens. A hatched cell is a group with no answers read for coding.</p>`;
+    <p data-help="All variables by group">Every variable and code by group, as small pictures of the same kind, so you see where groups differ before you open one (Tufte 1983). The shades are only a guide to where to look; the counts, 95 % intervals and the test your hypotheses planned are in the table a tile opens. A hatched cell is a group with no coded answers.</p>`;
 }
 
 // The variables are the step's things in the step list (8 Dec: the step
@@ -288,8 +288,8 @@ export function variablesView(ws, groups) {
   // variable, under the total they are left out of.
   const empty = tab.noValue?.some((n) => n > 0)
     ? `<tr class="noValueRow"><th scope="row">No value <span class="small">(not in the % or the test)</span></th>${tab.noValue.map((n) => `<td>${n}</td>`).join('')}</tr>` : '';
-  const foot = `${median}<tr><th scope="row">${measure.yesNo ? 'Answers read for coding' : 'Answers with a value'}</th>${tab.totals.map((n) => `<td>${n}</td>`).join('')}</tr>${empty}`;
-  return `${backHtml()}<div class="cmpTop"><div><h2>${esc(measure.name)} by group</h2><span class="small">${measure.ordinal ? 'Values in order, lowest first. ' : ''}Answers${measure.yesNo ? ' with the code' : ' with each value'}, out of those ${measure.yesNo ? 'read for coding' : 'with a value'} in each group; % of the column</span></div></div>
+  const foot = `${median}<tr><th scope="row">${measure.yesNo ? 'Coded answers' : 'Answers with a value'}</th>${tab.totals.map((n) => `<td>${n}</td>`).join('')}</tr>${empty}`;
+  return `${backHtml()}<div class="cmpTop"><div><h2>${esc(measure.name)} by group</h2><span class="small">${measure.ordinal ? 'Values in order, lowest first. ' : ''}Answers${measure.yesNo ? ' with the code' : ' with each value'}, out of those ${measure.yesNo ? 'coded' : 'with a value'} in each group; % of the column</span></div></div>
     <div class="variablePick">${pick}${askQuestion}</div>
     <div class="gridWrap" tabindex="0" role="region" aria-label="${esc(measure.name)} by group"><table class="cmp crossTab"><caption class="srOnly">${esc(measure.name)} by group: answers per value</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>
     ${verdictHtml(ws, tab, comparisonOf(ws, measure, null, question), 'answer', `${measure.name} by ${ws.compareBy.join(' and ')}${question !== null ? ` in ${ws.corpus.questionName(question) || String(question)}` : ''}`, isRead)}`;

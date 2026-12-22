@@ -768,10 +768,12 @@ async function overviewAndMemos(page, run) {
     // project sheet, beside Memos, reachable before the last step.
     await press(page, run, 'Draft and exports');
     await sleep(600);
-    if (!(await page.locator('#projectOutputs:not([hidden]) #draftText').isVisible())) run.problems.push('Draft and exports did not show the methods section draft');
-    else if (!(await page.locator('#projectOutputs [data-export]').count())) run.problems.push('Draft and exports shows no export');
-    else run.seen.add('Draft and exports sheet');
+    if (!(await page.locator('#projectOutputs:not([hidden]) [data-export]').count())) run.problems.push('Draft and exports shows no export');
     await measure(page, run, 'Draft and exports sheet');
+    await openDraft(page);
+    if (!(await page.locator('#projectOutputs #draftText').isVisible())) run.problems.push('Draft and exports did not show the methods section draft');
+    else run.seen.add('Draft and exports sheet');
+    await measure(page, run, 'Draft and exports sheet, draft');
     await page.keyboard.press('Escape');
     await sleep(300);
     await page.locator('[data-home-step]').first().click();
@@ -852,6 +854,12 @@ async function walkFilled(page, run, device) {
   }
 }
 
+// The sheet opens on the exports; the draft is the tab beside them.
+async function openDraft(page) {
+  await page.locator('#output-draft').click();
+  await sleep(300);
+}
+
 // Plan 5, week 1: the same thing has the same number on every step, on the
 // Overview and in the methods section draft.
 async function checkOneNumber(page, run, name, numbers) {
@@ -861,6 +869,8 @@ async function checkOneNumber(page, run, name, numbers) {
   await page.getByRole('button', { name: /Draft and exports/ }).filter({ visible: true }).first().click();
   await sleep(600);
   await numbers.read('Draft and exports');
+  await openDraft(page);
+  await numbers.read('Methods section draft');
   await page.keyboard.press('Escape');
   await page.locator('[data-home-step]').first().click();
   for (const problem of numbers.problems()) run.problems.push(`${name}: not one number: ${problem}`);

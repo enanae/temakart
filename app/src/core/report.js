@@ -84,17 +84,19 @@ const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 // The product's name for this project. called: the method's word for a
 // group of codes, such as "themes".
-export function productName(project) {
+// planned: before the work starts (the method choice), where what is not
+// made yet is what the method asks for, not something missing.
+export function productName(project, { planned = false } = {}) {
   const profile = profileOf(project);
   // Week 5 (3 of 3 evaluators, quant teacher): the heading names agreement
   // only once a second coder's coding is in; until then it says so.
-  if (WITHOUT_AGREEMENT[profile] && !hasSecondCoder(project)) return WITHOUT_AGREEMENT[profile];
+  if (WITHOUT_AGREEMENT[profile] && !planned && !hasSecondCoder(project)) return WITHOUT_AGREEMENT[profile];
   // Plan 4, week 3 (teachers): the constructivist kind in Charmaz's words.
   if (project.method?.id === 'gt' && project.method.kind === 'constructivist') return 'Theoretical categories, how they relate, and the memos by date';
   if (PRODUCTS[profile]) return PRODUCTS[profile];
   // Check walk of round 16 cause 4: Graneheim and Lundman's report is led
   // by the themes (latent content), then the categories.
-  if (project.method?.id === 'qca' && project.method.kind === 'graneheim') return project.findings?.themes?.length ? 'Themes and categories with quotes' : 'Categories with quotes';
+  if (project.method?.id === 'qca' && project.method.kind === 'graneheim') return planned || project.findings?.themes?.length ? 'Themes and categories with quotes' : 'Categories with quotes';
   return `${capital(project.method?.called ?? 'themes')} with quotes`;
 }
 

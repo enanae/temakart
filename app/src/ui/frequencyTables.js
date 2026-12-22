@@ -12,6 +12,9 @@ import { measures, crossTab, appliesTo } from '../core/variables.js';
 import { questionsOf, questionOf, questionPickHtml } from './coding/variablesView.js';
 
 const percent = (n, total) => (total ? ((100 * n) / total).toFixed(1) : '');
+// What a percentage is out of stands with it (plan 5, week 5: one coded
+// answer read as 50 % of the file).
+const percentHead = (total) => (total ? `% of ${total.toLocaleString('en-GB')}` : '%');
 const overNote = (what) => `<span class="small overNote">An answer can have more than one ${what}, so the % add to more than 100.</span>`;
 
 function tableHtml(ws, measure, tab, question) {
@@ -28,14 +31,14 @@ function tableHtml(ws, measure, tab, question) {
   // The rows are the person's values and their counts, read by position
   // (data-own, screenLoad; week 3: the Report's tables at real size).
   return `<table class="freqTable"><caption>${caption}${over}</caption>
-    <thead><tr><th scope="col">${measure.yesNo ? 'Code' : 'Value'}</th><th scope="col">n</th><th scope="col">%</th></tr></thead>
-    <tbody data-own>${rows}</tbody><tfoot><tr><th scope="row">${measure.yesNo ? 'Answers read for coding' : 'Total'}</th><td>${total}</td><td>${over ? '' : total ? '100.0' : ''}</td></tr>${empty}</tfoot></table>`;
+    <thead><tr><th scope="col">${measure.yesNo ? 'Code' : 'Value'}</th><th scope="col">n</th><th scope="col">${percentHead(total)}</th></tr></thead>
+    <tbody data-own>${rows}</tbody><tfoot><tr><th scope="row">${measure.yesNo ? 'Coded answers' : 'Total'}</th><td>${total}</td><td>${over ? '' : total ? '100.0' : ''}</td></tr>${empty}</tfoot></table>`;
 }
 
 // Plan 4, week 3 (real size: 60 one-code tables, 11 screens): codes that
 // are present or absent go in one table, a row per code with the answers
 // that have it, as a thesis prints binary codes (Neuendorf 2017, ch. 8).
-// The total is the answers read for coding, the same for every row.
+// The total is the coded answers, the same for every row.
 function codesTableHtml(ws, list, tabs, question) {
   const total = tabs[0]?.totals[0] ?? 0;
   const rows = list.map((m, k) => {
@@ -45,8 +48,8 @@ function codesTableHtml(ws, list, tabs, question) {
   const sum = list.reduce((n, m, k) => n + tabs[k].rows[0].counts[0], 0);
   const caption = `Codes, present or absent${question !== null ? ` · ${esc(ws.corpus.questionName(question) || String(question))}` : ''}${sum > total ? overNote('code') : ''}`;
   return `<table class="freqTable"><caption>${caption}</caption>
-    <thead><tr><th scope="col">Code</th><th scope="col">n</th><th scope="col">%</th></tr></thead>
-    <tbody data-own>${rows}</tbody><tfoot><tr><th scope="row">Answers read for coding</th><td>${total}</td><td></td></tr></tfoot></table>`;
+    <thead><tr><th scope="col">Code</th><th scope="col">n</th><th scope="col">${percentHead(total)}</th></tr></thead>
+    <tbody data-own>${rows}</tbody><tfoot><tr><th scope="row">Coded answers</th><td>${total}</td><td></td></tr></tfoot></table>`;
 }
 
 export function frequencyTablesHtml(ws) {

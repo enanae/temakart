@@ -125,7 +125,7 @@ function findingsHtml(ws) {
   const rows = findingHolders(ws).filter(({ holder }) => oneAtATime(ws) && holder.id !== focus);
   const open = findingHolders(ws).filter(({ holder }) => !oneAtATime(ws) || holder.id === focus);
   return `${latentPlaceHtml(ws)}${rows.length && writeRowHtml(ws, rows[0].holder, '') ? `<ol class="writeRows">${rows.map(({ holder }) => writeRowHtml(ws, holder, esc(holder.name))).join('')}</ol>` : ''}${open.map(({ subject, holder }, i) => `<section class="reportCat finding${ws.reportFocus === holder.id ? ' writing' : ''}" aria-labelledby="finding-${i}" data-writing="${esc(holder.id)}">
-    <h4 id="finding-${i}">${esc(holder.name)}</h4>
+    <h4 id="finding-${i}">${esc(ws.project.deid.shown(holder.name, null))}</h4>
     ${writingHtml(ws, holder, [], (q, where, placedIn) => quoteHtml(ws, q, where, placedIn), subject.prompt)}</section>`).join('')}`;
 }
 
@@ -273,10 +273,9 @@ export function renderReportStep(body, ws) {
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>
       <p data-help="Analysis">Under each of your ${esc(ws.project.method?.called ?? 'themes')}, write what it shows, with its quotes inside the text (Braun and Clarke 2006: extracts embedded in an analytic narrative). The panel beside shows the one you are writing: Use as quote puts a coded answer where your cursor was; Use in the text copies a memo in as a paragraph you can edit, and the memo stays as written. Quotes stay linked to their answers, so placeholders from De-identify show in them. Findings as text, under Draft and exports, saves it all for Word.</p>`
     : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${mainOf(ws.project) === MAIN.TABLES ? '' : countsSwitchHtml(ws)}</div>${reportStateHtml(ws)}${productHtml(ws, context)}</section>`}
-    ${condensing(ws) ? '' : `${showsTable(ws) ? '<div class="nav"><button class="btn show" id="reportTable" data-focus="reportTable">Analysis table</button></div>' : ''}`}</div>`);
+</div>`);
   wireReport(body, ws);
   if (writesHere(ws)) wireWriting(body, ws, answersOf(ws), (answerId) => openQuoted(ws, { answerId, from: 0 }));
-  $('#reportTable', body)?.addEventListener('click', () => openAnalysisTable(ws));
 }
 
 // Malterud's condensation before any code group exists (rule 0, show, don't
@@ -315,26 +314,40 @@ function contextOf(ws) {
 // other kinds that code text.
 export const showsTable = (ws) => Boolean(ws.project.method) && rulesFor(ws.project).judges === JUDGES.PART;
 
-// Opens Draft and exports at the analysis table.
-export function openAnalysisTable(ws) {
-  const head = document.getElementById('tableHead');
-  if (head) { head.focus(); return; } // the sheet is open already
-  ws.tableWanted = true;
-  ws.projectBar?.open('outputs');
+// Plan 5, week 5: on a coded project the exports stood under a draft and an
+// analysis table of 1,114 rows, 16 laptop screens down. The sheet now shows
+// one of its parts at a time, and opens on the exports, or on the part last
+// open on this visit.
+const OUTPUTS = Object.freeze({
+  exports: { label: 'Exports', html: (ws, context) => `<section class="reportExports">${exportsHtml(ws, context)}</section>`, wire: wireExports },
+  draft: { label: 'Methods section draft', html: (ws) => `<section class="reportDraft">${draftHtml(ws)}</section>`, wire: (box, ws, context, after) => wireDraft(box, ws, after) },
+  table: {
+    label: 'Analysis table',
+    shown: showsTable,
+    html: (ws, context) => `<section class="reportTable" id="analysisTable" aria-labelledby="tableHead">${withUncheckedCovered(ws, () => analysisTableHtml(ws, context))}</section>`,
+    wire: wireAnalysisTable,
+  },
+});
+
+const outputsOf = (ws) => Object.keys(OUTPUTS).filter((id) => OUTPUTS[id].shown?.(ws) ?? true);
+const openOutput = (ws) => (outputsOf(ws).includes(ws.outputsPart) ? ws.outputsPart : 'exports');
+
+function outputTabsHtml(ws, open) {
+  const tab = (id) => `<button role="tab" id="output-${id}" class="${id === open ? 'on' : ''}" aria-selected="${id === open}" aria-controls="outputPart" data-output="${id}" data-focus="output-${id}">${OUTPUTS[id].label}</button>`;
+  return `<div class="seg outputTabs" role="tablist" aria-label="Draft and exports" data-arrows>${outputsOf(ws).map(tab).join('')}</div>`;
 }
 
 export function renderOutputs(box, ws, draw) {
   const context = contextOf(ws);
+  const open = openOutput(ws);
   box.innerHTML = `<h2 tabindex="-1">Draft and exports</h2>
-    <section class="reportDraft">${draftHtml(ws)}</section>
-    ${showsTable(ws) ? `<section class="reportTable" id="analysisTable" aria-labelledby="tableHead">${withUncheckedCovered(ws, () => analysisTableHtml(ws, context))}</section>` : ''}
-    <section class="reportExports">${exportsHtml(ws, context)}</section>`;
+    ${outputTabsHtml(ws, open)}
+    <div id="outputPart" role="tabpanel" aria-labelledby="output-${open}">${OUTPUTS[open].html(ws, context)}</div>`;
   const after = (focus) => { draw(); if (focus) box.querySelector(`[data-focus="${CSS.escape(focus)}"]`)?.focus(); };
-  wireDraft(box, ws, after);
-  if (showsTable(ws)) wireAnalysisTable(box, ws, context, after);
-  // After the sheet puts focus on its heading: the table comes into view.
-  if (ws.tableWanted) { ws.tableWanted = false; setTimeout(() => $('#tableHead', box)?.focus(), 0); }
-  wireExports(box, ws, context, after);
+  for (const tab of $$('[data-output]', box)) {
+    tab.onclick = () => { ws.outputsPart = tab.dataset.output; after(tab.dataset.focus); };
+  }
+  OUTPUTS[open].wire(box, ws, context, after);
 }
 
 function wireReport(body, ws) {

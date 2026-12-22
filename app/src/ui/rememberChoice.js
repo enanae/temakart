@@ -18,6 +18,17 @@ export const rememberChoiceHtml = () => `<p class="keptAlways small"><span class
   <span class="small" id="rememberNote">${REMEMBER_SHORT}</span></span></label>
   <p data-help="Remember this file on this computer">${REMEMBER_HELP}</p>`;
 
+// Coming back to a file that is not kept (plan 5, week 5): the same choice,
+// where the person waits for what it would save. Unticked, never asked
+// again in a box of its own, and gone once the similar answers are ready.
+export const rememberOfferHtml = (choice) => (choice?.offered ? `<label class="toggle remember rememberOffer"><input type="checkbox" id="rememberNow" data-focus="rememberNow" aria-describedby="rememberNowNote"${choice.on ? ' checked' : ''}><span><b>Remember this file on this computer</b>
+  <span class="small" id="rememberNowNote">Next time the similar answers are ready in seconds. Keeps a copy of the file in this browser: its answer text, embeddings and similar answers. Tick it only on your own computer. You can delete the copy on the start page.</span></span></label>` : '');
+
+export function wireRememberOffer(container, choice) {
+  const box = $('#rememberNow', container);
+  if (box) box.onchange = () => choice.set(box.checked);
+}
+
 // Wires the box inside container. isRemembered(answers) resolves true when
 // this browser already keeps a reading of these answers; the box then
 // starts ticked, unless the person has already ticked or unticked it.
