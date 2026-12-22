@@ -89,7 +89,7 @@ function onlySampleBox(ws) {
 // "N of 108 read": three numbers in two units. The sentence names no
 // number; the sample's count beside Code the sample is the one, in "read".
 function fileHolds(kept) {
-  return `The coding file holds, for each ${kept ? 'sample answer' : 'answer'} you have read, its id, your codes and a check that you both have the same answer; never its text or memos.`;
+  return `The coding file holds, for each ${kept ? 'sample answer' : 'answer'} you have read, its id, your codes and a check that you both have the same answer. Your codebook, judgements and memos go with it; the answers themselves do not.`;
 }
 
 function savePart(ws) {
@@ -102,7 +102,7 @@ function savePart(ws) {
     ${samplePart(ws)}
     <p class="small">${fileHolds(kept)}</p>
     ${onlySampleBox(ws)}
-    <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have read, the answer id, your codes and a check that you both have the same answer. It never holds answer text or memos. Once you start the sample, it holds only the sample’s answers.</p>
+    <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have read, the answer id, your codes and a check that you both have the same answer. Your codebook, your judgements and all your memos go with it, and a memo can quote an answer. Names show as placeholders, also the ones not checked yet; search terms go as you typed them. The answers themselves never go in it. Once you start the sample, it holds codes only for the sample’s answers.</p>
     <label class="cardField"><span>Your name or initials, so the two files can be told apart</span>
       <input class="field" id="coderName" data-focus="coderName" value="${esc(ws.project.coders.me)}" autocomplete="off" maxlength="40"></label>
     <div class="nav"><button class="btn small make" id="saveCoding" data-focus="saveCoding"${seen || checks ? '' : ' disabled'}>Export my coding file</button>

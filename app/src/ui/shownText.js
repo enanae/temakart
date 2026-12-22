@@ -6,6 +6,7 @@
 import { esc } from './dom.js';
 import { HIDES, capitalOnly, findWords, keyOf, projectTexts, wordsToCheckIn } from '../core/deidentify.js';
 import { paragraphId } from '../core/units.js';
+import { coveredSheets, namesSheet } from '../core/partnerFile.js';
 
 const tagHtml = (piece) => `<span class="placeholder"><span class="srOnly">placeholder, </span>${esc(piece.label)}<span class="srOnly">, hides ${esc(HIDES[piece.kind])}</span></span>`;
 
@@ -104,6 +105,14 @@ export function withUncheckedCovered(ws, make) {
   if (!wordRows(ws).some((r) => !own.isChecked(r.key))) return make();
   project.deid = own.withUncheckedCovered(wordRows(ws), projectTexts(project, ws.corpus.units));
   try { return make(); } finally { project.deid = own; }
+}
+
+// The sheets of a file for a second coder, as they may leave this computer.
+// make: builds them as written; secret: from the data file's fingerprints.
+export async function sheetsForPartner(ws, make, secret) {
+  const { sheets, names } = withUncheckedCovered(ws, () => coveredSheets(ws.project, make()));
+  const extra = await namesSheet(ws.project, names, secret);
+  return extra ? [...sheets, extra] : sheets;
 }
 
 // The words in a quote that are covered because nobody has checked them.

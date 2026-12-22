@@ -135,9 +135,10 @@ export function codebookFileSheets(project, { fingerprint, answers, withQuoting 
   const about = [
     ['What this is', 'A codebook from temakart, to send to a second coder. Import it on the Codebook step.'],
     ['What it holds', `${codes.length} ${codes.length === 1 ? 'code' : 'codes'} with their definitions and coding rules, the answer id of each example, the method settings, ${project.studiedWords?.length ? `the search terms and their words (${project.studiedWords.length}), ` : ''}and ${memos.length} ${memos.length === 1 ? 'memo' : 'memos'} on codes.`],
-    ['What it never holds', 'Answer text, which answers have which codes (your coding), or the embeddings of the answers.'],
+    ['What it never holds', 'The answers themselves, which answers have which codes (your coding), or the embeddings of the answers.'],
     ['Memos that quote an answer', quotingLine],
     ['De-identification', deidLine(deid)],
+    ['Names in it', NAMES_LINE],
     ['Examples', 'An example is named by its answer id (the cell or row in the data file), so your partner sees the answer in their own copy of the file.'],
     [KEY.fingerprint, fingerprint],
     ['About the fingerprint', 'A short code made from the data file, so your partner’s app can check that you both have the same file. The text cannot be read back from it.'],
@@ -162,9 +163,12 @@ export function codebookFileSheets(project, { fingerprint, answers, withQuoting 
   return sheets;
 }
 
+// What both files for a second coder say about names (core/partnerFile.js).
+export const NAMES_LINE = 'In codes, definitions, rules, categories and memos, a word that was replaced in De-identify, or found there and not checked yet, shows as a placeholder. Codes, categories and patterns with one are listed on their own sheet with a fingerprint, so that the two of you get the same ones matched. Search terms are as they were typed.';
+
 function deidLine(deid) {
   const count = deid?.sheet ? deid.sheet.rows.length - 1 : 0;
-  const decided = count ? `${count} de-identification ${count === 1 ? 'decision' : 'decisions'}, each word named only by a fingerprint that needs the data file to match, so no word from the answers is in this file.` : 'No de-identification decisions.';
+  const decided = count ? `${count} de-identification ${count === 1 ? 'decision' : 'decisions'}, each word named only by a fingerprint that needs the data file to match, so the words themselves are not in it.` : 'No de-identification decisions.';
   const own = deid?.ownLeftOut ? ` ${deid.ownLeftOut} ${deid.ownLeftOut === 1 ? 'word or phrase' : 'words or phrases'} typed in by the person who made the file could not go in without the words themselves; they tell their partner which.` : '';
   return decided + own;
 }

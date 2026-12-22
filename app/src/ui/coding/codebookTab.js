@@ -42,7 +42,7 @@ function sharePanel(ws) {
     <p class="small">Left out unless you tick it. The file says which you chose.</p>` : '';
   return `<div class="bookForm sharePanel" role="group" aria-labelledby="shareTitle">
     <h3 id="shareTitle">A codebook file for a second coder</h3>
-    <p>It holds your ${plural(codes, 'code')} with their definitions and coding rules, the answer id of each example, your de-identification decisions${memos ? `, your method settings and ${plural(memos, 'memo')} on codes` : ' and your method settings'}. Each de-identified word is named only by a fingerprint, so the words themselves stay out. It never holds answer text, which codes you applied to which answers, or the embeddings of the answers.</p>
+    <p>It holds your ${plural(codes, 'code')} with their definitions and coding rules, the answer id of each example, your de-identification decisions${memos ? `, your method settings and ${plural(memos, 'memo')} on codes` : ' and your method settings'}. Names in it show as placeholders, also the ones not checked yet${ws.project.studiedWords.length ? '; your search terms go as you typed them' : ''}. It never holds the answers themselves, which codes you applied to which answers, or the embeddings of the answers.</p>
     ${tick}
     ${ownDecided ? `<p class="small">${plural(ownDecided, 'word or phrase', 'words or phrases')} you typed in yourself on the De-identify step cannot go in without the words themselves. Tell your partner which, so they can add them.</p>` : ''}
     <p data-help="Share with a second coder">Your partner opens the same data file in their own browser and imports this file on the Codebook step. A fingerprint of the data file goes with it, so their app can check that you both have the same file.</p>

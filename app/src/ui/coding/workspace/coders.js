@@ -7,6 +7,8 @@ import { RELIABILITY, addTheirs } from '../../../core/coders.js';
 import { codingFileSheets, readCodingFile, sameInterviewFile, restoreOwnCoding, bringInPartner, disagreements, settle, setOverlap, setSample, recodeSample, undoRecode, compareWithFirstCoding, defaultSampleSize, sampleProgress, usedInEarlierRounds, setBar } from '../../../core/coders.js';
 import { readSheets } from '../../../file/workbook.js';
 import { writeSheets } from '../../../file/workbook.js';
+import { inOwnWords } from '../../../core/partnerFile.js';
+import { sheetsForPartner } from '../../shownText.js';
 import { saveFile, datedName } from '../../saveFile.js';
 
 export class WorkspaceCoders {
@@ -29,7 +31,7 @@ export class WorkspaceCoders {
     const fingerprints = await this.fingerprints();
     const sample = this.project.coders.sample;
     const only = sample && (this.coderOnlySample ?? true) ? new Set(sample.ids) : null;
-    const sheets = codingFileSheets(this.project, { fingerprints, coder: this.project.coders.me, only });
+    const sheets = await sheetsForPartner(this, () => codingFileSheets(this.project, { fingerprints, coder: this.project.coders.me, only }), fingerprints.secret);
     const answers = sheets[0].rows.length > 1 ? new Set(sheets[0].rows.slice(1).map(([id]) => id)).size : 0;
     const name = datedName(`coding-${this.project.coders.me || 'mine'}`.replace(/[^\p{L}\p{N}-]+/gu, '-'));
     saveFile(name, writeSheets(sheets));
@@ -43,8 +45,9 @@ export class WorkspaceCoders {
   // Reads a coding file; returns it, or null after showing what went wrong.
   async readCodingFileFrom(fileName, buffer) {
     try {
-      const file = readCodingFile(readSheets(buffer));
-      const check = sameInterviewFile(await this.fingerprints(), file);
+      const fingerprints = await this.fingerprints();
+      const file = readCodingFile(await inOwnWords(this.project, readSheets(buffer), fingerprints.secret));
+      const check = sameInterviewFile(fingerprints, file);
       if (!check.same) {
         const differ = check.onlyTheirs + check.changed;
         this.codersReport = { error: `“${fileName}” was made with a different data file, or another version of it: ${plural(differ, 'answer')} ${differ === 1 ? 'differs' : 'differ'}. Open the same data file as the coder who made it, then try again.` };

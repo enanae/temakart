@@ -10,7 +10,7 @@ import { compareFingerprints } from './fingerprint.js';
 import { codeAgreement, codesOfBoth, variableAgreement } from './agreement.js';
 import { usesVariables, appliesTo, questionsOfVariable } from './variables.js';
 import { DEFAULT_OVERLAP, hasParts, partsDiffer, segmentAgreement, segmentsIn } from './segmentAgreement.js';
-import { codebookSheet, searchTermsSheet, readCodebook, aboutPairs, ABOUT_SHEET, ABOUT_KEYS, methodLabel, isoDay } from './codebookFile.js';
+import { codebookSheet, searchTermsSheet, readCodebook, aboutPairs, NAMES_LINE, ABOUT_SHEET, ABOUT_KEYS, methodLabel, isoDay } from './codebookFile.js';
 import { sampleLine, sampleSet } from './codingSample.js';
 // The reliability sample and recoding it yourself live in codingSample.js
 // (code-health day, plan 2 Lane B); they are still reached through here.
@@ -30,7 +30,9 @@ const HEAD = Object.freeze({ id: 'Answer id', fingerprint: 'Answer fingerprint',
 // What this project keeps about the two coders: the name or initials this
 // coder puts in the coding file, and (from F3) the partner's coding.
 export class CoderWork {
-  constructor({ me = '', partner = null, decisions = {}, alphaOn = false, overlap = DEFAULT_OVERLAP, sample = null, recode = null, bar = null, earlier = [], tested = null, added = [], groupings = {}, alone = false } = {}) {
+  constructor({ me = '', partner = null, decisions = {}, alphaOn = false, overlap = DEFAULT_OVERLAP, sample = null, recode = null, bar = null, earlier = [], tested = null, added = [], groupings = {}, alone = false, sent = {} } = {}) {
+    // { name: the form it has in files for a second coder } (partnerFile.js).
+    this.sent = { ...sent };
     // Round 16, side by side: { partnerCategoryName: { choice, reason, at } },
     // one record per difference in how the codes were grouped.
     this.groupings = { ...groupings };
@@ -66,7 +68,7 @@ export class CoderWork {
 
   static fromJSON(json) { return new CoderWork(json ?? {}); }
 
-  toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn, overlap: this.overlap, sample: this.sample, recode: this.recode, bar: this.bar, earlier: this.earlier, tested: this.tested, added: this.added, groupings: this.groupings, alone: this.alone }; }
+  toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn, overlap: this.overlap, sample: this.sample, recode: this.recode, bar: this.bar, earlier: this.earlier, tested: this.tested, added: this.added, groupings: this.groupings, alone: this.alone, sent: this.sent }; }
 }
 
 // The answers this coder looked at: read for coding, or coded
@@ -133,8 +135,9 @@ export function codingFileSheets(project, { fingerprints, coder = '', at = Date.
   const about = [
     ['What this is', 'One coder’s coding from temakart. The other coder imports it on the Second coder step; you can also import your own again on a computer that does not keep your work.'],
     ['What it holds', `For ${ids.length} ${ids.length === 1 ? 'answer' : 'answers'} looked at: the answer id, a fingerprint of the answer and its codes (an empty code means the answer was read and not coded). A code on part of an answer has Start and End: where the part starts and ends in the answer, counted in characters. Also the codebook: ${codes} ${codes === 1 ? 'code' : 'codes'} with definitions, coding rules, the answer id of each example and the category each code is grouped into.`],
-    ['What it never holds', 'Answer text, or the embeddings of the answers.'],
-    ['Judgements, patterns and memos', 'Every judgement (an account placed, a summary charted, an answer that fits, supports or contradicts) with who made it, named patterns with their answer ids, and your memos with their dates. Your own words in it are de-identified.'],
+    ['What it never holds', 'The answers themselves, or their embeddings. A memo or a condensed meaning unit can quote an answer.'],
+    ['Judgements, patterns and memos', 'Every judgement (an account placed, a summary charted, an answer that fits, supports or contradicts) with who made it, named patterns with their answer ids, and your memos with their dates.'],
+    ['Names in it', NAMES_LINE],
     ['About the fingerprints', 'A fingerprint is a short code made from an answer’s id and text, so the app can check that both coders coded the same answers. The text cannot be read back from it. Someone who guessed a very short answer word for word could check the guess against it.'],
     [KEY.coder, coder.trim()],
     [KEY.answers, String(ids.length)],
