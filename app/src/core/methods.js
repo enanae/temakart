@@ -150,7 +150,7 @@ export const GROUPS = Object.freeze([
 // is fixed before all answers are coded; a code added after the agreement
 // test is not covered by it (Neuendorf 2017, ch. 6). The field does not
 // offer a new code, and the hint says what one would cost.
-const FIXED_CODEBOOK = Object.freeze({ hint: 'Code with the codebook you tested. A new code changes the codebook, and the agreement test no longer covers it (Neuendorf 2017).', field: 'Code from your codebook' });
+const FIXED_CODEBOOK = Object.freeze({ hint: 'Code with the codebook. A new code changes it, and an agreement test no longer covers it (Neuendorf 2017).', field: 'Code from your codebook' });
 
 export const METHODS = Object.freeze([
   {

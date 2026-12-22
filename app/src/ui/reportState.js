@@ -8,6 +8,7 @@ import { plural } from './plural.js';
 import { codebookCounts } from '../core/overview.js';
 import { familiarisationProgress, stepCount, unitOf } from './stepProgress.js';
 import { stepState } from './passedSteps.js';
+import { groupWords } from '../core/methods.js';
 import { meaningUnitCounts } from './coding/meaningUnitsView.js';
 import { definesCodes } from './coding/codeDefinitions.js';
 import { unmetInReport } from '../core/methodChecks.js';
@@ -50,6 +51,15 @@ function undefinedCount(ws) {
   return undefinedCodes ? `${number(undefinedCodes)} of ${plural(codes, 'code')} without a definition` : '';
 }
 
+// Where codes are grouped, the ones left outside every group. Grounded
+// theory leaves codes out on purpose, once the focused ones are chosen.
+function ungroupedCount(ws) {
+  const { method } = ws.project;
+  if (method?.id === 'gt' || !stepsBefore(ws).some((step) => step.tool === 'categories')) return '';
+  const { codes, categories, loose } = codebookCounts(ws.project);
+  return categories && loose ? `${number(loose)} of ${plural(codes, 'code')} in no ${groupWords(method).one}` : '';
+}
+
 function condensedCount(ws) {
   const { units, condensed } = meaningUnitCounts(ws);
   return units && condensed < units ? `${number(condensed)} of ${number(units)} meaning units condensed` : '';
@@ -65,7 +75,7 @@ export function reportFacts(ws) {
   const toCheck = ws.wordsLeft && stepsBefore(ws).some((step) => step.tool === 'deidentify') ? `${plural(ws.wordsLeft, 'word')} to check` : '';
   const idle = stepsNotStarted(ws).filter((label) => !toCheck || stepsBefore(ws).find((step) => step.label === label).tool !== 'deidentify');
   const named = idle.length > MOST_NAMED ? `not started: ${idle.length} of ${stepsBefore(ws).length} steps` : `not started: ${idle.join(', ')}`;
-  return [toCheck, readCount(ws), undefinedCount(ws), condensedCount(ws), ...openCounts(ws), uncomparedCoding(ws.project), ...unmetInReport(ws.project, ws.answers), idle.length ? named : ''].filter(Boolean);
+  return [toCheck, readCount(ws), undefinedCount(ws), ungroupedCount(ws), condensedCount(ws), ...openCounts(ws), uncomparedCoding(ws.project), ...unmetInReport(ws.project, ws.answers), idle.length ? named : ''].filter(Boolean);
 }
 
 export function reportStateHtml(ws) {
