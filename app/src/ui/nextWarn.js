@@ -21,6 +21,8 @@ export function emptyWords(tool) {
 // count: stepCount's answer; rule: stepRule's answer for it.
 export function warnWords(count, rule) {
   if (!count || !count.of || count.done / count.of >= FAR) return '';
+  // Answers opened with no code on any of them: coding has not begun.
+  if (count.coded === 0) return `No answers coded yet.${rule ? ` ${rule[0].toUpperCase()}${rule.slice(1)}.` : ''}`;
   const verb = count.verb ?? (count.end.includes('read') ? 'read' : 'coded');
   const unit = count.of === 1 ? count.unit : count.units ?? `${count.unit}s`;
   const said = `${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')} ${unit} ${verb} so far.`;

@@ -9,7 +9,6 @@ import { codebookCounts } from '../core/overview.js';
 import { familiarisationProgress, stepCount, unitOf } from './stepProgress.js';
 import { stepState } from './passedSteps.js';
 import { condenses } from './coding/meaningUnitsView.js';
-import { answersLeftBehind } from '../core/readForCoding.js';
 import { unitCounts } from '../core/meaningUnits.js';
 
 const number = (n) => n.toLocaleString('en-GB');
@@ -26,9 +25,10 @@ export function stepsNotStarted(ws) {
 }
 
 // "0 of 10 categories saturated": the steps whose source names an end that
-// is not reached yet. The matrix gives its own count in the report.
+// is not reached yet. The report itself says how much is charted and coded.
+const SAID_BY_THE_REPORT = new Set(['frameworkMatrix', 'readCode', 'preliminaryCoding']);
 function openCounts(ws) {
-  return stepsBefore(ws).filter((step) => step.tool !== 'frameworkMatrix').map((step) => {
+  return stepsBefore(ws).filter((step) => !SAID_BY_THE_REPORT.has(step.tool)).map((step) => {
     try {
       const count = stepCount(ws, step);
       return count?.verb && count.done < count.of ? `${number(count.done)} of ${number(count.of)} ${unitOf(count)} ${count.verb}` : '';
@@ -55,7 +55,6 @@ function condensedCount(ws) {
     answers: ws.answers.map((a) => ({ id: String(a.id), text: a.text })),
     codes: ws.project.codes,
     judgements: ws.project.judgements,
-    judged: answersLeftBehind(ws.project),
   });
   return units && condensed < units ? `${number(condensed)} of ${number(units)} meaning units condensed` : '';
 }

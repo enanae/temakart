@@ -105,7 +105,7 @@ function unitLines(project, facts, say) {
   if (rules.strategy === STRATEGY.MARK_FIRST) say('I followed Hsieh and Shannon’s (2005) first strategy: I first marked all text that on first reading related to the theory, then coded the marked text with the codebook; marked text that no code fitted got a new code, and text I did not mark was not analysed further.', [], ['readCode', 'noCodeFits']);
   else if (rules.strategy === STRATEGY.AT_ONCE) say('I followed Hsieh and Shannon’s (2005) second strategy: I coded at once with the codebook, and text that could not be coded was set apart and analysed afterwards.', [], ['readCode', 'noCodeFits']);
   if (!facts.texts || !project.judgements) return;
-  const counts = unitCounts({ answers: facts.texts, codes: project.codes, judgements: project.judgements, judged: answersLeftBehind(project) });
+  const counts = unitCounts({ answers: facts.texts, codes: project.codes, judgements: project.judgements });
   if (rules.condense === 'on' && counts.units) {
     say(`I divided the answers into meaning units, a whole short answer or part of a longer one, and condensed ${count(counts.condensed, 'meaning unit')} of ${counts.units.toLocaleString('en-GB')} into a condensed meaning unit before coding (Graneheim and Lundman 2004)${counts.empty ? `; the other ${counts.empty.toLocaleString('en-GB')} were already as short as a condensed meaning unit and were coded as written, since not all texts need to be condensed (Lindgren, Lundman and Graneheim 2020)` : ''}.`, [], ['readCode']);
   } else if (own.condense === 'on' && rules.condense === 'off') {

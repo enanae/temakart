@@ -3,7 +3,7 @@
 // 8 Dec 2026 (double diamond, round 2 lock, direction 1) lays level 1 out
 // as columns, one per theme, because the job of this step is to compare
 // themes with each other (Tufte: small multiples; Gestalt: common region).
-// Each column holds the theme's answers that are not checked yet. An answer
+// The theme in focus shows its answers in boxes of ten (plan 5, week 2). An answer
 // is kept with Fits, taken out with Doesn't fit (week 6), and it
 // moves to another theme by dragging it to that column or pressing the
 // column's number (Shneiderman: direct manipulation). This retired the
@@ -27,9 +27,10 @@ import { groupWords } from '../../core/methods.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { isReadForCoding } from '../../core/readForCoding.js';
 import { placesAccounts } from '../../core/accounts.js';
+import { ITEM, partProgress } from '../../core/parts.js';
+import { partStripHtml, partFootHtml, wireParts, openPartOf, setOpenPart } from '../partStrip.js';
 import { renderAccountsBoard, accountThings, AGAIN } from './accountsBoard.js';
 
-const SHOWN = 4; // answers per column before "Show more"
 const OUTSIDE = 10;
 const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 
@@ -82,18 +83,16 @@ export function renderReviewTab(body, ws) {
   }
   const memoTheme = book.byId(ws.reviewTheme) ?? themes[0];
   ws.reviewTheme = memoTheme.id;
-  ws.reviewShown ??= {};
   // An answer checked on this visit stays where it was, marked, so that
   // nothing moves under the pointer and the decision can be looked at
-  // again (layout stability, 8 Dec). It leaves on the next visit. The
-  // board keeps its sideways scroll across redraws.
+  // again (layout stability, 8 Dec).
   if (!body.querySelector('.reviewBoard')) ws.reviewKept = new Map();
   body.innerHTML = `<div class="focusedStep reviewStep">
     <h2 class="toolHead">Reviewing ${g.many}</h2>${ws.project.countsShown() ? readBaseHtml(ws) : ''}
     <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against every answer read for coding. Press a ${g.one} to check its answers; every ${g.one} stays in view above them, to move an answer to. Keep an answer with Fits, remove it from the ${g.one} with Doesn’t fit (its codes stay in the codebook), or move the answer to another ${g.one} by dragging it to that column.</p>
     <p class="keyLine small">Keys on an answer: Y fits, N doesn’t fit, ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that column.</p>
-    <div class="reviewBoard reviewTiles" role="list">${themes.map((theme, n) => tileHtml(ws, theme, n)).join('')}</div>
-    ${panelHtml(ws, memoTheme, g)}
+    <div class="reviewBoard reviewTiles" role="list" data-arrows>${themes.map((theme, n) => tileHtml(ws, theme, n)).join('')}</div>
+    ${panelHtml(ws, memoTheme)}
     <section class="box reviewMemo" aria-labelledby="reviewMemoTitle">
       <h3 id="reviewMemoTitle" class="srOnly">Memo on ${esc(memoTheme.name)}</h3>
       ${memoBlockHtml({ kind: 'category', ref: memoTheme.id }, ws.memosAbout({ kind: 'category', ref: memoTheme.id }), ws.memoWriting, { heading: `Memo: does “${memoTheme.name}” hold together?` })}
@@ -107,27 +106,40 @@ export function renderReviewTab(body, ws) {
 // (name, counts, key), so the farthest move to a theme stays on screen
 // (Fitts 1954); the theme in focus shows its answers below (overview first,
 // details on demand, Shneiderman 1996; Braun and Clarke level 1).
-function openAnswersOf(ws, theme) {
+function reviewedIn(ws, theme) {
   const { project } = ws;
   const answers = answersOf(ws, theme);
   const checked = project.checkedIn(theme.id);
-  const kept = (a) => ws.reviewKept.has(`${theme.id}|${a.id}`);
+  const borderline = new Set(project.borderlineOf(theme.id));
   // An answer whose last code of this theme was taken off on this visit
   // keeps its place, marked, until the next visit (stillness).
   const had = new Map(answers.map((a) => [a.id, a]));
-  const inColumn = ws.order.map((i) => ws.answers[i].id)
+  const decisionOn = ({ id }) => ws.reviewKept.get(`${theme.id}|${id}`)
+    ?? (checked.has(id) ? (borderline.has(id) ? 'borderline' : 'fits') : null);
+  // In the order of the file, so a box holds the same answers every time.
+  const listed = ws.answers.map((a) => a.id)
     .filter((id) => had.has(id) || ws.reviewKept.get(`${theme.id}|${id}`) === 'out')
-    .map((id) => had.get(id) ?? { id, codes: [] });
-  return { answers, open: inColumn.filter((a) => !checked.has(a.id) || kept(a)), kept };
+    .map((id) => had.get(id) ?? { id, codes: [] })
+    .map((a) => ({ ...a, decision: decisionOn(a) }));
+  return { total: answers.length, checked: answers.filter((a) => checked.has(a.id)).length, listed };
+}
+
+const partKey = (theme) => `review:${theme.id}`;
+
+// Reflexive thematic analysis reads a theme's answers as a whole (Braun and
+// Clarke 2021), so the boxes say where you are and never how many are done.
+function partViewOf(ws, theme, listed) {
+  const states = listed.map((a) => (a.decision ? ITEM.DONE : ITEM.LEFT));
+  return { unit: 'answer', verb: wholeReading(ws.project.method) ? '' : 'checked', states, at: openPartOf(ws, partKey(theme), states) };
 }
 
 function tileHtml(ws, theme, n) {
   const { project } = ws;
-  const { answers, open } = openAnswersOf(ws, theme);
+  const { total, checked } = reviewedIn(ws, theme);
   const inFocus = ws.reviewTheme === theme.id;
   const students = ws.categoryStudents(theme).size;
   const parts = [
-    wholeReading(project.method) ? '' : `<span>${answers.length - open.length} of ${plural(answers.length, 'answer')} checked</span>${rulerHtml(answers.length - open.length, answers.length || 1, theme.colour)}`,
+    wholeReading(project.method) ? '' : `<span>${checked} of ${plural(total, 'answer')} checked</span>${rulerHtml(checked, total || 1, theme.colour)}`,
     // Plan 4, week 3 (teachers, round 22 #7; Braun and Clarke 2021: the
     // biggest theme is not the most important): student counts follow the
     // project's Student counts setting, as on other screens.
@@ -135,21 +147,21 @@ function tileHtml(ws, theme, n) {
     allowsBorderline(ws) ? `<span>${project.borderlineOf(theme.id).length} borderline</span>` : '',
   ].filter(Boolean).join('<span class="srOnly">, </span>');
   return `<section class="reviewCol reviewTile${inFocus ? ' open' : ''}" role="listitem" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-labelledby="col-${theme.id}">
-    <h3 id="col-${theme.id}"><button class="btn small themeName reviewColName" data-open-col="${theme.id}" data-focus="openCol-${theme.id}" aria-pressed="${inFocus}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${esc(theme.name)}</button></h3>
+    <h3 id="col-${theme.id}"><button class="btn small themeName reviewColName" data-open-col="${theme.id}" data-arrow-cell data-focus="openCol-${theme.id}" aria-pressed="${inFocus}">${n < 9 ? `<kbd class="keysOnly" aria-hidden="true">${n + 1}</kbd>` : ''}${esc(theme.name)}</button></h3>
     <p class="small">${parts}</p>
   </section>`;
 }
 
-function panelHtml(ws, theme, g) {
-  const { open, answers, kept } = openAnswersOf(ws, theme);
-  const shown = (ws.reviewShown[theme.id] ?? SHOWN) + open.filter(kept).length;
+function panelHtml(ws, theme) {
+  const { listed } = reviewedIn(ws, theme);
+  const view = partViewOf(ws, theme, listed);
+  const { from, to } = partProgress(view.states, view.at);
+  const questions = ws.categoryQuestions(theme);
   const moving = ws.reviewMoving ? movingHtml(ws, ws.project.categories.byId(ws.reviewMoving.to), ws.reviewMoving) : '';
   return `<section class="reviewPanel" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-label="${esc(`Answers of ${theme.name}`)}">
-    ${ws.categoryQuestions(theme) ? `<p class="small">${ws.categoryQuestions(theme)}</p>` : ''}
     ${moving}
-    ${open.length ? `<ol class="reviewList">${open.slice(0, shown).map((a, k) => cardHtml(ws, theme, a, k, ws.reviewKept.get(`${theme.id}|${a.id}`))).join('')}</ol>
-      ${open.length > shown ? `<button class="btn small show reviewMore" data-more="${theme.id}" data-focus="more-${theme.id}">Show ${Math.min(SHOWN, open.length - shown)} more of ${open.length}</button>` : ''}`
-      : `<p class="small reviewDone">${answers.length ? `Every answer of this ${g.one} is checked.` : 'No answers yet.'}</p>`}
+    ${listed.length ? `${partStripHtml(view, { beside: questions && `<span>${questions}</span>` })}<ol class="reviewList">${listed.slice(from, to).map((a, k) => cardHtml(ws, theme, a, k)).join('')}</ol>${partFootHtml(view)}`
+      : '<p class="small reviewDone">No answers yet.</p>'}
   </section>`;
 }
 
@@ -165,18 +177,22 @@ function movingHtml(ws, theme, moving) {
 // Design round 57: Marton (1986) keeps borderline answers aside.
 const allowsBorderline = (ws) => rulesFor(ws.project).roles.includes(ROLES.BORDERLINE);
 
-// kept: the decision taken on this visit ('fits' or 'borderline'); the card
-// stays with both buttons, the chosen one marked (stillness).
-function cardHtml(ws, theme, { id, codes }, k, kept) {
+// kept: what was decided on it ('fits', 'borderline' or 'out'); the card
+// stays with its buttons, the chosen one marked (stillness). An answer kept
+// earlier can still be removed with Doesn't fit. The choices are one Tab
+// stop, so ten answers are twenty presses of Tab at most.
+function cardHtml(ws, theme, { id, codes, decision: kept }, k) {
   const i = ws.indexById.get(id);
   const tags = kept === 'out' ? `<span class="small">Not in this ${groupWords(ws.project.method).one} any more</span>` : codes.map((code) => `<span class="code"${codeTint(ws.project.categories, code)}>${esc(code)}${codeTintWords(ws.project.categories, code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}</span>`).join('');
-  return `<li class="reviewCard${kept ? ' decided' : ''}" tabindex="0" draggable="${!kept}" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
+  return `<li class="reviewCard answerCard${kept ? ' decided' : ''}" tabindex="0" draggable="${!kept}" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
     <p class="small">${esc(ws.studentName(i))}</p>
     <p class="quote" data-own>${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(theme))}</p>
-    <div class="reviewCardFoot"><span class="reviewTags">${tags}</span><span class="reviewActs">${kept === 'out' ? '' : kept
-      ? `<button class="btn small${kept === 'fits' ? ' on' : ''}" disabled aria-pressed="${kept === 'fits'}" data-focus="fits-${theme.id}-${k}" aria-keyshortcuts="Y">Fits <kbd class="keyHint" aria-hidden="true">Y</kbd></button>${allowsBorderline(ws) ? `<button class="btn small${kept === 'borderline' ? ' on' : ''}" disabled aria-pressed="${kept === 'borderline'}" data-focus="border-${theme.id}-${k}" aria-keyshortcuts="B">Borderline <kbd class="keyHint" aria-hidden="true">B</kbd></button>` : ''}`
-      : `<button class="btn small" data-fits="${esc(id)}" data-focus="fits-${theme.id}-${k}" aria-keyshortcuts="Y">Fits <kbd class="keyHint" aria-hidden="true">Y</kbd></button><button class="btn small" data-not-fit="${esc(id)}" data-focus="notfit-${theme.id}-${k}" aria-keyshortcuts="N">Doesn’t fit <kbd class="keyHint" aria-hidden="true">N</kbd></button>${allowsBorderline(ws) ? `<button class="btn small" data-borderline="${esc(id)}" data-focus="border-${theme.id}-${k}" aria-keyshortcuts="B">Borderline <kbd class="keyHint" aria-hidden="true">B</kbd></button>` : ''}`}</span></div></li>`;
+    <span class="reviewTags">${tags}</span><span class="reviewActs" role="group" data-arrows aria-label="Does the answer fit?">${kept === 'out' ? '' : kept
+      ? `<button class="btn small${kept === 'fits' ? ' on' : ''}" disabled aria-pressed="${kept === 'fits'}" data-focus="fits-${theme.id}-${k}" aria-keyshortcuts="Y">Fits <kbd class="keyHint" aria-hidden="true">Y</kbd></button>${notFitHtml(theme, id, k)}${allowsBorderline(ws) ? `<button class="btn small${kept === 'borderline' ? ' on' : ''}" disabled aria-pressed="${kept === 'borderline'}" data-focus="border-${theme.id}-${k}" aria-keyshortcuts="B">Borderline <kbd class="keyHint" aria-hidden="true">B</kbd></button>` : ''}`
+      : `<button class="btn small" data-fits="${esc(id)}" data-focus="fits-${theme.id}-${k}" aria-keyshortcuts="Y">Fits <kbd class="keyHint" aria-hidden="true">Y</kbd></button>${notFitHtml(theme, id, k)}${allowsBorderline(ws) ? `<button class="btn small" data-borderline="${esc(id)}" data-focus="border-${theme.id}-${k}" aria-keyshortcuts="B">Borderline <kbd class="keyHint" aria-hidden="true">B</kbd></button>` : ''}`}</span></li>`;
 }
+
+const notFitHtml = (theme, id, k) => `<button class="btn small" data-not-fit="${esc(id)}" data-focus="notfit-${theme.id}-${k}" aria-keyshortcuts="N">Doesn’t fit <kbd class="keyHint" aria-hidden="true">N</kbd></button>`;
 
 function levelTwoHtml(ws, g) {
   const { project } = ws;
@@ -241,7 +257,8 @@ function wire(body, ws, themes) {
   const keep = (card, decision, said) => {
     ws.reviewKept.set(`${card.dataset.theme}|${card.dataset.answer}`, decision);
     const next = card.nextElementSibling?.querySelector('[data-fits]') ? card.nextElementSibling : null;
-    done(next ? next.dataset.focus : card.dataset.focus, said);
+    const atEnd = !card.nextElementSibling && $('#partNext', body);
+    done(next?.dataset.focus ?? (atEnd ? 'partNext' : card.dataset.focus), said);
   };
   const fits = (card) => {
     const theme = themeOf(card);
@@ -265,11 +282,12 @@ function wire(body, ws, themes) {
     keep(card, 'out', `Not in “${theme.name}” any more. Its codes stay in the codebook.`);
   };
   for (const button of $$('[data-not-fit]', body)) button.onclick = () => notFit(button.closest('.reviewCard'));
-  for (const button of $$('[data-more]', body)) button.onclick = () => {
-    ws.reviewShown[button.dataset.more] = (ws.reviewShown[button.dataset.more] ?? SHOWN) + SHOWN;
-    ws.focusNext(button.dataset.focus);
+  const focusTheme = book.byId(ws.reviewTheme);
+  wireParts(body, partViewOf(ws, focusTheme, reviewedIn(ws, focusTheme).listed), (at) => {
+    setOpenPart(ws, partKey(focusTheme), at);
+    ws.focusNext(`card-${focusTheme.id}-0`);
     ws.render();
-  };
+  });
   for (const button of $$('[data-open-col]', body)) button.onclick = () => {
     ws.reviewTheme = button.dataset.openCol;
     ws.focusNext(button.dataset.focus);
@@ -287,7 +305,7 @@ function wire(body, ws, themes) {
     // Round 76: Y fits, as on every screen that asks whether something fits.
     const keys = keyHandler({
       yes: () => fits(card),
-      no: () => notFit(card),
+      no: () => (card.querySelector('[data-not-fit]') ? notFit(card) : false),
       borderline: () => (allowsBorderline(ws) ? borderline(card) : false),
       choice: (_, n) => {
         if (n > Math.min(9, themes.length)) return false;
@@ -296,8 +314,9 @@ function wire(body, ws, themes) {
       },
     });
     card.onkeydown = (event) => {
-      if (event.target !== card || card.classList.contains('decided')) return;
-      keys(event);
+      if (event.target !== card) return;
+      const decided = card.classList.contains('decided');
+      if (!decided || event.key.toLowerCase() === 'n') keys(event);
     };
   }
   // Round 67: drag, press or Space to pick up; one board behaviour.

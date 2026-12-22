@@ -20,3 +20,5 @@ button.tag{border-color:var(--chipEdge,var(--pencil));cursor:pointer}
 /* Selected: light blue is what is open or shown now, green is what you chose (the colours of
    4 Dec). A wash only: no bar, no thicker edge, so nothing changes size, and the ink ring
    stays the keyboard's. In a set that switches the view, chosen is the raised white part. */
+/* Plan 5, week 2: grey words on the light blue or green of something chosen fell under 4.5 to 1 (axe, method choice) */
+.on > .small{color:var(--ink)}

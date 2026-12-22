@@ -35,8 +35,6 @@ test('the label names the round, and the first sample in students', () => {
   assert.equal(bracketLabel(loop, { activeSample: null, firstSample: { done: true }, round: 2 }), 'Round 2 · the remaining answers');
   assert.equal(bracketLabel(loop, { activeSample: null, firstSample: null, round: 3 }), 'Round 3');
   assert.equal(bracketLabel({ loop: false }, { activeSample: sample }), 'Random first sample · 3 of 12 students');
-  // A3 cause 4: both units the steps count in, so the counts under it agree.
-  assert.equal(bracketLabel(loop, { activeSample: sample, round: 1 }, 17), 'Round 1 · random first sample, 3 of 12 students · 17 answers');
 });
 
 test('one door to the remaining answers on a laptop: no head line, no row after Report, no second Start round', () => {

@@ -1738,7 +1738,6 @@ Version …	software: the app's version at the foot of the page, as in About box
 Malterud 2012: write a condensate for each subgroup	field: Malterud 2012, step 3 (condensation: a condensate for each code subgroup)
 Next theme	plain: Gale and colleagues 2013, one sheet per theme; charting goes theme by theme (plan 4 week 3)
 Theme to chart	field: Gale and colleagues 2013, stage 6, charting by theme (plan 4 week 3)
-Students with a code of this theme, filled when all their cells are charted. Arrow keys move, Enter goes to the student.	field: Gale et al. 2013, charting (screen reader text)
 Add “…” to the codebook	plain: Krippendorff 2019; Neuendorf 2017, the codebook is fixed before the reliability test; a new code goes into it (plan 4 week 3)
 Another variable	field: Neuendorf 2017, variable in the codebook; Riffe and colleagues 2019 (plan 4 week 3)
 Another code or variable	field: Neuendorf 2017, variable in the codebook; code per guide
@@ -1748,3 +1747,8 @@ Codes, present or absent…	field: frequency table of binary codes, Neuendorf 20
 Code saturation: new codes	field: Hennink, Kaiser and Marconi 2017, code saturation (new codes per run)
 Condensed meaning unit, fewer words	field: Graneheim and Lundman 2004, condensation shortens while keeping the core (plan 4 week 4: fits the field)
 Choose two codes or …	plain: the step's own words; the method's own word for the group, themes or categories (plan 4 week 4)
+First sample:	guide (First sample: trial coding on part of the material, Schreier 2012; Mayring 2014); names which count the step’s line gives (plan 5 week 2)
+All …, ten in each box	plain: screen reader name for the boxes above a long list (plan 5 week 2, 19 simulated users and three method experts)
+No answers coded yet.…	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021); … is the method’s rule (plan 5 week 2)
+A to Z ·	plain: how the list of initial codes is ordered while student counts are off (Charmaz 2014: frequency does not choose the focused codes)
+Does the answer fit?	plain: screen reader name for the choices on one answer in Reviewing themes, as the blind check's question (line “Does this answer fit “…”?”)

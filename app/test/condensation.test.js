@@ -104,8 +104,8 @@ test('counts: meaning units, condensed, left as written, not relevant by reason'
   condense(judgements, partUnit(segment), 'learned a lot');
   codes.addUnit('A2', 15, 31);
   markRelevance(judgements, wholeUnit('A1'), UNIT_ROLES.NOT_RELEVANT, REASONS.NON_ANSWER);
-  const c = unitCounts({ answers, codes, judgements, judged: new Set(['A1', 'A2', 'A3']) });
-  assert.deepEqual([c.units, c.condensed, c.empty], [3, 1, 2]);
+  const c = unitCounts({ answers, codes, judgements });
+  assert.deepEqual([c.units, c.condensed, c.empty], [2, 1, 1], 'A3 was only read, so it is no meaning unit yet');
   assert.equal(c.notRelevant[REASONS.NON_ANSWER], 1);
   assert.deepEqual(meaningUnitsOf(answers[1], codes, judgements).map((u) => u.unit.segment ?? 'whole'), [segment.id, codes.segments[1].id]);
 });
@@ -197,14 +197,7 @@ test('Mayring inductive: an answer outside the selection criterion is passed ove
   assert.equal(REASON_NAMES[REASONS.OUTSIDE], 'Outside the selection criterion');
   const { codes, judgements } = books();
   markRelevance(judgements, wholeUnit('A3'), UNIT_ROLES.NOT_RELEVANT, REASONS.OUTSIDE);
-  assert.equal(unitCounts({ answers, codes, judgements, judged: new Set(['A3']) }).notRelevant[REASONS.OUTSIDE], 1);
-});
-
-test('charting: a question column shows its students ten at a time, with Show more', () => {
-  const source = readFileSync(new URL('../src/ui/coding/matrixTab.js', import.meta.url), 'utf8');
-  assert.match(source, /const CHART_PAGE = 10;/);
-  assert.match(source, /id="chartMore"/);
-  assert.match(source, /class="cellSquares" role="group" data-arrows/);
+  assert.equal(unitCounts({ answers, codes, judgements }).notRelevant[REASONS.OUTSIDE], 1);
 });
 
 test('Answers no code fits: buttons for the nine codes used most, the rest as you type', async () => {

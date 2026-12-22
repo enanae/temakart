@@ -8,7 +8,8 @@
 // the overview's own picture of the steps is the large version of it.
 import { $, $$, esc } from './dom.js';
 import { methodById, kindOf } from '../core/methods.js';
-import { stepStatus } from './stepStatus.js';
+import { plural } from './plural.js';
+import { stepStatus, codedWords } from './stepStatus.js';
 import { passedSteps, passedWithNothingDone, NOT_STARTED } from './passedSteps.js';
 import { deidCount, stepProgress, ringSvg, progressWords, isFull, isStarted, isView, sampleOf, stepCount, stepRule, unitOf } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
@@ -67,6 +68,16 @@ export function markRail(container, ws) {
   placeProjectButtons(container);
   fitRailThings(container);
   fitLeftLines(container);
+  refitOnResize(container);
+}
+
+// A window that changes height is fitted at once. Left to the next draw, the
+// list moved a row when the next code was added (full route check, 22 Dec).
+const refitted = new WeakSet();
+function refitOnResize(container) {
+  if (refitted.has(container)) return;
+  refitted.add(container);
+  window.addEventListener('resize', () => fitLeftLines(container));
 }
 
 // On a long route the counts under rows left partly done could push the
@@ -93,12 +104,14 @@ function fitLeftLines(container) {
   const lines = $$('.routeStep.left', container).map((b) => b.parentElement.querySelector('.stepMeasure')).filter((m) => m && !m.hidden);
   const stepOf = (line) => line.parentElement.querySelector('.routeStep').dataset.step;
   for (const line of lines) line.hidden = Boolean(gaveWay?.has(stepOf(line))) || overflows();
-  arrival.gaveWay = new Set(lines.filter((line) => line.hidden).map(stepOf));
+  arrival.gaveWay = new Set([...(gaveWay ?? []), ...lines.filter((line) => line.hidden).map(stepOf)]);
   // Then the words "Not started", only where it pushes a long step name onto a
   // second line past a short window (ta/codebook at 1280 x 650); the heavier
   // ring stays, and a screen reader still hears the word. Round 23: in a
   // report's list the few words were traded away for the frame's count.
-  for (const word of $$('.notStartedWord', container)) {
+  const notStarted = $$('.notStartedWord', container);
+  for (const word of notStarted) word.classList.remove('srOnly');
+  for (const word of notStarted) {
     if (!tooTall()) break;
     word.classList.add('srOnly');
   }
@@ -127,12 +140,11 @@ import { bracketOf } from '../core/firstSample.js';
 
 export { bracketOf };
 
-// Lane A (A3 cause 4, 9 Dec): the sample is named in both units the steps
-// count in, students and answers, so "1 of 119 answers" under it agrees
-// with "20 of 200 students" above it. answers: the sample's answers, or null.
-export function bracketLabel(bracket, project, answers = null) {
+// The sample's answers are counted by the coding step's own line ("First
+// sample: 3 of 119 answers"), so the label names its students only.
+export function bracketLabel(bracket, project) {
   const sample = project.activeSample;
-  const students = sample ? `${sample.students.length} of ${sample.of} students${answers ? ` · ${answers} answers` : ''}` : '';
+  const students = sample ? `${sample.students.length} of ${sample.of} students` : '';
   if (!bracket.loop) return `Random first sample · ${students}`;
   const after = !sample && project.firstSample?.done && project.round === 2 ? ' · the remaining answers' : '';
   return `Round ${project.round}${sample ? ` · random first sample, ${students}` : after}`;
@@ -159,7 +171,7 @@ function markBracket(container, ws) {
   const label = document.createElement('li');
   label.className = 'bracketLabel inBracket';
   label.id = 'bracketLabel';
-  label.textContent = bracketLabel(bracket, ws.project, sampleOf(ws)?.length ?? null);
+  label.textContent = bracketLabel(bracket, ws.project);
   rows[0].before(label);
   if (!(bracket.foot && sample && ws.codeRemaining)) { rows.at(-1).classList.add('bracketLast'); return; }
   const left = ws.answers.length - ws.sampleAnswers().length;
@@ -353,6 +365,14 @@ export function thinInput(ws) {
 }
 
 
+// Plan 5, week 2: coding goes through every answer, and not every answer
+// gets a code, so the line says both and the bar has a shade for each.
+// A later step built on coding says the same two numbers: with the coded
+// answers alone, the ones no code fits looked like work left over (method
+// experts, 22 Dec). With no code at all, coding has not begun.
+const asInput = (count) => (count?.coded === 0 ? { ...count, done: 0, verb: 'coded' } : count);
+const saysCoded = (count) => count.coded !== undefined && count.verb !== 'coded';
+
 // Design round "Show when a step is done enough" (14 Dec 2026; round 20
 // fresh eyes, trust 3, 2, 3; walk of five prototypes: all three readers
 // chose this one, trust 4, 4, 5). One line under the step's title says how
@@ -374,7 +394,7 @@ function markStepRule(container, ws, step, input = -1) {
       count = stepCount(ws, step);
       if (!count && input >= 0) {
         from = ws.routeNav.steps[input];
-        count = stepCount(ws, from);
+        count = asInput(stepCount(ws, from));
       }
     }
   } catch { /* counts not ready yet */ }
@@ -392,10 +412,14 @@ function markStepRule(container, ws, step, input = -1) {
   }
   const share = Math.min(1, count.done / count.of);
   const full = share >= 1;
-  const unit = ` ${unitOf(count)}${count.verb && !from ? ` ${count.verb}` : ''}`;
+  // Under "First sample" the verb would repeat what the rule beside it says.
+  const ofSample = !from && count.coded !== undefined && Boolean(sampleOf(ws));
+  const unit = ` ${unitOf(count)}${count.verb && !from && !(ofSample && saysCoded(count)) ? ` ${count.verb}` : ''}`;
+  const withCode = saysCoded(count) ? `<span>, ${codedWords(count.coded)}</span>` : '';
+  const sample = ofSample ? 'First sample: ' : '';
   const where = from ? ` ${count.verb ?? (count.end.includes('read') ? 'read' : 'coded')} in step ${from.number}` : '';
-  line.innerHTML = `<span class="srBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span></span>`
-    + `<b>${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}${esc(unit + where)}</b>`
+  line.innerHTML = `<span class="srBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span>${saysCoded(count) ? `<span class="srCoded" style="width:${((count.coded / count.of) * 100).toFixed(1)}%"></span>` : ''}</span>`
+    + `<b>${sample}${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}${esc(unit + where)}</b>${withCode}`
     + `${full ? '<span class="srTick" aria-hidden="true">✓</span>' : ''}${rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
   line.classList.toggle('full', full);
 }
@@ -453,7 +477,7 @@ export function factsBesideHeader(ws, step) {
   try { count = stepCount(ws, step); } catch { /* counts not ready yet */ }
   if (!count || !stepRule(ws.project.method, count)) return facts;
   const said = `${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')} `;
-  return facts.split(', ').filter((fact) => !fact.startsWith(said)).join(', ');
+  return facts.split(', ').filter((fact) => !fact.startsWith(said) && fact !== codedWords(count.coded ?? 0)).join(', ');
 }
 
 // Memos, Method and Audit trail: at the foot of the list on a laptop,
@@ -561,6 +585,9 @@ function leftLine(ws, step) {
   const count = stepCount(ws, step);
   // Numbers and unit only: the step's name says what was done (frame word
   // limit, laptopSurvey ta/codebook: 130 words in the first view).
+  // Coding says what is left: "896 of 1,195 answers" beside a report that
+  // says "649 of 1,195 answers coded" would be two numbers for one thing.
+  if (count?.coded !== undefined) return `${plural(count.of - count.done, 'answer')} left`;
   if (count) return `${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')} ${unitOf(count)}`;
   return stepStatus(ws, step).split(', ')[0];
 }

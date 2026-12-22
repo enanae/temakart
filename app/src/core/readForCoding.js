@@ -10,6 +10,24 @@ export function isReadForCoding(project, answerId) {
   return Boolean(project.readAnswers?.has(answerId)) || project.codes.codesOf(answerId).length > 0;
 }
 
+// Plan 5, week 2 (19 simulated users and three method experts): how far
+// coding is. An answer that no code fits is a finding, not work left over,
+// so an answer counts once it is read for coding. In quantitative content
+// analysis every unit gets a value of the codebook (Krippendorff 2018;
+// Neuendorf 2017), so there an answer counts once it has a code.
+export const codesEveryAnswer = (method) => method?.id === 'quant';
+
+// { done, coded, decided, of } for these answers. isCoded: whether an answer
+// has a code that counts here. decided leaves out an answer that is open and
+// has no code yet, so the step is not finished before its last answer is.
+export function codingProgress(project, answers, isCoded = (id) => project.codes.codesOf(id).length > 0) {
+  const coded = answers.filter(({ id }) => isCoded(id)).length;
+  const of = answers.length;
+  if (codesEveryAnswer(project.method)) return { done: coded, coded, decided: coded, of };
+  const codedOr = (ids) => answers.filter(({ id }) => isCoded(id) || ids?.has(id)).length;
+  return { done: codedOr(project.readAnswers), coded, decided: codedOr(project.judgedAnswers), of };
+}
+
 // The students with an answer read for coding. A student whose summary is
 // charted (framework by question), or whose whole account is placed in a
 // category (phenomenography), was read for that too.

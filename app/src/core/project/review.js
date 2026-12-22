@@ -174,6 +174,7 @@ export class ProjectReview {
   // off it, and stay in the codebook.
   reviewNotFit(category, answerId, codes, label) {
     for (const code of codes) this.uncodeAnswer(answerId, code);
+    for (const role of [ROLES.FITS, ROLES.BORDERLINE]) this.judgements.remove({ answer: answerId }, category.id, role);
     this.history.add(`Reviewing themes: the answer from ${label} does not fit “${category.name}”; removed ${codes.map((c) => `“${c}”`).join(', ')} from it`, METHOD);
   }
 

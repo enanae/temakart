@@ -2,23 +2,21 @@
    Part of styles.css, in its original order (code health C, 13 Dec): the parts are
    bundled in the order styles.css imports them, so the cascade is unchanged. */
 /* Epic D0: charting into the framework matrix, one code at a time */
-.matrixStep{display:grid;gap:14px;max-width:880px}
+.matrixStep{display:grid;gap:12px;max-width:1200px}
 .matrixPick{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}
-.matrixPick .field{min-width:min(100%,320px)}
+.matrixPick .field{min-width:min(100%,440px)}
 .matrixCard{border:1px solid var(--line);border-left:4px solid var(--dblue);border-radius:var(--r);padding:8px 12px;background:var(--panel);display:grid;gap:4px;position:sticky;top:12px;z-index:2;box-shadow:0 -12px 0 var(--paper)}
 .matrixCard h3{margin:0;font-size:var(--t-title3)}.matrixCard p{margin:0}
-.matrixStrip{display:grid;gap:6px}
-.cellSquares{display:flex;flex-wrap:wrap;gap:4px}
-.cellSquare{width:18px;height:18px;padding:0;border:1px solid var(--pencil);border-radius:var(--r-s);background:var(--paper);cursor:pointer;position:relative}
-.cellSquare::after{content:"";position:absolute;inset:-13px}
-.cellSquare.done{background:color-mix(in srgb,var(--yellow) 70%,white);border-color:var(--ink)}
-.cellSquare:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.chartRows{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.chartRow{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px;scroll-margin-top:150px}
+.chartRows{list-style:none;margin:0;padding:0 4px 4px 0;display:grid;gap:12px}
+.chartRow{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px;scroll-margin-top:12px}
+/* Plan 5, week 2: the answer and its summary fields side by side, so the field is in view while reading */
+@media (min-width:900px){.chartRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 24px}.chartRow h4{grid-column:1 / -1}}
+.chartCells{display:grid;gap:6px;align-content:start}
 .chartRow h4{margin:0;font-size:var(--t-body)}
 .chartAnswer .quote{margin:0 0 6px;white-space:pre-wrap}
 .chartAnswer.folded{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.chartField{width:100%;min-height:64px;font:inherit}
+.chartField{width:100%;min-height:42px;font:inherit;padding-block:8px;field-sizing:content} /* grows with what is written, where the browser can */
+@media (min-width:900px){.chartRead{position:sticky;top:0;align-self:start;max-height:42vh;overflow:auto}} /* the answer stays while its fields go by */
 /* Epic D0: the matrix and the studied words in the Report step */
 .reportPart{margin:16px 0 0;font-size:var(--t-body)}
 .matrixReport .sheetSwitch{flex-wrap:wrap}
@@ -27,7 +25,6 @@
 .reportCat h5{margin:6px 0 0;font-size:var(--t-body)}
 .kwicStudy{margin:0}
 .kwic td.kwicAct{white-space:nowrap;text-align:right}
-@media (pointer:coarse){.cellSquare{width:24px;height:24px}}
 
 /* Round 5, S5: Method, Memos, Audit trail and Load another file fold behind
    one Project button. Wide screens: in the top bar, its box lies over the
@@ -50,9 +47,7 @@
 .unusual .card .t{display:-webkit-box;-webkit-line-clamp:4;line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .unusual #moreOutliers,.readOutliers{margin-top:12px}
 .readOutliers summary{display:inline-flex;align-items:center;list-style:none}.readOutliers summary::-webkit-details-marker{display:none}
-/* Round 5, S10: the charted count and its squares on one line; key hints only where there are keys */
-.matrixStrip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
-.matrixStrip p{margin:0}
+/* Round 5, S10: key hints only where there are keys */
 @media (hover:none) and (pointer:coarse){.keysOnly{display:none}}
 @media (max-width:600px){.matrixPick label{flex:1 1 100%}.matrixPick .field{min-width:0;flex:1 1 0}}
 
@@ -140,6 +135,8 @@
 .focusRow.chosen:not(.shown){background:var(--picked)}
 .focusRow .focusName{flex:1 1 220px}
 .focusRow .toggle{flex:none}
+.focusRow .focusName{line-height:1.25}
+.focusRow .focusName > .small{display:block}
 .groupLabel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .groupLabel select{max-width:100%}
 .recodeCard{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
@@ -418,3 +415,23 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .productHead .codedFrom{font-weight:400;color:inherit}
 .freqTable caption .overNote{display:block;font-weight:400}
 .reportQuote .notCheckedTag{align-self:flex-start;justify-self:start;width:auto}
+/* Plan 5, week 2: a long list in boxes of ten (ui/partStrip.js). Round only
+   for dots; light blue = the box that is open. */
+.partStrip{display:grid;gap:6px}
+.partLine{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.partBoxes{display:flex;flex-wrap:wrap;gap:4px}
+.partBox{display:grid;grid-template-columns:repeat(5,5px);gap:3px;place-content:center;min-width:44px;min-height:26px;padding:4px 6px;border:1px solid var(--pencil);border-radius:var(--r-s);background:var(--paper);color:var(--ink);cursor:pointer}
+.partBox:hover{background:var(--hover)}
+.partBox[aria-current]{background:var(--shown);border-color:var(--ink)}
+.partBox:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.partBox i{width:5px;height:5px;border-radius:50%;background:none;box-shadow:inset 0 0 0 1px var(--soft)}
+.partBox i.done{background:var(--ink);box-shadow:none}
+.partBox i.begun{background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
+.partBoxes.ranges .partBox{padding:4px 5px;display:inline-flex;align-items:center;font:600 var(--t-foot)/1.2 inherit;font-family:inherit;font-size:var(--t-foot);line-height:1.2;font-variant-numeric:tabular-nums}
+.partBoxes.many .partBox{display:block;min-width:26px;width:26px;padding:0;overflow:hidden}
+.partFill{display:block;height:24px;background:var(--ink);opacity:.75}
+.matrixStep > p,.reviewPanel > p,.focusedStep .partLine{margin:0}
+.partFoot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.partPace{flex:1 1 0;min-width:220px}
+.partFoot > .show ~ .partPace{order:3;flex-basis:100%}
+@media (pointer:coarse){.partBox{min-height:44px;min-width:52px}}
