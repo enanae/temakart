@@ -27,7 +27,10 @@ export const OWN_LIMITS = {
   // does, its source, the material it was written for and when the computer
   // helps; those lines are what is compared. Heaviest on 14 Dec: 292 words
   // in view (grounded theory, five procedures, on the survey table).
-  'Method choice, method picked': { wordsInView: 300 },
+  // Plan 5, week 5: the whole choice stands in one window, so what was a
+  // screen further down now counts as in view (331 words in all, content
+  // analysis with two questions; the page no longer scrolls to compare).
+  'Method choice, method picked': { wordsInView: 340 },
 };
 
 // Presses from the start screen to the first code, in any route.

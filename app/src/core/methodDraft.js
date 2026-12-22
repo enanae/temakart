@@ -18,6 +18,7 @@ import { agreementRule, AGREEMENT, rulesOf, rulesFor } from './kindRules.js';
 import { valueVariables, isOrdinal } from './variables.js';
 import { placedRight, checkFit, partnerNameCheck, keepsImportedApart } from './patterns.js';
 import { answersLeftBehind } from './readForCoding.js';
+import { routeOf } from './route.js';
 import { sameName } from './names.js';
 import { hypothesisText } from './hypotheses.js';
 import { stalePlacements, recodedCells } from './lookAgain.js';
@@ -153,7 +154,11 @@ export function methodDraft(project, facts) {
     if (claim) say(`The data were short written answers (median ${facts.shape.medianWords} words) to ${count(facts.shape.questions.length, 'fixed question')}, so ${claim}.`, [10]);
     // Method review (grounded theory, GT2): with a fixed file, theoretical
     // sampling can only choose what to read next.
-    if (method.id === 'gt' && kind.id !== 'computational') say('The material was a fixed set of answers, so theoretical sampling meant choosing which answers to read next, not collecting new data; the theory is grounded in this material only.', [10], ['newCodesCurve']);
+    if (method.id === 'gt' && kind.id !== 'computational') {
+      // Said of theoretical sampling only once its step holds work.
+      const sampled = !routeOf(project).some((step) => step.tool === 'newCodesCurve' && facts.notDone?.includes(step.label));
+      say(`The material was a fixed set of answers${sampled ? ', so theoretical sampling meant choosing which answers to read next, not collecting new data' : ''}; the theory is grounded in this material only.`, [10], ['newCodesCurve']);
+    }
   } else if (method) {
     say('The steps of the analysis were chosen one by one rather than taken from one published method.', [10]);
   }

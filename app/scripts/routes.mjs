@@ -162,15 +162,15 @@ export function variants() {
       }
     });
   }
-  list.push({ family: OWN.id, familyName: 'For a method not listed here', approachName: null, kindName: null, label: 'own tools' });
+  list.push({ family: OWN.id, familyName: 'For any other method', approachName: null, kindName: null, label: 'own tools' });
   return ONLY ? list.filter((v) => ONLY.includes(v.family) || ONLY.includes(v.label)) : list;
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // A kind's name ends with its source, then (round 13) when the computer suggests, in words.
-// Design round A3: a procedure card reads its source, then "Written for: …", then when the computer helps.
-const endsWith = (text) => new RegExp(`${escapeRe(text)}(\\s*Written for: [^]*?)?(\\s*Computer suggests [a-z, ]+)?$`);
+// Design round A3: a procedure card reads its source, when the computer helps, then "Written for: …".
+const endsWith = (text) => new RegExp(`${escapeRe(text)}(\\s*·?\\s*Computer suggests [a-z, ]+)?(\\s*Written for: [^]*?)?$`);
 const contains = (text) => new RegExp(escapeRe(text));
 // A step's button reads "3 Codebook": its number, then its name. A screen
 // reader hears whose it is after the name, where a sighted person sees the logo.

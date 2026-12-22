@@ -109,3 +109,15 @@ test('the report says that a theme marked Split is still as it was', async () =>
   project.themeReviews[theme.id] = { choice: 'split', why: '', at: 1 };
   assert.ok(unmetInReport(project, []).includes('still in the report as before: “Trust” (marked Split)'));
 });
+
+test('coming back: coding opens on the next answer to read when the last one has its codes, with Back to it', async () => {
+  const { Reading } = await import('../src/ui/coding/workspace/reading.js').then((m) => ({ Reading: Object.values(m)[0] }));
+  const visit = (id, coded) => {
+    const ws = { answers: [{ id: 'a' }, { id: 'b' }], current: 0, trail: [], nextInMixedOrder: () => 1, project: { method: { id }, codes: { codesOf: () => (coded ? ['x'] : []) } } };
+    Reading.prototype.goOnFromLast.call(ws);
+    return [ws.current, ws.trail];
+  };
+  assert.deepEqual(visit('ta', true), [1, [0]]);
+  assert.deepEqual(visit('ta', false), [0, []]);
+  assert.deepEqual(visit('quant', true), [0, []]);
+});

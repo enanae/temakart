@@ -16,7 +16,7 @@ test('each kind of end has its rule, named after its source only where the sourc
   assert.equal(stepRule({ id: 'gt', kind: 'classic' }, count('all read once')), 'read every answer before you code', 'no name where none is sourced');
   assert.equal(stepRule({ id: 'qca', kind: 'mayringInductive' }, count('then revise')), 'Mayring 2014: code the first sample, then revise the categories');
   assert.equal(stepRule({ id: 'qca', kind: 'eloKyngas' }, count('sample coded')), 'code the first sample, then the remaining answers', 'a sample switched on by hand: no source claimed');
-  assert.equal(stepRule({ id: 'ta', kind: 'reflexive' }, count('all coded')), 'Braun and Clarke 2021: code across the whole dataset; some answers may get no code');
+  assert.equal(stepRule({ id: 'ta', kind: 'reflexive' }, count('all coded')), 'Braun and Clarke 2021: code the whole dataset; an answer may get no code');
   assert.equal(stepRule({ id: 'ta', kind: 'reflexive' }, null), '', 'no count, no line');
 });
 

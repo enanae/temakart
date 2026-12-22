@@ -301,7 +301,7 @@ First template of codes	field: King 2012, initial template
 Focused code	field: Charmaz 2014
 Focused codes	field: Charmaz 2014
 Focused coding	field: Charmaz 2014
-For a method not listed here	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
+For any other method	plain: method choice (design round 25: what you end with, where codes come from, when the computer helps)
 For borderline answers: when does it count, and when not?	guide (codebook entry: definition, anchor example, coding rule; Mayring 2014)
 For the report	guide (Code the uses: one use is one occurrence of a search term; Search terms)
 Format	software: standard control word (Apple HIG, Microsoft Windows app guidelines)

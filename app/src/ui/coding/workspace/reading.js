@@ -7,6 +7,7 @@ import { SAMPLE, sampleIds, sampleWhere, sampleWhich, TOWARD } from '../../../co
 import { CHANGE_SCOPE, readingChange } from '../changeBar.js';
 import { SURPRISE_SCOPE } from '../../../core/theories.js';
 import { changeName } from '../../../core/changes.js';
+import { codesEveryAnswer } from '../../../core/readForCoding.js';
 import { RELIABILITY } from '../../../core/coders.js';
 import { UNNAMED, patternById, patternsOfRun, scopeAnswerIds } from '../../../core/patterns.js';
 
@@ -35,6 +36,19 @@ export class WorkspaceReading {
     const i = this.nextInMixedOrder();
     if (i !== null) this.go(i);
     this.say('Coding the remaining answers. Every step now counts the whole file.');
+  }
+
+  // Plan 5, week 5 (coming back): a new visit opens on the next answer to
+  // read when the one open last has its codes; Back leads to that one. In
+  // quantitative content analysis an answer gets a value for each variable,
+  // so one code does not say that it is finished, and it stays open.
+  goOnFromLast() {
+    const { method, codes } = this.project;
+    if (codesEveryAnswer(method) || !codes.codesOf(this.answers[this.current].id).length) return;
+    const next = this.nextInMixedOrder();
+    if (next === null) return;
+    this.trail.push(this.current);
+    this.current = next;
   }
 
   // Design round 9: whether an answer is in the question being coded.

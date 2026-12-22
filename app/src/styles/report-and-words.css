@@ -449,3 +449,4 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .sheetOutputs .reportExports > p{margin-bottom:12px}
 .rememberOffer{margin-top:16px}
 .relateStep [data-pair-a]{white-space:normal;text-align:left;height:auto;max-width:100%}
+@media (min-width:1024px){.sheetOutputs .draftText{min-height:calc(100vh - 330px)}}

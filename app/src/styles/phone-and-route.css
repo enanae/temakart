@@ -304,4 +304,4 @@ button.stopName:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 }
 @media (min-width:1024px){ .stepMoves .stepRule{display:block;white-space:normal;width:max-content;max-width:min(926px,calc(100vw - 440px));text-align:right} .stepMoves .stepRule > *{vertical-align:middle} .stepMoves .stepRule .srBar{margin-right:6px}
   /* With List and Map, or a note, on its left, the line takes two rows instead of covering them. */
-  .work:has([data-mapview]) .stepMoves .stepRule,#stepHead:has(.stepSame:not([hidden])) .stepRule{max-width:min(640px,calc(100vw - 720px))} }
+  .work:has([data-mapview]) .stepMoves .stepRule,#stepHead:has(.stepSame:not([hidden])) .stepRule{max-width:min(566px,calc(100vw - 800px))} }

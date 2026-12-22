@@ -19,7 +19,7 @@ import {
   GROUPS, FAMILIES, familyOf, approachOf, OWN, TOOL_STATE,
   methodById, kindOf, presetFor, toolById, helpBuilt, TOOLS,
 } from '../core/methods.js';
-import { routeOf, builtCount, homeOf } from '../core/route.js';
+import { routeOf, homeOf } from '../core/route.js';
 import { readOnlyLine, routeLineHtml, trayHtml, wireRouteLine, nameHtml } from './routeLine.js';
 import { stopOfKind } from '../core/computerHelp.js';
 import { stopWordsHtml } from './computerHelpView.js';
@@ -57,7 +57,7 @@ function listHtml(methodId) {
   const picked = pickedOf(methodId);
   return `<h2 class="mthAsk" id="endLabel">What do you want to end with?</h2>
     <div class="mthGroup" data-arrows aria-labelledby="endLabel">${FAMILIES.map((f) => methodButton(f, picked)).join('')}</div><div class="mthOther">
-      ${methodButton({ id: OWN.id, end: 'Something else: I’ll choose the tools myself', name: 'For a method not listed here' }, picked)}
+      ${methodButton({ id: OWN.id, end: 'Something else: I’ll choose the tools myself', name: 'For any other method' }, picked)}
     </div>`;
 }
 
@@ -77,7 +77,7 @@ function approachStops(a) {
 // is picked until the person presses it; each question still open says so.
 // Design round A6: Change method leaves the Method panel at the first code
 // (another method is then a separate analysis), so the mark says until when.
-const LATER_MARK = '<p class="laterLine"><span class="tag laterMark">You can change it later, until your first code</span></p>';
+const LATER_MARK = '<p class="laterLine"><span class="tag laterMark">You can change it until your first code</span></p>';
 const firstQuestion = (state) => (familyOf(state.method)?.approaches.length > 1 ? 'approach' : 'kind');
 const markUnder = (state, question) => (firstQuestion(state) === question ? LATER_MARK : '');
 
@@ -206,7 +206,7 @@ function summaryText(state, canWait = false) {
   // Design round A4 (Lane A, 9 Dec; walk: C 11 of 19): where the choice is
   // made, a mark says it is not final (Norman: knowledge in the world).
   // Round 78: nobody saw it down here, so it sits under the first question.
-  return `<b>${esc(methodLabel(state.method, state.kind))}</b> <span class="nowrap">· ${plural(builtCount(routeFor(state)), 'step')}</span>`;
+  return `<b>${esc(methodLabel(state.method, state.kind))}</b>`;
 }
 
 function leftOutHtml(preset) {

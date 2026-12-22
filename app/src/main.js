@@ -504,6 +504,7 @@ async function startReading(file, session, reading = beginReading(file)) {
   const returning = project.readAnswers.size > 0 || project.codes.names().length > 0;
   if (returning) {
     mountWorkspace(startStep(steps, project.step), { opening: true });
+    if (!places.isReload(sessionKey) && workspace instanceof CodingWorkspace) workspace.goOnFromLast();
     $('#homeTitle', screen)?.focus({ preventScroll: true });
   } else {
     openWorkspace();
