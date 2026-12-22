@@ -13,6 +13,7 @@ import { plural } from './plural.js';
 import { sampleOf, codingCount } from './stepProgress.js';
 import { checkWordsHtml, coveredIn, piecesHtml, withUncheckedCovered, wordsReplaced } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
+import { hasLatentThemes } from './coding/categoryViews.js';
 import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
 import { countsSwitchHtml, wireCountsSwitch } from './countsSwitch.js';
 import { levelName, propertiesLabel, groupWords } from '../core/methods.js';
@@ -123,9 +124,23 @@ function findingsHtml(ws) {
   const focus = writingFocusId(ws);
   const rows = findingHolders(ws).filter(({ holder }) => oneAtATime(ws) && holder.id !== focus);
   const open = findingHolders(ws).filter(({ holder }) => !oneAtATime(ws) || holder.id === focus);
-  return `${rows.length && writeRowHtml(ws, rows[0].holder, '') ? `<ol class="writeRows">${rows.map(({ holder }) => writeRowHtml(ws, holder, esc(holder.name))).join('')}</ol>` : ''}${open.map(({ subject, holder }, i) => `<section class="reportCat finding${ws.reportFocus === holder.id ? ' writing' : ''}" aria-labelledby="finding-${i}" data-writing="${esc(holder.id)}">
+  return `${latentPlaceHtml(ws)}${rows.length && writeRowHtml(ws, rows[0].holder, '') ? `<ol class="writeRows">${rows.map(({ holder }) => writeRowHtml(ws, holder, esc(holder.name))).join('')}</ol>` : ''}${open.map(({ subject, holder }, i) => `<section class="reportCat finding${ws.reportFocus === holder.id ? ' writing' : ''}" aria-labelledby="finding-${i}" data-writing="${esc(holder.id)}">
     <h4 id="finding-${i}">${esc(holder.name)}</h4>
     ${writingHtml(ws, holder, [], (q, where, placedIn) => quoteHtml(ws, q, where, placedIn), subject.prompt)}</section>`).join('')}`;
+}
+
+// Plan 5, week 4 (method teacher): the report leads with the latent themes,
+// so their place is there also before one is named, with the way to it.
+function latentPlaceHtml(ws) {
+  if (!hasLatentThemes(ws) || ws.project.findings.themes.length || !ws.project.categories.top.length) return '';
+  return `<section class="reportCat latentPlace" aria-labelledby="latentPlace"><h4 id="latentPlace">Themes (latent)</h4>
+    <p class="small">No theme named yet. A theme links the categories by their underlying meaning (Graneheim and Lundman 2004).</p>
+    <div class="nav"><button class="btn small go" id="nameTheme" data-focus="nameTheme">Name a theme</button></div></section>`;
+}
+
+function openLatentThemes(ws) {
+  ws.routeNav.open(ws.routeNav.steps.findIndex((step) => step.tool === 'categories'), ws);
+  ws.showCategoryView('themes');
 }
 const capitalised = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -372,6 +387,7 @@ function wireReport(body, ws) {
   for (const button of $$('[data-open]', body)) {
     button.onclick = () => openQuoted(ws, project.quotes.byId(button.dataset.open));
   }
+  $('#nameTheme', body)?.addEventListener('click', () => openLatentThemes(ws));
   for (const button of $$('.notCheckedTag', body)) {
     button.onclick = () => ws.routeNav.open(Number(button.dataset.step), ws);
   }

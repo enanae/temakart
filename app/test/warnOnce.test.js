@@ -10,7 +10,7 @@ import { codingScreen, madeUp, press, settle } from './lib/screen.js';
 
 test('the words: under half the step’s count, with the method’s rule', () => {
   const count = { done: 3, of: 1195, unit: 'answer', end: 'all coded' };
-  assert.equal(warnWords(count, 'Braun and Clarke 2021: code across the whole dataset'), '3 of 1,195 answers coded so far. Braun and Clarke 2021: code across the whole dataset.');
+  assert.equal(warnWords(count, 'Braun and Clarke 2021: code across the whole dataset; some answers may get no code'), '3 of 1,195 answers coded so far. Braun and Clarke 2021: code across the whole dataset; some answers may get no code.');
   assert.equal(warnWords({ ...count, done: 600 }, 'x'), '', 'half way is near enough');
   assert.equal(warnWords(null, 'x'), '', 'a step with no count is not asked about');
   assert.match(warnWords({ done: 1, of: 20, unit: 'student', end: 'all read once' }, ''), /^1 of 20 students read so far\.$/);
@@ -22,7 +22,7 @@ test('Next far from the rule asks once, and never blocks', async () => {
   press($('#nextStep'));
   await settle();
   assert.equal(ws.routeNav.current, at, 'the first press stays');
-  assert.match($('#nextWarn').textContent, /No answers coded yet\. Braun and Clarke 2021: code across the whole dataset\./);
+  assert.match($('#nextWarn').textContent, /No answers coded yet\. Braun and Clarke 2021: code across the whole dataset; some answers may get no code\./);
   assert.equal(globalThis.document.activeElement?.id, 'nextWarnStay', 'staying is the default');
   press($('#nextWarnStay'));
   assert.equal($('#nextWarn'), null);

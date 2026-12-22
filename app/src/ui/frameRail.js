@@ -18,6 +18,7 @@ import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
 import { leavingSays } from './leaveStep.js';
+import { meaningUnitCounts } from './coding/meaningUnitsView.js';
 
 export { WIDE }; // where other screens read it
 
@@ -473,7 +474,10 @@ function leftLine(ws, step) {
   // limit, laptopSurvey ta/codebook: 130 words in the first view).
   // Coding says what is left: "896 of 1,195 answers" beside a report that
   // says "649 of 1,195 answers coded" would be two numbers for one thing.
-  if (count?.coded !== undefined) return `${plural(count.of - count.done, 'answer')} left`;
+  if (count?.coded !== undefined) {
+    const { units, condensed } = meaningUnitCounts(ws);
+    return `${plural(count.of - count.done, 'answer')} left${units && !condensed ? ', none condensed' : ''}`;
+  }
   if (count) return `${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')} ${unitOf(count)}`;
   return stepStatus(ws, step).split(', ')[0];
 }

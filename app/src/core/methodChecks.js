@@ -80,7 +80,6 @@ export function unmetInReport(project, total) {
   return [
     unrevised(project) && 'selection criterion and categories not revised after a first part of the answers',
     small && `reliability sample of ${small.size} answers, under the least of ${small.least} for this file`,
-    noLatentTheme(project) && 'no theme (latent) named yet',
-    bare.length > 0 && (bare.length > MOST_NAMED ? `${bare.length} categories without a memo` : `without a memo: ${listed(bare)}`),
+    bare.length > 0 && (bare.length === project.categories.categories.length ? 'no category has a memo' : bare.length > MOST_NAMED ? `${bare.length} categories without a memo` : `without a memo: ${listed(bare)}`),
   ].filter(Boolean);
 }

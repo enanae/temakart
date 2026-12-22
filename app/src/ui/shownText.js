@@ -15,7 +15,7 @@ export const piecesHtml = (pieces) => pieces.map((piece) => (piece.label === und
 function plainHtml(deid, text, decorate) {
   if (!deid.toCheck?.size) return decorate(text);
   return wordsToCheckIn(text, deid.toCheck).map((piece) => (piece.check
-    ? `<u class="notChecked">${decorate(piece.text)}<span class="srOnly"> (not checked in De-identify)</span></u>`
+    ? `<u class="notChecked" title="Not checked in De-identify yet. Press to decide.">${decorate(piece.text)}<span class="srOnly"> (not checked in De-identify)</span></u>`
     : decorate(piece.text))).join('');
 }
 

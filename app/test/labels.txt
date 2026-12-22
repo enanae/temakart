@@ -347,7 +347,6 @@ Hide how this is measured	plain: privacy and storage text, checked to be exactly
 Hide round details	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
 Hide the answers you said no to	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
 Hide the table	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
-Hide them	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Hide this student’s other answers	plain: the things in the data file (answer, student, question); interview only on transcript files
 Home	software: key name as printed on the keyboard
 How A relates to B	software: NVivo relationship types
@@ -676,7 +675,6 @@ Show every use	guide (Code the uses: one use is one occurrence of a search term;
 Show similar answers	plain: design round 25, the one button while coding blind ("similar answers" as in the guide)
 Show from now on	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Show the answers as	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
-Show the first …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Show the whole answer	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
 Show the words	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
 Show the … you said no to	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
@@ -749,7 +747,6 @@ The next answer in a random order, the same on every visit	plain: what Next answ
 The overall meaning: what the phenomenon is in these answers	field: Marton and Booth 1997, referential aspect in plain words
 The sheet “…”	plain: the table check, where the person confirms how the file is laid out (design round 25)
 The template fits the data	field: King 2012, final template
-The … against every answer read for coding	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
 The … closest from other students	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
 Thematic analysis	field: Braun and Clarke 2006
 Theme	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
@@ -1758,3 +1755,21 @@ This step	plain: Help on a step that temakart adds, which no method describes (p
 H…: show …	plain: H1 as the hypotheses are numbered, and the question whose table shows its test (plan 5 week 4)
 Go on without revising	plain: goes on, as “Go on without it” (plan 5 week 4; Mayring 2014, revision of categories)
 Go on without a theme	plain: goes on, as “Go on without it” (plan 5 week 4; Graneheim and Lundman 2004, themes)
+Short definition	field: Gale et al. 2013, framework codes “clearly defined” (plan 5 week 4)
+What usually needs replacing	plain: heading over the details to look for in De-identify, after Sikt’s advice (plan 5 week 4)
+Personvernordbok	field: Sikt, the name of its glossary on personal data (plan 5 week 4)
+Name a theme	field: Graneheim and Lundman 2004, themes are named from the latent content (plan 5 week 4)
+Not checked in De-identify yet. Press to decide.	guide (De-identify): what a red underline means, on the pointer (plan 5 week 4)
+Reviewing themes against the whole dataset: “…”, …	field: audit trail line; Braun and Clarke 2006, phase 4 level two
+Reviewing themes against the whole dataset: “…”: …	field: audit trail line; Braun and Clarke 2006, phase 4 level two
+Keep as it is	plain: the theme stands (plan 5 week 4)
+Split	field: Braun and Clarke, themes may be split, combined or discarded; software: split code (NVivo, ATLAS.ti)
+Combine	field: Braun and Clarke, themes may be split, combined or discarded
+Discard	field: Braun and Clarke, themes may be split, combined or discarded
+Each …	plain: the first of the two views, each theme or category on its own (plan 5 week 4)
+Against the whole dataset	field: Braun and Clarke 2006, reviewing themes against the entire data set (plan 5 week 4)
+“…” against the whole dataset	field: Braun and Clarke 2006, reviewing themes against the entire data set (plan 5 week 4)
+Open step …	plain: opens that step, as “Open step 4, …” (plan 5 week 4)
+Does it hold across the whole dataset? Why?	field: Braun and Clarke 2006, reviewing themes against the entire data set (plan 5 week 4)
+Your …	plain: heading over your themes or categories (plan 5 week 4)
+… in no …	plain: how many answers are in no theme or category (plan 5 week 4)

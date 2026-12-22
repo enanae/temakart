@@ -16,12 +16,18 @@ const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>
 export const condenses = (ws) => rulesFor(ws.project).condense === 'on';
 export const marksNotRelevant = (ws) => Boolean(ws.project.method) && (toolOn(ws.project, 'noCodeFits') || rulesFor(ws.project).relevance === 'selection criterion');
 
+// { units, condensed, … } over the whole file; no units where the method
+// condenses none. The step, the list of steps and the report say these.
+export function meaningUnitCounts(ws) {
+  if (!condenses(ws)) return { units: 0, condensed: 0 };
+  return unitCounts({ answers: ws.answers.map((a) => ({ id: String(a.id), text: a.text })), codes: ws.project.codes, judgements: ws.project.judgements });
+}
+
 // Walk change 5: progress on the step in counts. It stands under the work
 // (plan 5, week 3), so the answer has the room above the fields.
 export function unitCountsHtml(ws) {
   if (!condenses(ws)) return '';
-  const answers = ws.answers.map((a) => ({ id: String(a.id), text: a.text }));
-  const c = unitCounts({ answers, codes: ws.project.codes, judgements: ws.project.judgements });
+  const c = meaningUnitCounts(ws);
   // The line is always there, so the first code does not push the field down.
   if (!c.units) return '<p class="small unitCounts" id="unitCounts">No meaning units coded or condensed yet</p>';
   // Six-week plan, week 5: "4 meaning units" read as this answer's; the

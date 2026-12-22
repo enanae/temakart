@@ -35,8 +35,9 @@ function filledShare(view, at) {
   return `width:${Math.round((100 * done) / (to - from))}%`;
 }
 
+// With many boxes a range took two lines, so each says its first item only.
 function boxInside(view, { from, to }, at) {
-  if (!view.verb) return `<span class="partRange">${number(from + 1)}${to - from > 1 ? `–${number(to)}` : ''}</span>`;
+  if (!view.verb) return `<span class="partRange">${number(from + 1)}${to - from > 1 && !isMany(view) ? `–${number(to)}` : ''}</span>`;
   if (isMany(view)) return `<span class="partFill" style="${filledShare(view, at)}"></span>`;
   return view.states.slice(from, to).map((state) => `<i class="${state}"></i>`).join('');
 }

@@ -8,6 +8,7 @@ import { SAMPLE, sampleWhere, sampleWhich, TOWARD } from '../theoreticalSampling
 import { groupWords } from '../methods.js';
 import { placedBeforeRewrite } from '../lookAgain.js';
 import { METHOD, timeOf } from './shared.js';
+import { THEME_REVIEW_NAMES, reviewOf } from '../themeReviews.js';
 
 export class ProjectReview {
   // Reviewing themes, level 1: does this answer fit the theme? label: the
@@ -103,6 +104,23 @@ export class ProjectReview {
     this.judgeAgain(category, answerId, ROLES.FITS);
     if (!this.judgements.add({ unit: { answer: answerId }, label: category.id, role: ROLES.FITS })) return;
     this.history.add(`Reviewing themes: the answer from ${label} fits “${category.name}”`, METHOD);
+  }
+
+  // Level 2, a theme against the whole dataset: what will be done with it.
+  // Choosing the same again leaves it open.
+  reviewTheme(theme, choice) {
+    const was = reviewOf(this, theme);
+    const now = was.choice === choice ? null : choice;
+    this.themeReviews[theme.id] = { ...was, choice: now, at: Date.now() };
+    this.history.add(now ? `Reviewing themes against the whole dataset: “${theme.name}”, ${THEME_REVIEW_NAMES[now].toLowerCase()}` : `Reviewing themes against the whole dataset: “${theme.name}”, left open again`, METHOD);
+  }
+
+  // Why, kept while it is typed; one audit trail line once it is left.
+  draftThemeReview(theme, why) { this.themeReviews[theme.id] = { ...reviewOf(this, theme), why }; }
+
+  noteThemeReview(theme) {
+    const why = reviewOf(this, theme).why.trim();
+    this.history.add(why ? `Reviewing themes against the whole dataset: “${theme.name}”: ${why}` : `Cleared the note on “${theme.name}” against the whole dataset`, METHOD);
   }
 
   // The answers judged to fit this theme or category, in the order judged.

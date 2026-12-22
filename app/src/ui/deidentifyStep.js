@@ -35,6 +35,15 @@ const KIND_NAMES = { [KINDS.PERSON]: 'a name', [KINDS.PLACE]: 'a place or instit
 const uses = (row) => `found ${row.uses} ${row.uses === 1 ? 'time' : 'times'}${row.students ? ` in ${row.students} ${row.students === 1 ? 'student' : 'students'}` : ', in your own text'}`;
 const why = (row) => row.reasons.map((r) => REASONS[r]).join('; ');
 
+// Plan 5, week 4 (three method teachers): which details usually need
+// replacing, after Sikt, the Norwegian agency for research data (Personvern-
+// ordbok, "pseudonymised" and "indirectly identifiable"; What is personal
+// data?). It says which of them the rules look for and which they do not.
+const USUAL_HTML = `<section class="deidUsual small" aria-labelledby="deidUsual"><h3 id="deidUsual">What usually needs replacing</h3>
+    <p>The rules look for names, places, institutions and course codes. Look for these yourself:</p>
+    <ul><li>exact age: write an age range instead</li><li>a workplace or a municipality: name the part of the country instead</li><li>details that point to one person together, such as gender, age, nationality and workplace</li></ul>
+    <p>The answers are still personal data after this. Source: Sikt, <a href="https://sikt.no/personvernordbok" target="_blank" rel="noopener">Personvernordbok</a> (in Norwegian).</p></section>`;
+
 // The words around one use, with the word itself marked, or shown as its
 // placeholder when it is replaced there.
 function contextAt(texts, { i, start, length }, shownWord) {
@@ -207,6 +216,7 @@ export function renderDeidentifyStep(body, ws) {
       <span class="small" id="deidAddError" role="alert"></span>
     </form>
     <p class="small keyLine"><kbd>J</kbd> and <kbd>K</kbd> move through the lists and words.</p>
+    ${USUAL_HTML}
     </div>
     <div class="deidGroups">${rows.length ? groups.map((g) => groupHtml(g, texts, ws)).join('') : '<p>No words found by the rules. Add any the rules miss beside this list.</p>'}</div>
     </div>

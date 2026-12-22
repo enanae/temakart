@@ -13,6 +13,7 @@ import { corpusLine } from './corpusTools.js';
 import { COUNT_AS } from './wordList.js';
 import { WAYS } from './readingWays.js';
 import { scoresLine, barFirst, suggestedAfterTest, lookedAt, teamWork } from './coders.js';
+import { themeReviewSentence } from './themeReviews.js';
 import { agreementRule, AGREEMENT, rulesOf, rulesFor } from './kindRules.js';
 import { valueVariables, isOrdinal } from './variables.js';
 import { placedRight, checkFit, partnerNameCheck, keepsImportedApart } from './patterns.js';
@@ -222,6 +223,8 @@ export function methodDraft(project, facts) {
   if (categories && withProperties) say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}; ${withProperties === categories ? 'each' : `${withProperties} of them`} got a definition and properties, each property with the range along which it varies (Strauss and Corbin 1990; Charmaz 2014).`, [25], GROUPING);
   // Design round 77: the answers placed along the properties' ranges.
   const placed = placementCounts(project.judgements, project.categories);
+  const reviewed = themeReviewSentence(project);
+  if (reviewed) say(reviewed, [26], GROUPING);
   if (withProperties && placed.answers) say(`For ${count(placed.properties, 'property', 'properties')}, I located ${count(placed.answers, 'answer')} that show it along its range (dimensionalising; Strauss and Corbin 1990).`, [25], GROUPING);
   else if (categories) {
     // Method review (QCA): "each with a written description" only when each has one.

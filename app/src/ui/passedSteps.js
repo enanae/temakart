@@ -3,14 +3,20 @@
 // all ask here, so they name the same steps with the same words (Nielsen's
 // heuristic 4, consistency).
 import { leftBehind } from '../core/enough.js';
-import { stepProgress, isFull, isStarted, isView } from './stepProgress.js';
+import { stepProgress, stepCount, isFull, isStarted, isView } from './stepProgress.js';
 
 export const NOT_STARTED = 'Not started';
+
+// Plan 5, week 4: saturation is looked at, and judged category by category;
+// "0 of 4 saturated" is a step not started, as elsewhere.
+function hasOwnCount(ws, step) {
+  try { return Boolean(stepCount(ws, step)); } catch { return false; }
+}
 
 // { met, started } for a step with work of its own; null for one that is
 // only looked at.
 export function stepState(ws, step) {
-  if (!step?.home || !step.number || isView(step.tool)) return null;
+  if (!step?.home || !step.number || (isView(step.tool) && !hasOwnCount(ws, step))) return null;
   let progress;
   try { progress = stepProgress(ws, step); } catch { return null; }
   return { met: progress.share !== undefined ? isFull(progress) : Boolean(progress.worked), started: isStarted(progress) };

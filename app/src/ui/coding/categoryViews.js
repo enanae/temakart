@@ -89,7 +89,7 @@ export function latentThemesHtml(ws) {
   if (!categories.length) return notYet(ws, 'A theme runs through categories, so it is named once there are categories to tick.');
   return `<section class="latentThemes" aria-label="Themes (latent)">
     <p data-help="Themes (latent)">A theme is a thread of underlying meaning running through categories; categories say what the text says, themes what it means (Graneheim and Lundman 2004). Name a theme, then tick the categories it runs through. Its text is written in the report, which it leads.</p>
-    ${themes.length ? `<ul class="latentList">${themes.map(themeHtml).join('')}</ul>` : ''}
+    ${themes.length ? `<ul class="latentList">${themes.map(themeHtml).join('')}</ul>` : '<p class="small">What meaning runs under several of your categories? Name it, then tick the categories it links.</p>'}
     <form class="inline" id="themeForm"><label class="srOnly" for="themeField">New theme</label><input class="field" id="themeField" data-focus="themeField" placeholder="New theme, a thread of meaning" autocomplete="off">
       <button class="btn small make" type="submit" data-focus="themeAdd">Add theme</button></form>
     <p class="formError" id="themeError" role="alert"></p></section>`;
