@@ -55,7 +55,7 @@ const EXPORTS = [
     id: 'words',
     label: 'Word counts and concordance lines',
     short: 'Spreadsheet of your search terms and chosen lines.',
-    about: 'A spreadsheet of your search terms: frequency and students in all answers and in each group, the codes applied to the answers that use them, and the lines you chose.',
+    about: 'A spreadsheet of your search terms: frequency and students in all answers and in each group, the codes applied to the answers that use them, and the lines you chose. The words you searched for go as you typed them, also if one is a name.',
     shown: (ws) => mainOf(ws.project) === MAIN.WORDS,
     make(ws, context) {
       const tables = studiedWordTables(ws.project, shownUnits(ws), { ...context, head: wordHeadOf(ws), units: ws.corpus.units });

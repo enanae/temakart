@@ -1,14 +1,14 @@
 // Design round 48: Compare groups in quantitative content analysis. One
 // variable (or yes-or-no code) at a time as a cross-tabulation by group,
-// one question at a time so each student counts once, with Pearson's
-// chi-square and Cramér's V under the table (Neuendorf 2017, ch. 8; Riffe,
+// counted in answers, for all questions or one; where each student has one
+// answer, with Pearson's chi-square and Cramér's V under the table (Neuendorf 2017, ch. 8; Riffe,
 // Lacy, Watson and Fico 2019, ch. 9). It replaces "Categories by group" and
 // "Codes by group" in this method: one view, one counting rule.
 import { $$, esc } from '../dom.js';
 import { choicePickHtml, bindChoicePick } from '../choicePick.js';
 import { plural } from '../plural.js';
 import { isReadForCoding } from '../../core/readForCoding.js';
-import { measures, crossTab, crossMeasures, testLine } from '../../core/variables.js';
+import { measures, appliesTo, crossTab, crossMeasures, testLine } from '../../core/variables.js';
 import { holm, wilson } from '../../core/hypotheses.js';
 import { groupStudents } from '../../core/groups.js';
 
@@ -20,21 +20,21 @@ export function questionsOf(ws) {
   return [...new Set(ws.answers.map((a) => a.question).filter((q) => q !== undefined && q !== null && q !== ''))];
 }
 
-// The question shown: the one chosen, else the first; null for all.
+// The question shown: the one chosen; null for all, as the step opens, so
+// its counts are the codebook's (plan 5, week 4).
 export function questionOf(ws) {
   const questions = questionsOf(ws);
   if (questions.length < 2) return null;
-  if (ws.variableQuestion === ALL) return null;
-  return questions.find((q) => String(q) === String(ws.variableQuestion)) ?? questions[0];
+  return questions.find((q) => String(q) === String(ws.variableQuestion)) ?? null;
 }
 
 // Design round 51: an ordinal variable is tested on ranks, one test set by
 // its level of measurement in the codebook, not chosen here.
 function rankTestHtml(tab) {
-  if (!tab.test) return '<p class="small testLine">No test yet: it needs two groups with students in them, and students with different values.</p>';
+  if (!tab.test) return '<p class="small testLine">No test yet: it needs two groups with answers in them, and answers with different values.</p>';
   const name = tab.test.kind === 'mann' ? 'Mann-Whitney U test' : 'Kruskal-Wallis test';
-  const warn = tab.test.smallest < 5 ? ` <span class="few">A group has fewer than 5 students: the p is only a rough guide.</span>` : '';
-  return `<p class="testLine"><b>${name}</b> ${esc(testLine(tab.test))} · ${plural(tab.test.n, 'student')}. Values in order: the test uses the order.${warn}</p>
+  const warn = tab.test.smallest < 5 ? ` <span class="few">A group has fewer than 5 answers: the p is only a rough guide.</span>` : '';
+  return `<p class="testLine"><b>${name}</b> ${esc(testLine(tab.test))} · ${plural(tab.test.n, 'answer')}. Values in order: the test uses the order.${warn}</p>
     <p data-help="${name}">The values are in order (ordinal, set in the codebook), so the test compares the groups on ranks: Mann-Whitney U for two groups, Kruskal-Wallis H for more (Siegel and Castellan 1988). It uses the order, which a chi-square test ignores. Effect size: r for two groups, ε² for more, both from 0 (no difference) to 1 (Tomczak and Tomczak 2014). The median row is the middle value in each group; two values when it falls between them. Test the variables you planned to test; each extra test adds a chance of a false finding.</p>`;
 }
 
@@ -44,11 +44,11 @@ function tauTestHtml(tab, unit) {
     <p data-help="Kendall’s tau-b">Both variables have values in order (ordinal, set in the codebook), so the test is Kendall’s tau-b, a rank correlation that allows ties: from −1 (high values of one go with low values of the other) through 0 (no relation) to 1 (high with high) (Kendall 1970; Agresti 2010). It uses the order, which a chi-square test ignores. Test the pairs you planned to test; each extra test adds a chance of a false finding.</p>`;
 }
 
-function testHtml(tab, unit = 'student') {
-  if (!tab.once) return '<p class="small testLine">Choose one question for a test: across all questions a student can count in more than one row.</p>';
+function testHtml(tab, unit = 'answer') {
+  if (!tab.once) return '<p class="small testLine">To test, choose one question. Some students have several answers here, and answers from the same student tend to be alike.</p>';
   if (tab.medians) return rankTestHtml(tab);
   if (tab.test?.kind === 'tau') return tauTestHtml(tab, unit);
-  if (!tab.test) return '<p class="small testLine">No test yet: it needs at least two values and two groups with students in them.</p>';
+  if (!tab.test) return '<p class="small testLine">No test yet: it needs at least two values and two groups with answers in them.</p>';
   const warn = tab.test.reliable ? `${tab.test.low ? `${plural(tab.test.low, 'cell')} of ${tab.test.cells} expected under 5.` : 'No cell expected under 5.'}`
     : `<span class="few">${tab.test.low} of ${tab.test.cells} cells expected under 5: too many for the test to be trusted. Merge values or groups, or report the counts only.</span>`;
   return `<p class="testLine"><b>Chi-square test</b> ${esc(testLine(tab.test))} · ${plural(tab.test.n, unit)}. ${warn}</p>
@@ -59,7 +59,20 @@ function testHtml(tab, unit = 'student') {
 // or when the person asked for it, labelled exploratory (Tukey 1977); every
 // other table describes, with 95 % intervals in its cells. With more than
 // one planned test the p-value is adjusted for them (Holm 1979).
-const comparisonOf = (ws, measure, against, question) => ({ measure: measure.id, by: against ? null : ws.compareBy, against: against?.id ?? null, question });
+// A variable that applies to one question is compared in that question, also
+// while the step counts all of them.
+const comparedIn = (ws, measure, question) => {
+  if (question !== null) return question;
+  const own = questionsOf(ws).filter((q) => appliesTo(measure, q));
+  return own.length === 1 && questionsOf(ws).length > 1 ? own[0] : null;
+};
+const comparisonOf = (ws, measure, against, question) => ({ measure: measure.id, by: against ? null : ws.compareBy, against: against?.id ?? null, question: comparedIn(ws, measure, question) });
+
+// The way from a table over all questions to the ones the hypotheses named.
+function plannedInQuestions(ws, comparison) {
+  const planned = questionsOf(ws).map((question) => ({ question, h: ws.project.hypotheses.planned({ ...comparison, question }) })).filter(({ h }) => h);
+  return planned.length ? `<div class="nav testLabel">${planned.map(({ question, h }) => `<button class="btn small show" data-show-question="${esc(String(question))}" data-focus="plannedIn-${esc(String(question))}">H${h.number}: show ${esc(ws.corpus.questionName(question) || String(question))}</button>`).join('')}</div>` : '';
+}
 
 function plannedP(ws, h, list, isRead) {
   const measure = list.find((m) => m.id === h.measure);
@@ -90,10 +103,10 @@ function verdictHtml(ws, tab, comparison, unit, words, isRead) {
   const h = book.planned(comparison);
   if (h) return `<p class="testLabel planned"><b>H${h.number}, planned.</b>${tab.test ? holmLine(ws, h, isRead) : ''}</p>${testHtml(tab, unit)}`;
   if (book.isExploratory(comparison)) return `<p class="testLabel exploratory" data-focus="explore" tabindex="-1"><b>Exploratory test, not planned.</b></p>${testHtml(tab, unit)}`;
-  if (!tab.once) return testHtml(tab, unit);
+  if (!tab.once) return testHtml(tab, unit) + plannedInQuestions(ws, comparison);
   return `<div class="nav testLabel"><button class="btn small" data-explore="${esc(words)}" data-focus="explore">Test anyway (exploratory)</button>
     <span class="small">${book.describeOnly ? 'Describe only' : 'Not in your hypotheses'}: shares with 95 % intervals.</span></div>
-    <p data-help="Test anyway (exploratory)">A test you did not plan before coding all answers is exploratory: worth reporting, but as a lead, not as a finding (Tukey 1977). It is labelled so here, in the audit trail and in the methods section draft. The bar in each cell is the 95 % interval of the share (Wilson 1927): the range the share among all students like these would likely fall in.</p>`;
+    <p data-help="Test anyway (exploratory)">A test you did not plan before coding all answers is exploratory: worth reporting, but as a lead, not as a finding (Tukey 1977). It is labelled so here, in the audit trail and in the methods section draft. The bar in each cell is the 95 % interval of the share (Wilson 1927): the range the share would likely fall in with other students like these. Where a student has more than one answer in the table, the bars look a little too short, because answers from the same student tend to be alike.</p>`;
 }
 
 // A share's 95 % interval as a bar under the percentage, so the eye
@@ -167,8 +180,8 @@ const backHtml = () => '<button class="btn small varBack" data-variable-overview
 
 // Design round, 9 Dec (double diamond, C + D + F, 15 of 19): one tile per
 // variable, small multiples (Tufte 1983). Rows are the variable's values,
-// columns the groups, darker for a larger share of the group's students read
-// (Bertin 1967: value for quantity); hatched where a group has no student
+// columns the groups, darker for a larger share of the group's answers read
+// (Bertin 1967: value for quantity); hatched where a group has no answer
 // read. No numbers and no tests on the tiles: they show where to look, and
 // the table they open has the counts, intervals and the planned test.
 function tileCell(n, total) {
@@ -192,7 +205,7 @@ function tileHtml(ws, m, groups, isRead, question) {
 
 // Round 17 walk (quantitative): "10 values" under every tile gave nothing
 // to read. The value whose share differs most between groups says where
-// to look first, still without numbers; groups under 5 students read are
+// to look first, still without numbers; groups under 5 answers read are
 // left out, as their shares say little (Cochran 1954).
 const FEW = 5;
 export function widestGap(rows, totals) {
@@ -216,8 +229,12 @@ function fewHtml(ws, groups, list, isRead, question, questions) {
   const few = totals.filter((n) => n < 5).length;
   if (few * 2 < groups.length) return '';
   const allQuestions = question !== null && questions.length > 1 ? ' <button class="btn small" data-all-questions data-focus="allQuestions">Count all questions</button>' : '';
-  return `<p class="small fewNote">${few} of ${plural(groups.length, 'group')} have under 5 students read for coding: too few to trust shares or a test. A grouping with fewer groups, above, makes them larger.${allQuestions}</p>`;
+  return `<p class="small fewNote">${few} of ${plural(groups.length, 'group')} have under 5 answers read for coding: too few to trust. Choose a grouping with fewer groups.${allQuestions}</p>`;
 }
+
+// With no hypothesis written first, every test here is exploratory (Tukey
+// 1977); each table says so too, but the tiles are where one goes looking.
+const noHypothesisWords = (book) => (book.size || book.describeOnly ? '' : ' No hypothesis written, so tests are exploratory.');
 
 function overviewHtml(ws, groups, list) {
   const questions = questionsOf(ws);
@@ -225,11 +242,11 @@ function overviewHtml(ws, groups, list) {
   const isRead = (id) => isReadForCoding(ws.project, id);
   const askQuestion = questionPickHtml(ws, questions, question);
   const tiles = list.map((m) => tileHtml(ws, m, groups, isRead, question)).join('');
-  return `<div class="cmpTop"><div><h2>All variables by group</h2><span class="small">Values down, ${plural(groups.length, 'group')} across; darker means a larger share. Press a variable for its table${ws.project.hypotheses.describeOnly ? '' : ' and test'}.</span></div></div>
+  return `<div class="cmpTop"><div><h2>All variables by group</h2><span class="small">Values down, ${plural(groups.length, 'group')} across; darker means a larger share. Press a variable for its table${ws.project.hypotheses.size ? ' and test' : ''}.${noHypothesisWords(ws.project.hypotheses)}</span></div></div>
     ${askQuestion ? `<div class="variablePick">${askQuestion}</div>` : ''}
     ${fewHtml(ws, groups, list, isRead, question, questions)}
     <ul class="varTiles" data-arrows aria-label="Variables">${tiles}</ul>
-    <p data-help="All variables by group">Every variable and code by group, as small pictures of the same kind, so you see where groups differ before you open one (Tufte 1983). The shades are only a guide to where to look; the counts, 95 % intervals and the test your hypotheses planned are in the table a tile opens. A hatched cell is a group with no students read for coding.</p>`;
+    <p data-help="All variables by group">Every variable and code by group, as small pictures of the same kind, so you see where groups differ before you open one (Tufte 1983). The shades are only a guide to where to look; the counts, 95 % intervals and the test your hypotheses planned are in the table a tile opens. A hatched cell is a group with no answers read for coding.</p>`;
 }
 
 // The variables are the step's things in the step list (8 Dec: the step
@@ -267,15 +284,15 @@ export function variablesView(ws, groups) {
     return `<td>${n}${total ? `<small>${Math.round((n / total) * 100)} %</small>${ci}` : ''}</td>`;
   }).join('')}</tr>`).join('');
   const median = tab.medians && tab.once ? `<tr><th scope="row">Median</th>${tab.medians.map((m) => `<td>${m ? m.map(esc).join(' to ') : ''}</td>`).join('')}</tr>` : '';
-  // Design round 54 (expert review Q2): students read with no value of the
+  // Design round 54 (expert review Q2): answers read with no value of the
   // variable, under the total they are left out of.
   const empty = tab.noValue?.some((n) => n > 0)
     ? `<tr class="noValueRow"><th scope="row">No value <span class="small">(not in the % or the test)</span></th>${tab.noValue.map((n) => `<td>${n}</td>`).join('')}</tr>` : '';
-  const foot = `${median}<tr><th scope="row">${measure.yesNo ? 'Students read for coding' : 'Students with a value'}</th>${tab.totals.map((n) => `<td>${n}</td>`).join('')}</tr>${empty}`;
-  return `${backHtml()}<div class="cmpTop"><div><h2>${esc(measure.name)} by group</h2><span class="small">${measure.ordinal ? 'Values in order, lowest first. ' : ''}Students${question === null && questions.length > 1 ? ' with each value in any answer' : ''}, out of those ${measure.yesNo ? 'read for coding' : 'with a value'} in each group; % of the column</span></div></div>
+  const foot = `${median}<tr><th scope="row">${measure.yesNo ? 'Answers read for coding' : 'Answers with a value'}</th>${tab.totals.map((n) => `<td>${n}</td>`).join('')}</tr>${empty}`;
+  return `${backHtml()}<div class="cmpTop"><div><h2>${esc(measure.name)} by group</h2><span class="small">${measure.ordinal ? 'Values in order, lowest first. ' : ''}Answers${measure.yesNo ? ' with the code' : ' with each value'}, out of those ${measure.yesNo ? 'read for coding' : 'with a value'} in each group; % of the column</span></div></div>
     <div class="variablePick">${pick}${askQuestion}</div>
-    <div class="gridWrap" tabindex="0" role="region" aria-label="${esc(measure.name)} by group"><table class="cmp crossTab"><caption class="srOnly">${esc(measure.name)} by group: students per value</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>
-    ${verdictHtml(ws, tab, comparisonOf(ws, measure, null, question), 'student', `${measure.name} by ${ws.compareBy.join(' and ')}${question !== null ? ` in ${ws.corpus.questionName(question) || String(question)}` : ''}`, isRead)}`;
+    <div class="gridWrap" tabindex="0" role="region" aria-label="${esc(measure.name)} by group"><table class="cmp crossTab"><caption class="srOnly">${esc(measure.name)} by group: answers per value</caption><thead>${head}</thead><tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>
+    ${verdictHtml(ws, tab, comparisonOf(ws, measure, null, question), 'answer', `${measure.name} by ${ws.compareBy.join(' and ')}${question !== null ? ` in ${ws.corpus.questionName(question) || String(question)}` : ''}`, isRead)}`;
 }
 
 export function wireVariables(body, ws) {
@@ -292,5 +309,6 @@ export function wireVariables(body, ws) {
     ws.changed();
   };
   for (const b of $$('[data-all-questions]', body)) b.onclick = () => { ws.variableQuestion = ALL; ws.focusNext('question'); ws.render(); };
+  for (const b of $$('[data-show-question]', body)) b.onclick = () => { ws.variableQuestion = b.dataset.showQuestion; ws.focusNext('question'); ws.render(); };
   bindChoicePick(body, 'question', (value, focus) => { ws.variableQuestion = value; ws.focusNext(focus); ws.render(); });
 }

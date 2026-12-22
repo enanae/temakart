@@ -12,6 +12,8 @@ import { methodById, kindOf } from '../../../core/methods.js';
 import { saveFile, datedName } from '../../saveFile.js';
 import { deidSheet, readDeidSheet, applySharedDeid } from '../../../core/sharedDeid.js';
 import { projectTexts } from '../../../core/deidentify.js';
+import { inOwnWords } from '../../../core/partnerFile.js';
+import { sheetsForPartner } from '../../shownText.js';
 import { cueMotion } from '../../motion.js';
 
 const CLOSE_PAGE = 10; // answers close to a code shown at a time
@@ -127,7 +129,8 @@ export class WorkspaceCodebook {
         this.changed();
         return;
       }
-      const sheets = readSheets(buffer);
+      const { secret } = await this.fingerprints();
+      const sheets = await inOwnWords(this.project, readSheets(buffer), secret);
       // Round 16: search terms come with the codebook (summative content
       // analysis), also in a file that holds no codes yet.
       const terms = readSearchTerms(sheets);
@@ -198,7 +201,7 @@ export class WorkspaceCodebook {
     const { file, secret } = await this.fingerprints();
     const withQuoting = Boolean(this.shareQuoting);
     const deid = await deidSheet(this.project.deid, secret);
-    const sheets = codebookFileSheets(this.project, { fingerprint: file, answers: this.answers, withQuoting, deid });
+    const sheets = await sheetsForPartner(this, () => codebookFileSheets(this.project, { fingerprint: file, answers: this.answers, withQuoting, deid }), secret);
     const name = datedName('codebook');
     saveFile(name, writeSheets(sheets));
     const { codes, memos } = this.shareSummary();

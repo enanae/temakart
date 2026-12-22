@@ -20,6 +20,7 @@ import { rulerHtml } from '../ruler.js';
 import { readBaseHtml } from '../readBase.js';
 import { countsSwitchHtml, wireCountsSwitch } from '../countsSwitch.js';
 import { sideBySide } from '../../core/coders.js';
+import { definesCodes, codesWithDefinitions, wireCodeDefinitions } from './codeDefinitions.js';
 import { notYet, beside, hasLatentThemes, latentThemesHtml, wireLatentThemes } from './categoryViews.js';
 
 function codeCount(ws, code) {
@@ -122,10 +123,11 @@ function looseBox(ws) {
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([code]) => code);
   const g = groupWords(ws.project.method);
+  const notShown = ws.project.categories.loose(names).length - loose.length;
   const picked = ws.pickedCodes();
   return `<div class="loose pane" data-drop="loose">
     <h2>Codes in no ${g.one} yet</h2>
-    <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. The other ${plural(names.length - left.length, 'initial code')} are left out here; choose more focused codes in Focused coding.` : ''}${loose.length ? (asksConcept(ws.project.method) ? ` Press the codes that share one idea, then name their ${g.one}. A shared topic is not enough.` : ` Press the codes that belong together, then name their ${g.one}.`) : ''}</span>
+    <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. ${notShown ? ` ${plural(notShown, 'initial code')} in no ${g.one} ${notShown === 1 ? 'is' : 'are'} not focused, so not shown; choose more focused codes in Focused coding.` : ''}` : ''}${loose.length ? (asksConcept(ws.project.method) ? ` Press the codes that share one idea, then name their ${g.one}. A shared topic is not enough.` : ` Press the codes that belong together, then name their ${g.one}.`) : ''}</span>
     <div class="moveSlot small">${picked.length ? `${plural(picked.length, 'code')} pressed: press Move ${picked.length > 1 ? `${picked.length} ` : ''}here on a ${g.one}.` : moveHereHtml(ws, 'loose') || `Press codes, then Move here on a ${g.one}.`}</div>
     <div class="codes" data-arrows role="group" aria-label="Codes in no ${g.one} yet">${loose.map((code) => codeItem(ws, code)).join('') || (ws.project.codes.names().length ? `<span class="small">None. Every code is in a ${g.one}.</span>` : `<span class="small">No codes yet. Codes you apply while coding show up here.</span>`)}</div>
   </div>`;
@@ -213,7 +215,7 @@ function categoryCard(ws, category) {
   return `<div class="cat${category.parent ? ' sub' : ''}" style="${hlStyle(category.colour)}" data-drop="${category.id}" role="group" aria-label="${esc(level ? `${level}: ${category.name}` : category.name)}">
     ${level ? `<span class="small levelName">${esc(level.charAt(0).toUpperCase() + level.slice(1))}</span>` : ''}
     <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off"></div>
-    <div class="codes" data-arrows role="group" aria-label="${esc(`Codes in ${category.name}`)}">${codes.map((code) => codeItem(ws, code)).join('') || '<span class="small">Drag codes here, or press codes and then Move here.</span>'}</div>
+    <div class="codes" data-arrows role="group" aria-label="${esc(`Codes in ${category.name}`)}">${(definesCodes(ws) ? codesWithDefinitions(ws, codes, codeItem) : codes.map((code) => codeItem(ws, code)).join('')) || '<span class="small">Drag codes here, or press codes and then Move here.</span>'}</div>
     ${category.parent ? moveHereHtml(ws, category.id) : ''}
     ${scaleLine(ws, category)}
     ${open ? `<div class="catAspects">${aspects}</div>` : ''}
@@ -367,12 +369,13 @@ export function renderCategoriesTab(body, ws) {
   body.innerHTML = `<div class="cmpTop">
       <div>${toolTitle(ws, view)}</div>
       <div class="seg" role="group" data-arrows aria-label="View">
-        ${views.map((v) => `<button class="${view === v ? 'on' : ''}" data-view="${v}" data-focus="view-${v}" aria-pressed="${view === v}"${v === 'map' ? ' data-computer="wholeMap"' : ''}>${viewName(ws, v)}</button>`).join('')}
+        ${views.map((v) => `<button class="${view === v ? 'on' : ''}" data-view="${v}" data-focus="view-${v}" aria-pressed="${view === v}"${v === 'map' ? ' data-computer="wholeMap"' : ''}>${viewName(ws, v)}${v === 'themes' ? ` <span class="n">${ws.project.findings.themes.length}</span>` : ''}</button>`).join('')}
       </div>
     </div>
     ${show(ws)}`;
   wire(body, ws);
   wireLatentThemes(body, ws);
+  wireCodeDefinitions(body, ws);
 }
 
 function wire(body, ws) {

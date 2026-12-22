@@ -62,7 +62,8 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
   if (step.tool === 'categories') {
     const n = ws.project.categories.categories.length;
     const g = groupWords(ws.project.method);
-    return n ? plural(n, g.one, g.many) : '';
+    const themes = ws.project.method?.kind === 'graneheim' ? `, ${plural(ws.project.findings.themes.length, 'theme')}` : '';
+    return n ? `${plural(n, g.one, g.many)}${themes}` : '';
   }
   return '';
 }

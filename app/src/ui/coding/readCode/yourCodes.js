@@ -7,9 +7,13 @@ import { lookAlikePairs } from '../../codeSuggest.js';
 import { plural } from '../../plural.js';
 import { toolOn } from '../../../core/route.js';
 import { codebookCounts } from '../../../core/overview.js';
+import { codeCounts, countsAnswers, countUnit, countWords } from '../codeCount.js';
 
-export function studentsWith(ws, code) {
-  return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
+// "111 codes, 96 in 10 categories": the codes in the categories below add
+// up to the number said (method teachers, plan 5, week 4).
+function groupedWords(codes, grouped, categories) {
+  if (!grouped) return '';
+  return grouped === codes ? ` in ${categories}` : `, ${grouped} in ${categories}`;
 }
 
 // Design round 32 (7 Dec, Ane: overwhelmed on arrival). The 12 most used
@@ -20,19 +24,19 @@ export function studentsWith(ws, code) {
 // code card, as a code under the answer does. The code field still
 // suggests every code as you type.
 export function yourCodes(ws) {
-  const counts = ws.project.codes.countsByStudent((id) => ws.studentOf(id));
+  const counts = codeCounts(ws);
   const book = ws.project.categories;
   const g = groupWords(ws.project.method);
-  if (!counts.length) return `<p class="small">${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).hint)} Codes you add show here, with how many students have each.</p>`;
+  if (!counts.length) return `<p class="small">${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).hint)} Codes you add show here, with how many ${countUnit(ws)}s have each.</p>`;
   const groups = new Map(book.categories.map((c) => [c.id, { category: c, items: [] }]));
   const loose = { category: null, items: [] };
   for (const item of counts) (groups.get(book.categoryOf(item.code)?.id) ?? loose).items.push(item);
-  const most = Math.max(1, ...counts.map((c) => c.students));
+  const most = Math.max(1, ...counts.map((c) => c.count));
   // Code and category names are the person's own words (data-own, as in
   // the codebook): the screen's word limits count the app's words.
-  const row = ({ code, students }) => `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName" data-own>${esc(code)}</span>${rulerHtml(students, most, book.categoryOf(code)?.colour)}<span class="n" aria-label="${plural(students, 'student')}">${students}</span></button></li>`;
+  const row = ({ code, count }) => `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName" data-own>${esc(code)}</span>${rulerHtml(count, most, book.categoryOf(code)?.colour)}<span class="n" aria-label="${countWords(ws, count)}">${count}</span></button></li>`;
   const group = ({ category, items }) => !items.length ? '' : !book.categories.length ? items.map(row).join('') : `<li class="codeGroup"><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? `<span data-own>${esc(category.name)}</span>` : `In no ${g.one} yet`} <span class="n">${plural(items.length, 'code')}</span></span><ul>${items.map(row).join('')}</ul></li>`;
-  const head = `${plural(counts.length, 'code')}${book.categories.length ? ` in ${plural(book.categories.length, g.one, g.many)}` : ''} · students who have each`;
+  const head = `${plural(counts.length, 'code')}${groupedWords(counts.length, counts.length - loose.items.length, plural(book.categories.length, g.one, g.many))} · ${countsAnswers(ws) ? 'answers with each' : 'students who have each'}`;
   return `<p class="small codesHead">${esc(head)}</p>${undefinedLine(ws)}${pairsHtml(ws, counts)}
     <ul class="codeRows" data-arrows aria-label="Your codes">${[...groups.values(), loose].map(group).join('')}</ul>
     ${bookButtonHtml(ws)}`;
@@ -52,7 +56,7 @@ export const bookButtonHtml = (ws) => `<button class="btn small" id="toBook" dat
 const PAIRS_SHOWN = 3;
 
 function pairsHtml(ws, counts) {
-  const students = new Map(counts.map((c) => [c.code, c.students]));
+  const uses = new Map(counts.map((c) => [c.code, c.count]));
   const pairs = lookAlikePairs(counts.map((c) => c.code));
   if (!pairs.length) return '';
   // The person picks the name that stays: with even counts the first one
@@ -60,7 +64,7 @@ function pairsHtml(ws, counts) {
   // have comes first.
   const keep = (into, from) => `<button class="btn small pairKeep" data-merge-from="${esc(from)}" data-merge-into="${esc(into)}" data-arrow-cell data-focus="merge-${esc(from)}" aria-label="Merge “${esc(from)}” into “${esc(into)}”" title="${esc(into)}">${esc(into)}</button>`;
   const item = ([a, b]) => {
-    const [first, second] = students.get(b) > students.get(a) ? [b, a] : [a, b];
+    const [first, second] = uses.get(b) > uses.get(a) ? [b, a] : [a, b];
     return `<li><span class="small pairInto">Merge into</span>${keep(first, second)}${keep(second, first)}</li>`;
   };
   const shown = pairs.slice(0, PAIRS_SHOWN);

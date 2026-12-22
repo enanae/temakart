@@ -346,7 +346,6 @@ Hide how this is measured	plain: privacy and storage text, checked to be exactly
 Hide round details	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
 Hide the answers you said no to	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
 Hide the table	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
-Hide them	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Hide this student’s other answers	plain: the things in the data file (answer, student, question); interview only on transcript files
 Home	software: key name as printed on the keyboard
 How A relates to B	software: NVivo relationship types
@@ -675,7 +674,6 @@ Show every use	guide (Code the uses: one use is one occurrence of a search term;
 Show similar answers	plain: design round 25, the one button while coding blind ("similar answers" as in the guide)
 Show from now on	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Show the answers as	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
-Show the first …	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Show the whole answer	field: saturation judged by the analyst (Glaser and Strauss 1967); Gale et al. 2013 charting
 Show the words	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
 Show the … you said no to	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
@@ -748,7 +746,6 @@ The next answer in a random order, the same on every visit	plain: what Next answ
 The overall meaning: what the phenomenon is in these answers	field: Marton and Booth 1997, referential aspect in plain words
 The sheet “…”	plain: the table check, where the person confirms how the file is laid out (design round 25)
 The template fits the data	field: King 2012, final template
-The … against every answer read for coding	field: Braun and Clarke 2021, reviewing themes against the coded data; plain answers to a suggestion
 The … closest from other students	guide (Map of all answers; Show as a map; screen reader text says it is a picture)
 Thematic analysis	field: Braun and Clarke 2006
 Theme	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
@@ -1035,7 +1032,7 @@ By question	plain: heading of the bars (design round 42)
 By length in words	plain: heading of the bars (design round 42)
 Key: …	software: tooltip naming a keyboard shortcut, as in macOS and Windows (design round 42)
 Code the remaining answers	guide
-Random first sample · …	field: random sample; Schreier 2012 trial coding, Mayring 2014 (design round 49, bracket label)
+First sample · …	guide (First sample); names who drew it and how many students (plan 5 week 4)
 Round …	field: rounds of the loop, epic H12; Mayring 2014, King 2012, Gale et al. 2013 (design round 49, bracket label)
 … answers from the other … students	plain: count of the answers left after the first sample (design round 42, moved to the bracket in round 49)
 First sample	field: random sample; Schreier 2012 (design round 49: the round note when the sample ends a loop round)
@@ -1115,9 +1112,8 @@ Same value	plain: percent agreement on a variable (design round 48)
 Made the variable “…”;	field: Neuendorf 2017, variables (design round 48)
 Variables by group	field: Neuendorf 2017, ch. 8, cross-tabulation by group (design round 48)
 All questions	plain: every question of the file (design round 48)
-Students read for coding	plain: students with an answer opened while coding or given a code, the base of every count of students (plan 5 week 1); not reading in Familiarisation
 Answers read for coding	plain: total of a table of codes, the answers opened while coding or given a code (plan 5 week 1, 3 teachers and 18 simulated users: 10 of 18); not reading in Familiarisation
-Students with a value	plain: column total of a cross-tab (design round 48)
+Answers with a value	field: Neuendorf 2017, the unit of analysis is what is counted (plan 5 week 4)
 … by group	field: Neuendorf 2017, cross-tabulation (design round 48)
 Another code (co-occurrence)	field: Neuendorf 2017, code co-occurrence as a cross-tabulation (design round 50)
 Columns: another code or variable	plain: names the row of buttons that sets the table's columns (design round 50)
@@ -1722,7 +1718,7 @@ Showed answers similar to …	field: audit trail line (Lincoln and Guba 1985), p
 Not this for “…”: …	field: audit trail line (Lincoln and Guba 1985) for the "Not this" decision (Braun and Clarke 2021, reviewing themes)
 Groups of answers	plain: screen-reader name of the list of groups in Familiarisation; the screen says "groups" (long lists, design round 24)
 One coder did all the coding.…	plain: methods section draft sentence from what was done (round 33); bracket for the writer when no reliability test was run (Krippendorff 2019, week 5)
-Frequency tables; no agreement between coders yet	field: frequency table per variable, Neuendorf 2017; says no intercoder agreement exists yet (week 5)
+Frequency tables; agreement between coders not measured	field: frequency table per variable, Neuendorf 2017; says no intercoder agreement exists yet (week 5)
 Recommended by …	software: "Recommended" marks the default choice in settings (Microsoft Windows app guidelines); the source is the method kind's citation (week 6, inspection cause 7)
 What this version does (build …)	plain: shown on the pointer over the version, a link to the page on what this version does and does not do (six-week plan week 6), as "What's new" pages in software
 Version …	software: the app's version at the foot of the page, as in About boxes (Apple HIG, Microsoft Windows app guidelines)
@@ -1753,3 +1749,30 @@ From the export check: …	field: audit trail line (Lincoln and Guba 1985; Grane
 Check … in De-identify	guide (De-identify): the way from a quote with words nobody has checked (plan 5 week 3)
 Coded segment	guide (Coded segment)
 In fewer words	field: Graneheim and Lundman 2004 (condensation: shortening while preserving the core)
+This step	plain: Help on a step that temakart adds, which no method describes (plan 5 week 4)
+H…: show …	plain: H1 as the hypotheses are numbered, and the question whose table shows its test (plan 5 week 4)
+Go on without revising	plain: goes on, as “Go on without it” (plan 5 week 4; Mayring 2014, revision of categories)
+Go on without a memo	field: memos on categories, Charmaz 2014, Strauss and Corbin 1990, Glaser 1978 (plan 5 week 4)
+Go on without a theme	plain: goes on, as “Go on without it” (plan 5 week 4; Graneheim and Lundman 2004, themes)
+Short definition	field: Gale et al. 2013, framework codes “clearly defined” (plan 5 week 4)
+Look for these yourself	plain: heading over the details the rules do not look for in De-identify, after Sikt’s advice (plan 5 week 4)
+Personvernordbok	field: Sikt, the name of its glossary on personal data (plan 5 week 4)
+Name a theme	field: Graneheim and Lundman 2004, themes are named from the latent content (plan 5 week 4)
+Not checked in De-identify yet. Press to decide.	guide (De-identify): what a red underline means, on the pointer (plan 5 week 4)
+Reviewing themes against the whole dataset: “…”, …	field: audit trail line; Braun and Clarke 2006, phase 4 level two
+Reviewing themes against the whole dataset: “…”: …	field: audit trail line; Braun and Clarke 2006, phase 4 level two
+Keep as it is	plain: the theme stands (plan 5 week 4)
+Split	field: Braun and Clarke, themes may be split, combined or discarded; software: split code (NVivo, ATLAS.ti)
+Combine	field: Braun and Clarke, themes may be split, combined or discarded
+Discard	field: Braun and Clarke, themes may be split, combined or discarded
+Each …	plain: the first of the two views, each theme or category on its own (plan 5 week 4)
+Against the whole dataset	field: Braun and Clarke 2006, reviewing themes against the entire data set (plan 5 week 4)
+“…” against the whole dataset	field: Braun and Clarke 2006, reviewing themes against the entire data set (plan 5 week 4)
+Open step …	plain: opens that step, as “Open step 4, …” (plan 5 week 4)
+Does it hold across the whole dataset? Why?	field: Braun and Clarke 2006, reviewing themes against the entire data set (plan 5 week 4)
+Your …	plain: heading over your themes or categories (plan 5 week 4)
+… in no …	plain: how many answers are in no theme or category (plan 5 week 4)
+Names in it	plain: row of the About sheet in the files for a second coder, on names shown as placeholders (22 Dec)
+Names with placeholders	plain: sheet in the files for a second coder, which name each placeholder form stands for (22 Dec)
+Name in this file	plain: column head in the files for a second coder (22 Dec)
+Name fingerprint	software: hash called a fingerprint, as in the same file’s Answer fingerprint (22 Dec)

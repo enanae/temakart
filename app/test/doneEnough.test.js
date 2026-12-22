@@ -29,7 +29,7 @@ test('the step’s line under its title says how far and the method’s rule, an
   const { $ } = await codingScreen({ method: { id: 'ta', kind: 'reflexive' }, answers: madeUp(), step: 'Coding' });
   const line = $('#stepRule');
   assert.ok(line, 'a line on the coding step');
-  assert.match(line.textContent, /^[01] of 8 answers? read for coding, 0 coded · Braun and Clarke 2021: code across the whole dataset$/);
+  assert.match(line.textContent, /^[01] of 8 answers? read for coding, 0 coded · Braun and Clarke 2021: code across the whole dataset; some answers may get no code$/);
   assert.equal($('.nextRuler'), null, 'the ruler beside Next is gone: one line carries the count');
   assert.equal($('#nextStep').disabled, false, 'Next is pressable with nothing coded');
 });

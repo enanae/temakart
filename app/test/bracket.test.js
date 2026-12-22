@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { bracketOf, bracketLabel } from '../src/ui/frameRail.js';
+import { bracketOf, bracketLabel } from '../src/ui/railBracket.js';
 import { sourceOf } from './sourceText.js';
 import { allCss } from './lib/css.js';
 
@@ -31,10 +31,10 @@ test('grounded theory moves on in Focused coding, so its bracket has no foot', (
 
 test('the label names the round, and the first sample in students', () => {
   const loop = { loop: true };
-  assert.equal(bracketLabel(loop, { activeSample: sample, round: 1 }), 'Round 1 · random first sample, 3 of 12 students');
+  assert.equal(bracketLabel(loop, { activeSample: sample, round: 1 }), 'Round 1 · temakart drew 3 of 12 students at random');
   assert.equal(bracketLabel(loop, { activeSample: null, firstSample: { done: true }, round: 2 }), 'Round 2 · the remaining answers');
   assert.equal(bracketLabel(loop, { activeSample: null, firstSample: null, round: 3 }), 'Round 3');
-  assert.equal(bracketLabel({ loop: false }, { activeSample: sample }), 'Random first sample · 3 of 12 students');
+  assert.equal(bracketLabel({ loop: false }, { activeSample: sample }), 'First sample · temakart drew 3 of 12 students at random');
 });
 
 test('one door to the remaining answers on a laptop: no head line, no row after Report, no second Start round', () => {

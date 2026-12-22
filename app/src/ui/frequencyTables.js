@@ -1,7 +1,7 @@
 // Expert review Q10 (8 Dec 2026): in quantitative content analysis the
 // Report step opens with the results as a thesis prints them: one
-// frequency table per variable, for one question at a time so each answer
-// is counted once (Neuendorf 2017, ch. 8; Riffe, Lacy, Watson and Fico
+// frequency table per variable, for all questions or one; each answer is
+// counted once (Neuendorf 2017, ch. 8; Riffe, Lacy, Watson and Fico
 // 2019, ch. 9). Each table has the value number, n and % of the answers
 // with a value, a total, and the answers with no value outside the %
 // (APA 7 table form). Tables by group and the tests stay on the step that
@@ -57,7 +57,7 @@ export function frequencyTablesHtml(ws) {
   const isRead = (id) => isReadForCoding(ws.project, id);
   const everyone = [{ students: [...new Set(ws.answers.map((a) => a.personId))], values: ['All'] }];
   const ask = questionPickHtml(ws, questions, question);
-  const note = question === null && questions.length > 1 ? '<p class="small warn">Across all questions a student can count in more than one row: choose one question for the tables you report.</p>' : '';
+  const note = question === null && questions.length > 1 ? '<p class="small">Counted in answers, across all questions. Choose a question to count only its answers.</p>' : '';
   // Design round 59: a variable's table only for the questions it applies to.
   const shown = list.filter((m) => question === null || appliesTo(m, question));
   const tabOf = (m) => crossTab(ws.project, m, { answers: ws.answers, groups: everyone, isRead, question });

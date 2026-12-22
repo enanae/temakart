@@ -6,6 +6,7 @@
 import { esc } from './dom.js';
 import { HIDES, capitalOnly, findWords, keyOf, projectTexts, wordsToCheckIn } from '../core/deidentify.js';
 import { paragraphId } from '../core/units.js';
+import { coveredSheets, namesSheet } from '../core/partnerFile.js';
 
 const tagHtml = (piece) => `<span class="placeholder"><span class="srOnly">placeholder, </span>${esc(piece.label)}<span class="srOnly">, hides ${esc(HIDES[piece.kind])}</span></span>`;
 
@@ -15,7 +16,7 @@ export const piecesHtml = (pieces) => pieces.map((piece) => (piece.label === und
 function plainHtml(deid, text, decorate) {
   if (!deid.toCheck?.size) return decorate(text);
   return wordsToCheckIn(text, deid.toCheck).map((piece) => (piece.check
-    ? `<u class="notChecked">${decorate(piece.text)}<span class="srOnly"> (not checked in De-identify)</span></u>`
+    ? `<u class="notChecked" title="Not checked in De-identify yet. Press to decide.">${decorate(piece.text)}<span class="srOnly"> (not checked in De-identify)</span></u>`
     : decorate(piece.text))).join('');
 }
 
@@ -45,13 +46,17 @@ export function shownHtml(project, item, decorate = esc) {
 const found = new WeakMap();
 // The names of the method's own steps ("De-identify", "Familiarisation") are
 // no names of people, also when a memo writes them with a capital letter
-// (plan 5, week 3: they were covered in the report's memos).
+// (plan 5, week 3: they were covered in the report's memos). Only a word
+// found by its capital letter alone, and never in an answer, is one: "Per"
+// in "Counts per code" hid the name Per from the rules (plan 5, week 4).
 const stepWords = (ws) => new Set((ws.routeNav?.steps ?? []).flatMap((step) => step.label.split(/[^\p{L}\p{N}-]+/u)).map(keyOf));
+
+const isStepWord = (row, ofSteps) => ofSteps.has(row.key) && !row.students && row.reasons.every((reason) => reason === 'capital');
 
 // The words the rules find now, for De-identify's own list.
 export function foundWords(ws) {
   const ofSteps = stepWords(ws);
-  return findWords(projectTexts(ws.project, ws.corpus.units), ws.project.deid.own).filter((row) => !ofSteps.has(row.key));
+  return findWords(projectTexts(ws.project, ws.corpus.units), ws.project.deid.own).filter((row) => !isStepWord(row, ofSteps));
 }
 
 // The words that may identify a student, from the rules over every text
@@ -100,6 +105,14 @@ export function withUncheckedCovered(ws, make) {
   if (!wordRows(ws).some((r) => !own.isChecked(r.key))) return make();
   project.deid = own.withUncheckedCovered(wordRows(ws), projectTexts(project, ws.corpus.units));
   try { return make(); } finally { project.deid = own; }
+}
+
+// The sheets of a file for a second coder, as they may leave this computer.
+// make: builds them as written; secret: from the data file's fingerprints.
+export async function sheetsForPartner(ws, make, secret) {
+  const { sheets, names } = withUncheckedCovered(ws, () => coveredSheets(ws.project, make()));
+  const extra = await namesSheet(ws.project, names, secret);
+  return extra ? [...sheets, extra] : sheets;
 }
 
 // The words in a quote that are covered because nobody has checked them.

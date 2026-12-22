@@ -550,3 +550,25 @@ body:not(.keysInUse) .paletteOpen{display:none}
 .ruleSeg button .tag{flex:none;margin-left:auto}.ruleSeg button:not(.on) .tag{--chip:var(--paper)}
 .ruleSeg button.on::after{content:"✓";font-weight:700;color:var(--ink);margin-left:8px;flex:none}
 .ruleSeg button.on:not(:has(.tag))::after{margin-left:auto}
+/* Plan 5, week 4: a framework code with its short definition beside it */
+.codes:has(> .codeDefined){display:grid;gap:6px}
+.codeDefined{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;align-items:center}
+.codeDefined .code{justify-self:start;text-align:left}
+.codeDefined .field{width:100%;min-height:32px;box-sizing:border-box;field-sizing:content;resize:vertical}
+.reviewStep > .cmpTop{margin:0}
+.reviewStep > .cmpTop > .seg{margin-left:auto}
+@media (max-width:600px){.codeDefined{grid-template-columns:minmax(0,1fr)}}
+.deidUsual{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.deidUsual h3{margin:0;font-size:var(--t-sub)}
+.deidUsual p,.deidUsual ul{margin:0}
+.deidUsual ul{padding-left:18px}
+/* Plan 5, week 4: themes against the whole dataset, beside the answers in none */
+.wholeDataset{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.wholeDataset h3{margin:0 0 6px}
+.wholeThemes{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.wholeTheme{display:grid;gap:6px;padding:10px;border-radius:var(--r);background:color-mix(in srgb,var(--hl,var(--panel)) 26%,var(--paper))}
+.wholeTheme > b{justify-self:start}
+.wholeTheme textarea{width:100%;box-sizing:border-box;min-height:36px;background:var(--paper)}
+.wholeDataset .reviewList{list-style:none;padding:0}
+@media (min-width:901px){.wholeSide{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+@media (max-width:900px){.wholeDataset{grid-template-columns:minmax(0,1fr)}}

@@ -13,6 +13,7 @@ import { corpusLine } from './corpusTools.js';
 import { COUNT_AS } from './wordList.js';
 import { WAYS } from './readingWays.js';
 import { scoresLine, barFirst, suggestedAfterTest, lookedAt, teamWork } from './coders.js';
+import { themeReviewSentence } from './themeReviews.js';
 import { agreementRule, AGREEMENT, rulesOf, rulesFor } from './kindRules.js';
 import { valueVariables, isOrdinal } from './variables.js';
 import { placedRight, checkFit, partnerNameCheck, keepsImportedApart } from './patterns.js';
@@ -188,7 +189,7 @@ export function methodDraft(project, facts) {
   // Design round 42: the first sample, with its size, how it was drawn and its source.
   const first = project.firstSample;
   const tries = TRIES_CODEBOOK.has(method?.id);
-  if (first) say(`${tries ? 'The codebook was first tried out on' : 'The codes were first developed on'} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}), following ${first.source}${first.done ? `; the remaining answers were then coded with ${tries ? 'it' : 'them'}` : '; the remaining answers are not coded yet'}.`, [25], READ);
+  if (first) say(`${tries ? 'The codebook was first tried out on' : 'The codes were first developed on'} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}; the random draw is temakart’s default), following ${first.source}${first.done ? `; the remaining answers were then coded with ${tries ? 'it' : 'them'}` : '; the remaining answers are not coded yet'}.`, [25], READ);
   const codes = project.codes.names().length;
   if (codes && quant) {
     // Expert review Q9: variables and values, one value of each per answer.
@@ -222,6 +223,8 @@ export function methodDraft(project, facts) {
   if (categories && withProperties) say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}; ${withProperties === categories ? 'each' : `${withProperties} of them`} got a definition and properties, each property with the range along which it varies (Strauss and Corbin 1990; Charmaz 2014).`, [25], GROUPING);
   // Design round 77: the answers placed along the properties' ranges.
   const placed = placementCounts(project.judgements, project.categories);
+  const reviewed = themeReviewSentence(project);
+  if (reviewed) say(reviewed, [26], GROUPING);
   if (withProperties && placed.answers) say(`For ${count(placed.properties, 'property', 'properties')}, I located ${count(placed.answers, 'answer')} that show it along its range (dimensionalising; Strauss and Corbin 1990).`, [25], GROUPING);
   else if (categories) {
     // Method review (QCA): "each with a written description" only when each has one.

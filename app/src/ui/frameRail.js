@@ -7,26 +7,20 @@
 // pressable, in any order. On the Project overview the list is not shown:
 // the overview's own picture of the steps is the large version of it.
 import { $, $$, esc } from './dom.js';
-import { methodById, kindOf } from '../core/methods.js';
+import { bracketOf } from '../core/firstSample.js';
+import { markBracket } from './railBracket.js';
+import { WIDE } from './wide.js';
 import { plural } from './plural.js';
 import { stepStatus, codedWords } from './stepStatus.js';
 import { passedSteps, passedWithNothingDone, NOT_STARTED } from './passedSteps.js';
-import { deidCount, stepProgress, ringSvg, progressWords, isFull, isStarted, isView, sampleOf, stepCount, stepRule, unitOf } from './stepProgress.js';
+import { stepProgress, ringSvg, progressWords, isFull, isStarted, isView, sampleOf, stepCount, stepRule, unitOf } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
-import { warnWords, emptyWords, methodSays, FAR } from './nextWarn.js';
+import { leavingSays } from './leaveStep.js';
+import { meaningUnitCounts } from './coding/meaningUnitsView.js';
 
-export const WIDE = '(min-width: 1024px)';
-
-// The top of the list: the method, and whose method it is.
-export function railHeadHtml(project) {
-  const method = project.method && methodById(project.method.id);
-  if (!method) return '';
-  // Round 79: while the way waits until step 2, no kind is named.
-  const kind = project.method.pending ? null : kindOf(method, project.method.kind);
-  return `<p class="railMethod"><b>${esc(method.name)}</b>${kind?.cite ? `<span class="small">${esc(kind.cite)}</span>` : ''}</p>`;
-}
+export { WIDE }; // where other screens read it
 
 // Each draw: a ring on each step that fills with the work done there
 // (design round 33; it replaced the "been here" tick of design round 29,
@@ -101,6 +95,7 @@ function fitLeftLines(container) {
   const arrival = leftOn.get(container);
   const gaveWay = arrival.gaveWay;
   const overflows = () => tooTall() || (!gaveWay && words(document.querySelector('header.top')) + words(route) > FRAME_WORDS);
+  route.classList.remove('tightRail');
   const lines = $$('.routeStep.left', container).map((b) => b.parentElement.querySelector('.stepMeasure')).filter((m) => m && !m.hidden);
   const stepOf = (line) => line.parentElement.querySelector('.routeStep').dataset.step;
   for (const line of lines) line.hidden = Boolean(gaveWay?.has(stepOf(line))) || overflows();
@@ -115,6 +110,11 @@ function fitLeftLines(container) {
     if (!tooTall()) break;
     word.classList.add('srOnly');
   }
+  // Last, the rows stand closer together (ta/codebook, 10 steps and a key
+  // line, was 19 px past a 768 px window; full route check, 22 Dec). Once
+  // closer they stay so until the next step, so the list keeps still.
+  arrival.tight = arrival.tight || tooTall();
+  route.classList.toggle('tightRail', arrival.tight);
   fitRailThings(container);
 }
 
@@ -126,64 +126,6 @@ function markWayPending(container, ws) {
   container.classList.toggle('wayPending', pending);
   const next = $('#nextStep', container);
   if (pending && next) setForward(next, ws.project.method.pending === 'kind' ? 'Next: Choose how you get there' : 'Next: Choose where your codes come from');
-}
-
-// Design round 49 (8 Dec 2026, round 15 cause 1): whatever the method
-// repeats is drawn in the list of steps as one bracket, a labelled group.
-// A defined loop is bracketed over its steps and named "Round N"; while the
-// first sample is open the label names it in students. A method that has a
-// first sample but no defined loop (Elo and Kyngäs, Graneheim and Lundman:
-// free loops) gets the bracket over the sample's steps up to the codebook.
-// The bracket's foot holds the one move on to the remaining answers, unless
-// the method has its own step for it (core/firstSample.js bracketOf).
-import { bracketOf } from '../core/firstSample.js';
-
-export { bracketOf };
-
-// The sample's answers are counted by the coding step's own line ("First
-// sample: 3 of 119 answers"), so the label names its students only.
-export function bracketLabel(bracket, project) {
-  const sample = project.activeSample;
-  const students = sample ? `${sample.students.length} of ${sample.of} students` : '';
-  if (!bracket.loop) return `Random first sample · ${students}`;
-  const after = !sample && project.firstSample?.done && project.round === 2 ? ' · the remaining answers' : '';
-  return `Round ${project.round}${sample ? ` · random first sample, ${students}` : after}`;
-}
-
-function markBracket(container, ws) {
-  for (const old of $$('.bracketLabel, .bracketFoot', container)) old.remove();
-  for (const li of $$('#routeList li.inBracket', container)) li.classList.remove('inBracket', 'bracketLast');
-  for (const button of $$('.routeStep[aria-describedby="bracketLabel"]', container)) button.removeAttribute('aria-describedby');
-  if (!matchMedia(WIDE).matches) return;
-  const sample = ws.project.activeSample;
-  const bracket = bracketOf(ws.routeNav.steps, sample);
-  if (!bracket) return;
-  const rows = $$('.routeStep', container)
-    .filter((button) => Number(button.dataset.step) >= bracket.from && Number(button.dataset.step) <= bracket.to)
-    .map((button) => button.parentElement);
-  if (!rows.length) return;
-  // The screen reader user's condition in the walk: each step in the
-  // bracket is described by the bracket's label, so the group is heard.
-  for (const li of rows) {
-    li.classList.add('inBracket');
-    $('.routeStep', li).setAttribute('aria-describedby', 'bracketLabel');
-  }
-  const label = document.createElement('li');
-  label.className = 'bracketLabel inBracket';
-  label.id = 'bracketLabel';
-  label.textContent = bracketLabel(bracket, ws.project);
-  rows[0].before(label);
-  if (!(bracket.foot && sample && ws.codeRemaining)) { rows.at(-1).classList.add('bracketLast'); return; }
-  const left = ws.answers.length - ws.sampleAnswers().length;
-  const foot = document.createElement('li');
-  foot.className = 'bracketFoot inBracket bracketLast';
-  foot.setAttribute('data-arrow-item', '');
-  foot.innerHTML = `<button class="btn small" id="codeRemaining" data-focus="codeRemaining" title="${left.toLocaleString('en-GB')} answers from the other ${sample.of - sample.students.length} students">Code the remaining answers</button>`;
-  rows.at(-1).after(foot);
-  $('#codeRemaining', foot).onclick = () => {
-    if (bracket.loop) ws.project.startRound('First sample');
-    ws.codeRemaining();
-  };
 }
 
 // Plan 4 week 3 re-measure (teachers: a filled Next at 0 of 1,101 cells
@@ -228,61 +170,12 @@ function markNext(container, ws) {
 // Round 21, Ane's "Warn once, never block" (ui/nextWarn.js): what the first
 // press of Next says, from the step's own count only. Laptop first.
 function markWarn(next, ws, step) {
-  let words = '';
-  try {
-    if (matchMedia(WIDE).matches) {
-      const count = stepCount(ws, step);
-      words = count ? warnWords(count, stepRule(ws.project.method, count)) : untouched(ws, step);
-    }
-  } catch { /* counts not ready yet */ }
-  if (words) next.dataset.warn = words; else delete next.dataset.warn;
-  const { says, go } = words ? methodSays(ws.project.method, situationOf(step, words)) : {};
-  if (says) { next.dataset.says = says; next.dataset.goOn = go; } else { delete next.dataset.says; delete next.dataset.goOn; }
-}
-
-// Which of the method's answers fits the step being left (week 4).
-function situationOf(step, words) {
-  if (step.tool === 'familiarisation') return 'read';
-  if (step.tool === 'deidentify') return 'deidentify';
-  if (step.tool === 'hypotheses') return 'hypotheses';
-  if (step.tool === 'readCode' || step.tool === 'preliminaryCoding') return 'code';
-  if (words === NO_CRITERION) return 'criterion';
-  return 'other';
-}
-
-// A step with no count of its own, left with nothing done. Views (reading
-// is their work) and De-identify (a file with no names is done untouched,
-// see thinInput) are never asked about.
-const NO_CRITERION = 'No selection criterion written yet.';
-
-function untouched(ws, step) {
-  if (step.tool === 'deidentify') return uncheckedWords(ws);
-  if (isView(step.tool) || !step.number) return '';
-  // Mayring 2014: before inductive category formation the step's work is
-  // the selection criterion, not codes (re-read, 14 Dec: "No codes in the
-  // codebook yet" named the next step's work).
-  if (step.tool === 'codeCards' && ws.project.method?.kind === 'mayringInductive' && beforeCoding(ws, step)) {
-    return ws.project.selection?.criterion?.trim() ? '' : NO_CRITERION;
-  }
-  const progress = stepProgress(ws, step);
-  return progress.share === undefined && !progress.worked ? emptyWords(step.tool) : '';
-}
-
-// Week 4 (fresh eyes, about 11 of 18 reads): De-identify was left at 0 of
-// 15 found words with nothing said, and a name showed up two steps later.
-// It asks like any step far from done; a file with no names found is done
-// untouched and never asks.
-function uncheckedWords(ws) {
-  const count = deidCount(ws);
-  if (!count?.of || count.done / count.of >= FAR) return '';
-  const left = count.of - count.done;
-  return `${left.toLocaleString('en-GB')} found word${left === 1 ? '' : 's'} not checked yet.`;
-}
-
-function beforeCoding(ws, step) {
-  const { steps } = ws.routeNav;
-  const coding = steps.findIndex((s) => s.tool === 'readCode');
-  return coding >= 0 && steps.indexOf(step) < coding;
+  let said = null;
+  try { if (matchMedia(WIDE).matches) said = leavingSays(ws, step); } catch { /* counts not ready yet */ }
+  const put = (name, value) => { if (value) next.dataset[name] = value; else delete next.dataset[name]; };
+  put('warn', said?.words);
+  put('says', said?.says);
+  put('goOn', said?.go);
 }
 
 // Round 78 (first-hour re-measure, 9 Dec; fresh eyes 3 of 3): at the last
@@ -587,7 +480,10 @@ function leftLine(ws, step) {
   // limit, laptopSurvey ta/codebook: 130 words in the first view).
   // Coding says what is left: "896 of 1,195 answers" beside a report that
   // says "649 of 1,195 answers coded" would be two numbers for one thing.
-  if (count?.coded !== undefined) return `${plural(count.of - count.done, 'answer')} left`;
+  if (count?.coded !== undefined) {
+    const { units, condensed } = meaningUnitCounts(ws);
+    return `${plural(count.of - count.done, 'answer')} left${units && !condensed ? ', none condensed' : ''}`;
+  }
   if (count) return `${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')} ${unitOf(count)}`;
   return stepStatus(ws, step).split(', ')[0];
 }

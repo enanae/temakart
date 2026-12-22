@@ -13,6 +13,7 @@ import { inOutSvg } from './coding/helpDrawings.js';
 import { memoWhen } from './memoBlock.js';
 import { byLine } from '../core/memos.js';
 import { warnBeforeNext } from './nextWarn.js';
+import { addedMarkHtml, addedWords } from './railHead.js';
 
 // A step not built yet keeps its place in the method's order, without a
 // number, and says so (round 4, R17). The button's name is its visible
@@ -23,8 +24,8 @@ export function routeHtml(steps, current, head = '') {
   const items = steps.map((step, i) => {
     const here = i === current;
     const same = step.sameAs ? `Same screen as step ${step.sameAs.number}${step.allAnswers ? ', now on all the answers' : ''}.` : ''; // F15
-    return `<li data-arrow-item><button class="routeStep${step.home ? '' : ' later'}${step.inLoop ? ' inLoop' : ''}" data-step="${i}" data-number="${step.number ?? ''}" data-total="${total}" data-tool="${step.tool}" data-label="${esc(step.label)}" data-purpose="${esc(step.purpose ?? '')}" data-same="${esc(same)}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}>
-      <span class="n"${step.home ? '' : ' aria-hidden="true"'}>${step.number ?? '–'}</span><span class="railTick" hidden><span aria-hidden="true">✓</span><span class="srOnly">been here,</span></span> <span class="railName">${esc(step.label)}${step.home ? '' : ' <span class="small">(not built yet)</span>'}</span>${step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span><span class="srOnly">, repeats in the loop</span>' : ''}</button><span class="small stepMeasure" hidden></span></li>`;
+    return `<li data-arrow-item><button class="routeStep${step.home ? '' : ' later'}${step.inLoop ? ' inLoop' : ''}" data-step="${i}" data-number="${step.number ?? ''}" data-total="${total}" data-tool="${step.tool}" data-label="${esc(step.label)}" data-purpose="${esc(step.purpose ?? '')}" data-same="${esc(same)}" data-added="${esc(addedWords(step))}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}>
+      <span class="n"${step.home ? '' : ' aria-hidden="true"'}>${step.number ?? '–'}</span><span class="railTick" hidden><span aria-hidden="true">✓</span><span class="srOnly">been here,</span></span> <span class="railName">${esc(step.label)}${step.home ? '' : ' <span class="small">(not built yet)</span>'}${addedMarkHtml(step)}</span>${step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span><span class="srOnly">, repeats in the loop</span>' : ''}</button><span class="small stepMeasure" hidden></span></li>`;
   }).join('');
   return `${stepHeadHtml(steps, current)}<nav class="route" id="routeList" aria-label="Your steps">${head}<ol data-arrows>${items}</ol></nav>`;
 }
@@ -68,8 +69,8 @@ function fillStepHead(container, steps, current) {
   $('#stepName', container).textContent = step.label;
   $('#stepHelpBtn', container)?.setAttribute('aria-label', `Help on ${step.label}`);
   const same = $('#stepSame', container);
-  same.textContent = step.same ?? '';
-  same.hidden = !step.same;
+  same.textContent = [step.added, step.same].filter(Boolean).join(' ');
+  same.hidden = !same.textContent;
   const next = $('#nextStep', container);
   const at = nextBuilt(steps, current);
   next.hidden = at < 0;
@@ -104,7 +105,7 @@ export function markStep(container, current) {
 // The steps as drawn, for the step header.
 function routeSteps(container) {
   return $$('.routeStep', container).map((b) => ({
-    label: b.dataset.label, purpose: b.dataset.purpose, same: b.dataset.same,
+    label: b.dataset.label, purpose: b.dataset.purpose, same: b.dataset.same, added: b.dataset.added,
     number: Number(b.dataset.number) || null, total: Number(b.dataset.total), home: !b.classList.contains('later'),
     inLoop: b.classList.contains('inLoop'),
   }));
@@ -299,6 +300,7 @@ function stepHelpOf(ws, step) {
   const method = ws.project.method && methodById(ws.project.method.id);
   if (!method) return null;
   return {
+    added: Boolean(step.added),
     method: method.id === 'own' ? 'your own route' : METHOD_IN[method.id] ?? method.name.charAt(0).toLowerCase() + method.name.slice(1),
     draft: () => draftAbout(methodDraft(ws.project, draftFacts(ws, { light: true })), step.tool),
     inOut: () => inOutSvg(ws, step.tool),

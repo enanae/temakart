@@ -172,8 +172,9 @@ const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Design round A3: a procedure card reads its source, then "Written for: …", then when the computer helps.
 const endsWith = (text) => new RegExp(`${escapeRe(text)}(\\s*Written for: [^]*?)?(\\s*Computer suggests [a-z, ]+)?$`);
 const contains = (text) => new RegExp(escapeRe(text));
-// A step's button reads "3 Codebook": its number, then its name.
-const stepButton = (label) => new RegExp(`^(\\d+ )?${escapeRe(label)}$`);
+// A step's button reads "3 Codebook": its number, then its name. A screen
+// reader hears whose it is after the name, where a sighted person sees the logo.
+const stepButton = (label) => new RegExp(`^(\\d+ )?${escapeRe(label)}(\\s*, added by temakart)?$`);
 
 // Presses what a person would press: a control on the screen, found by its
 // visible words (its accessible name, which is its visible text here).

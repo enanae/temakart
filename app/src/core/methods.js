@@ -150,7 +150,7 @@ export const GROUPS = Object.freeze([
 // is fixed before all answers are coded; a code added after the agreement
 // test is not covered by it (Neuendorf 2017, ch. 6). The field does not
 // offer a new code, and the hint says what one would cost.
-const FIXED_CODEBOOK = Object.freeze({ hint: 'Code with the codebook you tested. A new code changes the codebook, and the agreement test no longer covers it (Neuendorf 2017).', field: 'Code from your codebook' });
+const FIXED_CODEBOOK = Object.freeze({ hint: 'Code with the codebook. A new code changes it, and an agreement test no longer covers it (Neuendorf 2017).', field: 'Code from your codebook' });
 
 export const METHODS = Object.freeze([
   {
@@ -318,7 +318,7 @@ export const METHODS = Object.freeze([
     kinds: [
       // Returning-user walk (9 Dec, cause 1): indexing applies the working
       // analytical framework, not a codebook (Gale et al. 2013).
-      { id: 'gale', name: 'Gale et al.', codingWords: { hint: 'Code each answer with the codes of your working framework that fit it; add a code where the framework falls short (Gale et al. 2013).', field: 'Index with your framework, or add a code' }, note: 'Familiarisation, coding, a working analytical framework, indexing, charting and interpreting; transcription is done before the data file (Gale et al. 2013).',
+      { id: 'gale', name: 'Gale et al.', cite: 'Gale et al. 2013', codingWords: { hint: 'Code each answer with the codes of your working framework that fit it; add a code where the framework falls short (Gale et al. 2013).', field: 'Index with your framework, or add a code' }, note: 'Familiarisation, coding, a working analytical framework, indexing, charting and interpreting; transcription is done before the data file (Gale et al. 2013).',
         steps: [['Familiarisation', 'familiarisation'], ['Coding', 'preliminaryCoding'], ['Working analytical framework', 'categories'], ['Indexing', 'readCode'], ['Charting into the matrix', 'frameworkMatrix'], ['Interpreting', 'interpretMatrix'], ['Report', 'report']],
         stepsBefore14: [['Familiarisation', 'familiarisation'], ['Coding', 'preliminaryCoding'], ['Working analytical framework', 'codeCards'], ['Indexing', 'readCode'], ['Charting into the matrix', 'frameworkMatrix'], ['Interpreting', 'categories'], ['Report', 'report']] },
     ],

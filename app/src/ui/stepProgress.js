@@ -27,7 +27,7 @@ export function stepProgress(ws, step) {
 
 // Steps whose job is to look (a table, a chart, a list of words): Next
 // is never held back on them, because reading them is the work.
-const VIEWS = new Set(['compare', 'newCodesCurve', 'wordCounts', 'concordance', 'keywords', 'similar', 'outliers', 'wholeMap', 'auditTrail', 'groupsHidden', 'interpretMatrix']);
+const VIEWS = new Set(['compare', 'newCodesCurve', 'wordCounts', 'concordance', 'keywords', 'similar', 'outliers', 'wholeMap', 'auditTrail', 'groupsHidden']);
 export const isView = (tool) => VIEWS.has(tool);
 
 // Full ring: the step's own end is met.
@@ -171,7 +171,7 @@ export function stepRule(method, count) {
   }
   if (count.end === 'then revise' || count.end === 'sample coded') return sampleRuleOf(method) ?? 'code the first sample, then the remaining answers';
   if (method?.kind === 'mayringInductive') return 'Mayring 2014: code each passage that meets your selection criterion';
-  return method?.id === 'ta' && method.kind === 'reflexive' ? 'Braun and Clarke 2021: code across the whole dataset' : codesEveryAnswer(method) ? 'code every answer' : 'go through every answer; some may get no code';
+  return method?.id === 'ta' && method.kind === 'reflexive' ? 'Braun and Clarke 2021: code across the whole dataset; some answers may get no code' : codesEveryAnswer(method) ? 'code every answer, each as a whole' : 'go through every answer; some may get no code';
 }
 
 // The first sample's answers while there is one, else null.
@@ -211,6 +211,7 @@ function heldWork(project, tool) {
     case 'hypotheses': return Boolean(project.hypotheses?.decided); // design round 53
     case 'memos': return project.memos.memos.length > 0;
     case 'condensation': return project.categories.categories.some((c) => Boolean(c.condensate?.trim()));
+    case 'interpretMatrix': return hasAnalysis(project.findings?.byId('interpretation') ?? {});
     default: return false;
   }
 }

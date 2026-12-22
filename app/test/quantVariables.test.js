@@ -74,7 +74,7 @@ test('measures: variables first, then each code in no variable as a yes-or-no co
   assert.deepEqual(measures(project).map((m) => [m.name, m.yesNo]), [['Tone', false], ['time', true]]);
 });
 
-test('the cross-tab counts each student once in one question, and has no test across all questions', () => {
+test('the cross-tab counts answers, and has no test where a student has more than one', () => {
   const { project } = quantProject({ a1: ['Positive'], a2: ['Positive'], b1: ['Negative'], b2: ['Neutral'], c1: ['Neutral'] });
   const answers = [
     { id: 'a1', personId: 'p1', question: '1' }, { id: 'a2', personId: 'p1', question: '2' },
@@ -91,6 +91,9 @@ test('the cross-tab counts each student once in one question, and has no test ac
   const all = crossTab(project, tone, { answers, groups, isRead, question: null });
   assert.equal(all.once, false);
   assert.equal(all.test, null);
+  // Plan 5, week 4: the counts add up to the codebook's number of answers.
+  assert.deepEqual(all.rows.map((r) => r.counts), [[2, 0], [1, 1], [0, 1]]);
+  assert.deepEqual(all.totals, [3, 2]);
 });
 
 test('agreement per variable: nominal kappa and alpha over the values, no value as a value of its own (review Q1)', () => {
@@ -143,4 +146,15 @@ test('the coding step shows each variable as a radio group with its values', () 
   const source = sourceOf('ui/coding/readCodeTab.js');
   assert.match(source, /role="radiogroup"/);
   assert.match(source, /role="radio"/);
+});
+
+test('one code has one count: answers in the codebook, the coding form and the tables (plan 5, week 4)', async () => {
+  const { codeCount, codeCountWords, countWords } = await import('../src/ui/coding/codeCount.js');
+  const { project } = quantProject({ a1: ['Positive'], a2: ['Positive'], b1: ['Positive'] });
+  const ws = { project, studentOf: (id) => id[0] };
+  assert.equal(codeCount(ws, 'Positive'), 3);
+  assert.equal(countWords(ws, 3), '3 answers');
+  assert.equal(codeCountWords(ws, 'Positive'), '3 answers from 2 students');
+  project.method = { id: 'fw', kind: 'gale' };
+  assert.equal(codeCountWords(ws, 'Positive'), '2 students');
 });

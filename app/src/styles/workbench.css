@@ -278,3 +278,14 @@ mark.hl{background:color-mix(in srgb,var(--hl) 55%,#fff);color:var(--ink);border
   .privacy{min-width:0;flex-wrap:nowrap}
   .undoLast:not([hidden]){display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+/* Plan 5, week 4: temakart's logo on the steps it adds to the method, and
+   the bracket's label as the way to where the first sample is explained. */
+.addedMark{display:none}
+@media (min-width:1024px){
+  .addedMark{display:inline-block;vertical-align:-2px}
+  .work:not(.atHome) .route.tightRail .routeStep{min-height:26px;padding-block:2px}
+  .work:not(.atHome) .route.tightRail :is(.projectButtons,.bracketFoot) .btn{min-height:26px;padding-block:2px}
+  .work:not(.atHome) .route .bracketWhy{all:unset;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  .work:not(.atHome) .route .bracketWhy:hover{text-decoration-thickness:2px}
+  .work:not(.atHome) .route .bracketWhy:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+}

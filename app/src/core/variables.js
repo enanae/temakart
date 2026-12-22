@@ -273,37 +273,37 @@ export function medianPlaces(sample) {
 // question }]; groups from groups.js; isRead(answerId). question: one
 // question's value, or null for all questions.
 // Rows: one per value; for a yes-or-no code, "With it" and "Without it".
-// With one question each student counts once, so the cells count
-// students and the test runs. With all questions a student can be in
-// several cells, so there is no test.
+// The cells count answers, the unit of analysis (plan 5, week 4; they
+// counted students, so one code had one number here and another in the
+// codebook). Answers from one student tend to be alike, so the test runs
+// only where each student has one answer in scope: one question chosen, or
+// a variable that applies to one.
 // Returns { rows: [{ label, number, counts: [n per group] }], totals,
-// test, once, noValue: [students read with no value, per group] or null }; for an ordinal variable (design round 51) the test is a
+// test, once, noValue: [answers read with no value, per group] or null }; for an ordinal variable (design round 51) the test is a
 // rank test and medians: [[value] per group, two values when the median
 // falls between them, or null].
 export function crossTab(project, measure, { answers, groups, isRead, question = null }) {
   const groupOf = new Map();
   groups.forEach((g, k) => { for (const id of g.students) groupOf.set(id, k); });
   const inScope = answers.filter((a) => (question === null || a.question === question) && appliesTo(measure, a.question) && isRead(a.id) && groupOf.has(a.personId));
-  const perStudent = new Map(); // personId -> answers in scope
-  for (const a of inScope) perStudent.set(a.personId, [...(perStudent.get(a.personId) ?? []), a]);
-  const once = [...perStudent.values()].every((list) => list.length === 1);
+  const once = new Set(inScope.map((a) => a.personId)).size === inScope.length;
+  const byGroup = groups.map((_, k) => inScope.filter((a) => groupOf.get(a.personId) === k));
   const has = (a, code) => project.codes.codesOf(a.id).some((c) => sameName(c, code));
-  const countWhere = (test) => groups.map((_, k) => [...perStudent.entries()].filter(([id, list]) => groupOf.get(id) === k && list.some(test)).length);
+  const placeOf = (a) => measure.values.findIndex((v) => has(a, v));
+  const countWhere = (test) => byGroup.map((list) => list.filter(test).length);
   const rows = measure.yesNo
     ? [{ label: 'With it', number: 1, counts: countWhere((a) => has(a, measure.values[0])) },
       { label: 'Without it', number: 0, counts: countWhere((a) => !has(a, measure.values[0])) }]
     : measure.values.map((value, k) => ({ label: value, number: measure.numbers?.[k] ?? k + 1, counts: countWhere((a) => has(a, value)) }));
-  const totals = groups.map((_, k) => [...perStudent.keys()].filter((id) => groupOf.get(id) === k
-    && (measure.yesNo || perStudent.get(id).some((a) => measure.values.some((v) => has(a, v))))).length);
+  const totals = countWhere((a) => measure.yesNo || placeOf(a) >= 0);
   // Design round 54 (expert review Q2): every variable is exhaustive, so
-  // students read with no value of it are counted and shown, not dropped
+  // answers read with no value of it are counted and shown, not dropped
   // silently; they stay out of the percentages and the test.
-  const noValue = measure.yesNo ? null : groups.map((_, k) => [...perStudent.keys()].filter((id) => groupOf.get(id) === k).length - totals[k]);
+  const noValue = measure.yesNo ? null : byGroup.map((list, k) => list.length - totals[k]);
   if (measure.ordinal && !measure.yesNo) {
-    // Design round 51: the place in the order of each student's value, per
+    // Design round 51: the place in the order of each answer's value, per
     // group; a rank test and medians use the order.
-    const samples = groups.map((_, k) => [...perStudent.entries()].filter(([id]) => groupOf.get(id) === k)
-      .map(([, list]) => measure.values.findIndex((v) => list.some((a) => has(a, v)))).filter((place) => place >= 0));
+    const samples = byGroup.map((list) => list.map(placeOf).filter((place) => place >= 0));
     const medians = samples.map((sample) => medianPlaces(sample)?.map((place) => measure.values[place]) ?? null);
     return { rows, totals, test: once ? rankTest(samples) : null, once, medians, noValue };
   }

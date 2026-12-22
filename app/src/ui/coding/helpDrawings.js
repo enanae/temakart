@@ -57,7 +57,7 @@ export function dataFlowSvg() {
     <rect x="142" y="16" width="44" height="22" rx="3" class="hdFile"/>${text(164, 31, 'codes', 'middle', 'hdText')}
     ${text(164, 64, 'you send it', 'middle')}
     <g transform="translate(345 12)"><path d="M10 26 Q0 26 2 17 Q4 8 14 11 Q20 2 30 9 Q42 7 40 18 Q44 26 34 26 Z" class="hdCloud"/><path d="M2 32L42 2" class="hdCross"/></g>${text(367, 64, 'no server', 'middle')}`;
-  return svg(400, 70, 'Your coding file goes from your computer to your partner’s, sent by you. It holds codes, not answer text, and goes through no server.', body, 'hdFlow');
+  return svg(400, 70, 'Your coding file goes from your computer to your partner’s, sent by you. It holds codes and memos, not the answers, and goes through no server.', body, 'hdFlow');
 }
 
 // Krippendorff's alpha on its own scale, with his two lines: 0.667 for

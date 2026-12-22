@@ -26,8 +26,8 @@ export const PRODUCTS = Object.freeze({
 });
 
 const WITHOUT_AGREEMENT = Object.freeze({
-  taReliability: 'Themes with counts and quotes; no agreement between coders yet',
-  quant: 'Frequency tables; no agreement between coders yet',
+  taReliability: 'Themes with counts and quotes; agreement between coders not measured',
+  quant: 'Frequency tables; agreement between coders not measured',
 });
 const hasSecondCoder = (project) => Boolean(project.coders?.partner && !project.coders.partner.self);
 

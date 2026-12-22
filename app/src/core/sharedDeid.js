@@ -9,12 +9,15 @@
 // themselves cannot be found from a fingerprint, so they are only counted.
 import { findWords } from './deidentify.js';
 
-const SHEET = 'De-identification';
+export const DEID_SHEET = 'De-identification';
 const HEAD = ['Word fingerprint', 'Decision', 'Details'];
 const DECISION = Object.freeze({ REPLACED: 'replaced', KEPT: 'not identifying' });
 
 const toHex = (buffer, digits) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, digits);
 const hash = async (salt, text) => toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}\u0000${text}`)), 16);
+
+// A name of the person's own as its fingerprint (core/partnerFile.js).
+export const fingerprintOf = (salt, name) => hash(salt, `name:${name}`);
 
 // The entry as it may travel: no form, students by fingerprint.
 async function shareable(entry, salt) {
@@ -39,12 +42,12 @@ export async function deidSheet(deid, salt) {
     if (own.has(key) || deid.replaced[key]) continue;
     rows.push([await hash(salt, key), DECISION.KEPT, '']);
   }
-  return { sheet: rows.length > 1 ? { name: SHEET, rows } : null, ownLeftOut };
+  return { sheet: rows.length > 1 ? { name: DEID_SHEET, rows } : null, ownLeftOut };
 }
 
 // Reads the sheet back: { fingerprint: { decision, details } }, or null.
 export function readDeidSheet(sheets) {
-  const sheet = sheets.find((s) => s.name === SHEET);
+  const sheet = sheets.find((s) => s.name === DEID_SHEET);
   if (!sheet) return null;
   const out = {};
   for (const row of sheet.rows) {

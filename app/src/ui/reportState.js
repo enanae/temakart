@@ -8,8 +8,10 @@ import { plural } from './plural.js';
 import { codebookCounts } from '../core/overview.js';
 import { familiarisationProgress, stepCount, unitOf } from './stepProgress.js';
 import { stepState } from './passedSteps.js';
-import { condenses } from './coding/meaningUnitsView.js';
-import { unitCounts } from '../core/meaningUnits.js';
+import { groupWords } from '../core/methods.js';
+import { meaningUnitCounts } from './coding/meaningUnitsView.js';
+import { definesCodes } from './coding/codeDefinitions.js';
+import { unmetInReport } from '../core/methodChecks.js';
 
 const number = (n) => n.toLocaleString('en-GB');
 const MOST_NAMED = 4; // more steps than this are counted, not named
@@ -24,14 +26,14 @@ export function stepsNotStarted(ws) {
   return stepsBefore(ws).filter((step) => stepState(ws, step)?.started === false).map((step) => step.label);
 }
 
-// "0 of 10 categories saturated": the steps whose source names an end that
+// "2 of 10 categories saturated": the steps (at 0 they are "not started"), whose source names an end that
 // is not reached yet. The report itself says how much is charted and coded.
 const SAID_BY_THE_REPORT = new Set(['frameworkMatrix', 'readCode', 'preliminaryCoding']);
 function openCounts(ws) {
   return stepsBefore(ws).filter((step) => !SAID_BY_THE_REPORT.has(step.tool)).map((step) => {
     try {
       const count = stepCount(ws, step);
-      return count?.verb && count.done < count.of ? `${number(count.done)} of ${number(count.of)} ${unitOf(count)} ${count.verb}` : '';
+      return count?.verb && count.done && count.done < count.of ? `${number(count.done)} of ${number(count.of)} ${unitOf(count)} ${count.verb}` : '';
     } catch { return ''; }
   }).filter(Boolean);
 }
@@ -44,23 +46,23 @@ function readCount(ws) {
 
 // Where the method keeps a codebook, a code is applied by its definition.
 function undefinedCount(ws) {
-  if (!stepsBefore(ws).some((step) => step.tool === 'codeCards')) return '';
+  if (!stepsBefore(ws).some((step) => step.tool === 'codeCards') && !definesCodes(ws)) return '';
   const { codes, undefinedCodes } = codebookCounts(ws.project);
   return undefinedCodes ? `${number(undefinedCodes)} of ${plural(codes, 'code')} without a definition` : '';
 }
 
-function condensedCount(ws) {
-  if (!condenses(ws)) return '';
-  const { units, condensed } = unitCounts({
-    answers: ws.answers.map((a) => ({ id: String(a.id), text: a.text })),
-    codes: ws.project.codes,
-    judgements: ws.project.judgements,
-  });
-  return units && condensed < units ? `${number(condensed)} of ${number(units)} meaning units condensed` : '';
+// Where codes are grouped, the ones left outside every group. Grounded
+// theory leaves codes out on purpose, once the focused ones are chosen.
+function ungroupedCount(ws) {
+  const { method } = ws.project;
+  if (method?.id === 'gt' || !stepsBefore(ws).some((step) => step.tool === 'categories')) return '';
+  const { codes, categories, loose } = codebookCounts(ws.project);
+  return categories && loose ? `${number(loose)} of ${plural(codes, 'code')} in no ${groupWords(method).one}` : '';
 }
 
-function missingCriterion({ method, selection }) {
-  return method?.kind === 'mayringInductive' && !selection?.criterion?.trim() ? 'no selection criterion written' : '';
+function condensedCount(ws) {
+  const { units, condensed } = meaningUnitCounts(ws);
+  return units && condensed < units ? `${number(condensed)} of ${number(units)} meaning units condensed` : '';
 }
 
 function uncomparedCoding({ coders }) {
@@ -73,7 +75,7 @@ export function reportFacts(ws) {
   const toCheck = ws.wordsLeft && stepsBefore(ws).some((step) => step.tool === 'deidentify') ? `${plural(ws.wordsLeft, 'word')} to check` : '';
   const idle = stepsNotStarted(ws).filter((label) => !toCheck || stepsBefore(ws).find((step) => step.label === label).tool !== 'deidentify');
   const named = idle.length > MOST_NAMED ? `not started: ${idle.length} of ${stepsBefore(ws).length} steps` : `not started: ${idle.join(', ')}`;
-  return [toCheck, missingCriterion(ws.project), readCount(ws), undefinedCount(ws), condensedCount(ws), ...openCounts(ws), uncomparedCoding(ws.project), idle.length ? named : ''].filter(Boolean);
+  return [toCheck, readCount(ws), undefinedCount(ws), ungroupedCount(ws), condensedCount(ws), ...openCounts(ws), uncomparedCoding(ws.project), ...unmetInReport(ws.project, ws.answers), idle.length ? named : ''].filter(Boolean);
 }
 
 export function reportStateHtml(ws) {

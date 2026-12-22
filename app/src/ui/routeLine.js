@@ -7,6 +7,7 @@
 // fact). Every stop is a list item, so a screen reader hears an ordered
 // list of steps and a second list of what can be added.
 import { esc } from './dom.js';
+import { addedMarkHtml } from './railHead.js';
 import { routeOf, toolSwitches, corpusToolOn } from '../core/route.js';
 import { toolById } from '../core/methods.js';
 
@@ -76,7 +77,7 @@ function chipHtml({ id, name, switchable }) {
 }
 
 export function nameHtml(stop) {
-  if (!stop.switchable) return `<span class="stopName">${esc(stop.name)}</span>`;
+  if (!stop.switchable) return `<span class="stopName">${esc(stop.name)}${addedMarkHtml(stop.step ?? {})}</span>`;
   return `<button class="stopName move${landed === stop.tool ? ' landed' : ''}" data-line-tool="${stop.tool}" data-on="false" data-focus="switch-${stop.tool}" aria-label="${esc(`Remove ${stop.name} from your steps`)}" title="${KEPT}">${esc(stop.name)}<span class="x" aria-hidden="true">×</span></button>`;
 }
 

@@ -207,3 +207,15 @@ test('a line in a later paragraph keeps its place after a word before it is repl
   const place = quoteOfLine(p.deid, units, texts[line.i].text, line.id, line.at, line.end);
   assert.equal(quoteText(p.deid, place, answersById.get('a1').text), '[person 1] sa at samarbeid tok tid.');
 });
+
+test('the name given to a search term is covered in the word counts file', () => {
+  const p = summative();
+  p.studyWord('hjelp');
+  p.nameTerm('hjelp', 'hjelp fra Kari');
+  p.memos.add({ kind: 'project', ref: null }, 'Spør Kari.');
+  const texts = projectTexts(p, units);
+  p.deid.replace(findWords(texts, p.deid.own).find((r) => r.word === 'Kari'), texts);
+  const tables = studiedWordTables(p, shownUnits(p), { ...context, head: joinForms });
+  const name = studiedWordsWorkbook(p, tables, context).sheets[0].rows[1][1];
+  assert.match(name, /^hjelp fra \[person \d\]$/);
+});

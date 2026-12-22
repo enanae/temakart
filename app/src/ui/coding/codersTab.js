@@ -6,6 +6,7 @@ import { $, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { reliabilitySampleSize } from '../../core/hypotheses.js';
+import { smallSample } from '../../core/methodChecks.js';
 import { bookChangesSinceTest, DEFAULT_BAR, lookedAt, agreementOf, variableAgreementOf, lowestFirst, FEW_IN_SAMPLE, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
 import { OVERLAPS } from '../../core/segmentAgreement.js';
 import { usesVariables } from '../../core/variables.js';
@@ -39,6 +40,13 @@ function sharePart(ws) {
 // random order, so both coders code the same answers.
 const shareOf = (n, total) => { const p = (100 * n) / Math.max(1, total); return p < 1 ? 'under 1 %' : `${Math.round(p)} %`; };
 
+// Plan 5, week 4 (quantitative teacher): the strip marked the least size, and
+// said nothing when the sample was under it.
+function smallSampleLine(ws, total) {
+  const small = smallSample(ws.project, total);
+  return small ? `<p class="small few" id="smallSample">${small.size} is under ${small.least}, the least for this file. With so few answers, agreement in the sample can differ a lot from agreement in all of them (Lacy and Riffe 1996).</p>` : '';
+}
+
 function samplePart(ws) {
   const sample = ws.project.coders.sample;
   const skip = sample?.skip ?? ws.reliabilitySkip?.() ?? [];
@@ -55,7 +63,7 @@ function samplePart(ws) {
       <label class="small" for="sampleSize">Sample</label>
       <input class="field sampleSize" type="number" min="1" max="${total}" id="sampleSize" data-focus="sampleSize" value="${size}">
       <span class="small">answers of ${total.toLocaleString('en-GB')}${skip.length ? ' outside the first sample' : ''}${earlier ? `${skip.length ? ' and' : ''} not in earlier rounds’ samples` : ''} (${shareOf(size, total)})${alone(ws) ? '' : ', the same for your partner'}.</span></div>
-    ${sampleStripSvg(size, total, least)}
+    ${sampleStripSvg(size, total, least)}${smallSampleLine(ws, total)}
     <p data-help="Reliability sample">Answers come in a fixed random order made from each answer’s id, so your partner gets the same sample. Answers of the first sample are left out: agreement on them would look better than it is. The size travels with your codebook file. The strip marks the least size for this file. <span class="small">O’Connor and Joffe 2020 (10 to 25 %); Neuendorf 2017 (at least 50); Lacy and Riffe 1996 (95 % confidence of at least 85 % agreement, if 90 % in the sample).</span></p>
     <div class="nav"><button class="btn small ${done ? '' : 'go '}" id="codeSample" data-focus="codeSample">${recoding ? 'Code the sample again' : 'Code the sample'}</button>${count}</div>`;
 }
@@ -81,7 +89,7 @@ function onlySampleBox(ws) {
 // "N of 108 read": three numbers in two units. The sentence names no
 // number; the sample's count beside Code the sample is the one, in "read".
 function fileHolds(kept) {
-  return `The coding file holds, for each ${kept ? 'sample answer' : 'answer'} you have read, its id, your codes and a check that you both have the same answer; never its text or memos.`;
+  return `The coding file holds, for each ${kept ? 'sample answer' : 'answer'} you have read, its id, your codes and a check that you both have the same answer. Your codebook, judgements and memos go with it; the answers themselves do not.`;
 }
 
 function savePart(ws) {
@@ -94,7 +102,7 @@ function savePart(ws) {
     ${samplePart(ws)}
     <p class="small">${fileHolds(kept)}</p>
     ${onlySampleBox(ws)}
-    <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have read, the answer id, your codes and a check that you both have the same answer. It never holds answer text or memos. Once you start the sample, it holds only the sample’s answers.</p>
+    <p data-help="Coding file">Code in ${coding(ws)} without looking at your partner’s codes. When you are done, save your coding file and send it to your partner. It holds, for the answers you have read, the answer id, your codes and a check that you both have the same answer. Your codebook, your judgements and all your memos go with it, and a memo can quote an answer. Names show as placeholders, also the ones not checked yet; search terms go as you typed them. The answers themselves never go in it. Once you start the sample, it holds codes only for the sample’s answers.</p>
     <label class="cardField"><span>Your name or initials, so the two files can be told apart</span>
       <input class="field" id="coderName" data-focus="coderName" value="${esc(ws.project.coders.me)}" autocomplete="off" maxlength="40"></label>
     <div class="nav"><button class="btn small make" id="saveCoding" data-focus="saveCoding"${seen || checks ? '' : ' disabled'}>Export my coding file</button>

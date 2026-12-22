@@ -8,7 +8,8 @@
 // moves to another theme by dragging it to that column or pressing the
 // column's number (Shneiderman: direct manipulation). This retired the
 // "Theme" dropdown, Next theme and the Move dropdown on every answer.
-// Level 2: the answers you read that are in no theme.
+// Level 2, the themes against the whole dataset, is the step's second view
+// (wholeDataset.js).
 import { rulesFor } from '../../core/kindRules.js';
 import { ROLES } from '../../core/judgements.js';
 import { hlName, hlStyle, codeTint, codeTintWords } from '../highlight.js';
@@ -25,13 +26,12 @@ import { markedHtml } from './parts.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { groupWords } from '../../core/methods.js';
 import { memoBlockHtml } from '../memoBlock.js';
-import { isReadForCoding } from '../../core/readForCoding.js';
 import { placesAccounts } from '../../core/accounts.js';
 import { ITEM, partProgress } from '../../core/parts.js';
 import { partStripHtml, partFootHtml, wireParts, openPartOf, setOpenPart } from '../partStrip.js';
+import { wholeDatasetHtml, wireWholeDataset } from './wholeDataset.js';
 import { renderAccountsBoard, accountThings, AGAIN } from './accountsBoard.js';
 
-const OUTSIDE = 10;
 const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 
 // The answers coded with a theme (its codes and those of themes under it),
@@ -68,6 +68,27 @@ export function reviewThings(ws) {
   }).sort((a, b) => (a.left === 0) - (b.left === 0) || a.checked / (a.total || 1) - b.checked / (b.total || 1));
 }
 
+// Braun and Clarke's two levels, one view each (segmented control, Apple HIG:
+// closely related views of the same things).
+const EACH = 'each';
+const WHOLE = 'whole';
+function headHtml(ws, g) {
+  const at = ws.reviewView === WHOLE ? WHOLE : EACH;
+  const view = (id, label) => `<button class="${id === at ? 'on' : ''}" data-review-view="${id}" data-focus="reviewView-${id}" aria-pressed="${id === at}">${label}</button>`;
+  return `<div class="cmpTop"><div><h2 class="toolHead">Reviewing ${g.many}</h2></div>
+    <div class="seg" role="group" data-arrows aria-label="View">${view(EACH, `Each ${g.one}`)}${view(WHOLE, 'Against the whole dataset')}</div></div>`;
+}
+
+function wireViews(body, ws) {
+  for (const button of $$('[data-review-view]', body)) button.onclick = () => { ws.reviewView = button.dataset.reviewView; ws.focusNext(button.dataset.focus); ws.render(); };
+}
+
+function renderWhole(body, ws, g) {
+  body.innerHTML = `<div class="focusedStep reviewStep">${headHtml(ws, g)}${wholeDatasetHtml(ws)}</div>`;
+  wireViews(body, ws);
+  wireWholeDataset(body, ws);
+}
+
 export function renderReviewTab(body, ws) {
   const { project } = ws;
   // Design round 57: where the kind judges whole students, place whole accounts here.
@@ -81,6 +102,7 @@ export function renderReviewTab(body, ws) {
     wireReadyLine(body, ws);
     return;
   }
+  if (ws.reviewView === WHOLE) { renderWhole(body, ws, g); return; }
   const memoTheme = book.byId(ws.reviewTheme) ?? themes[0];
   ws.reviewTheme = memoTheme.id;
   // An answer checked on this visit stays where it was, marked, so that
@@ -88,7 +110,7 @@ export function renderReviewTab(body, ws) {
   // again (layout stability, 8 Dec).
   if (!body.querySelector('.reviewBoard')) ws.reviewKept = new Map();
   body.innerHTML = `<div class="focusedStep reviewStep">
-    <h2 class="toolHead">Reviewing ${g.many}</h2>${ws.project.countsShown() ? readBaseHtml(ws) : ''}
+    ${headHtml(ws, g)}${ws.project.countsShown() ? readBaseHtml(ws) : ''}
     <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against every answer read for coding. Press a ${g.one} to check its answers; every ${g.one} stays in view above them, to move an answer to. Keep an answer with Fits, remove it from the ${g.one} with Doesn’t fit (its codes stay in the codebook), or move the answer to another ${g.one} by dragging it to that column.</p>
     <p class="keyLine small">Keys on an answer: Y fits, N doesn’t fit, ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that column.</p>
     <div class="reviewBoard reviewTiles" role="list" data-arrows>${themes.map((theme, n) => tileHtml(ws, theme, n)).join('')}</div>
@@ -97,8 +119,8 @@ export function renderReviewTab(body, ws) {
       <h3 id="reviewMemoTitle" class="srOnly">Memo on ${esc(memoTheme.name)}</h3>
       ${memoBlockHtml({ kind: 'category', ref: memoTheme.id }, ws.memosAbout({ kind: 'category', ref: memoTheme.id }), ws.memoWriting, { heading: `Memo: does “${memoTheme.name}” hold together?` })}
     </section>
-    <section class="box" aria-labelledby="levelTwoTitle">${levelTwoHtml(ws, g)}</section>
   </div>`;
+  wireViews(body, ws);
   wire(body, ws, themes);
 }
 
@@ -193,22 +215,6 @@ function cardHtml(ws, theme, { id, codes, decision: kept }, k) {
 }
 
 const notFitHtml = (theme, id, k) => `<button class="btn small" data-not-fit="${esc(id)}" data-focus="notfit-${theme.id}-${k}" aria-keyshortcuts="N">Doesn’t fit <kbd class="keyHint" aria-hidden="true">N</kbd></button>`;
-
-function levelTwoHtml(ws, g) {
-  const { project } = ws;
-  const book = project.categories;
-  const outside = ws.order.map((i) => ws.answers[i].id).filter((id) => isReadForCoding(project, id) && !project.codes.codesOf(id).some((c) => book.categoryOf(c)));
-  const shown = ws.reviewOutsideOpen ? outside.slice(0, OUTSIDE) : [];
-  return `<h3 id="levelTwoTitle">The ${g.many} against every answer read for coding</h3>
-    <p class="small">${plural(outside.length, 'answer')} read for coding ${outside.length === 1 ? 'is' : 'are'} in no ${g.one}. Do your ${g.many} still tell the story of the data, or is something missing?</p>
-    ${outside.length ? `<div class="nav"><button class="btn small show showHide" id="reviewOutside" data-focus="reviewOutside" aria-expanded="${Boolean(ws.reviewOutsideOpen)}">${ws.reviewOutsideOpen ? 'Hide them' : `Show the first ${Math.min(OUTSIDE, outside.length)}`}</button></div>` : ''}
-    ${shown.length ? `<ul class="reviewOutsideList">${shown.map((id) => {
-      const i = ws.indexById.get(id);
-      const codes = project.codes.codesOf(id);
-      return `<li class="reviewItem"><p class="small">${esc(ws.studentName(i))} · ${codes.length ? `coded ${codes.map((c) => `“${esc(c)}”`).join(', ')}` : 'no code'}</p><p class="quote relateQuote">${markedHtml(ws, ws.answers[i])}</p>
-        <div class="nav"><button class="btn small go" data-open-answer="${i}" data-focus="open-${esc(id)}">Open the answer</button></div></li>`;
-    }).join('')}</ul>` : ''}`;
-}
 
 // Moves an answer's codes of one theme to another theme: at once when that
 // theme has one code, else its column asks which code.
@@ -328,13 +334,12 @@ function wire(body, ws, themes) {
     put: (card, to, how) => { ws.focusNext(card.dataset.focus); moveTo(ws, themeOf(card), card.dataset.answer, book.byId(to), how); },
     say: (text) => ws.say(text),
   });
-  $('#reviewOutside', body)?.addEventListener('click', () => { ws.reviewOutsideOpen = !ws.reviewOutsideOpen; ws.focusNext('reviewOutside'); ws.render(); });
-  for (const button of $$('[data-open-answer]', body)) button.onclick = () => ws.go(Number(button.dataset.openAnswer));
 }
 
 // The step list's things (frameRail): pressing one brings its column into
 // view and puts focus on its first answer.
 export function pickReviewThing(ws, id, container) {
+  if (ws.reviewView === WHOLE) { ws.reviewView = EACH; ws.render(); }
   const again = id.startsWith(AGAIN); // story B1: the first account to look at again
   const themeId = again ? id.slice(AGAIN.length) : id;
   if (ws.reviewTheme !== themeId && !placesAccounts(ws.project.method)) { ws.reviewTheme = themeId; ws.render(); }
