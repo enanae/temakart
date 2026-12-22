@@ -119,6 +119,10 @@ test('during a first sample the similar answers show once the sample is found, a
   assert.equal(ws.hasMeaning, false, 'tools that need the whole file still wait');
   assert.equal(ws.useFound(), false, 'shown once');
   const early = inSample.map((i) => ws.similarTo(i));
+  // The "Similar to" row is there before the first code, so applying one
+  // while the list shows does not push the list down.
+  assert.equal(ws.container.querySelectorAll('.centreSwitch').length, 1);
+  assert.equal(ws.container.querySelectorAll('[data-centre]').length, 1);
 
   const all = people.map((_, i) => vectorFor(i));
   corpus.addMeaning(all, all.map(() => []));

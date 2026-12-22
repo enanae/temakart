@@ -116,13 +116,14 @@ export function similarBox(ws, inPanel = false) {
 // centre on this answer or on the answers coded with a code, in the same
 // place, so the answer being read never leaves the screen. The code is the
 // one they centre on, else the last one applied to this answer.
+// The row stays before there is a code too: coming with the first code, it
+// pushed the similar answers down 50 px under the person's eyes.
 function centreSwitch(ws) {
   const codes = ws.project.codes.codesOf(ws.answer(ws.current).id);
   const code = ws.similarCode ?? codes[codes.length - 1];
-  if (!code) return '';
   const on = Boolean(ws.similarCode);
   const choice = (value, label, pressed, k, waiting = '') => `<button ${waiting} class="${pressed ? 'on' : ''}" aria-pressed="${pressed}" data-centre="${esc(value)}" data-focus="centre-${k}">${label}</button>`;
-  return `<div class="centreSwitch"><span class="small">Similar to</span><div class="seg" role="group" aria-label="Similar to">${choice('', 'this answer', !on, 0)}${choice(code, `answers coded “${esc(code)}”`, on, 1, waitingAttrs(ws))}</div></div>`;
+  return `<div class="centreSwitch"><span class="small">Similar to</span><div class="seg" role="group" aria-label="Similar to">${choice('', 'this answer', !on, 0)}${code ? choice(code, `answers coded “${esc(code)}”`, on, 1, waitingAttrs(ws)) : ''}</div></div>`;
 }
 
 // The similar answers centred on a code: not coded yet, closest first,
