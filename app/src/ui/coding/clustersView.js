@@ -1,6 +1,6 @@
 // Method variants report, item 4 (8 Dec 2026): the question a structural
 // topic model answers for open survey answers ("do humanities students
-// talk about this more?", Roberts and colleagues 2014) needs only the kept
+// talk about this more?", Roberts et al. 2014) needs only the kept
 // clustering or topic run counted by group. Rows are the run's clusters or
 // topics, in the order Computer tools shows them, named where the person
 // named them; columns the groups; each cell counts students with an answer

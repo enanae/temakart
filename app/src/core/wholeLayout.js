@@ -1,5 +1,5 @@
 // Epic G1: one flat map of every answer. UMAP (uniform manifold
-// approximation and projection, McInnes and colleagues 2018) places each
+// approximation and projection, McInnes et al. 2018) places each
 // answer so that answers the embedding model finds similar sit close
 // together. A flat map cannot keep every distance of the model's 384
 // dimensions, so it keeps close neighbours roughly and says how well
@@ -60,7 +60,7 @@ function cosineDistance(a, b) {
 // interviews more than a tenth of the answers sit in such islands (near-
 // identical short answers stack up), so a 90% radius took the islands in
 // and the main cloud used a third of the map's width. UMAP's distances
-// between far groups carry little meaning (McInnes and colleagues 2018),
+// between far groups carry little meaning (McInnes et al. 2018),
 // so pulling them in loses nothing true. points: [[x, y]]; returns new points.
 const MOST = 0.75;
 const BAND = 0.35; // the outer band, as a share of the radius that holds most dots

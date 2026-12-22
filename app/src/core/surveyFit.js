@@ -12,7 +12,7 @@ export const isShortSurvey = (shape) => Boolean(shape && shape.questions?.length
 // What each kind can claim on such data, completing "On short answers to
 // fixed questions, …".
 const CLAIMS = {
-  'ta/reflexive': 'themes are developed across all the questions, and offer breadth of shared meaning rather than depth from single answers (Braun and colleagues 2021)',
+  'ta/reflexive': 'themes are developed across all the questions, and offer breadth of shared meaning rather than depth from single answers (Braun et al. 2021)',
   'ta/codebook': 'the template describes the range of views across the questions rather than depth in any one account',
   'ta/reliability': 'each theme is coded present or absent in each answer, and agreement is checked on a sample spread over the questions',
   'gt/constructivist': 'the result is categories built with grounded theory procedures, not a full grounded theory, since fixed questions allow no theoretical sampling of new data',

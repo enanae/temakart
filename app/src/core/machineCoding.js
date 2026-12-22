@@ -1,5 +1,5 @@
 // Design round 55 (8 Dec 2026): machine-assisted coding in quantitative
-// content analysis (Nelson and colleagues 2021; semi-automatic coding of
+// content analysis (Nelson et al. 2021; semi-automatic coding of
 // open answers, Schonlau and Couper 2016). The computer learns, per
 // variable, from the answers the person coded: multinomial logistic
 // regression on the answers' embeddings. It is checked the way a second
@@ -192,7 +192,7 @@ export function conditionsOf({ tested, changed, counts }) {
 // computer would code is held back, the person codes them without seeing
 // the computer's codes (blind, so nothing anchors them), and alpha between
 // the two is computed like intercoder reliability (Grimmer and Stewart
-// 2013; Song and colleagues 2020).
+// 2013; Song et al. 2020).
 
 // The reliability sample's rule (at least 50 or a tenth), but never more
 // than half of what the computer coded, so a run still saves work.

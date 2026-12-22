@@ -176,7 +176,7 @@ function spotHtml(ws, run) {
     const W = 440; const w = Math.round((W * done) / Math.max(1, size));
     return `<div class="machineSpot"><p class="small"><b>Spot check</b> ${done} of ${size} coded</p><svg class="machineStrip" viewBox="0 0 ${W} 18" width="100%" aria-hidden="true">
       <rect x="1" y="2" width="${W - 2}" height="14" rx="4" class="msTrack"/>${done ? `<rect x="1" y="2" width="${Math.max(0, w - 2)}" height="14" rx="4" class="msYou"/>` : ''}</svg>
-      <p class="small" data-help="Spot check">These answers come first in your answers left, without the computer’s codes, so you code them blind. When you have done the last one, alpha between you and the computer on them shows here (Grimmer and Stewart 2013; Song and colleagues 2020).</p></div>`;
+      <p class="small" data-help="Spot check">These answers come first in your answers left, without the computer’s codes, so you code them blind. When you have done the last one, alpha between you and the computer on them shows here (Grimmer and Stewart 2013; Song et al. 2020).</p></div>`;
   }
   const variable = ws.project.categories.ordered().find((c) => c.name === run.variable) ?? null;
   const hidden = new Map(Object.entries(machineNames(ws, variable)).map(([k, label]) => [label, k]));
