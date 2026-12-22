@@ -433,5 +433,5 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .matrixStep > p,.reviewPanel > p,.focusedStep .partLine{margin:0}
 .partFoot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .partPace{flex:1 1 0;min-width:220px}
-.focusedStep .partPace{order:3;flex-basis:100%}
+.partFoot > .show ~ .partPace{order:3;flex-basis:100%}
 @media (pointer:coarse){.partBox{min-height:44px;min-width:52px}}
