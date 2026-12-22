@@ -147,7 +147,7 @@ export function categoryRows(project) {
 //
 // Backlog 6.3 (9 Dec): 20 steady answers could come at 2 % of a file, after
 // 24 answers coded. Saturation needs an initial analysis sample before the
-// stopping run is counted (Francis and colleagues 2010: an initial sample,
+// stopping run is counted (Francis et al. 2010: an initial sample,
 // then a run with nothing new), so too few answers coded in all is also
 // evidence against judging now: { why: 'early', answers }. EARLY is two
 // steps of the new-codes curve before the steady run, so the curve can

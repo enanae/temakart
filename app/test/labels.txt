@@ -83,7 +83,6 @@ Before the first guide question	plain: name of a sheet, column or part in a file
 Blind coding (groups hidden)	guide
 Both	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
 Both applied it	software: ATLAS.ti "Apply codes"
-Boyatzis (1998); Guest and colleagues (2012)	field: citation
 Boyatzis 1998	field: citation (coding reliability thematic analysis)
 Braun and Clarke 2006, 2021	field: citation
 Braun and Clarke’s reflexive variant	field: Braun and Clarke 2019, reflexive thematic analysis
@@ -379,7 +378,7 @@ Inductive category formation	field: Mayring 2014
 Initial coding	field: Charmaz 2014
 Inside …	guide (kept list: Round, Steps can be revisited; plain: the method’s steps)
 Integer	software: standard control word (Apple HIG, Microsoft Windows app guidelines)
-Second coder	field: second coder (Boyatzis 1998; MacQueen and colleagues 1998), design round 60
+Second coder	field: second coder (Boyatzis 1998; MacQueen et al. 1998), design round 60
 Interpreting	field: Gale et al. 2013, interpreting the data
 Interview	plain: the things in the data file (answer, student, question); interview only on transcript files
 Interview …	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
@@ -824,7 +823,7 @@ What separates them (critical aspects)	guide (Åkerlind 2005)
 What separates them?	guide (Åkerlind 2005, critical aspects)
 What separates two …	plain: themes need clear distinctions between them (Braun and Clarke 2006, phase 4); “critical aspects” is phenomenography’s term (Åkerlind) and stays only in the Outcome space
 Main categories	field: Mayring 2014, step name in inductive category formation and deductive category application ("main categories"); returning-user walk 9 Dec, cause 1
-Index with your framework, or add a code	field: Gale and colleagues 2013 (indexing applies the working analytical framework); returning-user walk 9 Dec, cause 1
+Index with your framework, or add a code	field: Gale et al. 2013 (indexing applies the working analytical framework); returning-user walk 9 Dec, cause 1
 What sets it apart	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
 Answers of …	plain: screen reader name of the answers of the theme in focus, Reviewing themes (plan 2 B1, 2026-12-09)
 What this is	plain: name of a sheet, column or part in a file or report the app saves; says what it holds
@@ -960,8 +959,7 @@ Patton 2015	field: citation (maximum variation)
 Clustering and topic models	guide
 Word frequencies and keywords	guide
 Baker 2006; Denny and Spirling 2018	field: citations (corpus linguistics; text preprocessing)
-Chatbots (generative AI)	field: generative AI (Jowsey and colleagues 2025); plain: chatbot
-Jowsey and colleagues 2025	field: citation (open letter on generative AI in reflexive qualitative research)
+Chatbots (generative AI)	field: generative AI (Jowsey et al. 2025); plain: chatbot
 One clustering or topic model run	guide
 How similar answers are found	plain: guide term Finding similar answers (embedding step)
 How similar answers are found Each answer becomes a list of numbers; answers whose numbers point the same way count as similar. What that catches and what it misses, measured.	plain: guide term Finding similar answers (embedding step)
@@ -1038,7 +1036,7 @@ By length in words	plain: heading of the bars (design round 42)
 Key: …	software: tooltip naming a keyboard shortcut, as in macOS and Windows (design round 42)
 Code the remaining answers	guide
 Random first sample · …	field: random sample; Schreier 2012 trial coding, Mayring 2014 (design round 49, bracket label)
-Round …	field: rounds of the loop, epic H12; Mayring 2014, King 2012, Gale and colleagues 2013 (design round 49, bracket label)
+Round …	field: rounds of the loop, epic H12; Mayring 2014, King 2012, Gale et al. 2013 (design round 49, bracket label)
 … answers from the other … students	plain: count of the answers left after the first sample (design round 42, moved to the bracket in round 49)
 First sample	field: random sample; Schreier 2012 (design round 49: the round note when the sample ends a loop round)
 Properties and dimensions	field: Strauss and Corbin 1990; Corbin and Strauss 2015 (properties and dimensions of a category; design round 44)
@@ -1185,7 +1183,7 @@ Place in the text	plain: puts a chosen quote into the analysis where you were wr
 Use in the text	plain: as "Use as quote"; copies a memo into the analysis (Charmaz 2014, memos become the draft)
 Coded answers…	field: coded segments (CAQDAS); as the side panel of coding steps
 Memos …	guide
-Findings as text	field: findings / results chapter (COREQ items 29-32, Tong and colleagues 2007); software: Word
+Findings as text	field: findings / results chapter (COREQ items 29-32, Tong et al. 2007); software: Word
 Quotes not in the text yet:	plain: export heading for quotes chosen but not placed in the analysis (design round 53)
 Condensation	field: Malterud 2012, systematic text condensation, step 3
 Condensate	field: Malterud 2012 (condensate, "artificial quotation")
@@ -1256,7 +1254,7 @@ One coding has no value	field: a value left empty by one coder counts as a disag
 Rarest value in the sample	field: rare values in the reliability sample (Krippendorff 2019, ch. 12)
 Test again	plain: run the agreement test again (Neuendorf 2017)
 No value (not in the % or the test)	field: missing values in a cross-tabulation (Neuendorf 2017, ch. 8)
-Machine-assisted coding	field: Nelson and colleagues 2021 (machine-assisted coding); Schonlau and Couper 2016 (semi-automatic coding)
+Machine-assisted coding	field: Nelson et al. 2021 (machine-assisted coding); Schonlau and Couper 2016 (semi-automatic coding)
 Group …	plain: groups numbered while group names stay hidden in coding (design round 55)
 (met)	plain: screen reader text for a met condition
 (not met)	plain: screen reader text for an unmet condition
@@ -1271,7 +1269,7 @@ Under … in …	plain: alpha under 0.800 in named groups
 Apply anyway	plain: as "Test anyway (exploratory)"
 Undo this run	plain: Undo per guide; run as for clustering runs
 Check again with your new codes	plain: re-run the check (design round 55)
-Check the computer	plain: validation of the classifier against the person's coding (Song and colleagues 2020)
+Check the computer	plain: validation of the classifier against the person's coding (Song et al. 2020)
 Checking on the answers you coded…	plain: progress line
 Reliability sample leaves out answers	plain: earlier rounds' reliability samples kept aside, held-out data (design round 56)
 Smallest acceptable alpha	field: Krippendorff 2019, decide the smallest acceptable alpha before the test (design round 56)
@@ -1386,7 +1384,7 @@ Your columns	plain: screen reader name of the list of columns
 No box ticked	plain: students who ticked none of a set of tick boxes (SPSS counts them as missing)
 Only the … of the sample	field: reliability sample (Neuendorf 2017; O’Connor and Joffe 2020), design round 60 F8
 4 Disagreement stands	field: recorded disagreement after discussion (Braun and Clarke 2021; Sandberg 1997), design round 60
-Add … codes on the … only they coded	software: merge projects (NVivo, MAXQDA); team codebook work (MacQueen and colleagues 1998), design round 60
+Add … codes on the … only they coded	software: merge projects (NVivo, MAXQDA); team codebook work (MacQueen et al. 1998), design round 60
 Test the codes with a second coder	field: Fereday and Muir-Cochrane 2006, stage 2 testing the reliability of codes (design round 60, H2)
 Code with the codebook	field: Fereday and Muir-Cochrane 2006, stage 4 applying the template of codes (design round 60, H2)
 Patterns and how they held	field: Nelson 2020 patterns with the data they were found in and the confirmation test (expert review F10)
@@ -1418,13 +1416,13 @@ How deep the … go	plain: levels of a category hierarchy, King and Brooks 2017;
 (by group and question: …)	plain: alpha per group in the methods draft, TeBlunthuis, Hase and Chan 2024; per question, round 16
 Krippendorff’s alpha between you and the computer per group and question	field: Krippendorff 2019; per-group validation (TeBlunthuis, Hase and Chan 2024); per question, round 16
 Group or question	plain: column heading for the strata of the machine check (round 16)
-Use machine-assisted coding	field: machine-assisted coding, Nelson and colleagues 2021 (design round 62)
+Use machine-assisted coding	field: machine-assisted coding, Nelson et al. 2021 (design round 62)
 Search term	field: search terms, Hsieh and Shannon 2005 (column of the exchange file, round 16)
 Imported … from “…”	software: Import (audit trail of search terms from a partner file, round 16)
 From “…”:	plain: names the imported file (round 16)
 I had “…”: …	plain: audit trail of a grouping difference, side by side (round 16)
 I had no … with these codes	plain: audit trail of a grouping difference, side by side (round 16)
-Side by side	plain: second reader's reading beside one's own without a score, design round 60 (Braun and Clarke 2021; Gale and colleagues 2013)
+Side by side	plain: second reader's reading beside one's own without a score, design round 60 (Braun and Clarke 2021; Gale et al. 2013)
 Kept	field: outcome of discussing a difference, design round 60
 Changed after discussion	field: outcome of discussing a difference (Braun and Clarke 2021), design round 60
 Disagreement stands	field: recorded disagreement after discussion (Braun and Clarke 2021; Sandberg 1997), design round 60
@@ -1447,13 +1445,13 @@ The theme “…” runs through “…”	field: audit trail, Graneheim and Lun
 The theme “…” no longer runs through “…”	field: audit trail, Graneheim and Lundman 2004
 Removed the theme “…”	plain: audit trail
 Themes and categories with quotes	field: Graneheim and Lundman 2004 (themes lead, then categories), round 16 check walk
-Manual coding	field: manual coding, as against machine-assisted coding (Nelson and colleagues 2021), round 16 re-walk
+Manual coding	field: manual coding, as against machine-assisted coding (Nelson et al. 2021), round 16 re-walk
 Code the answers by	plain: group name of the Manual / Machine-assisted coding switch (round 16 re-walk)
 Since the search term “…” changed	plain: story B1, as “Since “…” changed” (design round 58); search term = field: Hsieh and Shannon 2005, summative content analysis
 Since a search term changed	plain: story B1, the same item when the trail may not name the term
 Since … was rewritten	plain: story B1, as design round 58; a category of description rewritten (Åkerlind 2005, iterative rewriting of descriptions)
-Since “…” was recoded	plain: story B1, as design round 58; recoding = field term (Gale and colleagues 2013, indexing and charting)
-Summary stands	plain: story B1, as “Codes stand” (design round 58); summary = field: framework matrix cell summary (Gale and colleagues 2013)
+Since “…” was recoded	plain: story B1, as design round 58; recoding = field term (Gale et al. 2013, indexing and charting)
+Summary stands	plain: story B1, as “Codes stand” (design round 58); summary = field: framework matrix cell summary (Gale et al. 2013)
 Marked an answer from … as fitting …	plain: story B2, audit trail; fit = field: Timmermans and Tavory 2012 (observations that fit the theories brought)
 Unmarked an answer from … as fitting …	plain: story B2, audit trail, undoing the line above
 The answer from … the relation: …	plain: story B2, audit trail; supports or contradicts a relation (Corbin and Strauss 2015, checking relations against the data)
@@ -1517,7 +1515,7 @@ Reflexive journal entry: about my own position and how it shapes the analysis	fi
 Reflexive journal	field: Braun and Clarke 2021 (expert review RTA-05)
 The second reader	plain: as in Second coder (design round 60)
 First ideas about this student	plain: round 16 cause A, survey answers are a student’s answers, not an interview (design round 59)
-…, framework matrix	field: framework matrix, Gale and colleagues 2013; name of the scrollable report table for screen readers (WCAG 2.1.1)
+…, framework matrix	field: framework matrix, Gale et al. 2013; name of the scrollable report table for screen readers (WCAG 2.1.1)
 Frequency by group	plain: name of the scrollable report table for screen readers (WCAG 2.1.1); frequency = field (corpus linguistics)
 Dimensions of variation	field: Åkerlind 2005; name of the scrollable report table for screen readers (WCAG 2.1.1)
 What you did	plain: hidden column header of Side by side, same words as the group's label (plan C6)
@@ -1627,7 +1625,7 @@ Fits the name	plain: as Pattern confirmation's Fits “…” (backlog 5.6)
 Or one of the codes you use most:	plain: the nine most used codes as buttons (look-up lists show the top few, design round 24)
 The codes you use most	plain: label of that group of buttons
 Or a code you already have:	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
-Participant checking	field: COREQ item 28 (Tong and colleagues 2007); backlog 6.9
+Participant checking	field: COREQ item 28 (Tong et al. 2007); backlog 6.9
 Find next	software: the find bar in Word and browsers; selects the next part in [brackets] of the methods section draft (backlog 6.9)
 No code	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021)
 Text for Word (.txt)	software: file format names with the extension, as Word and Excel name file types (Lane A route check 9 Dec: format chosen in the export check)
@@ -1730,10 +1728,10 @@ What this version does (build …)	plain: shown on the pointer over the version,
 Version …	software: the app's version at the foot of the page, as in About boxes (Apple HIG, Microsoft Windows app guidelines)
 … (Likert items) (…)	guide (Rating scale (Likert item); full phrasing read 15 Dec)
 Malterud 2012: write a condensate for each subgroup	field: Malterud 2012, step 3 (condensation: a condensate for each code subgroup)
-Next theme	plain: Gale and colleagues 2013, one sheet per theme; charting goes theme by theme (plan 4 week 3)
-Theme to chart	field: Gale and colleagues 2013, stage 6, charting by theme (plan 4 week 3)
+Next theme	plain: Gale et al. 2013, one sheet per theme; charting goes theme by theme (plan 4 week 3)
+Theme to chart	field: Gale et al. 2013, stage 6, charting by theme (plan 4 week 3)
 Add “…” to the codebook	plain: Krippendorff 2019; Neuendorf 2017, the codebook is fixed before the reliability test; a new code goes into it (plan 4 week 3)
-Another variable	field: Neuendorf 2017, variable in the codebook; Riffe and colleagues 2019 (plan 4 week 3)
+Another variable	field: Neuendorf 2017, variable in the codebook; Riffe et al. 2019 (plan 4 week 3)
 Another code or variable	field: Neuendorf 2017, variable in the codebook; code per guide
 Integrating the categories	field: Charmaz 2014, theoretical integration from sorted memos and diagrams; replaces Storyline for the constructivist kind (plan 4 week 3, teachers)
 Codes, present or absent…	field: frequency table of binary codes, Neuendorf 2017 ch. 8; APA 7 table form (plan 4 week 3)

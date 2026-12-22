@@ -91,6 +91,13 @@ const NEVER = [
   // Daily phrasing check, 15 Dec: Braun and Clarke's word for codes that
   // fit no theme is a miscellaneous theme (2006, phase 3).
   [/\btheme of its own\b/i, 'say "a miscellaneous theme" (Braun and Clarke 2006)'],
+  // Daily phrasing check, 22 Dec: one citation form ("et al.", as in APA 7);
+  // "the rest" for the remaining answers; "saved files" claimed more than is
+  // true, as the files for a second coder are not covered.
+  [/\band colleagues\b/i, 'say "et al." (one citation form)'],
+  [/\bcode the rest\b(?! of)/i, 'say "code the remaining answers" (guide)'],
+  [/\bin saved files\b/i, 'say "in the files you save from it" (privacy text must be exactly true)'],
+  [/^Skipped$/, 'say "Not started" (guide)'],
 ];
 // A piece of prose, not an id, class name, selector or internal status
 // such as 'gave up': it starts with a capital, or runs to three words.
@@ -138,5 +145,18 @@ test('no sentence in the app uses a word the terminology guide rules out', () =>
       if (m) hits.push(`${[...files].join(', ')}: “${m[0]}” in the label “${label}”: ${instead}`);
     }
   }
+  assert.deepEqual(hits, []);
+});
+
+// The pages beside the app (what this version does, where your data goes)
+// are plain HTML, so the checks above never read them (22 Dec: "tags" and
+// "skipped" stood on the version page).
+const PAGES = ['index.html', 'version.html', 'data-flow.html'];
+const pageLines = (html) => html.replace(/<(style|script)[\s\S]*?<\/\1>/g, '')
+  .replace(/<[^>]*>/g, '').split('\n').map((line) => line.trim()).filter(Boolean);
+
+test('no page beside the app uses a word the terminology guide rules out', () => {
+  const hits = PAGES.flatMap((page) => pageLines(readFileSync(new URL(`../public/${page}`, import.meta.url), 'utf8'))
+    .flatMap((line) => NEVER.filter(([word]) => word.test(line)).map(([word, instead]) => `${page}: “${word.exec(line)[0]}” in “${line.slice(0, 80)}”: ${instead}`)));
   assert.deepEqual(hits, []);
 });

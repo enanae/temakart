@@ -15,7 +15,7 @@ const RULES = {
   // Charmaz 2014, ch. 6: focused codes are the earlier codes that make the
   // most analytic sense; they are then used to code the rest of the data.
   focusedCoding: {
-    'gt/constructivist': 'Charmaz 2014: code the rest with the codes that make most analytic sense',
+    'gt/constructivist': 'Charmaz 2014: code the remaining answers, starting from your focused codes',
   },
   // Theoretical saturation: Charmaz 2014, ch. 8 ("fresh data no longer
   // sparks new theoretical insights, nor reveals new properties");
