@@ -2,6 +2,7 @@
 // (intracoder agreement). Split from coders.js on code-health day (plan 2,
 // Lane B); coders.js re-exports everything here.
 import { condensedOf, partUnit } from './meaningUnits.js';
+import { isReadForCoding } from './readForCoding.js';
 import { sameName } from './names.js';
 import { mixedOrder } from './answers.js';
 import { bringInPartner, without } from './coders.js';
@@ -98,7 +99,7 @@ export function suggestedAfterTest(project) {
 export function sampleProgress(project) {
   const sample = project.coders.sample;
   if (!sample) return null;
-  const done = sample.ids.filter((id) => project.readAnswers.has(id) || project.codes.codesOf(id).length).length;
+  const done = sample.ids.filter((id) => isReadForCoding(project, id)).length;
   return { done, size: sample.ids.length };
 }
 
@@ -158,7 +159,7 @@ export function compareWithFirstCoding(project, lengthOf = null, at = Date.now()
   const whole = {};
   const segments = {};
   for (const [id, kept] of Object.entries(recode.answers)) {
-    if (!project.readAnswers.has(id) && !project.codes.codesOf(id).length) continue;
+    if (!isReadForCoding(project, id)) continue;
     coding[id] = [];
     for (const code of [...kept.whole, ...kept.parts.map((p) => p.code)]) if (!coding[id].some((c) => sameName(c, code))) coding[id].push(code);
     whole[id] = [...kept.whole];

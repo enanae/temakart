@@ -2,6 +2,7 @@
 // Methods of CodingWorkspace (ui/coding/codingWorkspace.js), kept in their own
 // file to keep each file short; codingWorkspace.js mixes them into its prototype.
 import { closeButNotCoded, codedButUnlike, closenessWithin, closestOtherCode, pickAnswers, groupSameText, sameText } from '../../../core/challenge.js';
+import { studentsReadForCoding } from '../../../core/readForCoding.js';
 import { nonAnswerIds, wholeUnit, UNIT_ROLES, REASONS } from '../../../core/meaningUnits.js';
 
 export class WorkspaceNegativeCases {
@@ -119,15 +120,8 @@ export class WorkspaceNegativeCases {
     return [...seen.values()];
   }
 
-  // Students someone has looked at: one of their answers was read here, or
-  // has a code (codes brought in from the file count too).
-  seenStudents() {
-    const seen = new Set();
-    for (const answer of this.answers) {
-      if (this.project.readAnswers.has(answer.id) || this.project.codes.codesOf(answer.id).length) seen.add(answer.personId);
-    }
-    return seen;
-  }
+  // What every count of students here is out of.
+  studentsRead() { return studentsReadForCoding(this.project, this.answers); }
 
   compareOn(by, focusKey) {
     this.compareBy = by;

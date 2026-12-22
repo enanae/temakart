@@ -17,6 +17,7 @@ import { wireReadyLine } from './readyLine.js';
 import { themeMapHtml, wireThemeMap } from './themeMap.js';
 import { hlName, hlStyle, codeTint } from '../highlight.js';
 import { rulerHtml } from '../ruler.js';
+import { readBaseHtml } from '../readBase.js';
 import { countsSwitchHtml, wireCountsSwitch } from '../countsSwitch.js';
 import { sideBySide } from '../../core/coders.js';
 import { notYet, beside, hasLatentThemes, latentThemesHtml, wireLatentThemes } from './categoryViews.js';
@@ -349,13 +350,13 @@ function map(ws) {
 // (round 5, S7: "Codes to themes, group your codes" sat over the names view).
 function toolTitle(ws, view) {
   const g = groupWords(ws.project.method);
-  if (view === 'define') return `<h2 class="toolHead">${g.Many}: names and definitions</h2>`;
+  if (view === 'define') return `<h2 class="toolHead">${g.Many}: names and definitions</h2>${ws.project.countsShown() ? readBaseHtml(ws) : ''}`;
   if (view === 'themes') return '<h2 class="toolHead">Themes (latent)</h2>';
-  if (view === 'map' && isPhen(ws)) return '<h2 class="toolHead">Outcome space</h2>';
+  if (view === 'map' && isPhen(ws)) return `<h2 class="toolHead">Outcome space</h2>${readBaseHtml(ws)}`;
   if (view === 'map') return `<h2 class="toolHead">${g.Many} on a map</h2>`;
   if (view === 'beside') return `<h2 class="toolHead">Your ${g.many} beside your partner’s</h2>`;
   const key = ws.project.countsShown() ? '<span class="small studentsKey" aria-label="Numbers count students, not answers."><span class="count students" aria-hidden="true">12</span> = 12 students</span>' : '';
-  return `<h2 class="toolHead">Your codes and ${g.many}</h2>${key}${countsSwitchHtml(ws)}`;
+  return `<h2 class="toolHead">Your codes and ${g.many}</h2><div class="countsLine">${key}${countsSwitchHtml(ws)}</div>`;
 }
 
 export function renderCategoriesTab(body, ws) {

@@ -8,6 +8,6 @@ test('one small-groups warning, worded for every group or some', async () => {
   const a = { students: ids(20, 'a') };
   const b = { students: ids(20, 'b') };
   assert.match(smallGroupsWarning([a, b], new Set(['a1', 'b1'])), /^Every group has under 12/);
-  assert.match(smallGroupsWarning([a, b], new Set([...ids(SMALL_GROUP, 'a'), 'b1'])), /^Groups with under 12 students read are marked/);
+  assert.match(smallGroupsWarning([a, b], new Set([...ids(SMALL_GROUP, 'a'), 'b1'])), /^Groups with under 12 students read for coding are marked/);
   assert.equal(smallGroupsWarning([a, b], new Set([...ids(SMALL_GROUP, 'a'), ...ids(SMALL_GROUP, 'b')])), '');
 });

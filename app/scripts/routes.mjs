@@ -75,6 +75,7 @@ import { codesFor } from './lib/madeUpCodes.mjs';
 import { measureStill, STILL_PX, MOVED_PX } from './lib/stillness.mjs';
 import { measureCodingScreen, jobLine, SMALLEST, FREQUENT_SMALLEST } from './lib/ergonomics.mjs';
 import { keysOnlyPass, keysLine } from './lib/keysOnly.mjs';
+import { OneNumber } from './lib/oneNumber.mjs';
 import { fillReturning, RETURNING, INTERVIEWS } from './lib/returning.mjs';
 import { COMPUTER_DID } from '../src/core/computerHelp.js';
 
@@ -816,6 +817,8 @@ async function walkFilled(page, run, device) {
     run.reloadedAt = Date.now();
     if (!filled) { run.problems.push(`${name}: no answers to fill`); return; }
     run.seen.add(`${name.toLowerCase()} project opens`);
+    const numbers = new OneNumber(page);
+    await numbers.start();
     const labels = await page.$$eval('.routeStep', (bs) => bs.filter((b) => b.getClientRects().length && b.dataset.number).map((b) => b.dataset.label));
     for (const label of labels) {
       // From the step list itself: a step can show a view under the next
@@ -830,12 +833,29 @@ async function walkFilled(page, run, device) {
       if (state.tooWide) run.problems.push(`${name}: “${state.name}” is wider than the screen (${state.widest || 'unknown element'})`);
       await measure(page, run, `${name}: ${state.name}`);
       await checkLayout(page, run, `${name.toLowerCase()}: ${state.name}`);
+      await numbers.read(state.name);
     }
+    await numbers.readReportMarks();
     await press(page, run, 'Method');
     await sleep(600);
     await measure(page, run, `${name}: Method panel`);
     await page.keyboard.press('Escape');
+    await checkOneNumber(page, run, name, numbers);
   }
+}
+
+// Plan 5, week 1: the same thing has the same number on every step, on the
+// Overview and in the methods section draft.
+async function checkOneNumber(page, run, name, numbers) {
+  await press(page, run, 'Overview');
+  await sleep(600);
+  await numbers.readOverview();
+  await page.getByRole('button', { name: /Draft and exports/ }).filter({ visible: true }).first().click();
+  await sleep(600);
+  await numbers.read('Draft and exports');
+  await page.keyboard.press('Escape');
+  await page.locator('[data-home-step]').first().click();
+  for (const problem of numbers.problems()) run.problems.push(`${name}: not one number: ${problem}`);
 }
 
 const ORIGIN = process.env.ORIGIN?.replace(/\/$/, '');

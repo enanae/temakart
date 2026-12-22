@@ -7,6 +7,7 @@
 // (APA 7 table form). Tables by group and the tests stay on the step that
 // counts by group (one way per job).
 import { esc } from './dom.js';
+import { isReadForCoding } from '../core/readForCoding.js';
 import { measures, crossTab, appliesTo } from '../core/variables.js';
 import { questionsOf, questionOf, questionPickHtml } from './coding/variablesView.js';
 
@@ -28,13 +29,13 @@ function tableHtml(ws, measure, tab, question) {
   // (data-own, screenLoad; week 3: the Report's tables at real size).
   return `<table class="freqTable"><caption>${caption}${over}</caption>
     <thead><tr><th scope="col">${measure.yesNo ? 'Code' : 'Value'}</th><th scope="col">n</th><th scope="col">%</th></tr></thead>
-    <tbody data-own>${rows}</tbody><tfoot><tr><th scope="row">${measure.yesNo ? 'Answers read' : 'Total'}</th><td>${total}</td><td>${over ? '' : total ? '100.0' : ''}</td></tr>${empty}</tfoot></table>`;
+    <tbody data-own>${rows}</tbody><tfoot><tr><th scope="row">${measure.yesNo ? 'Answers read for coding' : 'Total'}</th><td>${total}</td><td>${over ? '' : total ? '100.0' : ''}</td></tr>${empty}</tfoot></table>`;
 }
 
 // Plan 4, week 3 (real size: 60 one-code tables, 11 screens): codes that
 // are present or absent go in one table, a row per code with the answers
 // that have it, as a thesis prints binary codes (Neuendorf 2017, ch. 8).
-// The total is the answers read, the same for every row.
+// The total is the answers read for coding, the same for every row.
 function codesTableHtml(ws, list, tabs, question) {
   const total = tabs[0]?.totals[0] ?? 0;
   const rows = list.map((m, k) => {
@@ -45,7 +46,7 @@ function codesTableHtml(ws, list, tabs, question) {
   const caption = `Codes, present or absent${question !== null ? ` · ${esc(ws.corpus.questionName(question) || String(question))}` : ''}${sum > total ? overNote('code') : ''}`;
   return `<table class="freqTable"><caption>${caption}</caption>
     <thead><tr><th scope="col">Code</th><th scope="col">n</th><th scope="col">%</th></tr></thead>
-    <tbody data-own>${rows}</tbody><tfoot><tr><th scope="row">Answers read</th><td>${total}</td><td></td></tr></tfoot></table>`;
+    <tbody data-own>${rows}</tbody><tfoot><tr><th scope="row">Answers read for coding</th><td>${total}</td><td></td></tr></tfoot></table>`;
 }
 
 export function frequencyTablesHtml(ws) {
@@ -53,7 +54,7 @@ export function frequencyTablesHtml(ws) {
   if (!list.length) return '<p class="small">Each variable’s table of values shows here once the codebook has variables.</p>';
   const questions = questionsOf(ws);
   const question = questionOf(ws);
-  const isRead = (id) => ws.project.readAnswers?.has(id) || ws.project.codes.codesOf(id).length > 0;
+  const isRead = (id) => isReadForCoding(ws.project, id);
   const everyone = [{ students: [...new Set(ws.answers.map((a) => a.personId))], values: ['All'] }];
   const ask = questionPickHtml(ws, questions, question);
   const note = question === null && questions.length > 1 ? '<p class="small warn">Across all questions a student can count in more than one row: choose one question for the tables you report.</p>' : '';

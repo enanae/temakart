@@ -9,12 +9,12 @@
 import { $, $$, esc } from './dom.js';
 import { methodById, kindOf } from '../core/methods.js';
 import { stepStatus } from './stepStatus.js';
+import { passedSteps, stepState, NOT_STARTED } from './passedSteps.js';
 import { deidCount, stepProgress, ringSvg, progressWords, isFull, isStarted, isView, sampleOf, stepCount, stepRule, unitOf } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
 import { mark } from './motion.js';
 import { setForward, loopStartOf } from './routeBar.js';
 import { warnWords, emptyWords, methodSays, FAR } from './nextWarn.js';
-import { leftBehind } from '../core/enough.js';
 
 export const WIDE = '(min-width: 1024px)';
 
@@ -80,7 +80,7 @@ function fitLeftLines(container) {
   // bar; laptopSurvey ta/codebook reached 130 with the counts).
   // The person's own names (the things under the current step, data-own)
   // are left out, as the route check leaves them out (week 3: a Report
-  // listing its themes hid "Skipped" though the list fitted).
+  // listing its themes hid "Not started" though the list fitted).
   const count = (text) => text.split(/\s+/).filter(Boolean).length;
   const words = (el) => (el ? count(el.innerText ?? '') - $$('[data-own]', el).reduce((n, own) => n + count(own.innerText ?? ''), 0) : 0);
   const tooTall = () => Math.max(...[...route.children].filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect().bottom)) > window.innerHeight;
@@ -90,11 +90,11 @@ function fitLeftLines(container) {
     if (!overflows()) return;
     line.hidden = true;
   }
-  // Then the word "Skipped", only where it pushes a long step name onto a
-  // second line past a short window (ta/codebook at 1280 x 650); the red
+  // Then the words "Not started", only where it pushes a long step name onto a
+  // second line past a short window (ta/codebook at 1280 x 650); the heavier
   // ring stays, and a screen reader still hears the word. Round 23: in a
   // report's list the few words were traded away for the frame's count.
-  for (const word of $$('.skippedWord', container)) {
+  for (const word of $$('.notStartedWord', container)) {
     if (!tooTall()) break;
     word.classList.add('srOnly');
   }
@@ -488,30 +488,24 @@ export function markRailThings(container, ws) {
 
 // Plan 4, week 2 (19 users, week 1: a skipped step showed only as a missing
 // tick, 11 of 19; teachers asked for skipped steps flagged). A step before
-// the last step that holds work, whose own measure is not at its end, is
-// "left behind": its ring is drawn in the warning colour and its count
+// the open one or the last with work, whose own measure is not at its end,
+// is "left behind" (ui/passedSteps.js): its ring is drawn heavier and its count
 // stays under it on every step, so coming back shows what was left
 // without a word of warning (ecological interface design, Vicente and
 // Rasmussen 1992: show the state against the method's own end). Nothing
 // is gated. Laptop only (the list is laptop only).
-export function stepState(ws, step) {
-  if (!step?.home || !step.number || isView(step.tool)) return null;
-  let progress;
-  try { progress = stepProgress(ws, step); } catch { return null; }
-  const met = progress.share !== undefined ? isFull(progress) : progress.worked;
-  return { met, started: progress.share !== undefined ? progress.share > 0 : progress.worked, counted: progress.share !== undefined };
-}
-
+//
 // Two states, so recursive methods are not told off for going back and
 // forth (Braun and Clarke 2021; Charmaz 2014): a step with nothing done is
-// "skipped" and drawn in the alert colour; a step with some work keeps its
+// said as "Not started" with a heavier ring; a step with some work keeps its
 // count in view, in the list's own grey.
 // Round 23 (4 of 6 panel readers): "Go on, come back later" and then
 // "Skipped" read as a telling-off. De-identify says what is left instead, in
-// the Overview's words, so both places say the same.
-const skippedWords = (ws, step) => (step.tool === 'deidentify' && ws.wordsLeft ? `${ws.wordsLeft} to check` : 'Skipped');
+// the Overview's words, so both places say the same. Plan 5, week 1: the
+// others say "Not started", as the Overview and the report do.
+const notStartedWords = (ws, step) => (step.tool === 'deidentify' && ws.wordsLeft ? `${ws.wordsLeft} to check` : NOT_STARTED);
 const leftOn = new WeakMap(); // container -> { current, steps, left }
-const SKIPPED_MEANS = 'No work here yet, and a later step has work';
+const NOT_STARTED_MEANS = 'No work here yet, and you have gone on to a later step';
 function markLeft(container, ws) {
   const { steps, current } = ws.routeNav;
   const wide = matchMedia(WIDE).matches;
@@ -519,30 +513,37 @@ function markLeft(container, ws) {
   // never appears under the pointer while coding (stillness, round 72).
   const was = leftOn.get(container);
   const left = was && was.current === current && was.steps === steps ? was.left
-    : new Set(wide ? leftBehind(steps, (i) => stepState(ws, steps[i])) : []);
+    : new Set(wide ? passedSteps(ws) : []);
   leftOn.set(container, { current, steps, left });
   for (const button of $$('.routeStep', container)) {
     const i = Number(button.dataset.step);
-    const skipped = left.has(i) && !stepState(ws, steps[i])?.started; // design walk: from option B, said in words
+    const untouchedHere = left.has(i) && !stepState(ws, steps[i])?.started; // design walk: from option B, said in words
     button.classList.toggle('left', left.has(i));
-    button.classList.toggle('skipped', skipped);
+    button.classList.toggle('notStarted', untouchedHere);
     $('.leftWords', button)?.remove();
-    // "Skipped" sits on the step's own row, after its name, so the list
+    // "Not started" sits on the step's own row, after its name, so the list
     // grows no taller (a 10-step route ran past a laptop window).
-    // Week 3 (handoff 2): what counts as skipped is work, not visits; the
+    // Week 3 (handoff 2): what counts as started is work, not visits; the
     // pointer shows it on the word (knowledge in the world, not in Help).
-    if (skipped) button.insertAdjacentHTML('beforeend', `<span class="leftWords skippedWord" title="${SKIPPED_MEANS}"><span class="srOnly">, </span>${skippedWords(ws, steps[i])}</span>`);
+    button.classList.remove('wordBelow');
+    if (untouchedHere) button.insertAdjacentHTML('beforeend', `<span class="leftWords notStartedWord" title="${NOT_STARTED_MEANS}"><span class="srOnly">, </span>${notStartedWords(ws, steps[i])}</span>`);
     else if (left.has(i)) button.insertAdjacentHTML('beforeend', '<span class="srOnly leftWords">, partly done</span>');
+    button.classList.toggle('wordBelow', untouchedHere && linesOf($('.railName', button)) > 2);
     const measure = button.parentElement.querySelector('.stepMeasure');
     if (!measure || i === current) continue;
     if (!left.has(i)) continue;
-    if (skipped) continue; // its count is on the step itself
+    if (untouchedHere) continue; // its count is on the step itself
     let text = '';
     try { text = leftLine(ws, steps[i]); } catch { /* counts not ready yet */ }
     measure.innerHTML = `<span>${esc(text)}</span>`;
     measure.hidden = !text;
   }
 }
+
+// Beside a long step name the words would squeeze it into three lines or
+// more (Mayring's "Category definition and level of abstraction"); then they
+// go under it.
+const linesOf = (el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
 
 // What a row left partly done says: its own count, where it has one.
 function leftLine(ws, step) {

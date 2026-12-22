@@ -6,8 +6,10 @@
 import { esc } from './dom.js';
 import { plural } from './plural.js';
 import { codebookCounts } from '../core/overview.js';
-import { familiarisationProgress, stepCount, stepProgress, isStarted, isView, unitOf } from './stepProgress.js';
+import { familiarisationProgress, stepCount, unitOf } from './stepProgress.js';
+import { stepState } from './passedSteps.js';
 import { condenses } from './coding/meaningUnitsView.js';
+import { answersLeftBehind } from '../core/readForCoding.js';
 import { unitCounts } from '../core/meaningUnits.js';
 
 const number = (n) => n.toLocaleString('en-GB');
@@ -15,13 +17,12 @@ const MOST_NAMED = 4; // more steps than this are counted, not named
 
 const stepsBefore = (ws) => (ws.routeNav?.steps ?? []).filter((step) => step.home && step.number && step.tool !== 'report');
 
-// The route's steps before the report that hold no work. Steps that only
-// show something (a table, a chart) are left out (design round 33):
-// looking at them leaves nothing to report.
+// The steps that hold no work, once the report is reached: the same steps
+// the list of steps and the Overview mark (ui/passedSteps.js). Steps that
+// only show something are left out (design round 33): looking at them
+// leaves nothing to report.
 export function stepsNotStarted(ws) {
-  return stepsBefore(ws).filter((step) => !isView(step.tool))
-    .filter((step) => { try { return !isStarted(stepProgress(ws, step)); } catch { return false; } })
-    .map((step) => step.label);
+  return stepsBefore(ws).filter((step) => stepState(ws, step)?.started === false).map((step) => step.label);
 }
 
 // "0 of 10 categories saturated": the steps whose source names an end that
@@ -54,7 +55,7 @@ function condensedCount(ws) {
     answers: ws.answers.map((a) => ({ id: String(a.id), text: a.text })),
     codes: ws.project.codes,
     judgements: ws.project.judgements,
-    judged: ws.project.judgedAnswers ?? ws.project.readAnswers,
+    judged: answersLeftBehind(ws.project),
   });
   return units && condensed < units ? `${number(condensed)} of ${number(units)} meaning units condensed` : '';
 }

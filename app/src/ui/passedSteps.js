@@ -1,0 +1,31 @@
+// Plan 5, week 1: which steps a person has gone past with nothing done, or
+// with part of the work left. The list of steps, the Overview and the report
+// all ask here, so they name the same steps with the same words (Nielsen's
+// heuristic 4, consistency).
+import { leftBehind } from '../core/enough.js';
+import { stepProgress, isFull, isStarted, isView } from './stepProgress.js';
+
+export const NOT_STARTED = 'Not started';
+
+// { met, started } for a step with work of its own; null for one that is
+// only looked at.
+export function stepState(ws, step) {
+  if (!step?.home || !step.number || isView(step.tool)) return null;
+  let progress;
+  try { progress = stepProgress(ws, step); } catch { return null; }
+  return { met: progress.share !== undefined ? isFull(progress) : Boolean(progress.worked), started: isStarted(progress) };
+}
+
+// The steps passed before their end: every earlier step than the one that is
+// open or the last one with work, whichever is further on. Counting the open
+// step marks a step as soon as the person has moved on from it, also while
+// they code for the first time.
+export function passedSteps(ws) {
+  const { steps = [], current = -1 } = ws.routeNav ?? {};
+  return leftBehind(steps, (i) => stepState(ws, steps[i]), current);
+}
+
+// Of those, the ones with nothing done.
+export function passedWithNothingDone(ws) {
+  return passedSteps(ws).filter((i) => !stepState(ws, ws.routeNav.steps[i]).started);
+}

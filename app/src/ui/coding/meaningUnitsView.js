@@ -8,6 +8,7 @@
 // marks the answer with a reason, the question in view, and moves on.
 import { $, $$, esc } from '../dom.js';
 import { rulesFor } from '../../core/kindRules.js';
+import { answersLeftBehind } from '../../core/readForCoding.js';
 import { toolOn } from '../../core/route.js';
 import { UNIT_ROLES, REASONS, REASON_NAMES, reasonsFor, meaningUnitsOf, condensedOf, relevanceOf, unitCounts, wholeUnit } from '../../core/meaningUnits.js';
 import { partsOf, placeWords } from './parts.js';
@@ -38,7 +39,7 @@ function hintHtml(ws) {
 // Walk change 5: progress on the step in counts.
 function countsHtml(ws) {
   const answers = ws.answers.map((a) => ({ id: String(a.id), text: a.text }));
-  const c = unitCounts({ answers, codes: ws.project.codes, judgements: ws.project.judgements, judged: ws.project.judgedAnswers ?? ws.project.readAnswers });
+  const c = unitCounts({ answers, codes: ws.project.codes, judgements: ws.project.judgements, judged: answersLeftBehind(ws.project) });
   // The line is always there, so the first code does not push the field down.
   if (!c.units) return '<p class="small unitCounts" id="unitCounts">No meaning units coded or condensed yet</p>';
   // Six-week plan, week 5: "4 meaning units" read as this answer's; the

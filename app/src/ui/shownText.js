@@ -104,3 +104,8 @@ export function notCheckedTagHtml(ws, marked, key) {
   return ` <button class="tag notCheckedTag" data-step="${deid}" data-focus="notChecked-${key}"${deid < 0 ? ' disabled' : ''}>${marked === 1 ? 'Name not checked' : `${marked} names not checked`}</button>`;
 }
 
+// How many of the words found now are replaced: the count De-identify's list
+// shows. A replaced word that is no longer anywhere is not counted.
+export function wordsReplaced(ws) {
+  try { return wordRows(ws).filter((r) => ws.project.deid.replaced[r.key]).length; } catch { return undefined; }
+}

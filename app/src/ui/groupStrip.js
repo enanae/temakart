@@ -2,29 +2,30 @@
 // student in the group, the same width for every student in the table. A
 // group of 7 is visibly short beside a group of 52, so a share in a small
 // group never looks as weighty as the same share in a large one. Filled:
-// has it. Open: read, does not have it. Hatched: not read yet. The words
+// has it. Open: read for
+// coding, does not have it. Hatched: not read for coding yet. The words
 // in the cell ("3 of 7") carry the same facts for a screen reader.
 
 // The widest strip, in pixels; a student's mark is 2 to 6 pixels wide.
 const WIDEST = 96;
 export const studentWidth = (largestGroup) => Math.max(2, Math.min(6, WIDEST / Math.max(1, largestGroup)));
 
-// count: students with it; read: students read in the group; size: all.
+// count: students with it; read: students read for coding in the group; size: all.
 export function stripHtml({ count, read, size }, unit, colour) {
   const part = (kind, n) => (n > 0 ? `<span class="${kind}" style="width:${(n * unit).toFixed(1)}px"></span>` : '');
   return `<span class="strip${unit >= 4 ? ' marks' : ''}" aria-hidden="true" style="--u:${unit.toFixed(2)}px;--has:var(${colour})">${part('has', count)}${part('no', read - count)}${part('unread', size - read)}</span>`;
 }
 
-export const STRIP_KEY = 'Each mark is a student: filled has it, open is read without it, hatched is not read yet.';
+export const STRIP_KEY = 'Each mark is a student: filled has it, open is read for coding without it, hatched is not read for coding yet.';
 
 // Lane A, A6 (show, don't tell; guideline 0 and Bertin's legend): the key is
 // drawn with the strip's own three marks, each with its short name, in place
 // of a sentence. STRIP_KEY stays the words a screen reader hears.
 export function stripKeyHtml(colour = '--hl1') {
   const mark = (kind) => `<span class="strip keyMark" aria-hidden="true" style="--has:var(${colour})"><span class="${kind}"></span></span>`;
-  return `<p class="small stripKey"><span class="srOnly">${STRIP_KEY}</span><span aria-hidden="true">One mark per student:</span>${mark('has')}<span aria-hidden="true">has it</span>${mark('no')}<span aria-hidden="true">read, without it</span>${mark('unread')}<span aria-hidden="true">not read yet</span></p>`;
+  return `<p class="small stripKey"><span class="srOnly">${STRIP_KEY}</span><span aria-hidden="true">One mark per student:</span>${mark('has')}<span aria-hidden="true">has it</span>${mark('no')}<span aria-hidden="true">without it</span>${mark('unread')}<span aria-hidden="true">not read for coding yet</span></p>`;
 }
 
 // A cell with no student read yet shows only its hatched strip; the words
 // are for screen readers (the key says what hatched means).
-export const UNREAD_CELL = '<span class="srOnly">not read yet</span>';
+export const UNREAD_CELL = '<span class="srOnly">not read for coding yet</span>';

@@ -88,6 +88,11 @@ export class ProjectReview {
     return placesAccounts(this.method) && this.judgements.where({ role: PRIMARY }).length > 0;
   }
 
+  // Every student whose whole account has a place, in any category.
+  placedStudents() {
+    return placesAccounts(this.method) ? new Set(this.judgements.where({ role: PRIMARY }).map((j) => j.unit.student)) : new Set();
+  }
+
   // The students placed in a category or one under it.
   placedIn(category) {
     const ids = new Set([category.id, ...this.categories.descendantsOf(category).map((c) => c.id)]);

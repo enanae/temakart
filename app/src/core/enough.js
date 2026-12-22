@@ -72,13 +72,14 @@ export function enoughRule(tool, method) {
 }
 
 // Steps "left behind" (plan 4, week 2; 11 of 19 users: a skipped step
-// showed only as a missing tick): the steps before the last one that holds
-// work, whose own measure has not reached its end. steps: the route's
-// steps; state(i): { counted, met, started } for step i, or null for a
-// step that is only looked at. Returns the indexes, in order.
-export function leftBehind(steps, state) {
-  let last = -1;
-  steps.forEach((step, i) => { if (state(i)?.started) last = i; });
+// showed only as a missing tick): the steps before the open one (current)
+// or the last one that holds work, whichever is further on, whose own
+// measure has not reached its end. steps: the route's steps; state(i):
+// { met, started } for step i, or null for a step that is only looked at.
+// Returns the indexes, in order.
+export function leftBehind(steps, state, current = -1) {
+  let last = current;
+  steps.forEach((step, i) => { if (state(i)?.started) last = Math.max(last, i); });
   const left = [];
   for (let i = 0; i < last; i += 1) {
     const s = state(i);

@@ -7,8 +7,10 @@ import { hlName } from './highlight.js';
 import { readyLineHtml, wireReadyLine } from './coding/readyLine.js';
 import { $, $$, esc } from './dom.js';
 import { bindChoicePick } from './choicePick.js';
+import { studentsOutOf } from './readBase.js';
+import { studentsReadForCoding } from '../core/readForCoding.js';
 import { plural } from './plural.js';
-import { uncheckedKeys, markedPiecesHtml, notCheckedTagHtml } from './shownText.js';
+import { uncheckedKeys, wordsReplaced, markedPiecesHtml, notCheckedTagHtml } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
 import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
 import { countsSwitchHtml, wireCountsSwitch } from './countsSwitch.js';
@@ -154,6 +156,7 @@ function groupsHtml(ws) {
   const levels = groups.some((g) => g.depth > 0);
   const writes = writesHere(ws);
   const book = project.categories;
+  const base = studentsReadForCoding(project, answersOf(ws).answers).size;
   const levelOf = (category) => levelName(project.method, book.heightOf(book.topOf(category)), book.depthOf(category));
   // Round 16, cause 3: one theme written at a time, the others one line each.
   const focus = writes ? writingFocusId(ws) : null;
@@ -162,7 +165,7 @@ function groupsHtml(ws) {
   const blocks = groups.map((g) => (short(g) ? `<ol class="writeRows">${writeRowHtml(ws, g.category, nameOf(g), g.depth)}</ol>` : sectionOf(g))).join('').replace(/<\/ol><ol class="writeRows">/g, '').replace(/<ol class="writeRows"><\/ol>/g, '');
   function sectionOf({ category, codes, quotes, number, depth }) { return `<section class="reportCat${depth ? ' reportSub' : ''}${writes && ws.reportFocus === category.id ? ' writing' : ''}" aria-labelledby="cat-${category.id}" style="--depth:${depth}" data-writing="${category.id}">
     <h4 id="cat-${category.id}" role="heading" aria-level="${4 + depth}">${hlName(category, `${levels ? `${number} ` : ''}${esc(category.name)}`)}${levels && levelOf(category) ? ` <span class="small">(${esc(levelOf(category))})</span>` : ''}</h4>
-    <p class="small">${[project.countsShown() ? `${studentsIn(project, category, personOf)} of ${plural(answersOf(ws).students, 'student')}` : '', codes.length ? `codes: ${codes.map(esc).join(', ')}` : 'no codes yet', ws.categoryQuestions?.(category) ?? ''].filter(Boolean).join(' · ')}</p>
+    <p class="small">${[project.countsShown() ? `${studentsOutOf(studentsIn(project, category, personOf), base)}` : '', codes.length ? `codes: ${codes.map(esc).join(', ')}` : 'no codes yet', ws.categoryQuestions?.(category) ?? ''].filter(Boolean).join(' · ')}</p>
     ${categoryText(ws, category)}
     ${writes ? writingHtml(ws, category, quotes, (q, where, placedIn) => quoteHtml(ws, q, where, placedIn)) : `${quotesHtml(ws, quotes, category.id)}${chooseQuotesHtml(ws, category)}`}</section>`; }
   const rest = loose.length ? `<section class="reportCat" aria-labelledby="cat-loose"><h4 id="cat-loose">Quotes not under any of your ${esc(called)} yet</h4>
@@ -207,6 +210,7 @@ export function draftFacts(ws, { light = false } = {}) {
     consent: ws.consent ?? null,
     toolOn: (id) => (ws.project.method ? toolOn(ws.project, id) : false),
     version: VERSION_NAME,
+    wordsReplaced: light ? undefined : wordsReplaced(ws),
     notDone: light ? [] : stepsNotStarted(ws),
   };
 }

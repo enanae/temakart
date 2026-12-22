@@ -169,6 +169,7 @@ export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSI
   project.codes = project.codes.constructor.fromJSON(codes);
   project.codingTimes = project.codingTimes.constructor.fromJSON(times);
   project.readAnswers = new Set(read);
+  project.judgedAnswers = new Set(read); // opened and left behind, coded or not
   project.currentAnswer = read[read.length - 1] ?? null;
 
   // The steps before coding, in order, or skipped.
@@ -237,7 +238,7 @@ export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSI
       ? 'Read everything twice before coding. First impression: language between fields comes up far more than I expected.'
       : `Went straight to coding to get started. Not done yet: ${skipped.join(', ')}. Must do De-identify before anything leaves my computer.`),
     memo('m2', sessions[2] + 40 * MIN, { kind: 'code', ref: byUse[0] }, `“${byUse[0]}” is the biggest code so far. Check that I am not reading every complaint about meetings into it.`),
-    memo('m3', sessions[3] + 110 * MIN, { kind: 'project', ref: null }, `Read ${stop} of ${order.length} answers so far and coded ${Object.keys(codes).length}; the rest said nothing I code. Next: the last ${order.length - stop} answers, then look again at the small codes.`),
+    memo('m3', sessions[3] + 110 * MIN, { kind: 'project', ref: null }, `Read ${stop} of ${order.length.toLocaleString('en-GB')} answers so far and coded ${Object.keys(codes).length}; the rest said nothing I code. Next: the last ${order.length - stop} answers, then look again at the small codes.`),
   ], next: 4 });
 
   // What a person who goes in order writes before coding, where the method

@@ -112,7 +112,8 @@
 /* Design round 55: one switch for student counts, where the counts would be */
 .productHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
 .countsSwitch{margin-left:auto}
-.cmpTop .countsSwitch{margin-left:12px}
+.cmpTop .countsSwitch{margin-left:0}
+.countsLine{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
 
 /* Design round 54: the rarest value of a variable, too few in the sample */
 .alphaTable td.few{background:color-mix(in srgb,var(--orange) 14%,white)}

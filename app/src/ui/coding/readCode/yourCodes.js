@@ -6,6 +6,7 @@ import { $, esc } from '../../dom.js';
 import { lookAlikePairs } from '../../codeSuggest.js';
 import { plural } from '../../plural.js';
 import { toolOn } from '../../../core/route.js';
+import { codebookCounts } from '../../../core/overview.js';
 
 export function studentsWith(ws, code) {
   return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
@@ -32,7 +33,7 @@ export function yourCodes(ws) {
   const row = ({ code, students }) => `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName" data-own>${esc(code)}</span>${rulerHtml(students, most, book.categoryOf(code)?.colour)}<span class="n" aria-label="${plural(students, 'student')}">${students}</span></button></li>`;
   const group = ({ category, items }) => !items.length ? '' : !book.categories.length ? items.map(row).join('') : `<li class="codeGroup"><span class="mineGroup small"${category ? ` style="--c:var(${esc(category.colour)})"` : ''}>${category ? `<span data-own>${esc(category.name)}</span>` : `In no ${g.one} yet`} <span class="n">${plural(items.length, 'code')}</span></span><ul>${items.map(row).join('')}</ul></li>`;
   const head = `${plural(counts.length, 'code')}${book.categories.length ? ` in ${plural(book.categories.length, g.one, g.many)}` : ''} · students who have each`;
-  return `<p class="small codesHead">${esc(head)}</p>${undefinedLine(ws, counts.map((c) => c.code))}${pairsHtml(ws, counts)}
+  return `<p class="small codesHead">${esc(head)}</p>${undefinedLine(ws)}${pairsHtml(ws, counts)}
     <ul class="codeRows" data-arrows aria-label="Your codes">${[...groups.values(), loose].map(group).join('')}</ul>
     ${bookButtonHtml(ws)}`;
 }
@@ -71,9 +72,10 @@ function pairsHtml(ws, counts) {
 // Design round 56 (method review D11): in directed content analysis the
 // codebook's definitions are what the coding is held to, so the codes
 // coded without one are counted on the ruler, where coding happens.
-function undefinedLine(ws, codes) {
+// Counted as the codebook step, the Overview and the report count them.
+function undefinedLine(ws) {
   if (ws.project.method?.id !== 'dca') return '';
-  const without = codes.filter((code) => !ws.project.codeCards.of(code)?.definition?.trim()).length;
+  const { codes, undefinedCodes: without } = codebookCounts(ws.project);
   if (!without) return '';
-  return `<p class="small undefinedCodes"><span>${without} of ${plural(codes.length, 'code')} without a definition</span>${rulerHtml(without, codes.length, '--red')}</p>`;
+  return `<p class="small undefinedCodes"><span>${without} of ${plural(codes, 'code')} without a definition</span>${rulerHtml(without, codes, '--red')}</p>`;
 }

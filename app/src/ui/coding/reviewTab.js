@@ -17,6 +17,7 @@ import { $, $$, esc } from '../dom.js';
 import { cueMotion } from '../motion.js';
 import { wireBoard, travelFrom } from '../board.js';
 import { keyHandler } from '../keys.js';
+import { readBaseHtml } from '../readBase.js';
 import { plural } from '../plural.js';
 
 const num = (n) => n.toLocaleString('en-GB');
@@ -24,6 +25,7 @@ import { markedHtml } from './parts.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { groupWords } from '../../core/methods.js';
 import { memoBlockHtml } from '../memoBlock.js';
+import { isReadForCoding } from '../../core/readForCoding.js';
 import { placesAccounts } from '../../core/accounts.js';
 import { renderAccountsBoard, accountThings, AGAIN } from './accountsBoard.js';
 
@@ -74,7 +76,7 @@ export function renderReviewTab(body, ws) {
   const themes = book.top;
   if (!themes.length) {
     // Design round 24: say what the step needs and offer the step that makes it.
-    body.innerHTML = `<h2 class="toolHead">Reviewing ${g.many}</h2>${readyLineHtml(ws, `Reviewing checks each of your ${g.many} against its coded answers. You have no ${g.many} yet.`)}`;
+    body.innerHTML = `<h2 class="toolHead">Reviewing ${g.many}</h2>${ws.project.countsShown() ? readBaseHtml(ws) : ''}${readyLineHtml(ws, `Reviewing checks each of your ${g.many} against its coded answers. You have no ${g.many} yet.`)}`;
     wireReadyLine(body, ws);
     return;
   }
@@ -87,8 +89,8 @@ export function renderReviewTab(body, ws) {
   // board keeps its sideways scroll across redraws.
   if (!body.querySelector('.reviewBoard')) ws.reviewKept = new Map();
   body.innerHTML = `<div class="focusedStep reviewStep">
-    <h2 class="toolHead">Reviewing ${g.many}</h2>
-    <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against everything you read. Press a ${g.one} to check its answers; every ${g.one} stays in view above them, to move an answer to. Keep an answer with Fits, remove it from the ${g.one} with Doesn’t fit (its codes stay in the codebook), or move the answer to another ${g.one} by dragging it to that column.</p>
+    <h2 class="toolHead">Reviewing ${g.many}</h2>${ws.project.countsShown() ? readBaseHtml(ws) : ''}
+    <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against every answer read for coding. Press a ${g.one} to check its answers; every ${g.one} stays in view above them, to move an answer to. Keep an answer with Fits, remove it from the ${g.one} with Doesn’t fit (its codes stay in the codebook), or move the answer to another ${g.one} by dragging it to that column.</p>
     <p class="keyLine small">Keys on an answer: Y fits, N doesn’t fit, ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that column.</p>
     <div class="reviewBoard reviewTiles" role="list">${themes.map((theme, n) => tileHtml(ws, theme, n)).join('')}</div>
     ${panelHtml(ws, memoTheme, g)}
@@ -179,10 +181,10 @@ function cardHtml(ws, theme, { id, codes }, k, kept) {
 function levelTwoHtml(ws, g) {
   const { project } = ws;
   const book = project.categories;
-  const outside = ws.order.map((i) => ws.answers[i].id).filter((id) => project.readAnswers.has(id) && !project.codes.codesOf(id).some((c) => book.categoryOf(c)));
+  const outside = ws.order.map((i) => ws.answers[i].id).filter((id) => isReadForCoding(project, id) && !project.codes.codesOf(id).some((c) => book.categoryOf(c)));
   const shown = ws.reviewOutsideOpen ? outside.slice(0, OUTSIDE) : [];
-  return `<h3 id="levelTwoTitle">The ${g.many} against everything you read</h3>
-    <p class="small">${plural(outside.length, 'answer')} you read ${outside.length === 1 ? 'is' : 'are'} in no ${g.one}. Do your ${g.many} still tell the story of the data, or is something missing?</p>
+  return `<h3 id="levelTwoTitle">The ${g.many} against every answer read for coding</h3>
+    <p class="small">${plural(outside.length, 'answer')} read for coding ${outside.length === 1 ? 'is' : 'are'} in no ${g.one}. Do your ${g.many} still tell the story of the data, or is something missing?</p>
     ${outside.length ? `<div class="nav"><button class="btn small show showHide" id="reviewOutside" data-focus="reviewOutside" aria-expanded="${Boolean(ws.reviewOutsideOpen)}">${ws.reviewOutsideOpen ? 'Hide them' : `Show the first ${Math.min(OUTSIDE, outside.length)}`}</button></div>` : ''}
     ${shown.length ? `<ul class="reviewOutsideList">${shown.map((id) => {
       const i = ws.indexById.get(id);
