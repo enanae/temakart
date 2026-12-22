@@ -64,13 +64,20 @@ export function overLimits(counts, size, screen = '') {
 export function countScreen() {
   const frame = [...document.querySelectorAll('.top, .foot, #stepHead, #routeList')];
   const inFrame = (el) => frame.some((f) => f.contains(el));
+  // The computer's line ("Finding similar answers: 37%, ready in about 12
+  // min") comes and goes by itself, so a frame could pass or fail by when it
+  // was counted (22 Dec). On a laptop it is always counted, at its longest.
+  const METER_WORDS = 9;
+  const meter = document.querySelector('#computerMeter');
   const sheetBox = document.querySelector('.panelStack > .projectHistory:not([hidden]), .helpPanel:not([hidden])');
   const sheetShown = sheetBox && sheetBox.getBoundingClientRect().width > 0 && getComputedStyle(sheetBox).position === 'fixed';
   // One filled button per view (design round 37) holds for the whole page:
   // the step list's Next step can be the main move.
   const screen = sheetShown ? countIn((el) => sheetBox.contains(el))
     : { ...countIn((el) => !inFrame(el)), filledInView: countIn(() => true).filledInView };
-  return { ...screen, frame: countIn((el) => inFrame(el) && !(sheetShown && sheetBox.contains(el))) };
+  const held = countIn((el) => inFrame(el) && !(sheetShown && sheetBox.contains(el)) && !(innerWidth >= 1024 && meter?.contains(el)));
+  const waits = innerWidth >= 1024 && meter ? METER_WORDS : 0;
+  return { ...screen, frame: { ...held, wordsInView: held.wordsInView + waits, words: held.words + waits } };
 
   function countIn(within) {
   const height = innerHeight;

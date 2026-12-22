@@ -22,7 +22,7 @@ export function routeHtml(steps, current, head = '') {
   const total = builtCount(steps);
   const items = steps.map((step, i) => {
     const here = i === current;
-    const same = step.sameAs ? `Same screen as step ${step.sameAs.number}, ${step.sameAs.label}${step.allAnswers ? ', now on all the answers' : ''}.` : ''; // F15
+    const same = step.sameAs ? `Same screen as step ${step.sameAs.number}${step.allAnswers ? ', now on all the answers' : ''}.` : ''; // F15
     return `<li data-arrow-item><button class="routeStep${step.home ? '' : ' later'}${step.inLoop ? ' inLoop' : ''}" data-step="${i}" data-number="${step.number ?? ''}" data-total="${total}" data-tool="${step.tool}" data-label="${esc(step.label)}" data-purpose="${esc(step.purpose ?? '')}" data-same="${esc(same)}" data-focus="step-${i}"${here ? ' aria-current="step"' : ''}>
       <span class="n"${step.home ? '' : ' aria-hidden="true"'}>${step.number ?? '–'}</span><span class="railTick" hidden><span aria-hidden="true">✓</span><span class="srOnly">been here,</span></span> <span class="railName">${esc(step.label)}${step.home ? '' : ' <span class="small">(not built yet)</span>'}</span>${step.inLoop ? '<span class="loopMark" aria-hidden="true">↻</span><span class="srOnly">, repeats in the loop</span>' : ''}</button><span class="small stepMeasure" hidden></span></li>`;
   }).join('');
