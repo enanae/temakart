@@ -154,7 +154,7 @@ export function wireWhy(body, ws, list) {
         if (!ws.readOne) return;
         const vector = await readWithout(ws, ws.answer(answer).text, why.out);
         if (ws.why !== why || why.answer !== answer) return; // moved on meanwhile
-        why.scores = vector ? new Map(list.map(([j]) => [j, dot(vector, ws.vectors[j])])) : null;
+        why.scores = vector ? new Map(list.map(([j]) => [j, dot(vector, ws.vectorOf(j))])) : null;
       }
       ws.focusNext(`leave-${word}`);
       renderInPlace(ws, button);

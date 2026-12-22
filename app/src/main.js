@@ -10,6 +10,7 @@ import { sheetFromGrid } from './file/grid.js';
 import { findCrossTab, codesForStudents, crossTabAnswers, groupNames } from './file/crossTab.js';
 import { codesOffer, codeCount } from './core/fileCodes.js';
 import { prepareCorpus, findMeaning, isRemembered } from './core/readFile.js';
+import { FirstUnits } from './core/firstUnits.js';
 import { fanOut } from './core/fanOut.js';
 import { fileKey, loadSession, saveSession, tableSessionKey, columnsSessionKey, rememberSetup, setupFor } from './core/session.js';
 import { routeOf, startStep, toolSwitches, SCREENS } from './core/route.js';
@@ -227,6 +228,7 @@ function read(file) {
     return;
   }
   atTop();
+  const reading = beginReading(file); // plan 4 week 5: the wait runs while the person chooses
   renderMethodScreen(screen, {
     // Design round 42: shown on the column check; only files that skipped it get it here.
     // Design round A3: the shape also says "Your file" beside the procedures.
@@ -236,7 +238,7 @@ function read(file) {
     onChoose: (method, preconceptions) => {
       session.project.chooseMethod(method, preconceptions);
       saveSession(file.sessionKey, { ...session, about: { fileName: file.fileName, savedAt: Date.now() } });
-      startReading(file, session);
+      startReading(file, session, reading);
     },
   });
 }
@@ -290,24 +292,38 @@ function bringInCodes(session, { codes: { list, from }, fileName, sessionKey }) 
   saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
 }
 
+// Starts finding the similar answers of a file. Returns what startReading
+// needs to show them: done resolves as findMeaning does; keep() says there is
+// saved work now, so what the person ticked to remember may be written.
+function beginReading({ answers, questionTexts: texts, questionPrefix, remembering, fileName, buffer, sessionKey }) {
+  const mine = ++opened;
+  if (remembering === false) { forgetFile(sessionKey); forgetResultsOwnedBy(sessionKey); }
+  const corpus = prepareCorpus({ answers, questionTexts: texts, questionPrefix });
+  corpus.maps = maps;
+  const progress = fanOut(meter); // design round 34: the meter in the top bar listens from the start
+  progress.units(corpus.units);
+  const first = new FirstUnits();
+  let keep;
+  const mayKeep = new Promise((resolve) => { keep = resolve; });
+  const done = findMeaning(corpus, { model, remembering, owner: sessionKey, stillWanted: () => mine === opened, onKeep: () => keepFile(sessionKey, fileName, buffer), mayKeep, first }, progress);
+  done.catch(() => {}); // startReading, which awaits it, tells the person
+  return { mine, corpus, progress, first, done, keep };
+}
+
 // The working screen opens at once and shows the model's progress where
 // the features that need it will appear.
 // Every method, "I'll choose the tools myself" too, starts at step 1,
 // De-identify; Computer tools are one press away in the Method panel
 // (round 5, S14: it opened on the technical settings before any work).
-async function startReading(file, session) {
-  const { answers, questionTexts: texts, questionPrefix, shown, remembering, fileName, buffer, sessionKey, consent = null } = file;
-  const mine = ++opened;
+async function startReading(file, session, reading = beginReading(file)) {
+  const { shown, fileName, sessionKey, consent = null } = file;
+  const { mine, corpus, progress, first } = reading;
   places.newFile(mine, sessionKey);
-  if (remembering === false) { forgetFile(sessionKey); forgetResultsOwnedBy(sessionKey); }
   atTop();
-  const corpus = prepareCorpus({ answers, questionTexts: texts, questionPrefix });
-  corpus.maps = maps;
   const { project } = session;
   let workspace = null;
   let choosingMethod = false; // the method screen or Computer tools covers the workspace
   let modelInUse = null; // the model's id once it has read the file
-  const progress = fanOut(meter); // design round 34: the meter in the top bar listens from the start
   const save = () => saveSession(sessionKey, { ...session, about: { fileName, savedAt: Date.now() } });
 
   // The route (epic H4): the method's steps. A step opens on the screen
@@ -343,6 +359,7 @@ async function startReading(file, session) {
     workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, consent, onNewFile: showStart, method: methodActions, route, opening, readOne: (text, onStarting) => model.readOne(text, onStarting), watch, modelInUse: () => modelInUse, modelChoice: () => modelChoice() });
     keepStep(step);
     progress.add(workspace.meaningStatus);
+    if (workspace instanceof CodingWorkspace) first.set(workspace.firstUnits());
   };
   const openWorkspace = () => { if (!workspace) mountWorkspace(); };
 
@@ -496,7 +513,6 @@ async function startReading(file, session) {
     workspace.routeNav.open(Number(leftStep[1]), workspace);
     focusStep(screen);
   } else if (left === 'memos') methodActions.memos();
-  progress.units(corpus.units);
 
   // Some failures happen outside our own promises (inside the model
   // runtime). Catch them too, so the page never freezes without a word.
@@ -504,9 +520,9 @@ async function startReading(file, session) {
   window.addEventListener('error', stray);
   window.addEventListener('unhandledrejection', stray);
   try {
-    const stillWanted = () => mine === opened;
-    const found = await findMeaning(corpus, { model, remembering, owner: sessionKey, stillWanted, onKeep: () => keepFile(sessionKey, fileName, buffer) }, progress);
-    if (!found || !stillWanted()) return;
+    progress.add({ embedded: () => { if (!choosingMethod && workspace instanceof CodingWorkspace && workspace.useFound()) keepDraft(() => workspace.showFound()); } });
+    reading.keep();
+    if (!(await reading.done) || mine !== opened) return;
     modelInUse = model.choice().id;
     if (noteModel(project.computerTools, project.history, await model.modelInfo(), corpus.units.length)) {
       if (workspace) workspace.save();

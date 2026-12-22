@@ -38,10 +38,15 @@ const HANDLERS = {
   embed: ({ texts }) => embed(texts),
 };
 
-self.onmessage = async ({ data }) => {
+async function answer(message) {
   try {
-    await HANDLERS[data.type](data);
+    await HANDLERS[message.type](message);
   } catch (error) {
     self.postMessage({ type: 'failed', message: error?.message ?? String(error) });
   }
-};
+}
+
+// One message at a time, in the order they came: the page sends the next
+// batch while this one is read, and the model runs one batch at once.
+let before = Promise.resolve();
+self.onmessage = ({ data }) => { before = before.then(() => answer(data)); };

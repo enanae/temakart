@@ -1,8 +1,7 @@
 // How long a student on a slow laptop waits for similar answers (six-week
 // plan, week 3). From the press that opens the made-up interviews to:
 //   - the first similar answers beside the answer being coded,
-//   - every answer's similar answers ready (the meter's "Similar answers
-//     ready", or the step's own waiting line gone),
+//   - every answer's similar answers ready ("Most different" can be pressed),
 // with the longest time the page could not answer a click while it waited,
 // and the browser's peak memory.
 //
@@ -20,9 +19,10 @@
 //   ONLY=ta/codebook  method kinds to walk (as in routes.mjs); the default
 //                  shows similar answers while reading, so nothing waits
 //                  on a press
+//   DIST=folder    another build to measure (default: dist)
 //   OUT=file.json  the rows, for a before-and-after comparison
 import fs from 'node:fs';
-import { execSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { serveDist } from './lib/serveDist.mjs';
 import { variants } from './routes.mjs';
@@ -51,21 +51,28 @@ function installFreezeProbe(every) {
   }, every);
 }
 
-// Every process under pid (the browser's renderers sit under its zygote).
-function descendants(pid) {
-  const out = [pid];
-  for (let i = 0; i < out.length; i++) {
-    try { out.push(...execSync(`pgrep -P ${out[i]}`).toString().split('\n').filter(Boolean).map(Number)); } catch { /* no children */ }
-  }
-  return out;
+// Resident memory of every process this run started (the browser's), in MB,
+// read straight from /proc: starting ps and pgrep twice a second took about
+// a sixth of the two cores being measured (plan 4 week 5).
+const MEMORY_EVERY_MS = 1000;
+const PAGE_KB = 4;
+function parentsAndMemory() {
+  return fs.readdirSync('/proc').filter((name) => /^\d+$/.test(name)).flatMap((pid) => {
+    try {
+      const stat = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
+      const parent = Number(stat.slice(stat.lastIndexOf(')') + 2).split(' ')[1]);
+      return [{ pid: Number(pid), parent, mb: (Number(fs.readFileSync(`/proc/${pid}/statm`, 'utf8').split(' ')[1]) * PAGE_KB) / 1024 }];
+    } catch { return []; } // the process ended meanwhile
+  });
 }
-
-// Resident memory of this run's browser (every process under this one), in MB.
-function browserMemoryMb(pid) {
-  try {
-    const out = execSync(`ps -o rss= -p ${descendants(pid).join(',')}`).toString();
-    return out.split('\n').filter(Boolean).reduce((sum, kb) => sum + Number(kb) / 1024, 0);
-  } catch { return 0; }
+function browserMemoryMb(root) {
+  const all = parentsAndMemory();
+  const inRun = new Set([root]);
+  for (let size = 0; size !== inRun.size;) {
+    size = inRun.size;
+    for (const { pid, parent } of all) if (inRun.has(parent)) inRun.add(pid);
+  }
+  return all.filter(({ pid }) => pid !== root && inRun.has(pid)).reduce((sum, { mb }) => sum + mb, 0);
 }
 
 // The whole run, browser and all, on CORES cores: started again under
@@ -74,8 +81,6 @@ if (CORES && !process.env.PINNED) {
   const { status } = spawnSync('taskset', ['-c', `0-${Number(CORES) - 1}`, process.execPath, ...process.argv.slice(1)], { stdio: 'inherit', env: { ...process.env, PINNED: '1' } });
   process.exit(status ?? 1);
 }
-
-const ownMb = () => process.memoryUsage().rss / 1024 / 1024;
 
 const visible = (page, name, role = 'button') => page.getByRole(role, { name, exact: typeof name === 'string' }).filter({ visible: true }).first();
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -115,7 +120,7 @@ async function walk(variant, origin) {
   if (RATE > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: RATE });
   await page.addInitScript(installFreezeProbe, PROBE_EVERY_MS);
   let peak = 0;
-  const memory = setInterval(() => { peak = Math.max(peak, browserMemoryMb(process.pid) - ownMb()); }, 500);
+  const memory = setInterval(() => { peak = Math.max(peak, browserMemoryMb(process.pid)); }, MEMORY_EVERY_MS);
   const row = { kind: variant.label, rate: RATE, cores: CORES || 'all' };
   try {
     await page.goto(origin);
@@ -128,8 +133,7 @@ async function walk(variant, origin) {
     row.codingScreen = Date.now() - t0;
     if (!(await toCoding(page))) throw new Error('no coding step reached');
     row.firstSimilar = await page.waitForSelector('.nearCard', { timeout: WAIT_MS }).then(() => Date.now() - t0, () => null);
-    row.allReady = await page.waitForFunction(() => /Similar answers ready/.test(document.querySelector('#computerMeter')?.textContent ?? '')
-      || !document.querySelector('#computerMeter') || document.querySelector('#computerMeter').hidden, null, { timeout: WAIT_MS, polling: 250 })
+    row.allReady = await page.waitForFunction(() => document.querySelector('#mostDifferent')?.disabled === false, null, { timeout: WAIT_MS, polling: 250 })
       .then(() => Date.now() - t0, () => null);
     const freezes = await page.evaluate(() => window.__freezes);
     row.longestFreeze = Math.max(0, ...freezes.map((f) => f.ms));
@@ -144,7 +148,7 @@ async function walk(variant, origin) {
 }
 
 async function main() {
-  const server = await serveDist();
+  const server = await serveDist(process.env.DIST || undefined);
   const origin = `http://127.0.0.1:${server.address().port}`;
   const rows = [];
   for (const variant of variants().filter((v) => ONLY.includes(v.label) || ONLY.includes(v.family))) {

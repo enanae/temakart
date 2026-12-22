@@ -5,6 +5,7 @@ import { readyLineHtml } from '../readyLine.js';
 import { HELP } from '../../../core/project.js';
 import { methodById, HELPS, readsBeforeCoding, startsFromCodebook } from '../../../core/methods.js';
 import { $, $$, esc } from '../../dom.js';
+import { waitingAttrs } from '../../computerWait.js';
 import { closenessLabel } from '../../../core/closeness.js';
 import { varietyWords } from '../../../core/variety.js';
 import { shownHtml } from '../../shownText.js';
@@ -61,6 +62,10 @@ export function hasSentences(text) {
   return sentenceRanges(text).length > 1;
 }
 
+// The answer waits only for the first sample's embeddings (plan 4 week 5),
+// so the meter counts to those and not to the whole file's.
+const waitsForSample = (ws) => Boolean(ws.project.activeSample) && ws.inSample(ws.answer(ws.current).personId);
+
 // Design round 25: computer help is silent until it is asked for. While
 // the similar answers are hidden (coding blind), the column has one plain
 // button, and nothing about the computer; once asked for, or where the
@@ -74,7 +79,7 @@ export function similarBox(ws, inPanel = false) {
   if (!ws.similarVisible) {
     return `<div class="sealed"><button class="btn small show showHide" id="openHere" data-focus="openHere">Show similar answers</button>${hiddenHelpHtml(ws)}</div>`;
   }
-  if (!ws.hasMeaning) return readyLineHtml(ws, '', { waiting: true });
+  if (!ws.similarReady()) return readyLineHtml(ws, '', { waiting: true, first: waitsForSample(ws) });
   const near = codeNeighbours(ws);
   if (near) return nearCodeBox(ws, near);
   // Design round 50: "Why these?" explains them in place (whyThese.js);
@@ -116,8 +121,8 @@ function centreSwitch(ws) {
   const code = ws.similarCode ?? codes[codes.length - 1];
   if (!code) return '';
   const on = Boolean(ws.similarCode);
-  const choice = (value, label, pressed, k) => `<button class="${pressed ? 'on' : ''}" aria-pressed="${pressed}" data-centre="${esc(value)}" data-focus="centre-${k}">${label}</button>`;
-  return `<div class="centreSwitch"><span class="small">Similar to</span><div class="seg" role="group" aria-label="Similar to">${choice('', 'this answer', !on, 0)}${choice(code, `answers coded “${esc(code)}”`, on, 1)}</div></div>`;
+  const choice = (value, label, pressed, k, waiting = '') => `<button ${waiting} class="${pressed ? 'on' : ''}" aria-pressed="${pressed}" data-centre="${esc(value)}" data-focus="centre-${k}">${label}</button>`;
+  return `<div class="centreSwitch"><span class="small">Similar to</span><div class="seg" role="group" aria-label="Similar to">${choice('', 'this answer', !on, 0)}${choice(code, `answers coded “${esc(code)}”`, on, 1, waitingAttrs(ws))}</div></div>`;
 }
 
 // The similar answers centred on a code: not coded yet, closest first,
@@ -207,8 +212,8 @@ export function drawNear(body, ws, onPick) {
   }
   const centre = whyState(ws).open ? whyCentre(ws) : ws.current;
   drawNearMap(box, {
-    centre: ws.vectors[centre],
-    near: ws.similarTo(centre).map(([j]) => ({ i: j, vector: ws.vectors[j] })),
+    centre: ws.vectorOf(centre),
+    near: ws.similarTo(centre).map(([j]) => ({ i: j, vector: ws.vectorOf(j) })),
     onPick,
   });
 }
