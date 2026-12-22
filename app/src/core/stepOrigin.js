@@ -28,7 +28,7 @@ const WHY = {
   deidentify: 'to replace details that could identify a student before you quote them',
   compare: 'to show whether groups of students differ',
   intercoder: 'to check your coding with a second coder',
-  noCodeFits: 'to look at the answers your codebook does not cover',
+  noCodeFits: 'to find gaps in your codebook',
   negativeCases: 'to look for answers that do not fit your codes',
   growTheme: 'to find answers you may have missed',
 };

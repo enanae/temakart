@@ -39,7 +39,8 @@ export class OneNumber {
   async readOverview() {
     await this.read('Overview');
     this.marks.overview = await this.page.$$eval('.homeRouteList .stop', (rows) => rows.filter((row) => /\bNot started\b/.test(row.innerText))
-      .map((row) => row.querySelector('[data-home-step]').lastChild.textContent.trim()));
+      .map((row) => [...row.querySelector('[data-home-step]').childNodes].map((n) => n.textContent.trim())
+        .filter((text) => text && text !== ', added by temakart').at(-1)));
   }
 
   problems() { return [...disagreements(this.screens), ...stepDisagreements(this.marks)]; }

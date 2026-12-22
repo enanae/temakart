@@ -95,6 +95,7 @@ function fitLeftLines(container) {
   const arrival = leftOn.get(container);
   const gaveWay = arrival.gaveWay;
   const overflows = () => tooTall() || (!gaveWay && words(document.querySelector('header.top')) + words(route) > FRAME_WORDS);
+  route.classList.remove('tightRail');
   const lines = $$('.routeStep.left', container).map((b) => b.parentElement.querySelector('.stepMeasure')).filter((m) => m && !m.hidden);
   const stepOf = (line) => line.parentElement.querySelector('.routeStep').dataset.step;
   for (const line of lines) line.hidden = Boolean(gaveWay?.has(stepOf(line))) || overflows();
@@ -109,6 +110,11 @@ function fitLeftLines(container) {
     if (!tooTall()) break;
     word.classList.add('srOnly');
   }
+  // Last, the rows stand closer together (ta/codebook, 10 steps and a key
+  // line, was 19 px past a 768 px window; full route check, 22 Dec). Once
+  // closer they stay so until the next step, so the list keeps still.
+  arrival.tight = arrival.tight || tooTall();
+  route.classList.toggle('tightRail', arrival.tight);
   fitRailThings(container);
 }
 
