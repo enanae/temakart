@@ -14,7 +14,7 @@ const plain = (n) => n.replaceAll(',', '');
 // phrase with one number is checked against that part of the pair.
 const THINGS = [
   { thing: 'students read for coding', pair: [`${PAIR} students? read for coding`], done: [`out of the ${N} students? read for coding`] },
-  { thing: 'answers coded', pair: [`${PAIR} answers? coded`, `Codes were applied to [^:]*: ${N} answers of the ${N}`], done: [`${N} coded answers`, `answers? read for coding, ${N} with a code`, `with a focused code yet: ${N} coded`, `for coding, and ${N} got at least one`] },
+  { thing: 'answers coded', pair: [`${PAIR} answers? coded`, `Codes were applied to [^:]*: ${N} answers of the ${N}`], done: [`${N} coded answers`, `answers? read for coding, ${N} coded`, `with a focused code yet: ${N} coded`, `for coding, and ${N} got at least one`] },
   { thing: 'answers read for coding', pair: [`${PAIR} answers? read for coding`], done: [`(?<!of )${N} answers read for coding(?! and left| are in no| is in no)`, `I read ${N} answers`, `Read ${N} of [\\d,]+ answers so far`] },
   { thing: 'answers left without a code', done: [`${N} answers? read for coding and left without a code`] },
   { thing: 'coded answers with a focused code', pair: [`${PAIR} coded answers(?: with a focused code)?`] },

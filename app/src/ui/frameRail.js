@@ -9,7 +9,7 @@
 import { $, $$, esc } from './dom.js';
 import { methodById, kindOf } from '../core/methods.js';
 import { plural } from './plural.js';
-import { stepStatus, withCodeWords } from './stepStatus.js';
+import { stepStatus, codedWords } from './stepStatus.js';
 import { passedSteps, passedWithNothingDone, NOT_STARTED } from './passedSteps.js';
 import { deidCount, stepProgress, ringSvg, progressWords, isFull, isStarted, isView, sampleOf, stepCount, stepRule, unitOf } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
@@ -128,12 +128,11 @@ import { bracketOf } from '../core/firstSample.js';
 
 export { bracketOf };
 
-// Lane A (A3 cause 4, 9 Dec): the sample is named in both units the steps
-// count in, students and answers, so "1 of 119 answers" under it agrees
-// with "20 of 200 students" above it. answers: the sample's answers, or null.
-export function bracketLabel(bracket, project, answers = null) {
+// The sample's answers are counted by the coding step's own line ("First
+// sample: 3 of 119 answers"), so the label names its students only.
+export function bracketLabel(bracket, project) {
   const sample = project.activeSample;
-  const students = sample ? `${sample.students.length} of ${sample.of} students${answers ? ` · ${answers} answers` : ''}` : '';
+  const students = sample ? `${sample.students.length} of ${sample.of} students` : '';
   if (!bracket.loop) return `Random first sample · ${students}`;
   const after = !sample && project.firstSample?.done && project.round === 2 ? ' · the remaining answers' : '';
   return `Round ${project.round}${sample ? ` · random first sample, ${students}` : after}`;
@@ -160,7 +159,7 @@ function markBracket(container, ws) {
   const label = document.createElement('li');
   label.className = 'bracketLabel inBracket';
   label.id = 'bracketLabel';
-  label.textContent = bracketLabel(bracket, ws.project, sampleOf(ws)?.length ?? null);
+  label.textContent = bracketLabel(bracket, ws.project);
   rows[0].before(label);
   if (!(bracket.foot && sample && ws.codeRemaining)) { rows.at(-1).classList.add('bracketLast'); return; }
   const left = ws.answers.length - ws.sampleAnswers().length;
@@ -399,9 +398,11 @@ function markStepRule(container, ws, step, input = -1) {
   }
   const share = Math.min(1, count.done / count.of);
   const full = share >= 1;
-  const unit = ` ${unitOf(count)}${count.verb && !from ? ` ${count.verb}` : ''}`;
-  const withCode = !from && saysCoded(count) ? `<span>, ${withCodeWords(count.coded)}</span>` : '';
-  const sample = sampleOf(ws) && count.coded !== undefined ? 'First sample: ' : '';
+  // Under "First sample" the verb would repeat what the rule beside it says.
+  const ofSample = !from && count.coded !== undefined && Boolean(sampleOf(ws));
+  const unit = ` ${unitOf(count)}${count.verb && !from && !(ofSample && saysCoded(count)) ? ` ${count.verb}` : ''}`;
+  const withCode = !from && saysCoded(count) ? `<span>, ${codedWords(count.coded)}</span>` : '';
+  const sample = ofSample ? 'First sample: ' : '';
   const where = from ? ` ${count.verb ?? (count.end.includes('read') ? 'read' : 'coded')} in step ${from.number}` : '';
   line.innerHTML = `<span class="srBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span>${saysCoded(count) ? `<span class="srCoded" style="width:${((count.coded / count.of) * 100).toFixed(1)}%"></span>` : ''}</span>`
     + `<b>${sample}${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}${esc(unit + where)}</b>${withCode}`
@@ -462,7 +463,7 @@ export function factsBesideHeader(ws, step) {
   try { count = stepCount(ws, step); } catch { /* counts not ready yet */ }
   if (!count || !stepRule(ws.project.method, count)) return facts;
   const said = `${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')} `;
-  return facts.split(', ').filter((fact) => !fact.startsWith(said) && fact !== withCodeWords(count.coded ?? 0)).join(', ');
+  return facts.split(', ').filter((fact) => !fact.startsWith(said) && fact !== codedWords(count.coded ?? 0)).join(', ');
 }
 
 // Memos, Method and Audit trail: at the foot of the list on a laptop,

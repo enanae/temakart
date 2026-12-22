@@ -12,7 +12,7 @@ import { sampleOf, familiarisationProgress, codingCount, codingVerb } from './st
 const share = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
 const num = (n) => n.toLocaleString('en-GB');
 
-export const withCodeWords = (coded) => `${num(coded)} with a code`;
+export const codedWords = (coded) => `${num(coded)} coded`;
 
 // How far a step is, from counts the project already keeps; nothing for
 // a step whose progress has no count.
@@ -42,7 +42,7 @@ export function stepStatus(ws, step, { underBracket = false } = {}) {
     // does not wrap and push the steps under it at the first code (stillness).
     const codes = ws.keepsCodebook() ? 0 : keepsImportedApart(ws.project.method) ? ws.project.ownCodeCount() : codebookCounts(ws.project).codes;
     const { done, coded, of } = codingCount(ws);
-    const withCode = codesEveryAnswer(ws.project.method) ? '' : `, ${withCodeWords(coded)}`;
+    const withCode = codesEveryAnswer(ws.project.method) ? '' : `, ${codedWords(coded)}`;
     return `${num(done)} of ${num(of)} answers ${codingVerb(ws.project.method)}${sampleWords}${withCode}${ws.keepsCodebook() ? '' : `, ${plural(codes, 'code')}`}`;
   }
   if (step.tool === 'hypotheses') {
