@@ -68,6 +68,16 @@ export function markRail(container, ws) {
   placeProjectButtons(container);
   fitRailThings(container);
   fitLeftLines(container);
+  refitOnResize(container);
+}
+
+// A window that changes height is fitted at once. Left to the next draw, the
+// list moved a row when the next code was added (full route check, 22 Dec).
+const refitted = new WeakSet();
+function refitOnResize(container) {
+  if (refitted.has(container)) return;
+  refitted.add(container);
+  window.addEventListener('resize', () => fitLeftLines(container));
 }
 
 // On a long route the counts under rows left partly done could push the
@@ -94,12 +104,14 @@ function fitLeftLines(container) {
   const lines = $$('.routeStep.left', container).map((b) => b.parentElement.querySelector('.stepMeasure')).filter((m) => m && !m.hidden);
   const stepOf = (line) => line.parentElement.querySelector('.routeStep').dataset.step;
   for (const line of lines) line.hidden = Boolean(gaveWay?.has(stepOf(line))) || overflows();
-  arrival.gaveWay = new Set(lines.filter((line) => line.hidden).map(stepOf));
+  arrival.gaveWay = new Set([...(gaveWay ?? []), ...lines.filter((line) => line.hidden).map(stepOf)]);
   // Then the words "Not started", only where it pushes a long step name onto a
   // second line past a short window (ta/codebook at 1280 x 650); the heavier
   // ring stays, and a screen reader still hears the word. Round 23: in a
   // report's list the few words were traded away for the frame's count.
-  for (const word of $$('.notStartedWord', container)) {
+  const notStarted = $$('.notStartedWord', container);
+  for (const word of notStarted) word.classList.remove('srOnly');
+  for (const word of notStarted) {
     if (!tooTall()) break;
     word.classList.add('srOnly');
   }
