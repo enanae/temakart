@@ -9,7 +9,7 @@
 .matrixCard h3{margin:0;font-size:var(--t-title3)}.matrixCard p{margin:0}
 .matrixStrip{display:grid;gap:6px}
 .cellSquares{display:flex;flex-wrap:wrap;gap:4px}
-.cellSquare{width:18px;height:18px;padding:0;border:1px solid var(--pencil);border-radius:4px;background:var(--paper);cursor:pointer;position:relative}
+.cellSquare{width:18px;height:18px;padding:0;border:1px solid var(--pencil);border-radius:var(--r-s);background:var(--paper);cursor:pointer;position:relative}
 .cellSquare::after{content:"";position:absolute;inset:-13px}
 .cellSquare.done{background:color-mix(in srgb,var(--yellow) 70%,white);border-color:var(--ink)}
 .cellSquare:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -67,9 +67,9 @@
 .kwicEmpty{margin:0;padding:24px;background:var(--panel);border-radius:var(--r);color:var(--soft)}
 .rankTable{width:100%}.rankTable .rank{color:var(--soft);font-size:var(--t-foot)}
 .rankTable .barCell{width:34%;text-align:left}
-.useBar{display:block;height:8px;width:var(--w);background:var(--lblue);border-radius:4px}
+.useBar{display:block;height:8px;width:var(--w);background:var(--lblue);border-radius:var(--r-s)}
 .keyTable .wordPick{min-height:32px;font-size:var(--t-sub)}
-.wordPick.chosen{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--panel)}
+.wordPick.chosen{border-color:var(--ink);background:var(--shown)}
 .studiedWords{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .studiedWords li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .wordList h3{margin:6px 0 0;font-size:var(--t-body)}
@@ -122,7 +122,7 @@
 .theory .nav,.theoryAdd .nav{display:flex;flex-wrap:wrap;gap:8px}
 .theoryAdd{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
 .surprise{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
-.changeBar{border-left:4px solid var(--lblue);padding:6px 10px;margin:8px 0;background:var(--panel);border-radius:6px}.changeBar p{margin:0 0 4px}.changeActs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.changeLeave{display:grid;gap:6px;margin-top:8px}
+.changeBar{border-left:4px solid var(--lblue);padding:6px 10px;margin:8px 0;background:var(--panel);border-radius:var(--r-s)}.changeBar p{margin:0 0 4px}.changeActs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.changeLeave{display:grid;gap:6px;margin-top:8px}
 .focusedStep{display:grid;gap:16px;max-width:1200px}
 /* Design round 44, F1: the code pressed in the list shows beside it. */
 .focusSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
@@ -131,13 +131,13 @@
 .focusView h4{margin:0}
 .focusAnswers{display:grid;gap:8px} /* height: fitLists (bench.js), round 73 */
 .focusAnswer{margin:0;padding-left:8px;border-left:3px solid var(--line)}
-.focusRow.shown{background:color-mix(in srgb,var(--lblue) 30%,var(--paper))}
+.focusRow.shown{background:var(--shown)}
 .focusRow .codeName{font:inherit;background:none;border:0;padding:4px 0;min-height:32px;cursor:pointer;color:var(--ink);text-align:left}
 .focusRow .codeName:hover b{text-decoration:underline}
 .focusedStep h3{margin:0}
 .focusList{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .focusRow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
-.focusRow.chosen{border-color:var(--ink)}
+.focusRow.chosen:not(.shown){background:var(--picked)}
 .focusRow .focusName{flex:1 1 220px}
 .focusRow .toggle{flex:none}
 .groupLabel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -174,7 +174,7 @@
 .answerList{margin:0;padding:0;list-style:none;display:grid;gap:0}
 .answerList > li{border-bottom:1px solid var(--line)}
 .answerList > li.listMore{padding:8px 4px;border-bottom:0}
-.answerList > li.here{padding:12px;margin:4px 0;border:2px solid var(--dblue);border-radius:var(--r);display:grid;gap:8px}
+.answerList > li.here{padding:12px;margin:4px 0;border:1px solid var(--ink);border-radius:var(--r);display:grid;gap:8px}
 .listRow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 12px;width:100%;padding:8px 4px;cursor:pointer;min-height:44px}
 .listRow:hover{background:var(--hover)}
 .listRow:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -230,15 +230,15 @@
    overlapping segments are marked stronger; the open code's words get an
    edge. Sentences can be chosen with a click. */
 .quote .sent{cursor:text} /* text people select: the text cursor, as in any editor */
-mark.coded{background:color-mix(in srgb,var(--yellow) 45%,white);color:inherit;border-radius:3px;padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+mark.coded{background:color-mix(in srgb,var(--yellow) 45%,white);color:inherit;border-radius:var(--r-s);padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 mark.coded2{background:color-mix(in srgb,var(--yellow) 80%,white)}
 mark.coded.on{background:var(--yellow);text-decoration:underline 2px var(--ink);text-underline-offset:3px}
 /* Design round 7, C: coded parts are numbered after their words and listed
    under the answer, one row per part (number, place, codes, condensed unit) */
-sup.partNo{font:700 var(--t-foot)/1 "Figtree",system-ui,sans-serif;vertical-align:super;margin:0 2px 0 1px;padding:1px 4px;border-radius:6px;background:var(--ink);color:#fff}
+sup.partNo{font:700 var(--t-foot)/1 "Figtree",system-ui,sans-serif;vertical-align:super;margin:0 2px 0 1px;padding:1px 4px;border-radius:var(--r-s);background:var(--ink);color:#fff}
 .partList{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.partRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:3px 6px;border-radius:8px;border-bottom:2px solid transparent}
-.partRow > .partNo{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:6px;background:var(--ink);color:#fff;font:700 var(--t-foot)/1 "Figtree",system-ui,sans-serif}
+.partRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:3px 6px;border-radius:var(--r-s);border-bottom:2px solid transparent}
+.partRow > .partNo{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:var(--r-s);background:var(--ink);color:#fff;font:700 var(--t-foot)/1 "Figtree",system-ui,sans-serif}
 .partRow .codes{gap:6px}
 .partRow.hot{border-bottom-color:var(--ink);background:var(--panel)}
 sup.partNo.hot{outline:2px solid var(--yellow)}
@@ -247,13 +247,13 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .condenseField{min-width:16em;flex:1}
 @media (pointer:coarse){.partRow{min-height:44px}}
 /* the chosen words stay marked while the code is typed (round 6, T1) */
-::highlight(chosen){background-color:#c3e5eb;text-decoration:underline 2px var(--ink)}
+::highlight(chosen){background-color:var(--shown);text-decoration:underline 2px var(--ink)}
 .segList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .segList li{display:grid;gap:4px;justify-items:start;border-left:3px solid var(--yellow);padding-left:10px}
 .segList q{font-size:var(--t-sub)}
 .kwicPick{width:2em;vertical-align:top}
 .kwicCodes{min-width:10em;vertical-align:top}
-.kwicCodes .codeChip{display:inline-block;line-height:1.3;margin:0 4px 4px 0;border-radius:10px}
+.kwicCodes .codeChip{margin:0 4px 4px 0}
 @media (pointer:coarse){.kwicPick input{width:26px;height:26px}}
 .useCoding{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .useCoding label{flex-basis:100%}
@@ -303,7 +303,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .homeCol{display:grid;gap:16px}
 .homePage h3{margin:0;font-size:var(--t-body)}
 .gridCell.none{display:block}
-.gridOpen{display:block;width:48px;height:44px;padding:0;border:1px solid var(--line);border-radius:6px;cursor:pointer;
+.gridOpen{display:block;width:48px;height:44px;padding:0;border:1px solid var(--line);border-radius:var(--r-s);cursor:pointer;
   background:linear-gradient(90deg,var(--lblue) var(--readW),var(--line) var(--readW)) 6px 10px/calc(100% - 12px) 8px no-repeat,
     linear-gradient(90deg,var(--yellow) var(--codedW),var(--line) var(--codedW)) 6px 24px/calc(100% - 12px) 8px no-repeat,var(--panel)}
 .gridOpen:hover{border-color:var(--ink)}
@@ -311,7 +311,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 @media (pointer:fine){.gridOpen{height:24px;background-position:6px 4px,6px 13px,0 0;background-size:calc(100% - 12px) 7px,calc(100% - 12px) 7px,auto}} /* design round 17: a shorter overview with a mouse; 44 px stays for touch */
 .key.read{--c:var(--lblue)}
 .key.coded{--c:var(--yellow)}
-.key{display:inline-block;width:14px;height:8px;border-radius:3px;background:var(--c);vertical-align:1px}
+.key{display:inline-block;width:14px;height:8px;border-radius:var(--r-s);background:var(--c);vertical-align:1px}
 .homeQuestions{margin:0;padding-left:0;list-style:none;font-size:var(--t-sub);display:grid;gap:12px}
 /* Design round 27: a question per row, its strip of students, its button. */
 .qRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
@@ -330,7 +330,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .howReads>summary h3,.howReads>summary h4{display:flex;align-items:center;gap:8px;margin:0}
 .howReads>summary h4::before,.howReads>summary h3::before{content:"";width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);transition:transform var(--m-quick) var(--ease-in)}
 .howReads[open]>summary h4::before,.howReads[open]>summary h3::before{transform:rotate(45deg)}
-.howReads>summary:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
+.howReads>summary:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:var(--r-s)}
 .readSteps{display:grid;gap:18px;margin-top:6px}
 .readStep{display:grid;gap:6px}
 .readStep h4{margin:0;font-size:var(--t-body)}
@@ -342,7 +342,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .readMisses .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* design round 14: one mark per student in each group cell */
-.strip{display:flex;height:10px;margin:4px auto 0;width:max-content;border-radius:2px;overflow:hidden}
+.strip{display:flex;height:10px;margin:4px auto 0;width:max-content;border-radius:var(--r-s);overflow:hidden}
 .strip > span{display:block;height:100%;box-sizing:border-box}
 .strip .has{background:var(--has,var(--hl1))}
 .strip .no{background:var(--paper);box-shadow:inset 0 0 0 1px var(--pencil)}
@@ -357,15 +357,15 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .famWaiting .meaningStatus{font-size:var(--t-body);margin:0 0 6px}
 /* Design round 24: groups you finish, one open, the rest one line each. */
 .famProgress{margin:4px 0 0}
-.famDone{width:100%;height:6px;appearance:none;border:0;border-radius:3px;background:var(--line);overflow:hidden}
-.famDone::-webkit-progress-bar{background:var(--line);border-radius:3px}
-.famDone::-webkit-progress-value{background:var(--dblue);border-radius:3px}
-.famDone::-moz-progress-bar{background:var(--dblue);border-radius:3px}
+.famDone{width:100%;height:6px;appearance:none;border:0;border-radius:var(--r-s);background:var(--line);overflow:hidden}
+.famDone::-webkit-progress-bar{background:var(--line);border-radius:var(--r-s)}
+.famDone::-webkit-progress-value{background:var(--dblue);border-radius:var(--r-s)}
+.famDone::-moz-progress-bar{background:var(--dblue);border-radius:var(--r-s)}
 .famGroups{display:grid;gap:6px}
 .famGroupLine{display:block;width:100%;text-align:left;font:inherit;font-size:var(--t-body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-height:44px;cursor:pointer}
 .famGroupLine b{font-weight:600}
 .famTick{font-weight:700}
-.famGroups .famCluster{border:2px solid var(--ink);border-radius:var(--r);padding:10px 12px}
+.famGroups .famCluster{border:1px solid var(--ink);border-radius:var(--r);padding:10px 12px}
 .famCluster{border-top:2px solid var(--line);padding:10px 0 12px}
 .famCluster h4{margin:0 0 2px}
 .famCluster > .small{margin:0 0 4px}
@@ -409,12 +409,12 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 /* Plan 4, week 3 (design walk Q3, B): a found word nobody checked, in a
    quote, marked where it is; the tag after the quote goes to De-identify. */
 .reportQuote u.notChecked{text-decoration:underline 2px var(--alert);text-underline-offset:3px}
-.reportQuote .notCheckedTag{display:inline-block;margin:2px 0 4px;border:1px solid var(--alert);border-radius:999px;background:var(--paper);padding:0 8px;font:inherit;font-size:var(--t-foot);color:var(--ink);cursor:pointer}
+.notCheckedTag{--chip:var(--paper);--chipEdge:var(--alert);margin:2px 0 4px}
 /* Plan 4, week 3 (design walk Q2, A): a name not in a fixed codebook gets
    its "Add to the codebook" under the field as a list does (the sketch's
    form), over the work, so nothing below the field moves (stillness). */
 #newCode{position:relative}
 #newCode .formError:has(#addToCodebook){position:absolute;top:100%;left:0;z-index:6;margin-top:4px;padding:8px 10px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 4px 14px rgb(0 0 0 / .12);color:var(--ink);font-weight:400;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:min(560px,90vw)}
-.productHead .codedFrom{font-weight:400;color:var(--ink-soft, inherit)}
+.productHead .codedFrom{font-weight:400;color:inherit}
 .freqTable caption .overNote{display:block;font-weight:400}
 .reportQuote .notCheckedTag{align-self:flex-start;width:auto}

@@ -20,8 +20,8 @@
 .mapNear:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .mapNear .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mapNear > span{display:grid;gap:3px}
-.mapNear .tag{justify-self:start;font-size:var(--t-foot);font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid var(--ink)}
-.mapNear .tag.far{background:var(--ink);color:var(--paper)}
+.mapNear .tag{justify-self:start}
+.mapNear .tag.far{font-weight:600}
 .mapLegend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;margin:0}
 .mapLegend svg{vertical-align:middle;margin-left:8px}
 .mapLegend svg:first-child{margin-left:0}
@@ -36,7 +36,7 @@
 /* View C: computer-made outlines (G4, drawn for H8's clustering). */
 .mapAreaButtons{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .mapArea{width:100%;text-align:left;min-height:44px;padding:8px 12px;border:1px dashed var(--pencil);border-radius:var(--r);background:var(--paper);font:600 var(--t-sub) "Figtree",system-ui,sans-serif;cursor:pointer}
-.mapArea.on{border:2px dashed var(--ink)}
+.mapArea.on{background:var(--shown)}
 .mapArea:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .mapAreaList{margin:0;padding-left:20px;display:grid;gap:8px}
 .mapAreaList li{display:grid;gap:2px}

@@ -11,7 +11,10 @@
 --paper:#ffffff;--panel:#fafafa;--line:#e6e6e6;--pencil:#8a8d93;--soft:#5c5f66;--ink:#111111;--alert:#c8372d;
 --yellow:#f9c943;--lblue:#6fc0cf;--red:#da4356;--redFill:#de5667;--green:#6fae58;--orange:#e88242;--dblue:#005f94;
 --hl1:#a7a9f3;--hl2:#f6959b;--hl3:#c2b868;--hl4:#45e2c2;--hl5:#bfd853;--hl6:#fdbdf5;
---hl1-ink:var(--ink);--hl2-ink:var(--ink);--hl3-ink:var(--ink);--hl4-ink:var(--ink);--hl5-ink:var(--ink);--hl6-ink:var(--ink);--r:10px;--routeH:58px;
+--hl1-ink:var(--ink);--hl2-ink:var(--ink);--hl3-ink:var(--ink);--hl4-ink:var(--ink);--hl5-ink:var(--ink);--hl6-ink:var(--ink);--r:10px;--r-s:6px;--round:999px;--routeH:58px;
+/* Version 1.1: two corners (--r a box or control, --r-s a thing inside one; --round only for what is a circle),
+   one grey for each job (--fill a neutral chip or track, --edge the edge of a field), one wash for open or shown and one for chosen. */
+--fill:#eeeef0;--edge:#c9cacc;--shown:color-mix(in srgb,var(--lblue) 45%,var(--paper));--picked:color-mix(in srgb,var(--green) 45%,var(--paper));
 --i-go:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 --i-make:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5v14M5 12h14' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
 --i-show:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='none' stroke='%23000' stroke-width='1.9'/%3E%3C/svg%3E");
@@ -38,7 +41,7 @@ h2{font:700 var(--t-title2)/1.25 "Figtree",system-ui,sans-serif;margin:0}
 .lede b{color:var(--ink);font-weight:600}
 .small{font-size:var(--t-sub);color:var(--soft)}
 .label{margin-bottom:6px}
-kbd{font:600 var(--t-foot)/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);border-radius:5px;padding:2px 5px;background:var(--panel);color:var(--soft)}
+kbd{font:600 var(--t-foot)/1 "Figtree",system-ui,sans-serif;border:1px solid var(--line);border-radius:var(--r-s);padding:2px 5px;background:var(--panel);color:var(--soft)}
 
 /* frame */
 .top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-block:calc(12px + env(safe-area-inset-top,0px)) 12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
@@ -88,7 +91,7 @@ a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .btn.go{--icon:var(--i-go)}.btn.make{--icon:var(--i-make)}.btn.show{--icon:var(--i-show)}.btn.decide{--icon:var(--i-decide)}.btn.away{--icon:var(--i-away)}
 .btn.away::before{background:var(--red)}
 .btn.away.final::before{background:var(--ink)}
-.btn:is(.on,[aria-expanded="true"]):not(.main){background:color-mix(in srgb,var(--lblue) 45%,var(--paper));border-color:var(--ink);color:var(--ink)}
+.btn:is(.on,[aria-expanded="true"]):not(.main){background:var(--shown);border-color:var(--ink);color:var(--ink)}
 /* Layout stability (8 Dec): an open button points down at what it opened with a ▾ hung under its
    lower edge (a popover's arrow, Apple HIG), outside the button's own width, so opening never
    widens it and never shifts the buttons beside it. Empty alt text: the mark is not in its name. */
@@ -98,9 +101,9 @@ a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .answer .btn.small{justify-self:start}
 .btn:disabled,.btn.main:disabled{background:var(--panel);border-color:var(--line);color:var(--pencil);cursor:default}
 /* A decision just made stays in its place, pressed, until Next answer (stillness, 8 Dec). */
-.yesNo .btn.decide.on:disabled{background:color-mix(in srgb,var(--c) 60%,var(--paper));border-color:var(--ink);color:var(--ink)}
+.yesNo .btn.decide.on:disabled{background:var(--shown);border-color:var(--ink);color:var(--ink)}
 .btn:hover:not(:disabled){filter:brightness(.96)}
-.field{min-height:44px;padding:0 12px;font-size:var(--t-body);border:1px solid #c9cacc;border-radius:var(--r);background:var(--paper)}
+.field{min-height:44px;padding:0 12px;font-size:var(--t-body);border:1px solid var(--edge);border-radius:var(--r);background:var(--paper)}
 /* Look and feel on a laptop (review, 6 Dec). One focus ring for everything:
    2 px ink, 2 px away (WCAG 2.4.7). A select looks like the fields and
    buttons beside it (same height, corner and edge) and keeps the
@@ -108,7 +111,7 @@ a.brand:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
    40 px (small 36); with touch they stay 44. */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 html{scrollbar-gutter:stable} /* no sideways jump between short and long pages */
-select,select.field{-webkit-appearance:none;appearance:none;min-height:44px;padding:0 36px 0 12px;border:1px solid #c9cacc;border-radius:var(--r);background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/16px;color:var(--ink);cursor:pointer}
+select,select.field{-webkit-appearance:none;appearance:none;min-height:44px;padding:0 36px 0 12px;border:1px solid var(--edge);border-radius:var(--r);background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/16px;color:var(--ink);cursor:pointer}
 select{max-width:100%;overflow:hidden;text-overflow:ellipsis} /* plan 4, week 1: a long code name in an option made a select wider than a phone (Selective coding, 385 px). overflow:hidden keeps the text of a narrowed select inside it; WebKit otherwise widens the page with it (Thematic map, relate picks). */
 select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default}
 @media (pointer:fine){
@@ -131,7 +134,7 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 
 /* start */
 .start{max-width:720px}
-.drop{display:grid;gap:6px;justify-items:center;text-align:center;padding:40px 20px;border:1.5px solid var(--pencil);border-radius:14px;cursor:pointer;font-size:var(--t-body)}
+.drop{display:grid;gap:6px;justify-items:center;text-align:center;padding:40px 20px;border:1.5px solid var(--pencil);border-radius:var(--r);cursor:pointer;font-size:var(--t-body)}
 .drop.over,.drop:hover{border-color:var(--ink);background:var(--panel)}
 .drop input{position:absolute;width:1px;height:1px;opacity:0}
 .or{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:var(--t-sub);margin:18px 0}
@@ -155,12 +158,12 @@ select:disabled{background-color:var(--panel);color:var(--pencil);cursor:default
 .colName{display:grid}.colName b{font-weight:600;overflow-wrap:anywhere}.colName .small{color:var(--soft)}
 .r-off .colName b{font-weight:400;color:var(--soft)}
 .t-ans .colRow{box-shadow:inset 3px 0 0 var(--ink);padding-left:8px}
-.t-attr .colName b{background:color-mix(in srgb,var(--lblue) 35%,white);border-radius:4px;padding:0 4px;justify-self:start}
-.r-person .colName b{background:color-mix(in srgb,var(--green) 25%,white);border-radius:4px;padding:0 4px;justify-self:start}
+.t-attr .colName b{background:color-mix(in srgb,var(--lblue) 35%,white);border-radius:var(--r-s);padding:0 4px;justify-self:start}
+.r-person .colName b{background:color-mix(in srgb,var(--green) 25%,white);border-radius:var(--r-s);padding:0 4px;justify-self:start}
 .colBars{list-style:none;margin:0;padding:0;display:grid;gap:1px}
 .colBars li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:6px;align-items:center;font-size:var(--t-foot)}
 .colBarName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.colBar{height:8px;border-radius:4px;background:var(--lblue);min-width:2px}
+.colBar{height:8px;border-radius:var(--r-s);background:var(--lblue);min-width:2px}
 .colBarN{color:var(--soft);font-variant-numeric:tabular-nums}
 .colSample{font-size:var(--t-sub);color:var(--soft)}
 .colRow .seg,.colOnly{justify-self:end}.colOnly{padding:4px 12px;color:var(--soft)}
@@ -218,12 +221,12 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .xl td:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .xl .rn{background:var(--panel);color:var(--soft);width:32px;text-align:right;font-weight:400}
 /* Design round 25: the table check shows the person's own cells, coloured by what each becomes */
-.xl .cQuestion,.sheetKey .cQuestion{background:#fff6d9;font-weight:600}
+.xl .cQuestion,.sheetKey .cQuestion{background:color-mix(in srgb,var(--yellow) 22%,var(--paper));font-weight:600}
 .xl .cGroup,.sheetKey .cGroup{background:color-mix(in srgb,var(--lblue) 35%,white);font-weight:600}
 .xl .cSection,.sheetKey .cSection{background:color-mix(in srgb,var(--green) 25%,white);font-weight:600}
 .xl .cCodes{color:var(--soft)}
 .sheetKey{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px}
-.sheetKey i{display:inline-block;width:12px;height:12px;border:1px solid var(--line);border-radius:3px;margin-right:5px;vertical-align:-1px;background:#fff}
+.sheetKey i{display:inline-block;width:12px;height:12px;border:1px solid var(--line);border-radius:var(--r-s);margin-right:5px;vertical-align:-1px;background:#fff}
 .tableCheck .box{display:grid;gap:10px;margin-bottom:20px}
 .tableCheck .box h2{margin:0}
 .rowsTable{border-collapse:collapse;font-size:var(--t-foot);width:100%;min-width:560px}
@@ -231,7 +234,7 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .rowsTable th,.rowsTable td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
 .rowsTable .answerCell{min-width:16em}
 .rowsTable .nameField{min-width:7em;width:100%;padding:4px 6px;font-weight:600;min-height:36px}
-.xl .pt{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))} /* picked = selected wash, not the focus ring (backlog 7.2) */
+.xl .pt{background:var(--shown)} /* picked = the shown wash, not the focus ring (backlog 7.2) */
 .probeOut{border-left:3px solid var(--ink);padding-left:12px}
 .probeOut{display:grid;gap:10px}
 .probeOut p{margin:0}
@@ -240,7 +243,6 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .codes{display:flex;flex-wrap:wrap;gap:6px}
 /* room for one row of codes, so "Add code" stays put when the first appears */
 #answerCodes{min-height:34px;display:grid;gap:6px;align-content:center}
-.code{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--ink);background:#fff;font:600 var(--t-sub)/1 "Figtree",system-ui,sans-serif}
 
 /* which method are you using (epic H1) */
 .mthCols{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:28px;align-items:start;margin:8px 0 20px}
@@ -251,7 +253,7 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .mthGroup h2 .small{font-weight:400}
 .mthOther{display:flex;flex-wrap:wrap;gap:10px}
 .mth{display:grid;gap:2px;text-align:left;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}
-.mth.on{border-color:var(--ink);box-shadow:inset 6px 0 0 var(--green);background:color-mix(in srgb,var(--green) 12%,white)}
+.mth.on{border-color:var(--ink);background:var(--picked)}
 .mth:hover{border-color:var(--ink)}
 .mthDetail{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:24px;display:grid;gap:16px;position:sticky;top:12px}
 .mthDetail p{margin:0}
@@ -259,7 +261,7 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .mthPart h3{margin:0;font-size:var(--t-sub);font-weight:600;color:var(--soft)}
 .kinds{display:grid;gap:6px}
 /* Design round 25: each choice says what it is for, its name under it, with a radio dot */
-.kind{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;min-height:40px;padding:8px 12px;border:1px solid var(--pencil);border-radius:8px;background:var(--paper);color:var(--ink);font:400 var(--t-sub)/1.3 "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
+.kind{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;min-height:40px;padding:8px 12px;border:1px solid var(--pencil);border-radius:var(--r);background:var(--paper);color:var(--ink);font:400 var(--t-sub)/1.3 "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
 .kind::before{content:"";grid-row:span 2;width:14px;height:14px;margin-top:2px;border:2px solid var(--soft);border-radius:50%;box-sizing:border-box}
 .kind b{font-weight:600}
 .kind .small{grid-column:2}
@@ -267,7 +269,7 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .mthDetail .yourFile{margin:0 0 6px;color:var(--ink)} /* design round A3: the file, once, above the procedures */
 .handIn{margin:0}.handIn p{margin:6px 0 0}.handIn summary{cursor:pointer} /* design round A3, part 2: what the picked procedure would make */
 .draftPreview{margin:6px 0 0;padding:4px 0 4px 12px;border-left:3px solid var(--dblue);font-size:var(--t-sub);color:var(--soft)}
-.kind.on{border:2px solid var(--ink);padding:7px 11px;background:color-mix(in srgb,var(--green) 22%,white)} /* chosen = green, as a chosen method (laptop review 2) */
+.kind.on{border-color:var(--ink);background:var(--picked)} /* chosen = green, as a chosen method (laptop review 2) */
 .kind.on::before{border-color:var(--ink);background:radial-gradient(var(--ink) 40%,transparent 46%)}
 .mthAsk{margin:0;font-size:var(--t-sub);font-weight:600;color:var(--soft)}
 .computerHelp p{margin:0}
@@ -278,7 +280,7 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .expect:empty{display:none}
 .expect:has(> #addExpectation:only-child){border:0;padding:0}
 .expect > #addExpectation{justify-self:start}
-.dataShape{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 20px;display:grid;gap:6px}
+.dataShape{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin:0 0 20px;display:grid;gap:6px}
 .dataShape h2{margin:0;font-size:var(--t-title3)}
 .dataShape p{margin:0}
 .shapeBands{list-style:none;margin:0;padding:0;display:grid;gap:3px;max-width:440px}
@@ -288,9 +290,9 @@ html:has(.columns .colsLayout){scroll-padding:56px 0 88px}
 .shapeCols h3{margin:0 0 4px;font-weight:600;color:var(--soft)}
 .columns .dataShape{border:0;padding:0;margin:16px 0 0}
 .columns .shapeBands{gap:1px}
-.shapeBar{display:block;height:10px;border-radius:5px;background:var(--lblue);min-width:2px}
+.shapeBar{display:block;height:10px;border-radius:var(--r-s);background:var(--lblue);min-width:2px}
 .expect{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px;max-width:760px}
-.expect textarea{min-height:84px;padding:10px 12px;border:1px solid #c9cacc;border-radius:var(--r);font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif}
+.expect textarea{min-height:84px;padding:10px 12px;border:1px solid var(--edge);border-radius:var(--r);font:var(--t-body)/1.5 "Figtree",system-ui,sans-serif}
 .expect textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .startNav{margin-top:20px;align-items:center}
 

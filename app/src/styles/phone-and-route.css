@@ -113,21 +113,20 @@ html{-webkit-tap-highlight-color:transparent}
 .routeLine{list-style:none;margin:8px 0;padding:0}
 .routeLine > .stop{position:relative;padding:0 0 10px 38px}
 .routeLine > .stop::before{content:attr(data-n);position:absolute;left:0;top:5px;width:28px;height:28px;border-radius:50%;border:2px solid var(--dblue);background:var(--paper);color:var(--ink);font:700 13px/24px "Figtree",system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums;z-index:1}
-.routeLine > .stop::after{content:"";position:absolute;left:13px;top:30px;bottom:-6px;width:3px;border-radius:2px;background:var(--dblue)}
+.routeLine > .stop::after{content:"";position:absolute;left:13px;top:30px;bottom:-6px;width:3px;border-radius:var(--r-s);background:var(--dblue)}
 .routeLine > .stop:last-child::after{display:none}
 .routeLine > .stop.here::before{background:var(--dblue);color:var(--paper)}
 .stopHead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:38px}
 .stopName{font-weight:600}
 .stopHead .small{color:var(--soft)}
 .lineChips{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.lineChip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--lblue);background:#e7f4f7;color:var(--ink);font:600 var(--t-sub)/1.2 "Figtree",system-ui,sans-serif}
-button.lineChip,button.stopName{cursor:pointer}
-button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border:1px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);font:600 var(--t-body)/1.2 "Figtree",system-ui,sans-serif;text-align:left}
+button.lineChip{--chip:color-mix(in srgb,var(--lblue) 22%,var(--paper));--chipEdge:color-mix(in srgb,var(--lblue) 60%,var(--ink))}
+button.stopName{cursor:pointer}
+button.stopName{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border:1px solid var(--ink);border-radius:var(--r);background:var(--paper);color:var(--ink);font:600 var(--t-body)/1.2 "Figtree",system-ui,sans-serif;text-align:left}
 .move .x{font-weight:400;color:var(--soft);font-size:1.15em;line-height:1}
-.lineChip.add{border:1px solid var(--pencil);background:var(--paper);font-weight:400}
-span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool that is not pressable is a tag */
+.lineChip.add{--chip:var(--paper);--chipEdge:var(--pencil);font-weight:400}
 .lineChip.add span{font-weight:700}
-:is(button.lineChip,button.stopName):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button.stopName:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .landed{outline:3px solid var(--yellow);outline-offset:2px}
 .routeTray{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:10px 12px;margin:4px 0 12px}
 .routeTray h3{margin:0 0 6px;font-size:var(--t-sub);font-weight:600;color:var(--soft)}
@@ -161,7 +160,7 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .compHelp{display:grid;gap:8px;margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
 .compHelp>h3,.compHelp>p{margin:0}
 .stopLine{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 0;padding:0;position:relative;font-size:var(--t-sub)}
-.stopLine::before{content:"";position:absolute;left:8px;right:8px;top:8px;height:3px;border-radius:2px;background:var(--dblue)}
+.stopLine::before{content:"";position:absolute;left:8px;right:8px;top:8px;height:3px;border-radius:var(--r-s);background:var(--dblue)}
 .stopLine li{position:relative;padding-top:24px;text-align:center}
 .stopLine li:first-child{text-align:left}.stopLine li:last-child{text-align:right}
 .stopLine li::before{content:"";position:absolute;top:0;left:calc(50% - 9px);width:18px;height:18px;border-radius:50%;border:2px solid var(--dblue);background:var(--paper);box-sizing:border-box}
@@ -194,7 +193,7 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .pickNode.core.on rect{stroke-width:1.5}
 .pickNode text{font:600 15px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink);pointer-events:none}
 .pickNode:focus{outline:none}.pickNode:focus-visible rect{stroke:var(--ink);stroke-width:3}
-.togetherLine{stroke:#c8cacf;stroke-linecap:round}
+.togetherLine{stroke:var(--edge);stroke-linecap:round}
 .relationsMap{margin:8px 0 12px}
 .relationsMap{display:grid;justify-items:center}
 .relationsMap svg{max-width:100%;height:auto}
@@ -204,9 +203,8 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
 .relNode text{font:600 13px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
 .relArrow{stroke:var(--dblue);stroke-width:2}
 .relHeadPath{fill:var(--dblue)}
-.relWordsBg{fill:#e7f4f7}
+.relWordsBg{fill:color-mix(in srgb,var(--lblue) 18%,var(--paper))}
 .relWords{font:400 11px "Figtree",system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
-.relChip{display:inline-block;border:1px solid var(--ink);border-radius:8px;padding:1px 8px;font-weight:600}
 /* Design round 29 (round 11, problems 1 and 6; Ane's brief on trust): on a
    laptop the steps are a lasting list at the left of every step, with the
    method and its source on top, a tick on steps you have been to, the
@@ -215,8 +213,8 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
    their rows) and stays in view while the step scrolls. */
 .railMethod,.railTick,.railRing,.stepMeasure{display:none}
 /* The step ring (design round 33), in the list of steps and on the project overview. */
-.ring .track{fill:none;stroke:#c9cdd2;stroke-width:1.5}
-.ring.part .track{stroke:#e1e4e8;stroke-width:3}
+.ring .track{fill:none;stroke:var(--edge);stroke-width:1.5}
+.ring.part .track{stroke:var(--line);stroke-width:3}
 .ring .arc{fill:none;stroke:var(--dblue);stroke-width:3;stroke-linecap:round}
 .ring.worked .track{stroke:var(--dblue);stroke-width:1.5}
 .ring text{font:600 10.5px Figtree,system-ui,sans-serif;fill:var(--ink)}
@@ -236,7 +234,8 @@ span.lineChip{border:0;background:#eeeef0} /* design round 37: a step's tool tha
   .work:not(.atHome) .route li{display:grid}
   .work:not(.atHome) .routeStep{width:100%;justify-content:flex-start;white-space:normal;text-align:left;line-height:1.25;min-height:36px;padding:6px 8px;border-color:transparent;background:none;font-weight:600;font-size:var(--t-sub)}
   .work:not(.atHome) .routeStep:hover{background:var(--hover);border-color:var(--line)}
-  .work:not(.atHome) .routeStep[aria-current="step"]{background:#e7f1fb;border-color:#e7f1fb;color:var(--ink)}
+  .work:not(.atHome) .routeStep[aria-current="step"]{background:var(--shown);border-color:transparent;color:var(--ink)}
+  .work:not(.atHome) .route li:has(.railThing[aria-current="true"]) > .routeStep[aria-current="step"]{background:none} /* one thing looks selected in the list: the theme, code or student that is open, else the step */
   .work:not(.atHome) .routeStep[aria-current="step"] .n{background:var(--dblue);border-color:var(--dblue);color:#fff}
   .work:not(.atHome) .routeStep[aria-current="step"] .loopMark{color:var(--dblue)}
   .work:not(.atHome) .routeStep .n{flex:none;width:22px;height:22px}

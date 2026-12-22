@@ -5,7 +5,7 @@
 .railRing{border-radius:50%} /* round 72: the mark round the ring is round */
 .reviewCol.canTake{outline:2px solid color-mix(in srgb,var(--ink) 25%,transparent);outline-offset:-2px;cursor:pointer}
 .reviewCol.dropHere,.loose.dropHere,.cat.dropHere{outline:2px solid color-mix(in srgb,var(--ink) 25%,transparent);outline-offset:-2px;background-color:color-mix(in srgb,var(--lblue) 25%,var(--paper))}
-.reviewCard.lifted,.code.lifted{background:color-mix(in srgb,var(--lblue) 45%,var(--paper));box-shadow:0 6px 16px rgba(0,0,0,.16)} /* picked up = selected wash, raised; the focus ring stays focus only (backlog 7.2) */
+.code.lifted{--chip:var(--shown)}.reviewCard.lifted{background:var(--shown)}.reviewCard.lifted,.code.lifted{box-shadow:0 6px 16px rgba(0,0,0,.16)} /* picked up = shown wash, raised; the focus ring stays focus only (backlog 7.2) */
 /* Plan 2 B1: every theme a tile in view above the work (Fitts: no destination off screen); the theme in focus shows its answers below */
 .reviewBoard.reviewTiles{display:grid;grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;overflow:visible;margin:8px 0 10px}
 .reviewTile{min-height:56px;padding:8px 10px;gap:2px}
@@ -16,23 +16,22 @@
 .reviewTile .ruler{flex-basis:100%}
 .catTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:0 0 12px}
 .catTiles + .boardWrap .cats{grid-template-columns:1fr}
-.catTile{min-height:56px;display:grid;gap:2px;align-content:start;padding:6px 10px;font-size:var(--t-foot);border-radius:12px;background:color-mix(in srgb,var(--hl,var(--panel)) 30%,var(--paper))}
+.catTile{min-height:56px;display:grid;gap:2px;align-content:start;padding:6px 10px;font-size:var(--t-foot);border-radius:var(--r);background:color-mix(in srgb,var(--hl,var(--panel)) 30%,var(--paper))}
 .catTile .catTileName{justify-self:start;font-weight:600;text-align:left}
-.catTile .catTileName[aria-pressed="true"],.reviewColName[aria-pressed="true"]{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
+.catTile .catTileName[aria-pressed="true"],.reviewColName[aria-pressed="true"]{background:var(--shown)}
 .catTile.newTile,.reviewTile.newTile{grid-column:1 / -1;min-height:0;background:none;border:1px solid var(--line)}
 .newTile .newTheme{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;margin:0}
 .newTile .newTheme > .field{flex:1 1 auto}
 .newTile .groupLabel{display:flex;gap:6px;align-items:center;white-space:nowrap}
 .newTile .formError:empty{display:none}
 .catTile.dropHere{outline:2px solid color-mix(in srgb,var(--ink) 25%,transparent);outline-offset:-2px}
-.reviewPanel{display:grid;gap:8px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--hl,var(--panel)) 14%,var(--paper));margin-bottom:16px}
+.reviewPanel{display:grid;gap:8px;padding:10px;border-radius:var(--r);background:color-mix(in srgb,var(--hl,var(--panel)) 14%,var(--paper));margin-bottom:16px}
 .accountsStep .reviewPanel .reviewList{grid-template-columns:1fr}
 .reviewPanel .reviewList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;align-items:start}
 .reviewColName{font-size:inherit;font-weight:600;text-align:left}
-.reviewColName[aria-pressed="true"]{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
-.reviewChoose{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;background:var(--paper);border-radius:8px}
+.reviewChoose{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;background:var(--paper);border-radius:var(--r)}
 .reviewCol .reviewList{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.reviewCard{background:var(--paper);border-radius:8px;padding:8px 10px;display:grid;gap:6px;cursor:grab}
+.reviewCard{background:var(--paper);border-radius:var(--r);padding:8px 10px;display:grid;gap:6px;cursor:grab}
 .reviewCard p{margin:0}
 .reviewCard .quote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
 .reviewCard:focus-visible .quote{display:block}
@@ -41,7 +40,7 @@
 .reviewDone{margin:0;color:var(--soft)}
 .reviewOutsideList{margin:0;padding-left:20px;display:grid;gap:12px}
 @media (min-width:1024px){
-  .work:not(.atHome) .railThing[aria-current="true"]{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
+  .work:not(.atHome) .railThing[aria-current="true"]{background:var(--shown)}
   .work:not(.atHome):has(.railThings) .challengePick{display:none}
 }
 
@@ -68,7 +67,7 @@
 .helpDraft{font-style:italic;margin:4px 0 8px}
 /* Design round 53: the condensation step drawn empty until code groups exist. */
 .condenseEmpty .reportProduct,.condenseEmpty .reportSide{display:grid;gap:10px;align-content:start}
-.condenseEmpty .ghostBox{border:1.5px solid var(--line);border-radius:8px;padding:8px 12px 12px;display:grid;gap:0;min-height:5em}
+.condenseEmpty .ghostBox{border:1.5px solid var(--line);border-radius:var(--r);padding:8px 12px 12px;display:grid;gap:0;min-height:5em}
 .condenseEmpty .ghostUnit{border-left:3px solid var(--line);padding:0 0 4px 10px;display:grid;margin-bottom:6px}
 .condenseEmpty .ghostLine{display:block;height:1.5em;border-bottom:1px solid var(--line)}
 .condenseEmpty .ghostName{display:block;font-size:var(--t-sub);color:var(--pencil);font-style:italic;margin:6px 0 4px}
@@ -80,7 +79,7 @@
 .hypothesis{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 .hypothesis>.btn{margin-left:auto}
 .hypothesis .small{flex-basis:100%;color:var(--soft)}
-.lateTag{display:inline-block;border:1px solid var(--orange);border-radius:999px;padding:0 8px;color:var(--ink);font-size:var(--t-foot)}
+.lateTag{--chip:color-mix(in srgb,var(--orange) 22%,var(--paper))}
 .hypothesisAdd{display:grid;gap:8px;max-width:760px}
 .hypothesisAdd .sentence{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .hypothesisAdd .sentence select{width:auto;max-width:100%;min-height:44px}
@@ -90,8 +89,8 @@
 .testLabel.planned{border-left:4px solid var(--green);padding-left:8px}
 .testLabel.exploratory{border-left:4px solid var(--orange);padding-left:8px}
 .testLabel.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.crossTab .ci{display:block;position:relative;height:6px;margin:3px 0 0 auto;width:64px;background:var(--line);border-radius:3px}
-.crossTab .ci i{position:absolute;top:0;bottom:0;background:var(--lblue);border-radius:3px}
+.crossTab .ci{display:block;position:relative;height:6px;margin:3px 0 0 auto;width:64px;background:var(--line);border-radius:var(--r-s)}
+.crossTab .ci i{position:absolute;top:0;bottom:0;background:var(--lblue);border-radius:var(--r-s)}
 .crossTab .ci b{position:absolute;top:-2px;width:2px;height:10px;margin-left:-1px;background:var(--ink)}
 /* Design round 51, second pass: help drawn where the work is (helpDrawings.js). */
 .helpDrawing{display:block;max-width:100%;height:auto;margin:4px 0 8px;font:var(--t-foot) Figtree,system-ui,sans-serif;overflow:visible}
@@ -128,7 +127,7 @@
 .machineConditions .tick{color:var(--green);font-weight:700}.machineConditions .cross{color:var(--alert);font-weight:700}
 .machineTime{display:grid;gap:4px}
 .timeRow{display:grid;grid-template-columns:9em 1fr auto;gap:8px;align-items:center}
-.timeBar{display:block;height:10px;width:var(--w);border-radius:5px}
+.timeBar{display:block;height:10px;width:var(--w);border-radius:var(--r-s)}
 .timeBar.hand{background:var(--yellow)}.timeBar.with{background:color-mix(in srgb,var(--yellow) 45%,white)}
 .machineCheck{display:grid;gap:6px}
 .machineCheck input[type=range]{width:100%;min-height:44px;accent-color:var(--dblue)}
@@ -139,7 +138,7 @@
 .machineRuns{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .machineRuns li{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 
-.accountCard .accountAnswer{margin:4px 0}.accountQ{color:var(--soft)}.accountHint .hl{padding:0 4px;border-radius:3px;background:color-mix(in srgb,var(--hl) 40%,var(--paper))}
+.accountCard .accountAnswer{margin:4px 0}.accountQ{color:var(--soft)}.accountHint .hl{padding:0 4px;border-radius:var(--r-s);background:color-mix(in srgb,var(--hl) 40%,var(--paper))}
 
 /* Expert review Q10: frequency tables in the quant report (APA 7 form: rules above and below the head, a rule above the total). */
 .freqTables{display:flex;flex-wrap:wrap;gap:18px 32px;margin:10px 0 16px}
@@ -154,14 +153,14 @@
 /* Design round 61: a search term as a dictionary entry, and its blind check */
 .termBlock{display:grid;gap:8px;margin:0 0 12px}
 .termNameLine{display:flex;align-items:center;gap:8px}.termName{max-width:260px;font-weight:600}
-.termShare{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line)}.termShare span{display:block;height:100%}
+.termShare{display:flex;height:10px;border-radius:var(--r-s);overflow:hidden;background:var(--line)}.termShare span{display:block;height:100%}
 .termWords{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
-.termWord{display:inline-flex;align-items:center;gap:6px;background:#eee;border-radius:8px;padding:2px 8px;border-bottom:3px solid var(--c)}
+.termWord{--chip:color-mix(in srgb,var(--c) 40%,var(--paper))}
 .termWord .tagX{border:0;background:none;cursor:pointer;font-size:15px;line-height:1;padding:0 2px;color:var(--soft)}
-.ctxWord{cursor:pointer;border-radius:3px}.ctxWord:hover{text-decoration:underline dotted}
+.ctxWord{cursor:pointer;border-radius:var(--r-s)}.ctxWord:hover{text-decoration:underline dotted}
 .termCheckPane{display:grid;gap:10px}
 .termDots{display:flex;flex-wrap:wrap;gap:5px}
-.tDot{width:14px;height:14px;border-radius:50%;background:#ddd;outline-offset:2px}
+.tDot{width:14px;height:14px;border-radius:50%;background:var(--edge);outline-offset:2px}
 .tDot.seen,.tDot.fit{background:var(--ink)}.tDot.now{outline:2px solid var(--dblue)}
 .tDot.misfit{background:var(--red)}.tDot.missed{background:var(--yellow);box-shadow:inset 0 0 0 2px var(--soft)}.tDot.out{background:transparent;box-shadow:inset 0 0 0 2px var(--soft)}
 .termRows{display:grid;gap:6px}.termRows>div{display:grid;grid-template-columns:110px auto 1fr;align-items:center;gap:10px}
@@ -203,7 +202,6 @@ th small.readOf .ruler{width:100%;max-width:90px}
 .ruleRow{margin:10px 0 4px}.ruleRow>p{margin:0 0 4px}
 .ruleSeg{display:flex;flex-direction:column;align-items:stretch}.ruleSeg button{display:flex;align-items:center;gap:8px;min-height:40px;text-align:left}
 .rulePic{flex:none;color:var(--ink)}.rpBox{fill:none;stroke:currentColor;stroke-width:1.2}.rpChip{fill:var(--hl1)}.rpChip.dashed{stroke:currentColor;stroke-dasharray:2 2}.rpDot{fill:currentColor;opacity:.35}
-.ownTag{font-size:12px;font-weight:400;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:0 5px}
 .ruleFixed{display:flex;gap:8px;align-items:center;margin:0;font-size:var(--t-sub)}
 .ruleChanged{margin:4px 0 0}
 
@@ -212,8 +210,8 @@ th small.readOf .ruler{width:100%;max-width:90px}
 .sbs{display:grid;gap:8px;margin:8px 0}
 .sbsRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
 .sbsHead b{font-size:var(--t-sub)}
-.sbsCell{border:1px solid var(--line,#ddd);border-radius:var(--r);padding:8px 10px;background:color-mix(in srgb,var(--hl,var(--paper)) 30%,var(--paper))}
-.sbsCell.none{background:transparent;color:var(--muted,#555)}
+.sbsCell{border:1px solid var(--line,var(--edge));border-radius:var(--r);padding:8px 10px;background:color-mix(in srgb,var(--hl,var(--paper)) 30%,var(--paper))}
+.sbsCell.none{background:transparent;color:var(--soft)}
 .sbsName{display:block;margin-bottom:4px}
 .sbsCodes{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 10px}
 .sbsCode.only{text-decoration:underline dotted;text-underline-offset:3px}
@@ -222,7 +220,7 @@ th small.readOf .ruler{width:100%;max-width:90px}
 /* Round 16, cause 3: one theme written at a time; the others are one line each. */
 .writeRows{list-style:none;margin:0;padding:0;display:grid;gap:2px;border-top:1px solid var(--line);padding-top:8px}
 .writeRow{display:flex;align-items:baseline;gap:10px;padding-inline-start:calc(var(--depth,0) * 18px);min-width:0}
-.writeRow .small{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.writeRow .small{color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .writeAll{margin:0 0 10px}
 .condensate.readOnly p{margin:4px 0 0;white-space:pre-wrap}
 .interpretWrite{display:grid;gap:6px;margin-bottom:14px}
@@ -242,7 +240,7 @@ th small.readOf .ruler{width:100%;max-width:90px}
 .machinePane{max-width:960px}
 #viewSlot .seg+.seg{margin-left:8px}
 /* Story B2 (supports and contradicts): each theory's Fits and Surprising sit together as one group; evidence marks under a relation's answers; B1 marks on cards and rows to look at again. */
-.theoryPair{display:inline-flex;align-items:center;gap:4px;padding:2px 2px 2px 10px;border:1px solid var(--line);border-radius:999px}
+.theoryPair{display:inline-flex;align-items:center;gap:4px;padding:2px 2px 2px 10px;border:1px solid var(--line);border-radius:var(--r)}
 .evidenceRow{display:flex;flex-wrap:wrap;margin-top:6px;gap:6px}
 .evidenceTally{margin-left:8px;color:var(--soft)}
 .accountAgain,.chartAgain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0}
@@ -250,10 +248,9 @@ th small.readOf .ruler{width:100%;max-width:90px}
 .rowForms{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:2px;color:var(--soft)}
 .formsOf{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
 /* WCAG 2.2 2.5.8 (Lane D census): at least 24 px, 24 px apart */
-.formApart{font:inherit;font-size:.85em;min-height:24px;margin:2px 4px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
-.formApart:hover{border-color:var(--pencil)}
-.twoReadings{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:1px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
-fieldset.countAs{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
+.formApart{margin:2px 4px;min-height:24px}
+.twoReadings{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:1px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+fieldset.countAs{border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin:8px 0}
 fieldset.countAs legend{font-weight:600;padding:0 4px}
 fieldset.countAs label{display:block;margin:4px 0}
 .termForms{border:0;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:2px 14px}
@@ -269,12 +266,6 @@ fieldset.countAs label{display:block;margin:4px 0}
   .work:not(.atHome) .railThing{grid-template-columns:minmax(0,1fr) auto auto}
   .work:not(.atHome) .railThing .railThingCount .thingRing{grid-column:3;grid-row:1}
 }
-/* Guidelines 9 Dec (second look, cause C): a code wears its theme's
-   highlighter wherever it is a tag or chip, not only under the answer; a
-   code in two themes is split in their two colours; grey = no theme yet. */
-.code[data-tint]:not([aria-expanded="true"]):not(.chosen){background:color-mix(in srgb,var(--hl) 40%,#fff);border-color:transparent}
-.code[data-tint="2"]:not([aria-expanded="true"]):not(.chosen){background:linear-gradient(90deg,color-mix(in srgb,var(--hl) 40%,#fff) 50%,color-mix(in srgb,var(--hl2) 40%,#fff) 50%)}
-button.code[data-tint]:not([aria-expanded="true"]):not(.chosen):hover{background:color-mix(in srgb,var(--hl) 58%,#fff)}
 /* Guidelines 9 Dec (second look, causes F and G): the open cluster's facts
    as two rulers; the open cluster is marked by space and its place in the
    step list and on the map, not by a black box. */
@@ -322,22 +313,22 @@ summary.btn::-webkit-details-marker{display:none}
 .relateStep .relatePart:first-of-type{border-top:0;padding-top:4px}
 /* Guidelines 9 Dec (second look, cause D): in Writing up a quote is pressed
    to use it; once used it wears the theme's highlighter. */
-.quotePick{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:8px;padding:0;cursor:pointer}
+.quotePick{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:var(--r);padding:0;cursor:pointer}
 .quotePick:hover{background:color-mix(in srgb,var(--yellow) 22%,var(--paper));border-color:var(--line)}
 .quotePick blockquote{margin:0}
-blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(--paper));border-radius:6px}
+blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(--paper));border-radius:var(--r-s)}
 .quoteWho{display:inline-flex;gap:4px;align-items:center;margin:2px 0 6px;padding:2px 0;border:0;background:none;color:var(--soft);font:inherit;cursor:pointer}
 .quoteWho:hover{color:var(--ink);text-decoration:underline}
 /* Guidelines 9 Dec (design round, Counts per code per group): one tile per
    variable, small multiples; darker = larger share; hatched = no student read.
    Press a tile for its table and test. */
 .varTiles{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 12px}
-.varTile{display:grid;gap:5px;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:1px solid transparent;border-radius:8px;padding:8px;cursor:pointer}
+.varTile{display:grid;gap:5px;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:1px solid transparent;border-radius:var(--r);padding:8px;cursor:pointer}
 .varTile:hover{border-color:var(--line);background:var(--paper)}
 .varTileName{font-weight:700}
 .varTileGrid{display:grid;gap:1px;grid-auto-rows:7px}
-.varTileGrid i{display:block;background:#f1f1f2;border-radius:1px}
-.varTileGrid i[style]{background:color-mix(in srgb,var(--dblue) var(--s),#f1f1f2)}
+.varTileGrid i{display:block;background:var(--fill);border-radius:0}
+.varTileGrid i[style]{background:color-mix(in srgb,var(--dblue) var(--s),var(--fill))}
 .varTileGrid i.none{background:repeating-linear-gradient(135deg,transparent 0 2px,var(--line) 2px 3px)}
 .thingH{font-size:var(--t-foot);font-weight:600;color:var(--dblue)}
 .fewNote{margin:6px 0 0}
@@ -371,17 +362,15 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .formValue{all:unset;box-sizing:border-box;display:grid;grid-template-columns:24px minmax(0,1fr) minmax(48px,.6fr) 2.2em;align-items:center;gap:10px;width:100%;min-height:36px;padding:3px 8px;border-radius:var(--r);cursor:pointer;font-size:var(--t-body)}
 .formValue:hover{background:var(--hover)}
 .formValue:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.formValue .valueNo{min-width:22px;height:22px;padding:0 4px;box-sizing:border-box;justify-self:start;margin:0;border-radius:11px;border:1px solid var(--pencil);display:grid;place-items:center;font-size:var(--t-foot);font-variant-numeric:tabular-nums}
+.formValue .valueNo{min-width:22px;height:22px;padding:0 4px;box-sizing:border-box;justify-self:start;margin:0;border-radius:var(--r);border:1px solid var(--pencil);display:grid;place-items:center;font-size:var(--t-foot);font-variant-numeric:tabular-nums}
 .formValue .n{text-align:right;color:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}
-.formValue.on{background:var(--panel);font-weight:600}
+.formValue.on{background:var(--picked);font-weight:600}
 .formValue.on .valueNo{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 @media (pointer:coarse){.formValue{min-height:44px}}
 .formSummary{display:flex;flex-wrap:wrap;gap:6px}
-.formJump{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border:1px solid var(--line);border-left:3px solid var(--c,var(--line));border-radius:var(--r);font-size:var(--t-sub);color:var(--soft);cursor:pointer}
+.formJump{color:var(--soft)}
 .formJump b{color:var(--soft);font-variant-numeric:tabular-nums}
-.formJump.set{color:var(--ink)}.formJump.set b{color:var(--ink)}
-.formJump:hover{background:var(--hover)}
-.formJump:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.formJump.set{--chip:color-mix(in srgb,var(--c) 40%,var(--paper));--chipEdge:color-mix(in srgb,var(--c) 60%,var(--ink));color:var(--ink)}.formJump.set b{color:var(--ink)}
 /* Design round 64: a side sheet's heading and its Close sit in one bar
    (as in Gmail's, GitHub's and macOS side panels). On a laptop the bar stays
    at the top while the sheet scrolls, on paper, with a hairline once rows
@@ -396,9 +385,9 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 /* Lane A decide-now (design round A4, 9 Dec): a choice that can change later says so where it
    is made (green mark); Mayring's criterion is marked a first version (no dashes: dashed means
    a computer suggestion) while the first sample is coded, then asks to be revised (Mayring 2014). */
-.laterMark{display:inline-block;font-size:var(--t-foot);color:var(--ink);background:color-mix(in srgb,var(--green) 22%,#fff);border-radius:6px;padding:1px 8px;margin-left:6px;white-space:normal}
+.laterMark{--chip:color-mix(in srgb,var(--green) 22%,var(--paper));margin-left:6px}
 .selectionRule .ruleMark{margin:0 0 2px;color:var(--soft)}
-.selectionRule.reviseRule .ruleMark{color:var(--ink);background:color-mix(in srgb,var(--yellow) 45%,#fff);border-radius:6px;padding:1px 8px;justify-self:start}
+.selectionRule.reviseRule .ruleMark{color:var(--ink);background:color-mix(in srgb,var(--yellow) 45%,var(--paper));border-radius:var(--r-s);padding:1px 8px;justify-self:start}
 /* Round 16 B4: the measuring page (measure.html). */
 .measurePage table{border-collapse:collapse;margin:8px 0}
 .measurePage th,.measurePage td{text-align:left;padding:3px 12px 3px 0;vertical-align:top}
@@ -421,7 +410,7 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .meaningUnits{margin:6px 0 8px}
 .unitList{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .unitRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:3px 6px}
-.unitRow > .partNo{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:6px;background:var(--ink);color:#fff;font:700 var(--t-foot)/1 "Figtree",system-ui,sans-serif}
+.unitRow > .partNo{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:var(--r-s);background:var(--ink);color:#fff;font:700 var(--t-foot)/1 "Figtree",system-ui,sans-serif}
 .unitRow .partWhere{min-width:7em}
 .condenseHint,.unitCounts{margin:4px 6px 0}
 .notRelevantRow,.notRelevantLine{margin:6px 0;align-items:center}
@@ -446,8 +435,8 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .stripKey .keyMark > span{width:14px}
 .stripKey .keyMark + span{margin-right:8px}
 .kwicGhost .ghostLine{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:8px 0}
-.kwicGhost .gBefore,.kwicGhost .gAfter{height:8px;border-radius:4px;background:var(--line)}
-.kwicGhost .gWord{width:56px;height:12px;border-radius:4px;background:color-mix(in srgb,var(--yellow) 55%,#fff)}
+.kwicGhost .gBefore,.kwicGhost .gAfter{height:8px;border-radius:var(--r-s);background:var(--line)}
+.kwicGhost .gWord{width:56px;height:12px;border-radius:var(--r-s);background:color-mix(in srgb,var(--yellow) 55%,#fff)}
 /* Lane A, A6 part 2: cluster pictures in Help (two made-up clusters, loose answers as open rings). */
 .helpDrawing .hdC0{fill:var(--hl1)}.helpDrawing .hdC1{fill:var(--hl2)}.helpDrawing .hdLoose{fill:var(--paper);stroke:var(--soft);stroke-width:1.5}
 .helpDrawing.hdAlphaRows{margin-top:6px}
@@ -457,7 +446,7 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .stepRule{display:none}
 @media (min-width:1024px){
   .stepRule{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--ink);white-space:nowrap;line-height:16px}
-  .stepRule .srBar{display:inline-block;width:96px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+  .stepRule .srBar{display:inline-block;width:96px;height:8px;border-radius:var(--r-s);background:var(--line);overflow:hidden}
   .stepRule .srBar > span{display:block;height:100%;background:var(--dblue)}
   .stepRule.full .srBar > span{background:var(--green)}
   .stepRule .srTick{color:var(--green);font-weight:700}
@@ -500,7 +489,7 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
    question, and the steps only the picked kind has, ringed in orange. */
 .laterLine{margin:2px 0 8px}
 .laterLine .laterMark{margin-left:0}
-.ownStep{display:inline-block;outline:2px solid var(--orange);outline-offset:2px;border-radius:6px}
+.ownStep{display:inline-block;outline:2px solid var(--orange);outline-offset:2px;border-radius:var(--r-s)}
 .ownKey{font-weight:400;padding:0 6px;margin-left:8px}
 #nextStep[data-after-round]{display:none} /* round 78: the round's foot holds the move on */
 /* Round 18 walk: on Interpreting the whole matrix scrolls inside its own
@@ -515,15 +504,15 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 /* Lane C, round 19 walk: the alpha target beside how the coding files travel */
 .cmpTop>div:has(>.coderTop){flex:1}.coderTop{display:flex;flex-wrap:wrap;gap:0 40px;align-items:end}.coderTop .hdAlpha{width:380px}
 /* D3 part 2, round 76: "Find a step, code or action" (command palette). A modal dialog near the top, like the palettes in VS Code and GitHub; the page dims as behind the Method sheet. */
-.palette{padding:0;border:1px solid var(--line);border-radius:10px;width:min(560px,calc(100vw - 32px));margin:12vh auto auto;box-shadow:0 12px 40px rgba(20,30,40,.18);background:var(--paper)}
+.palette{padding:0;border:1px solid var(--line);border-radius:var(--r);width:min(560px,calc(100vw - 32px));margin:12vh auto auto;box-shadow:0 12px 40px rgba(20,30,40,.18);background:var(--paper)}
 .palette::backdrop{background:rgba(20,30,40,.32)}
 .paletteBody{padding:16px;display:grid;gap:8px}
 .palette h2{font-size:var(--t-title3);margin:0}
 #paletteList{max-height:50vh;overflow-y:auto;overscroll-behavior:contain}
 .paletteGroup{font-size:var(--t-foot);color:var(--soft);padding:8px 8px 2px}
-.paletteLine{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:40px;padding:0 8px;border-radius:8px;cursor:pointer}
+.paletteLine{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:40px;padding:0 8px;border-radius:var(--r-s);cursor:pointer}
 .paletteLine:hover{background:var(--hover)}
-.paletteLine[aria-selected="true"]{background:color-mix(in srgb,var(--dblue) 10%,var(--paper));box-shadow:inset 3px 0 0 var(--dblue)}
+.paletteLine[aria-selected="true"]{background:var(--shown)}
 .palette .paletteLine kbd.keyHint{display:inline-block} /* the palette is where keys are found: always shown */
 #paletteCount{margin:0;color:var(--soft)}
 /* Round 76: the lines of "Keys: ..." under the work are read in the palette (Keys on this screen) instead; they stay in the page for the fields they describe to screen readers. */
@@ -535,14 +524,14 @@ body:not(.keysInUse) .paletteOpen{display:none}
 .palette .paletteLine kbd.keyHint{white-space:nowrap}
 /* Round 21 (14 Dec, Ane: warn once, never block): the first press of Next
    far from the step's rule asks once, under Next, above the page. */
-.nextWarn{position:absolute;right:0;top:calc(100% + 26px);z-index:30;width:min(380px,90vw);box-sizing:border-box;padding:12px 14px;background:var(--paper,#fff);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);text-align:start}
+.nextWarn{position:absolute;right:0;top:calc(100% + 26px);z-index:30;width:min(380px,90vw);box-sizing:border-box;padding:12px 14px;background:var(--paper,#fff);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 6px 18px rgba(0,0,0,.12);text-align:start}
 .nextWarn p{margin:0 0 10px;white-space:normal}
 .nextWarn .nav{display:flex;gap:8px;flex-wrap:wrap}
 .stepMoves:has(.nextWarn){position:relative}
 /* Six-week plan, week 5: where meaning units are made, a sentence fills on hover, so it reads as a piece that can be chosen */
 .answerRead.withUnits .quote .sent{text-decoration:underline dotted var(--pencil);text-underline-offset:4px;text-decoration-skip-ink:none}
-.answerRead.withUnits .quote .sent:hover{background:var(--hover);border-radius:4px}
+.answerRead.withUnits .quote .sent:hover{background:var(--hover);border-radius:var(--r-s)}
 /* Week 6 (inspection cause 7): the chosen rule carries a tick at its right end, as an iOS inset list marks its choice; the source tag sits before it */
-.ruleSeg button .ownTag{margin-left:auto}
+.ruleSeg button .tag{margin-left:auto}
 .ruleSeg button.on::after{content:"✓";font-weight:700;color:var(--ink);margin-left:8px}
-.ruleSeg button.on:not(:has(.ownTag))::after{margin-left:auto}
+.ruleSeg button.on:not(:has(.tag))::after{margin-left:auto}

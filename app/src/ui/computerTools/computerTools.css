@@ -13,12 +13,11 @@
 .ctRow .toggle{min-height:44px}
 .ctModels{gap:10px}
 .ctModel{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);cursor:pointer}
-.ctModel:has(input:checked){border-color:var(--ink);box-shadow:inset 6px 0 0 var(--green)}
+.ctModel:has(input:checked){border-color:var(--ink);background:var(--picked)}
 .ctModel input{flex:none;width:18px;height:18px;margin-top:3px;accent-color:var(--ink)}
 .ctModel.off{cursor:default;color:var(--soft)}
 .ctModelText{display:grid;gap:3px}
-.ctTag{display:inline-block;font-size:var(--t-foot);font-weight:600;border:1px solid var(--ink);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
-.ctTag.plain{border-color:var(--line);color:var(--soft);font-weight:400}
+.ctModel .tag{margin-left:6px}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--t-foot)}
 .small.warn,.fit.warn{color:var(--alert)}
 .ctSeed{width:12em}
@@ -33,13 +32,13 @@
 /* Design round 30: clusters and topics as groups to read */
 .ctKinds{border:0;margin:0;padding:0}
 .ctKinds legend{font-weight:700;padding:0;margin-bottom:6px}
-.ctKinds .segmented{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;background:#ececee;border-radius:calc(var(--r) + 2px)}
-.ctKinds .segmented label{display:flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid transparent;border-radius:var(--r);font-weight:600;font-size:var(--t-sub);cursor:pointer}
-.ctKinds .segmented label:has(input:checked){background:var(--paper);border-color:var(--ink)}
+.ctKinds .segmented{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;background:var(--fill);border-radius:var(--r)}
+.ctKinds .segmented label{display:flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid transparent;border-radius:var(--r-s);font-weight:600;font-size:var(--t-sub);cursor:pointer}
+.ctKinds .segmented label:has(input:checked){background:var(--paper);box-shadow:0 1px 2px rgba(17,17,17,.22)}
 .ctKinds .segmented label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 .ctKinds .segmented input{position:absolute;opacity:0;width:1px;height:1px}
 .ctSentence{line-height:2.4;max-width:62ch}
-.ctWord{display:inline-block;width:auto;min-height:36px;padding:2px 8px;margin:0 2px;font-weight:600;border:1px solid var(--ink);border-radius:8px;background:var(--paper);vertical-align:baseline}
+.ctWord{display:inline-block;width:auto;min-height:36px;padding:2px 8px;margin:0 2px;font-weight:600;border:1px solid var(--ink);border-radius:var(--r);background:var(--paper);vertical-align:baseline}
 .ctSentence .ctWord{width:auto;max-width:100%}
 .ctSeedWord{width:7ch;text-align:center}
 .ctSentence .field.ctWord{width:auto;min-width:0}
@@ -58,18 +57,18 @@
 .ctName label{font-weight:700}
 .ctNameRow{display:flex;flex-wrap:wrap;gap:8px}
 .ctNameRow .field{flex:1 1 14em;min-width:0}
-.ctPatternName{display:inline-block;padding:0 6px;border-radius:6px;background:color-mix(in srgb,var(--yellow) 45%,white);font-weight:700}
+.ctPatternName{display:inline-block;padding:0 6px;border-radius:var(--r-s);background:color-mix(in srgb,var(--yellow) 45%,white);font-weight:700}
 /* Design round 32: stable on a rerun, by number of clusters. One bar per
    number; the number shown is the pressed one. */
 .ctSweep{display:grid;gap:4px;max-width:34rem;margin-bottom:8px}
 .ctSweep h5{margin:0;font-size:var(--t-foot);color:var(--soft)}
 .ctBars{display:flex;gap:4px;align-items:stretch}
-.ctBar{flex:1 1 0;min-width:0;min-height:96px;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:2px;padding:2px 0 0;border:1px solid transparent;border-radius:6px;background:none;font:inherit;font-size:var(--t-foot);color:var(--soft);cursor:pointer}
+.ctBar{flex:1 1 0;min-width:0;min-height:96px;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:2px;padding:2px 0 0;border:1px solid transparent;border-radius:var(--r-s);background:none;font:inherit;font-size:var(--t-foot);color:var(--soft);cursor:pointer}
 .ctBar .ctBarShare{order:1;text-align:center;font-variant-numeric:tabular-nums}
-.ctBar .ctBarFill{order:2;display:block;height:calc(var(--share,0) * 56px + 2px);margin:0 3px;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--dblue) 35%,white)}
+.ctBar .ctBarFill{order:2;display:block;height:calc(var(--share,0) * 56px + 2px);margin:0 3px;border-radius:var(--r-s) var(--r-s) 0 0;background:color-mix(in srgb,var(--dblue) 35%,white)}
 .ctBar .ctBarK{order:3;text-align:center;font-weight:600;color:var(--ink);border-top:1px solid var(--line);padding:2px 0}
 .ctBar .srOnly{order:4}
-.ctBar[aria-pressed="true"]{border-color:var(--ink);color:var(--ink)}
+.ctBar[aria-pressed="true"]{background:var(--shown);color:var(--ink)}
 .ctBar[aria-pressed="true"] .ctBarFill{background:var(--dblue)}
 .ctBar[aria-pressed="true"] .ctBarShare{font-weight:700}
 .ctBar:hover:not(:disabled) .ctBarFill{background:color-mix(in srgb,var(--dblue) 60%,white)}

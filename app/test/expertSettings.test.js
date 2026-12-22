@@ -27,7 +27,7 @@ test('quantitative: a code never sits in two variables, and an old change is ign
 test('reflexive TA: the choice is offered, the method’s own choice tagged', () => {
   const project = make('ta', 'reflexive');
   const html = methodPanelHtml(project, false);
-  assert.match(html, /data-rule="parents" data-value="many"[^>]*><svg[^]*?In several \w+<\/span><span class="ownTag" title="Recommended by Braun and Clarke[^"]*">recommended/);
+  assert.match(html, /data-rule="parents" data-value="many"[^>]*><svg[^]*?In several \w+<\/span><span class="tag" title="Recommended by Braun and Clarke[^"]*">recommended/);
   assert.equal(project.setRule('parents', 'one'), true);
   assert.match(methodPanelHtml(project, false), /You changed this from your method’s choice/);
 });
@@ -35,7 +35,7 @@ test('reflexive TA: the choice is offered, the method’s own choice tagged', ()
 test('depth: the method’s own depth is always a choice, and going back to it removes the change', () => {
   const project = make('quant', 'krippendorff');
   const html = methodPanelHtml(project, false);
-  assert.match(html, /data-rule="levels" data-value="2"[^>]*>[^]*?2 levels<\/span><span class="ownTag"/);
+  assert.match(html, /data-rule="levels" data-value="2"[^>]*>[^]*?2 levels<\/span><span class="tag"/);
   assert.equal(project.setRule('levels', 5), true);
   assert.equal(rulesFor(project).levels, 5);
   assert.equal(project.setRule('levels', 2), true);

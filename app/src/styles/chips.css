@@ -1,0 +1,19 @@
+/* Version 1.1 (plan 4, week 6): one chip, one tag, one selected look. Every name or note
+   drawn in a small box uses these rules; the area files say only what differs (its colour).
+   - A chip is a thing you work with: a code, a value, a search term, a tool in a step. Its
+     fill is its colour: the highlighter of the theme holding it, grey when it has none.
+   - An edge means you can press it (Norman: signifiers). A chip you only read has none.
+   - A tag is a note from the app on something else ("recommended"): smaller, regular weight. */
+:is(.code,.chip,.codeChip,.relChip,.lineChip,.termWord,.formJump,.formApart){display:inline-flex;align-items:center;gap:6px;min-height:28px;max-width:100%;padding:3px 9px;border:1px solid transparent;border-radius:var(--r-s);background:var(--chip,var(--fill));color:var(--ink);font:600 var(--t-sub)/1.25 "Figtree",system-ui,sans-serif;text-align:left;overflow-wrap:anywhere}
+button:is(.code,.chip,.lineChip,.formJump,.formApart){border-color:var(--chipEdge,var(--pencil));cursor:pointer}
+button:is(.code,.chip,.lineChip,.formJump,.formApart):hover{filter:brightness(.96)}
+button:is(.code,.chip,.lineChip,.formJump,.formApart):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* A code wears the highlighter of the theme holding it wherever it is shown; a code in two
+   themes is split in their two colours. */
+.code[data-tint]{--chip:color-mix(in srgb,var(--hl) 40%,var(--paper));--chipEdge:color-mix(in srgb,var(--hl) 60%,var(--ink))}
+.code[data-tint="2"]:not(.chosen,.lifted,[aria-expanded="true"]){background-image:linear-gradient(90deg,transparent 50%,color-mix(in srgb,var(--hl2) 40%,var(--paper)) 50%)}
+.tag{display:inline-block;max-width:100%;padding:0 8px;border:1px solid transparent;border-radius:var(--r-s);background:var(--chip,var(--fill));color:var(--ink);font:400 var(--t-foot)/20px "Figtree",system-ui,sans-serif;text-align:left}
+button.tag{border-color:var(--chipEdge,var(--pencil));cursor:pointer}
+/* Selected: light blue is what is open or shown now, green is what you chose (the colours of
+   4 Dec). A wash only: no bar, no thicker edge, so nothing changes size, and the ink ring
+   stays the keyboard's. In a set that switches the view, chosen is the raised white part. */

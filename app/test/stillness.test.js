@@ -42,7 +42,7 @@ test('cause 3: nothing appears above the control just pressed', () => {
 
 test('cause 4: a control keeps its size when its state changes', () => {
   assert.match(css, /\.btn\[aria-expanded="true"\]::after\{content:"▾" \/ "";position:absolute/, 'an open button is as wide as a closed one');
-  assert.match(css, /\.code\[aria-pressed="true"\]::before\{content:"✓";position:absolute/, 'the tick on a pressed chip does not widen it');
+  assert.match(css, /\.code\[aria-pressed="true"\]::before[^{]*\{content:"✓";position:absolute/, 'the tick on a pressed chip does not widen it');
 });
 
 test('the unseen codes slot before the first code has the height of one row of codes (flaky route check, 9 Dec)', () => {

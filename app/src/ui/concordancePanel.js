@@ -66,7 +66,7 @@ function countHtml(st, split, term = false) {
   const { word } = st;
   const written = `<b>“${esc(word)}” found ${plural(split.written.uses, 'time')} as written in all answers, in ${plural(split.written.students, 'student')}.</b>`;
   if (!split.otherUses) return `<p class="kwicCount" role="status">${written}</p>`;
-  const forms = split.others.slice(0, 6).map((f) => `<button class="btn small back formApart" data-apart="${esc(f.form)}" data-focus="apart-${esc(f.form)}" aria-label="Count “${esc(f.form)}” on its own">${esc(f.form)} ${f.uses}</button>`).join(' ') + (split.others.length > 6 ? ' …' : '');
+  const forms = split.others.slice(0, 6).map((f) => `<button class="formApart" data-apart="${esc(f.form)}" data-focus="apart-${esc(f.form)}" aria-label="Count “${esc(f.form)}” on its own">${esc(f.form)} ${f.uses}</button>`).join(' ') + (split.others.length > 6 ? ' …' : '');
   const toggle = st.only
     ? '<button class="btn small back" id="kwicOnly" data-focus="kwicOnly" aria-pressed="true">Show the other forms</button>'
     : '<button class="btn small back" id="kwicOnly" data-focus="kwicOnly" aria-pressed="false">Show as written only</button>';

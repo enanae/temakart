@@ -22,11 +22,11 @@
 .toolSwitches .where{margin:0}
 .toolSwitches{list-style:none;padding:0;margin:0 0 8px}
 .toolSwitch{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
-.toolSwitch .track{flex:none;width:40px;height:24px;border-radius:12px;background:var(--line);border:1px solid var(--pencil);position:relative;transition:background var(--m-quick) var(--ease-in)}
+.toolSwitch .track{flex:none;width:40px;height:24px;border-radius:var(--round);background:var(--line);border:1px solid var(--pencil);position:relative;transition:background var(--m-quick) var(--ease-in)}
 .toolSwitch .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--paper);border:1px solid var(--pencil);transition:transform var(--m-quick) var(--ease-in)}
 .toolSwitch[aria-checked="true"] .track{background:var(--dblue);border-color:var(--dblue)}
 .toolSwitch[aria-checked="true"] .knob{transform:translateX(16px);border-color:var(--dblue)}
-.toolSwitch:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+.toolSwitch:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:var(--r-s)}
 .toolSwitches .why{display:block}
 .projectHistory .why{display:block}
 /* Look and feel review 2: on a laptop the Method panel and the Audit trail
@@ -72,7 +72,7 @@
 .deidGroup + .deidGroup{margin-top:10px}
 .deidGroup.done{background:var(--panel)}
 .deidGroupHead{display:grid;gap:4px}
-.deidGroupHead:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:4px}
+.deidGroupHead:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:var(--r-s)}
 .deidGroupHead h3{margin:0;font-size:var(--t-body)}
 .deidGroupHead p{margin:0}
 .deidWords{font-weight:600}
@@ -154,14 +154,13 @@
 .question{margin:0;font-size:var(--t-sub);color:var(--soft);font-style:italic}
 .quote{font-size:var(--t-read);line-height:1.6;margin:0}
 .quote:focus{outline:none}
-.quote:focus-visible{outline:2px solid var(--ink);outline-offset:6px;border-radius:4px}
+.quote:focus-visible{outline:2px solid var(--ink);outline-offset:6px;border-radius:var(--r-s)}
 .interview{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px;max-height:360px;overflow:auto}
 .interview p{margin:0;font-size:var(--t-body);color:var(--soft)}
 .interview p.here{color:var(--ink);font-weight:600}
 .interview b{display:block;font-size:var(--t-foot);color:var(--soft)}
 .themes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font:600 var(--t-sub)/1 "Figtree",system-ui,sans-serif;cursor:pointer}
-.chip.on{border-color:var(--ink)}
+.chip.on{--chipEdge:var(--ink)}
 .chip .count{font-variant-numeric:tabular-nums;color:var(--soft)}
 .chip.on .count{color:inherit;opacity:.85}
 .newTheme{display:flex;gap:8px;flex-wrap:wrap}
@@ -197,7 +196,7 @@ body:not(.keysInUse) :is(.keyHint,.keyLine,.btn kbd,.keysOnly){display:none} /* 
 .nearMap .dotLink{cursor:pointer}
 .nearCard{display:grid;gap:4px}
 .nearCard .apply{justify-self:start}
-.nearNo{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;border:1px solid var(--pencil);font-size:var(--t-foot);font-weight:600;margin-right:6px;vertical-align:1px}
+.nearNo{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:var(--r);border:1px solid var(--pencil);font-size:var(--t-foot);font-weight:600;margin-right:6px;vertical-align:1px}
 .card{display:grid;grid-template-columns:28px 1fr;gap:10px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);cursor:pointer;font-size:var(--t-body);line-height:1.45}
 .card.plain{grid-template-columns:1fr;gap:0}
 .card:hover,.card.hot{border-color:var(--ink)}
@@ -205,7 +204,7 @@ body:not(.keysInUse) :is(.keyHint,.keyLine,.btn kbd,.keysOnly){display:none} /* 
 .card.isRead .t{color:var(--soft)}
 .shared{font-weight:700;text-decoration:underline dotted var(--pencil);text-underline-offset:3px}
 .why{font-size:var(--t-sub);color:var(--soft);margin:0}
-.meaningWait{min-height:280px;border:1.5px dashed var(--line);border-radius:12px;padding:16px}
+.meaningWait{min-height:280px;border:1.5px dashed var(--line);border-radius:var(--r);padding:16px}
 .meaningWait .meaningStatus{margin:0}
 .remember{margin:20px 0 16px;align-items:flex-start;max-width:720px}
 .remember input{margin-top:2px;flex:none}
@@ -239,29 +238,23 @@ p.nearNote{margin:0}
 .whyLeave .btn.on{text-decoration:line-through;color:var(--soft)}
 .patternCodes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
 .patternAlpha{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.patternAlpha .ruler{flex:0 0 120px}
-mark.sharedWord{background:color-mix(in srgb,var(--lblue) 35%,white);border-radius:3px;padding:0 1px;color:inherit}
+mark.sharedWord{background:color-mix(in srgb,var(--lblue) 35%,white);border-radius:var(--r-s);padding:0 1px;color:inherit}
 .whyShared{color:var(--soft)}
 
 u.near{text-decoration:underline 3px var(--lblue);text-underline-offset:3px;text-decoration-skip-ink:none}
-button.code{cursor:pointer;color:var(--ink)}
-button.code:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .code .x{color:var(--soft);font-weight:400}
-/* design round 37: codes on an answer are tags, not buttons: grey, flat, 28 px */
-#answerCodes .code,span.code{min-height:28px;padding:0 9px;background:#eeeef0}
-#answerCodes .code:not(.fromSuggestion),span.code{border:0} /* a code applied from a suggestion keeps its dashed edge */
-#answerCodes .code:hover{background:#e2e2e6}
-#answerCodes .code[aria-expanded="true"]{background:color-mix(in srgb,var(--lblue) 45%,var(--paper))}
+#answerCodes .code[aria-expanded="true"]{--chip:var(--shown);--chipEdge:var(--ink)} /* its codebook entry is open under it */
 /* Codes you have, under a code field (codeSuggest.js): opens once you type, or with the down arrow */
 ul.codeSuggest{position:absolute;z-index:30;margin:0;padding:4px;list-style:none;overflow-y:auto;background:var(--paper);border:1px solid var(--ink);border-radius:var(--r);box-shadow:0 6px 18px rgba(0,0,0,.12)}
-.codeSuggest li{min-height:36px;padding:6px 10px;border-radius:6px;cursor:pointer;display:flex;align-items:center}
+.codeSuggest li{min-height:36px;padding:6px 10px;border-radius:var(--r-s);cursor:pointer;display:flex;align-items:center}
 /* Design round 65: codes close to what was typed sit under the matches, apart by a rule (Gestalt: common region) */
 .codeSuggest li.closeName{color:var(--soft)}
 .codeSuggest li:not(.closeName)+li.closeName{margin-top:5px;box-shadow:0 -3px 0 -2px var(--line)}
-.codeSuggest li:hover,.codeSuggest li[aria-selected="true"]{background:var(--panel);outline:2px solid var(--lblue);outline-offset:-2px}
+.codeSuggest li:hover{background:var(--hover)}.codeSuggest li[aria-selected="true"]{background:var(--shown)}
 @media (pointer:coarse){.codeSuggest li{min-height:44px}}
 .mine{display:flex;flex-wrap:wrap;gap:6px 10px;list-style:none;margin:0;padding:0}
 .variety{display:grid;gap:4px}
 .variety b{color:var(--ink)}
-.variety .bar{height:8px;border-radius:4px;margin:0}
-.variety .bar i{border-radius:4px}
+.variety .bar{height:8px;border-radius:var(--r-s);margin:0}
+.variety .bar i{border-radius:var(--r-s)}
 .similarOpen{display:grid;gap:10px}

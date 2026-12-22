@@ -43,8 +43,8 @@ const bytesOf = (manifest) => [...Object.values(manifest.files), manifest.runtim
 function optionHtml({ model, manifest }, { chosen, inUse, kept }) {
   const fit = fitFor(model);
   const tags = [
-    model.id === inUse ? '<span class="ctTag">In use for this file</span>' : '',
-    kept ? '<span class="ctTag plain">Kept in this browser</span>' : '',
+    model.id === inUse ? '<span class="tag">In use for this file</span>' : '',
+    kept ? '<span class="tag">Kept in this browser</span>' : '',
   ].join('');
   return `<label class="ctModel${fit.allowed ? '' : ' off'}">
     <input type="radio" name="ctModel" value="${esc(model.id)}" data-focus="${model.id === chosen ? 'ctModel-chosen' : `ctModel-${esc(model.id)}`}"${model.id === chosen ? ' checked' : ''}${fit.allowed ? '' : ' disabled'}>
