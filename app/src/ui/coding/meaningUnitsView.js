@@ -88,7 +88,7 @@ export function partUnitsHtml(ws) {
 
 // Backlog 3.3: condensing answers written in another language than the
 // report. Behind Help, as every explanation is (design round 23).
-const LANGUAGE_HELP = '<p data-help="Condensing in another language">Answers in Norwegian and a report in English: condense in the language of the answers as long as you can, so meaning is not lost in translation, and translate at the category or theme (van Nes and colleagues 2010). If you condense in English, the condensed meaning unit is also your translation: say so in the methods section.</p>';
+const LANGUAGE_HELP = '<p data-help="Condensing in another language">Answers in Norwegian and a report in English: condense in the language of the answers as long as you can, so meaning is not lost in translation, and translate at the category or theme (van Nes et al. 2010). If you condense in English, the condensed meaning unit is also your translation: say so in the methods section.</p>';
 
 function notRelevantButton(ws) {
   return `<button class="btn small decide" id="notRelevant" data-focus="notRelevant" aria-keyshortcuts="N" aria-expanded="${Boolean(ws.notRelevantOpen)}" aria-controls="notRelevantRow">Not relevant ${key('N')}</button>`;

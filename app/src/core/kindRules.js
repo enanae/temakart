@@ -32,7 +32,7 @@
 //             meaning unit field before its code (Graneheim and Lundman
 //             2004), 'off' when the field is offered as a change in the
 //             Method panel (Elo and Kyngäs 2008 and Mayring abstract
-//             without it; Assarroudi and colleagues 2018 condense in
+//             without it; Assarroudi et al. 2018 condense in
 //             directed analysis), null when the kind has no such field
 //   strategy  design round 64: Hsieh and Shannon's (2005) two strategies
 //             for directed analysis, 'code at once' or 'mark first'

@@ -215,7 +215,7 @@ export function methodDraft(project, facts) {
   const { focused } = project;
   if (focused?.chosen.length) {
     const grouped = Object.keys(focused.groupedUnder).length;
-    say(`In focused coding, I chose ${count(focused.chosen.length, 'initial code')} as focused codes, the most significant or frequent ones${grouped ? `, grouped ${count(grouped, 'other initial code')} under them` : ''}, and coded the remaining answers again with only those${focused.noneFits.size ? `; for ${count(focused.noneFits.size, 'answer')} none of them fit` : ''} (Charmaz 2014).`, [25], ['focusedCoding']);
+    say(`In focused coding, I chose ${count(focused.chosen.length, 'initial code')} as focused codes, the most significant or frequent ones${grouped ? `, grouped ${count(grouped, 'other initial code')} under them` : ''}, and coded the remaining answers, starting from those${focused.noneFits.size ? `; for ${count(focused.noneFits.size, 'answer')} none of them fit` : ''} (Charmaz 2014).`, [25], ['focusedCoding']);
   }
   // In quantitative content analysis these are the variables, said above.
   const categories = quant ? 0 : project.categories.categories.length;
@@ -399,7 +399,7 @@ export function methodDraft(project, facts) {
   // named once in brackets, so the draft never reads as finished before
   // the work is (fresh-eyes check: a supervisor writes this in the margin).
   // Backlog 6.9: what only the researcher can say, in brackets to write over
-  // (COREQ, Tong and colleagues 2007; quantitative content analysis asks
+  // (COREQ, Tong et al. 2007; quantitative content analysis asks
   // for its own elements in quantReliability).
   if (!quant) {
     say('[Say who analysed the answers, their training and experience, and their relationship to the participants (COREQ domain 1, research team and reflexivity).]');
@@ -506,7 +506,7 @@ export function computerHelpLines(project, facts, tagged = false) {
       ? `; in a blind spot check of ${count(r.spot.n, 'answer')} it coded, drawn at random and coded by me without seeing its codes, alpha was ${n(r.spot.alpha)}${r.spot.groups.length ? ` (by group and question: ${r.spot.groups.map((g) => `${g.group} ${g.alpha === null ? 'too few to judge' : n(g.alpha)}`).join(', ')})` : ''}`
       : `; a blind spot check of ${count(r.spot.ids.length, 'answer')} it coded was not finished`);
     const each = machine.map((r) => `for “${r.variable}”, the computer coded ${count(r.share?.coded ?? Object.keys(r.codes).length, 'answer')} of the ${(r.share?.left ?? 0).toLocaleString('en-GB')} left, where its confidence was at least ${Math.round(r.threshold * 100)} %; its agreement with my coding on answers it had not learned from was alpha ${n(r.alpha)} (by group and question: ${r.groups.map((g) => `${g.group} ${g.alpha === null ? 'too few to judge' : n(g.alpha)}`).join(', ')})${spotOf(r)}`).join('; ');
-    line(`After the codebook was fixed and tested for agreement, I used machine-assisted coding (Nelson and colleagues 2021): a multinomial logistic regression on the answers’ embeddings learned from the answers I had coded, and was checked like a second coder with 5-fold cross-validation, per group and per question (TeBlunthuis, Hase and Chan 2024). It coded only where its confidence was high enough, only values with at least 20 coded examples, and the rest I coded myself (Schonlau and Couper 2016): ${each}. The model was not kept or shared.`);
+    line(`After the codebook was fixed and tested for agreement, I used machine-assisted coding (Nelson et al. 2021): a multinomial logistic regression on the answers’ embeddings learned from the answers I had coded, and was checked like a second coder with 5-fold cross-validation, per group and per question (TeBlunthuis, Hase and Chan 2024). It coded only where its confidence was high enough, only values with at least 20 coded examples, and the rest I coded myself (Schonlau and Couper 2016): ${each}. The model was not kept or shared.`);
   }
   if (facts.modelId && (fromSimilar || accepted || runs.length || project.help === HELP.WHILE)) {
     about = [...READ, 'growTheme', 'negativeCases', 'outliers'];
@@ -523,7 +523,7 @@ export function draftAbout(sentences, tool) {
 
 // The COREQ items the draft covers, in number order.
 // Expert review Q9: the reliability test in quantitative content analysis,
-// sentence by sentence along Lombard and colleagues' (2002) elements:
+// sentence by sentence along Lombard et al.' (2002) elements:
 // the sample and how it was drawn, its share of the full file, the coders
 // and how much each coded, the index and why, alpha per variable (lowest
 // first), the bar, training, and where the codebook is.
@@ -550,8 +550,8 @@ function quantReliability(project, facts, say) {
 }
 
 // The reporting checklist the draft follows, with the items it covers and
-// those it does not: COREQ for qualitative methods (Tong and colleagues
-// 2007), Lombard and colleagues (2002) for quantitative content analysis.
+// those it does not: COREQ for qualitative methods (Tong et al.
+// 2007), Lombard et al. (2002) for quantitative content analysis.
 export function checklistOf(project, sentences) {
   if (project.method?.id === 'quant') {
     const had = new Set(sentences.flatMap((s) => s.lombard ?? []));
@@ -560,7 +560,7 @@ export function checklistOf(project, sentences) {
   }
   const covered = coreqCovered(sentences);
   const had = new Set(covered.map((c) => c.n));
-  return { name: 'these COREQ items (Tong and colleagues 2007)', covered, missing: COREQ_EXPECTED.filter((n) => !had.has(n)).map((n) => ({ n, name: COREQ[n] })) };
+  return { name: 'these COREQ items (Tong et al. 2007)', covered, missing: COREQ_EXPECTED.filter((n) => !had.has(n)).map((n) => ({ n, name: COREQ[n] })) };
 }
 
 // Backlog 6.9: the parts of a draft in [brackets], left for the person to

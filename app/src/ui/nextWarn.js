@@ -52,7 +52,7 @@ const SAYS = {
     gt: 'Charmaz 2014: you can move back and forth between initial and focused coding.',
   },
   deidentify: {
-    any: 'Words left unchecked show as placeholders in the report and in saved files.',
+    any: 'Words left unchecked show as placeholders in the report and in the files you save from it.',
   },
 };
 

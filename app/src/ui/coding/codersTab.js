@@ -169,7 +169,7 @@ function variableTable(ws) {
 // shown on this step, with no switch, and their table is drawn before the
 // partner's file is in, so the person sees where they will land. The step
 // is only in routes whose sources report these scores.
-const SCORES_HELP = `<span data-help="Agreement scores">Measured on the two codings before you settled anything. Kappa and alpha correct for the agreement expected by chance: 1 is full agreement, 0 is chance; the scale shows where each lands. <span class="small">Cohen 1960; Krippendorff 2004 (0.667 tentative, 0.800 reliable); Landis and Koch 1977 (bands they called arbitrary); kappa pooled over codes, De Vries and colleagues 2008.</span></span>`;
+const SCORES_HELP = `<span data-help="Agreement scores">Measured on the two codings before you settled anything. Kappa and alpha correct for the agreement expected by chance: 1 is full agreement, 0 is chance; the scale shows where each lands. <span class="small">Cohen 1960; Krippendorff 2004 (0.667 tentative, 0.800 reliable); Landis and Koch 1977 (bands they called arbitrary); kappa pooled over codes, De Vries et al. 2008.</span></span>`;
 
 const SCORE_HEADS = '<th scope="col">Agreement</th><th scope="col">Cohen’s kappa</th><th scope="col">Krippendorff’s alpha</th>';
 

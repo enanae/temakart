@@ -20,7 +20,7 @@ export const TOOLS = Object.freeze([
   { id: 'readCode', note: 'Read whole answers and code them, or parts of them, in your own words.', name: 'Read and code', built: true },
   { id: 'similar', note: 'Similar answers shown beside the answer you read.', name: 'Similar answers while reading', built: true },
   { id: 'growTheme', note: 'Answers similar to the ones you coded, but without the code yet; you say yes or no.', name: 'Code suggestions', built: true }, // design round 36: it suggests answers for codes, and comes before themes exist
-  { id: 'focusedCoding', note: 'Choose the most significant or frequent initial codes as focused codes, group others under them, then code the remaining answers with only those.', name: 'Focused coding', built: true, phase: true },
+  { id: 'focusedCoding', note: 'Choose the most significant or frequent initial codes as focused codes, group others under them, then code the remaining answers, starting from those.', name: 'Focused coding', built: true, phase: true },
   { id: 'codeCards', note: 'A definition, an example and a coding rule for each code.', name: 'Codebook', built: true },
   { id: 'memos', note: 'Dated notes on codes, categories, answers and the project, and on how they relate.', name: 'Memos', built: true },
   // Epic C5: the corpus tools. They have no step of their own unless the
@@ -77,7 +77,7 @@ export const TOOL_STATE = Object.freeze({ ON: 'on', AWAY: 'away', OFF: 'off' });
 
 // Shared reasons, so the same argument reads the same everywhere.
 const WHY = {
-  machineQuant: 'Machine-assisted coding needs variables and a codebook tested for agreement, which quantitative content analysis has (Nelson and colleagues 2021).',
+  machineQuant: 'Machine-assisted coding needs variables and a codebook tested for agreement, which quantitative content analysis has (Nelson et al. 2021).',
   growReflexive: 'Braun and Clarke see themes as built by the researcher, not suggested by the computer.',
   codebookReflexive: 'Reflexive thematic analysis uses no codebook fixed in advance or used to measure agreement (Braun and Clarke 2021).',
   curveReflexive: 'Braun and Clarke (2021) argue that saturation does not fit reflexive thematic analysis.',
@@ -190,9 +190,9 @@ export const METHODS = Object.freeze([
       { id: 'codebook', name: 'Codebook (template analysis)', cite: 'King 2012', profile: 'taCodebook', labels: { relate: 'Integrative themes and links' }, help: HELPS.WHILE, note: 'A structured codebook guides the coding and is revised as you go (King; Braun and Clarke call this codebook thematic analysis).',
         steps: [['Familiarisation', 'familiarisation'], ['Preliminary coding', 'preliminaryCoding'], ['First template of codes', 'categories'], ['Coding and revising the template', 'readCode'], ['Themes and report', 'report']],
         stepsBefore14: [['Familiarisation', 'familiarisation'], ['Preliminary coding', 'preliminaryCoding'], ['First template of codes', 'codeCards'], ['Coding and revising the template', 'readCode'], ['Themes', 'categories'], ['Themes and report', 'report']] },
-      { id: 'reliability', name: 'Coding reliability', cite: 'Boyatzis 1998', profile: 'taReliability', help: HELPS.WHILE, note: 'Codes are defined in advance and two coders check agreement (Boyatzis 1998; Guest and colleagues 2012).',
+      { id: 'reliability', name: 'Coding reliability', cite: 'Boyatzis 1998', profile: 'taReliability', help: HELPS.WHILE, note: 'Codes are defined in advance and two coders check agreement (Boyatzis 1998; Guest et al. 2012).',
         // Routes version 16 (method review F3): codebooks are also drafted
-        // from the data (Boyatzis 1998; Guest and colleagues 2012).
+        // from the data (Boyatzis 1998; Guest et al. 2012).
         steps: [['Familiarisation', 'familiarisation'], ['Preliminary coding', 'preliminaryCoding'], ['Codebook with definitions', 'codeCards'], ['Two coders code a sample', 'intercoder'], ['Code all answers', 'readCode'], ['Themes and counts', 'categories'], ['Report', 'report']],
         stepsBefore16: [['Codebook with definitions', 'codeCards'], ['Two coders code a sample', 'intercoder'], ['Code all answers', 'readCode'], ['Themes and counts', 'categories'], ['Report', 'report']] },
     ],
@@ -415,7 +415,7 @@ const LOOPS = {
   'qca/mayringInductive': defined(0, 1, 'Revise the category definition after 10 to 50 percent of the answers, then work through all of them again.', 'The categories are revised', EVIDENCE.CHANGES, 'Mayring (2014)'),
   'ta/reflexive': free('Braun and Clarke (2006, 2021): the phases are recursive, not linear; moving back and forth is expected.'),
   'ta/codebook': defined(2, 3, 'Apply the template, revise it, and apply it again until it covers the data.', 'The template fits the data', EVIDENCE.COVERAGE, 'King (2012)'),
-  'ta/reliability': defined(1, 3, 'Code a sample, check agreement and revise the codebook until the coders agree.', 'The coders agree', EVIDENCE.AGREEMENT, 'Boyatzis (1998); Guest and colleagues (2012)'),
+  'ta/reliability': defined(1, 3, 'Code a sample, check agreement and revise the codebook until the coders agree.', 'The coders agree', EVIDENCE.AGREEMENT, 'Boyatzis (1998); Guest et al. (2012)'),
   'gt/constructivist': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Charmaz (2014)', SATURATION),
   'gt/straussian': defined(0, 4, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Strauss and Corbin (1990)', SATURATION),
   'gt/classic': defined(0, 3, 'Code, compare and write memos until new answers no longer change the categories (theoretical saturation).', 'The categories are saturated', EVIDENCE.CURVE, 'Glaser and Strauss (1967)', SATURATION),

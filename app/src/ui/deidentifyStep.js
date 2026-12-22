@@ -206,7 +206,7 @@ export function renderDeidentifyStep(body, ws) {
     <p data-help="How the words are found" data-computer="deidentify">The rules look at the answers and at your own text: memos, code names, definitions and what separates your categories. The rules can miss things, such as “the only Sámi student in my class”, so add those yourself, here or by selecting the words in any answer while you read and choosing Replace with a placeholder.</p>
     ${USUAL_HELP}
     <p data-help="Placeholders">Replace shows a placeholder such as [person 1], numbered within each student’s answers, here and in every export. The original file keeps the word, and similar answers are found from the original words.</p>
-    <p data-help="Words not checked yet">While you read and code, a word not checked yet is underlined in red. Press it to decide there. In the report and in saved files it shows as a placeholder until you decide.</p>
+    <p data-help="Words not checked yet">While you read and code, a word not checked yet is underlined in red. Press it to decide there. In the report and in the files you save from it, it shows as a placeholder until you decide.</p>
     <div class="deidCols"><div class="deidSide">
     <p class="deidProgress" role="status"><b>${checked} of ${rows.length} words checked</b>${groups.length > 1 ? `, in ${groups.length} lists` : ''}${rows.length && checked === rows.length ? ' · Every word found is settled. Add any the rules missed, or go on to the next step.' : ''}</p>
     <form class="deidAdd" id="deidAddForm">
