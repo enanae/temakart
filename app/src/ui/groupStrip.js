@@ -22,7 +22,7 @@ export function stripHtml({ count, read, size }, unit, colour) {
 // read for coding of all in the group; the table's own line says so. "9 read"
 // beside "200 of 200 students read" was a second number for one word.
 export function groupReadHtml(read, size, few = false) {
-  return `<small class="readOf${few ? ' fewRead' : ''}">${read === size ? plural(size, 'student') : `${read} of ${plural(size, 'student')}`}<span class="srOnly"> read for coding</span>${rulerHtml(read, size || 1)}</small>`;
+  return `<small class="readOf${few ? ' fewRead' : ''}">${read === size ? plural(size, 'student') : `${read} of ${plural(size, 'student')}`}<span class="srOnly"> in this group read for coding</span>${rulerHtml(read, size || 1)}</small>`;
 }
 
 export const STRIP_KEY = 'Each mark is a student: filled has it, open is read for coding without it, hatched is not read for coding yet.';

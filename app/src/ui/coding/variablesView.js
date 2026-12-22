@@ -216,7 +216,7 @@ function fewHtml(ws, groups, list, isRead, question, questions) {
   const few = totals.filter((n) => n < 5).length;
   if (few * 2 < groups.length) return '';
   const allQuestions = question !== null && questions.length > 1 ? ' <button class="btn small" data-all-questions data-focus="allQuestions">Count all questions</button>' : '';
-  return `<p class="small fewNote">${few} of ${plural(groups.length, 'group')} have under 5 students read for coding: too few for shares or a test to be trusted. A grouping with fewer groups, above, makes them larger.${allQuestions}</p>`;
+  return `<p class="small fewNote">${few} of ${plural(groups.length, 'group')} have under 5 students read for coding: too few to trust shares or a test. A grouping with fewer groups, above, makes them larger.${allQuestions}</p>`;
 }
 
 function overviewHtml(ws, groups, list) {

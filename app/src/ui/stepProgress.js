@@ -152,7 +152,7 @@ export const unitOf = (count) => (count.of === 1 ? count.unit : count.units ?? `
 export function stepRule(method, count) {
   if (!count) return '';
   if (count.rule) return count.rule;
-  if (count.end === 'sample read') return 'read the first sample once before you code it';
+  if (count.end === 'sample read') return 'read the first sample before coding it';
   if (count.end === 'all read once') {
     const who = method && (READ_ALL[`${method.id}/${method.kind}`] ?? READ_ALL[method.id]);
     // Week 6 (method teachers): the sources ask for repeated reading

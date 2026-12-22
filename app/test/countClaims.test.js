@@ -19,6 +19,13 @@ test('students of a theme are read from cards, headings and one-column tables, n
   assert.deepEqual(values('Real problems\nStudent counts 150 of 200 students read for coding', names), { 'students read for coding': '150 of 200' });
 });
 
+test('a group’s own total is not the project’s, also where a browser gives it on one line', async () => {
+  const { groupReadHtml } = await import('../src/ui/groupStrip.js');
+  const oneLine = groupReadHtml(21, 28).replace(/<[^>]+>/g, '');
+  assert.match(oneLine, /^21 of 28 students in this group read for coding/);
+  assert.deepEqual(values(oneLine), {});
+});
+
 const screen = (name, text) => ({ screen: name, claims: claimsIn(text, ['Sharing the work']) });
 
 test('two totals for one theme are a disagreement; a part of the same pair is not', () => {
