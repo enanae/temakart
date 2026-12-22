@@ -30,8 +30,8 @@ test('two totals for one theme are a disagreement; a part of the same pair is no
 
 test('the list of steps, the Overview and the report name the same steps', () => {
   const list = ['De-identify', 'Trial coding'];
-  assert.deepEqual(stepDisagreements({ list, overview: ['Trial coding'], report: 'Not started: De-identify, Trial coding' }), []);
-  assert.deepEqual(stepDisagreements({ list, overview: ['Trial coding'], report: '3 codes without a definition · not started: 2 of 9 steps' }), []);
-  assert.equal(stepDisagreements({ list, overview: [], report: 'Not started: De-identify, Trial coding' }).length, 1);
-  assert.equal(stepDisagreements({ list, overview: ['Trial coding'], report: 'Not started: De-identify' }).length, 1);
+  assert.deepEqual(stepDisagreements({ list, overview: ['Trial coding'], report: '17 words to check · not started: Trial coding' }), []);
+  assert.deepEqual(stepDisagreements({ list, overview: ['Trial coding'], report: '3 codes without a definition · not started: 1 of 9 steps' }), []);
+  assert.equal(stepDisagreements({ list, overview: [], report: '17 words to check · not started: Trial coding' }).length, 1);
+  assert.equal(stepDisagreements({ list, overview: ['Trial coding'], report: 'Not started: Second coder' }).length, 1);
 });

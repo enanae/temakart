@@ -7,12 +7,11 @@
 // of 52, and the dot rows under the table). Choosing a cell shows the
 // answers beside the grid, next to what the person expected to find.
 import { hlName } from '../highlight.js';
-import { rulerHtml } from '../ruler.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { groupStudents, countByGroup, SMALL_GROUP, smallGroupsWarning, overlapping } from '../../core/groups.js';
 import { markedHtml } from './parts.js';
-import { stripHtml, studentWidth, stripKeyHtml, UNREAD_CELL } from '../groupStrip.js';
+import { stripHtml, studentWidth, stripKeyHtml, groupReadHtml, UNREAD_CELL } from '../groupStrip.js';
 import { wordsView, wireWords, countsView, wireCounts } from './corpusViews.js';
 import { corpusToolOn, toolOn } from '../../core/route.js';
 import { groupWords } from '../../core/methods.js';
@@ -79,10 +78,7 @@ function grid(ws, groups, seen) {
     // Guidelines round (8 Dec, rule 0 and Cleveland and McGill): how much
     // of the group is read is a position on a ruler, not a red number.
     const few = markEach && read < SMALL_GROUP;
-    // Week 3: when every student in the group is read, the full ruler says
-    // so; “14 students, 14 read” in every column said it twice.
-    const readWords = read === g.students.length ? `<span class="srOnly">${read} read</span>` : `${read} read`;
-    return `<th scope="col"><span data-own>${g.values.map(esc).join('<br>')}</span><small>${plural(g.students.length, 'student')}</small><small class="readOf${few ? ' fewRead' : ''}">${readWords}${rulerHtml(read, g.students.length || 1)}</small></th>`;
+    return `<th scope="col"><span data-own>${g.values.map(esc).join('<br>')}</span>${groupReadHtml(read, g.students.length, few)}</th>`;
   }).join('')}</tr>`;
   const unit = studentWidth(Math.max(...groups.map((g) => g.students.length)));
   const listed = shownRows(ws, seen);
@@ -236,7 +232,7 @@ export function renderCompareTab(body, ws) {
   body.innerHTML = `${intro}
     <div class="cmpTop">${viewSwitch(ws)}</div>
     <div class="cmpTop">
-      <div><h2>Your ${rowWord(ws) === 'code' ? 'codes' : groupWords(ws.project.method).many} by group</h2><span class="small">Students out of those read for coding in each group</span></div>
+      <div><h2>Your ${rowWord(ws) === 'code' ? 'codes' : groupWords(ws.project.method).many} by group</h2><span class="small">Students out of those read for coding in each group (under its name)</span></div>
       ${switcher(ws)}
     </div>
     <div class="cmpBody${groups.length > WIDE_FROM ? ' wide' : ''}">

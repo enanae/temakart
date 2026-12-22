@@ -78,18 +78,18 @@ export function disagreements(screens) {
 // The steps passed with nothing done, on the places that name them. list:
 // the marked rows of the list of steps on the report; overview: the rows
 // that say "Not started"; report: its own line ("Not started: A, B", or
-// "not started: 6 of 9 steps" when there are many). De-identify is left out
-// where it says how many words are left instead. [] when they agree.
+// "not started: 6 of 9 steps" when there are many). De-identify is left out:
+// all three say how many words are left instead. [] when they agree.
 export function stepDisagreements({ list, overview, report }) {
-  const others = list.filter((step) => step !== 'De-identify');
+  const marked = list.filter((step) => step !== 'De-identify');
   const only = (a, b) => a.filter((x) => !b.includes(x));
   const found = [
-    ...only(others, overview).map((step) => `“${step}” is marked in the list of steps, not on the Overview`),
-    ...only(overview, others).map((step) => `“${step}” is marked on the Overview, not in the list of steps`),
+    ...only(marked, overview).map((step) => `“${step}” is marked in the list of steps, not on the Overview`),
+    ...only(overview, marked).map((step) => `“${step}” is marked on the Overview, not in the list of steps`),
   ];
-  const line = report.match(/not started: ([^·\n]+)/i)?.[1].trim();
-  if (report && !line && list.length) found.push(`the report names no step, the list of steps marks ${list.join(', ')}`);
-  const counted = line?.match(/^(\d+) of \d+ steps$/)?.[1];
-  if (counted ? Number(counted) !== list.length : line && line !== list.join(', ')) found.push(`the report says “${line}”, the list of steps marks ${list.length}: ${list.join(', ')}`);
+  const line = report.match(/not started: ([^·\n]+)/i)?.[1].trim() ?? '';
+  const counted = line.match(/^(\d+) of \d+ steps$/)?.[1];
+  const agrees = counted ? Number(counted) === marked.length : line === marked.join(', ');
+  if (report && !agrees) found.push(`the report says “${line}”, the list of steps marks ${marked.join(', ') || 'none'}`);
   return found;
 }

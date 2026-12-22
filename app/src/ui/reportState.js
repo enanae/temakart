@@ -70,9 +70,11 @@ function uncomparedCoding({ coders }) {
 
 // The facts, in the order of the route; empty when every step is finished.
 export function reportFacts(ws) {
-  const idle = stepsNotStarted(ws);
+  // De-identify says how many words are left, as the list of steps does.
+  const toCheck = ws.wordsLeft && stepsBefore(ws).some((step) => step.tool === 'deidentify') ? `${plural(ws.wordsLeft, 'word')} to check` : '';
+  const idle = stepsNotStarted(ws).filter((label) => !toCheck || stepsBefore(ws).find((step) => step.label === label).tool !== 'deidentify');
   const named = idle.length > MOST_NAMED ? `not started: ${idle.length} of ${stepsBefore(ws).length} steps` : `not started: ${idle.join(', ')}`;
-  return [missingCriterion(ws.project), readCount(ws), undefinedCount(ws), condensedCount(ws), ...openCounts(ws), uncomparedCoding(ws.project), idle.length ? named : ''].filter(Boolean);
+  return [toCheck, missingCriterion(ws.project), readCount(ws), undefinedCount(ws), condensedCount(ws), ...openCounts(ws), uncomparedCoding(ws.project), idle.length ? named : ''].filter(Boolean);
 }
 
 export function reportStateHtml(ws) {

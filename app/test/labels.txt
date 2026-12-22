@@ -932,7 +932,6 @@ part …	guide (coded segment; plain words for a selection)
 … and …	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
 … download…. …	plain: start screen and error messages, say what happened
 … on a map	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
-… students … read…	plain: same header as Compare groups, students in the group and how many read (round 14)
 … · … · closest other answer is only …	plain: counts and short list texts beside an item
 …. Open an unread answer	plain: ways of reading the answers in Familiarisation (Braun and Clarke 2006; design round 18)
 …: names and definitions	field: codes, categories and themes (Saldaña 2021; Braun and Clarke 2006; Elo and Kyngäs 2008); plain labels for them
@@ -1189,7 +1188,7 @@ Cleared the condensate of “…”	plain: audit trail line (design round 53)
 Coded answers and memos	field: coded segments (CAQDAS) and memos (Glaser 1978; Charmaz 2014); the side panel of the report step
 Place in the text	plain: puts a chosen quote into the analysis where you were writing (design round 53)
 Use in the text	plain: as "Use as quote"; copies a memo into the analysis (Charmaz 2014, memos become the draft)
-Coded answers …	field: coded segments (CAQDAS); as the side panel of coding steps
+Coded answers…	field: coded segments (CAQDAS); as the side panel of coding steps
 Memos …	guide
 Findings as text	field: findings / results chapter (COREQ items 29-32, Tong and colleagues 2007); software: Word
 Quotes not in the text yet:	plain: export heading for quotes chosen but not placed in the analysis (design round 53)

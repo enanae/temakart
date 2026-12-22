@@ -8,10 +8,9 @@
 // placeholders.
 import { esc } from './dom.js';
 import { topRows, topRowsButton } from './topRows.js';
-import { rulerHtml } from './ruler.js';
 import { plural } from './plural.js';
 import { groupStudents, smallGroupsWarning } from '../core/groups.js';
-import { stripHtml, studentWidth, stripKeyHtml, UNREAD_CELL } from './groupStrip.js';
+import { stripHtml, studentWidth, stripKeyHtml, groupReadHtml, UNREAD_CELL } from './groupStrip.js';
 import { segmentAgreementOf, agreementOf, variableAgreementOf, lowestFirst } from '../core/coders.js';
 import { sameName } from '../core/names.js';
 import { subjectsOf, byLine } from '../core/memos.js';
@@ -85,7 +84,7 @@ function countsHtml(ws, context) {
   // As in Compare groups: how many were read in each group, and the same
   // warning when that is few (round 14).
   const readIn = (g) => g.students.filter((id) => read.has(id)).length;
-  const head = groups.map((g) => `<th scope="col">${esc(g.label)}<small>${g.students.length} students</small><small class="readOf">${readIn(g)} read${rulerHtml(readIn(g), g.students.length || 1)}</small></th>`).join('');
+  const head = groups.map((g) => `<th scope="col">${esc(g.label)}${groupReadHtml(readIn(g), g.students.length)}</th>`).join('');
   const small = smallGroupsWarning(groups, read);
   // Round 19 walk: by code, the 10 codes the most read students have, then
   // Show all (topRows.js); categories are few and keep their order.

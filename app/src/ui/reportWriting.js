@@ -274,9 +274,13 @@ export function writingSideHtml(ws, known) {
         <div class="nav">${condensing(ws) ? '' : inText ? '<span class="small doneMark" role="status">In the text</span>' : `<button class="btn small make" data-use-memo="${esc(m.id)}" data-focus="usememo-${esc(m.id)}">Use in the text</button>`}</div></li>`;
     }).join('')}</ul>` : '<p class="small">No memos on it or its codes yet.</p>';
   }
+  // A finding over several categories (integrating them, the storyline)
+  // draws on part of all coded answers: a count there read as a second
+  // number for "answers coded" (plan 5, week 1).
+  const left = subjectOf(ws, category.id) ? '' : ` ${passages.filter((p) => !p.inText).length}`;
   return `<div class="sideHead"><h2>${hlName(category)}</h2></div>
     <div class="seg" role="group" data-arrows aria-label="Show">
-      <button class="${view === 'answers' ? 'on' : ''}" data-side-view="answers" data-focus="sideView-answers" aria-pressed="${view === 'answers'}">Coded answers ${passages.filter((p) => !p.inText).length}</button>
+      <button class="${view === 'answers' ? 'on' : ''}" data-side-view="answers" data-focus="sideView-answers" aria-pressed="${view === 'answers'}">Coded answers${left}</button>
       <button class="${view === 'memos' ? 'on' : ''}" data-side-view="memos" data-focus="sideView-memos" aria-pressed="${view === 'memos'}">Memos ${memos.length}</button>
     </div>
     <div class="sidePanel">${list}</div>`;

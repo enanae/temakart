@@ -5,6 +5,8 @@
 // has it. Open: read for
 // coding, does not have it. Hatched: not read for coding yet. The words
 // in the cell ("3 of 7") carry the same facts for a screen reader.
+import { plural } from './plural.js';
+import { rulerHtml } from './ruler.js';
 
 // The widest strip, in pixels; a student's mark is 2 to 6 pixels wide.
 const WIDEST = 96;
@@ -14,6 +16,13 @@ export const studentWidth = (largestGroup) => Math.max(2, Math.min(6, WIDEST / M
 export function stripHtml({ count, read, size }, unit, colour) {
   const part = (kind, n) => (n > 0 ? `<span class="${kind}" style="width:${(n * unit).toFixed(1)}px"></span>` : '');
   return `<span class="strip${unit >= 4 ? ' marks' : ''}" aria-hidden="true" style="--u:${unit.toFixed(2)}px;--has:var(${colour})">${part('has', count)}${part('no', read - count)}${part('unread', size - read)}</span>`;
+}
+
+// The head of a group's column: "9 of 10 students" on a ruler, the students
+// read for coding of all in the group; the table's own line says so. "9 read"
+// beside "200 of 200 students read" was a second number for one word.
+export function groupReadHtml(read, size, few = false) {
+  return `<small class="readOf${few ? ' fewRead' : ''}">${read === size ? plural(size, 'student') : `${read} of ${plural(size, 'student')}`}<span class="srOnly"> read for coding</span>${rulerHtml(read, size || 1)}</small>`;
 }
 
 export const STRIP_KEY = 'Each mark is a student: filled has it, open is read for coding without it, hatched is not read for coding yet.';
