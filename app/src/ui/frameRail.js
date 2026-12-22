@@ -355,8 +355,10 @@ export function thinInput(ws) {
 
 // Plan 5, week 2: coding goes through every answer, and not every answer
 // gets a code, so the line says both and the bar has a shade for each.
-// A later step is built on the answers with a code, so there it gives those.
-const asInput = (count) => (count?.coded === undefined ? count : { ...count, done: count.coded, verb: 'coded' });
+// A later step built on coding says the same two numbers: with the coded
+// answers alone, the ones no code fits looked like work left over (method
+// experts, 22 Dec). With no code at all, coding has not begun.
+const asInput = (count) => (count?.coded === 0 ? { ...count, done: 0, verb: 'coded' } : count);
 const saysCoded = (count) => count.coded !== undefined && count.verb !== 'coded';
 
 // Design round "Show when a step is done enough" (14 Dec 2026; round 20
@@ -401,7 +403,7 @@ function markStepRule(container, ws, step, input = -1) {
   // Under "First sample" the verb would repeat what the rule beside it says.
   const ofSample = !from && count.coded !== undefined && Boolean(sampleOf(ws));
   const unit = ` ${unitOf(count)}${count.verb && !from && !(ofSample && saysCoded(count)) ? ` ${count.verb}` : ''}`;
-  const withCode = !from && saysCoded(count) ? `<span>, ${codedWords(count.coded)}</span>` : '';
+  const withCode = saysCoded(count) ? `<span>, ${codedWords(count.coded)}</span>` : '';
   const sample = ofSample ? 'First sample: ' : '';
   const where = from ? ` ${count.verb ?? (count.end.includes('read') ? 'read' : 'coded')} in step ${from.number}` : '';
   line.innerHTML = `<span class="srBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span>${saysCoded(count) ? `<span class="srCoded" style="width:${((count.coded / count.of) * 100).toFixed(1)}%"></span>` : ''}</span>`

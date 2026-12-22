@@ -15,6 +15,7 @@ import { analysisOf, setText, placedQuotes } from '../../core/analysis.js';
 import { findingSubjects } from '../../core/findings.js';
 import { recodedCells } from '../../core/lookAgain.js';
 import { keepInView } from '../bench.js';
+import { codingCount } from '../stepProgress.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { ITEM, PART_SIZE, partWith, partProgress } from '../../core/parts.js';
 import { partStripHtml, partFootHtml, refreshParts, wireParts, openPartOf, setOpenPart } from '../partStrip.js';
@@ -105,6 +106,13 @@ function rowState(ws, row, recoded) {
   const charted = cells.filter((c) => isCharted(ws.project, { personId: row.personId, answers: c.answers }, c.code) && !recoded.has(cellKey(row.personId, c.code))).length;
   if (charted === cells.length) return ITEM.DONE;
   return charted ? ITEM.BEGUN : ITEM.LEFT;
+}
+
+// While answers are still to be coded, more students can come into the
+// theme, so its last box is not the end of the charting.
+function soFarHtml(ws, sheet) {
+  const { done, of } = codingCount(ws);
+  return !sheet.byQuestion && done < of ? '<span>with a code of this theme so far</span>' : '';
 }
 
 function partViewOf(ws, sheet, all, recoded = recodedIn(ws)) {
@@ -256,7 +264,7 @@ export function renderMatrixTab(body, ws) {
   const { from, to } = partProgress(view.states, view.at);
   body.innerHTML = `<div class="matrixStep">
     <div class="matrixTop">${pickerHtml(ws, sheets, sheet)}</div>
-    ${partStripHtml(view)}
+    ${partStripHtml(view, { beside: soFarHtml(ws, sheet) })}
     ${definitionsHtml(ws, sheet)}
     <p class="small" id="chartHelp">${HELP} <span class="keysOnly"><kbd>Enter</kbd> keeps it and goes to the next cell, <kbd>Shift+Enter</kbd> to the one before.</span></p>
     <ol class="chartRows">${all.slice(from, to).map((r) => rowHtml(ws, sheet, r, recoded)).join('')}</ol>
