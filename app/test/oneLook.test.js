@@ -39,3 +39,12 @@ test('greys and blues come from the tokens, not from a colour of their own', () 
   assert.match(tokens, /--fill:/);
   assert.deepEqual(loose.filter((l) => !/: #(fff|000)$/i.test(l)), []);
 });
+
+// Round 23: a theme's name read like the white buttons beside it.
+test('a button that opens a theme wears that theme’s highlighter', () => {
+  for (const [file, name] of [['categoriesTab', 'catTileName'], ['reviewTab', 'reviewColName'], ['saturationTab', 'satRow'], ['accountsBoard', 'reviewColName']]) {
+    const source = readFileSync(new URL(`ui/coding/${file}.js`, SRC), 'utf8');
+    const button = source.split('\n').find((line) => line.includes('<button') && line.includes(name));
+    assert.match(button, /themeName/, file);
+  }
+});

@@ -5,15 +5,30 @@
 // holds too many copies of it. So the parts are kept as they arrive, and
 // are handed on as a stream that lets go of each piece once it is read.
 
+// A host now and then answers one part of twenty with "busy" (503, seen on
+// the live site 22 Dec 2026), and one refusal used to cost the person the
+// similar answers until a reload. So a refused part is asked for again.
+const RETRY_AFTER = [500, 2000]; // ms before the second and the third try
+const BUSY = (status) => status === 429 || status >= 500;
+const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+async function askFor(part, getPart, waits) {
+  const response = await getPart(part);
+  if (response.ok) return response;
+  const [wait, ...later] = waits;
+  if (wait === undefined || !BUSY(response.status)) throw new Error(`Could not load ${part} (${response.status})`);
+  await pause(wait);
+  return askFor(part, getPart, later);
+}
+
 // manifest entry: { parts: ['model/file4-0.wasm', ...], bytes: 123 }
 // getPart(url) resolves with a Response (a download, or a kept copy).
 // Returns the file's bytes as a list of pieces, in order.
-export async function fetchPieces(entry, onBytes = () => {}, getPart = (url) => fetch(url)) {
+export async function fetchPieces(entry, onBytes = () => {}, getPart = (url) => fetch(url), retryAfter = RETRY_AFTER) {
   const pieces = [];
   let received = 0;
   for (const part of entry.parts) {
-    const response = await getPart(part);
-    if (!response.ok) throw new Error(`Could not load ${part} (${response.status})`);
+    const response = await askFor(part, getPart, retryAfter);
     const reader = response.body.getReader();
     for (;;) {
       const { done, value } = await reader.read();

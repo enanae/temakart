@@ -152,10 +152,14 @@ export function buildReturning({ ids, texts, saved = {}, kind = RETURNING.PLAUSI
   const order = [...ids].sort((a, b) => { const [ra, ca] = cell(a); const [rb, cb] = cell(b); return ra - rb || ca.length - cb.length || ca.localeCompare(cb); });
   const stop = Math.floor(order.length * 0.75);
   const read = order.slice(0, stop);
+  // Where an answer gets one value of each variable (Krippendorff, Mayring
+  // deductive) the app takes the old value off, so the project has one too.
+  const { exclusive } = rulesOf(method);
+  const oneValueEach = (found) => (exclusive ? found.filter((c, k) => !c.theme || found.findIndex((other) => other.theme === c.theme) === k) : found);
   const codes = {}; const times = {};
   const made = new Map();
   read.forEach((id, k) => {
-    const found = codesFor(texts[id] ?? '');
+    const found = oneValueEach(codesFor(texts[id] ?? ''));
     if (!found.length) return;
     const at = sessions[1 + Math.min(2, Math.floor((k / stop) * 3))] + (k % 200) * 0.7 * MIN;
     codes[id] = found.map((c) => c.code);

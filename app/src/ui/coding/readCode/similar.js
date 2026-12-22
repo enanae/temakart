@@ -28,9 +28,9 @@ export function varietyBar(ws) {
   // reading by maximum variation is an explanation, so it is read under
   // Help (design round 23); on the survey coding step it took the first
   // screen past its 75 words once the similar answers came.
-  return `<div class="variety"><span class="small"><b>Coverage of the variation</b><span class="srOnly">: ${esc(words)}</span></span>
+  return `<div class="variety"><span class="small"><b>Unread answers similar to one you have read</b><span class="srOnly">: ${esc(words)}</span></span>
     <div class="bar" aria-hidden="true"><i style="width:${Math.round(likeSeen * 100)}%"></i></div>
-    <p class="small" data-help="Coverage of the variation">“Next most different” (D) reads by maximum variation: you see the full range early.</p></div>`;
+    <p class="small" data-help="Unread answers similar to one you have read">“Next most different” (D) reads by maximum variation: you see the full range early. A full bar does not mean saturation.</p></div>`;
 }
 
 
@@ -97,9 +97,12 @@ export function similarBox(ws, inPanel = false) {
     ? '<button class="btn small show showHide" id="sealAgain" data-focus="sealAgain">Hide again</button>'
     : '<button class="btn small show showHide" id="openForGood" data-focus="openForGood">Show from now on</button>';
   const whyButton = `<button class="btn small show${why.open ? ' on' : ''}" id="whyThese" data-focus="whyThese" aria-pressed="${why.open}">Why these?</button>`;
+  // Last, and its room is kept when nothing is underlined (one-sentence
+  // answers), so the list stays still from one answer to the next.
+  const underlines = list.some(([j]) => hasSentences(ws.answer(j).text));
   // Design round 51: the one place where the computer's similar answers meet
   // the person's coding, so its "Can mislead" line is said here.
-  const note = `<p class="small nearNote" data-computer="similar">${list.some(([j]) => hasSentences(ws.answer(j).text)) ? 'Underlined: the sentence with most words in common. ' : ''}${pressHint(ws)}${sampleHint(ws)}</p><p class="small misleadLine">${esc(misleadLine('similar'))}</p>`;
+  const note = `<p class="small nearNote" data-computer="similar">${pressHint(ws)}${sampleHint(ws)} <span class="nearUnder${underlines ? '' : ' none'}">Underlined: the sentence with most words in common.</span></p><p class="small misleadLine">${esc(misleadLine('similar'))}</p>`;
   // Design round 32: in the panel the tab names the view, so the note and
   // its buttons share the space beside the picture; no row of its own.
   const top = inPanel
@@ -122,7 +125,7 @@ function centreSwitch(ws) {
   const codes = ws.project.codes.codesOf(ws.answer(ws.current).id);
   const code = ws.similarCode ?? codes[codes.length - 1];
   const on = Boolean(ws.similarCode);
-  const choice = (value, label, pressed, k, waiting = '') => `<button ${waiting} class="${pressed ? 'on' : ''}" aria-pressed="${pressed}" data-centre="${esc(value)}" data-focus="centre-${k}">${label}</button>`;
+  const choice = (value, label, pressed, k, waiting = '') => `<button ${waiting}${value ? ` title="${label}"` : ''} class="${pressed ? 'on' : ''}" aria-pressed="${pressed}" data-centre="${esc(value)}" data-focus="centre-${k}">${label}</button>`;
   return `<div class="centreSwitch"><span class="small">Similar to</span><div class="seg" role="group" aria-label="Similar to">${choice('', 'this answer', !on, 0)}${code ? choice(code, `answers coded “${esc(code)}”`, on, 1, waitingAttrs(ws)) : ''}</div></div>`;
 }
 

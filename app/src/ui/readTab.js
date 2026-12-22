@@ -202,7 +202,7 @@ function codedSide(ws, code) {
       <p class="why">${ids.length ? `${plural(ids.length, 'other answer')} with this code. Does the answer you are reading fit it, stretch it, or show something else?` : 'No other answer has this code yet.'}</p>
       ${has ? `<p class="small">This answer is coded “${esc(code)}” too.</p>` : `<div class="nav"><button class="btn small make" id="addCompared" data-focus="addCompared">Apply code “${esc(code)}”</button></div>`}
       <div class="cards" id="cards">${cards}</div>
-      ${more > 0 ? `<button class="btn small" id="moreCoded" data-focus="moreCoded">Show ${Math.min(more, CODED_SHOWN)} more</button>` : ''}
+      ${more > 0 ? `<button class="btn small show" id="moreCoded" data-focus="moreCoded">Show ${Math.min(more, CODED_SHOWN)} more</button>` : ''}
     </div>`;
 }
 
@@ -231,7 +231,7 @@ function categorySide(ws, category) {
       <p class="why">${ids.length ? `${plural(ids.length, 'other answer')} with its codes (${esc(codes.join(', '))}). Does the answer you are reading fit the ${esc(g.one)}, stretch it, or show something else?` : `No other answer has a code in this ${esc(g.one)} yet.`}</p>
       ${has ? `<p class="small">This answer is in the ${esc(g.one)} too.</p>` : ''}
       <div class="cards" id="cards">${cards}</div>
-      ${more > 0 ? `<button class="btn small" id="moreCoded" data-focus="moreCoded">Show ${Math.min(more, CODED_SHOWN)} more</button>` : ''}
+      ${more > 0 ? `<button class="btn small show" id="moreCoded" data-focus="moreCoded">Show ${Math.min(more, CODED_SHOWN)} more</button>` : ''}
     </div>`;
 }
 

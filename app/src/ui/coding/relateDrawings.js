@@ -100,6 +100,7 @@ export function relationsMapHtml(things, relations, core) {
 // on the drawing, not in a form under it).
 export function pickMapHtml(nodes, together, relations, chosen, core, draft = '') {
   const BOX_W = 150;
+  const MENU_W = 230; // the widest relation, as drawn
   const BOX_H = 40;
   const ring = nodes.filter((n) => n.key !== core);
   const RX = 180;
@@ -148,7 +149,10 @@ export function pickMapHtml(nodes, together, relations, chosen, core, draft = ''
     const p = edge(at.get(chosen.a), at.get(chosen.b));
     const q = edge(at.get(chosen.b), at.get(chosen.a));
     draftLine = `<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}" class="relArrow relDraft" marker-end="url(#pickHead)"/>`;
-    const [mx, my] = [(p.x + q.x) / 2, (p.y + q.y) / 2];
+    // Between neighbours the menu is wider than the gap and covered both
+    // names (round 23): then it sits in the open middle of the ring.
+    const room = Math.hypot(p.x - q.x, p.y - q.y) > MENU_W;
+    const [mx, my] = room ? [(p.x + q.x) / 2, (p.y + q.y) / 2] : [0, 0];
     draftAt = `<div class="relDraftPick" style="left:${(((mx - left) / W) * 100).toFixed(1)}%;top:${(((my - top) / H) * 100).toFixed(1)}%">${draft}</div>`;
   }
   const boxes = nodes.map((n) => {

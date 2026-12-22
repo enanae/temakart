@@ -158,9 +158,9 @@ function accountQuestionsHtml(ws) {
 function tileHtml(ws, category, list, total, n, level = null) {
   const id = category?.id ?? OUT;
   const ticked = ws.accountsTicked?.size ?? 0;
-  const name = category ? hlName(category) : 'Not placed yet';
+  const name = category ? esc(category.name) : 'Not placed yet';
   return `<section class="reviewCol reviewTile${category ? '' : ' outCol'}" role="listitem" data-col="${id}"${category ? ` style="${hlStyle(category.colour)}"` : ''} aria-labelledby="col-${id}">
-    <h3 id="col-${id}"><button class="btn small reviewColName" data-open-col="${id}" data-focus="openCol-${id}" aria-pressed="${ws.accountsOpen === id}"><kbd class="keysOnly" aria-hidden="true">${category ? (n < 9 ? n + 1 : '') : 0}</kbd>${name}</button></h3>
+    <h3 id="col-${id}"><button class="btn small${category ? ' themeName' : ''} reviewColName" data-open-col="${id}" data-focus="openCol-${id}" aria-pressed="${ws.accountsOpen === id}"><kbd class="keysOnly" aria-hidden="true">${category ? (n < 9 ? n + 1 : '') : 0}</kbd>${name}</button></h3>
     <p class="small"><span>${level ? `Level ${level} · ` : ''}${plural(list.length, 'student')}</span>${rulerHtml(list.length, total || 1, category?.colour)}</p>
     ${ticked ? `<button class="btn small moveHere" data-place-ticked="${id}" data-focus="placeTicked-${id}">Place ${plural(ticked, 'account')} here</button>` : ''}
   </section>`;
@@ -171,7 +171,7 @@ function panelHtml(ws, category, list) {
   const shown = ws.accountsShown[id] ?? SHOWN;
   return `<section class="reviewPanel" data-col="${id}"${category ? ` style="${hlStyle(category.colour)}"` : ''} aria-label="${esc(category ? `Accounts in ${category.name}` : 'Accounts not placed yet')}">
     ${list.length ? `<ol class="reviewList">${list.slice(0, shown).map((a, k) => cardHtml(ws, id, a, k)).join('')}</ol>
-      ${list.length > shown ? `<button class="btn small reviewMore" data-more="${id}" data-focus="more-${id}">Show ${Math.min(SHOWN, list.length - shown)} more of ${list.length}</button>` : ''}`
+      ${list.length > shown ? `<button class="btn small show reviewMore" data-more="${id}" data-focus="more-${id}">Show ${Math.min(SHOWN, list.length - shown)} more of ${list.length}</button>` : ''}`
       : `<p class="small reviewDone">${category ? 'No account placed here yet.' : 'Every account you read is placed.'}</p>`}
   </section>`;
 }

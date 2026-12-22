@@ -342,7 +342,7 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 .readMisses .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* design round 14: one mark per student in each group cell */
-.strip{display:flex;height:10px;margin:4px auto 0;width:max-content;border-radius:var(--r-s);overflow:hidden}
+.strip{display:flex;height:10px;margin:4px auto 0;width:max-content}
 .strip > span{display:block;height:100%;box-sizing:border-box}
 .strip .has{background:var(--has,var(--hl1))}
 .strip .no{background:var(--paper);box-shadow:inset 0 0 0 1px var(--pencil)}
@@ -417,4 +417,4 @@ mark.coded.hot{text-decoration:underline 2px var(--ink);text-underline-offset:3p
 #newCode .formError:has(#addToCodebook){position:absolute;top:100%;left:0;z-index:6;margin-top:4px;padding:8px 10px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 4px 14px rgb(0 0 0 / .12);color:var(--ink);font-weight:400;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:min(560px,90vw)}
 .productHead .codedFrom{font-weight:400;color:inherit}
 .freqTable caption .overNote{display:block;font-weight:400}
-.reportQuote .notCheckedTag{align-self:flex-start;width:auto}
+.reportQuote .notCheckedTag{align-self:flex-start;justify-self:start;width:auto}

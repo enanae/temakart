@@ -6,6 +6,7 @@
 // and the report opens on the kind's own result.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { Project } from '../src/core/project.js';
 import { countsByDefault } from '../src/core/methods.js';
 import { leadOf, productName } from '../src/core/report.js';
@@ -79,4 +80,14 @@ test('a written finding is kept, its quotes leave with the quote, and its words 
   p.removeQuote(quote.id, 'student 1');
   assert.ok(!analysisOf(story).some((b) => b.quote === quote.id));
   assert.ok(findingsFileTexts(p, []).some((t) => t.text === 'Students juggle time first.'));
+});
+
+// Version 1.1: the setting covers every number of students in Grouping,
+// Names and definitions and the list of steps, not only the bars.
+test('with Student counts off, no theme or code shows how many students it has', () => {
+  for (const file of ['categoriesTab.js', 'reviewTab.js']) {
+    const source = readFileSync(new URL(`../src/ui/coding/${file}`, import.meta.url), 'utf8');
+    const loose = source.split('\n').filter((line) => /ofStudents\(|class="count students"|num\(ws\.categoryStudents/.test(line) && !/countsShown\(\)/.test(line));
+    assert.deepEqual(loose.filter((line) => !/osHead|class="small">\$\{ws\.ofStudents/.test(line)), [], file);
+  }
 });

@@ -58,8 +58,10 @@ export function reviewThings(ws) {
     // Round 16 cause A: the unit of the columns beside it (students when the
     // kind reads whole students, else answers checked).
     // The bare number keeps a theme's name on one line; the column says "of 200 students".
-    const count = whole ? num(ws.categoryStudents(category).size) : `${checked} of ${total}`;
-    return { id: category.id, category, checked, total, left: total - checked, nameHtml: hlName(category), count, spoken: whole ? 'students' : 'answers checked', share: whole ? null : [checked, total], colour: category.colour, current: false };
+    // Student counts follow the project's Student counts setting.
+    const students = whole && project.countsShown() ? num(ws.categoryStudents(category).size) : '';
+    const count = whole ? students : `${checked} of ${total}`;
+    return { id: category.id, category, checked, total, left: total - checked, nameHtml: hlName(category), count, spoken: !whole ? 'answers checked' : students && 'students', share: whole ? null : [checked, total], colour: category.colour, current: false };
   }).sort((a, b) => (a.left === 0) - (b.left === 0) || a.checked / (a.total || 1) - b.checked / (b.total || 1));
 }
 
@@ -131,7 +133,7 @@ function tileHtml(ws, theme, n) {
     allowsBorderline(ws) ? `<span>${project.borderlineOf(theme.id).length} borderline</span>` : '',
   ].filter(Boolean).join('<span class="srOnly">, </span>');
   return `<section class="reviewCol reviewTile${inFocus ? ' open' : ''}" role="listitem" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-labelledby="col-${theme.id}">
-    <h3 id="col-${theme.id}"><button class="btn small reviewColName" data-open-col="${theme.id}" data-focus="openCol-${theme.id}" aria-pressed="${inFocus}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${hlName(theme)}</button></h3>
+    <h3 id="col-${theme.id}"><button class="btn small themeName reviewColName" data-open-col="${theme.id}" data-focus="openCol-${theme.id}" aria-pressed="${inFocus}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${esc(theme.name)}</button></h3>
     <p class="small">${parts}</p>
   </section>`;
 }
@@ -144,7 +146,7 @@ function panelHtml(ws, theme, g) {
     ${ws.categoryQuestions(theme) ? `<p class="small">${ws.categoryQuestions(theme)}</p>` : ''}
     ${moving}
     ${open.length ? `<ol class="reviewList">${open.slice(0, shown).map((a, k) => cardHtml(ws, theme, a, k, ws.reviewKept.get(`${theme.id}|${a.id}`))).join('')}</ol>
-      ${open.length > shown ? `<button class="btn small reviewMore" data-more="${theme.id}" data-focus="more-${theme.id}">Show ${Math.min(SHOWN, open.length - shown)} more of ${open.length}</button>` : ''}`
+      ${open.length > shown ? `<button class="btn small show reviewMore" data-more="${theme.id}" data-focus="more-${theme.id}">Show ${Math.min(SHOWN, open.length - shown)} more of ${open.length}</button>` : ''}`
       : `<p class="small reviewDone">${answers.length ? `Every answer of this ${g.one} is checked.` : 'No answers yet.'}</p>`}
   </section>`;
 }

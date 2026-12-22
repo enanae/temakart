@@ -16,4 +16,4 @@ export function topRows(rows, sizeOf, all, keep = () => false) {
 }
 
 export const topRowsButton = (id, total, all, word = 'codes') =>
-  `<button class="btn small" id="${id}" data-focus="${id}" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${total} ${word}`}</button>`;
+  `<button class="btn small show" id="${id}" data-focus="${id}" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${total} ${word}`}</button>`;

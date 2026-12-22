@@ -193,7 +193,7 @@ function compareHtml(ws, things) {
   const column = `<div class="relateColumn"><h4>${title}</h4>
       <p class="small"><b>${plural(ids.length, 'answer')}</b> · ${plural(students, 'student')}</p>
       ${items ? `<ul class="relateList">${items}</ul>` : ''}
-      ${!all && ids.length > SHOWN ? `<button class="btn small" data-show-all="${key}" data-focus="showAll-${key}">Show all ${ids.length}</button>` : ''}</div>`;
+      ${!all && ids.length > SHOWN ? `<button class="btn small show" data-show-all="${key}" data-focus="showAll-${key}">Show all ${ids.length}</button>` : ''}</div>`;
   // How they relate comes first: it is what the step makes; the answers
   // below are the evidence for it.
   return `<div class="relateGrid"><div class="relateLeft">${head}${relateFormHtml(ws, a, b)}</div>

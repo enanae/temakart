@@ -25,7 +25,7 @@ export function renderUnusualTab(body, ws) {
     <p class="small">${corpus.unusual.length} answers with no close neighbour in anyone else's answers.</p>
     <p data-help="Outliers" data-computer="outliers">Very short answers are left out, because they have no close neighbour only because they say little. So are answers that repeat a sentence from someone else's answer.</p>
     <div class="cards">${shown.map((o) => card(ws, o, false)).join('')}</div>
-    ${more > 0 ? `<button class="btn" id="moreOutliers" data-focus="moreOutliers">Show ${more} more</button>` : ''}
+    ${more > 0 ? `<button class="btn show" id="moreOutliers" data-focus="moreOutliers">Show ${more} more</button>` : ''}
     ${read.length ? `<details class="readOutliers"${ws.outliersReadOpen ? ' open' : ''}><summary class="btn small show">Read (${read.length})</summary><div class="cards">${read.map((o) => card(ws, o, true)).join('')}</div></details>` : ''}
   </div>`;
   for (const button of $$('.card', body)) button.onclick = () => ws.go(Number(button.dataset.i));

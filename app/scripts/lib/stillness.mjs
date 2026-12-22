@@ -72,6 +72,20 @@ function covered(intervals) {
   return Math.round(total);
 }
 
+// Where a control is. A screen that draws itself again (a count, a list)
+// replaces its buttons, and a box asked for in that instant is empty though
+// the button never left the screen (CI, 22 Dec, ta/codebook). So an empty
+// answer is asked again; a control that is really gone still has none.
+async function boxOf(page, target, within = 2000) {
+  const until = Date.now() + within;
+  let box = await target.boundingBox();
+  while (!box && Date.now() < until) {
+    await page.waitForTimeout(50);
+    box = await target.boundingBox();
+  }
+  return box;
+}
+
 // Presses target with a real pointer (or a key, with key set, into the
 // focused target) and says what moved. Returns
 // { pressed: px | null (gone), moved: { px, text } (above the pointer),
@@ -80,8 +94,8 @@ export async function measureStill(page, target, { wait = 700, key = null } = {}
   // A person scrolls a control into view before pressing it.
   await target.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {});
   await page.waitForTimeout(150);
-  const box = await target.boundingBox();
-  if (!box) throw new Error('not on the screen');
+  const box = await boxOf(page, target);
+  if (!box) throw new Error(`not on the screen: ${target}`);
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
   const focusId = await target.evaluate((el) => { el.dataset.stillPressed = '1'; return el.dataset.focus ?? null; });

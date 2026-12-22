@@ -74,3 +74,14 @@ test('route check, stillness sweep and door inventory fill the project the same 
     assert.doesNotMatch(text, /reentry_state2|import\([^)]*\/mnt\//, `${script} reads nothing outside the repository`);
   }
 });
+
+// Version 1.1: the app takes the old value off when an answer gets another
+// value of the same variable, so a returning project never holds two.
+test('where an answer gets one value of each variable, the returning project keeps to it', () => {
+  const themeOf = new Map(MADE_UP_CODES.map((c) => [c.code, c.theme]));
+  const state = build(RETURNING.PLAUSIBLE, { id: 'quant', kind: 'krippendorff' });
+  for (const [id, list] of Object.entries(state.codes)) {
+    const variables = list.map((code) => themeOf.get(code)).filter(Boolean);
+    assert.equal(new Set(variables).size, variables.length, `${id}: ${list.join(', ')}`);
+  }
+});
