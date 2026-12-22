@@ -179,14 +179,15 @@ const allowsBorderline = (ws) => rulesFor(ws.project).roles.includes(ROLES.BORDE
 
 // kept: what was decided on it ('fits', 'borderline' or 'out'); the card
 // stays with its buttons, the chosen one marked (stillness). An answer kept
-// earlier can still be removed with Doesn't fit.
+// earlier can still be removed with Doesn't fit. The choices are one Tab
+// stop, so ten answers are twenty presses of Tab at most.
 function cardHtml(ws, theme, { id, codes, decision: kept }, k) {
   const i = ws.indexById.get(id);
   const tags = kept === 'out' ? `<span class="small">Not in this ${groupWords(ws.project.method).one} any more</span>` : codes.map((code) => `<span class="code"${codeTint(ws.project.categories, code)}>${esc(code)}${codeTintWords(ws.project.categories, code)}${ws.project.codes.onWhole(id, code) ? '' : '<span class="small"> (part)</span>'}</span>`).join('');
   return `<li class="reviewCard answerCard${kept ? ' decided' : ''}" tabindex="0" draggable="${!kept}" data-answer="${esc(id)}" data-theme="${theme.id}" data-focus="card-${theme.id}-${k}" aria-label="${esc(`Answer from ${ws.studentName(i)}`)}">
     <p class="small">${esc(ws.studentName(i))}</p>
     <p class="quote" data-own>${markedHtml(ws, ws.answers[i], ws.project.categories.allCodes(theme))}</p>
-    <span class="reviewTags">${tags}</span><span class="reviewActs">${kept === 'out' ? '' : kept
+    <span class="reviewTags">${tags}</span><span class="reviewActs" role="group" data-arrows aria-label="Does the answer fit?">${kept === 'out' ? '' : kept
       ? `<button class="btn small${kept === 'fits' ? ' on' : ''}" disabled aria-pressed="${kept === 'fits'}" data-focus="fits-${theme.id}-${k}" aria-keyshortcuts="Y">Fits <kbd class="keyHint" aria-hidden="true">Y</kbd></button>${notFitHtml(theme, id, k)}${allowsBorderline(ws) ? `<button class="btn small${kept === 'borderline' ? ' on' : ''}" disabled aria-pressed="${kept === 'borderline'}" data-focus="border-${theme.id}-${k}" aria-keyshortcuts="B">Borderline <kbd class="keyHint" aria-hidden="true">B</kbd></button>` : ''}`
       : `<button class="btn small" data-fits="${esc(id)}" data-focus="fits-${theme.id}-${k}" aria-keyshortcuts="Y">Fits <kbd class="keyHint" aria-hidden="true">Y</kbd></button>${notFitHtml(theme, id, k)}${allowsBorderline(ws) ? `<button class="btn small" data-borderline="${esc(id)}" data-focus="border-${theme.id}-${k}" aria-keyshortcuts="B">Borderline <kbd class="keyHint" aria-hidden="true">B</kbd></button>` : ''}`}</span></li>`;
 }

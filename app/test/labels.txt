@@ -1751,3 +1751,4 @@ First sample:	guide (First sample: trial coding on part of the material, Schreie
 All …, ten in each box	plain: screen reader name for the boxes above a long list (plan 5 week 2, 19 simulated users and three method experts)
 No answers coded yet.…	software: Code as noun and verb (NVivo, ATLAS.ti, MAXQDA); field: coding (Saldaña 2021); … is the method’s rule (plan 5 week 2)
 A to Z ·	plain: how the list of initial codes is ordered while student counts are off (Charmaz 2014: frequency does not choose the focused codes)
+Does the answer fit?	plain: screen reader name for the choices on one answer in Reviewing themes, as the blind check's question (line “Does this answer fit “…”?”)
