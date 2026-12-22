@@ -99,10 +99,10 @@ export class WorkspaceMemosSimilar {
     this.say?.(`Spot check of “${run.variable}” finished: alpha ${result.alpha === null ? 'cannot be judged' : result.alpha.toFixed(2)} between you and the computer.`);
   }
 
-  openSimilarHere() {
+  openSimilarHere(focus = 'similar-0') {
     this.openedHere = this.current;
     this.project.history.add(`Showed similar answers for ${this.studentName(this.current).toLowerCase()}`);
-    this.focusNext('similar-0');
+    this.focusNext(focus);
     this.changed();
   }
 
@@ -117,9 +117,19 @@ export class WorkspaceMemosSimilar {
     this.project.similarOpen = false;
     this.openedHere = null;
     this.project.history.add('Hid similar answers again');
-    this.focusNext('openHere');
+    this.focusNext('side-similar');
     this.changed();
   }
+
+  // Plan 4 week 4: a similar answer is read in full where it stands in the
+  // list, without leaving the answer being coded; pressing it again cuts it.
+  toggleNearInFull(j) {
+    if (!this.nearInFull.delete(j)) this.nearInFull.add(j);
+  }
+
+  // What the audit trail calls a similar answer a code was applied to. It
+  // says "shown", never "read": the app knows only what was on the screen.
+  nearFoundAs(j, foundAs) { return this.nearInFull.has(j) ? `${foundAs}, shown in full` : foundAs; }
 
   // ---- similar answers centred on a code (six-week plan, week 2) ----
   // "Find answers close to this code" on the coding screen: the similar
@@ -145,7 +155,7 @@ export class WorkspaceMemosSimilar {
     const same = item.same ?? [item.index];
     const focus = `near-${Math.min(k, near.items.length - 2)}`;
     if (belongs) {
-      for (const j of same) this.applyCode(j, near.code, focus, `an answer close to “${near.code}”`);
+      for (const j of same) this.applyCode(j, near.code, focus, this.nearFoundAs(item.index, `an answer close to “${near.code}”`));
       return;
     }
     for (const j of same) this.project.challengeOf(near.code).notThis.push(this.answers[j].id);

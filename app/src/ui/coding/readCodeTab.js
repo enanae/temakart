@@ -33,7 +33,7 @@ import { acrossLine, pageTabs, placeScopeOnPhone, promptName, questionScope, stu
 import { answerMemos, chip, codeChips, codingForm, formOn, formSummary, peekCard, valueRows } from './readCode/form.js';
 import { yourCodes } from './readCode/yourCodes.js';
 import { waitingAttrs } from '../computerWait.js';
-import { codeToApply, drawNear, hasSentences, showNearSentences, similarBox, varietyBar } from './readCode/similar.js';
+import { bringDecisionsIntoView, codeToApply, drawNear, hasSentences, hiddenHelpHtml, showNearSentences, similarBox, varietyBar } from './readCode/similar.js';
 // Design round 13 (3A): when the answers are short (the rule
 // Familiarisation uses, under 100 words per student), the answer being
 // coded sits in the list of every answer to its question, so reading
@@ -128,11 +128,18 @@ function criterionLine(ws) {
 const machineOn = (ws) => usesVariables(ws.project.method) && ws.routeNav?.step?.tool === 'readCode'
   && (toolOn(ws.project, 'machineCoding') || ws.routeNav.step.label === 'Code all answers');
 
+// Plan 4 week 4 (19-user walk, option A): where similar answers wait until
+// they are asked for, pressing their tab asks for them. The next answer
+// opens on your codes, with them hidden again. The reliability sample keeps
+// its tab, which says why they are hidden.
+const waitsToBeAsked = (ws) => !ws.similarVisible && !ws.sampleBlind;
+
 function sideView(ws) {
   const fallback = formOn(ws) ? 'codes' : ws.project.help === HELP.WHILE ? 'similar' : 'codes';
   if (ws.sideView === 'student' && studentPages(ws).length < 2) return fallback;
   if (ws.sideView === 'machine') return fallback;
-  return ws.sideView ?? fallback;
+  const view = ws.sideView ?? fallback;
+  return view === 'similar' && waitsToBeAsked(ws) ? 'codes' : view;
 }
 
 function sidePanel(ws) {
@@ -145,7 +152,7 @@ function sidePanel(ws) {
   const shown = view === 'machine' ? machineViewHtml(ws) : view === 'student' ? thisStudent(ws) : view === 'similar' ? similarBox(ws, true) : form ? codingForm(ws) : yourCodes(ws);
   const tabs = form ? `${tab('codes', 'Coding form')}${tab('similar', 'Similar answers')}` : `${tab('similar', 'Similar answers')}${tab('codes', `Your codes <span class="n">${codes}</span>`)}`;
   return `<div class="seg sideTabs" role="tablist" aria-label="Beside the answer" data-arrows>${tabs}${student}</div>
-    <div class="sidePanel" id="sidePanel" role="tabpanel" aria-labelledby="side-${view}">${shown}</div>`;
+    <div class="sidePanel" id="sidePanel" role="tabpanel" aria-labelledby="side-${view}">${shown}</div>${waitsToBeAsked(ws) ? hiddenHelpHtml(ws) : ''}`;
 }
 
 // Design round 54 (expert review Q4): on a coding step after the agreement
@@ -498,8 +505,20 @@ function wire(body, ws) {
   for (const b of $$('[data-centre]', body)) b.onclick = () => { if (b.getAttribute('aria-pressed') !== 'true') ws.centreSimilarOn(b.dataset.centre || null); };
   for (const b of $$('[data-near-apply]', body)) b.onclick = () => ws.decideNear(Number(b.dataset.nearApply), true);
   for (const b of $$('[data-near-not]', body)) b.onclick = () => ws.decideNear(Number(b.dataset.nearNot), false);
-  for (const b of $$('[data-apply]', body)) b.onclick = () => ws.applyCode(Number(b.dataset.apply), codeToApply(ws), b.dataset.focus.replace('apply-', 'similar-'));
-  drawNear(body, ws);
+  for (const b of $$('[data-apply]', body)) {
+    const j = Number(b.dataset.apply);
+    b.onclick = () => ws.applyCode(j, codeToApply(ws), b.dataset.focus.replace('apply-', 'similar-'), ws.nearFoundAs(j, 'a similar answer'));
+  }
+  const cardOf = (j) => $(`[data-near-full="${j}"]`, body);
+  const showInFull = (j) => {
+    const card = cardOf(j);
+    ws.toggleNearInFull(j);
+    ws.focusNext(card.dataset.focus);
+    renderInPlace(ws, card);
+    bringDecisionsIntoView(j);
+  };
+  for (const card of $$('[data-near-full]', body)) card.onclick = () => showInFull(Number(card.dataset.nearFull));
+  drawNear(body, ws, (j) => (cardOf(j) ? showInFull(j) : ws.go(j, { fromSimilar: true })));
   for (const tab of $$('[data-page]', body)) tab.onclick = () => ws.go(Number(tab.dataset.page));
   // The answer being coded is in view in the student's list (design round 39).
   const here = $('.studentAnswer.here', body);
@@ -519,6 +538,7 @@ function wire(body, ws) {
     b.onclick = () => {
       if (sideView(ws) === b.dataset.side) return;
       ws.sideView = b.dataset.side;
+      if (b.dataset.side === 'similar' && waitsToBeAsked(ws)) { ws.openSimilarHere('side-similar'); return; }
       ws.focusNext(`side-${b.dataset.side}`);
       ws.render();
     };

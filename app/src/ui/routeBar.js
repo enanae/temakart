@@ -8,6 +8,7 @@ import { renderTheoriesStep } from './theoriesStep.js';
 import { helpButtonHtml, helpPanelHtml, fillHelp } from './help.js';
 import { methodDraft, draftAbout } from '../core/methodDraft.js';
 import { draftFacts } from './reportStep.js';
+import { firstCodingField, isMousePress } from './coding/firstCodingField.js';
 import { inOutSvg } from './coding/helpDrawings.js';
 import { memoWhen } from './memoBlock.js';
 import { byLine } from '../core/memos.js';
@@ -114,13 +115,19 @@ function routeSteps(container) {
 // (the step in the list, or Next, so Enter walks on), and the arrival is
 // said: "Step 4 of 8, Generating initial themes." Where what was pressed
 // is gone (Next at the last step), focus goes to the step's title.
-export function arriveAt(container, open, at) {
+//
+// Plan 4 week 4 (19-user walk, option A): a mouse press that arrives on a
+// coding step leaves the cursor in the field where coding starts, so the
+// first code is typed at once. A keyboard press keeps the focus where it
+// was, so Enter walks on.
+export function arriveAt(container, open, at, { byMouse = false } = {}) {
   const announce = $('#announce', container) ?? document.getElementById('announce');
   const before = announce?.textContent ?? '';
   open(at);
   if (globalThis.scrollY > 0) globalThis.scrollTo(0, 0);
   const pressed = document.activeElement;
   if (!pressed || pressed === document.body || pressed.hidden || !container.contains(pressed)) $('#stepName', container)?.focus({ preventScroll: true });
+  if (byMouse) firstCodingField(container)?.focus({ preventScroll: true });
   if (!announce) return;
   const of = $('#stepOf', container)?.textContent ?? '';
   const name = $('#stepName', container)?.textContent ?? '';
@@ -129,15 +136,16 @@ export function arriveAt(container, open, at) {
 }
 
 export function wireRoute(container, onStep, onOverview) {
-  const go = (at) => arriveAt(container, onStep, at);
+  const goBy = (event) => (at) => arriveAt(container, onStep, at, { byMouse: isMousePress(event) });
   // Re-read of round 21: a jump forward in the step list asks as Next does
   // (once per step, never blocks); going back never asks.
   for (const button of $$('.routeStep', container)) {
-    button.onclick = () => {
+    button.onclick = (event) => {
+      const go = goBy(event);
       const at = Number(button.dataset.step);
       const current = Number($('.routeStep[aria-current]', container)?.dataset.step ?? -1);
       const next = $('#nextStep', container);
-      if (next && at > current && warnBeforeNext(container, next, current, () => go(at))) return;
+      if (next && at > current && warnBeforeNext(container, next, current, (pressed) => goBy(pressed)(at))) return;
       go(at);
     };
   }
@@ -145,12 +153,13 @@ export function wireRoute(container, onStep, onOverview) {
   if (!toggle) return;
   toggle.onclick = onOverview;
   const next = $('#nextStep', container);
-  next.onclick = () => {
+  next.onclick = (event) => {
+    const go = goBy(event);
     const current = Number($('.routeStep[aria-current]', container)?.dataset.step ?? -1);
     // A round that is due takes the slot (round 77): it names where it goes.
     const at = next.dataset.to ? Number(next.dataset.to) : nextBuilt(routeSteps(container), current);
     if (at < 0) return;
-    if (warnBeforeNext(container, next, current, () => go(at))) return;
+    if (warnBeforeNext(container, next, current, (pressed) => goBy(pressed)(at))) return;
     go(at);
   };
 }

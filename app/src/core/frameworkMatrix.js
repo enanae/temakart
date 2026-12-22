@@ -1,4 +1,4 @@
-// Epic D0, framework method: the framework matrix (Gale and colleagues
+// Epic D0, framework method: the framework matrix (Gale et al.
 // 2013). One row per student, one column per code of the working
 // analytical framework, and in each cell a short summary the person
 // writes while charting. Codes are grouped by theme (category): the
@@ -13,7 +13,7 @@ export const SUMMARY = 'summary';
 
 // Design round 64 (F7): the study's questions are the first columns of the
 // framework, above the codes. Rapid qualitative analysis (Hamilton 2013;
-// Gale and colleagues 2019) charts a summary per case and question or
+// Gale et al. 2019) charts a summary per case and question or
 // domain without line-by-line coding; with a few fixed questions, they are
 // the natural framework. A question column is a label 'question:<text>'.
 export const QUESTION_COLUMN = 'question:';
@@ -110,7 +110,7 @@ export class FrameworkMatrix {
 // With answers, the questions are one more sheet ({ byQuestion: true,
 // codes: question columns }); charting can start there, before any code.
 // Returning-user walk (9 Dec, cause 1): it comes last, so the framework's
-// own themes lead once they exist (Gale and colleagues 2013: one chart per
+// own themes lead once they exist (Gale et al. 2013: one chart per
 // theme, students by codes).
 export function matrixSheetsOf(project, answers = null) {
   const codes = project.codeNames();
@@ -155,7 +155,7 @@ export function ownWordsOf(answers) {
   return words > 0 && words < OWN_WORDS_BELOW ? text : null;
 }
 
-// Plan 4, week 3 (teachers, two rounds; Gale and colleagues 2013: charting
+// Plan 4, week 3 (teachers, two rounds; Gale et al. 2013: charting
 // summarises): a cell is charted only when it holds a summary in the
 // researcher's words. The student's own words of a short answer still
 // show in the cell, but do not count; nor does a summary copied word for
@@ -258,7 +258,7 @@ export function sheetNames(names) {
   });
 }
 
-// The spreadsheet: one sheet per theme, as Gale and colleagues lay it
+// The spreadsheet: one sheet per theme, as Gale et al. lay it
 // out, and an About sheet. Returns { sheets, texts } (texts for the check
 // before export).
 export function matrixWorkbook(project, context) {
@@ -276,7 +276,7 @@ export function matrixWorkbook(project, context) {
   ] }));
   sheets.push({ name: 'About', rows: [
     ['About', ''],
-    ['Framework matrix', 'One sheet per theme, one row per student with at least one code of the theme, one column per code. Each cell is the researcher’s summary of what the student said about the code (charting, Gale and colleagues 2013).'],
+    ['Framework matrix', 'One sheet per theme, one row per student with at least one code of the theme, one column per code. Each cell is the researcher’s summary of what the student said about the code (charting, Gale et al. 2013).'],
     ...(tables.some((t) => t.byQuestion) ? [['By question', 'One column per question of the study. Each cell is the researcher’s summary of the student’s answer to the question, charted without line-by-line coding (rapid qualitative analysis, Hamilton 2013).']] : []),
     ['Empty cell', 'The student’s answers have no such code (not indexed).'],
     ['Text in quotation marks', `The student’s own words: their answers with the code have fewer than ${OWN_WORDS_BELOW} words, so they stand in the cell until a summary is written. They do not count as charted.`],

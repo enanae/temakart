@@ -155,7 +155,7 @@ function drawingHtml(ws, a, b) {
   const together = pairsOf(ws, thingsOf(project), 'category').map((p) => ({ a: valueOf(p.a), b: valueOf(p.b), both: p.both }));
   const relations = project.relations.relations.map((r) => ({ from: valueOf(r.from), words: r.words, to: valueOf(r.to) }));
   const core = hasCoreCategory(project.method) ? valueOf(project.relations.core) || null : null;
-  return `<p class="small">Press two categories: the first is A. Grey lines: mentioned in the same answer, not a relation.</p>
+  return `<p class="small">Press two ${groupWords(project.method).many}: the first is A. Grey lines: mentioned in the same answer, not a relation.</p>
     ${pickMapHtml(nodes, together, relations, { a: valueOf(a), b: valueOf(b) }, core, a && b && !relationOfPair(project, a, b) ? wordsPickHtml(ws) : '')}`;
 }
 
@@ -167,7 +167,7 @@ function compareHtml(ws, things) {
     <button class="btn small" id="relateSwap" data-focus="relateSwap"${a && b ? '' : ' disabled'}>Swap A and B</button>
     ${pickHtml('relateB', 'B', things, b)}</div>${pairsHtml(ws, things, a, b)}`;
   const head = `<h3 id="compareTitle">1. Compare two ${groupWords(project.method).many} or codes</h3>
-    <p data-help="">${onDrawing(project) ? 'Press two categories on the drawing' : 'Choose two codes or categories'}. You see the answers that have only A, only B, or both, and how many students said each.</p>${picks}`;
+    <p data-help="">${onDrawing(project) ? `Press two ${groupWords(project.method).many} on the drawing` : `Choose two codes or ${groupWords(project.method).many}`}. You see the answers that have only A, only B, or both, and how many students said each.</p>${picks}`;
   if (!a || !b) return head;
   if (valueOf(a) === valueOf(b)) return `${head}<p class="small">Choose two different ones.</p>`;
   const inA = answersOf(project, a);

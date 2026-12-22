@@ -5,6 +5,7 @@
 // the researcher makes; the app never says that anything is saturated.
 // Nothing of this shows on the coding screen (19-user walk, 4 December
 // 2026: a counter there read as a signal to stop).
+import { shareWords } from '../../core/share.js';
 import { hlName } from '../highlight.js';
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
@@ -387,7 +388,7 @@ export function renderSaturationTab(body, ws) {
   // and how much of the material it covers, so a curve that falls after a
   // few per cent of the answers does not read as saturation reached.
   const total = ws.answers?.length ?? 0;
-  const cover = curve.answers && total ? `After ${curve.answers.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} answers (${Math.max(1, Math.round((100 * curve.answers) / total))}%). ` : '';
+  const cover = curve.answers && total ? `After ${curve.answers.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} answers (${shareWords(curve.answers, total)}). ` : '';
   const head = `<h${gt ? 3 : 2}>${gt ? 'New codes' : 'Code saturation: new codes'} per ${step} answers coded</h${gt ? 3 : 2}>${gt ? '<p class="small">Code counts, not theoretical saturation: Charmaz (2014) judges saturation by the properties of categories, above.</p>' : ''}<p class="small" id="satCaption">${cover}Evidence for an argument, not a verdict. Press a bar to see the answers that brought its new codes.</p><div data-help="Saturation curve (new codes)">${CAPTION}</div>`;
   if (!curve.answers) {
     body.innerHTML = `<div class="box satStep">${head}<div class="empty"><p>The chart appears once you have coded answers in ${esc(ws.routeNav.nameOf(['readCode'], '“Read and code”'))}.</p></div></div>`;

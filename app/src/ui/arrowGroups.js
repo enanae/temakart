@@ -9,7 +9,7 @@
 // A table of results marks its cell buttons data-arrow-cell and gives the
 // group data-columns, so up and down move by a row (screen limits, 6 Dec:
 // Counts per code per group was 18 Tab stops for 3 codes).
-const ITEMS = ':scope > button, :scope > details > button, :scope > [data-arrow-item] > button, :scope [data-arrow-cell]';
+const ITEMS = ':scope > button, :scope > details > button, :scope > [data-arrow-item] > button, :scope > [data-arrow-item] > .nav > button, :scope [data-arrow-cell]';
 
 function itemsOf(group) {
   return [...group.querySelectorAll(ITEMS)].filter((item) => !item.disabled && item.offsetParent !== null);

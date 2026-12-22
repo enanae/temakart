@@ -127,6 +127,7 @@ export class CodingWorkspace {
     const first = this.routeNav.firstTab() ?? { tab: 'code' };
     this.tab = opening ? (opening === 'memos' ? 'memos' : 'home') : first.tab;
     this.openedHere = null; // the answer whose similar answers are open just now
+    this.nearInFull = new Set(); // similar answers shown in full in the list
     this.categoryView = 'board';
     this.wordsView = 'counts'; // epic C5: the Words step shows counts or the concordance
     if (first.view) this.setView(first.tab, first.view);
@@ -166,12 +167,14 @@ export class CodingWorkspace {
   }
 
   // The closest answers from other students, best first: [[index, similarity]].
+  // While a first sample is open they come from the sample only (plan 4
+  // week 4), so a code applied to one counts towards the sample being coded.
   similarTo(i) {
     if (!this.hasMeaning) return [];
     const own = this.answers[i].personId;
     const set = this.nonAnswerIndexes(); // design round "Short answers and non-answers"
     return this.answers
-      .map((a, j) => [j, a.personId === own || set.has(j) ? -Infinity : dot(this.vectors[i], this.vectors[j])])
+      .map((a, j) => [j, a.personId === own || set.has(j) || !this.inSample(a.personId) ? -Infinity : dot(this.vectors[i], this.vectors[j])])
       .filter(([, s]) => s > -Infinity)
       .sort((a, b) => b[1] - a[1])
       .slice(0, SIMILAR_SHOWN);
@@ -411,6 +414,7 @@ export class CodingWorkspace {
     this.current = i;
     this.notRelevantOpen = false;
     this.openedHere = keepSimilar ? i : null; // else similar answers seal again for the next answer
+    this.nearInFull.clear();
     this.peekCode = null;
     this.part = null;
     if (this.memoWriting?.key.startsWith('answer|')) this.memoWriting = null;

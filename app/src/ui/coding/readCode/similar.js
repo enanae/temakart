@@ -40,6 +40,11 @@ function hiddenWhy(ws) {
   return fromWords ? 'Similar answers are kept out of the way until you ask for them.' : 'Similar answers are hidden while you code blind, so your own view forms before the computer\'s.';
 }
 
+// The Help text on them while they are hidden.
+export function hiddenHelpHtml(ws) {
+  return `<p data-help="Similar answers">${hiddenWhy(ws)} Showing them is always allowed and is written in the audit trail. “Similar answers” shows them for this answer; “Show from now on”, beside them, keeps them shown.</p>`;
+}
+
 // A similar answer as it shows in the project (placeholders and all),
 // with the sentence closest to the answer being coded underlined and its
 // coded segments marked. A one-sentence answer is shown whole, with no
@@ -67,8 +72,7 @@ export function similarBox(ws, inPanel = false) {
       <p data-help="Similar answers">Coders in a reliability test work under the same conditions, from the written codebook (Neuendorf 2017). Similar answers come back once the sample is coded and compared.</p></div>`;
   }
   if (!ws.similarVisible) {
-    return `<div class="sealed"><button class="btn small show showHide" id="openHere" data-focus="openHere">Show similar answers</button>
-      <p data-help="Similar answers">${hiddenWhy(ws)} Showing them is always allowed and is written in the audit trail. “Show similar answers” shows them for this answer; “Show from now on”, beside them, keeps them shown.</p></div>`;
+    return `<div class="sealed"><button class="btn small show showHide" id="openHere" data-focus="openHere">Show similar answers</button>${hiddenHelpHtml(ws)}</div>`;
   }
   if (!ws.hasMeaning) return readyLineHtml(ws, '', { waiting: true });
   const near = codeNeighbours(ws);
@@ -79,8 +83,10 @@ export function similarBox(ws, inPanel = false) {
   const list = ws.similarTo(why.open ? whyCentre(ws) : ws.current);
   const here = ws.answer(why.open ? whyCentre(ws) : ws.current).text;
   const apply = codeToApply(ws);
-  const cards = list.map(([j, similarity], k) => `<div class="nearCard" data-arrow-item><button class="card plain" data-go="${j}" data-from-similar data-focus="similar-${k}">
-      <span class="t clip">${nearHtml(ws, ws.answer(j), here)}</span><small><span class="nearNo" aria-hidden="true">${k + 1}</span>${why.open ? similarity.toFixed(2) : closenessLabel(similarity)} · ${esc(ws.studentName(j))}${why.open ? ` · ${sharedLine(ws, j)}` : ''}</small></button>${applyHtml(ws, apply, j, k)}</div>`).join('');
+  const cards = list.map(([j, similarity], k) => {
+    const meta = `${why.open ? similarity.toFixed(2) : closenessLabel(similarity)} · ${esc(ws.studentName(j))}${why.open ? ` · ${sharedLine(ws, j)}` : ''}`;
+    return nearCardHtml(ws, { j, k, focus: `similar-${k}`, here, meta, decisions: applyHtml(ws, apply, j, k) });
+  }).join('');
   const blind = ws.project.help !== HELP.WHILE;
   const seal = !blind ? '' : ws.project.similarOpen
     ? '<button class="btn small show showHide" id="sealAgain" data-focus="sealAgain">Hide again</button>'
@@ -88,7 +94,7 @@ export function similarBox(ws, inPanel = false) {
   const whyButton = `<button class="btn small show${why.open ? ' on' : ''}" id="whyThese" data-focus="whyThese" aria-pressed="${why.open}">Why these?</button>`;
   // Design round 51: the one place where the computer's similar answers meet
   // the person's coding, so its "Can mislead" line is said here.
-  const note = `<p class="small nearNote" data-computer="similar">${list.some(([j]) => hasSentences(ws.answer(j).text)) ? 'Underlined: the sentence with most words in common. ' : ''}Press one to open it.</p><p class="small misleadLine">${esc(misleadLine('similar'))}</p>`;
+  const note = `<p class="small nearNote" data-computer="similar">${list.some(([j]) => hasSentences(ws.answer(j).text)) ? 'Underlined: the sentence with most words in common. ' : ''}${pressHint(ws)}${sampleHint(ws)}</p><p class="small misleadLine">${esc(misleadLine('similar'))}</p>`;
   // Design round 32: in the panel the tab names the view, so the note and
   // its buttons share the space beside the picture; no row of its own.
   const top = inPanel
@@ -96,7 +102,7 @@ export function similarBox(ws, inPanel = false) {
     : `<div class="sideHead"><h2>Similar answers</h2>${whyButton}${seal}</div>
     <div class="nearTop">${note}`;
   const centre = centreSwitch(ws);
-  return `<div class="similarOpen">${centre}${top}<p data-help="Similar answers">Press a similar answer to open it${apply ? `, or apply code “${esc(apply)}” to it` : ''}. Closer to the middle of the picture is more similar. “Why these?” shows how close each one is and the words it shares.${startsFromCodebook(ws.project.method) ? ' Read them for answers that do not fit your codes too, not only for ones that confirm them (Hsieh and Shannon 2005).' : ''}</p><div class="nearMap" id="nearMap"></div></div>
+  return `<div class="similarOpen">${centre}${top}<p data-help="Similar answers">${helpOnPress(ws, apply)} Closer to the middle of the picture is more similar. “Why these?” shows how close each one is and the words it shares.${startsFromCodebook(ws.project.method) ? ' Read them for answers that do not fit your codes too, not only for ones that confirm them (Hsieh and Shannon 2005).' : ''}</p><div class="nearMap" id="nearMap"></div></div>
     ${why.open ? whyHtml(ws, list) : ''}
     <div class="cards" data-arrows role="group" aria-label="Similar answers">${cards}</div></div>`;
 }
@@ -117,11 +123,10 @@ function centreSwitch(ws) {
 // The similar answers centred on a code: not coded yet, closest first,
 // each decided by the person (Apply code or Not this) or opened to read.
 // Where the method reads each answer before coding it (design round 56),
-// an answer is opened, not coded from the list.
+// an answer is decided once it is shown in full.
 function nearCodeBox(ws, { code, source, items }) {
   const hasDefinition = Boolean(ws.project.codeCards.of(code).definition.trim());
-  const decides = !readsBeforeCoding(ws.project.method);
-  const how = `Not coded yet, closest first to ${esc(searchedWith(hasDefinition, source.coded))}. ${decides ? 'You decide each one, or press it to open it.' : 'Press one to open it.'}`;
+  const how = `Not coded yet, closest first to ${esc(searchedWith(hasDefinition, source.coded))}. ${readsInPlace(ws) ? pressHint(ws) : 'You decide each one, or press it to open it.'}${sampleHint(ws)}`;
   const head = `<div class="similarOpen">${centreSwitch(ws)}<div class="nearTop"><div class="sideHead inPanel"><p class="small nearNote">${how}</p><p class="small misleadLine">${esc(misleadLine('similar'))}</p></div><div class="nearMap" id="nearMap"></div></div></div>`;
   if (source.state && source.state !== 'ready') return `${head}<p class="small">${source.error ? `The search stopped: ${esc(source.error)}` : `Finding answers close to “${esc(code)}”…`}</p>`;
   if (!items.length) return `${head}<p class="small">Every answer close to “${esc(code)}” is coded or set aside with Not this.</p>`;
@@ -129,19 +134,45 @@ function nearCodeBox(ws, { code, source, items }) {
     const others = (item.same?.length ?? 1) - 1;
     const here = item.nearest !== undefined ? ws.answer(item.nearest).text : '';
     const meta = [item.similarity !== undefined ? closenessLabel(item.similarity) : null, ws.studentName(item.index), others ? `and ${others} more with the same words` : null].filter(Boolean).map(esc).join(' · ');
-    const buttons = decides ? `<div class="nav"><button class="btn small apply" data-near-apply="${k}" data-focus="near-apply-${k}">Apply code “${esc(code)}”</button><button class="btn small" data-near-not="${k}" data-focus="near-not-${k}">Not this</button></div>` : '';
-    return `<div class="nearCard" data-arrow-item><button class="card plain" data-go="${item.index}" data-from-similar data-focus="near-${k}"><span class="t clip">${nearHtml(ws, ws.answer(item.index), here)}</span><small><span class="nearNo" aria-hidden="true">${k + 1}</span>${meta}</small></button>${buttons}</div>`;
+    const decisions = `<button class="btn small apply" data-near-apply="${k}" data-focus="near-apply-${k}">Apply code “${esc(code)}”</button><button class="btn small" data-near-not="${k}" data-focus="near-not-${k}">Not this</button>`;
+    return nearCardHtml(ws, { j: item.index, k, focus: `near-${k}`, here, meta, decisions });
   };
   return `${head}<div class="cards" data-arrows role="group" aria-label="Answers close to “${esc(code)}”">${items.map(card).join('')}</div>`;
+}
+
+// Plan 4 week 4 (19-user walk, option B): where the method reads each
+// answer before coding it, a similar answer is shown in full in the list
+// first, and only then has its decisions. The answer being coded stays in
+// place, so the two are compared side by side.
+const readsInPlace = (ws) => readsBeforeCoding(ws.project.method);
+
+const pressHint = (ws) => (readsInPlace(ws) ? 'Press one to read it in full.' : 'Press one to open it.');
+
+// During a first sample the list holds the sample's answers only
+// (codingWorkspace.js, similarTo), and says so.
+const sampleHint = (ws) => (ws.project.activeSample ? ' From the first sample.' : '');
+
+function helpOnPress(ws, code) {
+  if (readsInPlace(ws)) return `Press a similar answer to read it in full here. Then ${code ? `apply code “${esc(code)}” to it, or open it to apply another` : 'open it to code it'}.`;
+  return `Press a similar answer to open it${code ? `, or apply code “${esc(code)}” to it` : ''}.`;
+}
+
+// One similar answer in either list. decisions: its buttons, as HTML.
+export function nearCardHtml(ws, { j, k, focus, here, meta, decisions }) {
+  const inPlace = readsInPlace(ws);
+  const inFull = inPlace && ws.nearInFull.has(j);
+  const press = inPlace ? `data-near-full="${j}" aria-expanded="${inFull}"` : `data-go="${j}" data-from-similar`;
+  const card = `<button class="card plain" ${press} data-focus="${focus}">
+      <span class="t${inFull ? '' : ' clip'}">${nearHtml(ws, ws.answer(j), here)}</span><small><span class="nearNo" aria-hidden="true">${k + 1}</span>${meta}</small></button>`;
+  const open = inFull ? `<button class="btn small" data-go="${j}" data-from-similar data-focus="open-${focus}">Open the answer</button>` : '';
+  const buttons = inPlace && !inFull ? '' : `${decisions}${open}`;
+  return `<div class="nearCard" data-arrow-item>${card}${buttons ? `<div class="nav">${buttons}</div>` : ''}</div>`;
 }
 
 // Shape check (6 Dec 2026), "make a theme of answers I have confirmed":
 // the code applied last to this answer can be applied to a similar answer
 // in place, without opening it ("Apply code", as in ATLAS.ti).
-// Design round 56: not where coding is the researcher's own reading
-// (readsBeforeCoding): a similar answer is opened and read instead.
 export function codeToApply(ws) {
-  if (readsBeforeCoding(ws.project.method)) return null;
   const codes = ws.project.codes.codesOf(ws.answer(ws.current).id);
   return codes.length ? codes[codes.length - 1] : null;
 }
@@ -152,9 +183,17 @@ function applyHtml(ws, code, j, k) {
   return `<button class="btn small apply" data-apply="${j}" data-focus="apply-${k}" title="${has ? `Coded “${esc(code)}”` : `Apply code “${esc(code)}”`}"${has ? ' disabled' : ''}>${has ? `Coded “${esc(code)}”` : `Apply code “${esc(code)}”`}</button>`;
 }
 
+// An answer shown in full can push its decisions below the window; the page
+// scrolls just enough to show them, unless the answer is taller than it.
+export function bringDecisionsIntoView(j) {
+  const entry = $(`#tabBody [data-near-full="${j}"][aria-expanded="true"]`)?.closest('.nearCard');
+  if (entry && entry.offsetHeight < innerHeight) entry.scrollIntoView({ block: 'nearest' });
+}
+
 // The small map beside the similar answers: this answer in the middle,
 // each similar answer numbered as in the list, as far out as it differs.
-export function drawNear(body, ws) {
+// onPick(index): a dot was pressed.
+export function drawNear(body, ws, onPick) {
   const box = $('#nearMap', body);
   if (!box) return;
   const near = codeNeighbours(ws);
@@ -162,7 +201,7 @@ export function drawNear(body, ws) {
     drawNearMap(box, {
       centre: searchVector(null, ws.indexesWith(near.code).map((i) => ws.vectors[i])),
       near: near.items.map(({ index }) => ({ i: index, vector: ws.vectors[index] })),
-      onPick: (j) => ws.go(j, { fromSimilar: true }),
+      onPick,
     });
     return;
   }
@@ -170,7 +209,7 @@ export function drawNear(body, ws) {
   drawNearMap(box, {
     centre: ws.vectors[centre],
     near: ws.similarTo(centre).map(([j]) => ({ i: j, vector: ws.vectors[j] })),
-    onPick: (j) => ws.go(j, { fromSimilar: true }),
+    onPick,
   });
 }
 

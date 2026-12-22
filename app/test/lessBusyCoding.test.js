@@ -20,7 +20,7 @@ test('the same student\'s answers are page tabs, not full texts', () => {
 });
 
 test('similar answers are clipped around an underlined sentence', () => {
-  assert.match(src, /class="t clip">\$\{nearHtml\(/);
+  assert.match(src, /' clip'\}">\$\{nearHtml\(/);
   assert.match(src, /shownHtml\(ws\.project, item, decorate\)/, 'placeholders still apply in the cut text');
   assert.match(css, /\.card \.clip\{[^}]*max-height/);
 });

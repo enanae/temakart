@@ -92,7 +92,7 @@ test('the warning says what the method says about going on (week 4)', async () =
 
 test('each method’s answer names its source, and the cost where the source names one', () => {
   assert.match(methodSays({ id: 'ta', kind: 'reflexive' }, 'read').says, /^Braun and Clarke 2021: the phases are recursive/);
-  assert.match(methodSays({ id: 'fw', kind: 'gale' }, 'read').says, /^Gale and colleagues 2013/);
+  assert.match(methodSays({ id: 'fw', kind: 'gale' }, 'read').says, /^Gale et al. 2013/);
   assert.match(methodSays({ id: 'qca', kind: 'graneheim' }, 'read').says, /^Graneheim, Lindgren and Lundman 2017/);
   assert.match(methodSays({ id: 'gt', kind: 'constructivist' }, 'code').says, /^Charmaz 2014/);
   assert.deepEqual(methodSays({ id: 'quant', kind: 'krippendorff' }, 'hypotheses').go, 'Go on without them');

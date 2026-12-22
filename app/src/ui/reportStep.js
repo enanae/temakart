@@ -23,7 +23,7 @@ import { rulesFor, JUDGES } from '../core/kindRules.js';
 import { piecesOfAnswer, piecesText, quotePieces, wordsIn } from '../core/quotes.js';
 import { placementsOf, endsOf } from '../core/propertyAnswers.js';
 import { methodDraft, checklistOf, draftText, placesToWrite } from '../core/methodDraft.js';
-import { stepProgress, isStarted, isView } from './stepProgress.js';
+import { reportStateHtml, stepsNotStarted } from './reportState.js';
 import { toolOn, routeOf } from '../core/route.js';
 import { VERSION_NAME } from './version.js';
 import { exportsHtml, wireExports } from './reportExports.js';
@@ -211,16 +211,6 @@ export function draftFacts(ws, { light = false } = {}) {
   };
 }
 
-// Design round 33: the route's steps before the report that hold no work,
-// for the draft's closing bracket. Steps that only show something (a
-// table, a chart) are left out: looking at them leaves nothing to report.
-function stepsNotStarted(ws) {
-  const steps = ws.routeNav?.steps ?? [];
-  return steps.filter((step) => step.home && step.number && step.tool !== 'report' && !isView(step.tool))
-    .filter((step) => { try { return !isStarted(stepProgress(ws, step)); } catch { return false; } })
-    .map((step) => step.label);
-}
-
 function draftHtml(ws) {
   const sentences = methodDraft(ws.project, draftFacts(ws));
   const edited = ws.project.report.draft;
@@ -253,10 +243,10 @@ export function renderReportStep(body, ws) {
       <section class="reportProduct condense" aria-label="${esc(label)}">${condenseHtml(ws)}</section>
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>`
     : writesHere(ws) ? `<div class="report2">
-      <section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>
+      <section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${countsSwitchHtml(ws)}</div>${reportStateHtml(ws)}${productHtml(ws, context)}</section>
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>
       <p data-help="Analysis">Under each of your ${esc(ws.project.method?.called ?? 'themes')}, write what it shows, with its quotes inside the text (Braun and Clarke 2006: extracts embedded in an analytic narrative). The panel beside shows the one you are writing: Use as quote puts a coded answer where your cursor was; Use in the text copies a memo in as a paragraph you can edit, and the memo stays as written. Quotes stay linked to their answers, so placeholders from De-identify show in them. Findings as text, under Draft and exports, saves it all for Word.</p>`
-    : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${mainOf(ws.project) === MAIN.TABLES ? '' : countsSwitchHtml(ws)}</div>${productHtml(ws, context)}</section>`}
+    : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${mainOf(ws.project) === MAIN.TABLES ? '' : countsSwitchHtml(ws)}</div>${reportStateHtml(ws)}${productHtml(ws, context)}</section>`}
     ${condensing(ws) ? '' : `${showsTable(ws) ? '<div class="nav"><button class="btn show" id="reportTable" data-focus="reportTable">Analysis table</button></div>' : ''}`}</div>`;
   wireReport(body, ws);
   if (writesHere(ws)) wireWriting(body, ws, answersOf(ws), (answerId) => openQuoted(ws, { answerId, from: 0 }));

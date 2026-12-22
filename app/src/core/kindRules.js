@@ -23,7 +23,7 @@
 //             beside the answers before Compare groups: abductive analysis
 //             reads variation and context while casing (Timmermans and
 //             Tavory 2012); the framework method charts with the case's
-//             attributes in view (Gale and colleagues 2013). Elsewhere the
+//             attributes in view (Gale et al. 2013). Elsewhere the
 //             groups stay hidden until Compare groups (blind coding).
 //   newCodes  true when a code made after answers were read reopens
 //             those answers (kinds that code against a codebook: the

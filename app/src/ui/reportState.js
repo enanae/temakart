@@ -1,0 +1,83 @@
+// Plan 4, week 4 (teachers' re-read, 21 Dec 2026): four of six kinds lost a
+// point on guards for one cause: "the step holds the information, but the
+// report forgets it". One line under the report's heading says what the
+// results rest on, in each step's own count (stepProgress.js), and which
+// steps hold no work yet. Nothing is judged and nothing blocks.
+import { esc } from './dom.js';
+import { plural } from './plural.js';
+import { codebookCounts } from '../core/overview.js';
+import { familiarisationProgress, stepCount, stepProgress, isStarted, isView, unitOf } from './stepProgress.js';
+import { condenses } from './coding/meaningUnitsView.js';
+import { unitCounts } from '../core/meaningUnits.js';
+
+const number = (n) => n.toLocaleString('en-GB');
+const MOST_NAMED = 4; // more steps than this are counted, not named
+
+const stepsBefore = (ws) => (ws.routeNav?.steps ?? []).filter((step) => step.home && step.number && step.tool !== 'report');
+
+// The route's steps before the report that hold no work. Steps that only
+// show something (a table, a chart) are left out (design round 33):
+// looking at them leaves nothing to report.
+export function stepsNotStarted(ws) {
+  return stepsBefore(ws).filter((step) => !isView(step.tool))
+    .filter((step) => { try { return !isStarted(stepProgress(ws, step)); } catch { return false; } })
+    .map((step) => step.label);
+}
+
+// "0 of 10 categories saturated": the steps whose source names an end that
+// is not reached yet. The matrix gives its own count in the report.
+function openCounts(ws) {
+  return stepsBefore(ws).filter((step) => step.tool !== 'frameworkMatrix').map((step) => {
+    try {
+      const count = stepCount(ws, step);
+      return count?.verb && count.done < count.of ? `${number(count.done)} of ${number(count.of)} ${unitOf(count)} ${count.verb}` : '';
+    } catch { return ''; }
+  }).filter(Boolean);
+}
+
+function readCount(ws) {
+  if (!stepsBefore(ws).some((step) => step.tool === 'familiarisation')) return '';
+  const { done, of, unit } = familiarisationProgress(ws);
+  return done && done < of ? `${number(done)} of ${number(of)} ${unit}s read` : '';
+}
+
+// Where the method keeps a codebook, a code is applied by its definition.
+function undefinedCount(ws) {
+  if (!stepsBefore(ws).some((step) => step.tool === 'codeCards')) return '';
+  const { codes, undefinedCodes } = codebookCounts(ws.project);
+  return undefinedCodes ? `${number(undefinedCodes)} of ${plural(codes, 'code')} without a definition` : '';
+}
+
+function condensedCount(ws) {
+  if (!condenses(ws)) return '';
+  const { units, condensed } = unitCounts({
+    answers: ws.answers.map((a) => ({ id: String(a.id), text: a.text })),
+    codes: ws.project.codes,
+    judgements: ws.project.judgements,
+    judged: ws.project.judgedAnswers ?? ws.project.readAnswers,
+  });
+  return units && condensed < units ? `${number(condensed)} of ${number(units)} meaning units condensed` : '';
+}
+
+function missingCriterion({ method, selection }) {
+  return method?.kind === 'mayringInductive' && !selection?.criterion?.trim() ? 'no selection criterion written' : '';
+}
+
+function uncomparedCoding({ coders }) {
+  return coders.recode && !coders.partner ? 'second coding not compared with the first yet' : '';
+}
+
+// The facts, in the order of the route; empty when every step is finished.
+export function reportFacts(ws) {
+  const idle = stepsNotStarted(ws);
+  const named = idle.length > MOST_NAMED ? `not started: ${idle.length} of ${stepsBefore(ws).length} steps` : `not started: ${idle.join(', ')}`;
+  return [missingCriterion(ws.project), readCount(ws), undefinedCount(ws), condensedCount(ws), ...openCounts(ws), uncomparedCoding(ws.project), idle.length ? named : ''].filter(Boolean);
+}
+
+export function reportStateHtml(ws) {
+  if (!ws.project.codes.byAnswer.size) return ''; // nothing to rest on yet
+  const facts = reportFacts(ws);
+  if (!facts.length) return '';
+  const said = facts.join(' · ');
+  return `<p class="small reportState">${esc(said[0].toUpperCase() + said.slice(1))}</p>`;
+}
