@@ -41,7 +41,7 @@ function chooseHtml(ws, counts) {
     <p class="small"><b>${plural(focused.chosen.length, 'focused code')}</b>${grouped ? ` · ${plural(grouped, 'code')} grouped under them` : ''} · ${plural(counts.length, 'initial code')}${shown ? '' : ', A to Z'} ${countsSwitchHtml(ws)}</p>
     <div class="focusSplit">
       <div><ul class="focusList" data-arrows aria-label="Initial codes">${rows}</ul>
-      ${all ? '' : `<button class="btn small" id="focusAll" data-focus="focusAll">Show all ${counts.length} codes</button>`}</div>
+      ${all ? '' : `<button class="btn small show" id="focusAll" data-focus="focusAll">Show all ${counts.length} codes</button>`}</div>
       ${codeView(ws, shownCode(ws, counts), counts)}
     </div>`;
 }

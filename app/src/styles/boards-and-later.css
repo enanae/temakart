@@ -18,7 +18,8 @@
 .catTiles + .boardWrap .cats{grid-template-columns:1fr}
 .catTile{min-height:56px;display:grid;gap:2px;align-content:start;padding:6px 10px;font-size:var(--t-foot);border-radius:var(--r);background:color-mix(in srgb,var(--hl,var(--panel)) 30%,var(--paper))}
 .catTile .catTileName{justify-self:start;font-weight:600;text-align:left}
-.catTile .catTileName[aria-pressed="true"],.reviewColName[aria-pressed="true"]{background:var(--shown)}
+.catTile .catTileName[aria-pressed="true"],.reviewColName[aria-pressed="true"]{background:var(--shown);border-color:var(--ink)}
+.catTile:has(> .catTileName[aria-pressed="true"]),.reviewTile.open{outline:1px solid var(--ink)} /* light blue among five highlighters is easy to miss, so the open tile has an edge too */
 .catTile.newTile,.reviewTile.newTile{grid-column:1 / -1;min-height:0;background:none;border:1px solid var(--line)}
 .newTile .newTheme{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;margin:0}
 .newTile .newTheme > .field{flex:1 1 auto}
@@ -51,7 +52,7 @@
 .reportSide .sideHead h2{margin:0;font-size:var(--t-title3)}
 .reportSide .sideList{margin-top:4px}
 .analysis{display:grid;gap:10px}
-.analysisText{width:100%;font:inherit;font-size:var(--t-body);line-height:1.55;min-height:3.2em}
+.analysisText{width:100%;font:inherit;font-size:var(--t-body);line-height:1.55;min-height:3.2em;padding:10px 12px}
 .placedQuote{margin:0 0 0 12px}
 .placedQuote blockquote{border-left-color:var(--hl,var(--yellow))}
 .placedQuote.flash blockquote{background:var(--panel);transition:background var(--m-mark) var(--ease-in)}
@@ -397,11 +398,11 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .moveSlot{min-height:36px;display:flex;align-items:center}
 .moveHereLine{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
 /* R16-F, over-budget screens (9 Dec): the Method sheet is a modal side sheet
-   while it lies over the work (ui/modalSheet.js): a scrim under it dims the
-   work behind (Material 3, modal side sheet). */
+   while it lies over the work (ui/modalSheet.js): a scrim under it sets the work
+   back (Material 3, modal side sheet); white, as the app has no dark grounds. */
 .sheetScrim{display:none}
 @media (min-width:861px) and (max-width:1719px){
-  .sheetScrim:not([hidden]){display:block;position:fixed;inset:0;z-index:39;background:rgba(20,30,40,.32)}
+  .sheetScrim:not([hidden]){display:block;position:fixed;inset:0;z-index:39;background:rgba(255,255,255,.65)}
 }
 
 /* Story B8 (design round 64): meaning units between the answer and the code
@@ -451,6 +452,7 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
   .stepRule.full .srBar > span{background:var(--green)}
   .stepRule .srTick{color:var(--green);font-weight:700}
   /* It hangs under the buttons, right-aligned, outside the row's flow, so the title row never drops or grows (stillness). */
+  #stepHead{padding-bottom:14px} /* room for that line above the rule under the header, on every step (round 23) */
   .stepMoves:has(.stepRule){position:relative}
   .stepMoves .stepRule{position:absolute;right:0;top:calc(100% + 3px)}
   .work:has(.stepRule) #progress{display:none} /* backlog 1.9: one count per step; the line carries it */
@@ -505,7 +507,7 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 .cmpTop>div:has(>.coderTop){flex:1}.coderTop{display:flex;flex-wrap:wrap;gap:0 40px;align-items:end}.coderTop .hdAlpha{width:380px}
 /* D3 part 2, round 76: "Find a step, code or action" (command palette). A modal dialog near the top, like the palettes in VS Code and GitHub; the page dims as behind the Method sheet. */
 .palette{padding:0;border:1px solid var(--line);border-radius:var(--r);width:min(560px,calc(100vw - 32px));margin:12vh auto auto;box-shadow:0 12px 40px rgba(20,30,40,.18);background:var(--paper)}
-.palette::backdrop{background:rgba(20,30,40,.32)}
+.palette::backdrop{background:rgba(255,255,255,.65)}
 .paletteBody{padding:16px;display:grid;gap:8px}
 .palette h2{font-size:var(--t-title3);margin:0}
 #paletteList{max-height:50vh;overflow-y:auto;overscroll-behavior:contain}
@@ -532,6 +534,6 @@ body:not(.keysInUse) .paletteOpen{display:none}
 .answerRead.withUnits .quote .sent{text-decoration:underline dotted var(--pencil);text-underline-offset:4px;text-decoration-skip-ink:none}
 .answerRead.withUnits .quote .sent:hover{background:var(--hover);border-radius:var(--r-s)}
 /* Week 6 (inspection cause 7): the chosen rule carries a tick at its right end, as an iOS inset list marks its choice; the source tag sits before it */
-.ruleSeg button .tag{margin-left:auto}
+.ruleSeg button .tag{margin-left:auto}.ruleSeg button:not(.on) .tag{--chip:var(--paper)}
 .ruleSeg button.on::after{content:"✓";font-weight:700;color:var(--ink);margin-left:8px}
 .ruleSeg button.on:not(:has(.tag))::after{margin-left:auto}

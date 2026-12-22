@@ -14,6 +14,9 @@ button:is(.code,.chip,.lineChip,.formJump,.formApart):focus-visible{outline:2px 
 .code[data-tint="2"]:not(.chosen,.lifted,[aria-expanded="true"]){background-image:linear-gradient(90deg,transparent 50%,color-mix(in srgb,var(--hl2) 40%,var(--paper)) 50%)}
 .tag{display:inline-block;max-width:100%;padding:0 8px;border:1px solid transparent;border-radius:var(--r-s);background:var(--chip,var(--fill));color:var(--ink);font:400 var(--t-foot)/20px "Figtree",system-ui,sans-serif;text-align:left}
 button.tag{border-color:var(--chipEdge,var(--pencil));cursor:pointer}
+/* The name of a theme that opens it (round 23): its own highlighter, so it is not read as one
+   of the white buttons beside it ("Move here"). */
+.themeName{--chipEdge:color-mix(in srgb,var(--hl) 60%,var(--ink));background:color-mix(in srgb,var(--hl) 45%,var(--paper));border-color:var(--chipEdge)}
 /* Selected: light blue is what is open or shown now, green is what you chose (the colours of
    4 Dec). A wash only: no bar, no thicker edge, so nothing changes size, and the ink ring
    stays the keyboard's. In a set that switches the view, chosen is the raised white part. */

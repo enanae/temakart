@@ -86,7 +86,7 @@ function groupUnderHtml(ws, category) {
 
 function codeItem(ws, code) {
   const chosen = ws.chosenCode === code || ws.pickedCodes().includes(code);
-  return `<button class="code${chosen ? ' chosen' : ''}"${codeTint(ws.project.categories, code)} draggable="true" data-drag="${esc(code)}" data-focus="code-${esc(code)}" aria-pressed="${chosen}">${esc(code)} <span class="count students" aria-label="${plural(codeCount(ws, code), 'student')}">${codeCount(ws, code)}</span></button>`;
+  return `<button class="code${chosen ? ' chosen' : ''}"${codeTint(ws.project.categories, code)} draggable="true" data-drag="${esc(code)}" data-focus="code-${esc(code)}" aria-pressed="${chosen}">${esc(code)}${ws.project.countsShown() ? ` <span class="count students" aria-label="${plural(codeCount(ws, code), 'student')}">${codeCount(ws, code)}</span>` : ''}</button>`;
 }
 
 // The new-category field stays in view however many codes there are (Ane,
@@ -228,6 +228,10 @@ function categoryCard(ws, category) {
   </div>`;
 }
 
+// How many students a category holds, only where the project shows student
+// counts (its Student counts setting, design round 55).
+const studentsNote = (ws, category) => (ws.project.countsShown() ? ` · ${ws.ofStudents(ws.categoryStudents(category).size)}` : '');
+
 // Plan 2, story B1 (9 Dec): every category is a tile in view (name,
 // counts, key 1-9), so no place to move a code to is off screen (Fitts
 // 1954); the category in focus shows its codes, definition and properties
@@ -235,8 +239,8 @@ function categoryCard(ws, category) {
 function tileHtml(ws, category, n, open) {
   const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length).length;
   return `<div class="catTile" role="listitem" data-drop="${category.id}" style="${hlStyle(category.colour)}">
-    <button class="btn small catTileName" data-cat-focus="${category.id}" data-focus="catFocus-${category.id}" aria-pressed="${open}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${esc(category.name)}</button>
-    <span class="small">${plural(codes, 'code')} · ${ws.ofStudents(ws.categoryStudents(category).size)}</span>
+    <button class="btn small themeName catTileName" data-cat-focus="${category.id}" data-focus="catFocus-${category.id}" aria-pressed="${open}"><kbd class="keysOnly" aria-hidden="true">${n < 9 ? n + 1 : ''}</kbd>${esc(category.name)}</button>
+    <span class="small">${plural(codes, 'code')}${studentsNote(ws, category)}</span>
     ${moveHereHtml(ws, category.id)}
   </div>`;
 }
@@ -257,10 +261,9 @@ function board(ws) {
 function defineRow(ws, category) {
   const g = groupWords(ws.project.method);
   const codes = category.codes.filter((code) => ws.project.codes.answersWith(code).length);
-  const students = ws.categoryStudents(category).size;
   return `<div class="defineRow" style="${hlStyle(category.colour)}">
     <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${g.One}" autocomplete="off"></div>
-    <p class="small">${codes.length ? `Codes: <span data-own>${codes.map(esc).join(', ')}</span>` : 'No codes yet'} · ${ws.ofStudents(students)}${ws.categoryQuestions?.(category) ? ` · ${ws.categoryQuestions(category)}` : ''}</p>
+    <p class="small">${codes.length ? `Codes: <span data-own>${codes.map(esc).join(', ')}</span>` : 'No codes yet'}${studentsNote(ws, category)}${ws.categoryQuestions?.(category) ? ` · ${ws.categoryQuestions(category)}` : ''}</p>
     ${aspectsHtml(ws, category, `What this ${g.one} is about, and where it ends`)}
   </div>`;
 }

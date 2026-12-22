@@ -299,8 +299,9 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .satTable th,.satTable td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line)}
 .satTable td:nth-child(2){text-align:right;white-space:nowrap}
 .satRows{display:grid;gap:8px}.satRows h3{margin:8px 0 0}
-.satRow{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 10px;border:1px solid var(--ink);border-radius:var(--r);background:var(--paper);font:600 var(--t-sub) "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
-.satRow[aria-expanded="true"]{background:var(--shown)}
+.satRow{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 10px;border:1px solid var(--ink);border-radius:var(--r);font:600 var(--t-sub) "Figtree",system-ui,sans-serif;cursor:pointer;text-align:left}
+.satRow:not(.themeName){background:var(--paper)}
+.satRow:is([aria-expanded="true"],[aria-pressed="true"]){background:var(--shown)}
 .satChanges ol{display:grid;gap:10px;padding-left:20px;margin:0}
 .satChanges h4{margin:4px 0 8px}
 .satSnippet{display:block;color:var(--soft);font-size:var(--t-sub);margin:4px 0}

@@ -28,9 +28,9 @@ export function varietyBar(ws) {
   // reading by maximum variation is an explanation, so it is read under
   // Help (design round 23); on the survey coding step it took the first
   // screen past its 75 words once the similar answers came.
-  return `<div class="variety"><span class="small"><b>Coverage of the variation</b><span class="srOnly">: ${esc(words)}</span></span>
+  return `<div class="variety"><span class="small"><b>Unread answers similar to one you have read</b><span class="srOnly">: ${esc(words)}</span></span>
     <div class="bar" aria-hidden="true"><i style="width:${Math.round(likeSeen * 100)}%"></i></div>
-    <p class="small" data-help="Coverage of the variation">“Next most different” (D) reads by maximum variation: you see the full range early.</p></div>`;
+    <p class="small" data-help="Unread answers similar to one you have read">“Next most different” (D) reads by maximum variation: you see the full range early. A full bar does not mean saturation.</p></div>`;
 }
 
 

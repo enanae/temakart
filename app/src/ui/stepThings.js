@@ -103,7 +103,7 @@ export function railThingsHtml({ label, things }, all = false) {
   // goes to the first unfinished thing after it (button rule, round 37).
   const next = things.find((t) => t.left > 0 && !t.current);
   const shown = all ? things : things.slice(0, SHOWN);
-  const more = things.length > SHOWN ? `<li><button class="btn small railThingsMore" data-things-all data-focus="thingsAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${things.length}`}</button></li>` : '';
+  const more = things.length > SHOWN ? `<li><button class="btn small show railThingsMore" data-things-all data-focus="thingsAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${things.length}`}</button></li>` : '';
   const spoken = (t) => [t.spoken, t === next ? 'next' : ''].filter(Boolean).join(', ');
   return `<ol class="railThings" data-arrows aria-label="${esc(label)}">${shown.map((t) => `<li data-arrow-item><button class="railThing" data-thing="${esc(t.id)}" data-focus="thing-${esc(t.id)}"${t === next ? ' data-next' : ''}${t.current ? ' aria-current="true"' : ''}>
 <span class="railThingName"${t.own === false ? '' : ' data-own'}>${t.nameHtml}</span>${t.count || t.share ? `<span class="railThingCount"><span>${esc(t.count)}</span>${t.share ? ringOf(t.share) : ''}</span>` : ''}${spoken(t) ? `<span class="srOnly">, ${esc(spoken(t))}</span>` : ''}</button></li>`).join('')}${more}</ol>`;

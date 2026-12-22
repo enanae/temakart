@@ -297,6 +297,7 @@ Find answers close to this code	plain: semantic search from a code (design round
 Find answers close to this code in “…”	plain: names the step the search opens in (Norman, knowledge in the world); Lane A A2, 9 Dec
 First ideas about this interview	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
 First ideas about this question	field: memo writing (Charmaz 2014; Braun and Clarke 2006 familiarisation notes)
+Skipped	plain: a step with no work that later steps passed (plan 4 week 2, option B: said in words)
 Summary of this student	field: Fereday and Muir-Cochrane 2006 (summarising the data)
 First names	guide (De-identify, Placeholder, Not identifying); plain words for each choice (epic B)
 First template of codes	field: King 2012, initial template

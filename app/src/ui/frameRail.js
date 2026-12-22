@@ -83,18 +83,19 @@ function fitLeftLines(container) {
   // listing its themes hid "Skipped" though the list fitted).
   const count = (text) => text.split(/\s+/).filter(Boolean).length;
   const words = (el) => (el ? count(el.innerText ?? '') - $$('[data-own]', el).reduce((n, own) => n + count(own.innerText ?? ''), 0) : 0);
-  const overflows = () => Math.max(...[...route.children].filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect().bottom)) > window.innerHeight
-    || words(document.querySelector('header.top')) + words(route) > FRAME_WORDS;
+  const tooTall = () => Math.max(...[...route.children].filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect().bottom)) > window.innerHeight;
+  const overflows = () => tooTall() || words(document.querySelector('header.top')) + words(route) > FRAME_WORDS;
   const lines = $$('.routeStep.left', container).map((b) => b.parentElement.querySelector('.stepMeasure')).filter((m) => m && !m.hidden);
   for (const line of lines) {
     if (!overflows()) return;
     line.hidden = true;
   }
-  // Then the word "Skipped" where it pushes a long step name onto a second
-  // line (ta/codebook at 1280 x 650); the red ring stays, and a screen
-  // reader still hears the word.
+  // Then the word "Skipped", only where it pushes a long step name onto a
+  // second line past a short window (ta/codebook at 1280 x 650); the red
+  // ring stays, and a screen reader still hears the word. Round 23: in a
+  // report's list the few words were traded away for the frame's count.
   for (const word of $$('.skippedWord', container)) {
-    if (!overflows()) break;
+    if (!tooTall()) break;
     word.classList.add('srOnly');
   }
   fitRailThings(container);
@@ -491,6 +492,10 @@ export function stepState(ws, step) {
 // forth (Braun and Clarke 2021; Charmaz 2014): a step with nothing done is
 // "skipped" and drawn in the alert colour; a step with some work keeps its
 // count in view, in the list's own grey.
+// Round 23 (4 of 6 panel readers): "Go on, come back later" and then
+// "Skipped" read as a telling-off. De-identify says what is left instead, in
+// the Overview's words, so both places say the same.
+const skippedWords = (ws, step) => (step.tool === 'deidentify' && ws.wordsLeft ? `${ws.wordsLeft} to check` : 'Skipped');
 const leftOn = new WeakMap(); // container -> { current, steps, left }
 const SKIPPED_MEANS = 'No work here yet, and a later step has work';
 function markLeft(container, ws) {
@@ -512,7 +517,7 @@ function markLeft(container, ws) {
     // grows no taller (a 10-step route ran past a laptop window).
     // Week 3 (handoff 2): what counts as skipped is work, not visits; the
     // pointer shows it on the word (knowledge in the world, not in Help).
-    if (skipped) button.insertAdjacentHTML('beforeend', `<span class="leftWords skippedWord" title="${SKIPPED_MEANS}"><span class="srOnly">, </span>Skipped</span>`);
+    if (skipped) button.insertAdjacentHTML('beforeend', `<span class="leftWords skippedWord" title="${SKIPPED_MEANS}"><span class="srOnly">, </span>${skippedWords(ws, steps[i])}</span>`);
     else if (left.has(i)) button.insertAdjacentHTML('beforeend', '<span class="srOnly leftWords">, partly done</span>');
     const measure = button.parentElement.querySelector('.stepMeasure');
     if (!measure || i === current) continue;

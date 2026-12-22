@@ -265,7 +265,7 @@ export function writingSideHtml(ws, known) {
           : `<button class="quotePick" data-use-quote="${esc(p.key)}" data-focus="use-${esc(p.key)}" title="Use as quote"><blockquote>${quote}</blockquote><span class="srOnly">, use as quote</span></button>`;
       return `<li class="reportQuote">${body}${notCheckedTagHtml(ws, marked, `side-${esc(p.key)}`)}
         <button class="quoteWho small" data-open-answer="${esc(p.answerId)}">${who} <span aria-hidden="true">›</span><span class="srOnly">, open the answer</span></button></li>`;
-    }).join('')}</ul>${passages.length > SHOWN ? `<button class="btn small" data-side-all data-focus="sideAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${passages.length}`}</button>` : ''}`
+    }).join('')}</ul>${passages.length > SHOWN ? `<button class="btn small show" data-side-all data-focus="sideAll" aria-expanded="${all}">${all ? 'Show fewer' : `Show all ${passages.length}`}</button>` : ''}`
       : `<p class="small">${emptyAnswers(ws, category)}</p>`;
   } else {
     list = memos.length ? `<ul class="memoList sideList">${memos.map((m) => {

@@ -83,7 +83,7 @@ function nearRows(ws, rows) {
 function listItems(ws, rows, hereLi) {
   const { shown, hidden } = nearRows(ws, rows);
   const items = shown.map((j) => (j === ws.current ? hereLi : rowHtml(ws, j))).join('');
-  const more = hidden ? `<li class="listMore"><button class="btn small" data-whole-list data-focus="wholeList">Show all ${plural(rows.length, 'answer')}</button></li>` : '';
+  const more = hidden ? `<li class="listMore"><button class="btn small show" data-whole-list data-focus="wholeList">Show all ${plural(rows.length, 'answer')}</button></li>` : '';
   return `${items}${more}`;
 }
 
