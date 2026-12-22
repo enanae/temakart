@@ -302,4 +302,6 @@ button.stopName:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .work:not(.atHome) .routeStep.wordBelow .notStartedWord{margin:-4px 0 0 24px}
   .work:not(.atHome) .routeStep .notStartedWord{flex:none;margin-left:auto;padding-left:8px;color:var(--ink);font-size:var(--t-foot);font-weight:600;white-space:nowrap}
 }
-@media (min-width:1024px){ .stepMoves .stepRule{display:block;white-space:normal;width:max-content;max-width:min(926px,calc(100vw - 440px));text-align:right} .stepMoves .stepRule > *{vertical-align:middle} .stepMoves .stepRule .srBar{margin-right:6px} }
+@media (min-width:1024px){ .stepMoves .stepRule{display:block;white-space:normal;width:max-content;max-width:min(926px,calc(100vw - 440px));text-align:right} .stepMoves .stepRule > *{vertical-align:middle} .stepMoves .stepRule .srBar{margin-right:6px}
+  /* With List and Map, or a note, on its left, the line takes two rows instead of covering them. */
+  .work:has([data-mapview]) .stepMoves .stepRule,#stepHead:has(.stepSame:not([hidden])) .stepRule{max-width:min(640px,calc(100vw - 720px))} }

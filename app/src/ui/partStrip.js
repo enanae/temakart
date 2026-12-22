@@ -71,6 +71,10 @@ function leftWords(view) {
   return `${left} left here, ${number(elsewhere)} in the other boxes`;
 }
 
+// Users asked who chose ten and whether one box may be enough for today
+// (plan 5 week 2, second walk). No method sets a part, so the app says so.
+const PACE = 'Ten in a box is the app’s choice, not the method’s. Stop after any box and continue later.';
+
 // beside: what takes the place of the counts where nothing is counted.
 export function partFootHtml(view, { beside = '' } = {}) {
   const parts = partsOf(view.states.length);
@@ -79,7 +83,7 @@ export function partFootHtml(view, { beside = '' } = {}) {
   const size = next ? next.to - next.from : 0;
   const finished = view.verb && !partProgress(view.states, view.at).left;
   const button = `<button class="btn small go partNext" id="partNext" data-focus="partNext"${finished ? ' data-part-done' : ''}>Next ${size === 1 ? view.unit : `${size} ${esc(unitsOf(view))}`}</button>`;
-  return `<div class="partFoot">${beside || `<span class="small partLeft">${leftWords(view)}</span>`}${next ? button : ''}</div>`;
+  return `<div class="partFoot">${beside || (view.verb ? `<span class="small partLeft">${leftWords(view)}</span>` : '')}<span class="small partPace">${PACE}</span>${next ? button : ''}</div>`;
 }
 
 // After a decision that does not draw the screen again: the marks and

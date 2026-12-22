@@ -167,21 +167,23 @@ export function residueOf({ answers, codes, judgements, judged, strategy = STRAT
 // Progress on the step, in counts (walk change 5): meaning units, how many
 // hold a condensed meaning unit, how many are left empty, relevant units
 // not coded yet, and not relevant by reason.
-export function unitCounts({ answers, codes, judgements, judged }) {
+// A whole answer that was only read is no meaning unit yet: nobody has
+// marked, condensed or coded it (plan 5 week 2, users and method experts).
+export function unitCounts({ answers, codes, judgements }) {
   const counts = { units: 0, condensed: 0, empty: 0, relevantUncoded: 0, notRelevant: { [REASONS.NON_ANSWER]: 0, [REASONS.OFF_TOPIC]: 0, [REASONS.OUTSIDE]: 0 }, restNotRelevant: 0 };
   for (const answer of answers) {
     const whole = wholeUnit(answer.id);
     const mark = relevanceOf(judgements, whole);
     if (mark?.role === UNIT_ROLES.NOT_RELEVANT) { counts.notRelevant[mark.value] = (counts.notRelevant[mark.value] ?? 0) + 1; continue; }
     if (mark?.role === UNIT_ROLES.REST) counts.restNotRelevant += 1;
-    if (!judged.has(String(answer.id)) && !codes.codesOf(answer.id).length && !mark) continue;
     for (const { unit, codes: own } of meaningUnitsOf(answer, codes, judgements)) {
       const unitMark = relevanceOf(judgements, unit);
       if (unit.segment && unitMark?.role === UNIT_ROLES.NOT_RELEVANT) { counts.notRelevant[unitMark.value] = (counts.notRelevant[unitMark.value] ?? 0) + 1; continue; }
+      const text = condensedOf(judgements, unit);
+      if (!unit.segment && !own.length && !text && !unitMark) continue;
       counts.units += 1;
       // Plan 4, week 3 (teachers): a condensation that only repeats the
       // unit's code is not condensing (Graneheim and Lundman 2004).
-      const text = condensedOf(judgements, unit);
       const repeatsCode = text && own.some((c) => c.trim().toLowerCase() === text.trim().toLowerCase());
       if (text && !repeatsCode) counts.condensed += 1; else counts.empty += 1;
       if (unitMark?.role === UNIT_ROLES.RELEVANT && !own.length) counts.relevantUncoded += 1;

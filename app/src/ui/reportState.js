@@ -9,7 +9,6 @@ import { codebookCounts } from '../core/overview.js';
 import { familiarisationProgress, stepCount, unitOf } from './stepProgress.js';
 import { stepState } from './passedSteps.js';
 import { condenses } from './coding/meaningUnitsView.js';
-import { answersLeftBehind } from '../core/readForCoding.js';
 import { unitCounts } from '../core/meaningUnits.js';
 
 const number = (n) => n.toLocaleString('en-GB');
@@ -56,7 +55,6 @@ function condensedCount(ws) {
     answers: ws.answers.map((a) => ({ id: String(a.id), text: a.text })),
     codes: ws.project.codes,
     judgements: ws.project.judgements,
-    judged: answersLeftBehind(ws.project),
   });
   return units && condensed < units ? `${number(condensed)} of ${number(units)} meaning units condensed` : '';
 }
