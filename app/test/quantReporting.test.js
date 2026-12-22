@@ -70,10 +70,10 @@ test('Q10: the quant report leads with frequency tables and agreement; no studen
   const { mainOf, productName, extrasOf, MAIN } = await import('../src/core/report.js');
   const project = new Project({ method: QUANT });
   assert.equal(mainOf(project), MAIN.TABLES);
-  assert.equal(productName(project), 'Frequency tables; no agreement between coders yet', 'week 5: no agreement named before a second coder');
+  assert.equal(productName(project), 'Frequency tables; agreement between coders not measured', 'week 5: no agreement named before a second coder');
   project.coders.partner = { name: 'Kim', self: false };
   assert.equal(productName(project), 'Frequency tables and agreement between coders');
   project.coders.partner = { self: true };
-  assert.equal(productName(project), 'Frequency tables; no agreement between coders yet', 'recoding yourself is stability, not agreement');
+  assert.equal(productName(project), 'Frequency tables; agreement between coders not measured', 'recoding yourself is stability, not agreement');
   assert.deepEqual(extrasOf(project), ['agreement']);
 });

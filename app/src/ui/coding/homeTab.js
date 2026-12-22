@@ -18,6 +18,7 @@ import { MODES } from '../../core/familiarisation.js';
 import { routeLineHtml } from '../routeLine.js';
 import { stepStatus } from '../stepStatus.js';
 import { passedWithNothingDone, NOT_STARTED } from '../passedSteps.js';
+import { addedMarkHtml } from '../railHead.js';
 import { stepProgress, ringSvg, progressWords } from '../stepProgress.js';
 
 const MEMOS_SHOWN = 1;
@@ -51,7 +52,7 @@ function stepsHtml(ws) {
   };
   const button = (stop, k) => {
     const { i } = shown[k];
-    return `${ring(stop.step)}<button class="btn small${i === at ? ' on' : ''}" data-home-step="${i}" data-focus="home-step-${i}"${i === at ? ' aria-current="step"' : ''}><span class="srOnly">${stop.step.number ?? ''} </span>${esc(stop.name)}</button>`;
+    return `${ring(stop.step)}<button class="btn small${i === at ? ' on' : ''}" data-home-step="${i}" data-focus="home-step-${i}"${i === at ? ' aria-current="step"' : ''}><span class="srOnly">${stop.step.number ?? ''} </span>${esc(stop.name)}${addedMarkHtml(stop.step)}</button>`;
   };
   // Plan 5, week 1: a step passed with nothing done says so here as well, in
   // the words of the list of steps; De-identify says how many words are left.

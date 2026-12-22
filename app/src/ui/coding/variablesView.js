@@ -232,13 +232,17 @@ function fewHtml(ws, groups, list, isRead, question, questions) {
   return `<p class="small fewNote">${few} of ${plural(groups.length, 'group')} have under 5 answers read for coding: too few to trust shares or a test. A grouping with fewer groups, above, makes them larger.${allQuestions}</p>`;
 }
 
+// With no hypothesis written first, every test here is exploratory (Tukey
+// 1977); each table says so too, but the tiles are where one goes looking.
+const noHypothesisWords = (book) => (book.size || book.describeOnly ? '' : ' No hypothesis was written, so a test here is exploratory.');
+
 function overviewHtml(ws, groups, list) {
   const questions = questionsOf(ws);
   const question = questionOf(ws);
   const isRead = (id) => isReadForCoding(ws.project, id);
   const askQuestion = questionPickHtml(ws, questions, question);
   const tiles = list.map((m) => tileHtml(ws, m, groups, isRead, question)).join('');
-  return `<div class="cmpTop"><div><h2>All variables by group</h2><span class="small">Values down, ${plural(groups.length, 'group')} across; darker means a larger share. Press a variable for its table${ws.project.hypotheses.describeOnly ? '' : ' and test'}.</span></div></div>
+  return `<div class="cmpTop"><div><h2>All variables by group</h2><span class="small">Values down, ${plural(groups.length, 'group')} across; darker means a larger share. Press a variable for its table${ws.project.hypotheses.size ? ' and test' : ''}.${noHypothesisWords(ws.project.hypotheses)}</span></div></div>
     ${askQuestion ? `<div class="variablePick">${askQuestion}</div>` : ''}
     ${fewHtml(ws, groups, list, isRead, question, questions)}
     <ul class="varTiles" data-arrows aria-label="Variables">${tiles}</ul>

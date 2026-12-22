@@ -1720,7 +1720,7 @@ Showed answers similar to …	field: audit trail line (Lincoln and Guba 1985), p
 Not this for “…”: …	field: audit trail line (Lincoln and Guba 1985) for the "Not this" decision (Braun and Clarke 2021, reviewing themes)
 Groups of answers	plain: screen-reader name of the list of groups in Familiarisation; the screen says "groups" (long lists, design round 24)
 One coder did all the coding.…	plain: methods section draft sentence from what was done (round 33); bracket for the writer when no reliability test was run (Krippendorff 2019, week 5)
-Frequency tables; no agreement between coders yet	field: frequency table per variable, Neuendorf 2017; says no intercoder agreement exists yet (week 5)
+Frequency tables; agreement between coders not measured	field: frequency table per variable, Neuendorf 2017; says no intercoder agreement exists yet (week 5)
 Recommended by …	software: "Recommended" marks the default choice in settings (Microsoft Windows app guidelines); the source is the method kind's citation (week 6, inspection cause 7)
 What this version does (build …)	plain: shown on the pointer over the version, a link to the page on what this version does and does not do (six-week plan week 6), as "What's new" pages in software
 Version …	software: the app's version at the foot of the page, as in About boxes (Apple HIG, Microsoft Windows app guidelines)
@@ -1754,6 +1754,7 @@ In fewer words	field: Graneheim and Lundman 2004 (condensation: shortening while
 This step	plain: Help on a step that temakart adds, which no method describes (plan 5 week 4)
 H…: show …	plain: H1 as the hypotheses are numbered, and the question whose table shows its test (plan 5 week 4)
 Go on without revising	plain: goes on, as “Go on without it” (plan 5 week 4; Mayring 2014, revision of categories)
+Go on without a memo	field: memos on categories, Charmaz 2014, Strauss and Corbin 1990, Glaser 1978 (plan 5 week 4)
 Go on without a theme	plain: goes on, as “Go on without it” (plan 5 week 4; Graneheim and Lundman 2004, themes)
 Short definition	field: Gale et al. 2013, framework codes “clearly defined” (plan 5 week 4)
 Look for these yourself	plain: heading over the details the rules do not look for in De-identify, after Sikt’s advice (plan 5 week 4)

@@ -97,6 +97,5 @@ test('each method’s answer names its source, and the cost where the source nam
   assert.match(methodSays({ id: 'gt', kind: 'constructivist' }, 'code').says, /^Charmaz 2014/);
   assert.deepEqual(methodSays({ id: 'quant', kind: 'krippendorff' }, 'hypotheses').go, 'Go on without them');
   assert.match(methodSays({ id: 'quant', kind: 'krippendorff' }, 'hypotheses').says, /only be explored, not tested/);
-  assert.equal(methodSays({ id: 'qca', kind: 'mayringInductive' }, 'criterion').go, 'Go on without it');
   assert.equal(methodSays({ id: 'qca', kind: 'eloKyngas' }, 'other').says, 'Steps can be revisited: you can come back to this step.');
 });

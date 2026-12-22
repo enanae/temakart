@@ -45,9 +45,6 @@ const SAYS = {
     'qca/graneheim': 'Graneheim, Lindgren and Lundman 2017: the analysis moves back and forth between the whole and its parts.',
     fw: 'Gale et al. 2013: with much data, familiarisation can be on a selection of it.',
   },
-  criterion: {
-    'qca/mayringInductive': ['Mayring 2014: categories are formed by applying the criterion, so it comes first. A first version is enough; you revise it after the first sample.', 'Go on without it'],
-  },
   hypotheses: {
     quant: ['Neuendorf 2017: hypotheses or research questions come before the codebook. Written after coding, they can only be explored, not tested.', 'Go on without them'],
   },

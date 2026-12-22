@@ -139,3 +139,12 @@ test('the names of the method\'s steps are not taken for names of people in a me
   assert.match(covered, /De-identify, then Familiarisation/);
   assert.doesNotMatch(covered, /Solveig/);
 });
+
+test('a name spelled like a word in a step\'s name is still found in an answer', async () => {
+  const { foundWords } = await import('../src/ui/shownText.js');
+  const { ws } = await openCoding();
+  const routeNav = { steps: [{ label: 'Counts and quotes per category' }] };
+  const corpus = { units: [{ id: 'a', personId: 1, text: 'Emneansvarlig Per sa at vi kunne velge.' }] };
+  const rows = foundWords(Object.create(ws, { routeNav: { value: routeNav }, corpus: { value: corpus } }));
+  assert.deepEqual(rows.map((row) => row.word), ['Per']);
+});

@@ -23,24 +23,18 @@ function situationOf(step, words) {
   if (step.tool === 'deidentify') return 'deidentify';
   if (step.tool === 'hypotheses') return 'hypotheses';
   if (step.tool === 'readCode' || step.tool === 'preliminaryCoding') return 'code';
-  if (words === NO_CRITERION) return 'criterion';
   return 'other';
 }
 
 // A step with no count of its own, left with nothing done. Views (reading
 // is their work) and De-identify (a file with no names is done untouched,
 // see thinInput) are never asked about.
-const NO_CRITERION = 'No selection criterion written yet.';
-
 function untouched(ws, step) {
   if (step.tool === 'deidentify') return uncheckedWords(ws);
   if (isView(step.tool) || !step.number) return '';
   // Mayring 2014: before inductive category formation the step's work is
-  // the selection criterion, not codes (re-read, 14 Dec: "No codes in the
-  // codebook yet" named the next step's work).
-  if (step.tool === 'codeCards' && ws.project.method?.kind === 'mayringInductive' && beforeCoding(ws, step)) {
-    return ws.project.selection?.criterion?.trim() ? '' : NO_CRITERION;
-  }
+  // the selection criterion (core/methodChecks.js asks for it), not codes.
+  if (step.tool === 'codeCards' && ws.project.method?.kind === 'mayringInductive' && beforeCoding(ws, step)) return '';
   const progress = stepProgress(ws, step);
   return progress.share === undefined && !progress.worked ? emptyWords(step.tool) : '';
 }
