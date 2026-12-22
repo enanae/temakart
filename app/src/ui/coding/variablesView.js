@@ -229,12 +229,12 @@ function fewHtml(ws, groups, list, isRead, question, questions) {
   const few = totals.filter((n) => n < 5).length;
   if (few * 2 < groups.length) return '';
   const allQuestions = question !== null && questions.length > 1 ? ' <button class="btn small" data-all-questions data-focus="allQuestions">Count all questions</button>' : '';
-  return `<p class="small fewNote">${few} of ${plural(groups.length, 'group')} have under 5 answers read for coding: too few to trust shares or a test. A grouping with fewer groups, above, makes them larger.${allQuestions}</p>`;
+  return `<p class="small fewNote">${few} of ${plural(groups.length, 'group')} have under 5 answers read for coding: too few to trust. Choose a grouping with fewer groups.${allQuestions}</p>`;
 }
 
 // With no hypothesis written first, every test here is exploratory (Tukey
 // 1977); each table says so too, but the tiles are where one goes looking.
-const noHypothesisWords = (book) => (book.size || book.describeOnly ? '' : ' No hypothesis was written, so a test here is exploratory.');
+const noHypothesisWords = (book) => (book.size || book.describeOnly ? '' : ' No hypothesis written, so tests are exploratory.');
 
 function overviewHtml(ws, groups, list) {
   const questions = questionsOf(ws);
