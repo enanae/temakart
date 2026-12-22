@@ -37,7 +37,7 @@ import { startArrowGroups } from './ui/arrowGroups.js';
 import { watchMainMove } from './ui/mainMove.js';
 import { startIsolation } from './isolation.js';
 import { PlaceHistory } from './ui/placeHistory.js';
-import { railHeadHtml } from './ui/frameRail.js';
+import { railHeadHtml } from './ui/railHead.js';
 import { startSubmitKey } from './ui/submitKey.js';
 import { watchKeys } from './ui/keysInUse.js';
 import { watchMotion } from './ui/motion.js';
@@ -355,7 +355,7 @@ async function startReading(file, session, reading = beginReading(file)) {
     if (workspace) progress.remove(workspace.meaningStatus);
     atTop();
     const Kind = opening || to === SCREENS.CODING ? CodingWorkspace : Workspace;
-    const route = { steps, step, onOpenStep: openStep, onStepChange: keepStep, onPlace: recordPlace, head: railHeadHtml(project) };
+    const route = { steps, step, onOpenStep: openStep, onStepChange: keepStep, onPlace: recordPlace, head: railHeadHtml(project, steps) };
     workspace = new Kind(screen, { corpus, session, key: sessionKey, fileName, shown, consent, onNewFile: showStart, method: methodActions, route, opening, readOne: (text, onStarting) => model.readOne(text, onStarting), watch, modelInUse: () => modelInUse, modelChoice: () => modelChoice() });
     keepStep(step);
     progress.add(workspace.meaningStatus);

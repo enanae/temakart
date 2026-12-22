@@ -188,7 +188,7 @@ export function methodDraft(project, facts) {
   // Design round 42: the first sample, with its size, how it was drawn and its source.
   const first = project.firstSample;
   const tries = TRIES_CODEBOOK.has(method?.id);
-  if (first) say(`${tries ? 'The codebook was first tried out on' : 'The codes were first developed on'} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}), following ${first.source}${first.done ? `; the remaining answers were then coded with ${tries ? 'it' : 'them'}` : '; the remaining answers are not coded yet'}.`, [25], READ);
+  if (first) say(`${tries ? 'The codebook was first tried out on' : 'The codes were first developed on'} a random sample of ${count(first.students.length, 'student')} of ${first.of} (random seed ${first.seed}; the random draw is temakart’s default), following ${first.source}${first.done ? `; the remaining answers were then coded with ${tries ? 'it' : 'them'}` : '; the remaining answers are not coded yet'}.`, [25], READ);
   const codes = project.codes.names().length;
   if (codes && quant) {
     // Expert review Q9: variables and values, one value of each per answer.

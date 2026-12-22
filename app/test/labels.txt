@@ -1037,7 +1037,7 @@ By question	plain: heading of the bars (design round 42)
 By length in words	plain: heading of the bars (design round 42)
 Key: …	software: tooltip naming a keyboard shortcut, as in macOS and Windows (design round 42)
 Code the remaining answers	guide
-Random first sample · …	field: random sample; Schreier 2012 trial coding, Mayring 2014 (design round 49, bracket label)
+First sample · …	guide (First sample); names who drew it and how many students (plan 5 week 4)
 Round …	field: rounds of the loop, epic H12; Mayring 2014, King 2012, Gale and colleagues 2013 (design round 49, bracket label)
 … answers from the other … students	plain: count of the answers left after the first sample (design round 42, moved to the bracket in round 49)
 First sample	field: random sample; Schreier 2012 (design round 49: the round note when the sample ends a loop round)
@@ -1755,3 +1755,4 @@ From the export check: …	field: audit trail line (Lincoln and Guba 1985; Grane
 Check … in De-identify	guide (De-identify): the way from a quote with words nobody has checked (plan 5 week 3)
 Coded segment	guide (Coded segment)
 In fewer words	field: Graneheim and Lundman 2004 (condensation: shortening while preserving the core)
+This step	plain: Help on a step that temakart adds, which no method describes (plan 5 week 4)

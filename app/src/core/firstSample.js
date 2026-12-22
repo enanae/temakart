@@ -39,7 +39,8 @@ const SOURCES = {
 // line under the step's title. Same keys as SOURCES.
 const SAMPLE_RULES = {
   'qca/mayringInductive': 'Mayring 2014: code the first sample, then revise the categories',
-  dca: 'Hsieh and Shannon 2005: code the first sample, then revise the codebook',
+  // Hsieh and Shannon ask for no first sample (method check, plan 5 week 4).
+  dca: 'Schreier 2012: trial coding on the first sample, then revise the codebook',
   hyb: 'Fereday and Muir-Cochrane 2006: test the codebook on the first sample',
   fw: 'Gale et al. 2013: code the first sample, then write the framework',
   'quant/emergent': 'Neuendorf 2017: draft the codebook on the first sample',
@@ -52,6 +53,12 @@ export function sampleRuleOf(method) {
   if (!method) return null;
   return SAMPLE_RULES[`${method.id}/${method.kind}`] ?? SAMPLE_RULES[method.id] ?? null;
 }
+
+// What a source says about which students come first, where it says so.
+const SAMPLE_CHOICE = {
+  'ta/codebook': 'Brooks and others (2015) start from accounts that are as varied as possible.',
+};
+export const sampleChoiceOf = (method) => SAMPLE_CHOICE[`${method?.id}/${method?.kind}`] ?? '';
 
 // The source sentence for a method ({ id, kind }), or null for the whole file.
 export function sampleSourceOf(method) {

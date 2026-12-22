@@ -97,7 +97,7 @@ test('the methods draft says how the codes were first developed', () => {
   assert.equal(p.firstSample, null, 'Elo and Kyngäs start on the whole file');
   p.useFirstSample(true, students, 7);
   const text = methodDraft(p, { answers: 1195, students: 200, groupNames: [], toolOn: () => false }).map((s) => s.text ?? s).join(' ');
-  assert.match(text, /random sample of 20 students of 200 \(random seed 7\), following a pilot phase on part of the material \(Schreier 2012\)/);
+  assert.match(text, /random sample of 20 students of 200 \(random seed 7; the random draw is temakart’s default\), following a pilot phase on part of the material \(Schreier 2012\)/);
   assert.doesNotMatch(text, /Mayring/, "Elo and Kyngäs prescribe no trial coding of Mayring's kind (method review 8 Dec)");
 });
 
