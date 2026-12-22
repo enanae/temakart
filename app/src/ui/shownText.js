@@ -43,6 +43,17 @@ export function shownHtml(project, item, decorate = esc) {
 // while words are left. The rules run over every answer, so their result
 // is kept until the person's own words change.
 const found = new WeakMap();
+// The names of the method's own steps ("De-identify", "Familiarisation") are
+// no names of people, also when a memo writes them with a capital letter
+// (plan 5, week 3: they were covered in the report's memos).
+const stepWords = (ws) => new Set((ws.routeNav?.steps ?? []).flatMap((step) => step.label.split(/[^\p{L}\p{N}-]+/u)).map(keyOf));
+
+// The words the rules find now, for De-identify's own list.
+export function foundWords(ws) {
+  const ofSteps = stepWords(ws);
+  return findWords(projectTexts(ws.project, ws.corpus.units), ws.project.deid.own).filter((row) => !ofSteps.has(row.key));
+}
+
 // The words that may identify a student, from the rules over every text
 // of the project (epic B3 checks an export against them).
 export function wordRows(ws) {
@@ -51,7 +62,7 @@ export function wordRows(ws) {
   const own = [...deid.own, ...quotes.quotes.map((q) => q.note), report.draft ?? ''].join('\n');
   let kept = found.get(ws);
   if (!kept || kept.own !== own) {
-    kept = { own, rows: findWords(projectTexts(ws.project, ws.corpus.units), deid.own) };
+    kept = { own, rows: foundWords(ws) };
     found.set(ws, kept);
   }
   return kept.rows;

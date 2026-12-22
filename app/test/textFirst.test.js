@@ -130,3 +130,12 @@ test('a condensed meaning unit is kept on what is chosen: a part of its own, or 
   assert.deepEqual(project.codes.segmentsOf(id).map((s) => s.codes), [['glede']], 'the code goes on the same meaning unit');
   assert.equal(screen.$('#condensed-whole').value, 'Glad i samarbeid', 'back to the whole answer');
 });
+
+test('the names of the method\'s steps are not taken for names of people in a memo', async () => {
+  const { ws, project } = await openCoding();
+  const memo = 'Not done yet: De-identify, then Familiarisation. Ask Solveig.';
+  project.report.draft = memo;
+  const covered = withUncheckedCovered(ws, () => project.deid.shown(memo, null));
+  assert.match(covered, /De-identify, then Familiarisation/);
+  assert.doesNotMatch(covered, /Solveig/);
+});

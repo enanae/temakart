@@ -15,8 +15,8 @@ export const WHOLE_FIELD = 'Code for the whole answer';
 const SELECT_WORDS = 'Select the words in the answer';
 const PART_FIELD = 'Code for the chosen part of the answer';
 
-// The two choices above the code field. Until a part of any answer is
-// coded, one line says how a part is chosen.
+// The two choices above the code field, with how a part is chosen, or
+// which part is.
 export function codeWhatHtml(ws) {
   const part = Boolean(ws.chosen);
   const choice = (id, label, on) => `<button type="button" class="${on ? 'on' : ''}" data-code-what="${id}" data-focus="codeWhat-${id}" aria-pressed="${on}">${label}</button>`;
@@ -31,7 +31,6 @@ function whereWords(ws) {
     const where = placeWords(answer, [ws.chosen]);
     return /^sentence \d+$/.test(where) ? `${where} of ${count}` : where;
   }
-  if (ws.project.codes.segments.length) return '';
   return count > 1 ? 'Click a sentence to choose it' : SELECT_WORDS;
 }
 

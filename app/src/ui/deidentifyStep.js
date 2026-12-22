@@ -10,7 +10,8 @@
 // Keys: J and K move, R replaces with a placeholder, N marks not
 // identifying (for a group or one word), A adds a word of your own.
 import { $, $$, esc } from './dom.js';
-import { findWords, projectTexts, REASONS, KINDS } from '../core/deidentify.js';
+import { projectTexts, REASONS, KINDS } from '../core/deidentify.js';
+import { foundWords } from './shownText.js';
 
 const PAGE = 50;
 // The groups, in the order shown; a word goes in the first that fits.
@@ -186,7 +187,7 @@ function groupHtml(group, texts, ws) {
 export function renderDeidentifyStep(body, ws) {
   const { project } = ws;
   const texts = projectTexts(project, ws.corpus.units);
-  const rows = findWords(texts, project.deid.own);
+  const rows = foundWords(ws);
   const checked = rows.filter((r) => project.deid.isChecked(r.key)).length;
   ws.deidOpen ??= new Set();
   ws.deidShown ??= {};
