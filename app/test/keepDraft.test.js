@@ -26,6 +26,13 @@ test('a half-typed code survives the redraw, with its cursor and focus', () => {
   assert.deepEqual([fresh.selectionStart, fresh.selectionEnd], [3, 3]);
 });
 
+test('a long answer stays at the line the person had read to', () => {
+  let boxes = [{ scrollTop: 0 }, { scrollTop: 120 }];
+  const page = { activeElement: null, querySelectorAll: () => boxes };
+  keepDraft(() => { boxes = [{ scrollTop: 0 }, { scrollTop: 0 }]; }, page);
+  assert.deepEqual(boxes.map((box) => box.scrollTop), [0, 120]);
+});
+
 test('nothing focused: the redraw just runs', () => {
   doc.activeElement = null;
   let ran = false;

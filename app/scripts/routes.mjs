@@ -475,9 +475,11 @@ async function codeSome(page, device, run, waitForMeaning, shoot = async () => {
       // design round 37: with a code typed, adding it is the next move.
       // The mark follows on the next frame; headless WebKit can take longer
       // than 50 ms to draw one, so wait up to a second for it.
-      await page.waitForFunction(() => /^Apply code/.test(document.querySelector('.btn.main')?.textContent.trim() ?? ''), null, { timeout: 1000 }).catch(() => {});
-      const main = await page.evaluate(() => document.querySelector('.btn.main')?.textContent.trim() ?? '');
-      if (!/^Apply code/.test(main)) run.problems.push(`with a code typed, the filled button is "${main}", not Apply code`);
+      // Seen once is enough: read again, it can fall in the one frame after the
+      // similar answers arrive and the screen is redrawn.
+      const filled = await page.waitForFunction(() => /^Apply code/.test(document.querySelector('.btn.main')?.textContent.trim() ?? ''), null, { timeout: 1000 }).then(() => true, () => false);
+      const main = filled ? 'Apply code' : await page.evaluate(() => document.querySelector('.btn.main')?.textContent.trim() ?? '');
+      if (!filled) run.problems.push(`with a code typed, the filled button is "${main}", not Apply code`);
       else seen.add('typing a code fills Apply code');
     }
     await page.keyboard.press(device.short ? 'Shift+Enter' : 'Enter');
@@ -500,16 +502,18 @@ async function codeSome(page, device, run, waitForMeaning, shoot = async () => {
   }
   // Lane A (12 Dec): Page Down from the code field reads on in a long
   // answer, and the cursor stays in the field. The test answers are short,
-  // so the box is made low enough to scroll for this check.
+  // so the box is made low enough to scroll for this check, by a style rule
+  // so that it stays low when the similar answers arrive and redraw it.
   if (!device.short && await page.locator('.answerRead').count()) {
-    await page.locator('.answerRead').evaluate((box) => { box.style.height = '2.5em'; });
+    const low = await page.addStyleTag({ content: '.answerRead { height: 2.5em !important; }' });
     await page.locator('#codeField').focus();
     await page.keyboard.press('PageDown');
     await sleep(300);
     const after = await page.evaluate(() => ({ top: document.querySelector('.answerRead').scrollTop, on: document.activeElement?.id }));
     if (!(after.top > 0) || after.on !== 'codeField') run.problems.push(`Page Down in the code field: answer scrolled ${after.top} px, cursor on ${after.on}`);
     else seen.add('Page Down in the code field reads on in the answer');
-    await page.locator('.answerRead').evaluate((box) => { box.style.height = ''; box.scrollTop = 0; });
+    await low.evaluate((rule) => rule.remove());
+    await page.locator('.answerRead').evaluate((box) => { box.scrollTop = 0; });
   }
   // After the Next answer check, so its stillness is measured untouched.
   if (!device.short && process.env.KEYS === '1') {
