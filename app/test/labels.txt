@@ -1756,7 +1756,7 @@ H…: show …	plain: H1 as the hypotheses are numbered, and the question whose 
 Go on without revising	plain: goes on, as “Go on without it” (plan 5 week 4; Mayring 2014, revision of categories)
 Go on without a theme	plain: goes on, as “Go on without it” (plan 5 week 4; Graneheim and Lundman 2004, themes)
 Short definition	field: Gale et al. 2013, framework codes “clearly defined” (plan 5 week 4)
-What usually needs replacing	plain: heading over the details to look for in De-identify, after Sikt’s advice (plan 5 week 4)
+Look for these yourself	plain: heading over the details the rules do not look for in De-identify, after Sikt’s advice (plan 5 week 4)
 Personvernordbok	field: Sikt, the name of its glossary on personal data (plan 5 week 4)
 Name a theme	field: Graneheim and Lundman 2004, themes are named from the latent content (plan 5 week 4)
 Not checked in De-identify yet. Press to decide.	guide (De-identify): what a red underline means, on the pointer (plan 5 week 4)

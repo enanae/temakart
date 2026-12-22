@@ -39,10 +39,9 @@ const why = (row) => row.reasons.map((r) => REASONS[r]).join('; ');
 // replacing, after Sikt, the Norwegian agency for research data (Personvern-
 // ordbok, "pseudonymised" and "indirectly identifiable"; What is personal
 // data?). It says which of them the rules look for and which they do not.
-const USUAL_HTML = `<section class="deidUsual small" aria-labelledby="deidUsual"><h3 id="deidUsual">What usually needs replacing</h3>
-    <p>The rules look for names, places, institutions and course codes. Look for these yourself:</p>
-    <ul><li>exact age: write an age range instead</li><li>a workplace or a municipality: name the part of the country instead</li><li>details that point to one person together, such as gender, age, nationality and workplace</li></ul>
-    <p>The answers are still personal data after this. Source: Sikt, <a href="https://sikt.no/personvernordbok" target="_blank" rel="noopener">Personvernordbok</a> (in Norwegian).</p></section>`;
+const USUAL_HTML = `<section class="deidUsual small" aria-labelledby="deidUsual"><h3 id="deidUsual">Look for these yourself</h3>
+    <ul><li>exact age</li><li>workplace, municipality</li><li>details that together point to one person</li></ul></section>`;
+const USUAL_HELP = `<p data-help="What usually needs replacing">The rules look for names, places, institutions and course codes. Replace an exact age with an age range, and a workplace or a municipality with the part of the country. Details can also point to one person together, such as gender, age, nationality and workplace. The answers are still personal data after this. Source: Sikt, <a href="https://sikt.no/personvernordbok" target="_blank" rel="noopener">Personvernordbok</a> (in Norwegian).</p>`;
 
 // The words around one use, with the word itself marked, or shown as its
 // placeholder when it is replaced there.
@@ -205,6 +204,7 @@ export function renderDeidentifyStep(body, ws) {
     <h2 class="toolHead">De-identify</h2>
     <p data-help="">The original file always keeps the real words, so the result is pseudonymised, not anonymised.</p>
     <p data-help="How the words are found" data-computer="deidentify">The rules look at the answers and at your own text: memos, code names, definitions and what separates your categories. The rules can miss things, such as “the only Sámi student in my class”, so add those yourself, here or by selecting the words in any answer while you read and choosing Replace with a placeholder.</p>
+    ${USUAL_HELP}
     <p data-help="Placeholders">Replace shows a placeholder such as [person 1], numbered within each student’s answers, here and in every export. The original file keeps the word, and similar answers are found from the original words.</p>
     <p data-help="Words not checked yet">While you read and code, a word not checked yet is underlined in red. Press it to decide there. In the report and in saved files it shows as a placeholder until you decide.</p>
     <div class="deidCols"><div class="deidSide">

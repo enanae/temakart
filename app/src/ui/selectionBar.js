@@ -168,23 +168,39 @@ function useAsQuote() {
   workspace.say('Kept as a quote for the report. You can write why you chose it, or press Escape.');
 }
 
-function closeNote() {
-  const returnTo = bar.returnTo;
+function hideNote() {
   noting.hidden = true;
   words.hidden = false;
   bar.hidden = true;
+}
+
+// Going on to other work closes the question, also on the way to another
+// step, where it used to stay open over the next screen.
+function leaveNote({ target }) {
+  if (noting.hidden || bar.contains(target)) return;
+  keepNote();
+  hideNote();
+}
+
+function closeNote() {
+  const returnTo = bar.returnTo;
+  hideNote();
   if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
   else document.querySelector('.quote')?.focus({ preventScroll: true });
 }
 
 function saveNote() {
+  keepNote();
+  closeNote();
+}
+
+function keepNote() {
   const quote = workspace.project.quotes.byId(noting.dataset.quote);
   const text = noting.querySelector('#quoteWhy').value;
   if (quote && workspace.project.noteQuote(quote.id, text, whoWrote(quote.answerId))) {
     workspace.say('Your note on the quote is saved.');
     workspace.changed();
   }
-  closeNote();
 }
 
 // Design round 64: the selected words (or chosen sentences) become a
@@ -351,4 +367,5 @@ export function wireSelectionBar(ws) {
   document.addEventListener('selectionchange', () => { clearTimeout(timer); timer = setTimeout(place, 120); });
   document.addEventListener('pointerup', selectWordAt);
   document.addEventListener('click', pressUnchecked);
+  document.addEventListener('click', leaveNote);
 }
