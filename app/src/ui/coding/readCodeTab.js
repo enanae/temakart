@@ -25,7 +25,7 @@ import { RELIABILITY, bookChangesSinceTest } from '../../core/coders.js';
 import { AFTER_TEST } from '../../core/codeCards.js';
 import { toolOn } from '../../core/route.js';
 import { machineViewHtml, wireMachineView } from './machineView.js';
-import { unitsHtml, unitCountsHtml, notRelevantHtml, openNotRelevant, wireUnits, condenses } from './meaningUnitsView.js';
+import { chosenUnitHtml, partUnitsHtml, unitCountsHtml, notRelevantHtml, openNotRelevant, wireUnits, condenses } from './meaningUnitsView.js';
 import { openUnit, unitButtonOf } from '../selectionBar.js';
 import { usesVariables, variableOf } from '../../core/variables.js';
 import { key, partKey, wirePartLinks, wireParts } from './readCode/partsWiring.js';
@@ -253,7 +253,7 @@ export function renderReadCodeTab(body, ws) {
       <p class="quote" tabindex="-1" data-focus="quote"${sentences ? ' aria-describedby="partKeys"' : ''}>${shownHtml(ws.project, answer, partsDecorator(ws, answer, { sentences: choosing }))}</p>
       ${valueRows(ws)}
       ${formSummary(ws)}`;
-  const form = `${parts && !inList ? codeWhatHtml(ws) : ''}<form class="newTheme" id="newCode">
+  const form = `${parts && (!inList || sentences) ? codeWhatHtml(ws) : ''}${chosenUnitHtml(ws)}<form class="newTheme" id="newCode">
         <input class="field" id="codeField" data-focus="codeField" placeholder="${esc(codingWords(ws.project.method, ws.routeNav?.step?.tool).field)}" aria-label="Code for the whole answer" aria-describedby="codeError codeKeys" autocomplete="off" enterkeyhint="done">
         <button class="btn make" type="submit" data-focus="codeField">Apply code</button>
         <p class="formError" id="codeError" role="alert"></p>
@@ -271,11 +271,9 @@ export function renderReadCodeTab(body, ws) {
   // answer's codes. Apply code and Next answer are one short
   // move apart, and the new answer appears just above the move that asked
   // for it. Memos on the answer follow the work.
-  const units = unitsHtml(ws);
   const here = inList
     ? `${reading}
-      ${units}
-      <div class="codeDock">${form}${codesSlot}
+      <div class="codeDock">${form}${codesSlot}${partUnitsHtml(ws)}
       ${surpriseHtml(ws.project, answer.id)}
       ${changeHtml(ws, answer.id)}
       </div>
@@ -284,8 +282,8 @@ export function renderReadCodeTab(body, ws) {
       ${keyLine}
       ${answerMemos(ws)}
       ${similarInRow ? similarBox(ws) : ''}`
-    : `<div class="answerRead${units ? ' withUnits' : ''}" tabindex="0" aria-label="The answer">${reading}</div>
-      <div class="codeDock dockFoot">${moreLinesHtml}${units}${form}${moves}${codesSlot}
+    : `<div class="answerRead${condenses(ws) ? ' withUnits' : ''}" tabindex="0" aria-label="The answer">${reading}</div>
+      <div class="codeDock dockFoot">${moreLinesHtml}${form}${moves}${codesSlot}${partUnitsHtml(ws)}
       ${notRelevantHtml(ws)}
       ${surpriseHtml(ws.project, answer.id)}
       ${changeHtml(ws, answer.id)}

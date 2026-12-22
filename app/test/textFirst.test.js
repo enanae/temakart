@@ -110,3 +110,23 @@ test('a quote says how many of its words are not checked, and nothing when all a
   assert.match(checkWordsHtml(ws, 1, 'q1'), /Check this word in De-identify/);
   assert.match(checkWordsHtml(ws, 2, 'q1'), /Check 2 words in De-identify/);
 });
+
+test('a condensed meaning unit is kept on what is chosen: a part of its own, or the whole answer', async () => {
+  const { condensedOf, partUnit, wholeUnit } = await import('../src/core/meaningUnits.js');
+  const screen = await codingScreen({ method: { id: 'qca', kind: 'graneheim' }, answers: interviews, step: 'readCode' });
+  const { ws, project } = screen;
+  const { id } = ws.answer(ws.current);
+  const write = (text) => { const field = screen.$('#condensed-whole'); field.value = text; key('Enter', field); };
+  write('Glad i samarbeid');
+  assert.equal(condensedOf(project.judgements, wholeUnit(id)), 'Glad i samarbeid');
+  press(screen.$('[data-code-what="part"]'));
+  assert.equal(screen.$('#condensed-whole').value, '', 'the part has no condensed words yet');
+  assert.equal(project.codes.segmentsOf(id).length, 0, 'choosing a part alone keeps nothing');
+  write('Gøy med Kari');
+  const [part] = project.codes.segmentsOf(id);
+  assert.equal(condensedOf(project.judgements, partUnit(part)), 'Gøy med Kari');
+  assert.equal(condensedOf(project.judgements, wholeUnit(id)), 'Glad i samarbeid');
+  await applyCode(screen, 'glede');
+  assert.deepEqual(project.codes.segmentsOf(id).map((s) => s.codes), [['glede']], 'the code goes on the same meaning unit');
+  assert.equal(screen.$('#condensed-whole').value, 'Glad i samarbeid', 'back to the whole answer');
+});

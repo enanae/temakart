@@ -143,8 +143,8 @@ test('the coding screen: condensed field before the code field, Not relevant bes
   // Design round A2: on one answer the condensed field leads the work under
   // the answer, before the code field and the moves; Not relevant follows
   // the answer's codes.
-  assert.match(tab, /<div class="codeDock dockFoot">\$\{moreLinesHtml\}\$\{units\}\$\{form\}\$\{moves\}/);
-  assert.match(tab, /\$\{codesSlot\}\s+\$\{notRelevantHtml\(ws\)\}/);
+  assert.match(tab, /<div class="codeDock dockFoot">\$\{moreLinesHtml\}\$\{form\}\$\{moves\}/);
+  assert.match(tab, /\$\{codesSlot\}\$\{partUnitsHtml\(ws\)\}\s+\$\{notRelevantHtml\(ws\)\}/);
   assert.match(tab, /lower === 'm' && unitButtonOf/);
   assert.match(tab, /lower === 'n' && openNotRelevant/);
   assert.doesNotMatch(tab, /data-condense-open/, 'one home for condensing');

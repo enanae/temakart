@@ -1573,7 +1573,7 @@ How you start (Hsieh and Shannon 2005)	field: Hsieh and Shannon 2005, two strate
 Mark relevant text first, then code	field: Hsieh and Shannon 2005, first strategy (highlight, then code)
 Code at once	field: Hsieh and Shannon 2005, second strategy (code immediately)
 How you start	field: Hsieh and Shannon 2005, two strategies for directed content analysis
-Condensed meaning unit for …	field: Graneheim and Lundman 2004
+Condensed meaning unit for part …	field: Graneheim and Lundman 2004
 Meaning units	field: Graneheim and Lundman 2004
 Not relevant …	field: Hsieh and Shannon 2005; Erlingsson and Brysiewicz 2017 (design round 64)
 To “…”, this answer is:	plain: the question beside the Not relevant reasons (design round 64, walk change 6)
@@ -1755,3 +1755,4 @@ Select the words in the answer	plain: what to do where the answer has one senten
 From the export check: …	field: audit trail line (Lincoln and Guba 1985; Graneheim and Lundman 2004)
 Check … in De-identify	guide (De-identify): the way from a quote with words nobody has checked (plan 5 week 3)
 Coded segment	guide (Coded segment)
+In fewer words	field: Graneheim and Lundman 2004 (condensation: shortening while preserving the core)

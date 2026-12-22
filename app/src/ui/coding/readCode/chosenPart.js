@@ -5,12 +5,14 @@
 // follow, and the same field codes them. ws.chosen holds the part,
 // { answerId, from, to } in the answer's text, or null for the whole answer.
 import { $, $$ } from '../../dom.js';
+import { showChosenUnit } from '../meaningUnitsView.js';
 import { placeWords, selectSentences, sentencesOf, snapToWords } from '../parts.js';
 
 const HIGHLIGHT = 'chosen';
 const canHighlight = () => typeof CSS !== 'undefined' && Boolean(CSS.highlights) && typeof Highlight !== 'undefined';
 
 export const WHOLE_FIELD = 'Code for the whole answer';
+const SELECT_WORDS = 'Select the words in the answer';
 const PART_FIELD = 'Code for the chosen part of the answer';
 
 // The two choices above the code field. Until a part of any answer is
@@ -24,12 +26,13 @@ export function codeWhatHtml(ws) {
 
 function whereWords(ws) {
   const answer = ws.answer(ws.current);
+  const count = sentencesOf(answer).length;
   if (ws.chosen) {
-    const count = sentencesOf(answer).length;
     const where = placeWords(answer, [ws.chosen]);
     return /^sentence \d+$/.test(where) ? `${where} of ${count}` : where;
   }
-  return ws.project.codes.segments.length ? '' : 'Click a sentence to choose it';
+  if (ws.project.codes.segments.length) return '';
+  return count > 1 ? 'Click a sentence to choose it' : SELECT_WORDS;
 }
 
 // Chooses a part of the open answer, or the whole answer (null), and shows
@@ -59,6 +62,7 @@ function showChosen(body, ws) {
   }
   const where = $('#partWhere', body);
   if (where) where.textContent = whereWords(ws);
+  showChosenUnit(body, ws);
   const field = $('#codeField', body);
   if (!field) return;
   field.dataset.whole ??= field.placeholder;
@@ -101,7 +105,7 @@ export function wireCodeWhat(body, ws) {
         document.getSelection()?.removeAllRanges();
         chooseCodePart(body, ws, null);
       } else if (!ws.chosen && !(sentencesOf(ws.answer(ws.current)).length > 1 && chooseSentences(body, ws, 0, 0, { selecting: false }))) {
-        $('#partWhere', body).textContent = 'Select the words in the answer';
+        $('#partWhere', body).textContent = SELECT_WORDS;
         return;
       }
       $('#codeField', body)?.focus({ preventScroll: true });

@@ -9,13 +9,12 @@
 import { $, $$, esc } from '../dom.js';
 import { rulesFor } from '../../core/kindRules.js';
 import { toolOn } from '../../core/route.js';
-import { UNIT_ROLES, REASONS, REASON_NAMES, reasonsFor, meaningUnitsOf, condensedOf, relevanceOf, unitCounts, wholeUnit } from '../../core/meaningUnits.js';
+import { UNIT_ROLES, REASONS, REASON_NAMES, reasonsFor, condensedOf, relevanceOf, unitCounts, wholeUnit, partUnit } from '../../core/meaningUnits.js';
 import { partsOf, placeWords } from './parts.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 export const condenses = (ws) => rulesFor(ws.project).condense === 'on';
 export const marksNotRelevant = (ws) => Boolean(ws.project.method) && (toolOn(ws.project, 'noCodeFits') || rulesFor(ws.project).relevance === 'selection criterion');
-const fieldId = (unit) => `condensed-${unit.segment ?? 'whole'}`;
 
 // Walk change 5: progress on the step in counts. It stands under the work
 // (plan 5, week 3), so the answer has the room above the fields.
@@ -31,34 +30,59 @@ export function unitCountsHtml(ws) {
   return `<p class="small unitCounts" id="unitCounts">All answers: ${c.units} meaning unit${c.units === 1 ? '' : 's'}, ${c.condensed} condensed${c.relevantUncoded ? ` · ${c.relevantUncoded} marked relevant, no code yet` : ''}</p>`;
 }
 
-// The answer's meaning units, each with its condensed meaning unit field.
-export function unitsHtml(ws) {
+// The condensed meaning unit of what is chosen at the code field: the whole
+// answer, or a part of it (plan 5, week 3; a panel reader asked whether to
+// choose the unit before condensing it). The method's order: choose the
+// meaning unit, condense it, code it. Always in the same place.
+export function chosenUnitHtml(ws) {
+  if (!condenses(ws)) return '';
+  return `<div class="meaningUnits unitRow"><label class="small" for="condensed-whole">Condensed meaning unit</label>
+      <input class="field condenseField" id="condensed-whole" data-focus="condensed-whole" value="${esc(condensedChosen(ws))}" autocomplete="off" placeholder="In fewer words" aria-describedby="partWhere unitCounts">${LANGUAGE_HELP}</div>`;
+}
+
+const segmentOf = (ws, place) => ws.project.codes.segmentsOf(place.answerId).find((s) => s.from === place.from && s.to === place.to);
+
+function condensedChosen(ws) {
+  if (!ws.chosen) return condensedOf(ws.project.judgements, wholeUnit(ws.answer(ws.current).id));
+  const segment = segmentOf(ws, ws.chosen);
+  return segment ? condensedOf(ws.project.judgements, partUnit(segment)) : '';
+}
+
+// The field follows when another part, or the whole answer, is chosen.
+export function showChosenUnit(body, ws) {
+  const field = $('#condensed-whole', body);
+  if (field) field.value = condensedChosen(ws);
+}
+
+// Keeps what is written for the chosen unit. A part becomes a meaning unit
+// of its own with its first condensed words.
+function keepChosen(ws, field) {
+  const { answerId } = ws.chosen ?? { answerId: ws.answer(ws.current).id };
+  const segment = ws.chosen && (segmentOf(ws, ws.chosen) ?? (field.value.trim() && ws.project.makeUnit(answerId, ws.chosen.from, ws.chosen.to)));
+  if (ws.chosen && !segment) return;
+  const unit = segment ? partUnit(segment) : wholeUnit(answerId);
+  if (ws.project.condenseUnit(unit, field.value, ws.studentName(ws.current).toLowerCase())) ws.save();
+}
+
+// The parts already marked in this answer, each with its condensed meaning
+// unit, under the work.
+export function partUnitsHtml(ws) {
   if (!condenses(ws)) return '';
   const answer = ws.answer(ws.current);
-  const units = meaningUnitsOf({ id: String(answer.id), text: answer.text }, ws.project.codes, ws.project.judgements);
   const parts = partsOf(answer, ws.project.codes.segmentsOf(answer.id));
-  // The whole answer as the only unit needs no name beside its field: the
-  // field says what it is for, and "Whole answer" stands on the choice at
-  // the code field (plan 5, week 3: read twice, it was taken for a heading).
-  const onlyWhole = units.length === 1 && units[0].unit.segment == null;
-  const rows = units.map(({ unit }) => {
-    const segment = unit.segment != null ? ws.project.codes.segmentById(unit.segment) : null;
-    const n = segment ? parts.indexOf(segment) + 1 : 0;
-    const where = segment ? `<span class="partNo" aria-hidden="true">${n}</span><span class="small partWhere">${esc(placeWords(answer, [segment]))}</span>` : onlyWhole ? '' : '<span class="small partWhere">Whole answer</span>';
-    const name = segment ? `part ${n}` : 'the whole answer';
-    return `<li class="unitRow">${where}
-      <label class="srOnly" for="${fieldId(unit)}">Condensed meaning unit for ${name}</label>
-      <input class="field condenseField" id="${fieldId(unit)}" data-unit-answer="${esc(unit.answer)}" data-unit-segment="${esc(unit.segment ?? '')}" data-focus="${fieldId(unit)}" value="${esc(condensedOf(ws.project.judgements, unit))}" autocomplete="off" placeholder="Condensed meaning unit, fewer words" aria-describedby="unitCounts"></li>`;
+  if (!parts.length) return '';
+  const rows = parts.map((segment, k) => {
+    const id = `condensed-${segment.id}`;
+    return `<li class="unitRow"><span class="partNo" aria-hidden="true">${k + 1}</span><span class="small partWhere">${esc(placeWords(answer, [segment]))}</span>
+      <label class="srOnly" for="${id}">Condensed meaning unit for part ${k + 1}</label>
+      <input class="field condenseField" id="${id}" data-part-unit="${esc(segment.id)}" data-focus="${id}" value="${esc(condensedOf(ws.project.judgements, partUnit(segment)))}" autocomplete="off" placeholder="Condensed meaning unit, fewer words" aria-describedby="unitCounts"></li>`;
   }).join('');
-  return `<div class="meaningUnits"><ol class="unitList" aria-label="Meaning units">${rows}</ol>${LANGUAGE_HELP}</div>`;
+  return `<ol class="unitList" aria-label="Meaning units">${rows}</ol>`;
 }
 
 // Backlog 3.3: condensing answers written in another language than the
 // report. Behind Help, as every explanation is (design round 23).
 const LANGUAGE_HELP = '<p data-help="Condensing in another language">Answers in Norwegian and a report in English: condense in the language of the answers as long as you can, so meaning is not lost in translation, and translate at the category or theme (van Nes and colleagues 2010). If you condense in English, the condensed meaning unit is also your translation: say so in the methods section.</p>';
-
-// The first empty condensed field, where the cursor lands after Next.
-export const firstUnitField = (body) => $$('.condenseField', body).find((f) => !f.value) ?? null;
 
 function notRelevantButton(ws) {
   return `<button class="btn small decide" id="notRelevant" data-focus="notRelevant" aria-keyshortcuts="N" aria-expanded="${Boolean(ws.notRelevantOpen)}" aria-controls="notRelevantRow">Not relevant ${key('N')}</button>`;
@@ -93,23 +117,27 @@ export function openNotRelevant(ws) {
   return true;
 }
 
+// Enter keeps the words and goes on; Esc only goes on.
+function wireField(field, keep, nextField) {
+  field.onchange = keep;
+  field.onkeydown = (event) => {
+    if (event.key !== 'Enter' && event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.key === 'Enter') keep();
+    nextField()?.focus();
+  };
+}
+
 // next(): moves on to the next answer after a mark.
 export function wireUnits(body, ws, next) {
-  const fields = $$('.condenseField', body);
-  const keep = (field) => {
-    const unit = { answer: field.dataset.unitAnswer, ...(field.dataset.unitSegment ? { segment: field.dataset.unitSegment } : {}) };
-    if (ws.project.condenseUnit(unit, field.value, ws.studentName(ws.current).toLowerCase())) ws.save();
-  };
-  fields.forEach((field, i) => {
-    field.onchange = () => keep(field);
-    field.onkeydown = (event) => {
-      if (event.key !== 'Enter' && event.key !== 'Escape') return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (event.key === 'Enter') keep(field);
-      (fields[i + 1] ?? $('#codeField', body))?.focus();
-    };
-  });
+  const chosen = $('#condensed-whole', body);
+  if (chosen) wireField(chosen, () => keepChosen(ws, chosen), () => $('#codeField', body));
+  const parts = $$('[data-part-unit]', body);
+  parts.forEach((field, i) => wireField(field, () => {
+    const segment = ws.project.codes.segmentById(field.dataset.partUnit);
+    if (segment && ws.project.condenseUnit(partUnit(segment), field.value, ws.studentName(ws.current).toLowerCase())) ws.save();
+  }, () => parts[i + 1] ?? $('#codeField', body)));
   $('#notRelevant', body)?.addEventListener('click', () => {
     ws.notRelevantOpen = !ws.notRelevantOpen;
     ws.focusNext(ws.notRelevantOpen ? 'reason-0' : 'notRelevant');
