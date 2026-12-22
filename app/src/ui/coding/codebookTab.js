@@ -15,6 +15,7 @@ import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
 import { partsDecorator } from './parts.js';
 import { defines } from '../../core/overview.js';
+import { codeCounts, codeCountWords, countWords } from './codeCount.js';
 
 // Epic A4: "Bring in a codebook" opens a file picker; the file is read in
 // this browser like the interview file, and only the codes, definitions,
@@ -84,10 +85,6 @@ const PANELS = {
 
 const when = (time) => new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-function students(ws, code) {
-  return new Set(ws.project.codes.answersWith(code).map((id) => ws.studentOf(id))).size;
-}
-
 // A definition that only repeats the name does not count (core/overview.js).
 function isDefined(ws, code) { return defines(code, ws.project.codeCards.of(code).definition); }
 
@@ -97,17 +94,15 @@ function codeList(ws, shown) {
   // new codes; Fereday and Muir-Cochrane: a priori and data-driven codes).
   const origin = startsFromCodebook(ws.project.method);
   const fromBook = (code) => ws.project.codeCards.of(code).fromCodebook;
-  const counts = ws.project.codeNames()
-    .map((code) => ({ code, students: students(ws, code) }))
-    .sort((a, b) => b.students - a.students || a.code.localeCompare(b.code));
+  const counts = codeCounts(ws, ws.project.codeNames());
   // Six-week plan week 3: the origin is said only where the list mixes
   // both kinds; at real size, 91 rows of “added from the answers” told
   // nothing apart. Code names are the person's own (data-own, screenLoad).
   const mixed = origin && counts.some(({ code }) => fromBook(code));
-  const row = ({ code, students: n }) => {
+  const row = ({ code, count }) => {
     const on = code === shown;
     return `<button class="bookRow${on ? ' on' : ''}" data-book="${esc(code)}" data-focus="book-${esc(code)}" aria-pressed="${on}">
-      <b data-own>${esc(code)}</b><span class="small">${plural(n, 'student')}${mixed && !fromBook(code) && ws.project.categories.top.length ? ' · added from the answers' : ''}</span></button>`;
+      <b data-own>${esc(code)}</b><span class="small">${countWords(ws, count)}${mixed && !fromBook(code) && ws.project.categories.top.length ? ' · added from the answers' : ''}</span></button>`;
   };
   const rows = usesVariables(ws.project.method) ? variableRows(ws, counts, shown, row) : origin && !ws.project.categories.top.length ? originRows(counts, row, fromBook) : groupedRows(ws, counts, shown, row);
   const undefinedCount = counts.filter(({ code }) => !isDefined(ws, code)).length;
@@ -163,7 +158,7 @@ function variableRows(ws, counts, shown, row) {
   const byName = new Map(counts.map((c) => [c.code.toLocaleLowerCase(), c]));
   const fold = (title, list, open, count, how = '') => `<details class="bookGroup"${open ? ' open' : ''}><summary><b>${esc(title)}</b> <span class="small">${plural(count, 'value')}${how ? `, ${how}` : ''}</span></summary>${list.join('')}</details>`;
   const html = variables.map((v) => {
-    const list = v.codes.map((code) => (byName.has(code.toLocaleLowerCase()) ? row(byName.get(code.toLocaleLowerCase())).replace('<b>', `<b><span class="valueNo">${valueNumber(v, code)}</span> `) : '')).filter(Boolean);
+    const list = v.codes.map((code) => (byName.has(code.toLocaleLowerCase()) ? row(byName.get(code.toLocaleLowerCase())).replace('<b data-own>', `<b data-own><span class="valueNo">${valueNumber(v, code)}</span> `) : '')).filter(Boolean);
     // Design round 51: an ordinal variable reads lowest to highest.
     if (isOrdinal(v) && list.length > 1) return fold(v.name, ['<span class="small valueEnd">lowest</span>', ...list, '<span class="small valueEnd">highest</span>'], true, list.length, 'in order');
     return fold(v.name, list, true, list.length);
@@ -235,12 +230,12 @@ function versionList(ws, code) {
 }
 
 function mergePanel(ws, code) {
-  const others = ws.project.codeNames().filter((c) => c !== code).map((c) => ({ code: c, students: students(ws, c) }));
+  const others = codeCounts(ws, ws.project.codeNames().filter((c) => c !== code));
   if (!others.length) return '<p class="small">There is no other code to merge with yet.</p>';
   const answers = ws.project.codes.answersWith(code).length;
   return `<form class="bookForm" id="mergeForm">
     <label class="small label" for="mergeInto">Merge “${esc(code)}” into</label>
-    <select class="field" id="mergeInto" data-focus="mergeInto">${others.map((c) => `<option value="${esc(c.code)}">${esc(c.code)} (${plural(c.students, 'student')})</option>`).join('')}</select>
+    <select class="field" id="mergeInto" data-focus="mergeInto">${others.map((c) => `<option value="${esc(c.code)}">${esc(c.code)} (${countWords(ws, c.count)})</option>`).join('')}</select>
     <div class="nav"><button class="btn small make" type="submit" data-focus="mergeGo">Merge ${plural(answers, 'answer')}</button><button class="btn small" type="button" id="mergeCancel">Cancel</button></div>
     <p data-help="Merge">The code you merge into keeps its own definition and rule. Its empty fields are filled from “${esc(code)}”, and the audit trail says what was not kept.</p>
   </form>`;
@@ -292,7 +287,7 @@ function variableLine(ws, code) {
     <label for="variableField"><span>Variable</span></label>
     <div class="nav"><input class="field" id="variableField" data-focus="variableField" value="${esc(variable?.name ?? '')}" placeholder="Empty: a yes-or-no code" autocomplete="off" aria-describedby="variableNote">
     <button class="btn small make" type="submit" data-focus="variableField">Set</button></div>
-    <p class="small" id="variableNote">${variable ? `Value ${valueNumber(variable, code)}${isOrdinal(variable) ? `, ${placeWord(variable, code)}` : ''}; an answer has one value of it.` : 'Present or absent on each answer. Name a variable to make it one of its values.'}${both ? ` <span class="few">${plural(both, 'answer')} coded before ${both === 1 ? 'has' : 'have'} two values of it: code ${both === 1 ? 'it' : 'them'} again.</span>` : ''} ${plural(students(ws, code), 'student')}.</p>
+    <p class="small" id="variableNote">${variable ? `Value ${valueNumber(variable, code)}${isOrdinal(variable) ? `, ${placeWord(variable, code)}` : ''}; an answer has one value of it.` : 'Present or absent on each answer. Name a variable to make it one of its values.'}${both ? ` <span class="few">${plural(both, 'answer')} coded before ${both === 1 ? 'has' : 'have'} two values of it: code ${both === 1 ? 'it' : 'them'} again.</span>` : ''} ${codeCountWords(ws, code)}.</p>
   </form>${variable ? `${levelLine(variable, code)}${appliesLine(ws, variable)}` : ''}`;
 }
 
@@ -341,7 +336,7 @@ function categoryLine(ws, code) {
   if (usesVariables(ws.project.method)) return variableLine(ws, code);
   const category = ws.project.categories.categoryOf(code);
   const where = category ? `in the category ${hlName(category)}` : 'not in a category yet';
-  return `<p class="small">${plural(students(ws, code), 'student')} · ${where}</p>`;
+  return `<p class="small">${codeCountWords(ws, code)} · ${where}</p>`;
 }
 
 // Epic H8: a code started from a computer suggestion says so on its card.

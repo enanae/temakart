@@ -6,6 +6,7 @@ import { $, esc } from '../dom.js';
 import { attachCodeSuggest } from '../codeSuggest.js';
 import { plural } from '../plural.js';
 import { reliabilitySampleSize } from '../../core/hypotheses.js';
+import { smallSample } from '../../core/methodChecks.js';
 import { bookChangesSinceTest, DEFAULT_BAR, lookedAt, agreementOf, variableAgreementOf, lowestFirst, FEW_IN_SAMPLE, otherModel, segmentAgreementOf, partsOfAnswer, hasPartsKept, sampleProgress, defaultSampleSize } from '../../core/coders.js';
 import { OVERLAPS } from '../../core/segmentAgreement.js';
 import { usesVariables } from '../../core/variables.js';
@@ -39,6 +40,13 @@ function sharePart(ws) {
 // random order, so both coders code the same answers.
 const shareOf = (n, total) => { const p = (100 * n) / Math.max(1, total); return p < 1 ? 'under 1 %' : `${Math.round(p)} %`; };
 
+// Plan 5, week 4 (quantitative teacher): the strip marked the least size, and
+// said nothing when the sample was under it.
+function smallSampleLine(ws, total) {
+  const small = smallSample(ws.project, total);
+  return small ? `<p class="small few" id="smallSample">${small.size} is under ${small.least}, the least for this file. With so few answers, agreement in the sample can differ a lot from agreement in all of them (Lacy and Riffe 1996).</p>` : '';
+}
+
 function samplePart(ws) {
   const sample = ws.project.coders.sample;
   const skip = sample?.skip ?? ws.reliabilitySkip?.() ?? [];
@@ -55,7 +63,7 @@ function samplePart(ws) {
       <label class="small" for="sampleSize">Sample</label>
       <input class="field sampleSize" type="number" min="1" max="${total}" id="sampleSize" data-focus="sampleSize" value="${size}">
       <span class="small">answers of ${total.toLocaleString('en-GB')}${skip.length ? ' outside the first sample' : ''}${earlier ? `${skip.length ? ' and' : ''} not in earlier rounds’ samples` : ''} (${shareOf(size, total)})${alone(ws) ? '' : ', the same for your partner'}.</span></div>
-    ${sampleStripSvg(size, total, least)}
+    ${sampleStripSvg(size, total, least)}${smallSampleLine(ws, total)}
     <p data-help="Reliability sample">Answers come in a fixed random order made from each answer’s id, so your partner gets the same sample. Answers of the first sample are left out: agreement on them would look better than it is. The size travels with your codebook file. The strip marks the least size for this file. <span class="small">O’Connor and Joffe 2020 (10 to 25 %); Neuendorf 2017 (at least 50); Lacy and Riffe 1996 (95 % confidence of at least 85 % agreement, if 90 % in the sample).</span></p>
     <div class="nav"><button class="btn small ${done ? '' : 'go '}" id="codeSample" data-focus="codeSample">${recoding ? 'Code the sample again' : 'Code the sample'}</button>${count}</div>`;
 }

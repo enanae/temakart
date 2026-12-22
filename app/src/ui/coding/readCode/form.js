@@ -12,7 +12,8 @@ import { usesVariables, variableOf, valueVariables, valueNumber, isOrdinal, appl
 import { key } from './partsWiring.js';
 import { waitingAttrs } from '../../computerWait.js';
 import { promptName } from './scope.js';
-import { studentsWith, bookButtonHtml } from './yourCodes.js';
+import { bookButtonHtml } from './yourCodes.js';
+import { codeCounts, codeCountWords, countWords } from '../codeCount.js';
 
 // Pressing a code opens its small card under the codes, over the page, so
 // nothing moves (epic A1, option C). Taking a code off takes two presses.
@@ -60,7 +61,7 @@ export function valueRows(ws) {
 // first view in this step is now the coding form (Neuendorf 2017; Riffe et
 // al. 2019: the coding form beside the message): each variable a heading
 // with its chosen value, its values one per line with a number and the
-// students who have each. Pressing a value applies it; a number key applies
+// answers that have each. Pressing a value applies it; a number key applies
 // it and moves to the next variable. Yes-or-no codes follow, as before.
 const wideBench = () => !window.matchMedia('(max-width:900px)').matches;
 export const formOn = (ws) => usesVariables(ws.project.method) && formVariables(ws).length > 0;
@@ -84,7 +85,7 @@ export function formSummary(ws) {
 
 export function codingForm(ws) {
   const answer = ws.answer(ws.current);
-  const counts = new Map(ws.project.codes.countsByStudent((id) => ws.studentOf(id)).map((c) => [c.code.toLocaleLowerCase(), c.students]));
+  const counts = new Map(codeCounts(ws).map((c) => [c.code.toLocaleLowerCase(), c.count]));
   const variables = formVariables(ws);
   const most = Math.max(1, ...counts.values());
   const vars = variables.map((v) => {
@@ -92,7 +93,7 @@ export function codingForm(ws) {
     const values = v.codes.map((code) => {
       const on = Boolean(chosen) && chosen.toLocaleLowerCase() === code.toLocaleLowerCase();
       const n = counts.get(code.toLocaleLowerCase()) ?? 0;
-      return `<button role="radio" class="formValue${on ? ' on' : ''}" aria-checked="${on}" data-value="${esc(code)}" data-focus="value-${esc(v.id)}-${valueNumber(v, code)}"><span class="valueNo" aria-hidden="true">${valueNumber(v, code)}</span><span class="codeName" data-own>${esc(code)}</span>${rulerHtml(n, most, v.colour)}<span class="n" aria-label="${plural(n, 'student')}">${n}</span></button>`;
+      return `<button role="radio" class="formValue${on ? ' on' : ''}" aria-checked="${on}" data-value="${esc(code)}" data-focus="value-${esc(v.id)}-${valueNumber(v, code)}"><span class="valueNo" aria-hidden="true">${valueNumber(v, code)}</span><span class="codeName" data-own>${esc(code)}</span>${rulerHtml(n, most, v.colour)}<span class="n" aria-label="${countWords(ws, n)}">${n}</span></button>`;
     }).join('');
     const now = chosen ? `<span class="formChosen">${valueNumber(v, chosen)} ${esc(chosen)}</span>` : '<span class="formChosen none">no value</span>';
     const order = isOrdinal(v) ? '<span class="srOnly"> (in order, lowest first)</span>' : '';
@@ -102,8 +103,8 @@ export function codingForm(ws) {
   const inForm = new Set(variables.flatMap((v) => v.codes.map((c) => c.toLocaleLowerCase())));
   const loose = [...counts].filter(([code]) => !inForm.has(code) && !variableOf(ws.project, code));
   const named = (lower) => ws.project.codeNames().find((c) => c.toLocaleLowerCase() === lower) ?? lower;
-  const yesNo = loose.length ? `<section class="formVar"><h3 class="formHead"><span>Yes-or-no codes</span></h3><ul class="codeRows" data-arrows aria-label="Yes-or-no codes">${loose.map(([lower, n]) => { const code = named(lower); return `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName" data-own>${esc(code)}</span>${rulerHtml(n, most)}<span class="n" aria-label="${plural(n, 'student')}">${n}</span></button></li>`; }).join('')}</ul></section>` : '';
-  return `<div class="codingForm" role="group" aria-label="Coding form"><p class="small codesHead"><span class="srOnly">${esc(ws.studentName(ws.current))}, ${esc(promptName(ws, answer.question) || 'this answer')}: </span>${plural(variables.length, 'variable')} · students who have each value</p>${vars}${yesNo}</div>
+  const yesNo = loose.length ? `<section class="formVar"><h3 class="formHead"><span>Yes-or-no codes</span></h3><ul class="codeRows" data-arrows aria-label="Yes-or-no codes">${loose.map(([lower, n]) => { const code = named(lower); return `<li><button class="codeRow" data-code-row="${esc(code)}" data-arrow-cell data-focus="codeRow-${esc(code)}"><span class="codeName" data-own>${esc(code)}</span>${rulerHtml(n, most)}<span class="n" aria-label="${countWords(ws, n)}">${n}</span></button></li>`; }).join('')}</ul></section>` : '';
+  return `<div class="codingForm" role="group" aria-label="Coding form"><p class="small codesHead"><span class="srOnly">${esc(ws.studentName(ws.current))}, ${esc(promptName(ws, answer.question) || 'this answer')}: </span>${plural(variables.length, 'variable')} · answers with each value</p>${vars}${yesNo}</div>
     ${bookButtonHtml(ws)}`;
 }
 
@@ -129,7 +130,7 @@ export function peekCard(ws) {
   const answer = ws.answer(ws.current);
   const onWhole = ws.project.codes.onWhole(answer.id, code);
   return `<div class="peek" id="peekCard" role="dialog" aria-label="Codebook entry for ${esc(code)}">
-    <div class="peekHead"><b>${esc(code)}</b><span class="small">${plural(studentsWith(ws, code), 'student')}</span></div>
+    <div class="peekHead"><b>${esc(code)}</b><span class="small">${codeCountWords(ws, code)}</span></div>
     <p class="small">${definition ? esc(definition) : `No definition yet. Open ${ws.keepsCodebook() ? 'it in the codebook' : 'the code'} to write one.`}</p>
     ${segmentRows(ws, answer, code, !onWhole)}
     <div class="nav">${onWhole ? '<button class="btn small away" id="peekRemove" data-focus="peekOpen">Remove from this answer</button>' : ''}<button class="btn small go" id="peekCardOpen"${onWhole ? '' : ' data-focus="peekOpen"'}>${ws.keepsCodebook() ? 'Open in codebook' : 'Open the code'}</button><button class="btn small show" id="peekClose" ${waitingAttrs(ws)}>${ws.closeSearchLabel()}</button></div>

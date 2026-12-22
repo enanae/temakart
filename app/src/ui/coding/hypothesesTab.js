@@ -60,7 +60,7 @@ export function renderHypothesesTab(body, ws) {
         <div class="nav"><button class="btn" id="undoDescribe" data-focus="undoDescribe">Write hypotheses instead</button></div></div>`
     : '';
   body.innerHTML = `<div class="box preStep hypothesisStep">${head}
-    <p class="small" id="hypothesisHelp">What will you test? One sentence per hypothesis, before you code all answers.</p>${help}
+    <p class="small" id="hypothesisHelp">What will you test? ${list.length ? '' : 'A variable is something you count in the answers, such as their tone. '}Write one sentence per hypothesis, before you code all answers.</p>${help}
     ${book.size ? `<ol class="hypothesisList">${book.hypotheses.map(itemHtml).join('')}</ol>` : ''}
     ${describe || formHtml(ws, list)}
     <p class="srOnly" id="hypothesisSay" aria-live="polite"></p></div>`;

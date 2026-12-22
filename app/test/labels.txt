@@ -1117,9 +1117,8 @@ Same value	plain: percent agreement on a variable (design round 48)
 Made the variable “…”;	field: Neuendorf 2017, variables (design round 48)
 Variables by group	field: Neuendorf 2017, ch. 8, cross-tabulation by group (design round 48)
 All questions	plain: every question of the file (design round 48)
-Students read for coding	plain: students with an answer opened while coding or given a code, the base of every count of students (plan 5 week 1); not reading in Familiarisation
 Answers read for coding	plain: total of a table of codes, the answers opened while coding or given a code (plan 5 week 1, 3 teachers and 18 simulated users: 10 of 18); not reading in Familiarisation
-Students with a value	plain: column total of a cross-tab (design round 48)
+Answers with a value	field: Neuendorf 2017, the unit of analysis is what is counted (plan 5 week 4)
 … by group	field: Neuendorf 2017, cross-tabulation (design round 48)
 Another code (co-occurrence)	field: Neuendorf 2017, code co-occurrence as a cross-tabulation (design round 50)
 Columns: another code or variable	plain: names the row of buttons that sets the table's columns (design round 50)
@@ -1756,3 +1755,6 @@ Check … in De-identify	guide (De-identify): the way from a quote with words no
 Coded segment	guide (Coded segment)
 In fewer words	field: Graneheim and Lundman 2004 (condensation: shortening while preserving the core)
 This step	plain: Help on a step that temakart adds, which no method describes (plan 5 week 4)
+H…: show …	plain: H1 as the hypotheses are numbered, and the question whose table shows its test (plan 5 week 4)
+Go on without revising	plain: goes on, as “Go on without it” (plan 5 week 4; Mayring 2014, revision of categories)
+Go on without a theme	plain: goes on, as “Go on without it” (plan 5 week 4; Graneheim and Lundman 2004, themes)

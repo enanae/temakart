@@ -10,6 +10,7 @@ import { familiarisationProgress, stepCount, unitOf } from './stepProgress.js';
 import { stepState } from './passedSteps.js';
 import { condenses } from './coding/meaningUnitsView.js';
 import { unitCounts } from '../core/meaningUnits.js';
+import { unmetInReport } from '../core/methodChecks.js';
 
 const number = (n) => n.toLocaleString('en-GB');
 const MOST_NAMED = 4; // more steps than this are counted, not named
@@ -73,7 +74,7 @@ export function reportFacts(ws) {
   const toCheck = ws.wordsLeft && stepsBefore(ws).some((step) => step.tool === 'deidentify') ? `${plural(ws.wordsLeft, 'word')} to check` : '';
   const idle = stepsNotStarted(ws).filter((label) => !toCheck || stepsBefore(ws).find((step) => step.label === label).tool !== 'deidentify');
   const named = idle.length > MOST_NAMED ? `not started: ${idle.length} of ${stepsBefore(ws).length} steps` : `not started: ${idle.join(', ')}`;
-  return [toCheck, missingCriterion(ws.project), readCount(ws), undefinedCount(ws), condensedCount(ws), ...openCounts(ws), uncomparedCoding(ws.project), idle.length ? named : ''].filter(Boolean);
+  return [toCheck, missingCriterion(ws.project), readCount(ws), undefinedCount(ws), condensedCount(ws), ...openCounts(ws), uncomparedCoding(ws.project), ...unmetInReport(ws.project, ws.answers.length), idle.length ? named : ''].filter(Boolean);
 }
 
 export function reportStateHtml(ws) {
