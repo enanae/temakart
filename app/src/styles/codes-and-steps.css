@@ -388,6 +388,8 @@ select:hover:not(:disabled),.computerMeter:hover{background-color:var(--hover)}
 .stepName{margin:0;font-size:var(--t-large);line-height:1.2}
 .stepName:focus{outline:none}
 .stepOf{white-space:nowrap}
+/* Where the list of steps stands beside the work, it says which step this is and how many there are. */
+@media (min-width:1024px){.work:not(.atHome):has(> #routeList) .stepOf{display:none} .stepTop .helpBtn{margin-left:auto}}
 .stepMoves{display:flex;gap:8px;flex-wrap:wrap}
 .stepSame{flex:1 1 100%;margin:0}
 /* Design round 23: one Help per screen. Explanations marked data-help are

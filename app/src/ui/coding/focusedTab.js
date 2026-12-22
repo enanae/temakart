@@ -75,6 +75,8 @@ function rowHtml(focused, code, students, k, shown) {
     ${group}<label class="toggle"><input type="checkbox" data-choose="${esc(code)}" data-focus="choose-${k}"${isFocused ? ' checked' : ''}> Focused code</label></li>`;
 }
 
+const number = (n) => n.toLocaleString('en-GB');
+
 // The answers with no focused code yet, in mixed order.
 function remaining(ws) {
   const { project } = ws;
@@ -85,13 +87,17 @@ function recodeHtml(ws) {
   const { project } = ws;
   const { focused } = project;
   const title = '<h3 id="recodeTitle">2. Code the remaining answers</h3>';
-  if (!focused.chosen.length) return `${title}<p class="small">Choose at least one focused code first. Then you go through the answers that have no focused code, starting from the focused codes; new initial codes are still allowed (Charmaz 2014).</p>`;
+  if (!focused.chosen.length) return `${title}<p class="small">Choose at least one focused code first. Then you go through the answers without one, starting from the focused codes; new initial codes are still allowed (Charmaz 2014).</p>`;
   const left = remaining(ws);
   ws.focusedSkipped ??= new Set();
   const next = left.find((id) => !ws.focusedSkipped.has(id));
   const none = focused.noneFits.size;
+  // Plan 5, week 1: the step list counts coded answers only, so what is left
+  // here says how much of it has initial codes and how much has no code.
+  const uncoded = left.filter((id) => !project.codes.codesOf(id).length).length;
+  const split = uncoded && uncoded < left.length ? `: ${number(left.length - uncoded)} coded, ${number(uncoded)} not coded` : '';
   const head = `${title}
-    <p class="small" role="status"><b>${plural(left.length, 'answer')} with no focused code yet</b>${none ? ` · ${plural(none, 'answer')} where none fits` : ''}. Code them starting from the focused codes; a new initial code is still allowed.</p>`;
+    <p class="small" role="status"><b>${plural(left.length, 'answer')} with no focused code yet</b>${split}${none ? ` · ${plural(none, 'answer')} where none fits` : ''}. Start from the focused codes; new initial codes are still allowed.</p>`;
   if (!left.length) return `${head}<p>Every answer has a focused code or is marked “None fits”.</p>`;
   if (next === undefined) return `${head}<p>You skipped the ${plural(left.length, 'answer')} left.</p><button class="btn small" id="skippedAgain" data-focus="skippedAgain">Go through the skipped answers again</button>`;
   const i = ws.indexById.get(next);

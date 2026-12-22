@@ -4,6 +4,7 @@
 import { rulesFor } from '../../../core/kindRules.js';
 import { isShortSurvey, questionsOf, questionsLine } from '../../../core/surveyFit.js';
 import { dataShape } from '../../../core/dataShape.js';
+import { studentsOutOf } from '../../readBase.js';
 import { cueMotion } from '../../motion.js';
 import { sideBySide, groupingKey, recordGrouping } from '../../../core/coders.js';
 import { groupWords, propertiesLabel } from '../../../core/methods.js';
@@ -48,11 +49,10 @@ export class WorkspaceCategories {
     this.changed();
   }
 
-  // Design round 59: every count says its base, "139 of 200 students".
-  ofStudents(count) {
-    const total = this.studentTotal ??= new Set(this.answers.map((a) => a.personId)).size;
-    return `${count} of ${total} ${total === 1 ? 'student' : 'students'}`;
-  }
+  // Design round 59: every count says its base, "139 of 150 students". Plan
+  // 5, week 1: the base is the students read for coding, as in Compare
+  // groups and the report (core/readForCoding.js).
+  ofStudents(count) { return studentsOutOf(count, this.studentsRead().size); }
 
   // Design round 59: short answers to two or more fixed questions.
   isSurveyFile() { return isShortSurvey(this.fileShape ??= dataShape(this.answers)); }

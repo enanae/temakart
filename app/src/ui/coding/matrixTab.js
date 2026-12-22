@@ -10,6 +10,7 @@ import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
 import { matrixHtml } from '../reportMain.js';
 import { answersOf, groupNamesOf } from '../reportStep.js';
+import { chartedWords } from '../chartedWords.js';
 import { matrixSheetsOf, studentsWithCode, chartedIn, cellState, isCharted, ownWordsOf, isQuestionColumn, columnName } from '../../core/frameworkMatrix.js';
 import { analysisOf, setText, placedQuotes } from '../../core/analysis.js';
 import { findingSubjects } from '../../core/findings.js';
@@ -112,7 +113,7 @@ const sheetName = (s) => (s.byQuestion ? 'Questions' : s.theme ? s.theme.name : 
 function pickerHtml(ws, sheets, sheet) {
   const option = (s) => {
     const { charted, of } = chartedIn(ws.project, ws.answers, s.codes);
-    return `<option value="${esc(sheetKey(s))}"${s === sheet ? ' selected' : ''}>${esc(sheetName(s))} (${charted} of ${of} cells charted)</option>`;
+    return `<option value="${esc(sheetKey(s))}"${s === sheet ? ' selected' : ''}>${esc(sheetName(s))} (${chartedWords(s, charted, of)})</option>`;
   };
   const at = sheets.indexOf(sheet);
   return `<div class="matrixPick">
@@ -131,7 +132,7 @@ function stripHtml(ws, sheet, rows) {
     return `<button class="cellSquare${done ? ' done' : ''}" data-square="${esc(r.personId)}" tabindex="${i ? -1 : 0}" aria-label="${esc(ws.personName(r.personId))}: ${done ? 'charted' : 'not all charted'}"></button>`;
   }).join('');
   const { charted, of } = chartedIn(ws.project, ws.answers, sheet.codes);
-  return `<div class="matrixStrip${rows.length > MANY_SQUARES ? ' many' : ''}"><p class="small" id="matrixCount" role="status">${charted} of ${plural(of, 'cell')} charted:</p>
+  return `<div class="matrixStrip${rows.length > MANY_SQUARES ? ' many' : ''}"><p class="small" id="matrixCount" role="status">${chartedWords(sheet, charted, of)}:</p>
     <div class="cellSquares" role="group" data-arrows aria-label="Students with a code of this theme, filled when all their cells are charted. Arrow keys move, Enter goes to the student.">${squares}</div></div>`;
 }
 
@@ -327,7 +328,7 @@ function wire(body, ws, sheet, all) {
       square.setAttribute('aria-label', `${ws.personName(person)}: ${done ? 'charted' : 'not all charted'}`);
     }
     const { charted, of } = chartedIn(ws.project, ws.answers, sheet.codes);
-    $('#matrixCount', body).textContent = `${charted} of ${plural(of, 'cell')} charted:`;
+    $('#matrixCount', body).textContent = `${chartedWords(sheet, charted, of)}:`;
   };
   fields.forEach((field, i) => {
     field.onchange = () => keep(field);

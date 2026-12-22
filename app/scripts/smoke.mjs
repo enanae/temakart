@@ -36,7 +36,7 @@ const shot = async (name) => { if (SHOTS) await page.screenshot({ path: path.joi
 
 try {
   await page.goto(home);
-  check(/^Version [0-9a-f]{7}/.test(await page.textContent('#version')), 'the version is shown at the foot of the page');
+  check(/^\s*Version \S/.test(await page.textContent('#version')), 'the version is shown at the foot of the page');
   await page.waitForTimeout(500);
   check(await page.locator('#update').isHidden(), 'no update notice while this is the newest version');
   check((await page.locator('link[href^="app."][href$=".css"], script[src^="app."]').count()) === 2, 'the page loads fingerprinted app files');

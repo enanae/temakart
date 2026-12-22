@@ -8,13 +8,13 @@
 // placeholders.
 import { esc } from './dom.js';
 import { topRows, topRowsButton } from './topRows.js';
-import { rulerHtml } from './ruler.js';
 import { plural } from './plural.js';
 import { groupStudents, smallGroupsWarning } from '../core/groups.js';
-import { stripHtml, studentWidth, stripKeyHtml, UNREAD_CELL } from './groupStrip.js';
+import { stripHtml, studentWidth, stripKeyHtml, groupReadHtml, UNREAD_CELL } from './groupStrip.js';
 import { segmentAgreementOf, agreementOf, variableAgreementOf, lowestFirst } from '../core/coders.js';
 import { sameName } from '../core/names.js';
 import { subjectsOf, byLine } from '../core/memos.js';
+import { studentsReadForCoding } from '../core/readForCoding.js';
 import { groupWords } from '../core/methods.js';
 import { checkFit, placedRight } from '../core/patterns.js';
 import { evidenceFor, relationLabel, theoryLabel } from '../core/evidence.js';
@@ -65,12 +65,12 @@ function memosHtml(ws) {
 }
 
 // Students with each category (or code, where the method counts codes),
-// out of the students read in each group: the same table and strips as
+// out of the students read for coding in each group: the same table and strips as
 // Compare groups (design round 14).
 function countsHtml(ws, context) {
   const { project } = ws;
   if (!context.groupNames.length) return '';
-  const read = new Set(context.answers.filter((a) => project.readAnswers.has(a.id) || project.codes.codesOf(a.id).length).map((a) => a.personId));
+  const read = studentsReadForCoding(project, context.answers);
   const people = [...new Map(context.answers.map((a) => [a.personId, a])).values()];
   const groups = groupStudents(people.map((a) => ({ id: a.personId, groups: a.background ?? {} })), context.groupNames);
   // A category counts the codes in the categories under it too, as on the board.
@@ -84,7 +84,7 @@ function countsHtml(ws, context) {
   // As in Compare groups: how many were read in each group, and the same
   // warning when that is few (round 14).
   const readIn = (g) => g.students.filter((id) => read.has(id)).length;
-  const head = groups.map((g) => `<th scope="col">${esc(g.label)}<small>${g.students.length} students</small><small class="readOf">${readIn(g)} read${rulerHtml(readIn(g), g.students.length || 1)}</small></th>`).join('');
+  const head = groups.map((g) => `<th scope="col">${esc(g.label)}${groupReadHtml(readIn(g), g.students.length)}</th>`).join('');
   const small = smallGroupsWarning(groups, read);
   // Round 19 walk: by code, the 10 codes the most read students have, then
   // Show all (topRows.js); categories are few and keep their order.
@@ -115,11 +115,11 @@ function countsHtml(ws, context) {
       return `<tr><th scope="row">${esc(project.deid.shown(thing.name, null))}</th><td>${count} of ${all}${stripHtml({ count, read: all, size: people.length }, studentWidth(people.length), thing.colour)}</td></tr>`;
     }).join('');
     return `<section class="reportCat" aria-labelledby="extraCounts"><h4 id="extraCounts">Students with each ${word}</h4>${switchHtml}
-    <div class="satTable groupTable" tabindex="0" role="region" aria-label="Students with each ${word}"><table><caption class="small">Students with the ${word}, out of the ${all} students read</caption>
+    <div class="satTable groupTable" tabindex="0" role="region" aria-label="Students with each ${word}"><table><caption class="small">Students with the ${word}, out of the ${plural(all, 'student')} read for coding</caption>
     <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : g.One}</span></th><th scope="col">All students</th></tr></thead><tbody>${allRows}</tbody></table></div>${more}</section>`;
   }
   return `<section class="reportCat" aria-labelledby="extraCounts"><h4 id="extraCounts">Students per group</h4>${switchHtml}
-    <div class="satTable groupTable" tabindex="0" role="region" aria-label="Students per group"><table><caption class="small">Students with the ${word}, out of the students read in each group</caption>
+    <div class="satTable groupTable" tabindex="0" role="region" aria-label="Students per group"><table><caption class="small">Students with the ${word}, out of the students read for coding in each group</caption>
     <thead><tr><th scope="col"><span class="srOnly">${byCode ? 'Code' : g.One}</span></th>${head}</tr></thead><tbody>${rows}</tbody></table></div>${more}${stripKeyHtml()}${small ? `<p class="small">${small}</p>` : ''}</section>`;
 }
 
@@ -159,7 +159,7 @@ function noCodeHtml(ws, context) {
     <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in the file</p>
     <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="noCode-${esc(a.id)}">Open the answer</button></div></li>`).join('');
   return `<section class="reportCat" aria-labelledby="extraNoCode"><h4 id="extraNoCode">Answers no code fits</h4>
-    <p class="small">${plural(left.length, 'answer')} read and not coded${left.length > NO_CODE_SHOWN ? `; the first ${NO_CODE_SHOWN} are shown, and the answers file lists them all` : ''}.</p>
+    <p class="small">${plural(left.length, 'answer')} read for coding and left without a code${left.length > NO_CODE_SHOWN ? `; the first ${NO_CODE_SHOWN} are shown, and the answers file lists them all` : ''}.</p>
     ${shown ? `<ul class="reportQuotes">${shown}</ul>` : ''}</section>`;
 }
 
@@ -236,7 +236,7 @@ function patternsHtml(ws, context) {
       <p class="small cite">Student ${context.numbers.get(a.personId)} · ${esc(a.personId)} in the file</p>
       <div class="nav"><button class="btn small go" data-open-answer="${esc(a.id)}" data-focus="pattern-${esc(p.id)}-${esc(a.id)}">Open the answer</button></div></li>`).join('');
     return `<h5>${esc(p.name)}</h5>
-      <p class="small">${plural(answers.length, 'answer')}, ${read} read. ${check}</p>
+      <p class="small">${plural(answers.length, 'answer')}, ${read} read for coding. ${check}</p>
       ${quotes ? `<ul class="reportQuotes">${quotes}</ul>` : ''}`;
   }).join('');
   return `<section class="reportCat" aria-labelledby="extraPatterns">${head}${items}</section>`;

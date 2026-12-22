@@ -112,7 +112,8 @@
 /* Design round 55: one switch for student counts, where the counts would be */
 .productHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
 .countsSwitch{margin-left:auto}
-.cmpTop .countsSwitch{margin-left:12px}
+.cmpTop .countsSwitch{margin-left:0}
+.countsLine{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
 
 /* Design round 54: the rarest value of a variable, too few in the sample */
 .alphaTable td.few{background:color-mix(in srgb,var(--orange) 14%,white)}
@@ -201,7 +202,7 @@ th small.readOf .ruler{width:100%;max-width:90px}
 /* Design round 62: a method's rules as choices between small pictures, the
    method's own choice tagged (container schema; rule 0). */
 .ruleRow{margin:10px 0 4px}.ruleRow>p{margin:0 0 4px}
-.ruleSeg{display:flex;flex-direction:column;align-items:stretch}.ruleSeg button{display:flex;align-items:center;gap:8px;min-height:40px;text-align:left}
+.ruleSeg{display:flex;flex-direction:column;align-items:stretch}.ruleSeg button{display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;text-align:left;white-space:normal} /* wraps on a phone: a long choice made the page wider than the screen (22 Dec, phenomenography) */
 .rulePic{flex:none;color:var(--ink)}.rpBox{fill:none;stroke:currentColor;stroke-width:1.2}.rpChip{fill:var(--hl1)}.rpChip.dashed{stroke:currentColor;stroke-dasharray:2 2}.rpDot{fill:currentColor;opacity:.35}
 .ruleFixed{display:flex;gap:8px;align-items:center;margin:0;font-size:var(--t-sub)}
 .ruleChanged{margin:4px 0 0}
@@ -534,6 +535,6 @@ body:not(.keysInUse) .paletteOpen{display:none}
 .answerRead.withUnits .quote .sent{text-decoration:underline dotted var(--pencil);text-underline-offset:4px;text-decoration-skip-ink:none}
 .answerRead.withUnits .quote .sent:hover{background:var(--hover);border-radius:var(--r-s)}
 /* Week 6 (inspection cause 7): the chosen rule carries a tick at its right end, as an iOS inset list marks its choice; the source tag sits before it */
-.ruleSeg button .tag{margin-left:auto}.ruleSeg button:not(.on) .tag{--chip:var(--paper)}
-.ruleSeg button.on::after{content:"✓";font-weight:700;color:var(--ink);margin-left:8px}
+.ruleSeg button .tag{flex:none;margin-left:auto}.ruleSeg button:not(.on) .tag{--chip:var(--paper)}
+.ruleSeg button.on::after{content:"✓";font-weight:700;color:var(--ink);margin-left:8px;flex:none}
 .ruleSeg button.on:not(:has(.tag))::after{margin-left:auto}

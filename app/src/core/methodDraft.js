@@ -16,6 +16,7 @@ import { scoresLine, barFirst, suggestedAfterTest, lookedAt, teamWork } from './
 import { agreementRule, AGREEMENT, rulesOf, rulesFor } from './kindRules.js';
 import { valueVariables, isOrdinal } from './variables.js';
 import { placedRight, checkFit, partnerNameCheck, keepsImportedApart } from './patterns.js';
+import { answersLeftBehind } from './readForCoding.js';
 import { sameName } from './names.js';
 import { hypothesisText } from './hypotheses.js';
 import { stalePlacements, recodedCells } from './lookAgain.js';
@@ -104,7 +105,7 @@ function unitLines(project, facts, say) {
   if (rules.strategy === STRATEGY.MARK_FIRST) say('I followed Hsieh and Shannon’s (2005) first strategy: I first marked all text that on first reading related to the theory, then coded the marked text with the codebook; marked text that no code fitted got a new code, and text I did not mark was not analysed further.', [], ['readCode', 'noCodeFits']);
   else if (rules.strategy === STRATEGY.AT_ONCE) say('I followed Hsieh and Shannon’s (2005) second strategy: I coded at once with the codebook, and text that could not be coded was set apart and analysed afterwards.', [], ['readCode', 'noCodeFits']);
   if (!facts.texts || !project.judgements) return;
-  const counts = unitCounts({ answers: facts.texts, codes: project.codes, judgements: project.judgements, judged: project.readAnswers ?? new Set() });
+  const counts = unitCounts({ answers: facts.texts, codes: project.codes, judgements: project.judgements, judged: answersLeftBehind(project) });
   if (rules.condense === 'on' && counts.units) {
     say(`I divided the answers into meaning units, a whole short answer or part of a longer one, and condensed ${count(counts.condensed, 'meaning unit')} of ${counts.units.toLocaleString('en-GB')} into a condensed meaning unit before coding (Graneheim and Lundman 2004)${counts.empty ? `; the other ${counts.empty.toLocaleString('en-GB')} were already as short as a condensed meaning unit and were coded as written, since not all texts need to be condensed (Lindgren, Lundman and Graneheim 2020)` : ''}.`, [], ['readCode']);
   } else if (own.condense === 'on' && rules.condense === 'off') {
@@ -195,10 +196,14 @@ export function methodDraft(project, facts) {
     const loose = project.codeNames().filter((c) => !project.categories.categoryOf(c)).length;
     const sizes = variables.map((v) => v.codes.length);
     const ordinal = variables.filter((v) => isOrdinal(v)).length;
-    const coded = lookedAt(project).length;
-    const of = facts.answers && coded < facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} (${shareWords(coded, facts.answers)})` : '';
+    const read = lookedAt(project).length;
+    const of = facts.answers && read < facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} (${shareWords(read, facts.answers)})` : '';
+    const coded = project.codes.byAnswer.size;
+    const work = coded < read
+      ? `I read ${count(read, 'answer')}${of} for coding, and ${coded.toLocaleString('en-GB')} got at least one ${loose ? 'value or code' : 'value'}.`
+      : `I coded ${count(coded, 'answer')}${of}.`;
     const range = sizes.length ? ` with ${Math.min(...sizes) === Math.max(...sizes) ? sizes[0] : `${Math.min(...sizes)} to ${Math.max(...sizes)}`} values each${ordinal ? ` (${ordinal === variables.length ? 'all' : ordinal} ordinal, the rest nominal)` : ', all nominal'}` : '';
-    say(`The unit of analysis was one answer: one student’s answer to one question. The codebook had ${count(variables.length, 'variable')}${range}${loose ? `, and ${count(loose, 'code')} coded as present or absent` : ''}; each answer got at most one value of each variable, and an answer with none counted as “no value” (Neuendorf 2017). I coded ${count(coded, 'answer')}${of}. [Say where the variables came from: theory, earlier studies or the research questions.]`, [], ['codeCards', ...READ], [8]);
+    say(`The unit of analysis was one answer: one student’s answer to one question. The codebook had ${count(variables.length, 'variable')}${range}${loose ? `, and ${count(loose, 'code')} coded as present or absent` : ''}; each answer got at most one value of each variable, and an answer with none counted as “no value” (Neuendorf 2017). ${work} [Say where the variables came from: theory, earlier studies or the research questions.]`, [], ['codeCards', ...READ], [8]);
   } else if (codes) {
     const coded = project.codes.byAnswer.size;
     const parts = project.codes.segments.length;
@@ -211,7 +216,8 @@ export function methodDraft(project, facts) {
     const grouped = Object.keys(focused.groupedUnder).length;
     say(`In focused coding, I chose ${count(focused.chosen.length, 'initial code')} as focused codes, the most significant or frequent ones${grouped ? `, grouped ${count(grouped, 'other initial code')} under them` : ''}, and coded the remaining answers again with only those${focused.noneFits.size ? `; for ${count(focused.noneFits.size, 'answer')} none of them fit` : ''} (Charmaz 2014).`, [25], ['focusedCoding']);
   }
-  const categories = project.categories.categories.length;
+  // In quantitative content analysis these are the variables, said above.
+  const categories = quant ? 0 : project.categories.categories.length;
   const withProperties = project.categories.categories.filter((c) => project.categories.propertiesOf(c).length).length;
   if (categories && withProperties) say(`The codes were grouped into ${count(categories, ONE[called] ?? 'group', called)}; ${withProperties === categories ? 'each' : `${withProperties} of them`} got a definition and properties, each property with the range along which it varies (Strauss and Corbin 1990; Charmaz 2014).`, [25], GROUPING);
   // Design round 77: the answers placed along the properties' ranges.
@@ -351,7 +357,7 @@ export function methodDraft(project, facts) {
     const all = project.history.entries.map((e) => e.text);
     const later = all.filter((t) => /^Applied “.+” to an answer no code fit/.test(t)).length;
     const left = facts.texts && project.judgements
-      ? residueOf({ answers: facts.texts, codes: project.codes, judgements: project.judgements, judged: project.readAnswers, strategy: rulesFor(project).strategy ?? STRATEGY.AT_ONCE }).length
+      ? residueOf({ answers: facts.texts, codes: project.codes, judgements: project.judgements, judged: answersLeftBehind(project), strategy: rulesFor(project).strategy ?? STRATEGY.AT_ONCE }).length
       : [...project.readAnswers].filter((id) => !project.codes.codesOf(id).length).length;
     if (later || left) say(`The answers and meaning units I read and could not code were listed apart (Answers no code fits; Hsieh and Shannon 2005)${later ? `: I coded ${count(later, 'of them', 'of them')} afterwards` : ''}${left ? `${later ? ', and' : ':'} ${count(left, 'is', 'are')} still without a code` : ''}.`, [25], ['noCodeFits']);
   }
@@ -376,7 +382,7 @@ export function methodDraft(project, facts) {
   // draft says what the screen did.
   if (facts.groupNames.length && !groupsIn.includes('code')) say(`The students' ${facts.groupNames.join(' and ').toLowerCase()} ${facts.groupNames.length === 1 ? 'was' : 'were'} hidden while coding (blind coding) and shown only when comparing groups.`, [], [...READ, 'compare']);
 
-  const replaced = Object.keys(project.deid.replaced).length;
+  const replaced = facts.wordsReplaced ?? Object.keys(project.deid.replaced).length;
   if (replaced) say(`Before reporting, ${count(replaced, 'word or phrase', 'words or phrases')} that could identify a student ${replaced === 1 ? 'was' : 'were'} replaced with placeholders such as [person 1]. The data are pseudonymised, not anonymised: the original file still exists.`, [], ['deidentify']);
   if (project.quotes.size) say(`${count(project.quotes.size, 'quote')} ${project.quotes.size === 1 ? 'was' : 'were'} chosen for the report, each marked with the student's id in the file.`, [29], ['report']);
 
@@ -526,9 +532,8 @@ function quantReliability(project, facts, say) {
     const share = facts.answers ? ` of the ${facts.answers.toLocaleString('en-GB')} answers (${shareWords(sample.ids.length, facts.answers)})` : '';
     say(`The reliability sample was ${count(sample.ids.length, 'answer')}${share}, drawn at random from the whole file: the first answers in the app’s fixed random order, made from each answer’s id, so the same for every coder (at least 50 answers or a tenth; Neuendorf 2017)${earlier.length ? `. It held none of the answers in ${earlier.length === 1 ? 'the earlier round’s sample' : `the ${earlier.length} earlier rounds’ samples`}` : ''}.`, [], steps, [1, 2]);
   }
-  const coded = lookedAt(project).length;
-  if (self) say(`One coder (me, the researcher) coded all ${count(coded, 'answer')}, and coded the reliability sample again some time later without seeing the first codes, for intracoder agreement (Mayring 2014; no second coder).`, [24], steps, [3, 4]);
-  else if (partner) say(`Two coders coded the sample independently from the written codebook: I, the researcher, and a second coder. I coded all ${count(coded, 'answer')}; the second coder coded the reliability sample only.`, [24], steps, [3, 4]);
+  if (self) say(`One coder (me, the researcher) coded the answers, and coded the reliability sample again some time later without seeing the first codes, for intracoder agreement (Mayring 2014; no second coder).`, [24], steps, [3, 4]);
+  else if (partner) say(`Two coders coded the sample independently from the written codebook: I, the researcher, and a second coder. I coded the answers; the second coder coded the reliability sample only.`, [24], steps, [3, 4]);
   if (!partner) {
     say('[The reliability sample is drawn but not yet coded by a second coder: report the agreement once it is.]', [], steps, []);
     return;

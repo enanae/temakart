@@ -69,7 +69,8 @@ export class CoderWork {
   toJSON() { return { me: this.me, partner: this.partner, decisions: this.decisions, alphaOn: this.alphaOn, overlap: this.overlap, sample: this.sample, recode: this.recode, bar: this.bar, earlier: this.earlier, tested: this.tested, added: this.added, groupings: this.groupings, alone: this.alone }; }
 }
 
-// The answers this coder looked at: read in the coding step, or coded.
+// The answers this coder looked at: read for coding, or coded
+// (core/readForCoding.js has the same rule for one answer).
 export function lookedAt(project) {
   return [...new Set([...project.readAnswers, ...project.codes.byAnswer.keys()])];
 }

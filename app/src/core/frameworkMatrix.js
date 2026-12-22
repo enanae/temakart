@@ -7,6 +7,7 @@
 import { sameName } from './names.js';
 import { JudgementBook } from './judgements.js';
 import { groupKeyOf, LEFT_OUT } from './exportCheck.js';
+import { studentsReadForCoding } from './readForCoding.js';
 import { quoteText } from './quotes.js';
 
 export const SUMMARY = 'summary';
@@ -212,10 +213,7 @@ export function matrixTables(project, { answers, numbers, groupNames, leaveOut =
   for (const answer of answers) if (!people.has(answer.personId)) people.set(answer.personId, answer);
   const theirs = (personId, code) => answers.filter((a) => a.personId === personId && inColumn(project, a, code));
   const has = (personId, code) => theirs(personId, code).length > 0;
-  // A read student: one of their answers is read or has a code, or a cell
-  // of theirs is charted (charting by question reads without coding).
-  const charted = new Set(project.matrix.all().map((cell) => String(cell.personId)));
-  const read = new Set(answers.filter((a) => project.readAnswers?.has(a.id) || project.codes.codesOf(a.id).length || charted.has(String(a.personId))).map((a) => a.personId));
+  const read = studentsReadForCoding(project, answers);
   // F9: the quotes chosen from a student's answers with the code.
   const quoteOf = (personId, code) => {
     const ids = new Set(theirs(personId, code).map((a) => a.id));

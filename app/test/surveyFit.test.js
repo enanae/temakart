@@ -60,7 +60,7 @@ test('round 59 part 2: kinds that build across questions say so beside reading o
 test('round 59 part 3: theme and category counts say their base (k of n students)', () => {
   const read = (f) => readFileSync(new URL(`../src/ui/${f}`, import.meta.url), 'utf8');
   for (const f of ['coding/reviewTab.js', 'coding/categoriesTab.js']) assert.match(read(f), /ws\.ofStudents\(/, f);
-  assert.match(read('reportStep.js'), /of \$\{plural\(answersOf\(ws\)\.students, 'student'\)\}/);
+  assert.match(read('reportStep.js'), /studentsOutOf\(studentsIn\(/);
   assert.match(read('coding/compareTab.js'), /`\$\{count\} of \$\{read\}`/, 'Compare groups already counts out of the students read');
 });
 

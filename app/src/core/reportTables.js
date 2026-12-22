@@ -4,6 +4,7 @@
 // where }] }. Everything the person wrote passes through De-identify's
 // placeholders too. Pure functions; the screen saves the result.
 import { sameName } from './names.js';
+import { studentsReadForCoding } from './readForCoding.js';
 import { groupStudents } from './groups.js';
 import { groupKeyOf } from './exportCheck.js';
 import { cooccurrenceRows } from './cooccurrence.js';
@@ -50,8 +51,7 @@ const categoriesOf = (project, answerId) => {
 // D2: counts of students per group, and codes per student and per answer.
 // context: { answers, numbers, groupNames }.
 export function countSheets(project, { answers, numbers, groupNames }) {
-  // Read, as in Compare groups: opened or given a code.
-  const read = new Set(answers.filter((a) => project.readAnswers?.has(a.id) || project.codes.codesOf(a.id).length).map((a) => a.personId));
+  const read = studentsReadForCoding(project, answers);
   const { texts, add } = collector();
   const own = (text, where) => add(project.deid.shown(text, null), where);
   const codes = project.codes.names();
@@ -72,7 +72,7 @@ export function countSheets(project, { answers, numbers, groupNames }) {
     const withIt = (thing, ids) => readIn(ids).filter((id) => answersOf(id).some(thing.has)).length;
     const everyone = people.map((p) => p.personId);
     sheets.push({ name: 'By group', rows: [
-      ['Category or code', 'Kind', ...groups.map((g) => `${g.label} (${g.students.length} students, ${readIn(g.students).length} read)`), `All students (${everyone.length}, ${readIn(everyone).length} read)`],
+      ['Category or code', 'Kind', ...groups.map((g) => `${g.label} (${g.students.length} students, ${readIn(g.students).length} read for coding)`), `All students (${everyone.length}, ${readIn(everyone).length} read for coding)`],
       ...things.map((t) => [t.name, t.kind, ...groups.map((g) => withIt(t, g.students)), withIt(t, everyone)]),
     ] });
   }
@@ -92,7 +92,7 @@ export function countSheets(project, { answers, numbers, groupNames }) {
   sheets.push({ name: 'About', rows: [
     ['About', ''],
     ['Codes together', 'Each cell counts the answers that have both codes, on the whole answer or on any part of it (code co-occurrence). The diagonal counts the answers with the code. It shows where codes meet, not why.'],
-    ['By group', 'Each cell counts students with at least one answer that has the category or code, out of the students read in the group, as in the app. Each column name shows the group size and how many students in it were read.'],
+    ['By group', 'Each cell counts students with at least one answer that has the category or code, out of the students read for coding in the group, as in the app. Each column name shows the group size and how many students in it were read for coding.'],
     ['By student', 'Each cell counts that student\'s answers with the category or code.'],
     ['De-identification', 'Names and details that could identify a student are shown as placeholders such as [person 1].'],
   ] });

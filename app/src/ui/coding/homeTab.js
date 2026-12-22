@@ -17,6 +17,7 @@ import { lastSession, dataGrid, gridBand, medianInterviewWords } from '../../cor
 import { MODES } from '../../core/familiarisation.js';
 import { routeLineHtml } from '../routeLine.js';
 import { stepStatus } from '../stepStatus.js';
+import { passedWithNothingDone, NOT_STARTED } from '../passedSteps.js';
 import { stepProgress, ringSvg, progressWords } from '../stepProgress.js';
 
 const MEMOS_SHOWN = 1;
@@ -52,7 +53,11 @@ function stepsHtml(ws) {
     const { i } = shown[k];
     return `${ring(stop.step)}<button class="btn small${i === at ? ' on' : ''}" data-home-step="${i}" data-focus="home-step-${i}"${i === at ? ' aria-current="step"' : ''}><span class="srOnly">${stop.step.number ?? ''} </span>${esc(stop.name)}</button>`;
   };
+  // Plan 5, week 1: a step passed with nothing done says so here as well, in
+  // the words of the list of steps; De-identify says how many words are left.
+  const untouched = new Set(passedWithNothingDone(ws).map((i) => steps[i]));
   const inner = (stop) => {
+    if (untouched.has(stop.step) && stop.step.tool !== 'deidentify') return `<span class="small">${NOT_STARTED}</span>`;
     const status = stepStatus(ws, stop.step);
     return status ? `<span class="small">${esc(status)}</span>` : '';
   };

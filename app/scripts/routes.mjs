@@ -75,6 +75,7 @@ import { codesFor } from './lib/madeUpCodes.mjs';
 import { measureStill, STILL_PX, MOVED_PX } from './lib/stillness.mjs';
 import { measureCodingScreen, jobLine, SMALLEST, FREQUENT_SMALLEST } from './lib/ergonomics.mjs';
 import { keysOnlyPass, keysLine } from './lib/keysOnly.mjs';
+import { OneNumber } from './lib/oneNumber.mjs';
 import { fillReturning, RETURNING, INTERVIEWS } from './lib/returning.mjs';
 import { COMPUTER_DID } from '../src/core/computerHelp.js';
 
@@ -474,9 +475,11 @@ async function codeSome(page, device, run, waitForMeaning, shoot = async () => {
       // design round 37: with a code typed, adding it is the next move.
       // The mark follows on the next frame; headless WebKit can take longer
       // than 50 ms to draw one, so wait up to a second for it.
-      await page.waitForFunction(() => /^Apply code/.test(document.querySelector('.btn.main')?.textContent.trim() ?? ''), null, { timeout: 1000 }).catch(() => {});
-      const main = await page.evaluate(() => document.querySelector('.btn.main')?.textContent.trim() ?? '');
-      if (!/^Apply code/.test(main)) run.problems.push(`with a code typed, the filled button is "${main}", not Apply code`);
+      // Seen once is enough: read again, it can fall in the one frame after the
+      // similar answers arrive and the screen is redrawn.
+      const filled = await page.waitForFunction(() => /^Apply code/.test(document.querySelector('.btn.main')?.textContent.trim() ?? ''), null, { timeout: 1000 }).then(() => true, () => false);
+      const main = filled ? 'Apply code' : await page.evaluate(() => document.querySelector('.btn.main')?.textContent.trim() ?? '');
+      if (!filled) run.problems.push(`with a code typed, the filled button is "${main}", not Apply code`);
       else seen.add('typing a code fills Apply code');
     }
     await page.keyboard.press(device.short ? 'Shift+Enter' : 'Enter');
@@ -499,16 +502,18 @@ async function codeSome(page, device, run, waitForMeaning, shoot = async () => {
   }
   // Lane A (12 Dec): Page Down from the code field reads on in a long
   // answer, and the cursor stays in the field. The test answers are short,
-  // so the box is made low enough to scroll for this check.
+  // so the box is made low enough to scroll for this check, by a style rule
+  // so that it stays low when the similar answers arrive and redraw it.
   if (!device.short && await page.locator('.answerRead').count()) {
-    await page.locator('.answerRead').evaluate((box) => { box.style.height = '2.5em'; });
+    const low = await page.addStyleTag({ content: '.answerRead { height: 2.5em !important; }' });
     await page.locator('#codeField').focus();
     await page.keyboard.press('PageDown');
     await sleep(300);
     const after = await page.evaluate(() => ({ top: document.querySelector('.answerRead').scrollTop, on: document.activeElement?.id }));
     if (!(after.top > 0) || after.on !== 'codeField') run.problems.push(`Page Down in the code field: answer scrolled ${after.top} px, cursor on ${after.on}`);
     else seen.add('Page Down in the code field reads on in the answer');
-    await page.locator('.answerRead').evaluate((box) => { box.style.height = ''; box.scrollTop = 0; });
+    await low.evaluate((rule) => rule.remove());
+    await page.locator('.answerRead').evaluate((box) => { box.scrollTop = 0; });
   }
   // After the Next answer check, so its stillness is measured untouched.
   if (!device.short && process.env.KEYS === '1') {
@@ -734,6 +739,9 @@ async function overviewAndMemos(page, run) {
   await press(page, run, 'Method');
   await sleep(600);
   await measure(page, run, 'Method panel');
+  // A row wider than a phone's screen zooms the whole page out (22 Dec).
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - screen.width);
+  if (wide > 1) run.problems.push(`the Method panel is ${wide} px wider than the screen`);
   // Over-budget screens round (9 Dec): over the work, the Method sheet is
   // modal: the work behind cannot be pressed, and the scrim closes it.
   if (await page.locator('.sheetScrim:not([hidden])').count()) {
@@ -816,6 +824,8 @@ async function walkFilled(page, run, device) {
     run.reloadedAt = Date.now();
     if (!filled) { run.problems.push(`${name}: no answers to fill`); return; }
     run.seen.add(`${name.toLowerCase()} project opens`);
+    const numbers = new OneNumber(page);
+    await numbers.start();
     const labels = await page.$$eval('.routeStep', (bs) => bs.filter((b) => b.getClientRects().length && b.dataset.number).map((b) => b.dataset.label));
     for (const label of labels) {
       // From the step list itself: a step can show a view under the next
@@ -830,12 +840,29 @@ async function walkFilled(page, run, device) {
       if (state.tooWide) run.problems.push(`${name}: “${state.name}” is wider than the screen (${state.widest || 'unknown element'})`);
       await measure(page, run, `${name}: ${state.name}`);
       await checkLayout(page, run, `${name.toLowerCase()}: ${state.name}`);
+      await numbers.read(state.name);
     }
+    await numbers.readReportMarks();
     await press(page, run, 'Method');
     await sleep(600);
     await measure(page, run, `${name}: Method panel`);
     await page.keyboard.press('Escape');
+    await checkOneNumber(page, run, name, numbers);
   }
+}
+
+// Plan 5, week 1: the same thing has the same number on every step, on the
+// Overview and in the methods section draft.
+async function checkOneNumber(page, run, name, numbers) {
+  await press(page, run, 'Overview');
+  await sleep(600);
+  await numbers.readOverview();
+  await page.getByRole('button', { name: /Draft and exports/ }).filter({ visible: true }).first().click();
+  await sleep(600);
+  await numbers.read('Draft and exports');
+  await page.keyboard.press('Escape');
+  await page.locator('[data-home-step]').first().click();
+  for (const problem of numbers.problems()) run.problems.push(`${name}: not one number: ${problem}`);
 }
 
 const ORIGIN = process.env.ORIGIN?.replace(/\/$/, '');

@@ -14,7 +14,7 @@ test('the strip key is drawn with marks and keeps the sentence for screen reader
 });
 
 test('a cell with nobody read says so only to screen readers', () => {
-  assert.equal(UNREAD_CELL, '<span class="srOnly">not read yet</span>');
+  assert.equal(UNREAD_CELL, '<span class="srOnly">not read for coding yet</span>');
   for (const file of ['ui/coding/compareTab.js', 'ui/reportProducts.js']) {
     const src = sourceOf(file);
     assert.match(src, /UNREAD_CELL/);

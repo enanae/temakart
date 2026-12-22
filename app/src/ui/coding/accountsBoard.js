@@ -18,6 +18,7 @@ import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
 import { readyLineHtml, wireReadyLine } from './readyLine.js';
 import { groupWords } from '../../core/methods.js';
+import { isReadForCoding } from '../../core/readForCoding.js';
 import { fromCodes } from '../../core/accounts.js';
 import { placedBeforeRewrite, stalePlacements } from '../../core/lookAgain.js';
 import { rulesFor } from '../../core/kindRules.js';
@@ -42,7 +43,7 @@ export function accountsOf(ws) {
   for (const i of ws.order) {
     const answer = ws.answers[i];
     if (!inAccount(answer)) continue;
-    if (!sortsWhole && !project.readAnswers.has(answer.id) && !project.codes.codesOf(answer.id).length) continue;
+    if (!sortsWhole && !isReadForCoding(project, answer.id)) continue;
     if (!people.has(answer.personId)) people.set(answer.personId, []);
   }
   for (let i = 0; i < ws.answers.length; i += 1) {
