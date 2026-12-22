@@ -554,7 +554,7 @@ function wire(body, ws) {
     renderInPlace(ws, event.currentTarget);
     ws.say(why.open ? 'Similarity and shared words shown.' : 'Similarity and shared words hidden.');
   });
-  if (ws.hasMeaning && whyState(ws).open && $('#whyThese-panel', body)) wireWhy(body, ws, ws.similarTo(whyCentre(ws)));
+  if (ws.similarReady() && whyState(ws).open && $('#whyThese-panel', body)) wireWhy(body, ws, ws.similarTo(whyCentre(ws)));
 
   document.onkeydown = (event) => {
     if (event.key === 'Escape' && ws.peekCode) { event.preventDefault(); ws.closePeek(); return; }

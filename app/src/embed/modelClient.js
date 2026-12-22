@@ -4,14 +4,16 @@
 // The model is loaded once per visit and reused for the next file, until
 // the person chooses the other model.
 //
-// The page forms the batches (batches.js) and hands the worker one at a
-// time, so a newer read can start between two batches. The worker's model
+// The page forms the batches (batches.js) and keeps two with the worker: the
+// one it reads and the next, so the worker never waits for a busy page (plan 4
+// week 5), and a newer read can still start after at most two batches. The worker's model
 // uses several processor cores where the page allows it (threads.js).
 import { MODELS, chosenModel, chooseModel } from './modelChoice.js';
 import { modelVersion } from '../core/computerTools.js';
 import { batchesOf, batchWork } from './batches.js';
 
 const WORKER_URL = 'model-worker.js';
+const BATCHES_AHEAD = 2; // with the worker at a time: the one it reads and the next
 
 // A read that was stopped because a newer one started (another file).
 export class ReadStopped extends Error {
@@ -34,22 +36,25 @@ export function groupCopies(texts) {
   return { unique, copiesOf };
 }
 
-// The background worker that holds the model. It does one thing at a
-// time: a request waits for the one before it.
+// The background worker that holds the model. It does one thing at a time,
+// in the order asked, so its replies come back in that order too.
 class ModelWorker {
   constructor(watch) {
     this.handlers = {};
-    this.turn = Promise.resolve();
+    this.waiting = []; // requests sent and not answered yet, oldest first
     this.worker = new Worker(new URL(WORKER_URL, document.baseURI), { type: 'module' });
     this.worker.onmessage = ({ data }) => {
       if (data.type === 'network') watch.addReport(data.counts);
+      else if (data.type === this.waiting[0]?.until) this.waiting.shift().resolve(data);
+      else if (data.type === 'failed') this.waiting.shift()?.reject(new Error(data.message));
       else this.handlers[data.type]?.(data);
     };
     // The worker itself broke (it could not start, or the runtime crashed).
     this.worker.onerror = (event) => {
       event.preventDefault();
       this.worker.terminate();
-      this.handlers.crashed?.(new WorkerCrashed(event.message || 'the embedding model stopped working'));
+      const crash = new WorkerCrashed(event.message || 'the embedding model stopped working');
+      for (const request of this.waiting.splice(0)) request.reject(crash);
     };
   }
 
@@ -58,26 +63,18 @@ class ModelWorker {
   load(base, manifest, onBytes = () => {}, onStarting = () => {}) {
     this.handlers.bytes = ({ received, total }) => onBytes(received, total);
     this.handlers.starting = () => onStarting();
-    return this.inTurn({ type: 'load', base, manifest }, 'ready');
+    return this.request({ type: 'load', base, manifest }, 'ready');
   }
 
   // Reads one batch; resolves with its vectors, in order.
   embed(texts) {
-    return this.inTurn({ type: 'embed', texts }, 'vectors').then((data) => data.vectors);
-  }
-
-  inTurn(message, until) {
-    const run = this.turn.then(() => this.request(message, until));
-    this.turn = run.catch(() => {});
-    return run;
+    return this.request({ type: 'embed', texts }, 'vectors').then((data) => data.vectors);
   }
 
   // Sends one message and resolves with the reply of type `until`.
   request(message, until) {
     return new Promise((resolve, reject) => {
-      this.handlers[until] = resolve;
-      this.handlers.failed = ({ message: text }) => reject(new Error(text));
-      this.handlers.crashed = reject;
+      this.waiting.push({ until, resolve, reject });
       this.worker.postMessage(message);
     });
   }
@@ -100,6 +97,7 @@ export class ModelClient {
     this.loading = null;
     this.readId = 0;
     this.stopRead = null;
+    this.readFirst = () => {}; // see read
     this.progress = { bytes: () => {}, starting: () => {} };
   }
 
@@ -181,11 +179,14 @@ export class ModelClient {
   // front of the person). Only the order of the batches changes, never
   // which texts share a batch, so every vector is the same as without it
   // (PR 176: different batches pad differently and moved the neighbours).
+  // readFirst(first) changes it for the batches still to come.
   read(texts, onProgress = () => {}, { first = null } = {}) {
     this.stop();
     const id = this.readId;
     const { unique, copiesOf } = groupCopies(texts);
-    const queue = first?.size ? firstBatches(batchesOf(unique), copiesOf, first) : batchesOf(unique);
+    let queue = batchesOf(unique);
+    this.readFirst = (wanted) => { if (id === this.readId && wanted?.size) queue = firstBatches(queue, copiesOf, wanted); };
+    this.readFirst(first);
     const vectors = new Array(texts.length);
     const maxPieces = this.choice().maxPieces;
     const work = (batch) => batchWork(batch.map((u) => unique[u]), maxPieces);
@@ -211,7 +212,7 @@ export class ModelClient {
           if (--left === 0) { this.stopRead = null; resolve(vectors); } else next();
         }, (error) => { if (id === this.readId) reject(error); });
       };
-      next();
+      for (let k = 0; k < BATCHES_AHEAD; k++) next();
     });
   }
 
@@ -226,7 +227,7 @@ export class ModelClient {
   }
 
   // Stops the running read, if any (the person left this file). The
-  // worker finishes the batch it has; nothing more is handed out.
+  // worker finishes the batches it has; nothing more is handed out.
   stop() {
     this.readId++;
     this.stopRead?.();

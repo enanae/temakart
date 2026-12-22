@@ -119,7 +119,9 @@ export class CodingWorkspace {
     this.meaningStatus.onFailed = () => { if (this.container.querySelector('.famWaiting')) this.render(); };
     this.variety = null;
     this.vectors = null;
+    this.foundEarly = null; // see useFound
     if (corpus.hasMeaning) this.useMeaning();
+    else this.useFound();
     this.order = mixedOrder(this.answers.map((a) => a.id));
     this.placeInOrder = new Map(this.order.map((i, place) => [i, place]));
     this.current = this.indexById.get(this.project.currentAnswer) ?? this.nextInMixedOrder(null) ?? 0;
@@ -158,6 +160,41 @@ export class CodingWorkspace {
 
   get hasMeaning() { return this.variety !== null; }
 
+  // Plan 4 week 5: the similar answers of an answer are final as soon as
+  // every answer they are picked from has its embedding. During a first
+  // sample that is the sample, long before the whole file. foundEarly holds
+  // those answers' vectors, and the sample they are for. True when it changed.
+  useFound() {
+    const sample = this.project.activeSample;
+    if (this.hasMeaning || (this.foundEarly && this.foundEarly.sample === sample)) return false;
+    const { found } = this.corpus;
+    const pickedFrom = this.sampleAnswers();
+    if (!pickedFrom.every((a) => a.unitIndexes.every((i) => found[i]))) return false;
+    const vectors = answerVectors(pickedFrom, found);
+    this.foundEarly = { sample, byAnswer: new Map(pickedFrom.map((a, k) => [this.indexById.get(a.id), vectors[k]])) };
+    return true;
+  }
+
+  vectorOf(i) {
+    if (this.hasMeaning) return this.vectors[i];
+    return this.foundEarly?.sample === this.project.activeSample ? this.foundEarly?.byAnswer.get(i) : undefined;
+  }
+
+  // Whether an answer's similar answers can be shown.
+  similarReady(i = this.current) { return this.vectorOf(i) !== undefined; }
+
+  // The paragraphs the model reads first: the first sample's, or null.
+  firstUnits() {
+    return this.project.activeSample ? new Set(this.sampleAnswers().flatMap((a) => a.unitIndexes)) : null;
+  }
+
+  // Called by main.js once useFound has found them.
+  showFound() {
+    if (this.tab !== 'code' || !this.similarVisible || !this.similarReady()) return;
+    this.render();
+    this.say('Similar answers ready.');
+  }
+
   // Called by main.js when the model has read every paragraph.
   meaningReady() {
     const waiting = this.tab === 'familiarise' && Boolean(this.container.querySelector('.famWaiting'));
@@ -170,11 +207,12 @@ export class CodingWorkspace {
   // While a first sample is open they come from the sample only (plan 4
   // week 4), so a code applied to one counts towards the sample being coded.
   similarTo(i) {
-    if (!this.hasMeaning) return [];
+    const vector = this.vectorOf(i);
+    if (!vector) return [];
     const own = this.answers[i].personId;
     const set = this.nonAnswerIndexes(); // design round "Short answers and non-answers"
     return this.answers
-      .map((a, j) => [j, a.personId === own || set.has(j) || !this.inSample(a.personId) ? -Infinity : dot(this.vectors[i], this.vectors[j])])
+      .map((a, j) => [j, a.personId === own || set.has(j) || !this.inSample(a.personId) ? -Infinity : dot(vector, this.vectorOf(j))])
       .filter(([, s]) => s > -Infinity)
       .sort((a, b) => b[1] - a[1])
       .slice(0, SIMILAR_SHOWN);

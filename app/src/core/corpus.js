@@ -16,6 +16,7 @@ export class Corpus {
     this.indexById = new Map(units.map((u, i) => [u.id, i]));
     this.sharedWords = new SharedWords(units.map((u) => u.text));
     this.vectors = null;
+    this.found = units.map(() => null); // each paragraph's embedding as it is found, before all are
     this.neighbours = units.map(() => []);
     this.unusual = [];
     if (vectors && neighbours) this.addMeaning(vectors, neighbours);
@@ -23,6 +24,7 @@ export class Corpus {
 
   addMeaning(vectors, neighbours) {
     this.vectors = vectors;
+    this.found = vectors;
     this.neighbours = neighbours;
     this.unusual = unusualUnits(this.units, neighbours);
   }

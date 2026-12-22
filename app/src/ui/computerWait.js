@@ -65,6 +65,8 @@ const minuteWords = (minutes) => (minutes === null ? null : minutes > 1 ? `ready
 
 // The one clock for this page: the similar answers are found once per file.
 export const clock = waitClock();
+// The same, to the paragraphs read first (the first sample, plan 4 week 5).
+export const firstClock = waitClock();
 
 // "37%" until the speed is known, then "37%, ready in about 2 min".
 export function howFar(c = clock) {

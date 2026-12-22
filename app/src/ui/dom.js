@@ -2,6 +2,14 @@
 export const $ = (selector, root = document) => root.querySelector(selector);
 export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
+// Writes a text only when it changed. Writing the same words again still
+// counts as a change to the page, and everything that watches the page for
+// changes (lists, key groups, the main move) then measures it again: once
+// per batch of embeddings, that took half the wait on a slow laptop.
+export function setText(element, text) {
+  if (element.textContent !== text) element.textContent = text;
+}
+
 export function esc(value) {
   return String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

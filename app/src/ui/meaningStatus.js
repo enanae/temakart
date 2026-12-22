@@ -2,7 +2,7 @@
 // line of status where the similar answers will appear. This object takes
 // the same progress calls as the reading screen and keeps that line up to
 // date in place, without re-drawing the tab (so focus and scrolling stay).
-import { $$, esc } from './dom.js';
+import { $$, esc, setText } from './dom.js';
 import { clock, WAITS, shareOfModel, shareOfEmbedding, MODEL_SHARE } from './computerWait.js';
 
 // Design round 25: one number for the whole wait, loading the model and
@@ -24,13 +24,14 @@ export class MeaningStatus {
   }
 
   // Markup for a slot that this object keeps up to date.
-  slot(extraClass = '') {
-    return `<p class="small meaningStatus ${extraClass}" data-meaning-status>${esc(this.text)}</p>`;
+  // first: it waits only for the paragraphs read first (core/firstUnits.js).
+  slot(extraClass = '', { first = false } = {}) {
+    return `<p class="small meaningStatus ${extraClass}" data-meaning-status${first ? ' data-waits-first' : ''}>${esc(this.text)}</p>`;
   }
 
   show(text) {
     this.text = text;
-    for (const line of $$('[data-meaning-status]', this.container)) line.textContent = text;
+    for (const line of $$('[data-meaning-status]', this.container)) setText(line, text);
   }
 
   units() {}
