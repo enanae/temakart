@@ -51,7 +51,7 @@ export function markRail(container, ws) {
     // The guidelines round (8 Dec): the step's own things replace its count line.
     const things = i === current && matchMedia(WIDE).matches && markThings(container, ws, button.parentElement);
     if (!things) button.parentElement.querySelector('.railThings')?.remove();
-    const text = i === current && !things ? measureOf(ws, step) : '';
+    const text = i === current && !things ? factsBesideHeader(ws, step) : '';
     // Each fact on a line of its own ("12 of 200 answers coded" / "5 codes"),
     // so the line count never changes as a number grows or shrinks and the
     // steps under it stay still (CI, 8 Dec: "0 codes" to "1 code" unwrapped).
@@ -436,6 +436,20 @@ function measureOf(ws, step) {
   const at = ws.routeNav.steps.indexOf(step);
   const under = Boolean(bracket) && at >= bracket.from && at <= bracket.to;
   try { return stepStatus(ws, step, { underBracket: under }); } catch { return ''; }
+}
+
+// The line under the step's title (markStepRule) gives the step's count with
+// its rule. The list does not say the same count a second time, only what
+// else the step knows ("5 codes"). (Frame word limit, laptopSurvey
+// hyb/fereday: "1 of 62 answers" stood twice on one screen.)
+export function factsBesideHeader(ws, step) {
+  const facts = measureOf(ws, step);
+  if (!matchMedia(WIDE).matches) return facts;
+  let count = null;
+  try { count = stepCount(ws, step); } catch { /* counts not ready yet */ }
+  if (!count || !stepRule(ws.project.method, count)) return facts;
+  const said = `${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')} `;
+  return facts.split(', ').filter((fact) => !fact.startsWith(said)).join(', ');
 }
 
 // Memos, Method and Audit trail: at the foot of the list on a laptop,

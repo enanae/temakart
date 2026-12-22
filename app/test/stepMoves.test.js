@@ -5,8 +5,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { presetState, routeFor } from '../src/ui/methodScreen.js';
-import { roundDoor } from '../src/ui/frameRail.js';
+import { roundDoor, factsBesideHeader } from '../src/ui/frameRail.js';
 import { setForward } from '../src/ui/routeBar.js';
+import { stepStatus } from '../src/ui/stepStatus.js';
+import { Project } from '../src/core/project.js';
 
 globalThis.matchMedia ??= () => ({ matches: true });
 
@@ -46,4 +48,15 @@ test('the forward move reads its label; the arrow after it is not read out', () 
   setForward(button, 'Next step: Report');
   assert.equal(attrs['aria-description'], undefined);
   assert.equal(button.dataset.label, 'Next step: Report');
+});
+
+test('the list of steps does not repeat the count under the step’s title', () => {
+  const steps = routeFor(presetState('hyb', 'fereday'));
+  const step = steps.find((s) => s.tool === 'familiarisation' || /Summarising/.test(s.label));
+  const answers = [{ id: 'a', personId: 'p', question: 'q', text: 'x' }, { id: 'b', personId: 'r', question: 'q', text: 'y' }];
+  const project = new Project({});
+  project.method = presetState('hyb', 'fereday');
+  const ws = { project, answers, wordsLeft: 0, routeNav: { steps, current: steps.indexOf(step) }, sampleAnswers: () => answers };
+  assert.match(stepStatus(ws, step), /^\d+ of \d+ /);
+  assert.doesNotMatch(factsBesideHeader(ws, step), /\d+ of \d+/);
 });
