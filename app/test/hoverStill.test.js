@@ -34,3 +34,12 @@ test('the Replace preview swaps two copies in one grid cell by visibility', () =
   assert.match(css, /\.deidSwap > \*\{grid-area:1\/1\}/);
   assert.doesNotMatch(css, /\.deidPreview/);
 });
+
+// Round 23 fixes (22 Dec): the first code on an answer adds "answers coded
+// …" to the switch over the similar answers. A long code name wrapped the
+// switch onto a second row and pushed the list down 30 px.
+test('the switch over the similar answers stays on one row, however long the code', () => {
+  const css = fs.readFileSync(new URL('../src/styles/reading.css', import.meta.url), 'utf8');
+  assert.match(css, /\.centreSwitch \.seg\{[^}]*flex-wrap:nowrap/);
+  assert.match(css, /\.nearUnder\.none\{visibility:hidden\}/);
+});
