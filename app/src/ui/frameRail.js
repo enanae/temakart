@@ -8,7 +8,8 @@
 // the overview's own picture of the steps is the large version of it.
 import { $, $$, esc } from './dom.js';
 import { methodById, kindOf } from '../core/methods.js';
-import { stepStatus } from './stepStatus.js';
+import { plural } from './plural.js';
+import { stepStatus, withCodeWords } from './stepStatus.js';
 import { passedSteps, passedWithNothingDone, NOT_STARTED } from './passedSteps.js';
 import { deidCount, stepProgress, ringSvg, progressWords, isFull, isStarted, isView, sampleOf, stepCount, stepRule, unitOf } from './stepProgress.js';
 import { markThings, fitRailThings } from './stepThings.js';
@@ -353,6 +354,12 @@ export function thinInput(ws) {
 }
 
 
+// Plan 5, week 2: coding goes through every answer, and not every answer
+// gets a code, so the line says both and the bar has a shade for each.
+// A later step is built on the answers with a code, so there it gives those.
+const asInput = (count) => (count?.coded === undefined ? count : { ...count, done: count.coded, verb: 'coded' });
+const saysCoded = (count) => count.coded !== undefined && count.verb !== 'coded';
+
 // Design round "Show when a step is done enough" (14 Dec 2026; round 20
 // fresh eyes, trust 3, 2, 3; walk of five prototypes: all three readers
 // chose this one, trust 4, 4, 5). One line under the step's title says how
@@ -374,7 +381,7 @@ function markStepRule(container, ws, step, input = -1) {
       count = stepCount(ws, step);
       if (!count && input >= 0) {
         from = ws.routeNav.steps[input];
-        count = stepCount(ws, from);
+        count = asInput(stepCount(ws, from));
       }
     }
   } catch { /* counts not ready yet */ }
@@ -393,9 +400,11 @@ function markStepRule(container, ws, step, input = -1) {
   const share = Math.min(1, count.done / count.of);
   const full = share >= 1;
   const unit = ` ${unitOf(count)}${count.verb && !from ? ` ${count.verb}` : ''}`;
+  const withCode = !from && saysCoded(count) ? `<span>, ${withCodeWords(count.coded)}</span>` : '';
+  const sample = sampleOf(ws) && count.coded !== undefined ? 'First sample: ' : '';
   const where = from ? ` ${count.verb ?? (count.end.includes('read') ? 'read' : 'coded')} in step ${from.number}` : '';
-  line.innerHTML = `<span class="srBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span></span>`
-    + `<b>${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}${esc(unit + where)}</b>`
+  line.innerHTML = `<span class="srBar" aria-hidden="true"><span style="width:${(share * 100).toFixed(1)}%"></span>${saysCoded(count) ? `<span class="srCoded" style="width:${((count.coded / count.of) * 100).toFixed(1)}%"></span>` : ''}</span>`
+    + `<b>${sample}${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')}${esc(unit + where)}</b>${withCode}`
     + `${full ? '<span class="srTick" aria-hidden="true">✓</span>' : ''}${rule ? `<span> · ${esc(rule[0].toUpperCase() + rule.slice(1))}</span>` : ''}`;
   line.classList.toggle('full', full);
 }
@@ -453,7 +462,7 @@ export function factsBesideHeader(ws, step) {
   try { count = stepCount(ws, step); } catch { /* counts not ready yet */ }
   if (!count || !stepRule(ws.project.method, count)) return facts;
   const said = `${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')} `;
-  return facts.split(', ').filter((fact) => !fact.startsWith(said)).join(', ');
+  return facts.split(', ').filter((fact) => !fact.startsWith(said) && fact !== withCodeWords(count.coded ?? 0)).join(', ');
 }
 
 // Memos, Method and Audit trail: at the foot of the list on a laptop,
@@ -561,6 +570,9 @@ function leftLine(ws, step) {
   const count = stepCount(ws, step);
   // Numbers and unit only: the step's name says what was done (frame word
   // limit, laptopSurvey ta/codebook: 130 words in the first view).
+  // Coding says what is left: "896 of 1,195 answers" beside a report that
+  // says "649 of 1,195 answers coded" would be two numbers for one thing.
+  if (count?.coded !== undefined) return `${plural(count.of - count.done, 'answer')} left`;
   if (count) return `${count.done.toLocaleString('en-GB')} of ${count.of.toLocaleString('en-GB')} ${unitOf(count)}`;
   return stepStatus(ws, step).split(', ')[0];
 }

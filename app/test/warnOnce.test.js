@@ -22,7 +22,7 @@ test('Next far from the rule asks once, and never blocks', async () => {
   press($('#nextStep'));
   await settle();
   assert.equal(ws.routeNav.current, at, 'the first press stays');
-  assert.match($('#nextWarn').textContent, /0 of 8 answers coded so far\. Braun and Clarke 2021: code across the whole dataset\./);
+  assert.match($('#nextWarn').textContent, /No answers coded yet\. Braun and Clarke 2021: code across the whole dataset\./);
   assert.equal(globalThis.document.activeElement?.id, 'nextWarnStay', 'staying is the default');
   press($('#nextWarnStay'));
   assert.equal($('#nextWarn'), null);

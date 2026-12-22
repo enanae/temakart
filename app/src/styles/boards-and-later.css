@@ -10,7 +10,7 @@
 .reviewBoard.reviewTiles{display:grid;grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;overflow:visible;margin:8px 0 10px}
 .reviewTile{min-height:56px;padding:8px 10px;gap:2px}
 .reviewTiles.holding{position:sticky;top:0;z-index:3;background:var(--paper);padding-block:8px;margin-block:0 2px} /* plan 2, D4: while a card is held, the tiles stay at the top of the window, so every place is in reach of the drag (Reviewing themes scrolled to the answers had 5 of 8 off screen) */
-.reviewTile h3{margin:0}
+.reviewTile h3{margin:0}.reviewColName kbd{margin:0 6px 0 0}
 .reviewTile .reviewColName{max-width:100%;white-space:normal;text-align:start;overflow-wrap:anywhere} /* plan 4, week 1: a theme name longer than the tile ("Interdisciplinarity on paper") wraps inside it */
 .reviewTile p{margin:0;display:flex;flex-wrap:wrap;gap:0 8px}
 .reviewTile .ruler{flex-basis:100%}
@@ -38,6 +38,13 @@
 .reviewCard:focus-visible .quote{display:block}
 .reviewCardFoot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;min-height:36px} /* an answer taken out of the theme keeps the row's height (stillness) */
 .reviewTags{display:flex;flex-wrap:wrap;gap:4px}
+/* Plan 5, week 2: an answer's buttons stand beside its student, above the text, so the decision is in view on every card of a box; they come after the text for a keyboard and a screen reader */
+.answerCard{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.answerCard > p:first-child{white-space:nowrap}.answerCard .reviewActs{gap:4px}.answerCard .reviewActs .btn{padding:0 9px}
+.answerCard > .quote,.answerCard > .reviewTags{grid-column:1 / -1}
+.answerCard > .reviewActs{grid-area:1 / 2;min-height:36px}
+.answerCard:has([data-borderline]) > .reviewActs{grid-area:2 / 1 / 3 / -1;margin-left:0}
+.answerCard > .quote{grid-row:3}.answerCard > .reviewTags{grid-row:4}
 .reviewDone{margin:0;color:var(--soft)}
 .reviewOutsideList{margin:0;padding-left:20px;display:grid;gap:12px}
 @media (min-width:1024px){
@@ -449,8 +456,11 @@ blockquote.inText{background:color-mix(in srgb,var(--hl,var(--yellow)) 35%,var(-
 @media (min-width:1024px){
   .stepRule{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--ink);white-space:nowrap;line-height:16px}
   .stepRule .srBar{display:inline-block;width:96px;height:8px;border-radius:var(--r-s);background:var(--line);overflow:hidden}
+  .stepRule .srBar{position:relative}
   .stepRule .srBar > span{display:block;height:100%;background:var(--dblue)}
-  .stepRule.full .srBar > span{background:var(--green)}
+  .stepRule .srBar:has(.srCoded) > span:first-child{background:var(--lblue)} /* read for coding; the part with a code is darker */
+  .stepRule .srBar > .srCoded{position:absolute;inset:0 auto 0 0}
+  .stepRule.full .srBar > span:not(.srCoded){background:var(--green)}
   .stepRule .srTick{color:var(--green);font-weight:700}
   /* It hangs under the buttons, right-aligned, outside the row's flow, so the title row never drops or grows (stillness). */
   #stepHead{padding-bottom:14px} /* room for that line above the rule under the header, on every step (round 23) */

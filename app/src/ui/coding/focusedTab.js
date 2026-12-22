@@ -9,9 +9,11 @@ import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
 import { answerLine } from './codebookTab.js';
 import { memoBlockHtml } from '../memoBlock.js';
+import { ITEM, PART_SIZE, partWith, partProgress } from '../../core/parts.js';
+import { partStripHtml, partFootHtml, wireParts, openPartOf, setOpenPart } from '../partStrip.js';
 import { countsSwitchHtml, wireCountsSwitch } from '../countsSwitch.js';
 
-const SHOWN = 15;
+const PART_KEY = 'focused';
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 
 export function renderFocusedTab(body, ws) {
@@ -25,25 +27,37 @@ export function renderFocusedTab(body, ws) {
     <section class="box" aria-labelledby="chooseTitle">${chooseHtml(ws, counts)}</section>
     <section class="box" aria-labelledby="recodeTitle">${recodeHtml(ws)}</section>
   </div>`;
-  wire(body, ws);
+  wire(body, ws, counts);
 }
 
 function chooseHtml(ws, counts) {
   const { focused } = ws.project;
   const title = '<h3 id="chooseTitle">1. Choose focused codes</h3>';
   if (!counts.length) return `${title}<p>No initial codes yet. Code some answers in the coding step first; focused coding starts from those codes.</p>`;
-  const all = ws.focusedShowAll || counts.length <= SHOWN + 3;
   const shown = ws.project.countsShown();
-  const rows = (all ? counts : counts.slice(0, SHOWN)).map(({ code, students }, k) => rowHtml(focused, code, shown ? students : null, k, shownCode(ws, counts))).join('');
+  const view = codesView(ws, counts);
+  const all = ws.focusedShowAll || view.states.length <= PART_SIZE;
+  const { from, to } = all ? { from: 0, to: counts.length } : partProgress(view.states, view.at);
+  const rows = counts.slice(from, to).map(({ code, students }, k) => rowHtml(focused, code, shown ? students : null, k, shownCode(ws, counts))).join('');
   const grouped = Object.keys(focused.groupedUnder).length;
+  const chosenWords = `<span>${shown ? '' : 'A to Z · '}${plural(focused.chosen.length, 'focused code')}${grouped ? ` · ${plural(grouped, 'code')} grouped under them` : ''}</span>${countsSwitchHtml(ws)}`;
   return `${title}
     <p data-help="">Your initial codes, ${shown ? 'most students first' : 'A to Z'}. Press a code to read its answers and memos beside the list, then tick the most significant or frequent ones as focused codes (Charmaz 2014). Group an initial code under a focused code when it says the same thing. The initial codes stay on the answers. Each choice is written in the audit trail.</p>
-    <p class="small"><b>${plural(focused.chosen.length, 'focused code')}</b>${grouped ? ` · ${plural(grouped, 'code')} grouped under them` : ''} · ${plural(counts.length, 'initial code')}${shown ? '' : ', A to Z'} ${countsSwitchHtml(ws)}</p>
+    ${all ? `<p class="small partLine"><b>${plural(counts.length, 'initial code')}</b>${chosenWords}</p>` : partStripHtml(view, { beside: chosenWords })}
     <div class="focusSplit">
       <div><ul class="focusList" data-arrows aria-label="Initial codes">${rows}</ul>
-      ${all ? '' : `<button class="btn small show" id="focusAll" data-focus="focusAll">Show all ${counts.length} codes</button>`}</div>
+      ${all ? '' : partFootHtml(view, { beside: `<button class="btn small show" id="focusAll" data-focus="focusAll">Show all ${counts.length} codes</button>` })}</div>
       ${codeView(ws, shownCode(ws, counts), counts)}
     </div>`;
+}
+
+// Plan 5, week 2: the initial codes ten at a time, in the list's own order.
+// Looking at a code is not a decision, and Charmaz names no number to look
+// at, so the boxes say which codes they hold and nothing about how far.
+function codesView(ws, counts) {
+  const states = counts.map(() => ITEM.LEFT);
+  const at = counts.findIndex((c) => c.code === ws.focusedView);
+  return { unit: 'code', states, at: openPartOf(ws, PART_KEY, states, () => partWith(at)) };
 }
 
 // Design round 44, F1: the code pressed in the list, with its answers
@@ -61,18 +75,27 @@ function codeView(ws, code, counts) {
   return `<section class="focusView" aria-labelledby="focusViewTitle">
     <h4 id="focusViewTitle">${esc(code)}${ws.project.countsShown() ? ` <span class="small">· ${plural(answers.length, 'answer')}, ${plural(students, 'student')}</span>` : ''}</h4>
     <div class="focusAnswers" data-own>${answers.map(({ html, who }) => `<p class="focusAnswer"><span class="t">${html}</span> <small>${esc(who)}</small></p>`).join('')}</div>
+    ${groupUnderHtml(ws.project.focused, code)}
     ${memoBlockHtml({ kind: 'code', ref: code }, ws.memosAbout({ kind: 'code', ref: code }), ws.memoWriting, { heading: 'Memos on this code' })}
   </section>`;
+}
+
+// Beside the code's answers, where the person sees whether it says the same
+// thing as a focused code; the rows of the list stay one line each.
+function groupUnderHtml(focused, code) {
+  const under = focused.groupOf(code);
+  const options = focused.chosen.filter((c) => c.toLowerCase() !== code.toLowerCase());
+  if (focused.isFocused(code) || !options.length) return '';
+  return `<label class="small groupLabel"><span>Group under</span>
+    <select class="field small" data-group="${esc(code)}" data-focus="groupUnder"><option value="">(not grouped)</option>${options.map((c) => `<option${under && under.toLowerCase() === c.toLowerCase() ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>`;
 }
 
 function rowHtml(focused, code, students, k, shown) {
   const isFocused = focused.isFocused(code);
   const under = focused.groupOf(code);
-  const options = focused.chosen.filter((c) => c.toLowerCase() !== code.toLowerCase());
-  const group = isFocused || !options.length ? '' : `<label class="small groupLabel"><span>Group under</span>
-    <select class="field small" data-group="${esc(code)}" data-focus="group-${k}"><option value="">(not grouped)</option>${options.map((c) => `<option${under && under.toLowerCase() === c.toLowerCase() ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>`;
-  return `<li class="focusRow${isFocused ? ' chosen' : ''}${code === shown ? ' shown' : ''}"><span class="focusName"><button class="codeName" data-view-code="${esc(code)}" data-focus="view-${k}" aria-pressed="${code === shown}"><b>${esc(code)}</b></button> <span class="small">${[students === null ? '' : plural(students, 'student'), under ? `grouped under ${esc(under)}` : ''].filter(Boolean).join(' · ')}</span></span>
-    ${group}<label class="toggle"><input type="checkbox" data-choose="${esc(code)}" data-focus="choose-${k}"${isFocused ? ' checked' : ''}> Focused code</label></li>`;
+  const about = [students === null ? '' : plural(students, 'student'), under ? `grouped under ${esc(under)}` : ''].filter(Boolean).join(' · ');
+  return `<li class="focusRow${isFocused ? ' chosen' : ''}${code === shown ? ' shown' : ''}"><span class="focusName"><button class="codeName" data-view-code="${esc(code)}" data-focus="view-${k}" aria-pressed="${code === shown}"><b>${esc(code)}</b></button>${about ? ` <span class="small">${about}</span>` : ''}</span>
+    <label class="toggle"><input type="checkbox" data-choose="${esc(code)}" data-focus="choose-${k}"${isFocused ? ' checked' : ''}> Focused code</label></li>`;
 }
 
 const number = (n) => n.toLocaleString('en-GB');
@@ -114,7 +137,7 @@ function recodeHtml(ws) {
     </div>`;
 }
 
-function wire(body, ws) {
+function wire(body, ws, counts) {
   wireCountsSwitch(body, ws);
   const { project } = ws;
   for (const box of $$('[data-choose]', body)) box.onchange = () => {
@@ -143,7 +166,13 @@ function wire(body, ws) {
     button.onclick = () => view(button);
     button.onfocus = () => { if (button.matches(':focus-visible')) view(button); };
   }
-  $('#focusAll', body)?.addEventListener('click', () => { ws.focusedShowAll = true; ws.focusNext(`choose-${SHOWN}`); ws.render(); });
+  $('#focusAll', body)?.addEventListener('click', () => { ws.focusedShowAll = true; ws.focusNext('view-0'); ws.render(); });
+  wireParts(body, codesView(ws, counts), (at) => {
+    setOpenPart(ws, PART_KEY, at);
+    ws.focusedView = counts[at * PART_SIZE].code; // the code beside the list is one of the list
+    ws.focusNext('view-0');
+    ws.render();
+  });
   $('#skippedAgain', body)?.addEventListener('click', () => { ws.focusedSkipped = new Set(); ws.focusNext('recodeQuote'); ws.render(); });
 
   const card = $('.recodeCard', body);

@@ -14,6 +14,7 @@ import { sampleRuleOf } from '../core/firstSample.js';
 import { enoughRule } from '../core/enough.js';
 import { groupWords } from '../core/methodWords.js';
 import { matrixSheetsOf, chartedIn } from '../core/frameworkMatrix.js';
+import { codingProgress, codesEveryAnswer } from '../core/readForCoding.js';
 
 // { share } for a step that has a count (0 to 1), or { worked } for one
 // that has none; worked is true once work was saved on that step (or, for
@@ -36,7 +37,6 @@ export const isStarted = (progress) => (progress.share ?? 0) > 0 || Boolean(prog
 
 function shareOf(ws, step) {
   const { project } = ws;
-  const total = ws.answers?.length ?? 0;
   const of = (part, whole) => (whole ? Math.min(1, part / whole) : null);
   switch (step.tool) {
     case 'deidentify': {
@@ -51,9 +51,8 @@ function shareOf(ws, step) {
     case 'preliminaryCoding': {
       const scope = project.codingPattern !== null ? ws.patternScope?.() : null;
       if (scope) return of(scope.ids.filter((id) => project.readAnswers.has(id)).length, scope.ids.length);
-      const inSample = sampleOf(ws);
-      if (inSample) return of(inSample.filter((a) => project.codes.codesOf(a.id).length).length, inSample.length);
-      return of(keepsImportedApart(project.method) ? project.ownCodedCount() : project.codes.byAnswer.size, total);
+      const { decided, coded, of: answers } = codingCount(ws);
+      return of(coded ? decided : 0, answers); // opening answers alone does not start coding
     }
     case 'codeCards': {
       const c = codebookCounts(project);
@@ -74,6 +73,18 @@ function shareOf(ws, step) {
     }
   }
 }
+
+// The coding step's own count, everywhere it is said (core/readForCoding.js).
+// While there is a first sample, its answers. Codes that came with the file
+// count only where the method does not keep them apart.
+export function codingCount(ws) {
+  const { project } = ws;
+  const own = keepsImportedApart(project.method) ? (id) => project.ownCodesOf(id).length > 0 : undefined;
+  return codingProgress(project, sampleOf(ws) ?? ws.answers ?? [], own);
+}
+
+// "read for coding", or "coded" where every answer gets a code.
+export const codingVerb = (method) => (codesEveryAnswer(method) ? 'coded' : 'read for coding');
 
 // Plan 4, week 2: steps whose source names a point of "enough" but that
 // had no count (core/enough.js). Each gives { done, of, unit, verb } in
@@ -128,13 +139,12 @@ export function stepCount(ws, step) {
   if (step.tool !== 'readCode' && step.tool !== 'preliminaryCoding') return null;
   if (project.codingPattern !== null) return null; // reading a pattern has no total (design round 31)
   const inSample = sampleOf(ws);
-  const answers = inSample ?? ws.answers ?? [];
-  if (!answers.length) return null;
-  const done = answers.filter((a) => project.codes.codesOf(a.id).length).length;
+  const { done, coded, of } = codingCount(ws);
+  if (!of) return null;
   // Mayring 2014: categories and criterion are revised after part of the
   // material; here the first sample is that part (A5, decide-now).
   const revise = inSample && project.method?.kind === 'mayringInductive';
-  return { done, of: answers.length, unit: 'answer', end: revise ? 'then revise' : inSample ? 'sample coded' : 'all coded' };
+  return { done, coded, of, unit: 'answer', verb: codingVerb(project.method), end: revise ? 'then revise' : inSample ? 'sample coded' : 'all coded' };
 }
 
 // Design round "Show when a step is done enough" (14 Dec 2026; round 20
@@ -161,7 +171,7 @@ export function stepRule(method, count) {
   }
   if (count.end === 'then revise' || count.end === 'sample coded') return sampleRuleOf(method) ?? 'code the first sample, then the remaining answers';
   if (method?.kind === 'mayringInductive') return 'Mayring 2014: code each passage that meets your selection criterion';
-  return method?.id === 'ta' && method.kind === 'reflexive' ? 'Braun and Clarke 2021: code across the whole dataset' : 'code every answer';
+  return method?.id === 'ta' && method.kind === 'reflexive' ? 'Braun and Clarke 2021: code across the whole dataset' : codesEveryAnswer(method) ? 'code every answer' : 'go through every answer; some may get no code';
 }
 
 // The first sample's answers while there is one, else null.

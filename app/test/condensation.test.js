@@ -200,13 +200,6 @@ test('Mayring inductive: an answer outside the selection criterion is passed ove
   assert.equal(unitCounts({ answers, codes, judgements, judged: new Set(['A3']) }).notRelevant[REASONS.OUTSIDE], 1);
 });
 
-test('charting: a question column shows its students ten at a time, with Show more', () => {
-  const source = readFileSync(new URL('../src/ui/coding/matrixTab.js', import.meta.url), 'utf8');
-  assert.match(source, /const CHART_PAGE = 10;/);
-  assert.match(source, /id="chartMore"/);
-  assert.match(source, /class="cellSquares" role="group" data-arrows/);
-});
-
 test('Answers no code fits: buttons for the nine codes used most, the rest as you type', async () => {
   const { shortcutCodes } = await import('../src/ui/coding/noCodeTab.js');
   const codes = new CodeBook();

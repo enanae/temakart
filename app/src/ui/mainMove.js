@@ -21,6 +21,8 @@ export const MAIN_MOVES = [
   // Design round 42: a step whose own count is full (all of its answers,
   // or its first sample's): the next step is the move.
   '#nextStep[data-step-done]',
+  // Plan 5, week 2: every item in the open box is done: the next box.
+  '#partNext[data-part-done]',
   // Arriving: choose a file, check the columns, start with a method.
   '.dropBtn.go', '#go', '#start',
   // Coming back: continue where you stopped.
@@ -62,7 +64,7 @@ export function watchMainMove(root = document.body) {
     queued = true;
     requestAnimationFrame(() => { queued = false; markMainMove(root); });
   };
-  new MutationObserver(settle).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'data-step-done', 'data-next'] });
+  new MutationObserver(settle).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'data-step-done', 'data-part-done', 'data-next'] });
   root.addEventListener('input', settle);
   settle();
 }

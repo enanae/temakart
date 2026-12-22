@@ -30,7 +30,7 @@ test('a student whose whole account is placed was read for it', () => {
 });
 
 test('the base is said while it is not the whole file, and never as "of 0"', () => {
-  assert.equal(readBaseWords(new Project({ readAnswers: ['a1', 'a2'] }), answers), '2 of 4 students read for coding');
+  assert.equal(readBaseWords(new Project({ readAnswers: ['a1', 'a2'] }), answers), '2 of 4 students read for coding (at least one answer)');
   assert.equal(readBaseWords(new Project({ readAnswers: ['a1', 'a2', 'a3', 'a4'] }), answers), '');
   assert.equal(studentsOutOf(1, 4), '1 of 4 students');
   assert.equal(studentsOutOf(0, 0), '0 students');

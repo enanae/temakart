@@ -7,6 +7,7 @@ const values = (text, names) => Object.fromEntries(claimsIn(text, names).map((c)
 
 test('a thing is found in each of the app’s own wordings', () => {
   assert.deepEqual(values('from 649 of 1,195 answers coded'), { 'answers coded': '649 of 1195' });
+  assert.deepEqual(values('896 of 1,195 answers read for coding, 649 with a code'), { 'answers read for coding': '896 of 1195', 'answers coded': '649' });
   assert.deepEqual(values('condensed 524 meaning units of 896 into'), { 'meaning units condensed': '524 of 896' });
   assert.deepEqual(values('Students with the theme, out of the 150 students read for coding'), { 'students read for coding': '150' });
 });

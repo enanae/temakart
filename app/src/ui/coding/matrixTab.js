@@ -2,20 +2,22 @@
 // 4 week 3 it went one code at a time (19-user walk, 5 Dec: the whole grid
 // failed for 3 of 19); since then one theme at a time, student by student
 // (Gale et al. 2013, stage 6), see below. Enter keeps a summary and
-// goes to the next cell, Shift+Enter to the one before. A strip of squares
-// shows which students are charted. Each student's groups show beside their
+// goes to the next cell, Shift+Enter to the one before. The boxes above
+// show which students are charted (ui/partStrip.js). Each student's groups show beside their
 // name (expert review F4), as Gale charts with the case's attributes in view.
 import { $, $$, esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { markedHtml } from './parts.js';
 import { matrixHtml } from '../reportMain.js';
 import { answersOf, groupNamesOf } from '../reportStep.js';
-import { chartedWords } from '../chartedWords.js';
 import { matrixSheetsOf, studentsWithCode, chartedIn, cellState, isCharted, ownWordsOf, isQuestionColumn, columnName } from '../../core/frameworkMatrix.js';
 import { analysisOf, setText, placedQuotes } from '../../core/analysis.js';
 import { findingSubjects } from '../../core/findings.js';
 import { recodedCells } from '../../core/lookAgain.js';
+import { keepInView } from '../bench.js';
 import { rulesFor } from '../../core/kindRules.js';
+import { ITEM, PART_SIZE, partWith, partProgress } from '../../core/parts.js';
+import { partStripHtml, partFootHtml, refreshParts, wireParts, openPartOf, setOpenPart } from '../partStrip.js';
 
 const HELP = 'Summarise in your own words, keeping the student’s words where you can (Gale et al. 2013).';
 
@@ -32,16 +34,10 @@ const shownName = (ws, column) => (isQuestionColumn(column) ? ws.corpus?.questio
 // on 5 Dec, so this form was built. A field is one cell: student and code.
 const fieldKey = (personId, code) => `sum-${personId}-${code}`.replace(/[^\p{L}\p{N}-]+/gu, '_');
 
-// Guidelines thread, 9 Dec: rows come ten at a time, as other long lists
-// do (design round 24, "Show N more of M"). Rows to look at again always
-// show.
-const CHART_PAGE = 10;
-const MANY_SQUARES = 40;
 const sheetKey = (sheet) => (sheet.byQuestion ? 'questions' : sheet.theme ? `theme:${sheet.theme.id}` : 'loose');
-const shownOf = (ws, key) => (ws.chartShown?.key === key ? ws.chartShown.n : CHART_PAGE);
-function showUpTo(ws, key, n) {
-  ws.chartShown = { key, n: Math.ceil(n / CHART_PAGE) * CHART_PAGE };
-}
+
+// Plan 5, week 2: the students of a theme in boxes of ten, one box open.
+const partKey = (sheet) => `chart:${sheetKey(sheet)}`;
 
 // Story B1: the cells charted before the student's answers were recoded,
 // as "personId\u0000code" keys.
@@ -64,6 +60,7 @@ export function pickRecoded(ws, code) {
   const sheet = sheets.find((s) => s.codes.includes(code));
   if (sheet) ws.matrixSheet = sheetKey(sheet);
   const first = recodedCells(ws.project).find((c) => c.code === code);
+  if (first && sheet) setOpenPart(ws, partKey(sheet), partWith(studentIndex(studentsOf(ws, sheet, recodedIn(ws)), first.personId)));
   if (first) ws.focusNext(fieldKey(first.personId, code));
   ws.render();
 }
@@ -99,7 +96,21 @@ function studentsOf(ws, sheet, recoded) {
 // The cells of a row: one per code the student has, in the sheet's order.
 const theirAnswers = (ws, row, code) => row.answers.filter((a) => studentsWithCode(ws.project, [a], code).length);
 const rowCells = (ws, row) => [...row.codes, ...row.gone].map((code) => ({ code, answers: theirAnswers(ws, row, code) }));
-const rowDone = (ws, row) => rowCells(ws, row).every((c) => isCharted(ws.project, { personId: row.personId, answers: c.answers }, c.code));
+const studentIndex = (rows, personId) => rows.findIndex((r) => String(r.personId) === String(personId));
+
+// A student is done when every cell of theirs is charted and none is to
+// look at again, and begun when some are.
+function rowState(ws, row, recoded) {
+  const cells = rowCells(ws, row);
+  const charted = cells.filter((c) => isCharted(ws.project, { personId: row.personId, answers: c.answers }, c.code) && !recoded.has(cellKey(row.personId, c.code))).length;
+  if (charted === cells.length) return ITEM.DONE;
+  return charted ? ITEM.BEGUN : ITEM.LEFT;
+}
+
+function partViewOf(ws, sheet, all, recoded = recodedIn(ws)) {
+  const states = all.map((row) => rowState(ws, row, recoded));
+  return { unit: 'student', verb: 'charted', states, at: openPartOf(ws, partKey(sheet), states) };
+}
 
 // The sheet being charted: the one chosen before, else the first with a
 // cell left to chart, else the first.
@@ -110,10 +121,12 @@ function sheetOf(ws, sheets) {
 }
 const sheetName = (s) => (s.byQuestion ? 'Questions' : s.theme ? s.theme.name : 'Codes in no theme yet');
 
+const optionText = (sheet, charted, of) => `${esc(sheetName(sheet))} (${charted} of ${of} charted)`;
+
 function pickerHtml(ws, sheets, sheet) {
   const option = (s) => {
     const { charted, of } = chartedIn(ws.project, ws.answers, s.codes);
-    return `<option value="${esc(sheetKey(s))}"${s === sheet ? ' selected' : ''}>${esc(sheetName(s))} (${chartedWords(s, charted, of)})</option>`;
+    return `<option value="${esc(sheetKey(s))}"${s === sheet ? ' selected' : ''}>${optionText(s, charted, of)}</option>`;
   };
   const at = sheets.indexOf(sheet);
   return `<div class="matrixPick">
@@ -121,19 +134,6 @@ function pickerHtml(ws, sheets, sheet) {
     <select class="field" id="matrixSheet" data-focus="matrixSheet">${sheets.map(option).join('')}</select>
     <button class="btn small" id="matrixNextSheet" data-focus="matrixNextSheet"${at < sheets.length - 1 ? '' : ' disabled'}>Next theme</button>
   </div>`;
-}
-
-// One square per student with a code of the theme: filled when every cell
-// of theirs is charted. One stop for Tab; arrow keys move along it, Enter
-// goes to the student.
-function stripHtml(ws, sheet, rows) {
-  const squares = rows.map((r, i) => {
-    const done = rowDone(ws, r);
-    return `<button class="cellSquare${done ? ' done' : ''}" data-square="${esc(r.personId)}" tabindex="${i ? -1 : 0}" aria-label="${esc(ws.personName(r.personId))}: ${done ? 'charted' : 'not all charted'}"></button>`;
-  }).join('');
-  const { charted, of } = chartedIn(ws.project, ws.answers, sheet.codes);
-  return `<div class="matrixStrip${rows.length > MANY_SQUARES ? ' many' : ''}"><p class="small" id="matrixCount" role="status">${chartedWords(sheet, charted, of)}:</p>
-    <div class="cellSquares" role="group" data-arrows aria-label="Students with a code of this theme, filled when all their cells are charted. Arrow keys move, Enter goes to the student.">${squares}</div></div>`;
 }
 
 // The codes' definitions, under Help: the field labels name the codes.
@@ -170,12 +170,12 @@ function rowHtml(ws, sheet, row, recoded) {
       ? `<p class="small chartAgain">${answers.length ? 'Coded differently since this was charted.' : 'No answer of theirs has this code now.'} <button class="btn small decide" data-stands="${esc(row.personId)}" data-code="${esc(code)}" data-focus="stands-${esc(key)}">Summary stands</button></p>` : '';
     const own = state === 'own' ? ` placeholder="${esc(ownWordsOf(answers))}"` : '';
     return `<div class="chartCell">${again}<label class="small" for="${key}">${esc(shownName(ws, code))}<span class="srOnly">, ${esc(name)}</span></label>
-      <textarea class="field chartField" id="${key}" data-person="${esc(row.personId)}" data-code="${esc(code)}" data-focus="${key}" rows="2" aria-describedby="chartHelp"${own}>${esc(ws.project.matrix.summary(row.personId, code))}</textarea>${cellNote(state)}</div>`;
+      <textarea class="field chartField" id="${key}" data-person="${esc(row.personId)}" data-code="${esc(code)}" data-focus="${key}" rows="1" aria-describedby="chartHelp"${own}>${esc(ws.project.matrix.summary(row.personId, code))}</textarea>${cellNote(state)}</div>`;
   }).join('');
   return `<li class="chartRow" id="row-${esc(row.personId)}">
     <h4>${esc(name)}${groups ? `<span class="small">${esc(groups)}</span>` : ''}</h4>
-    <div class="chartAnswer${open ? '' : ' folded'}" data-own>${texts}</div>
-    ${open ? '' : `<button class="btn small show showHide" data-unfold="${esc(row.personId)}" data-focus="unfold-${esc(row.personId)}">Show the whole answer</button>`}
+    <div class="chartRead"><div class="chartAnswer${open ? '' : ' folded'}" data-own>${texts}</div>
+    ${open ? '' : `<button class="btn small show showHide" data-unfold="${esc(row.personId)}" data-focus="unfold-${esc(row.personId)}">Show the whole answer</button>`}</div>
     <div class="chartCells">${cells}</div>
   </li>`;
 }
@@ -252,43 +252,43 @@ export function renderMatrixTab(body, ws) {
   ws.matrixSheet = key;
   const recoded = recodedIn(ws);
   const all = studentsOf(ws, sheet, recoded);
-  const n = shownOf(ws, key);
-  const again = (r) => [...r.codes, ...r.gone].some((code) => recoded.has(cellKey(r.personId, code)));
-  const rows = all.filter((r, i) => i < n || again(r));
-  const more = all.length - rows.length;
+  const view = partViewOf(ws, sheet, all, recoded);
+  const { from, to } = partProgress(view.states, view.at);
   body.innerHTML = `<div class="matrixStep">
-    <div class="matrixTop">${pickerHtml(ws, sheets, sheet)}${stripHtml(ws, sheet, all)}</div>
+    <div class="matrixTop">${pickerHtml(ws, sheets, sheet)}</div>
+    ${partStripHtml(view)}
     ${definitionsHtml(ws, sheet)}
     <p class="small" id="chartHelp">${HELP} <span class="keysOnly"><kbd>Enter</kbd> keeps it and goes to the next cell, <kbd>Shift+Enter</kbd> to the one before.</span></p>
-    <ol class="chartRows">${rows.map((r) => rowHtml(ws, sheet, r, recoded)).join('')}</ol>
-    ${more > 0 ? `<button class="btn small show" id="chartMore" data-focus="chartMore">Show ${Math.min(CHART_PAGE, more)} more of ${plural(more, 'student')}</button>` : ''}
+    <ol class="chartRows">${all.slice(from, to).map((r) => rowHtml(ws, sheet, r, recoded)).join('')}</ol>
+    ${partFootHtml(view)}
   </div>`;
-  wire(body, ws, sheet, all);
+  wire(body, ws, sheet, all, view);
 }
 
-// The cell's row moves to the top, so the student's name and answer show
-// above the field.
+// The student's row moves to the top of the list, so their name and answer
+// show beside the field; a field further down than the list is tall comes
+// into view after it. Only the list scrolls where it has a height of its
+// own, so the boxes above it stay in sight.
 function goTo(field) {
-  field.closest('.chartRow').scrollIntoView({ block: 'start' });
+  const row = field.closest('.chartRow');
+  const list = field.closest('.chartRows.boundList');
+  if (list) list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+  else row.scrollIntoView({ block: 'start' });
   field.focus({ preventScroll: true });
+  const below = list ? field.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom : 0;
+  if (below > 0) list.scrollTop += below + FIELD_ROOM;
+  else if (!list) keepInView(field);
 }
 
-// Shows the rows up to this student and puts the cursor in their first field.
-function openRow(ws, sheet, all, personId) {
-  const at = all.findIndex((r) => String(r.personId) === String(personId));
-  showUpTo(ws, sheetKey(sheet), at + 1);
-  const row = all[at];
-  ws.focusNext(fieldKey(personId, row ? [...row.codes, ...row.gone][0] : ''));
-  ws.render();
-}
+const FIELD_ROOM = 28; // px: above the list's faded edge
 
-function wire(body, ws, sheet, all) {
+const firstField = (row) => (row ? fieldKey(row.personId, [...row.codes, ...row.gone][0]) : '');
+
+function wire(body, ws, sheet, all, view) {
   const key = sheetKey(sheet);
-  $('#chartMore', body)?.addEventListener('click', () => {
-    const n = shownOf(ws, key);
-    showUpTo(ws, key, n + CHART_PAGE);
-    const next = all[n];
-    ws.focusNext(next ? fieldKey(next.personId, next.codes[0] ?? next.gone[0]) : 'chartMore');
+  wireParts(body, view, (at) => {
+    setOpenPart(ws, partKey(sheet), at);
+    ws.focusNext(firstField(all[at * PART_SIZE]));
     ws.render();
   });
   $('#matrixSheet', body).onchange = (event) => { ws.matrixSheet = event.target.value; ws.focusNext('matrixSheet'); ws.render(); };
@@ -307,6 +307,8 @@ function wire(body, ws, sheet, all) {
       ws.render();
     };
   }
+  // A long answer scrolls beside its fields; the keyboard can reach it.
+  for (const read of $$('.chartRead', body)) if (read.scrollHeight > read.clientHeight) read.tabIndex = 0;
   const fields = $$('.chartField', body);
   // Kept in place: the list is not drawn again, so nothing moves.
   const keep = (field) => {
@@ -314,21 +316,16 @@ function wire(body, ws, sheet, all) {
     const cell = field.closest('.chartCell');
     const mark = cell?.querySelector('.chartAgain');
     if (!ws.project.chartSummary(person, code, field.value, ws.personName(person).toLowerCase(), { again: Boolean(mark) })) return;
-    ws.save();
+    ws.changedInPlace(); // the step's own count above follows, too
     if (mark) mark.hidden = true; // looked at again: the mark goes, the row stays where it is
     const row = all.find((r) => String(r.personId) === person);
     const answers = row ? theirAnswers(ws, row, code) : [];
     const note = cell?.querySelector('.cellNote');
     note?.remove();
     cell?.insertAdjacentHTML('beforeend', cellNote(cellState(ws.project, { personId: person, answers }, code)));
-    const square = $(`[data-square="${CSS.escape(person)}"]`, body);
-    if (square && row) {
-      const done = rowDone(ws, row);
-      square.classList.toggle('done', done);
-      square.setAttribute('aria-label', `${ws.personName(person)}: ${done ? 'charted' : 'not all charted'}`);
-    }
     const { charted, of } = chartedIn(ws.project, ws.answers, sheet.codes);
-    $('#matrixCount', body).textContent = `${chartedWords(sheet, charted, of)}:`;
+    $('#matrixSheet option:checked', body).innerHTML = optionText(sheet, charted, of);
+    refreshParts(body, partViewOf(ws, sheet, all));
   };
   fields.forEach((field, i) => {
     field.onchange = () => keep(field);
@@ -337,10 +334,10 @@ function wire(body, ws, sheet, all) {
       event.preventDefault();
       keep(field);
       const next = fields[i + (event.shiftKey ? -1 : 1)];
-      const after = !event.shiftKey && all[all.findIndex((r) => String(r.personId) === field.dataset.person) + 1];
+      const nextPart = $('#partNext', body);
       if (next) goTo(next);
-      else if (after) openRow(ws, sheet, all, after.personId);
-      else ws.say(event.shiftKey ? 'This is the first cell in this theme.' : 'That was the last student in this theme. Choose the next theme above.');
+      else if (nextPart && !event.shiftKey) nextPart.focus(); // the end of a box is a place to pause; Enter goes on
+      else ws.say(event.shiftKey ? 'This is the first cell here.' : 'That was the last student in this theme. Choose the next theme above.');
     };
   });
   for (const button of $$('[data-stands]', body)) button.onclick = () => {
@@ -352,13 +349,4 @@ function wire(body, ws, sheet, all) {
     ws.focusNext(fieldKey(person, code));
     ws.render();
   };
-  // The student's name and answer come into view at the top; the arrow
-  // keys move along the squares (data-arrows).
-  for (const square of $$('[data-square]', body)) {
-    square.onclick = () => {
-      const field = $(`.chartField[data-person="${CSS.escape(square.dataset.square)}"]`, body);
-      if (field) goTo(field);
-      else openRow(ws, sheet, all, square.dataset.square);
-    };
-  }
 }

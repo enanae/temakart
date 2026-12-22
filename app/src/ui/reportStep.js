@@ -5,11 +5,12 @@
 import { dataShape } from '../core/dataShape.js';
 import { hlName } from './highlight.js';
 import { readyLineHtml, wireReadyLine } from './coding/readyLine.js';
-import { $, $$, esc } from './dom.js';
+import { $, $$, esc, formatNumber } from './dom.js';
 import { bindChoicePick } from './choicePick.js';
 import { studentsOutOf } from './readBase.js';
 import { studentsReadForCoding } from '../core/readForCoding.js';
 import { plural } from './plural.js';
+import { sampleOf, codingCount } from './stepProgress.js';
 import { uncheckedKeys, wordsReplaced, markedPiecesHtml, notCheckedTagHtml } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
 import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
@@ -76,13 +77,21 @@ function extrasFor(project) {
   return compares && project.countsShown() && !extras.includes('counts') ? ['counts', ...extras] : extras;
 }
 
+// While coding is still on the first sample, how far that part is stands
+// beside the whole file (plan 5, week 2).
+function sampleWords(ws) {
+  if (!sampleOf(ws)) return '';
+  const { coded, of } = codingCount(ws);
+  return `; in the first sample, ${formatNumber(coded)} of ${formatNumber(of)}`;
+}
+
 // Plan 4, week 3 (design walk Q3, B): how much of the data the results
 // come from, beside their heading, while not every answer is coded.
 function codedFromHtml(ws) {
   const total = ws.answers?.length ?? 0;
   const coded = ws.project.codes.byAnswer.size;
   if (!total || coded >= total) return '';
-  return ` <span class="small codedFrom">· from ${coded.toLocaleString('en-GB')} of ${plural(total, 'answer')} coded</span>`;
+  return ` <span class="small codedFrom">· from ${formatNumber(coded)} of ${plural(total, 'answer')} coded${sampleWords(ws)}</span>`;
 }
 
 // Design round 55 (method review, cause 3): the report opens on the
