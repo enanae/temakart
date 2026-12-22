@@ -62,6 +62,7 @@ export function markRail(container, ws) {
   markCountLine(container, ws);
   markWayPending(container, ws);
   markBracket(container, ws); // before Next: the round's marks reach the bracket's foot
+  placeNotStarted(container); // after the bracket, which makes its rows narrower
   markNext(container, ws);
   placeProjectButtons(container);
   fitRailThings(container);
@@ -533,7 +534,6 @@ function markLeft(container, ws) {
     button.classList.remove('wordBelow');
     if (untouchedHere) button.insertAdjacentHTML('beforeend', `<span class="leftWords notStartedWord" title="${NOT_STARTED_MEANS}"><span class="srOnly">, </span>${notStartedWords(ws, steps[i])}</span>`);
     else if (left.has(i)) button.insertAdjacentHTML('beforeend', '<span class="srOnly leftWords">, partly done</span>');
-    button.classList.toggle('wordBelow', untouchedHere && linesOf($('.railName', button)) > 2);
     const measure = button.parentElement.querySelector('.stepMeasure');
     if (!measure || i === current) continue;
     if (!left.has(i)) continue;
@@ -548,6 +548,12 @@ function markLeft(container, ws) {
 // Beside a long step name the words would squeeze it into three lines or
 // more (Mayring's "Category definition and level of abstraction"); then they
 // go under it.
+function placeNotStarted(container) {
+  for (const word of $$('.notStartedWord', container)) {
+    const button = word.closest('.routeStep');
+    button.classList.toggle('wordBelow', linesOf($('.railName', button)) > 2);
+  }
+}
 const linesOf = (el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
 
 // What a row left partly done says: its own count, where it has one.
