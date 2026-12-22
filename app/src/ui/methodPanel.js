@@ -98,7 +98,7 @@ export function methodPanelHtml(project, adding, explain = '') {
 // (.ruleSeg .on), so the two differ.
 const ownTag = (project) => {
   const cite = kindCite(project.method);
-  return `<span class="ownTag"${cite ? ` title="${esc(`Recommended by ${cite}`)}"` : ''}>recommended</span>`;
+  return `<span class="tag"${cite ? ` title="${esc(`Recommended by ${cite}`)}"` : ''}>recommended</span>`;
 };
 
 // A code chip in one container, or in two (the second dashed).

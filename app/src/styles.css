@@ -1,10 +1,12 @@
 /* temakart style guide v1.2: Figtree, soft shapes, stark white.
    The app's own colours are the INTED logo colours, one per kind of effect a control has.
-   Themes a person made get their own highlighters, chosen to stay apart from every INTED colour
-   (also for colour-blind readers). Grey pencil for anything the computer suggests. Light only, by choice. */
+   Themes a person made get their own highlighters, apart from the INTED colours for most eyes.
+   Not for every colour-blind reader (version 1.1 check: the lime theme and the yellow button), so
+   a theme is always shown with its name, never by colour alone. Grey pencil for anything the computer suggests. Light only, by choice. */
 @import "./map/map.css"; /* the whole map, epic G */
 @import "./ui/computerTools/computerTools.css"; /* Computer tools, epic H7 to H9 */
 @import "./styles/foundation.css";
+@import "./styles/chips.css";
 @import "./styles/reading.css";
 @import "./styles/codes-and-steps.css";
 @import "./styles/report-and-words.css";

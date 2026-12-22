@@ -20,14 +20,13 @@ test('coloured buttons wear a wash of their colour unless they are the main move
 
 test('the ink ring means focus only: open and selected never draw one', () => {
   assert.doesNotMatch(css, /inset 0 0 0 2px var\(--ink\)/);
-  assert.match(rule('.btn:is(.on,[aria-expanded="true"]):not(.main){'), /--lblue\) 45%/);
+  assert.match(rule('.btn:is(.on,[aria-expanded="true"]):not(.main){'), /background:var\(--shown\)/);
   assert.match(rule('.seg button.on,.pageTab[aria-current="page"]{'), /box-shadow:0 1px 2px/);
   assert.doesNotMatch(rule('.seg button.on,.pageTab[aria-current="page"]{'), /border-color:var\(--ink\)/);
 });
 
-test('codes on an answer are flat grey tags, not buttons', () => {
-  assert.match(css, /#answerCodes \.code,span\.code\{min-height:28px;padding:0 9px;background:#eeeef0\}/);
-  assert.match(css, /#answerCodes \.code:not\(\.fromSuggestion\),span\.code\{border:0\}/, 'a code applied from a suggestion keeps its dashed edge');
+test('a code applied from a suggestion keeps its dashed edge', () => {
+  assert.match(css, /\.code\.fromSuggestion\{border:2px dashed var\(--pencil\)/);
 });
 
 test('a disabled button never looks like a wash', () => {

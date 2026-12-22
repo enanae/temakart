@@ -39,7 +39,7 @@ test('one look for lifted and target, taking no room', () => {
   const css = allCss();
   assert.doesNotMatch(css, /\.dragging\{opacity/);
   assert.doesNotMatch(css, /\.cat\.over|\.loose\.over/);
-  for (const rule of ['.reviewCol.canTake{outline', '.reviewCol.dropHere,.loose.dropHere,.cat.dropHere{outline', '.reviewCard.lifted,.code.lifted{background']) assert.ok(css.includes(rule), rule);
+  for (const rule of ['.reviewCol.canTake{outline', '.reviewCol.dropHere,.loose.dropHere,.cat.dropHere{outline', '.reviewCard.lifted,.code.lifted{box-shadow']) assert.ok(css.includes(rule), rule);
 });
 
 // Plan 2, D4: two tiles 100 px wide with an 8 px gap between them, as on

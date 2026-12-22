@@ -125,7 +125,7 @@ function looseBox(ws) {
   return `<div class="loose pane" data-drop="loose">
     <h2>Codes in no ${g.one} yet</h2>
     <span class="small">${byFocus ? `Your focused codes not in a ${g.one} yet. The other ${plural(names.length - left.length, 'initial code')} are left out here; choose more focused codes in Focused coding.` : ''}${loose.length ? (asksConcept(ws.project.method) ? ` Press the codes that share one idea, then name their ${g.one}. A shared topic is not enough.` : ` Press the codes that belong together, then name their ${g.one}.`) : ''}</span>
-    <div class="moveSlot small">${picked.length ? `${plural(picked.length, 'code')} pressed: press Move here on a ${g.one}.` : moveHereHtml(ws, 'loose') || `Press codes, then Move here on a ${g.one}.`}</div>
+    <div class="moveSlot small">${picked.length ? `${plural(picked.length, 'code')} pressed: press Move ${picked.length > 1 ? `${picked.length} ` : ''}here on a ${g.one}.` : moveHereHtml(ws, 'loose') || `Press codes, then Move here on a ${g.one}.`}</div>
     <div class="codes" data-arrows role="group" aria-label="Codes in no ${g.one} yet">${loose.map((code) => codeItem(ws, code)).join('') || (ws.project.codes.names().length ? `<span class="small">None. Every code is in a ${g.one}.</span>` : `<span class="small">No codes yet. Codes you apply while coding show up here.</span>`)}</div>
   </div>`;
 }
