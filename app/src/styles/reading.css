@@ -104,8 +104,8 @@ u.notChecked{text-decoration:underline 2px var(--alert);text-underline-offset:3p
 /* Design round A2: one answer reads in a part of one height that scrolls inside; the moves, field and codes under it never move between answers */
 /* Plan 4, week 3 (main job first, never moves): the codes' slot holds two rows, so three long code names
    wrap inside it instead of below the window (25 to 41 px below at 768 px); the answer gives that row up. */
-@media (min-width:901px){.read2:not(.listMode) .answerRead{height:max(7em,calc(100vh - 462px));overflow:auto;margin-inline:-6px;padding-inline:6px}
-  /* Two rows of codes fit, with their name beside them (plan 5, week 3: a row given back to the answer). */
+@media (min-width:901px){.read2:not(.listMode) .answerRead{height:max(7em,calc(100vh - 472px));overflow:auto;margin-inline:-6px;padding-inline:6px}
+  /* Two rows of codes keep their room, with their name beside them; three long names take a third row, still in the window at 768 px (plan 5, week 3). */
   .read2:not(.listMode) .codesSlot{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 12px;align-content:start;min-height:74px}
   .read2:not(.listMode) .codesSlot > .label{line-height:34px;margin:0}
   .read2:not(.listMode) .codeDock.dockFoot{position:relative;box-shadow:none;border-top:1px solid var(--line);gap:10px;padding-top:10px;margin-top:0}
@@ -113,7 +113,7 @@ u.notChecked{text-decoration:underline 2px var(--alert);text-underline-offset:3p
   .read2 .dockFoot .meaningUnits{margin:0}.read2 .dockFoot .unitRow{padding-inline:0}
   .read2:not(.listMode) .answer{gap:10px;padding-top:12px}.answerRead{padding-top:4px}
   .read2:not(.listMode) .answerRead .quote{line-height:1.5}
-  .read2:not(.listMode) .answerRead.withUnits{height:max(7em,calc(100vh - 514px))} /* plan 5 week 3: 95 of 100 answers whole at 1366 x 768 (was 100vh - 640px) */
+  .read2:not(.listMode) .answerRead.withUnits{height:max(7em,calc(100vh - 524px))} /* plan 5 week 3: 95 of 100 answers whole at 1366 x 768 (was 100vh - 640px) */
   .read2 .dockFoot .moveBar{justify-content:flex-end}}
 .selectionBar{scroll-margin:12px 0 132px;position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .deidText{-webkit-touch-callout:none}

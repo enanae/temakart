@@ -247,7 +247,8 @@ export function writingSideHtml(ws, known) {
   let list;
   if (view === 'answers') {
     const shown = all ? passages : passages.slice(0, SHOWN);
-    list = shown.length ? `<ul class="reportQuotes sideList">${shown.map((p) => {
+    // The answers are the person's data (data-own, screenLoad), as in Reviewing themes and Charting.
+    list = shown.length ? `<ul class="reportQuotes sideList" data-own>${shown.map((p) => {
       const answer = byId.get(p.answerId);
       const pieces = quotePieces(piecesOfAnswer(deid, answer.id, answer.personId, answer.text), p);
       const words = piecesText(pieces).trim().split(/\s+/);
