@@ -72,7 +72,7 @@ export async function codingScreen({ method, answers, step = null, setUp = () =>
   project.chooseMethod({ called: 'categories', help: 'after', label: method.id, ...method });
   setUp(project);
   const rows = answers.map((a, i) => ({ answerId: `a${i}`, personId: String(a.person ?? i + 1), question: a.question ?? 1, background: { Faculty: a.group ?? 'HF' }, text: a.text }));
-  const corpus = prepareCorpus({ answers: rows, questionTexts: { 1: 'Question one' }, questionPrefix: 'Q' });
+  const corpus = prepareCorpus({ answers: rows, questionTexts: new Map([1, '1'].map((q) => [q, 'What was good about it?'])), questionPrefix: 'Q' });
   const steps = routeOf(project);
   const at = step == null ? steps.findIndex((s) => s.number) : steps.findIndex((s) => s.label === step || s.tool === step);
   if (at < 0) throw new Error(`no step ${step} in ${steps.map((s) => s.label).join(', ')}`);

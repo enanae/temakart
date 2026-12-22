@@ -4,6 +4,7 @@
 // moved on a rerun, the field that names it a pattern, and its memo.
 // Split from groupsPart.js (code health C, 13 Dec), which runs and keeps
 // the runs; this file only draws one group.
+import { markedTextHtml } from '../shownText.js';
 import { esc } from '../dom.js';
 import { plural } from '../plural.js';
 import { rulerHtml } from '../ruler.js';
@@ -21,7 +22,7 @@ function answerHtml(ctx, i, note = '') {
   const mark = ctx.nonAnswers.has(item.answerId)
     ? '<span class="small ctNonAnswer">Non-answer</span>'
     : `<button class="btn small ctNonAnswer" data-ct-non-answer="${esc(item.answerId)}" data-focus="ctNon-${esc(item.answerId)}" aria-label="Non-answer: ${esc(what.meta(i))}">Non-answer</button>`;
-  return `<li data-arrow-item><span class="small">${esc(what.meta(i))}${note}</span><span class="t">${esc(item.text)}</span>${mark}</li>`;
+  return `<li data-arrow-item><span class="small">${esc(what.meta(i))}${note}</span><span class="t">${markedTextHtml(ctx.project, item.text)}</span>${mark}</li>`;
 }
 
 const answerList = (ctx, indexes, label, note = () => '') => `<ol class="famAnswers" data-arrows aria-label="${esc(label)}">${indexes.map((i) => answerHtml(ctx, i, note(i))).join('')}</ol>`;

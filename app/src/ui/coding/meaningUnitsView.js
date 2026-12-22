@@ -11,32 +11,16 @@ import { rulesFor } from '../../core/kindRules.js';
 import { toolOn } from '../../core/route.js';
 import { UNIT_ROLES, REASONS, REASON_NAMES, reasonsFor, meaningUnitsOf, condensedOf, relevanceOf, unitCounts, wholeUnit } from '../../core/meaningUnits.js';
 import { partsOf, placeWords } from './parts.js';
-import { hasSentences } from './readCode/similar.js';
 
 const key = (letter) => `<kbd class="keyHint" aria-hidden="true">${letter}</kbd>`;
 export const condenses = (ws) => rulesFor(ws.project).condense === 'on';
-// Design round 59 turned sentence choosing off on short survey files; where
-// the kind condenses meaning units, choosing a sentence is its core move, so
-// it stays on (week 5: Graneheim readers could not see how to split an
-// answer). One-sentence answers offer no sentences either way.
-export const choosesSentences = (ws) => condenses(ws) || !ws.isSurveyFile();
 export const marksNotRelevant = (ws) => Boolean(ws.project.method) && (toolOn(ws.project, 'noCodeFits') || rulesFor(ws.project).relevance === 'selection criterion');
 const fieldId = (unit) => `condensed-${unit.segment ?? 'whole'}`;
 
-// Walk change 2: one line under the field on the first answers (it
-// changes only on moving to another answer, so nothing moves while coding).
-// Six-week plan, week 5: Graneheim readers could not see how to split an
-// answer, so the hint starts with it where the answer has sentences to choose.
-function hintHtml(ws) {
-  if ((ws.project.judgedAnswers?.size ?? 0) >= 3) return '';
-  // Plan 4, week 3 (Graneheim at 1366 x 768): one line; how to condense is
-  // the field's placeholder, so the answer keeps more than two lines.
-  if (!(choosesSentences(ws) && hasSentences(ws.answer(ws.current).text))) return '';
-  return '<p class="small condenseHint" id="condenseHint">Click a sentence to make it a meaning unit of its own.</p>';
-}
-
-// Walk change 5: progress on the step in counts.
-function countsHtml(ws) {
+// Walk change 5: progress on the step in counts. It stands under the work
+// (plan 5, week 3), so the answer has the room above the fields.
+export function unitCountsHtml(ws) {
+  if (!condenses(ws)) return '';
   const answers = ws.answers.map((a) => ({ id: String(a.id), text: a.text }));
   const c = unitCounts({ answers, codes: ws.project.codes, judgements: ws.project.judgements });
   // The line is always there, so the first code does not push the field down.
@@ -53,16 +37,20 @@ export function unitsHtml(ws) {
   const answer = ws.answer(ws.current);
   const units = meaningUnitsOf({ id: String(answer.id), text: answer.text }, ws.project.codes, ws.project.judgements);
   const parts = partsOf(answer, ws.project.codes.segmentsOf(answer.id));
+  // The whole answer as the only unit needs no name beside its field: the
+  // field says what it is for, and "Whole answer" stands on the choice at
+  // the code field (plan 5, week 3: read twice, it was taken for a heading).
+  const onlyWhole = units.length === 1 && units[0].unit.segment == null;
   const rows = units.map(({ unit }) => {
     const segment = unit.segment != null ? ws.project.codes.segmentById(unit.segment) : null;
     const n = segment ? parts.indexOf(segment) + 1 : 0;
-    const where = segment ? `<span class="partNo" aria-hidden="true">${n}</span><span class="small partWhere">${esc(placeWords(answer, [segment]))}</span>` : '<span class="small partWhere">Whole answer</span>';
+    const where = segment ? `<span class="partNo" aria-hidden="true">${n}</span><span class="small partWhere">${esc(placeWords(answer, [segment]))}</span>` : onlyWhole ? '' : '<span class="small partWhere">Whole answer</span>';
     const name = segment ? `part ${n}` : 'the whole answer';
     return `<li class="unitRow">${where}
       <label class="srOnly" for="${fieldId(unit)}">Condensed meaning unit for ${name}</label>
-      <input class="field condenseField" id="${fieldId(unit)}" data-unit-answer="${esc(unit.answer)}" data-unit-segment="${esc(unit.segment ?? '')}" data-focus="${fieldId(unit)}" value="${esc(condensedOf(ws.project.judgements, unit))}" autocomplete="off" placeholder="Condensed meaning unit, fewer words" aria-describedby="condenseHint unitCounts"></li>`;
+      <input class="field condenseField" id="${fieldId(unit)}" data-unit-answer="${esc(unit.answer)}" data-unit-segment="${esc(unit.segment ?? '')}" data-focus="${fieldId(unit)}" value="${esc(condensedOf(ws.project.judgements, unit))}" autocomplete="off" placeholder="Condensed meaning unit, fewer words" aria-describedby="unitCounts"></li>`;
   }).join('');
-  return `<div class="meaningUnits"><ol class="unitList" aria-label="Meaning units">${rows}</ol>${hintHtml(ws)}${countsHtml(ws)}${LANGUAGE_HELP}</div>`;
+  return `<div class="meaningUnits"><ol class="unitList" aria-label="Meaning units">${rows}</ol>${LANGUAGE_HELP}</div>`;
 }
 
 // Backlog 3.3: condensing answers written in another language than the

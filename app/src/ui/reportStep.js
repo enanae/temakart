@@ -11,7 +11,7 @@ import { studentsOutOf } from './readBase.js';
 import { studentsReadForCoding } from '../core/readForCoding.js';
 import { plural } from './plural.js';
 import { sampleOf, codingCount } from './stepProgress.js';
-import { uncheckedKeys, wordsReplaced, markedPiecesHtml, notCheckedTagHtml } from './shownText.js';
+import { checkWordsHtml, coveredIn, piecesHtml, withUncheckedCovered, wordsReplaced } from './shownText.js';
 import { answersFromUnits, answerVectors, blindNumbers } from '../core/answers.js';
 import { productName, quotesByCategory, quoteCandidates, studentsIn, extrasOf, mainOf, leadOf, MAIN } from '../core/report.js';
 import { countsSwitchHtml, wireCountsSwitch } from './countsSwitch.js';
@@ -45,24 +45,22 @@ export function answersOf(ws) {
 
 export const groupNamesOf = (ws) => ws.hidden ?? ws.shown ?? [];
 
-function quoteHtml(ws, quote, where, placedIn = null, keys = uncheckedKeys(ws)) {
+function quoteHtml(ws, quote, where, placedIn = null) {
   const { byId, numbers } = answersOf(ws);
   const answer = byId.get(quote.answerId);
   if (!answer) return `<li class="reportQuote"><p class="small">This quote is from an answer that is not in the file you have open.</p></li>`;
   const pieces = quotePieces(piecesOfAnswer(ws.project.deid, answer.id, answer.personId, answer.text), quote);
   const groups = groupNamesOf(ws).map((name) => `${esc(name)}: ${esc(answer.background?.[name] || '(none)')}`);
   const key = `${where}-${quote.id}`;
-  const { html, marked } = markedPiecesHtml(pieces, keys);
-  const notChecked = notCheckedTagHtml(ws, marked, key);
-  return `<li class="reportQuote"><blockquote>“${html.trim()}”</blockquote>${notChecked}
+  return `<li class="reportQuote"><blockquote>“${piecesHtml(pieces).trim()}”</blockquote>${checkWordsHtml(ws, coveredIn(pieces), key)}
     <p class="small cite">Student ${numbers.get(answer.personId)} · ${esc(answer.personId)} in the file${groups.length ? ` · ${groups.join(' · ')}` : ''}</p>
     ${quote.note ? `<p class="small why">Why this quote: ${esc(ws.project.deid.shown(quote.note, null))}</p>` : ''}
     <div class="nav"><button class="btn small go" data-open="${quote.id}" data-focus="open-${key}">Open the answer</button>
     ${placedIn ? `<button class="btn small" data-unplace="${quote.id}" data-cat="${placedIn}" data-focus="unplace-${key}">Remove from the text</button>` : `<button class="btn small away" data-out="${quote.id}" data-focus="out-${key}">Remove from the report</button>`}</div></li>`;
 }
 
-const quotesHtml = (ws, quotes, where, keys = uncheckedKeys(ws)) => (quotes.length
-  ? `<ul class="reportQuotes">${quotes.map((q) => quoteHtml(ws, q, where, null, keys)).join('')}</ul>`
+const quotesHtml = (ws, quotes, where) => (quotes.length
+  ? `<ul class="reportQuotes">${quotes.map((q) => quoteHtml(ws, q, where)).join('')}</ul>`
   : '<p class="small">No quotes chosen yet.</p>');
 
 // Design round 14: the report shows the group table of Compare groups
@@ -249,7 +247,7 @@ function placesHtml(text) {
 export function renderReportStep(body, ws) {
   const label = ws.routeNav.step?.label ?? 'Report';
   const context = contextOf(ws);
-  body.innerHTML = `<div class="reportStep">
+  body.innerHTML = withUncheckedCovered(ws, () => `<div class="reportStep">
     <h2 class="toolHead">${esc(label)}</h2>
     ${condensing(ws) && !writesHere(ws) ? condenseEmptyHtml(ws)
     : condensing(ws) ? `<div class="report2">
@@ -260,7 +258,7 @@ export function renderReportStep(body, ws) {
       <aside class="side reportSide" id="reportSide" aria-label="Coded answers and memos">${writingSideHtml(ws, answersOf(ws))}</aside></div>
       <p data-help="Analysis">Under each of your ${esc(ws.project.method?.called ?? 'themes')}, write what it shows, with its quotes inside the text (Braun and Clarke 2006: extracts embedded in an analytic narrative). The panel beside shows the one you are writing: Use as quote puts a coded answer where your cursor was; Use in the text copies a memo in as a paragraph you can edit, and the memo stays as written. Quotes stay linked to their answers, so placeholders from De-identify show in them. Findings as text, under Draft and exports, saves it all for Word.</p>`
     : `<section class="reportProduct" aria-labelledby="productTitle"><div class="productHead"><h3 id="productTitle" tabindex="-1" data-focus="productTitle">${esc(productName(ws.project))}${codedFromHtml(ws)}</h3>${mainOf(ws.project) === MAIN.TABLES ? '' : countsSwitchHtml(ws)}</div>${reportStateHtml(ws)}${productHtml(ws, context)}</section>`}
-    ${condensing(ws) ? '' : `${showsTable(ws) ? '<div class="nav"><button class="btn show" id="reportTable" data-focus="reportTable">Analysis table</button></div>' : ''}`}</div>`;
+    ${condensing(ws) ? '' : `${showsTable(ws) ? '<div class="nav"><button class="btn show" id="reportTable" data-focus="reportTable">Analysis table</button></div>' : ''}`}</div>`);
   wireReport(body, ws);
   if (writesHere(ws)) wireWriting(body, ws, answersOf(ws), (answerId) => openQuoted(ws, { answerId, from: 0 }));
   $('#reportTable', body)?.addEventListener('click', () => openAnalysisTable(ws));
@@ -289,10 +287,9 @@ function condenseEmptyHtml(ws) {
 // the Report step). draw() draws the sheet again after a change in it.
 function contextOf(ws) {
   const { answers, byId, numbers } = answersOf(ws);
-  const { deid } = ws.project;
   return {
     answers, answersById: byId, numbers, groupNames: groupNamesOf(ws), fileName: ws.fileName ?? '',
-    shownAnswer: (a) => piecesText(piecesOfAnswer(deid, a.id, a.personId, a.text)),
+    shownAnswer: (a) => piecesText(piecesOfAnswer(ws.project.deid, a.id, a.personId, a.text)),
     draftFacts: draftFacts(ws),
     vectors: ws.corpus.vectors ? () => answerVectors(answers, ws.corpus.vectors) : null,
   };
@@ -315,7 +312,7 @@ export function renderOutputs(box, ws, draw) {
   const context = contextOf(ws);
   box.innerHTML = `<h2 tabindex="-1">Draft and exports</h2>
     <section class="reportDraft">${draftHtml(ws)}</section>
-    ${showsTable(ws) ? `<section class="reportTable" id="analysisTable" aria-labelledby="tableHead">${analysisTableHtml(ws, context)}</section>` : ''}
+    ${showsTable(ws) ? `<section class="reportTable" id="analysisTable" aria-labelledby="tableHead">${withUncheckedCovered(ws, () => analysisTableHtml(ws, context))}</section>` : ''}
     <section class="reportExports">${exportsHtml(ws, context)}</section>`;
   const after = (focus) => { draw(); if (focus) box.querySelector(`[data-focus="${CSS.escape(focus)}"]`)?.focus(); };
   wireDraft(box, ws, after);

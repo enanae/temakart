@@ -86,8 +86,9 @@
 .deidRow.done:not(:has(.deidUse)) > .deidContext,.deidRow.done:not(:has(.deidUse)) .deidHead .small{display:none}
 .deidHead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
 .deidContext{margin:0}
-/* Epic B2: words still to check while reading, and Hide this detail. */
-.toCheck{text-decoration:underline dotted var(--soft);text-decoration-thickness:2px;text-underline-offset:3px}
+/* Plan 5, week 3: a found word nobody has checked, marked wherever answers are read. */
+u.notChecked{text-decoration:underline 2px var(--alert);text-underline-offset:3px}
+.deidText u.notChecked{cursor:pointer}
 @media (pointer:coarse){.deidRow .btn,.deidAdd .btn,.deidStep .btn,.selectionBar .btn{min-height:44px}}
 .loopFolded summary{cursor:pointer;width:max-content;min-width:24px;min-height:24px;padding:2px 4px;list-style:none}
 .loopFolded summary::-webkit-details-marker{display:none}
@@ -103,11 +104,16 @@
 /* Design round A2: one answer reads in a part of one height that scrolls inside; the moves, field and codes under it never move between answers */
 /* Plan 4, week 3 (main job first, never moves): the codes' slot holds two rows, so three long code names
    wrap inside it instead of below the window (25 to 41 px below at 768 px); the answer gives that row up. */
-@media (min-width:901px){.read2:not(.listMode) .answerRead{height:max(7em,calc(100vh - 540px));overflow:auto;margin-inline:-6px;padding-inline:6px}
-  .read2:not(.listMode) .codesSlot{min-height:calc(var(--t-foot) * 1.5 + 74px)}
-  .read2:not(.listMode) .codeDock.dockFoot{position:static;box-shadow:none;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
-  .read2:not(.listMode) .answerRead.withUnits{height:max(6em,calc(100vh - 640px))} /* week 5: the answer in view where its meaning units are made (was max(6em, 100vh - 680px): two lines at 768 px) */
-  .read2:not(.listMode) .answerRead.withUnits.withHint{height:max(6em,calc(100vh - 660px))} /* plan 4 week 3: the first answers' hint is one line (its second sentence is the field's placeholder) */
+@media (min-width:901px){.read2:not(.listMode) .answerRead{height:max(7em,calc(100vh - 462px));overflow:auto;margin-inline:-6px;padding-inline:6px}
+  /* Two rows of codes fit, with their name beside them (plan 5, week 3: a row given back to the answer). */
+  .read2:not(.listMode) .codesSlot{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 12px;align-content:start;min-height:74px}
+  .read2:not(.listMode) .codesSlot > .label{line-height:34px;margin:0}
+  .read2:not(.listMode) .codeDock.dockFoot{position:relative;box-shadow:none;border-top:1px solid var(--line);gap:10px;padding-top:10px;margin-top:0}
+  .read2 .dockFoot .readBar{margin:0;padding:0;border:0}
+  .read2 .dockFoot .meaningUnits{margin:0}.read2 .dockFoot .unitRow{padding-inline:0}
+  .read2:not(.listMode) .answer{gap:10px;padding-top:12px}.answerRead{padding-top:4px}
+  .read2:not(.listMode) .answerRead .quote{line-height:1.5}
+  .read2:not(.listMode) .answerRead.withUnits{height:max(7em,calc(100vh - 514px))} /* plan 5 week 3: 95 of 100 answers whole at 1366 x 768 (was 100vh - 640px) */
   .read2 .dockFoot .moveBar{justify-content:flex-end}}
 .selectionBar{scroll-margin:12px 0 132px;position:absolute;z-index:30;display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .deidText{-webkit-touch-callout:none}
@@ -221,7 +227,15 @@ body:not(.keysInUse) :is(.keyHint,.keyLine,.btn kbd,.keysOnly){display:none} /* 
 .rejected .list{justify-self:stretch}
 
 /* read and code (after I have coded) */
-.read2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.read2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.asked{margin:0 0 4px;font:400 var(--t-sub)/1.4 "Figtree",system-ui,sans-serif;color:var(--soft)}
+/* Where a long answer is cut, it fades out and a line says how much is left. */
+.answerRead.cutBelow{-webkit-mask-image:linear-gradient(to top,transparent,#000 28px);mask-image:linear-gradient(to top,transparent,#000 28px)}
+.moreLines{position:absolute;right:6px;bottom:100%;transform:translateY(50%);margin:0;background:var(--paper);padding:0 4px;pointer-events:none}
+/* What the code field codes: the whole answer or a part of it. */
+.codeWhat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.codeWhat .small{color:var(--soft)}
+.chosenPart{background-color:var(--shown);text-decoration:underline 2px var(--ink)}
 .prompt{display:inline-block;font:600 var(--t-foot)/1.4 "Figtree",system-ui,sans-serif;color:var(--soft)}
 /* The same student's answers as page tabs on the answer (coding screen walk, 2026-12-06). */
 /* A similar answer is cut to three lines around the sentence it shares most words with. */

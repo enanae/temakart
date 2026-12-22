@@ -1,5 +1,5 @@
 // The app's own small bar for words selected in an answer, in any reading
-// step: Code, for the answer being coded (design round 6), Concordance, every use of the word in context (epic C1), Hide
+// step: Code, which goes to the code field with the words chosen, Concordance, every use of the word in context (epic C1), Hide
 // this detail (epic B2), and Use as quote, for the report (epic D1). A
 // longer selection, up to a few sentences, offers only Use as quote. On a
 // phone or tablet, tapping a word selects it and opens the same bar, since
@@ -7,8 +7,8 @@
 // the concordance and asks for the word. Code in vivo names a code with
 // the selected words and applies it to them (in vivo coding), in every
 // step where answers are coded by reading them.
-import { projectTexts } from '../core/deidentify.js';
-import { attachCodeSuggest } from './codeSuggest.js';
+import { keyOf, projectTexts } from '../core/deidentify.js';
+import { wordRows } from './shownText.js';
 import { inVivoName } from '../core/inVivo.js';
 import { openUses } from './concordancePanel.js';
 import { corpusToolOn } from '../core/route.js';
@@ -32,7 +32,6 @@ let workspace = null;
 let bar = null;
 let words = null; // the part with the word buttons
 let noting = null; // the part that asks why this quote, once kept
-let coding = null; // the part that asks for a code (design round 6)
 let selected = null; // what was selected when the bar was placed
 
 const boxOf = (node) => (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest('.deidText');
@@ -82,9 +81,11 @@ function selection() {
   const range = current.getRangeAt(0);
   const box = boxOf(range.startContainer);
   if (!box || box !== boxOf(range.endContainer)) return null;
-  const text = current.toString().trim();
+  const part = range.cloneContents();
+  for (const hidden of part.querySelectorAll('.srOnly')) hidden.remove();
+  const text = part.textContent.trim();
   if (!text) return null;
-  const isWords = text.length <= LONGEST && !text.includes('\n') && !range.cloneContents().querySelector('.placeholder');
+  const isWords = text.length <= LONGEST && !text.includes('\n') && !part.querySelector('.placeholder');
   const quote = quotePlace(box, range);
   if (!isWords && !quote) return null;
   const tools = workspace.partTools;
@@ -103,17 +104,8 @@ function moveTo(rect, answerBox = null) {
   bar.style.top = `${(above >= 8 && !touch ? above : below) + window.scrollY}px`;
 }
 
-// Round 6, T1: the chosen words keep a mark while the code is typed, where
-// the browser can (CSS Custom Highlight); the selection itself goes when
-// the field takes focus.
-function markChosen(range) {
-  if (typeof CSS === 'undefined' || !CSS.highlights || typeof Highlight === 'undefined') return;
-  if (range) CSS.highlights.set('chosen', new Highlight(range));
-  else CSS.highlights.delete('chosen');
-}
-
 function place() {
-  if (!noting.hidden || !coding.hidden) return; // the why box and the code field stay until closed
+  if (!noting.hidden) return; // the why box stays until closed
   selected = workspace && selection();
   bar.hidden = !selected;
   if (!selected) return;
@@ -127,6 +119,10 @@ function place() {
   const unitButton = bar.querySelector('#barUnit');
   unitButton.hidden = !unit || workspace.partTools.isWhole(selected.quote);
   if (unit) unitButton.firstChild.textContent = `${unit.name} `;
+  const toDecide = Boolean(uncheckedRow(selected.words));
+  bar.querySelector('#barNotIdentifying').hidden = !toDecide;
+  if (toDecide) for (const b of words.children) if (!['barHide', 'barNotIdentifying'].includes(b.id)) b.hidden = true;
+  if (selected.codable && !toDecide) workspace.partTools.choose(selected.quote, selected.range);
   bar.dataset.words = selected.words ?? '';
   bar.returnTo = selected.answer;
   moveTo(selected.rect, selected.box);
@@ -191,24 +187,6 @@ function saveNote() {
   closeNote();
 }
 
-// ---- Code (design round 6): the selected words, or the chosen
-// sentences, get a code. Enter codes; Shift+Enter codes and chooses the
-// next sentence; Esc closes. ----
-function showCoding() {
-  const field = coding.querySelector('#partCode');
-  field.value = '';
-  coding.querySelector('#partError').textContent = '';
-  const n = selected.quote.words;
-  coding.querySelector('#partSaid').textContent = `Code for these ${n === 1 ? 'word' : `${n} words`}`;
-  words.hidden = true;
-  coding.hidden = false;
-  bar.hidden = false;
-  moveTo(selected.rect, selected.box);
-  markChosen(selected.range);
-  bar.scrollIntoView({ block: 'nearest' }); // clear of a phone's move bar (scroll-margin)
-  field.focus({ preventScroll: true });
-}
-
 // Design round 64: the selected words (or chosen sentences) become a
 // meaning unit of their own, or are marked relevant, with no code yet.
 // From the bar's button or the M key. Returns whether there was a selection.
@@ -217,62 +195,60 @@ function makeUnit() {
   if (!unit || !selected?.codable) return false;
   const { answerId, from, to } = selected.quote;
   workspace.project.makeUnit(answerId, from, to, { relevant: unit.relevant });
-  markChosen(null);
   bar.hidden = true;
   document.getSelection()?.removeAllRanges();
   workspace.part = null;
+  workspace.chosen = null;
   workspace.say(unit.relevant ? 'Marked relevant. Code it now, or later in Answers no code fits.' : 'A meaning unit of its own. Condense it and code it under the answer.');
   workspace.changed();
   return true;
 }
 
 export function openUnit() {
-  if (!bar || !workspace || !coding.hidden || !noting.hidden) return false;
+  if (!bar || !workspace || !noting.hidden) return false;
   selected = selection();
   return makeUnit();
 }
 
-// Opens the code field for what is selected in the answer, from the C key.
-// Returns whether there was something to code.
-export function openCodeForm() {
-  if (!bar || !workspace) return false;
-  if (coding.hidden) {
-    if (!noting.hidden) return false;
-    selected = selection();
-  }
-  if (!selected?.codable) return false;
-  showCoding();
-  return true;
+// The words selected in the answer become the part the code field codes
+// (readCode/chosenPart.js), also before the bar has opened.
+export function takeSelection() {
+  if (!workspace || !noting || !noting.hidden) return;
+  const now = selection();
+  if (now?.codable) workspace.partTools.choose(now.quote, now.range);
 }
 
-function closeCoding({ keepFocus = false } = {}) {
-  markChosen(null);
-  coding.hidden = true;
-  words.hidden = false;
+// Code: one field codes the whole answer and its parts, so the bar's
+// button goes there, with the words chosen (plan 5, week 3).
+function toCodeField() {
   bar.hidden = true;
-  if (keepFocus) return;
-  const returnTo = bar.returnTo;
-  if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
-  else document.querySelector('.quote')?.focus({ preventScroll: true });
+  workspace.partTools?.toField();
 }
 
-function codeSelected(thenNext) {
-  const field = coding.querySelector('#partCode');
-  try {
-    const { code, added } = workspace.codePart(selected.quote, field.value);
-    if (!added) {
-      coding.querySelector('#partError').textContent = `These words already have “${code}”.`;
-      field.focus();
-      return;
-    }
-    closeCoding({ keepFocus: true });
-    document.getSelection()?.removeAllRanges();
-    workspace.say(`Applied “${code}” to ${selected.quote.words === 1 ? 'one word' : `${selected.quote.words} words`}.`);
-    if (thenNext) workspace.partTools?.next();
-  } catch (error) {
-    coding.querySelector('#partError').textContent = error.message;
-    field.focus();
-  }
+// Plan 5, week 3: a word De-identify found and nobody has decided on is
+// decided where it stands. Pressing it selects it; the bar then holds the
+// two decisions and no others.
+function pressUnchecked(event) {
+  const word = event.target.closest?.('.deidText .notChecked');
+  if (!word || word.closest('button') || !workspace) return;
+  const range = document.createRange();
+  range.setStart(word, 0);
+  range.setEndBefore(word.querySelector('.srOnly') ?? word.lastChild);
+  const now = document.getSelection();
+  now.removeAllRanges();
+  now.addRange(range);
+}
+
+const uncheckedRow = (text) => (text ? wordRows(workspace).find((row) => row.key === keyOf(text) && !workspace.project.deid.isChecked(row.key)) : undefined);
+
+function markNotIdentifying() {
+  const row = uncheckedRow(selected?.words);
+  if (!row) return;
+  workspace.project.markNotIdentifying(row);
+  bar.hidden = true;
+  document.getSelection()?.removeAllRanges();
+  workspace.say('Marked as not identifying, in every answer. You can undo it in De-identify.');
+  workspace.changed();
 }
 
 // In vivo coding: the selected words are the code's name. Pressed again on
@@ -338,10 +314,13 @@ export function wireSelectionBar(ws) {
   concordance.id = 'barUses';
   const hide = button('Replace with a placeholder', 'make', hideDetail);
   hide.dataset.words = '';
+  hide.id = 'barHide';
+  const notIdentifying = button('Not identifying', 'decide', markNotIdentifying);
+  notIdentifying.id = 'barNotIdentifying';
   const quote = button('Use as quote', 'make', useAsQuote);
   quote.id = 'useQuote';
   quote.title = 'Keep these words as a quote for the report';
-  const code = button('Code', 'make', () => showCoding());
+  const code = button('Code', 'make', toCodeField);
   code.id = 'barCode';
   code.title = 'Code the selection (C)';
   const inVivo = button('Code in vivo', 'make', codeInVivo);
@@ -355,7 +334,7 @@ export function wireSelectionBar(ws) {
   unitButton.title = 'Make the selection a unit of its own, with no code yet (M)';
   unitButton.insertAdjacentHTML('beforeend', '<kbd class="keyHint" aria-hidden="true">M</kbd>');
   unitButton.setAttribute('aria-keyshortcuts', 'M');
-  words.append(unitButton, code, inVivo, sentence, concordance, hide, quote);
+  words.append(unitButton, code, inVivo, sentence, concordance, hide, notIdentifying, quote);
   noting = document.createElement('form');
   noting.className = 'quoteNote';
   noting.hidden = true;
@@ -366,25 +345,10 @@ export function wireSelectionBar(ws) {
   noting.addEventListener('submit', (event) => { event.preventDefault(); saveNote(); });
   noting.querySelector('#quoteDone').onclick = closeNote;
   noting.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeNote(); } });
-  coding = document.createElement('form');
-  coding.className = 'quoteNote';
-  coding.hidden = true;
-  coding.innerHTML = `<label class="small" for="partCode" id="partSaid">Code for these words</label>
-    <input class="field" id="partCode" autocomplete="off" aria-describedby="partError partHow">
-    <p class="formError" id="partError" role="alert"></p>
-    <p class="small" id="partHow">Enter codes · Shift+Enter codes and chooses the next sentence · Esc closes</p>
-    <div class="nav"><button class="btn small make" type="submit">Code</button><button class="btn small" type="button" id="partClose">Close</button></div>`;
-  coding.addEventListener('submit', (event) => { event.preventDefault(); codeSelected(false); });
-  coding.querySelector('#partClose').onclick = () => closeCoding();
-  attachCodeSuggest(coding.querySelector('#partCode'), () => workspace?.project.codeNames() ?? []);
-  coding.querySelector('#partCode').addEventListener('input', () => { coding.querySelector('#partError').textContent = ''; });
-  coding.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeCoding(); }
-    if (event.key === 'Enter' && event.shiftKey) { event.preventDefault(); codeSelected(true); }
-  });
-  bar.append(words, noting, coding);
+  bar.append(words, noting);
   document.body.append(bar);
   let timer = null;
   document.addEventListener('selectionchange', () => { clearTimeout(timer); timer = setTimeout(place, 120); });
   document.addEventListener('pointerup', selectWordAt);
+  document.addEventListener('click', pressUnchecked);
 }
