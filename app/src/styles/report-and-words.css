@@ -229,7 +229,7 @@ mark.coded.on{background:var(--yellow);text-decoration:underline 2px var(--ink);
    under the answer, one row per part (number, place, codes, condensed unit) */
 sup.partNo{font:700 var(--t-foot)/1 "Figtree",system-ui,sans-serif;vertical-align:super;margin:0 2px 0 1px;padding:1px 4px;border-radius:var(--r-s);background:var(--ink);color:#fff}
 .partList{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.partRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:3px 6px;border-radius:var(--r-s);border-bottom:2px solid transparent}
+.partRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:1px 6px;border-radius:var(--r-s);border-bottom:2px solid transparent}
 .partRow > .partNo{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:var(--r-s);background:var(--ink);color:#fff;font:700 var(--t-foot)/1 "Figtree",system-ui,sans-serif}
 .partRow .codes{gap:6px}
 .partRow.hot{border-bottom-color:var(--ink);background:var(--panel)}

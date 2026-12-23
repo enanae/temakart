@@ -27,7 +27,14 @@ async function toField(page) {
 
 // Where the coding screen puts the cursor when it opens or after Next
 // answer; the jobs that start there start there.
+// Where the field waits for a part of the answer (plan 6, week 4), the arrow
+// key chooses a sentence first.
 async function inField(page) {
+  if (await page.evaluate(() => Boolean(document.querySelector('#codeField')?.readOnly))) {
+    await page.locator('[data-focus="quote"]').filter({ visible: true }).first().focus();
+    await page.keyboard.press('ArrowDown');
+    await sleep(200);
+  }
   await page.locator('#codeField').focus();
   await sleep(100);
 }
@@ -81,7 +88,7 @@ const JOBS = [
     }
     const after = await answerText(page);
     const focus = await focusId(page);
-    const ok = after !== before && (focus === 'codeField' || focus === 'condensed-whole');
+    const ok = after !== before && (focus === 'codeField' || focus === 'condensed-whole' || focus === 'quote');
     return { ok, keys: 'type, Shift+Enter', note: ok ? '' : `answer ${after === before ? 'did not change' : 'changed'}, cursor on ${focus}` };
   } },
   { id: 'reuse', name: 'Apply a code you have (type it, Enter)', run: async (page) => {

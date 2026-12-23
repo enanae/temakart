@@ -438,6 +438,17 @@ async function applyAgainIfAsked(page, device, seen) {
   await sleep(400);
 }
 
+// Plan 6, week 4: a method that codes meaning units opens a longer answer on
+// "Part of the answer", and its fields wait until a part is chosen. A person
+// presses a sentence first; so does the check.
+const fieldWaits = (page) => page.evaluate(() => Boolean(document.querySelector('#codeField')?.readOnly));
+async function choosePartIfAsked(page, seen) {
+  if (!(await fieldWaits(page))) return;
+  await page.locator('.answer [data-s], .answerList li[aria-current] [data-s]').filter({ visible: true }).first().click();
+  await sleep(300);
+  seen.add('a longer answer waits for a part before it is coded');
+}
+
 async function codeSome(page, device, run, waitForMeaning, shoot = async () => {}) {
   const seen = run.seen;
   const field = onScreen(page, /^Code for /, 'combobox');
@@ -464,6 +475,7 @@ async function codeSome(page, device, run, waitForMeaning, shoot = async () => {
   }
   run.fit = fit;
   for (const [k, { code }] of fit.entries()) {
+    await choosePartIfAsked(page, seen);
     await field.click();
     await field.fill(code);
     // The first code on an answer: the field stays under the cursor.
@@ -498,7 +510,8 @@ async function codeSome(page, device, run, waitForMeaning, shoot = async () => {
     await checkStill(page, run, screen, next, 'Next answer');
     const focused = await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
     const condensing = await page.locator('#condensed-whole').count();
-    if (focused !== 'codeField' && !(condensing && focused === 'condensed-whole')) run.problems.push(`after a click on Next answer the cursor is on ${focused}, not in the code field`);
+    const onAnswer = await fieldWaits(page) && await page.evaluate(() => Boolean(document.activeElement?.closest('[data-focus="quote"]')));
+    if (focused !== 'codeField' && !(condensing && focused === 'condensed-whole') && !onAnswer) run.problems.push(`after a click on Next answer the cursor is on ${focused}, not in the code field`);
     else seen.add('Next answer puts the cursor in the code field');
   }
   // Lane A (12 Dec): Page Down from the code field reads on in a long
