@@ -84,14 +84,20 @@ export function warnBeforeNext(container, next, current, go) {
   // pushing on. Neither choice is coloured; staying is the focused default
   // (Apple HIG alerts: the safe choice is the default); going on is one
   // press on the go-on button or on Next again.
+  const fix = next.dataset.fix ? JSON.parse(next.dataset.fix) : null;
   const says = next.dataset.says ? `<p>${esc(next.dataset.says)}</p>` : '';
-  box.innerHTML = `<p>${esc(words)}</p>${says}<div class="nav"><button class="btn small" id="nextWarnStay" data-focus="nextWarnStay">Stay on this step</button><button class="btn small" id="nextWarnGo" data-focus="nextWarnGo">${esc(next.dataset.goOn || LATER)}</button></div>`;
+  box.innerHTML = `<p>${esc(words)}</p>${says}<div class="nav">${fix ? `<button class="btn small go" id="nextWarnFix" data-focus="nextWarnFix">${esc(fix.label)}</button>` : ''}<button class="btn small" id="nextWarnStay" data-focus="nextWarnStay">Stay on this step</button><button class="btn small" id="nextWarnGo" data-focus="nextWarnGo">${esc(next.dataset.goOn || LATER)}</button></div>`;
   closeWarn(container);
   next.closest('.stepMoves')?.append(box);
   $('#nextWarnGo', box).onclick = (event) => { closeWarn(container); go(event); };
+  if (fix) $('#nextWarnFix', box).onclick = (event) => {
+    closeWarn(container);
+    if (fix.at !== current) go(event, fix.at);
+    $(`#${fix.focus}`, container)?.focus();
+  };
   $('#nextWarnStay', box).onclick = () => { closeWarn(container); next.focus(); };
   box.onkeydown = (event) => { if (event.key === 'Escape') { event.stopPropagation(); closeWarn(container); next.focus(); } };
-  $('#nextWarnStay', box).focus();
+  $(fix ? '#nextWarnFix' : '#nextWarnStay', box).focus();
   return true;
 }
 

@@ -35,6 +35,37 @@ export function memoBlockHtml(about, memos, writing, { heading = 'Memos' } = {})
   </div>`;
 }
 
+// Plan 6, week 4 (teacher of Charmaz's grounded theory; option B of the
+// design walk): a memo field in plain view beside what it is about, for the
+// methods where memos are written on every category throughout. Nothing has
+// to be opened first (signifiers, Norman 2013).
+export function memoInViewHtml(about, memos, draft, { heading, prompt }) {
+  const key = esc(memoKey(about));
+  return `<form class="memos memoInView" data-memo-in-view="${key}">
+    <div class="memoHead"><label for="memoOn-${key}"><b>${esc(heading)}</b></label><button class="btn small make" type="submit" data-focus="memoSave-${key}">Save memo</button></div>
+    <textarea class="field" id="memoOn-${key}" data-memo-draft="${key}" data-focus="memo-${key}" rows="4" placeholder="${esc(prompt)}">${esc(draft)}</textarea>
+    <p class="formError" role="alert"></p>
+    ${memoList(memos)}
+  </form>`;
+}
+
+// handlers: { keep(key, text), save(key, text) -> error or null }. What is
+// written is also saved when the person goes on to another part of the
+// screen, such as the next step.
+export function wireMemosInView(root, handlers) {
+  for (const form of $$('[data-memo-in-view]', root)) {
+    const area = $('textarea', form);
+    const save = () => handlers.save(area.dataset.memoDraft, area.value);
+    area.oninput = () => handlers.keep(area.dataset.memoDraft, area.value);
+    area.onblur = (event) => { if (area.value.trim() && event.relatedTarget && !root.contains(event.relatedTarget)) save(); };
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      const error = save();
+      if (error) { $('.formError', form).textContent = error; area.focus(); }
+    };
+  }
+}
+
 // handlers: { open(key), cancel(key), draft(key, text), save(key, text, { discussed }) -> error or null }
 export function wireMemoBlocks(root, handlers) {
   for (const button of $$('[data-memo-open]', root)) button.onclick = () => handlers.open(button.dataset.memoOpen);

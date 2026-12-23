@@ -11,6 +11,7 @@ import { sameName } from '../names.js';
 import { wordKey } from '../studiedWords.js';
 import { termLabel, termCheckOf } from '../termCheck.js';
 import { CHANGE } from '../changes.js';
+import { revisionState } from '../revision.js';
 
 // A codebook table's Category column as a code tree: one category per
 // name, holding the codes in its rows; null when the column is empty.
@@ -383,17 +384,10 @@ export class ProjectCodebook {
     return true;
   }
 
-  // Design round A4 (Lane A, 9 Dec; Mayring 2014): the selection criterion
-  // and level of abstraction are a first version while the first sample is
-  // coded, and are revised once it is ('revise'), as Mayring revises them
-  // after 10 to 50 % of the material. 'revised' once written after that;
-  // null where the kind has no criterion or there is no first sample.
-  get selectionState() {
-    if (this.method?.kind !== 'mayringInductive' || !this.firstSample) return null;
-    if (!this.firstSample.done) return 'first';
-    const after = this.firstSample.doneAt ?? 0;
-    return this.selectionAt && this.selectionAt > after ? 'revised' : 'revise';
-  }
+  // Design round A4 (Lane A, 9 Dec; Mayring 2014): where the revision of
+  // the criterion, the level of abstraction and the categories stands
+  // (core/revision.js).
+  get selectionState() { return revisionState(this); }
 
   // The first sample while it is being worked on, or null.
   get activeSample() { return this.firstSample && !this.firstSample.done ? this.firstSample : null; }

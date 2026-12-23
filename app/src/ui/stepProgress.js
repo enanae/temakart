@@ -25,9 +25,14 @@ import { unmetOnStep } from '../core/methodChecks.js';
 export function stepProgress(ws, step) {
   const share = shareOf(ws, step);
   const open = Boolean(unmetOnStep(ws.project, step.tool));
-  if (share !== null) return { share, ...(open && { open }) };
+  if (share !== null) return { share, ...(open && { open }), ...(goesThroughAgain(ws, step) && { worked: true }) };
   return { ...(open && { open }), worked: ws.project.workedSteps.has(step.label) || heldWork(ws.project, step.tool) };
 }
+
+// Answers looked at again after a change were worked on before: the step is
+// begun, also with none of them done yet.
+const goesThroughAgain = (ws, step) => CODING.has(step.tool) && ws.project.codingPattern !== null && Boolean(ws.patternScope?.()?.change);
+const CODING = new Set(['readCode', 'preliminaryCoding']);
 
 // Steps whose job is to look (a table, a chart, a list of words): Next
 // is never held back on them, because reading them is the work.
@@ -54,6 +59,7 @@ function shareOf(ws, step) {
     case 'readCode':
     case 'preliminaryCoding': {
       const scope = project.codingPattern !== null ? ws.patternScope?.() : null;
+      if (scope?.change) return of(scope.change.all - scope.change.ids.length, scope.change.all);
       if (scope) return of(scope.ids.filter((id) => project.readAnswers.has(id)).length, scope.ids.length);
       const { decided, coded, of: answers } = codingStepCount(ws, step);
       return of(coded ? decided : 0, answers); // opening answers alone does not start coding

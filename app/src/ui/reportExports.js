@@ -50,8 +50,8 @@ const EXPORTS = [
     id: 'matrix',
     leaves: 'matrix',
     label: 'Framework matrix',
-    short: 'Spreadsheet: a sheet per theme, students by codes.',
-    about: 'A spreadsheet with one sheet per theme: students as rows, codes as columns, your summary in each cell (Gale et al. 2013).',
+    short: 'Spreadsheet: a sheet per category, students by codes.',
+    about: 'A spreadsheet with one sheet per category: students as rows, codes as columns, your summary in each cell (Gale et al. 2013).',
     shown: (ws) => mainOf(ws.project) === MAIN.MATRIX,
     make(ws, context) {
       const { sheets, texts, quoted, sample } = matrixWorkbook(ws.project, context);

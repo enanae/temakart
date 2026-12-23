@@ -57,6 +57,9 @@
 //   after the coding (Mayring deductive). The routes before are worked out
 //   from a copy of the project with the old defaults and the kinds'
 //   stepsBefore16.
+// - Routes version 20 (plan 6, week 4): Mayring's inductive route has the
+//   main categories before the second coder's check (Mayring 2014); the
+//   check came right after the coding until then.
 // - Routes version 19 (round 20 cause 3, 14 Dec): a priori quantitative
 //   content analysis writes its hypotheses first, before the codebook
 //   (Neuendorf 2017); they came just before Code all answers until then.
@@ -159,6 +162,14 @@ const ROUTES_BEFORE_VERSION_19 = {
     return now.includes('hypotheses') && at >= 0 ? [...rest.slice(0, at), 'hypotheses', ...rest.slice(at)] : null;
   },
 };
+// Version 20: the second coder's check right after the coding.
+const ROUTES_BEFORE_VERSION_20 = {
+  'qca/mayringInductive': (now) => {
+    const rest = now.filter((tool) => tool !== 'intercoder');
+    const after = rest.indexOf('readCode') + 1;
+    return now.includes('intercoder') && after > 0 ? [...rest.slice(0, after), 'intercoder', ...rest.slice(after)] : null;
+  },
+};
 // Version 17 (design round 60, H2): Fereday's test with a second coder.
 const NEW_IN_17 = { 'hyb/fereday': ['intercoder'] };
 // Version 18 (returning-user walk, option A): Åkerlind's accounts are
@@ -230,7 +241,13 @@ export function moveSavedStep(project, savedAt, routesVersion) {
   // the route that followed it, then used oldest first.
   const worked = [];
   let later = now;
-  // Version 19, the newest: a priori coding's hypotheses first.
+  // Version 20, the newest: Mayring's main categories before the check.
+  const before20 = ROUTES_BEFORE_VERSION_20[key]?.(later);
+  if (before20) {
+    if (!(routesVersion >= 20)) worked.unshift(before20);
+    later = before20;
+  }
+  // Version 19: a priori coding's hypotheses first.
   const before19 = ROUTES_BEFORE_VERSION_19[key]?.(later);
   if (before19) {
     if (!(routesVersion >= 19)) worked.unshift(before19);

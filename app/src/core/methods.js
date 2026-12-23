@@ -50,12 +50,12 @@ export const TOOLS = Object.freeze([
   { id: 'outliers', note: 'Answers with no close neighbour in anyone else’s answers, to read on purpose as possible surprises.', name: 'Outliers', built: true },
   { id: 'noCodeFits', note: 'The answers you read and did not code, one at a time: code each with a new code from the data, or with a codebook code if it fits on a second look.', name: 'Answers no code fits', built: true, phase: true },
   { id: 'compare', note: 'Codes and categories by faculty and year, shown only here.', name: 'Compare groups', built: true },
-  { id: 'frameworkMatrix', note: 'A matrix of students by codes, a summary in each cell, one sheet per theme (charting).', name: 'Framework matrix', built: true, phase: true },
+  { id: 'frameworkMatrix', note: 'A matrix of students by codes, a summary in each cell, one sheet per category (charting).', name: 'Framework matrix', built: true, phase: true },
   // Design round 53: what will be tested, written before coding all answers.
   { id: 'hypotheses', note: 'Write what you will test before coding all answers, or choose to describe only. Tests you did not plan are labelled exploratory.', name: 'Hypotheses', built: true, phase: true },
   // Design round 54 (framework F1, F3): Gale's Interpreting reads across the
   // whole matrix; a view of the matrix step, not a tool of its own.
-  { id: 'interpretMatrix', note: 'The whole framework matrix, students by codes with one sheet per theme: read across rows and down columns, and write memos (Gale et al. 2013).', name: 'Interpreting the matrix', built: true, phase: true },
+  { id: 'interpretMatrix', note: 'The whole framework matrix, students by codes with one sheet per category: read across rows and down columns, and write memos (Gale et al. 2013).', name: 'Interpreting the matrix', built: true, phase: true },
   // Design round 55: the computer learns from the answers you coded and
   // codes the rest where it is sure, after a check like a second coder's.
   // Quantitative content analysis only (onlyFor): it needs variables and a
@@ -171,8 +171,11 @@ export const METHODS = Object.freeze([
       // condensed on the writing screen (Malterud 2012).
       { id: 'malterud', name: 'Systematic text condensation', does: 'Meaning units in code groups, a condensate per subgroup, then an analytic text per group', cite: 'Systematic text condensation, Malterud 2012', profile: 'qcaMalterud', called: 'code groups', condensate: 'Condensate', analysis: 'Analytic text', note: 'Total impression, meaning units sorted into code groups, condensation, and synthesising (Malterud 2012).',
         steps: [['Total impression', 'familiarisation'], ['Meaning units and code groups', 'readCode'], ['Code groups and subgroups', 'categories'], ['Condensation', 'condensation'], ['Synthesising', 'report']] },
+      // Plan 6, week 4: Mayring's steps put the main categories before the
+      // intra- and intercoder check, and the results after it (Mayring 2014;
+      // step model in Mayring's chapter, d-nb.info/1248197224/34).
       { id: 'mayringInductive', profile: 'qcaMayring', name: 'Mayring, inductive', does: 'A written rule for each category, checked after part of the answers', cite: 'Mayring 2014, inductive', codingWords: { hint: 'When a passage fits your definition, code it with a new category close to its words, at your level of abstraction, or with a category you already have (subsumption, Mayring 2014).', field: 'Add a code, at your level of abstraction' }, note: 'Inductive category formation with a written rule for what counts, revised after part of the material (Mayring 2014).',
-        steps: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Main categories', 'categories'], ['Counts and quotes per category', 'report']],
+        steps: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Main categories', 'categories'], ['Second coder', 'intercoder'], ['Counts and quotes per category', 'report']],
         stepsBefore11: [['Category definition and level of abstraction', 'codeCards'], ['Inductive category formation', 'readCode'], ['Revise after 10 to 50 % of the answers', 'codeCards'], ['Categories', 'categories'], ['Counts and quotes per category', 'report']] },
     ],
   },
@@ -313,8 +316,10 @@ export const METHODS = Object.freeze([
   },
   {
     id: 'fw', group: 'combined', name: 'Framework method',
-    about: 'You build a working framework (often from the questions of the study), index the answers with it, and chart a summary for each student and code into a matrix, one sheet per theme.',
-    help: HELPS.WHILE, unit: UNITS.ANSWER, called: 'themes', profile: 'fw',
+    // Plan 6, week 4: Gale et al. (2013, stage 4) group codes into
+    // categories; themes come out of comparing them, when interpreting.
+    about: 'You build a working framework (often from the questions of the study), index the answers with it, and chart a summary for each student and code into a matrix, one sheet per category.',
+    help: HELPS.WHILE, unit: UNITS.ANSWER, called: 'categories', profile: 'fw',
     kinds: [
       // Returning-user walk (9 Dec, cause 1): indexing applies the working
       // analytical framework, not a codebook (Gale et al. 2013).
@@ -368,7 +373,7 @@ export const FAMILIES = Object.freeze([
       { method: 'hyb', name: 'Hybrid inductive and deductive', from: 'From theory, plus new codes from the answers' }] },
   { id: 'gt', end: 'An explanation of a process', approaches: [{ method: 'gt' }] },
   { id: 'phen', end: 'The different ways people see something', approaches: [{ method: 'phen' }] },
-  { id: 'fw', end: 'A table of people by codes, one sheet per theme', approaches: [{ method: 'fw' }] },
+  { id: 'fw', end: 'A table of people by codes, one sheet per category', approaches: [{ method: 'fw' }] },
   { id: 'quant', end: 'Counts and tables', approaches: [{ method: 'quant' }] },
   { id: 'abd', end: 'New ideas from what a theory does not explain', approaches: [{ method: 'abd' }] },
 ].map((family) => {

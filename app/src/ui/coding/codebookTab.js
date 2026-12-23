@@ -14,6 +14,8 @@ import { waitingAttrs } from '../computerWait.js';
 import { memoBlockHtml } from '../memoBlock.js';
 import { shownHtml } from '../shownText.js';
 import { partsDecorator } from './parts.js';
+import { asksBeforeAdding, askBeforeAdding } from './newCodeQuestion.js';
+import { selectionHtml, wireSelection } from './selectionRule.js';
 import { defines } from '../../core/overview.js';
 import { codeCounts, codeCountWords, countWords } from './codeCount.js';
 
@@ -380,57 +382,29 @@ function defineHtml(ws) {
 
 const codingWordsGroup = (ws) => startOf(ws.project.method);
 
-// Plan 2 B5 (method experts, 12 Dec): the criterion is written before
-// reading because it comes from the research question (Mayring 2014); the
-// label says so, so a student does not look for it in answers not yet read.
-// Design round 54 (method review, Mayring Q1): inductive category formation
-// starts from a written selection criterion and level of abstraction
-// (Mayring 2014), so the codebook of that kind opens on the two fields.
-const SELECTION_KINDS = new Set(['mayringInductive']);
-// Design round A4 (Lane A, 9 Dec): while the first sample is coded the two
-// fields are a first version, drawn dashed; once it is coded they ask to be
-// revised (Mayring 2014: after 10 to 50 % of the material), and say so when
-// they are. The mark sits above the fields, so nothing moves when it changes.
-const SELECTION_MARK = {
-  first: ['draftRule', 'First version · revise after the first sample'],
-  revise: ['reviseRule', 'Revise now: the first sample is coded'],
-  revised: ['revisedRule', 'Revised after the first sample'],
-};
-function selectionHtml(ws) {
-  if (!SELECTION_KINDS.has(ws.project.method?.kind)) return '';
-  const { criterion, abstraction } = ws.project.selection;
-  const [look, mark] = SELECTION_MARK[ws.project.selectionState] ?? ['', ''];
-  return `<div class="selectionRule ${look}">${mark ? `<p class="ruleMark small">${mark}</p>` : ''}
-    <label class="small" for="selCriterion">Selection criterion: what in the answers is relevant to your research question</label>
-    <textarea class="field" id="selCriterion" data-focus="selCriterion" data-selection="criterion" rows="2" placeholder="For example: every statement about what working across disciplines meant to the student">${esc(criterion)}</textarea>
-    <label class="small" for="selAbstraction">Level of abstraction: how general a category should be</label>
-    <input class="field" id="selAbstraction" data-focus="selAbstraction" data-selection="abstraction" placeholder="For example: concrete benefits, not general attitudes" value="${esc(abstraction)}" autocomplete="off">
-    <p data-help="Selection criterion">Mayring (2014) writes the selection criterion from the research question before reading, so categories are formed only from the material relevant to it. It is a first version: revise it after the first sample.</p>
-  </div>`;
-}
-
-function wireSelection(body, ws) {
-  for (const field of $$('[data-selection]', body)) {
-    field.onchange = () => { if (ws.project.setSelection(field.dataset.selection, field.value)) ws.save(); };
-  }
-}
-
 function wireDefine(body, ws) {
   const form = $('#defineCode', body);
   if (!form) return;
-  form.onsubmit = (event) => {
-    event.preventDefault();
+  const field = $('#defineField', body);
+  const line = $('#defineError', body);
+  const add = (name) => {
     try {
-      const code = ws.project.defineCode($('#defineField', body).value);
+      const code = ws.project.defineCode(name);
       ws.say(`Code “${code}” added to the codebook.`);
       ws.changed();
       ws.chooseBookCode(code);
       $('#defineField', ws.container)?.focus(); // ready for the next code
     } catch (error) {
-      $('#defineError', body).textContent = error.message;
-      $('#defineField', body).focus();
+      line.textContent = error.message;
+      field.focus();
     }
   };
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    if (asksBeforeAdding(ws, field.value)) askBeforeAdding(ws, line, field.value, { add, back: () => { field.value = ''; field.focus(); } });
+    else add(field.value);
+  };
+  field.oninput = () => { line.textContent = ''; };
 }
 
 export function renderCodebookTab(body, ws) {

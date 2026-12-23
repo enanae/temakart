@@ -114,7 +114,7 @@ export class WorkspaceReading {
 
   // Design round 58: reads the answers a change reopened.
   readChange(change) {
-    this.project.readPattern(`${CHANGE_SCOPE}${change.id}`, `the answers to look at again ${changeName(change).replace(/^Since/, 'since')}`);
+    this.project.readPattern(`${CHANGE_SCOPE}${change.id}`, `the answers to look at again: ${changeName(change)}`);
     this.leavingChange = null;
     const first = this.patternScope()?.ids.map((id) => this.indexById.get(id))[0];
     if (this.tab !== 'code') this.tab = 'code';
@@ -128,7 +128,7 @@ export class WorkspaceReading {
     const i = this.nextInMixedOrder();
     if (i !== null && this.patternScope()?.change) { this.go(i, { way: WAYS.OTHER }); return; }
     this.project.codingPattern = null;
-    this.say(`Every answer ${changeName(change).replace(/^Since/, 'since')} has been looked at.`);
+    this.say(`Every answer to look at again is done: ${changeName(change)}.`);
     this.changed();
   }
 

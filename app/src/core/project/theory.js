@@ -7,6 +7,7 @@ import { countsByDefault } from '../methods.js';
 import { snapshotOf } from '../rounds.js';
 import { keepSampleAside } from '../coders.js';
 import { CHANGE } from '../changes.js';
+import { keepWording } from '../revision.js';
 import { EVIDENCE, theoryLabel, relationLabel, evidenceOf, setEvidence, forgetEvidence } from '../evidence.js';
 import { METHOD } from './shared.js';
 
@@ -172,6 +173,7 @@ export class ProjectTheory {
     const value = text.trim();
     if (!(field in this.selection) || value === this.selection[field]) return false;
     const had = Boolean(this.selection[field]);
+    if (had) keepWording(this, field);
     this.selection[field] = value;
     this.selectionAt = Date.now();
     const what = field === 'criterion' ? 'the selection criterion' : 'the level of abstraction';

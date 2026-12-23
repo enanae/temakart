@@ -37,10 +37,14 @@ import { ProjectCoding } from './project/coding.js';
 import { themeReviewsFrom } from './themeReviews.js';
 export { HELP, HELP_NAMES, ROUTES_VERSION } from './project/shared.js';
 
+// Projects saved before plan 6, week 4 hold the framework method's old word
+// for a group of codes; Gale et al. (2013) call it a category.
+const withOwnWord = (method) => (method?.id === 'fw' && method.called === 'themes' ? { ...method, called: 'categories' } : method);
+
 export class Project {
-  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], firstAnalysis = null, leftAtStop = '' } = {}) {
+  constructor({ help = null, expectation = null, history = [], codes = {}, similarOpen = false, readAnswers = [], currentAnswer = null, categories = {}, challenges = {}, broughtIn = [], codesLeftOut = [], codeCards = {}, codingTimes = {}, codingChanges = {}, suggested = {}, memos = {}, method = null, methodNoteSeen = false, step = null, rounds = [], loopEnded = null, deid = {}, readingWays = {}, coders = {}, wordForms = {}, quotes = {}, report = {}, stopWordChanges = {}, corpusTools = {}, computerTools = {}, matrix = {}, studiedWords = [], theories = {}, hypotheses = {}, machine = {}, focused = {}, familiarisation = {}, relations = {}, saturated = {}, themeReviews = {}, review = {}, judgements = [], segments = {}, codingQuestion = null, codingPattern = null, codingSample = null, firstSample = undefined, themesCarried = false, visitedSteps = [], workedSteps = [], workStep = null, plan = null, selection = {}, selectionAt = null, selectionBefore = {}, revisedAt = null, showCounts = null, findings = {}, ruleChanges = {}, termNames = {}, termChecks = {}, changes = {}, accountQuestions = null, countWordsAs = COUNT_AS.LEMMAS, separatedForms = [], pickedReadings = {}, judgedAnswers = null, laterAnswers = [], firstAnalysis = null, leftAtStop = '' } = {}) {
     this.help = help; // null until chosen
-    this.method = method; // { id, kind, called } from core/methods.js, or null for a project from before methods
+    this.method = withOwnWord(method); // { id, kind, called } from core/methods.js, or null for a project from before methods
     this.methodNoteSeen = methodNoteSeen; // the one-time note offering a method was answered
     this.step = step; // the route step last open, or null
     this.visitedSteps = new Set(visitedSteps.map(renamedStep)); // names of the steps opened (design round 29)
@@ -57,6 +61,8 @@ export class Project {
     this.themeReviews = themeReviewsFrom(themeReviews); // plan 5, week 4: each theme against the whole dataset
     this.selection = { criterion: selection?.criterion ?? '', abstraction: selection?.abstraction ?? '' };
     this.selectionAt = Number.isFinite(selectionAt) ? selectionAt : null; // design round A4: when the criterion or level was last written
+    this.selectionBefore = { ...selectionBefore }; // plan 6, week 4: their wording before the revision (core/revision.js)
+    this.revisedAt = Number.isFinite(revisedAt) ? revisedAt : null; // when a revision was last settled
     this.plan = plan?.label ? { label: plan.label, at: plan.at ?? null } : null;
     this.rounds = rounds; // epic H12: [{ n, at, note, saved }] for each round finished
     // Design round A6: set on a separate analysis of a file that already had
@@ -253,6 +259,8 @@ export class Project {
       plan: this.plan ? { label: this.plan.label, at: this.plan.at } : null,
       selection: this.selection,
       selectionAt: this.selectionAt,
+      selectionBefore: this.selectionBefore,
+      revisedAt: this.revisedAt,
       showCounts: this.showCounts,
       findings: this.findings.toJSON(),
       ruleChanges: this.ruleChanges,

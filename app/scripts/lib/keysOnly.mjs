@@ -75,7 +75,7 @@ const JOBS = [
     await page.keyboard.press('Shift+Enter');
     await sleep(500);
     // Week 5: a fixed codebook (a priori quant) says a new name once; Shift+Enter again adds it.
-    if (/^Not in the codebook/.test(await page.evaluate(() => document.querySelector('#codeError')?.textContent ?? ''))) {
+    if (/not in the codebook/.test(await page.evaluate(() => document.querySelector('#codeError')?.textContent ?? ''))) {
       await page.keyboard.press('Shift+Enter');
       await sleep(500);
     }

@@ -12,7 +12,8 @@ import { plural } from '../plural.js';
 import { groupWords, levelName, propertiesLabel } from '../../core/methods.js';
 import { rangeStripHtml, wirePropertyAnswers } from './propertyAnswers.js';
 import { toolOn } from '../../core/route.js';
-import { memoBlockHtml } from '../memoBlock.js';
+import { memoBlockHtml, memoInViewHtml, memoKey } from '../memoBlock.js';
+import { writesMemosOnCategories } from '../../core/methodChecks.js';
 import { wireReadyLine } from './readyLine.js';
 import { themeMapHtml, wireThemeMap } from './themeMap.js';
 import { hlName, hlStyle, codeTint } from '../highlight.js';
@@ -194,6 +195,10 @@ function aspectsHtml(ws, category, otherPlaceholder) {
       <textarea data-aspect="structural" data-cat="${category.id}" data-focus="structural-${category.id}" rows="2" placeholder="Which parts or features are in focus, and which are left in the background">${esc(category.structural ?? '')}</textarea></label>`;
 }
 
+// The questions a memo on a category answers (Charmaz 2014: what is
+// happening here, and how categories compare).
+const CATEGORY_MEMO = { heading: 'Memo on this category', prompt: 'What is happening here? How does it compare with the other categories?' };
+
 function categoryCard(ws, category) {
   const g = groupWords(ws.project.method);
   const book = ws.project.categories;
@@ -211,11 +216,10 @@ function categoryCard(ws, category) {
   const concept = asksConcept(ws.project.method);
   const open = Boolean(propertiesLabel(ws.project.method)) || isPhen(ws);
   const aspects = aspectsHtml(ws, category, `What sets these answers apart from the other ${g.many}?`);
+  const about = { kind: 'category', ref: category.id };
+  const memoInView = writesMemosOnCategories(ws.project.method);
   const most = Math.max(1, ...book.ordered().map((c) => ws.categoryStudents(c).size));
-  return `<div class="cat${category.parent ? ' sub' : ''}" style="${hlStyle(category.colour)}" data-drop="${category.id}" role="group" aria-label="${esc(level ? `${level}: ${category.name}` : category.name)}">
-    ${level ? `<span class="small levelName">${esc(level.charAt(0).toUpperCase() + level.slice(1))}</span>` : ''}
-    <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off"></div>
-    <div class="codes" data-arrows role="group" aria-label="${esc(`Codes in ${category.name}`)}">${(definesCodes(ws) ? codesWithDefinitions(ws, codes, codeItem) : codes.map((code) => codeItem(ws, code)).join('')) || '<span class="small">Drag codes here, or press codes and then Move here.</span>'}</div>
+  const work = `<div class="codes" data-arrows role="group" aria-label="${esc(`Codes in ${category.name}`)}">${(definesCodes(ws) ? codesWithDefinitions(ws, codes, codeItem) : codes.map((code) => codeItem(ws, code)).join('')) || '<span class="small">Drag codes here, or press codes and then Move here.</span>'}</div>
     ${category.parent ? moveHereHtml(ws, category.id) : ''}
     ${scaleLine(ws, category)}
     ${open ? `<div class="catAspects">${aspects}</div>` : ''}
@@ -224,9 +228,13 @@ function categoryCard(ws, category) {
       <summary class="small">${ws.project.countsShown() ? `<span class="catSize">${rulerHtml(students, most)}<span>${ws.ofStudents(students)}${children.length ? ', counting the ones under it' : ''}</span></span> ` : ''}<span class="catMoreLabel">Details</span></summary>
       ${groupUnderHtml(ws, category)}
       ${open || concept ? '' : aspects}
-      ${memoBlockHtml({ kind: 'category', ref: category.id }, ws.memosAbout({ kind: 'category', ref: category.id }), ws.memoWriting)}
+      ${memoInView ? '' : memoBlockHtml(about, ws.memosAbout(about), ws.memoWriting)}
       <div class="catFoot"><button class="btn small away" data-remove-cat="${category.id}" data-focus="removecat-${category.id}">Remove ${g.one}</button></div>
-    </details>
+    </details>`;
+  return `<div class="cat${category.parent ? ' sub' : ''}" style="${hlStyle(category.colour)}" data-drop="${category.id}" role="group" aria-label="${esc(level ? `${level}: ${category.name}` : category.name)}">
+    ${level ? `<span class="small levelName">${esc(level.charAt(0).toUpperCase() + level.slice(1))}</span>` : ''}
+    <div class="name"><input class="catName" value="${esc(category.name)}" data-rename="${category.id}" data-focus="rename-${category.id}" aria-label="${esc(level ? level.charAt(0).toUpperCase() + level.slice(1) : g.One)}" autocomplete="off"></div>
+    ${memoInView ? `<div class="catWork"><div class="catPlain">${work}</div>${memoInViewHtml(about, ws.memosAbout(about), ws.memoDrafts[memoKey(about)] ?? '', CATEGORY_MEMO)}</div>` : work}
     ${children.length ? `<div class="subCats">${children.map((c) => categoryCard(ws, c)).join('')}</div>` : ''}
   </div>`;
 }

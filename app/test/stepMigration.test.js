@@ -241,3 +241,14 @@ test('routes version 6: new steps for missing phases keep saved work on its step
     assert.equal(toolAt(project), tool, `${id}/${kind} step ${step}`);
   }
 });
+
+test('routes version 20: Mayring’s main categories come before the second coder, and saved steps keep their tool', () => {
+  // Version 19 route: deidentify codeCards readCode intercoder categories compare report
+  for (const [step, tool] of [[1, 'codeCards'], [2, 'readCode'], [3, 'intercoder'], [4, 'categories'], [5, 'compare'], [6, 'report']]) {
+    const project = projectWith('qca', 'mayringInductive', step);
+    moveSavedStep(project, AFTER, 19);
+    assert.equal(toolAt(project), tool, `step ${step}`);
+  }
+  const tools = routeOf(projectWith('qca', 'mayringInductive', 0)).map((s) => s.tool);
+  assert.ok(tools.indexOf('categories') < tools.indexOf('intercoder'));
+});

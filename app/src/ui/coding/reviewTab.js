@@ -29,6 +29,7 @@ import { memoBlockHtml } from '../memoBlock.js';
 import { placesAccounts } from '../../core/accounts.js';
 import { ITEM, partProgress } from '../../core/parts.js';
 import { partStripHtml, partFootHtml, wireParts, openPartOf, setOpenPart } from '../partStrip.js';
+import { wholeThemeHtml, wireWholeTheme } from './wholeTheme.js';
 import { wholeDatasetHtml, wireWholeDataset } from './wholeDataset.js';
 import { renderAccountsBoard, accountThings, AGAIN } from './accountsBoard.js';
 
@@ -89,6 +90,14 @@ function renderWhole(body, ws, g) {
   wireWholeDataset(body, ws);
 }
 
+function memoHtml(ws, theme) {
+  const about = { kind: 'category', ref: theme.id };
+  return `<section class="box reviewMemo" aria-labelledby="reviewMemoTitle">
+      <h3 id="reviewMemoTitle" class="srOnly">Memo on ${esc(theme.name)}</h3>
+      ${memoBlockHtml(about, ws.memosAbout(about), ws.memoWriting, { heading: `Memo: does “${theme.name}” hold together?` })}
+    </section>`;
+}
+
 export function renderReviewTab(body, ws) {
   const { project } = ws;
   // Design round 57: where the kind judges whole students, place whole accounts here.
@@ -114,14 +123,11 @@ export function renderReviewTab(body, ws) {
     <p data-help="">Braun and Clarke's phase 4: first check that the answers of each ${g.one} fit together, then check the ${g.many} against every answer opened for coding. Press a ${g.one} to check its answers; every ${g.one} stays in view above them, to move an answer to. Keep an answer with Fits, remove it from the ${g.one} with Doesn’t fit (its codes stay in the codebook), or move the answer to another ${g.one} by dragging it to that column.</p>
     <p class="keyLine small">Keys on an answer: Y fits, N doesn’t fit, ${allowsBorderline(ws) ? 'B borderline, ' : ''}1 to ${Math.min(9, themes.length)} moves it to that column.</p>
     <div class="reviewBoard reviewTiles" role="list" data-arrows>${themes.map((theme, n) => tileHtml(ws, theme, n)).join('')}</div>
-    ${panelHtml(ws, memoTheme)}
-    <section class="box reviewMemo" aria-labelledby="reviewMemoTitle">
-      <h3 id="reviewMemoTitle" class="srOnly">Memo on ${esc(memoTheme.name)}</h3>
-      ${memoBlockHtml({ kind: 'category', ref: memoTheme.id }, ws.memosAbout({ kind: 'category', ref: memoTheme.id }), ws.memoWriting, { heading: `Memo: does “${memoTheme.name}” hold together?` })}
-    </section>
+    ${wholeReading(project.method) ? `${wholeThemeHtml(ws, memoTheme)}<h3 class="themeAnswersHead">Its answers</h3>${panelHtml(ws, memoTheme)}` : `${panelHtml(ws, memoTheme)}${memoHtml(ws, memoTheme)}`}
   </div>`;
   wireViews(body, ws);
   wire(body, ws, themes);
+  wireWholeTheme(body, ws, memoTheme);
 }
 
 // Plan 2, story B1 (9 Dec): every theme is a tile in view above the work
@@ -146,6 +152,7 @@ function reviewedIn(ws, theme) {
   return { total: answers.length, checked: answers.filter((a) => checked.has(a.id)).length, listed };
 }
 
+const ROOM_UNDER_THEME = 420; // px: about two rows of answers, under the theme as a whole
 const partKey = (theme) => `review:${theme.id}`;
 
 // Reflexive thematic analysis reads a theme's answers as a whole (Braun and
@@ -182,7 +189,7 @@ function panelHtml(ws, theme) {
   const moving = ws.reviewMoving ? movingHtml(ws, ws.project.categories.byId(ws.reviewMoving.to), ws.reviewMoving) : '';
   return `<section class="reviewPanel" data-col="${theme.id}" style="${hlStyle(theme.colour)}" aria-label="${esc(`Answers of ${theme.name}`)}">
     ${moving}
-    ${listed.length ? `${partStripHtml(view, { beside: questions && `<span>${questions}</span>` })}<ol class="reviewList">${listed.slice(from, to).map((a, k) => cardHtml(ws, theme, a, k)).join('')}</ol>${partFootHtml(view)}`
+    ${listed.length ? `${partStripHtml(view, { beside: questions && `<span>${questions}</span>` })}<ol class="reviewList"${wholeReading(ws.project.method) ? ` data-least-room="${ROOM_UNDER_THEME}"` : ''}>${listed.slice(from, to).map((a, k) => cardHtml(ws, theme, a, k)).join('')}</ol>${partFootHtml(view)}`
       : '<p class="small reviewDone">No answers yet.</p>'}
   </section>`;
 }

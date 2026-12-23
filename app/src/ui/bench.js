@@ -127,7 +127,8 @@ function heightBelow(list) {
 // The height from the list's top to the window's bottom, less what follows it.
 function roomFor(list) {
   const top = list.getBoundingClientRect().top + window.scrollY;
-  return Math.max(MIN_ROOM, Math.floor(window.innerHeight - top - Math.min(heightBelow(list), MOST_ROOM_BELOW) - WINDOW_MARGIN));
+  const least = Number(list.dataset.leastRoom ?? MIN_ROOM); // a list under a form asks for more, so whole answers show once scrolled to
+  return Math.max(least, Math.floor(window.innerHeight - top - Math.min(heightBelow(list), MOST_ROOM_BELOW) - WINDOW_MARGIN));
 }
 
 // Bounds a list taller than its room; returns whether it is bounded.

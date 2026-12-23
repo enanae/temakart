@@ -432,7 +432,7 @@ async function checkStill(page, run, screen, target, what, { key = null } = {}) 
 async function applyAgainIfAsked(page, device, seen) {
   // Read at once: an empty error line is not visible, and waiting for it would hold the check.
   const said = await page.evaluate(() => document.querySelector('#codeError')?.textContent ?? '');
-  if (!/^Not in the codebook/.test(said)) return;
+  if (!/not in the codebook/.test(said)) return;
   seen.add('a name not in a fixed codebook is said once, with Add to the codebook');
   await page.locator('#addToCodebook').click();
   await sleep(400);

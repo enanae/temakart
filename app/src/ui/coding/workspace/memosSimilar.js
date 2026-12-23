@@ -6,7 +6,7 @@ import { groupStudents, groupsByStudent } from '../../../core/groups.js';
 import { isOrdinal } from '../../../core/categories.js';
 import { spotCheck } from '../../../core/machineCoding.js';
 import { machineQuestions } from '../machineView.js';
-import { aboutOf, wireMemoBlocks } from '../../memoBlock.js';
+import { aboutOf, wireMemoBlocks, wireMemosInView } from '../../memoBlock.js';
 import { groupWords } from '../../../core/methods.js';
 import { codeNeighbours } from '../codeSuggestions.js';
 
@@ -24,12 +24,8 @@ export class WorkspaceMemosSimilar {
       cancel: (key) => { this.memoWriting = null; this.focusNext(`memo-${key}`); this.render(); },
       draft: (key, text, discussed = this.memoWriting?.discussed ?? false) => { this.memoWriting = { key, draft: text, discussed }; },
       save: (key, text, { discussed = false } = {}) => {
-        const about = aboutOf(key);
-        try {
-          this.project.writeMemo(about, text, this.memoTarget(about).label, [], { discussed });
-        } catch (error) {
-          return error.message;
-        }
+        const error = this.saveMemo(key, text, { discussed });
+        if (error) return error;
         this.memoWriting = null;
         this.focusNext(`memo-${key}`);
         this.changed();
@@ -37,6 +33,36 @@ export class WorkspaceMemosSimilar {
         return null;
       },
     });
+    wireMemosInView(root, {
+      keep: (key, text) => { this.memoDrafts[key] = text; },
+      save: (key, text) => {
+        const error = this.saveMemo(key, text);
+        if (error) return error;
+        delete this.memoDrafts[key];
+        if (root.contains(document.activeElement)) this.focusNext(`memo-${key}`);
+        this.changed();
+        this.say('Memo saved.');
+        return null;
+      },
+    });
+  }
+
+  // Returns what is wrong, or null when the memo is written.
+  saveMemo(key, text, options = {}) {
+    const about = aboutOf(key);
+    try {
+      this.project.writeMemo(about, text, this.memoTarget(about).label, [], options);
+      return null;
+    } catch (error) {
+      return error.message;
+    }
+  }
+
+  // A memo written in a field in view and not saved yet is saved when the
+  // step is left, so nothing written is lost.
+  saveMemoDrafts() {
+    for (const [key, text] of Object.entries(this.memoDrafts)) if (text.trim()) this.saveMemo(key, text);
+    this.memoDrafts = {};
   }
 
   // What a memo is about: a label for the audit trail and the Memos panel,

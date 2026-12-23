@@ -20,15 +20,15 @@ test('framework indexing applies the working framework, not a codebook', () => {
   assert.doesNotMatch(`${words.field} ${words.hint}`, /codebook/);
 });
 
-test('the framework matrix leads with the themes; the question sheet comes last', () => {
-  const theme = { id: 't1', name: 'Working together', codes: ['shared goals'] };
+test('the framework matrix leads with the categories; the question sheet comes last', () => {
+  const category = { id: 't1', name: 'Working together', codes: ['shared goals'] };
   const project = {
     codeNames: () => ['shared goals', 'loose one'],
-    categories: { categories: [theme], loose: (codes) => codes.filter((c) => c === 'loose one') },
+    categories: { categories: [category], loose: (codes) => codes.filter((c) => c === 'loose one') },
   };
   const answers = [{ personId: 'p1', question: 'Q1', text: 'a' }];
   const sheets = matrixSheetsOf(project, answers);
-  assert.equal(sheets[0].theme, theme);
+  assert.equal(sheets[0].category, category);
   assert.equal(sheets.at(-1).byQuestion, true);
 });
 

@@ -117,6 +117,7 @@ test('a condensed meaning unit is kept on what is chosen: a part of its own, or 
   const { ws, project } = screen;
   const { id } = ws.answer(ws.current);
   const write = (text) => { const field = screen.$('#condensed-whole'); field.value = text; key('Enter', field); };
+  press(screen.$('[data-code-what="whole"]')); // a longer answer opens on a part of it (plan 6, week 4)
   write('Glad i samarbeid');
   assert.equal(condensedOf(project.judgements, wholeUnit(id)), 'Glad i samarbeid');
   press(screen.$('[data-code-what="part"]'));
@@ -128,7 +129,8 @@ test('a condensed meaning unit is kept on what is chosen: a part of its own, or 
   assert.equal(condensedOf(project.judgements, wholeUnit(id)), 'Glad i samarbeid');
   await applyCode(screen, 'glede');
   assert.deepEqual(project.codes.segmentsOf(id).map((s) => s.codes), [['glede']], 'the code goes on the same meaning unit');
-  assert.equal(screen.$('#condensed-whole').value, 'Glad i samarbeid', 'back to the whole answer');
+  assert.equal(screen.$('[data-code-what="part"]').getAttribute('aria-pressed'), 'true', 'the next code is for a part too');
+  assert.equal(screen.$('#condensed-whole').value, '', 'and waits for the next part');
 });
 
 test('the names of the method\'s steps are not taken for names of people in a memo', async () => {

@@ -34,13 +34,16 @@
 //             Method panel (Elo and Kyngäs 2008 and Mayring abstract
 //             without it; Assarroudi et al. 2018 condense in
 //             directed analysis), null when the kind has no such field
+//   unitFirst plan 6, week 4: true when a longer answer opens on “Part of
+//             the answer”: the meaning unit is chosen before it is
+//             condensed and coded (Graneheim and Lundman 2004)
 //   strategy  design round 64: Hsieh and Shannon's (2005) two strategies
 //             for directed analysis, 'code at once' or 'mark first'
 //             (mark relevant text, then code); null when not offered
 
 export const JUDGES = Object.freeze({ PART: 'part', ANSWER: 'answer', STUDENT: 'student', USE: 'use' });
 
-const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false, recodeTrial: false, groupsIn: Object.freeze([]), condense: null, strategy: null, relevance: null });
+const DEFAULT = Object.freeze({ judges: JUDGES.PART, parents: 'one', levels: 3, exclusive: false, ordered: false, roles: Object.freeze([]), goingBack: 'required', newCodes: false, recodeTrial: false, groupsIn: Object.freeze([]), condense: null, unitFirst: false, strategy: null, relevance: null });
 
 const rule = (r) => Object.freeze({ ...DEFAULT, ...r, roles: Object.freeze([...(r.roles ?? [])]), groupsIn: Object.freeze([...(r.groupsIn ?? [])]) });
 
@@ -49,7 +52,7 @@ export const KIND_RULES = Object.freeze({
   // Week 6 (method teachers): "no data should fall between two categories
   // or fit into more than one category" (Graneheim and Lundman 2004,
   // p. 107); a theme still threads through categories as the level above.
-  'qca/graneheim': rule({ goingBack: 'offered', condense: 'on' }),
+  'qca/graneheim': rule({ goingBack: 'offered', condense: 'on', unitFirst: true }),
   'qca/malterud': rule({ levels: 2 }),
   'qca/mayringInductive': rule({ levels: 2, recodeTrial: true, condense: 'off', relevance: 'selection criterion' }),
   'ta/reflexive': rule({ parents: 'many', roles: ['fits'], goingBack: 'offered' }),
