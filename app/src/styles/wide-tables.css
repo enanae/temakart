@@ -2,7 +2,7 @@
    scrolls inside its own frame, like a spreadsheet: headings at the top, the first column at
    the left, and sideways only whole columns, so no heading is ever cut (ui/wideTable.js). */
 .wideTable{--who:104px;container-type:inline-size;max-height:calc(100vh - 140px);overflow:auto;overscroll-behavior-x:contain;position:relative;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
-.wideTable table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;font-size:var(--t-sub)}
+.wideTable table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;font-size:var(--t-sub);line-height:21px} /* whole pixels: a row line is never lost under the fixed column */
 .wideTable :is(th,td){text-align:left;vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--line);overflow-wrap:break-word;hyphens:auto}
 .wideTable thead th{position:sticky;top:0;z-index:2;background:var(--panel);vertical-align:bottom}
 

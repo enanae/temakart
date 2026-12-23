@@ -11,7 +11,7 @@
 // coded segment, its words printed once, with a line for each code beside
 // its own theme. A segment with three codes stood three times before, and
 // read as three segments. Pressing the words opens the answer they are from.
-import { $, $$, esc } from './dom.js';
+import { $, $$, esc, formatNumber } from './dom.js';
 import { plural } from './plural.js';
 import { analysisRows, shownLevels, examplesOf, unitsOf } from '../core/analysisTable.js';
 import { rulesFor } from '../core/kindRules.js';
@@ -152,8 +152,8 @@ export function analysisTableHtml(ws, context) {
     head: `<th scope="col" class="tick"><span class="srOnly">Example</span></th>${heads}`,
     body: shown.map((u) => unitHtml(ws, u, columns, context)).join(''),
   })}
-    ${more ? `<button class="btn small show" id="tableMore" data-focus="tableMore">Show ${Math.min(TABLE_PAGE, more)} more of ${plural(more, 'row')}</button>` : ''}
-    <p class="small">The analysis-table file under Exports repeats the ${unitWord(ws.project)} on a row for each of its codes (${plural(rows.length, 'row')}), and holds the other judgements too (themes an answer fits, framework cells).</p>`;
+    ${more ? `<button class="btn small show" id="tableMore" data-focus="tableMore">Show ${Math.min(TABLE_PAGE, more)} more of the ${formatNumber(more)} left</button>` : ''}
+    <p class="small">The analysis-table file under Exports has a row for each code applied instead (${formatNumber(rows.length)}), and the other judgements too (themes an answer fits, framework cells).</p>`;
 }
 
 // The rows are for readers of an appendix, so the student's number stays in

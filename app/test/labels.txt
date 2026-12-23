@@ -1786,3 +1786,4 @@ Coded words: …	plain: screen reader words of a charting box, the words that ca
 Questions	plain: the study's questions as columns of the framework matrix (design round 64, F7)
 … before these	plain: screen reader name of the arrow to the codes left of those in view (plan 6, week 2)
 … after these	plain: screen reader name of the arrow to the codes right of those in view (plan 6, week 2)
+Show … more of the … left	software: Show more, with how many are left (Apple HIG lists; plan 6, week 2)
