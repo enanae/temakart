@@ -192,7 +192,7 @@ export class CodingWorkspace {
   // Called by main.js once useFound has found them.
   showFound() {
     if (this.tab !== 'code' || !this.similarVisible || !this.similarReady()) return;
-    this.render();
+    this.renderKeepingTyped();
     this.say('Similar answers ready.');
   }
 
@@ -200,7 +200,7 @@ export class CodingWorkspace {
   meaningReady() {
     const waiting = this.tab === 'familiarise' && Boolean(this.container.querySelector('.famWaiting'));
     this.useMeaning();
-    this.render();
+    this.renderKeepingTyped();
     this.say(waiting ? 'The answers are now shown in clusters.' : 'Next most different is ready.');
   }
 
@@ -263,6 +263,20 @@ export class CodingWorkspace {
     this.projectBar?.close();
     if (focusKey) this.focusNext(focusKey);
     this.render();
+  }
+
+  // The computer finished something: what the person is typing stays (full
+  // route check, 23 Dec: a code half typed was gone when the similar
+  // answers came).
+  renderKeepingTyped() {
+    const fields = () => [...this.container.querySelectorAll('#tabBody :is(textarea, input):not([type=checkbox], [type=radio])')].filter((f) => f.dataset.focus);
+    const typed = new Map(fields().filter((f) => f.value).map((f) => [f.dataset.focus, f.value]));
+    const asked = Boolean($('#addToCodebook', this.container));
+    this.render();
+    for (const field of fields()) if (typed.has(field.dataset.focus)) field.value = typed.get(field.dataset.focus);
+    const field = document.activeElement;
+    if (field?.id === 'codeField') field.setSelectionRange?.(field.value.length, field.value.length);
+    if (asked) this.askAboutCodebook?.();
   }
 
   render() {
